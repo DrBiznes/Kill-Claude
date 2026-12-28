@@ -2,6 +2,7 @@ package com.killclaude.items;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.arsenal.ActionItem;
+import com.killclaude.items.swap.Swaps;
 import com.killclaude.items.tool.HookEntity;
 import com.killclaude.items.tool.HookshotItem;
 import com.killclaude.items.tool.ToolServer;
@@ -80,10 +81,10 @@ public final class ItemModule {
         return PASSIVES.get(passive).get();
     }
 
-    /** One of each passive ({@code accessories} false) or each accessory. */
-    public static List<ItemStack> passives(boolean accessories) {
+    /** One of each passive of these tiers, the best first. */
+    public static List<ItemStack> passives(Tier... tiers) {
         List<ItemStack> out = new ArrayList<>();
-        for (Passive passive : Passive.values()) if (passive.accessory == accessories) out.add(new ItemStack(item(passive)));
+        for (Tier tier : List.of(tiers).reversed()) for (Passive passive : Passive.values()) if (passive.tier == tier) out.add(new ItemStack(item(passive)));
         return out;
     }
 
@@ -92,7 +93,6 @@ public final class ItemModule {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         Worn.register(ATTACHMENTS);
-        Ensemble.register(ATTACHMENTS);
         ATTACHMENTS.register(modBus);
         modBus.addListener(ItemModule::registerPayloads);
         modBus.addListener(ItemModule::addToCreativeTab);
@@ -100,9 +100,10 @@ public final class ItemModule {
         ItemLoot.register();
         PassiveTriggers.register();
         Hotfix.register(NeoForge.EVENT_BUS);
-        com.killclaude.combat.loot.RerollShrine.setWallet(Tokens::spend);
+        com.killclaude.combat.loot.WeaponShrine.setWallet(Tokens::spend);
         ToolServer.register(NeoForge.EVENT_BUS);
         PackRules.init(NeoForge.EVENT_BUS);
+        Swaps.init(modBus, NeoForge.EVENT_BUS);
 
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
             if (event.getEntity() instanceof ServerPlayer player) ItemServer.tick(player);

@@ -1,6 +1,7 @@
 package com.killclaude.items;
 
 import com.killclaude.combat.CombatZones;
+import com.killclaude.rooms.level.Site;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 
@@ -24,22 +26,69 @@ public final class PackRules {
     static void init(IEventBus gameBus) {
         gameBus.addListener((ItemTossEvent event) -> {
             ItemStack stack = event.getEntity().getItem();
-            if (!(event.getPlayer() instanceof ServerPlayer player) || !(stack.getItem() instanceof ItemKind.Bound) || !apply(player)) return;
-            if (freeSlot(player.getInventory(), stack) < 0) return;
+            if (!(event.getPlayer() instanceof ServerPlayer player) || !apply(player)) return;
+            boolean personal = isPersonal(stack);
+            if (!personal && !(stack.getItem() instanceof ItemKind.Bound)) return;
+            if (!hasRoom(player.getInventory(), stack)) {
+                if (personal) keepFor(player, event.getEntity());
+                return;
+            }
             event.setCanceled(true);
+            if (personal) player.displayClientMessage(Component.translatable("killclaude.pack.personal"), true);
             player.getInventory().add(stack);
+            // More of it than its stack had room for.
+            if (!stack.isEmpty()) give(player, stack);
             player.inventoryMenu.sendAllDataToRemote();
+        });
+        // Thrown down in a run saved before items were personal.
+        gameBus.addListener((ItemEntityPickupEvent.Pre event) -> {
+            if (event.getPlayer() instanceof ServerPlayer player && apply(player) && belongsToAnother(player, event.getItemEntity())) event.setCanPickup(TriState.FALSE);
         });
         // Say why something stays on the ground.
         gameBus.addListener((ItemEntityPickupEvent.Pre event) -> {
             if (!(event.getPlayer() instanceof ServerPlayer player) || player.tickCount % 20 != 0 || !apply(player)) return;
             ItemEntity lying = event.getItemEntity();
-            if (lying.hasPickUpDelay() || lying.getTarget() != null && !lying.getTarget().equals(player.getUUID())) return;
-            if (!hasRoom(player.getInventory(), lying.getItem())) player.displayClientMessage(Component.translatable("killclaude.pack.full"), true);
+            if (lying.hasPickUpDelay() || lying.getTarget() != null && !lying.getTarget().equals(player.getUUID()) || belongsToAnother(player, lying)) return;
+            if (!hasRoom(player.getInventory(), lying.getItem())) player.displayClientMessage(full(lying.getItem()), true);
         });
     }
 
-    /** The pack's last slots, as {@link Inventory} counts them, hold only ammo. The rest of the pack takes anything. */
+    /**
+     * Whether it stays with whoever found it (<b>Decided</b>, james, 2026-12-28): what works by being carried can't be thrown out, traded or given
+     * to a friend, only destroyed to make room ({@link com.killclaude.items.swap.Swaps}). Weapons, food, tools and ammo can be shared.
+     */
+    public static boolean isPersonal(ItemStack stack) {
+        return ItemKind.of(stack) == ItemKind.PASSIVE;
+    }
+
+    /** Whether it lies there because somebody else threw it down, and they can't give it away. */
+    public static boolean belongsToAnother(Player player, ItemEntity lying) {
+        return isPersonal(lying.getItem()) && lying.getOwner() instanceof Player owner && owner != player;
+    }
+
+    /** Into the inventory. What has no room lies down at their feet, where only they can take it, and a run's save knows whose it is. */
+    public static void give(ServerPlayer player, ItemStack stack) {
+        ItemStack rest = stack.copy();
+        if (player.getInventory().add(rest) && rest.isEmpty()) return;
+        ItemEntity item = new ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), rest);
+        keepFor(player, item);
+        player.level().addFreshEntity(item);
+    }
+
+    private static void keepFor(ServerPlayer player, ItemEntity item) {
+        item.setTarget(player.getUUID());
+        item.setUnlimitedLifetime();
+        item.setGlowingTag(true);
+        item.addTag(Site.RUN_TAG);
+    }
+
+    /** What to say when there is no slot for it: which part is full. */
+    public static Component full(ItemStack stack) {
+        if (isPersonal(stack)) return Component.translatable("killclaude.pack.swap", stack.getHoverName(), Component.keybind("key.use"));
+        return Component.translatable(ItemKind.of(stack).inPack ? "killclaude.pack.full" : "killclaude.pack.hotbar_full", stack.getHoverName());
+    }
+
+    /** The pack's last slots, as {@link Inventory} counts them, hold only ammo. The rest of the pack takes ammo and what works by being carried. */
     public static final int AMMO_FROM = Inventory.INVENTORY_SIZE - ItemTuning.PACK_AMMO;
 
     /**
@@ -74,14 +123,14 @@ public final class PackRules {
     private static boolean fits(Inventory inventory, int slot, ItemStack stack) {
         if (isHand(slot)) return ItemKind.of(stack).inHand;
         if (isRow(slot)) return ItemKind.of(stack) == ItemKind.PASSIVE && rowOpen(inventory);
-        return !isForAmmo(slot) || ItemKind.of(stack) == ItemKind.AMMO;
+        return isForAmmo(slot) ? ItemKind.of(stack) == ItemKind.AMMO : ItemKind.of(stack).inPack;
     }
 
     private static boolean isHand(int slot) {
         return Inventory.isHotbarSlot(slot) || slot == Inventory.SLOT_OFFHAND;
     }
 
-    /** The first empty slot the item may go to: ammo in its own slots first, passives in the added row, the rest on the hotbar; -1 if there is none. Stands in for {@link Inventory#getFreeSlot}. */
+    /** The first empty slot the item may go to: ammo in its own slots first, passives in the added row, what is used from the hand on the hotbar; -1 if there is none. Stands in for {@link Inventory#getFreeSlot}. */
     public static int freeSlot(Inventory inventory, ItemStack stack) {
         if (!apply(inventory.player)) return inventory.getFreeSlot();
         if (ItemKind.of(stack) == ItemKind.PASSIVE && rowOpen(inventory)) {
@@ -116,6 +165,7 @@ public final class PackRules {
         if (rings > 0) inventory.placeItemBackInInventory(new ItemStack(ItemModule.item(Passive.CHECKSUM_RING), rings));
         for (int i = 0; i < Inventory.getSelectionSize(); i++) tidy(inventory, i);
         tidy(inventory, Inventory.SLOT_OFFHAND);
+        for (int i = Inventory.getSelectionSize(); i < Inventory.INVENTORY_SIZE; i++) tidy(inventory, i);
         // Swap Space is gone: what was in its row comes back as far as there is room.
         for (int i = ROW_FROM; i < ROW_FROM + ROW; i++) tidy(inventory, i);
     }

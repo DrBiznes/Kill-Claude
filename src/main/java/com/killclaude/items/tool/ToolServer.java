@@ -3,6 +3,7 @@ package com.killclaude.items.tool;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.CombatZones;
+import com.killclaude.items.PackRules;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -70,8 +71,10 @@ public final class ToolServer {
     private static void restore(ServerPlayer player, Tool tool) {
         Inventory inv = player.getInventory();
         if (player.containerMenu.getCarried().is(tool.item()) || inv.contains(stack -> stack.is(tool.item()))) return;
-        // With no free slot, wait: the next check tries again.
-        if (inv.add(new ItemStack(tool.item()))) player.inventoryMenu.broadcastChanges();
+        ItemStack stack = new ItemStack(tool.item());
+        // With no free slot, say so and wait: the next check tries again.
+        if (!PackRules.hasRoom(inv, stack)) player.displayClientMessage(PackRules.full(stack), true);
+        else if (inv.add(stack)) player.inventoryMenu.broadcastChanges();
     }
 
     private static void onToss(ItemTossEvent event) {

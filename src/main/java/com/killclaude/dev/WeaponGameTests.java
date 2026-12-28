@@ -178,12 +178,12 @@ public final class WeaponGameTests {
 
     /** Guns still work for someone carrying a full slot of every item. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = ALL_ITEMS, timeoutTicks = 300)
+    @GameTest(template = "empty", batch = ALL_ITEMS, timeoutTicks = 1100)
     public static void gunsWorkWithEverything(GameTestHelper helper) {
         GunRange range = GunRange.at(helper, new BlockPos(16, 90, -10), 5);
         for (Passive passive : Passive.values()) range.player().getInventory().add(new ItemStack(ItemModule.item(passive), 64));
         GunRange[] fresh = {range};
-        List<GunBuild> pool = GunBuilds.pool();
+        List<GunBuild> pool = GunBuilds.all();
         for (int i = 0; i < pool.size(); i++) {
             GunBuild build = pool.get(i);
             helper.runAtTickTime(25 + i * 22, () -> {

@@ -226,7 +226,7 @@ final class Grounds {
         Cottage.lawn(s, p.x(), p.z(), p.radius(), p.y(), Blocks.WHITE_TULIP);
     }
 
-    /** The Reroll Shrine, under a round roof. It is still not ours. */
+    /** The weapon shrine, under a round roof. It is still not ours. */
     private static void reroll(Site site, Sculpt s) {
         Plot p = Terraces.plot("reroll_shrine");
         int x = p.x(), z = p.z(), g = p.y(), f = g + 1;
@@ -238,10 +238,8 @@ final class Grounds {
         s.set(x, f + 9, z, Blocks.TERRACOTTA);
         s.set(x, f + 10, z, Blocks.LIGHTNING_ROD);
         Cottage.hang(s, x, s.v.isAir(x, f + 8, z) ? f + 8 : f + 7, z, 2);
-        s.set(x, f, z, Blocks.CHISELED_SANDSTONE);
-        site.shrine = new BlockPos(x, f + 1, z);
-        s.set(x, f + 1, z, Halls.shrine());
-        s.sign(x - 2, f, z - 1, Direction.WEST, "killclaude.sign.shrine", 3);
+        Halls.weaponShrine(site, s, x, f, z, p.faces(), Blocks.CHISELED_SANDSTONE);
+        s.sign(x - 2, f, z - 2, Direction.WEST, "killclaude.sign.shrine", 3);
         for (int dz = -1; dz <= 1; dz++) s.set(x + 3, f, z + dz, dz == 0 ? Cottage.leaves(Blocks.FLOWERING_AZALEA_LEAVES) : Cottage.leaves(Blocks.AZALEA_LEAVES));
     }
 
@@ -284,10 +282,10 @@ final class Grounds {
             s.set(d.getX(), f, d.getZ(), Blocks.CHISELED_SANDSTONE);
             s.set(d.getX(), g, d.getZ(), Blocks.CUT_SANDSTONE);
         }
-        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ACCESSORY};
+        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ITEM};
         for (int i = 0; i < kinds.length; i++) {
             BlockPos d = SHOP_DISPLAYS.get(i);
-            site.goods("shop_" + kinds[i].name().toLowerCase(java.util.Locale.ROOT), d.getX(), d.getY(), d.getZ(), kinds[i]);
+            site.goods("shop_" + kinds[i].name().toLowerCase(java.util.Locale.ROOT) + (i == 2 ? "_2" : ""), d.getX(), d.getY(), d.getZ(), kinds[i]);
         }
         int bar = x1 - 3;
         for (int z = cz - 3; z <= cz + 3; z++) s.set(bar, f, z, Math.abs(z - cz) == 3 ? Cottage.TRIM : Sculpt.slab(Blocks.BIRCH_SLAB, true));

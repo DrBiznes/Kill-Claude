@@ -24,13 +24,14 @@ public final class RoadStation extends BasicStation {
             GATE = new Vec3(0.5, LOW + 1, LongWay.GATE + 44.5), SHORE = new Vec3(0.5, HomeShore.ground(0, LongWay.SHORE - 8) + 1, LongWay.SHORE - 7.5);
 
     public RoadStation() {
-        super("road", "THE LONG WAY HOME", District.PLOTS, 91, Blocks.SMOOTH_QUARTZ);
+        super("road", "THE LONG WAY HOME", District.ENDING, 10, Blocks.SMOOTH_QUARTZ);
     }
 
     @Override
     public List<StationButton> buttons() {
         return List.of(
-                StationButton.action("portal", "Portal home", "Claude goes in", RoadStation::portal),
+                StationButton.action("portal", "Portal home", "Claude goes in", player -> portal(player, "cold_storage")),
+                StationButton.action("portal_cache", "Portal home", "in The Cache", player -> portal(player, "cache")),
                 StationButton.action("all", "Play it", "from the start", player -> play(player, null)),
                 StationButton.action("crash", "Everything", "at once", player -> play(player, CRASH)),
                 StationButton.action("boss", "You become", "the boss", player -> play(player, BOSS)),
@@ -47,9 +48,9 @@ public final class RoadStation extends BasicStation {
         player.displayClientMessage(problem, true);
     }
 
-    /** The end of the last layer, on the Sandbox's floor, and then the road. */
-    public static void portal(ServerPlayer player) {
-        Component problem = RunManager.startWon(player.server, player.server.getPlayerList().getPlayers(), List.of("sandbox", LongWay.ID), new Random().nextInt(1_000_000));
+    /** The end of this layer, as if it were the last one, and then the road. */
+    public static void portal(ServerPlayer player, String world) {
+        Component problem = RunManager.startWon(player.server, player.server.getPlayerList().getPlayers(), List.of(world, LongWay.ID), new Random().nextInt(1_000_000));
         if (problem != null) player.displayClientMessage(problem, true);
     }
 

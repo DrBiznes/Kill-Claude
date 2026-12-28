@@ -31,13 +31,13 @@ The landmark, and the backdrop of the finale. It answers every question, so it w
 
 | Site | What it is |
 |---|---|
-| `entry` | A round terrace with the gate you came through, the four starting sets, the **request sign**, and two tidy flower beds. One has a gray slab poured over half of it |
+| `entry` | A round terrace with the gate you came through, the **request sign**, and two tidy flower beds. One has a gray slab poured over half of it |
 | `welcome_arch` | *WELCOM* on banners. The last letter lies in the bushes to the right. Low on purpose: from the entry you see the tower's face over it |
 | `combat_shrine` | A practice ring with six standing stones for cover. The shrine is in the middle, enemies come in at radius 9 |
 | `mountain_shrine` | The shrine in front of the mountain, one to twelve, with its curled horn |
 | `reroll_shrine` | A small round pavilion |
 | `big_chest` | A plinth on paving |
-| `shop` | Sells a passive, a weapon and an accessory for Tokens ([../../LOOT.md](../../LOOT.md)) |
+| `shop` | Sells a weapon and two passives for Tokens ([../../LOOT.md](../../LOOT.md)) |
 | `canteen` | The food stand, left of the steps up to the lake, in sight from the arch ([../../LOOT.md](../../LOOT.md)) |
 | `keeper_walk` | A ring in the paving, flush, and a bench east of it |
 | `gust_west`, `gust_east` | **Chairlifts** instead of launch pads |

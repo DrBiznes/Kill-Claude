@@ -14,15 +14,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * The class hall (docs/HUB.md §2): a long hall under a copper roof with a fire in the middle and a lantern tower over it,
- * and four gabled bays, one for each class. What a class is shows from outside already: the forge smokes, the
- * shooting stall has its awning, the library a round purple window, the ring thrower a ring.
+ * and four gabled bays: one for each class, and one to make a noise in. What a class is shows from outside already: the forge smokes, the
+ * shooting stall has its awning, the library a round purple window, the music corner a copper ring.
  *
  * <p>In the wrong version one window of the front sits a block too high, and somebody evened out a corner of the floor.
  */
@@ -31,7 +31,9 @@ public final class HubClassHall {
     /** The block you walk on, and the hall's middle. */
     private static final int F = PLOT.y(), CX = PLOT.x(), CZ = PLOT.z();
     private static final int X0 = CX - 13, X1 = CX + 13, Z0 = CZ - 7, Z1 = CZ + 7, EAVE = F + 7;
-    /** Middle of each class's bay in the order of {@code StartingSet}: blade and revolver in the north, wand and chakram in the south. */
+    /** Bays with a teacher, the first ones in {@link #BAY_X}. The last has nobody: it was the Chakram's, until that left the game. */
+    static final int CLASSES = 3;
+    /** Middle of each bay, the classes in the order of {@code StartingSet}: blade and revolver in the north, wand and music in the south. */
     private static final int[] BAY_X = {CX - 6, CX + 6, CX - 6, CX + 6};
 
     private final Site site;
@@ -80,7 +82,7 @@ public final class HubClassHall {
         forge(BAY_X[0]);
         stall(BAY_X[1]);
         library(BAY_X[2]);
-        rings(BAY_X[3]);
+        music(BAY_X[3]);
         for (int bay = 0; bay < 4; bay++) front(bay);
         Lodge.path(s, X0 - 5, CZ + 0.5, X0 - 1, CZ + 0.5, F, 2.6);
         Lodge.path(s, X1 + 1, CZ + 0.5, PLOT.x() + PLOT.radius(), CZ + 0.5, F, 1.8);
@@ -181,20 +183,20 @@ public final class HubClassHall {
         }
     }
 
-    /** What every bay has: its own floor, the step the teacher stands on, a name over the way in. */
+    /** What every bay has: its own floor, a step to stand on, a name over the way in. */
     private void front(int bay) {
         int x = BAY_X[bay], out = north(bay) ? -1 : 1;
         Block paving = new Block[] {Blocks.POLISHED_DEEPSLATE, Blocks.PACKED_MUD, Blocks.PURPLE_TERRACOTTA, Blocks.WAXED_CUT_COPPER}[bay];
         for (int px = x - 3; px <= x + 3; px++) for (int k = 7; k <= 11; k++) s.set(px, F, CZ + out * k, paving);
         for (int px = x - 1; px <= x + 1; px++) for (int k = 9; k <= 10; k++) s.set(px, F + 1, CZ + out * k, slab(Blocks.SMOOTH_STONE_SLAB, false));
         Direction in = out < 0 ? Direction.SOUTH : Direction.NORTH;
-        // The hall's wall stops here: two posts with a lamp each, and the banner of the class on the beam between them.
+        // The hall's wall stops here: two posts with a lamp each, and the banner of the bay on the beam between them.
         for (int px : new int[] {x - 4, x + 4}) {
             s.box(px, F + 1, CZ + out * 7, px, EAVE, CZ + out * 7, Lodge.POST);
             s.set(px, F + 4, CZ + out * 6, facing(Blocks.SPRUCE_TRAPDOOR, in));
             s.set(px, F + 5, CZ + out * 6, Blocks.LANTERN);
         }
-        String key = "killclaude.hub." + (before ? "before." : "after.") + "sign." + new String[] {"blade", "revolver", "wand", "chakram"}[bay];
+        String key = "killclaude.hub." + (before ? "before." : "after.") + "sign." + new String[] {"blade", "revolver", "wand", "music"}[bay];
         s.wallSign(x - 4, F + 2, CZ + out * 6, in, key, 4);
         Block banner = new Block[] {Blocks.RED_WALL_BANNER, Blocks.YELLOW_WALL_BANNER, Blocks.PURPLE_WALL_BANNER, Blocks.ORANGE_WALL_BANNER}[bay];
         s.set(x + 4, F + 3, CZ + out * 6, facing(banner, in));
@@ -269,8 +271,8 @@ public final class HubClassHall {
         s.set(x - 2, F + 1, z - 5, Blocks.ENCHANTING_TABLE);
     }
 
-    /** Chakram: rings to throw through, and things that ring when you hit them. */
-    private void rings(int x) {
+    /** Music: three note blocks on the step, each with a sound of its own from what it stands on, a bell and some slime. */
+    private void music(int x) {
         int z = CZ + 12;
         for (int px = x - 4; px <= x + 4; px++) {
             for (int y = F + 2; y <= F + 11; y++) {
@@ -285,6 +287,12 @@ public final class HubClassHall {
         for (int px : new int[] {x - 2, x, x + 2}) {
             s.set(px, F + 1, z - 1, Blocks.WAXED_COPPER_BLOCK);
             s.set(px, F + 2, z - 1, px == x ? facing(Blocks.BELL, Direction.NORTH) : Blocks.SLIME_BLOCK.defaultBlockState());
+        }
+        Block[] under = {Blocks.CLAY, Blocks.GOLD_BLOCK, Blocks.PACKED_ICE};
+        NoteBlockInstrument[] sounds = {NoteBlockInstrument.FLUTE, NoteBlockInstrument.BELL, NoteBlockInstrument.CHIME};
+        for (int i = 0; i < 3; i++) {
+            s.set(x - 1 + i, F + 1, z - 2, under[i]);
+            s.set(x - 1 + i, F + 2, z - 2, Blocks.NOTE_BLOCK.defaultBlockState().setValue(BlockStateProperties.NOTEBLOCK_INSTRUMENT, sounds[i]).setValue(BlockStateProperties.NOTE, 4 * i));
         }
         for (int side : new int[] {-3, 3}) {
             for (int k = 2; k <= 4; k += 2) {

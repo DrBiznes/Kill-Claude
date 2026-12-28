@@ -17,7 +17,7 @@ the rule from the first playtest that everything must look vanilla.
    - **Pages** (inventory, party list, chests): ivory, dark text, oat slots and thin oat lines.
    - **Buttons:** dark with a clay edge, solid clay under the mouse. Not ivory: vanilla writes on them in white.
 3. **Palette** (`client/hud/Ui`): slate `1F1E1D` `30302E` `4D4C48`, ivory `FAF9F5`, oat `E3DACC` `C9BFAE`, clay `D97757`
-   `F0A283` `A64F36`, health `8FC4B3`, danger `E5484D`. Items carry the colour of their tier: ivory, green, blue, gold.
+   `F0A283` `A64F36`, health `8FC4B3`, danger `E5484D`. Items carry the colour of their tier: ivory, green, blue, red. Every slot with one has a thin frame in it, and its card an edge (`items/client/TierLook`).
    The edge can take another colour in each layer; for now it is clay everywhere (`Ui.EDGE`).
 4. **The small star** (7x7, our own drawing) means "Claude": a round won, a goal, "wait" while it pulses. **No big logo**, and
    none on the Token. It is a separate sprite, so it can be swapped.
@@ -48,7 +48,7 @@ the rule from the first playtest that everything must look vanilla.
 |---|---|---|---|
 | Ammo | Iron's Arms `ammo_hud` | Its default. With more heart rows it may collide, so check at 3 rows | Iron's Arms |
 | Tokens | Currency | Left of the hotbar, past the offhand slot | Box with a letter block that hops when you gain some. **Tokens are bits of text**, so a Token is a printer's block with a letter on it; dropped ones show a, e, &, ? or ! |
-| Hookshot aim | Whether the hook would catch, and what | On the target itself, only while holding the Hookshot | Brackets: teal takes you there, orange with arrows brings it to you. Small teal dots mark other anchors in reach; a grey mark with a distance is too far ([m2b/items.md](m2b/items.md)) |
+| Hookshot aim | Whether the hook would catch, and what | On the target itself, only while holding the Hookshot | §2l, [m2b/items.md](m2b/items.md) |
 | Pickup card | Name + one-line flavour, "Synergy!" | Top centre, ~2 s | Toast-style panel (the advancement toast frame) |
 | Difficulty | How hard the run has become | Top right | §2e |
 | Party frames | Teammates' head, name, health; "Down" | Top left, others only | §2d |
@@ -124,7 +124,7 @@ you carry their item or a branch lends them. Each slot has three looks:
 | Slam | Airborne, 2+ blocks above the floor | Item-bar style height bar while airborne (teal once high enough, full at 12 blocks: the shockwave stops growing there) |
 | Leap | On the ground, sprinting, off cooldown | Vanilla item-cooldown veil while on cooldown |
 
-The strip also teaches the input combos. We have no keybinds, so a slot lighting up the moment a combo
+The strip also teaches the input combos. No move has a keybind, so a slot lighting up the moment a combo
 becomes possible is how players find the moves. The Iron's Arms ammo counter sits in the bottom-right
 corner; check at narrow GUI widths that it doesn't collide with a full strip.
 
@@ -161,12 +161,30 @@ Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 
 ## 2g. Inventory (`client/hud/KcInventoryScreen`)
 
-There are no armour slots (COMBAT §2.9), and the figure has their room.
+**Our own screen over Minecraft's slots, in the dark look** (**Decided**, james, 2026-12-28: "the dark mode ones look better"). Nothing is blurred or dimmed, because the game goes on.
 
-Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
-In the bottom row of the pack (COMBAT §2), empty ammo slots show a faint bullet; pointing at one says what it is (`items/client/PackSlots`).
-With Swap Space the page grows by a row under the hotbar (`items/RowSlot`).
-Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
+- **Left, your items,** best tier first, with how many slots of the pack are taken. Under a line: bullets, then wool and whatever else is in the pack. Empty slots don't show, except the three for ammo (a faint bullet, `items/client/PackSlots`)
+  and one free slot while you carry something that fits there. The list gets wider, up to 9 columns, when it is long.
+- **Middle, you,** with what you wear.
+- **Right, one card** for the item you point at (`client/pack/ItemCard`): it stays in its place, so it never covers what you point at. Below it your stats; the part of a stat the item gives turns clay. A weapon with a lot to say takes the room of the stats.
+- **The hotbar and the offhand** are the HUD's own, at the same place, and work.
+- The party, the map and the difficulty hide while it is open (`HudClient.covered`).
+
+**What the mouse does** (james: "think about easy interaction for fast paced gameplay"):
+
+| | Weapons, food, tools, everything on the hotbar | Items that work by being carried |
+|---|---|---|
+| Left button, drag | Minecraft's own | Picks it up only to look; dragged out of the window it is destroyed |
+| Right button | Minecraft's own | Once marks it red, a second time destroys the whole stack |
+| Q | Drops it | Marks it red |
+| Number keys, F | Minecraft's own | Nothing |
+
+There is no question "are you sure": the red edge is the question. An item can't be thrown out, traded or given.
+
+**The code.** `KcInventoryScreen` extends Minecraft's `InventoryScreen` and moves its slots each frame (`mixin/client/SlotAccess`), so everything the server knows of stays as it was. `client/pack/PackGrid` (the list) and `ItemCard` are shared with the window for a full pack.
+
+**The lesson** (`world/hub/opening/Lesson`; **Claude's call** after james asked for "a brief tutorial for it in the hub, it should feel natural"). On the first walk Claude gives you an item and a cookie, and the foot of the list shows three steps: point at it, right-click it twice,
+drag the cookie out. Each ticks off when you do it. It comes once, only in the hub, and nothing waits for it. Who ran past him finds it in the inventory anyway. Playground: *The inventory* on the board THE HUB.
 
 ## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 
@@ -189,6 +207,38 @@ The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for 
 - **The start screen** is one panel over the live view, nearly opaque because Claude and his name stand right behind it. From the top: Claude's face with his line, four seats with everybody's kit, your kit, then the difficulty, the Subagent and the modifiers in one row. Two buttons at the bottom, the one that goes on always right.
 - **The panel at the top:** what the gate is doing, a bar, and a face with a star for each player, full when ready. Under it is a chip with the key to press. It gets an ivory edge once only you are missing.
 - **The light over the screen** is made of squares, 34 to the screen's height, in the colours of the gate. Titles are drawn over it, so the world's name can be read while it opens. The map goes once the light has reached its corner.
+
+## 2k. No room (`items/swap/client/SwapScreen`)
+
+Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of the inventory's own list and card (`client/pack`), so it reads the same.
+- **Left** what you could give for it, by tier; for a weapon the hotbar. **Right** the new thing, and under it the one you point at, with "all 3 are gone" over it.
+- **Near the middle, not at the edges** like the inventory, because the mouse starts there. Nothing is dimmed and the game goes on.
+- **One click swaps.** Esc or the inventory key leaves the new thing where it is. The first quarter of a second takes no click, so a double click on a chest destroys nothing.
+- **It explains itself:** while you point at nothing, the place under the new thing says what a click does.
+
+## 2l. The crosshair (`client/hud/Crosshair`)
+
+**Decided** (james, 2026-12-28): not Minecraft's crosshair any more, and the marks for tools go with the new one. The design is Claude's.
+
+**A dot, and round it a frame that says what is in your hand.** Ivory with a slate edge, so it reads on snow and in a cave without Minecraft's inverted colours.
+
+| In hand | Round the dot |
+|---|---|
+| Nothing, or anything not named here | Nothing |
+| **A gun** | **Iron's Arms' own crosshair,** with nothing of ours on it: no dot, hit mark or bar (**Decided**, james, 2026-12-28: "get out of the way") |
+| A blade or a whip | An edge on each side |
+| A wand, spellbook or scroll | Four sparks |
+| Something to throw | Two rungs below, to aim over |
+| Tool Use | Four corners. Faint with nothing in reach, teal on what it can take, closed in round what it holds. The server says which (`ToolGripPayload`), because only it knows what is loose and light enough |
+| The Hookshot | One pixel. Its marks are on its targets, in the same corners: teal takes you there, **gold** brings it to you, a grey one with a number is too far, small diamonds are the other anchors |
+
+- **You hit something:** four strokes flash across it. Ivory, gold for a critical hit, red and larger for a kill.
+- **A thin bar below** fills while a wand's big spell comes back, or any held thing with a wait of 0.8 seconds or more does.
+- **No clay here.** Orange in the world is an enemy's attack (§1.5). That is why the Hookshot's second mark went from orange to gold.
+- It is still Minecraft's own layer (`wrapLayer`), so the view over the shoulder moves it like before ([CAMERA.md](CAMERA.md) §3).
+- F3 still shows Minecraft's axes.
+- **Art:** `art/gui/crosshair.py`; edit the script, not the PNGs. A resource pack can replace each part under `hud/crosshair`.
+- **Test:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=crosshair scripts/cloud-client.sh` holds each kind of thing and takes pictures.
 
 ## 3. Minimap (2026-12-27)
 
@@ -276,8 +326,11 @@ does is in GAME_DESIGN §2.1.
   in `Layers.ENDING`, that is the win of the last layer. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.
 - **Continue** stands beside Singleplayer when a run was left, and leads straight back into it. With friends you go through Multiplayer and the hub's gate instead; its tip says so.
-- **Pause menu** (`KcPauseScreen`). Back to game, Settings, Mods, Save and quit. No advancements,
-  statistics or Open to LAN.
+- **Pause menu** (`KcPauseScreen`, the same dark look; **Decided**, james, 2026-12-28). Left: Back to game, Items, Map, Settings, Invite friends or Copy address, Save and quit (a guest: Leave the party), and small at the bottom Mods and, with friends, Players.
+  Someone who watches has Back to the hub instead of Items. No advancements, statistics or Open to LAN.
+  - **Right, how the run stands** (`client/hud/RunPanel`): the layer, the mood and the temperature, the time, each branch with its wool, and one line that says what is next. Alone you see your items; with friends everyone's health, Tokens and items. In the hub it is shorter.
+  - **Alone the game stops** and goes a little darker. With friends it goes on, says so, and nothing is dimmed.
+  - The server tells the client once a second (`RunStatusPayload`, from `run/HudFeed`). Playground: *Pause screen* on the HUD board, then Escape; with *Party* it is the one for friends.
 - Ours extend vanilla's `TitleScreen` and `PauseScreen`, so a widget can still be added from
   `ScreenEvent.Init.Post`. `Menus` swaps only the exact vanilla classes.
 - **Art.** The logos come from `art/logo/make_logo.py`; edit the script, not the PNGs. The background is six
@@ -305,3 +358,13 @@ does is in GAME_DESIGN §2.1.
 - **Music:** *Wait*, as on the menu after the win. On the menu its own song goes on.
 - New people or parts of the game: add a line. The last joke counts the Claudes by itself.
 
+### 6b. The mouse cursor
+
+**Decided** (james, 2026-12-28): our own cursor, on a mod that every player needs, in a resource pack that is on by itself.
+
+- [Minecraft Cursor](research/MINECRAFT_CURSOR.md) shows it and picks the shape: an arrow, a hand over what can be clicked, a fist while dragging, a beam in text, a spark that turns while something loads,
+  an arrow with a sign when a click would move a whole stack or does nothing.
+- **The look:** ivory with a slate outline and one part in clay, the colours of the rest (§1). The three arrows point with the same corner, so nothing jumps when a sign appears.
+- **The pack** is `src/main/resources/resourcepacks/cursors`, put in by `client/Cursors`. It is always on. A player's own cursor pack goes on top of it, and size and single
+  shapes are in **Controls > Mouse Settings**, which the mod adds to.
+- **Art:** `art/gui/cursors.py`; edit the script, not the PNGs.

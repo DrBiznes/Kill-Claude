@@ -10,7 +10,8 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 
 - **Always the host's items,** for everybody in the run, whoever has more. It is settled when the run begins, saved with it, and stays the same in every layer. A guest reads in the chat whose items these are and how many.
 - **Everybody earns for themselves,** also in a friend's run. A guest who does what an item asks for keeps it at home.
-- **An item without a condition is there from the start.** On 2026-12-27 that was 33 of 43. A game test keeps it at three in five or more, and keeps at least one item from the start in every tier of weapons, passives and accessories, so nobody rolls a Legendary and gets something worse.
+- **An item without a condition is there from the start.** Three in five or more are, which a game test checks, and at least one in every tier of weapons and passives, so nobody rolls a Legendary and gets something worse.
+- **Every Legendary passive is locked but one** (**Decided**, james, 2026-12-28): Cascading Failure. Of the Legendary weapons the Edge Case is free.
 - **Unlocking never changes the odds of a tier** ([TIERS.md](TIERS.md) §9). It makes a tier more varied.
 - **An item once earned stays earned,** also if its condition changes later.
 - **Losing counts.** At least one condition comes to you by playing at all, and one by going down.
@@ -26,11 +27,50 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Lazy Loading | Common | Carry 5 weapons at once in a run |
 | Checksum Ring | Common | Win a fight with two hearts or less left |
 | Gradient Descent | Uncommon | Finish the branch The Drop Tower |
-| Tail Call | Rare | Defeat 25 enemies while you are in the air |
-| Backprop | Rare | Go down 3 times |
+| Warm Boot Band | Uncommon | Hit for 40 damage or more at once, 20 times |
+| Cold Boot Band | Uncommon | Defeat 15 enemies while they are slowed |
+| Positive Feedback | Uncommon | Land 100 crits |
+| Bug Report | Uncommon | Carry 10 different items at once |
 | Frost Wand | Uncommon | Win the fight at 2 combat shrines |
-| Force Push | Rare | Open a golden chest |
+| Backprop | Rare | Go down 3 times |
+| Segfault | Rare | Defeat 25 enemies while they are bleeding |
+| Attention Head | Rare | Defeat 3 bosses |
+| Circuit Breaker | Rare | Win 3 fights with two hearts or less left |
+| Swap Space | Rare | Carry 15 different items at once |
+| Orphan Process | Legendary | Defeat 5 enemies within 3 seconds |
+| Blast Radius | Legendary | Defeat 8 enemies within 3 seconds |
+| Cherry-Pick | Legendary | Open 3 golden chests |
+| Fan-Out | Legendary | Carry 2 Webhooks at once |
+| Broadcast Storm | Legendary | Carry 2 Chains of Thought at once |
+| Critical Path | Legendary | Carry 4 High Confidences at once |
+| Reply All | Legendary | Defeat 6 bosses |
+| Full Attention | Legendary | Defeat 150 enemies with a wand or a spellbook in your hand |
 | Long Context | Legendary | Win a run |
+
+**Weapons** (**Decided**, james, 2026-12-28, that more of them are unlocked; which and how is Claude's call):
+
+| Weapon | Tier | What to do |
+|---|---|---|
+| Air Gapped | Uncommon | Defeat 15 enemies while you are in the air |
+| Remote Call | Uncommon | Defeat 15 enemies from 20 blocks away or more |
+| Heuristic | Uncommon | Defeat 100 enemies with a gun in your hand |
+| Random Seed | Uncommon | Open a golden chest |
+| Final Answer | Uncommon | Defeat 2 bosses |
+| Pull Request | Uncommon | Finish 4 branches |
+| Edge Network | Rare | Defeat 40 enemies from 20 blocks away or more |
+| Flame War | Rare | Defeat 30 enemies while they are on fire |
+| Freeze Frame | Rare | Defeat 30 enemies while they are slowed |
+| Ghost in the Machine | Rare | Go down 5 times |
+| Infinite Loop | Rare | Finish 10 runs. Losing counts |
+| Garbage Collector | Rare | Defeat 6 enemies within 3 seconds |
+| Context Collapse | Rare | Carry 20 different items at once |
+| Zero Day | Rare | Land 300 crits |
+| Monolith | Rare | Hit for 40 damage or more at once, 60 times |
+| Stream of Consciousness | Rare | Defeat 400 enemies with a gun in your hand |
+| Packet Storm | Rare | Win the fight at 5 combat shrines |
+
+With the Frost Wand, Long Context, Reply All and Full Attention above that is 21 locked and about 30 free. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
+**New weapons stay free until james has played them.** Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`, counted already).
 
 The numbers are first guesses. A condition should teach something the item is about.
 
@@ -39,8 +79,9 @@ The numbers are first guesses. A condition should teach something the item is ab
 One line in `Unlocks`:
 
 ```java
-lock("tail_call", Deed.AIR_KILLS, 25);
+lock("circuit_breaker", Deed.CLOSE_CALLS, 3);
 lock("gradient_descent", "drop_tower");   // a branch
+lock("fan_out", Passive.WEBHOOK, 2);      // so many copies of another item at once
 ```
 
 The id is the passive's, the gun build's, or otherwise the item's. The hint, the shape on the wall, the progress and the count come by themselves. Chests, shop, shrine and the director's gifts leave it out until the host has it.
@@ -53,7 +94,7 @@ The id is the passive's, the gun build's, or otherwise the item's. The hint, the
 
 On the new land, plot `storage` ([HUB.md](HUB.md) §2). `HubStorage` builds it; `meta/unlock/client/Collection` draws what hangs in it on each player's own screen.
 
-- **Weapons** on the left, **passives** ahead, **accessories** on the right, common first. The walls have room for 27, 39 and 27. A game test fails when a wall is full.
+- **Weapons** on the left, **Common and Uncommon items** ahead, **Rare and Legendary items** on the right, common first. Once a wall has more things than barrels they hang closer and smaller (`HubStorage.Wall.cell`), so there is room for 85, 125 and 85. A game test fails when a wall is full.
 - **An unlocked item** shows itself with an edge in its tier's colour. Look at it to read its name, tier and what it does.
 - **A locked one** is a gray shape. Look at it for the hint and how far you are.
 - Over the door stands how many you have.
@@ -61,7 +102,7 @@ On the new land, plot `storage` ([HUB.md](HUB.md) §2). `HubStorage` builds it; 
 
 ## 5. Trying and testing it
 
-- **Playground:** New things, ITEM UNLOCKS. Everything there is on a copy.
+- **Playground:** The hub, ITEM UNLOCKS. Everything there is on a copy.
 - **Its buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=unlocks scripts/cloud-client.sh`.
 - **The hall in the game:** `scripts/cloud-client.sh runHubSelfTest -Pland=unlocks` photographs it with nothing unlocked, earns one item and then all.
 - **Game tests:** `UnlockGameTests`. 21,000 rolls never give a locked item and give every other one.

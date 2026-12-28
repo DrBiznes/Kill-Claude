@@ -17,11 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChainBlock;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -29,8 +26,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The Pump House, a building branch standing on The Cache's tall spot (docs/layers/cache/README.md §7b).
  *
- * <p>Built inside the copper pump tower at (98, 46, -14): three stacked raft-and-gallery levels
- * connected by interior copper stairs, topping out in The Siphon's basin and a south wool balcony
+ * <p>Built inside the copper pump tower at (98, 46, -14): a cellar with a pouring puzzle ({@link PumpTanks}), a raft that
+ * rises with the water ({@link PumpRaft}) past a gallery with a fight, up to The Siphon's basin and a south wool balcony
  * with a zip-line back to the cavern sand.
  */
 public final class PumpHouse {
@@ -44,12 +41,15 @@ public final class PumpHouse {
             EnemyEntities.SIPHON.id(),
             Blocks.CYAN_WOOL,
             0x3BA3A8,
-            "A tall copper pump tower. You fight on floating rafts and ring galleries as you climb from the boiler cellar to the top basin. Boss: The Siphon, clogged by feeding it a barrel while it breathes in.");
+            "A tall copper pump tower full of water. In the cellar three glass tanks have to be poured until two of them hold four. Then the pump lifts the water, and a raft with the party on it, twice: flyers come through the portholes, and burst pipes have to be shut together before it goes on. Half way up walkers fight from a ring gallery round the raft. Boss: The Siphon, clogged by feeding it a barrel while it breathes in.");
 
-    private static final int FLOOR1 = 47; // entry & first fight
-    private static final int FLOOR2 = 61; // keeper's gallery & second fight
-    private static final int BOSS_Y = 75; // top basin (The Siphon)
+    private static final int FLOOR1 = 47; // the cellar
+    private static final int FLOOR2 = FLOOR1 + PumpRaft.RISE; // the gallery
+    private static final int BOSS_Y = FLOOR2 + PumpRaft.RISE; // top basin (The Siphon)
     private static final int CEIL_Y = 90;
+
+    /** For fights that something else starts. */
+    private static final AABB NOWHERE = box(-999, FLOOR1, -999, -998, FLOOR1, -998);
 
     static void build(Site site, Sculpt s) {
         Plot p = Cache.plot("tall_spot");
@@ -77,14 +77,13 @@ public final class PumpHouse {
             }
         }
 
-        // Build the three stacked floors (gallery + central raft + bridges + lighting).
+        // The cellar, the gallery half way up and the basin. The raft goes from one to the next.
         raftFloor(s, cx, cz, FLOOR1, true);
+        PumpTanks.build(site, s, new BlockPos(cx, FLOOR1, cz));
         raftFloor(s, cx, cz, FLOOR2, false);
         bossBasin(s, cx, cz, BOSS_Y);
-
-        // Interior spiral stair along the inside wall (r = 9.5..11.5) from FLOOR1 -> FLOOR2 -> BOSS_Y.
-        spiralStair(s, cx, cz, FLOOR1, FLOOR2, 0.25 * Math.PI, 1.35 * Math.PI);
-        spiralStair(s, cx, cz, FLOOR2, BOSS_Y, 1.35 * Math.PI, 2.45 * Math.PI);
+        PumpRaft.build(site, s, cx, cz);
+        site.link(cx - 10, FLOOR1, cz, cx - 10, FLOOR2, cz).link(cx - 10, FLOOR2, cz, cx - 10, BOSS_Y, cz);
 
         // West entrance doorway & gate (slot "pump_house").
         for (int x = cx - 17; x <= cx - 11; x++) {
@@ -105,32 +104,23 @@ public final class PumpHouse {
         site.arrival("boss_" + ID, cx + 0.5, BOSS_Y, cz - 9.5, 0);
         site.labels.put("gate_" + ID, new Vec3(cx - 16.5, FLOOR1 + 5.5, cz + 0.5));
 
-        // Interactive pump handles on Floor 1 and Floor 2 (sound + steam feedback).
-        pumpHandle(site, s, "pump_handle_1", cx, FLOOR1, cz - 7);
-        pumpHandle(site, s, "pump_handle_2", cx, FLOOR2, cz - 7);
+        site.supply("pump_keeper", cx + 10, FLOOR2, cz + 2, Direction.WEST);
+        site.supply("pump_book", cx + 10, FLOOR2, cz - 2, Direction.WEST);
 
-        // A hatch over each stair until the floor's fight is won.
-        hatch(site, s, "pump_stair1", cx, cz, FLOOR2 - 1, copperDoor);
-        hatch(site, s, "pump_stair2", cx, cz, BOSS_Y - 1, copperDoor);
+        // What comes through the portholes while the raft goes up. PumpRaft starts them.
+        site.fights.add(new Site.Fight("pump_rise1", NOWHERE, List.of(), List.of(), portholes(cx, FLOOR1 + 9, cz), 4, 1, false, null, null)
+                .wave(Asks.many(Tag.FLYING, Tag.FODDER)));
 
-        // Keeper's breather supplies on Floor 2 raft edge.
-        site.supply("pump_keeper", cx - 5, FLOOR2, cz, Direction.EAST);
-
-        // Fight 1 (Floor 1: boiler cellar / first floor).
-        site.fights.add(new Site.Fight("pump_floor1", box(cx - 11, FLOOR1, cz - 11, cx + 11, FLOOR1 + 6, cz + 11),
-                List.of(), List.of("pump_stair1"),
-                ringSpawns(cx, FLOOR1, cz),
-                5, 2, false, null, null)
-                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.FLYING, Tag.BURSTER))
-                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER)));
-
-        // Fight 2 (Floor 2: rising / third floor).
-        site.fights.add(new Site.Fight("pump_floor2", box(cx - 11, FLOOR2, cz - 11, cx + 11, FLOOR2 + 6, cz + 11),
-                List.of(), List.of("pump_stair2"),
-                ringSpawns(cx, FLOOR2, cz),
+        // Walkers keep to the gallery, and the raft lies in the middle of them.
+        site.fights.add(new Site.Fight("pump_gallery", box(cx - 11, FLOOR2, cz - 11, cx + 11, FLOOR2 + 6, cz + 11),
+                List.of(), List.of(),
+                gallery(cx, FLOOR2, cz),
                 7, 2, false, null, null)
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER))
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.FLYING, Tag.BURSTER)));
+
+        site.fights.add(new Site.Fight("pump_rise2", NOWHERE, List.of(), List.of(), portholes(cx, FLOOR2 + 9, cz), 4, 1, false, null, null)
+                .wave(Asks.many(Tag.FLYING, Tag.FODDER)));
 
         // Boss Fight (Top Basin: The Siphon).
         site.fights.add(new Site.Fight("pump_boss", box(cx - 11, BOSS_Y, cz - 11, cx + 11, BOSS_Y + 8, cz + 11),
@@ -147,31 +137,25 @@ public final class PumpHouse {
                 .camera("pump_boss", cx - 9, BOSS_Y + 7, cz - 8, cx + 1, BOSS_Y + 2, cz + 2);
     }
 
-    /** Ring gallery (r = 8.5..12) + central raft (r <= 6.5) connected by 4 plank gangways. */
-    private static void raftFloor(Sculpt s, int cx, int cz, int feet, boolean shallowWater) {
+    /** A ring gallery round the shaft. In the cellar the raft lies in shallow water with planks across to it. */
+    private static void raftFloor(Sculpt s, int cx, int cz, int feet, boolean cellar) {
         for (int dx = -12; dx <= 12; dx++) {
             for (int dz = -12; dz <= 12; dz++) {
                 double d = Math.hypot(dx, dz);
                 if (d > 12.2) continue;
                 int x = cx + dx, z = cz + dz;
-                boolean bridge = (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) && d <= 9.2;
-                if (d <= 6.5 || bridge) {
-                    s.set(x, feet - 1, z, Blocks.OAK_PLANKS);
-                } else if (d >= 8.5) {
-                    s.set(x, feet - 1, z, (Math.floorMod(dx + dz, 4) == 0) ? Blocks.STONE_BRICKS : Blocks.SMOOTH_STONE);
-                } else {
-                    // Shallow water basin between raft and gallery (1 block deep max, playable).
-                    s.set(x, feet - 2, z, Blocks.STONE_BRICKS);
-                    s.set(x, feet - 1, z, shallowWater ? Blocks.WATER : Blocks.OAK_SLAB);
-                }
+                if (cellar) s.set(x, feet - 2, z, Blocks.STONE_BRICKS);
+                if (d >= 8.5) s.set(x, feet - 1, z, (Math.floorMod(dx + dz, 4) == 0) ? Blocks.STONE_BRICKS : Blocks.SMOOTH_STONE);
+                else if (cellar) s.set(x, feet - 1, z, (Math.abs(dx) == 3 || Math.abs(dz) == 3) && d > 6.5 && !PumpRaft.raft(dx, dz) ? Blocks.OAK_PLANKS : Blocks.WATER);
             }
         }
-        // Hanging warm lanterns around the gallery.
         for (int k = 0; k < 4; k++) {
             double a = k * Math.PI / 2.0 + Math.PI / 4.0;
-            int lx = cx + (int) Math.round(Math.cos(a) * 9.5);
-            int lz = cz + (int) Math.round(Math.sin(a) * 9.5);
-            s.set(lx, feet + 5, lz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            int lx = cx + (int) Math.round(Math.cos(a) * 10.5);
+            int lz = cz + (int) Math.round(Math.sin(a) * 10.5);
+            // On brackets in the wall: nothing hangs in the raft's way.
+            s.set(lx, feet + 5, lz, Blocks.OCHRE_FROGLIGHT);
+            s.set(lx + (int) Math.signum(lx - cx), feet + 5, lz, Blocks.WAXED_COPPER_BLOCK);
         }
     }
 
@@ -188,48 +172,10 @@ public final class PumpHouse {
         // Four decorative barrels around the basin rim as visual cue for The Siphon's mechanic.
         for (int k = 0; k < 4; k++) {
             double a = k * Math.PI / 2.0 + Math.PI / 4.0;
-            int bx = cx + (int) Math.round(Math.cos(a) * 8.5);
-            int bz = cz + (int) Math.round(Math.sin(a) * 8.5);
+            int bx = cx + (int) Math.round(Math.cos(a) * 10.5);
+            int bz = cz + (int) Math.round(Math.sin(a) * 10.5);
             s.set(bx, feet, bz, Blocks.BARREL);
         }
-    }
-
-    /** Wide interior spiral stair (width 3) climbing smoothly 1 block per step. */
-    private static void spiralStair(Sculpt s, int cx, int cz, int y0, int y1, double a0, double a1) {
-        int steps = y1 - y0;
-        for (int i = 0; i <= steps; i++) {
-            double t0 = i / (double) steps;
-            double t1 = Math.min(1.0, (i + 1.4) / steps);
-            int y = y0 + i;
-            for (double a = a0 + (a1 - a0) * t0; a <= a0 + (a1 - a0) * t1; a += 0.04) {
-                for (double r = 9.0; r <= 12.0; r += 0.5) {
-                    int x = cx + (int) Math.round(Math.cos(a) * r);
-                    int z = cz + (int) Math.round(Math.sin(a) * r);
-                    s.set(x, y - 1, z, Blocks.SPRUCE_PLANKS);
-                    for (int h = 0; h <= 4; h++) s.set(x, y + h, z, Sculpt.AIR);
-                }
-            }
-        }
-    }
-
-    /** Shuts the hole a stair comes up through. A door on the stair itself would take its steps away when it opens. */
-    private static void hatch(Site site, Sculpt s, String id, int cx, int cz, int y, BlockState closed) {
-        List<BlockPos> cells = new ArrayList<>();
-        for (int dx = -12; dx <= 12; dx++) {
-            for (int dz = -12; dz <= 12; dz++) {
-                if (Math.hypot(dx, dz) <= 12.2 && site.volume.isAir(cx + dx, y, cz + dz)) cells.add(new BlockPos(cx + dx, y, cz + dz));
-            }
-        }
-        site.doors.put(id, new Site.Door(id, List.copyOf(cells), closed, true));
-        for (BlockPos cell : cells) s.set(cell.getX(), y, cell.getZ(), closed);
-    }
-
-    private static void pumpHandle(Site site, Sculpt s, String id, int x, int feet, int z) {
-        s.set(x, feet, z, Blocks.WAXED_CUT_COPPER);
-        BlockPos pos = new BlockPos(x, feet + 1, z);
-        s.set(pos.getX(), pos.getY(), pos.getZ(), Blocks.LEVER);
-        site.interacts.add(new Site.Interact(id, pos, (live, player) ->
-                live.level.playSound(null, player.blockPosition(), SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 1.0f, 0.8f)));
     }
 
     private static List<Site.Spawn> ringSpawns(int cx, int feet, int cz) {
@@ -239,6 +185,26 @@ public final class PumpHouse {
             int sx = cx + (int) Math.round(Math.cos(a) * 5.0);
             int sz = cz + (int) Math.round(Math.sin(a) * 5.0);
             spawns.add(k % 3 == 2 ? air(sx, feet + 4, sz) : ground(sx, feet, sz));
+        }
+        return spawns;
+    }
+
+    private static List<Site.Spawn> gallery(int cx, int feet, int cz) {
+        List<Site.Spawn> spawns = new ArrayList<>();
+        for (int k = 0; k < 6; k++) {
+            double a = k * Math.PI / 3.0 + 0.5;
+            spawns.add(ground(cx + (int) Math.round(Math.cos(a) * 10), feet, cz + (int) Math.round(Math.sin(a) * 10)));
+        }
+        spawns.add(air(cx - 4, feet + 5, cz + 4));
+        spawns.add(air(cx + 4, feet + 5, cz - 4));
+        return spawns;
+    }
+
+    private static List<Site.Spawn> portholes(int cx, int y, int cz) {
+        List<Site.Spawn> spawns = new ArrayList<>();
+        for (int k = 0; k < 4; k++) {
+            double a = k * Math.PI / 2.0 + Math.PI / 4.0;
+            spawns.add(air(cx + (int) Math.round(Math.cos(a) * 9), y, cz + (int) Math.round(Math.sin(a) * 9)));
         }
         return spawns;
     }

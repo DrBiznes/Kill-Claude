@@ -7,6 +7,7 @@ import com.killclaude.items.tool.HookLoose;
 import com.killclaude.net.KcNetwork;
 import java.util.Set;
 import com.killclaude.items.TokensPayload;
+import com.killclaude.items.swap.client.SwapClient;
 import com.killclaude.items.worn.client.WornClient;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -33,11 +34,12 @@ public final class ItemsClient {
     public static void init(IEventBus modBus) {
         WornClient.init(modBus);
         PackSlots.init();
+        SwapClient.init(modBus);
+        TierLook.init(modBus);
         TokensPayload.onReceive = ItemHud::set;
         KcNetwork.onHookLoose = payload -> HookLoose.told(payload.bodies());
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerEntityRenderer(ItemModule.HOOK_ENTITY.get(), HookRenderer::new));
-        modBus.addListener(EnsembleLayer::add);
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.CROSSHAIR, KcIds.id("hook_aim"), HookReticle::render);
             event.registerAbove(VanillaGuiLayers.HOTBAR, KcIds.id("tokens"), ItemHud::renderTokens);

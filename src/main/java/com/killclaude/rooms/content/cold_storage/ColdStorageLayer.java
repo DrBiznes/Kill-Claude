@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * Layer 3: Cold Storage (docs/layers/cold_storage/README.md).
  *
- * <p>Three branches for version 0.1.0: The Snow Globe (on {@code wide_spot}), The Rink, and Thaw,
+ * <p>Four branches: The Snow Globe (on {@code wide_spot}), The Ice Hotel (on {@code tall_spot}), The Rink, and Thaw,
  * with {@link FloeArena#THERMOSTAT} as its final boss.
  */
 public final class ColdStorageLayer {
@@ -23,7 +23,15 @@ public final class ColdStorageLayer {
             EnemyEntities.SKATER.id(),
             Blocks.WHITE_WOOL,
             0xF0F4F8,
-            "A giant glass snow globe on a wooden foot. Turning the brass key shakes the whole globe, tossing enemies into the air and shifting the snow drifts into three ground plans. Boss: The Skater, flipped upside down by shaking while it is mid-jump.");
+            "A giant glass snow globe on a wooden foot. The foot is a music box: snow buries two of its three drums, and all three have to play at once to open the stair. Turning the brass key shakes the whole globe, tossing enemies into the air and shifting the snow drifts into three ground plans. Boss: The Skater, flipped upside down by shaking while it is mid-jump.");
+
+    public static final Wing ICE_HOTEL = new Wing(
+            IceHotel.ID,
+            null,
+            EnemyEntities.CONCIERGE.id(),
+            Blocks.RED_WOOL,
+            0xC4433A,
+            "A tall hotel of ice. The lift only goes to the top floor and reception is at the bottom, so the party goes down by dropping chandeliers: they crush whoever stands under them and break thin floor. In the breakfast room the chandelier runs on a rail, and in the ballroom three of them hang on two rails that cross and each has to be cranked over the rim of its colour. Boss: The Concierge, a bell on a luggage trolley, opened by a chandelier on its head. After each round the floor goes, and the fight goes on one floor lower.");
 
     public static final Wing RINK = new Wing(
             "rink",
@@ -39,12 +47,12 @@ public final class ColdStorageLayer {
             EnemyEntities.BOILER.id(),
             Blocks.CYAN_WOOL,
             0x3E9DB5,
-            "The lake's pump station. One lever toggles every room between frozen and thawed: ice holds things fast, water floats, sinks and turns wheels. Boss: The Boiler, opened by freezing its feet while it wades in the pool.");
+            "The lake's pump station. One lever in each room freezes or thaws its water. On ice, barrels and weights slide until something stops them; in water the one floats and the other sinks, onto plates. A falling stream turns a shaft that has to be frozen in line. Boss: The Boiler, opened by freezing its feet while it wades in the pool.");
 
     public static final Layer LAYER = new Layer(
             "cold_storage",
-            List.of(new Spot("wide_spot", List.of(SnowGlobe.ID))),
+            List.of(new Spot("wide_spot", List.of(SnowGlobe.ID)), new Spot("tall_spot", List.of(IceHotel.ID))),
             (map, buildings) -> ColdStorage.build(),
-            List.of(SNOW_GLOBE, RINK, THAW),
+            List.of(SNOW_GLOBE, ICE_HOTEL, RINK, THAW),
             List.of(FloeArena.THERMOSTAT));
 }

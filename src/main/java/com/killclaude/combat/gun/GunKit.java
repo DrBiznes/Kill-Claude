@@ -6,11 +6,13 @@ import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Gun stacks for kits, classes and dev commands. Works only in item ids and stacks, so callers never
@@ -24,11 +26,20 @@ public final class GunKit {
         return stack(id, 1);
     }
 
-    /** A set's starting gun (COMBAT §2.1). It uses ammo like any other; the shrine just won't take it. */
+    /** A set's starting gun (COMBAT §2.1). It uses ammo like any other. */
     public static ItemStack starterGun(ResourceLocation id) {
-        ItemStack stack = gun(id);
+        return starter(gun(id));
+    }
+
+    /** Marks a set's weapon: the shrine won't gamble it, and nobody trades for it. */
+    public static ItemStack starter(ItemStack stack) {
         if (!stack.isEmpty()) stack.set(GunModule.STARTER.get(), Unit.INSTANCE);
         return stack;
+    }
+
+    /** The gun in someone's main hand, or null. */
+    static @Nullable ItemStack heldGun(LivingEntity shooter) {
+        return isGun(shooter.getMainHandItem()) ? shooter.getMainHandItem() : null;
     }
 
     public static boolean isStarter(ItemStack stack) {
@@ -57,16 +68,6 @@ public final class GunKit {
             else if (isGun(stack)) rounds += Math.max(0, ArtificeBridge.magazineCount(stack));
         }
         return rounds;
-    }
-
-    /**
-     * Fires a gun the player carries but doesn't hold, at a point: no ammo, no recoil, and it counts as nobody's shot.
-     *
-     * @param share how much of its damage it does
-     * @return ticks until it would fire again in the hand, its reloads spread over its shots; 0 if it can't
-     */
-    public static int fireAlong(ServerPlayer player, ItemStack gun, double share, Vec3 from, Vec3 at) {
-        return ArtificeBridge.fireAlong(player, gun, share, from, at);
     }
 
     public static boolean hasGun(Player player) {

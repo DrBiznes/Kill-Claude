@@ -39,7 +39,7 @@ public final class FindersKeepers {
     public static final BlockPos ORIGIN = new BlockPos(1024, 112, -384);
 
     public static final Wings.Wing WING = new Wings.Wing(ID, FindersKeepers::build, EnemyEntities.MAGPIE.id(), Blocks.YELLOW_WOOL, 0xE6B830,
-            "Claude's lost-property office. Evictors steal five golden things from a plinth and carry them to wall holes; hit them to make them drop it and walk over it to return it. Boss: The Magpie, opened by letting it grab three golden things.");
+            "Claude's lost-property office. Evictors steal five golden things from a plinth and carry them to wall holes; hit them to make them drop it and walk over it to return it. One room has a turning floor with levers that reverse it. Before the boss: nine things on scales, one is brass and lighter, two weighings to find it. Boss: The Magpie, opened by letting it grab three golden things.");
 
     /** Plain lost-property office palette: dark oak trim/shelves, stone walls, oak plank & smooth stone fight floors. Never teal, blue, purple, red, or gold on fight floors. */
     private static final Look OFFICE = new Look() {
@@ -112,14 +112,15 @@ public final class FindersKeepers {
         gate(site, s, "shelves_out", 91, true);
         gate(site, s, "turntable_in", 116, false);
         gate(site, s, "turntable_out", 156, true);
-        gate(site, s, "boss_in", 181, false);
+        gate(site, s, "scales_out", 178, true);
+        gate(site, s, "boss_in", 182, false);
         gate(site, s, "boss_out", 226, true);
 
         // Corridor lighting and arrivals.
-        for (int lz : new int[] {13, 49, 92, 116, 156, 181, 226}) s.set(0, 6, lz, OFFICE.light);
+        for (int lz : new int[] {13, 49, 92, 116, 156, 180, 226}) s.set(0, 6, lz, OFFICE.light);
         site.arrival("shelves", 0.5, 1, 49.0, 0);
         site.arrival("turntable", 0.5, 1, 116.0, 0);
-        site.arrival("boss", 0.5, 1, 179.0, 0);
+        site.arrival("boss", 0.5, 1, 180.0, 0);
 
         // Cameras for levelViews.
         site.camera("lobby", -6, 5, -4, 2, 2, 8)
@@ -129,6 +130,8 @@ public final class FindersKeepers {
                 .camera("shelves_holes", 5, 5, 76, 15, 2, 70)
                 .camera("shelves_low", 0, 3, 56, 0, 2, 74)
                 .camera("turntable", -13, 10, 122, 0, 2, 136)
+                .camera("scales", 4, 6, 161, -4, 2, 171)
+                .camera("counter_scales", -5, 5, 162, 6, 2, 170)
                 .camera("vault", -14, 12, 190, 0, 3, 205)
                 .camera("wool", 6, 5, 230, -2, 2, 238);
         return site;
@@ -235,13 +238,7 @@ public final class FindersKeepers {
         Space.build(s, Sdf.slabRound(-16, 1, 120, 16, 12, 152, 3), null, 1, Space.Bays.STRAIGHT);
         s.box(-18, 14, 118, 18, 14, 154, Blocks.STONE_BRICKS);
 
-        // Circular turning-floor inlay around the central plinth at (0, 1, 136).
-        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
-            double d = Math.hypot(dx, dz);
-            if (d <= 7.2 && d >= 2.2) {
-                s.set(dx, 0, 136 + dz, d > 6.2 ? Blocks.WAXED_CUT_COPPER : Blocks.DARK_OAK_PLANKS);
-            }
-        }
+        Turntable.build(site, s, new BlockPos(0, 1, 136));
         plinth(s, 0, 1, 136);
 
         // Four wall holes (two west, two east).
@@ -266,19 +263,13 @@ public final class FindersKeepers {
         TreasureHeist.attach(site, new TreasureHeist.Plan("turntable", box(-16, 1, 120, 16, 12, 152), new BlockPos(0, 1, 136), holes, false));
     }
 
-    // ---- Room 5: The Scales (x -10..10, z 160..176, gather + supplies) --------------------------
+    // ---- Room 5: The Scales (x -10..10, z 160..176, puzzle + supplies) --------------------------
 
     private static void scales(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-10, 1, 160, 10, 9, 176, 2), null, 1, Space.Bays.STRAIGHT);
         s.box(-12, 11, 158, 12, 11, 178, Blocks.STONE_BRICKS);
-        // Decorative balance scale monument on the west side.
-        s.box(-7, 1, 168, -7, 5, 168, Blocks.WAXED_CUT_COPPER);
-        s.box(-7, 5, 165, -7, 5, 171, Blocks.WAXED_COPPER_BLOCK);
-        s.set(-7, 4, 165, Blocks.CHAIN);
-        s.set(-7, 3, 165, Blocks.GOLD_BLOCK);
-        s.set(-7, 4, 171, Blocks.CHAIN);
-        s.set(-7, 3, 171, Blocks.DEEPSLATE_BRICKS);
-        site.supply("scales", 7, 1, 168, Direction.WEST);
+        LostScales.build(site, s);
+        site.supply("scales", -4, 1, 162, Direction.SOUTH);
     }
 
     // ---- Room 6: Boss — The Vault (round, 38 across, centre (0, 1, 205)) ------------------------

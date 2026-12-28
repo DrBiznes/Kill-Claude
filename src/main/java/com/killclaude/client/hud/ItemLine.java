@@ -1,6 +1,8 @@
 package com.killclaude.client.hud;
 
 import com.killclaude.items.ItemText;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Tier;
 import com.killclaude.mixin.client.GuiAccess;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +29,9 @@ public final class ItemLine {
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
         Component name = count > 1 ? Component.translatable("killclaude.loot.several", stack.getHoverName(), count) : stack.getHoverName();
+        // White says Common here too: our own edge is too close to the red of a Legendary.
+        Tier tier = ItemTiers.of(stack);
+        if (tier != null) name = Component.empty().append(name).append("  ").append(tier.label());
         Component brief = ItemText.brief(stack);
         List<FormattedCharSequence> lines = brief == null ? List.of() : split(font, brief.copy().withColor(Ui.OAT_DARK & 0xFFFFFF), Math.min(WIDEST, g.guiWidth() - 40));
 
@@ -41,7 +46,7 @@ public final class ItemLine {
 
         int middle = g.guiWidth() / 2, y = bottom - high;
         int colour = Ui.rarity(stack);
-        Ui.panel(g, middle - wide / 2 - 7, y, wide + 14, high, colour == Ui.IVORY ? Ui.EDGE : colour);
+        Ui.panel(g, middle - wide / 2 - 7, y, wide + 14, high, tier != null ? 0xFF000000 | tier.color : colour == Ui.IVORY ? Ui.EDGE : colour);
         y += PAD;
         g.drawString(font, name, middle - font.width(name) / 2, y, colour, false);
         for (FormattedCharSequence line : lines) g.drawString(font, line, middle - font.width(line) / 2, y += ROW, Ui.OAT_DARK, false);

@@ -34,7 +34,7 @@ public final class RinkTuning {
     public static final double STONE_RANGE = 25.0;
 
     // ---- Curling stone physics (blocks per second) -----------------------------------------------
-    /** Light enough that walking and every starting weapon (Blade, Revolver, Wand, Chakram) move it cleanly. */
+    /** Light enough that walking and every starting weapon (Blade, Revolver, Wand) move it cleanly. */
     public static final double STONE_MASS = 0.8;
     /** Minimum horizontal speed from a hit/push to kick off a glide on clear ice. */
     public static final double STONE_TRIGGER_SPEED = 0.9;

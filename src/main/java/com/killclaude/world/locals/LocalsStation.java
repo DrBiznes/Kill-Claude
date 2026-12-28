@@ -29,7 +29,7 @@ public final class LocalsStation extends BasicStation {
     private static boolean scared;
 
     public LocalsStation() {
-        super("locals", "LOCALS", District.PLOTS, 37, Blocks.LIME_TERRACOTTA);
+        super("locals", "LOCALS", District.WORLDS, 61, Blocks.LIME_TERRACOTTA);
     }
 
     @Override

@@ -7,62 +7,60 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Decides where every board stands. A board is a wall with its buttons two blocks apart, a sign over each, in one to
- * {@value #MAX_ROWS} rows. Boards of a district stand side by side with a gap; one that doesn't fit gets more rows, then
- * goes to the next line, and if there is no room at all it is a {@link #problems problem} that a game test reports.
+ * Every {@link Station} with its buttons, and where the ones with ground of their own stand: in rows south of the platforms,
+ * each behind a road, with a gate at its north end.
  */
 public final class BoardLayout {
-    static final int MAX_ROWS = 3;
-    /** Between two boards on one line. */
-    private static final int GAP = 2;
-    /** The wall, the command blocks behind it, and the back. */
-    static final int THICK = 3;
-    /** Kept clear in front of a board, signs included. */
-    static final int STANDING_ROOM = 3;
-
     private static final int Y = Playground.GROUND_Y;
-    // The street of plots: boards along its south side, from west to east.
-    private static final int STREET_X0 = -60, STREET_X1 = 110, STREET_Z = 76, PLOT_GAP = 6;
+    private static final int ROW_X0 = -60, ROW_X1 = 110, ROW_Z = 76;
+    /** Between two plots: room for a hedge and a tree. */
+    static final int GAP = 7;
+    /** The road, and from its edge to the gate and on to the plot. */
+    static final int ROAD = 5, GATE = 2, DEEP = 3;
+    /** From the back of a row to the next road. */
+    private static final int BEHIND = 7;
+    /** West of all rows, from one to the next. */
+    static final int AVENUE_X0 = ROW_X0 - 7, AVENUE_X1 = ROW_X0 - 4;
 
-    /** @param command the block that does the work, behind the wall the button is on */
-    public record PlacedButton(String board, StationButton button, String command, BlockPos buttonPos, BlockPos commandBlock, BlockPos signPos) {
-        public String key() {
-            return board + "/" + button.id();
+    /** One road with plots along its south side. */
+    public record Row(int z, int x1) {
+        BoundingBox road() {
+            return new BoundingBox(AVENUE_X0, Y, z, x1, Y, z + ROAD - 1);
         }
     }
 
-    /**
-     * @param first ground block under the board's left end, as you read it
-     * @param along left to right
-     * @param facing where the signs look
-     */
-    public record Board(Station station, BlockPos first, Direction along, Direction facing, int columns, int rows, List<PlacedButton> buttons,
-            @Nullable Plot plot) {
-        int width() {
-            return columns * 2 + 1;
+    /** @param at eye height in front of the station's gate, or where its district begins. For whoever wants to look at it */
+    public record PlacedButton(String board, StationButton button, String command, BlockPos at) {
+        public String key() {
+            return board + "/" + button.id();
         }
 
-        /** Highest block of the wall. */
-        int top() {
-            return Y + rows * 2 + 1;
+        public BlockPos buttonPos() {
+            return at;
+        }
+    }
+
+    /** @param front the ground block in the middle of its gate, or where its district begins */
+    public record Board(Station station, BlockPos front, List<PlacedButton> buttons, @Nullable Plot plot) {
+        /** Where you come from. */
+        public Direction facing() {
+            return Direction.NORTH;
         }
 
-        /** Everything the board is made of. */
-        public BoundingBox walls() {
-            return BoundingBox.fromCorners(first, first.relative(along, width() - 1).relative(facing.getOpposite(), THICK - 1).atY(top()));
-        }
-
-        /** The board and where you stand to use it. Nothing else may be in here. */
-        public BoundingBox claimed() {
-            return BoundingBox.fromCorners(first.above().relative(facing, STANDING_ROOM), first.relative(along, width() - 1).relative(facing.getOpposite(), THICK - 1).atY(top() + 3));
+        /** Its ground and the road in front of its gate: here the menu opens on it. */
+        boolean around(Vec3 at) {
+            if (plot == null) return false;
+            BoundingBox box = plot.box();
+            return at.x >= box.minX() - 3 && at.x < box.maxX() + 4 && at.z >= box.minZ() - DEEP - GATE - ROAD && at.z < box.maxZ() + 4;
         }
     }
 
     private final List<Board> boards = new ArrayList<>();
-    private final List<String> problems = new ArrayList<>();
+    private final List<Row> rows = new ArrayList<>();
 
     private BoardLayout() {}
 
@@ -70,129 +68,83 @@ public final class BoardLayout {
         return boards;
     }
 
-    public List<String> problems() {
-        return problems;
+    public List<Row> rows() {
+        return rows;
     }
 
     public List<PlacedButton> buttons() {
         return boards.stream().flatMap(b -> b.buttons().stream()).toList();
     }
 
+    /** The page that belongs to a place. Null on a road between places. */
+    public @Nullable Board at(Vec3 where) {
+        for (Board board : boards) if (board.around(where)) return board;
+        for (District district : District.values()) {
+            if (district.areas.stream().noneMatch(area -> area.has(where.x, where.z))) continue;
+            for (Board board : boards) if (board.station().district() == district && board.plot() == null) return board;
+        }
+        return null;
+    }
+
     public static BoardLayout of(List<Station> stations) {
         BoardLayout layout = new BoardLayout();
-        for (District district : District.values()) {
-            List<Station> here = stations.stream().filter(s -> s.district() == district).toList();
-            if (district == District.PLOTS) layout.street(here);
-            else layout.lines(district, here);
+        int x = ROW_X0, z = ROW_Z, deepest = 0;
+        for (Station station : stations) {
+            Vec3i size = station.ground();
+            if (size == null) {
+                Vec3 arrive = station.district().arrive == null ? Playground.SPAWN : station.district().arrive;
+                layout.add(station, BlockPos.containing(arrive).below(), null);
+                continue;
+            }
+            if (x > ROW_X0 && x + size.getX() - 1 > ROW_X1) {
+                layout.rows.add(new Row(z, x - GAP));
+                x = ROW_X0;
+                z += deepest + BEHIND;
+                deepest = 0;
+            }
+            Plot plot = new Plot(new BlockPos(x, Y + 1, z + ROAD + GATE + DEEP), size);
+            layout.add(station, new BlockPos(x + size.getX() / 2, Y, z + ROAD + GATE), plot);
+            x += size.getX() + GAP;
+            deepest = Math.max(deepest, ROAD + GATE + DEEP + size.getZ());
         }
+        if (x > ROW_X0) layout.rows.add(new Row(z, x - GAP));
         return layout;
     }
 
-    private void lines(District district, List<Station> stations) {
-        int[] used = new int[district.lines.size()];
-        for (Station station : stations) {
-            List<StationButton> buttons = station.buttons();
-            if (!fit(district, station, buttons, used)) {
-                problems.add("no room for the board " + station.id() + " (" + buttons.size() + " buttons) in " + district
-                        + ": give the district another line, or move the board to another one");
-            }
-        }
+    private void add(Station station, BlockPos front, @Nullable Plot plot) {
+        List<PlacedButton> placed = station.buttons().stream().map(button -> new PlacedButton(station.id(), button, button.commandFor(station), front.above(2))).toList();
+        boards.add(new Board(station, front, placed, plot));
     }
 
-    private boolean fit(District district, Station station, List<StationButton> buttons, int[] used) {
-        for (int rows = rows(buttons.size()); rows <= MAX_ROWS; rows++) {
-            int width = columns(buttons.size(), rows) * 2 + 1;
-            for (int i = 0; i < used.length; i++) {
-                District.Line line = district.lines.get(i);
-                int start = used[i] == 0 ? 0 : used[i] + GAP;
-                if (start + width > line.length()) continue;
-                used[i] = start + width;
-                boards.add(board(station, buttons, line.ground(start), line.along(), line.facing(), rows, null));
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** Boards face north, plots lie behind them; a full row starts another street further south. */
-    private void street(List<Station> stations) {
-        int x = STREET_X0, z = STREET_Z, deepest = 0;
-        for (Station station : stations) {
-            List<StationButton> buttons = station.buttons();
-            Vec3i size = station.ground();
-            int rows = rows(buttons.size()), board = columns(buttons.size(), rows) * 2 + 1;
-            int width = Math.max(board, size == null ? 0 : size.getX());
-            if (x > STREET_X0 && x + width - 1 > STREET_X1) {
-                x = STREET_X0;
-                z += deepest + 16;
-                deepest = 0;
-            }
-            Plot plot = size == null ? null : new Plot(new BlockPos(x + (width - size.getX()) / 2, Y + 1, z + THICK + 1), size);
-            // Facing north you read from east to west.
-            BlockPos first = new BlockPos(x + (width - board) / 2 + board - 1, Y, z);
-            boards.add(board(station, buttons, first, Direction.WEST, Direction.NORTH, rows, plot));
-            x += width + PLOT_GAP;
-            deepest = Math.max(deepest, THICK + 1 + (size == null ? 0 : size.getZ()));
-        }
-    }
-
-    private static int rows(int buttons) {
-        return buttons <= 4 ? 1 : 2;
-    }
-
-    private static int columns(int buttons, int rows) {
-        return Math.max(1, (buttons + rows - 1) / rows);
-    }
-
-    private static Board board(Station station, List<StationButton> buttons, BlockPos first, Direction along, Direction facing, int rows, @Nullable Plot plot) {
-        int columns = columns(buttons.size(), rows);
-        List<PlacedButton> placed = new ArrayList<>();
-        for (int i = 0; i < buttons.size(); i++) {
-            StationButton button = buttons.get(i);
-            // The first button is at the top left. A single row is at eye height.
-            int row = i / columns, up = rows == 1 ? 2 : 1 + 2 * (rows - 1 - row);
-            BlockPos wall = first.relative(along, 1 + 2 * (i % columns)).above(up);
-            placed.add(new PlacedButton(station.id(), button, button.commandFor(station), wall.relative(facing), wall.relative(facing.getOpposite()),
-                    wall.above().relative(facing)));
-        }
-        return new Board(station, first, along, facing, columns, rows, List.copyOf(placed), plot);
-    }
-
-    /** The whole of the ground the playground uses, boards and plots included. */
+    /** The whole of the ground the playground uses, plots included. */
     BoundingBox extent(BoundingBox fixed) {
         List<BoundingBox> all = new ArrayList<>(List.of(fixed));
-        for (Board board : boards) {
-            all.add(board.claimed());
-            if (board.plot() != null) all.add(board.plot().box());
-        }
+        for (Board board : boards) if (board.plot() != null) all.add(board.plot().box().inflatedBy(GAP));
+        for (Row row : rows) all.add(row.road());
         return BoundingBox.encapsulatingBoxes(all).orElseThrow();
     }
 
-    /** Anything that stands in anything else, words that don't fit their sign, and ids used twice. Empty is good. */
-    public List<String> check(List<BoundingBox> taken) {
-        List<String> out = new ArrayList<>(problems);
+    /** Words that are too long for the menu, ids used twice, pages without a button. Empty is good. */
+    public List<String> check() {
+        List<String> out = new ArrayList<>();
         for (int i = 0; i < boards.size(); i++) {
             Board a = boards.get(i);
             String name = a.station().id();
             if (!name.matches("[a-z0-9_]+")) out.add(name + ": a station's id is lower case letters, digits and _");
-            for (int j = 0; j < i; j++) {
-                Board b = boards.get(j);
-                if (name.equals(b.station().id())) out.add(name + ": two stations have this id");
-                if (a.claimed().intersects(b.walls()) || a.walls().intersects(b.claimed())) out.add(name + " and " + b.station().id() + " stand in each other's way");
-                if (a.plot() != null && (a.plot().box().intersects(b.claimed()) || b.plot() != null && a.plot().box().intersects(b.plot().box()))) {
-                    out.add("the plot of " + name + " runs into " + b.station().id());
-                }
-            }
-            for (BoundingBox box : taken) if (a.claimed().intersects(box)) out.add(name + " stands in " + box);
+            for (int j = 0; j < i; j++) if (name.equals(boards.get(j).station().id())) out.add(name + ": two stations have this id");
             if (a.buttons().isEmpty()) out.add(name + ": no buttons");
             if (a.buttons().stream().map(b -> b.button().id()).distinct().count() < a.buttons().size()) out.add(name + ": two buttons with one id");
+            if (a.plot() != null && at(Vec3.atBottomCenterOf(a.front().above())) != a) out.add(name + ": the menu doesn't open on it at its own gate");
             for (PlacedButton b : a.buttons()) {
-                List<String> label = Boards.wrap(b.button().label());
-                if (label.size() > 2) out.add(b.key() + ": \"" + b.button().label() + "\" takes more than two lines");
-                for (String line : label) if (line.length() > StationButton.LINE) out.add(b.key() + ": \"" + line + "\" is too long for a sign");
-                if (b.button().subNow().length() > StationButton.LINE) out.add(b.key() + ": \"" + b.button().subNow() + "\" is too long for a sign");
+                if (b.button().label().length() > StationButton.LABEL) out.add(b.key() + ": \"" + b.button().label() + "\" is too long");
+                if (b.button().subNow().length() > StationButton.SUB) out.add(b.key() + ": \"" + b.button().subNow() + "\" is too long");
                 if (!b.button().id().matches("[a-z0-9_]+")) out.add(b.key() + ": a button's id is lower case letters, digits and _");
             }
+        }
+        for (District district : District.values()) {
+            if (district.arrive == null) continue;
+            Board here = at(district.arrive);
+            if (here == null || here.station().district() != district) out.add(district + ": the menu opens on " + (here == null ? "nothing" : here.station().id()) + " where you arrive");
         }
         return out;
     }

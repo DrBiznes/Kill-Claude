@@ -56,7 +56,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 3. **Moving is the fun part.** Jumps, swings and drops with momentum. Leave room for them.
 4. **A fight and the place it is in belong together.** Load Test got "much better" when two Cursors joined its moving platform.
 5. **Detail where people look,** plain where they work: full on the map and in the buildings on it, simple in the hidden branches (ROOM_KIT §3c).
-6. **A few finished things over many half ones:** six guns, not thirty.
+6. **A few finished things over many half ones:** a gun, a boss or a room is done before the next one starts.
 7. **You can always tell what to do next.** james got stuck twice: how to take the wool, and how to start the last fight.
 8. **Funny and kind.** Claude is proud of his worlds. The jokes are short and on him.
 
@@ -123,7 +123,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   |---|---|
   | The landing and the post office | Your party meets here, and you **invite friends** by mail |
   | Claude, at the gate | Ask him, and he **starts the run** (§2.1) |
-  | Class hall | Switch **class** (Blade, Revolver, Wand, Chakram). A class is only the items you start with (COMBAT §2.1) |
+  | Class hall | Switch **class** (Blade, Revolver, Wand). A class is only the items you start with (COMBAT §2.1) |
   | Training ground | Borrow any weapon you have unlocked and try it on dummies (**Decided**, james, 2026-12-27). What you borrow stays there |
   | Workshop | **Options,** as levers and dials. The temperature dial is the **difficulty:** 0.2 Chilled, 0.7 Toasty, 1.0 Meltdown |
   | Storage hall | **Unlocks:** every item in a frame, the ones you don't have yet empty |
@@ -166,7 +166,7 @@ About 80 minutes for new players. No world comes up twice in a run.
 
 **What a layer is** (ROOMS §2):
 - One large **main area**, outdoors or in one huge space, built terrain first. It holds the monument and the Guardian's arena, the chests you pay
-  for, a combat shrine, the mountain challenge, the shop, the Reroll Shrine, the big chest, secrets, and the entrances to the branches.
+  for, a combat shrine, the mountain challenge, the shop, the weapon shrine, the big chest, secrets, and the entrances to the branches.
 - At least four **branches**, of which **three are open** per run. Each teaches one idea over about four rooms, ends in its own boss, and is the main
   way to earn money.
 - You go out, come back richer, spend, and choose again. The main area is calm: enemies don't keep spawning there.
@@ -250,7 +250,7 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
   not after each room (**Decided**, james, 2026-12-27: "thats too easy"). Everyone down ends the run. Alone, your first death is forgiven (**Second Draft**).
 - **Loot never causes a fight.** A collected coin pays everyone. Each player opens a chest with their own Tokens and gets their own
   loot. Items may be handed over.
-- **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, there is no armour, accessories and passive items work
+- **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, there is no armour, passive items work
   from anywhere in the inventory (COMBAT §2.9).
 - **Building is off** in runs, except with the Build Kit tool on marked blocks.
 - **Physics:** crates, seesaws, ropes and platforms are real bodies (Sable). They make puzzles, moving ground and loose cover (ROOMS §5a, §6a).

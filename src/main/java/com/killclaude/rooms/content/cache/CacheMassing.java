@@ -1,11 +1,9 @@
 package com.killclaude.rooms.content.cache;
 
-import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.style.CachePalette;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -20,7 +18,6 @@ final class CacheMassing {
         giantChest(s, openRoof);
         hangingWreck(s, openRoof);
         pumpTower(s);
-        divingBell(s, openRoof);
         grottoAnchor(s);
         flora(s, land);
     }
@@ -57,7 +54,12 @@ final class CacheMassing {
                     boolean corner = Math.abs(x) >= hx - 4 && Math.abs(z) >= hz - 4;
                     boolean rib = Math.abs(x) <= 2 || Math.abs(Math.abs(x) - 16) <= 1;
                     boolean band = (edgeY || corner || rib) && (Math.abs(x) == hx || Math.abs(z) == hz);
-                    if (band) s.set(x, y, z, CachePalette.CHEST_GOLD);
+                    if (band) {
+                        s.set(x, y, z, CachePalette.CHEST_GOLD);
+                        // The fittings stand out of the wood.
+                        if (Math.abs(z) == hz) s.set(x, y, z + Integer.signum(z), CachePalette.CHEST_GOLD);
+                        if (Math.abs(x) == hx) s.set(x + Integer.signum(x), y, z, CachePalette.CHEST_GOLD);
+                    }
                     else s.set(x, y, z, CachePalette.CHEST_WOOD);
                 }
             }
@@ -72,7 +74,7 @@ final class CacheMassing {
             s.box(kx, y0 + 10, lockZ, kx, y0 + 12, lockZ, Blocks.DEEPSLATE_BRICKS);
         }
 
-        // Arched chest lid (y = 73..86) with gold ribs, slightly ajar on the south face.
+        // Arched chest lid (y = 73..86) with gold ribs, shut until the second wool (CacheChest).
         int lidBase = y1 + 1;
         for (int x = -hx; x <= hx; x++) {
             for (int z = -hz; z <= hz; z++) {
@@ -81,7 +83,7 @@ final class CacheMassing {
                 int topY = lidBase + arch;
                 boolean endCap = Math.abs(x) >= hx - 2;
                 boolean goldBand = Math.abs(x) >= hx - 4 || Math.abs(x) <= 2 || Math.abs(Math.abs(x) - 16) <= 1 || Math.abs(z) >= hz - 2;
-                if (endCap) {
+                if (endCap || Math.abs(z) == hz) {
                     for (int y = lidBase; y <= topY; y++) {
                         s.set(x, y, z, (goldBand || y >= topY - 1) ? CachePalette.CHEST_GOLD : CachePalette.CHEST_WOOD);
                     }
@@ -403,98 +405,10 @@ final class CacheMassing {
         }
     }
 
-    /** Reflective blue pool stand-in at (56, 44, -88) (Step 3 adds the deep shaft) and copper diving bell hovering on a chain. */
-    private static void divingBell(Sculpt s, boolean openRoof) {
-        int cx = 56, cz = -88, holeR = 8;
-
-        // Reflective blue pool stand-in flush with the sand (Step 3 replaces this with the deep diving-bell shaft).
-        for (int dx = -holeR - 2; dx <= holeR + 2; dx++) {
-            for (int dz = -holeR - 2; dz <= holeR + 2; dz++) {
-                double d = Math.hypot(dx, dz);
-                int x = cx + dx, z = cz + dz;
-                if (d <= holeR) {
-                    s.set(x, Cache.SAND - 2, z, Blocks.DARK_PRISMARINE);
-                    s.set(x, Cache.SAND - 1, z, Blocks.WATER);
-                    s.set(x, Cache.SAND, z, Sculpt.AIR);
-                } else if (d <= holeR + 1.5) {
-                    s.set(x, Cache.SAND - 1, z, Blocks.STONE_BRICKS);
-                    s.set(x, Cache.SAND, z, Blocks.SMOOTH_SANDSTONE);
-                }
-            }
-        }
-
-        // Copper diving bell frame hovering at y = 54..63.
-        int bellBase = Cache.SAND + 10; // 54
-        int bellTop = bellBase + 9; // 63
-        for (int y = bellBase; y <= bellTop; y++) {
-            double r = y <= bellBase + 5 ? 4.2 : 4.2 * Math.sqrt(Math.max(0.0, 1.0 - Math.pow((y - (bellBase + 5)) / 4.5, 2)));
-            int span = (int) Math.ceil(r);
-            for (int dx = -span; dx <= span; dx++) {
-                for (int dz = -span; dz <= span; dz++) {
-                    double d = Math.hypot(dx, dz);
-                    if (d > r || d < r - 1.3) continue;
-                    boolean window = y >= bellBase + 2 && y <= bellBase + 4 && (Math.abs(dx) <= 1 || Math.abs(dz) <= 1);
-                    s.set(cx + dx, y, cz + dz, window ? Blocks.GLASS : (y == bellBase ? Blocks.GOLD_BLOCK : Blocks.WAXED_COPPER_BLOCK));
-                }
-            }
-        }
-        // Floor & warm lantern inside the bell.
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dz = -3; dz <= 3; dz++) {
-                if (Math.hypot(dx, dz) <= 3.2) s.set(cx + dx, bellBase, cz + dz, Blocks.DARK_OAK_PLANKS);
-            }
-        }
-        s.set(cx, bellTop - 2, cz, Blocks.LANTERN);
-
-        // Chain from bell top up to the ceiling.
-        int topY = openRoof ? Cache.OPEN_ROOF_Y : Cache.ceilingY(cx, cz) + 1;
-        heavyChain(s, cx, bellTop + 1, cz, topY);
-    }
-
-    /** Round copper door hatch rings with wheels at the four door plots. */
-    private static void doorHatches(Sculpt s) {
-        for (String id : new String[] {"door_west", "door_east", "door_north", "door_high"}) {
-            Plot p = Cache.plot(id);
-            Direction face = p.faces();
-            Direction back = face.getOpposite();
-            Direction side = face.getClockWise();
-            // Place hatch at the back edge of the plot so the front stays open.
-            int hx = p.x() + back.getStepX() * 5;
-            int hy = p.y() + 6;
-            int hz = p.z() + back.getStepZ() * 5;
-
-            for (int u = -7; u <= 7; u++) {
-                for (int v = -6; v <= 7; v++) {
-                    double d = Math.hypot(u, v);
-                    if (d > 6.8) continue;
-                    int x = hx + side.getStepX() * u;
-                    int y = hy + v;
-                    int z = hz + side.getStepZ() * u;
-                    if (y <= p.y()) continue;
-                    if (d > 4.6) {
-                        // Outer ring of rock.
-                        for (int t = 0; t <= 1; t++) {
-                            s.set(x + back.getStepX() * t, y, z + back.getStepZ() * t, (u + v) % 3 == 0 ? Blocks.PRISMARINE : Blocks.STONE);
-                        }
-                    } else {
-                        // Copper hatch plate.
-                        s.set(x + back.getStepX(), y, z + back.getStepZ(), Blocks.WAXED_CUT_COPPER);
-                        s.set(x, y, z, d > 3.5 ? Blocks.WAXED_COPPER_BLOCK : Blocks.WAXED_EXPOSED_COPPER);
-                        // Wheel in the center of the hatch.
-                        boolean wheel = (Math.abs(u) <= 2 && v == 0) || (Math.abs(v) <= 2 && u == 0);
-                        if (wheel) s.set(x + face.getStepX(), y, z + face.getStepZ(), Blocks.DEEPSLATE_BRICKS);
-                    }
-                }
-            }
-            // Warm lantern above the hatch.
-            s.set(hx + face.getStepX(), hy + 6, hz + face.getStepZ(), Blocks.LANTERN);
-        }
-    }
-
     /**
      * Giant half-buried weathered copper & deepslate ship's anchor leaning against the far east grotto
      * wall behind the glowing grotto pool, visible straight ahead from the grotto stair door (66, 26, -112)
-     * past the Reroll Shrine plot. Built only when {@code !bare}.
+     * past the weapon shrine plot. Built only when {@code !bare}.
      */
     private static void grottoAnchor(Sculpt s) {
         int cz = -112;
@@ -630,7 +544,7 @@ final class CacheMassing {
     }
 
     /** Thick vertical chain column made of alternating deepslate bricks and iron chains. */
-    private static void heavyChain(Sculpt s, int x, int y0, int z, int y1) {
+    static void heavyChain(Sculpt s, int x, int y0, int z, int y1) {
         for (int y = y0; y <= y1; y++) {
             BlockState state = (y & 1) == 0 ? Blocks.DEEPSLATE_BRICKS.defaultBlockState() : Blocks.CHAIN.defaultBlockState();
             s.set(x, y, z, state);

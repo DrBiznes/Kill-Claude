@@ -1,0 +1,9 @@
+{
+  "model": "killclaude:worn/cherry_pick",
+  "places": [
+    {
+      "bone": "head",
+      "at": [-4.9, 5.6, 0.4]
+    }
+  ]
+}

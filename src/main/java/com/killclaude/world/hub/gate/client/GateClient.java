@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 public final class GateClient {
     private GateClient() {}
 
-    /** The one key of our own (docs/COMBAT_AND_ITEMS.md §2): it works in the hub only, while a run is called. */
+    /** A key of our own (docs/COMBAT_AND_ITEMS.md §2): it works in the hub only, while a run is called. */
     /** The light over the screen, as a layer of the HUD. */
     public static final ResourceLocation VEIL = KcIds.id("gate_veil");
     public static final KeyMapping READY = new KeyMapping(GateCall.READY_KEY, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_Y, "key.categories.killclaude");

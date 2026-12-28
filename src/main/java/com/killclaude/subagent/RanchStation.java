@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class RanchStation extends BasicStation {
     public RanchStation() {
-        super("ranch", "THE RANCH", District.PLOTS, 24, Blocks.HAY_BLOCK);
+        super("ranch", "THE RANCH", District.HUB, 26, Blocks.HAY_BLOCK);
     }
 
     @Override

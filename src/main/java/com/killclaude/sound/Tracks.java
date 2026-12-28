@@ -50,6 +50,16 @@ public final class Tracks {
             A_FAMILIAR_ROOM = track("a_familiar_room", "cherof", 242, 0xB98A6A), BROMELIAD = track("bromeliad", "cherof", 313, 0xD0566E);
     private static final Track MUSIC_BOX = track("creator_music_box", "raine", 74, 0xE7B7C8);
 
+    private static final Track INFINITE_AMETHYST = track("infinite_amethyst", "raine", 272, 0xA58BE0), SO_BELOW = track("so_below", "raine", 319, 0x4C8E95),
+            RUBEDO = track("rubedo", "raine", 312, 0xA8322E), CHRYSOPOEIA = track("chrysopoeia", "raine", 303, 0xD9A62E), FIREBUGS = track("firebugs", "raine", 313, 0xE08A3C),
+            LABYRINTHINE = track("labyrinthine", "raine", 325, 0x5E8C6A), AERIE = track("aerie", "raine", 297, 0x86A88F), ANCESTRY = track("ancestry", "raine", 344, 0x2F5D66),
+            DEEPER = track("deeper", "raine", 303, 0x2E4A6B), ELD_UNKNOWN = track("eld_unknown", "raine", 297, 0x6B5B8C), ENDLESS = track("endless", "raine", 402, 0xB9D3E8);
+    private static final Track AXOLOTL = track("axolotl", "c418", 303, 0xE79AB8), DRAGON_FISH = track("dragon_fish", "c418", 372, 0x3F8FA0), SHUNIJI = track("shuniji", "c418", 244, 0x5FB3B3);
+    private static final Track PUZZLEBOX = track("puzzlebox", "cherof", 300, 0xC08A4A), WATCHER = track("watcher", "cherof", 332, 0x7A8A99), FEATHERFALL = track("featherfall", "cherof", 344, 0xDDE3C2);
+    private static final Track POKOPOKO = track("pokopoko", "tanioka", 305, 0xE8B84C);
+    /** Songs you know, played too slowly: something is only pretending to be home. */
+    private static final Track SWEDEN_WRONG = track("sweden_wrong", "c418", 320, 0x4A4A4A), CAT_WRONG = track("cat_wrong", "c418", 238, 0x4A4A4A);
+
     /** A choice for a moment: one song, or a few that take turns. */
     public record Choice(List<Track> songs) {
         static Choice of(Track... songs) {
@@ -116,16 +126,46 @@ public final class Tracks {
                     Moment.boss("greenhouse", "Gardener", CAT, MELLOHI, FAR),
                     Moment.boss("firework_shed", "Firework bosses", STRAD, PIGSTEP, MALL)),
             Moment.boss("tutorial", "The Tutorial", CREATOR, PRECIPICE, PIGSTEP), true),
-            // Its branches and bosses aren't built yet, so their ids and labels are the brief's names (docs/layers/sandbox §4).
             new World("sandbox", Moment.of("sandbox", "The Sandbox", Choice.of(CRESCENT_DUNES, ECHO_IN_THE_WIND, A_FAMILIAR_ROOM, BROMELIAD),
                     Choice.of(STAND_TALL, LEFT_TO_BLOOM, ONE_MORE_DAY, WENDING)),
-                    bosses(Moment.boss("hourglass", "The Hourglass", FAR, STAL),
-                            Moment.boss("toy_boat", "The Toy Boat", MELLOHI, MALL),
-                            Moment.boss("high_noon", "High Noon", RELIC, BLOCKS),
-                            Moment.boss("toy_chest", "The Toy Chest", MUSIC_BOX, CAT),
-                            Moment.boss("garbage_collection", "Garbage Collection", STRAD, CHIRP),
-                            Moment.boss("pull_request", "Pull Request", PIGSTEP, OTHERSIDE)),
-                    Moment.boss("sandbox_finale", "Sandbox finale", PRECIPICE, CREATOR), false));
+                    bosses(Moment.boss("hourglass", "Egg Timer", FAR, STAL),
+                            Moment.boss("toy_boat", "Skipper", MELLOHI, MALL),
+                            Moment.boss("high_noon", "Brain Freeze", RELIC, BLOCKS),
+                            Moment.boss("toy_chest", "Jack", MUSIC_BOX, CAT),
+                            Moment.boss("garbage_collection", "Sweeper", STRAD, CHIRP),
+                            Moment.boss("pull_request", "Stacker", PIGSTEP, OTHERSIDE)),
+                    Moment.boss("sandbox_finale", "Castle King", PRECIPICE, CREATOR), true),
+            new World("cold_storage", Moment.of("cold_storage", "Cold Storage", Choice.of(INFINITE_AMETHYST, STAND_TALL, ONE_MORE_DAY, WENDING),
+                    Choice.of(AERIE, ANCESTRY, LEFT_TO_BLOOM)),
+                    bosses(Moment.boss("snow_globe", "Skater", PUZZLEBOX, MUSIC_BOX),
+                            Moment.boss("ice_hotel", "Concierge", BLOCKS, CHIRP),
+                            Moment.boss("rink", "Goalkeeper", POKOPOKO, OTHERSIDE),
+                            Moment.boss("thaw", "Boiler", FIREBUGS, SO_BELOW)),
+                    Moment.boss("cold_storage_finale", "Thermostat", RUBEDO, LABYRINTHINE), true),
+            new World("cache", Moment.of("cache", "The Cache", Choice.of(AXOLOTL, DRAGON_FISH, SHUNIJI), Choice.of(AERIE, ANCESTRY, INFINITE_AMETHYST)),
+                    bosses(Moment.boss("pump_house", "Siphon", LABYRINTHINE, MELLOHI),
+                            Moment.boss("finders_keepers", "Magpie", SO_BELOW, CAT),
+                            Moment.boss("sonar", "Angler", DEEPER, ELD_UNKNOWN),
+                            Moment.boss("wreck", "Figurehead", STAL, RELIC)),
+                    Moment.boss("cache_finale", "Collector", CHRYSOPOEIA, ELD_UNKNOWN), true));
+
+    /** Bosses that have no song of their own yet share these out by the name of their branch. */
+    private static final List<Track> SPARE = List.of(WATCHER, FEATHERFALL, ELD_UNKNOWN);
+
+    /**
+     * The end of the game has a song for each part of the way, and whoever runs the part asks for it with {@link Conductor#cue}
+     * (docs/FINALE.md). Home comes back wrong at first, and right at the end.
+     */
+    public static final String ROAD_VERSIONS = "road_versions", ROAD_FALLS = "road_falls", ROAD_DRIVE = "road_drive", ROAD_HOME = "road_home",
+            LAST_TABLE = "last_table", LAST_MECHA = "last_mecha", LAST_TOWER = "last_tower";
+    private static final Map<String, Moment> ENDING = bosses(Moment.boss(ROAD_VERSIONS, "Road: start", SWEDEN_WRONG, ANCESTRY), Moment.boss(ROAD_FALLS, "Road: it falls", LABYRINTHINE, OTHERSIDE),
+            Moment.boss(ROAD_DRIVE, "Road: machines", PRECIPICE, STAL), Moment.boss(ROAD_HOME, "Road: the shore", SWEDEN),
+            Moment.boss(LAST_TABLE, "Last: \"Claude\"", CAT_WRONG, MELLOHI), Moment.boss(LAST_MECHA, "Last: MechaGrok", PIGSTEP, ELD_UNKNOWN),
+            Moment.boss(LAST_TOWER, "Last: the tower", ENDLESS, OTHERSIDE));
+
+    public static @Nullable Moment ending(String id) {
+        return ENDING.get(id);
+    }
 
     private static Map<String, Moment> bosses(Moment... all) {
         Map<String, Moment> out = new LinkedHashMap<>();
@@ -149,6 +189,7 @@ public final class Tracks {
             out.addAll(world.bosses().values());
             out.add(world.finale());
         }
+        out.addAll(ENDING.values());
         return out;
     }
 
@@ -162,7 +203,7 @@ public final class Tracks {
         World world = world(map);
         if (fight.equals(Run.EXAM)) return world.finale().first();
         for (World any : WORLDS) if (any.bosses().containsKey(place)) return any.bosses().get(place).first();
-        return world.finale().first();
+        return SPARE.get(Math.floorMod(place.hashCode(), SPARE.size()));
     }
 
     // ---- The jukebox ----------------------------------------------------------------------------

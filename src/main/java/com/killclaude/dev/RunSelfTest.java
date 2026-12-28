@@ -44,6 +44,7 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -140,6 +141,7 @@ public final class RunSelfTest {
 
     public static void init() {
         if (RUNS <= 0) return;
+        com.killclaude.world.Playground.firstMode = net.minecraft.world.level.GameType.ADVENTURE;
         ToldCheck.init();
         StatsCheck.init();
         FollowerCheck.init();
@@ -257,6 +259,15 @@ public final class RunSelfTest {
                     else if (BOSS.endsWith("/castle_king")) castleKing();
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
+                    else if (BOSS.equals("place/sled")) ColdRobot.sled();
+                    else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
+                    else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
+                    else if (BOSS.equals("branch/ice_hotel")) HotelRobot.branch(server);
+                    else if (BOSS.equals("branch/wreck")) WreckRobot.branch(server);
+                    else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);
+                    else if (BOSS.equals("branch/finders_keepers")) FindersRobot.branch(server);
+                    else if (BOSS.equals("branch/rink")) RinkRobot.branch(server);
+                    else if (BOSS.equals("branch/sonar")) SonarRobot.branch(server);
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else stargazer();
@@ -278,7 +289,8 @@ public final class RunSelfTest {
             if (SHOW) wools();
             if (PLACES) {
                 try {
-                    places();
+                    if (MAP.equals("cache")) CacheRobot.places();
+                    else places();
                 } catch (RuntimeException e) {
                     problem("the places: " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
@@ -546,6 +558,10 @@ public final class RunSelfTest {
         });
         // The tide stays high until the run leaves: nothing of it may be left behind.
         run.hub().site.interacts.stream().filter(i -> i.id().equals("tide_wheel")).findFirst().ifPresent(wheel -> act(() -> wheel.action().accept(run.hub(), me())));
+        ColdRobot.curling(run, name -> {
+            if (photos) picture(name);
+        });
+        ColdRobot.sledThere(run);
 
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;
@@ -1089,10 +1105,21 @@ public final class RunSelfTest {
         }
         // Of the big one's three things they take the first, and the others go.
         chests.take(who, spot, spot.kind().chooseOne() ? 0 : com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        com.killclaude.items.swap.Swaps.leave(who);
         check(noRoom(who, chests.left(spot, who.getUUID())), "chest " + chest.id() + " keeps " + chests.left(spot, who.getUUID()));
         run.hub().use(who, at);
         check(com.killclaude.items.Tokens.balance(who) == had - paid, "chest " + chest.id() + " was paid for twice");
         return paid > 0;
+    }
+
+    /** With no room for what they want to buy, the last thing that can go for it goes. */
+    private static void swap(ServerPlayer who) {
+        int offer = com.killclaude.items.swap.Swaps.current(who);
+        for (int i = who.getInventory().getContainerSize() - 1; i >= 0 && offer != 0; i--) {
+            ItemStack old = who.getInventory().getItem(i);
+            if (!old.isEmpty() && com.killclaude.items.swap.Swaps.choose(who, offer, i, old.getItem())) return;
+        }
+        check(offer == 0, "nothing could go for what is for sale");
     }
 
     /** Whether none of these fits into their pack any more. */
@@ -1100,13 +1127,18 @@ public final class RunSelfTest {
         return things.stream().noneMatch(stack -> PackRules.hasRoom(who.getInventory(), stack));
     }
 
-    /** Two blocks from something for sale, on a side with room to stand: a counter has a wall behind it. */
+    /** Two blocks from something for sale, on a side with nothing in between: a counter has a wall behind it and a post at its end. */
     private static BlockPos inFront(LiveSite hub, BlockPos goods) {
         for (net.minecraft.core.Direction side : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.SOUTH)) {
-            BlockPos feet = goods.below().relative(side, 2), at = hub.site.world(feet);
-            if (hub.level.getBlockState(at).getCollisionShape(hub.level, at).isEmpty() && hub.level.getBlockState(at.above()).getCollisionShape(hub.level, at.above()).isEmpty()) return feet;
+            BlockPos next = goods.below().relative(side);
+            if (roomFor(hub, next) && roomFor(hub, next.relative(side))) return next.relative(side);
         }
         throw new Failed("no room to stand in front of what is for sale at " + goods);
+    }
+
+    private static boolean roomFor(LiveSite hub, BlockPos feet) {
+        BlockPos at = hub.site.world(feet);
+        return hub.level.getBlockState(at).getCollisionShape(hub.level, at).isEmpty() && hub.level.getBlockState(at.above()).getCollisionShape(hub.level, at.above()).isEmpty();
     }
 
     /** Buys one of each, and tries to buy it again. */
@@ -1131,6 +1163,7 @@ public final class RunSelfTest {
                 if (patch) com.killclaude.items.Hotfix.drain(p);
                 int had = com.killclaude.items.Tokens.balance(p);
                 run.hub().use(p, at);
+                swap(p);
                 run.hub().use(p, at);
                 check(com.killclaude.items.Tokens.balance(p) == had - (refused ? 0 : offer.price()), "the shop took " + (had - com.killclaude.items.Tokens.balance(p)) + " for " + offer.stack());
             }));
@@ -1140,7 +1173,8 @@ public final class RunSelfTest {
                 // With a full pack it lies at their feet. A second client on the same machine can be slow to come and get it.
                 BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : noRoom(p, List.of(offer.stack())) || p.getInventory().contains(i -> i.is(offer.stack().getItem()));
                 for (int i = 0; i < 20 && !on(got::getAsBoolean); i++) waitTicks(20);
-                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName());
+                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName() + " at " + on(() -> p.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))) + " from it, and lies at "
+                        + on(() -> run.hub().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12)).stream().map(i -> i.getItem() + " " + i.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))).toList()));
             }
             if (offer.goods().meal() != null) {
                 act(() -> {
@@ -1317,6 +1351,13 @@ public final class RunSelfTest {
         }
         lentNow(wing, true);
         if (wing.equals("load_test")) crate(site);
+        if (wing.equals("thaw")) ThawRobot.puzzles(site, false);
+        if (wing.equals("pump_house")) PumpRobot.climb(run, site, false);
+        if (wing.equals("finders_keepers")) FindersRobot.puzzles(site, false);
+        if (wing.equals("sonar")) SonarRobot.puzzles(run, site, false);
+        if (wing.equals("snow_globe")) GlobeRobot.puzzles(run, site, false);
+        if (wing.equals("ice_hotel")) HotelRobot.puzzles(run, site, false);
+        if (wing.equals("wreck")) WreckRobot.puzzles(run, site, false);
         if (wing.equals("line_of_sight")) {
             BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
             check(on(() -> !site.level.getBlockState(site.site.world(door)).isAir()), "the door is open before anyone took the Hookshot");
@@ -2556,7 +2597,7 @@ public final class RunSelfTest {
 
     /** The attack key as somebody would press it who wants to hit as often as they can. */
     static void attack() {
-        holdAttack = SET != StartingSet.REVOLVER && SET != StartingSet.CHAKRAM || ticks % 6 < 3; // those two go once for each press
+        holdAttack = SET != StartingSet.REVOLVER || ticks % 6 < 3; // it goes once for each press
         if (SET == StartingSet.REVOLVER && ticks % 80 == 0) reload = true; // about six shots
     }
 
@@ -3046,6 +3087,7 @@ public final class RunSelfTest {
         ItemStack first = chests.left(spot, who.getUUID()).getFirst();
         boolean one = spot.kind().chooseOne(), fits = PackRules.hasRoom(who.getInventory(), first);
         chests.take(who, spot, one ? 0 : com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        com.killclaude.items.swap.Swaps.leave(who);
         List<ItemStack> left = chests.left(spot, who.getUUID());
         // With no room for the one they want, all three stay to choose from.
         if (one && !fits) log("  {}: no room for {}, and it keeps {}", id, first, left);

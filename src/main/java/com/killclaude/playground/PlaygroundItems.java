@@ -1,10 +1,13 @@
 package com.killclaude.playground;
 
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.GunTuning;
+import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
+import com.killclaude.items.Tier;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
@@ -24,16 +27,21 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /** {@code /killclaude playground items ...}: the wiring behind the items console. */
-final class PlaygroundItems {
+public final class PlaygroundItems {
     private PlaygroundItems() {}
+
+    private static List<ItemStack> pair(Passive small, Passive big, int copies) {
+        return List.of(new ItemStack(ItemModule.item(small), copies), new ItemStack(ItemModule.item(big)));
+    }
 
     static LiteralArgumentBuilder<CommandSourceStack> branch() {
         return Commands.literal("items")
-                .then(give("passives", () -> ItemModule.passives(false)))
-                .then(give("accessories", () -> ItemModule.passives(true)))
+                .then(give("common", () -> ItemModule.passives(Tier.COMMON)))
+                .then(give("uncommon", () -> ItemModule.passives(Tier.UNCOMMON)))
+                .then(give("rare", () -> ItemModule.passives(Tier.RARE)))
+                .then(give("legendary", () -> ItemModule.passives(Tier.LEGENDARY)))
                 .then(give("many", () -> {
-                    List<ItemStack> all = new java.util.ArrayList<>(ItemModule.passives(false));
-                    all.addAll(ItemModule.passives(true));
+                    List<ItemStack> all = ItemModule.passives(Tier.values());
                     all.forEach(stack -> stack.setCount(10));
                     return all;
                 }))
@@ -44,18 +52,16 @@ final class PlaygroundItems {
                 }))
                 .then(give("patch", () -> List.of(new ItemStack(ItemModule.PATCH.get()))))
                 .then(give("update", () -> List.of(new ItemStack(ItemModule.UPDATE.get()))))
-                .then(give("better_healing", () -> List.of(new ItemStack(ItemModule.item(Passive.BACKPORT)), new ItemStack(ItemModule.item(Passive.HOT_RELOAD)),
-                        new ItemStack(ItemModule.item(Passive.ROLLBACK)))))
-                .then(give("defence", () -> List.of(new ItemStack(ItemModule.item(Passive.FAILOVER_NECKLACE)), new ItemStack(ItemModule.item(Passive.CIRCUIT_BREAKER)),
-                        new ItemStack(ItemModule.item(Passive.FIREWALL_BRACELET)), new ItemStack(ItemModule.item(Passive.BACKOFF_ANKLET)),
-                        new ItemStack(ItemModule.item(Passive.ROUNDING_RING)), new ItemStack(ItemModule.item(Passive.GRACE_PERIOD)))))
-                .then(give("procs", () -> stacks(1, Passive.MEMORY_LEAK, Passive.HIGH_CONFIDENCE, Passive.POSITIVE_FEEDBACK, Passive.BURN_RATE, Passive.CHAIN_OF_THOUGHT,
-                        Passive.WEBHOOK, Passive.BUG_REPORT, Passive.SEGFAULT, Passive.ORPHAN_PROCESS)))
                 .then(give("luck", () -> stacks(1, Passive.LUCKY_SEED)))
                 // Three whole builds (docs/COMBAT_AND_ITEMS.md §3a), about what two layers give someone who only finds the right things.
                 .then(give("build_bleed", () -> stacks(3, Passive.MEMORY_LEAK, Passive.STACK_TRACE, Passive.LOW_LATENCY, Passive.SEGFAULT, Passive.BUG_REPORT, Passive.LUCKY_SEED)))
                 .then(give("build_crit", () -> stacks(3, Passive.HIGH_CONFIDENCE, Passive.POSITIVE_FEEDBACK, Passive.SEGFAULT, Passive.ZERO_SHOT, Passive.LUCKY_SEED)))
                 .then(give("build_chain", () -> stacks(2, Passive.BURN_RATE, Passive.CASCADING_FAILURE, Passive.ORPHAN_PROCESS, Passive.CHAIN_OF_THOUGHT, Passive.WEBHOOK, Passive.LUCKY_SEED)))
+                // A smaller item and the Legendary that makes it (§3c).
+                .then(give("pair_missiles", () -> pair(Passive.WEBHOOK, Passive.FAN_OUT, 5)))
+                .then(give("pair_lightning", () -> pair(Passive.CHAIN_OF_THOUGHT, Passive.BROADCAST_STORM, 5)))
+                .then(give("pair_crits", () -> pair(Passive.HIGH_CONFIDENCE, Passive.CRITICAL_PATH, 5)))
+                .then(give("pair_bands", () -> stacks(1, Passive.WARM_BOOT_BAND, Passive.COLD_BOOT_BAND)))
                 .then(button("hurt", player -> {
                     player.setHealth(2);
                     return 1;
@@ -80,7 +86,7 @@ final class PlaygroundItems {
                 }))
                 .then(button("sorted", player -> {
                     List<ItemStack> mixed = new java.util.ArrayList<>(com.killclaude.run.kits.StartingSet.WAND.startingItems());
-                    for (ItemStack passive : ItemModule.passives(false)) mixed.add(passive);
+                    for (ItemStack passive : ItemModule.passives(Tier.UNCOMMON)) mixed.add(passive);
                     mixed.addAll(GunKit.bullets(150));
                     mixed.add(new ItemStack(ItemModule.HOOKSHOT.get()));
                     ArenaSession.rekit(player, mixed);
@@ -88,8 +94,7 @@ final class PlaygroundItems {
                     return mixed.size();
                 }))
                 .then(button("full", player -> {
-                    ItemStack filler = new ItemStack(Items.STICK, 64);
-                    while (PackRules.freeSlot(player.getInventory(), filler) >= 0) player.getInventory().add(filler.copy());
+                    fill(player, Passive.HEARTBEAT_PENDANT);
                     ItemEntity lying = new ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), new ItemStack(ItemModule.item(Passive.HEARTBEAT_PENDANT)), 0, 0, 0);
                     lying.setNoPickUpDelay();
                     player.level().addFreshEntity(lying);
@@ -108,6 +113,24 @@ final class PlaygroundItems {
                     say(player, Component.translatable("killclaude.playground.items.reset"));
                     return 1;
                 }));
+    }
+
+    /** The pack full of items, all but this one and two or three copies of some, and the hotbar full of weapons. */
+    public static void fill(ServerPlayer player, Passive but) {
+        Inventory inventory = player.getInventory();
+        int n = 0;
+        for (Passive passive : Passive.values()) {
+            ItemStack stack = new ItemStack(ItemModule.item(passive), 1 + n % 3);
+            if (passive == but || passive == Passive.SWAP_SPACE || passive.shopOnly() || inventory.countItem(stack.getItem()) > 0 || PackRules.freeSlot(inventory, stack) < 0) continue;
+            inventory.add(stack);
+            n++;
+        }
+        for (WeaponLoot.Entry entry : WeaponLoot.all()) {
+            ItemStack weapon = entry.stack().get();
+            // Not the one the full chests hold.
+            if (!weapon.is(GunKit.gun(GunTuning.MUSKET).getItem()) && PackRules.freeSlot(inventory, weapon) >= 0) inventory.add(weapon);
+        }
+        inventory.player.inventoryMenu.broadcastChanges();
     }
 
     private static List<ItemStack> stacks(int copies, Passive... passives) {

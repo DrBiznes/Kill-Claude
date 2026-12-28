@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.opening;
 
+import com.killclaude.follower.WalkingClaude;
 import com.killclaude.layout.Layers;
 import com.killclaude.lobby.Lobby;
 import com.killclaude.meta.Profiles;
@@ -11,6 +12,7 @@ import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
+import com.killclaude.run.Says;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
@@ -75,21 +77,28 @@ public final class Opening {
     private static final Map<UUID, Integer> ARRIVED = new HashMap<>();
 
     public static void init(IEventBus modBus) {
-        modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1").playToClient(LetterPayload.TYPE, LetterPayload.CODEC,
-                (payload, ctx) -> onLetter.accept(payload)));
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> {
+            event.registrar("1").playToClient(LetterPayload.TYPE, LetterPayload.CODEC, (payload, ctx) -> onLetter.accept(payload));
+            Lesson.register(event.registrar("1"));
+        });
         RunEvents.listen(Opening::told);
         IEventBus bus = NeoForge.EVENT_BUS;
-        bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
+        bus.addListener((ServerTickEvent.Post event) -> {
+            tick(event.getServer());
+            Lesson.tick(event.getServer());
+        });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             FREE.remove(event.getEntity().getUUID());
             SHOWN.remove(event.getEntity().getUUID());
             ARRIVED.remove(event.getEntity().getUUID());
+            Lesson.left(event.getEntity().getUUID());
         });
         bus.addListener((ServerStoppedEvent event) -> {
             walk = null;
             FREE.clear();
             SHOWN.clear();
             ARRIVED.clear();
+            Lesson.clear();
         });
     }
 
@@ -101,6 +110,7 @@ public final class Opening {
     /** From the playground: the letter and the walk, as a new player has them. The copy of their profile there forgets it. */
     public static void show(ServerPlayer player) {
         Profiles.change(player, Seen.PART, seen -> Seen.NONE);
+        Profiles.change(player, Lesson.PART, done -> 0);
         FREE.remove(player.getUUID());
         SHOWN.add(player.getUUID());
         KcNetwork.sendToPlayer(player, LetterPayload.INSTANCE);
@@ -208,15 +218,17 @@ public final class Opening {
             if (listener == null) return true;
             HostEntity claude = HubClaude.near(listener, HEARS);
             List<String> lines = here.lines();
-            Component said = Component.translatable(lines.get(line));
+            boolean gift = here.gift() && line == lines.size();
+            Component said = gift ? Lesson.line() : Component.translatable(lines.get(line));
             quiet = 45 + said.getString().length();
             claude.lookAt(listener);
             claude.say(said, quiet);
             for (ServerPlayer player : due) {
-                if (HubClaude.near(player, ALONE) != null) player.sendSystemMessage(Component.translatable("killclaude.claude.says", said));
+                if (HubClaude.near(player, ALONE) != null) player.sendSystemMessage(Says.chat(said, false));
+                if (gift) Lesson.begin(player);
                 if (stop == 0) Profiles.change(player, Seen.PART, Seen::withMet);
             }
-            if (++line < lines.size()) return true;
+            if (++line < lines.size() + (here.gift() ? 1 : 0)) return true;
             if (!here.last()) {
                 walking = true;
                 return true;
@@ -249,8 +261,14 @@ public final class Opening {
             List<String> lines = Stop.lines(run.world().id());
             int each = 110;
             if (now < 0 || now % each != 0) return false;
-            if (now / each < lines.size()) player.sendSystemMessage(Component.translatable("killclaude.claude.says", Component.translatable(lines.get(now / each))));
-            if (now / each < lines.size()) return false;
+            if (now / each < lines.size()) {
+                Component line = Component.translatable(lines.get(now / each));
+                // He has come along, so it is over his head too. In the chat it is there for whoever looks the other way.
+                WalkingClaude claude = WalkingClaude.of(run);
+                if (claude != null) claude.say(line);
+                player.sendSystemMessage(Says.chat(line, false));
+                return false;
+            }
             Profiles.change(player, Seen.PART, Seen::withArrived);
             return true;
         });

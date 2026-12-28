@@ -6,6 +6,7 @@ import com.killclaude.net.HudPayload;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -40,6 +41,15 @@ final class DifficultyFace {
     /** Under the minimap, or in the corner without one. */
     static int top() {
         return Minimap.bottom(MARGIN);
+    }
+
+    /** The mood without moving, for a screen. @return where it ends */
+    static int still(GuiGraphics g, Font font, float difficulty, int x, int y) {
+        int now = Mth.clamp((int) (Math.max(0, (difficulty - 1) / SPAN) + 1e-3f), 0, MOODS - 1);
+        RenderSystem.enableBlend();
+        g.blitSprite(KcIds.id("hud/ui/face_" + now), x, y, 14, 9);
+        RenderSystem.disableBlend();
+        return g.drawString(font, Component.translatable("killclaude.hud.mood." + now), x + 19, y + 1, COLOURS[now], false);
     }
 
     static void render(GuiGraphics g) {

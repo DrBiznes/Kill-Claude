@@ -70,21 +70,21 @@ public final class WornShots {
         if (after == 1) {
             mc.setScreen(null);
             mc.options.hideGui = true;
-            for (String items : new String[] {"passives", "accessories"}) mc.player.connection.sendCommand("killclaude playground items " + items);
+            for (String items : new String[] {"common", "uncommon"}) mc.player.connection.sendCommand("killclaude playground items " + items);
         } else if (after == 40) {
             // Some stay on the ground: there are more kinds than the pack has room for.
             check(count(mc, Passive.HEADROOM) == 1 && Arrays.stream(Passive.values()).allMatch(p -> count(mc, p) == mc.player.getInventory().countItem(ItemModule.item(p))), "what is carried is worn");
-            mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            com.killclaude.camera.client.CameraClient.vanilla(CameraType.THIRD_PERSON_FRONT);
         } else if (after == 50) {
             grab(mc, "real_front");
-            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            com.killclaude.camera.client.CameraClient.vanilla(CameraType.THIRD_PERSON_BACK);
         } else if (after == 60) {
             grab(mc, "real_back");
             mc.player.connection.sendCommand("killclaude playground items reset");
         } else if (after == 80) {
             check(Arrays.stream(Passive.values()).allMatch(p -> count(mc, p) == 0), "nothing is worn once the items are gone");
             mc.options.hideGui = false;
-            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            com.killclaude.camera.client.CameraClient.vanilla(CameraType.FIRST_PERSON);
             mc.stop();
         }
     }

@@ -23,7 +23,7 @@ final class FollowerCheck {
     private static final int TOO_LONG = 20 * 12;
 
     private static final class Seen {
-        int ticks, near, away, longest, most;
+        int ticks, near, away, longest, most, there, aloft;
         String where = "", last = "";
     }
 
@@ -51,7 +51,10 @@ final class FollowerCheck {
             seen.most = Math.max(seen.most, bodies);
         }
         // Up a rope or in the air he can't be beside them.
-        boolean near = body != null && up.stream().anyMatch(p -> p.distanceTo(body) < AWAY) || up.stream().noneMatch(p -> p.onGround() && !p.isPassenger());
+        boolean aloft = up.stream().noneMatch(p -> p.onGround() && !p.isPassenger());
+        if (body != null) seen.there++;
+        if (aloft) seen.aloft++;
+        boolean near = body != null && up.stream().anyMatch(p -> p.distanceTo(body) < AWAY) || aloft;
         if (near) seen.near++;
         seen.away = near ? 0 : seen.away + 1;
         if (seen.away > seen.longest) {
@@ -67,7 +70,8 @@ final class FollowerCheck {
             seen = SEEN.remove(run);
         }
         if (seen == null) return List.of("nobody looked for Claude");
-        KillClaude.LOGGER.info("[runtest]   Claude was near for {} of {} ticks, away for {} at most ({}); {}", seen.near, seen.ticks, seen.longest, seen.where, seen.last);
+        KillClaude.LOGGER.info("[runtest]   Claude was near for {} of {} ticks, away for {} at most ({}); he was there for {}, nobody stood on the ground for {}; {}", seen.near, seen.ticks, seen.longest,
+                seen.where, seen.there, seen.aloft, seen.last);
         if (run.stage()) {
             if (seen.most > 0) out.add("Claude walks about in the ending");
             return out;

@@ -12,12 +12,11 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The interactive places of The Cache's main area (docs/layers/cache/README.md §2, §3):
@@ -73,6 +72,30 @@ final class CachePlaces {
             new ChestSpot("sw_rim", -104, 88, Direction.EAST, Site.Reach.HIDDEN),
             new ChestSpot("se_rim", 104, 92, Direction.WEST, Site.Reach.HIDDEN));
 
+    /** Quiet corners for a lost Subagent: x and z of its feet, and of its letterbox. */
+    private static final int[][] LOST = {{-76, 96, -88, 88}, {82, 102, 94, 94}, {-70, -76, -82, -84}, {34, -104, 46, -100}, {-104, 12, -114, 20}};
+
+    /** Level ground: x, z and how far round it. The plots and the roads see to themselves. */
+    static List<int[]> kept() {
+        return KEPT;
+    }
+
+    private static final List<int[]> KEPT = keep();
+
+    private static List<int[]> keep() {
+        List<int[]> out = new ArrayList<>();
+        for (ChestSpot spot : CHEST_SPOTS) out.add(new int[] {spot.x, spot.z, 5});
+        for (int[] at : LOST) {
+            out.add(new int[] {at[0], at[1], 5});
+            out.add(new int[] {at[2], at[3], 4});
+        }
+        // The big chest, the way into the grotto, the walk of the locals, and the cage under the wreck.
+        out.addAll(List.of(new int[] {20, 86, 5}, new int[] {36, -112, 7}, new int[] {8, 84, 7}, new int[] {-66, -33, 9}));
+        out.addAll(CacheFinds.KEPT);
+        out.addAll(CacheWorks.KEPT);
+        return List.copyOf(out);
+    }
+
     static void build(Site site, Sculpt s, Land land) {
         food(site, s);
         shop(site, s);
@@ -85,6 +108,7 @@ final class CachePlaces {
         // The request, beside the entry ledge looking straight toward the giant chest.
         Plot entry = Cache.plot("entry");
         s.chat(entry.x() - 4, entry.y() + 2, entry.z() - 6, "killclaude.sign.cache.request");
+        site.sights.put("treasure", new Vec3(entry.x() - 3.5, entry.y() + 1, entry.z() - 4.5));
     }
 
     /** Galley stove under a sail at plot "food" (-30, 44, 102), facing east. */
@@ -128,11 +152,11 @@ final class CachePlaces {
         s.set(px + 2, f + 6, pz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 
         // Three goods pedestals on the west side of the deck.
-        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ACCESSORY};
+        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ITEM};
         for (int i = 0; i < 3; i++) {
             int z = pz - 3 + i * 3;
             s.set(px - 2, f, z, Blocks.WAXED_CUT_COPPER);
-            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT), px - 2, f + 1, z, kinds[i]);
+            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT) + (i == 2 ? "_2" : ""), px - 2, f + 1, z, kinds[i]);
         }
 
         // Counter + clerk on the east side, facing west toward the customer.
@@ -190,16 +214,14 @@ final class CachePlaces {
         site.mountainShrine("mountain", px, f, pz, p.faces());
     }
 
-    /** Reroll shrine in the grotto at (74, 26, -112), facing west toward the grotto stairs. */
+    /** The weapon shrine in the grotto at (74, 26, -112), facing west toward the grotto stairs. */
     private static void rerollShrine(Site site, Sculpt s) {
         Plot p = Cache.plot("reroll_shrine");
         int px = p.x(), g = p.y(), f = g + 1, pz = p.z();
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
             if (Math.hypot(dx, dz) <= 2.4) s.set(px + dx, g, pz + dz, Blocks.SMOOTH_SANDSTONE);
         }
-        s.set(px, f, pz, Blocks.WAXED_CUT_COPPER);
-        s.set(px, f + 1, pz, Halls.shrine());
-        site.shrine = new BlockPos(px, f + 1, pz);
+        Halls.weaponShrine(site, s, px, f, pz, p.faces(), Blocks.WAXED_CUT_COPPER);
         s.sign(px - 2, f, pz + 2, Direction.WEST, "killclaude.sign.shrine", 3);
     }
 
@@ -223,13 +245,11 @@ final class CachePlaces {
         }
         s.box(px, f, pz, px, f + 2, pz, Blocks.WAXED_CUT_COPPER);
         s.set(px, f + 3, pz, Blocks.LANTERN);
+        site.sights.put("tide_wheel", new Vec3(px - 0.5, f, pz + 0.5));
         BlockPos wheelPos = new BlockPos(px - 1, f + 1, pz);
         s.set(wheelPos.getX(), wheelPos.getY(), wheelPos.getZ(),
                 Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-        site.interacts.add(new Site.Interact("tide_wheel", wheelPos, (live, player) -> {
-            TideShow.turn(live);
-            live.level.playSound(null, player.blockPosition(), SoundEvents.CONDUIT_ACTIVATE, SoundSource.BLOCKS, 1.0f, 1.0f);
-        }));
+        site.interacts.add(new Site.Interact("tide_wheel", wheelPos, (live, player) -> CacheTide.of(live).turn()));
     }
 
     private static void chestsAndLost(Site site, Sculpt s, Land land) {
@@ -242,16 +262,9 @@ final class CachePlaces {
             }
             site.lootChest(spot.id, spot.x, y + 1, spot.z, spot.facing, spot.reach);
         }
-        int[][] lostSpots = {
-                {-76, 96, -88, 88},
-                {82, 102, 94, 94},
-                {-70, -76, -82, -84},
-                {34, -104, 46, -100},
-                {-104, 12, -114, 20}
-        };
         String[] lostIds = {"south_west", "south_east", "north_west", "north_east", "west_rim"};
         for (int i = 0; i < lostIds.length; i++) {
-            int x0 = lostSpots[i][0], z0 = lostSpots[i][1], x1 = lostSpots[i][2], z1 = lostSpots[i][3];
+            int x0 = LOST[i][0], z0 = LOST[i][1], x1 = LOST[i][2], z1 = LOST[i][3];
             int y0 = Math.max(Cache.SAND, land.top(x0, z0));
             int y1 = Math.max(Cache.SAND, land.top(x1, z1));
             for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {

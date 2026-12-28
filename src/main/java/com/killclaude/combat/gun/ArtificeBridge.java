@@ -47,8 +47,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The bridge to Iron's Arms 'n Artifice (TECH §1 thin-wrapper rule). Only this class, {@link OwnGuns}
- * and {@link OwnModifiers} import it. Iron's Arms is a port branch on 1.21.1; when its API moves,
- * those three files are what change.
+ * and {@link OwnModifiers} import it, and on the client {@code GunGlowLayer}. Iron's Arms is a port branch on 1.21.1; when its API moves,
+ * those files are what change.
  *
  * <ul>
  *   <li>Bullet (and modifier side-effect) damage in a combat zone is cancelled and re-issued as a
@@ -58,7 +58,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>The modifier screen (G) is closed by {@link GunLock} (packet mixin, plus a menu-open backstop here).</li>
  *   <li>Gun builds are baked into the gun's own modifier container ({@link #bakeModifiers}).</li>
  * </ul>
- * Server side only, except {@link #isGun}.
+ * Server side only, except {@link #isGun} and {@link #isScoping}.
  */
 public final class ArtificeBridge {
     private ArtificeBridge() {}
@@ -90,6 +90,11 @@ public final class ArtificeBridge {
         return stack.getItem() instanceof GunItem;
     }
 
+    /** Whether they look through the scope of a gun. On both sides. */
+    public static boolean isScoping(LivingEntity entity) {
+        return GunItem.isScoping(entity);
+    }
+
     // --- Damage ---------------------------------------------------------------------------------------
 
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -106,13 +111,12 @@ public final class ArtificeBridge {
         boolean bullet = source.is(DamageSources.BULLET_DAMAGE_TYPE);
         DamageEvent hit = DamageEvent.of(shooter, target, attackId(source, direct),
                         bullet ? DamageEvent.Kind.RANGED : DamageEvent.Kind.AREA, event.getAmount())
-                .direct(direct);
+                .direct(direct).weapon(direct instanceof Bullet b && !b.getProfile().itemStack().isEmpty() ? b.getProfile().itemStack() : GunKit.heldGun(shooter));
         if (bullet) {
             hit.hitStop(direct instanceof Bullet b ? hitStopFor(b.getProfile().fireDelayTicks()) : GunTuning.SLOW_HIT_STOP_TICKS);
         } else {
             hit.noCrit().hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 0);
         }
-        if (direct instanceof Bullet b && b.getProfile().peek(ALONG)) hit.hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 1);
         // Iron's Arms applies its own bullet knockback after hurt(); hit-stop parks it, so no knockback here.
         Combat.api().damage(hit);
     }
@@ -136,32 +140,6 @@ public final class ArtificeBridge {
         }
         return source.typeHolder().unwrapKey().map(k -> k.location())
                 .orElse(ResourceLocation.fromNamespaceAndPath(MODID, "unknown"));
-    }
-
-    // --- Firing along -----------------------------------------------------------------------------------
-
-    /** On a bullet nobody pulled the trigger for: items count it as an item's hit, not as the player's own. */
-    private static final ComponentType<Boolean> ALONG = new ComponentType<>(KcIds.id("along"), () -> false);
-
-    /** See {@link GunKit#fireAlong}. */
-    static int fireAlong(ServerPlayer player, ItemStack gun, double share, Vec3 from, Vec3 at) {
-        if (!(gun.getItem() instanceof GunItem item)) return 0;
-        ShotProfile held = GunplayManager.compose(player, item.getGun(), gun);
-        // As if full: a gun put away empty would otherwise fire its last round for ever.
-        ShotProfile shot = new ShotProfile(gun, item.getGun(), GunItem.getMagazine(gun).with(item.magazineCapacity()), held.components());
-        shot.components().set(ALONG, true);
-        shot.modifyValue(ShotComponents.DAMAGE, new ValueModifier(share - 1, ValueModifier.Operation.MULTIPLY_TOTAL));
-        Vec3 way = at.subtract(from).normalize();
-        for (int i = 0, n = Math.max(1, (int) Math.round(shot.value(ShotComponents.PROJECTILE_COUNT))); i < n; i++) {
-            Bullet bullet = new Bullet(IronsArtificeEntities.BULLET.get(), player.level());
-            bullet.setOwner(player);
-            bullet.applyProfile(shot.copy());
-            bullet.setPos(from);
-            bullet.shoot(way.x, way.y, way.z, (float) shot.value(ShotComponents.BULLET_SPEED), (float) shot.value(ShotComponents.SPREAD));
-            player.level().addFreshEntity(bullet);
-        }
-        double reload = item.getGun().reloadTimeTicks() / Math.max(0.1, shot.value(ShotComponents.RELOAD_SPEED_MULTIPLIER));
-        return Math.max(1, (int) Math.round(shot.fireDelayTicks() + reload / Math.max(1, item.magazineCapacity())));
     }
 
     // --- Aim ------------------------------------------------------------------------------------------

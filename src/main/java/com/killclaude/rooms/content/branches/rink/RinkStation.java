@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class RinkStation extends BasicStation {
     public RinkStation() {
-        super("rink", "THE RINK", District.PLOTS, 27, Blocks.PACKED_ICE);
+        super("rink", "THE RINK", District.WORLDS, 34, Blocks.PACKED_ICE);
     }
 
     @Override

@@ -8,7 +8,9 @@ import com.killclaude.director.LootRolls;
 import com.killclaude.director.ShopPlan;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
+import com.killclaude.items.PackRules;
 import com.killclaude.items.Tokens;
+import com.killclaude.items.swap.Swaps;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.block.RoomBlocks;
 import com.killclaude.rooms.chest.ChestBlock;
@@ -48,6 +50,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The money side of a {@link LiveSite} (docs/LOOT.md): chests, combat and mountain shrines,
@@ -117,7 +120,7 @@ public final class SiteLoot implements SavePart {
                 continue;
             }
             // Nobody in particular: the shelves must not depend on what one player carries.
-            ItemStack stack = plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
+            ItemStack stack = plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L, out.values().stream().map(Offer::stack).toList());
             if (stack.isEmpty()) continue;
             int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack), layer);
             out.put(goods.pos(), new Offer(goods, stack, price));
@@ -327,6 +330,9 @@ public final class SiteLoot implements SavePart {
         return true;
     }
 
+    /** From further away than this a swap at a shelf is off. */
+    private static final double SWAP_REACH = 9;
+
     private void buy(ServerPlayer player, Offer offer) {
         BlockPos pos = offer.goods().pos();
         boolean meal = offer.goods().meal() != null;
@@ -346,23 +352,38 @@ public final class SiteLoot implements SavePart {
             if (keeper != null) keeper.alreadyHad();
             return;
         }
+        // With no room for it they first say what it replaces, and pay then.
+        if (!meal && Tokens.balance(player) >= offer.price() && Swaps.needed(player, offer.stack())) {
+            Swaps.offer(player, offer.stack(), offer.price(), () -> !had(offer, player) && live.run.siteOf(player) == live
+                    && player.getEyePosition().distanceToSqr(Vec3.atCenterOf(live.site.world(pos))) < SWAP_REACH * SWAP_REACH, old -> sell(player, offer, keeper, true));
+            return;
+        }
+        sell(player, offer, keeper, false);
+    }
+
+    /** @param straight into the pack, because a slot was just made for it, and not in an arc @return false if they can't pay */
+    private boolean sell(ServerPlayer player, Offer offer, @Nullable Vendor keeper, boolean straight) {
+        BlockPos pos = offer.goods().pos();
+        boolean meal = offer.goods().meal() != null;
         if (!Tokens.spend(player, offer.price())) {
             refuse(player, Component.translatable("killclaude.loot.poor", offer.price(), Tokens.balance(player)));
             if (keeper != null) keeper.tooPoor(offer.price() - Tokens.balance(player));
-            return;
+            return false;
         }
         if (keeper != null) keeper.bought();
-        toss(player, pos, offer.stack());
+        if (straight) PackRules.give(player, offer.stack());
+        else toss(player, pos, offer.stack());
         List<ItemStack> ammo = !meal && GunKit.isGun(offer.stack()) ? WeaponLoot.ammoFor(offer.stack()) : List.of();
         live.run.tellGot(player, meal ? RunEvent.Source.MEAL : RunEvent.Source.SHOP, offer.goods().id(), offer.price(), Stream.concat(Stream.of(offer.stack()), ammo.stream()).toList());
         if (meal) {
             live.sound(pos, SoundEvents.ITEM_PICKUP, 0.7f, 0.9f);
-            return;
+            return true;
         }
         live.facts().mark(GOODS, offer.goods().id(), player);
         ammo.forEach(stack -> toss(player, pos, stack));
         live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
         finishIfAllHad(offer);
+        return true;
     }
 
     /** Out of the chest and at the player it is for. Nobody else can pick it up, and it does not despawn. */
@@ -370,7 +391,8 @@ public final class SiteLoot implements SavePart {
         Vec3 at = live.site.world(Vec3.atBottomCenterOf(from)).add(0, 1.0, 0);
         Vec3 way = player.position().subtract(at).multiply(1, 0, 1);
         way = way.lengthSqr() < 1e-4 ? Vec3.ZERO : way.normalize().scale(0.09 + live.level.random.nextDouble() * 0.06);
-        ItemEntity item = new ItemEntity(live.level, at.x, at.y, at.z, stack.copy(), way.x, 0.3, way.z);
+        // A low hop: a higher one ends at the awning, and what they bought falls back on the counter.
+        ItemEntity item = new ItemEntity(live.level, at.x, at.y, at.z, stack.copy(), way.x, 0.2, way.z);
         item.setTarget(player.getUUID());
         item.setPickUpDelay(18);
         item.setUnlimitedLifetime();

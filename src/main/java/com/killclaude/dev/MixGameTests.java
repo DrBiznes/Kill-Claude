@@ -120,7 +120,7 @@ public final class MixGameTests {
         }
         Trial[] now = {null};
         int[] next = {0};
-        helper.onEachTick(() -> {
+        TestKit.eachTick(helper, () -> {
             if (helper.getTick() < 65) return;
             if (now[0] == null) {
                 if (next[0] == trials.size()) {

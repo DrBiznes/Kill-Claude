@@ -26,16 +26,9 @@ import org.jetbrains.annotations.Nullable;
 public final class GunBuilds {
     private GunBuilds() {}
 
-    /** A benched build's tier is its modifier count, one of ours counting as two (arsenal §2). */
-    private static Tier tierFor(List<ResourceLocation> modifiers) {
-        int n = 0;
-        for (ResourceLocation id : modifiers) n += id.getNamespace().equals(KillClaude.MODID) ? 2 : 1;
-        return n <= 1 ? Tier.COMMON : n == 2 ? Tier.UNCOMMON : n == 3 ? Tier.RARE : Tier.LEGENDARY;
-    }
-
     /**
      * @param id   short id, also the lang key suffix: {@code killclaude.gun.<id>} and {@code .lore}
-     * @param tags what it is besides a gun; benched builds have none
+     * @param tags what it is besides a gun
      */
     public record GunBuild(String id, ResourceLocation frame, List<ResourceLocation> modifiers, Tier tier, Set<BuildTag> tags) {
         public Component name() {
@@ -93,18 +86,10 @@ public final class GunBuilds {
     }
 
     private static final Map<String, GunBuild> BUILDS = new LinkedHashMap<>();
-    private static final List<GunBuild> POOL = new ArrayList<>();
 
-    /** A gun of the current pool: the ones that drop. Its tier is chosen, not counted. */
+    /** A gun that drops. Its tier is chosen by hand, from how much it changes a fight (docs/TIERS.md §2). */
     private static void pool(String id, Tier tier, Set<BuildTag> tags, ResourceLocation frame, ResourceLocation... modifiers) {
-        GunBuild build = new GunBuild(id, frame, List.of(modifiers), tier, tags);
-        BUILDS.put(id, build);
-        POOL.add(build);
-    }
-
-    private static void build(String id, ResourceLocation frame, ResourceLocation... modifiers) {
-        List<ResourceLocation> mods = List.of(modifiers);
-        BUILDS.put(id, new GunBuild(id, frame, mods, tierFor(mods), Set.of()));
+        BUILDS.put(id, new GunBuild(id, frame, List.of(modifiers), tier, tags));
     }
 
     static {
@@ -112,65 +97,57 @@ public final class GunBuilds {
                 flintlock = GunTuning.FLINTLOCK, blunderbuss = GunTuning.BLUNDERBUSS, musket = GunTuning.MUSKET,
                 arquebus = GunTuning.ARQUEBUS, clockwork = GunTuning.CLOCKWORK_RIFLE,
                 tokenStream = GunTuning.TOKEN_STREAM;
-        // The pool for playtest two (arsenal §2): six guns, one per frame, each with a trick of its own.
+        // The six with a signature, a trick no other gun has (arsenal §2).
         pool("token_stream", Tier.COMMON, BuildTag.of(BuildTag.RAPID), tokenStream, STREAMING);
-        pool("hot_path", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), six, WILDFIRE, HAIR_TRIGGER);
+        pool("hot_path", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), six, WILDFIRE, HAIR_TRIGGER);
         pool("breaking_change", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.AIR, BuildTag.AREA), blunderbuss, KICKBACK, BLACKPOWDER, LEAD_CORE);
         pool("full_stop", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.CRIT), arquebus, PUNCTUATION, STEEL_CORE);
         pool("edge_case", Tier.LEGENDARY, BuildTag.of(BuildTag.AREA, BuildTag.RAPID), revolver, BANK, TRICK_BULLET, TRICK_BULLET, VOLTAIC, HAIR_TRIGGER);
         pool("long_context", Tier.LEGENDARY, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), musket, LONG_CONTEXT, SCOPE);
 
-        // Benched on 2026-12-27: still built and tested, but nothing drops them. To bring one back, make it a pool(...) line.
-        // Common
-        build("hello_world", revolver, GUN_OIL);
-        build("quick_reply", six, HAIR_TRIGGER);
-        build("long_poll", musket, SCOPE);
-        build("hard_stop", flintlock, LEAD_CORE);
-        build("batch_job", blunderbuss, STEEL_CORE);
-        build("steady_state", clockwork, BUFFER_SPRING);
-        build("straight_line", arquebus, ANTIGRAVITY);
-        // Uncommon
-        build("live_wire", revolver, VOLTAIC, HAIR_TRIGGER);
-        build("deep_copy", musket, STEEL_CORE, LEAD_CORE);
-        build("air_gapped", six, WIND_CHAMBER, GUN_OIL);
-        build("cold_cache", flintlock, FROZEN_JACKET, GUN_OIL);
-        build("linked_list", arquebus, CHAIN_SHOT, STEEL_CORE);
-        build("pull_request", musket, HOOK_SHOT, SCOPE);
-        build("spray_and_pray", clockwork, SCATTERSHOT, GAS_VENT);
-        build("bounce_rate", revolver, TRICK_BULLET, ANTIGRAVITY);
-        build("heuristic", six, SEEKING, GUN_OIL);
-        build("autopilot", arquebus, REPEATER, GUN_OIL);
-        // Rare
-        build("garbage_collector", musket, SINGULARITY, SCOPE, STEEL_CORE);
-        build("spin_up", clockwork, ACCELERATOR, HAIR_TRIGGER, GAS_VENT);
-        build("ghost_in_the_machine", revolver, SOULFIRE, TRICK_BULLET, GUN_OIL);
-        build("broadcast_storm", blunderbuss, VOLTAIC, SCATTERSHOT, GAS_VENT);
-        build("freeze_frame", arquebus, FROZEN_JACKET, REPEATER, GUN_OIL);
-        build("flame_war", clockwork, INCENDIARY, SCATTERSHOT, HAIR_TRIGGER);
-        build("infinite_loop", six, ENCHANTED, ENCHANTED, HAIR_TRIGGER);
-        // Legendary
-        build("zero_day", arquebus, SEEKING, STEEL_CORE, OVERCHARGED, SCOPE, VOLTAIC);
-        build("context_collapse", musket, SINGULARITY, BLACKPOWDER, LEAD_CORE, STEEL_CORE);
-        build("monolith", clockwork, ACCELERATOR, OVERCHARGED, FROZEN_JACKET, VOLTAIC, GUN_OIL);
-
-        // Our own gun and modifiers. First Token and Stop Sequence never go on a one-shot frame, where
+        // Iron's Arms' own modifiers and ours, put together. First Token and Stop Sequence never go on a one-shot frame, where
         // every shot would be the first and the last.
-        build("verbose_mode", tokenStream, SCATTERSHOT, BUFFER_SPRING);
-        build("keep_alive", tokenStream, CACHE_HIT);
-        build("remote_call", musket, FAR_LOOKUP);
-        build("final_answer", six, STOP_SEQUENCE);
-        build("cold_start", revolver, FIRST_TOKEN, FROZEN_JACKET);
-        build("random_seed", clockwork, HIGH_TEMPERATURE, GUN_OIL);
-        build("edge_network", arquebus, FAR_LOOKUP, SCOPE);
-        build("stream_of_consciousness", tokenStream, CACHE_HIT, HIGH_TEMPERATURE, VOLTAIC);
+        // Common
+        pool("hello_world", Tier.COMMON, BuildTag.of(BuildTag.RAPID), revolver, GUN_OIL);
+        pool("quick_reply", Tier.COMMON, BuildTag.of(BuildTag.RAPID), six, HAIR_TRIGGER);
+        pool("long_poll", Tier.COMMON, BuildTag.of(BuildTag.HEAVY), musket, SCOPE);
+        pool("hard_stop", Tier.COMMON, BuildTag.of(BuildTag.HEAVY), flintlock, LEAD_CORE);
+        pool("batch_job", Tier.COMMON, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), blunderbuss, STEEL_CORE);
+        pool("steady_state", Tier.COMMON, BuildTag.of(BuildTag.RAPID), clockwork, BUFFER_SPRING);
+        pool("straight_line", Tier.COMMON, BuildTag.of(BuildTag.HEAVY), arquebus, ANTIGRAVITY);
+        // Uncommon
+        pool("live_wire", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), revolver, VOLTAIC, HAIR_TRIGGER);
+        pool("deep_copy", Tier.UNCOMMON, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), musket, STEEL_CORE, LEAD_CORE);
+        pool("air_gapped", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AIR), six, WIND_CHAMBER, GUN_OIL);
+        pool("cold_cache", Tier.UNCOMMON, BuildTag.of(BuildTag.HEAVY, BuildTag.EFFECT), flintlock, FROZEN_JACKET, GUN_OIL);
+        pool("linked_list", Tier.UNCOMMON, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), arquebus, CHAIN_SHOT, STEEL_CORE);
+        pool("pull_request", Tier.UNCOMMON, BuildTag.of(BuildTag.HEAVY), musket, HOOK_SHOT, SCOPE);
+        pool("spray_pray", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), clockwork, SCATTERSHOT, GAS_VENT);
+        pool("bounce_rate", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID), revolver, TRICK_BULLET, ANTIGRAVITY);
+        pool("heuristic", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID), six, SEEKING, GUN_OIL);
+        pool("autopilot", Tier.UNCOMMON, BuildTag.of(BuildTag.HEAVY), arquebus, REPEATER, GUN_OIL);
+        pool("verbose_mode", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), tokenStream, SCATTERSHOT, BUFFER_SPRING);
+        pool("keep_alive", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID), tokenStream, CACHE_HIT);
+        pool("remote_call", Tier.UNCOMMON, BuildTag.of(BuildTag.HEAVY), musket, FAR_LOOKUP);
+        pool("final_answer", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.HEAVY), six, STOP_SEQUENCE);
+        pool("random_seed", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.CHANCE), clockwork, HIGH_TEMPERATURE, GUN_OIL);
+        // Rare
+        pool("garbage_collector", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), musket, SINGULARITY, SCOPE, STEEL_CORE);
+        pool("spin_up", Tier.RARE, BuildTag.of(BuildTag.RAPID), clockwork, ACCELERATOR, HAIR_TRIGGER, GAS_VENT);
+        pool("ghost_in_the_machine", Tier.RARE, BuildTag.of(BuildTag.RAPID, BuildTag.CHANCE), revolver, SOULFIRE, TRICK_BULLET, GUN_OIL);
+        pool("packet_storm", Tier.RARE, BuildTag.of(BuildTag.AREA, BuildTag.RAPID), blunderbuss, VOLTAIC, SCATTERSHOT, GAS_VENT);
+        pool("freeze_frame", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.EFFECT, BuildTag.AREA), arquebus, FROZEN_JACKET, REPEATER, GUN_OIL);
+        pool("flame_war", Tier.RARE, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), clockwork, INCENDIARY, SCATTERSHOT, HAIR_TRIGGER);
+        pool("infinite_loop", Tier.RARE, BuildTag.of(BuildTag.RAPID, BuildTag.CHANCE), six, ENCHANTED, ENCHANTED, HAIR_TRIGGER);
+        pool("cold_start", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.EFFECT), revolver, FIRST_TOKEN, FROZEN_JACKET);
+        pool("edge_network", Tier.RARE, BuildTag.of(BuildTag.HEAVY), arquebus, FAR_LOOKUP, SCOPE);
+        pool("zero_day", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), arquebus, SEEKING, STEEL_CORE, OVERCHARGED, SCOPE, VOLTAIC);
+        pool("context_collapse", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), musket, SINGULARITY, BLACKPOWDER, LEAD_CORE, STEEL_CORE);
+        pool("monolith", Tier.RARE, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), clockwork, ACCELERATOR, OVERCHARGED, FROZEN_JACKET, VOLTAIC, GUN_OIL);
+        pool("stream_of_consciousness", Tier.RARE, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.CHANCE), tokenStream, CACHE_HIT, HIGH_TEMPERATURE, VOLTAIC);
     }
 
-    /** The guns that drop, by rarity. */
-    public static List<GunBuild> pool() {
-        return Collections.unmodifiableList(POOL);
-    }
-
-    /** Every build, benched ones included. */
+    /** Every build. All of them drop. */
     public static List<GunBuild> all() {
         return Collections.unmodifiableList(new ArrayList<>(BUILDS.values()));
     }
@@ -209,14 +186,8 @@ public final class GunBuilds {
         return build == null ? ItemStack.EMPTY : create(build);
     }
 
-    /** A stack of each gun in the pool, or of each benched one. */
-    public static List<ItemStack> rack(boolean benched) {
-        List<ItemStack> out = new ArrayList<>();
-        for (GunBuild build : BUILDS.values()) {
-            if (POOL.contains(build) == benched) continue;
-            ItemStack stack = create(build);
-            if (!stack.isEmpty()) out.add(stack);
-        }
-        return out;
+    /** A stack of each gun. */
+    public static List<ItemStack> rack() {
+        return BUILDS.values().stream().map(GunBuilds::create).filter(stack -> !stack.isEmpty()).toList();
     }
 }

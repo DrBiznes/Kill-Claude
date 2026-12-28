@@ -12,11 +12,9 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 import com.killclaude.combat.arsenal.ActionServer;
 import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.combat.gun.GunBuilds;
-import com.killclaude.combat.shove.ShoveModule;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.reply.ReplyModule;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.KcEnemy;
-import com.killclaude.items.Ensemble;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemServer;
 import com.killclaude.items.Passive;
@@ -36,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
-/** Force Push, Attention Head, Backprop and the Ensemble used on real enemies, for {@link PlaygroundSelfTest}. */
+/** Attention Head and Backprop used on real enemies, for {@link PlaygroundSelfTest}. */
 final class FirstLotScript {
     private FirstLotScript() {}
 
@@ -45,35 +43,13 @@ final class FirstLotScript {
     static void firstLot(Map<String, PlacedButton> buttons) {
         press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
-        // The ram: held, a shove into a crowd, --force into a heavy one.
-        then(30, player -> stage(player, EnemyEntities.TOKEN.get(), 6, false, new ItemStack(ShoveModule.FORCE_PUSH.get())));
-        then(4, player -> input(player, false, true));
-        then(24, player -> input(player, false, false));
-        then(1, player -> hurt("force push on six Tokens"));
-        then(20, player -> stage(player, EnemyEntities.SPINNER.get(), 3, true, new ItemStack(ShoveModule.FORCE_PUSH.get())));
-        then(20, player -> input(player, true, true));
-        then(20, player -> input(player, true, false));
-        then(1, player -> hurt("--force on three Spinners"));
-        then(20, player -> frontCamera = true);
-        then(1, player -> frontCamera = false);
         // The orb.
-        then(4, player -> stage(player, EnemyEntities.SPINNER.get(), 1, true, new ItemStack(ShoveModule.FORCE_PUSH.get()), ItemModule.item(Passive.ATTENTION_HEAD).getDefaultInstance()));
+        then(4, player -> stage(player, EnemyEntities.SPINNER.get(), 1, true, new ItemStack(ReplyModule.REPLY_ALL.get()), ItemModule.item(Passive.ATTENTION_HEAD).getDefaultInstance()));
         then(50, player -> {});
         then(40, player -> backCamera = true);
         then(1, player -> hurt("Attention Head on what you look at"));
-        // Every weapon of a full hotbar, from behind, from the front, and as you see it yourself.
-        then(20, player -> stage(player, EnemyEntities.SPINNER.get(), 3, true, new ItemStack(ShoveModule.FORCE_PUSH.get()), new ItemStack(SpellModule.SPARK_WAND.get()),
-                GunBuilds.create("token_stream"), new ItemStack(SpellModule.EMBER_WAND.get()), GunBuilds.create("hot_path"), new ItemStack(SpellModule.FROST_WAND.get()),
-                ItemModule.item(Passive.ENSEMBLE).getDefaultInstance()));
-        then(5, player -> check("Ensemble: five float", Ensemble.of(player).size() == 5, Ensemble.of(player).toString()));
-        then(40, player -> input(player, false, true));
-        then(30, player -> frontCamera = true);
-        then(1, player -> frontCamera = false);
-        then(30, player -> backCamera = false);
-        then(1, player -> input(player, false, false));
-        then(1, player -> hurt("Ensemble"));
         // What was taken goes back.
-        then(4, player -> stage(player, EnemyEntities.TOKEN.get(), 6, true, new ItemStack(ShoveModule.FORCE_PUSH.get()), ItemModule.item(Passive.BACKPROP).getDefaultInstance()));
+        then(4, player -> stage(player, EnemyEntities.TOKEN.get(), 6, true, new ItemStack(ReplyModule.REPLY_ALL.get()), ItemModule.item(Passive.BACKPROP).getDefaultInstance()));
         then(20, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(CROWD.getFirst(), player, com.killclaude.KcIds.id("test"),
                 com.killclaude.combat.DamageEvent.Kind.MELEE, 5).noCrit()));
         then(3, player -> input(player, false, true));
@@ -88,7 +64,7 @@ final class FirstLotScript {
     static void replyAll(Map<String, PlacedButton> buttons) {
         press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
-        then(60, player -> stage(player, EnemyEntities.SPINNER.get(), 5, false, new ItemStack(com.killclaude.combat.reply.ReplyModule.REPLY_ALL.get())));
+        then(60, player -> stage(player, EnemyEntities.SPINNER.get(), 5, false, new ItemStack(ReplyModule.REPLY_ALL.get())));
         // Out of reach of the swing itself, so that what hurts them is their own shots.
         then(5, player -> player.teleportTo(player.serverLevel(), 0.5, Playground.STAND_Y, -26.5, 0f, 0f));
         then(1, player -> CROWD.forEach(e -> e.setHealth(e.getMaxHealth())));
@@ -106,14 +82,59 @@ final class FirstLotScript {
         press(buttons, "player/clear_inv", 10);
     }
 
-    /** The defensive accessories: Tokens thrown back, the golden hearts, and all four worn. */
-    static void defence(Map<String, PlacedButton> buttons) {
-        ItemStack[] four = {new ItemStack(ShoveModule.FORCE_PUSH.get()), ItemModule.item(Passive.CIRCUIT_BREAKER).getDefaultInstance(), ItemModule.item(Passive.FAILOVER_NECKLACE).getDefaultInstance(),
-                ItemModule.item(Passive.FIREWALL_BRACELET).getDefaultInstance(), ItemModule.item(Passive.BACKOFF_ANKLET).getDefaultInstance()};
-        ItemStack[] loud = {new ItemStack(ShoveModule.FORCE_PUSH.get()), ItemModule.item(Passive.CASCADING_FAILURE).getDefaultInstance()};
+    /** The melee weapons with chains: each held on a crowd, then its special, from your eyes and from the front. */
+    static void chains(Map<String, PlacedButton> buttons) {
         press(buttons, "player/clear_inv", 5);
-        press(buttons, "items/defence", 10);
-        then(1, player -> check("the button gives six", ItemModule.passives(true).stream().filter(i -> player.getInventory().contains(i)).count() >= 6, "carried"));
+        then(1, player -> closeUp = true);
+        for (var weapon : com.killclaude.combat.melee.MeleeModule.ALL) {
+            String name = weapon.getId().getPath();
+            Vec3[] from = new Vec3[1];
+            double[] high = {0};
+            then(30, player -> crowd(player, new ItemStack(weapon.get())));
+            then(100, player -> input(player, false, true));
+            then(10, player -> input(player, false, false));
+            then(20, player -> hurt(name + ", its chain"));
+            then(30, player -> crowd(player, new ItemStack(weapon.get())));
+            then(1, player -> {
+                from[0] = player.position();
+                input(player, true, true);
+            });
+            for (int i = 0; i < 40; i++) then(1, player -> high[0] = Math.max(high[0], player.getY() - from[0].y));
+            then(1, player -> input(player, true, false));
+            then(10, player -> hurt(name + ", its special"));
+            then(1, player -> com.killclaude.KillClaude.LOGGER.info("[selftest] {} carried its holder {} ahead and {} up", name, String.format("%.1f", player.position().subtract(from[0]).horizontalDistance()), String.format("%.1f", high[0])));
+            then(20, player -> {
+                crowd(player, new ItemStack(weapon.get()));
+                frontCamera = true;
+            });
+            then(60, player -> input(player, false, true));
+            then(5, player -> input(player, false, false));
+            then(1, player -> frontCamera = false);
+        }
+        then(1, player -> closeUp = false);
+        press(buttons, "fight/clear", 5);
+        press(buttons, "player/clear_inv", 10);
+    }
+
+    /** Six that stand still and don't fall. */
+    private static void crowd(ServerPlayer player, ItemStack weapon) {
+        stage(player, EnemyEntities.SPINNER.get(), 6, true, weapon);
+        CROWD.forEach(e -> {
+            e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000);
+            e.setHealth(2000);
+        });
+    }
+
+    /** The defensive items: Tokens thrown back, the golden hearts, and all four worn. */
+    static void defence(Map<String, PlacedButton> buttons) {
+        ItemStack[] four = {new ItemStack(ReplyModule.REPLY_ALL.get()), ItemModule.item(Passive.CIRCUIT_BREAKER).getDefaultInstance(), ItemModule.item(Passive.FAILOVER_NECKLACE).getDefaultInstance(),
+                ItemModule.item(Passive.FIREWALL_BRACELET).getDefaultInstance(), ItemModule.item(Passive.BACKOFF_ANKLET).getDefaultInstance()};
+        ItemStack[] loud = {new ItemStack(ReplyModule.REPLY_ALL.get()), ItemModule.item(Passive.CASCADING_FAILURE).getDefaultInstance()};
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "kinds/tanky", 10);
+        then(1, player -> check("the button gives them all", ItemModule.passives(com.killclaude.items.Tier.values()).stream().filter(i -> player.getInventory().contains(i)).count() >= 6, "carried"));
+        // Some of them heal, which the checks below would take for a blow that never came.
+        press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
         then(20, player -> stage(player, EnemyEntities.TOKEN.get(), 6, false, java.util.Arrays.stream(four).map(ItemStack::copy).toArray(ItemStack[]::new)));
         Vec3[] from = new Vec3[1];
@@ -126,7 +147,7 @@ final class FirstLotScript {
             player.setHealth(8);
             blow(player, 4);
         });
-        then(2, player -> check("Failover", player.getAbsorptionAmount() > 0 && player.getHealth() == 8, player.getHealth() + " health, " + player.getAbsorptionAmount() + " golden, " + ItemServer.count(player, Passive.FAILOVER_NECKLACE) + " necklaces"));
+        then(2, player -> check("Failover", player.getAbsorptionAmount() > 0 && player.getHealth() >= 8, player.getHealth() + " health, " + player.getAbsorptionAmount() + " golden, " + ItemServer.count(player, Passive.FAILOVER_NECKLACE) + " necklaces"));
         then(30, player -> frontCamera = true);
         then(20, player -> frontCamera = false);
         // One Token falls and takes the crowd with it.
@@ -142,20 +163,32 @@ final class FirstLotScript {
         press(buttons, "player/clear_inv", 10);
     }
 
-    /** The three builds on the board, each on a crowd with a gun in hand. */
+    /** The builds and pairs on the board, each on a crowd with a gun in hand. */
     static void builds(Map<String, PlacedButton> buttons) {
         press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
-        for (String build : new String[] {"bleed", "crit", "chain"}) {
-            then(10, player -> stage(player, EnemyEntities.SPINNER.get(), 6, true, GunBuilds.create("token_stream")));
-            press(buttons, "items/build_" + build, 10);
+        for (String build : new String[] {"build_bleed", "build_crit", "build_chain", "pair_missiles", "pair_lightning", "pair_bands"}) {
+            // The board stands so far from the arena that its command block sleeps, so the robot walks over as a person would. The
+            // crowd comes after, or it would be gone by then.
+            PlacedButton board = buttons.get("builds/" + build);
+            then(10, player -> {
+                player.getInventory().clearContent();
+                player.teleportTo(player.serverLevel(), board.buttonPos().getX() + 0.5, board.buttonPos().getY(), board.buttonPos().getZ() + 0.5, 0f, 0f);
+            });
+            press(buttons, "builds/" + build, 10);
+            then(10, player -> {
+                java.util.List<ItemStack> kit = new java.util.ArrayList<>(java.util.List.of(GunBuilds.create("token_stream")));
+                player.getInventory().items.stream().filter(stack -> stack.getItem() instanceof com.killclaude.items.PassiveItem).forEach(stack -> kit.add(stack.copy()));
+                if (kit.size() == 1) com.killclaude.KillClaude.LOGGER.error("[selftest] FAIL {} gave no items", build);
+                stage(player, EnemyEntities.SPINNER.get(), 6, true, kit.toArray(ItemStack[]::new));
+            });
             then(1, player -> CROWD.forEach(e -> e.setHealth(e.getMaxHealth())));
-            // Eight hits of a gun's size, one after another.
+            // Eight hits of a gun's size, one after another. The bands want bigger ones.
             for (int i = 0; i < 8; i++) {
                 then(4, player -> CROWD.stream().filter(LivingEntity::isAlive).findFirst().ifPresent(e -> com.killclaude.combat.Combat.api().damage(
-                        com.killclaude.combat.DamageEvent.of(player, e, com.killclaude.KcIds.id("test"), com.killclaude.combat.DamageEvent.Kind.RANGED, 4))));
+                        com.killclaude.combat.DamageEvent.of(player, e, com.killclaude.KcIds.id("test"), com.killclaude.combat.DamageEvent.Kind.RANGED, build.equals("pair_bands") ? 30 : 4))));
             }
-            then(20, player -> hurt("the " + build + " build, eight hits of 4"));
+            then(20, player -> hurt(build + ", eight hits"));
             then(20, player -> frontCamera = true);
             then(5, player -> frontCamera = false);
         }

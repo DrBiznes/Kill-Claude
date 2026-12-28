@@ -81,6 +81,10 @@ neoForge {
             if (providers.environmentVariable('KC_WORN_SHOTS').isPresent()) {
                 systemProperty 'killclaude.dev.wornShots', 'true'
             }
+            // KC_MOTION_SHOTS=1: each of the player's animations moment by moment, then close (client/dev/MotionShots).
+            if (providers.environmentVariable('KC_MOTION_SHOTS').isPresent()) {
+                systemProperty 'killclaude.dev.motionShots', providers.environmentVariable('KC_MOTION_SHOTS').get()
+            }
             // KC_SELFTEST_ONLY=<part>: only that part of it. The parts are listed in dev/PlaygroundSelfTest.
             if (providers.environmentVariable('KC_SELFTEST_ONLY').isPresent()) {
                 systemProperty 'killclaude.dev.selfTestOnly', providers.environmentVariable('KC_SELFTEST_ONLY').get()
@@ -116,7 +120,7 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.save', project.hasProperty('save').toString()
             // -Ptemperature=cool or hot: how hard the runs are.
             systemProperty 'killclaude.dev.runSelfTest.temperature', (project.findProperty('temperature') ?: 'warm').toString()
-            // -Pplaces: only what stands on The Sandbox's plots (docs/layers/sandbox/PLACES.md). Pictures in build/room-review/runs/.
+            // -Pplaces: only what stands on The Sandbox's plots (docs/layers/sandbox/PLACES.md), or with -Pmap=cache The Cache's tide, bell and lids. Pictures in build/room-review/runs/.
             systemProperty 'killclaude.dev.runSelfTest.places', project.hasProperty('places').toString()
             // -Pmoves=none, all or lend: without Slam, Wall Kick and Leap, with all three, or with one lent by each branch.
             systemProperty 'killclaude.dev.runSelfTest.moves', (project.findProperty('moves') ?: 'found').toString()
@@ -190,6 +194,25 @@ neoForge {
             programArguments.addAll '--username', 'Guest'
         }
 
+        // Two in one playground (client/dev/PlaygroundPartyTest, docs/LOBBY.md): start both, in any order.
+        playgroundHost {
+            client()
+            gameDirectory = project.file('build/selftest/playground-host')
+            systemProperty 'killclaude.dev.playground', 'true'
+            systemProperty 'killclaude.dev.playgroundParty', 'host'
+            systemProperty 'killclaude.dev.lobbyPort', '25593'
+            systemProperty 'killclaude.dev.noOpening', 'true'
+            programArguments.addAll '--username', 'Host'
+        }
+        playgroundGuest {
+            client()
+            gameDirectory = project.file('build/selftest/playground-guest')
+            systemProperty 'killclaude.dev.playgroundParty', 'guest'
+            systemProperty 'killclaude.dev.lobbyPort', '25593'
+            systemProperty 'killclaude.dev.noOpening', 'true'
+            programArguments.addAll '--username', 'Guest'
+        }
+
         // Presses the main menu's buttons in a fresh game folder and takes screenshots: gradlew runMenuSelfTest (client/dev/MenuSelfTest)
         menuSelfTest {
             client()
@@ -232,6 +255,11 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // roomSim (docs/ROOM_KIT.md §5a) is one of the game tests: -Proom=<id> runs it for one room. It writes sim.txt here.
             systemProperty 'killclaude.sim.room', (project.findProperty('room') ?: '').toString()
+            // -Ptests=chests,LiftGameTests: only tests with one of these in the name of the test, its batch or its class. =failed: what failed last time (dev/GameTestLog).
+            systemProperty 'killclaude.dev.tests', (project.findProperty('tests') ?: '').toString()
+            // -Ptimes=10: each of them so often, to find one that only fails now and then.
+            systemProperty 'killclaude.dev.tests.times', (project.findProperty('times') ?: '1').toString()
+            systemProperty 'killclaude.dev.tests.failed', file('build/gametests/failed.txt').getAbsolutePath()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
@@ -286,6 +314,12 @@ dependencies {
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
     // Diorama: the minimap (docs/HUD_AND_UI.md §3). Client only, and it does nothing on a dedicated server.
     implementation "maven.modrinth:diorama-map:${diorama_version}+neoforge-${minecraft_version}"
+    // Perspective API: what our camera is built on (docs/CAMERA.md). Client only.
+    implementation "maven.modrinth:perspective-api:${perspective_api_version}"
+    // Player Animation Library: the player's body plays our animation files (docs/MOTION.md). Client only.
+    implementation "maven.modrinth:player-animation-library:${player_animation_file}"
+    // Minecraft Cursor: shows our mouse cursors (docs/HUD_AND_UI.md §6b). Client only, and no code of ours calls it.
+    runtimeOnly "maven.modrinth:minecraft-cursor:${minecraft_cursor_file}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
     compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
@@ -306,6 +340,9 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             sable_version_range    : sable_version_range,
             e4mc_version_range     : e4mc_version_range,
             diorama_version_range  : diorama_version_range,
+            perspective_api_version_range : perspective_api_version_range,
+            player_animation_version_range: player_animation_version_range,
+            minecraft_cursor_version_range: minecraft_cursor_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

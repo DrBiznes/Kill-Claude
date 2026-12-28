@@ -5,6 +5,7 @@ import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
 import com.killclaude.world.hub.gate.GateCall;
+import com.killclaude.world.hub.opening.Lesson;
 import com.killclaude.world.hub.opening.Opening;
 import com.killclaude.world.hub.study.Study;
 import java.util.List;
@@ -15,7 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class HubStation extends BasicStation {
     public HubStation() {
-        super("hub", "THE HUB", District.PLOTS, 15, Blocks.TERRACOTTA);
+        super("hub", "THE HUB", District.HUB, 10, Blocks.TERRACOTTA);
     }
 
     @Override
@@ -25,6 +26,7 @@ public final class HubStation extends BasicStation {
                     Opening.show(player);
                     LandWalk.enter(player, false);
                 }),
+                StationButton.action("lesson", "The inventory", "Claude's gift", Lesson::show),
                 StationButton.action("land_before", "Before", "renovated", player -> LandWalk.enter(player, false)),
                 StationButton.action("win", "The first win", "then after", Hub::showWin),
                 StationButton.action("land_after", "After", "Claude is saved", player -> LandWalk.enter(player, true)),

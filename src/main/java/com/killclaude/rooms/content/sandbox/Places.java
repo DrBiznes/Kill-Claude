@@ -131,7 +131,7 @@ final class Places {
         site.camera("mountain", eye.x, eye.y, eye.z, p.plot().x(), f + 2, p.plot().z());
     }
 
-    /** The Reroll Shrine, in the shade of a beach umbrella. */
+    /** The weapon shrine, in the shade of a beach umbrella. */
     private static void reroll(Site site, Sculpt s) {
         Spot p = Spot.of("reroll_shrine");
         int f = p.feet(), px = p.plot().x(), pz = p.plot().z();
@@ -143,9 +143,7 @@ final class Places {
         });
         s.carve(Sdf.lathe(cx, cz, 6, f + 7, f + 8, h -> 4.7 - (h - f - 7) * 1.7));
         s.fill(Sdf.capsule(p.mid(-3, 0, 0), p.mid(0, 11, 0), 0.5), Mix.of(Blocks.STRIPPED_BIRCH_WOOD));
-        s.set(px, f, pz, Blocks.CHISELED_SANDSTONE);
-        site.shrine = new BlockPos(px, f + 1, pz);
-        s.set(px, f + 1, pz, Halls.shrine());
+        Halls.weaponShrine(site, s, px, f, pz, p.faces(), Blocks.CHISELED_SANDSTONE);
         BlockPos note = p.at(1, 0, 3);
         s.sign(note.getX(), note.getY(), note.getZ(), p.faces(), "killclaude.sign.shrine", 3);
         // Somebody's towel.

@@ -274,7 +274,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `castle_king.py`, `egg_timer.py`, `skipper.py`, `brain_freeze.py`, `jack.py` | The Sandbox's five bosses (BOSSES §27 to §39) |
 | `cold_crew.py` | Drift, Cold Start, Evictor |
 | `art/items/golden_things.py` | The five golden things of Finders Keepers. Item models, so not through Blockbench: the script writes the finished files |
-| `art/items/melee_models.py` | The Blade, Chakram, Force Push and Reply All, item models too. The style every later melee and thrown weapon follows: [m1b/arsenal.md](m1b/arsenal.md) §3a |
+| `art/items/melee_models.py` | The Blade and Reply All, and stand-ins for the weapons of arsenal §4c, item models too. The style every later melee weapon follows: [m1b/arsenal.md](m1b/arsenal.md) §3a |
 | `townsfolk.py` | The four locals: cottager, ninepin, flurry, bottling (LOCALS §5) |
 | `boss_kit.py` | Nothing by itself: surfaces, faces and animations written as poses, for the bosses and the cold crew above and whatever comes next. It writes the geometry and animations too |
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
@@ -282,6 +282,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `hub_worlds.py` | The miniature Cold Storage and Cache. Writes the geometry and animations too |
 | `skater.py`, `goalkeeper.py`, `boiler.py` | Cold Storage's branch bosses (its README §4) |
+| `concierge.py` | The Concierge and the suitcase it throws (Cold Storage §4b) |
+| `figurehead.py` | The Figurehead and the deck cannon (The Cache §7a) |
 | `magpie.py`, `angler.py`, `siphon.py` | The Cache's branch bosses (its README §7) |
 | `branch_kit.py` | Nothing by itself: lifts a model wherever a pose would push it into the floor, and the usual `hurt` and `death` |
 | `thermostat.py`, `collector_arm.py`, `collector.py` | Layer 3's final bosses (BOSSES §41 and §43) |
@@ -324,6 +326,10 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 
 - **The Skater:** `attack_jump` is the 1.3 s in the air and the landing; `attack_hop` (0.5 s) is round three's false one. `attack_eight` leans into the curves, so code turns it along its path.
 - **The Boiler, the Magpie, the Siphon:** `ice_1` to `ice_4` and `barrel` show only in `stunned` and `break`, by their animations. The Magpie's `gold_1` to `gold_3` are shown by `MagpieRenderer`, as many as it holds.
+- **The Concierge:** the cases on its trolley leave at 0.1 s of `attack_luggage` and are back at 0.5 s. It rings at 0.05 s of `attack_service`. `attack_express` is a loop of 0.4 s; `telegraph_express` ends leaning into it.
+- **The suitcase** (`suitcase`, 0.9 × 0.65 × 0.4): lies flat, handle and tag to the front. `idle`, `slide` (0.4 s, loop), `stop` (0.4 s, once, holds).
+- **The Figurehead:** the anchor is out of the floor from 0.35 s of `telegraph_swing` to 0.45 s of `attack_swing`; it goes round from her right to her left between 0.05 and 0.2 s. `hang`: her right hand holds the point 5 blocks over her origin and the rest swings under it, so put her 5 under the mast. `box_1`, `box_2` are the flukes, `box_3` the shank, `box_3a` the chain, `box_3b` the belt.
+- **The deck cannon** (`deck_cannon`): `idle`, and `roll` (0.4 s, loop, one turn of the wheels). It rolls muzzle first.
 - **The Angler:** the shutter is open from the end of `telegraph_look` to 1.0 s of `attack_look`, with a kick for each shot at 0.2, 0.55 and 0.9 s.
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
@@ -343,6 +349,10 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 13. Layer 3's final bosses, the Thermostat and the Collector with its arm (BOSSES §41 and §43): done.
 14. The four locals of the layers (LOCALS §5): done.
 15. The six branch bosses of Cold Storage and The Cache: done. If a branch is reworked, its thread says here what its boss needs.
+16. **The melee weapons with chains** ([m1b/arsenal.md](m1b/arsenal.md) §4c, style §3a). **Done** (2026-12-28): made in `art/items/melee_models.py`, seen in the game by a robot. No animation: the code swings them.
+    - **Pointer** (`pointer`): a spear of about 2.9 blocks. The head is the mouse pointer, cream with a dark outline and an edge of teal light, its notch where the pole goes in. Leather in the middle, a clay foot.
+    - **Tab and Shift** (`tab_shift`, and `shift` for the left hand): two curved swords of 1.6 blocks. The guard is a key of a keyboard, a wide one with Tab's arrows and a wider one with Shift's. The blades curve back like a shamshir.
+    - **Legacy Code** (`legacy_code`): a slab of old stone, 2.8 blocks long and 0.7 wide, chipped at the top, moss low down, lines of code cut into both sides that still glow. It should look far too heavy.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

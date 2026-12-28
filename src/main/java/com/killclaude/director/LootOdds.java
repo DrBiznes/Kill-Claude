@@ -10,7 +10,7 @@ import net.minecraft.util.RandomSource;
  */
 public enum LootOdds {
     WEAPON(3, new int[][] {{40, 45, 14, 1}, {10, 40, 38, 12}, {0, 0, 67, 33}}),
-    /** Passives and accessories. They add up, so their Rares have to stay rare. */
+    /** Passives. They add up, so their Rares have to stay rare. */
     CARRIED(4, new int[][] {{80, 16, 3, 1}, {35, 50, 13, 2}, {0, 62, 30, 8}}),
     /** The first chest a player pays for in a run: a weapon worth building on. */
     FIRST_WEAPON(3, new int[][] {{0, 0, 85, 15}});

@@ -3,6 +3,7 @@ package com.killclaude.rooms.content.cold_storage;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.SecretChecks;
 import com.killclaude.rooms.level.Reachable;
 import com.killclaude.rooms.level.Site;
 import java.util.List;
@@ -37,6 +38,14 @@ public final class ColdStorageGameTests {
         helper.succeed();
     }
 
+    /** Six secrets, two for each move, out of reach without it, and with a way out (docs/ROOMS_AND_PUZZLES.md §2d). */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void coldStorageSecretsTakeAMove(GameTestHelper helper) {
+        List<String> problems = SecretChecks.run(ColdStorage.build());
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
     /** Straight from the way in to the lake's floe edge there is never more than one block to step up. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void coldStorageMainPathIsAWalk(GameTestHelper helper) {
@@ -67,7 +76,7 @@ public final class ColdStorageGameTests {
         helper.assertTrue(site.examBell != null && site.examFloor != null && site.examTrigger != null, "missing finale arena");
         helper.assertTrue(site.chestSpots.size() >= 25, "expected at least 25 chest spots, got " + site.chestSpots.size());
         helper.assertTrue(com.killclaude.layout.Layers.find("cold_storage") == ColdStorageLayer.LAYER, "ColdStorageLayer not registered");
-        helper.assertTrue(ColdStorageLayer.LAYER.branches().size() == 3, "expected 3 branches for 0.1.0, got " + ColdStorageLayer.LAYER.branches().size());
+        helper.assertTrue(ColdStorageLayer.LAYER.branches().size() == 4, "expected 4 branches, got " + ColdStorageLayer.LAYER.branches().size());
         java.util.Map<String, String> dealt = ColdStorageLayer.LAYER.deal(site.slots, 4711L);
         helper.assertTrue(dealt.size() == 3, "expected 3 dealt branches, got " + dealt);
         helper.assertTrue(LevelChecks.run(Levels.get("thaw").join()).isEmpty(), "thaw level checks failed");

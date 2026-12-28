@@ -38,8 +38,8 @@ final class Collection {
     private static final double SEEN_FROM = 26, READ_FROM = 8;
     private static final int GRAY = 0xFF8A8883;
 
-    /** One item where it hangs. */
-    private record Spot(Shown shown, ItemStack stack, Wall wall, Vec3 at) {}
+    /** One item where it hangs. {@code cell} is how much of a block it may fill. */
+    private record Spot(Shown shown, ItemStack stack, Wall wall, Vec3 at, double cell) {}
 
     private static @Nullable List<Spot> spots;
     private static @Nullable Shadow shadow;
@@ -47,8 +47,8 @@ final class Collection {
     private static Wall wall(Section section) {
         return switch (section) {
             case WEAPONS -> Wall.WEST;
-            case PASSIVES -> Wall.NORTH;
-            case ACCESSORIES -> Wall.EAST;
+            case ITEMS -> Wall.NORTH;
+            case RARE_ITEMS -> Wall.EAST;
         };
     }
 
@@ -58,7 +58,7 @@ final class Collection {
         for (Section section : Section.values()) {
             List<Shown> all = Catalogue.of(section);
             List<Vec3> where = wall(section).slots(all.size());
-            for (int i = 0; i < all.size(); i++) out.add(new Spot(all.get(i), all.get(i).stack().get(), wall(section), HubLayout.LAND.world(where.get(i))));
+            for (int i = 0; i < all.size(); i++) out.add(new Spot(all.get(i), all.get(i).stack().get(), wall(section), HubLayout.LAND.world(where.get(i)), wall(section).cell(all.size())));
         }
         return spots = out;
     }
@@ -102,7 +102,7 @@ final class Collection {
             if (toward > -0.05) continue;
             double t = spot.at().subtract(camera).dot(out) / toward;
             Vec3 off = camera.add(look.scale(t)).subtract(spot.at());
-            if (t <= 0 || t > near || Math.max(Math.abs(off.y), Math.max(Math.abs(off.x), Math.abs(off.z))) > 0.5) continue;
+            if (t <= 0 || t > near || Math.max(Math.abs(off.y), Math.max(Math.abs(off.x), Math.abs(off.z))) > 0.5 * spot.cell()) continue;
             near = t;
             best = spot;
         }
@@ -114,6 +114,8 @@ final class Collection {
         int edge = mine ? 0xFF000000 | spot.shown().tier().color : aimed ? GRAY : 0xFF4D4C48;
         h.still(spot.at());
         h.pose.mulPose(Axis.YP.rotationDegrees(-spot.wall().faces.toYRot()));
+        float cell = (float) spot.cell();
+        h.pose.scale(cell, cell, cell);
         h.panel(-0.42, -0.42, 0.42, 0.42, 0.02, edge);
         float size = aimed ? 0.76f : 0.64f;
         h.pose.translate(0, 0, 0.12);

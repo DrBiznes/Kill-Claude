@@ -2,6 +2,7 @@ package com.killclaude.enemy.boss;
 
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.sound.KcSounds;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -171,7 +172,9 @@ public abstract class BossEntity extends KcEnemyEntity {
                 if (ticks < BREAK_TICKS) return;
                 if (this.round >= ROUNDS) {
                     enter(EnemyState.FREED);
-                    playEnemySound(SoundEvents.BEACON_ACTIVATE, 1.2f, 1.5f);
+                    // He made it, so it is wood and bells again.
+                    playEnemySound(KcSounds.BOSS_FREED.value(), 2f, 1f);
+                    playEnemySound(KcSounds.BOSS_FREED_ECHO.value(), 2f, 1f);
                 } else {
                     this.round++;
                     this.sinceOpened = 0;
@@ -313,6 +316,11 @@ public abstract class BossEntity extends KcEnemyEntity {
     @Override
     protected int spawnDuration() {
         return 40;
+    }
+
+    /** How long it takes to get up when it comes in. */
+    public final int entranceTicks() {
+        return spawnDuration();
     }
 
     @Override

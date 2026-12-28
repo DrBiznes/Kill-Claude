@@ -44,9 +44,15 @@ final class BoilerArena {
             IDLE_THAWED.put(live, thawed);
             if (thawed) live.stage("r6_thawed");
             else live.unstage("r6_thawed");
+            show(live, !thawed);
             return;
         }
         room.flipByPlayer(leverIndex);
+    }
+
+    private static void show(LiveSite live, boolean cold) {
+        live.set(Thaw.BOSS_LEVER_NORTH, PoolBlocks.lever(net.minecraft.core.Direction.SOUTH, cold));
+        live.set(Thaw.BOSS_LEVER_SOUTH, PoolBlocks.lever(net.minecraft.core.Direction.NORTH, cold));
     }
 
     private static final class Room implements BoilerEntity.Arena {
@@ -93,6 +99,7 @@ final class BoilerArena {
             this.frozen = next;
             if (next) live.unstage("r6_thawed");
             else live.stage("r6_thawed");
+            show(live, next);
             Vec3 c = centre();
             live.level.playSound(null, c.x, c.y + 1, c.z,
                     next ? SoundEvents.GLASS_PLACE : SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.4f, next ? 1.2f : 0.85f);

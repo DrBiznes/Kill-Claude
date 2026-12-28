@@ -39,6 +39,8 @@ public final class Reachable {
     /** Where a way down a column can end or be stopped: every cell that is not open, and every spot to stand. */
     private final Grid stops;
     private final Long2LongOpenHashMap from = new Long2LongOpenHashMap();
+    /** The keys of {@link #from}, quicker to ask. */
+    private final Grid been;
 
     public Reachable(Site site) {
         this(site, EVERYONE, true);
@@ -57,12 +59,14 @@ public final class Reachable {
         read();
         for (Site.Door door : site.doors.values()) for (BlockPos cell : door.cells()) open.set(cell.getX(), cell.getY(), cell.getZ(), true);
         this.stops = new Grid(v.bounds(), false);
+        this.been = new Grid(v.bounds(), false);
         findStops();
     }
 
     /**
      * One yes or no for every cell of the level, a bit each. The search asks about the same cells hundreds of times, and
-     * working out a block's shape each time took most of the game tests' time.
+     * working out a block's shape each time took most of the game tests' time. Columns lie next to each other along z, as
+     * {@link #flood} walks them: across, nearly every look was a cache miss.
      */
     private static final class Grid {
         private final int x0, y0, z0, wide, high, deep, words;
@@ -88,7 +92,7 @@ public final class Reachable {
             y -= y0;
             z -= z0;
             if (x < 0 || y < 0 || z < 0 || x >= wide || y >= high || z >= deep) return outside;
-            return (bits[(z * wide + x) * words + (y >> 6)] >>> (y & 63) & 1) != 0;
+            return (bits[(x * deep + z) * words + (y >> 6)] >>> (y & 63) & 1) != 0;
         }
 
         /** The highest cell that is set, from {@code y} down to {@code low}, or less than {@code low} if none is. */
@@ -96,7 +100,7 @@ public final class Reachable {
             x -= x0;
             z -= z0;
             if (x < 0 || z < 0 || x >= wide || z >= deep) return low - 1;
-            int top = Math.min(y - y0, high - 1), column = (z * wide + x) * words;
+            int top = Math.min(y - y0, high - 1), column = (x * deep + z) * words;
             if (top < 0) return low - 1;
             int word = top >> 6;
             long some = bits[column + word] & -1L >>> (63 - (top & 63));
@@ -112,7 +116,7 @@ public final class Reachable {
             y -= y0;
             z -= z0;
             if (x < 0 || y < 0 || z < 0 || x >= wide || y >= high || z >= deep) return;
-            int word = (z * wide + x) * words + (y >> 6);
+            int word = (x * deep + z) * words + (y >> 6);
             if (value) bits[word] |= 1L << (y & 63);
             else bits[word] &= ~(1L << (y & 63));
         }
@@ -141,9 +145,9 @@ public final class Reachable {
 
     /** Doors count as open: whether a fight or a puzzle opens them is not this check's business. */
     private void findStops() {
-        for (int z = 0; z < open.deep; z++) {
-            for (int x = 0; x < open.wide; x++) {
-                int column = (z * open.wide + x) * open.words;
+        for (int x = 0; x < open.wide; x++) {
+            for (int z = 0; z < open.deep; z++) {
+                int column = (x * open.deep + z) * open.words;
                 // Below the lowest cell it is open.
                 long under = 1;
                 for (int w = 0; w < open.words; w++) {
@@ -201,6 +205,7 @@ public final class Reachable {
                     .forEach(p -> routes.computeIfAbsent(p.asLong(), k -> new ArrayList<>()).add(BlockPos.containing(to.pos())));
         }
         from.put(start.asLong(), start.asLong());
+        been.set(start.getX(), start.getY(), start.getZ(), true);
         queue.enqueue(start.asLong());
         while (!queue.isEmpty()) {
             long at = queue.dequeueLong();
@@ -215,19 +220,21 @@ public final class Reachable {
                     if ((dx == 0 && dz == 0) || dx * dx + dz * dz > (widest + 0.5) * (widest + 0.5)) continue;
                     int x = ax + dx, z = az + dz, low = Math.max(floor, ay - MAX_DROP);
                     for (int y = stops.down(x, ay + UP, z, low); y >= low; y = stops.down(x, y - 1, z, low)) {
-                        if (!open(x, y, z) && !ladder(x, y, z)) {
-                            // Coming down this column, the first thing met is where you land.
-                            if (y <= ay) break;
-                            continue;
+                        // An open cell among the stops is one to stand on, that is why it is there.
+                        if (!open(x, y, z)) {
+                            if (!ladder(x, y, z)) {
+                                // Coming down this column, the first thing met is where you land.
+                                if (y <= ay) break;
+                                continue;
+                            }
+                            if (!standable(x, y, z)) continue;
                         }
-                        if (!standable(x, y, z)) continue;
                         double far = far(y - ay) + 0.5;
                         if (dx * dx + dz * dz > far * far) {
                             if (y <= ay) break;
                             continue;
                         }
-                        long to = BlockPos.asLong(x, y, z);
-                        if ((links != null || !from.containsKey(to)) && clear(ax, ay, az, x, y, z)) add(to, at, queue);
+                        if ((links != null || !been.at(x, y, z)) && clear(ax, ay, az, x, y, z)) add(BlockPos.asLong(x, y, z), at, queue);
                         // A ladder can be taken at any height, so look at its lower rungs too.
                         if (y > ay && ladder(x, y, z)) continue;
                         break;
@@ -248,6 +255,7 @@ public final class Reachable {
         if (links != null) links.computeIfAbsent(to, k -> new LongArrayList()).add(at);
         if (from.containsKey(to)) return;
         from.put(to, at);
+        been.set(BlockPos.getX(to), BlockPos.getY(to), BlockPos.getZ(to), true);
         queue.enqueue(to);
     }
 

@@ -14,6 +14,7 @@ import com.killclaude.layout.FinalBoss;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Wings;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.net.RunStatusPayload;
 import com.killclaude.net.SayPayload;
 import com.killclaude.rooms.finale.FinalBosses;
 import com.killclaude.rooms.level.LiveSite;
@@ -41,6 +42,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -89,6 +91,8 @@ public final class Run {
     static final String WON = FINALE + "won";
     /** Before a branch: from its way in, not at its boss. */
     static final String BRANCH = "branch/";
+    /** Before an arrival of the main area: a run that starts there. */
+    static final String PLACE = "place/";
     /** Of somebody who has not come back since the run was opened again. Nobody waits for them. */
     private static final int NOT_HERE_YET = -1;
     /** How long a party of ghosts waits for someone whose connection dropped. */
@@ -214,9 +218,9 @@ public final class Run {
         progress.temperature = Temperature.next(level.getServer());
         this.facts = new Facts();
         this.ground = new Ground(level);
-        com.killclaude.combat.loot.RerollShrine.newLayer(layer(), seed);
+        com.killclaude.combat.loot.WeaponShrine.newLayer(layer(), seed);
         // Before the levels, which set themselves up from it.
-        for (SavePart part : List.of(facts, progress, ground, com.killclaude.combat.loot.RerollShrine.uses(), com.killclaude.meta.unlock.ItemPool.begin(level.getServer()))) keep(part);
+        for (SavePart part : List.of(facts, progress, ground, com.killclaude.combat.loot.WeaponShrine.uses(), com.killclaude.meta.unlock.ItemPool.begin(level.getServer()))) keep(part);
         this.quietSince = progress.ticks;
         this.hub = new LiveSite(hubSite, this, level);
         sites.put(hubSite.id, hub);
@@ -806,6 +810,16 @@ public final class Run {
             practiseFinale(parts);
             return;
         }
+        if (wing.startsWith(PLACE)) {
+            Site.Arrival place = hub.site.arrivals.get(wing.substring(PLACE.length()));
+            if (place == null) return;
+            for (ServerPlayer player : party()) {
+                Vec3 spot = hub.site.world(place.pos());
+                hub.forgetGround(player, spot);
+                teleport(player, spot, place.yaw());
+            }
+            return;
+        }
         boolean whole = wing.startsWith(BRANCH);
         if (whole) wing = wing.substring(BRANCH.length());
         LiveSite site = sites.getOrDefault(wing, hub);
@@ -821,6 +835,7 @@ public final class Run {
             site.forgetGround(player, spot);
             teleport(player, spot, at.yaw());
         }
+        if (whole) for (ServerPlayer player : audience()) announce(player, Wings.get(wing));
     }
 
     /** The way down to the last fight, and then nobody is there. */
@@ -1244,7 +1259,7 @@ public final class Run {
             for (int i = 0; i <= progress.mountains; i++) loot.addAll(LootRolls.roll(p, LootRolls.Source.EXAM, 1, seed ^ p.getUUID().getLeastSignificantBits() ^ i * 0x5EEDL));
             finds(loot);
             tellGot(p, RunEvent.Source.FINALE, "", 0, loot);
-            loot.forEach(stack -> p.getInventory().placeItemBackInInventory(stack));
+            loot.forEach(stack -> com.killclaude.items.PackRules.give(p, stack));
         }
         finish(choices.last() ? Outcome.WON : Outcome.NEXT);
         if (homeNext()) hub.play(new PortalHome(hub));
@@ -1401,6 +1416,29 @@ public final class Run {
             if (at != null && !progress.placed.containsValue(id)) out.add(goal(Locator.Kind.BRANCH, at, Wings.get(id).title(), Wings.get(id).color()));
         });
         return out;
+    }
+
+    /** For the pause screen (HUD_AND_UI §6). */
+    RunStatusPayload status(ServerPlayer player) {
+        List<RunStatusPayload.Branch> branches = new ArrayList<>();
+        for (String id : dealt.values()) {
+            RunStatusPayload.Wool wool = progress.placed.containsValue(id) ? RunStatusPayload.Wool.PLACED
+                    : !progress.held.contains(id) ? RunStatusPayload.Wool.THERE
+                    : player.getInventory().contains(stack -> stack.is(Wings.get(id).wool().asItem())) ? RunStatusPayload.Wool.YOURS : RunStatusPayload.Wool.TAKEN;
+            branches.add(new RunStatusPayload.Branch(Wings.get(id).title(), wool));
+        }
+        return new RunStatusPayload(world().title(), stage() ? 0 : layer(), temperature().brief(), progress.ticks, branches, Optional.ofNullable(next(player)).map(Component::translatable));
+    }
+
+    /** What {@link #goals} says, in words, and one thing only. */
+    private @Nullable String next(ServerPlayer player) {
+        LiveSite site = siteOf(player);
+        if (site == null || examStarted || outcome != null || stage()) return null;
+        String next = "killclaude.pause.next.";
+        if (site != hub) return next + (progress.isDone(site.site.id) ? "back" : "wool");
+        if (!progress.held.isEmpty()) return next + "monument";
+        if (progress.placed.size() < WOOLS_NEEDED) return next + "branch";
+        return next + (hub.site.examBell == null ? "exam" : "bell");
     }
 
     /** The door to a teammate in another part of the layer: their branch's gate, or from inside a branch the nearest way out. Null when one of them is nowhere. */

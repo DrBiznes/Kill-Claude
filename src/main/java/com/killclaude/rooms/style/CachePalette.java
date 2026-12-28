@@ -21,60 +21,38 @@ public final class CachePalette {
     public static final Mix PATH = Mix.patches(Blocks.SMOOTH_SANDSTONE, 5, Blocks.CUT_SANDSTONE, 2, Blocks.SMOOTH_SANDSTONE, 3);
     public static final Mix PATH_EDGE = Mix.of(Blocks.CUT_SANDSTONE);
 
-    /**
-     * Calm sea-rock strata: one cohesive prismarine main colour in few very wide, uneven beds
-     * (26–32 blocks thick, undulating slowly), with muted tuff/stone only in a few broad pockets.
-     */
-    public static final Mix ROCK = (x, y, z, seed, depth) -> {
-        double w = y
-                + (Noise.fbm(901, x / 54.0, z / 54.0, 2) - 0.5) * 18.0
-                + (Noise.at(902, x / 16.0, y / 12.0, z / 16.0) - 0.5) * 3.0;
-        double detail = Noise.at(903, x / 14.0, y / 10.0, z / 14.0);
-        double stonePocket = Noise.at(905, x / 58.0, y / 26.0, z / 58.0) * 0.65
-                + Noise.at(906, x / 28.0, y / 14.0, z / 28.0) * 0.35;
-        if (w >= 34 && stonePocket > 0.67) {
-            return (stonePocket > 0.77 ? Blocks.STONE : Blocks.TUFF).defaultBlockState();
-        }
-        Block b;
-        if (w < 46) {
-            b = detail > 0.78 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
-        } else if (w < 78) {
-            b = detail < 0.22 ? Blocks.DARK_PRISMARINE
-                    : detail > 0.86 ? Blocks.PRISMARINE_BRICKS : Blocks.PRISMARINE;
-        } else if (w < 104) {
-            b = detail > 0.74 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
-        } else if (w < 134) {
-            b = detail < 0.26 ? Blocks.DARK_PRISMARINE
-                    : detail > 0.88 ? Blocks.PRISMARINE_BRICKS : Blocks.PRISMARINE;
-        } else {
-            b = detail > 0.76 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
-        }
-        return b.defaultBlockState();
-    };
+    /** One bed of the sea rock. {@code jut}: how far it stands out of the cavern's wall, because it is the harder stone. */
+    private record Bed(Block block, int thick, double jut) {}
 
-    /** Ledges keep the colour of their bed, so cavern walls read as wide calm beds and not speckles. */
+    /** From the bottom up, and then over again. Dark wide beds, with a few thin pale ones that draw the lines. */
+    private static final Bed[] BEDS = {
+            new Bed(Blocks.DARK_PRISMARINE, 9, 0), new Bed(Blocks.PRISMARINE, 3, 1.6), new Bed(Blocks.DARK_PRISMARINE, 5, 0.4), new Bed(Blocks.TUFF, 4, 2.4),
+            new Bed(Blocks.DEEPSLATE, 2, 0), new Bed(Blocks.DARK_PRISMARINE, 11, 0.8), new Bed(Blocks.STONE, 2, 2.2), new Bed(Blocks.PRISMARINE, 7, 1.2), new Bed(Blocks.TUFF, 3, 0)};
+    private static final int BEDS_HIGH = java.util.Arrays.stream(BEDS).mapToInt(Bed::thick).sum();
+
+    /** The beds dip a little on their way round the cavern, and their edges are not ruled. */
+    private static Bed bed(int x, int y, int z) {
+        double dip = (Noise.fbm(901, x / 80.0, z / 80.0, 2) - 0.5) * 14, edge = (Noise.at(902, x / 7.0, y / 3.0, z / 7.0) - 0.5) * 1.6;
+        int at = Math.floorMod((int) Math.floor(y + dip + edge), BEDS_HIGH);
+        for (Bed bed : BEDS) if ((at -= bed.thick) < 0) return bed;
+        throw new IllegalStateException();
+    }
+
+    /** Sea rock in level beds of uneven thickness. */
+    public static final Mix ROCK = (x, y, z, seed, depth) -> bed(x, y, z).block.defaultBlockState();
+
+    /** How far the rock stands out of the cavern's wall here, 0 to 2.4. */
+    public static double jut(int x, int y, int z) {
+        return bed(x, y, z).jut;
+    }
+
+    /** Ledges keep the colour of their bed. */
     public static final Mix LEDGE = ROCK;
 
-    /** Cavern dome ceiling: broad calm dark prismarine and prismarine beds with rare broad tuff pockets. */
+    /** The dome is nearly level itself, so beds would make rings as wide as a house: one dark stone with a few pale veins. */
     public static final Mix CEILING = (x, y, z, seed, depth) -> {
-        double w = y
-                + (Noise.fbm(911, x / 50.0, z / 50.0, 2) - 0.5) * 14.0
-                + (Noise.at(912, x / 14.0, y / 10.0, z / 14.0) - 0.5) * 2.5;
-        double patch = Noise.at(913, x / 16.0, y / 10.0, z / 16.0);
-        double stonePocket = Noise.at(915, x / 54.0, y / 22.0, z / 54.0) * 0.65
-                + Noise.at(916, x / 26.0, y / 12.0, z / 26.0) * 0.35;
-        if (stonePocket > 0.72) {
-            return Blocks.TUFF.defaultBlockState();
-        }
-        Block b;
-        if (w < 136) {
-            b = patch > 0.74 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
-        } else if (w < 158) {
-            b = patch < 0.30 ? Blocks.DARK_PRISMARINE : Blocks.PRISMARINE;
-        } else {
-            b = patch > 0.72 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
-        }
-        return b.defaultBlockState();
+        double vein = Math.abs(Noise.fbm(911, x / 46.0, z / 46.0, 3) - 0.5);
+        return (vein < 0.012 ? Blocks.PRISMARINE : vein > 0.24 ? Blocks.DEEPSLATE : Blocks.DARK_PRISMARINE).defaultBlockState();
     };
 
     public static final Mix PLANK = Mix.of(Blocks.DARK_OAK_PLANKS);
@@ -85,12 +63,8 @@ public final class CachePalette {
         return (Math.floorMod(y, 8) == 0 || grain > 0.64 ? Blocks.STRIPPED_DARK_OAK_WOOD : Blocks.DARK_OAK_PLANKS).defaultBlockState();
     };
 
-    /** Giant chest trim and lock: gold with raw gold and warm yellow terracotta relief. Never on fight floors. */
-    public static final Mix CHEST_GOLD = (x, y, z, seed, depth) -> {
-        double n = Noise.at(931, x / 6.0, y / 4.0, z / 6.0);
-        Block b = n > 0.72 ? Blocks.RAW_GOLD_BLOCK : n < 0.22 ? Blocks.YELLOW_TERRACOTTA : Blocks.GOLD_BLOCK;
-        return b.defaultBlockState();
-    };
+    /** Giant chest trim and lock: gold, with a dull course where the plates meet. Never on fight floors. */
+    public static final Mix CHEST_GOLD = (x, y, z, seed, depth) -> (Math.floorMod(y, 8) == 4 && Math.floorMod(x + z, 4) == 0 ? Blocks.RAW_GOLD_BLOCK : Blocks.GOLD_BLOCK).defaultBlockState();
 
     /** Copper machines, pump tower, hatches and diving bell: horizontal waxed copper bands with gentle weathering. */
     public static final Mix COPPER = (x, y, z, seed, depth) -> {

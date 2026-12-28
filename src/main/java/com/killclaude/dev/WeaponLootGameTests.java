@@ -12,7 +12,10 @@ import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
-import com.killclaude.combat.loot.RerollShrine;
+import com.killclaude.combat.loot.LootTuning;
+import com.killclaude.combat.loot.WeaponShrine;
+import com.killclaude.combat.loot.WeaponVersions;
+import com.killclaude.run.kits.StartingSet;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.loot.WeaponLootModule;
 import com.killclaude.director.LootOdds;
@@ -42,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** What weapon chests, the Reroll Shrine and the Pacer hand out (docs/m1b/arsenal.md §12, docs/TIERS.md). */
+/** What weapon chests, the weapon shrine and the Pacer hand out (docs/m1b/arsenal.md §12, docs/TIERS.md). */
 @GameTestHolder(KillClaude.MODID)
 public final class WeaponLootGameTests {
     private WeaponLootGameTests() {}
@@ -56,11 +59,11 @@ public final class WeaponLootGameTests {
         }
     }
 
-    /** Passives and accessories roll their tier first, everything that drops has the tier it should, and nobody is offered what they can't use. */
+    /** Passives roll their tier first, everything that drops has the tier it should, and nobody is offered what they can't use. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void carriedLootRolls(GameTestHelper helper) {
-        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.ACCESSORY}) {
+        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM}) {
             for (int grade = 1; grade <= 3; grade++) {
                 Map<Tier, Integer> counts = new EnumMap<>(Tier.class);
                 for (int i = 0; i < 4000; i++) {
@@ -139,7 +142,7 @@ public final class WeaponLootGameTests {
             List<ItemStack> shrine = LootRolls.roll(player, LootRolls.Source.SHRINE, 1, i);
             check(helper, shrine.size() == 1 && GunBuilds.isBuild(shrine.get(0)), "shrine source gave " + shrine);
             List<ItemStack> chest = LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, i);
-            check(helper, chest.size() == 3 && chest.get(0).getItem() instanceof com.killclaude.items.PassiveItem move && move.passive().move() != null, "nothing to choose from, or no move, in the big chest: " + chest);
+            check(helper, chest.size() == 3 && chest.get(0).getItem() instanceof com.killclaude.items.PassiveItem move && (move.passive().move() != null || move.passive() == com.killclaude.items.Passive.TAIL_CALL), "nothing to choose from, or no move, in the big chest: " + chest);
             check(helper, ItemTiers.of(chest.get(1)).ordinal() >= Tier.RARE.ordinal() && ItemTiers.of(chest.get(2)).ordinal() >= Tier.RARE.ordinal(), "the big chest offers little: " + chest);
             List<ItemStack> golden = LootRolls.roll(player, LootRolls.Source.GOLDEN_CHEST, 1, i);
             Tier found = ItemTiers.of(LootRolls.roll(player, LootRolls.Source.FIRST_CHEST, 1, i).get(0));
@@ -154,57 +157,136 @@ public final class WeaponLootGameTests {
         helper.succeed();
     }
 
-    /** The shrine refuses a starter and an empty purse, otherwise swaps a gun for another of its tier or one higher. */
+    /** The gamble refuses a starter and an empty purse, otherwise swaps a weapon for another of its tier or one higher. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
-    public static void rerollShrine(GameTestHelper helper) {
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 140)
+    public static void shrineGambles(GameTestHelper helper) {
         ServerLevel level = arena(helper);
         BlockPos base = floor(helper, new BlockPos(0, 102, -10));
         ServerPlayer player = fakePlayer(helper.getLevel());
         player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 0f);
         player.hasChangedDimension();
-        BlockPos shrine = base.offset(0, 1, 2);
-        level.setBlock(shrine, WeaponLootModule.REROLL_SHRINE.get().defaultBlockState(), 3);
+        BlockPos shrine = base.offset(0, 1, 2), plate = shrine.east();
+        level.setBlock(shrine, WeaponLootModule.SHRINE_BOX.get().defaultBlockState(), 3);
+        level.setBlock(plate, WeaponLootModule.GAMBLE_PLATE.get().defaultBlockState(), 3);
 
-        player.setItemInHand(InteractionHand.MAIN_HAND, GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER));
-        check(helper, !RerollShrine.offer(player, shrine), "took a starting weapon");
-        player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("live_wire"));
-        int price = RerollShrine.price(player);
-        check(helper, !RerollShrine.offer(player, shrine) && !player.getMainHandItem().isEmpty(), "took a gun for no Tokens");
+        for (StartingSet set : StartingSet.values()) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, set.startingItems().getFirst());
+            check(helper, !WeaponShrine.gamble(player, shrine), "took the starting weapon of " + set);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.BREAD));
+        check(helper, !WeaponShrine.gamble(player, shrine), "took bread");
+        ItemStack offered = new ItemStack(com.killclaude.combat.weapon.KitRegistry.BLADE.get());
+        Tier tier = ItemTiers.of(offered);
+        player.setItemInHand(InteractionHand.MAIN_HAND, offered);
+        int price = WeaponShrine.price(player);
+        check(helper, !WeaponShrine.gamble(player, shrine) && !player.getMainHandItem().isEmpty(), "took a weapon for no Tokens");
         com.killclaude.items.Tokens.add(player, price + 3);
-        check(helper, RerollShrine.offer(player, shrine), "refused a gun");
-        check(helper, player.getMainHandItem().isEmpty(), "the gun was not taken");
+        WeaponLootModule.GAMBLE_PLATE.get().click(player, plate);
+        check(helper, player.getMainHandItem().isEmpty(), "the plate did not take the Blade");
         check(helper, com.killclaude.items.Tokens.balance(player) == 3, "Tokens left " + com.killclaude.items.Tokens.balance(player));
-        check(helper, RerollShrine.price(player) > price, "the price did not rise");
+        check(helper, WeaponShrine.price(player) > price, "the price did not rise");
+        check(helper, level.getBlockState(shrine).getValue(WeaponShrine.BoxBlock.OPEN), "the box stayed shut");
         helper.runAtTickTime(20, () -> {
             player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("hot_path"));
-            check(helper, !RerollShrine.offer(player, shrine), "took a second gun while busy");
+            check(helper, !WeaponShrine.gamble(player, shrine), "took a second weapon while busy");
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         });
-        helper.runAtTickTime(75, () -> {
+        helper.runAtTickTime(LootTuning.GAMBLE_TICKS + 15, () -> {
             ItemStack got = player.getMainHandItem();
-            GunBuild build = GunBuilds.get(String.valueOf(GunBuilds.buildId(got)));
-            check(helper, build != null, "no gun came back: " + got);
-            check(helper, !build.id().equals("live_wire"), "the same gun came back");
-            check(helper, build.tier() == Tier.UNCOMMON || build.tier() == Tier.RARE, "tier " + build.tier());
+            check(helper, WeaponLoot.canReroll(got) && !WeaponLoot.idOf(got).equals("blade"), "it gave " + got);
+            check(helper, ItemTiers.of(got).ordinal() >= tier.ordinal(), "a " + ItemTiers.of(got) + " for a " + tier);
+            check(helper, GunKit.isGun(got) == (GunKit.rounds(player) > GunKit.magazineCapacity(got)), "a gun without bullets, or bullets without a gun: " + got);
+            check(helper, !level.getBlockState(shrine).getValue(WeaponShrine.BoxBlock.OPEN), "the box stayed open");
             level.removeBlock(shrine, false);
+            level.removeBlock(plate, false);
             leave(player);
             helper.succeed();
         });
     }
 
-    /** The shrine never comes back empty-handed: the only gun of a rarity goes one up, and benched guns never appear. */
+    /** What is found on the third layer is version 3 and says so. The shrine brings an old weapon, a starting one too, up to that, once. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void shrineUpdates(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(0, 118, -10));
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, Set.of(), 0f, 0f);
+        player.hasChangedDimension();
+        BlockPos shrine = base.offset(0, 1, 2), plate = shrine.offset(-1, -1, 0);
+        level.setBlock(shrine, WeaponLootModule.SHRINE_BOX.get().defaultBlockState(), 3);
+        level.setBlock(plate, WeaponLootModule.UPDATE_PLATE.get().defaultBlockState(), 3);
+        ItemStack mine = GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER);
+        String name = mine.getHoverName().getString();
+        player.setItemInHand(InteractionHand.MAIN_HAND, mine);
+        com.killclaude.items.Tokens.add(player, 500);
+        check(helper, !WeaponShrine.update(player, shrine), "an update on the first layer");
+        // The layer is the same for every test that runs beside this one, so it is put back before the tick is over.
+        try {
+            WeaponShrine.newLayer(3, null);
+            ItemStack found = LootRolls.one(player, LootRolls.Kind.WEAPON, 1, 5);
+            check(helper, WeaponVersions.of(found) == 3 && found.getHoverName().getString().endsWith("v3"), "found on layer 3: " + found.getHoverName().getString());
+            check(helper, ItemTiers.of(found) != null && WeaponLoot.isWeapon(found), "it is no weapon any more");
+            int price = WeaponShrine.updatePrice(3, 1);
+            check(helper, price == 2 * WeaponShrine.updatePrice(3, 2) && price > 0, "two versions cost " + price);
+            WeaponLootModule.UPDATE_PLATE.get().click(player, plate);
+            check(helper, player.getMainHandItem().isEmpty() && com.killclaude.items.Tokens.balance(player) == 500 - price, "Tokens left " + com.killclaude.items.Tokens.balance(player));
+        } finally {
+            WeaponShrine.newLayer(1, null);
+        }
+        helper.runAtTickTime(LootTuning.UPDATE_TICKS + 15, () -> {
+            ItemStack got = player.getMainHandItem();
+            check(helper, WeaponVersions.of(got) == 3 && GunKit.isStarter(got) && got.getHoverName().getString().equals(name + " v3"), "it came back as " + got.getHoverName().getString());
+            check(helper, WeaponVersions.set(got.copy(), 4).getHoverName().getString().equals(name + " v4"), "the versions pile up in its name");
+            check(helper, WeaponVersions.set(got.copy(), 1).getHoverName().getString().equals(name), "its own name is lost");
+            level.removeBlock(shrine, false);
+            level.removeBlock(plate, false);
+            leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** A version hits as much harder as it says, whether the weapon is in the hand or was put away while its shot flew. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
-    public static void rerollStaysInPool(GameTestHelper helper) {
+    public static void versionsHitHarder(GameTestHelper helper) {
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        ItemStack wand = new ItemStack(com.killclaude.combat.spell.SpellModule.EMBER_WAND.get()), blade = new ItemStack(com.killclaude.combat.weapon.KitRegistry.BLADE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, WeaponVersions.set(blade, 3));
+        player.getInventory().setItem(9, WeaponVersions.set(wand, 2));
+        var spell = com.killclaude.combat.spell.SpellModule.EMBER_WAND.getId();
+        check(helper, near(power(player, com.killclaude.KcIds.ATK_BLADE_COMBO, null), 1 + 2 * LootTuning.VERSION_DAMAGE), "the Blade");
+        check(helper, near(power(player, spell, null), 1 + LootTuning.VERSION_DAMAGE), "a wand in the pack");
+        check(helper, near(power(player, com.killclaude.KcIds.id("autocomplete"), null), 1), "a passive");
+        check(helper, near(power(player, com.killclaude.KcIds.id("anything"), WeaponVersions.set(GunBuilds.create("live_wire"), 4)), 1 + 3 * LootTuning.VERSION_DAMAGE), "a gun");
+        leave(player);
+        helper.succeed();
+    }
+
+    private static double power(ServerPlayer player, net.minecraft.resources.ResourceLocation source, ItemStack weapon) {
+        return WeaponVersions.power(com.killclaude.combat.DamageEvent.of(player, player, source, com.killclaude.combat.DamageEvent.Kind.MELEE, 1).weapon(weapon));
+    }
+
+    private static boolean near(double a, double b) {
+        return Math.abs(a - b) < 1e-6;
+    }
+
+    /** The shrine never comes back empty-handed: the only weapon of a tier goes one up, and books never appear. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
+    public static void gambleStaysInPool(GameTestHelper helper) {
         RandomSource random = RandomSource.create(3);
+        Set<WeaponLoot.Kind> kinds = new HashSet<>();
         for (GunBuild offered : GunBuilds.all()) {
             for (int i = 0; i < 20; i++) {
-                GunBuild got = WeaponLoot.reroll(GunBuilds.create(offered), 1 + i % 4, random);
-                check(helper, GunBuilds.pool().contains(got) && !got.id().equals(offered.id()), offered.id() + " became " + got.id());
+                WeaponLoot.Entry got = WeaponLoot.reroll(null, GunBuilds.create(offered), 1 + i % 4, random);
+                check(helper, WeaponLoot.all().contains(got) && got.kind() != WeaponLoot.Kind.BOOK && !got.id().equals(offered.id()), offered.id() + " became " + got.id());
                 check(helper, got.tier().ordinal() >= offered.tier().ordinal(), offered.id() + " went down to " + got.id());
+                kinds.add(got.kind());
             }
         }
+        check(helper, kinds.containsAll(Set.of(WeaponLoot.Kind.GUN, WeaponLoot.Kind.MELEE_THROWN, WeaponLoot.Kind.WAND)), "it only gives " + kinds);
         helper.succeed();
     }
 

@@ -21,10 +21,13 @@
   - PolyForm Shield license: we depend on it and never bundle or fork it.
   - See [research/SABLE.md](research/SABLE.md).
 - **Diorama** (client only) draws the minimap and the big map ([HUD_AND_UI.md](HUD_AND_UI.md) §3). We mix into it: pin it exactly ([research/DIORAMA.md](research/DIORAMA.md)).
+- **Perspective API** (client only) is what our camera is built on ([CAMERA.md](CAMERA.md)). Only `camera/client` imports it; pin it exactly ([research/PERSPECTIVE_API.md](research/PERSPECTIVE_API.md)).
+- **Player Animation Library** (client only) plays the moves of the player's body ([MOTION.md](MOTION.md)). Only `motion/client` imports it.
+- **Minecraft Cursor** (client only) shows our mouse cursors ([HUD_AND_UI.md](HUD_AND_UI.md) §6b, [research/MINECRAFT_CURSOR.md](research/MINECRAFT_CURSOR.md)). No code of ours calls it.
 - **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
 - **Sound Physics Remastered** (client only, optional): echo, and walls that muffle. Installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
 - No other gameplay dependencies without a research note in `docs/research/`.
-- Required on both client and server (custom HUD, models, renderers). We register one keybind, Ready in the hub (HUB §8a). Iron's Arms' own Reload/modifier keys and Diorama's map key are the other exceptions (COMBAT §2).
+- Required on both client and server (custom HUD, models, renderers). We register two keybinds: Ready in the hub (HUB §8a) and the view over the shoulder (CAMERA §3). Iron's Arms' own Reload/modifier keys and Diorama's map key are the other exceptions (COMBAT §2).
 - Mod id: `killclaude`.
 
 ## 2. Modules (packages)
@@ -44,7 +47,9 @@
 | `director` | The Pacer: intensity, wave timing, pickup and loot rolls (AI_DIRECTOR §2). Plain code, no model calls |
 | `ai` | *Not built.* Providers, prompt builders, the page he reads, his cards, checks, budgets, the stand-in, memory, personas |
 | `meta` | *Mostly not built.* Unlocks, challenges, per-player save data |
-| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own; Ready is in `world/hub/gate`) |
+| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own; Ready is in `world/hub/gate`, V in `camera/client`) |
+| `camera` | Movement tilt, shakes, the view over the shoulder, films ([CAMERA.md](CAMERA.md)) |
+| `motion` | Moves of the player's body, seen from outside ([MOTION.md](MOTION.md)) |
 | `net` | Custom payloads |
 
 ## 2a. Models and animation (GeckoLib + Blockbench)
@@ -101,7 +106,7 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
 - Vanilla hunger, natural regen and food heals are on in combat zones. (The M1 contract still says otherwise.)
 - Vanilla potions are removed from run loot. The Hotfix and everything else that heals calls `CombatApi.heal`.
 - **No armour** (COMBAT §2.9). Our damage type bypasses vanilla armour maths. Less damage taken comes from items, as `DAMAGE_REDUCTION` on the `StatSheet`.
-- **Inventory passives** (accessories and passive items) are found by scanning the inventory on
+- **Inventory passives** are found by scanning the inventory on
   change (`items` module). The scan rebuilds the item's `StatSheet` modifiers and trigger handlers,
   with the item's own curve for more copies (`items/Stacking`, TIERS §5).
 - **Building:** run dimension players are in adventure mode. The Build Kit uses the vanilla
@@ -128,11 +133,11 @@ Code lives in subpackages of `combat`, each with a `client/` subpackage where ne
 | Package | Contents |
 |---|---|
 | `combat/gun/**` | Iron's Arms integration: `ArtificeBridge`, our gun and modifier registrations, bullet-damage conversion, ammo rules, aim clamp |
-| `combat/weapon/**` | Our own weapons: Blade (moved from `combat/kit`; the Repeater was removed 2026-11-30), Chakram, Gauntlets, Hammer, and the charge/beam guns Iron's Arms can't express |
+| `combat/weapon/**` | Our own weapons: Blade (moved from `combat/kit`; the Repeater was removed 2026-11-30), Gauntlets, Hammer, and the charge/beam guns Iron's Arms can't express |
 | `combat/spell/**` | Wands, spellbooks, scrolls: `Spells` casts them, `SpellItems` are the items, numbers in `SpellTuning`, effects in `client` ([MAGIC.md](MAGIC.md)) |
 | `run/kits` | Starting item sets (`StartingSet`). There are no classes (COMBAT §2.1) |
 | `combat/arsenal/**` | Shared input path for our own weapons and spell items (`ActionItem`), delayed-hit queue |
-| `combat/thrown/**` | Chakram and grenades |
+| `combat/thrown/**` | Grenades |
 
 - **Gun builds.** A build is a gun stack with a modifier set written by us, plus a name, lore and
   rarity. Builds are data (`GunBuild`: frame id, modifier ids, name key, rarity) resolved through

@@ -1,10 +1,10 @@
 # Kill Claude
 
 Co-op roguelite built on Minecraft. A **total conversion**: its own main menu and save, no survival worlds, not made to share an install with other content mods.
-NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), e4mc (inviting friends, client only). Mod id `killclaude`,
+NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), Perspective API (camera), Player Animation Library, Minecraft Cursor, e4mc (invites), all client only. Mod id `killclaude`,
 base package `com.killclaude`.
 
-**This is the start page for every agent,** whoever made it. Claude reads it through `CLAUDE.md`, Antigravity and others read it directly. Change it here, never in a copy. Keep it under 12,000 characters.
+**This is the start page for every agent.** Claude reads it through `CLAUDE.md`, Antigravity and others read it directly. Change it here, never in a copy. Keep it under 12,000 characters.
 **james** owns and playtests the game. **Claude directs it:** design, models and what goes together. **Not one of Claude's threads? Read [docs/dev/OTHER_AGENTS.md](docs/dev/OTHER_AGENTS.md) next.**
 
 ## Read first
@@ -31,6 +31,7 @@ base package `com.killclaude`.
 | The Subagents, pets from the ranch | `docs/SUBAGENTS.md` |
 | Claude himself, in the hub and in a run | `docs/HUB_PEOPLE.md` §7, `docs/FOLLOWER.md` |
 | Menus, HUD, inviting friends | `docs/HUD_AND_UI.md`, `docs/LOBBY.md` |
+| Camera, player moves | `docs/CAMERA.md`, `docs/MOTION.md` |
 | Sound and music | `docs/SOUND.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
 | **Designing any branch, enemy, boss, chest or world**: what the director sees and does there | `docs/dev/ORCHESTRATION.md` §3a, `docs/dev/DIRECTOR_HARNESS.md` §7 |
@@ -47,7 +48,7 @@ The **hub** is the place between runs.
 ./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
 ./gradlew playtestPack   # an .mrpack of the dev setup to send to a friend -> build/playtest/ (docs/dev/PLAYTEST_PACK.md)
 ./gradlew runServer      # dedicated server, --nogui
-./gradlew runGameTestServer
+./gradlew runGameTestServer          # all game tests, about 3 minutes; -Ptests=<part of a name>,... for some, =failed for what failed last time, -Ptimes=<n> to repeat
 ./gradlew runMenuSelfTest # presses the main menu's buttons and takes screenshots -> build/selftest/menu/; opens a client
 ./gradlew runLobbyHost    # with runLobbyGuest: two robots go through the invite lobby (docs/LOBBY.md)
 ./gradlew levelViews -Plevel=<id>   # quick ray-traced pictures of a level without a game, and its checks (-Pviews=<camera>,... or 'front_*') -> build/room-review/views/
@@ -63,7 +64,7 @@ The **hub** is the place between runs.
 
 Without a display (any cloud machine), start clients with `scripts/cloud-client.sh`; see `docs/dev/CLOUD.md`.
 
-On Windows use `gradlew.bat` from PowerShell/cmd. A dev client is "up" when `run/logs/latest.log` shows
+On Windows `gradlew.bat`. A dev client is "up" when `run/logs/latest.log` shows
 `Kill Claude client loaded` followed by `Sound engine started`.
 
 Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Change them there only.
@@ -75,7 +76,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | Package | Responsibility |
 |---|---|
 | `world` | The game's own save and where logins land (`Home`), the run stash and the test arena |
-| `playground` | The dev test world: boards, weapon range, enemy lab. A new board is one class marked `@PlaygroundStation`, in your own package |
+| `playground` | The dev test world and its menu (Q): weapon range, enemy lab. A new page is one class marked `@PlaygroundStation`, in your own package |
 | `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, opening the world through e4mc |
 | `join` | Turns away players without the mod or with another build of it |
 | `watch` | Watching a run instead of playing: who joins mid run, and the bench in the hub |
@@ -91,10 +92,12 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
 | `ai` | The live director: what he sees, decides and plays, the stand-in (`docs/dev/DIRECTOR_HARNESS.md`). `ai/model` is the connection to Claude and others, the host's key and the money |
 | `stats` | What happened in each run, in a file for balancing, and the report made from many |
-| `sound` | Music: the one list of songs, what plays when, the hub's jukebox, and `KcSounds` for sounds with names of ours |
+| `sound` | Music: the one list of songs, what plays when, the hub's jukebox; the sound of water and air; and `KcSounds` for sounds with names of ours |
 | `meta` | Unlocks, challenges, per-player save data |
 | `credits` | The credits after a win and on the main menu |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own for a run) |
+| `camera` | Tilt, shakes, shoulder view (V), films |
+| `motion` | Player moves |
 | `net` | Custom payloads |
 | `dev` | Self-tests, robots, photo mode |
 
@@ -109,14 +112,13 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 - **Registries** use `DeferredRegister` in the module that owns the content, wired from the `KillClaude`
   constructor via the mod event bus. No static-init side effects.
 - **A new feature gets its own package** and one line in `KillClaude`. The rules for wiring features and level parts: `docs/dev/ORCHESTRATION.md` §3.
-- **Thin version wrappers.** Keep Minecraft/NeoForge-version-specific calls behind small helpers so a
-  later port touches few files.
+- **Thin version wrappers.** Keep Minecraft/NeoForge-version-specific calls behind small helpers, for a later port.
 - **AI calls** never run on the server tick thread; every call has a hard timeout and a rule-based
   fallback returning the same schema.
 - **Dev commands** live under `/killclaude ...` (TECH_ARCHITECTURE §6).
 - Every inside-run state change must be undoable on any exit route (win, wipe, disconnect, crash).
   The stash of what you had in the hub is written to disk immediately.
-- Translation keys go in the feature's own file under `src/main/lang/en_us/` (the build joins them into one); no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the board's class.
+- Translation keys go in the feature's own file under `src/main/lang/en_us/` (the build joins them into one); no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the page's class.
 
 ## Models and animation (GeckoLib + Blockbench)
 

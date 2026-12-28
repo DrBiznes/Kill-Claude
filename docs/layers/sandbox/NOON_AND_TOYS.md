@@ -3,7 +3,7 @@
 The Sandbox's two other hidden branches (README §4). **Claude's call:** everything below. james has not played either.
 
 **Both are playable from door to wool, and a run can be dealt either.** Both end in a boss of their own.
-**Try them:** the board **NOON AND TOYS** in the playground.
+**Try them:** the board **THE SANDBOX: BRANCHES** in the playground.
 **Pictures:** [High Noon](pictures/high_noon.jpg), [The Toy Chest](pictures/toy_chest.jpg).
 
 ## 1. The light

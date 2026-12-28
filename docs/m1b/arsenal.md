@@ -1,4 +1,4 @@
-# M1b — The arsenal: locked guns, the playtest pool, benched builds, thrown weapons, spells, Blade feel
+# M1b — The arsenal: locked guns, the gun pool, thrown weapons, spells, Blade feel
 
 Started 2026-11-30. Claude directs this part (user's call). Design source: COMBAT_AND_ITEMS §2.2–2.4.
 Where this page and an older plan disagree, this page wins and COMBAT has been updated to match.
@@ -22,8 +22,7 @@ Where this page and an older plan disagree, this page wins and COMBAT has been u
    zone. They become Ignite and Frost when statuses land (M3).
 6. **Our weapons and spells use one input path** (§3): a held "action item" owns LMB/RMB in a zone,
    like the Blade. Cooldowns are the vanilla item cooldown (hotbar sweep). Charges are the item bar.
-7. **Chakram follows Mojang's Throwing Disc** (announced Nov 2026 for the first 2027 drop: ricochets
-   off hard blocks, hits several targets) plus our own return-and-catch rule (§4).
+7. **The Chakram and Force Push are out of the game** (**Decided**, james, 2026-12-28), the Chakram's starting set too. git has their code, last in `5e708740`.
 8. **The Blade combo reads like Zelda: no HUD.** The combo pips are removed. Each hit is told apart by
    its swing direction, its arc particles and a rising pitch; hit 3 is a spin (§6).
 9. Art is placeholder: items borrow vanilla textures through their item models until Blockbench work.
@@ -39,11 +38,11 @@ Where this page and an older plan disagree, this page wins and COMBAT has been u
 The old `PlayerContainerEvent.Open` "room clear" rule is removed. `arena give modifiers` stays as a
 dev command only; no kit or button hands out modifier items.
 
-## 2. The gun pool and the benched builds
+## 2. The gun pool
 
-**Only six guns drop (2026-12-27).** After playtest one the user asked for fewer weapons with more work in
-each. Each pool gun has one *signature*: a trick no other gun has (`combat/gun/Signatures`, numbers in
-`OwnTuning`), with its own effects, sounds and glow. The list is the `pool(...)` lines in `GunBuilds`.
+**All 41 builds drop** (**Decided**, james, 2026-12-28: "The base guns with custom locked modifiers are also good we can keep all of those that we ahve made").
+From 2026-12-27 to then only six did, so there was nothing to choose between. Those six each have a *signature*: a trick no other gun has
+(`combat/gun/Signatures`, numbers in `OwnTuning`), with its own effects and sounds. The other 35 (below) are the everyday finds. The list is the `pool(...)` lines in `GunBuilds`.
 
 | Gun | Rarity | Frame | Signature | Also baked |
 |---|---|---|---|---|
@@ -54,24 +53,19 @@ each. Each pool gun has one *signature*: a trick no other gun has (`combat/gun/S
 | Edge Case | Legendary | Blackpowder Revolver | **Bank Shot**: every bounce adds 50% damage (up to +150%) and turns at the nearest enemy in sight | Trick Bullet ×2, Voltaic Core, Hair Trigger |
 | Long Context | Legendary | Musket | **Long Context**: one huge shot through everything in line, 40% stronger for each enemy it has been through (up to +200%) | Scope |
 
-- **Glow** (`combat/gun/client/GunGlowLayer`): five of them use Iron's Arms models, so each is drawn again in
-  its own colour over the bright parts of the texture: blue, gold, white, green, teal. The highlight map is
+- **Glow** (`combat/gun/client/GunGlowLayer`): every build on an Iron's Arms model is drawn again in a colour of its own
+  over the bright parts of the texture, so two guns on one frame never look the same. The highlight map is
   made in memory from the installed texture; we still ship none of their files.
 - **Kickback runs on the shooter's client**, which keeps the speed it has. The server only forgives the fall.
-- **Pool rarity is set by hand.** The count of modifiers below is for the benched builds.
-- **To bring a gun back**, turn its `build(...)` line into a `pool(...)` line. Give it a signature first.
-
-The rest of this section is the **benched** list: still built and tested, but no chest, shrine or playground
-button gives them (`/killclaude arena give benched` does).
+- **Rarity is set by hand,** from how much a gun changes a fight (TIERS §2), not from its modifier count. So the four that were Legendary by count are Rare,
+  and Random Seed is Uncommon: a Legendary needs a signature.
+- **A new build** is one `pool(...)` line with a tier and tags, a colour in `GunGlowLayer`, its name, `.desc` and `.lore` in `guns.json`, and a sentence for the director in
+  `ai/Facts`. Game tests ask for the texts. Its id can't have `_and_` or `_for_` in it, because trades are written with those.
 
 A build = an Iron's Arms frame + modifiers baked into its slots + our name, lore line and rarity.
 Baking fills the gun's own modifier container exactly the way the screen does (same component, same
 patch rebuild), so a baked gun behaves as if a player had installed them. Data:
 `combat/gun/GunBuilds` (`GunBuild` records). Stack component `killclaude:gun_build` = build id.
-
-Rarity = modifier count, with a modifier of ours counting as two: Common 0–1, Uncommon 2, Rare 3,
-Legendary 4+. Name colour is the vanilla
-rarity colour (white, yellow, aqua, magenta).
 
 | # | Build | Frame | Baked modifiers | Rarity | Reads as |
 |---|---|---|---|---|---|
@@ -95,26 +89,26 @@ rarity colour (white, yellow, aqua, magenta).
 | 20 | Garbage Collector | Musket | Singularity Charge, Scope, Steel Core | Rare | Gravity well on hit |
 | 21 | Spin Up | Clockwork Rifle | Mechanical Accelerator, Hair Trigger, Gas Vent | Rare | Damage ramps while you hold fire |
 | 22 | Ghost in the Machine | Blackpowder Revolver | Soulfire Coin, Trick Bullet, Gun Oil | Rare | Soul coins to shoot for bonus damage |
-| 23 | Broadcast Storm | Blunderbuss | Voltaic Core, Scattershot, Gas Vent | Rare | A cloud of chaining pellets |
+| 23 | Packet Storm | Blunderbuss | Voltaic Core, Scattershot, Gas Vent | Rare | A cloud of chaining pellets |
 | 24 | Freeze Frame | Arquebus | Frozen Jacket, Mechanical Repeater, Gun Oil | Rare | Auto freeze rifle |
 | 25 | Flame War | Clockwork Rifle | Incendiary Tip, Scattershot, Hair Trigger | Rare | Burning bullet hose |
 | 26 | Infinite Loop | Six Shooter | Enchanted Bullet ×2, Hair Trigger | Rare | Rarely uses ammo |
-| 27 | Zero Day | Arquebus | Seeking Powder, Steel Core, Overcharged Powder, Scope, Voltaic Core | Legendary | Homing, piercing, chaining |
-| 28 | Context Collapse | Musket | Singularity Charge, Blackpowder Charge, Lead Core, Steel Core | Legendary | Pull them in, then blow them up |
-| 30 | Monolith | Clockwork Rifle | Mechanical Accelerator, Overcharged Powder, Frozen Jacket, Voltaic Core, Gun Oil | Legendary | Everything, at full auto |
+| 27 | Zero Day | Arquebus | Seeking Powder, Steel Core, Overcharged Powder, Scope, Voltaic Core | Rare | Homing, piercing, chaining |
+| 28 | Context Collapse | Musket | Singularity Charge, Blackpowder Charge, Lead Core, Steel Core | Rare | Pull them in, then blow them up |
+| 30 | Monolith | Clockwork Rifle | Mechanical Accelerator, Overcharged Powder, Frozen Jacket, Voltaic Core, Gun Oil | Rare | Everything, at full auto |
 | 32 | Verbose Mode | **Token Stream** | Scattershot, Buffer Spring | Uncommon | Even more bullets |
 | 33 | Keep-Alive | **Token Stream** | **Cache Hit** | Uncommon | Kills keep it firing |
 | 34 | Remote Call | Musket | **Far Lookup** | Uncommon | Better the farther away you are |
 | 35 | Final Answer | Six Shooter | **Stop Sequence** | Uncommon | Count to six |
 | 36 | Cold Start | Blackpowder Revolver | **First Token**, Frozen Jacket | Rare | A freezing opener after each reload |
-| 37 | Random Seed | Clockwork Rifle | **High Temperature**, Gun Oil | Rare | Wildly uneven damage |
+| 37 | Random Seed | Clockwork Rifle | **High Temperature**, Gun Oil | Uncommon | Wildly uneven damage |
 | 38 | Edge Network | Arquebus | **Far Lookup**, Scope | Rare | Four long shots |
-| 39 | Stream of Consciousness | **Token Stream** | **Cache Hit**, **High Temperature**, Voltaic Core | Legendary | Chaining, uneven, rarely stops |
+| 39 | Stream of Consciousness | **Token Stream** | **Cache Hit**, **High Temperature**, Voltaic Core | Rare | Chaining, uneven, rarely stops |
 
 Bold = ours.
 
 The starter revolver of the Revolver set stays the plain frame with the `starter` flag. The flag only
-keeps it out of the Reroll Shrine: since 2026-12-27 it uses ammo, and the set brings 128 bullets.
+keeps it from being gambled at the weapon shrine: since 2026-12-27 it uses ammo, and the set brings 128 bullets.
 
 ## 2a. Token Stream, our first own gun (2026-12-25)
 
@@ -136,7 +130,7 @@ No Blockbench was used.
 
 ## 2b. Our own modifiers (2026-12-25)
 
-The six signatures are in §2. These are only on benched builds now.
+The six signatures are in §2.
 
 `GunModifier`s registered by us in `combat/gun/OwnModifiers`. Like the others they are only ever baked
 into builds: their items (`killclaude:<id>_modifier`) are in no loot table. Bullets carrying one leave a
@@ -158,60 +152,28 @@ zone, swallows vanilla attack/use, and sends press/release edges (`ArsenalInputP
 taken when the item has a secondary, so an offhand shield still raises under a wand without one.
 The server re-reads the held item on every input and ticks held items. Everything is decided there.
 
-## 3a. How a melee or thrown weapon looks (2026-12-28)
+## 3a. How a melee weapon looks (2026-12-28)
 
 **Decided** (james): they are 3D like the wands and guns, and still low resolution, 16x, the way Wynncraft does it. The rest is **Claude's call**, awaiting playtest.
 
 - **One pixel is one sixteenth of a block,** never finer. The colours are drawn pixel by pixel, no noise and no gradients.
 - **A weapon is a few pixel drawings with thickness.** `art/items/melee_kit.py` cuts a drawing into boxes, and each letter has a colour and a thickness. Edges are thin (0.6), blades 1.4 to 2, fittings 2.6 to 3.4. The steps between them make it 3D.
-- **The same materials on every one:** black steel, an edge of teal light that glows in the dark, brass where parts meet, brown leather where the hand goes, one spot of clay. Cream is for Force Push's rim and Reply All's front arrow. New colours go in the kit, so that the next weapon can have them.
-- **The shape says which weapon it is,** in the slot too: a broad clipped blade, a ring with four swept teeth, a plate with two arrows, the reply-all icon on a pole.
+- **The same materials on every one:** black steel, an edge of teal light that glows in the dark, brass where parts meet, brown leather where the hand goes, one spot of clay. Cream is for Reply All's front arrow. New colours go in the kit, so that the next weapon can have them.
+- **The shape says which weapon it is,** in the slot too: a broad clipped blade, the reply-all icon on a pole.
 - **Size:** 15 to 45 pixels long. In your own hand it stays in the right third of the screen.
 
 **To make a new one:** a function in `art/items/melee_models.py` with its drawings and its poses, then `python art/items/melee_models.py <name>`, which writes the finished model and texture (64 x 64).
 Handles stand upright and the edge faces north (-z). Keep two drawings from sharing a plane, or they flicker: move one by 0.03.
 Then add its id to `dev/HeldScript` and run `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=held scripts/cloud-client.sh`. In a minute and a half it takes pictures of every weapon beside a wand and a gun: in your hand, from outside, swung, in the slots, on the ground.
-A thrown weapon flies as the same model, in its `fixed` pose. While it is out, `chakram_thrown` stays in the slot and the hand.
 
-## 4. Thrown weapons and grenades
+**In your own hand** (2026-12-28, after james: the first-person view of the new models was "off" and looked "weird"; awaiting playtest). Rules for the next one too:
 
-**Chakram** (Chakram set; Uncommon as loot). Reworked 2026-11-30 after the first playtest (§9).
+- **Show the edge and the handle, not the flat side.** The weapon leans forward and in, its edge towards the middle of the screen, and the handle runs out of the picture at the bottom right, where the hand is. The first poses had the flat side to the camera and the handle outside the picture, so it looked like a sign that floats there.
+- **`in_hand(rotation, scale, grip)`** in `melee_models.py` puts the drawing's height `grip` in the hand. Everything turns about that point.
+- **A swing goes through poses of its own,** in `combat/arsenal/client/MeleeHandClient`: strike, stay there a moment, come back. It has its own clock, not vanilla's swing, and the next swing sets out from wherever the last one had got to. So the Blade's three hits are one movement: right to left, back again, all the way round.
+- **The light goes the way the hand goes.** The arcs of the Blade and of Reply All are drawn from the right, like the swing. They ran the other way before.
 
-The Chakram is a **weapon class**: `ChakramItem` takes a `ChakramStats` record, and the entity reads
-its stats from the item it was thrown from and draws that item. A new tier is one more registered item
-with its own stats and art. The Chakram here is the base tier (`ChakramStats.BASE`). Direction (user
-pick): **trick-shot ricochet**.
-
-- LMB throws it flat along your look: 1.8 blocks/tick, no gravity for the first 14 blocks.
-- **Ricochet:** it bounces off any solid block face (reflects), up to 3 times. Each bounce adds +25%
-  damage and a little airtime. **Bank-shot assist:** after a bounce, if an enemy is in sight within
-  35° of the new course and 14 blocks, it steers straight at it (a chime marks the lock). Bank shots
-  are meant to land.
-- **Cuts:** 9 damage, kind RANGED, to every enemy it passes, on the way out and on the way back. One
-  enemy can be hit at most once every 5 ticks, so out + back = two hits, and a tight ricochet can
-  hit the same enemy again. Hit box reaches 0.7 blocks up and down.
-- **Return:** after its last bounce, 18 blocks out, or 1.5 s, it homes back to you through walls.
-  RMB recalls it early.
-- **Catch (the rule the first playtest couldn't read):** it is always caught on its own when it
-  reaches you, then there's a 10-tick recovery (the hotbar sweep). **Perfect catch:** on the way back,
-  within 4.5 blocks, the disc slows to 0.9 blocks/tick, grows, pulses and flashes, and you alone hear
-  a bell. Press LMB then (or up to 3 ticks before) and it is caught out of the air and **thrown
-  again at once** with no recovery. The old "airborne catch refunds the cooldown" rule is gone.
-- While it's out, the hotbar icon turns into a hollow dashed ring (item property `killclaude:thrown`),
-  not a fake cooldown. One in flight per Chakram item.
-- If you die, leave or swap dimension it vanishes and the item is ready again. The item never leaves
-  your inventory.
-- **Feel:** the client flies its own copy of the disc between server updates (no 20 Hz stepping).
-  Full-bright, banked into its course, spinning fast. A teal trail that brightens and sparks with
-  each bounce. A rising-pitch slice on each enemy cut in one throw. Crit and spark bursts on banked
-  hits. A ping that rises with each bounce. The model is drawn in `art/items/melee_models.py` (§3a)
-  (+ `chakram_thrown.png`), painted by script until Blockbench.
-- **DPS (balanced against the other starting weapons, user call):** a plain throw at one enemy is
-  2 × 9 per ~30-tick cycle ≈ 12 DPS. Perfect catches cut the cycle to ~20 ticks ≈ 18 DPS. Bank shots
-  add +25% per bounce. For reference: Spark Wand ≈ 15 DPS (homing, ranged), Blade ≈ 35 (melee,
-  in reach). The Chakram trades single-target DPS for crowd cutting and bank shots around cover.
-
-**Bows:** Bows were cut on 2026-11-30 (user call): Blade, Chakram, guns and summoner cover the roster.
+## 4. Grenades and summons
 
 **Summoner** (COMBAT §2.3b; loot). Built 2026-11-30. The first companion is a **wolf** (user call,
 for now). Little Claude and other companions come later. Code: `combat/summon`.
@@ -244,19 +206,6 @@ for now). Little Claude and other companions come later. Code: `combat/summon`.
 
 Player things stay teal. Grenade telegraphs (fuse ring) are teal too, never white.
 
-## 4a. Force Push (2026-12-27, awaiting playtest)
-
-A Rare melee weapon, a ram with a broad plate. Code `combat/shove`, numbers in `ShoveTuning`, model from `art/items/melee_models.py` (§3a).
-
-- **LMB,** held to repeat every 14 ticks: shoves everything within 4.2 blocks and 120° for 6 damage. **Light** enemies (`KcEnemy.isLaunchable`) are thrown where you aim.
-  Into a wall: 22 more. Into another enemy: 16 to both, and that one flies on if it is light, up to three times.
-- **Heavy** enemies and bosses hardly move. They take the force at once, 20 more, so it is never useless: 26 a shove is 37 a second, a little under the Blade.
-- **RMB,** held for 16 ticks and let go: `--force`, 7 blocks, 60°, everything ×1.7. Let go early it is a plain shove.
-- It never moves the player, so it opens no secrets.
-- **For the director:** turns walls and crowds into weapons; best against many small enemies near something solid.
-- Loose objects fly too (COMBAT_AND_ITEMS §2.7b).
-- The range's targets don't move, so try the throws in the enemy lab.
-
 ## 4b. Reply All (2026-12-28, Claude's call, awaiting playtest)
 
 The Legendary melee weapon: a glaive with the two arrowheads of a reply-all button for a blade. **The rule it changes: enemy shots are your ammunition.** Every other weapon wants you out of the line of fire, this one wants you in it.
@@ -272,6 +221,29 @@ Code `combat/reply`, numbers in `ReplyTuning`, model from `art/items/melee_model
 - **For the director:** strongest against crowds that shoot (Spinners, Broadcasters, Uploaders), plain against those that don't (Tokens, Scrapers, Digger). Mix both, never only one.
 
 **The model:** the reply-all icon on a pole of about 2.4 blocks, held at the leather in the middle. The front arrow is cream and the back one gold, both edged in teal light. The gold one's tail winds round the pole, and a clay seal holds the head. Its flat side faces the swing.
+
+## 4c. Melee weapons with chains (2026-12-28, Claude's call, awaiting playtest)
+
+**Decided** (james): more melee weapons, of a few kinds as in the Souls games, with three or four hits that differ and a special as in Elden Ring, each with a model of its own. The three below and their numbers are Claude's call.
+
+Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, RMB is the special. A press up to 8 ticks early still counts, so one can tap along. Attack speed shortens the chain, wind-ups too; cooldown rate shortens the special's recharge, which starts when it ends.
+
+| | LMB | On one enemy | RMB |
+|---|---|---|---|
+| **Pointer,** a spear (Common) | 4 thrusts at whoever stands on the line you look along: 5 blocks, 17 each, the last 6 blocks and 28 | 40 a second | A charge of about 8 blocks. Everyone in line once, 34. 5 s |
+| **Tab and Shift,** two curved swords (Uncommon) | Right, left, right, both: 3 blocks, 11 each, 19 for both. Each carries you a little ahead | 43 | Held, up to 2.5 s: you spin, walk a third faster and go where you like. 9 every 4 ticks to all within 3.2. 5 s |
+| **Legacy Code,** a slab of old stone (Rare) | Two swings of 160° and 4.4 blocks for 45, 0.3 s after they begin. The third comes down in front, 5 blocks, 70. Held back for up to a second it does up to 110 | 50, held back 48 | A leap. Where you land the ground breaks, 60 within 4.5 blocks, light enemies fly up. 8 s |
+
+- **For balance:** a Common does about 40 a second on one enemy, an Uncommon 44, a Rare 50 (`chainsKeepToTheirTier` checks it).
+- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air.
+- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together.
+- **Tab and Shift is one item and two swords.** The second is drawn in the other hand as long as that is empty.
+- **A leap** lands when you do, however deep that is, and never hurts you. The player's own client moves them (`MeleePayload`), so it is smooth, and the server hits where it sees them.
+
+**To make a new one:** a `Chain` (each hit: reach, arc or width, damage, time, wind-up, push, step), a `Special`, one line in `MeleeModule`, one in `WeaponLoot` with its tags, one in `Facts`, its texts, its swings in `MeleeHandClient` (your own hand) and in `art/motion/player_motions.py` (what others see, [../MOTION.md](../MOTION.md)). The playground, chests, shrine and statistics find it by themselves.
+An id must not contain `_and_` or `_for_`: the director's trades are written with them.
+
+**The models** come from `art/items/melee_models.py`. The second sword is a model of its own, `shift`. The brief they were made from: [../ENEMIES.md](../ENEMIES.md) §8, job 16.
 
 ## 5. Spells
 
@@ -295,32 +267,30 @@ The fix is to make each hit readable on its own:
 
 ## 7. Playground
 
-The weapon range: a button for every weapon that can drop, targets with a damage meter, and **Old guns** for the benched builds. Chest rolls and the
-Reroll Shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
+The weapon range: a button for every weapon that can drop and targets with a damage meter. Chest rolls and the
+weapon shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
 
 ## 8. Verified (2026-11-30)
 
-- `gradlew runGameTestServer`: all 13 pass. New in `dev/ArsenalGameTests`, `ChakramGameTests`, `SpellGameTests` and `SummonGameTests`:
+- `gradlew runGameTestServer`: all 13 pass. New in `dev/ArsenalGameTests`, `SpellGameTests` and `SummonGameTests`:
   - `gunBuildsBake`: all 30 builds bake, with the right modifiers, rarity, build id and a full magazine;
   - `gunModifierLock`: G (through the real packet handler and the mixin) opens for a plain gun outside
     a zone, and stays shut for a build, and for a plain gun inside a zone;
-  - `chakramRicochetsAndReturns`: hits a Token, bounces, comes back and is caught;
   - `grenadeExplodes`, `spellsWork` (Spark hits, a book spends and refills a charge, Interrupt
     deletes enemy shots), `startingSets`.
 - Playground self-test: every Start set and Loot button answers `success 1`; no model or texture
   errors in the log.
 
-Second weapons pass (2026-11-30), `gradlew runGameTestServer`: all 18 pass. New: `chakramPerfectCatch`,
-`chakramBankShotAssist`, `summonCapAndExit` (cap 2, oldest replaced, wolves gone when the owner
+Second weapons pass (2026-11-30), `gradlew runGameTestServer`: all 18 pass. New: `summonCapAndExit` (cap 2, oldest replaced, wolves gone when the owner
 dies), `whipTagsForWolf`, `companionsAreAllies` (no player target, gone on logout). Summoner floors are in the x−16 column. Changing dimension isn't testable with a fake player on the test
 server. The playground self-test (client) was not run this pass.
 
-**Not verified (needs the playtest):** how any of it feels: Chakram catch timing, grenade arcs, spell
+**Not verified (needs the playtest):** how any of it feels: grenade arcs, spell
 readability, the Blade swing and hand motion, the guns' balance against our enemies, co-op.
 
 Test notes: GameTests that need damage must stand inside the arena's bounds in the arena dimension
-(the arena returns anyone outside them to its spawn), and keep a wide ring of chunks forced so a
-returning chakram doesn't freeze in an unticked chunk.
+(the arena returns anyone outside them to its spawn), and keep a wide ring of chunks forced so that
+nothing in flight freezes in an unticked chunk.
 
 ## 9. First playtest (user, 2026-11-30)
 
@@ -328,17 +298,16 @@ returning chakram doesn't freeze in an unticked chunk.
 - **Wands:** feel great.
 - **Chakram:** needs a lot of work. Specifics (asked 2026-11-30): aiming felt good and it always came
   back, but the catch was unreadable ("does it auto catch? does catching reduce the cooldown?"), the
-  flight looked bad, and it felt weak and boring. Reworked (§4): Perfect catch, client flight, juice,
+  flight looked bad, and it felt weak and boring. Reworked: Perfect catch, client flight, juice,
   bank-shot assist, DPS matched to the other starters. Second playtest (2026-11-30): "it all feels
-  great". Kept as the base Chakram.
+  great". Taken out on 2026-12-28, after 0.1.0 (§0).
 - Requests: a bow line with magic effects (COMBAT §2.3a; later cut, §10), a fourth weapon class in the Terraria
   sense, the summoner (COMBAT §2.3b), and companions from items, including a Claude-themed one.
 
 ## 10. Next weapons pass
 
-1. Chakram rework from the user's playtest notes.
-2. ~~Bows~~: Bows were cut on 2026-11-30 (user call): Blade, Chakram, guns and summoner cover the roster.
-3. Summoner line and companions (COMBAT §2.3b): companion base, one summon item (a **wolf** for now,
+1. ~~Bows~~: cut on 2026-11-30 (user call).
+2. Summoner line and companions (COMBAT §2.3b): companion base, one summon item (a **wolf** for now,
    user call), one whip. **Built** (§4, Summoner): Wolf Whistle + Tagging Whip. Awaiting playtest.
 
 Weapons are classes (COMBAT §2.3): each of these is the base weapon of its class. Many more unique
@@ -348,11 +317,11 @@ weapons and tiers per class come later.
 
 - Gauntlets and Hammer (COMBAT §2.3), Content Filter shield.
 - More of our own guns (COMBAT §2.2 lists them). Token Stream has placeholder art.
-- The Reroll Shrine has a placeholder block model. No dud on the hijacked layer yet.
+- The weapon shrine has placeholder block models.
 - Weights that react to how the run is going (Pacer v1). Today they depend on the loot tier alone.
 - Real art for every item here.
 
-## 12. Weapon loot and the Reroll Shrine (2026-12-25)
+## 12. Weapon loot, versions and the weapon shrine
 
 Code: `combat/loot`, numbers in `LootTuning`. It fills `director/LootRolls`' WEAPON and CONSUMABLE kinds,
 so chests get it with no code of their own.
@@ -362,16 +331,21 @@ The odds, what happens when you carry a lot, and which supplies come up are in [
 
 - A gun from a chest comes with 3 magazines of bullets, at least 24 and at most 96.
 
-**Reroll Shrine** (COMBAT §2.2a), block `killclaude:reroll_shrine`, code `RerollShrine`:
-- Use it holding a gun. It takes the gun, shows others above itself for 3 s, and hands back a different
-  one of the same tier, or one tier higher (25% on layer 1, then 30, 35, 40%). Starting guns are refused.
-  The only gun of its tier always comes back one tier higher, and a Legendary as the other Legendary.
-- Price: 15 Tokens, +10 for each use, half as much again on each further layer (`director/Economy`), per player, reset by `RerollShrine.newLayer(n)`.
-- Payment goes through `RerollShrine.setWallet`, which the items module sets to its Token purse
+**Versions** (COMBAT §2.2a), code `WeaponVersions`:
+- The component `killclaude:weapon_version`, missing on v1. `LootRolls` stamps every weapon it gives with the layer's version (`WeaponVersions.found`); a new way to hand out weapons has to call it too.
+- `CombatCore` multiplies a hit by the version of the weapon behind it, before crits and triggers. A gun's hit carries its stack (`DamageEvent.weapon`). For the rest the version is found by the hit's
+  source id: the weapon in the hand, or else the best one carried, because a spell can land after you have switched. **A new weapon whose hits have another id than its item needs a line in `behind`.**
+
+**Weapon shrine** (COMBAT §2.2a), blocks `reroll_shrine` (the box), `shrine_update` and `shrine_gamble`, code `WeaponShrine`:
+- Levels place it with `Halls.weaponShrine`. A plate finds the box right beside it.
+- The gamble gives a different weapon of the same tier, or one tier higher (25% on layer 1, then 30, 35, 40%), and none you carry as long as there is another. The kinds come up as in a chest.
+  The only weapon of its tier comes back one tier higher.
+- Update: 20 Tokens for each version. Gamble: 15, +10 for each use. Half as much again on each further layer (`director/Economy`), per player, reset by `WeaponShrine.newLayer(n)`.
+- Payment goes through `WeaponShrine.setWallet`, which the items module sets to its Token purse
   ([../m2b/items.md](../m2b/items.md)).
-- If the player is gone when it finishes, the gun drops at the shrine, inside the run.
+- If the player is gone when it finishes, the weapon drops at the shrine, inside the run.
 
 **Checked** (`dev/WeaponGameTests`): all 41 builds fire and do damage; each signature does what §2 says; the shrine
-turns every gun into another pool gun; Far Lookup at 17 blocks; Cache Hit's refund; 4,000 rolls a tier; the shrine; the provoked
+turns every gun into another weapon of the pool; Far Lookup at 17 blocks; Cache Hit's refund; 4,000 rolls a tier; the shrine; the provoked
 range. In a real client (`KC_SELFTEST_ONLY=weapons`): the console, the shrine through a real click, and
 every pool gun held, fired and seen from the front. **Not checked:** feel, sound, balance in a real fight, co-op.

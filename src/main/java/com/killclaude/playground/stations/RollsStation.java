@@ -7,11 +7,11 @@ import com.killclaude.playground.StationButton;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 
-/** One roll of a chest. The Reroll Shrine stands in the middle of the market. */
+/** One roll of a chest. The weapon shrine stands in the middle of the market. */
 @PlaygroundStation
 public final class RollsStation extends BasicStation {
     public RollsStation() {
-        super("rolls", "CHEST ROLLS", District.LOOT, 20, Blocks.MAGENTA_CONCRETE);
+        super("rolls", "CHEST ROLLS", District.LOOT, 22, Blocks.MAGENTA_CONCRETE);
     }
 
     @Override

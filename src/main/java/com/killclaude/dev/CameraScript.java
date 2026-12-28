@@ -1,0 +1,187 @@
+package com.killclaude.dev;
+
+import static com.killclaude.dev.PlaygroundSelfTest.check;
+import static com.killclaude.dev.PlaygroundSelfTest.closeUp;
+import static com.killclaude.dev.PlaygroundSelfTest.look;
+import static com.killclaude.dev.PlaygroundSelfTest.press;
+import static com.killclaude.dev.PlaygroundSelfTest.then;
+import static com.killclaude.dev.PlaygroundSelfTest.viewNow;
+import static com.killclaude.dev.PlaygroundSelfTest.walk;
+
+import com.killclaude.KcIds;
+import com.killclaude.camera.Films;
+import com.killclaude.combat.gun.ArtificeBridge;
+import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.ending.drive.GuardianRideEntity;
+import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.net.FilmPayload.Kind;
+import com.killclaude.playground.BoardLayout.Board;
+import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.playground.PlaygroundBuilder;
+import com.killclaude.playground.lab.TargetRange;
+import com.killclaude.playground.Yards;
+import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.run.Run;
+import com.killclaude.run.RunManager;
+import com.killclaude.world.Playground;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+
+/** Our camera (docs/CAMERA.md), with the real keys. For {@link PlaygroundSelfTest}. */
+final class CameraScript {
+    private CameraScript() {}
+
+    static void camera(Map<String, PlacedButton> buttons) {
+        stand(0.5, -20.5, 0);
+        // The world has just been built, and the ticks it cost are still being caught up on.
+        then(60, player -> closeUp = true);
+        sees("first_person", "to begin with");
+        key("v");
+        sees("shoulder", "V turns it on");
+        // Sideways, on and stopping, a jump.
+        for (String keys : new String[] {"d", "a", "w", "wj", ""}) then(14, player -> walk = keys);
+        key("5");
+        sees("first_person", "F5 leaves it");
+        key("5");
+        sees("third_person_back", "then F5 is Minecraft's");
+        key("v");
+        sees("shoulder", "V over F5's view");
+        key("v");
+        sees("third_person_back", "and back to it");
+        key("5");
+        sees("third_person_front", "F5 again");
+        key("5");
+        sees("first_person", "and once round");
+        // With their back to a board, the camera has to come in.
+        var wall = buttons.get("camera/shoulder").buttonPos();
+        stand(wall.getX() + 0.5, wall.getZ() + 0.7, 0);
+        press(buttons, "camera/shoulder", 20);
+        sees("shoulder", "at a wall");
+        press(buttons, "camera/shoulder", 20);
+        sees("first_person", "by the button, off");
+        stand(0.5, -20.5, 0);
+        for (String keys : new String[] {"d", "a", "w", "wj", ""}) then(14, player -> walk = keys);
+        for (String shake : new String[] {"shake_small", "shake_big"}) press(buttons, "camera/" + shake, 24);
+        film(Kind.ENTRANCE, 46);
+        film(Kind.GATE, 68);
+        film(Kind.ARRIVAL, 34);
+        then(12, player -> Films.play(player, Kind.ENTRANCE));
+        key("J");
+        sees("first_person", "jump skips");
+        press(buttons, "camera/boss", 20);
+        boolean[] seen = new boolean[2];
+        for (int i = 0; i < 190; i++) then(4, player -> {
+            Run run = RunManager.current();
+            if (run == null || player.level().dimension() != KcIds.RUN) return;
+            seen[0] |= fighting(player) && viewNow.equals("film");
+            if (seen[1]) return;
+            // Into the middle of its room, as somebody who has walked in.
+            seen[1] = true;
+            LiveSite site = run.sites().stream().filter(s -> s.site.id.equals("line_of_sight")).findFirst().orElseThrow();
+            run.teleport(player, site.site.world(new Vec3(0.5, 9, 201.5)), 0);
+        });
+        then(5, player -> check("the boss is shown", seen[0], viewNow));
+        sees("first_person", "and the fight has their eyes");
+        then(10, player -> {
+            closeUp = false;
+            RunManager.leave();
+        });
+    }
+
+    /** Playing with the view over the shoulder on: a gun and a wand that hit what the crosshair is on, a scope, the chairlift, a Guardian. */
+    static void use(Map<String, PlacedButton> buttons) {
+        PlaygroundSelfTest.view(60, Yards.LINE_X - 1.0, Playground.STAND_Y, Yards.LANE_Z, -90, 0, false);
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "targets/row", 40);
+        then(5, player -> closeUp = true);
+        key("v");
+        for (String weapon : new String[] {"token_stream", "long_poll", "wand"}) {
+            press(buttons, "targets/row", 30);
+            then(30, player -> {
+                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(SpellModule.SPARK_WAND.get()) : GunBuilds.create(weapon));
+                player.getInventory().selected = 0;
+                player.connection.send(new ClientboundSetCarriedItemPacket(0));
+            });
+            then(40, ArtificeBridge::reloadForTest);
+            for (int i = 0; i < 5; i++) {
+                then(6, player -> look(player, targets(player).getFirst().getBoundingBox().getCenter()));
+                then(4, player -> walk = "1f");
+                then(8, player -> walk = "");
+            }
+            then(15, player -> check(weapon + " hits", targets(player).stream().anyMatch(LivingEntity::hasCustomName), viewNow));
+            sees("shoulder", "with " + weapon);
+            if (!weapon.equals("long_poll")) continue;
+            then(20, player -> walk = "u");
+            sees("first_person", "through the scope");
+            then(12, player -> walk = "");
+            sees("shoulder", "and out of it");
+        }
+        press(buttons, "targets/remove", 5);
+
+        Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("chairlift")).findFirst().orElseThrow();
+        BlockPos front = buttons.get("chairlift/ride").buttonPos().relative(board.facing(), 6);
+        PlaygroundSelfTest.view(80, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
+        press(buttons, "chairlift/ride", 5);
+        int[] seats = new int[2];
+        for (int i = 0; i < 40; i++) then(9, player -> {
+            if (!player.isPassenger()) return;
+            seats[0]++;
+            if (viewNow.equals("shoulder")) seats[1]++;
+        });
+        then(5, player -> check("on the chairlift", seats[0] > 3 && seats[1] == seats[0], seats[1] + " of " + seats[0] + " looks on it, at " + player.position()));
+        sees("shoulder", "off the chairlift");
+
+        EndingScript.visit("drive");
+        press(buttons, "drive/thermostat", 20);
+        then(20, player -> walk = "w");
+        then(2, player -> check("a Guardian has its own camera", GuardianRideEntity.isDriving(player) && viewNow.equals("third_person_back"), viewNow));
+        then(20, player -> walk = "c");
+        then(10, player -> walk = "");
+        sees("shoulder", "and out of it");
+        key("v");
+        sees("first_person", "in the end");
+        then(1, player -> closeUp = false);
+    }
+
+    /** Nearest first. */
+    private static List<LivingEntity> targets(ServerPlayer player) {
+        return player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(60), TargetRange::isTarget).stream()
+                .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(player))).toList();
+    }
+
+    private static boolean fighting(ServerPlayer player) {
+        return !player.serverLevel().getEntitiesOfClass(BossEntity.class, player.getBoundingBox().inflate(60)).isEmpty();
+    }
+
+    private static void stand(double x, double z, float yaw) {
+        then(10, player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            player.teleportTo(player.serverLevel(), x, Playground.STAND_Y, z, yaw, 0);
+        });
+    }
+
+    private static void key(String key) {
+        then(3, player -> walk = key);
+        then(12, player -> walk = "");
+    }
+
+    private static void sees(String view, String when) {
+        then(2, player -> check("view: " + when, viewNow.equals(view), viewNow));
+    }
+
+    private static void film(Kind kind, int ticks) {
+        then(8, player -> Films.play(player, kind));
+        sees("film", kind + " runs");
+        then(ticks, player -> {});
+        sees("first_person", kind + " ends");
+    }
+}

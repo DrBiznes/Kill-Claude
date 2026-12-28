@@ -97,15 +97,14 @@ final class ArenaCommands {
     }
 
     /**
-     * {@code give guns|builds|benched|loot <tier>|spells|weapons|ammo [count]|modifiers|item <item> [count]} and
+     * {@code give guns|builds|loot <tier>|spells|weapons|ammo [count]|modifiers|item <item> [count]} and
      * {@code give refill}: test loadouts for players already in the arena. Stand-in for chests and shops
      * (M3). {@code modifiers} is dev wiring only: no kit or button hands out modifier items (COMBAT §2.2).
      */
     private static LiteralArgumentBuilder<CommandSourceStack> giveBranch(CommandBuildContext build) {
         return Commands.literal("give")
                 .then(Commands.literal("guns").executes(ctx -> give(ctx, "guns", withAmmo(GunKit.artificeArsenal()))))
-                .then(Commands.literal("builds").executes(ctx -> give(ctx, "builds", withAmmo(GunBuilds.rack(false)))))
-                .then(Commands.literal("benched").executes(ctx -> give(ctx, "benched", GunBuilds.rack(true))))
+                .then(Commands.literal("builds").executes(ctx -> give(ctx, "builds", withAmmo(GunBuilds.rack()))))
                 .then(Commands.literal("loot").then(Commands.argument("tier", IntegerArgumentType.integer(1, 3))
                         .executes(ctx -> give(ctx, "loot", weaponLoot(ctx.getSource().getPlayerOrException(),
                                 IntegerArgumentType.getInteger(ctx, "tier"))))))
@@ -126,13 +125,13 @@ final class ArenaCommands {
                                                 .createItemStack(IntegerArgumentType.getInteger(ctx, "count"), false)))))));
     }
 
-    /** One roll of everything at a grade: a weapon (with bullets if it is a gun), a passive, an accessory and a supply. */
+    /** One roll of everything at a grade: a weapon (with bullets if it is a gun), a passive and a supply. */
     private static List<ItemStack> weaponLoot(ServerPlayer player, int tier) {
         List<ItemStack> out = new ArrayList<>();
-        ItemStack weapon = WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.WEAPONS).stack().get();
+        ItemStack weapon = com.killclaude.combat.loot.WeaponVersions.found(WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.WEAPONS).stack().get());
         out.add(weapon);
         if (GunKit.isGun(weapon)) out.addAll(WeaponLoot.ammoFor(weapon));
-        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.ACCESSORY, LootRolls.Kind.CONSUMABLE}) {
+        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.CONSUMABLE}) {
             out.add(LootRolls.one(player, kind, tier, player.getRandom().nextLong()));
         }
         return out;
@@ -141,7 +140,6 @@ final class ArenaCommands {
     private static List<ItemStack> weapons() {
         List<ItemStack> out = new ArrayList<>();
         out.add(new ItemStack(com.killclaude.combat.weapon.KitRegistry.BLADE.get()));
-        out.add(new ItemStack(ThrownModule.CHAKRAM.get()));
         out.add(new ItemStack(ThrownModule.HARD_RESET.get(), 8));
         return out;
     }

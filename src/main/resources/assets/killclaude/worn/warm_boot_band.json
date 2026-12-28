@@ -1,0 +1,9 @@
+{
+  "model": "killclaude:worn/warm_boot_band",
+  "places": [
+    {
+      "bone": "right_leg",
+      "at": [0, -7.6, 0]
+    }
+  ]
+}

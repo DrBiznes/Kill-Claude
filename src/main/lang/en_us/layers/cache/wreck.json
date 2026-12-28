@@ -1,0 +1,18 @@
+{
+  "killclaude.wing.wreck": "The Wreck",
+  "killclaude.wing.wreck.sub": "Hold on to something",
+  "killclaude.wreck.key": "The key to the red side's door",
+  "entity.killclaude.deck_cannon": "Loose Cannon",
+  "entity.killclaude.figurehead": "The Figurehead",
+  "killclaude.boss.figurehead.sub": "So that nothing moves any more",
+  "killclaude.boss.figurehead.enter": "The Figurehead. She got tired of looking ahead, so somebody gave her an anchor.",
+  "killclaude.boss.figurehead.hint1": "She stands through anything while that anchor is in the floor. It isn't always in the floor.",
+  "killclaude.boss.figurehead.hint1.plain": "Roll the ship while the anchor is out: right as she winds up a swing or a rush.",
+  "killclaude.boss.figurehead.hint2": "Wait by a winch. She comes to you anyway.",
+  "killclaude.boss.figurehead.hint2.plain": "Stand at a winch, let her pull the anchor out, and pull the lever.",
+  "killclaude.boss.figurehead.hint3": "She's good at holding on. She was screwed to a ship for a hundred years.",
+  "killclaude.boss.figurehead.hint3.plain": "When she catches the mast, roll once more or hit her until she lets go.",
+  "killclaude.boss.figurehead.round1": "She didn't like that. Hold on, now she's rolling it herself!",
+  "killclaude.boss.figurehead.round2": "And over to the other side. Watch the mast.",
+  "killclaude.boss.figurehead.free": "She's looking ahead again. She says it's the best seat on the ship."
+}

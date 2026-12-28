@@ -40,7 +40,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
 | `hub_monument` | **The monument** | One slot for each branch in the game (GAME_DESIGN §2.3a) | | 17, 120, 31 | 7 |
-| `class_hall` | **The class hall** | Your **starting items:** a bay and a teacher for each class | The teachers | 50, 120, 14 | 16 |
+| `class_hall` | **The class hall** | Your **starting items:** a bay and a teacher for each class. The fourth bay was the Chakram's; now it is a **music corner** with note blocks and a bell you can play, until a new class needs it | The teachers | 50, 120, 14 | 16 |
 | `range` | **The training ground** | **Trying weapons** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27): racks with every weapon you have unlocked, to borrow while you are here, and dummies close by, far off, moving and in a group | Someone who keeps score | 90, 122, -18 | 18 |
 | `storage` | **The storage hall** | **Unlocks,** built ([UNLOCKS.md](UNLOCKS.md) §4). Every base has one: walls of barrels with every item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27) | The storekeeper, who has a system | 44, 120, -24 | 11 |
 | `trophies` | **The trophy house** | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
@@ -77,7 +77,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **A ride** is three to six seconds with the island below you. You look about freely, you can get out at every station, nobody blocks anybody, and four can travel at once.
 - **Nothing depends on them.** Every place can be walked to.
 - **In the first version** a card now and then goes the wrong way, and one ring rattles.
-- **Tried in the playground first,** on a short course with three stops: New things, MAIL TUBES. Built, ridden by a robot, not yet by a person.
+- **Tried in the playground first,** on a short course with three stops: The hub, MAIL TUBES. Built, ridden by a robot, not yet by a person.
 - **How you ride.** Stand on the copper pad under the pipe. With an address picked on the board behind it you go at once, without one after two seconds, to the gate. Everybody sits in a carrier of their own. Sneaking gets you out at the next station on the way. Whoever leaves the game inside a tube wakes up in front of the station they were going to.
 - **On the land:** all seven stations stand, in both versions, and a thin pipe carries cards from the gate's station to the wall there. `rooms/content/hub/HubTubes` makes the network from the plots and `Homestead.TUBES`, so a station moves with its plot. Posts keep off roads, plots and water. The longest ride, with every stop passed, is 17 seconds; one line is three to seven.
 - **In the first version** one name on each address board has a letter too many as well.
@@ -275,7 +275,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The party's row** is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
 - **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubCorners.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
-- **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there: what the host has unlocked. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
+- **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there: what the host has unlocked, Common first. The wall holds 18, and a button on either side of the way in turns it to the next ones, for everybody. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
 - **The weapons on the wall** are Minecraft's display entities as a type of ours that is never saved (`HubShows`). The gate's light is drawn by each player's own game (§8a).
 
 **What you can do there:**
@@ -296,7 +296,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 2. **Start, "Are you sure?", Yes.** He hands the host the first card.
 3. **The run is built while everybody is still in the hub.** The gate's light is the progress: a spark that grows until it fills the frame, then a burst. A panel at the top of everybody's screen says how far it is and who is ready.
 4. **Friends ready up from wherever they are:** with **Y** (it can be changed in the controls), a click in chat, or on the start screen. Only the host has to go to the gate, so nobody is fetched from the range or the ranch.
-5. **When the world stands and everybody is ready,** the light turns white, reaches for you and closes over the screen. Behind it you change worlds, so Minecraft's loading screen is never seen. It opens onto the run, with the world's name over it.
+5. **When the world stands and everybody is ready,** the light turns white, the camera steps out of you and flies into it ([CAMERA.md](CAMERA.md) §4), and it closes over the screen. Behind it you change worlds, so Minecraft's loading screen is never seen. It opens onto the run, with the world's name over it.
 
 - **Nobody holds up the party.** Who hasn't moved for a minute since they were asked isn't waited for and comes along. The host can go without waiting, or call it off.
 - **A run you left:** the screen says which and how far it got, and offers *Go on* and *Start over*. Its save is only thrown away in the moment the new run begins, so calling it off keeps the old one.
@@ -305,7 +305,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 ## 9. Trying and testing it
 
-- **Playground:** GO TO, New things, the board THE HUB. Before, The first win and After lead to it. A green button beside the arrival leads back.
+- **Playground:** GO TO, The hub, the board THE HUB. Before, The first win and After lead to it. A green button beside the arrival leads back.
 - **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
 - **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.

@@ -42,7 +42,7 @@ final class Letters {
     }
 
     private static boolean pretend() {
-        return Playground.owns(Minecraft.getInstance().getSingleplayerServer());
+        return Playground.owns(Minecraft.getInstance().getSingleplayerServer()) && InviteLink.state() == InviteLink.State.CLOSED;
     }
 
     private static InviteLink.State state() {

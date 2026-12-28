@@ -57,7 +57,6 @@ public final class Spells {
         if (!target.isAlive()) return;
         DamageEvent e = DamageEvent.of(owner, target, source, kind, amount).direct(direct).knockback(push).hitStop(hitStop);
         if (!canCrit) e.noCrit();
-        if (direct instanceof SpellBoltEntity bolt && bolt.along()) e.hitStop(0).proc(0.5, 1);
         Combat.api().damage(e);
     }
 
@@ -141,31 +140,30 @@ public final class Spells {
     static void boltHit(ServerPlayer owner, SpellBoltEntity bolt, LivingEntity target) {
         ServerLevel level = owner.serverLevel();
         Vec3 push = bolt.getDeltaMovement().normalize().scale(0.15).add(0, 0.05, 0);
-        // A bolt is a tick's flight short of what it hits. From beside the head that would flash right before the eyes.
-        Vec3 at = bolt.along() ? center(target).subtract(bolt.getDeltaMovement().normalize().scale(0.5)) : bolt.position();
+        Vec3 at = bolt.position();
         switch (bolt.kind()) {
             case SPARK -> {
                 fx(level, Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
                 KitFx.sound(level, bolt.position(), SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.5f, 1.8f);
-                hit(owner, target, SpellModule.SPARK_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.SPARK_DAMAGE * bolt.share(), bolt, push, true, 1);
+                hit(owner, target, SpellModule.SPARK_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.SPARK_DAMAGE, bolt, push, true, 1);
                 if (Luck.roll(owner, SpellTuning.SPARK_CHAIN_CHANCE)) {
                     enemiesNear(owner, center(target), SpellTuning.SPARK_CHAIN_RANGE).stream()
                             .filter(e -> e != target)
                             .min(Comparator.comparingDouble(e -> e.distanceToSqr(target)))
                             .ifPresent(next -> {
                                 fx(level, Shape.ARC, School.SHOCK, null, center(target), center(next), 0.6, 6);
-                                hit(owner, next, SpellModule.SPARK_WAND.getId(), DamageEvent.Kind.AREA, SpellTuning.SPARK_CHAIN_DAMAGE * bolt.share(),
+                                hit(owner, next, SpellModule.SPARK_WAND.getId(), DamageEvent.Kind.AREA, SpellTuning.SPARK_CHAIN_DAMAGE,
                                         bolt, Vec3.ZERO, false, 0);
                             });
                 }
             }
             case EMBER -> {
-                hit(owner, target, SpellModule.EMBER_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.EMBER_DAMAGE * bolt.share(), bolt, push, true, 2);
+                hit(owner, target, SpellModule.EMBER_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.EMBER_DAMAGE, bolt, push, true, 2);
                 emberSplash(owner, bolt, center(target), target);
-                burn(owner, target, bolt.share());
+                burn(owner, target);
             }
             case FROST -> {
-                hit(owner, target, SpellModule.FROST_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.FROST_DAMAGE * bolt.share(), bolt, push, true, 1);
+                hit(owner, target, SpellModule.FROST_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.FROST_DAMAGE, bolt, push, true, 1);
                 slow(target, SpellTuning.FROST_SLOW_TICKS);
                 fx(level, Shape.HIT, School.FROST, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
             }
@@ -198,20 +196,19 @@ public final class Spells {
         fx(level, Shape.BLAST, School.FIRE, owner, at, Vec3.ZERO, SpellTuning.EMBER_SPLASH_RADIUS, 0);
         KitFx.sound(level, at, SoundEvents.FIRECHARGE_USE, 0.8f, 0.9f);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.35f, 1.7f);
-        Push.blast(level, at, SpellTuning.EMBER_SPLASH_RADIUS, LooseHits.EMBER * (bolt instanceof SpellBoltEntity b ? b.share() : 1), owner);
-        double share = bolt instanceof SpellBoltEntity b ? b.share() : 1;
+        Push.blast(level, at, SpellTuning.EMBER_SPLASH_RADIUS, LooseHits.EMBER, owner);
         for (LivingEntity e : enemiesNear(owner, at, SpellTuning.EMBER_SPLASH_RADIUS)) {
             if (e == except) continue;
-            hit(owner, e, SpellModule.EMBER_WAND.getId(), DamageEvent.Kind.AREA, SpellTuning.EMBER_SPLASH * share, bolt, Vec3.ZERO, false, 0);
+            hit(owner, e, SpellModule.EMBER_WAND.getId(), DamageEvent.Kind.AREA, SpellTuning.EMBER_SPLASH, bolt, Vec3.ZERO, false, 0);
         }
     }
 
     /** Ignite stand-in: a few small ticks of pipeline damage, and vanilla flames for the look. */
-    private static void burn(ServerPlayer owner, LivingEntity target, double share) {
+    private static void burn(ServerPlayer owner, LivingEntity target) {
         target.igniteForTicks(SpellTuning.EMBER_BURN_TICKS * 20);
         DelayedHits.repeat(20, SpellTuning.EMBER_BURN_TICKS, i -> {
             if (!target.isAlive() || !owner.isAlive() || target.level() != owner.level()) return false;
-            hit(owner, target, SpellModule.EMBER_WAND.getId(), DamageEvent.Kind.STATUS, SpellTuning.EMBER_BURN_DAMAGE * share, owner, Vec3.ZERO, false, 0);
+            hit(owner, target, SpellModule.EMBER_WAND.getId(), DamageEvent.Kind.STATUS, SpellTuning.EMBER_BURN_DAMAGE, owner, Vec3.ZERO, false, 0);
             return true;
         });
     }
@@ -241,34 +238,6 @@ public final class Spells {
         }
         fx(p.serverLevel(), Shape.HIT, School.FROST, p, HAND, look, 0.35, 0);
         KitFx.sound(p, SoundEvents.GLASS_BREAK, 0.6f, 1.8f);
-    }
-
-    /**
-     * A wand's quick attack from beside the player, for a share of its damage: the Ensemble.
-     *
-     * @return ticks until the wand would cast again in the hand; 0 if it has nothing to cast
-     */
-    public static int along(ServerPlayer p, SpellItems.Wand wand, double share, Vec3 from, Vec3 at) {
-        Vec3 way = at.subtract(from).normalize();
-        int cooldown = switch (wand) {
-            case SPARK -> {
-                SpellBoltEntity.fireAlong(p, SpellBoltEntity.Kind.SPARK, from, way, SpellTuning.WAND_BOLT_SPEED, SpellTuning.WAND_BOLT_LIFE, share);
-                yield SpellTuning.SPARK_COOLDOWN;
-            }
-            case EMBER -> {
-                SpellBoltEntity.fireAlong(p, SpellBoltEntity.Kind.EMBER, from, way, SpellTuning.WAND_BOLT_SPEED * 0.85, SpellTuning.WAND_BOLT_LIFE, share);
-                yield SpellTuning.EMBER_COOLDOWN;
-            }
-            case FROST -> {
-                for (int i = 0; i < SpellTuning.FROST_SHARDS; i++) {
-                    double yaw = Math.toRadians(SpellTuning.FROST_SPREAD_DEGREES * (i / (SpellTuning.FROST_SHARDS - 1.0) - 0.5));
-                    SpellBoltEntity.fireAlong(p, SpellBoltEntity.Kind.FROST, from, way.yRot((float) yaw), SpellTuning.WAND_BOLT_SPEED, SpellTuning.FROST_LIFE, share);
-                }
-                yield SpellTuning.FROST_COOLDOWN;
-            }
-            case ECHO, STATIC -> 0;
-        };
-        return cooldown == 0 ? 0 : Math.max(1, (int) Math.round(cooldown / Math.max(0.1, Combat.api().stats(p).get(Stat.ATTACK_SPEED))));
     }
 
     static void echo(ServerPlayer p) {
@@ -360,7 +329,7 @@ public final class Spells {
                 if (!clear(level, p, middle, center(e))) continue;
                 double share = 1 - 0.5 * Math.min(1, center(e).distanceTo(middle) / SpellTuning.METEOR_RADIUS);
                 areaHit(p, e, SpellModule.EMBER_WAND.getId(), SpellTuning.METEOR_DAMAGE * share, away(floor, e, 0.6, 0.45), 4, 0.6);
-                burn(p, e, 1);
+                burn(p, e);
             }
         });
     }

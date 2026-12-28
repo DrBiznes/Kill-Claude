@@ -5,6 +5,7 @@ import com.killclaude.items.ItemModule;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
 import com.killclaude.items.Tier;
+import com.killclaude.items.swap.Swaps;
 import com.killclaude.meta.unlock.ItemPool;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -32,6 +33,7 @@ public final class TradeIn {
     /** How long an offer stands. After that a use asks again. */
     static final int OFFER_TICKS = 200;
     private static final int PATIENCE = 6;
+    private static final double SWAP_REACH = 9;
     /** How often it shows a Common, an Uncommon and a Rare. Never a Legendary: nobody has a second one to give. */
     private static final int[] TIER_WEIGHTS = {60, 30, 10};
 
@@ -47,9 +49,9 @@ public final class TradeIn {
         OFFERS.clear();
     }
 
-    /** What a machine may show: passives the run can give. No accessories, which no build stands on, no moves, which are the big chest's, and no Swap Space, which works once. */
+    /** What a machine may show: passives the run can give. No moves, which are the big chest's, and no Swap Space, which works once. */
     public static List<Passive> pool(Tier tier) {
-        return Arrays.stream(Passive.values()).filter(p -> p.tier == tier && !p.accessory && p.move() == null && p != Passive.SWAP_SPACE && !p.shopOnly() && ItemPool.allows(p.id)).toList();
+        return Arrays.stream(Passive.values()).filter(p -> p.tier == tier && p.move() == null && p != Passive.SWAP_SPACE && !p.shopOnly() && ItemPool.allows(p.id)).toList();
     }
 
     /** Something for a machine to show. */
@@ -95,7 +97,24 @@ public final class TradeIn {
             KitFx.sound(player, SoundEvents.UI_BUTTON_CLICK.value(), 0.4f, 1.4f);
             return false;
         }
-        if (!swap(player, offer.give, shown)) return refuse(player, Component.translatable("killclaude.pack.full"));
+        if (!swap(player, offer.give, shown)) {
+            // No slot for a new kind of item. The machine's own price stays: one of what it asked for.
+            ItemStack made = new ItemStack(ItemModule.item(shown));
+            if (!Swaps.needed(player, made)) return refuse(player, PackRules.full(made));
+            Swaps.offer(player, made, 0, () -> !machine.isRemoved() && machine.shown() == shown && player.getEyePosition().distanceToSqr(Vec3.atCenterOf(machine.getBlockPos())) < SWAP_REACH * SWAP_REACH, old -> {
+                // Whoever lets go of the very stack it wanted has paid with that.
+                if (old.is(ItemModule.item(offer.give))) player.getInventory().add(made.copy());
+                else if (!swap(player, offer.give, shown)) return false;
+                traded(player, machine, at, shown, offer.give);
+                return true;
+            });
+            return false;
+        }
+        traded(player, machine, at, shown, offer.give);
+        return true;
+    }
+
+    private static void traded(ServerPlayer player, TradeInEntity machine, GlobalPos at, Passive shown, Passive give) {
         Vec3 over = Vec3.atBottomCenterOf(machine.getBlockPos().above()).add(0, 0.3, 0);
         KitFx.particles(player.serverLevel(), KitFx.TEAL, over, 14, 0.25, 0.05);
         KitFx.sound(player.serverLevel(), over, SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1, 0.9f);
@@ -106,9 +125,8 @@ public final class TradeIn {
             OFFERS.remove(player.getUUID());
             player.displayClientMessage(Component.translatable("killclaude.trade_in.last", name(shown), count(player, shown)), true);
         } else {
-            ask(player, at, shown, left.contains(offer.give) ? offer.give : left.getFirst(), "killclaude.trade_in.done");
+            ask(player, at, shown, left.contains(give) ? give : left.getFirst(), "killclaude.trade_in.done");
         }
-        return true;
     }
 
     private static void ask(ServerPlayer player, GlobalPos at, Passive shown, Passive give, String key) {

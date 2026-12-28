@@ -38,7 +38,7 @@ Packages are under `src/main/java/com/killclaude/`.
 | # | Thread | Builds | Waits for | Owns |
 |---|---|---|---|---|
 | 0 | **Clean-up** | The five parts in ROADMAP §3, step 1 | Running | All shared code until it is done, except what 15 and it have agreed on. Others work in new files |
-| 1 | **Weapons and items** | The gaps in TIERS §6 and §9, a few at a time: Rare passives, a first Legendary passive, a Rare melee weapon, more guns, wands and books. Each with its playground button. Every passive and accessory names its stacking curve in code (`items/Stacking`), and its card says what more copies do (TIERS §5) | 0, parts 1 and 2 | `combat/`, `items/` without `items/tool`. Docs: COMBAT §2 and §3, TIERS §6, MAGIC |
+| 1 | **Weapons and items** | The gaps in TIERS §6 and §9, a few at a time: Rare passives, a first Legendary passive, a Rare melee weapon, more guns, wands and books. Each with its playground button. Every passive names its stacking curve in code (`items/Stacking`), and its card says what more copies do (TIERS §5) | 0, parts 1 and 2 | `combat/`, `items/` without `items/tool`. Docs: COMBAT §2 and §3, TIERS §6, MAGIC |
 | 2 | **New enemies** | The rest of job E1 first: fights that ask for tags, a layer's cast, the modifier's hooks. Then E2 to E6 of ENEMIES §6, on stand-in models | 0, part 3 | `enemy/` without `enemy/boss`, `director/Battle`. Doc: ENEMIES |
 | 3 | **Blockbench,** on james's PC | The queue in ENEMIES §8, one model after another | A brief for each model. Its PC on, Blockbench open | `art/models`, and `geo`, `animations`, `textures` of those models |
 | 4 | **Live AI director** | Jobs D2 to D6 of [DIRECTOR_HARNESS.md](DIRECTOR_HARNESS.md) §8, on layer 1 first. Reads the "For the director" part of every other thread's design before it is built | 0, parts 3 to 5 for D4. The rest is under way | `ai/`, `director/Pacer`. Docs: AI_DIRECTOR, DIRECTOR_HARNESS |
@@ -152,7 +152,7 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 | 3 | What james says about it, worked in | This round's threads |
 | 4 | **The hand-over is ready:** a design document for each of the two worlds, which shared enemies they use and the one or two of their own, the models, the agent docs, and a short prompt ([HANDOFF_PROMPTS.md](HANDOFF_PROMPTS.md)). Drafts are written | "Plan two more layer 2 worlds" for the design and the prompt, "Clean up agent and plan docs" for the agent docs ([OTHER_AGENTS.md](OTHER_AGENTS.md)) |
 | | **Combat branches as jobs of their own,** handmade ones and room sets for the generator (james: "i think we could also have gemini work on combat branches unique and procedural system too"). The jobs are listed in [BRANCH_JOBS.md](../layers/BRANCH_JOBS.md) | The same. "Build the combat branch generator" keeps the generator itself |
-| 5 | james gives the prompt to Antigravity. Its work comes in one part at a time, through the same checks | Gemini builds, the trunk keeper merges |
+| 5 | james gives the prompt to Antigravity. Its work comes in one part at a time, through the same checks | Gemini built the first round. Claude has taken over since 2026-12-28 |
 
 - **The documents can be written before step 2, but not frozen:** The Sandbox shows how a second layer plugs in, and james's words about it change what the next two should be.
 - **What the hand-over needs from this round:** a layer as one definition, a list of worlds for a layer that the seed draws from, The Sandbox's page and code clean enough to copy, and a playtest with the lessons noted (ORCHESTRATION §9).

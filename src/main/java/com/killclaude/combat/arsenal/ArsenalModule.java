@@ -1,7 +1,7 @@
 package com.killclaude.combat.arsenal;
 
+import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.reply.ReplyModule;
-import com.killclaude.combat.shove.ShoveModule;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
@@ -29,8 +29,8 @@ public final class ArsenalModule {
         ThrownModule.init(modBus);
         SpellModule.init(modBus);
         SummonModule.init(modBus);
-        ShoveModule.init(modBus);
         ReplyModule.init(modBus);
+        MeleeModule.init(modBus);
         modBus.addListener(ArsenalModule::registerPayloads);
         modBus.addListener(ArsenalModule::addToCreativeTab);
         SpellModule.registerTriggers();
@@ -48,7 +48,6 @@ public final class ArsenalModule {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             ActionServer.clear();
             DelayedHits.clear();
-            ThrownModule.clearLive();
         });
     }
 

@@ -3,6 +3,7 @@ package com.killclaude.run;
 import com.killclaude.combat.Move;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
+import com.killclaude.layout.FinalBoss;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
@@ -68,6 +69,18 @@ final class RunCommands {
         // Layer 3's two, each in its own arena.
         bosses.then(Commands.literal("finale_thermostat").executes(ctx -> start(ctx, "cold_storage", null, Run.FINALE + "rink/thaw/thermostat")));
         bosses.then(Commands.literal("finale_collector").executes(ctx -> start(ctx, "cache", null, Run.FINALE + "finders_keepers/sonar/collector")));
+        // Any world's last boss, with two of its branches done.
+        LiteralArgumentBuilder<CommandSourceStack> finals = Commands.literal("final");
+        // As if this world's last boss were beaten: the way out of it, and into the next one.
+        LiteralArgumentBuilder<CommandSourceStack> won = Commands.literal("won");
+        for (Layer layer : Layers.ALL) {
+            List<String> done = layer.branches().stream().map(Wings.Wing::id).toList();
+            String two = String.join("/", done.subList(Math.max(0, done.size() - 2), done.size()));
+            for (FinalBoss boss : layer.finals()) finals.then(Commands.literal(boss.id()).executes(ctx -> start(ctx, layer.maps().getFirst(), null, Run.FINALE + two + "/" + boss.id())));
+            LiteralArgumentBuilder<CommandSourceStack> from = Commands.literal(layer.id());
+            for (String next : Layers.after(layer.id())) from.then(Commands.literal(next).executes(ctx -> won(ctx, List.of(layer.id(), next))));
+            won.then(from);
+        }
         // From one stage of the ending to its end, as practice.
         LiteralArgumentBuilder<CommandSourceStack> ending = Commands.literal("ending");
         List<String> stages = Layers.ENDING.stream().map(Layer::id).toList();
@@ -82,6 +95,8 @@ final class RunCommands {
                 .then(temperatures)
                 .then(bosses)
                 .then(ending)
+                .then(finals)
+                .then(won)
                 .then(Commands.literal("again").executes(RunCommands::again))
                 .then(branches)
                 .then(Commands.literal("moves").executes(ctx -> {
@@ -117,6 +132,13 @@ final class RunCommands {
     private static int route(CommandContext<CommandSourceStack> ctx, List<String> layers, long seed) {
         CommandSourceStack source = ctx.getSource();
         Component problem = RunManager.startRoute(source.getServer(), here(source), layers, seed, null);
+        if (problem != null) source.sendFailure(problem);
+        return problem == null ? 1 : 0;
+    }
+
+    private static int won(CommandContext<CommandSourceStack> ctx, List<String> route) {
+        CommandSourceStack source = ctx.getSource();
+        Component problem = RunManager.startWon(source.getServer(), here(source), route, new Random().nextInt(1_000_000));
         if (problem != null) source.sendFailure(problem);
         return problem == null ? 1 : 0;
     }

@@ -5,6 +5,7 @@ import static com.killclaude.dev.TestKit.check;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.LootRolls;
+import com.killclaude.items.Passive;
 import com.killclaude.layout.Wings;
 import com.killclaude.meta.unlock.Catalogue;
 import com.killclaude.meta.unlock.Catalogue.Section;
@@ -75,7 +76,7 @@ public final class UnlockGameTests {
                 check(helper, new HashSet<>(slots).size() == n, n + " things share places on the " + wall + " wall");
                 for (Vec3 at : slots) {
                     Vec3 off = at.subtract(wall.middle);
-                    check(helper, Math.abs(off.x) + Math.abs(off.z) <= wall.wide / 2.0 && off.y >= 0 && off.y <= 2, n + " things hang past the " + wall + " wall");
+                    check(helper, Math.abs(off.x) + Math.abs(off.z) <= wall.wide / 2.0 + 1e-6 && off.y >= 0 && off.y <= 2, n + " things hang past the " + wall + " wall");
                 }
             }
         }
@@ -91,6 +92,7 @@ public final class UnlockGameTests {
         }
         Set<String> branches = new HashSet<>(Wings.all().stream().map(w -> "branch_" + w.id()).toList());
         Set<String> deeds = new HashSet<>(EnumSet.allOf(Deed.class).stream().map(Deed::id).toList());
+        Arrays.stream(Passive.values()).map(p -> "copies_" + p.id).forEach(deeds::add);
         Unlocks.all().forEach((item, goal) -> check(helper, deeds.contains(goal.deed()) || branches.contains(goal.deed()), item + " asks for " + goal.deed() + ", which nobody counts"));
         helper.succeed();
     }
@@ -102,7 +104,7 @@ public final class UnlockGameTests {
         Set<String> locked = locked(), seen = new HashSet<>();
         ItemPool.begin(locked);
         try {
-            for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.ACCESSORY, LootRolls.Kind.WEAPON}) {
+            for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON}) {
                 for (int i = 0; i < 6000; i++) {
                     ItemStack stack = LootRolls.one(null, kind, 1 + i % 3, i);
                     String id = WeaponLoot.idOf(stack);
@@ -151,12 +153,12 @@ public final class UnlockGameTests {
     public static void poolIsSavedWithTheRun(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
         try {
-            SavePart first = ItemPool.begin(Set.of("retry", "force_push"));
+            SavePart first = ItemPool.begin(Set.of("retry", "reply_all"));
             CompoundTag tag = first.carry(registries);
             check(helper, tag != null && tag.equals(first.save(registries)), "the next layer gets another pool");
             SavePart second = ItemPool.begin(Set.of("frost_wand"));
             second.load(tag, second.version(), registries);
-            check(helper, !ItemPool.allows("retry") && !ItemPool.allows("force_push") && ItemPool.allows("frost_wand"), "another pool after loading");
+            check(helper, !ItemPool.allows("retry") && !ItemPool.allows("reply_all") && ItemPool.allows("frost_wand"), "another pool after loading");
         } finally {
             ItemPool.end();
         }

@@ -173,6 +173,11 @@ public final class RunManager {
         return EXPECTED.contains(id);
     }
 
+    /** Whether a run has this player, or is being built for them. */
+    public static boolean takes(ServerPlayer player) {
+        return current != null && current.has(player) || preparing != null && preparing.players.contains(player.getUUID());
+    }
+
     public static boolean busy() {
         return current != null || preparing != null;
     }
@@ -470,7 +475,7 @@ public final class RunManager {
             // The hub says which slots there are; now the wings behind them are known.
             Site main = sites.get(p.choices.map());
             if (p.choices.dealt().isEmpty()) p.choices = p.choices.deal(p.choices.world().deal(main.slots, p.choices.seed()));
-            String wanted = p.boss == null || p.boss.startsWith(Run.FINALE) ? null : p.boss.startsWith(Run.BRANCH) ? p.boss.substring(Run.BRANCH.length()) : p.boss;
+            String wanted = p.boss == null || p.boss.startsWith(Run.FINALE) || p.boss.startsWith(Run.PLACE) ? null : p.boss.startsWith(Run.BRANCH) ? p.boss.substring(Run.BRANCH.length()) : p.boss;
             if (wanted != null && !p.choices.dealt().containsValue(wanted)) {
                 // In place of another, and behind its own door where it has one.
                 Map<String, String> dealt = new LinkedHashMap<>(p.choices.dealt());

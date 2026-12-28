@@ -33,8 +33,10 @@ final class ItemScripts {
         view(30, 25.0, Playground.STAND_Y, -50.0, 180, 0, false);
         press(buttons, "player/clear_inv", 10);
         press(buttons, "items/reset", 5); // Tokens left in the saved world by an earlier run
-        for (String id : new String[] {"passives", "accessories", "many", "healing", "patch", "update", "container", "pieces", "tokens"}) {
+        for (String id : new String[] {"common", "uncommon", "rare", "legendary", "many", "healing", "patch", "update", "container", "pieces", "tokens"}) {
             press(buttons, "items/" + id, 10);
+            // One of everything is more than a pack holds, and what comes next would lie on the ground.
+            if (id.equals("many")) press(buttons, "player/clear_inv", 10);
         }
         press(buttons, "rolls/chest", 10);
         press(buttons, "hookshot/take", 10);
@@ -74,6 +76,15 @@ final class ItemScripts {
         press(buttons, "items/sorted", 10);
         then(5, player -> openInventory = 1);
         then(40, player -> openInventory = 3);
+        then(40, player -> openInventory = 2);
+        then(40, player -> openInventory = 4);
+        then(40, player -> openInventory = 5);
+        then(40, player -> openInventory = 0);
+        press(buttons, "hud/pause", 40);
+        then(5, player -> openInventory = 6);
+        press(buttons, "hud/party", 40);
+        then(5, player -> openInventory = 6);
+        press(buttons, "hud/clear", 5);
         // Swap Space, and its row filled.
         then(40, player -> {
             openInventory = 1;
@@ -98,7 +109,7 @@ final class ItemScripts {
         press(buttons, "player/fight", 5);
         press(buttons, "player/clear_inv", 5);
         press(buttons, "sets/blade", 10);
-        for (String id : new String[] {"passives", "passives", "accessories", "healing", "tokens"}) press(buttons, "items/" + id, 5);
+        for (String id : new String[] {"common", "common", "uncommon", "healing", "tokens"}) press(buttons, "items/" + id, 5);
         press(buttons, "moves/all", 5);
         press(buttons, "hud/clear", 5);
         press(buttons, "hud/difficulty", 40);
@@ -145,7 +156,7 @@ final class ItemScripts {
     }
 
     /**
-     * The weapon loot console and the Reroll Shrine beside it, then Token Stream in the player's hand:
+     * The weapon loot console and the weapon shrine beside it, then Token Stream in the player's hand:
      * held, firing, reloading, and seen from the front.
      */
     static void weapons(Map<String, PlacedButton> buttons) {
@@ -153,23 +164,30 @@ final class ItemScripts {
         press(buttons, "player/clear_inv", 5);
         view(60, 37.0, y, -50.0, 180, 0, false);
         for (String id : new String[] {"tier1", "tier2", "tier3"}) press(buttons, "rolls/" + id, 20);
-        press(buttons, "items/tokens", 5); // the shrine costs Tokens
-        view(40, Yards.SHRINE_SPOT.getX() + 0.5, y, Yards.SHRINE_SPOT.getZ() - 2.0, 0, 30, false);
+        // On the third layer, so that there is something to update.
+        press(buttons, "weapon_shrine/layer3", 5);
+        press(buttons, "weapon_shrine/blade", 60);
+        then(50, player -> com.killclaude.combat.loot.WeaponLootModule.UPDATE_PLATE.get().click(player, Yards.SHRINE_UPDATE));
+        then(30, player -> {
+            ItemStack now = player.getMainHandItem();
+            if (com.killclaude.combat.loot.WeaponVersions.of(now) == 3) KillClaude.LOGGER.info("[selftest] PASS update: {}", now.getHoverName().getString());
+            else KillClaude.LOGGER.error("[selftest] FAIL update: the hand holds {}", now);
+        });
+        press(buttons, "weapon_shrine/layer1", 30);
         ItemStack[] offered = {null};
-        // The loot above is random; the shrine only takes guns.
+        // The loot above is random; the gamble wants a weapon.
         then(5, player -> player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("hot_path")));
         then(30, player -> {
             offered[0] = player.getMainHandItem().copy();
-            player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(
-                    Vec3.atCenterOf(Yards.SHRINE_SPOT), Direction.NORTH, Yards.SHRINE_SPOT, false));
+            com.killclaude.combat.loot.WeaponLootModule.GAMBLE_PLATE.get().click(player, Yards.SHRINE_GAMBLE);
         });
-        then(50, player -> {
+        then(60, player -> {
             if (player.getMainHandItem().isEmpty()) KillClaude.LOGGER.info("[selftest] PASS shrine: it took {}", offered[0].getHoverName().getString());
             else KillClaude.LOGGER.error("[selftest] FAIL shrine: the gun is still in hand");
         });
-        then(20, player -> {
+        then(40, player -> {
             ItemStack now = player.getMainHandItem();
-            if (GunKit.isGun(now) && !ItemStack.isSameItemSameComponents(now, offered[0])) {
+            if (com.killclaude.combat.loot.WeaponLoot.isWeapon(now) && !ItemStack.isSameItemSameComponents(now, offered[0])) {
                 KillClaude.LOGGER.info("[selftest] PASS shrine: it gave back {}", now.getHoverName().getString());
             } else KillClaude.LOGGER.error("[selftest] FAIL shrine: the hand holds {}", now);
         });
@@ -185,9 +203,9 @@ final class ItemScripts {
         for (int i = 0; i < 10; i++) then(2, player -> ArtificeBridge.fireForTest(player, player.getLookAngle()));
         then(30, player -> {});
         then(5, player -> frontCamera = false);
-        // The rest of the pool: each held, then a moment after a shot, then from the front.
-        for (GunBuilds.GunBuild build : GunBuilds.pool()) {
-            if (build.id().equals("token_stream")) continue;
+        // The others with a modifier of ours: each held, then a moment after a shot, then from the front.
+        for (GunBuilds.GunBuild build : GunBuilds.all()) {
+            if (build.id().equals("token_stream") || build.modifiers().stream().noneMatch(id -> id.getNamespace().equals(KillClaude.MODID))) continue;
             then(5, player -> player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(build)));
             then(30, player -> KillClaude.LOGGER.info("[selftest] holding {}", build.id()));
             then(3, player -> ArtificeBridge.fireForTest(player, player.getLookAngle()));

@@ -1,4 +1,4 @@
-"""Draws the item icons of the items module (docs/m2b/items.md) and the Hookshot's crosshair marks.
+"""Draws the item icons of the items module (docs/m2b/items.md).
 
 16x16 pixel art in the vanilla item manner: dark outline, one light source from the top left. Run from
 the repo root; needs Pillow. Edit the grids here and re-run, never the PNGs. Item models are written too.
@@ -46,13 +46,6 @@ def item(name, rows, parent="minecraft:item/generated"):
     model = {"parent": parent, "textures": {"layer0": f"killclaude:item/{name}"}}
     (ASSETS / f"models/item/{name}.json").write_text(json.dumps(model, indent=2) + "\n")
 
-
-# The Blade: a broad dark blade with one bright cutting edge and a clay grip. Nothing like a diamond sword.
-item("blade", [
-    "...........kkkk.", "..........ksSSTk", ".........ksSStTk", "........ksSStTk.",
-    ".......ksSStTk..", "......ksSStTk...", ".....ksSStTk....", "....ksSStTk.....",
-    "...ksSStTk......", "...kSSstTk......", ".kkkyskTk.......", ".kyyyykk........",
-    "..kkyyk.........", ".kakkyk.........", "kaqk.kk.........", "kkk............."], "minecraft:item/handheld")
 
 # Healing: a canister with a window, a sticking plaster, and an arrow up.
 HOTFIX = ["................", ".....kkk", ".....kaA", "....kkkk", "...kwwww", "..kwWWWW", "..kwkkkk", "..kwktTT",
@@ -179,12 +172,8 @@ item("swap_space", [  # a pocket with two arrows that change places
     "................", ".kkkkkkkkkkkkkk.", ".kbbbbbbbbbbbBk.", ".kbkkkkkkkkkkBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.",
     ".kbbbbbbbttbbBk.", ".kbttttttTttbBk.", ".kbbbbbbbttbbBk.", ".kbbbaabbbbbbBk.", ".kbaaAaaaaaabBk.", ".kbbbaabbbbbbBk.",
     ".kbbbbbbbbbbbBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.", "................"])
-item("ensemble", [  # three weapons under one conductor's arc
-    ".....kkkkkk.....", "...kkYYYYYYkk...", "..kYYyyyyyyYYk..", ".kYykkkkkkkkyYk.", ".kykk..kk..kkyk.", "kyk...ktTk...kyk",
-    "kk....ktTk....kk", ".kk...kddk...kk.", "kGgk..kbBk..kgGk", ".kGgk.kbBk.kgGk.", "..kGgkkbBkkgGk..", "...kGgkbBkgGk...",
-    "....kbkbBkbk....", "....kbBkkBbk....", ".....kk..kk.....", "................"])
 
-# Accessories.
+# What keeps you alive.
 item("checksum_ring", [
     "................", "......kk", ".....kCC", ".....kcc", "......kn", "....kkGG", "...kGGkk", "..kGgk..",
     "..kGk...", "..kGk...", "..kgk...", "..kggk..", "...kgskk", "....kkss", "......kk", "................"])
@@ -250,6 +239,31 @@ item("orphan_process", [  # three bolts that fly out of an empty chair of light
     ".......kk.......", "......kTTk......", "......kttk......", ".......tt.......", ".......dt.......", ".......d........", ".......kk.......", "......kvvk......",
     ".....kvVVvk.....", ".....kvVVvk.....", "..d...kvvk...d..", ".ttd...kk...dtt.", "kttd........dttk", "kTTk........kTTk", ".kkk........kkk.", "................"])
 
+# The two bands (docs/COMBAT_AND_ITEMS.md §3a): one ring in gold with a fire on it, one in steel with ice.
+item("warm_boot_band", [
+    ".......k", "......ka", ".....kaA", "....kaAY", "....kaAY", "....kkaA", "...kyykk", "..kyYkkk",
+    "..kyk...", ".kyYk...", ".kyyk...", ".kyyk...", "..kyyk..", "..kkyykk", "....kkoo", "......kk"])
+item("cold_boot_band", [
+    ".......k", "......kw", ".....kwC", "....kwCc", "....kCcc", "....kkcn", "...kGGkk", "..kGwkkk",
+    "..kGk...", ".kGwk...", ".kGgk...", ".kggk...", "..kggk..", "..kkggkk", "....kkss", "......kk"])
+
+# Legendaries that make a smaller item more (§3c).
+item("fan_out", [  # one goes in, three fly out
+    ".......k", "kkkk..kT", "kTTtk.kT", "kTttk.kt", "kttkk.kt", "kkktdkkt", "...kddkt", "....kddd",
+    ".....kdd", "......kd", ".....kka", "....kaaA", "....kaaa", "....kqqa", ".....kkk", "........"])
+item("broadcast_storm", [  # a coil that strikes to all sides
+    "..T.....", "...Tkkkk", "...kkGGG", ".TTkGgww", "...kkggg", "..T.kkkk", ".T...kaA", ".....kqq",
+    ".....kaA", ".....kqq", ".....kaA", ".....kqq", "...kkkkk", "..kgGGGG", "..ksssss", "..kkkkkk"])
+item("blast_radius", [  # a bomb in the middle of what it does
+    "...y...y", ".y..y.yy", "..yyyyYY", ".yyYYaaa", "..yYaakk", "y.yaakss", ".yyaksSS", "yyYakSSS",
+    "yyYakSSS", ".yyakSSS", "y.yaakSS", "..yYaakk", ".yyYYaaa", "..yyyyYY", ".y..y.yy", "...y...y"])
+item("critical_path", [  # steps that lead to the one that counts
+    "..........kkkkk.", ".........krrrrrk", ".........krwwwrk", ".........krwRwrk", ".........krwwwrk", ".........krrrrrk", "....kkk..tkkkkk.", "...kGGGkttk.....",
+    "...kGtGttk......", "...kGGGkk.......", "...tkkk.........", "..ttk...........", "kkttk...........", "kGGGk...........", "kGgGk...........", "kkkkk..........."])
+item("cherry_pick", [  # the two best ones
+    "........kkkkk...", ".......keelllk..", "......kekklllk..", ".....kek.kekk...", "....kek..kek....", "....kek...kek...", "...kek....kek...", "..kkkkk..kkkkk..",
+    ".krrrrrkkrrrrrk.", "krRwrrrkrRwrrrrk", "krRrrrrkrRrrrrrk", "krrrrrmkrrrrrrmk", "krrrrmmkrrrrrmmk", ".krmmmkkkrmmmmk.", "..kkkk...kkkkk..", "................"])
+
 # What the worlds' own shops sell and nobody else (docs/LOCALS.md §4).
 item("pretraining", [  # a seedling in a terracotta pot, reading
     "................", "...kk.....kk....", "..kLlk...kllk...", "..kllLk.klLlk...", "...klllkllek....", "....kkkekkk.....", "......kek.......", "......kek.......",
@@ -263,34 +277,3 @@ item("frozen_weights", [  # a dumbbell in a block of ice
 item("token_limit", [  # a jar of coins, full to the line
     "....kkkkkkkk....", "....kbbbbbBk....", "....kkkkkkkk....", "...kwC....Cwk...", "..kwC......Ck...", "..krrrrrrrrrk...", "..kCYyoYyoYck...", "..kCyyoyyoyck...",
     "..kCoYyoYyock...", "..kCoyyoyyock...", "..kCYyoYyoYck...", "..kCyyoyyoyck...", "..kCoYyoYyock...", "...kCyyoyyck....", "....kkkkkkk.....", "................"])
-
-# The Hookshot's marks (items/client/HookReticle), each with a dark edge so it reads on white walls.
-def mark(name, main, light, inner):
-    """Four corner brackets, 21 px, and a sign in the middle."""
-    img = Image.new("RGBA", (21, 21), (0, 0, 0, 0))
-    lit = {}
-    for i in range(6):
-        for x, y in ((i, 0), (0, i), (i, 1) if i else (1, 1), (1, i)):
-            for fx, fy in ((x, y), (18 - x, y), (x, 18 - y), (18 - x, 18 - y)):
-                lit[fx + 1, fy + 1] = light if 0 in (x, y) else main
-    for x, y in inner:
-        lit[x, y] = light
-    for x, y in lit:
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                if (x + dx, y + dy) not in lit:
-                    img.putpixel((x + dx, y + dy), P["k"] + (190,))
-    for at, c in lit.items():
-        img.putpixel(at, c + (255,))
-    path = ASSETS / f"textures/gui/sprites/hud/{name}.png"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(path)
-
-
-centre = [(10, 10), (9, 10), (11, 10), (10, 9), (10, 11)]
-mark("hook_go", P["t"], P["T"], centre)
-# Arrows pointing in: this one comes to you.
-mark("hook_fetch", P["a"], P["A"], [(10 + s * d, 10 + o) for s in (1, -1) for d, w in ((3, 0), (4, 1), (5, 2)) for o in range(-w, w + 1)])
-mark("hook_far", P["s"], P["g"], [(10 + d, 10 + s * d) for d in range(-2, 3) for s in (1, -1)])
-draw(ASSETS / "textures/gui/sprites/hud/hook_dot.png", [
-    "...k...", "..ktk..", ".ktTtk.", "ktTwTtk", ".ktTtk.", "..ktk..", "...k..."])

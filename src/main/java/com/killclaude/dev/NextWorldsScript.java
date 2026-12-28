@@ -7,7 +7,6 @@ import static com.killclaude.dev.PlaygroundSelfTest.view;
 
 import com.killclaude.KcIds;
 import com.killclaude.playground.BoardLayout.PlacedButton;
-import com.killclaude.rooms.content.branches.finders_keepers.FindersKeepers;
 import com.killclaude.rooms.content.branches.rink.RinkTuning;
 import com.killclaude.rooms.content.cache.Cache;
 import com.killclaude.rooms.content.cold_storage.ColdStorage;
@@ -20,7 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** The boards of the worlds no run leads to yet, for {@link PlaygroundSelfTest}: into each place, does the ground hold, and back with the green button. */
+/** Walking the worlds of layer 3 from their boards, for {@link PlaygroundSelfTest}: into each place, does the ground hold, and back with the green button. */
 final class NextWorldsScript {
     private NextWorldsScript() {}
 
@@ -31,13 +30,6 @@ final class NextWorldsScript {
         for (String place : new String[] {"both", "hire", "practice"}) there(buttons, "rink/" + place, RinkTuning.ORIGIN, null, new BlockPos(-6, 1, 20));
         before(buttons, "cache_tide/high");
         for (String level : new String[] {"high", "low", "toggle", "reset"}) press(buttons, "cache_tide/" + level, 200);
-        before(buttons, "finders_keepers/fk_door");
-        press(buttons, "finders_keepers/fk_door", 5);
-        then(400, p -> {});
-        then(5, p -> check("in Finders Keepers", p.level().dimension() == KcIds.RUN && RunManager.busy() && p.isAlive(), "at " + p.position().subtract(Vec3.atLowerCornerOf(FindersKeepers.ORIGIN))));
-        then(5, p -> RunManager.quit());
-        then(200, p -> {});
-        then(5, p -> check("back from Finders Keepers", Playground.isPlayground(p.level()), "in " + p.level().dimension().location()));
     }
 
     /** Far from the board its command block sleeps. */

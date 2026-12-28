@@ -37,7 +37,7 @@ It adds echo, and muffles what is behind a wall. Checked 2026-12-27:
 | Waves | No song for a small fight. A pulse made of built-in sounds that thickens with the Pacer's intensity, and stops on the last kill |
 | **Boss, finale** | A track, always. It starts with the entrance, and each round changes something you hear. It ends on the last hit, not on a fade |
 | After a win | A short quiet, then the calm track comes back |
-| Taken-over layer | The tracks you know, wrong: slower, or cut off. (Both can be done with pitch and by stopping it) |
+| The ending | A song for each part of the road and of the last fight. At first one you know, wrong: too slow |
 | Out, watching the others | It thins out. No jingle |
 
 - **Candidates** are chosen by listening. A cloud session can't hear, so it offers james **two or three per moment in the playground**, each with a button, and they pick.
@@ -51,7 +51,7 @@ It adds echo, and muffles what is behind a wall. Checked 2026-12-27:
 
 ### 3a. What is built, and Claude's picks
 
-Everything above except the taken-over layer. **The songs are Claude's proposals until james has heard them** (Proposed): board **MUSIC** in the playground.
+Everything above. **The songs are Claude's proposals until james has heard them** (Proposed): board **MUSIC** in the playground.
 
 **The idea:** C418 is home, so the menu, the hub and the playground are his. Every world gets somebody else for its calm tracks, so that you hear you are away. Bosses are records.
 
@@ -68,18 +68,48 @@ Everything above except the taken-over layer. **The songs are Claude's proposals
 | Firework bosses | *Strad* | *Pigstep*, *Mall* |
 | The Tutorial | *Creator* | *Precipice*, *Pigstep* |
 
-**The Sandbox,** a first list to pick from (S6). Its bosses don't exist yet, so these go by branch, and the jukebox shows none of them until runs go there: `open` in `Tracks`.
+**The Sandbox,** by Aaron Cherof:
 
 | Where | Plays | To choose from |
 |---|---|---|
-| Exploring | *Crescent Dunes*, *Echo in the Wind*, *A Familiar Room*, *Bromeliad* (Aaron Cherof) | The four by Lena Raine above, if The Terraces doesn't take them |
-| The Hourglass | *Far* | *Stal* |
-| The Toy Boat | *Mellohi* | *Mall* |
-| High Noon | *Relic* | *Blocks* |
-| The Toy Chest | *Creator (Music Box)* | *Cat* |
-| Garbage Collection | *Strad* | *Chirp* |
-| Pull Request | *Pigstep* | *otherside* |
-| Finale | *Precipice* | *Creator* |
+| Exploring | *Crescent Dunes*, *Echo in the Wind*, *A Familiar Room*, *Bromeliad* (Aaron Cherof) | *Stand Tall*, *Left to Bloom*, *One More Day*, *Wending* (Lena Raine) |
+| Egg Timer | *Far* | *Stal* |
+| Skipper | *Mellohi* | *Mall* |
+| Brain Freeze | *Relic* | *Blocks* |
+| Jack | *Creator (Music Box)* | *Cat* |
+| Sweeper | *Strad* | *Chirp* |
+| Stacker | *Pigstep* | *otherside* |
+| Castle King | *Precipice* | *Creator* |
+
+**Layer 3.** Cold Storage is Lena Raine's. The Cache has the three songs C418 wrote for Minecraft's sea. The records run out here, so most bosses get a loud game song.
+
+| Where | Plays | To choose from |
+|---|---|---|
+| Cold Storage, exploring | *Infinite Amethyst*, *Stand Tall*, *One More Day*, *Wending* | *Aerie*, *Ancestry*, *Left to Bloom* |
+| Skater | *Puzzlebox* | *Creator (Music Box)* |
+| Goalkeeper | *pokopoko* | *otherside* |
+| Boiler | *Firebugs* | *So Below* |
+| Thermostat | *Rubedo* | *Labyrinthine* |
+| The Cache, exploring | *Axolotl*, *Dragon Fish*, *Shuniji* | *Aerie*, *Ancestry*, *Infinite Amethyst* |
+| Siphon | *Labyrinthine* | *Mellohi* |
+| Magpie | *So Below* | *Cat* |
+| Angler | *Deeper* | *Eld Unknown* |
+| Collector | *Chrysopoeia*, which means making gold | *Eld Unknown* |
+
+**The ending** has a song for each part. Home comes back wrong at first, played too slowly, and right at the end.
+
+| Part | Plays | To choose from |
+|---|---|---|
+| The road, two versions at once | *Sweden*, too slow | *Ancestry* |
+| The road falls away | *Labyrinthine* | *otherside* |
+| In the machines | *Precipice* | *Stal* |
+| The shore, and the way down after the win | *Sweden*, as in the hub | |
+| "Claude" at the table | *Cat*, too slow | *Mellohi* |
+| MechaGrok | *Pigstep* | *Eld Unknown* |
+| The tower | *Endless* | *otherside* |
+| "Are you sure?" | The music breaks off | |
+
+A boss whose branch has no song yet gets one of three spare ones, and a game test says which line is missing. The jukebox doesn't have the ending's songs.
 
 - **Quiet:** in a run the first song comes after about 25 seconds, then two to four minutes of nothing between songs. In the hub three to six minutes. Whoever comes into an area while a song plays waits for the next one.
 - **A small fight** holds the calm song's breath: it fades, pauses, and goes on from the same note. Under the fight are four of the note block's drums, in five steps from a heartbeat to a full beat.
@@ -87,6 +117,7 @@ Everything above except the taken-over layer. **The songs are Claude's proposals
 - **Loudness** is evened out in `sounds.json`: the files were measured, calm songs brought to about -28 dB on average and bosses to -19. Nobody has listened to it yet.
 - **The jukebox** is in Claude's house, and on the MUSIC plot. A song plays once, then the hub is quiet. Friends who come in later hear it from the start.
 - **In code** (package `sound`): `Tracks` is the one list, for the music and the jukebox. `Conductor` decides on the server what each player should hear, `Quiet` is the clock of the calm songs, and `client/GameMusic` makes it sound. A new world is one entry in `Tracks`; a new song also needs a line in `sounds.json` and one in `lang/en_us/music.json`. A game test finds what is missing.
+- **A part of the way with a song of its own,** as in the ending, asks for it: `Conductor.cue(run, moment, focus)`. It comes before all other music until the next cue or the end of the run.
 - **When james has picked,** the choice goes first in `Tracks` and the others are deleted.
 
 ## 4. One direction for all sounds
@@ -98,11 +129,22 @@ Everything above except the taken-over layer. **The songs are Claude's proposals
 | **UI** | Short, dry, soft clicks and one warm chime | Quiet, never twice in 0.1 s. The star's pulse makes no sound |
 | **Loot** | Chime by tier: the same little motif, one note longer for each tier | You know a Rare with your eyes shut |
 | **Weapons and spells** | One body for each class, and its own top note | The hit is louder than the shot. The fifth in a row must not tire |
-| **Enemies** | A voice for each, a warning, a death | **The telegraph has its own sound, the same for the same kind of attack.** It is the loudest thing in a fight |
+| **Enemies** | A voice by what it is made of (`enemy/EnemyVoice`), a warning, a death. Under every death the same click: it switches off | **The telegraph has its own sound, the same for the same kind of attack.** It is the loudest thing in a fight |
 | **Bosses** | Entrance, round won, freed | Freed is Claude's side: wood and bells |
 | **World** | Water, wind, machines at their place | The quiet between tracks belongs to it |
 
 **What is loudest,** in this order: telegraph, damage to you, a friend down, your hit, your shot, enemies, loot, UI, music. With many of one kind at once, only the nearest few play.
+
+## 4a. The place itself
+
+**Decided** (james, 2026-12-28): ambient sounds for waterfalls, streams and the like in the layers, "but keep sound focused in branches and when in combat in the main layer worlds same with dynamic music". The rest is Claude's call. Nobody has listened to it yet: board **WATER AND AIR**.
+
+- **Water is found, not placed.** The client looks at the blocks round the player, a little each tick: falling water is a waterfall, a long narrow surface is a stream, a wide one has a shore. So a new level needs nothing, and it stays right when a tide rises
+  or a pool freezes. At most three falls, two streams and one shore sound at once. A big fall is louder and deeper, and carries 40 blocks.
+- **Air:** every world has one quiet loop and a few things that come now and then (`sound/Air`). The Terraces: light wind, birds. The Sandbox: dry gusts, a creaking toy. Cold Storage: the loudest wind, cracking ice, the ship. The Cache: drips, bubbles, a whale far away.
+  The road: hollow. The hub: birds, or the hollow wind before Claude is saved. It goes by the level's biome, and is almost gone indoors. A sealed branch without sky has none.
+- **Focus.** Exploring you hear all of it. In a branch half of the water and a quarter of the air is left. In a fight nearly nothing: it goes in half a second and takes about six to come back. The music does its part already: calm songs fade out in a branch, and pause in a small fight.
+- **The Ambient/Environment slider rules it.** It has no subtitles, because they would never leave the screen.
 
 ## 5. For the live director
 
@@ -127,9 +169,10 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 - **Sounds have names of ours.** Today about 270 places call a Minecraft sound directly, so nobody can tune them together. Instead: `killclaude:weapon.blade.swing`, `enemy.scraper.telegraph`, `ui.tab`,
   `director.card`. `sounds.json` says which Minecraft sounds each is made of, how loud and how high.
 - **So this thread changes how things sound without touching anyone's code.** The helper is `sound/KcSounds`: one line there, an entry in `sounds.json` that points at a Minecraft sound that is roughly right, and a subtitle
-  `killclaude.subtitle.<name>`. Done; the sound thread makes it good. So far only the jukebox's two are in it. The full list of names is S2.
+  `killclaude.subtitle.<name>`. Done; the sound thread makes it good. So far the jukebox, the enemies' voices, the warnings and a boss's entrance and rescue are in it. The full list of names is S2.
 - Old calls are moved over one package at a time, agreed with the thread that owns it.
 - Every name has a subtitle in `src/main/lang/en_us/`. Players who can't hear get the telegraphs too.
+- **Warnings by kind** for new attacks: `KcSounds.WARN_SLAM` (it comes down), `WARN_LINE`, `WARN_THROW`, `WARN_BLAST`. Three layer 3 bosses use them. The others still call the Minecraft sound directly, often the same one.
 - Our own recordings: none for now. If a sound can't be built from Minecraft's, say so and ask james.
 
 ## 7. Jobs
@@ -140,7 +183,7 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 | S3 | The picks: built, §3a | james's ears | james has picked the tracks |
 | S4 | Passes: telegraphs and enemies first, then weapons and spells, loot and chests, UI | S2; each when that thread's lot is in | james has heard each lot in the playground |
 | S5 | The director's moments | S2, harness D3 | §5, each told apart |
-| S6 | The Sandbox's tracks: a first list is in, §3a. Its places' sounds | The layer stands together | james has picked, and every branch id in `Tracks` is the real one |
+| S6 | Every world's tracks and air: built, §3a and §4a | james's ears | james has picked, and says the places are neither loud nor empty |
 
 **Playground:** a sound board with a button for every name by family, one for every piece of music, "a fight's worth at once", and before and after for each pass.
 

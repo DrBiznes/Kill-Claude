@@ -9,6 +9,8 @@ import com.killclaude.ai.model.Setup;
 import com.killclaude.client.map.Minimap;
 import com.killclaude.client.menu.ClaudeScreen;
 import com.killclaude.credits.client.CreditsScreen;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
 import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.lobby.client.LobbyClient;
@@ -46,6 +48,7 @@ import com.killclaude.world.hub.host.HubClaude;
 import com.killclaude.world.hub.keepsakes.Bestiary;
 import com.killclaude.world.hub.keepsakes.Examples;
 import com.killclaude.world.hub.keepsakes.RunLog;
+import com.killclaude.world.hub.opening.Lesson;
 import com.killclaude.world.hub.opening.Seen;
 import com.killclaude.world.hub.opening.Stop;
 import com.killclaude.world.hub.opening.client.LetterScreen;
@@ -58,17 +61,22 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -90,7 +98,7 @@ public final class HubSelfTest {
     private static final int TIMEOUT = 20 * 240;
     private static final double EYE = 1.62;
     /** Who is counted. Others come and go with the places they belong to. */
-    private static final Set<String> RESIDENTS = Set.of("host", "gardener", "baker", "librarian", "stargazer", "blade", "revolver", "wand", "chakram");
+    private static final Set<String> RESIDENTS = Set.of("host", "gardener", "baker", "librarian", "stargazer", "blade", "revolver", "wand");
 
     private record Step(String name, BooleanSupplier until, int settle, Runnable then) {}
 
@@ -124,6 +132,12 @@ public final class HubSelfTest {
 
     private static void throughTheLobby() {
         step("start", () -> LobbyClient.waiting() && Minecraft.getInstance().screen != null, 40, () -> press("killclaude.lobby.button.play"));
+        // The way in (docs/CAMERA.md §4).
+        step("the way in", LobbyClient::filming, 2, () -> {});
+        for (int i = 1; i <= 9; i++) {
+            int number = i;
+            step("the way in " + i, () -> true, 5, () -> shot("way_in_" + number));
+        }
         step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
     }
 
@@ -139,7 +153,7 @@ public final class HubSelfTest {
         });
         HubLayout at = HubLayout.LAND;
         overTheMiddle(at);
-        people(at.dimension(false), 7);
+        people(at.dimension(false), 6);
         server("back to the landing", player -> {
             player.setGameMode(GameType.ADVENTURE);
             check(Home.toHub(player), "could not go back to the arrival");
@@ -211,7 +225,7 @@ public final class HubSelfTest {
         step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(true), 45, () -> shot("welcome"));
         step("the credits", () -> mc.screen instanceof CreditsScreen, 5, () -> mc.screen.onClose());
         overTheMiddle(at);
-        people(at.dimension(true), 9);
+        people(at.dimension(true), 8);
         portraits(at);
     }
 
@@ -235,7 +249,7 @@ public final class HubSelfTest {
         });
         server("the win counts", player -> check(Home.claudeSaved(player.server), "the save has forgotten its win"));
         overTheMiddle(at);
-        people(at.dimension(true), 9);
+        people(at.dimension(true), 8);
         server("back to the landing", player -> {
             player.setGameMode(GameType.ADVENTURE);
             check(Home.toHub(player), "could not go back to the arrival");
@@ -258,8 +272,9 @@ public final class HubSelfTest {
         List<String> heard = new java.util.ArrayList<>();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientChatReceivedEvent event) -> {
             if (event.getMessage().getContents() instanceof TranslatableContents said && said.getArgs().length > 0
-                    && said.getArgs()[0] instanceof net.minecraft.network.chat.Component line && line.getContents() instanceof TranslatableContents t && t.getKey().startsWith(Stop.BASE)) {
+                    && said.getArgs()[said.getArgs().length - 1] instanceof net.minecraft.network.chat.Component line && line.getContents() instanceof TranslatableContents t && t.getKey().startsWith(Stop.BASE)) {
                 heard.add(t.getKey());
+                check(event.getMessage().getString().contains(line.getString()), "the chat shows " + event.getMessage().getString());
                 KillClaude.LOGGER.info("[hubTest] he says {}", event.getMessage().getString());
             }
         });
@@ -286,6 +301,7 @@ public final class HubSelfTest {
         step("the sign", () -> heard.contains("killclaude.opening.sign.1"), 20, () -> shot("opening_sign"));
         along(at, 0.5, 60, 0.5, 44, 0.5, 26);
         step("the yard", () -> heard.contains("killclaude.opening.yard.1"), 20, () -> shot("opening_yard"));
+        lesson();
         along(at, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -49);
         step("the tables", () -> heard.contains("killclaude.opening.tables.1"), 20, () -> shot("opening_tables"));
         along(at, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
@@ -296,11 +312,77 @@ public final class HubSelfTest {
             check(hosts == 1, "he is there " + hosts + " times");
             check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the run did not start");
         });
+        step("he looks round in it", () -> heard.contains("killclaude.opening.terraces.1"), 5, () -> {});
+        server("he has come along", player -> {
+            check(player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 0, "the practice item came into the run");
+            var claude = com.killclaude.follower.WalkingClaude.of(RunManager.current());
+            check(claude != null && claude.body() != null && claude.body().talking(), "he isn't there to say it");
+            if (claude != null && claude.body() != null) aim(player, player.getEyePosition(), claude.body().getEyePosition());
+        });
+        step("he says it to me", () -> heard.contains("killclaude.opening.terraces.2"), 15, () -> shot("opening_along"));
         step("in the first world", () -> MyProfile.get(Seen.PART).arrived(), 5, () -> {
             check(heard.contains("killclaude.opening.terraces.1") && heard.contains("killclaude.opening.terraces.2"), "he said nothing in the first world");
             check(heard.size() == java.util.Set.copyOf(heard).size(), "he said something twice: " + heard);
             shot("opening_terraces");
         });
+    }
+
+    /** What Claude packed, and the three steps with the mouse. */
+    private static void lesson() {
+        Minecraft mc = Minecraft.getInstance();
+        step("his gift", () -> mc.player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 1 && mc.player.getInventory().countItem(Items.COOKIE) == 1, 20,
+                () -> mc.setScreen(new InventoryScreen(mc.player)));
+        step("the inventory", () -> mc.screen instanceof InventoryScreen, 20, () -> {
+            shot("lesson_start");
+            over(ItemModule.item(Passive.LOW_LATENCY));
+        });
+        step("read it", () -> true, 10, () -> {
+            shot("lesson_read");
+            click(1);
+        });
+        step("marked", () -> true, 10, () -> {
+            shot("lesson_marked");
+            click(1);
+        });
+        step("gone", () -> mc.player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 0, 10, () -> {
+            shot("lesson_gone");
+            over(Items.COOKIE);
+        });
+        step("take the cookie", () -> true, 5, () -> click(0));
+        step("carry it out", () -> true, 5, () -> {
+            point(mc.getWindow().getGuiScaledWidth() / 2.0, 40);
+            click(0);
+        });
+        step("all of it", () -> MyProfile.get(Lesson.PART) == Lesson.ALL && mc.player.getInventory().countItem(Items.COOKIE) == 0, 10, () -> {
+            shot("lesson_done");
+            mc.setScreen(null);
+        });
+    }
+
+    private static double mouseX, mouseY;
+
+    private static void over(Item item) {
+        for (Slot slot : ((InventoryScreen) Minecraft.getInstance().screen).getMenu().slots) if (slot.getItem().is(item)) point(slot.x + 8, slot.y + 8);
+    }
+
+    /** What the window reports when the mouse moves. Without a display to focus, moving the real one tells nobody. */
+    private static void point(double x, double y) {
+        Minecraft mc = Minecraft.getInstance();
+        mouseX = x;
+        mouseY = y;
+        try {
+            var moved = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            moved.setAccessible(true);
+            moved.invoke(mc.mouseHandler, mc.getWindow().getWindow(), x * mc.getWindow().getGuiScale(), y * mc.getWindow().getGuiScale());
+        } catch (ReflectiveOperationException e) {
+            check(false, "could not move the mouse: " + e);
+        }
+    }
+
+    private static void click(int button) {
+        var screen = Minecraft.getInstance().screen;
+        screen.mouseClicked(mouseX, mouseY, button);
+        screen.mouseReleased(mouseX, mouseY, button);
     }
 
     /** From where everybody's ground is awake. People only turn up where a player is near. */
@@ -344,8 +426,12 @@ public final class HubSelfTest {
             mc.player.setXRot(-20);
         });
         step("the gate lights up", () -> GateClient.now().phase() != GatePayload.Phase.QUIET, 30, () -> shot(picture + "_lit"));
-        step("the gate takes me", () -> GateClient.now().phase() == GatePayload.Phase.LEAVING, 14, () -> shot(picture + "_leaving"));
-        step("nearly shut", () -> true, 20, () -> shot(picture + "_shut"));
+        step("the gate takes me", () -> GateClient.now().phase() == GatePayload.Phase.LEAVING, 6, () -> {});
+        // The film into the gate (docs/CAMERA.md §4).
+        for (int i = 1; i <= 9; i++) {
+            int number = i;
+            step("into the gate " + i, () -> true, 6, () -> shot(picture + "_film_" + number));
+        }
         step("the other side", () -> mc.level != null && mc.level.dimension() == KcIds.RUN, 1, () -> {});
         step("through", HubSelfTest::inWorld, 3, () -> shot(picture + "_through"));
         step("open", HubSelfTest::inWorld, 12, () -> shot(picture + "_opening"));
@@ -410,6 +496,21 @@ public final class HubSelfTest {
         int rack = 2;
         Vec3 stand = TrainingGround.before(rack);
         walk(stand);
+        BlockPos on = at.world(HubRange.ON);
+        walk(new Vec3(on.getX() + 2.5, stand.y, on.getZ() - 0.5));
+        for (int turn = 0; turn < 3; turn++) {
+            int page = turn;
+            step("the racks " + turn, HubSelfTest::inWorld, 25, () -> {
+                mc.player.setYRot(110);
+                mc.player.setXRot(5);
+            });
+            step("seen", HubSelfTest::inWorld, 25, () -> {
+                shot("walk_racks_" + page);
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(on), net.minecraft.core.Direction.EAST, on, false));
+            });
+        }
+        server("round to the first again", player -> check(TrainingGround.pages(player.server) == 3 && TrainingGround.shows(player.serverLevel(), 0), "three presses did not turn the racks once round"));
+        walk(stand);
         step("take one", HubSelfTest::inWorld, 10, () -> {
             var pos = at.world(HubRange.RACKS.get(rack));
             Vec3 eye = mc.player.getEyePosition(), d = Vec3.atCenterOf(pos).subtract(eye);
@@ -448,19 +549,19 @@ public final class HubSelfTest {
         });
         step("there", () -> inWorld() && mc.player.position().distanceTo(at.world(at.row())) < 3, 60, () -> check(MyProfile.get(Unlocked.PART).equals(Unlocked.NONE), "something is unlocked"));
         for (Site.Camera camera : site.cameras) if (camera.name().startsWith("storage_")) picture("cam_" + camera.name(), site, camera.eye(), camera.look());
-        hanging("force_push", "unlock_hidden");
+        hanging("cherry_pick", "unlock_hidden");
         hanging("long_context", "unlock_gun");
         hanging("headroom", "unlock_starter");
-        server("a golden chest", player -> {
+        server("golden chests", player -> {
             Deed.AIR_KILLS.done(player.getUUID(), 11);
-            Deed.GOLDEN_CHESTS.done(player.getUUID(), 1);
+            Deed.GOLDEN_CHESTS.done(player.getUUID(), 3);
         });
         step("told", HubSelfTest::inWorld, 25, () -> {
-            check(MyProfile.get(Unlocked.PART).has("force_push") && !MyProfile.get(Unlocked.PART).has("tail_call"), "earned " + MyProfile.get(Unlocked.PART));
+            check(MyProfile.get(Unlocked.PART).has("cherry_pick") && !MyProfile.get(Unlocked.PART).has("air_gapped"), "earned " + MyProfile.get(Unlocked.PART));
             shot("unlock_toast");
         });
-        hanging("tail_call", "unlock_half");
-        hanging("force_push", "unlock_earned");
+        hanging("air_gapped", "unlock_half");
+        hanging("cherry_pick", "unlock_earned");
         server("everything", player -> Profiles.change(player, Unlocked.PART, old -> old.and(Unlocks.all().keySet())));
         for (Site.Camera camera : site.cameras) if (camera.name().startsWith("storage_") && !camera.name().endsWith("t")) picture("all_" + camera.name(), site, camera.eye(), camera.look());
     }

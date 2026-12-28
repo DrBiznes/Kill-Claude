@@ -57,6 +57,30 @@ A co-op roguelite run by an AI director who is also the villain.
     ordering="AFTER"
     side="CLIENT"
 
+# Client only: our camera is built on it (docs/CAMERA.md).
+[[dependencies.${mod_id}]]
+    modId="perspective_api"
+    type="required"
+    versionRange="${perspective_api_version_range}"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Client only: the player's body plays our animation files (docs/MOTION.md).
+[[dependencies.${mod_id}]]
+    modId="player_animation_library"
+    type="required"
+    versionRange="${player_animation_version_range}"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Client only: it shows our mouse cursors (docs/HUD_AND_UI.md §6b).
+[[dependencies.${mod_id}]]
+    modId="minecraft_cursor"
+    type="required"
+    versionRange="${minecraft_cursor_version_range}"
+    ordering="AFTER"
+    side="CLIENT"
+
 # Client only: the minimap (docs/HUD_AND_UI.md §3). We mix into it, so only the version we tested.
 [[dependencies.${mod_id}]]
     modId="diorama"

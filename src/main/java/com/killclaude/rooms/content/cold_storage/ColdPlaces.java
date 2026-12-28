@@ -99,13 +99,13 @@ final class ColdPlaces {
         s.set(cx + 2, feet + 2, cz + 3, Blocks.SPRUCE_SLAB);
         s.box(cx + 2, feet, cz + 3, cx + 2, feet + 1, cz + 3, Blocks.CHAIN);
 
-        // Three goods pedestals facing east (ITEM, WEAPON, ACCESSORY) — never hardcode prices (NEW_WORLD §0).
-        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ACCESSORY};
+        // Three goods pedestals facing east (ITEM, WEAPON, ITEM) — never hardcode prices (NEW_WORLD §0).
+        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ITEM};
         int[] gz = {cz - 3, cz, cz + 3};
         for (int i = 0; i < 3; i++) {
             int gx = cx - 1;
             s.set(gx, feet, gz[i], Blocks.SMOOTH_QUARTZ);
-            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT), gx, feet + 1, gz[i], kinds[i]);
+            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT) + (i == 2 ? "_2" : ""), gx, feet + 1, gz[i], kinds[i]);
         }
 
         // Counter behind the goods and the shopkeeper facing east.
@@ -190,7 +190,7 @@ final class ColdPlaces {
         site.mountainShrine("mountain", cx, feet, cz, p.faces());
     }
 
-    /** Reroll shrine at {@code reroll_shrine} (-26, 60, 60) on a snow apron on the ice. */
+    /** The weapon shrine at {@code reroll_shrine} (-26, 60, 60) on a snow apron on the ice. */
     private static void rerollShrine(Site site, Sculpt s) {
         Plot p = ColdStorage.plot("reroll_shrine");
         int cx = p.x(), cy = p.y(), cz = p.z();
@@ -198,9 +198,7 @@ final class ColdPlaces {
 
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.2, cy, cy), Frost.SNOW);
         s.clear(cx - 3, feet, cz - 3, cx + 3, feet + 5, cz + 3);
-        s.set(cx, feet, cz, Blocks.SMOOTH_QUARTZ);
-        s.set(cx, feet + 1, cz, Halls.shrine());
-        site.shrine = new BlockPos(cx, feet + 1, cz);
+        Halls.weaponShrine(site, s, cx, feet, cz, p.faces(), Blocks.SMOOTH_QUARTZ);
         Frost.lamp(s, cx - 2, feet, cz - 2);
         Frost.lamp(s, cx - 2, feet, cz + 2);
         s.sign(cx + 2, feet, cz + 2, Direction.EAST, "killclaude.sign.shrine", 3);

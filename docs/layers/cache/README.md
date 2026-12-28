@@ -1,6 +1,6 @@
 # Layer 3: The Cache
 
-**The land and the tide are built. First the fixes in §12a, then go on in the order of §12, without waiting.** What being layer 3 changes: [NEW_WORLD](../NEW_WORLD.md) §0. james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
+**The land, the tide, the bell, the secrets and the finale are built. What is left: §12a.** What being layer 3 changes: [NEW_WORLD](../NEW_WORLD.md) §0. james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
 Everything else on this page is **Claude's call**, and james hasn't seen it.
 
 **The request:** *"sunken treasure but i can breathe."* Claude built the bottom of the sea with the treasure on it, and then had to put the sea somewhere. It comes and goes.
@@ -66,12 +66,12 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 | **Door high** | (96, −84), 10, floor 78 | On the shelf. A stair along the wall leads up, the bell stops there |
 | **Diving bell and blue hole** | (56, −88), 14 | §5 |
 | **Mountain shrine** | (−34, 64), 5 | In view of the lock |
-| **Reroll Shrine** | (74, −112), 4, floor 26 | In the grotto, reached by the bell or a long stair |
+| **Weapon shrine** | (74, −112), 4, floor 26 | In the grotto, reached by the bell or a long stair |
 
 - **The main path needs basic movement only,** at low and at high tide.
 - **A door** is the same everywhere here: a round copper hatch with a wheel, in a ring of rock. A sign shows today's branch. A shut one is grown over with coral. Room for 10 around each.
-- **Six secrets,** two for each move (ROOMS §2d). *Leap:* a ledge under the hole's rim beside the shelf, and the top of the wreck's mast. *Wall Kick:* a chimney in the west wall, and the gap between chest and mound. *Slam:* a cracked slab in the lagoon, bare only at low tide, and a rotten hatch in the grotto. All have a way back.
-- **What each wool does.** First: a key turns in the lock, and the first two chains between lid and ceiling pull tight. Second: the lock falls off, the chains start to hum, and the lid opens by a crack. Gold light comes out.
+- **Six secrets,** two for each move (ROOMS §2d), all with a way back. **Built** (`CacheFinds`). *Leap:* a crow's nest on a mast in the sand, level with the entry's ledge, and a pallet of cargo on a chain beside the high shelf. *Wall Kick:* a crack in the west wall and one in the south-east wall, each up to a room with a barred window. *Slam:* a lid on a rock in the lagoon, bare at every tide, and one in the grotto.
+- **What each wool does.** First: a key turns in the lock, and the first two chains between lid and ceiling pull tight. Second: the lock falls off, the chains start to hum, and the lid opens by a crack. Gold light comes out. **Built** (`CacheChest.wools`), without the hum; the lock lies on the mound afterwards.
 
 ## 3. The tide
 
@@ -80,9 +80,10 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 | | Low | High |
 |---|---|---|
 | Lagoon | Ankle-deep at 39 | Up to 43, the edge of the sand |
-| You can reach | The lagoon's floor: two small tunnels, a chest, the cracked slab | Rafts have come up and lie as bridges to the west and to the east. A barrel floats to where its chest is |
+| You can reach | The lagoon's floor, all the way round through a tunnel under the causeway, and a den in the mound's north side with a chest | Two rafts have come up and lie as bridges to the west and to the east |
 
-- **No branch, shop or shrine depends on it.** It opens shortcuts, two of the chests, and the way to one secret.
+- **Built** (`CacheTide`, `CacheLagoon`). Each layer is worked out from the land itself, so water goes to the nearest wall and no further. The run takes it out again. The back of the den is above high water: nobody is caught in it. The older `Tide` is for the playground's plot.
+- **No branch, shop, shrine or secret depends on it.** It opens shortcuts and one chest.
 - **Water that moves is expensive.** The ring is about 3,600 blocks wide open, times 4 high: **15,000 blocks, and that is the limit.** One layer of blocks a second, laid as full source blocks without neighbour updates, and none left behind (PLAYTESTS: the tower's water did). Everything else about the sea, such as the falls and the far pools, stands still.
 - **Try this first.** If it stutters, the ring gets narrower. It is not worth a worse frame.
 - **When the finale starts** the tide goes low by itself and stays there.
@@ -109,13 +110,13 @@ Hit an arm until it lets go, and you have one weapon less against you. When ever
 
 A copper bell for four on a chain from the ceiling, over a round blue hole. It goes to three stops: the shelf at 78, the sand at 44, and through the hole down to the grotto at 26, where it is dark and lamps come on.
 
-- **What you do:** a lever inside sends it to the next stop. **And it swings:** everybody runs to one side, then to the other, and at a wide swing you can jump out to two places nothing else reaches as easily. One is a chest.
-- **Going through the water is the moment.** The hole is open water, and in the bell it stays dry. The blocks inside the bell are air, and what you see through the windows is water.
-- **Built on what exists:** lifts as in Moving Parts, the swing from `Toys.swing`. Claude makes the model, you make the shaft, the stops and the grotto. If swinging and stopping don't go together, it only goes up and down.
+- **Built** (`CacheBell`), out of blocks. It goes round by itself and rests 5 s at each stop. A small bell on a post at every stop calls it. No lever and no swing: a ride that stops where you expect it won over a swing that might not.
+- **Going through the water is the moment.** Under the hole's lip water falls from springs in the rock all round the shaft, and the bell sinks through the middle of it, dry.
 - **Nothing depends on it.** Stairs lead to the shelf and to the grotto.
-- **To try in the playground first.**
 
 ## 6. Things to push, tip and float
+
+Not built yet.
 
 | What | Where | Leads to |
 |---|---|---|
@@ -129,7 +130,7 @@ To start: two on the map and two behind doors that belong to this world. The oth
 
 | Branch | Where | Kind | What is new about it |
 |---|---|---|---|
-| **The Wreck** | Wide spot | Fight, building | **Let go of a chain and the whole ship rolls over.** The wall is the floor now |
+| **The Wreck** | Wide spot | Fight, building | **Pull a winch and the whole ship rolls over.** The wall is the floor now |
 | **The Pump House** | Tall spot | Fight with physics, building | **The arena floats.** You pump, and the raft you fight on rises to the next floor |
 | **Finders Keepers** | Door | Fight, handcrafted | **They don't want you, they want the gold.** You defend it |
 | **Sonar** | Door | Puzzle | **It is dark, and sound shows what is there,** for three seconds |
@@ -140,54 +141,59 @@ To start: two on the map and two behind doors that belong to this world. The oth
 
 ### 7a. The Wreck
 
-It hangs on four chains, bow down, half its planks gone. Inside it is as big as it looks from outside.
+**Decided by Claude, built.** It hangs on chains over the sand. Under its bow stands a cargo cage: that is the way in, and it is only open when a run has the ship. Inside it is as big as it looks from outside, and much longer.
 
-**How rolling works.** In each hold is a winch with a chain. Let go, and the ship groans for 2 s, everybody floats for a moment, and lies on another side. Every hold is built **three times: keel down, on its left side, on its right side,** and rolling swaps the stage. Players and enemies are put on the nearest free floor of the new side, and enemies lie dazed for 2 s.
-Loose cannons slide across and hurt who is in their way: 20 for enemies, 4 for players. What was a door in the ceiling is a door in the wall now.
+**How rolling works.** Winches come in two colours. A red one rolls the ship a quarter turn to its red side, a green one to its green side. The side walls are painted in the same colours, so you know what will be the floor before you pull. From red to green it always goes over the keel.
+The ship groans for 0.7 s and goes over. You come off the floor at the same place of the ship and drop onto the new one. The view turns with it ([CAMERA](../../CAMERA.md) §3a). Enemies are put on the new floor and lie dazed for 2 s. Shots in the air are gone.
+**Loose cannons** have lanes, marked by pale boards. After every roll each one runs down its lane to the other end: 20 for enemies, 4 for players.
+**Every bulkhead has one tunnel, and it is at floor height on only one side.** On the others you see it high in a wall. That is the lock of the whole branch.
 
-| # | Room | What happens |
-|---|---|---|
-| 1 | **The captain's cabin** | Safe. Everything is nailed down except a sea chest, and the door is in the ceiling, locked. One winch. On one side you can walk to the door, on the other the chest slides down and bursts open on its key. Work out the order |
-| 2 | **Gun deck** | First fight, with a winch at each end. Cannons slide |
-| 3 | **The galley** | Breather, supplies. On its side: you walk on cupboards |
-| 4 | **The long hold** | Two waves, and the way out is only reachable on the right side. Shooters behind crates lose their cover when it rolls |
-| 5 | **The forecastle** | Gather, supplies. The boss's shape against the light |
-| 6 | **Boss** | The main hold, 40 by 24, open to the sun on one side |
+| # | Room | What it teaches | What happens |
+|---|---|---|---|
+| 1 | **The captain's cabin** | Rolling, and the order of it | Safe. A glass sea chest with a key in it is nailed to the red side, and the locked door is on the red side too. Only on the green side does the chest hang high enough to fall and burst. So: green, take the key, and all the way over to red |
+| 2 | **Gun deck** | Cannons | First fight, four lanes, winches at the stern and in the middle. The way out needs the keel |
+| 3 | **The galley** | Thinking ahead | No enemies, supplies. On the bulkhead hangs a flat glass box with a brass ball in it. It rolls as the ship does, always to the end, never up. In a black hole it is lost and a new one comes from the top. In the green ring it opens the door. **Eight rolls at least,** and no state without a way home. With nobody in the galley the ball goes back to the start |
+| 4 | **The long hold** | Both at once | Two waves, two lanes, crates on every side: whoever hides behind one loses it in the next roll |
+| 5 | **The forecastle** | | Supplies |
+| 6 | **Boss** | | The main hold, 40 long, with the mast |
 
-**Boss: The Figurehead.** The wooden lady from the bow, half a boat long, who has climbed down and now runs the ship. Bolted on: a gray steel anchor on a short chain round its waist, *"so that nothing moves any more"*.
+**Boss: The Figurehead.** The wooden lady from the bow, who has climbed down and now runs the ship. Bolted on: a gray steel anchor on a short chain round her waist, *"so that nothing moves any more"*.
 
-- **How it opens:** roll the ship while the anchor is not dug in. It loses its footing, slides down the new floor, and the anchor lands on top of it, for 6 s. It digs the anchor in most of the time, and pulls it out for each big attack.
-- **The winch** needs 8 s until the next roll. There are two.
+- **How she opens:** roll the ship while the anchor is out of the floor. She falls over with it on top of her, for 6 s. While it is dug in she stands through any roll. It comes out for the swing and the rush, from a third of a second into the warning until she has dug it in again: a pull as soon as she winds up is in time.
+- **A pair of winches** needs 7.5 s until it works again in this fight. There are two pairs.
 
 | Attack | Warning | What to do |
 |---|---|---|
 | **Anchor swing:** a half circle, 8 far, 4 | 1.0 s, the arc on the floor | Step back out of it. The anchor is out: roll |
-| **Bow wave:** rushes in a line, shoulder first, 4 | 1.0 s | Step off |
+| **Bow wave:** rushes in a line, shoulder first, 4 | 1.0 s | Step off. The anchor is out: roll |
 | **Splinters:** five shots in a fan, 2.4 | 0.7 s | Between them. The anchor stays dug in |
 
 | Round | New |
 |---|---|
 | 1 | Keel down |
-| 2 | On its side. The mast lies across the room as a bar to jump and hide behind |
-| 3 | On the other side. After a roll it grabs the mast, and you see it hang there by one hand: roll again, or hit the hand |
+| 2 | She rolls it onto the red side herself. The mast lies across the room |
+| 3 | On the green side. Thrown, she catches the mast and hangs there by one hand: roll again, or hit her until she lets go (45). After 7.5 s she climbs down by herself |
 
-Freed, it climbs back to the bow and points forward, and the wool hangs from its hand.
+Freed, the ship lies down on its keel and stays there: a straight walk to the wool.
+
+**In code** (`rooms/content/branches/wreck`): the ship stands three times side by side, one copy for each side it can lie on (`Side`, `Hull`). A roll teleports everybody to the same spot in another copy (`Ship`). `Hull.set` and `Hull.box` take the ship's own numbers and build all three. `BallMaze` is the galley's puzzle as pure numbers, tested. A robot does all of it with nothing but the winches: `-Pboss=branch/wreck`. **No person has played it,** and nobody has tried it with a party.
 
 ### 7b. The Pump House
 
 A round copper tower, 60 high, with portholes and an old steam pump beside it. It was meant to empty the sea.
 
-**How rising works.** The tower's shaft is 24 across and full of water, and on the water lies a **raft, 14 across.** At each floor a **ring gallery** runs round the shaft, 4 wide, level with the raft. **Walking enemies stay on the galleries, flying ones come to the raft.** When a floor's fight is won, the pump is free: hit or use its handle, and the raft rises 10 in about 8 s to the next floor.
-On the way things come through the portholes. The raft is a moving platform on a set path, with foam and water drawn under it: real floating would tip people off.
+**How rising works.** The shaft is 24 across. A handle on the wall starts the pump, and after 4 s to get aboard the water rises, and on it a **raft, 13 across**, a body that moves on a set path. Nobody can be left behind: you swim up with the water, whoever has been overboard for 2 s is put back on the raft, and it never leaves without anybody.
+On the way pipes burst. While one runs, the raft stands still. A valve that is hit shut springs open again after a while, so all of a set have to be shut at once. The last three blocks wait until everything that came through the portholes is gone.
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The boiler cellar** | A small raft in a small shaft. The handle is on the wall, not on the raft, and a valve lets the water out again. Push a barrel against the valve, pump, and jump on before it is too high. Safe |
-| 2 | **First floor** | A fight across the gap between raft and gallery. Barrels float in the gap and can be shoved into walkers' shins |
-| 3 | **Rising** | Half a minute on the raft. Pings through the portholes, and one valve that lets water out until somebody hits it shut |
-| 4 | **The keeper's room** | Breather on the gallery, supplies, a bed, a very wet book |
-| 5 | **Third floor** | The raft is loose and drifts from side to side, so the way to the gallery moves. Two waves |
-| 6 | **Boss** | The top basin under a glass roof, 38 across |
+| 1 | **The boiler cellar** | Three glass tanks that hold 8, 5 and 3, with the first one full. A valve beside each pours it into the tank on that side, until the one is empty or the other full. The pump wants 4 in both big ones, at the orange line. 7 pours at best, and every state leads back to the start. Safe |
+| 2 | **The first ride** | Pings. One valve, then two on opposite sides that stay shut for 7 s |
+| 3 | **The gallery** | A ring round the shaft, 4 wide, with the raft in the middle. Walkers on the ring, two waves. Supplies, and the second handle |
+| 4 | **The second ride** | Two opposite valves that stay shut for only 4 s, then three that stay for 6.5 s |
+| 5 | **Boss** | The basin, 24 across, which is what the tower holds. Its floor closes under the raft |
+
+`PumpTanks` is the cellar, with a solver a game test asks. `PumpRaft` is the rides: another burst is one more `Burst` in its list.
 
 **Boss: The Siphon.** A happy round pump with a hose for a nose. Bolted on: a flat gray drain box over its middle that swallows whatever you give it.
 
@@ -221,8 +227,8 @@ Other enemies fight you as always, so it is always a choice: him or the thief. T
 | 1 | **The counter** | One plinth, two holes on opposite sides, a thief from each, and a few Tokens in between. A first real choice, with little to lose |
 | 2 | **Shelves A to F** | Two holes. Corridors between shelves, and shelves that can be pushed over to shut one |
 | 3 | **The cloakroom** | Breather, supplies. A window into the vault |
-| 4 | **The turntable** | The plinth stands on a turning floor, four holes, two waves |
-| 5 | **The scales** | Gather, supplies |
+| 4 | **The turntable** | A ring of belts round the plinth carries you, the thieves and what they drop. A lever on either side turns it the other way, off from the hole a thief is making for. Four holes, two waves |
+| 5 | **The scales** | Safe, with supplies. Nine golden things, one is only brass and weighs less. The scales work twice. Leave the one you mean alone on a pan and ring: the right one opens the door, after a wrong one another is brass |
 | 6 | **Boss** | The vault, round, 38 across |
 
 **Boss: The Magpie.** A big mechanical bird that once brought lost things back. Bolted on: a gray cage round its body, with a lock, in which it keeps everything.
@@ -248,15 +254,15 @@ Freed, it brings back what it took from you: the wool, and one of your own butto
 
 A station for listening to the sea. **It is dark in here on purpose:** the one place in this world where rule 2 of §1 doesn't hold, and the entrance says so.
 
-**How it works.** A bell stands or hangs in every room. Ring it with any hit: a ring of light runs out over floor, walls and things, and **what it has touched stays visible for 3 s.** Your own surroundings, 4 round you, are always dimly lit, and so is every edge you can fall from. Nothing ever stands in the dark that hurts without a sound.
+**How it works.** Ring a bell with any hit: a ring of light runs out over the floor, 8 blocks a second. **What it has passed is lit for 3 s,** and whatever listens hears it when the ring gets there, not before. A bell it reaches rings too. A bell **wrapped in felt** only thuds, and the first hit takes the felt off. Every edge you can fall from is dimly lit. Nothing a puzzle needs hides in the dark only: it glows, so it works at any brightness.
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The first bell** | Safe. The door is on the far side of a room full of shelves, and one ring isn't enough to get there. There is a second bell on the way. Find it before the picture fades |
-| 2 | **Stepping stones** | A way over a shallow basin. Ring, remember, walk. Falling in costs only the time |
-| 3 | **Echo** | Two bells, high and low. The high one shows ways, the low one shows what is wrong with them |
-| 4 | **Listening** | A small fight: Crawlers click on the walls. The bell also dazes them for 1.5 s |
-| 5 | **The copy** | What the bell shows is a picture on the wall. The room is its mirror image. Then supplies |
+| 1 | **The first bell** | Safe. The door listens, and the bell at the entrance is too far off. Another hangs near the door, out of reach. The one between them stands in felt behind a shelf |
+| 2 | **The bridge** | A way over the water that is only there where the ring has just been: walk right behind it. The second half is longer than one ring lasts, and has a bell halfway |
+| 3 | **The tune** | Four chimes on rails, two bells in two corners. A chime sounds when the ring reaches it, so how far off it is decides when. Over each bell stands the tune it wants. One arrangement of 256 plays both |
+| 4 | **Listening** | A small fight. The ring dazes for 1.5 s and draws the outline of what it reaches |
+| 5 | **The copy** | Two floors with glass between them. The ring shows the way on the left one. The right one is the way, over water, and it is the mirror image. Gold marks the outer side of both. Then supplies |
 | 6 | **Boss** | The basin hall, 36 across, four bells |
 
 **Boss: The Angler.** A round copper fish that floats, with a lamp on a rod, once the night light of this place. Bolted on: a flat gray shutter over its lamp, and so everything went dark.
@@ -273,12 +279,12 @@ A station for listening to the sea. **It is dark in here on purpose:** the one p
 | Round | New |
 |---|---|
 | 1 | Four bells |
-| 2 | It bites one bell off. It hangs lower, and must be reached with a jump |
-| 3 | Two lamps in the dark. One is only the lamp. The real one hums |
+| 2 | Two bells wear felt, and each bell that blinds it is wrapped up afterwards |
+| 3 | All four wear felt. Two lamps in the dark, and only the real one hums |
 
 Freed, it takes the shutter off itself, and the whole branch lights up behind you. The wool hangs on its rod.
 
-**For the implementation:** light blocks laid in rings and taken away again, no shader. Telegraphs, enemies' eyes and other players must always be visible in the dark. Look at it with brightness at "Moody" and at "Bright": it must work at both.
+**In the code:** `SonarWave` is a room's sound: bells, what listens, and the light. `SonarBridge`, `SonarTune` and `SonarCopy` are rooms 2, 3 and 5. `client/SonarDark` takes the light away where no lamp reaches. The two fights are dim, not dark: warnings, enemies and players must always be visible.
 
 ### 7e. Later, not in the first order
 
@@ -311,7 +317,7 @@ Built (ENEMIES §4 has the exact rules). The cast is `cache` in `Cast.LISTS`. Fo
 | Model | For | Until then |
 |---|---|---|
 | The Siphon, The Magpie, The Angler | Branch bosses | Done |
-| The Figurehead | Branch boss | The boss frame's stand-in |
+| The Figurehead, and the deck cannon | Branch boss, prop | Models done |
 | The Collector | Final boss | The fight is built, `HoardArena.COLLECTOR`, on a borrowed model |
 | The diving bell | §5 | Copper blocks on a lift |
 | The winch | 7a. Shows whether it is ready | A lever on a post |
@@ -322,6 +328,8 @@ Built (ENEMIES §4 has the exact rules). The cast is `cache` in `Cast.LISTS`. Fo
 Something else needed? OTHER_AGENTS §4.
 
 ## 10. Whose work it is
+
+**Built** (`CacheWorks`), all of it.
 
 | Claude is still building | Grok was here |
 |---|---|
@@ -353,9 +361,9 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. *Built, PR 128 and 130.*
 2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. *Built, PR 132.* Its fixes: §12a.
 3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with `HoardArena.COLLECTOR` as its final boss. *Built, PR 148.*
-4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each. *Built, but the second and third lack their main idea: §12a.*
+4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each. *Built.*
 5. The chest opens (§4). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 157.*
-6. The secrets. The bell's shaft, its three stops and the grotto. The Wreck with its boss, last because it is three rooms for each room.
+6. The secrets. The bell's shaft, its three stops and the grotto. *Both built.* The Wreck with its boss, last because it is three rooms for each room. *Built.*
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
 **What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the bell's code, and the way in from The Sandbox.
@@ -376,13 +384,8 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 - A boss needs all its texts: `sub`, `enter`, `hint1` to `hint3` and each with `.plain`, `round1`, `round2`, `free`. `round1` is said when round 1 is **lost**.
 - **The Cache paid 144% of its prices.** The limit is 110%. I made the fights of all three branches smaller. `[economy]` in the log of `runGameTestServer` says what each pays.
 
-**Change next, in this order, one pull request each:**
-
-1. **Sonar is lit (§7d).** The branch is one idea: it is dark, and a sound shows for a moment what is there. Now every floor glows and a bell only slows enemies. Take the lights out, let each bell send a ring of light that shows floor, walls and enemies and fades, and give rooms 1, 2, 3 and 5 something that can only be solved with it. Remember that people must still see where they may stand: a dim edge on every drop.
-2. **The Pump House doesn't rise (§7b).** It is three still floors with stairs, and the pump handles only make a sound. The brief: pumping lifts the water, the raft rises with you and the fight on it, and what floated before is now above you. The boss's room is 21 across and the brief says 38. If the tower can't hold that, tell me what fits. The text the director reads (`PumpHouse.WING`) must say what is there, not what is planned.
-3. **Finders Keepers, room 4:** the turntable is a drawing on the floor. Let it turn: `physics/` has moving platforms, and step by step is fine.
-4. Then step 6 of §12.
+**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own.** The Pump House rises now (§7b): a robot plays it from its door to the boss, no person has. Sonar is dark and has its puzzles (§7d): a robot solves all four on foot (`-Pboss=branch/sonar`), no person has. Finders Keepers has its turntable and a puzzle before the boss (`-Pboss=branch/finders_keepers`). The Wreck rolls (§7a, `-Pboss=branch/wreck`). Left on the land: the things of §6.
 
 ## 13. Not tried by anybody
 
-No person has played any of it. Open: whether 15,000 blocks of water can move without a stutter, whether swapping a hold under players feels like rolling, and whether a closed cavern this big needs a shorter view distance.
+No person has played any of it. Open: whether the tide moves without a stutter on a normal computer, whether swapping a hold under players feels like rolling, and whether a closed cavern this big needs a shorter view distance.

@@ -7,6 +7,7 @@ import com.killclaude.combat.ProjectileColor;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.FloorMarks;
+import com.killclaude.sound.KcSounds;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -291,6 +292,11 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
         lockTelegraph(yaw, len, arena().centre().y);
         enter(EnemyState.TELEGRAPH);
         triggerAction("telegraph_" + attack.anim);
+        playEnemySound((switch (attack) {
+            case FIGURE_EIGHT -> KcSounds.WARN_LINE;
+            case ICE_SPRAY -> KcSounds.WARN_BLAST;
+            case BIG_JUMP -> KcSounds.WARN_SLAM;
+        }).value(), 1.5f, 1f);
     }
 
     private void tickFigureEight(int ticks) {

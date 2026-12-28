@@ -82,7 +82,7 @@ lake with the second wool would have made the third branch impossible. No single
 
 - **One writer per file.** A builder's code is in its own classes. It hooks into someone else's level through one line, such as `StargazerArena.build(site, s)`.
 - **Shared lists take additions only:** `Wings`, `EnemyEntities`, `Levels`. Add your lines as one block. Don't sort or reformat.
-- **The playground has no shared list.** Write a board class of your own in your own package ([PLAYGROUND.md](PLAYGROUND.md), "Adding a button or a board").
+- **The playground has no shared list.** Write a page of its menu in your own package ([PLAYGROUND.md](PLAYGROUND.md), "Adding a button or a page").
 - To change a file someone else is working in, ask them for the change.
 - `RoomBlocks` is only for blocks every layer uses, `KcIds` only for ids several modules need. A feature's own blocks and ids stay with it.
 - **To know what happens in a run,** listen: `RunEvents.listen` (`run/RunEvent`). Don't poll the run and don't add a call to your feature in `Run`. If the run doesn't announce it yet, add an event with ids only.
@@ -96,7 +96,7 @@ lake with the second wool would have made the third branch impossible. No single
 2. **Something levels can place** adds one record and a shorthand to `Site`, one-line calls in `LiveSite` and one line in `LevelChecks`. Its logic lives in its own package.
 3. **A `Site` is shared by every run.** Nothing that changes during a run goes on it. Block changes go through `LiveSite.set`, which puts them back.
 4. **Entities a run spawns** carry `Site.RUN_TAG`, are `noSave`, and survive their chunk unloading.
-5. **An enemy, a boss or a branch** is one entry: `enemy/EnemyEntities` or `layout/Wings`. Renderers, fights, commands and the playground's boards read the list.
+5. **An enemy, a boss or a branch** is one entry: `enemy/EnemyEntities` or `layout/Wings`. Renderers, fights, commands and the playground's menu read the list.
 6. **Repeating level code** (`live.after` loops) checks `live.playersHere()` first. Reading a block on a map nobody is on loads its chunks.
 
 ### 3a. Made for the director
@@ -151,11 +151,12 @@ Who he is, his cards and his limits: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
 | One branch | Also `runRunSelfTest -Pruns=1 -Pwing=<id>` |
 | A boss, or the finale | Also `runRunSelfTest -Pboss=<branch>`, or `-Pfinale=terraces` |
 | Run flow, `LiveSite`, physics | Also one whole robot run: `runRunSelfTest -Pruns=1` |
-| A playground board | Only that part: `KC_SELFTEST_ONLY=` with `items`, `pack`, `weapons`, `spells`, `physics`, `jumps`, `blade`, `hookshot`, `chairlift`, `hud`, `rooms` or `run`; `boards` for a new or moved board ([PLAYGROUND.md](PLAYGROUND.md)) |
+| A page of the playground's menu | Only that part: `KC_SELFTEST_ONLY=` with `items`, `pack`, `weapons`, `spells`, `physics`, `jumps`, `blade`, `hookshot`, `chairlift`, `hud`, `rooms` or `run`; `menu` for the menu itself, `boards` for new ground ([PLAYGROUND.md](PLAYGROUND.md)) |
 | The playground's own code | The full button test, about 8 minutes. The only time it is needed |
 
 - **The merging thread:** build and game tests after each merge, one whole robot run for each batch.
-- **Don't repeat a run that passed** when no code changed since. After a failure, run only what failed.
+- **Don't repeat a run that passed** when no code changed since. After a failure, run only what failed: `-Ptests=failed`. While you work on something, only its tests: `-Ptests=<name>` ([CLOUD.md](CLOUD.md)).
+- **A test with a timeout of more than a few thousand ticks** uses `TestKit.eachTick`, not `helper.onEachTick`, which gets slower with every tick of the timeout. One that looks at every level uses `TestKit.inEveryLevel`.
 - **Pull requests** get a build and the game tests by themselves, into any branch, unless they are drafts or only docs (comes with PR 31). Open unfinished work as a draft: a private repository has
   limited Actions minutes.
 - **Keep `build/selftest/<seed>` and use the same seed again.** Building the maps takes about 18 seconds the first time, checking them about 1.
