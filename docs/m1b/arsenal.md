@@ -243,7 +243,7 @@ Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, 
 **To make a new one:** a `Chain` (each hit: reach, arc or width, damage, time, wind-up, push, step), a `Special`, one line in `MeleeModule`, one in `WeaponLoot` with its tags, one in `Facts`, its texts, and its swings in `MeleeHandClient`. The playground, chests, shrine and statistics find it by themselves.
 An id must not contain `_and_` or `_for_`: the director's trades are written with them.
 
-**The models** are stand-ins from `art/items/melee_models.py`. The brief for the real ones: [../ENEMIES.md](../ENEMIES.md) §8, job 16.
+**The models** come from `art/items/melee_models.py`. The second sword is a model of its own, `shift`. The brief they were made from: [../ENEMIES.md](../ENEMIES.md) §8, job 16.
 
 ## 5. Spells
 
