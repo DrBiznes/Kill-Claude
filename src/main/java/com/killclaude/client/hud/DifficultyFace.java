@@ -79,7 +79,7 @@ final class DifficultyFace {
                 dy += (int) (shake / 3 % 2);
             }
         }
-        ResourceLocation face = KcIds.id(sprite);
+        ResourceLocation says = ClaudeBox.face(), face = says != null ? says : KcIds.id(sprite);
         RenderSystem.enableBlend();
         g.blitSprite(face, x + 5 + dx, y + 4 + dy, 14, 9);
         RenderSystem.disableBlend();

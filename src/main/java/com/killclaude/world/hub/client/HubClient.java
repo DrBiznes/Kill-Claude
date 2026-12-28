@@ -1,10 +1,12 @@
 package com.killclaude.world.hub.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.SpeechBubble;
 import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.HubShows;
 import com.killclaude.world.hub.PracticeDummy;
+import com.killclaude.world.hub.TalkingClaude;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
 import java.util.Map;
@@ -15,6 +17,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.DisplayRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.bus.api.IEventBus;
@@ -73,6 +76,44 @@ public final class HubClient {
         }
     }
 
+    /** Whoever talks in a bubble. It takes the name tag's place while they do. */
+    public abstract static class Talker<T extends TalkingClaude> extends Person<T> {
+        protected Talker(EntityRendererProvider.Context ctx) {
+            super(ctx);
+        }
+
+        /** Whether the name shows without being one that everybody has. */
+        protected boolean alwaysNamed(T entity) {
+            return false;
+        }
+
+        /** How far what they wear reaches over the head, in blocks: name and bubble stay clear of it. */
+        protected double hat(T entity) {
+            return 0;
+        }
+
+        @Override
+        protected void renderNameTag(T entity, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
+            pose.pushPose();
+            pose.translate(0, hat(entity), 0);
+            super.renderNameTag(entity, name, pose, buffers, light, partialTick);
+            pose.popPose();
+        }
+
+        @Override
+        protected boolean shouldShowName(T entity) {
+            return entity.says().getString().isEmpty() && (alwaysNamed(entity) || super.shouldShowName(entity)) && entityRenderDispatcher.distanceToSqr(entity) < 16 * 16;
+        }
+
+        @Override
+        public void render(T entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+            super.render(entity, yaw, partialTick, pose, buffers, light);
+            double top = entity.getBbHeight() + hat(entity) - (entity.sits() ? SEAT : 0);
+            // A haiku comes in three rows.
+            SpeechBubble.draw(entity, top, entity.says().getString().replace(" / ", "\n"), entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+        }
+    }
+
     private static final class Body<T extends Mob> extends PlayerModel<T> {
         Body(EntityRendererProvider.Context ctx) {
             super(ctx.bakeLayer(ModelLayers.PLAYER), false);
@@ -81,7 +122,12 @@ public final class HubClient {
         @Override
         public void setupAnim(T entity, float swing, float swingAmount, float age, float headYaw, float headPitch) {
             if (entity instanceof ClaudeEntity claude && claude.sits()) riding = true;
+            crouching = entity.isCrouching();
             super.setupAnim(entity, swing, swingAmount, age, headYaw, headPitch);
+            if (entity instanceof ClaudeEntity claude && claude.stance() != ClaudeEntity.Stance.NONE) {
+                hold(claude.stance());
+                return;
+            }
             boolean straw = entity instanceof PracticeDummy;
             if (!straw && !(entity instanceof ClaudeEntity claude && claude.stuck())) return;
             // Arms out: what a scarecrow does on purpose, and a badly made person now and then.
@@ -94,6 +140,22 @@ public final class HubClient {
             leftSleeve.copyFrom(leftArm);
             rightPants.copyFrom(rightLeg);
             leftPants.copyFrom(leftLeg);
+        }
+
+        private void hold(ClaudeEntity.Stance stance) {
+            if (stance == ClaudeEntity.Stance.READ) {
+                // A book in front of the chest, and the eyes in it.
+                rightArm.xRot = leftArm.xRot = -0.95f;
+                rightArm.yRot = -0.45f;
+                leftArm.yRot = 0.45f;
+                head.xRot = Math.max(head.xRot, 0.45f);
+                hat.copyFrom(head);
+            } else {
+                rightArm.xRot = -0.9f + rightArm.xRot * 0.3f;
+                rightArm.yRot = -0.1f;
+            }
+            rightSleeve.copyFrom(rightArm);
+            leftSleeve.copyFrom(leftArm);
         }
     }
 }

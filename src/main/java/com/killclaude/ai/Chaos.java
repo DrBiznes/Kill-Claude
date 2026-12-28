@@ -1,5 +1,6 @@
 package com.killclaude.ai;
 
+import com.killclaude.run.Says;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -47,12 +48,8 @@ public final class Chaos implements Brain {
     public Decision nonsense(Situation s, Ask ask) {
         List<Decision.Play> plays = new ArrayList<>();
         for (int i = random.nextInt(6); i > 0; i--) plays.add(play(s, ask));
-        List<Decision.Line> lines = new ArrayList<>();
-        for (int i = random.nextInt(30); i > 0; i--) {
-            lines.add(random.nextInt(12) == 0 ? null : new Decision.Line(any(Happening.Kind.values()), who(s), words(ask)));
-        }
-        return new Decision(words(ask), random.nextInt(8) == 0 ? null : plays, random.nextInt(8) == 0 ? null : lines,
-                random.nextInt(3) == 0 ? null : new Decision.Reply(words(ask), any(Decision.Face.values())));
+        return new Decision(words(ask), random.nextInt(8) == 0 ? null : plays,
+                random.nextInt(3) == 0 ? null : new Decision.Reply(words(ask), any(Says.Face.values()), any(Gesture.values())));
     }
 
     private Decision.@Nullable Play play(Situation s, Ask ask) {

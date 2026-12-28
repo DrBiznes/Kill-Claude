@@ -51,9 +51,11 @@ public final class KillClaudeClient {
         FarLand.init(NeoForge.EVENT_BUS);
         com.killclaude.world.hub.client.HubClient.init(modBus);
         com.killclaude.world.hub.people.client.PeopleClient.init(modBus);
+        com.killclaude.world.hub.host.client.HostClient.init(modBus);
         com.killclaude.world.hub.bench.client.BenchClient.init(modBus);
         com.killclaude.world.hub.study.client.StudyClient.init();
         com.killclaude.world.hub.keepsakes.client.KeepsakesClient.init();
+        com.killclaude.watch.client.WatchClient.init();
         com.killclaude.world.shop.client.ShopkeeperClient.init(modBus);
         com.killclaude.world.shop.client.ShelfLook.init(modBus);
         com.killclaude.subagent.client.SubagentClient.init(modBus);
@@ -62,6 +64,7 @@ public final class KillClaudeClient {
         com.killclaude.client.menu.Menus.init(modBus);
         com.killclaude.sound.client.SoundClient.init(modBus);
         com.killclaude.credits.client.CreditsClient.init();
+        com.killclaude.world.hub.opening.client.OpeningClient.init();
         ClickClient.init();
         com.killclaude.meta.client.MyProfile.init();
         com.killclaude.meta.unlock.client.UnlockClient.init();

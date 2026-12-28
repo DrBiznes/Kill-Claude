@@ -134,6 +134,9 @@ public final class PlaygroundSelfTest {
             // Who lives in the Old Town, the stall, the bridge, the mine and on the jetty.
             Map.entry("old_town", HubPeopleScript::oldTown),
             Map.entry("indoors", HubPeopleScript::indoors),
+            // Claude himself, walking about in the hub: at every chore, then with people and at the gate.
+            Map.entry("host", HubHostScript::chores),
+            Map.entry("host_people", HubHostScript::people),
             // The board OLD TOWN: each button leads to its own place in the hub.
             Map.entry("old_town_board", OldTownScript::oldTown),
             // The hub's workbench: every dial a step and back, by hand.
@@ -199,10 +202,11 @@ public final class PlaygroundSelfTest {
             Map.entry("next_worlds", NextWorldsScript::visit),
             // The end of the game: a Guardian driven through walls, and the big arm run up.
             Map.entry("ending", EndingScript::ending),
-            // The last fight from its first card to the ground of the mended town, and home. Parts of it: last_mecha, last_tower.
+            // The last fight from its first card to the ground of the mended town, and home. Parts of it: last_mecha, last_tower, last_blow.
             Map.entry("last_fight", b -> LastFightRobot.play(b, "table")),
             Map.entry("last_mecha", b -> LastFightRobot.play(b, "mecha")),
             Map.entry("last_tower", b -> LastFightRobot.play(b, "tower")),
+            Map.entry("last_blow", b -> LastFightRobot.play(b, "blow")),
             // The Long Way Home, every stretch from its own button, with real keys.
             Map.entry("road", RoadScript::road),
             // The Play a run console, the class button and the way out.

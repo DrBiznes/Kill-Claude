@@ -1,5 +1,6 @@
 package com.killclaude.ai;
 
+import com.killclaude.run.Says;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -13,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Referee {
     private Referee() {}
 
-    public static final int LINE = 140, NOTE = 400, SAID = 200, PLAYS = 2, LINES = 12;
+    public static final int LINE = 140, NOTE = 400, SAID = 200, PLAYS = 2;
 
     /** Not for a page or a chat line: control and format characters, line breaks, and Minecraft's colour sign. */
     private static final Pattern STRANGE = Pattern.compile("[\\p{C}\\p{Zl}\\p{Zp}\u00a7]+");
@@ -33,37 +34,23 @@ public final class Referee {
             else dropped.add("card: " + why);
             if (dropped.size() > 20) break;
         }
-        List<Decision.Line> lines = new ArrayList<>();
-        for (Decision.Line line : orEmpty(raw.lines())) {
-            if (lines.size() >= LINES) {
-                dropped.add("line: too many");
-                break;
-            }
-            String text = line == null ? null : line(line.text());
-            String who = line == null || line.who() == null ? "" : line.who();
-            if (text == null || line.on() == null || !(who.isEmpty() || knows(situation, who))) dropped.add("line: " + (text == null ? "its words" : "no such event or player"));
-            else lines.add(new Decision.Line(line.on(), who, text));
-        }
         Decision.Reply reply = null;
         if (raw.reply() != null && !ask.isPlan()) {
             String text = line(raw.reply().text());
             if (text == null) dropped.add("reply: its words");
-            else reply = new Decision.Reply(text, raw.reply().face() == null ? Decision.Face.SMILE : raw.reply().face());
+            else reply = new Decision.Reply(text, raw.reply().face() == null ? Says.Face.SMILE : raw.reply().face(), raw.reply().gesture() == null ? Gesture.NONE : raw.reply().gesture());
         }
-        return new Checked(new Decision(plain(raw.note(), NOTE), List.copyOf(plays), List.copyOf(lines), reply), List.copyOf(dropped));
+        return new Checked(new Decision(plain(raw.note(), NOTE), List.copyOf(plays), reply), List.copyOf(dropped));
     }
 
     private static <T> List<T> orEmpty(@Nullable List<T> list) {
         return list == null ? List.of() : list;
     }
 
-    private static boolean knows(Situation situation, String who) {
-        return situation.people().stream().anyMatch(p -> p.tag().equals(who));
-    }
-
     private static @Nullable String wrong(Decision.@Nullable Play play, Situation situation, Ask ask) {
         if (play == null || play.card() == null) return "no such card";
         if (play.opening() == null) return "no such opening";
+        if (ask.kind() == Ask.Kind.REMARK) return "no cards with a remark";
         if ((play.opening() == Opening.NOW) == ask.isPlan()) return "the wrong opening for this";
         if (!play.card().openings.contains(play.opening())) return play.card().id() + " can't be played at " + play.opening().id();
         if (!situation.hand().contains(play.card())) return play.card().id() + " is not in the hand";

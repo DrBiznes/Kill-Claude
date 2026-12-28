@@ -69,6 +69,9 @@ public final class KcNetwork {
     /** Wired by client.hud.HudClient. */
     public static volatile Consumer<ProcPayload> onProc = payload -> {};
 
+    /** Wired by client.hud.HudClient. */
+    public static volatile Consumer<SayPayload> onSay = payload -> {};
+
     /** Wired by ClickClient. */
     public static volatile Consumer<FireworkPayload> onFirework = payload -> {};
 
@@ -124,6 +127,7 @@ public final class KcNetwork {
         registrar.playToClient(MapViewPayload.TYPE, MapViewPayload.CODEC, (payload, ctx) -> onMapView.accept(payload));
         registrar.playToClient(HudPayload.TYPE, HudPayload.CODEC, (payload, ctx) -> onHud.accept(payload));
         registrar.playToClient(BuildsPayload.TYPE, BuildsPayload.CODEC, (payload, ctx) -> onBuilds.accept(payload));
+        registrar.playToClient(SayPayload.TYPE, SayPayload.CODEC, (payload, ctx) -> onSay.accept(payload));
         registrar.playToClient(ProcPayload.TYPE, ProcPayload.CODEC, (payload, ctx) -> onProc.accept(payload));
         registrar.playToClient(HitFeedbackPayload.TYPE, HitFeedbackPayload.CODEC, (payload, ctx) -> onHitFeedback.accept(payload));
         registrar.playToClient(SpellFxPayload.TYPE, SpellFxPayload.CODEC, (payload, ctx) -> onSpellFx.accept(payload));

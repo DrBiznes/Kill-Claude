@@ -7,6 +7,8 @@ import com.killclaude.ai.model.Money;
 import com.killclaude.ai.model.Prices;
 import com.killclaude.ai.model.Setup;
 import java.time.Duration;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Function;
@@ -14,15 +16,35 @@ import java.util.function.Function;
 /** A real model thinks for him. The only {@link Brain} that costs money. A failed answer carries a {@link Model.Failed}. */
 public final class ModelBrain implements Brain {
     /** A little less than {@link Director} waits, so that a slow answer is still counted. */
-    private static final Duration PLAN = Duration.ofSeconds(19), TALK = Duration.ofMillis(7500);
-    /** About twice what a good answer needs: the larger models think first, and that counts. */
-    private static final int PLAN_MOST = 4000, TALK_MOST = 1200;
+    private static final Duration PLAN = Duration.ofSeconds(19), TALK = Duration.ofMillis(7500), REMARK = Duration.ofMillis(4500);
+    /** Far more than a good answer needs: the larger models think first, and that counts. */
+    private static final int PLAN_MOST = 3000, TALK_MOST = 800, REMARK_MOST = 400;
 
     private final Model model;
     private final String planModel, talkModel;
     private final Function<String, Prices.Price> prices;
     private final Setup setup;
     public final Money money;
+    /** What this run's calls came to, by kind. */
+    private final Map<Ask.Kind, Tally> tally = new EnumMap<>(Ask.Kind.class);
+
+    /** Tokens as the server counted them. */
+    public record Tally(int calls, long read, long cached, long wrote, double dollars) {
+        Tally and(Model.Usage u, double cost) {
+            return new Tally(calls + 1, read + u.in() + u.cacheWrite(), cached + u.cacheRead(), wrote + u.out(), dollars + cost);
+        }
+
+        @Override
+        public String toString() {
+            return calls + " calls, " + read + " tokens read, " + cached + " from the cache, " + wrote + " written, " + Money.text(dollars);
+        }
+    }
+
+    public Map<Ask.Kind, Tally> tally() {
+        synchronized (tally) {
+            return new EnumMap<>(tally);
+        }
+    }
 
     private ModelBrain(Model model, Setup setup, Money money) {
         this.model = model;
@@ -57,10 +79,24 @@ public final class ModelBrain implements Brain {
 
     @Override
     public CompletableFuture<Decision> decide(Situation situation, Ask ask) {
-        boolean plan = ask.isPlan();
-        String persona = "WHO YOU ARE\n" + Act.of(situation.layer()).persona(situation.voice());
-        return send(new Model.Request(plan ? planModel : talkModel, Instructions.fixed(plan), persona, situation.page(ask), plan ? Instructions.PLAN_SCHEMA : Instructions.TALK_SCHEMA,
-                plan ? PLAN_MOST : TALK_MOST, !plan, plan ? PLAN : TALK)).thenApply(answer -> {
+        Ask.Kind kind = ask.kind();
+        String persona = "WHO YOU ARE\n" + Act.of(situation.layer()).persona(situation.voice()), model = ask.isPlan() ? planModel : talkModel;
+        Duration within = switch (kind) {
+            case PLAN -> PLAN;
+            case TALK -> TALK;
+            case REMARK -> REMARK;
+        };
+        int most = switch (kind) {
+            case PLAN -> PLAN_MOST;
+            case TALK -> TALK_MOST;
+            case REMARK -> REMARK_MOST;
+        };
+        return send(new Model.Request(model, Instructions.fixed(kind), persona, situation.page(ask), Instructions.schema(kind), most, !ask.isPlan(), within)).thenApply(answer -> {
+            if (answer.usage() != null) {
+                synchronized (tally) {
+                    tally.put(kind, tally.getOrDefault(kind, new Tally(0, 0, 0, 0, 0)).and(answer.usage(), prices.apply(model).of(answer.usage())));
+                }
+            }
             if (answer.problem() != null) throw new CompletionException(new Model.Failed(answer.problem(), answer.detail()));
             Decision decision = Answers.read(answer.text(), ask);
             if (decision == null) throw new CompletionException(new Model.Failed(Model.Problem.NONSENSE, "no answer in it"));

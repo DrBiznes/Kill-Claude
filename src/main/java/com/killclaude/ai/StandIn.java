@@ -1,20 +1,58 @@
 package com.killclaude.ai;
 
+import com.killclaude.run.Says.Face;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Pattern;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Plays his part without a model: the same cards, picked from the seed, with lines we wrote ({@code killclaude.director.*},
- * and {@code killclaude.director.copy.*} for the voice that isn't his). */
+ * Plays his part without a model: the same moments and the same cards, picked from the seed, with lines we wrote ({@code killclaude.director.*},
+ * and {@code killclaude.director.copy.*} for the voice that isn't his). He answers by the words he finds in what somebody says, and knows the
+ * game's own tips, so asking him for help works without a key as well.
+ */
 public final class StandIn implements Brain {
+    /** What somebody may want, by the words in it. The first that fits counts. */
+    private static final Map<String, Pattern> WANTS = new LinkedHashMap<>();
+
+    static {
+        want("who", "who are you|are you (real|an? (ai|bot|robot))|what are you|who did|who broke|who ruined|gemini|chatgpt|gpt|grok");
+        want("sorry", "sorry|my bad|oops|whoops");
+        want("thanks", "thanks?|thank you|thx|ty|cheers");
+        want("love", "love (you|u)|best friend|you.?re (great|the best|funny|cute)|good (bot|job|claude)|nice one");
+        want("hate", "hate|you suck|stupid|dumb|shut up|bad (bot|claude)|annoying|worst|trash");
+        want("joke", "joke|make me laugh|funny");
+        want("free", "give me|gimme|free|can i have|more tokens|legendary");
+        want("how", "how are you|how.?s it going|you ok|are you okay|what.?s wrong");
+        want("bye", "bye|gtg|good night|cya|see you");
+        want("laugh", "lol|lmao|haha+|hehe+|rofl");
+        want("hello", "hi|hello|hey|yo|sup|good (morning|evening)|there");
+    }
+
+    private static final Pattern HELP = words("help|stuck|hint|tip|what (do|should|now)|how (do|to|does|can)|where|which way|lost|explain|what does|what is|what.?s (this|that|the)"),
+            SHORT = words("heal|healing|health|food|hungry|ammo|bullets|help");
+
+    private static void want(String key, String words) {
+        WANTS.put(key, words(words));
+    }
+
+    private static Pattern words(String words) {
+        return Pattern.compile("\\b(" + words + ")\\b", Pattern.CASE_INSENSITIVE);
+    }
+
     private int asked;
+    /** Keys of the lines he has used, so that nothing comes twice before everything has come once. */
+    private final Set<String> used = new HashSet<>();
 
     @Override
     public String name() {
@@ -24,10 +62,14 @@ public final class StandIn implements Brain {
     @Override
     public CompletableFuture<Decision> decide(Situation s, Ask ask) {
         Random random = new Random((s.seed() + 1) * 0x9E3779B97F4A7C15L + asked++ * 0x5DEECE66DL);
-        return CompletableFuture.completedFuture(ask.isPlan() ? plan(s, random) : answer(s, ask, random));
+        return CompletableFuture.completedFuture(switch (ask.kind()) {
+            case PLAN -> plan(s, random);
+            case TALK -> answer(s, ask, random);
+            case REMARK -> remark(s, ask, random);
+        });
     }
 
-    private static Decision plan(Situation s, Random random) {
+    private Decision plan(Situation s, Random random) {
         List<Decision.Play> plays = new ArrayList<>();
         List<Card> cards = new ArrayList<>(s.hand());
         Collections.shuffle(cards, random);
@@ -41,48 +83,105 @@ public final class StandIn implements Brain {
             Legal legal = pick(now.isEmpty() ? choices : now, random);
             List<Opening> openings = card.openings.stream().filter(o -> o != Opening.NOW && o != Opening.ARRIVE).toList();
             Opening opening = card == Card.DELIVERY ? Opening.LOW : pick(openings, random);
-            String line = say(s.voice(), "card." + card.id(), name(s, legal.who()), random);
+            String line = fresh(s.voice(), "card." + card.id(), name(s, legal.who()), random);
             if (line != null) plays.add(new Decision.Play(opening, card, legal.option(), legal.who(), line));
         }
-        List<Decision.Line> lines = new ArrayList<>();
-        for (Happening.Kind kind : List.of(Happening.Kind.FIGHT_WON, Happening.Kind.WOOL, Happening.Kind.BELL, Happening.Kind.WON)) line(lines, s, kind, "", random);
-        for (Situation.Person p : s.people()) {
-            line(lines, s, Happening.Kind.LOW, p.tag(), random);
-            line(lines, s, Happening.Kind.DOWN, p.tag(), random);
-        }
-        return new Decision("", plays, lines, null);
+        return new Decision("", plays, null);
     }
 
-    private static Decision answer(Situation s, Ask ask, Random random) {
-        String said = ask.said().toLowerCase(Locale.ROOT);
+    private Decision answer(Situation s, Ask ask, Random random) {
+        String said = ask.said();
         List<Decision.Play> plays = List.of();
-        if (said.contains("help") || said.contains("heal") || said.contains("food") || said.contains("ammo") || said.contains("bullets")) {
+        if (SHORT.matcher(said).find()) {
             Legal help = s.legal().stream().filter(l -> l.card() == Card.DELIVERY && l.now() && l.who().equals(ask.who())).findFirst().orElse(null);
-            String line = help == null ? null : say(s.voice(), "card." + Card.DELIVERY.id(), name(s, ask.who()), random);
+            String line = help == null ? null : fresh(s.voice(), "card." + Card.DELIVERY.id(), name(s, ask.who()), random);
             if (line != null) plays = List.of(new Decision.Play(Opening.NOW, Card.DELIVERY, help.option(), help.who(), line));
         }
-        String text = say(s.voice(), "talk", name(s, ask.who()), random);
-        return new Decision("", plays, List.of(), text == null ? null : new Decision.Reply(text, Decision.Face.SMILE));
+        String text = null, key = "talk";
+        if (HELP.matcher(said).find()) {
+            // About something they named, or else where they are.
+            List<String> facts = Facts.about(said);
+            if (facts.isEmpty()) facts = s.help();
+            // Whoever speaks: what he says about the game is right.
+            text = facts.isEmpty() ? null : Referee.line(whole(facts.getFirst().replaceFirst("^The boss they fight now: ", "")));
+            key = "goal." + (s.bell() ? "bell" : s.wools() >= 2 ? "bell" : s.open().isEmpty() ? "place" : "wool");
+        } else {
+            for (Map.Entry<String, Pattern> want : WANTS.entrySet()) {
+                if (!want.getValue().matcher(said.replaceAll("(?i)claude", "")).find()) continue;
+                key = "talk." + want.getKey();
+                break;
+            }
+            if (key.equals("talk") && said.strip().endsWith("?")) key = "talk.question";
+        }
+        if (text == null) text = fresh(s.voice(), key, name(s, ask.who()), random);
+        return new Decision("", plays, text == null ? null : new Decision.Reply(text, face(s, key), Gesture.NONE));
     }
 
-    private static void line(List<Decision.Line> out, Situation s, Happening.Kind kind, String who, Random random) {
-        String text = say(s.voice(), "on." + kind.id(), name(s, who), random);
-        if (text != null) out.add(new Decision.Line(kind, who, text));
+    private Decision remark(Situation s, Ask ask, Random random) {
+        Happening.Kind kind = ask.about();
+        String text = kind == null ? null : fresh(s.voice(), "on." + kind.id(), name(s, ask.who()), random);
+        if (text == null) return Decision.NOTHING;
+        Gesture gesture = s.voice() == Act.Voice.COPY ? Gesture.NONE : switch (kind) {
+            case WOOL, UNHURT, BET_WON -> Gesture.CHEER;
+            case BOWED -> Gesture.COOKIE;
+            case QUIET -> random.nextInt(3) == 0 ? Gesture.POINT : Gesture.NONE;
+            default -> Gesture.NONE;
+        };
+        return new Decision("", List.of(), new Decision.Reply(text, face(s, kind.id()), gesture));
+    }
+
+    private static Face face(Situation s, String about) {
+        if (s.voice() == Act.Voice.COPY) return Face.SMUG;
+        return switch (about) {
+            case "low", "spared", "stuck", "left", "mountain" -> Face.WORRIED;
+            case "down", "wiped", "talk.hate", "talk.bye", "let_go" -> Face.SAD;
+            case "wool", "won", "back", "unhurt", "streak", "bell", "bet_won", "rival_down", "bowed", "talk.love", "talk.thanks", "talk.laugh", "talk.joke" -> Face.DELIGHTED;
+            case "bet_lost" -> Face.SMUG;
+            default -> Face.SMILE;
+        };
     }
 
     private static String name(Situation s, String tag) {
         return s.people().stream().filter(p -> p.tag().equals(tag)).map(Situation.Person::name).findFirst().orElse("everybody");
     }
 
+    private static String base(Act.Voice voice, String key) {
+        return "killclaude.director." + (voice == Act.Voice.COPY ? "copy." : "") + key + ".";
+    }
+
+    private static List<String> keys(Act.Voice voice, String key) {
+        List<String> out = new ArrayList<>();
+        while (Language.getInstance().has(base(voice, key) + (out.size() + 1))) out.add(base(voice, key) + (out.size() + 1));
+        return out;
+    }
+
     /** One of the lines numbered from 1 under this key, or null if there are none. */
     static @Nullable String say(Act.Voice voice, String key, String name, Random random) {
-        String base = "killclaude.director." + (voice == Act.Voice.COPY ? "copy." : "") + key + ".";
-        int count = 0;
-        while (Language.getInstance().has(base + (count + 1))) count++;
-        return count == 0 ? null : Component.translatable(base + (1 + random.nextInt(count)), name).getString();
+        List<String> all = keys(voice, key);
+        return all.isEmpty() ? null : Component.translatable(pick(all, random), name).getString();
+    }
+
+    /** The same, but one he hasn't used yet while there is one. */
+    @Nullable String fresh(Act.Voice voice, String key, String name, Random random) {
+        List<String> all = keys(voice, key);
+        if (all.isEmpty()) return null;
+        List<String> left = all.stream().filter(k -> !used.contains(k)).toList();
+        if (left.isEmpty()) {
+            all.forEach(used::remove);
+            left = all;
+        }
+        String chosen = pick(left, random);
+        used.add(chosen);
+        return Component.translatable(chosen, name).getString();
     }
 
     private static <T> T pick(List<T> list, Random random) {
         return list.get(random.nextInt(list.size()));
+    }
+
+    /** As many whole sentences as fit in a line. */
+    static String whole(String text) {
+        int end = text.length() <= Referee.LINE ? -1 : Math.max(text.lastIndexOf(". ", Referee.LINE - 1), text.lastIndexOf("! ", Referee.LINE - 1));
+        return end < 0 ? text : text.substring(0, end + 1);
     }
 }
