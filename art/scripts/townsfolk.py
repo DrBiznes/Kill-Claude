@@ -153,7 +153,7 @@ HIDE={   # how the last pose of `hide` looks, and the one just before it
  'cottager':(up(bd(Z,(0,-7.4,0)),{'roof':(Z,(0,-2.3,0))}),up(bd(Z,(0,1,0)),{'roof':(Z,(0,2.4,0))})),
  'ninepin':({'root':((88,0,0),(0,4.4,0)),**arms(0,0)},{'root':((-9,0,0),),**arms(0,0)}),
  'flurry':(up(bd(Z,(0,-2.4,0)),{'head':(Z,(0,-7.2,0)),'scarf':(Z,(0,-2.4,0))}),up(bd(),{'head':((0,0,4),(0,2,0))})),
- 'bottling':({'root':((0,0,88),(0,4.2,0)),'cork':(Z,(0,-1.6,0))},{'root':((0,0,-10),),'cork':(Z,(0,1.5,0))})}
+ 'bottling':({'root':((0,0,88),(0,4.2,0)),'cork':(Z,(0,-1.55,0))},{'root':((0,0,-10),),'cork':(Z,(0,1.5,0))})}
 TOP={'cottager':'roof','ninepin':'head','flurry':'head','bottling':'cork'}
 def moves(name):
     M=Plain({'arm_left':((0,0,-9),),'arm_right':((0,0,9),)}); A=M.add; top=TOP[name]; sh,eye=SHAPE[name]
@@ -195,9 +195,11 @@ FOLK={'cottager':(cottager,paints(('C0674B','DB8A6C','8F4632','CC7558','8F4632')
  'ninepin':(ninepin,paints(('C8452F','E8705A','96301F','D4553F','96301F'),('3F78B8','6FA2D8','2C578A','4F87C4','2C578A'),('E8B02E','FFD468','B4841A','F2BE44','B4841A')),(128,64)),
  'flurry':(flurry,paints(('C8452F','F0E6D0','96301F','D4553F','96301F'),('3F8F7C','F2C46A','2C6A5B','4F9F8C','2C6A5B'),('7A5AA0','D9B8E8','5A4078','8A6AB0','5A4078')),(128,64)),
  'bottling':(bottling,paints(('4F9A68','A8DDB4','367048','5FAA78','367048'),('A8682E','E0A868','7A481C','B8783E','7A481C'),('A9CBD4','EEF9FC','7FA6B2','BCDAE2','7FA6B2')),(128,64))}
+def rub(name,bones):   # the cork's cap slides exactly down to the neck's ring when it hides
+    if name=='bottling': next(b for b in bones if b.n=='cork').c[1].grow+=.06
 def main(names):
     for name in names or FOLK:
-        build,rows,size=FOLK[name]; MAT['v']=rows[0]; bones=build(); unflicker(bones); print(name,'texture used',pack(bones,size),'of',size[1],'boxes',sum(len(b.c) for b in bones)); mv=moves(name); first=None
+        build,rows,size=FOLK[name]; MAT['v']=rows[0]; bones=build(); unflicker(bones); rub(name,bones); print(name,'texture used',pack(bones,size),'of',size[1],'boxes',sum(len(b.c) for b in bones)); mv=moves(name); first=None
         for i,row in enumerate(rows):
             MAT['v']=row; tex,_=paint(bones,size); tex.save(TEX/f'{name}_{i+1}.png'); first=first or tex
         box=[2.5,2.5,.75]
