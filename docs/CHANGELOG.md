@@ -3,7 +3,7 @@
 One section per version, newest first, in words for somebody who plays. It becomes the patch notes. Whoever merges into the shared branch adds the line; a fix from
 a playtest is marked with **(fix)**. How a thing works is in the doc of its subject, and what james said about it in [PLAYTESTS.md](PLAYTESTS.md).
 
-## 0.2.0, being made
+## 0.2.0, 2026-12-28
 
 **The worlds**
 - The Terraces has a second building for the tower spot: **The Clock Tower**, with a boss of its own, The Grandfather. A run has either it or the Drop Tower.

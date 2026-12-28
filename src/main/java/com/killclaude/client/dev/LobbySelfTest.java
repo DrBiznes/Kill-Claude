@@ -57,6 +57,8 @@ public final class LobbySelfTest {
 
     private static List<LobbyPayload.Member> members = List.of();
     private static int shown, alone, empty, called, standing, leaving;
+    /** The guest has picked something: its game may remember the wand from last time. */
+    private static boolean picking;
     private static boolean left, calledOff, looked;
     private static boolean entered;
     private static int menuTicks, ticks, step, stepTicks;
@@ -67,6 +69,7 @@ public final class LobbySelfTest {
         KcNetwork.onLobby = payload -> {
             real.accept(payload);
             members = payload.members();
+            picking |= members.size() == 2 && members.get(1).set().equals("revolver");
         };
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick(Minecraft.getInstance()));
     }
@@ -126,7 +129,9 @@ public final class LobbySelfTest {
             }
             case 1 -> {
                 if (HOST) {
-                    if (members.size() == 2 && members.get(1).set().equals("wand") && stepTicks > 60) next(mc, "chosen");
+                    if (picking && members.size() == 2 && members.get(1).set().equals("wand") && stepTicks > 60) next(mc, "chosen");
+                } else if (stepTicks == 20) {
+                    send(new LobbyActionPayload(Action.CHOOSE, "revolver"));
                 } else if (members.size() == 2 && stepTicks > 60) {
                     send(new LobbyActionPayload(Action.CHOOSE, "wand"));
                     // Before the host has gone, so this must do nothing.
