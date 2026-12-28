@@ -21,7 +21,8 @@ public final class Frost {
 
     public static final Mix SNOW = Mix.of(Blocks.SNOW_BLOCK);
     public static final Mix SOIL = Mix.of(Blocks.PACKED_ICE);
-    public static final Mix PATH = Mix.of(Blocks.SNOW_BLOCK);
+    /** Trodden snow, a little gray, so a path is seen on the white shore. On the lake the ice shows it up already. */
+    public static final Mix PATH = (x, y, z, seed, depth) -> (y > 60 && Noise.at(904, x / 2.5, y, z / 2.5) < 0.9 ? Blocks.CALCITE : Blocks.SNOW_BLOCK).defaultBlockState();
     public static final Mix PATH_EDGE = Mix.of(Blocks.SNOW_BLOCK);
     public static final Mix DECK = Mix.of(Blocks.SPRUCE_PLANKS);
 
@@ -51,7 +52,7 @@ public final class Frost {
 
     public static final Land.Skin SKIN = new Land.Skin(
             SNOW, SOIL, GLACIER, LEDGE, SNOW, SOIL, PATH, PATH_EDGE,
-            Sculpt.slab(Blocks.SMOOTH_QUARTZ_SLAB, false), DECK);
+            Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 5), DECK);
 
     /**
      * A snow-laden spruce tree with persistent leaves and snow caps.

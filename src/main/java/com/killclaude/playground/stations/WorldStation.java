@@ -6,9 +6,11 @@ import com.killclaude.layout.Layers;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.StationButton;
+import com.killclaude.run.RunManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
 /**
@@ -50,6 +52,14 @@ public abstract class WorldStation extends BasicStation {
     /** Buttons only this world has. */
     protected List<StationButton> more() {
         return List.of();
+    }
+
+    /** A run that starts at one of the land's own places: an arrival of that name (Run.PLACE). */
+    protected final StationButton place(String id, String label, String sub) {
+        return StationButton.action(id, label, sub, player -> {
+            Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), layer.maps().getFirst(), null, null, "place/" + id);
+            if (problem != null) player.displayClientMessage(problem, true);
+        });
     }
 
     static StationButton lastBoss(FinalBoss boss) {
