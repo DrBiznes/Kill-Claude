@@ -47,6 +47,7 @@ The **hub** is the place between runs.
 ./gradlew runClient      # dev client, opens on the game's main menu (game dir: run/)
 ./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
 ./gradlew playtestPack   # an .mrpack of the dev setup to send to a friend -> build/playtest/ (docs/dev/PLAYTEST_PACK.md)
+scripts\playtest.cmd     # on Windows, by double-click: pick a version, build the .mrpack into Downloads, play (docs/dev/PLAYTEST_BUTTON.md)
 ./gradlew runServer      # dedicated server, --nogui
 ./gradlew runGameTestServer          # all game tests, about 3 minutes; -Ptests=<part of a name>,... for some, =failed for what failed last time, -Ptimes=<n> to repeat
 ./gradlew runMenuSelfTest # presses the main menu's buttons and takes screenshots -> build/selftest/menu/; opens a client
