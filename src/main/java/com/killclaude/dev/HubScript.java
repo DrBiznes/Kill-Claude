@@ -2,7 +2,6 @@ package com.killclaude.dev;
 
 import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
-import static com.killclaude.dev.PlaygroundSelfTest.view;
 
 import com.killclaude.rooms.content.hub.Homestead;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -19,15 +18,6 @@ final class HubScript {
 
     /** Each button of the hub's board: the right version, and the green button home. */
     static void hub(Map<String, PlacedButton> buttons) {
-        for (String key : new String[] {"before", "after"}) {
-            BlockPos front = buttons.get("hub/" + key).buttonPos();
-            view(60, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
-            press(buttons, "hub/" + key, 100);
-            inHub(HubLayout.OLD.dimension(key.equals("after")), key);
-            then(60, player -> pressBack(player, HubLayout.OLD));
-            then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the hub to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
-                    player.level().dimension().location()));
-        }
         // The game's own hub, in both versions: there, and home by its own button.
         for (String key : new String[] {"land_before", "land_after", "study", "study_example"}) {
             press(buttons, "hub/" + key, 600);
@@ -58,9 +48,9 @@ final class HubScript {
         }
         // The swap, as after a first win. Both stand by now.
         press(buttons, "hub/win", 60);
-        inHub(HubLayout.GAME.dimension(false), "win");
+        inHub(HubLayout.LAND.dimension(false), "win");
         then(100, player -> {});
-        inHub(HubLayout.GAME.dimension(true), "win");
+        inHub(HubLayout.LAND.dimension(true), "win");
         then(20, Playground::enter);
     }
 

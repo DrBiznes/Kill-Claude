@@ -7,6 +7,7 @@ import com.killclaude.meta.Worlds;
 import com.killclaude.meta.unlock.Deed;
 import com.killclaude.world.hub.keepsakes.RunLog.End;
 import com.killclaude.world.hub.keepsakes.RunLog.Entry;
+import com.killclaude.world.miniature.MiniWorld;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
@@ -56,7 +57,7 @@ public final class Examples {
         long now = System.currentTimeMillis();
         for (int i = many - 1; i >= 0; i--) {
             End end = i % 4 == 1 ? End.WON : i % 7 == 6 ? End.LEFT : End.LOST;
-            RunLog.write(id, new Entry(Layers.ALL.get(i % Layers.ALL.size()).id(), 1 + i % 2, end, 900 + 137 * i, 60 + 11 * i, end == End.WON ? 0 : 1 + i % 3, end == End.LOST ? by[i % by.length] : "", 1 + i % 3, now - i * 86_400_000L));
+            RunLog.write(id, new Entry(MiniWorld.ALL.get(i % MiniWorld.ALL.size()).id(), MiniWorld.ALL.get(i % MiniWorld.ALL.size()).layer(), end, 900 + 137 * i, 60 + 11 * i, end == End.WON ? 0 : 1 + i % 3, end == End.LOST ? by[i % by.length] : "", 1 + i % 3, now - i * 86_400_000L));
         }
     }
 }

@@ -34,6 +34,8 @@ final class KeepsakeWatch {
     /** Kills not yet written down. */
     private static final Map<UUID, Map<String, Integer>> KILLS = new HashMap<>();
     private static int ticks;
+    /** The layer whose last boss is in the books already. */
+    private static @Nullable Run counted;
 
     /** What the museum has a place for: everything a fight buys. Bosses are in the trophy house. */
     static boolean isShown(Enemy<?> enemy) {
@@ -45,6 +47,7 @@ final class KeepsakeWatch {
         if (ticks % PAY == 0) pay();
         Run run = RunManager.current();
         if (ticks % LOOK != 0 || run == null || !run.counts()) return;
+        lastBoss(run);
         for (ServerPlayer player : run.party()) {
             if (!Profiles.ready(player)) continue;
             Bestiary known = Profiles.get(player, Bestiary.PART);
@@ -74,7 +77,7 @@ final class KeepsakeWatch {
         if (event instanceof RunEvent.WoolTaken wool) freed(run, Wings.get(wool.branch()).boss());
         if (!(event instanceof RunEvent.Over over)) return;
         pay();
-        if (over.outcome() == Run.Outcome.WON || over.outcome() == Run.Outcome.NEXT) freed(run, run.finalBoss().entity());
+        lastBoss(run);
         RunLog.End end = switch (over.outcome()) {
             case WON -> RunLog.End.WON;
             case WIPED -> RunLog.End.LOST;
@@ -91,6 +94,14 @@ final class KeepsakeWatch {
             RunLog.write(id, new RunLog.Entry(run.world().id(), run.layer(), end, run.ticks() / 20, mine == null ? 0 : mine.allKills(), mine == null ? 0 : mine.downs(),
                     mine == null ? "" : worst(mine.of(Measure.DOWNS)), all.size(), now));
         }
+    }
+
+    /** At the win itself and not on the way to the next layer: whoever stops in between has beaten it too, and goes on after it. */
+    private static void lastBoss(Run run) {
+        if (counted == run || run.outcome() != Run.Outcome.WON && run.outcome() != Run.Outcome.NEXT) return;
+        counted = run;
+        // The road to the last fight ends without one.
+        if (run.finalBoss() != null) freed(run, run.finalBoss().entity());
     }
 
     /** @param boss null for a branch that ends with an ordinary fight */
@@ -127,5 +138,6 @@ final class KeepsakeWatch {
 
     static void stopped() {
         pay();
+        counted = null;
     }
 }

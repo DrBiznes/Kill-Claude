@@ -38,7 +38,10 @@ final class KeepersCorner {
     private static final Map<String, Things> THINGS = Map.of(
             // The garden, and the cup of tea that has gone cold.
             "terraces", new Things(Blocks.MOSS_BLOCK, Blocks.PINK_TULIP, Blocks.CHERRY_PLANKS, Blocks.FLOWER_POT),
-            "sandbox", new Things(Blocks.SAND, Blocks.DEAD_BUSH, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE_WALL));
+            "sandbox", new Things(Blocks.SAND, Blocks.DEAD_BUSH, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE_WALL),
+            // A bit of the snow that will not thaw, and a lamp in the window.
+            "cold_storage", new Things(Blocks.SNOW_BLOCK, Blocks.LANTERN, Blocks.SPRUCE_PLANKS, Blocks.FLOWER_POT),
+            "cache", new Things(Blocks.PRISMARINE_BRICKS, Blocks.SEA_PICKLE, Blocks.DARK_OAK_PLANKS, Blocks.GOLD_BLOCK));
     /** Still in boxes. */
     private static final Things OTHERS = new Things(Blocks.BARREL, Blocks.CANDLE, Blocks.CRAFTING_TABLE, Blocks.AIR);
 

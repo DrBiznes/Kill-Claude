@@ -73,7 +73,6 @@
 - `killclaude:run` — void world the levels are stamped into, a slice per tick, before the party arrives (ROOM_KIT §1). One active run per server.
 - `killclaude:playground` and `killclaude:arena` — for testing.
 - `killclaude:homestead_before` and `killclaude:homestead` — the hub before and after the first win, an island in an endless sea ([HUB.md](HUB.md)).
-- `killclaude:hub_before` and `killclaude:hub` — the old hub, only for the playground until it is removed (HUB §8).
 
 Adventure mode everywhere, no mob spawns of vanilla's own.
 
