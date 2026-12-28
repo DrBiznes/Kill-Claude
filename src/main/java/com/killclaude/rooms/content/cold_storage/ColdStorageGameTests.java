@@ -53,4 +53,20 @@ public final class ColdStorageGameTests {
         }
         helper.succeed();
     }
+
+    /** The playable main area has its shop, cocoa hut, shrines, monument, bell, exam floor, chests, and Layer. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void coldStorageMainAreaHasEverything(GameTestHelper helper) {
+        Site site = Levels.get("cold_storage").join();
+        helper.assertTrue(site.goods.size() >= 6, "expected 3 shop goods + 3 meals, got " + site.goods.size());
+        helper.assertTrue(site.clerks.size() >= 2, "expected shop and food clerks, got " + site.clerks.size());
+        helper.assertTrue(site.shrines.size() >= 2, "expected combat and mountain shrines, got " + site.shrines.size());
+        helper.assertTrue(site.shrine != null, "missing reroll shrine");
+        helper.assertTrue(site.bigChest != null, "missing big chest");
+        helper.assertTrue(site.monument.size() == 3 && site.dial != null, "missing monument");
+        helper.assertTrue(site.examBell != null && site.examFloor != null && site.examTrigger != null, "missing finale arena");
+        helper.assertTrue(site.chestSpots.size() >= 25, "expected at least 25 chest spots, got " + site.chestSpots.size());
+        helper.assertTrue(com.killclaude.layout.Layers.find("cold_storage") == ColdStorageLayer.LAYER, "ColdStorageLayer not registered");
+        helper.succeed();
+    }
 }

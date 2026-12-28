@@ -32,13 +32,7 @@ final class ColdMassing {
         icebreaker(s);
         snowGlobe(s);
         iceHotel(s);
-        arenaAndFountain(s);
         entryShed(s);
-        snowballFort(s);
-        cocoaHut(s);
-        fishingHut(s);
-        coldDoors(s);
-        shrines(s);
         claudeSnowman(s, land);
         grokSnowmen(s, land);
     }

@@ -17,10 +17,13 @@ public final class ColdStorageStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
+                StationButton.command("run", "Play it", "a whole run", "killclaude run start cold_storage"),
+                StationButton.command("finale", "The Thermostat", "ring the bell", "killclaude run trial finale cold_storage"),
                 StationButton.action("in", "Walk it", "the way in", player -> ColdStorageWalk.enter(player, "in")),
                 StationButton.action("lake", "Walk it", "the lake", player -> ColdStorageWalk.enter(player, "lake")),
                 StationButton.action("ship", "Walk it", "the icebreaker", player -> ColdStorageWalk.enter(player, "ship")),
                 StationButton.action("glacier", "Walk it", "the glacier", player -> ColdStorageWalk.enter(player, "glacier")),
-                StationButton.command("thermostat", "The Thermostat", "the last boss", "killclaude run boss finale_thermostat"));
+                StationButton.command("loot", "Play it", "with 400 Tokens", "killclaude run trial loot cold_storage"),
+                StationButton.command("shop", "Play it", "in the hut", "killclaude run trial shop cold_storage"));
     }
 }

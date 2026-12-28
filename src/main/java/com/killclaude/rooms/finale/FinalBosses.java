@@ -9,7 +9,6 @@ import com.killclaude.enemy.boss.FinalBossEntity;
 import com.killclaude.layout.FinalBoss;
 import com.killclaude.layout.Layers;
 import com.killclaude.rooms.content.cache.HoardArena;
-import com.killclaude.rooms.content.cold_storage.FloeArena;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import java.util.List;
@@ -21,7 +20,7 @@ public final class FinalBosses {
     private FinalBosses() {}
 
     /** For practice in another layer's arena, as long as the world they belong to is still being built. */
-    private static final List<FinalBoss> WAITING = List.of(FloeArena.THERMOSTAT, HoardArena.COLLECTOR);
+    private static final List<FinalBoss> WAITING = List.of(HoardArena.COLLECTOR);
 
     /** Those of every layer, and the ones that wait for theirs. */
     public static List<FinalBoss> all() {
