@@ -120,6 +120,8 @@ public final class DirectorGameTests {
         }
         Decision about = new StandIn().decide(Directors.example(3, 1, Act.Voice.CLAUDE), new Ask("P1", "claude what does Air Gap do")).join();
         helper.assertTrue(about.reply().text().startsWith("Air Gap: "), "he doesn't know the Air Gap: " + about);
+        String longer = "Air Gap: " + "One more word. ".repeat(20);
+        helper.assertTrue(StandIn.whole(longer).length() <= Referee.LINE && StandIn.whole(longer).endsWith("word."), "cut in the middle");
         List<Card> could = new ArrayList<>(Directors.example(0, 1, Act.Voice.CLAUDE).hand());
         helper.assertTrue(used.containsAll(could), "only ever plays " + used);
         // Every card has its lines, also those the example doesn't hold.

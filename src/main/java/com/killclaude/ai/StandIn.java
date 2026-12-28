@@ -103,7 +103,7 @@ public final class StandIn implements Brain {
             List<String> facts = Facts.about(said);
             if (facts.isEmpty()) facts = s.help();
             // Whoever speaks: what he says about the game is right.
-            text = facts.isEmpty() ? null : Referee.line(facts.getFirst().replaceFirst("^The boss they fight now: ", ""));
+            text = facts.isEmpty() ? null : Referee.line(whole(facts.getFirst().replaceFirst("^The boss they fight now: ", "")));
             key = "goal." + (s.bell() ? "bell" : s.wools() >= 2 ? "bell" : s.open().isEmpty() ? "place" : "wool");
         } else {
             for (Map.Entry<String, Pattern> want : WANTS.entrySet()) {
@@ -177,5 +177,11 @@ public final class StandIn implements Brain {
 
     private static <T> T pick(List<T> list, Random random) {
         return list.get(random.nextInt(list.size()));
+    }
+
+    /** As many whole sentences as fit in a line. */
+    static String whole(String text) {
+        int end = text.length() <= Referee.LINE ? -1 : Math.max(text.lastIndexOf(". ", Referee.LINE - 1), text.lastIndexOf("! ", Referee.LINE - 1));
+        return end < 0 ? text : text.substring(0, end + 1);
     }
 }
