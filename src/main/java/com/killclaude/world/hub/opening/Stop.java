@@ -33,6 +33,11 @@ public record Stop(String id, Vec3 at) {
         return out;
     }
 
+    /** Where he hands over what the {@link Lesson} is about, as his last line there. */
+    boolean gift() {
+        return id.equals("yard");
+    }
+
     public boolean last() {
         return this == ALL.getLast();
     }

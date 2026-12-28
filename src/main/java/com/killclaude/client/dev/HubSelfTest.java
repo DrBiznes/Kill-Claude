@@ -9,6 +9,8 @@ import com.killclaude.ai.model.Setup;
 import com.killclaude.client.map.Minimap;
 import com.killclaude.client.menu.ClaudeScreen;
 import com.killclaude.credits.client.CreditsScreen;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
 import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.lobby.client.LobbyClient;
@@ -46,6 +48,7 @@ import com.killclaude.world.hub.host.HubClaude;
 import com.killclaude.world.hub.keepsakes.Bestiary;
 import com.killclaude.world.hub.keepsakes.Examples;
 import com.killclaude.world.hub.keepsakes.RunLog;
+import com.killclaude.world.hub.opening.Lesson;
 import com.killclaude.world.hub.opening.Seen;
 import com.killclaude.world.hub.opening.Stop;
 import com.killclaude.world.hub.opening.client.LetterScreen;
@@ -64,12 +67,16 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -294,6 +301,7 @@ public final class HubSelfTest {
         step("the sign", () -> heard.contains("killclaude.opening.sign.1"), 20, () -> shot("opening_sign"));
         along(at, 0.5, 60, 0.5, 44, 0.5, 26);
         step("the yard", () -> heard.contains("killclaude.opening.yard.1"), 20, () -> shot("opening_yard"));
+        lesson();
         along(at, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -49);
         step("the tables", () -> heard.contains("killclaude.opening.tables.1"), 20, () -> shot("opening_tables"));
         along(at, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
@@ -306,6 +314,7 @@ public final class HubSelfTest {
         });
         step("he looks round in it", () -> heard.contains("killclaude.opening.terraces.1"), 5, () -> {});
         server("he has come along", player -> {
+            check(player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 0, "the practice item came into the run");
             var claude = com.killclaude.follower.WalkingClaude.of(RunManager.current());
             check(claude != null && claude.body() != null && claude.body().talking(), "he isn't there to say it");
             if (claude != null && claude.body() != null) aim(player, player.getEyePosition(), claude.body().getEyePosition());
@@ -316,6 +325,64 @@ public final class HubSelfTest {
             check(heard.size() == java.util.Set.copyOf(heard).size(), "he said something twice: " + heard);
             shot("opening_terraces");
         });
+    }
+
+    /** What Claude packed, and the three steps with the mouse. */
+    private static void lesson() {
+        Minecraft mc = Minecraft.getInstance();
+        step("his gift", () -> mc.player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 1 && mc.player.getInventory().countItem(Items.BREAD) == 1, 20,
+                () -> mc.setScreen(new InventoryScreen(mc.player)));
+        step("the inventory", () -> mc.screen instanceof InventoryScreen, 20, () -> {
+            shot("lesson_start");
+            over(ItemModule.item(Passive.LOW_LATENCY));
+        });
+        step("read it", () -> true, 10, () -> {
+            shot("lesson_read");
+            click(1);
+        });
+        step("marked", () -> true, 10, () -> {
+            shot("lesson_marked");
+            click(1);
+        });
+        step("gone", () -> mc.player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 0, 10, () -> {
+            shot("lesson_gone");
+            over(Items.BREAD);
+        });
+        step("take the bread", () -> true, 5, () -> click(0));
+        step("carry it out", () -> true, 5, () -> {
+            point(mc.getWindow().getGuiScaledWidth() / 2.0, 40);
+            click(0);
+        });
+        step("all of it", () -> MyProfile.get(Lesson.PART) == Lesson.ALL && mc.player.getInventory().countItem(Items.BREAD) == 0, 10, () -> {
+            shot("lesson_done");
+            mc.setScreen(null);
+        });
+    }
+
+    private static double mouseX, mouseY;
+
+    private static void over(Item item) {
+        for (Slot slot : ((InventoryScreen) Minecraft.getInstance().screen).getMenu().slots) if (slot.getItem().is(item)) point(slot.x + 8, slot.y + 8);
+    }
+
+    /** What the window reports when the mouse moves. Without a display to focus, moving the real one tells nobody. */
+    private static void point(double x, double y) {
+        Minecraft mc = Minecraft.getInstance();
+        mouseX = x;
+        mouseY = y;
+        try {
+            var moved = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            moved.setAccessible(true);
+            moved.invoke(mc.mouseHandler, mc.getWindow().getWindow(), x * mc.getWindow().getGuiScale(), y * mc.getWindow().getGuiScale());
+        } catch (ReflectiveOperationException e) {
+            check(false, "could not move the mouse: " + e);
+        }
+    }
+
+    private static void click(int button) {
+        var screen = Minecraft.getInstance().screen;
+        screen.mouseClicked(mouseX, mouseY, button);
+        screen.mouseReleased(mouseX, mouseY, button);
     }
 
     /** From where everybody's ground is awake. People only turn up where a player is near. */

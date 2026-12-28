@@ -11,6 +11,8 @@ import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.mixin.client.SlotAccess;
 import com.killclaude.net.HudPayload;
+import com.killclaude.world.hub.opening.Lesson;
+import com.killclaude.world.hub.opening.client.LessonClient;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -192,6 +194,7 @@ public final class KcInventoryScreen extends InventoryScreen {
             if (items.height > 0) g.fill(x, ruleY, right, ruleY + 1, Ui.SLATE_3);
             rest.plates(g);
         }
+        LessonClient.render(g, x, right, ruleY + 5 + rest.height, TOP + listHeight - 4);
         // The hotbar is the HUD's own, unless that is off.
         if (minecraft.options.hideGui || !CombatZones.isCombatZone(minecraft.player)) Ui.panel(g, width / 2 - 91, height - 22, 182, 22, Ui.EDGE);
         if (minecraft.player.getOffhandItem().isEmpty()) Ui.panel(g, offhandX() - 3, height - 22, 22, 22, Ui.EDGE);
@@ -211,7 +214,10 @@ public final class KcInventoryScreen extends InventoryScreen {
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         Slot over = getSlotUnderMouse();
-        if (over != null && over.hasItem() && held == null) shown = over.getSlotIndex();
+        if (over != null && over.hasItem() && held == null) {
+            shown = over.getSlotIndex();
+            if (stays(over.getItem())) LessonClient.did(Lesson.Step.READ);
+        }
         if (marked >= 0) {
             PackGrid.Cell cell = items.of(marked);
             if (cell != null) PackGrid.mark(g, cell.x(), cell.y(), Ui.RED);
@@ -308,6 +314,8 @@ public final class KcInventoryScreen extends InventoryScreen {
             if (type == ClickType.THROW) mark(slot.getSlotIndex());
             return;
         }
+        // Out of the window with what is on the cursor, or Q over a slot.
+        if (id == -999 && type == ClickType.PICKUP && !menu.getCarried().isEmpty() || type == ClickType.THROW && slot != null && slot.hasItem()) LessonClient.did(Lesson.Step.DROP);
         super.slotClicked(slot, id, button, type);
     }
 
@@ -322,6 +330,7 @@ public final class KcInventoryScreen extends InventoryScreen {
     }
 
     private void destroy(int slot) {
+        LessonClient.did(Lesson.Step.DESTROY);
         mark(-1);
     }
 }
