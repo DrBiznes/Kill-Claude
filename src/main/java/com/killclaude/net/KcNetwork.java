@@ -85,6 +85,7 @@ public final class KcNetwork {
 
     /** Wired by camera.client.CameraClient. */
     public static volatile Consumer<FilmPayload> onFilm = payload -> {};
+    public static volatile Consumer<SideViewPayload> onSideView = payload -> {};
     public static volatile Consumer<MotionPayload> onMotion = payload -> {};
 
     /** Wired by client.sky.Skies. */
@@ -145,6 +146,7 @@ public final class KcNetwork {
         });
         registrar.playToClient(MotionPayload.TYPE, MotionPayload.CODEC, (payload, ctx) -> onMotion.accept(payload));
         registrar.playToClient(FilmPayload.TYPE, FilmPayload.CODEC, (payload, ctx) -> onFilm.accept(payload));
+        registrar.playToClient(SideViewPayload.TYPE, SideViewPayload.CODEC, (payload, ctx) -> onSideView.accept(payload));
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(WeatherPayload.TYPE, WeatherPayload.CODEC, (payload, ctx) -> onWeather.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));

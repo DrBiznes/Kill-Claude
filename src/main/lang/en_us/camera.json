@@ -15,5 +15,6 @@
   "killclaude.camera.side.tip": "For the view that %s turns on. F5 is still Minecraft's own.",
   "killclaude.camera.skip": "%s to skip",
   "killclaude.camera.view.vanilla": "Minecraft's view",
-  "killclaude.camera.view.film": "Film"
+  "killclaude.camera.view.film": "Film",
+  "killclaude.camera.view.side": "From the side"
 }

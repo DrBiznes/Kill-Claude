@@ -36,8 +36,14 @@ public final class Shadows {
     public static final int[] SIZES = {1, 2, 4};
     /** Ticks between the push and the move: the new outline shows white for this long. */
     public static final int WARNING = 30;
-    /** Where the rails end and the lamp stands, from the screen. */
-    static final int LAMP_Z = 15, FRONT_Z = 17;
+    /**
+     * From the screen: where the camera of the side view stands, where the first card hangs, where the rails end at the lamp, and the
+     * front wall. Cards and lamp are behind the camera, or a card would hide its own shadow from it.
+     */
+    static final int CAMERA_Z = 16, CARDS_Z = 19, LAMP_Z = 31, FRONT_Z = 33;
+    private static final float FOV = 70;
+    /** How far up the picture the strip's floor lies: clear of the hotbar. */
+    private static final double FLOOR_AT = 0.22;
 
     /** @param cells each as {dx, dy} from the pin, at size 1 */
     public record Card(String id, int px, int py, int[][] cells, int first) {
@@ -102,10 +108,10 @@ public final class Shadows {
             for (long cell : card.shadow(card.first())) if (st.has(kx(cell), ky(cell))) solid(s, st, kx(cell), ky(cell), PaperBlocks.SHADOW.get().defaultBlockState());
             cardBlocks(st, card, card.first()).forEach((at, state) -> s.set(at.getX(), at.getY(), at.getZ(), state));
             // Its rail, from the screen to the lamp.
-            for (int z = st.pane() + 1; z <= LAMP_Z; z++) s.set(st.x0() + card.px(), st.floor() + st.height() - 1, z, PaperBlocks.cane(Direction.Axis.Z));
+            for (int z = CARDS_Z - 1 + (st.deep() - 3); z <= LAMP_Z; z++) s.set(st.x0() + card.px(), st.floor() + st.height() - 1, z, PaperBlocks.cane(Direction.Axis.Z));
         }
         for (Handle handle : st.handles()) {
-            BlockPos smaller = new BlockPos(st.x0() + handle.x(), st.floor() + handle.y(), st.pane()), bigger = smaller.above();
+            BlockPos smaller = new BlockPos(st.x0() + handle.x(), st.floor() + handle.y(), 0), bigger = smaller.above();
             s.set(smaller.getX(), smaller.getY(), smaller.getZ(), PaperBlocks.SMALLER.get());
             s.set(bigger.getX(), bigger.getY(), bigger.getZ(), PaperBlocks.BIGGER.get());
             site.interacts.add(new Site.Interact(st.id() + "_" + handle.card() + "_smaller_" + handle.x(), smaller, (live, player) -> push(live, st, handle.card(), -1)));
@@ -115,7 +121,7 @@ public final class Shadows {
         if (st.door() > 0) site.link(st.x0() + 2, st.floor(), 2, st.x0() + st.width() - 1, st.floor() + st.door(), 2);
         for (Handle handle : st.handles()) if (handle.y() > 0) site.link(st.x0() + 2, st.floor(), 2, st.x0() + handle.x(), st.floor() + handle.y(), 2);
         if (!st.cards().isEmpty()) {
-            BlockPos back = new BlockPos(st.x0() + 2, st.floor() + 1, st.pane());
+            BlockPos back = new BlockPos(st.x0() + 2, st.floor() + 1, 0);
             s.set(back.getX(), back.getY(), back.getZ(), PaperBlocks.BACK.get());
             site.interacts.add(new Site.Interact(st.id() + "_back", back, (live, player) -> reset(live, st)));
         }
@@ -131,7 +137,7 @@ public final class Shadows {
      */
     private static Map<BlockPos, BlockState> cardBlocks(Stage st, Card card, int stop) {
         Map<BlockPos, BlockState> out = new LinkedHashMap<>();
-        int z = st.pane() + 2 + stop * 4, top = 0;
+        int z = CARDS_Z + (st.deep() - 3) + stop * 4, top = 0;
         for (int[] c : card.cells()) {
             out.put(new BlockPos(st.x0() + card.px() + c[0], st.floor() + card.py() + c[1], z), PaperBlocks.CARD.get().defaultBlockState());
             if (c[0] == 0) top = Math.max(top, c[1]);
@@ -154,7 +160,7 @@ public final class Shadows {
     public static boolean push(LiveSite live, Stage st, String id, int by) {
         Card card = st.card(id);
         int from = stop(live, st, id), to = Math.max(0, Math.min(SIZES.length - 1, from + by));
-        BlockPos at = new BlockPos(st.x0() + card.px(), st.floor() + 1, st.pane());
+        BlockPos at = new BlockPos(st.x0() + card.px(), st.floor() + 1, 1);
         if (to == from || busy(live, st)) {
             live.sound(at, SoundEvents.COPPER_TRAPDOOR_CLOSE, 1f, 0.6f);
             return false;
@@ -168,9 +174,14 @@ public final class Shadows {
     public static void reset(LiveSite live, Stage st) {
         Map<String, Integer> to = new LinkedHashMap<>();
         for (Card card : st.cards()) if (stop(live, st, card.id()) != card.first()) to.put(card.id(), card.first());
-        if (to.isEmpty() || busy(live, st)) return;
-        live.sound(new BlockPos(st.x0() + 1, st.floor() + 1, st.pane()), SoundEvents.COPPER_TRAPDOOR_OPEN, 1.4f, 0.6f);
-        move(live, st, to);
+        if (busy(live, st)) return;
+        live.sound(new BlockPos(st.x0() + 1, st.floor() + 1, 1), SoundEvents.COPPER_TRAPDOOR_OPEN, 1.4f, 0.6f);
+        // What was loose goes back too, once its shadow is under it again.
+        if (to.isEmpty()) live.resetBodies(st.id() + "_");
+        else {
+            move(live, st, to);
+            live.after(WARNING + 2, () -> live.resetBodies(st.id() + "_"));
+        }
     }
 
     private static Set<Long> solid(LiveSite live, Stage st, Map<String, Integer> changed) {
@@ -188,7 +199,7 @@ public final class Shadows {
         // The new outline, white on the screen.
         List<BlockPos> marks = new ArrayList<>();
         for (long cell : next) {
-            if (old.contains(cell)) continue;
+            if (old.contains(cell) || plate(st, kx(cell), ky(cell))) continue;
             BlockPos at = new BlockPos(st.x0() + kx(cell), st.floor() + ky(cell), 0);
             marks.add(at);
             live.set(at, PaperBlocks.SCREEN_MARK.get().defaultBlockState());
@@ -210,6 +221,21 @@ public final class Shadows {
             live.sound(middle, SoundEvents.BUNDLE_DROP_CONTENTS, 2f, 0.5f);
             live.sound(middle, SoundEvents.WOOL_PLACE, 2f, 0.6f);
         });
+    }
+
+    /** Whether a handle's plate is in the screen at this cell. */
+    private static boolean plate(Stage st, int x, int y) {
+        if (x == 2 && y == 1) return true;
+        for (Handle handle : st.handles()) if (handle.x() == x && (handle.y() == y || handle.y() + 1 == y)) return true;
+        return false;
+    }
+
+    /** How this stage is seen: from the middle of the house, level, with the whole screen in the picture. */
+    public static com.killclaude.camera.SideZone zone(Site site, Stage st) {
+        net.minecraft.world.phys.AABB box = site.world(Site.box(st.x0(), st.floor() - 1, 1, st.x0() + st.width(), st.floor() + st.height(), st.pane()));
+        double z = CAMERA_Z + (st.deep() - 3) * 2 + 0.5, high = 2 * (z - 1) * Math.tan(Math.toRadians(FOV / 2));
+        Vec3 eye = site.world(new Vec3(st.x0() + st.width() / 2.0, st.floor() + high * (0.5 - FLOOR_AT), z));
+        return new com.killclaude.camera.SideZone(box, eye, Direction.NORTH, FOV);
     }
 
     private static void cell(LiveSite live, Stage st, long cell, BlockState state) {

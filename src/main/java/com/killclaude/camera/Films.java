@@ -31,6 +31,11 @@ public final class Films {
         KcNetwork.sendToPlayer(player, new FilmPayload(Kind.ROLL, ticks, degrees));
     }
 
+    /** The places near this player that are seen from the side, in place of any sent before. An empty list ends it. */
+    public static void sideViews(ServerPlayer player, java.util.List<SideZone> zones) {
+        KcNetwork.sendToPlayer(player, new com.killclaude.net.SideViewPayload(zones));
+    }
+
     /** For the playground: the view over the shoulder, and films that belong to other places, around wherever the player stands. */
     public static void play(ServerPlayer player, Kind kind) {
         KcNetwork.sendToPlayer(player, new FilmPayload(kind, 0, 0));

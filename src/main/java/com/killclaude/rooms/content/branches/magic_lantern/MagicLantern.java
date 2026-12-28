@@ -119,6 +119,10 @@ public final class MagicLantern {
         TallStage.build(site, s, BIG);
         outside(s);
 
+        // Every stage with a screen is seen from the side. Said again now and then, for whoever comes late.
+        List<com.killclaude.camera.SideZone> zones = STAGES.stream().filter(st -> st != BOX).map(st -> Shadows.zone(site, st)).toList();
+        site.onSetup.add(live -> views(live, zones));
+
         site.arrival("boss", BIG.x0() + 2.5, BIG.floor(), 3.5, -90);
         site.camera("far", -40, 30, 75, 70, 14, 0)
                 .camera("far_end", 215, 44, 70, 130, 26, 0)
@@ -164,6 +168,11 @@ public final class MagicLantern {
         if (!open && st.deep() == 3) lamp(s, x0 + st.width() / 2, f, f + 6, Shadows.LAMP_Z + 1);
     }
 
+    private static void views(com.killclaude.rooms.level.LiveSite live, List<com.killclaude.camera.SideZone> zones) {
+        live.after(60, () -> views(live, zones));
+        for (net.minecraft.server.level.ServerPlayer player : live.playersHere()) com.killclaude.camera.Films.sideViews(player, zones);
+    }
+
     static void lamp(Sculpt s, int x, int floor, int y, int z) {
         for (int at = floor; at < y - 1; at++) s.set(x, at, z, PaperBlocks.cane(Direction.Axis.Y));
         for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) {
@@ -194,7 +203,6 @@ public final class MagicLantern {
             s.set(st.x0() + x, f + 8, 2, PaperBlocks.BELLOWS.get());
             site.body(new Site.Body("boxing_crate_" + x, new BlockPos(st.x0() + x, f + 8, 2), new BlockPos(st.x0() + x, f + 8, 2), 2.0, null, null, null));
         }
-        Halls.reset(site, s, "boxing_crate", st.x0() + 4, f + 1, st.pane(), Direction.NORTH);
         site.fights.add(new Site.Fight("boxing", Site.box(st.x0() + 2, f, 1, st.x0() + st.width() - 1, f + 12, 4), List.of("boxing_in"), List.of("boxing_out"),
                 List.of(Site.ground(st.x0() + 8, f, 2), Site.ground(st.x0() + 12, f, 2), Site.ground(st.x0() + 17, f, 2), Site.ground(st.x0() + 21, f, 2),
                         Site.ground(st.x0() + 8, f + 8, 2), Site.ground(st.x0() + 17, f + 4, 2)),
@@ -217,8 +225,8 @@ public final class MagicLantern {
         s.set(st.x0() + 4, f + 1, 14, PaperBlocks.PRINT.get());
         s.set(st.x0() + 4, f, 12, PaperBlocks.cane(Direction.Axis.Y));
         // The hole, with a pane in it.
-        for (int z = 7; z <= 13; z++) for (int y = f + 1; y <= f + 4; y++) s.set(x1, y, z, Blocks.BARRIER);
-        for (int z = 6; z <= 14; z++) {
+        for (int z = 18; z <= 28; z++) for (int y = f + 1; y <= f + 4; y++) s.set(x1, y, z, Blocks.BARRIER);
+        for (int z = 17; z <= 29; z++) {
             s.set(x1, f, z, PaperBlocks.BAND.get());
             s.set(x1, f + 5, z, PaperBlocks.BAND.get());
         }

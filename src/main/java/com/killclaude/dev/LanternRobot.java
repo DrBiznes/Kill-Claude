@@ -47,9 +47,10 @@ final class LanternRobot {
 
         // 1: the hill. The first push is a real click on the handle.
         Shadows.Stage hill = MagicLantern.HILL;
+        stand(live, hill, 3, 0);
         house(live, hill, "1_hill");
         stand(live, hill, 14, 0);
-        act(() -> live.use(me(), live.site.world(new BlockPos(hill.x0() + 14, hill.floor(), hill.deep() + 1))));
+        act(() -> live.use(me(), live.site.world(new BlockPos(hill.x0() + 14, hill.floor(), 0))));
         house(live, hill, "1_hill_warned");
         waitTicks(Shadows.WARNING);
         check(on(() -> Shadows.stop(live, hill, "a")) == 1, "a click on the hill's handle did not make its shadow smaller");
@@ -75,6 +76,7 @@ final class LanternRobot {
 
         // 3: wall and tower.
         Shadows.Stage tower = MagicLantern.TOWER;
+        stand(live, tower, 3, 0);
         house(live, tower, "3_tower");
         solve(live, tower, 6, new Move("a", -1, 7, 0), new Move("a", -1, 7, 0), new Move("b", -1, 6, 0), new Move("b", -1, 6, 0), new Move("a", 1, 10, 3), new Move("a", 1, 10, 3),
                 new Move("b", 1, 10, 3));
@@ -86,6 +88,7 @@ final class LanternRobot {
 
         // 5: the house and the chimney.
         Shadows.Stage chimney = MagicLantern.CHIMNEY;
+        stand(live, chimney, 3, 0);
         house(live, chimney, "5_chimney");
         solve(live, chimney, 12, new Move("a", -1, 0, 0), new Move("b", 1, 19, 0), new Move("b", 1, 19, 0), new Move("a", -1, 0, 0), new Move("b", -1, 19, 0), new Move("b", -1, 19, 0),
                 new Move("a", 1, 12, 3), new Move("a", 1, 14, 6));
@@ -145,20 +148,10 @@ final class LanternRobot {
         log("  {}: {} moves, as the solver has them", st.id(), moves.length);
     }
 
-    /** A picture of the stage from where its lamp is, as nobody in a run sees it. The robot is put back where it stood. */
+    /** A picture as the player has it: on a stage that is the view from the side. */
     private static void house(LiveSite live, Shadows.Stage st, String name) {
-        Vec3 was = on(() -> me().position());
-        Vec3 from = new Vec3(st.x0() + st.width() / 2.0, st.floor() + 5, st.deep() + 13), to = new Vec3(st.x0() + st.width() / 2.0, st.floor() + 6, 0);
-        act(() -> live.run.teleport(me(), live.site.world(from), 180));
-        PlaygroundSelfTest.aimAt = () -> live.site.world(to);
-        act(() -> me().getAbilities().flying = true);
-        act(() -> me().onUpdateAbilities());
-        waitTicks(14);
+        waitTicks(20);
         quick("lantern_" + name);
-        act(() -> me().getAbilities().flying = false);
-        act(() -> me().onUpdateAbilities());
-        act(() -> live.run.teleport(me(), was, -90));
-        waitTicks(4);
     }
 
     private static void stand(LiveSite live, Shadows.Stage st, int x, int y) {

@@ -51,7 +51,7 @@ public final class TallStage {
                 // Its light on the screen: a row of bright cloth over its end of the stage.
                 for (int dx = -7; dx <= 7; dx++) o.set(x0 + LAMP[n] + dx, f + st.height() - 1, 0, PaperBlocks.SCREEN_MARK.get());
             });
-            BlockPos sw = new BlockPos(x0 + SWITCH[lamp], f + 1, st.pane());
+            BlockPos sw = new BlockPos(x0 + SWITCH[lamp], f + 1, 0);
             s.set(sw.getX(), sw.getY(), sw.getZ(), PaperBlocks.SWITCH.get());
             s.set(sw.getX(), sw.getY() - 1, sw.getZ(), PaperBlocks.BAND.get());
             s.set(sw.getX(), sw.getY() + 1, sw.getZ(), PaperBlocks.BAND.get());
@@ -109,7 +109,7 @@ public final class TallStage {
     /** Lights this lamp and puts the other out. Tall Tale hears of it. */
     public static void light(LiveSite live, Stage st, int lamp, boolean tell) {
         int now = (Integer) live.memory().getOrDefault("lamp", 0);
-        BlockPos at = new BlockPos(st.x0() + SWITCH[lamp], st.floor() + 1, st.pane());
+        BlockPos at = new BlockPos(st.x0() + SWITCH[lamp], st.floor() + 1, 1);
         if (now == lamp) {
             live.sound(at, SoundEvents.COPPER_TRAPDOOR_CLOSE, 1f, 0.6f);
             return;
