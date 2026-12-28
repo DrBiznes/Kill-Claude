@@ -1,7 +1,7 @@
 # The invite lobby
 
 Main menu > Multiplayer takes you to the hub, where your party stands in a row at the way in, in front of a fixed camera.
-The host sends friends an address, everybody picks their starting items, and the party walks into the hub together.
+The host sends friends an address, everybody picks their starting items, and each walks into the hub when they like, the host first.
 There is no server of ours in it: the host's own game is the server, and [e4mc](https://modrinth.com/mod/e4mc)
 gives it an address the internet can reach.
 
@@ -11,22 +11,24 @@ gives it an address the internet can reach.
 2. e4mc prints its address in chat, and we add what to do with it. The address is also at the top of
    the screen with a **Copy address** button.
 3. **Friends:** Join a friend on the main menu, paste the address. They appear in the row.
-4. Everyone picks one of four starting items. It shows in their hand and on their card. How hard the run gets is asked at the gate, not here ([HUB.md](HUB.md) §8a). Friends press **Ready up**.
-5. The host's button reads "Waiting for 2" until all friends are ready, then **Start**. Alone, the
-   host can start at once.
-6. **Start changes nothing but the view:** the party turns round to the hub, the camera flies into each player's own
-   eyes, and they walk off. No loading, nobody is moved.
-7. Whoever joins after that lands in the hub, with the items they used last or the Blade. If a run is going, they watch it ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
+4. Everyone picks one of four starting items. It shows in their hand and on their card. How hard the run gets is asked at the gate, not here ([HUB.md](HUB.md) §8a).
+5. **The host presses Play when they like.** Until then the friends' button reads "Waiting for host". After that each friend
+   presses **Play** for themselves, and nobody waits for anybody (**Decided**, james, 2026-12-28). Being ready is asked at the gate, before a run.
+6. **Play changes nothing but the view:** you turn round to the hub, the camera flies into your own eyes, and you walk off.
+   No loading, nobody is moved. Those who still pick move together in the row.
+7. **Whoever joins later** gets the same screen and can press Play at once. While a run is on the button reads **Watch the run**:
+   they watch it, and play the next one with what they picked ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
+8. **Straight into the hub, without the screen,** go those who lost the connection to a run and are taken back to it, and whoever only watches.
+9. **If the host starts a run while somebody is still picking,** they are waited for like everybody else, and come along when the gate opens.
 
 Decisions:
 
 - **A real place in the hub, not a stage of its own** (**Decided**, user, 2026-12-26), so that the invite runs straight into the game.
 - **Up to four players**, because the levels are. A fifth can come in and watch.
-- **The host starts; there is no countdown.** A lone host who readied up would otherwise leave before
-  their friends arrive.
+- **Nobody walks around in the hub before the host does** (**Decided**, james, 2026-12-28).
 - **The row is always centred,** so a host waiting alone is in the middle of the shot.
 - **Chat stays usable** (T), and Escape opens the pause menu.
-- **Singleplayer goes through the same screen** (**Decided**, james, 2026-12-27): you pick your starting items and press Start, but nothing opens to others and no address shows (`Home.Door.SOLO`).
+- **Singleplayer goes through the same screen** (**Decided**, james, 2026-12-27): you pick your starting items and press Play, but nothing opens to others and no address shows (`Home.Door.SOLO`).
 - **Someone who came in by Singleplayer** can still invite: the pause menu has **Invite friends** in the top right corner.
 
 ### 1a. Everyone needs the same build
@@ -77,10 +79,10 @@ the game ends for all.
 
 | Class | Job |
 |---|---|
-| `lobby.Lobby` | Server: the row, starting items, ready, start. Registers behind `Home.Door.LOBBY`; the hub itself comes from `Hub.enter` |
+| `lobby.Lobby` | Server: the row, starting items, letting each go. Registers behind `Home.Door.LOBBY`, `SOLO` and `LATE`; the hub itself comes from `Hub.enter` |
 | `lobby.LobbyStage` | The places in the row and the camera's, at the hub's way in |
 | `lobby.client.LobbyClient` | The camera, its flight into the player's eyes, and hiding the HUD |
-| `lobby.client.LobbyScreen` | Cards, item buttons, Ready / Start, the address ([HUD_AND_UI.md](HUD_AND_UI.md) §2h) |
+| `lobby.client.LobbyScreen` | Cards, item buttons, Play, the address ([HUD_AND_UI.md](HUD_AND_UI.md) §2h) |
 | `lobby.client.InviteLink` | The only class that knows e4mc |
 
 - **e4mc has no API.** It starts whenever a world opens to LAN, so `InviteLink` does that. It reports only
@@ -106,6 +108,7 @@ Two robot clients go through the menus and the lobby together and check it. Star
 ```bash
 ./gradlew runLobbyHost
 ./gradlew runLobbyGuest                      # joins over this machine
+./gradlew runLobbyLate                       # a third, once the two are in the run: it picks, and watches
 ./gradlew runLobbyGuest -Paddress=<address>  # joins through e4mc, with the address the host shows
 ```
 

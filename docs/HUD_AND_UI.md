@@ -168,12 +168,12 @@ Point at an item, and the part of a stat it gives turns clay. The recipe book an
 ## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 
 Drawn over the live view of the party in the hub, so all of it is dark panels at the edges and under feet, never over a body.
-- **Card** under each player: face, name, the name of their kit and its weapon. A full star when ready, the thinking star while they choose. Yours has an ivory edge.
+- **Card** under each player: face, name, the name of their kit and its weapon. The star is the host. Yours has an ivory edge.
 - **Classes:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
   means "you can't press this", and it isn't solid clay, because that is the mouse.
 - **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
-  You can switch as often as you like until you are ready. The mouse stays where it is.
-- **Ready up / Start** is the one main action, so it is the tallest button, right of that panel.
+  You can switch as often as you like. The mouse stays where it is.
+- **Play** is the one main action, so it is the tallest button, right of that panel.
 - **Address:** top right, with Copy under it. The star thinks while the address is on its way.
 
 ## 2i. What an item in a chest does (`client/hud/ItemLine`)

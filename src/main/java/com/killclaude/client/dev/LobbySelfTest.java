@@ -154,9 +154,9 @@ public final class LobbySelfTest {
             }
             case 5 -> {
                 if (HOST) {
-                    // Until the others have done what they came for and left.
+                    // Until the others have done what they came for and left. A third game takes a while to start.
                     empty = mc.getSingleplayerServer().getPlayerCount() > 1 ? 0 : empty + 1;
-                    if (stepTicks > 600 && empty > 300) finish(mc, "PASS, invite state " + InviteLink.state() + " " + InviteLink.address());
+                    if (stepTicks > 1600 && empty > 300) finish(mc, "PASS, invite state " + InviteLink.state() + " " + InviteLink.address());
                 } else if (stepTicks > 100) {
                     // Loses the connection, and joins again.
                     next(mc, "dropping out");

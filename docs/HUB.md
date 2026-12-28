@@ -296,9 +296,9 @@ They are proud of their houses and live in them. **The joke is on the building o
 4. **Friends ready up from wherever they are:** with **Y** (it can be changed in the controls), a click in chat, or on the start screen. Only the host has to go to the gate, so nobody is fetched from the range or the ranch.
 5. **When the world stands and everybody is ready,** the light turns white, reaches for you and closes over the screen. Behind it you change worlds, so Minecraft's loading screen is never seen. It opens onto the run, with the world's name over it.
 
-- **Nobody holds up the party.** Who hasn't moved for a minute isn't waited for and comes along. The host can go without waiting, or call it off.
+- **Nobody holds up the party.** Who hasn't moved for a minute since they were asked isn't waited for and comes along. The host can go without waiting, or call it off.
 - **A run you left:** the screen says which and how far it got, and offers *Go on* and *Start over*. Its save is only thrown away in the moment the new run begins, so calling it off keeps the old one.
-- **Friends who join while it is being built** can come along.
+- **Friends who join while it is being built,** or who are still picking on the landing, can come along.
 - **In code:** `GateCall` is the server's side. `RunManager.hold` builds a run without starting it, `release` starts it with a party, `callOff` forgets it. `GateLight` is the light in the frame, `Veil` what closes over the screen, `CallHud` the panel. All three take their colours from `Swirl`.
 
 ## 9. Trying and testing it
@@ -309,7 +309,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
 - **The whole story:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win on foot, leaves and rejoins a run on the way, and photographs everybody (`client/dev/HubSelfTest`). It walks fixed points, which move with the places.
 - **One version:** `-Pland=before` (or `after`) photographs the places, picks a class, borrows a weapon, loses it by leaving, and starts a run at the gate. `-Pshots=range_` takes only the pictures whose names begin like that.
-- **Starting a run:** the board THE HUB, **Start a run**, alone or with two made-up friends who ready up by themselves. Robots: `runHubSelfTest` (alone, going on with a left run, starting over) and the two of the lobby (`runLobbyHost` with `runLobbyGuest`: a friend on the landing readies up with the key, and a run called off half built leaves nothing behind).
+- **Starting a run:** the board THE HUB, **Start a run**, alone or with two made-up friends who ready up by themselves. Robots: `runHubSelfTest` (alone, going on with a left run, starting over) and the two of the lobby (`runLobbyHost` with `runLobbyGuest`: a friend on the landing readies up with the key, a run called off half built leaves nothing behind, and the friend drops out and comes back; a third, `runLobbyLate`, comes during the run and watches).
 - **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.
 
 ## 10. Claude's study: his settings as a place

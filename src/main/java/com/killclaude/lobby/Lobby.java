@@ -15,7 +15,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,13 +40,6 @@ public final class Lobby {
     private static final Set<UUID> LINEUP = new LinkedHashSet<>();
     /** What the buttons said last: whether there is a run to watch. */
     private static boolean watchable;
-
-    private static final List<Consumer<ServerPlayer>> GO = new ArrayList<>();
-
-    /** Told of each player who goes on into the hub. Whoever hosts is the first. */
-    public static void onGo(Consumer<ServerPlayer> told) {
-        GO.add(told);
-    }
 
     public static void init() {
         Home.onArrive(Home.Door.LOBBY, Lobby::arrive);
@@ -127,7 +119,6 @@ public final class Lobby {
         KcNetwork.sendToPlayer(player, LobbyPayload.CLOSED);
         lineUp(player.server);
         sync(player.server);
-        GO.forEach(told -> told.accept(player));
     }
 
     private static void remove(ServerPlayer player) {
