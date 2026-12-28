@@ -19,6 +19,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class ColdStorageGameTests {
     private ColdStorageGameTests() {}
 
+    /** The slide off the mountain can be ridden, with both jumps. */
+    @GameTest(template = "empty", batch = "sable", timeoutTicks = 1300)
+    public static void sledRidesTheMountain(GameTestHelper helper) {
+        com.killclaude.dev.SlideGameTests.ride(helper, Slide.CHUTE.moved(new net.minecraft.world.phys.Vec3(500, 0, 600)), "test/mountain", 1200);
+    }
+
     /** Every builder gets a plot that is flat, empty, and at the end of a way anyone can walk. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void coldStoragePlotsAreReady(GameTestHelper helper) {

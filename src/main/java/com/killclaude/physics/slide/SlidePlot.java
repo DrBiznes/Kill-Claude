@@ -58,7 +58,7 @@ public final class SlidePlot extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
-                StationButton.action("ride", "Get on", "A and D steer, space hops", this::aboard),
+                StationButton.action("ride", "Get on", "steer with A and D", this::aboard),
                 StationButton.action("end", "The end", "watch them come in", this::end),
                 StationButton.action("reset", "Reset", "sleds go to the top", p -> reset(p.serverLevel())));
     }

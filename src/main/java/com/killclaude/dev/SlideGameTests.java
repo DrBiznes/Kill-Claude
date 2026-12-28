@@ -23,19 +23,23 @@ public final class SlideGameTests {
 
     private static final BlockPos AT = new BlockPos(136, 60, 260);
 
-    /** Down through two bends and over a jump: it gets to the bottom on its runners, fast, and stays on the ice. */
+    /** The playground's run: it gets to the bottom on its runners, fast, and stays on the ice. */
     @GameTest(template = "empty", batch = "sable", timeoutTicks = 900)
     public static void sledRidesDown(GameTestHelper helper) {
+        ride(helper, SlidePlot.CHUTE.moved(Vec3.atLowerCornerOf(AT)), "test/slide", 880);
+    }
+
+    /** A robot rides a chute from the top to the bottom, in a test of at least {@code ticks} + 20. */
+    public static void ride(GameTestHelper helper, Chute chute, String owner, int ticks) {
         ServerLevel level = helper.getLevel();
-        String owner = "test/slide";
-        load(level, true);
-        SableBridge.removeInside(level, new AABB(AT).inflate(130));
-        Chute chute = SlidePlot.CHUTE.moved(Vec3.atLowerCornerOf(AT));
+        AABB room = chute.room();
+        load(level, room, true);
+        SableBridge.removeInside(level, room);
         chute.build(1, 8, (pos, state) -> level.setBlock(pos, state, 2));
-        FreeSled sled = FreeSled.launch(level, AT.offset(12, 70, 4), chute.at(3), chute.yaw(3), owner);
-        double[] along = {3}, fastest = {0}, worst = {0}, air = {0};
+        FreeSled sled = FreeSled.launch(level, BlockPos.containing(chute.at(6).add(0, 6, 0)), chute.at(6), chute.yaw(6), owner);
+        double[] along = {6}, fastest = {0}, worst = {0}, air = {0};
         int[] done = {0};
-        for (int t = 20; t < 880; t++) {
+        for (int t = 20; t < ticks; t++) {
             int now = t;
             helper.runAtTickTime(t, () -> {
                 if (done[0] > 0) return;
@@ -54,9 +58,9 @@ public final class SlideGameTests {
                 }
             });
         }
-        helper.runAtTickTime(885, () -> {
+        helper.runAtTickTime(ticks + 5, () -> {
             PhysicsRegistry.remove(level, owner);
-            load(level, false);
+            load(level, room, false);
             helper.assertTrue(done[0] > 0, "it is stuck at " + along[0] + " of " + chute.length());
             helper.assertTrue(fastest[0] > 10, "it is slow: " + fastest[0]);
             helper.succeed();
@@ -67,8 +71,8 @@ public final class SlideGameTests {
         return Math.round(d * 100) / 100.0;
     }
 
-    private static void load(ServerLevel level, boolean on) {
-        int x0 = AT.getX() >> 4, x1 = AT.getX() + 106 >> 4, z0 = AT.getZ() >> 4, z1 = AT.getZ() + 122 >> 4;
+    private static void load(ServerLevel level, AABB room, boolean on) {
+        int x0 = (int) room.minX >> 4, x1 = (int) room.maxX >> 4, z0 = (int) room.minZ >> 4, z1 = (int) room.maxZ >> 4;
         for (int x = x0 - 2; on && x <= x1 + 2; x++) for (int z = z0 - 2; z <= z1 + 2; z++) level.getChunk(x, z);
         for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) level.setChunkForced(x, z, on);
     }

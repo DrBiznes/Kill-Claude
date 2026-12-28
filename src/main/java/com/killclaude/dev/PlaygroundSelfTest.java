@@ -150,7 +150,6 @@ public final class PlaygroundSelfTest {
             // The board OLD TOWN: each button leads to its own place in the hub.
             Map.entry("old_town_board", OldTownScript::oldTown),
             // Our camera: V and F5, the view over the shoulder in the open, moving and at a wall, the shakes, every film and skipping one, a boss coming in.
-            Map.entry("sled", SlideScript::sled),
             Map.entry("camera", CameraScript::camera),
             // The player's body from over the shoulder: steps to every side, the Blade's hits, every button of the board, a ride through a tube.
             Map.entry("motion", MotionScript::motion),
@@ -216,7 +215,8 @@ public final class PlaygroundSelfTest {
             Map.entry("pushes", PushScript::pushes),
             // The sand yacht: a ride with each sail, a fall overboard, and the bell.
             Map.entry("yacht", YachtScript::yacht),
-            // The sled run: up the rope, down again, and the bells at the stations.
+            // The loose sled: down the whole run with real keys.
+            Map.entry("sled", SlideScript::sled),
             // The five golden things of Finders Keepers, near, from 15 blocks, and in a thief's claws.
             Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
