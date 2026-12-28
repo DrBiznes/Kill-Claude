@@ -1,5 +1,6 @@
 package com.killclaude.ending.drive.client;
 
+import com.killclaude.camera.client.CameraClient;
 import com.killclaude.ending.EndingModule;
 import com.killclaude.ending.drive.DrivePayload;
 import com.killclaude.ending.drive.GuardianRideEntity;
@@ -51,10 +52,10 @@ public final class DriveClient {
     private static void tick(Minecraft mc) {
         boolean driving = GuardianRideEntity.isDriving(mc.player);
         if (driving && before == null) {
-            before = mc.options.getCameraType();
-            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            before = CameraClient.vanilla();
+            CameraClient.vanilla(CameraType.THIRD_PERSON_BACK);
         } else if (!driving && before != null) {
-            mc.options.setCameraType(before);
+            CameraClient.vanilla(before);
             before = null;
         }
         // The click itself has been counted. Held weapons ask whether the button is down, and they are put away.

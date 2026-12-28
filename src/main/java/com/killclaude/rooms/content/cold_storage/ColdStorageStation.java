@@ -30,6 +30,7 @@ public final class ColdStorageStation extends BasicStation {
                 StationButton.command("shop", "Play it", "in the hut", "killclaude run trial shop cold_storage"),
                 StationButton.command("moves", "Secrets", "all moves", "killclaude run trial moves cold_storage"),
                 StationButton.action("curling", "Curling", "on the lake", player -> play(player, "place/curling")),
+                StationButton.action("sled", "The sled run", "up the glacier", player -> play(player, "place/sled")),
                 StationButton.action("globe", "The Snow Globe", "from its door", player -> play(player, "branch/snow_globe")),
                 StationButton.action("skater", "The Skater", "the boss", player -> play(player, "snow_globe")),
                 StationButton.action("rink", "The Rink", "the boss", player -> play(player, "rink")),

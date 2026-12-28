@@ -14,7 +14,7 @@ gives it an address the internet can reach.
 4. Everyone picks one of three starting items. It shows in their hand and on their card. How hard the run gets is asked at the gate, not here ([HUB.md](HUB.md) §8a).
 5. **The host presses Play when they like.** Until then the friends' button reads "Waiting for host". After that each friend
    presses **Play** for themselves, and nobody waits for anybody (**Decided**, james, 2026-12-28). Being ready is asked at the gate, before a run.
-6. **Play changes nothing but the view:** you turn round to the hub, the camera flies into your own eyes, and you walk off.
+6. **Play changes nothing but the view:** you turn round to the hub, the camera comes over your shoulder into your own eyes ([CAMERA.md](CAMERA.md) §4), and you walk off.
    No loading, nobody is moved. Those who still pick move together in the row.
 7. **Whoever joins later** gets the same screen and can press Play at once. While a run is on the button reads **Watch the run**:
    they watch it, and play the next one with what they picked ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
@@ -81,7 +81,7 @@ the game ends for all.
 |---|---|
 | `lobby.Lobby` | Server: the row, starting items, letting each go. Registers behind `Home.Door.LOBBY`, `SOLO` and `LATE`; the hub itself comes from `Hub.enter` |
 | `lobby.LobbyStage` | The places in the row and the camera's, at the hub's way in |
-| `lobby.client.LobbyClient` | The camera, its flight into the player's eyes, and hiding the HUD |
+| `lobby.client.LobbyClient` | The camera while you pick, and hiding the HUD. The way into the player's eyes is `camera.client.EntranceFilm` |
 | `lobby.client.LobbyScreen` | Cards, item buttons, Play, the address ([HUD_AND_UI.md](HUD_AND_UI.md) §2h) |
 | `lobby.client.InviteLink` | The only class that knows e4mc |
 

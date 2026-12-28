@@ -41,7 +41,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Enemy lab** | south edge of the plaza, facing the arena at `(0, 0)` | ENEMIES, FIGHT. The arena is the M1 arena at the same coordinates as `killclaude:arena`, with **no walls** |
 | **Weapon range** | east, `x 46..113`, `z -61..-28` | GUNS, RARE GUNS, MAGIC, BLADES + THROWN, TARGETS, and a lane 40 blocks long |
 | **Items and loot** | between plaza and range | ITEMS, ONE ITEM, RARE ITEM, START SETS, and a working **weapon shrine** |
-| **Moves** | east of the arena | MOVES, the moves course and the jump course |
+| **Moves** | east of the arena | MOVES, CAMERA, the moves course and the jump course |
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
@@ -99,11 +99,13 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **WATER AND AIR** (New things) | A waterfall and a stream to walk up to, a button for each world's air, and *Exploring*, *In a branch*, *In a fight*: how far all of it steps back |
 | **CREDITS** (New things) | The credits ([../HUD_AND_UI.md](../HUD_AND_UI.md) §6a): **Roll them** as after a win, **Before a win** as from the main menu, without the ending. Your real ones come 8 seconds after you get home from a won run |
 | **WORKBENCH** (New things) | Minecraft's own options as dials and levers. Click turns up, sneak and click down. They are your real options and stay turned |
+| **CAMERA** | Our camera ([../CAMERA.md](../CAMERA.md)): **Shoulder view** (V does the same), **Small shake**, **Big shake**, and the films without the way to them: **Entrance**, **Into the gate**, **Arrival**. **Boss intro** takes you to the Stargazer; walk into its room. What to judge: is the tilt subtle enough, can you fight with V on, are the films short enough |
 | **MOVES** | Wall Kick, Slam, Leap (each cycles through 0, 1 and 3 copies of its item), Lent (all three as a branch lends them, on/off), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **PHYSICS TOYS** (New things) | **Barrels** puts you on top of the ramp: walk into one. **Tip the stone**: walk against it until it goes, then cross. **Swing**: jump on, hold W, jump off on the way up, double jump. **Bang**: crates fly. **Tokens** puts five where the barrels and the stone come down. **Tool Use**, **Reset**. What to judge: does a barrel go where you want, does the stone take too long, does the swing throw you far enough, and is the camera that tilts with it fun or sickening ([../ROOM_KIT.md](../ROOM_KIT.md) §4g) |
 | **SAND YACHT** (New things) | **Get on** puts you at the winch: right-click it for more sail, sneak for less. **Landing 2** has a bell that calls the yacht. **Reset**. What to judge: is a lap fun, is it more fun with two, is full sail wild enough, do you want to steer ([../ROOM_KIT.md](../ROOM_KIT.md) §4h) |
+| **SLED RUN** (New things) | **Get on** puts you on the sled: ring the bell on its nose. **The top** starts there. **Reset**. Lean by standing on one side, and the bells on the walls ring. What to judge: is it fast enough, does leaning feel like yours, is the way up too long. The real one is **The sled run** on the board COLD STORAGE ([../ROOM_KIT.md](../ROOM_KIT.md) §4j) |
 | **THE SANDBOX** (New things) | **Play it** is a whole run there, **King of the Castle** starts it at the bells, before the final boss. Or on foot: from **the way in**, **the canyon**, **the castle** or **the dunes**. The first press takes a few seconds. **Play it** also starts at the combat shrine with 200 Tokens, in the bucket shop, or with every move, for its lids and secrets ([PLACES.md](../layers/sandbox/PLACES.md) §8). On foot nothing lives there and there are no chests. **The Hourglass** and **The Toy Boat** ([../layers/sandbox/BRANCHES.md](../layers/sandbox/BRANCHES.md)): a real run of one branch, *from its door* or straight to its boss (**The Egg Timer**, **The Skipper**). The green button beside the way in leads back. What to judge: is it too big, do you see where to go, do you want to climb down ([../layers/sandbox/README.md](../layers/sandbox/README.md)) |
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **LOCATOR, MAP** | Marks for the locator bar and the minimap: Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear. **Map view** (from the sky or inside; go into a baked room to compare), **Forget map** (blank, as a new run starts). In a run the level chooses the view ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
@@ -340,6 +342,8 @@ the button that leads to The Terraces.
 **Weapons on crates only.** `KC_SELFTEST_ONLY='pushes'` has a real client use a blade, Reply All, a gun and two wands on the crates of the physics toys. About 40 seconds.
 
 **Sand yacht only.** `KC_SELFTEST_ONLY='yacht'` has a real client set the sail, ride with each one, leave, and ring the bell. About three and a half minutes.
+
+**Sled only.** `KC_SELFTEST_ONLY='sled'` has a real client ride up and down on the board SLED RUN, once in the middle and once leaning, and ring the bells of both stations. About four minutes.
 
 **The ranch only.** `KC_SELFTEST_ONLY='ranch'` looks at everything there, takes one along with a real click, paints it and brings it home. About two minutes.
 

@@ -91,6 +91,7 @@ public final class ColdStorage {
             Flurries.build(site, s);
             ColdSecrets.build(site);
             Curling.build(site, s);
+            ColdSled.build(site, s, land);
             ColdDetails.build(site, s, land);
         }
         Plot entry = plot("entry");

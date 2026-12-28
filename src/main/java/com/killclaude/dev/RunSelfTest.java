@@ -258,9 +258,12 @@ public final class RunSelfTest {
                     else if (BOSS.endsWith("/castle_king")) castleKing();
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
+                    else if (BOSS.equals("place/sled")) ColdRobot.sled();
                     else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
                     else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);
+                    else if (BOSS.equals("branch/finders_keepers")) FindersRobot.branch(server);
+                    else if (BOSS.equals("branch/rink")) RinkRobot.branch(server);
                     else if (BOSS.equals("branch/sonar")) SonarRobot.branch(server);
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
@@ -555,6 +558,7 @@ public final class RunSelfTest {
         ColdRobot.curling(run, name -> {
             if (photos) picture(name);
         });
+        ColdRobot.sledThere(run);
 
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;
@@ -1334,6 +1338,7 @@ public final class RunSelfTest {
         if (wing.equals("load_test")) crate(site);
         if (wing.equals("thaw")) ThawRobot.puzzles(site, false);
         if (wing.equals("pump_house")) PumpRobot.climb(run, site, false);
+        if (wing.equals("finders_keepers")) FindersRobot.puzzles(site, false);
         if (wing.equals("sonar")) SonarRobot.puzzles(run, site, false);
         if (wing.equals("snow_globe")) GlobeRobot.puzzles(run, site, false);
         if (wing.equals("line_of_sight")) {
