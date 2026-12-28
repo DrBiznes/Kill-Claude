@@ -285,6 +285,10 @@ public final class EnemyEntities {
             com.killclaude.enemy.boss.PrompterEntity::new, com.killclaude.enemy.boss.PrompterEntity.HP_PER_ROUND)
             .size(2.6f, 3.4f, 2f).shadow(1.4f).add();
 
+    public static final Enemy<com.killclaude.enemy.boss.SphinxEntity> SPHINX = Enemy.boss("sphinx",
+            com.killclaude.enemy.boss.SphinxEntity::new, com.killclaude.enemy.boss.SphinxEntity.HP_PER_ROUND)
+            .size(2.6f, 2.8f, 2f).shadow(1.5f).add();
+
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)
             .size(0.6f, 0.9f, 0.6f).speed(0.25).sight(64).add();

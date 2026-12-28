@@ -132,6 +132,7 @@ public final class Tracks {
                     Choice.of(STAND_TALL, LEFT_TO_BLOOM, ONE_MORE_DAY, WENDING)),
                     bosses(Moment.boss("hourglass", "Egg Timer", FAR, STAL),
                             Moment.boss("toy_boat", "Skipper", MELLOHI, MALL),
+                            Moment.boss("pyramid", "Sphinx", STAL, BLOCKS),
                             Moment.boss("high_noon", "Brain Freeze", RELIC, BLOCKS),
                             Moment.boss("toy_chest", "Jack", MUSIC_BOX, CAT),
                             Moment.boss("garbage_collection", "Sweeper", STRAD, CHIRP),
