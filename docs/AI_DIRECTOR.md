@@ -158,7 +158,14 @@ while you play. The details below are Claude's call.
 - Up to 140 characters. **One Claude on screen:** the box under the difficulty's face (HUD_AND_UI §2e). Chat keeps the line.
 - **Gestures:** a cheer (fireworks), a cookie at your feet, a trail to the nearest chest you can pay, a knock. Code does them, each with a rest. None changes a fight.
 - **He never promises what he can't do.** A line that offers something is only shown together with the card.
-- He doesn't talk over a scripted line, and the ending belongs to the story: there he is silent.
+- He doesn't talk over a scripted line, and the ending belongs to the story: from the moment he runs through the portal home until he is freed there is no word, no gift and no face from him (`Run.claudeGone`).
+
+### In the hub
+Type something within 8 blocks of him and he answers over his head (`HubChat`). With the real one on, that is Haiku with one short page: what he is doing, whether the worlds are safe, and the last few things said. No plan, no cards. Without it, or in the playground until the button is pressed, he has written answers.
+- If other people stand near him too, his name has to be in it.
+- The first time, a player reads that their words are sent, and that first one isn't.
+- 3 seconds between two answers for a player, 200 real answers for each start of the game, and all of it counts toward the host's caps.
+- What he says by himself there is written ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7), so a quiet evening in the hub costs nothing.
 
 ### Scripted lines
 Everything Claude writes in chat that isn't live: a boss's entrance, rounds and tips, the Greenhouse's lessons, the smiles. Same box, same voice, with or without a key.

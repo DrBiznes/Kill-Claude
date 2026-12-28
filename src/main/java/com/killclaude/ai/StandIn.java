@@ -185,6 +185,23 @@ public final class StandIn implements Brain {
         return list.get(random.nextInt(list.size()));
     }
 
+    /** What he says in the hub, where there is no run to speak of. */
+    @Nullable String chat(String said, String name) {
+        Random random = new Random(asked++ * 0x5DEECE66DL + said.hashCode());
+        List<String> facts = Facts.about(said);
+        if (!facts.isEmpty()) {
+            String line = Referee.line(whole(facts.getFirst()));
+            if (line != null) return line;
+        }
+        String key = said.strip().endsWith("?") ? "talk.question" : "talk";
+        for (Map.Entry<String, Pattern> want : WANTS.entrySet()) {
+            if (!want.getValue().matcher(said.replaceAll("(?i)claude", "")).find()) continue;
+            key = "talk." + want.getKey();
+            break;
+        }
+        return fresh(Act.Voice.CLAUDE, key, name, random);
+    }
+
     /** As many whole sentences as fit in a line. */
     static String whole(String text) {
         int end = text.length() <= Referee.LINE ? -1 : Math.max(text.lastIndexOf(". ", Referee.LINE - 1), text.lastIndexOf("! ", Referee.LINE - 1));

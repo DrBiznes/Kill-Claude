@@ -104,6 +104,17 @@ public final class ModelBrain implements Brain {
         });
     }
 
+    /** An answer in the hub. The page holds all there is to know there. */
+    CompletableFuture<String> chat(String page) {
+        String persona = "WHO YOU ARE\n" + Act.HIMSELF.persona(Act.Voice.CLAUDE);
+        return send(new Model.Request(talkModel, Instructions.HUB, persona, page, Instructions.REMARK_SCHEMA, REMARK_MOST, true, TALK)).thenApply(answer -> {
+            if (answer.problem() != null) throw new CompletionException(new Model.Failed(answer.problem(), answer.detail()));
+            Decision decision = Answers.read(answer.text(), Ask.remark(new Happening(0, Happening.Kind.QUIET, "P1", "", "")));
+            if (decision == null || decision.reply() == null) throw new CompletionException(new Model.Failed(Model.Problem.NONSENSE, "no answer in it"));
+            return decision.reply().text();
+        });
+    }
+
     private CompletableFuture<Model.Answer> send(Model.Request request) {
         return money.ask(model, request, prices.apply(request.model()), setup.capRun, setup.capMonth);
     }

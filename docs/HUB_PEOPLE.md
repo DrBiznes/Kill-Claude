@@ -121,7 +121,7 @@ It speaks only vanilla's protocol and not our mods', would take a place in the p
 | `waiting` | On the landing, when a party comes back from a run that was won or lost |
 | `leading` | Shows somebody the way, for other code (`HubClaude.lead`) |
 
-He likes places near players best. **Greeting, mumbling and answering** are set lines in `hub_claude.json`: `killclaude.hub_claude.<event>.<n>`, and `doing.<id>.<n>` for what he mumbles at a chore. What he says live is the director's ([AI_DIRECTOR.md](AI_DIRECTOR.md)); it reaches him through `HostEntity.say`.
+He likes places near players best. **Greeting, mumbling and answering** are set lines in `hub_claude.json`: `killclaude.hub_claude.<event>.<n>`, and `doing.<id>.<n>` for what he mumbles at a chore. When you type near him he answers ([AI_DIRECTOR.md](AI_DIRECTOR.md) §5).
 
 **In code,** `world/hub/host`: `Mind` is his day, `HostEntity` the body, `Ways` the roads as a net (`Homestead.ROADS`), `BuildingSite` what he builds, `HubClaude` the way in for others: `near`, `lead`, `stopLeading`. Places are in `rooms/content/hub/HubHost`.
 **A new chore** is one name in `Chore`, its places in `HubHost.CHORES`, a line in `Mind.work` and one in the lang file.

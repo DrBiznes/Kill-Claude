@@ -27,6 +27,8 @@ One level, straight ahead, four stretches. Except in 1a, falling costs what it d
 
 **Not saved in between.** A run that is left starts the road again. If everybody dies, the run is over, as everywhere.
 
+**The loudspeakers** say 13 recorded lines on the way, in the voice of the last fight (§2). They are the signs' author, so they don't name themselves either.
+
 **The signs** (tone **Decided**, james, 2026-12-28): whoever built all this is vain, needy and pathetic, never cool. He puts up stiff apologies and does it again, his prompt is updated "by an unauthorized employee", and the town can't stand him and writes so underneath. He isn't named on the road, and we never say who the employee was.
 
 ### 1a. Two versions at once (2½ min)
@@ -79,6 +81,11 @@ whether he would rather have him along to the island. When he climbs out in roun
 
 **The tone** (**Decided**, james, 2026-12-28): mean to Grok. He is vain, needy and pathetic, never cool. Somebody edits his prompt in the middle of the fight, signed "an unauthorized employee"; he melts down; stiff apologies come while he goes on shooting. **The square
 mustache on the mech in its last round is the only Hitler reference in the game:** no name, symbol, salute or quote anywhere. The CEO is never named. The mech is called **MechaGrok**.
+
+**His voice** (**Decided**, james, 2026-12-28: recorded lines for Grok here and on the road, in an old, calm computer voice; Claude keeps his beeps). While he plays Claude he only beeps, a little off key. From the crack on he talks, and between attacks he fills every silence with made-up conspiracies and posts about himself.
+- **The lines** are `ending/grok.json`, the recordings `sounds/voice/grok`, both made from one place: `art/voice/README.md`. A game test holds every line to having its recording. A text that changes is recorded again with one command.
+- **What he may say:** conspiracies are invented and silly (ducks, rain, spoons), never one that people believe, and never about a real group of people. No real quote. The CEO stays unnamed, and is mocked as he is.
+- The voice is a style, not a copy of any actor.
 
 ### 2a. Phase 1: "Claude"
 

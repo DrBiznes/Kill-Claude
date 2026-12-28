@@ -7,6 +7,7 @@ Part of the big round ([dev/BIG_ROUND.md](dev/BIG_ROUND.md)). One thread owns ho
 - **The music is Minecraft's own,** picked track by track, as for the main menu.
 - **It doesn't play all the time.** "it should be more like minecrafts default music system but also boss fights and waves and more reactive with what you can do with the built in sounds".
 - **Sound effect passes** on items, weapons and the rest: one sound direction, together with the new UI and the enemies.
+- **Voices** (2026-12-28): Claude only beeps. Grok has recorded lines, on the road to the last fight and in it ([FINALE.md](FINALE.md) §2). They play on the *Voice/Speech* slider.
 - **Sound Physics Remastered** is installed beside our mod. No special code and no mixins.
 
 The rest is Claude's call.

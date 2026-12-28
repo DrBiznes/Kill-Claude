@@ -157,6 +157,7 @@
   "killclaude.director.tired.1": "I am a bit tired. I will do the rest from memory.",
   "killclaude.director.copy.tired.1": "I am on a break.",
   "killclaude.director.notice": "Claude is an AI. How the run goes, and what you say to him, is sent to %s. That is a message with his name in it, an answer to him, or anything you type while you play alone. Your player name is not sent.",
+  "killclaude.director.notice.hub": "Claude is an AI. From now on, what you say near him here is sent to %s, so that he can answer. Your player name is not sent.",
   "killclaude.director.stand_in.off": "Claude's free stand-in directs this run. Live Claude is switched off in Options > Claude.",
   "killclaude.director.stand_in.not_ready": "Claude's free stand-in directs this run. Live Claude is on, but Options > Claude still needs a key or a model.",
   "killclaude.director.stand_in.playground": "Claude's free stand-in directs this run. Real API calls are off in the playground; the CLAUDE board switches them on.",

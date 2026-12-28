@@ -174,6 +174,25 @@ public final class ModelGameTests {
         helper.succeed();
     }
 
+    /** In the hub: one short page, no plan, and an answer that fits over his head. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void modelChatsInTheHub(GameTestHelper helper) throws IOException {
+        try (PretendServer server = new PretendServer(Pretend::answer)) {
+            for (Setup.Provider style : Setup.Provider.values()) {
+                ModelBrain brain = ModelBrain.pretend(server.address(), style, Money.pretend());
+                String line = brain.chat(HubChat.page("fishing", false, List.of("P1: hi", "you: Hello!"), "what are you doing?")).join();
+                helper.assertTrue(line.equals(Referee.line(line)) && line.contains("P1"), style + " came to " + line);
+                int sent = server.got.getLast().toString().length();
+                helper.assertTrue(sent < 5000, "a word in the hub sends " + sent + " letters");
+            }
+        }
+        for (String said : List.of("hi claude", "who are you?", "asdf", "what now?")) {
+            String line = new StandIn().chat(said, "Alex");
+            helper.assertTrue(line != null && line.length() <= Referee.LINE, "the stand-in says " + line + " to " + said);
+        }
+        helper.succeed();
+    }
+
     /** He stops before the cap, also when the answers are still on their way. */
     @GameTest(template = "empty", batch = BATCH)
     public static void modelCap(GameTestHelper helper) throws IOException {

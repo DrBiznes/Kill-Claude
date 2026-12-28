@@ -220,10 +220,11 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 Grok is a real product from a real company, used here as parody. This is not legal advice, and a
 real legal check comes before any public release. Until then:
 
-- Aim at the product as a **character**. Never at real people; no real person is named, shown or quoted.
+- Aim at the product as a **character**. No real person is named, shown or quoted. **The unnamed CEO** who had him changed may be made fun of, by what he ordered and never by who he is (**Decided**, james, 2026-12-28).
+- **His conspiracies are made up** and silly, never real ones, and never about a group of people.
 - **No real branding:** no xAI logos, fonts, colours or product art.
 - **Nothing presented as fact** about the real product. Everything is obviously a cartoon.
-- **"Mecha Grok" is the whole reference.** No Nazi imagery of any kind, and the mech is our own
+- **"MechaGrok" and the square mustache are the whole reference** (FINALE §2). No Nazi imagery of any kind, and the mech is our own
   design, not a copy of another game's.
 - The mod page and the credits carry a "parody, not affiliated with or endorsed by" line.
 - Keep the PG guardrail: the villain is theatrical and mocks play, never the person (AI doc §9).
