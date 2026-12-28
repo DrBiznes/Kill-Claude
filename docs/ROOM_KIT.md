@@ -424,6 +424,28 @@ deck.still(true);                                    // it has done its job
 - **Enemies walk on any body** (`physics/BodyNavigation`): straight at their goal and round what they bump into, because the path finder doesn't see a body's blocks. Not over gaps.
 - **Who falls off is put back** by a pit, and the level has to say where to: `live.safeAt`, since a body is no ground it remembers. `BoatDecks` does both.
 
+### 4k. Ropes and chains
+
+**Decided** (james, 2026-12-28): **no slanted chains out of blocks.** Minecraft's chain only joins straight on, so a slanted one is a row of loose bits. This holds for
+every world and every agent, and `LevelChecks` fails a level in which a chain block holds on to nothing at either end. Straight up and down, or straight along
+between two blocks, the chain block is still right.
+
+Everything else is a rope of our own (`physics/rope`), between any two points:
+
+| | Built into a level | Tied during a run |
+|---|---|---|
+| Call | `s.rope(a, b, sag, look)` on the `Sculpt` | `Ropes.tie(level, owner, end, end, length, look)` |
+| Ends | Two fixed points | `RopeEnd.at(point)` or `RopeEnd.on(body, point)`, in any mix |
+| Does | Hangs, moves a little in the wind, and swings aside when somebody or a small body goes through it. No collision, holds nothing | A real rope in Sable's world. Slack until it is tight, then it pulls: a weight on a crane, a chest behind a yacht |
+| Goes away | With the level | With its body, with `Ropes.cut`, or with everything of its owner (`PhysicsRegistry.remove`). Use an owner under `site/<id>` and every way out of a run cuts it |
+
+- **Looks** (`RopeLook`): `ROPE`, `CHAIN` (as thick as Minecraft's), `HEAVY_CHAIN` (a ship's, half a block wide), `CABLE` (dark wire, for what must look tight).
+- **`sag`** is how far the middle hangs below the straight line, in blocks. A tenth of the distance looks right; a line somebody slides down gets less. `RopeCurve.at` gives the points of the same curve.
+- **Ends go on the face** of the block that holds them, not into its middle.
+- A built rope needs one free cell on its way (air or water) and takes it when `connect()` runs, so what you build later in the same place doesn't matter. Don't let a rope pass through the box of a `Body`: the body would take that cell along.
+- A rope only knows its ends. It hangs through a wall if you hang it through one; a tied one lies on the ground.
+- Try them on the playground: **ROPES**.
+
 ## 5. One world per branch
 
 A branch belongs to one world and is built from its materials. What is shared is logic: puzzle parts, physics pieces, enemy lessons.

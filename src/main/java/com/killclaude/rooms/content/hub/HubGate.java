@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.hub;
 
+import com.killclaude.physics.rope.RopeLook;
 import static com.killclaude.rooms.sculpt.Sculpt.facing;
 import static com.killclaude.rooms.sculpt.Sculpt.slab;
 import static com.killclaude.rooms.sculpt.Sculpt.stairs;
@@ -139,7 +140,7 @@ public final class HubGate {
         s.set(CX, F + HIGH + 3, Z1 + 2, Blocks.WAXED_COPPER_BULB.defaultBlockState().setValue(BlockStateProperties.LIT, true));
         // Chains from the upper clamps to the platform: it is very heavy, and he is careful.
         for (int side : new int[] {-1, 1}) {
-            s.cable(new Vec3(CX + 0.5 + side * 11, F + 14.5, Z1 + 2.5), new Vec3(CX + 0.5 + side * 13, F + 1.5, PLOT.z() + 0.5), 1.2, Blocks.CHAIN.defaultBlockState());
+            s.rope(new Vec3(CX + 0.5 + side * 11, F + 14.5, Z1 + 2.5), new Vec3(CX + 0.5 + side * 13, F + 1.5, PLOT.z() + 0.5), 1.2, RopeLook.HEAVY_CHAIN);
         }
         // One corner was never quite closed. It has a flat gray plug, or a mend you are meant to see.
         s.box(CX + HALF + 1, F + HIGH + 3, Z1 + 1, CX + HALF + 3, F + HIGH + 4, Z1 + 1, before ? Blocks.GRAY_CONCRETE : Blocks.WAXED_CUT_COPPER);

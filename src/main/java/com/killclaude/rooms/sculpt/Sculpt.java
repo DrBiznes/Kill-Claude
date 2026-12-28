@@ -1,5 +1,9 @@
 package com.killclaude.rooms.sculpt;
 
+import com.killclaude.physics.rope.RopeBlockEntity;
+import com.killclaude.physics.rope.RopeCurve;
+import com.killclaude.physics.rope.RopeLook;
+import com.killclaude.physics.rope.RopeModule;
 import com.killclaude.rooms.building.JoinsNeighbours;
 import com.killclaude.rooms.kit.Mix;
 import java.util.function.IntBinaryOperator;
@@ -232,7 +236,37 @@ public class Sculpt {
         return end;
     }
 
-    /** A line of blocks between two points, hanging {@code sag} blocks in the middle. */
+    private record Hung(Vec3 a, Vec3 b, double sag, RopeLook look) {}
+
+    private final java.util.List<Hung> ropes = new java.util.ArrayList<>();
+
+    /**
+     * A rope or chain between any two points (ROOM_KIT §4k): the only way to build one that isn't straight up or straight along.
+     * It has no collision, and sways when somebody brushes it. Put the ends on the face of the block that holds them, not inside it.
+     *
+     * @param sag how far the middle hangs below the straight line, in blocks
+     */
+    public void rope(Vec3 a, Vec3 b, double sag, RopeLook look) {
+        ropes.add(new Hung(a, b, sag, look));
+    }
+
+    /** Last of all, when it is known which cells are free: the rope needs one of those it goes through. */
+    private void hangRopes() {
+        for (Hung rope : ropes) {
+            BlockPos cell = null;
+            for (int i = 0; i <= 200 && cell == null; i++) {
+                BlockPos at = BlockPos.containing(RopeCurve.at(rope.a, rope.b, rope.sag, i / 200.0));
+                if (v.isAir(at.getX(), at.getY(), at.getZ()) || v.at(at.getX(), at.getY(), at.getZ()).equals(Blocks.WATER.defaultBlockState())) cell = at;
+            }
+            if (cell == null) throw new IllegalStateException("A rope has no free cell on its way from " + rope.a + " to " + rope.b);
+            boolean wet = !v.isAir(cell.getX(), cell.getY(), cell.getZ());
+            set(cell.getX(), cell.getY(), cell.getZ(), RopeModule.BLOCK.get().defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, wet));
+            v.blockEntity(cell.getX(), cell.getY(), cell.getZ(), RopeBlockEntity.data(cell, rope.a, rope.b, rope.sag, rope.look));
+        }
+        ropes.clear();
+    }
+
+    /** A line of blocks between two points, hanging {@code sag} blocks in the middle. Not for chains and ropes: {@link #rope}. */
     public void cable(Vec3 a, Vec3 b, double sag, BlockState state) {
         int steps = (int) (a.distanceTo(b) * 2);
         for (int i = 0; i <= steps; i++) {
@@ -332,6 +366,7 @@ public class Sculpt {
      * must still be what was authored after an hour of play. Run once, after everything is built.
      */
     public void connect() {
+        hangRopes();
         v.forEachSection((key, states) -> {
             int sx = net.minecraft.core.SectionPos.x(key) << 4, sy = net.minecraft.core.SectionPos.y(key) << 4, sz = net.minecraft.core.SectionPos.z(key) << 4;
             for (int i = 0; i < 4096; i++) {
