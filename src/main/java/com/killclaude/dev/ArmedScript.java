@@ -27,6 +27,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -77,14 +79,17 @@ final class ArmedScript {
                         if (n >= spots.size()) return;
                         // Every time, because what is used up is gone from the hand.
                         BuiltInRegistries.ITEM.stream().filter(kind).findFirst().ifPresent(item -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item)));
-                        // A boss steps into the picture otherwise.
-                        p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(40)).forEach(Mob::discard);
                         stand(p, spots.get(n), names.get(spots.get(n)));
                     });
-                    then(8, p -> {
+                    // A boss steps into the picture otherwise, or the director holds out a card.
+                    RunScripts.until("armed " + map + ", the crosshair on spot " + n, 100, p -> {
+                        if (n >= spots.size() || !stood) return true;
+                        p.serverLevel().getEntitiesOfClass(Entity.class, p.getBoundingBox().inflate(12), e -> e instanceof Mob || e instanceof Interaction).forEach(Entity::discard);
+                        return spots.get(n).equals(PlaygroundSelfTest.crosshair);
+                    });
+                    then(2, p -> {
                         CLICKED.clear();
-                        p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(12)).forEach(Mob::discard);
-                        if (n < spots.size()) PlaygroundSelfTest.walk = "r";
+                        if (n < spots.size() && stood) PlaygroundSelfTest.walk = "r";
                     });
                     then(3, p -> PlaygroundSelfTest.walk = "");
                     then(5, p -> {

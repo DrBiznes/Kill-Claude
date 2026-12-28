@@ -51,7 +51,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - **(fix)** Taking a branch's wool ends every fight still open in it, so an enemy left in an earlier room no longer keeps you in.
 - **(fix)** When a fight keeps a way out shut, the game says so and how many enemies are left, and marks them. The wave display stays while a fight you left is still open.
 - **(fix)** Placing a wool has a victory piece of its own, and no calm song plays over it.
-- **(fix)** Buttons, levers, bells and the yacht's winch work with a blade or a spell in hand.
+- **(fix)** Buttons, levers, bells, the yacht's winch, zip lines and whatever else is there to be clicked work with a blade, a grenade or a spell in hand.
 - **(fix)** Shots hit the train boss's buckle, the Gardener's bloom and the Siphon's hose when you aim at them.
 - **(fix)** The view over the shoulder (V) aims right at things that move, and no longer passes through them.
 - **(fix)** Enemy shots, lines and beams, parcels and the pet's rocket stop where they hit a crate or anything else that moves.
