@@ -813,35 +813,7 @@ The party starts the fight at the monument, once two wools are in (GAME_DESIGN �
 
 ## 5. The boss fight: Claude, then Mecha Grok
 
-Story: STORY §2. Parody rules: GAME_DESIGN §2.9. The arena is the boss layer's main area.
-
-- **Phase 1 — "I'm happy to help."**
-  - The Claude avatar: a tall blocky figure with a floating monitor for a head showing a simple
-    face, two detached hands that hover and do the attacks, and a body of stacked server-rack blocks.
-  - Clean, fair patterns: rings, spirals, aimed bursts. He narrates in chat.
-  - The face glitches more as the phase goes on.
-- **Phase 2 — The mask cracks: Mecha Grok.**
-  - The monitor face is replaced, and the server-rack body unfolds into a heavy mech around it.
-    This is the reveal.
-  - The mech is slow and stays near the centre. The pressure comes from its weapon pods, which
-    track fast, and from the arena: players fight from moving platforms around it (ROOMS §6a).
-  - **The Rebalance returns** (GAME_DESIGN §2.6). It uses the items and weapons it stole, translated into slow,
-    telegraphed patterns. If it took your Chain of Thought, its shots chain between players. The
-    Director picks 2–3 that counter the party.
-- **Phase 3 — The core.**
-  - The armour is stripped and a small, fast core comes out. This is the speed the mech lacked.
-  - **Context Window:** the arena shrinks as outer tiles are "forgotten".
-  - **The real Claude is back, on your side.** He returns the stolen items, calls out telegraphs
-    in chat, and switches the Pacer to its `ally` profile, so drops come generously (AI_DIRECTOR §2).
-- **Finisher.** At 1 HP Claude asks in chat: *"Are you sure?"* — as when he starts every run (GAME_DESIGN §2.1). Any
-  player typing yes lands the final blow.
-
-**Why a slow mech is fine.** Bullet-hell bosses are often nearly stationary; the patterns and the
-arena do the moving. If phase 2 still plays slowly in playtest, shorten it and give the time to
-phase 3 (open question, ROADMAP §6).
-
-**Look.** A chunky, blocky mech of our own design, in the Minecraft Dungeons style of §4. The name
-"Mecha Grok" is the whole reference. No Nazi imagery, no copy of another game's mech, no real branding.
+It has a doc of its own, with the land before it: [FINALE.md](FINALE.md). Story: STORY §2. Parody rules: GAME_DESIGN §2.9.
 
 ## 6. Tuning targets (first pass)
 

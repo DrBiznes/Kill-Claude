@@ -87,8 +87,8 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 |---|---|---|
 | Layer 1 | 1 | 6, then 8 with the second building at each landmark spot (§3b) |
 | The Sandbox | 1 | 6 to start, two of them Hookshot branches, then 8 the same way |
-| First complete run | 4 worlds and The Weights | 20, and the second buildings on top |
-| Full | 8 worlds and The Weights | About 32 |
+| First complete run | 4 worlds and the finale | 20, and the second buildings on top |
+| Full | 8 worlds and the finale | About 32 |
 
 **The mix for the first 20** (**Decided**, james, 2026-12-27: "that sounds good but make sure combat isnt boring like some combat branches should have an interesting
 element in them not just basic combat rooms one after another"). Mostly combat, with floors like Zelda's dungeons that you can fall through as in Gungeon:
