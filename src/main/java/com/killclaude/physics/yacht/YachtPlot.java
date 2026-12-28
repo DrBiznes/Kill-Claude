@@ -1,5 +1,6 @@
 package com.killclaude.physics.yacht;
 
+import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.playground.BasicStation;
@@ -143,12 +144,19 @@ public final class YachtPlot extends BasicStation {
 
     private void aboard(ServerPlayer player) {
         reset(player.serverLevel());
-        Plot plot = PlaygroundBuilder.plot(this);
-        if (plot == null) return;
         player.getAbilities().flying = false;
         player.onUpdateAbilities();
+        onDeck(player);
+        // Whoever was sailing a moment ago is let go by the old yacht at that speed, once their own game has seen it vanish.
+        DelayedHits.later(8, () -> {
+            if (!player.isRemoved() && yacht(player.serverLevel()) != null) onDeck(player);
+        });
+    }
+
+    private void onDeck(ServerPlayer player) {
+        Plot plot = PlaygroundBuilder.plot(this);
+        if (plot == null) return;
         plot.put(player, 10.5, LOW + 0.1, DEPTH / 2 + 0.5, 180);
-        // Whoever was sailing a moment ago would otherwise fly on at that speed.
         player.setDeltaMovement(Vec3.ZERO);
         player.hurtMarked = true;
     }

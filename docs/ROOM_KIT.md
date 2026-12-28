@@ -293,10 +293,18 @@ site.lift(lift);                                                   // the rest c
 - Models and textures are ours, from `art/lift/chairlift_models.py`. The way the rope is drawn (`RopeMesh`) is adapted from Create Aeronautics, whose **code** is MIT and whose **assets are
   all rights reserved**: never copy a model or texture from it. The notice is in `META-INF/licenses/simulated-project.txt` and stays there.
 
-### 4f. A feature of its own for every world
+### 4f. A way to get around of its own for every world
 
 **Decided** (james, 2026-12-27): every world has **at least one thing with a custom model that belongs to it and that players use,** as the chairlift belongs to The Terraces. "it could be simple like a
-launchpad or involved with sable features like the chairlift". The rest of this section is Claude's call.
+launchpad or involved with sable features like the chairlift". On 2026-12-28 they said what they mean by it: "something cool like a zipline or launch pad or things like that to get around",
+"not two replicas of the same thing", and "think about cooler ways to use physics not just moving platforms around this is a physics engine". So:
+
+- **It gets you around,** and it is quicker than walking. **One per layer is enough** (james).
+- **No two layers have the same kind.** Look at the kinds in the table below before you choose. The sled and the yacht were both a deck on a fixed track: that kind is used up.
+- **Physics should do something** that a platform on a path can't: tip, swing, throw, drag, float, break. A Sable body that only follows a line is a moving platform.
+- **It is good for something besides the ride:** loot, a short cut, a fight.
+
+The rest of this section is Claude's call.
 
 - **Chosen in the world's brief, before the terrain,** with its size, where it starts and where it ends. The map is shaped round it: the chairlift works because there are cliffs.
 - **Tried in the playground before the world is built,** on a small plot of its own, ridden by a robot and by james. If it isn't fun there, it won't be in the world.
@@ -310,14 +318,20 @@ launchpad or involved with sable features like the chairlift". The rest of this 
 or sound. **Code only after reading that mod's licence,** file by file if need be, with its notice in `META-INF/licenses/`, as for the rope. In Aeronautics the code is MIT and all art is reserved. Every other
 mod is unknown until someone has looked. We depend on neither.
 
-| World | Its feature | |
-|---|---|---|
-| **The Terraces** | The chairlift | Built, §4e |
-| **The Sandbox** | **The sand yacht** (**Proposed**, on a playground plot for james to judge). A deck with a mast and a sail for the whole party, in a rut through the dunes. You set the sail at a winch: more is faster, and under full sail it flies off the crests. Jump off wherever you like | §4h. Steering freely over open sand is the bigger version; try that only if this one is fun. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
-| **The Workshop** | **The bellows** (**Proposed**). The giant bellows of its toy, with a round grate in front. Jump on the top board, it squashes, and whoever stands on the grate is blown up to the next ledge on a column of hot air. Two on the board throw higher | A launch pad with a machine you can read: one model with GeckoLib, no physics needed. The smaller ones blow in a rhythm, by themselves, so that nobody alone is stuck |
-| **Cold Storage** | **The sled run.** A rope pulls four people up the glacier, and down they go through the ice, leaning for the bells | Built, §4j and [its README](layers/cold_storage/README.md) §5 |
-| **The Cache** | The diving bell | Built, [its README](layers/cache/README.md) §5 |
-| **The hub** | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
+| World | Kind | Its way around | |
+|---|---|---|---|
+| **The Terraces** | Lift | The chairlift, up and down | Built, §4e. Nothing is added to it (james, 2026-12-28) |
+| **The Sandbox** | Ship | **The sand yacht.** The whole party on one deck, round the dunes. You set the sail at a winch, and under full sail it flies off the crests. Three crates lie in the sand: sail past fast enough, and the yacht tears them out and drags them behind it | Built, §4h and [its README](layers/sandbox/README.md) §5. "we can leave the sand yacht in", but "more usefull faster and used for something" (james). No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
+| **The Workshop** | Catapult | **The seesaw** (**Proposed**). A plank as long as a house over a log. Stand on the low end, somebody drops the anvil on the high one, and up you go. Alone, a rope lets the anvil go | A real body that tips and throws. Takes the place of the bellows, which was a launch pad with a picture on it |
+| **Cold Storage** | Slide | **The sled run.** A rope pulls four people up the glacier, and down they go through the ice, leaning for the bells | Built, §4j and [its README](layers/cold_storage/README.md) §5 |
+| **The Cache** | Cannon | **The torpedo tubes** (**Decided**, james, 2026-12-28). Climb in, and you are shot across the cave. The diving bell stays as the lift it is | [Its README](layers/cache/README.md) §5 |
+| **The hub** | Tube | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
+
+**Saved for later layers** (**Decided**, james, 2026-12-28). Take one of these for a new layer instead of a second way around for an old one:
+
+- **A sand speeder** for a bigger, open desert, more like a mesa: a hover bike as in Star Wars, steered freely, no Sable.
+- **A zipline** as a layer's own way around. Short ones inside a branch stay as they are.
+- **A glider.**
 
 Later worlds choose theirs in their brief.
 
@@ -364,11 +378,13 @@ yacht.bell(pos, 1);                              // a bell at landing 1 calls it
 | **Bends** | The plot's tightest has a radius of 15. Not tried tighter |
 | **Landings** | 18 level blocks each. The jetty is outside the rut, level with the deck, and leaves out every column of `floor()` |
 
-- **Sail:** a third, two thirds, full: about 5, 9 and 13 blocks a second, more in a gust, which comes every 12 seconds. On the plot's 202 blocks a lap takes 39, 21 and 15 seconds. Right-click the winch for more sail, sneak for less. With the sail down it rolls to a stop, and stops by itself at a landing that is near.
+- **Sail:** a third, two thirds, full: about 8, 14 and 20 blocks a second, more in a gust, which comes every 12 seconds. On the plot's 202 blocks a lap under full sail takes 11 seconds. Right-click the winch for more sail, sneak for less. With the sail down it runs on to the next landing it can stop at.
+- **What it drags** (`Buried`, `Tow`): `yacht.buried(crates, digs)`. A crate lies in the sand beside the rut under a flag: white comes out under a third of the sail, orange under two thirds, red only under full sail. It then hangs behind the yacht as a body of its own and swings out in the bends. Stop at any landing and it breaks open. The rope you see is `Ropes.show`: a real one jerks the deck from under the crew, so `Tow.pull` does the work.
+- **`Yacht.launch(..., home)`** makes it lie at another landing than the first. `Jetty.build` puts up a landing with its bell.
 - **It comes back.** Five seconds without anybody aboard and it sails home alone; at another landing it waits half a minute. Whoever stands in its way is thrown aside, not hurt.
-- **A run remembers nothing of it.** After a break it lies at its first landing, so nothing may depend on where it was.
+- **A run remembers only which crates were opened.** After a break it lies at home, so nothing may depend on where it was.
 - **For the director** (**Proposed**, not wired): a gust when he likes, a bet on a lap. No low gravity while somebody is on it.
-- **Not there yet:** a model of our own (it is made of plain blocks), the line in `Site`, enemies aboard.
+- **Not there yet:** a model of our own (it is made of plain blocks), enemies aboard.
 
 ### 4i. Sand that sinks and fills
 
@@ -436,7 +452,7 @@ Everything else is a rope of our own (`physics/rope`), between any two points:
 |---|---|---|
 | Call | `s.rope(a, b, sag, look)` on the `Sculpt` | `Ropes.tie(level, owner, end, end, length, look)` |
 | Ends | Two fixed points | `RopeEnd.at(point)` or `RopeEnd.on(body, point)`, in any mix |
-| Does | Hangs, moves a little in the wind, and swings aside when somebody or a small body goes through it. No collision, holds nothing | A real rope in Sable's world. Slack until it is tight, then it pulls: a weight on a crane, a chest behind a yacht |
+| Does | Hangs, moves a little in the wind, and swings aside when somebody or a small body goes through it. No collision, holds nothing | A real rope in Sable's world. Slack until it is tight, then it pulls: a weight on a crane. `Ropes.show` is the same to look at and pulls nothing |
 | Goes away | With the level | With its body, with `Ropes.cut`, or with everything of its owner (`PhysicsRegistry.remove`). Use an owner under `site/<id>` and every way out of a run cuts it |
 
 - **Looks** (`RopeLook`): `ROPE`, `CHAIN` (as thick as Minecraft's), `HEAVY_CHAIN` (a ship's, half a block wide), `CABLE` (dark wire, for what must look tight).

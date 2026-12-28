@@ -195,7 +195,7 @@ public final class Yacht implements KinematicMover.Path {
     }
 
     /** Where the rope is tied on. */
-    private Vec3 stern(ServerLevel level) {
+    public Vec3 stern(ServerLevel level) {
         return SableBridge.toWorld(level, own.add(0, 0.4, -HALF_LONG - 0.5));
     }
 

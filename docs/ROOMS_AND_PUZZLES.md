@@ -49,7 +49,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 - **Edges are nature:** cliffs, void, water. Never an invisible wall where another edge would do.
 - **Claude is still building it** (**Decided**, james, 2026-12-27): a few works in progress, tidy and half done (ROOM_KIT §3c).
 - **Something big moves,** and it is a physics body (§5a).
-- **One feature with a custom model that only this world has,** and that you use, like the chairlift (**Decided**, ROOM_KIT §4f).
+- **One way to get around with a custom model that only this world has,** like the chairlift, and of a kind no other world has (**Decided**, ROOM_KIT §4f).
 - Players may split up here. They come together for a branch and for the finale (§3a). The party is all here or all in one branch.
 
 ### 2b. Branches
