@@ -16,18 +16,29 @@ gives it an address the internet can reach.
    host can start at once.
 6. **Start changes nothing but the view:** the party turns round to the hub, the camera flies into each player's own
    eyes, and they walk off. No loading, nobody is moved.
-7. Whoever joins after that lands in the hub, with the items they used last or the Blade.
+7. Whoever joins after that lands in the hub, with the items they used last or the Blade. If a run is going, they watch it ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
 
 Decisions:
 
 - **A real place in the hub, not a stage of its own** (**Decided**, user, 2026-12-26), so that the invite runs straight into the game.
-- **Up to four players**, because the levels are. A fifth is turned away at the door.
+- **Up to four players**, because the levels are. A fifth can come in and watch.
 - **The host starts; there is no countdown.** A lone host who readied up would otherwise leave before
   their friends arrive.
 - **The row is always centred,** so a host waiting alone is in the middle of the shot.
 - **Chat stays usable** (T), and Escape opens the pause menu.
 - **Singleplayer goes through the same screen** (**Decided**, james, 2026-12-27): you pick your starting items and press Start, but nothing opens to others and no address shows (`Home.Door.SOLO`).
 - **Someone who came in by Singleplayer** can still invite: the pause menu has **Invite friends** in the top right corner.
+
+### 1a. Everyone needs the same build
+
+**Without the mod, or with another build of it, nobody gets in** (james, 2026-12-28: "stop people without the mod from joining the server"; the same build: **Claude's call**, because two builds can differ in what they send without noticing).
+They are turned away before they reach the hub, with a screen that says what to do:
+
+- **Without the mod:** that this is a Kill Claude game, and to ask the host for their pack, with its version.
+- **With another build:** both versions, theirs and the host's.
+
+The version is the one in `Build.NAME`, such as `0.0.1-39f3f902`: number and commit, with `-edited` if it was built from changed files. **So the host has to play from the same build as the pack they sent.**
+In code: `join/SameBuild`, and `SameBuildMixin` for players without NeoForge, whom it would otherwise turn away with its own text.
 
 ### Losing the connection in the middle of a run
 
@@ -107,6 +118,8 @@ Two clients through whole runs (shops, chests, ghosts, worn items, the finale), 
 ./gradlew runRunSelfTest -Pguest          # -Pruns, -Pseed as usual; -Pguest=drops: only the lost connections
 ./gradlew runRunGuest                     # once the first logs "open to the guest"
 ```
+
+The same two commands with `-Pguest=watch` on the first: the guest watches a run, loses the connection, leaves, comes back, comes late, and drops out while the levels are being built.
 
 A cloud session cannot reach e4mc's relays. There, build the relay from its source, run it on `localhost`,
 and set `useBroker = false` and `relayHost = "localhost"` in the host's `e4mc.toml`. Tested that way on
