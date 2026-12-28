@@ -10,6 +10,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - The Terraces and The Sandbox each have another second building: **The Playhouse** with The Prompter, and **The Buried Pyramid** with The Sphinx.
 - The branches of The Cache look like the inside of the Nautilus, and The Snow Globe stands in a giant curio shop.
 - Torpedo tubes in The Cache: walk into the back of one and ride a torpedo across the cavern. Sneak to jump off early.
+- The hub's mail tubes have real stations with a map to pick where you go, and a mailman Claude who rides them.
 
 - In The Sandbox a sand yacht waits behind the castle. It sails faster than before, and at full sail it tears crates with loot out of the dunes.
 - **Cold Storage is a new place:** a snowed-in harbor town with a whaler, warehouses and a church, and a mountain with a lighthouse on it.

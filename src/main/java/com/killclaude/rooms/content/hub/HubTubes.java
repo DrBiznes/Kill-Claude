@@ -4,6 +4,7 @@ import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.world.tube.TubeNet;
+import com.killclaude.world.tube.TubeNets;
 import com.killclaude.world.tube.TubeStation;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 public final class HubTubes {
     private HubTubes() {}
 
-    /** The plots with a station, in the order they stand on the address boards. The first is where the gate's own pad leads. */
+    /** The plots with a station, in the order of the network. */
     static final List<String> STOPS = List.of("post_office", "tube_gate", "tube_yard", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge");
     /** Over the middle of the wall of request cards at the gate, where the cards come out. */
     private static final Vec3 WALL = Vec3.atBottomCenterOf(HubGate.cardsArrive()).add(0, 0.2, 0);
@@ -23,7 +24,7 @@ public final class HubTubes {
         List<TubeNet.Stop> stops = new ArrayList<>();
         for (String id : STOPS) {
             Plot plot = Homestead.plot(id);
-            stops.add(new TubeNet.Stop(id, new Vec3(plot.x() + 0.5, plot.y() + 1, plot.z() + 0.5), top(plot), plot.faces()));
+            stops.add(new TubeNet.Stop(id, new Vec3(plot.x() + 0.5, plot.y() + 1, plot.z() + 0.5), top(plot), plot.faces(), !id.equals("post_office")));
         }
         List<TubeNet.Line> lines = new ArrayList<>();
         for (List<Vec3> way : Homestead.TUBES) {
@@ -54,6 +55,15 @@ public final class HubTubes {
         return World.of(before);
     }
 
+    /** The island for the map at every station, by places in the world. */
+    public static TubeNets.Ground ground() {
+        Land land = Homestead.shape();
+        return (x, z) -> {
+            int lx = (int) Math.floor(x) - Homestead.ORIGIN.getX(), lz = (int) Math.floor(z) - Homestead.ORIGIN.getZ();
+            return land.top(lx, lz) != Land.NONE && land.water(lx, lz) == Land.NONE;
+        };
+    }
+
     /** Worked out when somebody first asks. */
     private static final class World {
         private static final TubeNet BEFORE = net(true).moved(Vec3.atLowerCornerOf(Homestead.ORIGIN)), AFTER = net(false).moved(Vec3.atLowerCornerOf(Homestead.ORIGIN));
@@ -63,7 +73,7 @@ public final class HubTubes {
         }
     }
 
-    /** Pads, address boards and posts. After whatever stands round them, so that a floor may run straight through. */
+    /** Stations and posts. After whatever stands round them, so that a floor may run straight through. */
     static void build(Site site, Land land, boolean before) {
         TubeNet net = net(before);
         for (int i = 0; i < STOPS.size(); i++) TubeStation.build(site.sculpt, net, i);
