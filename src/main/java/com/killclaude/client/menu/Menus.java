@@ -68,7 +68,8 @@ public final class Menus {
             event.setNewScreen(new MainMenuScreen());
         } else if (next.getClass() == PauseScreen.class && ((PauseScreen) next).showsPauseMenu()) {
             event.setNewScreen(new KcPauseScreen());
-        } else if (next.getClass() == InventoryScreen.class) {
+        } else if (next.getClass() == InventoryScreen.class && !Minecraft.getInstance().gameMode.hasInfiniteItems()) {
+            // In creative it turns into Minecraft's creative inventory by itself.
             event.setNewScreen(new KcInventoryScreen(Minecraft.getInstance().player));
         } else if (next.getClass() == JoinMultiplayerScreen.class) {
             // Vanilla goes to the server list after leaving a friend's game. We have none.
