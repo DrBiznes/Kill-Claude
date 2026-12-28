@@ -43,7 +43,7 @@ One clock for the whole body (`Breath`): in 5 s, held 1.5 s, out 3.5 s. All room
 
 ## 4. The boss
 
-The head is **blocks**, built once on each side of the court and shown one at a time (`DragonCourt`). The entity is its face and stands on the nose. It is on the Figurehead's model until the Blockbench thread has made one (brief: a paper lion-dog mask with steel plates, `docs/ENEMIES.md` §8 has the queue). 150 health a round, three rounds.
+The head is **its model**, neck and all (`art/scripts/paper_dragon.py`), so it can turn, bite and go round the court. Asleep, before the fight, a head of blocks lies in its place (`DragonCourt`, stage "asleep"). 150 health a round, three rounds.
 
 | Attack | Warning | What it does |
 |---|---|---|
@@ -61,7 +61,7 @@ The head is **blocks**, built once on each side of the court and shown one at a 
 
 ## 5. Still to do
 
-- The model of its face, and sounds of its own (it borrows the Breeze and bamboo doors).
+- Sounds of its own (it borrows the Breeze and bamboo doors).
 - The gust should bend light things in the room (hanging lanterns sway).
 - Balance: nobody has fought the waves with the gust on. The robot kills by number.
 - Its place on The Fine Print's map, when there is one.

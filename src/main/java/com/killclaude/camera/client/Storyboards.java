@@ -196,5 +196,11 @@ final class Storyboards {
         add("angler", creep(), vertigo(), crash(0.75).weight(0.7), looming());
         // Eight arms: all the way round them.
         add("collector", crane(), orbit(150, 30, 0.45).weight(1.6), crash(0.6), looming());
+
+        // The Fine Print.
+        // Nothing but its own back, and then a head comes over it: along the neck, and into its mouth.
+        add("paper_dragon", creep(), orbit(75, 25, 0.7).weight(1.3), crash(0.45), facing());
+        // A shadow has no other side: only ever from the seats.
+        add("tall_tale", facing(), crash(0.75).weight(0.8), pendulum(5, 1.5));
     }
 }

@@ -118,6 +118,21 @@ final class LanternRobot {
             house(live, big, "6_tall");
             quick("lantern_6_tall_near");
             check(!on(wolf::isDown), "Tall Tale is down before anybody touched a switch");
+            // Its paw and its jaws, once each, as they hit.
+            boolean paw = false, bite = false;
+            for (int i = 0; i < 600 && !(paw && bite); i++) {
+                act(() -> me().setHealth(20));
+                boolean hits = on(() -> wolf.getEnemyState() == com.killclaude.enemy.EnemyState.ATTACK);
+                if (hits && !paw && on(wolf::paws)) {
+                    quick("lantern_6_paw");
+                    paw = true;
+                } else if (hits && !bite && on(wolf::bites)) {
+                    quick("lantern_6_bite");
+                    bite = true;
+                }
+                waitTicks(1);
+            }
+            check(paw && bite, "Tall Tale stood at its lamp and never hit");
             act(() -> TallStage.light(live, big, 1, true));
             waitTicks(25);
             check(on(wolf::isDown), "the other lamp was lit while it stood at this one, and it is not a puppy");

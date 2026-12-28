@@ -451,9 +451,9 @@ Eight from the list, one of its own (ENEMIES §4). The cast's name is `fine_prin
 
 | Model | For | Until then |
 |---|---|---|
-| The Paper Dragon's head, Tall Tale, The Stapler, The Bookworm | Branch bosses | The boss frame's stand-in |
-| The Ghostwriter, with its letters | Final boss, with `drive_*` and seat | A stand-in. Any world's finished final boss can be fought in this arena before |
-| Outliner | §8 | A Cursor in another colour |
+| The Paper Dragon's head, Tall Tale, The Stapler | Branch bosses | **Made** (ENEMIES §8) |
+| The Ghostwriter. Its letters are blocks | Final boss, with `drive_*` and seat | **Made** |
+| Outliner | §8 | **Made** |
 | Dog-Ear, three papers | §6 | **Made,** by `art/scripts/townsfolk.py` as the other peoples are |
 | The tab | Leaf, rooms, doors. 2 high, shows when it is ready | A lever |
 | A hole's rim | 4d | Particles |

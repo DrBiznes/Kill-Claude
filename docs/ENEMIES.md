@@ -284,6 +284,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `townsfolk.py` | The locals of the four layers ([LOCALS.md](LOCALS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `hub_worlds.py` | The miniature Cold Storage and Cache. Writes the geometry and animations too |
+| `hub_worlds_two.py` | The miniature Fine Print and Frontier |
 | `skater.py`, `goalkeeper.py`, `boiler.py` | Cold Storage's branch bosses (its README §4) |
 | `concierge.py` | The Concierge and the suitcase it throws (Cold Storage §4b) |
 | `figurehead.py` | The Figurehead and the deck cannon (The Cache §7a) |
@@ -298,8 +299,33 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `tutorial_drive.py` | The Tutorial's five `drive_*` moves, added to the model that exists. The King's are in `castle_king.py` |
 | `mecha_kit.py` | Nothing by itself: house walls, roofs and slabs, a tighter texture layout, delivery for models of 8 px a block, and `unflicker`, which grows a box by a hair where two faces would share a plane |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
+| `paper_dragon.py`, `tall_tale.py`, `stapler.py`, `ghostwriter.py`, `outliner.py` | The Fine Print's three bosses, its final boss and its enemy ([its README](layers/fine_print/README.md) §9) |
+| `horse.py`, `clockwork_horse.py`, `odds_on.py` | The Frontier's horse with its four blankets, and the race's cheat on his ([its README](layers/frontier/README.md) §8) |
+| `express.py`, `quickdraw.py` | The Frontier's first final boss and its enemy |
+| `tin_targets.py`, `barker.py` | Few-Shot's five tin targets and The Barker |
+| `player_piano.py`, `stamp_mill.py`, `mail_hook.py` | The bosses of Last Call, Short Fuse and The Heist |
+| `drifter.py` | The Drifters, The Frontier's locals, and their ten hats |
+| `own_guns.py pea_shooter` | The Pea Shooter, a gun like the others of that script |
+| `paper_kit.py` | Nothing by itself: surfaces painted with the game's own block pictures, and `twin`, by which boxes that look the same share one place in the texture |
 
 **What code has to know**
+
+- **The Paper Dragon** (`paper_dragon.py`, 4.6 × 4.2): the whole head, in the paper of its building. Its neck is fourteen hoops, `neck_1` to `neck_14`. In a fight `PaperDragonRenderer` lays them along a curve from the head to `neckBase`; without a neck base they lie as the animation has them. In round 3 the head goes round the court, and `neck` follows.
+- **Tall Tale** (`tall_tale.py`): flat, drawn at twice its size on the screen, with its paw and its jaws as two pictures of their own (`tall_tale_paw.png`, `tall_tale_jaws.png`) where the attack lands. `TallTaleRenderer` does both.
+- **The Stapler** (`stapler.py`, 2.6 × 2.2): `telegraph_bite` 1.0, `attack_leap` 0.6 (lands at 0.3), `stuck` (loop, jaw in the floor), `telegraph_strip` 0.8, `telegraph_clack` 1.0 (hits at 0.1 and 0.4), `telegraph_tab` 2.0 (its foot on the red). `stunned` is on its back.
+- **The Ghostwriter** (`ghostwriter.py`, 4.0 × 6.0): `telegraph_capital` 1.2, `_roller` 1.1, `_stops` 1.0, `_page` 2.0. The `roller` is gone from 0.15 to 0.55 s of `attack_roller`, while the real one crosses the court. Its hood is `box_1` to `box_3`. The letters are blocks.
+- **The Frontier's horse** (`horse.py`, 1.4 × 1.6, a vanilla horse's seat): `idle` 4.0, `walk` 1.0, `gallop` 0.5, `burst` 0.4, `graze` 5.0 and `swim` 1.0 are loops, `jump` is 0.9. Textures `horse` (red), `horse_teal`, `horse_gold`, `horse_plum`. Nothing on it glows: no glow layer. The bones and gaits are shared with `clockwork_horse.py`.
+- **The clockwork horse** (`clockwork_horse.py`): `idle`, `gallop`, `rocket` 1.0 (the warning, while it runs), `boost` (loop, as long as it burns), `overheat` (loop), `jump` 0.9, `rocket_off` 1.6, `happy` (loop, without the rocket).
+- **The tin targets** (`tin_targets.py`: `target_can`, `target_bottle`, `target_duck`, `target_bandit`, `target_townsfolk`): `idle`, `hit` 0.3 (holds: flat ones fold down backwards, the can is dented, the bottle is in pieces), `up` 0.25 (not the bottle). The gold duck is the texture `target_duck_gold`. No glow layer.
+- **The Express** (`express.py`, 4.6 × 6.2, 11 long): `telegraph_charge` 2.0, then `attack_charge`, a loop for as long as it runs; `yanked` 0.6 is the crash into the buffer, and in `stunned` the plough is folded up and `firebox` hangs open behind. `telegraph_steam` 1.1, `telegraph_cinders` 1.0 (coals at 0.05, 0.25, 0.45 of the attack), `telegraph_whistle` 1.5 (0.1 to 0.7 of the attack). Its wheels go round once in `move`, which is 6.7 blocks. The Keeper stays in the cab and waves.
+- **Quickdraw** (`quickdraw.py`, 0.8 × 1.9): `telegraph_draw` 1.2, `attack_draw` 0.6 (the shot at 0.05), `stunned` is a loop of 1.0. In the clear it holds nothing: `gun` shows only while it shoots, `loose` only while it fumbles.
+- **The Barker** (`barker.py`, 2.8 × 4.2): for each of `hat`, `megaphone`, `left_hand`, `right_hand` a `telegraph_` of 1.0 (its target stands from 0.3), an `attack_` of 0.5 (the cork leaves at 0.05) and a `hit_` of 0.5, for a target hit in time. `cabinet_open` 3.0: he turns round, the doors are open from 0.55 to 2.55. `break` 2.0, `freed` 4.0, `happy`.
+- **Odds-On** (`odds_on.py`): his origin is the top of the saddle and his legs hang below it, so he rides without an offset of his own. `idle`, `gallop`, `boost`, `overheat`, `beaten` and `happy` are loops that go with the horse's. `rocket` 1.0, `telegraph_bale` 1.0 then `attack_bale` 0.4 (the bale is gone at 0.1), `start` 1.4 (the pistol goes off at 0.8), `freed` 4.0 (at 2.5 and 3.0).
+- **The Player Piano** (`player_piano.py`, 4.6 × 6): `telegraph_phrase` 1.0, then `attack_phrase`, a loop of 4.0 with a note every 0.5 s from 0 on (`key_1` to `key_8`, left to right for whoever faces it); `attack_reverse` is the same backwards. For another tempo play `attack_note` 0.4 for each note. `yanked` 0.6 is the hit into its open top, `stunned` the silence, `recover` 0.8 a new roll. The amplifier `box_1` is where shots come from.
+- **The Stamp Mill** (`stamp_mill.py`, 5.6 × 7.4): `drop_1` to `drop_5`, 1.0 each, move one stamp and nothing else, so they need a controller of their own: it hangs and trembles, and is down at 0.8. `attack_stamp` 0.3 is the rest of the body, for that moment. A stick that goes off inside: `burst_1` to `burst_5`, with `yanked`, `stunned` and `recover` as above. Leave the second controller empty in those. **Code hides `crack_1` to `crack_5`** and shows the one that counts: no animation does it. `telegraph_beat` 1.0 before a new order; `move` 1.2 is two steps.
+- **The Mail Hook** (`mail_hook.py`, 3 × 4.6): turn the whole model to its prey. `telegraph_grab` 1.0, `attack_grab` 0.4 (shut at 0.15, 4 to 5 blocks ahead of its middle). With a player: `carry` 0.6, `hold` (loop), `throw` 0.7 (lets go at 0.4); ride on the bone `held`. It hangs over its own left side. With a sack: `yanked` 0.7, `stunned`, `recover` 0.8.
+- **The Drifters** (`drifter.py`): the townsfolk's bones and moves, and `roll` 0.8, a loop to follow `hide` with while they get away (one turn is 2.6 blocks). **Code shows one `hat_` bone and hides the rest:** `sheriff`, `bonnet`, `bowler`, `ten_gallon`, and the gang's `boss`, `battered`, `flat_cap`, `straw`, `narrow`, `fisher`. Paints `drifter_1` straw, `_2` brown, `_3` sage, `_4` lint. Loops of their own, with what they hold: `polish` (`hold_star`, `hold_rag`), `measure` (`hold_tape`), `read` (`hold_book`), `write` (`hold_book`, `hold_pencil`), `sleep`, `wait` (`hold_case`), `whittle` (`hold_knife`).
+- **The Outliner** (`outliner.py`, 0.7 × 1.9): `telegraph_draw` 2.5 runs on the spot with its point on the floor; the code moves it, either way round. `sharpen` is a loop of 2 s.
 
 - **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
 - **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).
