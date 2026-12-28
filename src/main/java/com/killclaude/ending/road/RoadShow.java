@@ -13,6 +13,9 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.show.Prop;
 import com.killclaude.rooms.level.show.Show;
 import com.killclaude.run.together.Gather;
+import com.killclaude.sound.Conductor;
+import com.killclaude.sound.MusicPayload.Focus;
+import com.killclaude.sound.Tracks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -76,6 +79,7 @@ final class RoadShow extends Show {
     private final Falling road;
     private final List<Debris> debris = new ArrayList<>();
     private final List<Load> loads = new ArrayList<>();
+    private @Nullable Part heard;
     private Part part = Part.VERSIONS;
     private @Nullable Drive drive;
     private boolean placed;
@@ -122,10 +126,22 @@ final class RoadShow extends Show {
             case SHORE -> shore(here);
             case DONE -> { }
         }
+        music();
         speak(here, first);
         tidyUp();
         guide(first);
         return false;
+    }
+
+    private void music() {
+        if (part == heard || part == Part.DONE) return;
+        heard = part;
+        switch (part) {
+            case VERSIONS -> Conductor.cue(site.run, Tracks.ROAD_VERSIONS, Focus.OPEN);
+            case CRASH -> Conductor.cue(site.run, Tracks.ROAD_FALLS, Focus.INSIDE);
+            case DRIVE -> Conductor.cue(site.run, Tracks.ROAD_DRIVE, Focus.INSIDE);
+            default -> Conductor.cue(site.run, Tracks.ROAD_HOME, Focus.OPEN);
+        }
     }
 
     /** For practice: straight to a later stretch. */
