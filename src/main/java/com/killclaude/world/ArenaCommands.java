@@ -129,7 +129,7 @@ final class ArenaCommands {
     /** One roll of everything at a grade: a weapon (with bullets if it is a gun), a passive and a supply. */
     private static List<ItemStack> weaponLoot(ServerPlayer player, int tier) {
         List<ItemStack> out = new ArrayList<>();
-        ItemStack weapon = WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.WEAPONS).stack().get();
+        ItemStack weapon = com.killclaude.combat.loot.WeaponVersions.found(WeaponLoot.pick(player, tier, player.getRandom(), WeaponLoot.WEAPONS).stack().get());
         out.add(weapon);
         if (GunKit.isGun(weapon)) out.addAll(WeaponLoot.ammoFor(weapon));
         for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.CONSUMABLE}) {

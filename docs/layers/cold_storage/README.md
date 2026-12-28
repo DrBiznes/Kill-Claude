@@ -57,7 +57,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Door west, door east** | (−104, 56) and (104, 66), 10, floor 64 | On the shore |
 | **Door north** | (12, −126), 10, floor 76 | An ice cave behind the ship, first step of the glacier |
 | **Door high** | (98, −90), 10, floor 90 | On the second step. Stairs lead up, and the sled run passes above |
-| **Mountain shrine, Reroll Shrine** | (42, 38), 5 and (−26, 60), 4 | Both on the ice, with snow round them |
+| **Mountain shrine, weapon shrine** | (42, 38), 5 and (−26, 60), 4 | Both on the ice, with snow round them |
 | **Sled run** | From (−36, −128) at 118 down to (−56, 8) at 61 | §5 |
 
 - **The main path needs basic movement only,** and no sliding.

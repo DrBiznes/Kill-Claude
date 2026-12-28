@@ -408,7 +408,7 @@ final class CacheMassing {
     /**
      * Giant half-buried weathered copper & deepslate ship's anchor leaning against the far east grotto
      * wall behind the glowing grotto pool, visible straight ahead from the grotto stair door (66, 26, -112)
-     * past the Reroll Shrine plot. Built only when {@code !bare}.
+     * past the weapon shrine plot. Built only when {@code !bare}.
      */
     private static void grottoAnchor(Sculpt s) {
         int cz = -112;

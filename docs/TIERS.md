@@ -105,7 +105,7 @@ For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`,
 | Medical chest, supply chest | | No tiers. Healing and supplies |
 | Shop | 2 | You see it before you pay |
 | Food shop | | No tiers. Cheap, in every layer |
-| Reroll Shrine | | A gun of the same tier, or one higher |
+| Weapon shrine, gamble | | A weapon of the same tier, or one higher |
 | Trade-in machine (playground only so far) | | A copy of the passive it shows, for one of yours of the same tier (COMBAT §2.2b) |
 | Final fight of a layer | 2 | A weapon, a passive and a Heart Container |
 | Ordinary enemies | | Tokens and supplies, never an item |
@@ -129,7 +129,7 @@ For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`,
 | Kind | One slot holds |
 |---|---|
 | Passive | 64 |
-| Weapon, spell | 1. Two of the same don't add up; a second gun is what the Reroll Shrine is for |
+| Weapon, spell | 1. Two of the same don't add up; an old one is what the weapon shrine is for |
 | Scroll, grenade | 16 |
 | Hotfix | 1, and you only ever have one. Patches and Updates go into it as you pick them up |
 

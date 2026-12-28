@@ -99,7 +99,7 @@ public final class ItemModule {
         ItemLoot.register();
         PassiveTriggers.register();
         Hotfix.register(NeoForge.EVENT_BUS);
-        com.killclaude.combat.loot.RerollShrine.setWallet(Tokens::spend);
+        com.killclaude.combat.loot.WeaponShrine.setWallet(Tokens::spend);
         ToolServer.register(NeoForge.EVENT_BUS);
         PackRules.init(NeoForge.EVENT_BUS);
 

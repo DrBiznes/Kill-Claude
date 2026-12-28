@@ -66,7 +66,7 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 | **Door high** | (96, −84), 10, floor 78 | On the shelf. A stair along the wall leads up, the bell stops there |
 | **Diving bell and blue hole** | (56, −88), 14 | §5 |
 | **Mountain shrine** | (−34, 64), 5 | In view of the lock |
-| **Reroll Shrine** | (74, −112), 4, floor 26 | In the grotto, reached by the bell or a long stair |
+| **Weapon shrine** | (74, −112), 4, floor 26 | In the grotto, reached by the bell or a long stair |
 
 - **The main path needs basic movement only,** at low and at high tide.
 - **A door** is the same everywhere here: a round copper hatch with a wheel, in a ring of rock. A sign shows today's branch. A shut one is grown over with coral. Room for 10 around each.

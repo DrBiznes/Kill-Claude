@@ -51,7 +51,7 @@ each one is flat, empty and can be walked to. Whoever builds on one takes its st
 | **Tall spot** | North-west | Radius 24, floor 66. 60 above, 20 below free |
 | **Wide spot** | North-east | Radius 30, floor 64. 40 above, 15 below free |
 | **Four doors** to hidden branches | South shore, canyon west, canyon east, north dunes | §4 |
-| **Mountain shrine, Reroll Shrine, big chest** | On the way round the castle | The mountain shrine in view of the gate |
+| **Mountain shrine, weapon shrine, big chest** | On the way round the castle | The mountain shrine in view of the gate |
 | **Yacht's rut** | A loop through the north dunes | §5 |
 
 - **The main path needs basic movement only,** and never a step higher than one block. Two ramps go down into the canyon, a side arm climbs out of it beside the Hourglass, and the bridge goes over it. Both branches in the canyon are reached on foot.

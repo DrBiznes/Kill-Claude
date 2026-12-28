@@ -1,5 +1,6 @@
 package com.killclaude.playground;
 
+import com.killclaude.combat.loot.WeaponLootModule;
 import com.killclaude.physics.PlatformProps;
 import com.killclaude.world.ArenaBuilder;
 import com.killclaude.world.ArenaLayout;
@@ -49,8 +50,8 @@ public final class Yards {
     public static final BlockPos TANK_MIN = new BlockPos(4, Y + 1, 54);
     public static final int TANK_SIZE = 5, TANK_DEPTH = 3;
 
-    /** The Reroll Shrine, in the middle of the loot market. */
-    public static final BlockPos SHRINE_SPOT = new BlockPos(30, Y + 1, -40);
+    /** The weapon shrine's box and plates, in the middle of the loot market. You stand north of it. */
+    public static final BlockPos SHRINE_SPOT = new BlockPos(30, Y + 2, -40), SHRINE_UPDATE = SHRINE_SPOT.offset(1, -1, 0), SHRINE_GAMBLE = SHRINE_SPOT.offset(-1, -1, 0);
 
     // The shooting range: you stand west of the line and shoot east.
     public static final int LINE_X = 70, LANE_MIN_Z = -58, LANE_MAX_Z = -31, BACKSTOP_X = 113;
@@ -98,7 +99,11 @@ public final class Yards {
         jumpCourse(level);
         hookRange(level);
         range(level);
-        level.setBlock(SHRINE_SPOT, com.killclaude.combat.loot.WeaponLootModule.REROLL_SHRINE.get().defaultBlockState(), FLAGS);
+        // As in a run: the box on a plinth, and a plate on either side.
+        level.setBlock(SHRINE_SPOT.below(), Blocks.CHISELED_DEEPSLATE.defaultBlockState(), FLAGS);
+        level.setBlock(SHRINE_SPOT, WeaponLootModule.SHRINE_BOX.get().defaultBlockState(), FLAGS);
+        level.setBlock(SHRINE_UPDATE, WeaponLootModule.UPDATE_PLATE.get().defaultBlockState(), FLAGS);
+        level.setBlock(SHRINE_GAMBLE, WeaponLootModule.GAMBLE_PLATE.get().defaultBlockState(), FLAGS);
     }
 
     private static void floors(ServerLevel level) {

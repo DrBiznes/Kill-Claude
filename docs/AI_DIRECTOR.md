@@ -52,7 +52,7 @@ and the finale. Each runs like a room, with its own budget, waves and a room cle
 | Ammo | From the rounds each gun user has, loaded and carried. 96 is well stocked and gets none; below that the chance per kill rises to 50% for 16 bullets, with a pity timer of 6 kills. It feeds the neediest gun user within 48 blocks of the kill, whoever made it. **Rescue:** under 6 rounds for 2 s brings 24 bullets to their feet without a kill, at most every 15 s, so a sealed room never needs bullets nobody has (2026-12-27) |
 | Scrolls | Interrupt drops are likelier after a room where the projectile cap was hit |
 | Chest contents | Rolls what a paid chest gives (`LOOT.md` has the odds); leans toward kinds the player lacks (a second weapon before a fifth) |
-| Shop stock and Reroll Shrine rolls | Rolled here, so all loot comes from one place |
+| Shop stock and weapon shrine rolls | Rolled here, so all loot comes from one place |
 
 **Inputs.** Difficulty sets the ceiling of the threat budget, the enemies' health and how hard they hit. It goes up a step with each finished branch and layer, and slowly with time
 spent in the main area (GAME_DESIGN §3). Temperature, party size and layer scale it. The Pacer shapes *inside* the budget and never exceeds it.

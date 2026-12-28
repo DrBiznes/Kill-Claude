@@ -146,7 +146,7 @@ public final class Signatures {
 
     private static void secondary(LivingEntity attacker, LivingEntity target, String id, DamageEvent.Kind kind, double amount) {
         Combat.api().damage(DamageEvent.of(attacker, target, KcIds.id(id), kind, amount)
-                .noCrit().hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 0));
+                .weapon(GunKit.heldGun(attacker)).noCrit().hitStop(0).proc(GunTuning.SECONDARY_PROC_COEFFICIENT, 0));
     }
 
     private static List<LivingEntity> enemiesNear(Entity attacker, Vec3 at, double radius) {

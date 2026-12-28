@@ -111,7 +111,7 @@ public final class ArtificeBridge {
         boolean bullet = source.is(DamageSources.BULLET_DAMAGE_TYPE);
         DamageEvent hit = DamageEvent.of(shooter, target, attackId(source, direct),
                         bullet ? DamageEvent.Kind.RANGED : DamageEvent.Kind.AREA, event.getAmount())
-                .direct(direct);
+                .direct(direct).weapon(direct instanceof Bullet b && !b.getProfile().itemStack().isEmpty() ? b.getProfile().itemStack() : GunKit.heldGun(shooter));
         if (bullet) {
             hit.hitStop(direct instanceof Bullet b ? hitStopFor(b.getProfile().fireDelayTicks()) : GunTuning.SLOW_HIT_STOP_TICKS);
         } else {
