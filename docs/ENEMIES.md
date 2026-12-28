@@ -282,6 +282,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `hub_worlds.py` | The miniature Cold Storage and Cache. Writes the geometry and animations too |
 | `skater.py`, `goalkeeper.py`, `boiler.py` | Cold Storage's branch bosses (its README §4) |
+| `concierge.py` | The Concierge and the suitcase it throws (Cold Storage §4b) |
 | `magpie.py`, `angler.py`, `siphon.py` | The Cache's branch bosses (its README §7) |
 | `branch_kit.py` | Nothing by itself: lifts a model wherever a pose would push it into the floor, and the usual `hurt` and `death` |
 | `thermostat.py`, `collector_arm.py`, `collector.py` | Layer 3's final bosses (BOSSES §41 and §43) |
@@ -324,6 +325,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 
 - **The Skater:** `attack_jump` is the 1.3 s in the air and the landing; `attack_hop` (0.5 s) is round three's false one. `attack_eight` leans into the curves, so code turns it along its path.
 - **The Boiler, the Magpie, the Siphon:** `ice_1` to `ice_4` and `barrel` show only in `stunned` and `break`, by their animations. The Magpie's `gold_1` to `gold_3` are shown by `MagpieRenderer`, as many as it holds.
+- **The Concierge:** the cases on its trolley leave at 0.1 s of `attack_luggage` and are back at 0.5 s. It rings at 0.05 s of `attack_service`. `attack_express` is a loop of 0.4 s; `telegraph_express` ends leaning into it.
+- **The suitcase** (`suitcase`, 0.9 × 0.65 × 0.4): lies flat, handle and tag to the front. `idle`, `slide` (0.4 s, loop), `stop` (0.4 s, once, holds).
 - **The Angler:** the shutter is open from the end of `telegraph_look` to 1.0 s of `attack_look`, with a kick for each shot at 0.2, 0.55 and 0.9 s.
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
