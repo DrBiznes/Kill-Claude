@@ -25,6 +25,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 
 **The rest**
 - **(fix)** The view over the shoulder (V) aims right at things that move, and no longer passes through them.
+- **(fix)** Enemy shots, lines and beams, parcels and the pet's rocket stop where they hit a crate or anything else that moves.
 - The playground has a slide with a loose sled, a page of ropes, Minecraft's inventory on E with tabs for our things, and the menu on Q.
 - The chairlift's leg rest is attached to its seat.
 - The playground plays six songs instead of one.
