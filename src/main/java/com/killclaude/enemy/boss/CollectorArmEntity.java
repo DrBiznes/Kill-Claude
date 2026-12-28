@@ -235,7 +235,7 @@ public class CollectorArmEntity extends Mob implements KcEnemy, FloorMarks, GeoE
         switch (phase()) {
             case UNDER -> {
                 if (wait - phaseTicks < BUBBLES && phaseTicks % 3 == 0) {
-                    owner.planks(position(), 14, 0.7);
+                    owner.bubbles(position());
                     if (phaseTicks % 6 == 0) sound(SoundEvents.WOOD_HIT, 1.4f, 0.6f);
                 }
                 if (phaseTicks < wait) return;

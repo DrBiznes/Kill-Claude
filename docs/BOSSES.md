@@ -1445,7 +1445,7 @@ Hitbox 2.8 × 4.4. The box 44 px wide and 30 high, the figure up to 70.
 
 ## 40. The Thermostat
 
-Cold Storage's first final boss (`ThermostatEntity`, its floor `rooms/content/cold_storage/FloeArena`). It kept a small house warm. Then somebody set it to *forever* and locked it, and now it swings from too cold to too warm and finds no middle. **Claude's call.** Built. A robot wins all three rounds with the blade in 2½ minutes; no person has played it. Until Cold Storage has an arena it is tried out in The Sandbox's court: the button on Cold Storage's board, or `/killclaude run boss finale_thermostat`.
+Cold Storage's first final boss (`ThermostatEntity`, its floor `rooms/content/cold_storage/FloeArena`). It kept a small house warm. Then somebody set it to *forever* and locked it, and now it swings from too cold to too warm and finds no middle. **Claude's call.** Built. A robot wins all three rounds with the blade in 2½ minutes; no person has played it. In its own arena (`ColdArena`) it reads well in the pictures. To try it: The Thermostat on Cold Storage's board, or `/killclaude run boss finale_thermostat`.
 
 A dial as tall as a house on two skis, blue on its right half and red on its left, with a needle for a nose. The Keeper sits behind the glass.
 
@@ -1525,7 +1525,7 @@ Hitbox 3.4 × 5.0. The dial about 76 px across and 20 deep. **Its two halves and
 
 ## 42. The Collector
 
-The Cache's first final boss (`CollectorEntity`, its floor `rooms/content/cache/HoardArena`, its arms `CollectorArmEntity`). It used to find what people had lost at sea and give it back. Then it stopped giving back. **Claude's call.** Built. A robot wins all three rounds with the blade in 2½ minutes; no person has played it. Until The Cache has an arena it is tried out in The Sandbox's court: the button on The Cache's board, or `/killclaude run boss finale_collector`.
+The Cache's first final boss (`CollectorEntity`, its floor `rooms/content/cache/HoardArena`, its arms `CollectorArmEntity`). It used to find what people had lost at sea and give it back. Then it stopped giving back. **Claude's call.** Built. A robot wins all three rounds with the blade in 2½ minutes; no person has played it. In its own arena (`CacheChest`) it reads well in the pictures. To try it: The Collector on The Cache's board, or `/killclaude run boss finale_collector`.
 
 An octopus of copper with a diving helmet for a head, sunk in the middle of the chest up to its window, and the Keeper looks out of that. Shut, nothing gets through the copper.
 
@@ -1541,7 +1541,7 @@ An octopus of copper with a diving helmet for a head, sunk in the middle of the 
 | Round | Hands | What is new | What you see |
 |---|---|---|---|
 | 1 | Anchor, bell, hose | They stay where they are | |
-| 2 | Anchor, hose, bell, idol | **An arm goes under after each attack and comes up in another place** | Bubbles, and planks that lift where it will come |
+| 2 | Anchor, hose, bell, idol | **An arm goes under after each attack and comes up in another place** | White bubbles and light splinters where it will come |
 | 3 | Two anchors, bell, hose, idol | **It wants its things back.** What an arm let go is fetched again after 12 s. Each thing only once | The thing lies there in a shrinking teal ring, with a hand feeling its way to it |
 
 - **At most two attack at a time,** three with three players or more. The others only sway.
