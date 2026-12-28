@@ -141,6 +141,7 @@ public final class RunSelfTest {
 
     public static void init() {
         if (RUNS <= 0) return;
+        com.killclaude.world.Playground.firstMode = net.minecraft.world.level.GameType.ADVENTURE;
         ToldCheck.init();
         StatsCheck.init();
         FollowerCheck.init();

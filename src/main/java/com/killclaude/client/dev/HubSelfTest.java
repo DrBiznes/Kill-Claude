@@ -175,7 +175,7 @@ public final class HubSelfTest {
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("still that class", player -> {
             check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id());
-            check(player.getInventory().countItem(net.minecraft.world.item.Items.COOKIE) == StartingSet.BREAD, "no bread for the run");
+            check(player.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == StartingSet.BREAD, "no bread for the run");
             check(!Home.claudeSaved(player.server), "Claude was saved before the win");
             // Something that is worth keeping.
             run[0] = RunManager.current().id();

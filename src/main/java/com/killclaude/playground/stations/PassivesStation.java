@@ -33,7 +33,7 @@ public final class PassivesStation extends BasicStation {
             if (passive.tier.compareTo(Tier.RARE) >= 0 != rare || passive.shopOnly()) continue;
             ItemStack item = new ItemStack(ItemModule.item(passive));
             out.add(StationButton.action(passive.name().toLowerCase(Locale.ROOT), item.getHoverName().getString(), "",
-                    player -> Hands.giveAll(player, List.of(new ItemStack(ItemModule.item(passive))))));
+                    player -> Hands.giveAll(player, List.of(new ItemStack(ItemModule.item(passive))))).with(() -> new ItemStack(ItemModule.item(passive))));
         }
         return out;
     }

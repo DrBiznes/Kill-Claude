@@ -11,6 +11,7 @@ import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.Plot;
 import com.killclaude.playground.StationButton;
 import com.killclaude.world.ArenaSpawner;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -40,15 +41,9 @@ public final class SubagentStation extends BasicStation {
 
     @Override
     public List<StationButton> buttons() {
-        return List.of(
-                call(SubagentKind.FETCH, "brings things"),
-                call(SubagentKind.CARRY, "click: put in"),
-                call(SubagentKind.DISTRACT, "waves at one"),
-                call(SubagentKind.SCOUT, "machine gun"),
-                call(SubagentKind.TORCH, "flamethrower"),
-                call(SubagentKind.ROCKET, "homing rocket"),
-                call(SubagentKind.WIZARD, "frost, thunder"),
-                call(SubagentKind.MEDIC, "heals in fights"),
+        List<StationButton> out = new ArrayList<>();
+        for (SubagentKind kind : SubagentKind.values()) out.add(call(kind));
+        out.addAll(List.of(
                 StationButton.toggle("skin", "Next skin", () -> skin.title().getString(), player -> {
                     skin = SubagentSkin.byNumber(skin.ordinal() + 1);
                     Subagents.paint(player, skin);
@@ -58,11 +53,12 @@ public final class SubagentStation extends BasicStation {
                 StationButton.action("fight", "Small fight", "4 enemies", this::fight),
                 StationButton.action("clear", "End the fight", "", player -> clear(player.serverLevel())),
                 StationButton.action("knock", "Knock it out", "until it's won", Subagents::knockOut),
-                StationButton.toggle("hush", "Its lines", () -> Subagents.hushed() ? "hushed" : "on", player -> Subagents.hush(!Subagents.hushed())));
+                StationButton.toggle("hush", "Its lines", () -> Subagents.hushed() ? "hushed" : "on", player -> Subagents.hush(!Subagents.hushed()))));
+        return out;
     }
 
-    private static StationButton call(SubagentKind kind, String sub) {
-        return StationButton.action(kind.id(), "Call " + kind.id().substring(0, 1).toUpperCase(java.util.Locale.ROOT) + kind.id().substring(1), sub,
+    private static StationButton call(SubagentKind kind) {
+        return StationButton.action(kind.id(), "Call " + kind.title().getString(), "",
                 player -> {
                     Subagents.call(player, kind, skin);
                     DistractJob.ready(player.level());

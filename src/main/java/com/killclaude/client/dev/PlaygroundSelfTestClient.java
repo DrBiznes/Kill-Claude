@@ -143,6 +143,7 @@ public final class PlaygroundSelfTestClient {
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
             BladeRobot.tick(mc, PlaygroundSelfTest.bladeKeys);
             walk(mc, PlaygroundSelfTest.walk);
+            com.killclaude.playground.menu.client.MenuRobot.tick(mc);
             CameraType camera = PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT
                     : PlaygroundSelfTest.backCamera ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON;
             // A driven machine sets the camera itself.

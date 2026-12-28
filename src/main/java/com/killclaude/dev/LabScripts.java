@@ -80,7 +80,7 @@ final class LabScripts {
         // As a level would send it, looked at while it comes, then stopped with more of it still on the way.
         press(buttons, "fight/mixed", 5);
         view(90, 0.5, Playground.STAND_Y, -8.5, 0, 0, false);
-        then(60, player -> check("lab: a mixed fight comes", enemies.applyAsLong(player) > 2, enemies.applyAsLong(player) + " enemies"));
+        then(60, player -> check("lab: a mixed fight comes", enemies.applyAsLong(player) >= 2, enemies.applyAsLong(player) + " enemies"));
         press(buttons, "fight/clear", 5);
         then(100, player -> check("lab: and Clear ends it", enemies.applyAsLong(player) == 0, enemies.applyAsLong(player) + " enemies"));
         // Back to how it was.

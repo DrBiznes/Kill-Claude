@@ -173,6 +173,11 @@ public final class RunManager {
         return EXPECTED.contains(id);
     }
 
+    /** Whether a run has this player, or is being built for them. */
+    public static boolean takes(ServerPlayer player) {
+        return current != null && current.has(player) || preparing != null && preparing.players.contains(player.getUUID());
+    }
+
     public static boolean busy() {
         return current != null || preparing != null;
     }

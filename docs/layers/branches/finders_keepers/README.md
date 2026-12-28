@@ -36,7 +36,7 @@ This is the **first playable two-room slice**: Room 1 (*The Counter*), Room 2 (*
 - `FindersKeepersGameTests.evictorAndGoldenPickupReturn`: verifies real `EvictorEntity.steal`, `GoldenThings.put` pickup delay `0`, `ItemEntityPickupEvent.Pre` cancellation (`TriState.FALSE`), and teleport-return to plinth when dropped.
 - `FindersKeepersGameTests.mutualExclusionShelfTipping`: verifies tipping west shuts west and tipping east shuts east while lifting west back up so at most one hole is shut.
 - `FindersKeepersGameTests.economyPayAndFactsPersistence`: verifies `Economy.pay` layer scaling (`25` on L1, `40` on L2) and `Facts` persistence of lost treasure indices across re-entry.
-- Playground boards: `FindersKeepersStation` (`District.PLOTS`, slot 36: **From door** and **Room 2: Shelves**) and `GoldenThingsStation` (slot 28).
+- Playground boards: **THE CACHE: BRANCHES** (from its door, the boss) and **GOLDEN THINGS**, on the Worlds street.
 
 ## What is open
 

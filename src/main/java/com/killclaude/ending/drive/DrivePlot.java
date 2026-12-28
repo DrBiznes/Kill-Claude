@@ -30,7 +30,7 @@ public final class DrivePlot extends BasicStation {
     private static final int WALL_HIGH = 7;
 
     public DrivePlot() {
-        super("drive", "BE A GUARDIAN", District.PLOTS, 90, Blocks.RED_CONCRETE);
+        super("drive", "BE A GUARDIAN", District.ENDING, 30, Blocks.RED_CONCRETE);
     }
 
     @Override

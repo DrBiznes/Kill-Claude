@@ -19,7 +19,7 @@ public final class ProgressStation extends BasicStation {
     private static final String WORLD = "terraces";
 
     public ProgressStation() {
-        super("progress", "YOUR PROGRESS", District.PLOTS, 60, Blocks.LIME_CONCRETE);
+        super("progress", "YOUR PROGRESS", District.HUB, 28, Blocks.LIME_CONCRETE);
     }
 
     @Override

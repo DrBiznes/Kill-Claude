@@ -25,7 +25,7 @@ public final class GoldenThingsStation extends BasicStation {
     private static final int WIDTH = 17, HEIGHT = 5, DEPTH = 20, PLINTH_Z = 11;
 
     public GoldenThingsStation() {
-        super("golden_things", "GOLDEN THINGS", District.PLOTS, 28, Blocks.GOLD_BLOCK);
+        super("golden_things", "GOLDEN THINGS", District.WORLDS, 44, Blocks.GOLD_BLOCK);
     }
 
     @Override
