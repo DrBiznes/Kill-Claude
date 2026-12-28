@@ -239,21 +239,6 @@ public final class Cache {
 
     // ---- Cavern Wall & Ceiling Dome --------------------------------------------------------------
 
-    /** Horizontal rock strata of prismarine and stone matching concept.jpg. */
-    private static BlockState cavernRock(int x, int y, int z) {
-        double wave = (Noise.fbm(305, x / 26.0, z / 26.0, 2) - 0.5) * 8.0;
-        double band = (y + wave) / 5.5;
-        int idx = Math.floorMod((int) Math.floor(band), 5);
-        double detail = Noise.at(309, x / 7.0, y / 5.0, z / 7.0);
-        return switch (idx) {
-            case 0 -> detail < 0.3 ? Blocks.DARK_PRISMARINE.defaultBlockState() : Blocks.PRISMARINE.defaultBlockState();
-            case 1 -> detail < 0.25 ? Blocks.TUFF.defaultBlockState() : Blocks.STONE.defaultBlockState();
-            case 2 -> detail < 0.35 ? Blocks.PRISMARINE_BRICKS.defaultBlockState() : Blocks.PRISMARINE.defaultBlockState();
-            case 3 -> Blocks.DARK_PRISMARINE.defaultBlockState();
-            default -> detail < 0.4 ? Blocks.PRISMARINE.defaultBlockState() : Blocks.STONE.defaultBlockState();
-        };
-    }
-
     /** Inner ceiling height at horizontal distance r from (0, 0). Always >= 110, >= 130 over tall_spot. */
     static int ceilingY(int x, int z) {
         double r = Math.hypot(x, z);
@@ -279,15 +264,14 @@ public final class Cache {
                 if (r >= wallIn && r <= wallOuter) {
                     int maxY = openRoof ? OPEN_ROOF_Y : ceilTop;
                     for (int y = UNDER; y <= maxY; y++) {
-                        // Subtle horizontal rock ribs projecting 1-2 blocks inward on upper walls only.
-                        s.set(x, y, z, cavernRock(x, y, z));
+                        s.set(x, y, z, CachePalette.ROCK);
                     }
                 } else if (r >= wallIn - 2.5 && r < wallIn) {
                     // Upper-wall organic ledges above y=84 (clear of all plots and stairs).
                     int maxY = openRoof ? OPEN_ROOF_Y : ceilBot;
                     for (int y = 84; y <= maxY; y++) {
                         double ledge = Noise.at(307, x / 10.0, y / 6.0, z / 10.0);
-                        if (ledge > 0.62) s.set(x, y, z, cavernRock(x, y, z));
+                        if (ledge > 0.62) s.set(x, y, z, CachePalette.ROCK);
                     }
                 }
 
@@ -297,7 +281,7 @@ public final class Cache {
                 double a = Math.atan2(z, x);
                 double holeR = HOLE_RADIUS + (Noise.at(315, Math.cos(a) * 3.0 + 7, 0, Math.sin(a) * 3.0 + 7) - 0.5) * 4.0;
                 if (r >= holeR && r <= wallOuter) {
-                    for (int y = ceilBot; y <= ceilTop; y++) s.set(x, y, z, cavernRock(x, y, z));
+                    for (int y = ceilBot; y <= ceilTop; y++) s.set(x, y, z, CachePalette.CEILING);
                     // Hanging stalactites and kelp curtains around the skylight rim.
                     if (r <= holeR + 4.5) {
                         double hangRoll = s.roll(x, ceilBot, z, 33);
@@ -349,7 +333,8 @@ public final class Cache {
                 double d = Math.hypot(x - cx, z - cz);
                 if (d > 11.2) continue;
                 for (int y = SAND - 1; y < ENTRY; y++) {
-                    s.set(x, y, z, y >= ENTRY - 2 ? Blocks.STONE.defaultBlockState() : cavernRock(x, y, z));
+                    if (y >= ENTRY - 2) s.set(x, y, z, Blocks.STONE);
+                    else s.set(x, y, z, CachePalette.ROCK);
                 }
                 if (d <= 9.6) {
                     s.set(x, ENTRY, z, Blocks.DARK_OAK_PLANKS);
@@ -402,7 +387,7 @@ public final class Cache {
                 boolean onShelf = dPlot <= 11.2 || dLanding <= 1.0 || dTopJoin <= 7.5;
                 if (!onShelf) continue;
                 int depth = (int) Math.round(10 - Math.min(dPlot, dLanding * 10) * 0.45);
-                for (int y = SHELF - Math.max(4, depth); y < SHELF; y++) s.set(x, y, z, cavernRock(x, y, z));
+                for (int y = SHELF - Math.max(4, depth); y < SHELF; y++) s.set(x, y, z, CachePalette.ROCK);
                 s.set(x, SHELF, z, Blocks.SMOOTH_STONE);
                 s.clear(x, SHELF + 1, z, x, SHELF + 14, z);
             }
@@ -420,7 +405,7 @@ public final class Cache {
                 int z = (int) Math.round(Math.sin(a) * r);
                 // Keep door_high plot disk untouched by lower stair steps.
                 if (Math.hypot(x - 96, z + 84) <= 10.5 && y < SHELF) continue;
-                for (int under = y - 5; under < y; under++) s.set(x, under, z, cavernRock(x, under, z));
+                for (int under = y - 5; under < y; under++) s.set(x, under, z, CachePalette.ROCK);
                 s.set(x, y, z, r < 127.0 ? Blocks.STONE_BRICKS : Blocks.SMOOTH_STONE);
                 s.clear(x, y + 1, z, x, y + 7, z);
             }
@@ -440,33 +425,61 @@ public final class Cache {
         }
     }
 
-    /** Underground grotto at y=26 for reroll_shrine and diving bell bottom, plus long walkable stone stair from sand. */
+    /** Underground grotto at y=26 for reroll_shrine and diving bell bottom, glowing grotto pool, and long walkable stone stair from sand. */
     private static void grotto(Sculpt s) {
-        // 1. Carve the grotto chamber: west basin under diving_bell (56, -88) and east hall around reroll_shrine (74, -112).
-        for (int x = 42; x <= 84; x++) {
-            for (int z = -122; z <= -74; z++) {
-                double dEast = Math.hypot(x - 73, z + 112) - 9.5;
+        // 1. Carve the grotto chamber: west basin under diving_bell (56, -88) and east hall around reroll_shrine (74, -112)
+        // with extra eastward room for a glowing pool and focal landmark straight ahead from the stair entrance.
+        for (int x = 42; x <= 90; x++) {
+            for (int z = -125; z <= -74; z++) {
+                double dEast = Math.hypot(x - 77, z + 112) - 11.5;
                 double dWest = Math.hypot(x - 56, z + 88) - 11.5;
                 double dLink = segmentDist(56, -88, 70, -112, x, z) - 5.5;
                 double d = Math.min(dEast, Math.min(dWest, dLink));
                 if (d > 2.5) continue;
-                int ceil = GROTTO + 9 - (int) Math.max(0, d + 1);
+                int ceil = GROTTO + 11 - (int) Math.max(0, d + 1);
                 if (d <= 0) {
                     for (int y = GROTTO - 4; y < GROTTO; y++) s.set(x, y, z, Blocks.STONE);
                     s.set(x, GROTTO, z, Blocks.SMOOTH_STONE);
                     s.clear(x, GROTTO + 1, z, x, ceil, z);
                     // Solid ceiling roof so diving_bell plot at y=44 stays completely supported.
-                    for (int y = ceil + 1; y <= Math.min(ceil + 3, SAND - 3); y++) s.set(x, y, z, cavernRock(x, y, z));
+                    for (int y = ceil + 1; y <= Math.min(ceil + 3, SAND - 3); y++) s.set(x, y, z, CachePalette.ROCK);
+                    // Shallow glowing grotto pool (1 block deep, water at y=26) wrapping north/east/south-east
+                    // outside reroll_shrine (74, -112, r=4) and clear of the stair & west corridor.
+                    double dShrine = Math.hypot(x - 74, z + 112);
+                    boolean onWalkway = dShrine <= 4.7 || (x <= 71 && z >= -115 && z <= -109) || dLink <= 0.5 || dWest <= 0.5;
+                    boolean inPoolArc = dEast <= 0.0 && (x >= 79 || z <= -117 || (z >= -107 && x >= 71));
+                    if (!onWalkway && inPoolArc) {
+                        boolean glow = Math.floorMod(x + z, 5) == 0 && Math.floorMod(x - z, 4) == 0;
+                        s.set(x, GROTTO - 2, z, Blocks.DARK_PRISMARINE);
+                        s.set(x, GROTTO - 1, z, glow ? Blocks.SEA_LANTERN : Blocks.DARK_PRISMARINE);
+                        s.set(x, GROTTO, z, Blocks.WATER);
+                    }
+                    // Organic ceiling stalactites outside the central shrine disk.
+                    if (dShrine > 5.0 && d < -1.0 && s.roll(x, ceil, z, 88) < 0.08) {
+                        int len = 1 + (int) (s.roll(x, ceil, z, 89) * 3);
+                        for (int h = 0; h < len; h++) {
+                            s.set(x, ceil - h, z, h == len - 1 ? Blocks.PRISMARINE_WALL : Blocks.DARK_PRISMARINE);
+                        }
+                    }
                 } else {
-                    for (int y = GROTTO - 2; y <= ceil + 2; y++) s.set(x, y, z, cavernRock(x, y, z));
+                    for (int y = GROTTO - 2; y <= ceil + 2; y++) s.set(x, y, z, CachePalette.ROCK);
                 }
             }
         }
-        // Warm ceiling & wall lanterns in the grotto (keep reroll_shrine r=4 clear!).
-        int[][] grottoLights = {{66, -112}, {62, -104}, {56, -98}, {64, -88}, {48, -88}, {74, -104}};
+        // Two slender waterfalls trickling down the far east grotto wall into the glowing pool, flanking the anchor.
+        for (int wz : new int[] {-118, -106}) {
+            int wx = 85;
+            s.set(wx, GROTTO - 1, wz, Blocks.SEA_LANTERN);
+            s.set(wx, GROTTO, wz, Blocks.WATER);
+            for (int y = GROTTO + 1; y <= GROTTO + 9; y++) {
+                s.set(wx, y, wz, Land.FALLING);
+            }
+        }
+        // Warm ceiling lanterns in the grotto (keep reroll_shrine r=4 clear!).
+        int[][] grottoLights = {{66, -112}, {62, -104}, {56, -98}, {64, -88}, {48, -88}, {74, -104}, {81, -118}, {81, -106}};
         for (int[] l : grottoLights) {
-            s.set(l[0], GROTTO + 8, l[1], Blocks.CHAIN);
-            s.set(l[0], GROTTO + 7, l[1], Blocks.LANTERN);
+            s.set(l[0], GROTTO + 10, l[1], Blocks.CHAIN);
+            s.set(l[0], GROTTO + 9, l[1], Blocks.LANTERN);
         }
 
         // 2. Long walkable stone stair descending from sand (30, 44, -112) east to grotto (66, 26, -112).
@@ -583,9 +596,9 @@ public final class Cache {
         site.camera("cavern_high", -70, 96, 95, 10, 48, -10);
         site.camera("lagoon", 30, 56, 76, 0, 44, 48);
         site.camera("wreck", -44, 62, 10, -88, 62, -33);
-        site.camera("pump_house", 54, 64, 24, 98, 66, -14);
+        site.camera("pump_house", 48, 68, 30, 98, 72, -14);
         site.camera("shelf", 52, 86, -54, 96, 80, -84);
-        site.camera("grotto", 65, 30, -112, 74, 28, -112);
+        site.camera("grotto", 65, 30, -112, 84, 29, -112);
         site.camera("doors", -78, 54, 56, -106, 50, 52);
     }
 }
