@@ -4,7 +4,6 @@ import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.show.Show;
 import java.util.List;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,7 +35,7 @@ final class Waiting extends Show {
         fight.skipTo(from);
         from = 0;
         site.fight(new Site.Fight(LastFight.ID, Site.NEVER, List.of(), List.of(), List.of(), 0, fight.waveCount(), false, null, live -> live.play(new Homecoming(live, fight))),
-                fight, Component.translatable("killclaude.ending.claude"));
+                fight, fight.title());
         return true;
     }
 

@@ -232,7 +232,7 @@ public final class EnemyListGameTests {
                 helper.assertTrue(cast.members().size() <= 8, cast.members().size() + " kinds in " + home);
                 helper.assertTrue(cast.members().containsAll(here.stream().filter(e -> e.ownWorld() != null).toList()), home + " without its own");
                 for (Tag tag : new Tag[] {Tag.GROUND, Tag.FLYING}) helper.assertTrue(cast.members().stream().anyMatch(e -> e.has(Tag.FODDER) && e.has(tag)), "no fodder that is " + tag + " in " + home);
-                helper.assertTrue(cast.members().stream().anyMatch(e -> e.isFirst() && !e.has(Tag.FODDER)), "neither a Cursor nor a Spinner in " + home);
+                helper.assertTrue(cast.members().stream().anyMatch(Cast::makesYouDodge), "nobody makes you dodge in " + home);
                 helper.assertTrue(home.layer() == 1 || cast.members().stream().anyMatch(e -> e.has(Tag.HEAVY)), "nobody heavy in " + home);
             }
             helper.assertTrue(home.layer() == 1 || casts.size() > 3, "only " + casts.size() + " casts in " + home);

@@ -40,12 +40,12 @@ public final class Cast {
     }
 
     /** Every world there is, or that is being built. */
-    public static final List<Home> HOMES = List.of(new Home(1, "terraces"), new Home(2, "sandbox"), new Home(2, "cold_storage"), new Home(2, "cache"));
+    public static final List<Home> HOMES = List.of(new Home(1, "terraces"), new Home(2, "sandbox"), new Home(3, "cold_storage"), new Home(3, "cache"));
 
     /** Worlds that pick from everybody, whatever layer they are at home on (docs/ENEMIES.md §4). Their own come on top. */
     private static final Map<String, Set<String>> LISTS = Map.of(
-            "cold_storage", Set.of("token", "ping", "cursor", "uploader", "scraper", "fork", "daemon", "legacy"),
-            "cache", Set.of("token", "pop_up", "speculator", "spinner", "crawler", "linter", "daemon", "legacy"));
+            "cold_storage", Set.of("token", "ping", "cursor", "scraper", "race_condition", "guardrail", "daemon", "legacy"),
+            "cache", Set.of("token", "pop_up", "speculator", "broadcaster", "crawler", "captcha", "daemon", "legacy"));
 
     /** A run's cast is needed by fights in several levels. It isn't saved: after a break, meeting an enemy gently once more does no harm. */
     private static final Map<Object, Cast> OF_RUN = new WeakHashMap<>();
@@ -78,7 +78,7 @@ public final class Cast {
     }
 
     /** At least two fodder, one of them on the ground and one flying; one shooter; one that makes you move; from layer 2
-     * one heavy, and the Cursor or the Spinner: without them hardly anything there makes you dodge. */
+     * one heavy, and the Cursor or one that fills the air with shots: without them hardly anything there makes you dodge. */
     public static Cast draw(Collection<Enemy<?>> from, Home home, long seed) {
         int layer = home.layer;
         List<Enemy<?>> allowed = new ArrayList<>(from.stream().filter(home::has).toList());
@@ -96,10 +96,15 @@ public final class Cast {
         need(in, order, e -> !e.has(Tag.FODDER) && (e.has(Tag.CHARGER) || e.has(Tag.LOBBER) || e.has(Tag.BURSTER)));
         if (layer > 1) {
             need(in, order, e -> e.has(Tag.HEAVY));
-            need(in, order, e -> e.isFirst() && !e.has(Tag.FODDER));
+            need(in, order, Cast::makesYouDodge);
         }
         for (Enemy<?> enemy : order) if (in.size() < size) in.add(enemy);
         return new Cast(home, allowed.stream().filter(in::contains).toList());
+    }
+
+    /** The Cursor, the Spinner, or who takes over from it. */
+    public static boolean makesYouDodge(Enemy<?> enemy) {
+        return enemy.isFirst() && !enemy.has(Tag.FODDER) || enemy.has(Tag.BULLET_HELL);
     }
 
     private static void need(Set<Enemy<?>> in, List<Enemy<?>> order, Predicate<Enemy<?>> what) {

@@ -40,7 +40,7 @@ final class PromptBox {
 
     /** @return true once it is gone */
     boolean tick(int t) {
-        Vec3 at = LastTown.HIS_PLACE.add(0, 8, 10);
+        Vec3 at = LastTown.MIDDLE.add(0, 3.5, 0);
         if (t == 0) {
             this.fight.sound(this.fight.world(at), SoundEvents.UI_STONECUTTER_TAKE_RESULT, 3, 0.6f);
             write(at, 0, false);
@@ -82,6 +82,8 @@ final class PromptBox {
         }
         tag.putString("id", "minecraft:text_display");
         tag.putString("alignment", "left");
+        // It turns to whoever looks.
+        tag.putString("billboard", "vertical");
         tag.putInt("line_width", 220);
         tag.putInt("background", 0xF01A1B1F);
         tag.putFloat("view_range", 4);

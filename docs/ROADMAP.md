@@ -126,8 +126,8 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
 4. **One big playtest with The Sandbox finished,** and what james says about it worked in.
-5. **Two more worlds for layer 2, Cold Storage and The Cache,** so that it has three to draw from (**Decided**, james, 2026-12-27). Gemini builds them in Antigravity, and later combat branches too. Claude directs and makes enemies and models. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
-6. **Then a third layer,** the hijacked layer and the boss layer. That is the first complete run.
+5. **Two worlds for layer 3, Cold Storage and The Cache.** A run draws one of them, after The Terraces and The Sandbox (**Decided**, james, 2026-12-28, for version 0.1.0). Gemini builds them in Antigravity, and later combat branches too. Claude directs and makes enemies and models. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
+6. **Then** the hijacked layer and the boss layer. That is the first complete run.
 7. **Unlocks:** items and their collection are built ([UNLOCKS.md](UNLOCKS.md)). Still to come, on top of the profile that thread 21 of the round builds: memorial wall. The hub shows the rest: monument, log, achievements, bestiary and the Keepers ([HUB.md](HUB.md) §4c). Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).

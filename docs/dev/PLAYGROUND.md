@@ -45,7 +45,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10) |
+| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10). THE LONG WAY HOME plays the way to the last fight, whole or from any stretch ([FINALE.md](../FINALE.md) §1) |
 
 ### Testing weapons
 
@@ -298,6 +298,7 @@ came to rest. That says whether riding works at all. It does not say how riding 
 
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
 `KC_SELFTEST_ONLY='stats'` presses the four buttons of the PLAYTEST STATS board.
+`KC_SELFTEST_ONLY='road'` plays The Long Way Home from each of its buttons, about eight minutes. `KC_ROAD='versions'` (or `crash`, `boss`, `gate`, `shore`) plays one stretch, about two.
 `KC_SELFTEST_ONLY='next_worlds'` goes to Cold Storage, The Cache, The Rink and Finders Keepers from their boards and back. About eight minutes.
 This is the one to run after adding a board. About two minutes.
 

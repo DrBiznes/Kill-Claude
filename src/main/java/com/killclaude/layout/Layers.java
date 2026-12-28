@@ -27,7 +27,7 @@ public final class Layers {
     /**
      * What comes after the last layer, in this order (docs/FINALE.md): long_way, then last_town. Each is a {@link Layer#stage}.
      */
-    public static final List<Layer> ENDING = List.of(com.killclaude.ending.boss.LastTown.LAYER);
+    public static final List<Layer> ENDING = List.of(com.killclaude.ending.road.LongWay.STAGE, com.killclaude.ending.boss.LastTown.LAYER);
 
     /** The layers and stages this seed's run crosses, by id. */
     public static List<String> route(long seed) {

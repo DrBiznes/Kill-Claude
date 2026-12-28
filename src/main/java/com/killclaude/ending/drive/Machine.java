@@ -5,16 +5,19 @@ import net.minecraft.resources.ResourceLocation;
 
 /** What a driven machine looks like. Each model has the same {@code drive_} animations. */
 public enum Machine {
-    TUTORIAL("tutorial"),
-    CASTLE_KING("castle_king"),
+    TUTORIAL("tutorial", "stunned"),
+    CASTLE_KING("castle_king", "stunned"),
     /** What the real Claude made out of scaffolding, for whoever has no freed boss to sit in. */
-    ROUGH_DRAFT("rough_draft");
+    ROUGH_DRAFT("rough_draft", "collapse");
 
     /** Whose model it is. */
     public final ResourceLocation boss;
+    /** How it gives out at the end of the road, and lies there. */
+    public final String end;
 
-    Machine(String boss) {
+    Machine(String boss, String end) {
         this.boss = KcIds.id(boss);
+        this.end = end;
     }
 
     /** The one that goes with a run's final boss. For a boss without a seat it is the Rough Draft. */

@@ -34,29 +34,30 @@ public final class EconomyGameTests {
     private static final int SEEDS = 40, BRANCHES = 2;
 
     /** What one player gets out of one fight, with every coin picked up. */
-    private static double coins(ServerLevel level, Site site, Site.Fight fight, int party, int layer, double difficulty, long seed) {
+    private static double coins(ServerLevel level, Site site, Site.Fight fight, int party, Cast.Home home, double difficulty, long seed) {
         double sum = 0;
-        for (List<String> wave : Battle.of(level, site, fight, party, difficulty, Cast.everyone(Cast.Home.of(layer)), seed).plan()) {
+        for (List<String> wave : Battle.of(level, site, fight, party, difficulty, Cast.everyone(home), seed).plan()) {
             for (String name : wave) {
                 String id = name.replaceAll("[*+].*", "");
                 var enemy = EnemyEntities.all().stream().filter(e -> e.id().equals(KcIds.id(id))).findFirst().orElseThrow();
                 double health = DefaultAttributes.getSupplier(enemy.get()).getBaseValue(Attributes.MAX_HEALTH) * Economy.health(difficulty);
                 if (!name.equals(id)) health = Math.max(Modifiers.LEAST_HEALTH, health * Modifiers.HEALTH);
-                sum += Economy.worth(health * Economy.share(site), party, layer);
+                sum += Economy.worth(health * Economy.share(site), party, home.layer());
             }
         }
         return sum;
     }
 
     /** One branch, taken to its wool: coins, then all that is paid. */
-    private static double[] branch(ServerLevel level, Site hub, Wings.Wing wing, int party, int layer, double difficulty, long seed) {
+    private static double[] branch(ServerLevel level, Site hub, Wings.Wing wing, int party, Cast.Home home, double difficulty, long seed) {
+        int layer = home.layer();
         Site site = wing.building() ? hub : wing.made() ? Layouts.get(wing.id()).join() : Levels.get(wing.id()).join();
         Site.Building building = wing.building() ? hub.buildings.get(wing.id()) : null;
         double coins = 0, paid = Economy.pay(Economy.WOOL_PAY, layer);
         for (Site.Fight fight : site.fights) {
             if (building != null && fight.spawns().stream().noneMatch(s -> building.inside().stream().anyMatch(box -> box.contains(s.pos())))) continue;
             paid += Economy.pay(Economy.ROOM_PAY, layer);
-            if (!site.bosses.containsKey(fight.id())) coins += coins(level, site, fight, party, layer, difficulty, seed);
+            if (!site.bosses.containsKey(fight.id())) coins += coins(level, site, fight, party, home, difficulty, seed);
         }
         if (building == null) paid += site.supplies.stream().filter(s -> s.kind() == Site.SupplyKind.MONEY).count() * Economy.pay(Economy.STASH_PAY, layer);
         return new double[] {coins, paid};
@@ -73,6 +74,7 @@ public final class EconomyGameTests {
     }
 
     private static void paysForMostOfIt(GameTestHelper helper, ServerLevel level, Layer layer, int number) {
+        Cast.Home home = new Cast.Home(number, layer.id());
         Site hub = Levels.get(layer.maps().getFirst()).join();
         double chests = 0, shop = 0;
         for (long seed = 0; seed < SEEDS; seed++) {
@@ -88,7 +90,7 @@ public final class EconomyGameTests {
             for (Wings.Wing wing : layer.branches()) {
                 double[] one = {0, 0};
                 for (long seed = 0; seed < SEEDS; seed++) {
-                    double[] got = branch(level, hub, wing, party, number, difficulty, seed);
+                    double[] got = branch(level, hub, wing, party, home, difficulty, seed);
                     for (int i = 0; i < 2; i++) one[i] += got[i] / SEEDS;
                 }
                 if (party == 1) KillClaude.LOGGER.info("[economy] {} {}: {} in coins, {} paid", layer.id(), wing.id(), Math.round(one[0]), Math.round(one[1]));
@@ -96,7 +98,7 @@ public final class EconomyGameTests {
                 paid += one[1] / layer.branches().size();
             }
             double start = Economy.pay(Economy.COMBAT_PAY, number);
-            for (long seed = 0; seed < SEEDS; seed++) start += coins(level, hub, shrine, party, number, Economy.difficulty(1, number, 2 * number - 2, (4 * number - 4) * 1200), seed) / SEEDS;
+            for (long seed = 0; seed < SEEDS; seed++) start += coins(level, hub, shrine, party, home, Economy.difficulty(1, number, 2 * number - 2, (4 * number - 4) * 1200), seed) / SEEDS;
             double all = start + BRANCHES * (coins + paid);
             KillClaude.LOGGER.info("[economy] {}, party of {}: shrine {}, a branch {} + {}, a layer {}; chests cost {}, the shop {}: it pays for {}", layer.id(), party, Math.round(start),
                     Math.round(coins), Math.round(paid), Math.round(all), Math.round(chests), Math.round(shop), Math.round(100 * all / (chests + shop)) + "%");
