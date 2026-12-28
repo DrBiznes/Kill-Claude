@@ -86,6 +86,8 @@ public final class RunManager {
         @Nullable RunSave from;
         /** The next layer of the run that is on, which plays to its end meanwhile. */
         boolean crossing;
+        /** Doesn't count and is never saved, although it has neither a boss nor a trial. */
+        boolean practice;
         /** Everything stands. Only a crossing waits after that. */
         boolean ready;
         final List<UUID> players = new ArrayList<>();
@@ -176,7 +178,7 @@ public final class RunManager {
         if (save == null) return null;
         Layer world = Layers.find(save.choices().route().get(save.choices().layer() - 1));
         CompoundTag progress = save.parts().containsKey("progress") ? save.parts().get("progress").data() : new CompoundTag();
-        return new Left(world != null ? world : Layers.ALL.getFirst(), save.choices().layer(), progress.getList("Placed", Tag.TAG_COMPOUND).size() + progress.getList("Held", Tag.TAG_STRING).size(),
+        return new Left(world != null ? world : Layers.ALL.getFirst(), save.choices().exists() ? save.choices().depth() : save.choices().layer(), progress.getList("Placed", Tag.TAG_COMPOUND).size() + progress.getList("Held", Tag.TAG_STRING).size(),
                 progress.getInt("Ticks") / 1200, save.players().size());
     }
 
@@ -264,13 +266,13 @@ public final class RunManager {
         long useSeed = seed != null ? seed : Layouts.seedForRun(new Random(), 1_000_000);
         Layer only = map == null ? null : Layers.ofMap(map);
         if (map != null && only == null) throw new IllegalArgumentException("No layer has a map " + map);
-        RunChoices choices = map == null ? RunChoices.start(Layers.ROUTE, useSeed) : RunChoices.start(List.of(only.id()), useSeed).onMap(map);
+        RunChoices choices = map == null ? RunChoices.start(Layers.route(useSeed), useSeed) : RunChoices.start(List.of(only.id()), useSeed).onMap(map);
         lastMap = map;
         lastRoute = null;
         return start(server, players, choices, set, boss, trial);
     }
 
-    /** A run through these layers, for trying out how they follow each other. */
+    /** A run through these layers, for trying out how they follow each other. One that starts in the ending is practice. */
     public static @Nullable Component startRoute(MinecraftServer server, Collection<ServerPlayer> players, List<String> route, long seed, @Nullable StartingSet set) {
         if (busy()) return Component.translatable("killclaude.run.error.busy");
         if (players.isEmpty()) return Component.translatable("killclaude.arena.error.empty");
@@ -281,14 +283,14 @@ public final class RunManager {
 
     private static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, RunChoices choices, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {
         lastBoss = boss;
-        prepare(players, choices, set, boss, trial);
+        prepare(players, choices, set, boss, trial).practice = choices.world().stage();
         // A new run takes the place of the one that was left. Practice doesn't.
         if (keeps(preparing)) file(server).delete();
         return null;
     }
 
     private static boolean keeps(Preparing p) {
-        return p.boss == null && p.trial == Run.Trial.NONE;
+        return !p.practice && p.boss == null && p.trial == Run.Trial.NONE;
     }
 
     private static Preparing prepare(Collection<ServerPlayer> players, RunChoices choices, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {
@@ -332,7 +334,9 @@ public final class RunManager {
         if (current != null) current.comeBack();
         if (current == null) return;
         boolean over = current.tick();
-        if (current.outcome() == Run.Outcome.NEXT && !current.party().isEmpty()) cross(server, current, over);
+        // A stage has no last fight to look on from while the next one is built, so that starts as soon as they are in it.
+        boolean ahead = current.outcome() == null && current.stage() && !current.choices().last();
+        if ((ahead || current.outcome() == Run.Outcome.NEXT) && !current.party().isEmpty()) cross(server, current, over);
         else if (over) close(server);
     }
 
@@ -344,6 +348,7 @@ public final class RunManager {
             if (next.world() == run.world()) next = next.onMap(run.map());
             preparing = prepare(List.of(), next, null, null, Run.Trial.NONE);
             preparing.crossing = true;
+            preparing.practice = !run.counts();
         }
         Preparing p = preparing;
         if (!over) return;

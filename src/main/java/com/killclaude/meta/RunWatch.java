@@ -35,7 +35,8 @@ final class RunWatch {
     static void tick() {
         if (++ticks % LOOK != 0) return;
         Run run = RunManager.current();
-        if (run != null && !run.counts()) run = null;
+        // The ending is no world of its own.
+        if (run != null && (!run.counts() || run.stage())) run = null;
         if (run != watched) {
             forget();
             watched = run;

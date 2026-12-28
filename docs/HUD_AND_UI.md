@@ -259,8 +259,8 @@ does is in GAME_DESIGN §2.1.
   back from a game starts it over.
 - **Never two songs at once** (`OneSong`), ours or Minecraft's. Plugging in headphones restarts the sound engine; the first song then starts again
   instead of giving way to *Taswell*. The menu robot listens to the sound channels all the way through and fails on two.
-- **When it switches.** `Run` calls `Home.saveClaude` on a win. Until there is a boss, winning the layer counts
-  as beating the game. The flag is in the host's save, so a guest's own menu does not change yet.
+- **When it switches.** `Run` calls `Home.saveClaude` when a whole run is won, never in practice. Until the ending is
+  in `Layers.ENDING`, that is the win of the last layer. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.
 - **Continue** stands beside Singleplayer when a run was left, and leads straight back into it. With friends you go through Multiplayer and the hub's gate instead; its tip says so.
 - **Pause menu** (`KcPauseScreen`). Back to game, Settings, Mods, Save and quit. No advancements,
