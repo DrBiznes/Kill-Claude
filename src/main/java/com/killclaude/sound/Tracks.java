@@ -138,6 +138,7 @@ public final class Tracks {
             new World("cold_storage", Moment.of("cold_storage", "Cold Storage", Choice.of(INFINITE_AMETHYST, STAND_TALL, ONE_MORE_DAY, WENDING),
                     Choice.of(AERIE, ANCESTRY, LEFT_TO_BLOOM)),
                     bosses(Moment.boss("snow_globe", "Skater", PUZZLEBOX, MUSIC_BOX),
+                            Moment.boss("ice_hotel", "Concierge", BLOCKS, CHIRP),
                             Moment.boss("rink", "Goalkeeper", POKOPOKO, OTHERSIDE),
                             Moment.boss("thaw", "Boiler", FIREBUGS, SO_BELOW)),
                     Moment.boss("cold_storage_finale", "Thermostat", RUBEDO, LABYRINTHINE), true),
