@@ -40,7 +40,7 @@ public enum Tier {
     public static final class Ext {
         private Ext() {}
 
-        static final int UNCOMMON_COLOR = 0x5FE36B, RARE_COLOR = 0x4FA3FF, LEGENDARY_COLOR = 0xFFC83D;
+        static final int UNCOMMON_COLOR = 0x5FE36B, RARE_COLOR = 0x4FA3FF, LEGENDARY_COLOR = 0xFF5A4D;
 
         public static final EnumProxy<Rarity> UNCOMMON = proxy("uncommon", UNCOMMON_COLOR);
         public static final EnumProxy<Rarity> RARE = proxy("rare", RARE_COLOR);

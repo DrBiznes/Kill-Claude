@@ -1,5 +1,6 @@
 package com.killclaude.meta.unlock;
 
+import com.killclaude.items.Passive;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -24,8 +25,18 @@ public enum Deed {
     GOLDEN_CHESTS,
     /** Won the fight at a combat shrine. */
     SHRINES,
+    CRITS,
+    /** Hit for {@link DeedWatch#BIG} or more. */
+    BIG_HITS,
+    BLEED_KILLS,
+    /** Defeated while they were slowed. */
+    COLD_KILLS,
     /** The most at one time. */
-    WEAPONS_CARRIED(true);
+    WEAPONS_CARRIED(true),
+    /** Different ones. */
+    ITEMS_CARRIED(true),
+    /** The most defeated within {@link DeedWatch#CROWD_TICKS}. */
+    CROWD(true);
 
     /** Not a sum: the highest number ever reached. */
     final boolean best;
@@ -46,6 +57,13 @@ public enum Deed {
     static String branch(String wing) {
         return "branch_" + wing;
     }
+
+    /** What it is called to carry copies of one item. The most at one time. */
+    static String copies(Passive passive) {
+        return COPIES + passive.id;
+    }
+
+    static final String COPIES = "copies_";
 
     /** On the server. Also for somebody whose connection dropped. */
     public void done(UUID player, int times) {

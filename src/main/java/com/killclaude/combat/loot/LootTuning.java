@@ -19,7 +19,7 @@ public final class LootTuning {
 
     /** Whoever picked a starting set gets that sort of weapon this often outright; the rest of the time it comes up as for anyone. The odds of a tier stay as they are. */
     static final double KIT_WEAPON = 0.5;
-    /** How much likelier a passive or accessory of the same sort is, among those of its tier. */
+    /** How much likelier a passive of the same sort is, among those of its tier. */
     public static final double KIT_PASSIVE = 2.5;
 
     /** A looted gun comes with this many magazines of bullets, within the limits below. */

@@ -157,6 +157,11 @@ final class ChestViews {
             for (int i = 0; i <= notes; i++) if (passes(view, start + 2 + i * 2)) sound(view, "chest.item", 0.8f, MOTIF[i]);
             if (tier == Tier.LEGENDARY && passes(view, start + 1)) sound(view, "chest.legendary", 0.7f, 1);
             if (item.count() > 1) for (int i = 0; i < 4; i++) if (passes(view, start + ChestView.RISE + i * 2)) sound(view, "chest.count", 0.5f, 1.2f + 0.15f * i);
+            float up = view.up(item, now());
+            if (tier != null && up > 0 && up < 1) {
+                Vec3 at = view.at(item, now());
+                level.addParticle(dust(tier.color, 0.9f), at.x, at.y, at.z, 0, 0.02, 0);
+            }
             if (tier == null || !passes(view, start + ChestView.RISE - 1)) continue;
             Vec3 at = view.at(item, now());
             DustParticleOptions dust = dust(tier.color, 0.8f);

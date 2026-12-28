@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The accessories that answer a hit ({@code items/Defences}). A new player can't be hurt for its first 60 ticks. */
+/** The items that answer a hit ({@code items/Defences}). A new player can't be hurt for its first 60 ticks. */
 @GameTestHolder(KillClaude.MODID)
 public final class DefenceGameTests {
     private DefenceGameTests() {}

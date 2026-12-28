@@ -5,6 +5,7 @@ import static com.killclaude.dev.TestKit.check;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.LootRolls;
+import com.killclaude.items.Passive;
 import com.killclaude.layout.Wings;
 import com.killclaude.meta.unlock.Catalogue;
 import com.killclaude.meta.unlock.Catalogue.Section;
@@ -91,6 +92,7 @@ public final class UnlockGameTests {
         }
         Set<String> branches = new HashSet<>(Wings.all().stream().map(w -> "branch_" + w.id()).toList());
         Set<String> deeds = new HashSet<>(EnumSet.allOf(Deed.class).stream().map(Deed::id).toList());
+        Arrays.stream(Passive.values()).map(p -> "copies_" + p.id).forEach(deeds::add);
         Unlocks.all().forEach((item, goal) -> check(helper, deeds.contains(goal.deed()) || branches.contains(goal.deed()), item + " asks for " + goal.deed() + ", which nobody counts"));
         helper.succeed();
     }
@@ -102,7 +104,7 @@ public final class UnlockGameTests {
         Set<String> locked = locked(), seen = new HashSet<>();
         ItemPool.begin(locked);
         try {
-            for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.ACCESSORY, LootRolls.Kind.WEAPON}) {
+            for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON}) {
                 for (int i = 0; i < 6000; i++) {
                     ItemStack stack = LootRolls.one(null, kind, 1 + i % 3, i);
                     String id = WeaponLoot.idOf(stack);

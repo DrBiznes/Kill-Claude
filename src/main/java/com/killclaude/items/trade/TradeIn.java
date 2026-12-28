@@ -47,9 +47,9 @@ public final class TradeIn {
         OFFERS.clear();
     }
 
-    /** What a machine may show: passives the run can give. No accessories, which no build stands on, no moves, which are the big chest's, and no Swap Space, which works once. */
+    /** What a machine may show: passives the run can give. No moves, which are the big chest's, and no Swap Space, which works once. */
     public static List<Passive> pool(Tier tier) {
-        return Arrays.stream(Passive.values()).filter(p -> p.tier == tier && !p.accessory && p.move() == null && p != Passive.SWAP_SPACE && !p.shopOnly() && ItemPool.allows(p.id)).toList();
+        return Arrays.stream(Passive.values()).filter(p -> p.tier == tier && p.move() == null && p != Passive.SWAP_SPACE && !p.shopOnly() && ItemPool.allows(p.id)).toList();
     }
 
     /** Something for a machine to show. */

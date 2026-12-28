@@ -47,13 +47,12 @@ public final class Economy {
 
     // The shop: you see what you get, so one thing costs about what a small or large chest does.
     // By tier, Common first.
-    private static final int[] SHOP_WEAPON = {20, 35, 55, 100}, SHOP_ITEM = {15, 25, 45, 90}, SHOP_OTHER = {15, 20, 35, 75};
+    private static final int[] SHOP_WEAPON = {20, 35, 55, 100}, SHOP_ITEM = {15, 20, 40, 80};
 
     public static int shopPrice(LootRolls.Kind kind, @Nullable Tier tier, int layer) {
         int[] prices = switch (kind) {
             case WEAPON -> SHOP_WEAPON;
-            case ITEM -> SHOP_ITEM;
-            default -> SHOP_OTHER;
+            default -> SHOP_ITEM;
         };
         return price(prices[tier == null ? 0 : tier.ordinal()], layer);
     }

@@ -5,6 +5,7 @@ import com.killclaude.director.LootRolls;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
+import com.killclaude.items.Tier;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
@@ -27,13 +28,18 @@ import net.minecraft.world.item.Items;
 final class PlaygroundItems {
     private PlaygroundItems() {}
 
+    private static List<ItemStack> pair(Passive small, Passive big, int copies) {
+        return List.of(new ItemStack(ItemModule.item(small), copies), new ItemStack(ItemModule.item(big)));
+    }
+
     static LiteralArgumentBuilder<CommandSourceStack> branch() {
         return Commands.literal("items")
-                .then(give("passives", () -> ItemModule.passives(false)))
-                .then(give("accessories", () -> ItemModule.passives(true)))
+                .then(give("common", () -> ItemModule.passives(Tier.COMMON)))
+                .then(give("uncommon", () -> ItemModule.passives(Tier.UNCOMMON)))
+                .then(give("rare", () -> ItemModule.passives(Tier.RARE)))
+                .then(give("legendary", () -> ItemModule.passives(Tier.LEGENDARY)))
                 .then(give("many", () -> {
-                    List<ItemStack> all = new java.util.ArrayList<>(ItemModule.passives(false));
-                    all.addAll(ItemModule.passives(true));
+                    List<ItemStack> all = ItemModule.passives(Tier.values());
                     all.forEach(stack -> stack.setCount(10));
                     return all;
                 }))
@@ -56,6 +62,11 @@ final class PlaygroundItems {
                 .then(give("build_bleed", () -> stacks(3, Passive.MEMORY_LEAK, Passive.STACK_TRACE, Passive.LOW_LATENCY, Passive.SEGFAULT, Passive.BUG_REPORT, Passive.LUCKY_SEED)))
                 .then(give("build_crit", () -> stacks(3, Passive.HIGH_CONFIDENCE, Passive.POSITIVE_FEEDBACK, Passive.SEGFAULT, Passive.ZERO_SHOT, Passive.LUCKY_SEED)))
                 .then(give("build_chain", () -> stacks(2, Passive.BURN_RATE, Passive.CASCADING_FAILURE, Passive.ORPHAN_PROCESS, Passive.CHAIN_OF_THOUGHT, Passive.WEBHOOK, Passive.LUCKY_SEED)))
+                // A smaller item and the Legendary that makes it (§3c).
+                .then(give("pair_missiles", () -> pair(Passive.WEBHOOK, Passive.FAN_OUT, 5)))
+                .then(give("pair_lightning", () -> pair(Passive.CHAIN_OF_THOUGHT, Passive.BROADCAST_STORM, 5)))
+                .then(give("pair_crits", () -> pair(Passive.HIGH_CONFIDENCE, Passive.CRITICAL_PATH, 5)))
+                .then(give("pair_bands", () -> stacks(1, Passive.WARM_BOOT_BAND, Passive.COLD_BOOT_BAND)))
                 .then(button("hurt", player -> {
                     player.setHealth(2);
                     return 1;
@@ -80,7 +91,7 @@ final class PlaygroundItems {
                 }))
                 .then(button("sorted", player -> {
                     List<ItemStack> mixed = new java.util.ArrayList<>(com.killclaude.run.kits.StartingSet.WAND.startingItems());
-                    for (ItemStack passive : ItemModule.passives(false)) mixed.add(passive);
+                    for (ItemStack passive : ItemModule.passives(Tier.UNCOMMON)) mixed.add(passive);
                     mixed.addAll(GunKit.bullets(150));
                     mixed.add(new ItemStack(ItemModule.HOOKSHOT.get()));
                     ArenaSession.rekit(player, mixed);

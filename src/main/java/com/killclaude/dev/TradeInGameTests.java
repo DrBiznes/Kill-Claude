@@ -104,7 +104,7 @@ public final class TradeInGameTests {
                 tiers[passive.tier.ordinal()]++;
             }
             check(helper, !seen.contains(Passive.MEMORY_LEAK) && !seen.contains(Passive.SEGFAULT), "it shows a locked item");
-            check(helper, seen.stream().noneMatch(p -> p.accessory || p.move() != null), "an accessory or a move: " + seen);
+            check(helper, seen.stream().noneMatch(p -> p.move() != null), "a move: " + seen);
             check(helper, tiers[0] > tiers[1] && tiers[1] > tiers[2] && tiers[2] > 0 && tiers[3] == 0, "tiers " + java.util.Arrays.toString(tiers));
         } finally {
             ItemPool.end();

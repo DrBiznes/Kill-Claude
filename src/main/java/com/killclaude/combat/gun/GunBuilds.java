@@ -144,7 +144,7 @@ public final class GunBuilds {
         build("garbage_collector", musket, SINGULARITY, SCOPE, STEEL_CORE);
         build("spin_up", clockwork, ACCELERATOR, HAIR_TRIGGER, GAS_VENT);
         build("ghost_in_the_machine", revolver, SOULFIRE, TRICK_BULLET, GUN_OIL);
-        build("broadcast_storm", blunderbuss, VOLTAIC, SCATTERSHOT, GAS_VENT);
+        build("packet_storm", blunderbuss, VOLTAIC, SCATTERSHOT, GAS_VENT);
         build("freeze_frame", arquebus, FROZEN_JACKET, REPEATER, GUN_OIL);
         build("flame_war", clockwork, INCENDIARY, SCATTERSHOT, HAIR_TRIGGER);
         build("infinite_loop", six, ENCHANTED, ENCHANTED, HAIR_TRIGGER);
