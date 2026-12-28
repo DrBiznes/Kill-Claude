@@ -99,10 +99,10 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
   played it, and when you were last there.
 - **Before you have been there** the table holds something under a sheet, with its request card, and the text says "???". **The first visit** takes the sheet off: the model, unfinished. **Beating that world** finishes it, and small parts of it start to move.
 - **You see it happen.** The sheet comes off when you next walk past and look, not while you are away. A world beaten on the first visit is uncovered first and finished two and a half seconds later.
-- **Nobody can count them.** A table only appears when it is already yours or a run can take you there next. Layer 3 is one of two worlds, so both of its tables appear, covered, after the first visit to layer 2. The other places are grass. There are more worlds than places in the plan so far, and H1 adds places when they are needed.
-- **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final", Cold Storage "winter backup DO NOT THAW", The Cache "temp (safe to delete)".
+- **Nobody can count them.** A table only appears when it is already yours or a run can take you there next. Layer 3 is one of three worlds, so all three of its tables appear, covered, after the first visit to layer 2. The other places are grass. There are more worlds than places in the plan so far, and H1 adds places when they are needed.
+- **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final", Cold Storage "winter backup DO NOT THAW", The Cache "temp (safe to delete)", The Fine Print "story draft 12 (ending TBD)".
 - **In the first version** the tables stand a little crooked.
-- **Built:** all four worlds of 0.1.0. A world without a model yet stays under its sheet, also after a visit.
+- **Built:** the four worlds of 0.1.0 and The Fine Print. A world without a model yet stays under its sheet, also after a visit.
 
 **In code,** `world/miniature`:
 

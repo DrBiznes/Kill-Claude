@@ -26,7 +26,7 @@ final class MiniatureScript {
         look(buttons, "visited", MiniWorld.UNFINISHED, MiniWorld.COVERED);
         look(buttons, "beaten", MiniWorld.FINISHED, MiniWorld.COVERED);
         look(buttons, "both", MiniWorld.FINISHED, MiniWorld.FINISHED);
-        look(buttons, "all", MiniWorld.FINISHED, MiniWorld.FINISHED, MiniWorld.FINISHED, MiniWorld.FINISHED);
+        look(buttons, "all", MiniWorld.FINISHED, MiniWorld.FINISHED, MiniWorld.FINISHED, MiniWorld.FINISHED, MiniWorld.FINISHED);
         look(buttons, "renovated", MiniWorld.UNFINISHED, MiniWorld.COVERED);
     }
 
