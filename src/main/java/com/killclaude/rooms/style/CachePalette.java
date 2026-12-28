@@ -21,50 +21,58 @@ public final class CachePalette {
     public static final Mix PATH = Mix.patches(Blocks.SMOOTH_SANDSTONE, 5, Blocks.CUT_SANDSTONE, 2, Blocks.SMOOTH_SANDSTONE, 3);
     public static final Mix PATH_EDGE = Mix.of(Blocks.CUT_SANDSTONE);
 
-    /** Wide horizontal sea-rock strata: prismarine, stone, tuff, and occasional weathered copper seams. */
+    /**
+     * Calm sea-rock strata: one cohesive prismarine main colour in few very wide, uneven beds
+     * (26–32 blocks thick, undulating slowly), with muted tuff/stone only in a few broad pockets.
+     */
     public static final Mix ROCK = (x, y, z, seed, depth) -> {
         double w = y
-                + (Noise.at(901, x / 36.0, 0, z / 36.0) - 0.5) * 8.0
-                + (Noise.at(902, x / 8.0, y / 6.0, z / 8.0) - 0.5) * 1.4;
-        if (w < 28) return Blocks.DARK_PRISMARINE.defaultBlockState();
-        if (w < 34) return Blocks.TUFF.defaultBlockState();
-        double band = w - Math.floor(w / 34.0) * 34.0;
+                + (Noise.fbm(901, x / 54.0, z / 54.0, 2) - 0.5) * 18.0
+                + (Noise.at(902, x / 16.0, y / 12.0, z / 16.0) - 0.5) * 3.0;
+        double detail = Noise.at(903, x / 14.0, y / 10.0, z / 14.0);
+        double stonePocket = Noise.at(905, x / 58.0, y / 26.0, z / 58.0) * 0.65
+                + Noise.at(906, x / 28.0, y / 14.0, z / 28.0) * 0.35;
+        if (w >= 34 && stonePocket > 0.67) {
+            return (stonePocket > 0.77 ? Blocks.STONE : Blocks.TUFF).defaultBlockState();
+        }
         Block b;
-        if (band < 7) {
-            b = Blocks.PRISMARINE;
-        } else if (band < 11) {
-            b = Blocks.PRISMARINE_BRICKS;
-        } else if (band < 12.2 && Noise.at(903, x / 22.0, y / 12.0, z / 22.0) > 0.56) {
-            b = Noise.at(904, x / 14.0, y / 8.0, z / 14.0) > 0.5 ? Blocks.WAXED_OXIDIZED_COPPER : Blocks.WAXED_WEATHERED_COPPER;
-        } else if (band < 18) {
-            b = Blocks.STONE;
-        } else if (band < 23) {
-            b = Blocks.TUFF;
-        } else if (band < 29) {
-            b = Blocks.DARK_PRISMARINE;
+        if (w < 46) {
+            b = detail > 0.78 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
+        } else if (w < 78) {
+            b = detail < 0.22 ? Blocks.DARK_PRISMARINE
+                    : detail > 0.86 ? Blocks.PRISMARINE_BRICKS : Blocks.PRISMARINE;
+        } else if (w < 104) {
+            b = detail > 0.74 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
+        } else if (w < 134) {
+            b = detail < 0.26 ? Blocks.DARK_PRISMARINE
+                    : detail > 0.88 ? Blocks.PRISMARINE_BRICKS : Blocks.PRISMARINE;
         } else {
-            b = Blocks.PRISMARINE;
+            b = detail > 0.76 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
         }
         return b.defaultBlockState();
     };
 
-    /** Ledges keep the colour of their bed, so cavern walls read as wide bands and not speckles. */
+    /** Ledges keep the colour of their bed, so cavern walls read as wide calm beds and not speckles. */
     public static final Mix LEDGE = ROCK;
 
-    /** Cavern dome ceiling: broad dark prismarine, prismarine, and stone beds with subtle natural patches. */
+    /** Cavern dome ceiling: broad calm dark prismarine and prismarine beds with rare broad tuff pockets. */
     public static final Mix CEILING = (x, y, z, seed, depth) -> {
         double w = y
-                + (Noise.at(911, x / 32.0, 0, z / 32.0) - 0.5) * 7.0
-                + (Noise.at(912, x / 9.0, y / 6.0, z / 9.0) - 0.5) * 1.5;
-        double band = w - Math.floor(w / 24.0) * 24.0;
-        double patch = Noise.at(913, x / 14.0, y / 8.0, z / 14.0);
+                + (Noise.fbm(911, x / 50.0, z / 50.0, 2) - 0.5) * 14.0
+                + (Noise.at(912, x / 14.0, y / 10.0, z / 14.0) - 0.5) * 2.5;
+        double patch = Noise.at(913, x / 16.0, y / 10.0, z / 16.0);
+        double stonePocket = Noise.at(915, x / 54.0, y / 22.0, z / 54.0) * 0.65
+                + Noise.at(916, x / 26.0, y / 12.0, z / 26.0) * 0.35;
+        if (stonePocket > 0.72) {
+            return Blocks.TUFF.defaultBlockState();
+        }
         Block b;
-        if (band < 11) {
-            b = patch > 0.72 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
-        } else if (band < 17) {
-            b = patch < 0.28 ? Blocks.DARK_PRISMARINE : Blocks.PRISMARINE;
+        if (w < 136) {
+            b = patch > 0.74 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
+        } else if (w < 158) {
+            b = patch < 0.30 ? Blocks.DARK_PRISMARINE : Blocks.PRISMARINE;
         } else {
-            b = patch > 0.65 ? Blocks.TUFF : Blocks.STONE;
+            b = patch > 0.72 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE;
         }
         return b.defaultBlockState();
     };
@@ -166,53 +174,45 @@ public final class CachePalette {
     }
 
     /**
-     * Builds a tall swaying kelp-like stalk from dry-safe blocks that never break without water.
+     * Builds a tall, slender swaying kelp stalk (typically 8–20 blocks) from dry-safe thin blocks
+     * (walls and stained glass panes) so stands read as graceful seaweed rather than blocky cactus.
      * {@code y} is the first block over the ground.
      */
     public static void kelpColumn(Sculpt s, int x, int y, int z, int height) {
         if (height <= 0) return;
-        double phaseX = s.roll(x, y, z, 61) * Math.PI * 2;
-        double phaseZ = s.roll(x, y, z, 62) * Math.PI * 2;
-        if (s.v.isAir(x, y - 1, z)) s.set(x, y - 1, z, Blocks.DRIED_KELP_BLOCK);
+        double phase = s.roll(x, y, z, 61) * Math.PI * 2;
+        boolean swayX = s.roll(x, y, z, 62) < 0.5;
+        int driftSign = s.roll(x, y, z, 63) < 0.5 ? 1 : -1;
+        if (s.v.isAir(x, y - 1, z)) s.set(x, y - 1, z, Blocks.SAND);
 
-        int prevX = x, prevZ = z;
+        int sx = x, sz = z;
         for (int h = 0; h < height; h++) {
             int py = y + h;
-            double sway = Math.min(1.0, h / 4.0);
-            int sx = x + (int) Math.round(Math.sin(phaseX + h * 0.42) * sway);
-            int sz = z + (int) Math.round(Math.cos(phaseZ + h * 0.37) * sway);
-            if (h > 0 && s.v.isFull(sx, py, sz)) break;
+            // Gentle single-axis wave so the stalk sways gracefully without ever becoming 2 blocks wide.
+            int offset = h < 3 ? 0 : (int) Math.round(Math.sin(phase + h * 0.28) * Math.min(1.1, (h - 2) / 6.0) * driftSign);
+            int nx = swayX ? x + offset : x;
+            int nz = swayX ? z : z + offset;
+            // Step at most 1 block per height level so consecutive segments always touch.
+            if (nx > sx + 1) nx = sx + 1;
+            if (nx < sx - 1) nx = sx - 1;
+            if (nz > sz + 1) nz = sz + 1;
+            if (nz < sz - 1) nz = sz - 1;
+            if (h > 0 && s.v.isFull(nx, py, nz)) break;
 
-            boolean isTip = height >= 4 && h >= height - 2;
             Block stalk;
-            if (isTip) {
+            if (h >= height - 3) {
+                stalk = Blocks.GREEN_STAINED_GLASS_PANE;
+            } else if (h < height * 0.35) {
+                stalk = (h == 0 && height >= 16) ? Blocks.MOSS_BLOCK : Blocks.MOSSY_COBBLESTONE_WALL;
+            } else if (h < height * 0.72) {
                 stalk = Blocks.PRISMARINE_WALL;
-            } else if (h < 2 || Math.floorMod(h, 3) == 0) {
-                stalk = Blocks.DRIED_KELP_BLOCK;
-            } else if (Math.floorMod(h, 3) == 1) {
-                stalk = Blocks.MOSS_BLOCK;
             } else {
-                stalk = Blocks.GREEN_CONCRETE;
+                stalk = (h & 1) == 0 ? Blocks.GREEN_STAINED_GLASS_PANE : Blocks.PRISMARINE_WALL;
             }
-            if (!s.v.isFull(sx, py, sz)) s.set(sx, py, sz, stalk);
+            if (!s.v.isFull(nx, py, nz)) s.set(nx, py, nz, stalk);
 
-            // Keep diagonal sway connected so the stalk never looks detached.
-            if (h > 0 && (sx != prevX || sz != prevZ) && !s.v.isFull(prevX, py, prevZ)) {
-                s.set(prevX, py, prevZ, isTip ? Blocks.PRISMARINE_WALL : Blocks.MOSS_BLOCK);
-            }
-
-            // Alternating leaf fronds along the mid-section of taller kelp.
-            if (h >= 2 && h < height - 2 && Math.floorMod(h, 3) == 0) {
-                int side = ((h / 3) & 1) == 0 ? 1 : -1;
-                int fx = sx + (((h / 3) & 2) == 0 ? side : 0);
-                int fz = sz + (((h / 3) & 2) == 0 ? 0 : side);
-                if (!s.v.isFull(fx, py, fz)) {
-                    s.set(fx, py, fz, Blocks.PRISMARINE_WALL);
-                }
-            }
-
-            prevX = sx;
-            prevZ = sz;
+            sx = nx;
+            sz = nz;
         }
     }
 }

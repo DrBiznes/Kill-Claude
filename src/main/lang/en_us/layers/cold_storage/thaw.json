@@ -1,0 +1,16 @@
+{
+  "killclaude.wing.thaw": "Thaw",
+  "killclaude.wing.thaw.sub": "One lever, two rooms",
+  "entity.killclaude.boiler": "The Boiler",
+  "killclaude.boss.boiler.sub": "Mind your fingers",
+  "killclaude.boss.boiler.enter": "The Boiler. It worries that somebody's cold. It worries a lot.",
+  "killclaude.boss.boiler.hint1": "It likes a paddle. Water's funny about the cold, though.",
+  "killclaude.boss.boiler.hint1.plain": "Pull the lever to freeze the pool while it stands in it.",
+  "killclaude.boss.boiler.hint2": "It's sitting on one of the levers. Good thing there are two.",
+  "killclaude.boss.boiler.hint2.plain": "Use the lever that isn't steaming, while it stands in the pool.",
+  "killclaude.boss.boiler.hint3": "It melts the ice by itself now.",
+  "killclaude.boss.boiler.hint3.plain": "Wait until it's in the water, and freeze the pool before it gets across.",
+  "killclaude.boss.boiler.round1": "Cold feet! It's keeping the levers warm now.",
+  "killclaude.boss.boiler.round2": "Once more. It's stopped waiting for us to thaw it.",
+  "killclaude.boss.boiler.free": "It says it's just right in here."
+}
