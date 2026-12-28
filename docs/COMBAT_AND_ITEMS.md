@@ -91,7 +91,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   The row takes only what works by being carried, and new passives go there first, so everything that looks for weapons, ammo or supplies need not know of it. Without Swap Space it closes: what is in it comes back to the pack as far as there is room,
   and the rest stays, still works and can be taken out. It is one more compartment behind the offhand (`InventoryMixin`, slots 41 to 49), saved with the inventory. **To find passives, loop to `getContainerSize()`, not over `items`.** Numbers: `ItemTuning.PACK_AMMO`, `PackRules.ROW`.
 - **Adding an item:** its class implements `ItemKind.Kinded` (`ActionItem` is a weapon unless it says otherwise), and it is given with
-  `Inventory.add` or `placeItemBackInInventory`, never `setItem`. A game test fails for an item without a kind. `ItemKind.Bound` marks one that can't be thrown away.
+  `Inventory.add` or `PackRules.give` (§2.2c), never `setItem`. A game test fails for an item without a kind. `ItemKind.Bound` marks one that can't be thrown away.
 - Otherwise organise it however you like. Scrolls stack to 16. Iron's Arms bullets are ordinary stacks in the pack, which is exactly how Iron's Arms reloads.
 - Inventory management is part of the vanilla-plus feel. Opening the inventory doesn't pause the
   game, so CTM habits like "sort your hotbar before the next room" apply.
@@ -274,7 +274,31 @@ The rest is **Claude's call**, awaiting playtest:
   It starts with what you have fewest of and names moves last. After ten seconds it asks anew.
 - Only the use button counts, whatever is in your hand, so a swing in a fight beside it gives nothing away.
 
+With no slot for a new kind of item it asks what that should replace (§2.2c), on top of the one it takes.
+
 Code: `items/trade`. Model: a stand-in from `art/blocks/loot_blocks.py`.
+
+### 2.2c Items are personal, and a full pack swaps
+
+**Decided** (james, 2026-12-28): items that work by being carried "are only recieved by those who opened the chest and can only be destroyed to make room for another item instead". No trading, no giving to a friend.
+Weapons, food, scrolls, grenades, tools and ammo are not meant: they can be thrown down and shared as in Minecraft.
+
+- **It is about everything of the kind Passive** (§2), so Heart Pieces too (**Claude's call**).
+- **Thrown out, an item comes straight back,** and a line says why. If it has to lie on the ground, because the pack is full, only its owner can pick it up (`PackRules.give`).
+- **Destroying** always takes the whole stack. In the inventory it takes two clicks (HUD_AND_UI §2g). Swap Space can't go while something is in its row.
+- **With no room the swap window opens** (HUD_AND_UI §2k): the new thing beside your own, and one click on one of yours replaces it. The game goes on meanwhile, so it has to be quick (**Decided**, james: "optimize this", because of the timer).
+- **What goes:** for an item one of your items, which is destroyed. For a weapon or anything else used from the hand (**Claude's call**), something from the hotbar, which only falls to the ground. Never a tool or the Hotfix.
+- **Nothing happens before the click.** The new thing waits in the chest, on the shelf or on the ground, and nothing is paid. Walk away, close the window, or lose the chest, and all is as before.
+
+| Where | With no room |
+|---|---|
+| Chest | A click on one thing asks for that. Holding for everything takes what fits, then asks for each item and weapon that is left |
+| Shop, the locals' shop | Asks before it takes the Tokens, and shows the price |
+| Trade-in machine | Asks, and still takes the one it wanted |
+| On the ground: what the last fight or the director gave you | Look at it and click |
+| Weapon shrine | Never needs room: it takes the weapon in your hand and gives one back |
+
+Code: `items/swap/Swaps`. Whoever hands something out calls `Swaps.needed`, then `Swaps.offer` with what still has to be true and what hands it over. What can't ask uses `PackRules.give`, never `placeItemBackInInventory`, which would drop it for anyone.
 
 ### 2.3 Other weapons (our own)
 

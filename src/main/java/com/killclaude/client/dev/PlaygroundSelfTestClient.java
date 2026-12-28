@@ -4,6 +4,7 @@ import com.killclaude.camera.client.CameraClient;
 import com.killclaude.dev.PlaygroundSelfTest;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.PassiveItem;
+import com.killclaude.items.swap.client.SwapScreen;
 import com.killclaude.world.Playground;
 import java.util.Locale;
 import net.minecraft.client.CameraType;
@@ -89,6 +90,18 @@ public final class PlaygroundSelfTestClient {
         }
     }
 
+    /** Points at a slot in the swap window, or at nothing, and clicks once. */
+    private static void swap(Minecraft mc) {
+        if (!(mc.screen instanceof SwapScreen screen)) return;
+        int[] at = PlaygroundSelfTest.swapSlot < 0 ? null : screen.middle(PlaygroundSelfTest.swapSlot);
+        double scale = mc.getWindow().getGuiScale();
+        if (at == null) point(mc, 1, 1);
+        else point(mc, at[0] * scale, at[1] * scale);
+        if (at == null || !PlaygroundSelfTest.swapClick) return;
+        PlaygroundSelfTest.swapClick = false;
+        screen.mouseClicked(at[0], at[1], 0);
+    }
+
     /** Moves the mouse. A window without focus, as on a virtual display, ignores GLFW, so the game is told directly. */
     private static void point(Minecraft mc, double x, double y) {
         GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), x, y);
@@ -124,6 +137,7 @@ public final class PlaygroundSelfTestClient {
             JumpRobot.tick(mc, PlaygroundSelfTest.jumping);
             mc.options.keyPlayerList.setDown(PlaygroundSelfTest.holdList);
             inventory(mc);
+            swap(mc);
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
             mc.options.keyShift.setDown(PlaygroundSelfTest.holdSneak);
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
