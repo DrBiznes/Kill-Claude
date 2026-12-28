@@ -462,7 +462,7 @@ public final class WalkingClaude {
             body.hush();
         }
         // All said: he comes along again.
-        if (!keeper.isAlive() || talk > 170) return false;
+        if (!keeper.isAlive() || talk > 190) return false;
         body.stance(Stance.NONE);
         double far = body.distanceTo(keeper);
         if (far > 2.6) {
@@ -481,10 +481,13 @@ public final class WalkingClaude {
         }
         body.face(keeper.getEyePosition(), 10);
         // Three lines: he, the Keeper, he.
-        if (talk % 50 == 0 && talk <= 100) {
+        if (talk % 60 == 0 && talk <= 120) {
             String layer = "." + run.world().id();
             if (talk == 0) gesture(Gesture.CHEER);
-            if (talk != 50) notice((talk == 0 ? "keeper.meets" : "keeper.goes") + layer);
+            // One bubble at a time, or his covers the Keeper's.
+            if (talk == 60) body.hush();
+            if (talk == 120) keeper.say(Component.empty());
+            if (talk != 60) notice((talk == 0 ? "keeper.meets" : "keeper.goes") + layer);
             else if (listener == null || !listener.noticed(run, "keeper.answers" + layer)) keeper.say(pick("keeper.answers" + layer));
         }
         talk++;
