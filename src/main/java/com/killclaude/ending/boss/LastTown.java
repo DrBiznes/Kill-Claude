@@ -107,6 +107,8 @@ public final class LastTown {
                 double deep = depth(x, z);
                 // Water would hang there in walls.
                 if (deep == 0 || y < Homestead.YARD - deep || !state.getFluidState().isEmpty()) continue;
+                // Without the ditches the fields would dry out bit by bit while people are here.
+                if (state.is(Blocks.FARMLAND)) state = state.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.MOISTURE, 0);
                 // Sand with nothing under it would fall.
                 boolean hangs = state.getBlock() instanceof FallingBlock && y - 1 < Homestead.YARD - deep;
                 to.set(x, y, z, hangs ? Blocks.SANDSTONE.defaultBlockState() : state);
