@@ -30,6 +30,7 @@ public final class KillClaudeClient {
         com.killclaude.items.client.TierTooltip.init();
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
+        com.killclaude.items.trade.client.TradeInRenderer.init(modBus);
         EnemyClient.init(modBus);
         com.killclaude.combat.keg.client.KegClient.init(modBus);
         com.killclaude.combat.belt.client.BeltClient.init(modBus);
@@ -58,6 +59,7 @@ public final class KillClaudeClient {
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init(modBus);
         com.killclaude.sound.client.SoundClient.init(modBus);
+        com.killclaude.credits.client.CreditsClient.init();
         ClickClient.init();
         com.killclaude.meta.client.MyProfile.init();
         com.killclaude.meta.unlock.client.UnlockClient.init();

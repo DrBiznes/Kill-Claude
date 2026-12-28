@@ -62,7 +62,19 @@ there loses nothing. The levels are built while the party is still in the arena,
 - What is drawn from `run.seed()` differs in every layer. `run.runSeed()` is the one players see.
 - `RunEvent.Over(NEXT)` is told at the crossing. If the party leaves before it, that is `Over(LEFT)`.
 
-`runRunSelfTest -Players=2` plays two layers in each run, and leaves on the way in every second one. While there is only one layer, it is the same twice.
+`runRunSelfTest -Players=2` plays two layers in each run, and leaves on the way in every second one. `-Pwhole` plays a run as the hub starts it, through all of `Layers.ROUTE` and the ending, and checks what the profile keeps.
+
+## The ending
+
+The stages after the last layer (`Layers.ENDING`, [FINALE](../FINALE.md)) are runs like a layer's, with `run.stage()` true. What differs:
+
+- **Saved only as each stage begins,** by whoever won what came before it. A run left inside a stage starts that stage again.
+- **`run.finishStage(ticks)`** ends one: `NEXT`, or `WON` after the last, which saves Claude at once and lets the party stay for so many ticks. The next stage is built while they play this one.
+- `run.layer()` stays the number of the last layer, and the difficulty's clock stands still. `run.finalBoss()` is null; `run.beaten()` names the final bosses so far, in order.
+- The dead wait for `run.reviveAll()`. They don't get up by themselves.
+- A run started in the ending (`/killclaude run ending <stage>`) is practice. Practice never saves Claude.
+
+**What a run leaves in the profile:** at each layer's end its world as beaten and its final boss as freed; branches as their wool is taken; at `WON` or `WIPED` a run played, at `WON` also a win; at `WON`, `WIPED` or `QUIT` one page in the lighthouse's log. A stage is no world: it gets no visits, wins or time.
 
 ## How it is stored
 

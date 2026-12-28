@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 public final class LobbyStage {
     private LobbyStage() {}
 
-    private static final Vec3 ROW = HubLayout.GAME.world(HubLayout.GAME.row());
+    private static final Vec3 ROW = HubLayout.LAND.world(HubLayout.LAND.row());
     /** Far enough back that four fit with their cards. */
     public static final Vec3 CAMERA = ROW.add(0, 0.9, 9);
     /** North, a little down: the party stands in the upper half, over the buttons. */

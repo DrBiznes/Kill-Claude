@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -20,13 +21,26 @@ import net.minecraft.network.chat.Component;
  * @param spots    the landmark spots on the map, and the branches that can stand on each (docs/ROOMS_AND_PUZZLES.md §3b)
  * @param land     builds the map
  * @param branches all of them: hidden ones, and those that stand on a spot
- * @param finals   the bosses its last fight can have
+ * @param finals   the bosses its last fight can have; none in a {@link #stage}
  * @param mix      whether these branches, three of them, make a good run together
  */
 public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> branches, List<FinalBoss> finals, Predicate<Collection<String>> mix) {
     /** Any three branches go together. */
     public Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> branches, List<FinalBoss> finals) {
         this(id, spots, land, branches, finals, dealt -> true);
+    }
+
+    /**
+     * A part of the ending (docs/FINALE.md): one level that goes straight ahead, after the last layer. It has no branches, wools,
+     * shop or final boss, and is over when it calls {@link com.killclaude.run.Run#finishStage}.
+     */
+    public static Layer stage(String id, Supplier<Site> level) {
+        return new Layer(id, List.of(), (map, buildings) -> level.get(), List.of(), List.of());
+    }
+
+    /** Whether this is one of those. */
+    public boolean stage() {
+        return finals.isEmpty();
     }
 
     /** @param buildings branch ids. A run finds one of them there */
@@ -42,7 +56,7 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
     }
 
     public Layer {
-        if (id.contains(".") || finals.isEmpty() || spots.stream().anyMatch(spot -> spot.buildings().isEmpty())) throw new IllegalArgumentException("Not a whole layer: " + id);
+        if (id.contains(".") || finals.isEmpty() && !branches.isEmpty() || spots.stream().anyMatch(spot -> spot.buildings().isEmpty())) throw new IllegalArgumentException("Not a whole layer: " + id);
         spots = List.copyOf(spots);
         branches = List.copyOf(branches);
         finals = List.copyOf(finals);
@@ -86,7 +100,7 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
         return pick(maps(), seed ^ 0x3A9L);
     }
 
-    /** The final boss the seed picks. */
+    /** The final boss the seed picks. Not in a stage. */
     public FinalBoss finalBoss(long seed) {
         return pick(finals, seed ^ 0xF1A1L);
     }
