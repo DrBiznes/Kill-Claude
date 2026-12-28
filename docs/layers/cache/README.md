@@ -374,6 +374,7 @@ All three are in the trunk, together with Cold Storage's fixes. **Start from the
 4. **Both shelves down makes the room safe.** Then no thief ever comes. Pushing one over lifts the other, so you choose which side to watch.
 5. **What a saved thing pays** is a fixed 8. Take it from `Economy.pay`, which knows what money is worth in each layer.
 6. A thing that was lost must still be lost when everybody leaves the room and comes back.
+7. **The Linter is no longer at home here** (§8). The shelves' second wave asks for a `BLOCKER`, which would now be the Legacy, far too heavy for that room. Ask for `Tag.SHIELDED`: that is the Captcha.
 
 **The land:**
 
