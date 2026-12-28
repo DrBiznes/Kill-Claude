@@ -72,7 +72,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 |---|---|
 | **Shrine of Combat** | Three waves (threat 14) around it. Clearing them pays everyone 20 Tokens, about 60 with what the enemies drop. Once per layer |
 | **Challenge of the Mountain** | The final fight gets harder and gives a second set of its reward. Once per layer, and only before that fight |
-| **Reroll Shrine** | A new gun for yours ([m1b/arsenal.md](m1b/arsenal.md) §12). 15 Tokens, and 10 more each time on the same layer |
+| **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15 Tokens, and 10 more each time on the same layer (COMBAT §2.2a) |
 | **Trade-in machine** | A copy of the passive it shows for one of yours of the same tier, no Tokens (COMBAT §2.2b). Only in the playground so far |
 
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
@@ -112,7 +112,7 @@ players, and fails outside 70% to 110%. It writes each branch to the log: look f
 | All chests, and the shop | 385 + 101 | 708 + 142 |
 | So it pays for | 90% | 89% |
 
-It counts every coin as picked up and leaves out food, rerolls, a third branch and what you bring along. High Noon and The Toy Chest still pay the most (about 300 in coins, the others 122 to 186): their last rooms are ordinary fights until they have a boss.
+It counts every coin as picked up and leaves out food, the weapon shrine, a third branch and what you bring along. High Noon and The Toy Chest still pay the most (about 300 in coins, the others 122 to 186): their last rooms are ordinary fights until they have a boss.
 
 **Supply chests** in a branch give each player two Patches, plus ammo if they carry a gun or food if they don't.
 

@@ -166,7 +166,7 @@ About 80 minutes for new players. No world comes up twice in a run.
 
 **What a layer is** (ROOMS §2):
 - One large **main area**, outdoors or in one huge space, built terrain first. It holds the monument and the Guardian's arena, the chests you pay
-  for, a combat shrine, the mountain challenge, the shop, the Reroll Shrine, the big chest, secrets, and the entrances to the branches.
+  for, a combat shrine, the mountain challenge, the shop, the weapon shrine, the big chest, secrets, and the entrances to the branches.
 - At least four **branches**, of which **three are open** per run. Each teaches one idea over about four rooms, ends in its own boss, and is the main
   way to earn money.
 - You go out, come back richer, spend, and choose again. The main area is calm: enemies don't keep spawning there.

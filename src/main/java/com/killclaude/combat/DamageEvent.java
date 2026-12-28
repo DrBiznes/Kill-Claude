@@ -3,6 +3,7 @@ package com.killclaude.combat;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,6 +29,8 @@ public final class DamageEvent {
     public double amount;
     /** Projectile or other entity that physically delivered the hit, if any. */
     public @Nullable Entity direct;
+    /** The weapon it came from, when whoever made the hit knows it. Otherwise {@code combat/loot/WeaponVersions} finds it by {@link #sourceId}. */
+    public @Nullable ItemStack weapon;
     public boolean canCrit = true;
     public boolean crit;
     public double procCoefficient = 1.0;
@@ -50,6 +53,7 @@ public final class DamageEvent {
     }
 
     public DamageEvent direct(@Nullable Entity direct) { this.direct = direct; return this; }
+    public DamageEvent weapon(@Nullable ItemStack weapon) { this.weapon = weapon; return this; }
     public DamageEvent knockback(Vec3 impulse) { this.knockback = impulse; return this; }
     public DamageEvent hitStop(int ticks) { this.hitStopTicks = ticks; return this; }
     public DamageEvent noCrit() { this.canCrit = false; return this; }

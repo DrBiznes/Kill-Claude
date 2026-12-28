@@ -226,7 +226,7 @@ final class Grounds {
         Cottage.lawn(s, p.x(), p.z(), p.radius(), p.y(), Blocks.WHITE_TULIP);
     }
 
-    /** The Reroll Shrine, under a round roof. It is still not ours. */
+    /** The weapon shrine, under a round roof. It is still not ours. */
     private static void reroll(Site site, Sculpt s) {
         Plot p = Terraces.plot("reroll_shrine");
         int x = p.x(), z = p.z(), g = p.y(), f = g + 1;
@@ -238,10 +238,8 @@ final class Grounds {
         s.set(x, f + 9, z, Blocks.TERRACOTTA);
         s.set(x, f + 10, z, Blocks.LIGHTNING_ROD);
         Cottage.hang(s, x, s.v.isAir(x, f + 8, z) ? f + 8 : f + 7, z, 2);
-        s.set(x, f, z, Blocks.CHISELED_SANDSTONE);
-        site.shrine = new BlockPos(x, f + 1, z);
-        s.set(x, f + 1, z, Halls.shrine());
-        s.sign(x - 2, f, z - 1, Direction.WEST, "killclaude.sign.shrine", 3);
+        Halls.weaponShrine(site, s, x, f, z, p.faces(), Blocks.CHISELED_SANDSTONE);
+        s.sign(x - 2, f, z - 2, Direction.WEST, "killclaude.sign.shrine", 3);
         for (int dz = -1; dz <= 1; dz++) s.set(x + 3, f, z + dz, dz == 0 ? Cottage.leaves(Blocks.FLOWERING_AZALEA_LEAVES) : Cottage.leaves(Blocks.AZALEA_LEAVES));
     }
 

@@ -113,7 +113,7 @@ rarity colour (white, yellow, aqua, magenta).
 Bold = ours.
 
 The starter revolver of the Revolver set stays the plain frame with the `starter` flag. The flag only
-keeps it out of the Reroll Shrine: since 2026-12-27 it uses ammo, and the set brings 128 bullets.
+keeps it from being gambled at the weapon shrine: since 2026-12-27 it uses ammo, and the set brings 128 bullets.
 
 ## 2a. Token Stream, our first own gun (2026-12-25)
 
@@ -250,7 +250,7 @@ The fix is to make each hit readable on its own:
 ## 7. Playground
 
 The weapon range: a button for every weapon that can drop, targets with a damage meter, and **Old guns** for the benched builds. Chest rolls and the
-Reroll Shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
+weapon shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
 
 ## 8. Verified (2026-11-30)
 
@@ -299,11 +299,11 @@ weapons and tiers per class come later.
 
 - Gauntlets and Hammer (COMBAT §2.3), Content Filter shield.
 - More of our own guns (COMBAT §2.2 lists them). Token Stream has placeholder art.
-- The Reroll Shrine has a placeholder block model. No dud on the hijacked layer yet.
+- The weapon shrine has placeholder block models.
 - Weights that react to how the run is going (Pacer v1). Today they depend on the loot tier alone.
 - Real art for every item here.
 
-## 12. Weapon loot and the Reroll Shrine (2026-12-25)
+## 12. Weapon loot, versions and the weapon shrine
 
 Code: `combat/loot`, numbers in `LootTuning`. It fills `director/LootRolls`' WEAPON and CONSUMABLE kinds,
 so chests get it with no code of their own.
@@ -313,16 +313,21 @@ The odds, what happens when you carry a lot, and which supplies come up are in [
 
 - A gun from a chest comes with 3 magazines of bullets, at least 24 and at most 96.
 
-**Reroll Shrine** (COMBAT §2.2a), block `killclaude:reroll_shrine`, code `RerollShrine`:
-- Use it holding a gun. It takes the gun, shows others above itself for 3 s, and hands back a different
-  one of the same tier, or one tier higher (25% on layer 1, then 30, 35, 40%). Starting guns are refused.
-  The only gun of its tier always comes back one tier higher, and a Legendary as the other Legendary.
-- Price: 15 Tokens, +10 for each use, half as much again on each further layer (`director/Economy`), per player, reset by `RerollShrine.newLayer(n)`.
-- Payment goes through `RerollShrine.setWallet`, which the items module sets to its Token purse
+**Versions** (COMBAT §2.2a), code `WeaponVersions`:
+- The component `killclaude:weapon_version`, missing on v1. `LootRolls` stamps every weapon it gives with the layer's version (`WeaponVersions.found`); a new way to hand out weapons has to call it too.
+- `CombatCore` multiplies a hit by the version of the weapon behind it, before crits and triggers. A gun's hit carries its stack (`DamageEvent.weapon`). For the rest the version is found by the hit's
+  source id: the weapon in the hand, or else the best one carried, because a spell can land after you have switched. **A new weapon whose hits have another id than its item needs a line in `behind`.**
+
+**Weapon shrine** (COMBAT §2.2a), blocks `reroll_shrine` (the box), `shrine_update` and `shrine_gamble`, code `WeaponShrine`:
+- Levels place it with `Halls.weaponShrine`. A plate finds the box right beside it.
+- The gamble gives a different weapon of the same tier, or one tier higher (25% on layer 1, then 30, 35, 40%), and none you carry as long as there is another. The kinds come up as in a chest.
+  The only weapon of its tier comes back one tier higher.
+- Update: 20 Tokens for each version. Gamble: 15, +10 for each use. Half as much again on each further layer (`director/Economy`), per player, reset by `WeaponShrine.newLayer(n)`.
+- Payment goes through `WeaponShrine.setWallet`, which the items module sets to its Token purse
   ([../m2b/items.md](../m2b/items.md)).
-- If the player is gone when it finishes, the gun drops at the shrine, inside the run.
+- If the player is gone when it finishes, the weapon drops at the shrine, inside the run.
 
 **Checked** (`dev/WeaponGameTests`): all 41 builds fire and do damage; each signature does what §2 says; the shrine
-turns every gun into another pool gun; Far Lookup at 17 blocks; Cache Hit's refund; 4,000 rolls a tier; the shrine; the provoked
+turns every gun into another weapon of the pool; Far Lookup at 17 blocks; Cache Hit's refund; 4,000 rolls a tier; the shrine; the provoked
 range. In a real client (`KC_SELFTEST_ONLY=weapons`): the console, the shrine through a real click, and
 every pool gun held, fired and seen from the front. **Not checked:** feel, sound, balance in a real fight, co-op.

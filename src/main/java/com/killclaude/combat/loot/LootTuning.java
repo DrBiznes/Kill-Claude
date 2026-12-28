@@ -1,6 +1,6 @@
 package com.killclaude.combat.loot;
 
-/** Numbers for weapon loot and the Reroll Shrine. Mirrored in docs/m1b/arsenal.md §12 and docs/TIERS.md §3; change them together. The odds of each tier are in director/LootOdds. */
+/** Numbers for weapon loot and the weapon shrine. Mirrored in docs/m1b/arsenal.md §12 and docs/TIERS.md §3; change them together. The odds of each tier are in director/LootOdds. */
 public final class LootTuning {
     private LootTuning() {}
 
@@ -27,11 +27,19 @@ public final class LootTuning {
     public static final int AMMO_MIN = 24;
     public static final int AMMO_MAX = 96;
 
-    // --- Reroll Shrine --------------------------------------------------------------------------------
+    // --- Versions ---------------------------------------------------------------------------------------
+
+    /** One for each layer. */
+    public static final int VERSIONS = 4;
+    /** How much more each version hits for, of the first one's damage. About what a layer adds to the difficulty by itself. */
+    public static final double VERSION_DAMAGE = 0.15;
+
+    // --- Weapon shrine --------------------------------------------------------------------------------
 
     /** Chance that a reroll comes back one tier higher, by layer (layer 1 first; later layers use the last). */
     static final double[] REROLL_UPGRADE_CHANCE = {0.25, 0.30, 0.35, 0.40};
-    /** The shrine shows other guns for this long before it hands one back. */
-    public static final int REROLL_TICKS = 60;
-    public static final int REROLL_CYCLE_TICKS = 4;
+    /** A gamble from start to end, and in it: how long the light of the tier shines before the weapon appears, and how long that is on show. */
+    public static final int GAMBLE_TICKS = 78, GAMBLE_LIGHT = 10, GAMBLE_SHOWN = 14;
+    /** An update, and how many blows of the hammer it takes. */
+    public static final int UPDATE_TICKS = 32, UPDATE_BLOWS = 4;
 }

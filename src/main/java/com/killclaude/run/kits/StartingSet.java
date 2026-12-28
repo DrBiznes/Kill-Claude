@@ -82,10 +82,10 @@ public enum StartingSet {
     public List<ItemStack> startingItems() {
         List<ItemStack> items = new ArrayList<>();
         switch (this) {
-            case BLADE -> BuiltInRegistries.ITEM.getOptional(KcIds.BLADE).ifPresentOrElse(item -> items.add(new ItemStack(item)),
+            case BLADE -> BuiltInRegistries.ITEM.getOptional(KcIds.BLADE).ifPresentOrElse(item -> items.add(GunKit.starter(new ItemStack(item))),
                     () -> KillClaude.LOGGER.warn("Starting item {} is not registered", KcIds.BLADE));
             case REVOLVER -> items.add(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER));
-            case WAND -> items.add(new ItemStack(SpellModule.SPARK_WAND.get()));
+            case WAND -> items.add(GunKit.starter(new ItemStack(SpellModule.SPARK_WAND.get())));
         }
         items.add(new ItemStack(ItemModule.HOTFIX.get()));
         items.add(new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get()));
