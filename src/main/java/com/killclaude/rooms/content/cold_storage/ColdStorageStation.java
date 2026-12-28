@@ -4,14 +4,17 @@ import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
+import com.killclaude.run.RunManager;
 import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
-/** Cold Storage's land, to walk on from the playground before a run leads there. */
+/** Cold Storage's land, branches, and finale, to walk on or play from the playground. */
 @PlaygroundStation
 public final class ColdStorageStation extends BasicStation {
     public ColdStorageStation() {
-        super("cold_storage", "COLD STORAGE", District.PLOTS, 8, Blocks.PACKED_ICE);
+        super("cold_storage", "COLD STORAGE", District.PLOTS, 14, Blocks.PACKED_ICE);
     }
 
     @Override
@@ -24,6 +27,15 @@ public final class ColdStorageStation extends BasicStation {
                 StationButton.action("ship", "Walk it", "the icebreaker", player -> ColdStorageWalk.enter(player, "ship")),
                 StationButton.action("glacier", "Walk it", "the glacier", player -> ColdStorageWalk.enter(player, "glacier")),
                 StationButton.command("loot", "Play it", "with 400 Tokens", "killclaude run trial loot cold_storage"),
-                StationButton.command("shop", "Play it", "in the hut", "killclaude run trial shop cold_storage"));
+                StationButton.command("shop", "Play it", "in the hut", "killclaude run trial shop cold_storage"),
+                StationButton.action("globe", "The Snow Globe", "from its door", player -> play(player, "branch/snow_globe")),
+                StationButton.action("skater", "The Skater", "the boss", player -> play(player, "snow_globe")),
+                StationButton.action("rink", "The Rink", "the boss", player -> play(player, "rink")),
+                StationButton.action("thaw", "Thaw", "the boss", player -> play(player, "thaw")));
+    }
+
+    private static void play(ServerPlayer player, String at) {
+        Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), "cold_storage", null, null, at);
+        if (problem != null) player.displayClientMessage(problem, true);
     }
 }

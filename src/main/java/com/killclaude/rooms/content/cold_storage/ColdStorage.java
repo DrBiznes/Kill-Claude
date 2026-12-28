@@ -81,6 +81,7 @@ public final class ColdStorage {
         if (bare) site.plots.addAll(PLOTS);
         else {
             ColdMassing.build(s, land);
+            SnowGlobe.build(site, s);
             ColdPlaces.build(site, s);
             ColdDoors.build(site, s, List.of("door_west", "door_east"));
             ColdArena.build(site, s);

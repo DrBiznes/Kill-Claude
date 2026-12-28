@@ -258,6 +258,9 @@ public final class EnemyEntities {
     public static final Enemy<com.killclaude.enemy.boss.BoilerEntity> BOILER = Enemy.boss("boiler",
             com.killclaude.enemy.boss.BoilerEntity::new, com.killclaude.enemy.boss.BoilerEntity.HP_PER_ROUND)
             .size(2.8f, 3.2f, 2.4f).shadow(1.4f).standIn("high_striker").add();
+    public static final Enemy<com.killclaude.enemy.boss.SkaterEntity> SKATER = Enemy.boss("skater",
+            com.killclaude.enemy.boss.SkaterEntity::new, com.killclaude.enemy.boss.SkaterEntity.HP_PER_ROUND)
+            .size(2.4f, 3.2f, 1.8f).shadow(1.2f).standIn("catherine_wheel").add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)

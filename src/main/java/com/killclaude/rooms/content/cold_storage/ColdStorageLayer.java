@@ -2,6 +2,7 @@ package com.killclaude.rooms.content.cold_storage;
 
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layer.Spot;
 import com.killclaude.layout.Wings.Wing;
 import com.killclaude.rooms.content.branches.rink.Rink;
 import java.util.List;
@@ -10,11 +11,19 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * Layer 3: Cold Storage (docs/layers/cold_storage/README.md).
  *
- * <p>Registered in {@link com.killclaude.layout.Layers#ALL} so {@code /killclaude run start cold_storage}
- * plays it directly with {@link FloeArena#THERMOSTAT} as its final boss.
+ * <p>Three branches for version 0.1.0: The Snow Globe (on {@code wide_spot}), The Rink, and Thaw,
+ * with {@link FloeArena#THERMOSTAT} as its final boss.
  */
 public final class ColdStorageLayer {
     private ColdStorageLayer() {}
+
+    public static final Wing SNOW_GLOBE = new Wing(
+            SnowGlobe.ID,
+            null,
+            EnemyEntities.SKATER.id(),
+            Blocks.WHITE_WOOL,
+            0xF0F4F8,
+            "A giant glass snow globe on a wooden foot. Turning the brass key shakes the whole globe, tossing enemies into the air and shifting the snow drifts into three ground plans. Boss: The Skater, flipped upside down by shaking while it is mid-jump.");
 
     public static final Wing RINK = new Wing(
             "rink",
@@ -34,8 +43,8 @@ public final class ColdStorageLayer {
 
     public static final Layer LAYER = new Layer(
             "cold_storage",
-            List.of(),
+            List.of(new Spot("wide_spot", List.of(SnowGlobe.ID))),
             (map, buildings) -> ColdStorage.build(),
-            List.of(RINK, THAW),
+            List.of(SNOW_GLOBE, RINK, THAW),
             List.of(FloeArena.THERMOSTAT));
 }
