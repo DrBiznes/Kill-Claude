@@ -65,6 +65,7 @@ public class CollectorEntity extends FinalBossEntity implements FloorMarks {
     private double toughness = 1;
     private final List<CollectorArmEntity> arms = new ArrayList<>();
     private int nextArm, nextMine;
+    private @Nullable Thing only;
     /** Somebody has made an arm let go: from then on nobody needs to be told. */
     private boolean told;
 
@@ -151,7 +152,7 @@ public class CollectorEntity extends FinalBossEntity implements FloorMarks {
         if (--nextArm > 0) return;
         List<ServerPlayer> foes = foes();
         if (foes.isEmpty() || arms.stream().filter(CollectorArmEntity::isBusy).count() >= (foes.size() > 2 ? 3 : 2)) return;
-        List<CollectorArmEntity> ready = new ArrayList<>(arms.stream().filter(CollectorArmEntity::isReady).toList());
+        List<CollectorArmEntity> ready = new ArrayList<>(arms.stream().filter(arm -> arm.isReady() && (only == null || arm.thing() == only)).toList());
         Collections.shuffle(ready, new java.util.Random(random.nextLong()));
         ready.sort(Comparator.comparingInt(CollectorArmEntity::turns));
         for (CollectorArmEntity arm : ready) {
@@ -339,6 +340,11 @@ public class CollectorEntity extends FinalBossEntity implements FloorMarks {
     @Override
     public int firstHintAfter() {
         return 1200;
+    }
+
+    /** For tests: whose turn it always is. Null for all. */
+    public void letOnly(@Nullable Thing thing) {
+        this.only = thing;
     }
 
     /** For tests and the robot. */
