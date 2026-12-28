@@ -105,6 +105,31 @@ final class EndingScript {
         });
     }
 
+    /** Each of layer 3's two final bosses down the same street: a punch, a charge, a jump, and out. */
+    static void machines(Map<String, PlacedButton> buttons) {
+        BlockPos street = board("drive").plot().origin();
+        for (String machine : new String[] {"thermostat", "collector"}) {
+            then(0, p -> PlaygroundSelfTest.closeUp = false);
+            visit("drive");
+            press(buttons, "drive/" + machine, 20);
+            then(0, p -> result(GuardianRideEntity.isDriving(p) && ((GuardianRideEntity) p.getVehicle()).machine().boss.getPath().equals(machine), "at the controls of the " + machine));
+            then(0, p -> PlaygroundSelfTest.closeUp = true);
+            keys("w", 14);
+            keys("1", 15);
+            keys("w", 14);
+            keys("1", 15);
+            keys("w", 22);
+            then(0, p -> result(p.getZ() - street.getZ() > DrivePlot.WALLS[0] + 2, "through the first wall: " + (p.getZ() - street.getZ())));
+            keys("k", 30);
+            then(0, p -> result(p.getZ() - street.getZ() > DrivePlot.WALLS[1] + 2, "charged through the second: " + (p.getZ() - street.getZ())));
+            keys("j", 4);
+            then(30, p -> {});
+            keys("c", 15);
+            then(0, p -> result(!p.isPassenger(), "out again"));
+        }
+        then(0, p -> PlaygroundSelfTest.closeUp = false);
+    }
+
     private static ArmEntity arm(ServerPlayer player) {
         return player.serverLevel().getEntitiesOfClass(ArmEntity.class, new AABB(player.blockPosition()).inflate(60)).stream().findFirst().orElse(null);
     }

@@ -20,6 +20,7 @@ public final class CacheStation extends BasicStation {
                 StationButton.action("in", "Walk it", "the entry ledge", player -> CacheWalk.enter(player, "in")),
                 StationButton.action("lagoon", "Walk it", "the lagoon", player -> CacheWalk.enter(player, "lagoon")),
                 StationButton.action("shelf", "Walk it", "the high shelf", player -> CacheWalk.enter(player, "shelf")),
-                StationButton.action("grotto", "Walk it", "the grotto", player -> CacheWalk.enter(player, "grotto")));
+                StationButton.action("grotto", "Walk it", "the grotto", player -> CacheWalk.enter(player, "grotto")),
+                StationButton.command("collector", "The Collector", "the last boss", "killclaude run boss finale_collector"));
     }
 }

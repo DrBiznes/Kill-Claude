@@ -327,8 +327,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 9. The golden things of Finders Keepers: done. Code has `GoldenThings.ALL` and `GoldenThings.put`; the playground's board GOLDEN THINGS shows them with two thieves.
 10. **The finale's models,** F1 to F6 ([FINALE.md](FINALE.md) §6): done, with seats in layer 3's two final bosses as well.
 11. The miniature Cold Storage and Cache for the hub: done.
-12. Layer 3's final bosses, the Thermostat and the Collector with its arm (BOSSES §41 and §43): done.
-13. Reply All, the Legendary melee weapon (brief: [m1b/arsenal.md](m1b/arsenal.md) §4b). It has a stand-in, so nothing waits for it. Best after james has played it.
+12. Reply All, the Legendary melee weapon (brief: [m1b/arsenal.md](m1b/arsenal.md) §4b). It has a stand-in, so nothing waits for it. Best after james has played it.
+13. Layer 3's final bosses, the Thermostat and the Collector with its arm (BOSSES §41 and §43): done.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

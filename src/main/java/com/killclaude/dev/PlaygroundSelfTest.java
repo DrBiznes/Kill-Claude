@@ -105,6 +105,8 @@ public final class PlaygroundSelfTest {
             }),
             // Our building blocks beside the materials of both worlds, and what moves.
             Map.entry("blocks", BuildingScript::blocks),
+            // Layer 3's final bosses, driven down the street of the finale's board.
+            Map.entry("machines", EndingScript::machines),
             // All seven chests, opened, emptied and refused with the real use key, close-up shots.
             Map.entry("chests", ChestScript::chests),
             // The lift plot, up and down once each, and that there is only ever one lift.
