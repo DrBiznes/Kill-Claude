@@ -11,7 +11,8 @@ public final class HudTuning {
     public static final int TEAL = Ui.HEALTH;
     public static final int RED = Ui.RED;
 
-    // ---- Crosshair-adjacent ---------------------------------------------------------------
+    /** A critical hit's mark on the crosshair. */
+    public static final int CRIT = 0xFFFFC83D;
 
     // ---- Mobility strip (right of the hotbar, §2b) ------------------------------------------
     /** Gap between the hotbar's right edge and the first slot. */

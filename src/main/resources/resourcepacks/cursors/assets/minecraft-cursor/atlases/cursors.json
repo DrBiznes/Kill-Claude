@@ -1,0 +1,52 @@
+{
+  "settings": {
+    "default": {
+      "xhot": 2,
+      "yhot": 2
+    },
+    "pointer": {
+      "xhot": 8,
+      "yhot": 2
+    },
+    "grabbing": {
+      "xhot": 12,
+      "yhot": 4
+    },
+    "text": {
+      "xhot": 8,
+      "yhot": 12
+    },
+    "busy": {
+      "xhot": 14,
+      "yhot": 14
+    },
+    "shift": {
+      "xhot": 2,
+      "yhot": 2
+    },
+    "not_allowed": {
+      "xhot": 2,
+      "yhot": 2
+    },
+    "crosshair": {
+      "xhot": 12,
+      "yhot": 12
+    },
+    "resize_ew": {
+      "xhot": 14,
+      "yhot": 6
+    },
+    "resize_ns": {
+      "xhot": 6,
+      "yhot": 16
+    },
+    "resize_nwse": {
+      "xhot": 10,
+      "yhot": 10
+    },
+    "resize_nesw": {
+      "xhot": 20,
+      "yhot": 10
+    }
+  }
+}
