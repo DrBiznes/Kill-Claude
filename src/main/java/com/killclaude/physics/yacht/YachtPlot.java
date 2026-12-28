@@ -95,7 +95,7 @@ public final class YachtPlot extends BasicStation {
         Rut rut = rut(plot);
         Map<Long, Double> floor = rut.floor();
         dunes(level, plot, floor);
-        for (int i = 0; i < LANDINGS.length; i++) dock(level, plot, rut, floor.keySet(), i);
+        for (int i = 0; i < LANDINGS.length; i++) Jetty.build(rut, i, floor.keySet(), plot.origin().getY(), (pos, state) -> level.setBlock(pos, state, FLAGS));
         for (Buried what : buried(rut)) what.ground(rut, (pos, state) -> level.setBlock(pos, state, FLAGS));
     }
 
@@ -139,29 +139,6 @@ public final class YachtPlot extends BasicStation {
         });
     }
 
-    /** A jetty on the outside of the bend, level with the deck, with the bell. It stops where the yacht passes. */
-    private static void dock(ServerLevel level, Plot plot, Rut rut, Set<Long> passes, int which) {
-        double s = rut.landing(which);
-        Vec3 at = rut.at(s), right = rut.right(s), ahead = new Vec3(right.z, 0, -right.x);
-        BlockState wood = Blocks.SPRUCE_PLANKS.defaultBlockState();
-        int top = Mth.floor(at.y + 0.01);
-        for (double u = -3; u <= 3; u += 0.5) {
-            for (double w = 3; w <= 6.4; w += 0.5) {
-                Vec3 p = at.add(ahead.scale(u)).add(right.scale(w));
-                if (passes.contains(Rut.column(Mth.floor(p.x), Mth.floor(p.z)))) continue;
-                for (int y = plot.origin().getY(); y < top; y++) level.setBlock(BlockPos.containing(p.x, y, p.z), wood, FLAGS);
-                for (int y = top; y < top + 4; y++) level.setBlock(BlockPos.containing(p.x, y, p.z), Blocks.AIR.defaultBlockState(), FLAGS);
-            }
-        }
-        level.setBlock(bell(rut, which), Blocks.BELL.defaultBlockState(), FLAGS);
-    }
-
-    public static BlockPos bell(Rut rut, int which) {
-        double s = rut.landing(which);
-        Vec3 at = rut.at(s), right = rut.right(s), ahead = new Vec3(right.z, 0, -right.x);
-        return BlockPos.containing(at.add(ahead.scale(2.6)).add(right.scale(5.6)).add(0, 0.1, 0));
-    }
-
     // ---- The yacht
 
     private void aboard(ServerPlayer player) {
@@ -187,8 +164,7 @@ public final class YachtPlot extends BasicStation {
 
     /** The one on this plot, or null while nobody is near. */
     public static Yacht yacht(ServerLevel level) {
-        List<UUID> here = PhysicsRegistry.bodies(level, OWNER);
-        return here.isEmpty() ? null : Yacht.of(here.get(0));
+        return PhysicsRegistry.bodies(level, OWNER).stream().map(Yacht::of).filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
     private void reset(ServerLevel level) {
@@ -197,7 +173,7 @@ public final class YachtPlot extends BasicStation {
         if (plot == null) return;
         Rut rut = rut(plot);
         Yacht made = Yacht.launch(level, rut, OWNER);
-        for (int i = 0; made != null && i < LANDINGS.length; i++) made.bell(bell(rut, i), i);
+        for (int i = 0; made != null && i < LANDINGS.length; i++) made.bell(Jetty.bell(rut, i), i);
         List<Buried> what = buried(rut);
         for (Buried crate : what) {
             crate.flag(rut, (pos, state) -> level.setBlock(pos, state, FLAGS), true);
@@ -228,7 +204,7 @@ public final class YachtPlot extends BasicStation {
         if (near > SLEEP) {
             PhysicsRegistry.remove(level, OWNER);
             readyFor = 0;
-        } else if (near < WAKE && here.isEmpty() && ++readyFor >= 3) {
+        } else if (near < WAKE && yacht(level) == null && ++readyFor >= 3) {
             reset(level);
         }
     }

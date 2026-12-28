@@ -86,7 +86,13 @@ public final class Yacht implements KinematicMover.Path {
      * @return the yacht, or null if Sable built nothing
      */
     public static @Nullable Yacht launch(ServerLevel level, Rut rut, String owner) {
-        Vec3 start = rut.at(rut.landing(0));
+        return launch(level, rut, owner, 0);
+    }
+
+    /** @param home the landing where it lies when nobody needs it, and from the start. Unless that is the first, there has to be air from 20 to 31 blocks over it */
+    public static @Nullable Yacht launch(ServerLevel level, Rut rut, String owner, int home) {
+        // Built the way its blocks lie, and only then turned the way it goes.
+        Vec3 start = home == 0 ? rut.at(rut.landing(0)) : Vec3.atBottomCenterOf(BlockPos.containing(rut.at(rut.landing(home))).above(20));
         BlockPos deck = BlockPos.containing(start.x, start.y - 0.5, start.z);
         blocks(level, deck);
         UUID id = SableBridge.assemble(level, deck.offset(-HALF_WIDE, 0, -HALF_LONG), deck.offset(HALF_WIDE, 1 + YARD, HALF_LONG), deck, name(owner));
@@ -96,6 +102,11 @@ public final class Yacht implements KinematicMover.Path {
         Yacht made = new Yacht(level, id, rut, start, owner);
         ALL.put(id, made);
         KinematicMover.start(level, id, made);
+        if (home != 0) {
+            made.home = home;
+            made.sailing.moor(home);
+            SableBridge.place(level, id, made.own, rut.at(made.sailing.s), rut.yaw(made.sailing.s));
+        }
         return made;
     }
 
@@ -122,14 +133,6 @@ public final class Yacht implements KinematicMover.Path {
     /** A bell in the world that calls the yacht to a landing while nobody sails it. */
     public void bell(BlockPos pos, int landing) {
         bells.put(pos.immutable(), landing);
-    }
-
-    /** Where it lies when nobody needs it, and from now on. Straight after {@link #launch}. */
-    public Yacht home(ServerLevel level, int landing) {
-        home = landing;
-        sailing.moor(landing);
-        SableBridge.place(level, id, own, rut.at(sailing.s), rut.yaw(sailing.s));
-        return this;
     }
 
     /** What happens to the crates along the way, told to whoever made the yacht. */

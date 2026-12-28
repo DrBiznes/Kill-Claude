@@ -78,7 +78,7 @@ public final class Sandbox {
             "in", new Site.Arrival("in", new Vec3(0.5, BEACH + 1, 134.5), 180),
             "canyon", new Site.Arrival("canyon", new Vec3(-74.5, CANYON + 2, 48.5), -120),
             "castle", new Site.Arrival("castle", new Vec3(0.5, COURT + 1, 35.5), 180),
-            "dunes", new Site.Arrival("dunes", new Vec3(0.5, BEACH + 5, -92.5), 180));
+            "dunes", new Site.Arrival("dunes", new Vec3(9.5, BEACH + 5, -81.5), 180));
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -96,7 +96,7 @@ public final class Sandbox {
         Land land = shape();
         land.build(s, Beach.SKIN);
         river(s, land);
-        runners(s, land);
+        Dunes.bed(s);
         Canyon.weather(s, land);
         Massing.frame(s);
         if (bare) site.plots.addAll(PLOTS);
@@ -109,6 +109,7 @@ public final class Sandbox {
             BucketShop.build(site, s);
             DoorFronts.build(site, s);
             Places.build(site, s);
+            Dunes.build(site, s);
         }
         handprint(s, land);
         Finds.build(site, land);
@@ -135,20 +136,6 @@ public final class Sandbox {
     }
 
     // ---- Land ------------------------------------------------------------------------------------
-
-    /** The yacht's way: a closed loop round the back of the castle, with height for its crests. */
-    static double[][] rut() {
-        int n = 72;
-        double[][] way = new double[n + 1][];
-        for (int i = 0; i <= n; i++) {
-            double a = i * Math.PI * 2 / n, c = Math.cos(a), si = Math.sin(a);
-            double x = Math.signum(c) * Math.pow(Math.abs(c), 0.8) * 104, z = -104 + Math.signum(si) * Math.pow(Math.abs(si), 0.8) * (si > 0 ? 17 : 30);
-            // Level at the three landings, dunes between them.
-            double calm = Math.min(1, Math.min(Math.hypot(x, z + 87), Math.min(Math.hypot(x + 96, z + 112), Math.hypot(x - 96, z + 112))) / 40);
-            way[i] = new double[] {x, z, BEACH + 3 + Math.max(0, calm - 0.35) * 3.2 * (1 + Math.sin(i * Math.PI * 2 / 6))};
-        }
-        return way;
-    }
 
     static Land shape() {
         Land land = new Land(HALF, UNDER, 0x5A4D);
@@ -211,7 +198,7 @@ public final class Sandbox {
         land.road(path, 5, new double[][] {{0, 114, BEACH}, {28, 118, BEACH}, {64, 112, BEACH}, {92, 92, BEACH}});
         land.road(path, 6, new double[][] {{-84, 104, BEACH}, {-84, 88, 56}, {-72, 76, 48}, {-52, 74, 38}, {-60, 58, CANYON + 3}, {-76, 48, CANYON + 1}});
         land.road(path, 6, new double[][] {{92, 92, BEACH}, {94, 76, 55}, {82, 64, 46}, {66, 73, 37}, {72, 52, CANYON + 3}, {84, 42, CANYON + 1}});
-        land.road(3.8, 7, rut());
+        land.road(4.5, 8, Dunes.road());
         for (Plot p : PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 6);
         land.plot(0, 0, 33, COURT, 2);
         return land.settle();
@@ -241,22 +228,6 @@ public final class Sandbox {
             double d = toGorge(x, z) + (Noise.at(97, x / 14.0, 0, z / 14.0) - 0.5) * 6;
             if (land.paved(x, z) || land.onPlot(x, z)) continue;
             s.set(x, y, z, d > 7 ? Blocks.RED_SAND : d > 6 ? Blocks.SMOOTH_SANDSTONE : Blocks.SAND);
-        }
-    }
-
-    /** The ground of the yacht's way, with the lines its runners have worn. */
-    private static void runners(Sculpt s, Land land) {
-        double[][] way = rut();
-        for (int x = -FRAME; x <= FRAME; x++) for (int z = -FRAME; z <= -60; z++) {
-            double best = 1e9;
-            for (int i = 0; i + 1 < way.length; i++) {
-                double dx = way[i + 1][0] - way[i][0], dz = way[i + 1][1] - way[i][1], t = Math.max(0, Math.min(1, ((x - way[i][0]) * dx + (z - way[i][1]) * dz) / (dx * dx + dz * dz)));
-                best = Math.min(best, Math.hypot(x - way[i][0] - dx * t, z - way[i][1] - dz * t));
-            }
-            int y = land.top(x, z);
-            if (best > 4.2 || y == Land.NONE) continue;
-            s.set(x, y, z, best > 1.6 && best < 2.7 ? Blocks.RED_SANDSTONE : Blocks.SMOOTH_SANDSTONE);
-            s.set(x, y + 1, z, Sculpt.AIR);
         }
     }
 
@@ -292,7 +263,7 @@ public final class Sandbox {
         for (int[] t : TUFTS) tuft(s, land, t[0], t[1]);
         for (int x = -FRAME; x <= FRAME; x++) for (int z = -FRAME; z <= FRAME; z++) {
             int y = land.top(x, z);
-            if (land.kept(x, z) > 0 || s.v.isAir(x, y, z) || Finds.near(x, z) || y == Land.NONE || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1) continue;
+            if (land.kept(x, z) > 0 || Dunes.near(x, z) || s.v.isAir(x, y, z) || Finds.near(x, z) || y == Land.NONE || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1) continue;
             double roll = s.roll(x, y, z, 41);
             // In patches, with bare sand between them.
             double dry = Noise.step(0.52, 0.72, Noise.at(861, x / 17.0, 0, z / 17.0)), spiny = Noise.step(0.6, 0.75, Noise.at(862, x / 21.0, 0, z / 21.0));
@@ -303,7 +274,7 @@ public final class Sandbox {
     }
 
     private static void tree(Sculpt s, Land land, int x, int z, int high) {
-        if (land.top(x, z) > LEDGE && land.kept(x, z) == 0 && !Finds.near(x, z) && s.v.isAir(x, land.top(x, z) + 1, z)) Beach.acacia(s, x, land.top(x, z) + 1, z, high);
+        if (land.top(x, z) > LEDGE && land.kept(x, z) == 0 && !Dunes.near(x, z) && !Finds.near(x, z) && s.v.isAir(x, land.top(x, z) + 1, z)) Beach.acacia(s, x, land.top(x, z) + 1, z, high);
     }
 
     /** A cactus breaks beside anything solid. */
@@ -372,7 +343,7 @@ public final class Sandbox {
         site.camera("door_canyon", 94, 30, 30, 114, 34, 20);
         site.camera("chest", -4, 69, -50, 10, 66, -62);
         site.camera("dunes", 60, 96, -40, -40, 58, -112);
-        site.camera("rut", -66, 82, -92, 30, 64, -112);
+        site.camera("rut", -98, 84, -78, 10, 60, -112);
         site.camera("tuft", -112, 74, 108, -140, 70, 138);
         site.camera("arena", 26, 122, 62, 0, 72, -4);
         site.camera("back", 20, 110, -140, 0, 80, 0);

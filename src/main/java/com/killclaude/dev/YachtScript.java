@@ -99,7 +99,7 @@ final class YachtScript {
         for (int i = 0; i < 7; i++) then(100, p -> KillClaude.LOGGER.info("[selftest] yacht alone: {}", state(p)));
         then(0, p -> result(YachtPlot.yacht(p.serverLevel()).sailing().liesAt(0), "home by itself: " + state(p)));
         press(buttons, "yacht/second", 20);
-        then(0, p -> click(p, YachtPlot.bell(YachtPlot.rut(board.plot()), 1)));
+        then(0, p -> click(p, com.killclaude.physics.yacht.Jetty.bell(YachtPlot.rut(board.plot()), 1)));
         then(400, p -> {});
         then(0, p -> result(YachtPlot.yacht(p.serverLevel()).sailing().liesAt(1), "comes when the bell is rung: " + state(p)));
         press(buttons, "yacht/reset", 40);
