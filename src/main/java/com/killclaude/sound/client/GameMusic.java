@@ -40,6 +40,7 @@ public final class GameMusic {
             asked = payload;
             if (!rolling) want = payload;
         };
+        SoundModule.onVictory = payload -> Victory.start(payload.count());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel().isClientSide()) forget();
@@ -60,6 +61,7 @@ public final class GameMusic {
 
     /** See {@link SoundModule#sounding}. */
     public static String playing() {
+        if (Victory.on()) return "victory";
         Song now = song;
         return now != null && !now.paused() && Minecraft.getInstance().getSoundManager().isActive(now) ? now.track.id() + (now.step() > 0 ? "+" + now.step() : "") : "";
     }
@@ -76,6 +78,7 @@ public final class GameMusic {
         asked = want = MusicPayload.SILENCE;
         silence();
         Pulse.stop();
+        Victory.stop();
         heard = wait = 0;
     }
 
@@ -90,6 +93,7 @@ public final class GameMusic {
         if (mc.level == null || mc.player == null || MenuMusic.on()) {
             silence();
             Pulse.stop();
+            Victory.stop();
             return;
         }
         // Turned off, Minecraft drops the song but still counts it as playing.
@@ -97,9 +101,12 @@ public final class GameMusic {
             if (song != null && !want.loop()) heard = song.serial;
             silence();
             Pulse.stop();
+            Victory.stop();
             return;
         }
-        Pulse.tick(want.pulse());
+        Victory.tick();
+        // Whatever begins meanwhile waits for its last chord.
+        Pulse.tick(Victory.on() ? -1 : want.pulse());
         if (song != null && (song.isStopped() || !mc.getSoundManager().isActive(song))) {
             // A fight's song only ends by itself when another sound device takes over.
             if (!song.isStopped()) wait = AGAIN;
@@ -109,7 +116,7 @@ public final class GameMusic {
         if (song != null) {
             if (song.serial != want.serial()) {
                 if (want.cut()) silence();
-                else song.leave(want.loop() ? LEAVE_FOR_BOSS : LEAVE);
+                else song.leave(want.loop() || Victory.on() ? LEAVE_FOR_BOSS : LEAVE);
             } else {
                 song.hold(want.pulse() >= 0);
                 song.loudness(mc.player.isSpectator() ? OUT : 1);
@@ -117,7 +124,7 @@ public final class GameMusic {
             }
         }
         if (wait > 0) wait--;
-        else if (song == null && want.serial() != heard && want.pulse() < 0) {
+        else if (song == null && !Victory.on() && want.serial() != heard && want.pulse() < 0) {
             Track track = Tracks.get(want.track());
             if (track == null) return;
             song = new Song(want.serial(), track, want.loop());

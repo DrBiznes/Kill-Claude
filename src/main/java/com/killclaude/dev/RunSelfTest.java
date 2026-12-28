@@ -36,6 +36,7 @@ import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.StartingSet;
+import com.killclaude.sound.SoundModule;
 import com.killclaude.world.Playground;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -3691,7 +3692,9 @@ public final class RunSelfTest {
             click(hub, hub.site.monument.get(n));
             return run.woolsPlaced() == n + 1;
         });
-        waitTicks(80);
+        waitTicks(40);
+        check(SoundModule.sounding.get().equals("victory"), "a wool was placed and what plays is \"" + SoundModule.sounding.get() + "\"");
+        waitTicks(40);
     }
 
     private static Run startToLeave(long seed) {

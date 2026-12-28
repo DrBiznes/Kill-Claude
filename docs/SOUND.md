@@ -36,6 +36,7 @@ It adds echo, and muffles what is behind a wall. Checked 2026-12-27:
 | Going into a branch | Whatever plays fades out. Quiet at first, so that the branch has a sound of its own |
 | Waves | No song for a small fight. A pulse made of built-in sounds that thickens with the Pacer's intensity, and stops on the last kill |
 | **Boss, finale** | A track, always. It starts with the entrance, and each round changes something you hear. It ends on the last hit, not on a fade |
+| **A wool on the monument** | A victory piece of our own, five seconds (§3b) |
 | After a win | A short quiet, then the calm track comes back |
 | The ending | A song for each part of the road and of the last fight. At first one you know, wrong: too slow |
 | Out, watching the others | It thins out. No jingle |
@@ -122,6 +123,14 @@ A boss whose branch has no song yet gets one of three spare ones, and a game tes
 - **In code** (package `sound`): `Tracks` is the one list, for the music and the jukebox. `Conductor` decides on the server what each player should hear, `Quiet` is the clock of the calm songs, and `client/GameMusic` makes it sound. A new world is one entry in `Tracks`; a new song also needs a line in `sounds.json` and one in `lang/en_us/music.json`. A game test finds what is missing.
 - **A part of the way with a song of its own,** as in the ending, asks for it: `Conductor.cue(run, moment, focus)`. It comes before all other music until the next cue or the end of the run.
 - **When james has picked,** the choice goes first in `Tracks` and the others are deleted.
+
+### 3b. The victory piece
+
+**Asked for** by james, 2026-12-28: a calm song of the Terraces came on by chance as they placed a wool, and "it didnt fit for a victory". The piece is **Claude's call**, and nobody has listened to it yet.
+
+- **Five seconds on the note block's instruments,** in step with the show on the monument: a run-up while the wool flies, the first chord as it lands, the four bells of the hours in the same key, then two chords up and home. The second wool plays it half a tone higher.
+- **No song runs into it.** While the party carries a wool no calm song begins. One that already plays makes way when the wool is placed, and the next comes two to four minutes later. The drums of a fight wait for the last chord.
+- **In code:** `Conductor` tells everybody in the main area, `client/Victory` holds the notes. Try it with *Wool placed* on the MUSIC plot.
 
 ## 4. One direction for all sounds
 

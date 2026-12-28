@@ -3,6 +3,7 @@ package com.killclaude.sound;
 import com.killclaude.layout.Wings;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.Worlds;
+import com.killclaude.net.KcNetwork;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundBuilder;
@@ -30,6 +31,7 @@ public final class MusicStation extends BasicStation {
     private static final int WIDTH = 7, DEPTH = 6;
     /** How far down the list "Next song" has gone. */
     private static int song;
+    private static int placed;
 
     public MusicStation() {
         super("music", "MUSIC", District.PLOTS, 62, Blocks.JUKEBOX);
@@ -53,6 +55,14 @@ public final class MusicStation extends BasicStation {
         }));
         out.add(StationButton.action("round", "Next round", "of that boss", player -> Conductor.Demo.round()));
         out.add(StationButton.action("pulse", "Small fight", "harder, won", player -> Conductor.Demo.pulse()));
+        out.add(StationButton.action("wool", "Wool placed", "first, second", player -> {
+            placed = placed % 2 + 1;
+            // As in a run, where the calm song makes way.
+            Conductor.Demo.off();
+            Quiet quiet = Conductor.place(player.level());
+            if (quiet != null) quiet.stop();
+            KcNetwork.sendToPlayer(player, new VictoryPayload(placed));
+        }));
         out.add(StationButton.action("stop", "Stop", "", player -> {
             Conductor.Demo.off();
             Quiet quiet = Conductor.place(player.level());
