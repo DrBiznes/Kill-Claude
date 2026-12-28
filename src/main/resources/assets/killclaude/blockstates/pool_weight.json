@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "": {
+   "model": "killclaude:block/pool_weight"
+  }
+ }
+}

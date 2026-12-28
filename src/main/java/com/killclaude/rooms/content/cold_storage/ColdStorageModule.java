@@ -4,7 +4,8 @@ package com.killclaude.rooms.content.cold_storage;
 public final class ColdStorageModule {
     private ColdStorageModule() {}
 
-    public static void init() {
+    public static void init(net.neoforged.bus.api.IEventBus modBus) {
+        PoolBlocks.init(modBus);
         ColdStorageWalk.init();
     }
 }

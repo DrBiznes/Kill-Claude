@@ -1,0 +1,513 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "particle": "killclaude:block/pool_iron",
+  "iron": "killclaude:block/pool_iron",
+  "hoop": "killclaude:block/pool_hoop",
+  "band": "killclaude:block/pool_band",
+  "flake": "killclaude:block/pool_flake",
+  "drop": "killclaude:block/pool_drop"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    3
+   ],
+   "to": [
+    15,
+    10,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.5,
+      11.0,
+      7.5,
+      16
+     ],
+     "texture": "#iron"
+    },
+    "south": {
+     "uv": [
+      0.5,
+      11.0,
+      7.5,
+      16
+     ],
+     "texture": "#iron"
+    },
+    "east": {
+     "uv": [
+      1.5,
+      11.0,
+      7.5,
+      16
+     ],
+     "texture": "#iron"
+    },
+    "west": {
+     "uv": [
+      1.5,
+      11.0,
+      7.5,
+      16
+     ],
+     "texture": "#iron"
+    },
+    "up": {
+     "uv": [
+      0.5,
+      1.5,
+      7.5,
+      7.5
+     ],
+     "texture": "#iron"
+    },
+    "down": {
+     "uv": [
+      0.5,
+      1.5,
+      7.5,
+      7.5
+     ],
+     "texture": "#iron"
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    2
+   ],
+   "to": [
+    16,
+    2,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      15.0,
+      8.0,
+      16
+     ],
+     "texture": "#hoop"
+    },
+    "south": {
+     "uv": [
+      0,
+      15.0,
+      8.0,
+      16
+     ],
+     "texture": "#hoop"
+    },
+    "east": {
+     "uv": [
+      1.0,
+      15.0,
+      8.0,
+      16
+     ],
+     "texture": "#hoop"
+    },
+    "west": {
+     "uv": [
+      1.0,
+      15.0,
+      8.0,
+      16
+     ],
+     "texture": "#hoop"
+    },
+    "up": {
+     "uv": [
+      0,
+      1.0,
+      8.0,
+      8.0
+     ],
+     "texture": "#hoop"
+    },
+    "down": {
+     "uv": [
+      0,
+      1.0,
+      8.0,
+      8.0
+     ],
+     "texture": "#hoop"
+    }
+   }
+  },
+  {
+   "from": [
+    -6,
+    10,
+    11
+   ],
+   "to": [
+    22,
+    26,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      3.0,
+      11.0,
+      11.0
+     ],
+     "texture": "#iron"
+    },
+    "south": {
+     "uv": [
+      0,
+      3.0,
+      11.0,
+      11.0
+     ],
+     "texture": "#iron"
+    },
+    "east": {
+     "uv": [
+      5.5,
+      3.0,
+      6.5,
+      11.0
+     ],
+     "texture": "#iron"
+    },
+    "west": {
+     "uv": [
+      5.5,
+      3.0,
+      6.5,
+      11.0
+     ],
+     "texture": "#iron"
+    },
+    "up": {
+     "uv": [
+      0,
+      5.5,
+      11.0,
+      6.5
+     ],
+     "texture": "#iron"
+    },
+    "down": {
+     "uv": [
+      0,
+      5.5,
+      11.0,
+      6.5
+     ],
+     "texture": "#iron"
+    }
+   }
+  },
+  {
+   "from": [
+    -5,
+    12,
+    10
+   ],
+   "to": [
+    7,
+    24,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#flake"
+    },
+    "south": {
+     "uv": [
+      0,
+      4.0,
+      3.5,
+      10.0
+     ],
+     "texture": "#flake"
+    },
+    "east": {
+     "uv": [
+      5.0,
+      4.0,
+      5.5,
+      10.0
+     ],
+     "texture": "#flake"
+    },
+    "west": {
+     "uv": [
+      5.0,
+      4.0,
+      5.5,
+      10.0
+     ],
+     "texture": "#flake"
+    },
+    "up": {
+     "uv": [
+      0,
+      5.0,
+      3.5,
+      5.5
+     ],
+     "texture": "#flake"
+    },
+    "down": {
+     "uv": [
+      0,
+      5.0,
+      3.5,
+      5.5
+     ],
+     "texture": "#flake"
+    }
+   },
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    9,
+    12,
+    10
+   ],
+   "to": [
+    21,
+    24,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#drop"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      4.0,
+      10.5,
+      10.0
+     ],
+     "texture": "#drop"
+    },
+    "east": {
+     "uv": [
+      5.0,
+      4.0,
+      5.5,
+      10.0
+     ],
+     "texture": "#drop"
+    },
+    "west": {
+     "uv": [
+      5.0,
+      4.0,
+      5.5,
+      10.0
+     ],
+     "texture": "#drop"
+    },
+    "up": {
+     "uv": [
+      4.5,
+      5.0,
+      10.5,
+      5.5
+     ],
+     "texture": "#drop"
+    },
+    "down": {
+     "uv": [
+      4.5,
+      5.0,
+      10.5,
+      5.5
+     ],
+     "texture": "#drop"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    9,
+    5
+   ],
+   "to": [
+    9,
+    24,
+    7
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.5,
+      4.0,
+      4.5,
+      11.5
+     ],
+     "texture": "#hoop"
+    },
+    "south": {
+     "uv": [
+      3.5,
+      4.0,
+      4.5,
+      11.5
+     ],
+     "texture": "#hoop"
+    },
+    "east": {
+     "uv": [
+      2.5,
+      4.0,
+      3.5,
+      11.5
+     ],
+     "texture": "#hoop"
+    },
+    "west": {
+     "uv": [
+      2.5,
+      4.0,
+      3.5,
+      11.5
+     ],
+     "texture": "#hoop"
+    },
+    "up": {
+     "uv": [
+      3.5,
+      2.5,
+      4.5,
+      3.5
+     ],
+     "texture": "#hoop"
+    },
+    "down": {
+     "uv": [
+      3.5,
+      2.5,
+      4.5,
+      3.5
+     ],
+     "texture": "#hoop"
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "z",
+    "origin": [
+     8,
+     10,
+     6
+    ]
+   }
+  },
+  {
+   "from": [
+    6,
+    22,
+    4
+   ],
+   "to": [
+    10,
+    26,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.0,
+      3.0,
+      5.0,
+      5.0
+     ],
+     "texture": "#band"
+    },
+    "south": {
+     "uv": [
+      3.0,
+      3.0,
+      5.0,
+      5.0
+     ],
+     "texture": "#band"
+    },
+    "east": {
+     "uv": [
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ],
+     "texture": "#band"
+    },
+    "west": {
+     "uv": [
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ],
+     "texture": "#band"
+    },
+    "up": {
+     "uv": [
+      3.0,
+      2.0,
+      5.0,
+      4.0
+     ],
+     "texture": "#band"
+    },
+    "down": {
+     "uv": [
+      3.0,
+      2.0,
+      5.0,
+      4.0
+     ],
+     "texture": "#band"
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "z",
+    "origin": [
+     8,
+     10,
+     6
+    ]
+   }
+  }
+ ]
+}
