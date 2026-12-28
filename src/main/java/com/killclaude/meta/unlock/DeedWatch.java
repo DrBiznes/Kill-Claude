@@ -13,6 +13,7 @@ import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -21,6 +22,8 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import org.jetbrains.annotations.Nullable;
 
 /** Notes what the players of a run do ({@link Deed}). Everybody earns for themselves, also in a friend's run. Practice doesn't count. */
 final class DeedWatch {
@@ -30,8 +33,8 @@ final class DeedWatch {
     private static final int LOOK = 20, PAY = 100;
     /** Two hearts. */
     private static final float CLOSE = 4;
-    /** What counts as a big hit, and the time a crowd has to fall in. Both are in the hints ({@code unlocks.json}). */
-    static final int BIG = 40, CROWD_TICKS = 60;
+    /** What counts as a big hit, the time a crowd has to fall in, and how far is far. All are in the hints ({@code unlocks.json}). */
+    static final int BIG = 40, CROWD_TICKS = 60, FAR = 20;
 
     private static final Map<UUID, Map<Deed, Integer>> KILLS = new HashMap<>();
     /** The most noted of each player in this run, by deed. */
@@ -80,16 +83,28 @@ final class DeedWatch {
 
     static void killed(TriggerContext ctx) {
         if (!(ctx.owner() instanceof ServerPlayer player) || !counts(player)) return;
-        if (!player.onGround() && !player.isInWater() && !player.onClimbable() && !player.isPassenger()) note(player, Deed.AIR_KILLS);
-        Set<BuildTag> hand = BuildTag.of(player.getMainHandItem());
-        if (hand.contains(BuildTag.WAND) || hand.contains(BuildTag.BOOK)) note(player, Deed.SPELL_KILLS);
-        if (ctx.other() != null && Statuses.bleeds(ctx.other()) > 0) note(player, Deed.BLEED_KILLS);
-        if (ctx.other() != null && ctx.other().hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) note(player, Deed.COLD_KILLS);
+        deeds(player, ctx.other()).forEach(deed -> note(player, deed));
         int now = player.server.getTickCount();
         ArrayDeque<Integer> fallen = FALLEN.computeIfAbsent(player.getUUID(), id -> new ArrayDeque<>());
         fallen.addLast(now);
         while (now - fallen.peekFirst() > CROWD_TICKS) fallen.removeFirst();
         most(player, Deed.CROWD.id(), fallen.size());
+    }
+
+    /** What defeating somebody now counts as. */
+    static Set<Deed> deeds(ServerPlayer player, @Nullable LivingEntity target) {
+        EnumSet<Deed> out = EnumSet.noneOf(Deed.class);
+        if (!player.onGround() && !player.isInWater() && !player.onClimbable() && !player.isPassenger()) out.add(Deed.AIR_KILLS);
+        Set<BuildTag> hand = BuildTag.of(player.getMainHandItem());
+        if (hand.contains(BuildTag.WAND) || hand.contains(BuildTag.BOOK)) out.add(Deed.SPELL_KILLS);
+        if (hand.contains(BuildTag.GUN)) out.add(Deed.GUN_KILLS);
+        if (hand.contains(BuildTag.MELEE)) out.add(Deed.MELEE_KILLS);
+        if (target == null) return out;
+        if (target.distanceToSqr(player) >= FAR * FAR) out.add(Deed.FAR_KILLS);
+        if (Statuses.bleeds(target) > 0) out.add(Deed.BLEED_KILLS);
+        if (Statuses.burns(target)) out.add(Deed.BURN_KILLS);
+        if (target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) out.add(Deed.COLD_KILLS);
+        return out;
     }
 
     private static void note(ServerPlayer player, Deed deed) {

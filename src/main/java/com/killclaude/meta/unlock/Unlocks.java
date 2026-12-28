@@ -45,6 +45,24 @@ public final class Unlocks {
         lock("attention_head", Deed.BOSSES, 3);
         lock("circuit_breaker", Deed.CLOSE_CALLS, 3);
         lock("swap_space", Deed.ITEMS_CARRIED, 15);
+        // Guns that play in a way of their own. Each asks for what it is good at, so whoever gets it knows what to do with it.
+        lock("air_gapped", Deed.AIR_KILLS, 15);
+        lock("remote_call", Deed.FAR_KILLS, 15);
+        lock("heuristic", Deed.GUN_KILLS, 100);
+        lock("random_seed", Deed.GOLDEN_CHESTS, 1);
+        lock("final_answer", Deed.BOSSES, 2);
+        lock("pull_request", Deed.BRANCHES, 4);
+        lock("edge_network", Deed.FAR_KILLS, 40);
+        lock("flame_war", Deed.BURN_KILLS, 30);
+        lock("freeze_frame", Deed.COLD_KILLS, 30);
+        lock("ghost_in_the_machine", Deed.DOWNS, 5);
+        lock("infinite_loop", Deed.RUNS, 10);
+        lock("garbage_collector", Deed.CROWD, 6);
+        lock("context_collapse", Deed.ITEMS_CARRIED, 20);
+        lock("zero_day", Deed.CRITS, 300);
+        lock("monolith", Deed.BIG_HITS, 60);
+        lock("stream_of_consciousness", Deed.GUN_KILLS, 400);
+        lock("packet_storm", Deed.SHRINES, 5);
         // Every Legendary passive but Cascading Failure. Two ask for the smaller item they go with.
         lock("orphan_process", Deed.CROWD, 5);
         lock("blast_radius", Deed.CROWD, 8);
