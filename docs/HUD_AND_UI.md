@@ -71,6 +71,7 @@ locator answers "which way do I turn".
   | You are | It points at |
   |---|---|
   | In a branch whose wool is taken | The nearest way back |
+  | In a branch with a fight you walked away from, or at a way out it keeps shut | The enemies left, in red. Its bar stays on the screen too, and the way out says how many are left |
   | In any other branch | Nothing: the branch leads you |
   | In the main area while the party has a wool | The monument, and nothing else |
   | In the main area otherwise | The bell once two wools are placed, the big chest while it can be opened, and every branch **not done yet** in its wool's colour |
