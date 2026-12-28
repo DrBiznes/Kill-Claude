@@ -262,6 +262,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("place/yacht")) DunesRobot.yacht();
                     else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
+                    else if (BOSS.equals("branch/slippery_slope") || BOSS.equals("branch/gradient_descent")) CourseRobot.branch(server, BOSS.substring(7));
                     else if (BOSS.equals("branch/lighthouse")) LighthouseRobot.branch(server);
                     else if (BOSS.equals("branch/ice_hotel")) HotelRobot.branch(server);
                     else if (BOSS.equals("branch/clock_tower")) ClockRobot.branch(server);
@@ -1353,6 +1354,7 @@ public final class RunSelfTest {
         lentNow(wing, true);
         if (wing.equals("load_test")) crate(site);
         if (wing.equals("thaw")) ThawRobot.puzzles(site, false);
+        if (wing.equals("slippery_slope") || wing.equals("gradient_descent")) CourseRobot.play(run, site, false);
         if (wing.equals("pump_house")) PumpRobot.climb(run, site, false);
         if (wing.equals("finders_keepers")) FindersRobot.puzzles(site, false);
         if (wing.equals("sonar")) SonarRobot.puzzles(run, site, false);

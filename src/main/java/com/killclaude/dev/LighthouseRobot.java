@@ -83,7 +83,7 @@ final class LighthouseRobot {
         look(live, new Vec3(114, 170, -46), pictures, "5_summit");
         RunSelfTest.fights(run, live, fight -> fight.id().equals("lh_lamp"));
         until("the sleds", 100, () -> works.sleds() != null && !works.sleds().sleds().isEmpty());
-        ride(live, on(works::sleds), pictures);
+        ride(live, on(works::sleds), pictures ? "lighthouse_6_ride_" : null);
         until("the cage to open", 100, () -> live.facts().has("progress", "lh_down"));
         act(() -> me().stopRiding());
         put(live, new Vec3(70.5, 63, -16.5));
@@ -91,7 +91,8 @@ final class LighthouseRobot {
         log("  the lighthouse: down and at the wool");
     }
 
-    private static void ride(LiveSite live, SledRun run, boolean pictures) {
+    /** Down on the first sled. @param pictures what they are called, or null for none */
+    static void ride(LiveSite live, SledRun run, @org.jetbrains.annotations.Nullable String pictures) {
         waitTicks(20);
         FreeSled sled = on(() -> run.sleds().getFirst());
         act(() -> live.run.teleport(me(), sled.position(live.level).add(0, 1.1, 0), 90));
@@ -109,7 +110,7 @@ final class LighthouseRobot {
             double speed = on(() -> SableBridge.velocity(live.level, sled.id).length());
             fastest = Math.max(fastest, speed);
             if (i % 20 == 0) log("  sled at {} of {}, {} runners down, {} blocks a second", on(() -> run.along(sled)), run.chute.length(), on(sled::runnersDown), speed);
-            if (pictures && i % 30 == 12) quick("lighthouse_6_ride_" + i / 30);
+            if (pictures != null && i % 30 == 12) quick(pictures + i / 30);
             if (there) {
                 log("  down in {} ticks, fastest {}", on(() -> live.level.getGameTime()) - began, fastest);
                 act(() -> sled.robot(null));
@@ -119,7 +120,7 @@ final class LighthouseRobot {
         throw new RunSelfTest.Failed("the sled is not down, at " + on(() -> run.along(sled)));
     }
 
-    private static void put(LiveSite live, Vec3 local) {
+    static void put(LiveSite live, Vec3 local) {
         act(() -> live.run.teleport(me(), live.site.world(local), 0));
         waitTicks(6);
     }
