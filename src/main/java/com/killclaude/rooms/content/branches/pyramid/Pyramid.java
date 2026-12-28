@@ -329,7 +329,8 @@ public final class Pyramid {
 
         // The wool, across from the way out.
         room(103, -54, 108, -46, F, 6);
-        site.door("pyr_wool", 101, F, -52, 102, F + 3, -48, Blocks.CHISELED_RED_SANDSTONE.defaultBlockState(), true);
+        s.clear(102, F, -52, 102, F + 3, -48);
+        site.door("pyr_wool", 101, F, -52, 101, F + 3, -48, Blocks.CHISELED_RED_SANDSTONE.defaultBlockState(), true);
         site.door("pyr_home", 65, F, -52, 65, F + 3, -48, Blocks.CHISELED_RED_SANDSTONE.defaultBlockState(), true);
         WoolStand.build(site, s, ID, 106, F, Z, Direction.WEST);
     }

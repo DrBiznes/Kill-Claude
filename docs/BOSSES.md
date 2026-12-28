@@ -67,6 +67,7 @@ last as long as it deserves?
 | **Pull Request** (The Sandbox), "asking for help" | **The Stacker**, sitting on a pile of drawers | Hookshot, things you pull | You pull the bottom drawer out from under it | The handle is in front, then behind, then there are two |
 | **The Hourglass** (The Sandbox) | **The Egg Timer** (§26) | Sand that runs out | It gets stuck in the neck when it stands on the ring as the sand goes | It hops, then the glass runs by itself |
 | **The Toy Boat** (The Sandbox) | **The Skipper** (§28) | A deck that tips | It slides into the mast | An anchor to knock loose, then waves |
+| **The Buried Pyramid** (The Sandbox) | **The Sphinx** ([its page](layers/sandbox/PYRAMID.md)), a stone cat | Keys that come out again | It goes into an open tunnel, and the gate shuts on its tail | It looks who waits at the lock, then wants both ends open |
 | **High Noon** (The Sandbox) | **Brain Freeze** (§36), an ice lolly | Sunlight | A beam from a mirror melts its ice | It ices the mirrors over, then the sun moves |
 | **The Toy Chest** (The Sandbox) | **Jack** (§38), a jack-in-the-box | Throwing | His own crates, thrown back | He hides under his lid, then his box rolls away |
 | **Layer finale** | **The Tutorial**, with the Keeper locked inside | None. The bosses you freed | Three rounds. In the first two a boss you freed comes to help you knock it over; the last is yours alone, with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |

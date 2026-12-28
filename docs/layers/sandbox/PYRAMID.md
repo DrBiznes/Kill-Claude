@@ -1,52 +1,54 @@
 # The Buried Pyramid
 
-The second building for the wide spot of The Sandbox (README §4). A map has this or The Toy Boat. **Claude's call,** all of it, and **not built yet.**
+The second building for the wide spot of The Sandbox (README §4). A map has this or The Toy Boat. **Claude's call,** all of it. **Built** and crossed by a robot, not played by a person yet. Code: `rooms/content/branches/pyramid`, `enemy/boss/SphinxEntity`.
 
 **The idea:** **a key comes out of its lock again, and the gate shuts behind it.** You never have enough keys for every gate, so the question is always which one you can spare. A small dungeon like Zelda's, but nothing in it is ever used up.
 
-**It thinks where the boat fights.** A stepped pyramid out of a mould, half buried. 47 across, 24 high, cellars down to 14 below the sand.
+**It thinks where the boat fights.** A stepped pyramid out of a mould, half buried: 53 across, 27 high, rooms 14 below the sand.
 
 ## 1. How keys work
 
-- **A lock** is a block in the wall with its gate's colour over it. Hit it or click it with a key in your pocket: the key goes in and the gate opens. Hit it again: the key comes out and the gate shuts.
-- **Every gate has a lock on both sides,** so whoever takes the key along is never shut in.
-- **The pocket belongs to the whole party.** The HUD shows how many keys are in it.
-- **A red gate is the other way round:** open while its lock is empty, shut while a key is in it.
-- **Never stuck:** a game test walks through every state anybody can get into and looks for a way out of each. A bell at the way in still puts all keys back.
+- **A lock** is a dark block between two of its gate's colour. Hit it or click it with a key in your pocket: the key goes in and the gate opens. Again: the key comes out and the gate shuts.
+- **The pocket belongs to the whole party.** A line over the hotbar says how many keys are in it.
+- **The first two locks go through the wall,** so you can take the key along from the other side. **In the five rooms a lock is on one side only,** and that is the riddle.
+- **A gate under red** is the other way round: open while its lock is empty, shut by a key.
+- **Never stuck:** the game test `pyramidShutsNobodyIn` walks through every state one player can get into and finds a way on from each. A bell in the first of the five rooms puts all keys back in the pocket.
 
 ## 2. The way through
 
 | Room | What | What it teaches |
 |---|---|---|
-| **The door** | Buried. Hit the red spade and the sand runs off it | It is dug free |
-| **One key** | One key on a stand, two gates in a row, and the way on is behind the second | Take the key back out |
-| **The gallery,** a fight | Four gates, each with a niche behind it. One has shooters in it, one a supply | A gate also keeps things in. Shut the shooters away or let them out |
-| **The five rooms,** the puzzle | Two keys, seven gates, one of them red. The third key lies in the far corner | Go round and come back for the key you left |
-| **The cellar,** a fight | The floor's middle is a red gate over a pit | Pull the key when they stand on it |
-| **The great gate** | Three locks, for all three keys. A supply before it | Collect what you left behind: the way back is short now |
-| **The burial chamber** | **The Sphinx** | Below |
+| **The door** | Buried. Hit the red spade and the sand is gone | It is dug free |
+| **One key** | A key on a stand, two gates in a row, one key for both | Take the key back out |
+| **The gallery,** a fight | Enemies come out of two niches, both under red. Two more niches hold a supply and the second key | A key also keeps things in: shut one side away and fight the other first |
+| **The five rooms,** the riddle | Two keys, four gates, one open way. The third key lies at the far end | Go round, and come back for the key you left at the start. 8 turns of a key at best |
+| **The great gate** | Three locks for all three keys, and it gives them back | Collect what you left behind |
+| **The cellar,** a fight | Two trapdoors in the floor, each with a lock on a post. They glow before they open | Turn the key when they stand on it |
+| **The burial chamber** | A supply, then **The Sphinx** | Below |
+
+A run that is loaded again has its keys in the pocket and every gate shut. Found keys, the dug out door and the great gate are kept.
 
 ## 3. The Sphinx
 
-A stone cat the size of a cart. It used to sit in the entrance and let everybody stroke it. **If it fits, it sits:** it can't walk past an open hole in a wall.
+A stone cat the size of a cart. **If it fits, it sits:** it can't walk past an open hole in a wall. Two blocks in the corners of its room have a tunnel each, with a gate at both ends. The locks are on posts in the corner across.
 
-Four tunnels lead into the chamber's wall, each with a gate and a lock on a post well away from it.
-
-**How it goes down:** open a tunnel and it goes in. Take the key out while it is inside, and the gate comes down on its tail. There it is, stuck, with its back to you.
+**How it goes down:** open a tunnel and it goes in. Take the key out while it is inside, and it is caught by the tail, flat on the floor in front of the gate, for 6 s.
 
 | Round | What changes |
 |---|---|
-| 1 | One key. It goes into any open tunnel, and turns round in there for 3 s |
-| 2 | It looks at the post first, and doesn't go in while somebody stands within 5 blocks of it. Hit the lock from further off: shots and thrown things count |
-| 3 | It only goes in where it sees light at the other end. Tunnels are joined in pairs, so that takes both keys, and both have to come out while it is between the gates |
+| 1 | It goes into any open tunnel and stays 3 s |
+| 2 | Not while somebody stands within 5 blocks of the lock. Hit the lock from further off |
+| 3 | Only where it sees light at the other end. Both gates have to be open for it to go in, and both shut to catch it |
+
+After a tunnel, and at the start of a round, it wants no other for 5 s.
 
 | Attack | Warning | What | Answer |
 |---|---|---|---|
-| **Pounce** | 1.1 s, a disc of 3.2 | Jumps on it from anywhere | Step out |
+| **Pounce** | 1.1 s, a disc of 3.2 | Jumps on it from up to 14 blocks away | Step out |
 | **Swipe** | 0.7 s, a fan of 100 degrees, 6 blocks | Its paw across the front | Be behind it |
-| **Hairball** | 1.0 s, a line | A ball of sand that bursts into a ring of eight slow shots | Step off the line, then between them |
+| **Hairball** | 1.0 s, a line of 9 | A ball of sand that bursts into a ring of eight slow shots | Step off the line, then between them |
 
-## 4. Model brief: the Sphinx
+## 4. Model brief: the Sphinx (made)
 
 GeckoLib Animated Model, object id `sphinx`. Technical rules, the renovation's look and `box_1` to `box_3` as for the Grandfather (`art/scripts/grandfather.py`).
 

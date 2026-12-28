@@ -154,7 +154,7 @@ public class SphinxEntity extends BossEntity implements FloorMarks {
 
     @Override
     public void forceDown() {
-        if (isDown() || isFreed() || getEnemyState() == EnemyState.BREAKING) return;
+        if (isDown() || isFreed() || getEnemyState() == EnemyState.BREAKING || getEnemyState() == EnemyState.YANKED) return;
         whim = Whim.STALK;
         enter(EnemyState.YANKED);
     }

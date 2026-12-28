@@ -1,6 +1,6 @@
 # The Windmill
 
-The second building for the tall spot of The Sandbox (README §4). A map has this or The Hourglass. **Claude's call,** all of it, and **not built yet.**
+The second building for the tall spot of The Sandbox (README §4). A map has this or The Hourglass. **Claude's call,** all of it, and **not built:** james paused new branches (2026-12-28). The boss's model exists.
 
 **The idea:** **you turn the wind.** Hit a paper fan and the wind blows from there, and everything in the mill goes the way it blows: sails, gears, and you in the air.
 
