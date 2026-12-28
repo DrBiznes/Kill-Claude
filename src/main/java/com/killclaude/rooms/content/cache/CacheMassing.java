@@ -21,7 +21,6 @@ final class CacheMassing {
         hangingWreck(s, openRoof);
         pumpTower(s);
         divingBell(s, openRoof);
-        doorHatches(s);
         grottoAnchor(s);
         flora(s, land);
     }

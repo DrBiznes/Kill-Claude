@@ -112,7 +112,12 @@ public final class Cache {
         ensurePlots(s);
         lighting(s, land);
         if (bare) site.plots.addAll(PLOTS);
-        else CacheMassing.build(s, land, openRoof);
+        else {
+            CacheMassing.build(s, land, openRoof);
+            CacheDoors.build(site, s);
+            CacheChest.build(site, s);
+            CachePlaces.build(site, s, land);
+        }
         settle(s);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);

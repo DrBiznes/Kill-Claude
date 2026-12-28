@@ -1,5 +1,6 @@
 package com.killclaude.layout;
 
+import com.killclaude.rooms.content.cache.CacheLayer;
 import com.killclaude.rooms.content.onboarding.Onboarding;
 import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import it.unimi.dsi.fastutil.HashCommon;
@@ -13,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Layers {
     private Layers() {}
 
-    public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER);
+    public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER, CacheLayer.LAYER);
 
     /**
      * Where a run goes: for each of its layers the worlds it can be, and the seed picks one. A world that isn't ready to be played is
