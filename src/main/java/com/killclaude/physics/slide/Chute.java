@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -76,6 +77,13 @@ public final class Chute {
     /** The same chute somewhere else. */
     public Chute moved(Vec3 by) {
         return new Chute(java.util.Arrays.stream(line).map(by::add).toArray(Vec3[]::new), half, bank, kinds);
+    }
+
+    /** The box round all of it, with some room over it. */
+    public AABB room() {
+        AABB box = new AABB(line[0], line[0]);
+        for (Vec3 p : line) box = box.minmax(new AABB(p, p));
+        return box.inflate(8, 3, 8).expandTowards(0, 8, 0);
     }
 
     public double length() {
@@ -148,6 +156,14 @@ public final class Chute {
             }
         }
         return best * STEP;
+    }
+
+    /** Whether another part of it, further down than {@code along}, is within a few blocks of this column below {@code y}. */
+    public boolean under(BlockPos column, int y, double along) {
+        for (int i = index(along + 30); i < line.length; i += 4) {
+            if (line[i].y < y && Math.hypot(line[i].x - column.getX(), line[i].z - column.getZ()) < half[i] + 2) return true;
+        }
+        return false;
     }
 
     /** As points for a road under it: x, z and height. */

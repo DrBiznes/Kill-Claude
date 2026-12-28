@@ -4,6 +4,7 @@
   "package": "com.killclaude.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BulletMixin",
     "DisplayAccess",
     "GameTestServerAccess",
     "InventoryMenuMixin",
@@ -22,6 +23,7 @@
     "client.ActionLineMixin",
     "client.ChatComponentMixin",
     "client.GuiAccess",
+    "client.HungrySprintMixin",
     "client.ItemDisplayLightMixin",
     "client.KeepMenuMusicMixin",
     "client.KeepMenuMusicOnMoveMixin",

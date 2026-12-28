@@ -19,9 +19,8 @@ public final class ColdStorageStation extends WorldStation {
         return List.of(
                 StationButton.action("in", "Walk it", "the way in", player -> ColdStorageWalk.enter(player, "in")),
                 StationButton.action("lake", "Walk it", "the lake", player -> ColdStorageWalk.enter(player, "lake")),
-                StationButton.action("ship", "Walk it", "the icebreaker", player -> ColdStorageWalk.enter(player, "ship")),
-                StationButton.action("glacier", "Walk it", "the glacier", player -> ColdStorageWalk.enter(player, "glacier")),
-                place("curling", "Curling", "on the lake"),
-                place("sled", "The sled run", "up the glacier"));
+                StationButton.action("ship", "Walk it", "the whaler", player -> ColdStorageWalk.enter(player, "ship")),
+                StationButton.action("peak", "Walk it", "the mountain", player -> ColdStorageWalk.enter(player, "peak")),
+                place("curling", "Curling", "on the lake"));
     }
 }

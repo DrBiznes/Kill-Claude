@@ -56,7 +56,7 @@ public final class RinkGameTests {
     /** The sculpted Rink level passes all checks, uses ice_spikes + mapInside, and puts no blue ice on Room 2's fight floor. */
     @GameTest(template = "empty", batch = "levels", timeoutTicks = 200)
     public static void rinkLevelIsSound(GameTestHelper helper) {
-        Site site = Levels.get(RinkTuning.LEVEL_ID).join();
+        Site site = Levels.sculpt(RinkTuning.LEVEL_ID, Rink::build).join();
         List<String> problems = LevelChecks.run(site);
         check(helper, problems.isEmpty(), "rink level checks failed: " + String.join("; ", problems));
         check(helper, Biomes.ICE_SPIKES.equals(site.biome), "rink biome should be ice_spikes, was " + site.biome);
