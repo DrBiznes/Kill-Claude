@@ -87,7 +87,7 @@ public final class LevelGameTests {
                 check(wrong, feet == null || reach.reached(feet), "travelling to the place " + place.id() + " leaves you at " + feet + ", cut off from the rest");
                 check(wrong, site.zone().contains(site.world(place.pos())), "the place " + place.id() + " is outside the level");
                 check(wrong, net.minecraft.locale.Language.getInstance().has("killclaude.hub.place." + place.id()), "the place " + place.id() + " has no name");
-                check(wrong, Levels.at(site.dimension, site.world(place.pos())) == site, "another level stands at the place " + place.id());
+                check(wrong, Layer.of(Levels.at(site.dimension, site.world(place.pos())).id).equals(Layer.of(site.id)), "another level stands at the place " + place.id());
             }
             return wrong;
         }));
@@ -95,7 +95,8 @@ public final class LevelGameTests {
         check(problems, !Levels.get("homestead").join().places.isEmpty() && !Levels.get("homestead_before").join().places.isEmpty(), "the hub names no places");
         for (Site a : run) {
             for (Site b : run) {
-                if (a.id.compareTo(b.id) < 0) check(problems, !onMap(a).intersects(onMap(b)), a.id + " and " + b.id + " overlap on the map: " + onMap(a) + " and " + onMap(b));
+                // The maps of one world stand on the same ground, one at a time.
+                if (a.id.compareTo(b.id) < 0 && !Layer.of(a.id).equals(Layer.of(b.id))) check(problems, !onMap(a).intersects(onMap(b)), a.id + " and " + b.id + " overlap on the map: " + onMap(a) + " and " + onMap(b));
             }
         }
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));

@@ -172,6 +172,8 @@ public final class PlaygroundSelfTest {
             // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
             Map.entry("reply_all", FirstLotScript::replyAll),
             Map.entry("chains", FirstLotScript::chains),
+            // Our own guns with shots of their own: held, fired at a crowd, reloaded, from your eyes and from the front.
+            Map.entry("own_guns", FirstLotScript::ownGuns),
             // The items that answer a hit: Circuit Breaker, Failover Necklace and the rest.
             Map.entry("defence", FirstLotScript::defence),
             Map.entry("builds", FirstLotScript::builds),

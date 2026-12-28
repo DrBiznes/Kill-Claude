@@ -116,6 +116,48 @@ final class FirstLotScript {
         press(buttons, "player/clear_inv", 10);
     }
 
+    /** Our own guns: each fired at a crowd again and again, looked at while the shots are out, reloaded, and from the front. */
+    static void ownGuns(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        then(1, player -> closeUp = true);
+        for (String gun : new String[] {"duck_launcher", "popup_blocker", "not_found"}) {
+            then(30, player -> crowd(player, GunBuilds.create(gun)));
+            shots(20, 3);
+            then(10, player -> hurt(gun));
+            then(12, player -> com.killclaude.combat.gun.ArtificeBridge.reloadForTest(player));
+            then(30, player -> {});
+            then(20, player -> {
+                crowd(player, GunBuilds.create(gun));
+                frontCamera = true;
+            });
+            shots(6, 3);
+            then(1, player -> frontCamera = false);
+        }
+        // What they shoot, side by side, with time standing still.
+        then(20, player -> {
+            stage(player, EnemyEntities.SPINNER.get(), 1, true);
+            CROWD.getFirst().discard();
+            player.server.tickRateManager().setFrozen(true);
+        });
+        then(20, player -> {
+            Vec3 eye = player.getEyePosition();
+            double x = 1.4;
+            for (var kind : com.killclaude.combat.gun.shot.ShotModule.Kind.values()) {
+                kind.shoot(player, GunBuilds.create("duck_launcher"), 1, eye.add(x, 0.1, 2.2), new Vec3(-0.8, 0.1, -0.6));
+                x -= 1.4;
+            }
+        });
+        then(5, player -> player.server.tickRateManager().setFrozen(false));
+        then(1, player -> closeUp = false);
+        press(buttons, "fight/clear", 5);
+        press(buttons, "player/clear_inv", 10);
+    }
+
+    /** Pulls the trigger every so many ticks. The gun itself decides whether it is ready. */
+    private static void shots(int times, int every) {
+        for (int i = 0; i < times; i++) then(every, player -> com.killclaude.combat.gun.ArtificeBridge.fireForTest(player, CROWD.getFirst().getBoundingBox().getCenter().subtract(player.getEyePosition()).normalize()));
+    }
+
     /** Six that stand still and don't fall. */
     private static void crowd(ServerPlayer player, ItemStack weapon) {
         stage(player, EnemyEntities.SPINNER.get(), 6, true, weapon);

@@ -7,6 +7,7 @@ import static com.killclaude.rooms.sculpt.Sculpt.stairs;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
+import com.killclaude.rooms.content.branches.clock.ClockTower;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
@@ -48,7 +49,7 @@ final class BranchFronts {
         this.s = s;
     }
 
-    static void build(Site site, Sculpt s) {
+    static void build(Site site, Sculpt s, String tower) {
         Look before = s.look;
         float depth = s.depth;
         s.depth = 0;
@@ -57,7 +58,8 @@ final class BranchFronts {
         fronts.playground();
         fronts.warehouse();
         fronts.observatory();
-        fronts.fairground();
+        if (tower.equals(ClockTower.ID)) fronts.clockTower();
+        else fronts.fairground();
         fronts.greenhouse();
         new ShedFront(fronts, site, s).build();
         for (String id : SITES) fronts.lawn(Terraces.plot(id));
@@ -773,6 +775,18 @@ final class BranchFronts {
         // Its scaffold stands free here, with nothing to lean on, and comes down during a run.
         s.box(83, f, z + 15, 83, f + 3, z + 15, Blocks.AIR);
         notice(ax + 1, f, z - 15 + 24 + 6, Direction.WEST, "drop_tower");
+    }
+
+    /** The other building for this spot. It has no yard: a paved way, two lamps and trees. */
+    private void clockTower() {
+        int x = 107, z = -35, floor = Terraces.SHOULDER, f = floor + 1;
+        ClockTower.build(site, s, x, z, floor);
+        pave(77, z - 2, x - 26, z + 2, floor, Garden.PATH, 0.3);
+        for (int side : new int[] {-1, 1}) {
+            Props.lampPost(s, x - 24, f, z + side * 5, 4);
+            Props.flowerBed(s, x - 22, f, z + side * 5 - 1, x - 18, z + side * 5 + 1, Blocks.RED_TULIP, Blocks.WHITE_TULIP);
+        }
+        notice(x - 27, f, z + 6, Direction.WEST, ClockTower.ID);
     }
 
     /** A ticket booth five across, its counter towards the road. (x, z) is its north-west corner. */

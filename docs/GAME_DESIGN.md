@@ -97,18 +97,18 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 ## 2. The player journey
 
 ### 2.1 The main menu
-- The game opens on **our own main menu**, over a view of the Host Tower. Minecraft's title screen, world
+- The game opens on **our own main menu**: Claude at his workbench, and a floor plan whose rooms are the buttons (HUD_AND_UI §6). Minecraft's title screen, world
   list, server list and Realms are gone.
   | Button | Does |
   |---|---|
   | Singleplayer | Opens the game's one save where you pick your starting items, closed to others (**Decided**, james, 2026-12-27); Start walks you into the hub |
-  | Multiplayer | Opens the same save with your party in a row at the hub's way in ([LOBBY.md](LOBBY.md)) |
+  | Host Multiplayer | Opens the same save with your party in a row at the hub's way in ([LOBBY.md](LOBBY.md)) |
   | Join a friend | Paste the address a friend's lobby printed |
   | Playground | Opens the test world, in a save of its own (**Decided**, james, 2026-12-27: apart from the game). Nothing done there counts in the game |
-  | Settings, Quit | As you'd expect. Language, accessibility, mods and credits are small buttons below |
+  | Settings, Quit | As you'd expect. Credits has a room too; language, accessibility and mods are small icons |
 - **One save** for the game. There are no worlds to manage. Progress lives in it; friends join yours. Whoever joins in the middle of a run watches it, and plays the next ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
 - **Before you save Claude the menu says *ClaudeCraft*,** done badly, and plays *Ward*. Afterwards it says *Kill Claude*, clean, and plays *Wait* (**Decided**, james, 2026-12-27; STORY §2a).
-- A line under the logo is the host talking. Before you save Claude it is a little off.
+- Claude greets you and answers what you point at. Before you save him it is a little off.
 - **A run starts with an invitation.** Talk to Claude in the hub: *"Hi! Would you like to play a game?"*, then *"Are you sure?"*, as the lines of the start screen (HUB §8a). The very first time he writes you a letter, meets you at the landing and walks you there (STORY §2c). The boss's
   finisher mirrors it (§2.8).
 

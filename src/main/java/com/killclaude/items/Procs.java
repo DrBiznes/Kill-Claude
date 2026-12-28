@@ -46,19 +46,23 @@ final class Procs {
         int leak = s.counts[Passive.MEMORY_LEAK.ordinal()];
         if (leak > 0 && Luck.roll(player, ItemTuning.LEAK_CHANCE * Passive.MEMORY_LEAK.strength(leak) * hit.procCoefficient)) {
             Statuses.bleed(player, target, Passive.MEMORY_LEAK.source, ItemTuning.BLEED_PER_SECOND, ItemTuning.BLEED_SECONDS, 1);
-            PassiveTriggers.show(player, Passive.MEMORY_LEAK);
+            ProcFeed.show(player, Passive.MEMORY_LEAK);
         }
         if (starts(player, s, Passive.CHAIN_OF_THOUGHT, ItemTuning.THOUGHT_CHANCE, hit)) {
             chain(player, target, share(player, hit, ItemTuning.THOUGHT_SHARE) * Passive.CHAIN_OF_THOUGHT.strength(s.counts[Passive.CHAIN_OF_THOUGHT.ordinal()]), hit.procDepth + 1);
         }
         bands(player, s, target, hit);
         int blast = s.counts[Passive.BLAST_RADIUS.ordinal()];
-        if (blast > 0) blast(player, target, share(player, hit, ItemTuning.BLAST_SHARE) * Passive.BLAST_RADIUS.strength(blast), hit.procDepth + 1);
+        if (blast > 0) {
+            ProcFeed.show(player, Passive.BLAST_RADIUS);
+            blast(player, target, share(player, hit, ItemTuning.BLAST_SHARE) * Passive.BLAST_RADIUS.strength(blast), hit.procDepth + 1);
+        }
         if (starts(player, s, Passive.WEBHOOK, ItemTuning.WEBHOOK_CHANCE, hit)) {
             double yaw = Math.toRadians(player.getYRot());
             Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw)), from = player.position().add(back.scale(0.4)).add(0, 1.6, 0);
             double damage = share(player, hit, ItemTuning.WEBHOOK_SHARE) * Passive.WEBHOOK.strength(s.counts[Passive.WEBHOOK.ordinal()]) * boltStrength(s);
             int depth = hit.procDepth + 1, bolts = bolts(s);
+            ProcFeed.show(player, Passive.FAN_OUT);
             Vec3 side = new Vec3(back.z, 0, -back.x);
             for (int i = 0; i < bolts; i++) {
                 // With Fan-Out they rise one after the other and spread, or three would look like one.
@@ -78,15 +82,19 @@ final class Procs {
         if (!(ctx.owner() instanceof ServerPlayer player) || ctx.other() == null) return;
         State s = ItemServer.state(player);
         if (s == null) return;
+        ProcFeed.show(player, Passive.CRITICAL_PATH);
         int segfault = s.counts[Passive.SEGFAULT.ordinal()];
-        if (segfault > 0) Statuses.bleed(player, ctx.other(), Passive.SEGFAULT.source, ItemTuning.BLEED_PER_SECOND * Passive.SEGFAULT.strength(segfault), ItemTuning.BLEED_SECONDS, 1);
+        if (segfault > 0) {
+            ProcFeed.show(player, Passive.SEGFAULT);
+            Statuses.bleed(player, ctx.other(), Passive.SEGFAULT.source, ItemTuning.BLEED_PER_SECOND * Passive.SEGFAULT.strength(segfault), ItemTuning.BLEED_SECONDS, 1);
+        }
         int feedback = s.counts[Passive.POSITIVE_FEEDBACK.ordinal()];
         if (feedback > 0) {
             s.feedbackTicks = ItemTuning.FEEDBACK_TICKS;
+            ProcFeed.show(player, Passive.POSITIVE_FEEDBACK);
             if (s.feedback < ItemTuning.FEEDBACK_MOST) {
                 s.feedback++;
                 Passive.POSITIVE_FEEDBACK.setFeedback(player, feedback, s.feedback);
-                PassiveTriggers.show(player, Passive.POSITIVE_FEEDBACK);
                 KitFx.sound(player, SoundEvents.NOTE_BLOCK_BIT.value(), 0.4f, 1f + 0.25f * s.feedback);
             }
         }
@@ -100,7 +108,7 @@ final class Procs {
 
         int bleeds = Math.min(Statuses.bleeds(fallen), ItemTuning.SEGFAULT_MOST), segfault = s.counts[Passive.SEGFAULT.ordinal()];
         if (segfault > 0 && bleeds > 0) {
-            PassiveTriggers.show(player, Passive.SEGFAULT);
+            ProcFeed.show(player, Passive.SEGFAULT);
             KitFx.particles(level, Statuses.BLOOD, at, 40, 0.8, 0.1);
             KitFx.sound(level, at, SoundEvents.SLIME_SQUISH, 0.9f, 0.7f);
             for (LivingEntity near : near(player, at, ItemTuning.SEGFAULT_RADIUS, e -> e != fallen)) {
@@ -109,7 +117,7 @@ final class Procs {
         }
         int burnRate = s.counts[Passive.BURN_RATE.ordinal()];
         if (burnRate > 0) {
-            PassiveTriggers.show(player, Passive.BURN_RATE);
+            ProcFeed.show(player, Passive.BURN_RATE);
             for (int i = 0; i < 20; i++) {
                 double a = i * Math.PI / 10;
                 level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 0, Math.cos(a), 0.05, Math.sin(a), 0.2);
@@ -121,7 +129,8 @@ final class Procs {
         }
         int orphans = s.counts[Passive.ORPHAN_PROCESS.ordinal()];
         if (orphans > 0) {
-            PassiveTriggers.show(player, Passive.ORPHAN_PROCESS);
+            ProcFeed.show(player, Passive.ORPHAN_PROCESS);
+            ProcFeed.show(player, Passive.FAN_OUT);
             KitFx.sound(level, at, SoundEvents.ILLUSIONER_CAST_SPELL, 0.5f, 1.7f);
             double turn = player.getRandom().nextDouble() * Math.PI * 2;
             for (int i = 0, n = ItemTuning.ORPHANS * bolts(s); i < n; i++) {
@@ -139,9 +148,7 @@ final class Procs {
         if (copies == 0 || effects(enemy, marked) < ItemTuning.REPORT_EFFECTS) return;
         hit.amount *= 1 + Passive.BUG_REPORT.strength(copies) * ItemTuning.REPORT_BONUS;
         KitFx.particles(player.serverLevel(), ParticleTypes.ENCHANTED_HIT, enemy.getBoundingBox().getCenter(), 3, 0.3, 0.1);
-        if (ItemServer.now(player) < s.reportAgainAt) return;
-        s.reportAgainAt = ItemServer.now(player) + ItemTuning.REPORT_SHOWN_EVERY;
-        PassiveTriggers.show(player, Passive.BUG_REPORT);
+        ProcFeed.show(player, Passive.BUG_REPORT);
     }
 
     private static int effects(LivingEntity enemy, boolean marked) {
@@ -185,7 +192,7 @@ final class Procs {
         ServerLevel level = player.serverLevel();
         if (warm > 0 && now >= s.warmReadyAt) {
             s.warmReadyAt = now + ItemTuning.BAND_COOLDOWN;
-            PassiveTriggers.show(player, Passive.WARM_BOOT_BAND);
+            ProcFeed.show(player, Passive.WARM_BOOT_BAND);
             Vec3 at = target.getBoundingBox().getCenter();
             double each = share(player, hit, ItemTuning.WARM_SHARE) * Passive.WARM_BOOT_BAND.strength(warm) / ItemTuning.WARM_SECONDS;
             KitFx.sound(level, at, SoundEvents.BLAZE_SHOOT, 0.7f, 0.8f);
@@ -205,7 +212,7 @@ final class Procs {
         }
         if (cold > 0 && now >= s.coldReadyAt) {
             s.coldReadyAt = now + ItemTuning.BAND_COOLDOWN;
-            PassiveTriggers.show(player, Passive.COLD_BOOT_BAND);
+            ProcFeed.show(player, Passive.COLD_BOOT_BAND);
             double damage = share(player, hit, ItemTuning.COLD_SHARE) * Passive.COLD_BOOT_BAND.strength(cold);
             DelayedHits.later(3, () -> {
                 if (!player.isAlive() || !target.isAlive() || target.level() != level) return;
@@ -242,7 +249,7 @@ final class Procs {
     /** Whether this hit starts it. No item starts itself. */
     private static boolean starts(ServerPlayer player, State s, Passive passive, double chance, DamageEvent hit) {
         if (s.counts[passive.ordinal()] == 0 || hit.sourceId.equals(passive.source) || !Luck.roll(player, chance * hit.procCoefficient)) return false;
-        PassiveTriggers.show(player, passive);
+        ProcFeed.show(player, passive);
         return true;
     }
 

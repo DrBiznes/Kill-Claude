@@ -125,8 +125,8 @@ final class ItemScripts {
         press(buttons, "hud/party", 5);
         press(buttons, "hud/boss", 5);
         press(buttons, "hud/wave", 60);
-        press(buttons, "hud/procs", 6);
         press(buttons, "hud/procs", 60);
+        press(buttons, "hud/flood", 50);
         press(buttons, "hud/down", 40);
         for (int i = 0; i < 8; i++) press(buttons, "hud/difficulty", 25);
         press(buttons, "hud/clock", 40);

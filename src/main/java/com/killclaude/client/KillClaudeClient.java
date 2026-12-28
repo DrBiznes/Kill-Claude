@@ -26,7 +26,7 @@ public final class KillClaudeClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientCombatState.reset());
 
         KitClient.init(modBus);
-        GunClient.init();
+        GunClient.init(modBus);
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
         com.killclaude.items.trade.client.TradeInRenderer.init(modBus);
@@ -43,6 +43,7 @@ public final class KillClaudeClient {
         com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.content.cold_storage.client.ColdStorageClient.init(modBus);
         com.killclaude.rooms.content.branches.wreck.client.WreckClient.init(modBus);
+        com.killclaude.rooms.content.branches.clock.client.ClockClient.init(modBus);
         com.killclaude.rooms.chest.client.ChestClient.init(modBus);
         com.killclaude.rooms.shrine.client.ShrineRenderer.init(modBus);
         com.killclaude.rooms.lift.client.LiftClient.init(modBus);
