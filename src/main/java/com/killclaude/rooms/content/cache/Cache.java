@@ -57,6 +57,8 @@ public final class Cache {
             "in", new Site.Arrival("in", new Vec3(0.5, ENTRY + 1, 126.5), 180),
             "lagoon", new Site.Arrival("lagoon", new Vec3(0.5, SAND + 1, 66.5), 180),
             "shelf", new Site.Arrival("shelf", new Vec3(84.5, SHELF + 1, -84.5), 135),
+            "whale", new Site.Arrival("whale", new Vec3(-62.5, SAND + 1, 10.5), 90),
+            "deep", new Site.Arrival("deep", new Vec3(57.5, CacheDeep.FLOOR + 1, -98.5), 30),
             "grotto", new Site.Arrival("grotto", new Vec3(68.5, GROTTO + 1, -112.5), -45));
 
     private static Plot plot(String id, Kind kind, int x, int y, int z, int r, Direction faces, int ax, int ay, int az) {
@@ -122,9 +124,13 @@ public final class Cache {
             CacheChest.build(site, s);
             CachePlaces.build(site, s, land);
             CacheLagoon.build(site, s);
+            CacheDeep.build(site, s);
             CacheBell.build(site, s, openRoof);
             CacheFinds.build(site, s, openRoof);
             CacheWorks.build(site, s);
+            CacheIron.build(site, s);
+            CacheWhale.build(site, s);
+            CacheTubes.build(site, s);
             CacheReef.build(s, land);
             Bottlings.build(site, s);
             CacheLagoon.still(site, s);
@@ -132,7 +138,8 @@ public final class Cache {
         settle(s);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
-        site.pits.add(box(-300, -32, -300, 300, 10, 300));
+        // Under the deep: nobody gets there, and if they do they come back.
+        site.pits.add(box(-300, -80, -300, 300, CacheDeep.FLOOR - 8, 300));
         cameras(site);
         return site;
     }
@@ -308,7 +315,7 @@ public final class Cache {
                     for (int y = UNDER; y <= maxY; y++) {
                         double foot = Math.max(0, 1 - (y - SAND) / 26.0), head = Math.max(0, 1 - (ceilBot - y) / 34.0);
                         double out = CachePalette.jut(x, y, z) + pier * (6 + 5 * foot * foot + 9 * head * head);
-                        if (noLedge && y > SAND + 5 && y < ENTRY + 14) out = over = Math.max(over, out);
+                        if (noLedge && y > SAND + 5 && y < ENTRY + 28) out = over = Math.max(over, out);
                         if (r >= wallIn - out && r <= wallOuter) s.set(x, y, z, CachePalette.ROCK);
                     }
                 }
@@ -602,7 +609,7 @@ public final class Cache {
         }
     }
 
-    /** Warm lantern posts along the paths, and floor lights in the grotto. The cavern's own green light is client/SeaLight. */
+    /** Copper lamps along the paths, and floor lights in the grotto. The cavern's own green light is client/SeaLight. */
     private static void lighting(Sculpt s, Land land) {
         Plot grotto = plot("reroll_shrine");
         for (int x = grotto.x() - grotto.radius(); x <= grotto.x() + grotto.radius(); x++) {
@@ -625,10 +632,7 @@ public final class Cache {
             if (nearAnyPlot(p[0], p[1], 1)) continue;
             int y = land.top(p[0], p[1]);
             if (y == Land.NONE || y < SAND) continue;
-            s.set(p[0], y, p[1], Blocks.SMOOTH_SANDSTONE);
-            s.set(p[0], y + 1, p[1], Blocks.DARK_OAK_FENCE);
-            s.set(p[0], y + 2, p[1], Blocks.DARK_OAK_FENCE);
-            s.set(p[0], y + 3, p[1], Blocks.LANTERN);
+            CacheIron.lamp(s, p[0], y, p[1]);
         }
     }
 

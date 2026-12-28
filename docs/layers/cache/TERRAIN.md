@@ -4,7 +4,7 @@ First-pass land and stand-in massing for layer 3's world, **The Cache** (`docs/l
 
 ## Topography
 
-- **Origin & biome:** `(0, 48, -3072)`, `Biomes.WARM_OCEAN`. Pit volume `(-300, -32, -300)` to `(300, 10, 300)` with solid terrain down to `y = 12`.
+- **Origin & biome:** `(0, 48, -3072)`, `Biomes.WARM_OCEAN`. Solid terrain down to `y = 12`, and under the grotto the rock of the deep (`CacheDeep`) down to `y = -35`. The pit that brings people back lies below that.
 - **Cavern & ceiling:** Round cavern wall at radius `140` in level beds of rock (`CachePalette.ROCK`: block, thickness and how far each juts out), broken by seven piers (`Cache.PIERS`). The floor rises in dunes and stepped shelves of rock wherever nothing needs level ground: `Cache.calm` keeps them away from the plots, the roads and `CachePlaces.kept()`. Domed `CachePalette.CEILING` (`y = 170` near the center tapering to `y = 110` at the outer wall, keeping >= 80 blocks clear over `tall_spot`).
   - When `!openRoof`: circular skylight hole of radius `38` over `(0, 0)` with hanging stalactites/kelp curtains and 3 slender vertical waterfalls (`(-36, -16)`, `(0, -39)`, `(36, -16)`) falling from the hole rim onto the mound's back and flanks.
   - When `openRoof`: ceiling dome omitted above `y = 95` so the entire cavern floor, lagoon, shelf, and stand-ins can be photographed from above.
@@ -41,7 +41,7 @@ First-pass land and stand-in massing for layer 3's world, **The Cache** (`docs/l
 - **Giant chest:** `(0, 0)`, `66 × 62` (`x -33..33`, `z -31..31`), `y = 49..72`, dark oak with gold trim, south lock with 3 keyholes at `z = 32`, arched lid (`y = 73..86`) on 4 chains up to the skylight rim, open flat dark-oak arena (radius 26) inside at `y = 48`.
 - **Hanging shipwreck:** Hull over `x -118..-59`, `z -52..-14`, `y = 54..74` with masts, tattered sails, portholes, and 4 chains up to the ceiling; sand underneath (`y = 44`) kept completely clear.
 - **Copper pump house:** Upgraded pump tower on `tall_spot` `(98, 46, -14)` with a wider stepped stone-brick/copper foot (`r = 16 -> 12`), riveted waxed-copper shaft with glowing portholes, 4 big flanged 3×3 intake/outflow pipes arching out and plunging into the sand, a large external spoked flywheel (`r = 8`) on the SW flank facing the cavern center, and a pitched conical copper roof (`y = 88..102`) with overhanging eaves and a glowing lantern cupola (`y = 102..114`).
-- **Diving bell & blue hole:** no stand-in any more, see `CacheBell`.
+- **Elevator & blue hole:** no stand-in any more, see `CacheBell`, and `CacheDeep` for what is under it.
 - **Door hatches:** Round rock-ringed waxed-copper hatches with wheels at `door_west`, `door_east`, `door_north`, and `door_high`.
 - **Grotto sunken anchor:** Giant half-buried weathered copper and deepslate ship's anchor leaning against the far east grotto wall (`x = 82..86, z = -117..-107, y = 26..37`) behind the glowing pool, draped with hanging moss and warm lanterns, visible straight ahead from the grotto stair door.
 - **Flora:** Dry-safe single-colour coral clusters hugging the outer cavern walls, and tall slender swaying kelp stalks (`height 8..20`, walls tapering to green stained glass panes) grouped in 6 distinct dense stands with wide open pale sand between them via `CachePalette.kelpColumn`.
@@ -58,6 +58,5 @@ First-pass land and stand-in massing for layer 3's world, **The Cache** (`docs/l
 ## For the detail pass
 
 - Replace the stand-in chest lid, lock, and interior rim with the staged opening animation and Collector arena details (`README.md` §4).
-- Wire the diving bell lift, deep water shaft, swinging physics, and dry-interior water-window effect (`README.md` §5, Step 3).
 - Add the six movement secrets (Leap, Wall Kick, Slam), the leaning anchor, cannon on wheels, barrels, and Claude/Grok storytelling details (`README.md` §2, §6, §10).
 - Tune `RunSky` green cavern haze and sunlight shaft once the cavern is viewed in-client.

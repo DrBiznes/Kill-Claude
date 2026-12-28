@@ -56,7 +56,7 @@ final class CachePlaces {
             new ChestSpot("east_door_south", 96, 72, Direction.WEST, Site.Reach.PLAIN),
             new ChestSpot("east_door_north", 96, 36, Direction.WEST, Site.Reach.PLAIN),
             new ChestSpot("west_sand_mid", -72, 16, Direction.EAST, Site.Reach.PLAIN),
-            new ChestSpot("west_sand_rim", -114, 14, Direction.EAST, Site.Reach.DETOUR),
+            new ChestSpot("west_sand_rim", -116, 2, Direction.EAST, Site.Reach.DETOUR),
             new ChestSpot("under_wreck_south", -86, -8, Direction.SOUTH, Site.Reach.PLAIN),
             new ChestSpot("under_wreck_mid", -96, -34, Direction.EAST, Site.Reach.PLAIN),
             new ChestSpot("under_wreck_north", -86, -58, Direction.NORTH, Site.Reach.DETOUR),
@@ -73,7 +73,7 @@ final class CachePlaces {
             new ChestSpot("se_rim", 104, 92, Direction.WEST, Site.Reach.HIDDEN));
 
     /** Quiet corners for a lost Subagent: x and z of its feet, and of its letterbox. */
-    private static final int[][] LOST = {{-76, 96, -88, 88}, {82, 102, 94, 94}, {-70, -76, -82, -84}, {34, -104, 46, -100}, {-104, 12, -114, 20}};
+    private static final int[][] LOST = {{-76, 96, -88, 88}, {82, 102, 94, 94}, {-70, -76, -82, -84}, {34, -104, 46, -100}, {-104, 29, -114, 24}};
 
     /** Level ground: x, z and how far round it. The plots and the roads see to themselves. */
     static List<int[]> kept() {
@@ -93,6 +93,8 @@ final class CachePlaces {
         out.addAll(List.of(new int[] {20, 86, 5}, new int[] {36, -112, 7}, new int[] {8, 84, 7}, new int[] {-66, -33, 9}));
         out.addAll(CacheFinds.KEPT);
         out.addAll(CacheWorks.KEPT);
+        out.addAll(CacheWhale.KEPT);
+        out.addAll(CacheTubes.KEPT);
         return List.copyOf(out);
     }
 

@@ -28,33 +28,7 @@ public final class YachtGameTests {
     /** Nothing in The Sandbox stands in the yacht's way. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void yachtHasRoomInTheSandbox(GameTestHelper helper) {
-        com.killclaude.rooms.sculpt.Volume land = com.killclaude.rooms.level.Levels.get("sandbox").join().volume;
-        java.util.List<String> way = Dunes.RUT.inTheWay(new net.minecraft.world.level.BlockGetter() {
-            @Override
-            public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) {
-                return null;
-            }
-
-            @Override
-            public net.minecraft.world.level.block.state.BlockState getBlockState(BlockPos pos) {
-                return land.at(pos.getX(), pos.getY(), pos.getZ());
-            }
-
-            @Override
-            public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) {
-                return getBlockState(pos).getFluidState();
-            }
-
-            @Override
-            public int getHeight() {
-                return 384;
-            }
-
-            @Override
-            public int getMinBuildHeight() {
-                return -64;
-            }
-        });
+        java.util.List<String> way = Dunes.RUT.inTheWay(new com.killclaude.rooms.sculpt.VolumeView(com.killclaude.rooms.level.Levels.get("sandbox").join().volume));
         check(helper, way.isEmpty(), "in the yacht's way: " + way);
         helper.succeed();
     }

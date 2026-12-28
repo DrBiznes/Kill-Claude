@@ -57,7 +57,7 @@ public final class TorpedoEntity extends Entity {
         made.follow();
         level.addFreshEntity(made);
         // Looking out of the tube.
-        player.teleportTo(level, made.getX(), made.getY(), made.getZ(), tube.yaw(), -18);
+        player.teleportTo(level, made.getX(), made.getY(), made.getZ(), tube.yaw(), 4);
         if (player.startRiding(made, true)) return made;
         made.discard();
         return null;
