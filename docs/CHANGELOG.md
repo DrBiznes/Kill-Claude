@@ -9,6 +9,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - The Terraces has a second building for the tower spot: **The Clock Tower**, with a boss of its own, The Grandfather. A run has either it or the Drop Tower.
 - The Terraces and The Sandbox each have another second building: **The Playhouse** with The Prompter, and **The Buried Pyramid** with The Sphinx.
 - The branches of The Cache look like the inside of the Nautilus, and The Snow Globe stands in a giant curio shop.
+- Torpedo tubes in The Cache: walk into the back of one and ride a torpedo across the cavern. Sneak to jump off early.
 
 - In The Sandbox a sand yacht waits behind the castle. It sails faster than before, and at full sail it tears crates with loot out of the dunes.
 - The Cache is closer to 20,000 Leagues Under the Sea: the elevator is a riveted submarine that rides on down past wrecks and a squid to a lost city, and an iron whale lies on

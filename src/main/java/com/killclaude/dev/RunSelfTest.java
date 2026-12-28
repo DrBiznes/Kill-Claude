@@ -262,6 +262,7 @@ public final class RunSelfTest {
                     else if (BOSS.startsWith("finale/")) tutorial();
                     else if (BOSS.equals("place/sled")) ColdRobot.sled();
                     else if (BOSS.equals("place/yacht")) DunesRobot.yacht();
+                    else if (BOSS.equals("place/tube")) TorpedoRobot.round();
                     else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
                     else if (BOSS.equals("branch/ice_hotel")) HotelRobot.branch(server);
