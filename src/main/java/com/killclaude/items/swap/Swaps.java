@@ -45,7 +45,7 @@ public final class Swaps {
      * @param there whether it can still be had: asked while the player thinks, and again when they have picked
      * @param take  hands it over, now that there is a slot. It gets what had to go, and says whether anything was given: if not, that comes back
      */
-    private record Offer(int id, ServerPlayer player, Level level, ItemStack stack, BooleanSupplier there, Predicate<ItemStack> take) {
+    private record Offer(int id, ServerPlayer player, Level level, ItemStack stack, int price, BooleanSupplier there, Predicate<ItemStack> take) {
         boolean stands() {
             return player.isAlive() && !player.isRemoved() && !player.isSpectator() && player.level() == level && there.getAsBoolean();
         }
@@ -125,15 +125,30 @@ public final class Swaps {
      * @param take  see {@link Offer}
      */
     public static void offer(ServerPlayer player, ItemStack stack, int price, BooleanSupplier there, Predicate<ItemStack> take) {
-        Offer offer = new Offer(++lastId, player, player.level(), stack.copy(), there, take);
+        Offer offer = new Offer(++lastId, player, player.level(), stack.copy(), price, there, take);
         OFFERS.put(player.getUUID(), offer);
-        KcNetwork.sendToPlayer(player, new SwapPayload(offer.id, offer.stack, price));
+        tell(offer);
+    }
+
+    private static void tell(Offer offer) {
+        KcNetwork.sendToPlayer(offer.player, new SwapPayload(offer.id, offer.stack, offer.price));
     }
 
     /** The offer this player is thinking about, or 0. */
     public static int current(ServerPlayer player) {
         Offer offer = OFFERS.get(player.getUUID());
         return offer == null ? 0 : offer.id;
+    }
+
+    /** What they would get, or nothing. */
+    public static ItemStack offered(ServerPlayer player) {
+        Offer offer = OFFERS.get(player.getUUID());
+        return offer == null ? ItemStack.EMPTY : offer.stack;
+    }
+
+    /** They leave it where it is. */
+    public static void leave(ServerPlayer player) {
+        if (OFFERS.containsKey(player.getUUID())) close(player);
     }
 
     private static void close(ServerPlayer player) {
@@ -146,16 +161,16 @@ public final class Swaps {
         Offer offer = OFFERS.get(player.getUUID());
         // An answer to one that is over: the window for the next one is already on its way.
         if (offer == null || offer.id != id) return false;
-        if (slot == SwapChoicePayload.LEAVE) {
-            OFFERS.remove(player.getUUID());
-            return false;
-        }
-        if (offer.player != player || !offer.stands()) {
+        if (slot == SwapChoicePayload.LEAVE || offer.player != player || !offer.stands()) {
             close(player);
             return false;
         }
         Inventory inventory = player.getInventory();
-        if (!replaces(player, offer.stack, slot) || !inventory.getItem(slot).is(seen)) return false;
+        if (!replaces(player, offer.stack, slot) || !inventory.getItem(slot).is(seen)) {
+            // Something else is there by now, so they look again.
+            tell(offer);
+            return false;
+        }
         ItemStack old = inventory.getItem(slot);
         boolean dropped = ItemKind.of(old) != ItemKind.PASSIVE;
         inventory.setItem(slot, ItemStack.EMPTY);

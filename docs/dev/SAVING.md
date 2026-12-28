@@ -84,7 +84,7 @@ replaces the old one, so a crash leaves a whole save. No backup is kept, because
 
 ## Good to know
 
-- What lies on the ground and belongs to somebody is saved (`run/Ground`) and is back at its owner's feet. What they put down themselves can still be taken by anyone.
+- What lies on the ground and belongs to somebody is saved (`run/Ground`) and is back at its owner's feet. What they put down themselves can still be taken by anyone, but not items (COMBAT §2.2c): those are their owner's alone, also in a save from before that rule.
 - Whoever comes back has all their hearts before their health is set (`RunItems.giveBack`), or things that heal would be used up on hearts that were never missing.
 - No save is written while a weapon is in the weapon shrine or an item hangs on somebody's cursor: they are in nobody's pack.
 - A shop's `ShopPlan` is a save part and not drawn from the seed again, because the director may have changed it.

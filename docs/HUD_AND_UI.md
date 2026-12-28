@@ -190,6 +190,14 @@ The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for 
 - **The panel at the top:** what the gate is doing, a bar, and a face with a star for each player, full when ready. Under it is a chip with the key to press. It gets an ivory edge once only you are missing.
 - **The light over the screen** is made of squares, 34 to the screen's height, in the colours of the gate. Titles are drawn over it, so the world's name can be read while it opens. The map goes once the light has reached its corner.
 
+## 2k. No room (`items/swap/client/SwapScreen`)
+
+Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of the inventory's own list and card (`client/pack`), so it reads the same.
+- **Left** what you could give for it, by tier; for a weapon the hotbar. **Right** the new thing, and under it the one you point at, with "all 3 are gone" over it.
+- **Near the middle, not at the edges** like the inventory, because the mouse starts there. Nothing is dimmed and the game goes on.
+- **One click swaps.** Esc or the inventory key leaves the new thing where it is. The first quarter of a second takes no click, so a double click on a chest destroys nothing.
+- **It explains itself:** while you point at nothing, the place under the new thing says what a click does.
+
 ## 3. Minimap (2026-12-27)
 
 [Diorama](research/DIORAMA.md) draws the ground as a small slanted model; we decide when it shows and how it looks at a place, and draw our frame and

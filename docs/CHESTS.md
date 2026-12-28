@@ -39,7 +39,7 @@ A gun always brings ammo on top. Supply chests stand in branches, the big one op
 5. **The items are thrown out one after the other,** the best one last, each in a high arc **with a ribbon in the colour of its tier behind it,** as in Risk of Rain 2 (james, 2026-12-28). They fall into a row over the chest, or in front of a tall one, dip, and turn there slowly, each with a star of its colour behind it. Look at one, and a line above the hotbar says what it does; sneak for its whole card (HUD_AND_UI §2i).
 6. **A click on an item takes it. Holding takes everything.** A click on the open chest takes the next one, the best last.
    **In the big chest you choose one:** a click takes it, the other two go. Holding does nothing there, so nobody loses the choice by accident.
-7. What you leave stays in the chest for you until the layer ends. With a full inventory nothing is lost: it waits there.
+7. What you leave stays in the chest for you until the layer ends. With a full inventory nothing is lost: it waits there, and a window asks what it should replace (COMBAT §2.2c).
 
 | Contents | How it shows |
 |---|---|
@@ -123,8 +123,8 @@ Files: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textu
 
 ## 6. Trying it
 
-**Playground, CHESTS:** all seven in a row, free, and every button shuts them again: real loot, one item, four items, a stack, a Legendary, full inventory, a friend opens one, Claude's note, from 25 blocks.
-**Only the texts:** `KC_SELFTEST_ONLY=item_lines`, the same way. **Alone:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=chests scripts/cloud-client.sh` clicks through all of that with the real use key. Rules: `ChestGameTests`.
+**Playground, CHESTS:** all seven in a row, free, and every button shuts them again: real loot, one item, four items, a stack, a Legendary, full inventory (a pack and a hotbar with no room for what is in them, to try the swap window), a friend opens one, Claude's note, from 25 blocks.
+**Only the swap window:** `KC_SELFTEST_ONLY=swap`. **Only the texts:** `KC_SELFTEST_ONLY=item_lines`, the same way. **Alone:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=chests scripts/cloud-client.sh` clicks through all of that with the real use key. Rules: `ChestGameTests`.
 
 **Open**
 1. Is opening one too slow? Ask james that first.
