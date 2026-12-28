@@ -96,6 +96,7 @@ public final class Frontier {
         Gallery.build(site, s);
         plants(s, land);
         settle(s);
+        fence(s, land);
         VISITS.values().forEach(a -> site.arrivals.put(a.id(), a));
         s.chat(-5, FLOOR + 1, 166, "killclaude.sign.frontier.request");
         site.pits.add(box(-600, -48, -600, 600, FLOOR - 12, 600));
@@ -109,6 +110,16 @@ public final class Frontier {
         for (int x = b[0]; x <= b[3]; x++) for (int z = b[2]; z <= b[5]; z++) for (int y = b[1]; y <= b[4]; y++) {
             BlockState there = s.v.at(x, y, z);
             if (there.getBlock() instanceof FallingBlock && FallingBlock.isFree(s.v.at(x, y - 1, z))) s.set(x, y, z, Blocks.TERRACOTTA);
+        }
+    }
+
+    /** Nobody rides off into the glare: a wall nobody sees, well out in the white. Until the horse turns round by itself. */
+    private static void fence(Sculpt s, Land land) {
+        int far = EDGE + 18;
+        for (int a = -far; a <= far; a++) for (int[] at : new int[][] {{a, -far}, {a, far}, {-far, a}, {far, a}}) {
+            int top = land.top(at[0], at[1]);
+            if (top == Land.NONE || top > FLOOR + 20) continue;
+            for (int y = top + 1; y <= top + 14; y++) if (s.v.isAir(at[0], y, at[1])) s.set(at[0], y, at[1], Blocks.BARRIER);
         }
     }
 

@@ -1,4 +1,26 @@
 {
   "killclaude.sign.frontier.request.ask": "cowboy town. somewhere with a view",
-  "killclaude.sign.frontier.request.reply": "One street, one station, and a view I may have overdone. Horses are tied up on your left."
+  "killclaude.sign.frontier.request.reply": "One street, one station, and a view I may have overdone. Horses are tied up on your left.",
+  "killclaude.map.frontier": "The Frontier",
+  "killclaude.map.frontier.sub": "cowboy town. somewhere with a view",
+  "killclaude.frontier.wait": "Laying out the town. A few seconds.",
+  "killclaude.frontier.busy": "Not while there is a run.",
+  "entity.killclaude.frontier_horse": "Horse",
+  "item.killclaude.ranch_carrot": "Ranch Carrot",
+  "item.killclaude.ranch_carrot.desc": "On a horse: a burst of speed. One grows back every five seconds.",
+  "killclaude.frontier.odds_on": "Odds-On",
+  "killclaude.frontier.record": "Record %s",
+  "killclaude.frontier.derby.heat.1": "Heat 1: twice round",
+  "killclaude.frontier.derby.heat.2": "Heat 2: the steeplechase",
+  "killclaude.frontier.derby.heat.3": "Heat 3: out and back",
+  "killclaude.frontier.derby.go": "GO!",
+  "killclaude.frontier.derby.hud": "%s of %s · %s · %s",
+  "killclaude.frontier.derby.ahead": "%s ahead of Odds-On",
+  "killclaude.frontier.derby.behind": "%s behind Odds-On",
+  "killclaude.frontier.derby.pulled": "Pulled along by his rocket!",
+  "killclaude.frontier.derby.won": "Heat won",
+  "killclaude.frontier.derby.won_by": "%s was home first, in %s",
+  "killclaude.frontier.derby.lost": "Odds-On wins",
+  "killclaude.frontier.derby.again": "Run it again. He is %s%% slower now.",
+  "killclaude.frontier.derby.not_home": "not home"
 }

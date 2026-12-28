@@ -28,7 +28,18 @@ final class Ranch {
     }
 
     static boolean near(int x, int z) {
-        return ring(x, z) < BEND + 12 || x > 92 && x < 120 && z > 100 && z < 124;
+        return ring(x, z) < BEND + 12 || x > 80 && x < 124 && z > 96 && z < 128 || RIDDEN.contains(net.minecraft.core.BlockPos.asLong(x, 0, z));
+    }
+
+    /** The ground the last heat is ridden over, out in the country: nothing grows on it. */
+    private static final java.util.Set<Long> RIDDEN = new java.util.HashSet<>();
+
+    static {
+        Course out = Course.outAndBack();
+        for (double s = 0; s <= out.length(); s += 0.5) {
+            double[] at = out.at(s);
+            for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) RIDDEN.add(net.minecraft.core.BlockPos.asLong((int) Math.floor(at[0]) + dx, 0, (int) Math.floor(at[1]) + dz));
+        }
     }
 
     static void build(Site site, Sculpt s) {
@@ -40,12 +51,14 @@ final class Ranch {
                 s.set(x, F, z, line ? Mix.of(Blocks.WHITE_CONCRETE) : Mesa.EARTH);
                 s.clear(x, F + 1, z, x, F + 6, z);
             } else if (r > BEND + HALF_WIDE) {
-                // The way in from town, on the west bend.
-                boolean gate = x < WEST && Math.abs(z - MID_Z) <= 2;
+                // The way in from town, on the west bend, and where the second heat comes back from the barn.
+                boolean gate = x < WEST && Math.abs(z - MID_Z) <= 2 || z > MID_Z && x >= 124 && x <= 129;
                 s.set(x, F, z, Mesa.EARTH);
                 s.set(x, F + 1, z, gate ? Sculpt.AIR : Blocks.BIRCH_FENCE.defaultBlockState());
             } else if (r > BEND - HALF_WIDE - 1) {
-                s.set(x, F + 1, z, Blocks.BIRCH_FENCE);
+                // Two ways into the infield, for the second heat.
+                boolean gap = z < MID_Z && Math.abs(x - Course.INFIELD_X) <= 3 || x < WEST && Math.abs(z - MID_Z) <= 3;
+                if (!gap) s.set(x, F + 1, z, Blocks.BIRCH_FENCE);
             } else {
                 // The infield: scrub, where the second heat's fences stand.
                 s.set(x, F, z, s.roll(x, F, z, 3) < 0.3 ? Blocks.COARSE_DIRT : Blocks.MOSS_BLOCK);
@@ -55,6 +68,15 @@ final class Ranch {
         // The posts at the line, and a banner between them.
         for (int z : new int[] {MID_Z + 24, MID_Z + 35}) s.box(LINE_X, F + 1, z, LINE_X, F + 7, z, Blocks.STRIPPED_BIRCH_LOG);
         for (int z = MID_Z + 24; z <= MID_Z + 35; z++) s.set(LINE_X, F + 7, z, (z & 1) == 0 ? Blocks.WHITE_WOOL : Blocks.RED_WOOL);
+        // The steeplechase's fences, each wider than anybody would go round, and its water.
+        for (int[] fence : Course.FENCES) for (int k = -7; k <= 7; k++) {
+            int x = fence[0] + (fence[2] == 1 ? k : 0), z = fence[1] + (fence[2] == 1 ? 0 : k);
+            if (ring(x + 0.5, z + 0.5) < BEND - HALF_WIDE - 1) s.set(x, F + 1, z, Math.abs(k) == 7 ? Blocks.STRIPPED_BIRCH_LOG.defaultBlockState() : Blocks.SPRUCE_FENCE.defaultBlockState());
+        }
+        for (int x = Course.WATER_X - 1; x <= Course.WATER_X + 1; x++) for (int z = MID_Z - 7; z <= MID_Z + 7; z++) {
+            s.set(x, F, z, Blocks.WATER);
+            s.set(x, F - 1, z, Blocks.TERRACOTTA);
+        }
         stand(s);
         barn(s);
     }
@@ -95,10 +117,10 @@ final class Ranch {
         s.box(x0 + 1, F + 5, z0 + 1, x0 + 7, F + 5, z1 - 1, Blocks.SPRUCE_PLANKS);
         for (int z = z0 + 2; z < z1 - 1; z += 2) s.set(x0 + 3, F + 6, z, Blocks.HAY_BLOCK);
         // A paddock beside it.
-        for (int x = x1 + 2; x <= x1 + 14; x++) for (int z = z0; z <= z1; z++) {
-            boolean rim = x == x1 + 2 || x == x1 + 14 || z == z0 || z == z1;
-            if (rim && !(x == x1 + 2 && z == 110)) s.set(x, F + 1, z, Blocks.SPRUCE_FENCE);
+        for (int x = 98; x <= 110; x++) for (int z = 119; z <= 124; z++) {
+            boolean rim = x == 98 || x == 110 || z == 119 || z == 124;
+            if (rim && !(x == 104 && z == 119)) s.set(x, F + 1, z, Blocks.SPRUCE_FENCE);
         }
-        s.set(x1 + 2, F + 1, 110, Blocks.SPRUCE_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.EAST));
+        s.set(104, F + 1, 119, Blocks.SPRUCE_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH));
     }
 }

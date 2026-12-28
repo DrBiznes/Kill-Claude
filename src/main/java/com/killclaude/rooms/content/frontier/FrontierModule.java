@@ -1,0 +1,34 @@
+package com.killclaude.rooms.content.frontier;
+
+import com.killclaude.KillClaude;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.Item;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Single entry point for The Frontier's wiring, called once from {@link com.killclaude.KillClaude}. */
+public final class FrontierModule {
+    private FrontierModule() {}
+
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, KillClaude.MODID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(KillClaude.MODID);
+
+    /** Not saved: whoever needs one makes it. Minecraft's horse in size and seat, so that our own model can take its place. */
+    public static final DeferredHolder<EntityType<?>, EntityType<FrontierHorse>> HORSE = ENTITIES.register("frontier_horse",
+            () -> EntityType.Builder.<FrontierHorse>of(FrontierHorse::new, MobCategory.MISC).sized(1.3964844f, 1.6f).eyeHeight(1.52f).passengerAttachments(1.44375f)
+                    .clientTrackingRange(12).noSave().build("frontier_horse"));
+
+    public static final DeferredItem<RanchCarrotItem> CARROT = ITEMS.register("ranch_carrot", () -> new RanchCarrotItem(new Item.Properties().stacksTo(RanchCarrotItem.MOST)));
+
+    public static void init(IEventBus modBus) {
+        ENTITIES.register(modBus);
+        ITEMS.register(modBus);
+        modBus.addListener((EntityAttributeCreationEvent event) -> event.put(HORSE.get(), FrontierHorse.attributes().build()));
+        FrontierWalk.init();
+    }
+}

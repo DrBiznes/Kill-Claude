@@ -248,6 +248,12 @@ public final class PlaygroundSelfTest {
             Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
             Map.entry("sandbox", SandboxScript::walk),
+            // The Frontier: its land in pictures, a horse under real keys, and The Derby ridden. One heat by itself: frontier_heat_<n>.
+            Map.entry("frontier", FrontierScript::all),
+            Map.entry("frontier_land", FrontierScript::land),
+            Map.entry("frontier_heat_1", b -> FrontierScript.heat(b, 1)),
+            Map.entry("frontier_heat_2", b -> FrontierScript.heat(b, 2)),
+            Map.entry("frontier_heat_3", b -> FrontierScript.heat(b, 3)),
             // Every branch and boss button of every world, there and back. One world by itself: world_<id>.
             Map.entry("worlds", b -> com.killclaude.layout.Layers.ALL.forEach(layer -> WorldsScript.world(b, layer))),
             Map.entry("worlds_on", b -> com.killclaude.layout.Layers.ALL.forEach(layer -> WorldsScript.on(b, layer))),
@@ -468,7 +474,7 @@ public final class PlaygroundSelfTest {
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
-    /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump, u for a right click and f for a left one, held, r for a right click as the mouse gives it. Pressed once: 1, k (the use key), v (our view), 5 (F5) and J (jump). */
+    /** The movement keys a script holds down for the real client: any of w, a, s, d, g for sprint, j for jump, u for a right click and f for a left one, held, r for a right click as the mouse gives it. Pressed once: 1, k (the use key), v (our view), 5 (F5) and J (jump). */
     public static volatile String walk = "";
     /** What the client looks through: "shoulder", "film" or Minecraft's camera type. */
     public static volatile String viewNow = "";

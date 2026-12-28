@@ -1,0 +1,140 @@
+package com.killclaude.dev;
+
+import static com.killclaude.dev.PlaygroundSelfTest.check;
+import static com.killclaude.dev.PlaygroundSelfTest.press;
+import static com.killclaude.dev.PlaygroundSelfTest.then;
+import static com.killclaude.dev.PlaygroundSelfTest.view;
+
+import com.killclaude.KillClaude;
+import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.rooms.content.frontier.Course;
+import com.killclaude.rooms.content.frontier.Derby;
+import com.killclaude.rooms.content.frontier.Frontier;
+import com.killclaude.rooms.content.frontier.FrontierHorse;
+import com.killclaude.rooms.content.frontier.FrontierWalk;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The Frontier with a real client, for {@link PlaygroundSelfTest}: pictures of its land, a horse ridden with the real keys, and
+ * The Derby's heats ridden against Odds-On. The robot looks where the course goes and holds forward and sprint, as a player would.
+ */
+final class FrontierScript {
+    private FrontierScript() {}
+
+    private static Vec3 at(ServerPlayer player) {
+        return FrontierWalk.local(player.position());
+    }
+
+    private static void look(ServerPlayer player, double x, double y, double z, float yaw, float pitch) {
+        Vec3 to = FrontierWalk.world(x, y, z);
+        player.stopRiding();
+        player.teleportTo(player.serverLevel(), to.x, to.y, to.z, Set.of(), yaw, pitch);
+    }
+
+    private static void arrive(Map<String, PlacedButton> buttons, String visit) {
+        BlockPos board = buttons.get("frontier/" + visit).buttonPos();
+        view(120, board.getX() + 0.5, board.getY() + 6, board.getZ() + 0.5, 0, 40, true);
+        press(buttons, "frontier/" + visit, 5);
+        // Sculpted and put up on the way: a slow machine needs a while.
+        then(500, p -> {});
+        then(5, p -> check("in The Frontier", FrontierWalk.walks(p), "at " + at(p)));
+    }
+
+    static void all(Map<String, PlacedButton> buttons) {
+        land(buttons);
+        for (int heat = 1; heat <= 3; heat++) race(heat);
+    }
+
+    /** Pictures from eye height, then a ride up Main Street: a trot, a gallop, a carrot. */
+    static void land(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "in");
+        then(60, p -> {});
+        double[][] views = {{0.5, 65, 172.5, 180, -8}, {0.5, 65, 172.5, 148, -12}, {0.5, 65, 120, 180, -5}, {0.5, 67, 34, 180, -14}, {20, 67, 6, 90, -10}, {-80, 65, -24, 110, -30},
+                {-58, 65, 44, 100, -5}, {30, 67, -60, 170, -30}, {20, 67, -96, 180, -25}, {31, 67, -174, -140, -20}, {-152, 98, -20, -100, 8}, {76, 70, 62, -90, 5}, {138, 66, 100, 180, 0},
+                {90, 65, 168, -90, -8}, {104, 65, 120, -40, -25}, {150, 65, -30, -45, -35}, {-40, 70, 16, 105, 0}, {9, 65, 88, -90, -5}};
+        for (double[] v : views) then(50, p -> look(p, v[0], v[1], v[2], (float) v[3], (float) v[4]));
+        double[] from = new double[1];
+        then(60, p -> {
+            look(p, 0.5, 65, 160.5, 180, 0);
+            FrontierHorse horse = FrontierWalk.horse(p.serverLevel(), p);
+            Vec3 to = FrontierWalk.world(0.5, 65, 160.5);
+            horse.moveTo(to.x, to.y, to.z, 180, 0);
+            p.startRiding(horse, true);
+        });
+        then(30, p -> {
+            check("on the horse", p.getVehicle() instanceof FrontierHorse, "riding " + p.getVehicle());
+            from[0] = at(p).z;
+            PlaygroundSelfTest.walk = "w";
+        });
+        then(40, p -> {
+            double trot = (from[0] - at(p).z) / 1.5;
+            check("a trot is quicker than feet", trot > 6.5 && trot < 10, trot + " blocks a second");
+            from[0] = at(p).z;
+            PlaygroundSelfTest.walk = "wg";
+        });
+        then(40, p -> {
+            double gallop = (from[0] - at(p).z) / 2;
+            check("the sprint key is a gallop", gallop > 10.5 && gallop < 13.5, gallop + " blocks a second");
+            from[0] = at(p).z;
+            PlaygroundSelfTest.walk = "wgr";
+        });
+        then(40, p -> {
+            double burst = (from[0] - at(p).z) / 2;
+            check("a carrot is a burst", burst > 13.5 && p.getVehicle() instanceof FrontierHorse, burst + " blocks a second");
+            PlaygroundSelfTest.walk = "";
+        });
+        then(20, p -> {});
+    }
+
+    static void heat(Map<String, PlacedButton> buttons, int heat) {
+        arrive(buttons, "ranch");
+        race(heat);
+    }
+
+    /** One heat, ridden by looking nine blocks up the line and holding forward and sprint. A carrot whenever there is one. */
+    private static void race(int heat) {
+        then(40, p -> Derby.start(p.serverLevel(), heat, FrontierWalk.walkers(p.server)));
+        then(10, p -> check("heat " + heat + " counts down", Derby.phase() == Derby.Phase.COUNT && p.getVehicle() instanceof FrontierHorse, Derby.phase() + ", riding " + p.getVehicle()));
+        int most = 20 * 150;
+        boolean[] over = new boolean[1];
+        for (int tick = 0; tick < most; tick += 2) {
+            int now = tick;
+            then(2, p -> {
+                if (over[0]) return;
+                if (Derby.phase() == Derby.Phase.OVER || Derby.phase() == Derby.Phase.IDLE) {
+                    over[0] = true;
+                    PlaygroundSelfTest.walk = "";
+                    check("heat " + heat + " was ridden to the end", Derby.home(p) >= 0 || Derby.phase() == Derby.Phase.IDLE, "home after " + Derby.home(p) / 20.0 + " s, Odds-On after " + Derby.rivalHome() / 20.0 + " s");
+                    KillClaude.LOGGER.info("[selftest] heat {}: the robot {} Odds-On", heat, Derby.lastWon() ? "beat" : "lost to");
+                    return;
+                }
+                Course course = Derby.course();
+                double along = Derby.along(p);
+                double[] ahead = course.at(along + 9);
+                Vec3 to = FrontierWalk.world(ahead[0], 0, ahead[1]);
+                p.connection.send(new ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor.EYES, to.x, p.getEyeY(), to.z));
+                // A fence: hold the jump from eleven blocks out and let go at four.
+                boolean jump = false;
+                for (int[] fence : Course.FENCES) {
+                    for (double d = 4; d <= 11 && !jump; d += 0.5) {
+                        double[] there = course.at(along + d);
+                        jump = fence[2] == 1 ? Math.abs(there[1] - fence[1] - 0.5) < 0.6 && Math.abs(there[0] - fence[0]) < 7 : Math.abs(there[0] - fence[0] - 0.5) < 0.6 && Math.abs(there[1] - fence[1]) < 7;
+                    }
+                }
+                PlaygroundSelfTest.walk = Derby.phase() == Derby.Phase.RUN ? "wg" + (jump ? "j" : "") + (now % 60 < 4 ? "r" : "") : "";
+                if (now % 100 == 0) KillClaude.LOGGER.info("[selftest] heat {}: {} of {} blocks, Odds-On {}, at {}", heat, Math.round(along), Math.round(course.length()), Math.round(Derby.rivalAlong()), at(p));
+            });
+        }
+        then(5, p -> {
+            PlaygroundSelfTest.walk = "";
+            check("heat " + heat + " ended", over[0], Derby.phase().toString());
+        });
+        then(120, p -> {});
+    }
+}
