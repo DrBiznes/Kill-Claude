@@ -1,6 +1,7 @@
 package com.killclaude.combat.gun;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.gun.shot.ShotModule;
 import net.minecraft.core.component.DataComponentType;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +31,7 @@ public final class GunModule {
     public static void init(IEventBus modBus) {
         COMPONENTS.register(modBus);
         OwnGuns.init(modBus);
+        ShotModule.init(modBus);
         OwnModifiers.init(modBus, NeoForge.EVENT_BUS);
         ArtificeBridge.register(NeoForge.EVENT_BUS);
     }

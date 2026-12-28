@@ -67,6 +67,9 @@ public final class Facts {
         WEAPONS.put("random_seed", "automatic rifle, every shot does random damage");
         WEAPONS.put("edge_network", "scoped rifle, stronger the farther away");
         WEAPONS.put("stream_of_consciousness", "fast stream of bullets with lightning, kills refill it");
+        WEAPONS.put("duck_launcher", "launcher, rubber ducks that bounce twice and burst among a group");
+        WEAPONS.put("popup_blocker", "automatic, windows stick to an enemy and the fifth closes them all with a bang");
+        WEAPONS.put("not_found", "pistol whose bullets vanish and turn up behind the nearest enemy, even through walls");
         WEAPONS.put("blade", "a sword");
         WEAPONS.put("pointer", "a long spear, hits everyone in a line, can charge through a row");
         WEAPONS.put("tab_shift", "two quick swords, very close, can spin through a crowd");

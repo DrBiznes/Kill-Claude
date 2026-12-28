@@ -76,6 +76,10 @@ public final class GunBuilds {
     private static final ResourceLocation PUNCTUATION = own("punctuation");
     private static final ResourceLocation BANK = own("bank");
     private static final ResourceLocation LONG_CONTEXT = own("long_context");
+    // What our own guns shoot.
+    private static final ResourceLocation RUBBER_DUCKS = own("rubber_ducks");
+    private static final ResourceLocation WINDOWS = own("windows");
+    private static final ResourceLocation LOST = own("lost");
 
     private static ResourceLocation own(String name) {
         return KcIds.id(name + "_modifier");
@@ -104,6 +108,11 @@ public final class GunBuilds {
         pool("full_stop", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.CRIT), arquebus, PUNCTUATION, STEEL_CORE);
         pool("edge_case", Tier.LEGENDARY, BuildTag.of(BuildTag.AREA, BuildTag.RAPID), revolver, BANK, TRICK_BULLET, TRICK_BULLET, VOLTAIC, HAIR_TRIGGER);
         pool("long_context", Tier.LEGENDARY, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), musket, LONG_CONTEXT, SCOPE);
+
+        // Our own guns with shots of our own (arsenal §2c).
+        pool("duck_launcher", Tier.COMMON, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), GunTuning.DUCK_LAUNCHER, RUBBER_DUCKS);
+        pool("popup_blocker", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), GunTuning.POPUP_BLOCKER, WINDOWS);
+        pool("not_found", Tier.LEGENDARY, BuildTag.of(BuildTag.HEAVY), GunTuning.NOT_FOUND, LOST);
 
         // Iron's Arms' own modifiers and ours, put together. First Token and Stop Sequence never go on a one-shot frame, where
         // every shot would be the first and the last.

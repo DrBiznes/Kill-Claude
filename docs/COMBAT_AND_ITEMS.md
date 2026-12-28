@@ -156,8 +156,8 @@ We ship none of its files. Players install it, and we only reference its registr
   combat zone and for our builds everywhere. Builds are baked into the gun's own modifier container,
   the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
-**The pool: all 41 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
-(Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). The other 35 are a frame with one to five locked modifiers:
+**The pool: all 44 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
+(Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Three shoot something of our own: Rubber Duck Launcher (Common), Pop-Up Blocker (Uncommon), 404 (Legendary). The other 35 are a frame with one to five locked modifiers:
 the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Pointer, Tab and Shift, Legacy Code, Reply All, the magic pool and the Hard Reset grenade.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
@@ -194,12 +194,13 @@ our name and lore. Only guns we register ourselves need our own art.
 |---|---|---|---|
 | **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API. **Built 2026-12-25**, model redone 2026-12-27 |
 | **Hot Take** | Common | Iron's Arms SEMI | Shotgun, 6 pellets. Point-blank pellets ignite |
-| **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces |
+| **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces. **Built 2026-12-28** |
+| **Pop-Up Blocker** | Uncommon | Iron's Arms AUTO | Windows that stick to an enemy; the fifth closes them all with a bang. **Built 2026-12-28** |
 | **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
 | **Kernel Panic** | Rare | Iron's Arms SEMI | Grenade that explodes twice (Echo) |
 | **Stochastic Parrot** | Rare | Iron's Arms AUTO | Each shot copies a random other gun you carry |
 | **Prompt Injector** | Rare | Iron's Arms SEMI | Dart. The tagged enemy fights for you for 4 s (not Guardians) |
-| **404** | Legendary | Iron's Arms SEMI | Bullets vanish, then reappear right behind the nearest enemy |
+| **404** | Legendary | Iron's Arms SEMI | Bullets vanish, then reappear right behind the nearest enemy. **Built 2026-12-28** |
 | **Long Context** | Legendary | Musket build | One huge shot through everything in line, stronger for each enemy. **Built 2026-12-27** |
 | **Beam Search** | Uncommon | *own code* (beam) | Beam that forks into 3 weaker beams on first hit (Shock) |
 
