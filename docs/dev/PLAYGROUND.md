@@ -353,6 +353,8 @@ crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS
 
 **First lot only.** `KC_SELFTEST_ONLY='firstlot'` uses Force Push, Attention Head, the Ensemble and Backprop on real enemies, from your eyes and from outside. 30 seconds.
 
+**Reply All only.** `KC_SELFTEST_ONLY='reply_all'` swings it in front of five Spinners that shoot, out of its own reach, and checks that they are hurt. 20 seconds.
+
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS board, checks the results and rides the
 Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
 at speed and takes five screenshots a second, for looking at the marks and the model.

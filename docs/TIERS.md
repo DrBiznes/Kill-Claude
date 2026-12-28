@@ -202,7 +202,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
 | Guns | **Token Stream**, Hot Take, Rubber Duck Launcher | **Hot Path**, Cold Start, Beam Search | **Breaking Change**, **Full Stop**, Kernel Panic, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, 404 |
-| Melee, thrown | **Blade**, **Chakram** (was Uncommon), Gauntlets | Hammer | **Force Push** | |
+| Melee, thrown | **Blade**, **Chakram** (was Uncommon), Gauntlets | Hammer | **Force Push** | **Reply All** |
 | Wands | **Spark Wand** | **Ember Wand**, **Frost Wand**, *Echo Wand* | *Static Wand* | |
 | Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |
 | Summoner | *Tagging Whip* | *Wolf Whistle* | | |
@@ -241,7 +241,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
 
-**Gaps** the next items should fill, in this order: a Legendary melee weapon, more Common passives, and what COMBAT §3a lists as missing from the builds.
+**Gaps** the next items should fill, in this order: more Common passives, and what COMBAT §3a lists as missing from the builds.
 
 ## 6a. Whom an item suits
 
@@ -253,10 +253,10 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 | Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload, Ensemble |
 | Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache, Hot Reload, Ensemble |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
-| Melee | Blades and thrown weapons | Blade, Chakram, Force Push | Low Latency, Backprop, Backoff Anklet |
-| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook |
+| Melee | Blades and thrown weapons | Blade, Chakram, Force Push, Reply All | Low Latency, Backprop, Backoff Anklet |
+| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Reply All, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook |
 | Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand, Force Push | Zero-Shot, Attention Head |
-| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Reply All, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process |
 | Crit | Better with crits | Full Stop | Zero-Shot, High Confidence, Positive Feedback, Segfault, Lucky Seed |
 | Chance | Goes off by chance: better with many hits, and with luck |  | Lucky Seed, Memory Leak, High Confidence, Chain of Thought, Webhook, Orphan Process, Retry |
 | Effect | Leaves something on enemies, or makes use of it |  | Memory Leak, Burn Rate, Bug Report, Segfault, Stack Trace |

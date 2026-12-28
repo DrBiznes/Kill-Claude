@@ -278,6 +278,7 @@ class is one item class plus a stats record, a tier is a new item with its own s
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
 | **Chakram** | Thrown | A weapon class (tiers to come); this is the base tier. Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each, steering at an enemy ahead of each bounce) and cuts every enemy it passes, out and back. It always returns and is caught on its own (short recovery); LMB as it flashes on the way back is a **Perfect catch**: thrown again at once. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
 | **Force Push** | Melee | Rare, built 2026-12-27. A ram that shoves everything in front. Light enemies fly, and crash damage into walls and each other is where the damage is; heavy ones take it at once. RMB held and let go: `--force`, farther and harder (arsenal §4a) |
+| **Reply All** | Melee | Legendary, built 2026-12-28 on a stand-in model. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round (arsenal §4b) |
 | **Hard Reset / Rate Limiter** | Grenades | One to kill a crowd, one to hold it: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4). With the Scroll of Interrupt they are **all the consumables there are** |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
 | **Hammer** | Melee | Slow; slam sends a shockwave along the ground |
@@ -588,6 +589,7 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | Blade: a swing, the spin, the rising slash | 4, 7, 5 |
 | Chakram | 3 a bounce |
 | Force Push | 14, more when charged |
+| Reply All: a swing, all the way round | 4, 7 |
 | Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
 | Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
 | Ice wave | 2 a row; a crate in its way is thrown |
@@ -783,7 +785,7 @@ together, and four are a way to play. So every new item has to answer "what does
 | **Burnout** (kills that go on) | Burn Rate | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, Warm Cache | Ember Wand, Hot Path, Breaking Change | A Common that starts it |
 | **Sniper** (few, big hits) | Zero-Shot, Attention Head | Fine-Tune, Webhook | Overfit, Last Token (not built) | Full Stop, Long Context | Both payoffs |
 | **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change, Force Push | |
-| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace | Blade, Force Push | A blow when you are low |
+| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace | Blade, Force Push, Reply All | A blow when you are low |
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 | **Orchestra** | Ensemble | Low Latency, every weapon you find | All procs, from every weapon at once | Four guns and wands | |
 
