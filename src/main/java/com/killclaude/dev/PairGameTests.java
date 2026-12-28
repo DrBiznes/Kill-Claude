@@ -55,7 +55,7 @@ public final class PairGameTests {
         if (counting) return;
         counting = true;
         Combat.api().registerTrigger(CombatApi.TriggerType.ON_HIT, ctx -> {
-            if (ctx.damage() != null && ctx.damage().source.equals(Passive.BROADCAST_STORM.source)) STRIKES.merge(ctx.other(), 1, Integer::sum);
+            if (ctx.damage() != null && ctx.damage().sourceId.equals(Passive.BROADCAST_STORM.source)) STRIKES.merge(ctx.other(), 1, Integer::sum);
         });
     }
 
