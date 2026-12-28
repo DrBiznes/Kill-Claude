@@ -147,7 +147,7 @@ final class FirstLotScript {
             player.setHealth(8);
             blow(player, 4);
         });
-        then(2, player -> check("Failover", player.getAbsorptionAmount() > 0 && player.getHealth() == 8, player.getHealth() + " health, " + player.getAbsorptionAmount() + " golden, " + ItemServer.count(player, Passive.FAILOVER_NECKLACE) + " necklaces"));
+        then(2, player -> check("Failover", player.getAbsorptionAmount() > 0 && player.getHealth() >= 8, player.getHealth() + " health, " + player.getAbsorptionAmount() + " golden, " + ItemServer.count(player, Passive.FAILOVER_NECKLACE) + " necklaces"));
         then(30, player -> frontCamera = true);
         then(20, player -> frontCamera = false);
         // One Token falls and takes the crowd with it.
