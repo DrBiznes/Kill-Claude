@@ -55,9 +55,9 @@ def piano():
      *[Bone(f'flame_{n}',f'arm_{n}',(35.5*s,62,-16),[Cube((35.5*s-1.5,62,-17.5),(3,4,3),'fire'),Cube((35.5*s-.5,66,-16.5),(1,2,1),'fire')]) for n,s in(('left',-1),('right',1))],
      *[Bone(f'pedal_{n}','body',(x,5,-4),[Cube((x-1.5,3.6,-12),(3,2,9),'gilt')]) for n,x in(('left',-6),('middle',0),('right',6))],
      # Every note it plays leaves through this.
-     Bone('box_1','body',(43,8,4),[Cube((35,6,-6),(18,46,20),'plate',{**PANEL,'north':cones}),Cube((34,51.6,-7),(20,4,22),'steel',STEEL),Cube((34,4,-7),(20,4,22),'steel',STEEL),Cube((38,55,-2),(12,7,10),'plate',{**P,'north':lambda im:lamp(im,6,3)})]),
-     Bone('box_2','body',(0,24,0),[Cube((-34,20,-4),(68,5,1),'steel',STEEL),Cube((-34,20,14),(68,5,1),'steel',STEEL),*[Cube((X(s,32.4,2),19.8,-4.6),(2,5,20),'steel',STEEL) for s in(-1,1)],Cube((-6,17,-7),(12,10,4),'plate',{**P,'north':lambda im:lamp(im,6,2)})]),
-     Bone('box_3','body',(30,70,8),[Cube((24,69.5,9),(3,14,3),'coal'),Cube((26.4,81,9.4),(18,3,2),'coal'),Cube((42,60,9.6),(3,22,2),'coal'),Cube((20,72,6),(10,7,8),'plate',{**P,'north':lambda im:lamp(im,4,2)})])]
+     Bone('box_1','body',(46,8,4),[Cube((38,6,-6),(18,46,20),'plate',{**PANEL,'north':cones}),Cube((37,51.6,-7),(20,4,22),'steel',STEEL),Cube((37,4,-7),(20,4,22),'steel',STEEL),Cube((41,55,-2),(12,7,10),'plate',{**P,'north':lambda im:lamp(im,6,3)})]),
+     Bone('box_2','body',(0,24,0),[Cube((-34,20,-4),(72,5,1),'steel',STEEL),Cube((-34,20,14),(72,5,1),'steel',STEEL),*[Cube((X(s,32.4,2),19.8,-4.6),(2,5,20),'steel',STEEL) for s in(-1,1)],Cube((-6,17,-7),(12,10,4),'plate',{**P,'north':lambda im:lamp(im,6,2)})]),
+     Bone('box_3','body',(30,70,8),[Cube((24,69.5,9),(3,14,3),'coal'),Cube((26.4,81,9.4),(20,3,2),'coal'),Cube((44,60,9.6),(3,22,2),'coal'),Cube((20,72,6),(10,7,8),'plate',{**P,'north':lambda im:lamp(im,4,2)})])]
     return out
 KEYS=[f'key_{i}' for i in range(1,9)]
 def keys(d=None,k=1): return {n:((-11*k if n==f'key_{d}' else 0,0,0),) for n in KEYS}
@@ -90,7 +90,7 @@ def moves():
     A('attack_note',.4,'once',[(0,up(calm(0),keys())),(.05,up(hit(4.5),keys()),Q),(.15,up(hit(4.5,.5),keys())),(.25,up(lift(4.5)),S),(.4,calm(0),S)],[('face_shout',0),('face',.3)])
     # Something heavy went in at the top.
     def daze(t): return up(body(4+1.5*sn(t),0,4*sn(t),(0,-1.5,2)),keys(),{n:((-9*max(0,sn(t+i/8)),0,0),) for i,n in enumerate(KEYS)},arms_(-50+8*sn(t),-50-8*sn(t),20),flames(.4+.1*sn(3*t)),lids(112+5*sn(2*t)),paper(8*sn(t),True,20*sn(t)),pedals(20,0,20),{'box_1':((0,0,-6-3*sn(t)),(1,0,0),ON)})
-    A('yanked',.6,'hold',[(0,lift(4)),(.05,up(body(-3,0,0,(0,-5,0),(1.08,.86,1.06)),lids(-3),paper(0),arms_(60),{n:((14,0,0),) for n in KEYS}),IN),(.15,up(body(4,0,5,(0,4,2),(.95,1.08,.97)),lids(150),paper(-50,True,300),arms_(110,o=30),{n:((-13 if i%2 else 10,0,0),) for i,n in enumerate(KEYS)},flames(2)),OUT),(.35,up(daze(0),body(6,0,-4,(0,-2,2),(1.03,.96,1)),paper(20,True,100)),IN),(.6,daze(0),S)],[('face_wide',0),('face_dizzy',.3)])
+    A('yanked',.6,'hold',[(0,lift(4)),(.05,up(body(-3,0,0,(0,-5,0),(1.08,.86,1.06)),lids(-3),paper(0),arms_(60),{n:((14,0,0),) for n in KEYS}),IN),(.15,up(body(4,0,5,(0,4,2),(.95,1.08,.97)),lids(150),paper(-50,True,300),arms_(80,o=30),{n:((-13 if i%2 else 10,0,0),) for i,n in enumerate(KEYS)},flames(2)),OUT),(.35,up(daze(0),body(6,0,-4,(0,-2,2),(1.03,.96,1)),paper(20,True,100)),IN),(.6,daze(0),S)],[('face_wide',0),('face_dizzy',.3)])
     A('stunned',2,'loop',[(round(.1*i,2),daze(i/20)) for i in range(21)],[('face_dizzy',0)])
     # A new roll. Lids shut, and it straightens up.
     A('recover',.8,'once',[(0,daze(0)),(.25,up(body(6,0,0,(0,1,2)),lids(120),paper(-20,True,-200),arms_(60)),S),(.3,up(body(6),lids(120),paper(-10,False,-260),arms_(60))),(.45,up(body(-4,0,0,(0,-1.5,-1)),lids(-2),paper(6,False,-360),arms_(-10)),IN),(.8,up(calm(0),paper(0,roll=-360)),S)],[('face_squint',0),('face_mad',.4),('face',.7)])
@@ -108,4 +108,4 @@ def moves():
     M.out['hurt']=HURT
     A('death',.6,'hold',[(0,root()),(.1,root(sc=(1.08,)*3),Q),(.6,root(sc=OFF),IN)],[('face_dizzy',0)])
     return M.out
-if __name__=='__main__': b=whole(piano()); deliver_shared('player_piano',b,plant(b,moves(),skip=('box_1','box_2','box_3')),[6,6.5,3],(512,256),lit=(MAT['fire'][0],MAT['fire'][1],MAT['fire'][3]))
+if __name__=='__main__': b=whole(piano()); deliver_shared('player_piano',b,plant(b,moves(),skip=('box_1','box_2','box_3'),leave=('death','hurt')),[6,6.5,3],(512,256),lit=(MAT['fire'][0],MAT['fire'][1],MAT['fire'][3]))

@@ -75,13 +75,13 @@ def moves(name):
         a=-360*q; r=math.radians(a); c=6.6; ry,rz=c-c*math.cos(r)+.7*abs(sn(q*2)),-c*math.sin(r)
         dy,dz=12.6+1.2*abs(sn(q*2))-ry,-rz; ty,tz=dy*math.cos(-r)-dz*math.sin(-r),dy*math.sin(-r)+dz*math.cos(-r)
         g={k:v for k,v in END.items() if k!='body'}; g['body']=END['body']; low=END['body'][1][1]
-        return up(g,gone,{'root':((round(a,1),0,0),(0,round(ry,2),round(rz,2))),'hat':((round(-a,1),0,0),(0,round(ty-15.4-low+1-(0),2),round(tz,2)))})
+        return up(g,gone,{'root':((round(a,1),0,0),(0,round(ry,2),round(rz,2))),'hat':((round(-a,1),0,0),(0,round(ty-15.4-low+1-(0),2),round(tz,2))),'apron':(None,None,OFF)})
     A('roll',.8,'loop',[(round(.05*i,2),ro(i/16)) for i in range(17)])
     # Looks at the star, breathes on it, rubs it.
     rub_=lambda s,b=0:up(bd((-6-b,-10,0)),t(0,0,0),arm('left',72,-8,-18),arm('right',74+6*s,-10+10*s,-26),{'hold_star':((-60,0,0),),'hold_rag':((-60,0,0),)})
     A('polish',2,'loop',[(0,rub_(0))]+[(round(.15*i,2),rub_((-1)**i),S) for i in range(1,9)]+[(1.5,rub_(0,10),S),(1.75,rub_(0,10)),(2,rub_(0),S)])
     # How tall are you? How wide?
-    A('measure',3,'loop',[(0,up(bd((4,0,0)),t(),arm('left',0,9),arm('right',150,6),{'hold_tape':((-150,0,0),)})),(.6,up(bd((6,0,-3)),t(1),arm('left',0,9),arm('right',160,6),{'hold_tape':((-160,0,0),)}),S),(1,up(bd((6,0,-3)),t(),arm('left',0,9),arm('right',160,6),{'hold_tape':((-160,0,0),)})),(1.5,up(bd((0,0,4)),t(0,-4),arm('left',88,40),arm('right',88,40),{'hold_tape':((-88,0,90),)}),S),(2,up(bd((0,0,-4)),t(0,4),arm('left',88,44),arm('right',88,44),{'hold_tape':((-88,0,90),)}),S),(2.4,up(bd((-10,0,0)),t(.6),arm('left',10,9),arm('right',20,9),{'hold_tape':((-20,0,0),)}),S),(3,up(bd((4,0,0)),t(),arm('left',0,9),arm('right',150,6),{'hold_tape':((-150,0,0),)}),S)])
+    A('measure',3,'loop',[(0,up(bd((4,0,0)),t(),arm('left',0,9),arm('right',150,6),{'hold_tape':((-150,0,0),)})),(.6,up(bd((6,0,-3)),t(1),arm('left',0,9),arm('right',160,6),{'hold_tape':((-160,0,0),)}),S),(1,up(bd((6,0,-3)),t(),arm('left',0,9),arm('right',160,6),{'hold_tape':((-160,0,0),)})),(1.5,up(bd((0,0,4)),t(0,-4),arm('left',88,40),arm('right',88,40),{'hold_tape':((-88,0,90),)}),S),(2,up(bd((0,0,-4)),t(0,4),arm('left',88,44),arm('right',88,44),{'hold_tape':((-88,0,90),)}),S),(2.4,up(bd((-10,0,0)),t(.6),arm('left',10,9),arm('right',70,9),{'hold_tape':((-70,0,0),)}),S),(3,up(bd((4,0,0)),t(),arm('left',0,9),arm('right',150,6),{'hold_tape':((-150,0,0),)}),S)])
     book=lambda y=0,w=0,x=-6:up(bd((x,y,0)),t(0,0),arm('left',66,-12,-16),arm('right',62,-14+w,-26),{'hold_book':((-38,0,0),),'hold_pencil':((-40,0,14),)})
     A('read',3,'loop',[(0,book(-6)),(1.1,book(6)),(1.25,book(-6,0,-8),S),(2.3,book(6,0,-8)),(2.45,book(0,0,6),S),(2.8,book(0,0,6)),(3,book(-6),S)])
     A('write',3,'loop',[(round(.1*i,2),book(-4+4*(i%20)/20,4*(-1)**i+6*(i%20)/20)) for i in range(20)]+[(2.1,book(8,0,8),S),(2.8,book(8,0,9)),(3,book(-4,4),S)])

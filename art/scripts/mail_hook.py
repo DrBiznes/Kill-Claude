@@ -8,7 +8,7 @@ Bolted on: box_1 the claw (`finger_1` to `finger_3`), box_2 its motor on the sho
 from express import *
 tones('canvas','CDB88E','E6D5B0','A08C64','D9C69E','A08C64')
 tones('navy','2F4668','4C688F','1E2F49','3C567C','1E2F49')
-PY,PZ=60,17; L1,L2=46,38   # shoulder, and how long its two bones are
+PY,PZ=60,24; L1,L2=46,38   # shoulder, and how long its two bones are
 def envelope(im):
     pl('crimson')['north'](im); W,H=im.size; a,b=W//2-8,H//2-5; D=ImageDraw.Draw(im); D.rectangle((a,b,a+15,b+10),fill=PALE,outline=MAT['gilt'][0]); D.line((a+1,b+1,a+7,b+6),fill=MAT['gilt'][2]); D.line((a+14,b+1,a+8,b+6),fill=MAT['gilt'][2])
 def sackface(im):
@@ -20,7 +20,7 @@ def letters(im):
 def hook():
     c='crimson'; L=lined(c); s2=(-1,1); jy=PY; jz=PZ
     out=[Bone('root',None,Z),
-     Bone('body','root',(0,4,0),[Cube((-25,0,-15),(50,4,40),'smoke',pl('smoke')),Cube((-22,4,-13),(44,40,24),c,{**L,'east':envelope,'west':envelope,'up':letters}),Cube((-24,3.6,-14.6),(48,4,27),'gilt',pl('gilt')),Cube((-23,41,-14),(46,4,26),'gilt',{**pl('gilt'),'up':letters})]),
+     Bone('body','root',(0,4,0),[Cube((-25,0,-15),(50,4,48),'smoke',pl('smoke')),Cube((-22,4,-13),(44,40,24),c,{**L,'east':envelope,'west':envelope,'up':letters}),Cube((-24,3.6,-14.6),(48,4,27),'gilt',pl('gilt')),Cube((-23,41,-14),(46,4,26),'gilt',{**pl('gilt'),'up':letters})]),
      # The lid of the box: round, on hinges at the back.
      Bone('lid','body',(0,45,12),[Cube((-23,45,-14),(46,4,26),c,L),Cube((-22,49,-11),(44,3,20),c,pl(c)),Cube((-20,52,-7),(40,2,12),c,pl(c)),Cube((-7,45.4,-15.4),(14,3,2),'gilt',pl('gilt'))]),
      Bone('mail','body',(0,44,0),[Cube((x,40+i%3,z),(9,8,1),'page') for i,(x,z) in enumerate(((-17,-8),(-6,-4),(5,-9),(9,3),(-13,4)))]),
@@ -73,13 +73,13 @@ def moves():
     A('throw',.7,'once',[(0,side(0)),(.2,up(body(3,0,9),turn(OUT_+16),reach(34,14,-14),claw(-4),flag(1)),S),(.4,up(body(-3),turn(0),reach(20,-6,20),claw(40),flag(.4)),IN),(.7,calm(0),S)],[('face_mad',0),('face',.45)])
     full=lambda:sack(True)
     # A sack from a post, and it can only hold one thing.
-    def daze(t): return up(body(-2+1.5*sn(t),0,5+2.5*sn(t)),turn(58+5*sn(t)),reach(6+3*sn(t),-8+3*sn(t+.1),12*sn(t+.2)),claw(17),flag(.4+.1*sn(2*t)),lid(100+5*sn(2*t),8+1.5*sn(2*t)),full())
-    A('yanked',.7,'hold',[(0,up(low,claw(-4),sack(True,.6))),(.1,up(low,body(3,0,0),reach(20,0),claw(17),full()),OUT),(.3,up(body(7),turn(30),reach(62,40,-20),claw(17),flag(1),lid(20),full()),OUT),(.5,up(body(-5,0,8,(0,-1.5,0),(1.05,.93,1.05)),turn(58),reach(0,-16,16),claw(17),flag(.2),lid(124,12),full()),IN),(.7,daze(0),S)],[('face_glad',0),('face_wide',.2),('face_dizzy',.5)])
+    def daze(t): return up(body(-2+1.5*sn(t),0,5+2.5*sn(t)),turn(78+5*sn(t)),reach(6+3*sn(t),-8+3*sn(t+.1),12*sn(t+.2)),claw(17),flag(.4+.1*sn(2*t)),lid(44+4*sn(2*t),8+1.5*sn(2*t)),full())
+    A('yanked',.7,'hold',[(0,up(low,claw(-4),sack(True,.6))),(.1,up(low,body(3,0,0),reach(20,0),claw(17),full()),OUT),(.3,up(body(7),turn(30),reach(62,40,-20),claw(17),flag(1),lid(20),full()),OUT),(.5,up(body(-5,0,8,(0,-1.5,0),(1.05,.93,1.05)),turn(78),reach(0,-16,16),claw(17),flag(.2),lid(48,12),full()),IN),(.7,daze(0),S)],[('face_glad',0),('face_wide',.2),('face_dizzy',.5)])
     A('stunned',2,'loop',[(round(.1*i,2),daze(i/20)) for i in range(21)],[('face_dizzy',0)])
-    A('recover',.8,'once',[(0,daze(0)),(.25,up(body(4),turn(80),reach(50,40,-20),claw(17),lid(60),full()),S),(.4,up(body(-3,0,5),turn(OUT_+20),reach(30,20,40),claw(40),lid(-2),sack(True,.8)),IN),(.5,up(body(-2,0,3),turn(OUT_+10),reach(30,10,-10),claw(20),lid(0),sack())),(.8,calm(0),S)],[('face_squint',0),('face_mad',.35),('face',.7)])
+    A('recover',.8,'once',[(0,daze(0)),(.25,up(body(4),turn(80),reach(50,40,-20),claw(17),lid(36),full()),S),(.4,up(body(-3,0,5),turn(OUT_+20),reach(30,20,40),claw(40),lid(-2),sack(True,.8)),IN),(.5,up(body(-2,0,3),turn(OUT_+10),reach(30,10,-10),claw(20),lid(0),sack())),(.8,calm(0),S)],[('face_squint',0),('face_mad',.35),('face',.7)])
     strain=lambda s:up(body(2,0,1.4*s),turn(3*s),reach(48,-20,4*s),claw(20+8*s),off(4*s,2*s,5*s),flag(.5+.1*s),lid(3+3*s))
     A('strain',1,'loop',[(round(.05*i,2),strain((-1)**i)) for i in range(21)],[('face_squint',0)])
-    A('break',1.5,'once',[(0,daze(0)),*[(round(.05*n,2),up(daze(n/40),off((-1)**n*n*.9,(-1)**n*n*.7,(-1)**n*n*1.4))) for n in range(1,17)],(.95,up(body(5,0,0,(0,4,0),(.96,1.06,.96)),turn(20),reach(70,60),claw(50),off(80,70,110),lid(70,14),flag(1)),OUT),(1.1,up(body(-3,0,0,Z,(1.04,.94,1.04)),turn(0),reach(40,-30),lid(-2),flag(0),off()),IN),(1.25,up(body(2),reach(50,-26,6),lid(8)),S),(1.5,calm(0),S)],[('face_dizzy',0),('face_wide',.85),('face_mad',1.2)])
+    A('break',1.5,'once',[(0,daze(0)),*[(round(.05*n,2),up(daze(n/40),off((-1)**n*n*.9,(-1)**n*n*.7,(-1)**n*n*1.4))) for n in range(1,17)],(.95,up(body(5,0,0,(0,4,0),(.96,1.06,.96)),turn(20),reach(70,60),claw(50),off(80,70,110),lid(46,14),flag(1)),OUT),(1.1,up(body(-3,0,0,Z,(1.04,.94,1.04)),turn(0),reach(40,-30),lid(-2),flag(0),off()),IN),(1.25,up(body(2),reach(50,-26,6),lid(8)),S),(1.5,calm(0),S)],[('face_dizzy',0),('face_wide',.85),('face_mad',1.2)])
     # The old hook is still there. It takes a sack off nobody, and hands it over.
     def wave(t): return up(body(2*cs(2*t),0,5*sn(t),(0,1.6*abs(sn(t)),0)),turn(20*sn(t)),reach(64+6*sn(2*t),40+16*sn(2*t+.2),16*sn(2*t)),flag(.5+.5*sn(2*t)),lid(14+14*sn(2*t),2))
     give=lambda k=0,s=1:up(body(-4-k,0,0),turn(0),reach(8-k,-14-k,4*k),flag(1),lid(6),sack(True,s))
@@ -87,7 +87,7 @@ def moves():
     M.out['freed'][2]['turn']['rotation'][-1]=(4.4,Z)
     A('happy',2,'loop',[(round(.05*i,2),wave(i/40)) for i in range(41)],[('face_glad',0)])
     R=lambda s=ON,y=0:{'root':(Z,(0,y,0),s)}
-    fold=up(turn(180),reach(-62,-80),claw(-6),lid(0))
+    fold=up(turn(180),reach(24,-74),claw(-6),lid(0))
     A('spawn',1.6,'once',[(0,up(fold,R((.01,)*3))),(.25,up(fold,body(0,0,0,Z,(.95,1.08,.95)),R()),OUT),(.4,up(fold,body(0,0,0,Z,(1.04,.95,1.04)),R()),S),(.7,up(turn(180),reach(74,60),claw(20),flag(.6),lid(8),R()),OUT),(1.05,up(turn(10),reach(60,10,-20),claw(40),flag(1),R()),S),(1.2,up(turn(-6),reach(50,-30,10),claw(-6),flag(1),R()),IN),(1.6,up(calm(0),R()),S)],[('face_squint',0),('face_wide',.45),('face_mad',1.0),('face',1.5)])
     M.out['hurt']=HURT
     A('death',.6,'hold',[(0,root()),(.1,root(sc=(1.08,)*3),Q),(.6,root(sc=OFF),IN)],[('face_dizzy',0)])

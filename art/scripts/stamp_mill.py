@@ -39,7 +39,7 @@ def mill():
      *[Bone(f'arm_{n}','body',(43*s,88,-10),[Cube((X(s,41,3),86,-22),(3,3,14),'smoke')]) for n,s in(('left',-1),('right',1))],
      *[Bone(f'lamp_{n}',f'arm_{n}',(42.5*s,86,-20),[Cube((42.5*s-3.5,76,-23.5),(7,8,7),'gilt',{**pl('gilt'),**{k:(lambda im:im.paste(LAMP,(1,1,im.size[0]-1,im.size[1]-2))) for k in SIDES}}),Cube((42.5*s-4.5,83.5,-24.5),(9,2,9),'smoke'),Cube((42.5*s-.5,85,-20.5),(1,3,1),'smoke')]) for n,s in(('left',-1),('right',1))],
      Bone('box_1','body',(46,56,0),[Cube((43,46,-6),(6,20,12),'plate',PANEL),Cube((43,20,-5),(5,28,10),'plate',P),Cube((57,52,-4),(3,8,8),'steel',STEEL)]),
-     Bone('flywheel','box_1',(53,56,0),[Cube((50.4,31,-25),(0,50,50),'plate',{k:spokes(50) for k in('east','west')},['east','west']),Cube((55.6,31,-25),(0,50,50),'plate',{k:spokes(50) for k in('east','west')},['east','west']),
+     Bone('flywheel','box_1',(53,56,0),[Cube((50.2,31,-25),(0,50,50),'plate',{k:spokes(50) for k in('east','west')},['east','west']),Cube((55.9,31,-25),(0,50,50),'plate',{k:spokes(50) for k in('east','west')},['east','west']),
         *[Cube((50.5,y,z),(5,a,b),'plate',P) for y,z,a,b in((78,-11,3,22),(31,-11,3,22),(45,-25,22,3),(45,22,22,3))],*[Cube((50.6,y,z),(5,9,9),'plate',P) for y in(34,69) for z in(-22,13)],Cube((48,53,-3),(10,6,6),'steel',STEEL)]),
      Bone('box_2','body',(46,40,0),[Cube((48.6,8,-3.5),(2,46,2),'coal'),Cube((48.6,8,1.5),(2,46,2),'coal'),Cube((47.6,4,-6),(5,8,12),'steel',STEEL),Cube((44,66,-3),(4,18,6),'steel',STEEL)]),
      Bone('box_3','body',(-46,40,0),[Cube((-53,30,-8),(8,24,16),'plate',{**PANEL,'west':lambda im:lamp(im,8,4)}),Cube((-52,34,-10),(6,14,3),'plate',{'north':lambda im:lamp(im,4,3)}),Cube((-51,54,-2),(3,30,3),'coal'),Cube((-54,28,-9),(10,3,18),'steel',STEEL)])]
@@ -62,8 +62,8 @@ def moves():
     # One stamp, whichever: nothing else moves, so it plays beside any other animation. It hangs a little, and is down at 0.8.
     P1=Plain()
     for i,n in enumerate(STAMPS,1):
-        D=lambda y,r=0,sc=ON:{n:((0,0,r),(0,-UPY*y,0),sc)}
-        P1.add(f'drop_{i}',1,'once',[(0,D(0)),(.2,D(-.22),S),*[(round(.25+.05*j,2),D(-.24,.9*(-1)**j)) for j in range(9)],(.7,D(-.3),S),(.8,D(1),IN),(.85,D(.95,0,(1.08,.94,1.08))),(.9,D(1)),(1,D(0),S)])
+        D=lambda y,r=0,sc=ON:{n:((r,0,0),(0,-UPY*y,0),sc)}
+        P1.add(f'drop_{i}',1,'once',[(0,D(0)),(.2,D(-.22),S),*[(round(.25+.05*j,2),D(-.24,1.2*(-1)**j)) for j in range(9)],(.7,D(-.3),S),(.8,D(1),IN),(.85,D(.95,0,(1.08,.94,1.08))),(.9,D(1)),(1,D(0),S)])
         # A stick went off inside it: it jumps up and hangs crooked.
         P1.add(f'burst_{i}',1,'hold',[(0,D(1)),(.05,D(.9,0,(1.25,.85,1.25)),Q),(.15,D(-.5,9),OUT),(.35,D(-.1,-6),S),(.5,D(.05,5),S),(1,D(.05,5))])
     # With the whole body behind it: a knock for each stamp. Played at 0.8 of drop.
@@ -71,7 +71,7 @@ def moves():
     M.out['attack_stamp'][2].update({})
     gear=lambda k,s=0:up(body(3*k,0,s*k,(0,1*k,0)),stamps(-.2*k),lamps(20*k+8*s*k),wheel(-720*k*k))
     A('telegraph_beat',1,'hold',[(0,calm(0)),*[(round(.1*n,2),gear(n/10,(-1)**n)) for n in range(1,10)],(1,gear(1.02))],[('face',0),('face_squint',.2),('face_mad',.7)])
-    def daze(t): return up(body(3+1.5*sn(t),0,4.5*sn(t),(0,1.2*abs(sn(t)),0)),{n:((0,0,(5,-7,4,-5,8)[i]+2*sn(t+i/5)),(0,-UPY*(.3,.7,.15,.85,.5)[i]-1.5*sn(t+i/5),0)) for i,n in enumerate(STAMPS)},lamps(30*sn(t),30*sn(t+.15),-20),wheel(14*sn(2*t)))
+    def daze(t): return up(body(3+1.5*sn(t),0,4.5*sn(t),(0,1.2*abs(sn(t)),0)),{n:(((5,-6,4,-5,7)[i]+2*sn(t+i/5),0,0),(0,-UPY*(.3,.7,.15,.85,.5)[i]-1.5*sn(t+i/5),0)) for i,n in enumerate(STAMPS)},lamps(30*sn(t),30*sn(t+.15),-20),wheel(14*sn(2*t)))
     A('yanked',.6,'hold',[(0,up(stamps(),body())),(.05,up(body(-4,0,0,(0,-1,0),(1.08,.9,1.08)),stamps(.6),lamps(-40)),Q),(.2,up(root(Z,(0,11,0)),body(6,0,6,(0,1,0),(.97,1.05,.97)),stamps(-.6),legs(8,-8),lamps(80),wheel(120)),OUT),(.4,up(daze(0),body(-3,0,-5,(0,0,0),(1.04,.95,1.04))),IN),(.6,daze(0),S)],[('face_wide',0),('face_dizzy',.3)])
     A('stunned',2,'loop',[(round(.1*i,2),daze(i/20)) for i in range(21)],[('face_dizzy',0)])
     A('recover',.8,'once',[(0,daze(0)),(.3,up(body(-4,0,0,(0,-1,0)),stamps(1),lamps(-20),wheel(0)),IN),(.5,up(body(4,0,0,(0,2,0)),stamps(-.25),lamps(30),wheel(-180)),OUT),(.8,up(calm(0),wheel(-360)),S)],[('face_squint',0),('face_mad',.4),('face',.7)])
@@ -92,4 +92,4 @@ def moves():
     for n in STAMPS: M.out['attack_stamp'][2].pop(n,None)
     M.out.update(P1.out); return M.out
 if __name__=='__main__':
-    b=whole(mill()); m=moves(); d={k:m.pop(k) for k in list(m) if k[:5] in('drop_','burst')}; plant(b,m,skip=('box_1','box_2','box_3','flywheel')); m.update(d); deliver_shared('stamp_mill',b,m,[7,9,3],(512,512),lit=(MAT['fire'][0],MAT['fire'][1],LAMP))
+    b=whole(mill()); m=moves(); d={k:m.pop(k) for k in list(m) if k[:5] in('drop_','burst')}; plant(b,m,skip=('box_1','box_2','box_3','flywheel'),leave=('death','hurt')); m.update(d); deliver_shared('stamp_mill',b,m,[7,9,3],(512,512),lit=(MAT['fire'][0],MAT['fire'][1],LAMP))
