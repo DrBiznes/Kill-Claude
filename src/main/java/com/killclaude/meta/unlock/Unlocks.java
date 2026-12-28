@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -95,6 +96,13 @@ public final class Unlocks {
     public static @Nullable Goal goal(String item) {
         return GOALS.get(item);
     }
+
+    /** What the achievement is called that earns this item (docs/ACHIEVEMENTS.md). Everybody may read it, also before they have it. */
+    public static MutableComponent title(String item) {
+        return Component.translatable(TITLE + item);
+    }
+
+    public static final String TITLE = "killclaude.achievement.";
 
     /** Every item that has to be earned, and how. */
     public static Map<String, Goal> all() {

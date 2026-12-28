@@ -40,6 +40,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
 | Which items a run can give, how the rest are unlocked, the collection | [UNLOCKS.md](UNLOCKS.md) |
+| Achievements: their names, the toast, the chat line and the list | [ACHIEVEMENTS.md](ACHIEVEMENTS.md) |
 | Claude himself coming along in a run: what he does there, and how other code reaches him | [FOLLOWER.md](FOLLOWER.md) |
 | The Subagents: the ranch's pets, what each does, skins, how they are found and kept | [SUBAGENTS.md](SUBAGENTS.md) |
 | How the two hubs are built and tested | [HUB.md](HUB.md) |
