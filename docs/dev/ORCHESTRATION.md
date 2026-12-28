@@ -155,7 +155,8 @@ Who he is, his cards and his limits: [../AI_DIRECTOR.md](../AI_DIRECTOR.md).
 | The playground's own code | The full button test, about 8 minutes. The only time it is needed |
 
 - **The merging thread:** build and game tests after each merge, one whole robot run for each batch.
-- **Don't repeat a run that passed** when no code changed since. After a failure, run only what failed.
+- **Don't repeat a run that passed** when no code changed since. After a failure, run only what failed: `-Ptests=failed`. While you work on something, only its tests: `-Ptests=<name>` ([CLOUD.md](CLOUD.md)).
+- **A test with a timeout of more than a few thousand ticks** uses `TestKit.eachTick`, not `helper.onEachTick`, which gets slower with every tick of the timeout. One that looks at every level uses `TestKit.inEveryLevel`.
 - **Pull requests** get a build and the game tests by themselves, into any branch, unless they are drafts or only docs (comes with PR 31). Open unfinished work as a draft: a private repository has
   limited Actions minutes.
 - **Keep `build/selftest/<seed>` and use the same seed again.** Building the maps takes about 18 seconds the first time, checking them about 1.
