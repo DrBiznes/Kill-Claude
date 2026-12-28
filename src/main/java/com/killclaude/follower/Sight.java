@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Something wrong with a level that he stops at. Every work order is one by itself; a level names others with {@link Site#sight}.
+ * Something wrong with a level that he stops at. Every work order is one by itself; a level names others with {@link Site#sights}.
  *
  * @param id what his lines about it are called
  * @param at in the level's coordinates
