@@ -81,6 +81,10 @@ neoForge {
             if (providers.environmentVariable('KC_WORN_SHOTS').isPresent()) {
                 systemProperty 'killclaude.dev.wornShots', 'true'
             }
+            // KC_MOTION_SHOTS=1: each of the player's animations moment by moment, then close (client/dev/MotionShots).
+            if (providers.environmentVariable('KC_MOTION_SHOTS').isPresent()) {
+                systemProperty 'killclaude.dev.motionShots', providers.environmentVariable('KC_MOTION_SHOTS').get()
+            }
             // KC_SELFTEST_ONLY=<part>: only that part of it. The parts are listed in dev/PlaygroundSelfTest.
             if (providers.environmentVariable('KC_SELFTEST_ONLY').isPresent()) {
                 systemProperty 'killclaude.dev.selfTestOnly', providers.environmentVariable('KC_SELFTEST_ONLY').get()
@@ -288,6 +292,8 @@ dependencies {
     implementation "maven.modrinth:diorama-map:${diorama_version}+neoforge-${minecraft_version}"
     // Perspective API: what our camera is built on (docs/CAMERA.md). Client only.
     implementation "maven.modrinth:perspective-api:${perspective_api_version}+neoforge-1.21"
+    // Player Animation Library: the player's body plays our animation files (docs/MOTION.md). Client only.
+    implementation "maven.modrinth:player-animation-library:${player_animation_file}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
     compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
@@ -309,6 +315,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             e4mc_version_range     : e4mc_version_range,
             diorama_version_range  : diorama_version_range,
             perspective_api_version_range : perspective_api_version_range,
+            player_animation_version_range: player_animation_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

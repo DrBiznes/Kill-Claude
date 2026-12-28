@@ -146,6 +146,8 @@ public final class PlaygroundSelfTest {
             Map.entry("old_town_board", OldTownScript::oldTown),
             // Our camera: V and F5, the view over the shoulder in the open, moving and at a wall, the shakes, every film and skipping one, a boss coming in.
             Map.entry("camera", CameraScript::camera),
+            // The player's body from over the shoulder: steps to every side, the Blade's hits, every button of the board, a ride through a tube.
+            Map.entry("motion", MotionScript::motion),
             // The hub's workbench: every dial a step and back, by hand.
             Map.entry("bench", BenchScript::bench),
             // The Hookshot range, with the marks, the model and a full crossing.

@@ -37,6 +37,7 @@ public final class KillClaudeClient {
         com.killclaude.physics.deck.client.DeckClient.init();
         HudClient.init(modBus);
         com.killclaude.camera.client.CameraClient.init(modBus, container);
+        com.killclaude.motion.client.MotionClient.init();
         com.killclaude.client.map.Minimap.init(modBus);
         com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.chest.client.ChestClient.init(modBus);
@@ -73,6 +74,7 @@ public final class KillClaudeClient {
         com.killclaude.meta.unlock.client.UnlockClient.init();
         PlaygroundAutoJoin.init();
         PlaygroundSelfTestClient.init();
+        com.killclaude.client.dev.MotionShots.init();
         com.killclaude.client.dev.RoomShotsClient.init();
         com.killclaude.client.dev.MenuSelfTest.init();
         com.killclaude.client.dev.LobbySelfTest.init();
