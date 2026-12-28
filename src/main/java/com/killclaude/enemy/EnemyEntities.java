@@ -336,10 +336,10 @@ public final class EnemyEntities {
             com.killclaude.enemy.boss.TallTaleEntity::new, com.killclaude.enemy.boss.TallTaleEntity.HP_PER_ROUND)
             .size(1.3f, 1.8f, 1.4f).shadow(0f).add();
 
-    /** The Fine Print's final boss, on the Thermostat's model until it has its own. */
+    /** The Fine Print's final boss. */
     public static final Enemy<com.killclaude.enemy.boss.GhostwriterEntity> GHOSTWRITER = Enemy.boss("ghostwriter",
             com.killclaude.enemy.boss.GhostwriterEntity::new, com.killclaude.enemy.boss.GhostwriterEntity.HP_PER_ROUND)
-            .size(4.0f, 6.0f, 4.8f).shadow(2.0f).standIn("thermostat").add();
+            .size(4.0f, 6.0f, 4.8f).shadow(2.0f).add();
 
     /** What The Tutorial throws about: its keys and its exclamation marks. */
     public static final DeferredHolder<EntityType<?>, EntityType<KeyCapEntity>> TUTORIAL_KEY = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_KEY.getPath(),
