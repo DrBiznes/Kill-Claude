@@ -9,6 +9,7 @@ import com.killclaude.items.ItemTuning;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
+import com.killclaude.items.swap.DestroyItemPayload;
 import com.killclaude.mixin.client.SlotAccess;
 import com.killclaude.net.HudPayload;
 import com.killclaude.world.hub.opening.Lesson;
@@ -27,6 +28,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -330,6 +332,7 @@ public final class KcInventoryScreen extends InventoryScreen {
     }
 
     private void destroy(int slot) {
+        PacketDistributor.sendToServer(new DestroyItemPayload(slot, inventory().getItem(slot).getItem()));
         LessonClient.did(Lesson.Step.DESTROY);
         mark(-1);
     }

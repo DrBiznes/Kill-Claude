@@ -7,7 +7,6 @@ import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyPayload;
 import com.killclaude.world.Home;
-import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.gate.client.GateClient;
 import java.util.List;
@@ -158,7 +157,7 @@ public final class LobbyClient {
 
     /** Whether the pause menu offers it: also to a host who came in by Singleplayer and wants company after all. */
     public static boolean canInvite() {
-        return InviteLink.canHost() && !Playground.owns(Minecraft.getInstance().getSingleplayerServer());
+        return InviteLink.canHost();
     }
 
     /** What the button there does. */
