@@ -97,6 +97,8 @@ neoForge {
             client()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.roomShots', (project.findProperty('room') ?: 'all').toString()
+            // -Pweather=calm or full: the layers' weather in the pictures (docs/SKIES.md).
+            systemProperty 'killclaude.dev.weather', (project.findProperty('weather') ?: '').toString()
             systemProperty 'killclaude.dev.panorama', project.hasProperty('panorama').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }

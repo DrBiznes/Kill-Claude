@@ -1,4 +1,4 @@
-package com.killclaude.client;
+package com.killclaude.client.sky;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -8,51 +8,23 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * The night over Cold Storage (docs/layers/cold_storage/README.md §1): stars, and a green aurora that moves slowly.
- * The run dimension has one fixed time of day for all its worlds, so this one paints its own sky and takes
- * the daylight out of the light. It goes by where the camera is, because a client doesn't know the level it stands in.
+ * The night sky over Cold Storage (docs/layers/cold_storage/README.md §1): the storm's gray low down, and above it stars and a green aurora,
+ * which show in the gaps between its clouds.
  */
 final class NightSky {
-    /** Cold Storage's place in the run world (docs/layers/NEW_WORLD.md §1), with room around its bowl. */
-    private static final AABB PLACE = new AABB(-220, -64, -2268, 220, 400, -1828);
+    private static final Vec3 ZENITH = new Vec3(0.02, 0.03, 0.085);
 
-    /** What is left of the daylight. Bluish, and enough to see the ground by; lamps do the rest. */
-    static final Vector3f MOONLIGHT = new Vector3f(0.20f, 0.28f, 0.48f);
-    private static final Vec3 HORIZON = new Vec3(0.07, 0.13, 0.23);
-    private static final Vec3 ZENITH = new Vec3(0.015, 0.025, 0.08);
-
-    private static final int STARS = 900, SIDES = 24, RINGS = 6, COLUMNS = 72;
+    private static final int STARS = 900, SIDES = 24, RINGS = 9, COLUMNS = 72;
     private static final float FAR = 100;
-
-    boolean here() {
-        return isHere();
-    }
-
-    /** Whether the camera is in this world. */
-    static boolean isHere() {
-        return Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension().equals(com.killclaude.KcIds.RUN) && PLACE.contains(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
-    }
-
-    Vec3 fog() {
-        return HORIZON;
-    }
-
-    /** @param skyLight how much daylight the game has put into {@code colors} */
-    void light(float skyLight, Vector3f colors) {
-        colors.sub(skyLight * (1 - MOONLIGHT.x), skyLight * (1 - MOONLIGHT.y), skyLight * (1 - MOONLIGHT.z));
-        colors.max(new Vector3f(0.03f, 0.04f, 0.07f));
-    }
 
     void render(float time, Matrix4f modelView, Runnable setupFog) {
         PoseStack stack = new PoseStack();
@@ -67,9 +39,9 @@ final class NightSky {
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
         stars(pose, time);
-        curtain(pose, time, 0, -0.5f, 2.3f, 24, 30, 0.42f);
-        curtain(pose, time, 1, 0.35f, 1.9f, 40, 26, 0.32f);
-        curtain(pose, time, 2, -1.7f, 1.5f, 34, 22, 0.24f);
+        curtain(pose, time, 0, -0.5f, 2.3f, 24, 30, 0.62f);
+        curtain(pose, time, 1, 0.35f, 1.9f, 40, 26, 0.5f);
+        curtain(pose, time, 2, -1.7f, 1.5f, 34, 22, 0.4f);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
@@ -77,7 +49,7 @@ final class NightSky {
         setupFog.run();
     }
 
-    /** From the horizon's haze to nearly black overhead. Below the horizon it stays haze. */
+    /** The storm's haze well up from the horizon, nearly black overhead. Below the horizon it stays haze. */
     private static void dome(Matrix4f pose) {
         // The game mixes its day sky into the haze, and distant ground fades into that. So ask it for the result.
         FogRenderer.levelFogColor();
@@ -98,7 +70,7 @@ final class NightSky {
     }
 
     private static void dome(BufferBuilder out, Matrix4f pose, Vec3 haze, float around, float up) {
-        Vec3 color = haze.lerp(ZENITH, Math.sqrt(Math.max(0, Mth.sin(up))));
+        Vec3 color = haze.lerp(ZENITH, Mth.smoothstep(Mth.clamp((Mth.sin(up) - 0.25) / 0.6, 0, 1)));
         out.addVertex(pose, Mth.cos(around) * Mth.cos(up) * FAR, Mth.sin(up) * FAR, Mth.sin(around) * Mth.cos(up) * FAR)
                 .setColor((float) color.x, (float) color.y, (float) color.z, 1);
     }

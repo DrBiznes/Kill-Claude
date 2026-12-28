@@ -3,6 +3,7 @@ package com.killclaude.playground;
 import com.killclaude.playground.lab.EnemyLab;
 import com.killclaude.playground.lab.PlayerSwitches;
 import com.killclaude.playground.lab.TargetRange;
+import com.killclaude.playground.lab.WeatherSwitch;
 import com.killclaude.playground.menu.PlaygroundMenu;
 import net.neoforged.bus.api.IEventBus;
 
@@ -17,6 +18,7 @@ public final class PlaygroundModule {
         PlayerSwitches.register(gameBus);
         EnemyLab.register(gameBus);
         TargetRange.register(gameBus);
+        WeatherSwitch.register(gameBus);
         com.killclaude.playground.stations.HudStation.init();
     }
 }
