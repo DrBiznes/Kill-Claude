@@ -1,0 +1,249 @@
+package com.killclaude.ending.boss;
+
+import com.killclaude.ending.arm.ArmEntity;
+import com.killclaude.ending.boss.HazardEntity.Falls;
+import com.killclaude.ending.boss.HazardEntity.Kind;
+import com.killclaude.ending.boss.HazardEntity.Sweeps;
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+/** The second part: he wears the town. An arm comes down, somebody runs up it and breaks the lock, and the house goes home. */
+final class MechaAct extends Act {
+    private enum Step { RISE, ATTACK, SLAM, BREAK, OPEN, FALL }
+
+    private enum Attack { RAIN, FIST, BEAM }
+
+    /** What he does before an arm comes down, round by round. */
+    private static final List<List<Attack>> ROUNDS = List.of(
+            List.of(Attack.RAIN, Attack.FIST),
+            List.of(Attack.BEAM, Attack.RAIN, Attack.FIST, Attack.BEAM),
+            List.of(Attack.FIST, Attack.BEAM, Attack.RAIN));
+    private static final int PER_SLAM = 2;
+    private static final double LOCK = 110, ARM_OUT = 8.75;
+    private static final float ARM_SPREAD = 42;
+
+    private ActorEntity body;
+    /** His left one is in the east. */
+    private final ArmEntity[] arms = new ArmEntity[2];
+    private Step step = Step.RISE;
+    private int round, attack, since;
+    private boolean broke;
+
+    MechaAct(LastFight fight) {
+        super(fight);
+    }
+
+    private void step(Step step) {
+        this.step = step;
+        this.t = -1;
+    }
+
+    /** The arm whose lock is next. In the last round it is the one and then the other. */
+    private int next() {
+        return this.round < 2 ? this.round : this.arms[0].isLocked() ? 0 : 1;
+    }
+
+    private ArmEntity other() {
+        return this.arms[1 - next()];
+    }
+
+    @Override
+    boolean play(List<ServerPlayer> fighters) {
+        switch (this.step) {
+            case RISE -> rise();
+            case ATTACK -> {
+                if (attack(fighters)) {
+                    this.attack++;
+                    this.since++;
+                    step(this.since >= PER_SLAM ? Step.SLAM : Step.ATTACK);
+                }
+            }
+            case SLAM -> slam(fighters);
+            case BREAK -> breaks(fighters);
+            case OPEN -> open(fighters);
+            case FALL -> {
+                return fall();
+            }
+        }
+        return false;
+    }
+
+    private void rise() {
+        if (this.t == 0) {
+            this.body = this.fight.cast("mecha_grok", 2, 9, 20, LastTown.HIS_PLACE, 0);
+            this.body.play("spawn", 60, "idle");
+            this.fight.title("mecha", true);
+            this.body.sound(SoundEvents.WARDEN_EMERGE, 4, 0.7f);
+        }
+        if (this.t == 44) {
+            for (int i = 0; i < 2; i++) {
+                this.arms[i] = this.fight.keep(ArmEntity.spawn(this.fight.live.level, this.fight.world(LastTown.HIS_PLACE.add(i == 0 ? ARM_OUT : -ARM_OUT, 0, 0)), 0, ARM_SPREAD, this.fight.strength(LOCK))
+                        .blocks((at, state) -> this.fight.live.set(this.fight.local(at), state)));
+                this.arms[i].onBroken(() -> this.broke = true);
+            }
+            this.fight.grok("mecha.hello", true);
+            this.fight.crowd();
+        }
+        if (this.t >= 80) step(Step.ATTACK);
+    }
+
+    // ---------------------------------------------------------------- what he does
+
+    private boolean attack(List<ServerPlayer> fighters) {
+        List<Attack> list = ROUNDS.get(this.round);
+        return switch (list.get(this.attack % list.size())) {
+            case RAIN -> rain(fighters);
+            case FIST -> fists(fighters);
+            case BEAM -> beam();
+        };
+    }
+
+    private boolean rain(List<ServerPlayer> fighters) {
+        if (this.t == 0) this.body.play("telegraph_rain", 30, "attack_rain");
+        if (this.t >= 30 && this.t < 110 && this.t % 10 == 1) {
+            slab(this.fight.under(this.fight.anyOf(fighters)));
+            slab(this.fight.somewhere(LastTown.RADIUS - 3));
+        }
+        if (this.t == 112) this.body.play("idle");
+        return this.t >= 130;
+    }
+
+    private void slab(Vec3 at) {
+        HazardEntity.spawn(this.body, Kind.DISC, at, 0, new Vector3f(2.4f, 32, Falls.SLAB.ordinal()), new Vector3f(), "mech_slab", 6).then(() -> this.fight.sound(at, SoundEvents.ANVIL_LAND, 0.7f, 0.6f));
+    }
+
+    private boolean fists(List<ServerPlayer> fighters) {
+        if (this.t == 0) this.body.play("telegraph_fist", 20, "idle");
+        if (this.t % 40 == 4 && this.t < 120) this.arms[this.t / 40 % 2].fist(this.fight.under(this.fight.anyOf(fighters)));
+        return this.t >= 130;
+    }
+
+    private boolean beam() {
+        if (this.t == 0) {
+            this.body.play("telegraph_beam", 30, "attack_beam");
+            this.body.sound(SoundEvents.BEACON_POWER_SELECT, 4, 0.6f);
+            HazardEntity.spawn(this.body, Kind.STRIP, this.body.position(), -62, new Vector3f(40, 1.6f, 30), new Vector3f(), "mech_beam", 0);
+        }
+        if (this.t == 30) {
+            HazardEntity.spawn(this.body, Kind.BEAM, this.body.position(), 0, new Vector3f(40, 0.9f, 40), new Vector3f(-62, 62, Sweeps.LIGHT.ordinal()), "mech_beam", 7);
+            this.body.sound(SoundEvents.WARDEN_SONIC_BOOM, 3, 1.2f);
+        }
+        if (this.t == 80) this.body.play("idle");
+        return this.t >= 95;
+    }
+
+    private void slam(List<ServerPlayer> fighters) {
+        ArmEntity arm = this.arms[next()];
+        if (this.t == 0) {
+            this.broke = false;
+            arm.shakes(this.round > 0);
+            arm.slam(this.fight.anyOf(fighters).position());
+            this.body.play(next() == 0 ? "stuck_left" : "stuck_right");
+        }
+        if (this.broke) {
+            step(this.round < 2 ? Step.BREAK : this.arms[1].isLocked() ? Step.SLAM : Step.OPEN);
+            // The second arm of the last round waits until the first one is up again.
+            if (this.step == Step.SLAM) this.t = -61;
+            return;
+        }
+        if (this.t < 0) return;
+        // The other hand is for whoever stays below. Alone, nobody is hit while they climb.
+        if (this.fight.party() > 1 && arm.state() == ArmEntity.State.RESTING && this.t % 50 == 0) {
+            List<ServerPlayer> below = fighters.stream().filter(p -> !arm.carries(p)).toList();
+            if (!below.isEmpty()) other().fist(this.fight.under(this.fight.anyOf(below)));
+        }
+        if (this.t > 5 && arm.isFree()) {
+            this.body.play("idle");
+            this.since = 0;
+            step(Step.ATTACK);
+        }
+    }
+
+    // ---------------------------------------------------------------- how he comes apart
+
+    private void breaks(List<ServerPlayer> fighters) {
+        String house = LastTown.HOUSES.get(this.round);
+        if (this.t == 0) {
+            this.body.play("break_" + (this.round + 1), 44, "idle");
+            this.body.sound(SoundEvents.TRIAL_SPAWNER_BREAK, 4, 0.5f);
+            this.fight.say("mecha.home." + (this.round + 1));
+            this.fight.live.play(Mending.house(this.fight.live, house, 30, 80));
+        }
+        if (this.t == 43) this.body.hide(this.round == 0 ? "house_left" : "house_right");
+        if (this.t == 60) {
+            this.fight.live.stage("porch_" + (this.round + 1));
+            // Nobody is left standing in the wall of it.
+            for (ServerPlayer player : fighters) {
+                if (!this.fight.live.level.noCollision(player)) this.fight.live.run.teleport(player, this.fight.world(LastTown.MIDDLE), player.getYRot());
+            }
+            this.fight.sound(this.fight.world(new Vec3(this.round == 0 ? 15 : -15, LastTown.FLOOR, 8)), SoundEvents.ANVIL_USE, 1.5f, 0.8f);
+        }
+        if (this.t < 100) return;
+        this.fight.breathe(fighters);
+        this.fight.crowd();
+        this.round++;
+        this.attack = this.since = 0;
+        if (this.round == 2) for (ArmEntity arm : this.arms) arm.lock(this.fight.strength(LOCK));
+        this.fight.grok("mecha.round." + (this.round + 1), true);
+        step(Step.ATTACK);
+    }
+
+    private void open(List<ServerPlayer> fighters) {
+        if (this.t == 20) {
+            this.body.play("open", 24, "opened");
+            this.body.sound(SoundEvents.IRON_DOOR_OPEN, 4, 0.5f);
+        }
+        if (this.t == 60) {
+            this.body.play("break_3");
+            this.fight.live.play(Mending.house(this.fight.live, LastTown.HOUSES.get(2), 30, 80));
+        }
+        if (this.t == 103) this.body.hide("claude_house");
+        if (this.t == 70) {
+            this.fight.claude(new Vec3(0.5, LastTown.FLOOR, -1.5), 0);
+            this.fight.title("free", true);
+            this.fight.say("mecha.free");
+        }
+        if (this.t < 110) return;
+        this.fight.breathe(fighters);
+        step(Step.FALL);
+    }
+
+    private boolean fall() {
+        if (this.t == 0) {
+            this.fight.clearCrowd();
+            this.body.play("collapse");
+            for (ArmEntity arm : this.arms) {
+                arm.drop();
+                arm.play("collapse");
+            }
+            this.body.sound(SoundEvents.WITHER_DEATH, 4, 0.6f);
+        }
+        if (this.t == 12) {
+            this.body.hide("core");
+            this.fight.core = this.fight.cast("grok_core", 1.6f, 1.9f, 1.9f, LastTown.HIS_PLACE.add(0, 14, 5), 0);
+            this.fight.core.play("spawn", 12, "idle");
+            this.fight.grok("tower.hello", true);
+        }
+        if (this.t < 60) return false;
+        this.fight.puff(this.body.position());
+        this.body.discard();
+        for (ArmEntity arm : this.arms) arm.discard();
+        return true;
+    }
+
+    @Override
+    float left() {
+        if (this.arms[0] == null) return 1;
+        if (this.step == Step.OPEN || this.step == Step.FALL) return 0;
+        if (this.round == 2) return (this.arms[0].lockLeft() + this.arms[1].lockLeft()) / 6;
+        return (2 - this.round + this.arms[this.round].lockLeft()) / 3;
+    }
+
+    @Override
+    String describe() {
+        return "mecha " + this.step + " round " + (this.round + 1) + " " + this.t;
+    }
+}

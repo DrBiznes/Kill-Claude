@@ -87,8 +87,8 @@ final class EndingScript {
         then(2, p -> {
             ArmEntity arm = arm(p);
             if (arm == null) return;
-            Vec3 foot = arm.ramp().foot().add(Vec3.directionFromRotation(0, arm.way()).scale(1.5));
-            p.teleportTo(p.serverLevel(), foot.x, foot.y, foot.z, Set.of(), arm.way() + 180, 0);
+            Vec3 foot = arm.ramp().foot().add(Vec3.directionFromRotation(0, arm.getYRot()).scale(1.5));
+            p.teleportTo(p.serverLevel(), foot.x, foot.y, foot.z, Set.of(), arm.getYRot() + 180, 0);
         });
         keys("w", 115);
         then(0, p -> {

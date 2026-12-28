@@ -26,9 +26,8 @@ public final class Layers {
 
     /**
      * What comes after the last layer, in this order (docs/FINALE.md): long_way, then last_town. Each is a {@link Layer#stage}.
-     * While it is empty, whoever wins the last layer has won the run.
      */
-    public static final List<Layer> ENDING = List.of();
+    public static final List<Layer> ENDING = List.of(com.killclaude.ending.boss.LastTown.LAYER);
 
     /** The layers and stages this seed's run crosses, by id. */
     public static List<String> route(long seed) {

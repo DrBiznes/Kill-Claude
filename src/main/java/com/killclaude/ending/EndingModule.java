@@ -3,6 +3,9 @@ package com.killclaude.ending;
 import com.killclaude.KillClaude;
 import com.killclaude.ending.arm.ArmEntity;
 import com.killclaude.ending.arm.FirmBlock;
+import com.killclaude.ending.boss.ActorEntity;
+import com.killclaude.ending.boss.HazardEntity;
+import com.killclaude.ending.boss.LastFight;
 import com.killclaude.ending.drive.DrivePayload;
 import com.killclaude.ending.drive.GuardianRideEntity;
 import com.killclaude.net.KcNetwork;
@@ -14,6 +17,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -30,9 +34,16 @@ public final class EndingModule {
     public static final DeferredHolder<EntityType<?>, EntityType<GuardianRideEntity>> RIDE = ENTITIES.register("guardian_ride",
             () -> EntityType.Builder.<GuardianRideEntity>of(GuardianRideEntity::new, MobCategory.MISC)
                     .sized(2.8f, 4.2f).passengerAttachments(2.6f).clientTrackingRange(12).updateInterval(1).noSave().fireImmune().build("guardian_ride"));
-    public static final DeferredHolder<EntityType<?>, EntityType<ArmEntity>> ARM = ENTITIES.register("mech_arm",
-            () -> EntityType.Builder.<ArmEntity>of(ArmEntity::new, MobCategory.MISC)
-                    .sized(3, 3).clientTrackingRange(12).updateInterval(2).noSave().fireImmune().build("mech_arm"));
+    public static final DeferredHolder<EntityType<?>, EntityType<ArmEntity>> ARM = ENTITIES.register("mech_arm", () -> stage(ArmEntity::new).build("mech_arm"));
+    /** Everybody else on the stage of the last fight, whatever model they wear. */
+    public static final DeferredHolder<EntityType<?>, EntityType<ActorEntity>> ACTOR = ENTITIES.register("ending_actor", () -> stage(ActorEntity::new).build("ending_actor"));
+    public static final DeferredHolder<EntityType<?>, EntityType<HazardEntity>> HAZARD = ENTITIES.register("ending_hazard",
+            () -> EntityType.Builder.<HazardEntity>of(HazardEntity::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(10).updateInterval(20).noSave().noSummon().fireImmune().build("ending_hazard"));
+
+    private static <T extends ActorEntity> EntityType.Builder<T> stage(EntityType.EntityFactory<T> made) {
+        return EntityType.Builder.of(made, MobCategory.MISC).sized(1, 1).clientTrackingRange(12).updateInterval(1).noSave().noSummon().fireImmune();
+    }
 
     public static final DeferredBlock<FirmBlock> FIRM = BLOCKS.registerBlock("firm", FirmBlock::new,
             BlockBehaviour.Properties.of().strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().noTerrainParticles()
@@ -43,12 +54,14 @@ public final class EndingModule {
         BLOCKS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> {
             event.put(RIDE.get(), GuardianRideEntity.attributes().build());
-            event.put(ARM.get(), ArmEntity.attributes().build());
+            event.put(ARM.get(), ActorEntity.attributes().build());
+            event.put(ACTOR.get(), ActorEntity.attributes().build());
         });
         KcNetwork.onDrive = GuardianRideEntity::onInput;
         // Nothing gets at whoever sits inside a machine.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (LivingIncomingDamageEvent event) -> {
             if (GuardianRideEntity.isDriving(event.getEntity())) event.setCanceled(true);
         });
+        NeoForge.EVENT_BUS.addListener((ServerChatEvent event) -> LastFight.heard(event.getPlayer(), event.getRawText()));
     }
 }

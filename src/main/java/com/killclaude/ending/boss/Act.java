@@ -1,0 +1,34 @@
+package com.killclaude.ending.boss;
+
+import java.util.List;
+import net.minecraft.server.level.ServerPlayer;
+
+/** One part of {@link LastFight}. */
+abstract class Act {
+    protected final LastFight fight;
+    /** Ticks since it began, and since its last step began. */
+    protected int ticks, t;
+
+    Act(LastFight fight) {
+        this.fight = fight;
+    }
+
+    /** @param fighters whoever stands; never empty */
+    abstract boolean play(List<ServerPlayer> fighters);
+
+    /** How much of it is left, 0 to 1. */
+    abstract float left();
+
+    final boolean tick(List<ServerPlayer> fighters) {
+        boolean over = play(fighters);
+        ticks++;
+        t++;
+        return over;
+    }
+
+    /** Takes back what it did to players. Blocks and entities go by themselves. */
+    void end() {}
+
+    /** For the robot's log. */
+    abstract String describe();
+}
