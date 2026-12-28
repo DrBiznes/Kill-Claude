@@ -89,7 +89,7 @@ With two wools in you ring the castle's bell. It answers from far too high up, l
 
 Claude builds this one, model and code.
 
-**Built, in the playground:** [GHOSTWRITER.md](GHOSTWRITER.md) says how it stands and where it left this design. In short: it fights on a bare court on The Thermostat's model, you stay on your side of a page by being in the air, and what shows that a letter is on course is teal.
+**Built, in the playground:** [GHOSTWRITER.md](GHOSTWRITER.md) says how it stands and where it left this design. In short: it fights on a bare court, you stay on your side of a page by being in the air, and what shows that a letter is on course is teal.
 
 An old hand press as tall as a house: two oak posts, a big screw between them, and a heavy plate that comes down. Drawers of type are its arms. The Keeper sits behind the little window where the paper should be. It used to print a new bedtime story every evening. Then somebody set it to *The end* and locked it, and it prints that, on everything.
 
