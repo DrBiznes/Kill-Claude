@@ -32,6 +32,12 @@ public final class Layers {
      */
     public static final List<Layer> ENDING = List.of(com.killclaude.ending.road.LongWay.STAGE, com.killclaude.ending.boss.LastTown.LAYER);
 
+    /**
+     * A last boss alone on a court, while its world has no land yet. Only the playground starts one ({@code /killclaude run court}):
+     * no run goes there, and nothing that counts the worlds of the game sees it.
+     */
+    public static final List<Layer> COURTS = List.of(com.killclaude.rooms.content.fine_print.LastPage.COURT);
+
     /** The layers and stages this seed's run crosses, by id. */
     public static List<String> route(long seed) {
         return Stream.concat(draw(ROUTE, seed).stream(), ENDING.stream().map(Layer::id)).toList();
@@ -52,7 +58,7 @@ public final class Layers {
 
     /** A layer or a stage of the ending, or null. */
     public static @Nullable Layer find(String id) {
-        return Stream.concat(ALL.stream(), ENDING.stream()).filter(layer -> layer.id().equals(id)).findFirst().orElse(null);
+        return Stream.of(ALL, ENDING, COURTS).flatMap(List::stream).filter(layer -> layer.id().equals(id)).findFirst().orElse(null);
     }
 
     public static Layer get(String id) {
@@ -63,7 +69,7 @@ public final class Layers {
 
     /** The layer a map belongs to, or null. */
     public static @Nullable Layer ofMap(String map) {
-        return ALL.stream().filter(layer -> layer.maps().contains(map)).findFirst().orElse(null);
+        return Stream.concat(ALL.stream(), COURTS.stream()).filter(layer -> layer.maps().contains(map)).findFirst().orElse(null);
     }
 
     /** The maps of all of them. A stage of the ending is none. */
