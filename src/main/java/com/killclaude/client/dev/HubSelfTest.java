@@ -490,10 +490,10 @@ public final class HubSelfTest {
             Deed.GOLDEN_CHESTS.done(player.getUUID(), 3);
         });
         step("told", HubSelfTest::inWorld, 25, () -> {
-            check(MyProfile.get(Unlocked.PART).has("cherry_pick") && !MyProfile.get(Unlocked.PART).has("tail_call"), "earned " + MyProfile.get(Unlocked.PART));
+            check(MyProfile.get(Unlocked.PART).has("cherry_pick") && !MyProfile.get(Unlocked.PART).has("air_gapped"), "earned " + MyProfile.get(Unlocked.PART));
             shot("unlock_toast");
         });
-        hanging("tail_call", "unlock_half");
+        hanging("air_gapped", "unlock_half");
         hanging("cherry_pick", "unlock_earned");
         server("everything", player -> Profiles.change(player, Unlocked.PART, old -> old.and(Unlocks.all().keySet())));
         for (Site.Camera camera : site.cameras) if (camera.name().startsWith("storage_") && !camera.name().endsWith("t")) picture("all_" + camera.name(), site, camera.eye(), camera.look());
