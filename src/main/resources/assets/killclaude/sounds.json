@@ -589,6 +589,24 @@
       }
     ]
   },
+  "music.biome_fest": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/biome_fest",
+        "stream": true,
+        "volume": 0.5
+      }
+    ]
+  },
+  "music.blind_spots": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/blind_spots",
+        "stream": true,
+        "volume": 0.39
+      }
+    ]
+  },
   "music.blocks": {
     "sounds": [
       {
@@ -696,6 +714,15 @@
       }
     ]
   },
+  "music.dreiton": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/dreiton",
+        "stream": true,
+        "volume": 0.52
+      }
+    ]
+  },
   "music.echo_in_the_wind": {
     "sounds": [
       {
@@ -764,6 +791,15 @@
       {
         "name": "minecraft:music/game/haggstrom",
         "stream": true
+      }
+    ]
+  },
+  "music.haunt_muskie": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/creative/haunt_muskie",
+        "stream": true,
+        "volume": 0.47
       }
     ]
   },
@@ -841,6 +877,14 @@
     "sounds": [
       {
         "name": "minecraft:music/game/minecraft",
+        "stream": true
+      }
+    ]
+  },
+  "music.moog_city_2": {
+    "sounds": [
+      {
+        "name": "minecraft:music/menu/moog_city_2",
         "stream": true
       }
     ]
