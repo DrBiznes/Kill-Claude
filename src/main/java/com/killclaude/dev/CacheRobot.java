@@ -50,6 +50,8 @@ final class CacheRobot {
         leave();
         act(() -> {
             com.killclaude.rooms.level.SiteStamper again = new com.killclaude.rooms.level.SiteStamper(hub.level, hub.site);
+            List<String> wrong = again.differences().entrySet().stream().map(e -> e.getKey().toShortString() + " " + e.getValue()).sorted().toList();
+            if (!wrong.isEmpty()) log("  not as built: {}", wrong);
             again.work(Long.MAX_VALUE);
             check(again.changed() == 0, again.changed() + " blocks were not put back, such as " + again.firstChange());
         });

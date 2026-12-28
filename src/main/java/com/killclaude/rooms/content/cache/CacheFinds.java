@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.LadderBlock;
 final class CacheFinds {
     private CacheFinds() {}
 
-    private static final int MAST_X = 30, MAST_Z = 127, CARGO_X = 64, CARGO_Z = -62, LOFT = 58, ROCK_X = -36, ROCK_Z = -37, HATCH_X = 48, HATCH_Z = -86;
+    private static final int MAST_X = 30, MAST_Z = 127, CARGO_X = 64, CARGO_Z = -62, LOFT = 58, ROCK_X = -36, ROCK_Z = -37, HATCH_X = 62, HATCH_Z = -102;
 
     /** Ground these need level: x, z, radius. */
     static final List<int[]> KEPT = List.of(new int[] {MAST_X, MAST_Z, 5}, new int[] {-121, -16, 7}, new int[] {67, 105, 7});
