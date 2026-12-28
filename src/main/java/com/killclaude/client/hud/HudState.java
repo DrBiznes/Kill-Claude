@@ -2,8 +2,11 @@ package com.killclaude.client.hud;
 
 import com.killclaude.net.BuildsPayload;
 import com.killclaude.net.HudPayload;
+import com.killclaude.net.RunStatusPayload;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.Nullable;
 
 /** What the server last said about the run, the party and your own numbers. Client thread only. */
@@ -13,6 +16,8 @@ public final class HudState {
     private static final HudPayload NOTHING = new HudPayload(0, false, List.of(), List.of(), HudPayload.Stats.NORMAL);
 
     private static HudPayload hud = NOTHING;
+    private static @Nullable RunStatusPayload run;
+    private static long heard;
     private static List<BuildsPayload.Build> builds = List.of();
 
     static void accept(HudPayload payload) {
@@ -26,6 +31,19 @@ public final class HudState {
     static void reset() {
         hud = NOTHING;
         builds = List.of();
+        run = null;
+    }
+
+    static void accept(RunStatusPayload payload) {
+        run = payload;
+        heard = Util.getMillis();
+    }
+
+    /** How the run stands, or null while there is none. */
+    static @Nullable RunStatusPayload run() {
+        // It comes every second. A game that stands still sends nothing, and then it stays as it was.
+        if (Minecraft.getInstance().isPaused()) heard = Util.getMillis();
+        return Util.getMillis() - heard > 5000 ? null : run;
     }
 
     static HudPayload hud() {

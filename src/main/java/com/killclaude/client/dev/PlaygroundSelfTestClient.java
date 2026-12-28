@@ -33,6 +33,7 @@ public final class PlaygroundSelfTestClient {
     private static Boolean pauseOnLostFocus;
 
     private static boolean clicked;
+    private static int paused;
     private static String walking = "";
     /** What the script last asked for. In between, F5 may be tried. */
     private static CameraType wanted;
@@ -57,6 +58,15 @@ public final class PlaygroundSelfTestClient {
     }
 
     private static void inventory(Minecraft mc) {
+        if (PlaygroundSelfTest.openInventory == 6) {
+            if (mc.screen == null) mc.pauseGame(false);
+            point(mc, 1, 1);
+            if (++paused < 45) return;
+            paused = 0;
+            PlaygroundSelfTest.openInventory = 0;
+            mc.setScreen(null);
+            return;
+        }
         if (PlaygroundSelfTest.openInventory == 0) {
             if (mc.screen instanceof InventoryScreen) mc.setScreen(null);
             return;

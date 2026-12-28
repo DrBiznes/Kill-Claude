@@ -24,7 +24,7 @@ public enum District {
             line(Direction.SOUTH, -61, 50, 70), line(Direction.NORTH, -28, 50, 70)),
     LOOT("Items and loot", new Vec3(21, Playground.STAND_Y, -44), -90, line(Direction.SOUTH, -56, 19, 43), line(Direction.NORTH, -33, 19, 43),
             line(Direction.SOUTH, -46, 26, 40)),
-    MOVES("Moves", new Vec3(32.5, Playground.STAND_Y, -18.7), 180, line(Direction.SOUTH, -23, 28, 58)),
+    MOVES("Moves", new Vec3(32.5, Playground.STAND_Y, -18.7), 180, line(Direction.SOUTH, -23, 28, 60)),
     HOOKSHOT("Hookshot range", new Vec3(-44.5, Playground.STAND_Y, -19.5), 180, line(Direction.SOUTH, -24, -47, -30)),
     PHYSICS("Physics yard", new Vec3(-23, Playground.STAND_Y, -44.5), 160, line(Direction.SOUTH, -49, -32, -19)),
     PLATFORMS("Platforms", new Vec3(-28, Playground.STAND_Y, 49), 160, line(Direction.SOUTH, 44, -36, -22)),

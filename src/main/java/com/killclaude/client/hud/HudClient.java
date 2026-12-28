@@ -56,6 +56,7 @@ public final class HudClient {
         KcNetwork.onLocator = LocatorBar::accept;
         KcNetwork.onHud = HudState::accept;
         KcNetwork.onBuilds = HudState::accept;
+        KcNetwork.onRunStatus = HudState::accept;
         KcNetwork.onProc = ProcHud::accept;
         KcNetwork.onSay = ClaudeBox::accept;
 
