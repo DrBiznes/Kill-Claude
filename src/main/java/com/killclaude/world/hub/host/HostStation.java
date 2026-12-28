@@ -5,8 +5,11 @@ import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
 import com.killclaude.run.Run;
+import com.killclaude.run.RunManager;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
 /** Claude in the hub: each button leads to him at another chore. The green button at the landing leads back. */
@@ -23,12 +26,19 @@ public final class HostStation extends BasicStation {
             out.add(StationButton.action(chore.id(), "He is " + chore.id(), "after", player -> HubClaude.visit(player, chore, true)));
         out.add(StationButton.action("mending", "He is mending", "before", player -> HubClaude.visit(player, Chore.MENDING, false)));
         out.add(StationButton.action("bell", "Ring for him", "at the gate", player -> HubClaude.visit(player, Chore.SORTING, true)));
+        out.add(StationButton.action("along", "He comes along", "The Terraces", player -> along(player, "terraces")));
+        out.add(StationButton.action("along_2", "He comes along", "The Sandbox", player -> along(player, "sandbox")));
         out.add(StationButton.action("won", "Back from a run", "won", player -> back(player, Run.Outcome.WON, true)));
         out.add(StationButton.action("lost", "Back from a run", "lost", player -> back(player, Run.Outcome.WIPED, false)));
         return out;
     }
 
-    private static void back(net.minecraft.server.level.ServerPlayer player, Run.Outcome how, boolean after) {
+    private static void along(ServerPlayer player, String map) {
+        Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), map, null, null);
+        if (problem != null) player.sendSystemMessage(problem);
+    }
+
+    private static void back(ServerPlayer player, Run.Outcome how, boolean after) {
         HubClaude.pretend(how);
         com.killclaude.world.hub.Hub.toLand(player, after);
     }
