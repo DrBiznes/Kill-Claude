@@ -75,7 +75,7 @@ public final class MusicStation extends BasicStation {
 
     private static String sign(Tracks.Moment moment) {
         String name = calm(moment) ? moment.first().by().getString() : moment.first().title().getString();
-        return name.length() <= StationButton.LINE ? name : name.substring(0, StationButton.LINE);
+        return name.length() <= StationButton.SUB ? name : name.substring(0, StationButton.SUB);
     }
 
     /** On the playground's copy only. */

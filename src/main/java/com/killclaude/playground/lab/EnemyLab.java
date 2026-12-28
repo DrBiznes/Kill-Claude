@@ -166,6 +166,7 @@ public final class EnemyLab {
 
     /** One press of an enemy's button. */
     public static void spawn(ServerPlayer player, ResourceLocation type) {
+        Playground.fight(player);
         List<ArenaSpawner.Group> groups = new ArrayList<>();
         groups.add(new ArenaSpawner.Group(type, group.count));
         if (group.tokens > 0) groups.add(new ArenaSpawner.Group(KcIds.TOKEN, group.tokens));
@@ -174,11 +175,13 @@ public final class EnemyLab {
     }
 
     public static void wave(ServerPlayer player, int n) {
+        Playground.fight(player);
         spawn(player.serverLevel(), ArenaSpawner.wave(n), null);
     }
 
     /** A fight as a room of a level would have it: the same shopping, another mix each time. */
     public static void mixed(ServerPlayer player) {
+        Playground.fight(player);
         clear(player);
         List<Site.Spawn> spawns = new ArrayList<>();
         for (int i = 0; i < ArenaLayout.SPAWN_RING_SLOTS; i++) {
@@ -267,8 +270,10 @@ public final class EnemyLab {
         double seconds = (level.getGameTime() - startedAt) / 20.0;
         double total = hurtBy.values().stream().mapToDouble(Double::doubleValue).sum();
         String from = hurtBy.entrySet().stream().map(e -> String.format(Locale.ROOT, "%s %.1f", e.getKey(), e.getValue())).collect(Collectors.joining(", "));
+        // Hits on everybody are counted together.
+        boolean several = level.players().stream().filter(p -> !p.isSpectator()).count() > 1;
         String text = String.format(Locale.ROOT, "Fight over: %d enemies in %.1f s. ", sent, seconds)
-                + (total == 0 ? "Nothing hit you." : String.format(Locale.ROOT, "You %s %.1f damage (%s).", PlayerSwitches.isSafe() ? "would have taken" : "took", total, from));
+                + (total == 0 ? several ? "Nothing hit any of you." : "Nothing hit you." : String.format(Locale.ROOT, "%s %s %.1f damage (%s).", several ? "Together you" : "You", PlayerSwitches.isSafe() ? "would have taken" : "took", total, from));
         for (ServerPlayer player : level.players()) if (Playground.isPlayground(player.level())) player.sendSystemMessage(Component.literal(text));
         forget();
     }

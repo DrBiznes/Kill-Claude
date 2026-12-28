@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class LostStation extends BasicStation {
     public LostStation() {
-        super("lost", "A LOST ONE", District.PLOTS, 25, Blocks.LIGHT_BLUE_TERRACOTTA);
+        super("lost", "A LOST ONE", District.WORLDS, 62, Blocks.LIGHT_BLUE_TERRACOTTA);
     }
 
     @Override

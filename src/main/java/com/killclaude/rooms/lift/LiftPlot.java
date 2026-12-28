@@ -30,7 +30,7 @@ public final class LiftPlot extends BasicStation {
     private static final Lift LIFT = Lift.between("playground", new Vec3(6.5, 0, 6.5), new Vec3(6.5, RISE, 35.5), new Vec3(6.5, 10, 21.5));
 
     public LiftPlot() {
-        super("chairlift", "CHAIRLIFT", District.PLOTS, 20, Blocks.TERRACOTTA);
+        super("chairlift", "CHAIRLIFT", District.WORLDS, 14, Blocks.TERRACOTTA);
     }
 
     @Override

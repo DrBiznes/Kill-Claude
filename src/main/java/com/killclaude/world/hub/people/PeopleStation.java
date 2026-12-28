@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class PeopleStation extends BasicStation {
     public PeopleStation() {
-        super("people", "HUB PEOPLE", District.PLOTS, 22, Blocks.TERRACOTTA);
+        super("people", "HUB PEOPLE", District.HUB, 20, Blocks.TERRACOTTA);
     }
 
     @Override

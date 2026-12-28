@@ -24,7 +24,7 @@ public final class RoadStation extends BasicStation {
             GATE = new Vec3(0.5, LOW + 1, LongWay.GATE + 44.5), SHORE = new Vec3(0.5, HomeShore.ground(0, LongWay.SHORE - 8) + 1, LongWay.SHORE - 7.5);
 
     public RoadStation() {
-        super("road", "THE LONG WAY HOME", District.PLOTS, 91, Blocks.SMOOTH_QUARTZ);
+        super("road", "THE LONG WAY HOME", District.ENDING, 10, Blocks.SMOOTH_QUARTZ);
     }
 
     @Override

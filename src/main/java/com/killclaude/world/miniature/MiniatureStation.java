@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class MiniatureStation extends BasicStation {
     public MiniatureStation() {
-        super("miniatures", "MINIATURE WORLDS", District.PLOTS, 16, Blocks.SPRUCE_PLANKS);
+        super("miniatures", "MINIATURE WORLDS", District.HUB, 25, Blocks.SPRUCE_PLANKS);
     }
 
     @Override
