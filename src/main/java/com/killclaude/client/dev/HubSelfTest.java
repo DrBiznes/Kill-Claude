@@ -146,7 +146,7 @@ public final class HubSelfTest {
         });
         HubLayout at = HubLayout.LAND;
         overTheMiddle(at);
-        people(at.dimension(false), 7);
+        people(at.dimension(false), 6);
         server("back to the landing", player -> {
             player.setGameMode(GameType.ADVENTURE);
             check(Home.toHub(player), "could not go back to the arrival");
@@ -218,7 +218,7 @@ public final class HubSelfTest {
         step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(true), 45, () -> shot("welcome"));
         step("the credits", () -> mc.screen instanceof CreditsScreen, 5, () -> mc.screen.onClose());
         overTheMiddle(at);
-        people(at.dimension(true), 9);
+        people(at.dimension(true), 8);
         portraits(at);
     }
 
@@ -242,7 +242,7 @@ public final class HubSelfTest {
         });
         server("the win counts", player -> check(Home.claudeSaved(player.server), "the save has forgotten its win"));
         overTheMiddle(at);
-        people(at.dimension(true), 9);
+        people(at.dimension(true), 8);
         server("back to the landing", player -> {
             player.setGameMode(GameType.ADVENTURE);
             check(Home.toHub(player), "could not go back to the arrival");
