@@ -218,6 +218,8 @@ public final class PlaygroundSelfTest {
             Map.entry("yacht", YachtScript::yacht),
             // Its crates.
             Map.entry("yacht_tow", YachtScript::tow),
+            // The torpedo tubes: there, back, and letting go on the way.
+            Map.entry("torpedo", TorpedoScript::torpedo),
             // The sled run: up the rope, down again, and the bells at the stations.
             Map.entry("sled", SledScript::sled),
             // The five golden things of Finders Keepers, near, from 15 blocks, and in a thief's claws.
