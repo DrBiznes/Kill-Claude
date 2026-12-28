@@ -9,6 +9,8 @@ import com.killclaude.meta.Branches;
 import com.killclaude.meta.Profiles;
 import com.killclaude.meta.Worlds;
 import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.sound.Air;
+import com.killclaude.sound.AirStation;
 import com.killclaude.sound.Jukebox;
 import com.killclaude.sound.MusicStation;
 import com.killclaude.sound.SoundModule;
@@ -32,6 +34,8 @@ final class MusicScript {
             hears(75, moment.first().id());
         }
         String boss = Tracks.WORLDS.getLast().finale().first().id();
+        press(buttons, "music/" + Tracks.WORLDS.getLast().finale().id(), 1);
+        hears(75, boss);
         press(buttons, "music/round", 1);
         hears(30, boss + "+1");
         press(buttons, "music/round", 1);
@@ -50,6 +54,7 @@ final class MusicScript {
         for (int i = 0; i < 5; i++) press(buttons, "music/pulse", 25);
         press(buttons, "music/stop", 70);
 
+        ambience(buttons);
         press(buttons, "music/jukebox", 60);
         then(20, p -> look(p, Vec3.atCenterOf(MusicStation.jukebox()).add(0, 0.5, 0)));
         String locked = Tracks.WORLDS.getFirst().bosses().values().iterator().next().first().id();
@@ -64,6 +69,27 @@ final class MusicScript {
         then(25, net.minecraft.server.level.ServerPlayer::closeContainer);
         then(40, p -> check("jukebox", Jukebox.use(p, MusicStation.jukebox(), ""), "and off again"));
         hears(75, "");
+    }
+
+    /** The waterfall is found, the air changes, and a fight pushes both back. */
+    private static void ambience(Map<String, PlacedButton> buttons) {
+        then(80, p -> AirStation.toWater(p));
+        for (Air air : Air.values()) {
+            press(buttons, "air/air_" + air.id(), 25);
+            sounds("falls=1 streams=1 shores=0 air=" + air.name());
+        }
+        press(buttons, "air/fight", 25);
+        sounds("room=12");
+        press(buttons, "air/inside", 80);
+        sounds("room=50");
+        press(buttons, "air/open", 90);
+        sounds("room=100");
+        press(buttons, "air/off", 25);
+        press(buttons, "music/stop", 5);
+    }
+
+    private static void sounds(String what) {
+        then(1, p -> check("ambience", SoundModule.ambient.get().contains(what), SoundModule.ambient.get() + ", should have " + what));
     }
 
     private static void open() {

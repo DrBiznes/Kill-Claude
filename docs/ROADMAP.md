@@ -21,7 +21,7 @@ something, updates it in the same pull request.
 |---|---|
 | The Sandbox: land, briefs 9 to 12, its enemies and songs, the way in from The Terraces now that a run can cross layers, the two Hookshot branches (PR 92) | Layer 1 revisions (7), the second combat set (The Sand Works), new items |
 | Small fixes from playtests, now the class screen and the maps | The hub's remaining people, errands and clothes for the pets |
-| The hand-over to Gemini for Cold Storage and The Cache | The rest of the sound work, splitting the robot that plays runs |
+| Cold Storage and The Cache brought up to the first two layers, taken over from Gemini | The rest of the sound work, splitting the robot that plays runs |
 
 **First in line when there is usage again** (james, playtest six):
 
@@ -130,7 +130,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
 4. **One big playtest with The Sandbox finished,** and what james says about it worked in.
-5. **Two worlds for layer 3, Cold Storage and The Cache.** A run draws one of them, after The Terraces and The Sandbox (**Decided**, james, 2026-12-28, for version 0.1.0). **Both are in real runs,** with their final bosses and the ending after them. No person has played them yet, their branches are thin, and the branch bosses stand on stand-in models. Gemini builds them in Antigravity, and later combat branches too. Claude directs and makes enemies and models. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
+5. **Two worlds for layer 3, Cold Storage and The Cache.** A run draws one of them, after The Terraces and The Sandbox (**Decided**, james, 2026-12-28, for version 0.1.0). **Both are in real runs,** with their final bosses and the ending after them. No person has played them yet, their branches are thin, and the branch bosses stand on stand-in models. Claude has taken both over from Gemini to bring them up to the first two layers: Cold Storage's land, The Cache, and the branches each have a thread. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
 6. **Then** the hijacked layer and the boss layer. That is the first complete run.
 7. **Unlocks:** items and their collection are built ([UNLOCKS.md](UNLOCKS.md)). Still to come, on top of the profile that thread 21 of the round builds: memorial wall. The hub shows the rest: monument, log, achievements, bestiary and the Keepers ([HUB.md](HUB.md) §4c). Any time after the weapons.
 

@@ -95,6 +95,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **THE RANCH** (New things) | The ranch in the hub, on a copy of your progress that every button starts anew: **Nobody yet**, **Three**, **Twenty** with all paints earned, **Three bundles** to unpack, the third a super rare one, **Back home** with three that bring something from their errands, **Everything** they can bring and all of them dressed, and twenty in the hub before Claude is saved |
 | **A LOST ONE** (New things) | A run on The Terraces or The Sandbox that begins beside a lost Subagent, with the task you pick: flowers, a letter, or waiting. It is a whole run, so beating its last boss brings it home to the playground's ranch |
 | **MUSIC** (New things) | A button for each place and each boss. The first press plays what the game has now, each further one the next choice, and its name comes up in the chat. *Next song* goes through a place's songs, *Next round* is a boss's next round, *Small fight* gets harder with each press. The jukebox stands beside it; *All records* unlocks them. What you heard last also counts in the runs you start from here |
+| **WATER AND AIR** (New things) | A waterfall and a stream to walk up to, a button for each world's air, and *Exploring*, *In a branch*, *In a fight*: how far all of it steps back |
 | **CREDITS** (New things) | The credits ([../HUD_AND_UI.md](../HUD_AND_UI.md) §6a): **Roll them** as after a win, **Before a win** as from the main menu, without the ending. Your real ones come 8 seconds after you get home from a won run |
 | **WORKBENCH** (New things) | Minecraft's own options as dials and levers. Click turns up, sneak and click down. They are your real options and stay turned |
 | **CAMERA** | Our camera ([../CAMERA.md](../CAMERA.md)): **Shoulder view** (V does the same), **Small shake**, **Big shake**, and the films without the way to them: **Entrance**, **Into the gate**, **Arrival**. **Boss intro** takes you to the Stargazer; walk into its room. What to judge: is the tilt subtle enough, can you fight with V on, are the films short enough |
@@ -327,7 +328,7 @@ each body marker. About five minutes. Bake first (`gradlew roomBake`).
 **Shopkeepers only.** `KC_SELFTEST_ONLY='shopkeepers'` has all four greet, name a thing, sell, shrug, get hit and talk, with pictures. `KC_SELFTEST_ONLY='shop'` buys out the
 shop of a real run, visits the food stand and checks that nobody is left behind. Two to three minutes each.
 
-**Music only.** `KC_SELFTEST_ONLY='music'` plays every moment, a boss's rounds and a small fight, checks what really sounds, and uses the jukebox. Two minutes.
+**Music only.** `KC_SELFTEST_ONLY='music'` plays every moment, a boss's rounds and a small fight, checks what really sounds, and uses the jukebox, the waterfall and each world's air. Four minutes.
 
 **Building blocks only.** `KC_SELFTEST_ONLY='blocks'` takes pictures of the BLOCKS plot from near and far. About a minute.
 

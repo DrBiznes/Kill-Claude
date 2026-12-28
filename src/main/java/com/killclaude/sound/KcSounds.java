@@ -20,6 +20,19 @@ public final class KcSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> JUKEBOX_CHANGE = sound("jukebox.change"), JUKEBOX_STOP = sound("jukebox.stop");
 
+    /** Enemies by what they are made of, see {@code EnemyVoice}. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRYSTAL_HURT = sound("enemy.crystal.hurt"), CRYSTAL_DEATH = sound("enemy.crystal.death"),
+            SCREEN_HURT = sound("enemy.screen.hurt"), SCREEN_DEATH = sound("enemy.screen.death"), METAL_HURT = sound("enemy.metal.hurt"), METAL_DEATH = sound("enemy.metal.death"),
+            WOOD_HURT = sound("enemy.wood.hurt"), WOOD_DEATH = sound("enemy.wood.death"), CLOTH_HURT = sound("enemy.cloth.hurt"), CLOTH_DEATH = sound("enemy.cloth.death"),
+            SAND_HURT = sound("enemy.sand.hurt"), SAND_DEATH = sound("enemy.sand.death"), ICE_HURT = sound("enemy.ice.hurt"), ICE_DEATH = sound("enemy.ice.death");
+    /** Under every death: it switches off. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENEMY_OFF = sound("enemy.off");
+
+    /** The same warning for the same kind of attack: something comes down, along a line, out of the air, or out of itself. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARN_SLAM = sound("warn.slam"), WARN_LINE = sound("warn.line"), WARN_THROW = sound("warn.throw"), WARN_BLAST = sound("warn.blast");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOSS_ENTER = sound("boss.enter"), BOSS_FREED = sound("boss.freed"), BOSS_FREED_ECHO = sound("boss.freed.echo");
+
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(KcIds.id(name)));
     }

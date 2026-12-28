@@ -339,7 +339,7 @@ final class ColdLand {
         if (x >= 16 && x <= 44 && z >= 68 && z <= 104) return;
         if (x >= 48 && x <= 76 && z >= 60 && z <= 75) return;
         if (x >= -56 && x <= -28 && z >= -32 && z <= -10) return;
-        if (inIcebreaker(x, z, 4)) return;
+        if (inIcebreaker(x, z, 4) || ColdSecrets.near(x, z)) return;
         if (land.kept(x, z) != 0 || land.onPlot(x, z)) return;
         int y = land.top(x, z);
         if (y == Land.NONE || y < ColdStorage.LAKE + 2 || y > ColdStorage.STEP3) return;
