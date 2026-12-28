@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class SetsStation extends BasicStation {
     public SetsStation() {
-        super("sets", "START SETS", District.WEAPONS, 30, Blocks.LIGHT_BLUE_CONCRETE);
+        super("sets", "START SETS", District.LOOT, 30, Blocks.LIGHT_BLUE_CONCRETE);
     }
 
     @Override

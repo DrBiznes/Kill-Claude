@@ -6,9 +6,8 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.Luck;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.arsenal.DelayedHits;
-import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.Signatures;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.status.Statuses;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
@@ -149,7 +148,7 @@ final class Procs {
         int n = marked ? 1 : 0;
         if (Statuses.bleeds(enemy) > 0) n++;
         if (Statuses.burns(enemy) || Signatures.isBurning(enemy)) n++;
-        if (enemy.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) n++;
+        if (enemy.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || enemy.getTicksFrozen() > 0) n++;
         return n;
     }
 
@@ -158,7 +157,7 @@ final class Procs {
         for (Passive passive : List.of(Passive.MEMORY_LEAK, Passive.SEGFAULT, Passive.BURN_RATE, Passive.STACK_TRACE, Passive.WARM_BOOT_BAND, Passive.COLD_BOOT_BAND)) {
             if (ItemServer.count(player, passive) > 0) return true;
         }
-        return player.getInventory().contains(stack -> stack.is(SpellModule.EMBER_WAND.get()) || stack.is(SpellModule.FROST_WAND.get()) || "hot_path".equals(GunBuilds.buildId(stack)));
+        return player.getInventory().contains(stack -> WeaponLoot.tags(stack).contains(BuildTag.EFFECT));
     }
 
     static void tick(ServerPlayer player, State s) {

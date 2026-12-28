@@ -76,7 +76,7 @@ public final class UnlockGameTests {
                 check(helper, new HashSet<>(slots).size() == n, n + " things share places on the " + wall + " wall");
                 for (Vec3 at : slots) {
                     Vec3 off = at.subtract(wall.middle);
-                    check(helper, Math.abs(off.x) + Math.abs(off.z) <= wall.wide / 2.0 && off.y >= 0 && off.y <= 2, n + " things hang past the " + wall + " wall");
+                    check(helper, Math.abs(off.x) + Math.abs(off.z) <= wall.wide / 2.0 + 1e-6 && off.y >= 0 && off.y <= 2, n + " things hang past the " + wall + " wall");
                 }
             }
         }

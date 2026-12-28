@@ -102,6 +102,15 @@ public final class PackGameTests {
             inv.add(new ItemStack(Items.BREAD));
             inv.add(new ItemStack(ItemModule.HOOKSHOT.get()));
             check(helper, hands(inv) == 3, "a weapon, food and a tool belong on the hotbar");
+
+            // Nine things on the hotbar and nothing in the pack: what is used from the hand waits outside.
+            for (ItemStack stack : List.of(new ItemStack(SpellModule.SPARK_WAND.get()), GunKit.gun(GunTuning.MUSKET), new ItemStack(Items.BREAD, 3), new ItemStack(ItemModule.HOOKSHOT.get()))) {
+                inv.clearContent();
+                for (int i = 0; i < 9; i++) inv.setItem(i, new ItemStack(KitRegistry.BLADE.get()));
+                ItemStack left = stack.copy();
+                check(helper, !inv.add(left) && left.getCount() == stack.getCount() && !PackRules.hasRoom(inv, stack), stack + " went into the pack");
+                check(helper, inv.add(passive(Passive.HEADROOM, 1)) && inv.add(bullets(5)), "a full hotbar keeps items or ammo out of the pack");
+            }
         });
     }
 
@@ -115,7 +124,7 @@ public final class PackGameTests {
                     clicks(helper, player, player.inventoryMenu, null, 9, MENU_HOTBAR, MENU_OFFHAND, stack, full);
                 }
             }
-            // A weapon still goes everywhere.
+            // A weapon only goes to the hands. One that lies in the pack from before can be fetched.
             Inventory inv = player.getInventory();
             inv.clearContent();
             ItemStack wand = new ItemStack(SpellModule.SPARK_WAND.get());
@@ -123,7 +132,15 @@ public final class PackGameTests {
             player.inventoryMenu.clicked(9, 4, ClickType.SWAP, player);
             check(helper, inv.getItem(4).is(wand.getItem()), "the number key did not bring a wand to the hotbar");
             player.inventoryMenu.clicked(MENU_HOTBAR + 4, 0, ClickType.QUICK_MOVE, player);
-            check(helper, inv.getItem(9).is(wand.getItem()), "shift-click did not bring a wand to the pack");
+            check(helper, inv.getItem(4).is(wand.getItem()) || hands(inv) == 1, "shift-click brought a wand to the pack");
+            inv.clearContent();
+            inv.setItem(4, wand.copy());
+            player.inventoryMenu.clicked(9, 4, ClickType.SWAP, player);
+            check(helper, inv.getItem(9).isEmpty(), "the number key brought a wand to the pack");
+            player.inventoryMenu.clicked(MENU_HOTBAR + 4, 0, ClickType.PICKUP, player);
+            player.inventoryMenu.clicked(9, 0, ClickType.PICKUP, player);
+            check(helper, inv.getItem(9).isEmpty() && player.inventoryMenu.getCarried().is(wand.getItem()), "a click put a wand in the pack");
+            player.inventoryMenu.setCarried(ItemStack.EMPTY);
         });
     }
 
@@ -209,6 +226,11 @@ public final class PackGameTests {
             RunPack tidy = RunPack.of(player);
             PackRules.tidy(player);
             check(helper, RunPack.of(player).inventory().equals(tidy.inventory()), "a tidy pack was moved again");
+            inv.clearContent();
+            inv.setItem(12, new ItemStack(KitRegistry.BLADE.get()));
+            inv.setItem(30, new ItemStack(Items.BREAD, 7));
+            PackRules.tidy(player);
+            check(helper, hands(inv) == 2 && count(inv, new ItemStack(Items.BREAD)) == 7, "a weapon and food from an old pack did not come to the hotbar: " + inv.items);
 
             // Full of food: it changes places. Full of what may not be in the hand either: it stays.
             inv.clearContent();

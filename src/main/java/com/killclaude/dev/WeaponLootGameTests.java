@@ -272,7 +272,7 @@ public final class WeaponLootGameTests {
         return Math.abs(a - b) < 1e-6;
     }
 
-    /** The shrine never comes back empty-handed: the only weapon of a tier goes one up, and benched ones and books never appear. */
+    /** The shrine never comes back empty-handed: the only weapon of a tier goes one up, and books never appear. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
     public static void gambleStaysInPool(GameTestHelper helper) {
