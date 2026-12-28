@@ -37,6 +37,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The threads of the next big round, what each owns, who merges | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
 | The brief of each thread in that round, ready to send | [dev/BRIEFS.md](dev/BRIEFS.md) |
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
+| The permanent layer 4, and how a modifier is unlocked there (a proposal until james picks a direction) | [layers/latent_space/](layers/latent_space/README.md) |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
 | Which items a run can give, how the rest are unlocked, the collection | [UNLOCKS.md](UNLOCKS.md) |
