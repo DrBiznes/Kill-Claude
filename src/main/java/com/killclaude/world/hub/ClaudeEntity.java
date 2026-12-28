@@ -18,6 +18,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A Claude: a person with a player's body and a skin of their own. Cannot be hurt, pushed or saved with the world;
@@ -34,6 +35,10 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
     private int roam;
     private boolean renovated;
     private int stuckFor;
+    /** Where somebody has sent them, away from their post, or null. */
+    private @Nullable Vec3 errand;
+    private Vec3 lastSeen = Vec3.ZERO;
+    private int noFurther;
 
     public ClaudeEntity(EntityType<? extends ClaudeEntity> type, Level level) {
         super(type, level);
@@ -85,6 +90,32 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
         setYBodyRot(postYaw);
     }
 
+    /** On foot to somewhere else, which is their post from then on. Safe to call again while they are on their way. */
+    public void walkTo(Vec3 to) {
+        errand = to;
+        post = to;
+    }
+
+    /** @return true while they are on their way */
+    private boolean walk() {
+        if (errand == null) return false;
+        if (position().distanceToSqr(errand) < 1.5 * 1.5) {
+            errand = null;
+            getNavigation().stop();
+            return false;
+        }
+        if (getNavigation().isDone()) getNavigation().moveTo(errand.x, errand.y, errand.z, 1.15);
+        if (tickCount % 20 != 0) return true;
+        noFurther = position().distanceToSqr(lastSeen) < 1 ? noFurther + 1 : 0;
+        lastSeen = position();
+        // Something is in the way that should not be. Better a hop than a guide who stands at a fence.
+        if (noFurther >= 4) {
+            moveTo(errand.x, errand.y, errand.z, getYRot(), 0);
+            noFurther = 0;
+        }
+        return true;
+    }
+
     public String role() {
         return role;
     }
@@ -105,6 +136,7 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (walk()) return;
         if (position().distanceToSqr(post) > (roam + 6) * (roam + 6)) goHome();
         if (!renovated) return;
         if (stuckFor > 0) {

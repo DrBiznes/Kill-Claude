@@ -287,15 +287,23 @@ public final class Hub {
         }
     }
 
-    private static void spawn(ServerLevel level, String role, Vec3 at, float yaw, ItemStack holds) {
+    /** Claude, somewhere else than at the gate: he is only ever in one place. @return null while that place is not awake */
+    public static @Nullable ClaudeEntity hostAt(ServerLevel level, Vec3 at, float yaw) {
+        if (!level.isPositionEntityTicking(BlockPos.containing(at))) return null;
+        level.getEntities(CLAUDE.get(), c -> c.role().equals(HOST)).forEach(Entity::discard);
+        return spawn(level, HOST, at, yaw, ItemStack.EMPTY);
+    }
+
+    private static @Nullable ClaudeEntity spawn(ServerLevel level, String role, Vec3 at, float yaw, ItemStack holds) {
         ClaudeEntity claude = CLAUDE.get().create(level);
         // Into an unloaded chunk they would be gone again at once.
-        if (claude == null || !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at))) return;
+        if (claude == null || !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at))) return null;
         claude.cast(role, role, at, yaw, 0, false);
         claude.setItemSlot(EquipmentSlot.MAINHAND, holds);
         claude.setCustomName(Component.translatable("killclaude.hub.name." + role));
         claude.setCustomNameVisible(true);
         level.addFreshEntity(claude);
+        return claude;
     }
 
     // ---- Talking --------------------------------------------------------------------------------

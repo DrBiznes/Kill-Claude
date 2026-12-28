@@ -46,6 +46,11 @@ final class HubScript {
             then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the new land to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
                     player.level().dimension().location()));
         }
+        // The letter lies over everything until it is answered, so only the walk is looked at. runHubSelfTest -Pland=opening does it all.
+        press(buttons, "hub/opening", 60);
+        inHub(HubLayout.LAND.dimension(false), "opening");
+        then(240, player -> KillClaude.LOGGER.info("[selftest] {} Claude comes to the landing", com.killclaude.world.hub.opening.Opening.running(player) ? "ok" : "FAIL"));
+        then(5, Playground::enter);
         // The swap, as after a first win. Both stand by now.
         press(buttons, "hub/win", 60);
         inHub(HubLayout.LAND.dimension(false), "win");
