@@ -281,7 +281,8 @@ public final class Director implements SavePart {
     /** Everybody hears once where their words go, and the host why it isn't the real one they set up. */
     private void notice() {
         if (why != null) tellHost(Component.translatable("killclaude.director.stand_in." + why));
-        if (!(brain instanceof ModelBrain model)) return;
+        // In the ending he is gone, so nothing is sent.
+        if (run.stage() || !(brain instanceof ModelBrain model)) return;
         Component text = Component.translatable("killclaude.director.notice", model.provider()).withStyle(ChatFormatting.GRAY);
         run.party().forEach(p -> p.sendSystemMessage(text));
     }
@@ -470,7 +471,7 @@ public final class Director implements SavePart {
         if (money == null) return;
         ((ModelBrain) brain).tally().forEach((kind, tally) -> write("tokens", kind.name().toLowerCase(java.util.Locale.ROOT) + ": " + tally));
         write("cost", Money.text(money.run()) + ", " + missed + " of " + answers + " answers from the stand-in");
-        tellHost(Component.translatable("killclaude.director.cost", Money.text(money.run()), answers, missed));
+        if (answers > 0) tellHost(Component.translatable("killclaude.director.cost", Money.text(money.run()), answers, missed));
     }
 
     // ---- Asking ----------------------------------------------------------------------------------

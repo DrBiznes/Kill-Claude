@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 final class HubChat {
     private HubChat() {}
 
+    private static final Pattern DOING = Pattern.compile("(?i)\\b(doing|making|building|up to|working on)\\b");
     private static final double HEARS = 8;
     /** Ticks between two answers for one player. */
     private static final int GAP = 60;
@@ -88,7 +90,7 @@ final class HubChat {
             brain = null;
         }
         if (brain == null) {
-            answer(player, standIn.chat(said, player.getScoreboardName()));
+            answer(player, written(player, claude, said));
             return;
         }
         answers++;
@@ -106,7 +108,7 @@ final class HubChat {
             busy = false;
             if (player.hasDisconnected()) return;
             if (line != null && player.getUUID().equals(with)) remember("you: " + line);
-            answer(player, line != null ? line.replaceAll("(?i)\\bP1\\b", Matcher.quoteReplacement(player.getScoreboardName())) : standIn.chat(said, player.getScoreboardName()));
+            answer(player, line != null ? line.replaceAll("(?i)\\bP1\\b", Matcher.quoteReplacement(player.getScoreboardName())) : written(player, claude, said));
         }));
     }
 
@@ -115,6 +117,17 @@ final class HubChat {
         if (claude == null) return;
         claude.lookAt(player);
         claude.speak(Component.literal(line));
+    }
+
+    /** Without the model. Asked what he is at, he says what he would have mumbled anyway. */
+    private static String written(ServerPlayer player, HostEntity claude, String said) {
+        String key = "killclaude.hub_claude.doing." + claude.doing() + ".";
+        if (DOING.matcher(said).find() && Language.getInstance().has(key + 1)) {
+            int n = 1;
+            while (Language.getInstance().has(key + (n + 1))) n++;
+            return Language.getInstance().getOrDefault(key + (1 + claude.getRandom().nextInt(n)));
+        }
+        return standIn.chat(said, player.getScoreboardName());
     }
 
     private static void remember(String line) {

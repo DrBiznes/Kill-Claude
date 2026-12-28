@@ -137,6 +137,7 @@ public final class PlaygroundSelfTest {
             // Claude himself, walking about in the hub: at every chore, then with people and at the gate.
             Map.entry("host", HubHostScript::chores),
             Map.entry("host_people", HubHostScript::people),
+            Map.entry("host_chat", HubHostScript::chat),
             // The board OLD TOWN: each button leads to its own place in the hub.
             Map.entry("old_town_board", OldTownScript::oldTown),
             // The hub's workbench: every dial a step and back, by hand.

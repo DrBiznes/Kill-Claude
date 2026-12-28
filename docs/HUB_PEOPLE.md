@@ -126,7 +126,7 @@ He likes places near players best. **Greeting, mumbling and answering** are set 
 **In code,** `world/hub/host`: `Mind` is his day, `HostEntity` the body, `Ways` the roads as a net (`Homestead.ROADS`), `BuildingSite` what he builds, `HubClaude` the way in for others: `near`, `lead`, `stopLeading`. Places are in `rooms/content/hub/HubHost`.
 **A new chore** is one name in `Chore`, its places in `HubHost.CHORES`, a line in `Mind.work` and one in the lang file.
 **What he puts into the world** is taken away before it is saved, so the land always matches its plan.
-**Trying it:** playground, board WALKING CLAUDE. **Robots:** `KC_SELFTEST_ONLY=host` for every chore, `host_people` for clicks, the gate, coming back from a run and leading. `HubHostGameTests` holds every place to having ground and a way to it.
+**Trying it:** playground, board WALKING CLAUDE. **Robots:** `KC_SELFTEST_ONLY=host` for every chore, `host_people` for clicks, the gate, coming back from a run and leading, `host_chat` for typing near him. `HubHostGameTests` holds every place to having ground and a way to it.
 
 ## 8. Still to come
 
