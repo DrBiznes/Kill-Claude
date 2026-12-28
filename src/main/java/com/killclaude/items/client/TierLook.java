@@ -6,6 +6,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
@@ -26,7 +27,8 @@ public final class TierLook {
             Tier tier = ItemTiers.of(event.getItemStack());
             if (tier != null && !event.getToolTip().isEmpty()) event.getToolTip().add(1, tier.label());
         });
-        NeoForge.EVENT_BUS.addListener((RenderTooltipEvent.Color event) -> {
+        // After the HUD's own colours for every tooltip.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (RenderTooltipEvent.Color event) -> {
             Tier tier = ItemTiers.of(event.getItemStack());
             if (tier == null) return;
             event.setBorderStart(0xFF000000 | tier.color);

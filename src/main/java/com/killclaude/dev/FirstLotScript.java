@@ -136,7 +136,17 @@ final class FirstLotScript {
         then(1, player -> closeUp = true);
         for (String build : new String[] {"build_bleed", "build_crit", "build_chain", "pair_missiles", "pair_lightning", "pair_bands"}) {
             then(10, player -> stage(player, EnemyEntities.SPINNER.get(), 6, true, GunBuilds.create("token_stream")));
+            // The board stands so far from the arena that its command block sleeps, so the robot walks over as a person would.
+            PlacedButton board = buttons.get("builds/" + build);
+            then(10, player -> player.teleportTo(player.serverLevel(), board.buttonPos().getX() + 0.5, board.buttonPos().getY(), board.buttonPos().getZ() + 0.5, 0f, 0f));
             press(buttons, "builds/" + build, 10);
+            then(5, player -> {
+                player.teleportTo(player.serverLevel(), 0.5, Playground.STAND_Y, -20.5, 0f, 0f);
+                look(player, new Vec3(0.5, Playground.STAND_Y + 0.9, -14));
+                if (player.getInventory().items.stream().noneMatch(stack -> stack.getItem() instanceof com.killclaude.items.PassiveItem)) {
+                    com.killclaude.KillClaude.LOGGER.error("[selftest] FAIL {} gave no items", build);
+                }
+            });
             then(1, player -> CROWD.forEach(e -> e.setHealth(e.getMaxHealth())));
             // Eight hits of a gun's size, one after another.
             for (int i = 0; i < 8; i++) {
