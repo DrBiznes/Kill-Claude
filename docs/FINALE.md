@@ -135,11 +135,11 @@ Minecraft doesn't let a player walk on a moving, tilted model. So **the arm is a
 
 ## 6. Models
 
-Handed to the Blockbench thread, in this order. Until they are in, code uses block displays and existing models.
+F1 to F5 are drawn, and F6 for The Tutorial and the King of the Castle. Layer 3's two final bosses need models before they can have seats. What code has to know about each: [ENEMIES.md](ENEMIES.md) §8.
 
 | # | Model | What for |
 |---|---|---|
-| F1 | **Mecha Grok's arm,** `mecha_grok_arm` | 24 long, 4 wide, hinge at the shoulder; flat upper side in a straight line; a clamp at the far end for a house. Animations: `raise` 2.0 s, `slam` 0.3 s, `rest` loop, `shake` 0.8 s, `lift` 1.0 s |
+| F1 | **Mecha Grok's arm,** `mecha_grok_arm` | covers 24 along the floor and rises 12, so about 27 long, 4 wide, hinge at the shoulder; flat upper side in a straight line; a clamp at the far end for a house. Animations: `raise` 2.0 s, `slam` 0.3 s, `rest` loop, `shake` 0.8 s, `lift` 1.0 s |
 | F2 | **Mecha Grok's body,** `mecha_grok` | Hips up, 26 high: patched from roofs, walls and chimneys of the hub over a gray frame; one big cold lamp for an eye; a chest that opens like a house's front. `idle`, `telegraph_` and `attack_` for `beam`, `rain`, `fist`, `stolen`; `break` for each round; `open`, `collapse` |
 | F3 | **"Claude" at the table,** `false_claude` | 9 high, seated, detached hands, a mask that is nearly his face, in three states and one crack. `deal`, `shuffle`, `sweep`, `crack` |
 | F4 | **The core,** `grok_core` | 1.2 across, one cold eye, plates that spin. `idle`, `flee`, `delete`, `open`, `freeze`, `burst` |
