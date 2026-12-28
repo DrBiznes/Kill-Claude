@@ -69,6 +69,7 @@ public final class Cache {
             plot("food", Kind.SHOP, -30, SAND, 102, 5, Direction.EAST, -24, SAND + 1, 102),
             plot("tide_wheel", Kind.LANDMARK, 16, SAND, 74, 4, Direction.WEST, 11, SAND + 1, 74),
             plot("shop", Kind.SHOP, 66, SAND, 64, 8, Direction.WEST, 57, SAND + 1, 64),
+            plot("finest_findings", Kind.SHOP, -22, SAND, 86, 6, Direction.EAST, -15, SAND + 1, 86),
             plot("wide_spot", Kind.BRANCH, -88, SAND, -33, 24, Direction.EAST, -63, SAND + 1, -33),
             plot("tall_spot", Kind.BRANCH, 98, DOOR_FLOOR, -14, 22, Direction.WEST, 75, DOOR_FLOOR + 1, -14),
             plot("door_west", Kind.BRANCH, -106, DOOR_FLOOR, 52, 10, Direction.EAST, -95, DOOR_FLOOR + 1, 52),
@@ -118,6 +119,7 @@ public final class Cache {
             CacheDoors.build(site, s);
             CacheChest.build(site, s);
             CachePlaces.build(site, s, land);
+            Bottlings.build(site, s);
         }
         settle(s);
         Plot entry = plot("entry");
@@ -185,7 +187,7 @@ public final class Cache {
         land.road(path, 4, new double[][] {{56, -73, SAND}, {42, -96, SAND}, {30, -112, SAND}});
         land.road(path, 4, new double[][] {{30, -112, SAND}, {14, -108, 45}, {0, -105, DOOR_FLOOR}});
 
-        // Flatten the 11 floor-level plots (entry, door_high, and reroll_shrine are built separately).
+        // Flatten the floor-level plots (entry, door_high, and reroll_shrine are built separately).
         for (Plot p : PLOTS) {
             if (p.id().equals("entry") || p.id().equals("door_high") || p.id().equals("reroll_shrine")) continue;
             land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 5);
