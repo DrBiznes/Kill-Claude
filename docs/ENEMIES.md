@@ -296,6 +296,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `mecha_kit.py` | Nothing by itself: house walls, roofs and slabs, a tighter texture layout, delivery for models of 8 px a block, and `unflicker`, which grows a box by a hair where two faces would share a plane |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
 | `paper_dragon.py`, `tall_tale.py`, `stapler.py`, `ghostwriter.py`, `outliner.py` | The Fine Print's three bosses, its final boss and its enemy ([its README](layers/fine_print/README.md) §9) |
+| `horse.py`, `clockwork_horse.py`, `odds_on.py` | The Frontier's horse with its four blankets, and the race's cheat on his ([its README](layers/frontier/README.md) §8) |
+| `own_guns.py pea_shooter` | The Pea Shooter, a gun like the others of that script |
 | `paper_kit.py` | Nothing by itself: surfaces painted with the game's own block pictures, and `twin`, by which boxes that look the same share one place in the texture |
 
 **What code has to know**
@@ -304,6 +306,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Tall Tale** (`tall_tale.py`): flat, drawn at twice its size on the screen, with its paw and its jaws as two pictures of their own (`tall_tale_paw.png`, `tall_tale_jaws.png`) where the attack lands. `TallTaleRenderer` does both.
 - **The Stapler** (`stapler.py`, 2.6 × 2.2): `telegraph_bite` 1.0, `attack_leap` 0.6 (lands at 0.3), `stuck` (loop, jaw in the floor), `telegraph_strip` 0.8, `telegraph_clack` 1.0 (hits at 0.1 and 0.4), `telegraph_tab` 2.0 (its foot on the red). `stunned` is on its back.
 - **The Ghostwriter** (`ghostwriter.py`, 4.0 × 6.0): `telegraph_capital` 1.2, `_roller` 1.1, `_stops` 1.0, `_page` 2.0. The `roller` is gone from 0.15 to 0.55 s of `attack_roller`, while the real one crosses the court. Its hood is `box_1` to `box_3`. The letters are blocks.
+- **The Frontier's horse** (`horse.py`, 1.4 × 1.6, a vanilla horse's seat): `idle` 4.0, `walk` 1.0, `gallop` 0.5, `burst` 0.4, `graze` 5.0 and `swim` 1.0 are loops, `jump` is 0.9. Textures `horse` (red), `horse_teal`, `horse_gold`, `horse_plum`. Nothing on it glows: no glow layer. The bones and gaits are shared with `clockwork_horse.py`.
+- **The clockwork horse** (`clockwork_horse.py`): `idle`, `gallop`, `rocket` 1.0 (the warning, while it runs), `boost` (loop, as long as it burns), `overheat` (loop), `jump` 0.9, `rocket_off` 1.6, `happy` (loop, without the rocket).
+- **Odds-On** (`odds_on.py`): his origin is the top of the saddle and his legs hang below it, so he rides without an offset of his own. `idle`, `gallop`, `boost`, `overheat`, `beaten` and `happy` are loops that go with the horse's. `rocket` 1.0, `telegraph_bale` 1.0 then `attack_bale` 0.4 (the bale is gone at 0.1), `start` 1.4 (the pistol goes off at 0.8), `freed` 4.0 (at 2.5 and 3.0).
 - **The Outliner** (`outliner.py`, 0.7 × 1.9): `telegraph_draw` 2.5 runs on the spot with its point on the floor; the code moves it, either way round. `sharpen` is a loop of 2 s.
 
 - **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
