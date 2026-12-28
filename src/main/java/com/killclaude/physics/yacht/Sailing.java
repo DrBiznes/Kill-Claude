@@ -7,17 +7,15 @@ package com.killclaude.physics.yacht;
 public final class Sailing {
     /** Steps of the sail, and the speed each one pulls towards, blocks per second. */
     public static final int FULL = 3;
-    private static final double[] SPEED = {0, 5, 9, 13.5};
-    private static final double PULL = 0.7, MOST_PULL = 4.5, DRAG = 3.5, HILLS = 6;
+    private static final double[] SPEED = {0, 8, 14, 20};
+    private static final double PULL = 0.9, MOST_PULL = 8, DRAG = 6, HILLS = 6;
     /** However steep it is, a set sail keeps it at this speed. */
-    private static final double CREEP = 2.5;
+    private static final double CREEP = 4;
     /** A gust every so many seconds, for so long, and how much more it pulls. */
-    static final double GUST_EVERY = 12, GUST_LASTS = 3, GUST = 1.4;
+    static final double GUST_EVERY = 12, GUST_LASTS = 3, GUST = 1.25;
     /** Softer than the world's, so that a jump is felt. The crew falls faster than this and stays on the deck. */
     private static final double FALL = 15;
-    /** With the sail down it takes itself to a landing this near. */
-    private static final double CATCH = 9;
-    private static final double BY_ITSELF = 8;
+    private static final double BY_ITSELF = 14;
 
     private final Rut rut;
     double s, speed;
@@ -36,14 +34,36 @@ public final class Sailing {
         y = rut.at(s).y;
     }
 
+    /** What a step of the sail pulls towards, blocks per second. */
+    static double speed(int sail) {
+        return SPEED[sail];
+    }
+
+    /** Lies at this landing from now on, as if it had always been there. */
+    void moor(int landing) {
+        s = rut.landing(landing);
+        y = rut.at(s).y;
+        speed = rise = 0;
+        sail = 0;
+        target = -1;
+    }
+
     public int sail() {
         return sail;
     }
 
-    /** Setting the sail takes the helm back from wherever it was going by itself. */
+    /** Setting the sail takes the helm back from wherever it was going by itself. Taking it all in lets it run on to the next landing it can stop at. */
     public void sail(int step) {
         sail = Math.clamp(step, 0, FULL);
-        if (sail > 0) target = -1;
+        target = -1;
+        if (sail > 0 || speed < 0.01) return;
+        double least = speed * speed / (2 * DRAG) + 2, best = 1e9;
+        for (int again = 0; again < 2; again++) for (double landing : rut.landings) {
+            double way = rut.ahead(s, landing) + again * rut.length();
+            if (way < least || way >= best) continue;
+            best = way;
+            target = landing;
+        }
     }
 
     /** Sail down, and on to this landing by itself. */
@@ -86,9 +106,6 @@ public final class Sailing {
 
     public void step(double dt) {
         seconds += dt;
-        if (target < 0 && sail == 0 && speed > 0 && speed < 4.5) {
-            for (double landing : rut.landings) if (rut.ahead(s, landing) < CATCH) target = landing;
-        }
         if (target >= 0) {
             double left = rut.ahead(s, target);
             if (left < 0.06 || left > rut.length() - 1.0) {

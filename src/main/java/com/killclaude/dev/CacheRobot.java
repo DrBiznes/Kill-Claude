@@ -5,6 +5,7 @@ import static com.killclaude.dev.RunSelfTest.check;
 import static com.killclaude.dev.RunSelfTest.log;
 import static com.killclaude.dev.RunSelfTest.me;
 import static com.killclaude.dev.RunSelfTest.on;
+import static com.killclaude.dev.RunSelfTest.picture;
 import static com.killclaude.dev.RunSelfTest.shot;
 import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
@@ -139,38 +140,104 @@ final class CacheRobot {
     }
 
     private static void bell() {
-        int[] stops = {-18, 0, 34};
-        for (int to : new int[] {1, 2, 0}) {
-            press("call_bell_" + to);
-            until("the bell at stop " + to, 700, () -> Math.abs(ride() - stops[to]) < 0.1);
-            log("  the bell is at stop {}", to);
-            if (to == 0) break;
-            go(56, 44 + stops[to] + 1.2, -88);
+        int[] stops = {-74, -18, 0, 34};
+        press("call_bell_2");
+        until("the elevator at the sand", 1400, () -> Math.abs(ride()) < 0.1);
+        go(44, 46, -72);
+        look(56, 49, -88);
+        shot("cache_bell");
+        for (int next : new int[] {3, 0, 1}) {
+            int from = next == 3 ? 2 : next == 0 ? 3 : 0;
+            press("call_bell_" + from);
+            until("the elevator at stop " + from, 1400, () -> Math.abs(ride() - stops[from]) < 0.1);
+            go(56, 44 + stops[from] + 1.2, -88);
             waitTicks(10);
-            int next = to == 1 ? 2 : 0;
             press("call_bell_" + next);
             look(56, 44 + stops[next] + 2, -40);
-            until("the ride to stop " + next, 700, () -> Math.abs(ride() - stops[next]) < 0.1);
+            if (next == 0) down();
+            until("the ride to stop " + next, 1400, () -> Math.abs(ride() - stops[next]) < 0.1);
             waitTicks(5);
-            check(Math.abs(feet() - (44 + stops[next] + 1)) < 1, "the bell lost its rider on the way to " + next + ": feet " + feet());
-            check(on(() -> SableBridge.bodyUnder(me()) != null), "nobody stands in the bell at stop " + next);
+            check(Math.abs(feet() - (44 + stops[next] + 1)) < 1, "the elevator lost its rider on the way to " + next + ": feet " + feet());
+            check(on(() -> SableBridge.bodyUnder(me()) != null), "nobody stands in the elevator at stop " + next);
+            picture("cache_bell_stop" + next);
         }
-        press("call_bell_0");
-        look(56, 28, -100);
-        shot("cache_bell_grotto");
+        deep();
         press("call_bell_1");
         go(62, 27, -99);
         look(55, 34, -86);
         shot("cache_bell_well");
+        whale();
         go(-126, 45, -10);
         look(-126, 58, -17);
         shot("cache_shaft");
         go(-30, 59, 100);
         look(0, 62, 0);
         shot("cache_chest");
-        go(40, 46, -74);
-        look(56, 48, -88);
-        shot("cache_bell");
+        go(0, 59, 128);
+        look(0, 62, 0);
+        shot("cache_gate");
+        go(-46, 46, -90);
+        look(-34, 52, -118);
+        shot("cache_drill");
+    }
+
+    /** Past the reef, into the squid's arms, and out of them. */
+    private static void down() {
+        look(75, 2, -100);
+        until("the reef", 1000, () -> ride() < -38);
+        picture("cache_deep_reef");
+        look(56.5, -5.5, -74.5);
+        until("the squid", 400, () -> ride() < -50.9);
+        waitTicks(8);
+        double held = ride();
+        picture("cache_squid");
+        log("  held at {}, rider {} over the deck", held, feet() - 45 - ride());
+        check(held > -51.6, "the squid does not hold the elevator");
+        for (int i = 0; i < 12; i++) {
+            waitTicks(10);
+            log("  the fall: elevator {}, rider {} over the deck", ride(), feet() - 45 - ride());
+        }
+    }
+
+    private static void deep() {
+        go(58, -29, -99);
+        look(36, -22, -87);
+        shot("cache_deep_temple");
+        look(56, -4, -74);
+        shot("cache_deep_up");
+        go(66, -29, -80);
+        look(80, -20, -100);
+        shot("cache_deep_city");
+        // Whoever falls all the way lands in the basin.
+        press("call_bell_3");
+        until("the elevator out of the way", 1400, () -> ride() > 0);
+        float before = on(() -> me().getHealth());
+        go(56, 30, -88);
+        until("the fall into the deep", 400, () -> me().getY() < hub.site.origin.getY() - 28.5);
+        waitTicks(20);
+        check(feet() < -28 && feet() > -36, "a fall into the deep ends at " + feet());
+        check(on(() -> me().getHealth()) >= before - 0.5, "a fall into the deep hurts");
+        shot("cache_deep_basin");
+    }
+
+    private static void whale() {
+        go(-56, 45, 20);
+        look(-84, 51, 10);
+        shot("cache_whale");
+        go(-84, 47, 10);
+        look(-100, 50, 9);
+        shot("cache_whale_salon");
+        press("organ");
+        go(-94, 47, 11);
+        look(-100, 50, 8);
+        waitTicks(60);
+        shot("cache_whale_organ");
+        go(-101, 49, 12);
+        look(-108, 50, 10);
+        shot("cache_whale_engine");
+        go(-94, 45, 32);
+        look(-94, 52, 10);
+        shot("cache_whale_side");
     }
 
     /** A real Slam by the real client. */

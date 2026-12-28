@@ -7,6 +7,7 @@ import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.Station;
 import com.killclaude.playground.StationButton;
+import com.killclaude.playground.lab.WeatherSwitch;
 import com.killclaude.run.RunManager;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,6 +57,7 @@ public class WorldStation extends BasicStation {
             String title = Layers.ALL.stream().anyMatch(l -> l.id().equals(next)) ? Layers.get(next).title().getString() : "the way home";
             out.add(StationButton.command("on_" + next, "On to " + title, "as if won", "killclaude run won " + layer.id() + " " + next));
         }
+        out.add(WeatherSwitch.button());
         out.addAll(more());
         return out;
     }

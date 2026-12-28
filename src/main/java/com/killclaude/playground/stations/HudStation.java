@@ -19,7 +19,9 @@ import com.killclaude.rooms.text.TextModule;
 import com.killclaude.run.HudFeed;
 import com.killclaude.run.Temperature;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -53,6 +55,16 @@ public final class HudStation extends BasicStation {
     private static final List<BlockPos> TEXTS = new ArrayList<>();
     private static @Nullable ServerLevel textLevel;
     private static int bossAge, waveAge, partyAge;
+    /** What a full build sets off in a fight: ticks left of it, who sees it, and every how many ticks each goes off. */
+    private static final int FLOOD_TICKS = 15 * 20;
+    private static int flood;
+    private static @Nullable UUID flooded;
+    private static final Map<Passive, Integer> FLOOD = new EnumMap<>(Map.ofEntries(
+            Map.entry(Passive.BLAST_RADIUS, 5), Map.entry(Passive.CRITICAL_PATH, 7), Map.entry(Passive.BROADCAST_STORM, 10), Map.entry(Passive.AUTOCOMPLETE, 13),
+            Map.entry(Passive.ATTENTION_HEAD, 10), Map.entry(Passive.WEBHOOK, 17), Map.entry(Passive.FAN_OUT, 13), Map.entry(Passive.CHAIN_OF_THOUGHT, 16),
+            Map.entry(Passive.MEMORY_LEAK, 19), Map.entry(Passive.SEGFAULT, 11), Map.entry(Passive.POSITIVE_FEEDBACK, 11), Map.entry(Passive.LUCKY_SEED, 23),
+            Map.entry(Passive.HIGH_CONFIDENCE, 29), Map.entry(Passive.STACK_TRACE, 31), Map.entry(Passive.CASCADING_FAILURE, 37), Map.entry(Passive.BURN_RATE, 37),
+            Map.entry(Passive.ORPHAN_PROCESS, 37), Map.entry(Passive.WARM_CACHE, 37), Map.entry(Passive.RETRY, 26), Map.entry(Passive.ROUNDING_RING, 70)));
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> tick(event));
@@ -83,9 +95,13 @@ public final class HudStation extends BasicStation {
                     HudFeed.extraClock = !HudFeed.extraClock;
                 }),
                 StationButton.toggle("pause", "Pause screen", () -> HudFeed.extraStatus == null ? "no run" : "in a run", player -> HudFeed.extraStatus = HudFeed.extraStatus == null ? status() : null),
-                StationButton.action("procs", "Item procs", "press it often", player -> {
+                StationButton.action("procs", "Item procs", "3 of them", player -> {
                     for (Passive passive : List.of(Passive.AUTOCOMPLETE, Passive.GRADIENT_DESCENT, Passive.ZERO_SHOT)) proc(player, passive);
                     proc(player, Passive.AUTOCOMPLETE);
+                }),
+                StationButton.toggle("flood", "Late in a run", () -> flood > 0 ? "going off" : "20 item procs", player -> {
+                    flood = flood > 0 ? 0 : FLOOD_TICKS;
+                    flooded = player.getUUID();
                 }),
                 StationButton.action("text", "Text in the air", "and two chats", HudStation::text),
                 StationButton.action("clear", "Clear", "all of it", player -> clear()));
@@ -174,11 +190,19 @@ public final class HudStation extends BasicStation {
         drop(boss);
         drop(wave);
         boss = wave = null;
+        flood = 0;
+        flooded = null;
         HudFeed.clearExtras();
     }
 
     private static void tick(ServerTickEvent.Post event) {
         if (!HudFeed.EXTRA_PARTY.isEmpty() && ++partyAge % 5 == 0) members(thirdDown);
+        if (flood > 0) flood--;
+        if (flood > 0 && event.getServer().getPlayerList().getPlayer(flooded) instanceof ServerPlayer player) {
+            FLOOD.forEach((passive, every) -> {
+                if (flood % every == 0) proc(player, passive);
+            });
+        }
         if (boss != null) {
             float left = 1 - ++bossAge / (float) BOSS_TICKS;
             if (left < 0) {

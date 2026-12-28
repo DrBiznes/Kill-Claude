@@ -199,6 +199,17 @@ public final class ItemTextGameTests {
         item(w, "tab_shift.more", MeleeTuning.DANCE_TICKS / 20.0, MeleeTuning.DANCE_DAMAGE);
         item(w, "legacy_code.desc", 2, MeleeTuning.SLAB_DAMAGE, MeleeTuning.SMASH_DAMAGE, MeleeTuning.SMASH_HELD_DAMAGE);
         item(w, "legacy_code.more", MeleeTuning.PLUNGE_DAMAGE, MeleeTuning.PLUNGE_RADIUS, MeleeTuning.PLUNGE_RECHARGE / 20.0);
+        item(w, "git_pull.desc", 2, MeleeTuning.POLE_DAMAGE, MeleeTuning.ROUND_DAMAGE);
+        item(w, "git_pull.more", MeleeTuning.HOOK_DAMAGE, MeleeTuning.HOOK_RECHARGE / 20.0);
+        item(w, "ban_hammer.desc", 2, MeleeTuning.HAMMER_DAMAGE, MeleeTuning.POUND_DAMAGE);
+        item(w, "ban_hammer.more", MeleeTuning.BAN_DAMAGE, MeleeTuning.BAN_WALL_DAMAGE, MeleeTuning.BAN_RECHARGE / 20.0);
+        item(w, "zip_bomb.desc", ThrownTuning.ZIP_RADIUS, ThrownTuning.ZIP_DAMAGE);
+        item(w, "cherry_picks.desc", ThrownTuning.PICK_DAMAGE, ThrownTuning.PICKS);
+        item(w, "cherry_picks.more", ThrownTuning.PICK_BACK_DAMAGE);
+        item(w, "throw_exception.desc", ThrownTuning.JAVELIN_DAMAGE, ThrownTuning.JAVELIN_FULL_DAMAGE);
+        item(w, "throw_exception.more", 3, ThrownTuning.JAVELIN_DAMAGE, ThrownTuning.VAULT_RECHARGE / 20.0);
+        item(w, "zero_latency.desc", 2, MeleeTuning.KATANA_DAMAGE, MeleeTuning.KATANA_LAST_DAMAGE);
+        item(w, "zero_latency.more", MeleeTuning.DRAW_DAMAGE, MeleeTuning.DRAW_REACH, MeleeTuning.DRAW_SHARP_DAMAGE, MeleeTuning.DRAW_RECHARGE / 20.0);
         item(w, "reply_all.desc", ReplyTuning.REPLY_DAMAGE, ReplyTuning.DAMAGE);
         item(w, "reply_all.more", ReplyTuning.COPIES, ReplyTuning.COPY_DAMAGE, ReplyTuning.ROUND_DAMAGE);
         item(w, "swap_space.desc", SWAP_DAMAGE * 100, PackRules.ROW);
@@ -212,6 +223,14 @@ public final class ItemTextGameTests {
         item(w, "ember_wand.big", SpellTuning.METEOR_DAMAGE, SpellTuning.METEOR_RECHARGE / 20.0);
         item(w, "frost_wand.desc", SpellTuning.FROST_SHARDS, SpellTuning.FROST_DAMAGE);
         item(w, "frost_wand.big", SpellTuning.WAVE_DAMAGE, SpellTuning.WAVE_RECHARGE / 20.0);
+        item(w, "heavy_load.desc", SpellTuning.ROCK_DAMAGE);
+        item(w, "heavy_load.big", SpellTuning.LOAD_DAMAGE, SpellTuning.LOAD_RECHARGE / 20.0);
+        item(w, "dark_mode.desc", SpellTuning.NIGHT_SPLINTERS, SpellTuning.NIGHT_DAMAGE);
+        item(w, "dark_mode.big", SpellTuning.MOON_BURST_DAMAGE, SpellTuning.MOON_RECHARGE / 20.0);
+        item(w, "scroll_of_undo.desc", SpellTuning.UNDO_TICKS / 20.0);
+        item(w, "scroll_of_firewall.desc", SpellTuning.WALL_TICKS / 20.0);
+        item(w, "scroll_of_firewall.more", SpellTuning.WALL_WIDTH, SpellTuning.WALL_DAMAGE * 20 / SpellTuning.FIREWALL_DAMAGE_EVERY);
+        item(w, "scroll_of_meteor_shower.desc", SpellTuning.SHOWER_ROCKS, SpellTuning.SHOWER_DAMAGE);
         item(w, "echo_wand.desc", SpellTuning.ECHO_DAMAGE, SpellTuning.ECHO_DELAY / 20.0);
         item(w, "static_wand.desc", SpellTuning.STATIC_TARGETS, SpellTuning.STATIC_DAMAGE * 20 / SpellTuning.STATIC_INTERVAL);
         item(w, "static_wand.more", (1 - SpellTuning.STATIC_MOVE) * 100, SpellTuning.STATIC_RANGE);
@@ -224,6 +243,7 @@ public final class ItemTextGameTests {
         item(w, "book_of_full_attention.desc", SpellTuning.BEAM_DAMAGE * SpellTuning.BEAM_TICKS / SpellTuning.BEAM_DAMAGE_EVERY, SpellTuning.BEAM_TICKS / 20.0);
 
         says(w, "killclaude.gun.token_stream.desc", OwnTuning.STREAM_PER_HIT * OwnTuning.STREAM_MAX_HITS * 100);
+        says(w, "killclaude.gun.popup_blocker.desc", OwnTuning.WINDOWS);
         says(w, "killclaude.gun.hot_path.desc", OwnTuning.FLARE_DAMAGE);
         says(w, "killclaude.gun.full_stop.desc", OwnTuning.PUNCTUATION_LAST * 100);
         says(w, "killclaude.gun.final_answer.desc", OwnTuning.STOP_SEQUENCE_MULTIPLIER * 100);

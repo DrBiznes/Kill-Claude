@@ -361,6 +361,20 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Pointer** (`pointer`): a spear of about 2.9 blocks. The head is the mouse pointer, cream with a dark outline and an edge of teal light, its notch where the pole goes in. Leather in the middle, a clay foot.
     - **Tab and Shift** (`tab_shift`, and `shift` for the left hand): two curved swords of 1.6 blocks. The guard is a key of a keyboard, a wide one with Tab's arrows and a wider one with Shift's. The blades curve back like a shamshir.
     - **Legacy Code** (`legacy_code`): a slab of old stone, 2.8 blocks long and 0.7 wide, chipped at the top, moss low down, lines of code cut into both sides that still glow. It should look far too heavy.
+17. **Three guns with shots of our own** ([m1b/arsenal.md](m1b/arsenal.md) §2c). **Done** (2026-12-28): `art/scripts/own_guns.py`, seen in the game by a robot. What was asked for:
+    - **Rubber Duck Launcher** (`duck_launcher`): a toy that somebody took seriously. A wide short barrel of bright yellow, a clear drum with six ducks looking out, a teal collar at the muzzle.
+    - **Pop-Up Blocker** (`popup_blocker`): office grey plastic with a small old monitor on top that faces the player. The magazine is a stack of windows with teal title bars.
+    - **404** (`not_found`): an elegant pistol with pieces missing. Parts of the slide hang in the air where the rest should be, with teal edges. A Legendary, so it should look wrong on purpose.
+
+18. **Seven weapons that stood in as code drawings** ([m1b/arsenal.md](m1b/arsenal.md) §4c, §4d, [MAGIC.md](MAGIC.md) §2). **Done** (2026-12-28): `art/items/melee_models.py` and `spell_models.py`, seen in the game by a robot. What was asked for:
+    In the hand each has to read from the player's own eyes first, then in a slot. Teal is the light on all of them but the two wands.
+    - **Git Pull** (`git_pull`): a halberd. The axe blade and the hook on its back are a branch that leaves the main line and comes back to it, with a round node at each joint. About 2.6 blocks.
+    - **Ban Hammer** (`ban_hammer`): a judge's gavel grown to a war hammer. Clay and brass, the crossed-out circle glowing on both faces of the head. The heaviest thing in the game after Legacy Code.
+    - **Zero Latency** (`zero_latency`): a katana with nothing on it that isn't needed. Long, narrow, dark, one line of light along the edge, a round guard, a cord of clay and cream. A Legendary by its restraint.
+    - **Cherry Picks** (`cherry_picks`): three slim steel picks fanned out in one hand, a pair of shiny cherries hanging from them. The one in flight is drawn by code (`PickRenderer`), one pick with two cherries.
+    - **Throw Exception** (`throw_exception`): a javelin whose head is an exclamation mark, a long clay blade and a bead behind it. In flight: `JavelinRenderer`.
+    - **Heavy Load** (`heavy_load`): a stick far too thin for the boulder that is tied to its top with cord. Two small glowing eyes or runes in the stone.
+    - **Dark Mode** (`dark_mode`): a black rod that holds a dark ball in a thin silver crescent. Black and silver, no purple.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

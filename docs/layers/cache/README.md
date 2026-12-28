@@ -21,7 +21,7 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 | **Ground** | Pale sand in low steps, a mound under the chest, rock shelves round the wall |
 | **Blocks** | Prismarine and stone in wide beds, dark oak, sand. Accent: gold on chests, copper on machines. Plant: coral in groups of one colour, tall kelp. Light: the shaft of sun, and warm lanterns |
 | **"Water"** | The sea, §3. Three thin falls come down from the hole's rim |
-| **Sky** | Only through the hole: bright noon. The cavern has a green haze that never hides the far wall. **Built** (`client/SeaLight`), and it lights the floor too: nothing here needs a lamp to be seen. `levelViews` shows daylight, `roomShots` the real thing |
+| **Sky** | Only through the hole: bright noon. The cavern has a green haze that never hides the far wall. **Built** (`client/sky/CacheScene`), and it lights the floor too: nothing here needs a lamp to be seen. `levelViews` shows daylight, `roomShots` the real thing |
 | **Biome** | `warm_ocean` (ROOM_KIT §2f) |
 | **Motif** | Labels. Claude has put a tag on everything he hid: *"spoon. nice one"* |
 
@@ -41,6 +41,7 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 
 | Height | What |
 |---|---|
+| −30 | The lost city in the deep, §5a |
 | 26 | The grotto under the blue hole |
 | 38 | Bottom of the lagoon |
 | 44 | The sand |
@@ -64,7 +65,8 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 | **Door west, door east** | (−106, 52) and (110, 54), 10, floor 46 | In the cavern's wall |
 | **Door north** | (0, −116), 10, floor 46 | Behind the chest, between two anchors |
 | **Door high** | (96, −84), 10, floor 78 | On the shelf. A stair along the wall leads up, the bell stops there |
-| **Diving bell and blue hole** | (56, −88), 14 | §5 |
+| **Elevator and blue hole** | (56, −88), 14 | §5. The deep under it is 31 wide all round |
+| **The iron whale** | x −116 to −76, z 2 to 18 | §5b. Its mouth is open towards the west road |
 | **Mountain shrine** | (−34, 64), 5 | In view of the lock |
 | **Weapon shrine** | (74, −112), 4, floor 26 | In the grotto, reached by the bell or a long stair |
 
@@ -106,13 +108,35 @@ Hit an arm until it lets go, and you have one weapon less against you. When ever
 
 **What it asks of the arena,** besides the promise above: nothing on the planks within 20 of the middle, and 10 clear above. It changes no block.
 
-## 5. The world's feature: the diving bell
+## 5. The world's feature: the elevator
 
-A copper bell for four on a chain from the ceiling, over a round blue hole. It goes to three stops: the shelf at 78, the sand at 44, and through the hole down to the grotto at 26, where it is dark and lamps come on.
+**Decided** (james, 2026-12-28): the elevator "is a cool idea", and The Cache should "go more 20,000 leagues under the sea like the disneysea ride". Everything in §5 to §5c is Claude's call from there. **It is our own drawing:** no Nautilus, no names, no shape from the film or the ride.
 
-- **Built** (`CacheBell`), out of blocks. It goes round by itself and rests 5 s at each stop. A small bell on a post at every stop calls it. No lever and no swing: a ride that stops where you expect it won over a swing that might not.
-- **Going through the water is the moment.** Under the hole's lip water falls from springs in the rock all round the shaft, and the bell sinks through the middle of it, dry.
-- **Nothing depends on it.** Stairs lead to the shelf and to the grotto.
+A little submarine for four, copper and riveted iron, on four toothed rails that run from the high shelf to the bottom of the deep. One great round window to the south, one to the west, doors to the north and the east. Four stops: the shelf at 78, the sand at 44, the grotto at 26 and the lost city at −30.
+
+- **Built** (`CacheBell`), out of blocks. It goes round by itself and rests 5 s at each stop. A small bell on a post at every stop calls it. No lever: a ride that stops where you expect it won over one that might not.
+- **Going through the water is the moment.** Under the hole's lip water falls from springs in the rock all round the shaft, and the cabin sinks through the middle of it, dry.
+- **Nothing depends on it** but the deep, and it always comes back there by itself. Stairs lead to the shelf and to the grotto.
+- **Rings and rails keep 6 blocks from its middle.** At 5.7 their corners caught the cabin on its way up.
+
+### 5a. The deep
+
+**Built** (`CacheDeep`). A closed chamber under the grotto, 45 high, that you only see from the elevator and from its floor.
+
+1. **The reef:** shelves of coral with lights in them, weed hanging from their edges.
+2. **The wrecks,** three of them, on crags. Somebody left a light on in each.
+3. **What sank them.** A squid at the south wall. Its eye (a Sable body) follows the cabin all the way. At its height the cabin stops with a clang and is shaken for 3 seconds. Then it lets go, and the cabin falls the rest of the way, slower than a jump, so nobody in it is lifted off the floor. Two of its arms sway by themselves.
+4. **The lost city:** a round square with a basin, houses up the walls with their lights on, a temple with a loot chest, a clam with a pearl.
+
+It is dry. Whoever jumps down the shaft lands in the basin, unhurt. Its blue haze belongs to `client/SeaLight`.
+
+### 5b. The iron whale
+
+**Built** (`CacheWhale`). Somebody's submarine on the west sand, 40 long. You walk in through its mouth, over its jaw. A salon with four round windows, armchairs and books, and **an organ:** press the keys and it plays the first bars of Bach's Toccata in D minor. Behind it the engine and a loot chest. It blows from its blowhole every eleven seconds, and its screw still turns.
+
+### 5c. Iron, copper and brass
+
+**Built** (`CacheIron`). You arrive through a round hatch as high as a house, with the chest in the middle of it. Copper lamps with globes along the paths, mains and risers with gauges along the cavern's wall, and a great drill in the rock in the north-west. Our own blocks do the work: hull plate, sea glass, brass panel, brass wave trim (ROOM_KIT §2e). Chains hang straight.
 
 ## 6. Things to push, tip and float
 
@@ -289,7 +313,7 @@ A station for listening to the sea. **It is dark in here on purpose:** the one p
 
 Freed, it takes the shutter off itself, and the whole branch lights up behind you. The wool hangs on its rod.
 
-**In the code:** `SonarWave` is a room's sound: bells, what listens, and the light. `SonarBridge`, `SonarTune` and `SonarCopy` are rooms 2, 3 and 5. `client/SonarDark` takes the light away where no lamp reaches. The two fights are dim, not dark: warnings, enemies and players must always be visible.
+**In the code:** `SonarWave` is a room's sound: bells, what listens, and the light. `SonarBridge`, `SonarTune` and `SonarCopy` are rooms 2, 3 and 5. `client/sky/SonarDark` takes the light away where no lamp reaches. The two fights are dim, not dark: warnings, enemies and players must always be visible.
 
 ### 7e. Later, not in the first order
 
@@ -324,7 +348,7 @@ Built (ENEMIES §4 has the exact rules). The cast is `cache` in `Cast.LISTS`. Fo
 | The Siphon, The Magpie, The Angler | Branch bosses | Done |
 | The Figurehead, and the deck cannon | Branch boss, prop | Models done |
 | The Collector | Final boss | The fight is built, `HoardArena.COLLECTOR`, on a borrowed model |
-| The diving bell | §5 | Copper blocks on a lift |
+| The elevator | §5 | A cabin of blocks on rails, built. A model of its own is not needed |
 | The winch | 7a. Shows whether it is ready | A lever on a post |
 | The pump handle | 7b | The same |
 | The bell | 7d, the tide and the finale | Minecraft's own bell |

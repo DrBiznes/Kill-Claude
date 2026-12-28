@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.sandbox;
 
+import com.killclaude.physics.rope.RopeLook;
 import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
@@ -394,11 +395,11 @@ final class Hourglass {
         s.set(post.getX(), TOP_FULL, post.getZ(), Blocks.DARK_OAK_FENCE);
         s.set(post.getX(), TOP_FULL + 1, post.getZ(), Blocks.GOLD_BLOCK);
         s.box(post.getX(), TOP_FULL + 2, post.getZ(), post.getX(), TOP_FULL + 4, post.getZ(), Blocks.DARK_OAK_FENCE);
-        // Steep, or somebody fast jumps up the chain, and far enough out to pass the band that catches people off the stair.
+        // Steep, or somebody fast jumps up the line, and far enough out to pass the band that catches people off the stair.
         int ex = -55, ez = -35, ey = s.top(ex, ez, 80, 40) + 1;
         Vec3 to = new Vec3(ex + 0.5, ey, ez + 0.5);
         s.box(ex + 1, ey, ez, ex + 1, ey + 4, ez, Blocks.STRIPPED_DARK_OAK_WOOD);
-        s.cable(new Vec3(post.getX() + 0.5, TOP_FULL + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.X));
+        s.rope(new Vec3(post.getX() + 0.5, TOP_FULL + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0.8, RopeLook.ROPE);
         site.zips.add(new Site.Zip(post, new Vec3(post.getX() + 0.5, TOP_FULL + 0.6, post.getZ() + 0.5), to));
         site.route(post.getX() - 1, TOP_FULL, post.getZ(), ex, ey, ez);
     }

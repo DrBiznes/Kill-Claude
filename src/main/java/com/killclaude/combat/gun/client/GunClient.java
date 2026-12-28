@@ -2,6 +2,7 @@ package com.killclaude.combat.gun.client;
 
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.shot.client.ShotClient;
 import com.killclaude.items.ItemText;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,6 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -18,9 +20,10 @@ public final class GunClient {
 
     private static final String SLOTS_LINE_KEY = "irons_artifice.tooltip.modifier_count";
 
-    public static void init() {
+    public static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(GunClient::onTooltip);
         GunGlowLayer.init();
+        ShotClient.init(modBus);
     }
 
     private static void onTooltip(ItemTooltipEvent event) {

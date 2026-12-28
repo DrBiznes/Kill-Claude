@@ -11,7 +11,7 @@ user has not approved yet, so every block choice sits in one file.
 | The terrain tool, reusable for other layers | `rooms/sculpt/Land.java` |
 | Reserved places | `Terraces.PLOTS`, checked by the game test `levelsAreSound` |
 | Grass, water and sky colours | `data/killclaude/worldgen/biome/terraces.json` |
-| Sea of clouds | `client/CloudSea.java` |
+| Sea of clouds | `client/sky/CloudSea.java` |
 
 Walk it: playground, **Play a run**, button **The Terraces**. Use a render distance of 18 or more, or the peak fades out.
 

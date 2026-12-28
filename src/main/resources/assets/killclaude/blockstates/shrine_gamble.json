@@ -1,7 +1,1 @@
-{
-  "variants": {
-    "": {
-      "model": "killclaude:block/shrine_gamble"
-    }
-  }
-}
+{"variants": {"": {"model": "killclaude:block/shrine_gamble"}}}

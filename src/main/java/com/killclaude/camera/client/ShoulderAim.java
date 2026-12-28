@@ -1,6 +1,7 @@
 package com.killclaude.camera.client;
 
 import com.killclaude.client.hud.ScreenPoint;
+import com.killclaude.physics.SableBridge;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -63,9 +64,13 @@ final class ShoulderAim {
         before = null;
     }
 
+    static double distance() {
+        return distance;
+    }
+
     private static Vec3 target(LocalPlayer player, float partialTick) {
         Vec3 eye = player.getEyePosition(partialTick), way = player.getViewVector(partialTick), end = eye.add(way.scale(FAR));
-        end = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
+        end = SableBridge.toWorld(player.level(), player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation());
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, eye, end, player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1),
                 entity -> !entity.isSpectator() && entity.isPickable(), eye.distanceToSqr(end));
         double wants = Math.max(1, (hit == null ? end : hit.getLocation()).distanceTo(eye));

@@ -56,7 +56,7 @@ final class CachePlaces {
             new ChestSpot("east_door_south", 96, 72, Direction.WEST, Site.Reach.PLAIN),
             new ChestSpot("east_door_north", 96, 36, Direction.WEST, Site.Reach.PLAIN),
             new ChestSpot("west_sand_mid", -72, 16, Direction.EAST, Site.Reach.PLAIN),
-            new ChestSpot("west_sand_rim", -114, 14, Direction.EAST, Site.Reach.DETOUR),
+            new ChestSpot("west_sand_rim", -116, 2, Direction.EAST, Site.Reach.DETOUR),
             new ChestSpot("under_wreck_south", -86, -8, Direction.SOUTH, Site.Reach.PLAIN),
             new ChestSpot("under_wreck_mid", -96, -34, Direction.EAST, Site.Reach.PLAIN),
             new ChestSpot("under_wreck_north", -86, -58, Direction.NORTH, Site.Reach.DETOUR),
@@ -67,13 +67,13 @@ final class CachePlaces {
             new ChestSpot("north_west", -28, -88, Direction.SOUTH, Site.Reach.PLAIN),
             new ChestSpot("north_east", 24, -88, Direction.SOUTH, Site.Reach.PLAIN),
             new ChestSpot("north_door_west", -22, -112, Direction.EAST, Site.Reach.DETOUR),
-            new ChestSpot("north_door_east", 22, -112, Direction.WEST, Site.Reach.DETOUR),
+            new ChestSpot("north_door_east", 22, -113, Direction.WEST, Site.Reach.DETOUR),
             new ChestSpot("bell_west", 36, -76, Direction.EAST, Site.Reach.PLAIN),
             new ChestSpot("sw_rim", -104, 88, Direction.EAST, Site.Reach.HIDDEN),
             new ChestSpot("se_rim", 104, 92, Direction.WEST, Site.Reach.HIDDEN));
 
     /** Quiet corners for a lost Subagent: x and z of its feet, and of its letterbox. */
-    private static final int[][] LOST = {{-76, 96, -88, 88}, {82, 102, 94, 94}, {-70, -76, -82, -84}, {34, -104, 46, -100}, {-104, 12, -114, 20}};
+    private static final int[][] LOST = {{-76, 96, -88, 88}, {82, 102, 94, 94}, {-70, -76, -82, -84}, {34, -104, 46, -100}, {-104, 29, -114, 24}};
 
     /** Level ground: x, z and how far round it. The plots and the roads see to themselves. */
     static List<int[]> kept() {
@@ -93,6 +93,7 @@ final class CachePlaces {
         out.addAll(List.of(new int[] {20, 86, 5}, new int[] {36, -112, 7}, new int[] {8, 84, 7}, new int[] {-66, -33, 9}));
         out.addAll(CacheFinds.KEPT);
         out.addAll(CacheWorks.KEPT);
+        out.addAll(CacheWhale.KEPT);
         return List.copyOf(out);
     }
 
@@ -218,11 +219,11 @@ final class CachePlaces {
     private static void rerollShrine(Site site, Sculpt s) {
         Plot p = Cache.plot("reroll_shrine");
         int px = p.x(), g = p.y(), f = g + 1, pz = p.z();
-        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
-            if (Math.hypot(dx, dz) <= 2.4) s.set(px + dx, g, pz + dz, Blocks.SMOOTH_SANDSTONE);
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            if (Math.hypot(dx, dz) <= 4.4) s.set(px + dx, g, pz + dz, Blocks.SMOOTH_SANDSTONE);
         }
         Halls.weaponShrine(site, s, px, f, pz, p.faces(), Blocks.WAXED_CUT_COPPER);
-        s.sign(px - 2, f, pz + 2, Direction.WEST, "killclaude.sign.shrine", 3);
+        s.sign(px - 1, f, pz + 4, Direction.WEST, "killclaude.sign.shrine", 3);
     }
 
     /** Free big chest once the first wool is in, on flat sand at (20, 44, 86). */
@@ -260,6 +261,7 @@ final class CachePlaces {
                 s.set(spot.x + dx, y, spot.z + dz, Blocks.SMOOTH_SANDSTONE);
                 s.clear(spot.x + dx, y + 1, spot.z + dz, spot.x + dx, y + 3, spot.z + dz);
             }
+            Halls.chestFront(s, spot.x, y + 1, spot.z, spot.facing);
             site.lootChest(spot.id, spot.x, y + 1, spot.z, spot.facing, spot.reach);
         }
         String[] lostIds = {"south_west", "south_east", "north_west", "north_east", "west_rim"};

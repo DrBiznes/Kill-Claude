@@ -30,6 +30,9 @@ public final class GunTuning {
 
     /** Our own guns ({@link OwnGuns}). */
     public static final ResourceLocation TOKEN_STREAM = KcIds.id("token_stream");
+    public static final ResourceLocation DUCK_LAUNCHER = KcIds.id("duck_launcher");
+    public static final ResourceLocation POPUP_BLOCKER = KcIds.id("popup_blocker");
+    public static final ResourceLocation NOT_FOUND = KcIds.id("not_found");
 
     public static final ResourceLocation BULLET = artifice("bullet");
 
