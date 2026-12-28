@@ -35,11 +35,14 @@ function Get-VersionName([string]$commit) {
     '{0} ({1})' -f ($line -replace '^mod_version=', ''), (Invoke-Git rev-parse --short=8 $commit)
 }
 
-# Any copy of the game or its robots from this checkout or one of its worktrees. They share james's progress, and the build they run from.
+# A game or robot started with Gradle from this checkout or one of its worktrees, or any window of the game, a friend's pack included.
+# They share james's progress. The game's own command line is no help: with Sodium it names neither the checkout nor Gradle's files.
 function Test-GameOpen {
     $here = [regex]::Escape($repo)
-    $java = Get-CimInstance Win32_Process -Filter "Name = 'java.exe' OR Name = 'javaw.exe'"
-    [bool]($java | Where-Object { $_.CommandLine -match $here -and $_.CommandLine -match 'RunVmArgs\.txt|RunProgramArgs\.txt' })
+    $gradle = Get-CimInstance Win32_Process -Filter "Name = 'java.exe' OR Name = 'javaw.exe'" |
+        Where-Object { $_.CommandLine -match $here -and $_.CommandLine -match 'gradle-wrapper\.jar"?\s.*\brun[A-Z]' }
+    $window = Get-Process -Name java, javaw -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like 'Kill Claude*' }
+    [bool]($gradle -or $window)
 }
 
 function Get-Downloads {
