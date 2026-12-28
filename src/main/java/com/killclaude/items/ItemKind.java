@@ -21,7 +21,7 @@ public enum ItemKind {
     TOOL(true),
     /** Fed to a weapon out of the pack. */
     AMMO(false),
-    /** Works by being carried and does nothing in the hand: passives, accessories, Heart Pieces, gun modifiers. */
+    /** Works by being carried and does nothing in the hand: passives, Heart Pieces, gun modifiers. */
     PASSIVE(false),
     /** Everything else, such as wool and the hub's cards. No rule: it can go anywhere. */
     OTHER(true);

@@ -40,12 +40,12 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Rooms** | north edge of the plaza | BAKED ROOMS, LOCATOR. The rooms are stamped north of it |
 | **Enemy lab** | south edge of the plaza, facing the arena at `(0, 0)` | ENEMIES, FIGHT. The arena is the M1 arena at the same coordinates as `killclaude:arena`, with **no walls** |
 | **Weapon range** | east, `x 46..113`, `z -61..-28` | GUNS, MAGIC, START SETS, BLADES + THROWN, TARGETS, and a lane 40 blocks long |
-| **Items and loot** | between plaza and range | ITEMS, CHEST ROLLS, ONE ITEM, ONE ACCESSORY, and a working **Reroll Shrine** |
+| **Items and loot** | between plaza and range | ITEMS, ONE ITEM, RARE ITEM, and a working **Reroll Shrine** |
 | **Moves** | east of the arena | MOVES, the moves course and the jump course |
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB replays the opening (Claude's letter and his walk with you to the gate, STORY §2c), leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10). THE LONG WAY HOME plays the way to the last fight, whole or from any stretch ([FINALE.md](../FINALE.md) §1) |
+| **New things** | a street at `z 76`, farthest south | BUILDS and CHEST ROLLS stand here, too. One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB replays the opening (Claude's letter and his walk with you to the gate, STORY §2c), leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10). THE LONG WAY HOME plays the way to the last fight, whole or from any stretch ([FINALE.md](../FINALE.md) §1) |
 
 ### Testing weapons
 
@@ -80,9 +80,10 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **PLAY A RUN** | **Temperature**: how hard the next run is, Chilled, Toasty or Meltdown (LOOT, "Difficulty"). **Start** and **The Terraces** (a new seed each: **Start** is a whole run, one layer after another with everything you have, as from the hub's gate; **The Terraces** is that one layer), **Again** (same map and seed). **Wool show**: take one wool, place three. **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
 | **BOSS FIGHTS** | The six branch bosses: straight to that boss, with what it needs; **Again** repeats it. **The Tutorial 1 to 4**: straight to the bell of the last fight (ring it twice), each with two other friends to help (Stargazer and Hall Monitor; Stationmaster and Dockhand; High Striker and Gardener; Party Popper and Hall Monitor). **The Greenhouse**: the whole branch from its door, because its flowers teach the fight (`/killclaude run branch <id>` does it for any branch) |
 | **PLAYER** | Heal, Can't be hurt, Clear inventory, Fight mode (adventure), Build mode (creative), Rebuild |
-| **ITEMS** | Passives (one of each), Accessories (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. **Hotfix** (a new one), Patch, Update, **Healing** (its three passives), **Defence** (six accessories), **Procs** (the nine that go off on a hit, a crit or a kill), **Lucky Seed** (press again for more), three whole builds to try with any weapon (**Bleed build**, **Crit build**, **Chain build**, [../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §3a), **Hurt me** (down to one heart), Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
-| **ONE ITEM**, **ONE ACCESSORY** | Every passive, and every accessory, on a button of its own. They fill themselves |
-| **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive, accessory and supply each. The Reroll Shrine beside it takes a gun that isn't a starting weapon and costs Tokens: press **Tokens** first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
+| **ITEMS** | Common, Uncommon, Rare, Legendary (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. **Hotfix** (a new one), Patch, Update, **Healing** (its three passives), **Defence** (six that keep you alive), **Procs** (the nine that go off on a hit, a crit or a kill), **Lucky Seed** (press again for more), **Hurt me** (down to one heart), Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
+| **BUILDS** | Whole builds to try with any weapon: **Bleed**, **Crit**, **Chain**. And a small item with the Legendary that makes it: **Missiles**, **Lightning**, **Big crits**, and **Both bands** ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §3a, §3c) |
+| **ONE ITEM**, **RARE ITEM** | Every Common and Uncommon passive, and every Rare and Legendary one, on a button of its own. They fill themselves |
+| **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive and supply each. The Reroll Shrine beside ITEMS takes a gun that isn't a starting weapon and costs Tokens: press **Tokens** first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
 | **TRADE-IN** (New things) | The trade-in machine ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §2.2b). **Give me some** hands you about a layer's worth of passives, **Another item** rolls what it shows as a run would, **A Common**, **An Uncommon** and **A Rare** pick the tier, **No passives** empties you. Click the machine to see what it wants, click again to trade, sneak and click for another of yours. What to judge: is it clear, is it worth a detour, should it cost something |
 | **WATCHING** | Watching a run instead of playing it ([../PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)). **Watch a run** starts a practice run on The Terraces with a stand-in for a friend, who moves to another place every 12 seconds, and you watch. Click them to see through their eyes, and leave by the pause menu. **Only watch** does what the bench in the hub does; press it again to play |
 | **MINIATURE WORLDS** (New things) | The worktables on the hub's path to the gate ([../HUB.md](../HUB.md) §4a), on a copy of your progress that every button starts anew. **Nothing yet**, **After a visit** (the sheet comes off when you look at it), **After a win** (off, then finished), **Two worlds won**, and **After a visit** in the hub before Claude is saved |
@@ -165,7 +166,7 @@ then walk into the yard.
 - Things to judge: is grabbing and throwing fun, is the hold steady or floaty, is 22 blocks/s
   the right throw, is the damage worth it, does pushing by walking feel right or annoying.
 
-**Items** ([../m2b/items.md](../m2b/items.md)). Passives and accessories work by being carried, so press
+**Items** ([../m2b/items.md](../m2b/items.md)). Passives work by being carried, so press
 the button and go and fight; throw them out of your inventory to lose the effect. The Token count
 is left of the hotbar. The **Hookshot range** has an orange floor, three anchors in a line
 overhead, a tower with a ladder. Hold right mouse on an anchor, let go at speed just before it, and catch the next in
@@ -357,9 +358,9 @@ crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS
 
 **Builds only.** `KC_SELFTEST_ONLY='builds'` puts the bleed, the crit and the chain build on in turn and gives six Spinners eight hits with each. 20 seconds.
 
-**Defensive accessories only.** `KC_SELFTEST_ONLY='defence'` trips the Circuit Breaker in a crowd of Tokens and brings out the Failover Necklace's shield. 15 seconds.
+**Defence only.** `KC_SELFTEST_ONLY='defence'` trips the Circuit Breaker in a crowd of Tokens and brings out the Failover Necklace's shield. 15 seconds.
 
-**First lot only.** `KC_SELFTEST_ONLY='firstlot'` uses Force Push, Attention Head, the Ensemble and Backprop on real enemies, from your eyes and from outside. 30 seconds.
+**First lot only.** `KC_SELFTEST_ONLY='firstlot'` uses Force Push, Attention Head and Backprop on real enemies, from your eyes and from outside. 30 seconds.
 
 **Reply All only.** `KC_SELFTEST_ONLY='reply_all'` swings it in front of five Spinners that shoot, out of its own reach, and checks that they are hurt. 20 seconds.
 

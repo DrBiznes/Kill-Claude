@@ -52,12 +52,26 @@ final class Procs {
         if (starts(player, s, Passive.CHAIN_OF_THOUGHT, ItemTuning.THOUGHT_CHANCE, hit)) {
             chain(player, target, share(player, hit, ItemTuning.THOUGHT_SHARE) * Passive.CHAIN_OF_THOUGHT.strength(s.counts[Passive.CHAIN_OF_THOUGHT.ordinal()]), hit.procDepth + 1);
         }
+        bands(player, s, target, hit);
+        int blast = s.counts[Passive.BLAST_RADIUS.ordinal()];
+        if (blast > 0) blast(player, target, share(player, hit, ItemTuning.BLAST_SHARE) * Passive.BLAST_RADIUS.strength(blast), hit.procDepth + 1);
         if (starts(player, s, Passive.WEBHOOK, ItemTuning.WEBHOOK_CHANCE, hit)) {
             double yaw = Math.toRadians(player.getYRot());
             Vec3 back = new Vec3(Math.sin(yaw), 0, -Math.cos(yaw)), from = player.position().add(back.scale(0.4)).add(0, 1.6, 0);
-            KitFx.sound(player, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.35f, 1.7f);
-            seek(player, target, from, back.scale(0.25).add(0, 0.7, 0), Passive.WEBHOOK,
-                    share(player, hit, ItemTuning.WEBHOOK_SHARE) * Passive.WEBHOOK.strength(s.counts[Passive.WEBHOOK.ordinal()]), hit.procDepth + 1);
+            double damage = share(player, hit, ItemTuning.WEBHOOK_SHARE) * Passive.WEBHOOK.strength(s.counts[Passive.WEBHOOK.ordinal()]) * boltStrength(s);
+            int depth = hit.procDepth + 1, bolts = bolts(s);
+            Vec3 side = new Vec3(back.z, 0, -back.x);
+            for (int i = 0; i < bolts; i++) {
+                // With Fan-Out they rise one after the other and spread, or three would look like one.
+                Vec3 push = back.scale(0.25).add(0, 0.7, 0).add(side.scale(0.35 * (i - (bolts - 1) / 2.0)));
+                Runnable launch = () -> {
+                    if (!player.isAlive()) return;
+                    KitFx.sound(player, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.35f, 1.7f);
+                    seek(player, target, from, push, Passive.WEBHOOK, damage, depth);
+                };
+                if (i == 0) launch.run();
+                else DelayedHits.later(i * ItemTuning.FAN_DELAY, launch);
+            }
         }
     }
 
@@ -111,10 +125,10 @@ final class Procs {
             PassiveTriggers.show(player, Passive.ORPHAN_PROCESS);
             KitFx.sound(level, at, SoundEvents.ILLUSIONER_CAST_SPELL, 0.5f, 1.7f);
             double turn = player.getRandom().nextDouble() * Math.PI * 2;
-            for (int i = 0; i < ItemTuning.ORPHANS; i++) {
-                double a = turn + i * Math.PI * 2 / ItemTuning.ORPHANS;
+            for (int i = 0, n = ItemTuning.ORPHANS * bolts(s); i < n; i++) {
+                double a = turn + i * Math.PI * 2 / n;
                 seek(player, null, at, new Vec3(Math.cos(a) * 0.45, 0.55, Math.sin(a) * 0.45), Passive.ORPHAN_PROCESS,
-                        ItemTuning.ORPHAN_DAMAGE * Passive.ORPHAN_PROCESS.strength(orphans), 1);
+                        ItemTuning.ORPHAN_DAMAGE * Passive.ORPHAN_PROCESS.strength(orphans) * boltStrength(s), 1);
             }
         }
     }
@@ -141,7 +155,7 @@ final class Procs {
 
     /** Whether they carry anything that leaves an effect: without one the Bug Report has nothing to report. */
     static boolean leavesEffects(ServerPlayer player) {
-        for (Passive passive : List.of(Passive.MEMORY_LEAK, Passive.SEGFAULT, Passive.BURN_RATE, Passive.STACK_TRACE)) {
+        for (Passive passive : List.of(Passive.MEMORY_LEAK, Passive.SEGFAULT, Passive.BURN_RATE, Passive.STACK_TRACE, Passive.WARM_BOOT_BAND, Passive.COLD_BOOT_BAND)) {
             if (ItemServer.count(player, passive) > 0) return true;
         }
         return player.getInventory().contains(stack -> stack.is(SpellModule.EMBER_WAND.get()) || stack.is(SpellModule.FROST_WAND.get()) || "hot_path".equals(GunBuilds.buildId(stack)));
@@ -152,6 +166,76 @@ final class Procs {
             s.feedback = 0;
             Passive.POSITIVE_FEEDBACK.setFeedback(player, 0, 0);
         }
+    }
+
+    /** How many bolts fly where one would: the Webhook's, Autocomplete's and each orphan's. */
+    static int bolts(@Nullable State s) {
+        return s != null && s.counts[Passive.FAN_OUT.ordinal()] > 0 ? ItemTuning.FAN_BOLTS : 1;
+    }
+
+    /** What more copies of Fan-Out make of each of them. */
+    static double boltStrength(@Nullable State s) {
+        int copies = s == null ? 0 : s.counts[Passive.FAN_OUT.ordinal()];
+        return copies == 0 ? 1 : 1 + (Passive.FAN_OUT.strength(copies) - 1) * ItemTuning.FAN_PER_COPY;
+    }
+
+    /** One big hit, whoever or whatever did it, sets off both bands. Then each rests. */
+    private static void bands(ServerPlayer player, State s, LivingEntity target, DamageEvent hit) {
+        if (hit.amount < ItemTuning.BAND_HIT) return;
+        int warm = s.counts[Passive.WARM_BOOT_BAND.ordinal()], cold = s.counts[Passive.COLD_BOOT_BAND.ordinal()], now = ItemServer.now(player), depth = hit.procDepth + 1;
+        ServerLevel level = player.serverLevel();
+        if (warm > 0 && now >= s.warmReadyAt) {
+            s.warmReadyAt = now + ItemTuning.BAND_COOLDOWN;
+            PassiveTriggers.show(player, Passive.WARM_BOOT_BAND);
+            Vec3 at = target.getBoundingBox().getCenter();
+            double each = share(player, hit, ItemTuning.WARM_SHARE) * Passive.WARM_BOOT_BAND.strength(warm) / ItemTuning.WARM_SECONDS;
+            KitFx.sound(level, at, SoundEvents.BLAZE_SHOOT, 0.7f, 0.8f);
+            for (int i = 0; i < 28; i++) {
+                double a = i * Math.PI / 14;
+                level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 0, Math.cos(a), 0.1, Math.sin(a), 0.32);
+            }
+            // Its own fire: another one that burns already would keep its own strength (Statuses).
+            for (LivingEntity near : near(player, at, ItemTuning.WARM_RADIUS, e -> true)) {
+                near.igniteForTicks(ItemTuning.WARM_SECONDS * 20);
+                DelayedHits.repeat(20, ItemTuning.WARM_SECONDS, i -> {
+                    if (!near.isAlive() || near.isRemoved()) return false;
+                    Combat.api().damage(DamageEvent.of(player, near, Passive.WARM_BOOT_BAND.source, DamageEvent.Kind.STATUS, each).noCrit().hitStop(0).proc(0, depth));
+                    return true;
+                });
+            }
+        }
+        if (cold > 0 && now >= s.coldReadyAt) {
+            s.coldReadyAt = now + ItemTuning.BAND_COOLDOWN;
+            PassiveTriggers.show(player, Passive.COLD_BOOT_BAND);
+            double damage = share(player, hit, ItemTuning.COLD_SHARE) * Passive.COLD_BOOT_BAND.strength(cold);
+            DelayedHits.later(3, () -> {
+                if (!player.isAlive() || !target.isAlive() || target.level() != level) return;
+                Vec3 at = target.getBoundingBox().getCenter();
+                KitFx.particles(level, ParticleTypes.SNOWFLAKE, at, 40, 0.6, 0.15);
+                KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1, 0, 0);
+                KitFx.sound(level, at, SoundEvents.GLASS_BREAK, 0.8f, 0.7f);
+                Statuses.slow(target, ItemTuning.COLD_SLOW, ItemTuning.COLD_TICKS);
+                Combat.api().damage(DamageEvent.of(player, target, Passive.COLD_BOOT_BAND.source, DamageEvent.Kind.AREA, damage).noCrit().hitStop(0).proc(0.5, depth));
+            });
+        }
+    }
+
+    /** Blast Radius: every hit goes off, a moment later, on everyone near and on who was hit. It starts nothing itself. */
+    private static void blast(ServerPlayer player, LivingEntity target, double damage, int depth) {
+        ServerLevel level = player.serverLevel();
+        Vec3 at = target.getBoundingBox().getCenter();
+        DelayedHits.later(1, () -> {
+            if (!player.isAlive() || player.level() != level) return;
+            for (int i = 0; i < 8; i++) {
+                double a = i * Math.PI / 4;
+                level.sendParticles(ParticleTypes.SMALL_FLAME, at.x, at.y, at.z, 0, Math.cos(a), 0.05, Math.sin(a), 0.24);
+            }
+            KitFx.particles(level, ParticleTypes.POOF, at, 3, 0.3, 0.05);
+            KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.18f, 1.7f);
+            for (LivingEntity near : near(player, at, ItemTuning.BLAST_RADIUS, e -> true)) {
+                Combat.api().damage(DamageEvent.of(player, near, Passive.BLAST_RADIUS.source, DamageEvent.Kind.AREA, damage).noCrit().hitStop(0).proc(0, depth));
+            }
+        });
     }
 
     // ---- What they share ---------------------------------------------------------------------
@@ -168,7 +252,7 @@ final class Procs {
         return hit.amount * share / Math.max(0.01, Combat.api().stats(player).get(Stat.DAMAGE));
     }
 
-    private static List<LivingEntity> near(ServerPlayer player, Vec3 at, double radius, Predicate<LivingEntity> fits) {
+    static List<LivingEntity> near(ServerPlayer player, Vec3 at, double radius, Predicate<LivingEntity> fits) {
         return player.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius), e -> KitTargeting.isValidTarget(player, e) && fits.test(e)
                 && e.getBoundingBox().getCenter().distanceTo(at) - e.getBbWidth() / 2 <= radius);
     }
@@ -196,7 +280,7 @@ final class Procs {
         });
     }
 
-    private static void lightning(ServerLevel level, Vec3 from, Vec3 to) {
+    static void lightning(ServerLevel level, Vec3 from, Vec3 to) {
         Vec3 at = from;
         int bends = 4;
         for (int i = 1; i <= bends; i++) {

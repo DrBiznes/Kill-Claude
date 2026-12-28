@@ -20,12 +20,12 @@ The rest is Claude's call: change it for a good reason and say why.
 | Chest | Tokens on layer 1 | Gives | Never |
 |---|---|---|---|
 | **Small** | 15 | 2: a weapon or a passive, and something small. Grade 1 | |
-| **Weapon** | 35 | 2: a weapon and an accessory. Grade 2 | A Common weapon |
+| **Weapon** | 35 | 2: a weapon and a passive. Grade 2 | A Common weapon |
 | **Medical** | 15 | 2 or 3: always an Update for your Hotfix and four Patches, now and then (30%) a Heart Piece. Six Patches and no Update once the Hotfix is at version 5 | Anything with a tier |
-| **Large** | 45 | 3: a weapon, a passive, and an accessory or something to use up. Grade 2 | Anything Common |
+| **Large** | 45 | 3: a weapon, a passive, and another passive or something to use up. Grade 2 | Anything Common |
 | **Golden** | 120 | 4: a Rare or Legendary weapon, a Rare or Legendary passive, another passive, a Heart Piece. Grade 3 | Anything Common |
 | **Supply** | Free | 2: ammo if you carry a gun, or food, and two Patches | Anything with a tier |
-| **Big chest** | Free | Three things to choose **one** from: a movement item, a Rare or Legendary weapon, a Rare or Legendary passive | |
+| **Big chest** | Free | Three things to choose **one** from: a movement item (Tail Call among them), a Rare or Legendary weapon, a Rare or Legendary passive | |
 
 A gun always brings ammo on top. Supply chests stand in branches, the big one opens with the first wool, the rest is dealt by the seed (LOOT).
 
@@ -36,19 +36,20 @@ A gun always brings ammo on top. Supply chests stand in branches, the big one op
 2. Close by, the lid stirs and the price shows, red if you can't pay. Use it to pay. Too few Tokens: it rattles and stays shut.
 3. **It strains** (0.4 s): your Tokens fly into it, each with a higher note, while it shakes harder, sinks, and thin rays come through the cracks.
 4. **It bursts open** in its own way for each chest: it jumps, dust flies from under it, and rays fan out in the colour of the best thing inside **before** that comes up, so there is a moment to hope. The better it is, the longer the rays.
-5. The items rise one after the other, the best one last, and stop in an arc over the chest, or in front of a tall one, turning slowly. Look at one, and a line above the hotbar says what it does; sneak for its whole card (HUD_AND_UI §2i).
+5. **The items are thrown out one after the other,** the best one last, each in a high arc **with a ribbon in the colour of its tier behind it,** as in Risk of Rain 2 (james, 2026-12-28). They fall into a row over the chest, or in front of a tall one, dip, and turn there slowly, each with a star of its colour behind it. Look at one, and a line above the hotbar says what it does; sneak for its whole card (HUD_AND_UI §2i).
 6. **A click on an item takes it. Holding takes everything.** A click on the open chest takes the next one, the best last.
    **In the big chest you choose one:** a click takes it, the other two go. Holding does nothing there, so nobody loses the choice by accident.
 7. What you leave stays in the chest for you until the layer ends. With a full inventory nothing is lost: it waits there.
 
 | Contents | How it shows |
 |---|---|
-| One to three | They rise in turn and fan out into an arc |
+| One to three | They fly out in turn and fan out into a row |
 | Four and more | The same, and the best hangs back a moment, then comes up in the middle, higher and larger |
 | A stack | A small pile that grows as pieces jump into it, with a number that counts up. It is taken as one, and so is the same thing twice |
 | Legendary | Its own sound and a beam that friends see from far off. Half a second after you saw it, the chat tells everyone |
 
 **Rules**
+- **They don't land on the ground** as in Risk of Rain 2 (**Claude's call**, james left it open). What is in the chest is yours alone and you take what you want of it, so it stays where your eyes already are, and nothing rolls off an edge.
 - **Never in the way.** The first item comes within a second (golden 1.2), everything is up within 2.6 s (the big chest takes 3.3, it opens once). Supply chests skip the straining, because they are opened in a fight. No fixed camera, no screen, and you can walk off at any time.
 - **The press that opens it doesn't count as holding,** or whoever lets go late never sees what was in it.
 - **Only you see your items.** Friends see the chest open for about three seconds with the glow of its rarity. Then it is shut again for them, with its price.
@@ -65,7 +66,7 @@ A gun always brings ammo on top. Supply chests stand in branches, the big one op
 | Who has what in which chest, opening, taking, saving | `rooms/chest/Chests`, one for each level, with a `Host` that says who pays and what is rolled. In a run that is `rooms/level/RunChests` |
 | Which spot gets which kind | `rooms/level/ChestDeal` |
 | What each client was told, how the model moves, the items in the air, hand and card | `rooms/chest/client` |
-| The shaft, the glow and the rays | `rooms/chest/client/ChestLight` |
+| The shaft, the glow, the rays and the ribbon | `rooms/chest/client/ChestLight` |
 | Levels | `lootChest(...)` and `secret(id, x, y, z, facing, move)`. A level never says which kind stands where, except a supply chest |
 
 - **One packet carries a player's whole list.** The items in the air are drawn, not entities, so there is nothing to clean up, see or steal.

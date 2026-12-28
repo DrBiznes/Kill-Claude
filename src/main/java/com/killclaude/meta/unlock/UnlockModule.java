@@ -23,6 +23,8 @@ public final class UnlockModule {
                 .playToClient(UnlockedPayload.TYPE, UnlockedPayload.CODEC, (payload, ctx) -> onUnlocked.accept(payload)));
         RunEvents.listen(DeedWatch::told);
         Combat.api().registerTrigger(TriggerType.ON_KILL, DeedWatch::killed);
+        Combat.api().registerTrigger(TriggerType.ON_HIT, DeedWatch::hit);
+        Combat.api().registerTrigger(TriggerType.ON_CRIT, DeedWatch::crit);
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> DeedWatch.tick());
         // Before the profiles are forgotten.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, (ServerStoppedEvent event) -> DeedWatch.stopped());

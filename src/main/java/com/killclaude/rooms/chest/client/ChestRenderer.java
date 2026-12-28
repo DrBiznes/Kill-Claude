@@ -2,6 +2,7 @@ package com.killclaude.rooms.chest.client;
 
 import com.killclaude.KcIds;
 import com.killclaude.client.hud.Ui;
+import com.killclaude.items.ItemText;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.items.client.ItemHud;
@@ -11,6 +12,8 @@ import com.killclaude.rooms.chest.ChestPayload;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
@@ -118,7 +121,7 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
             int price = view == null ? 0 : view.price;
             double y = chest.kind().top() + 0.45;
             if (price > 0 && far < PRICE_FROM) {
-                int colour = ItemHud.tokens() < price ? Ui.RED : 0xFF000000 | Tier.LEGENDARY.color;
+                int colour = ItemHud.tokens() < price ? Ui.RED : 0xFF000000 | ItemText.GOLD;
                 text(pose, buffers, Component.translatable("killclaude.loot.price", price), new Vec3(0, y, 0), 0.022f, colour);
             }
             if (view != null && view.note != null && far < NOTE_FROM) {
@@ -207,7 +210,16 @@ final class ChestRenderer extends GeoBlockRenderer<ChestBlockEntity> {
         boolean looked = ChestHand.pointsAt(view, item);
         float size = view.size(item) * Mth.lerp(up, 0.3f, 1) * (looked ? 1.2f : 1), turn = (float) (now * 2.2 + view.slot(item) * 40);
         Tier tier = ItemTiers.of(item.stack());
-        if (tier != null && (tier != Tier.COMMON || looked)) shine(pose, buffers, at, size * 1.9f, 0xFF000000 | tier.color);
+        if (tier != null) {
+            // The tier before anything else: it draws a ribbon of its colour through the air, and keeps a star of it.
+            double age = now - view.openedAt - view.starts(item);
+            if (age < ChestView.RISE + ChestView.TRAIL) {
+                List<Vec3> way = new ArrayList<>();
+                for (double back = 0; back <= ChestView.TRAIL; back += 0.5) if (age - back > 0) way.add(view.offset(item, Math.min(now - back, view.openedAt + view.starts(item) + ChestView.RISE)));
+                ChestLight.ribbon(pose, buffers, tier.color, way, tier.compareTo(Tier.RARE) >= 0 ? 0.17f : 0.12f, Vec3.atBottomCenterOf(view.pos));
+            }
+            shine(pose, buffers, at, size * (tier == Tier.COMMON && !looked ? 1.5f : 1.9f), 0xFF000000 | tier.color);
+        }
         // It grows as the pieces jump into it, and the number counts them.
         double landed = now - view.openedAt - view.starts(item) - ChestView.RISE;
         float counted = (float) Mth.clamp(landed / 8, 0, 1);

@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class RollsStation extends BasicStation {
     public RollsStation() {
-        super("rolls", "CHEST ROLLS", District.LOOT, 20, Blocks.MAGENTA_CONCRETE);
+        super("rolls", "CHEST ROLLS", District.PLOTS, 22, Blocks.MAGENTA_CONCRETE);
     }
 
     @Override

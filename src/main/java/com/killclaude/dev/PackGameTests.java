@@ -298,6 +298,10 @@ public final class PackGameTests {
             ItemServer.tick(player);
             check(helper, ItemServer.count(player, Passive.HEADROOM) == 2, "what is in the row does not work");
 
+            // Itself and the nine, however many copies: ten different ones.
+            double more = com.killclaude.combat.Combat.api().stats(player).get(com.killclaude.combat.Stat.DAMAGE) - com.killclaude.combat.Stat.DAMAGE.base;
+            check(helper, Math.abs(more - 10 * com.killclaude.items.ItemTuning.SWAP_DAMAGE) < 1e-6, "ten different items are worth " + more);
+
             RunPack kept = RunPack.of(player);
             inv.clearContent();
             check(helper, inv.isEmpty() && inv.getItem(PackRules.ROW_FROM).isEmpty(), "clearing leaves the row");

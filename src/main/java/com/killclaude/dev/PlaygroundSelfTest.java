@@ -150,13 +150,13 @@ public final class PlaygroundSelfTest {
             Map.entry("hookshot", HookshotScript::hookshot),
             // The small enemies posed side by side, then each one attacking and dying, close-up shots.
             Map.entry("enemies", LabScripts::enemies),
-            // Force Push, Attention Head, Backprop and the Ensemble at work, from your eyes and from outside.
+            // Force Push, Attention Head and Backprop at work, from your eyes and from outside.
             Map.entry("firstlot", FirstLotScript::firstLot),
             // The look of every melee and thrown weapon: in hand, from outside, swung, in the slots and on the ground.
             Map.entry("held", HeldScript::held),
             // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
             Map.entry("reply_all", FirstLotScript::replyAll),
-            // The accessories that answer a hit: Circuit Breaker, Failover Necklace and the rest.
+            // The items that answer a hit: Circuit Breaker, Failover Necklace and the rest.
             Map.entry("defence", FirstLotScript::defence),
             Map.entry("builds", FirstLotScript::builds),
             // Every spell in the pool, cast at living targets, close-up shots.

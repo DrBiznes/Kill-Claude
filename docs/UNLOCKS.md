@@ -10,7 +10,8 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 
 - **Always the host's items,** for everybody in the run, whoever has more. It is settled when the run begins, saved with it, and stays the same in every layer. A guest reads in the chat whose items these are and how many.
 - **Everybody earns for themselves,** also in a friend's run. A guest who does what an item asks for keeps it at home.
-- **An item without a condition is there from the start.** On 2026-12-27 that was 33 of 43. A game test keeps it at three in five or more, and keeps at least one item from the start in every tier of weapons, passives and accessories, so nobody rolls a Legendary and gets something worse.
+- **An item without a condition is there from the start.** Three in five or more are, which a game test checks, and at least one in every tier of weapons and passives, so nobody rolls a Legendary and gets something worse.
+- **Every Legendary passive is locked but one** (**Decided**, james, 2026-12-28): Cascading Failure. Of the Legendary weapons the Edge Case is free.
 - **Unlocking never changes the odds of a tier** ([TIERS.md](TIERS.md) §9). It makes a tier more varied.
 - **An item once earned stays earned,** also if its condition changes later.
 - **Losing counts.** At least one condition comes to you by playing at all, and one by going down.
@@ -26,10 +27,25 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Lazy Loading | Common | Carry 5 weapons at once in a run |
 | Checksum Ring | Common | Win a fight with two hearts or less left |
 | Gradient Descent | Uncommon | Finish the branch The Drop Tower |
-| Tail Call | Rare | Defeat 25 enemies while you are in the air |
-| Backprop | Rare | Go down 3 times |
+| Warm Boot Band | Uncommon | Hit for 40 damage or more at once, 20 times |
+| Cold Boot Band | Uncommon | Defeat 15 enemies while they are slowed |
+| Positive Feedback | Uncommon | Land 100 crits |
+| Bug Report | Uncommon | Carry 10 different items at once |
 | Frost Wand | Uncommon | Win the fight at 2 combat shrines |
+| Backprop | Rare | Go down 3 times |
+| Segfault | Rare | Defeat 25 enemies while they are bleeding |
+| Attention Head | Rare | Defeat 3 bosses |
+| Circuit Breaker | Rare | Win 3 fights with two hearts or less left |
+| Swap Space | Rare | Carry 15 different items at once |
 | Force Push | Rare | Open a golden chest |
+| Orphan Process | Legendary | Defeat 5 enemies within 3 seconds |
+| Blast Radius | Legendary | Defeat 8 enemies within 3 seconds |
+| Cherry-Pick | Legendary | Open 3 golden chests |
+| Fan-Out | Legendary | Carry 2 Webhooks at once |
+| Broadcast Storm | Legendary | Carry 2 Chains of Thought at once |
+| Critical Path | Legendary | Carry 4 High Confidences at once |
+| Reply All | Legendary | Defeat 6 bosses |
+| Full Attention | Legendary | Defeat 150 enemies with a wand or a spellbook in your hand |
 | Long Context | Legendary | Win a run |
 
 The numbers are first guesses. A condition should teach something the item is about.
@@ -39,8 +55,9 @@ The numbers are first guesses. A condition should teach something the item is ab
 One line in `Unlocks`:
 
 ```java
-lock("tail_call", Deed.AIR_KILLS, 25);
+lock("circuit_breaker", Deed.CLOSE_CALLS, 3);
 lock("gradient_descent", "drop_tower");   // a branch
+lock("fan_out", Passive.WEBHOOK, 2);      // so many copies of another item at once
 ```
 
 The id is the passive's, the gun build's, or otherwise the item's. The hint, the shape on the wall, the progress and the count come by themselves. Chests, shop, shrine and the director's gifts leave it out until the host has it.
@@ -53,7 +70,7 @@ The id is the passive's, the gun build's, or otherwise the item's. The hint, the
 
 On the new land, plot `storage` ([HUB.md](HUB.md) §2). `HubStorage` builds it; `meta/unlock/client/Collection` draws what hangs in it on each player's own screen.
 
-- **Weapons** on the left, **passives** ahead, **accessories** on the right, common first. The walls have room for 27, 39 and 27. A game test fails when a wall is full.
+- **Weapons** on the left, **Common and Uncommon items** ahead, **Rare and Legendary items** on the right, common first. The walls have room for 27, 39 and 27. A game test fails when a wall is full.
 - **An unlocked item** shows itself with an edge in its tier's colour. Look at it to read its name, tier and what it does.
 - **A locked one** is a gray shape. Look at it for the hint and how far you are.
 - Over the door stands how many you have.

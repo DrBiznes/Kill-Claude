@@ -17,7 +17,7 @@ the rule from the first playtest that everything must look vanilla.
    - **Pages** (inventory, party list, chests): ivory, dark text, oat slots and thin oat lines.
    - **Buttons:** dark with a clay edge, solid clay under the mouse. Not ivory: vanilla writes on them in white.
 3. **Palette** (`client/hud/Ui`): slate `1F1E1D` `30302E` `4D4C48`, ivory `FAF9F5`, oat `E3DACC` `C9BFAE`, clay `D97757`
-   `F0A283` `A64F36`, health `8FC4B3`, danger `E5484D`. Items carry the colour of their tier: ivory, green, blue, gold.
+   `F0A283` `A64F36`, health `8FC4B3`, danger `E5484D`. Items carry the colour of their tier: ivory, green, blue, red. Every slot with one has a thin frame in it, and its card an edge (`items/client/TierLook`).
    The edge can take another colour in each layer; for now it is clay everywhere (`Ui.EDGE`).
 4. **The small star** (7x7, our own drawing) means "Claude": a round won, a goal, "wait" while it pulses. **No big logo**, and
    none on the Token. It is a separate sprite, so it can be swapped.
