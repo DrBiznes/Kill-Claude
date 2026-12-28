@@ -94,6 +94,7 @@ public final class HubGameTests {
         inv.setItem(8, bread);
         int racks = TrainingGround.weapons(player.server).size();
         if (racks <= WeaponLoot.all().size()) helper.fail("a weapon has no place on the racks");
+        if (TrainingGround.pages(player.server) * com.killclaude.rooms.content.hub.HubRange.RACKS.size() < racks) helper.fail("the buttons don't reach every weapon");
         for (int i = 0; i < racks; i++) {
             TrainingGround.use(player, i);
             if (count(inv) < 2) helper.fail("nothing borrowed from rack " + i);

@@ -194,9 +194,9 @@ final class ItemScripts {
         for (int i = 0; i < 10; i++) then(2, player -> ArtificeBridge.fireForTest(player, player.getLookAngle()));
         then(30, player -> {});
         then(5, player -> frontCamera = false);
-        // The rest of the pool: each held, then a moment after a shot, then from the front.
-        for (GunBuilds.GunBuild build : GunBuilds.pool()) {
-            if (build.id().equals("token_stream")) continue;
+        // The others with a modifier of ours: each held, then a moment after a shot, then from the front.
+        for (GunBuilds.GunBuild build : GunBuilds.all()) {
+            if (build.id().equals("token_stream") || build.modifiers().stream().noneMatch(id -> id.getNamespace().equals(KillClaude.MODID))) continue;
             then(5, player -> player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(build)));
             then(30, player -> KillClaude.LOGGER.info("[selftest] holding {}", build.id()));
             then(3, player -> ArtificeBridge.fireForTest(player, player.getLookAngle()));

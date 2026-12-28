@@ -58,6 +58,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -145,7 +146,7 @@ public final class HubSelfTest {
         });
         HubLayout at = HubLayout.LAND;
         overTheMiddle(at);
-        people(at.dimension(false), 7);
+        people(at.dimension(false), 6);
         server("back to the landing", player -> {
             player.setGameMode(GameType.ADVENTURE);
             check(Home.toHub(player), "could not go back to the arrival");
@@ -217,7 +218,7 @@ public final class HubSelfTest {
         step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(true), 45, () -> shot("welcome"));
         step("the credits", () -> mc.screen instanceof CreditsScreen, 5, () -> mc.screen.onClose());
         overTheMiddle(at);
-        people(at.dimension(true), 9);
+        people(at.dimension(true), 8);
         portraits(at);
     }
 
@@ -241,7 +242,7 @@ public final class HubSelfTest {
         });
         server("the win counts", player -> check(Home.claudeSaved(player.server), "the save has forgotten its win"));
         overTheMiddle(at);
-        people(at.dimension(true), 9);
+        people(at.dimension(true), 8);
         server("back to the landing", player -> {
             player.setGameMode(GameType.ADVENTURE);
             check(Home.toHub(player), "could not go back to the arrival");
@@ -427,6 +428,21 @@ public final class HubSelfTest {
         along(at, 47, 18.5, 54, 18.5, 60, 14.5, 70, 14.5, 71, -8, 73, -17.5, 78, -17.5);
         int rack = 2;
         Vec3 stand = TrainingGround.before(rack);
+        walk(stand);
+        BlockPos on = at.world(HubRange.ON);
+        walk(new Vec3(on.getX() + 2.5, stand.y, on.getZ() - 0.5));
+        for (int turn = 0; turn < 3; turn++) {
+            int page = turn;
+            step("the racks " + turn, HubSelfTest::inWorld, 25, () -> {
+                mc.player.setYRot(110);
+                mc.player.setXRot(5);
+            });
+            step("seen", HubSelfTest::inWorld, 25, () -> {
+                shot("walk_racks_" + page);
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(on), net.minecraft.core.Direction.EAST, on, false));
+            });
+        }
+        server("round to the first again", player -> check(TrainingGround.pages(player.server) == 3 && TrainingGround.shows(player.serverLevel(), 0), "three presses did not turn the racks once round"));
         walk(stand);
         step("take one", HubSelfTest::inWorld, 10, () -> {
             var pos = at.world(HubRange.RACKS.get(rack));

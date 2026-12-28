@@ -67,6 +67,10 @@ final class LastBossRobot {
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
         waitTicks(30);
         quick("1_enters");
+        PlaygroundSelfTest.aimAt = () -> middle.add(30, 0, 14);
+        waitTicks(12);
+        quick("1_edge");
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
         int began = RunSelfTest.ticks, round = 0, started = 0;
         Map<String, Integer> did = new HashMap<>();
         while (!on(boss::isFreed)) {
@@ -106,6 +110,12 @@ final class LastBossRobot {
         long changed = before.entrySet().stream().filter(e -> after.get(e.getKey()) != e.getValue()).count();
         check(changed == 0, changed + " blocks of the floor are not as they were");
         until("the run to be won", 1200, () -> RunManager.current() != run || run.outcome() != null);
+        if (RunManager.current() == run) {
+            place(middle.add(-4, 0, -8));
+            PlaygroundSelfTest.aimAt = () -> middle.add(6, 4, -50);
+            waitTicks(20);
+            quick("5_won");
+        }
         PlaygroundSelfTest.aimAt = null;
         act(RunManager::quit);
         waitTicks(20);

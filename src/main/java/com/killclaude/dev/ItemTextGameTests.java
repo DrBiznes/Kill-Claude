@@ -4,6 +4,8 @@ import static com.killclaude.items.ItemTuning.*;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Move;
+import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.OwnTuning;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.reply.ReplyTuning;
@@ -217,6 +219,12 @@ public final class ItemTextGameTests {
         says(w, "killclaude.gun.token_stream.desc", OwnTuning.STREAM_PER_HIT * OwnTuning.STREAM_MAX_HITS * 100);
         says(w, "killclaude.gun.hot_path.desc", OwnTuning.FLARE_DAMAGE);
         says(w, "killclaude.gun.full_stop.desc", OwnTuning.PUNCTUATION_LAST * 100);
+        says(w, "killclaude.gun.final_answer.desc", OwnTuning.STOP_SEQUENCE_MULTIPLIER * 100);
+        says(w, "killclaude.gun.cold_start.desc", OwnTuning.FIRST_TOKEN_MULTIPLIER * 100);
+        says(w, "killclaude.gun.keep_alive.desc", OwnTuning.CACHE_HIT_ROUNDS);
+        for (GunBuild build : GunBuilds.all()) for (String text : new String[] {".desc", ".lore"}) {
+            if (!Language.getInstance().has("killclaude.gun." + build.id() + text)) w.add(build.id() + " has no " + text);
+        }
         says(w, "killclaude.gun.edge_case.desc", OwnTuning.BANK_PER_BOUNCE * 100);
         says(w, "killclaude.gun.long_context.desc", OwnTuning.LINE_PER_ENEMY * 100);
         helper.assertTrue(w.isEmpty(), String.join("; ", w));

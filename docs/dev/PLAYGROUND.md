@@ -39,8 +39,8 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Plaza** | spawn `(0, 65, -46)`, facing south | PLAY A RUN, GO TO, BOSS FIGHTS, PLAYER |
 | **Rooms** | north edge of the plaza | BAKED ROOMS, LOCATOR. The rooms are stamped north of it |
 | **Enemy lab** | south edge of the plaza, facing the arena at `(0, 0)` | ENEMIES, FIGHT. The arena is the M1 arena at the same coordinates as `killclaude:arena`, with **no walls** |
-| **Weapon range** | east, `x 46..113`, `z -61..-28` | GUNS, MAGIC, START SETS, BLADES + THROWN, TARGETS, and a lane 40 blocks long |
-| **Items and loot** | between plaza and range | ITEMS, ONE ITEM, RARE ITEM, and a working **weapon shrine** |
+| **Weapon range** | east, `x 46..113`, `z -61..-28` | GUNS, RARE GUNS, MAGIC, BLADES + THROWN, TARGETS, and a lane 40 blocks long |
+| **Items and loot** | between plaza and range | ITEMS, ONE ITEM, RARE ITEM, START SETS, and a working **weapon shrine** |
 | **Moves** | east of the arena | MOVES, CAMERA, the moves course and the jump course |
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
@@ -50,12 +50,12 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 ### Testing weapons
 
 Stand on the range between the boards and the yellow line. Take a weapon from a board behind you, turn round and shoot east.
-- **GUNS, MAGIC, BLADES + THROWN** hold every weapon a chest can drop, one button each. They read the loot list (`WeaponLoot`), so a new weapon
-  shows up by itself. **START SETS** replace your inventory; the others add to it.
+- **GUNS** (Common and Uncommon), **RARE GUNS, MAGIC, BLADES + THROWN** hold every weapon a chest can drop, one button each. They read the loot list (`WeaponLoot`), so a new weapon
+  shows up by itself. **START SETS**, with the items and loot, replace your inventory; the others add to it.
 - **TARGETS** puts up targets that can't die: **Row** (one each at 5, 10, 20, 30 and 40 blocks), **Crowd** (nine together at 10) or **Moving** (three speeds).
   **Target is a** goes through every enemy, because their sizes differ.
 - The number over a target is damage per second. When you stop for a moment, chat says what the burst did: damage, hits, seconds.
-- **Endless ammo** is a switch. **Refill** fills magazines and spellbook charges. **Old guns** gives the benched builds.
+- **Endless ammo** is a switch. **Refill** fills magazines and spellbook charges.
 
 ### Testing enemies
 
@@ -380,7 +380,7 @@ movement keys point. Under a minute.
 Tail Calls, Leap, Slam, the wall-kick shaft, then the jump course with and without a Tail Call. It logs how far and how fast each one went. About two minutes.
 
 **Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the weapon rolls, a real click on the
-Weapon shrine (an update and a gamble), Token Stream held, firing, reloading and seen from the front, then the other five guns the same way. Under a minute.
+Weapon shrine (an update and a gamble), Token Stream held, firing, reloading and seen from the front, then the other guns with a modifier of ours the same way. Under a minute.
 
 **Runs only.** `KC_SELFTEST_ONLY='run'` presses the Play a run buttons, with the revolver picked by *Your class*
 on the same board, and leaves by the button, each time. About a minute.
