@@ -1,16 +1,16 @@
-# The Cache — Terrain & Stand-in Massing (Step 2)
+# The Cache: terrain and massing (step 2)
 
 First-pass land and stand-in massing for layer 3's world, **The Cache** (`docs/layers/cache/README.md` §12 step 2). Everything standing on the 14 plots is a stand-in in `CacheMassing.java` and is omitted when `Cache.build(true)` (`bare`) runs.
 
 ## Topography
 
 - **Origin & biome:** `(0, 48, -3072)`, `Biomes.WARM_OCEAN`. Pit volume `(-300, -32, -300)` to `(300, 10, 300)` with solid terrain down to `y = 12`.
-- **Cavern & ceiling:** Round cavern wall at radius `140` sculpted with `CachePalette.ROCK` (calm deep prismarine in few wide, slowly undulating uneven beds, with muted tuff/stone only in a few broad pockets) and a domed `CachePalette.CEILING` (`y = 170` near the center tapering smoothly to `y = 110` at the outer wall, keeping >= 80 blocks clear over `tall_spot`).
+- **Cavern & ceiling:** Round cavern wall at radius `140` in level beds of rock (`CachePalette.ROCK`: block, thickness and how far each juts out), broken by seven piers (`Cache.PIERS`). The floor rises in dunes and stepped shelves of rock wherever nothing needs level ground: `Cache.calm` keeps them away from the plots, the roads and `CachePlaces.kept()`. Domed `CachePalette.CEILING` (`y = 170` near the center tapering to `y = 110` at the outer wall, keeping >= 80 blocks clear over `tall_spot`).
   - When `!openRoof`: circular skylight hole of radius `38` over `(0, 0)` with hanging stalactites/kelp curtains and 3 slender vertical waterfalls (`(-36, -16)`, `(0, -39)`, `(36, -16)`) falling from the hole rim onto the mound's back and flanks.
   - When `openRoof`: ceiling dome omitted above `y = 95` so the entire cavern floor, lagoon, shelf, and stand-ins can be photographed from above.
 - **Mound, lagoon & causeway:**
   - Central mound flat at `y = 48` out to radius `45.5`.
-  - Lagoon ring (`46 <= r <= 57`) carved to `y = 38` with ankle-deep source water at `y = 39`, and a walkable sandy outer bank sloping smoothly from `y = 38` up to `y = 44` over `r = 57..62` so nobody is trapped.
+  - Lagoon ring (`46 <= r <= 57`) carved to `y = 38` with ankle-deep source water at `y = 39`. Its outer bank is rock with four sand ramps (`Cache.beach`), so nobody is trapped. Tide, rafts, tunnel and den: `CacheLagoon`, `CacheTide`.
   - Dry south causeway (`|x| <= 5`, `z = 34..64`) rising gently from `y = 44` at `z = 60` to `y = 48` at `z = 47`, always dry at low and high tide and never more than a 1-block step.
 - **Entry ledge & ramp:** Wooden ledge at `(0, 58, 126)` with a wall crack behind it and a 9-block-wide dark-oak stair descending north (`z = 115..102`) from `y = 58` to `y = 44`.
 - **NE shelf & wall stair:** Elevated smooth-stone shelf at `y = 78` around `door_high` `(96, 78, -84)` with a west landing covering `VISITS "shelf"` `(84.5, 79, -84.5)`, reached by a continuous walkable stone stair hugging the east cavern wall (`r = 126..132`) from `(126, 44, 31)` up to `(106, 78, -74)`.
@@ -41,7 +41,7 @@ First-pass land and stand-in massing for layer 3's world, **The Cache** (`docs/l
 - **Giant chest:** `(0, 0)`, `66 × 62` (`x -33..33`, `z -31..31`), `y = 49..72`, dark oak with gold trim, south lock with 3 keyholes at `z = 32`, arched lid (`y = 73..86`) on 4 chains up to the skylight rim, open flat dark-oak arena (radius 26) inside at `y = 48`.
 - **Hanging shipwreck:** Hull over `x -118..-59`, `z -52..-14`, `y = 54..74` with masts, tattered sails, portholes, and 4 chains up to the ceiling; sand underneath (`y = 44`) kept completely clear.
 - **Copper pump house:** Upgraded pump tower on `tall_spot` `(98, 46, -14)` with a wider stepped stone-brick/copper foot (`r = 16 -> 12`), riveted waxed-copper shaft with glowing portholes, 4 big flanged 3×3 intake/outflow pipes arching out and plunging into the sand, a large external spoked flywheel (`r = 8`) on the SW flank facing the cavern center, and a pitched conical copper roof (`y = 88..102`) with overhanging eaves and a glowing lantern cupola (`y = 102..114`).
-- **Diving bell & blue hole:** Radius-8 shallow reflective blue pool stand-in at `(56, 44, -88)` (water at `y = 43` over dark prismarine at `y = 42`, flush with the sand; Step 3 replaces this with the deep diving-bell shaft to `y = 26`), and a waxed-copper diving bell hovering at `y = 54..63` on a chain up to the ceiling.
+- **Diving bell & blue hole:** no stand-in any more, see `CacheBell`.
 - **Door hatches:** Round rock-ringed waxed-copper hatches with wheels at `door_west`, `door_east`, `door_north`, and `door_high`.
 - **Grotto sunken anchor:** Giant half-buried weathered copper and deepslate ship's anchor leaning against the far east grotto wall (`x = 82..86, z = -117..-107, y = 26..37`) behind the glowing pool, draped with hanging moss and warm lanterns, visible straight ahead from the grotto stair door.
 - **Flora:** Dry-safe single-colour coral clusters hugging the outer cavern walls, and tall slender swaying kelp stalks (`height 8..20`, walls tapering to green stained glass panes) grouped in 6 distinct dense stands with wide open pale sand between them via `CachePalette.kelpColumn`.

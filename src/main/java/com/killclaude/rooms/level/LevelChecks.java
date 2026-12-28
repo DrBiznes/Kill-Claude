@@ -46,6 +46,7 @@ public final class LevelChecks {
         for (Site.Lid lid : site.lids) {
             for (BlockPos p : lid.cells()) if (!site.volume.isFull(p.getX(), p.getY(), p.getZ())) out.add("lid " + lid.id() + " has a hole at " + p.toShortString());
             if (lid.cells().stream().noneMatch(p -> site.volume.isOpen(p.getX(), p.getY() - 1, p.getZ()))) out.add("lid " + lid.id() + " has nothing under it");
+            for (BlockPos p : lid.cells()) if (!site.volume.isOpen(p.getX(), p.getY() + 1, p.getZ())) out.add("lid " + lid.id() + " is buried at " + p.toShortString());
         }
         for (Site.Shrine c : site.shrines) loot(out, site, reach, "shrine " + c.id(), c.pos());
         for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());

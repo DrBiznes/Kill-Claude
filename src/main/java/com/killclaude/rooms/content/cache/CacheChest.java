@@ -75,6 +75,8 @@ final class CacheChest {
         s.set(BELL_X + 2, FEET + 1, BELL_Z, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false));
         s.sign(BELL_X + 2, FEET, BELL_Z + 1, Direction.SOUTH, "killclaude.sign.cache_bell", 4);
 
+        wools(site);
+
         // Finale floor, trigger, spawns.
         for (int i = 0; i < 8; i++) {
             double a = Math.PI / 8.0 + i * Math.PI / 4.0;
@@ -133,12 +135,44 @@ final class CacheChest {
         site.onExamWon = CacheChest::afterWin;
     }
 
+    /** Each wool turns a key. With the first, the front chains pull tight; with the second, the lock falls off and gold light comes out under the lid. */
+    private static void wools(Site site) {
+        for (int i = 0; i < 2; i++) {
+            int x = i == 0 ? -5 : 5;
+            site.stage("key_" + (i + 1), o -> {
+                o.box(x - 1, FEET + 13, 32, x + 1, FEET + 15, 32, Blocks.OCHRE_FROGLIGHT);
+                o.box(x, FEET + 10, 32, x, FEET + 12, 32, Blocks.OCHRE_FROGLIGHT);
+            });
+        }
+        site.stage("chains_tight", o -> {
+            for (int x : new int[] {-30, 30}) for (int side = -1; side <= 1; side += 2) for (int y = LID_Y0 + 14; y <= LID_Y0 + 30; y++) o.set(x + side, y, 28, y % 2 == 0 ? Blocks.CHAIN : Blocks.WAXED_CUT_COPPER);
+        });
+        site.stage("lock_falls", o -> {
+            o.box(-9, FEET + 7, 32, 9, FEET + 19, 32, Sculpt.AIR);
+            // It lies on the mound beside the way in, face up.
+            for (int x = -30; x <= -12; x++) for (int z = 34; z <= 37; z++) if (Math.hypot(x, z) < 45) o.set(x, FEET, z, x == -21 && z < 37 || Math.abs(x + 21) == 5 && z == 35 ? Blocks.DEEPSLATE_BRICKS : Blocks.GOLD_BLOCK);
+            // The lid stands open by a crack.
+            for (int x = -28; x <= 28; x++) if (Math.abs(Math.abs(x) - 16) > 1 && Math.abs(x) > 2) o.box(x, LID_Y0, 29, x, LID_Y0 + 1, 31, x % 3 == 0 ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : Sculpt.AIR);
+        });
+        site.onWool = (live, count) -> {
+            if (count > 2) return;
+            live.stage("key_" + count);
+            if (count == 1) {
+                live.stage("chains_tight");
+                live.sound(new BlockPos(0, LID_Y0, 28), SoundEvents.CHAIN_PLACE, 3, 0.5f);
+            } else {
+                live.stage("lock_falls");
+                live.sound(new BlockPos(-20, FEET, 35), SoundEvents.ANVIL_LAND, 2, 0.5f);
+                live.sound(new BlockPos(0, LID_Y0, 28), SoundEvents.CHAIN_BREAK, 3, 0.6f);
+            }
+        };
+    }
+
     private static void startFight(LiveSite live) {
         live.clearMonument();
         live.stage("arena_clear");
         // When the finale starts, the tide goes low by itself and stays there.
-        Tide.Ring ring = Tide.get("cache");
-        if (ring != null) ring.setTarget(false);
+        CacheTide.of(live).lowForGood();
 
         // Jerk 1 (t = 0): chains pull, dust falls, south third of lid opens + front ramp drops.
         jerk(live, "lid_open_1", 18, 0.7f);
