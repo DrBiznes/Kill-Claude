@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.enemy.mod.Modifiers;
+import com.killclaude.items.Tokens;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -181,6 +182,8 @@ public class ForkEntity extends KcEnemyEntity {
             if (health != null) health.setBaseValue(HALF_HP * tougher);
             half.setHealth(half.getMaxHealth());
             half.setNoAi(isNoAi());
+            // A third each for the whole one and its halves. It drops its own after this.
+            Tokens.share(this, half, side < 0 ? 1 / 3.0 : 0.5);
             if (server.addFreshEntity(half)) this.halves.add(half);
         }
         server.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.5, getZ(), 18, 0.1, 0.35, 0.1, 0.4);

@@ -951,7 +951,7 @@ public final class Run {
         }
         if (hub.site.buildings.containsKey(wing)) hub.openDoor("gate_" + wing);
         reviveAll();
-        pay(RunEvent.Pay.BRANCH, Economy.pay(Economy.WOOL_PAY, layer()), Component.translatable("killclaude.wool", Wings.get(wing).title()));
+        pay(RunEvent.Pay.BRANCH, Economy.wool(site.site, wing, layer()), Component.translatable("killclaude.wool", Wings.get(wing).title()));
         site.set(site.site.wools.get(wing), Blocks.AIR.defaultBlockState());
         Site.Stand stand = site.site.stands.get(wing);
         if (stand != null) {

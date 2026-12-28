@@ -17,6 +17,11 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - Ropes and chains hang and swing, and slanted chains no longer look broken.
 - Every world shows a bar with its name while it loads.
 
+**Tokens**
+- Food costs about as much as a small chest, so it is a choice now. **(fix)**
+- Every branch pays the same, whether it is full of fights or of puzzles: 200 Tokens on layer 1. The wool pays whatever its rooms and enemies didn't.
+- Later layers pay more and charge more in step. What you carry over from the layer before buys a little less there.
+
 **Weapons**
 - Three guns that shoot something of their own: the **Rubber Duck Launcher**, the **Pop-Up Blocker** and the **404**.
 - Three blades: **Git Pull** hooks an enemy to you, the **Ban Hammer** sends them into the wall, **Zero Latency** is sheathed and drawn.

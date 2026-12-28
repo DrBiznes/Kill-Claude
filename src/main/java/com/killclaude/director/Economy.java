@@ -3,6 +3,7 @@ package com.killclaude.director;
 import com.killclaude.items.Tier;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.level.Site;
+import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -12,7 +13,10 @@ import org.jetbrains.annotations.Nullable;
 public final class Economy {
     private Economy() {}
 
-    /** Prices and pay are this many times as high on each further layer. */
+    /**
+     * The one equation: everything earned and everything sold is this many times as much on each further layer. Balance layer 1, and the
+     * others follow. So every number below is for layer 1, and whatever pays or costs Tokens goes through {@link #pay} or {@link #price}.
+     */
     public static final double MORE_PER_LAYER = 1.5;
 
     /** What something costs on this layer, if it costs that on the first: in steps of five, so that prices are easy to compare. */
@@ -25,7 +29,7 @@ public final class Economy {
         return (int) Math.round(more(first, layer));
     }
 
-    private static double more(int first, int layer) {
+    private static double more(double first, int layer) {
         return first * Math.pow(MORE_PER_LAYER, Math.max(0, layer - 1));
     }
 
@@ -70,36 +74,78 @@ public final class Economy {
     // The combat shrine: with what its enemies drop, about three small chests.
     public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 20;
 
-    // Branches: the main income. About half of it is what their enemies drop.
+    // Branches: the main income. The wool pays at least this, and more where there is less to fight.
     public static final int ROOM_PAY = 8, WOOL_PAY = 45, STASH_PAY = 15;
 
     /** What the sand yacht pulls out of the dunes: the first crate and the second. */
     public static final int[] HAUL_PAY = {15, 25};
 
-    /**
-     * An enemy is worth its health divided by this, at least 1, and this many times as much on each further layer. That is less than prices rise,
-     * because the enemies there are also more, and tougher.
-     */
-    private static final double HP_PER_TOKEN = 4, COINS_PER_LAYER = 1.3;
-    /** A coin pays everyone, and each player after the first brings 60% more enemies. Most of that comes off again, so that a big party is not rich. */
-    private static final double LESS_PER_PLAYER = 0.45;
+    /** All a finished branch pays each player, whatever it is made of: rooms, stashes, coins, and the wool with whatever is left of it. */
+    public static final int BRANCH_PAY = 200;
 
-    /** As much threat as a branch's fights can have before each enemy pays less: otherwise one that is all fighting pays five times what a quiet one does. */
-    private static final double FULL_PAY_BUDGET = 30;
+    /** The coins a fight drops for each threat of its budget, however many enemies the party and the difficulty make of that. */
+    public static final int COINS_PER_THREAT = 4;
 
-    /** What part of its coins an enemy pays in this level's fights. A main area pays in full. */
-    public static double share(Site site) {
-        if (!site.chestSpots.isEmpty()) return 1;
-        return Math.min(1, FULL_PAY_BUDGET / Math.max(1, site.fights.stream().mapToInt(Site.Fight::budget).sum()));
+    /** What a branch pays, on layer 1. {@code threat} is what its ordinary fights ask for together. */
+    private record Branch(int threat, int rooms, int stashes) {
+        /** @param building the one it is, if it stands in a main area */
+        static Branch of(Site site, @Nullable Site.Building building) {
+            List<Site.Fight> fights = site.fights.stream().filter(f -> building == null || inside(building, f)).toList();
+            // A stash in the main area belongs to nobody's branch.
+            int stashes = building != null ? 0 : (int) site.supplies.stream().filter(s -> s.kind() == Site.SupplyKind.MONEY).count();
+            return new Branch(fights.stream().filter(f -> !site.bosses.containsKey(f.id())).mapToInt(Site.Fight::budget).sum(), fights.size(), stashes);
+        }
+
+        /** In coins. A branch that is all fighting reaches the limit, and each of its enemies pays less. */
+        double coins() {
+            return Math.min(COINS_PER_THREAT * threat, Math.max(0, BRANCH_PAY - WOOL_PAY - rooms * ROOM_PAY - stashes * STASH_PAY));
+        }
+
+        double wool() {
+            return Math.max(WOOL_PAY, BRANCH_PAY - rooms * ROOM_PAY - stashes * STASH_PAY - coins());
+        }
     }
 
+    /** Only a main area has chests to buy. */
+    private static boolean main(Site site) {
+        return !site.chestSpots.isEmpty();
+    }
+
+    private static boolean inside(Site.Building building, Site.Fight fight) {
+        return fight.spawns().stream().anyMatch(s -> building.inside().stream().anyMatch(box -> box.contains(s.pos())));
+    }
+
+    /** What the enemies of an ordinary fight drop together, for each player. */
+    public static int coins(Site site, Site.Fight fight, int layer) {
+        double coins = COINS_PER_THREAT * fight.budget();
+        if (site.fights.contains(fight)) {
+            Site.Building building = main(site) ? site.buildings.values().stream().filter(b -> inside(b, fight)).findFirst().orElse(null) : null;
+            // Anything else in a main area is a fight of its own, as the combat shrine is.
+            if (building != null || !main(site)) {
+                Branch branch = Branch.of(site, building);
+                coins *= branch.coins() / Math.max(1, COINS_PER_THREAT * branch.threat());
+            }
+        }
+        return (int) Math.round(more(coins, layer));
+    }
+
+    /** What taking the wool of this branch pays: whatever its rooms, stashes and enemies leave of {@link #BRANCH_PAY}, and never less than {@link #WOOL_PAY}. */
+    public static int wool(Site site, String wing, int layer) {
+        return (int) Math.round(more(Branch.of(site, main(site) ? site.buildings.get(wing) : null).wool(), layer));
+    }
+
+    /** An enemy outside of a planned fight, such as one that a boss calls, is worth its health divided by this. */
+    private static final double HP_PER_TOKEN = 4;
+    /** A coin pays everyone, and each player after the first brings 60% more enemies. */
+    private static final double LESS_PER_PLAYER = 0.45;
+
     /**
-     * What an enemy pays each of so many players.
+     * What an enemy outside of a planned fight pays each of so many players.
      *
-     * @param health its most, times its {@link #share}
+     * @param health its most
      */
     public static int worth(double health, int party, int layer) {
-        return Math.max(1, (int) Math.round(health / HP_PER_TOKEN * Math.pow(COINS_PER_LAYER, Math.max(0, layer - 1)) / (1 + LESS_PER_PLAYER * (Math.max(1, party) - 1))));
+        return Math.max(1, (int) Math.round(more(health / HP_PER_TOKEN, layer) / (1 + LESS_PER_PLAYER * (Math.max(1, party) - 1))));
     }
 
     // Difficulty, in the shape Risk of Rain 2 has it: what a run has done so far adds up, and every layer behind it multiplies the

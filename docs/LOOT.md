@@ -23,7 +23,7 @@ They cost Tokens, show their price, and stand at spots the level lists. Everyone
 | Large | 45 | 70 | 100 | 150 | 2 |
 | Golden | 120 | 180 | 270 | 405 | 1 |
 
-**Every price and every pay is half as much again on each further layer** (`Economy.price` and `pay`; chests and shops round to 5). A price never changes within a layer.
+**Every price and every pay is half as much again on each further layer** ("Income" below; prices round to 5). A price never changes within a layer.
 Risk of Rain 2 lets prices climb with its clock instead. Here you save up for one chest across a branch, so its price must still be the same when you come back.
 
 **Ten chests stand in the open, at different spots each run** (james, 2026-12-27: "like in ror2 just have predetermined spots and they only spawn in a few spots each time"). A level lists at least three times as many spots, and the seed picks (`ChestDeal`).
@@ -83,38 +83,49 @@ The loot of the last fight goes along into the next layer, also what nobody had 
 
 ## Income
 
-**james, playtest six:** "shop and chest prices need to change between layers and reward amount drops enemies should drop more tokens and shops should cost more and chests should cost more". The numbers are Claude's call.
+**One equation for all layers** (**Decided**, james, 2026-12-28: "have it scale with an equation so we just fake the higher number and only balance for the first layer"): everything earned and everything sold is
+`layer 1 x 1.5 ^ (layer - 1)` (`Economy.MORE_PER_LAYER`). **Balance layer 1 only.** Whatever pays or costs Tokens goes through `Economy.pay` or `Economy.price`; a plain number is a mistake.
+The numbers below are Claude's call.
+
+**A finished branch pays 200, whatever it is made of** (`BRANCH_PAY`), so nobody picks one for its money, and a new branch needs no balancing:
 
 | From | Tokens on layer 1 |
 |---|---|
-| An enemy | Its health / 4, at least 1 (Token 3, Cursor 10, Scraper 11, Spinner 20) |
-| A room cleared in a branch, also in one that stands on the map | 8 |
-| Taking a branch's wool | 45 |
-| A Token stash, down a side route in a branch | 15 |
-| Shrine of Combat | 20 |
+| The fights: coins from enemies | 4 for each threat of a fight's budget. A branch that is all fighting reaches the limit, and each of its enemies pays less |
+| Each room cleared | 8 |
+| Each Token stash, down a side route | 15 |
+| The wool | Whatever is left of the 200, at least 45 |
+
+| Outside of branches | Tokens on layer 1 |
+|---|---|
+| Shrine of Combat | 20, and 56 in coins |
+| A stash in the main area | 15 |
 | The sand yacht's crates, under the white and the orange flag | 15 and 25. The red one holds a large chest's loot for everyone |
 | A smile, all five, the best catch | 3, 30 more, 8 |
 | Claude's bets and his rules for a fight | 10 to 30, and 12 |
 
-- **Later layers:** everything paid is half as much again on each. An enemy pays 1.3 times as much on top of its own greater health, because there are also more of them.
-- **In a party** everyone is paid in full for every coin. Each player after the first brings 60% more enemies, so each enemy pays less: divided by 1 + 0.45 for each further player. Everyone ends up with about the same as alone.
-- **A branch full of fights** pays less for each enemy: once its fights ask for more than 30 threat together, 30 divided by that sum (`Economy.share`). Otherwise High Noon paid five times what a branch of puzzles does. It still pays more than twice as much.
+- **A fight's coins are fixed before it starts** and dealt out by health (`Battle.share`), at least one each. More enemies, from a party or the difficulty, share the same coins, and a coin pays everyone. A payday and a rival pay on top.
+  In a party of four on layer 1 there can be more enemies than coins; then a branch pays up to 11% more.
+- **An enemy nobody planned,** such as one that a boss calls, pays its health / 4.
 - **Luck** never touches prices or pay, only what is in a chest and how many there are ([TIERS.md](TIERS.md)).
+- **Tokens you carry into the next layer** buy a third less there: 60 left over are worth 40. That is a push to spend. It never costs you the big thing, because on every layer one branch pays for anything that is sold,
+  the golden chest too (`EconomyGameTests.oneBranchBuysAnything`).
 
 ### The sums
 
 Two branches and the combat shrine should buy most of what a layer sells, and never everything. `EconomyGameTests.aLayerPaysForMostOfIt` works it out from the fights as they are bought, over 40 seeds, for one, two and four
-players, and fails outside 70% to 110%. It writes each branch to the log: look for `[economy]`. Run it after changing a price, a pay, a fight's budget or the number of chests.
+players. It fails if a branch pays less than 95% or more than 115% of its 200, or a layer less than 70% or more than 110% of what it sells. It writes each branch to the log: look for `[economy]`. Run it after changing a price, a pay or the number of chests.
 
-| Alone, at the usual pace | The Terraces | The Sandbox |
-|---|---|---|
-| Combat shrine | 63 | 128 |
-| One branch: coins and pay | 81 + 106 | 193 + 121 |
-| **Earned,** with two branches | **437** | **755** |
-| All chests, and the shop | 385 + 101 | 708 + 142 |
-| So it pays for | 90% | 89% |
+| Alone, at the usual pace | The Terraces | The Sandbox | Cold Storage | The Cache |
+|---|---|---|---|---|
+| Combat shrine | 76 | 114 | 171 | 171 |
+| One branch | 200 | 301 | 450 | 450 |
+| **Earned,** with two branches | **506** | **738** | **1105** | **1071** |
+| All chests, and the shop | 355 + 156 | 656 + 246 | 949 + 370 | 953 + 374 |
+| So it pays for | 99% | 82% | 84% | 81% |
 
-It counts every coin as picked up and leaves out food, the weapon shrine, a third branch and what you bring along. High Noon and The Toy Chest still pay the most (about 300 in coins, the others 122 to 186): their last rooms are ordinary fights until they have a boss.
+The later worlds sell more, not dearer: their secrets hold two chests on top of the ten in the open, and The Terraces has no secrets. Before the equation a branch paid 195, 254, 532 and 419.
+It counts every coin as picked up and leaves out food (two helpings are 30 Tokens on layer 1), the weapon shrine, a third branch and what you bring along.
 
 **Supply chests** in a branch give each player two Patches, plus ammo if they carry a gun or food if they don't.
 

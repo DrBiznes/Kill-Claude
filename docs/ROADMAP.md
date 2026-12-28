@@ -56,7 +56,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 |---|---|
 | The layer | The Terraces, six branches with a look and a boss of their own, The Tutorial in a lake that drains |
 | Fighting | 44 guns with real ammo, three wands, two books, three scrolls, Hookshot. A simple double jump, and Tail Call for the bhop |
-| Money | Seven kinds of chests with models and an opening of their own ([CHESTS.md](CHESTS.md)), shop, a canteen with cheap food, shrines, rising difficulty, one system of tiers ([TIERS.md](TIERS.md)) |
+| Money | Seven kinds of chests with models and an opening of their own ([CHESTS.md](CHESTS.md)), shop, a canteen, shrines, rising difficulty, one system of tiers ([TIERS.md](TIERS.md)) |
 | Getting about | A chairlift of our own on both cliffs |
 | Around it | The hub in both its states, a minimap, total conversion with its menu in two states and own save, invite lobby, a UI of our own (HUD, inventory, party), items that show on your body and stack with falloff, playground v2 |
 
