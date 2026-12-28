@@ -73,9 +73,7 @@ final class CombatHud {
         if (player.isSpectator()) return;
         int w = g.guiWidth();
         int h = g.guiHeight();
-        long now = Util.getMillis();
 
-        if (mc.options.getCameraType().isFirstPerson()) renderCrosshairWidgets(g, player, w, h, now);
         MobilityHud.render(g, player, w, h);
         ProcHud.render(g, mc);
     }
@@ -91,16 +89,6 @@ final class CombatHud {
     static void renderPartyList(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (active(mc) && mc.options.keyPlayerList.isDown()) PartyHud.list(g, mc);
-    }
-
-    // ---- Crosshair-adjacent ---------------------------------------------------------------
-
-    private static void renderCrosshairWidgets(GuiGraphics g, LocalPlayer player, int w, int h, long now) {
-        int cx = w / 2;
-        int cy = h / 2;
-
-        // Nothing here now. The Blade combo is read from the swing itself, Zelda-style: alternate slash
-        // directions, a sweep arc, rising pitch and a spin on hit 3 (docs/m1b/arsenal.md §6). The pips are gone.
     }
 
     // ---- Draw helpers ---------------------------------------------------------------------

@@ -47,6 +47,7 @@ public final class HudClient {
         KcNetwork.onHitFeedback = HudClient::onHitFeedback;
         KcNetwork.onLocator = LocatorBar::accept;
         KcNetwork.onHud = HudState::accept;
+        KcNetwork.onToolGrip = payload -> Crosshair.grip(payload.grip());
         KcNetwork.onBuilds = HudState::accept;
         KcNetwork.onProc = ProcHud::accept;
         KcNetwork.onSay = ClaudeBox::accept;
@@ -74,6 +75,7 @@ public final class HudClient {
     }
 
     private static void registerLayers(RegisterGuiLayersEvent event) {
+        event.wrapLayer(VanillaGuiLayers.CROSSHAIR, Crosshair::over);
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, KcIds.id("hurt_vignette"), CombatHud::renderVignette);
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, KcIds.id("combat_hud"), CombatHud::renderHud);
         event.registerAbove(VanillaGuiLayers.EXPERIENCE_LEVEL, KcIds.id("locator_bar"), CombatHud::renderLocator);
@@ -112,6 +114,7 @@ public final class HudClient {
         if (mc.player == null || !CombatZones.isCombatZone(mc.player)) return;
         DamageNumbers.spawn(payload);
         ImpactFx.onHit(payload, mc.player.getId());
+        Crosshair.onHit(payload, mc.player.getId());
     }
 
     private static void postTick() {
@@ -122,13 +125,17 @@ public final class HudClient {
             clearAll();
         }
         ImpactFx.postTick();
-        if (!mc.isPaused()) DamageNumbers.tick();
+        if (!mc.isPaused()) {
+            DamageNumbers.tick();
+            Crosshair.tick();
+        }
     }
 
     private static void clearAll() {
         DamageNumbers.clear();
         ImpactFx.reset();
         CombatHud.reset();
+        Crosshair.reset();
         LocatorBar.reset();
         HudState.reset();
         ProcHud.reset();

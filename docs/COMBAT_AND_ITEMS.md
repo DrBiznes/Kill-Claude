@@ -133,7 +133,7 @@ with its own behaviour, and you build a run by collecting guns, not by tuning on
 - its gun item, magazine, reload, recoil and animation systems;
 - its modifier system, as **our build tool**: we bake modifiers into guns, and players never see the slots;
 - its 7 guns, as base frames;
-- its ammo HUD and gun crosshair.
+- its ammo HUD (the crosshair is ours, HUD_AND_UI §2l).
 
 **What we add:**
 - **gun builds:** an Iron's Arms gun with a fixed modifier set, our name, our lore line and a rarity;
