@@ -31,6 +31,27 @@ final class TinRenderer extends GeoEntityRenderer<TinEntity> {
         if (glows) addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
+    /**
+     * With KC_TIN_MEASURE set, writes down where the middle of each of The Barker's targets is drawn, in his own space and in
+     * blocks: {across, up, back}. That is how the boxes in {@code FewShot.PARTS} were set (2026-12-28: they agree to 0.01).
+     * A tracked bone's matrix carries a point given from the bone's pivot, and each target's middle is 5.5 pixels over its pivot.
+     */
+    private static final boolean MEASURE = System.getenv("KC_TIN_MEASURE") != null;
+
+    @Override
+    public void renderRecursively(com.mojang.blaze3d.vertex.PoseStack pose, TinEntity tin, software.bernie.geckolib.cache.object.GeoBone bone, net.minecraft.client.renderer.RenderType type,
+            net.minecraft.client.renderer.MultiBufferSource buffers, com.mojang.blaze3d.vertex.VertexConsumer buffer, boolean again, float partialTick, int light, int overlay, int colour) {
+        boolean measured = MEASURE && bone.getName().startsWith("target_");
+        if (measured) bone.setTrackingMatrices(true);
+        super.renderRecursively(pose, tin, bone, type, buffers, buffer, again, partialTick, light, overlay, colour);
+        if (!measured || again || tin.tickCount % 3 != 0) return;
+        org.joml.Vector4f at = bone.getModelSpaceMatrix().transform(new org.joml.Vector4f(0, 5.5f / 16, 0, 1));
+        org.joml.Vector4f foot = bone.getModelSpaceMatrix().transform(new org.joml.Vector4f(0, 0, 0, 1));
+        // A target that is put away is drawn at no size at all.
+        if (at.distance(foot) < 0.3) return;
+        com.killclaude.KillClaude.LOGGER.info("[tin] {} across {} up {} back {}", bone.getName(), String.format("%.2f", -at.x), String.format("%.2f", at.y), String.format("%.2f", at.z));
+    }
+
     /** The gold duck is the duck. */
     private static String model(TinEntity tin) {
         return tin.kind().equals("target_duck_gold") ? "target_duck" : tin.kind();

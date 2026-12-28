@@ -329,7 +329,7 @@ public final class FewShot {
                 if (score() >= 2000 && ++sinceCabinet >= 4) {
                     sinceCabinet = 0;
                     // He turns round for three seconds, and his doors are open from 0.55 to 2.55 of them.
-                    Target cabinet = add(level, new Target(Kind.CABINET, CABINET, 1.2, 1.56, new Vec3(BARKER_X - 0.5, F + 2.06, barkerZ)), null);
+                    Target cabinet = add(level, new Target(Kind.CABINET, CABINET, 1.2, 1.56, new Vec3(BARKER_X - 0.78, F + 2.06, barkerZ)), null);
                     cabinet.wait = 11;
                     cabinet.left = 51;
                     if (barker != null) barker.act("cabinet_open");
@@ -556,8 +556,25 @@ public final class FewShot {
     // ---- Round 3: the Barker --------------------------------------------------------------------------
 
     static final double BARKER_X = 40.5;
-    /** Hat, megaphone, left hand, right hand: {up, across}, from the model. Each is warned of for a second, stands from 0.3 of it, and a cork flies at its end. */
-    private static final double[][] PARTS = {{3.6, 0}, {3.3, -0.97}, {2.0, -1.3}, {2.0, 1.3}};
+    /**
+     * Hat, megaphone, left hand, right hand. Each is warned of for a second, stands from 0.3 of it, and a cork flies at its end.
+     * Measured in the game where the model draws them while they stand (TinRenderer, KC_TIN_MEASURE): {foot of the target above his feet, across, towards the counter}.
+     * He holds both hands out in front of him, side by side, and the megaphone over them.
+     */
+    private static final double[][] PARTS = {{3.78, 0, -0.35}, {2.79, 0.17, 1.5}, {2.13, 0.32, 1.64}, {2.13, -0.32, 1.64}};
+
+    /** A spark in the middle of every box that can be hit now, for a picture that shows whether box and tin agree. */
+    public static void markForTest(ServerLevel level) {
+        for (Target target : TARGETS) {
+            if (target.down || target.wait > 0) continue;
+            Vec3 at = target.box().getCenter();
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x - 0.3, at.y, at.z, 1, 0, 0, 0, 0);
+        }
+    }
+
+    private static Vec3 part(int which) {
+        return new Vec3(BARKER_X - PARTS[which][2], F + 1 + PARTS[which][0], barkerZ + PARTS[which][1]);
+    }
     private static final String[] PART_NAMES = {"hat", "megaphone", "left_hand", "right_hand"};
 
     private static void theBarker(ServerLevel level, Map<UUID, ServerPlayer> present) {
@@ -570,8 +587,8 @@ public final class FewShot {
         moveBarker();
         if (barker != null) barker.loop(best >= 1000 ? "move" : "idle");
         for (Target target : TARGETS) {
-            if (target.kind == Kind.PART) target.at = new Vec3(BARKER_X - 0.6, F + 1 + PARTS[target.row][0], barkerZ + PARTS[target.row][1]);
-            if (target.kind == Kind.CABINET) target.at = new Vec3(BARKER_X - 0.5, F + 2.06, barkerZ);
+            if (target.kind == Kind.PART) target.at = part(target.row);
+            if (target.kind == Kind.CABINET) target.at = new Vec3(BARKER_X - 0.78, F + 2.06, barkerZ);
         }
         // A cork from every target that was left standing for its second.
         AIMED.entrySet().removeIf(entry -> {
@@ -595,7 +612,7 @@ public final class FewShot {
         for (int i = 0; i < many; i++) {
             int part = sheet.nextInt(PARTS.length);
             if (TARGETS.stream().anyMatch(target -> target.kind == Kind.PART && !target.down && target.row == part)) continue;
-            Target target = add(level, new Target(Kind.PART, PART, 0.7, 0.7, new Vec3(BARKER_X - 0.6, F + 1 + PARTS[part][0], barkerZ + PARTS[part][1])), null);
+            Target target = add(level, new Target(Kind.PART, PART, 0.6, 0.6, part(part)), null);
             target.row = part;
             target.wait = 6;
             target.left = 20;

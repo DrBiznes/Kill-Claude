@@ -153,13 +153,14 @@ final class FrontierScript {
     /** Few-Shot's tin from close by, which no shooter sees: each round for a few seconds, from past the counter. Only pictures. */
     static void tin(Map<String, PlacedButton> buttons) {
         arrive(buttons, "gallery");
-        double[][] stands = {{29, 66, 88.5, -90, -8}, {52, 66, 88.5, -90, -12}, {33, 66, 88.5, -90, -8}};
+        double[][] stands = {{29, 66, 88.5, -90, -8}, {52, 66, 88.5, -90, -12}, {33.5, 66, 91.5, -113, -12}};
         int[] waits = {160, 200, 420};
         for (int round = 1; round <= 3; round++) {
             int which = round;
             then(70, p -> FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server)));
             double[] v = stands[round - 1];
-            then(waits[round - 1], p -> look(p, v[0], v[1], v[2], (float) v[3], (float) v[4]));
+            then(0, p -> look(p, v[0], v[1], v[2], (float) v[3], (float) v[4]));
+            for (int tick = 0; tick < waits[round - 1]; tick += 2) then(2, p -> FewShot.markForTest(p.serverLevel()));
         }
     }
 
