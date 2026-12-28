@@ -301,7 +301,7 @@ Built (ENEMIES §4 has the exact rules). The cast is `cold_storage` in `Cast.LIS
 | Model | For | Until then |
 |---|---|---|
 | The Skater, The Goalkeeper, The Boiler | Branch bosses | Done |
-| The Concierge | Branch boss | The boss frame's stand-in |
+| The Concierge, and its suitcase | Branch boss | Model done |
 | The Thermostat | Final boss | The fight is built, `FloeArena.THERMOSTAT`, on a borrowed model |
 | Drift, Cold Start | Enemies | §7 |
 | The sled | §5 | Plain blocks, as the yacht |
