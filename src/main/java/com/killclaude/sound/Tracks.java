@@ -31,7 +31,8 @@ public final class Tracks {
     private static final Track WARD = track("ward", "c418", 252, 0x2F7D4F), WAIT = track("wait", "c418", 238, 0x5AA0D8), TASWELL = track("taswell", "c418", 516, 0x8A6FC0);
     private static final Track SWEDEN = track("sweden", "c418", 230, 0x4C8C4A), MICE_ON_VENUS = track("mice_on_venus", "c418", 281, 0xD9A441),
             WET_HANDS = track("wet_hands", "c418", 90, 0x4F9BC4), HAGGSTROM = track("haggstrom", "c418", 192, 0xB5603C);
-    private static final Track ARIA_MATH = track("aria_math", "c418", 310, 0x6A5ACD);
+    private static final Track ARIA_MATH = track("aria_math", "c418", 310, 0x6A5ACD), BIOME_FEST = track("biome_fest", "c418", 383, 0x6FBF73), BLIND_SPOTS = track("blind_spots", "c418", 332, 0xC2607A),
+            HAUNT_MUSKIE = track("haunt_muskie", "c418", 362, 0xD6A24A), DREITON = track("dreiton", "c418", 497, 0x4FA8A0), MOOG_CITY_2 = track("moog_city_2", "c418", 184, 0xE0C36A);
 
     private static final Track FLOATING_DREAM = track("floating_dream", "tanioka", 206, 0xE8A0BF), COMFORTING_MEMORIES = track("comforting_memories", "tanioka", 276, 0xF2C36B),
             AN_ORDINARY_DAY = track("an_ordinary_day", "tanioka", 332, 0x8FBF6A), KOMOREBI = track("komorebi", "tanioka", 288, 0x6FB58C);
@@ -113,7 +114,8 @@ public final class Tracks {
     public static final List<Track> MENU = List.of(WARD, WAIT, TASWELL);
     public static final Moment HUB = Moment.of("hub", "The hub", Choice.of(SWEDEN, MICE_ON_VENUS, WET_HANDS, HAGGSTROM));
     public static final Moment CREDITS = Moment.of("credits", "The credits", Choice.of(WAIT));
-    public static final Moment PLAYGROUND = Moment.of("playground", "Playground", Choice.of(ARIA_MATH));
+    /** What C418 wrote for building in creative mode. */
+    public static final Moment PLAYGROUND = Moment.of("playground", "Playground", Choice.of(ARIA_MATH, BIOME_FEST, BLIND_SPOTS, HAUNT_MUSKIE, DREITON, MOOG_CITY_2));
 
     public static final List<World> WORLDS = List.of(new World("terraces",
             Moment.of("terraces", "The Terraces", Choice.of(FLOATING_DREAM, COMFORTING_MEMORIES, AN_ORDINARY_DAY, KOMOREBI),
@@ -183,7 +185,7 @@ public final class Tracks {
 
     /** Everything that can be tried out. */
     public static List<Moment> moments() {
-        List<Moment> out = new ArrayList<>(List.of(HUB));
+        List<Moment> out = new ArrayList<>(List.of(HUB, PLAYGROUND));
         for (World world : WORLDS) {
             out.add(world.calm());
             out.addAll(world.bosses().values());

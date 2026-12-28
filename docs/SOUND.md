@@ -30,7 +30,7 @@ It adds echo, and muffles what is behind a wall. Checked 2026-12-27:
 |---|---|
 | Menu, lobby, loading | As built: *Ward* before the first win, *Wait* after it, then *Taswell* |
 | The credits | *Wait*, for as long as they roll (HUD_AND_UI §6a) |
-| Playground | *Aria Math*, then a minute or two of quiet. Claude's pick |
+| Playground | *Aria Math*, *Biome Fest*, *Blind Spots*, *Haunt Muskie*, *Dreiton* and *Moog City 2* (C418) take turns, with a minute or two of quiet between. james asked for more songs (2026-12-28), the picks are Claude's |
 | The hub | A track now and then, long quiet between |
 | Main area, exploring | **As in Minecraft: one calm track, then minutes of nothing but the place itself.** Each world has three to five tracks of its own |
 | Going into a branch | Whatever plays fades out. Quiet at first, so that the branch has a sound of its own |
