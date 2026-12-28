@@ -298,6 +298,7 @@ came to rest. That says whether riding works at all. It does not say how riding 
 
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
 `KC_SELFTEST_ONLY='stats'` presses the four buttons of the PLAYTEST STATS board.
+`KC_SELFTEST_ONLY='next_worlds'` goes to Cold Storage, The Cache, The Rink and Finders Keepers from their boards and back. About eight minutes.
 This is the one to run after adding a board. About two minutes.
 
 **Rooms only.** To look at a kit or room change without the whole four minutes:

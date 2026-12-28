@@ -185,6 +185,8 @@ public final class PlaygroundSelfTest {
             Map.entry("yacht", YachtScript::yacht),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
             Map.entry("sandbox", SandboxScript::walk),
+            // The boards of the worlds no run leads to yet: Cold Storage, The Cache and its tide, The Rink, Finders Keepers.
+            Map.entry("next_worlds", NextWorldsScript::visit),
             // The Play a run console, the class button and the way out.
             Map.entry("run", RunScripts::runs)));
 
