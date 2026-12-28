@@ -1,0 +1,104 @@
+package com.killclaude.enemy.client;
+
+import com.killclaude.enemy.boss.ThermostatEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+
+/** The Thermostat with its needle, its walls of frost, the icicles on their way down and the beam of its lamp. */
+public class ThermostatRenderer extends BossRenderer<ThermostatEntity> {
+    private static final int FROST = 0x2E9BFF, CREST = 0xE4F7FF, ICICLE = 0xA9DDF5, HEAT = 0xFF9A3C;
+    /** How far the needle leans at either end of the dial, in degrees. */
+    private static final float LEANS = 66;
+    private static final Component CUE = Component.translatable("killclaude.boss.thermostat.cue");
+
+    public ThermostatRenderer(EntityRendererProvider.Context context, ResourceLocation id, float shadowRadius) {
+        super(context, id, shadowRadius);
+    }
+
+    /** What it does happens all over the arena, also behind one's back. */
+    @Override
+    public boolean shouldRender(ThermostatEntity boss, Frustum frustum, double x, double y, double z) {
+        return boss.distanceToSqr(x, y, z) < 64 * 64 || super.shouldRender(boss, frustum, x, y, z);
+    }
+
+    @Override
+    public void preRender(PoseStack pose, ThermostatEntity boss, BakedGeoModel model, @Nullable MultiBufferSource buffers, @Nullable VertexConsumer buffer,
+            boolean isReRender, float partialTick, int light, int overlay, int colour) {
+        // Blue is on the left of whoever looks at it.
+        model.getBone("needle").ifPresent(needle -> needle.setRotZ(-boss.needle(partialTick) * LEANS * Mth.DEG_TO_RAD));
+        super.preRender(pose, boss, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
+    }
+
+    @Override
+    public void render(ThermostatEntity boss, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+        super.render(boss, yaw, partialTick, pose, buffers, light);
+        Vec3 here = boss.getPosition(partialTick);
+        float time = boss.tickCount + partialTick;
+        for (ThermostatEntity.Wall wall : boss.walls(partialTick)) wall(wall, here, time, pose, buffers);
+        float fall = boss.icicleFall(partialTick);
+        if (fall > -9) for (Vec3 spot : boss.icicleSpots()) icicle(spot.subtract(here).add(0, 9 * (1 - Math.max(0, fall) * Math.max(0, fall)), 0), pose, buffers.getBuffer(KcRenderTypes.SOLID));
+        float lamp = boss.lampShines(partialTick);
+        if (!Float.isNaN(lamp)) beam(lamp, time, pose, buffers.getBuffer(KcRenderTypes.GLOW));
+        if (!boss.isCreeping()) return;
+        glow(boss, partialTick, time, pose, buffers.getBuffer(KcRenderTypes.GLOW));
+        Cues.words(CUE, true, time, boss.getBbHeight() + 1.5, pose, buffers, entityRenderDispatcher, getFont());
+    }
+
+    /** Teal round the needle, for as long as hits move it. */
+    private static void glow(ThermostatEntity boss, float partialTick, float time, PoseStack pose, VertexConsumer out) {
+        float beat = 0.5f + 0.5f * Mth.sin(time * 0.35f);
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(-boss.getViewYRot(partialTick)));
+        pose.translate(0, 3, 0.95);
+        pose.mulPose(Axis.ZP.rotationDegrees(-boss.needle(partialTick) * LEANS));
+        KcRenderTypes.box(out, pose.last(), -0.28f, -0.3f, 0, 0.28f, 2.3f, 0.25f, Cues.R << 16 | Cues.G << 8 | Cues.B, 110 + (int) (110 * beat));
+        pose.popPose();
+    }
+
+    private static void wall(ThermostatEntity.Wall wall, Vec3 here, float time, PoseStack pose, MultiBufferSource buffers) {
+        Vec3 at = wall.at().subtract(here);
+        VertexConsumer solid = buffers.getBuffer(KcRenderTypes.SOLID);
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(Axis.YP.rotationDegrees(-wall.yaw()));
+        int pieces = Math.max(2, (int) wall.half());
+        float wide = wall.half() / pieces, high = (float) ThermostatEntity.WALL_HIGH;
+        for (int i = -pieces; i < pieces; i++) {
+            float x = i * wide, up = high - 0.12f + 0.12f * Mth.sin(i * 1.7f + time * 0.6f);
+            KcRenderTypes.box(solid, pose.last(), x, 0, -0.35f, x + wide, up * 0.75f, 0.35f, FROST, 255);
+            KcRenderTypes.box(solid, pose.last(), x, up * 0.75f, -0.2f, x + wide, up, 0.2f, CREST, 255);
+        }
+        pose.popPose();
+    }
+
+    /** Point down. */
+    private static void icicle(Vec3 at, PoseStack pose, VertexConsumer out) {
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        for (int i = 0; i < 6; i++) {
+            float half = 0.12f + 0.14f * i;
+            KcRenderTypes.box(out, pose.last(), -half, i * 0.6f, -half, half, i * 0.6f + 0.6f, half, i == 5 ? CREST : ICICLE, 255);
+        }
+        pose.popPose();
+    }
+
+    private static void beam(float yaw, float time, PoseStack pose, VertexConsumer out) {
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+        for (int i = 1; i <= 12; i++) {
+            float z = i * 2, half = z * 0.176f, flicker = 0.1f * Mth.sin(time * 1.3f + i);
+            KcRenderTypes.box(out, pose.last(), -half, 0.05f, z, half, 3.4f + flicker, z + 2, HEAT, 60 - 3 * i);
+        }
+        pose.popPose();
+    }
+}

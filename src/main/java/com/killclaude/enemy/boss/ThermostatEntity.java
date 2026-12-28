@@ -73,15 +73,15 @@ public class ThermostatEntity extends FinalBossEntity implements FloorMarks {
     /** @param anim its animations are {@code telegraph_<anim>} and {@code attack_<anim>} */
     enum Attack {
         /** Low walls of frost across the whole floor. */
-        FRONT("questions", 26, false),
+        FRONT("front", 26, false),
         /** Come down on people, and stand there for a while. */
-        ICICLES("stamp", 28, false),
+        ICICLES("icicles", 28, false),
         /** A beam that turns, with a player before it. */
-        LAMP("questions", 22, true),
+        LAMP("lamp", 22, true),
         /** On its skis, across the floor. */
-        RUN("charge", 16, true),
+        RUN("run", 16, true),
         /** The needle creeps over. */
-        TURN("pointer", 0, false);
+        TURN("turn", 0, false);
 
         final String anim;
         final int telegraph;
@@ -748,7 +748,7 @@ public class ThermostatEntity extends FinalBossEntity implements FloorMarks {
 
     @Override
     protected boolean attackAnimLoops(String attack) {
-        return attack.equals(Attack.RUN.anim);
+        return attack.equals(Attack.RUN.anim) || attack.equals(Attack.LAMP.anim);
     }
 
     @Override

@@ -39,6 +39,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -244,9 +245,9 @@ public final class EnemyEntities {
     public static final Enemy<StackerEntity> STACKER = Enemy.boss("stacker", StackerEntity::new, StackerEntity.HP_PER_ROUND)
             .size(3.0f, 4.0f, 1.8f).shadow(1.4f).standIn("high_striker").add();
 
-    /** The last ones of the two worlds of layer 3, on a borrowed model until they have their own (docs/BOSSES.md §40 to §43). */
+    /** The last ones of the two worlds of layer 3 (docs/BOSSES.md §40 to §43). The Collector is on a borrowed model until it has its own. */
     public static final Enemy<ThermostatEntity> THERMOSTAT = Enemy.boss("thermostat", ThermostatEntity::new, ThermostatEntity.HP_PER_ROUND)
-            .size(3.4f, 5.0f, 4.2f).shadow(1.7f).standIn("tutorial").add();
+            .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
     public static final Enemy<CollectorEntity> COLLECTOR = Enemy.boss("collector", CollectorEntity::new, CollectorEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.7f).standIn("tutorial").add();
 
