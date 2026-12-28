@@ -294,13 +294,14 @@ public final class MainMenuScreen extends TitleScreen {
         g.drawString(font, version, noteX + 5, noteY, FloorPlan.LINE, false);
         g.drawString(font, Component.translatable("killclaude.menu.drawn_by"), noteX + 5, noteY + 12, FloorPlan.SOFT, false);
 
-        legal(g, LEFT + SHEET_W + 10, 3);
+        if (y + SHEET_H + 22 <= height) legal(g, 6, 2);
+        else legal(g, LEFT + SHEET_W + 10, 3);
         bubble(g);
         renderables.forEach(r -> r.render(g, mouseX, mouseY, partialTick));
         plan.head(g);
     }
 
-    /** At the bottom right. A small window has no room for it beside the plan, and shows it only before the lamp is on. */
+    /** At the bottom right. A small window has no room for it under or beside the plan, and shows it only before the lamp is on. */
     private void legal(GuiGraphics g, int from, int most) {
         List<FormattedCharSequence> lines = font.split(Component.translatable("killclaude.menu.legal"), Math.min(400, width - from - 6));
         if (lines.size() > most) return;

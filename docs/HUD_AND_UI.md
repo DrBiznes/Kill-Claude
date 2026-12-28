@@ -311,7 +311,7 @@ does is in GAME_DESIGN §2.1.
   - **The first time after starting the game** it is dark and says *Press any key*, which turns on the lamp. Singleplayer, Continue and Host Multiplayer fly into the little world.
   - **Before the win a gray block turns up** after a while, the lamp goes cold, and he says *"I didn't put that there."* He throws it out. It hints at Grok and never names him (STORY §2b).
   - It needs no world: boxes with our world models, players' skins and Minecraft's blocks, drawn with two shaders of its own (`shaders/core/workshop*`). It moves nothing when Minecraft's Panorama Scroll Speed is 0.
-  - In a small window the legal line has no room beside the plan and stands only on the dark screen.
+  - In a small window the legal line has no room under or beside the plan and stands only on the dark screen.
 - **Two looks** (**Decided**, STORY §2a), picked from the save by `Menus.saved()`:
   | | Before Claude is saved | After |
   |---|---|---|
