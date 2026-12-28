@@ -163,6 +163,7 @@ public final class PlaygroundSelfTest {
             Map.entry("held", HeldScript::held),
             // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
             Map.entry("reply_all", FirstLotScript::replyAll),
+            Map.entry("chains", FirstLotScript::chains),
             // The items that answer a hit: Circuit Breaker, Failover Necklace and the rest.
             Map.entry("defence", FirstLotScript::defence),
             Map.entry("builds", FirstLotScript::builds),

@@ -17,7 +17,8 @@ BRASS = {"b": (146, 92, 36), "g": (222, 166, 60), "G": (255, 222, 132)}
 LEATHER = {"l": (70, 43, 33), "L": (114, 72, 49)}
 CLAY = {"c": (156, 72, 50), "C": (217, 119, 87), "O": (244, 164, 128)}
 CREAM = {"n": (164, 156, 142), "N": (214, 208, 194), "W": (246, 243, 234)}
-COLOURS = {**INK, **TEAL, **BRASS, **LEATHER, **CLAY, **CREAM}
+STONE = {"r": (74, 72, 68), "s": (112, 108, 99), "S": (150, 145, 131), "e": (92, 104, 74)}
+COLOURS = {**INK, **TEAL, **BRASS, **LEATHER, **CLAY, **CREAM, **STONE}
 GLOWS = set("tw")
 # Where a drawing lies: which axis runs right, which runs down, which is its thickness, and their directions.
 PLANES = {"side": ((2, 1), (1, -1), 0), "front": ((0, -1), (1, -1), 2), "top": ((0, 1), (2, 1), 1)}

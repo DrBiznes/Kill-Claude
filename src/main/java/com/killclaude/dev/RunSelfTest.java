@@ -262,6 +262,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("place/sled")) ColdRobot.sled();
                     else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
+                    else if (BOSS.equals("branch/ice_hotel")) HotelRobot.branch(server);
                     else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);
                     else if (BOSS.equals("branch/finders_keepers")) FindersRobot.branch(server);
                     else if (BOSS.equals("branch/rink")) RinkRobot.branch(server);
@@ -1342,6 +1343,7 @@ public final class RunSelfTest {
         if (wing.equals("finders_keepers")) FindersRobot.puzzles(site, false);
         if (wing.equals("sonar")) SonarRobot.puzzles(run, site, false);
         if (wing.equals("snow_globe")) GlobeRobot.puzzles(run, site, false);
+        if (wing.equals("ice_hotel")) HotelRobot.puzzles(run, site, false);
         if (wing.equals("line_of_sight")) {
             BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
             check(on(() -> !site.level.getBlockState(site.site.world(door)).isAir()), "the door is open before anyone took the Hookshot");

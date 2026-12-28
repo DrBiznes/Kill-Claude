@@ -82,6 +82,49 @@ final class FirstLotScript {
         press(buttons, "player/clear_inv", 10);
     }
 
+    /** The melee weapons with chains: each held on a crowd, then its special, from your eyes and from the front. */
+    static void chains(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        then(1, player -> closeUp = true);
+        for (var weapon : com.killclaude.combat.melee.MeleeModule.ALL) {
+            String name = weapon.getId().getPath();
+            Vec3[] from = new Vec3[1];
+            double[] high = {0};
+            then(30, player -> crowd(player, new ItemStack(weapon.get())));
+            then(100, player -> input(player, false, true));
+            then(10, player -> input(player, false, false));
+            then(20, player -> hurt(name + ", its chain"));
+            then(30, player -> crowd(player, new ItemStack(weapon.get())));
+            then(1, player -> {
+                from[0] = player.position();
+                input(player, true, true);
+            });
+            for (int i = 0; i < 40; i++) then(1, player -> high[0] = Math.max(high[0], player.getY() - from[0].y));
+            then(1, player -> input(player, true, false));
+            then(10, player -> hurt(name + ", its special"));
+            then(1, player -> com.killclaude.KillClaude.LOGGER.info("[selftest] {} carried its holder {} ahead and {} up", name, String.format("%.1f", player.position().subtract(from[0]).horizontalDistance()), String.format("%.1f", high[0])));
+            then(20, player -> {
+                crowd(player, new ItemStack(weapon.get()));
+                frontCamera = true;
+            });
+            then(60, player -> input(player, false, true));
+            then(5, player -> input(player, false, false));
+            then(1, player -> frontCamera = false);
+        }
+        then(1, player -> closeUp = false);
+        press(buttons, "fight/clear", 5);
+        press(buttons, "player/clear_inv", 10);
+    }
+
+    /** Six that stand still and don't fall. */
+    private static void crowd(ServerPlayer player, ItemStack weapon) {
+        stage(player, EnemyEntities.SPINNER.get(), 6, true, weapon);
+        CROWD.forEach(e -> {
+            e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(2000);
+            e.setHealth(2000);
+        });
+    }
+
     /** The defensive items: Tokens thrown back, the golden hearts, and all four worn. */
     static void defence(Map<String, PlacedButton> buttons) {
         ItemStack[] four = {new ItemStack(ReplyModule.REPLY_ALL.get()), ItemModule.item(Passive.CIRCUIT_BREAKER).getDefaultInstance(), ItemModule.item(Passive.FAILOVER_NECKLACE).getDefaultInstance(),

@@ -28,6 +28,7 @@ public final class KitTargeting {
 
     /** How far the middle of something may be from its weak spot. */
     private static final double SPOT_FROM_MIDDLE = 4;
+    private static final double LANE_HALF_HEIGHT = 1.1;
 
     /** Any living non-player thing in the attacker's level that isn't on the players' side. No PvP. */
     public static boolean isValidTarget(@Nullable Entity attacker, Entity candidate) {
@@ -67,6 +68,28 @@ public final class KitTargeting {
             if (hasLineOfSight(attacker, target)) hits.add(target);
         }
         spots(attacker, range, down, up, forward, halfArc, hits);
+        return hits;
+    }
+
+    /** Everyone on a line where the attacker looks, {@code width} wide. */
+    public static List<LivingEntity> lane(LivingEntity attacker, double range, double width) {
+        return lane(attacker, attacker.getEyePosition(), attacker.getLookAngle(), range, width);
+    }
+
+    /** It is higher than it is wide, so that somebody small on the floor is hit without looking down at them. */
+    public static List<LivingEntity> lane(LivingEntity attacker, Vec3 from, Vec3 way, double range, double width) {
+        Vec3 to = from.add(way.scale(range));
+        List<LivingEntity> hits = new ArrayList<>();
+        for (LivingEntity target : attacker.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(width + SPOT_FROM_MIDDLE), e -> isValidTarget(attacker, e))) {
+            AABB box = target.getBoundingBox().inflate(width / 2, LANE_HALF_HEIGHT, width / 2);
+            if ((box.contains(from) || box.clip(from, to).isPresent()) && hasLineOfSight(attacker, target)) {
+                hits.add(target);
+            } else if (target instanceof WeakSpot weak && weak.weakSpot(attacker) instanceof Vec3 spot) {
+                double radius = weak.weakSpotRadius() + width / 2;
+                AABB around = new AABB(spot, spot).inflate(radius, weak.weakSpotRadius() + LANE_HALF_HEIGHT, radius);
+                if ((around.contains(from) || around.clip(from, to).isPresent()) && clear(attacker, from, spot)) hits.add(target);
+            }
+        }
         return hits;
     }
 
