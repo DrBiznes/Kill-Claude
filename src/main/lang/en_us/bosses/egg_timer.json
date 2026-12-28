@@ -1,0 +1,18 @@
+{
+  "entity.killclaude.egg_timer": "The Egg Timer",
+  "killclaude.boss.egg_timer.sub": "Your time starts now",
+  "killclaude.boss.egg_timer.enter": "The Egg Timer! It taught people to take their time. It was thinner then.",
+  "killclaude.boss.egg_timer.hint1": "It's too fat for the neck of the glass. Just saying.",
+  "killclaude.boss.egg_timer.hint1.plain": "Lead it onto the ring in the middle, then turn a wheel on the wall.",
+  "killclaude.boss.egg_timer.hint2": "It hops to where you stand. So stand somewhere useful.",
+  "killclaude.boss.egg_timer.hint2.plain": "Stand on the ring, step off when it jumps, then turn a wheel.",
+  "killclaude.boss.egg_timer.hint3": "The glass runs out by itself now. Listen to the ticking.",
+  "killclaude.boss.egg_timer.hint3.plain": "Have it on the ring when the last sand goes.",
+  "killclaude.boss.egg_timer.round1": "It fits like a cork! Now it's hopping. I don't think it likes the ring.",
+  "killclaude.boss.egg_timer.round2": "Oh. The wheels have come loose. The sand's going by itself.",
+  "killclaude.boss.egg_timer.free": "Ding! It says take all the time you need.",
+  "killclaude.boss.egg_timer.cue.none": "",
+  "killclaude.boss.egg_timer.cue.lure": "Lead it onto the ring",
+  "killclaude.boss.egg_timer.cue.turn": "Turn a wheel!",
+  "killclaude.boss.egg_timer.cue.hold": "Keep it on the ring!"
+}

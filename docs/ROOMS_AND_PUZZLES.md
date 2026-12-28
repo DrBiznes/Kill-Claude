@@ -87,8 +87,8 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 |---|---|---|
 | Layer 1 | 1 | 6, then 8 with the second building at each landmark spot (§3b) |
 | The Sandbox | 1 | 6 to start, two of them Hookshot branches, then 8 the same way |
-| First complete run | 4 worlds and The Weights | 20, and the second buildings on top |
-| Full | 8 worlds and The Weights | About 32 |
+| First complete run | 4 worlds and the finale | 20, and the second buildings on top |
+| Full | 8 worlds and the finale | About 32 |
 
 **The mix for the first 20** (**Decided**, james, 2026-12-27: "that sounds good but make sure combat isnt boring like some combat branches should have an interesting
 element in them not just basic combat rooms one after another"). Mostly combat, with floors like Zelda's dungeons that you can fall through as in Gungeon:
@@ -105,7 +105,7 @@ element in them not just basic combat rooms one after another"). Mostly combat, 
   four. Line of Sight stays the easy one. A layer opens at most one Hookshot branch in a run, so two of them never fill a run's three places. Nobody can be sure to have played Line of
   Sight first, so each still shows the Hookshot in one safe room.
   - **The Sandbox's two are built** and wait for james: [layers/sandbox/HOOK_BRANCHES.md](layers/sandbox/HOOK_BRANCHES.md).
-  - **Ideas for the later ones** (**Proposed**; whoever designs that world picks one and fits it to the world's look). Each adds one rule to what the player knows by then:
+  - **Ideas for the later ones** (**Proposed**, nothing of them is built; whoever designs that world picks one and fits it to the world's look). Each adds one rule to what the player knows by then:
 
     | Idea | What is new | Why it is harder | A boss for it |
     |---|---|---|---|
@@ -143,7 +143,7 @@ power up items that people can unlock. so we rely on those and we can place some
 |---|---|---|
 | **Wall Kick** | A shaft or a gap between two walls, with a ledge at the top | More than 3 up, no steps, no ride |
 | **Leap** | A ledge or an island over a drop | Wider than the fastest double jump: 17 and up |
-| **Slam** | A cracked lid in the floor with a hollow under it | Only a Slam breaks it. It is whole again next run |
+| **Slam** | A cracked lid in the floor with a hollow under it (`site.lid`) | Only a Slam breaks it, for the rest of the run |
 
 - **Moves are items** (**Decided**, james, 2026-12-27; COMBAT §2.5), so nobody knows beforehand which ones a party has. **Every main area has at least two spots for each move,** six or more in all.
 - **Two secrets per layer hold a chest, at spots for two different moves.** One player with the right item is enough for everybody. A party that has neither sees them and goes by: that is a reason to pick such an item. The other spots stay open to
@@ -225,7 +225,7 @@ How, **Claude's call:**
 - **The draw** has a seed of its own made from the run's, and is always made, so that adding a room changes no other choice of the run. Not the same rooms as last run, if it can be helped. The layout follows from the run's seed, so the save needs nothing more. The director may choose the set and the boss through the same path as the seed.
 - **How it is checked:** every room alone, then hundreds of layouts by the level checks without a game, then a few dozen by a robot from door to wool. A layout that fails is a bug in a room or a joint: mend that, don't skip the seed.
 - **The first set is The Firework Shed,** a workshop full of powder kegs: [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) has its rooms, how a layout is made and how to add a room. Ten rooms and two boss rooms. How to make another: [sets/README.md](sets/README.md).
-- **Doors.** On The Terraces the set has a front of its own that is always open. A run there opens the set and two of the six handmade branches, and you need two wools of the three. In The Sandbox a general entrance takes it as it is.
+- **Doors.** On The Terraces the set has a front of its own, and takes turns with the six handmade branches: a run opens three of the seven, and you need two wools of the three (james, 2026-12-27: it was in every run at first). In The Sandbox a general entrance takes it as it is.
 
 ## 4. Puzzle design rules
 

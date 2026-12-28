@@ -79,8 +79,8 @@ One package of shared parts per layer makes separate builders' work read as one 
 
 ### 2d. The sky
 
-`client/RunSky` draws one sky for the whole run dimension: an early morning over a sea of clouds (the light arrives with PR 16; before that it is noon). Worlds with their own sky and time of day (STORY §4 rule 3) need
-work here first.
+`client/RunSky` draws an early morning over a sea of clouds for the whole run dimension. A world with its own time of day is one line in `client/WorldTimes` (where it stands, how high the sun is, what its sky is tinted with): sun, haze and light
+follow. The Sandbox has noon that way.
 
 ### 2e. Blocks of our own
 
@@ -137,7 +137,7 @@ No two worlds share one, or a fog mod can't tell them apart.
 | The Cache | `warm_ocean` | The clearest water |
 | The Server Farm | `sunflower_plains` | |
 | The Gallery | `flower_forest` | |
-| The Weights | `deep_dark` | |
+| The finale: the road, the ruined hub | `windswept_hills`, as the hub before the win | |
 | The hub | `windswept_hills` before the win, `forest` after | Built ([HUB.md](HUB.md)) |
 
 First choices, Claude's call. A taken-over layer keeps its biome.
@@ -152,6 +152,7 @@ First choices, Claude's call. A taken-over layer keeps its biome.
 | **Animals and monsters** | **Never** | Our own save switches spawning off by a game rule. A dedicated server doesn't, and until now only the empty biome saved us. So block it in code for all our dimensions |
 | **Rain, snow, thunder** | **Off.** Weather is a choice of the level's builder | The weather cycle is off in our own save only. Force clear weather in our dimensions |
 | **Freezing** | **Off** | In a cold biome open water turns to ice even without snowfall. It hangs on random ticks, so stop those in our dimensions. That also stops leaves falling and copper aging in a finished level |
+| **Flowing water** | **Off in the run world** (`mixin/StillWaterMixin`) | Water and lava stay where a level puts them. A pool that thaws in Thaw ran out into the whole branch. So author falling water block by block (`Land.FALLING`), and fill every block a stage floods |
 | **Music** | **Off.** Our own system decides (SOUND §3) | `SelectMusicEvent` |
 | **Ambient sounds:** a loop in Nether biomes, and cave noises in dark places in nearly all | The loop may stay if it suits. Cave noises are off, except where a builder wants them | The sound thread |
 
@@ -174,7 +175,7 @@ it unchanged into a modpack with credit, and that is a question for the day we m
 | `s.paintTops` | Change the top layer: moss on ledges, paths |
 | `s.box`, `set`, `clear`, `top` | Block by block |
 | `s.flight`, `spiral`, `cable`, `ringRail` | Stairs, rails |
-| `s.text`, `note` | Text in the air (§4c). `sign`, `wallSign` only where the sign is the thing |
+| `s.text`, `chat`, `workOrder` | Text and chat bubbles in the air (§4c). `sign`, `wallSign`, `hangingSign` where a real place has one |
 | `Noise` | Smooth seeded noise for terrain and patches |
 
 `Sculpt.connect()` runs by itself at the end: it joins panes and fences and stops leaves, vines and fluids from changing later.
@@ -249,15 +250,17 @@ Every such line is a promise nobody checks, so try it in the game.
 
 | Kind | For | Looks like |
 |---|---|---|
-| **A sign** | What would have one in a real place: a shop, a house, a door, a work order | Vanilla, on a wall or hanging. No sign posts that point the way or explain |
-| **A request to Claude** | The workers' notes, and the request each world was built from | A floating chat message bubble, like one you send Claude. **To be built** |
-| **Floating text** | What the game itself must explain and nothing else shows, one in a place | `s.text`, as below |
+| **A sign** | What would have one in a real place: a shop, a house, a lesson, a desk | Vanilla: `sign`, `wallSign`, `hangingSign`. No sign posts that point the way |
+| **A chat with Claude** | What somebody asked for, beside what he built, and the request each world was built from | `s.chat`: two bubbles, the request on the right and his answer below it with his star. **Built** |
+| **A renovation** | The same, where the culprit was at work (STORY §3) | `s.workOrder`: the answer takes the request wrong, and its star is **gray**. Never say so anywhere: players may notice |
+| **Floating text** | What the game itself must explain and nothing else shows, one in a place | `s.text`: our dark box |
 
 If the place explains itself, write nothing.
 
 ```java
 s.text(x, feet, z, "killclaude.sign.<level>.valve", 3);   // the game explains: our dark box
-s.note(x, feet, z, "killclaude.sign.<level>.shop", 4);    // somebody who lives here wrote it: ivory paper
+s.chat(x, feet, z, "killclaude.sign.<level>.turtle");     // the keys .ask and .reply
+s.workOrder(x, feet, z, "killclaude.sign.<level>.order"); // the same, at a renovation
 live.label("door", Component.translatable(...), 0xFAF9F5, at); // changes during a run; live.hide("door") takes it away
 ```
 
@@ -265,9 +268,11 @@ live.label("door", Component.translatable(...), 0xFAF9F5, at); // changes during
 - **It is a block** (`rooms/text`) that nobody sees, touches or bumps into. It fills the cell above `feet`: leave that one free. A level stamps it and puts it back like any other, in the hubs too.
 - **Text that differs between players,** or has a picture in it, is drawn by its own renderer in the same box: `rooms/text/client/FloatingBox`. The miniature worlds do (HUB §4a).
 - **One at a time.** If two can be read from one spot, one of them is too many. Names of places are the tracker's and the map's.
-- `s.sign`, `wallSign` and `hangingSign` are for signs that are things: a work order at a renovation, an early Claude's house, the sign over a wool.
+- **A chat:** the request in small letters without a full stop, as people type. The answer is one or two short sentences. Lines break by themselves.
+- **A sign** cuts off what doesn't fit, without a word: about 15 letters to a line, 10 on a hanging one. The game test `signsShowEveryWord` measures them. A sign on a post says the same on both sides.
+- **Look at them all:** `roomShots -Proom=level:<id>/texts`, or `/signs`, or `/signs/shop,desk` for some.
 
-Texts, signs and names are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
+Texts and signs are translation keys, `killclaude.sign.<level>.1` and on. Four short lines at most.
 
 ### 4e. Chairlifts
 
@@ -310,6 +315,7 @@ mod is unknown until someone has looked. We depend on neither.
 | **The Terraces** | The chairlift | Built, §4e |
 | **The Sandbox** | **The sand yacht** (**Proposed**, on a playground plot for james to judge). A deck with a mast and a sail for the whole party, in a rut through the dunes. You set the sail at a winch: more is faster, and under full sail it flies off the crests. Jump off wherever you like | §4h. Steering freely over open sand is the bigger version; try that only if this one is fun. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | **The bellows** (**Proposed**). The giant bellows of its toy, with a round grate in front. Jump on the top board, it squashes, and whoever stands on the grate is blown up to the next ledge on a column of hot air. Two on the board throw higher | A launch pad with a machine you can read: one model with GeckoLib, no physics needed. The smaller ones blow in a rhythm, by themselves, so that nobody alone is stuck |
+| **The Cache** | The diving bell | Built, [its README](layers/cache/README.md) §5 |
 | **The hub** | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
 Later worlds choose theirs in their brief.
@@ -362,6 +368,39 @@ yacht.bell(pos, 1);                              // a bell at landing 1 calls it
 - **A run remembers nothing of it.** After a break it lies at its first landing, so nothing may depend on where it was.
 - **For the director** (**Proposed**, not wired): a gust when he likes, a bet on a lap. No low gravity while somebody is on it.
 - **Not there yet:** a model of our own (it is made of plain blocks), the line in `Site`, enemies aboard.
+
+### 4i. Sand that sinks and fills
+
+`rooms/sand`. A round room whose floor is sand at any height, in quarters of a block, and wheels that move it. The Hourglass is made of three ([layers/sandbox/BRANCHES.md](layers/sandbox/BRANCHES.md)).
+
+```java
+SandGlass.author(site, s, new SandGlass.Shape("low", cx, cz, 75, 84, y -> 15, 0, RING, spout, 3, wheels));   // once the walls stand
+SandGlass low = SandGlass.of(live, "low");
+low.run(low.top(), 70);                              // fills in 70 ticks; run(0) empties at its own speed
+low.onWheel((player, wheel) -> ...);                 // the wheels no longer act by themselves; null gives them back
+```
+
+- **It carries.** Whoever stands on it, or is in it, is on top of it. Falling onto it doesn't hurt. Tried up to about 3 blocks a second: a robot was never more than 2 blocks behind.
+- **A wheel** turns when anything hits it, or on a right-click, for the whole party. Hang it no more than three blocks from where somebody can stand.
+- **Leave the sand's room clear** from its lowest to its highest: only cells that are air belong to it.
+
+### 4j. A deck that tips
+
+`physics/deck`. A floor that is one Sable body and turns about its long axis, which runs from west to east. Code decides how far, from who and what stands on which side, so it never swings about. The Toy Boat has four.
+
+```java
+TippingDeck.author(site, new TippingDeck.Shape("cargo", from, to, feet, 12));   // its floor of DeckModule.PLANKS, already sculpted
+TippingDeck deck = TippingDeck.of(live, "cargo");
+deck.tilt();                                         // degrees, above 0 when the south side is low
+deck.swell(() -> 7 * Math.sin(t));                   // on top of what the weights ask for
+deck.still(true);                                    // it has done its job
+```
+
+- **Room:** a deck of half width *w* dips by *w* / 5 at its edge at 12 degrees. The level check swings it all the way and names what is in its way. Give a small deck's gutter a pit that ends below its low edge.
+- **On its planks feet slide** from 5 degrees on, slower than a walk; sneaking holds on. Loose blocks go from 2 degrees, so they show the way. `BossEntity` weighs nothing.
+- **What is in the box of its blocks is fixed to it.** Loose bodies stand above the box and come after it in the level.
+- **Enemies walk on any body** (`physics/BodyNavigation`): straight at their goal and round what they bump into, because the path finder doesn't see a body's blocks. Not over gaps.
+- **Who falls off is put back** by a pit, and the level has to say where to: `live.safeAt`, since a body is no ground it remembers. `BoatDecks` does both.
 
 ## 5. One world per branch
 
@@ -443,4 +482,4 @@ it doesn't know either.
 | `run/Run` | One run: who is where, wool, the big chest, the finale, dying and coming back |
 | `director/Battle`, `Pacer`, `LootRolls` | Waves, drops, what is in a chest |
 
-**Still built for one layer,** and first in line when a second world starts: `RunSky` and the plots in §1.
+**Still built for one layer,** and first in line when a second world starts: the plots in §1.

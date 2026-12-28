@@ -8,13 +8,13 @@ import com.killclaude.items.ItemTiers;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
+import com.killclaude.run.RunEvent;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +35,12 @@ public final class Watcher {
     private static final int LATELY = 10;
     /** Rounds and food points under which somebody is short. */
     private static final int FEW_ROUNDS = 32, HUNGRY = 8;
+    /** So many kills within so many ticks are worth a word, as are so many crouches. */
+    private static final int CROWD = 5, CROWD_TICKS = 3 * 20, BOWS = 5, BOW_TICKS = 4 * 20;
+    /** This long in one branch without anything happening there. */
+    private static final int STUCK = 3 * 60 * 20;
+
+    private static final String BRIEF = "only matters for a moment";
 
     /** What is remembered about one player. */
     private static final class Seen {
@@ -54,6 +60,13 @@ public final class Watcher {
         String site = MAIN_AREA;
         @Saved(Director.PART)
         final Set<String> chests = new HashSet<>();
+        @NotSaved(BRIEF)
+        int streak, streakFrom, bows, bowsFrom;
+        @NotSaved(BRIEF)
+        boolean bowed;
+        /** When something last happened around them. */
+        @NotSaved(BRIEF)
+        int moved;
 
         Seen(String tag, String name) {
             this.tag = tag;
@@ -72,11 +85,17 @@ public final class Watcher {
     @Saved(Director.PART)
     private final Map<UUID, Seen> players = new LinkedHashMap<>();
     @NotSaved("nothing is saved in a fight")
-    private final Set<String> fights = new LinkedHashSet<>();
+    private final Map<String, Integer> fights = new LinkedHashMap<>();
+    /** Who was hurt since the fights that are on began. */
+    @NotSaved("nothing is saved in a fight")
+    private final Set<UUID> hurt = new HashSet<>();
     @Saved(Director.PART)
     private final Set<String> taken = new HashSet<>();
     @Saved(Director.PART)
     private final List<Happening> all = new ArrayList<>();
+    /** How many of them the director has heard of. */
+    @NotSaved("nobody hears anything twice after coming back")
+    private int told;
     @Saved(Director.PART)
     private int wools, mountains;
     @Saved(Director.PART)
@@ -116,6 +135,7 @@ public final class Watcher {
         players.putAll(people);
         taken.addAll(saved.taken);
         saved.all.stream().filter(h -> h.kind() != null).forEach(all::add);
+        told = all.size();
         wools = saved.wools;
         mountains = saved.mountains;
         bell = saved.bell;
@@ -125,7 +145,6 @@ public final class Watcher {
 
     /** @return what happened since the last call */
     List<Happening> tick() {
-        int before = all.size();
         if (run.ticks() % 5 != 0 && run.outcome() == null) return List.of();
         List<ServerPlayer> party = run.party();
         for (ServerPlayer player : party) {
@@ -153,6 +172,11 @@ public final class Watcher {
             mountains++;
             tell(Happening.Kind.MOUNTAIN, "", "", "");
         }
+        if (count(Happening.Kind.HELPED) == 0) {
+            for (Site.Lost lost : run.hub().site.lost) {
+                for (UUID who : run.hub().facts().players("lost", lost.id())) tell(Happening.Kind.HELPED, players.containsKey(who) ? players.get(who).tag : "", "", "");
+            }
+        }
         if (!bell && bellReady()) {
             bell = true;
             tell(Happening.Kind.BELL, "", "", "");
@@ -163,16 +187,20 @@ public final class Watcher {
         }
         if (!over && run.outcome() != null) {
             over = true;
-            if (run.outcome() == Run.Outcome.WON || run.outcome() == Run.Outcome.NEXT) tell(Happening.Kind.WON, "", "", "");
+            // The parts of the ending have words of their own.
+            if (!run.stage() && (run.outcome() == Run.Outcome.WON || run.outcome() == Run.Outcome.NEXT)) tell(Happening.Kind.WON, "", "", "");
             else if (run.outcome() == Run.Outcome.WIPED) tell(Happening.Kind.WIPED, "", "", "");
         }
-        return List.copyOf(all.subList(before, all.size()));
+        List<Happening> news = List.copyOf(all.subList(Math.min(told, all.size()), all.size()));
+        told = all.size();
+        return news;
     }
 
     private void player(ServerPlayer player, Seen seen) {
         String site = place(run.siteOf(player));
         if (!site.equals(seen.site)) {
             seen.site = site;
+            seen.moved = run.ticks();
             if (!site.equals(MAIN_AREA)) tell(Happening.Kind.ENTERED, seen.tag, site, "");
         }
         double health = player.getHealth() / player.getMaxHealth();
@@ -185,6 +213,18 @@ public final class Watcher {
             if (!seen.low && health <= LOW) tell(Happening.Kind.LOW, seen.tag, site, "");
             if (health <= LOW) seen.low = true;
             else if (health >= SAFE) seen.low = false;
+        }
+        if (player.isShiftKeyDown() && !seen.bowed && !fighting()) {
+            if (run.ticks() - seen.bowsFrom > BOW_TICKS) {
+                seen.bowsFrom = run.ticks();
+                seen.bows = 0;
+            }
+            if (++seen.bows == BOWS) tell(Happening.Kind.BOWED, seen.tag, "", "");
+        }
+        seen.bowed = player.isShiftKeyDown();
+        if (!site.equals(MAIN_AREA) && !seen.out && run.ticks() - seen.moved >= STUCK) {
+            seen.moved = run.ticks();
+            if (!run.woolTaken(site)) tell(Happening.Kind.STUCK, seen.tag, site, "");
         }
         run.hub().loot().dealt().forEach((chest, size) -> {
             if (run.hub().loot().opened(chest, player) && seen.chests.add(chest.id())) {
@@ -206,14 +246,47 @@ public final class Watcher {
         String key = live.site.id + "/" + id;
         String where = place(live, id);
         if (live.fighting(id)) {
-            if (fights.add(key)) tell(Happening.Kind.FIGHT, "", where, what);
-        } else if (fights.remove(key) && live.isCleared(id)) {
-            tell(Happening.Kind.FIGHT_WON, "", where, what);
+            if (fights.isEmpty()) hurt.clear();
+            if (fights.putIfAbsent(key, run.ticks()) == null) tell(Happening.Kind.FIGHT, "", where, what);
+            return;
         }
+        Integer since = fights.remove(key);
+        if (since == null || !live.isCleared(id)) return;
+        int seconds = (run.ticks() - since) / 20;
+        tell(Happening.Kind.FIGHT_WON, "", where, (what.isEmpty() ? "" : what + ", ") + "in " + seconds + " seconds");
+        // A few seconds are no fight, and a friend's scratch is theirs.
+        if (seconds < 8) return;
+        for (ServerPlayer player : live.playersHere()) {
+            Seen seen = players.get(player.getUUID());
+            if (seen != null && !seen.out && !hurt.contains(player.getUUID())) tell(Happening.Kind.UNHURT, seen.tag, where, "");
+        }
+    }
+
+    void hurt(ServerPlayer player) {
+        hurt.add(player.getUUID());
+    }
+
+    /** What the run tells by itself. The rest is found out by looking. */
+    void told(RunEvent event) {
+        switch (event) {
+            case RunEvent.Spared e -> about(e.player(), Happening.Kind.SPARED, "");
+            case RunEvent.Got e -> {
+                List<String> names = e.things().stream().map(t -> Facts.name(t.id())).filter(java.util.Objects::nonNull).toList();
+                if (!names.isEmpty()) about(e.player(), e.source() == RunEvent.Source.SHOP ? Happening.Kind.BOUGHT : Happening.Kind.GOT, String.join(", ", names));
+            }
+            default -> {}
+        }
+    }
+
+    private void about(UUID player, Happening.Kind kind, String what) {
+        Seen seen = players.get(player);
+        if (seen != null) tell(kind, seen.tag, "", what);
     }
 
     private void tell(Happening.Kind kind, String who, String where, String what) {
         all.add(new Happening(run.ticks(), kind, who, where, what));
+        // Any progress counts for everybody who is there.
+        if (kind != Happening.Kind.STUCK && !where.isEmpty()) for (Seen seen : players.values()) if (seen.site.equals(where)) seen.moved = run.ticks();
     }
 
     /** A card of his has ended. */
@@ -223,7 +296,9 @@ public final class Watcher {
             if (kind == Happening.Kind.BET_WON) seen.betsWon++;
             if (kind == Happening.Kind.BET_LOST) seen.betsLost++;
         }
+        // The director is told right away.
         tell(kind, tag, "", what);
+        told = Math.max(told, all.size());
         return all.getLast();
     }
 
@@ -242,6 +317,11 @@ public final class Watcher {
         seen.kills.merge(ctx.damage().kind, 1, Integer::sum);
         seen.allKills++;
         if (!player.onGround()) seen.airKills++;
+        if (run.ticks() - seen.streakFrom > CROWD_TICKS) {
+            seen.streakFrom = run.ticks();
+            seen.streak = 0;
+        }
+        if (++seen.streak == CROWD) tell(Happening.Kind.STREAK, seen.tag, "", "with " + (player.getMainHandItem().isEmpty() ? "bare hands" : Referee.plain(player.getMainHandItem().getHoverName().getString(), 40)));
     }
 
     // ---- Asking ----------------------------------------------------------------------------------
@@ -315,7 +395,28 @@ public final class Watcher {
         return out;
     }
 
-    Situation situation(int layer, Act.Voice voice, Purse purse, List<Legal> legal, String note) {
+    /** What the game itself would tell somebody who is stuck: the tip for the boss they fight, or what the branch is about. Ours, so it is true. */
+    List<String> help() {
+        List<String> out = new ArrayList<>();
+        for (LiveSite live : run.sites()) {
+            String tip = live.advice();
+            if (tip != null) out.add("The boss they fight now: " + tip);
+        }
+        if (!out.isEmpty()) return out;
+        for (Seen seen : players.values()) {
+            String about = seen.here ? Facts.branch(seen.site) : null;
+            if (about != null && !out.contains(about)) out.add(about);
+        }
+        return out;
+    }
+
+    /** Where this player is, in the words of the page. */
+    String where(String tag) {
+        return players.values().stream().filter(s -> s.tag.equals(tag)).map(s -> s.site).findFirst().orElse(MAIN_AREA);
+    }
+
+    /** @param talk what was said lately, by him and to him */
+    Situation situation(int layer, Act.Voice voice, Purse purse, List<Legal> legal, String note, List<String> talk) {
         List<Situation.Person> people = new ArrayList<>();
         for (ServerPlayer player : run.party()) {
             Seen seen = players.get(player.getUUID());
@@ -325,7 +426,7 @@ public final class Watcher {
         for (String wing : run.dealt().values()) (run.woolTaken(wing) ? done : open).add(wing);
         List<String> lately = lately();
         return new Situation(layer, voice, run.map(), run.seed(), run.ticks() / 20, run.difficulty(), run.woolsPlaced(), bellReady(), List.copyOf(open), List.copyOf(done),
-                List.copyOf(people), lately, purse.hand, purse.left(), purse.inPlay(), List.copyOf(legal), note);
+                List.copyOf(people), lately, purse.hand, purse.left(), purse.inPlay(), List.copyOf(legal), note, List.copyOf(talk), List.copyOf(help()));
     }
 
     /** The last few, with the same thing several times in a row told once. */

@@ -1,0 +1,417 @@
+package com.killclaude.subagent;
+
+import com.killclaude.KcIds;
+import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.meta.Profiles;
+import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.run.Run;
+import com.killclaude.run.RunEvent;
+import com.killclaude.run.RunEvents;
+import com.killclaude.run.RunManager;
+import com.killclaude.run.save.SavePart;
+import it.unimi.dsi.fastutil.HashCommon;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * The lost Subagent of a layer (docs/SUBAGENTS.md §4). It sits in a quiet corner over a task nobody remembers giving it. Helped, it waits
+ * at the monument, and once the last fight is won everybody in the party has one of their own at the ranch.
+ */
+public final class Lost {
+    private Lost() {}
+
+    /** What it is stuck on. */
+    public enum Task {
+        /** Five flowers. Somebody has to point at each. */
+        COUNT,
+        /** A letter for the box that stands in sight. */
+        LETTER,
+        /** It was told to wait. It is easier with somebody. */
+        WAIT;
+
+        String id() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private static final String FACT = "lost";
+    /** One layer in this many has one, besides those that are owed. */
+    private static final int ONE_IN = 3;
+    /** How near somebody has to be for it to be there at all, and to go away again. */
+    private static final double THERE = 60, GONE = 80;
+    private static final double TALKS = 9, HEARD = 30, BESIDE = 3.5;
+    private static final int WAIT_TICKS = 160, LEAVES = 90;
+
+    private static @Nullable Here now;
+    /** From the playground: the next run has one with this task, and begins beside it. */
+    private static @Nullable Task ordered;
+
+    static void init(IEventBus bus) {
+        RunEvents.listen(Lost::told);
+        bus.addListener((ServerTickEvent.Post event) -> {
+            Run run = RunManager.current();
+            if (now != null && now.run == run) now.tick();
+        });
+        bus.addListener((ServerStoppedEvent event) -> {
+            now = null;
+            ordered = null;
+        });
+    }
+
+    static void order(@Nullable Task task) {
+        ordered = task;
+    }
+
+    private static void told(Run run, RunEvent event) {
+        if (event instanceof RunEvent.Began) {
+            now = null;
+            Task task = ordered;
+            ordered = null;
+            if (!run.counts() && task == null) return;
+            now = new Here(run, task);
+            run.keep(now);
+            if (now.decided) now.put();
+            return;
+        }
+        if (now == null || now.run != run) return;
+        switch (event) {
+            case RunEvent.FightOver fight when fight.won() && fight.fight().equals(Run.EXAM) -> now.won();
+            case RunEvent.FinaleBegan finale -> now.away();
+            case RunEvent.Over over -> {
+                now.over(over.outcome());
+                now.away();
+                now = null;
+            }
+            default -> {}
+        }
+    }
+
+    /** A click on it. */
+    static void asked(LostEntity body, ServerPlayer player) {
+        if (now != null && now.body == body && !player.isSpectator()) now.asked(player);
+    }
+
+    /** On both sides: one of the things a lost one needs somebody for. Our weapons leave the click to it. */
+    public static boolean isThing(Level level, BlockPos at) {
+        if (level.dimension() != KcIds.RUN) return false;
+        BlockState state = level.getBlockState(at);
+        return state.is(Blocks.POTTED_CORNFLOWER) && !level.getEntitiesOfClass(LostEntity.class, new AABB(at).inflate(6)).isEmpty()
+                || state.is(Blocks.BARREL) && level.getBlockState(at.below()).is(Blocks.BIRCH_FENCE);
+    }
+
+    // ---- For robots and tests ----------------------------------------------------------------------
+
+    /**
+     * What there is in the run that is on, or null while that is not decided.
+     *
+     * @param spot null if this layer has none
+     */
+    public record State(@Nullable Site.Lost spot, Task task, boolean helped, @Nullable LostEntity body) {}
+
+    public static @Nullable State state() {
+        return now == null || !now.decided ? null : new State(now.spot, now.task, now.helped(), now.body);
+    }
+
+    // ---- The one of this layer -------------------------------------------------------------------------
+
+    private static final class Here implements SavePart {
+        final Run run;
+        private final @Nullable Task wanted;
+        private boolean decided;
+        /** Null for a layer without one. */
+        private @Nullable Site.Lost spot;
+        private Task task = Task.COUNT;
+
+        // Only for the moment. Whoever comes back to the run starts its task again.
+        private @Nullable LostEntity body;
+        private final Set<Integer> counted = new HashSet<>();
+        private boolean began, settled, atEnd;
+        private int waited, leaving, talkAt;
+
+        Here(Run run, @Nullable Task wanted) {
+            this.run = run;
+            this.wanted = wanted;
+        }
+
+        private LiveSite live() {
+            return run.hub();
+        }
+
+        boolean helped() {
+            return spot != null && live().facts().has(FACT, spot.id());
+        }
+
+        // ---- Whether there is one ------------------------------------------------------------------
+
+        private void decide() {
+            List<ServerPlayer> party = run.party();
+            // Their profiles say whether one is owed. They come a moment after the player, and nobody waits for one for ever.
+            if (party.isEmpty() || !party.stream().allMatch(Profiles::ready) && run.ticks() < 200) return;
+            decided = true;
+            List<Site.Lost> spots = live().site.lost;
+            if (spots.isEmpty()) return;
+            Random random = new Random(HashCommon.mix(run.seed() ^ 0x105DL));
+            boolean here = random.nextInt(ONE_IN) == 0 || wanted != null || party.stream().anyMatch(player -> Profiles.get(player, Herd.PART).without() >= Herd.CERTAIN);
+            Site.Lost at = spots.get(random.nextInt(spots.size()));
+            Task any = Task.values()[random.nextInt(Task.values().length)];
+            if (!here) return;
+            spot = at;
+            task = wanted != null ? wanted : any;
+            put();
+            if (wanted == null) return;
+            Vec3 start = Vec3.atBottomCenterOf(live().site.world(spot.letterbox()));
+            float yaw = com.killclaude.enemy.KcEnemyEntity.yawOf(spot.feet().getX() - spot.letterbox().getX(), spot.feet().getZ() - spot.letterbox().getZ());
+            // Two steps from the letterbox, on the side of the lost one.
+            Vec3 from = start.add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(yaw).scale(2));
+            for (ServerPlayer player : party) {
+                live().forgetGround(player, from);
+                run.teleport(player, from, yaw);
+            }
+        }
+
+        /** Its things. They stay when it has gone, and clicking them then does nothing. */
+        private void put() {
+            if (spot == null) return;
+            mow(spot.feet(), 4);
+            if (task == Task.COUNT) {
+                List<BlockPos> flowers = spot.round();
+                for (int i = 0; i < flowers.size(); i++) {
+                    int number = i;
+                    live().set(flowers.get(i), Blocks.POTTED_CORNFLOWER.defaultBlockState());
+                    live().onClick(flowers.get(i), player -> count(player, number));
+                }
+            } else if (task == Task.LETTER) {
+                BlockPos box = spot.letterbox();
+                mow(box, 2);
+                live().set(box, Blocks.BIRCH_FENCE.defaultBlockState());
+                live().set(box.above(), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.getNearest(Vec3.atLowerCornerOf(spot.feet().subtract(box)).multiply(1, 0, 1))));
+                live().onClick(box, this::post);
+                live().onClick(box.above(), this::post);
+            }
+        }
+
+        /** High grass would hide it, and catch the clicks. */
+        private void mow(BlockPos middle, int radius) {
+            for (BlockPos at : BlockPos.betweenClosed(middle.offset(-radius, -1, -radius), middle.offset(radius, 3, radius))) {
+                if (Math.hypot(at.getX() - middle.getX(), at.getZ() - middle.getZ()) > radius + 0.3 || !(live().site.authored(at).getBlock() instanceof BushBlock)) continue;
+                live().set(at.immutable(), Blocks.AIR.defaultBlockState());
+            }
+        }
+
+        // ---- Its body ----------------------------------------------------------------------------------
+
+        void tick() {
+            if (!decided) decide();
+            if (spot == null || atEnd || run.finaleBegan()) return;
+            boolean helped = helped();
+            if (body != null && body.isRemoved()) body = null;
+            if (leaving > 0) {
+                if (body != null) body.walkTo(live().site.world(Vec3.atBottomCenterOf(live().site.monument.get(1))), 1.2);
+                if (--leaving == 0) away();
+                return;
+            }
+            Vec3 home = live().site.world(helped ? atMonument() : Vec3.atBottomCenterOf(spot.feet()));
+            List<ServerPlayer> here = live().playersHere().stream().filter(player -> !player.isSpectator()).toList();
+            double near = here.stream().mapToDouble(player -> player.position().distanceTo(home)).min().orElse(Double.MAX_VALUE);
+            if (body == null) {
+                if (near > THERE) return;
+                arrive(home);
+            } else if (near > GONE) {
+                away();
+                return;
+            }
+            // Pushed or washed off.
+            if (body.position().distanceTo(home) > 1.5) body.setPos(home);
+            ServerPlayer closest = here.stream().min(java.util.Comparator.comparingDouble(player -> player.distanceToSqr(body))).orElse(null);
+            if (closest == null) return;
+            if (near < TALKS) body.face(closest.position());
+            if (!helped && task == Task.WAIT && began) waiting(here);
+            if (!helped && task == Task.LETTER && began && run.ticks() % 10 == 0) {
+                Vec3 box = live().site.world(Vec3.atBottomCenterOf(spot.letterbox())).add(0, 2.4, 0);
+                live().level.sendParticles(ParticleTypes.END_ROD, box.x, box.y, box.z, 2, 0.15, 0.3, 0.15, 0.01);
+            }
+            if (run.ticks() < talkAt || body.talking() || near > HEARD) return;
+            talkAt = run.ticks() + 200;
+            if (near < TALKS) body.say(line(helped ? "home" : "mumble." + task.id(), 1 + body.getRandom().nextInt(3)));
+            // Heard before it is seen.
+            else if (!helped) KitFx.sound(body, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 1.6f, 1.3f);
+        }
+
+        private Vec3 atMonument() {
+            BlockPos middle = live().site.monument.get(1);
+            BlockPos at = live().site.standNear(Vec3.atBottomCenterOf(middle.offset(5, 0, 5)));
+            return Vec3.atBottomCenterOf(at == null ? middle.above() : at);
+        }
+
+        private void arrive(Vec3 at) {
+            body = new LostEntity(SubagentModule.LOST.get(), live().level);
+            body.moveTo(at, 0, 0);
+            if (task == Task.LETTER && !began && !helped()) body.showHeld(new ItemStack(Items.PAPER));
+            live().level.addFreshEntity(body);
+            body.puff(5);
+        }
+
+        private void away() {
+            if (body == null) return;
+            body.puff(6);
+            body.discard();
+            body = null;
+        }
+
+        private static Component line(String what, int number) {
+            return Component.translatable("killclaude.lost." + what + "." + number);
+        }
+
+        // ---- Its task ----------------------------------------------------------------------------------
+
+        private void asked(ServerPlayer player) {
+            if (leaving > 0 || atEnd) return;
+            if (helped()) {
+                body.say(line("home", 1 + body.getRandom().nextInt(3)));
+                return;
+            }
+            boolean first = !began;
+            began = true;
+            if (task == Task.LETTER && first) {
+                body.showHeld(ItemStack.EMPTY);
+                body.play("give");
+                player.displayClientMessage(Component.translatable("killclaude.lost.letter.have"), true);
+            }
+            body.say(Component.translatable("killclaude.lost.ask." + task.id()));
+        }
+
+        private void count(ServerPlayer player, int number) {
+            if (helped() || body == null || leaving > 0) return;
+            Vec3 at = live().site.world(Vec3.atBottomCenterOf(spot.round().get(number)));
+            if (!counted.add(number)) {
+                body.say(Component.translatable("killclaude.lost.count.again"));
+                return;
+            }
+            live().level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x, at.y + 0.6, at.z, 6, 0.2, 0.2, 0.2, 0);
+            live().sound(spot.round().get(number), SoundEvents.NOTE_BLOCK_CHIME.value(), 0.8f, 0.8f + counted.size() * 0.12f);
+            if (counted.size() == spot.round().size()) done(player);
+            else body.say(line("count", counted.size()));
+        }
+
+        private void post(ServerPlayer player) {
+            if (helped() || leaving > 0) return;
+            if (!began) {
+                player.displayClientMessage(Component.translatable("killclaude.lost.letter.empty"), true);
+                return;
+            }
+            live().sound(spot.letterbox(), SoundEvents.BOOK_PAGE_TURN, 1, 0.8f);
+            done(player);
+        }
+
+        private void waiting(List<ServerPlayer> here) {
+            ServerPlayer beside = here.stream().filter(player -> player.distanceTo(body) < BESIDE).findFirst().orElse(null);
+            if (beside == null) return;
+            waited++;
+            talkAt = run.ticks() + 100;
+            if (waited == WAIT_TICKS / 2) body.say(Component.translatable("killclaude.lost.wait.half"));
+            if (waited >= WAIT_TICKS) done(beside);
+        }
+
+        private void done(ServerPlayer player) {
+            live().facts().mark(FACT, spot.id());
+            live().facts().mark(FACT, spot.id(), player);
+            run.tell(new RunEvent.Helped(player.getUUID(), spot.id()));
+            leaving = LEAVES;
+            if (body != null) {
+                body.say(Component.translatable("killclaude.lost.done." + task.id()));
+                body.hearts();
+            }
+            live().level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.4f);
+            run.say(Component.translatable("killclaude.lost.helped", player.getDisplayName()));
+        }
+
+        // ---- The end --------------------------------------------------------------------------------------
+
+        private Set<UUID> everybody() {
+            Set<UUID> all = new LinkedHashSet<>(run.away());
+            run.party().forEach(player -> all.add(player.getUUID()));
+            return all;
+        }
+
+        /** The last fight of the layer is won, whatever becomes of the run. */
+        private void won() {
+            if (settled || live().site.lost.isEmpty()) return;
+            settled = true;
+            atEnd = true;
+            if (helped()) {
+                String layer = run.world().id();
+                for (UUID player : everybody()) Herd.find(player, run.seed() ^ player.getLeastSignificantBits(), layer);
+                run.say(Component.translatable("killclaude.lost.yours"));
+                run.party().stream().filter(player -> !player.isSpectator()).findFirst().ifPresent(player -> {
+                    arrive(SubagentEntity.beside(player));
+                    body.face(player.position());
+                    body.say(Component.translatable("killclaude.lost.won"));
+                    body.hearts();
+                });
+            } else if (spot == null) {
+                everybody().forEach(Herd::none);
+            }
+        }
+
+        private void over(Run.Outcome how) {
+            if (settled || how == Run.Outcome.LEFT || live().site.lost.isEmpty()) return;
+            settled = true;
+            if (helped()) everybody().forEach(Herd::owe);
+            else if (decided && spot == null && how == Run.Outcome.WIPED) everybody().forEach(Herd::none);
+        }
+
+        // ---- In the save ------------------------------------------------------------------------------------
+
+        @Override
+        public String id() {
+            return "lost_subagent";
+        }
+
+        @Override
+        public CompoundTag save(HolderLookup.Provider registries) {
+            CompoundTag tag = new CompoundTag();
+            if (!decided) return tag;
+            tag.putString("Spot", spot == null ? "" : spot.id());
+            tag.putString("Task", task.id());
+            return tag;
+        }
+
+        @Override
+        public void load(CompoundTag tag, int version, HolderLookup.Provider registries) {
+            if (!tag.contains("Spot")) return;
+            String at = tag.getString("Spot");
+            Task what = Task.valueOf(tag.getString("Task").toUpperCase(Locale.ROOT));
+            // A spot of another build: then this layer has none.
+            spot = live().site.lost.stream().filter(one -> one.id().equals(at)).findFirst().orElse(null);
+            task = what;
+            decided = true;
+        }
+    }
+}

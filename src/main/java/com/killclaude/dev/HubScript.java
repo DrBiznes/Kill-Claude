@@ -1,8 +1,6 @@
 package com.killclaude.dev;
 
-import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
-import static com.killclaude.dev.PlaygroundSelfTest.view;
 
 import com.killclaude.rooms.content.hub.Homestead;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -19,18 +17,9 @@ final class HubScript {
 
     /** Each button of the hub's board: the right version, and the green button home. */
     static void hub(Map<String, PlacedButton> buttons) {
-        for (String key : new String[] {"before", "after"}) {
-            BlockPos front = buttons.get("hub/" + key).buttonPos();
-            view(60, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
-            press(buttons, "hub/" + key, 100);
-            inHub(HubLayout.OLD.dimension(key.equals("after")), key);
-            then(60, player -> pressBack(player, HubLayout.OLD));
-            then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the hub to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
-                    player.level().dimension().location()));
-        }
         // The game's own hub, in both versions: there, and home by its own button.
         for (String key : new String[] {"land_before", "land_after", "study", "study_example"}) {
-            press(buttons, "hub/" + key, 600);
+            go(buttons, "hub/" + key, 600);
             if (key.startsWith("study")) {
                 then(20, player -> {
                     double off = player.position().distanceTo(HubLayout.LAND.world(com.killclaude.rooms.content.hub.HubStudy.ARRIVE));
@@ -56,12 +45,38 @@ final class HubScript {
             then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the new land to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
                     player.level().dimension().location()));
         }
+        // At Claude's side, before the light of the next run. Without anybody there, and with two who only seem to be.
+        for (String key : new String[] {"gate", "gate_party"}) {
+            go(buttons, "hub/" + key, 600);
+            then(20, player -> {
+                double off = player.position().distanceTo(HubLayout.LAND.world(HubLayout.LAND.gateMiddle()));
+                KillClaude.LOGGER.info("[selftest] {} {} leads to {} blocks from the gate, in {}", off < 30 ? "ok" : "FAIL", key, Math.round(off), player.level().dimension().location());
+                Playground.enter(player);
+            });
+            then(60, player -> {});
+        }
+        // The letter lies over everything until it is answered, so only the walk is looked at. runHubSelfTest -Pland=opening does it all.
+        go(buttons, "hub/opening", 60);
+        inHub(HubLayout.LAND.dimension(false), "opening");
+        then(240, player -> {});
+        then(5, player -> KillClaude.LOGGER.info("[selftest] {} Claude comes to the landing", com.killclaude.world.hub.opening.Opening.running(player) ? "ok" : "FAIL"));
+        then(5, Playground::enter);
         // The swap, as after a first win. Both stand by now.
-        press(buttons, "hub/win", 60);
-        inHub(HubLayout.GAME.dimension(false), "win");
+        go(buttons, "hub/win", 60);
+        inHub(HubLayout.LAND.dimension(false), "win");
         then(100, player -> {});
-        inHub(HubLayout.GAME.dimension(true), "win");
+        inHub(HubLayout.LAND.dimension(true), "win");
         then(20, Playground::enter);
+    }
+
+    /** The board stands so far from the plaza that its command blocks may be asleep there. */
+    private static void go(Map<String, PlacedButton> buttons, String key, int delayAfter) {
+        then(5, player -> {
+            BlockPos at = buttons.get(key).buttonPos();
+            player.teleportTo(at.getX() + 0.5, Playground.STAND_Y, at.getZ() - 1.5);
+        });
+        then(30, player -> {});
+        PlaygroundSelfTest.press(buttons, key, delayAfter);
     }
 
     private static void pressBack(net.minecraft.server.level.ServerPlayer player, HubLayout hub) {

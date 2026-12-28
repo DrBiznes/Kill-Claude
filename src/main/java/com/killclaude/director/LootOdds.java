@@ -1,5 +1,6 @@
 package com.killclaude.director;
 
+import com.killclaude.combat.Luck;
 import com.killclaude.items.Tier;
 import net.minecraft.util.RandomSource;
 
@@ -9,7 +10,7 @@ import net.minecraft.util.RandomSource;
  */
 public enum LootOdds {
     WEAPON(3, new int[][] {{40, 45, 14, 1}, {10, 40, 38, 12}, {0, 0, 67, 33}}),
-    /** Passives and accessories. They add up, so their Rares have to stay rare. */
+    /** Passives. They add up, so their Rares have to stay rare. */
     CARRIED(4, new int[][] {{80, 16, 3, 1}, {35, 50, 13, 2}, {0, 62, 30, 8}}),
     /** The first chest a player pays for in a run: a weapon worth building on. */
     FIRST_WEAPON(3, new int[][] {{0, 0, 85, 15}});
@@ -41,9 +42,10 @@ public enum LootOdds {
         return rolled.compareTo(least) < 0 ? least : rolled;
     }
 
-    public Tier roll(int grade, int[] held, RandomSource random) {
+    /** @param luck of whoever it is for ({@link Luck#of}), 0 for nobody in particular */
+    public Tier roll(int grade, int[] held, double luck, RandomSource random) {
         double[] odds = odds(grade, held);
-        double at = random.nextDouble() * 100;
+        double at = Luck.best(random, luck) * 100;
         for (Tier tier : Tier.values()) {
             at -= odds[tier.ordinal()];
             if (at < 0) return tier;

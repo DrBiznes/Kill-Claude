@@ -104,6 +104,8 @@ neoForge {
             gameDirectory = project.file('build/selftest/' + (project.findProperty('seed') ?: '100'))
             // -Players=2: each run goes on into a second layer. While there is only one, it is the same again.
             systemProperty 'killclaude.dev.runSelfTest.layers', (project.findProperty('layers') ?: '1').toString()
+            // -Pwhole: each run is one as the hub's gate starts it, through every layer and the ending, and the profile is checked after it.
+            systemProperty 'killclaude.dev.runSelfTest.whole', project.hasProperty('whole').toString()
             systemProperty 'killclaude.dev.runSelfTest.wing', (project.findProperty('wing') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.map', (project.findProperty('map') ?: '').toString()
             // -Pboss=line_of_sight: only that branch's boss, fought with the real tool. Pictures in build/room-review/boss/.
@@ -114,21 +116,24 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.save', project.hasProperty('save').toString()
             // -Ptemperature=cool or hot: how hard the runs are.
             systemProperty 'killclaude.dev.runSelfTest.temperature', (project.findProperty('temperature') ?: 'warm').toString()
+            // -Pplaces: only what stands on The Sandbox's plots (docs/layers/sandbox/PLACES.md), or with -Pmap=cache The Cache's tide, bell and lids. Pictures in build/room-review/runs/.
+            systemProperty 'killclaude.dev.runSelfTest.places', project.hasProperty('places').toString()
             // -Pmoves=none, all or lend: without Slam, Wall Kick and Leap, with all three, or with one lent by each branch.
             systemProperty 'killclaude.dev.runSelfTest.moves', (project.findProperty('moves') ?: 'found').toString()
             systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()
             // -Pdirector=stand_in, chaos or pretend: who thinks for the live director (docs/dev/DIRECTOR_HARNESS.md §5).
             systemProperty 'killclaude.dev.director', (project.findProperty('director') ?: 'off').toString()
-            // -PdirectorLayer=2: he acts as on that layer (docs/AI_DIRECTOR.md §6).
+            // -PdirectorLayer=2: he acts as on that layer (docs/AI_DIRECTOR.md §6), whichever one the run is on.
             // -PdirectorCard=dare, swap, delivery, rival, house_rule or last_bet: he plays that one card as often as he can.
             systemProperty 'killclaude.dev.director.card', (project.findProperty('directorCard') ?: '').toString()
-            systemProperty 'killclaude.dev.director.layer', (project.findProperty('directorLayer') ?: '1').toString()
+            systemProperty 'killclaude.dev.director.layer', (project.findProperty('directorLayer') ?: '0').toString()
             systemProperty 'killclaude.dev.runSelfTest.laps', (project.findProperty('laps') ?: '0').toString()
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.runSelfTest', (project.findProperty('runs') ?: '4').toString()
-            // -Pguest: waits for runRunGuest and plays every run with it. -Pguest=drops: only the guest's bad connection.
+            // -Pguest: waits for runRunGuest and plays every run with it. -Pguest=drops: only the guest's bad connection. =last: only its end, where a run hangs on one player.
             systemProperty 'killclaude.dev.runSelfTest.guest', (project.hasProperty('guest') ? project.property('guest') ?: 'all' : '').toString()
+            systemProperty 'killclaude.dev.noOpening', 'true'
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
@@ -145,6 +150,7 @@ neoForge {
             client()
             gameDirectory = project.file('build/lobbytest/host')
             systemProperty 'killclaude.dev.lobbySelfTest', 'host'
+            systemProperty 'killclaude.dev.noOpening', 'true'
             systemProperty 'killclaude.dev.lobbyPort', '25590'
             programArguments.addAll '--username', 'Host'
         }
@@ -152,9 +158,20 @@ neoForge {
             client()
             gameDirectory = project.file('build/lobbytest/guest')
             systemProperty 'killclaude.dev.lobbySelfTest', 'guest'
+            systemProperty 'killclaude.dev.noOpening', 'true'
             // -Paddress=<what the host's lobby shows> goes through e4mc instead of straight to the host.
             systemProperty 'killclaude.dev.lobbyAddress', (project.findProperty('address') ?: 'localhost:25590').toString()
             programArguments.addAll '--username', 'Guest'
+        }
+
+        // A third, started once those two are in the run: it picks, and then watches.
+        lobbyLate {
+            client()
+            gameDirectory = project.file('build/lobbytest/late')
+            systemProperty 'killclaude.dev.lobbySelfTest', 'late'
+            systemProperty 'killclaude.dev.noOpening', 'true'
+            systemProperty 'killclaude.dev.lobbyAddress', 'localhost:25590'
+            programArguments.addAll '--username', 'Late'
         }
 
         // What a guest earns at a friend's is theirs at home (docs/dev/PROFILE.md): start both, in any order.
@@ -162,12 +179,14 @@ neoForge {
             client()
             gameDirectory = project.file('build/selftest/profile-host')
             systemProperty 'killclaude.dev.profileSelfTest', 'host'
+            systemProperty 'killclaude.dev.noOpening', 'true'
             programArguments.addAll '--username', 'Host'
         }
         profileGuest {
             client()
             gameDirectory = project.file('build/selftest/profile-guest')
             systemProperty 'killclaude.dev.profileSelfTest', 'guest'
+            systemProperty 'killclaude.dev.noOpening', 'true'
             programArguments.addAll '--username', 'Guest'
         }
 
@@ -185,8 +204,10 @@ neoForge {
             client()
             gameDirectory = project.file('build/selftest/hub')
             systemProperty 'killclaude.dev.hubSelfTest', 'true'
-            // -Pland=before or after: only the new land (docs/HUB.md §9). =won: a save that has a win already, which you put in build/selftest/hub/saves. -Pland=study: only Claude's study.
+            // -Pland=before or after: only the new land (docs/HUB.md §9). =won: a save that has a win already, which you put in build/selftest/hub/saves. -Pland=study: only Claude's study. -Pland=unlocks: only the storage hall.
             systemProperty 'killclaude.dev.hubLand', (project.findProperty('land') ?: '').toString()
+            // -Pland=opening: a new player's letter and first walk with Claude (docs/STORY.md §2c). =opening_ahead: the same, running past him to the gate. The others leave it out.
+            systemProperty 'killclaude.dev.noOpening', (!(project.findProperty('land') ?: '').toString().startsWith('opening')).toString()
             // -Pshots=range_,class_in: only cameras whose names begin like that.
             systemProperty 'killclaude.dev.hubShots', (project.findProperty('shots') ?: 'landing,class_,range_,gate_,post_,house_,fire_,mono_,beacon_').toString()
         }
@@ -211,6 +232,11 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // roomSim (docs/ROOM_KIT.md §5a) is one of the game tests: -Proom=<id> runs it for one room. It writes sim.txt here.
             systemProperty 'killclaude.sim.room', (project.findProperty('room') ?: '').toString()
+            // -Ptests=chests,LiftGameTests: only tests with one of these in the name of the test, its batch or its class. =failed: what failed last time (dev/GameTestLog).
+            systemProperty 'killclaude.dev.tests', (project.findProperty('tests') ?: '').toString()
+            // -Ptimes=10: each of them so often, to find one that only fails now and then.
+            systemProperty 'killclaude.dev.tests.times', (project.findProperty('times') ?: '1').toString()
+            systemProperty 'killclaude.dev.tests.failed', file('build/gametests/failed.txt').getAbsolutePath()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
@@ -381,8 +407,13 @@ apply from: 'gradle/playtest-pack.gradle'  // gradlew playtestPack
 
 // The menu robot tests a first launch, so it starts without saves.
 tasks.matching { it.name == 'runMenuSelfTest' }.configureEach {
-    def saves = file('build/selftest/menu/saves')
-    doFirst { saves.deleteDir() }
+    def saves = file('build/selftest/menu/saves'), players = file('build/selftest/home-menuSelfTest/players')
+    doFirst { saves.deleteDir(); players.deleteDir() }
+}
+// So does the opening's: Claude only comes to meet somebody new.
+if ((findProperty('land') ?: '').toString().startsWith('opening')) tasks.matching { it.name == 'runHubSelfTest' }.configureEach {
+    def saves = file('build/selftest/hub/saves'), players = file('build/selftest/home-hubSelfTest/players')
+    doFirst { saves.deleteDir(); players.deleteDir() }
 }
 
 tasks.withType(JavaCompile).configureEach {

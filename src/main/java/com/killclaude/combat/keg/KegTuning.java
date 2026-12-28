@@ -15,10 +15,12 @@ public final class KegTuning {
     public static final double PLAYER_DAMAGE = 3;
     /** To loose bodies, mass times blocks a second ({@link com.killclaude.physics.Push}). */
     public static final double PUSH = 6;
-    /** How hard a blade knocks one away, along and up. It flies about six blocks. */
-    public static final double BAT = 0.95, BAT_UP = 0.36;
+    /** How hard a blade knocks one away, along and up. It flies about eight blocks. */
+    public static final double BAT = 1.25, BAT_UP = 0.36;
     /** To an enemy that draws them ({@link KegTarget#drawsKegs}): how far a blow and a shot can send one, and how many degrees off still count. */
     public static final double DRAW_BLOW = 13, DRAW_SHOT = 8, DRAW_ANGLE = 40;
+    /** To a wall it is meant to open ({@link KegEntity#meantFor}), whatever it was hit with. */
+    public static final double DRAW_WALL = 17;
     /** What a shot does to it. */
     public static final double NUDGE = 0.12;
 }

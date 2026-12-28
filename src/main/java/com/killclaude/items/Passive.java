@@ -3,6 +3,7 @@ package com.killclaude.items;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.Move;
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.combat.StatSheet.Op;
@@ -23,55 +24,81 @@ import org.jetbrains.annotations.Nullable;
  */
 public enum Passive {
     // Passives
-    HEADROOM("headroom", Tier.COMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY)),
-    LOW_LATENCY("low_latency", Tier.COMMON, false, Stacking.upTo(20), BuildTag.of(BuildTag.RAPID, BuildTag.GUN, BuildTag.MELEE)),
-    AUTOCOMPLETE("autocomplete", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID)),
-    STACK_TRACE("stack_trace", Tier.COMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID, BuildTag.AREA)),
-    WARM_CACHE("warm_cache", Tier.COMMON, false, Stacking.upTo(6), BuildTag.of(BuildTag.WAND, BuildTag.AREA)),
-    LAZY_LOADING("lazy_loading", Tier.COMMON, false, Stacking.upTo(20), BuildTag.of(BuildTag.GUN)),
-    FINE_TUNE("fine_tune", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID)),
-    AIR_GAP("air_gap", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.TANKY)),
-    GRADIENT_DESCENT("gradient_descent", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.AREA)),
-    RETRY("retry", Tier.COMMON, false, Stacking.upTo(5), BuildTag.of(BuildTag.GUN, BuildTag.RAPID)),
-    ZERO_SHOT("zero_shot", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.HEAVY)),
+    HEADROOM("headroom", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY)),
+    LOW_LATENCY("low_latency", Tier.COMMON, Stacking.upTo(20), BuildTag.of(BuildTag.RAPID, BuildTag.GUN, BuildTag.MELEE)),
+    AUTOCOMPLETE("autocomplete", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID)),
+    STACK_TRACE("stack_trace", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT)),
+    WARM_CACHE("warm_cache", Tier.COMMON, Stacking.upTo(6), BuildTag.of(BuildTag.WAND, BuildTag.AREA)),
+    LAZY_LOADING("lazy_loading", Tier.COMMON, Stacking.upTo(20), BuildTag.of(BuildTag.GUN)),
+    FINE_TUNE("fine_tune", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID)),
+    AIR_GAP("air_gap", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.TANKY)),
+    GRADIENT_DESCENT("gradient_descent", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.AREA)),
+    RETRY("retry", Tier.COMMON, Stacking.upTo(5), BuildTag.of(BuildTag.GUN, BuildTag.RAPID, BuildTag.CHANCE)),
+    ZERO_SHOT("zero_shot", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.HEAVY)),
     /** Works on the player's own client: {@code combat/Momentum}. */
-    TAIL_CALL("tail_call", Tier.RARE, false, Stacking.upTo(2), BuildTag.of(BuildTag.SPEED, BuildTag.AIR)),
+    TAIL_CALL("tail_call", Tier.UNCOMMON, Stacking.upTo(2), BuildTag.of(BuildTag.SPEED, BuildTag.AIR)),
     /** The three moves ({@link #move()}): carrying one is having it. What they do is in {@code combat/weapon/MoveServer} and {@code MoveClient}. */
-    DROP_TABLE("drop_table", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.AREA)),
-    BOUNCE_BUFFER("bounce_buffer", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.SPEED)),
-    SKIP_CONNECTION("skip_connection", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.SPEED, BuildTag.AREA)),
-    ATTENTION_HEAD("attention_head", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.TANKY, BuildTag.SPEED)),
-    BACKPROP("backprop", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE, BuildTag.AREA)),
-    /** Opens closed pack slots: {@link PackRules}. */
-    SWAP_SPACE("swap_space", Tier.UNCOMMON, false, Stacking.LINEAR, Set.of()),
-    ENSEMBLE("ensemble", Tier.LEGENDARY, false, Stacking.LINEAR, BuildTag.of(BuildTag.GUN, BuildTag.WAND)),
+    DROP_TABLE("drop_table", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.AREA)),
+    BOUNCE_BUFFER("bounce_buffer", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.SPEED)),
+    SKIP_CONNECTION("skip_connection", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.SPEED, BuildTag.AREA)),
+    ATTENTION_HEAD("attention_head", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.TANKY, BuildTag.SPEED)),
+    BACKPROP("backprop", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE, BuildTag.AREA)),
+    /** Opens a whole row of the pack, once: {@link PackRules}. */
+    SWAP_SPACE("swap_space", Tier.RARE, Stacking.LINEAR, Set.of()),
+    // What builds are made of: Procs
+    /** Luck itself, and what it does to everything else, is {@link Luck}. */
+    LUCKY_SEED("lucky_seed", Tier.UNCOMMON, Stacking.upTo(4), BuildTag.of(BuildTag.CHANCE, BuildTag.CRIT)),
+    MEMORY_LEAK("memory_leak", Tier.COMMON, Stacking.upTo(6), BuildTag.of(BuildTag.CHANCE, BuildTag.EFFECT, BuildTag.RAPID)),
+    HIGH_CONFIDENCE("high_confidence", Tier.COMMON, Stacking.upTo(8), BuildTag.of(BuildTag.CRIT, BuildTag.CHANCE)),
+    POSITIVE_FEEDBACK("positive_feedback", Tier.UNCOMMON, Stacking.upTo(6), BuildTag.of(BuildTag.CRIT, BuildTag.RAPID)),
+    BURN_RATE("burn_rate", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.EFFECT, BuildTag.AREA)),
+    CHAIN_OF_THOUGHT("chain_of_thought", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.CHANCE, BuildTag.RAPID, BuildTag.AREA)),
+    WEBHOOK("webhook", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.CHANCE, BuildTag.RAPID)),
+    BUG_REPORT("bug_report", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.EFFECT)),
+    SEGFAULT("segfault", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.EFFECT, BuildTag.AREA)),
+    ORPHAN_PROCESS("orphan_process", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.AREA, BuildTag.CHANCE)),
+    CASCADING_FAILURE("cascading_failure", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.AREA)),
+    /** The two bands: one big hit sets off both, and then they rest. */
+    WARM_BOOT_BAND("warm_boot_band", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.EFFECT, BuildTag.AREA)),
+    COLD_BOOT_BAND("cold_boot_band", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.EFFECT)),
+    // Legendaries that each make a smaller item much better: Procs, and BroadcastStorm for the lightning
+    FAN_OUT("fan_out", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.CHANCE, BuildTag.RAPID)),
+    BROADCAST_STORM("broadcast_storm", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.AREA, BuildTag.MELEE)),
+    BLAST_RADIUS("blast_radius", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.AREA, BuildTag.RAPID)),
+    CRITICAL_PATH("critical_path", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.HEAVY)),
+    CHERRY_PICK("cherry_pick", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.CHANCE, BuildTag.CRIT)),
     // What makes the Hotfix better: HotfixPassives
-    BACKPORT("backport", Tier.COMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING)),
-    HOT_RELOAD("hot_reload", Tier.UNCOMMON, false, Stacking.upTo(4), BuildTag.of(BuildTag.HEALING, BuildTag.GUN, BuildTag.WAND)),
-    ROLLBACK("rollback", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING, BuildTag.TANKY)),
-    // Accessories
-    CHECKSUM_RING("checksum_ring", Tier.COMMON, true, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
-    RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
-    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, true, Stacking.upTo(5), BuildTag.of(BuildTag.HEALING, BuildTag.TANKY)),
+    BACKPORT("backport", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING)),
+    HOT_RELOAD("hot_reload", Tier.UNCOMMON, Stacking.upTo(4), BuildTag.of(BuildTag.HEALING, BuildTag.GUN, BuildTag.WAND)),
+    ROLLBACK("rollback", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING, BuildTag.TANKY)),
+    // Each is the special of one world's own shop and comes from nowhere else (docs/LOCALS.md §4): Specials
+    PRETRAINING("pretraining", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.RAPID)),
+    OVERFITTING("overfitting", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.RAPID)),
+    FROZEN_WEIGHTS("frozen_weights", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.HEAVY)),
+    TOKEN_LIMIT("token_limit", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.CHANCE)),
+    // Staying alive
+    CHECKSUM_RING("checksum_ring", Tier.COMMON, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
+    RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
+    HEARTBEAT_PENDANT("heartbeat_pendant", Tier.UNCOMMON, Stacking.upTo(5), BuildTag.of(BuildTag.HEALING, BuildTag.TANKY)),
     // What answers a hit: Defences
-    FIREWALL_BRACELET("firewall_bracelet", Tier.UNCOMMON, true, Stacking.upTo(3), BuildTag.of(BuildTag.TANKY)),
-    BACKOFF_ANKLET("backoff_anklet", Tier.UNCOMMON, true, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.MELEE)),
-    CIRCUIT_BREAKER("circuit_breaker", Tier.RARE, true, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.AREA)),
-    FAILOVER_NECKLACE("failover_necklace", Tier.RARE, true, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY));
+    ROUNDING_RING("rounding_ring", Tier.COMMON, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
+    GRACE_PERIOD("grace_period", Tier.COMMON, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.SPEED)),
+    FIREWALL_BRACELET("firewall_bracelet", Tier.UNCOMMON, Stacking.upTo(3), BuildTag.of(BuildTag.TANKY)),
+    BACKOFF_ANKLET("backoff_anklet", Tier.UNCOMMON, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.MELEE)),
+    CIRCUIT_BREAKER("circuit_breaker", Tier.RARE, Stacking.upTo(2.5), BuildTag.of(BuildTag.TANKY, BuildTag.AREA)),
+    FAILOVER_NECKLACE("failover_necklace", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY));
 
     public final String id;
     public final Tier tier;
-    public final boolean accessory;
     public final Stacking stacking;
     /** Whom it suits. */
     public final Set<BuildTag> tags;
     /** StatSheet and attribute modifier source, and the attack id of the item's own damage. */
     public final ResourceLocation source;
 
-    Passive(String id, Tier tier, boolean accessory, Stacking stacking, Set<BuildTag> tags) {
+    Passive(String id, Tier tier, Stacking stacking, Set<BuildTag> tags) {
         this.id = id;
         this.tier = tier;
-        this.accessory = accessory;
         this.stacking = stacking;
         this.tags = tags;
         this.source = KcIds.id("item/" + id);
@@ -84,6 +111,14 @@ public enum Passive {
             case BOUNCE_BUFFER -> Move.WALL_KICK;
             case SKIP_CONNECTION -> Move.LEAP;
             default -> null;
+        };
+    }
+
+    /** Sold in one world's own shop and found nowhere else: not in chests, trades or crates. */
+    public boolean shopOnly() {
+        return switch (this) {
+            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT -> true;
+            default -> false;
         };
     }
 
@@ -101,8 +136,10 @@ public enum Passive {
         return switch (this) {
             case LAZY_LOADING, RETRY -> player.getInventory().contains(GunKit::isGun);
             case WARM_CACHE -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItems.WandItem);
-            case ENSEMBLE -> Ensemble.useful(player);
-            case SWAP_SPACE -> PackRules.closed(player.getInventory()) > 0;
+            case FAN_OUT -> ItemServer.count(player, WEBHOOK) + ItemServer.count(player, AUTOCOMPLETE) + ItemServer.count(player, ORPHAN_PROCESS) > 0;
+            case BUG_REPORT -> Procs.leavesEffects(player);
+            // A second one opens nothing.
+            case SWAP_SPACE -> player.getInventory().countItem(ItemModule.item(this)) == 0;
             default -> true;
         };
     }
@@ -123,16 +160,26 @@ public enum Passive {
                 gun(player, "fire_rate", n * ItemTuning.LOW_LATENCY_SPEED);
             }
             case LAZY_LOADING -> gun(player, "reload_speed_multiplier", n * ItemTuning.LAZY_LOADING_SPEED);
-            case RETRY -> gun(player, "ammo_consume_chance", -n * ItemTuning.RETRY_CHANCE);
+            // Luck helps here too, but ammo never gets freer than the item's own limit.
+            case RETRY -> gun(player, "ammo_consume_chance", -Math.min(stacking.limit() * ItemTuning.RETRY_CHANCE, Luck.chance(n * ItemTuning.RETRY_CHANCE, Luck.of(player))));
+            case LUCKY_SEED -> stat(sheet, Stat.LUCK, Op.ADD, n * ItemTuning.SEED_LUCK, n);
+            case CHERRY_PICK -> stat(sheet, Stat.LUCK, Op.ADD, n * ItemTuning.CHERRY_LUCK, n);
+            case CRITICAL_PATH -> stat(sheet, Stat.CRIT_MULTIPLIER, Op.ADD, n * ItemTuning.CRITICAL_DAMAGE, n);
+            case HIGH_CONFIDENCE -> stat(sheet, Stat.CRIT_CHANCE, Op.ADD, n * ItemTuning.CONFIDENCE_CRIT, n);
             case CHECKSUM_RING -> stat(sheet, Stat.DAMAGE_REDUCTION, Op.ADD, n * ItemTuning.CHECKSUM_REDUCTION, n);
             // Applied and removed as the player leaves and touches the ground.
             case AIR_GAP -> sheet.removeModifiers(source);
             case HOT_RELOAD -> {
                 if (n == 0) setHot(player, false);
             }
+            case POSITIVE_FEEDBACK -> {
+                if (n == 0) setFeedback(player, 0, 0);
+            }
             case FAILOVER_NECKLACE -> {
                 if (n == 0) Defences.shield(player, 0);
             }
+            // They look at the rest of the build, so Specials works them out again all the time.
+            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, SWAP_SPACE -> Specials.apply(player, this, n);
             default -> {}
         }
     }
@@ -146,6 +193,13 @@ public enum Passive {
     /** Hot Reload, for as long as it lasts. */
     void setHot(ServerPlayer player, boolean on) {
         double speed = on ? ItemTuning.HOT_RELOAD_SPEED : 0;
+        stat(Combat.api().stats(player), Stat.ATTACK_SPEED, Op.ADD, speed, speed);
+        gun(player, "fire_rate", speed);
+    }
+
+    /** Positive Feedback, after this many crits in a row. */
+    void setFeedback(ServerPlayer player, int count, int crits) {
+        double speed = strength(count) * crits * ItemTuning.FEEDBACK_SPEED;
         stat(Combat.api().stats(player), Stat.ATTACK_SPEED, Op.ADD, speed, speed);
         gun(player, "fire_rate", speed);
     }

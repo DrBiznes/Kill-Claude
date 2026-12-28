@@ -25,7 +25,7 @@ def dims(sz,f):
     w,hh,d=sz
     return {'up':(w,d),'down':(w,d),'east':(d,hh),'west':(d,hh),'north':(w,hh),'south':(w,hh)}[f]
 class Cube:
-    def __init__(s,o,sz,mat,paint=None,faces=None): s.o,s.sz,s.mat,s.paint,s.faces=o,sz,mat,paint or {},faces
+    def __init__(s,o,sz,mat,paint=None,faces=None): s.o,s.sz,s.mat,s.paint,s.faces=o,sz,mat,paint or {},faces; s.grow=0
 # materials: base, light edge, dark edge, top, underside
 MAT={'ivory':(IV,IV,OAT2,IV,OAT2),'oat':(OAT,IV,OAT2,IV,OAT2),'slate':(S2,S3,S1,S3,S1),'grey':(h('8C897F'),OAT2,h('6A675F'),OAT2,h('6A675F')),'oat2':(OAT2,OAT,h('A39A88'),OAT,h('A39A88')),'dark':(S1,S3,S1,S2,S1),
      'gold':(GO,GOL,GOM,GO,GOD),'brass':(GOD,GOM,h('6B3F10'),GOM,h('6B3F10')),'orange':(OR,ORL,OR,OR,OR),'clay':(CL,CLL,CLD,CLL,CLD)}
@@ -267,7 +267,7 @@ def bbmodel(name,bones,anims,box,tex,size=(64,64),texture=None):
                 if f=='down': uv=[x+w,y,x,y+hh]
                 faces[f]={'uv':uv,'texture':0}
             e={'name':b.n if len(b.c)==1 else f'{b.n}_{i+1}','box_uv':True,'render_order':'default','locked':False,'export':True,'scope':0,'allow_mirror_modeling':True,
-               'from':list(c.o),'to':[p+q for p,q in zip(c.o,c.sz)],'autouv':0,'color':0,'origin':list(b.piv),'uv_offset':list(c.uv),'faces':faces,'type':'cube','uuid':uid('cube',b.n,i)}
+               'from':list(c.o),'to':[p+q for p,q in zip(c.o,c.sz)],'autouv':0,'color':0,'origin':list(b.piv),'uv_offset':list(c.uv),'faces':faces,'type':'cube','uuid':uid('cube',b.n,i),**({'inflate':c.grow} if c.grow else {})}
             els.append(e); node[b.n]['children'].append(e['uuid'])
     out=[]
     for an,(length,loop,tracks) in anims.items():
@@ -281,7 +281,9 @@ def bbmodel(name,bones,anims,box,tex,size=(64,64),texture=None):
                     if e and e[0]=='easeOutBack': k['easingArgs']=[1]
                     keys.append(k)
             animators[uid('bone',bone)]={'name':bone,'type':'bone','keyframes':keys}
-        out.append({'uuid':uid('anim',an),'name':an,'loop':loop,'override':False,'length':length,'snapping':20,'selected':False,'saved':True,'path':'','scope':0,
+        # Blockbench moves keyframes onto this grid when it exports: 1/20 s, or 1/40 s for a quarter step of a walk.
+        snap=20 if all(abs(k['time']*20-round(k['time']*20))<1e-6 for a in animators.values() for k in a['keyframes']) else 40
+        out.append({'uuid':uid('anim',an),'name':an,'loop':loop,'override':False,'length':length,'snapping':snap,'selected':False,'saved':True,'path':'','scope':0,
             'anim_time_update':'','blend_weight':'','start_delay':'','loop_delay':'','animators':animators})
     textures=[{'name':n,'path':'','folder':'','namespace':'','id':str(i),'group':'','scope':0,'width':size[0],'height':size[1],'uv_width':size[0],'uv_height':size[1],'particle':False,
         'use_as_default':False,'layers_enabled':False,'sync_to_project':'','file_format':'png','render_mode':'default','render_sides':'auto','wrap_mode':'limited','pbr_channel':'color',

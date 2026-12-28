@@ -24,7 +24,7 @@
 - **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
 - **Sound Physics Remastered** (client only, optional): echo, and walls that muffle. Installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
 - No other gameplay dependencies without a research note in `docs/research/`.
-- Required on both client and server (custom HUD, models, renderers). We register no keybinds; Iron's Arms' own Reload/modifier keys and Diorama's map key are the allowed exceptions (COMBAT §2).
+- Required on both client and server (custom HUD, models, renderers). We register one keybind, Ready in the hub (HUB §8a). Iron's Arms' own Reload/modifier keys and Diorama's map key are the other exceptions (COMBAT §2).
 - Mod id: `killclaude`.
 
 ## 2. Modules (packages)
@@ -44,7 +44,7 @@
 | `director` | The Pacer: intensity, wave timing, pickup and loot rolls (AI_DIRECTOR §2). Plain code, no model calls |
 | `ai` | *Not built.* Providers, prompt builders, the page he reads, his cards, checks, budgets, the stand-in, memory, personas |
 | `meta` | *Mostly not built.* Unlocks, challenges, per-player save data |
-| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
+| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own; Ready is in `world/hub/gate`) |
 | `net` | Custom payloads |
 
 ## 2a. Models and animation (GeckoLib + Blockbench)
@@ -73,7 +73,6 @@
 - `killclaude:run` — void world the levels are stamped into, a slice per tick, before the party arrives (ROOM_KIT §1). One active run per server.
 - `killclaude:playground` and `killclaude:arena` — for testing.
 - `killclaude:homestead_before` and `killclaude:homestead` — the hub before and after the first win, an island in an endless sea ([HUB.md](HUB.md)).
-- `killclaude:hub_before` and `killclaude:hub` — the old hub, only for the playground until it is removed (HUB §8).
 
 Adventure mode everywhere, no mob spawns of vanilla's own.
 
@@ -102,7 +101,7 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
 - Vanilla hunger, natural regen and food heals are on in combat zones. (The M1 contract still says otherwise.)
 - Vanilla potions are removed from run loot. The Hotfix and everything else that heals calls `CombatApi.heal`.
 - **No armour** (COMBAT §2.9). Our damage type bypasses vanilla armour maths. Less damage taken comes from items, as `DAMAGE_REDUCTION` on the `StatSheet`.
-- **Inventory passives** (accessories and passive items) are found by scanning the inventory on
+- **Inventory passives** are found by scanning the inventory on
   change (`items` module). The scan rebuilds the item's `StatSheet` modifiers and trigger handlers,
   with the item's own curve for more copies (`items/Stacking`, TIERS §5).
 - **Building:** run dimension players are in adventure mode. The Build Kit uses the vanilla
@@ -197,7 +196,7 @@ How to build one: [ROOM_KIT.md](ROOM_KIT.md). This is only how the parts fit.
 | `rooms/level/SiteStamper` | Puts a site into `killclaude:run`, a slice per tick |
 | `rooms/level/LiveSite` | One site during one run, and what a level's code may do with it. Remembers every change and puts it back. The work is in its parts: `SiteSetup`, `LiveFights`, `LiveBodies`, `LiveGround`, `LivePortals`, `ZipRides`, `SiteChests`, `SiteLoot` |
 | `rooms/level/LevelChecks`, `Reachable` | What must hold before anyone plays it. Runs as game tests |
-| `layout/Layers`, `Layer` | Every layer as one definition: its map, landmark spots, branches and final bosses, and how the seed picks from them. `Layers.ROUTE` is what a run crosses |
+| `layout/Layers`, `Layer` | Every layer as one definition: its map, landmark spots, branches and final bosses, and how the seed picks from them. `Layers.ROUTE` is what a run crosses: for each layer the worlds it can be, and the seed picks one. `Layers.ENDING` is what follows the last layer ([dev/SAVING.md](dev/SAVING.md), "The ending") |
 | `layout/Wings` | The branches, one entry each |
 | `run/RunChoices` | Everything settled before a layer begins. Whoever wants to choose instead of the seed, replaces it here |
 | `run/Run` | The run: wools, finale, revive, win and wipe |

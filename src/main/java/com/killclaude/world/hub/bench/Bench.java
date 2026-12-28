@@ -59,7 +59,8 @@ public final class Bench {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(KillClaude.MODID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, KillClaude.MODID);
 
-    public static final EnumProperty<Dial> SETS = EnumProperty.create("sets", Dial.class);
+    /** The temperature is a block of its own, {@link #TEMPERATURE}. */
+    public static final EnumProperty<Dial> SETS = EnumProperty.create("sets", Dial.class, dial -> dial != Dial.TEMPERATURE);
 
     public static final DeferredBlock<Block> DIAL = BLOCKS.registerBlock("dial", DialBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.PODZOL).strength(-1, 3_600_000).sound(SoundType.COPPER).noOcclusion().noLootTable());
@@ -183,7 +184,7 @@ public final class Bench {
             return state.getValue(HALF) == DoubleBlockHalf.LOWER ? new DialBlockEntity(pos, state) : null;
         }
 
-        /** It can be chosen in the party screen, at the gate and by a command too, so the dial looks by itself. */
+        /** It can be chosen at the gate and by a command too, so the dial looks by itself. */
         @Override
         public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
             return level.isClientSide || state.getValue(HALF) == DoubleBlockHalf.UPPER ? null : (l, pos, s, entity) -> {

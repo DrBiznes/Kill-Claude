@@ -1,5 +1,6 @@
 package com.killclaude.rooms.chest.client;
 
+import com.killclaude.client.hud.ItemLine;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.chest.ChestBlock;
@@ -7,18 +8,14 @@ import com.killclaude.rooms.chest.ChestPartBlock;
 import com.killclaude.rooms.chest.ChestPayload;
 import com.killclaude.rooms.chest.ChestUsePayload;
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -51,8 +48,15 @@ final class ChestHand {
     private static @Nullable Pointed look() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.isSpectator() || mc.screen != null) return null;
+        Pointed out = look(mc, mc.player.getEyePosition(1));
+        // Sneaking, to read the card, lowers the eyes: what they were on before still counts.
+        if (out == null && mc.player.isShiftKeyDown()) out = look(mc, mc.player.position().add(0, mc.player.getEyeHeight(Pose.STANDING), 0));
+        return out;
+    }
+
+    private static @Nullable Pointed look(Minecraft mc, Vec3 eye) {
         double now = ChestViews.now(), best = REACH;
-        Vec3 eye = mc.player.getEyePosition(1), to = eye.add(mc.player.getViewVector(1).scale(REACH));
+        Vec3 to = eye.add(mc.player.getViewVector(1).scale(REACH));
         // Not through a wall. The chest itself is no wall: its lid may stand in front of them.
         if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && chest(hit) == null) best = hit.getLocation().distanceTo(eye);
         Pointed out = null;
@@ -145,17 +149,24 @@ final class ChestHand {
                 : key.getValue() > 0 && InputConstants.isKeyDown(window, key.getValue());
     }
 
-    /** The card the game shows for an item everywhere, beside the crosshair. */
+    private static Component hint(Pointed at) {
+        return Component.translatable(at.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint", Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage());
+    }
+
+    /** What it does, in a sentence above the hotbar. */
+    static void line(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui || mc.screen != null || pointed == null || mc.options.keyShift.isDown()) return;
+        ItemLine.draw(g, pointed.item().stack(), pointed.item().count(),
+                ItemLine.more(hint(pointed)));
+    }
+
+    /** While sneaking, all of it: the card the game shows for an item everywhere, beside the crosshair. */
     static void card(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.screen != null) return;
-        int x = g.guiWidth() / 2, y = g.guiHeight() / 2;
-        if (holding != null && held > 2) Ui.line(g, x - 10, y + 9, 20, 2, held / (float) HOLD, Ui.CLAY, Ui.SLATE);
-        if (pointed == null) return;
-        ItemStack stack = pointed.item().stack();
-        List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(mc, stack));
-        if (pointed.item().count() > 1 && !lines.isEmpty()) lines.set(0, Component.translatable("killclaude.loot.several", lines.get(0), pointed.item().count()));
-        lines.add(Component.translatable(pointed.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint", mc.options.keyUse.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
-        g.renderTooltip(mc.font, lines, stack.getTooltipImage(), stack, x + 8, y + 4);
+        if (holding != null && held > 2) Ui.line(g, g.guiWidth() / 2 - 10, g.guiHeight() / 2 + 9, 20, 2, held / (float) HOLD, Ui.CLAY, Ui.SLATE);
+        if (pointed == null || !mc.options.keyShift.isDown()) return;
+        ItemLine.card(g, pointed.item().stack(), pointed.item().count(), hint(pointed));
     }
 }

@@ -3,6 +3,7 @@ package com.killclaude.stats;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.killclaude.KcIds;
+import com.killclaude.Build;
 import com.killclaude.KillClaude;
 import com.killclaude.ai.Directors;
 import com.killclaude.combat.Combat;
@@ -20,9 +21,6 @@ import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -66,7 +64,6 @@ public final class StatsRecorder {
     private static final int LOOK = 5, TOTALS = 30;
     /** Rounds from which on somebody has plenty: from here the Pacer drops none. */
     private static final int MANY_ROUNDS = com.killclaude.director.Pacer.WELL_STOCKED;
-    private static final String BUILD = build();
 
     /** The run that is on, or the last one. */
     private static @Nullable Recording now;
@@ -213,6 +210,7 @@ public final class StatsRecorder {
             }
             case RunEvent.WoolTaken e -> now.file.write(at(who("wool_taken", e.player()), e.branch()));
             case RunEvent.WoolPlaced e -> now.file.write(at(who("wool_placed", e.player()), e.branch()));
+            case RunEvent.Helped e -> now.file.write(who("helped", e.player()));
             case RunEvent.MountainRaised e -> now.file.write(now.line("mountain"));
             case RunEvent.FinaleBegan e -> now.file.write(now.line("finale"));
             case RunEvent.Over e -> over(e.outcome());
@@ -242,7 +240,7 @@ public final class StatsRecorder {
         line.addProperty("id", run.id().toString());
         line.addProperty("again", again);
         line.addProperty("at", LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).toString());
-        line.addProperty("build", BUILD);
+        line.addProperty("build", Build.NAME);
         line.addProperty("kind", kind(run));
         line.addProperty("from", run.hub().level.getServer().getPlayerList().getPlayers().stream().anyMatch(p -> Playground.isPlayground(p.level())) ? "playground" : "hub");
         line.addProperty("level", level(run));
@@ -634,7 +632,7 @@ public final class StatsRecorder {
                 if (supply.kind() != Site.SupplyKind.MONEY && beenIn(stats, live, supply.id()) && !live.facts().has("supply", supply.id(), player)) tally.add(Measure.LEFT_SHUT, "supply", 1);
             }
             live.loot().offers().values().forEach(offer -> {
-                if (offer.goods().meal() == null && !live.facts().has("goods", offer.goods().id(), player)) tally.add(Measure.NOT_BOUGHT, RunEvent.Thing.of(offer.stack()).id(), 1);
+                if (offer.goods().meal() == null && !live.loot().had(offer, player)) tally.add(Measure.NOT_BOUGHT, RunEvent.Thing.of(offer.stack()).id(), 1);
             });
         }
     }
@@ -645,15 +643,5 @@ public final class StatsRecorder {
             if (id.startsWith(building.split("_")[0]) && !stats.places.containsKey(now.place(building))) return false;
         }
         return true;
-    }
-
-    /** The commit the game was built from, or its version. */
-    private static String build() {
-        try (InputStream in = StatsRecorder.class.getResourceAsStream("/killclaude_build.txt")) {
-            String text = in == null ? "" : new String(in.readAllBytes(), StandardCharsets.UTF_8).trim();
-            return text.isEmpty() ? "unknown" : text;
-        } catch (IOException e) {
-            return "unknown";
-        }
     }
 }

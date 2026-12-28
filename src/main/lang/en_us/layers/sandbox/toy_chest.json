@@ -1,0 +1,11 @@
+{
+  "killclaude.wing.toy_chest": "The Toy Chest",
+  "killclaude.wing.toy_chest.sub": "Tidy up",
+  "killclaude.text.toy_chest.lobby.ask": "the toys are too high up",
+  "killclaude.text.toy_chest.lobby.reply": "I can call tools now. You can borrow this one.",
+  "killclaude.text.toy_chest.reach": "Pull it down.\nPut it on the plate.",
+  "killclaude.text.toy_chest.shelves": "One toy in every hole.\nThrowing counts as tidying.",
+  "killclaude.text.toy_chest.scales": "Fill the bin.\nStand on the scales.",
+  "killclaude.text.toy_chest.umbrella": "Marbles.\nHold something over your head.",
+  "killclaude.text.toy_chest.playroom": "They won't tidy up either.\nThrow something."
+}

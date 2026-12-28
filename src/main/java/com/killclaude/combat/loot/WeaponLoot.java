@@ -1,8 +1,10 @@
 package com.killclaude.combat.loot;
 
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.reply.ReplyModule;
 import com.killclaude.combat.shove.ShoveModule;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellModule;
@@ -13,6 +15,7 @@ import com.killclaude.director.LootRolls;
 import com.killclaude.items.BuildTag;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
+import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.run.kits.Loadouts;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -73,6 +76,7 @@ public final class WeaponLoot {
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(KitRegistry.BLADE.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(ThrownModule.CHAKRAM.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY), () -> new ItemStack(ShoveModule.FORCE_PUSH.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(ReplyModule.REPLY_ALL.get()));
 
         add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.SPARK_WAND.get()));
         add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY), () -> new ItemStack(SpellModule.EMBER_WAND.get()));
@@ -123,7 +127,7 @@ public final class WeaponLoot {
         return weapons;
     }
 
-    /** How many weapons each tier has, by its ordinal. */
+    /** How many weapons each tier has, by its ordinal. Also what is locked, so that unlocking never changes the odds of a tier. */
     static int[] held() {
         int[] held = new int[Tier.values().length];
         for (Entry entry : all()) held[entry.tier().ordinal()]++;
@@ -149,12 +153,12 @@ public final class WeaponLoot {
             supply("scroll_of_interrupt", grade, 30, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
         }
         LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,
-                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), random), random, WEAPONS).stack().get(), false));
+                EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), Luck.of(player), random), random, WEAPONS).stack().get(), false));
     }
 
     private static void entry(String id, int grade, Set<LootRolls.Source> sources, Set<Kind> kinds, Tier least) {
         LootRolls.register(new LootRolls.Entry("weapons/" + id + grade, LootRolls.Kind.WEAPON, grade, grade, 1.0, sources,
-                (player, random) -> pick(player, LootOdds.atLeast(least, LootOdds.WEAPON.roll(grade, held(), random)), random, kinds).stack().get(), false));
+                (player, random) -> pick(player, LootOdds.atLeast(least, LootOdds.WEAPON.roll(grade, held(), Luck.of(player), random)), random, kinds).stack().get(), false));
     }
 
     private static void supply(String id, int grade, double weight, Supplier<? extends Item> item, int count) {
@@ -174,7 +178,7 @@ public final class WeaponLoot {
      * @param grade  1 to 3
      */
     public static Entry pick(@Nullable Player player, int grade, RandomSource random, Set<Kind> kinds) {
-        return pick(player, LootOdds.WEAPON.roll(grade, held(), random), random, kinds);
+        return pick(player, LootOdds.WEAPON.roll(grade, held(), Luck.of(player), random), random, kinds);
     }
 
     private static Entry pick(@Nullable Player player, Tier rolled, RandomSource random, Set<Kind> kinds) {
@@ -208,7 +212,7 @@ public final class WeaponLoot {
         return player instanceof ServerPlayer p && Loadouts.hasChosen(p) ? Loadouts.get(p).sort() : null;
     }
 
-    /** What a passive or accessory with these tags counts for with this player: more if it goes with what they began with. */
+    /** What a passive with these tags counts for with this player: more if it goes with what they began with. */
     public static double suits(@Nullable Player player, Set<BuildTag> tags) {
         Kind sort = favourite(player);
         return sort != null && tags.contains(sort.tag) ? LootTuning.KIT_PASSIVE : 1;
@@ -235,7 +239,7 @@ public final class WeaponLoot {
         Map<Kind, List<Entry>> byKind = new EnumMap<>(Kind.class);
         double total = 0;
         for (Entry e : all()) {
-            if (!fits.test(e)) continue;
+            if (!ItemPool.allows(e.id()) || !fits.test(e)) continue;
             if (!byKind.containsKey(e.kind())) total += weight(e.kind());
             byKind.computeIfAbsent(e.kind(), k -> new ArrayList<>()).add(e);
         }
@@ -250,7 +254,7 @@ public final class WeaponLoot {
     }
 
     /** A gun's build id, otherwise the item's id. */
-    private static String idOf(ItemStack stack) {
+    public static String idOf(ItemStack stack) {
         String build = GunBuilds.buildId(stack);
         return build != null ? build : BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
     }
@@ -275,7 +279,7 @@ public final class WeaponLoot {
         // The only gun of its tier goes one up instead.
         for (int t = tier.ordinal(); t < tiers.length && pool.isEmpty(); t++) {
             for (GunBuild build : GunBuilds.pool()) {
-                if (build.tier() == tiers[t] && !build.id().equals(old)) pool.add(build);
+                if (build.tier() == tiers[t] && !build.id().equals(old) && ItemPool.allows(build.id())) pool.add(build);
             }
         }
         if (pool.isEmpty()) pool.addAll(GunBuilds.pool());

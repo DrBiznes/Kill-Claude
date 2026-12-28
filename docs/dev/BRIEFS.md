@@ -38,7 +38,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 | **27** | Build harder Hookshot branches | **Built, waiting for james to play them:** board HOOK BRANCHES (PR 92). Their places in The Sandbox come with 8 |
 | 7 | A new thread | Could start, but paused. The Greenhouse stays with 25 |
 | **8** | Build The Sandbox, layer 2 | Running. Land and site list are in the trunk (`c78aabe3`). The dunes wait until james has ridden the yacht, the way in from layer 1 can be built now |
-| **13** | Rework the game's sound and music | Running. Sound Physics, the music system and the jukebox are built (PR 93). **james picks the songs** on the board MUSIC. Next: the full list of sound names, the passes over each lot, the director's sounds, The Sandbox's songs |
+| **13** | Rework the game's sound and music | Running. Sound Physics, the music system and the jukebox are built (PR 93). **james picks the songs** on the board MUSIC. The second pass is in PR 183, not merged yet: music for all layers, bosses and the ending, water and air, enemy voices. **james listens** on the board WATER AND AIR too. Next: old direct sound calls moved to names of ours (S4), the director's moments (S5) |
 | 16 | A new thread | 0, part 5; 7 has changed the biome; 25 is done with the Greenhouse |
 | **9, 10, 11, 12** | A thread each | Running: the site list is in the trunk, every plot is tested to be flat, empty and in reach. Numbers in `Sandbox.PLOTS`, chests and secrets in `Finds`. Whoever builds on a plot takes its stand-in out of `Massing` |
 | **21** | Keep player progress between runs | Done, in the trunk: visits, time played, wins and finished branches count in real runs |
@@ -192,6 +192,13 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 - **Attacks:** none that another boss already has, unless it is a homage with its own look (BOSSES §1a).
 - **Agree with:** 17, the shared shape of a final boss: use it, don't write another. 9 and 10, what each branch teaches. 3, order of models. 8, the arena.
 - **Done when:** a robot beats each, each has a button on the boss board, and nobody can get stuck without an opening.
+
+**Pick up here.** In and beaten by a robot on their real floors: the Egg Timer (BOSSES §26), the Skipper in its second version (§28), the King of the Castle (§30), Brain Freeze (§36) and Jack (§38). All on borrowed models, each with its brief on the next page. **Left:**
+
+1. **What james says** after playing them.
+2. **Their models,** five of them (ENEMIES §8).
+3. **Not tried:** all but the Egg Timer with anything but the blade, any of the five with two players, the King's flags in a picture. No game test plays the King, only the robot.
+4. **How:** copy `EggTimerArena` or `SkipperArena` for a branch, `CastleArena` for a last fight. Robots: `scripts/cloud-client.sh runRunSelfTest -Pruns=1 -Pboss=hourglass`, `toy_boat`, `high_noon`, `toy_chest` or `finale/hourglass/toy_boat/castle_king`.
 
 ## 12. The Sandbox: places, secrets and its three enemies
 

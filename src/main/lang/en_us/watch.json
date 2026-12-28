@@ -1,0 +1,22 @@
+{
+  "killclaude.watch.sign.1": "Just watching?",
+  "killclaude.watch.sign.2": "Click the bench",
+  "killclaude.watch.sign.3": "to sit out",
+  "killclaude.watch.sign.4": "the next run.",
+  "killclaude.watch.on": "You're watching. When a run starts, you come along as a spectator. Click the bench again to play.",
+  "killclaude.watch.on.now": "You're watching. Taking you to the others...",
+  "killclaude.watch.off": "You're playing again.",
+  "killclaude.watch.off.now": "You're playing again, from the next run on. Click the bench again to watch this one.",
+  "killclaude.watch.full": "Four are playing already, so there's no room for you yet.",
+  "killclaude.watch.fifth": "Four are playing already, so you're watching. If somebody makes room, the bench by the gate lets you play.",
+  "killclaude.watch.said.on": "%s is watching.",
+  "killclaude.watch.said.off": "%s is playing.",
+  "killclaude.watch.playing": "You're in the run. You can choose to watch in the hub.",
+  "killclaude.watch.title": "Watching",
+  "killclaude.watch.title.late": "A run is going on. You can play the next one",
+  "killclaude.watch.how": "You fly freely near the others. Click a player to see through their eyes, and sneak to let go. ",
+  "killclaude.watch.back": "[Back to the hub]",
+  "killclaude.watch.back.menu": "Back to the hub",
+  "killclaude.watch.came": "%s is watching this run.",
+  "killclaude.watch.none": "You aren't watching a run."
+}

@@ -1,0 +1,15 @@
+{
+  "entity.killclaude.collector": "The Collector",
+  "killclaude.boss.collector.sub": "Finders, keepers",
+  "killclaude.boss.collector.enter": "It used to find lost things and bring them back. Then it stopped with the second part. The Keeper's in its helmet!",
+  "killclaude.boss.collector.hint1": "It's very fond of what's in its hands.",
+  "killclaude.boss.collector.hint1.plain": "Never mind the helmet. Hit the arms until they let go.",
+  "killclaude.boss.collector.hint2": "The floor gives them away. Watch the planks.",
+  "killclaude.boss.collector.hint2.plain": "Where the planks jump, the next arm comes up. Wait there and hit it.",
+  "killclaude.boss.collector.hint3": "It fetches its things back now. Rude, they aren't even its.",
+  "killclaude.boss.collector.hint3.plain": "Empty the last hands quickly, one right after the other.",
+  "killclaude.boss.collector.round1": "That worked! It's got more arms, though. And they've started moving around.",
+  "killclaude.boss.collector.round2": "Now it wants everything back. Don't let it!",
+  "killclaude.boss.collector.free": "It says these are yours. All of them. Sorry about the anchor.",
+  "killclaude.boss.collector.cue": "Make it let go!"
+}

@@ -1,0 +1,243 @@
+package com.killclaude.rooms.content.cold_storage;
+
+import com.killclaude.director.LootRolls;
+import com.killclaude.rooms.level.Plot;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.sculpt.Sdf;
+import com.killclaude.rooms.style.Canteen;
+import com.killclaude.rooms.style.Frost;
+import com.killclaude.rooms.style.Halls;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Playable main-area places of Cold Storage (docs/layers/cold_storage/README.md §2):
+ * the cocoa hut (food), the fishing hut (shop), the snowball fort (combat shrine),
+ * the mountain and reroll shrines, the big chest, and the gangway onto the icebreaker.
+ */
+final class ColdPlaces {
+    private ColdPlaces() {}
+
+    private static final BlockState HANGING_LANTERN =
+            Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
+
+    private static final Canteen.Look COCOA = new Canteen.Look(
+            Blocks.SPRUCE_PLANKS.defaultBlockState(),
+            Sculpt.slab(Blocks.SPRUCE_SLAB, true),
+            Blocks.SPRUCE_LOG.defaultBlockState(),
+            Blocks.SPRUCE_FENCE.defaultBlockState(),
+            Blocks.WHITE_WOOL,
+            Blocks.RED_WOOL,
+            Blocks.SPRUCE_PLANKS);
+
+    static void build(Site site, Sculpt s) {
+        cocoaHut(site, s);
+        fishingHut(site, s);
+        combatShrine(site, s);
+        mountainShrine(site, s);
+        rerollShrine(site, s);
+        bigChest(site, s);
+        shipGangway(s);
+    }
+
+    /** Cocoa hut at {@code cocoa_hut} (-32, 64, 108), serving three hot meals facing east. */
+    private static void cocoaHut(Site site, Sculpt s) {
+        Plot p = ColdStorage.plot("cocoa_hut");
+        int cx = p.x(), cy = p.y(), cz = p.z();
+        int feet = cy + 1;
+        Canteen.build(site, s, cx, feet, cz, p.faces(), COCOA);
+
+        // Snowy gable roof over the canteen awning and a cozy brick chimney at the back.
+        for (int step = 0; step <= 3; step++) {
+            s.box(cx - 3 + step / 2, feet + 5 + step, cz - 4 + step,
+                    cx + 1 - step / 2, feet + 5 + step, cz + 4 - step, Blocks.SNOW_BLOCK);
+        }
+        s.box(cx - 3, feet, cz - 2, cx - 3, feet + 9, cz - 1, Blocks.BRICKS);
+        s.set(cx - 3, feet + 10, cz - 2, Blocks.SNOW_BLOCK);
+        s.set(cx - 3, feet + 10, cz - 1, Blocks.SNOW_BLOCK);
+    }
+
+    /**
+     * Fishing hut shop on the ice at {@code shop} (-56, 60, 40), open east doorway,
+     * safe ice fishing hole in the floor, three goods pedestals, and a shopkeeper behind the counter.
+     */
+    private static void fishingHut(Site site, Sculpt s) {
+        Plot p = ColdStorage.plot("shop");
+        int cx = p.x(), cy = p.y(), cz = p.z();
+        int feet = cy + 1;
+
+        // Generous snow apron outside the east doorway so sliding isn't forced.
+        s.box(cx - 6, cy, cz - 6, cx + 8, cy, cz + 6, Blocks.SNOW_BLOCK);
+        s.box(cx - 6, cy, cz - 5, cx + 6, cy, cz + 5, Blocks.SPRUCE_PLANKS);
+        s.clear(cx - 6, feet, cz - 5, cx + 8, feet + 8, cz + 5);
+
+        // Timber walls (x: cx-6..cx+6, z: cx-5..cx+5, y: feet..feet+4)
+        s.box(cx - 6, feet, cz - 5, cx + 6, feet + 4, cz + 5, Frost.TIMBER);
+        s.clear(cx - 5, feet, cz - 4, cx + 5, feet + 4, cz + 4);
+
+        // Wide open east doorway (x = cx + 6, z = cz-2..cz+2, y = feet..feet+3)
+        s.clear(cx + 6, feet, cz - 2, cx + 6, feet + 3, cz + 2);
+        Frost.lamp(s, cx + 7, feet, cz - 4);
+        Frost.lamp(s, cx + 7, feet, cz + 4);
+
+        // Warm lit windows on north and south walls
+        s.box(cx - 3, feet + 1, cz + 5, cx + 3, feet + 2, cz + 5, Blocks.OCHRE_FROGLIGHT);
+        s.box(cx - 3, feet + 1, cz - 5, cx + 3, feet + 2, cz - 5, Blocks.OCHRE_FROGLIGHT);
+
+        // Safe 1-block-deep ice fishing hole in the south-east floor corner, away from goods and clerk.
+        s.box(cx + 1, cy - 2, cz + 2, cx + 2, cy - 2, cz + 3, Blocks.BLACK_CONCRETE);
+        s.box(cx + 1, cy - 1, cz + 2, cx + 2, cy, cz + 3, Blocks.WATER);
+        s.box(cx + 3, feet, cz + 3, cx + 3, feet + 2, cz + 3, Blocks.SPRUCE_FENCE);
+        s.set(cx + 2, feet + 2, cz + 3, Blocks.SPRUCE_SLAB);
+        s.box(cx + 2, feet, cz + 3, cx + 2, feet + 1, cz + 3, Blocks.CHAIN);
+
+        // Three goods pedestals facing east (ITEM, WEAPON, ITEM) — never hardcode prices (NEW_WORLD §0).
+        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ITEM};
+        int[] gz = {cz - 3, cz, cz + 3};
+        for (int i = 0; i < 3; i++) {
+            int gx = cx - 1;
+            s.set(gx, feet, gz[i], Blocks.SMOOTH_QUARTZ);
+            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT) + (i == 2 ? "_2" : ""), gx, feet + 1, gz[i], kinds[i]);
+        }
+
+        // Counter behind the goods and the shopkeeper facing east.
+        for (int z = cz - 3; z <= cz + 3; z++) {
+            s.set(cx - 3, feet, z, Math.abs(z - cz) == 3
+                    ? Blocks.SPRUCE_LOG.defaultBlockState()
+                    : Sculpt.slab(Blocks.SPRUCE_SLAB, true));
+        }
+        s.set(cx - 3, feet + 1, cz - 3, Blocks.LANTERN);
+        s.set(cx - 3, feet + 1, cz + 3, Blocks.BELL);
+        site.clerk(Site.Trade.SHOP, cx - 4, feet, cz + 1, Direction.EAST, 1);
+
+        // Snowy pitched roof & brick chimney
+        for (int step = 0; step <= 5; step++) {
+            s.box(cx - 7, feet + 5 + step, cz - 6 + step, cx + 7, feet + 5 + step, cz + 6 - step, Blocks.SNOW_BLOCK);
+        }
+        s.box(cx - 5, feet + 5, cz - 4, cx - 4, feet + 11, cz - 3, Blocks.RED_TERRACOTTA);
+
+        // Warm hanging lanterns inside
+        s.set(cx + 2, feet + 4, cz - 2, HANGING_LANTERN);
+        s.set(cx + 2, feet + 4, cz + 2, HANGING_LANTERN);
+        s.set(cx - 2, feet + 4, cz, HANGING_LANTERN);
+
+        s.sign(cx + 7, feet, cz - 3, Direction.EAST, "killclaude.sign.cold_storage.shop", 4);
+        site.mapInsides.add(new AABB(cx - 6, feet - 1, cz - 5, cx + 6, feet + 10, cz + 5));
+    }
+
+    /** Snowball fort at {@code combat_shrine} (40, 64, 112) with an active combat shrine and 8 spawns. */
+    private static void combatShrine(Site site, Sculpt s) {
+        Plot p = ColdStorage.plot("combat_shrine");
+        int cx = p.x(), cy = p.y(), cz = p.z();
+        int feet = cy + 1;
+
+        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 9.2, cy, cy), Frost.SNOW);
+        s.clear(cx - 9, feet, cz - 9, cx + 9, feet + 6, cz + 9);
+
+        // Circular crenellated snow walls (outer r=9, inner r=7.2)
+        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 9.0, feet, feet + 3)
+                .cut(Sdf.cylinder(cx + 0.5, cz + 0.5, 7.2, cy, feet + 5)), Frost.SNOW);
+        for (int x = cx - 9; x <= cx + 9; x++) {
+            for (int z = cz - 9; z <= cz + 9; z++) {
+                double d = Math.hypot(x - cx, z - cz);
+                if (d >= 7.3 && d <= 9.0) {
+                    int seg = (int) Math.floor(Math.atan2(z - cz, x - cx) * 6.0);
+                    if (Math.floorMod(seg, 2) == 0) s.set(x, feet + 4, z, Blocks.SNOW_BLOCK);
+                }
+            }
+        }
+        // Wide open west entrance facing approach (28, 65, 112)
+        s.clear(cx - 10, feet, cz - 3, cx - 6, feet + 5, cz + 3);
+        s.set(cx - 8, feet + 4, cz - 4, Blocks.LANTERN);
+        s.set(cx - 8, feet + 4, cz + 4, Blocks.LANTERN);
+        s.set(cx + 8, feet + 4, cz, Blocks.LANTERN);
+        // Warm flush floor lights so the fort stays well-lit
+        for (int[] off : new int[][] {{-4, -4}, {-4, 4}, {4, -4}, {4, 4}}) {
+            s.set(cx + off[0], cy, cz + off[1], Blocks.OCHRE_FROGLIGHT);
+        }
+
+        List<Site.Spawn> spawns = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4 + 0.3;
+            int sx = cx + (int) Math.round(Math.cos(a) * 5.2);
+            int sz = cz + (int) Math.round(Math.sin(a) * 5.2);
+            spawns.add(i % 4 == 3 ? Site.air(sx, cy + 6, sz) : Site.ground(sx, feet, sz));
+        }
+        site.combatShrine("combat", cx, feet, cz, p.faces(), spawns);
+    }
+
+    /** Mountain shrine at {@code mountain_shrine} (42, 60, 38) on a snow apron on the ice. */
+    private static void mountainShrine(Site site, Sculpt s) {
+        Plot p = ColdStorage.plot("mountain_shrine");
+        int cx = p.x(), cy = p.y(), cz = p.z();
+        int feet = cy + 1;
+
+        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.8, cy, cy), Frost.SNOW);
+        s.clear(cx - 4, feet, cz - 4, cx + 4, feet + 5, cz + 4);
+        // Ice cairn backdrop to the east (behind the shrine, away from west approach)
+        s.box(cx + 2, feet, cz - 1, cx + 3, feet + 2, cz + 1, Blocks.PACKED_ICE);
+        s.set(cx + 3, feet + 3, cz, Blocks.SNOW_BLOCK);
+        s.set(cx + 2, feet + 3, cz - 1, Blocks.LANTERN);
+        s.set(cx + 2, feet + 3, cz + 1, Blocks.LANTERN);
+        site.mountainShrine("mountain", cx, feet, cz, p.faces());
+    }
+
+    /** Reroll shrine at {@code reroll_shrine} (-26, 60, 60) on a snow apron on the ice. */
+    private static void rerollShrine(Site site, Sculpt s) {
+        Plot p = ColdStorage.plot("reroll_shrine");
+        int cx = p.x(), cy = p.y(), cz = p.z();
+        int feet = cy + 1;
+
+        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.2, cy, cy), Frost.SNOW);
+        s.clear(cx - 3, feet, cz - 3, cx + 3, feet + 5, cz + 3);
+        s.set(cx, feet, cz, Blocks.SMOOTH_QUARTZ);
+        s.set(cx, feet + 1, cz, Halls.shrine());
+        site.shrine = new BlockPos(cx, feet + 1, cz);
+        Frost.lamp(s, cx - 2, feet, cz - 2);
+        Frost.lamp(s, cx - 2, feet, cz + 2);
+        s.sign(cx + 2, feet, cz + 2, Direction.EAST, "killclaude.sign.shrine", 3);
+    }
+
+    /** Big chest unlocked once the first wool is placed, standing on snow between the arena and the icebreaker. */
+    private static void bigChest(Site site, Sculpt s) {
+        int cx = 0, cy = ColdStorage.LAKE, cz = -38;
+        int feet = cy + 1;
+        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 3.8, cy, cy), Frost.SNOW);
+        s.clear(cx - 3, feet, cz - 3, cx + 3, feet + 4, cz + 3);
+        s.box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1, Blocks.SMOOTH_QUARTZ);
+        s.set(cx, feet + 1, cz, Sculpt.facing(Blocks.ENDER_CHEST, Direction.SOUTH));
+        site.bigChest = new BlockPos(cx, feet + 1, cz);
+        s.set(cx - 2, feet, cz - 1, Blocks.LANTERN);
+        s.set(cx + 2, feet, cz - 1, Blocks.LANTERN);
+    }
+
+    /**
+     * Gentle snow-and-spruce gangway from the lake ice at (0, 60, -40) up onto the low port deck
+     * of the tilted icebreaker so players can walk aboard the deck and view the bridge (§2).
+     */
+    private static void shipGangway(Sculpt s) {
+        // Bridge over the broken water lead (z = -41..-49) rising from y = 60 to y = 67 at the port deck rail.
+        for (int i = 0; i <= 8; i++) {
+            int z = -41 - i;
+            int y = ColdStorage.LAKE + (i * 7) / 8;
+            for (int x = -1; x <= 1; x++) {
+                s.set(x, y, z, Blocks.SPRUCE_PLANKS);
+                s.clear(x, y + 1, z, x, y + 4, z);
+            }
+            if (i % 3 == 0) {
+                s.set(-2, y + 1, z, Blocks.SPRUCE_FENCE);
+                s.set(2, y + 1, z, Blocks.SPRUCE_FENCE);
+            }
+        }
+        // Clear a 3-wide gap through the port bulwark rail right where the gangway lands.
+        s.clear(-1, ColdStorage.LAKE + 7, -51, 1, ColdStorage.LAKE + 11, -48);
+    }
+}

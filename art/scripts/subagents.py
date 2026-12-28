@@ -106,6 +106,9 @@ def anims():
          arm_left=[(0,Z),(.15,(0,0,50),OUT)]+[(.15+i*.2,(0,0,50 if i%2 else 10),S) for i in range(1,9)]+[(2,Z,S)],
          arm_right=[(0,Z),(.15,(0,0,-10),OUT)]+[(.15+i*.2,(0,0,-10 if i%2 else -50),S) for i in range(1,9)]+[(2,Z,S)])),
      'shoot':(.4,'once',tr(gear_scout=(None,[(0,Z),(.03,(0,0,2)),(.1,Z),(.13,(0,0,2)),(.2,Z),(.23,(0,0,2)),(.4,Z,S)]),body=[(0,Z),(.05,(-5,0,0)),(.25,(-5,0,0)),(.4,Z,S)])),
+     'launch':(.6,'once',tr(gear_rocket=(None,[(0,Z),(.05,(0,0,3)),(.6,Z,S)]),rig=(None,[(0,Z),(.05,(0,0,2)),(.4,Z,S)]),body=[(0,Z),(.05,(-14,0,0)),(.3,(4,0,0),S),(.6,Z,S)])),
+     'cast':(1,'once',tr(arm_right=[(0,Z),(.35,(-30,0,-25),OUT),(.6,(50,0,0),IN),(1,Z,S)],body=[(0,Z),(.35,(-8,0,0),OUT),(.6,(10,0,0),IN),(1,Z,S)],
+         rig=(None,[(0,Z),(.35,(0,2,0),Q),(.6,Z,IN),(1,Z)]))),
      'give':(.4,'once',tr(rig=(None,[(0,Z),(.15,(0,3,0),Q),(.3,Z,IN),(.4,Z)]),body=[(0,Z),(.15,(14,0,0),OUT),(.4,Z,S)])),
      'up':(.7,'once',tr(rig=([(0,(-14,0,8)),(.25,Z,OUT),(.7,Z)],[(0,(0,-1.5,0)),(.3,(0,6,0),Q),(.55,Z,IN),(.7,Z)],[(0,ON),(.3,(.9,1.15,.9),Q),(.55,(1.15,.82,1.15),IN),(.7,ON,B1)]))),
      'hurt':(.25,'once',tr(body=([(0,Z),(.05,(6,0,5)),(.15,(-2,0,-3)),(.25,Z)],None,[(0,ON),(.05,(1.1,.88,1.1)),(.25,ON,B1)]))),
@@ -119,7 +122,7 @@ def geo(name,bones,box,size):
         o={'name':b.n}
         if b.p: o['parent']=b.p
         o['pivot']=[num(-b.piv[0] or 0),num(b.piv[1]),num(b.piv[2])]
-        if b.c: o['cubes']=[{'origin':[num(-(c.o[0]+c.sz[0]) or 0),num(c.o[1]),num(c.o[2])],'size':[num(v) for v in c.sz],'uv':list(c.uv)} for c in b.c]
+        if b.c: o['cubes']=[{'origin':[num(-(c.o[0]+c.sz[0]) or 0),num(c.o[1]),num(c.o[2])],'size':[num(v) for v in c.sz],'uv':list(c.uv),**({'inflate':c.grow} if c.grow else {})} for c in b.c]
         out.append(o)
     w,hh,off=box
     return {'format_version':'1.12.0','minecraft:geometry':[{'description':{'identifier':'geometry.'+name,'texture_width':size[0],'texture_height':size[1],
@@ -145,7 +148,16 @@ def check():
             if isinstance(a,list) and isinstance(b,list) and len(a)==len(b): return [d for i,(x,y) in enumerate(zip(a,b)) for d in diff(x,y,f'{at}[{i}]')]
             return [] if a==b else [f'{at}: {a} / {b}']
         print(file,diff(mine,theirs)[:12] or 'the same')
+def rocket():
+    return [Bone('root',None,Z),Bone('rig','root',Z,[Cube((-1,1,-3),(2,2,5),'paper'),Cube((-1,1,-5),(2,2,2),'scarlet'),Cube((-2,1,1),(4,2,1),'scarlet'),Cube((-1,0,1),(2,4,1),'scarlet'),Cube((-1,1,2),(2,2,2),'flame')])]
 def main():
+    bones=rocket(); layout(bones,(32,32)); tex=Image.new('RGBA',(32,32))
+    for c in bones[1].c:
+        for f,(x,y,w,k) in places(c).items(): tex.paste(face_img(c,f),(x,y))
+    tex.save(ASSETS/'textures/entity/subagent_rocket.png')
+    (ROOT/'art/models/subagent_rocket.bbmodel').write_text(json.dumps(bbmodel('subagent_rocket',bones,{},[1,1,.25],(tex,),(32,32))),newline='\n')
+    (ASSETS/'geo/entity/subagent_rocket.geo.json').write_text(json.dumps(geo('subagent_rocket',bones,[1,1,.25],(32,32)),indent='\t')+'\n',newline='\n')
+    (ASSETS/'animations/entity/subagent_rocket.animation.json').write_text(json.dumps(animations({}),indent='\t')+'\n',newline='\n')
     (ASSETS/'textures/entity/subagent').mkdir(parents=True,exist_ok=True); box=[3,2.5,.75]
     for skin in SKINS:
         bones=subagent(skin); layout(bones,SIZE); tex=Image.new('RGBA',SIZE)

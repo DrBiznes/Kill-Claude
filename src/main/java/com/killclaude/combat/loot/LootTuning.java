@@ -19,7 +19,7 @@ public final class LootTuning {
 
     /** Whoever picked a starting set gets that sort of weapon this often outright; the rest of the time it comes up as for anyone. The odds of a tier stay as they are. */
     static final double KIT_WEAPON = 0.5;
-    /** How much likelier a passive or accessory of the same sort is, among those of its tier. */
+    /** How much likelier a passive of the same sort is, among those of its tier. */
     public static final double KIT_PASSIVE = 2.5;
 
     /** A looted gun comes with this many magazines of bullets, within the limits below. */
@@ -31,9 +31,6 @@ public final class LootTuning {
 
     /** Chance that a reroll comes back one tier higher, by layer (layer 1 first; later layers use the last). */
     static final double[] REROLL_UPGRADE_CHANCE = {0.25, 0.30, 0.35, 0.40};
-    /** Tokens for the first reroll of a layer, and added for each one after it, per player. */
-    public static final int REROLL_BASE_PRICE = 10;
-    public static final int REROLL_PRICE_STEP = 5;
     /** The shrine shows other guns for this long before it hands one back. */
     public static final int REROLL_TICKS = 60;
     public static final int REROLL_CYCLE_TICKS = 4;

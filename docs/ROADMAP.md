@@ -10,7 +10,7 @@ something, updates it in the same pull request.
 | | What | james plays |
 |---|---|---|
 | 1 | **Running, first pieces in the trunk:** physics (board PHYSICS TOYS), the hub's places, mail tubes and people. The Firework Shed, the first set of generated combat rooms, is "pretty fun" (james), so it goes into real runs and a second set follows | The playground: new layouts, things to throw, the tubes. The Tutorial again |
-| 2 | **Running:** weapons and items (first lot in the trunk: Force Push, Attention Head, Backprop, the Ensemble), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
+| 2 | **Running:** weapons and items (in the trunk: Force Push, Attention Head, Backprop, defence, luck, bleeding, the bands and the Legendaries of COMBAT §3c, unlocks for all of them; next: james plays them in 0.1.0), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
 | 2b | **Built, from playtest four and five:** the new Greenhouse, The Tutorial without tools, item kinds and ammo slots, the Hotfix, difficulty levels, seven kinds of chest, playtest stats, the game in the new hub, no armour. **Still coming:** movement as items, the two Hookshot branches | New to james in playtest six |
 | 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
@@ -20,20 +20,22 @@ something, updates it in the same pull request.
 | Goes on | Paused, until james says so |
 |---|---|
 | The Sandbox: land, briefs 9 to 12, its enemies and songs, the way in from The Terraces now that a run can cross layers, the two Hookshot branches (PR 92) | Layer 1 revisions (7), the second combat set (The Sand Works), new items |
-| Small fixes from playtests, now the class screen and the maps | The hub's remaining buildings and people, the ranch and the other four pets |
-| The hand-over to Gemini for Cold Storage and The Cache | The rest of the sound work, splitting the robot that plays runs |
+| Small fixes from playtests, now the class screen and the maps | The hub's remaining people, errands and clothes for the pets |
+| Cold Storage and The Cache brought up to the first two layers, taken over from Gemini | Splitting the robot that plays runs |
 
 **First in line when there is usage again** (james, playtest six):
 
-1. **The chests once more:** closer to Minecraft's own style but still cool, an unlock animation like Risk of Rain 2's or Zelda's, their lighting fixed, another look for the health chest.
-   A bug for the same job: `runRunSelfTest -Pruns=1 -Players=2` shows that chests where you choose one thing leave items behind after the choice (`chest_9` and `chest_6`, 3 problems).
-2. **Less floating text:** vanilla signs for shops and the like, and the worker notes as requests to Claude in chat bubbles (ROOM_KIT §4c).
+1. **The chests once more:** built: their lighting, larger, a shaft of light, an unlock moment, other spots each run and more with luck. The new models in Minecraft's own style are built too, with a tank for the medical one (CHESTS §5).
+2. **Less floating text:** built, waits for a playtest (ROOM_KIT §4c).
+
+**The second sound pass is in [PR 183](https://github.com/DrBiznes/Kill-Claude/pull/183), not merged yet:** music for all layers, bosses and the ending, waterfalls, streams and each world's air, and enemy voices ([SOUND.md](SOUND.md) §3a, §4a). It waits for james to listen on the playground boards MUSIC and WATER AND AIR (§5).
+Next in line: old direct sound calls moved to names of ours (S4), then the director's moments (S5).
 
 **The Sandbox is cut to what a playable run needs.** Left out for now, to be added later: nothing reported yet.
 
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
 
-**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a), an island in an open sea, and the game uses it now. The nine places a game needs stand; the rest are marked, empty plots. **Claude's study** under his house holds his settings and usage (HUB §10). Robots have walked it, no person has yet. The old hub is still in the playground (HUB §8).
+**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a), an island in an open sea, and the game uses it now. All its places are built, and what they show comes from real runs. **Claude's study** under his house holds his settings and usage (HUB §10). Robots have walked it, no person has yet. The old hub is gone.
 
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.
@@ -60,6 +62,8 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 **In playtest three** james played the hub, the minimap, Moving Parts with its boss, and The Tutorial. **No word yet on** the canteen, tiers, items on the body, stacking, the split double jump, the chairlift, the new UI and playground v2.
 
+**Watching runs, and only the same build gets in** (james, 2026-12-28, for the playtest of 0.1.0 with friends): built. Robots watched whole runs and were turned away; no person has tried it ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a).
+
 **What still runs** and ends in PR 16. The round's first wave starts beside it, because it touches none of these files.
 
 | Work | Thread |
@@ -68,7 +72,8 @@ that the ai director actually does some cool stuff so consider that in the branc
 | **The clean-up** (§3, step 1) | Review the mod's code structure |
 | **The Tutorial:** redesigned so that no lesson needs a tool, in the trunk for the next build. Next: what every final boss shares, and a second one | Build custom bosses for layer 1 |
 | **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). All of it is in the game: a run can be left and continued at the hub's gate or from the main menu. Robots left and compared runs through all six branches alone, and through two of them as a pair. No person has tried it. The director goes on where he was, tested with a pretend Claude only | Build run saving and rejoining |
-| **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Built: what he sees and may do, the check on his answers, a stand-in (D1); the real Claude and other companies' models on the host's own key, with caps and a page in the options (D2); his first cards, a bet, a trade and a crate (D3); an elite with a name, rules for one fight and a last bet before the finale (part of D4). Robots have played all of it. **No person has, and no real model has been asked: that takes james's key.** The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
+| **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Built: what he sees and may do, the check on his answers, a stand-in (D1); the real Claude and other companies' models on the host's own key, with caps and a page in the options (D2); his first cards, a bet, a trade and a crate (D3); an elite with a name, rules for one fight and a last bet before the finale (part of D4). Robots have played all of it. james has played it with the real Claude (2026-12-27) and saw little more than bets, so for 0.1.0 he got an **overhaul** (2026-12-28): Haiku says a word about what happens and answers in chat, short pages, a speech box, livelier written lines, new tips. Robots and tests only; **the real Claude hasn't said a word in it yet.** He also answers in the hub, and Grok has a recorded voice in the ending. He walks through the layers with the party and talks with the Keepers they free. The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
+| **The last fight** ([FINALE.md](FINALE.md) §2): card table, MechaGrok, the tower, "Are you sure?". All of it is in the game and a robot has won it in one go. No person has played it. Next: james plays it, then how hard it is, and two players | Build the final boss fight |
 | **The shopkeepers:** a small Claude in every shop, worse on every layer (**Decided**, james, 2026-12-27) | Add Claude shopkeepers |
 
 Finished means a person has tried it: the hub alone, the lobby and playing together with two.
@@ -127,9 +132,9 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
 4. **One big playtest with The Sandbox finished,** and what james says about it worked in.
-5. **Two more worlds for layer 2, Cold Storage and The Cache,** so that it has three to draw from (**Decided**, james, 2026-12-27). Gemini builds them in Antigravity, and later combat branches too. Claude directs and makes enemies and models. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
-6. **Then a third layer,** the hijacked layer and the boss layer. That is the first complete run.
-7. **Unlocks,** on top of the profile that thread 21 of the round builds: logbook, challenge board, temperature dial, memorial wall, hub monument, Keepers moving in. The new hub (dev/BIG_ROUND §2a) leaves a place for each. Any time after the weapons.
+5. **Two worlds for layer 3, Cold Storage and The Cache.** A run draws one of them, after The Terraces and The Sandbox (**Decided**, james, 2026-12-28, for version 0.1.0). **Both are in real runs,** with their final bosses and the ending after them. No person has played them yet, their branches are thin, and the branch bosses stand on stand-in models. Claude has taken both over from Gemini to bring them up to the first two layers: Cold Storage's land, The Cache, and the branches each have a thread. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
+6. **Then** the hijacked layer and the boss layer. That is the first complete run.
+7. **Unlocks:** items and their collection are built ([UNLOCKS.md](UNLOCKS.md)). Still to come, on top of the profile that thread 21 of the round builds: memorial wall. The hub shows the rest: monument, log, achievements, bestiary and the Keepers ([HUB.md](HUB.md) §4c). Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
@@ -153,7 +158,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 |---|---|
 | **Second buildings on The Terraces:** The Clock Tower and The Playhouse? **Second final boss:** The Welcome Party? (**Proposed**, ROOMS §3b, BOSSES §1a) | Yes to all three |
 | **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
-| **Which songs play where?** Pick them on the playground's MUSIC board (SOUND §3), once PR 93 is in the build | Our first choice plays, and The Sandbox borrows The Terraces' songs |
+| **Which songs play where, and does the water and air sound right?** Listen on the playground boards MUSIC and WATER AND AIR (SOUND §3a, §4a), once PR 183 is in the build | Our first choice plays |
 | **Is the sand yacht fun?** Ride it on the board SAND YACHT. The Sandbox's dunes are shaped round it | The dunes wait |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 

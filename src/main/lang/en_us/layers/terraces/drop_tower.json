@@ -3,10 +3,8 @@
   "killclaude.sign.front_drop_tower.2": "something scary.",
   "killclaude.sign.front_drop_tower.3": "I'll wave!",
   "killclaude.sign.front_drop_tower.4": "- Claude",
-  "killclaude.sign.order_drop.1": "WORK ORDER",
-  "killclaude.sign.order_drop.2": "Made it taller.",
-  "killclaude.sign.order_drop.3": "Nobody asked.",
-  "killclaude.sign.order_drop.4": "- Claude",
+  "killclaude.sign.order_drop.ask": "is it safe",
+  "killclaude.sign.order_drop.reply": "Made it taller.",
   "killclaude.wing.drop_tower": "Drop Tower",
   "killclaude.wing.drop_tower.sub": "Up first, then down"
 }

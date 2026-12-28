@@ -7,6 +7,7 @@ import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.items.ItemKind;
+import com.killclaude.items.ItemText;
 import com.killclaude.net.SpellFxPayload.School;
 import com.killclaude.net.SpellFxPayload.Shape;
 import com.mojang.serialization.Codec;
@@ -36,11 +37,6 @@ import net.minecraft.world.phys.Vec3;
 /** The three kinds of spell item (COMBAT §2.4): wands, spellbooks and scrolls. */
 public final class SpellItems {
     private SpellItems() {}
-
-    /** Every spell item has one tooltip line: {@code item.killclaude.<id>.desc}. */
-    private static void desc(ItemStack stack, List<Component> lines) {
-        lines.add(Component.translatable(stack.getDescriptionId() + ".desc").withStyle(ChatFormatting.GRAY));
-    }
 
     /** The client's level time, for the recharge bar; set by the client. The item bar hooks get no level. */
     public static volatile LongSupplier clientTime = () -> 0L;
@@ -216,8 +212,8 @@ public final class SpellItems {
 
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-            desc(stack, lines);
-            if (hasSecondary()) lines.add(Component.translatable(stack.getDescriptionId() + ".big").withStyle(ChatFormatting.DARK_AQUA));
+            ItemText.describe(stack, lines);
+            if (hasSecondary()) ItemText.add(lines, stack.getDescriptionId() + ".big");
         }
     }
 
@@ -317,8 +313,8 @@ public final class SpellItems {
 
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-            desc(stack, lines);
-            lines.add(Component.translatable("killclaude.spell.charges", charges(stack), maxCharges).withStyle(ChatFormatting.DARK_AQUA));
+            ItemText.describe(stack, lines);
+            lines.add(ItemText.line("killclaude.spell.charges", charges(stack), maxCharges).withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 
@@ -348,7 +344,7 @@ public final class SpellItems {
 
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-            desc(stack, lines);
+            ItemText.describe(stack, lines);
         }
     }
 }

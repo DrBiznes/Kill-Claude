@@ -4,6 +4,8 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.ProjectileColor;
+import com.killclaude.combat.keg.KegEntity;
+import com.killclaude.combat.keg.KegTarget;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyProjectiles;
@@ -43,7 +45,7 @@ import software.bernie.geckolib.animation.RawAnimation;
  * The Tutorial, layer 1's finale (docs/BOSSES.md §15). In rounds 1 and 2 a boss the party freed comes to help and players bring it
  * down with them; round 3 is theirs alone, double jump and hit. It tells players how to dodge, then lies about it, then says nothing.
  */
-public class TutorialEntity extends FinalBossEntity {
+public class TutorialEntity extends FinalBossEntity implements KegTarget {
     public static final double HP_PER_ROUND = 160;
 
     enum Attack { STAMP, POINTER, QUESTIONS, CHARGE, ORDER, KEYS, SPIN }
@@ -268,6 +270,19 @@ public class TutorialEntity extends FinalBossEntity {
     /** A friend did it. */
     void knockedDown() {
         if (canFall()) topple();
+    }
+
+    /** Only while the Party Popper helps: any other keg does nothing to it. */
+    @Override
+    public boolean drawsKegs() {
+        return canFall() && helper() == Friend.PARTY_POPPER;
+    }
+
+    @Override
+    public void onKeg(Vec3 at, @Nullable ServerPlayer by) {
+        if (!drawsKegs()) return;
+        if (this.friend != null) this.friend.thrown();
+        topple();
     }
 
     /** What it walks round and runs into: the piers, and a friend who stands on the floor. */
@@ -629,7 +644,7 @@ public class TutorialEntity extends FinalBossEntity {
     // ---- Falling keys
 
     private int keysToDrop() {
-        return Math.min(MAX_KEYS, 3 + round() / 2 + level().players().size() / 2);
+        return Math.min(MAX_KEYS, 3 + round() / 2 + (int) level().players().stream().filter(this::isHere).count() / 2);
     }
 
     /** The first is Space, which is worth having. Then one after another onto the players, and one somewhere near. */
@@ -662,6 +677,7 @@ public class TutorialEntity extends FinalBossEntity {
             Vec3 stands = this.friend.position(), spot = this.friend.spot();
             if (Math.hypot(at.x - stands.x, at.z - stands.z) < 3.5 || Math.hypot(at.x - spot.x, at.z - spot.z) < 3.5) return false;
             if (this.friend.who() == Friend.STATIONMASTER && Math.abs(at.z - centre.z) < 3) return false;
+            for (KegEntity keg : this.friend.kegs()) if (Math.hypot(at.x - keg.getX(), at.z - keg.getZ()) < 2.5) return false;
         }
         return arena().piers().stream().allMatch(p -> Math.hypot(at.x - p.x, at.z - p.z) > 3.6)
                 && this.keys.stream().allMatch(k -> k.isRemoved() || Math.hypot(at.x - k.getX(), at.z - k.getZ()) > KeyCapEntity.SIZE + 0.9);
@@ -670,6 +686,11 @@ public class TutorialEntity extends FinalBossEntity {
     /** It is heavy and doesn't look where it is going. */
     private void trample() {
         for (KeyCapEntity key : this.keys) if (key.isDown() && Math.hypot(key.getX() - getX(), key.getZ() - getZ()) < 2.5) key.shatter();
+    }
+
+    /** A keg clears its way for the next one. */
+    void shatterKeys(Vec3 at, double reach) {
+        for (KeyCapEntity key : this.keys) if (key.isDown() && Math.hypot(key.getX() - at.x, key.getZ() - at.z) < reach) key.shatter();
     }
 
     private void clearKeys() {

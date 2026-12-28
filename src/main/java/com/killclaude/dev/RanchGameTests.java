@@ -1,0 +1,139 @@
+package com.killclaude.dev;
+
+import static com.killclaude.dev.TestKit.check;
+
+import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.HubLayout;
+import com.killclaude.rooms.content.hub.HubRanch;
+import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.subagent.Clothes;
+import com.killclaude.subagent.Errand;
+import com.killclaude.subagent.Find;
+import com.killclaude.subagent.Herd;
+import com.killclaude.subagent.Outfit;
+import com.killclaude.subagent.Postcard;
+import com.killclaude.subagent.SubagentKind;
+import com.killclaude.subagent.SubagentSkin;
+import com.killclaude.subagent.Things;
+import com.mojang.serialization.JsonOps;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** The ranch (docs/SUBAGENTS.md §6): what is kept of a player's Subagents, and that its places are free. */
+@GameTestHolder(KillClaude.MODID)
+@PrefixGameTestTemplate(false)
+public final class RanchGameTests {
+    private RanchGameTests() {}
+
+    @GameTest(template = "empty")
+    public static void herdIsKept(GameTestHelper helper) {
+        Herd.One scout = new Herd.One(SubagentKind.SCOUT, SubagentSkin.MOSS), later = new Herd.One("juggler", "plaid", "glitter");
+        Herd herd = new Herd(List.of(scout, scout, later, new Herd.One("Not An Id!", "clay", "")), scout.key(), List.of("gold", "gold", "???"), 1, 2, Things.NONE);
+        check(helper, herd.all().equals(List.of(scout, later)), "kept " + herd.all());
+        check(helper, herd.paints().equals(List.of("gold")), "paints " + herd.paints());
+        check(helper, later.isA() == null && later.look() != null, "a kind of a later build is known here");
+        check(helper, new Herd(List.of(scout), "carry.clay", List.of(), 0, 0, Things.NONE).with().isEmpty(), "one comes along that nobody owns");
+        Tag tag = Herd.PART.codec().encodeStart(NbtOps.INSTANCE, herd).getOrThrow();
+        check(helper, Herd.PART.codec().parse(NbtOps.INSTANCE, tag).getOrThrow().equals(herd), "it comes back as something else");
+        // Every kind in every skin, painted, is kept.
+        List<Herd.One> all = new ArrayList<>();
+        for (SubagentKind kind : SubagentKind.values()) for (SubagentSkin skin : SubagentSkin.values()) all.add(new Herd.One(kind.id(), skin.id(), "terracotta", false, "propeller", "stripes", "WWWWWWWWWWWWWWWW"));
+        Herd full = new Herd(all, "", List.of(), 0, 0, new Things(Errand.SHOPPING.brings(), Errand.DIGGING.brings(), Errand.TRAVELLING.brings(), List.of()));
+        check(helper, full.all().size() == all.size(), "not all of them fit");
+        int bytes = Herd.PART.codec().encodeStart(JsonOps.INSTANCE, full).getOrThrow().toString().getBytes(StandardCharsets.UTF_8).length;
+        check(helper, bytes < 22 * 1024, "everything there is takes " + bytes + " bytes");
+        helper.succeed();
+    }
+
+    /** Nobody runs into a wall, sleeps in one, or plays under a tree. */
+    @GameTest(template = "empty")
+    public static void theRanchHasRoom(GameTestHelper helper) {
+        for (boolean after : new boolean[] {false, true}) {
+            Site site = Levels.get(HubLayout.LAND.id(after)).join();
+            for (Vec3 bed : HubRanch.BEDS) check(helper, site.volume.isAir((int) Math.floor(bed.x), (int) bed.y + 1, (int) Math.floor(bed.z)), site.id + ": no room over the bed at " + bed);
+            for (BlockPos pot : HubRanch.POTS) check(helper, site.volume.at(pot.getX(), pot.getY(), pot.getZ()).is(Blocks.CAULDRON), site.id + ": no pot at " + pot);
+            for (Vec3 find : HubRanch.FINDS) check(helper, site.volume.isFull((int) Math.floor(find.x), (int) find.y - 1, (int) Math.floor(find.z)) && !site.volume.isFull((int) Math.floor(find.x), (int) find.y, (int) Math.floor(find.z)), site.id + ": no room for what is dug up at " + find);
+            int feet = (int) HubRanch.MIDDLE.y;
+            for (int x = (int) (HubRanch.MIDDLE.x - HubRanch.RUN); x < HubRanch.MIDDLE.x + HubRanch.RUN; x++) {
+                for (int z = (int) (HubRanch.MIDDLE.z - HubRanch.RUN); z < HubRanch.MIDDLE.z + HubRanch.RUN; z++) {
+                    int px = x, pz = z;
+                    if (Math.hypot(x + 0.5 - HubRanch.MIDDLE.x, z + 0.5 - HubRanch.MIDDLE.z) > HubRanch.RUN || HubRanch.TAKEN.stream().anyMatch(box -> box.contains(px + 0.5, feet + 0.5, pz + 0.5))) continue;
+                    check(helper, site.volume.isFull(x, feet - 1, z), site.id + ": no ground at " + x + " " + z);
+                    check(helper, !site.volume.isFull(x, feet + 1, z), site.id + ": something stands in the meadow at " + x + " " + z);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** What they bring is always new, never more than three wait, and whoever is along or in its bundle stays where it is. */
+    @GameTest(template = "empty")
+    public static void errandsBringNewThings(GameTestHelper helper) {
+        Herd.One along = new Herd.One(SubagentKind.FETCH, SubagentSkin.CLAY), bundle = new Herd.One("carry", "clay", "", true, "", "", "");
+        List<Herd.One> all = List.of(along, bundle, new Herd.One(SubagentKind.SCOUT, SubagentSkin.CLAY), new Herd.One(SubagentKind.TORCH, SubagentSkin.CLAY), new Herd.One(SubagentKind.MEDIC, SubagentSkin.CLAY), new Herd.One(SubagentKind.WIZARD, SubagentSkin.CLAY));
+        Herd herd = new Herd(all, along.key(), List.of(), 0, 0, Things.NONE);
+        check(helper, new Herd(List.of(along, bundle), along.key(), List.of(), 0, 0, Things.NONE).back(1, 3).things().news().isEmpty(), "nobody was free, and somebody went");
+        check(helper, herd.back(1, 1).things().news().size() == 1, "one branch is not one errand");
+        int there = Errand.SHOPPING.brings().size() + Errand.DIGGING.brings().size() + Errand.TRAVELLING.brings().size(), runs = 0;
+        Set<String> seen = new HashSet<>();
+        while (seen.size() < there) {
+            if (++runs > there) {
+                helper.fail("only " + seen.size() + " things after " + runs + " runs");
+                return;
+            }
+            herd = herd.back(runs, 3).back(runs + 1000, 3);
+            check(helper, herd.things().news().size() == Math.min(3, there - seen.size()), herd.things().news().size() + " wait");
+            for (Things.News news : herd.things().news()) {
+                check(helper, !news.key().equals(along.key()) && !news.key().equals(bundle.key()), news.key() + " was away");
+                check(helper, seen.add(news.errand() + news.what()), news.what() + " a second time");
+                herd = new Herd(herd.all(), herd.with(), herd.paints(), 0, 0, herd.things().taken(news.key()));
+            }
+        }
+        check(helper, herd.back(5, 3).equals(herd), "something is brought when there is nothing left");
+        check(helper, HubRanch.FINDS.size() == Find.values().length && HubRanch.HATS.size() == Clothes.all(true).length && HubRanch.HATS.size() == Clothes.all(false).length, "not everything has its place");
+        for (Postcard card : Postcard.values()) check(helper, RanchGameTests.class.getResource("/assets/killclaude/textures/gui/postcard/" + card.id() + ".png") != null, "no picture for " + card);
+        check(helper, Outfit.clean("  §4A\nvery long name indeed ").equals("4Avery long name"), Outfit.clean("  §4A\nvery long name indeed "));
+        helper.succeed();
+    }
+
+    /** Every find is new, kinds you miss come first, a super rare one is never far off, and a skin that lives elsewhere isn't found here. */
+    @GameTest(template = "empty")
+    public static void findsAreNew(GameTestHelper helper) {
+        for (long seed = 0; seed < 20; seed++) {
+            Herd herd = Herd.NONE;
+            int since = 0;
+            for (int i = 0; i < 80; i++) {
+                String layer = i % 2 == 0 ? "terraces" : "sandbox";
+                Herd next = herd.found(seed * 1000 + i, layer);
+                if (next.all().size() == herd.all().size()) {
+                    helper.fail("nothing found with " + herd.all().size());
+                    return;
+                }
+                Herd.One one = next.all().getLast();
+                check(helper, one.wrapped() && next.without() == 0, "found " + one);
+                check(helper, one.found() != (i % 2 == 0 ? SubagentSkin.SAND : SubagentSkin.MOSS), one + " in " + layer);
+                Herd had = herd;
+                boolean missing = java.util.Arrays.stream(SubagentKind.values()).anyMatch(k -> k.rare() == one.isA().rare() && had.all().stream().noneMatch(o -> o.isA() == k));
+                check(helper, !missing || had.all().stream().noneMatch(o -> o.isA() == one.isA()), "another " + one.kind() + " before all kinds were found");
+                since = one.isA().rare() ? 0 : since + 1;
+                check(helper, since <= 12, "no super rare one in " + since);
+                herd = next;
+                if (next.all().size() == 60) break;
+            }
+        }
+        helper.succeed();
+    }
+}

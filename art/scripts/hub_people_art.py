@@ -3,17 +3,64 @@ python3 art/scripts/hub_people_art.py. *_off are the ones in the first hub."""
 from skinkit import *
 
 
-def fable(n): return Skin(n).base((236, 226, 202), (70, 78, 92), cuff=11).coat((48, 104, 92), (226, 184, 90)).scarf((214, 92, 76))
+def sonnet5(n): return Skin(n).base((236, 226, 202), (70, 78, 92), cuff=11).coat((48, 104, 92), (226, 184, 90)).scarf((214, 92, 76))
 def sonnet45(n): return Skin(n).base((112, 128, 168), (72, 76, 96), cuff=5).apron((240, 230, 211)).glasses((58, 44, 40))
 def haiku45(n): return Skin(n).base((240, 190, 84), (92, 112, 88), shoes=(214, 92, 76), cuff=3).hat((214, 92, 76), (250, 226, 150), 2)
 def postmaster(n): return Skin(n).base((226, 232, 240), (44, 58, 92), cuff=11).coat((58, 78, 128), (226, 184, 90)).hat((58, 78, 128), (226, 184, 90), 3)
 def greeter(n): return Skin(n).base((236, 236, 230), (64, 88, 116), cuff=7).scarf((217, 119, 87)).hat((236, 236, 230), (64, 88, 116), 2)
 def scorekeeper(n): return Skin(n).base((206, 176, 120), (84, 72, 60), cuff=5).belt(BROWN, (220, 220, 226)).hat((120, 150, 96), (84, 104, 66), 2)
 
+def rancher(n): return Skin(n).base((186, 72, 58), (72, 92, 132), shoes=(96, 66, 44), cuff=9).apron((72, 92, 132)).hat((224, 190, 114), (184, 150, 79), 3)
+def tinkerer(n): return Skin(n).base((228, 214, 184), (76, 88, 110), cuff=4).apron((120, 82, 54)).belt(BROWN, (212, 164, 82)).glasses((212, 164, 82))
+def curator(n): return Skin(n).base((236, 230, 218), (72, 62, 78), cuff=11).coat((104, 72, 96), (214, 180, 120)).glasses((58, 44, 40))
+def storekeeper(n): return Skin(n).base((196, 206, 178), (92, 74, 58), cuff=4).apron((72, 104, 88)).belt(BROWN, (212, 164, 82))
+def lighthouse_keeper(n): return Skin(n).base((236, 232, 222), (44, 54, 76), cuff=11).coat((232, 186, 64), (196, 148, 44)).hat((44, 54, 76), (232, 186, 64), 2)
 
-for make in (fable, sonnet45, haiku45, postmaster, greeter, scorekeeper):
+
+for make in (sonnet5, sonnet45, haiku45, postmaster, greeter, scorekeeper, tinkerer, curator, storekeeper, lighthouse_keeper, rancher):
     make(make.__name__).save()
     make(make.__name__ + "_off").off().save()
+
+
+def mythos():
+    """Bald on top, white hair round it, a robe down to the ground. His beard is a model of its own (world/hub/people/client/Beard)."""
+    white, robe, trim = (236, 234, 228), (74, 70, 104), (212, 176, 96)
+    k = Skin("mythos").base(robe, robe, shoes=(120, 92, 64), cuff=11).belt((196, 180, 140), (196, 180, 140))
+    for f in ("right", "left", "back"):
+        for y in range(2 if f == "back" else 3, 8):
+            for x in range(8):
+                if f == "back" or (x < 5 if f == "right" else x > 2):
+                    k.px(HAT, f, x, y, white, 9)
+    for f in SIDES:
+        for x in range(COAT[f][2]):
+            k.px(COAT, f, x, 0, trim), k.px(COAT, f, x, 11, trim)
+    for leg in (RLEG, LLEG):
+        for f in SIDES:
+            for x in range(4):
+                k.px(leg, f, x, 8, trim)
+    k.save()
+    # Strands: columns of a shade each, darker towards the ends.
+    beard, rng = Image.new("RGBA", (32, 32)), random.Random(7)
+    shade = [rng.randint(-20, 4) for _ in range(32)]
+    for y in range(32):
+        for x in range(32):
+            n = shade[x] + rng.randint(-4, 4) - (6 if y % 8 > 5 else 0)
+            beard.putpixel((x, y), tuple(max(0, min(255, c + n)) for c in white) + (255,))
+    beard.save(os.path.join(OUT, "claude", "mythos_beard.png"))
+
+
+def cloth():
+    """What the hats are made of (world/hub/people/client/Hats): nearly white, as each box brings its color."""
+    im, rng = Image.new("RGBA", (64, 32)), random.Random(11)
+    for y in range(32):
+        for x in range(64):
+            v = 238 + rng.randint(-14, 14) - (10 if (x + y) % 4 == 0 else 0)
+            im.putpixel((x, y), (v, v, v, 255))
+    im.save(os.path.join(OUT, "claude", "hat_cloth.png"))
+
+
+mythos()
+cloth()
 
 # The Old Town and the small finds: the renovation missed them, so there is one of each.
 Skin("claude_2").base((168, 176, 184), (96, 104, 116), cuff=11).belt(BROWN, (200, 200, 206)).save()

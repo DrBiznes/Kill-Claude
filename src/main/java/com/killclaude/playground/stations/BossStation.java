@@ -5,6 +5,7 @@ import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
+import com.killclaude.rooms.content.onboarding.Onboarding;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -21,15 +22,17 @@ public final class BossStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         List<StationButton> out = new ArrayList<>();
-        for (Wings.Wing wing : Wings.all()) {
+        // The other worlds have boards of their own.
+        for (Wings.Wing wing : Onboarding.LAYER.branches()) {
             out.add(StationButton.command(wing.boss().getPath(), words(wing.boss().getPath()), words(wing.id()), "killclaude run boss " + wing.id()));
         }
         // Its flowers teach the fight, so it is worth playing from the start.
         out.add(StationButton.command("greenhouse_whole", "The Greenhouse", "from its door", "killclaude run branch greenhouse"));
-        // The finale's fight, each time with other lessons in it.
+        // The finale's fight, each time with other helpers.
         out.add(StationButton.command("finale_a", "The Tutorial 1", "light, sign", "killclaude run boss finale_a"));
         out.add(StationButton.command("finale_b", "The Tutorial 2", "rails, crate", "killclaude run boss finale_b"));
         out.add(StationButton.command("finale_c", "The Tutorial 3", "plate, wheel", "killclaude run boss finale_c"));
+        out.add(StationButton.command("finale_d", "The Tutorial 4", "kegs, sign", "killclaude run boss finale_d"));
         return out;
     }
 

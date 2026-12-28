@@ -1,5 +1,6 @@
 package com.killclaude.run;
 
+import com.killclaude.Build;
 import com.killclaude.combat.loot.RerollShrine;
 import com.killclaude.run.save.RunSave;
 import com.killclaude.run.save.SaveFile;
@@ -7,7 +8,6 @@ import com.killclaude.run.save.SavePart;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.HolderLookup;
-import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -24,7 +24,8 @@ final class Saving {
     private final @Nullable RunSave from;
     private final HolderLookup.Provider registries;
     private final List<SavePart> parts = new ArrayList<>();
-    private int written, writtenAt;
+    /** Nothing yet, so a new run is written as soon as it stands: its first fight may be the last thing that happens. */
+    private int written = -1, writtenAt;
 
     Saving(Run run, @Nullable SaveFile file, @Nullable RunSave from, HolderLookup.Provider registries) {
         this.run = run;
@@ -58,22 +59,18 @@ final class Saving {
         if (file == null || !run.quietNow() || RerollShrine.busy()) return false;
         written = run.changes();
         writtenAt = run.ticks();
-        file.write(new RunSave(version(), run.choices(), RunSave.collect(parts, registries), run.packs()));
+        file.write(new RunSave(Build.NAME, run.choices(), RunSave.collect(parts, registries), run.packs()));
         return true;
     }
 
     /** The run as it will be at the start of its next layer. */
     RunSave next() {
-        return new RunSave(version(), run.choices().next(), RunSave.carry(parts, registries), run.packsForNext());
+        return new RunSave(Build.NAME, run.choices().next(), RunSave.carry(parts, registries), run.packsForNext());
     }
 
     /** From here on whoever comes back is in the next layer. */
     void writeNext() {
         if (file != null) file.write(next());
-    }
-
-    private static String version() {
-        return ModList.get().getModContainerById(com.killclaude.KillClaude.MODID).map(m -> m.getModInfo().getVersion().toString()).orElse("");
     }
 
     boolean exists() {

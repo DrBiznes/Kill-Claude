@@ -17,7 +17,9 @@ public enum Stat {
     /** Jumps available in the air. Double Jump is 1. */
     AIR_JUMPS(1.0),
     /** Multiplier on knockback dealt. */
-    KNOCKBACK(1.0);
+    KNOCKBACK(1.0),
+    /** Better finds and likelier procs. Read it through {@link Luck}. */
+    LUCK(0.0);
 
     public final double base;
 

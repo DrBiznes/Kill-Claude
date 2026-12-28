@@ -277,7 +277,9 @@ public final class FireworkShed {
         p.plug("store", -11, 1, -17, -11, 5, -13, PAPER);
         p.site.supply("store", -19, 1, -15, Direction.EAST, SupplyKind.MONEY);
         p.site.supply("paper_store", 7, 1, -15, Direction.WEST);
-        p.keg(4, 1, -20);
+        // Nearly in line with the wall, so that a blow at it from anywhere behind sends it there.
+        p.keg(1, 1, -16);
+        p.keg(3, 1, -20);
         shelf(s, 8, -9, 3);
         shelf(s, -8, -21, 3);
         s.text(5, 1, -11, "killclaude.sign.paper_store", 4);

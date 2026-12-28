@@ -1,0 +1,15 @@
+{
+  "entity.killclaude.thermostat": "The Thermostat",
+  "killclaude.boss.thermostat.sub": "Set to forever",
+  "killclaude.boss.thermostat.enter": "It only ever wanted everybody to be warm enough. Somebody locked it on forever. The Keeper's behind the glass!",
+  "killclaude.boss.thermostat.hint1": "Its needle's creeping over. I wouldn't let it get there.",
+  "killclaude.boss.thermostat.hint1.plain": "Hit it in the face while the needle creeps. Every hit knocks it back.",
+  "killclaude.boss.thermostat.hint2": "It skis, but it always looks at the middle.",
+  "killclaude.boss.thermostat.hint2.plain": "Stand in the middle, and hit its face when it comes at you.",
+  "killclaude.boss.thermostat.hint3": "One half's ice now, one half isn't. The needle's the same as ever.",
+  "killclaude.boss.thermostat.hint3.plain": "Watch for the needle, get in front of it, and hit its face.",
+  "killclaude.boss.thermostat.round1": "The clamps are off! Oh no. It can ski.",
+  "killclaude.boss.thermostat.round2": "Now it's too cold and too warm at the same time. How do you even do that?",
+  "killclaude.boss.thermostat.free": "It says: twenty-one degrees. Lovely.",
+  "killclaude.boss.thermostat.cue": "Knock it back!"
+}

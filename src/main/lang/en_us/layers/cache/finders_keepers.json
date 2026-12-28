@@ -1,0 +1,17 @@
+{
+  "killclaude.wing.finders_keepers": "Finders Keepers",
+  "killclaude.wing.finders_keepers.sub": "Mind the gold",
+  "killclaude.finders_keepers.saved_reason": "%s of %s treasures saved",
+  "entity.killclaude.magpie": "The Magpie",
+  "killclaude.boss.magpie.sub": "Ooh, shiny",
+  "killclaude.boss.magpie.enter": "The Magpie. It borrowed one spoon. Then it borrowed the rest.",
+  "killclaude.boss.magpie.hint1": "It can't walk past anything gold.",
+  "killclaude.boss.magpie.hint1.plain": "Leave the gold where it lies. With three pieces in its claws it can't take off.",
+  "killclaude.boss.magpie.hint2": "Somebody's helping it collect now.",
+  "killclaude.boss.magpie.hint2.plain": "Keep the thieves off the gold, and let the Magpie have it.",
+  "killclaude.boss.magpie.hint3": "Not much gold left. It wants all of it.",
+  "killclaude.boss.magpie.hint3.plain": "Stay out of its way when it circles, and let it grab the last pieces.",
+  "killclaude.boss.magpie.round1": "It dropped the lot! It called some friends, though.",
+  "killclaude.boss.magpie.round2": "Three pieces left. I've never seen a bird count before.",
+  "killclaude.boss.magpie.free": "It says you can have the spoon back."
+}

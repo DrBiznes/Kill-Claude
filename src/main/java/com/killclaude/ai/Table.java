@@ -38,19 +38,19 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The card in play (docs/AI_DIRECTOR.md §4): the note floating in front of a player, the bet they took, or the crate on its way. One at a
+ * The card in play (docs/AI_DIRECTOR.md §4): the note floating in front of a player, the bet that is on, or the crate on its way. One at a
  * time. Everything it puts into the world goes when the card ends, whichever way that is. Server thread only.
  */
 final class Table {
     /** On every part of the note. */
     static final String TAG = "kc_claude_note";
     /** Ticks a note floats, and a bet waits for a fight. */
-    static final int OFFER = 30 * 20, OFFER_ALL = 45 * 20, WAIT = 5 * 60 * 20;
+    static final int OFFER = 40 * 20, OFFER_ALL = 60 * 20, WAIT = 5 * 60 * 20;
     static final int HURRY = 45 * 20;
-    /** Somebody who runs past needs a moment to turn round, so walking away only counts after this. */
-    static final int NOTICE = 8 * 20;
+    /** Walking away only counts after this: whoever is on the way somewhere has to read it first, and can still say yes in the chat. */
+    static final int NOTICE = 25 * 20;
     /** Further from the note than this is walking away. */
-    private static final double AWAY = 14;
+    private static final double AWAY = 24;
 
     private static final String NOTE = "a note that nobody has answered was never there", FIGHT = "nothing is saved in a fight";
 
@@ -114,6 +114,10 @@ final class Table {
     boolean put(Legal legal, ServerPlayer player) {
         LiveSite site = run.siteOf(player);
         if (card != null || site == null) return false;
+        if (legal.card() == Card.DARE) {
+            bet(legal, player);
+            return true;
+        }
         boolean crate = legal.card() == Card.DELIVERY;
         Vec3 spot = spot(player, crate);
         if (spot == null) return false;
@@ -138,6 +142,19 @@ final class Table {
         yes.clear();
         if (crate) end(End.DONE);
         return true;
+    }
+
+    /** Losing one costs nothing and it makes nothing harder, so nobody is asked: it is on. */
+    private void bet(Legal legal, ServerPlayer player) {
+        card = legal;
+        who = player.getUUID();
+        since = run.ticks();
+        taken = true;
+        broken = false;
+        place = null;
+        yes.clear();
+        player.playNotifySound(SoundEvents.BOOK_PUT, SoundSource.PLAYERS, 1, 1);
+        player.displayClientMessage(Component.translatable("killclaude.director.dare." + legal.option(), legal.pays()).withStyle(ChatFormatting.GOLD), true);
     }
 
     private static Vec3 local(LiveSite site, Vec3 world) {
@@ -166,6 +183,11 @@ final class Table {
 
     // ---- The note --------------------------------------------------------------------------------
 
+    private int house(Legal legal) {
+        House house = House.byId(legal.option());
+        return house == null ? 0 : house.pays(run.layer());
+    }
+
     private void note(LiveSite site, Vec3 spot, Legal legal, ServerPlayer player) {
         boolean all = legal.card().asksEveryone();
         Vec3 at = local(site, spot);
@@ -173,9 +195,8 @@ final class Table {
         Component body = switch (legal.card()) {
             case SWAP -> Trade.of(legal.option()).text();
             case RIVAL -> Component.translatable("killclaude.director.note.rival", rivalName(legal), Component.translatable("entity.killclaude." + legal.option()));
-            case HOUSE_RULE -> Component.translatable("killclaude.director.house." + legal.option());
-            case LAST_BET -> Component.translatable("killclaude.director.note.last_bet");
-            default -> Component.translatable("killclaude.director.dare." + legal.option(), legal.pays());
+            case HOUSE_RULE -> Component.translatable("killclaude.director.house." + legal.option(), house(legal));
+            default -> Component.translatable("killclaude.director.note.last_bet");
         };
         ItemStack show = switch (legal.card()) {
             case SWAP -> Trade.of(legal.option()).picture();
@@ -271,18 +292,15 @@ final class Table {
             player.displayClientMessage(Component.translatable("killclaude.director.note.not_yours"), true);
             return;
         }
-        if (card.card() == Card.SWAP) {
-            boolean made = Trade.of(card.option()).make(player);
-            player.playNotifySound(made ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.8f, 1.2f);
-            if (!made) player.displayClientMessage(Component.translatable("killclaude.director.note.not_there"), true);
-            end(made ? End.DONE : End.OFF);
-            return;
-        }
-        takeNoteAway();
-        taken = true;
-        since = run.ticks();
-        player.playNotifySound(SoundEvents.BOOK_PUT, SoundSource.PLAYERS, 1, 1);
-        player.displayClientMessage(Component.translatable("killclaude.director.dare.on"), true);
+        boolean made = Trade.of(card.option()).make(player);
+        player.playNotifySound(made ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.8f, 1.2f);
+        if (!made) player.displayClientMessage(Component.translatable("killclaude.director.note.not_there"), true);
+        end(made ? End.DONE : End.OFF);
+    }
+
+    /** Somebody it asks said no. One no is enough for what everybody has to agree to. */
+    void refuse(ServerPlayer player) {
+        if (card != null && noteAt != null && note(player) != null) end(End.LEFT);
     }
 
     // ---- What everybody has to say yes to --------------------------------------------------------
@@ -419,13 +437,13 @@ final class Table {
         if (was.card().asksEveryone()) {
             House house = House.byId(was.option());
             run.nextFight(null, null);
-            if (how == End.WON && house != null && house.pays > 0) run.pay(RunEvent.Pay.CLAUDE, house.pays, Component.translatable("killclaude.director.house.why"));
+            if (how == End.WON && house != null && house.pays(run.layer()) > 0) run.pay(RunEvent.Pay.CLAUDE, house.pays(run.layer()), Component.translatable("killclaude.director.house.why"));
             listener.ended(was, how);
             return;
         }
         ServerPlayer player = run.party().stream().filter(p -> p.getUUID().equals(who)).findFirst().orElse(null);
         if (player != null && how == End.WON) {
-            Tokens.add(player, was.pays());
+            Tokens.add(player, was.pays(), "bet");
             player.sendSystemMessage(Component.translatable("killclaude.loot.pay", was.pays(), Component.translatable("killclaude.director.dare.why")).withStyle(ChatFormatting.GOLD));
             player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 0.8f);
         } else if (player != null && how == End.LOST) {

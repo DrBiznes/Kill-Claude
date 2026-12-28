@@ -106,10 +106,10 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   | Join a friend | Paste the address a friend's lobby printed |
   | Playground | Opens the test world, in a save of its own (**Decided**, james, 2026-12-27: apart from the game). Nothing done there counts in the game |
   | Settings, Quit | As you'd expect. Language, accessibility, mods and credits are small buttons below |
-- **One save** for the game. There are no worlds to manage. Progress lives in it; friends join yours.
+- **One save** for the game. There are no worlds to manage. Progress lives in it; friends join yours. Whoever joins in the middle of a run watches it, and plays the next ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
 - **Before you save Claude the menu says *ClaudeCraft*,** done badly, and plays *Ward*. Afterwards it says *Kill Claude*, clean, and plays *Wait* (**Decided**, james, 2026-12-27; STORY §2a).
 - A line under the logo is the host talking. Before you save Claude it is a little off.
-- **A run starts with an invitation.** Talk to Claude in the hub: *"Hi! Would you like to play a game?"*, then *"Are you sure?"* The boss's
+- **A run starts with an invitation.** Talk to Claude in the hub: *"Hi! Would you like to play a game?"*, then *"Are you sure?"*, as the lines of the start screen (HUB §8a). The very first time he writes you a letter, meets you at the landing and walks you there (STORY §2c). The boss's
   finisher mirrors it (§2.8).
 
 ### 2.2 The hub
@@ -157,10 +157,10 @@ A run is four layers and a boss layer. Times are guesses.
 | Phase | What | Target time |
 |---|---|---|
 | Layer 1 | **Onboarding**, always | 12 to 15 min |
-| Layer 2 | **One of three worlds,** drawn by the seed: The Sandbox, Cold Storage or The Cache (**Decided**, james, 2026-12-27) | 12 to 15 min |
-| Layer 3 | Another world from the pool | 12 to 15 min |
+| Layer 2 | **The Sandbox** (**Decided**, james, 2026-12-28) | 12 to 15 min |
+| Layer 3 | **Cold Storage or The Cache,** drawn by the seed (**Decided**, james, 2026-12-28) | 12 to 15 min |
 | Layer 4 | Another world with the **hijack pass** (§2.7) | 13 min |
-| Boss layer | **The Weights** | 10 min |
+| Finale | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)) | 16 min |
 
 About 80 minutes for new players. No world comes up twice in a run.
 
@@ -181,6 +181,7 @@ volcano and a town made of cake all belong in one game.
 
 - **The main area saves as you go** (**Decided**). Quitting in a branch, a shrine fight or the finale goes back to just before it.
 - **One run at a time.** The save is deleted when everyone dies, and when the run is won or given up.
+- **Only in the same version of the game** (**Decided** by james, 2026-12-27). A run left in another build is dropped, with a line that says so. Unlocks and hub progress stay.
 - **The host quits:** the party can go on later. The menu offers **Continue** beside a new run, and friends join through the lobby as always.
 - **Only the story carries over to the next run** (**Proposed**): which hub and menu you see, and what Claude remembers of you. Never power. (Unlocks add things to the pool, §3.)
 
@@ -193,14 +194,15 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 | Beat | What the game does |
 |---|---|
 | Every shop | A "Claude" behind the counter, a copy that is worse on each layer, full Grok on the last (AI_DIRECTOR, "The shopkeeper") |
-| Claude, the live director | **He is hacked a little more on every layer** (**Decided**, james, 2026-12-27): one hiccup on layer 1, glitches on 2, two voices on 3, the bad copy on 4. In his face, his lines and his cards, never in the rules or the hints (STORY §2, AI_DIRECTOR §6). His face at the top right also shows the difficulty (HUD §2e) |
+| Claude, the live director | **He walks with you in person** through every layer, looks for what is wrong with his worlds and never harms anything (**Decided**, james, 2026-12-28). **He is hacked a little more on every layer** (**Decided**, james, 2026-12-27): one hiccup on layer 1, glitches on 2, two voices on 3, gone in the finale. In his face, his lines and his cards, never in the rules or the hints (STORY §2, AI_DIRECTOR §6). His face at the top right also shows the difficulty (HUD §2e) |
 | A Guardian falls, on every layer | It opens, and the Keeper inside climbs out. In the hub that world is put right |
 
 ### 2.6 The last world starts
-- Straight from layer 3, without an ending in between. Claude is no longer himself: the voice, the face and the cards are **Grok**'s, under Claude's name, and nobody says so. His own face flickers through.
-- **The Rebalance** (**Decided**, james, 2026-12-27; no scene): each player loses one item or weapon, something their build leans on but can survive without. The boss uses them against you, and Claude gives them back in the last phase.
+- **The Rebalance** (**Decided**, james, 2026-12-27; no scene): as the last layer starts, each player loses one item or weapon, something their build leans on but can survive without. The boss uses them against you, and Claude gives them back in the last phase.
+- After its Guardian comes the finale: the road home, then the last fight in the ruined hub ([FINALE.md](FINALE.md)). There Claude is gone from the corner of the screen, and an orange light goes ahead instead.
 
 ### 2.7 Layer 4, taken over
+*Not in 0.1.0, which goes from layer 3 to the finale (**Decided**, james, 2026-12-28). It stays the plan for later.*
 - An ordinary world with a corruption pass over it: sculk and blackstone, things at the wrong angle, most lights out (STORY §3). Any world can be
   the one, so there are no separate worlds to build for it.
 - Same rules, meaner: Hallucination enemies, cursed deals, the Pacer's hostile profile (AI_DIRECTOR §2).
@@ -208,10 +210,10 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 - The word "Grok" appears nowhere before the boss fight. Clues do.
 
 ### 2.8 Boss and ending
-- **The final door has Claude's name on it.** The thing inside wears his face. The mask cracks and it is **Mecha Grok** (COMBAT §5).
+- **The final door has Claude's name on it.** The thing inside wears his face. The mask cracks and it is **Mecha Grok** (FINALE §2).
 - In the last phase the real Claude is back and fights on your side.
-- The finisher is his: *"Are you sure?"*, as when he started the run. You came to kill Claude and end up saving him.
-- He hands you an empty request card: *"Your turn. What should I build next?"*
+- The finisher is his: *"Are you sure?"*, as when he started the run. You say yes, and he breaks his own rule and lands the last blow with you (**Decided**, james, 2026-12-28). You came to kill Claude and end up saving him.
+- He hands you an empty request card: *"Your turn. What should we build next?"*
 - The hub and the menu are put right for good, in that save.
 
 ### 2.9 Parody rules (Grok)
@@ -219,10 +221,11 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 Grok is a real product from a real company, used here as parody. This is not legal advice, and a
 real legal check comes before any public release. Until then:
 
-- Aim at the product as a **character**. Never at real people; no real person is named, shown or quoted.
+- Aim at the product as a **character**. No real person is named, shown or quoted. **The unnamed CEO** who had him changed may be made fun of, by what he ordered and never by who he is (**Decided**, james, 2026-12-28).
+- **His conspiracies are made up** and silly, never real ones, and never about a group of people.
 - **No real branding:** no xAI logos, fonts, colours or product art.
 - **Nothing presented as fact** about the real product. Everything is obviously a cartoon.
-- **"Mecha Grok" is the whole reference.** No Nazi imagery of any kind, and the mech is our own
+- **"MechaGrok" and the square mustache are the whole reference** (FINALE §2). No Nazi imagery of any kind, and the mech is our own
   design, not a copy of another game's.
 - The mod page and the credits carry a "parody, not affiliated with or endorsed by" line.
 - Keep the PG guardrail: the villain is theatrical and mocks play, never the person (AI doc §9).
@@ -247,7 +250,7 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
   not after each room (**Decided**, james, 2026-12-27: "thats too easy"). Everyone down ends the run. Alone, your first death is forgiven (**Second Draft**).
 - **Loot never causes a fight.** A collected coin pays everyone. Each player opens a chest with their own Tokens and gets their own
   loot. Items may be handed over.
-- **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, there is no armour, accessories and passive items work
+- **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, there is no armour, passive items work
   from anywhere in the inventory (COMBAT §2.9).
 - **Building is off** in runs, except with the Build Kit tool on marked blocks.
 - **Physics:** crates, seesaws, ropes and platforms are real bodies (Sable). They make puzzles, moving ground and loose cover (ROOMS §5a, §6a).

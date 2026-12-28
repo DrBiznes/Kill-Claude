@@ -15,16 +15,18 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | What the game is: the player's journey, how a run is built, core systems | [GAME_DESIGN.md](GAME_DESIGN.md) |
 | Our direction: what we take from Zelda, Risk of Rain 2 and the others, and what to match | [GAME_DESIGN.md](GAME_DESIGN.md) §1a, physics as a way to play in §1b |
 | The story, each world's look, Grok's look, both hubs | [STORY.md](STORY.md) |
-| Fighting, weapons, spells, movement, tools, items, enemies, the final boss | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) |
+| Fighting, weapons, spells, movement, tools, items, enemies | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) |
 | Ordinary enemies: spawn tags, when they appear, modifiers, the list, the model queue | [ENEMIES.md](ENEMIES.md) |
+| The finale of the game: the way home and the last fight | [FINALE.md](FINALE.md) |
 | The boss of each branch, the final bosses of a layer | [BOSSES.md](BOSSES.md) |
 | Every spell: numbers, and how effects are drawn | [MAGIC.md](MAGIC.md) |
 | The shopkeepers: looks, behaviour, lines, and what is settled about a shop beforehand | [SHOPKEEPERS.md](SHOPKEEPERS.md) |
+| The locals of each layer, what they say, and the shop they run | [LOCALS.md](LOCALS.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
 | The chests: kinds, models, opening | [CHESTS.md](CHESTS.md) |
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
-| A themed set of combat rooms: its rooms, how it is laid out and checked | [sets/README.md](sets/README.md) for making one, [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) for the first |
+| A themed set of combat rooms: its rooms, how it is laid out and checked | [sets/README.md](sets/README.md) for making one, [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) for the first, [sets/SAND_WORKS.md](sets/SAND_WORKS.md) for the second (paused) |
 | Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
 | Who builds what when several agents make one layer, and what past rounds taught us (§9) | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
@@ -36,6 +38,8 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
+| Which items a run can give, how the rest are unlocked, the collection | [UNLOCKS.md](UNLOCKS.md) |
+| Claude himself coming along in a run: what he does there, and how other code reaches him | [FOLLOWER.md](FOLLOWER.md) |
 | The Subagents: the ranch's pets, what each does, skins, how they are found and kept | [SUBAGENTS.md](SUBAGENTS.md) |
 | How the two hubs are built and tested | [HUB.md](HUB.md) |
 | HUD and menus | [HUD_AND_UI.md](HUD_AND_UI.md) |

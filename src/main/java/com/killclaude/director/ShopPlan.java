@@ -5,6 +5,7 @@ import com.killclaude.items.ItemTiers;
 import com.killclaude.rooms.level.Site;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.Collections;
+import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -65,7 +66,7 @@ public record ShopPlan(Theme theme, @Nullable String aside, @Nullable UUID aside
     public static ShopPlan bySeed(Site site, long seed) {
         long mixed = HashCommon.mix(seed ^ site.id.hashCode() ^ 0x5409L);
         Theme theme = Theme.values()[(int) Math.floorMod(mixed, (long) Theme.values().length)];
-        List<Site.Goods> goods = site.goods.stream().filter(g -> g.meal() == null).toList();
+        List<Site.Goods> goods = site.goods.stream().filter(g -> Site.Trade.of(g) == Site.Trade.SHOP).toList();
         String aside = goods.isEmpty() ? null : goods.get((int) Math.floorMod(mixed >> 20, (long) goods.size())).id();
         return new ShopPlan(theme, aside, null, List.of());
     }
@@ -73,14 +74,23 @@ public record ShopPlan(Theme theme, @Nullable String aside, @Nullable UUID aside
     /**
      * What stands on one shelf. The seed's own pick is always drawn first and says which tier it is, so a theme changes neither
      * the price nor how often something good comes up.
+     *
+     * @param taken what stands on the shelves before it: nothing is on two of them
      */
-    public ItemStack stock(LootRolls.Kind kind, int grade, long seed) {
+    public ItemStack stock(LootRolls.Kind kind, int grade, long seed, Collection<ItemStack> taken) {
         ItemStack own = LootRolls.one(null, kind, grade, seed);
-        if (own.isEmpty() || theme.fits(own)) return own;
+        if (own.isEmpty() || theme.fits(own) && free(own, taken)) return own;
+        ItemStack spare = free(own, taken) ? own : null;
         for (int i = 1; i <= TRIES; i++) {
             ItemStack other = LootRolls.one(null, kind, grade, HashCommon.mix(seed + i));
-            if (!other.isEmpty() && theme.fits(other) && ItemTiers.of(other) == ItemTiers.of(own)) return other;
+            if (other.isEmpty() || ItemTiers.of(other) != ItemTiers.of(own) || !free(other, taken)) continue;
+            if (theme.fits(other)) return other;
+            if (spare == null) spare = other;
         }
-        return own;
+        return spare != null ? spare : own;
+    }
+
+    private static boolean free(ItemStack stack, Collection<ItemStack> taken) {
+        return taken.stream().noneMatch(other -> ItemStack.isSameItemSameComponents(other, stack));
     }
 }

@@ -37,7 +37,7 @@ The landmark, and the backdrop of the finale. It answers every question, so it w
 | `mountain_shrine` | The shrine in front of the mountain, one to twelve, with its curled horn |
 | `reroll_shrine` | A small round pavilion |
 | `big_chest` | A plinth on paving |
-| `shop` | Sells a passive, a weapon and an accessory for Tokens ([../../LOOT.md](../../LOOT.md)) |
+| `shop` | Sells a weapon and two passives for Tokens ([../../LOOT.md](../../LOOT.md)) |
 | `canteen` | The food stand, left of the steps up to the lake, in sight from the arch ([../../LOOT.md](../../LOOT.md)) |
 | `keeper_walk` | A ring in the paving, flush, and a bench east of it |
 | `gust_west`, `gust_east` | **Chairlifts** instead of launch pads |
@@ -62,7 +62,7 @@ goes both ways, can't miss, and shows from the shore that there is something up 
 | `lookout` | Lunch table for one. Use the lunch box | Four hearts, once for each player |
 | `fishing_spot` | A line down into the clouds. Use the cauldron | Seven catches; the seventh is 5 Tokens for everyone |
 | `spring` | *The source. It's open.* | |
-| Everywhere | **Five smiles** | 2 Tokens each for everyone, 20 more for the fifth |
+| Everywhere | **Five smiles** | 3 Tokens each for everyone, 30 more for the fifth |
 
 **The smiles are found by looking at them** for half a second, so the ones nobody can walk to count too.
 

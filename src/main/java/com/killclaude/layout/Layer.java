@@ -1,15 +1,17 @@
 package com.killclaude.layout;
 
 import com.killclaude.rooms.level.Site;
-import com.killclaude.rooms.sets.Layouts;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -19,9 +21,28 @@ import net.minecraft.network.chat.Component;
  * @param spots    the landmark spots on the map, and the branches that can stand on each (docs/ROOMS_AND_PUZZLES.md §3b)
  * @param land     builds the map
  * @param branches all of them: hidden ones, and those that stand on a spot
- * @param finals   the bosses its last fight can have
+ * @param finals   the bosses its last fight can have; none in a {@link #stage}
+ * @param mix      whether these branches, three of them, make a good run together
  */
-public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> branches, List<FinalBoss> finals) {
+public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> branches, List<FinalBoss> finals, Predicate<Collection<String>> mix) {
+    /** Any three branches go together. */
+    public Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> branches, List<FinalBoss> finals) {
+        this(id, spots, land, branches, finals, dealt -> true);
+    }
+
+    /**
+     * A part of the ending (docs/FINALE.md): one level that goes straight ahead, after the last layer. It has no branches, wools,
+     * shop or final boss, and is over when it calls {@link com.killclaude.run.Run#finishStage}.
+     */
+    public static Layer stage(String id, Supplier<Site> level) {
+        return new Layer(id, List.of(), (map, buildings) -> level.get(), List.of(), List.of());
+    }
+
+    /** Whether this is one of those. */
+    public boolean stage() {
+        return finals.isEmpty();
+    }
+
     /** @param buildings branch ids. A run finds one of them there */
     public record Spot(String id, List<String> buildings) {}
 
@@ -35,7 +56,7 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
     }
 
     public Layer {
-        if (id.contains(".") || finals.isEmpty() || spots.stream().anyMatch(spot -> spot.buildings().isEmpty())) throw new IllegalArgumentException("Not a whole layer: " + id);
+        if (id.contains(".") || finals.isEmpty() && !branches.isEmpty() || spots.stream().anyMatch(spot -> spot.buildings().isEmpty())) throw new IllegalArgumentException("Not a whole layer: " + id);
         spots = List.copyOf(spots);
         branches = List.copyOf(branches);
         finals = List.copyOf(finals);
@@ -79,7 +100,7 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
         return pick(maps(), seed ^ 0x3A9L);
     }
 
-    /** The final boss the seed picks. */
+    /** The final boss the seed picks. Not in a stage. */
     public FinalBoss finalBoss(long seed) {
         return pick(finals, seed ^ 0xF1A1L);
     }
@@ -101,19 +122,20 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
 
     /**
      * Deals branches to a map's slots: three open. A slot named after a branch always holds that one; the others take sealed
-     * ones that have no slot of their own. Where a map has a door for a branch made from a set, one is always open, with two
-     * handmade ones beside it (docs/ROOMS_AND_PUZZLES.md §3c).
+     * ones that have no slot of their own. One made from a set takes its turn like the others (docs/ROOMS_AND_PUZZLES.md §3c).
      *
      * @return slot to branch id; a slot that stays shut is missing
      */
     public Map<String, String> deal(List<String> slots, long seed) {
+        Map<String, String> out = draw(slots, seed);
+        for (int again = 1; again < 100 && !mix.test(out.values()); again++) out = draw(slots, HashCommon.mix(seed + again));
+        return out;
+    }
+
+    private Map<String, String> draw(List<String> slots, long seed) {
         Random random = new Random(seed ^ 0x3A11);
-        List<String> made = slots.stream().filter(Layouts::has).toList();
         List<String> open = new ArrayList<>(slots);
-        open.removeAll(made);
-        while (open.size() > (made.isEmpty() ? 3 : 2)) open.remove(random.nextInt(open.size()));
-        // Drawn apart, so that one set more changes nothing about the others.
-        if (!made.isEmpty()) open.add(made.get(new Random(seed ^ 0x5E75).nextInt(made.size())));
+        while (open.size() > 3) open.remove(random.nextInt(open.size()));
         List<String> pool = new ArrayList<>(sealed());
         pool.removeAll(slots);
         Collections.shuffle(pool, random);

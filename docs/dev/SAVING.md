@@ -2,8 +2,9 @@
 
 A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a). This page is for whoever adds something to a run. The code is `run/save`.
 
-**When it is written** (`run/Saving`): in a quiet main area, within a second of anything that happened and every ten seconds for the packs, and right before a door, a fight or the finale. `Run.quietNow` decides. Quitting in any other moment leaves the last save as it is.
+**When it is written** (`run/Saving`): in a quiet main area: as soon as a new run stands, within a second of anything that happened, every ten seconds for the packs, and right before a door, a fight or the finale. `Run.quietNow` decides. A fight the whole party has walked away from (80 blocks) doesn't hold it up, and starts over for whoever comes back. Quitting in any other moment leaves the last save as it is.
 **When it is gone:** when the run is won or lost, when it is given up, and when a new one starts. Practice and the playground's shortcuts are never saved (`run.counts()`).
+**Only in the same build** (**Decided** by james): a run saved by another build is dropped when the save is opened, and the menu doesn't offer Continue for it. So nothing here has to read what an older build wrote. Unlocks and hub progress have files of their own and stay ([PROFILE](PROFILE.md)).
 **The way back** (`RunManager.resume`): the hub's gate, Continue on the main menu, or "Go on" on the playground's PLAY A RUN board. A run that was put aside ends as `Outcome.LEFT`, which is neither won nor lost, and `run.id()` stays the same.
 
 **Where things are**
@@ -15,7 +16,7 @@ A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a).
 | What a player has left in a chest, and the director's notes on lids | `rooms/chest/Chests`, one save part for each level: `chest_loot.<level>`. That they opened it is a fact, `loot_chest` or `supply` |
 | What a level needs for the moment: a boss that is alive, when a button was last pressed | `live.memory()`. Never saved |
 
-**Kinds in use:** `fight` (won), `chest` (level chests), `loot_chest`, `goods`, `supply` (each with the player; a money stash without), `shrine`, `smile`, `plate`, `trace` (lunch, fishing), `progress` (hook, garden).
+**Kinds in use:** `fight` (won), `chest` (level chests), `loot_chest`, `goods`, `supply` (each with the player; a money stash without), `shrine`, `smile`, `plate`, `trace` (lunch, fishing), `progress` (hook, garden), `lost` (the lost Subagent, helped; also with the player).
 A new kind goes on this list. A game test checks that every spot has an id of its own.
 
 ## The idea
@@ -61,11 +62,23 @@ there loses nothing. The levels are built while the party is still in the arena,
 - What is drawn from `run.seed()` differs in every layer. `run.runSeed()` is the one players see.
 - `RunEvent.Over(NEXT)` is told at the crossing. If the party leaves before it, that is `Over(LEFT)`.
 
-`runRunSelfTest -Players=2` plays two layers in each run, and leaves on the way in every second one. While there is only one layer, it is the same twice.
+`runRunSelfTest -Players=2` plays two layers in each run, and leaves on the way in every second one. `-Pwhole` plays a run as the hub starts it, through all of `Layers.ROUTE` and the ending, and checks what the profile keeps.
+
+## The ending
+
+The stages after the last layer (`Layers.ENDING`, [FINALE](../FINALE.md)) are runs like a layer's, with `run.stage()` true. What differs:
+
+- **Saved only as each stage begins,** by whoever won what came before it. A run left inside a stage starts that stage again.
+- **`run.finishStage(ticks)`** ends one: `NEXT`, or `WON` after the last, which saves Claude at once and lets the party stay for so many ticks. The next stage is built while they play this one.
+- `run.layer()` stays the number of the last layer, and the difficulty's clock stands still. `run.finalBoss()` is null; `run.beaten()` names the final bosses so far, in order.
+- The dead wait for `run.reviveAll()`. They don't get up by themselves.
+- A run started in the ending (`/killclaude run ending <stage>`) is practice. Practice never saves Claude.
+
+**What a run leaves in the profile:** at each layer's end its world as beaten and its final boss as freed; branches as their wool is taken; at `WON` or `WIPED` a run played, at `WON` also a win; at `WON`, `WIPED` or `QUIT` one page in the lighthouse's log. A stage is no world: it gets no visits, wins or time.
 
 ## How it is stored
 
-One file, `killclaude_run.dat`, in the host's save folder: format, mod version, the choices (`RunChoices`: the layers of the run and which one this is, seed, map, the branches as dealt, the final boss), the parts, and one pack for each player
+One file, `killclaude_run.dat`, in the host's save folder: format, build, the choices (`RunChoices`: the layers of the run and which one this is, seed, map, the branches as dealt, the final boss), the parts, and one pack for each player
 (`PackTag`, the same `RunPack` that brings back somebody who dropped out). Written on its own thread to a new file that then
 replaces the old one, so a crash leaves a whole save. No backup is kept, because it would bring back a party that died. A file that can't be read is put aside as `.broken`.
 

@@ -2,6 +2,8 @@ package com.killclaude.rooms.level;
 
 import com.killclaude.KcIds;
 import com.killclaude.physics.KinematicMover;
+import com.killclaude.rooms.chest.ChestKind;
+import com.killclaude.rooms.chest.ChestModule;
 import com.killclaude.rooms.lift.LiftChecks;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -12,6 +14,8 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -31,12 +35,34 @@ public final class LevelChecks {
 
         for (Site.Arrival a : site.arrivals.values()) stand(out, reach, "arrival " + a.id(), BlockPos.containing(a.pos()));
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
-        for (Site.ChestSpot c : site.chestSpots) loot(out, site, reach, "chest spot " + c.id(), c.pos());
-        for (Site.Secret c : site.secrets) stands(out, site, "secret " + c.id(), c.pos());
+        for (Site.ChestSpot c : site.chestSpots) {
+            loot(out, site, reach, "chest spot " + c.id(), c.pos());
+            room(out, site, "chest spot " + c.id(), c);
+        }
+        for (Site.Secret c : site.secrets) {
+            stands(out, site, "secret " + c.id(), c.pos());
+            room(out, site, "secret " + c.id(), c.spot());
+        }
+        for (Site.Lid lid : site.lids) {
+            for (BlockPos p : lid.cells()) if (!site.volume.isFull(p.getX(), p.getY(), p.getZ())) out.add("lid " + lid.id() + " has a hole at " + p.toShortString());
+            if (lid.cells().stream().noneMatch(p -> site.volume.isOpen(p.getX(), p.getY() - 1, p.getZ()))) out.add("lid " + lid.id() + " has nothing under it");
+            for (BlockPos p : lid.cells()) if (!site.volume.isOpen(p.getX(), p.getY() + 1, p.getZ())) out.add("lid " + lid.id() + " is buried at " + p.toShortString());
+        }
         for (Site.Shrine c : site.shrines) loot(out, site, reach, "shrine " + c.id(), c.pos());
         for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());
         for (Site.Goods c : site.goods) loot(out, site, reach, "goods " + c.id(), c.pos());
         for (Site.Shrine c : site.shrines) c.spawns().forEach(s -> spawn(out, site, reach, "shrine " + c.id(), s));
+        for (Site.Lost c : site.lost) {
+            stand(out, reach, "lost one " + c.id(), c.feet());
+            loot(out, site, reach, "letterbox of " + c.id(), c.letterbox());
+            for (BlockPos p : c.round()) loot(out, site, reach, "flower of " + c.id(), p);
+        }
+        for (Site.Local c : site.locals) {
+            // Whoever keeps the shop stands behind a counter, where nobody else gets to.
+            if (c.keeper()) stands(out, site, "the locals' shopkeeper", c.pos());
+            else stand(out, reach, "local " + c.id(), c.pos());
+            if (c.to() != null) stand(out, reach, "the walk of local " + c.id(), c.to());
+        }
         site.wools.forEach((id, pos) -> touch(out, reach, "wool " + id, pos));
         for (BlockPos p : site.monument) touch(out, reach, "monument", p);
         if (site.bigChest != null) touch(out, reach, "big chest", site.bigChest);
@@ -57,8 +83,11 @@ public final class LevelChecks {
             if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
 
-        // Over the hub's void the hub itself catches people.
-        if (site.dimension == KcIds.RUN) holes(out, site, reach);
+        // Over the hub's void the hub itself catches people, and nobody builds or breaks there.
+        if (site.dimension == KcIds.RUN) {
+            loose(out, site);
+            holes(out, site, reach);
+        }
         for (Plot plot : site.plots) plot(out, site, reach, plot);
         for (Site.Door d : site.doors.values()) door(out, site, d);
         for (Site.Smile smile : site.smiles) if (!smile.seen(site, smile.from(), smile.at().subtract(smile.from()))) out.add("smile " + smile.id() + " can no longer be seen from " + smile.from());
@@ -69,6 +98,20 @@ public final class LevelChecks {
         for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
         for (Site.Chest c : site.chests) if (!safe(site, reach, c.pos())) out.add("chest " + c.id() + " is a trap");
         return out;
+    }
+
+    /** Sand and gravel with nothing under them slide away the first time something beside them changes. */
+    private static void loose(List<String> out, Site site) {
+        List<BlockPos> bad = new ArrayList<>();
+        site.volume.forEachSection((key, states) -> {
+            BlockPos corner = SectionPos.of(key).origin();
+            for (int i = 0; i < 4096; i++) {
+                if (states[i] == null || !(states[i].getBlock() instanceof FallingBlock)) continue;
+                BlockPos at = corner.offset(i & 15, i >> 8, i >> 4 & 15);
+                if (FallingBlock.isFree(site.authored(at.below()))) bad.add(at);
+            }
+        });
+        if (!bad.isEmpty()) out.add("loose " + site.authored(bad.getFirst()).getBlock() + " hangs in " + bad.size() + " places, first " + bad.getFirst().toShortString());
     }
 
     /** One step from anywhere, there is a floor under you or a pit that catches you. What moves away is no floor. */
@@ -149,6 +192,18 @@ public final class LevelChecks {
         if (site.volume.isOpen(pos.getX(), pos.getY() - 1, pos.getZ())) out.add(what + " at " + pos.toShortString() + " floats");
     }
 
+    /** The largest kind has to fit, whichever the seed puts there. */
+    private static void room(List<String> out, Site site, String what, Site.ChestSpot spot) {
+        for (ChestKind kind : List.of(ChestKind.LARGE, ChestKind.GOLDEN)) {
+            for (BlockPos by : ChestModule.PART.get().around(kind, spot.facing()).keySet()) {
+                BlockPos p = spot.pos().offset(by);
+                if (site.volume.isAir(p.getX(), p.getY(), p.getZ())) continue;
+                out.add(what + " at " + spot.pos().toShortString() + " facing " + spot.facing() + " has no room for a big one, " + site.authored(p).getBlock() + " " + by.toShortString());
+                return;
+            }
+        }
+    }
+
     private static boolean safe(Site site, Reachable reach, BlockPos pos) {
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, -2, -2), pos.offset(2, 2, 2))) if (reach.reached(p) && !site.traps.contains(p.asLong())) return true;
         return false;
@@ -159,8 +214,8 @@ public final class LevelChecks {
      * an expert is fine, a whole branch skipped is not. It ignores the runway the speed needs, so it says too much, never too little.
      */
     public static List<String> skips(Site site) {
-                Site.Arrival in = site.arrivals.get("in");
-        if (in == null) return List.of();
+        Site.Arrival in = site.arrivals.get("in");
+        if (in == null || site.routes.isEmpty() && site.hooks.isEmpty() && site.chests.isEmpty() && site.wools.isEmpty()) return List.of();
         BlockPos start = BlockPos.containing(in.pos());
         Reachable slow = new Reachable(site, Reachable.EVERYONE, false).flood(start), fast = new Reachable(site, Reachable.FASTEST, false).flood(start);
         List<String> out = new ArrayList<>();
@@ -265,11 +320,12 @@ public final class LevelChecks {
         middle = middle.scale(1.0 / cells.size());
         for (double t = 0; t < 60; t += 0.1) {
             Vec3 offset = path.offset(t);
-            double sin = Math.sin(path.yaw(t)), cos = Math.cos(path.yaw(t));
+            double sin = Math.sin(path.yaw(t)), cos = Math.cos(path.yaw(t)), dip = Math.sin(-path.pitch(t)), flat = Math.cos(path.pitch(t));
             for (BlockPos cell : cells) {
                 for (int corner = 0; corner < 8; corner++) {
-                    double x = cell.getX() + ((corner & 1) == 0 ? 0.05 : 0.95) - middle.x, z = cell.getZ() + ((corner & 2) == 0 ? 0.05 : 0.95) - middle.z;
-                    BlockPos at = BlockPos.containing(middle.x + offset.x + x * cos + z * sin, cell.getY() + ((corner & 4) == 0 ? 0.05 : 0.95) + offset.y,
+                    double x = cell.getX() + ((corner & 1) == 0 ? 0.05 : 0.95) - middle.x, across = cell.getZ() + ((corner & 2) == 0 ? 0.05 : 0.95) - middle.z;
+                    double high = cell.getY() + ((corner & 4) == 0 ? 0.05 : 0.95) - middle.y, z = high * dip + across * flat;
+                    BlockPos at = BlockPos.containing(middle.x + offset.x + x * cos + z * sin, middle.y + high * flat - across * dip + offset.y,
                             middle.z + offset.z - x * sin + z * cos);
                     if (!cells.contains(at) && !site.volume.isOpen(at.getX(), at.getY(), at.getZ()) && !hasLeft(site, body, at, t)) {
                         out.add("platform " + body.id() + " runs into " + site.volume.at(at.getX(), at.getY(), at.getZ()).getBlock() + " at " + at.toShortString() + " after " + Math.round(t) + " s");
@@ -283,6 +339,8 @@ public final class LevelChecks {
     /** What was authored there is another platform, which has moved on by now: two that follow each other round. */
     private static boolean hasLeft(Site site, Site.Body self, BlockPos at, double seconds) {
         for (Site.Body other : site.bodies.values()) {
+            // What lies loose on a platform goes with it.
+            if (other != self && other.path() == null && other.pivot() == null && within(other, at)) return true;
             if (other == self || other.path() == null || other.path().topSpin() > 0 || !within(other, at)) continue;
             return !within(other, BlockPos.containing(Vec3.atCenterOf(at).subtract(other.path().offset(seconds))));
         }

@@ -1,11 +1,8 @@
 package com.killclaude.world.hub.people.client;
 
-import com.killclaude.client.SpeechBubble;
 import com.killclaude.world.hub.client.HubClient;
 import com.killclaude.world.hub.people.People;
 import com.killclaude.world.hub.people.ResidentEntity;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -20,9 +17,11 @@ public final class PeopleClient {
         Letters.init();
     }
 
-    private static final class Renderer extends HubClient.Person<ResidentEntity> {
+    private static final class Renderer extends HubClient.Talker<ResidentEntity> {
         Renderer(EntityRendererProvider.Context ctx) {
             super(ctx);
+            addLayer(new Beard(this));
+            addLayer(new Hats(this));
         }
 
         @Override
@@ -31,18 +30,14 @@ public final class PeopleClient {
             return HubClient.skin(entity.isInvisible() ? "host" : entity.skin());
         }
 
-        /** The bubble takes the name tag's place while they talk. */
         @Override
-        protected boolean shouldShowName(ResidentEntity entity) {
-            return entity.says().getString().isEmpty() && (entity.isInvisible() || super.shouldShowName(entity)) && entityRenderDispatcher.distanceToSqr(entity) < 16 * 16;
+        protected double hat(ResidentEntity entity) {
+            return Hats.height(entity);
         }
 
         @Override
-        public void render(ResidentEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-            super.render(entity, yaw, partialTick, pose, buffers, light);
-            double top = entity.getBbHeight() - (entity.sits() ? HubClient.SEAT : 0);
-            // A haiku comes in three rows.
-            SpeechBubble.draw(entity, top, entity.says().getString().replace(" / ", "\n"), entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+        protected boolean alwaysNamed(ResidentEntity entity) {
+            return entity.isInvisible();
         }
     }
 }

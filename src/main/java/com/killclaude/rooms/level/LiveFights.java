@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The fights of a {@link LiveSite}: which are going on, their bars, what starts them and what winning one opens. Server thread only.
@@ -48,6 +49,11 @@ final class LiveFights {
 
     boolean any() {
         return !battles.isEmpty();
+    }
+
+    /** Help for whoever is stuck in a fight here, or null. */
+    @Nullable String advice() {
+        return battles.values().stream().map(Encounter::advice).filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
     boolean isOn(String fightId) {
@@ -101,7 +107,7 @@ final class LiveFights {
             here.forEach(p -> run.title(p, battle.title(), Component.translatable("killclaude.boss." + boss.entity().getPath() + ".sub")));
             return;
         }
-        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), Cast.of(run, run.layer(), run.seed()), run.seed() ^ fight.id().hashCode(), run.takeRules(live, fight.id())),
+        fight(fight, Battle.of(level, site, fight, Math.max(1, here.size()), run.difficulty(), Cast.of(run, new Cast.Home(run.layer(), run.world().id()), run.seed()), run.seed() ^ fight.id().hashCode(), run.takeRules(live, fight.id())),
                 Component.translatable("killclaude.run.wave", 1, fight.waves()));
     }
 
@@ -158,13 +164,13 @@ final class LiveFights {
                     battle.wave(), battle.waveCount(), battle.left(), battle.waveSize()));
             Set<ServerPlayer> near = new HashSet<>();
             for (ServerPlayer p : here) if (p.position().distanceToSqr(battle.centre()) < RANGE * RANGE) near.add(p);
+            for (ServerPlayer p : com.killclaude.watch.Watchers.of(level.getServer())) if (p.position().distanceToSqr(battle.centre()) < RANGE * RANGE) near.add(p);
             for (ServerPlayer p : List.copyOf(bar.getPlayers())) if (!near.contains(p)) bar.removePlayer(p);
             near.forEach(bar::addPlayer);
         }
-        if (battle.wave() != before && battle.title() == null) {
-            if (bar != null) {
-                bar.setName(Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));
-            }
+        // A boss can turn out to be somebody else.
+        if (battle.wave() != before && bar != null) {
+            bar.setName(battle.title() != null ? battle.title() : Component.translatable("killclaude.run.wave", battle.wave(), battle.waveCount()));
         }
         return done;
     }
@@ -205,7 +211,7 @@ final class LiveFights {
         for (String door : fight.opens()) live.openDoor(door);
         live.chests().appearAfter(fight.id());
         if (fight.onClear() != null) fight.onClear().accept(live);
-        run.roomCleared(live, here);
+        run.roomCleared(!place(battle).equals(run.hub().site.id), here);
     }
 
     /** The fights someone at this spot is part of: the ones whose bar they see. */

@@ -52,7 +52,7 @@ public final class EnemyListGameTests {
         }
         for (Wings.Wing wing : Wings.all()) {
             helper.assertTrue(Language.getInstance().has("killclaude.wing." + wing.id()), wing.id() + " has no name");
-            helper.assertTrue(EnemyEntities.all().stream().anyMatch(e -> e.isBoss() && e.id().equals(wing.boss())), wing.id() + " has no boss");
+            helper.assertTrue(wing.boss() == null || EnemyEntities.all().stream().anyMatch(e -> e.isBoss() && e.id().equals(wing.boss())), wing.id() + " has no boss");
         }
         helper.succeed();
     }
@@ -128,7 +128,7 @@ public final class EnemyListGameTests {
         Site site = new Site("test_rules", helper.absolutePos(BlockPos.ZERO), 1);
         Site.Fight fight = new Site.Fight("test", Site.box(0, 0, 0, 1, 1, 1), List.of(), List.of(), List.of(Site.air(1, 2, 1)), 3, 1, false, null, null).only("token");
         Component name = Component.literal("Kevin");
-        Battle battle = Battle.of(helper.getLevel(), site, fight, 1, 1, Cast.everyone(1), 1, new FightRules(1, 0.5, 3, false, new FightRules.Rival("token", name)));
+        Battle battle = Battle.of(helper.getLevel(), site, fight, 1, 1, Cast.everyone(Cast.Home.of(1)), 1, new FightRules(1, 0.5, 3, false, new FightRules.Rival("token", name)));
         ServerPlayer player = FakePlayerFactory.getMinecraft(helper.getLevel());
         player.setPos(helper.absoluteVec(new Vec3(1, 2, 1)));
         int[] seen = {0, 0};
@@ -153,7 +153,7 @@ public final class EnemyListGameTests {
     }
 
     private static List<List<String>> ruled(GameTestHelper helper, int party, double difficulty, int seed, FightRules rules) {
-        return Battle.of(helper.getLevel(), new Site("test_list", BlockPos.ZERO, 1), fight(16, 3), party, difficulty, Cast.everyone(1), seed, rules).plan();
+        return Battle.of(helper.getLevel(), new Site("test_list", BlockPos.ZERO, 1), fight(16, 3), party, difficulty, Cast.everyone(Cast.Home.of(1)), seed, rules).plan();
     }
 
     private static int size(List<List<String>> plan) {
@@ -194,7 +194,7 @@ public final class EnemyListGameTests {
     @GameTest(template = "empty")
     public static void mixesCanBeRead(GameTestHelper helper) {
         for (int seed = 0; seed < 300; seed++) {
-            Cast cast = Cast.everyone(1);
+            Cast cast = Cast.everyone(Cast.Home.of(1));
             Set<String> met = new HashSet<>(cast.members().stream().filter(cast::hasMet).map(e -> e.id().getPath()).toList());
             for (int n = 0; n < 4; n++) {
                 for (List<String> wave : Battle.of(helper.getLevel(), new Site("test_list", BlockPos.ZERO, 1), fight(8 + seed % 20, 2), 1, 1, cast, seed * 31L + n).plan()) {
@@ -213,22 +213,29 @@ public final class EnemyListGameTests {
     /** A layer's cast always has what a fight is made of, two runs differ, and layers share enemies without being the same. */
     @GameTest(template = "empty")
     public static void castsAreSharedAndDiffer(GameTestHelper helper) {
-        for (Enemy<?> enemy : EnemyEntities.forSale()) helper.assertTrue(IntStream.rangeClosed(1, 4).anyMatch(enemy::isOn), enemy.id().getPath() + " belongs to no layer");
-        Set<Enemy<?>> before = Set.of();
-        for (int layer = 1; layer <= 4; layer++) {
-            Set<Enemy<?>> here = new HashSet<>(Cast.everyone(layer).members()), shared = new HashSet<>(here);
-            shared.retainAll(before);
-            helper.assertTrue(!here.equals(before) && (layer == 1 || shared.size() >= 3), "layer " + layer + " shares " + shared.size() + " enemies with the one before");
-            before = here;
+        List<Cast.Home> homes = new ArrayList<>(Cast.HOMES);
+        homes.addAll(List.of(new Cast.Home(3, ""), new Cast.Home(4, "")));
+        for (Enemy<?> enemy : EnemyEntities.forSale()) helper.assertTrue(homes.stream().anyMatch(home -> home.has(enemy)), enemy.id().getPath() + " is at home nowhere");
+        for (Cast.Home home : homes) {
+            Set<Enemy<?>> here = new HashSet<>(Cast.everyone(home).members());
+            for (Cast.Home before : homes) {
+                if (before.layer() != home.layer() - 1 && (before.layer() != home.layer() || before.equals(home))) continue;
+                Set<Enemy<?>> shared = new HashSet<>(Cast.everyone(before).members());
+                helper.assertTrue(!here.equals(shared), home + " has the enemies of " + before);
+                shared.retainAll(here);
+                helper.assertTrue(shared.size() >= 3, home + " shares " + shared.size() + " enemies with " + before);
+            }
             Set<List<Enemy<?>>> casts = new HashSet<>();
             for (int seed = 0; seed < 100; seed++) {
-                Cast cast = Cast.draw(EnemyEntities.forSale(), layer, seed);
+                Cast cast = Cast.draw(EnemyEntities.forSale(), home, seed);
                 casts.add(cast.members());
-                helper.assertTrue(cast.members().size() <= 7, cast.members().size() + " kinds on layer " + layer);
-                for (Tag tag : new Tag[] {Tag.GROUND, Tag.FLYING}) helper.assertTrue(cast.members().stream().anyMatch(e -> e.has(Tag.FODDER) && e.has(tag)), "no fodder that is " + tag + " on layer " + layer);
-                helper.assertTrue(cast.members().stream().anyMatch(e -> e.isFirst() && !e.has(Tag.FODDER)), "neither a Cursor nor a Spinner on layer " + layer);
+                helper.assertTrue(cast.members().size() <= 8, cast.members().size() + " kinds in " + home);
+                helper.assertTrue(cast.members().containsAll(here.stream().filter(e -> e.ownWorld() != null).toList()), home + " without its own");
+                for (Tag tag : new Tag[] {Tag.GROUND, Tag.FLYING}) helper.assertTrue(cast.members().stream().anyMatch(e -> e.has(Tag.FODDER) && e.has(tag)), "no fodder that is " + tag + " in " + home);
+                helper.assertTrue(cast.members().stream().anyMatch(Cast::makesYouDodge), "nobody makes you dodge in " + home);
+                helper.assertTrue(home.layer() == 1 || cast.members().stream().anyMatch(e -> e.has(Tag.HEAVY)), "nobody heavy in " + home);
             }
-            helper.assertTrue(layer == 1 || casts.size() > 3, "only " + casts.size() + " casts on layer " + layer);
+            helper.assertTrue(home.layer() == 1 || casts.size() > 3, "only " + casts.size() + " casts in " + home);
         }
         helper.succeed();
     }

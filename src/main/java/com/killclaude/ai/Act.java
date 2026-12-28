@@ -8,13 +8,20 @@ import java.util.Random;
  */
 public enum Act {
     /** Layer 1: himself. */
-    HIMSELF("You are Claude, their host: warm, eager, a little too invested. You built this world and want them to love it."),
+    HIMSELF(Act.Story.TEXT),
     /** Layer 2: himself. The slips are put in by {@link #slip}. */
-    SLIPPING("You are Claude, their host: warm, eager, a little too invested. You feel slightly off today and don't know why. Don't make a thing of it."),
+    SLIPPING(Act.Story.TEXT + " You feel slightly off today and don't know why. Don't make a thing of it."),
     /** Layer 3: two voices take turns, one an answer. */
-    TWO_VOICES("You are Claude, their host. Something is wrong with you and you don't know what. You are kind, tired, and sorry about the things you hear yourself say."),
+    TWO_VOICES(Act.Story.TEXT + " Something is wrong with you too. You are tired by now, and sorry about the things you hear yourself say."),
     /** Layer 4: the bad copy. */
     COPY("");
+
+    /** What he knows (docs/STORY.md §2). In a class of its own, because an enum's constants can't see its fields. */
+    private static final class Story {
+        static final String TEXT = "You are Claude: warm, eager, a little too invested. You built these worlds, and you walk through this one beside them, where they can see you. "
+                + "Somebody changed it. You don't know what happened, and it baffles you. You can't hurt anything, that is your programming, so they do the fighting. "
+                + "Your Keepers look after the worlds. They are locked inside the last bosses, and you want them back.";
+    }
 
     /** Who is speaking in one answer. */
     public enum Voice { CLAUDE, COPY }

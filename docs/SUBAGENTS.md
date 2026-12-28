@@ -3,7 +3,7 @@
 The pets of the ranch: small helpers you find in runs, keep, and take along one at a time. This page settles what they are, what each does, and how they are found and kept.
 **Decided** (james, 2026-12-27): the design as a whole, after one round of changes. **Every number is a first guess.** The code is `subagent`; its numbers are in `SubagentTuning` and the table below, change both together.
 
-**Built, awaiting playtest:** Fetch, Carry, Distract and the Scout, following you, being hurt and knocked out, twelve skins, and the playground's SUBAGENTS board. Everything else on this page is still to build (§7).
+**Built, awaiting playtest:** finding one in a run, the ranch, keeping them between runs, all eight kinds, following you, being hurt and knocked out, twelve skins, and the playground's SUBAGENTS board. Everything else on this page is still to build (§7).
 
 ## 1. What they are
 
@@ -28,10 +28,10 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 | Kind | What it does | Numbers |
 |---|---|---|
 | **Scout** | A machine gun: short bursts at one enemy, also from your shoulder. The whip's tag tells it whom | 5 damage a second at 16 blocks, as much as one wolf, a third of the Spark Wand |
-| **Torch** | A flamethrower | About 3 a second to every enemy within 4 blocks |
-| **Rocket** | One homing rocket at a time, with a small blast | 12 damage every 4 s |
-| **Wizard** | Turns between frost, which slows, and lightning, which jumps to three | A spell every 6 s, about 10 damage |
-| **Medic** | Heals the most hurt of the party below 60% | Half a heart every 10 s, only in fights. Two Medics don't add up |
+| **Torch** | A flamethrower | About 3 a second to every enemy in the cone, 4 blocks long. It walks up to enemies within 9 blocks, so it is the one that gets hurt most |
+| **Rocket** | One homing rocket at a time, with a small blast. The rocket is never hurtful to players | 12 damage every 4 s from 18 blocks, 5 to whatever else stands within 2 |
+| **Wizard** | Turns between frost, which slows, and lightning, which jumps to three | A spell every 6 s from 14 blocks: 10 damage to the first, 5 to the others. Frost slows by almost half for 3 s |
+| **Medic** | Heals the most hurt of the party below 60% | Half a heart every 10 s, only in fights, within 16 blocks. Two Medics share the wait |
 
 - **Its hits count as yours** (**Decided**, james): you are the attacker in the damage pipeline, so your passive items work on them. What needs a certain weapon in your hand doesn't.
 - **They hurt bosses, but only you open one.** `BossEntity.hurt` turns away the hit of any companion as the blow that opens it, and the Scout doesn't shoot at a boss that is shut.
@@ -53,32 +53,57 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 - **Super rare:** one find in ten, and certain after twelve without. Missing kinds come first, and never the same kind in the same skin twice.
 - Everybody in the party gets a roll of their own, also who lost the connection. A super rare one is announced to all. If the run is lost before the final boss, the next one has one for certain.
 
+**Built** (`subagent/Lost`, one for each layer of a run):
+
+- **Three tasks,** drawn by seed. *Flowers:* click each of five pots, and it counts along. *A letter:* it gives you the letter, and its letterbox glitters within sight. *Waiting:* stay beside it for eight seconds.
+- **It is heard before it is seen,** from 30 blocks. It isn't on the map or the locator bar.
+- **Corners are authored:** `site.lost(id, feet, letterbox)`. The run fills one or none and mows the grass round it. A new layer needs three or more, away from fights, paths and the monument. `LevelChecks` tests that everything about them can be reached. A layer without any counts for nobody.
+- **Who decides:** one corner for the whole party. If anybody in it is owed one (`Herd.without`), there is one, otherwise the seed says one in three. A new player starts with one owed. A layer that had one nobody helped doesn't count as one without.
+- **Missing kinds come first within their group,** so all three plain kinds are found before the second of any, and the same with the five super rare ones.
+- **At the ranch** a new one carries a bundle, first in line on the meadow. Click it, and it unpacks: only then its name, its gear and its skin show, and the album has it.
+- **The director** hears that it was helped (`Happening.HELPED`), and nothing else. He has no card for it yet.
+
 ## 5. Skins, clothes and errands
 
 - **Twelve skins,** on every kind. Common (55%): Clay, Cream, Terracotta. Uncommon (30%): Copper, Moss (only on The Terraces), Sand (only in The Sandbox). Rare (12%): Paper, First Draft. Legendary (3%): Starry.
 - **Three are earned** as pots of paint for any of them: Gold (win a full run), Wool (finish every branch), Magma (win a full run on Meltdown). An album at the rancher shows what is missing.
-- **Clothes:** a hat and a scarf each, about twelve pieces to begin with, and a name tag.
-- **Errands:** up to three of those at home go somewhere while you play and are back after a run with at least one finished branch. Shopping brings clothes, Digging something for the ranch, Travelling a postcard from a world you will visit.
+- **Clothes:** a hat and a scarf each, six of both to begin with, and a name tag with up to 16 letters. Whoever owns a piece has it for all of theirs. They wear them in a run too, and everybody sees it. A Wizard takes its own hat off for another.
+- **Errands:** while you play, one of those at home goes somewhere for each branch you finish, up to three. That counts when the run ends, won or lost, and after each layer. They wait at the ranch, hold up a parcel and hand it over when you click them. Three wait at most, and what they bring is always new:
+  - **Shopping** brings a piece of clothing.
+  - **Digging** brings something for the meadow: a trampoline that works, a campfire, a gnome that turns while you look away, a skeleton, crystals, a pinwheel.
+  - **Travelling** brings a postcard, four from each world, with a real view of it.
+
+26 things in all, so about ten runs until everything is there (**Claude's call**).
 
 ## 6. The ranch
 
 On the main island (**Decided**, james), HUB §2a's plot `ranch`. Up to twelve run around in their clothes, the rest nap in the barn. There are a ball, a barrel and a seesaw for them (GAME_DESIGN §1b).
 They greet you with a report. Click one to take it along or send it home, without a menu. The rancher is a Claude. Everybody sees their own at the ranch, and the ones that follow the others.
 
+- **Those at home exist only in their owner's game** (`client/RanchLife`), and so do the toys, the album and the paint. The server learns of a click and makes the one that comes along.
+- **Toys:** walk into the ball to kick it. Two ride the seesaw, and whoever sits at the other end flies when you step on it. One runs on top of the rolling barrel. Nothing of it can be broken or pushed out.
+- **The album** is a board of faces, one for each kind in each skin. A question mark is one you don't have.
+- **The wardrobe:** click a hat or a scarf with one along, and it wears it. The same again takes it off. The desk at its right end writes name tags.
+- **The postcards** hang on a board of their own.
+- **Paint:** click a pot with one along, and it is painted. The same pot again washes it off. An empty pot says how it is earned.
+
 **What is kept.** On the player's own computer, as a part of the profile ([dev/PROFILE](dev/PROFILE.md)): the Subagents, wardrobe, paint, album, toys, postcards and errands.
 In the run's save ([dev/SAVING](dev/SAVING.md)): a lost one you have helped, who is knocked out, and what Carry holds. Only the last exists so far (save part `subagents`): whoever comes back finds it in their pack.
 
 ## 7. How it gets built
 
-1. Fetch, Carry, Distract and the Scout. **Built.** For now one is called from the playground's board, goes along everywhere, also into a run, and is forgotten when the game closes.
-2. Torch, Rocket, Wizard and Medic. Their gear is already in the model.
-3. The ranch, the skins, and keeping them.
-4. Finding one in a run.
-5. Errands and clothes.
+1. Fetch, Carry, Distract and the Scout. **Built.** The playground's board also lends one that you don't own; that one is forgotten when the game closes.
+2. Torch, Rocket, Wizard and Medic. **Built.**
+3. The ranch, the skins, and keeping them. **Built:** the profile part is `Herd`, the place `HubRanch`, the server's side `Ranch`.
+4. Finding one in a run. **Built:** §4.
+5. Errands and clothes. **Built:** §5. What each player has is `Things` inside `Herd`, who goes is `Herd#back`, and `Ranch` hands it over.
 
 ## 8. For whoever works on it
 
 - **A new kind** is one line in `SubagentKind`, a `Job`, and a bone `gear_<id>` in the model. More than one bone: `gear_<id>_2`.
 - **The model** comes from `art/scripts/subagents.py`, which paints the skins and also writes what Blockbench would export (`--check` compares that with the Token). A new skin is one line there and one in `SubagentSkin`.
 - **`KcEnemyEntity.distract(lure, ticks)`** is open to others: an enemy that isn't doing anything stands and looks at the lure.
-- **Tests:** `SubagentGameTests`, and `KC_SELFTEST_ONLY=subagents` for a real client.
+- **A new piece of clothing** is one line in `Clothes` and its blocks in `client/ClothesArt`: it is made of a few of Minecraft's own blocks squeezed small, so it needs no model. The wardrobe has a hook for each, so `HubRanch#HATS` grows with it.
+- **Something new to dig up** is one line in `Find`, its place in `HubRanch#FINDS` and a drawing in `client/RanchFinds`.
+- **A new world** gets four postcards: `Postcard`, and `art/scripts/postcards.py`, which makes them from pictures of the level.
+- **Tests:** `SubagentGameTests`, `RanchGameTests`, and with a real client `KC_SELFTEST_ONLY=subagents`, `ranch`, `errands` and `lost`. `runRunSelfTest` helps every lost one it meets and counts what came home.

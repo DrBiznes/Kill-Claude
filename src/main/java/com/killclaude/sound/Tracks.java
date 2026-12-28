@@ -46,6 +46,10 @@ public final class Tracks {
     private static final Track OTHERSIDE = track("otherside", "raine", 196, 0x3C8FA8), PIGSTEP = track("pigstep", "raine", 149, 0xC9302C), CREATOR = track("creator", "raine", 177, 0xC77A3F);
     private static final Track PRECIPICE = track("precipice", "cherof", 300, 0x55A39A), RELIC = track("relic", "cherof", 219, 0x4FA3C7);
 
+    private static final Track CRESCENT_DUNES = track("crescent_dunes", "cherof", 249, 0xE3C07A), ECHO_IN_THE_WIND = track("echo_in_the_wind", "cherof", 297, 0xD98A5B),
+            A_FAMILIAR_ROOM = track("a_familiar_room", "cherof", 242, 0xB98A6A), BROMELIAD = track("bromeliad", "cherof", 313, 0xD0566E);
+    private static final Track MUSIC_BOX = track("creator_music_box", "raine", 74, 0xE7B7C8);
+
     /** A choice for a moment: one song, or a few that take turns. */
     public record Choice(List<Track> songs) {
         static Choice of(Track... songs) {
@@ -91,16 +95,18 @@ public final class Tracks {
      * @param map    the id of its main area
      * @param calm   takes turns while you explore
      * @param bosses by branch
+     * @param open   whether runs go there. Until then the jukebox doesn't show its records, because nobody could unlock them
      */
-    public record World(String map, Moment calm, Map<String, Moment> bosses, Moment finale) {}
+    public record World(String map, Moment calm, Map<String, Moment> bosses, Moment finale, boolean open) {}
 
     /** There from the start. */
     public static final List<Track> MENU = List.of(WARD, WAIT, TASWELL);
     public static final Moment HUB = Moment.of("hub", "The hub", Choice.of(SWEDEN, MICE_ON_VENUS, WET_HANDS, HAGGSTROM));
+    public static final Moment CREDITS = Moment.of("credits", "The credits", Choice.of(WAIT));
     public static final Moment PLAYGROUND = Moment.of("playground", "Playground", Choice.of(ARIA_MATH));
 
     public static final List<World> WORLDS = List.of(new World("terraces",
-            Moment.of("terraces", "Exploring", Choice.of(FLOATING_DREAM, COMFORTING_MEMORIES, AN_ORDINARY_DAY, KOMOREBI),
+            Moment.of("terraces", "The Terraces", Choice.of(FLOATING_DREAM, COMFORTING_MEMORIES, AN_ORDINARY_DAY, KOMOREBI),
                     Choice.of(STAND_TALL, LEFT_TO_BLOOM, ONE_MORE_DAY, WENDING), Choice.of(MINECRAFT, SUBWOOFER_LULLABY, LIVING_MICE)),
             bosses(Moment.boss("moving_parts", "Stationmaster", BLOCKS, MALL, CHIRP),
                     Moment.boss("containment", "Hall Monitor", CHIRP, MELLOHI, STRAD),
@@ -109,7 +115,17 @@ public final class Tracks {
                     Moment.boss("drop_tower", "High Striker", MALL, CAT, PIGSTEP),
                     Moment.boss("greenhouse", "Gardener", CAT, MELLOHI, FAR),
                     Moment.boss("firework_shed", "Firework bosses", STRAD, PIGSTEP, MALL)),
-            Moment.boss("tutorial", "The Tutorial", CREATOR, PRECIPICE, PIGSTEP)));
+            Moment.boss("tutorial", "The Tutorial", CREATOR, PRECIPICE, PIGSTEP), true),
+            // Its branches and bosses aren't built yet, so their ids and labels are the brief's names (docs/layers/sandbox §4).
+            new World("sandbox", Moment.of("sandbox", "The Sandbox", Choice.of(CRESCENT_DUNES, ECHO_IN_THE_WIND, A_FAMILIAR_ROOM, BROMELIAD),
+                    Choice.of(STAND_TALL, LEFT_TO_BLOOM, ONE_MORE_DAY, WENDING)),
+                    bosses(Moment.boss("hourglass", "The Hourglass", FAR, STAL),
+                            Moment.boss("toy_boat", "The Toy Boat", MELLOHI, MALL),
+                            Moment.boss("high_noon", "High Noon", RELIC, BLOCKS),
+                            Moment.boss("toy_chest", "The Toy Chest", MUSIC_BOX, CAT),
+                            Moment.boss("garbage_collection", "Garbage Collection", STRAD, CHIRP),
+                            Moment.boss("pull_request", "Pull Request", PIGSTEP, OTHERSIDE)),
+                    Moment.boss("sandbox_finale", "Sandbox finale", PRECIPICE, CREATOR), false));
 
     private static Map<String, Moment> bosses(Moment... all) {
         Map<String, Moment> out = new LinkedHashMap<>();
@@ -173,6 +189,7 @@ public final class Tracks {
         for (Track track : MENU) add(out, had, track, Needs.NOTHING, "");
         for (Track track : HUB.songs()) add(out, had, track, Needs.NOTHING, "");
         for (World world : WORLDS) {
+            if (!world.open()) continue;
             for (Track track : world.calm().songs()) add(out, had, track, Needs.VISIT, world.map());
             world.bosses().forEach((branch, boss) -> {
                 if (Wings.exists(branch)) add(out, had, boss.first(), Needs.BRANCH, branch);

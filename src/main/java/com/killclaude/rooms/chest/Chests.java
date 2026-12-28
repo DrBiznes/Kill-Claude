@@ -37,8 +37,12 @@ import org.jetbrains.annotations.Nullable;
  * an entity, so nothing can be left behind, seen or taken by somebody else. Server thread only.
  */
 public final class Chests implements SavePart {
-    /** @param id of its own among these chests, authored, never a position. @param pos in the world */
-    public record Spot(String id, ChestKind kind, BlockPos pos, Direction facing) {}
+    /**
+     * @param id     of its own among these chests, authored, never a position
+     * @param pos    in the world
+     * @param shines whether a shaft of light shows it from far off until it is opened. Not the hidden ones
+     */
+    public record Spot(String id, ChestKind kind, BlockPos pos, Direction facing, boolean shines) {}
 
     /** Whose chests these are: a level of a run, or the playground. */
     public interface Host {
@@ -54,6 +58,9 @@ public final class Chests implements SavePart {
         boolean had(Spot spot, UUID player);
 
         void setHad(Spot spot, ServerPlayer player);
+
+        /** What this one costs each player, in Tokens. */
+        int price(Spot spot);
 
         /** Takes the price. @return why it stays shut, or null */
         @Nullable Component pay(ServerPlayer player, Spot spot);
@@ -254,7 +261,7 @@ public final class Chests implements SavePart {
         if (best < Tier.LEGENDARY.ordinal() || spot.kind().chooseOne()) return;
         ItemStack find = box.entries.get(box.entries.size() - 1).one.copy();
         // Not before they have seen it themselves.
-        later.add(new Later(ticks + spot.kind().reveal + 30, () -> legendary(player, find)));
+        later.add(new Later(ticks + spot.kind().reveal + 38, () -> legendary(player, find)));
     }
 
     private void legendary(ServerPlayer player, ItemStack find) {
@@ -267,7 +274,7 @@ public final class Chests implements SavePart {
     }
 
     void asFriend(ServerPlayer friend, Spot spot, int tier) {
-        KcNetwork.sendToPlayer(friend, new ChestPayload(spot.pos(), ChestPayload.What.FRIEND, false, tier, List.of(), null));
+        KcNetwork.sendToPlayer(friend, new ChestPayload(spot.pos(), ChestPayload.What.FRIEND, false, tier, List.of(), null, host.price(spot), spot.shines()));
     }
 
     private static int best(Box box) {
@@ -343,7 +350,7 @@ public final class Chests implements SavePart {
     private void tell(ServerPlayer player, Spot spot, ChestPayload.What what) {
         Box box = box(spot, player.getUUID());
         List<ChestPayload.Item> items = box == null ? List.of() : box.entries.stream().map(e -> new ChestPayload.Item(e.id, e.one, e.count)).toList();
-        KcNetwork.sendToPlayer(player, new ChestPayload(spot.pos(), what, host.had(spot, player.getUUID()), box == null ? -1 : best(box), items, box == null ? null : box.note));
+        KcNetwork.sendToPlayer(player, new ChestPayload(spot.pos(), what, host.had(spot, player.getUUID()), box == null ? -1 : best(box), items, box == null ? null : box.note, host.price(spot), spot.shines()));
     }
 
     /** As if this player had never touched any of them. The host has to forget it too. */

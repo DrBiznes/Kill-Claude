@@ -90,6 +90,9 @@ public sealed interface RunEvent {
     /** @param count how many are on the monument now */
     record WoolPlaced(String branch, int count, UUID player) implements RunEvent {}
 
+    /** Somebody helped the lost Subagent. @param spot its id in the level */
+    record Helped(UUID player, String spot) implements RunEvent {}
+
     /** The last fight was made harder. @param times how often so far */
     record MountainRaised(int times) implements RunEvent {}
 

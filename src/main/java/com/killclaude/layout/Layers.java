@@ -1,20 +1,51 @@
 package com.killclaude.layout;
 
+import com.killclaude.rooms.content.cache.CacheLayer;
+import com.killclaude.rooms.content.cold_storage.ColdStorageLayer;
 import com.killclaude.rooms.content.onboarding.Onboarding;
+import com.killclaude.rooms.content.sandbox.SandboxLayer;
+import it.unimi.dsi.fastutil.HashCommon;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
+import java.util.stream.Stream;
 import org.jetbrains.annotations.Nullable;
 
 /** Every layer of the game, and the ones a run crosses. */
 public final class Layers {
     private Layers() {}
 
-    public static final List<Layer> ALL = List.of(Onboarding.LAYER);
+    public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER, ColdStorageLayer.LAYER, CacheLayer.LAYER);
 
-    /** Where a run goes, in this order. A layer that isn't ready to be played is only in {@link #ALL}, and the playground starts it. */
-    public static final List<String> ROUTE = List.of(Onboarding.LAYER.id());
+    /**
+     * Where a run goes: for each of its layers the worlds it can be, and the seed picks one. A world that isn't ready to be played is
+     * only in {@link #ALL}, and the playground starts it.
+     */
+    public static final List<List<String>> ROUTE = List.of(
+            List.of(Onboarding.LAYER.id()),
+            List.of(SandboxLayer.LAYER.id()),
+            List.of(ColdStorageLayer.LAYER.id(), CacheLayer.LAYER.id()));
 
+    /**
+     * What comes after the last layer, in this order (docs/FINALE.md): long_way, then last_town. Each is a {@link Layer#stage}.
+     */
+    public static final List<Layer> ENDING = List.of(com.killclaude.ending.road.LongWay.STAGE, com.killclaude.ending.boss.LastTown.LAYER);
+
+    /** The layers and stages this seed's run crosses, by id. */
+    public static List<String> route(long seed) {
+        return Stream.concat(draw(ROUTE, seed).stream(), ENDING.stream().map(Layer::id)).toList();
+    }
+
+    /** One world for each layer. The pick for a layer stays the same when another layer gets more worlds. */
+    public static List<String> draw(List<List<String>> worlds, long seed) {
+        List<String> out = new ArrayList<>();
+        for (List<String> layer : worlds) out.add(layer.get(new Random(HashCommon.mix(seed ^ 0x40B7EL + out.size())).nextInt(layer.size())));
+        return out;
+    }
+
+    /** A layer or a stage of the ending, or null. */
     public static @Nullable Layer find(String id) {
-        return ALL.stream().filter(layer -> layer.id().equals(id)).findFirst().orElse(null);
+        return Stream.concat(ALL.stream(), ENDING.stream()).filter(layer -> layer.id().equals(id)).findFirst().orElse(null);
     }
 
     public static Layer get(String id) {
@@ -28,7 +59,7 @@ public final class Layers {
         return ALL.stream().filter(layer -> layer.maps().contains(map)).findFirst().orElse(null);
     }
 
-    /** The maps of all of them. */
+    /** The maps of all of them. A stage of the ending is none. */
     public static List<String> maps() {
         return ALL.stream().flatMap(layer -> layer.maps().stream()).toList();
     }

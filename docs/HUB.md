@@ -3,8 +3,7 @@
 What the hub means in the story is in [STORY.md](STORY.md) §6. This doc is the plan of the place, who builds what, and how it works in code.
 Everything here is Claude's call unless marked.
 
-**Where it stands (2026-12-27).** The new land is built, in both versions: terrain, trees, paths, water, the mine, and a flat marked space for every building. H2a's nine places stand: landing, gate, class hall, training ground, Claude's house, post office, campfire, monument and beacon. The monument shows each player the wool of the branches they have finished (dev/PROFILE); real runs don't count there yet. You can walk it from the playground (§9).
-**The game itself still uses the old, small hub** (§8) until the new one has its gate, its meeting place and its people.
+**Where it stands (2026-12-28).** It is the game's hub, in both versions, and the old one is gone. Every place in §2 is built except `spare_east` and the last three worktables. What it shows comes from real runs (§4c, dev/PROFILE): the monument, the worktables, the museum, the trophies, the log, the Keepers, the storage hall and the ranch. You can also walk it from the playground (§9).
 
 ## 1. What it is
 
@@ -43,15 +42,16 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `hub_monument` | **The monument** | One slot for each branch in the game (GAME_DESIGN §2.3a) | | 17, 120, 31 | 7 |
 | `class_hall` | **The class hall** | Your **starting items:** a bay and a teacher for each class | The teachers | 50, 120, 14 | 16 |
 | `range` | **The training ground** | **Trying weapons** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27): racks with every weapon you have unlocked, to borrow while you are here, and dummies close by, far off, moving and in a group | Someone who keeps score | 90, 122, -18 | 18 |
-| `storage` | **The storage hall** | **Unlocks.** Every base has one: a wall of chests with item frames. What you have not unlocked is an empty frame | The storekeeper, who has a system | 44, 120, -24 | 11 |
+| `storage` | **The storage hall** | **Unlocks,** built ([UNLOCKS.md](UNLOCKS.md) §4). Every base has one: walls of barrels with every item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27) | The storekeeper, who has a system | 44, 120, -24 | 11 |
 | `trophies` | **The trophy house** | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
 | `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered | The curator | 66, 118, 59 | 12 |
-| `ranch` | **The ranch** | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
+| `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
 | `workshop` | **The workshop** | **Options,** as levers and dials you turn. The biggest dial is the temperature, which is the **difficulty** | The tinkerer | -101, 122, -13 | 10 |
 | `lighthouse` | **The lighthouse** | **Stats.** The keeper writes a log of every run, with an epitaph for those that ended badly | The lighthouse keeper | 101, 119, 121 | 10 |
 | `beacon` | **The beacon** | The pyramid that makes everybody a little faster. It stands high, so you see its beam from everywhere | | 70, 158, -66 | 9 |
 | `spare_yard` | **The Keepers' corner** | Every Keeper you free moves in here and sets up a corner of its world (STORY §6) | The Keepers | -20, 120, -24 | 8 |
 | `table_1` to `table_7` | **The worktables** | **The miniature worlds** (§4a), to both sides of the last climb to the gate | | see `PLOTS` | 2 |
+| `claude_site` | **Claude's building site** | He builds small things here, one after the other ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). The plan holds only bare ground, also for the finale's town | Claude, now and then | -13, 120, -11 | 4 |
 | `spare_east` | *Nothing yet* | Room for an idea we haven't had | | 116, 125, -44 | 9 |
 | `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
 | `ledge` | **The ledge** | The last tube station, high on the mountain. The paper plane starts here later | | -74, 176, -91 | 7 |
@@ -97,14 +97,14 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
   played it, and when you were last there.
 - **Before you have been there** the table holds something under a sheet, with its request card, and the text says "???". **The first visit** takes the sheet off: the model, unfinished. **Beating that world** finishes it, and small parts of it start to move.
 - **You see it happen.** The sheet comes off when you next walk past and look, not while you are away. A world beaten on the first visit is uncovered first and finished two and a half seconds later.
-- **Nobody can count them.** A table only appears when it is the next one or already yours. The other places are grass. There are more worlds than places in the plan so far, and H1 adds places when they are needed.
-- **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final".
+- **Nobody can count them.** A table only appears when it is already yours or a run can take you there next. Layer 3 is one of two worlds, so both of its tables appear, covered, after the first visit to layer 2. The other places are grass. There are more worlds than places in the plan so far, and H1 adds places when they are needed.
+- **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final", Cold Storage "winter backup DO NOT THAW", The Cache "temp (safe to delete)".
 - **In the first version** the tables stand a little crooked.
-- **Built:** The Terraces and The Sandbox. The Sandbox's table is there, covered, after the first visit to The Terraces, although its world can't be played yet. Its picture is one of the model until there is a world to photograph.
+- **Built:** all four worlds of 0.1.0. A world without a model yet stays under its sheet, also after a visit.
 
 **In code,** `world/miniature`:
 
-- **A new world** is a line in `MiniWorld.ALL`, the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, a name in `miniatures.json`, and its plot in `Homestead.BUILT`.
+- **A new world** is a line at the end of `MiniWorld.ALL`, with the layer it can be, the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, a name in `miniatures.json`, and its plot in `Homestead.BUILT`.
 - **One block for each table,** in the middle of its plot, the same for everybody. Each player's own game draws what they have earned from `meta/Worlds`. Whoever has no table there yet walks through it.
 - **`Unveiled`** is a part of the profile: how much of each world a player has seen being uncovered. The server moves it on when they look (`WorldTables`).
 
@@ -113,23 +113,34 @@ The songs of the menu and the hub are there from the start. Everybody in the hub
 
 ## 4c. The places for what you keep
 
-Built (H2b), a robot has photographed them, no person has walked them. The storage hall belongs to the thread for unlocks. Each reads as what it is while it is still empty, and nothing says how much is to come. **Where the contents go in** is one constant each, and `KeepsakesGameTests` holds every one of those spots in reach.
+Built and filled. A robot has photographed them, read the log and heard a Keeper; no person has tried them. The storage hall is in [UNLOCKS.md](UNLOCKS.md) §4. Each reads as what it is while it is still empty.
 
-| Place | What it is | Goes in at | In the first version |
+| Place | What it is | What fills it | In the first version |
 |---|---|---|---|
-| **Workshop** | A shed with a saw-tooth roof of glass and copper and a cogwheel over the gate. The dials are along the back wall (`world/hub/bench`). On the crane hangs a helper, unfinished | `Bench.build` | The cogwheel lacks a tooth, one pane is pink |
-| **Museum** | Claude has seen a picture of one: columns, a gable, a glass vault. Every case is under a cloth. In the middle is a life-size chicken, five blocks at the shoulder, put together from memory | `HubMuseum.CASES`: plinth and direction, in the order they fill | The chicken has three legs, one column is upside down |
-| **Trophy house** | Round, under a steep hat of copper, two rings of shelves. One thing stands there: a dead bush, first prize for coming | `HubTrophies.SHELVES`, the lower ring first | The tip of the roof leans |
-| **Lighthouse** | White and orange. The keeper's cottage with a lectern and empty shelves, a stair of 56 half steps, and a gallery with the best view of the island | `HubLighthouse.LOG`, `BOOKS` | One stripe is thicker |
-| **Keepers' corner** | A courtyard with a roof round its edge, a table laid, cake, and the kettle on. The roof has no bays, so nobody can count for how many it is | `HubKeepers.SPOTS`. Nine fit. Clear what stands there first | One seat is a block too high |
+| **Workshop** | A shed with a saw-tooth roof of glass and copper and a cogwheel over the gate. On the crane hangs a helper, unfinished | The dials along the back wall (`world/hub/bench`) | The cogwheel lacks a tooth, one pane is pink |
+| **Museum** | Claude has seen a picture of one: columns, a gable, a glass vault. In the middle is a life-size chicken, put together from memory | **Every enemy you have met,** as a living figure under glass, in the order you met them. Look at one for its name, Claude's note and how many you beat. A free case has a cloth over it. When the hall's 20 are full, four more stand outside | The chicken has three legs, one column is upside down |
+| **Trophy house** | Round, under a steep hat of copper, two rings of shelves. A dead bush stands there from the start: first prize for coming | **Below, 16 achievements.** Not earned yet: a gray shape, and looking at it says what to do. **Above, every boss you have beaten,** back to its happy self. Nothing hints at the others | The tip of the roof leans |
+| **Lighthouse** | White and orange. The keeper's cottage, a stair of 56 half steps, and a gallery with the best view of the island | **The log.** Use the lectern: sums first, then a page for each of the last 40 runs, with what the keeper has to say about it. The shelves get a book for every run | One stripe is thicker |
+| **Keepers' corner** | A courtyard with a roof round its edge, a table laid, cake, and the kettle on. The roof has no bays, so nobody can count for how many it is | **Every Keeper you have freed,** by beating their world, between two things from home. They talk when you come near | One seat is a block too high |
 
-**Trying it:** playground, board HUB BUILDINGS.
+**Rules** (Claude's call)
 
-**Paused here** (james, 2026-12-27, to save usage). The five shells are finished and can be merged as they are. To pick it up:
+- **Everybody sees their own,** as with the monument's wool. Nothing of it is a block or an entity on the server.
+- **Everybody earns for themselves,** also in a friend's run. Practice doesn't count.
+- **An achievement is a number of deeds** (`meta/unlock/Deed`), so whoever has done enough has it at once, also for what they did before it existed. Items it could unlock stay in UNLOCKS.
+- **A run is in the log once it is over:** won, lost or given up. One that was left and can go on is not.
 
-1. Run `runHubSelfTest` once from the first start to a first win. After these buildings only the version before the win was photographed.
-2. The people: the labels `tinkerer`, `curator` and `lighthouse_keeper` are set, nobody stands there yet (H3).
-3. The contents, at the constants above, each drawn on the player's own screen as `world/hub/client/MonumentWool` does: figures (bestiary), trophies (achievements), the log (`stats`), the Keepers.
+**In code,** `world/hub/keepsakes`: `Bestiary` and `RunLog` are parts of the profile ([dev/PROFILE.md](dev/PROFILE.md)), `KeepsakeWatch` notes them during a run, `client` draws. The places are `HubMuseum.CASES`, `HubTrophies.SHELVES`, `HubLighthouse.LOG` and `BOOKS`, `HubKeepers.SPOTS`.
+
+| To add | Do |
+|---|---|
+| An enemy or a boss | Its note in `hub_keepsakes.json`, `killclaude.museum.<id>` or `killclaude.trophy.boss.<id>`. A game test asks for it |
+| An achievement | A line in `Trophies.ALL` and its two texts |
+| A world's Keeper | Its things in `KeepersCorner.THINGS` and lines `killclaude.keeper.<world>.<n>`, 60 characters at most. Without them they are still unpacking |
+
+**Trying it:** playground, board HUB BUILDINGS: *Half full*, *Fill them* and *Empty them*, all on the copy. **The robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=keepsakes`, about three minutes. `runRunSelfTest -Psave` checks that real runs are noted.
+
+**Still to come:** something for the cushion in the middle of the trophy house, which waits for the last win of all.
 
 ## 4b. Brief for the models of §4a
 
@@ -142,9 +153,11 @@ Outlines first: you see them from the path, six blocks away. No text on any of t
 | `world_sheet` | 26 × 20 × 26 | A white sheet over something, with an orange patch and a request card pinned on. You must not be able to guess the world under it | `idle` 3 s: one corner lifts a little. `reveal` 1.2 s, once: it is pulled up and away | One | Nothing |
 | `world_terraces` | 24 × 24 × 24 | Three garden terraces on a cut block of earth, the Host Tower with its smile, a waterfall over the edge | `idle` 4 s, only when finished: the water runs, a cloud goes round the tower | `unfinished`: scaffolding on the tower, one terrace is bare planks. `finished` | The tower's face, when finished |
 | `world_sandbox` | 24 × 24 × 24 | A dune and a canyon, the bucket the size of a house lying in it, a flag on a sandcastle | `idle` 4 s, only when finished: sand falls from the bucket's edge, the flag waves | `unfinished`: half the castle is pencil lines on blue paper. `finished` | Nothing |
+| `world_cold_storage` | 24 × 24 × 24 | A cut block of ice with snow on its rim. The red and black icebreaker stuck in the middle, tilted a little, the snow globe on one side and the ice hotel on the other | `idle` 4 s, only when finished: snow falls in the globe, smoke leaves the funnel | `unfinished`: the hotel is a bare frame, the globe has no glass. `finished` | Windows and lamps, when finished |
+| `world_cache` | 24 × 24 × 24 | Sandy sea floor with coral, the gold and dark oak chest as big as a house, its lid open a crack, the wreck on chains from a bit of cavern roof at the back | `idle` 4 s, only when finished: the water round the chest rises and falls a pixel, the wreck sways | `unfinished`: no lid, scaffolding under the wreck. `finished` | The gold behind the crack, when finished |
 | `hub_jukebox` | 16 × 32 × 14 | Two blocks tall, round at the top like an old bar's: oak, copper trim, a window with the record in it, a row of small record sleeves, two warm tubes at the sides | `idle` 2 s: next to nothing. `play` 2 s: the record turns, the front bounces on the beat. `change` 1 s, once: an arm lifts one record out and lays in the next | One. The record's middle is a bone of its own, so that it can take a track's colour | Both tubes and the window, only while it plays |
 
-- **Order:** `hub_jukebox` first, it is the one james asked for with its size and will see first. Then `world_table`, `world_sheet`, `world_terraces`, `world_sandbox`. The other worlds follow when their brief is settled.
+- **All seven are made.** The order was `hub_jukebox` first, it is the one james asked for with its size and will see first. Then `world_table`, `world_sheet`, `world_terraces`, `world_sandbox`. The other worlds follow when their brief is settled.
 - **The front faces north** in the file. Nothing may stand out over the size, or it reaches into the path.
 - The places are built by H7 for the worlds, and sound and music for the jukebox.
 
@@ -234,11 +247,11 @@ They are proud of their houses and live in them. **The joke is on the building o
 |---|---|---|---|
 | **H1** | **The land,** then integrator | `rooms/content/hub/Homestead`, `Cracks`, `Underground`, `rooms/style/Wilds`, this doc. Puts everything together, moves the game over (§8) | Land done. Then last |
 | **H2a** | **The places a game needs,** the training ground (`range`) with its racks and dummies among them | `landing`, `post_office`, `gate`, `class_hall`, `range`, `campfire`, `claude_house`, `hub_monument`, `beacon` | **First.** With these the game can move over |
-| **H2b** | **The places for what you keep** (§4c). Built but `storage`, which the unlocks bring | `storage`, `trophies`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Beside H2a. The shell first; what it shows comes with the unlocks |
+| **H2b** | **The places for what you keep** (§4c). Built and filled | `storage`, `trophies`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Done |
 | **H2c** | **The Old Town and the easter eggs.** Built, no person has walked it | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
 | **H4** | **The mail tubes,** later the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
-| **H5** | **The subagents** | A package of its own, `ranch`, models through the Blockbench queue | Its page to james first. Then beside weapons and enemies |
+| **H5** | **The subagents** | Package `subagent`. **Built:** the pets, the ranch, finding them in runs, errands and clothes | Its page to james first. Then beside weapons and enemies |
 | **H7** | **The miniature worlds** (§4a) | A package of its own and its script in `art/`, the `table_*` plots | When visits and time are kept between runs (dev/BIG_ROUND, 21). The Terraces first, then The Sandbox |
 | **H6** | **Detail pass,** from the list in §6a, and a review by somebody who built none of it | What is left between the plots | Last but H1 |
 
@@ -254,34 +267,52 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 ## 8. How it works in code
 
-- **The game uses the new land.** The old hub can only be visited from the playground, and goes with its code and its two dimensions once james has walked the new one.
-- **The land has two dimensions of its own,** `killclaude:homestead_before` and `killclaude:homestead`, because their ground is an endless sea. The old ones are `killclaude:hub_before` and `killclaude:hub`. `Home.claudeSaved` decides which version you get. Whoever stands in the first when a run is won is moved to the other, with a title and a line.
+- **The hub has two dimensions of its own,** `killclaude:homestead_before` and `killclaude:homestead`, because their ground is an endless sea. `Home.claudeSaved` decides which version you get. It is set when a whole run is won, not by a single layer, and whoever stands in the first version then is moved to the other, with a title and a line.
 - Biomes: `windswept_hills` before, `forest` after. The gray of the first is in `client/RunSky`.
-- **The new land** is the level `homestead` (`homestead_before`), a `Site` like any other, with its middle at (0, 0). `world/hub/LandWalk` puts it down, about 700 chunks: the version you get while the world's loading screen is up, and the other one in the background, a chunk every few ticks, so that a first win doesn't have to wait for it. Later starts only compare. It also gives the speed, and fetches back whoever got out too far.
-- **The old hub** is `rooms/content/hub/HubPlan` at 0, 0, and `world/hub/Hub` is the life in it.
-- **`rooms/content/hub/HubLayout`** says where a hub's life takes place: the teachers, who looks where, the dummies, the gate with its middle and size, the way back to the playground, the party's row. `OLD` and `LAND` are the two plans. `Hub`, `LobbyStage` and the training ground read from it. **`HubLayout.GAME` is the one the game uses.** Who else lives in a hub goes into the level's `labels`, by role.
-- **The party's row** on the new land is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
+- **The land** is the level `homestead` (`homestead_before`), a `Site` like any other, with its middle at (0, 0). `world/hub/LandWalk` puts it down, about 700 chunks: the version you get while the world's loading screen is up, and the other one in the background, a chunk every few ticks, so that a first win doesn't have to wait for it. Later starts only compare. It also gives the speed, and fetches back whoever got out too far.
+- **The life in it** is `world/hub/Hub`: the teachers, the dummies, and starting a run. Claude himself walks about (`world/hub/host`, [HUB_PEOPLE.md](HUB_PEOPLE.md) §7). Everybody else is a `people/Resident`.
+- **`rooms/content/hub/HubLayout.LAND`** says where that life takes place: the teachers, the dummies, the gate with its middle and size, the way back to the playground, the party's row. Who else lives there goes into the level's `labels`, by role.
+- **The party's row** is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
 - **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubCorners.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
-- **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there, for when there are unlocks. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
-- **The gate's light** and the weapons on the wall are Minecraft's display entities as types of ours that are never saved (`HubShows`).
+- **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there: what the host has unlocked. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
+- **The weapons on the wall** are Minecraft's display entities as a type of ours that is never saved (`HubShows`). The gate's light is drawn by each player's own game (§8a).
 
 **What you can do there:**
 
 - **Pick a class** by clicking a teacher. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
-- **Start a run** by clicking Claude three times: the offer, "Are you sure?", and he hands you the first card and opens the gate for two minutes. The run starts when everybody stands in it.
+- **The first time, Claude meets you at the landing** and walks you to the gate: `world/hub/opening` (STORY §2c), led by `HubClaude.lead`. `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
+- **Start a run** by clicking Claude at the gate (§8a).
+- **Only watch** by clicking the bench beside the gate, and play again by clicking it once more ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)). `HubGate.BENCH` is where it stands. Its robot: `scripts/cloud-client.sh runHubSelfTest -Pland=watch`.
 - **Talk.** Nobody explains the plot (STORY §2b).
 - **Meet your friends** at the arrival (**Decided**, james, 2026-12-27: a physical place in the hub, so the game starts without a cut). The invite itself is in [LOBBY.md](LOBBY.md).
 - Nothing hurts you for good, you never get hungry, and furniture can't be used, only doors.
 
+## 8a. Starting a run (`world/hub/gate`)
+
+**Decided** (james, 2026-12-28): one screen at the gate for everything about the next run, the difficulty no longer in the party screen, a ready-up, the world built behind the portal, and no seam. The rest is **Claude's call**.
+
+1. **The host clicks Claude at the gate.** The start screen opens (`GateScreen`): *"Hi! Would you like to play a game?"*, everybody's kit, a last change of your own, the difficulty, and places for a Subagent and three modifiers. Nothing makes modifiers yet, so their sockets are empty. Friends who click him see the same screen, and can only change their own kit.
+2. **Start, "Are you sure?", Yes.** He hands the host the first card.
+3. **The run is built while everybody is still in the hub.** The gate's light is the progress: a spark that grows until it fills the frame, then a burst. A panel at the top of everybody's screen says how far it is and who is ready.
+4. **Friends ready up from wherever they are:** with **Y** (it can be changed in the controls), a click in chat, or on the start screen. Only the host has to go to the gate, so nobody is fetched from the range or the ranch.
+5. **When the world stands and everybody is ready,** the light turns white, reaches for you and closes over the screen. Behind it you change worlds, so Minecraft's loading screen is never seen. It opens onto the run, with the world's name over it.
+
+- **Nobody holds up the party.** Who hasn't moved for a minute since they were asked isn't waited for and comes along. The host can go without waiting, or call it off.
+- **A run you left:** the screen says which and how far it got, and offers *Go on* and *Start over*. Its save is only thrown away in the moment the new run begins, so calling it off keeps the old one.
+- **Friends who join while it is being built,** or who are still picking on the landing, can come along.
+- **In code:** `GateCall` is the server's side. `RunManager.hold` builds a run without starting it, `release` starts it with a party, `callOff` forgets it. `GateLight` is the light in the frame, `Veil` what closes over the screen, `CallHud` the panel. All three take their colours from `Swirl`.
+
 ## 9. Trying and testing it
 
-- **Playground:** GO TO, New things, the board THE HUB. Before, The first win and After lead to it, and two more to the old hub. A green button beside the arrival leads back.
+- **Playground:** GO TO, New things, the board THE HUB. Before, The first win and After lead to it. A green button beside the arrival leads back.
 - **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
 - **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
 - **The whole story:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win on foot, leaves and rejoins a run on the way, and photographs everybody (`client/dev/HubSelfTest`). It walks fixed points, which move with the places.
+- **The opening:** the button *The opening* on the board THE HUB shows the letter and the walk again. `runHubSelfTest -Pland=opening` (`=opening_ahead`: running past him) plays it as a new player, from the letter to the first words in The Terraces. The other robots leave it out (`killclaude.dev.noOpening`).
 - **One version:** `-Pland=before` (or `after`) photographs the places, picks a class, borrows a weapon, loses it by leaving, and starts a run at the gate. `-Pshots=range_` takes only the pictures whose names begin like that.
+- **Starting a run:** the board THE HUB, **Start a run**, alone or with two made-up friends who ready up by themselves. Robots: `runHubSelfTest` (alone, going on with a left run, starting over) and the two of the lobby (`runLobbyHost` with `runLobbyGuest`: a friend on the landing readies up with the key, a run called off half built leaves nothing behind, and the friend drops out and comes back; a third, `runLobbyLate`, comes during the run and watches).
 - **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.
 
 ## 10. Claude's study: his settings as a place
@@ -307,7 +338,6 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **Only the host.** The server decides that, not the screen. Friends see everything on the consoles and get "Only the host can change this."
 - **The key never leaves the host's screen.** The room knows only whether there is one: not its last four characters, and not the address of another company's server. `StudyPayload` is all a friend's game gets.
 - **The offer.** The first time the host talks to Claude at the gate with nothing set up, a dialog: *Show me the study* takes them there, *Play without it* doesn't. Either way he never asks again (`Setup.asked`, on the host's machine). Closing it is no answer, and he asks again the next time the game is started. A run left half way comes first.
-- **Not in the old hub:** the study is on the new land, and so is the offer. Both appear for players when `HubLayout.GAME` moves over.
 - **The history** is `usage.json` beside `spent.json` in the user's folder (`ai/model/Ledger`): dollars, calls and tokens for 62 days and 24 runs. It starts with this version, so earlier spending is only in the totals. The caps never read it.
 - **In code:** the room is `rooms/content/hub/HubStudy`, what it does `world/hub/study/Study`, what floats `world/hub/study/client`. Everything floating is drawn by each player's own game and turns to face them; there are no entities.
 - **In the first version** one of the copper ribs is gray.

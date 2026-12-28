@@ -1,6 +1,9 @@
 package com.killclaude.rooms.sets;
 
+import com.killclaude.combat.belt.BeltBlock;
+import com.killclaude.combat.belt.Belts;
 import com.killclaude.combat.keg.KegEntity;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -39,6 +42,16 @@ public final class Piece {
     /** A paper wall that a keg close by tears open. */
     record Plug(String door, Vec3 at) {}
 
+    /** @param at on top of its post, the middle of the target's underside */
+    record SwitchSpot(Vec3 at, String room) {}
+
+    /**
+     * @param under who is hit
+     * @param head  what its shaft fills while it is down, two blocks above the floor and more
+     * @param waits comes down on whoever steps under it, not in a rhythm
+     */
+    record Press(AABB under, List<BlockPos> head, int offset, boolean waits) {}
+
     public final String id;
     public final Site site;
     public final Sculpt s;
@@ -46,6 +59,9 @@ public final class Piece {
     public final Strength strength;
     final List<KegSpot> kegs = new ArrayList<>();
     final List<Plug> plugs = new ArrayList<>();
+    final List<BlockPos> belts = new ArrayList<>();
+    final List<SwitchSpot> switches = new ArrayList<>();
+    final List<Press> presses = new ArrayList<>();
     Exit exit;
     Turn turn;
     private boolean fights;
@@ -63,6 +79,10 @@ public final class Piece {
 
     /** Where a place of this room ended up in the branch. Only once the layout stands. */
     public Vec3 at(Vec3 local) {
+        return turn.at(local);
+    }
+
+    public AABB at(AABB local) {
         return turn.at(local);
     }
 
@@ -108,6 +128,53 @@ public final class Piece {
         kegs.add(new KegSpot(Site.mid(x, feet, z), fights ? id : null));
     }
 
+    /** A floor that runs {@code way} until a switch of this room is hit. Lay it after the chutes it leads to. */
+    public void belt(int x0, int z0, int x1, int z1, int feet, Direction way) {
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) belt(x, z, feet, way);
+    }
+
+    public void belt(int x, int z, int feet, Direction way) {
+        s.set(x, feet - 1, z, Belts.BELT.get().defaultBlockState().setValue(BeltBlock.FACING, way));
+        belts.add(new BlockPos(x, feet - 1, z));
+    }
+
+    /** A post with a target on it. Hit it, and every belt of the room turns round. */
+    public void turner(int x, int feet, int z) {
+        s.set(x, feet, z, s.look.stand);
+        switches.add(new SwitchSpot(Site.mid(x, feet + 1, z), id));
+    }
+
+    /** A hole that ends whatever enemy falls in and puts a player back. */
+    public void chute(int x0, int z0, int x1, int z1, int feet) {
+        s.box(x0 - 2, feet - 10, z0 - 2, x1 + 2, feet - 2, z1 + 2, s.look.under);
+        s.box(x0 - 1, feet - 1, z0 - 1, x1 + 1, feet - 1, z1 + 1, s.look.rim);
+        s.box(x0, feet - 9, z0, x1, feet - 1, z1, net.minecraft.world.level.block.Blocks.AIR);
+        s.box(x0, feet - 10, z0, x1, feet - 10, z1, s.look.dark);
+        for (int x = x0 + 1; x <= x1; x += 3) for (int z = z0 + 1; z <= z1; z += 3) s.set(x, feet - 10, z, s.look.light);
+        site.pits.add(Site.box(x0, feet - 10, z0, x1, feet - 5, z1));
+    }
+
+    /**
+     * A press that hangs from the ceiling. Black and yellow on the floor beside it shows where it comes down.
+     *
+     * @param offset where in the rhythm it starts, in ticks
+     * @param waits  comes down on whoever steps under it instead
+     */
+    public void press(int x0, int z0, int x1, int z1, int feet, int ceiling, int offset, boolean waits) {
+        for (int x = x0 - 1; x <= x1 + 1; x++) {
+            for (int z = z0 - 1; z <= z1 + 1; z++) {
+                boolean edge = x < x0 || x > x1 || z < z0 || z > z1;
+                if (edge && !(s.v.get(x, feet - 1, z).getBlock() instanceof BeltBlock)) s.set(x, feet - 1, z, BuildingBlocks.HAZARD_STRIPE.get());
+                if (edge) continue;
+                s.set(x, feet + 6, z, BuildingBlocks.HAZARD_STRIPE.get());
+                s.box(x, feet + 7, z, x, ceiling, z, s.look.shaft);
+            }
+        }
+        List<BlockPos> head = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(x0, feet + 2, z0, x1, feet + 5, z1)) head.add(p.immutable());
+        presses.add(new Press(new AABB(x0, feet, z0, x1 + 1, feet + 2, z1 + 1), head, offset, waits));
+    }
+
     /** A wall of paper that opens when a keg bursts within five blocks of its middle. */
     public void plug(String name, int x0, int y0, int z0, int x1, int y1, int z1, Mix paper) {
         BlockState state = paper.at(x0, y0, z0, s.seed, s.depth);
@@ -135,6 +202,11 @@ public final class Piece {
     /** For a boss that brings kegs of its own: this room's are gone, and stay gone. */
     public static void noMoreKegs(LiveSite live, String room) {
         KegRack.of(live).close(room);
+    }
+
+    /** @param other whether a room's belts are to run the other way than they were built, whoever turned them last */
+    public static void turnBelts(LiveSite live, String room, boolean other) {
+        BeltRack.of(live).turn(room, other);
     }
 
     /** Puts one down that belongs to nobody's spot but tears paper like the others. */

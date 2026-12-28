@@ -5,9 +5,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** C2S: a button on the lobby screen. {@code set} is what was picked: a {@code StartingSet} id for CHOOSE, a {@code Temperature} id for TEMPERATURE, and otherwise empty. */
+/** C2S: a button on the lobby screen. {@code set} is what was picked: a {@code StartingSet} id for CHOOSE, and otherwise empty. */
 public record LobbyActionPayload(Action action, String set) implements CustomPacketPayload {
-    public enum Action { CHOOSE, TEMPERATURE, READY, NOT_READY, START }
+    public enum Action { CHOOSE, PLAY }
 
     public LobbyActionPayload(Action action) {
         this(action, "");

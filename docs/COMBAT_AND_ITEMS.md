@@ -39,16 +39,17 @@ and builds that feel different in the hands, not just in the numbers.
 - Background: [research/IRONS_MODS.md](research/IRONS_MODS.md).
 
 Everything you fight with, and every tool, is an **item**. Switch with number keys or the scroll
-wheel, the way Minecraft players already do. **We add no keybinds of our own (decided 2026-11-16).**
+wheel, the way Minecraft players already do. **We add no keybinds of our own for playing (decided 2026-11-16).**
 Movement is vanilla controls plus input combos (§2.5). Weapon cooldowns show as the vanilla item
 cooldown sweep on the hotbar.
 
 **Exception: Iron's Arms' own keybinds (decided 2026-11-20).** Iron's Arms registers its own keys,
 Reload (R) and the gun modifier screen (G). They belong to that mod, not to us, and that's fine:
 every gun we add is registered through its API and uses its reload and its keys. The rule is that
-*we* never register a keybind; keys owned by a required dependency are allowed. Since 2026-11-30 the
+*we* never register a keybind for a run; keys owned by a required dependency are allowed. Since 2026-11-30 the
 modifier screen is closed everywhere in a run (§2.2), so the only one players use is Reload.
 **Diorama's key for the map (M) is the second exception** (2026-12-27, HUD_AND_UI §3): the user asked for its map, and the key comes with it.
+**Ready, in the hub (Y), is the one key of our own** (**Decided**, james, 2026-12-28: "just a hotkey in the hub for party members"). It does nothing in a run, so fighting still needs no key of ours.
 
 | Input | Does |
 |---|---|
@@ -60,7 +61,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 | Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
 
 **Carrying (vanilla rules).**
-- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack; some start closed, below) and offhand. No armour slots (§2.9). It is
+- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack) and offhand. No armour slots (§2.9). It is
   a fresh run inventory; what you had in the hub is put back afterwards (TECH §4).
 - **What an item is decides where it goes** (**Decided**, james, 2026-12-27). Every item has one kind (`items/ItemKind`), and `items/PackRules` is
   the only place with slot rules:
@@ -72,16 +73,19 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   | Utility | Stays, with charges or a long recharge: spellbooks | yes, first | yes |
   | Tool | Opens the way: Hookshot, Tool Use | yes, first | yes |
   | Ammo | Bullets | **no** | yes |
-  | Passive | Works by being carried: passives, accessories, Heart Pieces, gun modifiers | **no** | yes |
+  | Passive | Works by being carried: passives, Heart Pieces, gun modifiers | **no** | yes |
   | Other | Wool, the hub's cards | yes | yes |
 
   It holds for every way in: picking up, being given, clicking, dragging, shift-click, number keys, F. An item with no slot left stays on the
   ground. A pack saved before the rule is put right by itself, and nothing is dropped for it.
-- **The pack's 27 slots** (**Claude's call**, james left it open, 2026-12-27; awaiting playtest): **18 open**, **3 only for ammo** (192 rounds, more goes into open slots) and
-  **6 closed**. The passive **Swap Space** (Uncommon) opens two of them a copy, so three copies open all, and then it is no longer offered. So a run
-  has room for about as many different passives as one layer gives, and later you choose. No pouch: Swap Space already makes room for more ammo.
-  A closed slot takes nothing in, but gives back what is in it. The slots are Minecraft's own, so saves, Iron's Arms and everything that reads the inventory need nothing.
-  Numbers: `ItemTuning.PACK_OPEN`, `PACK_AMMO`, `SWAP_SPACE_SLOTS`.
+- **The pack's 27 slots:** **24 for anything**, **3 only for ammo** (192 rounds, more goes into the others). **Decided**, james, 2026-12-28: passives
+  stay in the pack, and no slot starts closed any more.
+  By a count from the loot tables, someone who opens nearly everything carries about 21 different ones after two layers, besides their supplies, so from the third layer on you choose.
+  **That is wanted** (**Decided**, james, 2026-12-28: "It's also fine if the inventory fills up"): balance items and loot around a pack that fills.
+- **Swap Space adds a row** of 9 under the hotbar (**Claude's call**, 2026-12-28, after james asked for "a rare or legendary tier item that adds another row to your pack"). It is a Rare, works once, and isn't offered to someone who has it.
+  **It also gives +2% damage for every different item you carry,** itself among them (**Decided**, james, same day), because a row alone does nothing until the pack is full. It is the opposite of Overfitting: one of everything. About +40% by the end of the second layer; the 2% is a first guess.
+  The row takes only what works by being carried, and new passives go there first, so everything that looks for weapons, ammo or supplies need not know of it. Without Swap Space it closes: what is in it comes back to the pack as far as there is room,
+  and the rest stays, still works and can be taken out. It is one more compartment behind the offhand (`InventoryMixin`, slots 41 to 49), saved with the inventory. **To find passives, loop to `getContainerSize()`, not over `items`.** Numbers: `ItemTuning.PACK_AMMO`, `PackRules.ROW`.
 - **Adding an item:** its class implements `ItemKind.Kinded` (`ActionItem` is a weapon unless it says otherwise), and it is given with
   `Inventory.add` or `placeItemBackInInventory`, never `setItem`. A game test fails for an item without a kind. `ItemKind.Bound` marks one that can't be thrown away.
 - Otherwise organise it however you like. Scrolls stack to 16. Iron's Arms bullets are ordinary stacks in the pack, which is exactly how Iron's Arms reloads.
@@ -90,7 +94,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 
 HP is **vanilla 20 (10 hearts)**, shown with vanilla hearts, and grows with heart containers (§2.10).
 Every HP figure in this doc is on that scale. Write new ones in HP and think in hearts (2 HP = 1 heart). **Vanilla hunger is on** and food drives natural regen. The Hotfix replaces potions,
-there is no armour, and accessories are used (§2.9).
+there is no armour, and passives do its work (§2.9).
 
 ### 2.1 Classes are starting item sets
 
@@ -246,6 +250,20 @@ gamble it.
 - On the hijacked layer there is a small chance of a dud (a Rubber Duck) with the Tokens refunded.
   First guess; cut it if it only annoys.
 
+### 2.2b The trade-in machine
+
+**Decided** (james, 2026-12-28): one per layer shows an item, and you swap passives of the same tier for copies of it, like Risk of Rain 2's 3D printer. It is how you steer towards a build (§3a).
+**It stands only in the playground so far** (board TRADE-IN). Once james has tried it, every map gets a spot for one, rolled from the run's seed and saved with it.
+
+The rest is **Claude's call**, awaiting playtest:
+- **One for one, no Tokens, as often as you like.** What you lose is variety, and that is price enough.
+- **It shows the same item to everyone:** Common 60%, Uncommon 30%, Rare 10%. Only passives the run can give (`ItemPool`); no Legendary, no move, no Swap Space.
+- **It takes any other passive of that tier.** They can't be held, so it picks one and asks: click to see what it wants, click again to give it, sneak and click for another of yours.
+  It starts with what you have fewest of and names moves last. After ten seconds it asks anew.
+- Only the use button counts, whatever is in your hand, so a swing in a fight beside it gives nothing away.
+
+Code: `items/trade`. Model: a stand-in from `art/blocks/loot_blocks.py`.
+
 ### 2.3 Other weapons (our own)
 
 **Weapons are classes, and each class gets many weapons (user call, 2026-11-30).** The classes are
@@ -262,6 +280,7 @@ class is one item class plus a stats record, a tier is a new item with its own s
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
 | **Chakram** | Thrown | A weapon class (tiers to come); this is the base tier. Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each, steering at an enemy ahead of each bounce) and cuts every enemy it passes, out and back. It always returns and is caught on its own (short recovery); LMB as it flashes on the way back is a **Perfect catch**: thrown again at once. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
 | **Force Push** | Melee | Rare, built 2026-12-27. A ram that shoves everything in front. Light enemies fly, and crash damage into walls and each other is where the damage is; heavy ones take it at once. RMB held and let go: `--force`, farther and harder (arsenal §4a) |
+| **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round (arsenal §4b) |
 | **Hard Reset / Rate Limiter** | Grenades | One to kill a crowd, one to hold it: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4). With the Scroll of Interrupt they are **all the consumables there are** |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
 | **Hammer** | Melee | Slow; slam sends a shockwave along the ground |
@@ -450,7 +469,12 @@ What a run keeps is its moves (§2.5): those open the secrets of the main areas 
   is a list of ideas, not a set to complete. A small one is as welcome: a snow shovel that digs the floor out from under enemies, say.
 - **Two branches may share a tool,** but each teaches it from the start. No branch may count on another one having been played.
 
-**What the change takes** (after playtest two, ROADMAP §3; in the playtest build the Hookshot is still kept for the run):
+**What the change takes** (**paused 2026-12-27**, nearly done; until it is in, the Hookshot is kept for the run).
+Pick it up from `hookshot/tools-stay-in-branch.patch` in the project's files (it applies to the trunk of that day). A branch says
+`site.lendTool(Tool.HOOKSHOT, "hook")`, and the run looks up every tick which tool the place a player is in lends, so no way out can be missed. All game
+tests passed with it, and the robot handed the Hookshot back in Line of Sight and Garbage Collection and got it again on going back in. Left: a robot run
+each for Pull Request, for leaving and continuing (`-Psave -Pwing=line_of_sight`) and with two players, then the docs (this table, m2b/items.md,
+`layers/sandbox/HOOK_BRANCHES.md` §1).
 
 | Where | What changes |
 |---|---|
@@ -567,6 +591,7 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | Blade: a swing, the spin, the rising slash | 4, 7, 5 |
 | Chakram | 3 a bounce |
 | Force Push | 14, more when charged |
+| Reply All: a swing, all the way round | 4, 7 |
 | Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
 | Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
 | Ice wave | 2 a row; a crate in its way is thrown |
@@ -578,7 +603,7 @@ A swing pushes the way you look, an explosion away from its middle and a little 
 ### 2.8 Loot flow and synergies
 
 - **Where items come from** (**Decided**, james, 2026-12-27): **chests you pay for in the main area**, with Tokens. They give weapons (gun, melee or
-  thrown), spell items, passives, accessories, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
+  thrown), spell items, passives, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
   better. Branches hold none of it, only supply spots with ammo and healing. Shop, Reroll Shrine (§2.2a) and Guardian come on top.
 - Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: [LOOT.md](LOOT.md). The Pacer rolls all of
   it (AI_DIRECTOR §2).
@@ -590,7 +615,7 @@ A swing pushes the way you look, an explosion away from its middle and a little 
 
   Target: about one synergy per weapon.
 
-### 2.9 Survival layer: hunger, healing, accessories (decided 2026-11-16)
+### 2.9 Survival layer: hunger, healing, defence (decided 2026-11-16)
 
 **Hunger is fully on in runs.** Vanilla food bar, exhaustion from sprinting and jumping, natural regen
 when fed, starving when empty. Food is a resource you manage, CTM style. Our damage type keeps
@@ -626,15 +651,17 @@ or items that improve it, "you decide". So it is both, and vanilla potions, gold
 The food bar is the slow way back between fights, the Hotfix the quick one inside them. Revive and death rules are unchanged.
 
 **No armour** (**Decided**, james, 2026-12-27): "remove armor from the game no vanilla minecraft armor and just balance around our own damage system and ror2 style items". So no armour in chests, shops or kits, no armour slots and no armour bar, and no armour sets of our own. A run from before that still holds armour gets a Checksum Ring for each piece (`PackRules.tidy`).
-What armour did, passive items and accessories do now: less damage taken, more health, shields. All of it goes through `DAMAGE_REDUCTION` and the damage pipeline, with its cap of 90%. What the armour sets promised (shorter statuses, knockback immunity, faster cooldowns) can come back as passives.
+What armour did, passives do now: less damage taken, more health, shields. All of it goes through `DAMAGE_REDUCTION` and the damage pipeline, with its cap of 90%. What the armour sets promised (shorter statuses, knockback immunity, faster cooldowns) can come back as passives.
 
-**Accessories: passive defence, carried in your inventory.** Necklaces, bracelets and rings work
+**Defence is passives, carried in your inventory.** Necklaces, bracelets and rings are items like all the others, in the same tiers (**Decided**, james, 2026-12-28). They work
 from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is wearing.
 
-| Accessory | Kind | Rarity | Effect |
+| Item | Kind | Rarity | Effect |
 |---|---|---|---|
 | **Checksum Ring** | Ring | Common | +6% damage reduction |
 | **Rate Limit Bracelet** | Bracelet | Common | Taking more than 6 damage (3 hearts) in 1 s: the excess is halved |
+| **Rounding Ring** | Earring | Common | Every hit does a quarter of a heart less, but never less than that |
+| **Grace Period** | Pin | Common | After 8 s without a hit, the next one does 30% less |
 | **Sandbox Bracelet** | Bracelet | Uncommon | Statuses on you last 40% shorter |
 | **Firewall Bracelet** | Bracelet | Uncommon | Enemy shots deal 15% less |
 | **Backoff Anklet** | Anklet | Uncommon | Each hit within 4 s of the last does 8% less than that one, up to four times over |
@@ -646,19 +673,18 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 Rules:
 - Every copy adds a little less than the one before, up to a limit of its own ([TIERS](TIERS.md) §5). Total damage reduction is still capped by the pipeline.
 - Copies share one inventory slot, like every passive (playtest two; they used to take a slot each).
-- In co-op you can hand an accessory to a teammate. Loot is still per-player, but giving is allowed.
-- The Rebalance (GAME_DESIGN §2.6) can take an accessory, and the boss wears it.
+- In co-op you can hand an item to a teammate. Loot is still per-player, but giving is allowed.
+- The Rebalance (GAME_DESIGN §2.6) can take one, and the boss wears it.
 
 **Claude's call, veto at playtest:** all passive items in §3 follow the same rule: they're physical
 items that work from anywhere in your inventory, and stacks of the same item are RoR2 stacking.
-Accessories are just the defensive part of that pool, with jewellery looks.
 
 ### 2.10 Max HP: heart containers
 
 This is the only levelling in a run. There's no XP and no stat points. It's Zelda heart containers.
 
 - **Start:** 10 hearts (vanilla 20 HP).
-- **Heart Container:** +2 hearts, and heals you to full when used. This is a consumable item: right-click
+- **Heart Container:** +2 hearts, and fills your health, hunger and saturation when used (**Decided**, james, 2026-12-27). This is a consumable item: right-click
   to use. It's an item, not an instant pickup, so in co-op it can be handed to the teammate who needs it.
 - **Heart Piece:** collect 4 and they combine into a container. Usually hidden in CTM-style secret
   chests, so exploring pays off.
@@ -680,8 +706,9 @@ Passive items are physical inventory items: carry it and it works (§2.9). It al
 Triggers: on-hit, on-crit, on-kill, on-shot, on-reload, on-empty, on-cast, on-jump/land, on-damage-taken,
 on-room-clear. Items reach guns through Iron's Arms gun attributes and shot events (§2.2), so every
 item works with every gun.
-Four status families that items push you into:
+Five status families that items push you into:
 
+- **Bleed** — damage over time that adds up with every wound. For many hits, or many crits.
 - **Ignite** — damage over time, spreads on kill. Wide and slow.
 - **Shock** — chains between nearby enemies. Great with fast weapons.
 - **Frost** — slows; frozen enemies shatter for % max HP. Great with heavy hits.
@@ -692,7 +719,7 @@ Plus two cross-cutting themes: **Airborne** (bonuses while off the ground) and *
 **Built 2026-12-25, awaiting playtest** ([m2b/items.md](m2b/items.md)): Headroom, Low Latency,
 Autocomplete, Stack Trace, Warm Cache, Lazy Loading, Fine-Tune, Air Gap, Gradient Descent, Retry,
 Zero-Shot, Tail Call; Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant; Heart Container,
-Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback; Failover Necklace, Circuit Breaker, Firewall Bracelet, Backoff Anklet, and the three movement items of §2.5. Bigger Context waits: Iron's Arms has no attribute for magazine size.
+Heart Piece. **Built 2026-12-27, awaiting playtest:** the Hotfix with Patch and Update, Backport, Hot Reload, Rollback; Failover Necklace, Circuit Breaker, Firewall Bracelet, Backoff Anklet, Rounding Ring, Grace Period, Cascading Failure, the three movement items of §2.5, and the ten items builds are made of (§3a). Bigger Context waits: Iron's Arms has no attribute for magazine size.
 
 ### Sample pool
 
@@ -702,15 +729,24 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 |---|---|---|
 | Common | Headroom (was Extra Tokens; Tokens are the currency now) | +1 heart (2 max HP) |
 | Common | Low Latency | +10% attack speed |
+| Common | Memory Leak | **Built.** 15% chance that a hit makes the enemy bleed: 8 damage over 4 s, and bleeds add up |
+| Common | High Confidence | **Built.** +10% crit chance |
+| Uncommon | Lucky Seed | **Built.** +1 luck ([TIERS](TIERS.md) §3a): better finds, and every chance happens more often |
+| Uncommon | Positive Feedback | **Built.** A crit gives 10% attack speed for 3 s, up to three times over |
+| Uncommon | Burn Rate | **Built.** Enemies you defeat set everyone near them on fire |
+| Uncommon | Webhook | **Built.** 10% chance that a hit calls a homing bolt for 300% of its damage |
+| Uncommon | Bug Report | **Built.** +25% damage to enemies with two different effects on them |
+| Rare | Swap Space | **Built.** +2% damage for every different item you carry, and a row of 9 more pack slots. Once (§2) |
+| Rare | Segfault | **Built.** Crits make enemies bleed; whoever falls bleeding passes it on to everyone near |
+| Legendary | Orphan Process | **Built.** Every enemy you defeat leaves three homing bolts behind |
 | Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
 | Common | Stack Trace | Enemies you hit are marked: +10% damage from all sources |
 | Uncommon | Rubber Duck | When hit, drop a duck that taunts enemies for 3 s |
 | Common | Warm Cache | Kills take 0.5 s off every wand cooldown |
 | Common | Lazy Loading | Reload 30% faster |
 | Common | Bigger Context | +50% magazine size |
-| Uncommon | Chain of Thought | Shock chains to +1 extra enemy |
+| Uncommon | Chain of Thought | **Built.** 20% chance that a hit jumps on to three more enemies for 60% of its damage |
 | Uncommon | Drop Table, Bounce Buffer, Skip Connection | **Built.** Slam, Wall Kick and Leap (§2.5) |
-| Uncommon | Swap Space | **Built.** Two more pack slots a copy, six in all (§2) |
 | Uncommon | Fine-Tune | Repeated hits on one enemy ramp damage up to +40% |
 | Uncommon | Overfit | +50% damage to the last enemy type you killed, −10% to others |
 | Uncommon | Air Gap | +20% damage and 15% damage reduction while airborne |
@@ -722,17 +758,95 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Rare | Last Token | The last shot in a magazine deals triple damage |
 | Rare | Attention Head | **Built.** An orb that fires at whatever you are looking at, harder the longer you keep looking |
 | Rare | Zero-Shot | First hit on a full-HP enemy always crits |
-| Rare | Tail Call | Jump as you land and you keep your speed; double jumps push harder (§2.5) |
+| Uncommon | Tail Call | Jump as you land and you keep your speed; double jumps push harder (§2.5) |
 | Rare | Backprop | **Built.** Stores the damage you take ten times over. Your next hit, with anything, blasts it back |
+| Legendary | Cascading Failure | Enemies you defeat explode for 60% of their full health, and whoever falls to that explodes too |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
 | Legendary | Second Opinion | Needs a new effect: tools stay in their branch now (§2.7) |
 | Legendary | Bottomless Context | Spellbooks gain +1 charge; scrolls have a 25% chance not to be used up |
-| Legendary | Ensemble | **Built.** When you attack with anything, the other guns and wands on your hotbar float behind you and fire along at 25% damage |
+| Uncommon | Warm Boot Band | **Built.** A hit of 25 or more burns everyone within 4 blocks for 300% of it over 3 s. Again after 10 s |
+| Uncommon | Cold Boot Band | **Built.** The same hit sets off an ice blast for 250% of it and slows the enemy. Again after 10 s |
+| Legendary | Fan-Out | **Built.** Webhook, Autocomplete and Orphan Process send three bolts for every one |
+| Legendary | Broadcast Storm | **Built.** Lightning strikes three enemies near you twice a second, 6 damage each, one more for every Chain of Thought. 10 s on, 10 s off |
+| Legendary | Blast Radius | **Built.** All your hits explode for 40% of their damage, 3 blocks wide |
+| Legendary | Critical Path | **Built.** Crits do 100% more damage |
+| Legendary | Cherry-Pick | **Built.** Everything with a chance gets a second try (+2 luck) |
 | Cursed | Rate Limit | +80% damage, but all cooldowns are shared |
 | Cursed | Hallucination | Double chest loot, but some chests are mimics |
 | Cursed | Temperature 2.0 | Every hit rolls 0–300% damage |
 
-Cursed items only come from Claude's deals. Target for v1: ~60 items, 20 in the starting pool, the rest unlocked.
+Cursed items only come from Claude's deals. Target for v1: ~60 items, a good part of them there from the start, the rest unlocked ([UNLOCKS.md](UNLOCKS.md)).
+
+### 3a. Builds
+
+james, 2026-12-27: "we need a bleed item too those cool proc items from ror2 that form the foundations of builds. we need to start thinking of build crafting." Everything below is **Claude's call**, awaiting playtest.
+
+**What makes a build:** a *starter* that makes something happen, a *multiplier* that makes it happen more, and a *payoff* that turns it into more than damage. One item of a build is useful by itself, two are noticeably better
+together, and four are a way to play. So every new item has to answer "what does it do for something I already carry?"
+
+| Build | Starters | Multipliers | Payoff | Weapons that suit it | Still missing |
+|---|---|---|---|---|---|
+| **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads. Cherry-Pick: nearly twice as many | Token Stream, Hot Path, Blade, Spark Wand | A way to heal from bleeding enemies |
+| **Crit** | High Confidence | Lucky Seed, Positive Feedback | **Critical Path:** every crit three times the hit. Segfault, Zero-Shot | Full Stop, Edge Case, Token Stream | A melee weapon that is about crits |
+| **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All, Force Push: the storm reaches 8 blocks | A Rare, and a gun for close up |
+| **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | A Rare |
+| **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Wand, Hot Path, Breaking Change | A Common that starts it |
+| **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | A Common |
+| **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change, Force Push | A Rare and a Legendary |
+| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Force Push, Reply All | A blow when you are low |
+| **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | A second item that counts them |
+| **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
+
+**What this asks of the weapons**
+- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the last shot of Full Stop (50), Ember Wand's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8), Edge Case (10 before bounces) and the Chakram (9) don't get there early.
+- **Blast Radius, Memory Leak, Webhook and Chain of Thought live from the number of hits.** Token Stream does ten a second. Blast Radius pays by damage and not by hits, so it is no worse with a slow gun.
+- **Broadcast Storm asks you to stand within 8 blocks.** Melee and Breaking Change do. No other gun rewards it.
+- **Playing through all your weapons in turn has no item of its own.** Lazy Loading, Warm Cache and Hot Reload are what helps someone who carries several.
+
+**Rules for how they set each other off** (code: `items/Procs`)
+- **A hit an item makes can start other items,** at half their chance, and never the same item again. After three steps a chain ends. So a lucky hit runs on for a moment and never for ever.
+- **Bleeding and fire never start anything,** as they tick too often. What falls to them still counts as your kill.
+- **A share of a hit is a share of the whole hit,** crit and bonuses included, and doesn't get them twice.
+- **Every chance goes through luck,** so the Lucky Seed fits every build with a chance in it, and none without.
+
+**What luck and bleed are worth.** With a gun that hits for 4, one Memory Leak adds 1.2 damage a hit (30%), a Webhook 1.2 (30%), Chain of Thought 0.5 for each of up to three others. A Lucky Seed lifts each of these by nearly half.
+Fixed bleeds favour fast weapons, shares favour heavy ones; that is on purpose.
+
+### 3b. What an item says
+
+james, 2026-12-28: show what an item does while you look at it in a chest, and make numbers and what matters bold. Risk of Rain 2 keeps the numbers out of its pickup text; ours keeps the
+one or two that decide whether you take it (**Claude's call**, awaiting playtest).
+
+| Key (`item.killclaude.<id>`) | What it holds | Where it shows |
+|---|---|---|
+| `.desc` | One sentence, at most 80 letters: what it does, and the number that matters | Above the hotbar while you look at it in a chest, and first on the card |
+| `.more` | The details: how long, how far, limits, cooldowns. Optional | The card |
+| `.big` | A wand's RMB spell | The card |
+| `.stack` | What copies add. "Each copy: +10%." or "2 copies: 26%. Limit: 90%." | The card |
+
+A gun's short line is `killclaude.gun.<build>.desc`.
+
+- **Plain text, with digits.** `items/ItemText` makes numbers bold white with what they count, and gives each effect its own colour everywhere: bleeding red, fire orange, cold blue, crits yellow, luck green,
+  healing pink, golden hearts gold. A new effect gets its word and colour there. No formatting codes in the language files.
+- **No number by hand alone.** `ItemTextGameTests` compares the numbers in the texts with the ones the code uses. Change a number in the code, and it names the text to change. A new item adds its lines there.
+
+### 3c. A small item and the Legendary that makes it
+
+**Decided** (james, 2026-12-28): Legendaries are as big as Risk of Rain 2's red items, and "synergies of a smaller more common item you can stack and a red item is one of the best parts". Which ones is Claude's call, awaiting playtest.
+
+| The small one, by the stack | The Legendary | From Risk of Rain 2 | Together |
+|---|---|---|---|
+| Webhook, Autocomplete | Fan-Out | AtG Missile and Pocket I.C.B.M. | Three bolts for one |
+| Chain of Thought | Broadcast Storm | Ukulele and Unstable Tesla Coil | Each copy lets the storm reach one more, and its strikes jump on |
+| High Confidence | Critical Path | Lens-Maker's Glasses and Laser Scope | More crits, each three times the hit |
+| Memory Leak, Webhook, Chain of Thought, High Confidence | Cherry-Pick | 57 Leaf Clover | Every chance twice |
+| Burn Rate | Cascading Failure, Orphan Process | Gasoline and Will-o'-the-wisp | One kill clears the room |
+| Low Latency | Blast Radius | Soldier's Syringe and Brilliant Behemoth | Every hit an explosion |
+| Warm Boot Band **and** Cold Boot Band | | Kjaro's and Runald's Bands | One big hit sets off both |
+
+- **The hint of a locked Legendary names its partner** where it can (UNLOCKS §2): carry two Webhooks and Fan-Out is yours. So whoever has it has already played the small one.
+- **A Legendary that does nothing alone is not offered alone.** That is only Fan-Out.
+- **What Legendaries do can't start itself:** explosions start nothing at all, lightning starts other items at less than a third of their chance.
 
 ## 4. Enemies
 
@@ -767,35 +881,7 @@ The party starts the fight at the monument, once two wools are in (GAME_DESIGN �
 
 ## 5. The boss fight: Claude, then Mecha Grok
 
-Story: STORY §2. Parody rules: GAME_DESIGN §2.9. The arena is the boss layer's main area.
-
-- **Phase 1 — "I'm happy to help."**
-  - The Claude avatar: a tall blocky figure with a floating monitor for a head showing a simple
-    face, two detached hands that hover and do the attacks, and a body of stacked server-rack blocks.
-  - Clean, fair patterns: rings, spirals, aimed bursts. He narrates in chat.
-  - The face glitches more as the phase goes on.
-- **Phase 2 — The mask cracks: Mecha Grok.**
-  - The monitor face is replaced, and the server-rack body unfolds into a heavy mech around it.
-    This is the reveal.
-  - The mech is slow and stays near the centre. The pressure comes from its weapon pods, which
-    track fast, and from the arena: players fight from moving platforms around it (ROOMS §6a).
-  - **The Rebalance returns** (GAME_DESIGN §2.6). It uses the items and weapons it stole, translated into slow,
-    telegraphed patterns. If it took your Chain of Thought, its shots chain between players. The
-    Director picks 2–3 that counter the party.
-- **Phase 3 — The core.**
-  - The armour is stripped and a small, fast core comes out. This is the speed the mech lacked.
-  - **Context Window:** the arena shrinks as outer tiles are "forgotten".
-  - **The real Claude is back, on your side.** He returns the stolen items, calls out telegraphs
-    in chat, and switches the Pacer to its `ally` profile, so drops come generously (AI_DIRECTOR §2).
-- **Finisher.** At 1 HP Claude asks in chat: *"Are you sure?"* — as when he starts every run (GAME_DESIGN §2.1). Any
-  player typing yes lands the final blow.
-
-**Why a slow mech is fine.** Bullet-hell bosses are often nearly stationary; the patterns and the
-arena do the moving. If phase 2 still plays slowly in playtest, shorten it and give the time to
-phase 3 (open question, ROADMAP §6).
-
-**Look.** A chunky, blocky mech of our own design, in the Minecraft Dungeons style of §4. The name
-"Mecha Grok" is the whole reference. No Nazi imagery, no copy of another game's mech, no real branding.
+It has a doc of its own, with the land before it: [FINALE.md](FINALE.md). Story: STORY §2. Parody rules: GAME_DESIGN §2.9.
 
 ## 6. Tuning targets (first pass)
 

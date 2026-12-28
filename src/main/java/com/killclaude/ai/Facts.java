@@ -9,9 +9,11 @@ import com.killclaude.layout.Wings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * His catalogue: a sentence for everything he can talk about or choose (harness §7). Items that say on their own card what
@@ -34,18 +36,58 @@ public final class Facts {
     }
 
     /** What a weapon of the pool does, or null if nobody has written it down. */
-    public static @org.jetbrains.annotations.Nullable String weapon(String id) {
+    public static @Nullable String weapon(String id) {
         String here = WEAPONS.get(id);
         return here != null ? here : card(id);
     }
 
-    public static @org.jetbrains.annotations.Nullable String passive(Passive passive) {
+    public static @Nullable String passive(Passive passive) {
         return card(passive.id);
     }
 
-    private static @org.jetbrains.annotations.Nullable String card(String id) {
-        String key = "item.killclaude." + id + ".desc";
-        return Language.getInstance().has(key) ? Component.translatable(key).getString() : null;
+    private static @Nullable String card(String id) {
+        String key = "item.killclaude." + id;
+        if (!Language.getInstance().has(key + ".desc")) return null;
+        String brief = Component.translatable(key + ".desc").getString();
+        return Language.getInstance().has(key + ".more") ? brief + " " + Component.translatable(key + ".more").getString() : brief;
+    }
+
+    /** What a passive or a weapon is called, or null for anything that isn't worth talking about, such as bullets. */
+    static @Nullable String name(String id) {
+        for (Passive passive : Passive.values()) if (passive.id.equals(id)) return ItemModule.item(passive).getDescription().getString();
+        for (WeaponLoot.Entry entry : WeaponLoot.all()) if (entry.id().equals(id)) return entry.stack().get().getHoverName().getString();
+        return null;
+    }
+
+    static @Nullable String branch(String id) {
+        for (Wings.Wing wing : Wings.all()) if (wing.id().equals(id) && wing.says() != null) return wing.title().getString() + ": " + wing.says();
+        return null;
+    }
+
+    private static Map<String, String> book;
+
+    /** Everything with a name, in small letters, and what there is to say about it. */
+    private static synchronized Map<String, String> book() {
+        if (book != null) return book;
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Wings.Wing wing : Wings.all()) out.put(wing.title().getString(), String.valueOf(wing.says()));
+        for (Enemy<?> enemy : EnemyEntities.forSale()) out.put(enemy.id().getPath().replace('_', ' '), String.valueOf(enemy.says()));
+        for (WeaponLoot.Entry entry : WeaponLoot.all()) out.put(entry.stack().get().getHoverName().getString(), String.valueOf(weapon(entry.id())));
+        for (Passive passive : Passive.values()) out.put(ItemModule.item(passive).getDescription().getString(), String.valueOf(passive(passive)));
+        book = out;
+        return out;
+    }
+
+    /** What is known about the things a text names, a few at most. So a page only ever holds what it needs. */
+    static List<String> about(String text) {
+        String words = " " + text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ") + " ";
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<String, String> entry : book().entrySet()) {
+            String name = entry.getKey().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").strip();
+            if (!name.isEmpty() && (words.contains(" " + name + " ") || words.contains(" " + name + "s "))) out.add(entry.getKey() + ": " + entry.getValue());
+            if (out.size() == 4) break;
+        }
+        return out;
     }
 
     /** Everything that has no sentence, for the test. */
@@ -58,29 +100,19 @@ public final class Facts {
         return out;
     }
 
-    private static List<String> page;
+    /** Everything he could be told about, for the playground. A model only ever gets what is about the moment. */
+    public static List<String> page() {
+        List<String> out = new ArrayList<>(cards());
+        book().forEach((name, says) -> out.add("  " + name + ": " + says));
+        return out;
+    }
 
-    /** The part of the page that stays the same for a whole layer. */
-    public static synchronized List<String> page() {
-        if (page != null) return page;
+    static List<String> cards() {
         List<String> out = new ArrayList<>();
         out.add("CARDS");
         for (Card card : Card.allBuilt()) out.add("  " + card.id() + ": " + card.says);
         out.add("OPENINGS");
         for (Opening opening : Opening.values()) if (opening != Opening.NOW) out.add("  " + opening.id() + ": " + opening.says);
-        out.add("BRANCHES");
-        for (Wings.Wing wing : Wings.all()) out.add("  " + wing.id() + ": " + wing.says());
-        out.add("ENEMIES");
-        for (Enemy<?> enemy : EnemyEntities.forSale()) out.add("  " + enemy.id().getPath() + ": " + enemy.says());
-        out.add("WEAPONS");
-        for (WeaponLoot.Entry entry : WeaponLoot.all()) {
-            out.add("  " + entry.stack().get().getHoverName().getString() + " (" + entry.tier().name().toLowerCase(java.util.Locale.ROOT) + "): " + weapon(entry.id()));
-        }
-        out.add("ITEMS, they work by being carried");
-        for (Passive passive : Passive.values()) {
-            out.add("  " + ItemModule.item(passive).getDescription().getString() + " (" + passive.tier.name().toLowerCase(java.util.Locale.ROOT) + "): " + passive(passive));
-        }
-        page = List.copyOf(out);
-        return page;
+        return out;
     }
 }

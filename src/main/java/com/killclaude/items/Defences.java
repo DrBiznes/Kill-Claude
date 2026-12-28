@@ -21,7 +21,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** The accessories that answer a hit: Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace (docs/m2b/items.md). */
+/** The passives that answer a hit: Rounding Ring, Grace Period, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace (docs/m2b/items.md). */
 final class Defences {
     private Defences() {}
 
@@ -32,6 +32,11 @@ final class Defences {
             hit.amount *= 1 - Passive.FIREWALL_BRACELET.strength(firewall) * ItemTuning.FIREWALL_CUT;
             PassiveTriggers.show(player, Passive.FIREWALL_BRACELET);
         }
+        int grace = s.counts[Passive.GRACE_PERIOD.ordinal()];
+        if (grace > 0 && ItemServer.now(player) - s.lastHurt >= ItemTuning.GRACE_TICKS) {
+            hit.amount *= 1 - Passive.GRACE_PERIOD.strength(grace) * ItemTuning.GRACE_CUT;
+            PassiveTriggers.show(player, Passive.GRACE_PERIOD);
+        }
         int anklet = s.counts[Passive.BACKOFF_ANKLET.ordinal()];
         if (anklet > 0) {
             if (ItemServer.now(player) - s.lastHurt > ItemTuning.BACKOFF_MEMORY_TICKS) s.backoff = 0;
@@ -39,6 +44,13 @@ final class Defences {
             // Once, when it can't get any better: every hit would be noise.
             if (s.backoff < ItemTuning.BACKOFF_HITS && ++s.backoff == ItemTuning.BACKOFF_HITS) PassiveTriggers.show(player, Passive.BACKOFF_ANKLET);
         }
+    }
+
+    /** Rounding Ring: off what is left after everything else, but never all of it. */
+    static void round(ServerPlayer player, State s, DamageEvent hit) {
+        int rings = s.counts[Passive.ROUNDING_RING.ordinal()];
+        if (rings == 0 || hit.amount <= ItemTuning.ROUNDING_LEAST) return;
+        hit.amount = Math.max(ItemTuning.ROUNDING_LEAST, hit.amount - Passive.ROUNDING_RING.strength(rings) * ItemTuning.ROUNDING_HP);
     }
 
     /** What a hit sets off, once its size is known. */

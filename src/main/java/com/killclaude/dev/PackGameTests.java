@@ -49,8 +49,8 @@ public final class PackGameTests {
     private static final int OFFHAND = Inventory.SLOT_OFFHAND;
     /** A menu slot of the player's own inventory screen: the pack counts the same, the hotbar comes after it. */
     private static final int MENU_HOTBAR = 36, MENU_OFFHAND = 45;
-    /** Ours that have no rule on purpose. */
-    private static final Set<String> NO_KIND = Set.of("token_coin", "letter");
+    /** Ours that have no rule on purpose. The golden things go back to their plinth, never into a pack. */
+    private static final Set<String> NO_KIND = Set.of("token_coin", "letter", "golden_spoon", "golden_duck", "golden_crown", "golden_trophy", "golden_teapot");
 
     /** An item without a kind can lie anywhere, which is rarely what its maker meant. */
     @PrefixGameTestTemplate(false)
@@ -258,36 +258,72 @@ public final class PackGameTests {
         return stack.getItem() instanceof ArmorItem;
     }
 
-    /** The three ammo slots, the closed ones, and Swap Space opening them two at a time. */
+    /** The pack takes 24 stacks of anything, and three more of ammo. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "pack")
-    public static void swapSpaceOpensSlots(GameTestHelper helper) {
+    public static void packHasRoom(GameTestHelper helper) {
         with(helper, player -> {
             Inventory inv = player.getInventory();
-            ItemStack stick = new ItemStack(Items.STICK, 64), swap = passive(Passive.SWAP_SPACE, 1);
-            for (int copies = 0; copies <= 4; copies++) {
-                inv.clearContent();
-                for (int i = 0; i < copies; i++) inv.add(swap.copy());
-                int open = Math.min(24, 18 + 2 * copies) - (copies > 0 ? 1 : 0);
-                check(helper, PackRules.closed(inv) == Math.max(0, 6 - 2 * copies), copies + " Swap Space leave " + PackRules.closed(inv) + " slots closed");
-                int taken = 0;
-                while (inv.add(stick.copy())) taken++;
-                check(helper, taken == 9 + open, copies + " Swap Space: room for " + taken + " stacks, expected " + (9 + open));
-                for (int i = PackRules.AMMO_FROM; i < 36; i++) check(helper, inv.getItem(i).isEmpty(), "an ammo slot took a stick");
-                for (int i = 0; i < 3; i++) check(helper, inv.add(bullets(64)), "no ammo slot for stack " + i);
-                check(helper, !inv.add(bullets(64)), "a full pack took a fourth stack of ammo");
-            }
-            // Ammo goes on into open slots, and a closed slot gives back what is in it but takes nothing.
+            ItemStack stick = new ItemStack(Items.STICK, 64);
+            inv.clearContent();
+            int taken = 0;
+            while (inv.add(stick.copy())) taken++;
+            check(helper, taken == 9 + 24, "room for " + taken + " stacks, expected " + (9 + 24));
+            for (int i = PackRules.AMMO_FROM; i < 36; i++) check(helper, inv.getItem(i).isEmpty(), "an ammo slot took a stick");
+            for (int i = 0; i < 3; i++) check(helper, inv.add(bullets(64)), "no ammo slot for stack " + i);
+            check(helper, !inv.add(bullets(64)), "a full pack took a fourth stack of ammo");
+            // Ammo goes on into the other slots.
             inv.clearContent();
             for (int i = 0; i < 4; i++) inv.add(bullets(64));
             check(helper, inv.getItem(PackRules.AMMO_FROM + 2).getCount() == 64 && inv.getItem(9).getCount() == 64, "ammo does not fill its slots first");
-            int closed = PackRules.CLOSED_FROM;
-            inv.setItem(closed, stick.copy());
-            player.inventoryMenu.clicked(closed, 0, ClickType.PICKUP, player);
-            check(helper, player.inventoryMenu.getCarried().getCount() == 64, "a closed slot keeps what was in it");
-            player.inventoryMenu.clicked(closed, 0, ClickType.PICKUP, player);
-            check(helper, inv.getItem(closed).isEmpty() && player.inventoryMenu.getCarried().getCount() == 64, "a closed slot took something");
-            player.inventoryMenu.setCarried(ItemStack.EMPTY);
+        });
+    }
+
+    /** Swap Space opens one row for passives, whatever is in the pack. It is saved, counted, and given back as far as it goes. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack")
+    public static void swapSpaceAddsRow(GameTestHelper helper) {
+        with(helper, player -> {
+            Inventory inv = player.getInventory();
+            ItemStack stick = new ItemStack(Items.STICK, 64);
+            inv.clearContent();
+            while (inv.add(stick.copy())) {}
+            check(helper, !PackRules.hasRoom(inv, passive(Passive.HEADROOM, 1)) && !player.inventoryMenu.slots.getLast().mayPlace(passive(Passive.HEADROOM, 1)), "room in a row that is not open");
+            inv.setItem(9, passive(Passive.SWAP_SPACE, 2));
+            check(helper, !PackRules.hasRoom(inv, new ItemStack(Items.BREAD)) && PackRules.hasRoom(inv, bullets(1)), "bread in the row, or no room for ammo");
+            List<Passive> nine = List.of(Passive.HEADROOM, Passive.LOW_LATENCY, Passive.FINE_TUNE, Passive.RETRY, Passive.WEBHOOK, Passive.BURN_RATE, Passive.CHECKSUM_RING, Passive.ZERO_SHOT, Passive.BACKPORT);
+            for (Passive p : nine) check(helper, inv.add(passive(p, 1)), "no room for " + p);
+            check(helper, !PackRules.hasRoom(inv, passive(Passive.SEGFAULT, 1)), "a tenth found room");
+            check(helper, inv.add(passive(Passive.HEADROOM, 1)) && count(inv, passive(Passive.HEADROOM, 1)) == 2, "a second copy does not stack in the row");
+            ItemServer.tick(player);
+            check(helper, ItemServer.count(player, Passive.HEADROOM) == 2, "what is in the row does not work");
+
+            // Itself and the nine, however many copies: ten different ones.
+            double more = com.killclaude.combat.Combat.api().stats(player).get(com.killclaude.combat.Stat.DAMAGE) - com.killclaude.combat.Stat.DAMAGE.base;
+            check(helper, Math.abs(more - 10 * com.killclaude.items.ItemTuning.SWAP_DAMAGE) < 1e-6, "ten different items are worth " + more);
+
+            RunPack kept = RunPack.of(player);
+            inv.clearContent();
+            check(helper, inv.isEmpty() && inv.getItem(PackRules.ROW_FROM).isEmpty(), "clearing leaves the row");
+            kept.giveTo(player);
+            for (Passive p : nine) check(helper, count(inv, passive(p, 1)) == (p == Passive.HEADROOM ? 2 : 1), p + " was not saved");
+
+            // Without Swap Space and with two free slots, two things come back and the rest waits, still there and still working.
+            inv.setItem(9, ItemStack.EMPTY);
+            inv.setItem(10, ItemStack.EMPTY);
+            PackRules.tidy(player);
+            check(helper, !inv.getItem(9).isEmpty() && !inv.getItem(10).isEmpty(), "the row gave nothing back");
+            for (Passive p : nine) check(helper, count(inv, passive(p, 1)) > 0, p + " was lost");
+            check(helper, !PackRules.hasRoom(inv, passive(Passive.SEGFAULT, 1)), "the closed row takes something");
+
+            // Shift-click goes there and back.
+            inv.clearContent();
+            inv.setItem(9, passive(Passive.SWAP_SPACE, 1));
+            inv.setItem(12, passive(Passive.RETRY, 3));
+            player.inventoryMenu.clicked(12, 0, ClickType.QUICK_MOVE, player);
+            check(helper, inv.getItem(12).isEmpty() && inv.getItem(PackRules.ROW_FROM).getCount() == 3, "shift-click does not reach the row");
+            player.inventoryMenu.clicked(player.inventoryMenu.slots.size() - PackRules.ROW, 0, ClickType.QUICK_MOVE, player);
+            check(helper, inv.getItem(PackRules.ROW_FROM).isEmpty() && count(inv, passive(Passive.RETRY, 1)) == 3, "shift-click does not come back");
         });
     }
 

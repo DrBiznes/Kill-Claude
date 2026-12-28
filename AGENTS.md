@@ -19,13 +19,17 @@ base package `com.killclaude`.
 | **Changing anything james has played** | `docs/PLAYTESTS.md` |
 | Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md`, `docs/PLAYING_TOGETHER.md` (doors, dying, what a branch needs for a party) |
 | Anything a run must remember | `docs/dev/SAVING.md` |
-| Branch bosses and the finale | `docs/BOSSES.md` |
+| Branch bosses and the last boss of a layer | `docs/BOSSES.md` |
+| The end of the game: the way home, the last fight | `docs/FINALE.md` |
 | Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
 | Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
+| The locals of a layer and their shop | `docs/LOCALS.md` |
 | Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
 | **The live AI director** (the game's most important feature), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
+| Item unlocks, what a run can give | `docs/UNLOCKS.md` |
 | The hub worlds | `docs/STORY.md` §6, `docs/HUB.md` |
 | The Subagents, pets from the ranch | `docs/SUBAGENTS.md` |
+| Claude himself, in the hub and in a run | `docs/HUB_PEOPLE.md` §7, `docs/FOLLOWER.md` |
 | Menus, HUD, inviting friends | `docs/HUD_AND_UI.md`, `docs/LOBBY.md` |
 | Sound and music | `docs/SOUND.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
@@ -43,13 +47,14 @@ The **hub** is the place between runs.
 ./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
 ./gradlew playtestPack   # an .mrpack of the dev setup to send to a friend -> build/playtest/ (docs/dev/PLAYTEST_PACK.md)
 ./gradlew runServer      # dedicated server, --nogui
-./gradlew runGameTestServer
+./gradlew runGameTestServer          # all game tests, about 3 minutes; -Ptests=<part of a name>,... for some, =failed for what failed last time, -Ptimes=<n> to repeat
 ./gradlew runMenuSelfTest # presses the main menu's buttons and takes screenshots -> build/selftest/menu/; opens a client
 ./gradlew runLobbyHost    # with runLobbyGuest: two robots go through the invite lobby (docs/LOBBY.md)
 ./gradlew levelViews -Plevel=<id>   # quick ray-traced pictures of a level without a game, and its checks (-Pviews=<camera>,... or 'front_*') -> build/room-review/views/
 ./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind; opens a client
 ./gradlew runRunSelfTest -Pboss=line_of_sight  # the robot fights that branch's boss instead -> pictures in build/room-review/boss/
 ./gradlew runRunSelfTest -Players=2 # each run goes on into a second layer (docs/dev/SAVING.md)
+./gradlew runRunSelfTest -Pwhole    # as the hub starts a run: every layer and the ending, and what the profile keeps
 ./gradlew runRunSelfTest -Pguest  # with runRunGuest: two clients play whole runs, and one loses the connection (docs/LOBBY.md)
 ./gradlew roomShots -Proom=level:<id>   # screenshots of a level (ids: rooms/level/Levels) -> build/room-review/levels/; opens a client
 ./gradlew playtestReport  # what ran out, what was plentiful, what killed people, from runs played here -> build/playtest-report.html (docs/dev/PLAYTEST_STATS.md)
@@ -72,12 +77,15 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `world` | The game's own save and where logins land (`Home`), the run stash and the test arena |
 | `playground` | The dev test world: boards, weapon range, enemy lab. A new board is one class marked `@PlaygroundStation`, in your own package |
 | `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, opening the world through e4mc |
+| `join` | Turns away players without the mod or with another build of it |
+| `watch` | Watching a run instead of playing: who joins mid run, and the bench in the hub |
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Every layer as one definition (`Layers`), the branches (`Wings`), and what a seed picks from them |
 | `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our own building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), the run's chests (`chest`), themed sets of combat rooms laid out by seed (`sets`, `content/sets`), the floor and ending final bosses share (`finale`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
 | `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
 | `subagent` | The pets that follow a player: who has which, their body, one job for each kind |
+| `follower` | Claude himself in a run: comes along, looks at what is wrong, never fights |
 | `physics` | Sable bridge (only place that imports Sable), per-room body registry, room body assembler, Tool Use grab, physics damage |
 | `enemy` | Entities, AI goals, projectile patterns, spawning what the Pacer asks for |
 | `director` | The Pacer: traditional (non-model) director for waves, pickups and loot |
@@ -85,7 +93,8 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `stats` | What happened in each run, in a file for balancing, and the report made from many |
 | `sound` | Music: the one list of songs, what plays when, the hub's jukebox, and `KcSounds` for sounds with names of ours |
 | `meta` | Unlocks, challenges, per-player save data |
-| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
+| `credits` | The credits after a win and on the main menu |
+| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own for a run) |
 | `net` | Custom payloads |
 | `dev` | Self-tests, robots, photo mode |
 

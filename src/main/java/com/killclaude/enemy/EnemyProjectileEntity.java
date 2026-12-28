@@ -103,6 +103,7 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
         return this.entityData.get(DATA_GROUND_WAVE);
     }
 
+    @Override
     public @Nullable LivingEntity owner() {
         if (this.owner != null && !this.owner.isRemoved()) return this.owner;
         if (this.ownerId != null && level() instanceof ServerLevel server && server.getEntity(this.ownerId) instanceof LivingEntity living) {

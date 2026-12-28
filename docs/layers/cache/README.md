@@ -1,6 +1,6 @@
-# Layer 2: The Cache
+# Layer 3: The Cache
 
-**DRAFT. Don't build from it yet.** It becomes final when james has played The Sandbox whole and that feedback is in [NEW_WORLD](../NEW_WORLD.md) §3 and here (§13). james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
+**The land, the tide, the bell, the secrets and the finale are built. What is left: §12a.** What being layer 3 changes: [NEW_WORLD](../NEW_WORLD.md) §0. james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
 Everything else on this page is **Claude's call**, and james hasn't seen it.
 
 **The request:** *"sunken treasure but i can breathe."* Claude built the bottom of the sea with the treasure on it, and then had to put the sea somewhere. It comes and goes.
@@ -21,7 +21,7 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 | **Ground** | Pale sand in low steps, a mound under the chest, rock shelves round the wall |
 | **Blocks** | Prismarine and stone in wide beds, dark oak, sand. Accent: gold on chests, copper on machines. Plant: coral in groups of one colour, tall kelp. Light: the shaft of sun, and warm lanterns |
 | **"Water"** | The sea, §3. Three thin falls come down from the hole's rim |
-| **Sky** | Only through the hole: bright noon. The cavern has a green haze that never hides the far wall. Ask for it in `client/RunSky` |
+| **Sky** | Only through the hole: bright noon. The cavern has a green haze that never hides the far wall. **Built** (`client/SeaLight`), and it lights the floor too: nothing here needs a lamp to be seen. `levelViews` shows daylight, `roomShots` the real thing |
 | **Biome** | `warm_ocean` (ROOM_KIT §2f) |
 | **Motif** | Labels. Claude has put a tag on everything he hid: *"spoon. nice one"* |
 
@@ -58,6 +58,7 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 | **Lagoon** | A ring from 46 to 57 round the mound | §3. A causeway in the south is dry at every tide |
 | **Tide wheel** | (16, 74), 4 | A ship's wheel on a pump, in view of the causeway |
 | **Shop** | (66, 64), 8 | Under an upturned rowing boat |
+| **Finest Findings** | (−22, 86), 6 | The Bottlings' own shop, a huge corked bottle beside it ([LOCALS](../../LOCALS.md)). `Bottlings` says who stands where |
 | **Wide spot** | The hull hangs over x −118 to −59, z −52 to −14, lowest point 54 | 40 above, and the sand under it stays free. A gangway leads up from the south-east |
 | **Tall spot** | (98, −14), 22, floor 46 | 60 above, 14 below free. Shape the ceiling so |
 | **Door west, door east** | (−106, 52) and (110, 54), 10, floor 46 | In the cavern's wall |
@@ -69,8 +70,8 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 
 - **The main path needs basic movement only,** at low and at high tide.
 - **A door** is the same everywhere here: a round copper hatch with a wheel, in a ring of rock. A sign shows today's branch. A shut one is grown over with coral. Room for 10 around each.
-- **Six secrets,** two for each move (ROOMS §2d). *Leap:* a ledge under the hole's rim beside the shelf, and the top of the wreck's mast. *Wall Kick:* a chimney in the west wall, and the gap between chest and mound. *Slam:* a cracked slab in the lagoon, bare only at low tide, and a rotten hatch in the grotto. All have a way back.
-- **What each wool does.** First: a key turns in the lock, and the first two chains between lid and ceiling pull tight. Second: the lock falls off, the chains start to hum, and the lid opens by a crack. Gold light comes out.
+- **Six secrets,** two for each move (ROOMS §2d), all with a way back. **Built** (`CacheFinds`). *Leap:* a crow's nest on a mast in the sand, level with the entry's ledge, and a pallet of cargo on a chain beside the high shelf. *Wall Kick:* a crack in the west wall and one in the south-east wall, each up to a room with a barred window. *Slam:* a lid on a rock in the lagoon, bare at every tide, and one in the grotto.
+- **What each wool does.** First: a key turns in the lock, and the first two chains between lid and ceiling pull tight. Second: the lock falls off, the chains start to hum, and the lid opens by a crack. Gold light comes out. **Built** (`CacheChest.wools`), without the hum; the lock lies on the mound afterwards.
 
 ## 3. The tide
 
@@ -79,9 +80,10 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 | | Low | High |
 |---|---|---|
 | Lagoon | Ankle-deep at 39 | Up to 43, the edge of the sand |
-| You can reach | The lagoon's floor: two small tunnels, a chest, the cracked slab | Rafts have come up and lie as bridges to the west and to the east. A barrel floats to where its chest is |
+| You can reach | The lagoon's floor, all the way round through a tunnel under the causeway, and a den in the mound's north side with a chest | Two rafts have come up and lie as bridges to the west and to the east |
 
-- **No branch, shop or shrine depends on it.** It opens shortcuts, two of the chests, and the way to one secret.
+- **Built** (`CacheTide`, `CacheLagoon`). Each layer is worked out from the land itself, so water goes to the nearest wall and no further. The run takes it out again. The back of the den is above high water: nobody is caught in it. The older `Tide` is for the playground's plot.
+- **No branch, shop, shrine or secret depends on it.** It opens shortcuts and one chest.
 - **Water that moves is expensive.** The ring is about 3,600 blocks wide open, times 4 high: **15,000 blocks, and that is the limit.** One layer of blocks a second, laid as full source blocks without neighbour updates, and none left behind (PLAYTESTS: the tower's water did). Everything else about the sea, such as the falls and the far pools, stands still.
 - **Try this first.** If it stutters, the ring gets narrower. It is not worth a worse frame.
 - **When the finale starts** the tide goes low by itself and stays there.
@@ -99,20 +101,22 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 
 Claude builds this one, model and code. It is here so that the arena fits it and nobody spends its idea.
 
-A huge octopus of copper with a diving helmet for a head. The Keeper looks out of the helmet's window. It has collected the whole room and will not share. **What is only its own: eight arms come up through the treasure, and each holds something it took from the branches,** an anchor, a hose, a bell, a stolen idol, and fights with that.
-Hit an arm until it lets go, and you have one weapon less against you. When all the arms of a round are empty, the head comes down to see what is wrong. Many small things, where The Thermostat is one big one.
+A huge octopus of copper with a diving helmet for a head, sunk in the middle of the floor. The Keeper looks out of the helmet's window. It has collected the whole room and will not share. **What is only its own: its arms come up through the floor, each with something it took,** an anchor, a hose, a bell, a stolen idol, and fights with that.
+Hit an arm until it lets go, and you have one weapon less against you. When every hand is empty, the head heaves itself up to see what is wrong. Many small things, where The Thermostat is one big one. The whole fight: BOSSES §42.
+
+**What it asks of the arena,** besides the promise above: nothing on the planks within 20 of the middle, and 10 clear above. It changes no block.
 
 ## 5. The world's feature: the diving bell
 
 A copper bell for four on a chain from the ceiling, over a round blue hole. It goes to three stops: the shelf at 78, the sand at 44, and through the hole down to the grotto at 26, where it is dark and lamps come on.
 
-- **What you do:** a lever inside sends it to the next stop. **And it swings:** everybody runs to one side, then to the other, and at a wide swing you can jump out to two places nothing else reaches as easily. One is a chest.
-- **Going through the water is the moment.** The hole is open water, and in the bell it stays dry. The blocks inside the bell are air, and what you see through the windows is water.
-- **Built on what exists:** lifts as in Moving Parts, the swing from `Toys.swing`. Claude makes the model, you make the shaft, the stops and the grotto. If swinging and stopping don't go together, it only goes up and down.
+- **Built** (`CacheBell`), out of blocks. It goes round by itself and rests 5 s at each stop. A small bell on a post at every stop calls it. No lever and no swing: a ride that stops where you expect it won over a swing that might not.
+- **Going through the water is the moment.** Under the hole's lip water falls from springs in the rock all round the shaft, and the bell sinks through the middle of it, dry.
 - **Nothing depends on it.** Stairs lead to the shelf and to the grotto.
-- **To try in the playground first.**
 
 ## 6. Things to push, tip and float
+
+Not built yet.
 
 | What | Where | Leads to |
 |---|---|---|
@@ -144,7 +148,7 @@ Loose cannons slide across and hurt who is in their way: 20 for enemies, 4 for p
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The captain's cabin** | Everything is nailed down, and the door is in the ceiling. One winch. Roll it, and walk out. Safe |
+| 1 | **The captain's cabin** | Safe. Everything is nailed down except a sea chest, and the door is in the ceiling, locked. One winch. On one side you can walk to the door, on the other the chest slides down and bursts open on its key. Work out the order |
 | 2 | **Gun deck** | First fight, with a winch at each end. Cannons slide |
 | 3 | **The galley** | Breather, supplies. On its side: you walk on cupboards |
 | 4 | **The long hold** | Two waves, and the way out is only reachable on the right side. Shooters behind crates lose their cover when it rolls |
@@ -166,7 +170,7 @@ Loose cannons slide across and hurt who is in their way: 20 for enemies, 4 for p
 |---|---|
 | 1 | Keel down |
 | 2 | On its side. The mast lies across the room as a bar to jump and hide behind |
-| 3 | On the other side. After every roll it holds on for a second and then slides: roll twice |
+| 3 | On the other side. After a roll it grabs the mast, and you see it hang there by one hand: roll again, or hit the hand |
 
 Freed, it climbs back to the bow and points forward, and the wool hangs from its hand.
 
@@ -179,7 +183,7 @@ On the way things come through the portholes. The raft is a moving platform on a
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The boiler cellar** | A small raft in a small shaft and a handle. Pump yourself up. Safe |
+| 1 | **The boiler cellar** | A small raft in a small shaft. The handle is on the wall, not on the raft, and a valve lets the water out again. Push a barrel against the valve, pump, and jump on before it is too high. Safe |
 | 2 | **First floor** | A fight across the gap between raft and gallery. Barrels float in the gap and can be shoved into walkers' shins |
 | 3 | **Rising** | Half a minute on the raft. Pings through the portholes, and one valve that lets water out until somebody hits it shut |
 | 4 | **The keeper's room** | Breather on the gallery, supplies, a bed, a very wet book |
@@ -210,11 +214,12 @@ Freed, it gives everybody a gentle shower, and out of the hose pops the wool. Dr
 Claude's lost-property office: shelves, labels, long corridors. Plain inside (ROOM_KIT §3c).
 
 **How it plays.** In a fight room stands a **pile of treasure:** five golden things on a plinth. Thieves come out of holes with a lamp over them, take one each, carry it over their head and make for the nearest hole. **They don't attack while they carry.** Hit one and it drops the thing; walk over it and it goes back by itself.
+**The thief is built:** `EvictorEntity.steal(holes, gone)` sends an Evictor for the things and off to a hole. It only takes item entities, so make the golden things those.
 Other enemies fight you as always, so it is always a choice: him or the thief. The room is won when the waves are over. **What you saved pays:** each thing left is Tokens for everybody. Losing all five loses nothing but the money, and nobody can fail.
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The counter** | One plinth, one thief, slow, no other enemy. You see what it wants |
+| 1 | **The counter** | One plinth, two holes on opposite sides, a thief from each, and a few Tokens in between. A first real choice, with little to lose |
 | 2 | **Shelves A to F** | Two holes. Corridors between shelves, and shelves that can be pushed over to shut one |
 | 3 | **The cloakroom** | Breather, supplies. A window into the vault |
 | 4 | **The turntable** | The plinth stands on a turning floor, four holes, two waves |
@@ -236,7 +241,7 @@ Other enemies fight you as always, so it is always a choice: him or the thief. T
 |---|---|
 | 1 | Enough gold everywhere |
 | 2 | Thieves come as well, and take the gold away from both of you |
-| 3 | Three pieces are left, and it knows. It only lands where nobody stands within 8 |
+| 3 | Three pieces are left. It circles above one, with a white ring of 8 on the floor below it, and lands when nobody stands in the ring |
 
 Freed, it brings back what it took from you: the wool, and one of your own buttons.
 
@@ -248,7 +253,7 @@ A station for listening to the sea. **It is dark in here on purpose:** the one p
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The first bell** | One bell, one room, one door you couldn't see. Safe |
+| 1 | **The first bell** | Safe. The door is on the far side of a room full of shelves, and one ring isn't enough to get there. There is a second bell on the way. Find it before the picture fades |
 | 2 | **Stepping stones** | A way over a shallow basin. Ring, remember, walk. Falling in costs only the time |
 | 3 | **Echo** | Two bells, high and low. The high one shows ways, the low one shows what is wrong with them |
 | 4 | **Listening** | A small fight: Crawlers click on the walls. The bell also dazes them for 1.5 s |
@@ -289,35 +294,37 @@ james: few, and shared between layers (ENEMIES). Eight from the list, one of its
 | From the list | Why here |
 |---|---|
 | Token, Pop-up | The two kinds of fodder. The Pop-up drifts like a bubble |
-| Speculator, Spinner | One shoots where you will be, one stands and turns |
+| Speculator | It shoots where you will be |
 | Crawler | It climbs walls, and here are the best ones |
-| Linter | A shield in a narrow hold. Its blue wave is easy to see on sand and planks |
+| Broadcaster, Captcha | **Met here first.** A ring of shots with one gap, and a thing that only opens when its three panels are hit in order: a lock, in a world of chests |
 | Daemon, Legacy | A target to find, and the heavy one |
 
-**Left out:** Ping, Cursor, Uploader, Scraper, Fork. So this world and Cold Storage share only the Token, the Daemon and the Legacy.
+**Left out:** Ping, Cursor, Spinner, Uploader, Scraper, Fork, Linter, Race Condition, Guardrail. So this world and Cold Storage share only the Token, the Daemon and the Legacy.
 
 | Its own (**Proposed**) | Tags | Cost | Health | What it does | Your answer |
 |---|---|---|---|---|---|
 | **Evictor** | `GROUND` `FODDER` `SWARMER` `LOBBER` `LAUNCHABLE` | 2 | 16 | A hermit crab in a filing box. Picks up the nearest loose thing, a barrel, a dropped Token, the treasure in Finders Keepers, and carries it over its head. If you come close, it throws it, 3, after 0.7 s. With nothing to carry it pinches, 1.6 | Hit it and it drops the thing. Killed, it gives back a little more money than it took |
 
-It belongs to "Add new enemies for the next layers". Until it is there, a Token that walks to the plinth and back stands in.
+Built (ENEMIES §4 has the exact rules). The cast is `cache` in `Cast.LISTS`. For Finders Keepers call `steal(holes, gone)` on it: then it is the thief.
 
 ## 9. Models Claude makes
 
 | Model | For | Until then |
 |---|---|---|
-| The Figurehead, The Siphon, The Magpie, The Angler | Branch bosses | The boss frame's stand-in |
-| The Collector | Final boss | The Tutorial, borrowed (NEW_WORLD §1) |
-| Evictor | Enemy | §8 |
+| The Siphon, The Magpie, The Angler | Branch bosses | Done |
+| The Figurehead | Branch boss | The boss frame's stand-in |
+| The Collector | Final boss | The fight is built, `HoardArena.COLLECTOR`, on a borrowed model |
 | The diving bell | §5 | Copper blocks on a lift |
 | The winch | 7a. Shows whether it is ready | A lever on a post |
 | The pump handle | 7b | The same |
 | The bell | 7d, the tide and the finale | Minecraft's own bell |
-| Five golden things: spoon, duck, crown, trophy, teapot | 7c. Easy to tell from brass | Gold blocks with a floating word |
+| Five golden things: spoon, duck, crown, trophy, teapot | 7c. Easy to tell from brass | **Made:** items `golden_spoon` and so on, `GoldenThings.put` lays one down |
 
 Something else needed? OTHER_AGENTS §4.
 
 ## 10. Whose work it is
+
+**Built** (`CacheWorks`), all of it.
 
 | Claude is still building | Grok was here |
 |---|---|
@@ -346,21 +353,34 @@ Something else needed? OTHER_AGENTS §4.
 
 How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull request (OTHER_AGENTS §3). Each ends with something to look at.
 
-1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. **Stop here until james has tried them.**
-2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. **Stop until james has seen it.**
-3. The shaft for the bell, its three stops and the grotto.
-4. The main area: chest, lock, entrances, shop, food, shrines, secrets. Then a robot crosses it with The Tutorial as a borrowed finale.
-5. Finders Keepers, whole. Then the Pump House, Sonar, the Wreck, each with its boss. The Wreck last: it is three rooms for each room.
-6. The chest opens. Claude's Collector moves in.
+1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. *Built, PR 128 and 130.*
+2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. *Built, PR 132.* Its fixes: §12a.
+3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with `HoardArena.COLLECTOR` as its final boss. *Built, PR 148.*
+4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each. *Built, but the second and third lack their main idea: §12a.*
+5. The chest opens (§4). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 157.*
+6. The secrets. The bell's shaft, its three stops and the grotto. *Both built.* The Wreck with its boss, last because it is three rooms for each room.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
-**What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Collector, the bell's code, the haze, and the way in from layer 1.
+**What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the bell's code, and the way in from The Sandbox.
 
-## 13. What has to happen before this is final
+### 12a. Steps 3 to 5, looked at (Claude, 2026-12-28, PRs 148, 153, 154, 156 and 157)
 
-- [ ] The Sandbox is whole, and james has played it in the big playtest.
-- [ ] That feedback is in NEW_WORLD §3, and this page is changed where it matters.
-- [ ] NEW_WORLD §1 still matches the code.
-- [ ] james has said yes or no to the branches in §7.
+**They are in the trunk,** with my fixes. **Start from the trunk, not from your old branches.** A robot won it, from arrival to The Collector. It teleports and its hits are magic, so it says nothing about fun or whether a room can be solved. No person has played it.
 
-**Not tried by anybody:** all of it. The plan was only checked for places that overlap. Open: whether 15,000 blocks of water can move without a stutter, whether swapping a hold under players feels like rolling, and whether a closed cavern this big needs a shorter view distance.
+**Good. Keep it:** the land with its new walls and kelp, the chest and how it opens, the way Finders Keepers works, and all three bosses' moves.
+
+**Fixed for you, so that you see it coming next time:**
+
+- **Nobody could get into The Pump House.** A branch on the map needs `site.buildings.put`, and the arrivals `gate_<id>` and `in_<id>`. A test asks for them now.
+- **The Pump House had cut away the tower's wall.** Its inside is 12.2 wide and the shaft was 12. The shaft is 14 now.
+- **Its stair doors ate the stairs:** an opened door turns all its cells to air. They are hatches over the holes now.
+- **Winning Finders Keepers crashed the server.** A branch's `wool` must be one of the sixteen wools. It was a gold block, now it is yellow wool.
+- **The last fight could not be started:** the bell hung outside `examTrigger`. And the monument stood in the middle of it: `clearMonument()` only takes the shows away, the blocks are your stage's work.
+- A boss needs all its texts: `sub`, `enter`, `hint1` to `hint3` and each with `.plain`, `round1`, `round2`, `free`. `round1` is said when round 1 is **lost**.
+- **The Cache paid 144% of its prices.** The limit is 110%. I made the fights of all three branches smaller. `[economy]` in the log of `runGameTestServer` says what each pays.
+
+**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own** (Sonar's dark, a Pump House that rises, the turntable, The Wreck). Left on the land: the things of §6.
+
+## 13. Not tried by anybody
+
+No person has played any of it. Open: whether the tide moves without a stutter on a normal computer, whether swapping a hold under players feels like rolling, and whether a closed cavern this big needs a shorter view distance.

@@ -44,7 +44,9 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 | Layer | First | Second | Later |
 |---|---|---|---|
 | **The Terraces** | **The Tutorial** (§15). Built, with attacks of its own, and the bosses you freed come to help | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
-| **The Sandbox** | Designed with that world (BIG_ROUND, 11). Built from the start so that a second needs only its own class, its model and one line | After the layer works | |
+| **The Sandbox** | **The King of the Castle** (§30). Built. Whoever stands highest is king: climb its towers, and it jumps after you | One line in `SandboxLayer`, its class and its model | |
+| **Cold Storage** (layer 3) | **The Thermostat** (§40). A dial that swings between two tempers, and the floor with it: knock its needle back | | |
+| **The Cache** (layer 3) | **The Collector** (§42). Eight arms, each with something it took: make them let go | | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
 last as long as it deserves?
@@ -61,6 +63,10 @@ last as long as it deserves?
 | **The Greenhouse**, "looking after something" | **The Gardener**, in the middle of its garden | Water level | Flood the garden and swim up to its bloom | It takes more valves, and roots hold them shut |
 | **Garbage Collection** (The Sandbox), "letting go" | **The Sweeper**, a street sweeper that can't leave anything lying about | Hookshot, things that fall | It runs under whatever is about to fall; a weight on its lid opens it | One weight, then two soon after each other, then three |
 | **Pull Request** (The Sandbox), "asking for help" | **The Stacker**, sitting on a pile of drawers | Hookshot, things you pull | You pull the bottom drawer out from under it | The handle is in front, then behind, then there are two |
+| **The Hourglass** (The Sandbox) | **The Egg Timer** (§26) | Sand that runs out | It gets stuck in the neck when it stands on the ring as the sand goes | It hops, then the glass runs by itself |
+| **The Toy Boat** (The Sandbox) | **The Skipper** (§28) | A deck that tips | It slides into the mast | An anchor to knock loose, then waves |
+| **High Noon** (The Sandbox) | **Brain Freeze** (§36), an ice lolly | Sunlight | A beam from a mirror melts its ice | It ices the mirrors over, then the sun moves |
+| **The Toy Chest** (The Sandbox) | **Jack** (§38), a jack-in-the-box | Throwing | His own crates, thrown back | He hides under his lid, then his box rolls away |
 | **Layer finale** | **The Tutorial**, with the Keeper locked inside | None. The bosses you freed | Three rounds. In the first two a boss you freed comes to help you knock it over; the last is yours alone, with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
 
 One is pure combat (Hall Monitor), one is combat with height (High Striker), two are about the room (Stationmaster,
@@ -595,6 +601,7 @@ and Claude explains it once.
 | **Dockhand** | Holds up a crate | Hit it. It flies the way you hit it, and finds The Tutorial if that is within 40 degrees |
 | **High Striker** | Its plate, which throws you up, most of the way to The Tutorial | Come down on its bell. It stands still while you are in the air |
 | **Gardener** | A big hand wheel | Turn it five times. Left alone it creeps back, one turn in 3.5 s. Then a wave goes over the whole floor and takes its feet away. It does nothing to players |
+| **Party Popper** | Lobs three powder kegs onto the floor, a teal ring round each, and three more once they are gone | Hit one roughly at The Tutorial, with any weapon. It flies there and bursts after a second. A keg also works when The Tutorial just stands next to it. The burst also breaks the giant keys near it. Players lose 3 in it, as with any keg |
 | Round 3, nobody | Three lamps round its head, out of reach from the floor | Put them out with double jump attacks. What is fired or thrown up there still counts when it lands up to 12 ticks later |
 
 - **They come late on purpose:** 6 s into a round, so that The Tutorial shows its own attacks first. After a try that missed, or once it is up again, a friend rests 3.5 s and most of them move.
@@ -628,10 +635,10 @@ is painted on the floor never lies.
 **The end.** The last hit opens the window's door and the Keeper climbs out, waves, and walks up the steps towards the Host Tower while the run ends. The Tutorial is itself again and says hello to you by name.
 Every level of the Challenge of the Mountain adds half to its health and a quarter to its damage.
 
-**How it is built.** `TutorialEntity` against its `Arena`. `FriendEntity` is all six helpers, on the bosses' own models. `TutorialArena` lays the rails and the plate on the shared `FinaleFloor` (§1a) and takes them away again, so a
+**How it is built.** `TutorialEntity` against its `Arena`. `FriendEntity` is all seven helpers, on the bosses' own models. `TutorialArena` lays the rails and the plate on the shared `FinaleFloor` (§1a) and takes them away again, so a
 level only names its floor (`Site.examFloor`: middle, radius, whether it has piers, where the Keeper goes). Without piers of its own, four come up
 for the fight. Practice:
-`killclaude run boss finale_a`, `finale_b` and `finale_c`, which have every friend between them.
+`killclaude run boss finale_a`, `finale_b`, `finale_c` and `finale_d`, which have every friend between them.
 
 ## 16. Model brief: The Tutorial
 
@@ -696,7 +703,7 @@ The cabinet goes at the end of round 3 with the bars, because its lamps are roun
 
 ## 17. The Party Popper
 
-A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built.** james has fought it: "good", but kegs were too hard to get to it and its hits too weak (2026-12-27). Both are changed since, and not played yet. Claude built it for one birthday and it never knew
+A boss of a themed set, [The Firework Shed](sets/FIREWORK_SHED.md) (`PartyPopperEntity`). **Built.** james has fought it twice. The second time, with kegs that fly to it and harder hits: "perfect" (2026-12-27). Tokens come with each round, four, then four and a Cursor, then three and two Cursors: a couple more than james fought. Claude built it for one birthday and it never knew
 when the party was over.
 
 **Its lid is shut, and only a keg that bursts beside it opens it.** Every starting weapon can light a keg, and a test proves that each of them opens it. A lit keg that is batted at it stops against it instead of flying through.
@@ -978,3 +985,619 @@ Hitbox as the High Striker's. It is seen from below most of the time, so the fac
 | `break`, `hurt`, `freed`, `happy`, `death` | as the High Striker | | `freed`: feels the floor with both hands, checks behind it, lies down flat |
 
 **And the handle,** object id `hook_handle`: a D-shaped grip on a round plate, 16 px, in the orange of the hook points (`#FFB52E`, glowing) on dark steel. Bones `plate`, `grip`; `grip` tips out 25° while it is held, by code. It now is a few boxes drawn by `HandleRenderer`.
+
+## 26. The Egg Timer
+
+The Hourglass's boss (`EggTimerEntity`). A round wind-up kitchen timer that taught people to take their time. Now it goes off at everybody. **Built.** No person has fought it.
+
+**The room** (thread 9): the upper glass. The fight stands on high sand, 32 across. A dark ring lies over the neck in the middle and stays on top of the sand at every height. A wheel hangs on the wall to the east and to the west.
+
+**It is too fat for the neck.** If it stands on the ring when the sand runs out, it gets stuck there for 7 seconds. Then the glass fills again and lifts everybody. This is the branch's lesson, *the floor runs out*, used as a weapon.
+It is not opened from high sand, as the README first had it, because the Gardener is already opened that way with water.
+
+**You learn it first,** in the lower glass: a heavy stone figure stands on the ring there. Turn the wheel, and it gets stuck in the neck and is your step to the way on.
+
+| Round | How it gets about | Who empties the glass |
+|---|---|---|
+| 1 | Walks at you | You: any hit on a wheel empties it in 3 s. Stand by one with the ring between you and it |
+| 2 | Only hops, to where you stood. After a hop it rests 2¼ s | You. Stand on the ring, step off when it jumps, then the wheel |
+| 3 | Walks and hops | The glass, by itself, in 12 s, again and again. The wheels turn nothing. For its last 4 to 5 s it only walks after you, and the glass ticks |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Clock hand** | 1.1 s, white line | A blue hand sweeps once round the whole room, low over the sand. Two of them from round 2 | Jump it |
+| **Tick, tock** | 1.1 s, then 0.9 s each | The floor is a clock face. Every other hour strikes, then the hours between: 2, 3 and 4 beats | Step across to the next hour |
+| **Hop** (from round 2) | 1.2 s, white disc of 3.2 | Lands on it | Step off |
+| **Buzz** | 0.8 s, white disc of 4 | Rings at whoever stays close for 1½ s. Never twice in a row | Step back |
+
+- **What to do is shown.** *When a wheel would catch it,* the ring lights up teal and "Turn a wheel!" stands over it. *In round 3,* "Keep it on the ring!" for as long as the ticking lasts. *After 8 seconds without an opening,* "Lead it onto the ring".
+- **A wheel turned too early** costs about 10 seconds, no health. It can still step onto the ring in the first half second.
+- **Nobody gets stuck:** the glass always fills again, and in round 3 it always runs out again.
+- **Free:** the glass fills, it rides up with you, and the wheels are the room's again.
+
+Numbers (first guess): 130 health a round, hand and hour 4, hop 5, buzz 3. **Saved:** nothing but that the branch is done. **The director sees** the rounds and who was hit by what; **never here:** low gravity, because a jump over the hand would take too long.
+
+## 27. Model brief: the Egg Timer
+
+GeckoLib Animated Model, object id `egg_timer`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a fat round kitchen timer with two short feet. A cream lower half that stands still and a terracotta upper half that turns on it, twelve birch notches round the seam and one brass pointer. Two dot eyes and a smile on
+  the lower half. A brass wind-up knob on top, two small brass bells beside it like ears.
+- *The renovation:* a gray digital clock strapped over its forehead with the cold lamp, always showing the wrong time in bars that are no real digits; a gray iron belt that makes it even fatter; gray clamps over both bells. Work order on its back.
+
+Hitbox 3.0 × 3.4. About 46 px wide, 54 px high. The belt is what gets stuck, so it is the widest part. It must read from 25 blocks.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `body` | `root` | 0,8,0 | lower half, face |
+| `dial` | `body` | 0,26,0 | upper half, notches, pointer. Turns about Y |
+| `knob` | `dial` | 0,46,0 | the wind-up knob |
+| `bell_left`, `bell_right` | `dial` | at their feet | the bells |
+| `foot_left`, `foot_right` | `root` | at the ankles | the feet |
+| `box_1a`, `box_1b` | `bell_left`, `bell_right` | at the bells | the clamps. Gone after round 1 |
+| `box_2` | `body` | 0,30,−20 | the digital clock with the lamp. Gone after round 2 |
+| `box_3` | `body` | 0,20,0 | the belt. Gone at the end |
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 2.0 s | loop | Stands, the dial ticks on by one notch every half second |
+| `move` | 0.8 s | loop | Waddles, two steps |
+| `spawn` | 2.0 s | once | Winds itself up: the dial goes round once, bells ring |
+| `telegraph_hand` | 1.1 s | hold | Leans back, the dial winds the wrong way |
+| `attack_hand` | 1.0 s | loop | The dial goes round once a second, feet planted |
+| `telegraph_tick` | 1.1 s | hold | Rises on its toes |
+| `attack_tick` | 0.9 s | loop | Stamps at 0.05 s, rises again |
+| `telegraph_hop` | 1.2 s | hold | Squats deeper and deeper |
+| `attack_hop` | 0.7 s | once | Stretched in the air, lands squashed at the end. Code moves it |
+| `telegraph_buzz` | 0.8 s | hold | The bells tremble |
+| `attack_buzz` | 0.6 s | once | Shakes all over from 0.1 s |
+| `strain` | 1.0 s | loop | Every boss has it; this fight doesn't use it |
+| `yanked` | 0.5 s | loop | Sinking: arms-out panic with its feet, looking down |
+| `stunned` | 2.0 s | loop | Stuck to the belt, tilted 8°, feet out of sight, wriggling |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s, pops up at the end |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | The dial runs down to nought, one clean *ding*, a happy hop |
+| `happy` | 4.0 s | loop | Ticks calmly, sways |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+**Made** (`art/scripts/egg_timer.py`). The notches stand on the lower half and the pointer turns past them. The belt sits at 17 to 22 px, because the boss sinks 1.2 blocks and is to hang on it.
+
+## 28. The Skipper
+
+The Toy Boat's boss (`SkipperEntity`). A roly-poly sailor with a weighted bottom, who taught people to keep their balance. It can't fall over, but it slides. **Built.**
+
+**james played the first version** (2026-12-27): "a confusing third phase with the anchor its not really clear and too many tips required in chat". There the thrown anchor set it *free* and a swell came on top. This is the second version. **No person has fought it.**
+
+**The room** (thread 9): the boat's deck, 37 by 21, open edges, one mast in the middle. It tips sideways, up to about 12 degrees in 1½ s, to wherever players stand. The boss has no weight, or one player could never tip it.
+
+**It opens when it slides into the mast.** Get the mast between you and it: the deck tips to your side and it comes sliding. It lies there for 7 seconds. A slow bump doesn't count.
+
+**You learn it first** in a quiet room, where you tip the floor to slide a heavy trunk into a post.
+
+| Round | What is new | What you see |
+|---|---|---|
+| 1 | Nothing holds it, except while it attacks | Arrows on the deck run the way it slides. They turn teal when the mast is at the end of them |
+| 2 | **Its anchor sticks in the deck and holds it.** Three hits knock it loose, with any weapon, and it slides at once. After 8 s it throws it again | A tight chain, the anchor glowing teal in a teal ring, leaning further with every hit. The chain clanks when the deck pulls at it |
+| 3 | **The anchor is gone. Waves come instead,** from one side and then the other, and tip the deck by themselves for 3 s | A ridge of sand rises along the high side for 2¼ s, and the arrows already show where it will slide. Stand with the wave and it goes fast, against it hardly at all |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Rock** | 0.9 s, then 0.7 s, white line of 6 | Slams down in front, swings back and slams down behind. In round 3 in front once more | Beside it. Getting behind it is wrong |
+| **Anchor** (round 2, whenever it has it) | 1.1 s, white disc of 2.2 | Lands there and sticks. The boss gets no further than 6 from it | Off the disc, then hit it |
+| **Cannonballs** | 1.2 s, white lines | 3 or 4 roll across the deck, from the high side to the low one. A wave brings 3 | Between the lanes |
+
+- **Sliding, it knocks you aside** for 3. Behind the mast you are safe, which is where you should be.
+- **Few words:** "Slide it into the mast!" over it when it would work now, "Knock it loose!" over an anchor nobody has touched for 3 s. Claude says one line when it comes in, one after each round, and a hint only after a minute without an opening.
+- **Its marks lie on the tipped deck,** not level in the air (`FloorMarks`).
+- **For a party:** the deck goes where most of you stand. Four people on four sides tip nothing, so they have to talk. In round 2 one hits the anchor while the others stand right.
+
+Numbers (first guess): 130 health a round, Rock 5, Anchor 4, balls and sliding 3. **Saved:** nothing but that the branch is done. **The director sees** the rounds, crashes and who went overboard; **never here:** low gravity, over open edges.
+
+## 29. Model brief: the Skipper
+
+GeckoLib Animated Model, object id `skipper`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a roly-poly toy: one big round wooden bottom like half a ball, a smaller round upper body, a round head. Cream face with terracotta cheeks, two dot eyes, a smile, a short birch beard. A terracotta jacket painted on, two rows of brass buttons,
+  a flat cream sailor's cap. Short mitten arms. No legs at all.
+- *The renovation:* a gray iron ring round its bottom like ballast, a gray box over the cap with the cold lamp, and a gray steel plate on its back with the work order, which the anchor's chain comes out of. The anchor itself is drawn by code while it is out; on the back plate it hangs as a
+  bone.
+- No navy, no badges, no real branding.
+
+Hitbox 2.8 × 3.6. The bottom about 44 px across, 58 px high in all.
+
+| Bone | Parent | Pivot | Contents |
+|---|---|---|---|
+| `root` | — | 0,0,0 | empty; hurt and spawn |
+| `tilt` | `root` | 0,0,0 | the whole figure rocks about this |
+| `body` | `tilt` | 0,12,0 | bottom and jacket |
+| `head` | `body` | 0,42,0 | face, beard, cap |
+| `arm_left`, `arm_right` | `body` | at the shoulders | the arms |
+| `anchor` | `body` | 0,28,18 | the anchor on its back. Code hides it while it is out |
+| `box_1` | `head` | 0,56,0 | the box with the lamp. Gone after round 1 |
+| `box_2` | `body` | 0,28,14 | the back plate. Gone after round 2, and the anchor with it |
+| `box_3` | `body` | 0,8,0 | the iron ring. Gone at the end |
+
+| Animation | Length | Loop | What it does |
+|---|---|---|---|
+| `idle` | 2.0 s | loop | Rocks a little |
+| `move` | 1.0 s | loop | Rolls along, leaning into it |
+| `spawn` | 2.0 s | once | Lies on its side, swings upright, overshoots, settles |
+| `telegraph_rock` | 0.9 s | hold | Leans far back |
+| `attack_rock` | 1.7 s | once | Down flat in front at 0.1 s, flat behind at 0.8 s, and up again |
+| `attack_rock_thrice` | 2.4 s | once | Round 3: in front again at 1.5 s, and then up |
+| `telegraph_anchor` | 1.1 s | hold | Swings the anchor round over its head |
+| `attack_anchor` | 0.5 s | once | Lets go at 0.05 s, leans after it |
+| `telegraph_balls` | 1.2 s | hold | One arm up, cheeks full |
+| `attack_balls` | 0.6 s | once | Arm down at 0.1 s: *fire* |
+| `slide` | 0.6 s | loop | Tipped back, arms wheeling. Code plays it while it slides |
+| `strain`, `yanked` | 1.0 s, 0.5 s | loop | Every boss has them; this fight doesn't use them |
+| `stunned` | 2.0 s | loop | Lying against the mast at 60°, head rolling |
+| `break` | 1.5 s | once | Shakes 0.8 s, bursts at 1.0 s, swings upright |
+| `hurt` | 0.25 s | once | `root` only |
+| `freed` | 3.0 s | once | Rocks wide, slower and slower, stands dead still, salutes with its cap |
+| `happy` | 4.0 s | loop | Rocks gently, as if at sea |
+| `death` | 0.6 s | hold | Shrinks to nothing. Only for admin commands |
+
+**Made** (`art/scripts/skipper.py`). It leans on its round edge: the script lifts it by as much as that would go into the deck.
+
+## 30. The King of the Castle
+
+The Sandbox's first final boss (`CastleKingEntity`, its floor `CastleArena`). A big sand mould that taught people to take turns on top of the heap. Then it got on top and stayed there. **Built,** and in The Sandbox's court. A robot has beaten it, no person has.
+
+**Before it:** the bell knocks the castle down (**Decided**, james), and the bare court inside its wall is the arena (`Court`).
+
+**It can't bear anybody being higher than it.** Its own attack, the bucket, turns out towers of sand with steps, each a double jump high. Stand on the top step for less than half a second, and it jumps up there after you. Sand doesn't hold a king: the tower
+goes, it sinks into the heap and is open for 7½ seconds, on the floor, for any weapon. **Its unique thing:** it builds the way it is beaten, out of the floor, and the arena is another one every time.
+
+| Round | Where it stands | How high you must get |
+|---|---|---|
+| 1 | Strolls about in the middle | Two steps, 4 blocks. Up to two towers |
+| 2 | On a hill of its own, 3 high. You see it from everywhere | Three steps, 6 blocks |
+| 3 | The same | The same, but the sand is dry: a tower stands for 13 seconds and crumbles for the last 4. Up to three towers |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Buckets** | 1.5 s, two or three white discs near you | The buckets come down one after another. Under each stays a step | Step off, then climb |
+| **Moat** | 1.4 s, a white ring from 5 to 20 blocks out | The tide comes in all round it | Close to it, or up on the sand |
+| **Bow!** | 1.3 s, its words | Its crown flies out as a ring at the height of your head, wherever you stand. Two of them in round 2, three in round 3 | Sneak until they have passed |
+| **Flags** (from round 2) | 1 s, then 0.8 s each, white discs | "Mine!" Three or four times, a flag where each player stands | Keep moving |
+| **Leap** | 1.3 s, white disc on the top step | It lands there and goes through | Get off. It comes down all the same once it has jumped, so there is no need to wait |
+
+- **What to do is shown.** *After 8 seconds without an opening* a teal ring lies on every top step and "Get higher than it!" stands over it. "Bow! (sneak)" and "Here it comes! Off the tower!" while those last.
+- **Nobody gets stuck:** with no tower standing, a bucket is always the next thing it does. A bucket or its hill lifts whoever is in the way on top.
+- **For a party:** one goes up while the others keep below, and whoever is up is king.
+- **Free:** hill and towers go, the Keeper climbs out and walks off north.
+
+Numbers (first guess): 160 health a round, buckets and Leap 5, the rest 4. **Saved:** nothing; a finale broken off starts again. **The director sees** the rounds and who was hit by what; **never here:** low gravity, because the steps are the fight.
+
+**What it needs of an arena:** 18 clear blocks round the middle, 8 up. It empties the space over the floor, so it can't fight in water (not at The Terraces).
+
+## 31. Model brief: The King of the Castle
+
+GeckoLib Animated Model, object id `castle_king`. Everything technical, and the renovation's look, as in §4 and §6. **Made** (`art/scripts/castle_king.py`).
+
+**Look.**
+- *The helper:* a sand mould come alive: a big upside-down toy bucket for a body, sand-coloured inside and faded terracotta outside, with a rim, castle battlements cut into its lower edge and a birch handle hanging in front like a chain of office. Two dot eyes and a smile under the rim, two mitten
+  arms, one with a big birch spade. On top a paper crown, brass-coloured, a bit crooked. **In its belly a round window, and the Keeper behind it.**
+- *The renovation:* a second crown of gray steel clamped over the paper one, with the cold lamp and four flat points; gray shoulder plates; a gray grille over the window, with the work order.
+
+Hitbox 3.4 × 5.0. It must read as a king from 40 blocks: the crown is the widest thing at the top.
+
+| Bone | Parent | Contents |
+|---|---|---|
+| `root`, `body` | —, `root` | empty; the bucket, the face, the window |
+| `crown` | `body` | the paper crown. It leaves the head during Bow: code hides the bone |
+| `arm_left`, `arm_right`, `spade` | `body`, `arm_right` | arms, spade |
+| `foot_left`, `foot_right`, `handle` | `root`, `body` | feet, the bucket's handle |
+| `box_1` | `body` | shoulder plates. Gone after round 1 |
+| `box_2` | `body` | the grille. Gone after round 2: from then on you see the Keeper |
+| `box_3` | `crown` | the steel crown. Gone at the end |
+
+| Animation | Length | What it does |
+|---|---|---|
+| `idle`, `move` | 2.0 s, 1.0 s, loops | Looks down on everybody; waddles, handle swinging |
+| `spawn` | 2.0 s, once | Pushes up out of the heap, shakes off sand, puts its crown straight |
+| `telegraph_bucket`, `attack_bucket` | 1.5 s hold, 0.4 s loop | Lifts the spade in both hands; pats the ground, once for each bucket |
+| `telegraph_moat`, `attack_moat` | 1.4 s hold, 0.5 s once | Draws a circle round itself with the spade; stamps |
+| `telegraph_bow`, `attack_bow` | 1.3 s hold, 0.5 s once | Points at the floor, chin up; flings the crown |
+| `telegraph_flags`, `attack_flags` | 1.0 s hold, 0.8 s loop | A flag in each hand; stabs one down |
+| `telegraph_leap`, `attack_leap` | 1.3 s hold, 0.8 s once | Stamps with rage, crouches; stretched in the air, belly first |
+| `yanked`, `stunned` | 0.5 s, 2.0 s, loops | Sinking, arms up; in sand to the belly, crown over its eyes |
+| `break`, `hurt`, `death` | as §16 | |
+| `freed`, `happy` | 5.0 s once, 4.0 s loop | Opens the window, the Keeper is on the floor at 5.0 s; takes off its crown and holds it out |
+
+When it is in, the names in `CastleKingEntity.Attack` and `attackNames` change, and `standIn` goes.
+
+## 32. The Core Dumper
+
+A boss of a themed set, [The Sand Works](sets/SAND_WORKS.md) (`CoreDumperEntity`, its room `UnloadingBay`). **Built, not played.** A wind-up toy truck that carries sand to a castle that is long finished.
+
+**Only a press opens it.** It drives to where you stood and parks there to wind itself up. Two long belts have a press at their far end. Stand on one, step aside, and turn the belts with the target once it has parked: they take it under the press.
+Its horn turns the belts away from the presses before every drive, so they have to be turned each time.
+
+| Round | What changes |
+|---|---|
+| 1 | The belt holds it until it arrives |
+| 2 | It leaves when it is wound up. Every other time it tips out sand first |
+| 3 | It drives twice before it parks |
+
+| Attack | Told by | What to do |
+|---|---|---|
+| Drive, 7 | 1 s, a lane on the floor, its horn | Out of the lane |
+| Sand, 5 a heap | 1 s, then circles for 1.3 s | Leave the circle |
+
+## 33. Model brief: the Core Dumper
+
+GeckoLib Animated Model, object id `core_dumper`, the rest as in §19. Until then it wears the Hall Monitor's model.
+
+**Look.**
+- *The helper:* a tin toy dump truck on four fat wheels, faded yellow and terracotta, longer than it is wide. The windscreen is its face: two sleepy round eyes, the grille a smile. A load of sand in the tipper. **A brass wind-up key on its left side, as big as a dinner plate:** everybody has to see from
+  across the room whether it is winding.
+- *The renovation:* gray plates over the bonnet, a gray lid on the tipper, a gray bumper with the cold lamp.
+
+Hitbox 2.8 × 3.0. It may be 3.5 blocks long.
+
+| Bone | Parent | Contents |
+|---|---|---|
+| `root`, `body` | —, `root` | empty; chassis, cab, face |
+| `tipper` | `body` | tips backward, pivot at its rear edge. The sand is in it |
+| `key` | `body` | the wind-up key, turns on its own axis |
+| `wheel_1` to `wheel_4` | `root` | the wheels |
+| `box_1` | `body` | bonnet plates. Gone after round 1 |
+| `box_2` | `tipper` | the lid. Gone after round 2 |
+| `box_3` | `body` | the bumper with the lamp. Gone at the end |
+
+| Animation | Length | What it does |
+|---|---|---|
+| `idle`, `move` | 2.0 s, 1.0 s, loops | Rattles on the spot, key turning slowly; trundles |
+| `spawn` | 2.0 s, once | Rolls in backward, brakes, bounces |
+| `telegraph_drive`, `attack_drive` | 1.0 s hold, 0.4 s loop | Rears back, honks; wheels spinning, nose down |
+| `telegraph_dump`, `attack_dump` | 1.0 s hold, 0.7 s once | The tipper goes up; sand flies at 0.1 s |
+| `parked` | 1.0 s, loop | Eyes shut, the key winds round once a second in clicks |
+| `stunned` | 2.0 s, loop | Pressed flat to half its height, wheels splayed |
+| `break`, `hurt`, `death` | as §19 | |
+| `freed`, `happy` | 3.0 s once, 4.0 s loop | Pops back into shape, the key falls still, it sighs; rocks on its wheels |
+
+When it is in, `CoreDumperEntity` plays `parked` while it stands (`RECOVER`), the names in `Attack` and `attackNames` change, and `standIn` goes.
+
+## 34. The Bit Bucket
+
+The second boss of [The Sand Works](sets/SAND_WORKS.md) (`BitBucketEntity`, its room `SandPit`). **Built, not played.** A sand pail as big as a shed, stuck in the middle of its room. You throw things in and never see them again.
+
+**It swallows whatever the belts bring, and only a toy brick jams it.** Four belts lead to it. A load hangs over one of them for 1.7 s, then drops: in turns a red brick and yellow sand, each with an outline in its color. Its horn turns the belts the way it likes: toward it for sand, away from it for a brick.
+So every load has to be answered with the target. Sand that arrives washes a brick down, and it belches. A brick that was missed comes again after the next sand.
+
+| Round | How it opens | What changes |
+|---|---|---|
+| 1 | One brick | |
+| 2 | Two bricks, with no sand in between | Attacks faster, one more heap |
+| 3 | The same | Its horn sounds a second time once a load has dropped, and turns the belts back |
+
+| Attack | Told by | What to do |
+|---|---|---|
+| Spin, 7 | 0.9 s, a circle 6.5 round it. Only when somebody is that close | Step out |
+| Sand, 5 a heap | 1 s, then circles for 1.3 s | Leave the circle |
+| Belch, 6 | 1.2 s, a circle 9 round it. Only after it has had sand | Step out, or keep the sand away |
+| Bite, 5 | A belt that runs toward it | Get off the belt |
+
+It never moves, which is meant to feel unlike the Core Dumper: there you place the boss, here you sort what comes to it.
+**The director sees** the rounds and who was hit by what. **A party:** one watches the loads, one stands by a target. Alone a target is never more than a few steps away.
+
+## 35. Model brief: the Bit Bucket
+
+GeckoLib Animated Model, object id `bit_bucket`, the rest as in §19. Until then it wears the Party Popper's model.
+
+**Look.**
+- *The helper:* a child's sand pail, upright and open at the top, wider there, faded terracotta outside and sand-coloured inside, battlements pressed into its foot. Round eyes below the rim, and **the rim itself is the mouth:** the front of it folds down like a lip when it eats. The handle lies behind it like a
+  ponytail, a small spade stuck in the sand at its side. It has no legs: it stands in a heap of its own sand.
+- *The renovation:* a gray steel hoop round its middle, a gray funnel on its rim that makes it swallow faster, and the cold lamp on the hoop.
+
+Hitbox 3.4 × 3.6.
+
+| Bone | Parent | Contents |
+|---|---|---|
+| `root`, `body` | —, `root` | the heap of sand; the pail and its face |
+| `lip` | `body` | the front of the rim, folds down |
+| `handle` | `body` | swings round over the top |
+| `spade` | `body` | the spade at its side |
+| `brick_1`, `brick_2` | `body` | red bricks stuck in its mouth. Code shows as many as it has |
+| `box_1` | `body` | the lower hoop. Gone after round 1 |
+| `box_2` | `body` | the funnel. Gone after round 2 |
+| `box_3` | `body` | the upper hoop with the lamp. Gone at the end |
+
+| Animation | Length | What it does |
+|---|---|---|
+| `idle` | 2.0 s, loop | Looks round, smacks its lips |
+| `spawn` | 2.0 s, once | Pushes up out of the sand |
+| `telegraph_spin`, `attack_spin` | 0.9 s hold, 0.6 s once | Winds itself back, spade out; once round, contact at 0.1 s |
+| `telegraph_throw`, `attack_throw` | 1.0 s hold, 0.6 s once | Sucks in sand, cheeks full; spits it up at 0.1 s |
+| `telegraph_belch`, `attack_belch` | 1.2 s hold, 0.7 s once | Swells; belches in a ring at 0.1 s |
+| `eat` | 0.5 s, once | Snaps at what the belt brings |
+| `stunned` | 2.0 s, loop | Tipped forward, bricks sticking out, tongue hanging |
+| `break`, `hurt`, `death` | as §19 | |
+| `freed`, `happy` | 3.0 s once, 4.0 s loop | Tips over gently and pours it all out: bricks, sand, a lost shoe; rocks, handle swinging |
+
+When it is in, the names in `BitBucketEntity.Attack` and `attackNames` change, and `standIn` goes.
+
+## 36. Brain Freeze
+
+High Noon's boss (`BrainFreezeEntity`). An ice lolly as big as a door that handed out lollies at noon, so that people took a break. Somebody bolted a cooling unit on it, and now it is frozen in a block of ice. **Claude's call. Built.** A robot beats it in 88 s, no person has fought it.
+
+**The room:** High Noon's last yard, radius 18, four mirrors in the corners of a square, sun on two of them. It burns players as everywhere in the branch, and not the boss.
+
+**It opens when its ice has melted.** Turn a mirror so that its beam crosses the floor, and stand on the far side of the beam: it walks straight at you, light or no light. Two seconds in the light and the ice is off for 7 seconds. In the shade it freezes over again, slowly.
+
+| Round | What is new |
+|---|---|
+| 1 | Only the mirrors, which begin turned to the wall |
+| 2 | **It ices the mirrors over.** A block of ice sits on them; one hit knocks it off, the next one turns the mirror. The round begins with both iced |
+| 3 | **The sun moves.** It falls on one of the two mirrors and changes every 10 s, with the warm floor as a warning. Set both |
+
+After every round the mirrors are back where they began.
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Breath** | 1.1 s, white fan of 8, 70° wide | Cold air | Beside it |
+| **Spikes** | 1.2 s, six white discs in a row | Ice grows out of the floor, one after the other | Off the row |
+| **Frost** (round 2) | 1.5 s, white line to a mirror | Ices that mirror over | Off the line. You had time to use the light: it waits 14 s before the next |
+| **Cold snap** (from round 2, every fourth) | 3.2 s, the whole yard white, teal rings round the mirrors in the sun: "Get in the sun!" | Everything that isn't in sunlight freezes | Into the light. The place you have kept out of all along |
+
+- **What to do is shown:** the ice round it gets lower and thinner and drips, "It's melting!" over it, teal rings round iced mirrors, and after 10 s without an opening round the ones that shine.
+- **For a party:** one turns, one leads. **The director** never takes the light away here.
+
+Numbers (first guess): 130 health a round, 2, 2.3 and 2.7 s to melt, Breath and Spikes 4, Frost 3, Snap 5.
+
+## 37. Model brief: Brain Freeze
+
+GeckoLib Animated Model, object id `brain_freeze`. Everything technical, and the renovation's look, as in §4 and §6. **Made** (`art/scripts/brain_freeze.py`). **Code draws the block of ice round it,** so the model has none.
+
+**Look.**
+- *The helper:* an ice lolly standing on its stick: a tall body with a round top, terracotta over cream over sage in three soft wavy bands, a bite out of one upper corner. A birch stick below, which is its one leg; it hops. Two dot eyes, terracotta cheeks, a small smile, two short mitten arms, one holding a little birch tray.
+- *The renovation:* a gray steel cooling unit clamped over the top like a hat, with fins, a fan and the cold lamp; a gray clamp round the stick; a gray plate with the work order on its back.
+
+Hitbox 2.4 × 3.6. About 34 px wide, 58 high.
+
+| Bone | Parent | Contents |
+|---|---|---|
+| `root`, `body` | —, `root` | empty; the lolly with its face |
+| `stick` | `root` | the leg |
+| `arm_left`, `arm_right`, `tray` | `body`, `arm_right` | arms, tray |
+| `treats` | `tray` | three small lollies, for you. Only seen in `freed` and `happy` |
+| `drips` | `body` | drops along its lower edge. Only seen in `stunned` |
+| `box_1` | `body` | the back plate. Gone after round 1 |
+| `box_2` | `stick` | the clamp. Gone after round 2 |
+| `box_3`, `fan` | `body`, `box_3` | the cooling unit and its fan. Gone at the end |
+
+| Animation | Length | What it does |
+|---|---|---|
+| `idle`, `move` | 2.0 s, 0.8 s, loops | Shivers a little, fan turning; small stiff hops |
+| `spawn` | 2.0 s, once | Drops in stick first, wobbles, stands |
+| `telegraph_breath`, `attack_breath` | 1.1 s hold, 0.7 s once | Breathes in, cheeks full, leaning back; blows from 0.1 s |
+| `telegraph_spikes`, `attack_spikes` | 1.2 s hold, 1.5 s once | Lifts itself off the floor; stamps the stick down at 0.05 s and stays bent forward |
+| `telegraph_frost`, `attack_frost` | 1.5 s hold, 0.6 s once | Points the tray at a mirror; flicks it at 0.1 s |
+| `telegraph_snap`, `attack_snap` | 3.2 s hold, 1.0 s once | Arms wide, fan faster and faster; claps at 0.1 s |
+| `stunned` | 2.0 s, loop | Soft and leaning over, dripping, eyes in spirals |
+| `strain`, `yanked`, `break`, `hurt`, `death` | as §29 | |
+| `freed`, `happy` | 3.0 s once, 4.0 s loop | Shakes off the last frost, holds out its tray; sways |
+
+## 38. Jack
+
+The Toy Chest's boss (`JackEntity`). A jack-in-the-box who is meant to say boo, and now throws the furniture. *Return to Sender* (ROOMS §5a). **Claude's call. Built.** A robot beats him in 92 s with real grabs and throws, no person has fought him.
+
+**The room:** The Toy Chest's last one, radius 18, with its six loose crates. Everybody has Tool Use.
+
+**He opens when a crate hits him** while he looks out of his box: he falls over the edge and hangs there for 7 seconds. Thrown, pushed or swung all count (`physics/BodyTarget`), and it has to be a player's doing. His own throws give you the crates. The lid stops everything.
+
+| Round | What is new |
+|---|---|
+| 1 | He is always out |
+| 2 | **He hides.** 3 s under his lid with a little tune, then out for 9½ s. Have a crate ready |
+| 3 | **His box has wheels.** Under the lid it rolls to another corner first, and he pops out there |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Pitch** | 1.6 s, white line to where you stood, a crate rising over his head | Throws it. It hurts as any crate does, 6 at most | Step aside, then pick it up |
+| **Glove** | 1.0 s, white line of 11 | A boxing glove on a spring | Step aside |
+| **Roll** (round 3) | 1.3 s, a wide white line | The box rolls along it | Off the line |
+
+- **What to do is shown:** a teal ring round the nearest crate and "Throw it at him!" while he is out.
+- He never takes a crate that somebody stands next to. Crates that leave the room come back.
+- **For a party:** a crate for each. **The director** never changes gravity or takes crates away here.
+
+Numbers (first guess): 130 health a round, Glove 4, Roll 3.
+
+## 39. Model brief: Jack
+
+GeckoLib Animated Model, object id `jack`. Everything technical, and the renovation's look, as in §4 and §6. **Made** (`art/scripts/jack.py`). Box, lid, spring and glove are the model's; code only shows the wheels.
+
+**Look.**
+- *The helper:* a square toy box, sage sides with a cream frame, a spiral painted on the front, a crank with a terracotta knob on the right. A lid on a hinge at the back. Out of it a fat spring, and on the spring a round cheerful figure: cream face, two dot eyes, a big grin, a collar of terracotta and sage points, a soft cap with two brass bells, two mitten arms.
+- *The renovation:* gray steel corners bolted on the box, a gray padlock on the lid, a gray plate with the work order on the front, and over the cap a gray box with the cold lamp.
+- No clown make-up, nothing scary.
+
+Hitbox 2.8 × 4.4. The box 44 px wide and 30 high, the figure up to 70.
+
+| Bone | Parent | Contents |
+|---|---|---|
+| `root`, `box`, `lid`, `crank` | —, `root`, `box`, `box` | empty; the box; its lid; the crank |
+| `spring_1` to `spring_3` | `box` | the spring. Each is stretched on its own, and the script puts the figure on the top end |
+| `body`, `head`, `arm_left`, `arm_right`, `horn_left`, `horn_right` | `box`, `body`, `head` | the figure |
+| `glove`, `glove_spring` | `box` | only seen in `attack_glove`, which has the glove's 11 blocks and its times from `JackEntity` |
+| `box_1` | `box` | padlock and front plate. Gone after round 1 |
+| `box_2` | `box` | the steel corners. Gone after round 2: wheels come out below |
+| `wheels` | `box` | only from round 3 |
+| `box_3` | `head` | the box with the lamp. Gone at the end |
+
+| Animation | Length | What it does |
+|---|---|---|
+| `idle`, `hidden` | 2.0 s, 0.5 s, loops | Sways on his spring; lid shut, box rattling, crank turning |
+| `pop`, `duck` | 0.4 s, 0.3 s, once | Out with the arms up; in, and the lid falls shut |
+| `spawn` | 2.0 s, once | The box drops in, the crank turns, he pops out at 1.6 s |
+| `telegraph_pitch`, `attack_pitch` | 1.6 s hold, 0.6 s once | Both arms up under the crate; throws at 0.05 s |
+| `telegraph_glove`, `attack_glove` | 1.0 s hold, 0.95 s once | Winds up one arm; leans after it, glove furthest out at 0.25 s |
+| `telegraph_roll`, `attack_roll` | 1.3 s hold, 0.4 s loop | Lid shut, box rocking on its wheels; rolling |
+| `stunned` | 2.0 s, loop | Hanging over the front edge, arms down, bells swinging |
+| `strain`, `yanked`, `break`, `hurt`, `death` | as §29 | |
+| `freed`, `happy` | 3.0 s once, 4.0 s loop | Pops up as high as he can and says boo with open arms; bobs |
+
+## 40. The Thermostat
+
+Cold Storage's first final boss (`ThermostatEntity`, its floor `rooms/content/cold_storage/FloeArena`). It kept a small house warm. Then somebody set it to *forever* and locked it, and now it swings from too cold to too warm and finds no middle. **Claude's call.** Built. A robot wins all three rounds with the blade in 2½ minutes; no person has played it. In its own arena (`ColdArena`) it reads well in the pictures. To try it: The Thermostat on Cold Storage's board, or `/killclaude run boss finale_thermostat`.
+
+A dial as tall as a house on two skis, blue on its right half and red on its left, with a needle for a nose. The Keeper sits behind the glass.
+
+**Its unique thing: the needle is its health bar, its clock and its weak spot in one.** It stands in the cold or in the warm, and the whole floor is what the needle says. After two attacks **it turns itself over:** the needle creeps across the dial to the other side, glowing teal.
+**Hit it in the face while it creeps and every hit knocks the needle back.** Three hits, and it is thrown right over the wrong end: the glass fogs, it doesn't know what it wants any more and lies open for 7½ seconds. Too late, and the needle arrives: a great blow, and the floor turns.
+
+- **Any weapon, from the front.** From behind it clinks. A hit counts once every 5 ticks, whatever it does, so a fast gun doesn't skip the moment.
+- **One hit more for each friend.**
+
+| | Cold | Warm |
+|---|---|---|
+| Floor | Bare ice. You slide | Gray slush. You have grip |
+| It | Slow and heavy | Quick |
+| First attack | **Cold front** | **Heat lamp** |
+| Second attack | **Icicles** | **Downhill** |
+| When the needle arrives here | **Freeze:** everything within 11 of it | **Thaw:** everything further than 11 from it |
+
+| Attack | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Cold front** | 1.3 s, a white strip along the edge of the floor it comes from | A low wall of frost crosses the whole floor. Two in round 2, from two sides in round 3 | Jump over it |
+| **Icicles** | 1.4 s, white discs, one on each player and four more | They come down and stay for 8 s. On ice they are something to stop against | Off the disc |
+| **Heat lamp** | 1.1 s, a narrow white fan of 26 blocks, beside whoever it looked at | Its dial shines, and the beam turns through 120° in 3 s, over them and on | Run ahead of it, round behind the boss |
+| **Downhill** | 0.8 s the first, 0.5 s each after, a white line | Skis across the floor three times | Beside the line |
+| **Freeze**, **Thaw** | All the needle's way, filling in white: a disc round it, or everything but that disc | See above | Out, or in close |
+
+| Round | What is new | What you see |
+|---|---|---|
+| 1 | It stands still while the needle creeps, 3.5 s | |
+| 2 | **It skis round the floor while the needle creeps,** 4.5 s, always with its face to the middle | It goes to the edge first, and snow sprays from its skis |
+| 3 | **It is both at once.** The floor is ice on one half and slush on the other, and cold and warm attacks take turns | A straight edge through the middle |
+
+**Clear without a word of chat** (james, on the Skipper): the needle only ever moves for one reason, it glows only when hitting it does something, and every hit moves it. The words over it are "Knock it back!" while it creeps. Claude says one line at the start and one for each round.
+
+- **Free:** the lock falls off, the needle settles in the middle, and the floor becomes what the level had there. The Keeper climbs out.
+- **For a party:** one keeps its face turned, the others get in front too. It looks at whoever hit it last while the needle creeps, so it can be led.
+- **Driven** (FINALE §3): its charge is Downhill, a groove of ice behind it.
+
+Numbers (first guess): 160 health a round, Downhill, Freeze and Thaw 5, the rest 4. **Saved:** nothing; a finale broken off starts again. **The director sees** the rounds and who was hit by what. How often the needle was knocked back he doesn't see yet. **His:** which temper it starts in. **Never here:** low gravity, over a floor that makes you jump.
+
+**What it needs of an arena:** a flat floor, 26 round the middle, 9 clear above it. It lays the floor's top layer anew (`FinaleFloor.set`, y −1) and takes away a snow carpet on it. It never opens a hole.
+
+## 41. Model brief: The Thermostat
+
+GeckoLib Animated Model, object id `thermostat`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* an old round wall thermostat come alive. A thick disc standing on its edge, cream enamel with a brass rim, a scale of ticks round it. **Its right half pale blue, its left half warm red** (so blue is on the left for whoever looks at it), with a flake and a sun. A brass needle from the middle, as long as the dial is wide, tip up. Under the needle's hub a round window
+  with the Keeper behind it. Two dot eyes over the window and a smile under it. Two stubby mitten arms, a knitted scarf round the foot, and **two birch skis** on short legs. On the back a brass coil spring, visible.
+- *The renovation:* a gray lock bar across the top of the dial with a label plate, on which **FOREVER** stands, and the cold lamp; a gray grille over the window with the work order; gray clamps round both skis.
+
+Hitbox 3.4 × 5.0. The dial about 76 px across and 20 deep. **Its two halves and the needle must read from 40 blocks.**
+
+| Bone | Parent | Contents |
+|---|---|---|
+| `root`, `body` | —, `root` | empty; disc, scale, face, window |
+| `needle` | `body` | the needle, pivot at its hub on the front face. **Code turns it about Z,** 0 is straight up; no animation touches it |
+| `door`, `keeper` | `body` | as §31 |
+| `arm_left`, `arm_right`, `coil`, `scarf` | `body` | arms, spring, scarf |
+| `ski_left`, `ski_right` | `root` | a leg and a ski each |
+| `box_1a`, `box_1b` | `ski_left`, `ski_right` | the clamps. Gone after round 1: from then on it skis |
+| `box_2` | `body` | the grille. Gone after round 2 |
+| `box_3` | `body` | the lock bar. Gone at the end |
+
+| Animation | Length | What it does |
+|---|---|---|
+| `idle`, `move` | 2.0 s, 1.0 s, loops | Ticks from side to side; skates, one ski after the other |
+| `spawn` | 2.0 s, once | Comes up out of the floor on its edge, spins like a coin, stands |
+| `telegraph_front`, `attack_front` | 1.3 s hold, 0.6 s once | Breathes in, body back; blows, contact at 0.1 s |
+| `telegraph_icicles`, `attack_icicles` | 1.4 s hold, 0.5 s once | Both arms up, shivering; pulls them down |
+| `telegraph_lamp`, `attack_lamp` | 1.1 s hold, 0.5 s loop | Leans back, squints; shines, leaning forward, trembling |
+| `telegraph_run`, `attack_run` | 0.8 s hold, 0.3 s loop | Crouches over its skis; tucked right down |
+| `telegraph_turn`, `attack_turn` | 6.0 s hold, 0.6 s once | Wobbles, arms clutching the dial, eyes on the needle; jumps and lands flat, contact at 0.15 s |
+| `yanked`, `stunned` | 0.5 s, 2.0 s, loops | Reeling; on its back edge, skis in the air, the Keeper waving |
+| `strain`, `break`, `hurt`, `death` | as §16 | |
+| `freed`, `happy` | 5.0 s once, 4.0 s loop | As §31; sways, content |
+| `drive_idle`, `drive_walk`, `drive_punch`, `drive_jump`, `drive_charge` | as the King's | Window open, no Keeper. It drives on its skis. Charging it is tucked right down |
+
+## 42. The Collector
+
+The Cache's first final boss (`CollectorEntity`, its floor `rooms/content/cache/HoardArena`, its arms `CollectorArmEntity`). It used to find what people had lost at sea and give it back. Then it stopped giving back. **Claude's call.** Built. A robot wins all three rounds with the blade in 2½ minutes; no person has played it. In its own arena (`CacheChest`) it reads well in the pictures. To try it: The Collector on The Cache's board, or `/killclaude run boss finale_collector`.
+
+An octopus of copper with a diving helmet for a head, sunk in the middle of the chest up to its window, and the Keeper looks out of that. Shut, nothing gets through the copper.
+
+**Its unique thing: you don't fight it, you empty its hands.** Eight arms, and each one that comes up through the floor holds something it took. Hit an arm, with anything, until it lets go: one weapon less against you, and the thing lies there. **When every hand is empty it heaves itself up to see what is wrong,** looks at its arms, and is open for 7½ seconds.
+
+| It holds | Telegraph | What it does | Answer |
+|---|---|---|---|
+| **Anchor** | 1.2 s, white line of 13 | Comes down along the line, and sticks for 1½ s | Beside it, then hit it |
+| **Bell** | 1.1 s, white ring round it, 13 out | Rings: a ring runs out along the floor | Jump |
+| **Hose** | 1.0 s, white fan of 14 | A jet that turns through 100°. It pushes more than it hurts | Behind it, or run ahead |
+| **Idol** | 1.3 s, white discs | Shakes it, and gold rains on everybody, three times | Keep moving |
+
+| Round | Hands | What is new | What you see |
+|---|---|---|---|
+| 1 | Anchor, bell, hose | They stay where they are | |
+| 2 | Anchor, hose, bell, idol | **An arm goes under after each attack and comes up in another place** | White bubbles and light splinters where it will come |
+| 3 | Two anchors, bell, hose, idol | **It wants its things back.** What an arm let go is fetched again after 12 s. Each thing only once | The thing lies there in a shrinking teal ring, with a hand feeling its way to it |
+
+- **At most two attack at a time,** three with three players or more. The others only sway.
+- **It pulls,** from round 2: *Mine!* 1.5 s, a white disc of 7 round the helmet while the floor draws you in, then it slaps down. 5. Walk away from it.
+- **Not beaten while it was open?** It sinks again, and two arms come back with half their strength.
+- **What to do is shown:** an arm shows how much it has left by how far its hand has opened, and it flinches with every hit. The words "Make it let go!" stand over the nearest arm only until the first one has let go. When it comes up: nothing, it is wide open and everybody sees that.
+- **Free:** the arms push everything back out onto the floor, for whoever lost it. The Keeper climbs out through the window.
+- **For a party:** everybody can take an arm. Arms get tougher with the party like a boss.
+- **Driven** (FINALE §3): it walks on its own short arms, and its charge is a wheel, all arms rolled in.
+
+Numbers (first guess): 100 health a round for the head, 34 for an arm. Anchor and *Mine!* 5, bell and gold 4, hose 1 each time. **Saved:** nothing. **The director sees** the rounds and what hit whom. Which things were let go he doesn't see yet. **His:** what the arms of round 3 hold. **Never here:** low gravity, because of the bell and the hose.
+
+**What it needs of an arena:** a flat floor, 20 round the middle, 10 clear above it. It changes no block.
+
+## 43. Model brief: The Collector
+
+GeckoLib Animated Models, object ids `collector` and `collector_arm`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Look.**
+- *The helper:* a big round copper diving helmet, worn green in the creases, brass bolts and rims, one large round window in front with the Keeper behind it. Two dot eyes on a brow plate over the window and a smile stamped under it. Under the helmet a soft terracotta octopus skirt, and eight **short, fat, curled copper arms** with cream suckers, four before and four behind. It walks on these when it is driven. Round
+  its neck a string of small finds: a spoon, a key, a button.
+- *The renovation:* a gray clamp round the neck; a gray grille over the window with the work order; a gray box on the crown with the cold lamp and a coin slot.
+- Not a kraken, nothing slimy: a toy.
+
+Hitbox 3.4 × 5.0. Sunk, only what is above y 30 px shows, so face and window sit above that.
+
+| Bone (`collector`) | Parent | Contents |
+|---|---|---|
+| `root`, `body`, `head` | —, `root`, `body` | empty; skirt; helmet, face |
+| `door`, `keeper` | `head` | as §31 |
+| `leg_1` to `leg_8`, each with `leg_n_tip` | `body` | the short arms |
+| `box_1` | `body` | the clamp. Gone after round 1 |
+| `box_2` | `head` | the grille. Gone after round 2 |
+| `box_3` | `head` | the box on the crown. Gone at the end |
+
+| Animation (`collector`) | Length | What it does |
+|---|---|---|
+| `idle`, `move` | 2.0 s, 1.0 s, loops | Bobs, looks about; waddles on its arms |
+| `spawn` | 2.0 s, once | Turns up out of the floor like a screw, to where it is sunk. Code sets the height |
+| `telegraph_mine`, `attack_mine` | 1.5 s hold, 0.6 s once | Arms spread wide, drawing in; slaps down, contact at 0.1 s |
+| `yanked` | 0.7 s, once and hold | Heaves itself up, code moves it 30 px, eyes wide |
+| `stunned` | 2.0 s, loop | Slumped over, turning its empty arms up and looking at them |
+| `strain`, `break`, `hurt`, `death`, `freed`, `happy` | as §31 | |
+| `drive_idle`, `drive_walk`, `drive_punch`, `drive_jump`, `drive_charge` | as the King's | Window open, no Keeper. Charging it rolls like a wheel |
+
+**The arm,** `collector_arm`: comes straight up out of the floor, 5 blocks tall, 14 px thick at the foot and 8 at the tip, copper with cream suckers on its front. Hitbox 1.6 × 4.4. Bones `root`, `seg_1` to `seg_6` in a chain, `hand` at the end with `finger_1` to `finger_3`, and in the hand `hold_anchor`, `hold_bell`, `hold_hose`, `hold_idol`: **code shows one of them.**
+The anchor 40 px, the bell 22, the hose's brass nozzle 26, the idol 18 and gold. The same four again under `root` as `drop_anchor` and so on, lying on the floor.
+
+| Animation (`collector_arm`) | Length | What it does |
+|---|---|---|
+| `idle` | 3.0 s, loop | Sways |
+| `rise`, `sink` | 0.8 s, 0.6 s, once and hold | Out of the floor; back into it |
+| `telegraph_anchor`, `attack_anchor` | 1.2 s hold, 0.4 s once and hold | Far back; stretched out flat before it, 13 blocks long, at 0.15 s |
+| `telegraph_bell`, `attack_bell` | 1.1 s hold, 0.6 s once | Holds it high; rings, contact at 0.1 s |
+| `telegraph_hose`, `attack_hose` | 1.0 s hold, 0.4 s loop | Aims, swelling; sprays and shakes |
+| `telegraph_idol`, `attack_idol` | 1.3 s hold, 0.5 s loop | Hugs it; shakes it over its head |
+| `hurt` | 0.25 s, once | Flinches, on `seg_3` and up |
+| `let_go` | 0.8 s, once and hold | The hand flies open, the arm goes limp and sinks |
+| `reach` | 1.0 s, loop | Only the hand over the floor, feeling about |

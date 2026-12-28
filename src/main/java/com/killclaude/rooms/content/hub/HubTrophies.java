@@ -20,7 +20,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * The trophy house (docs/HUB.md §2): achievements and challenges, as things on shelves. A round room under a hat of
- * copper, with two rings of shelves that are dusted every day although nothing stands on them. One thing does: it is for coming here.
+ * copper, with two rings of shelves: achievements on the lower one, beaten bosses on the upper. What stands there is drawn by each player's
+ * own game ({@code world/hub/keepsakes/client}). One thing is there from the start: it is for coming here.
  *
  * <p>In the wrong version the tip of the roof leans.
  */
@@ -43,6 +44,12 @@ public final class HubTrophies {
         for (BlockPos p : ring) out.add(p.above(3));
         return List.copyOf(out);
     }
+
+    /** The middle of the floor, at foot height. */
+    public static final BlockPos MIDDLE = new BlockPos(CX, F + 1, CZ);
+
+    /** The place that is taken: the prize for coming. */
+    public static final int FIRST = SHELVES.size() / 4;
 
     private HubTrophies() {}
 
@@ -79,9 +86,9 @@ public final class HubTrophies {
             s.set(p.getX(), F + 1, p.getZ(), i % 4 == 2 ? Mix.of(Blocks.CHISELED_BOOKSHELF) : Mix.of(Blocks.STRIPPED_SPRUCE_WOOD));
             s.set(p.getX(), F + 4, p.getZ(), slab(Blocks.SPRUCE_SLAB, true));
         }
-        BlockPos first = SHELVES.get(SHELVES.size() / 4);
+        BlockPos first = SHELVES.get(FIRST);
         s.set(first.getX(), first.getY(), first.getZ(), Blocks.POTTED_DEAD_BUSH);
-        s.note(first.getX() - 1, F + 1, first.getZ() + 2, "killclaude.hub.trophies.first", 4);
+        s.chat(first.getX() - 1, F + 1, first.getZ() + 2, "killclaude.hub.trophies.first");
         // In the middle, a cushion for the best one there will ever be.
         s.box(CX, F + 1, CZ, CX, F + 1, CZ, Blocks.CHISELED_STONE_BRICKS);
         s.set(CX, F + 2, CZ, Blocks.RED_CARPET);

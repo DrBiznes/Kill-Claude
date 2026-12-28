@@ -50,7 +50,7 @@ reports your building. Build in your own file with one call from `Terraces.build
 
 | Plot | x, z | Floor y | Radius | Front faces | Road ends at (feet) | For |
 |---|---|---|---|---|---|---|
-| `entry` | 10, 128 | 38 | 11 | north | 9, 39, 115 | Where a run starts. Has the plain starting pedestals now. Wants the request sign and a landing worth arriving on. Five identical birches stand beside it on purpose (STORY §3) |
+| `entry` | 10, 128 | 38 | 11 | north | 9, 39, 115 | Where a run starts. You pick your class in the hub, not here. Wants the request sign and a landing worth arriving on. Five identical birches stand beside it on purpose (STORY §3) |
 | `welcome_arch` | 0, 88 | 46 | 6 | south | 0, 47, 95 | The arch that reads *WELCOM*, over the middle road. Keep the road open, at least 7 wide |
 | `host_tower` | -14, -66 | 56 | 23 | south | -10, 57, -41 | The Host Tower: the Keeper's desk, and the backdrop of the finale. Its face looks south over the lake. Free up to y 200 |
 | `keeper_walk` | 0, -41 | 56 | 3 | north | 3, 57, -40 | Where the freed Keeper walks off. On the shore path, so nothing solid: a mark, a bench beside it |
@@ -66,6 +66,7 @@ reports your building. Build in your own file with one call from `Terraces.build
 | `reroll_shrine` | 38, 36 | 56 | 4 | west | 33, 57, 32 | Reroll Shrine, in view of the old cherry on the shore |
 | `shop` | 56, 12 | 56 | 8 | west | 46, 57, 11 | The shop |
 | `canteen` | -9, 69 | 46 | 5 | south | -8, 47, 77 | The food stand |
+| `garden_shed` | -25, 65 | 46 | 6 | south | -25, 47, 72 | The locals' shop ([../../LOCALS.md](../../LOCALS.md)) |
 | `big_chest` | 40, -24 | 56 | 4 | west | 35, 57, -22 | The free chest that opens on the first wool (`site.bigChest`), in view of the monument |
 | `gust_west` | -52, -14 | 56 | 2 | east | -48, 57, -14 | Chairlift ([SITES.md](SITES.md)) up to the observatory, about (-62, 91, -85) |
 | `gust_east` | 54, -36 | 56 | 2 | west | 50, 58, -34 | Chairlift up to the station, at (56, 83, -81) |
@@ -73,7 +74,7 @@ reports your building. Build in your own file with one call from `Terraces.build
 | `fishing_spot` | -148, 14 | 67 | 2 | east | -143, 68, 13 | End of a rock spit over the clouds |
 | `spring` | 16, -122 | 96 | 5 | south | 14, 97, -115 | The source of all the water, highest place you can walk to by road |
 
-**Chest spots** (radius 2, at least three high free; `chest_<n>`). 1, 2 and 4 are the plain ones near the combat shrine.
+**Chest spots** (radius 2, at least three high free; `chest_<n>`). A run uses about ten of the 34 ([LOOT.md](../../LOOT.md)); three of the five plain ones nearest the combat shrine always hold small chests.
 
 | n | x, z | Floor y | Reach | Faces |
 |---|---|---|---|---|
@@ -93,6 +94,24 @@ reports your building. Build in your own file with one call from `Terraces.build
 | 14 | 44, -92 | 56 | hidden | south |
 | 15 | -48, -128 | 109 | hidden | east |
 | 16 | 86, 122 | 32 | hidden | west |
+| 17 | -54, -136 | 189 | hidden | south |
+| 18 | 44, -136 | 118 | detour | south |
+| 19 | 116, -120 | 118 | detour | south |
+| 20 | -100, 84 | 46 | detour | east |
+| 21 | -16, -92 | 56 | detour | south |
+| 22 | -118, -104 | 117 | detour | east |
+| 23 | 54, -86 | 82 | detour | west |
+| 24 | -62, 28 | 46 | plain | east |
+| 25 | 18, -54 | 56 | plain | east |
+| 26 | 54, -58 | 56 | plain | north |
+| 27 | 92, -54 | 67 | detour | south |
+| 28 | -98, -84 | 90 | detour | south |
+| 29 | 52, 46 | 46 | plain | east |
+| 30 | -74, 92 | 47 | plain | east |
+| 31 | 138, -22 | 67 | detour | west |
+| 32 | -96, -52 | 67 | detour | east |
+| 33 | 12, -84 | 56 | plain | south |
+| 34 | -42, -64 | 56 | plain | south |
 
 14 is behind the waterfall, 15 on the ledge under the horn, 16 on a shelf below the east meadow.
 

@@ -6,6 +6,7 @@ import com.killclaude.enemy.EnemyProjectileEntity;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -53,6 +54,9 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SKIN = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
+    /** What it wears: 0 is nothing, 1 the first of all {@link Clothes}. */
+    private static final EntityDataAccessor<Byte> HAT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> SCARF = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     /** The entity id of its owner, or -1 for one that only stands there to be looked at. */
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
@@ -85,14 +89,34 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
                 .add(Attributes.STEP_HEIGHT, 1.0).add(Attributes.FOLLOW_RANGE, 32);
     }
 
-    void look(SubagentKind kind, SubagentSkin skin) {
+    protected void look(SubagentKind kind, SubagentSkin skin) {
         entityData.set(KIND, (byte) kind.ordinal());
         entityData.set(SKIN, (byte) skin.ordinal());
+    }
+
+    protected void wear(Outfit outfit) {
+        entityData.set(HAT, (byte) (outfit.hat() == null ? 0 : outfit.hat().ordinal() + 1));
+        entityData.set(SCARF, (byte) (outfit.scarf() == null ? 0 : outfit.scarf().ordinal() + 1));
+        setCustomName(outfit.name().isEmpty() ? null : Component.literal(outfit.name()));
+    }
+
+    public @Nullable Clothes hat() {
+        return piece(HAT);
+    }
+
+    public @Nullable Clothes scarf() {
+        return piece(SCARF);
+    }
+
+    private @Nullable Clothes piece(EntityDataAccessor<Byte> where) {
+        int number = entityData.get(where);
+        return number < 1 || number > Clothes.values().length ? null : Clothes.values()[number - 1];
     }
 
     void bind(Subagents.Pet pet, ServerPlayer owner) {
         this.pet = pet;
         look(pet.kind, pet.skin);
+        wear(pet.wears);
         entityData.set(OWNER, owner.getId());
         entityData.set(HELD, pet.held);
         entityData.set(MODE, (byte) (pet.down ? Mode.DOWN : Mode.WALK).ordinal());
@@ -105,6 +129,8 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         super.defineSynchedData(builder);
         builder.define(KIND, (byte) 0);
         builder.define(SKIN, (byte) 0);
+        builder.define(HAT, (byte) 0);
+        builder.define(SCARF, (byte) 0);
         builder.define(MODE, (byte) 0);
         builder.define(OWNER, -1);
         builder.define(HELD, ItemStack.EMPTY);
@@ -121,6 +147,16 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     public Mode mode() {
         return Mode.values()[entityData.get(MODE)];
+    }
+
+    /** For one that no server knows: how it holds itself. */
+    protected void pose(Mode mode) {
+        entityData.set(MODE, (byte) mode.ordinal());
+    }
+
+    /** Nobody knows yet what it is: it shows no gear, and carries a bundle. */
+    public boolean wrapped() {
+        return false;
     }
 
     /** What a Carry has in its box. */
@@ -264,6 +300,15 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         yBodyRot = yHeadRot = yaw;
     }
 
+    Vec3 wayTo(Vec3 at) {
+        return at.subtract(getEyePosition()).normalize();
+    }
+
+    /** Where the thing on its back lets go of whatever it fires. */
+    Vec3 muzzle(Vec3 way) {
+        return position().add(0, 0.8, 0).add(way.scale(0.5));
+    }
+
     boolean sees(Entity other) {
         return level().clip(new ClipContext(getEyePosition(), other.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
                 .getType() == HitResult.Type.MISS;
@@ -367,14 +412,15 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (kind() != SubagentKind.CARRY || player != owner() || mode() != Mode.WALK) return InteractionResult.PASS;
+        if (kind() != SubagentKind.CARRY || player != owner() || mode() != Mode.WALK || Ranch.at(this)) return InteractionResult.PASS;
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer owner && pet != null) Subagents.swap(owner, pet);
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
-    /** Only a Carry can be pointed at. For all others the crosshair goes through. */
+    /** Only a Carry can be pointed at, and at the ranch everyone. For all others the crosshair goes through. */
     @Override
     public boolean isPickable() {
+        if (mode() == Mode.WALK && owner() != null && Ranch.at(this)) return true;
         if (kind() != SubagentKind.CARRY || mode() != Mode.WALK) return false;
         Player owner = owner();
         return owner != null && (!entityData.get(FIGHT) || owner.isShiftKeyDown());
@@ -444,7 +490,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         KitFx.sound(this, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 0.5f, pitch);
     }
 
-    private void puff(int count) {
+    void puff(int count) {
         if (level() instanceof ServerLevel server) KitFx.particles(server, ParticleTypes.POOF, position().add(0, 0.35, 0), count, 0.2, 0.02);
     }
 
@@ -471,7 +517,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
             case WALK -> state.isMoving() ? MOVE : IDLE;
         })));
         AnimationController<SubagentEntity> action = new AnimationController<>(this, "action", 1, state -> PlayState.STOP);
-        for (String name : new String[] {"wave", "shoot", "give", "up", "hurt"}) action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
+        for (String name : new String[] {"wave", "shoot", "launch", "cast", "give", "up", "hurt"}) action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
         controllers.add(action);
     }
 

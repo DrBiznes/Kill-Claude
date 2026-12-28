@@ -1,7 +1,10 @@
 package com.killclaude.subagent.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.SpeechBubble;
+import com.killclaude.subagent.LostEntity;
 import com.killclaude.subagent.SubagentEntity;
+import com.killclaude.subagent.SubagentKind;
 import com.killclaude.subagent.SubagentSkin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -14,10 +17,13 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -35,12 +41,15 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
         for (SubagentSkin skin : SubagentSkin.values()) SKINS.put(skin, KcIds.id("textures/entity/subagent/" + skin.id() + ".png"));
     }
 
+    private static final ItemStack BUNDLE = new ItemStack(Items.BUNDLE);
+
     private final ItemRenderer items;
 
     SubagentRenderer(EntityRendererProvider.Context context) {
         super(context, new DefaultedEntityGeoModel<>(KcIds.id("subagent")));
         this.items = context.getItemRenderer();
         this.shadowRadius = 0.3f;
+        addRenderLayer(new ClothesLayer(this));
     }
 
     @Override
@@ -73,8 +82,12 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
             boolean isReRender, float partialTick, int light, int overlay, int colour) {
         super.preRender(pose, pet, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
         // The model is shared, so every bone is set for every pet.
-        String own = GEAR + pet.kind().id();
-        model.getBone("body").ifPresent(body -> dress(body, own, pet.mode() == SubagentEntity.Mode.DOWN));
+        String own = pet.wrapped() ? "none" : GEAR + pet.kind().id();
+        model.getBone("body").ifPresent(body -> {
+            dress(body, own, pet.mode() == SubagentEntity.Mode.DOWN);
+            // Nobody wears two, and a Wizard has one already.
+            if (pet.kind() == SubagentKind.WIZARD && pet.hat() != null) model.getBone(own).ifPresent(hat -> hat.setHidden(true));
+        });
     }
 
     private static void dress(GeoBone bone, String own, boolean down) {
@@ -89,6 +102,14 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
         pose.pushPose();
         if (carrier(pet) != null) pose.scale(ON_SHOULDER, ON_SHOULDER, ON_SHOULDER);
         super.render(pet, yaw, partialTick, pose, buffers, light);
+        if (pet.wrapped()) {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(partialTick, pet.yBodyRotO, pet.yBodyRot)));
+            pose.translate(0, 0.92, 0.05);
+            pose.scale(0.75f, 0.75f, 0.75f);
+            items.renderStatic(BUNDLE, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, pet.level(), pet.getId());
+            pose.popPose();
+        }
         ItemStack held = pet.held();
         if (!held.isEmpty()) {
             float age = pet.tickCount + partialTick;
@@ -98,5 +119,20 @@ final class SubagentRenderer extends GeoEntityRenderer<SubagentEntity> {
             items.renderStatic(held, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, pet.level(), pet.getId());
         }
         pose.popPose();
+        if (pet instanceof LostEntity lost) SpeechBubble.draw(pet, held.isEmpty() ? 1.2 : 1.6, lost.says().getString(), lost.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+        if (pet instanceof RanchPet home) SpeechBubble.draw(pet, held.isEmpty() ? 0.95 : 1.6, home.says(), home.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+    }
+
+    /** Over its hat, not across it. */
+    @Override
+    protected void renderNameTag(SubagentEntity pet, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
+        pose.pushPose();
+        if (pet.hat() != null) pose.translate(0, ClothesLayer.top(pet.kind()) / 16 - 0.2, 0);
+        super.renderNameTag(pet, name, pose, buffers, light, partialTick);
+        pose.popPose();
+    }
+
+    static ResourceLocation texture(SubagentSkin skin) {
+        return SKINS.get(skin);
     }
 }

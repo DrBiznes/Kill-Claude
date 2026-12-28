@@ -19,14 +19,19 @@ final class ItemLoot {
 
     static void register() {
         for (Passive passive : Passive.values()) {
-            tiered(passive.id, passive.accessory ? Kind.ACCESSORY : Kind.ITEM, passive.tier, 1,
+            if (passive.shopOnly()) continue;
+            tiered(passive.id, Kind.ITEM, passive.tier, 1,
                     () -> ItemModule.item(passive), passive::useful, passive.tags);
         }
-        // Once more for the big chest, which always has a move to offer. No tier: any of the three will do.
+        // Once more for the big chest, which always has a move to offer. No tier: any of them will do.
         for (Move move : Move.values()) {
             LootRolls.register(new Entry("move/" + move.id(), Kind.MOVE, 1, 3, 1, EnumSet.of(Source.BIG_CHEST), (player, random) -> new ItemStack(ItemModule.item(Passive.of(move))),
                     false, null, player -> player.getInventory().countItem(ItemModule.item(Passive.of(move))) == 0, java.util.Set.of()));
         }
+
+        // Tail Call is no move of its own, but it is how you move from then on.
+        LootRolls.register(new Entry("move/tail_call", Kind.MOVE, 1, 3, 1, EnumSet.of(Source.BIG_CHEST), (player, random) -> new ItemStack(ItemModule.item(Passive.TAIL_CALL)),
+                false, null, player -> player.getInventory().countItem(ItemModule.item(Passive.TAIL_CALL)) == 0, java.util.Set.of()));
 
         // Chests can make the Hotfix better for good. Enemies, supply crates and deliveries only fill it up.
         EnumSet<Source> chests = EnumSet.of(Source.HIDDEN_CHEST, Source.BIG_CHEST, Source.SMALL_CHEST, Source.LARGE_CHEST, Source.GOLDEN_CHEST);

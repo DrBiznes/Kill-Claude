@@ -4,6 +4,7 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.enemy.Cast;
+import com.killclaude.director.Economy;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.Tag;
 import com.killclaude.items.ItemTiers;
@@ -12,6 +13,7 @@ import com.killclaude.items.PassiveItem;
 import com.killclaude.items.BuildTag;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Tier;
+import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteLoot;
 import java.util.ArrayList;
@@ -58,7 +60,7 @@ final class Moves {
                     if (fight) rivals(out, watcher);
                 }
                 case HOUSE_RULE -> {
-                    if (fight) for (House house : House.values()) out.add(new Legal(card, house.id(), Legal.ALL, true, 0, house.says));
+                    if (fight) for (House house : House.values()) out.add(new Legal(card, house.id(), Legal.ALL, true, 0, house.says(watcher.run.layer())));
                 }
                 case LAST_BET -> {
                     if (watcher.run.mountains() == 0) {
@@ -72,7 +74,7 @@ final class Moves {
 
     /** Three from this run's cast that they have met. A name comes with each. */
     private static void rivals(List<Legal> out, Watcher watcher) {
-        Cast cast = Cast.of(watcher.run, watcher.run.layer(), watcher.run.seed());
+        Cast cast = Cast.of(watcher.run, new Cast.Home(watcher.run.layer(), watcher.run.world().id()), watcher.run.seed());
         List<Enemy<?>> kinds = new ArrayList<>(cast.members().stream().filter(e -> !e.has(Tag.NO_MODIFIER) && cast.hasMet(e)).toList());
         Collections.shuffle(kinds, new Random(watcher.run.seed()));
         for (Enemy<?> kind : kinds.subList(0, Math.min(3, kinds.size()))) {
@@ -90,15 +92,17 @@ final class Moves {
     private static void dares(List<Legal> out, Watcher watcher, Purse purse, ServerPlayer player) {
         String who = watcher.tag(player);
         if (who == null || player.isSpectator()) return;
-        dare(out, purse, "unhurt", who, 10, "Win the next fight without being hurt, for 10 Tokens.");
-        dare(out, purse, "hurry", who, 5, "Win the next fight within 45 seconds, for 5 Tokens.");
+        int layer = watcher.run.layer();
+        dare(out, purse, layer, "unhurt", who, 20, "Win the next fight without being hurt");
+        dare(out, purse, layer, "hurry", who, 10, "Win the next fight within 45 seconds");
         boolean wand = player.getInventory().contains(s -> s.getItem() instanceof SpellItems.WandItem);
         // Only a bet for someone who could do otherwise.
-        if (wand && WeaponLoot.carried(player) > 1) dare(out, purse, "wands_only", who, 15, "Win the next fight with wands alone, for 15 Tokens.");
+        if (wand && WeaponLoot.carried(player) > 1) dare(out, purse, layer, "wands_only", who, 30, "Win the next fight with wands alone");
     }
 
-    private static void dare(List<Legal> out, Purse purse, String option, String who, int pays, String says) {
-        if (purse.affords(who, pays)) out.add(new Legal(Card.DARE, option, who, true, pays, says));
+    private static void dare(List<Legal> out, Purse purse, int layer, String option, String who, int first, String says) {
+        int pays = Economy.pay(first, layer);
+        if (purse.affords(who, pays, layer)) out.add(new Legal(Card.DARE, option, who, true, pays, says + ", for " + pays + " Tokens."));
     }
 
     private static void delivery(List<Legal> out, Watcher watcher, ServerPlayer player) {
@@ -138,7 +142,7 @@ final class Moves {
         SiteLoot loot = watcher.run.hub().loot();
         int tokens = com.killclaude.items.Tokens.balance(player);
         return loot.dealt().entrySet().stream()
-                .filter(e -> !loot.opened(e.getKey(), player) && e.getValue().price <= tokens + shortBy && distance(watcher, player, e.getKey()) <= range)
+                .filter(e -> !loot.opened(e.getKey(), player) && Economy.chestPrice(e.getValue(), watcher.run.layer()) <= tokens + shortBy && distance(watcher, player, e.getKey()) <= range)
                 .map(Map.Entry::getKey).min(Comparator.comparingDouble(c -> distance(watcher, player, c))).orElse(null);
     }
 
@@ -175,7 +179,7 @@ final class Moves {
         List<WeaponLoot.Entry> give = weapons.stream().filter(e -> cheap(e.tier())).toList();
         if (!give.isEmpty() && WeaponLoot.carried(player) > 1) {
             WeaponLoot.Entry from = give.get(random.nextInt(give.size()));
-            List<WeaponLoot.Entry> to = WeaponLoot.all().stream().filter(e -> e.tier() == from.tier() && weapons.stream().noneMatch(w -> w.id().equals(e.id()))).toList();
+            List<WeaponLoot.Entry> to = WeaponLoot.all().stream().filter(e -> ItemPool.allows(e.id()) && e.tier() == from.tier() && weapons.stream().noneMatch(w -> w.id().equals(e.id()))).toList();
             if (!to.isEmpty()) {
                 WeaponLoot.Entry get = to.get(random.nextInt(to.size()));
                 out.add(new Legal(Card.SWAP, new Trade(List.of(from.id()), get.id()).option(), who, true, 0, "Their " + from.stack().get().getHoverName().getString() + " for "
@@ -212,7 +216,7 @@ final class Moves {
     /** Something of this tier they don't have yet, and that suits their weapons if there is any. */
     private static @org.jetbrains.annotations.Nullable Passive better(Tier tier, Set<Passive> has, Set<BuildTag> likes, Random random) {
         List<Passive> fits = new ArrayList<>(List.of(Passive.values()));
-        fits.removeIf(p -> p.tier != tier || has.contains(p));
+        fits.removeIf(p -> p.tier != tier || p.shopOnly() || has.contains(p) || !ItemPool.allows(p.id));
         List<Passive> suits = fits.stream().filter(p -> !Collections.disjoint(p.tags, likes)).toList();
         List<Passive> from = suits.isEmpty() ? fits : suits;
         return from.isEmpty() ? null : from.get(random.nextInt(from.size()));

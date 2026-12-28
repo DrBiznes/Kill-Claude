@@ -40,12 +40,12 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Rooms** | north edge of the plaza | BAKED ROOMS, LOCATOR. The rooms are stamped north of it |
 | **Enemy lab** | south edge of the plaza, facing the arena at `(0, 0)` | ENEMIES, FIGHT. The arena is the M1 arena at the same coordinates as `killclaude:arena`, with **no walls** |
 | **Weapon range** | east, `x 46..113`, `z -61..-28` | GUNS, MAGIC, START SETS, BLADES + THROWN, TARGETS, and a lane 40 blocks long |
-| **Items and loot** | between plaza and range | ITEMS, CHEST ROLLS, ONE ITEM, and a working **Reroll Shrine** |
+| **Items and loot** | between plaza and range | ITEMS, ONE ITEM, RARE ITEM, and a working **Reroll Shrine** |
 | **Moves** | east of the arena | MOVES, the moves course and the jump course |
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10) |
+| **New things** | a street at `z 76`, farthest south | BUILDS and CHEST ROLLS stand here, too. One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB replays the opening (Claude's letter and his walk with you to the gate, STORY §2c), leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10). THE LONG WAY HOME plays the way to the last fight, whole or from any stretch ([FINALE.md](../FINALE.md) §1) |
 
 ### Testing weapons
 
@@ -62,7 +62,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 - **ENEMIES** has one button for every enemy the mod registers, bosses aside. A new enemy shows up by itself.
 - **FIGHT** says how it is sent: **How many** (1, 3, 6, or 3 with 10 Tokens, the crowd test of [../ENEMIES.md](../ENEMIES.md) §1), **Elite**, **Modifier** (goes round the five of [../ENEMIES.md](../ENEMIES.md) §5; never together with Elite), **Freeze** (they stand
   still, to look at them) and **Can't be hurt**. Also Wave 1 to 4 and Clear.
-- **Mixed fight** is a fight as a room of a level would have it, another mix each time, and chat says what is coming. **Its size** goes from small to big, **Its enemies** from layer 1 to layer 2. Clear ends it.
+- **Mixed fight** is a fight as a room of a level would have it, another mix each time, and chat says what is coming. **Its size** goes from small to big, **Its enemies** goes round the worlds: The Terraces, The Sandbox, Cold Storage, The Cache. Clear ends it.
 - When a fight is over, chat says how long it took and what hurt you, and by how much. With **Can't be hurt** on it says what you would have taken.
 - **LINE-UP** (New things) shows all enemies and bosses side by side, from 4 or from 20 blocks away.
 
@@ -71,32 +71,42 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | Board | Buttons |
 |---|---|
 | **SHOPKEEPERS** | **Layer 1 to 4** puts you in front of that layer's shopkeeper ([../SHOPKEEPERS.md](../SHOPKEEPERS.md)). On each counter: **Buy**, **Too poor**, **Buy again**. Walk up, look at the item, talk to him, hit him, walk off. **In the shop** starts a run on The Terraces at the shop, with 40 Tokens |
+| **LOCALS** | The four peoples of the layers ([../LOCALS.md](../LOCALS.md)): in front whoever keeps their shop, behind them three at work. Walk up, talk to them. **Garden Shed**, **By the Bucket**, **Lost and Warm** and **Finest Findings** start a run at that shop, with 100 Tokens more. **A fight** makes them hide, **Opus is free** makes them cheer. The other four buttons give you what only they sell |
 | **CHESTS** (New things) | All seven chests of a run in a row ([../CHESTS.md](../CHESTS.md)), free, and every button shuts them again. **Go to them**, **From 25 blocks** (can you tell them apart?), **Real loot**, **One item**, **Four items**, **A stack**, **A Legendary**, **They cost Tokens** (to be refused), **Full inventory**, **A friend opens** (what you see of it), **Claude's note**. Click an item to take it, hold to take all |
 | **BLOCKS** | Our own building blocks ([../ROOM_KIT.md](../ROOM_KIT.md) §2e): **The Terraces** and **The Sandbox** put you in front of them beside that world's materials, **What moves** in front of a lift and a sliding wall, **Puzzle tiles** steps every tile through off, on and done |
 | **HOOK BRANCHES** (New things) | The Sandbox's two hidden Hookshot branches ([../layers/sandbox/HOOK_BRANCHES.md](../layers/sandbox/HOOK_BRANCHES.md)). **Garbage Coll.** and **Pull Request** start at the branch's door, **The Sweeper** and **The Stacker** go straight to the boss with the Hookshot in hand |
+| **NOON AND TOYS** (New things) | The Sandbox's other two hidden branches ([../layers/sandbox/NOON_AND_TOYS.md](../layers/sandbox/NOON_AND_TOYS.md)), each from its door or straight at its boss (**Brain Freeze**, **Jack**). Both can be played through |
 | **FIREWORK SHED** (New things) | Combat branches laid out anew each time ([../sets/FIREWORK_SHED.md](../sets/FIREWORK_SHED.md)). **New layout** builds one and puts you at its door; its number and rooms are in the chat. **Same again**, **Boss 1** and **Boss 2** (The Party Popper and The Catherine Wheel: the room before each). **Digit 1 to 4**, then **Play number**, for one by its number. In the branch, signs at the door and beside the wool do **New layout** and **Playground**. The first press builds The Terraces too, so it takes longest |
-| **PLAY A RUN** | **Temperature**: how hard the next run is, Chilled, Toasty or Meltdown (LOOT, "Difficulty"). **Start** and **The Terraces** (a whole run on the layer 1 map, a new seed each), **Two layers** (win the last fight and the run goes on into a second layer with everything you have; while there is only one layer, it is the same one again), **Again** (same map and seed). **Wool show**: take one wool, place three. **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
-| **BOSS FIGHTS** | The six branch bosses: straight to that boss, with what it needs; **Again** repeats it. **The Tutorial 1, 2 and 3**: straight to the bell of the last fight (ring it twice), each with two other friends to help (Stargazer and Hall Monitor; Stationmaster and Dockhand; High Striker and Gardener). **The Greenhouse**: the whole branch from its door, because its flowers teach the fight (`/killclaude run branch <id>` does it for any branch) |
+| **PLAY A RUN** | **Temperature**: how hard the next run is, Chilled, Toasty or Meltdown (LOOT, "Difficulty"). **Start** and **The Terraces** (a new seed each: **Start** is a whole run, one layer after another with everything you have, as from the hub's gate; **The Terraces** is that one layer), **Again** (same map and seed). **Wool show**: take one wool, place three. **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with four starting sets on pedestals and a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
+| **BOSS FIGHTS** | The six branch bosses: straight to that boss, with what it needs; **Again** repeats it. **The Tutorial 1 to 4**: straight to the bell of the last fight (ring it twice), each with two other friends to help (Stargazer and Hall Monitor; Stationmaster and Dockhand; High Striker and Gardener; Party Popper and Hall Monitor). **The Greenhouse**: the whole branch from its door, because its flowers teach the fight (`/killclaude run branch <id>` does it for any branch) |
 | **PLAYER** | Heal, Can't be hurt, Clear inventory, Fight mode (adventure), Build mode (creative), Rebuild |
-| **ITEMS** | Passives (one of each), Accessories (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. **Hotfix** (a new one), Patch, Update, **Healing** (its three passives), **Hurt me** (down to one heart), Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
-| **ONE ITEM** | Every passive and accessory on a button of its own. Fills itself |
-| **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive, accessory and supply each. The Reroll Shrine beside it takes a gun that isn't a starting weapon and costs Tokens: press **Tokens** first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
+| **ITEMS** | Common, Uncommon, Rare, Legendary (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. **Hotfix** (a new one), Patch, Update, **Healing** (its three passives), **Defence** (six that keep you alive), **Procs** (the nine that go off on a hit, a crit or a kill), **Lucky Seed** (press again for more), **Hurt me** (down to one heart), Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
+| **BUILDS** | Whole builds to try with any weapon: **Bleed**, **Crit**, **Chain**. And a small item with the Legendary that makes it: **Missiles**, **Lightning**, **Big crits**, and **Both bands** ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §3a, §3c) |
+| **ONE ITEM**, **RARE ITEM** | Every Common and Uncommon passive, and every Rare and Legendary one, on a button of its own. They fill themselves |
+| **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive and supply each. The Reroll Shrine beside ITEMS takes a gun that isn't a starting weapon and costs Tokens: press **Tokens** first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
+| **TRADE-IN** (New things) | The trade-in machine ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §2.2b). **Give me some** hands you about a layer's worth of passives, **Another item** rolls what it shows as a run would, **A Common**, **An Uncommon** and **A Rare** pick the tier, **No passives** empties you. Click the machine to see what it wants, click again to trade, sneak and click for another of yours. What to judge: is it clear, is it worth a detour, should it cost something |
+| **WATCHING** | Watching a run instead of playing it ([../PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)). **Watch a run** starts a practice run on The Terraces with a stand-in for a friend, who moves to another place every 12 seconds, and you watch. Click them to see through their eyes, and leave by the pause menu. **Only watch** does what the bench in the hub does; press it again to play |
 | **MINIATURE WORLDS** (New things) | The worktables on the hub's path to the gate ([../HUB.md](../HUB.md) §4a), on a copy of your progress that every button starts anew. **Nothing yet**, **After a visit** (the sheet comes off when you look at it), **After a win** (off, then finished), **Two worlds won**, and **After a visit** in the hub before Claude is saved |
 | **MAIL TUBES** (New things) | A short course of the hub's tubes ([../HUB.md](../HUB.md) §3). **Ride to the end** goes past one stop, sneak on the way to get out there; **Ride back**; **Do it yourself** puts you in front of a station: click an address, step onto the copper pad |
+| **ITEM UNLOCKS** (New things) | The way to the storage hall, unlock one item or all, start over, and whether runs here give every item or only yours ([../UNLOCKS.md](../UNLOCKS.md)). On a copy |
 | **HUB PEOPLE** (New things) | The new hub's **Campfire**, **Post office** and **Claude's house**, before and after ([../HUB_PEOPLE.md](../HUB_PEOPLE.md)). Click people to talk. The post office's letter gets a made-up address here |
-| **SUBAGENTS** (New things) | Calls Fetch, Carry, Distract or the Scout, which then follows you to every other board and into a run. Things for Fetch, a small fight, a knock-out, and all twelve skins on their steps |
+| **WALKING CLAUDE** (New things) | Claude himself in the hub, at the chore you pick ([../HUB_PEOPLE.md](../HUB_PEOPLE.md) §7): he comes walking and begins. Click him twice and he goes to the gate. **Ring for him**: you stand at the bell and he is far off. **He comes along**: a run in either layer, with him in it ([../FOLLOWER.md](../FOLLOWER.md)). **Back from a run**, won or lost: he waits for you on the landing |
+| **SUBAGENTS** (New things) | Calls any of the eight, which then follows you to every other board and into a run. Things for Fetch, a small fight, a knock-out, and all twelve skins on their steps |
+| **THE RANCH** (New things) | The ranch in the hub, on a copy of your progress that every button starts anew: **Nobody yet**, **Three**, **Twenty** with all paints earned, **Three bundles** to unpack, the third a super rare one, **Back home** with three that bring something from their errands, **Everything** they can bring and all of them dressed, and twenty in the hub before Claude is saved |
+| **A LOST ONE** (New things) | A run on The Terraces or The Sandbox that begins beside a lost Subagent, with the task you pick: flowers, a letter, or waiting. It is a whole run, so beating its last boss brings it home to the playground's ranch |
 | **MUSIC** (New things) | A button for each place and each boss. The first press plays what the game has now, each further one the next choice, and its name comes up in the chat. *Next song* goes through a place's songs, *Next round* is a boss's next round, *Small fight* gets harder with each press. The jukebox stands beside it; *All records* unlocks them. What you heard last also counts in the runs you start from here |
+| **CREDITS** (New things) | The credits ([../HUD_AND_UI.md](../HUD_AND_UI.md) §6a): **Roll them** as after a win, **Before a win** as from the main menu, without the ending. Your real ones come 8 seconds after you get home from a won run |
 | **WORKBENCH** (New things) | Minecraft's own options as dials and levers. Click turns up, sneak and click down. They are your real options and stay turned |
 | **MOVES** | Wall Kick, Slam, Leap (each cycles through 0, 1 and 3 copies of its item), Lent (all three as a branch lends them, on/off), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **PHYSICS TOYS** (New things) | **Barrels** puts you on top of the ramp: walk into one. **Tip the stone**: walk against it until it goes, then cross. **Swing**: jump on, hold W, jump off on the way up, double jump. **Bang**: crates fly. **Tokens** puts five where the barrels and the stone come down. **Tool Use**, **Reset**. What to judge: does a barrel go where you want, does the stone take too long, does the swing throw you far enough, and is the camera that tilts with it fun or sickening ([../ROOM_KIT.md](../ROOM_KIT.md) §4g) |
 | **SAND YACHT** (New things) | **Get on** puts you at the winch: right-click it for more sail, sneak for less. **Landing 2** has a bell that calls the yacht. **Reset**. What to judge: is a lap fun, is it more fun with two, is full sail wild enough, do you want to steer ([../ROOM_KIT.md](../ROOM_KIT.md) §4h) |
-| **THE SANDBOX** (New things) | Layer 2's land, on foot: from **the way in**, **the canyon**, **the castle** or **the dunes**. The first press takes a few seconds. Nothing lives there, the buildings are stand-ins and the chests are missing. The green button beside the way in leads back. What to judge: is it too big, do you see where to go, do you want to climb down ([../layers/sandbox/README.md](../layers/sandbox/README.md)) |
+| **THE SANDBOX** (New things) | **Play it** is a whole run there, **King of the Castle** starts it at the bells, before the final boss. Or on foot: from **the way in**, **the canyon**, **the castle** or **the dunes**. The first press takes a few seconds. **Play it** also starts at the combat shrine with 200 Tokens, in the bucket shop, or with every move, for its lids and secrets ([PLACES.md](../layers/sandbox/PLACES.md) §8). On foot nothing lives there and there are no chests. **The Hourglass** and **The Toy Boat** ([../layers/sandbox/BRANCHES.md](../layers/sandbox/BRANCHES.md)): a real run of one branch, *from its door* or straight to its boss (**The Egg Timer**, **The Skipper**). The green button beside the way in leads back. What to judge: is it too big, do you see where to go, do you want to climb down ([../layers/sandbox/README.md](../layers/sandbox/README.md)) |
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **LOCATOR, MAP** | Marks for the locator bar and the minimap: Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear. **Map view** (from the sky or inside; go into a baked room to compare), **Forget map** (blank, as a new run starts). In a run the level chooses the view ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
 | **PLAYTEST STATS** | What runs leave behind ([PLAYTEST_STATS.md](PLAYTEST_STATS.md)): **Last run** says the last real one in the chat, **Made-up run** writes one to try it with, and the two **Report page** buttons make the page and give its link, the first from your own runs, the second with made-up ones too |
-| **HUD** | Every part of the HUD with made-up numbers ([../HUD_AND_UI.md](../HUD_AND_UI.md) §2): Party (three friends; hold Tab for their builds), One down, Boss bar, Waves, Difficulty (a step up each press), Clock (stop and go), Item procs, Text in the air (both kinds, five blocks ahead), Clear. Press E for the inventory with your stats; take items from the ITEMS board first |
+| **HUD** | Every part of the HUD with made-up numbers ([../HUD_AND_UI.md](../HUD_AND_UI.md) §2): Party (three friends; hold Tab for their builds), One down, Boss bar, Waves, Difficulty (a step up each press), Clock (stop and go), Item procs, Text in the air (a renovation's chat, a text and one of Claude's own chats, five blocks ahead), Clear. Press E for the inventory with your stats; take items from the ITEMS board first |
 | **BAKED ROOMS** | Specimen (the kit, clean), Specimen (deep in a wing), Arena room (the M1 arena as a kit room), then the three physics rooms: **Push room**, **Tool Use room**, **Lift arena**. Each stamps a baked room and puts you inside its door. **Press the same button again for the room's other skin**; the next room you load comes up in the skin you were last in. **Reset room** (the loaded room and its physics bodies back as baked), Room wave (enemies at the loaded room's spawn markers), Markers (show or hide them) |
 
 **The rooms** (the older baked test rooms, not levels; [../archive/ROOM_KIT_v0.2.md](../archive/ROOM_KIT_v0.2.md)). A button stamps a baked room north of
@@ -155,7 +165,7 @@ then walk into the yard.
 - Things to judge: is grabbing and throwing fun, is the hold steady or floaty, is 22 blocks/s
   the right throw, is the damage worth it, does pushing by walking feel right or annoying.
 
-**Items** ([../m2b/items.md](../m2b/items.md)). Passives and accessories work by being carried, so press
+**Items** ([../m2b/items.md](../m2b/items.md)). Passives work by being carried, so press
 the button and go and fight; throw them out of your inventory to lose the effect. The Token count
 is left of the hotbar. The **Hookshot range** has an orange floor, three anchors in a line
 overhead, a tower with a ladder. Hold right mouse on an anchor, let go at speed just before it, and catch the next in
@@ -294,6 +304,8 @@ came to rest. That says whether riding works at all. It does not say how riding 
 
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
 `KC_SELFTEST_ONLY='stats'` presses the four buttons of the PLAYTEST STATS board.
+`KC_SELFTEST_ONLY='road'` plays The Long Way Home from each of its buttons, about eight minutes. `KC_ROAD='versions'` (or `portal`, the end of the last layer in three worlds, or `portal_cache` for one of them, `rooms`, which crosses the first three on foot and wins their fight, `crash`, `boss`, `gate`, `shore`) plays one stretch, about two.
+`KC_SELFTEST_ONLY='next_worlds'` goes to Cold Storage, The Cache, The Rink and Finders Keepers from their boards and back. About eight minutes.
 This is the one to run after adding a board. About two minutes.
 
 **Rooms only.** To look at a kit or room change without the whole four minutes:
@@ -308,6 +320,8 @@ each load it logs `[selftest] PASS rooms/<button>` if the right room is on the p
 skin with the player inside it. For a physics room it also logs `PASS rooms/<button>: N physics
 bodies after loading` and, after pressing **Reset room**, `... after a reset`: one live body for
 each body marker. About five minutes. Bake first (`gradlew roomBake`).
+
+**Locals only.** `KC_SELFTEST_ONLY='locals'` greets all four peoples, has them hide and cheer, then buys in all four locals' shops and visits everybody in the four worlds. About six minutes.
 
 **Shopkeepers only.** `KC_SELFTEST_ONLY='shopkeepers'` has all four greet, name a thing, sell, shrug, get hit and talk, with pictures. `KC_SELFTEST_ONLY='shop'` buys out the
 shop of a real run, visits the food stand and checks that nobody is left behind. Two to three minutes each.
@@ -325,6 +339,12 @@ the button that leads to The Terraces.
 
 **Sand yacht only.** `KC_SELFTEST_ONLY='yacht'` has a real client set the sail, ride with each one, leave, and ring the bell. About three and a half minutes.
 
+**The ranch only.** `KC_SELFTEST_ONLY='ranch'` looks at everything there, takes one along with a real click, paints it and brings it home. About two minutes.
+
+**Errands only.** `KC_SELFTEST_ONLY='errands'` looks at all they can bring, jumps on the trampoline, takes what three have brought with real clicks, and dresses and names one. About three minutes.
+
+**A lost one only.** `KC_SELFTEST_ONLY='lost'` does each task with real clicks, meets it at the monument, and unpacks a bundle at the ranch. About five minutes.
+
 **Subagents only.** `KC_SELFTEST_ONLY='subagents'` has each do its work beside a real client, sit on the shoulder, be knocked out and get up, and Carry take a blade by right click. About a minute.
 
 **The Sandbox only.** `KC_SELFTEST_ONLY='sandbox'` has a real client walk from the way in to the castle, fall into the canyon and come back. About a minute and a half.
@@ -335,9 +355,13 @@ the button that leads to The Terraces.
 half a minute: the button hands over the item, then the same input edges a client sends grab a
 crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS tool use ...`.
 
-**Defensive accessories only.** `KC_SELFTEST_ONLY='defence'` trips the Circuit Breaker in a crowd of Tokens and brings out the Failover Necklace's shield. 15 seconds.
+**Builds only.** `KC_SELFTEST_ONLY='builds'` puts the bleed, the crit and the chain build on in turn and gives six Spinners eight hits with each. 20 seconds.
 
-**First lot only.** `KC_SELFTEST_ONLY='firstlot'` uses Force Push, Attention Head, the Ensemble and Backprop on real enemies, from your eyes and from outside. 30 seconds.
+**Defence only.** `KC_SELFTEST_ONLY='defence'` trips the Circuit Breaker in a crowd of Tokens and brings out the Failover Necklace's shield. 15 seconds.
+
+**First lot only.** `KC_SELFTEST_ONLY='firstlot'` uses Force Push, Attention Head and Backprop on real enemies, from your eyes and from outside. 30 seconds.
+
+**Reply All only.** `KC_SELFTEST_ONLY='reply_all'` swings it in front of five Spinners that shoot, out of its own reach, and checks that they are hurt. 20 seconds.
 
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS board, checks the results and rides the
 Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
@@ -352,8 +376,8 @@ Tail Calls, Leap, Slam, the wall-kick shaft, then the jump course with and witho
 **Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the weapon rolls, a real click on the
 Reroll Shrine, Token Stream held, firing, reloading and seen from the front, then the other five guns the same way. Under a minute.
 
-**Runs only.** `KC_SELFTEST_ONLY='run'` presses the four Play a run buttons, takes the revolver from its
-pedestal and leaves by the button, each time. About a minute.
+**Runs only.** `KC_SELFTEST_ONLY='run'` presses the Play a run buttons, with the revolver picked by *Your class*
+on the same board, and leaves by the button, each time. About a minute.
 
 **Whole runs.** `gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]` has a robot finish runs on both maps
 and check that nothing is left behind: `[runtest]` lines in the log, `DONE: n runs, 0 problems` at the end.

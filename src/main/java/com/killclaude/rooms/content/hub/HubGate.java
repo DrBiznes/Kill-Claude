@@ -15,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -31,15 +32,22 @@ public final class HubGate {
     private static final int G = PLOT.y(), F = G + 2, CX = PLOT.x();
     private static final int Z0 = PLOT.z() - 5, Z1 = PLOT.z() - 3, HALF = 7, HIGH = 22;
 
-    /** The opening, from the floor up, in level coordinates. Everybody stands in here to go. */
+    /** The opening, from the floor up, in level coordinates. The light fills it, and nobody has to stand in it. */
     public static final AABB THROUGH = Site.box(CX - HALF, F + 1, Z0 - 1, CX + HALF, F + HIGH, Z1 + 1);
     public static final Vec3 MIDDLE = new Vec3(CX + 0.5, F + 1 + HIGH / 2.0, (Z0 + Z1 + 1) / 2.0);
     public static final double WIDE = HALF * 2 + 1, TALL = HIGH;
     /** Where Claude waits, beside his wall. */
     public static final Vec3 HOST = new Vec3(CX + 4.5, G + 1, PLOT.z() + 8.5);
 
+    /** The bench for those who only watch, with its sign: a click on any of it (watch/Watchers). Across the path from Claude, in everybody's way to the gate. */
+    private static final int BX = CX + 7, BZ = PLOT.z() + 14;
+    public static final net.minecraft.world.level.levelgen.structure.BoundingBox BENCH = new net.minecraft.world.level.levelgen.structure.BoundingBox(BX - 2, G + 1, BZ, BX + 3, G + 1, BZ);
+
     /** The wall's west end, its foot and its front, which faces south. */
     private static final int WX = CX + 6, WZ = PLOT.z() + 6, CARDS = 9;
+
+    /** Hangs over the west edge of the road, where you come up to the gate and before you stand in front of it, across from the bench. */
+    static final BlockPos BELL = new BlockPos(CX - 4, G + 3, PLOT.z() + 15);
 
     private final Site site;
     private final Sculpt s;
@@ -60,13 +68,21 @@ public final class HubGate {
         frame();
         wall();
         castingYard();
+        bell();
         site.labels.put("host", HOST);
         Lodge.path(s, CX + 0.5, PLOT.z() + 16, CX + 0.5, PLOT.z() + 5, G, 3.6);
         Lodge.path(s, CX + 3, PLOT.z() + 10, WX + 5, WZ + 2, G, 1.8);
-        Lodge.path(s, CX - 3, PLOT.z() + 10, CX - 8, PLOT.z() + 7, G, 1.8);
+        Lodge.path(s, CX - 3, PLOT.z() + 9, CX - 15, PLOT.z() + 3, G, 2.3);
         Lodge.lawn(s, PLOT);
+        bench();
         site.camera("gate_out", CX + 0.5, G + 3, PLOT.z() + 30, CX + 0.5, G + 15, Z0).camera("gate_side", CX + 24, G + 14, PLOT.z() + 20, CX, G + 9, Z0).camera("gate_wall", CX + 6, G + 3, WZ + 8, WX + 5, G + 3, WZ)
-                .camera("gate_yard", CX - 3, G + 4, PLOT.z() + 15, CX - 11, G + 2, PLOT.z() + 5).camera("gate_far", CX + 0.5, 122, 30, CX + 0.5, G + 12, Z0);
+                .camera("gate_yard", CX + 1, G + 4, PLOT.z() + 19, CX - 11, G + 2, PLOT.z() + 9).camera("gate_far", CX + 0.5, 122, 30, CX + 0.5, G + 12, Z0);
+    }
+
+    private void bench() {
+        s.clear(BX - 2, G + 1, BZ - 1, BX + 3, G + 3, BZ);
+        Lodge.bench(s, BX, G + 1, BZ, Direction.NORTH);
+        s.sign(BX + 3, G + 1, BZ, Direction.SOUTH, "killclaude.watch.sign", 4);
     }
 
     private void platform() {
@@ -161,14 +177,28 @@ public final class HubGate {
         s.set(x1 + 1, y, WZ + 1, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
     }
 
+    /** Ring it and Claude comes running. One post with an arm: between the road and the casting yard there is no room for more. */
+    private void bell() {
+        int x = BELL.getX(), y = G + 1, z = BELL.getZ(), post = x - 1;
+        s.clear(post, y, z - 1, x + 1, y + 5, z + 1);
+        s.box(post, G - 1, z, post, G, z, Lodge.FOOT);
+        s.box(post, y, z, post, y + 3, z, Lodge.POST);
+        s.set(x, y + 3, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        for (int px = post - 1; px <= x + 1; px++) s.set(px, y + 4, z, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+        s.set(x, BELL.getY(), z, Blocks.BELL.defaultBlockState().setValue(BlockStateProperties.BELL_ATTACHMENT, BellAttachType.CEILING).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        s.wallSign(post, y + 1, z + 1, Direction.SOUTH, "killclaude.hub.bell", 4);
+        site.camera("gate_bell", x + 3, G + 3, z + 7, x, G + 3, z);
+    }
+
     /** Where the mail's thin pipe ends (docs/HUB.md §3): the ridge of the wall's roof, in the middle. */
     static BlockPos cardsArrive() {
         return new BlockPos(WX + CARDS / 2, G + 8, WZ - 1);
     }
 
-    /** Water over lava, bucket by bucket. */
+    /** Water over lava, bucket by bucket. South of the way that goes up to the ledge, which must stay clear. */
     private void castingYard() {
-        int x = CX - 12, z = PLOT.z() + 5, y = G + 1;
+        int x = CX - 12, z = PLOT.z() + 11, y = G + 1;
+        s.clear(x - 1, y, z - 1, x + 6, y + 6, z + 4);
         s.box(x, G - 1, z, x + 4, G, z + 3, Lodge.FOOT);
         s.box(x, y, z, x + 4, y, z + 3, Blocks.STONE_BRICKS);
         s.box(x + 1, y, z + 1, x + 3, y, z + 2, Blocks.LAVA_CAULDRON);
@@ -177,9 +207,9 @@ public final class HubGate {
         s.box(x, y + 5, z, x + 4, y + 5, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
         for (int k = 1; k <= 2; k++) s.set(x + 2, y + 5 - k, z, Blocks.CHAIN);
         s.set(x + 2, y + 2, z, Blocks.OBSIDIAN);
-        s.set(x + 6, y, z - 1, Blocks.CRAFTING_TABLE);
-        s.set(x + 6, y, z, facing(Blocks.CHEST, Direction.EAST));
+        s.set(x + 5, y, z + 2, Blocks.CRAFTING_TABLE);
+        s.set(x + 5, y, z + 1, facing(Blocks.CHEST, Direction.EAST));
         s.set(x - 1, y, z + 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
-        s.note(x + 5, y, z + 4, "killclaude.hub." + (before ? "before" : "after") + ".sign.obsidian", 4);
+        s.chat(x + 5, y, z + 4, "killclaude.hub." + (before ? "before" : "after") + ".sign.obsidian");
     }
 }

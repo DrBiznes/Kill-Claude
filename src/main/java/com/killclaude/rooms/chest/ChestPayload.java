@@ -20,8 +20,10 @@ import org.jetbrains.annotations.Nullable;
  * @param tier  of the best thing in it, -1 for none
  * @param items what lies in it, the best last. Of a shut chest only what a note lets them see
  * @param note  the director's line on the lid
+ * @param price what it costs them, in Tokens
+ * @param shines whether they see it from far off until they open it
  */
-public record ChestPayload(BlockPos pos, What what, boolean open, int tier, List<Item> items, @Nullable Component note) implements CustomPacketPayload {
+public record ChestPayload(BlockPos pos, What what, boolean open, int tier, List<Item> items, @Nullable Component note, int price, boolean shines) implements CustomPacketPayload {
     public enum What {
         /** So that they know. */
         IS,
@@ -54,7 +56,7 @@ public record ChestPayload(BlockPos pos, What what, boolean open, int tier, List
 
     private ChestPayload(RegistryFriendlyByteBuf buf) {
         this(buf.readBlockPos(), buf.readEnum(What.class), buf.readBoolean(), buf.readByte(), buf.readList(b -> new Item(buf)),
-                buf.readBoolean() ? ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf) : null);
+                buf.readBoolean() ? ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf) : null, buf.readVarInt(), buf.readBoolean());
     }
 
     private void write(RegistryFriendlyByteBuf buf) {
@@ -65,6 +67,8 @@ public record ChestPayload(BlockPos pos, What what, boolean open, int tier, List
         buf.writeCollection(items, (b, item) -> item.write(buf));
         buf.writeBoolean(note != null);
         if (note != null) ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, note);
+        buf.writeVarInt(price);
+        buf.writeBoolean(shines);
     }
 
     @Override

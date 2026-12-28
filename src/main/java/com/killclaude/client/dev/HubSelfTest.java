@@ -1,21 +1,35 @@
 package com.killclaude.client.dev;
 
 import com.killclaude.KcIds;
-import com.killclaude.client.map.Minimap;
 import com.killclaude.KillClaude;
 import com.killclaude.ai.model.Address;
 import com.killclaude.ai.model.Keys;
 import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
+import com.killclaude.client.map.Minimap;
 import com.killclaude.client.menu.ClaudeScreen;
+import com.killclaude.credits.client.CreditsScreen;
+import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
-import com.killclaude.meta.Branches;
-import com.killclaude.meta.client.MyProfile;
 import com.killclaude.lobby.client.LobbyClient;
+import com.killclaude.meta.Branches;
+import com.killclaude.meta.Profiles;
+import com.killclaude.meta.Worlds;
+import com.killclaude.meta.client.MyProfile;
+import com.killclaude.meta.unlock.Catalogue;
+import com.killclaude.meta.unlock.Deed;
+import com.killclaude.meta.unlock.Unlocked;
+import com.killclaude.meta.unlock.Unlocks;
+import com.killclaude.net.GatePayload;
 import com.killclaude.net.StudyPayload;
+import com.killclaude.rooms.content.hub.HubKeepers;
 import com.killclaude.rooms.content.hub.HubLayout;
+import com.killclaude.rooms.content.hub.HubLighthouse;
+import com.killclaude.rooms.content.hub.HubMuseum;
 import com.killclaude.rooms.content.hub.HubRange;
+import com.killclaude.rooms.content.hub.HubStorage;
 import com.killclaude.rooms.content.hub.HubStudy;
+import com.killclaude.rooms.content.hub.HubTrophies;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.RunManager;
@@ -26,6 +40,15 @@ import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.world.hub.TrainingGround;
+import com.killclaude.world.hub.gate.client.GateClient;
+import com.killclaude.world.hub.gate.client.GateScreen;
+import com.killclaude.world.hub.host.HubClaude;
+import com.killclaude.world.hub.keepsakes.Bestiary;
+import com.killclaude.world.hub.keepsakes.Examples;
+import com.killclaude.world.hub.keepsakes.RunLog;
+import com.killclaude.world.hub.opening.Seen;
+import com.killclaude.world.hub.opening.Stop;
+import com.killclaude.world.hub.opening.client.LetterScreen;
 import com.killclaude.world.hub.study.Study;
 import com.killclaude.world.hub.study.client.StudyClient;
 import java.util.ArrayDeque;
@@ -39,7 +62,9 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,7 +80,8 @@ import net.neoforged.neoforge.common.NeoForge;
  * first hub, walks to the class hall and picks a class, walks to Claude, asks, goes through the gate and into a run, leaves it,
  * comes back to it, throws it away, wins the next (the exam is handed to it), and comes home to the second hub, where it photographs everybody.
  * {@code -Pland=before} or {@code after} instead photographs the places of one version and tries the training ground.
- * {@code -Pland=won} opens a save that has a win already, also one from an older build.
+ * {@code -Pland=watch} sits down on the bench for those who only watch, watches a stand-in's run and leaves it by the pause menu.
+ * {@code -Pland=opening} has the opening as a new player does. {@code -Pland=won} opens a save that has a win already, also one from an older build.
  * Pictures go to {@code build/selftest/hub/screenshots}; look for {@code [hubTest] PASS}. Delete {@code build/selftest/hub/saves} first ({@code scripts/cloud-client.sh} does).
  */
 public final class HubSelfTest {
@@ -88,8 +114,17 @@ public final class HubSelfTest {
         String land = System.getProperty("killclaude.dev.hubLand", "");
         if (land.isEmpty()) script();
         else if (land.equals("study")) study();
+        else if (land.equals("unlocks")) unlocks();
+        else if (land.equals("keepsakes")) keepsakes();
+        else if (land.equals("watch")) watch();
         else if (land.equals("won")) won();
+        else if (land.startsWith("opening")) opening(land.endsWith("_ahead"));
         else land(land.equals("after"));
+    }
+
+    private static void throughTheLobby() {
+        step("start", () -> LobbyClient.waiting() && Minecraft.getInstance().screen != null, 40, () -> press("killclaude.lobby.button.play"));
+        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
     }
 
     private static void script() {
@@ -98,12 +133,11 @@ public final class HubSelfTest {
             Setup.get().asked = Setup.get().on = false;
             press("killclaude.menu.play");
         });
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
-        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
+        throughTheLobby();
         step("the first hub", HubSelfTest::inWorld, 200, () -> {
-            check(mc.player.level().dimension() == HubLayout.GAME.dimension(false), "a new save starts in " + mc.player.level().dimension().location());
+            check(mc.player.level().dimension() == HubLayout.LAND.dimension(false), "a new save starts in " + mc.player.level().dimension().location());
         });
-        HubLayout at = HubLayout.GAME;
+        HubLayout at = HubLayout.LAND;
         overTheMiddle(at);
         people(at.dimension(false), 7);
         server("back to the landing", player -> {
@@ -123,9 +157,7 @@ public final class HubSelfTest {
         along(at, 42.5, 17.5, 38, 14.5, 30, 14.5, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         java.util.UUID[] run = new java.util.UUID[1];
         noThanks();
-        for (int i = 0; i < 3; i++) talk("host");
-        step("the gate is open", HubSelfTest::inWorld, 40, () -> shot("walk_gate"));
-        throughGate(at);
+        startRun("walk_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("still that class", player -> {
             check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id());
@@ -136,41 +168,48 @@ public final class HubSelfTest {
             RunManager.current().hub().facts().mark("test", "been");
             RunManager.leave();
         });
-        step("left it", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 60, () -> {});
+        step("left it", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(false), 60, () -> {});
         server("to the host again", player -> {
             check(RunManager.left(player.server) != null, "nothing was kept");
             toHost(player, at);
         });
         step("there", HubSelfTest::inWorld, 60, () -> {});
-        talk("host");
-        step("the gate goes back", HubSelfTest::inWorld, 40, () -> shot("walk_gate_left"));
-        throughGate(at);
+        askForRun("walk_gate_left");
+        step("go on", () -> true, 1, () -> press("killclaude.gate.button.go_on"));
         step("in the same run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
         server("the same one", player -> {
             check(RunManager.current().id().equals(run[0]) && RunManager.current().hub().facts().has("test", "been"), "the gate led to another run");
             check(player.getInventory().contains(pick.startingItems().get(0)), "the pack did not come back");
             RunManager.leave();
         });
-        step("left it again", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 60, () -> {});
+        step("left it again", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(false), 60, () -> {});
         server("to the host once more", player -> toHost(player, at));
         step("there", HubSelfTest::inWorld, 60, () -> {});
-        for (int i = 0; i < 3; i++) talk("host");
-        step("thrown away", HubSelfTest::inWorld, 40, () -> shot("walk_thrown_away"));
-        server("nothing left", player -> {
-            check(RunManager.left(player.server) == null, "the run is still there after asking three times");
-            check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "a new run did not start");
-        });
-        step("in a new run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
+        askForRun("walk_start_over");
+        for (String button : List.of("start_over", "not_yet", "start_over", "yes")) step(button, () -> true, 5, () -> press("killclaude.gate.button." + button));
+        step("in a new run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60,
+                () -> check(!RunManager.current().id().equals(run[0]), "the run is still the old one after starting over"));
         // The way home after losing: the first hub again.
         server("lose it", player -> RunManager.quit());
-        step("home without a win", () -> inWorld() && !RunManager.busy(), 100, () -> check(mc.player.level().dimension() == HubLayout.GAME.dimension(false),
+        step("home without a win", () -> inWorld() && !RunManager.busy(), 100, () -> check(mc.player.level().dimension() == HubLayout.LAND.dimension(false),
                 "leaving a run led to " + mc.player.level().dimension().location()));
         server("another run", player -> check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the second run did not start"));
         // It is put down in the background, so that a win does not wait for it.
         step("the second hub stands", () -> Hub.ready(true), 1, () -> {});
         step("win it", () -> inWorld() && RunManager.current() != null, 60,
                 () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
-        step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 45, () -> shot("welcome"));
+        // Only winning the last layer beats the game.
+        for (int layer = 2; layer <= Layers.ROUTE.size(); layer++) {
+            int next = layer;
+            step("win layer " + layer, () -> inWorld() && RunManager.current() != null && RunManager.current().layer() == next && mc.player.level().dimension() == KcIds.RUN, 100,
+                    () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
+        }
+        for (com.killclaude.layout.Layer stage : Layers.ENDING) {
+            step("through " + stage.id(), () -> inWorld() && RunManager.current() != null && RunManager.current().world() == stage && mc.player.level().dimension() == KcIds.RUN, 100,
+                    () -> mc.getSingleplayerServer().execute(() -> RunManager.current().finishStage(40)));
+        }
+        step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(true), 45, () -> shot("welcome"));
+        step("the credits", () -> mc.screen instanceof CreditsScreen, 5, () -> mc.screen.onClose());
         overTheMiddle(at);
         people(at.dimension(true), 9);
         portraits(at);
@@ -182,12 +221,12 @@ public final class HubSelfTest {
      */
     private static void won() {
         Minecraft mc = Minecraft.getInstance();
-        HubLayout at = HubLayout.GAME;
+        HubLayout at = HubLayout.LAND;
         step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> {
             Setup.get().asked = Setup.get().on = false;
             press("killclaude.menu.play");
         });
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
+        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.play"));
         step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
         step("the second hub", HubSelfTest::inWorld, 200, () -> {
             check(mc.player.level().dimension() == at.dimension(true), "a save with a win opens in " + mc.player.level().dimension().location());
@@ -208,10 +247,68 @@ public final class HubSelfTest {
         server("the class is mine", player -> check(Loadouts.get(player) == pick, "the teacher did not give me " + pick.id()));
         along(at, 42.5, 17.5, 38, 14.5, 30, 14.5, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         noThanks();
-        for (int i = 0; i < 3; i++) talk("host");
-        step("the gate is open", HubSelfTest::inWorld, 40, () -> shot("won_gate"));
-        throughGate(at);
+        startRun("won_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
+    }
+
+    /** The letter, Claude at the landing, the walk to the gate with him, and what he says in the first world. */
+    private static void opening(boolean ahead) {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.LAND;
+        List<String> heard = new java.util.ArrayList<>();
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientChatReceivedEvent event) -> {
+            if (event.getMessage().getContents() instanceof TranslatableContents said && said.getArgs().length > 0
+                    && said.getArgs()[said.getArgs().length - 1] instanceof net.minecraft.network.chat.Component line && line.getContents() instanceof TranslatableContents t && t.getKey().startsWith(Stop.BASE)) {
+                heard.add(t.getKey());
+                check(event.getMessage().getString().contains(line.getString()), "the chat shows " + event.getMessage().getString());
+                KillClaude.LOGGER.info("[hubTest] he says {}", event.getMessage().getString());
+            }
+        });
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> {
+            Setup.get().asked = Setup.get().on = false;
+            check(MyProfile.get(Seen.PART).equals(Seen.NONE), "this player has met him before: start with an empty profile");
+            press("killclaude.menu.play");
+        });
+        step("the letter, being written", () -> mc.screen instanceof LetterScreen, 25, () -> shot("opening_letter_half"));
+        step("the letter", () -> mc.screen instanceof LetterScreen, 120, () -> {
+            shot("opening_letter");
+            press("killclaude.opening.letter.go");
+        });
+        throughTheLobby();
+        step("he says hello", () -> heard.contains("killclaude.opening.landing.1"), 15, () -> shot("opening_landing"));
+        if (ahead) {
+            along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+            step("he is at the gate too", () -> heard.contains("killclaude.opening.gate.2"), 20, () -> shot("opening_ahead"));
+            step("that was it", () -> MyProfile.get(Seen.PART).walked(), 20, () -> KillClaude.LOGGER.info("[hubTest] heard {}", heard));
+            return;
+        }
+        step("come on", () -> heard.contains("killclaude.opening.landing.2"), 60, () -> {});
+        walk(at.world(new Vec3(0.5, 0, 73)));
+        step("the sign", () -> heard.contains("killclaude.opening.sign.1"), 20, () -> shot("opening_sign"));
+        along(at, 0.5, 60, 0.5, 44, 0.5, 26);
+        step("the yard", () -> heard.contains("killclaude.opening.yard.1"), 20, () -> shot("opening_yard"));
+        along(at, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -49);
+        step("the tables", () -> heard.contains("killclaude.opening.tables.1"), 20, () -> shot("opening_tables"));
+        along(at, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        step("the gate", () -> heard.contains("killclaude.opening.gate.2"), 20, () -> shot("opening_gate"));
+        step("that was it", () -> MyProfile.get(Seen.PART).walked(), 40, () -> {});
+        server("into a run", player -> {
+            long hosts = java.util.stream.StreamSupport.stream(player.serverLevel().getAllEntities().spliterator(), false).filter(e -> e instanceof ClaudeEntity c && c.role().equals("host")).count();
+            check(hosts == 1, "he is there " + hosts + " times");
+            check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the run did not start");
+        });
+        step("he looks round in it", () -> heard.contains("killclaude.opening.terraces.1"), 5, () -> {});
+        server("he has come along", player -> {
+            var claude = com.killclaude.follower.WalkingClaude.of(RunManager.current());
+            check(claude != null && claude.body() != null && claude.body().talking(), "he isn't there to say it");
+            if (claude != null && claude.body() != null) aim(player, player.getEyePosition(), claude.body().getEyePosition());
+        });
+        step("he says it to me", () -> heard.contains("killclaude.opening.terraces.2"), 15, () -> shot("opening_along"));
+        step("in the first world", () -> MyProfile.get(Seen.PART).arrived(), 5, () -> {
+            check(heard.contains("killclaude.opening.terraces.1") && heard.contains("killclaude.opening.terraces.2"), "he said nothing in the first world");
+            check(heard.size() == java.util.Set.copyOf(heard).size(), "he said something twice: " + heard);
+            shot("opening_terraces");
+        });
     }
 
     /** From where everybody's ground is awake. People only turn up where a player is near. */
@@ -238,9 +335,28 @@ public final class HubSelfTest {
         step("no thanks", () -> Minecraft.getInstance().screen != null, 10, () -> press("killclaude.study.offer.no"));
     }
 
-    private static void throughGate(HubLayout at) {
-        walk(at.world(new Vec3(0.5, 0, -82)));
-        walkUntil(at.world(at.gateMiddle()), () -> RunManager.busy());
+    private static void askForRun(String picture) {
+        talk("host");
+        step("the start screen", () -> Minecraft.getInstance().screen instanceof GateScreen, 15, () -> shot(picture + "_screen"));
+    }
+
+    /** Start, "Are you sure?", and then the gate does the rest. Pictures of each part of it. */
+    private static void startRun(String picture) {
+        Minecraft mc = Minecraft.getInstance();
+        askForRun(picture);
+        step("start", () -> true, 1, () -> press("killclaude.gate.button.start"));
+        step("sure", () -> true, 5, () -> {
+            shot(picture + "_sure");
+            press("killclaude.gate.button.yes");
+            mc.player.setYRot(180);
+            mc.player.setXRot(-20);
+        });
+        step("the gate lights up", () -> GateClient.now().phase() != GatePayload.Phase.QUIET, 30, () -> shot(picture + "_lit"));
+        step("the gate takes me", () -> GateClient.now().phase() == GatePayload.Phase.LEAVING, 14, () -> shot(picture + "_leaving"));
+        step("nearly shut", () -> true, 20, () -> shot(picture + "_shut"));
+        step("the other side", () -> mc.level != null && mc.level.dimension() == KcIds.RUN, 1, () -> {});
+        step("through", HubSelfTest::inWorld, 3, () -> shot(picture + "_through"));
+        step("open", HubSelfTest::inWorld, 12, () -> shot(picture + "_opening"));
     }
 
     /**
@@ -256,8 +372,7 @@ public final class HubSelfTest {
             Setup.get().asked = Setup.get().on = false;
             press("killclaude.menu.play");
         });
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
-        step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
+        throughTheLobby();
         step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
         server("off to the land", player -> Hub.toLand(player, after));
         step("the land", () -> inWorld() && mc.player.level().dimension() == dimension, 100, () -> shot("arrive"));
@@ -312,24 +427,172 @@ public final class HubSelfTest {
         });
         int[] had = {0};
         server("borrowed", player -> {
-            had[0] = player.getInventory().countItem(TrainingGround.weapons().get(rack).get().getItem());
+            had[0] = player.getInventory().countItem(TrainingGround.weapons(player.server).get(rack).get().getItem());
             check(had[0] > 0, "nothing came off the rack");
         });
         step("in hand", HubSelfTest::inWorld, 15, () -> shot("walk_borrowed"));
         along(at, 78, -17.5, 73, -17.5, 71, -8, 40, -7.5);
-        server("given back", player -> check(player.getInventory().countItem(TrainingGround.weapons().get(rack).get().getItem()) < had[0] && !TrainingGround.giveBack(player), "a borrowed weapon left the training ground"));
+        server("given back", player -> check(player.getInventory().countItem(TrainingGround.weapons(player.server).get(rack).get().getItem()) < had[0] && !TrainingGround.giveBack(player), "a borrowed weapon left the training ground"));
         along(at, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         noThanks();
-        for (int i = 0; i < 3; i++) talk("host");
-        walk(at.world(new Vec3(0.5, 0, -82)));
-        step("the gate is open", HubSelfTest::inWorld, 60, () -> {
-            mc.player.setYRot(180);
-            mc.player.setXRot(-20);
-        });
-        step("lit", HubSelfTest::inWorld, 10, () -> shot("walk_gate"));
-        walkUntil(at.world(at.gateMiddle()), () -> RunManager.busy());
+        startRun("walk_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("with that class", player -> check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id()));
+    }
+
+    /** The storage hall ({@code -Pland=unlocks}) before anything is unlocked, with one item earned by doing what it asks, and with everything. */
+    private static void unlocks() {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.LAND;
+        Site site = Levels.get(at.id(true)).join();
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        throughTheLobby();
+        step("awake", HubSelfTest::inWorld, 100, () -> {});
+        server("to the hall", player -> {
+            Profiles.change(player, Unlocked.PART, old -> Unlocked.NONE);
+            player.setGameMode(GameType.SPECTATOR);
+            player.getInventory().clearContent();
+            Hub.toLand(player, true);
+        });
+        step("there", () -> inWorld() && mc.player.position().distanceTo(at.world(at.row())) < 3, 60, () -> check(MyProfile.get(Unlocked.PART).equals(Unlocked.NONE), "something is unlocked"));
+        for (Site.Camera camera : site.cameras) if (camera.name().startsWith("storage_")) picture("cam_" + camera.name(), site, camera.eye(), camera.look());
+        hanging("force_push", "unlock_hidden");
+        hanging("long_context", "unlock_gun");
+        hanging("headroom", "unlock_starter");
+        server("a golden chest", player -> {
+            Deed.AIR_KILLS.done(player.getUUID(), 11);
+            Deed.GOLDEN_CHESTS.done(player.getUUID(), 1);
+        });
+        step("told", HubSelfTest::inWorld, 25, () -> {
+            check(MyProfile.get(Unlocked.PART).has("force_push") && !MyProfile.get(Unlocked.PART).has("tail_call"), "earned " + MyProfile.get(Unlocked.PART));
+            shot("unlock_toast");
+        });
+        hanging("tail_call", "unlock_half");
+        hanging("force_push", "unlock_earned");
+        server("everything", player -> Profiles.change(player, Unlocked.PART, old -> old.and(Unlocks.all().keySet())));
+        for (Site.Camera camera : site.cameras) if (camera.name().startsWith("storage_") && !camera.name().endsWith("t")) picture("all_" + camera.name(), site, camera.eye(), camera.look());
+    }
+
+    /** The museum, the trophy house, the log and the Keepers ({@code -Pland=keepsakes}): for a new player, a few runs in, and with everything. */
+    private static void keepsakes() {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.LAND;
+        Site site = Levels.get(at.id(true)).join();
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        throughTheLobby();
+        step("awake", HubSelfTest::inWorld, 100, () -> {});
+        server("to the land", player -> {
+            // The profile outlives the save, also an earlier robot's.
+            Profiles.change(player, Bestiary.PART, old -> Bestiary.NONE);
+            Profiles.change(player, RunLog.PART, old -> RunLog.NONE);
+            Profiles.change(player, Unlocked.PART, old -> Unlocked.NONE);
+            Profiles.change(player, Worlds.PART, old -> Worlds.NONE);
+            player.setGameMode(GameType.SPECTATOR);
+            Hub.toLand(player, true);
+        });
+        step("there", () -> inWorld() && mc.player.level().dimension() == at.dimension(true), 60, () -> check(MyProfile.get(Bestiary.PART).kinds().isEmpty(), "somebody was met already"));
+        // Arriving puts everybody on their feet.
+        server("fly", player -> player.setGameMode(GameType.SPECTATOR));
+        inside(site, "new_", "mus_west", "tro_in", "keep_in");
+        server("a few runs", Examples::some);
+        step("they know", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 4, 5, () -> {});
+        inside(site, "some_", "mus_west", "tro_in", "lh_in", "keep_in");
+        HubMuseum.Case first = HubMuseum.CASES.get(3);
+        look("look_case", Vec3.atCenterOf(first.feet()), Vec3.atLowerCornerOf(first.faces().getNormal()), 2.6);
+        shelf("look_trophy", 7);
+        shelf("look_open", 8);
+        server("everything", Examples::fill);
+        step("all of it", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 27, 5, () -> {});
+        inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "tro_in", "tro_back", "lh_in", "keep_in", "keep_under");
+        shelf("look_boss", HubTrophies.SHELVES.size() / 2 + 6);
+        server("on foot to the log", player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            Vec3 log = Vec3.atCenterOf(at.world(HubLighthouse.LOG));
+            aim(player, log.add(1.6, EYE - 0.5, 0), log);
+        });
+        step("read it", HubSelfTest::inWorld, 30, () -> {
+            shot("look_log");
+            click();
+        });
+        step("the log", () -> mc.screen instanceof BookViewScreen, 10, () -> shot("log_1"));
+        for (int i = 2; i < 6; i++) {
+            int page = i;
+            step("turn", () -> true, 1, () -> ((BookViewScreen) mc.screen).keyPressed(267, 0, 0));
+            step("page " + i, () -> true, 5, () -> shot("log_" + page));
+        }
+        step("close it", () -> true, 1, () -> mc.setScreen(null));
+        server("fly on", player -> player.setGameMode(GameType.SPECTATOR));
+        inside(site, "home_", "keep_top");
+        Vec3 keeper = Vec3.atBottomCenterOf(HubKeepers.SPOTS.getFirst()), in = Vec3.atBottomCenterOf(HubKeepers.MIDDLE).subtract(keeper).normalize();
+        look("look_keeper", keeper.add(0, 1, 0), in, 2.6);
+        step("he talks", HubSelfTest::inWorld, 40, () -> shot("keeper_talks"));
+    }
+
+    private static void watch() {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.LAND;
+        java.util.UUID[] me = new java.util.UUID[1];
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        throughTheLobby();
+        Vec3 front = at.world(new Vec3(7.5, com.killclaude.rooms.content.hub.HubGate.BENCH.minY(), -86.5));
+        var seat = at.world(new net.minecraft.core.BlockPos(7, com.killclaude.rooms.content.hub.HubGate.BENCH.minY(), -84));
+        server("to the bench", player -> {
+            me[0] = player.getUUID();
+            player.teleportTo(player.serverLevel(), front.x + 5, front.y + 2, front.z - 3, Set.of(), 60, 20);
+        });
+        step("see it", HubSelfTest::inWorld, 60, () -> aimAt(seat));
+        step("the bench", HubSelfTest::inWorld, 10, () -> shot("watch_bench"));
+        for (boolean wants : new boolean[] {true, false, true}) {
+            server("in front of it", player -> player.teleportTo(player.serverLevel(), front.x, front.y, front.z, Set.of(), 0, 20));
+            step("aim", HubSelfTest::inWorld, 10, () -> aimAt(seat));
+            step("sit down", HubSelfTest::inWorld, 5, HubSelfTest::click);
+            step("sat", HubSelfTest::inWorld, 20, () -> check(com.killclaude.watch.Watchers.chose(me[0]) == wants, "a click with " + mc.player.getMainHandItem() + " in hand: watching is not " + wants));
+        }
+        step("said", HubSelfTest::inWorld, 5, () -> shot("watch_chosen"));
+        server("somebody plays", player -> {
+            Component problem = com.killclaude.dev.StandIn.play(player);
+            check(problem == null, "the stand-in can't play: " + problem);
+        });
+        step("watching", () -> inWorld() && mc.player.level().dimension() == KcIds.RUN && mc.player.isSpectator(), 80, () -> shot("watch_run"));
+        step("a while later", HubSelfTest::inWorld, 300, () -> shot("watch_later"));
+        step("menu", HubSelfTest::inWorld, 5, () -> mc.pauseGame(false));
+        step("back", () -> mc.screen != null, 10, () -> {
+            shot("watch_menu");
+            press("killclaude.watch.back.menu");
+        });
+        step("home", () -> inWorld() && at.dimension(false) == mc.player.level().dimension() && !RunManager.busy(), 60, () -> {
+            check(!mc.player.isSpectator() && !mc.player.getInventory().isEmpty(), "came home as a spectator or with nothing");
+            check(mc.getSingleplayerServer().getPlayerCount() == 1, "the stand-in is still here");
+        });
+    }
+
+    private static void shelf(String name, int i) {
+        Vec3 spot = Vec3.atCenterOf(HubTrophies.SHELVES.get(i));
+        look(name, spot, Vec3.atCenterOf(HubTrophies.MIDDLE).subtract(spot).multiply(1, 0.2, 1), 2.6);
+    }
+
+    private static void inside(Site site, String prefix, String... cameras) {
+        for (Site.Camera camera : site.cameras) if (List.of(cameras).contains(camera.name())) picture(prefix + camera.name(), site, camera.eye(), camera.look());
+    }
+
+    /** From {@code far} in front of a spot of the land's plan, with the card it shows. */
+    private static void look(String name, Vec3 spot, Vec3 out, double far) {
+        Vec3 target = HubLayout.LAND.world(spot);
+        server("go to " + name, player -> aim(player, target.add(out.normalize().scale(far)), target));
+        step(name, () -> inWorld() && Minecraft.getInstance().levelRenderer.hasRenderedAllSections(), 25, () -> shot(name));
+    }
+
+    /** Stands before an item of the collection and looks at it. */
+    private static void hanging(String item, String name) {
+        // The items are only there once the game has loaded, so all of this waits.
+        server("go to " + name, player -> {
+            Catalogue.Shown shown = Catalogue.byId(item);
+            HubStorage.Wall wall = HubStorage.Wall.values()[shown.section().ordinal()];
+            Vec3 spot = HubLayout.LAND.world(wall.slots(Catalogue.of(shown.section()).size()).get(Catalogue.of(shown.section()).indexOf(shown)));
+            Vec3 out = Vec3.atLowerCornerOf(wall.faces.getNormal()).scale(3);
+            aim(player, spot.add(out).with(net.minecraft.core.Direction.Axis.Y, HubLayout.LAND.world(HubStorage.MIDDLE).y + EYE), spot);
+        });
+        step(name, () -> inWorld() && Minecraft.getInstance().levelRenderer.hasRenderedAllSections(), 30, () -> shot(name));
     }
 
     /**
@@ -349,11 +612,12 @@ public final class HubSelfTest {
             Keys.set(Address.ANTHROPIC, "");
             press("killclaude.menu.play");
         });
+        throughTheLobby();
         step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
-        server("off to the land", player -> {
-            Study.expect(player, true);
-            Hub.toLand(player, true);
-        });
+        server("off to the finished land", player -> Hub.toLand(player, true));
+        // The game's hub has a study too. Going down that one first would mean being fetched out of it, in the middle of something, once the other stands.
+        step("the finished land", () -> inWorld() && mc.player.level().dimension() == at.dimension(true), 20, () -> {});
+        server("down to the study", player -> Study.expect(player, true));
         step("in the study", () -> inWorld() && near(HubStudy.ARRIVE, 1.5) && StudyClient.shown() != null && mc.levelRenderer.hasRenderedAllSections(), 60, () -> {
             check(!StudyClient.shown().awake() && StudyClient.shown().example(), "it shows " + StudyClient.shown());
             shot("study_asleep");
@@ -421,7 +685,7 @@ public final class HubSelfTest {
         });
         step("he is there", HubSelfTest::inWorld, 60, () -> {});
         talk("host");
-        step("no second offer", () -> true, 20, () -> check(mc.screen == null, "he asked twice"));
+        step("no second offer", () -> true, 20, () -> check(mc.screen instanceof GateScreen, "he asked twice, or not for a run: " + mc.screen));
     }
 
     private static boolean near(Vec3 spot, double far) {
@@ -521,15 +785,34 @@ public final class HubSelfTest {
 
     private static void talk(String role) {
         Minecraft mc = Minecraft.getInstance();
-        step("talk to " + role, HubSelfTest::inWorld, 10, () -> {
-            for (var entity : mc.level.entitiesForRendering()) {
-                if (!(entity instanceof ClaudeEntity claude) || !claude.skin().equals(role)) continue;
-                check(mc.player.canInteractWithEntity(claude, 0), "too far from " + role + ": " + mc.player.position());
-                mc.gameMode.interact(mc.player, claude, InteractionHand.MAIN_HAND);
-                return;
-            }
-            check(false, "nobody called " + role);
+        boolean[] rang = new boolean[1];
+        // He may be anywhere. When he comes for the bell, that is as good as a click.
+        if (role.equals("host")) {
+            step("is he there", HubSelfTest::inWorld, 10, () -> rang[0] = !reaches(role));
+            server("the bell", player -> {
+                if (rang[0]) HubClaude.ring(player);
+            });
+            // His first words may come with a screen.
+            step("he is", () -> !rang[0] || reaches(role), 30, () -> {});
+        }
+        step("talk to " + role, () -> rang[0] || inWorld(), 10, () -> {
+            if (rang[0]) return;
+            ClaudeEntity claude = find(role);
+            check(claude != null, "nobody called " + role);
+            if (claude == null) return;
+            check(reaches(role), "too far from " + role + ": " + mc.player.position());
+            mc.gameMode.interact(mc.player, claude, InteractionHand.MAIN_HAND);
         });
+    }
+
+    private static ClaudeEntity find(String role) {
+        for (var entity : Minecraft.getInstance().level.entitiesForRendering()) if (entity instanceof ClaudeEntity claude && claude.skin().equals(role)) return claude;
+        return null;
+    }
+
+    private static boolean reaches(String role) {
+        ClaudeEntity claude = find(role);
+        return claude != null && Minecraft.getInstance().player.canInteractWithEntity(claude, 0);
     }
 
     private static void walk(Vec3 to) {
@@ -566,7 +849,8 @@ public final class HubSelfTest {
         Minecraft mc = Minecraft.getInstance();
         int place = site.places.stream().map(Site.Place::id).toList().indexOf(id);
         step("open the map", HubSelfTest::inWorld, 5, () -> net.minecraft.client.KeyMapping.click(dev.diorama.DioramaClient.OPEN_MAP.getKey()));
-        step("the map", () -> mc.screen != null, 40, () -> shot("map_" + id));
+        step("the map", () -> mc.screen != null, 40, () -> Minimap.point(place));
+        step("point at " + id, () -> mc.screen != null, 10, () -> shot("map_" + id));
         step("click " + id, () -> mc.screen != null, 5, () -> check(Minimap.click(place), id + " can't be clicked on the map"));
         step("at " + id, HubSelfTest::inWorld, 40, () -> {
             double off = site.world(site.places.get(place).way()).distanceTo(mc.player.position());

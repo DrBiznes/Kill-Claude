@@ -1,47 +1,41 @@
 package com.killclaude.rooms.content.sandbox;
 
-import com.killclaude.rooms.level.Plot;
+import com.killclaude.combat.Move;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Beach;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 
-/** What there is to find in The Sandbox: chest spots, shrines, and the secrets that take a move (docs/ROOMS_AND_PUZZLES.md §2d). */
+/** What there is to find in The Sandbox: chest spots and the secrets that take a move (docs/ROOMS_AND_PUZZLES.md §2d). */
 public final class Finds {
     private Finds() {}
-
-    public enum Way { LEAP, WALL_KICK, SLAM }
-
-    /**
-     * A place only one move gets you to. The site has no word for it yet; once it does, these go there.
-     *
-     * @param pos the empty block a chest would stand in
-     */
-    public record Secret(String id, BlockPos pos, Direction facing, Way way) {}
 
     /** Ground of the canyon's floor at its walls, and of the rooms at the top of the two shafts. */
     private static final int FLOOR = Sandbox.CANYON + 1, LOFT = 41;
 
-    public static final List<Secret> SECRETS = List.of(
-            new Secret("needle_bridge", new BlockPos(29, 60, 74), Direction.WEST, Way.LEAP),
-            new Secret("needle_west", new BlockPos(-120, 60, -13), Direction.SOUTH, Way.LEAP),
-            new Secret("shaft_south", new BlockPos(-19, LOFT + 1, 89), Direction.NORTH, Way.WALL_KICK),
-            new Secret("shaft_castle", new BlockPos(29, LOFT + 1, 45), Direction.SOUTH, Way.WALL_KICK),
-            new Secret("lid_bridge", new BlockPos(11, 55, 109), Direction.NORTH, Way.SLAM),
-            new Secret("lid_dunes", new BlockPos(26, 59, -71), Direction.NORTH, Way.SLAM));
+    public static final List<Site.Secret> SECRETS = List.of(
+            new Site.Secret("needle_bridge", new BlockPos(29, 60, 74), Direction.WEST, Move.LEAP),
+            new Site.Secret("needle_west", new BlockPos(-120, 60, -13), Direction.SOUTH, Move.LEAP),
+            new Site.Secret("shaft_south", new BlockPos(-19, LOFT + 1, 89), Direction.NORTH, Move.WALL_KICK),
+            new Site.Secret("shaft_castle", new BlockPos(29, LOFT + 1, 45), Direction.SOUTH, Move.WALL_KICK),
+            new Site.Secret("lid_bridge", new BlockPos(11, 55, 109), Direction.NORTH, Move.SLAM),
+            new Site.Secret("lid_dunes", new BlockPos(26, 59, -71), Direction.NORTH, Move.SLAM));
 
     private record Spot(String id, int x, int z, Direction facing, Site.Reach reach) {}
 
+    private record Den(String id, int x, int face, int in) {}
+
+    private static final List<Den> DENS = List.of(new Den("den_south", 17, 88, 1), new Den("den_castle", -36, 53, -1));
+
     /** On open ground. Nothing grows near them. */
     private static final List<Spot> SPOTS = List.of(
-            new Spot("shrine", 50, 122, Direction.WEST, Site.Reach.PLAIN),
+            new Spot("shrine", 48, 122, Direction.WEST, Site.Reach.PLAIN),
             new Spot("shore", 28, 130, Direction.NORTH, Site.Reach.PLAIN),
             new Spot("stand", -26, 118, Direction.EAST, Site.Reach.PLAIN),
             new Spot("pegs", 76, 128, Direction.WEST, Site.Reach.PLAIN),
@@ -51,41 +45,56 @@ public final class Finds {
             new Spot("under_bridge", 10, 72, Direction.WEST, Site.Reach.PLAIN),
             new Spot("south_west", -124, 112, Direction.EAST, Site.Reach.DETOUR),
             new Spot("south_east", 124, 112, Direction.WEST, Site.Reach.DETOUR),
-            new Spot("canyon_west", -104, -2, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("canyon_west", -103, -2, Direction.SOUTH, Site.Reach.DETOUR),
             new Spot("canyon_east", 122, 0, Direction.SOUTH, Site.Reach.DETOUR),
-            new Spot("dunes_west", -118, -128, Direction.EAST, Site.Reach.DETOUR),
+            new Spot("dunes_west", -122, -134, Direction.EAST, Site.Reach.DETOUR),
             new Spot("dunes_north", -50, -136, Direction.SOUTH, Site.Reach.DETOUR),
-            new Spot("dunes_east", 66, -138, Direction.SOUTH, Site.Reach.DETOUR));
+            new Spot("dunes_east", 69, -140, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("rim_east", 144, 32, Direction.WEST, Site.Reach.DETOUR),
+            new Spot("canyon_far_east", 144, -68, Direction.WEST, Site.Reach.DETOUR),
+            new Spot("canyon_far_west", -142, -74, Direction.EAST, Site.Reach.DETOUR),
+            new Spot("rim_west", -144, 48, Direction.EAST, Site.Reach.DETOUR),
+            new Spot("canyon_floor_east", 86, 50, Direction.NORTH, Site.Reach.DETOUR),
+            new Spot("south_corner", -74, 144, Direction.NORTH, Site.Reach.DETOUR),
+            new Spot("west_door", -96, 64, Direction.EAST, Site.Reach.PLAIN),
+            new Spot("canyon_foot_west", -126, 30, Direction.NORTH, Site.Reach.DETOUR),
+            new Spot("dunes_corner", 106, -142, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("canyon_floor_west", -130, -42, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("behind_shrine", 84, 82, Direction.EAST, Site.Reach.PLAIN),
+            new Spot("ring_wall_west", -76, 18, Direction.WEST, Site.Reach.DETOUR),
+            new Spot("ring_wall_east", 76, 18, Direction.EAST, Site.Reach.DETOUR),
+            new Spot("back_garden", -24, -102, Direction.WEST, Site.Reach.PLAIN),
+            new Spot("dunes_top", 44, -144, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("canyon_end_east", 134, -42, Direction.SOUTH, Site.Reach.DETOUR),
+            new Spot("canyon_bend", 50, 68, Direction.NORTH, Site.Reach.DETOUR),
+            new Spot("south_door", -86, 118, Direction.WEST, Site.Reach.PLAIN),
+            new Spot("canyon_shelf", 40, 92, Direction.WEST, Site.Reach.PLAIN));
 
     static boolean near(int x, int z) {
         return SPOTS.stream().anyMatch(s -> Math.abs(s.x - x) <= 3 && Math.abs(s.z - z) <= 3)
-                || SECRETS.stream().anyMatch(s -> Math.abs(s.pos.getX() - x) <= 5 && Math.abs(s.pos.getZ() - z) <= 5);
+                || SECRETS.stream().anyMatch(s -> Math.abs(s.pos().getX() - x) <= 5 && Math.abs(s.pos().getZ() - z) <= 5);
+    }
+
+    /** Whether the canyon's wall must stay as it is here: how far it is to a secret is measured to the block, and a cave needs its roof. */
+    static boolean guards(int x, int z) {
+        return SECRETS.stream().anyMatch(s -> Math.hypot(s.pos().getX() - x, s.pos().getZ() - z) <= (s.move() == Move.LEAP ? 25 : 13)) || DENS.stream().anyMatch(d -> Math.hypot(d.x - x, d.face + 5 * d.in - z) <= 13);
     }
 
     static void build(Site site, Land land) {
         Sculpt s = site.sculpt;
         for (Spot spot : SPOTS) site.lootChest(spot.id, spot.x, land.top(spot.x, spot.z) + 1, spot.z, spot.facing, spot.reach);
         // Two caves at the foot of the canyon's walls, each beside a curtain of falling sand.
-        den(site, "den_south", 17, 88, 1);
-        den(site, "den_castle", -36, 53, -1);
+        for (Den den : DENS) den(site, den.id, den.x, den.face, den.in);
 
         needle(s, 29, 74, 59);
         needle(s, -120, -13, 59);
         shaft(s, -20, 85, 1);
         shaft(s, 28, 49, -1);
-        lid(site, 11, 106, 60);
-        lid(site, 26, -74, 64);
-
-        Plot p = Sandbox.plot("mountain_shrine");
-        site.mountainShrine("mountain", p.x(), p.y() + 1, p.z(), p.faces());
-        p = Sandbox.plot("combat_shrine");
-        List<Site.Spawn> spawns = new ArrayList<>();
-        for (int i = 0; i < 8; i++) {
-            double a = i * Math.PI / 4 + 0.3;
-            int x = p.x() + (int) Math.round(Math.cos(a) * 9), z = p.z() + (int) Math.round(Math.sin(a) * 9);
-            spawns.add(i % 4 == 3 ? Site.air(x, p.y() + 6, z) : Site.ground(x, p.y() + 1, z));
-        }
-        site.combatShrine("combat", p.x(), p.y() + 1, p.z(), p.faces(), spawns);
+        lid(site, "lid_bridge", 11, 106, 60);
+        lid(site, "lid_dunes", 26, -74, 64);
+        site.secrets.addAll(SECRETS);
+        // Quiet corners for a lost Subagent (docs/SUBAGENTS.md §4).
+        site.lost("beach_west", -97, 61, 116, -106, 61, 103).lost("beach_east", 104, 61, 111, 119, 61, 104).lost("dunes", -16, 64, -136, 0, 66, -131).lost("canyon", 49, 28, 63, 34, 28, 58).lost("ridge", -114, 67, 60, -127, 67, 63);
     }
 
     /** A room at the end of a short way in, straight into the wall. {@code face} is where the wall starts, {@code in} which way it goes. */
@@ -135,7 +144,7 @@ public final class Finds {
     }
 
     /** A cracked lid in the ground with a cellar under it, and a ladder out. */
-    private static void lid(Site site, int x, int z, int ground) {
+    private static void lid(Site site, String id, int x, int z, int ground) {
         Sculpt s = site.sculpt;
         int floor = ground - 6;
         s.box(x - 3, floor - 1, z - 3, x + 3, ground - 1, z + 6, Beach.SOIL);
@@ -144,6 +153,9 @@ public final class Finds {
         for (int y = floor + 1; y < ground; y++) s.set(x, y, z - 1, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.SOUTH));
         s.box(x - 2, ground, z - 2, x + 2, ground, z + 2, Blocks.CUT_SANDSTONE);
         s.box(x - 1, ground, z - 1, x + 1, ground, z + 1, Blocks.CHISELED_RED_SANDSTONE);
+        // Light comes up through the crack in the middle.
+        s.set(x, ground, z, Blocks.WAXED_COPPER_GRATE);
+        site.lid(id, x - 1, ground, z - 1, x + 1, ground, z + 1);
         for (int side = -2; side <= 2; side += 4) s.set(x + side, floor + 1, z + 5, Blocks.LANTERN);
         // Up the ladder. The checks don't take one by themselves.
         site.route(x, floor + 1, z, x, ground + 1, z - 2);

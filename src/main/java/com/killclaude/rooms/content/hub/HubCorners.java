@@ -132,7 +132,7 @@ public final class HubCorners {
         s.fill(Sdf.cylinder(x + 0.5, z + 0.5, 1.6, f, f), Mix.of(Blocks.SMOOTH_STONE));
         s.set(x, f + 1, z, before ? Blocks.CRACKED_STONE_BRICKS : Blocks.CHISELED_STONE_BRICKS);
         s.set(x, f + 2, z, Blocks.LANTERN);
-        s.note(x - 5, f, z + 3, "killclaude.hub.sign.monument", 4);
+        s.chat(x - 5, f, z + 3, "killclaude.hub.sign.monument");
         Lodge.lawn(s, MONUMENT);
         site.camera("mono_front", x - 10, f + 4, z + 2, x + 2, f + 2, z).camera("mono_near", x - 2, f + 1.7, z, x + 5, f + 2, z + 1);
     }
@@ -170,7 +170,7 @@ public final class HubCorners {
         }
         s.set(x + 6, f, z - 3, Blocks.CRAFTING_TABLE);
         s.set(x + 6, f, z - 2, facing(Blocks.CHEST, Direction.EAST));
-        s.note(x + 7, f, z + 3, "killclaude.hub." + (before ? "before" : "after") + ".sign.beacon", 4);
+        s.chat(x + 7, f, z + 3, "killclaude.hub." + (before ? "before" : "after") + ".sign.beacon");
         Lodge.bench(s, x - 7, f, z, Direction.WEST);
         site.labels.put("stargazer", Site.mid(x + 6, f, z + 1));
         Lodge.lawn(s, p);

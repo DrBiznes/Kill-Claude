@@ -1,0 +1,17 @@
+{
+  "block.killclaude.sun_floor": "Sunlit Floor",
+  "block.killclaude.sun_floor_warm": "Warm Floor",
+  "block.killclaude.sun_mirror": "Sun Mirror",
+  "block.killclaude.sun_switch": "Sun Switch",
+  "block.killclaude.sun_shaft": "Sunlight",
+  "block.killclaude.sun_beam": "Sunbeam",
+  "killclaude.wing.high_noon": "High Noon",
+  "killclaude.wing.high_noon.sub": "Mind the light",
+  "killclaude.text.high_noon.lobby.ask": "a nice sunny day",
+  "killclaude.text.high_noon.lobby.reply": "I turned the sun up. Everybody likes sun.",
+  "killclaude.text.high_noon.lesson": "Bright floor burns.\nShade doesn't.",
+  "killclaude.text.high_noon.pen": "Hit the sun.\nThey burn too.",
+  "killclaude.text.high_noon.shutters": "Hit a sun\nand the light moves on.",
+  "killclaude.text.high_noon.parasol": "The shade is leaving.\nGo with it.",
+  "killclaude.text.high_noon.mirrors": "Hit a mirror to turn it.\nIce melts. So do they."
+}

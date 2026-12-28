@@ -1,6 +1,7 @@
 package com.killclaude.director;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.LootTuning;
@@ -13,6 +14,7 @@ import com.killclaude.items.Hotfix;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemTuning;
 import com.killclaude.items.Tier;
+import com.killclaude.meta.unlock.ItemPool;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -34,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
  * {@link #register} what can be rolled from their own modules, at mod construction or common setup.
  *
  * <p>What a source gives is a recipe of {@link Kind}s; an entry is then drawn by weight among the
- * entries of that kind whose tiers and sources fit. Same player inventory, source, tier and seed: same
+ * entries of that kind whose tiers and sources fit. Same player inventory (their luck with it), source, tier and seed: same
  * result. Entries registered with {@link #fallback} are only used while a kind has no real entry,
  * so the levels work before the other modules land.
  */
@@ -57,7 +59,6 @@ public final class LootRolls {
         WEAPON,
         /** Passive items. */
         ITEM,
-        ACCESSORY,
         /** Heart Container and Heart Piece. */
         HEART,
         /** Patches and Updates for the Hotfix ({@link com.killclaude.items.Hotfix}). */
@@ -80,13 +81,18 @@ public final class LootRolls {
      * @param make    builds the stack; may return an empty one to be skipped. The player is null for the shop's shelves
      * @param tier    if set, the kind's tier is rolled first ({@link LootOdds#CARRIED}). A kind has a tier on all its entries or on none
      * @param useful  whether it would do anything for this player
-     * @param tags    of a passive or accessory: it comes up more often for someone who began with that sort of weapon
+     * @param tags    of a passive: it comes up more often for someone who began with that sort of weapon
      */
     public record Entry(String id, Kind kind, int minGrade, int maxGrade, double weight, Set<Source> sources,
             BiFunction<ServerPlayer, RandomSource, ItemStack> make, boolean fallback, @Nullable Tier tier, Predicate<ServerPlayer> useful, Set<BuildTag> tags) {
         public Entry(String id, Kind kind, int minGrade, int maxGrade, double weight, Set<Source> sources,
                 BiFunction<ServerPlayer, RandomSource, ItemStack> make, boolean fallback) {
             this(id, kind, minGrade, maxGrade, weight, sources, make, fallback, null, player -> true, Set.of());
+        }
+
+        /** What it gives, as the unlocks know it. An entry for many weapons is none of theirs: {@link WeaponLoot} looks itself. */
+        String item() {
+            return id.substring(id.lastIndexOf('/') + 1);
         }
     }
 
@@ -139,7 +145,7 @@ public final class LootRolls {
         boolean enough = WeaponLoot.carried(player) >= LootTuning.ENOUGH_WEAPONS;
         switch (source) {
             case CHEST -> {
-                draw(out, used, player, source, t, random, random.nextInt(100) < 45 ? Kind.WEAPON : random.nextInt(100) < 75 ? Kind.ITEM : Kind.ACCESSORY);
+                draw(out, used, player, source, t, random, random.nextInt(100) < 45 ? Kind.WEAPON : Kind.ITEM);
                 draw(out, used, player, source, t, random, random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
                 draw(out, used, player, source, t, random, random.nextBoolean() ? Kind.AMMO : Kind.FOOD);
             }
@@ -160,13 +166,13 @@ public final class LootRolls {
             }
             case SMALL_CHEST -> {
                 draw(out, used, player, source, t, random, random.nextInt(100) < (enough ? LootTuning.SMALL_WEAPON_ENOUGH : LootTuning.SMALL_WEAPON) ? Kind.WEAPON : Kind.ITEM);
-                draw(out, used, player, source, t, random, random.nextInt(100) < 40 ? Kind.ACCESSORY : random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
+                draw(out, used, player, source, t, random, random.nextInt(100) < 40 ? Kind.ITEM : random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
             }
             case LARGE_CHEST -> {
                 boolean weapon = weapons == Source.FIRST_CHEST || !enough || random.nextInt(100) < LootTuning.LARGE_WEAPON_ENOUGH;
                 draw(out, used, player, weapon ? weapons : source, better, random, weapon ? Kind.WEAPON : Kind.ITEM, Tier.UNCOMMON);
                 draw(out, used, player, source, better, random, Kind.ITEM, Tier.UNCOMMON);
-                draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ACCESSORY : Kind.CONSUMABLE, Tier.UNCOMMON);
+                draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ITEM : Kind.CONSUMABLE, Tier.UNCOMMON);
             }
             case GOLDEN_CHEST -> {
                 draw(out, used, player, source, MAX_GRADE, random, Kind.WEAPON);
@@ -176,7 +182,7 @@ public final class LootRolls {
             }
             case WEAPON_CHEST -> {
                 draw(out, used, player, weapons, better, random, Kind.WEAPON);
-                draw(out, used, player, source, better, random, Kind.ACCESSORY);
+                draw(out, used, player, source, better, random, Kind.ITEM);
             }
             case MEDICAL_CHEST -> {
                 // For Tokens it is sure to make the Hotfix better, as long as it can be.
@@ -211,11 +217,11 @@ public final class LootRolls {
         draw(out, used, player, source, grade, random, kind, Tier.COMMON);
     }
 
-    /** @param least of a passive or accessory: this tier or better, if there is one they can use. A chest's weapon has its own in {@link WeaponLoot} */
+    /** @param least of a passive: this tier or better, if there is one they can use. A chest's weapon has its own in {@link WeaponLoot} */
     private static void draw(List<ItemStack> out, Set<String> used, @Nullable ServerPlayer player, Source source, int grade, RandomSource random, Kind kind, Tier least) {
         List<Entry> pool = pool(kind, source, grade, used, false);
         if (player != null) pool.removeIf(entry -> !entry.useful().test(player));
-        pool = rollTier(pool, kind, grade, random, least);
+        pool = rollTier(pool, kind, grade, Luck.of(player), random, least);
         if (pool.isEmpty()) pool = pool(kind, source, grade, used, true);
         while (!pool.isEmpty()) {
             double total = 0;
@@ -254,10 +260,10 @@ public final class LootRolls {
     }
 
     /** Of a kind with tiers, the entries of the tier that comes up. If this player can't use any of those, one tier lower, or else higher. */
-    private static List<Entry> rollTier(List<Entry> pool, Kind kind, int grade, RandomSource random, Tier least) {
+    private static List<Entry> rollTier(List<Entry> pool, Kind kind, int grade, double luck, RandomSource random, Tier least) {
         if (pool.isEmpty() || pool.get(0).tier() == null) return pool;
         Tier[] tiers = Tier.values();
-        int rolled = LootOdds.atLeast(least, LootOdds.CARRIED.roll(grade, held(kind), random)).ordinal();
+        int rolled = LootOdds.atLeast(least, LootOdds.CARRIED.roll(grade, held(kind), luck, random)).ordinal();
         List<Integer> order = new ArrayList<>();
         for (int t = rolled; t >= least.ordinal(); t--) order.add(t);
         for (int t = rolled + 1; t < tiers.length; t++) order.add(t);
@@ -270,7 +276,7 @@ public final class LootRolls {
         return pool;
     }
 
-    /** How many items of a kind each tier has, by its ordinal. */
+    /** How many items of a kind each tier has, by its ordinal. Also what is locked, so that unlocking never changes the odds of a tier. */
     public static int[] held(Kind kind) {
         int[] held = new int[Tier.values().length];
         for (Entry entry : ENTRIES.values()) if (entry.kind() == kind && entry.tier() != null) held[entry.tier().ordinal()]++;
@@ -281,7 +287,7 @@ public final class LootRolls {
         List<Entry> pool = new ArrayList<>();
         for (Entry entry : ENTRIES.values()) {
             if (entry.kind() == kind && entry.fallback() == fallback && entry.sources().contains(source)
-                    && grade >= entry.minGrade() && grade <= entry.maxGrade() && !used.contains(entry.id())) {
+                    && grade >= entry.minGrade() && grade <= entry.maxGrade() && !used.contains(entry.id()) && ItemPool.allows(entry.item())) {
                 pool.add(entry);
             }
         }

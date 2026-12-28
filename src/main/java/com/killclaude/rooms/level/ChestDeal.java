@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.Move;
 import com.killclaude.director.Economy;
 import com.killclaude.rooms.chest.ChestKind;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,12 +22,18 @@ import org.jetbrains.annotations.Nullable;
 public final class ChestDeal {
     private ChestDeal() {}
 
+    /** Two chests stand at least this far apart, as long as there are spots left for it. The starters stand at some of the {@code NEAR} spots closest to the shrine. */
+    private static final double APART = 34;
+    private static final int NEAR = 5;
+
     /**
-     * Most are small. The open spots nearest the combat shrine always are, so its pay can be spent right there, and one near the
+     * Most are small, and they stand at a few of the level's many spots, so that no two runs are the same walk. Some of the open spots nearest the combat shrine always hold small ones, so its pay can be spent right there, and one near the
      * final fight is medical. The best two are in secrets that take two different moves, whatever the party can do so far: moves are
      * found on the way. On a map without those, the golden one is at a hidden spot.
+     *
+     * @param luck the party's when the layer began ({@link Luck}): more chests, and good ones likelier
      */
-    public static Map<Site.ChestSpot, ChestKind> deal(Site site, long seed) {
+    public static Map<Site.ChestSpot, ChestKind> deal(Site site, long seed, double luck) {
         // Mixed, because neighbouring seeds shuffle almost alike and some spots would never come up.
         Random random = new Random(HashCommon.mix(seed ^ site.id.hashCode() ^ 0xC4E57L));
         List<Site.ChestSpot> rest = new ArrayList<>(site.chestSpots);
@@ -35,11 +43,12 @@ public final class ChestDeal {
         Set<Move> taken = EnumSet.noneOf(Move.class);
         secrets.removeIf(s -> !taken.add(s.move()));
         boolean secret = secrets.size() >= 2;
-        int count = (int) Math.ceil(rest.size() * Economy.SPOTS_FILLED);
+        int count = Math.min(rest.size(), Economy.CHESTS + (int) Math.round(Math.clamp(luck, 0, Economy.MORE_CHESTS)));
         Map<Site.ChestSpot, ChestKind> out = new LinkedHashMap<>();
 
         site.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().ifPresent(shrine -> rest.stream()
-                .filter(c -> c.reach() == Site.Reach.PLAIN).sorted(near(shrine.pos())).limit(Economy.STARTERS).toList().forEach(c -> put(out, rest, c, ChestKind.SMALL)));
+                .filter(c -> c.reach() == Site.Reach.PLAIN).sorted(near(shrine.pos())).limit(NEAR).toList().stream()
+                .sorted(Comparator.comparingInt(rest::indexOf)).limit(Economy.STARTERS).toList().forEach(c -> put(out, rest, c, ChestKind.SMALL)));
         if (!secret) rest.stream().filter(c -> c.reach() == Site.Reach.HIDDEN).findFirst().ifPresent(c -> put(out, rest, c, ChestKind.GOLDEN));
         int medical = Math.max(1, (int) Math.round(count * Economy.MEDICAL_SHARE));
         BlockPos finale = finale(site);
@@ -57,8 +66,10 @@ public final class ChestDeal {
         for (int i = (int) Math.round(count * Economy.WEAPON_SHARE); i > 0; i--) kinds.add(ChestKind.WEAPON);
         for (; medical > 0; medical--) kinds.add(ChestKind.MEDICAL);
         // Once the secrets have the golden chest, one out in the open is an event.
-        if (secret && !kinds.isEmpty() && random.nextDouble() < Economy.GOLDEN_IN_THE_OPEN) kinds.set(0, ChestKind.GOLDEN);
-        List<Site.ChestSpot> more = new ArrayList<>(rest.subList(0, Math.max(0, Math.min(rest.size(), count - out.size()))));
+        if (secret && !kinds.isEmpty() && random.nextDouble() < Luck.chance(Economy.GOLDEN_IN_THE_OPEN, luck)) kinds.set(0, ChestKind.GOLDEN);
+        List<Site.ChestSpot> more = new ArrayList<>();
+        for (Site.ChestSpot spot : rest) if (more.size() < count - out.size() && Stream.concat(out.keySet().stream(), more.stream()).allMatch(c -> c.pos().distSqr(spot.pos()) >= APART * APART)) more.add(spot);
+        for (Site.ChestSpot spot : rest) if (more.size() < count - out.size() && !more.contains(spot)) more.add(spot);
         // Hardest first, for the best. The sort keeps the shuffled order among equals.
         more.sort(Comparator.comparing(Site.ChestSpot::reach).reversed());
         for (int i = 0; i < more.size(); i++) out.put(more.get(i), i < kinds.size() ? kinds.get(i) : ChestKind.SMALL);

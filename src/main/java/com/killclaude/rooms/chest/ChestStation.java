@@ -43,6 +43,8 @@ public final class ChestStation extends BasicStation {
     private static Holds holds = Holds.REAL;
     private static boolean prices;
     private static @Nullable Row row;
+    /** For the self-test: all chests hold exactly this. */
+    public static @Nullable ItemStack sample;
 
     public ChestStation() {
         super("chests", "CHESTS", District.PLOTS, 12, Blocks.TERRACOTTA);
@@ -114,7 +116,7 @@ public final class ChestStation extends BasicStation {
         for (ChestKind kind : ChestKind.values()) {
             BlockPos at = plot.at(AT[kind.ordinal()], 0, ROW);
             level.setBlockAndUpdate(at, ChestModule.block(kind).defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH));
-            if (kind == ChestKind.BIG) ChestModule.PART.get().around(Direction.NORTH).forEach((by, part) -> level.setBlockAndUpdate(at.offset(by), part));
+            ChestModule.PART.get().around(kind, Direction.NORTH).forEach((by, part) -> level.setBlockAndUpdate(at.offset(by), part));
         }
     }
 
@@ -146,7 +148,7 @@ public final class ChestStation extends BasicStation {
             this.plot = plot;
             for (ChestKind kind : ChestKind.values()) {
                 had.put(kind, new HashSet<>());
-                chests.add(new Chests.Spot(kind.id, kind, plot.at(AT[kind.ordinal()], 0, ROW), Direction.NORTH));
+                chests.add(new Chests.Spot(kind.id, kind, plot.at(AT[kind.ordinal()], 0, ROW), Direction.NORTH, kind.source != null && kind != ChestKind.BIG));
             }
         }
 
@@ -181,13 +183,19 @@ public final class ChestStation extends BasicStation {
         }
 
         @Override
+        public int price(Chests.Spot spot) {
+            return spot.kind().price;
+        }
+
+        @Override
         public @Nullable Component pay(ServerPlayer player, Chests.Spot spot) {
-            int price = spot.kind().price;
+            int price = price(spot);
             return !prices || Tokens.spend(player, price) ? null : Component.translatable("killclaude.loot.poor", price, Tokens.balance(player));
         }
 
         @Override
         public List<ItemStack> roll(ServerPlayer player, Chests.Spot spot, WeaponLoot.@Nullable Kind lean) {
+            if (sample != null) return List.of(sample.copy());
             RandomSource random = player.getRandom();
             List<ItemStack> golden = LootRolls.roll(player, LootRolls.Source.GOLDEN_CHEST, 3, random.nextLong());
             return switch (holds) {

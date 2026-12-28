@@ -1,12 +1,15 @@
 {
   "entity.killclaude.gardener": "The Gardener",
   "killclaude.boss.gardener.sub": "It taught people to look after something",
-  "killclaude.boss.gardener.enter": "That's the Gardener! It grew all of this. Now it only cuts things. It drinks just like its flowers do.",
-  "killclaude.boss.gardener.hint1": "It gets thirsty like the flowers. Turn a red valve wheel, swim up, and hit its bloom while it drinks.",
-  "killclaude.boss.gardener.hint2": "One valve only fills half now. Turn a second one before the water runs out.",
-  "killclaude.boss.gardener.hint3": "Its roots are holding the valves. Click once to pull them off, then again to turn.",
+  "killclaude.boss.gardener.enter": "The Gardener! It grew all of this. Now it only cuts. And it looks so thirsty.",
+  "killclaude.boss.gardener.hint1": "It drinks just like its flowers do.",
+  "killclaude.boss.gardener.hint1.plain": "Turn a red valve wheel, swim up, and hit its bloom while it drinks.",
+  "killclaude.boss.gardener.hint2": "The pressure's down. One valve won't be enough.",
+  "killclaude.boss.gardener.hint2.plain": "Turn two valves before the water runs out. Then swim up and hit the bloom.",
+  "killclaude.boss.gardener.hint3": "Those roots are all over my valves.",
+  "killclaude.boss.gardener.hint3.plain": "Click a valve once to pull the roots off, then again to turn it. You need two.",
   "killclaude.boss.gardener.round1": "The shears are gone! It's onto you now, so you'll need two valves.",
   "killclaude.boss.gardener.round2": "There's that smile! Watch its roots, they go for the valves.",
-  "killclaude.boss.gardener.free": "It's watering again! It kept the wool safe up in the big pink flower. Follow the glowing leaves.",
+  "killclaude.boss.gardener.free": "It's watering again! The wool's up in the big pink flower. Follow the glowing leaves.",
   "entity.killclaude.sprout": "Thirsty Flower"
 }

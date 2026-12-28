@@ -39,19 +39,22 @@ public final class PackRules {
         });
     }
 
-    /** Pack slots as {@link Inventory} counts them: open from 9, closed from here, for ammo from {@link #AMMO_FROM}, up to 36. */
-    public static final int CLOSED_FROM = Inventory.getSelectionSize() + ItemTuning.PACK_OPEN;
+    /** The pack's last slots, as {@link Inventory} counts them, hold only ammo. The rest of the pack takes anything. */
     public static final int AMMO_FROM = Inventory.INVENTORY_SIZE - ItemTuning.PACK_AMMO;
 
-    /** How many pack slots are still closed. Both sides. */
-    public static int closed(Inventory inventory) {
-        int opened = inventory.countItem(ItemModule.item(Passive.SWAP_SPACE)) * ItemTuning.SWAP_SPACE_SLOTS;
-        return Math.max(0, AMMO_FROM - CLOSED_FROM - opened);
+    /**
+     * The row Swap Space adds, after everything Minecraft has ({@code InventoryMixin}). Only for what works by being carried, so whoever
+     * looks for weapons, ammo or supplies need not know of it. Whoever looks for passives goes through {@code getContainerSize}.
+     */
+    public static final int ROW_FROM = Inventory.SLOT_OFFHAND + 1, ROW = Inventory.getSelectionSize();
+
+    public static boolean isRow(int slot) {
+        return slot >= ROW_FROM && slot < ROW_FROM + ROW;
     }
 
-    /** A closed slot takes nothing in. What is in one already, from an old pack or because Swap Space is gone, can be taken out. */
-    public static boolean isClosed(Inventory inventory, int slot) {
-        return slot >= CLOSED_FROM && slot < AMMO_FROM && slot >= AMMO_FROM - closed(inventory);
+    /** Both sides. */
+    public static boolean rowOpen(Inventory inventory) {
+        return apply(inventory.player) && inventory.countItem(ItemModule.item(Passive.SWAP_SPACE)) > 0;
     }
 
     public static boolean isForAmmo(int slot) {
@@ -63,24 +66,27 @@ public final class PackRules {
         return CombatZones.isCombatZone(player);
     }
 
-    /** @param slot as {@link Inventory} counts: hotbar 0 to 8, pack 9 to 35, armour 36 to 39 (not shown), offhand 40 */
+    /** @param slot as {@link Inventory} counts: hotbar 0 to 8, pack 9 to 35, armour 36 to 39 (not shown), offhand 40, the added row 41 to 49 */
     public static boolean mayGo(Player player, int slot, ItemStack stack) {
         return stack.isEmpty() || !apply(player) || fits(player.getInventory(), slot, stack);
     }
 
     private static boolean fits(Inventory inventory, int slot, ItemStack stack) {
         if (isHand(slot)) return ItemKind.of(stack).inHand;
-        if (isForAmmo(slot)) return ItemKind.of(stack) == ItemKind.AMMO;
-        return !isClosed(inventory, slot);
+        if (isRow(slot)) return ItemKind.of(stack) == ItemKind.PASSIVE && rowOpen(inventory);
+        return !isForAmmo(slot) || ItemKind.of(stack) == ItemKind.AMMO;
     }
 
     private static boolean isHand(int slot) {
         return Inventory.isHotbarSlot(slot) || slot == Inventory.SLOT_OFFHAND;
     }
 
-    /** The first empty slot the item may go to: ammo in its own slots first, the rest on the hotbar; -1 if there is none. Stands in for {@link Inventory#getFreeSlot}. */
+    /** The first empty slot the item may go to: ammo in its own slots first, passives in the added row, the rest on the hotbar; -1 if there is none. Stands in for {@link Inventory#getFreeSlot}. */
     public static int freeSlot(Inventory inventory, ItemStack stack) {
         if (!apply(inventory.player)) return inventory.getFreeSlot();
+        if (ItemKind.of(stack) == ItemKind.PASSIVE && rowOpen(inventory)) {
+            for (int i = ROW_FROM; i < ROW_FROM + ROW; i++) if (inventory.getItem(i).isEmpty()) return i;
+        }
         int size = inventory.items.size(), from = ItemKind.of(stack) == ItemKind.AMMO ? AMMO_FROM : 0;
         for (int n = 0; n < size; n++) {
             int i = (from + n) % size;
@@ -110,6 +116,8 @@ public final class PackRules {
         if (rings > 0) inventory.placeItemBackInInventory(new ItemStack(ItemModule.item(Passive.CHECKSUM_RING), rings));
         for (int i = 0; i < Inventory.getSelectionSize(); i++) tidy(inventory, i);
         tidy(inventory, Inventory.SLOT_OFFHAND);
+        // Swap Space is gone: what was in its row comes back as far as there is room.
+        for (int i = ROW_FROM; i < ROW_FROM + ROW; i++) tidy(inventory, i);
     }
 
     private static void tidy(Inventory inventory, int slot) {

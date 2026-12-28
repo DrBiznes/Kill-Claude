@@ -12,6 +12,9 @@ public final class EnemyModule {
         com.killclaude.enemy.mod.Modifiers.init();
         LinterEntity.init();
         CaptchaEntity.init();
+        BucketEntity.init();
+        DriftEntity.init();
+        ColdStartEntity.init();
         DaemonEntity.init();
     }
 }

@@ -1,5 +1,6 @@
 package com.killclaude.rooms.level;
 
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
@@ -20,6 +21,7 @@ import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
 import com.killclaude.run.save.Saved;
 import com.killclaude.world.shop.ShopkeeperEntity;
+import com.killclaude.world.shop.Vendor;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -72,6 +74,8 @@ public final class SiteLoot implements SavePart {
     private Map<BlockPos, Offer> offers = Map.of();
     @NotSaved("made again from the seed")
     private final ShopStaff staff;
+    @NotSaved("made again from the seed")
+    private final LocalStaff locals;
     /** Null until setup, or from the save. */
     @Saved("shop")
     private ShopPlan plan;
@@ -88,28 +92,34 @@ public final class SiteLoot implements SavePart {
     SiteLoot(LiveSite live) {
         this.live = live;
         this.staff = new ShopStaff(live);
+        this.locals = new LocalStaff(live);
         this.chests = new Chests(live.site.id, new RunChests(live));
         live.run.keep(this);
         live.run.keep(chests);
     }
 
     /** What the shop sells if nobody but the seed has a say. */
-    public static Map<BlockPos, Offer> stock(Site site, long seed) {
-        return stock(site, seed, ShopPlan.bySeed(site, seed));
+    public static Map<BlockPos, Offer> stock(Site site, long seed, int layer) {
+        return stock(site, seed, ShopPlan.bySeed(site, seed), layer);
     }
 
     /** What the shop sells this run, at grade 2: better odds than the layer's small chests. */
-    public static Map<BlockPos, Offer> stock(Site site, long seed, ShopPlan plan) {
+    public static Map<BlockPos, Offer> stock(Site site, long seed, ShopPlan plan, int layer) {
         Map<BlockPos, Offer> out = new LinkedHashMap<>();
         for (Site.Goods goods : site.goods) {
             if (goods.meal() != null) {
-                out.put(goods.pos(), new Offer(goods, goods.meal().stack(), goods.meal().price));
+                out.put(goods.pos(), new Offer(goods, goods.meal().stack(), Economy.mealPrice(goods.meal(), layer)));
+                continue;
+            }
+            if (goods.shelf() != null) {
+                ItemStack stack = java.util.Objects.requireNonNull(site.localShop).stock(goods.shelf(), seed ^ (site.id + goods.id()).hashCode() * 31L);
+                if (!stack.isEmpty()) out.put(goods.pos(), new Offer(goods, stack, LocalShop.price(goods.shelf(), stack, layer)));
                 continue;
             }
             // Nobody in particular: the shelves must not depend on what one player carries.
-            ItemStack stack = plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
+            ItemStack stack = plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L, out.values().stream().map(Offer::stack).toList());
             if (stack.isEmpty()) continue;
-            int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack));
+            int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack), layer);
             out.put(goods.pos(), new Offer(goods, stack, price));
         }
         return out;
@@ -145,18 +155,20 @@ public final class SiteLoot implements SavePart {
         chests.give(player, java.util.Objects.requireNonNull(chests.spot(RunChests.BIG)), loot);
     }
 
+    /** The party's when the layer began, in hundredths among the facts: whoever comes back to a saved run finds the same chests. */
+    private double luck() {
+        if (live.facts().mark("noted", "luck")) live.facts().set("noted", "luck_then", (int) Math.round(Luck.party(live.run.party()) * 100));
+        return live.facts().count("noted", "luck_then") / 100.0;
+    }
+
     void setup() {
-        dealt = ChestDeal.deal(live.site, live.run.seed());
-        dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing()));
+        dealt = ChestDeal.deal(live.site, live.run.seed(), luck());
+        dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing(), spot.reach() != Site.Reach.HIDDEN));
         BlockPos big = live.site.bigChest;
         if (big != null) {
             BlockState authored = live.site.authored(big);
             Direction facing = authored.hasProperty(ChestBlock.FACING) ? authored.getValue(ChestBlock.FACING) : Direction.NORTH;
-            chest(RunChests.BIG, ChestKind.BIG, big, facing);
-            ChestModule.PART.get().around(facing).forEach((by, part) -> {
-                // Where the level has something of its own, that stays.
-                if (live.level.getBlockState(live.site.world(big.offset(by))).isAir()) live.set(big.offset(by), part);
-            });
+            chest(RunChests.BIG, ChestKind.BIG, big, facing, false);
         }
         for (Site.Shrine shrine : live.site.shrines) {
             boolean combat = shrine.kind() == Site.ShrineKind.COMBAT;
@@ -167,7 +179,7 @@ public final class SiteLoot implements SavePart {
         }
         for (Site.Supply supply : live.site.supplies) {
             if (supply.kind() == Site.SupplyKind.SUPPLY) {
-                chest(RunChests.SUPPLY + supply.id(), ChestKind.SUPPLY, supply.pos(), supply.facing());
+                chest(RunChests.SUPPLY + supply.id(), ChestKind.SUPPLY, supply.pos(), supply.facing(), false);
                 continue;
             }
             place(supply.pos(), RoomBlocks.TOKEN_STASH.get(), supply.facing());
@@ -175,7 +187,7 @@ public final class SiteLoot implements SavePart {
             if (live.facts().has(SUPPLY, supply.id())) use(supply.pos());
         }
         if (plan == null) plan = ShopPlan.of(live.site, live.run.seed());
-        offers = stock(live.site, live.run.seed(), plan);
+        offers = stock(live.site, live.run.seed(), plan, live.run.layer());
         offers.forEach((pos, offer) -> {
             place(pos, RoomBlocks.SHOP_SPOT.get(), Direction.NORTH);
             live.show(signId(pos), offer.stack(), Vec3.atCenterOf(pos));
@@ -185,7 +197,7 @@ public final class SiteLoot implements SavePart {
 
     /** What everyone here already had looks used: for a party that has just come back. */
     public void partyIsBack() {
-        offers.values().stream().filter(offer -> offer.goods().meal() == null).forEach(offer -> finishIfAllHad(GOODS, offer.goods().id(), offer.goods().pos()));
+        offers.values().stream().filter(offer -> offer.goods().meal() == null).forEach(this::finishIfAllHad);
     }
 
     @Override
@@ -232,6 +244,7 @@ public final class SiteLoot implements SavePart {
         live.chests().look();
         if (asideFor == null) putAside();
         staff.tick(plan, asideFor);
+        locals.tick();
     }
 
     /** Waits for the party, because the seed's choice is one of them. */
@@ -252,6 +265,7 @@ public final class SiteLoot implements SavePart {
     void end() {
         chests.end();
         staff.end();
+        locals.end();
     }
 
     /** What was settled before the layer began. A saved run has to keep it. */
@@ -264,9 +278,24 @@ public final class SiteLoot implements SavePart {
         return staff.all();
     }
 
-    private void chest(String id, ChestKind kind, BlockPos pos, Direction facing) {
+    /** The people who live here. */
+    public LocalStaff locals() {
+        return locals;
+    }
+
+    /** Whether this player can't buy this any more: they have it, or in the locals' shop something else from there. */
+    public boolean had(Offer offer, ServerPlayer player) {
+        if (offer.goods().shelf() == null) return live.facts().has(GOODS, offer.goods().id(), player);
+        return live.site.goods.stream().anyMatch(g -> g.shelf() != null && live.facts().has(GOODS, g.id(), player));
+    }
+
+    private void chest(String id, ChestKind kind, BlockPos pos, Direction facing, boolean shines) {
         live.set(pos, ChestModule.block(kind).defaultBlockState().setValue(ChestBlock.FACING, facing));
-        chests.add(new Chests.Spot(id, kind, live.site.world(pos), facing));
+        ChestModule.PART.get().around(kind, facing).forEach((by, part) -> {
+            // Where the level has something of its own, that stays.
+            if (live.level.getBlockState(live.site.world(pos.offset(by))).isAir()) live.set(pos.offset(by), part);
+        });
+        chests.add(new Chests.Spot(id, kind, live.site.world(pos), facing, shines));
     }
 
     private void place(BlockPos pos, LootBlock block, Direction facing) {
@@ -310,9 +339,10 @@ public final class SiteLoot implements SavePart {
             refuse(player, Component.translatable("killclaude.hotfix.full"));
             return;
         }
-        ShopkeeperEntity keeper = staff.of(offer.goods());
-        if (live.facts().has(GOODS, offer.goods().id(), player)) {
-            refuse(player, Component.translatable("killclaude.loot.bought"));
+        boolean theirs = offer.goods().shelf() != null;
+        Vendor keeper = theirs ? locals.keeper() : staff.of(offer.goods());
+        if (had(offer, player)) {
+            refuse(player, Component.translatable(theirs ? "killclaude.local.one" : "killclaude.loot.bought"));
             if (keeper != null) keeper.alreadyHad();
             return;
         }
@@ -332,7 +362,7 @@ public final class SiteLoot implements SavePart {
         live.facts().mark(GOODS, offer.goods().id(), player);
         ammo.forEach(stack -> toss(player, pos, stack));
         live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
-        finishIfAllHad(GOODS, offer.goods().id(), pos);
+        finishIfAllHad(offer);
     }
 
     /** Out of the chest and at the player it is for. Nobody else can pick it up, and it does not despawn. */
@@ -340,7 +370,8 @@ public final class SiteLoot implements SavePart {
         Vec3 at = live.site.world(Vec3.atBottomCenterOf(from)).add(0, 1.0, 0);
         Vec3 way = player.position().subtract(at).multiply(1, 0, 1);
         way = way.lengthSqr() < 1e-4 ? Vec3.ZERO : way.normalize().scale(0.09 + live.level.random.nextDouble() * 0.06);
-        ItemEntity item = new ItemEntity(live.level, at.x, at.y, at.z, stack.copy(), way.x, 0.3, way.z);
+        // A low hop: a higher one ends at the awning, and what they bought falls back on the counter.
+        ItemEntity item = new ItemEntity(live.level, at.x, at.y, at.z, stack.copy(), way.x, 0.2, way.z);
         item.setTarget(player.getUUID());
         item.setPickUpDelay(18);
         item.setUnlimitedLifetime();
@@ -370,21 +401,25 @@ public final class SiteLoot implements SavePart {
         }
         live.sound(shrine.pos(), SoundEvents.RAID_HORN.value(), 8f, 1.2f);
         Site.Fight fight = new Site.Fight("shrine_" + shrine.id(), new AABB(shrine.pos()), List.of(), List.of(), shrine.spawns(), Economy.COMBAT_BUDGET, Economy.COMBAT_WAVES,
-                false, null, site -> site.run.pay(RunEvent.Pay.SHRINE, Economy.COMBAT_PAY, Component.translatable("killclaude.loot.combat")));
-        // Begins first: that saves the run as it was before.
+                false, null, site -> {
+                    // Only now: whoever leaves the run before it is won can pray again.
+                    site.facts().mark(SHRINE, shrine.id());
+                    site.run.pay(RunEvent.Pay.SHRINE, Economy.pay(Economy.COMBAT_PAY, site.run.layer()), Component.translatable("killclaude.loot.combat"));
+                });
         live.begin(fight, live.playersHere());
-        live.facts().mark(SHRINE, shrine.id());
         use(shrine.pos());
     }
 
     private void take(ServerPlayer player, Site.Supply supply) {
         if (!live.facts().mark(SUPPLY, supply.id())) return;
         use(supply.pos());
-        live.run.pay(RunEvent.Pay.STASH, Economy.STASH_PAY, Component.translatable("killclaude.loot.stash"));
+        live.run.pay(RunEvent.Pay.STASH, Economy.pay(Economy.STASH_PAY, live.run.layer()), Component.translatable("killclaude.loot.stash"));
     }
 
-    private void finishIfAllHad(String kind, String id, BlockPos pos) {
-        if (live.run.party().stream().allMatch(p -> live.facts().has(kind, id, p))) use(pos);
+    private void finishIfAllHad(Offer offer) {
+        if (!live.run.party().stream().allMatch(p -> had(offer, p))) return;
+        if (offer.goods().shelf() == null) use(offer.goods().pos());
+        else offers.values().stream().filter(o -> o.goods().shelf() != null).forEach(o -> use(o.goods().pos()));
     }
 
     /** Shows that there is nothing left here. */

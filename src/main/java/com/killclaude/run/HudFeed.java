@@ -2,6 +2,7 @@ package com.killclaude.run;
 
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatZones;
+import com.killclaude.combat.Luck;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.items.ItemModule;
@@ -85,7 +86,7 @@ public final class HudFeed {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             boolean zone = CombatZones.isCombatZone(player);
             Run run = RunManager.current();
-            if (run != null && !run.has(player)) run = null;
+            if (run != null && !run.has(player) && !com.killclaude.watch.Watchers.isWatching(player)) run = null;
             List<ServerPlayer> party = !zone ? List.of() : run != null ? run.party() : player.serverLevel().players();
             HudPayload payload = payload(player, zone, run, party, fights);
             if (!payload.equals(SENT.put(player.getUUID(), payload))) KcNetwork.sendToPlayer(player, payload);
@@ -100,7 +101,8 @@ public final class HudFeed {
             members.add(new HudPayload.Member(p.getUUID(), p.getScoreboardName(), downed ? 0 : p.getHealth(), p.getMaxHealth(), downed));
         }
         if (zone && run == null) members.addAll(EXTRA_PARTY);
-        double difficulty = run != null ? run.difficulty() : zone ? extraDifficulty : 0;
+        // It is his face that shows it.
+        double difficulty = run != null ? run.claudeGone() ? 0 : run.difficulty() : zone ? extraDifficulty : 0;
         boolean clock = run != null ? run.clockRunning() : extraClock;
         return new HudPayload((float) difficulty, clock, zone ? fights : List.of(), members, stats(player));
     }
@@ -110,7 +112,7 @@ public final class HudFeed {
         // Iron's Arms starts this one from the gun, so on the player only the modifiers say anything.
         float reload = 1 + BuiltInRegistries.ATTRIBUTE.getHolder(RELOAD).map(player::getAttribute)
                 .map(a -> (float) a.getModifiers().stream().mapToDouble(AttributeModifier::amount).sum()).orElse(0f);
-        return new HudPayload.Stats((float) sheet.get(Stat.DAMAGE), (float) sheet.get(Stat.ATTACK_SPEED), (float) sheet.get(Stat.CRIT_CHANCE), reload,
+        return new HudPayload.Stats((float) sheet.get(Stat.DAMAGE), (float) sheet.get(Stat.ATTACK_SPEED), (float) Luck.chance(sheet.get(Stat.CRIT_CHANCE), sheet.get(Stat.LUCK)), reload,
                 (float) sheet.get(Stat.DAMAGE_REDUCTION), (float) sheet.get(Stat.MOVE_SPEED));
     }
 

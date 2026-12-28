@@ -7,6 +7,7 @@ Part of the big round ([dev/BIG_ROUND.md](dev/BIG_ROUND.md)). One thread owns ho
 - **The music is Minecraft's own,** picked track by track, as for the main menu.
 - **It doesn't play all the time.** "it should be more like minecrafts default music system but also boss fights and waves and more reactive with what you can do with the built in sounds".
 - **Sound effect passes** on items, weapons and the rest: one sound direction, together with the new UI and the enemies.
+- **Voices** (2026-12-28): Claude only beeps. Grok has recorded lines, on the road to the last fight and in it ([FINALE.md](FINALE.md) §2). They play on the *Voice/Speech* slider.
 - **Sound Physics Remastered** is installed beside our mod. No special code and no mixins.
 
 The rest is Claude's call.
@@ -28,6 +29,7 @@ It adds echo, and muffles what is behind a wall. Checked 2026-12-27:
 | Moment | What plays |
 |---|---|
 | Menu, lobby, loading | As built: *Ward* before the first win, *Wait* after it, then *Taswell* |
+| The credits | *Wait*, for as long as they roll (HUD_AND_UI §6a) |
 | Playground | *Aria Math*, then a minute or two of quiet. Claude's pick |
 | The hub | A track now and then, long quiet between |
 | Main area, exploring | **As in Minecraft: one calm track, then minutes of nothing but the place itself.** Each world has three to five tracks of its own |
@@ -65,6 +67,19 @@ Everything above except the taken-over layer. **The songs are Claude's proposals
 | Gardener | *Cat* | *Mellohi*, *Far* |
 | Firework bosses | *Strad* | *Pigstep*, *Mall* |
 | The Tutorial | *Creator* | *Precipice*, *Pigstep* |
+
+**The Sandbox,** a first list to pick from (S6). Its bosses don't exist yet, so these go by branch, and the jukebox shows none of them until runs go there: `open` in `Tracks`.
+
+| Where | Plays | To choose from |
+|---|---|---|
+| Exploring | *Crescent Dunes*, *Echo in the Wind*, *A Familiar Room*, *Bromeliad* (Aaron Cherof) | The four by Lena Raine above, if The Terraces doesn't take them |
+| The Hourglass | *Far* | *Stal* |
+| The Toy Boat | *Mellohi* | *Mall* |
+| High Noon | *Relic* | *Blocks* |
+| The Toy Chest | *Creator (Music Box)* | *Cat* |
+| Garbage Collection | *Strad* | *Chirp* |
+| Pull Request | *Pigstep* | *otherside* |
+| Finale | *Precipice* | *Creator* |
 
 - **Quiet:** in a run the first song comes after about 25 seconds, then two to four minutes of nothing between songs. In the hub three to six minutes. Whoever comes into an area while a song plays waits for the next one.
 - **A small fight** holds the calm song's breath: it fades, pauses, and goes on from the same note. Under the fight are four of the note block's drums, in five steps from a heartbeat to a full beat.
@@ -125,7 +140,7 @@ Thread 4 calls them by name (§6). Its cards work before the sounds are right.
 | S3 | The picks: built, §3a | james's ears | james has picked the tracks |
 | S4 | Passes: telegraphs and enemies first, then weapons and spells, loot and chests, UI | S2; each when that thread's lot is in | james has heard each lot in the playground |
 | S5 | The director's moments | S2, harness D3 | §5, each told apart |
-| S6 | The Sandbox's tracks and places | The layer stands together | |
+| S6 | The Sandbox's tracks: a first list is in, §3a. Its places' sounds | The layer stands together | james has picked, and every branch id in `Tracks` is the real one |
 
 **Playground:** a sound board with a button for every name by family, one for every piece of music, "a fight's worth at once", and before and after for each pass.
 

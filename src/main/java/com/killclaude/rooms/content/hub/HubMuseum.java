@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The museum (docs/HUB.md §2): the bestiary. Claude has seen a picture of a museum: columns, a gable, a glass vault. Round
- * the hall stand the cases, all of them under a cloth for now, and in the middle his greatest find, a chicken, put together from memory.
+ * the hall stand the cases, under a cloth until somebody has met what belongs there, and in the middle his greatest find, a chicken, put together from memory.
  *
  * <p>In the wrong version the chicken has a leg too many and one column is upside down.
  */
@@ -37,16 +37,21 @@ public final class HubMuseum {
      */
     public record Case(BlockPos feet, Direction faces) {}
 
-    /** Every case, in the order they fill: from the door round the hall, left first. What stands on a plinth and what covers it goes in here. */
+    /** Every case, in the order they fill: from the door round the hall, left first. Which enemy stands where is each player's own. */
     public static final List<Case> CASES = cases();
+
+    /** How many of them are inside. Those have a cloth while they are free. */
+    public static final int HALL = CASES.size() - 4;
 
     private static List<Case> cases() {
         List<Case> out = new ArrayList<>();
-        for (int x : new int[] {CX - 4, CX - 6}) out.add(new Case(new BlockPos(x, F + 2, Z1 - 1), Direction.NORTH));
+        for (int x : new int[] {CX - 4, CX - 6, CX - 8}) out.add(new Case(new BlockPos(x, F + 2, Z1 - 1), Direction.NORTH));
         for (int z = Z1 - 3; z > Z0 + 2; z -= 2) out.add(new Case(new BlockPos(X0 + 1, F + 2, z), Direction.EAST));
         for (int x = CX - 7; x <= CX + 7; x += 2) out.add(new Case(new BlockPos(x, F + 2, Z0 + 1), Direction.SOUTH));
         for (int z = Z0 + 3 + Math.floorMod(Z1 - Z0, 2); z < Z1 - 2; z += 2) out.add(new Case(new BlockPos(X1 - 1, F + 2, z), Direction.WEST));
-        for (int x : new int[] {CX + 6, CX + 4}) out.add(new Case(new BlockPos(x, F + 2, Z1 - 1), Direction.NORTH));
+        for (int x : new int[] {CX + 8, CX + 6, CX + 4}) out.add(new Case(new BlockPos(x, F + 2, Z1 - 1), Direction.NORTH));
+        // When the hall is full, the next ones stand between the columns outside.
+        for (int x : new int[] {CX - 5, CX + 5, CX - 7, CX + 7}) out.add(new Case(new BlockPos(x, F + 2, Z1 + 1), Direction.SOUTH));
         return List.copyOf(out);
     }
 
@@ -68,7 +73,7 @@ public final class HubMuseum {
         shell();
         vault();
         portico();
-        cloths();
+        plinths();
         chicken();
         Lodge.path(s, CX + 0.5, CZ + 10.5, CX + 0.5, CZ + PLOT.radius() + 3, F, 2.8);
         Lodge.lawn(s, PLOT, (x, z) -> z > Z1 && Math.abs(x - CX) < 4);
@@ -168,15 +173,11 @@ public final class HubMuseum {
         s.wallSign(CX - 3, F + 3, Z1 + 1, Direction.SOUTH, "killclaude.hub.museum.sign", 4);
     }
 
-    private void cloths() {
-        for (int i = 0; i < CASES.size(); i++) {
-            BlockPos at = CASES.get(i).feet();
-            s.set(at.getX(), at.getY() - 1, at.getZ(), Blocks.CHISELED_STONE_BRICKS);
-            // The cloth. How high it goes says nothing: whoever lives under it can duck.
-            int high = 1 + (int) (s.roll(at.getX(), 0, at.getZ(), 1611) * 1.8);
-            for (int h = 0; h < high; h++) s.set(at.getX(), at.getY() + h, at.getZ(), Blocks.WHITE_WOOL);
-            s.set(at.getX(), at.getY() + high, at.getZ(), Blocks.WHITE_CARPET);
-        }
+    /** The figure or the cloth on it is drawn by each player's own game ({@code world/hub/keepsakes/client}). */
+    private void plinths() {
+        for (int i = 0; i < HALL; i++) s.set(CASES.get(i).feet().getX(), F + 1, CASES.get(i).feet().getZ(), Blocks.CHISELED_STONE_BRICKS);
+        // Outside nobody knows yet what they are for.
+        for (int i = HALL; i < CASES.size(); i++) s.set(CASES.get(i).feet().getX(), F + 1, CASES.get(i).feet().getZ(), Blocks.POLISHED_ANDESITE);
         for (int dx : new int[] {-6, 6}) for (int dz : new int[] {-4, 1}) {
             int top = vaultTop(CZ + dz) - 1;
             Lodge.hang(s, CX + dx, top, CZ + dz, Math.max(1, top - F - 6));
@@ -205,7 +206,7 @@ public final class HubMuseum {
         for (int side : new int[] {-1, 1}) s.set(CX - 4, f + 9, z + side, Blocks.BLACK_CONCRETE);
         s.box(CX - 6, f + 8, z, CX - 6, f + 8, z, Blocks.YELLOW_TERRACOTTA);
         s.set(CX - 4, f + 10, z, Blocks.RED_TERRACOTTA);
-        s.note(CX - 3, f, z + 4, "killclaude.hub.museum.chicken", 4);
+        s.chat(CX - 3, f, z + 4, "killclaude.hub.museum.chicken");
     }
 
     private void leg(int x, int z, BlockState up, BlockState along) {

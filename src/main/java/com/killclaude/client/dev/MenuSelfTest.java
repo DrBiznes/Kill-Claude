@@ -7,11 +7,12 @@ import com.killclaude.ai.model.Money;
 import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.client.menu.ClaudeScreen;
+import com.killclaude.credits.CreditsStation;
+import com.killclaude.credits.client.CreditsScreen;
 import com.killclaude.sound.client.GameMusic;
 import com.killclaude.sound.client.MenuMusic;
 import com.killclaude.lobby.client.InviteLink;
 import com.killclaude.lobby.client.LobbyClient;
-import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
@@ -19,15 +20,19 @@ import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.HubStation;
+import com.killclaude.world.hub.opening.client.LetterScreen;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
@@ -45,7 +50,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * {@code gradlew runMenuSelfTest}: goes through the main menu as a player would. Opens the playground and wins a run there,
@@ -99,6 +103,12 @@ public final class MenuSelfTest {
             playing(MenuMusic.BEFORE);
             mc.screen.onClose();
         });
+        step("credits", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.credits"));
+        credits("menu", () -> {
+            playing(MenuMusic.BEFORE);
+            mc.screen.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
+        });
+        step("out of the credits", MenuSelfTest::atMenu, 5, () -> {});
         claudePage();
         if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("claude")) return;
         // The playground first: a win in there must not count in the game.
@@ -114,16 +124,20 @@ public final class MenuSelfTest {
         });
         winARun("in the playground");
         step("still the playground", MenuSelfTest::inWorld, 20, () -> in(KcIds.PLAYGROUND));
+        step("credits by button", MenuSelfTest::inWorld, 5, () -> mc.getSingleplayerServer().execute(() ->
+                new CreditsStation().buttons().getFirst().action().accept(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst())));
+        step("they roll to the end", () -> mc.screen instanceof CreditsScreen, 5, () -> ((CreditsScreen) mc.screen).jump(1000));
+        step("and close themselves", MenuSelfTest::inWorld, 5, () -> {});
         // The good hub, shown on purpose, and the button there that leads back.
         step("look at the hub", MenuSelfTest::inWorld, 5, () -> mc.getSingleplayerServer().execute(() ->
                 new HubStation().buttons().stream().filter(b -> b.id().equals("land_after")).findFirst().orElseThrow().action().accept(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst())));
-        step("the way back", () -> inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 60, () -> {
+        step("the way back", () -> inWorld() && mc.player.level().dimension() == HubLayout.LAND.dimension(true), 60, () -> {
             shot("hub_way_back");
-            BlockPos button = HubLayout.GAME.world(HubLayout.GAME.back());
+            BlockPos button = HubLayout.LAND.world(HubLayout.LAND.back());
             mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().teleportTo(button.getX() + 0.5, button.getY(), button.getZ() - 1.5));
         });
         step("press it", MenuSelfTest::inWorld, 20, () -> {
-            BlockPos button = HubLayout.GAME.world(HubLayout.GAME.back());
+            BlockPos button = HubLayout.LAND.world(HubLayout.LAND.back());
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(button), Direction.UP, button, false));
         });
         step("back in the playground", MenuSelfTest::inWorld, 40, () -> in(KcIds.PLAYGROUND));
@@ -133,6 +147,18 @@ public final class MenuSelfTest {
             playing(MenuMusic.BEFORE);
         });
         step("play", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.play"));
+        step("a letter first", () -> mc.screen instanceof LetterScreen, 10, () -> {
+            playing(MenuMusic.BEFORE);
+            mc.screen.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
+        });
+        step("not now", MenuSelfTest::atMenu, 5, () -> {
+            check(!mc.getLevelSource().levelExists(Home.SAVE_ID), "a letter that was put away made the save");
+            press("killclaude.menu.play");
+        });
+        step("the letter again", () -> mc.screen instanceof LetterScreen, 140, () -> {
+            shot("letter");
+            press("killclaude.opening.letter.go");
+        });
         step("pick a class", () -> inWorld() && LobbyClient.waiting() && mc.screen != null, 80, () -> {
             check(!mc.getSingleplayerServer().isPublished(), "singleplayer opened the world to others");
             check(InviteLink.state() == InviteLink.State.CLOSED, "singleplayer asked for an address");
@@ -140,10 +166,23 @@ public final class MenuSelfTest {
                     && b.getMessage().getContents() instanceof TranslatableContents t && t.getKey().startsWith("killclaude.lobby.invite")), "singleplayer shows an invite button");
             playing(MenuMusic.BEFORE);
             shot("singleplayer");
-            PacketDistributor.sendToServer(new LobbyActionPayload(LobbyActionPayload.Action.CHOOSE, StartingSet.WAND.id()));
+            pickScreen = mc.screen;
+            // Over the first starting item, for its tooltip in the pictures.
+            double scale = mc.getWindow().getGuiScale();
+            pointAt((mc.screen.width / 2.0 + 25) * scale, (mc.screen.height - 27) * scale);
         });
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 20, () -> press("killclaude.lobby.button.start"));
-        step("the first hub", () -> !LobbyClient.waiting() && !LobbyClient.filming() && inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 40, () -> {
+        for (StartingSet set : new StartingSet[] {StartingSet.CHAKRAM, StartingSet.REVOLVER, StartingSet.BLADE, StartingSet.WAND}) {
+            step("press " + set.id(), () -> LobbyClient.waiting() && mc.screen != null, 5, () -> press("killclaude.set." + set.id()));
+            step("look at " + set.id(), () -> LobbyClient.waiting() && mc.screen != null, 20, () -> {
+                // A new screen puts the mouse back in the middle.
+                check(mc.screen == pickScreen, "picking " + set.id() + " opened the class screen again");
+                check(Math.abs(mc.mouseHandler.xpos() - (mc.screen.width / 2.0 + 25) * mc.getWindow().getGuiScale()) < 2, "picking " + set.id() + " moved the mouse");
+                check(mc.player.getMainHandItem().is(set.startingItems().get(0).getItem()), "holding " + mc.player.getMainHandItem() + " after picking " + set.id());
+                shot("class_" + set.id());
+            });
+        }
+        step("start", () -> LobbyClient.waiting() && mc.screen != null, 20, () -> press("killclaude.lobby.button.play"));
+        step("the first hub", () -> !LobbyClient.waiting() && !LobbyClient.filming() && inWorld() && mc.player.level().dimension() == HubLayout.LAND.dimension(false), 40, () -> {
             check(!Home.claudeSaved(mc.getSingleplayerServer()), "Claude was saved before the win (delete the old save first)");
             check(mc.player.getInventory().contains(StartingSet.WAND.startingItems().get(0)), "the class I picked is not in my hands");
         });
@@ -165,10 +204,12 @@ public final class MenuSelfTest {
             check(!mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().getInventory().isEmpty(), "came back with nothing");
             RunManager.quit();
         }));
-        step("given up", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 40, () -> {});
+        step("given up", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(false), 40, () -> {});
         winARun("in the game");
-        step("the second hub", () -> inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 20, () -> check(
-                mc.level.getBlockState(HubLayout.GAME.world(HubLayout.GAME.back())).isAir(), "the game's hub has the way to the playground"));
+        step("the second hub", () -> inWorld() && mc.player.level().dimension() == HubLayout.LAND.dimension(true), 20, () -> check(
+                mc.level.getBlockState(HubLayout.LAND.world(HubLayout.LAND.back())).isAir(), "the game's hub has the way to the playground"));
+        credits("won", () -> mc.setScreen(null));
+        step("skipped", MenuSelfTest::inWorld, 100, () -> check(!"wait".equals(GameMusic.playing()), "the credits' song plays on without them"));
         playing("play", Home.Door.HUB);
         step("menu after", MenuSelfTest::atMenu, 80, () -> {
             shot("menu_after");
@@ -187,6 +228,22 @@ public final class MenuSelfTest {
         step("play again, by multiplayer", MenuSelfTest::atMenu, 20, () -> press("killclaude.menu.multiplayer"));
         playing("multiplayer", Home.Door.LOBBY);
         step("back at the menu", MenuSelfTest::atMenu, 20, () -> {});
+    }
+
+    /** They are looked at in five places, then left. */
+    private static void credits(String where, Runnable leave) {
+        Minecraft mc = Minecraft.getInstance();
+        float[] seconds = {2.1f, 4.3f, 14, 24, 36};
+        for (int i = 0; i < seconds.length; i++) {
+            float to = seconds[i];
+            String name = "credits_" + where + "_" + i;
+            step("credits " + where + " " + i, () -> mc.screen instanceof CreditsScreen, 3, () -> ((CreditsScreen) mc.screen).jump(to));
+            step("look at them", () -> mc.screen instanceof CreditsScreen, 3, () -> shot(name));
+        }
+        step("heard", () -> mc.screen instanceof CreditsScreen, 100, () -> {
+            check(where.equals("menu") || "wait".equals(GameMusic.playing()), "not Wait under the credits: " + GameMusic.playing());
+            leave.run();
+        });
     }
 
     /** The Claude page: both kinds of provider, a key typed in, and the Test button against the pretend server. */
@@ -315,7 +372,20 @@ public final class MenuSelfTest {
         return mc.player != null && playing && mc.hasSingleplayerServer();
     }
 
+    /** What the window reports when the mouse moves. Without a display to focus, moving the real one tells nobody. */
+    private static void pointAt(double x, double y) {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            var moved = MouseHandler.class.getDeclaredMethod("onMove", long.class, double.class, double.class);
+            moved.setAccessible(true);
+            moved.invoke(mc.mouseHandler, mc.getWindow().getWindow(), x, y);
+        } catch (ReflectiveOperationException e) {
+            check(false, "could not move the mouse: " + e);
+        }
+    }
+
     private static boolean clash;
+    private static Screen pickScreen;
 
     /** Never two songs at once, wherever we are. */
     private static void listen() {

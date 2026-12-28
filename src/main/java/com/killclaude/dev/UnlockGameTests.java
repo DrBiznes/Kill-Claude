@@ -1,0 +1,167 @@
+package com.killclaude.dev;
+
+import static com.killclaude.dev.TestKit.check;
+
+import com.killclaude.KillClaude;
+import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.director.LootRolls;
+import com.killclaude.items.Passive;
+import com.killclaude.layout.Wings;
+import com.killclaude.meta.unlock.Catalogue;
+import com.killclaude.meta.unlock.Catalogue.Section;
+import com.killclaude.meta.unlock.Catalogue.Shown;
+import com.killclaude.meta.unlock.Deed;
+import com.killclaude.meta.unlock.ItemPool;
+import com.killclaude.meta.unlock.Unlocked;
+import com.killclaude.meta.unlock.Unlocks;
+import com.killclaude.rooms.content.hub.HubStorage;
+import com.killclaude.rooms.level.LocalShop;
+import com.killclaude.run.save.SavePart;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** The item unlocks (docs/UNLOCKS.md): what is locked never turns up, and a first run still has plenty. */
+@GameTestHolder(KillClaude.MODID)
+public final class UnlockGameTests {
+    private UnlockGameTests() {}
+
+    /** Of their own: they change what every other roll would give. */
+    private static final String BATCH = "unlocks";
+
+    private static Set<String> locked() {
+        return ItemPool.lockedFor(Unlocked.NONE);
+    }
+
+    /** Whoever adds an item or a lock sees here whether a new player still has enough. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH)
+    public static void unlocksLeaveEnoughForTheFirstRun(GameTestHelper helper) {
+        Set<String> locked = locked();
+        for (String item : locked) check(helper, Catalogue.byId(item) != null, item + " is locked and is no item of the collection");
+        List<Shown> all = Catalogue.all();
+        check(helper, new HashSet<>(all.stream().map(Shown::id).toList()).size() == all.size(), "two items share an id");
+        check(helper, (all.size() - locked.size()) * 5 >= all.size() * 3, "only " + (all.size() - locked.size()) + " of " + all.size() + " items are there from the start");
+        for (Shown shown : all) {
+            check(helper, all.stream().anyMatch(o -> o.section() == shown.section() && o.tier() == shown.tier() && !locked.contains(o.id())),
+                    "every " + shown.tier() + " of the " + shown.section() + " is locked");
+        }
+        for (WeaponLoot.Kind kind : WeaponLoot.Kind.values()) {
+            check(helper, WeaponLoot.all().stream().noneMatch(e -> e.kind() == kind) || WeaponLoot.all().stream().anyMatch(e -> e.kind() == kind && !locked.contains(e.id())),
+                    "every weapon of the kind " + kind + " is locked");
+        }
+        for (Section section : Section.values()) {
+            int n = Catalogue.of(section).size();
+            HubStorage.Wall wall = HubStorage.Wall.values()[section.ordinal()];
+            List<Vec3> slots = wall.slots(n);
+            check(helper, slots.size() == n && new HashSet<>(slots).size() == n, "the " + wall + " wall has " + slots.size() + " places for " + n + " items");
+        }
+        for (HubStorage.Wall wall : HubStorage.Wall.values()) {
+            for (int n = 1; n <= wall.room(); n++) {
+                List<Vec3> slots = wall.slots(n);
+                check(helper, new HashSet<>(slots).size() == n, n + " things share places on the " + wall + " wall");
+                for (Vec3 at : slots) {
+                    Vec3 off = at.subtract(wall.middle);
+                    check(helper, Math.abs(off.x) + Math.abs(off.z) <= wall.wide / 2.0 && off.y >= 0 && off.y <= 2, n + " things hang past the " + wall + " wall");
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Every deed has its words, for once and for many. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH)
+    public static void deedsHaveHints(GameTestHelper helper) {
+        for (Deed deed : Deed.values()) {
+            for (String key : new String[] {"killclaude.deed." + deed.id(), "killclaude.deed." + deed.id() + ".one"}) check(helper, Language.getInstance().has(key), "no words for " + key);
+        }
+        Set<String> branches = new HashSet<>(Wings.all().stream().map(w -> "branch_" + w.id()).toList());
+        Set<String> deeds = new HashSet<>(EnumSet.allOf(Deed.class).stream().map(Deed::id).toList());
+        Arrays.stream(Passive.values()).map(p -> "copies_" + p.id).forEach(deeds::add);
+        Unlocks.all().forEach((item, goal) -> check(helper, deeds.contains(goal.deed()) || branches.contains(goal.deed()), item + " asks for " + goal.deed() + ", which nobody counts"));
+        helper.succeed();
+    }
+
+    /** No chest, shop or shrine gives what the host lacks, and everything else still comes. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
+    public static void lockedItemsNeverTurnUp(GameTestHelper helper) {
+        Set<String> locked = locked(), seen = new HashSet<>();
+        ItemPool.begin(locked);
+        try {
+            for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON}) {
+                for (int i = 0; i < 6000; i++) {
+                    ItemStack stack = LootRolls.one(null, kind, 1 + i % 3, i);
+                    String id = WeaponLoot.idOf(stack);
+                    check(helper, !stack.isEmpty() && !locked.contains(id), kind + " gave " + (stack.isEmpty() ? "nothing" : id));
+                    seen.add(id);
+                }
+            }
+            RandomSource random = RandomSource.create(5);
+            for (int i = 0; i < 3000; i++) {
+                WeaponLoot.Entry entry = WeaponLoot.pick(null, 1 + i % 3, random, EnumSet.allOf(WeaponLoot.Kind.class));
+                check(helper, !locked.contains(entry.id()), "a weapon chest gave " + entry.id());
+                seen.add(entry.id());
+            }
+            // What only the locals sell comes from no chest.
+            Set<String> theirs = Arrays.stream(LocalShop.values()).map(shop -> shop.special.id).collect(Collectors.toSet());
+            for (Shown shown : Catalogue.all()) check(helper, (locked.contains(shown.id()) || theirs.contains(shown.id())) != seen.contains(shown.id()), shown.id() + (seen.contains(shown.id()) ? " came" : " never came"));
+        } finally {
+            ItemPool.end();
+        }
+        check(helper, ItemPool.allows(locked.iterator().next()), "still locked after the run");
+        helper.succeed();
+    }
+
+    /** Counting earns an item at its number, not before, and keeps what this build doesn't know. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH)
+    public static void deedsEarnItems(GameTestHelper helper) {
+        Unlocks.all().forEach((item, goal) -> {
+            Unlocked mine = Unlocked.NONE;
+            if (goal.times() > 1) mine = mine.with(goal.deed(), goal.times() - 1, false);
+            check(helper, !mine.has(item), item + " came one too early");
+            mine = mine.with(goal.deed(), 1, false);
+            check(helper, mine.has(item), item + " did not come");
+        });
+        Unlocked best = Unlocked.NONE.with("weapons_carried", 3, true).with("weapons_carried", 2, true);
+        check(helper, best.count("weapons_carried") == 3, "the most ever is " + best.count("weapons_carried"));
+        Unlocked odd = new Unlocked(Set.of("from_a_newer_build", "retry"), Map.of("dances", 4)).with("wins", 1, false);
+        Unlocked back = Unlocked.PART.codec().parse(NbtOps.INSTANCE, Unlocked.PART.codec().encodeStart(NbtOps.INSTANCE, odd).getOrThrow()).getOrThrow();
+        check(helper, back.equals(odd) && back.items().contains("from_a_newer_build") && back.count("dances") == 4, "came back as " + back);
+        helper.succeed();
+    }
+
+    /** A run that is continued gives what it gave before, whoever hosts it now. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH)
+    public static void poolIsSavedWithTheRun(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        try {
+            SavePart first = ItemPool.begin(Set.of("retry", "force_push"));
+            CompoundTag tag = first.carry(registries);
+            check(helper, tag != null && tag.equals(first.save(registries)), "the next layer gets another pool");
+            SavePart second = ItemPool.begin(Set.of("frost_wand"));
+            second.load(tag, second.version(), registries);
+            check(helper, !ItemPool.allows("retry") && !ItemPool.allows("force_push") && ItemPool.allows("frost_wand"), "another pool after loading");
+        } finally {
+            ItemPool.end();
+        }
+        helper.succeed();
+    }
+}

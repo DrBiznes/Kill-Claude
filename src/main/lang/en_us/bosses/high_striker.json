@@ -1,12 +1,15 @@
 {
   "entity.killclaude.high_striker": "The High Striker",
   "killclaude.boss.high_striker.sub": "It taught people to try something scary",
-  "killclaude.boss.high_striker.enter": "The High Striker! It used to ring for everybody, even the ones who only tapped it.",
-  "killclaude.boss.high_striker.hint1": "It wants a proper hit. Get on the stand that's lit and jump down onto its pad.",
-  "killclaude.boss.high_striker.hint2": "The next stand up is lit now. It'll come and wait under you, so drop on its pad.",
-  "killclaude.boss.high_striker.hint3": "All the way up to the highest stand. Wait until it has stopped moving, then jump.",
+  "killclaude.boss.high_striker.enter": "The High Striker! It rang for everybody, even if you only tapped it.",
+  "killclaude.boss.high_striker.hint1": "It wants a proper hit. From higher up.",
+  "killclaude.boss.high_striker.hint1.plain": "Get on the stand that's lit, and jump down onto its pad.",
+  "killclaude.boss.high_striker.hint2": "The next stand up is lit now.",
+  "killclaude.boss.high_striker.hint2.plain": "Go up to the lit stand. It waits under you, so drop onto its pad.",
+  "killclaude.boss.high_striker.hint3": "All the way up. Don't look down. Well, do.",
+  "killclaude.boss.high_striker.hint3.plain": "From the highest stand, wait until it stands still, then jump onto its pad.",
   "killclaude.boss.high_striker.low": "Not high enough. Use the lit stand.",
   "killclaude.boss.high_striker.round1": "It rang! That's the heavy hammer gone. Now from the next stand up.",
   "killclaude.boss.high_striker.round2": "There's its smile! One more, from the very top.",
-  "killclaude.boss.high_striker.free": "Hear that? It's ringing for you. It rings for everybody again."
+  "killclaude.boss.high_striker.free": "Hear that? It rings for everybody again."
 }

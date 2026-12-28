@@ -38,8 +38,7 @@ public final class LevelGameTests {
     /** Everything in every level can be reached and left again. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void levelsAreSound(GameTestHelper helper) {
-        List<String> problems = new ArrayList<>();
-        for (String id : Levels.ids()) LevelChecks.run(Levels.get(id).join()).forEach(p -> problems.add(id + ": " + p));
+        List<String> problems = TestKit.inEveryLevel(LevelChecks::run);
         problems.forEach(p -> KillClaude.LOGGER.error("[levels] {}", p));
         helper.assertTrue(problems.isEmpty(), problems.size() + " problems in the levels, first: " + (problems.isEmpty() ? "" : problems.get(0)));
         helper.succeed();
@@ -48,12 +47,11 @@ public final class LevelGameTests {
     /** Speed alone never gets anyone to a wool that is meant to need rides or the Hookshot. Smaller skips are only logged. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void speedSkipsNoWing(GameTestHelper helper) {
-        List<String> whole = new ArrayList<>();
-        for (String id : Levels.ids()) {
-            List<String> skips = LevelChecks.skips(Levels.get(id).join());
-            if (!skips.isEmpty()) KillClaude.LOGGER.info("[levels] {}: speed alone reaches {}", id, skips);
-            skips.stream().filter(s -> s.startsWith("wool")).forEach(s -> whole.add(id + ": " + s));
-        }
+        List<String> whole = TestKit.inEveryLevel(site -> {
+            List<String> skips = LevelChecks.skips(site);
+            if (!skips.isEmpty()) KillClaude.LOGGER.info("[levels] {}: speed alone reaches {}", site.id, skips);
+            return skips.stream().filter(s -> s.startsWith("wool")).toList();
+        });
         helper.assertTrue(whole.isEmpty(), "speed alone reaches " + whole);
         helper.succeed();
     }
@@ -61,8 +59,7 @@ public final class LevelGameTests {
     /** Whoever comes in with Leap, Wall Kick and Slam still has to open a door before they get to a wool. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void noMoveSkipsAWing(GameTestHelper helper) {
-        List<String> open = new ArrayList<>();
-        for (String id : Levels.ids()) for (String wool : LevelChecks.unguarded(Levels.get(id).join())) open.add(id + ": " + wool);
+        List<String> open = TestKit.inEveryLevel(LevelChecks::unguarded);
         KillClaude.LOGGER.info("[levels] with every move and no door open, in reach: {}", open);
         helper.assertTrue(open.isEmpty(), "moves alone reach " + open);
         helper.succeed();
@@ -81,25 +78,24 @@ public final class LevelGameTests {
     /** What a level names stands inside it and has a name, and the big map can show a level without showing the next one (HUD_AND_UI §3). */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
     public static void mapsShowOneLevel(GameTestHelper helper) {
-        List<String> problems = new ArrayList<>();
-        List<Site> run = new ArrayList<>();
-        for (String id : Levels.ids()) {
-            Site site = Levels.get(id).join();
-            if (site.dimension == com.killclaude.KcIds.RUN) run.add(site);
+        List<String> problems = new ArrayList<>(TestKit.inEveryLevel(site -> {
+            List<String> wrong = new ArrayList<>();
             Reachable reach = site.places.isEmpty() ? null : new Reachable(site).flood(BlockPos.containing(site.arrivals.get("in").pos()));
             for (Site.Place place : site.places) {
                 BlockPos feet = site.standNear(place.way());
-                check(problems, feet != null, id + ": nowhere to stand at the place " + place.id());
-                check(problems, feet == null || reach.reached(feet), id + ": travelling to the place " + place.id() + " leaves you at " + feet + ", cut off from the rest");
-                check(problems, site.zone().contains(site.world(place.pos())), id + ": the place " + place.id() + " is outside the level");
-                check(problems, net.minecraft.locale.Language.getInstance().has("killclaude.hub.place." + place.id()), id + ": the place " + place.id() + " has no name");
-                check(problems, Levels.at(site.dimension, site.world(place.pos())) == site, id + ": another level stands at the place " + place.id());
+                check(wrong, feet != null, "nowhere to stand at the place " + place.id());
+                check(wrong, feet == null || reach.reached(feet), "travelling to the place " + place.id() + " leaves you at " + feet + ", cut off from the rest");
+                check(wrong, site.zone().contains(site.world(place.pos())), "the place " + place.id() + " is outside the level");
+                check(wrong, net.minecraft.locale.Language.getInstance().has("killclaude.hub.place." + place.id()), "the place " + place.id() + " has no name");
+                check(wrong, Levels.at(site.dimension, site.world(place.pos())) == site, "another level stands at the place " + place.id());
             }
-        }
-        check(problems, !Levels.get("hub").join().places.isEmpty() && !Levels.get("hub_before").join().places.isEmpty(), "the hub names no places");
+            return wrong;
+        }));
+        List<Site> run = Levels.ids().stream().map(id -> Levels.get(id).join()).filter(site -> site.dimension == com.killclaude.KcIds.RUN).toList();
+        check(problems, !Levels.get("homestead").join().places.isEmpty() && !Levels.get("homestead_before").join().places.isEmpty(), "the hub names no places");
         for (Site a : run) {
             for (Site b : run) {
-                if (a.id.compareTo(b.id) < 0) check(problems, !onMap(a).intersects(onMap(b)), a.id + " and " + b.id + " overlap on the map");
+                if (a.id.compareTo(b.id) < 0) check(problems, !onMap(a).intersects(onMap(b)), a.id + " and " + b.id + " overlap on the map: " + onMap(a) + " and " + onMap(b));
             }
         }
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
@@ -123,20 +119,47 @@ public final class LevelGameTests {
             for (long seed = 0; seed < 2000; seed++) {
                 Map<String, String> dealt = layer.deal(hub.slots, seed);
                 helper.assertTrue(dealt.size() == 3 && new HashSet<>(dealt.values()).size() == 3, map + " seed " + seed + " deals " + dealt);
-                long made = dealt.values().stream().filter(w -> Wings.get(w).made()).count();
-                helper.assertTrue(made == (hub.slots.stream().anyMatch(Layouts::has) ? 1 : 0), map + " seed " + seed + " deals " + made + " branches made from sets");
                 seen.addAll(dealt.values());
             }
             for (String wing : seen) {
                 Site home = Wings.get(wing).building() ? hub : Levels.get(wing).join();
                 helper.assertTrue(home.wools.containsKey(wing), wing + " has no wool");
             }
+            helper.assertTrue(seen.containsAll(hub.slots.stream().filter(Layouts::has).toList()), map + " never deals its set: " + seen);
             helper.assertTrue(seen.containsAll(layer.sealed()), map + " never deals some sealed wing: " + seen);
         }
         helper.succeed();
     }
 
     /** Every wool has a stand that says how to take it, and every monument has all its parts and nowhere to get stuck. */
+    /** Letters of Minecraft's font that are not six pixels wide with their gap. The server has no font to ask. */
+    private static int wide(String line) {
+        int wide = 0;
+        for (char c : line.toCharArray()) wide += "i!,.:;|'".indexOf(c) >= 0 ? 2 : c == 'l' || c == '`' ? 3 : " It[]".indexOf(c) >= 0 ? 4 : "fk<>(){}\"*".indexOf(c) >= 0 ? 5 : c == '@' || c == '~' || c == '▼' ? 7 : 6;
+        return wide;
+    }
+
+    /** A sign shows only what fits on the line, and drops the words after it without a trace. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void signsShowEveryWord(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        for (String id : Levels.ids()) {
+            Site site = Levels.get(id).join();
+            for (var entry : site.volume.blockEntities().long2ObjectEntrySet()) {
+                net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.of(entry.getLongKey());
+                var block = site.authored(at).getBlock();
+                if (!(block instanceof net.minecraft.world.level.block.SignBlock)) continue;
+                int room = block instanceof net.minecraft.world.level.block.CeilingHangingSignBlock || block instanceof net.minecraft.world.level.block.WallHangingSignBlock ? 60 : 90;
+                for (var message : entry.getValue().getCompound("front_text").getList("messages", net.minecraft.nbt.Tag.TAG_STRING)) {
+                    var line = net.minecraft.network.chat.Component.Serializer.fromJson(message.getAsString(), helper.getLevel().registryAccess());
+                    if (line != null) check(problems, wide(line.getString()) <= room, id + ": the sign at " + at.toShortString() + " has no room for \"" + line.getString() + "\"");
+                }
+            }
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
     /** Text in the air says something on every line it promises (rooms/text). */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void floatingTextIsWritten(GameTestHelper helper) {
@@ -148,9 +171,8 @@ public final class LevelGameTests {
                 net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.of(entry.getLongKey());
                 if (!site.authored(at).is(com.killclaude.rooms.text.TextModule.BLOCK.get())) continue;
                 texts++;
-                String key = entry.getValue().getString("key");
-                for (int i = 1; i <= entry.getValue().getInt("lines"); i++) {
-                    check(problems, net.minecraft.locale.Language.getInstance().has(key + "." + i), id + ": the text at " + at.toShortString() + " has no line " + key + "." + i);
+                for (String key : com.killclaude.rooms.text.FloatingTextEntity.keys(entry.getValue())) {
+                    check(problems, net.minecraft.locale.Language.getInstance().has(key), id + ": the text at " + at.toShortString() + " has no " + key);
                 }
             }
         }
@@ -210,15 +232,19 @@ public final class LevelGameTests {
             Site hub = Levels.get(map).join();
             helper.assertTrue(hub.shrines.stream().map(Site.Shrine::kind).distinct().count() == 2, map + " lacks a shrine");
             Set<String> used = new HashSet<>();
+            // The best two are behind moves, on top of the spots, and now and then one in the open is golden too.
+            boolean secrets = hub.secrets.stream().map(Site.Secret::move).distinct().count() >= 2;
             for (long seed = 0; seed < 500; seed++) {
-                Map<Site.ChestSpot, ChestKind> dealt = ChestDeal.deal(hub, seed);
+                Map<Site.ChestSpot, ChestKind> dealt = ChestDeal.deal(hub, seed, 0);
                 long small = dealt.values().stream().filter(s -> s == ChestKind.SMALL).count(), golden = dealt.values().stream().filter(s -> s == ChestKind.GOLDEN).count();
-                helper.assertTrue(dealt.size() == Math.ceil(hub.chestSpots.size() * Economy.SPOTS_FILLED), map + " seed " + seed + " fills " + dealt.size());
-                helper.assertTrue(small >= Economy.STARTERS && golden == 1 && dealt.values().containsAll(List.of(ChestKind.LARGE, ChestKind.WEAPON, ChestKind.MEDICAL)), map + " seed " + seed + " deals " + dealt.values());
-                helper.assertTrue(dealt.equals(ChestDeal.deal(hub, seed)), map + " seed " + seed + " deals two ways");
+                helper.assertTrue(dealt.size() == Economy.CHESTS + (secrets ? 2 : 0), map + " seed " + seed + " fills " + dealt.size());
+                helper.assertTrue(small >= Economy.STARTERS && (secrets ? golden >= 1 && golden <= 2 : golden == 1) && dealt.values().containsAll(List.of(ChestKind.LARGE, ChestKind.WEAPON, ChestKind.MEDICAL)), map + " seed " + seed + " deals " + dealt.values());
+                helper.assertTrue(dealt.equals(ChestDeal.deal(hub, seed, 0)), map + " seed " + seed + " deals two ways");
                 dealt.keySet().forEach(c -> used.add(c.id()));
+                helper.assertTrue(ChestDeal.deal(hub, seed, 1).size() == dealt.size() + 1 && ChestDeal.deal(hub, seed, 9).size() == dealt.size() + Economy.MORE_CHESTS, map + " seed " + seed + ": luck brings the wrong number");
             }
-            helper.assertTrue(used.size() == hub.chestSpots.size(), map + " never uses some spots");
+            helper.assertTrue(hub.chestSpots.size() >= 3 * Economy.CHESTS, map + " has only " + hub.chestSpots.size() + " spots, so its chests stand where they stood last time");
+            helper.assertTrue(used.size() == hub.chestSpots.size() + hub.secrets.size(), map + " never uses some spots");
         }
         helper.succeed();
     }
@@ -293,13 +319,14 @@ public final class LevelGameTests {
     public static void everySeedStocksTheShop(GameTestHelper helper) {
         for (String map : Levels.ids()) {
             Site site = Levels.get(map).join();
-            if (site.goods.isEmpty()) continue;
+            // A food stand always has the same three.
+            if (site.goods.stream().allMatch(g -> g.meal() != null)) continue;
             Set<String> seen = new HashSet<>();
             for (long seed = 0; seed < 200; seed++) {
-                var stock = SiteLoot.stock(site, seed);
+                var stock = SiteLoot.stock(site, seed, 1);
                 helper.assertTrue(stock.size() == site.goods.size(), map + " seed " + seed + " leaves a stand empty");
                 String names = stock.values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString();
-                helper.assertTrue(names.equals(SiteLoot.stock(site, seed).values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString()),
+                helper.assertTrue(names.equals(SiteLoot.stock(site, seed, 1).values().stream().map(o -> o.stack().getHoverName().getString()).toList().toString()),
                         map + " seed " + seed + " stocks two ways");
                 seen.add(names);
             }

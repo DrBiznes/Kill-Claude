@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
  * Everything he says is one of {@link ShopLines}, in a bubble over his head. He stays behind his counter, can't be hurt,
  * and has no say in what is sold or what it costs.
  */
-public class ShopkeeperEntity extends ClaudeEntity {
+public class ShopkeeperEntity extends ClaudeEntity implements Vendor {
     /** Something on his counter. World coordinates. */
     public record Ware(Vec3 at, ItemStack stack) {}
 
@@ -245,6 +245,7 @@ public class ShopkeeperEntity extends ClaudeEntity {
 
     // ---- What happens at his counter ------------------------------------------------------------
 
+    @Override
     public void bought() {
         mood(Mood.CHEER);
         ((ServerLevel) level()).sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 1.6, getZ(), 8, 0.4, 0.4, 0.4, 0);
@@ -252,11 +253,13 @@ public class ShopkeeperEntity extends ClaudeEntity {
         if (trade == Site.Trade.SHOP || tickCount >= quietAt || said != Event.BUY) say(Event.BUY);
     }
 
+    @Override
     public void tooPoor(int missing) {
         mood(Mood.SHRUG);
         say(Event.POOR, missing);
     }
 
+    @Override
     public void alreadyHad() {
         mood(Mood.SHRUG);
         say(Event.HAD);

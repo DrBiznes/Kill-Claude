@@ -1,6 +1,9 @@
 package com.killclaude.world.hub.people;
 
-import com.killclaude.world.hub.ClaudeEntity;
+import com.killclaude.layout.Layers;
+import com.killclaude.meta.Profiles;
+import com.killclaude.meta.Worlds;
+import com.killclaude.world.hub.TalkingClaude;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,12 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -25,10 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /** Somebody in the hub who greets whoever comes near and talks in a bubble over their head. */
-public class ResidentEntity extends ClaudeEntity {
-    private static final EntityDataAccessor<Component> SAYS = SynchedEntityData.defineId(ResidentEntity.class, EntityDataSerializers.COMPONENT);
-    private static final EntityDataAccessor<Boolean> SITS = SynchedEntityData.defineId(ResidentEntity.class, EntityDataSerializers.BOOLEAN);
-
+public class ResidentEntity extends TalkingClaude {
     /** Somebody this near has come to them, and has left only when they are this far. */
     private static final double IN = 4.5, OUT = 9;
     /** Whoever comes back sooner than this is not greeted again. */
@@ -43,28 +39,18 @@ public class ResidentEntity extends ClaudeEntity {
     private final Map<String, String> last = new HashMap<>();
     /** Gossip is everybody's: what one of them has told, the next doesn't tell again. By version of the hub. */
     private static final Map<String, Deque<String>> TOLD = new HashMap<>();
-    private int quietAt;
-    private @Nullable Vec3 lookAt;
-    private int lookUntil;
-    /** Client side: when the line began. */
-    private int saysSince;
+    /** How much of what they have to say about the freed Keepers each player has heard. */
+    private final Map<UUID, Integer> toldFreed = new HashMap<>();
 
     public ResidentEntity(EntityType<? extends ResidentEntity> type, Level level) {
         super(type, level);
-    }
-
-    @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(SAYS, Component.empty());
-        builder.define(SITS, false);
     }
 
     void settle(Resident who, boolean after, Vec3 at) {
         this.who = who;
         this.after = after;
         cast(who.id(), who.skin(after), at, who.yaw(), who.roam(), !after && !who.early());
-        entityData.set(SITS, who.sits());
+        sit(who.sits());
         setItemInHand(InteractionHand.MAIN_HAND, who.holds().get());
         setCustomName(Component.translatable(who.nameKey(after)));
         setCustomNameVisible(true);
@@ -77,12 +63,7 @@ public class ResidentEntity extends ClaudeEntity {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (lookAt != null) {
-            if (tickCount < lookUntil) getLookControl().setLookAt(lookAt.x, lookAt.y, lookAt.z, 20, 40);
-            else lookAt = null;
-        }
         if (tickCount % 5 != 0) return;
-        if (tickCount >= quietAt && talking()) entityData.set(SAYS, Component.empty());
         for (ServerPlayer player : ((ServerLevel) level()).players()) {
             UUID id = player.getUUID();
             double far = player.distanceTo(this);
@@ -94,7 +75,7 @@ public class ResidentEntity extends ClaudeEntity {
                 near.put(id, tickCount);
                 // Several of them round a fire don't all say hello.
                 if (tickCount - left.getOrDefault(id, -AWAY) >= AWAY && !talking() && !People.somebodyTalks(this, 8)) {
-                    say("greet");
+                    if (!introduce(player)) say("greet");
                     face(player.getEyePosition(), 60);
                 }
             }
@@ -109,12 +90,40 @@ public class ResidentEntity extends ClaudeEntity {
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server && who != null && tickCount > quietAt - 50) {
             Campfire.interrupt(this);
             face(player.getEyePosition(), 80);
-            if (!who.id().equals(Resident.POSTMASTER) || !Postmaster.talk(server, this)) chat();
+            if (!who.id().equals(Resident.POSTMASTER) || !Postmaster.talk(server, this)) {
+                if (!introduce(server)) chat(server);
+            }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
-    private void chat() {
+    /**
+     * The first thing this player ever hears from them: who they are and what they want. After the win only whoever wasn't home
+     * before still does, because the others have what they wanted.
+     *
+     * @return false when they know each other
+     */
+    private boolean introduce(ServerPlayer player) {
+        if (after && who.before() || !Profiles.ready(player) || Profiles.get(player, Known.PART).people().contains(who.id())) return false;
+        List<String> lines = Lines.first(who.id());
+        if (lines.isEmpty()) return false;
+        String id = who.id();
+        Profiles.change(player, Known.PART, known -> known.with(id));
+        speak(Component.translatable(lines.get(getRandom().nextInt(lines.size()))));
+        return true;
+    }
+
+    private void chat(ServerPlayer player) {
+        // A freed Keeper is news: it comes before everything else, once.
+        if (!after && Layers.ALL.stream().anyMatch(layer -> Profiles.get(player, Worlds.PART).hasBeaten(layer.id()))) {
+            List<String> news = Lines.freed(who.id(), "chat");
+            int told = toldFreed.getOrDefault(player.getUUID(), 0);
+            if (told < news.size()) {
+                toldFreed.put(player.getUUID(), told + 1);
+                speak(Component.translatable(news.get(told)));
+                return;
+            }
+        }
         if (!who.gossips() || getRandom().nextInt(5) < 3) {
             say("chat");
             return;
@@ -149,53 +158,13 @@ public class ResidentEntity extends ClaudeEntity {
         for (int i = lines.size() - 1; i > 0; i--) Collections.swap(lines, i, getRandom().nextInt(i + 1));
     }
 
-    void speak(Component line) {
-        entityData.set(SAYS, line, true);
-        quietAt = tickCount + 60 + line.getString().length();
-        playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, skin().endsWith("_off") ? 0.6f : 1.2f);
-    }
-
     static void forget() {
         TOLD.clear();
-    }
-
-    void hush() {
-        quietAt = tickCount;
-        entityData.set(SAYS, Component.empty());
-    }
-
-    void face(Vec3 at, int ticks) {
-        lookAt = at;
-        lookUntil = tickCount + ticks;
-    }
-
-    public boolean talking() {
-        return !entityData.get(SAYS).getString().isEmpty();
-    }
-
-    @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        super.onSyncedDataUpdated(key);
-        if (SAYS.equals(key)) saysSince = tickCount;
-    }
-
-    /** Empty while they are quiet. */
-    public Component says() {
-        return entityData.get(SAYS);
-    }
-
-    public int saysFor() {
-        return tickCount - saysSince;
     }
 
     /** Not the flag every entity has: the game clears that one whenever somebody's potion effects change. */
     @Override
     public boolean isInvisible() {
         return skin().equals(Resident.UNSEEN) || super.isInvisible();
-    }
-
-    @Override
-    public boolean sits() {
-        return entityData.get(SITS);
     }
 }

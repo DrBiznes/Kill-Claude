@@ -16,20 +16,17 @@ public final class ItemTuning {
     public static final double CONTAINER_HP = 4;
     public static final int PIECES_PER_CONTAINER = 4;
 
-    // Tokens: an enemy is worth its max HP divided by this, at least 1 (Token 1, Cursor 3, Spinner 5).
-    public static final double HP_PER_TOKEN = 16;
-    public static final int MAX_COINS_PER_KILL = 6;
+    // Tokens. What an enemy is worth is in director/Economy.
+    public static final int MAX_COINS_PER_KILL = 8;
     public static final double COIN_MAGNET_RANGE = 6;
     public static final double COIN_COLLECT_RANGE = 1.3;
     /** Coins pop out and are visible for a moment before they fly to anyone. */
     public static final int COIN_FREE_TICKS = 12;
 
-    // The pack: 27 slots, first the open ones, then the closed ones Swap Space opens, then those only for ammo.
-    public static final int PACK_OPEN = 18;
+    // The pack: 27 slots, the last of them only for ammo.
     public static final int PACK_AMMO = 3;
-    public static final int SWAP_SPACE_SLOTS = 2;
 
-    // Passives and accessories: what one copy does. What more of them add is each item's Stacking, in Passive.
+    // Passives: what one copy does. What more of them add is each item's Stacking, in Passive.
     public static final int PASSIVE_STACK = 64;
     public static final double HEADROOM_HP = 2;
     public static final double LOW_LATENCY_SPEED = 0.10;
@@ -56,6 +53,19 @@ public final class ItemTuning {
     public static final double DESCENT_RADIUS = 2.5;
     /** Crit damage added to a Zero-Shot by each copy's worth after the first. */
     public static final double ZERO_SHOT_PER_COPY = 0.5;
+
+    // The specials of the worlds' own shops (docs/LOCALS.md §4)
+    public static final double PRETRAINING_DAMAGE = 0.06;
+    public static final double OVERFITTING_DAMAGE = 0.05;
+    public static final int OVERFITTING_MOST = 15;
+    /** Swap Space: for each different item. */
+    public static final double SWAP_DAMAGE = 0.02;
+    /** For each heart, not each half. */
+    public static final double FROZEN_DAMAGE = 0.02;
+    public static final double LIMIT_CRIT = 0.01;
+    public static final int LIMIT_TOKENS = 10;
+    /** In all, however many copies. */
+    public static final double LIMIT_MOST = 0.40;
 
     // Attention Head: a shot this often, from the first damage to the full one over so many shots at the same enemy.
     public static final int ATTENTION_INTERVAL = 10;
@@ -84,17 +94,86 @@ public final class ItemTuning {
     // Rollback: HP you come back with for each charge, and a moment in which nothing hurts.
     public static final double ROLLBACK_HP = 4;
     public static final int ROLLBACK_MERCY_TICKS = 20;
-    // Ensemble
-    public static final double ENSEMBLE_SHARE = 0.25;
-    public static final double ENSEMBLE_RANGE = 48;
+    // Cascading Failure: this much of the fallen enemy's full health, to everyone near it. Capped, or a boss would clear a room.
+    public static final double CASCADE_SHARE = 0.6;
+    public static final double CASCADE_MOST = 80;
+    public static final double CASCADE_RADIUS = 4;
+    public static final int CASCADE_DELAY = 4;
+    // Lucky Seed: what a point of luck does is combat/Luck.
+    public static final double SEED_LUCK = 1;
+    // Bleeding, from the Memory Leak and the Segfault: 8 damage a bleed, and they add up.
+    public static final double BLEED_PER_SECOND = 2;
+    public static final int BLEED_SECONDS = 4;
+    public static final double LEAK_CHANCE = 0.15;
+    public static final double CONFIDENCE_CRIT = 0.10;
+    // Positive Feedback: attack speed for each crit in a row, so many times over, for so long after the last.
+    public static final double FEEDBACK_SPEED = 0.10;
+    public static final int FEEDBACK_MOST = 3;
+    public static final int FEEDBACK_TICKS = 60;
+    public static final double BURN_RATE_PER_SECOND = 3;
+    public static final int BURN_RATE_SECONDS = 4;
+    public static final double BURN_RATE_RADIUS = 4;
+    public static final double THOUGHT_CHANCE = 0.20;
+    public static final double THOUGHT_SHARE = 0.6;
+    public static final int THOUGHT_JUMPS = 3;
+    public static final double THOUGHT_RANGE = 6;
+    public static final int THOUGHT_DELAY = 2;
+    public static final double WEBHOOK_CHANCE = 0.10;
+    public static final double WEBHOOK_SHARE = 3;
+    // Bug Report: this much more to an enemy with so many different effects on it.
+    public static final double REPORT_BONUS = 0.25;
+    public static final int REPORT_EFFECTS = 2;
+    public static final int REPORT_SHOWN_EVERY = 40;
+    /** Segfault: the most bleeds one fallen enemy passes on, or a crowd would end with thousands. */
+    public static final int SEGFAULT_MOST = 6;
+    public static final double SEGFAULT_RADIUS = 4;
+    public static final int ORPHANS = 3;
+    public static final double ORPHAN_DAMAGE = 10;
+    // The Webhook's and the orphans' bolts: they rise for so long, then turn after an enemy.
+    public static final int SEEK_TICKS = 80;
+    public static final int SEEK_RISES = 6;
+    public static final double SEEK_SPEED = 1.3;
+    public static final double SEEK_RANGE = 16;
+    // The two bands: a hit this big, before what the enemy takes off, sets them off. Shares are of that hit.
+    public static final double BAND_HIT = 25;
+    public static final int BAND_COOLDOWN = 200;
+    public static final double WARM_SHARE = 3;
+    public static final int WARM_SECONDS = 3;
+    public static final double WARM_RADIUS = 4;
+    public static final double COLD_SHARE = 2.5;
+    public static final double COLD_SLOW = 0.6;
+    public static final int COLD_TICKS = 60;
+    // Fan-Out: bolts instead of one, and how much more each does for every copy after the first.
+    public static final int FAN_BOLTS = 3;
+    public static final double FAN_PER_COPY = 0.5;
+    public static final int FAN_DELAY = 3;
+    // Broadcast Storm: it begins when an enemy is near, and rests afterwards.
+    public static final double STORM_DAMAGE = 6;
+    public static final int STORM_TARGETS = 3;
+    public static final double STORM_RANGE = 8;
+    public static final int STORM_EVERY = 10;
+    public static final int STORM_TICKS = 200;
+    public static final int STORM_REST = 200;
+    public static final double STORM_PROC = 0.3;
+    // Blast Radius
+    public static final double BLAST_SHARE = 0.4;
+    public static final double BLAST_RADIUS = 3;
+    /** Two tries at every chance (combat/Luck). */
+    public static final double CHERRY_LUCK = 2;
+    public static final double CRITICAL_DAMAGE = 1;
 
-    // Accessories
+    // Staying alive
     public static final double CHECKSUM_REDUCTION = 0.06;
     public static final int RATE_LIMIT_WINDOW = 20;
     public static final double RATE_LIMIT_DAMAGE = 6;
     public static final double RATE_LIMIT_CUT = 0.5;
     public static final int HEARTBEAT_DELAY = 100;
     public static final int HEARTBEAT_INTERVAL = 200;
+    /** HP off every hit, and the least a hit still does. */
+    public static final double ROUNDING_HP = 0.5;
+    public static final double ROUNDING_LEAST = 0.5;
+    public static final int GRACE_TICKS = 160;
+    public static final double GRACE_CUT = 0.30;
     public static final double FIREWALL_CUT = 0.15;
     /** Each hit in a row is this much smaller than the one before, for so many hits. */
     public static final double BACKOFF_CUT = 0.08;

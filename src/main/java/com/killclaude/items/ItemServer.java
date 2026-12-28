@@ -58,10 +58,17 @@ public final class ItemServer {
         int gazeShots;
         int gazeTick;
         int gazeWait;
+        /** Positive Feedback: crits in a row that count, and until when. Bug Report: when the HUD may say so again. */
+        int feedback;
+        int feedbackTicks;
+        int reportAgainAt = Integer.MIN_VALUE;
         /** Backprop: what the next hit gives back. */
         double stored;
-        /** Ensemble: when the weapon in each hotbar slot may play again. */
-        final double[] alongReadyAt = new double[Inventory.getSelectionSize()];
+        /** The two bands: when each works again. Broadcast Storm: until when it goes on, and until when it rests. */
+        int warmReadyAt = Integer.MIN_VALUE;
+        int coldReadyAt = Integer.MIN_VALUE;
+        int stormUntil = Integer.MIN_VALUE;
+        int stormRestsUntil = Integer.MIN_VALUE;
         final ArrayDeque<Hurt> recentHurt = new ArrayDeque<>();
     }
 
@@ -110,6 +117,7 @@ public final class ItemServer {
         if (!player.isSpectator()) Hotfix.takeIn(player);
         HotfixPassives.tick(player, s);
         PassiveTriggers.tick(player, s);
+        Specials.tick(player, s);
         if (!player.isSpectator()) Tokens.collectNear(player);
         ToolServer.tick(player);
     }
@@ -158,6 +166,8 @@ public final class ItemServer {
             // Air Gap sets its own modifiers; make the next tick do it again with the new count.
             if (passive == Passive.AIR_GAP) s.airborne = false;
         }
+        // The chance to save a round is an attribute on the player, so luck has to be worked into it again.
+        if (force || counts[Passive.LUCKY_SEED.ordinal()] != s.counts[Passive.LUCKY_SEED.ordinal()] || counts[Passive.CHERRY_PICK.ordinal()] != s.counts[Passive.CHERRY_PICK.ordinal()]) Passive.RETRY.apply(player, counts[Passive.RETRY.ordinal()]);
         s.counts = counts;
         Worn.set(player, counts);
     }
@@ -167,7 +177,6 @@ public final class ItemServer {
         if (STATES.remove(player.getUUID()) == null) return;
         for (Passive passive : Passive.values()) passive.apply(player, 0);
         Worn.clear(player);
-        Ensemble.clear(player);
     }
 
     static void clear() {

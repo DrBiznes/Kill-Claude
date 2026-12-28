@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,7 +34,10 @@ final class ChestViews {
     /** One more note for each tier (docs/SOUND.md §4). */
     private static final float[] MOTIF = {1.0f, 1.26f, 1.5f, 2.0f};
 
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), STIRS = RawAnimation.begin().thenPlayAndHold("near"),
+    /** Ticks between two chimes of a shut chest. */
+    private static final int CHIMES = 72;
+
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), STIRS = RawAnimation.begin().thenPlayAndHold("near"), STRAINS = RawAnimation.begin().thenPlayAndHold("strain"),
             RATTLES = RawAnimation.begin().thenPlay("refuse").thenPlayAndHold("near"), OPENS = RawAnimation.begin().thenPlay("open").thenLoop("opened"),
             IS_OPEN = RawAnimation.begin().thenLoop("opened"), EMPTY = RawAnimation.begin().thenPlayAndHold("empty");
 
@@ -71,7 +75,8 @@ final class ChestViews {
         int flew = view.flying.size();
         view.hear(news, now());
         switch (news.what()) {
-            case OPENS, FRIEND -> sound(view, "chest.open." + view.kind.id.substring("chest_".length()), news.what() == ChestPayload.What.OPENS ? 0.9f : 0.5f, 1);
+            case OPENS -> {} // presenting
+            case FRIEND -> sound(view, "chest.open." + view.kind.getSerializedName(), 0.5f, 1);
             case REFUSES -> sound(view, "chest.refuse", 0.7f, 1.2f);
             case IS -> {
                 if (view.flying.size() > flew) sound(view, "chest.take", 0.5f, 1.1f);
@@ -103,6 +108,7 @@ final class ChestViews {
         for (ChestView view : VIEWS.values()) {
             view.flying.removeIf(f -> ticks - f.since() > ChestRenderer.FLIGHT);
             if (view.open && ticks - view.openedAt < 90) presenting(mc.level, view);
+            if (!view.open) calling(mc, view);
         }
     }
 
@@ -111,7 +117,39 @@ final class ChestViews {
         return age >= at && age - 1 < at;
     }
 
+    /** A shut one glints and chimes now and then. The hidden ones too, which is how to find them. */
+    private static void calling(Minecraft mc, ChestView view) {
+        if (view.kind == ChestKind.SUPPLY || view.kind == ChestKind.BIG || mc.player == null) return;
+        double far = mc.player.distanceToSqr(Vec3.atCenterOf(view.pos));
+        int turn = Math.floorMod(ticks + view.pos.hashCode(), CHIMES);
+        if (far < 14 * 14 && turn == 0) sound(view, "chest.calls", 0.35f, 1);
+        if (far > 48 * 48 || turn % 9 != 0) return;
+        double half = view.kind.width / 32 + 0.1;
+        mc.level.addParticle(dust(view.kind.glow, 0.7f), view.pos.getX() + 0.5 + (mc.level.random.nextDouble() * 2 - 1) * half, view.pos.getY() + mc.level.random.nextDouble() * view.kind.top(),
+                view.pos.getZ() + 0.5 + (mc.level.random.nextDouble() * 2 - 1) * half, 0, 0.06, 0);
+    }
+
+    private static DustParticleOptions dust(int colour, float size) {
+        return new DustParticleOptions(new Vector3f((colour >> 16 & 255) / 255f, (colour >> 8 & 255) / 255f, (colour & 255) / 255f), size);
+    }
+
+    /** The lid flies open: dust from under it, and a shower in the colour of the best thing inside. */
+    private static void bursts(ClientLevel level, ChestView view) {
+        sound(view, "chest.open." + view.kind.getSerializedName(), 0.9f, 1);
+        if (view.wind() == 0) return;
+        sound(view, "chest.burst", 0.6f, 1);
+        double x = view.pos.getX() + 0.5, y = view.pos.getY(), z = view.pos.getZ() + 0.5;
+        for (int i = 0; i < 12; i++) {
+            double way = i * Math.PI / 6;
+            level.addParticle(ParticleTypes.POOF, x + Math.cos(way) * view.kind.width / 32, y + 0.1, z + Math.sin(way) * view.kind.depth / 32, Math.cos(way) * 0.08, 0.02, Math.sin(way) * 0.08);
+        }
+        DustParticleOptions dust = dust(view.tier < 0 ? view.kind.glow : Tier.values()[view.tier].color, 1.1f);
+        for (int i = 0; i < 14 + 8 * (view.tier + 1); i++) level.addParticle(dust, x + level.random.nextGaussian() * 0.3, y + view.kind.top() + level.random.nextDouble() * 0.6, z + level.random.nextGaussian() * 0.3, 0, 0.1, 0);
+    }
+
     private static void presenting(ClientLevel level, ChestView view) {
+        for (int i = 0; view.price > 0 && view.wind() > 0 && i < ChestView.COINS; i++) if (passes(view, ChestView.COIN + i)) sound(view, "chest.coin", 0.5f, 0.9f + 0.18f * i);
+        if (passes(view, view.wind() + 0.5)) bursts(level, view);
         for (ChestPayload.Item item : view.items) {
             double start = view.starts(item);
             Tier tier = ItemTiers.of(item.stack());
@@ -119,9 +157,14 @@ final class ChestViews {
             for (int i = 0; i <= notes; i++) if (passes(view, start + 2 + i * 2)) sound(view, "chest.item", 0.8f, MOTIF[i]);
             if (tier == Tier.LEGENDARY && passes(view, start + 1)) sound(view, "chest.legendary", 0.7f, 1);
             if (item.count() > 1) for (int i = 0; i < 4; i++) if (passes(view, start + ChestView.RISE + i * 2)) sound(view, "chest.count", 0.5f, 1.2f + 0.15f * i);
+            float up = view.up(item, now());
+            if (tier != null && up > 0 && up < 1) {
+                Vec3 at = view.at(item, now());
+                level.addParticle(dust(tier.color, 0.9f), at.x, at.y, at.z, 0, 0.02, 0);
+            }
             if (tier == null || !passes(view, start + ChestView.RISE - 1)) continue;
             Vec3 at = view.at(item, now());
-            DustParticleOptions dust = new DustParticleOptions(new Vector3f((tier.color >> 16 & 255) / 255f, (tier.color >> 8 & 255) / 255f, (tier.color & 255) / 255f), 0.8f);
+            DustParticleOptions dust = dust(tier.color, 0.8f);
             for (int i = 0; i < 5 + 5 * tier.ordinal(); i++)
                 level.addParticle(dust, at.x + level.random.nextGaussian() * 0.16, at.y + level.random.nextGaussian() * 0.16, at.z + level.random.nextGaussian() * 0.16, 0, 0.05, 0);
         }
@@ -141,6 +184,7 @@ final class ChestViews {
         boolean friend = view != null && view.friendOpens(now());
         // Opening follows on what is there. Everything else goes over into the next softly.
         controller.transitionLength(view != null && (view.open && !view.items.isEmpty() || friend) ? 0 : 3);
+        if (view != null && view.winding(now())) return state.setAndContinue(STRAINS);
         if (view != null && view.open) return state.setAndContinue(view.items.isEmpty() ? EMPTY : view.openedAt > ChestView.LONG_AGO ? OPENS : IS_OPEN);
         if (friend) return state.setAndContinue(OPENS);
         if (!near(chest)) return state.setAndContinue(IDLE);

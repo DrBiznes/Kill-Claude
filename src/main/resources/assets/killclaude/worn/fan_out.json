@@ -1,0 +1,9 @@
+{
+  "model": "killclaude:worn/fan_out",
+  "places": [
+    {
+      "bone": "body",
+      "at": [0, -1.5, 5.4]
+    }
+  ]
+}

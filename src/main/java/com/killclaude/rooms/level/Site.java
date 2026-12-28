@@ -12,6 +12,8 @@ import com.killclaude.rooms.lift.Lift;
 import com.killclaude.rooms.lift.LiftPath;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Volume;
+import com.killclaude.world.locals.Act;
+import com.killclaude.world.locals.Folk;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -119,6 +121,9 @@ public final class Site {
         }
     }
 
+    /** A cracked lid in the ground: only a Slam breaks it, and it is whole again next run ({@link Lids}). */
+    public record Lid(String id, List<BlockPos> cells) {}
+
     public enum ShrineKind {
         /** Starts a fight that pays Tokens. Once. */
         COMBAT,
@@ -135,16 +140,28 @@ public final class Site {
     /**
      * One thing for sale: what kind of thing is the level's choice, which one is up to the seed.
      *
-     * @param meal food that is always the same and can be bought again and again, or null
+     * @param meal  food that is always the same and can be bought again and again, or null
+     * @param shelf its place in the locals' shop, or null for everything that is not theirs
      */
-    public record Goods(String id, BlockPos pos, LootRolls.Kind kind, @Nullable Meal meal) {}
+    public record Goods(String id, BlockPos pos, LootRolls.Kind kind, @Nullable Meal meal, LocalShop.@Nullable Shelf shelf) {}
+
+    /**
+     * Somebody who lives here (docs/LOCALS.md).
+     *
+     * @param id     unique in the level; their lines go by it
+     * @param paint  from 1 to {@code Folk.PAINTS}
+     * @param to     the far end of their walk, for {@code Act.WALK}
+     * @param keeper whether they mind the locals' shop
+     */
+    public record Local(String id, Folk folk, int paint, BlockPos pos, float yaw, Act act, @Nullable BlockPos to, boolean keeper) {}
 
     /** What a counter sells, and so who stands behind it. */
     public enum Trade {
         SHOP, FOOD;
 
-        public static Trade of(Goods goods) {
-            return goods.meal() == null ? SHOP : FOOD;
+        /** Null for what the locals sell: one of them stands there, and no shopkeeper. */
+        public static @Nullable Trade of(Goods goods) {
+            return goods.shelf() != null ? null : goods.meal() == null ? SHOP : FOOD;
         }
     }
 
@@ -292,6 +309,16 @@ public final class Site {
         }
     }
 
+    /** @param letterbox within sight of {@code feet}, a short walk away */
+    public record Lost(String id, BlockPos feet, BlockPos letterbox) {
+        private static final int[][] ROUND = {{3, 1}, {1, 3}, {-2, 3}, {-3, -1}, {1, -3}};
+
+        /** Round its feet, where the flowers stand that it counts. */
+        public List<BlockPos> round() {
+            return java.util.Arrays.stream(ROUND).map(at -> feet.offset(at[0], 0, at[1])).toList();
+        }
+    }
+
     public final String id;
     /** Where local (0, 0, 0) stands in the run dimension. Fixed: a level is stamped once and reused by every run. */
     public final BlockPos origin;
@@ -307,10 +334,16 @@ public final class Site {
     public final List<Chest> chests = new ArrayList<>();
     public final List<ChestSpot> chestSpots = new ArrayList<>();
     public final List<Secret> secrets = new ArrayList<>();
+    public final List<Lid> lids = new ArrayList<>();
+    /** What Claude stops at besides work orders ({@code follower/Sight}), by the name his lines about it have. */
+    public final Map<String, Vec3> sights = new LinkedHashMap<>();
     public final List<Shrine> shrines = new ArrayList<>();
     public final List<Supply> supplies = new ArrayList<>();
     public final List<Goods> goods = new ArrayList<>();
     public final List<Clerk> clerks = new ArrayList<>();
+    public final List<Local> locals = new ArrayList<>();
+    /** The one that the locals run, or null. */
+    public @Nullable LocalShop localShop;
     public final List<Portal> portals = new ArrayList<>();
     public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
     public final List<Interact> interacts = new ArrayList<>();
@@ -331,6 +364,7 @@ public final class Site {
     public final List<Weight> weights = new ArrayList<>();
     public final List<Handle> handles = new ArrayList<>();
     public final List<Smile> smiles = new ArrayList<>();
+    public final List<Lost> lost = new ArrayList<>();
     /** Wool blocks to take, by wing id. A sealed wing has one, a field one per building wing. */
     public final Map<String, BlockPos> wools = new LinkedHashMap<>();
     /** The stand each wool is on, by wing id. */
@@ -500,6 +534,14 @@ public final class Site {
         return this;
     }
 
+    /** What a Slam breaks, over a hollow. The blocks are the level's own; put them there first. */
+    public Site lid(String id, int x0, int y0, int z0, int x1, int y1, int z1) {
+        List<BlockPos> cells = new ArrayList<>();
+        BlockPos.betweenClosed(x0, y0, z0, x1, y1, z1).forEach(p -> cells.add(p.immutable()));
+        lids.add(new Lid(id, List.copyOf(cells)));
+        return this;
+    }
+
     public Site combatShrine(String id, int x, int y, int z, Direction facing, List<Spawn> spawns) {
         shrines.add(new Shrine(id, new BlockPos(x, y, z), facing, ShrineKind.COMBAT, List.copyOf(spawns)));
         return this;
@@ -520,18 +562,54 @@ public final class Site {
     }
 
     public Site goods(String id, int x, int y, int z, LootRolls.Kind kind) {
-        goods.add(new Goods(id, new BlockPos(x, y, z), kind, null));
+        goods.add(new Goods(id, new BlockPos(x, y, z), kind, null, null));
         return this;
     }
 
     public Site meal(String id, int x, int y, int z, Meal meal) {
-        goods.add(new Goods(id, new BlockPos(x, y, z), LootRolls.Kind.FOOD, meal));
+        goods.add(new Goods(id, new BlockPos(x, y, z), LootRolls.Kind.FOOD, meal, null));
         return this;
+    }
+
+    /** One shelf of the locals' shop. {@code LocalStall.build} places all three. */
+    public Site localGoods(LocalShop shop, LocalShop.Shelf shelf, int x, int y, int z) {
+        localShop = shop;
+        goods.add(new Goods("local_" + shelf.name().toLowerCase(java.util.Locale.ROOT), new BlockPos(x, y, z), LootRolls.Kind.ITEM, null, shelf));
+        return this;
+    }
+
+    /**
+     * One of the locals, on whatever ground there is near {@code y}. Small plants make room. Call it when everything else is built.
+     *
+     * @param yaw where they look: 0 is south, 90 west, 180 north
+     */
+    public Site local(String id, Folk folk, int paint, int x, int y, int z, float yaw, Act act) {
+        locals.add(new Local(id, folk, paint, footing(x, y, z), yaw, act, null, false));
+        return this;
+    }
+
+    /** One who walks to and fro. There has to be an easy way between the two. */
+    public Site localWalks(String id, Folk folk, int paint, int x, int y, int z, int toX, int toY, int toZ) {
+        locals.add(new Local(id, folk, paint, footing(x, y, z), 0, Act.WALK, footing(toX, toY, toZ), false));
+        return this;
+    }
+
+    private BlockPos footing(int x, int y, int z) {
+        int ground = sculpt.top(x, z, y + 4, y - 5);
+        if (ground == Integer.MIN_VALUE) throw new IllegalArgumentException(id + " has no ground for somebody at " + x + ", " + y + ", " + z);
+        for (int up = 1; up <= 2; up++) if (!volume.isAir(x, ground + up, z)) sculpt.set(x, ground + up, z, Sculpt.AIR);
+        return new BlockPos(x, ground + 1, z);
     }
 
     /** Every shop and every food stand has one; the game test {@code everyShopIsStaffed} asks for him. */
     public Site clerk(Trade trade, int x, int y, int z, Direction faces, int reach) {
         clerks.add(new Clerk(trade.name().toLowerCase(java.util.Locale.ROOT), trade, new BlockPos(x, y, z), faces, reach));
+        return this;
+    }
+
+    /** A quiet corner for a lost Subagent, and where its letterbox would stand. The run fills one of them, or none. */
+    public Site lost(String id, int x, int y, int z, int boxX, int boxY, int boxZ) {
+        lost.add(new Lost(id, new BlockPos(x, y, z), new BlockPos(boxX, boxY, boxZ)));
         return this;
     }
 

@@ -1,5 +1,6 @@
 {
   "entity.killclaude.tutorial": "The Tutorial",
+  "killclaude.boss.tutorial.sub": "It greets everyone who arrives",
   "killclaude.boss.tutorial.enter": "That's The Tutorial. But look, in the window: that's the Keeper! It's locked in!",
   "killclaude.boss.tutorial.round1": "One boot off! Careful now, I don't think you can trust what it says any more.",
   "killclaude.boss.tutorial.round2": "Its screen is blank. When the bell rings, go by what its body does. That never lied in the first round!",
@@ -31,6 +32,7 @@
   "killclaude.boss.tutorial.friend.dockhand": "The Dockhand brought a crate! Get behind it and hit it, right at The Tutorial.",
   "killclaude.boss.tutorial.friend.high_striker": "The High Striker is here, with its plate! That throws you up. Come down on The Tutorial's bell.",
   "killclaude.boss.tutorial.friend.gardener": "The Gardener brought its wheel! Turn it all the way, and there'll be a wave. It creeps back if you leave it.",
+  "killclaude.boss.tutorial.friend.party_popper": "The Party Popper brought powder kegs! Hit one so it flies at The Tutorial, then step back. They burst.",
   "killclaude.boss.tutorial.lamps": "This one's yours. Three lamps on its head, too high to reach from the floor. Double jump, and hit them.",
   "killclaude.boss.tutorial.asks.stargazer": "Get it into my light!",
   "killclaude.boss.tutorial.asks.hall_monitor": "Make it run into me!",
@@ -38,5 +40,6 @@
   "killclaude.boss.tutorial.asks.dockhand": "Hit my crate at it!",
   "killclaude.boss.tutorial.asks.high_striker": "Jump on my plate, land on its bell!",
   "killclaude.boss.tutorial.asks.gardener": "Turn my wheel! %s/%s",
+  "killclaude.boss.tutorial.asks.party_popper": "Hit my kegs at it!",
   "killclaude.boss.tutorial.stop": "STOP"
 }

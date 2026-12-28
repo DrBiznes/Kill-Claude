@@ -1,0 +1,87 @@
+package com.killclaude.subagent;
+
+import com.killclaude.rooms.level.Site;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+/** A Subagent nobody has yet, in a corner of a run or on its way home. {@link Lost} tells it what to do. */
+public final class LostEntity extends SubagentEntity {
+    private static final EntityDataAccessor<Component> SAYS = SynchedEntityData.defineId(LostEntity.class, EntityDataSerializers.COMPONENT);
+
+    private int quietAt;
+    /** Client side: when the line began. */
+    private int saysSince;
+
+    public LostEntity(EntityType<? extends LostEntity> type, Level level) {
+        super(type, level);
+        addTag(Site.RUN_TAG);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SAYS, Component.empty());
+    }
+
+    void say(Component line) {
+        entityData.set(SAYS, line, true);
+        quietAt = tickCount + 60 + line.getString().length();
+        chirp(1.5f);
+    }
+
+    boolean talking() {
+        return tickCount < quietAt;
+    }
+
+    void hearts() {
+        play("wave");
+        if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.HEART, getX(), getY() + 1, getZ(), 5, 0.3, 0.2, 0.3, 0);
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (tickCount == quietAt) entityData.set(SAYS, Component.empty());
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server) Lost.asked(this, server);
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return true;
+    }
+
+    @Override
+    public boolean wrapped() {
+        return true;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (SAYS.equals(key)) saysSince = tickCount;
+    }
+
+    /** Empty while it is quiet. */
+    public Component says() {
+        return entityData.get(SAYS);
+    }
+
+    public int saysFor() {
+        return tickCount - saysSince;
+    }
+}

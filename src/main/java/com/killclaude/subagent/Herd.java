@@ -1,0 +1,318 @@
+package com.killclaude.subagent;
+
+import com.killclaude.meta.ProfilePart;
+import com.killclaude.meta.Profiles;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.HashCommon;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
+import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * The Subagents a player owns, in their profile. None is ever lost, so this is also what the album shows. Kinds, skins and
+ * paints of a build this one doesn't know stay in here and are left out of everything else.
+ *
+ * @param all    in the order they were found, never two of a kind in the same skin
+ * @param with   the {@link One#key} of the one that comes along, or empty
+ * @param paints the pots of paint this player has earned, by skin
+ * @param without how many layers in a row had no lost one, or {@link #CERTAIN} if the next one must have one
+ * @param plain   how many finds in a row were no super rare kind
+ * @param things  what they brought from their errands
+ */
+public record Herd(List<One> all, String with, List<String> paints, int without, int plain, Things things) {
+    /** After this many layers without a lost one the next has one for certain. A new player starts here. */
+    static final int CERTAIN = 3;
+    /** One find in ten is super rare, and the next one for certain after this many that were not. */
+    private static final int RARE_ONE_IN = 10, RARE_AFTER = 12;
+    /** 24 KiB is what a part may take, and one of these in its best clothes is a hundred and fifty bytes. */
+    private static final int MAX = 140, MAX_PAINTS = 32;
+
+    /**
+     * @param skin  what it was found in, which never changes
+     * @param paint what it is painted with on top, or empty
+     * @param wrapped still sits on its bundle at the ranch, and nobody has seen yet what it is
+     * @param hat   what it wears, or empty, and so the scarf
+     * @param name  what is on its tag, or empty
+     */
+    public record One(String kind, String skin, String paint, boolean wrapped, String hat, String scarf, String name) {
+        static final Codec<One> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("kind").forGetter(One::kind),
+                Codec.STRING.fieldOf("skin").forGetter(One::skin),
+                Codec.STRING.optionalFieldOf("paint", "").forGetter(One::paint),
+                Codec.BOOL.optionalFieldOf("wrapped", false).forGetter(One::wrapped),
+                Codec.STRING.optionalFieldOf("hat", "").forGetter(One::hat),
+                Codec.STRING.optionalFieldOf("scarf", "").forGetter(One::scarf),
+                Codec.STRING.optionalFieldOf("name", "").forGetter(One::name)).apply(i, One::new));
+
+        public One {
+            name = Outfit.clean(name);
+        }
+
+        public One(String kind, String skin, String paint) {
+            this(kind, skin, paint, false, "", "", "");
+        }
+
+        public One(SubagentKind kind, SubagentSkin skin) {
+            this(kind.id(), skin.id(), "");
+        }
+
+        public String key() {
+            return kind + "." + skin;
+        }
+
+        private boolean fine() {
+            return ProfilePart.isId(kind) && ProfilePart.isId(skin) && Stream.of(paint, hat, scarf).allMatch(id -> id.isEmpty() || ProfilePart.isId(id));
+        }
+
+        /** Null for a kind this build doesn't have. */
+        public @Nullable SubagentKind isA() {
+            return SubagentKind.byId(kind);
+        }
+
+        /** Null for a skin this build doesn't have. */
+        public @Nullable SubagentSkin found() {
+            return SubagentSkin.byId(skin);
+        }
+
+        /** What you see: the paint, or the skin under it. */
+        public SubagentSkin look() {
+            SubagentSkin over = SubagentSkin.byId(paint), own = found();
+            return over != null ? over : own != null ? own : SubagentSkin.CLAY;
+        }
+
+        /** What of it this build knows. */
+        public Outfit outfit() {
+            return new Outfit(Clothes.byId(hat), Clothes.byId(scarf), name);
+        }
+
+        private One painted(String with) {
+            return new One(kind, skin, with, wrapped, hat, scarf, name);
+        }
+
+        private One opened() {
+            return new One(kind, skin, paint, false, hat, scarf, name);
+        }
+
+        /** With this piece on, or off again if it has it on. */
+        private One dressed(Clothes piece) {
+            String now = piece.hat() ? hat : scarf, next = now.equals(piece.id()) ? "" : piece.id();
+            return new One(kind, skin, paint, wrapped, piece.hat() ? next : hat, piece.hat() ? scarf : next, name);
+        }
+
+        private One named(String tag) {
+            return new One(kind, skin, paint, wrapped, hat, scarf, tag);
+        }
+    }
+
+    public static final Herd NONE = new Herd(List.of(), "", List.of(), CERTAIN, 0, Things.NONE);
+
+    public static final ProfilePart<Herd> PART = new ProfilePart<>("subagents", 1, RecordCodecBuilder.create(i -> i.group(
+            One.CODEC.listOf().optionalFieldOf("all", List.of()).forGetter(Herd::all),
+            Codec.STRING.optionalFieldOf("with", "").forGetter(Herd::with),
+            Codec.STRING.listOf().optionalFieldOf("paints", List.of()).forGetter(Herd::paints),
+            Codec.INT.optionalFieldOf("without", CERTAIN).forGetter(Herd::without),
+            Codec.INT.optionalFieldOf("plain", 0).forGetter(Herd::plain),
+            Things.CODEC.optionalFieldOf("things", Things.NONE).forGetter(Herd::things)).apply(i, Herd::new)), NONE);
+
+    public Herd {
+        Map<String, One> fine = new LinkedHashMap<>();
+        for (One one : all) if (one.fine() && fine.size() < MAX) fine.putIfAbsent(one.key(), one);
+        all = List.copyOf(fine.values());
+        if (!fine.containsKey(with) || fine.get(with).wrapped()) with = "";
+        without = Math.clamp(without, 0, CERTAIN);
+        plain = Math.clamp(plain, 0, RARE_AFTER);
+        TreeSet<String> pots = new TreeSet<>();
+        for (String paint : paints) if (ProfilePart.isId(paint) && pots.size() < MAX_PAINTS) pots.add(paint);
+        paints = List.copyOf(pots);
+    }
+
+    private Herd with(List<One> next) {
+        return new Herd(next, with, paints, without, plain, things);
+    }
+
+    private Herd with(Things next) {
+        return new Herd(all, with, paints, without, plain, next);
+    }
+
+    private Herd each(String key, UnaryOperator<One> change) {
+        return with(all.stream().map(one -> one.key().equals(key) ? change.apply(one) : one).toList());
+    }
+
+    public @Nullable One get(String key) {
+        for (One one : all) if (one.key().equals(key)) return one;
+        return null;
+    }
+
+    public boolean has(SubagentKind kind, SubagentSkin skin) {
+        return get(new One(kind, skin).key()) != null;
+    }
+
+    public boolean hasPaint(SubagentSkin skin) {
+        return paints.contains(skin.id());
+    }
+
+    /** Known to its owner: found, and unpacked. */
+    public boolean knows(SubagentKind kind, SubagentSkin skin) {
+        One one = get(new One(kind, skin).key());
+        return one != null && !one.wrapped();
+    }
+
+    private Herd plus(One one) {
+        List<One> next = new ArrayList<>(all);
+        next.add(one);
+        return with(next);
+    }
+
+    private Herd luck(int without, int plain) {
+        return new Herd(all, with, paints, without, plain, things);
+    }
+
+    /**
+     * With one more, still in its bundle. Kinds this player doesn't have come first, and never one they have in the same skin.
+     * Whoever has everything gets nothing.
+     *
+     * @param layer some skins are at home in one only
+     */
+    public Herd found(long seed, String layer) {
+        Random random = new Random(HashCommon.mix(seed));
+        boolean rare = plain >= RARE_AFTER || random.nextInt(RARE_ONE_IN) == 0;
+        for (boolean group : new boolean[] {rare, !rare}) {
+            List<SubagentKind> kinds = Stream.of(SubagentKind.values()).filter(kind -> kind.rare() == group && !left(kind, layer).isEmpty()).toList();
+            if (kinds.isEmpty()) continue;
+            List<SubagentKind> missing = kinds.stream().filter(kind -> all.stream().noneMatch(one -> one.kind().equals(kind.id()))).toList();
+            if (!missing.isEmpty()) kinds = missing;
+            SubagentKind kind = kinds.get(random.nextInt(kinds.size()));
+            List<SubagentSkin> skins = left(kind, layer);
+            int at = random.nextInt(skins.stream().mapToInt(SubagentSkin::often).sum()), n = 0;
+            while (at >= skins.get(n).often()) at -= skins.get(n++).often();
+            return plus(new One(kind.id(), skins.get(n).id(), "", true, "", "", "")).luck(0, group ? 0 : plain + 1);
+        }
+        return luck(0, plain);
+    }
+
+    private List<SubagentSkin> left(SubagentKind kind, String layer) {
+        return Stream.of(SubagentSkin.values()).filter(skin -> skin.in(layer) && !has(kind, skin)).toList();
+    }
+
+    private Herd plusPaint(String paint) {
+        List<String> next = new ArrayList<>(paints);
+        next.add(paint);
+        return new Herd(all, with, next, without, plain, things);
+    }
+
+    /** Whoever could be away on an errand: at home, unpacked, and without anything to hand over. */
+    private List<One> free() {
+        return all.stream().filter(one -> one.isA() != null && !one.wrapped() && !one.key().equals(with) && things.from(one.key()) == null).toList();
+    }
+
+    /** So many of those at home have been somewhere, and each has something nobody has brought before. */
+    public Herd back(long seed, int count) {
+        Random random = new Random(HashCommon.mix(seed ^ 0x3EE7L));
+        Herd now = this;
+        for (int i = 0; i < count; i++) {
+            List<One> free = now.free();
+            if (free.isEmpty()) break;
+            now = now.with(now.things.sent(free.get(random.nextInt(free.size())).key(), random));
+        }
+        return now;
+    }
+
+    // ---- What happens to a player, on the server ------------------------------------------------
+
+    /** A new one moves in. */
+    public static void give(UUID player, SubagentKind kind, SubagentSkin skin) {
+        Profiles.change(player, PART, herd -> herd.plus(new One(kind, skin)));
+    }
+
+    /** Which one comes along from now on; an empty key is none. */
+    public static void take(ServerPlayer player, String key) {
+        Profiles.change(player, PART, herd -> new Herd(herd.all, key, herd.paints, herd.without, herd.plain, herd.things));
+    }
+
+    /** The layer was won with a lost one helped: each player gets one of their own. */
+    static void find(UUID player, long seed, String layer) {
+        Profiles.change(player, PART, herd -> herd.found(seed, layer));
+    }
+
+    /** For the playground: the next find is super rare. */
+    static void rareNext(UUID player) {
+        Profiles.change(player, PART, herd -> herd.luck(herd.without, RARE_AFTER));
+    }
+
+    /** This layer had no lost one. */
+    static void none(UUID player) {
+        Profiles.change(player, PART, herd -> herd.luck(herd.without + 1, herd.plain));
+    }
+
+    /** There was one, helped, and the run was lost before it could come along: the next layer has another. */
+    static void owe(UUID player) {
+        Profiles.change(player, PART, herd -> herd.luck(CERTAIN, herd.plain));
+    }
+
+    static void unwrap(ServerPlayer player, String key) {
+        Profiles.change(player, PART, herd -> herd.each(key, One::opened));
+    }
+
+    public static void givePaint(UUID player, SubagentSkin paint) {
+        Profiles.change(player, PART, herd -> herd.hasPaint(paint) ? herd : herd.plusPaint(paint.id()));
+    }
+
+    /** @param paint null washes it off */
+    static void paint(ServerPlayer player, String key, @Nullable SubagentSkin paint) {
+        Profiles.change(player, PART, herd -> herd.each(key, one -> one.painted(paint == null ? "" : paint.id())));
+    }
+
+    /** Puts it on, or takes it off if it has it on. */
+    static void dress(ServerPlayer player, String key, Clothes piece) {
+        Profiles.change(player, PART, herd -> herd.each(key, one -> one.dressed(piece)));
+    }
+
+    static void name(ServerPlayer player, String key, String name) {
+        Profiles.change(player, PART, herd -> herd.each(key, one -> one.named(name)));
+    }
+
+    /** The run is over, and so many were away while it went on. */
+    static void errands(UUID player, long seed, int count) {
+        Profiles.change(player, PART, herd -> herd.back(seed, count));
+    }
+
+    static void handOver(ServerPlayer player, String key) {
+        Profiles.change(player, PART, herd -> herd.with(herd.things.taken(key)));
+    }
+
+    /** For the playground: three are back, one from each errand. */
+    static void errandsOfEachKind(UUID player, long seed) {
+        Profiles.change(player, PART, herd -> {
+            Herd now = herd;
+            for (int i = 0; i < 200; i++) {
+                now = herd.back(seed + i, Things.MOST);
+                if (now.things.news().stream().map(Things.News::errand).distinct().count() == Errand.values().length) break;
+            }
+            return now;
+        });
+    }
+
+    /** For the playground: everybody in something else. */
+    static void dressAll(UUID player) {
+        Clothes[] hats = Clothes.all(true), scarves = Clothes.all(false);
+        Profiles.change(player, PART, herd -> {
+            List<One> next = new ArrayList<>();
+            for (One one : herd.all) next.add(one.dressed(hats[next.size() % hats.length]).dressed(scarves[(next.size() * 5 + next.size() / scarves.length) % scarves.length]));
+            return herd.with(next);
+        });
+    }
+
+    /** For the playground: every piece, find and postcard. */
+    static void everything(UUID player) {
+        Profiles.change(player, PART, herd -> herd.with(Things.all()));
+    }
+}

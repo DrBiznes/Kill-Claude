@@ -27,8 +27,8 @@ public final class PassiveItem extends DescribedItem implements ItemKind.Kinded 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
-        lines.add(Component.translatable(getDescriptionId() + ".stack").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable(passive.accessory ? "killclaude.item.accessory" : "killclaude.item.passive")
+        ItemText.add(lines, getDescriptionId() + ".stack");
+        lines.add(Component.translatable("killclaude.item.passive")
                 .withStyle(ChatFormatting.DARK_AQUA));
     }
 }

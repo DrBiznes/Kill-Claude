@@ -1,0 +1,18 @@
+{
+  "entity.killclaude.skipper": "The Skipper",
+  "killclaude.boss.skipper.sub": "Never fell over in its life",
+  "killclaude.boss.skipper.enter": "The Skipper! It can't fall over. It does slide, though.",
+  "killclaude.boss.skipper.hint1": "The deck tips to wherever you stand.",
+  "killclaude.boss.skipper.hint1.plain": "Get the mast between you and it, so that it slides into the mast.",
+  "killclaude.boss.skipper.hint2": "Its anchor's holding it now.",
+  "killclaude.boss.skipper.hint2.plain": "Hit the anchor out of the deck, then get the mast between you.",
+  "killclaude.boss.skipper.hint3": "Waves. In a sandbox. Well, use them.",
+  "killclaude.boss.skipper.hint3.plain": "Get it level with the mast, and let a wave push it in.",
+  "killclaude.boss.skipper.round1": "Right into the mast!",
+  "killclaude.boss.skipper.round2": "Nearly! That's its anchor gone. Oh. Waves. In a sandbox.",
+  "killclaude.boss.skipper.free": "It's steady again! It says you've got good sea legs.",
+  "killclaude.boss.skipper.cue.none": "",
+  "killclaude.boss.skipper.cue.mast": "Get the mast between you and it",
+  "killclaude.boss.skipper.cue.tip": "Slide it into the mast!",
+  "killclaude.boss.skipper.cue.anchor": "Knock it loose!"
+}

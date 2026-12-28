@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/rounding_ring",
+  "places": [
+    {"bone": "head", "at": [-4, 1.2, 0], "turn": [0, 90, 0]}
+  ]
+}
