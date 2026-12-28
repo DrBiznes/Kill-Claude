@@ -160,6 +160,9 @@ while you play. The details below are Claude's call.
 - **He never promises what he can't do.** A line that offers something is only shown together with the card.
 - He doesn't talk over a scripted line, and the ending belongs to the story: from the moment he runs through the portal home until he is freed there is no word, no gift and no face from him (`Run.claudeGone`).
 
+### He walks with you
+**Decided** (james, 2026-12-28): the director is the Claude who walks through the layers with you, not a voice from nowhere ([FOLLOWER.md](FOLLOWER.md)). He turns to you when he speaks, points and cheers with his own hands, and on layer 3 the copy speaks with his face gone wrong. What he says about each world's damage and to the Keepers you free is written ahead, about a hundred lines, and costs nothing.
+
 ### In the hub
 Type something within 8 blocks of him and he answers over his head (`HubChat`). With the real one on, that is Haiku with one short page: what he is doing, whether the worlds are safe, and the last few things said. No plan, no cards. Without it, or in the playground until the button is pressed, he has written answers.
 - If other people stand near him too, his name has to be in it.

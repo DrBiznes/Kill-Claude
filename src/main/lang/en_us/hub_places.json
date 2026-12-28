@@ -47,7 +47,6 @@
   "killclaude.hub.training.back": "Back on the rack: %s",
   "killclaude.hub.training.left": "What you borrowed is back on the rack.",
   "killclaude.hub.training.score": "%s hits, %s damage, %s a second",
-  "entity.killclaude.gate_light": "Gate light",
   "entity.killclaude.racked_item": "Weapon on a rack",
   "killclaude.hub.sign.stairs.ask": "stairs please",
   "killclaude.hub.sign.stairs.reply": "They go up AND down. I tested both.",

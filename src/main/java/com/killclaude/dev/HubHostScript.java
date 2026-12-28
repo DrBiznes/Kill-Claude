@@ -6,12 +6,15 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.KillClaude;
 import com.killclaude.ai.Directors;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.net.GateActionPayload;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.rooms.content.hub.HubHost;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.host.HostEntity;
+import com.killclaude.world.hub.gate.GateCall;
 import com.killclaude.world.hub.host.HubClaude;
 import java.util.ArrayList;
 import java.util.List;
@@ -73,13 +76,15 @@ final class HubHostScript {
         then(1, player -> {
             HostEntity he = HubClaude.near(player, 60);
             check(he != null && he.doing().equals("sorting") && he.position().distanceTo(gate()) < 3, "at the gate five seconds after the bell: " + HubClaude.where(player));
-            check(he != null && !he.says().getString().isEmpty(), "he answers the bell: " + (he == null ? "gone" : key(he)));
+            check(GateCall.asked(player) || he != null && !he.says().getString().isEmpty(), "he answers the bell: " + (GateCall.asked(player) ? "the start screen" : he == null ? "gone" : key(he)));
             stand(player, gate().add(0, 0, 3));
         });
-        then(40, HubHostScript::lookAtHim);
-        // The offer, "are you sure" and the gate, and before the first run he may offer his study.
-        for (int i = 0; i < 4; i++) then(30, HubHostScript::click);
+        then(20, HubHostScript::lookAtHim);
+        // Before the first run he may offer his study. After that a click opens the start screen, whose buttons send these.
+        for (int i = 0; i < 2; i++) then(30, HubHostScript::click);
+        then(20, player -> KcNetwork.onGateAction.accept(new GateActionPayload(GateActionPayload.Action.START), player));
         then(40, player -> check(Hub.gateIsOpen(player.server), "asking him opens the gate"));
+        then(20, player -> KcNetwork.onGateAction.accept(new GateActionPayload(GateActionPayload.Action.CALL_OFF), player));
         // The way from the landing to the gate, in two stretches.
         then(1, player -> {
             stand(player, new Vec3(0.5, 115, 80.5));
@@ -175,6 +180,11 @@ final class HubHostScript {
 
     private static void click(ServerPlayer player) {
         HostEntity he = HubClaude.near(player, 60);
+        // A click does nothing while a line of his is still being written, such as the greeting.
+        if (he != null && he.talking() && he.saysFor() < 25) {
+            PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(5, HubHostScript::click));
+            return;
+        }
         if (he == null) check(false, "nobody to click: " + HubClaude.where(player));
         else he.interact(player, InteractionHand.MAIN_HAND);
         lookAtHim(player);

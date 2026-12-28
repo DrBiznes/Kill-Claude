@@ -93,7 +93,9 @@ public final class RunManager {
         boolean crossing;
         /** Doesn't count and is never saved, although it has neither a boss nor a trial. */
         boolean practice;
-        /** Everything stands. Only a crossing waits after that. */
+        /** Built while the party is still in the hub, which says when it leaves ({@link #release}). */
+        boolean held;
+        /** Everything stands. Only a crossing and a held one wait after that. */
         boolean ready;
         final List<UUID> players = new ArrayList<>();
         final Map<String, CompletableFuture<Site>> sites = new LinkedHashMap<>();
@@ -101,6 +103,7 @@ public final class RunManager {
                 BossEvent.BossBarOverlay.PROGRESS);
         @Nullable Deque<SiteStamper> stampers;
         int count;
+        float done;
 
         Preparing(RunChoices choices, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {
             this.choices = choices;
@@ -217,6 +220,62 @@ public final class RunManager {
         lastBoss = null;
         lastRoute = save.choices().route();
         return null;
+    }
+
+    // ---- Built behind the gate --------------------------------------------------------------------
+
+    /**
+     * Builds a new run, or the one that was left, while the party is still in the hub ({@code world/hub/gate/GateCall}). Nobody is moved and
+     * nothing is thrown away before {@link #release}. @return a problem to show, or null if it is being built
+     */
+    public static @Nullable Component hold(MinecraftServer server, boolean goOn) {
+        if (busy()) return Component.translatable("killclaude.run.error.busy");
+        if (server.getLevel(KcIds.RUN) == null) return Component.translatable("killclaude.arena.error.no_dimension");
+        RunSave save = goOn ? file(server).read() : null;
+        if (goOn && save == null) return Component.translatable("killclaude.run.error.nothing_left");
+        if (goOn && !save.choices().exists()) {
+            KillClaude.LOGGER.error("[save] this build does not have all of {}", save.choices());
+            return Component.translatable("killclaude.run.error.old_save");
+        }
+        long seed = goOn ? 0 : Layouts.seedForRun(new Random(), 1_000_000);
+        Preparing p = prepare(List.of(), goOn ? save.choices() : RunChoices.start(Layers.route(seed), seed), null, null, Run.Trial.NONE);
+        p.held = true;
+        p.from = save;
+        lastMap = null;
+        lastBoss = null;
+        lastRoute = goOn ? save.choices().route() : null;
+        return null;
+    }
+
+    /** Whether a run is being built, or stands, for a party in the hub. False again if it could not be built. */
+    public static boolean held() {
+        return preparing != null && preparing.held;
+    }
+
+    /** Whether that run can be entered. */
+    public static boolean heldStands() {
+        return held() && preparing.ready;
+    }
+
+    /** How much of it stands, 0 to 1. */
+    public static float heldProgress() {
+        return !held() ? 0 : preparing.ready ? 1 : preparing.done;
+    }
+
+    /** The party goes in. Whoever of them is not here right now is let in when they are back. */
+    public static void release(MinecraftServer server, Collection<UUID> players) {
+        if (!heldStands()) return;
+        Preparing p = preparing;
+        p.held = false;
+        p.players.addAll(players);
+        // A new run takes the place of the one that was left.
+        if (p.from == null) file(server).delete();
+        begin(server, server.getLevel(KcIds.RUN), p);
+    }
+
+    /** Nobody goes after all. */
+    public static void callOff() {
+        if (held()) stopPreparing();
     }
 
     /** Back to the hub with the run kept, if there is anything to keep yet. */
@@ -433,6 +492,8 @@ public final class RunManager {
         if (p.stampers == null) {
             p.stampers = new ArrayDeque<>();
             for (Site site : sites.values()) if (STANDING.get(site.ground()) != site) p.stampers.add(new SiteStamper(level, site));
+            // Called off halfway, neither the old level nor the new one is there.
+            for (SiteStamper stamper : p.stampers) STANDING.remove(stamper.site().ground());
             p.count = p.stampers.size();
             // The layer they are leaving may have another layout of the same branch on that ground. It has to be put back first, not on top of the new one.
             if (p.crossing && current != null) for (SiteStamper stamper : p.stampers) current.giveUp(stamper.site().ground());
@@ -444,12 +505,13 @@ public final class RunManager {
                 STANDING.put(stamper.site().ground(), stamper.site());
                 p.stampers.poll();
             }
-            p.bar.setProgress((float) Math.min(1, (p.count - p.stampers.size() + (p.stampers.isEmpty() ? 0 : p.stampers.peek().progress())) / p.count));
+            p.done = (float) Math.min(1, (p.count - p.stampers.size() + (p.stampers.isEmpty() ? 0 : p.stampers.peek().progress())) / p.count);
+            p.bar.setProgress(p.done);
             return;
         }
         p.ready = true;
-        // Goes on in cross.
-        if (!p.crossing) begin(server, level, p);
+        // Goes on in cross, or in release.
+        if (!p.crossing && !p.held) begin(server, level, p);
     }
 
     /** Everything stands and nothing else is on. */

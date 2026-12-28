@@ -61,6 +61,8 @@ public final class Director implements SavePart {
     private static final int REPLAN = 6 * 60 * 20, QUIET = 40 * 20, SETTLE = 4 * 20;
     /** Silence before he says something for no reason, and how long he waits for an answer to a question of his. */
     private static final int SILENCE = 95 * 20, LISTENS = 20 * 20;
+    /** Ticks each line of a talk with a Keeper keeps the corner quiet, and how long a line in the corner is still being read. */
+    private static final int KEEPER = 110, BUBBLE = 60;
     /** What is kept of the talk. */
     private static final int TALK = 12;
     private static final java.util.regex.Pattern YES = java.util.regex.Pattern.compile("(?i)\\b(yes|yeah|yep|yup|ye|y|sure|ok|okay|deal|do it|bring it|lets go|let's go|fine|i'm in|im in)\\b"),
@@ -131,6 +133,9 @@ public final class Director implements SavePart {
     private boolean arrived;
     @NotSaved("whoever comes back is told again")
     private boolean noticed;
+    /** He and a Keeper are talking until then. */
+    @NotSaved("over in seconds")
+    private int keeperUntil;
     @Saved(PART)
     private int answers, missed;
     /** What this run had cost when it was left. Only kept in case the model is off for a while. */
@@ -310,6 +315,28 @@ public final class Director implements SavePart {
         return brain instanceof ModelBrain model ? model.money : null;
     }
 
+    private boolean opening() {
+        return run.outcome() == null && run.party().stream().anyMatch(com.killclaude.world.hub.opening.Opening::running);
+    }
+
+    /**
+     * He is about to say one of his written lines over his head (docs/FOLLOWER.md). Those are free, so he says them whenever nothing
+     * better is on its way, and the corner keeps quiet for as long.
+     *
+     * @return whether he had better not
+     */
+    boolean noticed(String event) {
+        if (run.stage() || brain == null) return false;
+        // The talk with a Keeper is theirs, all of it.
+        if (event.startsWith("keeper.")) {
+            keeperUntil = run.ticks() + KEEPER;
+            return false;
+        }
+        if (opening() || event.equals("after_fight") && (talking != null || remarking != null)) return true;
+        if (run.ticks() - lastLine >= BUBBLE) lastLine = run.ticks();
+        return false;
+    }
+
     /** What he would read now. */
     public Situation situation() {
         return watcher.situation(layer, act.voice(asked), purse, Moves.find(watcher, purse), note, talk);
@@ -354,7 +381,7 @@ public final class Director implements SavePart {
         // The ending is written, every word of it. It begins with the win of the last layer: he runs ahead then.
         if (run.stage() || run.outcome() != null && run.homeNext()) return;
         // Somebody's first arrival has words of its own. He plans meanwhile, and what he had for the arrival waits.
-        if (run.outcome() == null && run.party().stream().anyMatch(com.killclaude.world.hub.opening.Opening::running)) {
+        if (opening()) {
             events.computeIfPresent(Opening.ARRIVE, (opening, at) -> now);
             think(now);
             return;
@@ -391,7 +418,7 @@ public final class Director implements SavePart {
 
     /** About the one thing that is worth a word now, if there is one. */
     private void speak(int now) {
-        if (talking != null || remarking != null) return;
+        if (talking != null || remarking != null || now < keeperUntil) return;
         boolean over = run.outcome() != null, boss = !over && watcher.fightingABoss();
         if (!over && !boss && !watcher.fighting() && now - Math.max(lastLine, lastNews) >= SILENCE && watcher.knowsEverybody()) {
             lastNews = now;

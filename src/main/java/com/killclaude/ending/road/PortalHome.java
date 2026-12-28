@@ -34,7 +34,7 @@ import org.joml.Vector3f;
  */
 public final class PortalHome extends Show {
     /** It opens this long after the win, once the words of the win are off the screen, or when Claude and the Keeper are done talking, but not later than this. */
-    private static final int OPENS = 110, LATEST = 300;
+    private static final int OPENS = 110, LATEST = 340;
     /** Ticks from then on: he sees it, and runs. */
     private static final int SEES = 24, RUNS = SEES + 22;
     /** Ticks from when he is through: it snaps, its pieces are gone. */

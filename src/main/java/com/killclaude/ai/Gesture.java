@@ -1,5 +1,6 @@
 package com.killclaude.ai;
 
+import com.killclaude.follower.WalkingClaude;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
@@ -49,6 +50,7 @@ public enum Gesture {
         if (site == null || player.isSpectator()) return false;
         ServerLevel level = player.serverLevel();
         Vec3 eye = player.getEyePosition();
+        WalkingClaude claude = WalkingClaude.of(run);
         switch (this) {
             case NONE -> {
                 return false;
@@ -77,6 +79,7 @@ public enum Gesture {
                 }
                 burst(level, ParticleTypes.WAX_ON, to.add(0, 0.6, 0), 20, 0.3);
                 sound(level, to, SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 1.2f);
+                if (claude != null) claude.lookAt(to);
             }
             case KNOCK -> {
                 Vec3 at = eye.add(Vec3.directionFromRotation(0, player.getYRot() + 100).scale(1.5));
@@ -84,6 +87,7 @@ public enum Gesture {
                 sound(level, at, SoundEvents.WOODEN_DOOR_CLOSE, 0.5f, 1.6f);
             }
         }
+        if (claude != null) claude.gesture(WalkingClaude.Gesture.valueOf(name()));
         return true;
     }
 

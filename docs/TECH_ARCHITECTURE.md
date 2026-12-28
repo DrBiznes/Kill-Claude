@@ -24,7 +24,7 @@
 - **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
 - **Sound Physics Remastered** (client only, optional): echo, and walls that muffle. Installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
 - No other gameplay dependencies without a research note in `docs/research/`.
-- Required on both client and server (custom HUD, models, renderers). We register no keybinds; Iron's Arms' own Reload/modifier keys and Diorama's map key are the allowed exceptions (COMBAT §2).
+- Required on both client and server (custom HUD, models, renderers). We register one keybind, Ready in the hub (HUB §8a). Iron's Arms' own Reload/modifier keys and Diorama's map key are the other exceptions (COMBAT §2).
 - Mod id: `killclaude`.
 
 ## 2. Modules (packages)
@@ -44,7 +44,7 @@
 | `director` | The Pacer: intensity, wave timing, pickup and loot rolls (AI_DIRECTOR §2). Plain code, no model calls |
 | `ai` | *Not built.* Providers, prompt builders, the page he reads, his cards, checks, budgets, the stand-in, memory, personas |
 | `meta` | *Mostly not built.* Unlocks, challenges, per-player save data |
-| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
+| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own; Ready is in `world/hub/gate`) |
 | `net` | Custom payloads |
 
 ## 2a. Models and animation (GeckoLib + Blockbench)

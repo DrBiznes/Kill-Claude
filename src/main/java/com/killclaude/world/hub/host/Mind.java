@@ -5,6 +5,7 @@ import com.killclaude.rooms.content.hub.HubHost.Stand;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
+import com.killclaude.watch.Watchers;
 import com.killclaude.world.hub.Hub;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -175,13 +176,18 @@ final class Mind {
     /** Whether he has to be at the gate though nobody rang: it is open, or somebody stands there and doesn't know about the bell. */
     private boolean called() {
         if (Hub.gateIsOpen(level.getServer())) return true;
-        if (now % 20 == 0) lingers = level.players().stream().anyMatch(p -> !p.isSpectator() && p.position().distanceTo(gate) < THERE) ? lingers + 1 : 0;
+        if (now % 20 == 0) lingers = level.players().stream().anyMatch(p -> plays(p) && p.position().distanceTo(gate) < THERE) ? lingers + 1 : 0;
         return lingers >= LINGERS;
+    }
+
+    /** Whoever only watches sits on the bench at the gate for a long time, and needs nothing from him. */
+    private static boolean plays(ServerPlayer player) {
+        return !player.isSpectator() && !Watchers.chose(player.getUUID());
     }
 
     /** Whether somebody is at the gate or it is open. */
     private boolean wanted(double within) {
-        return Hub.gateIsOpen(level.getServer()) || level.players().stream().anyMatch(p -> !p.isSpectator() && p.position().distanceTo(gate) < within);
+        return Hub.gateIsOpen(level.getServer()) || level.players().stream().anyMatch(p -> plays(p) && p.position().distanceTo(gate) < within);
     }
 
     /** Puts him where he is by now as soon as that part of the land runs, and takes him away with it. */

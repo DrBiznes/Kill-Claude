@@ -11,6 +11,7 @@ import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
 import com.killclaude.subagent.Fights;
 import com.killclaude.world.hub.ClaudeEntity.Stance;
+import com.killclaude.world.hub.opening.Opening;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -79,7 +80,7 @@ public final class WalkingClaude {
     private static final double NOTICES = 16, LETS_GO = 24;
     private static final int WALK_THERE = 20 * 9, LOOKS = 20 * 4;
     /** Ticks with a Keeper, for three lines. */
-    private static final int TALK = 170;
+    private static final int TALK = 190;
     private static final double WALK = 0.9, BRISK = 1.05, HURRY = 1.25;
     private static final String LINES = "killclaude.follower.";
 
@@ -266,7 +267,8 @@ public final class WalkingClaude {
         flicker();
         if (!arrived && now > 60 && !Fights.on(leader)) {
             arrived = true;
-            notice("arrive." + run.world().id());
+            // Somebody new is told about this place by the opening.
+            if (run.party().stream().noneMatch(Opening::running)) notice("arrive." + run.world().id());
         }
         boolean fight = Fights.on(leader);
         if (fight) drop();
@@ -490,10 +492,13 @@ public final class WalkingClaude {
         }
         body.face(keeper.getEyePosition(), 10);
         // Three lines: he, the Keeper, he.
-        if (talk % 50 == 0 && talk <= 100) {
+        if (talk % 60 == 0 && talk <= 120) {
             String layer = "." + run.world().id();
             if (talk == 0) gesture(Gesture.CHEER);
-            if (talk != 50) notice((talk == 0 ? "keeper.meets" : "keeper.goes") + layer);
+            // One bubble at a time, or his covers the Keeper's.
+            if (talk == 60) body.hush();
+            if (talk == 120) keeper.say(Component.empty());
+            if (talk != 60) notice((talk == 0 ? "keeper.meets" : "keeper.goes") + layer);
             else if (listener == null || !listener.noticed(run, "keeper.answers" + layer)) keeper.say(pick("keeper.answers" + layer));
         }
         talk++;
@@ -545,7 +550,8 @@ public final class WalkingClaude {
     /** Something to talk about: the listener's words, or a set line. */
     private void notice(String event) {
         if (listener != null && listener.noticed(run, event)) return;
-        if (now < busy) return;
+        // What he and a Keeper say belongs together, whatever stands in the corner.
+        if (now < busy && !event.startsWith("keeper.")) return;
         Component line = pick(event);
         if (body() != null && !line.getString().isEmpty()) body.speak(line);
     }

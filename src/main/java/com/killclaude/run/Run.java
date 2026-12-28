@@ -7,6 +7,7 @@ import com.killclaude.director.LootRolls;
 import com.killclaude.director.Pacer;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.ending.road.PortalHome;
+import com.killclaude.follower.WalkingClaude;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
 import com.killclaude.layout.FinalBoss;
@@ -749,6 +750,9 @@ public final class Run {
             KcNetwork.sendToPlayer(p, payload);
             p.sendSystemMessage(line);
         });
+        // Whoever has got into him speaks with his face.
+        WalkingClaude claude = WalkingClaude.of(this);
+        if (claude != null) claude.talking(40 + says.text().getString().length(), WalkingClaude.Face.valueOf((says.copy() ? Says.Face.SMUG : says.face()).name()));
     }
 
     public void title(ServerPlayer player, Component title, @Nullable Component sub) {
