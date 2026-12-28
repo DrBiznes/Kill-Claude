@@ -597,7 +597,7 @@ public final class HubSelfTest {
         server("everything", Examples::fill);
         step("all of it", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 27, 5, () -> {});
         inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "tro_in", "tro_back", "lh_in", "keep_in", "keep_under");
-        shelf("look_boss", HubTrophies.SHELVES.size() / 2 + 6);
+        shelf("look_boss", HubTrophies.RING + 6);
         server("on foot to the log", player -> {
             player.setGameMode(GameType.ADVENTURE);
             Vec3 log = Vec3.atCenterOf(at.world(HubLighthouse.LOG));

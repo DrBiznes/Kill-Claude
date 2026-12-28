@@ -189,6 +189,11 @@ final class PlayRobot {
             waitTicks(1);
         }
         check(on(() -> boss(live).isDown()), "round " + round + ": no shout came back after " + pulls + " pulls");
+        // From the side, clear of the pole and the flat.
+        act(() -> {
+            Vec3 to = stage.trap(boss(live).side()), out = to.subtract(stage.trap(-1)).normalize();
+            live.run.teleport(me(), to.add(out.z * 6 - out.x * 1.5, 0, -out.x * 6 - out.z * 1.5), 0);
+        });
         waitTicks(20);
         quick("play_6_down" + round);
         act(() -> Combat.api().damage(DamageEvent.of(me(), boss(live), KcIds.id("selftest"), DamageEvent.Kind.MELEE, 5000).noCrit().hitStop(0)));
