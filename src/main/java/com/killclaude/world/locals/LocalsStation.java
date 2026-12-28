@@ -8,6 +8,7 @@ import com.killclaude.playground.PlaygroundEntities;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.Plot;
 import com.killclaude.playground.StationButton;
+import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.LocalShop;
 import com.killclaude.playground.lab.Hands;
 import java.util.ArrayList;
@@ -19,12 +20,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** The four peoples side by side (docs/LOCALS.md): in front the one who keeps their shop, behind them three at work. The shops themselves are a button away, in a run. */
+/** The peoples side by side (docs/LOCALS.md): in front the one who keeps their shop, behind them three at work. The shops themselves are a button away, in a run. */
 @PlaygroundStation
 public final class LocalsStation extends BasicStation {
-    private static final int EACH = 7, WIDTH = EACH * 4 + 1, DEPTH = 13;
-    private static final String[] KEEPERS = {"terraces.keeper", "sandbox.keeper", "cold_storage.keeper", "cache.keeper"};
-    private static final Act[][] WORK = {{Act.SWEEP, Act.WATER, Act.SIT}, {Act.DIG, Act.LOOK, Act.WALK}, {Act.SWEEP, Act.LOOK, Act.SIT}, {Act.DIG, Act.WATER, Act.WALK}};
+    private static final int EACH = 7, WIDTH = EACH * Folk.values().length + 1, DEPTH = 13;
+    private static final String[] KEEPERS = {"terraces.keeper", "sandbox.keeper", "cold_storage.keeper", "cache.keeper", "fine_print.keeper"};
+    private static final Act[][] WORK = {{Act.SWEEP, Act.WATER, Act.SIT}, {Act.DIG, Act.LOOK, Act.WALK}, {Act.SWEEP, Act.LOOK, Act.SIT}, {Act.DIG, Act.WATER, Act.WALK}, {Act.READ, Act.IRON, Act.WALK}};
 
     private static boolean scared;
 
@@ -34,16 +35,19 @@ public final class LocalsStation extends BasicStation {
 
     @Override
     public List<StationButton> buttons() {
-        List<StationButton> out = new ArrayList<>(List.of(
+        List<StationButton> out = new ArrayList<>(java.util.Arrays.asList(
                 StationButton.asPlayer("garden_shed", "Garden Shed", "starts a run", "killclaude run trial locals terraces"),
                 StationButton.asPlayer("by_the_bucket", "By the Bucket", "starts a run", "killclaude run trial locals sandbox"),
                 StationButton.asPlayer("lost_and_warm", "Lost and Warm", "starts a run", "killclaude run trial locals cold_storage"),
                 StationButton.asPlayer("finest_findings", "Finest Findings", "starts a run", "killclaude run trial locals cache"),
+                // The Fine Print's, once its land is among the maps.
+                Levels.mainAreas().contains("fine_print") ? StationButton.asPlayer("footnote", "The Footnote", "starts a run", "killclaude run trial locals fine_print") : null,
                 StationButton.toggle("hide", "A fight", () -> scared ? "they hide" : "none near", player -> {
                     scared = !scared;
                     all(player.serverLevel()).forEach(l -> l.hide(scared));
                 }),
                 StationButton.action("glad", "Opus is free", "for a minute", player -> all(player.serverLevel()).forEach(LocalEntity::rejoice))));
+        out.removeIf(java.util.Objects::isNull);
         for (LocalShop shop : LocalShop.values()) {
             out.add(StationButton.action(shop.special.id, new ItemStack(ItemModule.item(shop.special)).getHoverName().getString(), "only sold here", player -> Hands.giveAll(player, List.of(new ItemStack(ItemModule.item(shop.special))))));
         }
@@ -62,7 +66,8 @@ public final class LocalsStation extends BasicStation {
                 case 0 -> Blocks.MOSS_BLOCK;
                 case 1 -> Blocks.SMOOTH_SANDSTONE;
                 case 2 -> Blocks.SNOW_BLOCK;
-                default -> Blocks.CUT_SANDSTONE;
+                case 3 -> Blocks.CUT_SANDSTONE;
+                default -> Blocks.STRIPPED_BIRCH_WOOD;
             }).defaultBlockState());
         }
     }

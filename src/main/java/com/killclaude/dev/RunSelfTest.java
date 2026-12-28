@@ -260,6 +260,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("hourglass")) eggTimer();
                     else if (BOSS.equals("toy_boat")) skipper();
                     else if (BOSS.endsWith("/castle_king")) castleKing();
+                    else if (GhostwriterRobot.knows(BOSS)) GhostwriterRobot.fight(BOSS);
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
                     else if (BOSS.equals("place/yacht")) DunesRobot.yacht();

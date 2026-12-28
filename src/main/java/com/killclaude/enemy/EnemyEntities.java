@@ -164,6 +164,12 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LOBBER, Tag.LAUNCHABLE).cost(2).perWave(4).own("cache")
             .says("Picks up what lies about, crates and lost Tokens, and throws it at whoever comes near. Hit, it drops it.").add();
 
+    /** The Fine Print's own. On the Cursor's model, in a pencil's yellow, until its own is drawn. */
+    public static final Enemy<OutlinerEntity> OUTLINER = Enemy.of("outliner", OutlinerEntity::new)
+            .size(0.7f, 1.9f, 1.5f).shadow(0.35f).health(OutlinerEntity.MAX_HP).speed(OutlinerEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(2).own("fine_print")
+            .says("A pencil that runs round you and draws a circle on the floor. Closed, everything inside pops up, its friends too. Step out, or hit it while it draws.").add();
+
     // ---- Met on layer 3 first
 
     /** One of them on the list, two in the fight: it brings its twin, and the cost is for both. */
@@ -329,6 +335,11 @@ public final class EnemyEntities {
     public static final Enemy<com.killclaude.enemy.boss.TallTaleEntity> TALL_TALE = Enemy.boss("tall_tale",
             com.killclaude.enemy.boss.TallTaleEntity::new, com.killclaude.enemy.boss.TallTaleEntity.HP_PER_ROUND)
             .size(1.3f, 1.8f, 1.4f).shadow(0f).add();
+
+    /** The Fine Print's final boss, on the Thermostat's model until it has its own. */
+    public static final Enemy<com.killclaude.enemy.boss.GhostwriterEntity> GHOSTWRITER = Enemy.boss("ghostwriter",
+            com.killclaude.enemy.boss.GhostwriterEntity::new, com.killclaude.enemy.boss.GhostwriterEntity.HP_PER_ROUND)
+            .size(4.0f, 6.0f, 4.8f).shadow(2.0f).standIn("thermostat").add();
 
     /** What The Tutorial throws about: its keys and its exclamation marks. */
     public static final DeferredHolder<EntityType<?>, EntityType<KeyCapEntity>> TUTORIAL_KEY = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_KEY.getPath(),

@@ -15,6 +15,7 @@ import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteLoot;
 import com.killclaude.run.RunManager;
+import com.killclaude.world.locals.Folk;
 import com.killclaude.world.locals.LocalEntity;
 import com.killclaude.world.locals.Locals;
 import java.util.List;
@@ -25,18 +26,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
-/** The locals (docs/LOCALS.md): all four peoples on their board, then each finished world in a run: its shop, and everybody who lives there. */
+/** The locals (docs/LOCALS.md): all the peoples on their board, then each finished world in a run: its shop, and everybody who lives there. */
 final class LocalScripts {
     private LocalScripts() {}
 
     static void locals(Map<String, PlacedButton> buttons) {
         Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("locals")).findFirst().orElseThrow();
-        for (int folk = 0; folk < 4; folk++) {
+        for (int folk = 0; folk < Folk.values().length; folk++) {
             BlockPos at = board.plot().at(3 + 7 * folk, 0, 0);
             view(folk == 0 ? 60 : 30, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 12, true);
             then(60, player -> check(nearest(player).talking(), "somebody on the board greets: \"" + nearest(player).says().getString() + "\""));
         }
-        BlockPos all = board.plot().at(14, 2, -3);
+        BlockPos all = board.plot().at(7 * Folk.values().length / 2, 2, -5);
         view(40, all.getX(), all.getY(), all.getZ(), 0, 18, true);
         press(buttons, "locals/hide", 50);
         view(1, all.getX(), all.getY(), all.getZ(), 0, 18, true);
@@ -45,10 +46,19 @@ final class LocalScripts {
         press(buttons, "locals/glad", 10);
         view(1, all.getX(), all.getY(), all.getZ(), 0, 18, true);
         then(50, player -> check(on(player).stream().allMatch(l -> l.mood() == LocalEntity.Mood.CHEERING), "they cheer"));
+        // KC_SELFTEST_LOCALS=board looks at the board only: every world after it is a run of some minutes.
+        if ("board".equals(System.getenv("KC_SELFTEST_LOCALS"))) return;
+        // And =<a shop> looks at that one's world only, after the board.
+        String only = System.getenv("KC_SELFTEST_LOCALS");
+        if (only != null && buttons.containsKey("locals/" + only)) {
+            world(buttons, only);
+            return;
+        }
         world(buttons, "garden_shed");
         world(buttons, "by_the_bucket");
         world(buttons, "lost_and_warm");
         world(buttons, "finest_findings");
+        if (buttons.containsKey("locals/footnote")) world(buttons, "footnote");
     }
 
     private static void world(Map<String, PlacedButton> buttons, String shop) {

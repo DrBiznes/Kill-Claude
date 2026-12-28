@@ -228,6 +228,26 @@ public final class ItemGameTests {
         });
     }
 
+    /** Regularization pays for every different item, itself among them, however many of each, and never more than its limit. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 80)
+    public static void regularizationCountsKinds(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-16, 94, -10));
+        s.give(Passive.REGULARIZATION, 1);
+        s.give(Passive.HEADROOM, 5);
+        s.give(Passive.CHECKSUM_RING, 1);
+        s.tick();
+        s.near(s.stat(Stat.DAMAGE), 1 + 3 * ItemTuning.REGULARIZATION_DAMAGE, "damage with three kinds");
+        s.give(Passive.REGULARIZATION, 1);
+        s.tick();
+        s.near(s.stat(Stat.DAMAGE), 1 + 2 * 3 * ItemTuning.REGULARIZATION_DAMAGE, "damage with two copies and three kinds");
+        s.give(Passive.REGULARIZATION, 6);
+        s.tick();
+        s.near(s.stat(Stat.DAMAGE), 1 + ItemTuning.REGULARIZATION_MOST, "damage at its limit");
+        s.check(Passive.REGULARIZATION.shopOnly(), "it is found outside The Footnote");
+        s.done();
+    }
+
     /** Air Gap is on only in the air, and Gradient Descent hurts on a real landing. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 80)

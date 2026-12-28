@@ -346,15 +346,43 @@ def lamp_glass(x, y):
     return WHITE if d < 3 else mix(WHITE, rgb("FFD873"), min(1, (d - 3) / 4.5) * (0.6 if int(d) % 2 else 1))
 
 
+def slab(name, whole, top, side):
+    """Half a block of something above, to walk from one height to the next."""
+    faces = {"bottom": tex(top), "top": tex(top), "side": tex(side)}
+    write(f"models/block/{name}", {"parent": "minecraft:block/slab", "textures": faces})
+    write(f"models/block/{name}_top", {"parent": "minecraft:block/slab_top", "textures": faces})
+    write(f"blockstates/{name}", {"variants": {"type=bottom": {"model": tex(name)}, "type=top": {"model": tex(f"{name}_top")}, "type=double": {"model": tex(whole)}}})
+    write(f"models/item/{name}", {"parent": tex(name)})
+
+
+INK_FRAMES = 16
+
+
+def ink():
+    """Ink on its way: near black, with a few lighter streaks that move down the picture and come round again."""
+    img = Image.new("RGBA", (16, 16 * INK_FRAMES))
+    dark, blue, light = rgb("20224A"), rgb("2F3470"), rgb("5A66B4")
+    for f, y, x in product(range(INK_FRAMES), range(16), range(16)):
+        v = (y - f) % 16
+        wave = math.sin((v + 2.2 * math.sin(x / 16 * math.tau)) / 16 * math.tau * 2)
+        img.putpixel((x, f * 16 + y), light if wave > 0.93 and noise(x, v, 9) < 0.8 else blue if wave > 0.35 else dark)
+    img.save(TEXTURES / "ink.png")
+    (TEXTURES / "ink.png.mcmeta").write_text(json.dumps({"animation": {"frametime": 4}}, separators=(",", ":")) + "\n")
+    cube("ink")
+
+
 def main():
     draw("paper_page", page)
     cube("paper_page")
+    slab("paper_page_slab", "paper_page", "paper_page", "paper_page")
     draw("paper_print", printed)
     cube("paper_print", top="paper_print", bottom="paper_page", side="paper_page")
 
     draw("card_brown", card_top)
     draw("card_brown_side", card_side)
     cube("card_brown", top="card_brown", bottom="card_brown", side="card_brown_side")
+    slab("card_brown_slab", "card_brown", "card_brown", "card_brown_side")
+    ink()
     draw("card_pale", card_pale)
     cube("card_pale")
     draw("book_cloth", cloth)

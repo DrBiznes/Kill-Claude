@@ -141,6 +141,7 @@ No two worlds share one, or a fog mod can't tell them apart.
 | The Cookie Jar | `mushroom_fields` | |
 | Cold Storage | `ice_spikes` | Open water freezes, see below |
 | The Cache | `warm_ocean` | The clearest water |
+| The Fine Print | `birch_forest` | Our own evening sky, no rain |
 | The Server Farm | `sunflower_plains` | |
 | The Gallery | `flower_forest` | |
 | The finale: the road, the ruined hub | `windswept_hills`, as the hub before the win | |

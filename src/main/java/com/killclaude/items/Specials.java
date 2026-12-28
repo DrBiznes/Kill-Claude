@@ -9,7 +9,7 @@ import com.killclaude.run.RunManager;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * The four items of the worlds' own shops (docs/LOCALS.md §4), and Swap Space. What each is worth depends on something outside of itself: branches,
+ * The five items of the worlds' own shops (docs/LOCALS.md §4), and Swap Space. What each is worth depends on something outside of itself: branches,
  * the biggest stack, hearts, Tokens, how many different items. So it is worked out twice a second and not only when the pack changes.
  */
 final class Specials {
@@ -34,11 +34,12 @@ final class Specials {
             case FROZEN_WEIGHTS -> ItemTuning.FROZEN_DAMAGE * player.getMaxHealth() / 2;
             case SWAP_SPACE -> ItemTuning.SWAP_DAMAGE * different(player);
             case TOKEN_LIMIT -> limitCrit(player, 1);
+            case REGULARIZATION -> ItemTuning.REGULARIZATION_DAMAGE * different(player);
             default -> throw new IllegalArgumentException(passive.id);
         };
         if (worth <= 0) sheet.removeModifiers(passive.source);
         else if (passive == Passive.TOKEN_LIMIT) sheet.setModifier(passive.source, Stat.CRIT_CHANCE, Op.ADD, Math.min(ItemTuning.LIMIT_MOST, worth));
-        else sheet.setModifier(passive.source, Stat.DAMAGE, Op.ADD, worth);
+        else sheet.setModifier(passive.source, Stat.DAMAGE, Op.ADD, passive == Passive.REGULARIZATION ? Math.min(ItemTuning.REGULARIZATION_MOST, worth) : worth);
     }
 
     /** The crit chance their purse gives with {@code n} full copies of the Token Limit. */
@@ -51,7 +52,7 @@ final class Specials {
         return run == null ? 0 : run.branchesDone();
     }
 
-    /** How many different passives, itself among them. */
+    /** How many different passives and accessories, itself among them. */
     private static int different(ServerPlayer player) {
         int n = 0;
         for (Passive passive : Passive.values()) if (player.getInventory().countItem(ItemModule.item(passive)) > 0) n++;

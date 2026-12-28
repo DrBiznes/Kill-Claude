@@ -3,6 +3,7 @@ package com.killclaude.client;
 import com.killclaude.KcIds;
 import com.killclaude.ending.boss.LastTown;
 import com.killclaude.ending.road.LongWay;
+import com.killclaude.rooms.content.fine_print.FinePrint;
 import com.killclaude.rooms.content.sandbox.Sandbox;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -29,6 +30,8 @@ public final class WorldTimes {
     private static final List<Own> OWN = List.of(
             // Blazing noon under a deep blue (docs/layers/sandbox/README.md §1).
             new Own(Sandbox.ORIGIN, AROUND, 0, new Vec3(0.62, 0.8, 1)),
+            // A lamp from one side and long shadows: early evening in a room (docs/layers/fine_print/README.md §1).
+            new Own(FinePrint.ORIGIN, AROUND, 0.19f, new Vec3(1, 0.93, 0.88)),
             // The last hour of light, all the way home (docs/FINALE.md §1).
             new Own(LongWay.ORIGIN.north(470), 530, 0.23f, new Vec3(1, 0.93, 0.95)),
             new Own(LastTown.ORIGIN, AROUND, 0.23f, new Vec3(1, 0.93, 0.95)));
