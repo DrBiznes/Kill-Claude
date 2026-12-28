@@ -1024,10 +1024,6 @@ public final class HubSelfTest {
         Minecraft.getInstance().stop();
     }
 
-    private static boolean has(String key) {
-        return Minecraft.getInstance().screen.children().stream().anyMatch(widget -> widget instanceof AbstractButton button && button.getMessage().getContents() instanceof TranslatableContents t && t.getKey().equals(key));
-    }
-
     private static void press(String key) {
         for (GuiEventListener widget : Minecraft.getInstance().screen.children()) {
             if (widget instanceof AbstractButton button && button.getMessage().getContents() instanceof TranslatableContents t && t.getKey().equals(key)) {

@@ -5,13 +5,20 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 
 ## 0.2.0, 2026-12-28
 
+**New in its second build, 0.2.0-b2** (the first one is `7f25afa2`)
+- **Achievements of our own:** each locked item and weapon is one, with a name, a toast and a line in the chat. The pause menu has a room with the whole list. Minecraft's own no longer show.
+- **Modifiers:** rules for a whole run that the host switches on at the gate, in the sockets of the start screen. The first is **Greed:** a bought chest opens once, for whoever pays first, and is
+  empty for everyone else. Supply chests and the big chest still open for all.
+- **Every boss has its own intro:** a short film of the place, the boss getting up, and its name. Jump skips it, and nothing hurts you while it plays.
+- A real sandstorm comes over The Sandbox now and then, and pieces of every layer hang on the horizon of the way home and the last fight.
+- The playground has two storybook branches to try, on the page FINE PRINT BRANCHES: **The Paper Dragon** and **The Magic Lantern**, which you play from the side.
+
 **The worlds**
 - The Terraces has a second building for the tower spot: **The Clock Tower**, with a boss of its own, The Grandfather. A run has either it or the Drop Tower.
 - The Terraces and The Sandbox each have another second building: **The Playhouse** with The Prompter, and **The Buried Pyramid** with The Sphinx.
 - The branches of The Cache look like the inside of the Nautilus, and The Snow Globe stands in a giant curio shop.
 - Torpedo tubes in The Cache: walk into the back of one and ride a torpedo across the cavern. Sneak to jump off early.
 - The hub's mail tubes have real stations with a map to pick where you go, and a mailman Claude who rides them.
-- In The Sandbox the wind now and then becomes a real sandstorm. Round the way home and the last fight float pieces of all the worlds you went through.
 
 - In The Sandbox a sand yacht waits behind the castle. It sails faster than before, and at full sail it tears crates with loot out of the dunes.
 - **Cold Storage is a new place:** a snowed-in harbor town with a whaler, warehouses and a church, and a mountain with a lighthouse on it.
