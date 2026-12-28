@@ -28,7 +28,7 @@ something, updates it in the same pull request.
 1. **The chests once more:** built: their lighting, larger, a shaft of light, an unlock moment, other spots each run and more with luck. The new models in Minecraft's own style are built too, with a tank for the medical one (CHESTS §5).
 2. **Less floating text:** built, waits for a playtest (ROOM_KIT §4c).
 
-**The second sound pass is in [PR 183](https://github.com/DrBiznes/Kill-Claude/pull/183), not merged yet:** music for all layers, bosses and the ending, waterfalls, streams and each world's air, and enemy voices ([SOUND.md](SOUND.md) §3a, §4a). It waits for james to listen on the playground boards MUSIC and WATER AND AIR (§5).
+**The second sound pass is in [PR 183](https://github.com/DrBiznes/Kill-Claude/pull/183), merged:** music for all layers, bosses and the ending, waterfalls, streams and each world's air, and enemy voices ([SOUND.md](SOUND.md) §3a, §4a). It waits for james to listen on the playground boards MUSIC and WATER AND AIR (§5).
 Next in line: old direct sound calls moved to names of ours (S4), then the director's moments (S5).
 
 **The Sandbox is cut to what a playable run needs.** Left out for now, to be added later: nothing reported yet.
