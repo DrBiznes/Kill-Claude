@@ -12,6 +12,10 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - Torpedo tubes in The Cache: walk into the back of one and ride a torpedo across the cavern. Sneak to jump off early.
 
 - In The Sandbox a sand yacht waits behind the castle. It sails faster than before, and at full sail it tears crates with loot out of the dunes.
+- **Cold Storage is a new place:** a snowed-in harbor town with a whaler, warehouses and a church, and a mountain with a lighthouse on it.
+  - A new branch, **The Lighthouse**. Catch rolling barrels to get the hoist going, and ride a sled down 600 blocks of ice: over the harbor, round the mountain and through it.
+  - Two new branches behind the doors, sled courses in empty space: **Slippery Slope**, down a giant snowman, and **Gradient Descent**, which ends in ten pins. The Rink and Thaw rest for now.
+  - The sled on a rope is gone.
 - The Cache is closer to 20,000 Leagues Under the Sea: the elevator is a riveted submarine that rides on down past wrecks and a squid to a lost city, and an iron whale lies on
   the west sand to walk into. Both hold a loot chest.
 - Every world has its own sky, horizon and weather: a sea of clouds and showers over The Terraces, a giant garden round The Sandbox, snowstorms and northern lights in Cold Storage,

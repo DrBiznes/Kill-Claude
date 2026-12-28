@@ -28,7 +28,9 @@ asleep on the fence. Its tail swings. Where the canyon runs out you see earth. *
 ships. Up to about 150 from the middle the air stays clear enough for the big landmarks. Whoever goes further is in the storm. **Weather:** it always snows a little, with gusts. Seldom, a soft flash inside the storm (off with
 Minecraft's *Hide Lightning Flashes*). Overhead the clouds have gaps, with stars and the aurora.
 
-The lighthouse's beam is built and waits for the lighthouse: put its lamp into `ColdScene.LAMP`.
+The lighthouse on the mountain throws a beam round (`ColdScene.LAMP` is its lamp).
+
+**Its two sled courses** (`VoidScene`) have nothing round them: stars on every side, below as well, and the aurora.
 
 ## 5. The Cache, and the rest
 
