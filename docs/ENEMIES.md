@@ -274,7 +274,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `castle_king.py`, `egg_timer.py`, `skipper.py`, `brain_freeze.py`, `jack.py` | The Sandbox's five bosses (BOSSES §27 to §39) |
 | `cold_crew.py` | Drift, Cold Start, Evictor |
 | `art/items/golden_things.py` | The five golden things of Finders Keepers. Item models, so not through Blockbench: the script writes the finished files |
-| `art/items/melee_models.py` | The Blade and Reply All, item models too. The style every later melee weapon follows: [m1b/arsenal.md](m1b/arsenal.md) §3a |
+| `art/items/melee_models.py` | The Blade and Reply All, and stand-ins for the weapons of arsenal §4c, item models too. The style every later melee weapon follows: [m1b/arsenal.md](m1b/arsenal.md) §3a |
 | `townsfolk.py` | The four locals: cottager, ninepin, flurry, bottling (LOCALS §5) |
 | `boss_kit.py` | Nothing by itself: surfaces, faces and animations written as poses, for the bosses and the cold crew above and whatever comes next. It writes the geometry and animations too |
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
@@ -351,6 +351,10 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 13. Layer 3's final bosses, the Thermostat and the Collector with its arm (BOSSES §41 and §43): done.
 14. The four locals of the layers (LOCALS §5): done.
 15. The six branch bosses of Cold Storage and The Cache: done. If a branch is reworked, its thread says here what its boss needs.
+16. **The melee weapons with chains** ([m1b/arsenal.md](m1b/arsenal.md) §4c, style §3a). Stand-ins are in the game, each an item model at `models/item/<id>.json`; keep the file name, the place of the grip and the direction of the edge. No animation: the code swings them.
+    - **Pointer** (`pointer`): a spear of about 2.9 blocks. The head is the mouse pointer, cream with a dark outline and an edge of teal light, its notch where the pole goes in. Leather in the middle, a clay foot.
+    - **Tab and Shift** (`tab_shift`, and a new `shift` for the left hand; tell the weapons thread when it is there): two curved swords of 1.6 blocks. The guard is a key of a keyboard, a wide one with Tab's arrows and a wider one with Shift's. The blades curve back like a shamshir.
+    - **Legacy Code** (`legacy_code`): a slab of old stone, 2.8 blocks long and 0.7 wide, chipped at the top, moss low down, lines of code cut into both sides that still glow. It should look far too heavy.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

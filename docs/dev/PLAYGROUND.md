@@ -369,6 +369,8 @@ crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS
 
 **Reply All only.** `KC_SELFTEST_ONLY='reply_all'` swings it in front of five Spinners that shoot, out of its own reach, and checks that they are hurt. 20 seconds.
 
+**Melee chains only.** `KC_SELFTEST_ONLY='chains'` holds each weapon of `combat/melee` on six Spinners, then its special, from your eyes and from the front, and logs how far it carried its holder. About 50 seconds.
+
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS board, checks the results and rides the
 Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
 at speed and takes five screenshots a second, for looking at the marks and the model.
