@@ -70,6 +70,7 @@ public final class FrontierWalk {
             work = null;
             stands = false;
             Derby.forget();
+            FewShot.forget();
         });
     }
 
@@ -139,6 +140,7 @@ public final class FrontierWalk {
             return true;
         });
         if (level != null) Derby.tick(level, here);
+        if (level != null) FewShot.tick(level, here);
     }
 
     /** A slice of the land each tick, so that the game does not stand still for it. */

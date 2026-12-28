@@ -25,6 +25,8 @@ public final class FrontierModule {
 
     public static final DeferredItem<RanchCarrotItem> CARROT = ITEMS.register("ranch_carrot", () -> new RanchCarrotItem(new Item.Properties().stacksTo(RanchCarrotItem.MOST)));
 
+    public static final DeferredItem<PeaShooterItem> PEA_SHOOTER = ITEMS.register("pea_shooter", () -> new PeaShooterItem(new Item.Properties().durability(PeaShooterItem.LOADS)));
+
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);

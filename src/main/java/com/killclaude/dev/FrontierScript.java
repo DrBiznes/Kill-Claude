@@ -9,6 +9,8 @@ import com.killclaude.KillClaude;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.rooms.content.frontier.Course;
 import com.killclaude.rooms.content.frontier.Derby;
+import com.killclaude.rooms.content.frontier.FewShot;
+import com.killclaude.rooms.content.frontier.FrontierModule;
 import com.killclaude.rooms.content.frontier.Frontier;
 import com.killclaude.rooms.content.frontier.FrontierHorse;
 import com.killclaude.rooms.content.frontier.FrontierWalk;
@@ -92,6 +94,35 @@ final class FrontierScript {
         then(20, p -> {});
     }
 
+    /** Few-Shot: each round shot by aiming at whatever is worth most, with the real gun in a real hand. */
+    static void gallery(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "gallery");
+        for (int round = 1; round <= 3; round++) {
+            int which = round;
+            then(30, p -> FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server)));
+            then(10, p -> check("round " + which + " counts down, gun in hand", FewShot.phase() == FewShot.Phase.COUNT && p.getMainHandItem().is(FrontierModule.PEA_SHOOTER.get()), FewShot.phase() + ", holding " + p.getMainHandItem()));
+            boolean[] over = new boolean[1];
+            for (int tick = 0; tick < 20 * 112; tick += 4) {
+                int now = tick;
+                then(4, p -> {
+                    if (over[0]) return;
+                    if (FewShot.phase() == FewShot.Phase.OVER || FewShot.phase() == FewShot.Phase.IDLE) {
+                        over[0] = true;
+                        PlaygroundSelfTest.walk = "";
+                        check("round " + which + " was shot and something was hit", FewShot.score(p) > 0, FewShot.score(p) + " points, mark " + FewShot.mark());
+                        KillClaude.LOGGER.info("[selftest] round {}: {} points against {}, {}", which, FewShot.score(p), FewShot.mark(), FewShot.lastPassed() ? "passed" : "missed");
+                        return;
+                    }
+                    Vec3 to = FewShot.best(p.getEyePosition());
+                    if (to != null) p.connection.send(new ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor.EYES, to.x, to.y, to.z));
+                    // Look for two beats, shoot on the third.
+                    PlaygroundSelfTest.walk = to != null && now % 12 == 8 ? "k" : "";
+                });
+            }
+            then(100, p -> PlaygroundSelfTest.walk = "");
+        }
+    }
+
     static void heat(Map<String, PlacedButton> buttons, int heat) {
         arrive(buttons, "ranch");
         race(heat);
@@ -103,6 +134,7 @@ final class FrontierScript {
         then(10, p -> check("heat " + heat + " counts down", Derby.phase() == Derby.Phase.COUNT && p.getVehicle() instanceof FrontierHorse, Derby.phase() + ", riding " + p.getVehicle()));
         int most = 20 * 150;
         boolean[] over = new boolean[1];
+        double[] was = new double[2];
         for (int tick = 0; tick < most; tick += 2) {
             int now = tick;
             then(2, p -> {
@@ -127,6 +159,12 @@ final class FrontierScript {
                         jump = fence[2] == 1 ? Math.abs(there[1] - fence[1] - 0.5) < 0.6 && Math.abs(there[0] - fence[0]) < 7 : Math.abs(there[0] - fence[0] - 0.5) < 0.6 && Math.abs(there[1] - fence[1]) < 7;
                     }
                 }
+                // Stopped at one all the same: a jump from standing, held for half a second and let go.
+                if (now % 10 == 0) {
+                    was[1] = along - was[0];
+                    was[0] = along;
+                }
+                if (!jump && was[1] < 1 && Derby.phase() == Derby.Phase.RUN) jump = now % 20 < 12;
                 PlaygroundSelfTest.walk = Derby.phase() == Derby.Phase.RUN ? "wg" + (jump ? "j" : "") + (now % 60 < 4 ? "r" : "") : "";
                 if (now % 100 == 0) KillClaude.LOGGER.info("[selftest] heat {}: {} of {} blocks, Odds-On {}, at {}", heat, Math.round(along), Math.round(course.length()), Math.round(Derby.rivalAlong()), at(p));
             });

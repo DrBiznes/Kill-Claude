@@ -100,4 +100,32 @@ public final class FrontierGameTests {
         }
         helper.succeed();
     }
+
+    /**
+     * Few-Shot's three marks can be reached by somebody who hits what they aim at: thirty shots at whatever is worth most,
+     * one every eight ticks. And hitting one of the townsfolk costs a hundred.
+     */
+    @GameTest(template = "empty", batch = "frontier")
+    public static void everyMarkCanBeShot(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+        List<String> wrong = new ArrayList<>();
+        for (int round = 1; round <= 3; round++) {
+            FewShot.forget();
+            FewShot.start(helper.getLevel(), round, List.of(player), false);
+            for (int tick = 0; tick < 20 * 120 && FewShot.phase() != FewShot.Phase.OVER; tick++) {
+                FewShot.tick(helper.getLevel(), List.of(player));
+                net.minecraft.world.phys.Vec3 from = FrontierWalk.world(Gallery.COUNTER - 1.5, Frontier.FLOOR + 2.6, 88.5);
+                net.minecraft.world.phys.Vec3 to = FewShot.best(from);
+                if (to == null || tick % 8 != 0 || FewShot.phase() != FewShot.Phase.ROUND) continue;
+                FewShot.shot(helper.getLevel(), player, from, to.subtract(from).normalize());
+            }
+            KillClaude.LOGGER.info("[frontier] round {}: a sure shot makes {} against a mark of {}, with {} shots left", round, FewShot.score(player), FewShot.mark(), FewShot.shotsLeft(player));
+            if (FewShot.phase() != FewShot.Phase.OVER) wrong.add("round " + round + " never ended");
+            else if (!FewShot.lastPassed()) wrong.add("round " + round + ": a sure shot made " + FewShot.score(player) + " of " + FewShot.mark());
+        }
+        FewShot.forget();
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.assertTrue(FewShot.times(2) == 1 && FewShot.times(3) == 2 && FewShot.times(6) == 3 && FewShot.times(10) == 4, "the streak's steps");
+        helper.succeed();
+    }
 }

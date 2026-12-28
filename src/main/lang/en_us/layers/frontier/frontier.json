@@ -22,5 +22,18 @@
   "killclaude.frontier.derby.won_by": "%s was home first, in %s",
   "killclaude.frontier.derby.lost": "Odds-On wins",
   "killclaude.frontier.derby.again": "Run it again. He is %s%% slower now.",
-  "killclaude.frontier.derby.not_home": "not home"
+  "killclaude.frontier.derby.not_home": "not home",
+  "item.killclaude.pea_shooter": "Pea Shooter",
+  "item.killclaude.pea_shooter.desc": "A .22 for the gallery. Six in it. It hurts nobody.",
+  "killclaude.frontier.few_shot.round.1": "Cans and ducks. Beat %s",
+  "killclaude.frontier.few_shot.round.2": "The painted street. Beat %s",
+  "killclaude.frontier.few_shot.round.3": "The Barker. Beat %s",
+  "killclaude.frontier.few_shot.hud": "%s of %s · x%s next · %s shots",
+  "killclaude.frontier.few_shot.board": "Round %s · beat %s · %s",
+  "killclaude.frontier.few_shot.shots": "  %s shots left",
+  "killclaude.frontier.few_shot.passed": "Round passed",
+  "killclaude.frontier.few_shot.missed": "Not this time",
+  "killclaude.frontier.few_shot.won_by": "%s shot %s",
+  "killclaude.frontier.few_shot.again": "Shoot it again. The mark is %s now.",
+  "killclaude.frontier.few_shot.line": "%s: %s points, %s hits from %s shots"
 }
