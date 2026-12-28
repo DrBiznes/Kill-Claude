@@ -76,6 +76,8 @@ public final class KillClaude {
         com.killclaude.dev.GameTestLog.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.dev.RoomShots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        com.killclaude.rooms.content.cache.CacheModule.init();
+        com.killclaude.rooms.content.branches.finders_keepers.TreasureHeist.init();
         LOGGER.info("Kill Claude loaded");
     }
 }

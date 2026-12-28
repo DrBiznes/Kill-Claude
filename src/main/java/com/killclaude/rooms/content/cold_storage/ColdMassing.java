@@ -47,12 +47,14 @@ final class ColdMassing {
 
     /**
      * Red-and-black icebreaker broadside to the entry at x -44..44, z -74..-46, bow west, stern east
-     * with Grok's flat gray stern patch, tilted ~7 degrees, sitting in a shallow broken black-water lead.
+     * with Grok's flat gray stern patch, tilted ~11.5 degrees in roll (~5 blocks vertical drop across
+     * the beam, starboard/north high and port/south low) with a gentle bow-up pitch, sitting in a
+     * shallow broken black-water lead.
      */
     private static void icebreaker(Sculpt s) {
         double cx = 0.0, cy = ColdStorage.LAKE, cz = -60.0;
 
-        // 1. Broken black water collar (only 2 blocks deep over solid BLACK_CONCRETE bed at y=58).
+        // 1. Broken black water collar (only 2 blocks deep over solid BLACK_CONCRETE bed at y=57..58).
         for (int x = -51; x <= 51; x++) {
             for (int z = -80; z <= -40; z++) {
                 double hb = shipHalfBeam(x - cx);
@@ -75,14 +77,14 @@ final class ColdMassing {
         }
 
         // 2. Tilted hull, spruce deck, warmly lit tiered superstructure, red/black funnel, yellow mast & crane.
-        double pitch = Math.toRadians(6.0); // bow (west, -x) pitched up
-        double roll = Math.toRadians(4.0);  // port (south, +z) rolled slightly down so deck reads from entry
+        double pitch = Math.toRadians(3.5); // gentle bow-up (west, -x) pitch
+        double roll = Math.toRadians(11.5); // starboard/north high, port/south low (~5-block drop across 25-block beam)
         double cp = Math.cos(pitch), sp = Math.sin(pitch);
         double cr = Math.cos(roll), sr = Math.sin(roll);
 
-        for (int x = -48; x <= 48; x++) {
-            for (int z = -78; z <= -42; z++) {
-                for (int y = ColdStorage.LAKE - 2; y <= ColdStorage.LAKE + 46; y++) {
+        for (int x = -50; x <= 50; x++) {
+            for (int z = -80; z <= -40; z++) {
+                for (int y = ColdStorage.LAKE - 1; y <= ColdStorage.LAKE + 48; y++) {
                     double dx = x + 0.5 - cx;
                     double dy = y + 0.5 - cy;
                     double dz = z + 0.5 - cz;
@@ -114,10 +116,10 @@ final class ColdMassing {
     }
 
     private static BlockState shipBlock(int wx, int wy, int wz, double lx, double ly, double lz, Sculpt s) {
-        // Hull: ly in [-4, 12]
-        if (ly >= -4.0 && ly <= 12.2 && lx >= -43.5 && lx <= 43.5) {
+        // Hull: ly in [-7, 12.2] so the raised starboard/bow keel stays solidly submerged in the water collar
+        if (ly >= -7.0 && ly <= 12.2 && lx >= -43.5 && lx <= 43.5) {
             double hb = shipHalfBeam(lx);
-            double flare = ly < 4.0 ? 0.70 + 0.30 * Math.max(0.0, (ly + 4.0) / 8.0) : 1.0;
+            double flare = ly < 4.0 ? 0.65 + 0.35 * Math.max(0.0, (ly + 7.0) / 11.0) : 1.0;
             double beam = hb * flare;
             double az = Math.abs(lz);
             if (az <= beam) {
@@ -273,67 +275,190 @@ final class ColdMassing {
     }
 
     /**
-     * The Ice Hotel stand-in at {@code tall_spot} (-100, 66, -34):
-     * 4 storeys (~44 blocks high) of packed ice and snow cornices, warm lit windows on every floor,
-     * grand east entrance with red carpet and red-and-white awning facing approach (-75, 67, -34).
+     * The Ice Hotel stand-in at {@code tall_spot} (-100, 66, -34), radius 24, approach (-75, 67, -34):
+     * wider grand lobby base with a columned red-carpeted east portico, stepped upper floors with snowy
+     * wrap-around balconies, steep pitched mansard roof with glowing dormers, and a tall slender SE
+     * corner clock/bell tower with a glowing belfry and snowy spire peaking at y=128.
      */
     private static void iceHotel(Sculpt s) {
         Plot p = ColdStorage.plot("tall_spot");
-        int cx = p.x(), cy = p.y(), cz = p.z();
-        int x0 = cx - 15, x1 = cx + 15; // -115..-85 (approach is at -75, 10 blocks clear)
-        int z0 = cz - 14, z1 = cz + 14; // -48..-20
-        int topY = cy + 56;             // 122 (~56-60 high per §4b)
+        int cx = p.x(), cy = p.y(), cz = p.z(); // (-100, 66, -34)
 
-        // Main 4-storey packed-ice body
-        s.box(x0, cy + 1, z0, x1, topY - 4, z1, Blocks.PACKED_ICE);
-        s.clear(x0 + 2, cy + 1, z0 + 2, x1 - 2, topY - 6, z1 - 2);
+        // Floor 1: grand lobby base (29x33: x -115..-87, z -50..-18, y = cy+1..cy+11)
+        int x10 = cx - 15, x11 = cx + 13;
+        int z10 = cz - 16, z11 = cz + 16;
+        hotelTier(s, x10, x11, z10, z11, cy + 1, cy + 11, true, cz, true);
 
-        // Blue-ice corner pilasters & snow-block floor cornices every 13 blocks
+        // Floor 2 & 3: recessed main tiers (23x27: x -112..-90, z -47..-21)
+        int x20 = x10 + 3, x21 = x11 - 3;
+        int z20 = z10 + 3, z21 = z11 - 3;
+        hotelTier(s, x20, x21, z20, z21, cy + 12, cy + 21, false, cz, false);
+        hotelTier(s, x20, x21, z20, z21, cy + 22, cy + 31, false, cz, true);
+
+        // Floor 4: recessed penthouse tier (17x21: x -109..-93, z -44..-24, y = cy+32..cy+39)
+        int x40 = x20 + 3, x41 = x21 - 3;
+        int z40 = z20 + 3, z41 = z21 - 3;
+        hotelTier(s, x40, x41, z40, z41, cy + 32, cy + 39, false, cz, false);
+
+        // Steep pitched/stepped snowy mansard roof (y = cy+40..cy+47 -> 106..113) + brick-red ridge crest
+        for (int step = 0; step <= 7; step++) {
+            int rx = step;
+            int rz = step / 2;
+            s.box(x40 - 1 + rx, cy + 40 + step, z40 - 1 + rz, x41 + 1 - rx, cy + 40 + step, z41 + 1 - rz,
+                    step == 0 ? Blocks.BLUE_ICE : Blocks.SNOW_BLOCK);
+        }
+        s.box(cx - 2, cy + 48, cz - 7, cx, cy + 48, cz + 7, Blocks.RED_TERRACOTTA);
+        s.box(cx - 1, cy + 49, cz - 7, cx - 1, cy + 49, cz + 7, Blocks.SNOW_BLOCK);
+
+        // Glowing gabled dormer windows projecting from the mansard roof slopes
+        for (int dz : new int[] {cz - 5, cz, cz + 5}) {
+            // East slope dormers
+            s.box(x41 - 2, cy + 40, dz - 2, x41 + 1, cy + 44, dz + 2, Blocks.SNOW_BLOCK);
+            s.box(x41 + 1, cy + 41, dz - 1, x41 + 1, cy + 43, dz + 1, Blocks.OCHRE_FROGLIGHT);
+            s.box(x41 - 1, cy + 45, dz - 1, x41 + 1, cy + 45, dz + 1, Blocks.SNOW_BLOCK);
+            // West slope dormers
+            s.box(x40 - 1, cy + 40, dz - 2, x40 + 2, cy + 44, dz + 2, Blocks.SNOW_BLOCK);
+            s.box(x40 - 1, cy + 41, dz - 1, x40 - 1, cy + 43, dz + 1, Blocks.OCHRE_FROGLIGHT);
+            s.box(x40 - 1, cy + 45, dz - 1, x40 + 1, cy + 45, dz + 1, Blocks.SNOW_BLOCK);
+        }
+        for (int dx : new int[] {cx - 5, cx - 1}) {
+            // South slope dormers (clear of SE tower)
+            s.box(dx - 2, cy + 40, z41 - 2, dx + 2, cy + 44, z41 + 1, Blocks.SNOW_BLOCK);
+            s.box(dx - 1, cy + 41, z41 + 1, dx + 1, cy + 43, z41 + 1, Blocks.OCHRE_FROGLIGHT);
+            s.box(dx - 1, cy + 45, z41 - 1, dx + 1, cy + 45, z41 + 1, Blocks.SNOW_BLOCK);
+        }
+        // Brick-red chimney on the NW roof slope
+        s.box(cx - 6, cy + 44, cz - 7, cx - 5, cy + 52, cz - 6, Blocks.RED_TERRACOTTA);
+        s.box(cx - 6, cy + 53, cz - 7, cx - 5, cy + 53, cz - 6, Blocks.SNOW_BLOCK);
+
+        // Tall slender SE corner clock/bell tower: centered at (cx+9, cz+12) = (-91, -22), 9x9 shaft
+        int tx = cx + 9, tz = cz + 12;
+        s.box(tx - 4, cy + 1, tz - 4, tx + 4, cy + 48, tz + 4, Blocks.PACKED_ICE);
+        s.clear(tx - 2, cy + 2, tz - 2, tx + 2, cy + 47, tz + 2);
+        for (int sx : new int[] {tx - 4, tx + 4}) {
+            for (int sz : new int[] {tz - 4, tz + 4}) {
+                s.box(sx, cy + 1, sz, sx, cy + 48, sz, Blocks.BLUE_ICE);
+            }
+        }
+        for (int sy : new int[] {cy + 11, cy + 21, cy + 31, cy + 40}) {
+            s.box(tx - 4, sy, tz - 4, tx + 4, sy, tz + 4, Blocks.SNOW_BLOCK);
+            s.clear(tx - 2, sy, tz - 2, tx + 2, sy, tz + 2);
+        }
+        // Tall narrow glowing slit windows on each tier of the tower shaft
+        int[][] towerSlits = {{cy + 3, cy + 8}, {cy + 14, cy + 19}, {cy + 24, cy + 29}, {cy + 34, cy + 38}, {cy + 42, cy + 46}};
+        for (int[] band : towerSlits) {
+            s.box(tx, band[0], tz + 4, tx, band[1], tz + 4, Blocks.OCHRE_FROGLIGHT);
+            s.box(tx, band[0], tz - 4, tx, band[1], tz - 4, Blocks.OCHRE_FROGLIGHT);
+            s.box(tx + 4, band[0], tz, tx + 4, band[1], tz, Blocks.OCHRE_FROGLIGHT);
+            s.box(tx - 4, band[0], tz, tx - 4, band[1], tz, Blocks.OCHRE_FROGLIGHT);
+        }
+        // Belfry cornice & glowing clock/lantern belfry (y = cy+48..cy+55 -> 114..121)
+        s.box(tx - 5, cy + 48, tz - 5, tx + 5, cy + 48, tz + 5, Blocks.SNOW_BLOCK);
+        s.box(tx - 4, cy + 49, tz - 4, tx + 4, cy + 54, tz + 4, Blocks.PACKED_ICE);
+        for (int sx : new int[] {tx - 4, tx + 4}) {
+            for (int sz : new int[] {tz - 4, tz + 4}) {
+                s.box(sx, cy + 49, sz, sx, cy + 54, sz, Blocks.BLUE_ICE);
+            }
+        }
+        // Four warm glowing clock faces with dark deepslate clock hands
+        s.box(tx - 2, cy + 50, tz + 4, tx + 2, cy + 53, tz + 4, Blocks.OCHRE_FROGLIGHT);
+        s.box(tx - 2, cy + 50, tz - 4, tx + 2, cy + 53, tz - 4, Blocks.OCHRE_FROGLIGHT);
+        s.box(tx + 4, cy + 50, tz - 2, tx + 4, cy + 53, tz + 2, Blocks.OCHRE_FROGLIGHT);
+        s.box(tx - 4, cy + 50, tz - 2, tx - 4, cy + 53, tz + 2, Blocks.OCHRE_FROGLIGHT);
+        for (int[] face : new int[][] {{tx, tz + 4}, {tx, tz - 4}, {tx + 4, tz}, {tx - 4, tz}}) {
+            s.set(face[0], cy + 51, face[1], Blocks.DEEPSLATE_TILES);
+            s.set(face[0], cy + 52, face[1], Blocks.DEEPSLATE_TILES);
+        }
+        // Belfry eave with brick-red trim & pointed snowy spire peaking at y = cy+62 (128)
+        s.box(tx - 5, cy + 55, tz - 5, tx + 5, cy + 55, tz + 5, Blocks.RED_TERRACOTTA);
+        s.box(tx - 4, cy + 56, tz - 4, tx + 4, cy + 56, tz + 4, Blocks.SNOW_BLOCK);
+        s.box(tx - 3, cy + 57, tz - 3, tx + 3, cy + 57, tz + 3, Blocks.PACKED_ICE);
+        s.box(tx - 3, cy + 58, tz - 3, tx + 3, cy + 58, tz + 3, Blocks.SNOW_BLOCK);
+        s.box(tx - 2, cy + 59, tz - 2, tx + 2, cy + 59, tz + 2, Blocks.SNOW_BLOCK);
+        s.box(tx - 1, cy + 60, tz - 1, tx + 1, cy + 60, tz + 1, Blocks.SNOW_BLOCK);
+        s.box(tx - 1, cy + 61, tz - 1, tx + 1, cy + 61, tz + 1, Blocks.GOLD_BLOCK);
+        s.set(tx, cy + 62, tz, Blocks.OCHRE_FROGLIGHT);
+
+        // Prominent arched/columned red-carpeted east entrance portico (x = -86..-80; approach x=-75 is 5 blocks clear)
+        s.box(x11 - 1, cy, cz - 7, x11 + 8, cy, cz + 7, Blocks.SMOOTH_QUARTZ);
+        s.box(x11 - 2, cy, cz - 2, x11 + 9, cy, cz + 2, Blocks.RED_WOOL); // flush inlaid red carpet to x=-78
+        s.clear(x11 - 2, cy + 1, cz - 5, x11 + 6, cy + 8, cz + 5);
+        s.box(x11 - 3, cy + 1, cz - 5, x11 - 3, cy + 8, cz + 5, Blocks.SPRUCE_PLANKS);
+        s.box(x11 - 3, cy + 2, cz - 4, x11 - 3, cy + 7, cz + 4, Blocks.OCHRE_FROGLIGHT); // warm lobby glow
+
+        // Four grand blue-ice & smooth-quartz portico columns along x = x11 + 7 (-80)
+        for (int pz : new int[] {cz - 6, cz - 3, cz + 3, cz + 6}) {
+            s.set(x11 + 7, cy + 1, pz, Blocks.SMOOTH_QUARTZ);
+            s.box(x11 + 7, cy + 2, pz, x11 + 7, cy + 8, pz, Blocks.BLUE_ICE);
+            s.set(x11 + 7, cy + 9, pz, Blocks.SMOOTH_QUARTZ);
+        }
+        // Solid portico soffit/entablature at y = cy+9 (red-and-white awning underside + quartz outer rim)
+        for (int az = cz - 7; az <= cz + 7; az++) {
+            Block stripe = Math.floorMod(az, 2) == 0 ? Blocks.RED_WOOL : Blocks.WHITE_WOOL;
+            s.box(x11 + 1, cy + 9, az, x11 + 6, cy + 9, az, stripe);
+        }
+        s.box(x11 + 7, cy + 9, cz - 7, x11 + 7, cy + 9, cz + 7, Blocks.SMOOTH_QUARTZ);
+        s.box(x11 + 1, cy + 9, cz - 7, x11 + 7, cy + 9, cz - 7, Blocks.SMOOTH_QUARTZ);
+        s.box(x11 + 1, cy + 9, cz + 7, x11 + 7, cy + 9, cz + 7, Blocks.SMOOTH_QUARTZ);
+        // Arch haunches framing the central portico entrance bay
+        s.set(x11 + 7, cy + 8, cz - 2, Blocks.SMOOTH_QUARTZ);
+        s.set(x11 + 7, cy + 8, cz + 2, Blocks.SMOOTH_QUARTZ);
+        // Pitched snowy portico gable/pediment with brick-red fascia trim & glowing rose window
+        for (int step = 0; step <= 4; step++) {
+            s.box(x11 + 1, cy + 10 + step, cz - 7 + step, x11 + 7, cy + 10 + step, cz + 7 - step, Blocks.SNOW_BLOCK);
+            s.set(x11 + 7, cy + 10 + step, cz - 7 + step, Blocks.RED_TERRACOTTA);
+            s.set(x11 + 7, cy + 10 + step, cz + 7 - step, Blocks.RED_TERRACOTTA);
+        }
+        s.box(x11 + 7, cy + 11, cz - 1, x11 + 7, cy + 12, cz + 1, Blocks.OCHRE_FROGLIGHT);
+
+        // Supported hanging lanterns directly under the solid portico soffit (y = cy+9) + flanking lamp posts
+        s.set(x11 + 6, cy + 8, cz - 4, HANGING_LANTERN);
+        s.set(x11 + 6, cy + 8, cz + 4, HANGING_LANTERN);
+        s.set(x11 + 2, cy + 8, cz - 4, HANGING_LANTERN);
+        s.set(x11 + 2, cy + 8, cz + 4, HANGING_LANTERN);
+        s.set(x11 + 8, cy, cz - 7, Blocks.SNOW_BLOCK);
+        s.set(x11 + 8, cy, cz + 7, Blocks.SNOW_BLOCK);
+        Frost.lamp(s, x11 + 8, cy + 1, cz - 7);
+        Frost.lamp(s, x11 + 8, cy + 1, cz + 7);
+    }
+
+    private static void hotelTier(Sculpt s, int x0, int x1, int z0, int z1, int y0, int y1,
+                                  boolean skipEastFoyer, int foyerZ, boolean balconyParapet) {
+        s.box(x0, y0, z0, x1, y1 - 1, z1, Blocks.PACKED_ICE);
+        s.clear(x0 + 2, y0, z0 + 2, x1 - 2, y1 - 1, z1 - 2);
+
+        // Blue-ice corner pilasters
         for (int px : new int[] {x0, x1}) {
             for (int pz : new int[] {z0, z1}) {
-                s.box(px - 1, cy + 1, pz - 1, px + 1, topY - 2, pz + 1, Blocks.BLUE_ICE);
-                s.box(px, topY - 1, pz, px, topY + 2, pz, Blocks.SNOW_BLOCK);
-            }
-        }
-        for (int floor = 0; floor < 4; floor++) {
-            int fy = cy + 1 + floor * 13;
-            // Snow cornice band
-            s.box(x0 - 1, fy + 12, z0 - 1, x1 + 1, fy + 12, z1 + 1, Blocks.SNOW_BLOCK);
-            s.clear(x0 + 2, fy + 12, z0 + 2, x1 - 2, fy + 12, z1 - 2);
-
-            // Warm lit windows on east/west walls
-            for (int wz = z0 + 4; wz <= z1 - 4; wz += 5) {
-                if (floor == 0 && Math.abs(wz - cz) <= 5) continue; // reserve east grand foyer
-                s.box(x1, fy + 3, wz - 1, x1, fy + 8, wz + 1, Blocks.OCHRE_FROGLIGHT);
-                s.box(x0, fy + 3, wz - 1, x0, fy + 8, wz + 1, Blocks.OCHRE_FROGLIGHT);
-            }
-            // Warm lit windows on north/south walls
-            for (int wx = x0 + 4; wx <= x1 - 4; wx += 5) {
-                s.box(wx - 1, fy + 3, z0, wx + 1, fy + 8, z0, Blocks.OCHRE_FROGLIGHT);
-                s.box(wx - 1, fy + 3, z1, wx + 1, fy + 8, z1, Blocks.OCHRE_FROGLIGHT);
+                s.box(px - 1, y0, pz - 1, px + 1, y1 - 1, pz + 1, Blocks.BLUE_ICE);
             }
         }
 
-        // Stepped snowy mansard crown (y = topY - 4 .. topY)
-        for (int step = 0; step < 4; step++) {
-            s.box(x0 + step, topY - 4 + step, z0 + step, x1 - step, topY - 4 + step, z1 - step,
-                    step % 2 == 0 ? Blocks.SNOW_BLOCK : Blocks.PACKED_ICE);
+        // Warm lit windows on all four walls
+        int winY0 = y0 + 2;
+        int winY1 = Math.max(winY0 + 2, y1 - 3);
+        for (int wz = z0 + 4; wz <= z1 - 4; wz += 5) {
+            if (!(skipEastFoyer && Math.abs(wz - foyerZ) <= 6)) {
+                s.box(x1, winY0, wz - 1, x1, winY1, wz + 1, Blocks.OCHRE_FROGLIGHT);
+                s.box(x1 + 1, winY0 - 1, wz - 1, x1 + 1, winY0 - 1, wz + 1, Blocks.SNOW_BLOCK);
+            }
+            s.box(x0, winY0, wz - 1, x0, winY1, wz + 1, Blocks.OCHRE_FROGLIGHT);
+            s.box(x0 - 1, winY0 - 1, wz - 1, x0 - 1, winY0 - 1, wz + 1, Blocks.SNOW_BLOCK);
+        }
+        for (int wx = x0 + 4; wx <= x1 - 4; wx += 5) {
+            s.box(wx - 1, winY0, z0, wx + 1, winY1, z0, Blocks.OCHRE_FROGLIGHT);
+            s.box(wx - 1, winY0 - 1, z0 - 1, wx + 1, winY0 - 1, z0 - 1, Blocks.SNOW_BLOCK);
+            s.box(wx - 1, winY0, z1, wx + 1, winY1, z1, Blocks.OCHRE_FROGLIGHT);
+            s.box(wx - 1, winY0 - 1, z1 + 1, wx + 1, winY0 - 1, z1 + 1, Blocks.SNOW_BLOCK);
         }
 
-        // Grand east foyer, inlaid red carpet, and red-and-white awning facing approach (-75, 67, -34)
-        s.clear(x1 - 2, cy + 1, cz - 4, x1 + 1, cy + 7, cz + 4);
-        s.box(x1 - 3, cy + 2, cz - 3, x1 - 3, cy + 6, cz + 3, Blocks.OCHRE_FROGLIGHT); // warm glowing lobby backdrop
-        // Red carpet inlaid flush at y = cy so walking is never impeded
-        s.box(x1 - 2, cy, cz - 2, x1 + 7, cy, cz + 2, Blocks.RED_WOOL);
-        // Red-and-white striped awning projecting east to x1 + 5 (-80)
-        for (int az = cz - 5; az <= cz + 5; az++) {
-            Block stripe = Math.floorMod(az, 2) == 0 ? Blocks.RED_WOOL : Blocks.WHITE_WOOL;
-            s.box(x1 + 1, cy + 7, az, x1 + 5, cy + 7, az, stripe);
+        // Overhanging snow-block floor cornice / terrace cap
+        s.box(x0 - 1, y1, z0 - 1, x1 + 1, y1, z1 + 1, Blocks.SNOW_BLOCK);
+        if (balconyParapet) {
+            // Low snowy balcony parapet around the setback terrace edge
+            s.box(x0, y1 + 1, z0, x1, y1 + 1, z1, Blocks.SNOW_BLOCK);
+            s.clear(x0 + 1, y1 + 1, z0 + 1, x1 - 1, y1 + 1, z1 - 1);
         }
-        s.box(x1 + 5, cy + 1, cz - 5, x1 + 5, cy + 6, cz - 5, Blocks.SPRUCE_FENCE);
-        s.box(x1 + 5, cy + 1, cz + 5, x1 + 5, cy + 6, cz + 5, Blocks.SPRUCE_FENCE);
-        s.set(x1 + 5, cy + 6, cz - 4, HANGING_LANTERN);
-        s.set(x1 + 5, cy + 6, cz + 4, HANGING_LANTERN);
     }
 
     /**
@@ -573,40 +698,87 @@ final class ColdMassing {
         int oy = p.y();
         int oz = p.z() - fz * 2;
 
-        // Snow bank backing the cold-room door
-        for (int w = -6; w <= 6; w++) {
-            for (int d = 0; d <= 5; d++) {
-                int bankH = Math.max(2, 8 - Math.abs(w) / 2 - d / 2);
+        // Larger sculptural snow bank hugging and framing the cold-room door (w = -8..8, depth 0..6, height up to 12)
+        for (int w = -8; w <= 8; w++) {
+            double normW = Math.abs(w) / 8.0;
+            for (int d = 0; d <= 6; d++) {
+                int bankH = Math.max(2, (int) Math.round(12.0 * Math.max(0.20, 1.0 - 0.72 * normW * normW) - d * 0.45));
                 int bx = ox + rx * w + back.getStepX() * d;
                 int bz = oz + rz * w + back.getStepZ() * d;
                 for (int h = 0; h <= bankH; h++) {
-                    s.set(bx, oy + h, bz, h == bankH ? Blocks.SNOW_BLOCK : Blocks.PACKED_ICE);
+                    boolean snowSurface = h >= bankH - 1 || (d == 0 && Math.abs(w) >= 5);
+                    s.set(bx, oy + h, bz, snowSurface ? Blocks.SNOW_BLOCK : Blocks.PACKED_ICE);
+                }
+            }
+            // Outer snow cheek drifts stepping forward at w = ±6..±8 so the bank hugs the doorway in 3D
+            if (Math.abs(w) >= 6) {
+                int cheekH = Math.max(2, 10 - Math.abs(w));
+                int cx = ox + rx * w + fx;
+                int cz = oz + rz * w + fz;
+                for (int h = 0; h <= cheekH; h++) {
+                    s.set(cx, oy + h, cz, Blocks.SNOW_BLOCK);
                 }
             }
         }
 
-        // Thick insulated iron & brick-red door frame (width 7, height 7) + heavy door leaf (width 5, height 5)
-        for (int w = -3; w <= 3; w++) {
-            for (int h = 1; h <= 7; h++) {
-                boolean frame = Math.abs(w) == 3 || h == 7;
+        // Heavy bright iron & smooth-quartz surround (w = -4..4, h = 1..10) + bold brick-red door leaf (w = -3..3, h = 1..9)
+        for (int w = -4; w <= 4; w++) {
+            for (int h = 1; h <= 10; h++) {
+                boolean frame = Math.abs(w) == 4 || h == 10;
                 int dx = ox + rx * w;
                 int dz = oz + rz * w;
-                Block b = frame ? Blocks.IRON_BLOCK : (h == 3 || h == 5 ? Blocks.DEEPSLATE_TILES : Blocks.RED_CONCRETE);
+                Block b;
+                if (frame) {
+                    boolean ironAccent = (Math.abs(w) == 4 && (h == 1 || h == 10)) || (h == 10 && Math.abs(w) == 3);
+                    b = ironAccent ? Blocks.IRON_BLOCK : Blocks.SMOOTH_QUARTZ;
+                } else if (w == 0 && (h == 4 || h == 5)) {
+                    b = Blocks.IRON_BLOCK; // heavy central latch plate
+                } else if (h == 3 || h == 6 || h == 9) {
+                    b = Blocks.DEEPSLATE_TILES; // dark horizontal reinforcement bands
+                } else {
+                    b = Blocks.RED_CONCRETE;
+                }
                 s.set(dx, oy + h, dz, b);
                 s.set(dx + back.getStepX(), oy + h, dz + back.getStepZ(), Blocks.IRON_BLOCK);
             }
         }
 
-        // Warm lamp over the doorway with iron brackets supporting hanging lanterns
-        s.set(ox + fx, oy + 7, oz + fz, Blocks.OCHRE_FROGLIGHT);
-        s.set(ox + fx + rx * 2, oy + 7, oz + fz + rz * 2, Blocks.IRON_BLOCK);
-        s.set(ox + fx - rx * 2, oy + 7, oz + fz - rz * 2, Blocks.IRON_BLOCK);
-        s.set(ox + fx + rx * 2, oy + 6, oz + fz + rz * 2, HANGING_LANTERN);
-        s.set(ox + fx - rx * 2, oy + 6, oz + fz - rz * 2, HANGING_LANTERN);
+        // Proud doorway frame jambs, bright OCHRE_FROGLIGHT lintel bar (w = -2..2), and supported hanging lanterns
+        for (int side : new int[] {-4, 4}) {
+            int jx = ox + rx * side + fx;
+            int jz = oz + rz * side + fz;
+            for (int h = 1; h <= 10; h++) {
+                s.set(jx, oy + h, jz, (h == 1 || h == 10) ? Blocks.IRON_BLOCK : Blocks.SMOOTH_QUARTZ);
+            }
+        }
+        for (int w = -2; w <= 2; w++) {
+            s.set(ox + fx + rx * w, oy + 10, oz + fz + rz * w, Blocks.OCHRE_FROGLIGHT);
+        }
+        for (int side : new int[] {-3, 3}) {
+            s.set(ox + fx + rx * side, oy + 10, oz + fz + rz * side, Blocks.IRON_BLOCK);
+            s.set(ox + fx + rx * side, oy + 9, oz + fz + rz * side, HANGING_LANTERN);
+        }
+        for (int w = -4; w <= 4; w++) {
+            s.set(ox + fx + rx * w, oy + 11, oz + fz + rz * w, Blocks.SNOW_BLOCK);
+        }
+
+        // Two tall warm lantern brazier posts flanking the doorway at w = ±5 (standing on solid ground)
+        for (int side : new int[] {-5, 5}) {
+            int px = ox + rx * side + fx * 2;
+            int pz = oz + rz * side + fz * 2;
+            s.set(px, oy, pz, Blocks.SNOW_BLOCK);
+            s.set(px, oy + 1, pz, Blocks.SMOOTH_QUARTZ);
+            s.set(px, oy + 2, pz, Blocks.SPRUCE_FENCE);
+            s.set(px, oy + 3, pz, Blocks.SPRUCE_FENCE);
+            s.set(px, oy + 4, pz, Blocks.SPRUCE_FENCE);
+            s.set(px, oy + 5, pz, Blocks.OCHRE_FROGLIGHT);
+            s.set(px, oy + 6, pz, Blocks.LANTERN);
+        }
 
         // Big lever on an iron housing to the right of the door
-        int lx = ox + rx * 4 + fx;
-        int lz = oz + rz * 4 + fz;
+        int lx = ox + rx * 4 + fx * 2;
+        int lz = oz + rz * 4 + fz * 2;
+        s.set(lx, oy, lz, Blocks.SNOW_BLOCK);
         s.set(lx, oy + 1, lz, Blocks.IRON_BLOCK);
         s.set(lx, oy + 2, lz, Blocks.IRON_BLOCK);
         s.set(lx, oy + 3, lz, Blocks.LEVER.defaultBlockState()

@@ -119,8 +119,8 @@ final class ColdLand {
                 double scaled = u * 4.0;
                 int idx = Math.min(3, (int) Math.floor(scaled));
                 double frac = scaled - idx;
-                // Crisp ice riser over the first 28% of each band, then a broad flat glacier shelf.
-                height = Noise.lerp(Noise.step(0.0, 0.28, frac), STEPS[idx], STEPS[idx + 1]);
+                // Crisp ice riser over the first 22% of each band, then a broad flat glacier shelf.
+                height = Noise.lerp(Noise.step(0.0, 0.22, frac), STEPS[idx], STEPS[idx + 1]);
             } else {
                 double peak = Noise.fbm(0xC01D + 37, x / 28.0, z / 28.0, 3) * 12.0;
                 double rimBlend = Noise.step(rimR - 2.0, rimR + 6.0, rw);
@@ -180,14 +180,15 @@ final class ColdLand {
 
     static void surface(Sculpt s, Land land) {
         iceAndArena(s, land);
+        dressGlacierShelves(s, land);
         List<int[]> lamps = placeLamps(s, land);
         placeSpruces(s, land, lamps);
     }
 
     /**
      * Arena inner floor (r <= 26): SNOW_BLOCK over PACKED_ICE (never BLUE_ICE).
-     * Arena breaking ring (26 < r <= 34): PACKED_ICE with ICE cracks.
-     * Outer frozen lake (y == LAKE, not paved, not onPlot): PACKED_ICE / ICE (clear ice slides).
+     * Arena breaking ring (26 < r <= 34): pure PACKED_ICE, keeping only the south snow crossing (z > 0 && |x| <= 2).
+     * Outer frozen lake (y == LAKE, not paved, not onPlot): pure PACKED_ICE (clear ice slides; §1 Rule 1).
      */
     private static void iceAndArena(Sculpt s, Land land) {
         int lim = ColdStorage.HALF;
@@ -208,19 +209,39 @@ final class ColdLand {
                         s.set(x, y - 1, z, Blocks.PACKED_ICE);
                         s.set(x, y + 1, z, Sculpt.AIR);
                     } else {
-                        double crack = Math.abs(Noise.at(0xC01D + 91, x / 5.0, 0, z / 5.0) - 0.5);
-                        boolean seam = r < ColdStorage.ARENA + 1.2 || r > ColdStorage.ARENA_EDGE - 1.0;
-                        s.set(x, y, z, seam || crack < 0.085 ? Blocks.LIGHT_BLUE_STAINED_GLASS : Blocks.PACKED_ICE);
+                        s.set(x, y, z, Blocks.PACKED_ICE);
                         s.set(x, y - 1, z, Blocks.PACKED_ICE);
                         s.set(x, y + 1, z, Sculpt.AIR);
                     }
                 } else if (y == ColdStorage.LAKE && !land.paved(x, z) && !land.onPlot(x, z)) {
                     // PACKED_ICE counts as clear sliding ice (§1 Rule 1) and never melts next to warm lamps.
-                    double sheet = Noise.at(0xC01D + 97, x / 9.0, 0, z / 9.0);
-                    double vein = Math.abs(Noise.at(0xC01D + 101, x / 14.0, 0, z / 14.0) - 0.5);
-                    s.set(x, y, z, sheet < 0.28 || vein < 0.04 ? Blocks.LIGHT_BLUE_STAINED_GLASS : Blocks.PACKED_ICE);
+                    s.set(x, y, z, Blocks.PACKED_ICE);
                     s.set(x, y - 1, z, Blocks.PACKED_ICE);
                 }
+            }
+        }
+    }
+
+    /**
+     * Ensures snow sits crisply on every flat glacier shelf (STEP1..STEP4) all the way to its front lip,
+     * even where cliff relief >= 4 caused Land.dress() to skip the shelf rim, so all four steps read clearly.
+     */
+    private static void dressGlacierShelves(Sculpt s, Land land) {
+        int lim = ColdStorage.HALF;
+        for (int x = -lim; x <= lim; x++) {
+            for (int z = -lim; z <= lim; z++) {
+                if (land.paved(x, z) || land.onPlot(x, z)) continue;
+                int y = land.top(x, z);
+                if (y != ColdStorage.STEP1 && y != ColdStorage.STEP2
+                        && y != ColdStorage.STEP3 && y != ColdStorage.STEP4) {
+                    continue;
+                }
+                if (!s.v.isFull(x, y, z) || !s.v.isAir(x, y + 1, z)) continue;
+                if (land.top(x + 1, z) != y && land.top(x - 1, z) != y
+                        && land.top(x, z + 1) != y && land.top(x, z - 1) != y) {
+                    continue;
+                }
+                s.set(x, y, z, Blocks.SNOW_BLOCK);
             }
         }
     }

@@ -53,7 +53,9 @@ Add a row here in your own pull request, and point to it in the description. Cla
 
 | # | World | What, in one sentence | Size and how it moves or fights | Used where, and what stands there now | Answer |
 |---|---|---|---|---|---|
-| CS1 | Cold Storage | Clear night sky with stars and a slow-moving green aurora in `client/RunSky` (per `cold_storage/README.md` §1 & `NEW_WORLD.md` §2). | Skybox/lightmap override while the player is inside `cold_storage` (never gets light). | Whole `cold_storage` map; today's default sky stands in. | |
+| CS1 | Cold Storage | Clear night sky with stars and a slow-moving green aurora in `client/RunSky` (per `cold_storage/README.md` §1 & `NEW_WORLD.md` §2). | Skybox/lightmap override while the player is inside `cold_storage` (never gets light). | Whole `cold_storage` map; today's default sky stands in. | Built: `client/NightSky` |
+| CA1 | The Cache | Evictor — a hermit crab in a filing box that steals loose items and carries them overhead | ~0.8×0.8×0.8; walks to plinth/loose items, carries overhead without attacking, drops on any hit, throws if cornered (cache README §8) | Finders Keepers (Rooms 1 & 2, later Room 4 & boss); `TokenEntity` tagged `kc_fk_thief` stands in | Built: `EvictorEntity.steal(holes, gone)`. Use it now (cache README §12a) |
+| CA2 | The Cache | Five golden lost-property treasures: spoon, duck, crown, trophy, teapot (clearly distinct from dull brass) | ~0.5×0.5×0.5 static prop/display items; sit on plinth, float over a thief's head, or bob on the floor when dropped (cache README §9) | Finders Keepers (Rooms 1 & 2, later Room 4 & Magpie vault); scaled `gold_block` `block_display` + floating label stands in | Yes, Claude makes them (cache README §9). Keep the stand-ins until then, as item entities |
 
 A good request says what the player reads from it: *"The baker's oven, 3 by 3 by 3, its door opens 1.5 s before it spits. In the third room of The Bakery; a furnace block stands in."*
 

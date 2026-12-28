@@ -5,15 +5,14 @@ import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 
 /**
  * The outdoor look of Cold Storage (docs/layers/cold_storage/README.md §1): "snow day. forever."
- * Snow over packed ice, banded snow/packed-ice/blue-ice glacier cliffs, spruce timber, brick-red
- * accents, and warm lantern light against the aurora night. Every block choice for the land is here.
+ * Snow over packed ice, calm pale packed-ice glacier cliffs with sparse blue-ice cracks, spruce timber,
+ * brick-red accents, and warm lantern light against the aurora night. Every block choice for the land is here.
  *
  * <p>No FallingBlock or PowderSnowBlock is used anywhere in this palette.
  */
@@ -26,17 +25,20 @@ public final class Frost {
     public static final Mix PATH_EDGE = Mix.of(Blocks.SNOW_BLOCK);
     public static final Mix DECK = Mix.of(Blocks.SPRUCE_PLANKS);
 
-    /** Horizontal wavy bands of snow, packed ice and blue ice for the stepped glacier walls. */
+    /**
+     * Calm pale packed-ice glacier walls with rare deep blue-ice cracks and hollows (< 10% of the face,
+     * vertically stretched so there are never horizontal stripes).
+     */
     public static final Mix GLACIER = (x, y, z, seed, depth) -> {
-        double w = y + (Noise.at(901, x / 32.0, 0, z / 32.0) - 0.5) * 6.0
-                + (Noise.at(902, x / 7.0, y / 5.0, z / 7.0) - 0.5) * 1.1;
-        int band = Math.floorMod((int) Math.floor(w), 9);
-        Block b = band < 4 ? Blocks.SNOW_BLOCK : band < 7 ? Blocks.PACKED_ICE : Blocks.BLUE_ICE;
-        return b.defaultBlockState();
+        double warp = (Noise.at(903, x / 16.0, y / 22.0, z / 16.0) - 0.5) * 3.5;
+        double ridge = Math.abs(Noise.at(901, (x + warp) / 10.0, y / 26.0, (z - warp) / 10.0) - 0.5);
+        double hollow = Noise.at(902, x / 18.0, y / 18.0, z / 18.0);
+        boolean crack = (ridge < 0.042 && hollow < 0.43) || hollow < 0.16;
+        return (crack ? Blocks.BLUE_ICE : Blocks.PACKED_ICE).defaultBlockState();
     };
 
-    /** Ledges keep the glacier's bands so cliffs read as strata rather than speckles. */
-    public static final Mix LEDGE = GLACIER;
+    /** Cliff ledges stay calm pale packed ice so walls stay quiet and the four snow shelves read clearly. */
+    public static final Mix LEDGE = Mix.of(Blocks.PACKED_ICE);
 
     /** Warm spruce timber for huts, sheds and docks. */
     public static final Mix TIMBER = Mix.patches(Blocks.SPRUCE_PLANKS, 3, Blocks.STRIPPED_SPRUCE_WOOD, 1);
