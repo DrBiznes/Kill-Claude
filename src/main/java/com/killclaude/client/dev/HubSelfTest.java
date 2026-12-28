@@ -8,6 +8,7 @@ import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.client.map.Minimap;
 import com.killclaude.client.menu.ClaudeScreen;
+import com.killclaude.credits.client.CreditsScreen;
 import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.lobby.client.LobbyClient;
@@ -199,6 +200,7 @@ public final class HubSelfTest {
                     () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
         }
         step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 45, () -> shot("welcome"));
+        step("the credits", () -> mc.screen instanceof CreditsScreen, 5, () -> mc.screen.onClose());
         overTheMiddle(at);
         people(at.dimension(true), 9);
         portraits(at);

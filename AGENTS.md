@@ -86,6 +86,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `stats` | What happened in each run, in a file for balancing, and the report made from many |
 | `sound` | Music: the one list of songs, what plays when, the hub's jukebox, and `KcSounds` for sounds with names of ours |
 | `meta` | Unlocks, challenges, per-player save data |
+| `credits` | The credits after a win and on the main menu |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |
 | `dev` | Self-tests, robots, photo mode |
