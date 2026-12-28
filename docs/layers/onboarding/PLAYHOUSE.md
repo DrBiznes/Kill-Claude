@@ -1,44 +1,50 @@
 # The Playhouse
 
-The second building for the house spot of The Terraces (ROOMS_AND_PUZZLES §3b). A map has this or the Greenhouse. That there is one is **Decided** (james, 2026-12-27); everything below is **Claude's call** and **not built yet**.
+The second building for the house spot of The Terraces (ROOMS_AND_PUZZLES §3b). A map has this or the Greenhouse. That there is one is **Decided** (james, 2026-12-27); everything below is **Claude's call. Built** and crossed by a robot, not played by a person yet. Code: `rooms/content/branches/playhouse`, `enemy/boss/PrompterEntity`.
 
-**The lesson was "speaking up".** The renovation gave everybody's lines to one loud voice. **The idea:** ropes at the edge of the stage let scenery down and pull it up. It is cover first, then it falls on enemies, and in the end it throws a voice back.
+**The lesson was "speaking up".** The renovation gave everybody's lines to one loud voice. **The idea:** ropes on the post in the middle of the stage let scenery down. It is cover first, then it falls on enemies, and in the end it throws a voice back.
 
-A round theatre, 31 each way, 13 below the floor and 40 above. **One stage for the whole branch,** set anew for each act, so you come back to a place you know and it has changed.
+A round theatre with a stage in the middle and benches all round, 13 below the floor. **One stage for the whole branch,** so you come back to a place you know and it has changed: the scenery is a garden, then a harbour.
 
 ## 1. The way through
 
 | Part | What | What it teaches |
 |---|---|---|
-| **Foyer** | A rope by the closed curtain, and a painted tree over the way | Hit a rope: what hangs over its mark comes down. Again: it goes up |
-| **Act one,** a fight | A garden set. Four ropes, four painted flats, shooters on the balcony | Scenery stops shots, and hurts whoever stands under it. Its shadow shows where |
-| **The fall** | The floor's trapdoor opens after the bow | It leads on, so nobody can miss it |
-| **Under the stage,** a puzzle | Five strips of a painted hill on counterweights. Every rope pulls one up and lets another down | The hill has to be whole. You see what is wrong, and every pull can be undone |
-| **Act two,** a fight | A harbour set. Two traps open and shut in turn, and what falls through fights on below | Drive enemies onto a trap, or follow them |
-| **Act three** | **The Prompter** | Below |
-| **The bow** | The wool in the middle of the stage, the curtain opens on the garden | |
+| **Foyer** | A painted tree stands in the way, a rope of its colour hangs beside it | Hit a rope and its scenery moves |
+| **Act one,** a fight | Four painted flats hang over the stage, four ropes on the post. Enemies come from the front benches, shooters among them | Scenery stops shots, and hurts whoever stands under it. A line on the floor in the rope's colour shows where |
+| **The fall** | All four trapdoors open after the fight, with water below | It leads on. The curtain opens too, so nobody is shut in |
+| **Under the stage,** a puzzle | Five strips of a painted hill on counterweights. A rope pulls one strip up and lets the one two further on down | The hill has to be whole. The rope shows both colours: above, the strip that goes up, below, the one that comes down |
+| **Act two,** a fight | Trapdoors open in turn, two at a time. They glow for 1.5 s first | Drive enemies onto one: what falls is gone. A player who falls lands in the water and takes the stairs |
+| **Act three** | **The Prompter,** 8 s after act two | Below |
+| **The box of honour** | Its curtain opens on the wool, across from the way in | |
+
+**Scenery:** a flat stays down 8 s and goes up by itself, so nobody has to tidy up. It does 30 to an enemy under it, 3 to a player, and pushes out whoever is still there.
+
+**The hill takes 5 pulls** at best. No pull leaves it without a way back (a game test tries), and all five ropes once change nothing.
 
 ## 2. The Prompter
 
-It sat in the box at the front of the stage and whispered to anybody who had lost their words. Now it shouts everybody's lines before they can. It never walks: it sinks into one trap of the stage and comes up out of another.
+It sat in the box at the front of the stage and whispered to anybody who had lost their words. Now it shouts everybody's lines before they can. It never walks: it sinks into one trapdoor and comes up out of another. Every third thing it does is a shout.
 
 | Attack | Warning | What | Answer |
 |---|---|---|---|
-| **Shout** | 1.6 s, a long breath, a wide fan on the floor | A wall of sound, 14 blocks far. Throws you back | Stand behind scenery |
+| **Shout** | 1.6 s, a wide fan on the floor | A wall of sound, 15 blocks far. Throws you back | Stand behind scenery |
 | **Lines** | 0.8 s, three lines | Three sheets of paper | Step between |
 | **Stamp** | 0.9 s, a ring | The boards jump, a ring low over the floor | Jump |
 
-**How it goes down:** its own shout comes back from scenery that stands close in front of it.
+**How it goes down:** its own shout comes back from the flat in front of it. Then it lies on its back for 6 s.
 
 | Round | What changes |
 |---|---|
 | 1 | Any flat that is down in front of it will do |
-| 2 | It comes up where nothing stands. The flat has to come down while it takes its breath |
-| 3 | A shout blows the flat away, and it shouts twice. The second one needs a flat too |
+| 2 | It leaves for a place without scenery before it shouts, twice at most. The flat has to come down while it takes its breath |
+| 3 | A shout blows the flat away, and it takes two in a row that come back. The second comes from another trapdoor and needs its own flat |
 
-Between shouts all ropes work, and a flat blown away hangs up there again after 6 s, so nobody is ever without one.
+A flat blown away can be used again after 6 s. The others work meanwhile.
 
-## 3. Model brief: the Prompter
+**Open:** it doesn't help in The Tutorial's fight yet (`Friend`, BOSSES), like the Grandfather.
+
+## 3. Model brief: the Prompter (made)
 
 GeckoLib Animated Model, object id `prompter`. Technical rules, the renovation's look and `box_1` to `box_3` as for the Grandfather (`art/scripts/grandfather.py`).
 
