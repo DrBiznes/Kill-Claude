@@ -141,7 +141,8 @@ final class Seam {
 
     /** Whether this point, in the level's coordinates, is on Claude's side now. */
     boolean claude(Vec3 point) {
-        return plan.claudeAt(Mth.floor(plan.axis == Direction.Axis.X ? point.x : point.z), at);
+        // What sticks out of the room at its ends belongs to its last cell.
+        return plan.claudeAt(Mth.clamp(Mth.floor(plan.axis == Direction.Axis.X ? point.x : point.z), plan.low(), plan.high()), at);
     }
 
     /** Whether this block is one that the seam can take away or put there. */

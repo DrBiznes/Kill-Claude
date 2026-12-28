@@ -99,8 +99,10 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 
 Claude builds this one, model and code. It is here so that the arena fits it and nobody spends its idea.
 
-A huge octopus of copper with a diving helmet for a head. The Keeper looks out of the helmet's window. It has collected the whole room and will not share. **What is only its own: eight arms come up through the treasure, and each holds something it took from the branches,** an anchor, a hose, a bell, a stolen idol, and fights with that.
-Hit an arm until it lets go, and you have one weapon less against you. When all the arms of a round are empty, the head comes down to see what is wrong. Many small things, where The Thermostat is one big one.
+A huge octopus of copper with a diving helmet for a head, sunk in the middle of the floor. The Keeper looks out of the helmet's window. It has collected the whole room and will not share. **What is only its own: its arms come up through the floor, each with something it took,** an anchor, a hose, a bell, a stolen idol, and fights with that.
+Hit an arm until it lets go, and you have one weapon less against you. When every hand is empty, the head heaves itself up to see what is wrong. Many small things, where The Thermostat is one big one. The whole fight: BOSSES §42.
+
+**What it asks of the arena,** besides the promise above: nothing on the planks within 20 of the middle, and 10 clear above. It changes no block.
 
 ## 5. The world's feature: the diving bell
 
@@ -308,7 +310,7 @@ Built (ENEMIES §4 has the exact rules). The cast is `cache` in `Cast.LISTS`. Fo
 | Model | For | Until then |
 |---|---|---|
 | The Figurehead, The Siphon, The Magpie, The Angler | Branch bosses | The boss frame's stand-in |
-| The Collector | Final boss | The Tutorial, borrowed (NEW_WORLD §1) |
+| The Collector | Final boss | The fight is built, `HoardArena.COLLECTOR`, on a borrowed model |
 | The diving bell | §5 | Copper blocks on a lift |
 | The winch | 7a. Shows whether it is ready | A lever on a post |
 | The pump handle | 7b | The same |
@@ -348,13 +350,13 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 
 1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. *Built, PR 128 and 130.*
 2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. *Built, PR 132.* Its fixes: §12a.
-3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with The Tutorial as a borrowed finale.
+3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with `HoardArena.COLLECTOR` as its final boss.
 4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each.
-5. The chest opens (§4), still with the borrowed boss. **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0).
+5. The chest opens (§4). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0).
 6. The secrets. The bell's shaft, its three stops and the grotto. The Wreck with its boss, last because it is three rooms for each room.
-7. Claude's Collector moves in. Everything together, the detail pass, and a review by somebody who built none of it.
+7. Everything together, the detail pass, and a review by somebody who built none of it.
 
-**What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Collector, the bell's code, and the way in from The Sandbox.
+**What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the bell's code, and the way in from The Sandbox.
 
 ### 12a. Steps 1 and 2, looked at (Claude, 2026-12-28, PRs 128, 130 and 132)
 

@@ -108,7 +108,7 @@ public final class BossBattle implements Encounter {
             nextMinions = ticks + 110;
             newRound = !spec.crowd().isEmpty();
             spec.onRound().accept(live, lost);
-        } else if (entity.sinceOpened() == 0) hintAt = ticks + HINT_AFTER;
+        } else if (entity.isDown()) hintAt = ticks + HINT_AFTER;
         if (ticks >= hintAt) {
             // First a nudge, then in plain words, then less and less often: whoever still doesn't do it has read it.
             hintAt = ticks + HINT_AFTER * (tips < 2 ? 1 : Math.min(4, tips));
