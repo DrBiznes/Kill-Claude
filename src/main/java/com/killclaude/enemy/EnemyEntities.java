@@ -167,7 +167,7 @@ public final class EnemyEntities {
     /** The Fine Print's own. On the Cursor's model, in a pencil's yellow, until its own is drawn. */
     public static final Enemy<OutlinerEntity> OUTLINER = Enemy.of("outliner", OutlinerEntity::new)
             .size(0.7f, 1.9f, 1.5f).shadow(0.35f).health(OutlinerEntity.MAX_HP).speed(OutlinerEntity.MOVE_SPEED)
-            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(2).own("fine_print").standIn("cursor")
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(2).own("fine_print")
             .says("A pencil that runs round you and draws a circle on the floor. Closed, everything inside pops up, its friends too. Step out, or hit it while it draws.").add();
 
     // ---- Met on layer 3 first
@@ -339,10 +339,10 @@ public final class EnemyEntities {
             com.killclaude.enemy.boss.StaplerEntity::new, com.killclaude.enemy.boss.StaplerEntity.HP_PER_ROUND)
             .size(2.6f, 2.2f, 1.4f).shadow(1.3f).add();
 
-    /** The Fine Print's final boss, on the Thermostat's model until it has its own. */
+    /** The Fine Print's final boss. */
     public static final Enemy<com.killclaude.enemy.boss.GhostwriterEntity> GHOSTWRITER = Enemy.boss("ghostwriter",
             com.killclaude.enemy.boss.GhostwriterEntity::new, com.killclaude.enemy.boss.GhostwriterEntity.HP_PER_ROUND)
-            .size(4.0f, 6.0f, 4.8f).shadow(2.0f).standIn("thermostat").add();
+            .size(4.0f, 6.0f, 4.8f).shadow(2.0f).add();
 
     /** What The Tutorial throws about: its keys and its exclamation marks. */
     public static final DeferredHolder<EntityType<?>, EntityType<KeyCapEntity>> TUTORIAL_KEY = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_KEY.getPath(),

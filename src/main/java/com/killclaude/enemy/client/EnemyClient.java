@@ -50,7 +50,6 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.KITE.get(), ctx -> new KiteRenderer(ctx, EnemyEntities.KITE.model(), EnemyEntities.KITE.shadow()));
         event.registerEntityRenderer(EnemyEntities.BUCKET.get(), ctx -> new BucketRenderer(ctx, EnemyEntities.BUCKET.model(), EnemyEntities.BUCKET.shadow()));
         event.registerEntityRenderer(EnemyEntities.COLD_START.get(), ctx -> new ColdStartRenderer(ctx, EnemyEntities.COLD_START.model(), EnemyEntities.COLD_START.shadow()));
-        event.registerEntityRenderer(EnemyEntities.OUTLINER.get(), ctx -> new OutlinerRenderer(ctx, EnemyEntities.OUTLINER.model(), EnemyEntities.OUTLINER.shadow()));
         event.registerEntityRenderer(EnemyEntities.BARRIER.get(), BarrierRenderer::new);
         event.registerEntityRenderer(EnemyEntities.PATCH.get(), GhostRenderer::new);
     }

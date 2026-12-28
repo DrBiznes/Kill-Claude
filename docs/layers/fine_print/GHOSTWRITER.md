@@ -3,10 +3,10 @@
 The Fine Print's first final boss. The design is [README §3](README.md#3-the-finale-the-last-page). This page says how it stands and where it left that design. Everything here is **Claude's call** and no person has played it.
 
 **Where it is:** the last fight of The Fine Print, in the castle's court (`FinePrintLayer`). The playground's page THE GHOSTWRITER has it alone on a bare court of its own (`LastPage.COURT`, in `Layers.COURTS`).
-**What it looks like:** The Thermostat's model stands in. The real one is in the Blockbench queue (`ghostwriter`, hitbox 4 × 6). Roller and flying letters are plain boxes drawn by `GhostwriterRenderer`.
+**What it looks like:** its own model (`ghostwriter`, hitbox 4 × 6), seen in the game only by the robot so far. Roller and flying letters are plain boxes drawn by `GhostwriterRenderer`.
 **Checked:** two game tests (`ghostwriter`), and a robot with the real client won all three rounds: `scripts/cloud-client.sh runRunSelfTest -Pboss=finale/trial_0/trial_1/ghostwriter`, pictures in `build/room-review/boss/`.
 
-![Page about to turn, the roller, the crease turning, and the press open](pictures/ghostwriter.jpg)
+![Page about to turn, the roller, the press open, and free](pictures/ghostwriter.jpg)
 
 ## 1. What it needs of the map
 

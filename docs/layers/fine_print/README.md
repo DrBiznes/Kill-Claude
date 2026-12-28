@@ -89,7 +89,7 @@ With two wools in you ring the castle's bell. It answers from far too high up, l
 
 Claude builds this one, model and code.
 
-**Built, in the playground:** [GHOSTWRITER.md](GHOSTWRITER.md) says how it stands and where it left this design. In short: it fights on a bare court on The Thermostat's model, you stay on your side of a page by being in the air, and what shows that a letter is on course is teal.
+**Built, in the playground:** [GHOSTWRITER.md](GHOSTWRITER.md) says how it stands and where it left this design. In short: it fights on a bare court, you stay on your side of a page by being in the air, and what shows that a letter is on course is teal.
 
 An old hand press as tall as a house: two oak posts, a big screw between them, and a heavy plate that comes down. Drawers of type are its arms. The Keeper sits behind the little window where the paper should be. It used to print a new bedtime story every evening. Then somebody set it to *The end* and locked it, and it prints that, on everything.
 
@@ -442,7 +442,7 @@ Eight from the list, one of its own (ENEMIES §4). The cast's name is `fine_prin
 
 | Its own (**Proposed**) | Tags | Cost | Health | What it does | Your answer |
 |---|---|---|---|---|---|
-| **Outliner** (**built**, on a stand-in) | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A pencil on two thin legs. Runs round you and draws a white line on the floor, a circle of radius 3, closed after 2.5 s. **Closed, what is inside pops up** 5 high, 3. Then it sharpens itself for 2 s | Step over the line before it is closed. **Or stay by the edge and leave last: whoever else is inside goes up,** its friends too. Hit it while it draws and the line is gone |
+| **Outliner** (**built**) | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A pencil on two thin legs. Runs round you and draws a white line on the floor, a circle of radius 3, closed after 2.5 s. **Closed, what is inside pops up** 5 high, 3. Then it sharpens itself for 2 s | Step over the line before it is closed. **Or stay by the edge and leave last: whoever else is inside goes up,** its friends too. Hit it while it draws and the line is gone |
 
 - **As built:** it starts when you are within 7 blocks, and the circle stays where you stood. The whole circle shows faintly from the start, so nobody has to guess its size. A wall holds up the pencil, never the line. Bosses and whatever flies or is bolted down are hurt but not lifted. A hit while it draws costs it 2 s before it tries again. Two in a wave at most.
 - **Tried:** a game test plays all three answers, and a robot stood in a circle in the enemy lab. No person has, and 2.5 s may be generous.
