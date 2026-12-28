@@ -1,14 +1,33 @@
 package com.killclaude.combat.melee;
 
-/** What the hands do, told to the client so that it can show it ({@code arsenal/client/MeleeHandClient}). */
+import java.util.Locale;
+import org.jetbrains.annotations.Nullable;
+
+/** What the hands do. The player's own client shows it in first person ({@code arsenal/client/MeleeHandClient}), and everybody sees the body do it. */
 public enum Move {
-    THRUST, LONG_THRUST, SKEWER,
+    THRUST(9), LONG_THRUST(12), SKEWER(15),
     /** One sword each, and both at once. */
-    CUT_RIGHT, CUT_LEFT, CUT_BOTH, DANCE,
+    CUT_RIGHT(8), CUT_LEFT(8), CUT_BOTH(11), DANCE(0),
     /** Each with its own wind-up. The third is up in the air until it comes down. */
-    SLAB_RIGHT, SLAB_LEFT, SLAB_RAISE, SLAB_DOWN, LEAP, PLUNGE,
+    SLAB_RIGHT(18), SLAB_LEFT(18), SLAB_RAISE(76), SLAB_DOWN(17), LEAP(76), PLUNGE(17),
     /** The slab hits the ground: nothing for the hands, but the view shakes. */
-    LANDED;
+    LANDED(0);
 
     static final Move[] ALL = values();
+
+    private final int drawn;
+
+    Move(int drawn) {
+        this.drawn = drawn;
+    }
+
+    /** What the body does, in {@code art/motion/player_motions.py}; null if nothing. The dance is one long move, so {@link Dance} plays that itself. */
+    public @Nullable String motion() {
+        return drawn == 0 ? null : "chain_" + name().toLowerCase(Locale.ROOT);
+    }
+
+    /** How long that takes at another attack speed. 0 is as it was drawn. */
+    int ticks(double speed) {
+        return speed == 1 ? 0 : Math.max(1, (int) Math.round(drawn / speed));
+    }
 }

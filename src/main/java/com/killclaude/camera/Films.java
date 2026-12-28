@@ -26,6 +26,11 @@ public final class Films {
         KcNetwork.sendToPlayer(player, new FilmPayload(Kind.SHAKE, 0, Math.round(strength * 100)));
     }
 
+    /** The ship they are in has gone over by so much ({@code rooms.content.branches.wreck}). Send it right before the teleport. */
+    public static void roll(ServerPlayer player, int degrees, int ticks) {
+        KcNetwork.sendToPlayer(player, new FilmPayload(Kind.ROLL, ticks, degrees));
+    }
+
     /** For the playground: the view over the shoulder, and films that belong to other places, around wherever the player stands. */
     public static void play(ServerPlayer player, Kind kind) {
         KcNetwork.sendToPlayer(player, new FilmPayload(kind, 0, 0));

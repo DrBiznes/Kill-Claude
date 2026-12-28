@@ -145,7 +145,8 @@ public final class Tracks {
             new World("cache", Moment.of("cache", "The Cache", Choice.of(AXOLOTL, DRAGON_FISH, SHUNIJI), Choice.of(AERIE, ANCESTRY, INFINITE_AMETHYST)),
                     bosses(Moment.boss("pump_house", "Siphon", LABYRINTHINE, MELLOHI),
                             Moment.boss("finders_keepers", "Magpie", SO_BELOW, CAT),
-                            Moment.boss("sonar", "Angler", DEEPER, ELD_UNKNOWN)),
+                            Moment.boss("sonar", "Angler", DEEPER, ELD_UNKNOWN),
+                            Moment.boss("wreck", "Figurehead", STAL, RELIC)),
                     Moment.boss("cache_finale", "Collector", CHRYSOPOEIA, ELD_UNKNOWN), true));
 
     /** Bosses that have no song of their own yet share these out by the name of their branch. */

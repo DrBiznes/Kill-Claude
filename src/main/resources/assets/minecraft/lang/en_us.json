@@ -3,5 +3,6 @@
   "gui.loadingMinecraft": "Loading Kill Claude",
   "gui.toMenu": "Back to the main menu",
   "gui.toTitle": "Back to the main menu",
-  "menu.returnToMenu": "Save and quit to the main menu"
+  "menu.returnToGame": "Back to game",
+  "menu.returnToMenu": "Save and quit"
 }

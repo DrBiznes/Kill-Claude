@@ -262,6 +262,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
                     else if (BOSS.equals("branch/ice_hotel")) HotelRobot.branch(server);
+                    else if (BOSS.equals("branch/wreck")) WreckRobot.branch(server);
                     else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);
                     else if (BOSS.equals("branch/finders_keepers")) FindersRobot.branch(server);
                     else if (BOSS.equals("branch/rink")) RinkRobot.branch(server);
@@ -1103,10 +1104,21 @@ public final class RunSelfTest {
         }
         // Of the big one's three things they take the first, and the others go.
         chests.take(who, spot, spot.kind().chooseOne() ? 0 : com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        com.killclaude.items.swap.Swaps.leave(who);
         check(noRoom(who, chests.left(spot, who.getUUID())), "chest " + chest.id() + " keeps " + chests.left(spot, who.getUUID()));
         run.hub().use(who, at);
         check(com.killclaude.items.Tokens.balance(who) == had - paid, "chest " + chest.id() + " was paid for twice");
         return paid > 0;
+    }
+
+    /** With no room for what they want to buy, the last thing that can go for it goes. */
+    private static void swap(ServerPlayer who) {
+        int offer = com.killclaude.items.swap.Swaps.current(who);
+        for (int i = who.getInventory().getContainerSize() - 1; i >= 0 && offer != 0; i--) {
+            ItemStack old = who.getInventory().getItem(i);
+            if (!old.isEmpty() && com.killclaude.items.swap.Swaps.choose(who, offer, i, old.getItem())) return;
+        }
+        check(offer == 0, "nothing could go for what is for sale");
     }
 
     /** Whether none of these fits into their pack any more. */
@@ -1150,6 +1162,7 @@ public final class RunSelfTest {
                 if (patch) com.killclaude.items.Hotfix.drain(p);
                 int had = com.killclaude.items.Tokens.balance(p);
                 run.hub().use(p, at);
+                swap(p);
                 run.hub().use(p, at);
                 check(com.killclaude.items.Tokens.balance(p) == had - (refused ? 0 : offer.price()), "the shop took " + (had - com.killclaude.items.Tokens.balance(p)) + " for " + offer.stack());
             }));
@@ -1343,6 +1356,7 @@ public final class RunSelfTest {
         if (wing.equals("sonar")) SonarRobot.puzzles(run, site, false);
         if (wing.equals("snow_globe")) GlobeRobot.puzzles(run, site, false);
         if (wing.equals("ice_hotel")) HotelRobot.puzzles(run, site, false);
+        if (wing.equals("wreck")) WreckRobot.puzzles(run, site, false);
         if (wing.equals("line_of_sight")) {
             BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
             check(on(() -> !site.level.getBlockState(site.site.world(door)).isAir()), "the door is open before anyone took the Hookshot");
@@ -3072,6 +3086,7 @@ public final class RunSelfTest {
         ItemStack first = chests.left(spot, who.getUUID()).getFirst();
         boolean one = spot.kind().chooseOne(), fits = PackRules.hasRoom(who.getInventory(), first);
         chests.take(who, spot, one ? 0 : com.killclaude.rooms.chest.ChestUsePayload.ALL);
+        com.killclaude.items.swap.Swaps.leave(who);
         List<ItemStack> left = chests.left(spot, who.getUUID());
         // With no room for the one they want, all three stay to choose from.
         if (one && !fits) log("  {}: no room for {}, and it keeps {}", id, first, left);

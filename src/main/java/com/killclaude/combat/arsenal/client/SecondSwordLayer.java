@@ -1,5 +1,6 @@
 package com.killclaude.combat.arsenal.client;
 
+import com.killclaude.motion.client.MotionClient;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.PlayerModel;
@@ -28,6 +29,7 @@ final class SecondSwordLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         pose.mulPose(Axis.XP.rotationDegrees(-90));
         pose.mulPose(Axis.YP.rotationDegrees(180));
         pose.translate((left ? -1 : 1) / 16f, 0.125f, -0.625f);
+        MotionClient.tipItem(player, arm, pose);
         MeleeHandClient.drawSecond(player.getMainHandItem(), left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, left, pose, buffers, light);
         pose.popPose();
     }

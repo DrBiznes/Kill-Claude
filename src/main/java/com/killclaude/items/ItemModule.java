@@ -2,6 +2,7 @@ package com.killclaude.items;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.arsenal.ActionItem;
+import com.killclaude.items.swap.Swaps;
 import com.killclaude.items.tool.HookEntity;
 import com.killclaude.items.tool.HookshotItem;
 import com.killclaude.items.tool.ToolServer;
@@ -102,6 +103,7 @@ public final class ItemModule {
         com.killclaude.combat.loot.WeaponShrine.setWallet(Tokens::spend);
         ToolServer.register(NeoForge.EVENT_BUS);
         PackRules.init(NeoForge.EVENT_BUS);
+        Swaps.init(modBus, NeoForge.EVENT_BUS);
 
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
             if (event.getEntity() instanceof ServerPlayer player) ItemServer.tick(player);
