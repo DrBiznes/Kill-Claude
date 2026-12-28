@@ -113,7 +113,109 @@ b..
     w.write(held(in_hand((-36, 20, 20), 0.45, 2), ((-15, 0, 0), (0, 4.5, 0.5), 0.8), ((0, 70, -45), (-2.4, -2.4, 0), 0.54)))
 
 
-ALL = {f.__name__: f for f in (blade, reply_all)}
+def pointer():
+    """A spear with the mouse pointer for a head. Stands in until the Blockbench one."""
+    w = Weapon("pointer")
+    w.draw("""
+.....w.....
+....tWt....
+....wWt....
+...tWWNt...
+...wWWNt...
+..tWWWNNt..
+..wWWWNNt..
+.tWWWWNNNt.
+.wWWWNNNNt.
+tWWWNkNNNNt
+wWNtkkktNNt
+tNt.kgk.tNt
+tt..bGb..tt
+""", {"w": 0.6, "t": 0.6, "W": 1.6, "N": 1.6, "k": 2.2, "g": 2.8, "G": 2.8, "b": 2.8}, (8, 31, 5.5))
+    # The pole with leather where the hands go, and a clay foot.
+    pole = ["gG", "bb"] + ["km", "mk", "km", "mh"] * 2 + ["gG"] + ["Ll", "lL", "LL"] * 3 + ["Gg"] + ["km", "mk", "km", "mh"] * 2 + ["gG", "CO", "cC"]
+    w.draw("\n".join(pole), {"g": 2.6, "G": 2.6, "b": 2.6, "C": 2.8, "O": 2.8, "c": 2.4, "*": 1.8}, (8, 18.03, 7.03))
+    w.write(held(in_hand((-66, 14, 8), 0.5, 3), ((-15, 0, 0), (0, 4.5, 0.5), 0.8), ((0, 70, -45), (-1.8, -1.8, 0), 0.56)))
+
+
+def tab_and_shift():
+    """One of two curved swords, with the Tab key for a guard. Stands in until Blockbench makes the two of them."""
+    w = Weapon("tab_and_shift")
+    w.draw("""
+.......hh
+.....wtHh
+....wtmH.
+...wtqmH.
+..wtqmmH.
+..wtmkkH.
+.wtqmkkH.
+.wtqmqkH.
+.wtqmkkH.
+.wtqmqkH.
+.wtqmkkH.
+..wtqqkH.
+..wtqkkH.
+..wtqkkH.
+...wtqkH.
+...wtqkH.
+...kkkkk.
+""", {"w": 0.6, "t": 0.6, "q": 1.2, "h": 1.4, "*": 1.6}, (8, 21, 3))
+    w.draw("""
+.NWWWWWWN.
+NWWWkWWkWn
+NWkkkkWkWn
+NWWWkWWkWn
+nnnnnnnnnn
+""", {"k": 3.7, "*": 3.4}, (8, 4.03, 2.53))
+    w.draw("Ll\nlL\nLL\nLl\nlL\nLL", {"*": 1.8}, (8, -1, 6.8))
+    w.draw(".gG.\nbCCg\n.bb.", {"C": 2.8, "*": 2.4}, (8, -7, 5.8))
+    w.write(held(in_hand((-38, 18, 14), 0.5, -4), ((-10, 0, 0), (0, 6.2, 0.5), 0.85), ((0, 70, -45), (0.8, 0.8, 0), 0.8)))
+
+
+def legacy_code():
+    """A slab of old stone with lines of code cut into it that still glow. Stands in until the Blockbench one."""
+    w = Weapon("legacy_code")
+    w.draw("""
+...sSS......
+.sSSsSS.....
+sSSsssSs..s.
+sSsssssSssSr
+SSttttsssssr
+SsssssssrssR
+Ssstttsttssr
+sSssssssssr.
+sSssttttssr.
+SSsssssssssr
+Ssttssssrssr
+SssssssrrssR
+sSsttttsrssr
+.Ssssssssssr
+.sstttttsser
+sSsssssssser
+SSttsssrseer
+SsssssrrssRr
+Ssstttssssrr
+sSsssssssssr
+sSttttttsssr
+SSsssssssssr
+SsssrssstssR
+Ssstrrssssrr
+sSssssttsssr
+sesssssssssr
+eeSttttssssr
+Seesssssssrr
+.rrrrrrrrrr.
+""".replace("R", "r"), {"r": 2.6, "t": 3, "e": 3.3, "*": 3}, (8, 31.5, 2))
+    w.draw("""
+bgGGGGGGGGgb
+kbgbbCCbbgbk
+..kkkkkkkk..
+""", {"C": 4.6, "*": 4.2}, (8, 3.03, 2.03))
+    w.draw("\n".join(["Ll", "lL", "LL"] * 3), {"*": 2.2}, (8, 0, 7))
+    w.draw(".rs.\nrsSs\nrssr", {"*": 3.4}, (8, -9, 6))
+    w.write(held(in_hand((-34, 18, 14), 0.5, -4), ((-10, 0, 0), (0, 6, 0.5), 0.9), ((0, 70, -45), (-1.6, -1.6, 0), 0.54)))
+
+
+ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_and_shift, legacy_code)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         ALL[name]()

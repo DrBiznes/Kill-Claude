@@ -6,6 +6,7 @@ import com.killclaude.combat.StruckBlocks;
 import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.reply.ReplyModule;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownModule;
@@ -46,6 +47,12 @@ public final class LooseHitGameTests {
         SableBridge.removeInside(s.level, new AABB(AT).inflate(30));
         List<Use> uses = new ArrayList<>();
         uses.add(action(s, "reply all", ReplyModule.REPLY_ALL.get(), false, 1, 30));
+        uses.add(action(s, "pointer", MeleeModule.POINTER.get(), false, 1, 30));
+        uses.add(action(s, "skewer", MeleeModule.POINTER.get(), true, 1, 30));
+        uses.add(action(s, "tab and shift", MeleeModule.TAB_AND_SHIFT.get(), false, 1, 30));
+        uses.add(action(s, "dance", MeleeModule.TAB_AND_SHIFT.get(), true, 6, 30));
+        uses.add(action(s, "legacy code", MeleeModule.LEGACY_CODE.get(), false, 1, 30));
+        uses.add(action(s, "plunge", MeleeModule.LEGACY_CODE.get(), true, 1, 30));
         // At the floor in front of the crate: thrown at the crate itself it bounces back to the thrower.
         Use grenade = action(s, "grenade", ThrownModule.HARD_RESET.get(), false, 1, 60);
         uses.add(new Use("grenade", 60, () -> {
