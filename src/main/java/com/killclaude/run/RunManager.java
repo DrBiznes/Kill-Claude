@@ -356,6 +356,15 @@ public final class RunManager {
         return start(server, players, RunChoices.start(route, seed), set, null, Run.Trial.NONE);
     }
 
+    /** Through these layers, with the last fight of the first one as already won, for practice. */
+    public static @Nullable Component startWon(MinecraftServer server, Collection<ServerPlayer> players, List<String> route, long seed) {
+        if (busy()) return Component.translatable("killclaude.run.error.busy");
+        if (players.isEmpty()) return Component.translatable("killclaude.arena.error.empty");
+        lastMap = null;
+        lastRoute = List.copyOf(route);
+        return start(server, players, RunChoices.start(route, seed), null, Run.WON, Run.Trial.NONE);
+    }
+
     private static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, RunChoices choices, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {
         lastBoss = boss;
         prepare(players, choices, set, boss, trial).practice = choices.world().stage();

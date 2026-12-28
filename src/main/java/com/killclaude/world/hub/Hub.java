@@ -130,7 +130,7 @@ public final class Hub {
     }
 
     /** Whether this is a hub as it is after the first win. */
-    private static boolean isAfter(Level level) {
+    public static boolean isAfter(Level level) {
         return level.dimension() == KcIds.HOMESTEAD;
     }
 

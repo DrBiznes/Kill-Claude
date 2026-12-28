@@ -2,6 +2,7 @@ package com.killclaude.ending.boss;
 
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
 
 /** One part of {@link LastFight}. */
 abstract class Act {
@@ -24,6 +25,11 @@ abstract class Act {
         ticks++;
         t++;
         return over;
+    }
+
+    /** Which small talk of his fits now, or null where he has to be quiet. */
+    @Nullable String chatter() {
+        return null;
     }
 
     /** Takes back what it did to players. Blocks and entities go by themselves. */

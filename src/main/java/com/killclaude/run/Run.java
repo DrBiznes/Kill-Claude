@@ -6,6 +6,7 @@ import com.killclaude.director.FightRules;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.Pacer;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.ending.road.PortalHome;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
 import com.killclaude.layout.FinalBoss;
@@ -82,6 +83,8 @@ public final class Run {
     private static final float NEARLY_DEAD = 1 / 3f;
     /** Before the branches to practise the finale with, separated by slashes. */
     static final String FINALE = "finale/";
+    /** The last fight as already won, to see what comes after it. */
+    static final String WON = FINALE + "won";
     /** Before a branch: from its way in, not at its boss. */
     static final String BRANCH = "branch/";
     /** Of somebody who has not come back since the run was opened again. Nobody waits for them. */
@@ -99,6 +102,9 @@ public final class Run {
     /** This layer's, from the choices. */
     @NotSaved("in the head of the save")
     private final long seed;
+    /** Whether Claude has run off, once somebody said so. See {@link #claudeGone()}. */
+    @NotSaved("he is gone in every stage of the ending, and the last fight begins anew")
+    private @Nullable Boolean claudeGone;
     @NotSaved("only for practice")
     private @org.jetbrains.annotations.Nullable FinalBoss practisedFinal;
     @NotSaved("only holds what a fight under way needs")
@@ -461,6 +467,15 @@ public final class Run {
         return world().stage();
     }
 
+    /** From the moment he runs ahead through the portal home until he climbs out of the mech: no face, no director (docs/STORY.md §2). */
+    public boolean claudeGone() {
+        return claudeGone != null ? claudeGone : stage();
+    }
+
+    public void claudeGone(boolean gone) {
+        claudeGone = gone;
+    }
+
     /** The final bosses this run has beaten, by id and in that order. */
     public List<String> beaten() {
         return List.copyOf(progress.beaten);
@@ -759,6 +774,10 @@ public final class Run {
 
     /** Straight to a branch's boss, holding what that needs. */
     void practise(String wing) {
+        if (wing.equals(WON)) {
+            practiseWin();
+            return;
+        }
         if (wing.startsWith(FINALE)) {
             // Branches, and maybe the final boss that is wanted.
             List<String> parts = new ArrayList<>(List.of(wing.substring(FINALE.length()).split("/")));
@@ -781,6 +800,16 @@ public final class Run {
             site.forgetGround(player, spot);
             teleport(player, spot, at.yaw());
         }
+    }
+
+    /** The way down to the last fight, and then nobody is there. */
+    private void practiseWin() {
+        progress.wingsEntered = true;
+        hub.skip("ambush");
+        toBell();
+        examStarted = true;
+        if (hub.site.onExamStart != null) hub.site.onExamStart.accept(hub);
+        hub.after(hub.site.examDelay + 40, () -> examWon(hub));
     }
 
     /** Straight to the layer's last fight, as if these branches were done. */
@@ -1197,6 +1226,12 @@ public final class Run {
             loot.forEach(stack -> p.getInventory().placeItemBackInInventory(stack));
         }
         finish(choices.last() ? Outcome.WON : Outcome.NEXT);
+        if (homeNext()) hub.play(new PortalHome(hub));
+    }
+
+    /** Whether the ending comes after this layer: Claude goes ahead then. */
+    public boolean homeNext() {
+        return choices.lastLayer() && !choices.last();
     }
 
     /**
@@ -1212,7 +1247,8 @@ public final class Run {
 
     /** Ticks from the win to the way home: longer where somebody still has a walk ahead of them. */
     private int ending() {
-        return hub.site.examFloor != null && hub.site.examFloor.keeperGoes() != null ? 240 : 140;
+        int ticks = hub.site.examFloor != null && hub.site.examFloor.keeperGoes() != null ? 240 : 140;
+        return homeNext() ? Math.max(ticks, PortalHome.LENGTH) : ticks;
     }
 
     void finish(Outcome how) {
