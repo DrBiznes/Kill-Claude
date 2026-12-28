@@ -12,6 +12,7 @@ import com.killclaude.physics.deck.DeckPlanksBlock;
 import com.killclaude.physics.deck.TippingDeck;
 import com.killclaude.physics.toys.Toys;
 import com.killclaude.physics.toys.ToysModule;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
@@ -149,14 +150,14 @@ final class ToyBoat {
     }
 
     private static Block paint(int y) {
-        return y < BEACH + 5 ? Blocks.SPRUCE_PLANKS : y == BEACH + 5 ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.WHITE_CONCRETE;
+        return y < BEACH + 5 ? Blocks.SPRUCE_PLANKS : y == BEACH + 5 ? Blocks.STRIPPED_SPRUCE_WOOD : BuildingBlocks.CLAPBOARD_WHITE.get();
     }
 
     /** Three by three in a side of the hull. */
     private void porthole(int x, int y, int pz) {
-        for (int a = -1; a <= 1; a++) for (int h = -1; h <= 1; h++) s.set(x + a, y + h, pz, a == 0 || h == 0 ? Blocks.GLASS : Blocks.GOLD_BLOCK);
-        for (int a = -2; a <= 2; a++) for (int h : new int[] {-2, 2}) if (Math.abs(a) < 2) s.set(x + a, y + h, pz, Blocks.GOLD_BLOCK);
-        for (int h = -1; h <= 1; h++) for (int a : new int[] {-2, 2}) s.set(x + a, y + h, pz, Blocks.GOLD_BLOCK);
+        for (int a = -1; a <= 1; a++) for (int h = -1; h <= 1; h++) s.set(x + a, y + h, pz, a == 0 || h == 0 ? Blocks.GLASS : BuildingBlocks.PANEL_BRASS.get());
+        for (int a = -2; a <= 2; a++) for (int h : new int[] {-2, 2}) if (Math.abs(a) < 2) s.set(x + a, y + h, pz, BuildingBlocks.PANEL_BRASS.get());
+        for (int h = -1; h <= 1; h++) for (int a : new int[] {-2, 2}) s.set(x + a, y + h, pz, BuildingBlocks.PANEL_BRASS.get());
     }
 
     /** A wall across the hull with a gate in it. */
@@ -246,8 +247,8 @@ final class ToyBoat {
     private void trunks(BoatTrunks.Room room, int start) {
         for (BoatTrunks.Lane lane : room.lanes()) {
             for (int d = -1; d <= 1; d++) {
-                s.set(lane.x(), BELOW - 1, z + lane.home() + d, Blocks.GOLD_BLOCK);
-                for (int y = BELOW; y <= BELOW + 1; y++) s.set(lane.x(), y, z + start + d, d == 0 ? Blocks.GOLD_BLOCK : Blocks.STRIPPED_DARK_OAK_WOOD);
+                s.set(lane.x(), BELOW - 1, z + lane.home() + d, BuildingBlocks.PANEL_BRASS.get());
+                for (int y = BELOW; y <= BELOW + 1; y++) s.set(lane.x(), y, z + start + d, d == 0 ? BuildingBlocks.PANEL_BRASS.get() : Blocks.STRIPPED_DARK_OAK_WOOD);
             }
             BlockPos lamp = lane.lamp();
             s.set(lamp.getX(), lamp.getY(), lamp.getZ(), Blocks.REDSTONE_LAMP);
@@ -304,7 +305,7 @@ final class ToyBoat {
         // The cabin over it: its front wall looks out on the main deck.
         for (int pz = z - WIDE; pz <= z + WIDE; pz++) for (int y = ABOVE; y <= ABOVE + 5; y++) if (inside(FORE, y, pz)) {
             boolean window = Math.abs(pz - z) >= 5 && Math.abs(pz - z) <= 7 && y >= ABOVE + 1 && y <= ABOVE + 3;
-            s.set(FORE, y, pz, window ? Blocks.GLASS : y == ABOVE ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.WHITE_CONCRETE);
+            s.set(FORE, y, pz, window ? Blocks.GLASS : y == ABOVE ? Blocks.STRIPPED_SPRUCE_WOOD : BuildingBlocks.CLAPBOARD_WHITE.get());
         }
         Halls.gate(site, s, "boat_deck_in", FORE, ABOVE, z, Direction.EAST, false);
         site.arrival("boss_" + ID, 102.6, ABOVE, cz - 4, 60);
@@ -317,7 +318,7 @@ final class ToyBoat {
             }
         }
         // On its roof: a funnel, and a bowsprit with a brass ball.
-        s.fill(Sdf.cylinder(105.5, cz, 2.6, ABOVE + 7, ABOVE + 12), Mix.of(Blocks.WHITE_CONCRETE));
+        s.fill(Sdf.cylinder(105.5, cz, 2.6, ABOVE + 7, ABOVE + 12), Mix.of(BuildingBlocks.CLAPBOARD_WHITE.get()));
         s.fill(Sdf.cylinder(105.5, cz, 2.6, ABOVE + 13, ABOVE + 15), Mix.of(Blocks.RED_CONCRETE));
         s.fill(Sdf.cylinder(105.5, cz, 1.5, ABOVE + 15, ABOVE + 15), Mix.of(Blocks.BLACK_CONCRETE));
     }

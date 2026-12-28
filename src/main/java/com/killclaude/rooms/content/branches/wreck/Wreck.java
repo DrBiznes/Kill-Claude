@@ -8,6 +8,7 @@ import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.FigureheadEntity;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.content.branches.wreck.Hull.Hold;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -62,12 +63,14 @@ public final class Wreck {
             cover = Mix.of(Blocks.BARREL);
             pier = under = fill = Mix.of(Blocks.DARK_OAK_PLANKS);
             rock = Mix.of(Blocks.SMOOTH_SANDSTONE);
-            rim = Mix.of(Blocks.WAXED_CUT_COPPER);
+            trim = BuildingBlocks.CACHE;
+            rim = Mix.of(BuildingBlocks.PANEL_BRASS.get());
             deck = Mix.of(Blocks.OAK_PLANKS);
-            deckRim = Mix.of(Blocks.WAXED_CUT_COPPER);
+            deckRim = Mix.of(BuildingBlocks.PANEL_BRASS.get());
             light = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
             beam = shaft = jamb = Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState();
-            foot = head = frame = stand = Blocks.WAXED_CUT_COPPER.defaultBlockState();
+            foot = head = stand = BuildingBlocks.PANEL_BRASS.get().defaultBlockState();
+            frame = BuildingBlocks.TRIM_CACHE_CORNER.get().defaultBlockState();
             step = stair = Blocks.DARK_OAK_STAIRS;
             slab = Blocks.DARK_OAK_SLAB;
         }
@@ -89,6 +92,15 @@ public final class Wreck {
 
         Hull hull = new Hull(s);
         hull.build();
+        List<Integer> lanes = java.util.stream.Stream.concat(GUN_LANES.stream(), LONG_LANES.stream()).toList();
+        for (Hold hold : Hold.values()) for (int z = hold.from + 1; z < hold.to; z++) {
+            int at = z;
+            boolean clear = lanes.stream().noneMatch(lane -> Math.abs(lane - at) <= 3);
+            if (z % 12 == 9 && clear && z >= hold.from + 2 && z <= hold.to - 2) hull.porthole(z);
+            if (z % 12 == 3 && clear && z >= hold.from + 2 && z <= hold.to - 2) hull.hatch(z);
+            // The mast has its own timbers.
+            if (z % 6 == 0 && clear && Math.abs(z - MAST) > 3) hull.knees(z);
+        }
         hull.tunnel(Side.KEEL, Hull.STERN, Hold.CABIN.from - 1);
         hull.tunnel(Side.PORT, Hold.CABIN.to + 1, Hold.GUNS.from - 1);
         hull.tunnel(Side.KEEL, Hold.GUNS.to + 1, Hold.GALLEY.from - 1);
@@ -207,7 +219,7 @@ public final class Wreck {
         // The mast is a pillar on the keel and a bar across the room on either side.
         hull.box(0, -Hull.HIGH, MAST, 0, Hull.HIGH, MAST, Hull.log(Direction.Axis.Y));
         hull.box(-8, 5, MAST, 8, 5, MAST, Hull.log(Direction.Axis.X));
-        hull.set(0, 5, MAST, Blocks.WAXED_CUT_COPPER.defaultBlockState());
+        hull.set(0, 5, MAST, BuildingBlocks.PANEL_BRASS.get().defaultBlockState());
         List<Site.Spawn> spawns = new ArrayList<>();
         for (int side = -1; side <= 1; side += 2) for (int z : new int[] {MAST - 14, MAST + 14}) spawns.add(spawn(Side.KEEL, side * 7, z, false));
         site.fights.add(new Site.Fight("boss", trigger(Hold.MAIN), List.of("boss_in"), List.of("boss_out"), spawns, 0, 1, true, null, Wreck::home));

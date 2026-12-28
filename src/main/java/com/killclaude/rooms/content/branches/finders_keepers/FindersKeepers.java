@@ -7,6 +7,9 @@ import com.killclaude.enemy.Asks;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Tag;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.building.BuildingBlocks;
+import com.killclaude.rooms.building.Edges;
+import com.killclaude.rooms.content.cache.SeaView;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -20,6 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -28,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Finders Keepers (docs/layers/cache/README.md §7c): Claude's lost-property office, whole (Rooms 1-6 + The Magpie).
@@ -41,32 +46,31 @@ public final class FindersKeepers {
     public static final Wings.Wing WING = new Wings.Wing(ID, FindersKeepers::build, EnemyEntities.MAGPIE.id(), Blocks.YELLOW_WOOL, 0xE6B830,
             "Claude's lost-property office. Evictors steal five golden things from a plinth and carry them to wall holes; hit them to make them drop it and walk over it to return it. One room has a turning floor with levers that reverse it. Before the boss: nine things on scales, one is brass and lighter, two weighings to find it. Boss: The Magpie, opened by letting it grab three golden things.");
 
-    /** Plain lost-property office palette: dark oak trim/shelves, stone walls, oak plank & smooth stone fight floors. Never teal, blue, purple, red, or gold on fight floors. */
-    private static final Look OFFICE = new Look() {
-        {
-            base = Mix.of(Blocks.POLISHED_ANDESITE);
-            body = Mix.of(Blocks.SMOOTH_STONE);
-            course = frieze = Mix.of(Blocks.STONE_BRICKS);
-            floor = (x, y, z, seed, depth) -> {
-                int mx = Math.floorMod(x, 6), mz = Math.floorMod(z, 6);
-                if ((mx == 0 && mz == 0) || (mx == 3 && mz == 3)) return com.killclaude.rooms.building.BuildingBlocks.INSET_LIGHT.get().defaultBlockState();
-                return (mx == 0 || mz == 0 ? Blocks.SMOOTH_STONE : Blocks.OAK_PLANKS).defaultBlockState();
-            };
-            border = Mix.of(Blocks.POLISHED_ANDESITE);
-            dark = Mix.of(Blocks.DARK_OAK_PLANKS);
-            ceiling = Mix.of(Blocks.SMOOTH_STONE);
-            roof = Mix.of(Blocks.STONE_BRICKS);
-            cover = Mix.of(Blocks.DARK_OAK_PLANKS);
-            pier = under = fill = Mix.of(Blocks.STONE_BRICKS);
+    /**
+     * Dark wood below, cream above, and in every bay a cabinet full of what people left somewhere. Fight floors stay plain: never teal, blue,
+     * purple, red or gold on them.
+     */
+    private static class Office extends Look {
+        private static final Block[] LOST = {Blocks.BARREL, Blocks.BARREL, Blocks.CHISELED_BOOKSHELF, Blocks.RED_WOOL, Blocks.DECORATED_POT, Blocks.BLUE_WOOL, Blocks.HAY_BLOCK, Blocks.YELLOW_WOOL, Blocks.NOTE_BLOCK,
+                Blocks.CARVED_PUMPKIN, Blocks.GREEN_WOOL, Blocks.FLOWER_POT, Blocks.LANTERN, Blocks.TARGET, Blocks.WHITE_WOOL, Blocks.JUKEBOX};
+
+        Office() {
+            trim = BuildingBlocks.CACHE;
+            base = course = border = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
+            body = Mix.of(BuildingBlocks.PANEL_LIGHT.get());
+            frieze = dark = cover = Mix.of(Blocks.DARK_OAK_PLANKS);
+            floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 6) == 3 || Math.floorMod(z, 6) == 3 ? Blocks.STRIPPED_DARK_OAK_WOOD : Blocks.OAK_PLANKS).defaultBlockState();
+            ceiling = Mix.of(Blocks.SPRUCE_PLANKS);
+            roof = pier = under = fill = Mix.of(Blocks.DARK_OAK_PLANKS);
             rock = Mix.of(Blocks.STONE);
-            rim = Mix.of(Blocks.POLISHED_ANDESITE);
+            rim = deckRim = Mix.of(BuildingBlocks.PANEL_BRASS.get());
             deck = Mix.of(Blocks.OAK_PLANKS);
-            deckRim = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
             light = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
             beam = shaft = jamb = Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState();
-            foot = head = frame = stand = Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
-            step = stair = Blocks.STONE_BRICK_STAIRS;
-            slab = Blocks.STONE_BRICK_SLAB;
+            foot = head = stand = BuildingBlocks.PANEL_BRASS.get().defaultBlockState();
+            frame = BuildingBlocks.TRIM_CACHE_CORNER.get().defaultBlockState();
+            step = stair = Blocks.DARK_OAK_STAIRS;
+            slab = Blocks.DARK_OAK_SLAB;
         }
 
         @Override
@@ -76,10 +80,47 @@ public final class FindersKeepers {
 
         @Override
         public BlockState ceiling(int x, int y, int z, int fromMidX, int fromMidZ, long seed, float depth) {
-            if (Math.floorMod(x, 6) == 0 && Math.floorMod(z, 6) == 0) return light;
-            return super.ceiling(x, y, z, fromMidX, fromMidZ, seed, depth);
+            return Math.floorMod(fromMidX, 8) == 4 && Math.floorMod(fromMidZ, 8) == 4 ? light : super.ceiling(x, y, z, fromMidX, fromMidZ, seed, depth);
+        }
+
+        /** Two rows of pigeonholes, higher than a thief's hole is. */
+        @Override
+        protected @Nullable BlockState bay(Space.Cell c, int h, int floor) {
+            double t = Math.abs(c.t());
+            if (floor > 0 || t > 3.1 || h < 4 || h > 8) return null;
+            if (c.layer() > 0) return Blocks.DARK_OAK_PLANKS.defaultBlockState();
+            if (h % 2 == 0 || Math.round(t) % 2 == 1) return Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState();
+            double r = roll(c, 5);
+            if (r < 0.2) return Sculpt.AIR;
+            BlockState thing = LOST[(int) (roll(c, 6) * LOST.length)].defaultBlockState();
+            if (thing.hasProperty(BlockStateProperties.FACING)) return thing.setValue(BlockStateProperties.FACING, c.in());
+            return thing.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? thing.setValue(BlockStateProperties.HORIZONTAL_FACING, c.in()) : thing;
+        }
+    }
+
+    private static final Look OFFICE = new Office();
+
+    /** Where the gold is kept: iron, brass, and drawers with a lock on each. */
+    private static final Look STRONGROOM = new Office() {
+        {
+            base = body = frieze = ceiling = roof = Mix.of(BuildingBlocks.HULL_PLATE.get());
+            border = Mix.of(BuildingBlocks.HULL_PLATE.get());
+            floor = (x, y, z, seed, depth) -> {
+                double r = Math.hypot(x - VAULT.getX(), z - VAULT.getZ());
+                return (Math.abs(r - 8) < 0.6 || Math.abs(r - 15) < 0.6 ? BuildingBlocks.HULL_PLATE.get() : Blocks.POLISHED_ANDESITE).defaultBlockState();
+            };
+            beam = shaft = jamb = BuildingBlocks.PANEL_BRASS.get().defaultBlockState();
+            foot = head = BuildingBlocks.HULL_PLATE.get().defaultBlockState();
+        }
+
+        @Override
+        protected @Nullable BlockState bay(Space.Cell c, int h, int floor) {
+            if (floor > 0 || Math.abs(c.t()) > c.half() - 1.4 || h < 4 || h > 8) return null;
+            return c.layer() > 0 ? null : h == 6 ? BuildingBlocks.PANEL_BRASS.get().defaultBlockState() : BuildingBlocks.TRIM_CACHE_CORNER.get().defaultBlockState();
         }
     };
+
+    private static final BlockPos VAULT = new BlockPos(0, 1, 205);
 
     public static Site build() {
         Site site = new Site(ID, ORIGIN, 0x4C4F5354L);
@@ -95,6 +136,7 @@ public final class FindersKeepers {
         turntable(site, s);
         scales(site, s);
         vault(site, s);
+        s.look = OFFICE;
         Halls.woolRoom(site, s, ID, 0, 236, 1, Direction.NORTH);
 
         // Corridors carved after rooms so they open cleanly through the walls.
@@ -123,16 +165,14 @@ public final class FindersKeepers {
         site.arrival("boss", 0.5, 1, 180.0, 0);
 
         // Cameras for levelViews.
-        site.camera("lobby", -6, 5, -4, 2, 2, 8)
-                .camera("counter", -10, 8, 20, 2, 2, 33)
-                .camera("counter_low", -6, 3, 21, 5, 2, 32)
-                .camera("shelves", -13, 10, 56, 2, 2, 73)
-                .camera("shelves_holes", 5, 5, 76, 15, 2, 70)
-                .camera("shelves_low", 0, 3, 56, 0, 2, 74)
-                .camera("turntable", -13, 10, 122, 0, 2, 136)
+        site.camera("lobby", -6, 6, 2, 4, 2, 9)
+                .camera("counter", -8, 7, 20, 2, 3, 36)
+                .camera("shelves", -4, 9, 56, 3, 5, 80)
+                .camera("shelves_low", 0, 3, 74, 6, 5, 89)
+                .camera("cloakroom", -3, 6, 97, 3, 2, 106)
+                .camera("turntable", -10, 9, 124, 2, 3, 138)
                 .camera("scales", 4, 6, 161, -4, 2, 171)
-                .camera("counter_scales", -5, 5, 162, 6, 2, 170)
-                .camera("vault", -14, 12, 190, 0, 3, 205)
+                .camera("vault", -8, 7, 192, 3, 4, 210)
                 .camera("wool", 6, 5, 230, -2, 2, 238);
         return site;
     }
@@ -146,7 +186,9 @@ public final class FindersKeepers {
     private static void counter(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-12, 1, 18, 12, 11, 44, 2), null, 1, Space.Bays.STRAIGHT);
         // Seal rounded ceiling corners so no diagonal sunlight pinholes leak onto the floor.
-        s.box(-14, 13, 16, 14, 13, 46, Blocks.STONE_BRICKS);
+        s.box(-14, 13, 16, 14, 13, 46, Blocks.DARK_OAK_PLANKS);
+        // The post comes in through brass pipes, one for each side.
+        for (int side : new int[] {-1, 1}) Halls.pipe(s, new Vec3(side * 7.5, 10.4, 17), new Vec3(side * 7.5, 10.4, 45), 0.7);
 
         // Central low dark treasure plinth at (0, 1, 31).
         plinth(s, 0, 1, 31);
@@ -177,9 +219,9 @@ public final class FindersKeepers {
     // ---- Room 2: Shelves A to F (x -16..16, z 54..88, floor y 1) --------------------------------
 
     private static void shelves(Site site, Sculpt s) {
-        Space.build(s, Sdf.slabRound(-16, 1, 54, 16, 12, 88, 2), null, 1, Space.Bays.STRAIGHT);
-        // Seal rounded ceiling corners so no diagonal sunlight pinholes leak onto the floor.
-        s.box(-18, 14, 52, 18, 14, 90, Blocks.STONE_BRICKS);
+        // A long hall under a round roof, and at its far end the sea.
+        Space.build(s, Sdf.slabRound(-16, 1, 54, 16, 16, 88, 1), Space.barrel(-16, 16, 10, 5.6, true), 1, Space.Bays.STRAIGHT);
+        for (int side : new int[] {-1, 1}) SeaView.window(s, side * 10, 6, 89, Direction.SOUTH, 3, 2, 5, 12);
 
         // Central low dark treasure plinth at (0, 1, 71).
         plinth(s, 0, 1, 71);
@@ -221,13 +263,14 @@ public final class FindersKeepers {
 
     private static void cloakroom(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-10, 1, 96, 10, 9, 112, 2), null, 1, Space.Bays.STRAIGHT);
-        s.box(-12, 11, 94, 12, 11, 114, Blocks.STONE_BRICKS);
-        // Coat racks & storage barrels along the side walls.
-        for (int z = 99; z <= 109; z += 3) {
-            s.box(-9, 1, z, -9, 3, z, Blocks.DARK_OAK_FENCE);
-            s.set(-9, 4, z, Blocks.LANTERN);
-            s.set(9, 1, z, Blocks.BARREL);
-            s.set(9, 2, z, Blocks.BOOKSHELF);
+        s.box(-12, 11, 94, 12, 11, 114, Blocks.DARK_OAK_PLANKS);
+        // Two rows of coats nobody came back for, and a trunk under every other one.
+        Block[] coats = {Blocks.RED_BANNER, Blocks.LIGHT_GRAY_BANNER, Blocks.GREEN_BANNER, Blocks.YELLOW_BANNER, Blocks.BROWN_BANNER, Blocks.CYAN_BANNER, Blocks.ORANGE_BANNER};
+        for (int side : new int[] {-1, 1}) {
+            for (int z = 98; z <= 110; z++) s.set(side * 7, 4, z, BuildingBlocks.PANEL_BRASS.get());
+            for (int z = 98; z <= 110; z += 2) s.set(side * 7, 1, z, coats[Math.floorMod(z / 2 + side, coats.length)].defaultBlockState().setValue(BlockStateProperties.ROTATION_16, side < 0 ? 12 : 4));
+            for (int z = 97; z <= 111; z += 14) s.box(side * 7, 1, z, side * 7, 4, z, Blocks.STRIPPED_DARK_OAK_WOOD);
+            for (int z = 99; z <= 109; z += 5) s.set(side * 9, 1, z, Blocks.BARREL);
         }
         site.supply("cloakroom", -6, 1, 104, Direction.EAST);
     }
@@ -235,8 +278,8 @@ public final class FindersKeepers {
     // ---- Room 4: The Turntable (x -16..16, z 120..152, 4 holes, 2 waves) ------------------------
 
     private static void turntable(Site site, Sculpt s) {
-        Space.build(s, Sdf.slabRound(-16, 1, 120, 16, 12, 152, 3), null, 1, Space.Bays.STRAIGHT);
-        s.box(-18, 14, 118, 18, 14, 154, Blocks.STONE_BRICKS);
+        // Eight sides and a round roof, because the floor turns.
+        Space.build(s, Sdf.slabRound(-16, 1, 120, 16, 17, 152, 8), Space.dome(0.5, 136.5, 21, 10, 7), 1, Space.Bays.STRAIGHT);
 
         Turntable.build(site, s, new BlockPos(0, 1, 136));
         plinth(s, 0, 1, 136);
@@ -266,8 +309,8 @@ public final class FindersKeepers {
     // ---- Room 5: The Scales (x -10..10, z 160..176, puzzle + supplies) --------------------------
 
     private static void scales(Site site, Sculpt s) {
-        Space.build(s, Sdf.slabRound(-10, 1, 160, 10, 9, 176, 2), null, 1, Space.Bays.STRAIGHT);
-        s.box(-12, 11, 158, 12, 11, 178, Blocks.STONE_BRICKS);
+        s.look = STRONGROOM;
+        Space.build(s, Sdf.slabRound(-10, 1, 160, 10, 12, 176, 1), Space.barrel(-10, 10, 7, 4.6, true), 1, Space.Bays.STRAIGHT);
         LostScales.build(site, s);
         site.supply("scales", -4, 1, 162, Direction.SOUTH);
     }
@@ -275,10 +318,8 @@ public final class FindersKeepers {
     // ---- Room 6: Boss — The Vault (round, 38 across, centre (0, 1, 205)) ------------------------
 
     private static void vault(Site site, Sculpt s) {
-        int cz = 205, r = 19;
-        Space.build(s, Sdf.cylinder(0.5, cz + 0.5, r, 1, 15), null, 1, Space.Bays.STRAIGHT);
-        // Seal roof solid against pinholes.
-        s.fill(Sdf.cylinder(0.5, cz + 0.5, r + 2, 16, 17), Mix.of(Blocks.STONE_BRICKS));
+        int cz = VAULT.getZ(), r = 19;
+        Space.build(s, Sdf.cylinder(0.5, cz + 0.5, r, 1, 19), Space.dome(0.5, cz + 0.5, r, 10, 8.5), 1, Space.Bays.round(0.5, cz + 0.5, 16));
 
         // Two thief holes for round 2 Evictors.
         thiefHole(s, -18, 1, cz, Direction.WEST);
@@ -297,7 +338,8 @@ public final class FindersKeepers {
 
     /** A 3x3 low dark deepslate-slab plinth so Evictors easily reach the items and gold pops visually. */
     private static void plinth(Sculpt s, int cx, int feet, int cz) {
-        s.box(cx - 1, feet - 1, cz - 1, cx + 1, feet - 1, cz + 1, Blocks.DEEPSLATE_TILES);
+        s.box(cx - 1, feet - 1, cz - 1, cx + 1, feet - 1, cz + 1, BuildingBlocks.PANEL_DARK.get());
+        Edges.border(s, BuildingBlocks.EDGE_STRIP_LIGHT.get(), cx - 2, feet, cz - 2, cx + 2, cz + 2);
         s.box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1, Sculpt.slab(Blocks.DEEPSLATE_TILE_SLAB, false));
     }
 
@@ -314,7 +356,7 @@ public final class FindersKeepers {
         for (int d = 0; d <= 1; d++) {
             int x = wallX + dx * d;
             s.box(x, feet, cz - 1, x, feet + 1, cz + 1, Sculpt.AIR);
-            s.box(x, feet - 1, cz - 1, x, feet - 1, cz + 1, Blocks.POLISHED_ANDESITE);
+            s.box(x, feet - 1, cz - 1, x, feet - 1, cz + 1, Blocks.DARK_OAK_PLANKS);
             s.box(x, feet + 2, cz - 1, x, feet + 2, cz + 1, Blocks.DARK_OAK_PLANKS);
         }
         int backX = wallX + dx * 2;

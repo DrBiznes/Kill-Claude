@@ -1,5 +1,6 @@
 package com.killclaude.rooms.style;
 
+import com.killclaude.rooms.building.BuildingBlocks.Trim;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.sculpt.Sculpt;
 import net.minecraft.core.Direction;
@@ -33,6 +34,8 @@ public class Look {
     public Block step = Blocks.SMOOTH_QUARTZ_STAIRS, slab = Blocks.SMOOTH_QUARTZ_SLAB;
     /** Runs round the top of a wall, upside down. */
     public @Nullable Block stair = Blocks.SMOOTH_QUARTZ_STAIRS;
+    /** The world's own band with a pattern: in place of {@link #course} along the walls, and round every door. */
+    public @Nullable Trim trim;
     /** Whether posts spread out under a flat ceiling. */
     public boolean heads = true;
     /** Blocks from one row of windows to the next in a tall room. */
@@ -66,6 +69,7 @@ public class Look {
         // Deep in a branch the rock comes up from the floor, as one mass with a green edge.
         double line = c.depth() < 0.25 ? -9 : (c.depth() - 0.25) * 7 + Space.wave(c.seed() + 3, c.x(), 0, c.z(), 7) * (3 + c.depth() * 5);
         if (c.v() < line) return c.v() > line - 1.2 ? Blocks.MOSS_BLOCK.defaultBlockState() : rock.at(c.x(), c.y(), c.z(), c.seed(), c.depth());
+        if (trim != null && (c.v() == 2 || h == 0 && c.v() > 2)) return trim.along(c.in().getClockWise().getAxis());
         Mix mix = c.v() < 2 ? base : c.v() == 2 || h == 0 ? course : c.up() < 2 ? frieze : body;
         return mix.at(c.x(), c.y(), c.z(), c.seed(), c.depth());
     }

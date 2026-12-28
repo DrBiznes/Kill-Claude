@@ -65,6 +65,7 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Stargazer | *otherside* | *Far*, *Relic* |
 | High Striker | *Mall* | *Cat*, *Pigstep* |
 | Grandfather | *Mellohi* | *Stal* |
+| Prompter | *Relic* | *Far* |
 | Gardener | *Cat* | *Mellohi*, *Far* |
 | Firework bosses | *Strad* | *Pigstep*, *Mall* |
 | The Tutorial | *Creator* | *Precipice*, *Pigstep* |
@@ -76,6 +77,7 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Exploring | *Crescent Dunes*, *Echo in the Wind*, *A Familiar Room*, *Bromeliad* (Aaron Cherof) | *Stand Tall*, *Left to Bloom*, *One More Day*, *Wending* (Lena Raine) |
 | Egg Timer | *Far* | *Stal* |
 | Skipper | *Mellohi* | *Mall* |
+| Sphinx | *Stal* | *Blocks* |
 | Brain Freeze | *Relic* | *Blocks* |
 | Jack | *Creator (Music Box)* | *Cat* |
 | Sweeper | *Strad* | *Chirp* |

@@ -10,17 +10,15 @@ import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.enemy.boss.SkaterEntity;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
-import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.Site.SupplyKind;
-import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Frost;
 import com.killclaude.rooms.style.Halls;
-import com.killclaude.rooms.style.WoolStand;
 import java.util.List;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -31,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -38,8 +37,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Snow Globe, Cold Storage's landmark building branch on {@code wide_spot} (92, 62, -14)
- * (docs/layers/cold_storage/README.md §4a).
+ * The Snow Globe, a branch of Cold Storage behind a door: it stands on the table of a shop ({@link CurioShop}), and the party walks in
+ * at its foot (docs/layers/cold_storage/README.md §4a).
  *
  * <p>The music box in the foot ({@link MusicBox}), a fight in the garden, the house, and a second fight that begins when a shake brings
  * the shelf down which leads to the attic. From the lookout over the pond the party jumps down to The Skater.
@@ -52,6 +51,7 @@ public final class SnowGlobe {
     private SnowGlobe() {}
 
     public static final String ID = "snow_globe";
+    public static final BlockPos ORIGIN = new BlockPos(-1024, 112, -1600);
     private static final int COOLDOWN_TICKS = 400; // 20 s
     private static final int RUMBLE_TICKS = 30;    // 1.5 s
 
@@ -64,23 +64,46 @@ public final class SnowGlobe {
 
     private static final WeakHashMap<LiveSite, GlobeState> STATES = new WeakHashMap<>();
 
-    static void build(Site site, Sculpt s) {
-        Plot p = ColdStorage.plot("wide_spot");
-        int cx = p.x(), cy = p.y(), cz = p.z(); // (92, 62, -14)
-        int footFeet = cy + 1;                  // 63
-        int floorY = cy + 9;                    // 71
-        int floorFeet = floorY + 1;             // 72
+    public static Site build() {
+        Site site = new Site(ID, ORIGIN, 0x610BEL);
+        site.mapInside = true;
+        site.biome = Biomes.ICE_SPIKES;
+        Sculpt s = site.sculpt;
+        s.look = CurioShop.TOWN;
+        CurioShop.build(s);
+        globe(site, s);
+        Halls.lobby(site, s, -CurioShop.HALF - 14, 0, 1, Direction.EAST, null);
+        Halls.corridor(s, -CurioShop.HALF - 5, 0, -CurioShop.HALF, 0, 1);
+        s.clear(-CurioShop.HALF + 1, 1, -4, -CurioShop.HALF + 3, 7, 4);
+        site.camera("lobby", -CurioShop.HALF - 20, 6, -5, -CurioShop.HALF - 8, 2, 2)
+                .camera("shop", -43, 5, 8, 0, 20, 0)
+                .camera("shop_window", -40, 30, -30, 46, 30, 10)
+                .camera("shop_shelves", -30, 14, 30, 10, 28, -45)
+                .camera("foot", 14, 7, 10, -8, 2, -6)
+                .camera("garden", 2, 13, 20, 0, 13, -14)
+                .camera("pond", -3, 15, -5, 6, 10, 16)
+                .camera("house", 3, 12, -11, -4, 11, -16)
+                .camera("wool", -6, 15, -51, 2, 11, -60);
+        return site;
+    }
+
+    private static void globe(Site site, Sculpt s) {
+        int cx = 0, cy = 0, cz = 0;
+        int footFeet = cy + 1;
+        int floorY = cy + 9;
+        int floorFeet = floorY + 1;
         double r = 24.0;
 
         // 1. Dark wood & gold cylindrical foot (hollow inside for Room 1: The Foot)
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, r, cy, cy + 1), Mix.of(Blocks.BLACK_CONCRETE));
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, r - 0.5, cy + 2, cy + 6), Mix.of(Blocks.DARK_OAK_PLANKS));
-        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, r + 0.2, cy + 7, cy + 8), Mix.of(Blocks.GOLD_BLOCK));
+        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, r + 0.2, cy + 7, cy + 8), Mix.of(BuildingBlocks.PANEL_BRASS.get()));
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, r - 0.8, floorY, floorY), Mix.of(Blocks.SNOW_BLOCK));
 
         // Hollow out Room 1 (The Foot) at y = 63..69
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 19.0, footFeet, cy + 7), Mix.of(Blocks.AIR));
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 19.5, cy, cy), Mix.of(Blocks.SPRUCE_PLANKS));
+        foot(s, cx, cy, cz);
         // Warm floor lamps in the foot
         for (int dx : new int[] {-10, 0, 10}) {
             for (int dz : new int[] {-8, 8}) {
@@ -92,19 +115,7 @@ public final class SnowGlobe {
         int doorX = cx - 23; // 69
         s.clear(doorX - 3, footFeet, cz - 2, doorX + 6, footFeet + 4, cz + 2);
         s.box(doorX - 3, cy, cz - 3, doorX + 6, cy, cz + 3, Blocks.SPRUCE_PLANKS);
-        Frost.lamp(s, doorX - 3, footFeet, cz - 4);
-        Frost.lamp(s, doorX - 3, footFeet, cz + 4);
         s.set(doorX, footFeet + 5, cz, Blocks.OCHRE_FROGLIGHT);
-
-        // Register building branch door, slot, arrivals, label, and building volume
-        Halls.gate(site, s, "gate_" + ID, doorX, footFeet, cz, Direction.WEST, true);
-        site.slots.add(ID);
-        site.arrival("gate_" + ID, doorX - 4.5, footFeet, cz + 0.5, 90);
-        site.arrival("in_" + ID, doorX + 2.5, footFeet, cz + 0.5, -90);
-        site.labels.put("gate_" + ID, new Vec3(doorX - 1.5, footFeet + 6, cz + 0.5));
-        site.buildings.put(ID, new Site.Building(ID,
-                List.of(box(cx - 24, cy, cz - 24, cx + 24, cy + 44, cz + 24)),
-                box(doorX - 2, footFeet, cz - 2, doorX - 1, footFeet + 2, cz + 2)));
 
         // Room 1 music-box crank + wide stair rising from the foot (y=63) up to the globe floor (y=72)
         for (int step = 0; step < 9; step++) {
@@ -123,10 +134,7 @@ public final class SnowGlobe {
         double domeY = cy + 19.0;
         Sdf domeShell = Sdf.sphere(cx + 0.5, domeY, cz + 0.5, r).shell(1.35)
                 .and(Sdf.box(cx - 26, floorY, cz - 26, cx + 26, cy + 45, cz + 26));
-        s.fill(domeShell, (x, y, z, seed, depth) -> {
-            double frost = Noise.at(922, x / 5.0, y / 5.0, z / 5.0);
-            return (frost > 0.72 ? Blocks.WHITE_STAINED_GLASS : Blocks.GLASS).defaultBlockState();
-        });
+        s.fill(domeShell, Mix.of(BuildingBlocks.CLEAR_GLASS.get()));
 
         // 3. Flat snowy globe floor + central ice pond (never blue ice!) + warm flush lights
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, r - 1.5, floorY, floorY), Frost.SNOW);
@@ -180,14 +188,20 @@ public final class SnowGlobe {
         });
 
         // 7. Gated wool stand inside the cottage's back alcove (opened when The Skater is defeated)
-        s.clear(hx - 2, floorFeet, hz - 4, hx + 2, floorFeet + 3, hz - 4);
+        // The way on goes through the back of the globe and over to the shelf, in a case of glass.
+        int wall = CurioShop.HALF;
+        s.box(-3, floorY, -wall + 1, 3, floorY, hz - 5, Blocks.STRIPPED_DARK_OAK_WOOD);
+        for (int z = -wall + 1; z <= hz - 5; z++) {
+            boolean frame = Math.floorMod(z, 6) == 0;
+            for (int side : new int[] {-3, 3}) s.box(side, floorFeet, z, side, floorFeet + 5, z, frame ? BuildingBlocks.PANEL_BRASS.get() : BuildingBlocks.CLEAR_GLASS.get());
+            s.box(-3, floorFeet + 5, z, 3, floorFeet + 5, z, frame ? BuildingBlocks.PANEL_BRASS.get() : BuildingBlocks.CLEAR_GLASS.get());
+            if (frame) s.set(0, floorFeet + 5, z, Blocks.OCHRE_FROGLIGHT);
+        }
+        s.clear(-2, floorFeet, -wall + 1, 2, floorFeet + 4, hz - 4);
+        Halls.woolRoom(site, s, ID, 0, -wall - 14, floorFeet, Direction.SOUTH);
+        Halls.corridor(s, 0, -wall - 5, 0, -wall, floorFeet);
+        s.clear(-2, floorFeet, -wall + 1, 2, floorFeet + 4, -wall + 3);
         Halls.gate(site, s, "cage_" + ID, hx, floorFeet, hz - 4, Direction.SOUTH, true);
-        // A closed shed that sticks out of the back of the globe, on brackets: the ball is too narrow there for the whole stand.
-        for (int down = 1; down <= 5; down++) s.box(hx - 4, floorY - down, hz - 14 + 2 * down, hx + 4, floorY - down, hz - 5, Blocks.SPRUCE_PLANKS);
-        s.box(hx - 4, floorY, hz - 14, hx + 4, floorFeet + 7, hz - 5, Blocks.SPRUCE_PLANKS);
-        s.clear(hx - 3, floorFeet, hz - 13, hx + 3, floorFeet + 6, hz - 5);
-        s.set(hx, floorFeet + 7, hz - 7, Blocks.OCHRE_FROGLIGHT);
-        WoolStand.build(site, s, ID, hx, floorFeet, hz - 10, Direction.SOUTH);
 
         // 8. Boss fight: The Skater on the pond in front of the house (center cx, floorFeet, cz + 4)
         List<Site.Spawn> bossSpawns = List.of(
@@ -235,8 +249,23 @@ public final class SnowGlobe {
                 (live, round) -> live.run.say(Component.translatable("killclaude.boss.skater.round" + round)),
                 player -> {}));
 
-        site.arrival("boss_" + ID, hx + 0.5, floorFeet + 4, hz + 5.5, 0);
-        site.mapInsides.add(box(cx - 24, cy, cz - 24, cx + 24, cy + 44, cz + 24));
+        site.arrival("boss", hx + 0.5, floorFeet + 4, hz + 5.5, 0);
+    }
+
+    /** Panels between brass ribs with the town's band over them, the same inside and out, and rings of darker wood in the floor. */
+    private static void foot(Sculpt s, int cx, int cy, int cz) {
+        for (int dx = -25; dx <= 25; dx++) for (int dz = -25; dz <= 25; dz++) {
+            double d = Math.hypot(dx, dz), a = (Math.atan2(dz, dx) + Math.PI) % (Math.PI / 12) - Math.PI / 24;
+            if (d < 19 && (Math.abs(d - 7) < 0.6 || Math.abs(d - 11) < 0.6)) s.set(cx + dx, cy, cz + dz, Blocks.DARK_OAK_PLANKS);
+            boolean face = d > 18.9 && d <= 20.2 || d > 22.2 && d <= 23.5;
+            if (!face) continue;
+            boolean rib = Math.abs(a) * d < 0.7;
+            for (int y = cy + 2; y <= cy + 6; y++) {
+                s.set(cx + dx, y, cz + dz, rib ? BuildingBlocks.PANEL_BRASS.get().defaultBlockState()
+                        : y == cy + 6 ? BuildingBlocks.COLD_STORAGE.along(Math.abs(dx) > Math.abs(dz) ? Direction.Axis.Z : Direction.Axis.X)
+                        : BuildingBlocks.PANEL_SLATE.get().defaultBlockState());
+            }
+        }
     }
 
     private static GlobeState state(LiveSite live) {
@@ -289,16 +318,18 @@ public final class SnowGlobe {
 
     /** Eleven by nine, two floors. The way up is a shelf that has yet to come down, and the lookout's front is glass until the boss is there. */
     private static void house(Site site, Sculpt s, int hx, int feet, int hz) {
-        s.box(hx - 5, feet, hz - 4, hx + 5, feet + 7, hz + 4, Frost.TIMBER);
+        s.box(hx - 5, feet, hz - 4, hx + 5, feet + 7, hz + 4, BuildingBlocks.CLAPBOARD_RED.get());
+        for (int side : new int[] {-5, 5}) for (int end : new int[] {-4, 4}) s.box(hx + side, feet, hz + end, hx + side, feet + 7, hz + end, BuildingBlocks.CLAPBOARD_WHITE.get());
         s.clear(hx - 4, feet, hz - 3, hx + 4, feet + 2, hz + 3);
         s.box(hx - 4, feet + 3, hz - 3, hx + 4, feet + 3, hz + 3, Blocks.SPRUCE_PLANKS);
         s.clear(hx - 4, feet + 4, hz - 3, hx + 4, feet + 7, hz + 3);
         site.door("globe_house", hx - 1, feet, hz + 4, hx + 1, feet + 2, hz + 4, Blocks.DARK_OAK_PLANKS.defaultBlockState(), true);
         site.door("globe_attic", hx - 1, feet + 4, hz + 4, hx + 1, feet + 6, hz + 4, Blocks.DARK_OAK_PLANKS.defaultBlockState(), true);
         for (int side : new int[] {-1, 1}) s.box(hx + side * 3, feet + 1, hz + 4, hx + side * 3, feet + 2, hz + 4, Blocks.OCHRE_FROGLIGHT);
-        for (int step = 0; step <= 4; step++) s.box(hx - 6, feet + 8 + step, hz - 5 + step, hx + 6, feet + 8 + step, hz + 5 - step, Blocks.SNOW_BLOCK);
+        for (int step = 0; step <= 4; step++) s.box(hx - 6, feet + 8 + step, hz - 5 + step, hx + 6, feet + 8 + step, hz + 5 - step, BuildingBlocks.SHINGLES_SNOWY.block().get());
         s.set(hx, feet + 8, hz, Blocks.OCHRE_FROGLIGHT);
 
+        s.box(hx - 4, feet - 1, hz - 3, hx + 4, feet - 1, hz + 3, Blocks.SPRUCE_PLANKS);
         // Warm: a fire in a hearth, and its chimney.
         s.box(hx - 4, feet, hz + 1, hx - 4, feet + 2, hz + 3, Blocks.BRICKS);
         s.set(hx - 4, feet, hz + 2, Blocks.CAMPFIRE);
@@ -318,12 +349,12 @@ public final class SnowGlobe {
         s.box(hx - 5, feet + 3, hz + 5, hx + 5, feet + 3, hz + 7, Blocks.SPRUCE_PLANKS);
         s.clear(hx - 4, feet + 4, hz + 5, hx + 4, feet + 6, hz + 6);
         for (int side : new int[] {-5, 5}) {
-            s.box(hx + side, feet + 4, hz + 5, hx + side, feet + 6, hz + 7, Blocks.GLASS);
+            s.box(hx + side, feet + 4, hz + 5, hx + side, feet + 6, hz + 7, BuildingBlocks.CLEAR_GLASS.get());
             s.box(hx + side, feet, hz + 7, hx + side, feet + 2, hz + 7, Blocks.STRIPPED_SPRUCE_LOG);
         }
         s.box(hx - 5, feet + 7, hz + 5, hx + 5, feet + 7, hz + 7, Blocks.SPRUCE_PLANKS);
         s.set(hx, feet + 7, hz + 6, Blocks.OCHRE_FROGLIGHT);
-        site.door("globe_lookout", hx - 4, feet + 4, hz + 7, hx + 4, feet + 6, hz + 7, Blocks.GLASS.defaultBlockState(), true);
+        site.door("globe_lookout", hx - 4, feet + 4, hz + 7, hx + 4, feet + 6, hz + 7, BuildingBlocks.CLEAR_GLASS.get().defaultBlockState(), true);
         // Snow to land in.
         for (int side : new int[] {-3, 3}) s.box(hx + side - 1, feet, hz + 8, hx + side + 1, feet, hz + 9, Blocks.SNOW_BLOCK);
     }
