@@ -8,8 +8,10 @@ import com.killclaude.run.Run;
 import com.killclaude.world.hub.Hub;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
@@ -38,12 +40,16 @@ import org.jetbrains.annotations.Nullable;
  * <p>The gate comes first. Whoever comes near it finds him there, or sees him hurry.
  */
 final class Mind {
-    /** Whoever is this near his place at the gate has come for a run, and this near he should be standing there already. */
+    /** He doesn't leave the gate while somebody is this near it, and this near they are standing at it. */
     private static final double COMES = 34, THERE = 14;
-    /** Further than this from the gate he takes a mail tube when somebody comes to it. */
-    private static final double TOO_FAR = 30;
-    /** For {@code HostEntity}'s speed, as a factor. About 3.5 and 6 blocks a second. */
-    private static final double WALK = 0.88, BRISK = 0.98, HURRY = 1.17;
+    /** So many seconds somebody stands at the gate before he comes without the bell. */
+    private static final int LINGERS = 12;
+    /** Called to the gate from further off, he comes into sight this far down the road, in blocks. */
+    private static final double SEEN = 28;
+    /** Ticks from the bell until he answers, whatever is in his way. */
+    private static final int ANSWERS = 100;
+    /** For {@code HostEntity}'s speed, as a factor. About 3.5 and 7 blocks a second. */
+    private static final double WALK = 0.88, BRISK = 0.98, HURRY = 1.27;
     /** Showing somebody the way, he waits when nobody is this near. */
     private static final double WAITS = 20;
     /** Ticks from one point of a road to the next where nobody sees him walk. */
@@ -73,8 +79,12 @@ final class Mind {
     private Vec3 position;
     private @Nullable HostEntity body;
     private int until, stand, moveOn;
-    /** He has been called to the gate and says goodbye first. */
-    private int leaves;
+    /** Who has rung the bell and waits for him, and when he answers them at the latest, or 0. */
+    private final Set<UUID> rang = new LinkedHashSet<>();
+    private int answerBy;
+    private int lingers;
+    /** Running to the gate, and hasn't said so yet. */
+    private boolean shouts;
     /** Asked to come to the gate: he waits there for so long, with nobody near. */
     private int promised;
     private @Nullable UUID watched;
@@ -152,17 +162,21 @@ final class Mind {
             guide();
             return;
         }
-        if (leaves > 0) {
-            if (--leaves == 0) toGateAtOnce();
-            return;
-        }
         // Also when he was on his way there already, but in no hurry.
-        if ((chore != Chore.SORTING || way != null && !hurry) && wanted(COMES)) call();
+        if ((chore != Chore.SORTING || way != null && !hurry) && called()) call();
         if (way != null) walk();
         else if (now >= until && !(chore == Chore.SORTING && (now < promised || wanted(COMES)))) next();
         else if (chore == Chore.WATCHING) watch();
         else work();
+        answer();
         if (body() != null && now % 5 == 0) company();
+    }
+
+    /** Whether he has to be at the gate though nobody rang: it is open, or somebody stands there and doesn't know about the bell. */
+    private boolean called() {
+        if (Hub.gateIsOpen(level.getServer())) return true;
+        if (now % 20 == 0) lingers = level.players().stream().anyMatch(p -> !p.isSpectator() && p.position().distanceTo(gate) < THERE) ? lingers + 1 : 0;
+        return lingers >= LINGERS;
     }
 
     /** Whether somebody is at the gate or it is open. */
@@ -241,29 +255,50 @@ final class Mind {
         }
     }
 
-    /** Somebody comes to the gate. */
+    /** He is wanted at the gate: he comes running, the last stretch of road for all to see, from wherever he was. */
     private void call() {
-        boolean near = body() != null && level.players().stream().anyMatch(p -> p.distanceTo(body) < 10);
         go(Chore.SORTING);
         hurry = true;
-        if (wanted(THERE) && where().distanceTo(gate) > 8) toGateAtOnce();
-        else if (Ways.length(where(), way) > TOO_FAR) {
-            if (near) {
-                line("called");
-                leaves = 35;
-            } else toGateAtOnce();
+        if (Ways.length(where(), way) > SEEN) {
+            int from = way.size() - 1;
+            while (from > 0 && Ways.length(way.get(from - 1), way.subList(from, way.size())) <= SEEN) from--;
+            puff();
+            put(way.get(from));
+            puff();
+            at = Math.min(from + 1, way.size() - 1);
         }
+        shouts = true;
     }
 
-    /** By mail tube, or straight to his place if somebody waits there already. */
-    private void toGateAtOnce() {
-        boolean there = wanted(THERE) && !Hub.gateIsOpen(level.getServer()) || body() == null && Hub.gateIsOpen(level.getServer());
-        Vec3 out = there ? gate : place(HubHost.TUBE);
-        puff();
-        put(out);
-        puff();
-        go(Chore.SORTING);
-        hurry = true;
+    /** Somebody has rung the bell. */
+    void ring(ServerPlayer player) {
+        // Whoever he shows round comes first.
+        if (lead != null) return;
+        rang.add(player.getUUID());
+        promised = now + 20 * 120;
+        if (answerBy == 0) answerBy = now + ANSWERS;
+        if (chore != Chore.SORTING || way != null && !hurry) call();
+    }
+
+    /** Those who rang get what a click on him gives as soon as he is there, and he is there in five seconds at the latest. */
+    private void answer() {
+        if (answerBy == 0 || body() == null || way != null && now < answerBy) return;
+        if (way != null || flat(body.position(), gate) > 0.8) {
+            way = List.of(gate);
+            put(gate);
+            arrive();
+        }
+        stand = 0;
+        answerBy = 0;
+        for (UUID id : rang) {
+            // Not into whatever else they have gone on to do.
+            if (level.getPlayerByUUID(id) instanceof ServerPlayer player && player.isAlive() && !player.isSpectator() && player.containerMenu == player.inventoryMenu && player.position().distanceTo(gate) < THERE) {
+                body.lookAt(player);
+                met.put(id, now);
+                Hub.talk(player, body);
+            }
+        }
+        rang.clear();
     }
 
     private void put(Vec3 to) {
@@ -290,6 +325,8 @@ final class Mind {
             if (++at >= way.size()) arrive();
             return;
         }
+        if (shouts) line("called");
+        shouts = false;
         Vec3 here = body.position();
         // The last one exactly, the others in passing.
         while (at < way.size() - 1 && flat(here, way.get(at)) < 2.2) at++;
@@ -465,7 +502,8 @@ final class Mind {
         if (chore == Chore.MENDING) reopen();
         chore = Chore.LEADING;
         way = null;
-        leaves = 0;
+        rang.clear();
+        answerBy = 0;
         put(from);
         if (body() != null) {
             body.begin(chore);
@@ -599,10 +637,9 @@ final class Mind {
     boolean welcome(Run.Outcome outcome) {
         Vec3 landing = HubLayout.LAND.world(HubLayout.LAND.row());
         if (level.players().stream().noneMatch(p -> !p.isSpectator() && p.position().distanceTo(landing) < 16)) return false;
-        if (wanted(COMES)) return true;
+        if (answerBy != 0 || called()) return true;
         if (chore == Chore.MENDING) reopen();
         way = null;
-        leaves = 0;
         chore = Chore.WAITING;
         put(place(HubHost.WELCOME.at()));
         until = now + 20 * chore.most;
@@ -619,7 +656,17 @@ final class Mind {
 
     void show(ServerPlayer player, Chore what) {
         if (what == Chore.WAITING) return;
-        leaves = 0;
+        if (what == Chore.SORTING) {
+            // To the bell, with him at the other end of the land.
+            Vec3 bell = site.world(HubHost.BELL.getBottomCenter()), front = place(HubHost.BELL.getBottomCenter().add(0, -2, 3));
+            chore = Chore.FISHING;
+            way = null;
+            lingers = 0;
+            put(place(HubHost.CHORES.get(chore.id()).getFirst().at()));
+            until = now + 20 * 60;
+            player.teleportTo(level, front.x, front.y, front.z, Set.of(), towards(front, bell), -10);
+            return;
+        }
         if (what == Chore.WATCHING) {
             put(player.position().add(3, 0, -3));
             way = null;
@@ -639,7 +686,7 @@ final class Mind {
         go(what);
         Vec3 look = site.world(HubHost.CHORES.get(what.id()).getFirst().look()), side = there.subtract(look).multiply(1, 0, 1).normalize().yRot(0.9f).scale(4);
         Vec3 eye = place(there.add(side).subtract(site.world(Vec3.ZERO)));
-        player.teleportTo(level, eye.x, eye.y, eye.z, java.util.Set.of(), towards(eye, there), 5);
+        player.teleportTo(level, eye.x, eye.y, eye.z, Set.of(), towards(eye, there), 5);
     }
 
     @Override

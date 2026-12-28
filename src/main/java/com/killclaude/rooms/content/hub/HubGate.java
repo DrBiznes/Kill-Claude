@@ -15,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -41,6 +42,9 @@ public final class HubGate {
     /** The wall's west end, its foot and its front, which faces south. */
     private static final int WX = CX + 6, WZ = PLOT.z() + 6, CARDS = 9;
 
+    /** Hangs beside the road, where you come up to the gate and before you stand in front of it. */
+    static final BlockPos BELL = new BlockPos(CX + 7, G + 3, PLOT.z() + 14);
+
     private final Site site;
     private final Sculpt s;
     private final boolean before;
@@ -60,6 +64,7 @@ public final class HubGate {
         frame();
         wall();
         castingYard();
+        bell();
         site.labels.put("host", HOST);
         Lodge.path(s, CX + 0.5, PLOT.z() + 16, CX + 0.5, PLOT.z() + 5, G, 3.6);
         Lodge.path(s, CX + 3, PLOT.z() + 10, WX + 5, WZ + 2, G, 1.8);
@@ -159,6 +164,22 @@ public final class HubGate {
         // Somebody has to sort them.
         s.set(x1 + 1, y, WZ + 2, Blocks.CARTOGRAPHY_TABLE);
         s.set(x1 + 1, y, WZ + 1, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+    }
+
+    /** Ring it and Claude comes running. Two posts, a beam and a small roof, like the wall's. */
+    private void bell() {
+        int x = BELL.getX(), y = G + 1, z = BELL.getZ();
+        s.clear(x - 3, y, z - 2, x + 3, y + 5, z + 3);
+        Lodge.path(s, CX + 2, z + 1, x + 0.5, z + 1, G, 1.8);
+        for (int px : new int[] {x - 2, x + 2}) {
+            s.box(px, G - 1, z, px, G, z, Lodge.FOOT);
+            s.box(px, y, z, px, y + 2, z, Lodge.POST);
+        }
+        s.box(x - 2, y + 3, z, x + 2, y + 3, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        for (int px = x - 3; px <= x + 3; px++) s.set(px, y + 4, z, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+        s.set(x, BELL.getY(), z, Blocks.BELL.defaultBlockState().setValue(BlockStateProperties.BELL_ATTACHMENT, BellAttachType.CEILING).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
+        s.wallSign(x - 2, y + 1, z + 1, Direction.SOUTH, "killclaude.hub.bell", 4);
+        site.camera("gate_bell", x - 3, G + 3, z + 7, x, G + 3, z);
     }
 
     /** Where the mail's thin pipe ends (docs/HUB.md §3): the ridge of the wall's roof, in the middle. */

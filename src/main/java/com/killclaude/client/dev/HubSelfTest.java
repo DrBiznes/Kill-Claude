@@ -39,6 +39,7 @@ import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.world.hub.TrainingGround;
+import com.killclaude.world.hub.host.HubClaude;
 import com.killclaude.world.hub.keepsakes.Bestiary;
 import com.killclaude.world.hub.keepsakes.Examples;
 import com.killclaude.world.hub.keepsakes.RunLog;
@@ -672,15 +673,34 @@ public final class HubSelfTest {
 
     private static void talk(String role) {
         Minecraft mc = Minecraft.getInstance();
-        step("talk to " + role, HubSelfTest::inWorld, 10, () -> {
-            for (var entity : mc.level.entitiesForRendering()) {
-                if (!(entity instanceof ClaudeEntity claude) || !claude.skin().equals(role)) continue;
-                check(mc.player.canInteractWithEntity(claude, 0), "too far from " + role + ": " + mc.player.position());
-                mc.gameMode.interact(mc.player, claude, InteractionHand.MAIN_HAND);
-                return;
-            }
-            check(false, "nobody called " + role);
+        boolean[] rang = new boolean[1];
+        // He may be anywhere. When he comes for the bell, that is as good as a click.
+        if (role.equals("host")) {
+            step("is he there", HubSelfTest::inWorld, 10, () -> rang[0] = !reaches(role));
+            server("the bell", player -> {
+                if (rang[0]) HubClaude.ring(player);
+            });
+            // His first words may come with a screen.
+            step("he is", () -> !rang[0] || reaches(role), 30, () -> {});
+        }
+        step("talk to " + role, () -> rang[0] || inWorld(), 10, () -> {
+            if (rang[0]) return;
+            ClaudeEntity claude = find(role);
+            check(claude != null, "nobody called " + role);
+            if (claude == null) return;
+            check(reaches(role), "too far from " + role + ": " + mc.player.position());
+            mc.gameMode.interact(mc.player, claude, InteractionHand.MAIN_HAND);
         });
+    }
+
+    private static ClaudeEntity find(String role) {
+        for (var entity : Minecraft.getInstance().level.entitiesForRendering()) if (entity instanceof ClaudeEntity claude && claude.skin().equals(role)) return claude;
+        return null;
+    }
+
+    private static boolean reaches(String role) {
+        ClaudeEntity claude = find(role);
+        return claude != null && Minecraft.getInstance().player.canInteractWithEntity(claude, 0);
     }
 
     private static void walk(Vec3 to) {

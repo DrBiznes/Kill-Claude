@@ -22,6 +22,7 @@ public final class HostStation extends BasicStation {
         for (Chore chore : List.of(Chore.BUILDING, Chore.WATCHING, Chore.FISHING, Chore.GARDENING, Chore.READING, Chore.RESTING, Chore.TINKERING, Chore.FEEDING, Chore.TRAINING))
             out.add(StationButton.action(chore.id(), "He is " + chore.id(), "after", player -> HubClaude.visit(player, chore, true)));
         out.add(StationButton.action("mending", "He is mending", "before", player -> HubClaude.visit(player, Chore.MENDING, false)));
+        out.add(StationButton.action("bell", "Ring for him", "at the gate", player -> HubClaude.visit(player, Chore.SORTING, true)));
         out.add(StationButton.action("won", "Back from a run", "won", player -> back(player, Run.Outcome.WON, true)));
         out.add(StationButton.action("lost", "Back from a run", "lost", player -> back(player, Run.Outcome.WIPED, false)));
         return out;
