@@ -117,18 +117,25 @@ public final class PlaygroundPartyTest {
                 if (!mc.player.getInventory().contains(new ItemStack(Items.BOOKSHELF))) finish(mc, "FAIL: no bookshelves from Minecraft's items");
             });
             case 4 -> when(mc, "starts a run for both", () -> true, () -> press(RUN));
-            case 5 -> when(mc, "is in the run", () -> inRun(mc) && !mc.player.isSpectator(), () -> press(PressPayload.BACK));
-            case 6 -> when(mc, "is back", () -> inPlayground(mc), () -> {
+            case 5 -> when(mc, "is in the run", () -> inRun(mc) && !mc.player.isSpectator(), () -> {});
+            // Not before the host has seen both in it.
+            case 6 -> {
+                if (++settled > 200) {
+                    next("goes back");
+                    press(PressPayload.BACK);
+                }
+            }
+            case 7 -> when(mc, "is back", () -> inPlayground(mc), () -> {
                 if (!mc.player.isCreative()) finish(mc, "FAIL: not in creative again after the run");
                 press("watching/choose");
             });
-            case 7 -> when(mc, "watches the host's run", () -> inRun(mc) && mc.player.isSpectator(), () -> {
+            case 8 -> when(mc, "watches the host's run", () -> inRun(mc) && mc.player.isSpectator(), () -> {
                 shot(mc, "watching");
                 press("guns/" + gun(1));
             });
-            case 8 -> when(mc, "has left it, with another gun", () -> inPlayground(mc) && !mc.player.isSpectator() && holdsGun(mc), () -> {});
+            case 9 -> when(mc, "has left it, with another gun", () -> inPlayground(mc) && !mc.player.isSpectator() && holdsGun(mc), () -> {});
             // The host needs the guest there a little longer.
-            case 9 -> {
+            case 10 -> {
                 if (++settled > 200) finish(mc, "PASS");
             }
             default -> {}
