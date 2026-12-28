@@ -125,7 +125,8 @@ final class TowerAct extends Act {
         for (BlockPos pos : step.blocks().keySet()) this.fight.live.set(pos, Blocks.AIR.defaultBlockState());
     }
 
-    private void catchFallen(List<ServerPlayer> fighters) {
+    /** Also while the last question is open. */
+    void catchFallen(List<ServerPlayer> fighters) {
         double floor = LastTown.FLOOR + Math.max(0, this.landing - 1) * LastTown.RISE - 4;
         Vec3 to = this.fight.world(this.landing > 0 ? this.steps.get(number(this.landing)).feet() : this.steps.get(Math.max(0, this.built - 2)).feet());
         for (ServerPlayer player : fighters) {
@@ -180,6 +181,12 @@ final class TowerAct extends Act {
     private Vec3 spot(int landing) {
         Vec3 feet = this.steps.get(number(landing)).feet();
         return this.fight.world(feet.subtract(outwards(feet).scale(3)).add(0, 0.7, 0));
+    }
+
+    /** On the last landing beside the way to the core, where everybody who looks at it sees who stands there. Local. */
+    Vec3 front() {
+        Vec3 feet = this.steps.get(number(LastTown.LANDINGS)).feet(), out = outwards(feet);
+        return feet.subtract(out.scale(0.4)).add(out.yRot((float) Math.PI / 2).scale(2.2));
     }
 
     private void fly() {
@@ -244,6 +251,21 @@ final class TowerAct extends Act {
         if (this.shell <= 0) return 0;
         this.shell -= amount;
         return amount;
+    }
+
+    /** Everybody on the last landing, with the whole way up below them and the ground still there. */
+    @Override
+    void skip() {
+        for (; this.built < this.steps.size(); this.built++) this.steps.get(this.built).blocks().forEach(this.fight.live::set);
+        this.landing = LastTown.LANDINGS;
+        Vec3 feet = this.steps.get(number(this.landing)).feet(), at = this.fight.world(feet);
+        this.fight.core.setPos(spot(this.landing));
+        look(this.fight.core);
+        this.fight.claude(feet.add(outwards(feet).scale(4)), 0);
+        for (ServerPlayer player : this.fight.live.run.party()) {
+            this.fight.live.run.teleport(player, at, player.getYRot());
+            this.fight.live.safeAt(player, at);
+        }
     }
 
     @Override
