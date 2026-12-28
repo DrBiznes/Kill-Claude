@@ -7,10 +7,13 @@ Run from the repo root; needs Pillow. Edit here and re-run, never the output. Un
 south (+z).
 """
 import json
+import math
 import random
 from pathlib import Path
 
 from PIL import Image
+
+from melee_kit import Weapon
 
 ASSETS = Path("src/main/resources/assets/killclaude")
 TILE = 16
@@ -23,8 +26,7 @@ M = {
     "char": (0, 2, (54, 38, 38), (84, 56, 50), (32, 22, 26), 0), "silver": (1, 2, (176, 194, 212), (230, 240, 250), (118, 136, 160), 0),
     "plum": (2, 2, (58, 20, 46), (88, 34, 68), (36, 10, 30), 0), "ink": (3, 2, (18, 8, 18), (44, 14, 38), (6, 2, 8), 0),
     "ivory": (0, 3, (236, 232, 220), (252, 250, 244), (204, 196, 180), 0), "page": (1, 3, (240, 228, 198), (252, 246, 226), (206, 188, 150), 0),
-    "light": (2, 3, (125, 255, 234), (255, 255, 255), (24, 190, 176), 1), "rock": (0, 4, (122, 114, 100), (164, 154, 136), (84, 78, 70), 0), "clay": (1, 4, (190, 104, 78), (226, 140, 108), (140, 70, 52), 0),
-    "night": (2, 4, (20, 23, 32), (44, 50, 64), (9, 11, 16), 0), "moon": (3, 4, (214, 222, 234), (255, 255, 255), (150, 162, 182), 1), "grip": (3, 3, (74, 50, 82), (104, 74, 114), (48, 32, 56), 0),
+    "light": (2, 3, (125, 255, 234), (255, 255, 255), (24, 190, 176), 1), "grip": (3, 3, (74, 50, 82), (104, 74, 114), (48, 32, 56), 0),
 }
 
 
@@ -115,20 +117,66 @@ def wands():
         e.append(box(8 + dx * 2.2, 13 + tall / 2, 8 + dz * 2.2, 1.3, tall, 1.3, "frost", (axis, -22.5 * s if axis == "z" else 22.5 * s)))
     save("frost_wand", e, WAND)
 
-    # Heavy Load: a stick too thin for the boulder tied to its top with cord.
-    e = shaft("wood", "brass", 12)
-    e += [box(8, 17, 8, 6.4, 6.4, 6.4, "rock"), box(8, 17, 8, 6.2, 6.2, 6.2, "rock", ("y", 45)), box(8, 17.4, 8, 5, 8, 5, "rock", ("y", 22.5)), box(6.2, 20.6, 9.4, 2.6, 2.4, 2.6, "rock", ("z", 22.5))]
-    e += [box(8, 15.4, 8, 7.2, 0.8, 7.2, "clay"), box(8, 18.2, 8, 7.2, 0.8, 7.2, "clay"), box(8, 16.8, 8, 1, 8.6, 7.4, "clay"), box(8, 12.6, 8, 2.4, 1.4, 2.4, "clay")]
-    e += [box(5, 16.8, 4.9, 1.6, 0.5, 0.5, "light"), box(10.6, 16.9, 4.9, 0.5, 1.6, 0.5, "light")]
-    save("heavy_load", e, WAND)
 
-    # Dark Mode: a black rod that holds a dark ball in a thin silver crescent.
-    e = shaft("night", "silver", 12)
-    e += [box(8, 18.4, 8, 4, 4, 4, "night"), box(8, 18.4, 8, 4, 4, 3.9, "night", ("z", 45)), box(8, 18.4, 8, 3.9, 4, 4, "night", ("y", 45))]
-    e += [box(8, 13.6, 8, 5, 1, 1.2, "moon"), box(4.8, 15, 8, 1, 3.4, 1.2, "moon", ("z", 22.5)), box(3.8, 18.2, 8, 0.9, 4, 1.1, "moon"), box(4.7, 21.4, 8, 0.8, 3.2, 1, "moon", ("z", -22.5)), box(6.2, 23.4, 8, 0.6, 2, 0.8, "moon", ("z", -45)),
-          box(11.2, 14.8, 8, 0.8, 2.6, 1, "moon", ("z", -22.5)), box(12, 16.9, 8, 0.6, 1.8, 0.8, "moon")]
-    e += [box(8, y, 8, 1.8, 0.4, 1.8, "moon") for y in (6, 9)]
-    save("dark_mode", e, WAND)
+def heavy_load():
+    """A stick far too thin for the boulder that is tied to its top. The stone looks at whoever carries it."""
+    w = Weapon("heavy_load")
+    stick = ["LL", "lL", "Ll", "LL", "lL", "Ll", "LL", "lL", "LL"]
+    w.draw("\n".join(stick), {"*": 1.4}, (8, 12, 7))
+    w.draw("L\nl", {"*": 1}, (8, 9, 9))  # where a twig was
+    w.draw("\n".join(["gG"] + ["cC", "Cc", "CO"] * 2 + ["gb", "Ll", "bb"]), {"g": 2.4, "G": 2.4, "b": 2.2, "l": 1.4, "L": 1.4, "*": 1.9}, (8, 3, 7))
+    turn = ("y", -22.5, (8, 17, 8))
+    w.ball((8, 17, 8), ("sSSSsr\nSSsssr\nSssrss\nsssSsr\nsrssrr\nrsserr", "sSSssr\nSsssrs\nSsrsss\nssrrsr\nssssrr\nerrsrr", "SSSsSS\nSssSSs\nSSrsSS\nsSSrsS\nSSssSs\nsSSSsS"), turn)
+    w.ball((10.43, 20.6, 6.57), ("Ss\nsr", "Ss\nsr", "SS\nSs"), turn)
+    w.ball((5.03, 13.63, 9.57), ("Ss\nsr", "Ss\nsr", "SS\nSs"), turn)
+    # The cord: once round, once over the top, and a knot where it meets the stick.
+    w.draw("""
+..CcCcCc..
+..........
+C........c
+c........C
+C........c
+c........C
+C........c
+c........C
+..........
+..cCcCcC..
+""", {"*": 1}, (3.02, 15.4, 3.02), "top", turn)
+    w.draw("""
+..CcCcCc..
+..........
+C........c
+c........C
+C........c
+c........C
+C........c
+c........C
+..........
+..cCcCcC..
+""", {"*": 1}, (13.05, 22.04, 6.8), "front", turn)
+    w.draw("cCc\nCOC\n.c.", {"*": 3}, (8, 13.2, 6.5))
+    w.draw("tt.tt\nwt.wt", {"*": 0.6}, (10.5, 18.6, 12), "front", turn)
+    w.draw("rrr..rrr", {"*": 0.8}, (12, 19.6, 12), "front", turn)
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
+def dark_mode():
+    """A black rod that holds a dark ball in a thin silver crescent."""
+    w = Weapon("dark_mode")
+    rod = ["dD", "fd", "dd", "VM", "fd", "dD", "dd", "vV", "fd"] + ["VM"] + ["Df", "dd", "fD"] * 2 + ["vV", "dd", "VM"]
+    w.draw("\n".join(rod), {"v": 2.2, "V": 2.2, "M": 2.2, "*": 1.6}, (8, 12, 7), glows=())
+    # The moon: one disc with another cut out of it, up and to the side.
+    n, rows = 13, []
+    for y in range(n):
+        row = ""
+        for x in range(n):
+            a, b = x - n // 2, y - n // 2
+            far, cut = math.hypot(a, b), math.hypot(a + 0.8, b + 1.5)
+            row += "." if far > 6.3 or cut < 5.3 else "M" if cut < 6.1 else "V" if far < 6 else "v"
+        rows.append(row)
+    w.draw("\n".join(rows), {"M": 1, "V": 1.4, "v": 1}, (14.5, 24.6, 8), "front", glows={"M"})
+    w.ball((8.4, 18.8, 8), ("dDDd\nDddf\ndddf\ndfff", "DDdd\nDddf\nddff\ndfff", "DDDd\nDDdd\nDddd\ndddf"))
+    w.write(WAND, credit="art/items/spell_models.py")
 
 
 def book(name, cover, trim, emblem):
@@ -179,6 +227,8 @@ def scroll(name, glyph, ink, bright):
 
 texture()
 wands()
+heavy_load()
+dark_mode()
 books()
 for name, (glyph, ink, bright) in GLYPHS.items():
     scroll(name, glyph, ink, bright)

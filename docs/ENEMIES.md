@@ -360,7 +360,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Pop-Up Blocker** (`popup_blocker`): office grey plastic with a small old monitor on top that faces the player. The magazine is a stack of windows with teal title bars.
     - **404** (`not_found`): an elegant pistol with pieces missing. Parts of the slide hang in the air where the rest should be, with teal edges. A Legendary, so it should look wrong on purpose.
 
-18. **Seven weapons that stand in as code drawings** ([m1b/arsenal.md](m1b/arsenal.md) §4c, §4d, [MAGIC.md](MAGIC.md) §2). The stand-ins are playable and show the size and where the grip is (`art/items/melee_models.py`, `spell_models.py`); keep both, and the ids, and make the rest better.
+18. **Seven weapons that stood in as code drawings** ([m1b/arsenal.md](m1b/arsenal.md) §4c, §4d, [MAGIC.md](MAGIC.md) §2). **Done** (2026-12-28): `art/items/melee_models.py` and `spell_models.py`, seen in the game by a robot. What was asked for:
     In the hand each has to read from the player's own eyes first, then in a slot. Teal is the light on all of them but the two wands.
     - **Git Pull** (`git_pull`): a halberd. The axe blade and the hook on its back are a branch that leaves the main line and comes back to it, with a round node at each joint. About 2.6 blocks.
     - **Ban Hammer** (`ban_hammer`): a judge's gavel grown to a war hammer. Clay and brass, the crossed-out circle glowing on both faces of the head. The heaviest thing in the game after Legacy Code.

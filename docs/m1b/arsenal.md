@@ -268,7 +268,7 @@ Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, 
 **To make a new one:** a `Chain` (each hit: reach, arc or width, damage, time, wind-up, push, step), a `Special`, one line in `MeleeModule`, one in `WeaponLoot` with its tags, one in `Facts`, its texts, its swings in `MeleeHandClient` (your own hand) and in `art/motion/player_motions.py` (what others see, [../MOTION.md](../MOTION.md)). The playground, chests, shrine and statistics find it by themselves.
 An id must not contain `_and_` or `_for_`: the director's trades are written with them.
 
-**The models** come from `art/items/melee_models.py`. The second sword is a model of its own, `shift`. The brief they were made from: [../ENEMIES.md](../ENEMIES.md) §8, job 16. Git Pull, Ban Hammer, Zero Latency and the two of §4d are stand-ins until job 18 is done.
+**The models** come from `art/items/melee_models.py`. The second sword is a model of its own, `shift`. The brief they were made from: [../ENEMIES.md](../ENEMIES.md) §8, job 16. Git Pull, Ban Hammer, Zero Latency and the two of §4d were job 18.
 
 ## 4d. Weapons one throws (2026-12-28, Claude's call, awaiting playtest)
 

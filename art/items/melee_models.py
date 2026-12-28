@@ -263,26 +263,29 @@ kbggbCOOCbggbk
 
 
 def git_pull():
-    """A halberd whose head is the pull request icon: an axe blade ahead, a spike on top, and the hook behind that brings them back."""
+    """A halberd drawn like a branch in git: it leaves the main line at one node, is an axe blade on the way, and comes back at the other."""
     w = Weapon("git_pull")
     w.draw("""
 ........w.......
 .......twt......
 .......tkt......
-.......tmt......
-..ww...kmk......
-.wttk..kmk......
-wtqkkk.kmk......
-wtqmkkkkmk......
-wtqmmkkgGgkkk...
-wtqmmmmGCGmmkkt.
-wtqmmkkgGgkkkkkt
-wtqmkkkkmk...kkt
-wtqkkk.kmk....kt
-.wttk..kmk...kt.
-..ww...kgk..tt..
-.......gGg......
-""", {"w": 0.6, "t": 0.6, "q": 1.4, "g": 3, "G": 3.4, "C": 4, "*": 2}, (8, 32, -0.5))
+.......kmk......
+...w...kmk......
+..wtk.......kk..
+.wtqkkk...kkkkk.
+wtqmmkk...kkhkkt
+wtqmk........kkt
+wtqk...kmk....kt
+wtqk...kmk....kt
+wtqmk..kmk...kt.
+wtqmmkk.....tt..
+.wtqkkk.........
+..wtk...........
+...w............
+""", {"w": 0.6, "t": 0.6, "q": 1.4, "k": 2, "h": 2.2, "*": 2.2}, (8, 32, -0.53))
+    # The two nodes, round and thicker than all the rest.
+    for y in (27.5, 21.03):
+        w.draw(".gGg.\ngbkbg\nGkCkG\ngbkbg\n.gGg.", {"C": 3, "k": 2.3, "b": 2.3, "*": 2.7}, (8, y, 5.5))
     pole = ["mk"] + ["km", "mk", "km", "mh"] * 2 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk", "km", "mh"] * 2 + ["gG"]
     w.draw("\n".join(pole), {"g": 2.8, "G": 2.8, "b": 2.6, "l": 2.2, "L": 2.2, "*": 1.8}, (8, 16.03, 7.03))
     w.draw(".CO.\ncCOC\ncCCc\n.cc.", {"C": 3.2, "O": 3.2, "c": 2.6}, (8, -11, 6))
@@ -290,24 +293,42 @@ wtqkkk.kmk....kt
 
 
 def ban_hammer():
-    """A judge's gavel for somebody three metres tall. The faces are clay, and the sign on its side needs no words."""
+    """A judge's gavel for somebody three metres tall. The faces are clay, and the sign on its sides needs no words."""
     w = Weapon("ban_hammer")
+    # The barrel, rounded above and below, with a brass hoop at either end.
+    w.draw("\n".join(["bgkmhhhhhmkgb"] + ["bGkmmmmmmmkGb"] * 3 + ["bgkkmmmmmkkgb"] * 3 + ["bgkkkkkkkkkgb"] * 2), {"b": 10, "g": 10, "G": 10, "*": 9}, (8, 29.5, 1.5))
+    for y in (30.5, 20.5):
+        w.draw("gGbbbbbbbbbGg", {"*": 6.6}, (8, y, 1.5))
     w.draw("""
-.gGGGGGGGGGGGGGg.
-cbmhhhhhhhhhhhmbc
-CbmhhhhtttthhhmbC
-CbmhhhthhhtthhmbC
-ObmhhthhhtththmbO
-CbmhhthhthhththbC
-CbmhhtththhththbC
-CbmhhhtthhhthhmbC
-cbmkkkktttthkkmbc
-.bbbbbbbbbbbbbbb.
-""", {"t": 9.6, "g": 8, "G": 8, "b": 9.6, "c": 7, "C": 7.6, "O": 7.6, "*": 9}, (8, 30, -0.5))
-    w.draw("gGg\nbGb\nbgb", {"*": 3.6}, (8, 20.03, 6.5))
+..ttttt..
+.tt...tt.
+ttt....tt
+tt.t...tt
+tt..t..tt
+tt...t.tt
+tt....ttt
+.tt...tt.
+..ttttt..
+""", {"*": 9.5}, (8, 29.46, 3.5))
+    # What it strikes with: turned clay, a ring in each face and a brass nail in the middle.
+    face = """
+..CCCCC..
+.COOOOCC.
+CCcccccCC
+COcCCCcCC
+COcCgCcCc
+COcCCCcCc
+CCcccccCc
+.CCCCCcc.
+..ccccc..
+"""
+    for z, out in ((0.5, -1), (15.5, 1)):
+        w.draw(face, {"*": 2}, (12.5, 29.5, z), plane="front")
+        w.draw(".gg.\ngGGg\ngGGg\n.bb.", {"*": 0.6}, (10, 27, z + out), plane="front")
+    w.draw("gGGg\nbGgb\n.gb.", {"*": 4}, (8, 19.53, 6))
     pole = ["km", "mk", "km", "mh"] * 2 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"]
     w.draw("\n".join(pole), {"g": 3, "G": 3, "b": 2.8, "l": 2.4, "L": 2.4, "*": 2}, (8, 17.03, 7.03))
-    w.draw(".gG.\ngkmb\nbkkb\n.bb.", {"*": 3.4}, (8, -4, 6))
+    w.draw(".gG.\ncCOC\ncCCc\n.cc.", {"g": 3, "G": 3, "*": 3.6}, (8, -4, 6))
     w.write(held(in_hand((-34, 22, 16), 0.46, -1), ((-10, 0, 0), (0, 5.4, 0.5), 0.85), ((0, 70, -45), (-1.6, -1.6, 0), 0.56)))
 
 
@@ -315,34 +336,34 @@ def zero_latency():
     """A katana with nothing on it that isn't needed: a long narrow blade, a line of light, a round guard, a cord of clay."""
     w = Weapon("zero_latency")
     w.draw("""
-...wt
-..wtH
-..wtH
-.wtqH
-.wtmH
-.wtmH
-.wtqH
-wtmkH
-wtmkH
-wtqkH
-wtmkH
-wtmkH
-wtqkH
-wtmkH
-wtmkH
-wtqkH
-wtmkH
-wtmkH
-.wtqH
-.wtmH
-.wtmH
-.wtqH
-.wtmH
-.wtmH
-..gG.
-""", {"w": 0.5, "t": 0.6, "q": 1.3, "g": 1.8, "G": 1.8, "*": 1.3}, (8, 32, 5))
-    w.draw(".gGGg.\ngbkkbG\ngbkkbG\n.gggg.", {"*": 1}, (5, 7.6, 8), plane="top")
-    w.draw("CW\nWC\nCc\ncW\nWC\nCc\ncW\nWC\nCc", {"*": 1.8}, (8, 7, 7))
+.....w
+....wh
+....wH
+...wkH
+...wkh
+...wkh
+..wkkh
+..wkh.
+..wkh.
+..wkh.
+.wkkh.
+.wkh..
+.wkh..
+.wkh..
+.wkh..
+wkkh..
+wkh...
+wkh...
+wkh...
+wkh...
+wkh...
+wkh...
+wkh...
+gGg...
+gGb...
+""", {"w": 0.5, "g": 1.7, "G": 1.7, "b": 1.7, "k": 0.8, "*": 1}, (8, 32, 6.6))
+    w.draw("..gg..\n.gkkg.\ngkbbkG\ngkbbkG\n.gkkG.\n..GG..", {"b": 1.1, "k": 0.8, "*": 1.2}, (5, 7.2, 5), plane="top")
+    w.draw("CC\nWC\nCW\nCC\nWC\nCW\nCC\nWC\nCW", {"W": 2.1, "*": 1.8}, (8, 7, 7))
     w.draw("gG\nbb", {"*": 2.2}, (8, -2, 7))
     w.write(held(in_hand((-38, 16, 12), 0.5, 1), ((-10, 0, 0), (0, 5.2, 0.5), 0.85), ((0, 70, -45), (-1.7, -1.7, 0), 0.58)))
 
@@ -351,67 +372,66 @@ def cherry_picks():
     """Three slim steel picks fanned out in one hand, points up, with a pair of cherries hanging from them."""
     w = Weapon("cherry_picks")
     one = """
-H.
-Ht
-Ht
-Ht
-Ht
-Ht
-Ht
-Ht
-hH
+.A
+.A
+tA
+tA
+ta
+tA
+tA
+ta
+tA
+aa
 gG
 km
 mk
 km
 mk
-km
-kk
+gb
 """
-    deep = {"t": 0.5, "g": 1.7, "G": 1.7, "H": 0.9, "h": 0.9, "*": 1.2}
+    deep = {"t": 0.5, "g": 1.8, "G": 1.8, "b": 1.5, "A": 0.8, "a": 0.9, "*": 1.2}
     w.draw(one, deep, (8, 18, 7))
     for side in (-1, 1):
         w.draw(one, deep, (8 + side * 1.4, 17, 7), turn=("z", -22.5 * side, (8 + side * 1.4, 2, 8)))
-    # What ties them together, and the cherries on their stems.
-    w.draw("Ll\nlL", {"*": 5}, (8, 6.5, 7))
+    # The cord that ties them together. A leaf and two cherries hang from it, on the side that the holder sees.
+    w.draw("Ll\nlL", {"*": 5}, (8, 6.5, 6.9))
     w.draw("""
-...jj.
-..j.j.
-.j...j
-.Xx..j
-xXxx.j
-xxxx.Xx
-.xx.xXxx
-....xxxx
-.....xx.
-""", {"j": 0.5, "*": 2.6}, (5.4, 9, 5), plane="front")
+.JJ....
+JjJJ...
+.jjj...
+..j.jj.
+.j...j.
+......j
+""", {"j": 0.6, "J": 0.8}, (11.6, 9, 10.4), plane="front")
+    cherry = ("XWX\nXXx\nxxz", "XXx\nXxx\nxxz", "XXX\nXXx\nXxx")
+    w.ball((10.2, 3.1, 10.6), cherry)
+    w.ball((4.9, 1.1, 10.8), cherry)
     w.write(held(in_hand((-32, 18, 10), 0.62, 3), ((-10, 0, 0), (0, 3.6, 0.5), 0.85), ((10, 30, -20), (0.4, -0.8, 0), 0.9)))
 
 
 def throw_exception():
-    """A javelin whose head is an exclamation mark: a long clay blade with an edge of light, and a bead of clay behind it."""
+    """A javelin whose head is an exclamation mark from every side: four clay blades with an edge of light, and a round bead behind them."""
     w = Weapon("throw_exception")
-    w.draw("""
+    head = """
 ...w...
-..tCt..
-..tCt..
-.tCOCt.
+..wOw..
 .tCOCt.
 tCCOCCt
 tCCOCCt
-tCCOCCt
-tCCOCCt
-.tCOCt.
-.tCOCt.
-..cCc..
-...g...
-..gGg..
-.cCCCc.
 .CCOCC.
-.cCCCc.
-..gGg..
-""", {"w": 0.5, "t": 0.6, "C": 1.6, "O": 2.2, "c": 1.6, "g": 1.8, "G": 1.8, "*": 1.6}, (8, 32, 4.5))
-    pole = ["km", "mk", "km", "kk"] * 3 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk"] + ["gG", "bb"]
+.CCOCC.
+.CCOCC.
+..COC..
+..COC..
+..COC..
+..cCc..
+"""
+    deep = {"w": 0.5, "t": 0.6, "C": 1.2, "O": 1.6, "c": 1.6}
+    w.draw(head, deep, (8, 32, 4.5))
+    w.draw("\n".join(r[:3] + "." + r[4:] for r in head.split()[1:]), deep, (11.5, 30.97, 8), plane="front")
+    w.draw("gG\nbg", {"*": 1.6}, (8, 20, 7))
+    w.ball((8, 16.2, 8), ("OOC\nOCC\nCCc", "COO\nCCO\ncCC", "OOC\nOOC\nCCC"))
+    pole = ["gG", "bb"] + ["km", "mk", "km", "kk"] * 2 + ["mk", "km"] + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk"] + ["gG", "bb"]
     w.draw("\n".join(pole), {"g": 2.4, "G": 2.4, "b": 2.4, "*": 1.7}, (8, 14, 7))
     w.write(held(in_hand((-36, 18, 16), 0.45, -4), ((-12, 0, 0), (0, 5.6, 0.5), 0.8), ((0, 70, -45), (-1.4, -1.4, 0), 0.52)))
 
