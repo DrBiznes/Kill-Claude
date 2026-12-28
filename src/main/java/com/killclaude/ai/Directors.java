@@ -6,6 +6,7 @@ import com.killclaude.ai.model.Setup;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.enemy.KcEnemy;
+import com.killclaude.follower.WalkingClaude;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
@@ -62,6 +63,7 @@ public final class Directors {
 
     public static void init() {
         HubChat.init();
+        WalkingClaude.listen((of, event) -> of == run && director != null && director.noticed(event));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> tick());
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> Paid.world(Playground.owns(event.getServer())));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {

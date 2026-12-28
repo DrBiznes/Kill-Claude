@@ -8,6 +8,9 @@ import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -60,6 +63,9 @@ public class MagpieEntity extends BossEntity {
         void sendThieves();
     }
 
+    /** How many golden things it holds, for the picture of it. */
+    private static final EntityDataAccessor<Byte> DATA_HELD = SynchedEntityData.defineId(MagpieEntity.class, EntityDataSerializers.BYTE);
+
     private @Nullable Arena arena;
     private @Nullable Attack current;
     private Vec3 diveTarget = Vec3.ZERO;
@@ -93,6 +99,21 @@ public class MagpieEntity extends BossEntity {
 
     public int heldGold() {
         return held;
+    }
+
+    /** What lies in its cage. All three while it is open: that is what keeps it on the floor. */
+    public int shownGold() {
+        return switch (getEnemyState()) {
+            case STUNNED -> 3;
+            case FREED -> 0;
+            default -> entityData.get(DATA_HELD);
+        };
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_HELD, (byte) 0);
     }
 
     @Override
@@ -132,6 +153,7 @@ public class MagpieEntity extends BossEntity {
     @Override
     protected void tickFight(EnemyState state, int ticks) {
         Arena a = arena();
+        entityData.set(DATA_HELD, (byte) held);
         if (round() == 2 && --thiefTimer <= 0) {
             thiefTimer = 260;
             a.sendThieves();
@@ -175,6 +197,7 @@ public class MagpieEntity extends BossEntity {
                 }
                 if (ticks >= current.telegraph) {
                     enter(EnemyState.ATTACK);
+                    triggerAction("attack_" + attackName());
                 }
             }
             case ATTACK -> {
@@ -255,11 +278,17 @@ public class MagpieEntity extends BossEntity {
         }
         playEnemySound(SoundEvents.PARROT_IMITATE_PHANTOM, 1.1f, 0.9f);
         enter(EnemyState.TELEGRAPH);
+        triggerAction("telegraph_" + attackName());
     }
 
     @Override
     protected String attackName() {
         return current != null ? current.name().toLowerCase(java.util.Locale.ROOT) : "dive";
+    }
+
+    @Override
+    protected List<String> attackNames() {
+        return List.of("dive", "feathers", "clatter");
     }
 
     @Override

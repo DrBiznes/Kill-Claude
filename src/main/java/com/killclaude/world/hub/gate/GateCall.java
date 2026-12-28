@@ -132,10 +132,15 @@ public final class GateCall {
         sync(player.server);
     }
 
+    /** Whether the start screen is up for them. */
+    public static boolean asked(ServerPlayer player) {
+        return VIEWING.containsKey(player.getUUID());
+    }
+
     private static void act(GateActionPayload payload, ServerPlayer player) {
         if (!Hub.isHub(player.level())) return;
         MinecraftServer server = player.server;
-        boolean asked = VIEWING.containsKey(player.getUUID());
+        boolean asked = asked(player);
         switch (payload.action()) {
             case CLOSED -> {
                 VIEWING.remove(player.getUUID());
