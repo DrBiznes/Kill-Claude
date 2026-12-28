@@ -79,6 +79,7 @@ public final class KcNetwork {
 
     /** Wired by camera.client.CameraClient. */
     public static volatile Consumer<FilmPayload> onFilm = payload -> {};
+    public static volatile Consumer<MotionPayload> onMotion = payload -> {};
 
     /** Wired by ClickClient. */
     public static volatile Consumer<FireworkPayload> onFirework = payload -> {};
@@ -132,6 +133,7 @@ public final class KcNetwork {
         registrar.playToServer(RanchPayload.TYPE, RanchPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onRanch.accept(payload, player);
         });
+        registrar.playToClient(MotionPayload.TYPE, MotionPayload.CODEC, (payload, ctx) -> onMotion.accept(payload));
         registrar.playToClient(FilmPayload.TYPE, FilmPayload.CODEC, (payload, ctx) -> onFilm.accept(payload));
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
