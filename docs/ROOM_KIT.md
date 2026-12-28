@@ -329,8 +329,8 @@ mod is unknown until someone has looked. We depend on neither.
 | **The Terraces** | Lift | The chairlift, up and down | Built, §4e. Nothing is added to it (james, 2026-12-28) |
 | **The Sandbox** | Ship | **The sand yacht.** The whole party on one deck, round the dunes. You set the sail at a winch, and under full sail it flies off the crests. Three crates lie in the sand: sail past fast enough, and the yacht tears them out and drags them behind it | Built, §4h and [its README](layers/sandbox/README.md) §5. "we can leave the sand yacht in", but "more usefull faster and used for something" (james). No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | Catapult | **The seesaw** (**Proposed**). A plank as long as a house over a log. Stand on the low end, somebody drops the anvil on the high one, and up you go. Alone, a rope lets the anvil go | A real body that tips and throws. Takes the place of the bellows, which was a launch pad with a picture on it |
-| **Cold Storage** | Slide | **The sled run.** A rope pulls four people up the glacier, and down they go through the ice, leaning for the bells | Built, §4j and [its README](layers/cold_storage/README.md) §5 |
-| **The Cache** | Cannon | **The torpedo tubes** (**Decided**, james, 2026-12-28). Climb in, and you are shot across the cave. The elevator, now a little submarine, stays the lift it is | [Its README](layers/cache/README.md) §5 |
+| **The Cache** | Cannon | **The torpedo tubes** (**Decided**, james, 2026-12-28). Climb in, and you fly across the cave on a torpedo, which goes on without you and blows up. The elevator, a little submarine, stays as the lift it is | Built, §4l and [its README](layers/cache/README.md) §5d |
+| **Cold Storage** | Slide | **The mountain slide.** Up by hoist, then 600 blocks down on a loose sled, over the harbor, round the mountain and through it | Built, §4j and [its README](layers/cold_storage/README.md) §4a |
 | **The hub** | Tube | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
 **Saved for later layers** (**Decided**, james, 2026-12-28). Take one of these for a new layer instead of a second way around for an old one:
@@ -409,26 +409,7 @@ low.onWheel((player, wheel) -> ...);                 // the wheels no longer act
 
 ### 4j. The sled
 
-`physics/sled`. It moves as the yacht does (§4h), along a closed `Rut`, but by its own weight: a rope pulls it up to the top landing, and from there the slope drives it.
-
-```java
-Rut rut = course.rut(points);                          // Course: how high the way is along the loop, with sudden drops to fly off
-Trough.build(rut, gates, posts, setter);               // the ice under it, the walls, and a bell on the wall at each gate
-Sled sled = Sled.launch(level, rut, gates, owner);     // lies at the bottom; PhysicsRegistry.remove(level, owner) takes it away
-sled.station(pos, Sledding.TOP);                       // a bell at a station calls it or sends it off
-```
-
-| For the land | |
-|---|---|
-| **The sled** | 3 wide and 7 long, for four. Its bell is on the nose |
-| **How steep** | Up to 0.42 was ridden, and the tests fail over 0.45. Bends of a radius over 13 |
-| **Room** | `Trough.inTheWay(rut, level)` must be empty. It needs 7 blocks over the ice |
-| **Drops, not humps** | A hump takes its speed away. A drop of 2.4 blocks over 7 throws it into the air for half a second |
-| **Gates** | Only on the outside of a bend, and only with the crew on that side does it climb far enough. Leave 25 blocks between two on opposite sides |
-
-**A robot rides it for real:** `./gradlew runRunSelfTest -Pboss=place/sled -Pmap=cold_storage`. Look at its pictures too. `Sled.off` says how far the sled is from where it should be: once it was wedged at the start while its numbers went up and down the glacier, and only the pictures and `off` showed it.
-
-**The loose sled** (`physics/slide`) is the newer one, and nothing guides it: a free body on four springs that players steer. New slides use it.
+`physics/slide`. Nothing guides it: a free body on four springs that players steer. Step on and you sit.
 
 ```java
 Chute chute = new Chute(List.of(new Point(x, y, z, half, Kind.OPEN), ...));   // the way down: banks itself, crosses over itself, GAP and BOOST for jumps
@@ -443,7 +424,9 @@ SledRun.open(level, chute, sleds, owner, snowballs).onFinish(...).onFall(...); /
 | **A jump** | A `BOOST` of 10 blocks, then up again by 1 or 2 over the last 9, then a `GAP` of 12. It flies about 30 blocks, so the ice beyond has to fall by 0.4 where it lands: flat ice there takes half its speed |
 | **Open edges** | Only where falling is fair. A rider is put back a little before the place |
 
-`-Ptests=sledRidesDown` has a robot steer it down the playground's run.
+`-Ptests=sledRides` has robots steer it down every slide there is.
+
+**Snowballs in the way** (`Snowballs`): at places you name one drops onto the ice 42 ahead of a ridden sled and rolls along in front of it. **A slide in empty space** is a class with a list of points on top of `rooms/content/branches/sled/VoidCourse`: rails, coins, pins, a way back up and sleds for whoever fell come with it.
 
 ### 4j. A deck that tips
 
@@ -484,6 +467,23 @@ Everything else is a rope of our own (`physics/rope`), between any two points:
 - A built rope needs one free cell on its way (air or water) and takes it when `connect()` runs, so what you build later in the same place doesn't matter. Don't let a rope pass through the box of a `Body`: the body would take that cell along.
 - A rope only knows its ends. It hangs through a wall if you hang it through one; a tied one lies on the ground.
 - Try them on the playground: **ROPES**.
+
+### 4l. Torpedo tubes
+
+`physics/torpedo`. One line is one tube with its whole way through the air; it always lands in the same place.
+
+```java
+Tube tube = Tube.of("shelf", floor, land, 18);   // the block it stands on, the rider's feet at the end, and how far the way rises over the higher of the two
+tube.build(set); tube.mark(set);                 // the tube, and the ring where it lets you off
+Tubes tubes = new Tubes(List.of(tube), owner, torpedo -> torpedo.addTag(Site.RUN_TAG));   // tick it with the players who are near
+```
+
+- **How it goes:** walk into the back, a second and a half of pings, then off at up to 50 blocks a second. Sneak before the shot to get out; sneak in the air to jump off with the speed you have. One person a shot, the next one 3 seconds later.
+- **At the end** you get off and the torpedo goes on by itself, as a loose Sable body: it skids, knocks over what is in its way and bursts after 2 seconds or at the first enemy. The burst does 24 to enemies, throws loose things about and never hurts a player.
+- **For the land:** about 17 by 7 level blocks for the tube, 12 behind the landing for the torpedo. `tube.inTheWay(level)` must be empty; `VolumeView` reads a sculpted level. `CacheTubes` is the example.
+- **How it looks:** riveted iron, brass hoops and a copper head with two lamps, from `art/physics/torpedo.py`. It is four pieces of one block (`TorpedoBlock`), the same in the air and as a loose body. The screw turns in the air only.
+- **Not there yet:** enemies that answer to being shot over.
+- Try them on the playground: **TORPEDO TUBES**.
 
 ## 5. One world per branch
 

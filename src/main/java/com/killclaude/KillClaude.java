@@ -40,7 +40,6 @@ public final class KillClaude {
         com.killclaude.physics.slide.SlideModule.init(modBus);
         com.killclaude.physics.rope.RopeModule.init(modBus);
         com.killclaude.physics.yacht.YachtModule.init();
-        com.killclaude.physics.sled.SledModule.init();
         com.killclaude.physics.page.PageModule.init(modBus);
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
@@ -71,6 +70,7 @@ public final class KillClaude {
         com.killclaude.rooms.sand.SandModule.init(modBus);
         com.killclaude.physics.deck.DeckModule.init(modBus);
         com.killclaude.world.tube.TubeModule.init(modBus);
+        com.killclaude.physics.torpedo.TorpedoModule.init(modBus);
         com.killclaude.rooms.content.branches.finders_keepers.GoldenThings.init(modBus);
         com.killclaude.world.miniature.WorldTables.init(modBus);
         com.killclaude.ending.EndingModule.init(modBus);

@@ -52,6 +52,7 @@ public final class KillClaudeClient {
         com.killclaude.physics.slide.client.SlideClient.init(modBus);
         com.killclaude.physics.rope.client.RopeClient.init(modBus);
         com.killclaude.world.tube.client.TubeClient.init(modBus);
+        com.killclaude.physics.torpedo.client.TorpedoClient.init(modBus);
         com.killclaude.world.miniature.client.WorldTableRenderer.init(modBus);
         com.killclaude.ending.client.EndingClient.init(modBus);
         com.killclaude.client.sky.Skies.init(modBus);

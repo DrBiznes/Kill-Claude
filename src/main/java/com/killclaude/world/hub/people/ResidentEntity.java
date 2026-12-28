@@ -46,7 +46,8 @@ public class ResidentEntity extends TalkingClaude {
         super(type, level);
     }
 
-    void settle(Resident who, boolean after, Vec3 at) {
+    /** Puts them at a place, as whoever they are in this version of the hub. */
+    public void settle(Resident who, boolean after, Vec3 at) {
         this.who = who;
         this.after = after;
         cast(who.id(), who.skin(after), at, who.yaw(), who.roam(), !after && !who.early());

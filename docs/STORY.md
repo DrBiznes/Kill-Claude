@@ -225,7 +225,7 @@ Nine worlds. Layer 1 is designed below; the others are starting points. **Layer 
 | **The Sandbox** | *"the biggest sandcastle ever"* | Dunes and a deep canyon, blazing noon | Sandstone, terracotta, acacia | Rivers of falling sand | A bucket the size of a house |
 | **The Workshop** | *"a forge in a volcano, but cosy"* | Inside a crater, stacked ledges, night lit from below | Basalt, copper, dark oak | Lava | A giant bellows that works the lava |
 | **The Cookie Jar** | *"a house made of cake. no, a town"* | Soft round hills and layer-cake cliffs, pink sunset | Pink and white concrete, brown terracotta, mushroom stem | A chocolate river | A jar with an *Accept cookies* sign. You can't decline |
-| **Cold Storage** | *"snow day. forever"* | A frozen lake ringed by glaciers, night with an aurora | Packed ice, snow, spruce | The ice itself | A stranded icebreaker |
+| **Cold Storage** | *"snow day. forever"* | A snowed-in harbor town on the old east coast, night with an aurora | Clapboard, shingles, snow, spruce | The frozen harbor | A mountain with a lighthouse and a slide |
 | **The Cache** | *"sunken treasure but i can breathe"* | A drowned cavern with a hole in its roof, one shaft of sun | Prismarine, dark oak, coral | The sea | A chest too big to open alone |
 | **The Fine Print** | *"my bedtime story, but real"* | An open pop-up book on a desk, early evening by lamplight. Designed: [layers/fine_print](layers/fine_print/README.md) | Smooth sandstone, birch, brown terracotta | Ink | A leaf of the land you can turn |
 | **The Server Farm** | *"a farm but for servers. you know what i mean"* | Wide flat fields in rows, golden late afternoon | Iron, hay, wheat | Irrigation ditches of coolant | A combine that harvests racks |

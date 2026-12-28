@@ -1,0 +1,9 @@
+{
+  "killclaude.wing.gradient_descent": "Gradient Descent",
+  "killclaude.wing.gradient_descent.sub": "Always downhill from here",
+  "killclaude.descent.pins": "%s of 10",
+  "killclaude.sign.descent_pins.1": "Seven pins",
+  "killclaude.sign.descent_pins.2": "or more",
+  "killclaude.sign.descent_pins.3": "with one",
+  "killclaude.sign.descent_pins.4": "sled"
+}

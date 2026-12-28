@@ -1,11 +1,13 @@
 package com.killclaude.rooms.content.cache;
 
 import com.killclaude.KillClaude;
+import com.killclaude.physics.torpedo.Tube;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Reachable;
 import com.killclaude.rooms.level.SecretChecks;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sculpt.VolumeView;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -53,6 +55,17 @@ public final class CacheGameTests {
     public static void cacheSecretsTakeAMove(GameTestHelper helper) {
         List<String> problems = SecretChecks.run(Cache.build());
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
+    }
+
+    /** Whoever climbs into a torpedo tube comes down where it says, and hits nothing on the way. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void cacheTubesAreClear(GameTestHelper helper) {
+        VolumeView land = new VolumeView(Levels.get("cache").join().volume);
+        for (Tube tube : CacheTubes.TUBES) {
+            List<String> way = tube.inTheWay(land);
+            helper.assertTrue(way.isEmpty(), "in the way of the tube " + tube.id() + ": " + way);
+        }
         helper.succeed();
     }
 

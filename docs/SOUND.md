@@ -91,6 +91,9 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 |---|---|---|
 | Cold Storage, exploring | *Infinite Amethyst*, *Stand Tall*, *One More Day*, *Wending* | *Aerie*, *Ancestry*, *Left to Bloom* |
 | Skater | *Puzzlebox* | *Creator (Music Box)* |
+| The mountain slide | *Mall* | *Strad* |
+| Slippery Slope | *otherside* | *Chirp* |
+| Gradient Descent | *Pigstep* | *otherside* |
 | Goalkeeper | *pokopoko* | *otherside* |
 | Boiler | *Firebugs* | *So Below* |
 | Thermostat | *Rubedo* | *Labyrinthine* |
@@ -99,6 +102,8 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Magpie | *So Below* | *Cat* |
 | Angler | *Deeper* | *Eld Unknown* |
 | Collector | *Chrysopoeia*, which means making gold | *Eld Unknown* |
+
+**A ride has a song like a boss fight,** from the first push until 6 seconds after it, the same for everybody on the way: `Conductor.riding`.
 
 **The ending** has a song for each part. Home comes back wrong at first, played too slowly, and right at the end.
 

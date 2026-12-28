@@ -24,8 +24,8 @@ import org.joml.Vector3f;
 final class ColdScene extends Scene {
     /** What is left of the daylight. Bluish, and enough to see the ground by; lamps do the rest. */
     private static final Vector3f MOONLIGHT = new Vector3f(0.20f, 0.28f, 0.48f);
-    /** The lighthouse's lamp, in the site, or null while it has none. Its beam turns from there. */
-    private static final @Nullable Vec3 LAMP = null;
+    /** The lighthouse's lamp, in the site. Its beam turns from there. */
+    private static final Vec3 LAMP = new Vec3(114.5, 182.5, -43.5);
     private static final double BEAM = 170, TURN = 0.012;
 
     private static final Vec3 HAZE = new Vec3(0.21, 0.24, 0.3), CLOUD = new Vec3(0.17, 0.2, 0.27), SNOW = new Vec3(0.8, 0.87, 1);
@@ -85,7 +85,7 @@ final class ColdScene extends Scene {
         boolean flashes = Noise.at(0xF1A5, beat, 0, 0) > 0.55 && since > 0 && since < FLASH && !Minecraft.getInstance().options.hideLightningFlash().get();
         double flash = flashes ? Math.min(since / 3, 1 - since / FLASH) * strength : 0;
         storm.draw(frame, origin, figures, haze(frame.eye()), strength, flash, (float) (Noise.at(0xF1A6, beat * 3, 0, 0) * Mth.TWO_PI * 2));
-        if (LAMP != null) beam(frame, origin.add(LAMP));
+        beam(frame, origin.add(LAMP));
         // The wind comes from the sea in the north.
         snow.draw(frame, 0.22 + 0.78 * strength, new Vec3(-0.03 - 0.16 * strength, -0.07 - 0.05 * strength, 0.02 + 0.13 * strength), SNOW, 0.85f);
     }

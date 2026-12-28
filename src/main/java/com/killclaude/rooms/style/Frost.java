@@ -54,6 +54,20 @@ public final class Frost {
             SNOW, SOIL, GLACIER, LEDGE, SNOW, SOIL, PATH, PATH_EDGE,
             Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 5), DECK);
 
+    /** The gray granite of the coast, dusted with snow, and streets of trodden cobbles. */
+    public static final Mix GRANITE = (x, y, z, seed, depth) -> {
+        double n = Noise.at(905, x / 7.0, y / 4.0, z / 7.0) + (Noise.at(906, x / 2.0, y / 2.0, z / 2.0) - 0.5) * 0.25;
+        return (n < 0.3 ? Blocks.TUFF : n < 0.55 ? Blocks.STONE : n < 0.74 ? Blocks.ANDESITE : Blocks.SNOW_BLOCK).defaultBlockState();
+    };
+    public static final Mix COBBLES = (x, y, z, seed, depth) -> {
+        double n = Noise.at(907, x / 3.0, y, z / 3.0);
+        return (y <= 60 || n > 0.62 ? Blocks.SNOW_BLOCK : n > 0.42 ? Blocks.ANDESITE : Blocks.COBBLESTONE).defaultBlockState();
+    };
+
+    public static final Land.Skin HARBOR = new Land.Skin(
+            SNOW, Mix.of(Blocks.STONE), GRANITE, Mix.of(Blocks.SNOW_BLOCK), SNOW, SOIL, COBBLES, PATH_EDGE,
+            Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 5), DECK);
+
     /**
      * A snow-laden spruce tree with persistent leaves and snow caps.
      * {@code y} is the first block over the ground.

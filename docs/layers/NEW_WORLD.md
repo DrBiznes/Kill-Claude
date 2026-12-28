@@ -45,7 +45,7 @@ The fourth branch, the sled or the bell, and the detail pass come after that.
 
 | | Origin |
 |---|---|
-| Cold Storage | `(0, 48, -2048)`, its sealed branches `(-1024, 112, -384)`, `(-1024, 112, -800)` and on |
+| Cold Storage | `(0, 48, -2048)`, its sealed branches `(-1024, 112, -384)`, `(-1024, 112, -800)`, `(-1024, 112, -1600)`, its sled courses `(-1024, 16, -1216)` and `(-1024, 32, -2176)` |
 | The Cache | `(0, 48, -3072)`, its sealed branches `(1024, 112, -384)`, `(1024, 112, -768)` and on |
 | Sets | The Cold Store `(-1536, 112, 0)`, The Engine Room `(-1536, 112, -512)` |
 
@@ -57,7 +57,7 @@ A branch built as a job of its own (BRANCH_JOBS) takes its world's first place.
 
 | Claude's side does | When | Until then |
 |---|---|---|
-| **Choosing between the two worlds by seed: built.** A run saves its choice (`Layers.draw`) | Done. `aLayerPaysForMostOfIt` checks that a world pays for 70 to 110% of what it sells: Cold Storage 78 to 90%, The Cache 91 to 95%, with the locals' shops | |
+| **Choosing between the two worlds by seed: built.** A run saves its choice (`Layers.draw`) | Done. `aLayerPaysForMostOfIt` checks that a world pays for 70 to 110% of what it sells: Cold Storage 86%, The Cache 91 to 95%, with the locals' shops | |
 | **Enemies per world: built,** and so are Drift, Cold Start and the Evictor, on borrowed models (ENEMIES §4). The cast goes by the world's id, so **your `Layer` must be called exactly `cold_storage` or `cache`.** Then a fight there gets the right enemies by itself | In the trunk soon after 2026-12-27. No `DriftEntity` in your checkout? Take the trunk in again | The stand-ins your page names |
 | A sky of its own for each world. **Both are built:** Cold Storage's night (`client/sky/NightSky`: stars, aurora, moonlight) and The Cache's green light (`client/sky/CacheScene`) | Done | `levelViews` always shows daylight: look at `roomShots` too |
 | Models, final bosses, the sled, the diving bell | On request, OTHER_AGENTS §4 | Stand-ins |

@@ -262,10 +262,12 @@ public final class RunSelfTest {
                     else if (BOSS.endsWith("/castle_king")) castleKing();
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
-                    else if (BOSS.equals("place/sled")) ColdRobot.sled();
                     else if (BOSS.equals("place/yacht")) DunesRobot.yacht();
+                    else if (BOSS.equals("place/tube")) TorpedoRobot.round();
                     else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
+                    else if (BOSS.equals("branch/slippery_slope") || BOSS.equals("branch/gradient_descent")) CourseRobot.branch(server, BOSS.substring(7));
+                    else if (BOSS.equals("branch/lighthouse")) LighthouseRobot.branch(server);
                     else if (BOSS.equals("branch/ice_hotel")) HotelRobot.branch(server);
                     else if (BOSS.equals("branch/clock_tower")) ClockRobot.branch(server);
                     else if (BOSS.equals("branch/pyramid")) PyramidRobot.branch(server);
@@ -570,7 +572,6 @@ public final class RunSelfTest {
         ColdRobot.curling(run, name -> {
             if (photos) picture(name);
         });
-        ColdRobot.sledThere(run);
 
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;
@@ -1361,6 +1362,7 @@ public final class RunSelfTest {
         lentNow(wing, true);
         if (wing.equals("load_test")) crate(site);
         if (wing.equals("thaw")) ThawRobot.puzzles(site, false);
+        if (wing.equals("slippery_slope") || wing.equals("gradient_descent")) CourseRobot.play(run, site, false);
         if (wing.equals("pump_house")) PumpRobot.climb(run, site, false);
         if (wing.equals("finders_keepers")) FindersRobot.puzzles(site, false);
         if (wing.equals("sonar")) SonarRobot.puzzles(run, site, false);
@@ -1567,7 +1569,7 @@ public final class RunSelfTest {
     /** Rides the decks, steps on beside where the steam goes, and hits the coupling once it has been carried behind it. */
     private static void stationmaster() {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, StartingSet.BLADE, BOSS));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), MAP.isEmpty() ? "terraces" : MAP, SEED, SET, BOSS));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
@@ -1606,7 +1608,7 @@ public final class RunSelfTest {
         log("  the Cursor teleported {} times in 12 s, {} of them level with me", blinks, level);
         check(blinks > 1 && level * 2 > blinks, "the Cursor is no help up here");
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
-        int began = ticks, round = 0, rides = 0, longest = 0, since = 0, swings = 0;
+        int began = ticks, round = 0, rides = 0, longest = 0, since = 0, swings = 0, spent = 0;
         boolean aboard = false;
         java.util.Set<String> shots = new java.util.HashSet<>();
         while (!on(boss::isFreed)) {
@@ -1622,6 +1624,7 @@ public final class RunSelfTest {
             if (state == com.killclaude.enemy.EnemyState.STUNNED) {
                 aboard = false;
                 holdAttack = false;
+                PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
                 act(() -> run.teleport(me(), boss.position().add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(4.5)).add(0, 0.1, 0), 0));
                 waitTicks(9);
                 if (shots.add(shot)) quick(shot);
@@ -1653,25 +1656,31 @@ public final class RunSelfTest {
                 if (shots.add(shot)) quick(shot);
                 if (on(() -> SableBridge.bodyUnder(me()) == null && Math.abs(me().getY() - boss.getY()) > 3.5)) aboard = false;
                 else if (on(() -> boss.wellPlaced(me()))) {
-                    // The sword itself, from wherever the deck carries us.
+                    // The weapon itself, from wherever the deck carries us. A shot goes at what you see.
+                    if (SET != StartingSet.BLADE) PlaygroundSelfTest.aimAt = boss::coupling;
                     if (shots.add("r" + round + "_behind")) quick("r" + round + "_behind");
-                    holdAttack = true;
+                    for (int k = 0; k < 2; k++) {
+                        if (SET == StartingSet.BLADE) holdAttack = true;
+                        else attack();
+                        waitTicks(1);
+                    }
                     swings++;
-                    waitTicks(2);
+                    spent++;
                     if (on(() -> boss.getEnemyState() == com.killclaude.enemy.EnemyState.YANKED)) {
-                        log("  uncoupled after {} ticks of swinging, {} from the pole", swings * 2, on(() -> String.format("%.1f", Math.hypot(me().getX() - foot.x, me().getZ() - foot.z))));
+                        log("  uncoupled after {} ticks of attacking, {} from the pole", swings * 2, on(() -> String.format("%.1f", Math.hypot(me().getX() - foot.x, me().getZ() - foot.z))));
                         swings = 0;
                     }
                 } else {
                     holdAttack = false;
+                    PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
                 }
-                waitTicks(2);
+                if (SET == StartingSet.BLADE || !holdAttack) waitTicks(2);
             } else {
                 waitTicks(3);
                 if (shots.add(shot)) quick(shot);
             }
         }
-        log("  fought in {} s", (ticks - began) / 20);
+        log("  fought in {} s with the {}, {} ticks of attacking the coupling", (ticks - began) / 20, SET.id(), spent * 2);
         until("the room to be cleared", 100, () -> site.isCleared("shed"));
         waitTicks(30);
         quick("4_freed");

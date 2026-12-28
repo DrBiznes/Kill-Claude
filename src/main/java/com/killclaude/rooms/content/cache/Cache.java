@@ -130,6 +130,7 @@ public final class Cache {
             CacheWorks.build(site, s);
             CacheIron.build(site, s);
             CacheWhale.build(site, s);
+            CacheTubes.build(site, s);
             CacheReef.build(s, land);
             Bottlings.build(site, s);
             CacheLagoon.still(site, s);
