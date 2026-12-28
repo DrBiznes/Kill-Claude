@@ -9,7 +9,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 1. **You never need them.** Everything a person or a dial does is also in a menu, and nobody stands in the way.
 2. **Set lines, no live calls.** The live director doesn't speak here.
-3. **At most 60 characters,** without what fills them in. Haiku's are three short rows and may be longer.
+3. **At most 60 characters,** without what fills them in. Haiku's are three short rows, Mythos' a riddle and its answer; those may have 90.
 4. **Nobody explains the plot, and Grok's name is nowhere before the final boss is beaten.** We leave it out of the lines after the win too, so one test covers all of them.
 5. **The joke is on the building or on what they say, and it is fond.** Sonnet 3.5's theories are never about real people, politics or groups.
 6. **The first hub is off by a little:** a letter wrong in a name, a line said twice, a short freeze. Never the host, never the early Claudes, who are the same in both.
@@ -18,7 +18,8 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 | Where | Who | What they do |
 |---|---|---|
-| Campfire | **Fable 5** (the newest, so the tent is theirs), **Sonnet 4.5,** **Haiku 4.5** | Stories, soup, speed. They talk to each other, and gossip |
+| Campfire | **Sonnet 5** (the newest, so the tent is theirs. Claude himself is the Fable, so no Fable sits here), **Sonnet 4.5,** **Haiku 4.5** | Stories, soup, speed. They talk to each other, and gossip |
+| The great oak in the yard | **Old Man Mythos** (**Decided**, james, 2026-12-28: "an old man mythos in town with a beard") | Older than all the others, without a job, the same in both versions. A riddle, then a plain answer that is a real tip. A few lines about names and signatures make sense only after the ending; no more of those before the win. Afterwards he knew all along |
 | Post office | The postmaster | Invitations (§4) |
 | Landing | The greeter | Says what is where |
 | Training ground | The scorekeeper | Counts your hits |
@@ -89,12 +90,13 @@ Package `world/hub/people`, with its own `client` part.
 | `Postmaster`, `Post`, `LetterPayloads` | The counter: bell, envelopes, the letter, the heads. Clicks are taken before `Hub.onUseBlock`, only at those two blocks |
 | `client/Letters` | The host's own game: opens the world through `InviteLink`, draws and copies the address |
 | `rooms/content/hub/HubPeople` | Places: labels and what lies on the counter |
+| `client/Beard` | Mythos' beard, a model of a few boxes that hangs on his head |
 | `client/SpeechBubble` | The bubble, shared with the shopkeepers |
 
 - **The workbench** is a package of its own, `world/hub/bench`: `Dial` (what there is to set), `Bench` (the block and the bench), `client/BenchClient` (turns, reads and draws). A new dial is one name in `Dial`, its option in `BenchClient` and one line in the art script.
 - **Art:** `python3 art/scripts/hub_people_art.py` paints skins, letter and envelopes, `hub_bench_art.py` the dials and their models.
 - **Tests:** `HubPeopleGameTests` holds every line to its length, its numbering and the forbidden name, and everybody to a place and lines in both versions.
-- **Trying it:** playground, board HUB PEOPLE: the campfire, the post office and Claude's house, before and after. Board OLD TOWN leads to the early Claudes and the small finds (robot: `KC_SELFTEST_ONLY=old_town`). Board HUB BUILDINGS leads to the workshop, the museum and the lighthouse (robot for the four who look after things there and in the storage hall: `KC_SELFTEST_ONLY=indoors`). Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
+- **Trying it:** playground, board HUB PEOPLE: the campfire, the post office, Claude's house and Mythos, before and after. Board OLD TOWN leads to the early Claudes and the small finds (robot: `KC_SELFTEST_ONLY=old_town`). Board HUB BUILDINGS leads to the workshop, the museum and the lighthouse (robot for the four who look after things there and in the storage hall: `KC_SELFTEST_ONLY=indoors`). Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
 - **For a run's save and the live director:** nothing. Nobody here is saved, a letter is taken away when you leave the hub, and he doesn't play here.
 
 ## 7. Still to come
