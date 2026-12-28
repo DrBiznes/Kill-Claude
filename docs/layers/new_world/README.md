@@ -10,11 +10,18 @@
 - Modifiers are unlocked "like artifacts in ror2", and that fight "replaces the final boss fight with grok its a different ending to the game like in ror2". That is §6.
 - The first try at this page, Latent Space, was "not good for a layer 4". It is kept as a world for layer 2 or 3, and so are The Frontier and The Benchmark (§9).
 
-Everything else on this page is **Claude's call**, and james hasn't seen it. How a world gets into the game: [NEW_WORLD](../NEW_WORLD.md), which is the guide for builders and has nothing to do with this world's name.
+**What james said after reading it** (2026-12-28): "The layer four design is pretty cool." And four changes, all on this page now:
+
+- The dragon: "I don't think we need the dragon for transport but a huge entity dragon just ambient flying around landing places is cool he could even fly down to be the layers final boss."
+- "Only three branches should open per run like all other layers."
+- "The unloaded missing chunks aren't a good idea."
+- "A big classic vanilla Minecart track is fine for the fun mobility aspect and the entity dragon can be the cool unique seperate thing."
+
+Everything else on this page is **Claude's call.** How a world gets into the game: [NEW_WORLD](../NEW_WORLD.md), which is the guide for builders and has nothing to do with this world's name.
 
 **The request:** *"can you build me a world?"* It is the first card on the wall at the gate. Claude built one, and never renamed the save. It is still called *New World*.
 
-**In one sentence:** this is Minecraft itself, as big as he could make it on his first try, and a dragon goes round it like a train.
+**In one sentence:** this is Minecraft itself, as big as he could make it on his first try, with a minecart line all the way round it and a dragon in its sky.
 
 ![Concept picture](pictures/concept.jpg)
 
@@ -29,24 +36,24 @@ The Great Plateau of *Breath of the Wild* is one closed land with five kinds of 
 | **Twice as far across as any other map,** 560 blocks, four times the ground | NEW_WORLD §3 says keep 290 and don't fill it up. This world is the one exception, and it still isn't filled: most of it is country between places |
 | **Six kinds of country,** each with its own height, trees, sound and one thing to do that no other has | §2 |
 | **Any order.** The Keep in the middle is in view from everywhere, and from the Keep you see every branch | Three landmarks in sight at any time: the Keep, the Peak, the gray tower |
-| **Five branches, a run opens four, the finale wants three wools** | One more of each than other layers. About 22 minutes instead of 15 |
-| **Small things to find between the big ones:** camps, the first night, boats, rails, a nest | §2, §5 |
+| **A run opens three branches, as on every layer** (**Decided**, james) | Five are designed, so two runs seldom meet the same three. The finale wants two wools. About 17 minutes, a little more than other layers because the land is larger |
+| **Small things to find between the big ones:** camps, the first night, boats, sidings, a nest | §2, §5 |
 | **It uses what the run taught.** Every earlier layer's kind of place has a cousin here: a cliff, a canyon, ice, deep water | The player is tested on the game, not on a new trick |
 | **You leave from its highest point of the story,** the Keep, and you have seen where you are going | §7 |
 
-**And it follows james's two rules.** Getting around is fun in three ways (§4). The thing that stands out is the dragon, which is also the main way around, as the chairlift is on The Terraces.
+**And it follows james's two rules** (**Decided**, james). Getting around is a big minecart line of the classic kind, and boats (§4). The thing that stands out is a thing apart: the dragon, a huge animal that flies where it likes, lands where it likes, and comes down at the end as the layer's final boss.
 
 ## 1. Look
 
-**What it is.** The first world Claude ever made. It looks like a Minecraft world because he didn't know yet that it could look like anything else: grass, oak, stone, a mountain with snow on it, a ravine, a village by a lake. Then somebody asked for a dragon, and he was so pleased with it that he never stopped making it longer.
+**What it is.** The first world Claude ever made. It looks like a Minecraft world because he didn't know yet that it could look like anything else: grass, oak, stone, a mountain with snow on it, a ravine, a village by a lake. Then somebody asked for a dragon. It is the best thing he had ever made, and he has never been able to tell it what to do.
 
-He is fond of it and a little ashamed. *"I was so bad at this."* *"That's my first night. I dug a hole."* *"I made the dragon too long. I kept thinking of more dragon."*
+He is fond of it and a little ashamed. *"I was so bad at this."* *"That's my first night. I dug a hole."* *"That's Ember. She doesn't come when I call. She comes when I ring for dinner."*
 
 | Part | Direction |
 |---|---|
 | **Feeling** | Coming back to your first save. Bigger than you remember, plainer, and full of things you forgot you made |
-| **Outline** | A square of land with its edge cut off sharp, a ruined keep on a hill, one snowy peak, and an orange line through the sky |
-| **Edge** | **The chunks stop.** The land ends in a straight cliff 60 high that shows the stone, the ores and the caves in cross-section, and a few chunks along it are missing altogether. Past it is pale sky. He never walked further. Falling off costs a heart and a half and puts you back (BOSSES §1, rule 7) |
+| **Outline** | A ruined keep on a hill, one snowy peak, a wooden trestle with a rail on it, and an orange dragon in the sky |
+| **Edge** | **The sea, and Minecraft's own world border.** The land ends in beaches and low cliffs. A hundred blocks out, a wall of pale blue stripes stands in the water from the sea to the sky, as it does at the end of every Minecraft world. Swim to it and the current brings you back. He never went further |
 | **Ground** | Rolling, never flat. Base height 64. The Keep's hill 86, the Peak 160, the Rift's floor 28 |
 | **Blocks** | Grass, stone, oak. Accent: mossy stone bricks. Plant: oak, birch and spruce, each in its own country. Light: torches |
 | **"Water"** | Water. It is the only world where it is just water |
@@ -74,16 +81,16 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 
 | Country | Where | Looks like | Its one thing |
 |---|---|---|---|
-| **Spawn Meadow** | South | Open grass, lone oaks, his first night's hut and a torch road | Where you start, and the first station |
+| **Spawn Meadow** | South | Open grass, lone oaks, his first night's hut and a torch road | Where you start, and the line's first station |
 | **Lakeside** | South-east | A lake, a village of plank houses with cobble roofs, fields | The shop, the food, the locals. Boats |
 | **Birchwood** | South-west | Pale trunks close together, light through leaves, mossy ruins | The quietest. Things hidden between trees |
-| **The Rift** | West | A ravine 40 deep and 150 long with lava at the bottom, rails along its walls and a trestle across | Minecarts |
-| **The Peak** | North-east | Spruce, then bare stone, then snow. 96 above the meadow | The view, the nest, the river's spring. The way down is fast |
+| **The Rift** | West | A ravine 40 deep and 150 long with lava at the bottom, and the line's tallest trestle across it | The line's best stretch, and a spur down to the floor |
+| **The Peak** | North-east | Spruce, then bare stone, then snow. 96 above the meadow | The view, the dragon's nest, the river's spring. The way down is fast, by boat or by cart |
 | **The Renovation** | North-west | Gray. A grid of sixteen identical houses with cold lamps, a tower with no door, and the grass replaced with a checker of concrete | What Grok did, at its largest (§5b) |
 
 | Place | Where (x, z), radius | Floor | Notes |
 |---|---|---|---|
-| **Arrival** | (0, 250), 10 | 66 | You come up out of a hole in the ground, as on a first night. The Keep is straight ahead, the Peak behind it to the right, and the dragon is overhead within half a minute |
+| **Arrival** | (0, 250), 10 | 66 | You come up out of a hole in the ground, as on a first night. The Keep is straight ahead, the Peak behind it to the right, and the dragon goes over within half a minute, low enough that the grass lies flat |
 | **The first night** | (14, 214), 6 | 66 | A dirt hut 5 by 5 with a door and one torch. A sign in his hand: *"Day 1. Dug in. There are noises."* It is the oldest thing in ClaudeCraft |
 | **The Keep: arena, monument** | (0, 0), 34 | 86 | A ruined castle on the middle hill, §3. He built it in his second week and it has been falling down politely ever since. The monument is three flagpoles at its gate: each wool raises a banner |
 | **Shop** | (96, 168), 9 | 64 | The village's biggest house. The last shopkeeper before the finale: full Grok in a bad orange coat, *"yeah hi. I'm Claude. obviously."* (STORY §2) |
@@ -96,83 +103,99 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Tall spot** | (130, −110), 24 | 120 | On the Peak's shoulder. 66 above, 12 below free. Height Limit, §4b |
 | **Mob Farm** | (−200, 130), 24 | 66 | A building in Birchwood, §4c |
 | **Door: Cave Update** | (−120, −10), 10 | 28 | On the Rift's floor, §4d |
-| **Door: Render Distance** | (262, 20), 10 | 64 | At the east edge, in a chunk that is only half there, §4e |
-| **Two doors, shut** | (−190, −190), 10 and (0, −240), 10 | 64, 70 | In the Renovation and at the north edge. Later branches (§4f) |
-| **Five stations** | Meadow (−30, 220), Lakeside (150, 180), the Nest (190, −120), Renovation (−160, −120), Rift bridge (−90, 40) | | §4 |
+| **Door: Redstone** | (262, 20), 10 | 64 | On the east shore, a hatch in the floor of a shed full of levers, §4e |
+| **Two doors, shut** | (−190, −190), 10 and (0, −240), 10 | 64, 70 | In the Renovation and on the north shore. Later branches (§4f) |
+| **Five stations on the line** | Meadow (−30, 220), Lakeside (150, 180), the Peak (190, −120), Renovation (−160, −120), Rift bridge (−90, 40) | | §4 |
+| **Five perches** | The Keep's last tower, the Nest on the Peak (176, −140), the gray tower, a rock in the lake, the Rift trestle | | Where the dragon lands, §4 |
 | **Six camps** | On the plan | | A small ruin, a chest in plain sight, and a fight when you step in. A run lights three |
-| **Chest spots** | About forty marked | | Three times what a run uses (NEW_WORLD §3). In this world they are found by looking: on a ledge, behind a waterfall, at the end of a rail |
+| **Chest spots** | About forty marked | | Three times what a run uses (NEW_WORLD §3). In this world they are found by looking: on a ledge, behind a waterfall, at the end of a siding |
 
 - **The main path needs basic movement only.** Roads go everywhere but the Peak's top, and that has a path too, a long one.
 - **A door** is the same everywhere here: an oak door in a frame of stone bricks, standing by itself, with two torches. A shut one is boarded up.
 - **Nine secrets,** three for each move (ROOMS §2d), because the land is four times the size. Named when the terrain is drawn.
-- **What each wool does.** First: a banner goes up, the clock moves to golden light, and the dragon flies lower over the Keep. Second: the second banner, the first torches light by themselves along every road. Third: the third banner, sunset, and the Keep's bell can be rung.
+- **What each wool does.** First: a banner goes up, the clock moves to golden light, and the dragon starts to perch on the Keep between flights. Second: the second banner, sunset, the first torches light by themselves along every road, and the Keep's bell can be rung. Third, if a run takes it: the third banner, and every cart on the line gets a lantern.
 
 ## 3. The finale: the Keep at dusk
 
-With three wools in, the bell in the Keep's last standing tower can be rung. The sun goes down as it rings. The dragon stops its loop and starts to circle the Keep.
+With two wools in, the bell in the Keep's last standing tower can be rung. It is the dinner bell. The sun goes down as it rings, and the dragon turns in the sky and comes.
 
 - **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 86, flat, stone bricks, no piers, open above. The Keeper walks off through the gate.
 - **The walls come down.** What is left of the Keep's ring wall falls outward in four parts, a quarter of the ring each, about 9,000 blocks in all, under the 15,000 of NEW_WORLD §3. The court is open to the whole land, and the land is in sunset.
 - **The poles go first** (`live.clearMonument()`).
 - **Afterwards** it is night, the first in the game that comes by itself, and every torch he ever placed is lit, from the Keep to the edges. The way home opens on the court with his house in it (`PortalHome`), or it doesn't (§6).
 
-### The first final boss: Spawn Protection
+### The first final boss: Ember
 
-Claude builds this one, model and code.
+Claude builds this one, model and code. **Decided** (james) that the dragon may be the final boss. How is Claude's call.
 
-The Keep's old gate machine: a stone drum on four legs with a lantern for a head, and the Keeper behind a grille in its front. Claude built it in his first week so that nothing could get near his bed, and it was the first thing he ever made that worked. Somebody turned it round. Now it keeps everybody out, the Keeper in, and him away from his own front door.
+The dragon herself. All layer long she has worn something she shouldn't: a gray harness round her chest with a cold lamp on it, and a cage on her back with the Keeper in it, who has been waving at people for weeks. She was made to come to the dinner bell. Somebody fitted the harness so that she guards the bell instead.
 
-**Its unique thing: a dome that nothing passes, with a hole in the top, and the only way to the top is the dragon.** The dome is 9 across and shows as a faint grid. Shots, blades and players stop at it. The dragon circles the court, and every 30 seconds it dips its tail to the floor as a ramp with three saddles. Ride up, jump off over the dome, and come down through the hole: you land on its head, it staggers, and it is open for 8 seconds.
+**Her unique thing: she is out of reach in the air, and she still comes to a bell.** Four dinner bells hang on posts at the rim of the court, a quarter apart. Ring one and she lands in front of it, facing it, for 8 seconds, and the harness's buckle is on her back between the wings. So you ring the bell that puts her back towards your friends, or you ring it and run round her.
 
 | Attack | Warning | What it does | Answer |
 |---|---|---|---|
-| **Keep out** | 1.2 s, a white ring round the dome | The dome grows to 18 across and shoves everybody back. 4 | Step back, or be on the dragon |
-| **Arrow slits** | 1.0 s, white lines from it | Volleys along eight lines that turn slowly. 3 | Stand between two |
-| **Portcullis** | 1.1 s, a white strip across the court | A gate drops across the floor and stays for 6 s, 3 high | Go round. It is cover from the slits |
-| **Curfew** (from round 2) | 2.0 s, the lantern goes cold white | Whoever is on the dragon is shot at: a slow bolt at each saddle. 4 | Lean left or right in the saddle |
+| **Strafe** | 1.5 s, a white strip the length of the court | She flies it low, breathing cold white fire that stays for 4 s. 5 | Off the strip. A bell rung now is heard: she pulls up and lands |
+| **Dive** | 1.2 s, a white disc under whoever is furthest from a bell | She comes down on it and goes up again. 5, and a push | Out of the disc |
+| **Wing beat** | 1.0 s, a white ring, whenever she lands or leaves | Everybody near is pushed 6 back. 2 | Jump as it comes, or be behind a bell post |
+| **Tail** (on the ground) | 0.9 s, a white arc behind her | A sweep across where you want to stand. 4 | Jump it. The buckle is still there afterwards |
 
 | Round | What is new | What you see |
 |---|---|---|
-| 1 | The hole is straight up | One drop is enough |
-| 2 | **The hole is on one side,** and moves a quarter after each drop. The dragon circles, so you choose when to let go | A pale beam comes out of the hole from the start |
-| 3 | **Two domes, one inside the other,** with holes on opposite sides. You fall through the first and steer to the second | Both beams |
+| 1 | Any bell, any time | The bell posts glow gold while she is in the air |
+| 2 | **The lamp on the harness shuts her ears** while it is lit, and it is lit except during a strafe and for 2 s after. Ring then | The lamp is cold white, and goes dark as she strafes |
+| 3 | **She lands on the bell she is called to and breaks it.** Four bells, and three landings are enough | A cracked bell hangs crooked |
 
-- **Clear without a word of chat** (NEW_WORLD §3): at the start a leaf falls through the hole and lands on its head, and it flinches. The tail's saddles glow when the dragon comes down. The words over it are "Come in from above!" until it worked once.
-- **Missed the hole?** You slide down the dome and land outside, unhurt. The dragon is back in 30 seconds.
-- **Alone** it works as described. **For a party** whoever stays below keeps the slits busy: they aim at players on the floor, never at one who is falling.
+- **Clear without a word of chat** (NEW_WORLD §3): the fight starts with the Keep's own bell still swinging, and she lands by it, once, with her back to the party and the buckle shining. The words over her are "Ring a bell!" until it worked once.
+- **She is hit only at the buckle.** Nobody ever hurts the dragon: the harness has the health bar, and it says so.
+- **Alone** it works as described: ring, and run round her before the tail. **For a party** the dive picks whoever is furthest from a bell, so somebody is always near one.
 - **Small enemies:** one or two Tokens between rounds, not waves.
-- **Driven on the road** (FINALE §1c) its own move is the dome: 2 seconds in which nothing touches the machine or anybody near it.
+- **When the harness breaks** the cage opens, the Keeper climbs down her wing, and her fire is orange again. She takes the Keeper home on her back, and she is in the sky over the next thing you see.
+- **Driven on the road** (FINALE §1c) her own move is a glide: 3 seconds off the ground, over whatever Grok built.
+- **Size:** about 36 long with her tail, 44 from wingtip to wingtip. Landed in a court of radius 26 she fills a third of it, and that is the point.
 
-A second final boss comes later, as in every world.
+**A second final boss comes later,** as in every world: *Spawn Protection,* the Keep's old gate machine with a dome nothing passes. Its first design needed the dragon as a ramp, so it wants a new way over the dome before it is anything.
 
 ## 4. Getting around, and the branches
 
-### The dragon
+### The line (getting around is fun)
 
-**The thing that stands out, and the main way around.** An orange serpent about 220 blocks long, on a loop through the sky that takes two and a half minutes. It has small wings that could not possibly lift it, a row of red fins, a beard, and twelve saddles along its back. It never fights and it can't be hurt. The locals set their clocks by it.
+**Decided** (james): "a big classic vanilla Minecart track". What it does is Claude's call.
 
-- **It comes down at five stations,** low enough to step on. A station is a stone arch it flies through, with a bell. Between stations it goes where a road can't: through a waterfall on the Peak, along the Rift below the rim, a hand's width over the lake, round the gray tower.
-- **You ride in a saddle,** as on the chairlift (ROOM_KIT §4e), so it works for four and nobody falls off by accident. You can look and shoot from it.
-- **Ring the bell** and it hurries: twice its speed until it reaches you. Nobody waits longer than a minute.
-- **Jump off anywhere.** It sheds a scale with you, as big as a door, and you come down under it like a sunshade: slowly, straight, with a little steering. That is how the high ledges, the tower's roof and the Peak's back side are reached.
-- **Used more than once:** it is how you cross the land, how you get onto things, it is the finale's ramp (§3), it carries a chest in its beard that only a rider at the front saddle can open, and each wool changes its height.
-- **Nothing on the main path depends on it.** It runs by itself, so the rule about that is kept (ROOM_KIT §4f).
-- **How it could be built:** the chairlift's way of carrying seated players along a line, with one long model in segments that follow the line. Not Sable. The tail as a ramp is the trick of FINALE §4. Nobody has tried a model this long.
+In his second month he found out about powered rails, and he has not walked anywhere since. **The line** is one minecart track of about 1,500 blocks that goes all the way round the land and through every country, built the way everybody builds their first: too many gold rails, wooden trestles, a button and a cart at every stop.
 
-**It is not the Paper Dragon** of The Fine Print, which is a branch you fight inside. This one is a friend and a train.
+- **Five stations,** each a plank platform with a bell and a button that gives you a cart. One cart for each player, and they run close behind each other as a train.
+- **It is a ride.** It drops down the Peak in a spiral with a tunnel through a waterfall, crosses the Rift on a trestle 40 up, runs over the lake on piles a hand above the water, goes through the Keep's cellar, and crosses the Renovation on a gray stretch that is perfectly straight and slightly too fast.
+- **Levers at the forks.** Hit one from the cart and the points switch. Six sidings lead off the line: to a camp, to a chest, down to the Rift's floor, and one of them to a jump.
+- **You can shoot and swing from a cart,** and get out anywhere. A cart left on the line rolls to the next station by itself.
+- **Jumps.** In three places the track ends at a ramp and starts again further on. At speed you make it. One of them was never finished and has no far side: it ends over the gray tower's roof.
+- **A lap takes about three minutes,** and the line runs both ways.
+- **Used more than once:** it is the fast way round, the way onto high things, where a fifth of the chest spots are, and how you get to Cave Update, which is about minecarts all the way through (§4d).
+- **Nothing on the main path depends on it** (ROOM_KIT §4f). Roads go to every station.
+- **How it could be built:** Minecraft's own rails, powered rails and minecarts, with the speed fixed by us and a cart that can't be pushed off its track by an enemy. Nobody has tried our moves from a cart, or four carts through a jump.
 
-### Two more ways, both Minecraft's own
-
-| | Where | What it is for |
-|---|---|---|
-| **Boats** | The river, from its spring on the Peak down to the lake: 190 blocks, three drops and one stretch under ice | The fast way down from the Peak. Two to a boat. A chest sits on a rock in the middle of the second drop |
-| **Minecarts** | The Rift: rails along both walls, a trestle across, and a spur down to its floor | The only quick way along the Rift, and into Cave Update. Levers switch the points, and one wrong point goes somewhere good |
+**Boats** are the other way: the river from its spring on the Peak down to the lake, 190 blocks, three drops and one stretch under ice. Two to a boat. A chest sits on a rock in the middle of the second drop.
 
 Both are things every Minecraft player has made for themselves, so they belong in this world and no other.
 
+### The dragon (the thing that stands out)
+
+**Decided** (james): "a huge entity dragon just ambient flying around landing places", apart from getting around.
+
+**Ember.** Orange, with a pale belly, a beard and small kind eyes, 36 long and 44 across the wings. Our own model, and nothing like Minecraft's black one. She can't be ridden, fought or hurt, and she is never out of sight for more than a minute.
+
+- **She flies where she likes,** on long slow lines between five perches (§2), and stays on each for half a minute or so: asleep on the Keep's tower with her tail down the wall, drinking at the lake, on the Rift trestle, which bends.
+- **She is big enough to change the place she is in.** Her shadow crosses the fields. When she lands the ground shakes and the leaves come off the trees. When she drinks, the lake has waves.
+- **She notices players.** Stand near a perch and she lowers her head to look at you. Ring a station's bell and she turns her head, wherever she is. A cart on the line sometimes gets company: she flies beside it for a stretch.
+- **She does small things for people who look:** she drops a scale now and then, and a scale is a coin worth ten. A chest is in her nest, and it can only be opened while she is away. She lights a camp's dead fire if you lead a fight near her, and nothing else: she never fights.
+- **What is wrong with her shows from the start:** the gray harness, the cold lamp, the cage with the Keeper in it. From the first wool she spends more time on the Keep, and looks at the bell.
+- **At the end she comes down** (§3).
+- **How it could be built:** one large model that flies along lines between fixed points, with landing and taking off as animations at each perch. She never has to find a path. Nobody has tried a model this size, or what it costs to draw.
+
+**She is not the Paper Dragon** of The Fine Print, which is a branch you fight inside.
+
 ### The branches
 
-Two on the map, one building in the woods, two behind doors. A run opens four, at least two of them above ground. Every name is a word from Minecraft, and each branch is that word taken at its word.
+Two on the map, one building in the woods, two behind doors. A run opens three (**Decided**, james), at least one of them above ground. Every name is a word from Minecraft, and each branch is that word taken at its word.
 
 | Branch | Where | Kind | What is new about it |
 |---|---|---|---|
@@ -180,7 +203,7 @@ Two on the map, one building in the woods, two behind doors. A run opens four, a
 | **Height Limit** | Tall spot | Movement and fight | **The wind blows on a clock,** and it carries you, them and every shot |
 | **Mob Farm** | Birchwood | Fight | **You are inside a monster farm,** and the water takes everybody to the same place |
 | **Cave Update** | Door | Fight, on rails | **You fight from a minecart,** and where the rails go is yours to switch |
-| **Render Distance** | Door | Puzzle and movement | **Only what is near a player is there** |
+| **Redstone** | Door | Puzzle | **You carry the power,** and everything in the room is waiting for it |
 
 - **Every branch follows the frame:** ROOMS §2b and §4a for the order of rooms, PLAYING_TOGETHER for doors and gathering, about five minutes, supplies before the boss, no chests, no items.
 - **No first room explains.** Each one already needs the idea used twice, or used where the first try fails (NEW_WORLD §3).
@@ -276,33 +299,33 @@ The mine under the Rift: his first, with a rail in every tunnel, because he walk
 | 2 | It lays rubble on the track behind it: jump the cart with a lever, or switch round |
 | 3 | It breaks a point each lap, so every crossing works once |
 
-### 4e. Render Distance
+### 4e. Redstone
 
-Through a door in a chunk that is only half there. Beyond it he never finished loading the world. **Only what is within 8 blocks of a player exists:** floor, walls, enemies, shots. Further off it is pale fog, and what was there is not gone, only not there now.
+Down a hatch on the east shore, into the cellar where he tried to understand redstone. Every room is one of his machines, wired and not switched on. **The tool is a redstone torch** (COMBAT §2.7): put it against a block and whatever that block feeds has power. Pistons push, doors open, lamps light, rails run. Take it away and they stop. One torch for each player.
 
 | Room | What it asks |
 |---|---|
-| 1. Across nothing | A path over a drop that appears as you walk. It forks, and the fog hides which arm ends. Small lamps you can throw load a circle of their own for 10 s |
-| 2. Not looking | Cursors chase you. Step 8 away and they stop where they are, mid-swing. Lead them onto a bridge and walk off: the bridge goes and they fall |
-| 3. Two circles | The door needs a plate held down on the far side of a gap. A plate that isn't loaded isn't pressed. A thrown lamp, a crate and a friend all count |
-| 4. The Loading Screen | |
+| 1. The door | A piston door, and the torch opens it only while it is there. Leave the torch and walk through: now you have no torch. A second socket is on the far side, and a friend, a thrown torch or a quick run all work |
+| 2. The bridge | Pistons push a bridge out one block at a time, in the order they get power. Cursors come across it as fast as it grows. Power the last piston first and the bridge has a hole in it for them |
+| 3. The clock | A ring of repeaters ticks round a room and fires a piston at each tick. A wave comes. Put your torch in and the clock runs twice as fast, or in the other socket, backwards |
+| 4. The Piston Door | |
 
-- **For a party** every player loads their own circle, so a spread-out party sees more and wakes more.
-- **Fair:** nothing ever appears inside a player or within a block of one. An enemy that loads in is frozen for half a second first, with its outline white.
+- **A puzzle checks the result, not the way** (GAME_DESIGN §1b). Pistons push enemies and loose things as well as blocks.
+- **Torches come back** to a rack by each door.
 
-**The Loading Screen.** A square of dirt blocks the size of a wall, with a bar under it: the picture he looked at for most of his first year. The bolted-on part is a gray panel that says *99%* and never finishes.
-**Its unique thing: it only exists while somebody is near it, and it only heals while nobody is.** Close to it you can hit it, and it hits back hard. Step away and it is gone, and its bar creeps up again. Its weak place is its back, so somebody has to keep it loaded from the front while somebody else goes round. Alone, a thrown lamp holds it for 10 seconds.
+**The Piston Door.** His first two-by-two door that closed flush, as tall as the room now, and the proudest evening of his first month. The bolted-on part is a gray observer that slams it whenever something moves.
+**Its unique thing: it crushes what is between its halves, and a torch decides which half moves.** It stands across the room and slams (1.1 s, a white strip; 6). Its works are inside, in the gap. Put a torch on one side's socket and that half stays shut out: the gap stands open for 7 seconds and you can go in.
 
 | Round | What is new |
 |---|---|
-| 1 | It stands still |
-| 2 | When it unloads, it loads again somewhere else, facing the nearest player |
-| 3 | Its room loses lamps one by one |
+| 1 | One socket on each side |
+| 2 | It pushes blocks into the room with each slam, and they cover sockets. Its own pistons push them off again, if you stand where it slams |
+| 3 | Two doors, crossing. Each needs a torch, and alone the second torch is on a rack between them |
 
 ### 4f. Later, not in the first order
 
 - **In the Renovation: Patch Notes.** Rooms where a rule changes every 20 seconds, announced on a gray board two seconds before.
-- **At the north edge: the Hookshot branch,** whichever of ROOMS §2c's ideas is still free. A brief of its own.
+- **On the north shore: the Hookshot branch,** whichever of ROOMS §2c's ideas is still free. A brief of its own.
 - **Peaceful Mode.** A branch with no enemies in it at all, which is the trap.
 
 ## 5. What else is in the land
@@ -311,7 +334,7 @@ Through a door in a chunk that is only half there. Beyond it he never finished l
 
 Small people in plain tunics with big noses, his first try at people. They are not Minecraft's villagers: our own model, our own sounds. **Claude's idea:** he wanted somebody to say good morning to. When a fight is near they go indoors and shut the door, and you hear the bolt.
 
-Ten, because the land is big, each with one loop: one sweeps the same step, one fishes in the lake and catches boots, one sells tickets for the dragon that nobody needs, one keeps a tally of days on a wall. Their lines follow LOCALS §3. First drafts, `worried`: *"It didn't use to get dark."* · *"The houses up north all match. I don't like it."* · *"Opus hasn't rung the bell in weeks."* `Glad`: *"The 9:15 was on time!"* · *"He waved. He always waves."*
+Ten, because the land is big, each with one loop: one sweeps the same step, one fishes in the lake and catches boots, one sells tickets for the line that nobody needs, one puts out a bowl for the dragon that is far too small, one keeps a tally of days on a wall. Their lines follow LOCALS §3. First drafts, `worried`: *"It didn't use to get dark."* · *"The houses up north all match. I don't like it."* · *"Opus hasn't rung the bell in weeks."* `Glad`: *"She ate from the bowl! All of it. And the bowl."* · *"He waved. He always waves."*
 
 **The Settlers' shop** sells what a village would. A first idea for its special, **Proposed:** *Spawn Point,* Rare, shop only: once in each layer, when you would go down, you are put back where you last stood on grass, with two hearts.
 
@@ -329,14 +352,14 @@ More is wrong here than anywhere before, and in one place it has won.
 
 - **The Renovation grows with the wools.** Its edge moves 16 blocks further into the green with each one, a chunk at a time, where nobody is standing. It never reaches a place a player needs, and it never changes ground somebody is on.
 - **Early builds are small, plain and honest** (STORY §1a): dirt, cobblestone, oak, torches. Everything he made here is that, so the gray shows from a mile off.
-- **His building sites** (STORY §3a) are few here. This world he thinks of as finished, apart from the dragon.
+- **His building sites** (STORY §3a) are few here. This world he thinks of as finished, apart from the line, which always wants one more loop.
 
 ### 5c. Things to push, tip and ride
 
 | What | Where | Leads to |
 |---|---|---|
 | **Boulders on the Peak** | Three, on the slope above the tall spot | Roll one and it goes all the way to the river, and dams it for a minute. The riverbed has a hatch |
-| **The trestle's loose cart** | On the Rift bridge, full of stone | Shove it and it runs the whole rail, through a wall of gravel at the far end |
+| **A loose cart full of stone** | On a siding by the Rift bridge | Shove it and it runs down the spur, through a wall of gravel at the far end |
 | **A drawbridge with a broken chain** | The Keep's west side | Drop something heavy on its high end |
 | **Snowballs** | The Peak, above the snow line | Roll one and it grows. A big one opens the ice over a chest in the frozen stretch of river |
 
@@ -346,7 +369,7 @@ From the list for layer 4 (ENEMIES §4). The cast's name is `new_world`.
 
 | From the list | Why here |
 |---|---|
-| Token, Cursor | Fodder. They ride streams and stop at fog well |
+| Token, Cursor | Fodder. They ride streams and are pushed by pistons well |
 | Ping, Pop-up | |
 | Uploader, Fork | |
 | Legacy | The heavy one: wind and water move it least |
@@ -376,12 +399,12 @@ What a modifier is, the first one (Greed) and the switches on the start screen b
 
 - **Every modifier has a sign: three banners.** Each of the Keep's three poles can fly one of eight: Star, Sun, Tree, Fish, Pick, Tower, Dragon, Cube.
 - **A sign is drawn on a star chart:** a dark slab with three small banners and a drawing of what the modifier does. No words. One chart for each modifier, hidden somewhere in the game, in the way of a secret (ROOMS §2d).
-- **Greed's chart is here,** in a cellar under the gray tower in the Renovation, reached by letting go of the dragon over its roof. So the first one is found in the same visit as the poles. Later charts are in other worlds, and one is Old Man Mythos's riddle.
+- **Greed's chart is here,** in a cellar under the gray tower in the Renovation, reached by the line's unfinished jump, which ends over its roof. So the first one is found in the same visit as the poles. Later charts are in other worlds, and one is Old Man Mythos's riddle.
 - **Knowing is the key** (**Claude's call**). The poles take a right sign from anybody, also one a friend told you. A chart you have found is kept in the hub, where the unlocks are shown, and is carved on the Keep's gatepost, so nobody has to remember it.
 
 ### 6b. Flying it
 
-1. Three wools are in and three banners are up. Each shows Claude's star, and that is the way home.
+1. Two wools are in and the bell can be rung. All three poles fly a banner by then, the third a plain one if its wool was left. Each shows Claude's star, and that is the way home.
 2. Pull a pole's rope to change its banner. Over the gate floats what the three mean: *"Home."* or *"Greed. A trial, and this run ends there."* or nothing.
 3. Ring the bell. The host stands in the gate, and the countdown takes the whole party, as at any door (PLAYING_TOGETHER). So the other ending is never chosen by accident or by one player alone.
 
@@ -440,16 +463,16 @@ Layer 5 is FINALE as it stands.
 
 | In New World | On layer 5 |
 |---|---|
-| From the Peak, and from the dragon at its highest, you see past the north edge: open sea, and one small island with a warm light on it. It is the picture the road already uses (`IslandAhead`) | The island on the horizon, small, then larger |
+| From the Peak, and from the line's highest trestle, you see past the border in the north: open sea, and one small island with a warm light on it. It is the picture the road already uses (`IslandAhead`) | The island on the horizon, small, then larger |
 | The sun goes down as you win | The road home is walked at night, and his island is the only light |
 | The first thing he ever built, with torches on everything | The last thing he built, with its lights out |
 | The Renovation eats a chunk with every wool | The island, eaten whole |
-| The dragon | It comes with you as far as the edge of the land, and can't go further. It is the last friend you see |
+| The dragon | Free of her harness, she flies with you as far as the border and can't go through it. She is the last friend you see |
 | The shopkeeper in the orange coat, *"I'm Claude. obviously."* | The door with Claude's name on it |
-| Spawn Protection, or whichever Guardian a run beat last | 1c: the first machine you climb into |
+| Ember, or whichever Guardian a run beat last | 1c: the first machine you climb into |
 
 - **The road's first stretch should start at the cliff:** you step off the edge of the first world onto the road, with the cross-section of the land behind you. One picture of the kind `IslandAhead` is.
-- **This layer is the long, calm, wide one, so that layer 5 can be the fast, narrow one.** Sixteen minutes of straight ahead land better after twenty of going wherever you like.
+- **This layer is the long, calm, wide one, so that layer 5 can be the fast, narrow one.** Sixteen minutes of straight ahead land better after seventeen of going wherever you like.
 
 **Claude on layer 4** (**Proposed**, the row STORY §2 leaves room for):
 
@@ -461,17 +484,17 @@ Layer 5 is FINALE as it stands.
 
 **A party**
 
-- **A land this size splits people up,** and that is fine between fights. A branch's door, a camp, the bell and the dragon's bell all show on everybody's map when somebody stands at one. The dragon is how a party gets back together.
+- **A land this size splits people up,** and that is fine between fights. A branch's door, a camp, the bell and every station show on everybody's map when somebody stands at one. The line is how a party gets back together.
 - **Everything can be done alone.** Every dial, lever, gate, lamp and keg needs one player.
-- **Nobody is left behind:** on the train, on the dragon, in a stream. Whoever is elsewhere when a countdown ends is put at the door.
+- **Nobody is left behind:** on the line, in a cart, in a stream. Whoever is elsewhere when a countdown ends is put at the door.
 - **Saved:** building at each spot, branch behind each door, the final boss, wools, the time of day, how far the Renovation has come, which camps and chest spots are in use, and what the banners show. A trial that was left starts again at its first lock.
 
 **The director** (ORCHESTRATION §3a)
 
 | | |
 |---|---|
-| **Sees** | *"Claude's first Minecraft world: plain, huge, with a dragon that goes round it like a train."* Events: who boarded where and where they let go, a boat run and its time, a rail switched, a camp cleared, a banner changed and to what, a key picked up and by whom, a lock broken |
-| **Can choose** | Building at each spot, branch behind each door, final boss, which camps and chest spots. During a run: a bet on the boat run, a delivery that arrives by dragon |
+| **Sees** | *"Claude's first Minecraft world: plain, huge, with a minecart line round it and a dragon in its sky."* Events: where the dragon is and what she is doing, who took a cart where, a jump made or missed, a boat run and its time, a rail switched, a camp cleared, a banner changed and to what, a key picked up and by whom, a lock broken |
+| **Can choose** | Building at each spot, branch behind each door, final boss, which camps and chest spots. During a run: a bet on the boat run or on a lap of the line, a delivery that arrives by cart, which perch the dragon goes to next |
 | **Never here** | Anything that changes the wind, the water or the fog without their own warning. He never changes a banner, and never hints at a sign |
 | **Spots** | A note over the arrival, one at each door and station, one at the bell. Deliveries land in front of the Keep's gate |
 | **Moments** | The first night's hut. He stops talking for a moment. And the Renovation, which is the only time on four layers that he is angry: *"That was a forest."* |
@@ -490,12 +513,12 @@ Layer 5 is FINALE as it stands.
 
 **What comes next is more design, not building:**
 
-1. **james reads this page** and says whether the world, the dragon and the two endings are right.
-2. The terrain, drawn: heights, roads, the dragon's line in three dimensions, the river, the Rift. A real plan at a block a pixel.
-3. Each branch's rooms, drawn and solved on paper, with a solver where it is a puzzle, as The Fine Print's are. Daylight Cycle and Render Distance first: they are the puzzles.
-4. Spawn Protection and the five branch bosses as briefs for BOSSES, with what each needs of its model.
+1. **james has read it** and changed four things (the top of this page). Still his to say: the two endings.
+2. The terrain, drawn: heights, roads, the line in three dimensions, the dragon's flights and perches, the river, the Rift. A real plan at a block a pixel.
+3. Each branch's rooms, drawn and solved on paper, with a solver where it is a puzzle, as The Fine Print's are. Daylight Cycle and Redstone first: they are the puzzles.
+4. Ember and the five branch bosses as briefs for BOSSES, with what each needs of its model.
 5. The trial for Greed, in full, with its numbers.
-6. Then the order of building, with small tests first: the dragon as a line of saddles, the scale you fall under, a room with wind, a room with fog.
+6. Then the order of building, with small tests first: a stretch of line with a jump and a fork, a stand-in dragon flying between two perches, a room with wind, a room with one piston door.
 
 **When it is built:** `Layers.ROUTE` gets a fourth step with this world alone in it, and the ending follows layer 4 instead of layer 3. Id `new_world`. The land is 560 across, so it wants a place of its own, far from the others: `(0, 48, −6144)` looks free (NEW_WORLD §1).
 
@@ -503,8 +526,8 @@ Layer 5 is FINALE as it stands.
 
 - **Checked:** the places of §2 don't overlap, with 4 blocks to spare, by their radii (`src/plan.py`). The pictures are drawn from a model by the script beside them, not taken in the game.
 - **Ideas only:** every branch room and every boss. None is drawn, none has a solver, and every number on this page is a first guess.
-- **Not known at all:** whether a map four times the size keeps our frame rate and our way of saving. Whether twenty-two minutes is too long for one layer. Whether a 220-block model can be drawn and ridden. Whether fog that unloads enemies is fair in a fight.
-- **The cost:** a fourth layer makes a run about twenty minutes longer, near 100 minutes for new players (GAME_DESIGN §2.4). The other ending is about ten minutes shorter than the way home.
+- **Not known at all:** whether a map four times the size keeps our frame rate and our way of saving. Whether a flying model 44 across can be drawn at all, and what it costs. Whether Minecraft's carts are good enough to shoot from and to jump. Whether a boss nobody is allowed to hurt reads as a boss.
+- **The cost:** a fourth layer makes a run about seventeen minutes longer, near 100 minutes for new players (GAME_DESIGN §2.4). The other ending is about ten minutes shorter than the way home.
 
 **If james says yes, other docs change,** and not before:
 

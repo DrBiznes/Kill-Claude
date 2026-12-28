@@ -27,7 +27,9 @@ lk=np.hypot(gx-120,(gz-128)*1.3)<34;h=np.where(lk,np.minimum(h,53),h)
 B0,B1=28,412
 inside=(gx>B0)&(gx<B1)&(gz>B0)&(gz<B1)
 miss=((np.floor(gx/16)+np.floor(gz/16)*7)%11==0)&((gx<B0+32)|(gx>B1-32)|(gz<B0+32)|(gz>B1-32))
-h=np.where(inside&~miss,h,0)
+miss=miss&False
+edge=np.minimum(np.minimum(gx-B0,B1-gx),np.minimum(gz-B0,B1-gz))+n2*6
+h=np.where(edge>0,np.minimum(h,54+edge*.9),50)
 grokq=(gx>300)&(gz>300)&inside   # north-east quarter gone gray
 def lay(y,dep):
     ore=(n3*5+n2*3+y*1.3)%23
@@ -38,7 +40,7 @@ def lay(y,dep):
     top=np.where(grokq,np.where((np.floor(gx/8)+np.floor(gz/8))%2==0,gray,lg),top)
     return np.where(dep<1,top,np.where(dep<4,np.where(grokq,tuff,dirt),o))
 w.land(h,lay);H=w.h
-for y in range(40,56):w.v[:,y,:]=np.where((riv|lk)&(w.v[:,y,:]==0)&inside&~miss,water,w.v[:,y,:])
+for y in range(40,56):w.v[:,y,:]=np.where((riv|lk|(edge<4))&(w.v[:,y,:]==0),water,w.v[:,y,:])
 for y in range(8,14):w.v[:,y,:]=np.where(rav&(w.v[:,y,:]==0)&(rv<3),lava,w.v[:,y,:])
 def top(x,z):return int(H[int(x),int(z)])
 def ok(x,z):return B0+3<x<B1-3 and B0+3<z<B1-3 and H[x,z]>55 and not riv[x,z] and not lk[x,z] and not rav[x,z]
@@ -123,11 +125,12 @@ for i in range(len(P)-1):
     for t in np.linspace(0,1,90,endpoint=False):
         pts.append(.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t**3))
 pts=np.array(pts);N=len(pts)
-start=int(N*.52);L=int(N*.46)
+ptd=pts.copy();ptd[:,1]+=38
+start=int(N*.80);L=int(N*.085)
 sc1=C('orange');sc2=b('orange_terracotta');bel=b('yellow_terracotta');fin=C('red')
 for k in range(L):
-    p=pts[(start+k)%N].copy();q=pts[(start+k+1)%N];t=k/L
-    R=1.2+3.6*math.sin(math.pi*min(1,t*1.15))**.6
+    p=ptd[(start+k)%N].copy();q=ptd[(start+k+1)%N];t=k/L
+    R=1.3+3.6*math.sin(math.pi*min(1,t*1.1))**.7
     p[1]+=3*math.sin(k/9)
     dirv=q-p;dirv/=np.linalg.norm(dirv)+1e-9
     x0,x1=int(p[0]-R-1),int(p[0]+R+2);y0,y1=int(p[1]-R-1),int(p[1]+R+2);z0,z1=int(p[2]-R-1),int(p[2]+R+2)
@@ -137,9 +140,22 @@ for k in range(L):
                 dd=math.sqrt((X+.5-p[0])**2+(Y+.5-p[1])**2+(Z+.5-p[2])**2)
                 if dd<R:w.v[X,Y,Z]=bel if Y<p[1]-R*.45 else (sc1 if (k//3)%2 else sc2)
     if k%7==0 and t>.06:w.box(p[0],p[1]+R,p[2],p[0],p[1]+R+2+ (t>.5)*1,p[2],fin)
-    if k%14==7 and .15<t<.9:w.box(p[0]-1,p[1]+R,p[2]-1,p[0]+1,p[1]+R,p[2]+1,plank)   # saddles
+    if abs(t-.60)<.16:
+        side=np.array([-dirv[2],0,dirv[0]]);side/=np.linalg.norm(side)+1e-9
+        span=30*(1-abs(t-.60)/.16)**.6
+        for q in np.arange(R,span,.5):
+            for sg in(-1,1):
+                pp=p+side*sg*q;w.box(pp[0],pp[1]+2+q*.22,pp[2],pp[0],pp[1]+2+q*.22,pp[2],sc2 if int(q)%6==0 else sc1)
+    if abs(t-.5)<.05:w.box(p[0]-R-1,p[1]-R,p[2]-1,p[0]+R+1,p[1]+R+1,p[2]+1,gray)   # the harness
+railb=b('gold_block');
+for k in range(0,N):
+    p=pts[k];x,z=int(p[0]),int(p[2])
+    if not(B0+6<x<B1-6 and B0+6<z<B1-6):continue
+    y=max(top(x,z)+4,62)
+    w.box(x-1,y,z-1,x+1,y,z+1,plank);w.set(x,y+1,z,railb if k%5==0 else gray)
+    if k%8==0:w.box(x,top(x,z)+1,z,x,y-1,z,plank)
 # head
-hp=pts[(start+L)%N].copy();hd=pts[(start+L+2)%N]-hp;hd/=np.linalg.norm(hd)
+hp=ptd[(start+L)%N].copy();hd=ptd[(start+L+2)%N]-hp;hd/=np.linalg.norm(hd)
 for k in range(12):
     p=hp+hd*k;R=5-k*.25
     w.box(p[0]-R,p[1]-R*.7,p[2]-R,p[0]+R,p[1]+R*.7,p[2]+R,sc1 if k<9 else sc2)
