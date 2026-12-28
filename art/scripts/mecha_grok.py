@@ -121,7 +121,7 @@ def body_():
         Bone('lid_top','head',(0,160,-34),[lid(151,10)]),Bone('lid_low','head',(0,126,-34),[lid(125,8)]),
         Bone('brow','head',(0,161,-34),[Cube((-26,157,-39),(52,7,6),'beam',same(boards('beam',True,3)))]),
         # A doormat, cut square and taped on. Hidden by code until the last round; only `mustache_on` keys it.
-        Bone('mustache','head',(0,124,-35),[Cube((-7,115,-38),(7,11,5),'ink',same(mat_)),Cube((0,114.4,-37.8),(7,11,5),'ink',same(mat_)),*both_(lambda s:[Cube((X(s,3,19),119.5+s,-38.6),(19,4,1),'cream',same(tape)),Cube((X(s,21,1),119.5+s,-38.4),(1,4,7),'cream',same(tape))])]),
+        Bone('mustache','head',(0,126,-40),[Cube((-10,118,-46),(10,16,7),'ink',same(mat_)),Cube((0,117.4,-45.8),(10,16,7),'ink',same(mat_)),*both_(lambda s:[Cube((X(s,5,20),125+s,-46.6),(20,5,1),'cream',same(tape)),Cube((X(s,24,1),125+s,-46.4),(1,5,15),'cream',same(tape))])]),
         Bone('jaw','head',(0,118,4),jaw),Bone('item','jaw',(0,122,-34)),
         Bone('horn_left','head',(-27,170,2),[Cube((-34,166,-5),(13,34,13),'stone',same(bricks('stone',6,3,4))),Cube((-36,196,-7),(17,5,17),'stone',ST),Cube((-32,200,-3),(4,7,4),'copper',CO),Cube((-27,200,2),(4,5,4),'copper',CO)]),Bone('horn_right','head',(27,170,2),light)]
 
