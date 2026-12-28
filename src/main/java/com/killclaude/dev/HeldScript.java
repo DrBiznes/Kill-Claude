@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 final class HeldScript {
     private HeldScript() {}
 
-    private static final String[] WEAPONS = {"blade", "reply_all"};
+    private static final String[] WEAPONS = {"blade", "reply_all", "pointer", "tab_shift", "legacy_code"};
 
     static void held(Map<String, PlacedButton> buttons) {
         // A number is the ticks a step stands before the next one.
@@ -48,6 +48,8 @@ final class HeldScript {
         for (int i = 0; i < all().size(); i++) {
             int slot = i;
             then(20, player -> {
+                // The last one's special may have carried them away.
+                player.teleportTo(player.serverLevel(), 0.5, Playground.STAND_Y, -20.5, 0f, 0f);
                 player.getInventory().selected = slot;
                 player.connection.send(new ClientboundSetCarriedItemPacket(slot));
                 look(player, new Vec3(0.5, Playground.STAND_Y + 1.6, 0));
@@ -86,7 +88,7 @@ final class HeldScript {
             for (int i = 0; i < all.size(); i++) {
                 ArmorStand stand = new ArmorStand(player.level(), 0, 0, 0);
                 stand.readAdditionalSaveData(arms);
-                stand.moveTo(4.5 - i % 3 * 3, Playground.STAND_Y + (i < 3 ? 0 : 2.2), -16, 90, 0);
+                stand.moveTo(4.5 - i % 3 * 3, Playground.STAND_Y + i / 3 * 2.2, -16, 90, 0);
                 stand.setNoGravity(true);
                 stand.setItemInHand(InteractionHand.MAIN_HAND, all.get(i));
                 player.level().addFreshEntity(stand);

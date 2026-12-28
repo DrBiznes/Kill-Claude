@@ -41,7 +41,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Enemy lab** | south edge of the plaza, facing the arena at `(0, 0)` | ENEMIES, FIGHT. The arena is the M1 arena at the same coordinates as `killclaude:arena`, with **no walls** |
 | **Weapon range** | east, `x 46..113`, `z -61..-28` | GUNS, RARE GUNS, MAGIC, BLADES + THROWN, TARGETS, and a lane 40 blocks long |
 | **Items and loot** | between plaza and range | ITEMS, ONE ITEM, RARE ITEM, START SETS, and a working **weapon shrine** |
-| **Moves** | east of the arena | MOVES, CAMERA, the moves course and the jump course |
+| **Moves** | east of the arena | MOVES, CAMERA, PLAYER MOVES, the moves course and the jump course |
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
@@ -100,6 +100,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **CREDITS** (New things) | The credits ([../HUD_AND_UI.md](../HUD_AND_UI.md) §6a): **Roll them** as after a win, **Before a win** as from the main menu, without the ending. Your real ones come 8 seconds after you get home from a won run |
 | **WORKBENCH** (New things) | Minecraft's own options as dials and levers. Click turns up, sneak and click down. They are your real options and stay turned |
 | **CAMERA** | Our camera ([../CAMERA.md](../CAMERA.md)): **Shoulder view** (V does the same), **Small shake**, **Big shake**, and the films without the way to them: **Entrance**, **Into the gate**, **Arrival**. **Boss intro** takes you to the Stargazer; walk into its room. What to judge: is the tilt subtle enough, can you fight with V on, are the films short enough |
+| **PLAYER MOVES** | Your own body ([../MOTION.md](../MOTION.md)), best with **Shoulder view** on: **Blade, 3 hits**, and **Tube flight**, **Glider**, **Paper plane**, which stay until **Stop**. What to judge: do the hits read, do your legs look right to the side, which pose suits the plane |
 | **MOVES** | Wall Kick, Slam, Leap (each cycles through 0, 1 and 3 copies of its item), Lent (all three as a branch lends them, on/off), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
@@ -368,6 +369,8 @@ crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS
 **First lot only.** `KC_SELFTEST_ONLY='firstlot'` uses Attention Head and Backprop on real enemies, from your eyes and from outside. 30 seconds.
 
 **Reply All only.** `KC_SELFTEST_ONLY='reply_all'` swings it in front of five Spinners that shoot, out of its own reach, and checks that they are hurt. 20 seconds.
+
+**Melee chains only.** `KC_SELFTEST_ONLY='chains'` holds each weapon of `combat/melee` on six Spinners, then its special, from your eyes and from the front, and logs how far it carried its holder. About 50 seconds.
 
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS board, checks the results and rides the
 Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range

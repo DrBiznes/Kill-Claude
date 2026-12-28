@@ -30,7 +30,7 @@ at once, mid-air; after a miss it waits 5 ticks. `HookAim` decides this for both
 screen and the shot.
 
 *The mark* (`HookReticle`). Brackets sit on the target, not on the crosshair, and slide from one to
-the next. Teal takes you there, orange with arrows brings it to you. A small teal dot is every other
+the next. Teal takes you there, gold with arrows brings it to you. A small teal diamond is every other
 anchor in reach. A grey mark with a number is an anchor that is too far, up to 40 blocks.
 
 *Momentum* (blocks a tick).

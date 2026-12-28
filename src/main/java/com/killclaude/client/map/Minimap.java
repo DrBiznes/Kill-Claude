@@ -93,6 +93,15 @@ public final class Minimap {
         return places;
     }
 
+    public static boolean canOpen() {
+        return zone != null;
+    }
+
+    /** The big map, as its key opens it. */
+    public static void open() {
+        if (canOpen()) Minecraft.getInstance().setScreen(new LevelMapScreen());
+    }
+
     /** Clicks a place on the open big map, as a player would, for the robot. @return false while it can't be clicked */
     public static boolean click(int place) {
         if (!(Minecraft.getInstance().screen instanceof LevelMapScreen map)) return false;

@@ -5,9 +5,11 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 import static com.killclaude.dev.PlaygroundSelfTest.view;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
+import com.killclaude.items.swap.Swaps;
 import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
@@ -18,6 +20,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -99,6 +103,72 @@ final class ChestScript {
             then(1, player -> PlaygroundSelfTest.holdSneak = false);
         }
         then(1, player -> ChestStation.sample = null);
+    }
+
+    /** Full pack and hotbar: an item for an item, a weapon for a weapon, leaving it, and one that lies on the ground. */
+    static void swap(Map<String, PlacedButton> buttons) {
+        go(buttons, "near", 30);
+        then(5, player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            player.getInventory().clearContent();
+            // From the last time.
+            BlockPos chest = ChestStation.where(ChestKind.LARGE);
+            if (chest != null) player.serverLevel().getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(chest).inflate(16)).forEach(ItemEntity::discard);
+        });
+        go(buttons, "full", 5);
+        before(ChestKind.LARGE);
+        opened(ChestKind.LARGE, 60);
+        // A click on the chest itself takes the next one.
+        for (int i = 0; i < 2; i++) {
+            String which = i == 0 ? "the first" : "the second";
+            then(24, player -> look(player, Vec3.atBottomCenterOf(ChestStation.where(ChestKind.LARGE)).add(0, 0.4, 0)));
+            click();
+            then(40, player -> check(player, "the window for " + which, Swaps.current(player) != 0));
+            then(40, player -> PlaygroundSelfTest.swapSlot = slot(player));
+            then(1, player -> PlaygroundSelfTest.swapClick = true);
+            then(24, player -> PlaygroundSelfTest.swapSlot = -1);
+            then(20, player -> check(player, "it is swapped", Swaps.current(player) == 0));
+        }
+        then(5, player -> check(player, "both are in", player.getInventory().countItem(ItemModule.item(Passive.WEBHOOK)) == 2 && player.getInventory().items.stream().anyMatch(GunKit::isGun)));
+        then(1, player -> check(player, "only the weapon that went lies there", player.serverLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(8)).stream()
+                .map(ItemEntity::getItem).toList().equals(player.serverLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(8)).stream().map(ItemEntity::getItem).filter(GunKit::isGun).limit(1).toList())));
+        // On the ground, with the pack as full as before.
+        then(30, player -> {
+            Vec3 at = player.position().add(0, 0.1, -2);
+            ItemEntity lying = new ItemEntity(player.level(), at.x, at.y, at.z, new ItemStack(ItemModule.item(Passive.SWAP_SPACE)), 0, 0, 0);
+            lying.setNoPickUpDelay();
+            player.level().addFreshEntity(lying);
+            player.teleportTo(player.serverLevel(), at.x, at.y, at.z - 2.5, Set.of(), 0, 0);
+            look(player, at);
+        });
+        then(40, player -> {});
+        click();
+        then(40, player -> PlaygroundSelfTest.swapSlot = slot(player));
+        then(1, player -> PlaygroundSelfTest.swapClick = true);
+        then(20, player -> check(player, "the one on the ground is in", player.getInventory().countItem(ItemModule.item(Passive.SWAP_SPACE)) == 1));
+        then(5, player -> player.getInventory().clearContent());
+        go(buttons, "real", 5);
+    }
+
+    /** Until the window opens: a slow client misses short presses, and what comes out of the chest may not be up yet. */
+    private static void click() {
+        for (int i = 0; i < 10; i++) {
+            then(3, player -> PlaygroundSelfTest.holdUse = Swaps.current(player) == 0);
+            then(5, player -> PlaygroundSelfTest.holdUse = false);
+        }
+    }
+
+    /** What the robot gives for it: the last thing that can go, a stack of three if there is one, for the picture. */
+    static int slot(ServerPlayer player) {
+        ItemStack offered = Swaps.offered(player);
+        for (int least = 3; least > 0; least--) for (int i = player.getInventory().getContainerSize() - 1; i >= 0; i--) {
+            if (player.getInventory().getItem(i).getCount() >= least && Swaps.replaces(player, offered, i)) return i;
+        }
+        return -1;
+    }
+
+    private static void check(ServerPlayer player, String what, boolean ok) {
+        KillClaude.LOGGER.info("[selftest] {} swap: {}, {}", ok ? "ok" : "FAIL", what, player.getInventory().items.stream().filter(i -> !i.isEmpty()).toList());
     }
 
     private static void go(Map<String, PlacedButton> buttons, String id, int delay) {

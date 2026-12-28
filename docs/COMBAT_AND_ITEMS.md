@@ -86,12 +86,12 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 - **No limit on weapons but the hotbar** (**Decided**, james, 2026-12-28): "they will want to hold consumables and food and utilities and other stuff in there too so they will
   probably have to decide between the weapons vs other stuff anyways". Nine slots and the offhand for all of it, and no spare weapons in the pack. **Claude's call:** bullets stay in the pack, because
   only gun players would lose a slot to them. **Watch in playtests:** whether nine is too tight once somebody carries every kind of supply.
-- **Swap Space adds a row** of 9 under the hotbar (**Claude's call**, 2026-12-28, after james asked for "a rare or legendary tier item that adds another row to your pack"). It is a Rare, works once, and isn't offered to someone who has it.
+- **Swap Space adds 9 slots** to the pack (**Claude's call**, 2026-12-28, after james asked for "a rare or legendary tier item that adds another row to your pack"). It is a Rare, works once, and isn't offered to someone who has it.
   **It also gives +2% damage for every different item you carry,** itself among them (**Decided**, james, same day), because a row alone does nothing until the pack is full. It is the opposite of Overfitting: one of everything. About +40% by the end of the second layer; the 2% is a first guess.
   The row takes only what works by being carried, and new passives go there first, so everything that looks for weapons, ammo or supplies need not know of it. Without Swap Space it closes: what is in it comes back to the pack as far as there is room,
   and the rest stays, still works and can be taken out. It is one more compartment behind the offhand (`InventoryMixin`, slots 41 to 49), saved with the inventory. **To find passives, loop to `getContainerSize()`, not over `items`.** Numbers: `ItemTuning.PACK_AMMO`, `PackRules.ROW`.
 - **Adding an item:** its class implements `ItemKind.Kinded` (`ActionItem` is a weapon unless it says otherwise), and it is given with
-  `Inventory.add` or `placeItemBackInInventory`, never `setItem`. A game test fails for an item without a kind. `ItemKind.Bound` marks one that can't be thrown away.
+  `Inventory.add` or `PackRules.give` (§2.2c), never `setItem`. A game test fails for an item without a kind. `ItemKind.Bound` marks one that can't be thrown away.
 - Otherwise organise it however you like. Scrolls stack to 16. Iron's Arms bullets are ordinary stacks in the pack, which is exactly how Iron's Arms reloads.
 - Inventory management is part of the vanilla-plus feel. Opening the inventory doesn't pause the
   game, so CTM habits like "sort your hotbar before the next room" apply.
@@ -158,7 +158,7 @@ We ship none of its files. Players install it, and we only reference its registr
 
 **The pool: all 41 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
 (Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). The other 35 are a frame with one to five locked modifiers:
-the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Reply All, the magic pool and the Hard Reset grenade.
+the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Pointer, Tab and Shift, Legacy Code, Reply All, the magic pool and the Hard Reset grenade.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -274,7 +274,31 @@ The rest is **Claude's call**, awaiting playtest:
   It starts with what you have fewest of and names moves last. After ten seconds it asks anew.
 - Only the use button counts, whatever is in your hand, so a swing in a fight beside it gives nothing away.
 
+With no slot for a new kind of item it asks what that should replace (§2.2c), on top of the one it takes.
+
 Code: `items/trade`. Model: a stand-in from `art/blocks/loot_blocks.py`.
+
+### 2.2c Items are personal, and a full pack swaps
+
+**Decided** (james, 2026-12-28): items that work by being carried "are only recieved by those who opened the chest and can only be destroyed to make room for another item instead". No trading, no giving to a friend.
+Weapons, food, scrolls, grenades, tools and ammo are not meant: they can be thrown down and shared as in Minecraft.
+
+- **It is about everything of the kind Passive** (§2), so Heart Pieces too (**Claude's call**).
+- **Thrown out, an item comes straight back,** and a line says why. If it has to lie on the ground, because the pack is full, only its owner can pick it up (`PackRules.give`).
+- **Destroying** always takes the whole stack. In the inventory it takes two clicks (HUD_AND_UI §2g). Swap Space can't go while something is in its row.
+- **With no room the swap window opens** (HUD_AND_UI §2k): the new thing beside your own, and one click on one of yours replaces it. The game goes on meanwhile, so it has to be quick (**Decided**, james: "optimize this", because of the timer).
+- **What goes:** for an item one of your items, which is destroyed. For a weapon or anything else used from the hand (**Claude's call**), something from the hotbar, which only falls to the ground. Never a tool or the Hotfix.
+- **Nothing happens before the click.** The new thing waits in the chest, on the shelf or on the ground, and nothing is paid. Walk away, close the window, or lose the chest, and all is as before.
+
+| Where | With no room |
+|---|---|
+| Chest | A click on one thing asks for that. Holding for everything takes what fits, then asks for each item and weapon that is left |
+| Shop, the locals' shop | Asks before it takes the Tokens, and shows the price |
+| Trade-in machine | Asks, and still takes the one it wanted |
+| On the ground: what the last fight or the director gave you | Look at it and click |
+| Weapon shrine | Never needs room: it takes the weapon in your hand and gives one back |
+
+Code: `items/swap/Swaps`. Whoever hands something out calls `Swaps.needed`, then `Swaps.offer` with what still has to be true and what hands it over. What can't ask uses `PackRules.give`, never `placeItemBackInInventory`, which would drop it for anyone.
 
 ### 2.3 Other weapons (our own)
 
@@ -285,11 +309,14 @@ What exists today is the *base* weapon of each class. Later passes add many more
 tiers within each class (e.g. Blade variants, gun lines). Starting weapons are balanced against each
 other by DPS: comparable, none clearly best.
 
-**Two melee weapons are left,** the Blade (Common) and Reply All (Legendary, locked at first). **Open:** what fills Uncommon and Rare between them.
+**Five melee weapons,** one or two of each tier. All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
 
 | Weapon | Kind | Notes |
 |---|---|---|
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
+| **Pointer** | Melee | Common, built 2026-12-28. A spear: four long thrusts at everyone in line. RMB: a charge |
+| **Tab and Shift** | Melee | Uncommon, built 2026-12-28. Two curved swords: four quick cuts that carry you ahead. RMB: a spin you steer |
+| **Legacy Code** | Melee | Rare, built 2026-12-28. A slab of stone: two slow wide swings and a smash you can hold back. RMB: a leap that breaks the ground |
 | **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round (arsenal §4b) |
 | **Hard Reset / Rate Limiter** | Grenades | One to kill a crowd, one to hold it: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4). With the Scroll of Interrupt they are **all the consumables there are** |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
@@ -600,6 +627,9 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | A bullet or a wand's bolt | A fifth of its damage, 0.8 to 5: one light shot nudges a crate, a burst drives it along |
 | Blade: a swing, the spin, the rising slash | 4, 7, 5 |
 | Reply All: a swing, all the way round | 4, 7 |
+| Pointer: a thrust, the charge | 4, 8 |
+| Tab and Shift: a cut, a turn of the dance | 2.5 |
+| Legacy Code: a swing, the landing | 9, 14 |
 | Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
 | Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
 | Ice wave | 2 a row; a crate in its way is thrown |

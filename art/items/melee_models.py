@@ -113,7 +113,156 @@ b..
     w.write(held(in_hand((-36, 20, 20), 0.45, 2), ((-15, 0, 0), (0, 4.5, 0.5), 0.8), ((0, 70, -45), (-2.4, -2.4, 0), 0.54)))
 
 
-ALL = {f.__name__: f for f in (blade, reply_all)}
+def pointer():
+    """A spear with the mouse pointer for a head: a cream arrow with a ridge, its dark outline, and an edge of light round that."""
+    w = Weapon("pointer")
+    w.draw("""
+......w......
+.....twt.....
+.....tkt.....
+....wkWkt....
+....tkWkt....
+...wkWWNkt...
+...tkWWNkt...
+..wkWWWNNkt..
+..tkWWWNNkt..
+.wkWWWWNNNkt.
+.tkWWWWNNNkt.
+wkWWWWkNNNNkt
+tkWWWkkkNNNkt
+tkWWk...kNNkt
+tkWk.....kNkt
+tkk.......kkt
+tt.........tt
+""", {"w": 0.6, "t": 0.6, "k": 1.4, "*": 2}, (8, 32, 1.5))
+    # The ridge down the middle, and the brass that the pole ends in.
+    w.draw("W\nW\nW\nW\nW\nW\nW", {"*": 2.8}, (8, 28, 7.5))
+    w.draw(".g.\n.G.\ngGg\nbGb\nbgb", {"G": 3.4, "g": 3, "b": 2.6}, (8, 21, 6.5))
+    # The pole with leather where the hands go, and a clay foot.
+    pole = ["mk"] + ["km", "mk", "km", "mh"] * 2 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk", "km", "mh"] * 2 + ["gG"]
+    w.draw("\n".join(pole), {"g": 2.8, "G": 2.8, "b": 2.6, "l": 2.2, "L": 2.2, "*": 1.8}, (8, 16.03, 7.03))
+    w.draw(".CO.\ncCOC\ncCCc\n.cc.", {"C": 3.2, "O": 3.2, "c": 2.6}, (8, -11, 6))
+    w.write(held(in_hand((-66, 14, 8), 0.5, 3), ((-15, 0, 0), (0, 4.5, 0.5), 0.8), ((0, 70, -45), (-1.1, -1.1, 0), 0.54)))
+
+
+def curved(name, blade, key, cap, legend):
+    """One of the two swords: a blade that curves back like a shamshir's, on a key of a keyboard, legend up."""
+    w = Weapon(name)
+    w.draw(blade, {"w": 0.6, "t": 0.6, "q": 1.2, "h": 2, "H": 2, "g": 2.4, "G": 2.4, "*": 1.5}, (8, 21, 3))
+    # The key: a wide foot, and the cap that stands out of it on both sides.
+    wide, high = len(cap.split()[0]), len(cap.split())
+    w.draw(key, {"*": 3}, (8, 4.03, 8 - len(key.split()[0]) / 2))
+    w.draw(cap, {"*": 4.4}, (8, 4.03 - 0.5, 8.03 - wide / 2), glows=set())
+    rows = legend.strip("\n").split("\n")
+    w.draw(legend, {"*": 4.7}, (8, 4.03 - 0.5 - (high - len(rows)) / 2, 8.03 - len(rows[0]) / 2))
+    bottom = 4 - len(key.split())
+    w.draw("Ll\nlL\nLL\nLl\nlL\nLL", {"*": 2}, (8, bottom, 7))
+    w.draw(".gG.\ngCOb\nbCCb\n.bb.", {"C": 3.2, "O": 3.2, "*": 2.6}, (8, bottom - 6, 6))
+    w.write(held(in_hand((-38, 18, 14), 0.5, -4), ((-10, 0, 0), (0, 6.2, 0.5), 0.85), ((0, 70, -45), (0.8, 0.8, 0), 0.8)))
+
+
+def tab_shift():
+    """Tab, the sword in the right hand and the one in the slot. Its key has Tab's two arrows."""
+    curved("tab_shift", """
+...........h
+.........wtH
+.......wwtHh
+......wtqHh.
+.....wtqmH..
+....wtqmHh..
+...wtqmkH...
+...wtqmkH...
+..wtqmkHh...
+..wtqmkH....
+..wtqmkH....
+..wtqmkH....
+..wtqmkH....
+..wtqmkHh...
+...wtqkkH...
+...wtqkkH...
+...gGGGGg...
+""", "\n".join(["n" * 14] * 5), "\n".join(["NWWWWWWWWWWWN", "WWWWWWWWWWWWW", "WWWWWWWWWWWWW", "NNNNNNNNNNNNN"]), """
+k.k.....k.k
+kkkkk.kkkkk
+k.k.....k.k
+""")
+
+
+def shift():
+    """Shift, the sword in the left hand: a dark, wider key with an arrow that points up the blade, which is notched at its back."""
+    curved("shift", """
+..........hh
+........wtHh
+......wwtHh.
+.....wtqmH..
+....wtqmHh..
+...wtqmmHhh.
+...wtqmkHh..
+..wtqmkkH...
+..wtqmkkHh..
+..wtqmkkHhh.
+..wtqmkkHh..
+..wtqmkkH...
+..wtqmkkH...
+...wtqkkHh..
+...wtqkkH...
+...wtqkkH...
+...gGGGGg...
+""", "\n".join(["k" * 16] * 6), "\n".join(["h" * 14, "h" + "m" * 12 + "h", "m" * 14, "m" * 14, "k" * 14]), """
+..WW..
+.WWWW.
+WWWWWW
+..WW..
+""")
+
+
+def legacy_code():
+    """A slab of old stone. Its lines of code are cut into both sides and still glow; brass clamps hold the crack together."""
+    w = Weapon("legacy_code")
+    w.draw("""
+....sSS.....
+...sSSSs....
+.rsSSsSSs.r.
+rsSssssSSsSr
+rSsttttsssSr
+sSsssssssrsr
+rSssttsttrsr
+rSssssssrrs.
+rsssttttssr.
+rSssssssssSr
+sSsttsssssSr
+rSssssssssSr
+rSsttttttsSr
+.sssssssssSr
+.rssttsttsrr
+rSssssssssrr
+sSssttttsssr
+rSssssssssSr
+rSsttsrsssSr
+rSsssrrsssSr
+sSsrrsttttSr
+rssrssssssSr
+rSsttttsssSr
+resssssssssr
+eeessttttser
+reeessssseer
+.reesssseer.
+""", {"r": 3.2, "S": 4.4, "s": 4.4, "t": 3.4, "e": 4.9}, (8, 32, 2))
+    # Two clamps over the cracks, the guard, a long grip and what is left of the pedestal it was pulled from.
+    w.draw("bggGggggggGggb", {"G": 5.6, "*": 5.2}, (8, 25.03, 1.03))
+    w.draw("bggGggggggGggb", {"G": 5.6, "*": 5.2}, (8, 14.03, 1.03))
+    w.draw("""
+gG..........Gg
+bgGGGGGGGGGGgb
+kbggbCOOCbggbk
+.kkkkbCCbkkkk.
+""", {"C": 6.4, "O": 6.4, "k": 4.4, "*": 5.4}, (8, 7.03, 1.03))
+    w.draw("\n".join(["Ll", "lL", "LL"] * 3), {"*": 2.6}, (8, 3, 7))
+    w.draw(".gGg.\nrsSSr\nrsssr\n.rrr.", {"g": 3.2, "G": 3.2, "r": 3.6, "*": 4.4}, (8, -6, 5.5))
+    w.write(held(in_hand((-34, 18, 14), 0.5, -4), ((-10, 0, 0), (0, 6, 0.5), 0.9), ((0, 70, -45), (-1.8, -1.8, 0), 0.52)))
+
+
+ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         ALL[name]()

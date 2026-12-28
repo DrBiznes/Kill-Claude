@@ -7,6 +7,7 @@ import net.minecraft.Util;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
@@ -45,7 +46,7 @@ public final class ItemHud {
         LocalPlayer player = mc.player;
         String text = Integer.toString(tokens);
         int right = g.guiWidth() / 2 - 91 - 4;
-        if (player.getMainArm() == HumanoidArm.RIGHT && !player.getOffhandItem().isEmpty()) right -= OFFHAND_WIDTH;
+        if (player.getMainArm() == HumanoidArm.RIGHT && (!player.getOffhandItem().isEmpty() || mc.screen instanceof InventoryScreen)) right -= OFFHAND_WIDTH;
         int y = g.guiHeight() - HEIGHT;
         int width = 27 + Math.max(12, mc.font.width(text));
         Ui.panel(g, right - width, y, width, HEIGHT, Ui.EDGE);

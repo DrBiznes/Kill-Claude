@@ -76,6 +76,15 @@ final class ItemScripts {
         press(buttons, "items/sorted", 10);
         then(5, player -> openInventory = 1);
         then(40, player -> openInventory = 3);
+        then(40, player -> openInventory = 2);
+        then(40, player -> openInventory = 4);
+        then(40, player -> openInventory = 5);
+        then(40, player -> openInventory = 0);
+        press(buttons, "hud/pause", 40);
+        then(5, player -> openInventory = 6);
+        press(buttons, "hud/party", 40);
+        then(5, player -> openInventory = 6);
+        press(buttons, "hud/clear", 5);
         // Swap Space, and its row filled.
         then(40, player -> {
             openInventory = 1;

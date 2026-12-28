@@ -139,37 +139,39 @@ Freed, it dances once round the pond on both feet, and the wool falls out of the
 
 ### 4b. The Ice Hotel
 
-Four floors of ice with red carpets, 60 high, light in every window. The lift takes you to the top, because the reception is on the ground floor and you have to check out.
+**Built.** Five floors of ice with red carpets, light in every window. The lift only goes up, and reception is on the ground floor, so you have to check out on foot. The porch looks into the lobby, where the bell stands.
 
-**How chandeliers work.** One body of ice and iron, 5 across, on a chain, over a round of thin floor with a marked rim. Three hits on the chain or its winch on the wall, from any weapon, and it falls after 0.6 s with a white ring under it. It takes 40 from whoever is under it, a player at most 6. It breaks the thin floor, and that hole is the way down.
-You drop 8 blocks onto a snow pile and aren't hurt.
+**How chandeliers work.** A body of ice and iron on a chain, with a winch on the wall. Three hits on the chandelier, or one on its winch, and it falls after 0.6 s with a white ring under it. It takes 40 from every enemy under it and 3 from a player. Over thin floor it goes through, and that hole is the way down, 6 to 10 blocks onto snow.
+**Copper grates lie over the thin floor until the room's fight is won,** so nobody leaves the others in it. Every other chandelier is a weapon from the first moment.
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **Top floor, the corridor** | A dead end, two chandeliers, two winches, and a handful of Tokens that come up behind you. Only one hangs over thin floor, and you can see which. The other is for the Tokens |
-| 2 | **The breakfast room** | A fight with one chandelier. Nobody has to use it on enemies, but they gather under it |
-| 3 | **The ballroom** | Three chandeliers. Only one hangs over thin floor. The other two are for enemies. A Legacy comes in the second wave |
-| 4 | **The sauna** | Breather. Warm, supplies, two stairs down. A look through a window into the lobby |
+| 1 | **Top floor, the corridor** | Two chandeliers, two winches, a handful of Tokens. Only one hangs over thin floor, and you can see which. The other is for the Tokens |
+| 2 | **The breakfast room** | One chandelier, and it isn't over the thin floor. It runs on a rail with three places, and a crank moves it along. In the fight it can be moved over whoever gathers |
+| 3 | **The ballroom** | Three chandeliers, three rims of thin floor in their colours, on **two square rails that cross and share the middle place.** Each crank turns its own rail by one place and takes the shared one along. Six turns at best, twelve from the worst state it can get into. All three over their colours, and they fall by themselves. A heavy one comes in the second wave |
+| 4 | **The sauna** | Breather. Warm, two supplies, and a laundry chute into the lobby |
 | 5 | **Boss** | The lobby, then the cellar, then the ice cave under it |
 
 **Boss: The Concierge.** A tall brass bell on a luggage trolley, very polite, with gloves. Bolted on: a gray steel hood over the bell, *"noise reduction"*. The hood takes everything you throw at it.
 
-- **How it opens:** a chandelier on its head. The hood rings, tilts and sticks, for 6 s. It rolls towards whoever it is serving, so stand on the far side of the rim and let it come. **After each round the floor goes with it,** and the fight continues one floor lower.
-- **Each floor has two chandeliers.** Missed both? The winches pull up new ones after 12 s.
+- **How it opens:** a chandelier on its head. The hood tilts and sticks for 6 s. It rolls towards whoever it is serving, so stand on the far side of the rim and let it come. **After each round the floor goes with it,** and the fight continues one floor lower.
+- **Each floor has two chandeliers.** Missed both? New ones come up on the winches.
 
 | Attack | Warning | What to do |
 |---|---|---|
-| **Luggage:** three suitcases slide along the floor, 3 | 0.8 s, one arm back | Step between them. They push loose things |
-| **Service!:** rings itself, a ring runs out along the floor, 2.4 | 1.0 s, a hand over its own bell | Jump |
-| **Express:** rushes in a line to the wall, 4 | 1.0 s, trolley rocks, line on the floor | Step off. The best moment to lure it |
+| **Luggage:** three suitcases slide along the floor, 3 | One arm back | Step between them |
+| **Service!:** rings itself, a ring runs out along the floor, 2.4 | A hand over its own bell | Jump |
+| **Express:** rushes to just behind where you stood, 4 | Trolley rocks, line on the floor | Step off. The best moment to lure it |
 
 | Round | Floor | New |
 |---|---|---|
-| 1 | Lobby, 34 across | It goes where you lead it |
-| 2 | Cellar, with four pillars | It stops at the rim and only rolls under when it rushes |
+| 1 | Lobby | It goes where you lead it |
+| 2 | Cellar, with four pillars | It stops at the rim and only gets under when it rushes |
 | 3 | Ice cave, clear floor | It slides past where it wants to stop, and so do you |
 
-Freed, it takes your luggage: the wool is in the last suitcase, with a tag that has your name on it.
+Freed, it takes your luggage: the wool is in the luggage room behind the cave.
+
+Code: `HotelShell` (outside), `IceHotel` (rooms and what they do), `Chandeliers`, `HotelRings` (the ballroom's rails as numbers, tested), `ConciergeEntity`. A robot checks out from the lift to the wool (`-Pboss=branch/ice_hotel`). No person has.
 
 ### 4c. The Rink
 
@@ -346,14 +348,14 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with `FloeArena.THERMOSTAT` as its final boss. *Built, PR 152.*
 4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each. *All three are built: §12a.*
 5. The ice breaks (§3). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 152.*
-6. The secrets. *Built.* The sled run. *Built.* The Ice Hotel with its boss.
+6. The secrets. *Built.* The sled run. *Built.* The Ice Hotel with its boss. *Built.*
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
 **What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the sky, and the way in from The Sandbox.
 
 ### 12a. Who has what now (2026-12-28)
 
-Claude has taken this world over from Gemini. One thread has the land, its secrets, the sled run and the finale. The thread that builds branches for every layer has The Rink, Thaw and The Snow Globe.
+Claude has taken this world over from Gemini. One thread has the land, its secrets, the sled run and the finale. The thread that builds branches for every layer has all four branches.
 
 **In the land since then:** the sled run (§5), six secrets, curling, half steps in the snow, fires, snowmen, sleds, ice ridges and fishing holes, and the far side of the level is drawn from anywhere (`client/FarLevel`): the ship, the hotel and the globe show from the way in, whatever the player's render distance.
 

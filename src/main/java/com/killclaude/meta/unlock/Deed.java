@@ -22,6 +22,12 @@ public enum Deed {
     AIR_KILLS,
     /** With a wand or a book in hand. */
     SPELL_KILLS,
+    /** With a gun in hand. */
+    GUN_KILLS,
+    /** With a melee weapon in hand. */
+    MELEE_KILLS,
+    /** From {@link DeedWatch#FAR} or more. */
+    FAR_KILLS,
     GOLDEN_CHESTS,
     /** Won the fight at a combat shrine. */
     SHRINES,
@@ -29,6 +35,8 @@ public enum Deed {
     /** Hit for {@link DeedWatch#BIG} or more. */
     BIG_HITS,
     BLEED_KILLS,
+    /** Defeated while they were on fire. */
+    BURN_KILLS,
     /** Defeated while they were slowed. */
     COLD_KILLS,
     /** The most at one time. */

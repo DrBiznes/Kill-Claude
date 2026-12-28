@@ -29,7 +29,7 @@ Decisions:
 - **The row is always centred,** so a host waiting alone is in the middle of the shot.
 - **Chat stays usable** (T), and Escape opens the pause menu.
 - **Singleplayer goes through the same screen** (**Decided**, james, 2026-12-27): you pick your starting items and press Play, but nothing opens to others and no address shows (`Home.Door.SOLO`).
-- **Someone who came in by Singleplayer** can still invite: the pause menu has **Invite friends** in the top right corner.
+- **Someone who came in by Singleplayer** can still invite: the pause menu has **Invite friends**.
 
 ### 1a. Everyone needs the same build
 
@@ -112,7 +112,7 @@ Two robot clients go through the menus and the lobby together and check it. Star
 ./gradlew runLobbyGuest -Paddress=<address>  # joins through e4mc, with the address the host shows
 ```
 
-Each logs `Lobby self-test: PASS`. Screenshots are in `build/lobbytest/<host|guest>/screenshots`. These runs
+The host also shows its body's moves, and the guest checks that they arrive ([MOTION.md](MOTION.md)). Each logs `Lobby self-test: PASS`. Screenshots are in `build/lobbytest/<host|guest>/screenshots`. These runs
 skip Mojang's login check so that they work without accounts; a released build cannot.
 
 Two clients through whole runs (shops, chests, ghosts, worn items, the finale), with one of them losing the connection:
