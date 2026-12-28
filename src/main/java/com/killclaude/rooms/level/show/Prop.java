@@ -15,7 +15,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /** Something to look at that moves smoothly: a vanilla display entity the server poses now and then, and clients fill in between. */
-final class Prop {
+public final class Prop {
     private final LiveSite site;
     private final @Nullable Entity entity;
     private final Vec3 home;
@@ -33,7 +33,7 @@ final class Prop {
     }
 
     /** An item with its middle at {@code at}. A block's item is as big as the block at scale 1. */
-    static Prop item(LiveSite site, String name, ItemStack stack, Vec3 at, float scale) {
+    public static Prop item(LiveSite site, String name, ItemStack stack, Vec3 at, float scale) {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:item_display");
         tag.put("item", stack.save(site.level.registryAccess()));
@@ -41,7 +41,7 @@ final class Prop {
     }
 
     /** A block with its lowest corner at {@code at}. */
-    static Prop block(LiveSite site, String name, BlockState state, Vec3 at, Vector3f scale) {
+    public static Prop block(LiveSite site, String name, BlockState state, Vec3 at, Vector3f scale) {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:block_display");
         tag.put("block_state", NbtUtils.writeBlockState(state));
@@ -49,7 +49,7 @@ final class Prop {
     }
 
     /** Goes there over so many ticks. {@code at} is in the site's coordinates and should stay within a few chunks of home. */
-    void pose(Vec3 at, Quaternionf turn, Vector3f scale, int ticks) {
+    public void pose(Vec3 at, Quaternionf turn, Vector3f scale, int ticks) {
         if (!(entity instanceof Display display)) return;
         DisplayAccess access = (DisplayAccess) display;
         access.killclaude$setTransformation(new Transformation(at.subtract(home).toVector3f(), turn, scale, null));
@@ -57,11 +57,11 @@ final class Prop {
         access.killclaude$setInterpolationDelay(0);
     }
 
-    boolean gone() {
+    public boolean gone() {
         return entity == null || entity.isRemoved();
     }
 
-    void discard() {
+    public void discard() {
         if (entity != null) entity.discard();
     }
 }

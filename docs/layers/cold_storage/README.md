@@ -69,6 +69,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 With two wools in you ring the ship's bell. The horn answers, long. The cracks open, and a ring of ice round you, 26 to 34 from the middle, breaks into floes that tip and sink in black water. You stand on one round floe under the ship's searchlights.
 
 - **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 60, packed ice under snow, no piers, open sky. The Keeper walks off to the ship, over a gangway that comes down.
+- **The fountain sinks as the first stage,** before the boss comes: `live.clearMonument()`, as `rooms/content/sandbox/Court` does, then its basin and its jets, and packed ice where it stood. The boss starts on an empty floor.
 - **The ship doesn't move.** Moving 20,000 blocks isn't worth it, and the ice breaking is what you feel. Its lights, horn, smoke and a shudder in the ground do the rest.
 - **In stages,** one ring a time, about 6 seconds. Nobody is dropped: whoever stands on the ring is put on the floe first. The ring is about 1,500 blocks.
 - **Falling in** costs a heart and a half and puts you back on the floe. Nobody has to swim.
@@ -79,8 +80,9 @@ With two wools in you ring the ship's bell. The horn answers, long. The cracks o
 
 Claude builds this one, model and code. It is here so that the arena fits it and nobody spends its idea.
 
-A round dial as tall as a house on two skis, with a needle as its nose. The Keeper sits behind the dial's glass. Somebody set it to *forever*. **What is only its own: the needle shows which of its two tempers comes next, and you can knock it over to the other.**
-Cold: the floe is slick, and it is slow and heavy. Warm: the floe has grip, and it is quick and the edge melts. Three rounds, and it opens when it is knocked from one into the other in the middle of an attack.
+A round dial as tall as a house on two skis, with a needle for its nose. The Keeper sits behind the glass. Somebody set it to *forever*. **What is only its own: the needle says how it is and how the floor is, and while it creeps over to the other side you can knock it back.** The whole fight: BOSSES §40.
+
+**What it asks of the arena,** besides the promise above: the floe is flat, with nothing on it within 26, and 9 clear above. The boss itself lays the top layer of the floor, ice or gray slush, and puts back what you had there. So the breaking ring stays outside of 26.
 
 ## 4. The branches
 
@@ -294,7 +296,7 @@ Built (ENEMIES §4 has the exact rules). The cast is `cold_storage` in `Cast.LIS
 | Model | For | Until then |
 |---|---|---|
 | The Skater, The Concierge, The Goalkeeper, The Boiler | Branch bosses | The boss frame's stand-in |
-| The Thermostat | Final boss | The Tutorial, borrowed (NEW_WORLD §1) |
+| The Thermostat | Final boss | The fight is built, `FloeArena.THERMOSTAT`, on a borrowed model |
 | Drift, Cold Start | Enemies | §7 |
 | The sled | §5 | Plain blocks, as the yacht |
 | The globe's key | 4a. 2 high, turns, shows when it is ready | A lever on a post |
@@ -335,13 +337,13 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 
 1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? *Built, PR 107.*
 2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. *Built, PR 109 and 129.*
-3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with The Tutorial as a borrowed finale.
+3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with `FloeArena.THERMOSTAT` as its final boss.
 4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each.
-5. The ice breaks (§3), still with the borrowed boss. **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0).
+5. The ice breaks (§3). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0).
 6. The secrets. The sled run's points, checked with `Rut`. The Ice Hotel with its boss.
-7. Claude's Thermostat moves in. Everything together, the detail pass, and a review by somebody who built none of it.
+7. Everything together, the detail pass, and a review by somebody who built none of it.
 
-**What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Thermostat, the sled, the sky, and the way in from The Sandbox.
+**What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the sled, the sky, and the way in from The Sandbox.
 
 ### 12a. The land, looked at (Claude, 2026-12-27, PR 109)
 
