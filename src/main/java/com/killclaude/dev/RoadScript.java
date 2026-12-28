@@ -152,6 +152,12 @@ final class RoadScript {
     }
 
     private static void shore() {
+        // In front of each sign in the town.
+        for (int i = 0; i < 6; i++) {
+            int z = LongWay.SHORE_AT - 31 - i * 14, side = i % 2 == 0 ? 5 : -5;
+            then(25, p -> look(p, RoadStation.street(z) + side, LongWay.islandGround((int) (RoadStation.street(z) + side), z) + 1.2, z + 2.6, 180, 20));
+        }
+        then(10, p -> look(p, RoadStation.SHORE.x, RoadStation.SHORE.y, RoadStation.SHORE.z, 180, 0));
         double[] last = {0, 0};
         for (int i = 0; i < 260; i++) then(2, p -> {
             if (site(p) == null) return;
