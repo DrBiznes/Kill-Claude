@@ -48,6 +48,12 @@ final class LocalScripts {
         then(50, player -> check(on(player).stream().allMatch(l -> l.mood() == LocalEntity.Mood.CHEERING), "they cheer"));
         // KC_SELFTEST_LOCALS=board looks at the board only: every world after it is a run of some minutes.
         if ("board".equals(System.getenv("KC_SELFTEST_LOCALS"))) return;
+        // And =<a shop> looks at that one's world only, after the board.
+        String only = System.getenv("KC_SELFTEST_LOCALS");
+        if (only != null && buttons.containsKey("locals/" + only)) {
+            world(buttons, only);
+            return;
+        }
         world(buttons, "garden_shed");
         world(buttons, "by_the_bucket");
         world(buttons, "lost_and_warm");
