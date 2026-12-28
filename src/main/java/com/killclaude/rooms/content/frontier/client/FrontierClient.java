@@ -9,7 +9,11 @@ public final class FrontierClient {
     private FrontierClient() {}
 
     public static void init(IEventBus modBus) {
-        // Minecraft's own horse, until ours is modelled.
-        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(FrontierModule.HORSE.get(), HorseRenderer::new));
+        // The horse is Minecraft's own (james, 2026-12-28).
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
+            event.registerEntityRenderer(FrontierModule.HORSE.get(), HorseRenderer::new);
+            event.registerEntityRenderer(FrontierModule.TIN.get(), context -> new TinRenderer(context, false));
+            event.registerEntityRenderer(FrontierModule.TIN_MACHINE.get(), context -> new TinRenderer(context, true));
+        });
     }
 }

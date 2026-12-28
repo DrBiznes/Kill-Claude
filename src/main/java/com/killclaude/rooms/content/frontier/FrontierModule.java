@@ -23,6 +23,13 @@ public final class FrontierModule {
             () -> EntityType.Builder.<FrontierHorse>of(FrontierHorse::new, MobCategory.MISC).sized(1.3964844f, 1.6f).eyeHeight(1.52f).passengerAttachments(1.44375f)
                     .clientTrackingRange(12).noSave().build("frontier_horse"));
 
+    /** The targets, which bring no glow of their own. */
+    public static final DeferredHolder<EntityType<?>, EntityType<TinEntity>> TIN = ENTITIES.register("tin_target",
+            () -> EntityType.Builder.<TinEntity>of(TinEntity::new, MobCategory.MISC).sized(0.6f, 0.8f).clientTrackingRange(10).updateInterval(1).noSave().build("tin_target"));
+    /** The Barker, Odds-On and his horse, which do. */
+    public static final DeferredHolder<EntityType<?>, EntityType<TinEntity>> TIN_MACHINE = ENTITIES.register("tin_machine",
+            () -> EntityType.Builder.<TinEntity>of(TinEntity::new, MobCategory.MISC).sized(1.2f, 2f).clientTrackingRange(12).updateInterval(1).noSave().build("tin_machine"));
+
     public static final DeferredItem<RanchCarrotItem> CARROT = ITEMS.register("ranch_carrot", () -> new RanchCarrotItem(new Item.Properties().stacksTo(RanchCarrotItem.MOST)));
 
     /**

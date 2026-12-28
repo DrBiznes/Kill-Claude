@@ -150,6 +150,19 @@ final class FrontierScript {
         then(40, p -> {});
     }
 
+    /** Few-Shot's tin from close by, which no shooter sees: each round for a few seconds, from past the counter. Only pictures. */
+    static void tin(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "gallery");
+        double[][] stands = {{29, 66, 88.5, -90, -8}, {52, 66, 88.5, -90, -12}, {33, 66, 88.5, -90, -8}};
+        int[] waits = {160, 200, 420};
+        for (int round = 1; round <= 3; round++) {
+            int which = round;
+            then(70, p -> FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server)));
+            double[] v = stands[round - 1];
+            then(waits[round - 1], p -> look(p, v[0], v[1], v[2], (float) v[3], (float) v[4]));
+        }
+    }
+
     static void heat(Map<String, PlacedButton> buttons, int heat) {
         arrive(buttons, "ranch");
         race(heat);

@@ -252,6 +252,7 @@ public final class PlaygroundSelfTest {
             Map.entry("frontier", FrontierScript::all),
             Map.entry("frontier_land", FrontierScript::land),
             Map.entry("frontier_gallery", FrontierScript::gallery),
+            Map.entry("frontier_tin", FrontierScript::tin),
             Map.entry("frontier_breeds", FrontierScript::breeds),
             Map.entry("frontier_heat_1", b -> FrontierScript.heat(b, 1)),
             Map.entry("frontier_heat_2", b -> FrontierScript.heat(b, 2)),

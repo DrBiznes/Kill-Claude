@@ -6,6 +6,8 @@
   "killclaude.frontier.wait": "Laying out the town. A few seconds.",
   "killclaude.frontier.busy": "Not while there is a run.",
   "entity.killclaude.frontier_horse": "Horse",
+  "entity.killclaude.tin_target": "Tin target",
+  "entity.killclaude.tin_machine": "Clockwork",
   "item.killclaude.ranch_carrot": "Ranch Carrot",
   "item.killclaude.ranch_carrot.desc": "On a horse: a burst of speed. One grows back every five seconds.",
   "killclaude.frontier.odds_on": "Odds-On",

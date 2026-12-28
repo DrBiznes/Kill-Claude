@@ -37,8 +37,8 @@ import io.redspace.irons_artifice.item.GunItem;
  * everybody. Everybody shoots at once at the same targets, and a target is hit for whoever was first. A round is passed when
  * any one player reaches the mark; a round missed is run again with the mark 5% lower, down to 75%.
  *
- * <p>Every target is a block held up in the air until the tin ones are modelled. What is up when is a sheet worked out from
- * the round's number alone, so that a mark means the same every time.
+ * <p>What is up when is a sheet worked out from the round's number alone, so that a mark means the same every time. A target's
+ * box is ours; the {@link TinEntity} is only what it looks like.
  */
 public final class FewShot {
     private FewShot() {}
@@ -79,7 +79,9 @@ public final class FewShot {
         int row, age;
         double along;
         boolean flying, down;
-        Display.BlockDisplay look;
+        TinEntity look;
+        /** Ticks before it can be hit: a target of the Barker's stands from 0.3 of its warning. */
+        int wait;
 
         Target(Kind kind, int points, double wide, double high, Vec3 at) {
             this.kind = kind;
@@ -115,7 +117,9 @@ public final class FewShot {
     /** The Barker: where he is on his rail, which way he rolls, hits since the cabinet last opened, and his own parts to look at. */
     private static double barkerZ;
     private static int barkerWay = 1, sinceCabinet, nextAttack;
-    private static final List<Display.BlockDisplay> BARKER = new ArrayList<>();
+    private static TinEntity barker;
+    /** What was hit and still lies there for a moment. */
+    private static final Map<TinEntity, Integer> FOLDED = new HashMap<>();
     /** Whose cork is on the way from which target. */
     private static final Map<Target, UUID> AIMED = new HashMap<>();
 
@@ -154,7 +158,7 @@ public final class FewShot {
 
     /** Where the best thing to shoot at from here is right now, in the world, or null: what a robot aims at. Never one of the townsfolk, nor anything behind one. */
     public static Vec3 best(Vec3 from) {
-        return TARGETS.stream().filter(target -> target.points > 0 && !target.down && clear(from, target)).max(Comparator.comparingInt(target -> target.points)).map(target -> target.box().getCenter()).orElse(null);
+        return TARGETS.stream().filter(target -> target.points > 0 && !target.down && target.wait == 0 && clear(from, target)).max(Comparator.comparingInt(target -> target.points)).map(target -> target.box().getCenter()).orElse(null);
     }
 
     private static boolean clear(Vec3 from, Target wanted) {
@@ -166,7 +170,8 @@ public final class FewShot {
         phase = Phase.IDLE;
         SHOOTERS.clear();
         TARGETS.clear();
-        BARKER.clear();
+        barker = null;
+        FOLDED.clear();
         AIMED.clear();
         open = 1;
         java.util.Arrays.fill(MISSED, 0);
@@ -258,7 +263,7 @@ public final class FewShot {
         Target struck = null;
         Vec3 where = null;
         for (Target target : TARGETS) {
-            if (target.down) continue;
+            if (target.down || target.wait > 0) continue;
             Vec3 hit = target.box().clip(from, to).orElse(null);
             if (hit != null && (where == null || hit.distanceToSqr(from) < where.distanceToSqr(from))) {
                 struck = target;
@@ -309,6 +314,7 @@ public final class FewShot {
             case CAN -> {
                 if (target.flying) fold(target);
                 else {
+                    if (target.look != null) target.look.act("hit");
                     // It flies off the fence, and a can in the air is worth three.
                     target.flying = true;
                     target.age = 0;
@@ -318,11 +324,15 @@ public final class FewShot {
             }
             case PART -> {
                 AIMED.remove(target);
+                if (barker != null) barker.act("hit_" + PART_NAMES[target.row]);
                 fold(target);
                 if (score() >= 2000 && ++sinceCabinet >= 4) {
                     sinceCabinet = 0;
-                    Target cabinet = add(level, new Target(Kind.CABINET, CABINET, 1.6, 1.6, new Vec3(BARKER_X + 0.6, F + 4.6, barkerZ)), Blocks.GOLD_BLOCK);
-                    cabinet.left = 60;
+                    // He turns round for three seconds, and his doors are open from 0.55 to 2.55 of them.
+                    Target cabinet = add(level, new Target(Kind.CABINET, CABINET, 1.2, 1.56, new Vec3(BARKER_X - 0.5, F + 2.06, barkerZ)), null);
+                    cabinet.wait = 11;
+                    cabinet.left = 51;
+                    if (barker != null) barker.act("cabinet_open");
                     level.playSound(null, net.minecraft.core.BlockPos.containing(FrontierWalk.world(BARKER_X, F + 3, barkerZ)), SoundEvents.CHEST_OPEN, SoundSource.HOSTILE, 2, 0.7f);
                 }
             }
@@ -330,7 +340,18 @@ public final class FewShot {
         }
     }
 
+    /** Down it goes, and it lies there for half a second. */
     private static void fold(Target target) {
+        target.down = true;
+        if (target.look != null) {
+            target.look.act("hit");
+            FOLDED.put(target.look, 10);
+        }
+        target.look = null;
+    }
+
+    /** Gone at once, unhit: its time was up. */
+    private static void away(Target target) {
         target.down = true;
         if (target.look != null) target.look.discard();
         target.look = null;
@@ -346,6 +367,11 @@ public final class FewShot {
     static void tick(ServerLevel level, List<ServerPlayer> here) {
         SAID.entrySet().removeIf(entry -> {
             entry.getKey().setPos(entry.getKey().position().add(0, 0.04, 0));
+            if (entry.setValue(entry.getValue() - 1) > 0) return false;
+            entry.getKey().discard();
+            return true;
+        });
+        FOLDED.entrySet().removeIf(entry -> {
             if (entry.setValue(entry.getValue() - 1) > 0) return false;
             entry.getKey().discard();
             return true;
@@ -399,37 +425,22 @@ public final class FewShot {
         if (spent || clock >= LASTS[round] || round == 3 && score() >= mark) finish(level, present);
     }
 
-    private static Target add(ServerLevel level, Target target, Block look) {
-        Display.BlockDisplay display = show ? EntityType.BLOCK_DISPLAY.create(level) : null;
-        if (display != null) {
-            Vec3 world = FrontierWalk.world(target.at.x, target.at.y, target.at.z);
-            display.moveTo(world.x, world.y, world.z, 0, 0);
-            shape(display, look, 0.3, target.high, target.wide);
-            level.addFreshEntity(display);
-            target.look = display;
-        }
+    /** @param kind the tin it is made of, or null for a box with nothing of its own to see, such as a part of the Barker */
+    private static Target add(ServerLevel level, Target target, String kind) {
+        if (kind != null) target.look = tin(level, kind, target.at, FrontierModule.TIN.get());
+        if (target.look != null && !kind.equals("target_bottle")) target.look.act("up");
         TARGETS.add(target);
         return target;
     }
 
-    /** A block squeezed to a size, standing on the entity's place and centred on it. */
-    private static void shape(Display.BlockDisplay display, Block block, double deep, double high, double wide) {
-        CompoundTag tag = display.saveWithoutId(new CompoundTag());
-        tag.put("block_state", NbtUtils.writeBlockState(block.defaultBlockState()));
-        tag.putInt("teleport_duration", 2);
-        CompoundTag shape = new CompoundTag();
-        shape.put("translation", floats((float) -deep / 2, 0, (float) -wide / 2));
-        shape.put("left_rotation", floats(0, 0, 0, 1));
-        shape.put("scale", floats((float) deep, (float) high, (float) wide));
-        shape.put("right_rotation", floats(0, 0, 0, 1));
-        tag.put("transformation", shape);
-        display.load(tag);
-    }
-
-    private static ListTag floats(float... values) {
-        ListTag list = new ListTag();
-        for (float value : values) list.add(FloatTag.valueOf(value));
-        return list;
+    /** Everything in the hall looks back at the counter, which is west. */
+    private static TinEntity tin(ServerLevel level, String kind, Vec3 at, net.minecraft.world.entity.EntityType<TinEntity> type) {
+        TinEntity tin = show ? type.create(level) : null;
+        if (tin == null) return null;
+        Vec3 world = FrontierWalk.world(at.x, at.y, at.z);
+        tin.kind(kind).moveTo(world.x, world.y, world.z, 90, 0);
+        level.addFreshEntity(tin);
+        return tin;
     }
 
     /** Everything that stands for the whole round. */
@@ -438,7 +449,7 @@ public final class FewShot {
         if (round == 1) {
             cans(level);
             for (int row = 0; row < 3; row++) for (int k = 0; k < 4; k++) {
-                Target duck = add(level, new Target(Kind.DUCK, DUCK[row], 1.1, 0.9, new Vec3(ROW_X[row], ROW_Y[row], 0)), ROW_LOOK[row]);
+                Target duck = add(level, new Target(Kind.DUCK, DUCK[row], 1.25, 1.0, new Vec3(ROW_X[row], ROW_Y[row], FROM + k * SPAN / 4)), "target_duck");
                 duck.row = row;
                 duck.along = k * SPAN / 4;
             }
@@ -447,15 +458,8 @@ public final class FewShot {
             barkerWay = 1;
             sinceCabinet = 0;
             nextAttack = 30;
-            Block[] looks = {Blocks.RED_CONCRETE, Blocks.WHITE_CONCRETE, Blocks.BLACK_CONCRETE, Blocks.GRAY_CONCRETE};
-            double[][] sizes = {{0.8, 2.2, 1.4}, {0.7, 0.8, 0.8}, {0.9, 0.5, 1.1}, {0.5, 1.5, 1.2}};
-            for (int i = 0; i < looks.length; i++) {
-                Display.BlockDisplay part = show ? EntityType.BLOCK_DISPLAY.create(level) : null;
-                if (part == null) continue;
-                shape(part, looks[i], sizes[i][0], sizes[i][1], sizes[i][2]);
-                level.addFreshEntity(part);
-                BARKER.add(part);
-            }
+            barker = tin(level, "barker", new Vec3(BARKER_X, F + 1, barkerZ), FrontierModule.TIN_MACHINE.get());
+            if (barker != null) barker.act("spawn");
             moveBarker();
         }
     }
@@ -463,7 +467,6 @@ public final class FewShot {
     // ---- Round 1: cans on a fence, and three rows of ducks going opposite ways ---------------------
 
     private static final double[] ROW_X = {44.5, 50.5, 56.5}, ROW_Y = {F + 2.2, F + 3.9, F + 5.6}, ROW_SPEED = {0.15, -0.22, 0.3};
-    private static final Block[] ROW_LOOK = {Blocks.YELLOW_CONCRETE, Blocks.ORANGE_CONCRETE, Blocks.LIGHT_BLUE_CONCRETE};
     /** The rows run the width of the hall, and a duck that leaves at one side comes in at the other. */
     private static final double FROM = Gallery.Z0 + 1.5, SPAN = Gallery.Z1 - Gallery.Z0 - 3;
     static final double CANS_X = 34.5;
@@ -474,14 +477,14 @@ public final class FewShot {
             if (target.look != null) target.look.discard();
             return true;
         });
-        for (int k = 0; k < 8; k++) add(level, new Target(Kind.CAN, CAN, 0.6, 0.7, new Vec3(CANS_X, F + 2.5, FROM + 1.5 + k * 2.3)), Blocks.IRON_BLOCK);
+        for (int k = 0; k < 8; k++) add(level, new Target(Kind.CAN, CAN, 0.6, 0.75, new Vec3(CANS_X, F + 2.5, FROM + 1.5 + k * 2.3)), "target_can");
     }
 
     private static void cansAndDucks(ServerLevel level) {
         if (clock % 300 == 0) cans(level);
         // One gold duck, once, in the far row.
         if (clock == 20 * 28) {
-            Target gold = add(level, new Target(Kind.GOLD, GOLD, 1.1, 0.9, new Vec3(ROW_X[2], ROW_Y[2] + 1.3, 0)), Blocks.GOLD_BLOCK);
+            Target gold = add(level, new Target(Kind.GOLD, GOLD, 1.25, 1.0, new Vec3(ROW_X[2], ROW_Y[2] + 1.3, FROM)), "target_duck_gold");
             gold.row = 2;
             gold.along = 0;
             gold.left = (int) (SPAN / Math.abs(ROW_SPEED[2]));
@@ -491,16 +494,16 @@ public final class FewShot {
             double before = target.along;
             target.along = (target.along + Math.abs(ROW_SPEED[target.row])) % SPAN;
             // A duck that was shot is back when its place comes round.
-            if (target.along < before && target.down && target.kind == Kind.DUCK) revive(level, target, ROW_LOOK[target.row]);
+            if (target.along < before && target.down && target.kind == Kind.DUCK) revive(level, target);
             double z = ROW_SPEED[target.row] > 0 ? FROM + target.along : FROM + SPAN - target.along;
             target.at = new Vec3(target.at.x, target.at.y, z);
         }
     }
 
-    private static void revive(ServerLevel level, Target target, Block look) {
+    private static void revive(ServerLevel level, Target target) {
         target.down = false;
         TARGETS.remove(target);
-        add(level, target, look);
+        add(level, target, "target_duck");
     }
 
     // ---- Round 2: the painted street -----------------------------------------------------------------
@@ -524,22 +527,22 @@ public final class FewShot {
             if (BUSY[slot] == 0) {
                 Vec3 at = new Vec3(STREET_X, SLOTS[slot][1], SLOTS[slot][0]);
                 if (roll < 0.6) {
-                    add(level, new Target(Kind.BANDIT, BANDIT, 1.0, 1.7, at), Blocks.COAL_BLOCK).left = 24;
+                    add(level, new Target(Kind.BANDIT, BANDIT, 1.2, 1.9, at), "target_bandit").left = 24;
                     BUSY[slot] = 30;
                 } else if (roll < 0.8) {
-                    add(level, new Target(Kind.TOWNSFOLK, TOWNSFOLK, 1.0, 1.7, at), Blocks.PINK_WOOL).left = 24;
+                    add(level, new Target(Kind.TOWNSFOLK, TOWNSFOLK, 1.25, 1.8, at), "target_townsfolk").left = 24;
                     BUSY[slot] = 30;
                 } else {
                     // One of the townsfolk, and a bandit behind who stays when they go: 80, if you wait.
-                    add(level, new Target(Kind.TOWNSFOLK, TOWNSFOLK, 1.0, 1.7, at.add(-0.4, 0, 0)), Blocks.PINK_WOOL).left = 24;
-                    add(level, new Target(Kind.BANDIT, BANDIT_BEHIND, 1.0, 1.7, at), Blocks.COAL_BLOCK).left = 40;
+                    add(level, new Target(Kind.TOWNSFOLK, TOWNSFOLK, 1.25, 1.8, at.add(-0.4, 0, 0)), "target_townsfolk").left = 24;
+                    add(level, new Target(Kind.BANDIT, BANDIT_BEHIND, 1.2, 1.9, at), "target_bandit").left = 40;
                     BUSY[slot] = 46;
                 }
             }
         }
         // A bottle, thrown across the hall.
         if (clock % 60 == 30) {
-            Target bottle = add(level, new Target(Kind.BOTTLE, BOTTLE, 0.5, 0.8, new Vec3(40.5, F + 2, FROM)), Blocks.GREEN_STAINED_GLASS);
+            Target bottle = add(level, new Target(Kind.BOTTLE, BOTTLE, 0.5, 0.8, new Vec3(40.5, F + 2, FROM)), "target_bottle");
             bottle.left = 32;
             bottle.row = sheet.nextBoolean() ? 1 : -1;
         }
@@ -553,8 +556,9 @@ public final class FewShot {
     // ---- Round 3: the Barker --------------------------------------------------------------------------
 
     static final double BARKER_X = 40.5;
-    /** Hat, megaphone, left hand, right hand: {up, across}. Each is up for a second before a cork flies from it. */
-    private static final double[][] PARTS = {{3.3, 0}, {2.1, 0.9}, {1.4, -1.3}, {1.4, 1.3}};
+    /** Hat, megaphone, left hand, right hand: {up, across}, from the model. Each is warned of for a second, stands from 0.3 of it, and a cork flies at its end. */
+    private static final double[][] PARTS = {{3.6, 0}, {3.3, -0.97}, {2.0, -1.3}, {2.0, 1.3}};
+    private static final String[] PART_NAMES = {"hat", "megaphone", "left_hand", "right_hand"};
 
     private static void theBarker(ServerLevel level, Map<UUID, ServerPlayer> present) {
         int best = score();
@@ -564,9 +568,10 @@ public final class FewShot {
             if (barkerZ > FROM + SPAN - 2 || barkerZ < FROM + 2) barkerWay = -barkerWay;
         }
         moveBarker();
+        if (barker != null) barker.loop(best >= 1000 ? "move" : "idle");
         for (Target target : TARGETS) {
             if (target.kind == Kind.PART) target.at = new Vec3(BARKER_X - 0.6, F + 1 + PARTS[target.row][0], barkerZ + PARTS[target.row][1]);
-            if (target.kind == Kind.CABINET) target.at = new Vec3(BARKER_X + 0.6, F + 4.6, barkerZ);
+            if (target.kind == Kind.CABINET) target.at = new Vec3(BARKER_X - 0.5, F + 2.06, barkerZ);
         }
         // A cork from every target that was left standing for its second.
         AIMED.entrySet().removeIf(entry -> {
@@ -575,6 +580,7 @@ public final class FewShot {
             if (target.down) return true;
             if (player != null && clock % 2 == 0) line(level, target.box().getCenter(), player.getEyePosition().add(0, -0.3, 0));
             if (target.left > 1) return false;
+            if (barker != null) barker.act("attack_" + PART_NAMES[target.row]);
             if (player != null) {
                 player.hurt(level.damageSources().generic(), CORK);
                 level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_EMPTY, SoundSource.HOSTILE, 1.5f, 1.6f);
@@ -589,26 +595,25 @@ public final class FewShot {
         for (int i = 0; i < many; i++) {
             int part = sheet.nextInt(PARTS.length);
             if (TARGETS.stream().anyMatch(target -> target.kind == Kind.PART && !target.down && target.row == part)) continue;
-            Target target = add(level, new Target(Kind.PART, PART, 0.8, 0.8, new Vec3(BARKER_X - 0.6, F + 1 + PARTS[part][0], barkerZ + PARTS[part][1])), Blocks.TARGET);
+            Target target = add(level, new Target(Kind.PART, PART, 0.7, 0.7, new Vec3(BARKER_X - 0.6, F + 1 + PARTS[part][0], barkerZ + PARTS[part][1])), null);
             target.row = part;
+            target.wait = 6;
             target.left = 20;
+            if (barker != null) barker.act("telegraph_" + PART_NAMES[part]);
             AIMED.put(target, who.get((clock / 7 + i) % who.size()).id);
         }
     }
 
     private static void moveBarker() {
-        double[][] where = {{0, 1, 0}, {0, 3.2, 0}, {-0.1, 4, 0}, {0.6, 1.4, 0}};
-        for (int i = 0; i < BARKER.size(); i++) {
-            Vec3 world = FrontierWalk.world(BARKER_X + where[i][0], F + where[i][1], barkerZ + where[i][2]);
-            BARKER.get(i).setPos(world);
-        }
+        if (barker != null) barker.setPos(FrontierWalk.world(BARKER_X, F + 1, barkerZ));
     }
 
     /** The white line of a warning. */
     private static void line(ServerLevel level, Vec3 from, Vec3 to) {
         Vec3 way = to.subtract(from);
+        // Dots, and none in the last blocks before the face they are meant for.
         int steps = (int) (way.length() / 1.2);
-        for (int i = 1; i < steps; i++) {
+        for (int i = 1; i < steps - 4; i++) {
             Vec3 at = from.add(way.scale(i / (double) steps));
             level.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         }
@@ -623,8 +628,9 @@ public final class FewShot {
                 continue;
             }
             if (target.kind == Kind.CAN && target.flying) target.at = target.at.add(0.05, 0.28 - ++target.age * 0.022, 0);
+            if (target.wait > 0) target.wait--;
             if (target.left > 0 && --target.left == 0) {
-                fold(target);
+                away(target);
                 continue;
             }
             if (target.look != null) {
@@ -679,8 +685,8 @@ public final class FewShot {
     private static void clear() {
         for (Target target : TARGETS) if (target.look != null) target.look.discard();
         TARGETS.clear();
-        BARKER.forEach(Display.BlockDisplay::discard);
-        BARKER.clear();
+        if (barker != null) barker.discard();
+        barker = null;
         AIMED.clear();
         java.util.Arrays.fill(BUSY, 0);
     }
