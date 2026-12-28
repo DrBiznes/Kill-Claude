@@ -14,8 +14,8 @@ tones('cream','F0E5CA','FCF6E4','C9BB9A','F5ECD6','C9BB9A')
 tones('hollow','2A1710','3A221A','1A0D08','2A1710','1A0D08')
 tones('steelhand','2B2730','4A4552','1B1820','37323E','1B1820')
 K={'c':MAT['cream'][0],'l':MAT['cream'][1],'e':MAT['cream'][2],'g':MAT['gilt'][0],'G':MAT['gilt'][2],'#':h('2B1C16'),'w':h('FFFFFF'),'r':h('D9834F'),'t':h('6B4A3C')}
-def dial(eyes):
-    """The dial, 20 across, with twelve marks and a face on it."""
+def dial():
+    """The dial, 20 across, with twelve marks."""
     rows=[]
     for y in range(20):
         r=[]
@@ -26,17 +26,17 @@ def dial(eyes):
         a=math.radians(30*i); x,y=round(9.5+7.4*math.sin(a)),round(9.5-7.4*math.cos(a)); rows[y][x]='t'
     for x in(4,5):
         for y in(10,11): rows[y][x]='r'; rows[y][19-x]='r'
-    for j,e in enumerate(eyes):
-        for i,c in enumerate(e):
-            if c!='.': rows[4+j][4+i]=c
     return [''.join(r) for r in rows]
+def eyes(e):
+    """Only the eyes: the dial stays behind them, so that nothing of it moves when the face changes."""
+    return ['.'*20]*3+['....'+q+'....' for q in e]+['.'*20]*12
 E={'face':[".ee......ee.","............","..##....##..","..##....##..","..##....##.."],
- 'face_mad':["ee........ee",".tee....eet.","..##....##..","..##....##..","............"],
+ 'face_mad':["............","ee........ee",".tee....eet.","..##....##..","..##....##.."],
  'face_wide':[".ee......ee.",".####..####.",".#ww#..#ww#.",".#ww#..#ww#.",".####..####."],
  'face_squint':["............","..ee....ee..",".tttt..tttt.","............","............"],
  'face_dizzy':["............",".#..#..#..#.","..##....##..","..##....##..",".#..#..#..#."],
  'face_glad':[".ee......ee.","............","..##....##..",".#..#..#..#.","............"]}
-MOODS={n:dial(e) for n,e in E.items()}
+MOODS={n:eyes(e) for n,e in E.items()}
 pl=lambda m,s=3: grain(m,s,nails=False)
 def X(s,a,w): return a if s>0 else -a-w
 def glass(im):
@@ -51,20 +51,21 @@ def inlay(im):
     for y in range(1,H-1): im.putpixel((1,y),MAT['gilt'][0]); im.putpixel((W-2,y),MAT['gilt'][2])
 def clock():
     P=PLATE; w=lambda s=3: pl('walnut',s)
-    def foot(n,s,z): return Bone(n,'root',(10*s,6,z),[Cube((X(s,8,5),3,z-2.5),(5,5,5),'walnut',w(6)),Cube((X(s,7,7),0,z-4.5),(7,4,8),'gilt',pl('gilt',5)),*[Cube((X(s,7.4+2.4*i,2),-.02,z-6),(2,2,2),'gilt') for i in range(3)]])
+    def foot(n,s,z): return Bone(n,'root',(10*s,6,z),[Cube((X(s,8.07,5),3,z-2.5),(5,5,5),'walnut',w(6)),Cube((X(s,7.07,7),0,z-4.5),(7,4,8),'gilt',pl('gilt',5)),*[Cube((X(s,7.4+2.4*i,2),-.02,z-6),(2,2,2),'gilt') for i in range(3)]])
     def round_(n,x,y,z,r,d,mat):   # a disc facing front
         q=round(r*.45); m=round(r*.8); p=pl(mat,5)
         return [Cube((x-r,y-q,z),(2*r,2*q,d),mat,p),Cube((x-q,y-r,z+.05),(2*q,2*r,d),mat,p),Cube((x-m,y-m,z+.1),(2*m,2*m,d),mat,p)]
     return [Bone('root',None,Z),foot('foot_front_left',-1,-6),foot('foot_front_right',1,-6),foot('foot_back_left',-1,7),foot('foot_back_right',1,7),
      Bone('body','root',(0,6,0),[Cube((-14,6,-10),(28,3,20),'walnut',w(3)),Cube((-13,9,-9),(26,7,18),'walnut',{**w(4),'north':inlay,'east':inlay,'west':inlay}),Cube((-12,16,-8),(24,2,16),'gilt',pl('gilt',4)),
         # the belly: a case, open in front
-        Cube((-10,18,1),(20,20,6),'walnut',w(5)),Cube((-7,18,0),(14,20,1),'hollow',pl('hollow')),*[Cube((X(s,7,3),18,-7),(3,20,8),'walnut',{**w(6),'north':pl('panel',7)['north']}) for s in(-1,1)],Cube((-7,18,-7),(14,1,7),'hollow'),*[Cube((X(s,9.2,2),18,-7.8),(2,20,2),'gilt') for s in(-1,1)]]),
+        Cube((-10,18,1),(20,20,6),'walnut',w(5)),Cube((-7,18,0),(14,20,1),'hollow',pl('hollow')),*[Cube((X(s,7,3),18,-7),(3,20,8),'walnut',{**w(6),'north':pl('panel',7)['north']}) for s in(-1,1)],Cube((-7,18,-7),(14,1,7),'hollow'),Cube((-9.5,37.9,-6.5),(19,3,13),'hollow',pl('hollow',5)),*[Cube((X(s,9.2,2),18,-7.8),(2,20,2),'gilt') for s in(-1,1)]]),
      Bone('door','body',(-7,28,-7),[Cube((-7,18.4,-8),(14,2,1),'gilt'),Cube((-7,35.4,-8),(14,2,1),'gilt'),Cube((-7,20.4,-8),(2,15,1),'gilt'),Cube((5,20.4,-8),(2,15,1),'gilt'),Cube((-5,20.4,-7.5),(10,15,0),'cream',{'north':glass},['north']),Cube((5.4,27,-9),(1,3,1),'gilt')]),
      Bone('pendulum','body',(0,37,-4),[]),Bone('rod','pendulum',(0,37,-4),[Cube((-.5,26,-4.5),(1,11,1),'gilt')]),
      Bone('bob','pendulum',(0,26,-4),round_('bob',0,24,-5,4,2,'gilt')+[Cube((-1.5,22.5,-5.6),(3,3,1),'cream')]),
      Bone('hood','body',(0,38,0),[Cube((-13,38,-9),(26,2,18),'gilt',pl('gilt',3)),Cube((-12,40,-8),(24,22,16),'walnut',w(7)),*[Cube((X(s,11,3),40,-9.4),(3,22,3),'gilt',pl('gilt',6)) for s in(-1,1)],*[Cube((X(s,11.6,1),43,-5),(1,16,10),'panel',{'east':inlay,'west':inlay}) for s in(-1,1)],
         Cube((-14,62,-10),(28,3,20),'walnut',w(8)),Cube((-13,61,-9.6),(26,1,19),'gilt'),Cube((-9,65,-8),(18,3,15),'walnut',w(9)),Cube((-6,68,-7),(12,5,13),'walnut',w(10)),Cube((-4,73,-6),(8,2,11),'walnut',w(11)),*[Cube((X(s,11,3),65,-8.6),(3,3,3),'gilt') for s in(-1,1)],*[Cube((X(s,11.5,2),68,-8.1),(2,3,2),'gilt') for s in(-1,1)],Cube((-1,75,-2),(2,3,2),'gilt'),Cube((-4,67.6,-7.2),(8,6,1),'hollow',pl('hollow',4))]),
-     Bone('hatch_left','hood',(-4,70,-7.4),[Cube((-4,67.6,-8.2),(4,6,1),'panel',{'north':inlay}),Cube((-1.4,70,-8.8),(1,1,1),'gilt')]),Bone('hatch_right','hood',(4,70,-7.4),[Cube((0,67.6,-8.2),(4,6,1),'panel',{'north':inlay}),Cube((.4,70,-8.8),(1,1,1),'gilt')]),
+     Bone('hatch_left','hood',(-4,70,-7.4),[Cube((-4,67.7,-8.2),(4,6,1),'panel',{'north':inlay}),Cube((-1.4,70,-8.8),(1,1,1),'gilt')]),Bone('hatch_right','hood',(4,70,-7.4),[Cube((0,67.7,-8.2),(4,6,1),'panel',{'north':inlay}),Cube((.4,70,-8.8),(1,1,1),'gilt')]),
+     Bone('dial','hood',(0,51,-9),[Cube((-10,41,-9.2),(20,20,0),'cream',{'north':lambda im:(im.paste(CLEAR,(0,0,*im.size)),grid(im,0,0,dial(),K))},['north'])]),
      *[Bone(n,'hood',(0,51,-9),[Cube((-10,41,round(-9.3-.04*i,2)),(20,20,0),'cream',{'north':(lambda im,r=r:(im.paste(CLEAR,(0,0,*im.size)),grid(im,0,0,r,K)))},['north'])]) for i,(n,r) in enumerate(MOODS.items())],
      # the moustache: two hands, thick in the middle, curled at the ends
      *[Bone(f'hand_{n}','hood',(0,50.5,-10),[Cube((X(s,.2,5),49.6,-10.6),(5,2,1),'steelhand'),Cube((X(s,4.6,3),49.2,-10.5),(3,2,1),'steelhand'),Cube((X(s,7,2),49.8,-10.4),(2,2,1),'steelhand')]) for n,s in(('left',-1),('right',1))],
@@ -84,9 +85,12 @@ def feet(a=Z,b=None,c=None,d=None):
     q=[a,b or a,c or a,d or b or a]; return {n:((v[0],0,0),(0,v[1],0)) for n,v in zip(FEET,q)}
 def door(a): return {'door':((0,-a,0),)}
 def hatch(a): return {'hatch_left':((0,-a,0),),'hatch_right':((0,a,0),)}
-def tash(l,r=None): r=l if r is None else r; return {'hand_left':((0,0,-l),),'hand_right':((0,0,r),)}   # up
+def tash(l,r=None):
+    """How far the ends turn up. Past 14 they would cover the eyes."""
+    r=l if r is None else r; l,r=min(l,14),min(r,14); return {'hand_left':((0,0,-l),),'hand_right':((0,0,r),)}   # up
 def swing(z=0,x=0,y=0,far=0,out=0):
     """The pendulum: z from side to side, x up in front, y round to its left, far how much longer, out how far in front of the case."""
+    if not(far or out): z,x=max(-13,min(13,z)),max(-12,min(7,x))   # as long as it hangs in its case it has to fit in there
     return {'pendulum':((x,y,z),(0,0,-out)),'rod':(None,None,(1,round(1+far/11,3),1)),'bob':(None,(0,-far,0))}
 def shut(a=0,b=0,j=0): return {'box_1':((a,0,j),(0,a*.05,0)),'box_2':((-b,0,-j),),'box_3':((0,0,j*.4),)}
 REST=tash(-10)
@@ -110,7 +114,7 @@ def moves():
     cock=lambda s=0:up(root((0,-16,0)),body((4,-10,-3+s)),feet((8,0),(-8,0),(8,0),(-8,0)),hood(0,22,2),door(125),swing(0,64,-74+2*s,18,6),tash(-26))
     A('telegraph_pendulum',.9,'hold',[(0,i(-1)),(.2,up(body((0,0,-2)),door(125),swing(0,0),hood(-6)),Q),(.35,up(body((4,0,0)),door(118),swing(0,30,0,3,6),hood(-8)),S),(.6,cock(),OUT),(.75,cock(1.5),S),(.9,cock(),S)],[('face',0),('face_mad',.25)])
     out=lambda y,l:up(root((0,y*.2,0)),body((-5,y*.12,-y*.05)),hood(-4,-y*.2,0),door(125),swing(0,76,y,l,6),tash(-30))
-    A('attack_pendulum',.5,'once',[(0,cock()),(.05,out(-80,78),IN),(.2,out(80,78)),(.3,up(out(94,36),body((2,14,-6))),Q),(.4,up(body((0,4,0)),door(120),swing(0,30,20,4,6),hood(-4)),S),(.5,up(i(-1),door(0)),IN)],[('face_wide',0),('face_mad',.3)])
+    A('attack_pendulum',.5,'once',[(0,cock()),(.05,out(-80,78),IN),(.2,out(80,78)),(.3,up(out(94,36),body((2,14,-6))),Q),(.4,up(body((0,4,0)),door(120),swing(0,30,20,4,6),hood(-4)),S),(.45,up(i(-1),door(90)),S),(.5,i(-1))],[('face_wide',0),('face_mad',.3)])
     # Hiccups, and then the doors fly open.
     hic=lambda k,s=0:up(body((3*k,0,s),(0,-1.4*k,0),(1+.06*k,1-.05*k,1+.06*k)),hood(4*k,0,-s,(0,0,0),(1+.05*k,1+.02*k,1+.05*k)),hatch(6*k),swing(6*s),tash(-10-14*k))
     A('telegraph_cuckoo',.7,'hold',[(0,i(-1)),(.2,hic(.6),Q),(.3,hic(.3),S),(.45,hic(1),Q),*shaking(.5,.65,(hic(1,1.5),hic(1,-1.5))),(.7,hic(1.1))],[('face',0),('face_squint',.15)])
@@ -122,7 +126,7 @@ def moves():
     y=lambda s:up(root((0,0,10*s),(0,1,0)),body((4,0,6*s)),hood(0,0,-10*s),door(40+30*s),swing(-40*s),tash(-10,30) if s>0 else tash(30,-10),feet((14*s,1),(-14*s,1),(-14*s,1),(14*s,1)))
     A('yanked',.5,'loop',[(0,y(1)),(.25,y(-1),S),(.5,y(1),S)],[('face_wide',0)])
     # On its back like a beetle. The pendulum hangs out, over the edge of its own case.
-    k_=lambda s,a:up(root((-90+180,0,4*s),(0,11,0)),body((0,0,-2*s)),hood(-3,3*s,-4*s),door(150+6*s),swing(80+5*s,-12,0,9,5),feet((26*a,0),(-26*a,0),(-22*a,0),(22*a,0)),hatch(70+20*s),tash(-40+14*s,-10+14*s),shut(14+3*s,8,3*s))
+    k_=lambda s,a:up(root((-90+180,0,4*s),(0,11,0)),body((0,0,-2*s)),hood(-3,3*s,-4*s),door(150+6*s),swing(80+5*s,-12,0,9,8),feet((26*a,0),(-26*a,0),(-22*a,0),(22*a,0)),hatch(70+20*s),tash(-40+14*s,-10+14*s),shut(14+3*s,8,3*s))
     A('stunned',2,'loop',[(0,k_(-1,0)),(.25,k_(-.5,1),S),(.5,k_(0,-1),S),(.75,k_(.5,1),S),(1,k_(1,0),S),(1.25,k_(.5,-1),S),(1.5,k_(0,1),S),(1.75,k_(-.5,-1),S),(2,k_(-1,0),S)],[('face_dizzy',0)])
     A('break',1.5,'once',[(0,k_(-1,0)),*[(round(.05*n,2),up(k_((-1)**n*n/16,(-1)**n*.8),shut(14+n,8+n*.6,(-1)**n*n/4),tash((-1)**n*2*n))) for n in range(1,19)],(1,up(root((62,0,0),(0,12,4)),body((-6,0,0),Z,(.95,1.07,.95)),hood(-10),shut(70,60),door(100),hatch(140),swing(0,60,0,4,6),feet((30,0),(30,0),(10,0),(10,0)),tash(60)),Q),
         (1.05,up(root((58,0,0),(0,12,4)),body((-6,0,0),Z,(.96,1.06,.96)),hood(-10),shut(0,0),door(95),hatch(130),swing(0,56,0,4,6),feet((30,0),(30,0),(10,0),(10,0)),tash(56))),(1.3,up(root((-5,0,0)),body((-4,0,0),(0,-2,0),(1.05,.94,1.05)),hood(-8),swing(0,20),tash(-30)),IN),(1.5,i(-1),S)],[('face_dizzy',0),('face_wide',.95),('face_mad',1.3)])
