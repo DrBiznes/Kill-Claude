@@ -100,7 +100,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **Nobody can count them.** A table only appears when it is already yours or a run can take you there next. Layer 3 is one of two worlds, so both of its tables appear, covered, after the first visit to layer 2. The other places are grass. There are more worlds than places in the plan so far, and H1 adds places when they are needed.
 - **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final", Cold Storage "winter backup DO NOT THAW", The Cache "temp (safe to delete)".
 - **In the first version** the tables stand a little crooked.
-- **Built:** all four worlds of 0.1.0. Cold Storage and The Cache stay under their sheet, also after a visit, until their models are made (§4b).
+- **Built:** all four worlds of 0.1.0. A world without a model yet stays under its sheet, also after a visit.
 
 **In code,** `world/miniature`:
 
@@ -157,7 +157,7 @@ Outlines first: you see them from the path, six blocks away. No text on any of t
 | `world_cache` | 24 × 24 × 24 | Sandy sea floor with coral, the gold and dark oak chest as big as a house, its lid open a crack, the wreck on chains from a bit of cavern roof at the back | `idle` 4 s, only when finished: the water round the chest rises and falls a pixel, the wreck sways | `unfinished`: no lid, scaffolding under the wreck. `finished` | The gold behind the crack, when finished |
 | `hub_jukebox` | 16 × 32 × 14 | Two blocks tall, round at the top like an old bar's: oak, copper trim, a window with the record in it, a row of small record sleeves, two warm tubes at the sides | `idle` 2 s: next to nothing. `play` 2 s: the record turns, the front bounces on the beat. `change` 1 s, once: an arm lifts one record out and lays in the next | One. The record's middle is a bone of its own, so that it can take a track's colour | Both tubes and the window, only while it plays |
 
-- **Order:** five of them are made. `world_cold_storage` and `world_cache` come next, after the finale's boss. It was `hub_jukebox` first, it is the one james asked for with its size and will see first. Then `world_table`, `world_sheet`, `world_terraces`, `world_sandbox`. The other worlds follow when their brief is settled.
+- **All seven are made.** The order was `hub_jukebox` first, it is the one james asked for with its size and will see first. Then `world_table`, `world_sheet`, `world_terraces`, `world_sandbox`. The other worlds follow when their brief is settled.
 - **The front faces north** in the file. Nothing may stand out over the size, or it reaches into the path.
 - The places are built by H7 for the worlds, and sound and music for the jukebox.
 
