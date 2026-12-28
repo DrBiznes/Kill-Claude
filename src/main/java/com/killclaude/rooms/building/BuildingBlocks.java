@@ -69,8 +69,9 @@ public final class BuildingBlocks {
     /** Ship's iron, a rivet in each corner. */
     public static final DeferredBlock<Block> HULL_PLATE = block("hull_plate", Block::new, solid(MapColor.COLOR_CYAN, SoundType.NETHERITE_BLOCK));
     /** A window in a brass frame. Joins like a panel: build a round one, and it is one round window. */
-    public static final DeferredBlock<JoinedGlass> SEA_GLASS = block("sea_glass", JoinedGlass::new, solid(MapColor.NONE, SoundType.GLASS).noOcclusion()
-            .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+    public static final DeferredBlock<JoinedGlass> SEA_GLASS = glass("sea_glass");
+    /** The same with next to no frame, for glass that is big and should hardly be seen. */
+    public static final DeferredBlock<JoinedGlass> CLEAR_GLASS = glass("clear_glass");
 
     /** Neutral white light, flush with a floor or a wall. Joins like a panel. */
     public static final DeferredBlock<JoinedBlock> INSET_LIGHT = block("inset_light", JoinedBlock::new, solid(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> 15));
@@ -89,6 +90,11 @@ public final class BuildingBlocks {
             COLD_STORAGE = new Trim(TRIM_COLD_STORAGE, TRIM_COLD_STORAGE_CORNER), CACHE = new Trim(TRIM_CACHE, TRIM_CACHE_CORNER);
 
     public record Roof(DeferredBlock<Block> block, DeferredBlock<StairBlock> stairs, DeferredBlock<SlabBlock> slab) {}
+
+    private static DeferredBlock<JoinedGlass> glass(String id) {
+        return block(id, JoinedGlass::new, solid(MapColor.NONE, SoundType.GLASS).noOcclusion()
+                .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+    }
 
     private static Roof roof(String id, MapColor color) {
         DeferredBlock<Block> block = block(id, Block::new, solid(color, SoundType.DEEPSLATE_TILES));
