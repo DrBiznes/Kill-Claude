@@ -84,11 +84,6 @@ final class TubeScript {
 
     /** Every line of the hub, there and back, on the new land. */
     static void hub(Map<String, PlacedButton> buttons) {
-        // A button far from everybody does nothing.
-        then(60, player -> {
-            Vec3 at = buttons.get("hub/land_after").buttonPos().getCenter();
-            player.teleportTo(at.x, at.y, at.z);
-        });
         press(buttons, "hub/land_after", 600);
         then(0, player -> check("on the new land", com.killclaude.world.hub.Hub.isHub(player.level()), player.blockPosition().toShortString()));
         double x = com.killclaude.rooms.content.hub.Homestead.ORIGIN.getX();
