@@ -130,6 +130,8 @@ To start: two on the map, two behind doors. The other doors take a room set or s
 
 ### 4a. The Paper Dragon
 
+**Built, in the playground:** [PAPER_DRAGON.md](PAPER_DRAGON.md) says how it stands and where it left this design. In short: you go in at the tail and walk against its breath, and its body is a coil round the boss court.
+
 A festival dragon of paper and hoops, lying in a ring round the wide spot, asleep, 60 long. Its side goes slowly in and out. You go in through the mouth, which is a building's door, and come out at the tail, where it lies curled round its own head.
 
 **How breathing works.** The inside is a concertina: a long floor with a crease every 6 blocks. It changes between two stages.
@@ -480,6 +482,6 @@ After 0.1.0, and after james has seen this page. One part, one pull request, eac
 ## 14. What is known and what isn't
 
 - **Checked:** the page rooms and the lantern rooms, each with two solvers written separately. That says they can be done and in how many steps, not that they are fun. The places of §2 don't overlap, by their radii.
-- **Ideas only:** the rooms of Wormholes and of The Paper Dragon. They have no drawings yet.
+- **Ideas only:** the rooms of Wormholes. They have no drawings yet.
 - **Not tried at all:** everything in the game. The leaf as a moved deck, folds that rise under players, the flight through a hole, whether the brown court shows white telegraphs well under warm light, and every number on this page.
 - **One conflict looked for and avoided:** the paper plane is kept for the hub.

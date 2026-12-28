@@ -1,0 +1,17 @@
+{
+  "killclaude.wing.paper_dragon": "The Paper Dragon",
+  "killclaude.wing.paper_dragon.sub": "Mind its breath",
+  "killclaude.paper_dragon.bellows": "Bellows %s of %s",
+  "entity.killclaude.paper_dragon": "The Paper Dragon",
+  "killclaude.boss.paper_dragon.sub": "Fireproofed",
+  "killclaude.boss.paper_dragon.enter": "The Paper Dragon. It used to breathe on the candles for people. Somebody thought that was a risk.",
+  "killclaude.boss.paper_dragon.hint1": "It can't stand its own breath. Who can.",
+  "killclaude.boss.paper_dragon.hint1.plain": "When it draws breath, stand behind the fold nearest its nose.",
+  "killclaude.boss.paper_dragon.hint2": "Only half a fold by its nose now. It still aims at you.",
+  "killclaude.boss.paper_dragon.hint2.plain": "Stand behind the white half crease near its nose, so that it breathes at that.",
+  "killclaude.boss.paper_dragon.hint3": "It moves while it breathes in. The creases know where to.",
+  "killclaude.boss.paper_dragon.hint3.plain": "The white creases show where the head is going. Get behind the one nearest to there.",
+  "killclaude.boss.paper_dragon.round1": "Right in the face! It's only letting half of that fold up now.",
+  "killclaude.boss.paper_dragon.round2": "Now it won't lie still. It thinks you won't keep up.",
+  "killclaude.boss.paper_dragon.free": "It says thank you, and would anybody like a ride."
+}

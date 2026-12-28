@@ -322,6 +322,14 @@ public final class EnemyEntities {
                     .sized(BarrierEntity.THICK, BarrierEntity.HEIGHT).fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(200).setShouldReceiveVelocityUpdates(false)
                     .build(KcIds.id("barrier").toString()));
 
+    /** The Fine Print's branch bosses, on borrowed models until they have their own. */
+    public static final Enemy<com.killclaude.enemy.boss.PaperDragonEntity> PAPER_DRAGON = Enemy.boss("paper_dragon",
+            com.killclaude.enemy.boss.PaperDragonEntity::new, com.killclaude.enemy.boss.PaperDragonEntity.HP_PER_ROUND)
+            .size(3.0f, 3.0f, 2.0f).shadow(1.5f).standIn("figurehead").add();
+    public static final Enemy<com.killclaude.enemy.boss.TallTaleEntity> TALL_TALE = Enemy.boss("tall_tale",
+            com.killclaude.enemy.boss.TallTaleEntity::new, com.killclaude.enemy.boss.TallTaleEntity.HP_PER_ROUND)
+            .size(1.3f, 1.8f, 1.4f).shadow(0.6f).standIn("sphinx").add();
+
     /** What The Tutorial throws about: its keys and its exclamation marks. */
     public static final DeferredHolder<EntityType<?>, EntityType<KeyCapEntity>> TUTORIAL_KEY = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_KEY.getPath(),
             () -> EntityType.Builder.<KeyCapEntity>of(KeyCapEntity::new, MobCategory.MISC).sized(KeyCapEntity.SIZE, KeyCapEntity.HEIGHT)
