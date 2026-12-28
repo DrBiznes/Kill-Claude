@@ -40,6 +40,6 @@ final class Bottlings {
                 .local("lookout", Folk.BOTTLING, 3, -74, SAND + 1, 2, 158, Act.LOOK)
                 .local("waterer", Folk.BOTTLING, 2, 60, SAND + 1, -42, 70, Act.WATER)
                 .local("diver", Folk.BOTTLING, 1, 45, SAND + 1, -73, 215, Act.IDLE)
-                .local("sweeper", Folk.BOTTLING, 3, -7, SAND + 1, -96, 200, Act.SWEEP);
+                .local("sweeper", Folk.BOTTLING, 3, -7, SAND + 1, -96, 20, Act.SWEEP);
     }
 }

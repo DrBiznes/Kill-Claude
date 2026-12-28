@@ -51,6 +51,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Arena and monument** | (0, 0), 34 with its edge | Middle of the lake, §3. The monument is a frozen fountain: three jets of ice, each takes one wool |
 | **Icebreaker** | x −44 to 44, z −74 to −46 | Landmark. Broadside to the entry, bow to the west, tilted by 7 degrees. Deck and bridge can be walked. No branch in it |
 | **Shop** | (−56, 40), 8 | A fishing hut on the ice, with a hole in the floor and a line in it |
+| **Lost and Warm** | (−19, 94), 6, floor 63 | The Flurries' own shop, with lost mittens on a line ([LOCALS](../../LOCALS.md)). `Flurries` says who stands where |
 | **Wide spot** | (92, −14), 30, floor 62 | 60 above, 10 below free |
 | **Tall spot** | (−100, −34), 24, floor 66 | 66 above, 12 below free |
 | **Door west, door east** | (−104, 56) and (104, 66), 10, floor 64 | On the shore |
