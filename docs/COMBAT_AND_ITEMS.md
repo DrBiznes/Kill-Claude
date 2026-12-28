@@ -244,7 +244,7 @@ and the build-craft is which guns suit the passives you have.
 **Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 15% of the first one's damage, about what a layer adds to the difficulty by itself, so a weapon you never touch slowly
 falls behind and a plain new one can beat your fancy old one. The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
 
-**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a box on a plinth with a plate on either side. You use a plate with the weapon in your hand, and a small card over it says what
+**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a small card over it says what
 you would get and for how much. There is no menu.
 
 | | Update | Gamble |
@@ -254,11 +254,10 @@ you would get and for how much. There is no menu.
 | Takes | Any weapon, books and starting ones too | Guns, melee weapons and wands. No books, and no starting weapon |
 
 - Prices rise by half on each further layer, like all others, and are per player.
-- The gamble is a show for everyone near: the lid bursts open, weapons flicker past slower and slower, and light in the tier's colour gives it away just before it lands. About 4 seconds. The update
-  is four blows of a hammer.
+- The gamble is a show for everyone near: the lid slams back, your weapon rises out of the box, others flicker past slower and slower, and light in the tier's colour gives it away just before it lands. About 4 seconds. The update
+  is four blows of a hammer on your weapon.
 - Someone who gambles a melee weapon or a wand and gets a gun gets bullets with it.
-- The box and the plates are stand-ins from `art/blocks/loot_blocks.py` until there are models.
-- The numbers, what each plate takes and the show are **Claude's call**, awaiting playtest. An older idea, a dud on the hijacked layer (a Rubber Duck, Tokens refunded), is not built.
+- The numbers, what each machine takes and the show are **Claude's call**, awaiting playtest. An older idea, a dud on the hijacked layer (a Rubber Duck, Tokens refunded), is not built.
 
 Code: `combat/loot` (`WeaponVersions`, `WeaponShrine`). Odds and details: [m1b/arsenal.md](m1b/arsenal.md) §12.
 
