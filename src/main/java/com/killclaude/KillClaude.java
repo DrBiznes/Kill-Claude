@@ -22,6 +22,7 @@ public final class KillClaude {
 
     public KillClaude(IEventBus modBus, ModContainer container) {
         modBus.addListener(KcNetwork::register);
+        com.killclaude.join.SameBuild.init(modBus);
         // Combat first: it installs the CombatApi the others call.
         CombatModule.init(modBus);
         KitModule.init(modBus);
@@ -69,6 +70,7 @@ public final class KillClaude {
         com.killclaude.run.MapFeed.init();
         com.killclaude.run.HudFeed.init();
         com.killclaude.run.RunManager.init();
+        com.killclaude.watch.Watchers.init();
         com.killclaude.rooms.content.sandbox.SandboxWalk.init();
         com.killclaude.rooms.content.sandbox.BucketShop.init();
         com.killclaude.rooms.level.Lids.init();
@@ -77,6 +79,7 @@ public final class KillClaude {
         com.killclaude.ai.Directors.init();
         com.killclaude.stats.StatsRecorder.init();
         com.killclaude.dev.RunSelfTest.init();
+        com.killclaude.dev.StandIn.init();
         com.killclaude.dev.GameTestLog.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.dev.RoomShots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);

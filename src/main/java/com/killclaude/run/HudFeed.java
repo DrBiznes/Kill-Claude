@@ -86,7 +86,7 @@ public final class HudFeed {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             boolean zone = CombatZones.isCombatZone(player);
             Run run = RunManager.current();
-            if (run != null && !run.has(player)) run = null;
+            if (run != null && !run.has(player) && !com.killclaude.watch.Watchers.isWatching(player)) run = null;
             List<ServerPlayer> party = !zone ? List.of() : run != null ? run.party() : player.serverLevel().players();
             HudPayload payload = payload(player, zone, run, party, fights);
             if (!payload.equals(SENT.put(player.getUUID(), payload))) KcNetwork.sendToPlayer(player, payload);

@@ -644,7 +644,7 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
     // ---- Falling keys
 
     private int keysToDrop() {
-        return Math.min(MAX_KEYS, 3 + round() / 2 + level().players().size() / 2);
+        return Math.min(MAX_KEYS, 3 + round() / 2 + (int) level().players().stream().filter(this::isHere).count() / 2);
     }
 
     /** The first is Space, which is worth having. Then one after another onto the players, and one somewhere near. */

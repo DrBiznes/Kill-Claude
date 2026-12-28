@@ -105,10 +105,12 @@ public final class RunSelfTest {
     public static final boolean GUEST = !System.getProperty("killclaude.dev.runSelfTest.guest", "").isEmpty();
     /** Instead of whole runs: only the friend's bad connection, in every place it can fail. */
     private static final boolean DROPS = System.getProperty("killclaude.dev.runSelfTest.guest", "").equals("drops");
+    /** Instead of whole runs: the friend only watches, chosen or because they came late ({@link WatchRobot}). */
+    private static final boolean WATCH = System.getProperty("killclaude.dev.runSelfTest.guest", "").equals("watch");
     /** What the host's own screen shows the player with this id wearing: copies by passive. Set by the client. */
     public static volatile java.util.function.Function<UUID, List<Integer>> wornOnScreen = id -> List.of();
     private static volatile boolean follow = true;
-    private static volatile boolean turnAway;
+    static volatile boolean turnAway;
     private static UUID friend;
     private static Vec3 friendBefore;
     /** Makes the client press the left mouse button once. */
@@ -204,8 +206,12 @@ public final class RunSelfTest {
         return server.getPlayerList().getPlayer(id);
     }
 
+    static UUID friendId() {
+        return friend;
+    }
+
     /** The second player, or null while they are out. */
-    private static ServerPlayer friend() {
+    static ServerPlayer friend() {
         return friend == null ? null : server.getPlayerList().getPlayer(friend);
     }
 
@@ -277,7 +283,7 @@ public final class RunSelfTest {
                     act(RunManager::quit);
                 }
             }
-            for (int i = 0; LAPS == 0 && !SAVE && !DROPS && FINALE.isEmpty() && !SHOW && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
+            for (int i = 0; LAPS == 0 && !SAVE && !DROPS && !WATCH && FINALE.isEmpty() && !SHOW && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
                 // One that asks for a tool or for light: through that one alone, played for real. With a map, a run that has it.
                 if (MAP.isEmpty() && (NoonRobot.knows(WING) || SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING)))) {
                     try {
@@ -326,8 +332,12 @@ public final class RunSelfTest {
             }
             if (GUEST) {
                 try {
-                    if (DROPS) dropsEverywhere();
-                    lastOneStanding();
+                    if (WATCH) {
+                        WatchRobot.watches();
+                    } else {
+                        if (DROPS) dropsEverywhere();
+                        lastOneStanding();
+                    }
                 } catch (RuntimeException e) {
                     problem("dropping out: " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
@@ -3052,7 +3062,7 @@ public final class RunSelfTest {
 
     // ---- The friend ------------------------------------------------------------------------------
 
-    private static void packFriend() {
+    static void packFriend() {
         if (!GUEST) return;
         act(() -> {
             friend().getInventory().clearContent();
@@ -3196,7 +3206,7 @@ public final class RunSelfTest {
         follow = true;
     }
 
-    private static void cut() {
+    static void cut() {
         ServerPlayer gone = on(RunSelfTest::friend);
         act(() -> gone.connection.disconnect(Component.literal("robot: the line went dead")));
         until("the line to go dead", 200, () -> friend() != gone);
@@ -3752,7 +3762,7 @@ public final class RunSelfTest {
         site.use(me(), site.site.world(local));
     }
 
-    private static void shot(String name) {
+    static void shot(String name) {
         waitTicks(300);
         picture(name);
     }
