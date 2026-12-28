@@ -445,6 +445,7 @@ public final class Terraces {
     }
 
     private static void cameras(Site site) {
+        site.camera("sky_west", -20, 82, 60, -200, 100, 30).camera("sky_south", -20, 100, 60, 0, 90, 300);
         site.camera("entry", 10, 40.7, 131, -4, 74, -60).camera("hero", 40, 104, 150, -8, 62, -30).camera("above", 0, 190, 100, 0, 40, -14).camera("shore", 6, 60, 44, -14, 74, -66)
                 .camera("lawn", -2, 48.7, 98, -2, 60, 30).camera("fall", 23, 59.5, -44, 38, 80, -96).camera("west", -30, 62, 24, -106, 74, -30).camera("playground", -84, 74, 28, -106, 72, -30)
                 .camera("observatory", -66, 95, -70, -66, 110, -130).camera("view", -58, 97, -88, 30, 44, 60).camera("arch", 58, 92, -66, 34, 98, -104).camera("station", 60, 88, -72, 92, 92, -112)

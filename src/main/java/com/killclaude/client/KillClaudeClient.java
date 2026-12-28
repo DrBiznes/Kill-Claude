@@ -53,10 +53,9 @@ public final class KillClaudeClient {
         com.killclaude.world.tube.client.TubeClient.init(modBus);
         com.killclaude.world.miniature.client.WorldTableRenderer.init(modBus);
         com.killclaude.ending.client.EndingClient.init(modBus);
-        RunSky.init(modBus);
+        com.killclaude.client.sky.Skies.init(modBus);
         HomeCurrent.init(NeoForge.EVENT_BUS);
         FarLand.init(NeoForge.EVENT_BUS);
-        FarLevel.init(NeoForge.EVENT_BUS);
         com.killclaude.world.hub.client.HubClient.init(modBus);
         com.killclaude.world.hub.people.client.PeopleClient.init(modBus);
         com.killclaude.world.hub.host.client.HostClient.init(modBus);

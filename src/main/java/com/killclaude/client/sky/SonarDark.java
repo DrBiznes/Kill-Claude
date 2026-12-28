@@ -1,4 +1,4 @@
-package com.killclaude.client;
+package com.killclaude.client.sky;
 
 import com.killclaude.rooms.content.branches.sonar.Sonar;
 import net.minecraft.client.Minecraft;
@@ -7,7 +7,7 @@ import org.joml.Vector3f;
 
 /**
  * The dark in Sonar (docs/layers/cache/README.md §7d). The run world never gets dark by itself, so here what no lamp reaches loses most
- * of its light. It goes by where the camera is, as {@link SeaLight} does.
+ * of its light. It goes by where the camera is, as {@link CacheScene} does.
  */
 final class SonarDark {
     private SonarDark() {}

@@ -1,4 +1,4 @@
-package com.killclaude.client;
+package com.killclaude.client.sky;
 
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.level.Levels;
@@ -25,69 +25,67 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.GrassColor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 
 /**
- * The far side of Cold Storage, where no chunks are sent (docs/layers/cold_storage/README.md §1). Its lake is wider than anybody's view
- * reaches, and what you walk toward stands on the other shore. So the level is drawn a second time out of blocks two wide,
- * with its lamps lit, right after the sky and behind everything real. It shows the level as authored: far off nobody sees what a run changed.
+ * The parts of a world where no chunks are sent. The worlds are wider than most people's view reaches, and what you walk toward stands on the
+ * other side. So the level is drawn a second time out of blocks two wide, with its lamps lit, behind everything real.
+ * It shows the level as authored: far off nobody sees what a run changed.
  */
 final class FarLevel {
-    private FarLevel() {}
-
-    private static final String LEVEL = "cold_storage";
     /** Blocks to a cell, and cells to a piece that is drawn or left out as a whole. */
     private static final int CELL = 2, TILE = 16;
-    /** A clear night: the haze starts here and has taken everything only far behind the glacier. In blocks. */
-    private static final float HAZE = 70, GONE = 430;
-    /** What the moon leaves of a color, as bright as the game's own light makes it on the near side, and the color of a lit window. */
-    private static final Vector3f NIGHT = new Vector3f(NightSky.MOONLIGHT).mul(1.35f), LAMP = new Vector3f(0.98f, 0.93f, 0.72f);
+    /** The furthest corner of a level from anywhere in it. */
+    private static final float REACH = 460;
+    /** The color of a lit window. */
+    private static final Vector3f LAMP = new Vector3f(0.98f, 0.93f, 0.72f);
     private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
 
     private record Built(int x, int z, MeshData mesh, ByteBufferBuilder memory) {}
 
     private record Tile(int x, int z, VertexBuffer buffer) {}
 
-    private static @Nullable CompletableFuture<List<Built>> building;
-    private static @Nullable List<Tile> tiles;
-    private static BlockPos origin = BlockPos.ZERO;
+    private final String id;
+    private final Vector3f daylight;
+    private @Nullable CompletableFuture<List<Built>> building;
+    private @Nullable List<Tile> tiles;
+    private volatile BlockPos origin = BlockPos.ZERO;
 
-    static void init(IEventBus bus) {
-        bus.addListener((ViewportEvent.RenderFog event) -> {
-            if (event.getMode() != FogRenderer.FogMode.FOG_TERRAIN || event.getType() != FogType.NONE || !NightSky.isHere()) return;
-            event.setNearPlaneDistance(HAZE);
-            event.setFarPlaneDistance(GONE);
-            event.setCanceled(true);
-        });
-        bus.addListener((RenderLevelStageEvent event) -> {
-            if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || !NightSky.isHere() || event.getCamera().getFluidInCamera() != FogType.NONE) return;
-            if (ready()) render(event.getCamera().getPosition(), event.getModelViewMatrix(), event.getProjectionMatrix());
-        });
+    /** @param daylight what is left of a color where the sky reaches, as bright as the game's own light makes it on real blocks */
+    FarLevel(String id, Vector3f daylight) {
+        this.id = id;
+        this.daylight = daylight;
+    }
+
+    /** @param haze where it starts and where it has taken everything: the same as on the real blocks, or the seam would show */
+    void draw(Frame frame, float[] haze) {
+        if (ready()) render(frame.eye(), frame.camera().getLookVector(), frame.modelView(), frame.projection(), haze);
     }
 
     /** Built away from the render thread, once for as long as the game runs. */
-    private static boolean ready() {
+    private boolean ready() {
         if (tiles != null) return true;
         if (building == null) {
-            building = Levels.get(LEVEL).thenApplyAsync(site -> {
+            var biomes = Minecraft.getInstance().level.registryAccess().registryOrThrow(Registries.BIOME);
+            building = Levels.get(id).thenApplyAsync(site -> {
                 origin = site.origin;
-                return new Builder(site.volume).build();
+                return new Builder(site.volume, daylight, site.biome == null ? null : biomes.get(site.biome)).build();
             });
             building.exceptionally(problem -> {
-                KillClaude.LOGGER.error("[far] could not build the far side of {}", LEVEL, problem);
+                KillClaude.LOGGER.error("[far] could not build the far side of {}", id, problem);
                 return List.of();
             });
         }
@@ -105,13 +103,13 @@ final class FarLevel {
         return true;
     }
 
-    private static void render(Vec3 eye, Matrix4f modelView, Matrix4f projection) {
+    private void render(Vec3 eye, Vector3f look, Matrix4f modelView, Matrix4f projection, float[] haze) {
         FogRenderer.levelFogColor();
         float fogStart = RenderSystem.getShaderFogStart(), fogEnd = RenderSystem.getShaderFogEnd();
         // Nothing further than this is drawn at all, so it is brought closer and made smaller, which looks the same.
-        float scale = Math.min(1, Minecraft.getInstance().gameRenderer.getDepthFar() * 0.9f / 420);
-        RenderSystem.setShaderFogStart(HAZE * scale);
-        RenderSystem.setShaderFogEnd(GONE * scale);
+        float scale = Math.min(1, Minecraft.getInstance().gameRenderer.getDepthFar() * 0.95f / REACH);
+        RenderSystem.setShaderFogStart(haze[0] * scale);
+        RenderSystem.setShaderFogEnd(haze[1] * scale);
         RenderSystem.setShaderTexture(0, WHITE);
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.setShader(GameRenderer::getRendertypeCloudsShader);
@@ -126,6 +124,8 @@ final class FarLevel {
             // Only what reaches out of the real world's view. Its blocks are coarser and would stick out close by.
             double x = origin.getX() + tile.x - eye.x, z = origin.getZ() + tile.z - eye.z, wide = CELL * TILE;
             if (Math.hypot(Math.max(Math.abs(x), Math.abs(x + wide)), Math.max(Math.abs(z), Math.abs(z + wide))) < seen) continue;
+            // Nor what is behind the camera. A piece is as high as the whole level.
+            if ((x + wide / 2) * look.x + (origin.getY() + 90 - eye.y) * look.y + (z + wide / 2) * look.z < -180) continue;
             PoseStack pose = new PoseStack();
             pose.mulPose(modelView);
             pose.scale(scale, scale, scale);
@@ -144,6 +144,9 @@ final class FarLevel {
     /** Makes the coarse level out of the real one. */
     private static final class Builder {
         private final Volume volume;
+        private final Vector3f daylight;
+        /** Whose water, grass and leaves these are. */
+        private final @Nullable Biome biome;
         /** The corner in blocks, and the size in cells. */
         private final int x0, y0, z0, wide, high, deep;
         private final BlockState[] cells;
@@ -154,7 +157,9 @@ final class FarLevel {
         private final boolean[] open;
         private final Map<BlockState, Vector3f> colors = new IdentityHashMap<>();
 
-        Builder(Volume volume) {
+        Builder(Volume volume, Vector3f daylight, @Nullable Biome biome) {
+            this.daylight = daylight;
+            this.biome = biome;
             this.volume = volume;
             int[] b = volume.bounds();
             x0 = Math.floorDiv(b[0], CELL * TILE) * CELL * TILE;
@@ -274,8 +279,8 @@ final class FarLevel {
         private void face(BufferBuilder mesh, int x, int y, int z, Direction d, BlockState state, int lamps, int lamp, float alpha) {
             float side = d == Direction.UP ? 1 : d == Direction.DOWN ? 0.5f : d.getAxis() == Direction.Axis.Z ? 0.8f : 0.6f;
             float level = lamp / 15f, warm = level / (4 - 3 * level);
-            Vector3f c = new Vector3f(colors.computeIfAbsent(state, Builder::color));
-            c.mul(side * Mth.clamp(NIGHT.x + warm, 0, 1), side * Mth.clamp(NIGHT.y + warm * 0.9f, 0, 1), side * Mth.clamp(NIGHT.z + warm * 0.7f, 0, 1));
+            Vector3f c = new Vector3f(colors.computeIfAbsent(state, this::color));
+            c.mul(side * Mth.clamp(daylight.x + warm, 0, 1), side * Mth.clamp(daylight.y + warm * 0.9f, 0, 1), side * Mth.clamp(daylight.z + warm * 0.7f, 0, 1));
             c.lerp(LAMP, Math.min(1, lamps / 4f));
             for (int i = 0; i < 4; i++) {
                 float a = i == 0 || i == 3 ? 0 : 1, b = i < 2 ? 0 : 1, out = d.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0;
@@ -285,7 +290,7 @@ final class FarLevel {
         }
 
         /** The mean color of its texture. */
-        private static Vector3f color(BlockState state) {
+        private Vector3f color(BlockState state) {
             Minecraft mc = Minecraft.getInstance();
             TextureAtlasSprite sprite = mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(state);
             Vector3f sum = new Vector3f();
@@ -297,8 +302,11 @@ final class FarLevel {
                 count++;
             }
             if (count > 0) sum.div(count);
-            if (!state.getFluidState().isEmpty()) return sum.mul(0.24f, 0.46f, 0.89f);
             int tint = mc.getBlockColors().getColor(state, null, null, 0);
+            if (!state.getFluidState().isEmpty()) tint = biome == null ? 0x3F76E4 : biome.getWaterColor();
+            // Without a place the game answers with the plains' green. Spruce and birch have one of their own, the same everywhere.
+            else if (biome != null && tint == GrassColor.getDefaultColor()) tint = biome.getGrassColor(0, 0);
+            else if (biome != null && tint == FoliageColor.getDefaultColor()) tint = biome.getFoliageColor();
             return tint == -1 ? sum : sum.mul((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f);
         }
     }
