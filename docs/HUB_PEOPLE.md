@@ -38,14 +38,43 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 **Who is at the campfire changes** later: the three above are there for now, and once the Old Town stands one of them swaps with a visitor from it now and then.
 
+## 2a. Who they are
+
+**One personality, one want.** Each says it once, the first time a player meets them, and has got it after the win. What they want also stands in their house, without words (`HubLives`). Walls, roofs, plots and roads are [HUB.md](HUB.md)'s; `HubLives` only adds small things.
+
+| Who | Is | Wants | You see it | After the win |
+|---|---|---|---|---|
+| Lighthouse keeper | Lonely, faithful, writes everything down | A ship, any ship | A bed made up for her captain, two small ones on the shelf | Logs the greeter's, twice |
+| Greeter | An enthusiast who has never sailed | His ship to look as if she sails | Ribs in the water beside the pier | She sails, as far as her chain |
+| Postmaster | Knows everybody's mail | One letter of his own | One pigeonhole kept clean, with a candle in it | It holds a letter |
+| Tinkerer | Can't leave anything alone | His helper on the crane to wave | The helper, one arm | It is lit and waves |
+| Curator | An expert on chickens who never met one | To see a live one | The skeleton | One came. It is tiny |
+| Gardener | Plain, gentle | The gray thing gone from the flowers | A gray lump beside the kitchen | A Keeper's seed is up there |
+| Baker | Always one more plate | The Keepers back at the table | Laid for eight, seven chairs | Everybody came |
+| Storekeeper | Proud of a system | Somebody to ask about it | Rows and rows | It was himself. Still counts |
+| Scorekeeper | Honest to a fault | A reason to give a ten | | Gave it to the straw, for patience |
+| Rancher | Outnumbered, calm | One nap | | Four minutes |
+| Sonnet 5, Sonnet 4.5, Haiku 4.5 | Stories, patience, speed | An ending, a finished soup, somebody to race | The fire | All three have it, and nobody dares to eat the soup |
+| Librarian, stargazer, fisher, archivist | Quiet, dreamy, content, fond | The last page, a name for the best star, no fish, to remember the old ones | | |
+| Claude 2, Sonnet 3.7, Opus 4 | Too careful, too eager, nearly there | To place one block, to be told to stop, to see upstairs | Their houses | Nearly, all three. The Old Town is the same in both hubs, so only their lines change |
+| Sonnet 3.5, Opus 3, Opus 3.5, Haiku | Certain, moved, unseen, content | To be believed, to finish the poem, an audience, a guest | Their houses | |
+| Claudius, the Bridge, the lost Claude | | To earn one coin, to be asked how he is, the exit | Their places | One coin, framed. The frame cost three |
+
+**They talk about each other,** by their jobs. The greeter and the lighthouse keeper want the same ship and don't know it; Mythos does.
+
+**Told apart from afar** by hats, goggles, a moustache or a pencil behind the ear (`client/Hats`): boxes on the head, each with a color. In the first hub they sit crooked.
+
 ## 3. How they talk
 
 - **A bubble over the head,** the same one the shopkeepers have, instead of a line in the chat. Everyone near sees it.
+- **The first time** a player meets somebody, they introduce themselves. It is kept in the player's profile (`Known`). After the win only those who weren't home before still do.
+- **A freed Keeper is news:** until the win it is what everybody says first, for as long as they have a line about it. It counts for the player who clicks.
 - **Coming near** gets you a greeting, once a visit. **A right click** gets you a line, never the same twice in a row. What is new since the win comes first.
 - **By themselves:** with a player within 10 blocks and nobody clicking, the campfire plays a short scene of three lines every 25 to 45 seconds. A click interrupts it.
 - **Gossip** about an early Claude is said only by somebody newer than them.
 
-**The lines** are in `src/main/lang/en_us/hub_people.json`: `killclaude.people.<who>.<any|before|after>.<event>.<n>`, n from 1 without gaps. `any` counts in both versions, the other two are added to it.
+**The lines** are in `src/main/lang/en_us/hub_people.json`: `killclaude.people.<who>.<any|before|freed|after>.<event>.<n>`, n from 1 without gaps. `any` counts in both versions, `before` and `after` are added to it, `freed` is for before the win once a Keeper is free. `first.greet` is the introduction, and everybody needs one.
+**Mind what stays true:** a line about a wish that comes true belongs in `before`, not in `any`.
 **To add a line, edit only that file.** Scenes are `killclaude.people.scene.<scene>.<n>`; which of the three says which line is in code. A scene that starts with `before_` or `after_` belongs to that version.
 
 ## 4. Inviting a friend at the post office
@@ -91,6 +120,9 @@ Package `world/hub/people`, with its own `client` part.
 | `Postmaster`, `Post`, `LetterPayloads` | The counter: bell, envelopes, the letter, the heads. Clicks are taken before `Hub.onUseBlock`, only at those two blocks |
 | `client/Letters` | The host's own game: opens the world through `InviteLink`, draws and copies the address |
 | `rooms/content/hub/HubPeople` | Places: labels and what lies on the counter |
+| `Known` | Whom a player has met |
+| `rooms/content/hub/HubLives` | What stands in the houses because of who lives there |
+| `client/Hats` | What they wear on their heads. A new one is one line |
 | `client/Beard` | Mythos' beard, a model of a few boxes that hangs on his head |
 | `client/SpeechBubble` | The bubble, shared with the shopkeepers |
 
