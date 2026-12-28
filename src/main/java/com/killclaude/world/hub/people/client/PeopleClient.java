@@ -17,8 +17,9 @@ public final class PeopleClient {
         Letters.init();
     }
 
-    private static final class Renderer extends HubClient.Talker<ResidentEntity> {
-        Renderer(EntityRendererProvider.Context ctx) {
+    /** For all of them, also for whoever isn't put in their place by {@link People}. */
+    public static class Renderer extends HubClient.Talker<ResidentEntity> {
+        public Renderer(EntityRendererProvider.Context ctx) {
             super(ctx);
             addLayer(new Beard(this));
             addLayer(new Hats(this));

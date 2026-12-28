@@ -18,8 +18,8 @@ import net.minecraft.world.phys.Vec3;
 public record TubeNet(String id, List<Stop> stops, List<Line> lines, List<Chute> chutes, int home, boolean wrong) {
     /** Outside of the glass. */
     public static final double RADIUS = 1.3;
-    /** From a station's floor up to the open end of its pipe. */
-    public static final double MOUTH = 3;
+    /** How high a station's cabin is: the end of the pipe, closed below, with a door in it. */
+    public static final double CABIN = 3;
     /** The same for a {@link Chute}. */
     public static final double THIN = 0.5;
     /** Half the size of the glass ball where the pipes of a station meet. Riders turn the corner inside it. */
@@ -28,16 +28,27 @@ public record TubeNet(String id, List<Stop> stops, List<Line> lines, List<Chute>
     /**
      * @param feet  the middle of the pad, where feet are
      * @param top   height of the pipes that meet over it
-     * @param faces the side people step in from. The address board is on the other
+     * @param faces the side people step in from. The map is on the other
+     * @param roof  whether it brings its own. One that stands in a house doesn't
      */
-    public record Stop(String id, Vec3 feet, double top, Direction faces) {
+    public record Stop(String id, Vec3 feet, double top, Direction faces, boolean roof) {
         public Vec3 junction() {
             return new Vec3(feet.x, top, feet.z);
         }
 
-        /** Where a rider is put down: in front of the pad, not on it. */
+        /** Where a rider is put down: in front of the cabin, not in it. */
         public Vec3 out() {
-            return feet.add(Vec3.atLowerCornerOf(faces.getNormal()).scale(2.4));
+            return at(0, 2.4);
+        }
+
+        /** A place on the station's floor, seen by somebody who looks at the map: so far to their right, so far towards them from the middle. */
+        public Vec3 at(double right, double front) {
+            return feet.add(right().scale(right)).add(Vec3.atLowerCornerOf(faces.getNormal()).scale(front));
+        }
+
+        /** To the right of somebody who looks at the map. */
+        public Vec3 right() {
+            return Vec3.atLowerCornerOf(faces.getCounterClockWise().getNormal());
         }
 
         public BlockPos pad() {
@@ -66,7 +77,7 @@ public record TubeNet(String id, List<Stop> stops, List<Line> lines, List<Chute>
     }
 
     public TubeNet moved(Vec3 by) {
-        return new TubeNet(id, stops.stream().map(s -> new Stop(s.id, s.feet.add(by), s.top + by.y, s.faces)).toList(),
+        return new TubeNet(id, stops.stream().map(s -> new Stop(s.id, s.feet.add(by), s.top + by.y, s.faces, s.roof)).toList(),
                 lines.stream().map(l -> new Line(l.from, l.to, l.bends.stream().map(p -> p.add(by)).toList())).toList(),
                 chutes.stream().map(c -> new Chute(c.from, c.bends.stream().map(p -> p.add(by)).toList(), c.end.add(by))).toList(), home, wrong);
     }
@@ -103,12 +114,7 @@ public record TubeNet(String id, List<Stop> stops, List<Line> lines, List<Chute>
         throw new IllegalArgumentException("No tube from " + stops.get(from).id + " to " + stops.get(to).id);
     }
 
-    /** Where somebody goes who steps in without picking an address. */
-    public int usual(int from) {
-        return from == home ? 0 : home;
-    }
-
-    /** The other stops in the order they stand on the address board of this one. */
+    /** The other stops, in the order of the net. */
     public List<Integer> addresses(int from) {
         List<Integer> out = new ArrayList<>();
         for (int i = 0; i < stops.size(); i++) if (i != from) out.add(i);

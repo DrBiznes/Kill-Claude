@@ -41,13 +41,13 @@ public final class TubeRideEntity extends Entity {
         setNoGravity(true);
     }
 
-    static @Nullable TubeRideEntity launch(ServerPlayer player, TubeNet net, List<Integer> route) {
-        ServerLevel level = player.serverLevel();
+    static @Nullable TubeRideEntity launch(LivingEntity rider, TubeNet net, List<Integer> route) {
+        ServerLevel level = (ServerLevel) rider.level();
         TubeRideEntity ride = new TubeRideEntity(TubeModule.RIDE.get(), level);
         ride.send(route, level.getGameTime());
         ride.follow(net);
         level.addFreshEntity(ride);
-        if (player.startRiding(ride, true)) return ride;
+        if (rider.startRiding(ride, true)) return ride;
         ride.discard();
         return null;
     }
@@ -68,6 +68,11 @@ public final class TubeRideEntity extends Entity {
         route = IntStream.of(tag.getIntArray("stops")).boxed().toList();
         start = tag.getDouble("start");
         return path = TubePath.ride(net, route);
+    }
+
+    /** The stops on its way. Empty on a client that has not been told yet. */
+    public List<Integer> route() {
+        return path() == null ? List.of() : route;
     }
 
     /** How far along its way it is now. */
@@ -93,7 +98,7 @@ public final class TubeRideEntity extends Entity {
             follow(net);
             return;
         }
-        if (net == null || path() == null || !(getFirstPassenger() instanceof ServerPlayer rider)) {
+        if (net == null || path() == null || !(getFirstPassenger() instanceof LivingEntity rider)) {
             ejectPassengers();
             discard();
             return;
@@ -101,12 +106,12 @@ public final class TubeRideEntity extends Entity {
         follow(net);
         rider.resetFallDistance();
         // Taken here, before the game sees it and lets go of the rider in mid-air.
-        if (rider.isShiftKeyDown()) {
-            rider.setShiftKeyDown(false);
-            leaveAtNext(rider);
+        if (rider instanceof ServerPlayer player && player.isShiftKeyDown()) {
+            player.setShiftKeyDown(false);
+            leaveAtNext(player);
         }
         // Over the game's own hint, which says that sneaking lets you out here.
-        if (tickCount == 5) rider.displayClientMessage(Component.translatable(route.size() > 2 ? "killclaude.tube.riding" : "killclaude.tube.to", name(net, route.get(route.size() - 1))), true);
+        if (tickCount == 5 && rider instanceof ServerPlayer player) player.displayClientMessage(Component.translatable(route.size() > 2 ? "killclaude.tube.riding" : "killclaude.tube.to", name(net, route.get(route.size() - 1))), true);
         double at = along(1);
         if (at >= path.length) {
             letOut(net, rider);
@@ -129,12 +134,13 @@ public final class TubeRideEntity extends Entity {
         rider.displayClientMessage(Component.translatable("killclaude.tube.next", name(net, shorter.get(next))), true);
     }
 
-    private void letOut(TubeNet net, ServerPlayer rider) {
+    private void letOut(TubeNet net, LivingEntity rider) {
         TubeNet.Stop stop = net.stops().get(route.get(route.size() - 1));
         rider.stopRiding();
-        putDown(rider, stop);
+        // The mailman walks to his place by himself.
+        if (rider instanceof ServerPlayer player) putDown(player, stop);
         level().playSound(null, rider.blockPosition(), SoundEvents.BUNDLE_DROP_CONTENTS, SoundSource.PLAYERS, 1, 0.8f);
-        rider.displayClientMessage(name(net, route.get(route.size() - 1)), true);
+        if (rider instanceof ServerPlayer player) player.displayClientMessage(name(net, route.get(route.size() - 1)), true);
         discard();
     }
 
