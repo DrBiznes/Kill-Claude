@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/pretraining",
+  "places": [
+    {"bone": "body", "at": [4.6, -0.2, 0]}
+  ]
+}

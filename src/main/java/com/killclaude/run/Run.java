@@ -531,6 +531,11 @@ public final class Run {
         return progress.temperature.hits * Economy.hits(difficulty());
     }
 
+    /** Branches finished in the whole run, on every layer. */
+    public int branchesDone() {
+        return progress.branches;
+    }
+
     /** From 1 up: a step for each finished branch, plus a clock that stands still while the party is in one, times the layers (GAME_DESIGN §3). */
     public double difficulty() {
         return Economy.difficulty(progress.temperature.pace, layer(), progress.branches, progress.clock);

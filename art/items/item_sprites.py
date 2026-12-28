@@ -250,6 +250,20 @@ item("orphan_process", [  # three bolts that fly out of an empty chair of light
     ".......kk.......", "......kTTk......", "......kttk......", ".......tt.......", ".......dt.......", ".......d........", ".......kk.......", "......kvvk......",
     ".....kvVVvk.....", ".....kvVVvk.....", "..d...kvvk...d..", ".ttd...kk...dtt.", "kttd........dttk", "kTTk........kTTk", ".kkk........kkk.", "................"])
 
+# What the worlds' own shops sell and nobody else (docs/LOCALS.md §4).
+item("pretraining", [  # a seedling in a terracotta pot, reading
+    "................", "...kk.....kk....", "..kLlk...kllk...", "..kllLk.klLlk...", "...klllkllek....", "....kkkekkk.....", "......kek.......", "......kek.......",
+    "..kkkkkkkkkkk...", "..kAaaaaaaaqk...", "..kkkkkkkkkkk...", "...kAaaaaaqk....", "...kaawwaaqk....", "...kaawwaqqk....", "....kaaaaqk.....", "....kkkkkkk....."])
+item("overfitting", [  # a bucket with far too much of one thing in it
+    "......kkk.......", ".....kYyok......", "...kkkyyokkk....", "..kYyokkkYyok...", "..kyyokYykyyok..", ".kkkkkyyyokkkk..", ".kccccccccccnk..", ".kkkkkkkkkkkkk..",
+    ".kkCccccccnkk...", ".k.kCccccnk.k...", ".k.kCccccnk.k...", "..kkCccccnkk....", "...kCccccnk.....", "....kCccnk......", "....kkkkkk......", "................"])
+item("frozen_weights", [  # a dumbbell in a block of ice
+    "................", ".kkkkkkkkkkkkkk.", ".kwCCCCCCCCCCck.", ".kCwCCCCCCCCcck.", ".kCCkkCCCCkkcck.", ".kCkGskCCkGskck.", ".kCkGskkkkGskck.", ".kCkGsgggggskck.",
+    ".kCkGskkkkGskck.", ".kCkGskCCkGskck.", ".kCCkkCCCCkkcck.", ".kCCCCCCCCwCcck.", ".kCCCCCCCwCCcck.", ".kcccccccccccnk.", ".kkkkkkkkkkkkkk.", "................"])
+item("token_limit", [  # a jar of coins, full to the line
+    "....kkkkkkkk....", "....kbbbbbBk....", "....kkkkkkkk....", "...kwC....Cwk...", "..kwC......Ck...", "..krrrrrrrrrk...", "..kCYyoYyoYck...", "..kCyyoyyoyck...",
+    "..kCoYyoYyock...", "..kCoyyoyyock...", "..kCYyoYyoYck...", "..kCyyoyyoyck...", "..kCoYyoYyock...", "...kCyyoyyck....", "....kkkkkkk.....", "................"])
+
 # The Hookshot's marks (items/client/HookReticle), each with a dark edge so it reads on white walls.
 def mark(name, main, light, inner):
     """Four corner brackets, 21 px, and a sign in the middle."""
