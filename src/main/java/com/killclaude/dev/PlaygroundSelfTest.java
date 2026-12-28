@@ -230,6 +230,8 @@ public final class PlaygroundSelfTest {
             Map.entry("sled", SlideScript::sled),
             // Its crates.
             Map.entry("yacht_tow", YachtScript::tow),
+            // Its winch and bell with a gun in hand.
+            Map.entry("yacht_armed", YachtScript::armed),
             // The five golden things of Finders Keepers, near, from 15 blocks, and in a thief's claws.
             Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
