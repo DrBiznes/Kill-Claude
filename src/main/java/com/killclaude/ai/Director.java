@@ -353,6 +353,12 @@ public final class Director implements SavePart {
         }
         // The ending is written, every word of it. It begins with the win of the last layer: he runs ahead then.
         if (run.stage() || run.outcome() != null && run.homeNext()) return;
+        // Somebody's first arrival has words of its own. He plans meanwhile, and what he had for the arrival waits.
+        if (run.outcome() == null && run.party().stream().anyMatch(com.killclaude.world.hub.opening.Opening::running)) {
+            events.computeIfPresent(Opening.ARRIVE, (opening, at) -> now);
+            think(now);
+            return;
+        }
         speak(now);
         if (run.outcome() != null) return;
         if (hiccup > 0 && now >= hiccup) {

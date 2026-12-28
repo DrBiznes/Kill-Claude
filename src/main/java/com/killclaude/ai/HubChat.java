@@ -5,6 +5,7 @@ import com.killclaude.run.RunManager;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.host.HostEntity;
 import com.killclaude.world.hub.host.HubClaude;
+import com.killclaude.world.hub.opening.Opening;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -75,7 +76,8 @@ final class HubChat {
     private static void heard(ServerPlayer player, String text) {
         if (player.isSpectator() || player.hasDisconnected() || RunManager.current() != null && RunManager.current().has(player)) return;
         HostEntity claude = HubClaude.near(player, HEARS);
-        if (claude == null || busy || !meant(player, claude, text)) return;
+        // While the story begins he says what belongs to it.
+        if (claude == null || busy || Opening.running(player) || !meant(player, claude, text)) return;
         int now = player.server.getTickCount();
         if (now - SPOKE.getOrDefault(player.getUUID(), -GAP) < GAP) return;
         String said = Referee.plain(text, Referee.SAID);
