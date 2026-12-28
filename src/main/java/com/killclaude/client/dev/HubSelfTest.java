@@ -284,7 +284,7 @@ public final class HubSelfTest {
         along(at, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -49);
         step("the tables", () -> heard.contains("killclaude.opening.tables.1"), 20, () -> shot("opening_tables"));
         along(at, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
-        step("the gate", () -> heard.contains("killclaude.opening.gate.1"), 20, () -> shot("opening_gate"));
+        step("the gate", () -> heard.contains("killclaude.opening.gate.2"), 20, () -> shot("opening_gate"));
         step("that was it", () -> MyProfile.get(Seen.PART).walked(), 40, () -> {});
         server("into a run", player -> {
             long hosts = java.util.stream.StreamSupport.stream(player.serverLevel().getAllEntities().spliterator(), false).filter(e -> e instanceof ClaudeEntity c && c.role().equals("host")).count();

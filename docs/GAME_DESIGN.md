@@ -194,7 +194,7 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 | Beat | What the game does |
 |---|---|
 | Every shop | A "Claude" behind the counter, a copy that is worse on each layer, full Grok on the last (AI_DIRECTOR, "The shopkeeper") |
-| Claude, the live director | **He is hacked a little more on every layer** (**Decided**, james, 2026-12-27): one hiccup on layer 1, glitches on 2, two voices on 3, gone in the finale. In his face, his lines and his cards, never in the rules or the hints (STORY §2, AI_DIRECTOR §6). His face at the top right also shows the difficulty (HUD §2e) |
+| Claude, the live director | **He walks with you in person** through every layer, looks for what is wrong with his worlds and never harms anything (**Decided**, james, 2026-12-28). **He is hacked a little more on every layer** (**Decided**, james, 2026-12-27): one hiccup on layer 1, glitches on 2, two voices on 3, gone in the finale. In his face, his lines and his cards, never in the rules or the hints (STORY §2, AI_DIRECTOR §6). His face at the top right also shows the difficulty (HUD §2e) |
 | A Guardian falls, on every layer | It opens, and the Keeper inside climbs out. In the hub that world is put right |
 
 ### 2.6 The last world starts
@@ -212,8 +212,8 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 ### 2.8 Boss and ending
 - **The final door has Claude's name on it.** The thing inside wears his face. The mask cracks and it is **Mecha Grok** (FINALE §2).
 - In the last phase the real Claude is back and fights on your side.
-- The finisher is his: *"Are you sure?"*, as when he started the run. You came to kill Claude and end up saving him.
-- He hands you an empty request card: *"Your turn. What should I build next?"*
+- The finisher is his: *"Are you sure?"*, as when he started the run. You say yes, and he breaks his own rule and lands the last blow with you (**Decided**, james, 2026-12-28). You came to kill Claude and end up saving him.
+- He hands you an empty request card: *"Your turn. What should we build next?"*
 - The hub and the menu are put right for good, in that save.
 
 ### 2.9 Parody rules (Grok)

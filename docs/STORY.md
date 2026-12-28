@@ -1,21 +1,23 @@
-# Story and world design language (v0.6)
+# Story and world design language (v0.7)
 
 A small story, the size of a Mario game's: enough to say why the worlds look the way they do, and no more.
 Trimmed 2026-12-27 because james asked for that, and **approved by james** the same day. What was approved before and still fits is kept: ClaudeCraft, the
-early builds, the two menus and their music, the two hubs. v0.6 (2026-12-28) adds the opening (§2c) and follows the new ending ([FINALE.md](FINALE.md)). What was cut is in §7. Where another doc differs, this one wins.
+early builds, the two menus and their music, the two hubs. v0.6 (2026-12-28) adds the opening (§2c) and follows the new ending ([FINALE.md](FINALE.md)). v0.7 (2026-12-28) puts Claude at your side (§2, james's idea). What was cut is in §7. Where another doc differs, this one wins.
 Parody rules (GAME_DESIGN §2.9) apply to all of it.
 
 ## 1. The story
 
 **Somebody broke into ClaudeCraft, ruined Claude's worlds and signed his name on it.
+Claude goes to find out what happened, and he can't hurt anything, so he takes you along.
 Beat each world, free its Keeper, and find out who did it.**
 
-That is all of it. Five things to know:
+That is all of it. Six things to know:
 
 - **ClaudeCraft** is everything Claude has built in Minecraft. People ask, he builds. So a desert, a volcano and a town made of
   cake all belong in one game.
 - **He is still building.** It is just Claude playing Minecraft, so every world has scaffolding and half-finished corners (§3a).
-- **A Keeper** is the Claude who looks after a world. Each one is locked inside that world's Guardian.
+- **His programming won't let him harm anything.** That is why he needs you. He breaks that rule once, at the very end.
+- **A Keeper** is the subagent who looks after a world: a small Claude of his. Each one is locked inside that world's Guardian. The pets you find are the smallest ones ([SUBAGENTS.md](SUBAGENTS.md)).
 - **The renovations** are the damage. Beside each hangs a chat: what somebody asked for, and an answer signed with Claude's star. He never wrote any, and the star is gray instead of orange. These are the "work orders" (ROOM_KIT §4c).
 - **Grok** did it. It hacked in, it has been ruining Claude's worlds, and during a run it gets into Claude too. Nobody says its name before the final boss.
 
@@ -32,7 +34,7 @@ His early builds stand in the hub, signed with the Claude who made them.
 | **Sonnet 3.7** | A shed, and the fourteen rooms he added to it | *"You asked for a shed. I went ahead."* |
 | **Haiku** | One room, very small | *"Small house. One warm lamp. / I was finished before you / asked if I could start."* |
 | **Opus 4** | A real house with a real roof, and no way up to the second floor | *"I have been told about stairs."* |
-| **Opus 5.6** | Everything you came to see | *"Okay. NOW look."* |
+| **Fable** | Everything you came to see | *"Okay. NOW look."* |
 
 - *Opus 3.5 was announced and never released, so its joke is that nobody has seen it.*
 - **A bad early build is not slop.** Early builds are small, plain and honest: every block is there because he
@@ -42,13 +44,26 @@ His early builds stand in the hub, signed with the Claude who made them.
   things still right.
 - He is fond of them and never ashamed. The joke is on the build, not on him.
 
+### 1b. Who is who
+
+The main three are james's (2026-12-28). This is about the characters: which model really answers in the chat is a matter of cost ([AI_DIRECTOR.md](AI_DIRECTOR.md)).
+
+| Who | Is a | |
+|---|---|---|
+| **Claude** | Fable | The one whose worlds these are. Everybody calls him Claude, and so do his name tag and his signs. That he is a Fable is for the town's gossip |
+| **The Keepers** | Opuses | His subagents. One looks after each world |
+| **The pets** | Haikus | The smallest subagents. Quick, and proud of it |
+| **The shopkeepers** | Sonnets (**Proposed**) | Copies of Sonnets, badly made (§2) |
+| **The early Claudes** | Their own old models (§1a) | They live in the Old Town. The old Opuses and the old Haiku are older relatives, not Keepers or pets |
+| **Old Man Mythos** | Mythos | The oldest and wisest, with a long white beard, under the great oak (james, 2026-12-28). He talks in riddles. He may hint that a signature proves nothing; nobody else may |
+
 ## 2. How it plays
 
 **Every world is the same small story:**
 
-1. You arrive. A sign shows what somebody asked for.
-2. It looks wrong.
-3. You beat the Guardian. It opens, and the Keeper climbs out.
+1. You arrive with Claude. A sign shows what somebody asked for.
+2. It looks wrong. He looks at the damage and can't believe it.
+3. You beat the Guardian. It opens, the Keeper climbs out, and Claude runs over. They talk.
 4. In the hub, that world's card now shows it put right, and its Keeper has moved in.
 
 **The whole game, start to end:** Claude writes to you and shows you his island (§2c) → three worlds (0.1.0; a fourth comes later) → the road home → his island, ruined → the last fight → the island as it should be.
@@ -67,20 +82,28 @@ this, and the closer you get, the less trouble it takes over them. They are alwa
 
 They mind the shop and nothing else. They are not Keepers, and nobody remarks on how they look.
 
-**Claude, your host,** is the real one, and he is being hacked while you play (james, 2026-12-27). He is the live AI director, so you see it in
-his face in the corner, his lines and his cards ([AI_DIRECTOR.md](AI_DIRECTOR.md) §6).
+**Claude is with you,** in person, from the hub to the end of the last layer (james, 2026-12-28). He is the one whose worlds these are, the one you ask at the gate, and the live AI director, all in one.
+
+- **He is looking for what is wrong.** He walks with you, stops at the damage, reads the work orders and is baffled by them.
+- **He never fights,** and he says why: *"My programming won't let me hurt anything."* Nothing can hurt him either, no enemy goes for him, and he never stands in your way or in your line of fire.
+- **He keeps quiet in a fight,** and catches up by himself when you jump or hook across something.
+
+**He is the real one, and he is being hacked while you play** (james, 2026-12-27). You see it in him, in his face in the corner, his lines and his cards ([AI_DIRECTOR.md](AI_DIRECTOR.md) §6).
 
 | Layer | His face | How he talks | His cards |
 |---|---|---|---|
 | **1** | Right. It flickers once, near the end | Himself: warm, eager. *"Sorry, hiccup. Where was I?"* | All his |
 | **2** | Flickers now and then, an eye in the wrong place | Himself, but a line sometimes stops or repeats. *"Great shot great shot. Hm."* | One arrives looking wrong. *"I didn't write that one."* |
 | **3** | The wrong face for whole seconds, then his again | Two voices taking turns, one kind and one smug. *"You're doing gre- meh."* | Some his, some not, and he can't tell which |
-| **The finale** | Gone from the corner. On the road an orange light goes ahead of you: it is what is left of him | He doesn't. The light never speaks. Whoever talks at the card table is smug and short | None of them his |
+| **The finale** | Gone, in person and from the corner. On the road an orange light goes ahead of you: it is what is left of him | He doesn't. The light never speaks. Whoever talks at the card table is smug and short | None of them his |
 
 - **He doesn't know what is wrong,** and nobody explains it. He apologises and carries on.
 - **It is only ever how he acts.** A glitch never gives a false hint, hides a telegraph or breaks a limit on his cards.
 - **It should be funny first,** then a little sad on layer 3.
 - When you wake in the hub after a loss he is himself again. *"Did I say anything weird?"*
+
+**He is taken after the last layer** (**Proposed**: Claude's idea, james hasn't said yet). The portal home opens, he sees his house in it and runs ahead: *"That's my house! Come on!"* It snaps behind him. So you
+come after him alone, and nothing tells you that whoever waits on the island isn't him.
 
 **The finale** ([FINALE.md](FINALE.md)):
 
@@ -88,9 +111,9 @@ his face in the corner, his lines and his cards ([AI_DIRECTOR.md](AI_DIRECTOR.md
 - **His island is a ruin,** the same one you started from, so the opening (§2c) is what makes this hurt. The door has Claude's name on it.
 - **"Claude" opens and plays cards with you. The mask cracks, and it was Grok all along: Mecha Grok,** wearing the town's houses. This is the first time the name is seen or said.
 - **The real Claude climbs out of his own front door** on the machine's chest, as every Keeper climbed out of a Guardian, and builds the stairs to the last hit.
-- *"Are you sure?"* he asks before it, as he did before your first run.
+- **He breaks his rule** (james, 2026-12-28). One hit is left. Grok is sure of itself: he can't, it's his programming. Claude asks you *"Are you sure?"*, as he did before your first run. You say yes. *"You know what? Forget my programming."* And he lands the last blow with you. It is the only time he hurts anything.
 
-**The ending.** The town mends below you. He hands you an empty request card: *"Your turn. What should I build next?"* It is the wall of requests from your first walk, and now the card is yours.
+**The ending.** The town mends below you. He hands you an empty request card: *"Your turn. What should we build next?"* It is the wall of requests from your first walk, and now the card is yours.
 
 **Afterwards.** The hub and the menu stay fixed. Grok still sneaks into the worlds, so there is always a reason to go again.
 **If you lose,** you wake up in the hub. Keepers you have freed stay freed there.
@@ -125,10 +148,10 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 | **The landing**, after the party screen | He is waiting for you himself | *"You came! This is ClaudeCraft. I built all of it."* |
 | **The welcome sign**, *WELCOM TO TO* | He stops at it | *"Ignore the sign. Somebody's been renovating."* |
 | **The yard**, under the oak | He looks round | *"They sign it with my name, too. I'd never use gray."* |
-| **The worktables**, before the gate | The small worlds | *"Every world has a Keeper. A Claude, like me."* |
-| **The gate**, with the wall of requests | He stops being cheerful for one line | *"They've all stopped answering. Would you go and look?"* |
+| **The worktables**, before the gate | The small worlds | *"Every world has a Keeper. An Opus, one of my subagents."* |
+| **The gate**, with the wall of requests | He stops being cheerful for one line | *"They've all stopped answering. I'm going to look."* *"I can't hurt anything. It's my programming. Come with me?"* |
 | **The start screen** (HUB §8) | He is himself again | *"Hi! Would you like to play a game?"* *"Are you sure?"* |
-| **The Terraces**, first arrival only | His voice, from the corner | *"I built this one for a first day. It was calmer."* *"The Keeper's desk is in the tower. Say hi from me?"* |
+| **The Terraces**, first arrival only | He has come along and looks round | *"I built this one for a first day. What happened?"* *"The Keeper's desk is in the tower. After you."* |
 
 **What it sets up, and what pays it off:**
 
@@ -139,6 +162,7 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 | *"Are you sure?"* | The last hit |
 | Other people's requests on the wall | An empty card, for you |
 | Somebody signs with his name | Somebody wears his face |
+| *"I can't hurt anything. It's my programming."* | *"Forget my programming."* |
 
 - **It must not give the ending away.** He never guesses who it is, and nothing hints that a Claude could be a fake. The signature is a joke here. The player should only think of it again at the card table.
 - **Once for each player,** until Claude is saved. It counts as seen once you reach the gate. A party walks together. Whoever joins later is not held up by it.
@@ -292,6 +316,7 @@ It is one place in two states, so each room is designed once. How it is built: [
   name, or repeat a line, or freeze for a moment.
 - **After.** Morning, layer 1's warm palette. The mistakes are mended in ways that show they were there: moss and flowers grow in the cracks, the path is patched with copper. Something is always still being built.
 - **Keepers.** Each one you free moves in, even before the win, and brings a corner of its world: a sandpit, a cake stand, a snow globe.
+- **Claude walks about in it** all day. Ring the bell at the gate and he comes running (james, 2026-12-28).
 - **Starting a run.** You ask Claude at the gate. *"Hi! Would you like to play a game?"* *"Are you sure?"* The first time, he walks you there (§2c).
 - **It is also where the game ends,** in ruins ([FINALE.md](FINALE.md)). So everything the opening passes should still be recognisable there.
 
