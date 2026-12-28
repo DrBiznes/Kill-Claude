@@ -225,7 +225,7 @@ Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of t
 | In hand | Round the dot |
 |---|---|
 | Nothing, or anything not named here | Nothing |
-| A gun | Three ticks: left, right, below. **They stand where the outermost bullets go**, so they open while you move and shoot. The dot is a single pixel. Through a scope a fourth tick is on top. While reloading the ticks are faint |
+| **A gun** | **Iron's Arms' own crosshair,** with nothing of ours on it: no dot, hit mark or bar (**Decided**, james, 2026-12-28: "get out of the way") |
 | A blade or a whip | An edge on each side |
 | A wand, spellbook or scroll | Four sparks |
 | Something to throw | Two rungs below, to aim over |
@@ -233,9 +233,9 @@ Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of t
 | The Hookshot | One pixel. Its marks are on its targets, in the same corners: teal takes you there, **gold** brings it to you, a grey one with a number is too far, small diamonds are the other anchors |
 
 - **You hit something:** four strokes flash across it. Ivory, gold for a critical hit, red and larger for a kill.
-- **A thin bar below** fills while a gun reloads, a wand's big spell comes back, or any held thing with a wait of 0.8 seconds or more does.
+- **A thin bar below** fills while a wand's big spell comes back, or any held thing with a wait of 0.8 seconds or more does.
 - **No clay here.** Orange in the world is an enemy's attack (§1.5). That is why the Hookshot's second mark went from orange to gold.
-- It is still Minecraft's own layer (`wrapLayer`), so the view over the shoulder moves it like before ([CAMERA.md](CAMERA.md) §3). Iron's Arms' crosshair is no longer drawn; `combat/gun/client/GunCrosshair` asks it for the spread and the reload.
+- It is still Minecraft's own layer (`wrapLayer`), so the view over the shoulder moves it like before ([CAMERA.md](CAMERA.md) §3).
 - F3 still shows Minecraft's axes.
 - **Art:** `art/gui/crosshair.py`; edit the script, not the PNGs. A resource pack can replace each part under `hud/crosshair`.
 - **Test:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=crosshair scripts/cloud-client.sh` holds each kind of thing and takes pictures.

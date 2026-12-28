@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-/** Client side of the gun integration: tooltip lines. Iron's Arms draws the ammo HUD, client/hud/Crosshair the crosshair. */
+/** Client side of the gun integration: tooltip lines. Iron's Arms draws ammo HUD and crosshair. */
 public final class GunClient {
     private GunClient() {}
 

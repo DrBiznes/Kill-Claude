@@ -44,9 +44,6 @@ def corners(reach, length):
 MINE = SPRITES / "crosshair"
 save(MINE / "dot.png", 5, DOT)
 save(MINE / "point.png", 3, [(0, 0)])
-# A gun's three ticks. The code moves them apart as far as the bullets go.
-save(MINE / "tick_side.png", 5, [(-1, 0), (0, 0), (1, 0)])
-save(MINE / "tick_down.png", 5, [(0, -1), (0, 0), (0, 1)])
 # Two edges for a blade, four sparks for a spell, rungs to aim over for what is thrown, four corners for Tool Use.
 save(MINE / "blade.png", 17, [(s * x, y) for s in (1, -1) for x, y in ((5, 3), (6, 2), (6, 1), (6, 0), (6, -1), (6, -2), (5, -3))])
 save(MINE / "spell.png", 17, around([(4, 4), (5, 5)]))

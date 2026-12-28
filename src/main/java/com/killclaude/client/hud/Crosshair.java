@@ -2,7 +2,6 @@ package com.killclaude.client.hud;
 
 import com.killclaude.KcIds;
 import com.killclaude.combat.gun.ArtificeBridge;
-import com.killclaude.combat.gun.client.GunCrosshair;
 import com.killclaude.combat.melee.MeleeItem;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellModule;
@@ -27,14 +26,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 
 /**
- * Our crosshair (HUD_AND_UI §2l), in place of Minecraft's and Iron's Arms': a dot, and round it a frame that says what is in your hand.
+ * Our crosshair (HUD_AND_UI §2l), in place of Minecraft's: a dot, and round it a frame that says what is in your hand.
+ * A gun keeps the one Iron's Arms draws for it, with nothing of ours on it.
  * It stays Minecraft's own layer, so whatever moves or hides that one goes for ours too (camera/client/ShoulderAim).
  */
 final class Crosshair {
     private Crosshair() {}
 
     private enum Frame {
-        NONE(null), GUN(null), BLADE("blade"), SPELL("spell"), THROW("throw"), TOOL("tool"), HOOK(null);
+        NONE(null), BLADE("blade"), SPELL("spell"), THROW("throw"), TOOL("tool"), HOOK(null);
 
         final ResourceLocation sprite;
 
@@ -44,10 +44,7 @@ final class Crosshair {
     }
 
     private static final ResourceLocation DOT = id("dot"), POINT = id("point"), HIT = id("hit");
-    private static final ResourceLocation TICK_SIDE = id("tick_side"), TICK_DOWN = id("tick_down");
-    private static final int DOT_SIZE = 5, POINT_SIZE = 3, TICK_SIZE = 5, FRAME_SIZE = 17, THROW_SIZE = 21;
-    /** From the middle to the middle of a gun's tick when every bullet goes straight, and the farthest it goes. */
-    private static final float TICK_NEAR = 5, TICK_FAR = 40;
+    private static final int DOT_SIZE = 5, POINT_SIZE = 3, FRAME_SIZE = 17, THROW_SIZE = 21;
     /** A new frame opens out of the dot. */
     private static final float OPEN_MS = 110;
     private static final float HIT_MS = 160, KILL_MS = 300;
@@ -105,8 +102,9 @@ final class Crosshair {
         return (g, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) return;
-            // F3 shows the axes there.
-            if (mc.getDebugOverlay().showDebugScreen() && !mc.player.isReducedDebugInfo() && !mc.options.reducedDebugInfo().get()) vanilla.render(g, delta);
+            // F3 shows the axes there. Iron's Arms draws a gun's inside Minecraft's.
+            boolean axes = mc.getDebugOverlay().showDebugScreen() && !mc.player.isReducedDebugInfo() && !mc.options.reducedDebugInfo().get();
+            if (axes || !mc.player.isSpectator() && ArtificeBridge.isGun(mc.player.getMainHandItem())) vanilla.render(g, delta);
             else if (!mc.player.isSpectator()) render(g, mc.player, delta);
             else if (mc.hitResult instanceof EntityHitResult) drawAlone(g);
         };
@@ -132,7 +130,6 @@ final class Crosshair {
 
         RenderSystem.enableBlend();
         switch (frame) {
-            case GUN -> gun(g, player, held, partial, open);
             // The Hookshot's marks are on its targets (items/client/HookReticle).
             case HOOK -> sprite(g, POINT, 0, 0, POINT_SIZE, 1, Ui.IVORY, 1);
             case TOOL -> tool(g, open);
@@ -149,25 +146,12 @@ final class Crosshair {
     }
 
     private static Frame frameOf(ItemStack held) {
-        if (ArtificeBridge.isGun(held)) return Frame.GUN;
         Item item = held.getItem();
         if (item instanceof MeleeItem || item instanceof KitWeaponItem || item instanceof WhipItem) return Frame.BLADE;
         if (item instanceof SpellItems.WandItem || item instanceof SpellItems.SpellbookItem || item instanceof SpellItems.ScrollItem) return Frame.SPELL;
         if (item instanceof GrenadeItem) return Frame.THROW;
         if (item instanceof ToolUseItem) return Frame.TOOL;
         return item instanceof HookshotItem ? Frame.HOOK : Frame.NONE;
-    }
-
-    /** The ticks stand where the outermost bullets go. Through a scope there is a fourth, on top. */
-    private static void gun(GuiGraphics g, LocalPlayer player, ItemStack held, float partial, float open) {
-        float away = Math.min(TICK_FAR, TICK_NEAR + GunCrosshair.spread(g.guiHeight(), partial)) * (0.5f + 0.5f * open);
-        // Nothing to shoot with yet.
-        float alpha = open * (GunCrosshair.reloading(held, partial) >= 0 ? 0.45f : 1);
-        sprite(g, POINT, 0, 0, POINT_SIZE, 1, Ui.IVORY, 1);
-        sprite(g, TICK_SIDE, -away, 0, TICK_SIZE, 1, Ui.IVORY, alpha);
-        sprite(g, TICK_SIDE, away, 0, TICK_SIZE, 1, Ui.IVORY, alpha);
-        sprite(g, TICK_DOWN, 0, away, TICK_SIZE, 1, Ui.IVORY, alpha);
-        if (ArtificeBridge.isScoping(player)) sprite(g, TICK_DOWN, 0, -away, TICK_SIZE, 1, Ui.IVORY, alpha);
     }
 
     /** Faint with nothing in reach, teal on what it can take, and closed round what it holds. */
@@ -186,7 +170,6 @@ final class Crosshair {
 
     /** How far whatever is in the hand has come back, 0 to 1, or -1 when there is nothing to wait for. */
     private static float ready(ItemStack held, float partial) {
-        if (frame == Frame.GUN) return GunCrosshair.reloading(held, partial);
         SpellItems.Recharge recharge = held.get(SpellModule.RECHARGE.get());
         if (recharge != null) {
             long ticks = SpellItems.left(held, SpellItems.clientTime.getAsLong());

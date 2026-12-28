@@ -47,7 +47,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The bridge to Iron's Arms 'n Artifice (TECH §1 thin-wrapper rule). Only this class, {@link OwnGuns}
- * and {@link OwnModifiers} import it, and on the client {@code GunGlowLayer} and {@code GunCrosshair}. Iron's Arms is a port branch on 1.21.1; when its API moves,
+ * and {@link OwnModifiers} import it, and on the client {@code GunGlowLayer}. Iron's Arms is a port branch on 1.21.1; when its API moves,
  * those files are what change.
  *
  * <ul>
