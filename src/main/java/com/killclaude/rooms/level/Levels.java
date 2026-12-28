@@ -44,8 +44,6 @@ public final class Levels {
         // The hub's new land (docs/HUB.md).
         ALL.put("homestead", () -> Homestead.build(false));
         ALL.put("homestead_before", () -> Homestead.build(true));
-        ALL.put("rink", com.killclaude.rooms.content.branches.rink.Rink::build);
-        ALL.put("cold_storage", com.killclaude.rooms.content.cold_storage.ColdStorage::build);
     }
 
     public static List<String> ids() {
