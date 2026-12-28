@@ -65,7 +65,7 @@ public record ShopPlan(Theme theme, @Nullable String aside, @Nullable UUID aside
     public static ShopPlan bySeed(Site site, long seed) {
         long mixed = HashCommon.mix(seed ^ site.id.hashCode() ^ 0x5409L);
         Theme theme = Theme.values()[(int) Math.floorMod(mixed, (long) Theme.values().length)];
-        List<Site.Goods> goods = site.goods.stream().filter(g -> g.meal() == null).toList();
+        List<Site.Goods> goods = site.goods.stream().filter(g -> Site.Trade.of(g) == Site.Trade.SHOP).toList();
         String aside = goods.isEmpty() ? null : goods.get((int) Math.floorMod(mixed >> 20, (long) goods.size())).id();
         return new ShopPlan(theme, aside, null, List.of());
     }

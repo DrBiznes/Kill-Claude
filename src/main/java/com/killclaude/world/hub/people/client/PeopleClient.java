@@ -21,12 +21,18 @@ public final class PeopleClient {
         Renderer(EntityRendererProvider.Context ctx) {
             super(ctx);
             addLayer(new Beard(this));
+            addLayer(new Hats(this));
         }
 
         @Override
         public ResourceLocation getTextureLocation(ResidentEntity entity) {
             // Nobody has seen Opus 3.5, so there is no picture of him either.
             return HubClient.skin(entity.isInvisible() ? "host" : entity.skin());
+        }
+
+        @Override
+        protected double hat(ResidentEntity entity) {
+            return Hats.height(entity);
         }
 
         @Override

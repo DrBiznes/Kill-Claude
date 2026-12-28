@@ -243,6 +243,15 @@ MODELS = {
     # A cracked core on the shin.
     "segfault": [box(-1.6, -1.6, -0.6, 1.6, 1.6, 0, "k"), box(-1.2, -1.2, -0.85, 1.2, 1.2, -0.6, "s")]
         + pixels(["..R.", ".rR.", ".Rr.", "..r.", ".r..", ".r.."], 0.55, -1, -0.8, y=-0.2),
+    # A seedling in a pot, on the shoulder.
+    "pretraining": [box(-1.1, 0, -1.1, 1.1, 1.8, 1.1, "a"), box(-1.4, 1.8, -1.4, 1.4, 2.4, 1.4, "A"), box(-0.2, 2.4, -0.2, 0.2, 4, 0.2, "e"),
+        box(0.2, 3.6, -0.5, 1.8, 4, 0.5, "l"), box(-1.8, 3.2, -0.5, -0.2, 3.6, 0.5, "L")],
+    # A toy bucket on the hip, heaped.
+    "overfitting": [box(-1.2, -1.6, -2.4, 1.2, 0.8, 0, "c"), box(-1.5, 0.8, -2.7, 1.5, 1.3, 0.3, "n"), box(-1, 1.3, -2.2, 1, 2.1, -0.2, "y"), box(-0.5, 2.1, -1.7, 0.5, 2.7, -0.7, "Y")],
+    # A dumbbell across the small of the back. Out behind is +z.
+    "frozen_weights": [box(-2.6, -0.3, 0.7, 2.6, 0.3, 1.3, "g"), box(-3.4, -1.3, 0, -1.8, 1.3, 2, "C"), box(1.8, -1.3, 0, 3.4, 1.3, 2, "C")],
+    # A jar of coins on the hip.
+    "token_limit": [box(-1.1, -1.6, -2.2, 1.1, 0.6, 0, "y"), box(-1.2, 0.6, -2.3, 1.2, 0.8, 0.1, "r"), box(-1.1, 0.8, -2.2, 1.1, 1.4, 0, "C"), box(-0.8, 1.4, -1.9, 0.8, 2, -0.3, "b")],
     # Three bolts that wait behind the back.
     "orphan_process": [box(x - w, y - h, z - w, x + w, y + h, z + w, m) for x, y, z in ((-6.5, 1, 0), (6.5, 1, 0), (0, -5, 1.5)) for w, h, m in ((0.4, 1.7, "t"), (0.65, 0.8, "Y"))],
 }

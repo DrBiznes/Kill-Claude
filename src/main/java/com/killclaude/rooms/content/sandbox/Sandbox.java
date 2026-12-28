@@ -60,6 +60,7 @@ public final class Sandbox {
             plot("entry", Kind.ENTRY, 0, BEACH, 134, 9, Direction.NORTH, 0, 61, 124),
             plot("combat_shrine", Kind.SHRINE, 38, BEACH, 118, 11, Direction.WEST, 26, 61, 118),
             plot("canteen", Kind.SHOP, -20, BEACH, 108, 5, Direction.EAST, -14, 61, 108),
+            plot("by_the_bucket", Kind.SHOP, 18, BEACH, 102, 6, Direction.WEST, 11, 61, 102),
             plot("spade", Kind.LANDMARK, -52, BEACH, 100, 6, Direction.EAST, -45, 61, 104),
             plot("tall_spot", Kind.BRANCH, -92, BEACH + 6, -56, 24, Direction.EAST, -66, 67, -52),
             plot("wide_spot", Kind.BRANCH, 82, BEACH + 4, -50, 30, Direction.WEST, 50, 65, -46),
@@ -113,6 +114,7 @@ public final class Sandbox {
         Finds.build(site, land);
         if (!bare) Works.build(site, s);
         plants(s, land);
+        if (!bare) Ninepins.build(site, s);
         settle(s);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);

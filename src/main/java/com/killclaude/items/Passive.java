@@ -63,6 +63,11 @@ public enum Passive {
     BACKPORT("backport", Tier.COMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING)),
     HOT_RELOAD("hot_reload", Tier.UNCOMMON, false, Stacking.upTo(4), BuildTag.of(BuildTag.HEALING, BuildTag.GUN, BuildTag.WAND)),
     ROLLBACK("rollback", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEALING, BuildTag.TANKY)),
+    // Each is the special of one world's own shop and comes from nowhere else (docs/LOCALS.md §4): Specials
+    PRETRAINING("pretraining", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.RAPID)),
+    OVERFITTING("overfitting", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.RAPID)),
+    FROZEN_WEIGHTS("frozen_weights", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.HEAVY)),
+    TOKEN_LIMIT("token_limit", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.CHANCE)),
     // Accessories
     CHECKSUM_RING("checksum_ring", Tier.COMMON, true, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
     RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, true, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
@@ -100,6 +105,14 @@ public enum Passive {
             case BOUNCE_BUFFER -> Move.WALL_KICK;
             case SKIP_CONNECTION -> Move.LEAP;
             default -> null;
+        };
+    }
+
+    /** Sold in one world's own shop and found nowhere else: not in chests, trades or crates. */
+    public boolean shopOnly() {
+        return switch (this) {
+            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT -> true;
+            default -> false;
         };
     }
 
@@ -157,6 +170,8 @@ public enum Passive {
             case FAILOVER_NECKLACE -> {
                 if (n == 0) Defences.shield(player, 0);
             }
+            // They look at the rest of the build, so Specials works them out again all the time.
+            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT -> Specials.apply(player, this, n);
             default -> {}
         }
     }

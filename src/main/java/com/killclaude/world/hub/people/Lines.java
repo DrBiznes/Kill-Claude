@@ -5,8 +5,9 @@ import java.util.List;
 import net.minecraft.locale.Language;
 
 /**
- * Where the lines of the hub's people are: {@code killclaude.people.<who>.<any|before|after>.<event>.<n>} in
- * src/main/lang/en_us/hub_people.json, n from 1, as many as there are. To add a line, add the key.
+ * Where the lines of the hub's people are: {@code killclaude.people.<who>.<any|before|freed|after>.<event>.<n>} in
+ * src/main/lang/en_us/hub_people.json, n from 1, as many as there are. To add a line, add the key. {@code freed} is for a
+ * player who has freed a Keeper and not won yet, and {@code first.greet} is said once in a player's life.
  */
 public final class Lines {
     private Lines() {}
@@ -20,6 +21,16 @@ public final class Lines {
         List<String> out = count(BASE + who + (after ? ".after." : ".before.") + event + ".");
         out.addAll(count(BASE + who + ".any." + event + "."));
         return out;
+    }
+
+    /** What there is to say about a freed Keeper while the rest is still to do. */
+    static List<String> freed(String who, String event) {
+        return count(BASE + who + ".freed." + event + ".");
+    }
+
+    /** How they introduce themselves. */
+    public static List<String> first(String who) {
+        return count(BASE + who + ".first.greet.");
     }
 
     /** The lines of a short scene, in order. */

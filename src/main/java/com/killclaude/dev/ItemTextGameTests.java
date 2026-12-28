@@ -136,6 +136,16 @@ public final class ItemTextGameTests {
         item(w, "skip_connection.desc", Move.Tuning.LEAP_DAMAGE);
         item(w, "skip_connection.more", Move.Tuning.LEAP_COOLDOWN / 20.0);
         item(w, "skip_connection.stack", Move.Tuning.LEAP_DAMAGE);
+        item(w, "pretraining.desc", PRETRAINING_DAMAGE * 100);
+        item(w, "pretraining.stack", PRETRAINING_DAMAGE * 100);
+        item(w, "overfitting.desc", OVERFITTING_DAMAGE * 100);
+        item(w, "overfitting.more", OVERFITTING_MOST);
+        item(w, "overfitting.stack", OVERFITTING_DAMAGE * 100);
+        item(w, "frozen_weights.desc", FROZEN_DAMAGE * 100);
+        item(w, "frozen_weights.stack", FROZEN_DAMAGE * 100);
+        item(w, "token_limit.desc", LIMIT_CRIT * 100, LIMIT_TOKENS);
+        item(w, "token_limit.more", LIMIT_MOST * 100);
+        item(w, "token_limit.stack", LIMIT_CRIT * 100, LIMIT_MOST * 100);
         item(w, "checksum_ring.desc", CHECKSUM_REDUCTION * 100);
         copies(w, Passive.CHECKSUM_RING, CHECKSUM_REDUCTION * 100);
         item(w, "rate_limit_bracelet.desc", RATE_LIMIT_DAMAGE / 2, RATE_LIMIT_WINDOW / 20.0, RATE_LIMIT_CUT * 100);

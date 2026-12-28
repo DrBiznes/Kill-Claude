@@ -66,6 +66,7 @@ reports your building. Build in your own file with one call from `Terraces.build
 | `reroll_shrine` | 38, 36 | 56 | 4 | west | 33, 57, 32 | Reroll Shrine, in view of the old cherry on the shore |
 | `shop` | 56, 12 | 56 | 8 | west | 46, 57, 11 | The shop |
 | `canteen` | -9, 69 | 46 | 5 | south | -8, 47, 77 | The food stand |
+| `garden_shed` | -25, 65 | 46 | 6 | south | -25, 47, 72 | The locals' shop ([../../LOCALS.md](../../LOCALS.md)) |
 | `big_chest` | 40, -24 | 56 | 4 | west | 35, 57, -22 | The free chest that opens on the first wool (`site.bigChest`), in view of the monument |
 | `gust_west` | -52, -14 | 56 | 2 | east | -48, 57, -14 | Chairlift ([SITES.md](SITES.md)) up to the observatory, about (-62, 91, -85) |
 | `gust_east` | 54, -36 | 56 | 2 | west | 50, 58, -34 | Chairlift up to the station, at (56, 83, -81) |

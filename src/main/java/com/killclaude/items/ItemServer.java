@@ -114,6 +114,7 @@ public final class ItemServer {
         if (!player.isSpectator()) Hotfix.takeIn(player);
         HotfixPassives.tick(player, s);
         PassiveTriggers.tick(player, s);
+        Specials.tick(player, s);
         if (!player.isSpectator()) Tokens.collectNear(player);
         ToolServer.tick(player);
     }
