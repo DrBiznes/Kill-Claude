@@ -158,6 +158,21 @@ zone, swallows vanilla attack/use, and sends press/release edges (`ArsenalInputP
 taken when the item has a secondary, so an offhand shield still raises under a wand without one.
 The server re-reads the held item on every input and ticks held items. Everything is decided there.
 
+## 3a. How a melee or thrown weapon looks (2026-12-28)
+
+**Decided** (james): they are 3D like the wands and guns, and still low resolution, 16x, the way Wynncraft does it. The rest is **Claude's call**, awaiting playtest.
+
+- **One pixel is one sixteenth of a block,** never finer. The colours are drawn pixel by pixel, no noise and no gradients.
+- **A weapon is a few pixel drawings with thickness.** `art/items/melee_kit.py` cuts a drawing into boxes, and each letter has a colour and a thickness. Edges are thin (0.6), blades 1.4 to 2, fittings 2.6 to 3.4. The steps between them make it 3D.
+- **The same materials on every one:** black steel, an edge of teal light that glows in the dark, brass where parts meet, brown leather where the hand goes, one spot of clay. Cream is for Force Push's rim and Reply All's front arrow. New colours go in the kit, so that the next weapon can have them.
+- **The shape says which weapon it is,** in the slot too: a broad clipped blade, a ring with four swept teeth, a plate with two arrows, the reply-all icon on a pole.
+- **Size:** 15 to 45 pixels long. In your own hand it stays in the right third of the screen.
+
+**To make a new one:** a function in `art/items/melee_models.py` with its drawings and its poses, then `python art/items/melee_models.py <name>`, which writes the finished model and texture (64 x 64).
+Handles stand upright and the edge faces north (-z). Keep two drawings from sharing a plane, or they flicker: move one by 0.03.
+Then add its id to `dev/HeldScript` and run `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=held scripts/cloud-client.sh`. In a minute and a half it takes pictures of every weapon beside a wand and a gun: in your hand, from outside, swung, in the slots, on the ground.
+A thrown weapon flies as the same model, in its `fixed` pose. While it is out, `chakram_thrown` stays in the slot and the hand.
+
 ## 4. Thrown weapons and grenades
 
 **Chakram** (Chakram set; Uncommon as loot). Reworked 2026-11-30 after the first playtest (§9).
@@ -189,7 +204,7 @@ pick): **trick-shot ricochet**.
 - **Feel:** the client flies its own copy of the disc between server updates (no 20 Hz stepping).
   Full-bright, banked into its course, spinning fast. A teal trail that brightens and sparks with
   each bounce. A rising-pitch slice on each enemy cut in one throw. Crit and spark bursts on banked
-  hits. A ping that rises with each bounce. Placeholder art: `textures/item/chakram.png`
+  hits. A ping that rises with each bounce. The model is drawn in `art/items/melee_models.py` (§3a)
   (+ `chakram_thrown.png`), painted by script until Blockbench.
 - **DPS (balanced against the other starting weapons, user call):** a plain throw at one enemy is
   2 × 9 per ~30-tick cycle ≈ 12 DPS. Perfect catches cut the cycle to ~20 ticks ≈ 18 DPS. Bank shots
@@ -231,7 +246,7 @@ Player things stay teal. Grenade telegraphs (fuse ring) are teal too, never whit
 
 ## 4a. Force Push (2026-12-27, awaiting playtest)
 
-A Rare melee weapon, a ram with a broad plate. Code `combat/shove`, numbers in `ShoveTuning`, model from `art/items/force_push_model.py`.
+A Rare melee weapon, a ram with a broad plate. Code `combat/shove`, numbers in `ShoveTuning`, model from `art/items/melee_models.py` (§3a).
 
 - **LMB,** held to repeat every 14 ticks: shoves everything within 4.2 blocks and 120° for 6 damage. **Light** enemies (`KcEnemy.isLaunchable`) are thrown where you aim.
   Into a wall: 22 more. Into another enemy: 16 to both, and that one flies on if it is light, up to three times.
@@ -245,7 +260,7 @@ A Rare melee weapon, a ram with a broad plate. Code `combat/shove`, numbers in `
 ## 4b. Reply All (2026-12-28, Claude's call, awaiting playtest)
 
 The Legendary melee weapon: a glaive with the two arrowheads of a reply-all button for a blade. **The rule it changes: enemy shots are your ammunition.** Every other weapon wants you out of the line of fire, this one wants you in it.
-Code `combat/reply`, numbers in `ReplyTuning`, stand-in model from `art/items/reply_all_model.py`.
+Code `combat/reply`, numbers in `ReplyTuning`, model from `art/items/melee_models.py` (§3a).
 
 - **LMB,** held to repeat every 10 ticks: 3.8 blocks, 150°, 18 damage. That is 36 a second, a little under the Blade, when nobody shoots at you.
 - **Every enemy shot the swing meets** is gone. The first five go back: 14 damage to whoever fired, and a copy for 7 to each of the four others nearest, within 24 blocks. A sender who is dead or unknown is replaced by the nearest enemy.
@@ -256,10 +271,7 @@ Code `combat/reply`, numbers in `ReplyTuning`, stand-in model from `art/items/re
 - **The danger in it:** you have to stand in front of what shoots. What charges at you, and beams, still hurt.
 - **For the director:** strongest against crowds that shoot (Spinners, Broadcasters, Uploaders), plain against those that don't (Tokens, Scrapers, Digger). Mix both, never only one.
 
-**Brief for the model** (an item, so a script may write the finished files, as for the golden things): about 2.2 blocks long, held at the middle, arrows forward (−Z).
-Two arrowheads one behind the other, both pointing forward like the icon, the front one off-white and the back one gold, each with a thin teal edge that glows. The icon's curved tail runs from the back arrow down the pole as a ribbon of brass.
-Dark pole, leather grip, gold bands, an envelope's wax seal in orange where the head meets the pole. It must read as the icon from the side at slot size, and its flat side faces the swing.
-Files: `models/item/reply_all.json`, `textures/item/reply_all.png`; the first and third person poses of the stand-in may be kept.
+**The model:** the reply-all icon on a pole of about 2.4 blocks, held at the leather in the middle. The front arrow is cream and the back one gold, both edged in teal light. The gold one's tail winds round the pole, and a clay seal holds the head. Its flat side faces the swing.
 
 ## 5. Spells
 

@@ -1834,7 +1834,7 @@
 						"0.25": {
 							"vector": [
 								0,
-								-1.6,
+								-1.55,
 								0
 							],
 							"easing": "easeInQuad"
@@ -1842,7 +1842,7 @@
 						"0.3": {
 							"vector": [
 								0,
-								-1.6,
+								-1.55,
 								0
 							],
 							"easing": "easeOutQuad"
@@ -1850,7 +1850,7 @@
 						"0.4": {
 							"vector": [
 								0,
-								-1.6,
+								-1.55,
 								0
 							],
 							"easing": "easeInOutSine"

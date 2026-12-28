@@ -1,4 +1,4 @@
-"""Turns pixel drawings into 3D item models: the look of every melee and thrown weapon (docs/m1b/arsenal.md §2a).
+"""Turns pixel drawings into 3D item models: the look of every melee and thrown weapon (docs/m1b/arsenal.md §3a).
 
 A weapon is one or more drawings, one letter to a pixel and one pixel to a sixteenth of a block, so the texture is
 exactly Minecraft's own density. A letter says the colour and how thick the weapon is there. The kit cuts each
@@ -53,7 +53,7 @@ class Weapon:
                 if c in ". ":
                     continue
                 self.img.putpixel((ox + x, oy + y), COLOURS[c] + (255,))
-                cell[x, y] = (thick.get(c, thick["*"]), c in glows)
+                cell[x, y] = (thick[c] if c in thick else thick["*"], c in glows)
         left = set(cell)
         while left:
             x0, y0 = min(left, key=lambda p: (p[1], p[0]))
@@ -126,12 +126,15 @@ class Weapon:
             e["neoforge_data"] = {"block_light": 15, "sky_light": 15}
         self.elements.append(e)
 
-    def write(self, display):
+    def write(self, display, overrides=None, light="side"):
+        """light: how it is lit in a slot; "front" for a weapon that shows one flat side there."""
         (ASSETS / f"textures/item/{self.name}.png").parent.mkdir(parents=True, exist_ok=True)
         self.img.save(ASSETS / f"textures/item/{self.name}.png")
         tex = f"killclaude:item/{self.name}"
         for e in self.elements:
             assert all(-16 <= n <= 32 for n in e["from"] + e["to"]), (self.name, e["from"], e["to"])
-        model = {"credit": "art/items/melee_models.py", "gui_light": "side", "textures": {"all": tex, "particle": tex}, "elements": self.elements, "display": display}
+        model = {"credit": "art/items/melee_models.py", "gui_light": light, "textures": {"all": tex, "particle": tex}, "elements": self.elements, "display": display}
+        if overrides:
+            model["overrides"] = overrides
         (ASSETS / f"models/item/{self.name}.json").write_text(json.dumps(model, separators=(",", ":")) + "\n")
         print(self.name, len(self.elements), "boxes")
