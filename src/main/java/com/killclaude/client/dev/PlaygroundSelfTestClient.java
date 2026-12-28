@@ -37,6 +37,7 @@ public final class PlaygroundSelfTestClient {
         if (keys.isEmpty() && walking.isEmpty()) return;
         // Pressed once and let go, as a click is.
         if (keys.contains("k") && !walking.contains("k")) net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+        if (keys.contains("1") && !walking.contains("1")) net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
         walking = keys;
         mc.options.keyUp.setDown(keys.contains("w"));
         mc.options.keyLeft.setDown(keys.contains("a"));
@@ -106,7 +107,9 @@ public final class PlaygroundSelfTestClient {
             walk(mc, PlaygroundSelfTest.walk);
             CameraType camera = PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT
                     : PlaygroundSelfTest.backCamera ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON;
-            if (mc.options.getCameraType() != camera) mc.options.setCameraType(camera);
+            // A driven machine sets the camera itself.
+            boolean driving = com.killclaude.ending.drive.GuardianRideEntity.isDriving(mc.player);
+            if (!driving && mc.options.getCameraType() != camera) mc.options.setCameraType(camera);
             if (shots >= MAX_SHOTS || ++ticks % (PlaygroundSelfTest.closeUp ? 4 : EVERY_TICKS) != 0) return;
             String name = String.format(Locale.ROOT, "kc_selftest_%03d.png", shots++);
             Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> {});
