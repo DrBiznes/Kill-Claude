@@ -10,7 +10,7 @@ something, updates it in the same pull request.
 | | What | james plays |
 |---|---|---|
 | 1 | **Running, first pieces in the trunk:** physics (board PHYSICS TOYS), the hub's places, mail tubes and people. The Firework Shed, the first set of generated combat rooms, is "pretty fun" (james), so it goes into real runs and a second set follows | The playground: new layouts, things to throw, the tubes. The Tutorial again |
-| 2 | **Running:** weapons and items (in the trunk: Force Push, Attention Head, Backprop, defence, luck, bleeding, the bands and the Legendaries of COMBAT §3c, unlocks for all of them; next: james plays them in 0.1.0), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
+| 2 | **Running:** weapons and items (in the trunk: Reply All, Attention Head, Backprop, defence, luck, bleeding, the bands and the Legendaries of COMBAT §3c, unlocks for all of them; weapon versions and the weapon shrine; next: james plays them), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
 | 2b | **Built, from playtest four and five:** the new Greenhouse, The Tutorial without tools, item kinds and ammo slots, the Hotfix, difficulty levels, seven kinds of chest, playtest stats, the game in the new hub, no armour. **Still coming:** movement as items, the two Hookshot branches | New to james in playtest six |
 | 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
@@ -21,12 +21,15 @@ something, updates it in the same pull request.
 |---|---|
 | The Sandbox: land, briefs 9 to 12, its enemies and songs, the way in from The Terraces now that a run can cross layers, the two Hookshot branches (PR 92) | Layer 1 revisions (7), the second combat set (The Sand Works), new items |
 | Small fixes from playtests, now the class screen and the maps | The hub's remaining people, errands and clothes for the pets |
-| Cold Storage and The Cache brought up to the first two layers, taken over from Gemini | The rest of the sound work, splitting the robot that plays runs |
+| Cold Storage and The Cache brought up to the first two layers, taken over from Gemini | Splitting the robot that plays runs |
 
 **First in line when there is usage again** (james, playtest six):
 
 1. **The chests once more:** built: their lighting, larger, a shaft of light, an unlock moment, other spots each run and more with luck. The new models in Minecraft's own style are built too, with a tank for the medical one (CHESTS §5).
 2. **Less floating text:** built, waits for a playtest (ROOM_KIT §4c).
+
+**The second sound pass is in [PR 183](https://github.com/DrBiznes/Kill-Claude/pull/183), merged:** music for all layers, bosses and the ending, waterfalls, streams and each world's air, and enemy voices ([SOUND.md](SOUND.md) §3a, §4a). It waits for james to listen on the playground boards MUSIC and WATER AND AIR (§5).
+Next in line: old direct sound calls moved to names of ours (S4), then the director's moments (S5).
 
 **The Sandbox is cut to what a playable run needs.** Left out for now, to be added later: nothing reported yet.
 
@@ -43,7 +46,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 **What james said in each playtest, what was done and what is open: [PLAYTESTS.md](PLAYTESTS.md).** Read it before you rework something they have played.
 
-**Leave weapon damage alone** (**Decided**): some weapons are too strong against today's few weak enemies, but nothing is tuned until there are more enemies, more layers and a multiplayer test, or james says so while balancing in the playground (§3).
+**Leave weapon damage alone** (**Decided**; weapon versions, COMBAT §2.2a, are the one exception, james, 2026-12-28): some weapons are too strong against today's few weak enemies, but nothing is tuned until there are more enemies, more layers and a multiplayer test, or james says so while balancing in the playground (§3).
 
 ## 2. Now: finish what is open
 
@@ -155,7 +158,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 |---|---|
 | **Second buildings on The Terraces:** The Clock Tower and The Playhouse? **Second final boss:** The Welcome Party? (**Proposed**, ROOMS §3b, BOSSES §1a) | Yes to all three |
 | **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
-| **Which songs play where?** Pick them on the playground's MUSIC board (SOUND §3), once PR 93 is in the build | Our first choice plays, and The Sandbox borrows The Terraces' songs |
+| **Which songs play where, and does the water and air sound right?** Listen on the playground boards MUSIC and WATER AND AIR (SOUND §3a, §4a), once PR 183 is in the build | Our first choice plays |
 | **Is the sand yacht fun?** Ride it on the board SAND YACHT. The Sandbox's dunes are shaped round it | The dunes wait |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 

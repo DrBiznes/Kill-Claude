@@ -11,6 +11,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -79,14 +81,16 @@ public class AnglerEntity extends BossEntity {
         return current == Attack.LOOK && (getEnemyState() == EnemyState.TELEGRAPH || getEnemyState() == EnemyState.ATTACK);
     }
 
-    /** Called by SonarBells when any bell in the basin hall is rung. */
-    public void onBellRung(Vec3 bellWorldPos) {
+    /** A bell near enough was rung. @return whether it got it in the eye */
+    public boolean onBellRung() {
         if (shutterOpen()) {
             forceDown();
-        } else if (level() instanceof ServerLevel sl) {
-            // With the shutter down, the bell simply reveals where it is.
-            sl.sendParticles(ParticleTypes.GLOW, getX(), getY(0.7), getZ(), 18, 1.0, 0.8, 1.0, 0.04);
+            return true;
         }
+        // With the shutter down, the bell only shows where it is.
+        if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.GLOW, getX(), getY(0.7), getZ(), 18, 1.0, 0.8, 1.0, 0.04);
+        addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, false, false));
+        return false;
     }
 
     @Override

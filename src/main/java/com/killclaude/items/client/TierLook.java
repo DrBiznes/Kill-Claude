@@ -1,10 +1,13 @@
 package com.killclaude.items.client;
 
+import com.killclaude.combat.loot.WeaponVersions;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -25,7 +28,10 @@ public final class TierLook {
         modBus.addListener((RegisterItemDecorationsEvent event) -> BuiltInRegistries.ITEM.forEach(item -> event.register(item, TierLook::frame)));
         NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> {
             Tier tier = ItemTiers.of(event.getItemStack());
-            if (tier != null && !event.getToolTip().isEmpty()) event.getToolTip().add(1, tier.label());
+            if (tier == null || event.getToolTip().isEmpty()) return;
+            event.getToolTip().add(1, tier.label());
+            int version = WeaponVersions.of(event.getItemStack());
+            if (version > 1) event.getToolTip().add(2, Component.translatable("killclaude.weapon.version.damage", version, Math.round((WeaponVersions.power(version) - 1) * 100)).withStyle(ChatFormatting.GRAY));
         });
         // After the HUD's own colours for every tooltip.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (RenderTooltipEvent.Color event) -> {

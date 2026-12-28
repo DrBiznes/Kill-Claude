@@ -190,7 +190,7 @@ final class ColdPlaces {
         site.mountainShrine("mountain", cx, feet, cz, p.faces());
     }
 
-    /** Reroll shrine at {@code reroll_shrine} (-26, 60, 60) on a snow apron on the ice. */
+    /** The weapon shrine at {@code reroll_shrine} (-26, 60, 60) on a snow apron on the ice. */
     private static void rerollShrine(Site site, Sculpt s) {
         Plot p = ColdStorage.plot("reroll_shrine");
         int cx = p.x(), cy = p.y(), cz = p.z();
@@ -198,9 +198,7 @@ final class ColdPlaces {
 
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.2, cy, cy), Frost.SNOW);
         s.clear(cx - 3, feet, cz - 3, cx + 3, feet + 5, cz + 3);
-        s.set(cx, feet, cz, Blocks.SMOOTH_QUARTZ);
-        s.set(cx, feet + 1, cz, Halls.shrine());
-        site.shrine = new BlockPos(cx, feet + 1, cz);
+        Halls.weaponShrine(site, s, cx, feet, cz, p.faces(), Blocks.SMOOTH_QUARTZ);
         Frost.lamp(s, cx - 2, feet, cz - 2);
         Frost.lamp(s, cx - 2, feet, cz + 2);
         s.sign(cx + 2, feet, cz + 2, Direction.EAST, "killclaude.sign.shrine", 3);

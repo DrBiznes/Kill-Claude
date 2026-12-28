@@ -7,6 +7,9 @@ import com.killclaude.ending.EndingModule;
 import com.killclaude.ending.GrokVoice;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.sound.Conductor;
+import com.killclaude.sound.MusicPayload.Focus;
+import com.killclaude.sound.Tracks;
 import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.hub.Hub;
 import java.util.ArrayList;
@@ -40,6 +43,9 @@ public final class LastFight implements Encounter {
     private static final int BORED = 200, AFTER_CLAUDE = 90;
     private static final float[] SHARE = {0.3f, 0.45f, 0.24f, 0.01f};
 
+    /** By part. When he asks whether you are sure, there is nothing left to hear. */
+    private static final List<String> SONGS = List.of(Tracks.LAST_TABLE, Tracks.LAST_MECHA, Tracks.LAST_TOWER, "");
+
     /** The one that is going on, for the chat and for robots. */
     private static @Nullable LastFight now;
 
@@ -51,7 +57,7 @@ public final class LastFight implements Encounter {
     private final List<Entity> stage = new ArrayList<>();
     private final Set<UUID> minions = new HashSet<>();
     private final List<Act> acts;
-    private int act, killed;
+    private int act, killed, heard = -1;
     private final GrokVoice voice;
     /** While he pretends to be Claude he can only beep like him, and it isn't quite right: how many ticks of that are left. */
     private int beeps;
@@ -226,6 +232,10 @@ public final class LastFight implements Encounter {
         this.feather.tick(this.live.level.getServer());
         List<ServerPlayer> standing = List.copyOf(fighters);
         if (standing.isEmpty()) return false;
+        if (this.heard != this.act) {
+            this.heard = this.act;
+            Conductor.cue(this.live.run, SONGS.get(this.act), Focus.FIGHT);
+        }
         chatter();
         if (!this.acts.get(this.act).tick(standing)) return false;
         if (this.act == this.acts.size() - 1) return true;

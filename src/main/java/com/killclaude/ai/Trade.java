@@ -2,6 +2,7 @@ package com.killclaude.ai;
 
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.combat.loot.WeaponVersions;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
@@ -43,7 +44,7 @@ record Trade(List<String> give, String get) {
 
     private static @Nullable ItemStack make(String id) {
         for (Passive passive : Passive.values()) if (passive.id.equals(id)) return new ItemStack(ItemModule.item(passive));
-        return WeaponLoot.all().stream().filter(e -> e.id().equals(id)).findFirst().map(e -> e.stack().get()).orElse(null);
+        return WeaponLoot.all().stream().filter(e -> e.id().equals(id)).findFirst().map(e -> WeaponVersions.found(e.stack().get())).orElse(null);
     }
 
     private static Component name(String id) {

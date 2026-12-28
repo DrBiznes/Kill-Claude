@@ -6,6 +6,7 @@ import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.LootTuning;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.combat.loot.WeaponVersions;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
@@ -55,7 +56,7 @@ public final class LootRolls {
 
     /** What sort of thing an entry is. A recipe asks for kinds, so a chest never gives three scrolls. */
     public enum Kind {
-        /** Guns, melee, wands, books, the Chakram, summons: something you fight with. */
+        /** Guns, melee, wands, books, summons: something you fight with. */
         WEAPON,
         /** Passive items. */
         ITEM,
@@ -238,7 +239,7 @@ public final class LootRolls {
             used.add(picked.id());
             ItemStack stack;
             try {
-                stack = picked.make().apply(player, random);
+                stack = WeaponVersions.found(picked.make().apply(player, random));
             } catch (RuntimeException e) {
                 KillClaude.LOGGER.error("Loot entry {} failed", picked.id(), e);
                 stack = ItemStack.EMPTY;
@@ -298,7 +299,6 @@ public final class LootRolls {
     public static void registerFallbacks() {
         for (GunBuilds.GunBuild build : GunBuilds.pool()) fallback("gun/" + build.id(), Kind.WEAPON, 1.0, () -> GunBuilds.create(build));
         fallback("blade", Kind.WEAPON, 1.0, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(com.killclaude.KcIds.BLADE)));
-        fallback("chakram", Kind.WEAPON, 1.0, () -> new ItemStack(ThrownModule.CHAKRAM.get()));
         fallback("ember_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.EMBER_WAND.get()));
         fallback("frost_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.FROST_WAND.get()));
         fallback("book_garbage", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));

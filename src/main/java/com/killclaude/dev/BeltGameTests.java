@@ -7,7 +7,6 @@ import com.killclaude.combat.belt.BeltTuning;
 import com.killclaude.combat.belt.Belts;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.spell.SpellModule;
-import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.dev.ItemGameTests.Stage;
@@ -60,14 +59,6 @@ public final class BeltGameTests {
         turns(helper, new BlockPos(-20, 110, -10), 8, s -> {
             s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SpellModule.SPARK_WAND.get()));
             SpellModule.SPARK_WAND.get().press(s.player, s.player.getMainHandItem(), false);
-        });
-    }
-
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
-    public static void aChakramHitsTheSwitch(GameTestHelper helper) {
-        turns(helper, new BlockPos(-20, 126, -10), 8, s -> {
-            s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ThrownModule.CHAKRAM.get()));
-            ThrownModule.CHAKRAM.get().press(s.player, s.player.getMainHandItem(), false);
         });
     }
 

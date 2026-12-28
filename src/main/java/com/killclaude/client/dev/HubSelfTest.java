@@ -90,7 +90,7 @@ public final class HubSelfTest {
     private static final int TIMEOUT = 20 * 240;
     private static final double EYE = 1.62;
     /** Who is counted. Others come and go with the places they belong to. */
-    private static final Set<String> RESIDENTS = Set.of("host", "gardener", "baker", "librarian", "stargazer", "blade", "revolver", "wand", "chakram");
+    private static final Set<String> RESIDENTS = Set.of("host", "gardener", "baker", "librarian", "stargazer", "blade", "revolver", "wand");
 
     private record Step(String name, BooleanSupplier until, int settle, Runnable then) {}
 
@@ -456,19 +456,19 @@ public final class HubSelfTest {
         });
         step("there", () -> inWorld() && mc.player.position().distanceTo(at.world(at.row())) < 3, 60, () -> check(MyProfile.get(Unlocked.PART).equals(Unlocked.NONE), "something is unlocked"));
         for (Site.Camera camera : site.cameras) if (camera.name().startsWith("storage_")) picture("cam_" + camera.name(), site, camera.eye(), camera.look());
-        hanging("force_push", "unlock_hidden");
+        hanging("cherry_pick", "unlock_hidden");
         hanging("long_context", "unlock_gun");
         hanging("headroom", "unlock_starter");
-        server("a golden chest", player -> {
+        server("golden chests", player -> {
             Deed.AIR_KILLS.done(player.getUUID(), 11);
-            Deed.GOLDEN_CHESTS.done(player.getUUID(), 1);
+            Deed.GOLDEN_CHESTS.done(player.getUUID(), 3);
         });
         step("told", HubSelfTest::inWorld, 25, () -> {
-            check(MyProfile.get(Unlocked.PART).has("force_push") && !MyProfile.get(Unlocked.PART).has("tail_call"), "earned " + MyProfile.get(Unlocked.PART));
+            check(MyProfile.get(Unlocked.PART).has("cherry_pick") && !MyProfile.get(Unlocked.PART).has("tail_call"), "earned " + MyProfile.get(Unlocked.PART));
             shot("unlock_toast");
         });
         hanging("tail_call", "unlock_half");
-        hanging("force_push", "unlock_earned");
+        hanging("cherry_pick", "unlock_earned");
         server("everything", player -> Profiles.change(player, Unlocked.PART, old -> old.and(Unlocks.all().keySet())));
         for (Site.Camera camera : site.cameras) if (camera.name().startsWith("storage_") && !camera.name().endsWith("t")) picture("all_" + camera.name(), site, camera.eye(), camera.look());
     }

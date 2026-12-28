@@ -5,7 +5,6 @@ import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.reply.ReplyModule;
-import com.killclaude.combat.shove.ShoveModule;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownModule;
@@ -74,8 +73,6 @@ public final class WeaponLoot {
         for (GunBuild build : GunBuilds.pool()) out.add(new Entry(build.id(), Kind.GUN, build.tier(), with(Kind.GUN, build.tags()), () -> GunBuilds.create(build)));
 
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(KitRegistry.BLADE.get()));
-        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(ThrownModule.CHAKRAM.get()));
-        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY), () -> new ItemStack(ShoveModule.FORCE_PUSH.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(ReplyModule.REPLY_ALL.get()));
 
         add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.SPARK_WAND.get()));
@@ -182,13 +179,7 @@ public final class WeaponLoot {
     }
 
     private static Entry pick(@Nullable Player player, Tier rolled, RandomSource random, Set<Kind> kinds) {
-        Set<String> carried = new HashSet<>();
-        if (player != null) {
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                ItemStack stack = player.getInventory().getItem(i);
-                if (!stack.isEmpty()) carried.add(idOf(stack));
-            }
-        }
+        Set<String> carried = carriedIds(player);
         boolean books = player == null || carried(player) > LootTuning.FEW_WEAPONS;
         Kind sort = favourite(player);
         boolean mine = sort != null && lean == null && random.nextDouble() < LootTuning.KIT_WEAPON;
@@ -205,6 +196,16 @@ public final class WeaponLoot {
         }
         // Someone who owns everything: repeats are fine.
         return java.util.Objects.requireNonNull(draw(random, e -> kinds.contains(e.kind())), "no weapon loot of kinds " + kinds);
+    }
+
+    private static Set<String> carriedIds(@Nullable Player player) {
+        Set<String> carried = new HashSet<>();
+        if (player == null) return carried;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (!stack.isEmpty()) carried.add(idOf(stack));
+        }
+        return carried;
     }
 
     /** The sort of weapon this player began with, or null if they never picked one. */
@@ -259,30 +260,34 @@ public final class WeaponLoot {
         return build != null ? build : BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
     }
 
-    // --- Reroll Shrine --------------------------------------------------------------------------------
+    // --- Weapon shrine --------------------------------------------------------------------------------
 
-    /** The shrine takes any gun that isn't a starting weapon. */
-    public static boolean canReroll(ItemStack gun) {
-        return GunKit.isGun(gun) && !GunKit.isStarter(gun);
+    /** What the shrine takes and gives: anything you can fight with all the time. */
+    public static final Set<Kind> GAMBLED = Set.of(Kind.GUN, Kind.MELEE_THROWN, Kind.WAND, Kind.SUMMON);
+
+    /** The shrine gambles any weapon that isn't a starting one, and no books. */
+    public static boolean canReroll(ItemStack weapon) {
+        return isWeapon(weapon) && !GunKit.isStarter(weapon) && !(weapon.getItem() instanceof SpellItems.SpellbookItem);
     }
 
-    /** A different gun, of the same tier or one higher (COMBAT §2.2a). */
-    public static GunBuild reroll(ItemStack offered, int layer, RandomSource random) {
+    /** A different weapon, of the same tier or one higher (COMBAT §2.2a), and none they carry as long as there is another. */
+    public static Entry reroll(@Nullable Player player, ItemStack offered, int layer, RandomSource random) {
         double[] chances = LootTuning.REROLL_UPGRADE_CHANCE;
         Tier tier = java.util.Objects.requireNonNullElse(ItemTiers.of(offered), Tier.COMMON);
         Tier[] tiers = Tier.values();
         if (tier.ordinal() + 1 < tiers.length && random.nextDouble() < chances[Math.clamp(layer, 1, chances.length) - 1]) {
             tier = tiers[tier.ordinal() + 1];
         }
-        String old = GunBuilds.buildId(offered);
-        List<GunBuild> pool = new ArrayList<>();
-        // The only gun of its tier goes one up instead.
-        for (int t = tier.ordinal(); t < tiers.length && pool.isEmpty(); t++) {
-            for (GunBuild build : GunBuilds.pool()) {
-                if (build.tier() == tiers[t] && !build.id().equals(old) && ItemPool.allows(build.id())) pool.add(build);
-            }
+        String old = idOf(offered);
+        Set<String> carried = carriedIds(player);
+        // The only weapon of its tier goes one up instead.
+        for (int t = tier.ordinal(); t < tiers.length; t++) {
+            Tier at = tiers[t];
+            Predicate<Entry> fits = e -> e.tier() == at && GAMBLED.contains(e.kind()) && !e.id().equals(old);
+            Entry entry = draw(random, fits.and(e -> !carried.contains(e.id())));
+            if (entry == null) entry = draw(random, fits);
+            if (entry != null) return entry;
         }
-        if (pool.isEmpty()) pool.addAll(GunBuilds.pool());
-        return pool.get(random.nextInt(pool.size()));
+        return java.util.Objects.requireNonNull(draw(random, e -> GAMBLED.contains(e.kind()) && !e.id().equals(old)), "nothing to gamble for");
     }
 }

@@ -225,7 +225,7 @@ In code: `ItemServer` counts, `items/worn/Worn` sends the counts to everyone nea
 | `ToolServer.grant(player, Tool.HOOKSHOT)` | Gives the tool and keeps it given |
 | `RunItems.reset(player)` | Clears used containers, Tokens, granted tools and running heals. Call at run start and end; leaving a combat zone does it too. The inventory itself is the stash's job |
 | `Tokens.balance` / `add` / `spend(player, amount)` | The purse. `spend` returns false and takes nothing if they can't afford it |
-| `RerollShrine.setWallet(Tokens::spend)` | Set by `ItemModule`, so the shrine costs Tokens everywhere, the playground included |
+| `WeaponShrine.setWallet(Tokens::spend)` | Set by `ItemModule`, so the shrine costs Tokens everywhere, the playground included |
 | `LootRolls` | Everything above is registered in `ItemLoot`: kinds `ITEM`, `HEALING`, `HEART` |
 
 The Hookshot's pull runs on the player's own client, like our other movement; the server decides

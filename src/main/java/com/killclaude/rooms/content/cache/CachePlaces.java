@@ -214,16 +214,14 @@ final class CachePlaces {
         site.mountainShrine("mountain", px, f, pz, p.faces());
     }
 
-    /** Reroll shrine in the grotto at (74, 26, -112), facing west toward the grotto stairs. */
+    /** The weapon shrine in the grotto at (74, 26, -112), facing west toward the grotto stairs. */
     private static void rerollShrine(Site site, Sculpt s) {
         Plot p = Cache.plot("reroll_shrine");
         int px = p.x(), g = p.y(), f = g + 1, pz = p.z();
         for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
             if (Math.hypot(dx, dz) <= 2.4) s.set(px + dx, g, pz + dz, Blocks.SMOOTH_SANDSTONE);
         }
-        s.set(px, f, pz, Blocks.WAXED_CUT_COPPER);
-        s.set(px, f + 1, pz, Halls.shrine());
-        site.shrine = new BlockPos(px, f + 1, pz);
+        Halls.weaponShrine(site, s, px, f, pz, p.faces(), Blocks.WAXED_CUT_COPPER);
         s.sign(px - 2, f, pz + 2, Direction.WEST, "killclaude.sign.shrine", 3);
     }
 

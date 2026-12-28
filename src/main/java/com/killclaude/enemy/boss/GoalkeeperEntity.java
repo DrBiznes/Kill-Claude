@@ -7,6 +7,7 @@ import com.killclaude.combat.ProjectileColor;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.FloorMarks;
+import com.killclaude.sound.KcSounds;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -337,6 +338,11 @@ public class GoalkeeperEntity extends BossEntity implements FloorMarks {
         lockTelegraph(yaw, len, arena().goalCentre().y);
         enter(EnemyState.TELEGRAPH);
         triggerAction("telegraph_" + attack.anim);
+        playEnemySound((switch (attack) {
+            case CLEARANCE -> KcSounds.WARN_LINE;
+            case PAD_SLAM -> KcSounds.WARN_SLAM;
+            case PENALTY -> KcSounds.WARN_THROW;
+        }).value(), 1.5f, 1f);
     }
 
     private void doClearance() {
