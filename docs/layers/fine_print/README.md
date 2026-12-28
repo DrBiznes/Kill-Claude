@@ -442,7 +442,7 @@ Eight from the list, one of its own (ENEMIES §4). The cast's name is `fine_prin
 
 | Its own (**Proposed**) | Tags | Cost | Health | What it does | Your answer |
 |---|---|---|---|---|---|
-| **Outliner** (**built**, on a stand-in) | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A pencil on two thin legs. Runs round you and draws a white line on the floor, a circle of radius 3, closed after 2.5 s. **Closed, what is inside pops up** 5 high, 3. Then it sharpens itself for 2 s | Step over the line before it is closed. **Or stay by the edge and leave last: whoever else is inside goes up,** its friends too. Hit it while it draws and the line is gone |
+| **Outliner** (**built**) | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A pencil on two thin legs. Runs round you and draws a white line on the floor, a circle of radius 3, closed after 2.5 s. **Closed, what is inside pops up** 5 high, 3. Then it sharpens itself for 2 s | Step over the line before it is closed. **Or stay by the edge and leave last: whoever else is inside goes up,** its friends too. Hit it while it draws and the line is gone |
 
 - **As built:** it starts when you are within 7 blocks, and the circle stays where you stood. The whole circle shows faintly from the start, so nobody has to guess its size. A wall holds up the pencil, never the line. Bosses and whatever flies or is bolted down are hurt but not lifted. A hit while it draws costs it 2 s before it tries again. Two in a wave at most.
 - **Tried:** a game test plays all three answers, and a robot stood in a circle in the enemy lab. No person has, and 2.5 s may be generous.
