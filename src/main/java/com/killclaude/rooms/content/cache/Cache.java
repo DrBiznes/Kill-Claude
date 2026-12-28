@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Cache, layer 2 alternate world (docs/layers/cache/README.md): "sunken treasure but I can breathe".
+ * The Cache, one of the two worlds of layer 3 (docs/layers/cache/README.md): "sunken treasure but I can breathe".
  * Settled coordinates and constants shared by terrain, massing, walk, and tests.
  *
  * <p>x is east, z is south, the giant chest sits on the central mound at (0, 0). You arrive on the
@@ -121,7 +121,13 @@ public final class Cache {
             CacheDoors.build(site, s);
             CacheChest.build(site, s);
             CachePlaces.build(site, s, land);
+            CacheLagoon.build(site, s);
+            CacheBell.build(site, s, openRoof);
+            CacheFinds.build(site, s, openRoof);
+            CacheWorks.build(site, s);
+            CacheReef.build(s, land);
             Bottlings.build(site, s);
+            CacheLagoon.still(site, s);
         }
         settle(s);
         Plot entry = plot("entry");
@@ -154,6 +160,15 @@ public final class Cache {
             double edgeFade = Noise.step(64, 76, d) * Noise.step(CAVERN_RADIUS - 4, CAVERN_RADIUS - 18, d);
             return h + (ripple - 0.35) * 1.4 * edgeFade;
         });
+        // Dunes between the paths, and shelves of rock at the foot of the wall. Neither where something stands.
+        land.reshape((x, z, h) -> {
+            double d = Math.hypot(x, z), calm = calm(x, z);
+            if (d < 68 || calm <= 0) return h;
+            double dune = Math.max(0, Noise.fbm(211, x / 30.0, z / 30.0, 2) - 0.52) * 19 * Noise.step(68, 82, d) * Noise.step(126, 112, d);
+            double a = Math.atan2(z, x), high = Noise.fbm(212, Math.cos(a) * 5 + 9, Math.sin(a) * 5 + 9, 2);
+            double shelf = Math.max(0, high - 0.38) * 34 * Noise.step(114, 138, d + (Noise.at(213, x / 9.0, 0, z / 9.0) - 0.5) * 9);
+            return h + Math.max(dune, Math.floor(shelf / 3) * 3) * calm;
+        });
 
         // Central mound (48) and surrounding lagoon ring (38), keeping the south causeway dry.
         land.reshape((x, z, h) -> {
@@ -163,7 +178,8 @@ public final class Cache {
             if (onCauseway && d <= LAGOON_OUT + 7) return causewayHeight(z);
             if (d < LAGOON_IN + 0.8) return Noise.lerp((d - (LAGOON_IN - 0.5)) / 1.3, MOUND, LAGOON_FLOOR);
             if (d <= LAGOON_OUT - 0.5) return LAGOON_FLOOR;
-            if (d <= LAGOON_OUT + 5.5) return Noise.lerp((d - (LAGOON_OUT - 0.5)) / 6.0, LAGOON_FLOOR, SAND);
+            // A rim of rock, so that the tide has an edge, and four beaches to walk out on.
+            if (d <= LAGOON_OUT + 5.5) return Noise.lerp(Math.min(1, (d - (LAGOON_OUT - 0.5)) / (beach(x, z) ? 6.0 : 1.2)), LAGOON_FLOOR, SAND);
             return h;
         });
 
@@ -196,6 +212,18 @@ public final class Cache {
         }
         land.plot(0, 0, 43, MOUND, 2);
         return land.settle();
+    }
+
+    /** Whether the lagoon's bank is a slope here and not a wall of rock. */
+    private static boolean beach(int x, int z) {
+        return Math.abs(Math.abs(x) - Math.abs(z) * 1.4) < 7;
+    }
+
+    /** 0 where the ground has to stay flat for what stands on it, 1 far enough away. */
+    static double calm(int x, int z) {
+        double near = 99;
+        for (int[] p : CachePlaces.kept()) near = Math.min(near, Math.hypot(x - p[0], z - p[1]) - p[2]);
+        return Noise.step(0, 5, near);
     }
 
     /** Gentle dry causeway height rising from SAND (44) at z=60 to MOUND (48) at z=47. */
@@ -271,17 +299,17 @@ public final class Cache {
                 int ceilBot = ceilingY(x, z);
                 int ceilTop = ceilBot + 6;
 
-                if (r >= wallIn && r <= wallOuter) {
-                    int maxY = openRoof ? OPEN_ROOF_Y : ceilTop;
+                int maxY = openRoof ? OPEN_ROOF_Y : ceilTop;
+                if (r >= 118) {
+                    // Hard beds stand out of the wall, soft ones lie back, and a few great piers carry the ceiling.
+                    double pier = pier(x, z), over = 0;
+                    // Round the entry no bed is a ledge: running along one would reach the crow's nest (CacheFinds).
+                    boolean noLedge = z > 0 && Math.abs(x) < 56;
                     for (int y = UNDER; y <= maxY; y++) {
-                        s.set(x, y, z, CachePalette.ROCK);
-                    }
-                } else if (r >= wallIn - 2.5 && r < wallIn) {
-                    // Upper-wall organic ledges above y=84 (clear of all plots and stairs).
-                    int maxY = openRoof ? OPEN_ROOF_Y : ceilBot;
-                    for (int y = 84; y <= maxY; y++) {
-                        double ledge = Noise.at(307, x / 10.0, y / 6.0, z / 10.0);
-                        if (ledge > 0.62) s.set(x, y, z, CachePalette.ROCK);
+                        double foot = Math.max(0, 1 - (y - SAND) / 26.0), head = Math.max(0, 1 - (ceilBot - y) / 34.0);
+                        double out = CachePalette.jut(x, y, z) + pier * (6 + 5 * foot * foot + 9 * head * head);
+                        if (noLedge && y > SAND + 5 && y < ENTRY + 14) out = over = Math.max(over, out);
+                        if (r >= wallIn - out && r <= wallOuter) s.set(x, y, z, CachePalette.ROCK);
                     }
                 }
 
@@ -308,15 +336,37 @@ public final class Cache {
         }
     }
 
+    /** Where the piers stand, in degrees from east to south: between the doors, clear of the stair and the shelf. */
+    private static final double[] PIERS = {60, 120, 187, 212, 238, 288, 305};
+
+    /** 1 in the middle of a pier, 0 beside it. */
+    private static double pier(int x, int z) {
+        double best = 0, a = Math.toDegrees(Math.atan2(z, x));
+        for (double p : PIERS) {
+            double off = Math.abs(((a - p) % 360 + 540) % 360 - 180) * Math.PI / 180 * CAVERN_RADIUS / 11;
+            if (off < 1) best = Math.max(best, Math.sqrt(1 - off * off));
+        }
+        return best;
+    }
+
+    /** Water falling from a spring at {@code top}. Where water flows (not in the run world, StillWaterMixin) a fall without one dries up, and a spring runs into every gap beside it: so it sits in rock. */
+    static void fall(Sculpt s, int x, int bottom, int top, int z) {
+        for (int y = bottom; y < top; y++) s.set(x, y, z, Land.FALLING);
+        s.set(x, top, z, Blocks.WATER);
+        for (int k = 0; k < 4; k++) {
+            int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), nz = z + (k == 2 ? 1 : k == 3 ? -1 : 0);
+            if (!s.v.isFull(nx, top, nz) && !s.v.at(nx, top, nz).is(Blocks.WATER)) s.set(nx, top, nz, CachePalette.ROCK);
+        }
+        if (s.v.isAir(x, top + 1, z)) s.set(x, top + 1, z, CachePalette.ROCK);
+    }
+
     /** Three slender waterfalls dropping from the skylight hole rim onto the mound's back and flanks. */
     private static void waterfalls(Sculpt s) {
         int[][] falls = {{-36, -16}, {0, -39}, {36, -16}};
         for (int[] f : falls) {
             int fx = f[0], fz = f[1];
             int topY = ceilingY(fx, fz);
-            for (int dx = 0; dx <= 1; dx++) {
-                for (int y = MOUND + 1; y <= topY; y++) s.set(fx + dx, y, fz, Land.FALLING);
-            }
+            for (int dx = 0; dx <= 1; dx++) fall(s, fx + dx, MOUND + 1, topY, fz);
             // Small catch basin at mound edge so the fall lands cleanly.
             for (int dx = -1; dx <= 2; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
@@ -481,9 +531,7 @@ public final class Cache {
             int wx = 85;
             s.set(wx, GROTTO - 1, wz, Blocks.SEA_LANTERN);
             s.set(wx, GROTTO, wz, Blocks.WATER);
-            for (int y = GROTTO + 1; y <= GROTTO + 9; y++) {
-                s.set(wx, y, wz, Land.FALLING);
-            }
+            fall(s, wx, GROTTO + 1, GROTTO + 9, wz);
         }
         // Warm ceiling lanterns in the grotto (keep reroll_shrine r=4 clear!).
         int[][] grottoLights = {{66, -112}, {62, -104}, {56, -98}, {64, -88}, {48, -88}, {74, -104}, {81, -118}, {81, -106}};

@@ -3,6 +3,7 @@ package com.killclaude.rooms.content.cold_storage;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.SecretChecks;
 import com.killclaude.rooms.level.Reachable;
 import com.killclaude.rooms.level.Site;
 import java.util.List;
@@ -40,7 +41,9 @@ public final class ColdStorageGameTests {
     /** Six secrets, two for each move, out of reach without it, and with a way out (docs/ROOMS_AND_PUZZLES.md §2d). */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void coldStorageSecretsTakeAMove(GameTestHelper helper) {
-        com.killclaude.dev.SandboxGameTests.secretsTakeAMove(helper, ColdStorage.build(false));
+        List<String> problems = SecretChecks.run(ColdStorage.build());
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+        helper.succeed();
     }
 
     /** Straight from the way in to the lake's floe edge there is never more than one block to step up. */

@@ -44,6 +44,7 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -257,6 +258,7 @@ public final class RunSelfTest {
                     else if (BOSS.endsWith("/castle_king")) castleKing();
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
+                    else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else stargazer();
@@ -278,7 +280,8 @@ public final class RunSelfTest {
             if (SHOW) wools();
             if (PLACES) {
                 try {
-                    places();
+                    if (MAP.equals("cache")) CacheRobot.places();
+                    else places();
                 } catch (RuntimeException e) {
                     problem("the places: " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
@@ -1103,13 +1106,18 @@ public final class RunSelfTest {
         return things.stream().noneMatch(stack -> PackRules.hasRoom(who.getInventory(), stack));
     }
 
-    /** Two blocks from something for sale, on a side with room to stand: a counter has a wall behind it. */
+    /** Two blocks from something for sale, on a side with nothing in between: a counter has a wall behind it and a post at its end. */
     private static BlockPos inFront(LiveSite hub, BlockPos goods) {
         for (net.minecraft.core.Direction side : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.SOUTH)) {
-            BlockPos feet = goods.below().relative(side, 2), at = hub.site.world(feet);
-            if (hub.level.getBlockState(at).getCollisionShape(hub.level, at).isEmpty() && hub.level.getBlockState(at.above()).getCollisionShape(hub.level, at.above()).isEmpty()) return feet;
+            BlockPos next = goods.below().relative(side);
+            if (roomFor(hub, next) && roomFor(hub, next.relative(side))) return next.relative(side);
         }
         throw new Failed("no room to stand in front of what is for sale at " + goods);
+    }
+
+    private static boolean roomFor(LiveSite hub, BlockPos feet) {
+        BlockPos at = hub.site.world(feet);
+        return hub.level.getBlockState(at).getCollisionShape(hub.level, at).isEmpty() && hub.level.getBlockState(at.above()).getCollisionShape(hub.level, at.above()).isEmpty();
     }
 
     /** Buys one of each, and tries to buy it again. */
@@ -1143,8 +1151,8 @@ public final class RunSelfTest {
                 // With a full pack it lies at their feet. A second client on the same machine can be slow to come and get it.
                 BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : noRoom(p, List.of(offer.stack())) || p.getInventory().contains(i -> i.is(offer.stack().getItem()));
                 for (int i = 0; i < 20 && !on(got::getAsBoolean); i++) waitTicks(20);
-                if (!on(got::getAsBoolean)) log("  {} stands at {}, and there lie {}", p.getGameProfile().getName(), on(p::position), on(() -> p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12)).stream().map(e -> e.getItem() + " at " + e.position()).toList()));
-                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName() + (patch ? ", who has " + com.killclaude.items.Hotfix.charges(p) + " charges" : ""));
+                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName() + " at " + on(() -> p.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))) + " from it, and lies at "
+                        + on(() -> run.hub().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12)).stream().map(i -> i.getItem() + " " + i.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))).toList()));
             }
             if (offer.goods().meal() != null) {
                 act(() -> {
@@ -1321,6 +1329,7 @@ public final class RunSelfTest {
         }
         lentNow(wing, true);
         if (wing.equals("load_test")) crate(site);
+        if (wing.equals("thaw")) ThawRobot.puzzles(site, false);
         if (wing.equals("line_of_sight")) {
             BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
             check(on(() -> !site.level.getBlockState(site.site.world(door)).isAir()), "the door is open before anyone took the Hookshot");

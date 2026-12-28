@@ -39,7 +39,7 @@ public final class ColdStorageLayer {
             EnemyEntities.BOILER.id(),
             Blocks.CYAN_WOOL,
             0x3E9DB5,
-            "The lake's pump station. One lever toggles every room between frozen and thawed: ice holds things fast, water floats, sinks and turns wheels. Boss: The Boiler, opened by freezing its feet while it wades in the pool.");
+            "The lake's pump station. One lever in each room freezes or thaws its water. On ice, barrels and weights slide until something stops them; in water the one floats and the other sinks, onto plates. A falling stream turns a shaft that has to be frozen in line. Boss: The Boiler, opened by freezing its feet while it wades in the pool.");
 
     public static final Layer LAYER = new Layer(
             "cold_storage",
