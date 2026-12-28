@@ -102,6 +102,11 @@ public final class Quiet {
         hears.clear();
     }
 
+    /** Nothing plays, and the next song is on its way. */
+    boolean waiting() {
+        return cue == null;
+    }
+
     /** The song somebody put on and that still plays, or null. */
     public @Nullable Track chosen() {
         return cue != null && cue.open() ? cue.track() : null;

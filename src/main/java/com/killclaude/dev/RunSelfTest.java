@@ -36,6 +36,7 @@ import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.StartingSet;
+import com.killclaude.sound.SoundModule;
 import com.killclaude.world.Playground;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -265,6 +266,8 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
                     else if (BOSS.equals("branch/ice_hotel")) HotelRobot.branch(server);
                     else if (BOSS.equals("branch/clock_tower")) ClockRobot.branch(server);
+                    else if (BOSS.equals("branch/pyramid")) PyramidRobot.branch(server);
+                    else if (BOSS.equals("branch/playhouse")) PlayRobot.branch(server);
                     else if (BOSS.equals("branch/wreck")) WreckRobot.branch(server);
                     else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);
                     else if (BOSS.equals("branch/finders_keepers")) FindersRobot.branch(server);
@@ -1360,6 +1363,8 @@ public final class RunSelfTest {
         if (wing.equals("snow_globe")) GlobeRobot.puzzles(run, site, false);
         if (wing.equals("ice_hotel")) HotelRobot.puzzles(run, site, false);
         if (wing.equals("clock_tower")) ClockRobot.puzzles(run, site, false);
+        if (wing.equals("pyramid")) PyramidRobot.puzzles(run, site, false);
+        if (wing.equals("playhouse")) PlayRobot.puzzles(run, site, false);
         if (wing.equals("wreck")) WreckRobot.puzzles(run, site, false);
         if (wing.equals("line_of_sight")) {
             BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
@@ -3687,7 +3692,9 @@ public final class RunSelfTest {
             click(hub, hub.site.monument.get(n));
             return run.woolsPlaced() == n + 1;
         });
-        waitTicks(80);
+        waitTicks(40);
+        check(SoundModule.sounding.get().equals("victory"), "a wool was placed and what plays is \"" + SoundModule.sounding.get() + "\"");
+        waitTicks(40);
     }
 
     private static Run startToLeave(long seed) {

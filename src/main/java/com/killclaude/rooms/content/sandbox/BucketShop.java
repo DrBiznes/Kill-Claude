@@ -183,7 +183,7 @@ public final class BucketShop {
         BlockState hit = event.getLevel().getBlockState(at);
         if (!hit.is(PAINT) && !hit.is(RIM)) return;
         Site site = Levels.at(KcIds.RUN, Vec3.atCenterOf(at));
-        if (site == null || !site.id.equals("sandbox")) return;
+        if (site == null || !com.killclaude.layout.Layer.of(site.id).equals("sandbox")) return;
         Vec3 from = from(Sandbox.plot("bucket")), local = Vec3.atCenterOf(at.subtract(site.origin)).subtract(from);
         double t = local.dot(DIR);
         if (t < -1 || t > 30 || local.length() > 34) return;

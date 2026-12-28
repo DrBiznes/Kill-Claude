@@ -1,0 +1,22 @@
+{
+  "killclaude.wing.pyramid": "The Buried Pyramid",
+  "killclaude.wing.pyramid.sub": "Leave the key where you found it",
+  "killclaude.sign.pyramid_dig.1": "One pyramid, slightly used.",
+  "killclaude.sign.pyramid_dig.2": "Digging it out is half the fun.",
+  "killclaude.sign.pyramid_dig.3": "Spade provided. - Claude",
+  "killclaude.sign.pyramid_bell.1": "Lost track of the keys?",
+  "killclaude.sign.pyramid_bell.2": "Ring, and they all come back.",
+  "killclaude.pyramid.keys": "Keys: %s",
+  "entity.killclaude.sphinx": "The Sphinx",
+  "killclaude.boss.sphinx.sub": "If it fits, it sits",
+  "killclaude.boss.sphinx.enter": "The Sphinx! It's a cat, really. It was always a cat.",
+  "killclaude.boss.sphinx.hint1": "No cat can walk past an open hole in a wall.",
+  "killclaude.boss.sphinx.hint1.plain": "Open a tunnel with a key. Take the key out while it is inside.",
+  "killclaude.boss.sphinx.hint2": "It looks who is waiting at the lock now.",
+  "killclaude.boss.sphinx.hint2.plain": "Stay five blocks away from the lock. Shoot or throw something at it.",
+  "killclaude.boss.sphinx.hint3": "It wants to see light at the other end.",
+  "killclaude.boss.sphinx.hint3.plain": "Open both ends of one tunnel. Shut both while it is in between.",
+  "killclaude.boss.sphinx.round1": "That was its tail! It'll look twice before it goes in again.",
+  "killclaude.boss.sphinx.round2": "Now it only trusts tunnels with two ends. We have three keys.",
+  "killclaude.boss.sphinx.free": "Look at it stretch. You can scratch it behind the ears."
+}

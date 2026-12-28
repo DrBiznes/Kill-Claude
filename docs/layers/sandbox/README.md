@@ -87,7 +87,7 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 | **Pull Request,** hidden | Hookshot, by 27 | You pull drawers out of the walls. They become ledges and bridges, and carry you back in. **Built,** §3 there | The Stacker: pull out what it sits on |
 
 - 9 and 10 may find better ideas, as long as one sentence says what is new. **Taken:** see ROOMS §2c, the Firework Shed's kegs, and this table.
-- **Later, by 18.** Tall spot: **The Windmill,** climbing its turning sails. Wide spot: **The Buried Pyramid,** a small dungeon of locks and keys, dug free. One moves and one thinks, where the first two fight.
+- **The second buildings.** Wide spot: **[The Buried Pyramid](PYRAMID.md),** where a key comes out of its lock again. **Built.** Tall spot: **[The Windmill](WINDMILL.md),** where you turn the wind. Designed, its boss's model is made, and it **waits: james paused new branches** (2026-12-28).
 - **A door** is the same everywhere here: a gate turned out of a bucket, with a flag. The seed decides which branch is behind which door. Its name floats over it, and a shape on the flag says what kind it is (built, [PLACES.md](PLACES.md) §1). A shut one has a plank across. There is room for 10 around each.
 - A combat branch from a themed set can take any door without changing the map.
 

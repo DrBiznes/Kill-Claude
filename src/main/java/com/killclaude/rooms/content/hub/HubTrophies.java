@@ -30,26 +30,35 @@ public final class HubTrophies {
     private static final int F = PLOT.y(), CX = PLOT.x(), CZ = PLOT.z(), EAVE = F + 7;
     private static final double WALL = 5.5;
 
-    /** Every free place on a shelf: the lower ring first, each from the door round to the left. A trophy stands in that block. */
+    /** The places of the lower ring, each from the door round to the left. A trophy stands in that block. */
+    private static final List<BlockPos> LOWER = lower();
+    /** How many of the {@link #SHELVES} are on the lower ring. The others are the upper one's. */
+    public static final int RING = LOWER.size();
+    /** Every free place on a shelf: the lower ring, then the upper one, which goes on over the door. */
     public static final List<BlockPos> SHELVES = shelves();
 
     private static List<BlockPos> shelves() {
+        List<BlockPos> out = new ArrayList<>(LOWER);
+        for (BlockPos p : LOWER) out.add(p.above(3));
+        for (int dz = -2; dz <= 2; dz++) out.add(new BlockPos(CX - 5, F + 5, CZ + dz));
+        return List.copyOf(out);
+    }
+
+    private static List<BlockPos> lower() {
         List<BlockPos> ring = new ArrayList<>();
         for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
             double d = Math.hypot(dx, dz);
             if (d > 4.45 && d <= WALL && !(dx < 0 && Math.abs(dz) < 3)) ring.add(new BlockPos(CX + dx, F + 2, CZ + dz));
         }
         ring.sort(Comparator.comparingDouble(p -> Math.floorMod((long) Math.round(Math.toDegrees(Math.atan2(p.getZ() - CZ, p.getX() - CX)) + 180), 360L)));
-        List<BlockPos> out = new ArrayList<>(ring);
-        for (BlockPos p : ring) out.add(p.above(3));
-        return List.copyOf(out);
+        return List.copyOf(ring);
     }
 
     /** The middle of the floor, at foot height. */
     public static final BlockPos MIDDLE = new BlockPos(CX, F + 1, CZ);
 
     /** The place that is taken: the prize for coming. */
-    public static final int FIRST = SHELVES.size() / 4;
+    public static final int FIRST = RING / 2;
 
     private HubTrophies() {}
 
@@ -81,10 +90,10 @@ public final class HubTrophies {
         hat(s, before);
         Lodge.doorway(s, CX - 6, F, CZ, Direction.WEST, 1, 3);
         // Shelves: a counter below, a board above.
-        for (int i = 0; i < SHELVES.size() / 2; i++) {
+        for (int i = 0; i < SHELVES.size(); i++) {
             BlockPos p = SHELVES.get(i);
-            s.set(p.getX(), F + 1, p.getZ(), i % 4 == 2 ? Mix.of(Blocks.CHISELED_BOOKSHELF) : Mix.of(Blocks.STRIPPED_SPRUCE_WOOD));
-            s.set(p.getX(), F + 4, p.getZ(), slab(Blocks.SPRUCE_SLAB, true));
+            if (i < RING) s.set(p.getX(), F + 1, p.getZ(), i % 4 == 2 ? Mix.of(Blocks.CHISELED_BOOKSHELF) : Mix.of(Blocks.STRIPPED_SPRUCE_WOOD));
+            else s.set(p.getX(), F + 4, p.getZ(), slab(Blocks.SPRUCE_SLAB, true));
         }
         BlockPos first = SHELVES.get(FIRST);
         s.set(first.getX(), first.getY(), first.getZ(), Blocks.POTTED_DEAD_BUSH);

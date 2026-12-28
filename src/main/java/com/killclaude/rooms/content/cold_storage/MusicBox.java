@@ -2,6 +2,7 @@ package com.killclaude.rooms.content.cold_storage;
 
 import static com.killclaude.rooms.level.Site.box;
 
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -67,7 +68,7 @@ public final class MusicBox {
         // The table with the small globe, and its key.
         s.box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1, Blocks.DARK_OAK_PLANKS);
         s.set(cx, feet, cz, Blocks.OCHRE_FROGLIGHT);
-        s.box(cx - 1, feet + 1, cz - 1, cx + 1, feet + 3, cz + 1, Blocks.GLASS);
+        s.box(cx - 1, feet + 1, cz - 1, cx + 1, feet + 3, cz + 1, BuildingBlocks.CLEAR_GLASS.get());
         s.set(cx, feet + 1, cz, Blocks.SNOW_BLOCK);
         s.set(cx, feet + 2, cz, Blocks.SPRUCE_PLANKS);
         s.set(cx, feet + 3, cz, Blocks.SNOW_BLOCK);
