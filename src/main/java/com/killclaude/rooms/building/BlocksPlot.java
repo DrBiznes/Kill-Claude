@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 /** All our building blocks in the playground: a wall in the materials of each world, and behind them what moves. */
 @PlaygroundStation
 public final class BlocksPlot extends BasicStation {
-    private static final int BAY = 17, WALL_Z = 20, SANDBOX_X = BAY + 2;
+    private static final int BAY = 17, WALL_Z = 20, STEP = BAY + 2, SANDBOX_X = STEP, COLD_X = 2 * STEP, CACHE_X = 3 * STEP;
     private static final String OWNER = PlaygroundBuilder.OWNER + "/building_blocks";
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
@@ -42,6 +42,8 @@ public final class BlocksPlot extends BasicStation {
         return List.of(
                 StationButton.action("terraces", "The Terraces", "its colours", player -> stand(player, BAY / 2.0, 7)),
                 StationButton.action("sandbox", "The Sandbox", "its colours", player -> stand(player, SANDBOX_X + BAY / 2.0, 7)),
+                StationButton.action("cold", "Cold Storage", "its colours", player -> stand(player, COLD_X + BAY / 2.0, 7)),
+                StationButton.action("cache", "The Cache", "its colours", player -> stand(player, CACHE_X + BAY / 2.0, 7)),
                 StationButton.action("moving", "What moves", "black + yellow", player -> stand(player, 18, WALL_Z + 3)),
                 StationButton.action("puzzle", "Puzzle tiles", "off, on, done", this::nextMark));
     }
@@ -55,7 +57,7 @@ public final class BlocksPlot extends BasicStation {
     private void nextMark(ServerPlayer player) {
         Plot plot = PlaygroundBuilder.plot(this);
         if (plot == null) return;
-        for (int x0 : new int[] {0, SANDBOX_X}) {
+        for (int x0 : new int[] {0, SANDBOX_X, COLD_X, CACHE_X}) {
             for (BlockPos pos : BlockPos.betweenClosed(plot.at(x0 + 6, 1, WALL_Z), plot.at(x0 + 8, 3, WALL_Z))) {
                 BlockState state = player.serverLevel().getBlockState(pos);
                 if (state.hasProperty(PuzzleTile.MARK)) player.serverLevel().setBlock(pos, state.cycle(PuzzleTile.MARK), Block.UPDATE_CLIENTS);
@@ -66,12 +68,12 @@ public final class BlocksPlot extends BasicStation {
 
     @Override
     public Vec3i ground() {
-        return new Vec3i(SANDBOX_X + BAY, 12, 36);
+        return new Vec3i(CACHE_X + BAY, 12, 36);
     }
 
     @Override
     public int version() {
-        return 1;
+        return 3;
     }
 
     @Override
@@ -82,6 +84,15 @@ public final class BlocksPlot extends BasicStation {
                 Blocks.CALCITE, Blocks.SMOOTH_SANDSTONE, Blocks.BIRCH_PLANKS, Blocks.TERRACOTTA, Blocks.MOSS_BLOCK, Blocks.STRIPPED_BIRCH_LOG, Blocks.BRICKS, Blocks.STRIPPED_SPRUCE_WOOD);
         bay(s, SANDBOX_X, BuildingBlocks.SANDBOX, BuildingBlocks.PANEL_SAND.get(), Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE, Blocks.CUT_SANDSTONE,
                 Blocks.SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.ACACIA_PLANKS, Blocks.TERRACOTTA, Blocks.RED_SANDSTONE, Blocks.STRIPPED_ACACIA_LOG, Blocks.ORANGE_TERRACOTTA, Blocks.SAND);
+        bay(s, COLD_X, BuildingBlocks.COLD_STORAGE, BuildingBlocks.PANEL_SLATE.get(), BuildingBlocks.CLAPBOARD_WHITE.get(), Blocks.SPRUCE_PLANKS, Blocks.STONE_BRICKS,
+                BuildingBlocks.CLAPBOARD_WHITE.get(), BuildingBlocks.CLAPBOARD_RED.get(), BuildingBlocks.CLAPBOARD_OCHRE.get(), BuildingBlocks.CLAPBOARD_SLATE.get(), BuildingBlocks.CLAPBOARD_GRAY.get(), Blocks.BRICKS, BuildingBlocks.SHINGLES.block().get(), BuildingBlocks.SHINGLES_SNOWY.block().get());
+        // A bit of roof, bare on one side.
+        for (int i = 0; i < 4; i++) for (int x = 0; x < 10; x++) {
+            var roof = x < 5 ? BuildingBlocks.SHINGLES : BuildingBlocks.SHINGLES_SNOWY;
+            s.set(COLD_X + 4 + x, 7 + i, WALL_Z + i, Sculpt.stairs(roof.stairs().get(), Direction.SOUTH, false));
+        }
+        bay(s, CACHE_X, BuildingBlocks.CACHE, BuildingBlocks.SEA_GLASS.get(), BuildingBlocks.HULL_PLATE.get(), Blocks.DARK_OAK_PLANKS, Blocks.WAXED_CUT_COPPER,
+                BuildingBlocks.PANEL_BRASS.get(), BuildingBlocks.PANEL_VERDIGRIS.get(), Blocks.DARK_PRISMARINE, Blocks.PRISMARINE, Blocks.DARK_OAK_LOG, Blocks.TUFF, Blocks.SAND, Blocks.GOLD_BLOCK);
         s.connect();
         volume.forEachSection((key, states) -> {
             BlockPos corner = plot.origin().offset(SectionPos.of(key).origin());

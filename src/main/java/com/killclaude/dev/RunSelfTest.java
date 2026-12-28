@@ -3819,7 +3819,8 @@ public final class RunSelfTest {
         picture(name);
     }
 
-    private static void picture(String name) {
+    /** The same at once, of something that won't wait. */
+    static void picture(String name) {
         RoomShots.pendingShot = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "runs", name + ".png");
         int start = ticks;
         while (RoomShots.pendingShot != null && ticks - start < 400) nap();

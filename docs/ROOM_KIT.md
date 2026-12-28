@@ -93,8 +93,11 @@ All in `rooms/building/BuildingBlocks`. See them in the playground: **BLOCKS**, 
 |---|---|---|
 | **Hazard stripe,** black and yellow diagonals | `HAZARD_STRIPE`, `HAZARD_STRIPE_SLAB`, `HAZARD_STRIP` | **It means "this part moves".** Lift edges, sliding walls, the rim of a floor that drops |
 | **Edge strip** | `EDGE_STRIP_LIGHT`, `EDGE_STRIP_DARK` | The border of a platform or a path, in place of a row of slabs |
-| **Panel** with a frame | `PANEL_LIGHT`, `PANEL_DARK`, `PANEL_SAND` | Neighbours of one kind join into one large panel. Machine walls, puzzle boards |
-| **Trim with a pattern** | `TERRACES` (flowers), `SANDBOX` (battlements), each a band and a corner block | Door frames, the foot and top of pillars, a border let into a floor |
+| **Panel** with a frame | `PANEL_LIGHT`, `PANEL_DARK`, `PANEL_SAND`, `PANEL_SLATE` (Cold Storage), `PANEL_BRASS` and `PANEL_VERDIGRIS` with rivets (The Cache) | Neighbours of one kind join into one large panel. Machine walls, puzzle boards |
+| **Trim with a pattern** | `TERRACES` (flowers), `SANDBOX` (battlements), `COLD_STORAGE` (compass stars), `CACHE` (waves), each a band and a corner block | Door frames, the foot and top of pillars, a border let into a floor |
+| **Clapboard** | `CLAPBOARD_WHITE`, `_RED`, `_OCHRE`, `_SLATE`, `_GRAY` | House walls in Cold Storage. The boards run on round corners |
+| **Shingles** | `SHINGLES`, `SHINGLES_SNOWY`, each `.block()`, `.stairs()`, `.slab()` | Roofs in Cold Storage, bare or with snow |
+| **Hull plate** and **sea glass** | `HULL_PLATE`, `SEA_GLASS` (joins like a panel) | Ship's iron and windows in The Cache |
 | **Inset light,** neutral white | `INSET_LIGHT` (joins like a panel), `LIGHT_STRIP` | Light in a floor or a wall without a lamp |
 | **Puzzle tile** | `PUZZLE_TILE.get().showing(Mark.OFF / ON / DONE)` | Line puzzles and plates (ROOMS §5), so that all puzzles speak one language. Each state has its own mark, not only its own colour |
 
