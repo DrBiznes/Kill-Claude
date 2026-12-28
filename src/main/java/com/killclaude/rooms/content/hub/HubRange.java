@@ -35,8 +35,11 @@ public final class HubRange {
     public static final Vec3 MIDDLE = new Vec3(CX + 0.5, F, CZ + 0.5);
     public static final double REACH = PLOT.radius() + 3;
 
-    /** The wall blocks weapons hang on, facing east, best seen first. More than there are weapons, so that new ones have a place. */
+    /** The wall blocks weapons hang on, facing east, best seen first. If there are more weapons, the buttons {@link #BACK} and {@link #ON} turn to the others. */
     public static final List<BlockPos> RACKS = racks();
+
+    /** On the posts beside the way in, left and right as you look at the wall. */
+    public static final BlockPos BACK = new BlockPos(SX0 + 1, F + 1, CZ + 2), ON = new BlockPos(SX0 + 1, F + 1, CZ - 2);
 
     private static List<BlockPos> racks() {
         List<BlockPos> out = new ArrayList<>();
@@ -128,6 +131,9 @@ public final class HubRange {
             if (Math.abs(z - CZ) == 2 || Math.abs(z - CZ) == 9 || Math.abs(z - CZ) == 5) s.box(SX1, F, z, SX1, F + 3, z, Lodge.POST);
             // A rail to lean on while you aim, with gaps to walk out.
             else if (z < CZ - 2 || z > CZ + 5) s.set(SX1, F, z, Blocks.SPRUCE_FENCE);
+        }
+        for (BlockPos p : List.of(BACK, ON)) {
+            s.set(p.getX(), p.getY(), p.getZ(), facing(Blocks.SPRUCE_BUTTON, Direction.EAST).setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL));
         }
         for (int d : new int[] {-6, 0, 6}) Lodge.hang(s, SX0 + 2, F + 5, CZ + d, 1);
         Lodge.clutter(s, SX0 + 1, F, SZ1 - 1, Direction.NORTH);

@@ -68,7 +68,7 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
 - **Healing** from a chest is an Update for your Hotfix (4 in 10) or three Patches (6 in 10), and always Patches once it is version 5 (COMBAT §2.9).
 
-**Fewer weapons once you have some.** At a steady 45% a small chest, someone who opens every chest of layer 1 would find 8 weapons (simulated), out of a pool of 13. COMBAT §2.8 aims for 3 a layer, and a second
+**Fewer weapons once you have some.** At a steady 45% a small chest, someone who opens every chest of layer 1 would find 8 weapons (simulated). COMBAT §2.8 aims for 3 a layer, and a second
 layer would run dry. So from 4 carried weapons on, a small chest rolls one 15% of the time instead of 45%, and a large chest gives a
 second passive half the time. That comes to about 6. Weapon chests and golden chests always give one.
 
@@ -220,7 +220,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Summoner | *Tagging Whip* | *Wolf Whistle* | | |
 | Offhand | | Glider | Content Filter, Moderation Layer | Refusal |
 
-The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.md) §2). One that comes back gets a trick first, and its tier from §2 above. The starting revolver is Common and never drops.
+The table names only the guns with a trick of their own. The other 35 builds that drop, with their tiers, are in [m1b/arsenal.md](m1b/arsenal.md) §2. None is Legendary. The starting revolver is Common and never drops.
 
 **Passives**
 

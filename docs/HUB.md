@@ -275,7 +275,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The party's row** is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
 - **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubCorners.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
-- **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there: what the host has unlocked. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
+- **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there: what the host has unlocked, Common first. The wall holds 18, and a button on either side of the way in turns it to the next ones, for everybody. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
 - **The weapons on the wall** are Minecraft's display entities as a type of ours that is never saved (`HubShows`). The gate's light is drawn by each player's own game (§8a).
 
 **What you can do there:**

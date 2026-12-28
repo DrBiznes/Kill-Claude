@@ -12,25 +12,28 @@ import net.minecraft.world.item.ItemStack;
  */
 public enum ItemKind {
     /** What you fight with all the time: blades, guns, wands, thrown and summoning weapons. */
-    WEAPON(true),
+    WEAPON(true, false),
     /** Used up when you use it: healing, food, scrolls, grenades, heart containers. */
-    CONSUMABLE(true),
+    CONSUMABLE(true, false),
     /** Stays with you and has charges or a long recharge: spellbooks. */
-    UTILITY(true),
+    UTILITY(true, false),
     /** Opens the way: Hookshot, Tool Use. */
-    TOOL(true),
+    TOOL(true, false),
     /** Fed to a weapon out of the pack. */
-    AMMO(false),
+    AMMO(false, true),
     /** Works by being carried and does nothing in the hand: passives, Heart Pieces, gun modifiers. */
-    PASSIVE(false),
+    PASSIVE(false, true),
     /** Everything else, such as wool and the hub's cards. No rule: it can go anywhere. */
-    OTHER(true);
+    OTHER(true, true);
 
     /** Whether it can lie on the hotbar and in the offhand. */
     public final boolean inHand;
+    /** Whether it can lie in the pack. */
+    public final boolean inPack;
 
-    ItemKind(boolean inHand) {
+    ItemKind(boolean inHand, boolean inPack) {
         this.inHand = inHand;
+        this.inPack = inPack;
     }
 
     /** An item that knows its kind. */

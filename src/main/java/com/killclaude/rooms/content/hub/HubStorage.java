@@ -33,6 +33,8 @@ public final class HubStorage {
     private static final int X0 = CX - 8, X1 = CX + 8, Z0 = CZ - 6, Z1 = CZ + 6, EAVE = F + 6;
     /** Rows of barrels, from the floor. */
     private static final int ROWS = 3;
+    /** How big a thing on a wall may be, in blocks: the first one that has room for all of them. */
+    private static final double[] CELLS = {1, 2 / 3.0, 0.5};
 
     public static final Vec3 MIDDLE = new Vec3(CX + 0.5, F + 1, CZ + 0.5);
     /** Just inside the door, looking in. */
@@ -57,14 +59,33 @@ public final class HubStorage {
             this.wide = wide;
         }
 
-        /** How many things it has room for. */
+        /** How many things it has room for, at their smallest. */
         public int room() {
-            return ROWS * wide;
+            return room(CELLS[CELLS.length - 1]);
+        }
+
+        private int room(double cell) {
+            return across(cell) * down(cell);
+        }
+
+        private int across(double cell) {
+            return (int) Math.floor((wide - 1) / cell + 1e-6) + 1;
+        }
+
+        private static int down(double cell) {
+            return (int) Math.floor((ROWS - 1) / cell + 1e-6) + 1;
+        }
+
+        /** How much of a barrel's front each of {@code n} things gets: all of it, and less once there are more things than barrels. */
+        public double cell(int n) {
+            for (double cell : CELLS) if (n <= room(cell)) return cell;
+            throw new IllegalArgumentException(n + " things on the " + this + " wall, which has room for " + room());
         }
 
         /** Where {@code n} things hang, from the top left: with a barrel between two as long as there is room, and eye level first. */
         public List<Vec3> slots(int n) {
-            if (n > room()) throw new IllegalArgumentException(n + " things on the " + this + " wall, which has room for " + room());
+            double cell = cell(n);
+            if (cell < 1) return small(n, cell);
             int step = n <= ROWS * ((wide + 1) / 2) ? 2 : 1, most = (wide - 1) / step + 1, rows = Math.max(1, (n + most - 1) / most);
             int each = (n + rows - 1) / rows, top = rows == 1 ? 1 : ROWS - 1;
             Direction right = faces.getCounterClockWise();
@@ -74,6 +95,19 @@ public final class HubStorage {
                 // On whole blocks, or it hangs between two barrels.
                 double along = (i % each) * step - Math.floor((inRow - 1) * step / 2.0);
                 out.add(middle.add(right.getStepX() * along, top - row, right.getStepZ() * along));
+            }
+            return out;
+        }
+
+        /** Rows as full as they go, from the top, each in the middle of the wall. */
+        private List<Vec3> small(int n, double cell) {
+            int each = across(cell);
+            Direction right = faces.getCounterClockWise();
+            List<Vec3> out = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                int row = i / each, inRow = Math.min(each, n - row * each);
+                double along = (i % each - (inRow - 1) / 2.0) * cell;
+                out.add(middle.add(right.getStepX() * along, ROWS - 1 - row * cell, right.getStepZ() * along));
             }
             return out;
         }

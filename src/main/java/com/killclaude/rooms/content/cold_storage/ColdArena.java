@@ -40,6 +40,9 @@ final class ColdArena {
     private static final int BELL_Z = 21;
     /** 6 seconds (120 ticks) for fountain sink + three staged breaking rings before the boss arrives. */
     private static final int BREAK_DELAY = 120;
+    private static final int FLOES = 19;
+    /** How often the ship puffs once it is free. */
+    private static final int PUFFS = 60;
 
     static void build(Site site, Sculpt s) {
         underIceShape(s);
@@ -170,10 +173,11 @@ final class ColdArena {
 
         // Stage 0: sink fountain jets, clear bell frame, flatten the entire r <= 26 floor for The Thermostat.
         site.stage("arena_clear", o -> {
-            for (int x = -11; x <= 11; x++) {
-                for (int z = -11; z <= 11; z++) {
-                    if (Math.hypot(x, z) <= 10.5) {
-                        o.clear(x, FEET, z, x, FEET + 11, z);
+            for (int x = -13; x <= 13; x++) {
+                for (int z = -13; z <= 13; z++) {
+                    // As far as the clear ice over the shape goes, or a ring of it stays and looks like a ditch.
+                    if (Math.hypot(x, z) <= 12.5) {
+                        if (Math.hypot(x, z) <= 10.5) o.clear(x, FEET, z, x, FEET + 11, z);
                         o.set(x, FLOOR, z, Blocks.SNOW_BLOCK);
                         o.set(x, FLOOR - 1, z, Blocks.PACKED_ICE);
                     }
@@ -187,11 +191,14 @@ final class ColdArena {
         site.stage("break_ring_2", o -> breakRing(o, 29.0, 31.5));
         site.stage("break_ring_3", o -> breakRing(o, 26.5, 29.0));
 
-        // Post-win: gangway across the south black-water moat + ship searchlights & steam.
+        // Post-win: gangways across the black water, south for the party and north for the Keeper, who goes to the ship.
         site.stage("win_bridge", o -> {
             for (int z = 26; z <= 35; z++) {
                 for (int x = -2; x <= 2; x++) {
                     o.set(x, FLOOR, z, Blocks.SPRUCE_PLANKS);
+                    o.set(x, FLOOR, -z, Blocks.SPRUCE_PLANKS);
+                    o.clear(x, FEET, z, x, FEET + 2, z);
+                    o.clear(x, FEET, -z, x, FEET + 2, -z);
                 }
             }
             // Ship searchlights along the bridge deck
@@ -215,8 +222,23 @@ final class ColdArena {
                     o.set(x, FLOOR - 1, z, Blocks.WATER);
                     o.set(x, FLOOR, z, Blocks.WATER);
                     o.clear(x, FEET, z, x, FEET + 2, z);
+                    floe(o, x, z);
                 }
             }
+        }
+    }
+
+    /** What is left of the ring: pieces that have tipped, one side out of the water and the other under it. Nobody gets onto them. */
+    private static void floe(Sculpt o, int x, int z) {
+        for (int k = 0; k < FLOES; k++) {
+            double turn = (k + 0.35 * Math.sin(k * 7.3)) * 2 * Math.PI / FLOES, out = 30.4 + 1.6 * Math.sin(k * 4.1), wide = 1.7 + 0.8 * Math.abs(Math.sin(k * 2.7));
+            double dx = x + 0.5 - Math.cos(turn) * out, dz = z + 0.5 - Math.sin(turn) * out;
+            if (Math.hypot(dx, dz) > wide) continue;
+            double up = dx * Math.cos(k * 5.0) + dz * Math.sin(k * 5.0);
+            if (up > wide * 0.45) o.set(x, FEET, z, Blocks.SNOW_BLOCK);
+            if (up > -wide * 0.35) o.set(x, FLOOR, z, up > wide * 0.45 ? Blocks.PACKED_ICE : Blocks.SNOW_BLOCK);
+            o.set(x, FLOOR - 1, z, Blocks.PACKED_ICE);
+            return;
         }
     }
 
@@ -246,9 +268,14 @@ final class ColdArena {
     private static void won(LiveSite live) {
         live.stage("win_bridge");
         horn(live);
-        // Ship steams from its funnel after the win (§3).
+        steam(live, PUFFS);
+    }
+
+    /** The ship is free, and steams from its funnel for as long as somebody is likely to look (§3). */
+    private static void steam(LiveSite live, int left) {
         Vec3 funnel = live.site.world(new Vec3(18, FLOOR + 39, -60));
-        live.level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, funnel.x, funnel.y, funnel.z, 60, 1.5, 4.0, 1.5, 0.04);
+        live.level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, funnel.x, funnel.y, funnel.z, left == PUFFS ? 40 : 6, 1.2, left == PUFFS ? 4 : 0.5, 1.2, 0.03);
+        if (left > 0) live.after(20, () -> steam(live, left - 1));
     }
 
     private static void horn(LiveSite live) {

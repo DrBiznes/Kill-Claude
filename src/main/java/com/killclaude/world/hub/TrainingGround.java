@@ -8,6 +8,7 @@ import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRange;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -45,7 +46,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The training ground (docs/HUB.md §2): click a weapon on the rack to borrow it, click its place again to put it back, or
- * walk away and it goes back by itself. What is borrowed is marked on the item, so nothing has to be remembered about anybody.
+ * walk away and it goes back by itself. There are more weapons than places, so two buttons turn the wall to the others. What is borrowed is marked on the item, so nothing has to be remembered about anybody.
  * It also counts what you do to the dummies.
  */
 public final class TrainingGround {
@@ -62,6 +63,11 @@ public final class TrainingGround {
 
     private static final Map<UUID, Tally> TALLIES = new HashMap<>();
 
+    /** Which part of the weapons hangs there now, for everybody. */
+    private static int page;
+    /** What {@link #stock} hung up last. */
+    private static String hung = "";
+
     static void init(IEventBus bus) {
         bus.addListener(EventPriority.HIGH, TrainingGround::onUseBlock);
         bus.addListener((ItemTossEvent event) -> {
@@ -71,16 +77,38 @@ public final class TrainingGround {
         bus.addListener(TrainingGround::onDamage);
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer().getTickCount(), event.getServer().getPlayerList().getPlayers()));
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> TALLIES.remove(event.getEntity().getUUID()));
-        bus.addListener((ServerStoppedEvent event) -> TALLIES.clear());
+        bus.addListener((ServerStoppedEvent event) -> {
+            TALLIES.clear();
+            page = 0;
+        });
     }
 
-    /** What hangs here: the weapons the host has unlocked. */
+    /** What hangs here: the weapons the host has unlocked, Common first. */
     public static List<Supplier<ItemStack>> weapons(MinecraftServer server) {
         Set<String> locked = ItemPool.lockedFor(server);
         List<Supplier<ItemStack>> out = new ArrayList<>();
         out.add(() -> GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER));
-        for (WeaponLoot.Entry entry : WeaponLoot.all()) if (!locked.contains(entry.id())) out.add(entry.stack());
-        return out.size() > HubRange.RACKS.size() ? out.subList(0, HubRange.RACKS.size()) : out;
+        WeaponLoot.all().stream().filter(entry -> !locked.contains(entry.id())).sorted(Comparator.comparing(WeaponLoot.Entry::tier)).forEach(entry -> out.add(entry.stack()));
+        return out;
+    }
+
+    /** How many times the wall turns until it is back at the first. */
+    public static int pages(MinecraftServer server) {
+        return Math.ceilDiv(weapons(server).size(), HubRange.RACKS.size());
+    }
+
+    /** The number of the first weapon that hangs there now. */
+    private static int first(MinecraftServer server) {
+        return Math.min(page, pages(server) - 1) * HubRange.RACKS.size();
+    }
+
+    /** Turns the wall to the next weapons, or back. */
+    public static void turn(ServerPlayer player, int by) {
+        page = Math.floorMod(first(player.server) / HubRange.RACKS.size() + by, pages(player.server));
+        stock(player.serverLevel());
+        int from = first(player.server), all = weapons(player.server).size();
+        player.displayClientMessage(Component.translatable("killclaude.hub.training.page", from + 1, Math.min(from + HubRange.RACKS.size(), all), all), true);
+        sound(player, 1.0f);
     }
 
     private static Vec3 middle() {
@@ -95,9 +123,13 @@ public final class TrainingGround {
     static void stock(ServerLevel level) {
         Vec3 wall = HubLayout.LAND.world(Vec3.atCenterOf(HubRange.RACKS.getFirst()));
         if (HubRange.RACKS.stream().anyMatch(p -> !level.isPositionEntityTicking(HubLayout.LAND.world(p)))) return;
-        List<Supplier<ItemStack>> weapons = weapons(level.getServer());
+        List<Supplier<ItemStack>> all = weapons(level.getServer());
+        int first = first(level.getServer());
+        List<Supplier<ItemStack>> weapons = all.subList(first, Math.min(all.size(), first + HubRange.RACKS.size()));
+        String now = first + " of " + all.size();
         var hanging = level.getEntities(EntityTypeTest.forClass(Display.ItemDisplay.class), AABB.ofSize(wall, 8, 8, 60), e -> e.getType() == HubShows.RACKED.get());
-        if (hanging.size() == weapons.size()) return;
+        if (hanging.size() == weapons.size() && now.equals(hung)) return;
+        hung = now;
         hanging.forEach(net.minecraft.world.entity.Entity::discard);
         for (int i = 0; i < weapons.size(); i++) HubShows.hang(level, HubLayout.LAND.world(Vec3.atCenterOf(HubRange.RACKS.get(i))).add(0.57, 0, 0), weapons.get(i).get());
     }
@@ -118,18 +150,21 @@ public final class TrainingGround {
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (HubLayout.of(event.getLevel()) != HubLayout.LAND) return;
-        int rack = HubRange.RACKS.indexOf(event.getPos().subtract(HubLayout.LAND.origin()));
-        if (event.getLevel().getServer() == null || rack < 0 || rack >= weapons(event.getLevel().getServer()).size()) return;
+        BlockPos at = event.getPos().subtract(HubLayout.LAND.origin());
+        if ((at.equals(HubRange.BACK) || at.equals(HubRange.ON)) && event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) turn(player, at.equals(HubRange.ON) ? 1 : -1);
+        MinecraftServer server = event.getLevel().getServer();
+        int rack = HubRange.RACKS.indexOf(at);
+        if (server == null || rack < 0 || first(server) + rack >= weapons(server).size()) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) use(player, rack);
+        if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player) use(player, first(server) + rack);
     }
 
-    /** Takes what hangs there, or puts it back. */
-    public static void use(ServerPlayer player, int rack) {
-        ItemStack weapon = weapons(player.server).get(rack).get();
+    /** Takes a weapon, by its place in {@link #weapons}, or puts it back. */
+    public static void use(ServerPlayer player, int number) {
+        ItemStack weapon = weapons(player.server).get(number).get();
         Component name = weapon.getHoverName();
-        if (remove(player, rack)) {
+        if (remove(player, number)) {
             if (!holds(player, true)) remove(player, AMMO);
             player.displayClientMessage(Component.translatable("killclaude.hub.training.back", name), true);
             sound(player, 0.8f);
@@ -139,7 +174,7 @@ public final class TrainingGround {
         int slot = PackRules.freeSlot(inv, weapon);
         if (slot < 0) return;
         boolean gun = GunKit.isGun(weapon);
-        inv.setItem(slot, marked(weapon, rack));
+        inv.setItem(slot, marked(weapon, number));
         if (gun && !holds(player, false)) for (ItemStack rounds : GunKit.bullets(ROUNDS)) inv.add(marked(rounds, AMMO));
         if (Inventory.isHotbarSlot(slot)) {
             inv.selected = slot;
@@ -214,6 +249,11 @@ public final class TrainingGround {
             player.displayClientMessage(Component.translatable("killclaude.hub.training.left"), true);
             sound(player, 0.8f);
         }
+    }
+
+    /** For the robot: whether the wall holds the weapons from this number on. */
+    public static boolean shows(ServerLevel level, int number) {
+        return first(level.getServer()) == number && level.getEntities(HubShows.RACKED.get(), e -> true).size() == Math.min(HubRange.RACKS.size(), weapons(level.getServer()).size() - number);
     }
 
     /** For the robot: where to stand to reach a rack, in the world. */
