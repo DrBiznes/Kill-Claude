@@ -498,7 +498,7 @@ After 0.1.0, and after james has seen this page. One part, one pull request, eac
 4. **The lantern's room 1,** as solved. Is it fun to be lifted by a shadow, and is a second long enough?
 5. **Built:** the land (`rooms/content/fine_print`, the place list is `FinePrint.PLOTS`), its shops, shrines, 36 chest spots, six secrets, its sky and the castle's fold, the Dog-Ears and The Footnote, three branches and The Ghostwriter. The doors west, north and high are drawn on but shut, since there are no more branches yet.
 6. **Next:** james plays it, and what comes out of that goes first.
-7. The Loose Leaf in the land (§5), Wormholes, its model for the hub's table, the detail pass, and a review by somebody who built none of it.
+7. The Loose Leaf in the land (§5), Wormholes, the detail pass, and a review by somebody who built none of it.
 
 **Its numbers in a run:** `aLayerPaysForMostOfIt` wants 70 to 110%. The test passes with the three branches there are.
 
