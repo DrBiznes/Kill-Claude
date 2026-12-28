@@ -46,6 +46,7 @@ public class ClockHandEntity extends Entity {
     }
 
     private double target;
+    private double leapt;
     private double speed;
     private boolean harmless;
     private @Nullable ServerPlayer by;
@@ -97,9 +98,22 @@ public class ClockHandEntity extends Entity {
         this.speed = speed;
     }
 
+    /** How many degrees it has come since the bell. */
+    public double came() {
+        return Math.abs(angle() - leapt);
+    }
+
+    /** Leaps on from {@code from}, wherever it lay. */
+    void jump(double from, double degrees, double speed, @Nullable ServerPlayer by) {
+        entityData.set(DATA_ANGLE, (float) from);
+        target = from;
+        leap(degrees, speed, by);
+    }
+
     /** Somebody rang. */
-    void leap(double to, double speed, @Nullable ServerPlayer by) {
-        target = to;
+    void leap(double degrees, double speed, @Nullable ServerPlayer by) {
+        leapt = angle();
+        target += degrees;
         this.speed = speed;
         this.by = by;
         struck.clear();

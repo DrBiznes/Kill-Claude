@@ -1,0 +1,20 @@
+{
+  "killclaude.sign.front_clock_tower.1": "Lesson 5: Being",
+  "killclaude.sign.front_clock_tower.2": "on time. Come up!",
+  "killclaude.sign.front_clock_tower.3": "You're not late.",
+  "killclaude.sign.front_clock_tower.4": "- Claude",
+  "killclaude.wing.clock_tower": "Clock Tower",
+  "killclaude.wing.clock_tower.sub": "Mind the hands",
+  "entity.killclaude.grandfather": "The Grandfather",
+  "killclaude.boss.grandfather.sub": "It is always nine o'clock now",
+  "killclaude.boss.grandfather.enter": "The Grandfather! He has never been late. Not once.",
+  "killclaude.boss.grandfather.hint1": "He knows exactly when that hand comes round. So it should come early.",
+  "killclaude.boss.grandfather.hint1.plain": "Ring a bell so that the hand leaps into him. More lamps, further leap.",
+  "killclaude.boss.grandfather.hint2": "He hears it coming now, if it comes from far away.",
+  "killclaude.boss.grandfather.hint2.plain": "Wait until the hand is close behind him, then ring a bell.",
+  "killclaude.boss.grandfather.hint3": "Two hands, and only so many hops in those old feet.",
+  "killclaude.boss.grandfather.hint3.plain": "He hops over the first hand. Ring so that the other one gets him right after.",
+  "killclaude.boss.grandfather.round1": "That was early! Now he's listening for it.",
+  "killclaude.boss.grandfather.round2": "There's a second hand now. He can't hop twice.",
+  "killclaude.boss.grandfather.free": "Hear that? He's ticking again. And it's not even nine."
+}
