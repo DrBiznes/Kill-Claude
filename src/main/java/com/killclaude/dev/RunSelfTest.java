@@ -378,6 +378,8 @@ public final class RunSelfTest {
         }
         hits(run);
         moves(run);
+        List<WholeRunCheck> kept = on(() -> party().stream().map(WholeRunCheck::of).toList());
+        List<Run> won = new ArrayList<>();
         // With company the friend stands in the picture.
         boolean photos = number == 0 && !GUEST;
         Run now = run;
@@ -387,9 +389,11 @@ public final class RunSelfTest {
                 after(map, seed, marker, before, Run.Outcome.WIPED, now, number % 2 == 1 ? layer - 1 : 0);
                 return;
             }
+            won.add(now);
             if (layer < LAYERS) now = cross(now, number % 2 == 1);
         }
         after(map, seed, marker, before, Run.Outcome.WON, now, number % 2 == 1 ? LAYERS - 1 : 0);
+        for (WholeRunCheck player : kept) on(() -> player.after(server, won)).forEach(RunSelfTest::problem);
     }
 
     private static List<String> lockedItems() {
