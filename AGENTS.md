@@ -4,7 +4,7 @@ Co-op roguelite built on Minecraft. A **total conversion**: its own main menu an
 NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), Perspective API (camera), Player Animation Library, Minecraft Cursor, e4mc (invites), all client only. Mod id `killclaude`,
 base package `com.killclaude`.
 
-**This is the start page for every agent.** Claude reads it through `CLAUDE.md`, Antigravity and others read it directly. Change it here, never in a copy. Keep it under 12,000 characters.
+**This is the start page for every agent.** Claude reads it through `CLAUDE.md`. Change it here, never in a copy. Keep it under 12,000 characters.
 **james** owns and playtests the game. **Claude directs it:** design, models and what goes together. **Not one of Claude's threads? Read [docs/dev/OTHER_AGENTS.md](docs/dev/OTHER_AGENTS.md) next.**
 
 ## Read first
@@ -47,6 +47,7 @@ The **hub** is the place between runs.
 ./gradlew runClient      # dev client, opens on the game's main menu (game dir: run/)
 ./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
 ./gradlew playtestPack   # an .mrpack of the dev setup to send to a friend -> build/playtest/ (docs/dev/PLAYTEST_PACK.md)
+scripts\playtest.cmd     # Windows, by double-click: version, .mrpack, play (docs/dev/PLAYTEST_BUTTON.md)
 ./gradlew runServer      # dedicated server, --nogui
 ./gradlew runGameTestServer          # all game tests, about 3 minutes; -Ptests=<part of a name>,... for some, =failed for what failed last time, -Ptimes=<n> to repeat
 ./gradlew runMenuSelfTest # presses the main menu's buttons and takes screenshots -> build/selftest/menu/; opens a client
@@ -111,13 +112,13 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
   its own animations and movement abilities. Animation triggers go out from the server (`triggerAnim`).
 - **Registries** use `DeferredRegister` in the module that owns the content, wired from the `KillClaude`
   constructor via the mod event bus. No static-init side effects.
-- **A new feature gets its own package** and one line in `KillClaude`. The rules for wiring features and level parts: `docs/dev/ORCHESTRATION.md` §3.
+- **A new feature gets its own package** and one line in `KillClaude`. Wiring rules: `docs/dev/ORCHESTRATION.md` §3.
 - **Thin version wrappers.** Keep Minecraft/NeoForge-version-specific calls behind small helpers, for a later port.
 - **AI calls** never run on the server tick thread; every call has a hard timeout and a rule-based
   fallback returning the same schema.
 - **Dev commands** live under `/killclaude ...` (TECH_ARCHITECTURE §6).
 - Every inside-run state change must be undoable on any exit route (win, wipe, disconnect, crash).
-  The stash of what you had in the hub is written to disk immediately.
+  The hub stash is written to disk immediately.
 - Translation keys go in the feature's own file under `src/main/lang/en_us/` (the build joins them into one); no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the page's class.
 
 ## Models and animation (GeckoLib + Blockbench)

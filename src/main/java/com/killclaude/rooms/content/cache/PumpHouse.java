@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.cache;
 
+import com.killclaude.physics.rope.RopeLook;
 import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
@@ -18,7 +19,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -248,8 +248,7 @@ public final class PumpHouse {
         int ex = 76, ez = 8, ey = Cache.SAND + 1;
         Vec3 to = new Vec3(ex + 0.5, ey, ez + 0.5);
         s.box(ex - 1, ey, ez, ex - 1, ey + 4, ez, Blocks.DARK_OAK_LOG);
-        s.cable(new Vec3(post.getX() + 0.5, BOSS_Y + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0,
-                Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.X));
+        s.rope(new Vec3(post.getX() + 0.5, BOSS_Y + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0.6, RopeLook.CABLE);
         site.zips.add(new Site.Zip(post, new Vec3(post.getX() + 0.5, BOSS_Y + 0.6, post.getZ() + 0.5), to));
         site.route(post.getX() + 1, BOSS_Y, post.getZ(), ex, ey, ez);
     }

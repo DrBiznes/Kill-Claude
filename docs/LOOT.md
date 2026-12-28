@@ -91,6 +91,7 @@ The loot of the last fight goes along into the next layer, also what nobody had 
 | Taking a branch's wool | 45 |
 | A Token stash, down a side route in a branch | 15 |
 | Shrine of Combat | 20 |
+| The sand yacht's crates, under the white and the orange flag | 15 and 25. The red one holds a large chest's loot for everyone |
 | A smile, all five, the best catch | 3, 30 more, 8 |
 | Claude's bets and his rules for a fight | 10 to 30, and 12 |
 

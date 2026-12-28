@@ -20,7 +20,7 @@ final class BuildingScript {
         Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("building_blocks")).findFirst().orElseThrow();
         BlockPos front = buttons.get("building_blocks/terraces").buttonPos().relative(board.facing(), 5);
         view(60, front.getX() + 0.5, front.getY(), front.getZ() + 0.5, board.facing().getOpposite().toYRot(), -5, false);
-        for (int x0 : new int[] {0, 19}) {
+        for (int x0 : new int[] {0, 19, 38, 57}) {
             look(board, x0 + 8.5, 3, 7, 0, 12);
             look(board, x0 + 3, 1, 14.5, 0, 2);
             look(board, x0 + 4.5, 3, 9, 0, 45);

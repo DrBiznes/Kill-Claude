@@ -133,7 +133,7 @@ corner; check at narrow GUI widths that it doesn't collide with a full strip.
 - **Boss:** grey riveted renovation plates over a friendly teal line, in three parts, one for each round. Damage takes the plates off;
   a star lights for each finished round. It says what the story says: you free them, you don't kill them.
 - **Waves:** "Wave 2 of 3", one lamp for each enemy, which goes out when it falls, and the number left.
-- Any other bar (building the layer) is a plain clay line.
+- Any other bar is a plain clay line. **A world that loads** (`run/LoadingBar`) also says how many percent stand.
 
 They are still vanilla boss bars. `run/HudFeed` only tells the client what each one means.
 

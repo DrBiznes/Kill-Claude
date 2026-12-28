@@ -19,7 +19,7 @@ public final class Rut {
     /** Half the deck's length and width, with room around it. */
     private static final double HALF_LONG = 5.3, HALF_WIDE = 3.3;
     /** From the top of the deck down to the sand. */
-    private static final double DEEP = 1.4;
+    static final double DEEP = 1.4;
     /** The deck lies on the rut with its ends: it takes its slope from this far to either side. */
     private static final double LIES = 3.5;
 

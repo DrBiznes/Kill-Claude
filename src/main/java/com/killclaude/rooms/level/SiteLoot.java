@@ -399,6 +399,21 @@ public final class SiteLoot implements SavePart {
         return true;
     }
 
+    /**
+     * What a large chest holds, for everyone in the party, out of something that broke open. Call it once.
+     *
+     * @param at in the world
+     */
+    public void treasure(String id, Vec3 at) {
+        Vec3 from = at.subtract(Vec3.atLowerCornerOf(live.site.origin));
+        for (ServerPlayer player : live.run.party()) {
+            List<ItemStack> loot = LootRolls.roll(player, LootRolls.Source.LARGE_CHEST, 1, live.run.seed() ^ (live.site.id + id).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits());
+            live.run.countChest(loot);
+            live.run.tellGot(player, RunEvent.Source.LARGE_CHEST, id, 0, loot);
+            loot.forEach(stack -> toss(player, BlockPos.containing(from), stack));
+        }
+    }
+
     /** Out of the chest and at the player it is for. Nobody else can pick it up, and it does not despawn. */
     private void toss(ServerPlayer player, BlockPos from, ItemStack stack) {
         Vec3 at = live.site.world(Vec3.atBottomCenterOf(from)).add(0, 1.0, 0);

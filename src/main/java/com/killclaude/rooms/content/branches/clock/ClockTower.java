@@ -8,6 +8,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.GrandfatherEntity;
 import com.killclaude.layout.Wings;
+import com.killclaude.physics.rope.RopeLook;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -276,7 +277,7 @@ public final class ClockTower {
         int ex = x + 21, ez = z + 36, ey = s.top(ex, ez, f + 14, f - 14) + 1;
         Vec3 to = new Vec3(ex + 0.5, ey, ez + 0.5);
         s.box(ex - 1, ey, ez, ex - 1, ey + 4, ez, Blocks.STRIPPED_DARK_OAK_WOOD);
-        s.cable(new Vec3(post.getX() + 0.5, feet + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.Z));
+        s.rope(new Vec3(post.getX() + 0.5, feet + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0.8, RopeLook.ROPE);
         // All three sides are one door. Last, because the line goes through it.
         List<BlockPos> shutters = new ArrayList<>();
         for (int h = 1; h <= 4; h++) {

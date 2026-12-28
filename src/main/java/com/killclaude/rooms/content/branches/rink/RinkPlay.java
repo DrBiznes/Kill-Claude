@@ -1,11 +1,13 @@
 package com.killclaude.rooms.content.branches.rink;
 
 import com.killclaude.KcIds;
+import com.killclaude.layout.Wings;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.run.LoadingBar;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.ArenaSession;
 import java.util.ArrayList;
@@ -67,6 +69,8 @@ public final class RinkPlay {
 
     private static final Map<UUID, String> WAITING = new HashMap<>();
     private static @Nullable SiteStamper work;
+    /** What those who wait see, while somebody does. */
+    private static @Nullable LoadingBar bar;
     private static boolean stands;
     private static boolean r1PlateLit;
     private static boolean r1PlateWasOccupied;
@@ -84,6 +88,7 @@ public final class RinkPlay {
 
     private static void resetState() {
         WAITING.clear();
+        bar = null;
         work = null;
         stands = false;
         r1PlateLit = false;
@@ -102,6 +107,8 @@ public final class RinkPlay {
         }
         Levels.get(RinkTuning.LEVEL_ID);
         WAITING.put(player.getUUID(), arrival);
+        if (bar == null) bar = LoadingBar.of(Wings.get(RinkTuning.LEVEL_ID).title());
+        bar.show(player);
         player.displayClientMessage(Component.translatable("killclaude.rink.wait"), true);
     }
 
@@ -208,14 +215,20 @@ public final class RinkPlay {
         CompletableFuture<Site> plan = Levels.get(RinkTuning.LEVEL_ID);
         ServerLevel level = server.getLevel(KcIds.RUN);
         if (level == null || RunManager.busy()) {
-            WAITING.clear();
+            arrived();
             return;
         }
-        if (!plan.isDone()) return;
+        if (!plan.isDone()) {
+            bar.planning();
+            return;
+        }
         Site s = plan.join();
         if (!stands) {
             if (work == null) work = new SiteStamper(level, s);
-            if (!work.work(SLICE)) return;
+            if (!work.work(SLICE)) {
+                bar.building(work.progress());
+                return;
+            }
             work = null;
             stands = true;
             placeControls(level, s);
@@ -232,7 +245,13 @@ public final class RinkPlay {
             }
             enterAt(player, level, s.world(to.pos()), to.yaw());
         });
+        arrived();
+    }
+
+    private static void arrived() {
         WAITING.clear();
+        bar.hide();
+        bar = null;
     }
 
     /** Enters The Rink keeping whatever weapons the tester picked on the playground range (or Blade if empty). */

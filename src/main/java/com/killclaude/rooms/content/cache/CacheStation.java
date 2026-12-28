@@ -20,6 +20,8 @@ public final class CacheStation extends WorldStation {
                 StationButton.action("in", "Walk it", "the entry ledge", player -> CacheWalk.enter(player, "in")),
                 StationButton.action("lagoon", "Walk it", "the lagoon", player -> CacheWalk.enter(player, "lagoon")),
                 StationButton.action("shelf", "Walk it", "the high shelf", player -> CacheWalk.enter(player, "shelf")),
+                StationButton.action("whale", "Walk it", "the iron whale", player -> CacheWalk.enter(player, "whale")),
+                StationButton.action("deep", "Walk it", "the lost city", player -> CacheWalk.enter(player, "deep")),
                 StationButton.action("grotto", "Walk it", "the grotto", player -> CacheWalk.enter(player, "grotto")));
     }
 }
