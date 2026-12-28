@@ -67,6 +67,10 @@ public final class ColdStorageGameTests {
         helper.assertTrue(site.examBell != null && site.examFloor != null && site.examTrigger != null, "missing finale arena");
         helper.assertTrue(site.chestSpots.size() >= 25, "expected at least 25 chest spots, got " + site.chestSpots.size());
         helper.assertTrue(com.killclaude.layout.Layers.find("cold_storage") == ColdStorageLayer.LAYER, "ColdStorageLayer not registered");
+        helper.assertTrue(ColdStorageLayer.LAYER.branches().size() == 3, "expected 3 branches for 0.1.0, got " + ColdStorageLayer.LAYER.branches().size());
+        java.util.Map<String, String> dealt = ColdStorageLayer.LAYER.deal(site.slots, 4711L);
+        helper.assertTrue(dealt.size() == 3, "expected 3 dealt branches, got " + dealt);
+        helper.assertTrue(LevelChecks.run(Levels.get("thaw").join()).isEmpty(), "thaw level checks failed");
         helper.succeed();
     }
 }

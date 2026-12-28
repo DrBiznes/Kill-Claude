@@ -12,6 +12,7 @@ import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Monument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,11 +25,12 @@ import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The lake arena (0, 60, 0), the monument, the ship's bell, and the finale setup for The Thermostat
- * (docs/layers/cold_storage/README.md §2–§3).
+ * The lake arena (0, 60, 0), the monument, the ship's bell, and the ice-breaking finale for
+ * The Thermostat (docs/layers/cold_storage/README.md §2–§3).
  *
  * <p>Promise to every final boss: middle (0, 0), radius 26, floor 60 (feet 61), flat snow over
- * packed ice, no piers, open sky, 9+ clear above. The Keeper walks north to the icebreaker.
+ * packed ice, no piers, open sky, 9+ clear above. The breaking ring stays strictly outside r = 26
+ * (26.5..34.0) so The Thermostat's floor layer is untouched.
  */
 final class ColdArena {
     private ColdArena() {}
@@ -36,6 +38,8 @@ final class ColdArena {
     static final int FLOOR = ColdStorage.LAKE;
     static final int FEET = FLOOR + 1;
     private static final int BELL_Z = 21;
+    /** 6 seconds (120 ticks) for fountain sink + three staged breaking rings before the boss arrives. */
+    private static final int BREAK_DELAY = 120;
 
     static void build(Site site, Sculpt s) {
         underIceShape(s);
@@ -61,7 +65,6 @@ final class ColdArena {
                 }
             }
         }
-        // One faint warm light inside the dark shape under the ice (§3).
         s.set(4, FLOOR - 1, 3, Blocks.OCHRE_FROGLIGHT);
     }
 
@@ -119,7 +122,6 @@ final class ColdArena {
      */
     private static void woolStages(Site site) {
         site.stage("wool_1", o -> {
-            // Raise a red-and-gold pennant on the icebreaker's yellow bridge mast (around x=7, y=102, z=-60).
             for (int dx = 0; dx <= 5; dx++) {
                 o.set(8 + dx, FLOOR + 41, -60, dx < 3 ? Blocks.RED_WOOL : Blocks.GOLD_BLOCK);
                 if (dx < 4) o.set(8 + dx, FLOOR + 40, -60, Blocks.RED_WOOL);
@@ -129,7 +131,6 @@ final class ColdArena {
             }
         });
         site.stage("wool_2", o -> {
-            // Visible dark cracks along the outer arena ring (26 < r <= 34) previewing the break.
             for (int x = -34; x <= 34; x++) {
                 for (int z = -34; z <= 34; z++) {
                     double r = Math.hypot(x, z);
@@ -150,9 +151,7 @@ final class ColdArena {
                 live.stage("wool_1");
             } else if (count == 2) {
                 live.stage("wool_2");
-                Vec3 horn = live.site.world(new Vec3(0, FLOOR + 20, -60));
-                live.level.playSound(null, horn.x, horn.y, horn.z,
-                        SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(2).value(), SoundSource.BLOCKS, 4.0f, 0.55f);
+                horn(live);
             }
         };
     }
@@ -169,7 +168,7 @@ final class ColdArena {
         site.examTrigger = box(-r, FEET, -r, r - 1, FEET + 8, r - 1);
         site.examFloor = new Site.ExamFloor(new Vec3(0, FEET, 0), ColdStorage.ARENA, 0, new Vec3(0.5, FEET, -35.5));
 
-        // Stage that clears the fountain jets, bell frame, and flattens the entire r <= 26 floor for The Thermostat.
+        // Stage 0: sink fountain jets, clear bell frame, flatten the entire r <= 26 floor for The Thermostat.
         site.stage("arena_clear", o -> {
             for (int x = -11; x <= 11; x++) {
                 for (int z = -11; z <= 11; z++) {
@@ -183,23 +182,108 @@ final class ColdArena {
             o.clear(-5, FEET, BELL_Z - 1, 5, FEET + 5, BELL_Z + 2);
         });
 
-        site.examDelay = 40;
+        // Stages 1–3: the outer ice ring (26.5..34.0) breaks into black water in three concentric steps (§3).
+        site.stage("break_ring_1", o -> breakRing(o, 31.5, 34.2));
+        site.stage("break_ring_2", o -> breakRing(o, 29.0, 31.5));
+        site.stage("break_ring_3", o -> breakRing(o, 26.5, 29.0));
+
+        // Post-win: gangway across the south black-water moat + ship searchlights & steam.
+        site.stage("win_bridge", o -> {
+            for (int z = 26; z <= 35; z++) {
+                for (int x = -2; x <= 2; x++) {
+                    o.set(x, FLOOR, z, Blocks.SPRUCE_PLANKS);
+                }
+            }
+            // Ship searchlights along the bridge deck
+            for (int x = -12; x <= 12; x += 6) {
+                o.set(x, FLOOR + 26, -54, Blocks.OCHRE_FROGLIGHT);
+            }
+        });
+
+        site.examDelay = BREAK_DELAY;
         site.onExamStart = ColdArena::start;
+        site.onExamWon = ColdArena::won;
+    }
+
+    private static void breakRing(Sculpt o, double rMin, double rMax) {
+        int lim = (int) Math.ceil(rMax);
+        for (int x = -lim; x <= lim; x++) {
+            for (int z = -lim; z <= lim; z++) {
+                double d = Math.hypot(x, z);
+                if (d > rMin && d <= rMax) {
+                    o.set(x, FLOOR - 2, z, Blocks.BLACK_CONCRETE);
+                    o.set(x, FLOOR - 1, z, Blocks.WATER);
+                    o.set(x, FLOOR, z, Blocks.WATER);
+                    o.clear(x, FEET, z, x, FEET + 2, z);
+                }
+            }
+        }
     }
 
     private static void start(LiveSite live) {
+        horn(live);
         live.clearMonument();
         live.stage("arena_clear");
-        hold(live);
-        live.after(live.site.examDelay + 20, () -> keepIn(live));
+        // Nobody is dropped: move everyone onto the r <= 22 floe before the outer ring breaks.
+        hold(live, false);
+
+        live.after(20, () -> {
+            live.stage("break_ring_1");
+            crackEffects(live, 33.0);
+        });
+        live.after(50, () -> {
+            live.stage("break_ring_2");
+            crackEffects(live, 30.2);
+        });
+        live.after(80, () -> {
+            live.stage("break_ring_3");
+            crackEffects(live, 27.8);
+            horn(live);
+        });
+        live.after(BREAK_DELAY + 10, () -> keepIn(live));
     }
 
-    /** Nobody fights from outside the floe. */
-    private static void hold(LiveSite live) {
+    private static void won(LiveSite live) {
+        live.stage("win_bridge");
+        horn(live);
+        // Ship steams from its funnel after the win (§3).
+        Vec3 funnel = live.site.world(new Vec3(18, FLOOR + 39, -60));
+        live.level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, funnel.x, funnel.y, funnel.z, 60, 1.5, 4.0, 1.5, 0.04);
+    }
+
+    private static void horn(LiveSite live) {
+        Vec3 at = live.site.world(new Vec3(0, FLOOR + 20, -60));
+        live.level.playSound(null, at.x, at.y, at.z,
+                SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(2).value(), SoundSource.BLOCKS, 4.0f, 0.55f);
+    }
+
+    private static void crackEffects(LiveSite live, double radius) {
+        Vec3 mid = live.site.world(new Vec3(0, FEET, 0));
+        live.level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 2.5f, 0.55f);
+        for (int k = 0; k < 16; k++) {
+            double a = k * Math.PI * 2.0 / 16.0;
+            Vec3 p = live.site.world(new Vec3(Math.cos(a) * radius, FEET + 0.4, Math.sin(a) * radius));
+            live.level.sendParticles(ParticleTypes.SPLASH, p.x, p.y, p.z, 10, 0.6, 0.4, 0.6, 0.08);
+            live.level.sendParticles(ParticleTypes.SNOWFLAKE, p.x, p.y + 0.5, p.z, 8, 0.6, 0.4, 0.6, 0.06);
+        }
+    }
+
+    /**
+     * Keeps players on the floe. Falling into the black water ring (26.5..35) costs 1.5 hearts (3.0)
+     * and puts you back on the floe so nobody has to swim (§3).
+     */
+    private static void hold(LiveSite live, boolean hurtOnWater) {
         for (ServerPlayer player : live.playersHere()) {
+            if (player.isSpectator()) continue;
             Vec3 at = player.position().subtract(Vec3.atLowerCornerOf(live.site.origin));
             double r = Math.hypot(at.x, at.z);
-            if (player.isSpectator() || (r < ColdStorage.ARENA - 0.5 && at.y > FEET - 2)) continue;
+            boolean inWaterRing = r > ColdStorage.ARENA + 0.2 && r <= ColdStorage.ARENA_EDGE + 1.5 && at.y <= FEET + 0.2;
+            if (r < ColdStorage.ARENA - 0.3 && at.y > FEET - 2) continue;
+            if (hurtOnWater && inWaterRing) {
+                player.hurt(live.level.damageSources().freeze(), 3.0f);
+                live.level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.PLAYER_SPLASH, SoundSource.PLAYERS, 1.2f, 0.8f);
+            }
             double scale = r < 1e-3 ? 0 : 22.0 / r;
             live.run.teleport(player, live.site.world(new Vec3(at.x * scale, FEET, at.z * scale)), player.getYRot());
         }
@@ -207,7 +291,7 @@ final class ColdArena {
 
     private static void keepIn(LiveSite live) {
         if (!live.fighting()) return;
-        hold(live);
-        live.after(20, () -> keepIn(live));
+        hold(live, true);
+        live.after(5, () -> keepIn(live));
     }
 }
