@@ -76,7 +76,9 @@ final class FollowerCheck {
             if (seen.most > 0) out.add("Claude walks about in the ending");
             return out;
         }
-        if (seen.most != 1) out.add("there were " + seen.most + " Claudes in the run");
+        // He comes once somebody has stood on the ground for a second, and this robot may hop through a whole layer without doing that.
+        boolean neverStood = seen.there == 0 && seen.longest < 20;
+        if (seen.most != 1 && !neverStood) out.add("there were " + seen.most + " Claudes in the run");
         if (seen.longest > TOO_LONG) out.add("Claude lost the party for " + seen.longest + " ticks: " + seen.where);
         return out;
     }

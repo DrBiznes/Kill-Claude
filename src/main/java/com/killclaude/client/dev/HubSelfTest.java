@@ -131,7 +131,7 @@ public final class HubSelfTest {
     }
 
     private static void throughTheLobby() {
-        step("start", () -> LobbyClient.waiting() && Minecraft.getInstance().screen != null, 40, () -> press("killclaude.lobby.button.play"));
+        step("start", () -> LobbyClient.waiting() && LobbyClient.go() != com.killclaude.net.LobbyPayload.Go.WAIT && Minecraft.getInstance().screen != null, 40, () -> press("killclaude.lobby.button.play"));
         // The way in (docs/CAMERA.md §4).
         step("the way in", LobbyClient::filming, 2, () -> {});
         for (int i = 1; i <= 9; i++) {
@@ -240,7 +240,7 @@ public final class HubSelfTest {
             Setup.get().asked = Setup.get().on = false;
             press("killclaude.menu.play");
         });
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.play"));
+        step("start", () -> LobbyClient.waiting() && LobbyClient.go() != com.killclaude.net.LobbyPayload.Go.WAIT && mc.screen != null, 40, () -> press("killclaude.lobby.button.play"));
         step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
         step("the second hub", HubSelfTest::inWorld, 200, () -> {
             check(mc.player.level().dimension() == at.dimension(true), "a save with a win opens in " + mc.player.level().dimension().location());
