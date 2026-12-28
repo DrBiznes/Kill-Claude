@@ -28,7 +28,7 @@ final class Stage {
     final double size;
     /** The way from it to the player, flat, in radians. */
     final double line;
-    /** How far off the player stood. */
+    /** How far off the player stood, or as good as anywhere for a boss that is filmed from one side only. */
     private final double far;
     /** 1 or -1: every shot is mirrored when a wall is in the way on its own side. */
     double hand = 1;
@@ -43,7 +43,7 @@ final class Stage {
         this.high = drawn[1];
         this.wide = drawn[2];
         this.size = Math.max(4.5, high * 1.45 + wide * 0.6);
-        Vec3 to = player.position().subtract(spot);
+        Vec3 only = boss.filmedFrom(), to = only != null ? only.scale(40) : player.position().subtract(spot);
         this.far = Math.sqrt(to.horizontalDistanceSqr());
         this.line = to.horizontalDistanceSqr() < 0.01 ? 0 : Math.atan2(to.z, to.x);
     }

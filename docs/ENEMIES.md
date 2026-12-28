@@ -295,8 +295,16 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `tutorial_drive.py` | The Tutorial's five `drive_*` moves, added to the model that exists. The King's are in `castle_king.py` |
 | `mecha_kit.py` | Nothing by itself: house walls, roofs and slabs, a tighter texture layout, delivery for models of 8 px a block, and `unflicker`, which grows a box by a hair where two faces would share a plane |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
+| `paper_dragon.py`, `tall_tale.py`, `stapler.py`, `ghostwriter.py`, `outliner.py` | The Fine Print's three bosses, its final boss and its enemy ([its README](layers/fine_print/README.md) §9) |
+| `paper_kit.py` | Nothing by itself: surfaces painted with the game's own block pictures, and `twin`, by which boxes that look the same share one place in the texture |
 
 **What code has to know**
+
+- **The Paper Dragon** (`paper_dragon.py`, 4.6 × 4.2): the whole head, in the paper of its building. Its neck is fourteen hoops, `neck_1` to `neck_14`. In a fight `PaperDragonRenderer` lays them along a curve from the head to `neckBase`; without a neck base they lie as the animation has them. In round 3 the head goes round the court, and `neck` follows.
+- **Tall Tale** (`tall_tale.py`): flat, drawn at twice its size on the screen, with its paw and its jaws as two pictures of their own (`tall_tale_paw.png`, `tall_tale_jaws.png`) where the attack lands. `TallTaleRenderer` does both.
+- **The Stapler** (`stapler.py`, 2.6 × 2.2): `telegraph_bite` 1.0, `attack_leap` 0.6 (lands at 0.3), `stuck` (loop, jaw in the floor), `telegraph_strip` 0.8, `telegraph_clack` 1.0 (hits at 0.1 and 0.4), `telegraph_tab` 2.0 (its foot on the red). `stunned` is on its back.
+- **The Ghostwriter** (`ghostwriter.py`, 4.0 × 6.0): `telegraph_capital` 1.2, `_roller` 1.1, `_stops` 1.0, `_page` 2.0. The `roller` is gone from 0.15 to 0.55 s of `attack_roller`, while the real one crosses the court. Its hood is `box_1` to `box_3`. The letters are blocks.
+- **The Outliner** (`outliner.py`, 0.7 × 1.9): `telegraph_draw` 2.5 runs on the spot with its point on the floor; the code moves it, either way round. `sharpen` is a loop of 2 s.
 
 - **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
 - **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).

@@ -200,6 +200,11 @@ public abstract class BossEntity extends KcEnemyEntity {
         }
     }
 
+    /** The way from it to where its film is shot from, if it can only be looked at from one side. */
+    public @Nullable Vec3 filmedFrom() {
+        return null;
+    }
+
     /** Off to its perch, looking at whoever is near. */
     protected void tickFreed(int ticks) {
         if (ticks > FREED_TICKS && this.perch != null) glide(this.perch, 0.25);
