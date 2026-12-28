@@ -359,6 +359,8 @@ public final class Site {
     public final List<Zip> zips = new ArrayList<>();
     public final List<Lift> lifts = new ArrayList<>();
     public final List<Camera> cameras = new ArrayList<>();
+    /** Roads that have to stay clear for their whole length ({@link LevelChecks}). */
+    public final List<com.killclaude.rooms.sculpt.Land.Road> roads = new ArrayList<>();
     public final List<Route> routes = new ArrayList<>();
     public final List<Hook> hooks = new ArrayList<>();
     public final List<Weight> weights = new ArrayList<>();
