@@ -80,7 +80,7 @@ public final class Lighthouse {
         site.mapInsides.add(box(X1 + 1, DECK - 1, Z0 - 2, HOIST_X + 4, TOP - 4, Z1 + 1));
         site.onSetup.add(live -> live.play(new Works(live)));
         site.camera("lh_hall", 84.5, 73, -16.5, 92, 67, -34);
-        site.camera("lh_ramps", 87.5, 78.6, -23, 92, 62, -12);
+        site.camera("lh_ramps", 85.5, 83.5, -11, 92, 66, -32);
         site.camera("lh_boathouse", 60, 70, -5, 74, 65, -15);
         site.camera("lh_wool", 69.5, 66, -9.5, 78, 64, -17);
         site.camera("lh_summit", 92, TOP + 14, -28, 112, TOP + 2, -52);

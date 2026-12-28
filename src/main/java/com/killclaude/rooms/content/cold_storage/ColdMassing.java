@@ -657,10 +657,10 @@ final class ColdMassing {
 
     /**
      * Grok was here (§9): five identical flat-gray snowmen in a neat row on a poured concrete slab on the
-     * ice between two piers, at (24, y, 48), lit by the ONLY cold sea lanterns in the level.
+     * ice between two piers, at (20, y, 48), lit by the ONLY cold sea lanterns in the level.
      */
     static void grokSnowmen(Site site, Sculpt s, Land land) {
-        int cx = 24, cz = 48;
+        int cx = 20, cz = 48;
         int baseY = ColdStorage.LAKE;
         for (int x = cx - 10; x <= cx + 10; x++) {
             for (int z = cz - 4; z <= cz + 4; z++) {
