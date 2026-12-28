@@ -49,8 +49,8 @@ public final class PackGameTests {
     private static final int OFFHAND = Inventory.SLOT_OFFHAND;
     /** A menu slot of the player's own inventory screen: the pack counts the same, the hotbar comes after it. */
     private static final int MENU_HOTBAR = 36, MENU_OFFHAND = 45;
-    /** Ours that have no rule on purpose. */
-    private static final Set<String> NO_KIND = Set.of("token_coin", "letter");
+    /** Ours that have no rule on purpose. The golden things go back to their plinth, never into a pack. */
+    private static final Set<String> NO_KIND = Set.of("token_coin", "letter", "golden_spoon", "golden_duck", "golden_crown", "golden_trophy", "golden_teapot");
 
     /** An item without a kind can lie anywhere, which is rarely what its maker meant. */
     @PrefixGameTestTemplate(false)

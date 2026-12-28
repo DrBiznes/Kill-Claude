@@ -314,7 +314,7 @@ Built (ENEMIES §4 has the exact rules). The cast is `cache` in `Cast.LISTS`. Fo
 | The winch | 7a. Shows whether it is ready | A lever on a post |
 | The pump handle | 7b | The same |
 | The bell | 7d, the tide and the finale | Minecraft's own bell |
-| Five golden things: spoon, duck, crown, trophy, teapot | 7c. Easy to tell from brass | Gold blocks with a floating word |
+| Five golden things: spoon, duck, crown, trophy, teapot | 7c. Easy to tell from brass | **Made:** items `golden_spoon` and so on, `GoldenThings.put` lays one down |
 
 Something else needed? OTHER_AGENTS §4.
 
