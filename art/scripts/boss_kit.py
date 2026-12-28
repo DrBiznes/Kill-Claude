@@ -106,11 +106,13 @@ def shaking(t0,t1,poses,step=.05):
     """Fills the time from t0 to t1 with the two poses in turn."""
     n=round((t1-t0)/step); return [(round(t0+i*step,2),poses[i%2]) for i in range(n+1)]
 
+UNLIT={'keeper','collector_arm','suitcase','deck_cannon'}   # drawn without a glow layer
 def deliver(name,bones,moves,box,size,lit=()):
     layout(bones,size); tex,_=paint(bones,size); glow=Image.new('RGBA',size); lit={COLD,*lit}
     for x in range(size[0]):
         for y in range(size[1]):
             if tex.getpixel((x,y)) in lit: glow.putpixel((x,y),tex.getpixel((x,y)))
+    if not glow.getbbox() and name not in UNLIT: raise SystemExit(f'{name}: nothing in it glows, and the game stops at an empty glow mask. Give it a lamp, or add it to UNLIT if its renderer draws no glow.')
     tex.save(TEX/f'{name}.png'); glow.save(TEX/f'{name}_glowmask.png')
     (ROOT/f'art/models/{name}.bbmodel').write_text(json.dumps(bbmodel(name,bones,moves,box,(tex,glow),size)),newline='\n')
     # What Blockbench would export (see subagents.py), so that code can go on before it has.

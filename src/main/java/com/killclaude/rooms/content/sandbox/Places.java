@@ -116,13 +116,13 @@ final class Places {
         Spot p = Spot.of("mountain_shrine");
         int f = p.feet();
         paving(s, p, 3.4);
-        double[][] peaks = {{-6, -1, 5, 9}, {-5.5, 4, 3.6, 5}, {-5, -5, 3.2, 4}};
+        double[][] peaks = {{-8, -1, 5, 9}, {-7.5, 4, 3.6, 5}, {-7, -5, 3.2, 4}};
         for (double[] k : peaks) {
             Vec3 at = p.mid(k[0], 0, k[1]);
             s.fill(Sdf.lathe(at.x, at.z, k[2] + 1, f - 3, f + k[3], h -> Math.max(0.6, k[2] * (1 - Math.max(0, h - f) / (k[3] + 1.0)))),
                     (x, y, z, seed, depth) -> (y > f + k[3] * 0.72 ? Blocks.WHITE_CONCRETE : y > f + k[3] * 0.4 ? Blocks.SMOOTH_SANDSTONE : Blocks.SMOOTH_RED_SANDSTONE).defaultBlockState());
         }
-        Vec3 top = p.mid(-6, 9, -1);
+        Vec3 top = p.mid(-8, 9, -1);
         int x = (int) Math.floor(top.x), z = (int) Math.floor(top.z);
         s.box(x, f + 9, z, x, f + 12, z, Blocks.ACACIA_FENCE);
         for (int k = 1; k <= 2; k++) s.set(x + p.side().getStepX() * k, f + 12, z + p.side().getStepZ() * k, Blocks.ORANGE_TERRACOTTA);
@@ -144,10 +144,10 @@ final class Places {
         s.carve(Sdf.lathe(cx, cz, 6, f + 7, f + 8, h -> 4.7 - (h - f - 7) * 1.7));
         s.fill(Sdf.capsule(p.mid(-3, 0, 0), p.mid(0, 11, 0), 0.5), Mix.of(Blocks.STRIPPED_BIRCH_WOOD));
         Halls.weaponShrine(site, s, px, f, pz, p.faces(), Blocks.CHISELED_SANDSTONE);
-        BlockPos note = p.at(1, 0, 3);
+        BlockPos note = p.at(0, 0, 4);
         s.sign(note.getX(), note.getY(), note.getZ(), p.faces(), "killclaude.sign.shrine", 3);
         // Somebody's towel.
-        p.each(-1, 0, -4, 2, 0, -3, (x, y, z, out, up, right) -> s.set(x, y, z, Math.floorMod(out, 2) == 0 ? Blocks.WHITE_CARPET : Blocks.YELLOW_CARPET));
+        p.each(-1, 0, -5, 2, 0, -4, (x, y, z, out, up, right) -> s.set(x, y, z, Math.floorMod(out, 2) == 0 ? Blocks.WHITE_CARPET : Blocks.YELLOW_CARPET));
         Vec3 eye = p.mid(5, 6, 13);
         site.camera("reroll", eye.x, eye.y, eye.z, px, f + 4, pz);
     }

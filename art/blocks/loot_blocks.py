@@ -1,4 +1,4 @@
-"""Draws the run's loot blocks (docs/LOOT.md): Token stash, shrines, the weapon shrine and the trade-in machine. The chests are models: art/scripts/chest_models.py. Textures, models and blockstates.
+"""Draws the run's loot blocks (docs/LOOT.md): Token stash and the trade-in machine. The chests and shrines are models: art/scripts/chest_models.py and shrine_models.py. Textures, models and blockstates.
 
 Every model is a few boxes over one 16x16 sheet per colour. Run from the repo root; needs Pillow. Edit here and
 re-run, never the output.
@@ -86,8 +86,7 @@ def states(name, ready, used):
     (ASSETS / f"models/item/{name}.json").write_text(json.dumps({"parent": f"killclaude:block/{ready}"}, indent=2) + "\n")
 
 
-GOLD, DEEP, RED = (240, 194, 66), (150, 98, 24), (208, 48, 48)
-SNOW, STONE, SKY = (240, 248, 255), (112, 116, 128), (110, 190, 250)
+GOLD, DEEP = (240, 194, 66), (150, 98, 24)
 
 # A small heap of Tokens on a dish.
 panel("token_stash_side", GOLD, DEEP, (255, 244, 190), [".##.", "####", "####", ".##."])
@@ -99,26 +98,6 @@ model("token_stash", tex, [dish, box([4, 1, 5], [9, 5, 10], "body"), box([8.5, 1
 model("token_stash_empty", tex, [dish])
 states("token_stash", "token_stash", "token_stash_empty")
 
-# Shrines: a plinth with something floating over it, gone dark once used.
-panel("combat_shrine_stone", (84, 72, 78), (52, 42, 48), RED, ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"])
-panel("combat_shrine_glow", (255, 92, 76), (255, 190, 160))
-panel("mountain_shrine_stone", STONE, (74, 78, 92), SKY, ["...#...", "..###..", ".##.##.", "##...##"])
-panel("mountain_shrine_snow", SNOW, (196, 222, 244))
-panel("shrine_spent", (70, 70, 76), (50, 50, 56))
-for used in (False, True):
-    end = "_used" if used else ""
-    glow = "shrine_spent" if used else "combat_shrine_glow"
-    tilt = {"origin": [8, 12.5, 8], "axis": "z", "angle": 45}
-    model(f"combat_shrine{end}", {"body": "combat_shrine_stone", "glow": glow}, [
-        box([2, 0, 2], [14, 2, 14], "body"), box([4, 2, 4], [12, 8, 12], "body"), box([3, 8, 3], [13, 9.5, 13], "body"),
-        box([7.2, 9.5, 7.2], [8.8, 16, 8.8], "glow", glow=not used, rotation=tilt),
-        box([7.2, 9.5, 7.2], [8.8, 16, 8.8], "glow", glow=not used, rotation={**tilt, "angle": -45})])
-    model(f"mountain_shrine{end}", {"body": "mountain_shrine_stone", "snow": "shrine_spent" if used else "mountain_shrine_snow"}, [
-        box([1, 0, 1], [15, 2, 15], "body"), box([2.5, 2, 2.5], [13.5, 6, 13.5], "body"), box([4, 6, 3.5], [11.5, 10, 11.5], "body"),
-        box([5.5, 10, 5], [10.5, 13, 10], "snow", glow=not used), box([7, 13, 6.5], [9.5, 16, 9], "snow", glow=not used)])
-for name in ("combat_shrine", "mountain_shrine"):
-    states(name, name, f"{name}_used")
-
 # The trade-in machine: a cabinet that looks the same from every side, a slot to put things in, and a lit plate the item turns over.
 COPPER, CLAY, TEAL = (217, 119, 87), (140, 68, 48), (40, 226, 205)
 panel("trade_in_side", COPPER, CLAY, (40, 34, 34), ["########", "########", "........", "...##...", "..####..", "...##..."])
@@ -128,27 +107,3 @@ model("trade_in", {"body": "trade_in_side", "base": "trade_in_base", "plate": "t
     box([1, 0, 1], [15, 2, 15], "base"), box([2, 2, 2], [14, 11, 14], "body"), box([1, 11, 1], [15, 12.5, 15], "base"),
     box([4, 12.5, 4], [12, 13, 12], "plate", glow=True)])
 (ASSETS / "blockstates/trade_in.json").write_text(json.dumps({"variants": {"": {"model": "killclaude:block/trade_in"}}}, indent=2) + "\n")
-
-# The weapon shrine: a box that bursts open down the middle, and a plate on either side of it.
-NIGHT, LILAC = (46, 48, 66), (255, 236, 170)
-ASKS = [".###.", "#...#", "...#.", "..#..", ".....", "..#.."]
-# The plates are read from any side: a plus, and the five of a die.
-PLUS, FIVE = ["...##...", "...##...", "...##...", "########", "########", "...##...", "...##...", "...##..."], ["##....##", "##....##", "........", "...##...", "...##...", "........", "##....##", "##....##"]
-panel("weapon_box_side", NIGHT, GOLD, TEAL, ASKS)
-panel("weapon_box_lid", (70, 72, 96), GOLD)
-panel("weapon_box_light", LILAC, (255, 255, 240))
-panel("shrine_console", (68, 66, 74), (44, 43, 50))
-panel("shrine_update_plate", COPPER, CLAY, (255, 246, 230), PLUS)
-panel("shrine_gamble_plate", TEAL, (18, 120, 112), (20, 40, 44), FIVE)
-tex = {"body": "weapon_box_side", "lid": "weapon_box_lid", "light": "weapon_box_light"}
-chest = box([1, 0, 2], [15, 9, 14], "body")
-model("weapon_box", tex, [chest, box([0.5, 9, 1.5], [15.5, 12, 14.5], "lid"), box([7, 7.5, 1], [9, 10.5, 1.6], "light", glow=True), box([7, 7.5, 14.4], [9, 10.5, 15], "light", glow=True)])
-model("weapon_box_open", tex, [chest, box([2, 9, 3], [14, 9.4, 13], "light", glow=True),
-                               box([0.5, 9, 1.5], [2.5, 16, 14.5], "lid", rotation={"origin": [1, 9, 8], "axis": "z", "angle": 22.5}),
-                               box([13.5, 9, 1.5], [15.5, 16, 14.5], "lid", rotation={"origin": [15, 9, 8], "axis": "z", "angle": -22.5})])
-(ASSETS / "blockstates/reroll_shrine.json").write_text(json.dumps({"variants": {f"open={o}": {"model": f"killclaude:block/weapon_box{end}"} for o, end in (("false", ""), ("true", "_open"))}}, indent=2) + "\n")
-(ASSETS / "models/item/reroll_shrine.json").write_text(json.dumps({"parent": "killclaude:block/weapon_box"}, indent=2) + "\n")
-for name in ("shrine_update", "shrine_gamble"):
-    model(name, {"body": "shrine_console", "plate": f"{name}_plate"}, [
-        box([2, 0, 2], [14, 2, 14], "body"), box([4, 2, 4], [12, 9, 12], "body"), box([1, 9, 1], [15, 12, 15], "body"), box([2, 12, 2], [14, 13, 14], "plate", glow=True)])
-    (ASSETS / f"blockstates/{name}.json").write_text(json.dumps({"variants": {"": {"model": f"killclaude:block/{name}"}}}, indent=2) + "\n")

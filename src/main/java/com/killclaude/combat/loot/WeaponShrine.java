@@ -7,10 +7,14 @@ import com.killclaude.director.Economy;
 import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.rooms.block.ClickBlock;
+import com.killclaude.rooms.shrine.ShrineBlock;
+import com.killclaude.rooms.shrine.ShrineBlockEntity;
+import com.killclaude.rooms.shrine.ShrineKind;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.save.SavePart;
+import com.killclaude.world.hub.HubShows;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -32,15 +37,19 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -51,7 +60,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The weapon shrine (docs/COMBAT_AND_ITEMS.md §2.2a), one on every layer: a box with two plates. Update brings the weapon in your hand up to
+ * The weapon shrine (docs/COMBAT_AND_ITEMS.md §2.2a), one on every layer: a box with a machine on either side. Update brings the weapon in your hand up to
  * this layer's version, gamble takes it, shows others where everyone can see, and hands back a random one. The run calls {@link #newLayer}
  * when a layer starts and saves {@link #uses}; the rest is in memory. If the player is gone when it finishes, the weapon drops at the shrine,
  * inside the run, so nothing leaves with them.
@@ -70,6 +79,9 @@ public final class WeaponShrine {
     private static int layer = 1;
     /** Of the run, so that leaving and coming back rolls nothing new. Null outside of one. */
     private static @Nullable Long seed;
+    /** In blocks above the ground: the weapon on show over the open box, and the one on the anvil. And how far down in the box it starts, and when it leaves it. */
+    private static final double OVER_BOX = 2.15, ON_ANVIL = 1.2, IN_BOX = 1.1;
+    private static final int LID = 5;
     private static final Map<UUID, Integer> USES = new HashMap<>();
     private static final Set<GlobalPos> BUSY = new HashSet<>();
 
@@ -189,8 +201,11 @@ public final class WeaponShrine {
         ItemStack better = WeaponVersions.set(held.copy(), WeaponVersions.ofLayer(layer));
         ServerLevel level = player.serverLevel();
         GlobalPos key = take(player, pos);
-        Vec3 at = over(pos);
-        ItemEntity shown = show(level, at, held.copy(), LootTuning.UPDATE_TICKS);
+        BlockPos hammer = machine(level, pos, true);
+        // Flat on the anvil, under the hammer.
+        Vec3 at = hammer == null ? over(pos) : Vec3.atBottomCenterOf(hammer).add(0, ON_ANVIL, 0).relative(ShrineBlock.facing(level.getBlockState(hammer)), 0.25);
+        Display.ItemDisplay shown = HubShows.show(level, at, facing(level, pos).toYRot(), hammer == null ? 0 : 90, 0.8f, held.copy());
+        play(level, hammer, ShrineBlockEntity.STRIKE);
         int every = LootTuning.UPDATE_TICKS / LootTuning.UPDATE_BLOWS;
         DelayedHits.repeat(every, LootTuning.UPDATE_BLOWS, i -> {
             boolean last = i == LootTuning.UPDATE_BLOWS - 1;
@@ -219,9 +234,10 @@ public final class WeaponShrine {
         USES.merge(player.getUUID(), 1, Integer::sum);
         sync(player);
 
-        Vec3 at = over(pos);
-        ItemEntity shown = show(level, at, given, LootTuning.GAMBLE_TICKS);
+        Vec3 at = over(pos).relative(facing(level, pos), 0.4);
+        Display.ItemDisplay shown = HubShows.show(level, at.add(0, -IN_BOX, 0), facing(level, pos).toYRot(), 0, 1.1f, given);
         open(level, pos, true);
+        play(level, machine(level, pos, false), ShrineBlockEntity.PULL);
         KitFx.sound(level, at, SoundEvents.ENDER_CHEST_OPEN, 1, 0.8f);
         KitFx.particles(level, KitFx.TEAL_BIG, at, 20, 0.3, 0.1);
         List<WeaponLoot.Entry> all = WeaponLoot.all().stream().filter(e -> WeaponLoot.GAMBLED.contains(e.kind()) && ItemPool.allows(e.id())).toList();
@@ -230,20 +246,22 @@ public final class WeaponShrine {
         int[] next = {1, 0};
         DelayedHits.repeat(1, LootTuning.GAMBLE_TICKS, i -> {
             int tick = i + 1;
+            // Out of the box once its lid is up.
+            if (tick == LID) HubShows.glide(shown, at);
             if (tick < flicker) {
                 if (tick >= next[0]) {
                     // Slower and slower: from two ticks a weapon to nine.
                     next[0] = tick + 2 + 7 * tick * tick / (flicker * flicker);
-                    shown.setItem(all.get(level.random.nextInt(all.size())).stack().get());
+                    shown.getSlot(0).set(all.get(level.random.nextInt(all.size())).stack().get());
                     KitFx.sound(level, at, SoundEvents.UI_BUTTON_CLICK.value(), 0.4f, 0.7f + 0.9f * tick / flicker);
                 }
                 return true;
             }
             // The light says how good it is a moment before anyone sees what it is.
-            for (int up = 0; up < 6; up++) KitFx.particles(level, light, at.add(0, up * 0.45 - 0.2, 0), 1, 0.12, 0);
+            for (int up = 0; up < 6; up++) KitFx.particles(level, light, at.add(0, up * 0.45 - 0.9, 0), 1, 0.12, 0);
             if (tick == flicker) KitFx.sound(level, at, SoundEvents.BEACON_POWER_SELECT, 0.8f, 0.8f + 0.25f * result.tier().ordinal());
             if (tick == flicker + LootTuning.GAMBLE_LIGHT) {
-                shown.setItem(won.copy());
+                shown.getSlot(0).set(won.copy());
                 KitFx.sound(level, at, SoundEvents.FIREWORK_ROCKET_BLAST, 0.7f, 1.2f);
                 KitFx.particles(level, light, at, 16, 0.45, 0.1);
             }
@@ -276,18 +294,21 @@ public final class WeaponShrine {
     }
 
     private static Vec3 over(BlockPos pos) {
-        return Vec3.atBottomCenterOf(pos).add(0, 0.85, 0);
+        return Vec3.atBottomCenterOf(pos).add(0, OVER_BOX, 0);
     }
 
-    private static ItemEntity show(ServerLevel level, Vec3 at, ItemStack stack, int ticks) {
-        ItemEntity shown = new ItemEntity(level, at.x, at.y, at.z, stack, 0, 0, 0);
-        shown.setNoGravity(true);
-        shown.setNeverPickUp();
-        shown.setInvulnerable(true);
-        // If the server stops midway, the copy on show removes itself when the level is next loaded.
-        shown.lifespan = ticks + 20;
-        level.addFreshEntity(shown);
-        return shown;
+    private static Direction facing(ServerLevel level, BlockPos box) {
+        BlockState state = level.getBlockState(box);
+        return state.getBlock() instanceof ShrineBlock ? ShrineBlock.facing(state) : Direction.NORTH;
+    }
+
+    /** The hammer or the reels that go with this box, if they stand there. */
+    private static @Nullable BlockPos machine(ServerLevel level, BlockPos box, boolean update) {
+        return BlockPos.findClosestMatch(box, ShrinePlate.ASIDE, 1, at -> level.getBlockState(at).getBlock() instanceof ShrinePlate plate && plate.update == update).orElse(null);
+    }
+
+    private static void play(ServerLevel level, @Nullable BlockPos machine, String animation) {
+        if (machine != null && level.getBlockEntity(machine) instanceof ShrineBlockEntity moving) moving.triggerAnim(ShrineBlockEntity.MOVES, animation);
     }
 
     private static void open(ServerLevel level, BlockPos pos, boolean open) {
@@ -319,25 +340,45 @@ public final class WeaponShrine {
         return false;
     }
 
-    /** The box in the middle, with a plate on either side ({@link ShrinePlate}). Using the box itself gambles. */
-    public static final class BoxBlock extends ClickBlock {
+    /** The box in the middle, with a machine on either side ({@link ShrinePlate}). Using the box itself gambles. */
+    public static final class BoxBlock extends ClickBlock implements ShrineBlock {
         public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
-        /** Lower than a block, so that the weapon on show isn't pushed out of it. */
-        private static final VoxelShape SHAPE = box(0.5, 0, 0.5, 15.5, 12, 15.5);
+        private static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+        private static final Map<Direction, VoxelShape> SHAPES = ShrineBlock.shapes(ShrineKind.BOX);
 
         BoxBlock(Properties properties) {
             super(properties, true);
-            registerDefaultState(defaultBlockState().setValue(OPEN, false));
+            registerDefaultState(defaultBlockState().setValue(OPEN, false).setValue(FACING, Direction.NORTH));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(OPEN);
+            builder.add(OPEN, FACING);
+        }
+
+        @Override
+        public ShrineKind shrine() {
+            return ShrineKind.BOX;
+        }
+
+        @Override
+        public boolean on(BlockState state) {
+            return state.getValue(OPEN);
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new ShrineBlockEntity(pos, state);
+        }
+
+        @Override
+        protected RenderShape getRenderShape(BlockState state) {
+            return RenderShape.ENTITYBLOCK_ANIMATED;
         }
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return SHAPE;
+            return SHAPES.get(state.getValue(FACING));
         }
 
         @Override

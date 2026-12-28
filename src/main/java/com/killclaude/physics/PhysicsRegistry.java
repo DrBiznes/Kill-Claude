@@ -53,11 +53,12 @@ public final class PhysicsRegistry {
     }
 
     /**
-     * Removes the bodies of an owner and of every owner under it, and stops any platform among them.
+     * Removes the bodies and ropes of an owner and of every owner under it, and stops any platform among them.
      *
      * @return how many bodies were removed
      */
     public static int remove(ServerLevel level, String owner) {
+        com.killclaude.physics.rope.Ropes.cut(level, owner);
         List<UUID> ids = bodies(level, owner);
         owners(level).keySet().removeIf(key -> covers(owner, key));
         KinematicMover.forget(level, ids);

@@ -97,6 +97,8 @@ neoForge {
             client()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.roomShots', (project.findProperty('room') ?: 'all').toString()
+            // -Pweather=calm or full: the layers' weather in the pictures (docs/SKIES.md).
+            systemProperty 'killclaude.dev.weather', (project.findProperty('weather') ?: '').toString()
             systemProperty 'killclaude.dev.panorama', project.hasProperty('panorama').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
@@ -218,7 +220,7 @@ neoForge {
             client()
             gameDirectory = project.file('build/selftest/menu')
             systemProperty 'killclaude.dev.menuSelfTest', 'true'
-            // -Ponly=claude: just the Claude page in the options.
+            // -Ponly=claude: just the Claude page in the options. -Ponly=menu: just the main menu and its pictures.
             systemProperty 'killclaude.dev.menuSelfTest.only', (project.findProperty('only') ?: '').toString()
         }
 

@@ -123,7 +123,6 @@ public final class ItemTuning {
     // Bug Report: this much more to an enemy with so many different effects on it.
     public static final double REPORT_BONUS = 0.25;
     public static final int REPORT_EFFECTS = 2;
-    public static final int REPORT_SHOWN_EVERY = 40;
     /** Segfault: the most bleeds one fallen enemy passes on, or a crowd would end with thousands. */
     public static final int SEGFAULT_MOST = 6;
     public static final double SEGFAULT_RADIUS = 4;

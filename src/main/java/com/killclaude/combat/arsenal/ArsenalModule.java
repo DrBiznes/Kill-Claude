@@ -6,12 +6,9 @@ import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import java.util.function.BiConsumer;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -32,7 +29,6 @@ public final class ArsenalModule {
         ReplyModule.init(modBus);
         MeleeModule.init(modBus);
         modBus.addListener(ArsenalModule::registerPayloads);
-        modBus.addListener(ArsenalModule::addToCreativeTab);
         SpellModule.registerTriggers();
 
         NeoForge.EVENT_BUS.addListener((PlayerTickEvent.Post event) -> {
@@ -56,12 +52,5 @@ public final class ArsenalModule {
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) ActionServer.onInput(payload, player);
                 }));
-    }
-
-    private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() != CreativeModeTabs.COMBAT) return;
-        BuiltInRegistries.ITEM.stream()
-                .filter(item -> item instanceof ActionItem)
-                .forEach(event::accept);
     }
 }

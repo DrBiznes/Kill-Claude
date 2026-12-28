@@ -1,5 +1,7 @@
 package com.killclaude.dev;
 
+import static com.killclaude.dev.PlaygroundSelfTest.aimNow;
+import static com.killclaude.dev.PlaygroundSelfTest.cameraNow;
 import static com.killclaude.dev.PlaygroundSelfTest.check;
 import static com.killclaude.dev.PlaygroundSelfTest.closeUp;
 import static com.killclaude.dev.PlaygroundSelfTest.look;
@@ -16,6 +18,7 @@ import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.ending.drive.GuardianRideEntity;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.net.FilmPayload.Kind;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
@@ -28,6 +31,7 @@ import com.killclaude.world.Playground;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -150,6 +154,36 @@ final class CameraScript {
         key("v");
         sees("first_person", "in the end");
         then(1, player -> closeUp = false);
+    }
+
+    /** The view over the shoulder beside a physics object: the crosshair sits on it, and the camera stays out of it. */
+    static void bodies(Map<String, PlacedButton> buttons) {
+        stand(Yards.PROP_DROP.getX() + 7.5, Yards.PROP_DROP.getZ() + 0.5, 90);
+        press(buttons, "physics/clear_bodies", 5);
+        press(buttons, "physics/big_crate", 5);
+        then(60, player -> closeUp = true);
+        key("v");
+        then(30, player -> look(player, crate(player)));
+        then(5, player -> {
+            double far = crate(player).distanceTo(player.getEyePosition());
+            check("the crosshair is on the crate", aimNow > far - 2 && aimNow < far + 1, aimNow + " of " + far);
+        });
+        // With their back to it.
+        then(30, player -> {
+            Vec3 at = crate(player);
+            player.teleportTo(player.serverLevel(), at.x + 1.6, Playground.STAND_Y, at.z, Set.of(), -90, 0);
+        });
+        then(5, player -> check("the camera stays out of the crate", viewNow.equals("shoulder") && cameraNow < 1.8, cameraNow + " from the eyes"));
+        then(40, player -> player.teleportTo(player.serverLevel(), player.getX() + 6, Playground.STAND_Y, player.getZ(), Set.of(), -90, 0));
+        then(5, player -> check("and goes back out", cameraNow > 2.4, cameraNow + " from the eyes"));
+        key("v");
+        press(buttons, "physics/clear_bodies", 5);
+        then(1, player -> closeUp = false);
+    }
+
+    private static Vec3 crate(ServerPlayer player) {
+        return SableBridge.bodies(player.serverLevel()).stream().map(SableBridge.Body::position)
+                .min(Comparator.comparingDouble(at -> at.distanceToSqr(Vec3.atCenterOf(Yards.PROP_DROP)))).orElse(Vec3.ZERO);
     }
 
     /** Nearest first. */

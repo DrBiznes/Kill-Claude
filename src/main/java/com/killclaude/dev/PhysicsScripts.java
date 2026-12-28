@@ -41,6 +41,9 @@ final class PhysicsScripts {
         view(80, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), -15, false);
         BlockPos side = board.plot().at(-14, 8, 14);
         view(80, side.getX(), side.getY(), side.getZ(), -70, 5, true);
+        // Close to the lower station, for the chairs themselves.
+        BlockPos near = board.plot().at(11, 0, 12);
+        view(100, near.getX(), near.getY(), near.getZ(), 145, 5, true);
         double[] from = new double[1];
         for (String ride : new String[] {"ride", "down"}) {
             press(buttons, "chairlift/" + ride, 5);

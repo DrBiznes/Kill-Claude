@@ -14,6 +14,7 @@ import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.director.LootOdds;
 import com.killclaude.items.ItemTuning;
 import com.killclaude.items.Passive;
+import com.killclaude.items.ProcFeed;
 import com.killclaude.items.Tier;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -221,6 +222,34 @@ public final class ProcGameTests {
         Statuses.slow(e, 0.3, 100);
         s.near(s.hit(e, 4).amount(), 4 * (1 + ItemTuning.REPORT_BONUS), "bleeding and slowed");
         check(helper, Statuses.bleeds(e) == 3, "bleeds " + Statuses.bleeds(e));
+        s.done();
+    }
+
+    /** What the HUD hears of: whatever had a part in a hit, and of a lucky roll only the item that made the difference. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "procs_shown", timeoutTicks = 60)
+    public static void hudHearsOfThem(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        for (Passive passive : List.of(Passive.BLAST_RADIUS, Passive.CRITICAL_PATH, Passive.WEBHOOK, Passive.FAN_OUT, Passive.HEADROOM)) s.give(passive, 1);
+        s.tick();
+        sure(s);
+        crit(s, s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 4)), 2);
+        for (Passive passive : List.of(Passive.BLAST_RADIUS, Passive.CRITICAL_PATH, Passive.WEBHOOK, Passive.FAN_OUT)) s.check(ProcFeed.shownForTest(s.player, passive), passive + " is silent");
+        s.check(!ProcFeed.shownForTest(s.player, Passive.HEADROOM), "Headroom has nothing to say");
+
+        s.player.getInventory().clearContent();
+        for (Passive passive : List.of(Passive.LUCKY_SEED, Passive.CHERRY_PICK, Passive.HIGH_CONFIDENCE)) s.give(passive, 1);
+        s.tick();
+        ProcFeed.lucky(s.player, 0.09, 0.1);
+        ProcFeed.crit(s.player, 0.04, 0.15);
+        for (Passive passive : List.of(Passive.LUCKY_SEED, Passive.CHERRY_PICK, Passive.HIGH_CONFIDENCE)) s.check(!ProcFeed.shownForTest(s.player, passive), passive + " takes credit for a plain roll");
+        ProcFeed.crit(s.player, 0.1, 0.15);
+        s.check(ProcFeed.shownForTest(s.player, Passive.HIGH_CONFIDENCE) && !ProcFeed.shownForTest(s.player, Passive.LUCKY_SEED), "a crit from High Confidence");
+        // One seed makes 10% into 14.6%.
+        ProcFeed.lucky(s.player, 0.12, 0.1);
+        s.check(ProcFeed.shownForTest(s.player, Passive.LUCKY_SEED) && !ProcFeed.shownForTest(s.player, Passive.CHERRY_PICK), "a roll the seed saved");
+        ProcFeed.lucky(s.player, 0.18, 0.1);
+        s.check(ProcFeed.shownForTest(s.player, Passive.CHERRY_PICK), "a roll only the Cherry Pick saved");
         s.done();
     }
 }
