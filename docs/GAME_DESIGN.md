@@ -109,7 +109,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 - **One save** for the game. There are no worlds to manage. Progress lives in it; friends join yours. Whoever joins in the middle of a run watches it, and plays the next ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
 - **Before you save Claude the menu says *ClaudeCraft*,** done badly, and plays *Ward*. Afterwards it says *Kill Claude*, clean, and plays *Wait* (**Decided**, james, 2026-12-27; STORY §2a).
 - A line under the logo is the host talking. Before you save Claude it is a little off.
-- **A run starts with an invitation.** Talk to Claude in the hub: *"Hi! Would you like to play a game?"*, then *"Are you sure?"* The boss's
+- **A run starts with an invitation.** Talk to Claude in the hub: *"Hi! Would you like to play a game?"*, then *"Are you sure?"* The very first time he writes you a letter, meets you at the landing and walks you there (STORY §2c). The boss's
   finisher mirrors it (§2.8).
 
 ### 2.2 The hub
@@ -194,14 +194,15 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 | Beat | What the game does |
 |---|---|
 | Every shop | A "Claude" behind the counter, a copy that is worse on each layer, full Grok on the last (AI_DIRECTOR, "The shopkeeper") |
-| Claude, the live director | **He is hacked a little more on every layer** (**Decided**, james, 2026-12-27): one hiccup on layer 1, glitches on 2, two voices on 3, the bad copy on 4. In his face, his lines and his cards, never in the rules or the hints (STORY §2, AI_DIRECTOR §6). His face at the top right also shows the difficulty (HUD §2e) |
+| Claude, the live director | **He walks with you in person** through every layer, looks for what is wrong with his worlds and never harms anything (**Decided**, james, 2026-12-28). **He is hacked a little more on every layer** (**Decided**, james, 2026-12-27): one hiccup on layer 1, glitches on 2, two voices on 3, gone in the finale. In his face, his lines and his cards, never in the rules or the hints (STORY §2, AI_DIRECTOR §6). His face at the top right also shows the difficulty (HUD §2e) |
 | A Guardian falls, on every layer | It opens, and the Keeper inside climbs out. In the hub that world is put right |
 
 ### 2.6 The last world starts
-- Straight from layer 3, without an ending in between. Claude is no longer himself: the voice, the face and the cards are **Grok**'s, under Claude's name, and nobody says so. His own face flickers through.
-- **The Rebalance** (**Decided**, james, 2026-12-27; no scene): each player loses one item or weapon, something their build leans on but can survive without. The boss uses them against you, and Claude gives them back in the last phase.
+- **The Rebalance** (**Decided**, james, 2026-12-27; no scene): as the last layer starts, each player loses one item or weapon, something their build leans on but can survive without. The boss uses them against you, and Claude gives them back in the last phase.
+- After its Guardian comes the finale: the road home, then the last fight in the ruined hub ([FINALE.md](FINALE.md)). There Claude is gone from the corner of the screen, and an orange light goes ahead instead.
 
 ### 2.7 Layer 4, taken over
+*Not in 0.1.0, which goes from layer 3 to the finale (**Decided**, james, 2026-12-28). It stays the plan for later.*
 - An ordinary world with a corruption pass over it: sculk and blackstone, things at the wrong angle, most lights out (STORY §3). Any world can be
   the one, so there are no separate worlds to build for it.
 - Same rules, meaner: Hallucination enemies, cursed deals, the Pacer's hostile profile (AI_DIRECTOR §2).
@@ -211,8 +212,8 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 ### 2.8 Boss and ending
 - **The final door has Claude's name on it.** The thing inside wears his face. The mask cracks and it is **Mecha Grok** (FINALE §2).
 - In the last phase the real Claude is back and fights on your side.
-- The finisher is his: *"Are you sure?"*, as when he started the run. You came to kill Claude and end up saving him.
-- He hands you an empty request card: *"Your turn. What should I build next?"*
+- The finisher is his: *"Are you sure?"*, as when he started the run. You say yes, and he breaks his own rule and lands the last blow with you (**Decided**, james, 2026-12-28). You came to kill Claude and end up saving him.
+- He hands you an empty request card: *"Your turn. What should we build next?"*
 - The hub and the menu are put right for good, in that save.
 
 ### 2.9 Parody rules (Grok)

@@ -4,7 +4,6 @@ What the hub means in the story is in [STORY.md](STORY.md) §6. This doc is the 
 Everything here is Claude's call unless marked.
 
 **Where it stands (2026-12-28).** It is the game's hub, in both versions, and the old one is gone. Every place in §2 is built except `spare_east` and the last three worktables. What it shows comes from real runs (§4c, dev/PROFILE): the monument, the worktables, the museum, the trophies, the log, the Keepers, the storage hall and the ranch. You can also walk it from the playground (§9).
-**The game itself still uses the old, small hub** (§8) until the new one has its gate, its meeting place and its people.
 
 ## 1. What it is
 
@@ -282,6 +281,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 **What you can do there:**
 
 - **Pick a class** by clicking a teacher. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
+- **The first time, Claude meets you at the landing** and walks you to the gate: `world/hub/opening` (STORY §2c), led by `HubClaude.lead`. `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
 - **Start a run** by clicking Claude three times: the offer, "Are you sure?", and he hands you the first card and opens the gate for two minutes. The run starts when everybody stands in it.
 - **Only watch** by clicking the bench beside the gate, and play again by clicking it once more ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)). `HubGate.BENCH` is where it stands. Its robot: `scripts/cloud-client.sh runHubSelfTest -Pland=watch`.
 - **Talk.** Nobody explains the plot (STORY §2b).
@@ -295,6 +295,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
 - **The whole story:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win on foot, leaves and rejoins a run on the way, and photographs everybody (`client/dev/HubSelfTest`). It walks fixed points, which move with the places.
+- **The opening:** the button *The opening* on the board THE HUB shows the letter and the walk again. `runHubSelfTest -Pland=opening` (`=opening_ahead`: running past him) plays it as a new player, from the letter to the first words in The Terraces. The other robots leave it out (`killclaude.dev.noOpening`).
 - **One version:** `-Pland=before` (or `after`) photographs the places, picks a class, borrows a weapon, loses it by leaving, and starts a run at the gate. `-Pshots=range_` takes only the pictures whose names begin like that.
 - **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.
 
