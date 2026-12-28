@@ -145,7 +145,7 @@ Minecraft doesn't let a player walk on a moving, tilted model. So **the arm is a
 
 ## 6. Models
 
-F1 to F5 are drawn, and F6 for The Tutorial and the King of the Castle. Layer 3's two final bosses need models before they can have seats. What code has to know about each: [ENEMIES.md](ENEMIES.md) §8.
+All are drawn, F6 for all four final bosses. What code has to know about each: [ENEMIES.md](ENEMIES.md) §8.
 
 | # | Model | What for |
 |---|---|---|
