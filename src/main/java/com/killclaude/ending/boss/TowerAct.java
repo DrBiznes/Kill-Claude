@@ -19,6 +19,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /** The third part: Claude builds a way up, and what is left of the other one deletes the ground below it. */
@@ -93,6 +94,11 @@ final class TowerAct extends Act {
         for (; this.removed < until; this.removed++) clear(this.steps.get(this.removed));
         for (ServerPlayer player : fighters) this.fight.live.safeAt(player, this.fight.world(step.feet()));
         this.fight.sound(this.fight.world(step.feet()), SoundEvents.NOTE_BLOCK_CHIME.value(), 2, 0.8f + 0.1f * this.landing);
+    }
+
+    /** A little ahead of whoever is first, or null while there is nothing to climb. */
+    @Nullable Vec3 next() {
+        return this.fighting || this.built == 0 ? null : this.fight.world(this.steps.get(Math.min(this.built - 1, this.best + 2)).feet());
     }
 
     private int number(int landing) {

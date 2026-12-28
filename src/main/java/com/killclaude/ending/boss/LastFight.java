@@ -37,6 +37,9 @@ public final class LastFight implements Encounter {
     public static final String ID = "last";
     private static final float[] SHARE = {0.3f, 0.45f, 0.24f, 0.01f};
 
+    /** The one that is going on, for the chat and for robots. */
+    private static @Nullable LastFight now;
+
     final LiveSite live;
     final Random random;
     final Feather feather = new Feather();
@@ -52,6 +55,7 @@ public final class LastFight implements Encounter {
     final TowerAct tower;
 
     LastFight(LiveSite live, int party, ActorEntity he) {
+        now = this;
         this.live = live;
         this.party = Math.max(1, party);
         this.health = Economy.bossHealth(live.run.difficulty()) * (1 + 0.6 * (this.party - 1));
@@ -200,7 +204,21 @@ public final class LastFight implements Encounter {
 
     /** What somebody wrote while the last question is open. */
     public static void heard(ServerPlayer player, String text) {
-        AskAct.heard(player, text);
+        if (now != null && now.acts.get(now.act) instanceof AskAct ask && now.live.run.party().contains(player)) ask.heard(text);
+    }
+
+    public static @Nullable LastFight now() {
+        return now;
+    }
+
+    /** Where somebody who climbs has to go next, for robots. */
+    public @Nullable Vec3 wayUp() {
+        return this.acts.get(this.act) == this.tower ? this.tower.next() : null;
+    }
+
+    /** Leaves out what comes before a part, for practice. */
+    void skipTo(int part) {
+        for (; this.act < part; this.act++) this.acts.get(this.act).skip();
     }
 
     @Override
@@ -239,11 +257,12 @@ public final class LastFight implements Encounter {
 
     @Override
     public Component title() {
-        return Component.translatable("killclaude.ending.claude");
+        return Component.translatable("killclaude.ending." + (this.act == 0 ? "claude" : this.act == 1 ? "mecha" : "core"));
     }
 
     @Override
     public void end() {
+        if (now == this) now = null;
         this.acts.forEach(Act::end);
         this.feather.end(this.live.level.getServer());
         this.stage.forEach(Entity::discard);

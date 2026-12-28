@@ -29,6 +29,9 @@ abstract class Act {
     /** Takes back what it did to players. Blocks and entities go by themselves. */
     void end() {}
 
+    /** Leaves the stage as it is after it. */
+    void skip() {}
+
     /** For the robot's log. */
     abstract String describe();
 }

@@ -6,15 +6,12 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 /** Everything stops, and Claude asks once more. Anybody can say yes, with a word or with a blow. */
 final class AskAct extends Act {
     private static final Pattern YES = Pattern.compile("\\b(y|ye|yes|yea|yeah|yep|yup|sure|ok|okay|do it|please|ja|oui|si|da)\\b", Pattern.CASE_INSENSITIVE);
     private static final int ANSWER = 400, BURST = 24;
 
-    /** The one question that is open, for the chat. */
-    private static @Nullable AskAct open;
     private int burstAt = -1;
     private boolean said;
 
@@ -30,7 +27,6 @@ final class AskAct extends Act {
             core.sound(SoundEvents.BEACON_DEACTIVATE, 2, 0.6f);
         }
         if (this.ticks == 30) {
-            open = this;
             core.open(true);
             core.onHit((source, amount) -> {
                 yes();
@@ -57,23 +53,17 @@ final class AskAct extends Act {
     private void yes() {
         if (this.burstAt >= 0) return;
         this.burstAt = this.ticks + 1;
-        end();
         this.fight.core.open(false);
         this.fight.core.onHit(null);
     }
 
-    static void heard(ServerPlayer player, String text) {
-        if (open == null || open.fight.live.run.party().stream().noneMatch(p -> p == player)) return;
-        if (YES.matcher(text).find()) open.yes();
-        else if (!open.said) {
-            open.said = true;
-            open.fight.say("sure.wait");
+    void heard(String text) {
+        if (this.ticks < 30) return;
+        if (YES.matcher(text).find()) yes();
+        else if (!this.said) {
+            this.said = true;
+            this.fight.say("sure.wait");
         }
-    }
-
-    @Override
-    void end() {
-        if (open == this) open = null;
     }
 
     @Override

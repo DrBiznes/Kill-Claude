@@ -34,8 +34,8 @@ import org.joml.Vector3f;
 public final class ArmEntity extends ActorEntity {
     /** Along the floor and up. */
     public static final double LENGTH = 24, RISE = 12, WIDTH = 4;
-    public static final int WARN = 40, FALL = 5, REST = 180, LIFT = 20, WAIT = 50, FIST = 22;
-    private static final int SHAKE_AT = 60, SHAKE = 10;
+    public static final int WARN = 40, FALL = 5, REST = 210, LIFT = 20, WAIT = 50, FIST = 22;
+    private static final int SHAKE_AT = 70, SHAKE = 13;
     private static final double STRIP = 5, DAMAGE = 7, FIST_DAMAGE = 6, FIST_WIDE = 3.2;
     private static final float BELOW = 0.35f;
 

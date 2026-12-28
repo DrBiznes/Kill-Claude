@@ -32,7 +32,7 @@ final class EndingScript {
     }
 
     /** In front of the board: its buttons do nothing while nobody is near. */
-    private static void visit(String id) {
+    static void visit(String id) {
         Board board = board(id);
         BlockPos front = board.first().relative(board.facing(), 5);
         PlaygroundSelfTest.view(60, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
@@ -109,7 +109,7 @@ final class EndingScript {
         return player.serverLevel().getEntitiesOfClass(ArmEntity.class, new AABB(player.blockPosition()).inflate(60)).stream().findFirst().orElse(null);
     }
 
-    private static void look(ServerPlayer player, Vec3 at) {
+    static void look(ServerPlayer player, Vec3 at) {
         Vec3 way = at.subtract(player.getEyePosition());
         player.teleportTo(player.serverLevel(), player.getX(), player.getY(), player.getZ(), Set.of(), (float) Math.toDegrees(Math.atan2(-way.x, way.z)),
                 (float) Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance())));

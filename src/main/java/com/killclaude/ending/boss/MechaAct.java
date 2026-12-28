@@ -8,21 +8,24 @@ import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /** The second part: he wears the town. An arm comes down, somebody runs up it and breaks the lock, and the house goes home. */
 final class MechaAct extends Act {
-    private enum Step { RISE, ATTACK, SLAM, BREAK, OPEN, FALL }
+    private enum Step { RISE, EDIT, ATTACK, SLAM, BREAK, OPEN, FALL }
 
-    private enum Attack { RAIN, FIST, BEAM }
+    private enum Attack { RAIN, FIST, BEAM, MELTDOWN }
 
     /** What he does before an arm comes down, round by round. */
     private static final List<List<Attack>> ROUNDS = List.of(
             List.of(Attack.RAIN, Attack.FIST),
             List.of(Attack.BEAM, Attack.RAIN, Attack.FIST, Attack.BEAM),
-            List.of(Attack.FIST, Attack.BEAM, Attack.RAIN));
+            List.of(Attack.MELTDOWN, Attack.FIST, Attack.BEAM, Attack.RAIN));
+    /** The one joke of its kind in the game (james, 2026-12-28). It comes with the worst edit. */
+    private static final String MUSTACHE = "mustache";
     private static final int PER_SLAM = 2;
-    private static final double LOCK = 110, ARM_OUT = 8.75;
+    private static final double LOCK = 80, ARM_OUT = 8.75;
     private static final float ARM_SPREAD = 42;
 
     private ActorEntity body;
@@ -31,6 +34,8 @@ final class MechaAct extends Act {
     private Step step = Step.RISE;
     private int round, attack, since;
     private boolean broke;
+    /** Somebody changes his prompt before every round. */
+    private @Nullable PromptBox prompt;
 
     MechaAct(LastFight fight) {
         super(fight);
@@ -54,6 +59,7 @@ final class MechaAct extends Act {
     boolean play(List<ServerPlayer> fighters) {
         switch (this.step) {
             case RISE -> rise();
+            case EDIT -> edit();
             case ATTACK -> {
                 if (attack(fighters)) {
                     this.attack++;
@@ -74,6 +80,7 @@ final class MechaAct extends Act {
     private void rise() {
         if (this.t == 0) {
             this.body = this.fight.cast("mecha_grok", 2, 9, 20, LastTown.HIS_PLACE, 0);
+            this.body.hide(MUSTACHE);
             this.body.play("spawn", 60, "idle");
             this.fight.title("mecha", true);
             this.body.sound(SoundEvents.WARDEN_EMERGE, 4, 0.7f);
@@ -87,7 +94,26 @@ final class MechaAct extends Act {
             this.fight.grok("mecha.hello", true);
             this.fight.crowd();
         }
-        if (this.t >= 80) step(Step.ATTACK);
+        if (this.t >= 100) step(Step.EDIT);
+    }
+
+    private void edit() {
+        int number = this.round + 1;
+        if (this.t == 0) {
+            this.prompt = new PromptBox(this.fight, number);
+            if (number == 1) this.fight.say("mecha.who");
+        }
+        if (this.prompt != null && this.prompt.tick(this.t)) {
+            this.prompt = null;
+            this.fight.grok("mecha.round." + number, true);
+            if (number == 3) {
+                this.body.show(MUSTACHE);
+                this.body.over("mustache_on");
+                this.body.sound(SoundEvents.CHICKEN_EGG, 4, 0.5f);
+            }
+        }
+        if (this.t == PromptBox.TICKS + 30) this.fight.say("mecha.after." + number);
+        if (this.t >= PromptBox.TICKS + 40) step(Step.ATTACK);
     }
 
     // ---------------------------------------------------------------- what he does
@@ -98,6 +124,7 @@ final class MechaAct extends Act {
             case RAIN -> rain(fighters);
             case FIST -> fists(fighters);
             case BEAM -> beam();
+            case MELTDOWN -> meltdown(fighters);
         };
     }
 
@@ -122,17 +149,39 @@ final class MechaAct extends Act {
     }
 
     private boolean beam() {
-        if (this.t == 0) {
+        beamAt(this.t);
+        if (this.t == 80) this.body.play("idle");
+        return this.t >= 95;
+    }
+
+    /** One of them, by the ticks since it began. */
+    private void beamAt(int t) {
+        if (t == 0) {
             this.body.play("telegraph_beam", 30, "attack_beam");
             this.body.sound(SoundEvents.BEACON_POWER_SELECT, 4, 0.6f);
             HazardEntity.spawn(this.body, Kind.STRIP, this.body.position(), -62, new Vector3f(40, 1.6f, 30), new Vector3f(), "mech_beam", 0);
         }
-        if (this.t == 30) {
+        if (t == 30) {
             HazardEntity.spawn(this.body, Kind.BEAM, this.body.position(), 0, new Vector3f(40, 0.9f, 40), new Vector3f(-62, 62, Sweeps.LIGHT.ordinal()), "mech_beam", 7);
             this.body.sound(SoundEvents.WARDEN_SONIC_BOOM, 3, 1.2f);
         }
-        if (this.t == 80) this.body.play("idle");
-        return this.t >= 95;
+    }
+
+    /** Three beams and slabs between them, while his company says it is sorry. */
+    private boolean meltdown(List<ServerPlayer> fighters) {
+        int one = 80, now = this.t % one;
+        if (this.t < 3 * one) {
+            beamAt(now);
+            if (this.t % 20 == 10) slab(this.fight.under(this.fight.anyOf(fighters)));
+        }
+        if (this.t == 5) this.fight.grok("mecha.meltdown", true);
+        if (this.t == one) this.fight.grok("mecha.sorry.1", true);
+        if (this.t == 2 * one) this.fight.grok("mecha.sorry.2", true);
+        if (this.t == 3 * one) {
+            this.body.play("idle");
+            this.fight.say("mecha.sorry");
+        }
+        return this.t >= 3 * one + 30;
     }
 
     private void slam(List<ServerPlayer> fighters) {
@@ -144,6 +193,7 @@ final class MechaAct extends Act {
             this.body.play(next() == 0 ? "stuck_left" : "stuck_right");
         }
         if (this.broke) {
+            this.broke = false;
             step(this.round < 2 ? Step.BREAK : this.arms[1].isLocked() ? Step.SLAM : Step.OPEN);
             // The second arm of the last round waits until the first one is up again.
             if (this.step == Step.SLAM) this.t = -61;
@@ -187,8 +237,7 @@ final class MechaAct extends Act {
         this.round++;
         this.attack = this.since = 0;
         if (this.round == 2) for (ArmEntity arm : this.arms) arm.lock(this.fight.strength(LOCK));
-        this.fight.grok("mecha.round." + (this.round + 1), true);
-        step(Step.ATTACK);
+        step(Step.EDIT);
     }
 
     private void open(List<ServerPlayer> fighters) {
@@ -223,15 +272,25 @@ final class MechaAct extends Act {
         }
         if (this.t == 12) {
             this.body.hide("core");
-            this.fight.core = this.fight.cast("grok_core", 1.6f, 1.9f, 1.9f, LastTown.HIS_PLACE.add(0, 14, 5), 0);
-            this.fight.core.play("spawn", 12, "idle");
-            this.fight.grok("tower.hello", true);
+            core();
         }
         if (this.t < 60) return false;
         this.fight.puff(this.body.position());
         this.body.discard();
         for (ArmEntity arm : this.arms) arm.discard();
         return true;
+    }
+
+    @Override
+    void skip() {
+        core();
+        this.fight.claude(new Vec3(0.5, LastTown.FLOOR, -1.5), 0);
+    }
+
+    private void core() {
+        this.fight.core = this.fight.cast("grok_core", 1.6f, 1.9f, 1.9f, LastTown.HIS_PLACE.add(0, 14, 5), 0);
+        this.fight.core.play("spawn", 12, "idle");
+        this.fight.grok("tower.hello", true);
     }
 
     @Override

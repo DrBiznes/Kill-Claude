@@ -240,6 +240,12 @@ final class TableAct extends Act {
     }
 
     @Override
+    void skip() {
+        this.fight.live.unstage("table");
+        this.he.discard();
+    }
+
+    @Override
     float left() {
         return Math.max(0, this.masks - 1 + this.mask / this.full) / MASKS;
     }

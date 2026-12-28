@@ -12,6 +12,9 @@ import org.jetbrains.annotations.Nullable;
 final class Waiting extends Show {
     private static final int LONGEST = 600;
 
+    /** Which part the next one begins with. Only the playground sets it. */
+    static int from;
+
     private int here;
     private @Nullable ActorEntity he;
 
@@ -30,6 +33,8 @@ final class Waiting extends Show {
         if (inside < standing.size() && here < LONGEST) return false;
         LastFight fight = new LastFight(site, standing.size(), he);
         he = null;
+        fight.skipTo(from);
+        from = 0;
         site.fight(new Site.Fight(LastFight.ID, Site.NEVER, List.of(), List.of(), List.of(), 0, fight.waveCount(), false, null, live -> live.play(new Homecoming(live, fight))),
                 fight, Component.translatable("killclaude.ending.claude"));
         return true;

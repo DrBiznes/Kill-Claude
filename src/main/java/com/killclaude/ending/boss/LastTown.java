@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
@@ -106,7 +107,9 @@ public final class LastTown {
                 double deep = depth(x, z);
                 // Water would hang there in walls.
                 if (deep == 0 || y < Homestead.YARD - deep || !state.getFluidState().isEmpty()) continue;
-                to.set(x, y, z, state);
+                // Sand with nothing under it would fall.
+                boolean hangs = state.getBlock() instanceof FallingBlock && y - 1 < Homestead.YARD - deep;
+                to.set(x, y, z, hangs ? Blocks.SANDSTONE.defaultBlockState() : state);
             }
         });
         from.blockEntities().long2ObjectEntrySet().forEach(entry -> {
@@ -115,7 +118,12 @@ public final class LastTown {
         });
     }
 
-    private static final Block[] TORN = {Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.GRASS_BLOCK, Blocks.GRAVEL, Blocks.GRASS_BLOCK, Blocks.ROOTED_DIRT};
+    /** What is left of the lawn, by one noise for bare ground and one for how it was torn. */
+    private static Block ground(int x, int z) {
+        if (Noise.at(815, x / 6.0, 0, z / 6.0) < 0.5) return Blocks.GRASS_BLOCK;
+        double torn = Noise.at(817, x / 3.0, 0, z / 3.0);
+        return torn < 0.4 ? Blocks.COARSE_DIRT : torn < 0.62 ? Blocks.ROOTED_DIRT : Blocks.GRAVEL;
+    }
 
     /** Level, open to the sky, and with the hole he will stand in. */
     private static void yard(Volume v) {
@@ -130,7 +138,7 @@ public final class LastTown {
                 for (int y = bottom; y < FLOOR; y++) {
                     if (hole && y > FLOOR - 9) clear(v, x, y, z);
                     else if (hole && y == FLOOR - 9) v.set(x, y, z, Blocks.BLACK_CONCRETE.defaultBlockState());
-                    else if (y == FLOOR - 1) v.set(x, y, z, TORN[(int) (Noise.at(815, x / 5.0, 0, z / 5.0) * 5.99)].defaultBlockState());
+                    else if (y == FLOOR - 1) v.set(x, y, z, ground(x, z).defaultBlockState());
                     else if (v.isOpen(x, y, z)) v.set(x, y, z, (y > FLOOR - 5 ? Blocks.DIRT : Blocks.STONE).defaultBlockState());
                 }
             }
