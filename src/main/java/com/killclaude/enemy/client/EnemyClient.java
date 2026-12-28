@@ -31,6 +31,7 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.THERMOSTAT.get(), ctx -> new ThermostatRenderer(ctx, EnemyEntities.THERMOSTAT.model(), EnemyEntities.THERMOSTAT.shadow()));
         event.registerEntityRenderer(EnemyEntities.COLLECTOR.get(), ctx -> new CollectorRenderer(ctx, EnemyEntities.COLLECTOR.model(), EnemyEntities.COLLECTOR.shadow()));
         event.registerEntityRenderer(EnemyEntities.COLLECTOR_ARM.get(), CollectorArmRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.GHOSTWRITER.get(), ctx -> new GhostwriterRenderer(ctx, EnemyEntities.GHOSTWRITER.model(), EnemyEntities.GHOSTWRITER.shadow()));
         event.registerEntityRenderer(EnemyEntities.SKIPPER.get(), ctx -> new SkipperRenderer(ctx, EnemyEntities.SKIPPER.model(), EnemyEntities.SKIPPER.shadow()));
         event.registerEntityRenderer(EnemyEntities.SKIPPER_ANCHOR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(EnemyEntities.BRAIN_FREEZE.get(), ctx -> new BrainFreezeRenderer(ctx, EnemyEntities.BRAIN_FREEZE.model(), EnemyEntities.BRAIN_FREEZE.shadow()));

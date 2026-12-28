@@ -87,6 +87,11 @@ final class RunCommands {
             for (String next : Layers.after(layer.id())) from.then(Commands.literal(next).executes(ctx -> won(ctx, List.of(layer.id(), next))));
             won.then(from);
         }
+        // A last boss whose world has no land yet, on a court of its own.
+        LiteralArgumentBuilder<CommandSourceStack> courts = Commands.literal("court");
+        for (Layer court : Layers.COURTS) {
+            for (FinalBoss boss : court.finals()) courts.then(Commands.literal(boss.id()).executes(ctx -> start(ctx, court.id(), null, Run.FINALE + "trial_0/trial_1/" + boss.id())));
+        }
         // From one stage of the ending to its end, as practice.
         LiteralArgumentBuilder<CommandSourceStack> ending = Commands.literal("ending");
         List<String> stages = Layers.ENDING.stream().map(Layer::id).toList();
@@ -102,6 +107,7 @@ final class RunCommands {
                 .then(bosses)
                 .then(ending)
                 .then(finals)
+                .then(courts)
                 .then(won)
                 .then(Commands.literal("again").executes(RunCommands::again))
                 .then(branches)
