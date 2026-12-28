@@ -22,6 +22,7 @@
     "client.ActionLineMixin",
     "client.ChatComponentMixin",
     "client.GuiAccess",
+    "client.HungrySprintMixin",
     "client.ItemDisplayLightMixin",
     "client.KeepMenuMusicMixin",
     "client.KeepMenuMusicOnMoveMixin",
