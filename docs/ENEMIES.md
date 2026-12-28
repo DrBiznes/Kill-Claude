@@ -287,6 +287,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `grandfather.py` | The Grandfather (The Clock Tower, The Terraces) |
 | `prompter.py` | The Prompter (The Playhouse, The Terraces) |
 | `sphinx.py` | The Sphinx (The Buried Pyramid, The Sandbox) |
+| `weathercock.py` | The Weathercock (The Windmill, The Sandbox) |
 | `magpie.py`, `angler.py`, `siphon.py` | The Cache's branch bosses (its README §7) |
 | `branch_kit.py` | Nothing by itself: lifts a model wherever a pose would push it into the floor, and the usual `hurt` and `death` |
 | `thermostat.py`, `collector_arm.py`, `collector.py` | Layer 3's final bosses (BOSSES §41 and §43) |
@@ -335,6 +336,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **The Grandfather:** the pendulum's weight is at its right side at 0.05 s of `attack_pendulum` and at its left at 0.2 s, 6 blocks from its middle in front and half a block over the floor, where it passes at 0.1 to 0.15 s. In `hop` the feet are 1.3 blocks up at 0.3 s. The cuckoo's hatch is 4.4 blocks up. `box_1` is the plate over the eyes, `box_2` the one under them, `box_3` the frame.
 - **The Prompter:** `sink` ends 66 px down, all of it below the floor, and holds there; `rise` starts from that pose. `yanked` is played once (0.8 s) and ends in the pose `stunned` starts from. In `attack_lines` the three pages (`page_1` to `page_3`) leave at 0.1 s and are gone by 0.15 s, so that is where the shots begin: 1.8 blocks up, 2.7 ahead, 0.8 to its left. `telegraph_stamp` ends a block up on its hands. Its face lights up by itself in `freed` and `happy` (`shine`).
 - **The Sphinx:** `idle` sits, and is 3.5 blocks high with its ears; everything it fights with starts and ends standing, 3 high. `crawl` is 2.5 high and 2.6 wide, tail behind it included. `yanked` ends in the pose `stunned` starts from; in both the tail lies straight back along the floor, its tip 5 blocks behind the origin at most. `attack_swipe` goes from its right to its left with the right paw. The body stays over the origin in `attack_pounce`: it leaves the floor from 0.1 to 0.45 s and code does the rest.
+- **The Weathercock:** 3.6 high, 3.8 long and 2 wide with its wings shut, ball included; the origin is under the ball. The key stands steeper than the tail and higher than its feathers, in a gap in the middle of the fan, so it is seen from the floor behind. `key` turns half a turn in `wound` and ends there, which looks the same as where it began. Its plates come off as `box_3a` and `box_3b`, one on each wing. `yanked` ends lying on its right side, as `stunned` and `rise` start.
 - **The deck cannon** (`deck_cannon`): `idle`, and `roll` (0.4 s, loop, one turn of the wheels). It rolls muzzle first.
 - **The Angler:** the shutter is open from the end of `telegraph_look` to 1.0 s of `attack_look`, with a kick for each shot at 0.2, 0.55 and 0.9 s.
 
