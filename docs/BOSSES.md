@@ -1465,16 +1465,16 @@ A dial as tall as a house on two skis, blue on its right half and red on its lef
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
-| **Cold front** | 1.3 s, a white strip along one edge of the floor, arrows running from it | A low wall of frost crosses the whole floor. Two in round 2, from two sides in round 3 | Jump over it |
+| **Cold front** | 1.3 s, a white strip along the edge of the floor it comes from | A low wall of frost crosses the whole floor. Two in round 2, from two sides in round 3 | Jump over it |
 | **Icicles** | 1.4 s, white discs, one on each player and four more | They come down and stay for 8 s. On ice they are something to stop against | Off the disc |
-| **Heat lamp** | 1.1 s, white fan of 26 blocks | Its dial shines, and the beam turns through 150° in 2½ s, towards whoever it looked at | Run behind it |
+| **Heat lamp** | 1.1 s, a narrow white fan of 26 blocks, beside whoever it looked at | Its dial shines, and the beam turns through 120° in 3 s, over them and on | Run ahead of it, round behind the boss |
 | **Downhill** | 0.8 s the first, 0.5 s each after, a white line | Skis across the floor three times | Beside the line |
-| **Freeze**, **Thaw** | The needle's way, the last second of it filled in white: a disc, or a ring | See above | Out, or in close |
+| **Freeze**, **Thaw** | All the needle's way, filling in white: a disc round it, or everything but that disc | See above | Out, or in close |
 
 | Round | What is new | What you see |
 |---|---|---|
 | 1 | It stands still while the needle creeps, 3.5 s | |
-| 2 | **It skis round the floor while the needle creeps,** 4.5 s, always with its face inwards | A white track before its skis |
+| 2 | **It skis round the floor while the needle creeps,** 4.5 s, always with its face to the middle | It goes to the edge first, and snow sprays from its skis |
 | 3 | **It is both at once.** The floor is ice on one half and slush on the other, and cold and warm attacks take turns | A straight edge through the middle |
 
 **Clear without a word of chat** (james, on the Skipper): the needle only ever moves for one reason, it glows only when hitting it does something, and every hit moves it. The words over it are "Knock it back!" while it creeps. Claude says one line at the start and one for each round.
@@ -1517,7 +1517,7 @@ Hitbox 3.4 × 5.0. The dial about 76 px across and 20 deep. **Its two halves and
 | `telegraph_icicles`, `attack_icicles` | 1.4 s hold, 0.5 s once | Both arms up, shivering; pulls them down |
 | `telegraph_lamp`, `attack_lamp` | 1.1 s hold, 0.5 s loop | Leans back, squints; shines, leaning forward, trembling |
 | `telegraph_run`, `attack_run` | 0.8 s hold, 0.3 s loop | Crouches over its skis; tucked right down |
-| `telegraph_turn`, `attack_turn` | 1.0 s **loop**, 0.6 s once | Wobbles, arms clutching the dial, eyes on the needle; jumps and lands flat, contact at 0.15 s |
+| `telegraph_turn`, `attack_turn` | 6.0 s hold, 0.6 s once | Wobbles, arms clutching the dial, eyes on the needle; jumps and lands flat, contact at 0.15 s |
 | `yanked`, `stunned` | 0.5 s, 2.0 s, loops | Reeling; on its back edge, skis in the air, the Keeper waving |
 | `strain`, `break`, `hurt`, `death` | as §16 | |
 | `freed`, `happy` | 5.0 s once, 4.0 s loop | As §31; sways, content |

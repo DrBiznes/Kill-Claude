@@ -65,6 +65,10 @@ final class RunCommands {
         }
         // The Sandbox's last: two of its branches done, before the bell.
         bosses.then(Commands.literal("finale_king").executes(ctx -> start(ctx, "sandbox", null, Run.FINALE + "hourglass/toy_boat/castle_king")));
+        // Layer 3's two, in The Sandbox's court until their own worlds have an arena.
+        for (String last : List.of("thermostat", "collector")) {
+            bosses.then(Commands.literal("finale_" + last).executes(ctx -> start(ctx, "sandbox", null, Run.FINALE + "hourglass/toy_boat/" + last)));
+        }
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
                 .then(trials)
