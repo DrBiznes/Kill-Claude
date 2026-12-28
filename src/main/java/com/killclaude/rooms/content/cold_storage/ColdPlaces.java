@@ -99,13 +99,13 @@ final class ColdPlaces {
         s.set(cx + 2, feet + 2, cz + 3, Blocks.SPRUCE_SLAB);
         s.box(cx + 2, feet, cz + 3, cx + 2, feet + 1, cz + 3, Blocks.CHAIN);
 
-        // Three goods pedestals facing east (ITEM, WEAPON, ACCESSORY) — never hardcode prices (NEW_WORLD §0).
-        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ACCESSORY};
+        // Three goods pedestals facing east (ITEM, WEAPON, ITEM) — never hardcode prices (NEW_WORLD §0).
+        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ITEM};
         int[] gz = {cz - 3, cz, cz + 3};
         for (int i = 0; i < 3; i++) {
             int gx = cx - 1;
             s.set(gx, feet, gz[i], Blocks.SMOOTH_QUARTZ);
-            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT), gx, feet + 1, gz[i], kinds[i]);
+            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT) + (i == 2 ? "_2" : ""), gx, feet + 1, gz[i], kinds[i]);
         }
 
         // Counter behind the goods and the shopkeeper facing east.

@@ -26,7 +26,7 @@ public final class ItemTuning {
     // The pack: 27 slots, the last of them only for ammo.
     public static final int PACK_AMMO = 3;
 
-    // Passives and accessories: what one copy does. What more of them add is each item's Stacking, in Passive.
+    // Passives: what one copy does. What more of them add is each item's Stacking, in Passive.
     public static final int PASSIVE_STACK = 64;
     public static final double HEADROOM_HP = 2;
     public static final double LOW_LATENCY_SPEED = 0.10;
@@ -58,6 +58,8 @@ public final class ItemTuning {
     public static final double PRETRAINING_DAMAGE = 0.06;
     public static final double OVERFITTING_DAMAGE = 0.05;
     public static final int OVERFITTING_MOST = 15;
+    /** Swap Space: for each different item. */
+    public static final double SWAP_DAMAGE = 0.02;
     /** For each heart, not each half. */
     public static final double FROZEN_DAMAGE = 0.02;
     public static final double LIMIT_CRIT = 0.01;
@@ -132,11 +134,35 @@ public final class ItemTuning {
     public static final int SEEK_RISES = 6;
     public static final double SEEK_SPEED = 1.3;
     public static final double SEEK_RANGE = 16;
-    // Ensemble
-    public static final double ENSEMBLE_SHARE = 0.25;
-    public static final double ENSEMBLE_RANGE = 48;
+    // The two bands: a hit this big, before what the enemy takes off, sets them off. Shares are of that hit.
+    public static final double BAND_HIT = 25;
+    public static final int BAND_COOLDOWN = 200;
+    public static final double WARM_SHARE = 3;
+    public static final int WARM_SECONDS = 3;
+    public static final double WARM_RADIUS = 4;
+    public static final double COLD_SHARE = 2.5;
+    public static final double COLD_SLOW = 0.6;
+    public static final int COLD_TICKS = 60;
+    // Fan-Out: bolts instead of one, and how much more each does for every copy after the first.
+    public static final int FAN_BOLTS = 3;
+    public static final double FAN_PER_COPY = 0.5;
+    public static final int FAN_DELAY = 3;
+    // Broadcast Storm: it begins when an enemy is near, and rests afterwards.
+    public static final double STORM_DAMAGE = 6;
+    public static final int STORM_TARGETS = 3;
+    public static final double STORM_RANGE = 8;
+    public static final int STORM_EVERY = 10;
+    public static final int STORM_TICKS = 200;
+    public static final int STORM_REST = 200;
+    public static final double STORM_PROC = 0.3;
+    // Blast Radius
+    public static final double BLAST_SHARE = 0.4;
+    public static final double BLAST_RADIUS = 3;
+    /** Two tries at every chance (combat/Luck). */
+    public static final double CHERRY_LUCK = 2;
+    public static final double CRITICAL_DAMAGE = 1;
 
-    // Accessories
+    // Staying alive
     public static final double CHECKSUM_REDUCTION = 0.06;
     public static final int RATE_LIMIT_WINDOW = 20;
     public static final double RATE_LIMIT_DAMAGE = 6;

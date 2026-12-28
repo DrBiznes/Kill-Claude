@@ -19,7 +19,8 @@ import org.jetbrains.annotations.Nullable;
 public final class Catalogue {
     private Catalogue() {}
 
-    public enum Section { WEAPONS, PASSIVES, ACCESSORIES }
+    /** One for each wall of the storage hall. RARE_ITEMS holds the Legendaries, too. */
+    public enum Section { WEAPONS, ITEMS, RARE_ITEMS }
 
     public record Shown(String id, Section section, Tier tier, Supplier<ItemStack> stack) {
         public Component name() {
@@ -35,7 +36,7 @@ public final class Catalogue {
         List<Shown> out = new ArrayList<>();
         for (WeaponLoot.Entry entry : WeaponLoot.all()) out.add(new Shown(entry.id(), Section.WEAPONS, entry.tier(), entry.stack()));
         for (Passive passive : Passive.values()) {
-            out.add(new Shown(passive.id, passive.accessory ? Section.ACCESSORIES : Section.PASSIVES, passive.tier, () -> new ItemStack(ItemModule.item(passive))));
+            out.add(new Shown(passive.id, passive.tier.compareTo(Tier.RARE) < 0 ? Section.ITEMS : Section.RARE_ITEMS, passive.tier, () -> new ItemStack(ItemModule.item(passive))));
         }
         out.sort(Comparator.comparing(Shown::section).thenComparing(Shown::tier));
         all = List.copyOf(out);

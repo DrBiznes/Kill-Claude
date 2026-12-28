@@ -130,11 +130,11 @@ final class CachePlaces {
         s.set(px + 2, f + 6, pz, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 
         // Three goods pedestals on the west side of the deck.
-        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ACCESSORY};
+        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ITEM};
         for (int i = 0; i < 3; i++) {
             int z = pz - 3 + i * 3;
             s.set(px - 2, f, z, Blocks.WAXED_CUT_COPPER);
-            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT), px - 2, f + 1, z, kinds[i]);
+            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT) + (i == 2 ? "_2" : ""), px - 2, f + 1, z, kinds[i]);
         }
 
         // Counter + clerk on the east side, facing west toward the customer.

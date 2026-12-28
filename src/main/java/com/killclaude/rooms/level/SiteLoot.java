@@ -117,7 +117,7 @@ public final class SiteLoot implements SavePart {
                 continue;
             }
             // Nobody in particular: the shelves must not depend on what one player carries.
-            ItemStack stack = plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L);
+            ItemStack stack = plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L, out.values().stream().map(Offer::stack).toList());
             if (stack.isEmpty()) continue;
             int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack), layer);
             out.put(goods.pos(), new Offer(goods, stack, price));

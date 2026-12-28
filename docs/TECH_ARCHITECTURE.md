@@ -101,7 +101,7 @@ A total conversion: no survival worlds, no modpack. `world/Home` owns this.
 - Vanilla hunger, natural regen and food heals are on in combat zones. (The M1 contract still says otherwise.)
 - Vanilla potions are removed from run loot. The Hotfix and everything else that heals calls `CombatApi.heal`.
 - **No armour** (COMBAT §2.9). Our damage type bypasses vanilla armour maths. Less damage taken comes from items, as `DAMAGE_REDUCTION` on the `StatSheet`.
-- **Inventory passives** (accessories and passive items) are found by scanning the inventory on
+- **Inventory passives** are found by scanning the inventory on
   change (`items` module). The scan rebuilds the item's `StatSheet` modifiers and trigger handlers,
   with the item's own curve for more copies (`items/Stacking`, TIERS §5).
 - **Building:** run dimension players are in adventure mode. The Build Kit uses the vanilla
