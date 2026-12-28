@@ -30,6 +30,7 @@ public final class ShopkeeperGameTests {
     /** A new layer's shop needs somebody in it: {@code Site.clerk}. The food stand brings its own. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everyShopIsStaffed(GameTestHelper helper) {
+        TestKit.startLevels();
         for (String map : Levels.ids()) {
             Site site = Levels.get(map).join();
             for (Site.Goods goods : site.goods) {

@@ -6,7 +6,10 @@ mod builds there, all 73 game tests pass, and the playground client runs on Mesa
 | Job | Command |
 |---|---|
 | Build | `./gradlew build` |
-| Game tests | `./gradlew runGameTestServer` (about 3 minutes, 1 with PR 31; look for `All N required tests passed`) |
+| Game tests | `./gradlew runGameTestServer` (about 3 minutes; look for `All N required tests passed`). At the end it lists the slowest |
+| Some game tests | `./gradlew runGameTestServer -Ptests=chests,LiftGameTests` (part of a test's, batch's or class's name; about half a minute) |
+| Only what failed last time | `./gradlew runGameTestServer -Ptests=failed` |
+| A test that fails now and then | `./gradlew runGameTestServer -Ptests=kegs -Ptimes=20` |
 | Playground | `scripts/cloud-client.sh` |
 | Any other client task, with its options | `scripts/cloud-client.sh roomShots -Proom=level:terraces` |
 | One part of the playground self-test | `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=boards scripts/cloud-client.sh` |
