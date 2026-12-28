@@ -11,6 +11,7 @@ import com.killclaude.rooms.sculpt.Sculpt;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,6 +50,8 @@ final class Boulevard {
         // The dead end: a wall across, thicker than anything else here.
         s.box(-HALF, LOW + 1, BOULEVARD, HALF, LOW + 14, BOULEVARD + 2, BUILT);
         panels(s, BOULEVARD + 3, 14);
+        s.sign(-7, LOW + 1, DEAD_END - 5, Direction.SOUTH, "killclaude.sign.long_way.road.fans", 4);
+        s.sign(8, LOW + 1, DEAD_END - 5, Direction.SOUTH, "killclaude.sign.long_way.road.wall", 4);
         for (int z : WALLS) wall(s, z, 9 + Math.floorMod(z, 5));
         for (int i = 0; i + 1 < WALLS.size(); i++) between(site, i, WALLS.get(i) - 6, WALLS.get(i + 1) + 6);
         gate(s);

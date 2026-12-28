@@ -48,6 +48,10 @@ final class TwoVersions {
         for (int[] row : FIRST) shared(s, row[0], row[1]);
         for (int i = 1; i < SECOND.length; i++) shared(s, SECOND[i][0], SECOND[i][1]);
         for (Plate plate : PLATES) plate(s, plate);
+        // He is not named before the last fight. Whoever reads these has met his work anyway.
+        s.sign(6, HIGH + 1, 4, Direction.SOUTH, "killclaude.sign.long_way.road.management", 4);
+        s.sign(-5, HIGH + 1, -53, Direction.SOUTH, "killclaude.sign.long_way.road.prompt", 4);
+        s.sign(5, HIGH + 1, -114, Direction.SOUTH, "killclaude.sign.long_way.road.sorry", 4);
         Seam.Plan first = first(site), second = second(site), third = third(site);
         for (int i = 1; i < FIRST.length; i++) site.route(0, HIGH + 1, FIRST[i - 1][1] + 1, 0, HIGH + 1, FIRST[i][0] - 1);
         for (int i = 1; i < SECOND.length; i++) site.route(0, HIGH + 1, SECOND[i - 1][1] + 1, 0, HIGH + 1, SECOND[i][0] - 1);

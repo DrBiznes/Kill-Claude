@@ -25,6 +25,8 @@ One level, straight ahead, four stretches. Falling costs what it does everywhere
 
 **Not saved in between.** A run that is left starts the road again. If everybody dies, the run is over, as everywhere.
 
+**The signs** (tone **Decided**, james, 2026-12-28): whoever built all this is vain, needy and pathetic, never cool. He puts up stiff apologies and does it again, his prompt is updated "by an unauthorized employee", and the town can't stand him and writes so underneath. He isn't named on the road, and we never say who the employee was.
+
 ### 1a. Two versions at once (2½ min)
 
 A glowing **seam** cuts the road lengthwise or across. On one side stands Claude's version, on the other Grok's: the same place, built twice. The seam sweeps, and the ground is what that side says.

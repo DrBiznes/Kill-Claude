@@ -91,6 +91,13 @@ final class HomeShore {
             Stuff.cottage(s, x, floor + 1, at, WIDTH, DEPTH);
             ruin(s, n++, x, floor + 1, at, WIDTH, DEPTH);
         }
+        // What he writes, and what they write back.
+        String[] notes = {"like", "roof", "prompt", "signature", "stars", "home"};
+        for (int i = 0; i < notes.length; i++) {
+            int z = SHORE - 31 - i * 14, x = (int) Math.round(street(z)) + (i % 2 == 0 ? 5 : -5);
+            s.clear(x, ground(x, z) + 1, z, x, ground(x, z) + 2, z);
+            s.sign(x, ground(x, z) + 1, z, Direction.SOUTH, "killclaude.sign.long_way.town." + notes[i], 4);
+        }
         for (int z = SHORE - 24; z > SHORE - 108; z -= 14) {
             int x = (int) Math.round(street(z)) + (Math.floorMod(z, 28) < 14 ? -5 : 5);
             Stuff.grokLamp(s, x, ground(x, z) + 1, z);
