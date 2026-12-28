@@ -131,7 +131,7 @@ def moves():
     deep=lambda y:{'root':(None,(0,y,0))}
     A('spawn',3,'once',[(0,up(deep(-215),hd(-20),eye(top=-10,low=7))),(1.4,up(deep(4),hd(-24),bd(2),eye(top=-10,low=7)),'easeOutCubic'),(1.6,up(deep(0),hd(8),bd(-2),eye(top=-10,low=7)),IN),*[(round(1.7+.1*i,2),up(hd(0,(-1)**i*12,(-1)**i*4,4),houses(5+(-1)**i*3,-4+(-1)**i*3),eye(top=-10,low=7))) for i in range(5)],
         (2.3,up(hd(4),eye(top=0,low=0,k=.6,b=3)),B),(2.6,up(hd(-10,0,0,26),bd(1),eye(0,0,k=.7,b=4)),S),(2.8,up(hd(-10,0,0,30),bd(1),eye(0,0,k=.7,b=4))),(3,up(hd(2,0,0,4),eye(0,-3)),S)])
-    # The beam goes round at knee height, from his right to his left.
+    # The beam goes round at knee height, from his left to his right (+ is his left).
     aim=lambda y,k=1:up(bd(-2,y*.05),hd(-20,y,0,2),eye(0,-6,-5,3,0,-3,k))
     A('telegraph_beam',1.5,'hold',[(0,up(hd(2,0,0,4),eye(0,-3))),(.4,up(bd(1),hd(8,30,0,10),eye(0,0,k=1.3)),S),(1,aim(62,1.6),E),*[(round(1.1+.1*i,2),aim(62,1.6+.3*(i%2))) for i in range(4)],(1.5,aim(62,.4))])
     A('attack_beam',2.4,'once',[(0,aim(62,.4)),(1,aim(0,.4)),(2,aim(-62,.4)),(2.1,up(hd(-12,-50,0,8),eye(0,-3)),S),(2.4,up(hd(2,0,0,4),eye(0,-3)),S)])
