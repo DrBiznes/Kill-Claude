@@ -2,7 +2,7 @@
 
 The design is [README §4a](README.md). This page says how the branch stands in the game and where it left the design. Code: `rooms/content/branches/paper_dragon`, the boss in `enemy/boss/PaperDragonEntity`, the blocks in `rooms/content/fine_print/PaperBlocks`.
 
-**Where it is:** playground only (`Wings.guests()`), on the page FINE PRINT BRANCHES. A run on The Terraces lends it a door until The Fine Print has a map. No run draws it.
+**Where it is:** a branch of The Fine Print, with its own place in the land. On the playground's page FINE PRINT BRANCHES, and in every trial run of the world. No real run draws the world yet.
 
 **Checked:** `levelViews` finds every spot reachable; a robot (`runRunSelfTest -Pboss=branch/paper_dragon`) walks it from the tail to the wool. **No person has played it.**
 

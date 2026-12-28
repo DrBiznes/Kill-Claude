@@ -2,7 +2,7 @@
 
 The design is [README §4b](README.md). This page says how the branch stands in the game and where it left the design. Code: `rooms/content/branches/magic_lantern`, the boss in `enemy/boss/TallTaleEntity`, the blocks in `rooms/content/fine_print/PaperBlocks`.
 
-**Where it is:** playground only (`Wings.guests()`), on the page FINE PRINT BRANCHES. A run on The Terraces lends it a door until The Fine Print has a map. No run draws it.
+**Where it is:** a branch of The Fine Print, with its own place in the land. On the playground's page FINE PRINT BRANCHES, and in every trial run of the world. No real run draws the world yet.
 
 **Checked:** `levelViews` finds every spot reachable, given that the three solved rooms have a way through (the level says so with `site.link`, since no drawing of it shows a card moving). A robot (`runRunSelfTest -Pboss=branch/magic_lantern`) makes the solver's moves in rooms 1, 3 and 5 and is where the model puts it after each. It does not walk between handles. **No person has played it.**
 
