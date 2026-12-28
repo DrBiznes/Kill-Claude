@@ -109,14 +109,18 @@ final class FrontierScript {
                     if (FewShot.phase() == FewShot.Phase.OVER || FewShot.phase() == FewShot.Phase.IDLE) {
                         over[0] = true;
                         PlaygroundSelfTest.walk = "";
-                        check("round " + which + " was shot and something was hit", FewShot.score(p) > 0, FewShot.score(p) + " points, mark " + FewShot.mark());
+                        check("round " + which + " was shot and passed", FewShot.lastPassed(), FewShot.score(p) + " points, mark " + FewShot.mark());
                         KillClaude.LOGGER.info("[selftest] round {}: {} points against {}, {}", which, FewShot.score(p), FewShot.mark(), FewShot.lastPassed() ? "passed" : "missed");
                         return;
                     }
                     Vec3 to = FewShot.best(p.getEyePosition());
                     if (to != null) p.connection.send(new ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor.EYES, to.x, to.y, to.z));
                     // Look for two beats, shoot on the third.
-                    PlaygroundSelfTest.walk = to != null && now % 12 == 8 ? "k" : "";
+                    if (to != null && now % 12 == 8) {
+                        com.killclaude.combat.gun.ArtificeBridge.readyForTest(p);
+                        FewShot.aimOnce = to.subtract(p.getEyePosition()).normalize();
+                        if (!com.killclaude.combat.gun.ArtificeBridge.fireForTest(p, FewShot.aimOnce)) FewShot.aimOnce = null;
+                    }
                 });
             }
             then(100, p -> PlaygroundSelfTest.walk = "");

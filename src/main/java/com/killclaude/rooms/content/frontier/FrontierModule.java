@@ -25,12 +25,31 @@ public final class FrontierModule {
 
     public static final DeferredItem<RanchCarrotItem> CARROT = ITEMS.register("ranch_carrot", () -> new RanchCarrotItem(new Item.Properties().stacksTo(RanchCarrotItem.MOST)));
 
-    public static final DeferredItem<PeaShooterItem> PEA_SHOOTER = ITEMS.register("pea_shooter", () -> new PeaShooterItem(new Item.Properties().durability(PeaShooterItem.LOADS)));
+    /**
+     * The Pea Shooter, Few-Shot's tool (README §5a): a .22 gallery rifle on Iron's Arms, which finds its model by its name. Six in
+     * it, 0.8 s to load, one shot at a time and exactly where you aim. It hurts nobody: {@link FewShot} hears the shot and
+     * says what tin it rang. Lent at the counter and handed back at the door.
+     */
+    public static final DeferredItem<io.redspace.irons_artifice.item.GunItem> PEA_SHOOTER = ITEMS.registerItem("pea_shooter",
+            properties -> new io.redspace.irons_artifice.item.GunItem(properties, peaShooter()));
+
+    private static io.redspace.irons_artifice.gun.GunProfile peaShooter() {
+        return io.redspace.irons_artifice.gun.GunProfile.builder(FewShot.LOADS, 0, FewShot.RELOAD_TICKS, io.redspace.irons_artifice.data.FireMode.SEMI,
+                        io.redspace.irons_artifice.gun.ArmPoseKind.RIFLE,
+                        io.redspace.irons_artifice.data.ShotComponentTemplate.builder(0, 0, 0, FewShot.BETWEEN_TICKS, io.redspace.irons_artifice.data.RecoilProfile.of(1.2f, .3f, 1.3f, 4096))
+                                .gunshotSound(
+                                        io.redspace.irons_artifice.client.sounds.GunShotSoundSettings.standardShot(io.redspace.irons_artifice.registry.IronsArtificeSounds.CLOCKWORK_RIFLE_SHOOT, 1.9f),
+                                        io.redspace.irons_artifice.client.sounds.GunShotSoundSettings.standardEcho(io.redspace.irons_artifice.registry.IronsArtificeSounds.BULLET_ECHO_GENERIC_PISTOL, 1.8f),
+                                        io.redspace.irons_artifice.data.PlayableSound.holder(net.minecraft.sounds.SoundEvents.DISPENSER_FAIL))
+                                .build())
+                .build();
+    }
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(HORSE.get(), FrontierHorse.attributes().build()));
         FrontierWalk.init();
+        FewShot.init();
     }
 }

@@ -26,6 +26,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import io.redspace.irons_artifice.api.AmmoEvent;
+import io.redspace.irons_artifice.api.GunAboutToShootEvent;
+import io.redspace.irons_artifice.api.GunShootEvent;
+import io.redspace.irons_artifice.item.GunItem;
 
 /**
  * Few-Shot, the shooting gallery (README §5a): three rounds of thirty shots, a mark to beat in each, one small gun for
@@ -41,6 +46,9 @@ public final class FewShot {
     // ---- Numbers, all first guesses (README §10) -------------------------------------------------
 
     public static final int SHOTS = 30;
+    /** The Pea Shooter: six in it, 0.8 s to load, and a fifth of a second between two shots. */
+    public static final int LOADS = 6, RELOAD_TICKS = 16, BETWEEN_TICKS = 4;
+    public static final double RANGE = 64;
     static final int[] MARK = {0, 1200, 2000, 3000}, LASTS = {0, 20 * 60, 20 * 60, 20 * 100};
     static final double EASIER = 0.05, EASIEST = 0.25;
     static final int CAN = 10, CAN_IN_AIR = 30, GOLD = 150, BANDIT = 40, BANDIT_BEHIND = 80, BOTTLE = 60, TOWNSFOLK = -100, PART = 60, CABINET = 300;
@@ -90,7 +98,7 @@ public final class FewShot {
     private static final class Shooter {
         final UUID id;
         final String name;
-        int score, shots = SHOTS, streak, hits;
+        int score, shots = SHOTS, streak, hits, loading;
 
         Shooter(ServerPlayer player) {
             id = player.getUUID();
@@ -199,6 +207,7 @@ public final class FewShot {
     private static void lend(ServerPlayer player) {
         handBack(player);
         ItemStack gun = new ItemStack(FrontierModule.PEA_SHOOTER.get());
+        GunItem.setMagazine(gun, GunItem.getMagazine(gun).with(LOADS));
         ItemStack held = player.getMainHandItem();
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, gun);
         if (!held.isEmpty()) player.getInventory().add(held);
@@ -206,6 +215,31 @@ public final class FewShot {
 
     private static void handBack(ServerPlayer player) {
         player.getInventory().clearOrCountMatchingItems(stack -> stack.is(FrontierModule.PEA_SHOOTER.get()), -1, player.inventoryMenu.getCraftSlots());
+    }
+
+    /** Hears the Pea Shooter: when it may fire, where its shot went, and that loading it costs nothing. */
+    static void init() {
+        NeoForge.EVENT_BUS.addListener((GunAboutToShootEvent event) -> {
+            if (peaShooter(event.getShotProfile().itemStack()) && event.getEntity() instanceof ServerPlayer player && !mayFire(player)) event.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener((GunShootEvent.Pre event) -> {
+            if (!peaShooter(event.getShotProfile().itemStack()) || !(event.getEntity() instanceof ServerPlayer player)) return;
+            // Exactly where you aim, running or not.
+            Vec3 way = aimOnce != null ? aimOnce : player.getLookAngle();
+            aimOnce = null;
+            event.setDirection(way.scale(Math.max(1.0e-3, event.getDirection().length())));
+            shot(player.serverLevel(), player, player.getEyePosition(), way);
+        });
+        NeoForge.EVENT_BUS.addListener((AmmoEvent.Amount event) -> {
+            if (peaShooter(event.getShotProfile().itemStack())) event.setAmmoToConsume(0);
+        });
+    }
+
+    /** For a robot, whose head turns a moment after it is told to: where its next shot goes. */
+    public static Vec3 aimOnce;
+
+    private static boolean peaShooter(ItemStack stack) {
+        return stack.is(FrontierModule.PEA_SHOOTER.get());
     }
 
     /** Outside a round it plinks at nothing. In one, only while it runs and while you have shots. */
@@ -220,7 +254,7 @@ public final class FewShot {
         Shooter shooter = SHOOTERS.get(player.getUUID());
         if (shooter == null || phase != Phase.ROUND) return null;
         shooter.shots--;
-        Vec3 to = from.add(way.scale(PeaShooterItem.RANGE));
+        Vec3 to = from.add(way.scale(RANGE));
         Target struck = null;
         Vec3 where = null;
         for (Target target : TARGETS) {
@@ -349,6 +383,14 @@ public final class FewShot {
         }
         move(level);
         for (Shooter shooter : SHOOTERS.values()) {
+            // An empty gun is full again after its 0.8 s, whatever the pack holds.
+            ItemStack held = present.get(shooter.id).getMainHandItem();
+            if (peaShooter(held) && GunItem.getMagazine(held).isEmpty()) {
+                if (++shooter.loading >= RELOAD_TICKS) {
+                    GunItem.setMagazine(held, GunItem.getMagazine(held).with(LOADS));
+                    shooter.loading = 0;
+                }
+            } else shooter.loading = 0;
             if (show && clock % 4 == 0) present.get(shooter.id).displayClientMessage(Component.translatable("killclaude.frontier.few_shot.hud", shooter.score, mark, times(shooter.streak + 1), shooter.shots), true);
         }
         if (clock % 10 == 0) board(level);
