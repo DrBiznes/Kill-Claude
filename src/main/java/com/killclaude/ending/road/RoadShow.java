@@ -74,8 +74,6 @@ final class RoadShow extends Show {
     private final List<Load> loads = new ArrayList<>();
     private Part part = Part.VERSIONS;
     private @Nullable Drive drive;
-    /** Null on the later buttons of the playground. */
-    private @Nullable Taken taken;
     private boolean placed;
     /** Everything south of this is gone, and when it started. */
     private double edge = CRASH + 1;
@@ -102,9 +100,7 @@ final class RoadShow extends Show {
             case DONE -> { }
         }
         tidyUp();
-        if (taken != null) taken.tick();
-        // The light is what is left of him, so it isn't there before.
-        if (taken == null || taken.over()) guide(first);
+        guide(first);
         return false;
     }
 
@@ -113,10 +109,7 @@ final class RoadShow extends Show {
         placed = true;
         Vec3 to = startsAt;
         startsAt = null;
-        if (to == null) {
-            taken = new Taken(site);
-            return;
-        }
+        if (to == null) return;
         if (to.z < LongWay.SHORE) part = Part.SHORE;
         else if (to.z < DEAD_END) part = Part.DRIVE;
         send(site.playersHere(), to);
@@ -327,7 +320,6 @@ final class RoadShow extends Show {
     private void guide(double first) {
         if (t % 5 != 0) return;
         Vec3 want = ahead(first - 12).add(Math.sin(t * 0.05) * 1.5, Math.sin(t * 0.09) * 0.4, 0);
-        if (lightAt == Vec3.ZERO && taken != null) lightAt = Taken.spot();
         lightAt = lightAt == Vec3.ZERO || lightAt.distanceTo(want) > 60 ? want : lightAt.lerp(want, 0.3);
         if (light == null || light.gone() || lightHome.distanceTo(lightAt) > 40) {
             if (light != null) light.discard();
@@ -370,7 +362,6 @@ final class RoadShow extends Show {
         if (light != null) light.discard();
         light = null;
         if (drive != null) drive.end();
-        if (taken != null) taken.end();
         super.end();
     }
 }
