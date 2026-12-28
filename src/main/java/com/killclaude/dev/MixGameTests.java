@@ -58,7 +58,7 @@ public final class MixGameTests {
     private static final BlockPos FLOOR = new BlockPos(20, 86, -10);
     private static final int HALF = 15;
     /** About what a run has reached halfway through each layer (director/Economy). */
-    private static final double[] DIFFICULTY = {Economy.difficulty(1, 1, 1, 5 * 1200), Economy.difficulty(1, 2, 3, 12 * 1200)};
+    private static final double[] DIFFICULTY = {Economy.difficulty(1, 1, 1, 5 * 1200), Economy.difficulty(1, 2, 3, 12 * 1200), Economy.difficulty(1, 3, 5, 20 * 1200)};
     private static final int FIGHTS_PER_RUN = 5;
     private static final int TOO_LONG = 20 * 150;
 

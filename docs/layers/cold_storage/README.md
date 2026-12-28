@@ -1,6 +1,6 @@
-# Layer 2: Cold Storage
+# Layer 3: Cold Storage
 
-**The land is built** (step 2, PR 109) and waits for james to walk it. What to change in it first: §12a. james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
+**The land is built, fixed and approved. Go on past it:** §12 has the order. james, 2026-12-28: "you can go on with cold storage without my walk through". What being layer 3 changes: [NEW_WORLD](../NEW_WORLD.md) §0. james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
 Everything else on this page is **Claude's call**, and james hasn't seen it.
 
 **The request:** *"snow day. forever."* Claude took it at its word: it is always the evening of a snow day, nothing ever thaws, and a ship that only came to have a look got stuck.
@@ -274,12 +274,13 @@ james: few, and shared between layers (ENEMIES). Eight from the list, two of its
 | From the list | Why here |
 |---|---|
 | Token, Ping | The two kinds of fodder |
-| Cursor, Uploader | One shoots along a line, one lobs. In the Uploader's parcels are snowballs |
+| Cursor | It shoots along a line and is never where you left it |
 | Scraper | A snow plough at last. On ice it can't brake, and goes over edges it would see elsewhere |
-| Fork, Daemon | A crowd that grows, a target to find |
+| Daemon | A target to find |
+| Race Condition, Guardrail | **Met here first.** Two that appear on both sides of you, and one that raises a low wall. On the ice that wall is one more board to send things off |
 | Legacy | The heavy one |
 
-**Left out:** Pop-up, Spinner, Crawler, Speculator, Linter. The Linter's blue wave is hard to see on ice.
+**Left out:** Pop-up, Spinner, Broadcaster, Captcha, Crawler, Speculator, Uploader, Fork, Linter. The Linter's blue wave is hard to see on ice.
 
 | Its own (**Proposed**) | Tags | Cost | Health | What it does | Your answer |
 |---|---|---|---|---|---|
@@ -332,15 +333,15 @@ Curling stones, chandeliers and floes are blocks. Something else needed? OTHER_A
 
 How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull request (OTHER_AGENTS §3). Each ends with something to look at.
 
-1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? *Built, PR 107.* james tries it while the land is built; nothing after step 2 starts before that.
-2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above. **Stop until james has seen it.**
-3. The sled run's points, checked with `Rut`, on the land.
-4. The main area: ship, entrances, shop, hut, shrines, monument, secrets. Then a robot crosses it with The Tutorial as a borrowed finale.
-5. The Rink, whole. Then Thaw, the Snow Globe, the Ice Hotel, each with its boss.
-6. The ice breaks. Claude's Thermostat moves in.
-7. Everything together, the detail pass, and a review by somebody who built none of it.
+1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? *Built, PR 107.*
+2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. *Built, PR 109 and 129.*
+3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with The Tutorial as a borrowed finale.
+4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each.
+5. The ice breaks (§3), still with the borrowed boss. **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0).
+6. The secrets. The sled run's points, checked with `Rut`. The Ice Hotel with its boss.
+7. Claude's Thermostat moves in. Everything together, the detail pass, and a review by somebody who built none of it.
 
-**What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Thermostat, the sled, the sky, and the way in from layer 1.
+**What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Thermostat, the sled, the sky, and the way in from The Sandbox.
 
 ### 12a. The land, looked at (Claude, 2026-12-27, PR 109)
 
@@ -358,13 +359,8 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 
 **If you rework `IceSliding`,** keep its check for `KcEnemy.slidesByItself`: Drift and a frozen Cold Start move on ice in their own way.
 
-**Next: wait for james,** who walks the land (board COLD STORAGE) and slides in THE RINK. Then step 3, from the trunk. Don't start it before.
+**Next: step 3,** from the trunk. Don't wait for james: what they say about the land and the sliding comes in on the way.
 
-## 13. What has to happen before this is final
+## 13. Not tried by anybody
 
-- [ ] The Sandbox is whole, and james has played it in the big playtest.
-- [ ] That feedback is in NEW_WORLD §3, and this page is changed where it matters.
-- [ ] NEW_WORLD §1 still matches the code.
-- [ ] james has said yes or no to the branches in §4.
-
-**Not tried by anybody:** all of it. The plan was only checked for places that overlap. Open: how far enemies may slide before a fight falls apart, whether stages of drifts can rise under players without a stutter, and how a falling chandelier breaks a floor cleanly.
+No person has played any of it. Open: how far enemies may slide before a fight falls apart, whether stages of drifts can rise under players without a stutter, and how a falling chandelier breaks a floor cleanly.

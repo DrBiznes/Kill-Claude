@@ -1,6 +1,29 @@
-# Building a layer 2 world: what holds for both
+# Building a layer 3 world: what holds for both
 
 For whoever builds [Cold Storage](cold_storage/README.md) or [The Cache](cache/README.md). Their pages say what to build, this one how it gets into the game and what is still missing. Checked against the trunk at `92ba44f2`, 2026-12-27. If the code says otherwise, the code is right.
+
+## 0. New on 2026-12-28: you are layer 3, and you don't wait
+
+**Decided** (james): version 0.1.0 has three layers, The Terraces, The Sandbox, and then **Cold Storage or The Cache,** drawn by the seed. They were planned as variants of layer 2. Places, looks and branches stay as planned. What changes:
+
+| | So |
+|---|---|
+| **The party has two layers behind it:** two weapons each, a handful of items, probably one or two movement items | Every room may ask for something from its first minute. The main path still needs basic movement only: nobody is sure to have a movement item |
+| **Enemies have more health and hit harder,** about 1.6 to 2 times and 1.3 to 1.5 times on Toasty. The game does both by itself, for enemies and bosses | Write their numbers as for layer 1, as the briefs have them. Never raise them yourself |
+| **What a room does to enemies doesn't grow by itself:** a stone, a board, a chandelier, a cannon. At a fixed 8 or 18 they would feel weak | Multiply that by `Economy.health(run.difficulty())`, and by 1 when there is no run (`RunManager.current()` is null). What it does to **players** stays as the brief says |
+| **Up to two enemies in a wave have a modifier,** and two kinds in each world are met there for the first time (ENEMIES §4) | Comes by itself from the fight code. In every fight leave a way round for the Guardrail's wall and the Broadcaster's ring |
+| **Chests and shops cost about 2.25 times as much as on layer 1,** rooms pay as much more | Comes by itself. Never write a price or a pay into your world |
+
+**Nobody waits for james's walk any more** (james: "we want gemini to get more work done on it before the 0.1.0 playtest"). Do the steps in the order your brief has in §12, one pull request each, and base the next on the last if it isn't merged yet.
+
+**What 0.1.0 needs from each world,** and nothing else comes before it:
+
+1. **The main area,** complete enough to play: arrival, shop, food, shrines, chest spots, monument, lit paths, way to every open door.
+2. **Three branches, whole, each with its boss** on a stand-in: one on the map, two behind doors. Doors without a branch are shut and are **not** slots of the level: `Layer.deal` throws when it has more slots than branches. The fourth building stands there closed.
+3. **The finale** in its arena, with The Tutorial borrowed as the boss.
+4. **The `Layer`** (§1, step 3), so that `/killclaude run start <id>` can be won from arrival to finale. A robot does it before you say it is done.
+
+The fourth branch, the sled or the bell, and the detail pass come after that.
 
 ## 1. How a world plugs in
 
@@ -34,17 +57,17 @@ A branch built as a job of its own (BRANCH_JOBS) takes its world's first place.
 
 | Claude's side does | When | Until then |
 |---|---|---|
-| **Choosing between layer 2's worlds by seed,** saved with the run. Today `ROUTE` is one fixed order | Once a second layer 2 world is ready | Your world is started by itself |
+| **Choosing between the two worlds by seed,** saved with the run | Being built for 0.1.0 | Your world is started by itself |
 | **Enemies per world: built,** and so are Drift, Cold Start and the Evictor, on borrowed models (ENEMIES §4). The cast goes by the world's id, so **your `Layer` must be called exactly `cold_storage` or `cache`.** Then a fight there gets the right enemies by itself | In the trunk soon after 2026-12-27. No `DriftEntity` in your checkout? Take the trunk in again | The stand-ins your page names |
 | A sky of its own for each world. **Both are built:** Cold Storage's night (`client/NightSky`: stars, aurora, moonlight) and The Cache's green light (`client/SeaLight`) | Done | `levelViews` always shows daylight: look at `roomShots` too |
 | Models, final bosses, the sled, the diving bell | On request, OTHER_AGENTS §4 | Stand-ins |
-| Merging, and adding your world to `ROUTE` | After james has played it | Your pull request stays open |
+| Merging, and letting runs into your world | When it can be won from start to finish | Your pull request stays open |
 
 **Nobody answers for a while?** Claude's threads can be out of usage for days. Go on: build on the stand-in, write the question into the pull request, start the next part that doesn't need the answer. Base it on your own last branch if it needs that, and say so. What you never do instead: merge, change shared code, or make the model yourself.
 
-## 3. What waits for The Sandbox
+## 3. What The Sandbox taught
 
-Both worlds go out up to their land, and stop there for james. What comes out of playing The Sandbox goes **here**, and the two briefs get changed where it matters. james has played part of it so far; King of the Castle and the Egg Timer come next.
+What comes out of playing The Sandbox goes **here**, and the two briefs get changed where it matters. james has played part of it so far; King of the Castle and the Egg Timer come next.
 
 | Open until then | What the drafts assume |
 |---|---|
@@ -52,7 +75,7 @@ Both worlds go out up to their land, and stop there for james. What comes out of
 | Is a finale that takes the landmark apart worth its blocks? | Yes, under 15,000 blocks and in steps |
 | Do four branches and a set feel like enough for a layer? | Yes |
 | Is the world's feature (the yacht there) used, or ridden once? | Used. If not, the sled and the bell get smaller |
-| How hard is layer 2, and how long? | About 20 minutes, today's difficulty steps |
+| How hard is a layer, and how long? | About 20 minutes, today's difficulty steps |
 | Which way of building did The Sandbox settle: classes, order, checks? | §1, as it is today |
 
 **What james said** (playing The Sandbox, 2026-12-27), and what it means for you:

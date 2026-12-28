@@ -2,7 +2,7 @@
 
 For Gemini in Antigravity first, and for anyone after it. You can't see the chats in which this game was planned. **You don't need them:** what counts is in the repo. Something is missing or two pages disagree? Write it under "Questions" in your pull request, pick the reading that is easiest to undo, and go on.
 
-**The arrangement** (**Decided**, james, 2026-12-27): Claude stays the game's director, and keeps Blockbench, enemies and bosses' models. You build **areas:** whole alternate worlds for layer 2, Cold Storage and The Cache, with their land and their branches. And **combat branches** as jobs of their own, handmade ones and room sets. The Sandbox is the second layer to copy from. james has not played it whole yet, so each world stops after its land.
+**The arrangement** (**Decided**, james, 2026-12-27): Claude stays the game's director, and keeps Blockbench, enemies and bosses' models. You build **areas:** the two worlds of layer 3, Cold Storage and The Cache, with their land and their branches. And **combat branches** as jobs of their own, handmade ones and room sets. The Sandbox is the second layer to copy from. james wants both worlds in version 0.1.0, so you don't stop after the land any more: NEW_WORLD §0.
 
 ## 1. Your job, and what to read
 

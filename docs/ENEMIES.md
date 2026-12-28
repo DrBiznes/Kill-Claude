@@ -80,7 +80,7 @@ public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEn
 |---|---|
 | `layers(2, 3)` | Seen on these layers and no others. The table is in §4 |
 | **Where it belongs** | Most enemies are at home in several layers and worlds. Some aren't: a world's own stay there, and one that needs a floor of sand, a ceiling or open air says so. Layers and worlds are both in code (`Cast.Home`): a world with a list of its own goes by that, any other by the layer (**Claude's call**) |
-| **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, seven from layer 2 on, eight in a world with its own, which are always among them, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy and the Cursor or the Spinner: without one of those two hardly anything there makes you dodge. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
+| **The layer's cast** | Slots are filled from it. The run's seed draws six from those allowed, seven from layer 2 on, eight in a world with its own, which are always among them, what is new on the layer first, with two fodder (one on the ground, one flying), one stronger `SHOOTER`, one `CHARGER`, `LOBBER` or `BURSTER` and, from layer 2, one heavy and the Cursor, the Spinner or the Broadcaster: without one of those hardly anything there makes you dodge. So a layer has its own feel, and two runs differ. Layer 1 has exactly six so far, so all of them |
 | **A new face** | An enemy's first wave in a run brings at most three of it, or one if it is stronger than fodder, and never another newcomer. The Token, Cursor and Spinner need no introduction. What a run has met is not saved: meeting it gently once more does no harm |
 | Per wave | At most three kinds, two of them fodder, plus modifiers. A wave that buys a modifier keeps at least three enemies without one. Fodder on the ground comes first where there is ground: a wave all in the air is no fun with a sword. How strong and weak are mixed is by the same dice as before, because james likes those fights |
 | `perWave` | A limit for each kind. It doesn't grow with the party yet: to be judged in the multiplayer test |
@@ -169,12 +169,12 @@ The rest of the cast appears here in the taken-over look, a darker texture on th
 
 In code an enemy names its world with `own("sandbox")`: a world's own are always in its cast. No person has played the three yet.
 
-**Layer 2's other two worlds** (james picked them on 2026-12-27). A world's list goes before the layer's, so the Scraper and the Pop-up are at home there although layer 2 has neither. The lists are in `Cast.LISTS`, by the world's id (`cold_storage`, `cache`):
+**Layer 3's two worlds** (**Decided**, james, 2026-12-28: a run draws one of them after The Sandbox). A world's list goes before the layer's, so the Ping and the Crawler are at home there although layer 3 has neither. Two of each list are met there for the first time (**Claude's call**). The lists are in `Cast.LISTS`, by the world's id (`cold_storage`, `cache`):
 
 | World | From the shared list |
 |---|---|
-| **Cold Storage** | Token, Ping, Cursor, Uploader, Scraper, Fork, Daemon, Legacy |
-| **The Cache** | Token, Pop-up, Speculator, Spinner, Crawler, Linter, Daemon, Legacy |
+| **Cold Storage** | Token, Ping, Cursor, Scraper, Daemon, Legacy. New: Race Condition, Guardrail |
+| **The Cache** | Token, Pop-up, Speculator, Crawler, Daemon, Legacy. New: Broadcaster, Captcha |
 
 They share three, so the two feel different, and each has what a cast needs (§3). Their own are built, with models of their own (§8):
 
