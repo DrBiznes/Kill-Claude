@@ -312,6 +312,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 8. The second set's two bosses, the Core Dumper and the Bit Bucket (BOSSES §33 and §35). Only once james has played them and likes them.
 9. The golden things of Finders Keepers: done. Code has `GoldenThings.ALL` and `GoldenThings.put`; the playground's board GOLDEN THINGS shows them with two thieves.
 
+10. **The finale's models,** F1 to F6 ([FINALE.md](FINALE.md) §6). For 0.1.0, so before 6 and 8.
+
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
 **Every delivery,** as the boss models do it: model and texture first, so code can go on, then the animations. `art/models/<name>.bbmodel`, geometry, animations, texture and

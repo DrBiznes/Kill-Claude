@@ -137,7 +137,7 @@ No two worlds share one, or a fog mod can't tell them apart.
 | The Cache | `warm_ocean` | The clearest water |
 | The Server Farm | `sunflower_plains` | |
 | The Gallery | `flower_forest` | |
-| The Weights | `deep_dark` | |
+| The finale: the road, the ruined hub | `windswept_hills`, as the hub before the win | |
 | The hub | `windswept_hills` before the win, `forest` after | Built ([HUB.md](HUB.md)) |
 
 First choices, Claude's call. A taken-over layer keeps its biome.

@@ -115,7 +115,7 @@ his face in the corner, his lines and his cards ([AI_DIRECTOR.md](AI_DIRECTOR.md
 
 The same in every world, so players learn to recognise it. It gets stronger as you go, together with the shopkeepers and Claude.
 
-| | Layers 1 to 3, and the first hub | The last world and The Weights |
+| | Layers 1 to 3, and the first hub | The last world and the finale |
 |---|---|---|
 | Feels like | A joke about AI slop | The same joke, but it is winning |
 | Shapes | Stairs into a wall, a door on the second floor with no way to it, a column that misses its ceiling, the same tree copied five times in a row, a statue with six fingers | Rooms at the wrong angle, buildings swallowed halfway |
@@ -172,7 +172,6 @@ Eight worlds. Layer 1 is designed below; the others are starting points. **Layer
 | **The Cache** | *"sunken treasure but i can breathe"* | A drowned cavern with a hole in its roof, one shaft of sun | Prismarine, dark oak, coral | The sea | A chest too big to open alone |
 | **The Server Farm** | *"a farm but for servers. you know what i mean"* | Wide flat fields in rows, golden late afternoon | Iron, hay, wheat | Irrigation ditches of coolant | A combine that harvests racks |
 | **The Gallery** | *"a museum where you can go in the paintings"* | Formal gardens that change style at every frame, grey and still outside the frames | Smooth stone, amethyst, cherry | Paint | A frame you walk through |
-| **The Weights** (boss) | *(blank)* | A black sea with no horizon and shelves that go up forever | Obsidian, tinted glass, end stone | Text, drifting like snow | None. It is the one world nobody asked for |
 
 ## 5. Layer 1: Onboarding
 
@@ -274,7 +273,7 @@ Other docs may still mention these. They are no longer in the story.
 | The empty Guardian on layer 4 | Its Keeper is freed like every other |
 | Acts, and a list of ten beats | The four steps in §2 |
 | Claude warning you before later runs | Nothing. Grok sneaks back in, and you go again |
-| The Weights as the inside of Claude | The one world nobody asked for |
+| The Weights, a last world of its own | The road home through scraps of every world, and the last fight in the ruined hub (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)) |
 
 **Kept, without a scene** (**Decided**, james, 2026-12-27): as the last world starts, each player loses one item or weapon, something the build leans on
 but can survive without. The boss uses it against you, and Claude gives it back in the last phase.
