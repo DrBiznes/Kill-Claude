@@ -88,7 +88,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 
 | You make | Then |
 |---|---|
-| A layer | Two or three places in the open with something to push, tip or ride, one of them on the way to a secret. Its feature (ROOM_KIT §4f) may be one |
+| A layer | Two or three places in the open with something to push, tip or ride, one of them on the way to a secret. The thing that stands out there (ROOM_KIT §4f) may be one |
 | A branch | Pick from ROOMS §5a and §6a, or add to them. In each world at least one branch has physics as **its** one idea |
 | A boss | Ask first: can the room open it? A thrown, dropped or tipped thing beats a glowing spot. The Dockhand is the example |
 | An enemy | Say what it does with loose things: throws them, hides behind them, is swept away by them. Light ones fly, heavy ones stand |
