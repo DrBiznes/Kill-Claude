@@ -1,5 +1,6 @@
 package com.killclaude.dev;
 
+import com.killclaude.layout.Layer;
 import com.killclaude.KillClaude;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
@@ -40,7 +41,7 @@ public final class LocalGameTests {
             Site site = Levels.get(map).join();
             Set<String> ids = new HashSet<>();
             for (Site.Local local : site.locals) {
-                String who = site.id + "." + local.id();
+                String who = Layer.of(site.id) + "." + local.id();
                 helper.assertTrue(ids.add(local.id()), who + " is there twice");
                 helper.assertTrue(Language.getInstance().has(LocalLines.name(who)), who + " has no name");
                 helper.assertTrue(local.paint() >= 1 && local.paint() <= Folk.PAINTS, who + " has no such paint");

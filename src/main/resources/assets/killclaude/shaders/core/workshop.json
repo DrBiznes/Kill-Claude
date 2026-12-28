@@ -1,0 +1,14 @@
+{
+  "vertex": "killclaude:workshop",
+  "fragment": "killclaude:workshop",
+  "samplers": [{ "name": "Sampler0" }],
+  "uniforms": [
+    {"name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]},
+    {"name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]},
+    {"name": "Lamp", "type": "float", "count": 3, "values": [6.0, 56.0, -6.0]},
+    {"name": "Power", "type": "float", "count": 1, "values": [0.0]},
+    {"name": "Cold", "type": "float", "count": 1, "values": [0.0]},
+    {"name": "Ambient", "type": "float", "count": 3, "values": [0.16, 0.18, 0.3]},
+    {"name": "Outside", "type": "float", "count": 3, "values": [0.29, 0.35, 0.63]}
+  ]
+}

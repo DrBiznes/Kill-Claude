@@ -68,7 +68,7 @@ final class CombatHud {
         LocatorBar.renderSigns(g, player, delta.getGameTimeDeltaPartialTick(false));
         // Somebody who is down still wants to see how the others do.
         boolean covered = HudClient.covered();
-        if (!covered) PartyHud.frames(g, mc);
+        int under = covered ? 0 : PartyHud.frames(g, mc);
         if (!covered) DifficultyFace.render(g);
         if (!covered) ClaudeBox.render(g, mc, DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT : DifficultyFace.top());
         if (player.isSpectator()) return;
@@ -76,7 +76,7 @@ final class CombatHud {
         int h = g.guiHeight();
 
         MobilityHud.render(g, player, w, h);
-        ProcHud.render(g, mc);
+        if (!covered) ProcHud.render(g, mc, under);
     }
 
     /** XP bar slot (the vanilla XP bar and level are hidden in zones): the locator bar. */

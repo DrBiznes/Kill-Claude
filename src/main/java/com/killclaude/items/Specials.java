@@ -33,12 +33,17 @@ final class Specials {
             case OVERFITTING -> ItemTuning.OVERFITTING_DAMAGE * Math.min(ItemTuning.OVERFITTING_MOST, biggest(player));
             case FROZEN_WEIGHTS -> ItemTuning.FROZEN_DAMAGE * player.getMaxHealth() / 2;
             case SWAP_SPACE -> ItemTuning.SWAP_DAMAGE * different(player);
-            case TOKEN_LIMIT -> ItemTuning.LIMIT_CRIT * (Tokens.balance(player) / ItemTuning.LIMIT_TOKENS);
+            case TOKEN_LIMIT -> limitCrit(player, 1);
             default -> throw new IllegalArgumentException(passive.id);
         };
         if (worth <= 0) sheet.removeModifiers(passive.source);
         else if (passive == Passive.TOKEN_LIMIT) sheet.setModifier(passive.source, Stat.CRIT_CHANCE, Op.ADD, Math.min(ItemTuning.LIMIT_MOST, worth));
         else sheet.setModifier(passive.source, Stat.DAMAGE, Op.ADD, worth);
+    }
+
+    /** The crit chance their purse gives with {@code n} full copies of the Token Limit. */
+    static double limitCrit(ServerPlayer player, double n) {
+        return n <= 0 ? 0 : Math.min(ItemTuning.LIMIT_MOST, n * ItemTuning.LIMIT_CRIT * (Tokens.balance(player) / ItemTuning.LIMIT_TOKENS));
     }
 
     private static int branches() {

@@ -277,6 +277,9 @@ public final class EnemyEntities {
     public static final Enemy<com.killclaude.enemy.boss.FigureheadEntity> FIGUREHEAD = Enemy.boss("figurehead",
             com.killclaude.enemy.boss.FigureheadEntity::new, com.killclaude.enemy.boss.FigureheadEntity.HP_PER_ROUND)
             .size(2.4f, 4.4f, 3f).shadow(1.3f).add();
+    public static final Enemy<com.killclaude.enemy.boss.GrandfatherEntity> GRANDFATHER = Enemy.boss("grandfather",
+            com.killclaude.enemy.boss.GrandfatherEntity::new, com.killclaude.enemy.boss.GrandfatherEntity.HP_PER_ROUND)
+            .size(1.8f, 4f, 2.8f).shadow(1f).add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)
