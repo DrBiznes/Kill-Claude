@@ -296,7 +296,7 @@ Built (ENEMIES §4 has the exact rules). The cast is `cold_storage` in `Cast.LIS
 | Model | For | Until then |
 |---|---|---|
 | The Skater, The Concierge, The Goalkeeper, The Boiler | Branch bosses | The boss frame's stand-in |
-| The Thermostat | Final boss | The Tutorial, borrowed (NEW_WORLD §1) |
+| The Thermostat | Final boss | The fight is built, `FloeArena.THERMOSTAT`, on a borrowed model |
 | Drift, Cold Start | Enemies | §7 |
 | The sled | §5 | Plain blocks, as the yacht |
 | The globe's key | 4a. 2 high, turns, shows when it is ready | A lever on a post |
@@ -337,13 +337,13 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 
 1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? *Built, PR 107.*
 2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. *Built, PR 109 and 129.*
-3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with The Tutorial as a borrowed finale.
+3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with `FloeArena.THERMOSTAT` as its final boss.
 4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each.
-5. The ice breaks (§3), still with the borrowed boss. **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0).
+5. The ice breaks (§3). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0).
 6. The secrets. The sled run's points, checked with `Rut`. The Ice Hotel with its boss.
-7. Claude's Thermostat moves in. Everything together, the detail pass, and a review by somebody who built none of it.
+7. Everything together, the detail pass, and a review by somebody who built none of it.
 
-**What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Thermostat, the sled, the sky, and the way in from The Sandbox.
+**What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the sled, the sky, and the way in from The Sandbox.
 
 ### 12a. The land, looked at (Claude, 2026-12-27, PR 109)
 
