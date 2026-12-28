@@ -31,10 +31,10 @@ final class EndingScript {
         return PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals(id)).findFirst().orElseThrow();
     }
 
-    /** In front of the board: its buttons do nothing while nobody is near. */
+    /** In front of its gate. */
     static void visit(String id) {
         Board board = board(id);
-        BlockPos front = board.first().relative(board.facing(), 5);
+        BlockPos front = board.front().relative(board.facing(), 5);
         PlaygroundSelfTest.view(60, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
     }
 

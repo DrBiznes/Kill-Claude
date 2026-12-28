@@ -27,14 +27,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Builds the playground: the fixed ground ({@link Yards}), then every {@link Station}'s board and plot where
- * {@link BoardLayout} puts them. A world that exists is built again by itself when anything about that changed.
+ * Builds the playground: the fixed ground ({@link Yards}), then every {@link Station}'s plot where
+ * {@link BoardLayout} puts it. A world that exists is built again by itself when anything about that changed.
  */
 public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
-    /** Bump when {@link Yards} changes. Boards and plots are noticed without it. */
-    private static final int GROUND_VERSION = 1;
+    /** Bump when {@link Yards} changes. Plots are noticed without it. */
+    private static final int GROUND_VERSION = 3;
 
     private static final String DATA_NAME = "killclaude_playground";
 
@@ -62,6 +62,25 @@ public final class PlaygroundBuilder {
         return layout().boards().stream().filter(b -> b.station().id().equals(station.id())).findFirst().map(Board::plot).orElse(null);
     }
 
+    /** Takes a player to a part of the playground. */
+    public static void arrive(ServerPlayer player, District district) {
+        if (district.arrive != null) put(player, district.arrive, district.yaw);
+        else layout().boards().stream().filter(b -> b.station().district() == district && b.plot() != null).findFirst().ifPresent(b -> toBoard(player, b.station().id()));
+    }
+
+    /** Takes a player to a station: onto the road in front of its gate, or to where its district begins. */
+    public static void toBoard(ServerPlayer player, String station) {
+        layout().boards().stream().filter(b -> b.station().id().equals(station)).findFirst().ifPresent(board -> {
+            if (board.plot() == null) arrive(player, board.station().district());
+            else put(player, Vec3.atBottomCenterOf(board.front().above()).add(0, 0, -6), 0);
+        });
+    }
+
+    /** Whether there is somewhere to go to for a page. */
+    public static boolean hasPlace(Board board) {
+        return board.plot() != null || board.station().district().arrive != null;
+    }
+
     public static void ensureBuilt(ServerLevel level) {
         if (state(level).version != version()) {
             rebuild(level);
@@ -70,22 +89,17 @@ public final class PlaygroundBuilder {
             // memory only: after a restart they are strays, and a platform would be a loose deck.
             int strays = SableBridge.removeAll(level);
             if (strays > 0) KillClaude.LOGGER.info("Removed {} physics bodies left in the playground by an earlier session", strays);
-            // A switch is back at its default after a restart.
-            refresh(level);
         }
         swept = new WeakReference<>(level.getServer());
     }
 
-    /** Changes with every board, button and plot, so nobody has to remember a number when they add one. */
+    /** Changes with every plot, so nobody has to remember a number when they add one. */
     private static int version() {
         StringBuilder all = new StringBuilder().append(GROUND_VERSION);
         for (Board board : layout().boards()) {
+            if (board.plot() == null) continue;
             Station station = board.station();
-            all.append('|').append(station.id()).append(station.title()).append(station.version()).append(board.first()).append(board.rows())
-                    .append(station.colour().getDescriptionId()).append(board.plot());
-            for (PlacedButton b : board.buttons()) {
-                all.append(',').append(b.button().label()).append(b.button().sub()).append(b.command());
-            }
+            all.append('|').append(station.id()).append(station.title()).append(station.version()).append(station.colour().getDescriptionId()).append(board.plot());
         }
         return all.toString().hashCode();
     }
@@ -102,12 +116,12 @@ public final class PlaygroundBuilder {
         PlaygroundEntities.clear(level);
         state.build++;
 
-        for (String problem : layout().check(Yards.taken())) KillClaude.LOGGER.error("Playground layout: {}", problem);
+        for (String problem : layout().check()) KillClaude.LOGGER.error("Playground layout: {}", problem);
         BoundingBox box = layout().extent(Yards.EXTENT);
         flatten(level, state.box == null ? box : BoundingBox.encapsulatingBoxes(List.of(box, state.box)).orElse(box));
         Yards.build(level);
+        Yards.rows(level, layout());
         for (Board board : layout().boards()) {
-            Boards.build(level, board);
             if (board.plot() == null) continue;
             try {
                 board.station().build(level, board.plot());
@@ -118,7 +132,7 @@ public final class PlaygroundBuilder {
         state.version = version();
         state.box = box;
         state.setDirty();
-        KillClaude.LOGGER.info("Built the playground, {} boards with {} buttons, in {} ms", layout().boards().size(), placedButtons().size(),
+        KillClaude.LOGGER.info("Built the playground, {} pages with {} buttons, in {} ms", layout().boards().size(), placedButtons().size(),
                 (System.nanoTime() - start) / 1_000_000);
     }
 
@@ -145,13 +159,6 @@ public final class PlaygroundBuilder {
                     }
                 }
             }
-        }
-    }
-
-    /** Signs that show the state of a switch, written again. */
-    static void refresh(ServerLevel level) {
-        for (PlacedButton placed : placedButtons()) {
-            if (placed.button().state() != null) Boards.write(level, placed);
         }
     }
 

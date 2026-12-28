@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class OldTownStation extends BasicStation {
     public OldTownStation() {
-        super("old_town", "OLD TOWN", District.PLOTS, 23, Blocks.COBBLESTONE);
+        super("old_town", "OLD TOWN", District.HUB, 22, Blocks.COBBLESTONE);
     }
 
     @Override

@@ -37,7 +37,7 @@ public final class TubePlot extends BasicStation {
     private static @Nullable TubeNet net;
 
     public TubePlot() {
-        super("tubes", "MAIL TUBES", District.PLOTS, 21, Blocks.COPPER_BLOCK);
+        super("tubes", "MAIL TUBES", District.HUB, 30, Blocks.COPPER_BLOCK);
     }
 
     /** In world coordinates. Where the plot lies never changes while the game runs. */

@@ -21,8 +21,9 @@ public final class PlayerStation extends BasicStation {
                 StationButton.asPlayer("heal", "Heal", "+ food", "killclaude arena heal"),
                 StationButton.toggle("safe", "Can't be hurt", () -> PlayerSwitches.isSafe() ? "on" : "off", PlayerSwitches::toggleSafe),
                 StationButton.command("clear_inv", "Clear", "inventory", "clear @p"),
-                StationButton.command("fight", "Fight mode", "adventure", "gamemode adventure @p"),
-                StationButton.command("build", "Build mode", "creative", "gamemode creative @p"),
+                StationButton.command("build", "Creative", "fly, build, unseen", "gamemode creative @p"),
+                StationButton.command("fight", "Fight mode", "as in a run", "gamemode adventure @p"),
+                StationButton.command("ghost", "Spectator", "through walls", "gamemode spectator @p"),
                 StationButton.command("rebuild", "Rebuild", "playground", "killclaude playground rebuild"));
     }
 }

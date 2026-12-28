@@ -23,7 +23,7 @@ public final class ArmPlot extends BasicStation {
     public static final Vec3 SHOULDER = new Vec3(20.5, 0, 36.5);
 
     public ArmPlot() {
-        super("arm", "THE BIG ARM", District.PLOTS, 91, Blocks.WHITE_CONCRETE);
+        super("arm", "THE BIG ARM", District.ENDING, 31, Blocks.WHITE_CONCRETE);
     }
 
     @Override

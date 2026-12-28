@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class FightStation extends BasicStation {
     public FightStation() {
-        super("last_fight", "THE LAST FIGHT", District.PLOTS, 92, Blocks.ORANGE_CONCRETE);
+        super("last_fight", "THE LAST FIGHT", District.ENDING, 20, Blocks.ORANGE_CONCRETE);
     }
 
     @Override

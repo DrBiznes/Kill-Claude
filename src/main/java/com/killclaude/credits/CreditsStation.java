@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class CreditsStation extends BasicStation {
     public CreditsStation() {
-        super("credits", "CREDITS", District.PLOTS, 63, Blocks.TERRACOTTA);
+        super("credits", "CREDITS", District.ENDING, 25, Blocks.TERRACOTTA);
     }
 
     @Override

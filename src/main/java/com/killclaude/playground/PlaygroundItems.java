@@ -52,13 +52,6 @@ public final class PlaygroundItems {
                 }))
                 .then(give("patch", () -> List.of(new ItemStack(ItemModule.PATCH.get()))))
                 .then(give("update", () -> List.of(new ItemStack(ItemModule.UPDATE.get()))))
-                .then(give("better_healing", () -> List.of(new ItemStack(ItemModule.item(Passive.BACKPORT)), new ItemStack(ItemModule.item(Passive.HOT_RELOAD)),
-                        new ItemStack(ItemModule.item(Passive.ROLLBACK)))))
-                .then(give("defence", () -> List.of(new ItemStack(ItemModule.item(Passive.FAILOVER_NECKLACE)), new ItemStack(ItemModule.item(Passive.CIRCUIT_BREAKER)),
-                        new ItemStack(ItemModule.item(Passive.FIREWALL_BRACELET)), new ItemStack(ItemModule.item(Passive.BACKOFF_ANKLET)),
-                        new ItemStack(ItemModule.item(Passive.ROUNDING_RING)), new ItemStack(ItemModule.item(Passive.GRACE_PERIOD)))))
-                .then(give("procs", () -> stacks(1, Passive.MEMORY_LEAK, Passive.HIGH_CONFIDENCE, Passive.POSITIVE_FEEDBACK, Passive.BURN_RATE, Passive.CHAIN_OF_THOUGHT,
-                        Passive.WEBHOOK, Passive.BUG_REPORT, Passive.SEGFAULT, Passive.ORPHAN_PROCESS)))
                 .then(give("luck", () -> stacks(1, Passive.LUCKY_SEED)))
                 // Three whole builds (docs/COMBAT_AND_ITEMS.md §3a), about what two layers give someone who only finds the right things.
                 .then(give("build_bleed", () -> stacks(3, Passive.MEMORY_LEAK, Passive.STACK_TRACE, Passive.LOW_LATENCY, Passive.SEGFAULT, Passive.BUG_REPORT, Passive.LUCKY_SEED)))

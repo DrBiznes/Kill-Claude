@@ -42,7 +42,7 @@ public final class ShopkeeperStation extends BasicStation {
     private static final String[] BUTTONS = {"buy", "poor", "had"};
 
     public ShopkeeperStation() {
-        super("shopkeepers", "SHOPKEEPERS", District.PLOTS, 16, Blocks.TERRACOTTA);
+        super("shopkeepers", "SHOPKEEPERS", District.WORLDS, 60, Blocks.TERRACOTTA);
     }
 
     static void init() {

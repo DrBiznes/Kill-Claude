@@ -51,6 +51,7 @@ public final class PlaygroundSelfTest {
 
     public static void register(IEventBus gameBus) {
         if (!ENABLED) return;
+        Playground.firstMode = GameType.ADVENTURE;
         gameBus.addListener(PlaygroundSelfTest::onServerTick);
     }
 
@@ -97,12 +98,14 @@ public final class PlaygroundSelfTest {
 
     /** What KC_SELFTEST_ONLY can name: one part of the playground, looked at in about a minute. A new feature adds a line and a class of its own. */
     private static final Map<String, Consumer<Map<String, PlacedButton>>> SCRIPTS = new TreeMap<>(Map.ofEntries(
-            // Every board and every district, the weapon range and the enemy lab. For a new station.
+            // Every place on the map, the weapon range and the enemy lab. For new ground.
             Map.entry("boards", buttons -> {
                 boards();
                 LabScripts.range(buttons);
                 LabScripts.lab(buttons);
             }),
+            // The playground's menu: its key in every place, clicks, the search, and out of a run.
+            Map.entry("menu", MenuScript::menu),
             // Our building blocks beside the materials of both worlds, and what moves.
             Map.entry("blocks", BuildingScript::blocks),
             // Layer 3's final bosses, driven down the street of the finale's board.
@@ -220,7 +223,19 @@ public final class PlaygroundSelfTest {
             Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
             Map.entry("sandbox", SandboxScript::walk),
-            // The boards of the worlds no run leads to yet: Cold Storage, The Cache and its tide, The Rink, Finders Keepers.
+            // Every branch and boss button of every world, there and back. One world by itself: world_<id>.
+            Map.entry("worlds", b -> com.killclaude.layout.Layers.ALL.forEach(layer -> WorldsScript.world(b, layer))),
+            Map.entry("worlds_on", b -> com.killclaude.layout.Layers.ALL.forEach(layer -> WorldsScript.on(b, layer))),
+            Map.entry("world_terraces", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("terraces"))),
+            Map.entry("world_sandbox", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("sandbox"))),
+            Map.entry("world_cold_storage", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("cold_storage"))),
+            Map.entry("world_cache", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("cache"))),
+            // Every button along one street, the way everything() does it.
+            Map.entry("street_worlds", b -> plots(b, com.killclaude.playground.District.WORLDS)),
+            Map.entry("street_hub", b -> plots(b, com.killclaude.playground.District.HUB)),
+            Map.entry("street_ending", b -> plots(b, com.killclaude.playground.District.ENDING)),
+            Map.entry("street_plots", b -> plots(b, com.killclaude.playground.District.PLOTS)),
+            // Walking the worlds on foot from their boards: Cold Storage, The Cache and its tide, The Rink.
             Map.entry("next_worlds", NextWorldsScript::visit),
             // The end of the game: a Guardian driven through walls, and the big arm run up.
             Map.entry("ending", EndingScript::ending),
@@ -348,7 +363,7 @@ public final class PlaygroundSelfTest {
         ItemScripts.items(buttons);
         LabScripts.range(buttons);
         LabScripts.lab(buttons);
-        plots(buttons);
+        for (com.killclaude.playground.District d : com.killclaude.playground.District.values()) if (d == com.killclaude.playground.District.WORLDS || d.ordinal() >= com.killclaude.playground.District.HUB.ordinal()) plots(buttons, d);
         RoomScripts.rooms(buttons);
 
                 press(buttons, "player/rebuild", 40);
@@ -358,14 +373,13 @@ public final class PlaygroundSelfTest {
     /** From where each district's Go to button puts you, then each board from five blocks in front of it, then all of it from above. */
     private static void boards() {
         for (com.killclaude.playground.District d : com.killclaude.playground.District.values()) {
-            view(20, d.arrive.x, d.arrive.y, d.arrive.z, d.yaw, 0, false);
+            then(20, player -> PlaygroundBuilder.arrive(player, d));
             then(20, player -> KillClaude.LOGGER.info("[selftest] at district {}", d));
         }
         for (Board board : PlaygroundBuilder.layout().boards()) {
-            Vec3 middle = Vec3.atCenterOf(board.first()).add(Vec3.atLowerCornerOf(board.along().getNormal()).scale(board.columns()));
-            Vec3 at = middle.add(Vec3.atLowerCornerOf(board.facing().getNormal()).scale(board.station().id().equals("moves") ? 4.3 : 6));
-            view(20, at.x, Playground.STAND_Y, at.z, board.facing().getOpposite().toYRot(), -8, false);
-            then(20, player -> KillClaude.LOGGER.info("[selftest] at board {}", board.station().id()));
+            if (board.plot() == null) continue;
+            then(20, player -> PlaygroundBuilder.toBoard(player, board.station().id()));
+            then(20, player -> KillClaude.LOGGER.info("[selftest] at {}, where the menu opens {}", board.station().id(), com.killclaude.playground.menu.PlaygroundMenu.here(player).station().id()));
         }
         for (String shot : new String[] {"line_up/near", "line_up/far"}) {
             then(40, player -> PlaygroundBuilder.placedButtons().stream().filter(b -> b.key().equals(shot)).findFirst().ifPresent(b -> b.button().action().accept(player)));
@@ -375,16 +389,32 @@ public final class PlaygroundSelfTest {
         view(60, 0.0, Playground.STAND_Y + 40, 125.0, 180, 35, true);
     }
 
-    /** Presses every button of the stations with ground of their own, so that a new feature is covered without a line here. */
-    private static void plots(Map<String, PlacedButton> buttons) {
+    /** Presses every button under a tab, so that a new feature is covered without a line here. */
+    private static void plots(Map<String, PlacedButton> buttons, com.killclaude.playground.District street) {
         for (Board board : PlaygroundBuilder.layout().boards()) {
-            if (board.station().district() != com.killclaude.playground.District.PLOTS) continue;
+            if (board.station().district() != street) continue;
+            // Their buttons lead elsewhere, and each has a part of its own: worlds, next_worlds, last_fight.
+            if (board.station() instanceof com.killclaude.playground.stations.WorldStation || Set.of("rink", "last_fight").contains(board.station().id())) continue;
             for (PlacedButton b : board.buttons()) {
                 // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the miniature worlds (miniatures), the way home (road), the Old Town (old_town_board) and the room sets (sets).
                 if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("road/") || b.key().startsWith("miniatures/") || b.key().startsWith("old_town/") || b.key().startsWith("room_sets/") || b.key().startsWith("sand_works/")) continue;
-                BlockPos at = b.buttonPos().relative(board.facing(), 2);
-                view(20, at.getX() + 0.5, Playground.STAND_Y, at.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
+                then(20, player -> PlaygroundBuilder.toBoard(player, board.station().id()));
                 press(buttons, b.key(), 40);
+                // Some start a run or lead to the hub, and the next button is here.
+                then(1, player -> {
+                    if (!Playground.isPlayground(player.level()) || com.killclaude.run.RunManager.busy()) com.killclaude.run.RunManager.quit();
+                });
+                // For good, because the hub's land may still be going up and takes them a little later.
+                int[] here = {0}, wanted = {10};
+                RunScripts.until(b.key() + " and back", 900, player -> {
+                    boolean back = Playground.isPlayground(player.level()) && !com.killclaude.run.RunManager.busy();
+                    if (!Playground.isPlayground(player.level())) {
+                        wanted[0] = 100;
+                        if (here[0]-- % 20 == 0) Playground.enter(player);
+                    }
+                    if (back) here[0] = Math.max(1, here[0] + 1);
+                    return back && here[0] > wanted[0];
+                });
             }
         }
     }
@@ -398,6 +428,8 @@ public final class PlaygroundSelfTest {
         player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
     }
 
+    /** What the client should do with the playground's menu, once: "key", "type <words>", "enter" or a button to click. And the page it shows, "" while it is closed. */
+    public static volatile String menuDo = "", menuShows = "";
     /** The client holds the player list key. */
     public static volatile boolean holdList;
     /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on a passive, 3 on a slot for ammo, 4 clicks a passive with the right button, 5 on the weapon in hand. 6 is the pause screen, for two seconds: the script stands still with the game. */
@@ -444,30 +476,20 @@ public final class PlaygroundSelfTest {
         });
     }
 
-    /** Presses the real button, then reads the command block's answer a few ticks later. */
+    /** Presses a button as the menu does, for the real player. */
     static void press(Map<String, PlacedButton> buttons, String key, int delayAfter) {
-        PlacedButton button = buttons.get(key);
-        if (button == null) {
+        if (!buttons.containsKey(key)) {
             then(0, p -> KillClaude.LOGGER.error("[selftest] FAIL no such button {}", key));
             return;
         }
-        then(4, player -> {
-            ServerLevel level = player.serverLevel();
-            BlockState state = level.getBlockState(button.buttonPos());
-            if (!(state.getBlock() instanceof ButtonBlock block)) {
-                KillClaude.LOGGER.error("[selftest] FAIL {}: no button at {}", key, button.buttonPos());
+        then(4, player -> {});
+        then(delayAfter, player -> {
+            if (!Playground.isPlayground(player.level())) {
+                KillClaude.LOGGER.error("[selftest] FAIL {}: the player is in {}", key, player.level().dimension().location());
                 return;
             }
-            block.press(state, level, button.buttonPos(), null);
-        });
-        then(delayAfter, player -> {
-            // The button may have taken the player out of the playground already.
-            if (player.server.getLevel(KcIds.PLAYGROUND).getBlockEntity(button.commandBlock()) instanceof CommandBlockEntity commandBlock) {
-                KillClaude.LOGGER.info("[selftest] {} -> success {} | {} | {}", key, commandBlock.getCommandBlock().getSuccessCount(),
-                        commandBlock.getCommandBlock().getLastOutput().getString(), button.command());
-            } else {
-                KillClaude.LOGGER.error("[selftest] FAIL {}: no command block at {}", key, button.commandBlock());
-            }
+            var result = com.killclaude.playground.menu.PlaygroundMenu.run(player, key);
+            KillClaude.LOGGER.info("[selftest] {} -> success {} | {} | {}", key, result.success() ? 1 : 0, result.says().getString(), buttons.get(key).command());
         });
     }
 }

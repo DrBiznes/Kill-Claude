@@ -33,6 +33,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -50,6 +51,21 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(KillClaude.MODID)
 public final class SmokeGameTests {
     private SmokeGameTests() {}
+
+    /** The creative inventory builds every tab when it opens, and an item that is put into a tab twice crashes the game there. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty")
+    public static void everyCreativeTabOpens(GameTestHelper helper) {
+        var show = new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess());
+        BuiltInRegistries.CREATIVE_MODE_TAB.entrySet().forEach(tab -> {
+            try {
+                tab.getValue().buildContents(show);
+            } catch (IllegalArgumentException e) {
+                helper.fail(tab.getKey().location() + ": " + e.getMessage());
+            }
+        });
+        helper.succeed();
+    }
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", timeoutTicks = 900)

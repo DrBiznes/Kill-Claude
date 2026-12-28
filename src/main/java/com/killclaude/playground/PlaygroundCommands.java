@@ -13,6 +13,7 @@ import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.PlatformProps;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.world.ArenaSpawner;
+import com.killclaude.playground.menu.PlaygroundMenu;
 import com.killclaude.world.Playground;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -70,19 +71,16 @@ public final class PlaygroundCommands {
                 .then(locator());
     }
 
-    /** What a board's button runs when it has an action of its own instead of a command. */
+    /** The same as pressing the button in the menu. */
     private static int press(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
         String key = StringArgumentType.getString(ctx, "station") + "/" + StringArgumentType.getString(ctx, "button");
-        for (BoardLayout.PlacedButton placed : PlaygroundBuilder.placedButtons()) {
-            if (!placed.key().equals(key) || placed.button().action() == null) continue;
-            placed.button().action().accept(player);
-            PlaygroundBuilder.refresh(player.serverLevel());
-            return 1;
+        if (PlaygroundMenu.find(key) == null) {
+            ctx.getSource().sendFailure(Component.translatable("killclaude.playground.error.no_button", key));
+            return 0;
         }
-        ctx.getSource().sendFailure(Component.translatable("killclaude.playground.error.no_button", key));
-        return 0;
+        return PlaygroundMenu.run(player, key).success() ? 1 : 0;
     }
 
     // ---- Moves console: the items that give a move, and lending one -------
@@ -103,6 +101,7 @@ public final class PlaygroundCommands {
     private static int cycle(CommandContext<CommandSourceStack> ctx, Passive passive) {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
+        Playground.fight(player);
         int had = player.getInventory().countItem(ItemModule.item(passive)), now = had == 0 ? 1 : had < 3 ? 3 : 0;
         carry(player, passive, now);
         ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.moves.copies", ItemModule.item(passive).getDescription(), now), true);
@@ -121,6 +120,7 @@ public final class PlaygroundCommands {
     private static int toggleLent(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
+        Playground.fight(player);
         boolean had = MoveServer.isLent(player, Move.LEAP);
         MoveServer.lend(player, had ? Set.of() : EnumSet.allOf(Move.class));
         return 1;
@@ -131,6 +131,7 @@ public final class PlaygroundCommands {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
         BlockPos at = Yards.JUMP_START;
+        Playground.fight(player);
         player.teleportTo(player.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 10);
         ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.moves.course"), true);
         return 1;

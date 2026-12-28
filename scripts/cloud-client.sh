@@ -18,6 +18,8 @@ for role in Host Guest Late; do case " $* " in *runLobby$role*) dirs+=("build/lo
 case " $* " in *runMenuSelfTest*) dirs+=("build/selftest/menu") ;; esac
 case " $* " in *runProfileHost*) dirs+=("build/selftest/profile-host") ;; esac
 case " $* " in *runProfileGuest*) dirs+=("build/selftest/profile-guest") ;; esac
+case " $* " in *runPlaygroundHost*) dirs+=("build/selftest/playground-host") ;; esac
+case " $* " in *runPlaygroundGuest*) dirs+=("build/selftest/playground-guest") ;; esac
 for dir in "${dirs[@]}"; do
     [ -f "$dir/options.txt" ] && continue
     mkdir -p "$dir"
