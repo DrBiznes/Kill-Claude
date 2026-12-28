@@ -20,7 +20,7 @@ For whoever builds [Cold Storage](cold_storage/README.md) or [The Cache](cache/R
 
 1. **The main area,** complete enough to play: arrival, shop, food, shrines, chest spots, monument, lit paths, way to every open door.
 2. **Three branches, whole, each with its boss** on a stand-in: one on the map, two behind doors. Doors without a branch are shut and are **not** slots of the level: `Layer.deal` throws when it has more slots than branches. The fourth building stands there closed.
-3. **The finale** in its arena, with The Tutorial borrowed as the boss.
+3. **The finale** in its arena, with the world's own final boss, which is built (§1).
 4. **The `Layer`** (§1, step 3), so that `/killclaude run start <id>` can be won from arrival to finale. A robot does it before you say it is done.
 
 The fourth branch, the sled or the bell, and the detail pass come after that.
@@ -38,7 +38,7 @@ The fourth branch, the sled or the bell, and the detail pass come after that.
 - **Level ids:** `cold_storage` and `cache`. No dots in an id: they separate the buildings.
 - **A branch** is a `Wing` in the layer's list. A sealed one has a level of its own, a building has `null` there and stands in the land. The last text in it is the sentence the live director reads.
 - **A new boss or model** needs a line in the shared list `EnemyEntities`. Add it at the end, with `.standIn(...)`, which borrows a finished model.
-- **A final boss** fights on the `examFloor` of any map and brings what it needs. Until yours comes from Claude, put `Onboarding.LAYER.finals()` there, as `SandboxLayer` does. So the whole world can be won from the first day.
+- **A final boss** fights on the `examFloor` of any map and brings what it needs. **Yours is built,** on a borrowed model: `List.of(FloeArena.THERMOSTAT)` for Cold Storage, `List.of(HoardArena.COLLECTOR)` for The Cache, both in the world's own package. Use it from the first day, and take its entry out of `FinalBosses.WAITING` in the same pull request. You build the arena and everything up to the bell and after the win; from the boss's arrival until the Keeper is out it is Claude's code. What each needs of its floor: BOSSES §40 and §42. Your world's board already lets you fight it in The Sandbox's court.
 - **`LayerGameTests`** checks every layer in `ALL`. Read it before step 3.
 
 **Places in the run world.** Physics wants small coordinates, and nothing may overlap. These were free; look before you use them.

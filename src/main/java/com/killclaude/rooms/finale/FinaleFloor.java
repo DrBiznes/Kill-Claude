@@ -1,5 +1,6 @@
 package com.killclaude.rooms.finale;
 
+import com.killclaude.enemy.boss.ExamYard;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
@@ -82,6 +83,46 @@ public final class FinaleFloor {
     public void set(int x, int y, int z, @Nullable BlockState state) {
         BlockPos at = middle.offset(x, y, z);
         live.set(at, state == null ? live.site.authored(at) : state);
+    }
+
+    /** The block that is there now, counted as for {@link #set}. */
+    public BlockState get(int x, int y, int z) {
+        return live.level.getBlockState(live.site.world(middle.offset(x, y, z)));
+    }
+
+    /** This floor as a boss sees it. @param id whose line {@code killclaude.boss.<id>.free} is said at the end */
+    public ExamYard yard(String id) {
+        return new ExamYard() {
+            @Override
+            public Vec3 middle() {
+                return centre();
+            }
+
+            @Override
+            public double radius() {
+                return FinaleFloor.this.radius();
+            }
+
+            @Override
+            public @Nullable Vec3 keeperGoes() {
+                return FinaleFloor.this.keeperGoes();
+            }
+
+            @Override
+            public BlockState get(int x, int y, int z) {
+                return FinaleFloor.this.get(x, y, z);
+            }
+
+            @Override
+            public void set(int x, int y, int z, BlockState state) {
+                FinaleFloor.this.set(x, y, z, state);
+            }
+
+            @Override
+            public void done() {
+                say(Component.translatable("killclaude.boss." + id + ".free"));
+            }
+        };
     }
 
     /** Where the Keeper goes once they are out, or null to stay. */

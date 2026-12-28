@@ -103,7 +103,7 @@ public final class BossBattle implements Encounter {
             nextMinions = ticks + 110;
             newRound = !spec.crowd().isEmpty();
             spec.onRound().accept(live, lost);
-        } else if (entity.sinceOpened() == 0) hintAt = ticks + HINT_AFTER;
+        } else if (entity.isDown()) hintAt = ticks + HINT_AFTER;
         if (ticks >= hintAt) {
             hintAt = ticks + HINT_AFTER;
             live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + "." + entity.hint()));

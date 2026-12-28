@@ -1,6 +1,7 @@
 package com.killclaude.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.ending.boss.LastTown;
 import com.killclaude.ending.road.LongWay;
 import com.killclaude.rooms.content.sandbox.Sandbox;
 import java.util.List;
@@ -29,7 +30,8 @@ public final class WorldTimes {
             // Blazing noon under a deep blue (docs/layers/sandbox/README.md §1).
             new Own(Sandbox.ORIGIN, AROUND, 0, new Vec3(0.62, 0.8, 1)),
             // The last hour of light, all the way home (docs/FINALE.md §1).
-            new Own(LongWay.ORIGIN.north(470), 530, 0.23f, new Vec3(1, 0.93, 0.95)));
+            new Own(LongWay.ORIGIN.north(470), 530, 0.23f, new Vec3(1, 0.93, 0.95)),
+            new Own(LastTown.ORIGIN, AROUND, 0.23f, new Vec3(1, 0.93, 0.95)));
 
     /** Of the world the camera is in, or null. */
     public static @Nullable Own own(ClientLevel level) {

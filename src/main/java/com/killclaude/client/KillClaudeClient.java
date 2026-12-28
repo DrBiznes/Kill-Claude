@@ -56,6 +56,7 @@ public final class KillClaudeClient {
         com.killclaude.world.hub.study.client.StudyClient.init();
         com.killclaude.world.hub.keepsakes.client.KeepsakesClient.init();
         com.killclaude.world.shop.client.ShopkeeperClient.init(modBus);
+        com.killclaude.world.shop.client.ShelfLook.init(modBus);
         com.killclaude.subagent.client.SubagentClient.init(modBus);
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();

@@ -36,7 +36,7 @@ A gun always brings ammo on top. Supply chests stand in branches, the big one op
 2. Close by, the lid stirs and the price shows, red if you can't pay. Use it to pay. Too few Tokens: it rattles and stays shut.
 3. **It strains** (0.4 s): your Tokens fly into it, each with a higher note, while it shakes harder, sinks, and thin rays come through the cracks.
 4. **It bursts open** in its own way for each chest: it jumps, dust flies from under it, and rays fan out in the colour of the best thing inside **before** that comes up, so there is a moment to hope. The better it is, the longer the rays.
-5. The items rise one after the other, the best one last, and stop in an arc over the chest, or in front of a tall one, turning slowly. Look at one for the card the game shows everywhere.
+5. The items rise one after the other, the best one last, and stop in an arc over the chest, or in front of a tall one, turning slowly. Look at one, and a line above the hotbar says what it does; sneak for its whole card (HUD_AND_UI §2i).
 6. **A click on an item takes it. Holding takes everything.** A click on the open chest takes the next one, the best last.
    **In the big chest you choose one:** a click takes it, the other two go. Holding does nothing there, so nobody loses the choice by accident.
 7. What you leave stays in the chest for you until the layer ends. With a full inventory nothing is lost: it waits there.
@@ -123,7 +123,7 @@ Files: `geo/block/<id>.geo.json`, `animations/block/<id>.animation.json`, `textu
 ## 6. Trying it
 
 **Playground, CHESTS:** all seven in a row, free, and every button shuts them again: real loot, one item, four items, a stack, a Legendary, full inventory, a friend opens one, Claude's note, from 25 blocks.
-**Alone:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=chests scripts/cloud-client.sh` clicks through all of that with the real use key. Rules: `ChestGameTests`.
+**Only the texts:** `KC_SELFTEST_ONLY=item_lines`, the same way. **Alone:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=chests scripts/cloud-client.sh` clicks through all of that with the real use key. Rules: `ChestGameTests`.
 
 **Open**
 1. Is opening one too slow? Ask james that first.

@@ -66,7 +66,7 @@ public final class HotfixItem extends ActionItem implements ItemKind.Kinded, Ite
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, lines, flag);
         Hotfix.State now = Hotfix.of(stack);
-        lines.add(Component.translatable("killclaude.hotfix.card", now.version(), Hotfix.hearts(now.version()), now.charges(), Hotfix.capacity(now.version()))
+        lines.add(ItemText.line("killclaude.hotfix.card", now.version(), Hotfix.hearts(now.version()), now.charges(), Hotfix.capacity(now.version()))
                 .withStyle(ChatFormatting.DARK_AQUA));
     }
 }

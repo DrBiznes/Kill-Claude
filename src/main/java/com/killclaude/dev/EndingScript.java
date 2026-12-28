@@ -32,7 +32,7 @@ final class EndingScript {
     }
 
     /** In front of the board: its buttons do nothing while nobody is near. */
-    private static void visit(String id) {
+    static void visit(String id) {
         Board board = board(id);
         BlockPos front = board.first().relative(board.facing(), 5);
         PlaygroundSelfTest.view(60, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
@@ -87,8 +87,8 @@ final class EndingScript {
         then(2, p -> {
             ArmEntity arm = arm(p);
             if (arm == null) return;
-            Vec3 foot = arm.ramp().foot().add(Vec3.directionFromRotation(0, arm.way()).scale(1.5));
-            p.teleportTo(p.serverLevel(), foot.x, foot.y, foot.z, Set.of(), arm.way() + 180, 0);
+            Vec3 foot = arm.ramp().foot().add(Vec3.directionFromRotation(0, arm.getYRot()).scale(1.5));
+            p.teleportTo(p.serverLevel(), foot.x, foot.y, foot.z, Set.of(), arm.getYRot() + 180, 0);
         });
         keys("w", 115);
         then(0, p -> {
@@ -105,11 +105,36 @@ final class EndingScript {
         });
     }
 
+    /** Each of layer 3's two final bosses down the same street: a punch, a charge, a jump, and out. */
+    static void machines(Map<String, PlacedButton> buttons) {
+        BlockPos street = board("drive").plot().origin();
+        for (String machine : new String[] {"thermostat", "collector"}) {
+            then(0, p -> PlaygroundSelfTest.closeUp = false);
+            visit("drive");
+            press(buttons, "drive/" + machine, 20);
+            then(0, p -> result(GuardianRideEntity.isDriving(p) && ((GuardianRideEntity) p.getVehicle()).machine().boss.getPath().equals(machine), "at the controls of the " + machine));
+            then(0, p -> PlaygroundSelfTest.closeUp = true);
+            keys("w", 14);
+            keys("1", 15);
+            keys("w", 14);
+            keys("1", 15);
+            keys("w", 22);
+            then(0, p -> result(p.getZ() - street.getZ() > DrivePlot.WALLS[0] + 2, "through the first wall: " + (p.getZ() - street.getZ())));
+            keys("k", 30);
+            then(0, p -> result(p.getZ() - street.getZ() > DrivePlot.WALLS[1] + 2, "charged through the second: " + (p.getZ() - street.getZ())));
+            keys("j", 4);
+            then(30, p -> {});
+            keys("c", 15);
+            then(0, p -> result(!p.isPassenger(), "out again"));
+        }
+        then(0, p -> PlaygroundSelfTest.closeUp = false);
+    }
+
     private static ArmEntity arm(ServerPlayer player) {
         return player.serverLevel().getEntitiesOfClass(ArmEntity.class, new AABB(player.blockPosition()).inflate(60)).stream().findFirst().orElse(null);
     }
 
-    private static void look(ServerPlayer player, Vec3 at) {
+    static void look(ServerPlayer player, Vec3 at) {
         Vec3 way = at.subtract(player.getEyePosition());
         player.teleportTo(player.serverLevel(), player.getX(), player.getY(), player.getZ(), Set.of(), (float) Math.toDegrees(Math.atan2(-way.x, way.z)),
                 (float) Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance())));
