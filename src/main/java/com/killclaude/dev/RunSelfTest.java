@@ -280,6 +280,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/sonar")) SonarRobot.branch(server);
                     else if (BOSS.equals("branch/paper_dragon")) DragonRobot.branch(server);
                     else if (BOSS.equals("branch/magic_lantern")) LanternRobot.branch(server);
+                    else if (BOSS.equals("branch/page_turner")) PageTurnerRobot.branch(server);
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else stargazer();

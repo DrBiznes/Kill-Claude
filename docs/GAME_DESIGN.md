@@ -158,7 +158,7 @@ A run is four layers and a boss layer. Times are guesses.
 |---|---|---|
 | Layer 1 | **Onboarding**, always | 12 to 15 min |
 | Layer 2 | **The Sandbox** (**Decided**, james, 2026-12-28) | 12 to 15 min |
-| Layer 3 | **Cold Storage or The Cache,** drawn by the seed (**Decided**, james, 2026-12-28) | 12 to 15 min |
+| Layer 3 | **Cold Storage, The Cache or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28) | 12 to 15 min |
 | Layer 4 | Another world with the **hijack pass** (§2.7) | 13 min |
 | Finale | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)) | 16 min |
 

@@ -24,7 +24,7 @@ public final class Scene {
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
     private final List<Piece> pieces = new ArrayList<>();
-    private final Set<BlockPos> stands = new HashSet<>();
+    private final Set<BlockPos> stands = new HashSet<>(), gone = new HashSet<>();
     private int rows, top;
 
     public Scene add(int out, int up, int along, BlockState state) {
@@ -39,10 +39,17 @@ public final class Scene {
         return this;
     }
 
+    /** Takes one piece out, as soon as this side is up. */
+    public void take(BlockPos at) {
+        if (pieces.removeIf(p -> p.at.equals(at)) && stands.contains(at)) gone.add(at);
+    }
+
     /** Lets one more row stand up, and puts back what somebody was in the way of. Returns true if anything moved. */
     boolean rise(ServerLevel level, Function<BlockPos, BlockPos> where, Predicate<BlockPos> free) {
         rows = Math.min(rows + 1, top);
-        boolean moved = false;
+        boolean moved = !gone.isEmpty();
+        for (BlockPos at : gone) if (stands.remove(at)) level.setBlock(where.apply(at), Blocks.AIR.defaultBlockState(), FLAGS);
+        gone.clear();
         for (Piece piece : pieces) {
             if (piece.at.getY() >= rows || stands.contains(piece.at)) continue;
             // Nothing hangs in the air over a place that is still taken.

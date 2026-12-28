@@ -73,6 +73,16 @@ public final class Turning {
         return Math.acos(Math.max(-1, Math.min(1, 1 - 2 * at(ACROSS, ticks) / ACROSS[TICKS])));
     }
 
+    /** How high somebody is over where they were thrown from, for whoever has no weight of their own. */
+    public static double height(double ticks) {
+        return at(UP, ticks);
+    }
+
+    /** The share of the way across they have done by then, 0 to 1. */
+    public static double across(double ticks) {
+        return at(ACROSS, ticks) / ACROSS[TICKS];
+    }
+
     /** How much higher than that turn it is. {@code end} is what it needs to come down on the leaf and not in it. */
     public static double lift(double ticks, double end) {
         return at(UP, ticks) + OVER_HEADS * Math.sin(round(ticks)) + end * Math.min(1, ticks / TICKS);

@@ -45,8 +45,8 @@ public final class KeepsakesGameTests {
                 if (!reach.canTouch(BlockPos.containing(site.labels.get(person)))) problems.add("nobody gets to the " + person + version);
             }
             for (HubMuseum.Case c : HubMuseum.CASES) if (!reach.canTouch(c.feet())) problems.add("nobody gets to the case at " + c.feet() + version);
-            // The upper ring is looked at from below.
-            for (BlockPos shelf : HubTrophies.SHELVES) if (!reach.canTouch(shelf) && !reach.canTouch(shelf.below(2))) problems.add("nobody gets to the shelf at " + shelf + version);
+            // The upper ring and the board under the roof are looked at from below (TrophyShelves reads from 7 blocks away).
+            for (BlockPos shelf : HubTrophies.SHELVES) if (!reach.canTouch(shelf) && !reach.canTouch(shelf.below(2)) && !reach.canTouch(shelf.below(4))) problems.add("nobody gets to the shelf at " + shelf + version);
             for (BlockPos spot : HubKeepers.SPOTS) if (!reach.canTouch(spot)) problems.add("nobody gets to the Keeper at " + spot + version);
             for (BlockPos book : HubLighthouse.BOOKS) if (!reach.canTouch(book)) problems.add("nobody gets to the book at " + book + version);
             if (!reach.canTouch(HubLighthouse.LOG)) problems.add("nobody gets to the log" + version);

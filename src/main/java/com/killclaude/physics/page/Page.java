@@ -47,6 +47,9 @@ public final class Page implements KinematicMover.Path {
     /** Ticks between the pull and the turn, between two rows that stand up, and from the start of the turn until things may stand up again. */
     private static final int WARNING = 20, ROW = 3, DONE = 50, DAZED = 40;
 
+    /** How far outside the pages something red still belongs to the book. */
+    private static final double REACH = 5;
+
     private enum Phase { LIES, WARNS, TURNS }
 
     /** A loose thing in the air: where it was let go, from the hinge, and how it was turned then. */
@@ -73,6 +76,9 @@ public final class Page implements KinematicMover.Path {
     private final Map<UUID, Loose> things = new HashMap<>();
     private final List<Thrown> thrown = new ArrayList<>();
     private final List<Pressed> pressed = new ArrayList<>();
+    /** Who rides on the leaf that is turning now, without the players, and who turned it. */
+    private final List<LivingEntity> passengers = new ArrayList<>();
+    private @Nullable ServerPlayer puller;
     private @Nullable Prize prize;
     private Rules rules = new Rules() {};
 
@@ -106,6 +112,9 @@ public final class Page implements KinematicMover.Path {
 
         /** Everything is in the air now. */
         default void thrown() {}
+
+        /** It lies again, and these came over with it. Players aren't among them. */
+        default void landed(ServerLevel level, List<LivingEntity> riders, @Nullable ServerPlayer puller) {}
     }
 
     /** A place on the back of the leaf that wants a loose thing, and what stands up when it has one. */
@@ -199,6 +208,23 @@ public final class Page implements KinematicMover.Path {
 
     UUID id() {
         return id;
+    }
+
+    /** Whether it is still in the world. */
+    public boolean exists() {
+        return ALL.get(id) == this;
+    }
+
+    /** Whether somebody here is on the leaf, and not on the bare page or a rim. */
+    public boolean onLeaf(Vec3 at) {
+        // Once it moves it counts for the side it is going to.
+        double far = (at.x - hinge.x) * (phase == Phase.TURNS ? -side() : side());
+        return far > IN - 0.3 && far < OUT + 0.15 && at.z > corner.getZ() - 0.3 && at.z < corner.getZ() + length + 0.3;
+    }
+
+    /** The height of what lies here to stand on. */
+    public double floor(Vec3 at) {
+        return corner.getY() + (onLeaf(at) ? 1 + CLEAR : 0);
     }
 
     public boolean lies() {
@@ -345,6 +371,10 @@ public final class Page implements KinematicMover.Path {
         clock = 0;
         phase = Phase.LIES;
         since = 0;
+        passengers.removeIf(one -> !one.isAlive());
+        rules.landed(level, List.copyOf(passengers), puller != null && !puller.hasDisconnected() ? puller : null);
+        passengers.clear();
+        puller = null;
     }
 
     /** Which way is out on the side the leaf lies on: 1 is east. */
@@ -352,7 +382,7 @@ public final class Page implements KinematicMover.Path {
         return over ? -1 : 1;
     }
 
-    Vec3 landing(Vec3 at) {
+    public Vec3 landing(Vec3 at) {
         double far = Math.abs(at.x - hinge.x);
         boolean rides = (at.x - hinge.x) * side() > 0 && far > IN - 0.3;
         // Whoever stood half over the edge comes down on it.
@@ -385,8 +415,10 @@ public final class Page implements KinematicMover.Path {
 
     /** Everybody and everything goes up while the leaf still lies. */
     private void letGo(ServerLevel level) {
+        passengers.clear();
         for (LivingEntity one : riders(level)) {
             boolean player = one instanceof Player;
+            if (!player && onLeaf(one.position())) passengers.add(one);
             double x = Turning.sideways(landing(one.position()).x - one.getX(), one.onGround(), player);
             one.setDeltaMovement(x, Turning.upwards(player), 0);
             one.hurtMarked = true;
@@ -490,7 +522,7 @@ public final class Page implements KinematicMover.Path {
     }
 
     /** Folds what stands on the bare pages, for when the leaf is taken away. */
-    void tidy(ServerLevel level) {
+    public void tidy(ServerLevel level) {
         east.foldAll(level, this::onEast);
         west.foldAll(level, this::onWest);
         if (fold != null) fold.foldAll(level, this::onEast);
@@ -529,14 +561,24 @@ public final class Page implements KinematicMover.Path {
     }
 
     /** Turns the page this red block belongs to: one of its own leaf, or one of the book round it. */
-    static boolean pull(ServerLevel level, BlockPos pos) {
+    static boolean pull(ServerPlayer player, BlockPos pos) {
+        ServerLevel level = player.serverLevel();
         UUID body = SableBridge.bodyAt(level, pos);
+        Page nearest = null;
         for (Page page : ALL.values()) {
-            if (page.level != level.dimension() || (body == null ? pos.distToCenterSqr(page.hinge) > 24 * 24 : !body.equals(page.id))) continue;
-            page.turn(level);
-            return true;
+            if (page.level != level.dimension() || (body == null ? page.away(pos) > REACH : !body.equals(page.id))) continue;
+            if (nearest == null || page.away(pos) < nearest.away(pos)) nearest = page;
         }
-        return false;
+        if (nearest == null) return false;
+        if (nearest.turn(level)) nearest.puller = player;
+        return true;
+    }
+
+    /** Blocks between here and the two pages. Books stand close together on a shelf. */
+    private double away(BlockPos pos) {
+        Vec3 at = pos.getCenter();
+        double x = Math.max(0, Math.abs(at.x - hinge.x) - OUT), z = Math.max(0, Math.abs(at.z - hinge.z) - length / 2.0);
+        return Math.max(Math.abs(at.y - hinge.y) - 20, Math.hypot(x, z));
     }
 
     static void spark(ServerLevel level, ParticleOptions what, Vec3 at) {

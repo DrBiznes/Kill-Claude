@@ -262,7 +262,7 @@ public final class LiveSite {
     }
 
     /** This block is put back at the end, whoever changed it. */
-    void touch(BlockPos local) {
+    public void touch(BlockPos local) {
         touched.add(local.immutable());
     }
 

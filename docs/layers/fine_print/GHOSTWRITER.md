@@ -2,7 +2,7 @@
 
 The Fine Print's first final boss. The design is [README §3](README.md#3-the-finale-the-last-page). This page says how it stands and where it left that design. Everything here is **Claude's call** and no person has played it.
 
-**Where it is:** playground only, page THE GHOSTWRITER, on a bare court of its own (`LastPage.COURT`, in `Layers.COURTS`). No run goes there. Once the land has its castle, `LastPage.GHOSTWRITER` goes into the layer's `finals`, and the court and its page can go.
+**Where it is:** the last fight of The Fine Print, in the castle's court (`FinePrintLayer`). The playground's page THE GHOSTWRITER has it alone on a bare court of its own (`LastPage.COURT`, in `Layers.COURTS`).
 **What it looks like:** its own model (`ghostwriter`, hitbox 4 × 6), seen in the game only by the robot so far. Roller and flying letters are plain boxes drawn by `GhostwriterRenderer`.
 **Checked:** two game tests (`ghostwriter`), and a robot with the real client won all three rounds: `scripts/cloud-client.sh runRunSelfTest -Pboss=finale/trial_0/trial_1/ghostwriter`, pictures in `build/room-review/boss/`.
 
