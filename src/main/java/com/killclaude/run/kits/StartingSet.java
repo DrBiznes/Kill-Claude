@@ -69,6 +69,17 @@ public enum StartingSet {
         return null;
     }
 
+    /** What it starts with, for looking at: one stack of each thing, however many it takes to carry them. */
+    public List<ItemStack> shown() {
+        List<ItemStack> one = new ArrayList<>();
+        for (ItemStack stack : startingItems()) {
+            ItemStack same = one.stream().filter(had -> ItemStack.isSameItemSameComponents(had, stack)).findFirst().orElse(null);
+            if (same == null) one.add(stack.copy());
+            else same.grow(stack.getCount());
+        }
+        return one;
+    }
+
     /** Starting items in hotbar order, slot 0 first. */
     public List<ItemStack> startingItems() {
         List<ItemStack> items = new ArrayList<>();

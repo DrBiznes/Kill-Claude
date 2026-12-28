@@ -131,7 +131,7 @@ Kept from before (james, 2026-12-27): the clock runs only in the main area, so c
 
 james asked for "cool names like ror2" (2026-12-27); these are **Claude's call**. The hint on each button also says easy, normal or hard.
 
-The world remembers the choice for the next run. Set on the class and party screen, in the chat when the host asks Claude for a run in the hub, and with
+The world remembers the choice for the next run. Set on the start screen at the hub's gate (HUB §8a), and with
 **Temperature** on the playground's PLAY A RUN board. The dial in the workshop, when it is built, calls `Temperature.choose` too.
 
 **The number** (`Economy.difficulty`): `(1 + pace x (0.08 x branches + 0.025 x minutes in the main area)) x 1.15 ^ layers behind you`, from 1 to 2.5.

@@ -32,7 +32,7 @@ public final class HubGate {
     private static final int G = PLOT.y(), F = G + 2, CX = PLOT.x();
     private static final int Z0 = PLOT.z() - 5, Z1 = PLOT.z() - 3, HALF = 7, HIGH = 22;
 
-    /** The opening, from the floor up, in level coordinates. Everybody stands in here to go. */
+    /** The opening, from the floor up, in level coordinates. The light fills it, and nobody has to stand in it. */
     public static final AABB THROUGH = Site.box(CX - HALF, F + 1, Z0 - 1, CX + HALF, F + HIGH, Z1 + 1);
     public static final Vec3 MIDDLE = new Vec3(CX + 0.5, F + 1 + HIGH / 2.0, (Z0 + Z1 + 1) / 2.0);
     public static final double WIDE = HALF * 2 + 1, TALL = HIGH;

@@ -45,6 +45,16 @@ final class HubScript {
             then(5, player -> KillClaude.LOGGER.info("[selftest] {} back from the new land to {}", Playground.isPlayground(player.level()) ? "ok" : "FAIL",
                     player.level().dimension().location()));
         }
+        // At Claude's side, before the light of the next run. Without anybody there, and with two who only seem to be.
+        for (String key : new String[] {"gate", "gate_party"}) {
+            go(buttons, "hub/" + key, 600);
+            then(20, player -> {
+                double off = player.position().distanceTo(HubLayout.LAND.world(HubLayout.LAND.gateMiddle()));
+                KillClaude.LOGGER.info("[selftest] {} {} leads to {} blocks from the gate, in {}", off < 30 ? "ok" : "FAIL", key, Math.round(off), player.level().dimension().location());
+                Playground.enter(player);
+            });
+            then(60, player -> {});
+        }
         // The letter lies over everything until it is answered, so only the walk is looked at. runHubSelfTest -Pland=opening does it all.
         go(buttons, "hub/opening", 60);
         inHub(HubLayout.LAND.dimension(false), "opening");

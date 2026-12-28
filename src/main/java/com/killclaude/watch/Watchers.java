@@ -144,7 +144,7 @@ public final class Watchers {
             CHOSE.remove(id);
             WAITING.remove(id);
             // Whoever dropped out of the run and only watched since then is let back in by the run itself.
-            boolean later = run != null && !run.away().contains(id) || run == null && RunManager.busy();
+            boolean later = run != null && !run.away().contains(id) || run == null && RunManager.busy() && !RunManager.held();
             player.sendSystemMessage(Component.translatable(later ? "killclaude.watch.off.now" : "killclaude.watch.off").withStyle(ChatFormatting.GOLD));
             tellOthers(player, "killclaude.watch.said.off");
         }
@@ -188,7 +188,8 @@ public final class Watchers {
         // Just turned away.
         if (!player.connection.isAcceptingMessages()) return;
         makeRoom(player);
-        if (!RunManager.busy()) return;
+        // While a run is only being built, everybody is still in the hub and can come along.
+        if (!RunManager.busy() || RunManager.held()) return;
         LATE.add(player.getUUID());
         WAITING.add(player.getUUID());
     }

@@ -184,7 +184,7 @@ public final class Bench {
             return state.getValue(HALF) == DoubleBlockHalf.LOWER ? new DialBlockEntity(pos, state) : null;
         }
 
-        /** It can be chosen in the party screen, at the gate and by a command too, so the dial looks by itself. */
+        /** It can be chosen at the gate and by a command too, so the dial looks by itself. */
         @Override
         public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
             return level.isClientSide || state.getValue(HALF) == DoubleBlockHalf.UPPER ? null : (l, pos, s, entity) -> {

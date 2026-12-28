@@ -3,10 +3,10 @@ package com.killclaude.lobby.client;
 import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyPayload;
-import com.killclaude.run.Temperature;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
+import com.killclaude.world.hub.gate.client.GateClient;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -38,18 +38,18 @@ public final class LobbyClient {
     private LobbyClient() {}
 
     private static List<LobbyPayload.Member> members = List.of();
-    private static Temperature temperature = Temperature.WARM;
+    private static LobbyPayload.Go go = LobbyPayload.Go.WAIT;
     /** Client-only entity the game looks through. While it is the camera, vanilla ignores movement keys. */
     private static @Nullable Entity camera;
     /** How long the camera takes from its place into the player's own eyes, and how long they take to turn round. */
     private static final int FLIGHT_TICKS = 36, TURN_TICKS = 16;
-    /** Ticks since the party was let go; 0 while it waits. */
+    /** Ticks since this player went on; 0 while they pick. */
     private static int flight;
 
     public static void init() {
         KcNetwork.onLobby = payload -> {
             members = payload.members();
-            temperature = Temperature.byId(payload.temperature());
+            go = payload.go();
         };
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ClientTickEvent.Post event) -> tick());
@@ -75,7 +75,8 @@ public final class LobbyClient {
             if (filming()) event.setCanRender(TriState.FALSE);
         });
         bus.addListener((RenderGuiLayerEvent.Pre event) -> {
-            if (filming() && !event.getName().equals(VanillaGuiLayers.CHAT)) event.setCanceled(true);
+            // A run may take them straight out of here, and then its light closes over this too.
+            if (filming() && !event.getName().equals(VanillaGuiLayers.CHAT) && !event.getName().equals(GateClient.VEIL)) event.setCanceled(true);
         });
         // Above our buttons, or they hide its last line.
         bus.addListener((CustomizeGuiOverlayEvent.Chat event) -> {
@@ -84,13 +85,13 @@ public final class LobbyClient {
         bus.addListener(LobbyClient::addInviteButton);
     }
 
-    static List<LobbyPayload.Member> members() {
-        return members;
+    /** What the big button does. */
+    public static LobbyPayload.Go go() {
+        return go;
     }
 
-    /** What the host has picked for the next run. */
-    static Temperature temperature() {
-        return temperature;
+    static List<LobbyPayload.Member> members() {
+        return members;
     }
 
     /** True while the lobby has the camera. */
@@ -121,7 +122,9 @@ public final class LobbyClient {
         if (camera == null || camera.level() != mc.level) camera = makeCamera(mc);
         // Arriving in a dimension hands the view back to the player.
         if (mc.getCameraEntity() != camera) mc.setCameraEntity(camera);
-        for (AbstractClientPlayer player : mc.level.players()) player.setYBodyRot(player.getYHeadRot());
+        for (AbstractClientPlayer player : mc.level.players()) {
+            if (members.stream().anyMatch(member -> member.id().equals(player.getUUID()))) player.setYBodyRot(player.getYHeadRot());
+        }
         if (mc.screen == null) mc.setScreen(new LobbyScreen());
         if (inviting() && InviteLink.state() == InviteLink.State.CLOSED && !mc.getSingleplayerServer().isPublished()) InviteLink.open();
     }
