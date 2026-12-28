@@ -2,6 +2,7 @@ package com.killclaude.enemy.client;
 
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StargazerEntity.Advice;
+import com.killclaude.physics.SableBridge;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -82,7 +83,7 @@ public class StargazerRenderer extends BossRenderer<StargazerEntity> {
         Vec3 from = boss.position();
         BlockHitResult hit = boss.level().clip(new ClipContext(from, from.add(0, -16, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, boss));
         if (hit.getType() == HitResult.Type.MISS) return;
-        float y = (float) (hit.getLocation().y - from.y) + 0.04f;
+        float y = (float) (SableBridge.toWorld(boss.level(), hit.getLocation()).y - from.y) + 0.04f;
         float back = (boss.getYRot() - 90) * Mth.DEG_TO_RAD, half = 60 * Mth.DEG_TO_RAD;
         int alpha = (int) (95 + 45 * Mth.sin(time * 0.2f));
         VertexConsumer out = buffers.getBuffer(KcRenderTypes.FLOOR);

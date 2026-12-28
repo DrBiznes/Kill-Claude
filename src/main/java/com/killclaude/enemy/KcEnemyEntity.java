@@ -4,6 +4,7 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.enemy.mod.Modifier;
 import com.killclaude.enemy.mod.Modifiers;
 import com.killclaude.physics.BodyNavigation;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.sound.KcSounds;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -399,7 +400,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
     protected double findFloorY(double x, double y, double z, double depth) {
         BlockHitResult hit = level().clip(new ClipContext(new Vec3(x, y, z), new Vec3(x, y - depth, z),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        return hit.getType() == HitResult.Type.MISS ? Double.NaN : hit.getLocation().y;
+        return hit.getType() == HitResult.Type.MISS ? Double.NaN : SableBridge.toWorld(level(), hit.getLocation()).y;
     }
 
     /** Floor under this entity, falling back to its own feet if nothing is found. */

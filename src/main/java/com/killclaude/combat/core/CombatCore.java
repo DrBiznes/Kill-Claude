@@ -10,6 +10,7 @@ import com.killclaude.combat.Luck;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
 import com.killclaude.combat.loot.WeaponVersions;
+import com.killclaude.items.ProcFeed;
 import com.killclaude.net.HitFeedbackPayload;
 import com.killclaude.stats.Stats;
 import java.util.Arrays;
@@ -73,8 +74,12 @@ public final class CombatCore implements CombatApi {
         if (!event.canCrit) {
             event.crit = false;
         } else if (!event.crit && attackerStats != null) {
-            double chance = Luck.chance(attackerStats.get(Stat.CRIT_CHANCE), attackerStats.get(Stat.LUCK));
-            event.crit = chance > 0.0 && attacker.getRandom().nextDouble() < chance;
+            double plain = attackerStats.get(Stat.CRIT_CHANCE), chance = Luck.chance(plain, attackerStats.get(Stat.LUCK));
+            if (chance > 0.0) {
+                double roll = attacker.getRandom().nextDouble();
+                event.crit = roll < chance;
+                if (event.crit && attacker instanceof ServerPlayer player) ProcFeed.crit(player, roll, plain);
+            }
         }
         if (event.crit) event.amount *= attackerStats != null ? attackerStats.get(Stat.CRIT_MULTIPLIER) : Stat.CRIT_MULTIPLIER.base;
 

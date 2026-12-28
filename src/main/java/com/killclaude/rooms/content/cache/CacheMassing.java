@@ -492,7 +492,7 @@ final class CacheMassing {
         // {centerX, centerZ, radius, stalkCount}
         int[][] kelpStands = {
                 {-62, 86, 6, 11},  // SW foreground grove (left frame from entry)
-                {-78, 14, 6, 10},  // West cavern / wreck shadow grove
+                {-62, 34, 5, 9},  // West cavern, beside the whale
                 {-56, -98, 6, 10}, // NW cavern wall grove
                 {78, 92, 6, 11},   // SE foreground grove (right frame from entry)
                 {64, 24, 5, 9},    // East lagoon margin grove (south of pump tower)

@@ -155,12 +155,12 @@ public final class RunSaveGameTests {
                 for (String build : new String[] {"0.0.1-another", ""}) {
                     file.write(new RunSave(build, mine.choices(), mine.parts(), mine.players()));
                     file.flush();
-                    helper.assertTrue(!SaveFile.goesOn(path), "the menu offers a run of build '" + build + "'");
+                    helper.assertTrue(SaveFile.left(path) == null, "the menu offers a run of build '" + build + "'");
                     helper.assertTrue(file.read() == null && !Files.exists(path), "a run of build '" + build + "' is still there");
                 }
                 file.write(mine);
                 file.flush();
-                helper.assertTrue(SaveFile.goesOn(path) && !file.dropOther() && mine.equals(file.read()), "a run of this build is gone");
+                helper.assertTrue(SaveFile.left(path) != null && !file.dropOther() && mine.equals(file.read()), "a run of this build is gone");
                 helper.assertTrue(Files.exists(other), "something else was deleted");
             } catch (IOException e) {
                 throw new java.io.UncheckedIOException(e);

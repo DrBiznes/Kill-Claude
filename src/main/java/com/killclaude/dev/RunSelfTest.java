@@ -259,10 +259,12 @@ public final class RunSelfTest {
                     else if (BOSS.endsWith("/castle_king")) castleKing();
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
+                    else if (BOSS.equals("place/yacht")) DunesRobot.yacht();
                     else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
                     else if (BOSS.equals("branch/lighthouse")) LighthouseRobot.branch(server);
                     else if (BOSS.equals("branch/ice_hotel")) HotelRobot.branch(server);
+                    else if (BOSS.equals("branch/clock_tower")) ClockRobot.branch(server);
                     else if (BOSS.equals("branch/wreck")) WreckRobot.branch(server);
                     else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);
                     else if (BOSS.equals("branch/finders_keepers")) FindersRobot.branch(server);
@@ -1356,6 +1358,7 @@ public final class RunSelfTest {
         if (wing.equals("sonar")) SonarRobot.puzzles(run, site, false);
         if (wing.equals("snow_globe")) GlobeRobot.puzzles(run, site, false);
         if (wing.equals("ice_hotel")) HotelRobot.puzzles(run, site, false);
+        if (wing.equals("clock_tower")) ClockRobot.puzzles(run, site, false);
         if (wing.equals("wreck")) WreckRobot.puzzles(run, site, false);
         if (wing.equals("line_of_sight")) {
             BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
@@ -3818,7 +3821,8 @@ public final class RunSelfTest {
         picture(name);
     }
 
-    private static void picture(String name) {
+    /** The same at once, of something that won't wait. */
+    static void picture(String name) {
         RoomShots.pendingShot = Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "runs", name + ".png");
         int start = ticks;
         while (RoomShots.pendingShot != null && ticks - start < 400) nap();

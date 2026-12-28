@@ -5,6 +5,8 @@ import com.killclaude.client.fx.DamageNumbers;
 import com.killclaude.client.fx.ImpactFx;
 import com.killclaude.client.map.Minimap;
 import com.killclaude.combat.CombatZones;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
 import com.killclaude.net.HitFeedbackPayload;
 import com.killclaude.net.KcNetwork;
 import dev.diorama.Diorama;
@@ -14,10 +16,13 @@ import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
@@ -49,6 +54,13 @@ public final class HudClient {
         return Minecraft.getInstance().screen instanceof InventoryScreen || Minecraft.getInstance().screen instanceof PauseScreen pause && pause.showsPauseMenu();
     }
 
+    /** Iron's Arms writes above the hotbar for every shot that cost nothing. With a Retry its tile says that already. */
+    private static void shortMessage(ClientChatReceivedEvent.System event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (event.isOverlay() && player != null && event.getMessage().getContents() instanceof TranslatableContents text
+                && text.getKey().equals("irons_artifice.tooltip.refunded_ammo") && player.getInventory().contains(new ItemStack(ItemModule.item(Passive.RETRY)))) event.setCanceled(true);
+    }
+
     public static void init(IEventBus modBus) {
         modBus.addListener(RegisterGuiLayersEvent.class, HudClient::registerLayers);
 
@@ -78,6 +90,7 @@ public final class HudClient {
         });
         bus.addListener(ViewportEvent.ComputeCameraAngles.class, ImpactFx::onCameraAngles);
         bus.addListener(ViewportEvent.ComputeFov.class, ImpactFx::onComputeFov);
+        bus.addListener(ClientChatReceivedEvent.System.class, HudClient::shortMessage);
         bus.addListener(ClientTickEvent.Pre.class, e -> ImpactFx.preTick());
         bus.addListener(ClientTickEvent.Post.class, e -> postTick());
         bus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> clearAll());

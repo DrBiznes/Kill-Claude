@@ -1,5 +1,6 @@
 package com.killclaude.combat;
 
+import com.killclaude.items.ProcFeed;
 import java.util.Collection;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -35,7 +36,10 @@ public final class Luck {
 
     /** Whether something with this chance happens to them. */
     public static boolean roll(LivingEntity who, double chance) {
-        return who.getRandom().nextDouble() < chance(chance, of(who));
+        double roll = who.getRandom().nextDouble();
+        if (roll >= chance(chance, of(who))) return false;
+        if (who instanceof ServerPlayer player) ProcFeed.lucky(player, roll, chance);
+        return true;
     }
 
     /**

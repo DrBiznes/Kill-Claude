@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"particle":"killclaude:block/panel_verdigris","frame":"killclaude:block/panel_verdigris_frame"},"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"uv":[12,4,16,8],"texture":"#frame","cullface":"north"}}}]}

@@ -19,7 +19,8 @@ final class PartyHud {
 
     private static ItemStack token = ItemStack.EMPTY;
 
-    static void frames(GuiGraphics g, Minecraft mc) {
+    /** @return where the next thing under them can start */
+    static int frames(GuiGraphics g, Minecraft mc) {
         int y = 6;
         for (HudPayload.Member member : HudState.hud().party()) {
             if (member.id().equals(mc.player.getUUID())) continue;
@@ -39,6 +40,7 @@ final class PartyHud {
             Ui.line(g, 22, y + 12, room, 2, share, low ? Ui.RED : Ui.HEALTH, Ui.SLATE_3);
             y += FRAME_HEIGHT + 3;
         }
+        return y;
     }
 
     static void list(GuiGraphics g, Minecraft mc) {

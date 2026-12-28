@@ -7,6 +7,7 @@ import com.killclaude.items.PackRules;
 import com.killclaude.items.swap.SwapChoicePayload;
 import com.killclaude.items.swap.SwapGroundPayload;
 import com.killclaude.items.swap.SwapPayload;
+import com.killclaude.physics.SableBridge;
 import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -59,7 +60,7 @@ public final class SwapClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.screen != null || mc.player.isSpectator() || !PackRules.apply(mc.player)) return null;
         Vec3 eye = mc.player.getEyePosition(1), to = eye.add(mc.player.getViewVector(1).scale(REACH));
-        double best = mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK ? mc.hitResult.getLocation().distanceTo(eye) + 0.3 : REACH;
+        double best = mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK ? SableBridge.toWorld(mc.level, mc.hitResult.getLocation()).distanceTo(eye) + 0.3 : REACH;
         ItemEntity out = null;
         for (ItemEntity item : mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(REACH))) {
             if (ItemKind.of(item.getItem()) != ItemKind.PASSIVE || PackRules.hasRoom(mc.player.getInventory(), item.getItem())) continue;

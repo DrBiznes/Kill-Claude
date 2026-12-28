@@ -26,7 +26,7 @@ public final class LayerGameTests {
 
     private static final String BATCH = "layers";
 
-    /** Two spots with two buildings each are four maps, and each says what stands on it. */
+    /** Two spots with two buildings each are four maps, and each says what stands on it. The first goes by the layer's own name. */
     @GameTest(template = "empty", batch = BATCH)
     public static void everyCombinationIsAMap(GameTestHelper helper) {
         Layer first = Layers.ALL.getFirst();
@@ -36,7 +36,7 @@ public final class LayerGameTests {
                     built.add(buildings);
                     return null;
                 }, first.branches(), first.finals());
-        helper.assertTrue(two.maps().equals(List.of("two.drop_tower.greenhouse", "two.drop_tower.playhouse", "two.clock.greenhouse", "two.clock.playhouse")), "maps: " + two.maps());
+        helper.assertTrue(two.maps().equals(List.of("two", "two.drop_tower.playhouse", "two.clock.greenhouse", "two.clock.playhouse")), "maps: " + two.maps());
         two.maps().forEach(two::build);
         helper.assertTrue(built.equals(List.of(List.of("drop_tower", "greenhouse"), List.of("drop_tower", "playhouse"), List.of("clock", "greenhouse"), List.of("clock", "playhouse"))),
                 "built: " + built);

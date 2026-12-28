@@ -1,7 +1,6 @@
 package com.killclaude.items;
 
 import com.killclaude.KillClaude;
-import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.items.swap.Swaps;
 import com.killclaude.items.tool.HookEntity;
 import com.killclaude.items.tool.HookshotItem;
@@ -18,13 +17,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -95,7 +92,7 @@ public final class ItemModule {
         Worn.register(ATTACHMENTS);
         ATTACHMENTS.register(modBus);
         modBus.addListener(ItemModule::registerPayloads);
-        modBus.addListener(ItemModule::addToCreativeTab);
+        CreativeTabs.init(modBus);
         modBus.addListener(ItemTiers::vanilla);
         ItemLoot.register();
         PassiveTriggers.register();
@@ -122,11 +119,5 @@ public final class ItemModule {
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(TokensPayload.TYPE, TokensPayload.STREAM_CODEC,
                 (payload, context) -> TokensPayload.onReceive.accept(payload.amount()));
-    }
-
-    private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() != CreativeModeTabs.COMBAT) return;
-        // The arsenal module already lists the ActionItems.
-        ITEMS.getEntries().stream().map(DeferredHolder::get).filter(item -> !(item instanceof ActionItem)).forEach(event::accept);
     }
 }

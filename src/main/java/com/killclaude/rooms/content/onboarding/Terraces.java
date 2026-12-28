@@ -128,7 +128,12 @@ public final class Terraces {
     }
 
     public static Site build() {
-        Site site = new Site("terraces", ORIGIN, 0x7E44ACEL);
+        return build("terraces", List.of("drop_tower", "greenhouse"));
+    }
+
+    /** @param buildings what stands on the tower's spot and on the house's */
+    static Site build(String map, List<String> buildings) {
+        Site site = new Site(map, ORIGIN, 0x7E44ACEL);
         site.biome = ResourceKey.create(Registries.BIOME, KcIds.id("terraces"));
         Sculpt s = site.sculpt;
         Land land = shape();
@@ -145,7 +150,7 @@ public final class Terraces {
         Details.cliffs(s, land);
         Grounds.build(site, s);
         finds(site, s);
-        BranchFronts.build(site, s);
+        BranchFronts.build(site, s, buildings.getFirst());
         Details.build(site, s, land);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         Cottagers.build(site, s);

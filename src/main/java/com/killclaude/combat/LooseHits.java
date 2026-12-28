@@ -23,6 +23,8 @@ public final class LooseHits {
     /** The weapons with a chain ({@code combat/melee}): a thrust and a charge of the spear, a cut of the two swords, a swing and the landing of the slab. */
     public static final double THRUST = 4, SKEWER = 8, CUT = 2.5, SLAB = 9, PLUNGE = 14;
     public static final double EMBER = 3, FULL_STOP = 8, BACKPROP = 8, PULSE = 8, BREAKER = 8, CASCADE = 6, SLAM = 10, STRIKE = 10, GRENADE = 12, METEOR = 18;
+    /** The burst of a rubber duck, and a stack of windows that closes. */
+    public static final double DUCK = 6, WINDOWS = 6;
     /** Per row of crystals. */
     public static final double ICE_WAVE = 2;
     /** Per tick; enough to lift a crate or a barrel, not a stone. */

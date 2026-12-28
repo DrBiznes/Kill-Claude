@@ -213,7 +213,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 
 | | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
-| Guns | **Token Stream**, Hot Take, Rubber Duck Launcher | **Hot Path**, Cold Start, Beam Search | **Breaking Change**, **Full Stop**, Kernel Panic, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, 404 |
+| Guns | **Token Stream**, **Rubber Duck Launcher**, Hot Take | **Hot Path**, **Pop-Up Blocker**, Cold Start, Beam Search | **Breaking Change**, **Full Stop**, Kernel Panic, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, **404** |
 | Melee | **Blade**, **Pointer**, Gauntlets | **Tab and Shift**, Hammer | **Legacy Code** | **Reply All** |
 | Wands | **Spark Wand** | **Ember Wand**, **Frost Wand**, *Echo Wand* | *Static Wand* | |
 | Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |

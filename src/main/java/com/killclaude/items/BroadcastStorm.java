@@ -27,7 +27,7 @@ final class BroadcastStorm {
             // Over, or not begun yet.
             if (near.isEmpty()) return;
             s.stormUntil = now + ItemTuning.STORM_TICKS;
-            PassiveTriggers.show(player, Passive.BROADCAST_STORM);
+            ProcFeed.show(player, Passive.BROADCAST_STORM);
             KitFx.sound(player, SoundEvents.TRIDENT_THUNDER.value(), 0.35f, 1.8f);
         }
         // The last beat: from here it rests.
