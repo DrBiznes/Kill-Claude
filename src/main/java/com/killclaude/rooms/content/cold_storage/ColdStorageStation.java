@@ -31,7 +31,8 @@ public final class ColdStorageStation extends BasicStation {
                 StationButton.action("globe", "The Snow Globe", "from its door", player -> play(player, "branch/snow_globe")),
                 StationButton.action("skater", "The Skater", "the boss", player -> play(player, "snow_globe")),
                 StationButton.action("rink", "The Rink", "the boss", player -> play(player, "rink")),
-                StationButton.action("thaw", "Thaw", "the boss", player -> play(player, "thaw")));
+                StationButton.action("thaw", "Thaw", "the boss", player -> play(player, "thaw")),
+                StationButton.action("thaw_in", "Thaw", "from its door", player -> play(player, "branch/thaw")));
     }
 
     private static void play(ServerPlayer player, String at) {

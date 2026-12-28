@@ -256,6 +256,7 @@ public final class RunSelfTest {
                     else if (BOSS.endsWith("/castle_king")) castleKing();
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
+                    else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else stargazer();
@@ -1303,6 +1304,7 @@ public final class RunSelfTest {
         }
         lentNow(wing, true);
         if (wing.equals("load_test")) crate(site);
+        if (wing.equals("thaw")) ThawRobot.puzzles(site, false);
         if (wing.equals("line_of_sight")) {
             BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
             check(on(() -> !site.level.getBlockState(site.site.world(door)).isAir()), "the door is open before anyone took the Hookshot");

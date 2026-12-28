@@ -208,25 +208,27 @@ Freed, it holds the door open, and rolls you the wool like a slow, polite puck.
 
 The pump station of the lake. In every room stands the same big lever with two pictures: a flake and a drop.
 
-**How it works.** The lever changes the room between two stages. The warning is a sound and 1 s of mist.
+**How it works.** The lever says whether the room's water is ice. It shows which it is now: the arm points at the flake or the drop.
 
 | | Frozen | Thawed |
 |---|---|---|
-| Water | A floor you can walk on | Deep, floats and barrels swim. You can't drown |
-| A waterfall | A wall with ledges, to climb | Falls, and turns a wheel |
-| A float in it | Stuck where it was | Goes up and down with the level |
-| A thing inside | Held fast | Falls out |
+| Water | A floor, as high as the water stood | Climbs and falls by itself (rooms 2 and 5) |
+| A barrel | A push sends it sliding until something stops it: a side, a rock, another load, or snow, which has grip | Floats, and comes down on whatever is under it |
+| A weight | The same | Sinks to the ground right there |
+| A waterfall | Stands still, and shuts what is behind it | Falls, and turns the shaft |
 
-**The one rule behind every puzzle:** a thing stays where it was when it froze. Nothing can be made unsolvable, because the lever always works and a second one resets the room.
+**The one rule behind every puzzle:** a thing stays where it was when it froze. Beside each pool a button puts everything back, and it can always be reached. Each plate wants a barrel or a weight, not a player, and the paint under it runs round the pool at its height.
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The key in the ice** | A pool between you and the gate, and a heavy key in its ice. Thaw, it sinks onto a plate, and the plate opens the gate. But the pool is in the way again |
-| 2 | **The barrel** | A plate high on the wall, a barrel in the pool, and a water level that climbs slowly while it is thawed. Freeze it at the right moment, and the barrel is a step, or a weight. It has to be both, one after the other |
-| 3 | **The wheel** | The falling water turns a wheel that lifts a bridge. Freeze it when the bridge is level |
-| 4 | **Breather with a small fight** | A few Tokens on the ice. Thaw it, and they swim badly |
-| 5 | **Two pools** | One lever for both, the opposite way round: when one is ice, the other is water |
+| 1 | **The weight** | Slide it over a plate you see through the ice, then thaw. It only stops where something stops it. 4 pushes |
+| 2 | **The barrels** | Two plates on two ledges, so two heights to freeze at. The first barrel in the wrong place is in the way of the second. 7 steps |
+| 3 | **The shaft** | Falling water turns three pieces of a drive shaft over a drop. Freeze them in line. The last two have to be in line at the same moment, and only then they drive the door: jumping across opens nothing. Behind the frozen fall on the near side are some Tokens |
+| 4 | **Breather with a small fight** | A few Tokens on the ice. Thaw it, and they swim badly. Supplies |
+| 5 | **Two pools** | One lever, the opposite way round: when one is ice, the other is water and moves. Barrel and weight have to change pools through the gaps. 12 steps |
 | 6 | **Boss** | The boiler room, 36 across, a ring of floor round a pool |
+
+The pools are little maps in `Thaw`, and `PoolMap` holds their rules. Its solver finds the shortest way, and a game test fails when a pool gets too easy or can be solved at one height alone. **Making another pool is writing another map.**
 
 **Boss: The Boiler.** A round-bellied stove on four short legs, once kept the pump house warm. Bolted on: a gray cooling jacket, screwed tight.
 
@@ -339,7 +341,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? *Built, PR 107.*
 2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. *Built, PR 109 and 129.*
 3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with `FloeArena.THERMOSTAT` as its final boss. *Built, PR 152.*
-4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each. *The Rink is built. The other two have their doors, bosses and wools, but not their rooms: §12a.*
+4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each. *The Rink is built. Thaw has its rooms now. The Snow Globe has its door, boss and wool, but not its rooms: §12a.*
 5. The ice breaks (§3). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 152.*
 6. The secrets. The sled run's points, checked with `Rut`. The Ice Hotel with its boss.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
@@ -362,7 +364,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 
 **Change next, in this order, one pull request each:**
 
-1. **Thaw is no puzzle branch yet (§4d).** Rooms 1, 3 and 5 open when the lever is flipped once or twice. Each needs what the brief has: something that floats up, is frozen there, and carries you or a load; a wheel or bridge that the water really moves; a plate that only holds while something stays on it. Room 2's switch can be reached without its puzzle. A room is done when flipping the lever alone opens nothing.
+1. **Thaw is rebuilt (§4d):** rooms 1, 2, 3 and 5 are real puzzles now. A robot solves them all (`-Pboss=branch/thaw`). No person has.
 2. **The Snow Globe has nothing before its boss (§4a).** The foot is an empty hall and the only fight is The Skater. Build the music box's crank puzzle in the foot, then the garden's fight where a shake changes the ground while you fight, then the whiteout.
 3. **The Rink:** its fights pay 576 coins and The Snow Globe's 0. Once the globe has fights, bring The Rink down to about 250. `[economy]` in the log of `runGameTestServer` says what each pays.
 4. **The request at the way in** hangs half outside the picture of someone who arrives. Move it a few blocks toward the middle.

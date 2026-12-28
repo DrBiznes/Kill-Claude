@@ -45,7 +45,7 @@ The fourth branch, the sled or the bell, and the detail pass come after that.
 
 | | Origin |
 |---|---|
-| Cold Storage | `(0, 48, -2048)`, its sealed branches `(-1024, 112, -384)`, `(-1024, 112, -768)` and on |
+| Cold Storage | `(0, 48, -2048)`, its sealed branches `(-1024, 112, -384)`, `(-1024, 112, -800)` and on |
 | The Cache | `(0, 48, -3072)`, its sealed branches `(1024, 112, -384)`, `(1024, 112, -768)` and on |
 | Sets | The Cold Store `(-1536, 112, 0)`, The Engine Room `(-1536, 112, -512)` |
 
