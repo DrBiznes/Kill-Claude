@@ -4,7 +4,7 @@ _save=Image.Image.save
 def _flip(self,*a,**k):_save(self.transpose(Image.FLIP_LEFT_RIGHT),*a,**k)
 Image.Image.save=_flip
 import sys
-ALIGN='align' in sys.argv
+ALIGN=False
 w=World(380,230,400,7);r=w.r
 C=lambda n:b(n+'_concrete')
 es=b('end_stone');esb=b('end_stone_bricks');pur=b('purpur_block');pp=b('purpur_pillar',top='purpur_pillar_top',side='purpur_pillar');obs=b('obsidian');cry=b('crying_obsidian',em=(.03,.0,.06),glow=.5)

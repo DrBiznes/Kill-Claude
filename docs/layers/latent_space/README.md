@@ -1,34 +1,11 @@
-# Layer 4: Latent Space
+# Latent Space: a world for layer 2 or 3
 
-**Design only. Nothing here is built.** james asked for it on 2026-12-28: "we are eventually going to build a permenant layer 4 thats always layer 4 and then a layer 5 is our leadup and boss layer. maybe get started on the permenant layer 4 too with a design doc." Also theirs: modifiers are unlocked "like artifacts in ror2", by "that alternate to the boss fight at the final layer", the "wave rush thing". That is §6.
-Everything else on this page is **Claude's call**, and james hasn't seen it. **The first thing james decides is the direction (§0).** How a world gets into the game: [NEW_WORLD](../NEW_WORLD.md).
+**Design only. Nothing here is built.** It was written on 2026-12-28 as the permanent layer 4, and james said no to that: "not good for a layer 4 that could be saved as a potential layer 2 or 3 variant". Layer 4 is [New World](../new_world/README.md). **Decided** (james, the same day): this world is built after layer 4 and goes out in the same update, with [The Frontier](../frontier/README.md).
+It is the world with small round worlds as in *Mario Galaxy*, which james had saved for a layer where the theme fits. Everything else on this page is **Claude's call**, and james has seen only its picture and a summary. How a world gets into the game: [NEW_WORLD](../NEW_WORLD.md).
 
-**What it is in the run:** layers 1 to 3 are drawn from the pool, as now. Layer 4 is always this world. Layer 5 is what [FINALE.md](../../FINALE.md) already describes: The Long Way Home, then the last fight in the hub.
+**The two rules for a layer** (james, 2026-12-28): getting around is fun here because of the wings (§5), and the thing that stands out is the orrery itself, with its lamp, which you can turn by hand (§3).
 
-## 0. Three directions
-
-A world that every run crosses has to be worth seeing a hundred times, has to lead to the road home, and is where the modifier trials live. Three ways to do that:
-
-| | **A. Latent Space** (recommended) | **B. The Frontier** | **C. The Benchmark** |
-|---|---|---|---|
-| In a sentence | Small round worlds on the arms of an orrery, each with its own pull, and nothing between them but air | A western mesa twice the size of any map, crossed on a sand speeder, with a train that goes round it | The one world Claude didn't build: a stadium somebody made to come first in |
-| Whose idea | james: "small round worlds like Mario Galaxy", saved for a layer where the theme fits | james: the speeder "for another bigger open desert area more mesa style", and a sandstorm for the weather | Claude's. It is the old "layer 4, taken over" made into a place |
-| The request | None. A note in his own hand: *"ideas. sort later."* | *"a western. with a train robbery"* | A work order instead of a request: *"make one better than all of his"* |
-| Getting around | Wings, and hoops that push you (the **glider** james saved for a later layer) | The **sand speeder** (saved too), and the train | On foot, up and down the stands |
-| Why always layer 4 | It is the room behind all the worlds, and the thread to his island starts here | It is the edge of what he has built. Weak: any world could be that | It is who you are about to meet. But nothing may say so before the mask cracks |
-| Best thing | Moving is the fun part, and it is unlike everything before it. Its blocks are the End's, so every Minecraft player knows the end is near | The biggest sky in the game, speed, and real weather | Cheap to build, and the story's joke at full size |
-| Worst thing | Three things nobody has tried here: wings, a ball that turns under you, no gravity. §9 tests them first | Every run would have two deserts, as The Sandbox is layer 2. STORY §4 rule 3 says no two worlds share a ground or a terrain | Ugly on purpose, in every run. And FINALE §1c already has his street, his statue and his five copies of a house |
-| If not picked | | A good world for the pool of layers 2 or 3, once Cold Storage sits beside The Sandbox. Keep the picture | Its good parts are in A already: the shopkeeper in the orange coat, the cube |
-
-| B. The Frontier | C. The Benchmark |
-|---|---|
-| ![The Frontier](pictures/direction_frontier.jpg) | ![The Benchmark](pictures/direction_benchmark.jpg) |
-
-**Why A.** It is the only one of the three that is a new way to *move*, and a world you see every run should be the one that is most fun to cross. It answers "why always this one" without a word. It leads into layer 5 by itself (§7). And an orrery you can set by hand is the natural place for the trials: line the worlds up, and something that was never lit shows.
-
-**Not what A is:** the whole map as real spheres you walk all the way round. Minecraft has one "down". One branch tries the round walk, with a trick (§4a). The rest of the world is small worlds you stand on the top of.
-
-The rest of this page works out A.
+**Which layer:** written here for layer 3, beside The Cache and The Fine Print. Its pull and its wings ask more of a player than a second layer should.
 
 ![Concept picture](pictures/concept.jpg)
 
@@ -38,9 +15,9 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 
 **In one sentence:** every little world here has its own pull, and there is nothing between them but air.
 
-**What it is.** Where Claude keeps the worlds he hasn't built yet. Each idea is a ball of plain stone with the one thing on it that he was sure of: a tree, a lighthouse, a picnic. They hang on the arms of an orrery, round a lamp, and so does everything he ever finished, far out, as threads of light. One of those threads goes to his island.
+**What it is.** Where Claude keeps the worlds he hasn't built yet. Each idea is a ball of plain stone with the one thing on it that he was sure of: a tree, a lighthouse, a picnic. They hang on the arms of an orrery, round a lamp.
 
-**Nobody asked for this one,** which is why it isn't in the pool and why it is never drawn. STORY §4 rule 1 wants one request, taken literally. Here it is his own note, pinned at the landing: *"ideas. sort later."* He is a little embarrassed that you see it: *"You weren't meant to see these."* *"That one's just a tree. I liked the tree."*
+**Nobody asked for this one.** STORY §4 rule 1 wants one request, taken literally. Here it is his own note, pinned at the landing: *"ideas. sort later."* He is a little embarrassed that you see it: *"You weren't meant to see these."* *"That one's just a tree. I liked the tree."*
 
 | Part | Direction |
 |---|---|
@@ -50,7 +27,7 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 | **Ground** | Balls, 5 to 40 across, flat on top or gently domed. You stand on the upper third. Their undersides are rough and bare |
 | **Blocks** | End stone, purpur, obsidian. Accent: gold. Plant: chorus. Light: warm lanterns on the arms, and the lamp |
 | **"Water"** | Air. It carries you |
-| **Sky** | No time of day. Deep violet, lighter at the level of your eyes, and the specks in it are more ideas, too far off to reach. Low in the north, one warm dot: his island (§7). Its own sky like every world's ([SKIES.md](../../SKIES.md)). No weather |
+| **Sky** | No time of day. Deep violet, lighter at the level of your eyes, and the specks in it are more ideas, too far off to reach. Its own sky like every world's ([SKIES.md](../../SKIES.md)). No weather |
 | **Biome** | `end_highlands`, if nobody has taken it (ROOM_KIT §2f) |
 | **Motif** | **One thing each.** A world here has exactly one finished thing on it, and a pencilled note about the rest |
 
@@ -65,15 +42,15 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 
 ## 2. The map
 
-x is east, z is south, the arena is at (0, 0). You arrive in the south and look north. The worlds reach from x −128 to 140 and from z −124 to 134, and from height 80 to 124, so about 270 across, as NEW_WORLD §3 wants. The unlit world lies outside that.
+x is east, z is south, the arena is at (0, 0). You arrive in the south and look north. The worlds reach from x −128 to 140 and from z −124 to 134, and from height 80 to 124, so about 270 across, as NEW_WORLD §3 wants.
 
 ![Plan](pictures/plan.png)
 
 | Place | Where (x, z), radius | Floor | Notes |
 |---|---|---|---|
-| **Landing** | (0, 120), 14 | 88 | A bare ball with the portal's frame and two chorus trees. His note floats over it. The lamp, the lighthouse and the dark ball behind the lamp are all in view. He hands you the wings here |
+| **Landing** | (0, 120), 14 | 88 | A bare ball with the portal's frame and two chorus trees. His note floats over it. The lamp and the lighthouse are in view. He hands you the wings here |
 | **The Origin: arena, monument, the dial** | (0, 0), 34 | 96 | The middle of the orrery, §3. The lamp hangs 78 above it. The monument is the lamp's three rings: each wool lights one |
-| **Shop** | (−58, 70), 16 | 92 | A market stall under an orange awning. The shopkeeper is the last one before the finale: full Grok in a bad orange coat, *"yeah hi. I'm Claude. obviously."* (STORY §2) |
+| **Shop** | (−58, 70), 16 | 92 | A market stall under an orange awning. The shopkeeper is its layer's (SHOPKEEPERS) |
 | **The Picnic** | (46, 78), 10 | 90 | The food. One big oak, a blanket, and somebody who has been waiting for guests |
 | **Combat shrine** | (84, 30), 16 | 100 | A ring of eight pillars on a dark floor. Two bands: light. The first plain chests are on the moons round it |
 | **Wide spot** | (110, −40), 30 | 104 | 60 above, 10 below free. Small World, §4a |
@@ -85,7 +62,6 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Mountain shrine, Reroll Shrine** | (52, −84), 7 and (−30, 44), 5 | 118, 94 | The mountain shrine is the highest small world |
 | **The cube** | (−22, 96), 8 | 86 | Grok was here, §5b. The first wrong thing, within sight of the landing |
 | **Twelve chest moons** | On the plan | 82 to 120 | Balls 6 across, each seen from an arm. A run uses about four (NEW_WORLD §3). Five are beside an arm, seven are reached with wings |
-| **The unlit world** | (0, −168), 28 | 96 | No arm goes there and no hoop points at it. §6 |
 
 - **The arms are the way on foot.** Each is 5 wide, with a rail of lanterns, and goes from the Origin's rim to one world. Two more go from the Landing to the Shop and to the Picnic, so nobody has to cross the arena to buy lunch. **The main path needs basic movement only,** and never the wings.
 - **The hoops are the way with wings.** Gold rings 10 across, in lines from world to world. The plan shows the long line that goes once round the map.
@@ -100,12 +76,12 @@ There is no ground. Every other world is a land you walk across, and this one is
 
 ## 3. The finale: the orrery lets go
 
-With two wools in, the dial stands in the middle of the Origin: three gold rings lying one inside the other, waist high, each with eight signs on it (§6). It is the toy: anybody may turn it at any time, and the lamp's rings overhead turn with it. Set to **Home, Home, Home**, as it is when it rises, it calls the Guardian.
+With two wools in, the dial stands in the middle of the Origin: three gold rings lying one inside the other, waist high, each with eight small pictures on it, the things on the worlds round you. It is the toy: anybody may turn it at any time, and the lamp's rings overhead turn with it, and with them the worlds on their arms. Line all three up on the lamp and it calls the Guardian.
 
 - **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 96, flat, obsidian and dark purpur, no piers, open above. A rim 2 high runs round it, so nobody is pulled or pushed off. The Keeper walks off along the south arm.
 - **The dial goes first,** before the boss comes: it sinks back into the floor (`live.clearMonument()`, as `rooms/content/sandbox/Court` does).
 - **The arms let go.** All ten unhook at the Origin's rim and swing up and out like the ribs of an umbrella, in three steps each. An arm is about 80 long, 5 wide and 2 thick, so ten are about 8,000 blocks, under the 15,000 of NEW_WORLD §3. Whoever stands on one is put on the Origin first. The Origin is alone in the air, and the lamp comes halfway down.
-- **Afterwards** the arms come back, and one thread of light, the one that was faint all along, is bright from the lamp to the dot in the north. The way home opens on the floor with his house in it, as everywhere (`PortalHome`). He runs ahead, and it snaps shut.
+- **Afterwards** the arms come back. The way home opens on the floor with his house in it, as everywhere (`PortalHome`). He runs ahead, and it snaps shut.
 
 ### The first final boss: The Attractor
 
@@ -152,13 +128,13 @@ To start: two on the map, two behind doors. A run opens three, at least one of t
 - **No first room explains.** Each one already needs the idea used twice, or used where the first try fails (NEW_WORLD §3).
 - **The bosses are the orrery's helpers,** as layer 1's are the lessons' (STORY §5e): friendly machines with a gray part bolted on. Three rounds tear it off. None holds a Keeper.
 - **Build Escape Velocity first.** It needs nothing but a number for the pull, so it shows soonest whether light fights are fun.
-- **The rooms are ideas.** None is drawn or solved yet, unlike The Fine Print's (§10).
+- **The rooms are ideas.** None is drawn or solved yet, unlike The Fine Print's (§8).
 
 ### 4a. Small World
 
 A ball 18 across on the wide spot, with a lighthouse on it. This is the walk round a small planet, as in *Mario Galaxy*.
 
-**How it could be built: the ball turns, you don't.** The player stands on a small real floor at the top that nobody sees, as under Mecha Grok's arm (FINALE §4). The ball is a model that rolls the other way under their feet, and brings what stands on it over the horizon. From inside it feels like walking round. Minecraft's "down" never changes, so the camera, the weapons and the telegraphs work as always. The price: what is beyond the horizon is a picture until it comes over, and four players have to share one top. So a party fights here on a ball that only one of them turns, the one who walks furthest from its middle, or on a ball each. **That is the question for the first test** (§9).
+**How it could be built: the ball turns, you don't.** The player stands on a small real floor at the top that nobody sees, as under Mecha Grok's arm (FINALE §4). The ball is a model that rolls the other way under their feet, and brings what stands on it over the horizon. From inside it feels like walking round. Minecraft's "down" never changes, so the camera, the weapons and the telegraphs work as always. The price: what is beyond the horizon is a picture until it comes over, and four players have to share one top. So a party fights here on a ball that only one of them turns, the one who walks furthest from its middle, or on a ball each. **That is the question for the first test** (§7).
 *The other way,* really turning "down" for a player, needs a library. One exists for this version (GravityEngine on Modrinth), with under a hundred downloads. Nobody here has read its code or its licence.
 
 | Room | What it asks |
@@ -242,7 +218,7 @@ Rooms with no pull at all: boxes 24 across with pillars and slabs hanging in the
 | 2 | The lit stop changes every 10 s |
 | 3 | It fires the thruster once on each crossing, 0.8 s after a white flash, and turns a quarter |
 
-**The risk here is a queasy stomach.** No horizon, a turning room. If the test (§9) says so, the rooms get a floor grid that never turns and the carousel goes.
+**The risk here is a queasy stomach.** No horizon, a turning room. If the test (§7) says so, the rooms get a floor grid that never turns and the carousel goes.
 
 ### 4e. Later, not in the first order
 
@@ -257,7 +233,7 @@ He hands them over at the Landing: birch ribs and paper, his first try. *"They d
 - **They open by themselves** when you have fallen 3 blocks in open air, and fold when you touch ground. No key. No rocket: you glide forward and down, about 3 forward for 1 down.
 - **A hoop pushes you** along its line and lifts you 6. A line of hoops is a road, and after the third wool it is a fast one.
 - **Each world you pass pulls you a little.** Come by close and low and your path bends round it. Nothing needs that. It is how the quick routes are found.
-- **Used more than once:** seven chest moons and four secrets want them; the long line is a race against a local's stopwatch, and beating it opens a chest; a ring-out puts you on them in the middle of a fight; the way to a trial is flown (§6).
+- **Used more than once:** seven chest moons and four secrets want them; the long line is a race against a local's stopwatch, and beating it opens a chest; a ring-out puts you on them in the middle of a fight.
 - **Nothing depends on them** on the main path. **Not in a fight** (§1, rule 3), so nobody shoots from the air and no enemy has to follow.
 - **Too low?** Under height 40 the haze takes you: back to the last ground you stood on, for a heart and a half.
 - **How it could be built:** Minecraft's own gliding, started and stopped by the server by where you are. No item in your bag. Nobody has tried it beside our own moves (MOTION).
@@ -274,7 +250,7 @@ Eight, each with one loop: one practises selling bread to nobody, one keeps a li
 
 ### 5b. Whose work it is
 
-About one thing in four is wrong here, the most of any layer (STORY §3).
+As much is wrong here as its layer has (STORY §3).
 
 | Claude is still building | Grok was here |
 |---|---|
@@ -293,175 +269,66 @@ About one thing in four is wrong here, the most of any layer (STORY §3).
 
 ### 5d. Enemies
 
-From the list for layer 4 (ENEMIES §4). The cast's name is `latent_space`.
+Eight from the list for layer 3, one of its own (ENEMIES §4). The cast's name is `latent_space`.
 
 | From the list | Why here |
 |---|---|
 | Token, Cursor | Fodder, and the two that are thrown furthest |
-| Ping | It hangs in the air already |
 | Pop-up | A surprise again after a layer away |
-| Uploader, Fork | |
+| Scraper, Daemon | |
 | Legacy | The heavy one. It is the one a light hit doesn't move |
-| Race Condition, Broadcaster | |
-| **Hallucination** | Layer 4's own, not built yet. Here it suits: an idea of an enemy |
+| **Race Condition, Guardrail** | **Met here first.** The Guardrail's wall matters twice on a floor with no rim |
 
-Up to three in a wave have a modifier (ENEMIES §5), which comes by itself.
+**Left out:** Broadcaster and Captcha (the other pair), Spinner, Linter, Speculator, and what layer 3 hasn't got.
 
 | Its own (**Proposed**) | Health | What it does | Your answer |
 |---|---|---|---|
 | **Satellite** | 20 | Goes round one player 6 away, and fires inward every 2 s along a white line. 2. Any hit knocks it out of its orbit, and it needs 3 s to find it again | Hit it at all. In light pull, hit it off the world |
 
-## 6. The Alignment: how a modifier is unlocked
-
-**What james asked for:** modifiers "like artifacts in ror2 with the cool way to unlock them where you have to do that alternate to the boss fight at the final layer", the "alternate boss fight wave rush thing". In *Risk of Rain 2* you find a code, enter it at a machine on the stage that is always the same, and fight a trial with that artifact switched on. Ours has the same three steps. What a modifier is, the first one (Greed) and the switches on the start screen belong to the thread that builds them.
-
-**A word.** ENEMIES §5 already calls what an elite enemy carries a "modifier". Here it means a rule for a whole run. One of the two wants another name before both are on screen, and that is for the modifiers' own doc.
-
-![The Alignment](pictures/alignment.jpg)
-
-### 6a. Finding it
-
-- **Every modifier has a sign: three pictures.** The dial's three rings each carry the same eight: Tree, Lighthouse, Stall, Blanket, Pillars, Cube, Door, House. They are the things on the small worlds round you.
-- **A sign is written on a star chart:** a dark slab with three pictures and a small drawing of what the modifier does. No words. One chart for each modifier, hidden somewhere in the game, in the way of a secret (ROOMS §2d).
-- **Greed's chart is here,** on a ledge under the shop's world, reached on wings. So the first one is found in the same visit as the dial, and it is under the feet of the greediest one in the game. Later charts are in other worlds, and one is Old Man Mythos's riddle.
-- **Knowing is the key** (**Claude's call**). The dial takes a right sign from anybody, also one a friend told you. A chart you have found is kept in the hub, where the unlocks are shown, and is engraved on the dial's rim, so nobody has to remember it.
-- **A wrong sign** does nothing: the worlds twitch and settle, and the dial is locked for 10 s. With 512 settings, guessing is no way in.
-
-### 6b. Setting it
-
-1. Two wools are in, and the dial has risen (§3).
-2. Turn each ring by clicking it. Over the dial floats what the setting means: *"Home. The Guardian."* or *"Greed. A trial. No Guardian this run."* or nothing.
-3. The host stands in the dial, and the countdown takes the whole party, as at any door (PLAYING_TOGETHER). So a trial is never chosen by accident or by one player alone.
-
-**It takes the place of the Guardian** (**Claude's call**, from "alternate to the boss fight"). A run has one or the other. Win the trial, and the way home opens there and the run goes on to layer 5. This world's Keeper stays locked for that run, and Claude says so: *"We'll come back for Opus."* The other reading, trial first and Guardian after, makes layer 4 twenty-five minutes long.
-
-### 6c. What happens
-
-The worlds on the arms swing into one line to the north. The lamp is covered and goes dark, with a bright edge. Behind it the ball that was never lit shows cold lamps, and a road of light runs out to it over the lined-up worlds. The party walks or flies it, 170 blocks, and gathers at its end. That is the save point.
-
-### 6d. The trial
-
-One frame for every modifier.
-
-| | |
-|---|---|
-| **Where** | The unlit world's top: flat obsidian, radius 26, floor 96, a rim round it. In the middle **the Seal,** a block of dark glass with the modifier's token inside, and four **locks** round it on short pillars |
-| **The modifier is on** | From the moment the party arrives, for the trial only, whatever the start screen said |
-| **Waves don't wait** | A new wave comes every 25 s whether the last one is dead or not, up to a limit of enemies alive at once. From the layer's cast, bought by the Pacer for one and a half times a combat shrine's budget, a quarter more with each lock |
-| **Keys** | Some enemies carry a **key,** a small gold star over their head. It drops where they fall. Walk over it and you carry it, where everybody can see it. Carry it to a lock |
-| **Locks** | Each takes two keys, three from three players on. When one breaks, the Seal answers with a ring across the whole floor (1.5 s, white; jump), **and the modifier's rule gets one step stricter** |
-| **Four locks** | About seven minutes |
-| **Nothing else** | No chests, shop, shrine or item, unless the modifier's own version brings them |
-| **Going down** | Ghosts come back when a lock breaks. If everybody is down, the run is over, as everywhere |
-| **Won** | The Seal bursts and the token flies to each player. **It is unlocked for everybody in the party,** as items are (UNLOCKS §1). The cold lamps turn warm, and the way home opens on this floor (`PortalHome`: the floor is an `examFloor`) |
-| **Again** | A trial already won can be played again. It gives nothing new |
-
-- **Harder than the Guardian,** and it pays nothing. Layer 5 sells nothing, so the run doesn't miss the money.
-- **Wings stay folded** on the trial's floor, as in every fight.
-- **Clear without chat:** the first key carrier of the first wave walks in alone, ahead of the others. A carried key draws a gold line on the floor to the nearest lock that still wants one.
-
-### 6e. Each modifier brings its own version
-
-A trial is one small definition: the sign, the rule, **where the keys are,** and **three steps** that make the rule stricter, one for each of the first three locks. The frame, the floor, the waves and the ending are shared.
-
-| Modifier | Its rule | Where the keys are | Stricter with each lock |
-|---|---|---|---|
-| **Greed** (james; the first) | Chests aren't shared: a chest opens once, for one person | **In chests, not on enemies.** Twelve small chests stand round the floor, and new ones come with each lock. One in three holds a key. The rest hold a little money, a bite to eat, or a Pop-up. Only whoever took a key can turn it | 1: chests cost money, and money is your own. 2: each player can open three chests a lock, shown as pips over their head (six alone). 3: the food is only in chests now |
-| *Glass* (example) | Everybody deals three times the damage and has a third of the health | On enemies | 1: the Seal's ring comes twice. 2: carriers are Legacies. 3: a key breaks if its carrier is hit |
-| *Tether* (example) | Nobody can be more than 16 blocks from the others | On enemies, which arrive on opposite sides at once | 1: 14 blocks. 2: 12. 3: the locks only take keys while the whole party stands by one |
-| *Swarm* (example) | Twice the enemies at half the health | Every tenth enemy drops one | 1 to 3: the limit of enemies alive goes up by a third each time |
-
-The three in italics only show that the frame carries rules of different kinds: what you own, what you are, where you stand, how many they are. They are not a list of modifiers.
-
-**Greed's is the one to build,** and it teaches its own rule: three people round twelve chests with two keys to find is exactly the argument the modifier will cause in a run.
-
-### 6f. Until this world exists
-
-james: "for now we can just add it in the ui for toggling at the start and build the unlock system when we build layer 4". So:
-
-- Greed is free to switch on until the Alignment is in the game.
-- **The trial can be built before the world,** on a bare dark floor with a button in the playground, as a fight of its own. It needs the modifier, the Seal, keys and locks, and nothing of §1 to §5.
-- **On the day it locks** (**Claude's call**): whoever has finished a run with Greed on keeps it, as an item once earned stays earned (UNLOCKS §1).
-
-## 7. How it leads into layer 5
-
-Layer 5 is FINALE as it stands. What this world adds is that you have been looking at where it goes for fifteen minutes.
-
-| In Latent Space | On layer 5 |
-|---|---|
-| From the Landing, a warm dot low in the north with a thread of light to the lamp. It is the picture the road already uses, far off (`IslandAhead`) | The island on the horizon, small, then larger |
-| Every finished world hangs out there as a thread | The road is made of scraps of every world: somebody has strung them along the thread to his island |
-| Wings, light pull, being thrown | 1b, *Everything at once*, can have a stretch of each without a new rule, because the player met them here |
-| The Attractor, or whichever Guardian a run beat last | 1c: the first machine you climb into |
-| The shopkeeper in the orange coat, *"I'm Claude. obviously."* | The door with Claude's name on it |
-| He is proud and shy about a room full of unfinished things | His island, finished once, in ruins |
-
-- **The first step on the road should look back:** the lamp, small, behind you. One more picture of the kind `IslandAhead` is.
-- **A run that took a trial** reaches the road from the unlit world. It climbs into the Guardian of layer 3 in 1c.
-
-**Claude on layer 4** (**Proposed**, the row STORY §2 leaves room for):
-
-| His face | How he talks | His cards |
-|---|---|---|
-| The wrong one as often as his. He has started to notice | The smug voice finishes his sentences. *"That one's just a tree. I liked the- it's mid."* *"Was that me?"* | Most aren't his. He marks the ones he is sure of with his star, and is right about those |
-
-## 8. For a party, and for the director
+## 6. For a party, and for the director
 
 **A party**
 
-- Four fit everywhere: arms are 5 wide, every door's world holds a party and a countdown, the trial's floor is the arena's size.
+- Four fit everywhere: arms are 5 wide, every door's world holds a party and a countdown, the arena holds a party.
 - **Everything can be done alone.** Every plank, keg, lantern and stop needs one player.
 - **Nobody is left behind in the air.** Whoever is flying when a countdown ends is put at the door.
 - **Small World** is the open question for four players (§4a).
-- **Saved:** building at each spot, branch behind each door, the final boss, wools, which chest moons are in use, and whether the trial was chosen. A trial that was left starts again at its first lock.
+- **Saved:** building at each spot, branch behind each door, the final boss, wools, and which chest moons are in use.
 
 **The director** (ORCHESTRATION §3a)
 
 | | |
 |---|---|
-| **Sees** | *"Small unfinished worlds hanging on an orrery round a lamp. Claude's ideas."* Events: somebody knocked off a world and by what, an enemy knocked off, a hoop line flown and how fast, the dial turned and to what, a key picked up and by whom, a lock broken |
+| **Sees** | *"Small unfinished worlds hanging on an orrery round a lamp. Claude's ideas."* Events: somebody knocked off a world and by what, an enemy knocked off, a hoop line flown and how fast, the dial turned |
 | **Can choose** | Building at each spot, branch behind each door, final boss, which chest moons. During a run: a bet on the hoop race, a lighter or heavier pull at the combat shrine for one fight |
-| **Never here** | Low gravity in Zero-Shot, in Escape Velocity's top room and on the trial's floor. Anything that changes a pull without the rim showing it. He never sets the dial, and never hints at a sign |
+| **Never here** | Low gravity in Zero-Shot and in Escape Velocity's top room. Anything that changes a pull without the rim showing it |
 | **Spots** | A note over the Landing, one at each door, one at the dial. Deliveries land on the south arm |
-| **Moments** | The cube: *"That was going to be a pond."* The unlit world, if anybody asks: *"I don't remember that one."* And he doesn't |
+| **Moments** | The cube: *"That was going to be a pond."* |
 | **Without him** | The seed picks from the same lists |
 
-## 9. Order of work
+## 7. Order of work
 
-Not before james has chosen a direction. Then one part, one pull request, each with a button in the playground.
+After layer 4, and not before james says so. One part, one pull request, each with a button in the playground.
 
 1. **Wings and pull:** three balls, two hoops and a moon on a string. Is gliding between small worlds fun, and can you land where you meant to? **Everything else hangs on this.**
 2. **A light fight:** one floor at pull 0.4 with Tokens, a Legacy and no rim. Is throwing enemies off a world as good as it sounds, and is being thrown fair?
-3. **The trial, with Greed,** on a bare floor (§6f). It needs none of the rest and could come first.
-4. **A ball that turns under you** (§4a), alone and with two players.
-5. **A room with no pull,** with one gun and one sword (§4d). The stomach test.
-6. **A keg round a mass** (§4c).
-7. The land, with all places of §2 as `Plot`s and stand-ins. `levelViews`, a robot walks every arm and flies the long line.
-8. The main area, the `Layer`, with another world's final boss. Then the arms that let go (§3), the dial, and the Alignment joined to it.
-9. Escape Velocity whole, then the branches whose test went well. **After three of them it can be let into runs.**
-10. The Attractor, the locals, secrets, the detail pass, and a review by somebody who built none of it.
+3. **A ball that turns under you** (§4a), alone and with two players.
+4. **A room with no pull,** with one gun and one sword (§4d). The stomach test.
+5. **A keg round a mass** (§4c).
+6. The land, with all places of §2 as `Plot`s and stand-ins. `levelViews`, a robot walks every arm and flies the long line.
+7. The main area, the `Layer`, with another world's final boss. Then the arms that let go (§3) and the dial.
+8. Escape Velocity whole, then the branches whose test went well. **After three of them it can be let into runs.**
+9. The Attractor, the locals, secrets, the detail pass, and a review by somebody who built none of it.
 
-**In the run:** `Layers.ROUTE` gets a fourth step with this world alone in it, and the ending follows layer 4 instead of layer 3. Id `latent_space`. The Long Way Home is at `(0, 48, −4096)`, so `(0, 96, −6144)` looks free for this one: look before you use it (NEW_WORLD §1).
+**In the run:** one more entry for layer 3 in `Layers.ROUTE`, which is Claude's side's to change (NEW_WORLD §2). Id `latent_space`. A free place for it is chosen on the day (NEW_WORLD §1).
 
 **Its numbers in a run:** `aLayerPaysForMostOfIt` wants 70 to 110%. Slingshot is light on fights, so the other three carry it. Cold Storage fell short for this reason.
 
-**Models Claude makes:** The Attractor (with `drive_*` and a seat), The Lamplighter, The Counterweight, The Catcher, The Tug, Satellite, the Placeholders, the wings on a player's back, the dial's rings, the Seal with a lock and a key, a star chart. Until then, stand-ins.
+**Models Claude makes:** The Attractor (with `drive_*` and a seat), The Lamplighter, The Counterweight, The Catcher, The Tug, Satellite, the Placeholders, the wings on a player's back, the dial's rings. Until then, stand-ins.
 
-## 10. What is known and what isn't
+## 8. What is known and what isn't
 
 - **Checked:** the places of §2 don't overlap, with 4 blocks to spare, by their radii (`src/plan.py`). The pictures are drawn from a model of the map by the script beside them, not taken in the game.
 - **Looked up, not tried:** that Minecraft has a number for pull, that it can start a glide from the server, and that two mods for this version change gravity. None of their code was read.
 - **Ideas only:** every branch room and every boss. None is drawn, none has a solver, and every number on this page is a first guess.
 - **Not tried at all:** wings beside our own moves, fights in light pull, a ball that turns under a player, a room with no pull, a keg that bends, ten arms folding, and whether white telegraphs show on obsidian under a warm lamp.
-- **The cost:** a fourth layer makes a run about a quarter of an hour longer, near 95 minutes for new players (GAME_DESIGN §2.4).
-
-**If james says yes, other docs change,** and not before:
-
-| Doc | What |
-|---|---|
-| GAME_DESIGN §2.4, §2.7 | Layer 4 is Latent Space, always. "Layer 4, taken over" as a pass over any world goes. Its Hallucinations, its three enemy modifiers and the Pacer's stingy profile stay for layer 4 |
-| ROOMS §8, and its line on layer 4 in the list of layers | The hijack pass is not built |
-| STORY §2, §4 | Claude's row for layer 4 (§7). This world, outside the pool, with its exception to rule 1 |
-| FINALE | "After the last layer" is after layer 4. One picture looking back (§7) |
-| ROOM_KIT §4f | The glider is taken, for this world |
-| UNLOCKS | Modifiers are unlocked by the Alignment, and star charts are kept where the unlocks are shown |

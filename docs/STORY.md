@@ -217,7 +217,7 @@ still playing in.
 
 ### The pool
 
-Nine worlds. Layer 1 is designed below; the others are starting points. **Layer 2 is The Sandbox, and layer 3 is Cold Storage or The Cache,** drawn by the seed (**Decided**, james, 2026-12-28). After 0.1.0 Cold Storage moves to layer 2 beside The Sandbox, and The Fine Print joins The Cache on layer 3 (**Decided**, james, 2026-12-28). The Workshop is the plan for the world after them, the others stay free for later layers.
+Eleven worlds. Layer 1 is designed below; the others are starting points. **Layer 4 is not drawn from it:** it is always [New World](layers/new_world/README.md), which is a proposal until james has read it. **Layer 2 is The Sandbox, and layer 3 is Cold Storage or The Cache,** drawn by the seed (**Decided**, james, 2026-12-28). After 0.1.0 Cold Storage moves to layer 2 beside The Sandbox, and The Fine Print joins The Cache on layer 3 (**Decided**, james, 2026-12-28). The Workshop is the plan for the world after them, the others stay free for later layers.
 
 | World | The request | Terrain and sky | Main blocks | Its "water" | Toy |
 |---|---|---|---|---|---|
@@ -230,6 +230,8 @@ Nine worlds. Layer 1 is designed below; the others are starting points. **Layer 
 | **The Fine Print** | *"my bedtime story, but real"* | An open pop-up book on a desk, early evening by lamplight. Designed: [layers/fine_print](layers/fine_print/README.md) | Smooth sandstone, birch, brown terracotta | Ink | A leaf of the land you can turn |
 | **The Server Farm** | *"a farm but for servers. you know what i mean"* | Wide flat fields in rows, golden late afternoon | Iron, hay, wheat | Irrigation ditches of coolant | A combine that harvests racks |
 | **The Gallery** | *"a museum where you can go in the paintings"* | Formal gardens that change style at every frame, grey and still outside the frames | Smooth stone, amethyst, cherry | Paint | A frame you walk through |
+| **Latent Space** | None. His own note: *"ideas. sort later."* | Small round worlds on the arms of an orrery, each with its own pull, in a violet sky with no time of day. Designed: [layers/latent_space](layers/latent_space/README.md). For layer 2 or 3, with the layer 4 update (**Decided**, james, 2026-12-28) | End stone, purpur, obsidian | Air | The orrery's dial, which turns the worlds |
+| **The Frontier** | *"a western. with a train robbery"* | Red buttes and a canyon, sunset with dust. A start: [layers/frontier](layers/frontier/README.md). For layer 2 or 3, with the layer 4 update (**Decided**, james, 2026-12-28) | Red sand, banded terracotta, spruce | Dust | A train that never stops |
 
 ## 5. Layer 1: Onboarding
 
