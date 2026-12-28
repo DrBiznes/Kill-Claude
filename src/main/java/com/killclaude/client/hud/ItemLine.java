@@ -2,10 +2,13 @@ package com.killclaude.client.hud;
 
 import com.killclaude.items.ItemText;
 import com.killclaude.mixin.client.GuiAccess;
+import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +46,22 @@ public final class ItemLine {
         g.drawString(font, name, middle - font.width(name) / 2, y, colour, false);
         for (FormattedCharSequence line : lines) g.drawString(font, line, middle - font.width(line) / 2, y += ROW, Ui.OAT_DARK, false);
         if (hinted) g.drawString(font, hint, middle - font.width(hint) / 2, y + ROW, Ui.PLATE, false);
+    }
+
+    /** The buttons of {@link #draw}'s hint, and that sneaking shows {@link #card}. */
+    public static Component more(Component buttons) {
+        return Component.translatable("killclaude.chest.hint.more", buttons, Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage());
+    }
+
+    /** All of it: the card the game shows for an item everywhere, beside the crosshair. */
+    public static void card(GuiGraphics g, ItemStack stack, int count, Component hint) {
+        Minecraft mc = Minecraft.getInstance();
+        List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(mc, stack));
+        if (count > 1 && !lines.isEmpty()) lines.set(0, Component.translatable("killclaude.loot.several", lines.get(0), count));
+        lines.add(hint.copy().withStyle(ChatFormatting.GRAY));
+        g.renderTooltip(mc.font, lines, stack.getTooltipImage(), stack, g.guiWidth() / 2 + 8, g.guiHeight() / 2 + 4);
+        // Its letters wait for the next flush, and by then other layers have drawn over their depth.
+        g.flush();
     }
 
     /** In as few lines as fit, all about the same length: a last line of one word looks like a mistake. */

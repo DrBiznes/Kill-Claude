@@ -180,7 +180,7 @@ The temperatures (LOOT, "Difficulty") stand in a column in the top left corner, 
 ## 2i. What an item in a chest does (`client/hud/ItemLine`)
 
 Look at an item over an open chest, and a box where the short messages stand has its name in its tier's colour, its short line (COMBAT §3b) and what the buttons do. A short message pushes it up.
-Hold sneak for the whole card beside the crosshair. If many hearts push the box up to the crosshair, it leaves the buttons out.
+The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for the whole card beside the crosshair. If many hearts push the box up to the crosshair, it leaves the buttons out.
 
 ## 3. Minimap (2026-12-27)
 

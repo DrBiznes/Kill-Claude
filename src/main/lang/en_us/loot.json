@@ -11,6 +11,7 @@
   "killclaude.chest.full": "No room for all of it. The rest waits in the chest.",
   "killclaude.chest.legendary": "%s found %s!",
   "killclaude.chest.hint": "%s: take. Hold: take all",
+  "killclaude.shop.hint": "%s: buy",
   "killclaude.chest.hint.more": "%s. %s: details",
   "killclaude.chest.hint.choose": "%s: choose this one",
   "killclaude.chest.choose": "Look at one of them and take it. You can only have one.",

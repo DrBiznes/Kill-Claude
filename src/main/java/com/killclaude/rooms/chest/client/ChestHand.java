@@ -8,19 +8,14 @@ import com.killclaude.rooms.chest.ChestPartBlock;
 import com.killclaude.rooms.chest.ChestPayload;
 import com.killclaude.rooms.chest.ChestUsePayload;
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -163,22 +158,15 @@ final class ChestHand {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.screen != null || pointed == null || mc.options.keyShift.isDown()) return;
         ItemLine.draw(g, pointed.item().stack(), pointed.item().count(),
-                Component.translatable("killclaude.chest.hint.more", hint(pointed), mc.options.keyShift.getTranslatedKeyMessage()));
+                ItemLine.more(hint(pointed)));
     }
 
     /** While sneaking, all of it: the card the game shows for an item everywhere, beside the crosshair. */
     static void card(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.screen != null) return;
-        int x = g.guiWidth() / 2, y = g.guiHeight() / 2;
-        if (holding != null && held > 2) Ui.line(g, x - 10, y + 9, 20, 2, held / (float) HOLD, Ui.CLAY, Ui.SLATE);
+        if (holding != null && held > 2) Ui.line(g, g.guiWidth() / 2 - 10, g.guiHeight() / 2 + 9, 20, 2, held / (float) HOLD, Ui.CLAY, Ui.SLATE);
         if (pointed == null || !mc.options.keyShift.isDown()) return;
-        ItemStack stack = pointed.item().stack();
-        List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(mc, stack));
-        if (pointed.item().count() > 1 && !lines.isEmpty()) lines.set(0, Component.translatable("killclaude.loot.several", lines.get(0), pointed.item().count()));
-        lines.add(hint(pointed).copy().withStyle(ChatFormatting.GRAY));
-        g.renderTooltip(mc.font, lines, stack.getTooltipImage(), stack, x + 8, y + 4);
-        // Its letters wait for the next flush, and by then other layers have drawn over their depth.
-        g.flush();
+        ItemLine.card(g, pointed.item().stack(), pointed.item().count(), hint(pointed));
     }
 }
