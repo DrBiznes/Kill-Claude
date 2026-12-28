@@ -76,6 +76,7 @@ public enum Passive {
     OVERFITTING("overfitting", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.RAPID)),
     FROZEN_WEIGHTS("frozen_weights", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.HEAVY)),
     TOKEN_LIMIT("token_limit", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.CHANCE)),
+    REGULARIZATION("regularization", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.RAPID)),
     // Staying alive
     CHECKSUM_RING("checksum_ring", Tier.COMMON, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
     RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
@@ -117,7 +118,7 @@ public enum Passive {
     /** Sold in one world's own shop and found nowhere else: not in chests, trades or crates. */
     public boolean shopOnly() {
         return switch (this) {
-            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT -> true;
+            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, REGULARIZATION -> true;
             default -> false;
         };
     }
@@ -179,7 +180,7 @@ public enum Passive {
                 if (n == 0) Defences.shield(player, 0);
             }
             // They look at the rest of the build, so Specials works them out again all the time.
-            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, SWAP_SPACE -> Specials.apply(player, this, n);
+            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, REGULARIZATION, SWAP_SPACE -> Specials.apply(player, this, n);
             default -> {}
         }
     }

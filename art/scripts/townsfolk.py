@@ -1,4 +1,4 @@
-"""The locals of the four layers (docs/LOCALS.md 1 and 5): cottager, ninepin, flurry, bottling. Three paints each, one geometry.
+"""The locals of the layers (docs/LOCALS.md 1 and 5): cottager, ninepin, flurry, bottling, dog_ear. Three paints each, one geometry.
 
     python3 art/scripts/townsfolk.py [name ...]      needs Pillow
 
@@ -22,6 +22,8 @@ tones('carrot','E8853A','FBA864','B8611F','F0954C','B8611F')
 tones('oak','C79A5E','E2BE88','9A7240','D4AA70','9A7240')
 tones('corky','C9A070','E0BF94','9E7848','D6B082','9E7848')
 tones('paper','F2E8CC','FFFAEA','CFC09A','F9F1DC','CFC09A')
+tones('pencil','5C5A60','7C7A82','3E3C42','6A686E','3E3C42')
+tones('sheet','FAF4E2','FFFFFF','D8CDAF','FFFBEE','C9BC9A')
 def paints(*rows): return [tuple(h(x) for x in r) for r in rows]
 def lazy(name,seed,**k): return {f:(lambda im,f=f:grain(name,seed,nails=False,**k)[f](im)) for f in ALL}
 def speck(name,seed,low=18,high=88):
@@ -143,6 +145,43 @@ def bottling():
         Bone('cork','body',(0,16,0),[Cube((-2,16,-2),(4,3,4),'corky',same(speck('corky',4,20,84))),Cube((-2.5,17,-2.5),(5,2,5),'corky',same(speck('corky',5,20,84)))]),
         *things(5.2,6)]
 
+def dog_ear():
+    """A sheet of paper with one corner folded over. Ruled, squared or letter paper: the paint says which."""
+    def sheet(low,left,face=None,back=False):
+        # low, left: where the picture's bottom left pixel is on the whole sheet, so that the lines run on over all three boxes
+        def f(im):
+            W,H=im.size; b,l,d,_,_=MAT['sheet']; kind=PAPERS[MAT['v'][0]]; ink=MAT['v'][1]
+            for x in range(W):
+                for y in range(H):
+                    X=left+(W-1-x if back else x); Y=low+H-1-y; c=l if noise(X,Y,7)>88 else b
+                    if kind=='ruled' and Y%4==1: c=ink
+                    if kind=='ruled' and X==7 and not back: c=h('E2A093')
+                    if kind=='squared' and (Y%3==1 or X%3==0): c=ink
+                    if kind=='letter' and (X in(1,8) or Y in(1,11)) and 1<=X<=8 and 1<=Y<=11: c=ink
+                    im.putpixel((x,y),c)
+            if face: face(im)
+        return f
+    def edge(im): im.paste(MAT['sheet'][2],(0,0,*im.size))
+    def corner(back):
+        # The corner itself is gone. What was folded over lies on the sheet and shows its back, with the crease along it.
+        def f(im):
+            sheet(9,0 if back else 6,back=back)(im)
+            for x in range(4):
+                for y in range(4):
+                    k=(3-x if back else x)-y
+                    if k>0: im.putpixel((x,y),CLEAR)
+                    elif not back: im.putpixel((x,y),MAT['sheet'][2] if k==0 else MAT['sheet'][4])
+        return f
+    E={k:edge for k in ALL}; face=dots(10,((2,3,2,2),(6,3,2,2)),((4,6),(5,6)),((1,5),(8,5)))
+    return [Bone('root',None,Z),leg('left',2,'pencil','v'),leg('right',2,'pencil','v'),
+        Bone('body','root',(0,4,0),[Cube((-5,3.6,-1),(10,9,2),'sheet',{**E,'north':sheet(0,0,face),'south':sheet(0,0,back=True)}),
+            Cube((-1,12.6,-1),(6,4,2),'sheet',{**E,'north':sheet(9,0),'south':sheet(9,4,back=True)})]),
+        limbs('left',5.5,10,'sheet','pencil'),limbs('right',5.5,10,'sheet','pencil'),apron(6,4,4,-1),
+        Bone('ear','body',(-3,12.6,-1),[Cube((-5,12.6,-1),(4,4,0),'sheet',{'north':corner(False)},['north']),Cube((-5,12.6,1),(4,4,0),'sheet',{'south':corner(True)},['south'])]),
+        *things(6,6),
+        Bone('hold_iron','arm_right',(6,6,0),[Cube((4.5,1.5,1),(3,5,1),'tin'),Cube((5,2,-1),(2,4,2),'brick'),Cube((5.5,2.5,-2.4),(1,3,1),'timber')])]   # the iron's sole is to its back: it irons itself
+PAPERS={}
+
 # ---- Moves ----------------------------------------------------------------------------------------------------------------
 
 def bd(rot=Z,pos=Z,sc=ON): return {'body':(rot,pos,sc)}
@@ -153,8 +192,9 @@ HIDE={   # how the last pose of `hide` looks, and the one just before it
  'cottager':(up(bd(Z,(0,-7.4,0)),{'roof':(Z,(0,-2.3,0))}),up(bd(Z,(0,1,0)),{'roof':(Z,(0,2.4,0))})),
  'ninepin':({'root':((88,0,0),(0,4.4,0)),**arms(0,0)},{'root':((-9,0,0),),**arms(0,0)}),
  'flurry':(up(bd(Z,(0,-2.4,0)),{'head':(Z,(0,-7.2,0)),'scarf':(Z,(0,-2.4,0))}),up(bd(),{'head':((0,0,4),(0,2,0))})),
- 'bottling':({'root':((0,0,88),(0,4.2,0)),'cork':(Z,(0,-1.55,0))},{'root':((0,0,-10),),'cork':(Z,(0,1.5,0))})}
-TOP={'cottager':'roof','ninepin':'head','flurry':'head','bottling':'cork'}
+ 'bottling':({'root':((0,0,88),(0,4.2,0)),'cork':(Z,(0,-1.55,0))},{'root':((0,0,-10),),'cork':(Z,(0,1.5,0))}),
+ 'dog_ear':({'root':((88,0,0),(0,1.2,0)),**arms(0,0)},{'root':((-12,0,0),),**arms(150,-20)})}
+TOP={'cottager':'roof','ninepin':'head','flurry':'head','bottling':'cork','dog_ear':'ear'}
 def moves(name):
     M=Plain({'arm_left':((0,0,-9),),'arm_right':((0,0,9),)}); A=M.add; top=TOP[name]; sh,eye=SHAPE[name]
     def t(rot=Z,pos=Z,sc=ON): return {top:(rot,pos,sc)}
@@ -171,6 +211,7 @@ def moves(name):
     A('cheer',1,'loop',[(0,hop(0,.9,-20,0)),(.15,hop(4,1.06,-44,16),Q),(.35,hop(0,.9,-20,0),IN),(.5,hop(0,.9,-30,0)),(.65,hop(4,1.06,-10,-16),Q),(.85,hop(0,.9,-30,0),IN),(1,hop(0,.9,-20,0),S)])
     end,before=HIDE[name]; gone=tuck(0,0) if name!='ninepin' else {}; rest=up(bd(),arms(0,9))
     if name=='ninepin': ks=[(0,rest),(.1,before,S),(.25,end,IN),(.3,up(end,{'root':((80,0,0),(0,5,0))}),Q),(.4,end,IN)]
+    elif name=='dog_ear': ks=[(0,rest),(.1,before,S),(.25,up(end,gone),IN),(.3,up(end,gone,{'root':((84,0,0),(0,1.8,0))}),Q),(.4,up(end,gone),IN)]   # flat on its back, like any sheet
     elif name=='bottling': ks=[(0,rest),(.1,up(before,arms(60,30)),S),(.25,up(end,gone,{'root':((0,0,96),(0,4.2,0))}),IN),(.3,up(end,gone,{'root':((0,0,80),(0,4.4,0))}),Q),(.4,up(end,gone),S)]
     else: ks=[(0,rest),(.1,up(before,arms(150,-20)),Q),(.25,up(end,gone),IN),(.3,up(end,gone,{top:(Z,(0,end[top][1][1]+.8,0))}),Q),(.4,up(end,gone),IN)]
     A('hide',.4,'hold',ks)
@@ -186,15 +227,25 @@ def moves(name):
     # The glass goes to its own right eye: the arm points ahead and in, the glass is set straight again.
     see=lambda y,k:up(bd((2,y,0)),t((3,0,0)),arm('left',-6,14),arm('right',UP[name]+k,0,-26),hold('glass',(-UP[name]-k,0,0),GLASS_AT[name]))
     A('look',2,'loop',[(0,see(-22,0)),(.7,see(18,3),S),(1,see(22,0),S),(1.7,see(-18,3),S),(2,see(-22,0),S)])
+    if name=='dog_ear':
+        # Reads itself: holds its own sides and goes along a line, slowly, and back to the start of the next at once.
+        read=lambda y,x=-10:up(bd((x,y,0)),t((0,0,6)),arm('left',64,0,-34),arm('right',64,0,-34))
+        A('read',2,'loop',[(0,read(-9)),(.8,read(9)),(.9,read(-9,-12),S),(1.7,read(9,-12)),(1.8,read(-9,-14),S),(2,read(-9),S)])
+        # Irons itself, up and down its own front, and leans back into it.
+        press=lambda f,z:up(bd((6,0,z)),t((0,0,-z)),arm('left',-14,16),arm('right',f,0,-38),{'hold_iron':((-f,0,0),)})
+        A('iron',2,'loop',[(0,press(24,-2)),(.5,press(76,2),S),(1,press(24,-2),S),(1.5,press(76,2),S),(2,press(24,-2),S)])
     return M.out
-SHAPE={'cottager':(8,9),'ninepin':(9,15),'flurry':(8,15),'bottling':(10,9)}
-UP={'cottager':100,'ninepin':135,'flurry':135,'bottling':100}
-SIT={'cottager':2.4,'ninepin':3,'flurry':2.4,'bottling':3.4}
-GLASS_AT={'cottager': (0.67, -0.49, 1.51), 'ninepin': (1.09, -3.88, -1.32), 'flurry': (2.76, -5.36, -0.82), 'bottling': (1.32, -0.17, 1.24)}
+SHAPE={'cottager':(8,9),'ninepin':(9,15),'flurry':(8,15),'bottling':(10,9),'dog_ear':(10,11)}
+UP={'cottager':100,'ninepin':135,'flurry':135,'bottling':100,'dog_ear':110}
+SIT={'cottager':2.4,'ninepin':3,'flurry':2.4,'bottling':3.4,'dog_ear':3}
+GLASS_AT={'cottager': (0.67, -0.49, 1.51), 'ninepin': (1.09, -3.88, -1.32), 'flurry': (2.76, -5.36, -0.82), 'bottling': (1.32, -0.17, 1.24), 'dog_ear': (0.9, -1.2, 0.6)}
 FOLK={'cottager':(cottager,paints(('C0674B','DB8A6C','8F4632','CC7558','8F4632'),('7E9455','A0B574','5C6E3C','8DA363','5C6E3C'),('5F7890','849DB4','445A70','6E889F','445A70')),(128,64)),
  'ninepin':(ninepin,paints(('C8452F','E8705A','96301F','D4553F','96301F'),('3F78B8','6FA2D8','2C578A','4F87C4','2C578A'),('E8B02E','FFD468','B4841A','F2BE44','B4841A')),(128,64)),
  'flurry':(flurry,paints(('C8452F','F0E6D0','96301F','D4553F','96301F'),('3F8F7C','F2C46A','2C6A5B','4F9F8C','2C6A5B'),('7A5AA0','D9B8E8','5A4078','8A6AB0','5A4078')),(128,64)),
- 'bottling':(bottling,paints(('4F9A68','A8DDB4','367048','5FAA78','367048'),('A8682E','E0A868','7A481C','B8783E','7A481C'),('A9CBD4','EEF9FC','7FA6B2','BCDAE2','7FA6B2')),(128,64))}
+ 'bottling':(bottling,paints(('4F9A68','A8DDB4','367048','5FAA78','367048'),('A8682E','E0A868','7A481C','B8783E','7A481C'),('A9CBD4','EEF9FC','7FA6B2','BCDAE2','7FA6B2')),(128,64)),
+ # ruled, squared, letter paper: shoes in the colour of its ink, lines in the lighter tone
+ 'dog_ear':(dog_ear,paints(('4F78B8','9DBBE0','385688','5F88C4','385688'),('5E8F6A','A9CDB0','426A4C','6E9F7A','426A4C'),('B8863C','E2C48A','8A6228','C8964C','8A6228')),(128,64))}
+PAPERS.update({FOLK['dog_ear'][1][0][0]:'ruled',FOLK['dog_ear'][1][1][0]:'squared',FOLK['dog_ear'][1][2][0]:'letter'})
 def rub(name,bones):   # the cork's cap slides exactly down to the neck's ring when it hides
     if name=='bottling': next(b for b in bones if b.n=='cork').c[1].grow+=.06
 def main(names):

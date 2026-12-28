@@ -260,6 +260,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("hourglass")) eggTimer();
                     else if (BOSS.equals("toy_boat")) skipper();
                     else if (BOSS.endsWith("/castle_king")) castleKing();
+                    else if (GhostwriterRobot.knows(BOSS)) GhostwriterRobot.fight(BOSS);
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
                     else if (BOSS.equals("place/yacht")) DunesRobot.yacht();
@@ -279,6 +280,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/sonar")) SonarRobot.branch(server);
                     else if (BOSS.equals("branch/paper_dragon")) DragonRobot.branch(server);
                     else if (BOSS.equals("branch/magic_lantern")) LanternRobot.branch(server);
+                    else if (BOSS.equals("branch/page_turner")) PageTurnerRobot.branch(server);
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else stargazer();
@@ -1390,7 +1392,7 @@ public final class RunSelfTest {
             });
         }
         if (wing.equals("greenhouse")) garden(run, site);
-        fights(run, site, f -> !f.id().equals(LEFT_OPEN) && (!building || site.site.buildings.get(wing).inside().stream().anyMatch(box -> box.contains(f.trigger().getCenter()) || f.spawns().stream().anyMatch(spawn -> box.contains(spawn.pos())))));
+        fights(run, site, f -> !(wing.equals("load_test") && f.id().equals(LEFT_OPEN)) && (!building || site.site.buildings.get(wing).inside().stream().anyMatch(box -> box.contains(f.trigger().getCenter()) || f.spawns().stream().anyMatch(spawn -> box.contains(spawn.pos())))));
         if (wing.equals("load_test")) shut(run, site);
         if (wing.equals("line_of_sight")) hooks(run, site);
         if (!building) chests(run, site);

@@ -3,6 +3,13 @@
 One section per version, newest first, in words for somebody who plays. It becomes the patch notes. Whoever merges into the shared branch adds the line; a fix from
 a playtest is marked with **(fix)**. How a thing works is in the doc of its subject, and what james said about it in [PLAYTESTS.md](PLAYTESTS.md).
 
+## After 0.2.0-b2, being made
+
+- **The Fine Print**, a giant pop-up storybook, is a new world for layer 3: The Paper Dragon, The Magic Lantern, The Page Turner, and The Ghostwriter at the end, a printing press that turns the page
+  under you. For the last fight the castle folds down flat.
+- Its people are the **Dog-Ears**, sheets of paper with a folded corner. One of them runs The Footnote and sells **Regularization:** more damage for each different item you carry. A new enemy
+  there, the **Outliner**, draws a line around you, and what is inside when it closes pops up.
+
 ## 0.2.0, 2026-12-28
 
 **New in its second build, 0.2.0-b2** (the first one is `7f25afa2`)

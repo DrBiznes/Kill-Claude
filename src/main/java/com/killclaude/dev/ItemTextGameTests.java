@@ -163,6 +163,9 @@ public final class ItemTextGameTests {
         item(w, "token_limit.desc", LIMIT_CRIT * 100, LIMIT_TOKENS);
         item(w, "token_limit.more", LIMIT_MOST * 100);
         item(w, "token_limit.stack", LIMIT_CRIT * 100, LIMIT_MOST * 100);
+        item(w, "regularization.desc", REGULARIZATION_DAMAGE * 100);
+        item(w, "regularization.more", REGULARIZATION_MOST * 100);
+        item(w, "regularization.stack", REGULARIZATION_DAMAGE * 100, REGULARIZATION_MOST * 100);
         item(w, "checksum_ring.desc", CHECKSUM_REDUCTION * 100);
         copies(w, Passive.CHECKSUM_RING, CHECKSUM_REDUCTION * 100);
         item(w, "rate_limit_bracelet.desc", RATE_LIMIT_DAMAGE / 2, RATE_LIMIT_WINDOW / 20.0, RATE_LIMIT_CUT * 100);

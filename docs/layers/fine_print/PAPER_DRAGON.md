@@ -2,7 +2,7 @@
 
 The design is [README §4a](README.md). This page says how the branch stands in the game and where it left the design. Code: `rooms/content/branches/paper_dragon`, the boss in `enemy/boss/PaperDragonEntity`, the blocks in `rooms/content/fine_print/PaperBlocks`.
 
-**Where it is:** playground only (`Wings.guests()`), on the page FINE PRINT BRANCHES. A run on The Terraces lends it a door until The Fine Print has a map. No run draws it.
+**Where it is:** a branch of The Fine Print, with its own place in the land. On the playground's page FINE PRINT BRANCHES, and in every trial run of the world. No real run draws the world yet.
 
 **Checked:** `levelViews` finds every spot reachable; a robot (`runRunSelfTest -Pboss=branch/paper_dragon`) walks it from the tail to the wool. **No person has played it.**
 
@@ -43,7 +43,7 @@ One clock for the whole body (`Breath`): in 5 s, held 1.5 s, out 3.5 s. All room
 
 ## 4. The boss
 
-The head is **blocks**, built once on each side of the court and shown one at a time (`DragonCourt`). The entity is its face and stands on the nose. It is on the Figurehead's model until the Blockbench thread has made one (brief: a paper lion-dog mask with steel plates, `docs/ENEMIES.md` §8 has the queue). 150 health a round, three rounds.
+The head is **its model**, neck and all (`art/scripts/paper_dragon.py`), so it can turn, bite and go round the court. Asleep, before the fight, a head of blocks lies in its place (`DragonCourt`, stage "asleep"). 150 health a round, three rounds.
 
 | Attack | Warning | What it does |
 |---|---|---|
@@ -61,7 +61,7 @@ The head is **blocks**, built once on each side of the court and shown one at a 
 
 ## 5. Still to do
 
-- The model of its face, and sounds of its own (it borrows the Breeze and bamboo doors).
+- Sounds of its own (it borrows the Breeze and bamboo doors).
 - The gust should bend light things in the room (hanging lanterns sway).
 - Balance: nobody has fought the waves with the gust on. The robot kills by number.
 - Its place on The Fine Print's map, when there is one.

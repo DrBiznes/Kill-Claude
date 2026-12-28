@@ -282,3 +282,6 @@ item("frozen_weights", [  # a dumbbell in a block of ice
 item("token_limit", [  # a jar of coins, full to the line
     "....kkkkkkkk....", "....kbbbbbBk....", "....kkkkkkkk....", "...kwC....Cwk...", "..kwC......Ck...", "..krrrrrrrrrk...", "..kCYyoYyoYck...", "..kCyyoyyoyck...",
     "..kCoYyoYyock...", "..kCoyyoyyock...", "..kCYyoYyoYck...", "..kCyyoyyoyck...", "..kCoYyoYyock...", "...kCyyoyyck....", "....kkkkkkk.....", "................"])
+item("regularization", [  # a sheet with one of everything on it, each ticked off, and its corner folded
+    "................", "..kkkkkkkkk.....", "..kwwwwwwwWk....", "..kwrwwkwwWWk...", "..kwwwkwwkkkkk..", "..kwwwwwwwwwWk..", "..kwcwwkwwwwWk..", "..kwwwkwwwwwWk..",
+    "..kwwwwwwwwwWk..", "..kwlwwkwwwwWk..", "..kwwwkwwwwwWk..", "..kwwwwwwwwwWk..", "..kwywwkwwwwWk..", "..kwwwkwwWWWWk..", "..kkkkkkkkkkkk..", "................"])

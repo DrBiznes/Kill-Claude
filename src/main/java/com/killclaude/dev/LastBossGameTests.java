@@ -11,6 +11,7 @@ import com.killclaude.enemy.boss.CollectorArmEntity.Phase;
 import com.killclaude.enemy.boss.CollectorArmEntity.Thing;
 import com.killclaude.enemy.boss.CollectorEntity;
 import com.killclaude.enemy.boss.ExamYard;
+import com.killclaude.enemy.boss.GhostwriterEntity;
 import com.killclaude.enemy.boss.ThermostatEntity;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -26,7 +27,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.jetbrains.annotations.Nullable;
 
-/** The last bosses of the two worlds of layer 3 (docs/BOSSES.md §40 to §43), without their arenas: a floor that only exists on paper. */
+/** The last bosses of the worlds of layer 3 (docs/BOSSES.md §40 to §43, docs/layers/fine_print/GHOSTWRITER.md), without their arenas: a floor that only exists on paper. */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
 public final class LastBossGameTests {
@@ -289,6 +290,116 @@ public final class LastBossGameTests {
             helper.assertTrue(turn[0] == turns.size(), "at turn " + turn[0] + ", hits " + Arrays.toString(hits));
             for (int i = 0; i < 4; i++) s.check(hits[i] > 0, turns.get(i) + " struck nobody");
             s.check(hits[4] == 0, "the ring hit somebody in the air");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * A letter stamped where the press would land opens it at the next page, once a round. The first page only shows how. Shut it
+     * takes nothing, and at the end every block is as it was.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 8000)
+    public static void ghostwriterIsOpenedByItsOwnLetter(GameTestHelper helper) {
+        Stage s = stage(helper, -120, 206);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        GhostwriterEntity boss = enter(s, EnemyEntities.GHOSTWRITER.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        int[] opened = new int[4], quarters = new int[4], most = {0};
+        boolean[] was = {false}, shownFirst = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setOnGround(true);
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int round = boss.round();
+            most[0] = Math.max(most[0], boss.letters().size());
+            quarters[round] |= 1 << boss.quarter();
+            s.check(floor.get(5, -1, 5).is(Blocks.SEA_LANTERN) || boss.letters().isEmpty() && state == EnemyState.IDLE, "it took a lamp out of the floor for good");
+            if (boss.isDown()) {
+                if (!was[0]) {
+                    opened[round]++;
+                    if (round == 1) shownFirst[0] = boss.hasShown();
+                }
+                was[0] = true;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
+                return;
+            }
+            was[0] = false;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health, "hurt while shut");
+            // On the place that lands on it, until the page is about to turn. Then well off it.
+            boolean page = boss.attack() == GhostwriterEntity.Attack.PAGE && (state == EnemyState.TELEGRAPH || state == EnemyState.ATTACK);
+            stand(s, page ? floor.middle.add(boss.along().scale(-15)).subtract(boss.across().scale(3)) : boss.landsOnIt());
+        });
+        helper.runAtTickTime(7990, () -> KillClaude.LOGGER.error("[bosses] ghostwriter in round {}, {}, {}, opened {}, letters {}", boss.round(), boss.getEnemyState(), boss.attack(), Arrays.toString(opened), boss.letters()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed() && floor.done, "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + Arrays.toString(opened));
+            helper.assertTrue(shownFirst[0], "the letter that shows how opened it");
+            helper.assertTrue(quarters[1] == 1 && quarters[2] == 1 && (quarters[3] & 2) != 0, "the crease lay " + Arrays.toString(quarters));
+            helper.assertTrue(most[0] > 0 && most[0] <= GhostwriterEntity.MOST, most[0] + " letters at once");
+            helper.assertTrue(floor.altered() == 0, floor.altered() + " blocks are not as they were");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * Stamped anywhere else, a letter only changes sides with each page and opens nothing. Whoever stands on the floor goes over with
+     * it, whoever is in the air stays, and never are there more letters than it can keep.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void ghostwriterTurnsThePage(GameTestHelper helper) {
+        Stage s = stage(helper, -220, 206);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        GhostwriterEntity boss = enter(s, EnemyEntities.GHOSTWRITER.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        boss.attackOnly(GhostwriterEntity.Attack.CAPITAL);
+        int[] pages = {0}, rode = {0}, stayed = {0}, wrong = {0};
+        boolean[] flying = {false};
+        double[] side = {0};
+        java.util.List<java.util.List<GhostwriterEntity.Letter>> lay = new java.util.ArrayList<>();
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (state == EnemyState.SPAWNING) return;
+            s.check(!boss.isDown() && boss.round() == 1, "it opened");
+            // Every other page from the air.
+            boolean jumps = pages[0] % 2 == 1;
+            s.player.setOnGround(!jumps);
+            boolean page = boss.attack() == GhostwriterEntity.Attack.PAGE && state == EnemyState.ATTACK;
+            if (!page && !flying[0]) {
+                // Far along the crease from where the press would land, on its far side.
+                stand(s, floor.middle.subtract(boss.across().scale(7)).add(boss.along().scale(-13)));
+                side[0] = s.player.position().subtract(floor.middle).dot(boss.across());
+                lay.clear();
+                lay.add(boss.letters());
+            }
+            if (flying[0] && !page) {
+                pages[0]++;
+                double now = s.player.position().subtract(floor.middle).dot(boss.across());
+                if (jumps && now * side[0] > 0) stayed[0]++;
+                if (!jumps && now * side[0] < 0) rode[0]++;
+                java.util.List<GhostwriterEntity.Letter> before = lay.getFirst();
+                s.check(boss.letters().size() == before.size(), "letters were lost in the turn: " + before.size() + " to " + boss.letters().size());
+                for (GhostwriterEntity.Letter letter : before) {
+                    GhostwriterEntity.Letter to = boss.mirrored(letter);
+                    if (!boss.letters().contains(to) || floor.get(to.x(), 0, to.z()).isAir() || floor.get(to.x() + 3, 1, to.z() + 3).isAir()) wrong[0]++;
+                    if (!to.equals(letter) && !boss.letters().contains(letter) && !floor.get(letter.x(), 0, letter.z()).isAir()
+                            && boss.letters().stream().noneMatch(o -> Math.abs(o.x() - letter.x()) < 4 && Math.abs(o.z() - letter.z()) < 4)) wrong[0]++;
+                }
+            }
+            flying[0] = page;
+            s.check(boss.letters().size() <= GhostwriterEntity.MOST, boss.letters().size() + " letters");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(pages[0] >= 6, "page " + pages[0]);
+            helper.assertTrue(rode[0] == 3 && stayed[0] == 3, "rode " + rode[0] + ", stayed " + stayed[0]);
+            helper.assertTrue(wrong[0] == 0, wrong[0] + " letters did not land mirrored");
+            boss.discard();
+            helper.assertTrue(floor.altered() == 0, "ended early, it left " + floor.altered() + " blocks");
             leave(s, boss);
         });
     }

@@ -2,7 +2,7 @@
 
 The design is [README §4b](README.md). This page says how the branch stands in the game and where it left the design. Code: `rooms/content/branches/magic_lantern`, the boss in `enemy/boss/TallTaleEntity`, the blocks in `rooms/content/fine_print/PaperBlocks`.
 
-**Where it is:** playground only (`Wings.guests()`), on the page FINE PRINT BRANCHES. A run on The Terraces lends it a door until The Fine Print has a map. No run draws it.
+**Where it is:** a branch of The Fine Print, with its own place in the land. On the playground's page FINE PRINT BRANCHES, and in every trial run of the world. No real run draws the world yet.
 
 **Checked:** `levelViews` finds every spot reachable, given that the three solved rooms have a way through (the level says so with `site.link`, since no drawing of it shows a card moving). A robot (`runRunSelfTest -Pboss=branch/magic_lantern`) makes the solver's moves in rooms 1, 3 and 5 and is where the model puts it after each. It does not walk between handles. **No person has played it.**
 
@@ -50,7 +50,7 @@ The cards on their rails and the lamp hang **behind** the camera, in the back ha
 
 ## 4. The boss: Tall Tale
 
-A wolf's shadow on the strip. It only goes left and right. It is on the Sphinx's model until the Blockbench thread has made one (brief: a wolf hand-puppet's shadow, flat, with rods). 140 health a round, three rounds.
+A wolf's shadow on the strip. It only goes left and right. Its model (`art/scripts/tall_tale.py`) is flat and lies on the screen: a hand-puppet with its rods, a clamp on its snout. It grows as it nears the lamp, and its paw and jaws show on the screen where they will land. 140 health a round, three rounds.
 
 **Its size is its strength.** One of two lamps is lit. It walks to that one and grows in four steps, to 3 times its size. Each lamp has a switch in the screen, 9 from its lamp towards the middle. **Light the other lamp while it stands at the lit one:** it is far from the light now, a puppy for 6 s, and can be hurt. Then it walks across and grows again. A switch pressed while it is still on its way only turns it round.
 
@@ -70,7 +70,6 @@ It attacks only when it has stopped.
 
 ## 5. Still to do
 
-- Its model. Bosses of this layer have briefs in README §7.
 - The side camera: a robot's client has it and its pictures are right. How it is to walk, aim and fight with it, nobody knows yet. A way to switch it off is not built.
 - Whether 1.5 s is right, and whether three blocks of depth is enough to fight on in room 2.
 - The spare room in `lantern_rooms.py` is not built.

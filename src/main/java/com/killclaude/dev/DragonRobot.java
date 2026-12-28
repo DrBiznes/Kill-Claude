@@ -128,6 +128,11 @@ final class DragonRobot {
             PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(0.5, 4, -15));
             waitTicks(12);
             quick("dragon_6_boss_open");
+            // All of it, from the far side, with its head turned.
+            put(live, new Vec3(12.5, 1, 9.5), 150);
+            PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(0.5, 6, -18));
+            waitTicks(130);
+            quick("dragon_6_boss_whole");
         }
         slay("The Paper Dragon", run, live, () -> live.isCleared("boss"));
         put(live, new Vec3(12.5, 1, 12.5), -45);

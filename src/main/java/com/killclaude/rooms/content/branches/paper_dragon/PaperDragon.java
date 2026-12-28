@@ -52,7 +52,7 @@ public final class PaperDragon {
             "Inside a sleeping paper dragon that breathes. Breathing in, the floor lies flat. Breathing out, marked creases stand up as folds and a hot gust blows from the head down the body: it hurts and throws back whoever isn't behind a fold, enemies too, and flings loose lanterns. Boss: The Paper Dragon's own head, opened by standing behind the fold nearest its nose, which sends its breath back.");
 
     /** Card and paper, with the dragon's gold band round every door. */
-    static final Look PAPER = new Look() {
+    public static final Look PAPER = new Look() {
         {
             base = course = frieze = Mix.of(PaperBlocks.CARD_PALE.get());
             body = Mix.of(PaperBlocks.RICE.get());

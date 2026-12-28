@@ -1,4 +1,8 @@
 {
+<<<<<<< HEAD
   "parent": "minecraft:item/handheld",
   "textures": { "layer0": "killclaude:item/pea_shooter" }
+=======
+  "parent": "irons_artifice:item/gun_display"
+>>>>>>> 72bf1a6202735114d6c5208281bf8d8ee4f3365e
 }

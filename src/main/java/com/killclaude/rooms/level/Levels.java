@@ -42,6 +42,7 @@ public final class Levels {
         }
         for (Wings.Guest guest : Wings.guests()) if (!guest.wing().building() && !guest.wing().made()) ALL.put(guest.wing().id(), guest.wing().level());
         for (Layer stage : Layers.ENDING) ALL.put(stage.id(), () -> stage.build(stage.id()));
+        for (Layer court : Layers.COURTS) ALL.put(court.id(), () -> court.build(court.id()));
         // The hub's new land (docs/HUB.md).
         ALL.put("homestead", () -> Homestead.build(false));
         ALL.put("homestead_before", () -> Homestead.build(true));

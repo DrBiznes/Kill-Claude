@@ -164,6 +164,12 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LOBBER, Tag.LAUNCHABLE).cost(2).perWave(4).own("cache")
             .says("Picks up what lies about, crates and lost Tokens, and throws it at whoever comes near. Hit, it drops it.").add();
 
+    /** The Fine Print's own. On the Cursor's model, in a pencil's yellow, until its own is drawn. */
+    public static final Enemy<OutlinerEntity> OUTLINER = Enemy.of("outliner", OutlinerEntity::new)
+            .size(0.7f, 1.9f, 1.5f).shadow(0.35f).health(OutlinerEntity.MAX_HP).speed(OutlinerEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(2).own("fine_print")
+            .says("A pencil that runs round you and draws a circle on the floor. Closed, everything inside pops up, its friends too. Step out, or hit it while it draws.").add();
+
     // ---- Met on layer 3 first
 
     /** One of them on the list, two in the fight: it brings its twin, and the cost is for both. */
@@ -322,13 +328,21 @@ public final class EnemyEntities {
                     .sized(BarrierEntity.THICK, BarrierEntity.HEIGHT).fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(200).setShouldReceiveVelocityUpdates(false)
                     .build(KcIds.id("barrier").toString()));
 
-    /** The Fine Print's branch bosses, on borrowed models until they have their own. */
+    /** The Fine Print's branch bosses. */
     public static final Enemy<com.killclaude.enemy.boss.PaperDragonEntity> PAPER_DRAGON = Enemy.boss("paper_dragon",
             com.killclaude.enemy.boss.PaperDragonEntity::new, com.killclaude.enemy.boss.PaperDragonEntity.HP_PER_ROUND)
-            .size(3.0f, 3.0f, 2.0f).shadow(1.5f).standIn("figurehead").add();
+            .size(4.6f, 4.2f, 2.0f).shadow(2.4f).add();
     public static final Enemy<com.killclaude.enemy.boss.TallTaleEntity> TALL_TALE = Enemy.boss("tall_tale",
             com.killclaude.enemy.boss.TallTaleEntity::new, com.killclaude.enemy.boss.TallTaleEntity.HP_PER_ROUND)
-            .size(1.3f, 1.8f, 1.4f).shadow(0.6f).standIn("sphinx").add();
+            .size(1.3f, 1.8f, 1.4f).shadow(0f).add();
+    public static final Enemy<com.killclaude.enemy.boss.StaplerEntity> STAPLER = Enemy.boss("stapler",
+            com.killclaude.enemy.boss.StaplerEntity::new, com.killclaude.enemy.boss.StaplerEntity.HP_PER_ROUND)
+            .size(2.6f, 2.2f, 1.4f).shadow(1.3f).add();
+
+    /** The Fine Print's final boss. */
+    public static final Enemy<com.killclaude.enemy.boss.GhostwriterEntity> GHOSTWRITER = Enemy.boss("ghostwriter",
+            com.killclaude.enemy.boss.GhostwriterEntity::new, com.killclaude.enemy.boss.GhostwriterEntity.HP_PER_ROUND)
+            .size(4.0f, 6.0f, 4.8f).shadow(2.0f).add();
 
     /** What The Tutorial throws about: its keys and its exclamation marks. */
     public static final DeferredHolder<EntityType<?>, EntityType<KeyCapEntity>> TUTORIAL_KEY = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_KEY.getPath(),

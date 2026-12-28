@@ -35,7 +35,9 @@ import org.joml.Vector3f;
 public class PatchEntity extends Entity {
     /** What it does. {@code stays} is 0 for one that goes off once. */
     public enum Kind {
-        WEB(1.8f, 20, 100, 1.0), EMBER(0.7f, 10, 60, 0.6), SHOCK(1.5f, 16, 0, 1.6), FROST(2f, 20, 0, 1.6), ECHO(1.2f, 16, 0, 1.6);
+        WEB(1.8f, 20, 100, 1.0), EMBER(0.7f, 10, 60, 0.6), SHOCK(1.5f, 16, 0, 1.6), FROST(2f, 20, 0, 1.6), ECHO(1.2f, 16, 0, 1.6),
+        /** The Ghostwriter's full stop: a drop of ink that hits once and leaves a puddle that slows. */
+        INK(2f, 20, 120, 1.0);
 
         public final float radius;
         public final int warning, stays;
@@ -50,12 +52,12 @@ public class PatchEntity extends Entity {
         }
     }
 
-    public static final ResourceLocation EMBER = KcIds.id("embers"), SHOCK = KcIds.id("shock_ring"), ECHO = KcIds.id("echo");
+    public static final ResourceLocation EMBER = KcIds.id("embers"), SHOCK = KcIds.id("shock_ring"), ECHO = KcIds.id("echo"), INK = KcIds.id("ink_drop");
     /** A second. With what a modifier adds to every hit, 3 over the whole time. */
     public static final double BURN = 0.67;
-    public static final double SHOCK_DAMAGE = 2, ECHO_DAMAGE = 1.6;
+    public static final double SHOCK_DAMAGE = 2, ECHO_DAMAGE = 1.6, INK_DAMAGE = 3;
     public static final int BURN_SECONDS = 3;
-    private static final double WEB_SLOW = 0.4, FROST_SLOW = 0.6;
+    private static final double WEB_SLOW = 0.4, FROST_SLOW = 0.6, INK_SLOW = 0.5;
     private static final int SLOW_TICKS = 40;
 
     private static final EntityDataAccessor<Byte> DATA_KIND = SynchedEntityData.defineId(PatchEntity.class, EntityDataSerializers.BYTE);
@@ -176,6 +178,7 @@ public class PatchEntity extends Entity {
             case EMBER -> Statuses.burn(this.owner, player, EMBER, BURN, BURN_SECONDS);
             case SHOCK -> hit(player, SHOCK, SHOCK_DAMAGE);
             case ECHO -> hit(player, ECHO, ECHO_DAMAGE);
+            case INK -> Statuses.slow(player, INK_SLOW, SLOW_TICKS);
         }
     }
 
@@ -192,6 +195,7 @@ public class PatchEntity extends Entity {
             case SHOCK -> ParticleTypes.ELECTRIC_SPARK;
             case FROST -> ParticleTypes.SNOWFLAKE;
             case ECHO -> ParticleTypes.CLOUD;
+            case INK -> ParticleTypes.SQUID_INK;
         };
         SoundEvent sound = switch (kind) {
             case WEB -> SoundEvents.COBWEB_PLACE;
@@ -199,8 +203,11 @@ public class PatchEntity extends Entity {
             case SHOCK -> SoundEvents.FIREWORK_ROCKET_TWINKLE;
             case FROST -> SoundEvents.GLASS_BREAK;
             case ECHO -> SoundEvents.AMETHYST_BLOCK_CHIME;
+            case INK -> SoundEvents.SLIME_BLOCK_FALL;
         };
         float r = radius();
+        // The drop itself hits once. What it leaves only slows.
+        if (kind == Kind.INK) for (Player player : level().getEntitiesOfClass(Player.class, AABB.ofSize(position(), r * 2 + 1, 6, r * 2 + 1))) if (reaches(player, kind)) hit(player, INK, INK_DAMAGE);
         server.sendParticles(dust, getX(), getY() + 0.15, getZ(), kind == Kind.EMBER ? 4 : 26, r * 0.45, 0.12, r * 0.45, kind == Kind.SHOCK ? 0.4 : 0.05);
         server.playSound(null, getX(), getY(), getZ(), sound, getSoundSource(), kind == Kind.EMBER ? 0.4f : 0.9f, kind == Kind.SHOCK ? 1.5f : 1.1f);
     }

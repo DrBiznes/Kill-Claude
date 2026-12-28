@@ -2,9 +2,9 @@
 
 Asked for by james, 2026-12-28: people in every layer like those of Super Mario Odyssey and Donkey Kong Bananza. They stand about or do one simple thing over and over, with no schedule. The Keeper of that world designed them, and
 they worry, because **their Opus hasn't been acting right.** They also run one shop in each layer that lets you steer your build, "but it should still be roguelike randomness for the most part".
-That much is **Decided**. The rest is Claude's call. All four worlds have theirs: a robot met everybody and bought from every shop, and no person has.
+That much is **Decided**. The rest is Claude's call. The four worlds in runs have theirs: a robot met everybody and bought from every shop, and no person has. The Fine Print's, the Dog-Ears, wait in the playground for their land.
 
-## 1. The four peoples
+## 1. The peoples
 
 Each Keeper built their own out of what the world is made of, so each world has one shape you know from afar. About 1.1 blocks high, two dot eyes, short arms and legs.
 
@@ -13,6 +13,7 @@ Each Keeper built their own out of what the world is made of, so each world has 
 | **The Terraces** | **Cottagers** | A small cream house with legs, under a terracotta roof that is too big, a chimney on it. The eyes are two round windows | "Everybody should feel at home." | Pulls the roof down to the feet. The chimney still smokes |
 | **The Sandbox** | **Ninepins** | A painted wooden skittle with two bright bands | A toy nobody had left behind yet. There are nine, and they can never find the ninth | Falls over, stiff |
 | **Cold Storage** | **Flurries** | A snowman the wrong way up, the biggest ball on top, a long scarf | He had only ever had snowmen described to him | The big ball drops over the rest |
+| **The Fine Print** | **Dog-Ears** | A sheet of paper that walks, one corner folded over. Ruled, squared or letter paper | He couldn't bear folded corners, so he gave the corners somebody to belong to | Lies down flat |
 | **The Cache** | **Bottlings** | A green glass bottle with a cork for a hat, a tag round the neck and a note inside. None of them can reach the note | Everything here gets a tag | Cork down, rolls on its side |
 
 None of them is a Claude, so none can be taken for the shopkeepers of [SHOPKEEPERS.md](SHOPKEEPERS.md), who are false.
@@ -52,9 +53,10 @@ The random shop sells what the seed likes. **This one always has the same kind o
 | **The Terraces** | **The Garden Shed.** Things that grow | **Pretraining** | 3 of Memory Leak, High Confidence, Stack Trace | Fine-Tune, Autocomplete, Burn Rate |
 | **The Sandbox** | **By the Bucket.** Much of one thing | **Overfitting** | 5 of Low Latency, Stack Trace, Memory Leak | Chain of Thought, Webhook, Gradient Descent |
 | **Cold Storage** | **Lost and Warm.** Things that keep you alive | **Frozen Weights** | 5 of Headroom, Checksum Ring, Rounding Ring | Heartbeat Pendant, Firewall Bracelet, Air Gap |
+| **The Fine Print** | **The Footnote.** A bit of everything | **Regularization** | 5 of Headroom, High Confidence, Stack Trace | Fine-Tune, Gradient Descent, Heartbeat Pendant |
 | **The Cache** | **Finest Findings.** Luck and treasure | **Token Limit** | 5 of High Confidence, Low Latency, Memory Leak | Lucky Seed, Positive Feedback, Webhook |
 
-**The four specials.** Each asks a question about the rest of your build.
+**The five specials.** Each asks a question about the rest of your build.
 
 | Item | Tier | What it does | Copies |
 |---|---|---|---|
@@ -62,6 +64,7 @@ The random shop sells what the seed likes. **This one always has the same kind o
 | **Overfitting** | Rare | +5% damage for every copy in your biggest stack of one passive, 15 at most. The specials don't count | Linear |
 | **Frozen Weights** | Rare | +2% damage for every heart you can have | Linear |
 | **Token Limit** | Rare | +1% crit chance for every 10 Tokens you carry | Linear, but 40% in all at most |
+| **Regularization** | Rare | +3% damage for every different passive or accessory you carry, itself among them | Linear, but 45% in all at most |
 
 **Why it doesn't take over the run:**
 - One purchase in each layer is at most three in a run, against about ten chests in every layer.
@@ -71,9 +74,9 @@ The random shop sells what the seed likes. **This one always has the same kind o
 
 ## 5. Models
 
-Four models, made by `art/scripts/townsfolk.py`: `cottager`, `ninepin`, `flurry`, `bottling`. Boxes only, box UV, 16 px a block, texture 128 × 64, about 18 px high, front −Z. No glow. The Bottlings are glass with holes in the texture, so they are drawn as cutout.
+Five models, made by `art/scripts/townsfolk.py`: `cottager`, `ninepin`, `flurry`, `bottling`, `dog_ear`. Boxes only, box UV, 16 px a block, texture 128 × 64, about 18 px high, front −Z. No glow. The Bottlings are glass with holes in the texture, so they are drawn as cutout.
 
-- **Three paints each,** `textures/entity/<name>_1.png` to `_3.png`. Cottagers: roof terracotta, moss, slate blue. Ninepins: red, blue, yellow bands. Flurries: three scarves. Bottlings: green, brown, clear.
+- **Three paints each,** `textures/entity/<name>_1.png` to `_3.png`. Cottagers: roof terracotta, moss, slate blue. Ninepins: red, blue, yellow bands. Flurries: three scarves. Bottlings: green, brown, clear. Dog-Ears: ruled, squared, letter paper.
 - **Bones:** `root`, `body`, `arm_left`, `arm_right`, `leg_left`, `leg_right`, and what §1 names (`roof`, `head`, `cork`). Things in the hand and on the shopkeeper are bones that code shows one of: `hold_broom`, `hold_can` (a watering can), `hold_spade`, `hold_glass` (a spyglass), and `apron`.
 
 | Animation | Length | |
@@ -86,10 +89,11 @@ Four models, made by `art/scripts/townsfolk.py`: `cottager`, `ninepin`, `flurry`
 | `hide` | 0.4 s, holds | The last column of §1 |
 | `sit` | 2.0 s loop | On the floor, legs kicking |
 | `sweep`, `water`, `dig`, `look` | 2.0 s loop | With the thing of that name in hand |
+| `read`, `iron` | 2.0 s loop | The Dog-Ears only: reads itself, and irons itself with `hold_iron` |
 
 ## 6. For a new layer
 
-Everything about a layer's locals is in one class in the layer's own package, called when all else is built: `Cottagers` in The Terraces, `Ninepins` in The Sandbox, `Flurries` in Cold Storage, `Bottlings` in The Cache.
+Everything about a layer's locals is in one class in the layer's own package, called when all else is built: `Cottagers` in The Terraces, `Ninepins` in The Sandbox, `Flurries` in Cold Storage, `Bottlings` in The Cache, `DogEars` in The Fine Print.
 
 | Call | |
 |---|---|

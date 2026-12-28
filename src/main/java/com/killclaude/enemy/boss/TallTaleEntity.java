@@ -48,7 +48,7 @@ public class TallTaleEntity extends BossEntity implements FloorMarks {
     private static final float PAW_HALF = 7;
     private static final double HOWL_SPEED = 0.8;
     /** How big it is at the lamp, and as a puppy. Between them it grows in four steps. */
-    public static final float BIG = 3.0f, PUPPY = 0.7f;
+    public static final float BIG = 3.0f, PUPPY = 0.9f;
     /** From this share of the way between the lamps it is far enough from the light to be a puppy. */
     private static final double FAR = 0.8;
 
@@ -96,6 +96,9 @@ public class TallTaleEntity extends BossEntity implements FloorMarks {
     private static final EntityDataAccessor<Float> DATA_FROM = SynchedEntityData.defineId(TallTaleEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_LENGTH = SynchedEntityData.defineId(TallTaleEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_HALF = SynchedEntityData.defineId(TallTaleEntity.class, EntityDataSerializers.FLOAT);
+
+    /** Whether it bites the left half. */
+    private static final EntityDataAccessor<Boolean> DATA_LEFT = SynchedEntityData.defineId(TallTaleEntity.class, EntityDataSerializers.BOOLEAN);
 
     private @Nullable Stage stage;
     private int attackIn = 40, waited, restFor, actions, fallbackLit;
@@ -182,6 +185,7 @@ public class TallTaleEntity extends BossEntity implements FloorMarks {
         builder.define(DATA_FROM, 0f);
         builder.define(DATA_LENGTH, 0f);
         builder.define(DATA_HALF, 2.5f);
+        builder.define(DATA_LEFT, true);
     }
 
     @Override
@@ -228,6 +232,7 @@ public class TallTaleEntity extends BossEntity implements FloorMarks {
         super.tick();
         if (!(level() instanceof ServerLevel) || !isAlive()) return;
         Stage st = stage();
+        entityData.set(DATA_HALF, st.half());
         // It is a shadow: it stays on the strip, and it is as big as it is near the light.
         if (Math.abs(getZ() - st.z()) > 0.01 || Math.abs(getY() - st.floor()) > 0.01) setPos(getX(), st.floor(), st.z());
         float wanted = isFreed() ? 1 : getEnemyState() == EnemyState.STUNNED ? PUPPY : PUPPY + 0.3f + (BIG - PUPPY - 0.3f) * Math.round((1 - far()) * 4) / 4f;
@@ -253,10 +258,10 @@ public class TallTaleEntity extends BossEntity implements FloorMarks {
                 double left = to - getX();
                 if (Math.abs(left) > 0.05) {
                     setPos(getX() + Mth.clamp(left, -WALK, WALK), getY(), getZ());
-                    turnTo(yawOf(left, 0.6), 12);
+                    turnTo(yawOf(left, 0), 25);
                     return;
                 }
-                turnTo(0, 12);
+                turnTo(yawOf(target.getX() - getX(), 0), 25);
                 if (++waited >= attackIn) begin(choose(), target);
             }
             case TELEGRAPH -> {
@@ -301,7 +306,6 @@ public class TallTaleEntity extends BossEntity implements FloorMarks {
     private void begin(Attack attack, Player player) {
         Stage st = stage();
         entityData.set(DATA_ATTACK, (byte) attack.ordinal());
-        entityData.set(DATA_HALF, st.half());
         double middle = (st.left() + st.right()) / 2;
         switch (attack) {
             case PAW -> {
@@ -311,6 +315,7 @@ public class TallTaleEntity extends BossEntity implements FloorMarks {
             }
             case BITE -> {
                 boolean leftHalf = player.getX() < middle;
+                entityData.set(DATA_LEFT, leftHalf);
                 entityData.set(DATA_FROM, (float) (leftHalf ? st.left() : middle));
                 entityData.set(DATA_LENGTH, (float) (middle - st.left()));
             }
@@ -328,6 +333,52 @@ public class TallTaleEntity extends BossEntity implements FloorMarks {
             case BITE -> KcSounds.WARN_LINE;
         }).value(), 1.5f, 1f);
         if (attack == Attack.HOWL) playEnemySound(SoundEvents.WOLF_HOWL, 2.4f, 0.7f);
+    }
+
+    /** Its paw is over the stage, on its way down or just up again. For whoever draws it. */
+    public boolean paws() {
+        return attacks(Attack.PAW);
+    }
+
+    /** Its jaws come in from the side. */
+    public boolean bites() {
+        return attacks(Attack.BITE);
+    }
+
+    private boolean attacks(Attack attack) {
+        EnemyState state = getEnemyState();
+        return attackKind() == attack && (state == EnemyState.TELEGRAPH || state == EnemyState.ATTACK || state == EnemyState.RECOVER);
+    }
+
+    /** Whether they come from the left end of the stage. */
+    public boolean fromLeft() {
+        return entityData.get(DATA_LEFT);
+    }
+
+    /** Where along x what it hits begins, and how far it goes. */
+    public float from() {
+        return entityData.get(DATA_FROM);
+    }
+
+    public float length() {
+        return entityData.get(DATA_LENGTH);
+    }
+
+    /** From the middle of the strip to the screen. */
+    public float half() {
+        return entityData.get(DATA_HALF);
+    }
+
+    /** From the seats. */
+    @Override
+    public Vec3 filmedFrom() {
+        return new Vec3(0, 0, 1);
+    }
+
+    /** A shadow has two sides: it looks along the strip, one way or the other. */
+    @Override
+    protected void turnTo(float yaw, float degrees) {
+        super.turnTo(dirOfYaw(yaw).x >= 0 ? -90 : 90, degrees);
     }
 
     private boolean onStrip(Player player) {

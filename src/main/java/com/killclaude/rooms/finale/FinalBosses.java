@@ -17,9 +17,9 @@ import net.minecraft.network.chat.Component;
 public final class FinalBosses {
     private FinalBosses() {}
 
-    /** Those of every layer. */
+    /** Those of every layer, and those that still fight on a court of their own. */
     public static List<FinalBoss> all() {
-        return Layers.ALL.stream().flatMap(layer -> layer.finals().stream()).distinct().toList();
+        return java.util.stream.Stream.concat(Layers.ALL.stream(), Layers.COURTS.stream()).flatMap(layer -> layer.finals().stream()).distinct().toList();
     }
 
     /**
