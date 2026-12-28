@@ -1,5 +1,6 @@
 package com.killclaude.combat.arsenal.client;
 
+import com.killclaude.KcIds;
 import com.killclaude.client.fx.ImpactFx;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.melee.MeleeModule;
@@ -11,6 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -111,6 +115,8 @@ public final class MeleeHandClient {
             from = null;
         }
     }
+
+    static final ModelResourceLocation SHIFT = ModelResourceLocation.standalone(KcIds.id("item/shift"));
 
     private static final Hand MAIN = new Hand(), OTHER = new Hand();
     /** Where a weapon carries the player, and for how many ticks more. */
@@ -222,9 +228,14 @@ public final class MeleeHandClient {
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         transform(pose, player, arm, OTHER, event.getItemStack(), player.tickCount + event.getPartialTick(), event.getEquipProgress());
-        Minecraft.getInstance().getEntityRenderDispatcher().getItemInHandRenderer().renderItem(player, event.getItemStack(),
-                left ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, left, pose, event.getMultiBufferSource(), event.getPackedLight());
+        drawSecond(event.getItemStack(), left ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, left, pose, event.getMultiBufferSource(), event.getPackedLight());
         pose.popPose();
+    }
+
+    /** Shift. The item's own model is Tab. */
+    static void drawSecond(ItemStack stack, ItemDisplayContext where, boolean left, PoseStack pose, MultiBufferSource buffers, int light) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.getItemRenderer().render(stack, where, left, pose, buffers, light, OverlayTexture.NO_OVERLAY, mc.getModelManager().getModel(SHIFT));
     }
 
     private static void transform(PoseStack pose, LocalPlayer player, HumanoidArm arm, @Nullable Hand hand, ItemStack stack, float now, float equip) {
