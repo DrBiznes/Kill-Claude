@@ -388,6 +388,8 @@ public final class RunSelfTest {
         });
         packFriend();
         Vec3 before = on(() -> me().position());
+        // Before the start: a visit counts within the first second.
+        List<WholeRunCheck> kept = on(() -> party().stream().map(WholeRunCheck::of).toList());
         StartingSet set = StartingSet.values()[number % StartingSet.values().length];
         Component refused = on(() -> LAYERS > 1 ? RunManager.startRoute(server, party(), route(map), seed, set)
                 : RunManager.start(server, party(), map, seed, set));
@@ -404,7 +406,6 @@ public final class RunSelfTest {
         }
         hits(run);
         moves(run);
-        List<WholeRunCheck> kept = on(() -> party().stream().map(WholeRunCheck::of).toList());
         List<Run> won = new ArrayList<>();
         // With company the friend stands in the picture.
         boolean photos = number == 0 && !GUEST;
