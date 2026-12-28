@@ -15,8 +15,8 @@ final class ColdSecrets {
 
     /** Floor of the two crevasses, and of the rooms high up in them: just under the first step of the glacier. */
     private static final int FLOOR = ColdStorage.SHORE, LOFT = FLOOR + 8;
-    /** The two ice towers: middle, and height of the top. */
-    private static final int[] TOWER_EAST = {39, -87, ColdStorage.STEP2}, TOWER_WEST = {-73, -64, ColdStorage.STEP2};
+    /** The two ice towers: middle, and height of the top. The western one stands just out of reach of the hotel's highest terrace, which speed gets to from the glacier. */
+    private static final int[] TOWER_EAST = {39, -87, ColdStorage.STEP2}, TOWER_WEST = {-70, -66, ColdStorage.STEP2};
     private static final int[] CREVASSE_WEST = {-104, 79};
     private static final int[] IGLOO = {-61, -75};
 
