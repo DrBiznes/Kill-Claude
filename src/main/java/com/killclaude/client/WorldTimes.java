@@ -1,6 +1,7 @@
 package com.killclaude.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.ending.road.LongWay;
 import com.killclaude.rooms.content.sandbox.Sandbox;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -13,25 +14,28 @@ import org.jetbrains.annotations.Nullable;
 public final class WorldTimes {
     private WorldTimes() {}
 
-    /** Further than any map, and nearer than the next one. */
+    /** Further than any main area, and nearer than the next one. */
     private static final int AROUND = 400;
 
     /**
-     * @param origin of the main area
+     * @param middle of the main area
+     * @param along  how far it reaches north and south of there
      * @param sun    how far the sun has gone round: 0 is noon, 0.25 sunset, 0.75 sunrise
      * @param sky    the biome's sky colour is multiplied by this
      */
-    public record Own(BlockPos origin, float sun, Vec3 sky) {}
+    public record Own(BlockPos middle, int along, float sun, Vec3 sky) {}
 
     private static final List<Own> OWN = List.of(
             // Blazing noon under a deep blue (docs/layers/sandbox/README.md §1).
-            new Own(Sandbox.ORIGIN, 0, new Vec3(0.62, 0.8, 1)));
+            new Own(Sandbox.ORIGIN, AROUND, 0, new Vec3(0.62, 0.8, 1)),
+            // The last hour of light, all the way home (docs/FINALE.md §1).
+            new Own(LongWay.ORIGIN.north(470), 530, 0.23f, new Vec3(1, 0.93, 0.95)));
 
     /** Of the world the camera is in, or null. */
     public static @Nullable Own own(ClientLevel level) {
         if (level.dimension() != KcIds.RUN) return null;
         Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        for (Own own : OWN) if (Math.abs(eye.x - own.origin.getX()) < AROUND && Math.abs(eye.z - own.origin.getZ()) < AROUND) return own;
+        for (Own own : OWN) if (Math.abs(eye.x - own.middle.getX()) < AROUND && Math.abs(eye.z - own.middle.getZ()) < own.along) return own;
         return null;
     }
 }
