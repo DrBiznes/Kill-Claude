@@ -42,6 +42,11 @@ They are turned away before they reach the hub, with a screen that says what to 
 The version is the one in `Build.NAME`, such as `0.0.1-39f3f902`: number and commit, with `-edited` if it was built from changed files. **So the host has to play from the same build as the pack they sent.**
 In code: `join/SameBuild`, and `SameBuildMixin` for players without NeoForge, whom it would otherwise turn away with its own text.
 
+### 1b. The playground
+
+**Decided** (james, 2026-12-28): several can be in one playground. The host presses **Invite friends** in the pause menu, and friends join as they do for the game. There is no row and no Play button:
+they land on the plaza. What is shared there is in [dev/PLAYGROUND.md](dev/PLAYGROUND.md), "Several players". A fifth can come too, and only watches runs.
+
 ### Losing the connection in the middle of a run
 
 The friend joins again with the same address and lands in the hub. A second later the run takes them back to the party with
@@ -123,6 +128,13 @@ Two clients through whole runs (shops, chests, ghosts, worn items, the finale), 
 ```
 
 The same two commands with `-Pguest=watch` on the first: the guest watches a run, loses the connection, leaves, comes back, comes late, and drops out while the levels are being built.
+
+Two clients in one playground (inviting, a shared switch, a run together and back, watching and leaving):
+
+```bash
+./gradlew runPlaygroundHost
+./gradlew runPlaygroundGuest             # in any order; each logs [partytest] PASS
+```
 
 A cloud session cannot reach e4mc's relays. There, build the relay from its source, run it on `localhost`,
 and set `useBroker = false` and `relayHost = "localhost"` in the host's `e4mc.toml`. Tested that way on

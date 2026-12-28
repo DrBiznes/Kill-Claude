@@ -19,7 +19,8 @@ Press **Playground** on the main menu, or start straight into it:
 
 - The first run creates a save called `kc_playground` (creative, cheats on, no mob spawning, fixed
   noon) and opens it. Later runs open it directly; there is no menu to click through.
-- You land on the plaza in adventure mode, looking at the arena.
+- You land on the plaza in creative (**Decided**, user, 2026-12-28), looking at the arena.
+- **With friends:** Escape, **Invite friends**, and send them the address. They land beside you ([../LOBBY.md](../LOBBY.md) §1b).
 - It is apart from the game: Singleplayer opens another save, and winning a run here does not save Claude there.
 - The world is disposable. Delete `run/saves/kc_playground` to start over, or press **Rebuild** (Player). It also builds itself
   again at login whenever its ground was changed.
@@ -38,6 +39,8 @@ noon. It is a combat zone (`CombatZones`), so weapons, enemies, our HP and the H
 
 Press **Q** (the key for dropping things, whatever yours is; with Ctrl it still drops). Tap it to open and close the menu, or hold it and let go.
 
+- **In creative the inventory key opens it too,** in place of Minecraft's item list. In fight mode that key opens what you carry, as in a run.
+- **Game mode:** the three pictures under the list are creative, fight mode and spectator. Minecraft's own switch, F3 + F4, works as well (for the host). Enemies don't see a creative player and a double jump would be flying, so sending enemies, taking a move and the jump course put you in fight mode, and say so.
 - **It opens where you are:** on the guns at the weapon range, on the enemies in the arena, on SLED RUN beside the sled. If you picked another page there, it comes back to that one. The bottom left of the screen
   names the place when you come to it.
 - **In a run or in the hub** it opens on that world's page or on the hub's. A press there takes you back to the playground first and then does it, and **Back to the playground** is at the top.
@@ -45,15 +48,37 @@ Press **Q** (the key for dropping things, whatever yours is; with Ctrl it still 
 - **Search** (Tab) looks through every button by its name, what it says and its page. Enter presses the first.
 - **Used last** holds the last nine buttons you pressed.
 - It stays open while you take things and turn switches, and closes when a button takes you somewhere. The world goes on behind it. What a button answers is at the bottom.
+- **It reads the game's own lists.** Weapons, passives, everything else that is registered as an item or a block, gun parts, enemies, bosses, branches, room sets, worlds and Subagents have their buttons without anybody adding them:
+
+  | Page | Read from |
+  |---|---|
+  | GUNS, RARE GUNS, MAGIC, BLADES + THROWN | `WeaponLoot` |
+  | ONE ITEM, RARE ITEM, ITEMS BY KIND (one of each that suits a build tag) | `Passive` |
+  | SUPPLIES, TOOLS + BENCHED (weapons that aren't in the loot are here), GUN PARTS, IRON'S ARMS, OUR BLOCKS, BLOCKS OF LEVELS (without an item: set down ahead of you) | the item and block registries, `RegistryStations` |
+  | ENEMIES, LINE-UP | the entity registry |
+  | Worlds, their BRANCHES, BOSS FIGHTS, room sets | `Layers`, `Layouts.SETS` |
+  | **Minecraft items** | Minecraft's creative tabs |
+
+  The game test `playgroundFillsItself` fails if anything registered is missing.
+
+### Several players
+
+Everyone has the menu, and anyone may press anything. Items, moves and going somewhere are for whoever pressed.
+
+- **Switches are for all,** such as **Can't be hurt** and what FIGHT is set to. Everyone's open menu follows, and the others read who changed what.
+- **A run takes along everybody who stands in the playground.** Whoever wants to stay behind presses **Only watch** (WATCHING) first.
+- **A press in a run takes the whole party back,** and says who it was. Whoever only watches leaves alone, and the run goes on.
+- **Going down in the arena** clears it only if nobody else is in it.
+- **FRIENDS** (Start) takes you to a friend or brings everyone to you.
 
 ### The map
 
 | Part | Where | What is there |
 |---|---|---|
-| **Start** | the plaza, spawn `(0, 65, -46)`, facing south | Pages: PLAY A RUN, PLAYER |
+| **Start** | the plaza, spawn `(0, 65, -46)`, facing south | Pages: PLAY A RUN, PLAYER, FRIENDS |
 | **Worlds and bosses** | | BOSS FIGHTS with every boss of the game, then for each world its own page, its branches, and what belongs to it: FIREWORK SHED and CHAIRLIFT, SAND WORKS, THE RINK, GOLDEN THINGS. At the end SHOPKEEPERS, LOCALS, A LOST ONE |
 | **Weapon range** | east, `x 46..113`, `z -61..-28` | A lane 40 blocks long. GUNS, RARE GUNS, MAGIC, BLADES + THROWN, TARGETS |
-| **Items and loot** | between plaza and range | A working **weapon shrine**. ONE ITEM, RARE ITEM, WEAPON SHRINE, ITEMS, BUILDS, CHEST ROLLS |
+| **Items and loot** | between plaza and range | A working **weapon shrine**. ONE ITEM, RARE ITEM, ITEMS BY KIND, WEAPON SHRINE, ITEMS, BUILDS, CHEST ROLLS, and all that is registered: SUPPLIES, TOOLS + BENCHED, GUN PARTS, IRON'S ARMS, OUR BLOCKS, BLOCKS OF LEVELS |
 | **Enemy lab** | south of the plaza | The M1 arena at the same coordinates as `killclaude:arena`, with **no walls**. ENEMIES, FIGHT |
 | **Moves** | east of the arena | The moves course and the jump course. MOVES, CAMERA |
 | **Hookshot range** | west of the arena | Three anchors and a tower |
@@ -98,8 +123,8 @@ Stand at the yellow line. Take a weapon from the menu and shoot east.
 | **BOSS FIGHTS** (Worlds) | Every boss of the game, straight to the fight, with what it needs. **Again** repeats the last one. **The Tutorial 1 to 4**: to the bell of the last fight (ring it twice), each with two other friends to help (Stargazer and Hall Monitor; Stationmaster and Dockhand; High Striker and Gardener; Party Popper and Hall Monitor) |
 | **THE TERRACES**, **THE SANDBOX**, **COLD STORAGE**, **THE CACHE** (Worlds) | **Play it**: only this layer, or with 400 Tokens at the combat shrine, with every move, in the shop, at the locals. Its last boss. **On to ...**: as if that boss were beaten, so you see the way out and arrive in the next world; from layer 3 it is the way home. **Walk it** (not The Terraces): on foot from four places, with nothing alive and no chests; the green button beside the way in leads back. The first press takes a few seconds |
 | **... BRANCHES** (Worlds) | One line for each branch of that world: **from its door** on the left, **the boss** on the right. Everyone comes along. They read the layer's list, so a new branch is there by itself |
-| **PLAYER** | Heal, Can't be hurt, Clear inventory, Fight mode (adventure), Build mode (creative), Rebuild |
-| **ITEMS** | Common, Uncommon, Rare, Legendary (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. **Hotfix** (a new one), Patch, Update, **Healing** (its three passives), **Defence** (six that keep you alive), **Procs** (the nine that go off on a hit, a crit or a kill), **Lucky Seed** (press again for more), **Hurt me** (down to one heart), Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
+| **PLAYER** | Heal, Can't be hurt, Clear inventory, Creative, Fight mode (adventure), Spectator, Rebuild |
+| **ITEMS** | Common, Uncommon, Rare, Legendary (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. **Hotfix** (a new one), Patch, Update, **Lucky Seed** (press again for more), **Hurt me** (down to one heart), Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
 | **BUILDS** | Whole builds to try with any weapon: **Bleed**, **Crit**, **Chain**. And a small item with the Legendary that makes it: **Missiles**, **Lightning**, **Big crits**, and **Both bands** ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §3a, §3c) |
 | **ONE ITEM**, **RARE ITEM** | Every Common and Uncommon passive, and every Rare and Legendary one, on a button of its own. They fill themselves |
 | **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive and supply each. |
@@ -296,7 +321,7 @@ public final class LiftStation extends BasicStation {
 
 - **Buttons:** `command` runs a command as whoever pressed, `action` calls your code, `toggle` is a switch that shows its state.
   A label holds 30 characters, the line under it 24. `.with(stack)` puts an item's picture on it.
-- **A new branch or boss needs nothing** either: `Layer.branches` and `Layer.finals` fill the pages. **A new world** makes one class of five lines, a `WorldStation` like `ColdStorageStation`; a game test asks for it.
+- **A new branch or boss needs nothing** either: `Layer.branches` and `Layer.finals` fill the pages. **A new world** has its page as soon as it is in `Layers`. It makes a class of its own, a `WorldStation` like `ColdStorageStation`, only for buttons no other world has.
 - **Which district:** the one it belongs to: `WORLDS`, `HUB`, `ENDING`, one of the others, or `PLOTS`. In `WORLDS` each world has ten numbers of `order` (The Cache 40 to 49).
 - **Ground of its own:** `ground()` gives width, height and depth, `build(level, plot)` builds on it with `plot.at(x, y, z)`, and
   `keep(level, plot)` runs once a second for what isn't saved with the world. Raise `version()` when `build` changes. `LineUpStation` is the example.
