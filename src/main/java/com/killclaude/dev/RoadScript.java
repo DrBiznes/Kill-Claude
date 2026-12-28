@@ -3,6 +3,10 @@ package com.killclaude.dev;
 import static com.killclaude.dev.PlaygroundSelfTest.check;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 
+import com.killclaude.KcIds;
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.ending.drive.GuardianRideEntity;
 import com.killclaude.ending.road.LongWay;
 import com.killclaude.ending.road.RoadStation;
@@ -11,11 +15,15 @@ import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -75,6 +83,7 @@ final class RoadScript {
 
     static void road(Map<String, PlacedButton> buttons) {
         start("versions", null, RoadScript::versions);
+        start("rooms", null, RoadScript::rooms);
         start("crash", RoadStation.CRASH, RoadScript::crash);
         start("boss", RoadStation.BOSS, RoadScript::boss);
         start("gate", RoadStation.GATE, RoadScript::gate);
@@ -93,6 +102,122 @@ final class RoadScript {
         then(0, p -> PlaygroundSelfTest.walk = "");
         for (int i = 0; i < 12; i++) then(20, p -> p.setHealth(p.getMaxHealth()));
         then(5, p -> check("versions: the fight is on", site(p) != null && (site(p).fighting() || site(p).isCleared("both_sides")), "at " + at(p)));
+    }
+
+    /**
+     * Where to walk next.
+     *
+     * @param gap  there is only ground on the way in one of the two versions: wait on this side until there is
+     * @param back which one to go on from after a fall, or when no ground has come
+     */
+    private record Way(double x, double z, boolean gap, int back) {}
+
+    private static final List<Way> WAYS = List.of(
+            // Room 1: over each gap when it is there.
+            new Way(1.5, -2.5, false, 0), new Way(1.5, -20.5, true, 0), new Way(1.5, -36.5, true, 1), new Way(1.5, -52.5, true, 2),
+            // Room 2: a plate, and over the way it makes. Claude's, then his, then Claude's again.
+            new Way(-7.5, -62.5, false, 4), new Way(6.5, -65.5, false, 4), new Way(6.5, -77.5, true, 4),
+            new Way(8.5, -79.5, false, 7), new Way(-5.5, -83.5, false, 7), new Way(-5.5, -95.5, true, 7),
+            new Way(-7.5, -97.5, false, 10), new Way(6.5, -101.5, false, 10), new Way(6.5, -113.5, true, 10),
+            // Into room 3.
+            new Way(0.5, -127, false, 13));
+
+    /** The first three rooms from the landing to the gate, alone, on foot. Only the hits in the fight are made up. */
+    private static void rooms() {
+        int[] at = new int[4];
+        boolean[] fell = new boolean[1];
+        Set<UUID> pushed = new HashSet<>();
+        int[] n = new int[1];
+        float[] least = {99};
+        boolean[] dropped = new boolean[1];
+        for (int i = 0; i < 1100; i++) then(1, p -> {
+            if (at[0] >= WAYS.size() || site(p) == null) {
+                PlaygroundSelfTest.walk = "";
+                if (at[3]++ % 3 == 0) battle(p, pushed, n);
+                return;
+            }
+            at[3]++;
+            least[0] = Math.min(least[0], p.getHealth());
+            Way way = WAYS.get(at[0]);
+            Vec3 me = at(p);
+            // Once on purpose, to see what a fall costs.
+            if (at[0] == 1 && !dropped[0]) {
+                dropped[0] = true;
+                look(p, 7.5, LongWay.ROOMS, -10.5, 180, 0);
+                return;
+            }
+            if (me.y < LongWay.ROOMS - 0.5) fell[0] = true;
+            else if (fell[0] && p.onGround()) {
+                fell[0] = false;
+                at[2]++;
+                com.killclaude.KillClaude.LOGGER.info("[selftest] rooms: fell on step {}, back at {}", at[0], me);
+                at[1] = 0;
+                at[0] = way.back();
+                return;
+            }
+            if (p.onGround() && Math.hypot(way.x() - me.x, way.z() - me.z) < 0.8) {
+                at[0]++;
+                at[1] = 0;
+                return;
+            }
+            PlaygroundSelfTest.look(p, new Vec3(way.x(), 0, way.z()).add(Vec3.atLowerCornerOf(LongWay.ORIGIN)).with(net.minecraft.core.Direction.Axis.Y, p.getEyeY() - 0.5));
+            boolean onWay = way.gap() && at[1] < 0;
+            if (way.gap() && !onWay && !ground(p, way)) {
+                PlaygroundSelfTest.walk = "";
+                if (++at[1] > 180 && way.back() != at[0]) {
+                    at[1] = 0;
+                    at[0] = way.back();
+                }
+                return;
+            }
+            if (way.gap()) at[1] = -1;
+            PlaygroundSelfTest.walk = "w";
+        });
+        then(5, p -> check("rooms: over all gaps, alone and on foot", at[0] == WAYS.size(), "at " + at(p) + " after " + at[3] / 10 + " s, " + at[2] + " falls, step " + at[0]));
+        then(0, p -> check("rooms: the falls cost nothing", at[2] > 0 && least[0] >= p.getMaxHealth(), "health was never under " + least[0]));
+        fight(pushed, n);
+    }
+
+    private static boolean ground(ServerPlayer p, Way way) {
+        Vec3 me = at(p);
+        for (double z = me.z; z > way.z(); z -= 0.5) {
+            BlockPos under = BlockPos.containing(way.x(), LongWay.ROOMS - 1, z);
+            if (p.serverLevel().getBlockState(under.offset(LongWay.ORIGIN)).isAir()) return false;
+        }
+        return true;
+    }
+
+    private static void battle(ServerPlayer p, Set<UUID> pushed, int[] n) {
+        LiveSite live = site(p);
+        if (live == null || live.isCleared("both_sides")) return;
+        n[0]++;
+        p.setHealth(p.getMaxHealth());
+        AABB room = live.site.world(new AABB(-20, LongWay.ROOMS - 4, -165, 20, LongWay.ROOMS + 14, -118));
+        List<KcEnemyEntity> all = p.serverLevel().getEntitiesOfClass(KcEnemyEntity.class, room, KcEnemyEntity::isAlive);
+        // Against both walls, where a blow could throw them: the seam has to get there as well.
+        for (KcEnemyEntity enemy : all) if (pushed.add(enemy.getUUID()) && pushed.size() % 3 != 0) {
+            Vec3 to = live.site.world(new Vec3(pushed.size() % 3 == 1 ? -13.5 : 14.5, LongWay.ROOMS, enemy.position().z - LongWay.ORIGIN.getZ()));
+            enemy.teleportTo(to.x, enemy.getY(), to.z);
+        }
+        all.stream().filter(e -> !e.isInvulnerable()).min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(p)))
+                .ifPresent(e -> Combat.api().damage(DamageEvent.of(p, e, KcIds.id("robot"), DamageEvent.Kind.AREA, 8)));
+        if (n[0] % 25 == 0) com.killclaude.KillClaude.LOGGER.info("[selftest] rooms: {} | {}", live.describeFights(), all.stream().map(e -> e.getType().toShortString() + (e.isInvulnerable() ? " (not real)" : "") + " " + e.position().subtract(Vec3.atLowerCornerOf(LongWay.ORIGIN))).toList());
+    }
+
+    private static void fight(Set<UUID> pushed, int[] n) {
+        for (int i = 0; i < 200; i++) then(5, p -> battle(p, pushed, n));
+        then(5, p -> check("rooms: the fight can be won", site(p) != null && site(p).isCleared("both_sides"), "after " + n[0] * 3 / 10 + " s"));
+        then(5, p -> PlaygroundSelfTest.look(p, Vec3.atLowerCornerOf(LongWay.ORIGIN).add(0.5, p.getEyeY() - LongWay.ORIGIN.getY(), -200)));
+        double[] last = {0, 0};
+        for (int i = 0; i < 90; i++) then(2, p -> {
+            Vec3 me = at(p);
+            Vec3 to = new Vec3(0.5, 0, Math.min(-150, me.z - 6)).add(Vec3.atLowerCornerOf(LongWay.ORIGIN));
+            PlaygroundSelfTest.look(p, new Vec3(to.x, p.getEyeY() - 0.5, to.z));
+            last[1] = last[0] - me.z < 0.1 ? last[1] + 1 : 0;
+            last[0] = me.z;
+            PlaygroundSelfTest.walk = me.z < LongWay.CRASH_AT - 6 ? "" : last[1] > 4 ? "wj" : "w";
+        });
+        then(5, p -> check("rooms: out through the gate and on to the ice", at(p).z < LongWay.CRASH_AT - 2, "at " + at(p)));
     }
 
     private static void crash() {
