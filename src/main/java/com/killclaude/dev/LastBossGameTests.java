@@ -1,0 +1,288 @@
+package com.killclaude.dev;
+
+import com.killclaude.KillClaude;
+import com.killclaude.dev.ItemGameTests.Stage;
+import com.killclaude.enemy.EnemyEntities;
+import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.KcEnemyEntity;
+import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.enemy.boss.CollectorArmEntity;
+import com.killclaude.enemy.boss.CollectorArmEntity.Phase;
+import com.killclaude.enemy.boss.CollectorEntity;
+import com.killclaude.enemy.boss.ExamYard;
+import com.killclaude.enemy.boss.ThermostatEntity;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.jetbrains.annotations.Nullable;
+
+/** The last bosses of the two worlds of layer 3 (docs/BOSSES.md §40 to §43), without their arenas: a floor that only exists on paper. */
+@GameTestHolder(KillClaude.MODID)
+@PrefixGameTestTemplate(false)
+public final class LastBossGameTests {
+    private LastBossGameTests() {}
+
+    private static final String BATCH = "last_bosses";
+
+    /** Stone, one lamp in it and some snow on it. */
+    private static final class Paper implements ExamYard {
+        private static final int RADIUS = 20;
+        final Vec3 middle;
+        final Map<BlockPos, BlockState> changed = new HashMap<>();
+        boolean done;
+
+        Paper(Vec3 middle) {
+            this.middle = middle;
+        }
+
+        static BlockState authored(int x, int y, int z) {
+            if (y == -1) return (x == 5 && z == 5 ? Blocks.SEA_LANTERN : Blocks.STONE).defaultBlockState();
+            return (y == 0 && x == -6 ? Blocks.SNOW : Blocks.AIR).defaultBlockState();
+        }
+
+        int altered() {
+            return (int) changed.entrySet().stream().filter(e -> e.getValue() != authored(e.getKey().getX(), e.getKey().getY(), e.getKey().getZ())).count();
+        }
+
+        @Override
+        public Vec3 middle() {
+            return middle;
+        }
+
+        @Override
+        public double radius() {
+            return RADIUS;
+        }
+
+        @Override
+        public @Nullable Vec3 keeperGoes() {
+            return null;
+        }
+
+        @Override
+        public BlockState get(int x, int y, int z) {
+            return changed.getOrDefault(new BlockPos(x, y, z), authored(x, y, z));
+        }
+
+        @Override
+        public void set(int x, int y, int z, BlockState state) {
+            changed.put(new BlockPos(x, y, z), state);
+        }
+
+        @Override
+        public void done() {
+            done = true;
+        }
+    }
+
+    private static Stage stage(GameTestHelper helper, int x, int y) {
+        Stage s = new Stage(helper, new BlockPos(x, y, -10));
+        s.cannotDie();
+        return s;
+    }
+
+    private static <T extends BossEntity> T enter(Stage s, T boss, Vec3 at, int round) {
+        boss.moveTo(at.x, at.y, at.z, 180, 0);
+        boss.prepare(1, round);
+        s.level.addFreshEntity(boss);
+        return boss;
+    }
+
+    private static void leave(Stage s, BossEntity boss) {
+        boss.discard();
+        s.player.getServer().getPlayerList().remove(s.player);
+    }
+
+    private static void stand(Stage s, Vec3 at) {
+        s.player.teleportTo(at.x, at.y, at.z);
+        s.player.setHealth(s.player.getMaxHealth());
+    }
+
+    /** Before the dial while its needle creeps, and only then: a hit counts. From behind or at another time it does nothing. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void thermostatOpensOnlyFromTheFront(GameTestHelper helper) {
+        Stage s = stage(helper, -20, 78);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        ThermostatEntity boss = enter(s, EnemyEntities.THERMOSTAT.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        int[] knocks = new int[4], opened = new int[4], altered = {0};
+        boolean[] was = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int round = boss.round();
+            altered[0] = Math.max(altered[0], floor.altered());
+            s.check(floor.get(5, -1, 5).is(Blocks.SEA_LANTERN), "it froze a lamp");
+            if (boss.isDown()) {
+                if (!was[0]) opened[round]++;
+                was[0] = true;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
+                return;
+            }
+            was[0] = false;
+            float health = boss.getHealth(), needle = Math.abs(boss.needle(1));
+            Vec3 ahead = KcEnemyEntity.dirOfYaw(boss.getYRot());
+            if (!boss.isCreeping()) {
+                stand(s, boss.position().add(ahead.scale(4)));
+                s.hit(boss, 50);
+                s.check(boss.getEnemyState() == state && boss.getHealth() == health, "a hit counted while it does " + state);
+                return;
+            }
+            // The first time in each round somebody tries it from behind.
+            boolean behind = knocks[round] < 20;
+            stand(s, boss.position().add(ahead.scale(behind ? -4 : 4)));
+            knocks[round]++;
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health, "hurt while shut");
+            if (behind) s.check(boss.getEnemyState() == EnemyState.TELEGRAPH, "opened from behind");
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] thermostat in round {}, {}, opened {}, tried {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), Arrays.toString(knocks)));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed() && floor.done, "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + Arrays.toString(opened));
+            helper.assertTrue(altered[0] > 900, "it only laid " + altered[0] + " blocks");
+            helper.assertTrue(floor.altered() == 0, floor.altered() + " blocks are not as they were");
+            leave(s, boss);
+        });
+    }
+
+    /** Left alone the needle gets there: the floor changes, and the blow is close by when it freezes and far out when it thaws. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void thermostatTurns(GameTestHelper helper) {
+        Stage s = stage(helper, -20, 110);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        ThermostatEntity boss = enter(s, EnemyEntities.THERMOSTAT.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        // [warm before the turn][stands inside]: how often it was hit
+        int[] hits = {0, 0}, turns = {0};
+        boolean[] was = {false}, warm = {false};
+        int[] since = {99};
+        helper.onEachTick(() -> {
+            s.tick();
+            if (boss.getEnemyState() == EnemyState.SPAWNING) return;
+            boolean creeps = boss.isCreeping();
+            if (was[0] && !creeps) {
+                turns[0]++;
+                since[0] = 0;
+            }
+            if (creeps) {
+                warm[0] = boss.warm();
+                // On the safe side the first two times, on the wrong one after that.
+                boolean inside = warm[0] == (turns[0] >= 2);
+                stand(s, boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(inside ? 6 : ThermostatEntity.TURN_RADIUS + 1)));
+            }
+            was[0] = creeps;
+            if (since[0]++ < 8 && s.player.getHealth() < s.player.getMaxHealth()) {
+                hits[turns[0] > 2 ? 1 : 0]++;
+                since[0] = 99;
+            }
+            if (since[0] > 8 && !creeps) s.player.setHealth(s.player.getMaxHealth());
+            if (since[0] == 40) s.check(floor.get(0, -1, 3).is(boss.warm() ? Blocks.CLAY : Blocks.PACKED_ICE), "the floor did not follow it");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(turns[0] == 4 && since[0] > 50, "turned " + turns[0] + " times");
+            helper.assertTrue(hits[0] == 0 && hits[1] == 2, "hit " + hits[0] + " times on the safe side and " + hits[1] + " on the wrong one");
+            boss.discard();
+            helper.assertTrue(floor.altered() == 0, "ended early, it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
+    /** The head is out of reach until every hand is empty. In round 3 what it let go is fetched once, and not a second time. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void collectorComesUpWithEmptyHands(GameTestHelper helper) {
+        Stage s = stage(helper, -20, 142);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        CollectorEntity boss = enter(s, EnemyEntities.COLLECTOR.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        int[] opened = new int[4], hands = new int[4], fetched = {0}, down = {0};
+        boolean[] was = {false};
+        Map<CollectorArmEntity, Boolean> lay = new HashMap<>();
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setHealth(s.player.getMaxHealth());
+            stand(s, floor.middle.add(0, 0, -7));
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int round = boss.round();
+            List<CollectorArmEntity> arms = boss.arms();
+            if (boss.isDown()) {
+                if (!was[0]) opened[round]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.check(boss.getY() > floor.middle.y - 0.1, "it lies there sunk");
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt while sunk");
+            hands[round] = Math.max(hands[round], arms.size());
+            for (CollectorArmEntity arm : arms) {
+                if (lay.getOrDefault(arm, false) && !arm.isEmpty()) fetched[0]++;
+                lay.put(arm, arm.isEmpty());
+            }
+            // In round 3 one of them is left lying until it has been fetched.
+            boolean waits = round == 3 && fetched[0] == 0;
+            int empty = (int) arms.stream().filter(CollectorArmEntity::isEmpty).count();
+            for (CollectorArmEntity arm : arms) {
+                if (arm.isEmpty() || arm.phase() == Phase.UNDER || waits && empty > 0) continue;
+                s.hit(arm, 12);
+                return;
+            }
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] collector in round {}, {}, opened {}, fetched {}, arms {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), fetched[0],
+                boss.arms().stream().map(CollectorArmEntity::phase).toList()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed() && floor.done, "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + Arrays.toString(opened));
+            helper.assertTrue(hands[1] == 3 && hands[2] == 4 && hands[3] == 5, "arms " + Arrays.toString(hands));
+            helper.assertTrue(fetched[0] == 1, "fetched " + fetched[0]);
+            helper.assertTrue(s.level.getEntitiesOfClass(CollectorArmEntity.class, boss.getBoundingBox().inflate(30)).isEmpty(), "arms are left");
+            leave(s, boss);
+        });
+    }
+
+    /** Everything an arm does can be got out of the way of, and hits whoever stays: the bell's ring by a jump. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void collectorArmsStrike(GameTestHelper helper) {
+        Stage s = stage(helper, -20, 174);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        CollectorEntity boss = enter(s, EnemyEntities.COLLECTOR.get().create(s.level), floor.middle, 2);
+        boss.setYard(floor);
+        Map<CollectorArmEntity.Thing, Integer> struck = new HashMap<>();
+        int[] jumped = {0};
+        boolean[] high = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.invulnerableTime = 0;
+            List<CollectorArmEntity> busy = boss.arms().stream().filter(arm -> arm.phase() == Phase.ATTACK).toList();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            if (hurt && busy.size() == 1) {
+                if (high[0] && busy.getFirst().thing() == CollectorArmEntity.Thing.BELL) jumped[0]++;
+                else struck.merge(busy.getFirst().thing(), 1, Integer::sum);
+            }
+            high[0] = struck.containsKey(CollectorArmEntity.Thing.BELL);
+            stand(s, floor.middle.add(0, high[0] && busy.stream().anyMatch(arm -> arm.thing() == CollectorArmEntity.Thing.BELL) ? 0.8 : 0, -6));
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(struck.size() == 4, "struck by " + struck);
+            helper.assertTrue(jumped[0] == 0, "the ring hit somebody in the air");
+            leave(s, boss);
+        });
+    }
+}

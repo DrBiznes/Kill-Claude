@@ -642,6 +642,11 @@ public class ThermostatEntity extends FinalBossEntity implements FloorMarks {
         return 1200;
     }
 
+    /** For the robot: what it is at. */
+    public String doing() {
+        return attackKind().name();
+    }
+
     // ---------------------------------------------------------------- what clients see
 
     /** What the needle has to get away from. */

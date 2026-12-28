@@ -85,7 +85,7 @@ public final class RunSelfTest {
     private static int cards;
     private static final String MAP = System.getProperty("killclaude.dev.runSelfTest.map", "");
     /** What the robot starts The Tutorial with. */
-    private static final StartingSet SET = StartingSet.valueOf(System.getProperty("killclaude.dev.runSelfTest.set", "BLADE").toUpperCase(java.util.Locale.ROOT));
+    static final StartingSet SET = StartingSet.valueOf(System.getProperty("killclaude.dev.runSelfTest.set", "BLADE").toUpperCase(java.util.Locale.ROOT));
     /** Instead of whole runs: the doors, the money, the shops and the lids of The Sandbox. */
     private static final boolean PLACES = Boolean.getBoolean("killclaude.dev.runSelfTest.places");
     static final long SEED = Long.getLong("killclaude.dev.runSelfTest.seed", 100);
@@ -244,6 +244,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("hourglass")) eggTimer();
                     else if (BOSS.equals("toy_boat")) skipper();
                     else if (BOSS.endsWith("/castle_king")) castleKing();
+                    else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
@@ -546,7 +547,7 @@ public final class RunSelfTest {
     }
 
     /** The bell that starts the last fight: once to ask, once more to start. From its far side, where the ring once went unheard. */
-    private static void ring(LiveSite hub) {
+    static void ring(LiveSite hub) {
         BlockPos bell = hub.site.examBell;
         act(() -> stand(hub, bell.offset(0, -2, -2)));
         // After a fast run the client is some seconds behind.
