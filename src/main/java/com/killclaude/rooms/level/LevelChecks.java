@@ -1,5 +1,9 @@
 package com.killclaude.rooms.level;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.Blocks;
+import com.killclaude.rooms.sculpt.Volume;
 import com.killclaude.KcIds;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.chest.ChestKind;
@@ -83,6 +87,7 @@ public final class LevelChecks {
             if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
 
+        chains(out, site.volume);
         // Over the hub's void the hub itself catches people, and nobody builds or breaks there.
         if (site.dimension == KcIds.RUN) {
             loose(out, site);
@@ -98,6 +103,33 @@ public final class LevelChecks {
         for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
         for (Site.Chest c : site.chests) if (!safe(site, reach, c.pos())) out.add("chest " + c.id() + " is a trap");
         return out;
+    }
+
+    /**
+     * Minecraft's chain only joins straight on. One that holds on to nothing at either end is a step of a slanted chain, which
+     * looks broken: those are {@code Sculpt.rope} (ROOM_KIT §4k).
+     */
+    static void chains(List<String> out, Volume v) {
+        List<BlockPos> bad = new ArrayList<>();
+        v.forEachSection((key, states) -> {
+            for (int i = 0; i < states.length; i++) {
+                if (states[i] == null || !states[i].is(Blocks.CHAIN)) continue;
+                BlockPos at = new BlockPos((SectionPos.x(key) << 4) + (i & 15), (SectionPos.y(key) << 4) + (i >> 8), (SectionPos.z(key) << 4) + (i >> 4 & 15));
+                Direction.Axis axis = states[i].getValue(ChainBlock.AXIS);
+                if (!held(v, at, axis, 1) && !held(v, at, axis, -1)) bad.add(at);
+            }
+        });
+        if (!bad.isEmpty()) out.add(bad.size() + " chain blocks hold on to nothing, such as at " + bad.getFirst().toShortString() + ": a slanted chain is built with Sculpt.rope");
+    }
+
+    private static boolean held(Volume v, BlockPos at, Direction.Axis axis, int way) {
+        BlockPos.MutableBlockPos next = at.mutable();
+        BlockState state;
+        do {
+            next.move(axis == Direction.Axis.X ? way : 0, axis == Direction.Axis.Y ? way : 0, axis == Direction.Axis.Z ? way : 0);
+            state = v.at(next.getX(), next.getY(), next.getZ());
+        } while (state.is(Blocks.CHAIN) && state.getValue(ChainBlock.AXIS) == axis);
+        return !state.isAir() && !state.liquid() && !state.is(Blocks.CHAIN);
     }
 
     /** Sand and gravel with nothing under them slide away the first time something beside them changes. */

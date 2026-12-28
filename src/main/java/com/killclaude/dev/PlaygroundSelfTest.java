@@ -207,6 +207,7 @@ public final class PlaygroundSelfTest {
             Map.entry("sand", SetScripts::sand),
             // The physics toys: pushes barrels, tips the stone, crosses it, rides the swing and lets go.
             Map.entry("toys", ToyScript::toys),
+            Map.entry("ropes", RopeScript::ropes),
             // The Subagents: each at its work, on the shoulder, knocked out and back.
             Map.entry("subagents", SubagentScript::subagents),
             // The ranch: a full one, taking one along with a real click, paint, and home again.

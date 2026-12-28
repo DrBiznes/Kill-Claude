@@ -165,6 +165,7 @@ They got stuck at the bell. Whether they then played the last fight, they didn't
 | Two Rate Limit bracelets, one from a chest and one from the shop, don't go into one stack | Rings, bracelets and pendants stack (`76ac4cb`) | **Built** |
 | Items should work as in Risk of Rain 2: carry as many as you collect, stacking with falloff | Every item says what more copies add (PR 29, TIERS §5) | **Built** |
 | "the moving lifts dont look good with the chain blocks above them" | A chairlift of our own on a real rope (`5c9aa31`) | **Built** |
+| "no building diagonal chains the minecraft chain block doesnt attach diagonal vertical so it looks bad ... make our own version of that which looks cool and has slack physics from sable" | Ropes and chains of our own between any two points, and a check that finds slanted chain blocks (ROOM_KIT §4k) | **Built** |
 | The bhop double jump is good, but may make the other moves irrelevant | Split: a simple one for everyone, and the Rare item Tail Call. Slam, Wall Kick and Leap feel better (PR 28, TIERS §7) | **Built** |
 | Sort out tiers, rarity and chests before the big round | One system of tiers (PR 25). The chests are designed ([CHESTS.md](CHESTS.md)) | Tiers **built**, chests **open:** thread 6 |
 | The way to the finale is "covered in water still was it supposed to drain?" | It drains when the bell is rung, and nothing said so. Now the wool's message and the bell itself do. The second ring also did nothing from the tower side (`6bed2f7`) | **Built** |
