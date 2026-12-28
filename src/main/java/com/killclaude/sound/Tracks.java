@@ -155,7 +155,12 @@ public final class Tracks {
                             Moment.boss("finders_keepers", "Magpie", SO_BELOW, CAT),
                             Moment.boss("sonar", "Angler", DEEPER, ELD_UNKNOWN),
                             Moment.boss("wreck", "Figurehead", STAL, RELIC)),
-                    Moment.boss("cache_finale", "Collector", CHRYSOPOEIA, ELD_UNKNOWN), true));
+                    Moment.boss("cache_finale", "Collector", CHRYSOPOEIA, ELD_UNKNOWN), true),
+            new World("fine_print", Moment.of("fine_print", "The Fine Print", Choice.of(A_FAMILIAR_ROOM, SHUNIJI, BROMELIAD), Choice.of(LEFT_TO_BLOOM, WENDING, AERIE)),
+                    bosses(Moment.boss("paper_dragon", "Paper Dragon", RELIC, FIREBUGS),
+                            Moment.boss("magic_lantern", "Tall Tale", MUSIC_BOX, STAL),
+                            Moment.boss("page_turner", "Stapler", CHIRP, POKOPOKO)),
+                    Moment.boss("fine_print_finale", "Ghostwriter", LABYRINTHINE, STRAD), true));
 
     /** Bosses that have no song of their own yet share these out by the name of their branch. */
     private static final List<Track> SPARE = List.of(WATCHER, FEATHERFALL, ELD_UNKNOWN);

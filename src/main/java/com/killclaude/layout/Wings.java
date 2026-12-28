@@ -48,9 +48,7 @@ public final class Wings {
     public record Guest(Wing wing, String host, String world) {}
 
     private static final List<Guest> GUESTS = List.of(
-            new Guest(SAND_WORKS, "sandbox", "sandbox"),
-            new Guest(com.killclaude.rooms.content.branches.paper_dragon.PaperDragon.WING, "terraces", "fine_print"),
-            new Guest(com.killclaude.rooms.content.branches.magic_lantern.MagicLantern.WING, "terraces", "fine_print"));
+            new Guest(SAND_WORKS, "sandbox", "sandbox"));
 
     public static List<Guest> guests() {
         return GUESTS;

@@ -6,6 +6,7 @@ import java.util.function.Function;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,6 +45,10 @@ public final class PaperBlocks {
             .isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false));
     /** Red book cloth: the cover, a bookmark. Never at floor height where something folds. */
     public static final DeferredBlock<Block> CLOTH = block("book_cloth", Block::new, paper(MapColor.COLOR_RED).sound(SoundType.WOOL));
+    /** Half steps of both, where the ground goes from one height to the next. */
+    public static final DeferredBlock<SlabBlock> PAGE_SLAB = block("paper_page_slab", SlabBlock::new, paper(MapColor.SAND)), CARD_SLAB = block("card_brown_slab", SlabBlock::new, paper(MapColor.DIRT));
+    /** Ink, as this world's water: you wade through it, slowly. */
+    public static final DeferredBlock<Block> INK = block("ink", Block::new, paper(MapColor.COLOR_BLUE).sound(SoundType.HONEY_BLOCK).speedFactor(0.6f));
     /** A fold line in a card floor. Dark red at rest, white for the moment before it stands up. */
     public static final DeferredBlock<Crease> CREASE = block("paper_crease", Crease::new, paper(MapColor.DIRT).lightLevel(state -> state.getValue(Crease.LIT) ? 10 : 0));
 

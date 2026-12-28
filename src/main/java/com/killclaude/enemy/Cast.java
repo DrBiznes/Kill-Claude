@@ -40,7 +40,7 @@ public final class Cast {
     }
 
     /** Every world there is, or that is being built. */
-    public static final List<Home> HOMES = List.of(new Home(1, "terraces"), new Home(2, "sandbox"), new Home(3, "cold_storage"), new Home(3, "cache"));
+    public static final List<Home> HOMES = List.of(new Home(1, "terraces"), new Home(2, "sandbox"), new Home(3, "cold_storage"), new Home(3, "cache"), new Home(3, "fine_print"));
 
     /** Worlds that pick from everybody, whatever layer they are at home on (docs/ENEMIES.md §4). Their own come on top. */
     private static final Map<String, Set<String>> LISTS = Map.of(
