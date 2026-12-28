@@ -86,6 +86,8 @@ public final class ModelGameTests {
     @GameTest(template = "empty", batch = BATCH)
     public static void modelGoesWrong(GameTestHelper helper) throws IOException {
         Situation s = Directors.example(1, 1, Act.Voice.CLAUDE);
+        // All of them ask before anybody is waited for: the slow ones take as long as he is given to answer.
+        Map<Setup.Provider, List<Try>> all = new EnumMap<>(Setup.Provider.class);
         for (Setup.Provider style : Setup.Provider.values()) {
             List<Try> tries = new ArrayList<>();
             for (Manner manner : Manner.values()) {
@@ -94,8 +96,11 @@ public final class ModelGameTests {
                 Money money = Money.pretend();
                 tries.add(new Try(manner, server, money, ModelBrain.pretend(server.address(), style, money).decide(s, TALK)));
             }
+            all.put(style, tries);
+        }
+        for (Setup.Provider style : Setup.Provider.values()) {
             Map<Manner, Double> cost = new EnumMap<>(Manner.class);
-            for (Try t : tries) {
+            for (Try t : all.get(style)) {
                 String what = style + " " + t.manner();
                 Problem problem = null;
                 try {
