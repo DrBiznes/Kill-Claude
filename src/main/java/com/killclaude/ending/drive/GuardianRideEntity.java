@@ -36,6 +36,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -57,6 +58,8 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
 
     private static final EntityDataAccessor<Byte> DATA_MACHINE = SynchedEntityData.defineId(GuardianRideEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_CHARGING = SynchedEntityData.defineId(GuardianRideEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("drive_idle"), WALKS = RawAnimation.begin().thenLoop("drive_walk"), CHARGES = RawAnimation.begin().thenLoop("drive_charge");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int punchIn = -1, punchAgain, chargeLeft, chargeAgain, hopAgain;
@@ -169,7 +172,7 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
         } else if (!own && this.punchAgain <= 0 && this.chargeLeft <= 0) {
             this.punchAgain = PUNCH_EVERY;
             this.punchIn = PUNCH_WINDUP;
-            triggerAnim("act", machine().name());
+            triggerAnim("act", "punch");
             sound(SoundEvents.PISTON_EXTEND, 1, 0.6f);
         }
     }
@@ -226,6 +229,7 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
     private void landing(ServerLevel level, ServerPlayer driver) {
         if (!onGround()) {
             this.top = this.landed ? getY() : Math.max(this.top, getY());
+            if (this.landed && ((JumpKeyAccess) driver).killclaude$jumpKey()) triggerAnim("act", "jump");
             this.landed = false;
             return;
         }
@@ -313,12 +317,9 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        RawAnimation idle = RawAnimation.begin().thenLoop("idle"), move = RawAnimation.begin().thenLoop("move");
-        controllers.add(new AnimationController<>(this, "legs", 3, state -> state.setAndContinue(
-                isCharging() ? RawAnimation.begin().thenLoop(machine().charge) : state.isMoving() ? move : idle)));
-        AnimationController<GuardianRideEntity> act = new AnimationController<>(this, "act", 2, state -> software.bernie.geckolib.animation.PlayState.STOP);
-        for (Machine machine : Machine.values()) act.triggerableAnim(machine.name(), RawAnimation.begin().thenPlay(machine.punch));
-        controllers.add(act);
+        controllers.add(new AnimationController<>(this, "legs", 3, state -> state.setAndContinue(isCharging() ? CHARGES : state.isMoving() ? WALKS : IDLE)));
+        controllers.add(new AnimationController<>(this, "act", 2, state -> PlayState.STOP)
+                .triggerableAnim("punch", RawAnimation.begin().thenPlay("drive_punch")).triggerableAnim("jump", RawAnimation.begin().thenPlay("drive_jump")));
     }
 
     @Override
