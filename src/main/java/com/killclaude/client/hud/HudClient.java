@@ -42,6 +42,7 @@ public final class HudClient {
         KcNetwork.onHud = HudState::accept;
         KcNetwork.onBuilds = HudState::accept;
         KcNetwork.onProc = ProcHud::accept;
+        KcNetwork.onSay = ClaudeBox::accept;
 
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(RenderGuiLayerEvent.Pre.class, VanillaHudHider::onLayerPre);
@@ -83,7 +84,7 @@ public final class HudClient {
         event.getGuiGraphics().pose().pushPose();
         if (!CombatHud.active(Minecraft.getInstance())) return;
         int down = DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT + 1 : Minimap.bottom(0);
-        event.getGuiGraphics().pose().translate(0, down, 0);
+        event.getGuiGraphics().pose().translate(0, down + ClaudeBox.height(), 0);
     }
 
     private static void madeRoom(RenderGuiLayerEvent.Post event) {
@@ -125,6 +126,7 @@ public final class HudClient {
         HudState.reset();
         ProcHud.reset();
         DifficultyFace.reset();
+        ClaudeBox.reset();
         VanillaHudHider.restoreIndicator();
     }
 }

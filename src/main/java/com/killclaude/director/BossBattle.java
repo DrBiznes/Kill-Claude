@@ -14,6 +14,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +22,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A fight with a {@link Site.Boss}: brings it in, tells the room when a round is lost, and sends a few
@@ -51,6 +53,8 @@ public final class BossBattle implements Encounter {
     /** A new round brings its own, whoever is left of the last. */
     private boolean newRound;
     private int hintAt = HINT_AFTER;
+    /** Tips given in this round. */
+    private int tips;
     private int killed;
     private float left = 1;
 
@@ -100,13 +104,15 @@ public final class BossBattle implements Encounter {
             int lost = round;
             round = entity.round();
             hintAt = ticks + entity.firstHintAfter();
+            tips = 0;
             nextMinions = ticks + 110;
             newRound = !spec.crowd().isEmpty();
             spec.onRound().accept(live, lost);
         } else if (entity.sinceOpened() == 0) hintAt = ticks + HINT_AFTER;
         if (ticks >= hintAt) {
-            hintAt = ticks + HINT_AFTER;
-            live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + "." + entity.hint()));
+            // First a nudge, then in plain words, then less and less often: whoever still doesn't do it has read it.
+            hintAt = ticks + HINT_AFTER * (tips < 2 ? 1 : Math.min(4, tips));
+            live.run.tip(Component.translatable(tip(entity, tips++ > 0)));
         }
         if (ticks >= nextMinions) {
             nextMinions = ticks + MINIONS_EVERY;
@@ -114,6 +120,16 @@ public final class BossBattle implements Encounter {
             newRound = false;
         }
         return false;
+    }
+
+    private String tip(BossEntity entity, boolean plain) {
+        String key = "killclaude.boss." + spec.entity().getPath() + "." + entity.hint();
+        return plain && Language.getInstance().has(key + ".plain") ? key + ".plain" : key;
+    }
+
+    @Override
+    public @Nullable String advice() {
+        return wired == null || wired.isFreed() ? null : tip(wired, true);
     }
 
     private void enter() {

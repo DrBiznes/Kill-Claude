@@ -11,6 +11,8 @@ import com.killclaude.items.Tokens;
 import com.killclaude.layout.FinalBoss;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Wings;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.net.SayPayload;
 import com.killclaude.rooms.finale.FinalBosses;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -39,6 +41,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -113,6 +116,8 @@ public final class Run {
     private final Progress progress;
     @NotSaved("whoever set it does so again")
     private @Nullable NextFight nextFight;
+    @NotSaved("the director hears it again as soon as he is there")
+    private @Nullable Consumer<Says> hears;
     @NotSaved("writes the save")
     private final Saving saving;
     /** What lies on the ground and is somebody's. */
@@ -676,9 +681,34 @@ public final class Run {
         for (LiveSite site : sites.values()) site.someoneMoved();
     }
 
+    /** One of Claude's written lines. */
     public void say(Component text) {
-        Component line = Component.translatable("killclaude.claude.says", text).withStyle(ChatFormatting.WHITE);
-        party().forEach(p -> p.sendSystemMessage(line));
+        written(Says.written(text));
+    }
+
+    /** Help with what they are in the middle of. */
+    public void tip(Component text) {
+        written(Says.tip(text));
+    }
+
+    private void written(Says says) {
+        say(says);
+        if (hears != null) hears.accept(says);
+    }
+
+    /** Whoever wants to know of every written line, so as not to talk over it. */
+    public void hears(@Nullable Consumer<Says> listener) {
+        hears = listener;
+    }
+
+    /** To everybody: in the box by his face, and in the chat. */
+    public void say(Says says) {
+        SayPayload payload = SayPayload.of(says);
+        Component line = Says.chat(says.text(), says.copy());
+        party().forEach(p -> {
+            KcNetwork.sendToPlayer(p, payload);
+            p.sendSystemMessage(line);
+        });
     }
 
     public void title(ServerPlayer player, Component title, @Nullable Component sub) {

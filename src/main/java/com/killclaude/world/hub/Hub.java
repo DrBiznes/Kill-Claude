@@ -8,6 +8,7 @@ import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.layout.Layers;
 import com.killclaude.run.RunManager;
+import com.killclaude.run.Says;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
@@ -317,7 +318,7 @@ public final class Hub {
     }
 
     private static void say(ServerPlayer player, Component line) {
-        player.sendSystemMessage(Component.translatable("killclaude.claude.says", line));
+        player.sendSystemMessage(Says.chat(line, false));
     }
 
     private static void teach(ServerPlayer player, ClaudeEntity claude, StartingSet set) {
