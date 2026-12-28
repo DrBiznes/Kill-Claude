@@ -3,7 +3,7 @@ package com.killclaude.dev;
 import com.killclaude.layout.Layer;
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.content.fine_print.DogEars;
-import com.killclaude.rooms.content.fine_print.FinePrintStation;
+import com.killclaude.rooms.content.fine_print.FinePrint;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.rooms.level.Levels;
@@ -92,7 +92,7 @@ public final class LocalGameTests {
     @GameTest(template = "empty", batch = BATCH)
     public static void theDogEarsAreReady(GameTestHelper helper) {
         for (String id : DogEars.IDS) {
-            String who = FinePrintStation.WORLD + "." + id;
+            String who = FinePrint.ID + "." + id;
             helper.assertTrue(Language.getInstance().has(LocalLines.name(who)), who + " has no name");
             lines(helper, who, LocalLines.WORRIED, 3);
             lines(helper, who, LocalLines.GLAD, 2);

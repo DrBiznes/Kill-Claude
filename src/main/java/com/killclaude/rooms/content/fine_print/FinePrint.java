@@ -69,6 +69,7 @@ public final class FinePrint {
         Margins.build(site, s, land);
         PaperFinds.build(site, s, land);
         Woods.build(site, s, land);
+        DogEars.build(site, s, plot("footnote"), land::top);
 
         Plot entry = plot("entry");
         site.arrival("in", 0.5, entry.y() + 1, entry.z() + 0.5, 180);

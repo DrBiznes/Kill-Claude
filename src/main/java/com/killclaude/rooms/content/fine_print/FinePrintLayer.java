@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * Layer 3, The Fine Print (docs/layers/fine_print/README.md): The Paper Dragon and The Magic Lantern stand on the land, each with a way in of
- * its own. Iits own final boss is The Ghostwriter, and its third branch The Page Turner. Until they are built The Collector and Finders Keepers stand in,
+ * its own. Its own final boss is The Ghostwriter, and its third branch The Page Turner. Until they are built The Collector and Finders Keepers stand in,
  * and no run goes here by itself.
  */
 public final class FinePrintLayer {
