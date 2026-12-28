@@ -123,6 +123,10 @@ final class PumpRobot {
         PlaygroundSelfTest.holdForward = true;
         try {
             until("a run to the valve", 200, () -> me().getEyePosition().multiply(1, 0, 1).distanceTo(at.multiply(1, 0, 1)) < 3.6);
+        } catch (RunSelfTest.Failed stuck) {
+            Vec3 stands = me().position().subtract(Vec3.atLowerCornerOf(live.site.origin));
+            throw new RunSelfTest.Failed(stuck.getMessage() + " at " + valve + ": the robot is at " + stands + ", the raft at " + on(raft::height)
+                    + ", in water " + me().isInWater() + ", against a wall " + me().horizontalCollision);
         } finally {
             PlaygroundSelfTest.holdForward = false;
         }
