@@ -4,12 +4,16 @@ import com.killclaude.KillClaude;
 import com.killclaude.rooms.content.hub.HubTubes;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.world.hub.people.Lines;
+import com.killclaude.world.tube.MailmanEntity;
+import com.killclaude.world.tube.TubeMap;
 import com.killclaude.world.tube.TubeNet;
 import com.killclaude.world.tube.TubePath;
 import com.killclaude.world.tube.TubeModule;
 import com.killclaude.world.tube.TubeNets;
 import com.killclaude.world.tube.TubePlot;
 import com.killclaude.world.tube.TubeRideEntity;
+import com.killclaude.world.tube.TubeStation;
 import com.killclaude.world.tube.Tubes;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
@@ -66,6 +70,39 @@ public final class TubeGameTests {
         helper.succeed();
     }
 
+    /** On every station's map every other place can be meant, from inside the cabin and with room between their names. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void everyPlaceOnTheMapCanBeClicked(GameTestHelper helper) {
+        for (TubeNet net : nets()) {
+            TubeMap map = new TubeMap(net);
+            for (int here = 0; here < net.stops().size(); here++) {
+                TubeNet.Stop stop = net.stops().get(here);
+                Vec3 eye = stop.feet().add(0, 1.62, 0);
+                for (int to : net.addresses(here)) {
+                    String way = net.id() + " " + stop.id() + " to " + net.stops().get(to).id();
+                    Vec3 mark = map.stop(to), look = TubeStation.map(stop).add(stop.right().scale(mark.x)).add(0, mark.y, 0).subtract(eye).normalize();
+                    Vec3 at = TubeMap.meets(stop, eye, look);
+                    helper.assertTrue(at != null && at.distanceTo(mark) < 0.01 && map.aimedAt(at.x, at.y, here) == to, way + ": aimed at " + mark + ", met " + at);
+                    helper.assertTrue(TubeMap.meets(stop, eye, look.reverse()) == null, way + ": the map is clicked from behind");
+                    for (int other : net.addresses(to)) {
+                        Vec3 off = map.stop(other).subtract(mark);
+                        helper.assertTrue(Math.abs(off.x) > 0.7 || Math.abs(off.y) > 0.25, way + ": its name lies on the one of " + net.stops().get(other).id());
+                    }
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /** The mailman says something of his own in both versions of the hub, and introduces himself. */
+    @GameTest(template = "empty")
+    public static void theMailmanHasLines(GameTestHelper helper) {
+        for (boolean after : new boolean[] {false, true})
+            for (String event : new String[] {"greet", "chat", "leaving"}) helper.assertTrue(Lines.of(MailmanEntity.ID, after, event).size() > 1, "the mailman has too little to say for " + event);
+        helper.assertTrue(!Lines.first(MailmanEntity.ID).isEmpty(), "the mailman never introduces himself");
+        helper.succeed();
+    }
+
     /** Getting out early changes where you end, never where you are. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void gettingOutEarlyDoesNotJump(GameTestHelper helper) {
@@ -94,7 +131,7 @@ public final class TubeGameTests {
             for (int from = 0; from < net.stops().size(); from++) for (int to : net.addresses(from)) {
                 TubePath path = TubePath.ride(net, net.route(from, to));
                 for (double at = 0; at < path.length; at += 0.5) {
-                    // At its ends it is a pad and a board; in between it is a pipe.
+                    // At its ends it is a cabin; in between it is a pipe.
                     double r = Math.min(at, path.length - at) < 3 ? 0.4 : TubeNet.RADIUS;
                     for (double[] off : new double[][] {{r, 0, 0}, {-r, 0, 0}, {0, r, 0}, {0, -r, 0}, {0, 0, r}, {0, 0, -r}}) {
                         BlockPos p = BlockPos.containing(path.at(at).add(off[0], off[1], off[2]));

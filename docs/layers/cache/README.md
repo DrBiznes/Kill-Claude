@@ -138,6 +138,21 @@ It is dry. Whoever jumps down the shaft lands in the basin, unhurt. Its blue haz
 
 **Built** (`CacheIron`). You arrive through a round hatch as high as a house, with the chest in the middle of it. Copper lamps with globes along the paths, mains and risers with gauges along the cavern's wall, and a great drill in the rock in the north-west. Our own blocks do the work: hull plate, sea glass, brass panel, brass wave trim (ROOM_KIT §2e). Chains hang straight.
 
+### 5d. The torpedo tubes
+
+**Decided** (james, 2026-12-28): "the torpedo tubes do sound cool though". The way to get around that only this world has (ROOM_KIT §4f, §4l). Where they stand is Claude's call.
+
+**Built** (`CacheTubes`). Walk into the back of a tube, three pings, and you fly across the cavern sitting on a torpedo. Three of them make a round:
+
+| From | To | |
+|---|---|---|
+| (−22, 116), west of the round gate | The high shelf, (85, −84) | 4 seconds, past the chest's east side |
+| The high shelf, (94, −75) | Beside the iron whale, (−76, 38) | 5 seconds, over the lid of the chest and through the sun |
+| (−54, 32), near the whale | The east door, (90, 52) | 4 seconds, past the chest's front |
+
+- **Copper rings in the ground** show where each one lets you off. Everything can be walked to as well.
+- **Jumping off early is allowed,** so a good jump may reach the cargo pallet beside the shelf without Leap. That is fine: it is harder than Leap.
+
 ## 6. Things to push, tip and float
 
 Not built yet.

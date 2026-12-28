@@ -67,13 +67,12 @@ public final class Tokens {
         sync(player);
     }
 
-    /** What an enemy is worth: what its fight gave it to drop, or by its health if nobody planned it. */
+    /** What an enemy is worth: what its fight gave it to drop, or next to nothing if nobody planned it. */
     public static int worth(LivingEntity enemy) {
         int twice = enemy.getTags().contains(FightRules.DOUBLE) ? 2 : 1;
         if (enemy.getPersistentData().contains(COINS)) return enemy.getPersistentData().getInt(COINS) * twice;
-        int party = enemy.level() instanceof ServerLevel level ? paid(level).size() : 1;
         Run run = RunManager.current();
-        return Economy.worth(enemy.getMaxHealth(), party, run == null ? 1 : run.layer()) * twice;
+        return Economy.pay(Economy.STRAY_PAY, run == null ? 1 : run.layer()) * twice;
     }
 
     /** For an enemy that brings a second one the fight didn't plan: that one gets this part of its coins. */

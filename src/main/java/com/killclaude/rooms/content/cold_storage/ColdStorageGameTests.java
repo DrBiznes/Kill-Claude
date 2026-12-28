@@ -19,6 +19,49 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class ColdStorageGameTests {
     private ColdStorageGameTests() {}
 
+    /** Barrels let go at the top of the cooperage come down both ramps, turn round between them, and reach the counterweight. */
+    @GameTest(template = "empty", batch = "sable", timeoutTicks = 700)
+    public static void barrelsReachTheCounterweight(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos at = new BlockPos(420, 0, 300);
+        for (int x = 31; x <= 33; x++) for (int z = 15; z <= 19; z++) level.setChunkForced(x, z, true);
+        com.killclaude.rooms.level.Site hall = Lighthouse.cooperage();
+        for (int x = 80; x <= 98; x++) for (int y = 58; y <= 90; y++) for (int z = -40; z <= -5; z++) level.setBlock(at.offset(x, y, z), hall.volume.at(x, y, z), 2);
+        java.util.Map<java.util.UUID, Integer> kegs = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            helper.runAtTickTime(20 + i * 60, () -> {
+                java.util.UUID keg = com.killclaude.physics.toys.Toys.barrel(level, at.offset(91 + n % 3, 81, -10), net.minecraft.core.Direction.Axis.X, "test/kegs");
+                com.killclaude.physics.SableBridge.addVelocity(level, keg, new net.minecraft.world.phys.Vec3(0, 0, -4));
+                kegs.put(keg, 0);
+            });
+        }
+        for (int t = 21; t < 680; t++) {
+            int now = t;
+            helper.runAtTickTime(t, () -> kegs.forEach((keg, when) -> {
+                net.minecraft.world.phys.Vec3 is = com.killclaude.physics.SableBridge.position(level, keg);
+                if (is == null) return;
+                Lighthouse.Works.urge(level, new net.minecraft.world.phys.Vec3(at.getX(), at.getY(), at.getZ()), com.killclaude.physics.SableBridge.info(level, keg));
+                is = is.subtract(at.getX(), at.getY(), at.getZ());
+                if (when == 0 && is.y < 65 && is.z > -14) kegs.put(keg, now);
+                if (now % 40 == 0) com.killclaude.KillClaude.LOGGER.info("[slide] {}: keg {} {} {}", now, Math.round(is.x * 10) / 10.0, Math.round(is.y * 10) / 10.0, Math.round(is.z * 10) / 10.0);
+            }));
+        }
+        helper.runAtTickTime(690, () -> {
+            com.killclaude.physics.PhysicsRegistry.remove(level, "test/kegs");
+            for (int x = 31; x <= 33; x++) for (int z = 15; z <= 19; z++) level.setChunkForced(x, z, false);
+            com.killclaude.KillClaude.LOGGER.info("[slide] down at {}", kegs.values());
+            helper.assertTrue(kegs.values().stream().filter(when -> when > 0).count() >= 5, "only these came down: " + kegs.values());
+            helper.succeed();
+        });
+    }
+
+    /** The slide off the mountain can be ridden, with both jumps. */
+    @GameTest(template = "empty", batch = "sable", timeoutTicks = 1300)
+    public static void sledRidesTheMountain(GameTestHelper helper) {
+        com.killclaude.dev.SlideGameTests.ride(helper, Slide.CHUTE.moved(new net.minecraft.world.phys.Vec3(500, 0, 600)), "test/mountain", 1200);
+    }
+
     /** Every builder gets a plot that is flat, empty, and at the end of a way anyone can walk. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void coldStoragePlotsAreReady(GameTestHelper helper) {
@@ -76,10 +119,10 @@ public final class ColdStorageGameTests {
         helper.assertTrue(site.examBell != null && site.examFloor != null && site.examTrigger != null, "missing finale arena");
         helper.assertTrue(site.chestSpots.size() >= 25, "expected at least 25 chest spots, got " + site.chestSpots.size());
         helper.assertTrue(com.killclaude.layout.Layers.find("cold_storage") == ColdStorageLayer.LAYER, "ColdStorageLayer not registered");
-        helper.assertTrue(ColdStorageLayer.LAYER.branches().size() == 4, "expected 4 branches, got " + ColdStorageLayer.LAYER.branches().size());
+        helper.assertTrue(ColdStorageLayer.LAYER.branches().size() == 5, "expected 5 branches, got " + ColdStorageLayer.LAYER.branches().size());
         java.util.Map<String, String> dealt = ColdStorageLayer.LAYER.deal(site.slots, 4711L);
         helper.assertTrue(dealt.size() == 3, "expected 3 dealt branches, got " + dealt);
-        helper.assertTrue(LevelChecks.run(Levels.get("thaw").join()).isEmpty(), "thaw level checks failed");
+        helper.assertTrue(LevelChecks.run(Levels.sculpt("thaw", Thaw::build).join()).isEmpty(), "thaw level checks failed");
         helper.succeed();
     }
 }

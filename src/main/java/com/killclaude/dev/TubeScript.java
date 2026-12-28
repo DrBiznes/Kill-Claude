@@ -9,16 +9,19 @@ import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
 import com.killclaude.playground.Plot;
+import com.killclaude.world.tube.Mailman;
+import com.killclaude.world.tube.MailmanEntity;
+import com.killclaude.world.tube.TubeMap;
 import com.killclaude.world.tube.TubeModule;
 import com.killclaude.world.tube.TubeNet;
 import com.killclaude.world.tube.TubeNets;
 import com.killclaude.world.tube.TubeStation;
 import java.util.Map;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Rides the playground's mail tubes, for {@link PlaygroundSelfTest}. */
@@ -45,18 +48,38 @@ final class TubeScript {
         });
         then(5, player -> at(player, "sneaking gets you out at the next stop", 1));
 
-        // By hand: an address on the board, then onto the pad.
-        press(buttons, "tubes/station", 20);
-        then(20, player -> {
-            BlockPos sign = TubeStation.address(TubeNets.of(player.level()), 0, 1);
-            player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
-                    new BlockHitResult(sign.getCenter(), net.minecraft.core.Direction.NORTH, sign, false));
-        });
-        then(170, player -> {
+        // By hand: into the cabin, a look at the map from inside, a real click on it.
+        press(buttons, "tubes/station", 40);
+        then(40, player -> {
             Vec3 feet = TubeNets.of(player.level()).stops().get(0).feet();
             player.teleportTo(feet.x, feet.y, feet.z);
         });
-        then(5, player -> at(player, "an address picked on the board", 1));
+        aim(0, 1);
+        then(10, player -> check("nobody leaves without a click", !player.isPassenger(), player.blockPosition().toShortString()));
+        then(6, player -> PlaygroundSelfTest.walk = "k");
+        then(170, player -> PlaygroundSelfTest.walk = "");
+        then(5, player -> at(player, "a place clicked on the map", 1));
+
+        // The mailman, coming and going.
+        press(buttons, "tubes/mailman", 300);
+        then(60, player -> {
+            MailmanEntity body = Mailman.body(player.serverLevel());
+            check("the mailman comes when he is called", body != null && !body.isPassenger() && body.distanceTo(player) < 6, body == null ? "nobody" : body.blockPosition().toShortString());
+            if (body != null) player.lookAt(EntityAnchorArgument.Anchor.EYES, body.getEyePosition());
+        });
+        then(100, player -> {
+            if (Mailman.body(player.serverLevel()) instanceof MailmanEntity body) body.interact(player, InteractionHand.MAIN_HAND);
+        });
+    }
+
+    /** Turns to a station's mark on the map of another. */
+    private static void aim(int from, int to) {
+        then(40, player -> {
+            TubeNet net = TubeNets.of(player.level());
+            TubeNet.Stop stop = net.stops().get(from);
+            Vec3 mark = new TubeMap(net).stop(to);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, TubeStation.map(stop).add(stop.right().scale(mark.x)).add(0, mark.y, 0));
+        });
     }
 
     /** Every line of the hub, there and back, on the new land. */
@@ -71,6 +94,29 @@ final class TubeScript {
         view(80, x + 31, 116, 77, 18, -5, true);
         view(80, x + 14, 138, 68, -40, 25, true);
         view(80, x + 8, 146, -80, 185, 5, true);
+        then(5, player -> player.getInventory().clearContent());
+        // The gate's station from the road, and its map from inside the cabin with a place looked at.
+        then(100, player -> {
+            Vec3 at = TubeNets.of(player.level()).stops().get(1).at(-1.5, 9);
+            player.teleportTo(at.x, at.y + 1, at.z);
+            player.lookAt(EntityAnchorArgument.Anchor.EYES, TubeNets.of(player.level()).stops().get(1).feet().add(0, 2.5, 0));
+        });
+        for (int stop : new int[] {1, 0}) {
+            then(20, player -> {
+                Vec3 feet = TubeNets.of(player.level()).stops().get(stop).feet();
+                player.teleportTo(feet.x, feet.y, feet.z);
+            });
+            aim(stop, 4);
+            then(60, player -> {});
+        }
+        // The mailman at home, from his front and from the side with the bag.
+        for (double[] at : new double[][] {{-1.6, 4.6}, {0.6, 3.6}}) then(60, player -> {
+            TubeNet net = TubeNets.of(player.level());
+            TubeNet.Stop stop = net.stops().get(Math.max(0, Mailman.stop(player.serverLevel())));
+            Vec3 from = stop.at(at[0], at[1]);
+            player.teleportTo(from.x, from.y, from.z);
+            if (Mailman.body(player.serverLevel()) instanceof MailmanEntity body) player.lookAt(EntityAnchorArgument.Anchor.EYES, body.position().add(0, 1.2, 0));
+        });
         for (TubeNet.Line line : com.killclaude.rooms.content.hub.HubTubes.net(false).lines()) {
             for (int[] way : new int[][] {{line.from(), line.to()}, {line.to(), line.from()}}) {
                 then(200, player -> {
@@ -88,7 +134,8 @@ final class TubeScript {
     private static void at(ServerPlayer player, String what, int stop) {
         TubeNet net = TubeNets.of(player.level());
         double off = player.position().distanceTo(net.stops().get(stop).out());
-        int rides = player.serverLevel().getEntities(TubeModule.RIDE.get(), e -> true).size();
+        // The mailman may be on his round.
+        int rides = player.serverLevel().getEntities(TubeModule.RIDE.get(), e -> !(e.getFirstPassenger() instanceof MailmanEntity)).size();
         check(what, !player.isPassenger() && off < 2.5 && rides == 0, "at " + player.blockPosition().toShortString() + ", " + off + " from the stop, " + rides + " carriers left");
     }
 }

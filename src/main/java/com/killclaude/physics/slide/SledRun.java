@@ -30,17 +30,17 @@ public final class SledRun {
     private static final TicketType<ChunkPos> UNDER_WAY = TicketType.create("kc_free_sled", Comparator.comparingLong(ChunkPos::toLong), 40);
     /** So far under the ice counts as fallen, and so far aside of it. */
     private static final double FALLEN = 7, ASIDE = 9;
-    private static final int LEFT_LYING = 200, NO_WAY_ON = 80;
+    private static final int LEFT_LYING = 200, NO_WAY_ON = 80, BACK_AFTER = 40;
 
     private static final List<SledRun> ALL = new ArrayList<>();
 
     /** One sled on its way. */
     private static final class Rider {
-        final FreeSled sled;
+        FreeSled sled;
         final double home, side;
         double along, safe, mark;
         /** Ticks since it left the top, or -1; and since anybody sat on it; and since it got anywhere. */
-        int time = -1, left, stuck;
+        int time = -1, left, stuck, gone;
         boolean finished;
 
         Rider(FreeSled sled, double home, double side) {
@@ -80,13 +80,33 @@ public final class SledRun {
         SledRun run = new SledRun(level, chute, owner, loose);
         for (int i = 0; i < count; i++) {
             double home = 5 + 6.5 * (i / 2), side = count == 1 ? 0 : i % 2 == 0 ? -1.9 : 1.9;
-            // Built in the air over its place, and set down.
-            FreeSled made = FreeSled.launch(level, BlockPos.containing(run.at(home, side).add(0, 6 + i * 3, 0)), run.at(home, side), chute.yaw(home), owner);
+            FreeSled made = run.launch(home, side, i);
             if (made != null) run.riders.add(new Rider(made, home, side));
         }
         run.stand();
         ALL.add(run);
         return run;
+    }
+
+    /** Built in the air over its place, and set down. */
+    private @Nullable FreeSled launch(double home, double side, int nth) {
+        return FreeSled.launch(level, BlockPos.containing(at(home, side).add(0, 6 + nth * 3, 0)), at(home, side), chute.yaw(home), owner);
+    }
+
+    /** One that went with its chunk, and didn't come back with it, is built again as soon as somebody is at the top. */
+    private void missing(Rider r) {
+        Vec3 home = at(r.home, r.side);
+        boolean near = level.isPositionEntityTicking(BlockPos.containing(home)) && level.players().stream().anyMatch(p -> p.position().distanceTo(home) < 60);
+        r.gone = near ? r.gone + 1 : 0;
+        if (r.gone < BACK_AFTER) return;
+        r.gone = 0;
+        FreeSled made = launch(r.home, r.side, riders.indexOf(r));
+        if (made == null) return;
+        r.sled = made;
+        r.along = r.safe = r.home;
+        r.time = -1;
+        r.left = r.stuck = 0;
+        r.finished = false;
     }
 
     public static void close(ServerLevel level, String owner) {
@@ -109,8 +129,13 @@ public final class SledRun {
         return this;
     }
 
+    /** Whoever is on the way down. */
+    public List<ServerPlayer> underWay() {
+        return riders.stream().filter(r -> r.time >= 0 && !r.finished).flatMap(r -> r.sled.riders().stream()).toList();
+    }
+
     public List<FreeSled> sleds() {
-        return riders.stream().map(r -> r.sled).toList();
+        return riders.stream().map(r -> r.sled).filter(sled -> SableBridge.exists(level, sled.id)).toList();
     }
 
     /** How far down the chute a sled is. */
@@ -147,8 +172,10 @@ public final class SledRun {
     }
 
     private void tick() {
-        riders.removeIf(r -> !SableBridge.exists(level, r.sled.id));
-        for (Rider r : riders) follow(r);
+        for (Rider r : riders) {
+            if (SableBridge.exists(level, r.sled.id)) follow(r);
+            else missing(r);
+        }
     }
 
     private void follow(Rider r) {
@@ -205,12 +232,34 @@ public final class SledRun {
     }
 
     private void back(Rider r) {
+        if (!SableBridge.exists(level, r.sled.id)) return;
         r.sled.set(level, at(r.home, r.side), chute.yaw(r.home));
         r.along = r.safe = r.home;
         r.time = -1;
         r.left = r.stuck = 0;
         r.finished = false;
         if (riders.stream().allMatch(other -> other.time < 0)) stand();
+    }
+
+    /**
+     * Brings an empty sled to somebody who has lost theirs.
+     *
+     * @return where to put them so that they sit down on it, or null if every sled is taken
+     */
+    public @Nullable Vec3 fetch(double along) {
+        for (Rider r : riders) {
+            if (!SableBridge.exists(level, r.sled.id) || !r.sled.riders().isEmpty()) continue;
+            double s = Math.clamp(along, r.home, chute.length() - 20);
+            while (s > r.home && (chute.kind(s) == Chute.Kind.GAP || gapNear(s))) s -= 4;
+            r.sled.set(level, at(s, 0), chute.yaw(s));
+            r.along = r.safe = s;
+            r.time = Math.max(0, r.time);
+            r.left = r.stuck = 0;
+            r.finished = false;
+            puff(chute.at(s));
+            return at(s, 0).add(0, 1.2, 0);
+        }
+        return null;
     }
 
     /** Every sled to the top, whoever sits on it with it. */

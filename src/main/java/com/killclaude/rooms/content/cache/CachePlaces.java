@@ -44,7 +44,7 @@ final class CachePlaces {
             new ChestSpot("shrine_south", 52, 112, Direction.NORTH, Site.Reach.PLAIN),
             new ChestSpot("shrine_east", 64, 96, Direction.WEST, Site.Reach.PLAIN),
             new ChestSpot("galley_west", -46, 108, Direction.EAST, Site.Reach.PLAIN),
-            new ChestSpot("galley_south", -24, 118, Direction.NORTH, Site.Reach.PLAIN),
+            new ChestSpot("galley_south", -36, 116, Direction.NORTH, Site.Reach.PLAIN),
             new ChestSpot("causeway_west", -12, 76, Direction.EAST, Site.Reach.PLAIN),
             new ChestSpot("causeway_east", 28, 82, Direction.WEST, Site.Reach.PLAIN),
             new ChestSpot("shop_south", 78, 78, Direction.NORTH, Site.Reach.PLAIN),
@@ -94,6 +94,7 @@ final class CachePlaces {
         out.addAll(CacheFinds.KEPT);
         out.addAll(CacheWorks.KEPT);
         out.addAll(CacheWhale.KEPT);
+        out.addAll(CacheTubes.KEPT);
         return List.copyOf(out);
     }
 
