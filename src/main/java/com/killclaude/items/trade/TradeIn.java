@@ -49,7 +49,7 @@ public final class TradeIn {
 
     /** What a machine may show: passives the run can give. No accessories, which no build stands on, no moves, which are the big chest's, and no Swap Space, which works once. */
     public static List<Passive> pool(Tier tier) {
-        return Arrays.stream(Passive.values()).filter(p -> p.tier == tier && !p.accessory && p.move() == null && p != Passive.SWAP_SPACE && ItemPool.allows(p.id)).toList();
+        return Arrays.stream(Passive.values()).filter(p -> p.tier == tier && !p.accessory && p.move() == null && p != Passive.SWAP_SPACE && !p.shopOnly() && ItemPool.allows(p.id)).toList();
     }
 
     /** Something for a machine to show. */
@@ -64,7 +64,7 @@ public final class TradeIn {
 
     /** What this player could give for {@code shown}, what they would miss least first: the fewest copies, and moves last. Never Swap Space, whose row would close. */
     public static List<Passive> candidates(ServerPlayer player, Passive shown) {
-        return Arrays.stream(Passive.values()).filter(p -> p != shown && p != Passive.SWAP_SPACE && p.tier == shown.tier && count(player, p) > 0)
+        return Arrays.stream(Passive.values()).filter(p -> p != shown && p != Passive.SWAP_SPACE && !p.shopOnly() && p.tier == shown.tier && count(player, p) > 0)
                 .sorted(Comparator.comparing((Passive p) -> p.move() != null).thenComparing(p -> count(player, p))).toList();
     }
 

@@ -88,6 +88,7 @@ inventory become a container.
 | Bounce Buffer | Uncommon | Wall Kick: jump at a wall in the air. After a kick +15% damage for 3 s |
 | Skip Connection | Uncommon | Leap: jump while sprinting |
 | Retry | Common | 15% chance a shot uses no ammo |
+| Pretraining, Overfitting, Frozen Weights, Token Limit | Rare | Only in the locals' shops: `items/Specials`, numbers in [../LOCALS.md](../LOCALS.md) §4 |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits |
 | Tail Call | Rare | Jump as you land and you keep your speed; double jumps push harder. COMBAT §2.5. Runs on the client: `MovesPayload` carries the count |
 | Attention Head | Rare | An orb over your right shoulder shoots the enemy you look at, twice a second, within 24 blocks. 3 damage, rising to 8 over six shots at the same enemy. Looking away for up to a second keeps it |

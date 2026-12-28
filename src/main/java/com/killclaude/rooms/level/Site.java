@@ -12,6 +12,8 @@ import com.killclaude.rooms.lift.Lift;
 import com.killclaude.rooms.lift.LiftPath;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Volume;
+import com.killclaude.world.locals.Act;
+import com.killclaude.world.locals.Folk;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -138,16 +140,28 @@ public final class Site {
     /**
      * One thing for sale: what kind of thing is the level's choice, which one is up to the seed.
      *
-     * @param meal food that is always the same and can be bought again and again, or null
+     * @param meal  food that is always the same and can be bought again and again, or null
+     * @param shelf its place in the locals' shop, or null for everything that is not theirs
      */
-    public record Goods(String id, BlockPos pos, LootRolls.Kind kind, @Nullable Meal meal) {}
+    public record Goods(String id, BlockPos pos, LootRolls.Kind kind, @Nullable Meal meal, LocalShop.@Nullable Shelf shelf) {}
+
+    /**
+     * Somebody who lives here (docs/LOCALS.md).
+     *
+     * @param id     unique in the level; their lines go by it
+     * @param paint  from 1 to {@code Folk.PAINTS}
+     * @param to     the far end of their walk, for {@code Act.WALK}
+     * @param keeper whether they mind the locals' shop
+     */
+    public record Local(String id, Folk folk, int paint, BlockPos pos, float yaw, Act act, @Nullable BlockPos to, boolean keeper) {}
 
     /** What a counter sells, and so who stands behind it. */
     public enum Trade {
         SHOP, FOOD;
 
-        public static Trade of(Goods goods) {
-            return goods.meal() == null ? SHOP : FOOD;
+        /** Null for what the locals sell: one of them stands there, and no shopkeeper. */
+        public static @Nullable Trade of(Goods goods) {
+            return goods.shelf() != null ? null : goods.meal() == null ? SHOP : FOOD;
         }
     }
 
@@ -327,6 +341,9 @@ public final class Site {
     public final List<Supply> supplies = new ArrayList<>();
     public final List<Goods> goods = new ArrayList<>();
     public final List<Clerk> clerks = new ArrayList<>();
+    public final List<Local> locals = new ArrayList<>();
+    /** The one that the locals run, or null. */
+    public @Nullable LocalShop localShop;
     public final List<Portal> portals = new ArrayList<>();
     public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
     public final List<Interact> interacts = new ArrayList<>();
@@ -545,13 +562,43 @@ public final class Site {
     }
 
     public Site goods(String id, int x, int y, int z, LootRolls.Kind kind) {
-        goods.add(new Goods(id, new BlockPos(x, y, z), kind, null));
+        goods.add(new Goods(id, new BlockPos(x, y, z), kind, null, null));
         return this;
     }
 
     public Site meal(String id, int x, int y, int z, Meal meal) {
-        goods.add(new Goods(id, new BlockPos(x, y, z), LootRolls.Kind.FOOD, meal));
+        goods.add(new Goods(id, new BlockPos(x, y, z), LootRolls.Kind.FOOD, meal, null));
         return this;
+    }
+
+    /** One shelf of the locals' shop. {@code LocalStall.build} places all three. */
+    public Site localGoods(LocalShop shop, LocalShop.Shelf shelf, int x, int y, int z) {
+        localShop = shop;
+        goods.add(new Goods("local_" + shelf.name().toLowerCase(java.util.Locale.ROOT), new BlockPos(x, y, z), LootRolls.Kind.ITEM, null, shelf));
+        return this;
+    }
+
+    /**
+     * One of the locals, on whatever ground there is near {@code y}. Small plants make room. Call it when everything else is built.
+     *
+     * @param yaw where they look: 0 is south, 90 west, 180 north
+     */
+    public Site local(String id, Folk folk, int paint, int x, int y, int z, float yaw, Act act) {
+        locals.add(new Local(id, folk, paint, footing(x, y, z), yaw, act, null, false));
+        return this;
+    }
+
+    /** One who walks to and fro. There has to be an easy way between the two. */
+    public Site localWalks(String id, Folk folk, int paint, int x, int y, int z, int toX, int toY, int toZ) {
+        locals.add(new Local(id, folk, paint, footing(x, y, z), 0, Act.WALK, footing(toX, toY, toZ), false));
+        return this;
+    }
+
+    private BlockPos footing(int x, int y, int z) {
+        int ground = sculpt.top(x, z, y + 4, y - 5);
+        if (ground == Integer.MIN_VALUE) throw new IllegalArgumentException(id + " has no ground for somebody at " + x + ", " + y + ", " + z);
+        for (int up = 1; up <= 2; up++) if (!volume.isAir(x, ground + up, z)) sculpt.set(x, ground + up, z, Sculpt.AIR);
+        return new BlockPos(x, ground + 1, z);
     }
 
     /** Every shop and every food stand has one; the game test {@code everyShopIsStaffed} asks for him. */

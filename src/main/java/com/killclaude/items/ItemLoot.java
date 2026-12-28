@@ -19,6 +19,7 @@ final class ItemLoot {
 
     static void register() {
         for (Passive passive : Passive.values()) {
+            if (passive.shopOnly()) continue;
             tiered(passive.id, passive.accessory ? Kind.ACCESSORY : Kind.ITEM, passive.tier, 1,
                     () -> ItemModule.item(passive), passive::useful, passive.tags);
         }

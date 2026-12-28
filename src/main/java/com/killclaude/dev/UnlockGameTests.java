@@ -14,12 +14,15 @@ import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.meta.unlock.Unlocked;
 import com.killclaude.meta.unlock.Unlocks;
 import com.killclaude.rooms.content.hub.HubStorage;
+import com.killclaude.rooms.level.LocalShop;
 import com.killclaude.run.save.SavePart;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
@@ -113,7 +116,9 @@ public final class UnlockGameTests {
                 check(helper, !locked.contains(entry.id()), "a weapon chest gave " + entry.id());
                 seen.add(entry.id());
             }
-            for (Shown shown : Catalogue.all()) check(helper, locked.contains(shown.id()) != seen.contains(shown.id()), shown.id() + (seen.contains(shown.id()) ? " came" : " never came"));
+            // What only the locals sell comes from no chest.
+            Set<String> theirs = Arrays.stream(LocalShop.values()).map(shop -> shop.special.id).collect(Collectors.toSet());
+            for (Shown shown : Catalogue.all()) check(helper, (locked.contains(shown.id()) || theirs.contains(shown.id())) != seen.contains(shown.id()), shown.id() + (seen.contains(shown.id()) ? " came" : " never came"));
         } finally {
             ItemPool.end();
         }

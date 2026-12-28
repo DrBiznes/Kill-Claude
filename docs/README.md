@@ -21,6 +21,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The boss of each branch, the final bosses of a layer | [BOSSES.md](BOSSES.md) |
 | Every spell: numbers, and how effects are drawn | [MAGIC.md](MAGIC.md) |
 | The shopkeepers: looks, behaviour, lines, and what is settled about a shop beforehand | [SHOPKEEPERS.md](SHOPKEEPERS.md) |
+| The locals of each layer, what they say, and the shop they run | [LOCALS.md](LOCALS.md) |
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
 | The chests: kinds, models, opening | [CHESTS.md](CHESTS.md) |

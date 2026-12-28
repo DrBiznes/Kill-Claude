@@ -52,6 +52,7 @@ public final class KillClaude {
         com.killclaude.sound.SoundModule.init(modBus);
         com.killclaude.credits.Credits.init(modBus);
         com.killclaude.world.shop.Shopkeepers.init(modBus);
+        com.killclaude.world.locals.Locals.init(modBus);
         com.killclaude.subagent.SubagentModule.init(modBus);
         com.killclaude.lobby.Lobby.init();
         com.killclaude.rooms.RoomsModule.init(modBus);
