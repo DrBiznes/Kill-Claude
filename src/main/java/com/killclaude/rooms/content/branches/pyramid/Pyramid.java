@@ -8,6 +8,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.SphinxEntity;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -94,15 +95,16 @@ public final class Pyramid {
 
     private static final Look STONE = new Look() {
         {
+            trim = BuildingBlocks.SANDBOX;
             base = under = pier = Mix.of(Blocks.CUT_SANDSTONE);
             body = fill = rock = Mix.of(Blocks.SMOOTH_SANDSTONE);
             course = frieze = Mix.of(Blocks.CHISELED_SANDSTONE);
-            floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 4) == 0 || Math.floorMod(z, 4) == 0 ? Blocks.CUT_SANDSTONE : Blocks.SMOOTH_SANDSTONE).defaultBlockState();
+            floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 4) == 0 || Math.floorMod(z, 4) == 0 ? Blocks.CUT_SANDSTONE : BuildingBlocks.PANEL_SAND.get()).defaultBlockState();
             border = Mix.of(Blocks.CUT_SANDSTONE);
             dark = rim = Mix.of(Blocks.STRIPPED_ACACIA_WOOD);
             ceiling = roof = Mix.of(Blocks.SMOOTH_SANDSTONE);
             deck = Mix.of(Blocks.CUT_SANDSTONE);
-            deckRim = Mix.of(Blocks.STRIPPED_ACACIA_WOOD);
+            deckRim = Mix.of(BuildingBlocks.HAZARD_STRIPE.get());
             light = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
             beam = shaft = jamb = Blocks.STRIPPED_ACACIA_WOOD.defaultBlockState();
             foot = head = frame = stand = Blocks.CHISELED_SANDSTONE.defaultBlockState();
@@ -187,8 +189,8 @@ public final class Pyramid {
             int along = ex ? z - z0 : x - x0;
             for (int h = 0; h < high; h++) {
                 Block block = h == 0 ? Blocks.CUT_SANDSTONE : h == high - 1 ? along % 3 == 0 ? Blocks.YELLOW_TERRACOTTA : Blocks.BLUE_TERRACOTTA
-                        : h == high - 2 && along % 5 == 2 ? Blocks.OCHRE_FROGLIGHT : h == 2 && high > 5 ? Blocks.CHISELED_SANDSTONE : Blocks.SMOOTH_SANDSTONE;
-                s.set(x, feet + h, z, block);
+                        : h == high - 2 && along % 5 == 2 ? Blocks.OCHRE_FROGLIGHT : Blocks.SMOOTH_SANDSTONE;
+                s.set(x, feet + h, z, h == 2 && high > 5 ? BuildingBlocks.SANDBOX.along(ex ? Direction.Axis.Z : Direction.Axis.X) : block.defaultBlockState());
             }
         }
         // A painted night with stars that shine.

@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.sandbox;
 
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.style.Look;
@@ -61,8 +62,9 @@ class SandboxLook extends Look {
     };
 
     private SandboxLook() {
+        trim = BuildingBlocks.SANDBOX;
         base = under = pier = Mix.of(Blocks.TERRACOTTA);
-        body = Mix.of(Blocks.SMOOTH_SANDSTONE);
+        body = Mix.of(BuildingBlocks.PANEL_SAND.get());
         course = Mix.of(Blocks.CUT_SANDSTONE);
         frieze = Mix.of(Blocks.CUT_SANDSTONE);
         rock = (x, y, z, seed, depth) -> (switch (Math.floorMod((int) Math.floor(y / 3.0 + Noise.at(seed + 5, x / 13.0, 0, z / 13.0) * 2.8), 5)) {
@@ -71,7 +73,7 @@ class SandboxLook extends Look {
             case 3 -> Blocks.TERRACOTTA;
             default -> Blocks.SANDSTONE;
         }).defaultBlockState();
-        floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 6) == 0 || Math.floorMod(z, 6) == 0 ? Blocks.CUT_SANDSTONE : Blocks.SMOOTH_SANDSTONE).defaultBlockState();
+        floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 6) == 0 || Math.floorMod(z, 6) == 0 ? Blocks.CUT_SANDSTONE : BuildingBlocks.PANEL_SAND.get()).defaultBlockState();
         border = dark = Mix.of(Blocks.TERRACOTTA);
         rim = Mix.of(Blocks.WHITE_CONCRETE);
         fill = Mix.of(Blocks.SANDSTONE);
@@ -79,7 +81,7 @@ class SandboxLook extends Look {
         roof = Mix.of(Blocks.TERRACOTTA);
         cover = Mix.of(Blocks.TERRACOTTA);
         deck = Onb.DECK;
-        deckRim = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
+        deckRim = Mix.of(BuildingBlocks.HAZARD_STRIPE.get());
         light = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
         beam = shaft = jamb = Blocks.STRIPPED_ACACIA_WOOD.defaultBlockState();
         foot = head = frame = Blocks.CHISELED_SANDSTONE.defaultBlockState();

@@ -7,6 +7,7 @@ import static com.killclaude.rooms.level.Site.turret;
 
 import com.killclaude.enemy.Asks;
 import com.killclaude.enemy.Tag;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
@@ -98,9 +99,9 @@ final class Hourglass {
         s.fill(Sdf.cylinder(cx, cz, 23.4, GALLERY - 1, GALLERY + 2), turned);
         s.fill(Sdf.cylinder(cx, cz, 22.4, GALLERY + 3, GALLERY + 4), turned);
         s.fill(Sdf.cylinder(cx, cz, 23.4, GALLERY + 5, LOW - 1), turned);
-        band(23.5, GALLERY + 4, Blocks.GOLD_BLOCK, 22.3);
+        band(23.5, GALLERY + 4, BuildingBlocks.PANEL_BRASS.get(), 22.3);
         s.fill(Sdf.cylinder(cx, cz, 23.4, CEILING, CEILING + 3), turned);
-        band(23.5, CEILING + 1, Blocks.GOLD_BLOCK, 22.3);
+        band(23.5, CEILING + 1, BuildingBlocks.PANEL_BRASS.get(), 22.3);
         s.fill(Sdf.lathe(cx, cz, 9, CEILING + 4, CEILING + 7, y -> y < CEILING + 5 ? 8.5 : y < CEILING + 6 ? 5 : 2.5), Mix.of(Blocks.DARK_OAK_PLANKS));
         for (int k = 0; k < 4; k++) {
             double a = Math.PI / 4 + k * Math.PI / 2;
@@ -109,7 +110,7 @@ final class Hourglass {
                 return t < 1 || t > 8 ? 1.75 : t == 4 || t == 5 ? 1.2 : 1.5;
             };
             s.fill(Sdf.lathe(cx + Math.cos(a) * 22, cz + Math.sin(a) * 22, 2, LOW, CEILING - 1, turn), (bx, y, bz, seed, depth) ->
-                    (Math.floorMod(y - LOW, 10) == 0 ? Blocks.GOLD_BLOCK : Blocks.STRIPPED_DARK_OAK_WOOD).defaultBlockState());
+                    (Math.floorMod(y - LOW, 10) == 0 ? BuildingBlocks.PANEL_BRASS.get() : Blocks.STRIPPED_DARK_OAK_WOOD).defaultBlockState());
         }
         // Glass all round, with hoops of pale wood where it bends, and nothing inside.
         for (int y = LOW; y < CEILING; y++) {
@@ -120,12 +121,12 @@ final class Hourglass {
                     double d = Math.hypot(px - x, pz - z);
                     if (d > out) continue;
                     if (d <= r) s.set(px, y, pz, Sculpt.AIR);
-                    else s.set(px, y, pz, y == LOW || y == CEILING - 1 ? Blocks.GOLD_BLOCK : Blocks.GLASS);
+                    else s.set(px, y, pz, y == LOW || y == CEILING - 1 ? BuildingBlocks.PANEL_BRASS.get() : BuildingBlocks.CLEAR_GLASS.get());
                 }
             }
         }
         // The waist: brass, and full of sand that never moves.
-        s.fill(Sdf.cylinder(cx, cz, 4.4, NECK - 3, NECK - 1).cut(Sdf.cylinder(cx, cz, 2.6, NECK - 3, NECK - 1)), Mix.of(Blocks.GOLD_BLOCK));
+        s.fill(Sdf.cylinder(cx, cz, 4.4, NECK - 3, NECK - 1).cut(Sdf.cylinder(cx, cz, 2.6, NECK - 3, NECK - 1)), Mix.of(BuildingBlocks.PANEL_BRASS.get()));
         for (int y = NECK - 4; y < TOP; y++) disc(inside(y), y);
     }
 

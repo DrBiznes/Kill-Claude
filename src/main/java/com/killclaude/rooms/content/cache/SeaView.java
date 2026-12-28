@@ -33,13 +33,18 @@ public final class SeaView {
      * @param light of the water: 5 leaves a dark room dark, 12 lights up what is near
      */
     public static void window(Sculpt s, int x, int y, int z, Direction out, int half, int tall, int deep, int light) {
+        window(s, x, y, z, out, half, tall, deep, light, false);
+    }
+
+    /** @param flush with the wall: its frame is a ledge to stand on otherwise, and beside a drop that is a way round it */
+    public static void window(Sculpt s, int x, int y, int z, Direction out, int half, int tall, int deep, int light, boolean flush) {
         Direction right = out.getClockWise();
         for (int d = 0; d <= deep + 2; d++) for (int w = -half - BEYOND - 1; w <= half + BEYOND + 1; w++) for (int h = -tall - 3; h <= tall + 3; h++) {
             int px = x + out.getStepX() * d + right.getStepX() * w, pz = z + out.getStepZ() * d + right.getStepZ() * w, py = y + h;
             double far = Math.hypot(w / (half + 0.45), h / (tall + 0.45)), ring = Math.hypot(w / (half + 1.45), h / (tall + 1.45));
             if (d == 0) {
                 // What stands in front of the wall already, a post or a bell, is not ours.
-                if (far <= 1) s.set(px, py, pz, Sculpt.AIR);
+                if (far <= 1) s.set(px, py, pz, flush ? BuildingBlocks.SEA_GLASS.get().defaultBlockState() : Sculpt.AIR);
                 else if (ring <= 1) s.set(px, py, pz, BuildingBlocks.PANEL_BRASS.get());
             } else if (d == 1) {
                 if (far <= 1) s.set(px, py, pz, BuildingBlocks.SEA_GLASS.get());

@@ -165,9 +165,9 @@ public final class Sonar {
     }
 
     /** The sea on both sides. It glows no more than it must, or the ring would not be the light. */
-    private static void seaBeside(Sculpt s, int z, int half) {
-        SeaView.window(s, -13, 4, z, Direction.WEST, half, 2, 6, 4);
-        SeaView.window(s, 13, 4, z, Direction.EAST, half, 2, 6, 4);
+    private static void seaBeside(Sculpt s, int z, int half, boolean flush) {
+        SeaView.window(s, -13, 4, z, Direction.WEST, half, 2, 6, 4, flush);
+        SeaView.window(s, 13, 4, z, Direction.EAST, half, 2, 6, 4, flush);
     }
 
     /** The door's ear is the narrow end of a horn. */
@@ -185,8 +185,8 @@ public final class Sonar {
     /** The door listens. The first bell doesn't reach it, the last one does and hangs out of everybody's reach, and the one between them is wrapped up. */
     private static void firstBell(Site site, Sculpt s) {
         hull(s, 18, 46);
-        seaBeside(s, 24, 3);
-        seaBeside(s, 40, 3);
+        seaBeside(s, 24, 3, false);
+        seaBeside(s, 40, 3, false);
         // Two shelves to walk round.
         shelf(s, -11, 3, 28);
         shelf(s, -3, 11, 37);
@@ -219,7 +219,7 @@ public final class Sonar {
 
     private static void bridge(Site site, Sculpt s) {
         hull(s, 54, 82);
-        seaBeside(s, 68, 7);
+        seaBeside(s, 68, 7, true);
         SonarBridge.build(site, s, new SonarWave(site, "bridge", box(-12, 1, 54, 13, 11, 83), BRIDGE_SPEED, 20));
     }
 

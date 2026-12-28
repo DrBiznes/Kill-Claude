@@ -8,6 +8,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.PrompterEntity;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -52,6 +53,7 @@ public final class Playhouse {
 
     private static final Look HOUSE_LOOK = new Look() {
         {
+            trim = BuildingBlocks.TERRACES;
             base = Mix.of(Blocks.MUD_BRICKS);
             body = Mix.of(Blocks.WHITE_TERRACOTTA);
             course = frieze = Mix.of(Blocks.DARK_OAK_PLANKS);
@@ -65,7 +67,7 @@ public final class Playhouse {
             rock = Mix.of(Blocks.STONE_BRICKS);
             rim = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
             deck = Mix.of(Blocks.OAK_PLANKS);
-            deckRim = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
+            deckRim = Mix.of(BuildingBlocks.HAZARD_STRIPE.get());
             light = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
             beam = shaft = jamb = Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState();
             foot = head = frame = stand = Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState();
@@ -126,7 +128,7 @@ public final class Playhouse {
         s.paint(round(HOUSE + 1, F, EAVES).cut(round(HOUSE, F, EAVES)), (bx, y, bz, seed, depth) -> {
             double post = (Math.atan2(bz - Z, bx - X) / (Math.PI * 2) + 1) * 24, t = Math.abs(post - Math.round(post));
             int h = y - F;
-            return t < 0.09 ? h == 9 ? s.look.light : BEAM : h == 14 || h == 7 ? GOLD : h > 7 ? CURTAIN : Blocks.SPRUCE_PLANKS.defaultBlockState();
+            return t < 0.09 ? h == 9 ? s.look.light : BEAM : h == 14 || h == 7 ? BuildingBlocks.TERRACES.along(Math.abs(bx - X) > Math.abs(bz - Z) ? Direction.Axis.Z : Direction.Axis.X) : h > 7 ? CURTAIN : Blocks.SPRUCE_PLANKS.defaultBlockState();
         });
         s.fill(Sdf.lathe(CX, CZ, 31, EAVES, EAVES + 16, y -> 30.4 - (y - EAVES) / 0.72), (bx, y, bz, seed, depth) -> {
             double r = Math.hypot(bx - X, bz - Z), edge = 30.4 - (y - EAVES) / 0.72;

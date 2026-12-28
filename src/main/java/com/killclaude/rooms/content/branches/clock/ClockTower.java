@@ -8,6 +8,7 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.GrandfatherEntity;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -48,9 +49,10 @@ public final class ClockTower {
 
     private static final Look WORKS = new Look() {
         {
+            trim = BuildingBlocks.TERRACES;
             base = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
             body = Mix.of(Blocks.BRICKS);
-            course = frieze = Mix.of(Blocks.WAXED_CUT_COPPER);
+            course = frieze = Mix.of(BuildingBlocks.PANEL_BRASS.get());
             floor = Mix.of(Blocks.SMOOTH_QUARTZ);
             border = Mix.of(Blocks.DARK_OAK_PLANKS);
             dark = Mix.of(Blocks.DARK_OAK_PLANKS);
@@ -59,12 +61,12 @@ public final class ClockTower {
             cover = Mix.of(Blocks.BARREL);
             pier = under = fill = Mix.of(Blocks.BRICKS);
             rock = Mix.of(Blocks.STONE_BRICKS);
-            rim = Mix.of(Blocks.WAXED_CUT_COPPER);
+            rim = Mix.of(BuildingBlocks.PANEL_BRASS.get());
             deck = Mix.of(Blocks.DARK_OAK_PLANKS);
-            deckRim = Mix.of(Blocks.WAXED_CUT_COPPER);
+            deckRim = Mix.of(BuildingBlocks.HAZARD_STRIPE.get());
             light = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
             beam = shaft = jamb = Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState();
-            foot = head = frame = stand = Blocks.WAXED_CUT_COPPER.defaultBlockState();
+            foot = head = frame = stand = BuildingBlocks.PANEL_BRASS.get().defaultBlockState();
             step = stair = Blocks.BRICK_STAIRS;
             slab = Blocks.BRICK_SLAB;
         }
@@ -166,14 +168,14 @@ public final class ClockTower {
         double cx = x + 0.5, cz = z + 0.5;
         s.carve(Sdf.cylinder(cx, cz, ROOM, feet, feet + high - 1));
         // Every floor has walls of its own, so that you know how far up you are.
-        Block[] wall = {Blocks.BRICKS, Blocks.WAXED_CUT_COPPER, Blocks.CALCITE, Blocks.DARK_OAK_PLANKS, Blocks.SMOOTH_QUARTZ}, trim = {Blocks.STONE_BRICKS, Blocks.WAXED_COPPER_BLOCK, Blocks.CUT_SANDSTONE, Blocks.STRIPPED_DARK_OAK_WOOD, Blocks.WAXED_CUT_COPPER};
-        s.paint(Sdf.cylinder(cx, cz, INNER, feet, feet + high - 1).cut(Sdf.cylinder(cx, cz, ROOM, feet, feet + high - 1)), (bx, y, bz, seed, depth) -> (y - feet < 2 || y == feet + high - 1 ? trim : wall)[storey].defaultBlockState());
+        Block[] wall = {Blocks.BRICKS, BuildingBlocks.PANEL_VERDIGRIS.get(), BuildingBlocks.PANEL_SAND.get(), Blocks.DARK_OAK_PLANKS, BuildingBlocks.PANEL_LIGHT.get()}, trim = {Blocks.STONE_BRICKS, BuildingBlocks.PANEL_BRASS.get(), Blocks.CUT_SANDSTONE, Blocks.STRIPPED_DARK_OAK_WOOD, BuildingBlocks.PANEL_BRASS.get()};
+        s.paint(Sdf.cylinder(cx, cz, INNER, feet, feet + high - 1).cut(Sdf.cylinder(cx, cz, ROOM, feet, feet + high - 1)), (bx, y, bz, seed, depth) -> y - feet == 2 ? BuildingBlocks.TERRACES.along(Math.abs(bx - x) > Math.abs(bz - z) ? Direction.Axis.Z : Direction.Axis.X) : (y - feet < 2 || y == feet + high - 1 ? trim : wall)[storey].defaultBlockState());
         s.fill(Sdf.cylinder(cx, cz, ROOM, feet - 1, feet - 1), (bx, y, bz, seed, depth) -> {
             double r = Math.hypot(bx - x, bz - z), a = (Math.toDegrees(Math.atan2(bz - z, bx - x)) + 360) % 30, off = Math.min(a, 30 - a) * Math.PI / 180 * r;
             if (r > 8.7) return Blocks.WAXED_CUT_COPPER.defaultBlockState();
             if (r > 5.6 && off < 0.6) return Blocks.DARK_OAK_PLANKS.defaultBlockState();
             if (r > 4.7 && r < 5.6 || r < 1.5) return Blocks.WAXED_COPPER_BLOCK.defaultBlockState();
-            return (Math.floorMod(bx + bz, 7) == 0 ? Blocks.QUARTZ_BRICKS : Blocks.SMOOTH_QUARTZ).defaultBlockState();
+            return BuildingBlocks.PANEL_LIGHT.get().defaultBlockState();
         });
         s.fill(Sdf.cylinder(cx, cz, ROOM, feet + high, feet + high), (bx, y, bz, seed, depth) -> {
             double r = Math.hypot(bx - x, bz - z);
@@ -200,7 +202,7 @@ public final class ClockTower {
             s.set(bx, feet - 1, bz, Blocks.DARK_OAK_PLANKS);
             for (int h = 0; h < 5; h++) {
                 if (jamb || h > 3) {
-                    if (r == 10 || through && !jamb) s.set(bx, feet + h, bz, h == 3 && jamb ? s.look.light : Blocks.WAXED_CUT_COPPER.defaultBlockState());
+                    if (r == 10 || through && !jamb) s.set(bx, feet + h, bz, h == 3 && jamb ? s.look.light : BuildingBlocks.PANEL_BRASS.get().defaultBlockState());
                 } else {
                     s.set(bx, feet + h, bz, Sculpt.AIR);
                 }
