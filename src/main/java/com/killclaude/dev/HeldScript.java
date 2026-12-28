@@ -48,6 +48,8 @@ final class HeldScript {
         for (int i = 0; i < all().size(); i++) {
             int slot = i;
             then(20, player -> {
+                // The last one's special may have carried them away.
+                player.teleportTo(player.serverLevel(), 0.5, Playground.STAND_Y, -20.5, 0f, 0f);
                 player.getInventory().selected = slot;
                 player.connection.send(new ClientboundSetCarriedItemPacket(slot));
                 look(player, new Vec3(0.5, Playground.STAND_Y + 1.6, 0));

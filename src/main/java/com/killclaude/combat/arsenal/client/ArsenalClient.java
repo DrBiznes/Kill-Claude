@@ -13,6 +13,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Client side of the arsenal: action-item input and the renderers for grenades and spell bolts. */
@@ -23,6 +24,7 @@ public final class ArsenalClient {
         modBus.addListener(ArsenalClient::registerRenderers);
         com.killclaude.combat.spell.client.SpellFx.init();
         modBus.addListener(MeleeHandClient::register);
+        modBus.addListener((ModelEvent.RegisterAdditional event) -> event.register(MeleeHandClient.SHIFT));
         modBus.addListener((EntityRenderersEvent.AddLayers event) -> {
             for (PlayerSkin.Model skin : event.getSkins()) {
                 if (event.getSkin(skin) instanceof PlayerRenderer renderer) renderer.addLayer(new SecondSwordLayer(renderer));

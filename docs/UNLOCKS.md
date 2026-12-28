@@ -47,6 +47,31 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Full Attention | Legendary | Defeat 150 enemies with a wand or a spellbook in your hand |
 | Long Context | Legendary | Win a run |
 
+**Weapons** (**Decided**, james, 2026-12-28, that more of them are unlocked; which and how is Claude's call):
+
+| Weapon | Tier | What to do |
+|---|---|---|
+| Air Gapped | Uncommon | Defeat 15 enemies while you are in the air |
+| Remote Call | Uncommon | Defeat 15 enemies from 20 blocks away or more |
+| Heuristic | Uncommon | Defeat 100 enemies with a gun in your hand |
+| Random Seed | Uncommon | Open a golden chest |
+| Final Answer | Uncommon | Defeat 2 bosses |
+| Pull Request | Uncommon | Finish 4 branches |
+| Edge Network | Rare | Defeat 40 enemies from 20 blocks away or more |
+| Flame War | Rare | Defeat 30 enemies while they are on fire |
+| Freeze Frame | Rare | Defeat 30 enemies while they are slowed |
+| Ghost in the Machine | Rare | Go down 5 times |
+| Infinite Loop | Rare | Finish 10 runs. Losing counts |
+| Garbage Collector | Rare | Defeat 6 enemies within 3 seconds |
+| Context Collapse | Rare | Carry 20 different items at once |
+| Zero Day | Rare | Land 300 crits |
+| Monolith | Rare | Hit for 40 damage or more at once, 60 times |
+| Stream of Consciousness | Rare | Defeat 400 enemies with a gun in your hand |
+| Packet Storm | Rare | Win the fight at 5 combat shrines |
+
+With the Frost Wand, Long Context, Reply All and Full Attention above that is 21 locked and about 30 free. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
+**New weapons stay free until james has played them.** Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`, counted already).
+
 The numbers are first guesses. A condition should teach something the item is about.
 
 ## 3. Lock an item
