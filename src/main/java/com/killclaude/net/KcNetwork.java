@@ -73,6 +73,7 @@ public final class KcNetwork {
     public static volatile Consumer<ToolGripPayload> onToolGrip = payload -> {};
     /** Wired by client.hud.HudClient. */
     public static volatile Consumer<RunStatusPayload> onRunStatus = payload -> {};
+    /** Wired by client.hud.HudClient. */
     public static volatile Consumer<BuildsPayload> onBuilds = payload -> {};
     /** Wired by client.hud.HudClient. */
     public static volatile Consumer<ProcPayload> onProc = payload -> {};
