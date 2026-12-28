@@ -64,14 +64,14 @@ final class CachePlaces {
             new ChestSpot("pump_south", 74, 14, Direction.WEST, Site.Reach.PLAIN),
             new ChestSpot("pump_west", 68, -28, Direction.WEST, Site.Reach.PLAIN),
             new ChestSpot("nw_sand", -56, -78, Direction.EAST, Site.Reach.DETOUR),
-            new ChestSpot("nw_rim", -94, -84, Direction.SOUTH, Site.Reach.DETOUR),
+            new ChestSpot("nw_rim", -94, -84, Direction.SOUTH, Site.Reach.HIDDEN),
             new ChestSpot("north_west", -28, -88, Direction.SOUTH, Site.Reach.PLAIN),
             new ChestSpot("north_east", 24, -88, Direction.SOUTH, Site.Reach.PLAIN),
             new ChestSpot("north_door_west", -22, -112, Direction.EAST, Site.Reach.DETOUR),
             new ChestSpot("north_door_east", 22, -112, Direction.WEST, Site.Reach.DETOUR),
             new ChestSpot("bell_west", 36, -76, Direction.EAST, Site.Reach.PLAIN),
-            new ChestSpot("sw_rim", -104, 88, Direction.EAST, Site.Reach.DETOUR),
-            new ChestSpot("se_rim", 104, 92, Direction.WEST, Site.Reach.DETOUR));
+            new ChestSpot("sw_rim", -104, 88, Direction.EAST, Site.Reach.HIDDEN),
+            new ChestSpot("se_rim", 104, 92, Direction.WEST, Site.Reach.HIDDEN));
 
     static void build(Site site, Sculpt s, Land land) {
         food(site, s);

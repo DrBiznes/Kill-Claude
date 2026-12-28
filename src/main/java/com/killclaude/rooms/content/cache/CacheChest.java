@@ -4,10 +4,10 @@ import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
-import com.killclaude.rooms.block.RoomBlocks;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.style.Monument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,7 +37,6 @@ final class CacheChest {
 
     static final int FEET = Cache.MOUND + 1; // 49
     static final double ARENA_RADIUS = 26.0;
-    private static final int LOCK_Z = 34;
     private static final int BELL_X = 8, BELL_Z = 36;
     private static final int LID_Y0 = Cache.MOUND + 25; // 73
     private static final int LID_Y1 = Cache.MOUND + 39; // 87
@@ -58,14 +57,8 @@ final class CacheChest {
             s.set(corner[0], FEET + 2, corner[1], Blocks.RAW_GOLD_BLOCK);
         }
 
-        // Three wool sockets (the monument) right in front of the south lock plate.
-        for (int kx : new int[] {-5, 0, 5}) {
-            s.set(kx, FEET, LOCK_Z, Blocks.WAXED_CUT_COPPER);
-            BlockPos sock = new BlockPos(kx, FEET + 1, LOCK_Z);
-            s.set(sock.getX(), sock.getY(), sock.getZ(), RoomBlocks.WOOL_SOCKET.get());
-            site.monument.add(sock);
-        }
-        s.sign(-8, FEET, LOCK_Z + 1, Direction.SOUTH, "killclaude.sign.monument", 4);
+        // Full monument (3 sockets, 12 hour marks, flower beds, sun) inside the chest; cleared when the finale starts.
+        Monument.build(site, s, 0, FEET, 0);
 
         // Ship's bell beside the lock to start the finale.
         s.box(BELL_X - 1, FEET, BELL_Z, BELL_X - 1, FEET + 3, BELL_Z, Blocks.DARK_OAK_LOG);

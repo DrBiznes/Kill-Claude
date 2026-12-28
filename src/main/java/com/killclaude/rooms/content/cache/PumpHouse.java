@@ -129,7 +129,7 @@ public final class PumpHouse {
 
         // Boss Fight (Top Basin: The Siphon).
         site.fights.add(new Site.Fight("pump_boss", box(cx - 11, BOSS_Y, cz - 11, cx + 11, BOSS_Y + 8, cz + 11),
-                List.of(), List.of("cage_" + ID),
+                List.of(), List.of("cage_" + ID, "off_" + ID),
                 ringSpawns(cx, BOSS_Y, cz),
                 0, 1, true, null, null));
         SiphonArena.build(site, "pump_boss", new Vec3(cx + 0.5, BOSS_Y, cz + 0.5), 10.5);
@@ -226,17 +226,21 @@ public final class PumpHouse {
         return spawns;
     }
 
-    /** South wool balcony outside the top basin, with a zip-line down to the cavern sand. */
+    /** South wool balcony outside the top basin, enclosed under glass so no move skips the boss, with a gated zip-line down to the sand. */
     private static void woolBalcony(Site site, Sculpt s, int cx, int cz) {
-        int z0 = cz + 12, z1 = cz + 21;
-        // Solid balcony floor and roof enclosure (glass walls so players see the cavern).
-        s.box(cx - 4, BOSS_Y - 1, z0, cx + 4, BOSS_Y - 1, z1, Blocks.DARK_OAK_PLANKS);
-        s.clear(cx - 3, BOSS_Y, z0, cx + 3, BOSS_Y + 5, z1 - 1);
-        for (int x = cx - 4; x <= cx + 4; x++) {
-            for (int z = z0 + 1; z <= z1; z++) {
-                boolean edge = Math.abs(x - cx) == 4 || z == z1;
-                if (edge) {
-                    s.set(x, BOSS_Y, z, Blocks.DARK_OAK_FENCE);
+        int z0 = cz + 12, z1 = cz + 22;
+        // Solid floor & enclosed glass shell (y = BOSS_Y..BOSS_Y+7) so Leap/Wall Kick cannot enter from outside.
+        s.box(cx - 5, BOSS_Y - 1, z0, cx + 5, BOSS_Y - 1, z1, Blocks.DARK_OAK_PLANKS);
+        s.clear(cx - 4, BOSS_Y, z0 + 1, cx + 4, BOSS_Y + 6, z1 - 1);
+        for (int x = cx - 5; x <= cx + 5; x++) {
+            for (int z = z0; z <= z1; z++) {
+                for (int y = BOSS_Y; y <= BOSS_Y + 7; y++) {
+                    boolean shell = Math.abs(x - cx) == 5 || z == z1 || y == BOSS_Y + 7;
+                    if (shell && Math.hypot(x - cx, z - cz) > 12.2) {
+                        boolean frame = (Math.abs(x - cx) == 5 && (z == z0 || z == z1 || y == BOSS_Y + 7))
+                                || (z == z1 && y == BOSS_Y + 7);
+                        s.set(x, y, z, frame ? Blocks.DARK_OAK_LOG : Blocks.GLASS);
+                    }
                 }
             }
         }
@@ -244,10 +248,15 @@ public final class PumpHouse {
         s.clear(cx - 2, BOSS_Y, z0 - 2, cx + 2, BOSS_Y + 3, z0 + 2);
         s.box(cx - 2, BOSS_Y - 1, z0 - 2, cx + 2, BOSS_Y - 1, z0 + 2, Blocks.DARK_OAK_PLANKS);
         Halls.gate(site, s, "cage_" + ID, cx, BOSS_Y, z0 + 1, Direction.SOUTH, true);
-        WoolStand.build(site, s, ID, cx - 1, BOSS_Y, z1 - 2, Direction.NORTH);
+        WoolStand.build(site, s, ID, cx - 1, BOSS_Y, z1 - 3, Direction.NORTH);
 
-        // Zip-line from the west side of the balcony down to flat sand at (76, 45, 8).
-        BlockPos post = new BlockPos(cx - 4, BOSS_Y + 1, z1 - 3);
+        // Gated exit on the west glass wall leading onto the zip-line platform.
+        s.box(cx - 8, BOSS_Y - 1, z1 - 5, cx - 5, BOSS_Y - 1, z1 - 1, Blocks.DARK_OAK_PLANKS);
+        s.clear(cx - 8, BOSS_Y, z1 - 4, cx - 5, BOSS_Y + 3, z1 - 2);
+        site.door("off_" + ID, cx - 5, BOSS_Y, z1 - 4, cx - 5, BOSS_Y + 3, z1 - 2, Blocks.WAXED_CUT_COPPER.defaultBlockState(), true);
+
+        // Zip-line from the outside west landing down to flat sand at (76, 45, 8).
+        BlockPos post = new BlockPos(cx - 8, BOSS_Y + 1, z1 - 3);
         s.set(post.getX(), BOSS_Y, post.getZ(), Blocks.DARK_OAK_FENCE);
         s.set(post.getX(), BOSS_Y + 1, post.getZ(), Blocks.GOLD_BLOCK);
         s.box(post.getX(), BOSS_Y + 2, post.getZ(), post.getX(), BOSS_Y + 4, post.getZ(), Blocks.DARK_OAK_FENCE);
