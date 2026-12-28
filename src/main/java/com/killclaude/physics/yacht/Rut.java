@@ -47,6 +47,17 @@ public final class Rut {
         for (int i = 0; i < landings.length; i++) this.landings[i] = landings[i] * length;
     }
 
+    private Rut(Vec3[] points, double length, double[] landings) {
+        this.points = points;
+        this.length = length;
+        this.landings = landings;
+    }
+
+    /** The same way somewhere else: from a level's own coordinates into the world. */
+    public Rut moved(Vec3 by) {
+        return new Rut(java.util.Arrays.stream(points).map(by::add).toArray(Vec3[]::new), length, landings);
+    }
+
     public double length() {
         return length;
     }
@@ -56,13 +67,13 @@ public final class Rut {
     }
 
     /** The same place, counted from 0 to the length. */
-    double wrap(double s) {
+    public double wrap(double s) {
         double in = s % length;
         return in < 0 ? in + length : in;
     }
 
     /** How far it is from one place to another, going forward. */
-    double ahead(double from, double to) {
+    public double ahead(double from, double to) {
         return wrap(to - from);
     }
 
@@ -88,6 +99,12 @@ public final class Rut {
         return way.y / way.horizontalDistance();
     }
 
+    /** How much it turns left per block of way, in radians. */
+    public double bend(double s) {
+        double turn = yaw(s + 2) - yaw(s - 2);
+        return Math.atan2(Math.sin(turn), Math.cos(turn)) / 4;
+    }
+
     /** To the right of someone going along it, level. */
     public Vec3 right(double s) {
         Vec3 way = along(s).multiply(1, 0, 1).normalize();
@@ -96,14 +113,19 @@ public final class Rut {
 
     /** How high the sand may reach in each column the yacht passes over: {@code (x, z)} to a height. Keep everything over it clear for 11 blocks. */
     public Map<Long, Double> floor() {
+        return floor(HALF_LONG, HALF_WIDE, DEEP, 0);
+    }
+
+    /** The same for something of another size, in a trough that rises by {@code bank} times the square of the way from its middle. */
+    public Map<Long, Double> floor(double halfLong, double halfWide, double deep, double bank) {
         Map<Long, Double> out = new HashMap<>();
         for (double s = 0; s < length; s += 0.5) {
             Vec3 middle = at(s), right = right(s), ahead = new Vec3(right.z, 0, -right.x);
             double slope = slope(s);
-            for (double u = -HALF_LONG; u <= HALF_LONG; u += 0.45) {
-                for (double w = -HALF_WIDE; w <= HALF_WIDE; w += 0.45) {
+            for (double u = -halfLong; u <= halfLong; u += 0.45) {
+                for (double w = -halfWide; w <= halfWide; w += 0.45) {
                     Vec3 at = middle.add(ahead.scale(u)).add(right.scale(w));
-                    out.merge(column((int) Math.floor(at.x), (int) Math.floor(at.z)), middle.y + slope * u - DEEP, Math::min);
+                    out.merge(column((int) Math.floor(at.x), (int) Math.floor(at.z)), middle.y + slope * u - deep + bank * w * w, Math::min);
                 }
             }
         }
@@ -112,11 +134,15 @@ public final class Rut {
 
     /** Blocks the yacht would run into, from under its deck to the top of its mast, at most a dozen. For tests: a rut that is clear gives none. */
     public List<String> inTheWay(BlockGetter level) {
+        return inTheWay(level, 4.6, 2.6, 10);
+    }
+
+    public List<String> inTheWay(BlockGetter level, double halfLong, double halfWide, double high) {
         Map<BlockPos, String> out = new LinkedHashMap<>();
         for (double s = 0; s < length && out.size() < 12; s += 0.5) {
             Vec3 middle = at(s), right = right(s), ahead = new Vec3(right.z, 0, -right.x);
             double slope = slope(s);
-            for (double u = -4.6; u <= 4.6; u += 0.4) for (double w = -2.6; w <= 2.6; w += 0.4) for (double y = -1.05; y < 10; y += 0.5) {
+            for (double u = -halfLong; u <= halfLong; u += 0.4) for (double w = -halfWide; w <= halfWide; w += 0.4) for (double y = -1.05; y < high; y += 0.5) {
                 BlockPos pos = BlockPos.containing(middle.add(ahead.scale(u)).add(right.scale(w)).add(0, slope * u + y, 0));
                 VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
                 if (!shape.isEmpty() && middle.y + slope * u + y < pos.getY() + shape.max(Direction.Axis.Y)) {

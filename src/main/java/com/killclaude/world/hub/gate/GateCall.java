@@ -49,8 +49,8 @@ import org.jetbrains.annotations.Nullable;
 public final class GateCall {
     private GateCall() {}
 
-    /** From the gate reaching for the party to them being gone. The client's picture closes a little earlier ({@code client/Veil}). */
-    public static final int LEAVE_TICKS = 50;
+    /** From the gate reaching for the party to them being gone. Long enough for the client's film ({@code GateFilm}); its picture closes a little earlier ({@code client/Veil}). */
+    public static final int LEAVE_TICKS = 76;
     /** The translation key of the ready key, for the lines that name it. */
     public static final String READY_KEY = "key.killclaude.ready";
     private static final long IDLE_MILLIS = 60_000;

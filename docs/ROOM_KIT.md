@@ -315,6 +315,7 @@ mod is unknown until someone has looked. We depend on neither.
 | **The Terraces** | The chairlift | Built, §4e |
 | **The Sandbox** | **The sand yacht** (**Proposed**, on a playground plot for james to judge). A deck with a mast and a sail for the whole party, in a rut through the dunes. You set the sail at a winch: more is faster, and under full sail it flies off the crests. Jump off wherever you like | §4h. Steering freely over open sand is the bigger version; try that only if this one is fun. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | **The bellows** (**Proposed**). The giant bellows of its toy, with a round grate in front. Jump on the top board, it squashes, and whoever stands on the grate is blown up to the next ledge on a column of hot air. Two on the board throw higher | A launch pad with a machine you can read: one model with GeckoLib, no physics needed. The smaller ones blow in a rhythm, by themselves, so that nobody alone is stuck |
+| **Cold Storage** | **The sled run.** A rope pulls four people up the glacier, and down they go through the ice, leaning for the bells | Built, §4j and [its README](layers/cold_storage/README.md) §5 |
 | **The Cache** | The diving bell | Built, [its README](layers/cache/README.md) §5 |
 | **The hub** | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
@@ -383,6 +384,27 @@ low.onWheel((player, wheel) -> ...);                 // the wheels no longer act
 - **It carries.** Whoever stands on it, or is in it, is on top of it. Falling onto it doesn't hurt. Tried up to about 3 blocks a second: a robot was never more than 2 blocks behind.
 - **A wheel** turns when anything hits it, or on a right-click, for the whole party. Hang it no more than three blocks from where somebody can stand.
 - **Leave the sand's room clear** from its lowest to its highest: only cells that are air belong to it.
+
+### 4j. The sled
+
+`physics/sled`. It moves as the yacht does (§4h), along a closed `Rut`, but by its own weight: a rope pulls it up to the top landing, and from there the slope drives it.
+
+```java
+Rut rut = course.rut(points);                          // Course: how high the way is along the loop, with sudden drops to fly off
+Trough.build(rut, gates, posts, setter);               // the ice under it, the walls, and a bell on the wall at each gate
+Sled sled = Sled.launch(level, rut, gates, owner);     // lies at the bottom; PhysicsRegistry.remove(level, owner) takes it away
+sled.station(pos, Sledding.TOP);                       // a bell at a station calls it or sends it off
+```
+
+| For the land | |
+|---|---|
+| **The sled** | 3 wide and 7 long, for four. Its bell is on the nose |
+| **How steep** | Up to 0.42 was ridden, and the tests fail over 0.45. Bends of a radius over 13 |
+| **Room** | `Trough.inTheWay(rut, level)` must be empty. It needs 7 blocks over the ice |
+| **Drops, not humps** | A hump takes its speed away. A drop of 2.4 blocks over 7 throws it into the air for half a second |
+| **Gates** | Only on the outside of a bend, and only with the crew on that side does it climb far enough. Leave 25 blocks between two on opposite sides |
+
+**A robot rides it for real:** `./gradlew runRunSelfTest -Pboss=place/sled -Pmap=cold_storage`. Look at its pictures too. `Sled.off` says how far the sled is from where it should be: once it was wedged at the start while its numbers went up and down the glacier, and only the pictures and `off` showed it.
 
 ### 4j. A deck that tips
 

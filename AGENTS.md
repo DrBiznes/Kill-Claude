@@ -1,7 +1,7 @@
 # Kill Claude
 
 Co-op roguelite built on Minecraft. A **total conversion**: its own main menu and save, no survival worlds, not made to share an install with other content mods.
-NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), e4mc (inviting friends, client only). Mod id `killclaude`,
+NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), Perspective API (camera) and e4mc (inviting friends), both client only. Mod id `killclaude`,
 base package `com.killclaude`.
 
 **This is the start page for every agent,** whoever made it. Claude reads it through `CLAUDE.md`, Antigravity and others read it directly. Change it here, never in a copy. Keep it under 12,000 characters.
@@ -31,6 +31,7 @@ base package `com.killclaude`.
 | The Subagents, pets from the ranch | `docs/SUBAGENTS.md` |
 | Claude himself, in the hub and in a run | `docs/HUB_PEOPLE.md` §7, `docs/FOLLOWER.md` |
 | Menus, HUD, inviting friends | `docs/HUD_AND_UI.md`, `docs/LOBBY.md` |
+| The camera, a film, a shake | `docs/CAMERA.md` |
 | Sound and music | `docs/SOUND.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
 | **Designing any branch, enemy, boss, chest or world**: what the director sees and does there | `docs/dev/ORCHESTRATION.md` §3a, `docs/dev/DIRECTOR_HARNESS.md` §7 |
@@ -95,6 +96,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `meta` | Unlocks, challenges, per-player save data |
 | `credits` | The credits after a win and on the main menu |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own for a run) |
+| `camera` | Tilt, shakes, shoulder view (V), films |
 | `net` | Custom payloads |
 | `dev` | Self-tests, robots, photo mode |
 

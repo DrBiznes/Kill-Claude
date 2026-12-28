@@ -223,8 +223,8 @@ Other enemies fight you as always, so it is always a choice: him or the thief. T
 | 1 | **The counter** | One plinth, two holes on opposite sides, a thief from each, and a few Tokens in between. A first real choice, with little to lose |
 | 2 | **Shelves A to F** | Two holes. Corridors between shelves, and shelves that can be pushed over to shut one |
 | 3 | **The cloakroom** | Breather, supplies. A window into the vault |
-| 4 | **The turntable** | The plinth stands on a turning floor, four holes, two waves |
-| 5 | **The scales** | Gather, supplies |
+| 4 | **The turntable** | A ring of belts round the plinth carries you, the thieves and what they drop. A lever on either side turns it the other way, off from the hole a thief is making for. Four holes, two waves |
+| 5 | **The scales** | Safe, with supplies. Nine golden things, one is only brass and weighs less. The scales work twice. Leave the one you mean alone on a pan and ring: the right one opens the door, after a wrong one another is brass |
 | 6 | **Boss** | The vault, round, 38 across |
 
 **Boss: The Magpie.** A big mechanical bird that once brought lost things back. Bolted on: a gray cage round its body, with a lock, in which it keeps everything.
@@ -380,7 +380,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 - A boss needs all its texts: `sub`, `enter`, `hint1` to `hint3` and each with `.plain`, `round1`, `round2`, `free`. `round1` is said when round 1 is **lost**.
 - **The Cache paid 144% of its prices.** The limit is 110%. I made the fights of all three branches smaller. `[economy]` in the log of `runGameTestServer` says what each pays.
 
-**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own.** The Pump House rises now (§7b): a robot plays it from its door to the boss, no person has. Sonar is dark and has its puzzles (§7d): a robot solves all four on foot (`-Pboss=branch/sonar`), no person has. Still to come: the turntable, The Wreck. Left on the land: the things of §6.
+**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own.** The Pump House rises now (§7b): a robot plays it from its door to the boss, no person has. Sonar is dark and has its puzzles (§7d): a robot solves all four on foot (`-Pboss=branch/sonar`), no person has. Finders Keepers has its turntable and a puzzle before the boss (`-Pboss=branch/finders_keepers`). Still to come: The Wreck. Left on the land: the things of §6.
 
 ## 13. Not tried by anybody
 

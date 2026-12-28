@@ -296,7 +296,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 2. **Start, "Are you sure?", Yes.** He hands the host the first card.
 3. **The run is built while everybody is still in the hub.** The gate's light is the progress: a spark that grows until it fills the frame, then a burst. A panel at the top of everybody's screen says how far it is and who is ready.
 4. **Friends ready up from wherever they are:** with **Y** (it can be changed in the controls), a click in chat, or on the start screen. Only the host has to go to the gate, so nobody is fetched from the range or the ranch.
-5. **When the world stands and everybody is ready,** the light turns white, reaches for you and closes over the screen. Behind it you change worlds, so Minecraft's loading screen is never seen. It opens onto the run, with the world's name over it.
+5. **When the world stands and everybody is ready,** the light turns white, the camera steps out of you and flies into it ([CAMERA.md](CAMERA.md) §4), and it closes over the screen. Behind it you change worlds, so Minecraft's loading screen is never seen. It opens onto the run, with the world's name over it.
 
 - **Nobody holds up the party.** Who hasn't moved for a minute since they were asked isn't waited for and comes along. The host can go without waiting, or call it off.
 - **A run you left:** the screen says which and how far it got, and offers *Go on* and *Start over*. Its save is only thrown away in the moment the new run begins, so calling it off keeps the old one.
