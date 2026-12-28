@@ -22,6 +22,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "all our chest models also need to be redesigned their sizes are fine its just the model and textures are no good" and "they arent cohesive at all" | A third set, all seven from one workshop, same sizes (CHESTS §5) | **Waiting** |
 | "the opening animations are good except for the legendary opening animation thats no good" | The golden chest has a new opening, the others keep theirs (CHESTS §5) | **Waiting** |
 | "do another pass on chess placement and location now that they are two wide" | Every chest and shrine has free room in front, and the level checks ask for it. Cold Storage gets new places with its new town | **Waiting** |
+| The new train fight is good, "its intense". "still a little bit of issues using the basic revolver starting gun to hit the buckle when i used the shotgun i had it always worked" | One bullet flew through the buckle into the pole behind it; the shotgun's spread went round. Any shot aimed at it counts now, and the same for the Gardener's bloom and the Siphon's hose (BOSSES §7) | **Waiting** |
 
 ## Playtest of 0.1.0, 2026-12-27
 
