@@ -27,8 +27,20 @@ def eye(pupil):
         for i,c in enumerate(p):
             if c!='.': rows[top+j]=rows[top+j][:left+i]+c+rows[top+j][left+i+1:]
     return rows
+def frown():
+    """A brass brow down over the lamp, slanting to the middle, and the pupil under it."""
+    rows=[list(r) for r in eye([])]
+    for y in range(18):
+        for x in range(18):
+            d=math.hypot(x-8.5,y-8.5); e=abs(x-8.5); edge=8.5-e*.62
+            if d>7.9: continue
+            if math.hypot(x-8.5,y-10)<3.4: rows[y][x]='#'
+            if y<edge-1: rows[y][x]='k'
+            elif y<edge: rows[y][x]='#'
+    for x in(7,8): rows[10][x]='l'
+    return [''.join(r) for r in rows]
 MOODS={'face':eye(["..####..",".######.","###ll###","###ll###","########","########",".######.","..####.."]),
- 'face_mad':eye(["##........##","####....####",".##########.","..########..","...##ll##...","...######...","....####....","............"]),
+ 'face_mad':frown(),
  'face_wide':eye([".##.","#ll#","#ll#",".##."]),
  'face_squint':eye(["..........","##......##","..##..##..","....##....","..##..##..","##......##"]),
  'face_dizzy':eye([".########.","##......##","#..####..#","#.##..##.#","#.#.##.#.#","#.##...#.#","#..#####.#","##......#.",".#######.."]),
@@ -106,18 +118,18 @@ def moves():
     A('move',1,'loop',[(0,g(1,0)),(.25,g(0,1.5),S),(.5,g(-1,0),S),(.75,g(0,1.5),S),(1,g(1,0),S)])
     # In the dark, first only the little light. Then the shutter lifts a finger, and there it is.
     dark=up(body((-8,0,0),(0,-4,0),(.94,.94,.94)),fins(-40,-40,60),lids(-2,-2),rod(-30,0,-50,0))
-    A('spawn',2,'once',[(0,up(root(sc=(.01,)*3),dark)),(.3,up(root(),dark),Q),(.55,up(dark,rod(-20,0,-30,10)),S),(.9,up(dark,rod(6,0,6,-16)),Q),(1.1,up(dark,rod(0,0,0,8),lids(24)),S),(1.25,up(dark,rod(0,0,0,-4),lids(24))),(1.4,up(body((14,0,0),(0,2,0),(1.05,1.05,1.05)),fins(50,50,-10),lids(60),jaw(44),rod(-10,0,-10,-20)),Q),(1.65,up(body((10,0,0),(0,2,0)),fins(40,40,0),lids(54),jaw(38),rod(-6,0,-6,14)),S),(1.8,up(body((-8,0,0)),lids(-1),jaw(-4),fins(-10),rod(8,0,6,0)),IN),(2,f(1,0,0),S)],[('face_squint',0),('face',1.05),('face_wide',1.35),('face_mad',1.6)])
+    A('spawn',2,'once',[(0,up(root(sc=(.01,)*3),dark)),(.3,up(root(),dark),Q),(.55,up(dark,rod(-20,0,-30,10)),S),(.9,up(dark,rod(6,0,6,-16)),Q),(1.1,up(dark,rod(0,0,0,8),lids(24)),S),(1.25,up(dark,rod(0,0,0,-4),lids(24))),(1.4,up(body((14,0,0),(0,2,0),(1.05,1.05,1.05)),fins(50,50,-10),lids(60),jaw(44),rod(12,0,10,-20)),Q),(1.65,up(body((10,0,0),(0,2,0)),fins(40,40,0),lids(54),jaw(38),rod(8,0,6,14)),S),(1.8,up(body((-8,0,0)),lids(-1),jaw(-4),fins(-10),rod(8,0,6,0)),IN),(2,f(1,0,0),S)],[('face_squint',0),('face',1.05),('face_wide',1.35),('face_mad',1.6)])
     # The hum climbs and the lids with it.
-    lk=lambda k,s=0:up(body((7*k,0,s),(0,2*k,2*k)),lids(104*k,86*k),jaw(-4*k),fins(26*k+3*s,26*k-3*s,10),tail(4*s),rod(-34*k,0,-24*k,-8*k))
+    lk=lambda k,s=0:up(body((7*k,0,s),(0,2*k,2*k)),lids(104*k,86*k),jaw(-4*k),fins(26*k+3*s,26*k-3*s,10),tail(4*s),rod(16*k,0,12*k,-8*k))
     A('telegraph_look',1.2,'hold',[(0,f(1,0,0)),(.2,lk(0),S),(.5,lk(.3),Q),(.6,lk(.3)),(.8,lk(.65),Q),(.9,lk(.65)),*shaking(.95,1.15,(lk(1,1.2),lk(1,-1.2))),(1.2,lk(1))],[('face',0),('face_mad',.5)])
-    kick=up(lk(1),body((16,0,0),(0,2,7),(1.05,.96,1.02)),tail(0,-14),fins(44),rod(-50,0,-34,18),jaw(14))
+    kick=up(lk(1),body((16,0,0),(0,2,7),(1.05,.96,1.02)),tail(0,-14),fins(44),rod(34,0,24,18),jaw(14))
     A('attack_look',1.2,'once',[(0,lk(1)),(.15,up(lk(1),body((2,0,0),(0,1,-2)))),(.2,kick,Q),(.4,lk(1),S),(.5,up(lk(1),body((2,0,0),(0,1,-2)))),(.55,kick,Q),(.75,lk(1),S),(.85,up(lk(1),body((2,0,0),(0,1,-2)))),(.9,kick,Q),(1.05,up(body((-4,0,0)),lids(-1),fins(6),rod(6,0,6,-8)),IN),(1.2,f(1,0,0),S)],[('face_mad',0),('face',1)])
     # It lets the little light dance in front of its mouth, and opens up.
     gape=lambda s,o=1:up(body((22,0,2*s),(0,1,7)),jaw(52*o),lids(3),fins(34+8*s,34-8*s,-14),tail(16*s),rod(10,8*s,14,0))
     A('telegraph_snap',1,'hold',[(0,f(1,0,0)),(.3,gape(.6,.4),S),(.5,gape(-1,.6),S),(.7,gape(1,.85),S),(.85,gape(-.6),S),(1,gape(0),S)],[('face',0),('face_mad',.2)])
     dart=lambda s,o:up(body((-6 if o else -16,0,4*s),(0,0,-6)),jaw(54*o),lids(3),fins(-20,-20,70),tail(30*s),rod(44,0,20,30),{'crest':((-20,0,0),)})
     A('attack_snap',1,'once',[(0,gape(0)),(.1,dart(1,1),IN),(.25,dart(-1,1),S),(.35,dart(0,0),IN),(.5,dart(1,.9),Q),(.6,dart(0,0),IN),(.75,dart(-1,.8),Q),(.85,dart(0,0),IN),(1,f(1,0,0),S)],[('face_mad',0),('face',.85)])
-    puff=lambda k,s=0:up(body((9*k,0,2*s),(0,1.5*k,0),(1+.13*k,1+.09*k,1+.13*k)),jaw(-3),fins(30*k,30*k,10),lids(4),rod(-10*k,0,-10*k,0),tail(6*s))
+    puff=lambda k,s=0:up(body((9*k,0,2*s),(0,1.5*k,0),(1+.13*k,1+.09*k,1+.13*k)),jaw(-3),fins(30*k,30*k,10),lids(4),rod(6*k,0,6*k,0),tail(6*s))
     A('telegraph_bubbles',.8,'hold',[(0,f(1,0,0)),(.25,puff(.5),Q),(.35,puff(.35),S),(.55,puff(1),Q),*shaking(.6,.75,(puff(1,1),puff(1,-1))),(.8,puff(1.05))],[('face',0),('face_squint',.2)])
     A('attack_bubbles',.6,'once',[(0,puff(1.05)),(.05,up(body((-12,0,0),(0,-1,5),(.9,1.03,.9)),jaw(22),fins(-26,-26,50),lids(10),rod(20,0,16,16),tail(0,8)),Q),(.2,up(body((-9,0,3),(0,0,4),(.94,1.02,.94)),jaw(16),fins(-14,-14,40),lids(8),rod(10,0,8,-8)),S),(.35,up(body((-9,0,-3),(0,0,4),(.96,1.01,.96)),jaw(18),fins(-20,-20,44),lids(8),rod(12,0,8,8)),S),(.6,f(1,0,0),S)],[('face_wide',0),('face',.45)])
     z=lambda s:up(body((8,0,3*s)),lids(-1),jaw(-4),fins(30+10*s,30-10*s),tail(14*s),rod(-10,5*s,-8,0))
@@ -127,8 +139,8 @@ def moves():
     # Blinded, on its side on the floor, gasping.
     lie=lambda s,j=20:up(body((6,0,64+4*s),(6,-7,0)),lids(112+4*s,92),jaw(j),{'fin_left':((0,30,-52),),'fin_right':((0,-20,34+26*s),)},tail(18*s),rod(-14,-16,10,0),{'lure':((0,0,-30-8*s),)},frame((0,3*s,0),(0,0,-1.5)))
     A('stunned',2,'loop',[(0,lie(0,8)),(.4,lie(1,30),S),(.8,lie(-.4,6),S),(1,lie(0,8),S),(1.15,up(lie(1.4,26),body((6,0,72),(6,-4,0))),Q),(1.3,up(lie(-1,10),body((6,0,60),(6,-7,0))),IN),(1.45,up(lie(1,22),body((6,0,69),(6,-5.5,0))),Q),(1.6,lie(-.6,6),IN),(2,lie(0,8),S)],[('face_dizzy',0)])
-    A('break',1.5,'once',[(0,lie(0,8)),*[(round(.05*n,2),up(lie((-1)**n*n/9,8+n),frame(((-1)**n*n/4,(-1)**n*n/3,0),(0,0,-1.5-n*.12)))) for n in range(1,19)],(1,up(body((20,0,20),(0,8,0),(1.08,1.08,1.08)),lids(140,120),jaw(50),fins(60,60,-20),rod(-30,0,-30,0),frame((0,0,0),(0,0,-9))),Q),
-        (1.05,up(body((18,0,14),(0,9,0),(1.06,1.06,1.06)),lids(0),jaw(46),fins(60,60,-20),rod(-30,0,-30,0),frame(Z,Z))),(1.25,up(body((-6,0,-6),(0,4,0)),jaw(6),fins(-20),rod(10,0,8,0)),S),(1.5,f(1,0,0),S)],[('face_dizzy',0),('face_wide',.95),('face_mad',1.3)])
+    A('break',1.5,'once',[(0,lie(0,8)),*[(round(.05*n,2),up(lie((-1)**n*n/9,8+n),frame(((-1)**n*n/4,(-1)**n*n/3,0),(0,0,-1.5-n*.12)))) for n in range(1,19)],(1,up(body((20,0,20),(0,8,0),(1.08,1.08,1.08)),lids(140,120),jaw(50),fins(60,60,-20),rod(24,0,20,0),frame((0,0,0),(0,0,-9))),Q),
+        (1.05,up(body((18,0,14),(0,9,0),(1.06,1.06,1.06)),lids(0),jaw(46),fins(60,60,-20),rod(24,0,20,0),frame(Z,Z))),(1.25,up(body((-6,0,-6),(0,4,0)),jaw(6),fins(-20),rod(10,0,8,0)),S),(1.5,f(1,0,0),S)],[('face_dizzy',0),('face_wide',.95),('face_mad',1.3)])
     # Nothing in front of its eye. It blinks at the light, lights up itself, and turns a slow somersault.
     hv=lambda k,y,t:up(f(k,y,t),lids(0),jaw(8+3*k))
     roll=lambda a,t:up(body((a,0,0),(0,8,0)),fins(40,40,0),jaw(20),tail(14*t),rod(-10,0,-8,14))

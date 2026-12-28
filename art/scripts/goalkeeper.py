@@ -97,7 +97,7 @@ def moves():
     y=lambda s:up(root((8,0,9*s)),body((0,0,6*s)),legs(((30*s,0,-12),Z),((-30*s,0,12),Z)),arm('left',90+40*s,40),arm('right',90-40*s,40),wall_((10,0,-14*s),(0,8,-3)),mask(60))
     A('yanked',.5,'loop',[(0,y(1)),(.25,y(-1),S),(.5,y(1),S)],[('face_dizzy',0)])
     # On its back in its own net, under its own wall, and as round as it is it can't get up.
-    lie=lambda z,k:up(root((84,0,z),(0,20,0)),legs(((24*k-10,0,-16),Z),((-24*k-10,0,16),Z)),arm('left',70+16*k,54),arm('right',70-16*k,54),head(-14,0,-z),wall_((-6,0,z*.8),(0,-3,1.5+k*.8)),mask(46+8*k))
+    lie=lambda z,k:up(root((84,0,z),(0,18.2,0)),legs(((24*k-10,0,-16),Z),((-24*k-10,0,16),Z)),arm('left',70+16*k,54),arm('right',70-16*k,54),head(-14,0,-z),wall_((-6,0,z*.8),(0,-3,1.5+k*.8)),mask(46+8*k))
     A('stunned',2,'loop',[(0,lie(-7,0)),(.25,lie(-4,1),S),(.5,lie(0,0),S),(.75,lie(4,-1),S),(1,lie(7,0),S),(1.25,lie(4,1),S),(1.5,lie(0,0),S),(1.75,lie(-4,-1),S),(2,lie(-7,0),S)],[('face_dizzy',0)])
     A('break',1.5,'once',[(0,lie(-7,0)),*[(round(.05*n,2),up(lie(-7*(1-n/20)+(-1)**n*n/7,(-1)**n*n/14),wall_((-6-n/2,0,0),(0,-3,2+n/3)))) for n in range(1,19)],(1,up(lie(0,0),wall_((-14,0,0),(0,0,-12)),arms(100,40)),Q),(1.2,up(root((30,0,0),(0,8,0)),arms(80,40),wall_((-10,0,0),(0,6,-4)),mask(40)),Q),(1.35,up(squat(1.4),mask(0)),IN),(1.5,{},S)],[('face_dizzy',0),('face_shout',.95),('face_mad',1.3)])
     # Mask up, a big breath, and it holds the door open for you.
