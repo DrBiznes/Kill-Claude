@@ -36,8 +36,8 @@ public final class HubHost {
             Map.entry("building", List.of(around(4, 0), around(0, 4), around(3, -3), around(0, -4))),
             Map.entry("admiring", List.of(around(6, 2))),
             Map.entry("tinkering", List.of(stand(TABLE.x() - 2, TABLE.y() + 1, TABLE.z(), TABLE.x(), TABLE.y() + 2, TABLE.z()), stand(TABLE.x() - 1, TABLE.y() + 1, TABLE.z() + 2, TABLE.x(), TABLE.y() + 2, TABLE.z()))),
-            // Beside cracks that cross the grass near the main road.
-            Map.entry("mending", List.of(stand(14, 119, 60, 16, 118, 60), stand(14, 119, 57, 16, 118, 57), stand(14, 119, 63, 16, 118, 63))),
+            // Beside a crack that crosses the grass near the main road.
+            Map.entry("mending", List.of(stand(14, 120, 60, 16, 118, 60))),
             Map.entry("fishing", List.of(stand(JETTY.x() + 20, Homestead.UPLAND, JETTY.z() - 2, JETTY.x() + 21, Homestead.UPLAND - 2, JETTY.z() - 8))),
             Map.entry("gardening", List.of(stand(-70, 120, 27, -70, 119, 30), stand(-66, 120, 27, -66, 119, 30), stand(-63, 120, 28, -63, 119, 31))),
             Map.entry("feeding", List.of(stand(RANCH.x() - 14, RANCH.y() + 1, RANCH.z(), RANCH.x() - 8, RANCH.y() + 1, RANCH.z()), stand(RANCH.x() - 11, RANCH.y() + 1, RANCH.z() - 4, RANCH.x() - 5, RANCH.y() + 1, RANCH.z() - 5))),
