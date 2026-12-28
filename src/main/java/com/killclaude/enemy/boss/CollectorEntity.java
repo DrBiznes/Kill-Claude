@@ -299,6 +299,13 @@ public class CollectorEntity extends FinalBossEntity implements FloorMarks {
         Combat.api().damage(DamageEvent.of(this, player, KcIds.id("collector_" + what), DamageEvent.Kind.AREA, damage).knockback(push));
     }
 
+    /** Where an arm is about to come up. Light, so that it is seen on a dark floor too. */
+    void bubbles(Vec3 at) {
+        if (!(level() instanceof ServerLevel server)) return;
+        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BIRCH_PLANKS.defaultBlockState()), at.x, at.y + 0.1, at.z, 16, 0.7, 0.2, 0.7, 0.15);
+        server.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.2, at.z, 6, 0.6, 0.1, 0.6, 0.06);
+    }
+
     void planks(Vec3 at, int many, double wide) {
         if (level() instanceof ServerLevel server) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DARK_OAK_PLANKS.defaultBlockState()), at.x, at.y + 0.1, at.z, many, wide, 0.2, wide, 0.15);
     }

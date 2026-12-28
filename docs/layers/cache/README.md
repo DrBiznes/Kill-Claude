@@ -58,6 +58,7 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 | **Lagoon** | A ring from 46 to 57 round the mound | §3. A causeway in the south is dry at every tide |
 | **Tide wheel** | (16, 74), 4 | A ship's wheel on a pump, in view of the causeway |
 | **Shop** | (66, 64), 8 | Under an upturned rowing boat |
+| **Finest Findings** | (−22, 86), 6 | The Bottlings' own shop, a huge corked bottle beside it ([LOCALS](../../LOCALS.md)). `Bottlings` says who stands where |
 | **Wide spot** | The hull hangs over x −118 to −59, z −52 to −14, lowest point 54 | 40 above, and the sand under it stays free. A gangway leads up from the south-east |
 | **Tall spot** | (98, −14), 22, floor 46 | 60 above, 14 below free. Shape the ceiling so |
 | **Door west, door east** | (−106, 52) and (110, 54), 10, floor 46 | In the cavern's wall |
@@ -350,42 +351,36 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 
 1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. *Built, PR 128 and 130.*
 2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. *Built, PR 132.* Its fixes: §12a.
-3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with `HoardArena.COLLECTOR` as its final boss.
-4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each.
-5. The chest opens (§4). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0).
+3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with `HoardArena.COLLECTOR` as its final boss. *Built, PR 148.*
+4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each. *Built, but the second and third lack their main idea: §12a.*
+5. The chest opens (§4). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 157.*
 6. The secrets. The bell's shaft, its three stops and the grotto. The Wreck with its boss, last because it is three rooms for each room.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
 **What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the bell's code, and the way in from The Sandbox.
 
-### 12a. Steps 1 and 2, looked at (Claude, 2026-12-28, PRs 128, 130 and 132)
+### 12a. Steps 3 to 5, looked at (Claude, 2026-12-28, PRs 148, 153, 154, 156 and 157)
 
-All three are in the trunk, together with Cold Storage's fixes. **Start from the trunk, not from your old branches.** No person has played any of it.
+**They are in the trunk,** with my fixes. **Start from the trunk, not from your old branches.** A robot won it, from arrival to The Collector. It teleports and its hits are magic, so it says nothing about fun or whether a room can be solved. No person has played it.
 
-**Good. Keep it:** the tide, whole. The land's size (140 to the wall), its places and paths, the chest that reads from the entry, the wreck on its chains.
+**Good. Keep it:** the land with its new walls and kelp, the chest and how it opens, the way Finders Keepers works, and all three bosses' moves.
 
-**Your question about light: neither froglight tiles nor invisible light.** The world has its own light now (§1), so the grid in the sand is gone from `Cache.lighting`. Don't put lamps down to light a floor. A lamp stands where somebody would put one, or shows the way.
+**Fixed for you, so that you see it coming next time:**
 
-**Change first,** as two small pull requests. **Finders Keepers:**
+- **Nobody could get into The Pump House.** A branch on the map needs `site.buildings.put`, and the arrivals `gate_<id>` and `in_<id>`. A test asks for them now.
+- **The Pump House had cut away the tower's wall.** Its inside is 12.2 wide and the shaft was 12. The shaft is 14 now.
+- **Its stair doors ate the stairs:** an opened door turns all its cells to air. They are hatches over the holes now.
+- **Winning Finders Keepers crashed the server.** A branch's `wool` must be one of the sixteen wools. It was a gold block, now it is yellow wool.
+- **The last fight could not be started:** the bell hung outside `examTrigger`. And the monument stood in the middle of it: `clearMonument()` only takes the shows away, the blocks are your stage's work.
+- A boss needs all its texts: `sub`, `enter`, `hint1` to `hint3` and each with `.plain`, `round1`, `round2`, `free`. `round1` is said when round 1 is **lost**.
+- **The Cache paid 144% of its prices.** The limit is 110%. I made the fights of all three branches smaller. `[economy]` in the log of `runGameTestServer` says what each pays.
 
-1. **Use the Evictor.** `EvictorEntity.steal(holes, gone)`, §7c. Token thieves go.
-   **The five golden things are made too:** `GoldenThings.ALL` and `GoldenThings.put(level, item, at)`, in the branch's own package. If you don't have that class, pull the trunk first.
-   They are item entities. Leave their pickup delay at 0, because an Evictor only takes what can be picked up. So the branch catches a player's pickup itself and sends the thing back to the plinth: it must never land in a bag. The board GOLDEN THINGS shows them with two thieves.
-2. **The counter as §7c has it now:** two holes on opposite sides, a thief from each, a few Tokens in between.
-3. **No chat.** james: *"too many tips required in chat to understand whats going on"*. Nothing for a theft, a drop, a return, a loss or a shelf. A sound for each, the thing itself over the thief's head, an empty place on the plinth. No floating labels. Shelf letters are signs.
-4. **Both shelves down makes the room safe.** Then no thief ever comes. Pushing one over lifts the other, so you choose which side to watch.
-5. **What a saved thing pays** is a fixed 8. Take it from `Economy.pay`, which knows what money is worth in each layer.
-6. A thing that was lost must still be lost when everybody leaves the room and comes back.
-7. **The Linter is no longer at home here** (§8). The shelves' second wave asks for a `BLOCKER`, which would now be the Legacy, far too heavy for that room. Ask for `Tag.SHIELDED`: that is the Captcha.
+**Change next, in this order, one pull request each:**
 
-**The land:**
-
-1. **The walls are a zebra:** even stripes of green and gray all round. Few wide beds of uneven height, one calm main color, the second only in some. They are the background, the chest is the picture.
-2. **The kelp looks like cactus.** Taller (8 to 20) and thinner, in stands with open sand between them, not one by one everywhere.
-3. **The pump tower is a plain tube.** Give it what a pump house has: big pipes into the sand, a wheel, a wider foot, a roof.
-4. **The grotto is empty.** Give it one thing to see from its door, and water.
-
-**Then step 3.** Don't wait for james: what they say about the land and the two rooms comes in on the way.
+1. **Sonar is lit (§7d).** The branch is one idea: it is dark, and a sound shows for a moment what is there. Now every floor glows and a bell only slows enemies. Take the lights out, let each bell send a ring of light that shows floor, walls and enemies and fades, and give rooms 1, 2, 3 and 5 something that can only be solved with it. Remember that people must still see where they may stand: a dim edge on every drop.
+2. **The Pump House doesn't rise (§7b).** It is three still floors with stairs, and the pump handles only make a sound. The brief: pumping lifts the water, the raft rises with you and the fight on it, and what floated before is now above you. The boss's room is 21 across and the brief says 38. If the tower can't hold that, tell me what fits. The text the director reads (`PumpHouse.WING`) must say what is there, not what is planned.
+3. **Finders Keepers, room 4:** the turntable is a drawing on the floor. Let it turn: `physics/` has moving platforms, and step by step is fine.
+4. Then step 6 of §12.
 
 ## 13. Not tried by anybody
 

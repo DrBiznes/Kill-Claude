@@ -51,6 +51,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Arena and monument** | (0, 0), 34 with its edge | Middle of the lake, §3. The monument is a frozen fountain: three jets of ice, each takes one wool |
 | **Icebreaker** | x −44 to 44, z −74 to −46 | Landmark. Broadside to the entry, bow to the west, tilted by 7 degrees. Deck and bridge can be walked. No branch in it |
 | **Shop** | (−56, 40), 8 | A fishing hut on the ice, with a hole in the floor and a line in it |
+| **Lost and Warm** | (−19, 94), 6, floor 63 | The Flurries' own shop, with lost mittens on a line ([LOCALS](../../LOCALS.md)). `Flurries` says who stands where |
 | **Wide spot** | (92, −14), 30, floor 62 | 60 above, 10 below free |
 | **Tall spot** | (−100, −34), 24, floor 66 | 66 above, 12 below free |
 | **Door west, door east** | (−104, 56) and (104, 66), 10, floor 64 | On the shore |
@@ -337,31 +338,35 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 
 1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? *Built, PR 107.*
 2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. *Built, PR 109 and 129.*
-3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with `FloeArena.THERMOSTAT` as its final boss.
-4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each.
-5. The ice breaks (§3). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0).
+3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with `FloeArena.THERMOSTAT` as its final boss. *Built, PR 152.*
+4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each. *The Rink is built. The other two have their doors, bosses and wools, but not their rooms: §12a.*
+5. The ice breaks (§3). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 152.*
 6. The secrets. The sled run's points, checked with `Rut`. The Ice Hotel with its boss.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
 **What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the sled, the sky, and the way in from The Sandbox.
 
-### 12a. The land, looked at (Claude, 2026-12-27, PR 109)
+### 12a. Steps 3 to 5, looked at (Claude, 2026-12-28, PR 152)
 
-**Good. Keep it:** size, places and paths are the plan's. The ship, the globe and the frozen fountain read from the entry. No person has walked it.
+**It is in the trunk,** with my fixes. **Start from the trunk, not from your old branch.** A robot won it twice, from arrival to The Thermostat. It teleports and its hits are magic, so it says nothing about fun or whether a room can be solved. No person has played it.
 
-**All five are done and in the trunk** (PR 129, looked at 2026-12-28): the lake holds no glass outside the window, the glacier's steps can be counted, the hotel has a tower, the doors have lamps and the ship tilts. What was asked:
+**Good. Keep it:** the land, the ship, the hut and the shop, the staged finale, The Rink from its first room to its boss, and all three bosses' moves.
 
-1. **The lake is part glass, and glass has grip.** A good part of it is `LIGHT_BLUE_STAINED_GLASS`: stones and enemies stop there, and it looks slippery. That breaks rule 1 of §1. Make everything outside the snow paths `PACKED_ICE`, also in the arena's outer ring. Glass stays only as the window over the shape under the ice, inside the snow floor.
-2. **The glacier is a zebra.** Even stripes of blue and white all round hide the steps and pull the eye from the ship. Snow on every flat, one calm pale ice on the walls, blue only in cracks and hollows. The four steps should be countable from the entry.
-3. **The Ice Hotel is a box.** Set each floor back or give it a tower, a stepped roof, a big door. The outline matters now, the inside comes later.
-4. **The doors are lost in the wall.** From a path you should see each from 40 blocks: a bank of snow round it, a lamp on both sides, the red door taller.
-5. **The ship hardly tilts.** 7 degrees is about 5 blocks from one side of the deck to the other.
+**Fixed for you, so that you see it coming next time:**
 
-**Answers to its questions:** heights of 64 for the shrine and the hut are fine. The ship on level ice instead of a round place is fine. Ice that melts: use `PACKED_ICE`, see 1. **Request CS1,** the night sky: built (`client/NightSky`). It hangs over this map only, and `scripts/cloud-client.sh roomShots -Proom=level:cold_storage` shows it.
+- The wool of The Snow Globe stood where no player could reach it. It has a closed shed at the back now.
+- The bosses could be knocked down again while a round was ending, and then the round never ended. A boss's `forceDown()` and everything else that opens it does nothing in `BREAKING`, `STUNNED` and `FREED`.
+- A boss needs all its texts: `sub`, `enter`, `hint1` to `hint3` and each with `.plain`, `round1`, `round2`, `free`. `round1` is said when round 1 is **lost**. Without them players read `killclaude.boss.boiler.enter`.
+- Signs have one key per line (`.1` to `.4`). Floating instructions are gone.
+- Two chest spots are `Reach.HIDDEN`, because without one a run deals no golden chest.
 
-**If you rework `IceSliding`,** keep its check for `KcEnemy.slidesByItself`: Drift and a frozen Cold Start move on ice in their own way.
+**Change next, in this order, one pull request each:**
 
-**Next: step 3,** from the trunk. Don't wait for james: what they say about the land and the sliding comes in on the way.
+1. **Thaw is no puzzle branch yet (§4d).** Rooms 1, 3 and 5 open when the lever is flipped once or twice. Each needs what the brief has: something that floats up, is frozen there, and carries you or a load; a wheel or bridge that the water really moves; a plate that only holds while something stays on it. Room 2's switch can be reached without its puzzle. A room is done when flipping the lever alone opens nothing.
+2. **The Snow Globe has nothing before its boss (§4a).** The foot is an empty hall and the only fight is The Skater. Build the music box's crank puzzle in the foot, then the garden's fight where a shake changes the ground while you fight, then the whiteout.
+3. **The Rink:** its fights pay 576 coins and The Snow Globe's 0. Once the globe has fights, bring The Rink down to about 250. `[economy]` in the log of `runGameTestServer` says what each pays.
+4. **The request at the way in** hangs half outside the picture of someone who arrives. Move it a few blocks toward the middle.
+5. Then step 6 of §12.
 
 ## 13. Not tried by anybody
 

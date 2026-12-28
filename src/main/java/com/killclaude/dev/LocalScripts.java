@@ -47,6 +47,8 @@ final class LocalScripts {
         then(50, player -> check(on(player).stream().allMatch(l -> l.mood() == LocalEntity.Mood.CHEERING), "they cheer"));
         world(buttons, "garden_shed");
         world(buttons, "by_the_bucket");
+        world(buttons, "lost_and_warm");
+        world(buttons, "finest_findings");
     }
 
     private static void world(Map<String, PlacedButton> buttons, String shop) {
