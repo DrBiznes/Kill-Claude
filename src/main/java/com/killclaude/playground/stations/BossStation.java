@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class BossStation extends BasicStation {
     public BossStation() {
-        super("bosses", "BOSS FIGHTS", District.PLAZA, 30, Blocks.BLACK_CONCRETE);
+        super("bosses", "BOSS FIGHTS", District.PLAZA, 15, Blocks.BLACK_CONCRETE);
     }
 
     @Override

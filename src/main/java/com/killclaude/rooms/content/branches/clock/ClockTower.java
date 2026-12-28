@@ -258,13 +258,16 @@ public final class ClockTower {
         site.labels.put("gate_" + ID, new Vec3(gx - 0.8, f + 6, z + 0.5));
     }
 
-    /** Where the wool stands, with the whole layer below, and a line down. */
+    /** Where the wool stands, and a line down. Shutters keep out whoever climbs up the outside, and open on the whole layer once the boss is free. */
     private void balcony() {
         int feet = feet(4);
         s.box(x + 15, feet - 1, z - 5, x + 23, feet - 1, z + 5, (bx, y, bz, seed, depth) -> (bx == x + 23 || Math.abs(bz - z) == 5 ? Blocks.WAXED_CUT_COPPER : Blocks.DARK_OAK_PLANKS).defaultBlockState());
         s.clear(x + 17, feet, z - 5, x + 23, feet + 6, z + 5);
         for (int i = 0; i < 5; i++) s.box(x + 16, feet - 2 - i, z - 4, x + 22 - i, feet - 2 - i, z + 4, Blocks.STRIPPED_DARK_OAK_WOOD);
         for (int bx = x + 17; bx <= x + 23; bx++) for (int bz = z - 5; bz <= z + 5; bz++) if (bx == x + 23 || Math.abs(bz - z) == 5) s.set(bx, feet, bz, Blocks.DARK_OAK_FENCE);
+        for (int bx : new int[] {x + 17, x + 23}) for (int side : new int[] {-5, 5}) s.box(bx, feet, z + side, bx, feet + 4, z + side, Blocks.STRIPPED_DARK_OAK_WOOD);
+        s.box(x + 17, feet + 5, z - 6, x + 24, feet + 5, z + 6, Blocks.WAXED_OXIDIZED_CUT_COPPER);
+        s.set(x + 20, feet + 5, z, s.look.light);
         WoolStand.build(site, s, ID, x + 20, feet, z - 2, Direction.SOUTH);
         BlockPos post = new BlockPos(x + 21, feet + 1, z + 4);
         s.set(post.getX(), feet, post.getZ(), Blocks.DARK_OAK_FENCE);
@@ -274,6 +277,15 @@ public final class ClockTower {
         Vec3 to = new Vec3(ex + 0.5, ey, ez + 0.5);
         s.box(ex - 1, ey, ez, ex - 1, ey + 4, ez, Blocks.STRIPPED_DARK_OAK_WOOD);
         s.cable(new Vec3(post.getX() + 0.5, feet + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.ChainBlock.AXIS, Direction.Axis.Z));
+        // All three sides are one door. Last, because the line goes through it.
+        List<BlockPos> shutters = new ArrayList<>();
+        for (int h = 1; h <= 4; h++) {
+            for (int bx = x + 18; bx <= x + 22; bx++) for (int side : new int[] {-5, 5}) shutters.add(new BlockPos(bx, feet + h, z + side));
+            for (int bz = z - 4; bz <= z + 4; bz++) shutters.add(new BlockPos(x + 23, feet + h, bz));
+        }
+        BlockState shut = Blocks.WAXED_OXIDIZED_COPPER_GRATE.defaultBlockState();
+        shutters.forEach(p -> s.set(p.getX(), p.getY(), p.getZ(), shut));
+        site.doors.put("clock_shutters", new Site.Door("clock_shutters", shutters, shut, true));
         site.zips.add(new Site.Zip(post, new Vec3(post.getX() + 0.5, feet + 0.6, post.getZ() + 0.5), to));
         site.route(post.getX() - 1, feet, post.getZ(), ex, ey, ez);
     }
@@ -295,7 +307,7 @@ public final class ClockTower {
 
         int feet = feet(4);
         site.arrival("boss_" + ID, x - 6.5, feet, z + 0.5, -90);
-        site.fights.add(new Site.Fight("clock_top", room(4, 7), List.of("clock_in_4"), List.of("clock_out_4"), spawns(4), 0, 1, true, null,
+        site.fights.add(new Site.Fight("clock_top", room(4, 7), List.of("clock_in_4"), List.of("clock_out_4", "clock_shutters"), spawns(4), 0, 1, true, null,
                 live -> live.run.say(Component.translatable("killclaude.boss.grandfather.free"))));
         Vec3 stands = new Vec3(x + 6, feet, z + 0.5);
         site.bosses.put("clock_top", new Site.Boss(EnemyEntities.GRANDFATHER.id(), stands, (live, boss) -> {

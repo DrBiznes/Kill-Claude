@@ -87,6 +87,12 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
         return out;
     }
 
+    /** The world a level belongs to, by name, whichever of its maps this is. What is the same on all of them goes by this. The id of any other level is its own. */
+    public static String of(String map) {
+        int dot = map.indexOf('.');
+        return dot < 0 ? map : map.substring(0, dot);
+    }
+
     /** Which branch stands on each spot of a map. */
     public List<String> buildings(String map) {
         if (!maps().contains(map)) throw new IllegalArgumentException(id + " has no map " + map);

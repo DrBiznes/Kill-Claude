@@ -1427,7 +1427,7 @@ public final class Run {
     /** What the part of the layer they are in is called. */
     Component whereabouts(ServerPlayer player) {
         LiveSite site = siteOf(player);
-        return site == null || site == hub ? Component.translatable("killclaude.map." + hub.site.id) : Wings.get(site.site.id).title();
+        return site == null || site == hub ? Component.translatable("killclaude.map." + Layer.of(hub.site.id)) : Wings.get(site.site.id).title();
     }
 
     private static @Nullable Vec3 nearestWayBack(LiveSite site, ServerPlayer player) {
