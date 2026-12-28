@@ -14,16 +14,19 @@ import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.host.HostEntity;
+import com.killclaude.world.hub.gate.GateCall;
 import com.killclaude.world.hub.host.HubClaude;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.ServerChatEvent;
@@ -60,12 +63,20 @@ final class HubHostScript {
         then(10, HubHostScript::click);
         then(5, player -> says(player, "gate"));
         then(100, HubHostScript::lookAtHim);
-        // Somebody comes to the gate while he is far off.
-        then(1, player -> stand(player, new Vec3(0.5, 137, -66)));
-        for (int i = 0; i < 4; i++) then(50, HubHostScript::lookAtHim);
-        then(5, player -> {
+        // Somebody rings the bell while he fishes at the other end of the land.
+        home();
+        go(buttons, "bell");
+        then(120, player -> check(HubClaude.where(player).startsWith("fishing"), "far off before the bell: " + HubClaude.where(player)));
+        then(20, player -> {
+            BlockPos bell = HubLayout.LAND.world(HubHost.BELL);
+            look(player, bell.getCenter());
+            player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(bell.getCenter(), Direction.SOUTH, bell, false));
+        });
+        for (int i = 0; i < 9; i++) then(i == 0 ? 5 : 12, HubHostScript::lookAtHim);
+        then(1, player -> {
             HostEntity he = HubClaude.near(player, 60);
-            check(he != null && he.doing().equals("sorting") && he.position().distanceTo(gate()) < 3, "at the gate ten seconds after somebody came: " + HubClaude.where(player));
+            check(he != null && he.doing().equals("sorting") && he.position().distanceTo(gate()) < 3, "at the gate five seconds after the bell: " + HubClaude.where(player));
+            check(GateCall.asked(player) || he != null && !he.says().getString().isEmpty(), "he answers the bell: " + (GateCall.asked(player) ? "the start screen" : he == null ? "gone" : key(he)));
             stand(player, gate().add(0, 0, 3));
         });
         then(20, HubHostScript::lookAtHim);
@@ -169,6 +180,11 @@ final class HubHostScript {
 
     private static void click(ServerPlayer player) {
         HostEntity he = HubClaude.near(player, 60);
+        // A click does nothing while a line of his is still being written, such as the greeting.
+        if (he != null && he.talking() && he.saysFor() < 25) {
+            PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(5, HubHostScript::click));
+            return;
+        }
         if (he == null) check(false, "nobody to click: " + HubClaude.where(player));
         else he.interact(player, InteractionHand.MAIN_HAND);
         lookAtHim(player);

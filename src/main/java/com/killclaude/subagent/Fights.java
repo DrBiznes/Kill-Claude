@@ -15,7 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 
 /** Whether somebody is in a fight: until the end of it in a run, also between two waves, and anywhere else while enemies are near and awake. */
-final class Fights {
+public final class Fights {
     private Fights() {}
 
     private static final Map<UUID, Set<String>> ON = new HashMap<>();
@@ -40,7 +40,7 @@ final class Fights {
         return place + "/" + fight;
     }
 
-    static boolean on(ServerPlayer player) {
+    public static boolean on(ServerPlayer player) {
         if (!ON.getOrDefault(player.getUUID(), Set.of()).isEmpty()) return true;
         return !player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SubagentTuning.FIGHT_RANGE), Fights::awake).isEmpty();
     }

@@ -47,6 +47,7 @@ public final class KillClaude {
         com.killclaude.world.hub.people.People.init(modBus);
         com.killclaude.world.hub.opening.Opening.init(modBus);
         com.killclaude.world.hub.host.HubClaude.init(modBus);
+        com.killclaude.follower.WalkingClaude.init(modBus);
         com.killclaude.world.hub.bench.Bench.init(modBus);
         com.killclaude.sound.SoundModule.init(modBus);
         com.killclaude.credits.Credits.init(modBus);

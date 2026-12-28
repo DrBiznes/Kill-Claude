@@ -143,6 +143,7 @@ public final class RunSelfTest {
         if (RUNS <= 0) return;
         ToldCheck.init();
         StatsCheck.init();
+        FollowerCheck.init();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
             if (turnAway && event.getEntity() instanceof ServerPlayer player) player.connection.disconnect(Component.literal("not now"));
         });
@@ -511,6 +512,7 @@ public final class RunSelfTest {
         log("  the host lacks {} items", locked.size());
         waitTicks(20);
         check(seenOutside.isEmpty(), "the crossing led out of the run");
+        if (run.lastLayer() && !leaving) check(run.claudeGone(), "Claude didn't go ahead through the portal home");
         check(next.id().equals(run.id()) && next.runSeed() == run.runSeed(), "the next layer is another run");
         check(next.seed() != run.seed(), "both layers are drawn alike");
         check(on(RunSelfTest::lockedItems).equals(locked), "the next layer gives other items: without " + on(RunSelfTest::lockedItems) + ", not " + locked);
@@ -528,6 +530,7 @@ public final class RunSelfTest {
         if (run.stage()) return next;
         if (!leaving) LostRobot.after(true);
         ToldCheck.problems(run, true).forEach(RunSelfTest::problem);
+        FollowerCheck.problems(run).forEach(RunSelfTest::problem);
         return next;
     }
 
@@ -543,6 +546,8 @@ public final class RunSelfTest {
         LostRobot.help(run, name -> {
             if (photos) picture(name);
         });
+        // The tide stays high until the run leaves: nothing of it may be left behind.
+        run.hub().site.interacts.stream().filter(i -> i.id().equals("tide_wheel")).findFirst().ifPresent(wheel -> act(() -> wheel.action().accept(run.hub(), me())));
 
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;
@@ -1097,6 +1102,20 @@ public final class RunSelfTest {
         return things.stream().noneMatch(stack -> PackRules.hasRoom(who.getInventory(), stack));
     }
 
+    /** Two blocks from something for sale, on a side with nothing in between: a counter has a wall behind it and a post at its end. */
+    private static BlockPos inFront(LiveSite hub, BlockPos goods) {
+        for (net.minecraft.core.Direction side : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.SOUTH)) {
+            BlockPos next = goods.below().relative(side);
+            if (roomFor(hub, next) && roomFor(hub, next.relative(side))) return next.relative(side);
+        }
+        throw new Failed("no room to stand in front of what is for sale at " + goods);
+    }
+
+    private static boolean roomFor(LiveSite hub, BlockPos feet) {
+        BlockPos at = hub.site.world(feet);
+        return hub.level.getBlockState(at).getCollisionShape(hub.level, at).isEmpty() && hub.level.getBlockState(at.above()).getCollisionShape(hub.level, at.above()).isEmpty();
+    }
+
     /** Buys one of each, and tries to buy it again. */
     private static void shop(Run run) {
         if (run.hub().site.goods.isEmpty()) return;
@@ -1110,9 +1129,7 @@ public final class RunSelfTest {
             // Of the locals' three things everyone gets one, and the first one it is.
             boolean refused = offer.goods().shelf() != null && offer.goods().shelf() != run.hub().site.goods.stream().filter(g -> g.shelf() != null).findFirst().orElseThrow().shelf();
             boolean patch = offer.goods().meal() == com.killclaude.director.Meal.PATCH;
-            // In front of a local's counter, not behind it with them.
-            Direction front = offer.goods().shelf() == null ? Direction.WEST : run.hub().site.locals.stream().filter(Site.Local::keeper).findFirst().map(k -> Direction.fromYRot(k.yaw())).orElse(Direction.WEST);
-            act(() -> stand(run.hub(), pos.relative(front, 2).below()));
+            act(() -> stand(run.hub(), inFront(run.hub(), pos)));
             waitTicks(20);
             act(() -> party().forEach(p -> {
                 BlockPos at = run.hub().site.world(pos);
@@ -1130,7 +1147,8 @@ public final class RunSelfTest {
                 // With a full pack it lies at their feet. A second client on the same machine can be slow to come and get it.
                 BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : noRoom(p, List.of(offer.stack())) || p.getInventory().contains(i -> i.is(offer.stack().getItem()));
                 for (int i = 0; i < 20 && !on(got::getAsBoolean); i++) waitTicks(20);
-                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName());
+                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName() + " at " + on(() -> p.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))) + " from it, and lies at "
+                        + on(() -> run.hub().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12)).stream().map(i -> i.getItem() + " " + i.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))).toList()));
             }
             if (offer.goods().meal() != null) {
                 act(() -> {
@@ -3378,6 +3396,7 @@ public final class RunSelfTest {
         if (MOVES.equals("lend")) lending(run, false);
         for (Move move : Move.values()) check(!on(() -> MoveServer.has(me(), move)), "still has " + move + " after the run");
         ToldCheck.problems(run, FINALE.isEmpty()).forEach(RunSelfTest::problem);
+        FollowerCheck.problems(run).forEach(RunSelfTest::problem);
         StatsCheck.problems(run, breaks, 0).forEach(RunSelfTest::problem);
         home(run, marker, before);
         log("run on {} seed {} over: {} after {} s", map, seed, run.outcome(), run.ticks() / 20);

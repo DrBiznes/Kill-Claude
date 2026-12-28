@@ -81,6 +81,7 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
     private boolean airborne;
     private boolean feintHopDone;
     private Vec3 jumpStart = Vec3.ZERO;
+    private Vec3 skateFrom = Vec3.ZERO;
     private Vec3 jumpLand = Vec3.ZERO;
     private boolean standalone;
 
@@ -176,6 +177,11 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
     }
 
     @Override
+    protected List<String> attackNames() {
+        return List.of("eight", "spray", "jump", "hop");
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel) || !isAlive()) return;
@@ -207,7 +213,8 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
                 }
                 if (ticks < telegraphDuration()) return;
                 setEnemyState(EnemyState.ATTACK);
-                triggerAction("attack_" + attackKind().anim);
+                triggerAction("attack_" + (attackKind() == Attack.BIG_JUMP && !feintHopDone ? "hop" : attackKind().anim));
+                skateFrom = position();
                 if (attackKind() == Attack.BIG_JUMP) {
                     airborne = true;
                     jumpStart = position();
@@ -292,6 +299,12 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
         double rx = Math.min(9.0, arena().radius() - 4.0);
         double x = c.x + Math.sin(t) * rx;
         double z = c.z + Math.sin(t * 2.0) * (rx * 0.55);
+        // It starts from wherever it was, so it glides onto the line, nose first all the way round.
+        double on = Math.min(1.0, ticks / 8.0);
+        x = skateFrom.x + (x - skateFrom.x) * on;
+        z = skateFrom.z + (z - skateFrom.z) * on;
+        double dx = x - getX(), dz = z - getZ();
+        if (dx * dx + dz * dz > 1.0e-3) turnTo(yawOf(dx, dz), 30);
         setPos(x, c.y, z);
         if (ticks % 4 == 0) {
             for (Player player : level().players()) {
@@ -329,6 +342,7 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
             setPos(getX(), arcY, getZ());
             if (ticks >= 10) {
                 feintHopDone = true;
+                triggerAction("attack_jump");
                 jumpStart = position();
                 stateTicks = 0;
             }

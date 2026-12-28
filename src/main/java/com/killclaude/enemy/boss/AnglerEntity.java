@@ -149,7 +149,10 @@ public class AnglerEntity extends BossEntity {
                         sl.sendParticles(ParticleTypes.GLOW, getX(), getY(0.7), getZ(), 8, 1.0, 0.5, 1.0, 0.05);
                     }
                 }
-                if (ticks >= current.telegraph) enter(EnemyState.ATTACK);
+                if (ticks >= current.telegraph) {
+                    enter(EnemyState.ATTACK);
+                    triggerAction("attack_" + attackName());
+                }
             }
             case ATTACK -> {
                 if (current == Attack.LOOK) {
@@ -205,6 +208,7 @@ public class AnglerEntity extends BossEntity {
             playEnemySound(SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 1.2f, 1.1f);
         }
         enter(EnemyState.TELEGRAPH);
+        triggerAction("telegraph_" + attackName());
     }
 
     private void fireLookShot() {
@@ -236,6 +240,11 @@ public class AnglerEntity extends BossEntity {
     @Override
     protected String attackName() {
         return current != null ? current.name().toLowerCase(java.util.Locale.ROOT) : "look";
+    }
+
+    @Override
+    protected List<String> attackNames() {
+        return List.of("look", "snap", "bubbles");
     }
 
     @Override

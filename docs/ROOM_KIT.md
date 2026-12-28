@@ -152,6 +152,7 @@ First choices, Claude's call. A taken-over layer keeps its biome.
 | **Animals and monsters** | **Never** | Our own save switches spawning off by a game rule. A dedicated server doesn't, and until now only the empty biome saved us. So block it in code for all our dimensions |
 | **Rain, snow, thunder** | **Off.** Weather is a choice of the level's builder | The weather cycle is off in our own save only. Force clear weather in our dimensions |
 | **Freezing** | **Off** | In a cold biome open water turns to ice even without snowfall. It hangs on random ticks, so stop those in our dimensions. That also stops leaves falling and copper aging in a finished level |
+| **Flowing water** | **Off in the run world** (`mixin/StillWaterMixin`) | Water and lava stay where a level puts them. A pool that thaws in Thaw ran out into the whole branch. So author falling water block by block (`Land.FALLING`), and fill every block a stage floods |
 | **Music** | **Off.** Our own system decides (SOUND §3) | `SelectMusicEvent` |
 | **Ambient sounds:** a loop in Nether biomes, and cave noises in dark places in nearly all | The loop may stay if it suits. Cave noises are off, except where a builder wants them | The sound thread |
 

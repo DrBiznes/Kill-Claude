@@ -2,6 +2,7 @@ package com.killclaude.rooms.content.cold_storage;
 
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
+import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -28,12 +29,12 @@ final class ColdMassing {
 
     private static final BlockState HANGING_LANTERN = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
 
-    static void build(Sculpt s, Land land) {
+    static void build(Site site, Sculpt s, Land land) {
         icebreaker(s);
         iceHotel(s);
         entryShed(s);
-        claudeSnowman(s, land);
-        grokSnowmen(s, land);
+        claudeSnowman(site, s, land);
+        grokSnowmen(site, s, land);
     }
 
     // ---- Landmarks --------------------------------------------------------------------------
@@ -805,7 +806,7 @@ final class ColdMassing {
      * Claude is still building (§9): a giant headless snowman in spruce scaffolding on the west lake,
      * off-road and off-plot at (-42, 60, -22), with its carrot-nosed head resting on open ice beside it at (-35, 60, -16).
      */
-    private static void claudeSnowman(Sculpt s, Land land) {
+    private static void claudeSnowman(Site site, Sculpt s, Land land) {
         int cx = -42, cz = -22;
         int cy = Math.max(ColdStorage.LAKE, land.top(cx, cz));
 
@@ -823,6 +824,7 @@ final class ColdMassing {
         s.set(hx - 1, cy + 4, hz + 3, Blocks.COAL_BLOCK);
         s.set(hx + 1, cy + 4, hz + 3, Blocks.COAL_BLOCK);
         s.box(hx, cy + 3, hz + 3, hx, cy + 3, hz + 5, Blocks.ORANGE_CONCRETE);
+        site.sights.put("snowman_head", new Vec3(hx + 0.5, cy + 1, hz + 6.5));
 
         // Spruce scaffolding frame around the headless snowman
         int x0 = cx - 7, x1 = cx + 7, z0 = cz - 7, z1 = cz + 7;
@@ -844,7 +846,7 @@ final class ColdMassing {
      * Grok was here (§9): five identical flat-gray snowmen in a neat row on a poured concrete slab on the
      * east shore, off-road and off-plot at (62, y, 68), lit by the ONLY cold sea lanterns in the level.
      */
-    private static void grokSnowmen(Sculpt s, Land land) {
+    private static void grokSnowmen(Site site, Sculpt s, Land land) {
         int cx = 62, cz = 68;
         int baseY = ColdStorage.LAKE;
         for (int x = cx - 10; x <= cx + 10; x++) {
@@ -868,6 +870,8 @@ final class ColdMassing {
             s.set(sx, baseY + 7, sz, Blocks.BLACK_CONCRETE); // flat gray/black hat
             s.set(sx, baseY + 4, sz + 1, Blocks.GRAY_CONCRETE);
         }
+
+        site.sights.put("snowmen", new Vec3(cx + 0.5, baseY + 1, cz + 2.5));
 
         // Cold white sea-lantern posts flanking the concrete slab (the ONLY cold lamps in Cold Storage)
         for (int lx : new int[] {cx - 9, cx + 9}) {

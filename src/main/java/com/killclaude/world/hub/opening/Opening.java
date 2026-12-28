@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.opening;
 
+import com.killclaude.follower.WalkingClaude;
 import com.killclaude.layout.Layers;
 import com.killclaude.lobby.Lobby;
 import com.killclaude.meta.Profiles;
@@ -11,6 +12,7 @@ import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
+import com.killclaude.run.Says;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
@@ -213,7 +215,7 @@ public final class Opening {
             claude.lookAt(listener);
             claude.say(said, quiet);
             for (ServerPlayer player : due) {
-                if (HubClaude.near(player, ALONE) != null) player.sendSystemMessage(Component.translatable("killclaude.claude.says", said));
+                if (HubClaude.near(player, ALONE) != null) player.sendSystemMessage(Says.chat(said, false));
                 if (stop == 0) Profiles.change(player, Seen.PART, Seen::withMet);
             }
             if (++line < lines.size()) return true;
@@ -249,8 +251,14 @@ public final class Opening {
             List<String> lines = Stop.lines(run.world().id());
             int each = 110;
             if (now < 0 || now % each != 0) return false;
-            if (now / each < lines.size()) player.sendSystemMessage(Component.translatable("killclaude.claude.says", Component.translatable(lines.get(now / each))));
-            if (now / each < lines.size()) return false;
+            if (now / each < lines.size()) {
+                Component line = Component.translatable(lines.get(now / each));
+                // He has come along, so it is over his head too. In the chat it is there for whoever looks the other way.
+                WalkingClaude claude = WalkingClaude.of(run);
+                if (claude != null) claude.say(line);
+                player.sendSystemMessage(Says.chat(line, false));
+                return false;
+            }
             Profiles.change(player, Seen.PART, Seen::withArrived);
             return true;
         });

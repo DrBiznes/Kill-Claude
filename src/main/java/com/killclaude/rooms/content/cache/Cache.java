@@ -115,6 +115,8 @@ public final class Cache {
         if (bare) site.plots.addAll(PLOTS);
         else {
             CacheMassing.build(s, land, openRoof);
+            // Under the bow of the ship on its chains.
+            site.sights.put("wreck", new Vec3(-59.5, SAND + 1, -32.5));
             PumpHouse.build(site, s);
             CacheDoors.build(site, s);
             CacheChest.build(site, s);
@@ -347,7 +349,7 @@ public final class Cache {
         return best;
     }
 
-    /** Water falling from a spring at {@code top}. The game dries up a fall without one, and a spring runs into every gap beside it: so it sits in rock. */
+    /** Water falling from a spring at {@code top}. Where water flows (not in the run world, StillWaterMixin) a fall without one dries up, and a spring runs into every gap beside it: so it sits in rock. */
     static void fall(Sculpt s, int x, int bottom, int top, int z) {
         for (int y = bottom; y < top; y++) s.set(x, y, z, Land.FALLING);
         s.set(x, top, z, Blocks.WATER);

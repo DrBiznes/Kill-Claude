@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The interactive places of The Cache's main area (docs/layers/cache/README.md §2, §3):
@@ -107,6 +108,7 @@ final class CachePlaces {
         // The request, beside the entry ledge looking straight toward the giant chest.
         Plot entry = Cache.plot("entry");
         s.chat(entry.x() - 4, entry.y() + 2, entry.z() - 6, "killclaude.sign.cache.request");
+        site.sights.put("treasure", new Vec3(entry.x() - 3.5, entry.y() + 1, entry.z() - 4.5));
     }
 
     /** Galley stove under a sail at plot "food" (-30, 44, 102), facing east. */
@@ -245,6 +247,7 @@ final class CachePlaces {
         }
         s.box(px, f, pz, px, f + 2, pz, Blocks.WAXED_CUT_COPPER);
         s.set(px, f + 3, pz, Blocks.LANTERN);
+        site.sights.put("tide_wheel", new Vec3(px - 0.5, f, pz + 0.5));
         BlockPos wheelPos = new BlockPos(px - 1, f + 1, pz);
         s.set(wheelPos.getX(), wheelPos.getY(), wheelPos.getZ(),
                 Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));

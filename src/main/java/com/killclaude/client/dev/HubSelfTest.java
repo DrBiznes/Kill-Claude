@@ -42,6 +42,7 @@ import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.world.hub.TrainingGround;
 import com.killclaude.world.hub.gate.client.GateClient;
 import com.killclaude.world.hub.gate.client.GateScreen;
+import com.killclaude.world.hub.host.HubClaude;
 import com.killclaude.world.hub.keepsakes.Bestiary;
 import com.killclaude.world.hub.keepsakes.Examples;
 import com.killclaude.world.hub.keepsakes.RunLog;
@@ -257,8 +258,9 @@ public final class HubSelfTest {
         List<String> heard = new java.util.ArrayList<>();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientChatReceivedEvent event) -> {
             if (event.getMessage().getContents() instanceof TranslatableContents said && said.getArgs().length > 0
-                    && said.getArgs()[0] instanceof net.minecraft.network.chat.Component line && line.getContents() instanceof TranslatableContents t && t.getKey().startsWith(Stop.BASE)) {
+                    && said.getArgs()[said.getArgs().length - 1] instanceof net.minecraft.network.chat.Component line && line.getContents() instanceof TranslatableContents t && t.getKey().startsWith(Stop.BASE)) {
                 heard.add(t.getKey());
+                check(event.getMessage().getString().contains(line.getString()), "the chat shows " + event.getMessage().getString());
                 KillClaude.LOGGER.info("[hubTest] he says {}", event.getMessage().getString());
             }
         });
@@ -295,6 +297,13 @@ public final class HubSelfTest {
             check(hosts == 1, "he is there " + hosts + " times");
             check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the run did not start");
         });
+        step("he looks round in it", () -> heard.contains("killclaude.opening.terraces.1"), 5, () -> {});
+        server("he has come along", player -> {
+            var claude = com.killclaude.follower.WalkingClaude.of(RunManager.current());
+            check(claude != null && claude.body() != null && claude.body().talking(), "he isn't there to say it");
+            if (claude != null && claude.body() != null) aim(player, player.getEyePosition(), claude.body().getEyePosition());
+        });
+        step("he says it to me", () -> heard.contains("killclaude.opening.terraces.2"), 15, () -> shot("opening_along"));
         step("in the first world", () -> MyProfile.get(Seen.PART).arrived(), 5, () -> {
             check(heard.contains("killclaude.opening.terraces.1") && heard.contains("killclaude.opening.terraces.2"), "he said nothing in the first world");
             check(heard.size() == java.util.Set.copyOf(heard).size(), "he said something twice: " + heard);
@@ -776,15 +785,34 @@ public final class HubSelfTest {
 
     private static void talk(String role) {
         Minecraft mc = Minecraft.getInstance();
-        step("talk to " + role, HubSelfTest::inWorld, 10, () -> {
-            for (var entity : mc.level.entitiesForRendering()) {
-                if (!(entity instanceof ClaudeEntity claude) || !claude.skin().equals(role)) continue;
-                check(mc.player.canInteractWithEntity(claude, 0), "too far from " + role + ": " + mc.player.position());
-                mc.gameMode.interact(mc.player, claude, InteractionHand.MAIN_HAND);
-                return;
-            }
-            check(false, "nobody called " + role);
+        boolean[] rang = new boolean[1];
+        // He may be anywhere. When he comes for the bell, that is as good as a click.
+        if (role.equals("host")) {
+            step("is he there", HubSelfTest::inWorld, 10, () -> rang[0] = !reaches(role));
+            server("the bell", player -> {
+                if (rang[0]) HubClaude.ring(player);
+            });
+            // His first words may come with a screen.
+            step("he is", () -> !rang[0] || reaches(role), 30, () -> {});
+        }
+        step("talk to " + role, () -> rang[0] || inWorld(), 10, () -> {
+            if (rang[0]) return;
+            ClaudeEntity claude = find(role);
+            check(claude != null, "nobody called " + role);
+            if (claude == null) return;
+            check(reaches(role), "too far from " + role + ": " + mc.player.position());
+            mc.gameMode.interact(mc.player, claude, InteractionHand.MAIN_HAND);
         });
+    }
+
+    private static ClaudeEntity find(String role) {
+        for (var entity : Minecraft.getInstance().level.entitiesForRendering()) if (entity instanceof ClaudeEntity claude && claude.skin().equals(role)) return claude;
+        return null;
+    }
+
+    private static boolean reaches(String role) {
+        ClaudeEntity claude = find(role);
+        return claude != null && Minecraft.getInstance().player.canInteractWithEntity(claude, 0);
     }
 
     private static void walk(Vec3 to) {

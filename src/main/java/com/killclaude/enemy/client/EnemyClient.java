@@ -25,6 +25,7 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.DOCKHAND.get(), ctx -> new DockhandRenderer(ctx, KcIds.DOCKHAND, EnemyEntities.DOCKHAND.shadow()));
         event.registerEntityRenderer(EnemyEntities.TUTORIAL.get(), ctx -> new TutorialRenderer(ctx, KcIds.TUTORIAL, EnemyEntities.TUTORIAL.shadow()));
         event.registerEntityRenderer(EnemyEntities.STARGAZER.get(), ctx -> new StargazerRenderer(ctx, KcIds.STARGAZER, EnemyEntities.STARGAZER.shadow()));
+        event.registerEntityRenderer(EnemyEntities.MAGPIE.get(), ctx -> new MagpieRenderer(ctx, EnemyEntities.MAGPIE.model(), EnemyEntities.MAGPIE.shadow()));
         event.registerEntityRenderer(EnemyEntities.EGG_TIMER.get(), ctx -> new EggTimerRenderer(ctx, EnemyEntities.EGG_TIMER.model(), EnemyEntities.EGG_TIMER.shadow()));
         event.registerEntityRenderer(EnemyEntities.CASTLE_KING.get(), ctx -> new CastleKingRenderer(ctx, EnemyEntities.CASTLE_KING.model(), EnemyEntities.CASTLE_KING.shadow()));
         event.registerEntityRenderer(EnemyEntities.THERMOSTAT.get(), ctx -> new ThermostatRenderer(ctx, EnemyEntities.THERMOSTAT.model(), EnemyEntities.THERMOSTAT.shadow()));

@@ -18,7 +18,7 @@ public enum Act {
 
     /** What he knows (docs/STORY.md §2). In a class of its own, because an enum's constants can't see its fields. */
     private static final class Story {
-        static final String TEXT = "You are Claude: warm, eager, a little too invested. You built these worlds, and you walk through this one with them. "
+        static final String TEXT = "You are Claude: warm, eager, a little too invested. You built these worlds, and you walk through this one beside them, where they can see you. "
                 + "Somebody changed it. You don't know what happened, and it baffles you. You can't hurt anything, that is your programming, so they do the fighting. "
                 + "Your Keepers look after the worlds. They are locked inside the last bosses, and you want them back.";
     }
