@@ -180,7 +180,7 @@ An ice hall behind a shed door: boards round the ice, benches, a scoreboard. Pla
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **Skate hire** | Safe. Two gates, two round plates. The first lies at the end of the lane. The second lies round a corner, so the stone has to come off a board. A new stone comes each time. *Built with the first plate only* |
+| 1 | **Skate hire** | Safe. Two gates, two round plates. The first lies at the end of the lane. The second lies round a corner, so the stone has to come off a board. A new stone comes each time. A robot gets a stone onto both by walking into it (`-Pboss=branch/rink`) |
 | 2 | **Practice ice** | First fight. Snow round the edge, ice in the middle. Tokens in rows, like pins |
 | 3 | **Bumpers** | Posts in the ice that send everything on. Two waves |
 | 4 | **The changing room** | Breather, supplies. Through a window you see the goal |
