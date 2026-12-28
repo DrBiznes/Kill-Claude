@@ -142,6 +142,7 @@ public final class RunSelfTest {
         if (RUNS <= 0) return;
         ToldCheck.init();
         StatsCheck.init();
+        FollowerCheck.init();
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
             if (turnAway && event.getEntity() instanceof ServerPlayer player) player.connection.disconnect(Component.literal("not now"));
         });
@@ -526,6 +527,7 @@ public final class RunSelfTest {
         if (run.stage()) return next;
         if (!leaving) LostRobot.after(true);
         ToldCheck.problems(run, true).forEach(RunSelfTest::problem);
+        FollowerCheck.problems(run).forEach(RunSelfTest::problem);
         return next;
     }
 
@@ -3374,6 +3376,7 @@ public final class RunSelfTest {
         if (MOVES.equals("lend")) lending(run, false);
         for (Move move : Move.values()) check(!on(() -> MoveServer.has(me(), move)), "still has " + move + " after the run");
         ToldCheck.problems(run, FINALE.isEmpty()).forEach(RunSelfTest::problem);
+        FollowerCheck.problems(run).forEach(RunSelfTest::problem);
         StatsCheck.problems(run, breaks, 0).forEach(RunSelfTest::problem);
         home(run, marker, before);
         log("run on {} seed {} over: {} after {} s", map, seed, run.outcome(), run.ticks() / 20);
