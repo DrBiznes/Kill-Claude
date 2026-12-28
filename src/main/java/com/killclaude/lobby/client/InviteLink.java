@@ -65,7 +65,9 @@ public final class InviteLink {
             return;
         }
         if (DEV_PORT != 0) server.setUsesAuthentication(false);
-        boolean opened = server.publishServer(Playground.owns(server) ? GameType.CREATIVE : GameType.ADVENTURE, false, DEV_PORT != 0 ? DEV_PORT : HttpUtil.getAvailablePort());
+        boolean playground = Playground.owns(server);
+        // In the playground everybody may use commands.
+        boolean opened = server.publishServer(playground ? GameType.CREATIVE : GameType.ADVENTURE, playground, DEV_PORT != 0 ? DEV_PORT : HttpUtil.getAvailablePort());
         if (!opened || !hasE4mc()) state = State.FAILED;
         KillClaude.LOGGER.info("Opening the world to friends: listening {}, e4mc {}", opened, hasE4mc() ? "present" : "missing");
     }

@@ -73,6 +73,7 @@ public final class PlaygroundPartyTest {
             case 1 -> when(mc, "opens the menu beside the guest", () -> inPlayground(mc) && mc.level.players().size() == 2, () -> press(PressPayload.OPEN));
             case 2 -> when(mc, "sees the switch the guest pressed", () -> MenuRobot.shown(SWITCH).equals("on"), () -> {
                 shot(mc, "switch");
+                if (!mc.player.hasPermissions(4)) finish(mc, "FAIL: the host isn't op");
                 if (holdsGun(mc)) finish(mc, "FAIL: the guest's gun came to the host");
                 mc.setScreen(null);
             });
@@ -115,8 +116,10 @@ public final class PlaygroundPartyTest {
             });
             case 3 -> when(mc, "has a gun and the switch", () -> holdsGun(mc) && MenuRobot.shown(SWITCH).equals("on"), () -> {
                 if (!mc.player.getInventory().contains(new ItemStack(Items.BOOKSHELF))) finish(mc, "FAIL: no bookshelves from Minecraft's items");
+                if (!mc.player.hasPermissions(4)) finish(mc, "FAIL: the guest isn't op");
+                mc.player.connection.sendCommand("give @s minecraft:emerald");
             });
-            case 4 -> when(mc, "starts a run for both", () -> true, () -> press(RUN));
+            case 4 -> when(mc, "used a command, and starts a run for both", () -> mc.player.getInventory().contains(new ItemStack(Items.EMERALD)), () -> press(RUN));
             case 5 -> when(mc, "is in the run", () -> inRun(mc) && !mc.player.isSpectator(), () -> {});
             // Not before the host has seen both in it.
             case 6 -> {

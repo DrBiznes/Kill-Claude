@@ -29,11 +29,15 @@ final class PlaygroundEvents {
     private static void onServerStarted(ServerStartedEvent event) {
         if (!Playground.owns(event.getServer())) return;
         if (event.getServer().getWorldData() instanceof PrimaryLevelData data) data.withConfirmedWarning(true);
+        event.getServer().getPlayerList().setAllowCommandsForAllPlayers(true);
         KillClaude.LOGGER.info("The playground's save: players are sent to {} on login", com.killclaude.KcIds.PLAYGROUND.location());
     }
 
     private static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !Playground.owns(player.server)) return;
+        // Everybody may use every command here, friends too. Again on each login, as opening a world to friends sets it anew.
+        player.server.getPlayerList().setAllowCommandsForAllPlayers(true);
+        player.server.getPlayerList().sendPlayerPermissionLevel(player);
         if (Playground.isPlayground(player.level())) {
             PlaygroundBuilder.ensureBuilt(player.serverLevel());
             player.setGameMode(Playground.mode(player));

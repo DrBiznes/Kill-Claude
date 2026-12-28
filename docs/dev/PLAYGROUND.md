@@ -65,6 +65,7 @@ Press **Q** (the key for dropping things, whatever yours is; with Ctrl it still 
 
 Everyone has the menu, and anyone may press anything. Items, moves and going somewhere are for whoever pressed.
 
+- **Everybody is op,** friends too, and cheats are always on: every command works for everyone, also on a dedicated playground server. The real game stays without cheats.
 - **Switches are for all,** such as **Can't be hurt** and what FIGHT is set to. Everyone's open menu follows, and the others read who changed what.
 - **A run takes along everybody who stands in the playground.** Whoever wants to stay behind presses **Only watch** (WATCHING) first.
 - **A press in a run takes the whole party back,** and says who it was. Whoever only watches leaves alone, and the run goes on.
