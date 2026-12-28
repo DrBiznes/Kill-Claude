@@ -51,7 +51,8 @@ final class RoadScript {
         if (!ONLY.isEmpty() && !ONLY.equals(name)) return;
         then(20, p -> RoadStation.play(p, from));
         boolean[] in = new boolean[1];
-        for (int i = 0; i < 60; i++) then(10, p -> {
+        // The scene with Claude begins at once.
+        for (int i = 0; i < (name.equals("taken") ? 8 : 60); i++) then(10, p -> {
             if (!in[0] && site(p) != null) in[0] = true;
         });
         then(5, p -> check(name + ": in the level", site(p) != null, "at " + at(p)));
@@ -82,12 +83,33 @@ final class RoadScript {
     }
 
     static void road(Map<String, PlacedButton> buttons) {
+        start("taken", null, RoadScript::taken);
         start("versions", null, RoadScript::versions);
         start("rooms", null, RoadScript::rooms);
         start("crash", RoadStation.CRASH, RoadScript::crash);
         start("boss", RoadStation.BOSS, RoadScript::boss);
         start("gate", RoadStation.GATE, RoadScript::gate);
         start("shore", RoadStation.SHORE, RoadScript::shore);
+    }
+
+    /** Claude is there, then the box is, and in the end neither. */
+    private static void taken() {
+        boolean[] seen = new boolean[2];
+        for (int i = 0; i < 64; i++) then(5, p -> {
+            look(p, 1.5, LongWay.ROOMS, 11, 160, boxes(p) > 0 ? -20 : 0);
+            seen[0] |= claudes(p) == 1;
+            seen[1] |= boxes(p) > 0;
+        });
+        then(0, p -> check("taken: Claude was there and so was the box", seen[0] && seen[1], "Claude " + seen[0] + ", box " + seen[1]));
+        then(0, p -> check("taken: both are gone", claudes(p) == 0 && boxes(p) == 0, claudes(p) + " of him, " + boxes(p) + " parts of the box"));
+    }
+
+    private static int claudes(ServerPlayer p) {
+        return p.serverLevel().getEntitiesOfClass(com.killclaude.world.hub.ClaudeEntity.class, p.getBoundingBox().inflate(60)).size();
+    }
+
+    private static int boxes(ServerPlayer p) {
+        return p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.class, p.getBoundingBox().inflate(60), d -> d.getTags().contains("kc_road_box")).size();
     }
 
     private static void versions() {

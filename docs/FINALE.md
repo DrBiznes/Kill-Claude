@@ -17,6 +17,8 @@ What comes after the last layer. In 0.1.0 that is layer 3, later layer 4. The st
 
 The portal home snaps halfway. You land on a road through the sky, made of scraps of every world Claude built. His island is ahead from the first step, small, then larger. An orange light goes before you: it is what is left of him, and it never speaks.
 
+**Claude is taken** (`Taken`, **Claude's call**, james hasn't said yet whether he should come along to the island). He has walked with the party through three layers. In the first ten seconds he sees the light of his house and runs ahead ("That's my house! Come on!"), a cardboard box drops over him ("Oh. It's dark. Is this one of yours?") and is pulled up out of sight. Then the light is there. Nobody is held, no name falls, and nothing hints at who did it. It is one class with one call from `RoadShow`, so it is easy to move or drop. The walking Claude stays away from both stages of the ending: this scene and the last fight bring their own.
+
 **Built** (2026-12-28, `ending/road`). A robot has played every stretch from its own button on the board THE LONG WAY HOME. No person has yet. What is still Claude's guess and wants a playtest: the speeds of the seam, how fast the road falls, how long the street is.
 
 One level, straight ahead, four stretches. Except in 1a, falling costs what it does everywhere (BOSSES §1, rule 7). It puts you back at the last safe ground.
