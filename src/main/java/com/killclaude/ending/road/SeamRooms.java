@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -57,7 +58,12 @@ final class SeamRooms {
                 if (stays) firm.put(player.getUUID(), player.position());
             }
             Vec3 back = firm.get(player.getUUID());
-            if (back != null) site.safeAt(player, back);
+            if (back == null) return;
+            site.safeAt(player, back);
+            // Before the pit gets them, which would hurt: here the ground is taken away, so a fall costs only the way.
+            if (player.getY() - site.site.origin.getY() > LongWay.HIGH - 9) return;
+            site.run.teleport(player, back, player.getYRot());
+            site.level.playSound(null, BlockPos.containing(back), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 0.8f);
         }
 
         @Override
@@ -70,7 +76,8 @@ final class SeamRooms {
     /** Room 1: it goes to the far end and comes back, at a walk. Claude's side is behind it. */
     static final class WalkWithIt extends Room {
         private static final double SPEED = 4.0 / 20;
-        private static final int WAITS = 24;
+        /** Ticks it rests at the near end, and at the far one: there the last bridge goes from its far end, so whoever waited for all of it needs time to walk it. */
+        private static final int WAITS = 24, WAITS_FAR = 70;
         private int rested;
 
         WalkWithIt(LiveSite live, Seam.Plan plan) {
@@ -79,9 +86,9 @@ final class SeamRooms {
 
         @Override
         void run(List<ServerPlayer> here) {
-            if (seam.rests() && ++rested > WAITS) {
+            Seam.Plan p = seam.plan;
+            if (seam.rests() && ++rested > (seam.goal() == p.low() ? WAITS_FAR : WAITS)) {
                 rested = 0;
-                Seam.Plan p = seam.plan;
                 seam.send(seam.goal() > (p.low() + p.high()) / 2.0 ? p.low() : p.high() + 1);
             }
             seam.tick(SPEED);
@@ -139,8 +146,8 @@ final class SeamRooms {
                 if (!cleared) seam.send(p.high() + 1);
                 cleared = true;
             } else if (site.fighting(TwoVersions.FIGHT) && seam.rests()) {
-                // Never all of it for one of them, so there is always somebody to hit.
-                seam.send(seam.goal() > 0 ? p.low() + 5 : p.high() - 4);
+                // Once each way all of it is his: whoever was thrown against a wall is real then too, or the gate would never open.
+                seam.send(seam.goal() > 0 ? p.low() : p.high() - 4);
             }
             seam.tick(SPEED);
             AABB room = site.site.world(Site.box(p.x0 - 1, p.y0 - 1, p.z0 - 4, p.x1 + 1, p.y1 + 6, p.z1 + 4));

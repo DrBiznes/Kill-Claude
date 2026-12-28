@@ -6,6 +6,8 @@ import com.killclaude.enemy.boss.BitBucketEntity;
 import com.killclaude.enemy.boss.BrainFreezeEntity;
 import com.killclaude.enemy.boss.CastleKingEntity;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
+import com.killclaude.enemy.boss.CollectorArmEntity;
+import com.killclaude.enemy.boss.CollectorEntity;
 import com.killclaude.enemy.boss.CoreDumperEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
 import com.killclaude.enemy.boss.EggTimerEntity;
@@ -25,6 +27,7 @@ import com.killclaude.enemy.boss.StackerEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
 import com.killclaude.enemy.boss.StationmasterEntity;
 import com.killclaude.enemy.boss.SweeperEntity;
+import com.killclaude.enemy.boss.ThermostatEntity;
 import com.killclaude.enemy.boss.TutorialEntity;
 import java.util.Collection;
 import java.util.Collections;
@@ -36,6 +39,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -241,6 +245,12 @@ public final class EnemyEntities {
     public static final Enemy<StackerEntity> STACKER = Enemy.boss("stacker", StackerEntity::new, StackerEntity.HP_PER_ROUND)
             .size(3.0f, 4.0f, 1.8f).shadow(1.4f).standIn("high_striker").add();
 
+    /** The last ones of the two worlds of layer 3 (docs/BOSSES.md §40 to §43). */
+    public static final Enemy<ThermostatEntity> THERMOSTAT = Enemy.boss("thermostat", ThermostatEntity::new, ThermostatEntity.HP_PER_ROUND)
+            .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
+    public static final Enemy<CollectorEntity> COLLECTOR = Enemy.boss("collector", CollectorEntity::new, CollectorEntity.HP_PER_ROUND)
+            .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
+
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)
             .size(0.6f, 0.9f, 0.6f).speed(0.25).sight(64).add();
@@ -287,6 +297,11 @@ public final class EnemyEntities {
             () -> EntityType.Builder.<SkipperAnchorEntity>of(SkipperAnchorEntity::new, MobCategory.MISC).sized(2.2f, 2f)
                     .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.id("skipper_anchor").toString()));
 
+    /** One arm of The Collector. */
+    public static final DeferredHolder<EntityType<?>, EntityType<CollectorArmEntity>> COLLECTOR_ARM = ENTITY_TYPES.register("collector_arm",
+            () -> EntityType.Builder.<CollectorArmEntity>of(CollectorArmEntity::new, MobCategory.MISC).sized(1.6f, 4.4f).eyeHeight(2.2f)
+                    .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.id("collector_arm").toString()));
+
     /** A boss that was freed and helps against The Tutorial. */
     public static final DeferredHolder<EntityType<?>, EntityType<FriendEntity>> TUTORIAL_FRIEND = ENTITY_TYPES.register("tutorial_friend",
             () -> EntityType.Builder.<FriendEntity>of(FriendEntity::new, MobCategory.MISC).sized(2.6f, 3.2f)
@@ -314,6 +329,7 @@ public final class EnemyEntities {
         for (Enemy<?> enemy : ALL.values()) event.put(enemy.get(), enemy.attributes());
         event.put(TUTORIAL_MARK.get(), Mob.createMobAttributes().build());
         event.put(SKIPPER_ANCHOR.get(), Mob.createMobAttributes().build());
+        event.put(COLLECTOR_ARM.get(), Mob.createMobAttributes().add(Attributes.KNOCKBACK_RESISTANCE, 1).build());
         event.put(TUTORIAL_FRIEND.get(), Mob.createMobAttributes().build());
     }
 }
