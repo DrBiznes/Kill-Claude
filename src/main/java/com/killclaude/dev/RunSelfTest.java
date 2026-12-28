@@ -1104,20 +1104,23 @@ public final class RunSelfTest {
             for (int i = 18; i < 36; i++) p.getInventory().setItem(i, ItemStack.EMPTY);
         }));
         run.hub().loot().offers().forEach((pos, offer) -> {
+            // Of the locals' three things everyone gets one, and the first one it is.
+            boolean refused = offer.goods().shelf() != null && offer.goods().shelf() != run.hub().site.goods.stream().filter(g -> g.shelf() != null).findFirst().orElseThrow().shelf();
             boolean patch = offer.goods().meal() == com.killclaude.director.Meal.PATCH;
             act(() -> stand(run.hub(), pos.offset(-2, -1, 0)));
             waitTicks(20);
             act(() -> party().forEach(p -> {
                 BlockPos at = run.hub().site.world(pos);
-                if (offer.goods().meal() == null) check(!used(run, at), offer.stack() + " shows sold out before everyone had one");
+                if (offer.goods().meal() == null && !refused) check(!used(run, at), offer.stack() + " shows sold out before everyone had one");
                 // Nobody is sold a Patch they can't use.
                 if (patch) com.killclaude.items.Hotfix.drain(p);
                 int had = com.killclaude.items.Tokens.balance(p);
                 run.hub().use(p, at);
                 run.hub().use(p, at);
-                check(com.killclaude.items.Tokens.balance(p) == had - offer.price(), "the shop took " + (had - com.killclaude.items.Tokens.balance(p)) + " for " + offer.stack());
+                check(com.killclaude.items.Tokens.balance(p) == had - (refused ? 0 : offer.price()), "the shop took " + (had - com.killclaude.items.Tokens.balance(p)) + " for " + offer.stack());
             }));
             waitTicks(60);
+            if (refused) return;
             for (ServerPlayer p : on(RunSelfTest::party)) {
                 // With a full pack it lies at their feet. A second client on the same machine can be slow to come and get it.
                 BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : noRoom(p, List.of(offer.stack())) || p.getInventory().contains(i -> i.is(offer.stack().getItem()));

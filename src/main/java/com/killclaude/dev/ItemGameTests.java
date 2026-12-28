@@ -98,7 +98,7 @@ public final class ItemGameTests {
             boolean tagged = !com.killclaude.items.BuildTag.of(stack).isEmpty();
             s.check(tagged == (stack.getItem() instanceof com.killclaude.items.PassiveItem), stack + (tagged ? " has tags" : " has no tags"));
         }
-        for (Passive passive : Passive.values()) s.check(found.containsKey(ItemModule.item(passive)), passive.id + " never came up");
+        for (Passive passive : Passive.values()) s.check(found.containsKey(ItemModule.item(passive)) != passive.shopOnly(), passive.id + (passive.shopOnly() ? " is only for its shop" : " never came up"));
         s.done();
     }
 
@@ -321,7 +321,7 @@ public final class ItemGameTests {
     public static void itemLoot(GameTestHelper helper) {
         Stage s = new Stage(helper, new BlockPos(-16, 78, -10));
         List<String> ids = LootRolls.ids();
-        for (Passive passive : Passive.values()) s.check(ids.contains("item/" + passive.id), passive.id + " is not in the loot");
+        for (Passive passive : Passive.values()) s.check(ids.contains("item/" + passive.id) != passive.shopOnly(), passive.id + (passive.shopOnly() ? " is in the loot" : " is not in the loot"));
         boolean piece = false, passive = false;
         for (long seed = 0; seed < 60; seed++) {
             for (ItemStack stack : LootRolls.roll(s.player, LootRolls.Source.CHEST, 1, seed)) {
