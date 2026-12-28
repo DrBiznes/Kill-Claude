@@ -96,7 +96,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `meta` | Unlocks, challenges, per-player save data |
 | `credits` | The credits after a win and on the main menu |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own for a run) |
-| `camera` | Tilt, shakes, the view over the shoulder (V), films |
+| `camera` | Tilt, shakes, shoulder view (V), films |
 | `net` | Custom payloads |
 | `dev` | Self-tests, robots, photo mode |
 
