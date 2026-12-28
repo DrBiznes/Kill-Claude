@@ -25,7 +25,6 @@ public final class TargetsStation extends BasicStation {
                 StationButton.toggle("kind", "Target is a", TargetRange::typeName, TargetRange::nextType),
                 StationButton.toggle("ammo", "Endless ammo", () -> PlayerSwitches.isEndlessAmmo() ? "on" : "off", PlayerSwitches::toggleEndlessAmmo),
                 StationButton.asPlayer("refill", "Refill", "ammo + charges", "killclaude arena give refill"),
-                StationButton.asPlayer("benched", "Old guns", "benched builds", "killclaude arena give benched"),
                 StationButton.action("remove", "Remove", "targets", player -> TargetRange.clear(player.serverLevel())));
     }
 }

@@ -22,6 +22,8 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "Lets remove chakrams and chakram set starting kit from the game" | Gone, with the class (arsenal §0). Its bay in the class hall is a music corner | **Waiting** |
 | "we can also get rid of force push" | Gone (arsenal §0) | **Waiting** |
 | "maybe those shrines can become the weapon upgrade areas" | The Reroll Shrine is the weapon shrine now, and weapons have versions (COMBAT §2.2a) | **Waiting** |
+| "right now we have too few weapons for decisions to be made" | All 41 guns drop: the 35 that were set aside are back (arsenal §2). Three melee weapons with chains and specials: Pointer, Tab and Shift, Legacy Code (arsenal §4c). Wands and guns of our own come next | **Waiting** |
+| "we wanted weapon only slots are the hotbar [...] and then the inventory is for the ror2 style items and ammo" | Weapons, food, scrolls, grenades, spellbooks and tools only fit in the hotbar and the offhand. The pack takes items and ammo (COMBAT §2) | **Waiting** |
 
 ## Playtest six
 

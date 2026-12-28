@@ -77,6 +77,7 @@
   "item.killclaude.swap_space.stack": "A second copy adds nothing.",
   "killclaude.pack.ammo": "Only for ammo",
   "killclaude.pack.full": "No room in your pack for this. Throw something out first.",
+  "killclaude.pack.hotbar_full": "Your hotbar is full. Throw something out to take %s.",
   "item.killclaude.pretraining": "Pretraining",
   "item.killclaude.pretraining.desc": "+6% damage for every branch finished in this run.",
   "item.killclaude.pretraining.stack": "Each copy: +6% damage for every branch.",

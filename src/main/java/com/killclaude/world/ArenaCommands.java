@@ -97,15 +97,14 @@ final class ArenaCommands {
     }
 
     /**
-     * {@code give guns|builds|benched|loot <tier>|spells|weapons|ammo [count]|modifiers|item <item> [count]} and
+     * {@code give guns|builds|loot <tier>|spells|weapons|ammo [count]|modifiers|item <item> [count]} and
      * {@code give refill}: test loadouts for players already in the arena. Stand-in for chests and shops
      * (M3). {@code modifiers} is dev wiring only: no kit or button hands out modifier items (COMBAT §2.2).
      */
     private static LiteralArgumentBuilder<CommandSourceStack> giveBranch(CommandBuildContext build) {
         return Commands.literal("give")
                 .then(Commands.literal("guns").executes(ctx -> give(ctx, "guns", withAmmo(GunKit.artificeArsenal()))))
-                .then(Commands.literal("builds").executes(ctx -> give(ctx, "builds", withAmmo(GunBuilds.rack(false)))))
-                .then(Commands.literal("benched").executes(ctx -> give(ctx, "benched", GunBuilds.rack(true))))
+                .then(Commands.literal("builds").executes(ctx -> give(ctx, "builds", withAmmo(GunBuilds.rack()))))
                 .then(Commands.literal("loot").then(Commands.argument("tier", IntegerArgumentType.integer(1, 3))
                         .executes(ctx -> give(ctx, "loot", weaponLoot(ctx.getSource().getPlayerOrException(),
                                 IntegerArgumentType.getInteger(ctx, "tier"))))))

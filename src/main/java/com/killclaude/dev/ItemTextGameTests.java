@@ -4,8 +4,11 @@ import static com.killclaude.items.ItemTuning.*;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Move;
+import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.OwnTuning;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.combat.melee.MeleeTuning;
 import com.killclaude.combat.reply.ReplyTuning;
 import com.killclaude.combat.spell.SpellTuning;
 import com.killclaude.combat.summon.SummonTuning;
@@ -190,6 +193,12 @@ public final class ItemTextGameTests {
         item(w, "rate_limiter.desc", ThrownTuning.STASIS_TICKS / 20.0, (ThrownTuning.STASIS_SLOW_AMPLIFIER + 1) * 15);
         item(w, "rate_limiter.more", ThrownTuning.STASIS_RADIUS);
         item(w, "blade.desc", 3, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_CLEAVE_DAMAGE);
+        item(w, "pointer.desc", 3, MeleeTuning.THRUST_DAMAGE, MeleeTuning.LONG_THRUST_DAMAGE);
+        item(w, "pointer.more", MeleeTuning.SKEWER_DAMAGE, MeleeTuning.SKEWER_RECHARGE / 20.0);
+        item(w, "tab_shift.desc", 3, MeleeTuning.CUT_DAMAGE, MeleeTuning.CROSS_DAMAGE);
+        item(w, "tab_shift.more", MeleeTuning.DANCE_TICKS / 20.0, MeleeTuning.DANCE_DAMAGE);
+        item(w, "legacy_code.desc", 2, MeleeTuning.SLAB_DAMAGE, MeleeTuning.SMASH_DAMAGE, MeleeTuning.SMASH_HELD_DAMAGE);
+        item(w, "legacy_code.more", MeleeTuning.PLUNGE_DAMAGE, MeleeTuning.PLUNGE_RADIUS, MeleeTuning.PLUNGE_RECHARGE / 20.0);
         item(w, "reply_all.desc", ReplyTuning.REPLY_DAMAGE, ReplyTuning.DAMAGE);
         item(w, "reply_all.more", ReplyTuning.COPIES, ReplyTuning.COPY_DAMAGE, ReplyTuning.ROUND_DAMAGE);
         item(w, "swap_space.desc", SWAP_DAMAGE * 100, PackRules.ROW);
@@ -217,6 +226,12 @@ public final class ItemTextGameTests {
         says(w, "killclaude.gun.token_stream.desc", OwnTuning.STREAM_PER_HIT * OwnTuning.STREAM_MAX_HITS * 100);
         says(w, "killclaude.gun.hot_path.desc", OwnTuning.FLARE_DAMAGE);
         says(w, "killclaude.gun.full_stop.desc", OwnTuning.PUNCTUATION_LAST * 100);
+        says(w, "killclaude.gun.final_answer.desc", OwnTuning.STOP_SEQUENCE_MULTIPLIER * 100);
+        says(w, "killclaude.gun.cold_start.desc", OwnTuning.FIRST_TOKEN_MULTIPLIER * 100);
+        says(w, "killclaude.gun.keep_alive.desc", OwnTuning.CACHE_HIT_ROUNDS);
+        for (GunBuild build : GunBuilds.all()) for (String text : new String[] {".desc", ".lore"}) {
+            if (!Language.getInstance().has("killclaude.gun." + build.id() + text)) w.add(build.id() + " has no " + text);
+        }
         says(w, "killclaude.gun.edge_case.desc", OwnTuning.BANK_PER_BOUNCE * 100);
         says(w, "killclaude.gun.long_context.desc", OwnTuning.LINE_PER_ENEMY * 100);
         helper.assertTrue(w.isEmpty(), String.join("; ", w));

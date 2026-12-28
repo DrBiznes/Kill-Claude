@@ -1,4 +1,4 @@
-# M1b — The arsenal: locked guns, the playtest pool, benched builds, thrown weapons, spells, Blade feel
+# M1b — The arsenal: locked guns, the gun pool, thrown weapons, spells, Blade feel
 
 Started 2026-11-30. Claude directs this part (user's call). Design source: COMBAT_AND_ITEMS §2.2–2.4.
 Where this page and an older plan disagree, this page wins and COMBAT has been updated to match.
@@ -38,11 +38,11 @@ Where this page and an older plan disagree, this page wins and COMBAT has been u
 The old `PlayerContainerEvent.Open` "room clear" rule is removed. `arena give modifiers` stays as a
 dev command only; no kit or button hands out modifier items.
 
-## 2. The gun pool and the benched builds
+## 2. The gun pool
 
-**Only six guns drop (2026-12-27).** After playtest one the user asked for fewer weapons with more work in
-each. Each pool gun has one *signature*: a trick no other gun has (`combat/gun/Signatures`, numbers in
-`OwnTuning`), with its own effects, sounds and glow. The list is the `pool(...)` lines in `GunBuilds`.
+**All 41 builds drop** (**Decided**, james, 2026-12-28: "The base guns with custom locked modifiers are also good we can keep all of those that we ahve made").
+From 2026-12-27 to then only six did, so there was nothing to choose between. Those six each have a *signature*: a trick no other gun has
+(`combat/gun/Signatures`, numbers in `OwnTuning`), with its own effects and sounds. The other 35 (below) are the everyday finds. The list is the `pool(...)` lines in `GunBuilds`.
 
 | Gun | Rarity | Frame | Signature | Also baked |
 |---|---|---|---|---|
@@ -53,24 +53,19 @@ each. Each pool gun has one *signature*: a trick no other gun has (`combat/gun/S
 | Edge Case | Legendary | Blackpowder Revolver | **Bank Shot**: every bounce adds 50% damage (up to +150%) and turns at the nearest enemy in sight | Trick Bullet ×2, Voltaic Core, Hair Trigger |
 | Long Context | Legendary | Musket | **Long Context**: one huge shot through everything in line, 40% stronger for each enemy it has been through (up to +200%) | Scope |
 
-- **Glow** (`combat/gun/client/GunGlowLayer`): five of them use Iron's Arms models, so each is drawn again in
-  its own colour over the bright parts of the texture: blue, gold, white, green, teal. The highlight map is
+- **Glow** (`combat/gun/client/GunGlowLayer`): every build on an Iron's Arms model is drawn again in a colour of its own
+  over the bright parts of the texture, so two guns on one frame never look the same. The highlight map is
   made in memory from the installed texture; we still ship none of their files.
 - **Kickback runs on the shooter's client**, which keeps the speed it has. The server only forgives the fall.
-- **Pool rarity is set by hand.** The count of modifiers below is for the benched builds.
-- **To bring a gun back**, turn its `build(...)` line into a `pool(...)` line. Give it a signature first.
-
-The rest of this section is the **benched** list: still built and tested, but no chest, shrine or playground
-button gives them (`/killclaude arena give benched` does).
+- **Rarity is set by hand,** from how much a gun changes a fight (TIERS §2), not from its modifier count. So the four that were Legendary by count are Rare,
+  and Random Seed is Uncommon: a Legendary needs a signature.
+- **A new build** is one `pool(...)` line with a tier and tags, a colour in `GunGlowLayer`, its name, `.desc` and `.lore` in `guns.json`, and a sentence for the director in
+  `ai/Facts`. Game tests ask for the texts. Its id can't have `_and_` or `_for_` in it, because trades are written with those.
 
 A build = an Iron's Arms frame + modifiers baked into its slots + our name, lore line and rarity.
 Baking fills the gun's own modifier container exactly the way the screen does (same component, same
 patch rebuild), so a baked gun behaves as if a player had installed them. Data:
 `combat/gun/GunBuilds` (`GunBuild` records). Stack component `killclaude:gun_build` = build id.
-
-Rarity = modifier count, with a modifier of ours counting as two: Common 0–1, Uncommon 2, Rare 3,
-Legendary 4+. Name colour is the vanilla
-rarity colour (white, yellow, aqua, magenta).
 
 | # | Build | Frame | Baked modifiers | Rarity | Reads as |
 |---|---|---|---|---|---|
@@ -98,17 +93,17 @@ rarity colour (white, yellow, aqua, magenta).
 | 24 | Freeze Frame | Arquebus | Frozen Jacket, Mechanical Repeater, Gun Oil | Rare | Auto freeze rifle |
 | 25 | Flame War | Clockwork Rifle | Incendiary Tip, Scattershot, Hair Trigger | Rare | Burning bullet hose |
 | 26 | Infinite Loop | Six Shooter | Enchanted Bullet ×2, Hair Trigger | Rare | Rarely uses ammo |
-| 27 | Zero Day | Arquebus | Seeking Powder, Steel Core, Overcharged Powder, Scope, Voltaic Core | Legendary | Homing, piercing, chaining |
-| 28 | Context Collapse | Musket | Singularity Charge, Blackpowder Charge, Lead Core, Steel Core | Legendary | Pull them in, then blow them up |
-| 30 | Monolith | Clockwork Rifle | Mechanical Accelerator, Overcharged Powder, Frozen Jacket, Voltaic Core, Gun Oil | Legendary | Everything, at full auto |
+| 27 | Zero Day | Arquebus | Seeking Powder, Steel Core, Overcharged Powder, Scope, Voltaic Core | Rare | Homing, piercing, chaining |
+| 28 | Context Collapse | Musket | Singularity Charge, Blackpowder Charge, Lead Core, Steel Core | Rare | Pull them in, then blow them up |
+| 30 | Monolith | Clockwork Rifle | Mechanical Accelerator, Overcharged Powder, Frozen Jacket, Voltaic Core, Gun Oil | Rare | Everything, at full auto |
 | 32 | Verbose Mode | **Token Stream** | Scattershot, Buffer Spring | Uncommon | Even more bullets |
 | 33 | Keep-Alive | **Token Stream** | **Cache Hit** | Uncommon | Kills keep it firing |
 | 34 | Remote Call | Musket | **Far Lookup** | Uncommon | Better the farther away you are |
 | 35 | Final Answer | Six Shooter | **Stop Sequence** | Uncommon | Count to six |
 | 36 | Cold Start | Blackpowder Revolver | **First Token**, Frozen Jacket | Rare | A freezing opener after each reload |
-| 37 | Random Seed | Clockwork Rifle | **High Temperature**, Gun Oil | Rare | Wildly uneven damage |
+| 37 | Random Seed | Clockwork Rifle | **High Temperature**, Gun Oil | Uncommon | Wildly uneven damage |
 | 38 | Edge Network | Arquebus | **Far Lookup**, Scope | Rare | Four long shots |
-| 39 | Stream of Consciousness | **Token Stream** | **Cache Hit**, **High Temperature**, Voltaic Core | Legendary | Chaining, uneven, rarely stops |
+| 39 | Stream of Consciousness | **Token Stream** | **Cache Hit**, **High Temperature**, Voltaic Core | Rare | Chaining, uneven, rarely stops |
 
 Bold = ours.
 
@@ -135,7 +130,7 @@ No Blockbench was used.
 
 ## 2b. Our own modifiers (2026-12-25)
 
-The six signatures are in §2. These are only on benched builds now.
+The six signatures are in §2.
 
 `GunModifier`s registered by us in `combat/gun/OwnModifiers`. Like the others they are only ever baked
 into builds: their items (`killclaude:<id>_modifier`) are in no loot table. Bullets carrying one leave a
@@ -227,6 +222,29 @@ Code `combat/reply`, numbers in `ReplyTuning`, model from `art/items/melee_model
 
 **The model:** the reply-all icon on a pole of about 2.4 blocks, held at the leather in the middle. The front arrow is cream and the back one gold, both edged in teal light. The gold one's tail winds round the pole, and a clay seal holds the head. Its flat side faces the swing.
 
+## 4c. Melee weapons with chains (2026-12-28, Claude's call, awaiting playtest)
+
+**Decided** (james): more melee weapons, of a few kinds as in the Souls games, with three or four hits that differ and a special as in Elden Ring, each with a model of its own. The three below and their numbers are Claude's call.
+
+Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, RMB is the special. A press up to 8 ticks early still counts, so one can tap along. Attack speed shortens the chain, wind-ups too; cooldown rate shortens the special's recharge, which starts when it ends.
+
+| | LMB | On one enemy | RMB |
+|---|---|---|---|
+| **Pointer,** a spear (Common) | 4 thrusts at whoever stands on the line you look along: 5 blocks, 17 each, the last 6 blocks and 28 | 40 a second | A charge of about 8 blocks. Everyone in line once, 34. 5 s |
+| **Tab and Shift,** two curved swords (Uncommon) | Right, left, right, both: 3 blocks, 11 each, 19 for both. Each carries you a little ahead | 43 | Held, up to 2.5 s: you spin, walk a third faster and go where you like. 9 every 4 ticks to all within 3.2. 5 s |
+| **Legacy Code,** a slab of old stone (Rare) | Two swings of 160° and 4.4 blocks for 45, 0.3 s after they begin. The third comes down in front, 5 blocks, 70. Held back for up to a second it does up to 110 | 50, held back 48 | A leap. Where you land the ground breaks, 60 within 4.5 blocks, light enemies fly up. 8 s |
+
+- **For balance:** a Common does about 40 a second on one enemy, an Uncommon 44, a Rare 50 (`chainsKeepToTheirTier` checks it).
+- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air.
+- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together.
+- **Tab and Shift is one item and two swords.** The second is drawn in the other hand as long as that is empty.
+- **A leap** lands when you do, however deep that is, and never hurts you. The player's own client moves them (`MeleePayload`), so it is smooth, and the server hits where it sees them.
+
+**To make a new one:** a `Chain` (each hit: reach, arc or width, damage, time, wind-up, push, step), a `Special`, one line in `MeleeModule`, one in `WeaponLoot` with its tags, one in `Facts`, its texts, and its swings in `MeleeHandClient`. The playground, chests, shrine and statistics find it by themselves.
+An id must not contain `_and_` or `_for_`: the director's trades are written with them.
+
+**The models** are stand-ins from `art/items/melee_models.py`. The brief for the real ones: [../ENEMIES.md](../ENEMIES.md) §8, job 16.
+
 ## 5. Spells
 
 Redone on 2026-12-27: see [../MAGIC.md](../MAGIC.md). Still true from the first version: every cast fires `ON_CAST`, book charges
@@ -249,7 +267,7 @@ The fix is to make each hit readable on its own:
 
 ## 7. Playground
 
-The weapon range: a button for every weapon that can drop, targets with a damage meter, and **Old guns** for the benched builds. Chest rolls and the
+The weapon range: a button for every weapon that can drop and targets with a damage meter. Chest rolls and the
 weapon shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
 
 ## 8. Verified (2026-11-30)

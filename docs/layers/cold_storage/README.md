@@ -69,10 +69,10 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 
 With two wools in you ring the ship's bell. The horn answers, long. The cracks open, and a ring of ice round you, 26 to 34 from the middle, breaks into floes that tip and sink in black water. You stand on one round floe under the ship's searchlights.
 
-- **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 60, packed ice under snow, no piers, open sky. The Keeper walks off to the ship, over a gangway that comes down.
+- **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 60, packed ice under snow, no piers, open sky. The Keeper walks off to the ship, over a gangway that comes down in the north. Another one comes down in the south for the party.
 - **The fountain sinks as the first stage,** before the boss comes: `live.clearMonument()`, as `rooms/content/sandbox/Court` does, then its basin and its jets, and packed ice where it stood. The boss starts on an empty floor.
 - **The ship doesn't move.** Moving 20,000 blocks isn't worth it, and the ice breaking is what you feel. Its lights, horn, smoke and a shudder in the ground do the rest.
-- **In stages,** one ring a time, about 6 seconds. Nobody is dropped: whoever stands on the ring is put on the floe first. The ring is about 1,500 blocks.
+- **In stages,** one ring a time, about 6 seconds. Nobody is dropped: whoever stands on the ring is put on the floe first. The ring is about 1,500 blocks. Nineteen pieces of it stay, tipped, half out of the water. Nobody gets onto them.
 - **Falling in** costs a heart and a half and puts you back on the floe. Nobody has to swim.
 - **From the first minute you can see a big shape under the arena's ice,** with one faint light in it. That is the final boss, and nobody explains it.
 - **Afterwards** the ship is free and steams, and the aurora is brighter. The snow day goes on: that was a good wish.
@@ -359,7 +359,9 @@ Claude has taken this world over from Gemini. One thread has the land, its secre
 
 **In the land since then:** the sled run (§5), six secrets, curling, half steps in the snow, fires, snowmen, sleds, ice ridges and fishing holes, and the far side of the level is drawn from anywhere (`client/FarLevel`): the ship, the hotel and the globe show from the way in, whatever the player's render distance.
 
-**Next:** the finale, gone over with what james said about the other last fights (PLAYTESTS).
+**The finale** was gone over with what james said about other last fights: too many tips in chat, a third phase one can't read, too many enemies. The Thermostat keeps one rule in all three rounds, adds no enemies and says one line a round, so only its arena changed (§3).
+
+**Next:** what james says after playing it.
 
 **In the branches since then:** Thaw is rebuilt (§4d) and The Snow Globe has all six rooms (§4a). A robot solves both (`-Pboss=branch/thaw`, `-Pboss=branch/snow_globe`), no person has. The Rink's fights are half as big, because the globe has fights now and the layer paid 111% of its prices. `[economy]` in the log of `runGameTestServer` says what each pays.
 
