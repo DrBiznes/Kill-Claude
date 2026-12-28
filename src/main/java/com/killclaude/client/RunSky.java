@@ -25,19 +25,6 @@ class RunSky extends DimensionSpecialEffects {
     static void init(IEventBus modBus) {
         modBus.addListener((RegisterDimensionSpecialEffectsEvent event) -> {
             event.register(KcIds.id("run"), new Worlds());
-            event.register(KcIds.id("hub"), new RunSky());
-            // The same sea on a late afternoon that never ends, with half the warmth taken out of it (docs/HUB.md).
-            event.register(KcIds.id("hub_before"), new RunSky() {
-                @Override
-                public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
-                    return super.getBrightnessDependentFogColor(tired(color), brightness);
-                }
-
-                @Override
-                public float[] getSunriseColor(float timeOfDay, float partialTicks) {
-                    return null;
-                }
-            });
             event.register(KcIds.id("homestead"), new HomeSky(false));
             event.register(KcIds.id("homestead_before"), new HomeSky(true));
         });

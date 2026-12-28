@@ -96,7 +96,7 @@ public final class LevelGameTests {
                 check(problems, Levels.at(site.dimension, site.world(place.pos())) == site, id + ": another level stands at the place " + place.id());
             }
         }
-        check(problems, !Levels.get("hub").join().places.isEmpty() && !Levels.get("hub_before").join().places.isEmpty(), "the hub names no places");
+        check(problems, !Levels.get("homestead").join().places.isEmpty() && !Levels.get("homestead_before").join().places.isEmpty(), "the hub names no places");
         for (Site a : run) {
             for (Site b : run) {
                 if (a.id.compareTo(b.id) < 0) check(problems, !onMap(a).intersects(onMap(b)), a.id + " and " + b.id + " overlap on the map");

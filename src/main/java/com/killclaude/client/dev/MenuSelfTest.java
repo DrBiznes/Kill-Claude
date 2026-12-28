@@ -130,13 +130,13 @@ public final class MenuSelfTest {
         // The good hub, shown on purpose, and the button there that leads back.
         step("look at the hub", MenuSelfTest::inWorld, 5, () -> mc.getSingleplayerServer().execute(() ->
                 new HubStation().buttons().stream().filter(b -> b.id().equals("land_after")).findFirst().orElseThrow().action().accept(mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst())));
-        step("the way back", () -> inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 60, () -> {
+        step("the way back", () -> inWorld() && mc.player.level().dimension() == HubLayout.LAND.dimension(true), 60, () -> {
             shot("hub_way_back");
-            BlockPos button = HubLayout.GAME.world(HubLayout.GAME.back());
+            BlockPos button = HubLayout.LAND.world(HubLayout.LAND.back());
             mc.getSingleplayerServer().execute(() -> mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().teleportTo(button.getX() + 0.5, button.getY(), button.getZ() - 1.5));
         });
         step("press it", MenuSelfTest::inWorld, 20, () -> {
-            BlockPos button = HubLayout.GAME.world(HubLayout.GAME.back());
+            BlockPos button = HubLayout.LAND.world(HubLayout.LAND.back());
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(button), Direction.UP, button, false));
         });
         step("back in the playground", MenuSelfTest::inWorld, 40, () -> in(KcIds.PLAYGROUND));
@@ -169,7 +169,7 @@ public final class MenuSelfTest {
             });
         }
         step("start", () -> LobbyClient.waiting() && mc.screen != null, 20, () -> press("killclaude.lobby.button.start"));
-        step("the first hub", () -> !LobbyClient.waiting() && !LobbyClient.filming() && inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 40, () -> {
+        step("the first hub", () -> !LobbyClient.waiting() && !LobbyClient.filming() && inWorld() && mc.player.level().dimension() == HubLayout.LAND.dimension(false), 40, () -> {
             check(!Home.claudeSaved(mc.getSingleplayerServer()), "Claude was saved before the win (delete the old save first)");
             check(mc.player.getInventory().contains(StartingSet.WAND.startingItems().get(0)), "the class I picked is not in my hands");
         });
@@ -191,10 +191,10 @@ public final class MenuSelfTest {
             check(!mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst().getInventory().isEmpty(), "came back with nothing");
             RunManager.quit();
         }));
-        step("given up", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 40, () -> {});
+        step("given up", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(false), 40, () -> {});
         winARun("in the game");
-        step("the second hub", () -> inWorld() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 20, () -> check(
-                mc.level.getBlockState(HubLayout.GAME.world(HubLayout.GAME.back())).isAir(), "the game's hub has the way to the playground"));
+        step("the second hub", () -> inWorld() && mc.player.level().dimension() == HubLayout.LAND.dimension(true), 20, () -> check(
+                mc.level.getBlockState(HubLayout.LAND.world(HubLayout.LAND.back())).isAir(), "the game's hub has the way to the playground"));
         credits("won", () -> mc.setScreen(null));
         step("skipped", MenuSelfTest::inWorld, 100, () -> check(!"wait".equals(GameMusic.playing()), "the credits' song plays on without them"));
         playing("play", Home.Door.HUB);
