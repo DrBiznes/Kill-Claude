@@ -60,6 +60,7 @@ final class LivePortals {
             List<ServerPlayer> inside = here.stream().filter(p -> box.contains(p.position().add(0, 0.1, 0))).toList();
             inside.forEach(p -> onAny.add(p.getUUID()));
             boolean stays = live.fighting() && !portal.to().startsWith("wing:");
+            if (stays) inside.stream().filter(p -> !p.isSpectator() && !arrived.contains(p.getUUID())).forEach(live::tellShut);
             if (portal.party()) {
                 String place = "door/" + site.id + "/" + portal.id();
                 if (stays) {
@@ -105,12 +106,12 @@ final class LivePortals {
             for (ServerPlayer player : live.playersHere()) {
                 if (!player.isSpectator() && atDoor.test(player)) run.arrive(live, "in_" + id, List.of(player));
             }
-            boolean fight = live.fightingIn(building.inside());
-            if (fight) {
+            Predicate<ServerPlayer> left = p -> run.siteOf(p) == live && building.inside().stream().noneMatch(box -> site.world(box).contains(p.position().add(0, 0.1, 0)));
+            if (live.fightingIn(building.inside())) {
                 run.countdowns().forget(out);
+                live.playersHere().stream().filter(p -> !p.isSpectator() && left.test(p)).forEach(live::tellShut);
                 continue;
             }
-            Predicate<ServerPlayer> left = p -> run.siteOf(p) == live && building.inside().stream().noneMatch(box -> site.world(box).contains(p.position().add(0, 0.1, 0)));
             if (run.countdowns().tick(out, Gather.Kind.DOOR, left, Component.translatable("killclaude.together.main"), false) != null) {
                 run.leaveBuilding();
                 return;

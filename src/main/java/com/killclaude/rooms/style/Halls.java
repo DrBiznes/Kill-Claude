@@ -1,5 +1,6 @@
 package com.killclaude.rooms.style;
 
+import com.killclaude.combat.loot.ShrinePlate;
 import com.killclaude.director.LootRolls.Source;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.kit.Mix;
@@ -7,12 +8,15 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
+import com.killclaude.rooms.shrine.ShrineBlock;
+import com.killclaude.rooms.shrine.ShrineModule;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -117,10 +121,10 @@ public final class Halls {
             int a = Math.abs(w);
             if (a == 3) {
                 s.set(px, feet, pz, look.foot);
-                s.box(px, feet + 1, pz, px, feet + 4, pz, look.jamb);
+                s.box(px, feet + 1, pz, px, feet + 4, pz, look.trim == null ? look.jamb : look.trim.along(Direction.Axis.Y));
                 s.set(px, feet + 3, pz, look.light);
             }
-            if (a <= 3) s.set(px, feet + 5, pz, look.frame);
+            if (a <= 3) s.set(px, feet + 5, pz, look.trim == null ? look.frame : a == 3 ? look.trim.corner().get().defaultBlockState() : look.trim.along(right.getAxis()));
             if (a == 4) s.set(px, feet + 5, pz, Sculpt.stairs(look.step, w < 0 ? right : right.getOpposite(), true));
             if (a <= 2) s.set(px, feet + 6, pz, a == 2 ? Sculpt.stairs(look.step, w < 0 ? right : right.getOpposite(), false) : look.frame);
             if (a <= 2) s.box(px, feet, pz, px, feet + 4, pz, Sculpt.AIR);
@@ -160,7 +164,7 @@ public final class Halls {
         s.fill(wall, (x, y, z, seed, depth) -> {
             double a = Math.atan2(z - cz, x - cx) / (Math.PI / 4);
             return Math.abs(a - Math.round(a)) < 0.2 && Math.floorMod((int) Math.round(a), 2) == 1 ? s.look.stand
-                    : y == f ? s.look.deckRim.at(x, y, z, seed, depth) : s.look.glass;
+                    : y == f ? s.look.rim.at(x, y, z, seed, depth) : s.look.glass;
         });
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.9, f + 5, f + 5), s.look.roof);
         s.set(cx, f + 5, cz, s.look.light);
@@ -188,15 +192,34 @@ public final class Halls {
         site.doors.put(id, new Site.Door(id, cells, Onb.DOOR, true));
     }
 
-    /** The weapon shrine: its box on a plinth, facing this way, with the update on your left as you stand before it and the gamble on your right. */
-    public static void weaponShrine(Site site, Sculpt s, int x, int feet, int z, Direction faces, Block plinth) {
+    /**
+     * The weapon shrine: its box, facing this way, with the hammer that updates on your left as you stand before it and the reels that gamble on your right. Seven blocks wide and three deep.
+     *
+     * @param floor what lies under the three of them
+     */
+    public static void weaponShrine(Site site, Sculpt s, int x, int feet, int z, Direction faces, Block floor) {
         Direction left = faces.getClockWise();
-        s.set(x, feet, z, plinth);
-        s.set(x, feet + 1, z, ours("reroll_shrine"));
-        s.set(x + left.getStepX(), feet, z + left.getStepZ(), ours("shrine_update"));
-        s.set(x - left.getStepX(), feet, z - left.getStepZ(), ours("shrine_gamble"));
-        site.shrine = new BlockPos(x, feet + 1, z);
-        site.camera("weapon_shrine", x + 0.5 + faces.getStepX() * 5 + left.getStepX() * 1.5, feet + 2.6, z + 0.5 + faces.getStepZ() * 5 + left.getStepZ() * 1.5, x + 0.5, feet + 1, z + 0.5);
+        for (int w = -3; w <= 3; w++) for (int d = -1; d <= 1; d++) s.set(x + left.getStepX() * w + faces.getStepX() * d, feet - 1, z + left.getStepZ() * w + faces.getStepZ() * d, floor);
+        BlockPos box = new BlockPos(x, feet, z);
+        machine(s, box, faces, "reroll_shrine");
+        machine(s, box.relative(left, ShrinePlate.ASIDE), faces, "shrine_update");
+        machine(s, box.relative(left, -ShrinePlate.ASIDE), faces, "shrine_gamble");
+        site.shrine = box;
+        site.camera("weapon_shrine", x + 0.5 + faces.getStepX() * 6 + left.getStepX() * 1.5, feet + 2.8, z + 0.5 + faces.getStepZ() * 6 + left.getStepZ() * 1.5, x + 0.5, feet + 1, z + 0.5);
+    }
+
+    /** Digs the ground free in front of a chest where a dune or a bank of snow runs down to it, so that there is room to stand and for what comes out. */
+    public static void chestFront(Sculpt s, int x, int feet, int z, Direction faces) {
+        for (int far = 2; far <= 3; far++) for (int side = -1; side <= 1; side++) {
+            BlockPos p = new BlockPos(x, feet, z).relative(faces, far).relative(faces.getClockWise(), side);
+            if (s.v.isAir(p.getX(), feet + 2, p.getZ())) s.clear(p.getX(), feet, p.getZ(), p.getX(), feet + 1, p.getZ());
+        }
+    }
+
+    private static void machine(Sculpt s, BlockPos at, Direction faces, String id) {
+        Block block = ours(id);
+        s.set(at.getX(), at.getY(), at.getZ(), block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, faces));
+        ShrineModule.PART.get().around(((ShrineBlock) block).shrine(), faces, at, p -> s.v.isAir(p.getX(), p.getY(), p.getZ()), (p, part) -> s.set(p.getX(), p.getY(), p.getZ(), part));
     }
 
     private static Block ours(String id) {

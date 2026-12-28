@@ -128,7 +128,12 @@ public final class Terraces {
     }
 
     public static Site build() {
-        Site site = new Site("terraces", ORIGIN, 0x7E44ACEL);
+        return build("terraces", List.of("drop_tower", "greenhouse"));
+    }
+
+    /** @param buildings what stands on the tower's spot and on the house's */
+    static Site build(String map, List<String> buildings) {
+        Site site = new Site(map, ORIGIN, 0x7E44ACEL);
         site.biome = ResourceKey.create(Registries.BIOME, KcIds.id("terraces"));
         Sculpt s = site.sculpt;
         Land land = shape();
@@ -145,10 +150,11 @@ public final class Terraces {
         Details.cliffs(s, land);
         Grounds.build(site, s);
         finds(site, s);
-        BranchFronts.build(site, s);
+        BranchFronts.build(site, s, buildings);
         Details.build(site, s, land);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         Cottagers.build(site, s);
+        site.roads.addAll(land.allRoads());
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 2.5, 180);
         // Off the edge: into the clouds.
@@ -210,14 +216,14 @@ public final class Terraces {
         land.road(path, 6, new double[][] {{-86, -26, SHOULDER}, {-102, -36, SHOULDER}, {-110, -50, 72}, {-102, -66, 80}, {-90, -76, 87}, {-78, -80, CLIFFTOP}});
         // Along the top, over the fall, to the station.
         land.road(path, 6, new double[][] {{-60, -96, CLIFFTOP}, {-44, -100, CLIFFTOP}, {-20, -106, 94}, {-4, -110, SPRING}, {14, -104, SPRING}, {24, -99, 98}});
-        land.road(path, 6, new double[][] {{47, -99, 98}, {54, -100, 94}, {62, -90, 84}, {68, -80, STATION}, {76, -78, STATION}});
+        land.road(path, 6, new double[][] {{47, -99, 98}, {52, -99, 95}, {55, -92, 90}, {59.5, -86, 85}, {66, -80, STATION}, {76, -78, STATION}});
         // East: down past the tower to the greenhouse.
         land.road(path, 6, new double[][] {{84, -78, STATION}, {98, -70, 79}, {112, -64, 72}, {110, -55, SHOULDER}});
         land.road(path, 6, new double[][] {{78, -30, SHOULDER}, {66, -24, 64}, {54, -14, SHORE + 1}, {41, -8, SHORE}});
-        land.road(path, 6, new double[][] {{112, 4, SHOULDER}, {104, 14, 65}, {90, 22, 58}, {72, 30, 51}, {52, 42, LAWN}, {42, 54, LAWN}, {39, 68, LAWN}});
+        land.road(path, 6, new double[][] {{112, 4, SHOULDER}, {104, 14, 65}, {90, 22, 58}, {72, 30, 51}, {52, 42, LAWN}, {50, 47, LAWN}, {46, 52, LAWN}, {46, 59, LAWN}, {39, 68, LAWN}});
         land.road(path, 5, new double[][] {{39, 68, LAWN}, {30, 74, LAWN}, {0, 80, LAWN}});
-        // To the shed at the edge.
-        land.road(path, 5, new double[][] {{14, 126, DOORSTEP}, {26, 124, DOORSTEP}, {40, 126, DOORSTEP}});
+        // To the shed at the edge, straight on from where you arrive.
+        land.road(path, 5, new double[][] {{14, 128, DOORSTEP}, {26, 127, DOORSTEP}, {40, 126, DOORSTEP}});
         // Side ways: the picnic lookout, the east meadow, the fishing spot, the tower's back garden.
         land.road(1.7, 4, new double[][] {{6, 112, DOORSTEP}, {-20, 112, DOORSTEP}, {-44, 122, DOORSTEP}});
         land.road(1.7, 4, new double[][] {{8, 114, DOORSTEP}, {34, 113, DOORSTEP}, {58, 116, DOORSTEP}});
@@ -376,9 +382,9 @@ public final class Terraces {
         old(s, land, -57, 116, 19, 13);
         old(s, land, 44, 46, 17, 11);
         old(s, land, -122, 20, 16, 11);
-        // The same tree five times in a row: somebody made this more efficient (STORY §3).
+        // The same tree five times in a row: somebody made this more efficient (STORY §3). Between two paths and on neither.
         for (int i = 0; i < 5; i++) {
-            int x = 22, z = 124 - i * 5, y = land.top(x, z);
+            int x = 15 + i * 4, z = 119, y = land.top(x, z);
             if (y == Land.NONE) continue;
             for (int h = 1; h <= 6; h++) s.set(x, y + h, z, Blocks.BIRCH_LOG);
             Block leaf = Blocks.BIRCH_LEAVES;
@@ -440,6 +446,7 @@ public final class Terraces {
     }
 
     private static void cameras(Site site) {
+        site.camera("sky_west", -20, 82, 60, -200, 100, 30).camera("sky_south", -20, 100, 60, 0, 90, 300);
         site.camera("entry", 10, 40.7, 131, -4, 74, -60).camera("hero", 40, 104, 150, -8, 62, -30).camera("above", 0, 190, 100, 0, 40, -14).camera("shore", 6, 60, 44, -14, 74, -66)
                 .camera("lawn", -2, 48.7, 98, -2, 60, 30).camera("fall", 23, 59.5, -44, 38, 80, -96).camera("west", -30, 62, 24, -106, 74, -30).camera("playground", -84, 74, 28, -106, 72, -30)
                 .camera("observatory", -66, 95, -70, -66, 110, -130).camera("view", -58, 97, -88, 30, 44, 60).camera("arch", 58, 92, -66, 34, 98, -104).camera("station", 60, 88, -72, 92, 92, -112)

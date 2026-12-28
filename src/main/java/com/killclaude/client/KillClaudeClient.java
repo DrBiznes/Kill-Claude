@@ -26,7 +26,7 @@ public final class KillClaudeClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientCombatState.reset());
 
         KitClient.init(modBus);
-        GunClient.init();
+        GunClient.init(modBus);
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
         com.killclaude.items.trade.client.TradeInRenderer.init(modBus);
@@ -43,17 +43,20 @@ public final class KillClaudeClient {
         com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.content.cold_storage.client.ColdStorageClient.init(modBus);
         com.killclaude.rooms.content.branches.wreck.client.WreckClient.init(modBus);
+        com.killclaude.rooms.content.branches.clock.client.ClockClient.init(modBus);
         com.killclaude.rooms.chest.client.ChestClient.init(modBus);
+        com.killclaude.rooms.shrine.client.ShrineRenderer.init(modBus);
         com.killclaude.rooms.lift.client.LiftClient.init(modBus);
         com.killclaude.rooms.text.client.FloatingTextRenderer.init(modBus);
         com.killclaude.physics.toys.client.ToysClient.init(modBus);
+        com.killclaude.physics.slide.client.SlideClient.init(modBus);
+        com.killclaude.physics.rope.client.RopeClient.init(modBus);
         com.killclaude.world.tube.client.TubeClient.init(modBus);
         com.killclaude.world.miniature.client.WorldTableRenderer.init(modBus);
         com.killclaude.ending.client.EndingClient.init(modBus);
-        RunSky.init(modBus);
+        com.killclaude.client.sky.Skies.init(modBus);
         HomeCurrent.init(NeoForge.EVENT_BUS);
         FarLand.init(NeoForge.EVENT_BUS);
-        FarLevel.init(NeoForge.EVENT_BUS);
         com.killclaude.world.hub.client.HubClient.init(modBus);
         com.killclaude.world.hub.people.client.PeopleClient.init(modBus);
         com.killclaude.world.hub.host.client.HostClient.init(modBus);
@@ -78,6 +81,7 @@ public final class KillClaudeClient {
         com.killclaude.meta.client.MyProfile.init();
         com.killclaude.meta.unlock.client.UnlockClient.init();
         PlaygroundAutoJoin.init();
+        com.killclaude.playground.menu.client.MenuClient.init(modBus);
         PlaygroundSelfTestClient.init();
         com.killclaude.client.dev.MotionShots.init();
         com.killclaude.client.dev.RoomShotsClient.init();
@@ -85,6 +89,7 @@ public final class KillClaudeClient {
         com.killclaude.client.dev.LobbySelfTest.init();
         com.killclaude.client.dev.PartyRobot.init();
         com.killclaude.client.dev.ProfileSelfTest.init();
+        com.killclaude.client.dev.PlaygroundPartyTest.init();
         com.killclaude.client.dev.HubSelfTest.init();
         com.killclaude.client.dev.WornShots.init();
         KillClaude.LOGGER.info("Kill Claude client loaded");

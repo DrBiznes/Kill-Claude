@@ -9,8 +9,8 @@ something, updates it in the same pull request.
 
 | | What | james plays |
 |---|---|---|
-| 1 | **Running, first pieces in the trunk:** physics (board PHYSICS TOYS), the hub's places, mail tubes and people. The Firework Shed, the first set of generated combat rooms, is "pretty fun" (james), so it goes into real runs and a second set follows | The playground: new layouts, things to throw, the tubes. The Tutorial again |
-| 2 | **Running:** weapons and items (in the trunk: Reply All, Attention Head, Backprop, defence, luck, bleeding, the bands and the Legendaries of COMBAT §3c, unlocks for all of them and for 21 of the 51 weapons; weapon versions and the weapon shrine, all 41 guns in the loot, three melee weapons with chains; next: james plays them, then guns with projectiles of our own), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
+| 1 | **Running, first pieces in the trunk:** physics (PHYSICS TOYS in the playground), the hub's places, mail tubes and people. The Firework Shed, the first set of generated combat rooms, is "pretty fun" (james), so it goes into real runs and a second set follows | The playground: new layouts, things to throw, the tubes. The Tutorial again |
+| 2 | **Running:** weapons and items (in the trunk: Reply All, Attention Head, Backprop, defence, luck, bleeding, the bands and the Legendaries of COMBAT §3c, unlocks for all of them and for 21 of the 61 weapons; weapon versions and the weapon shrine, all 44 guns in the loot, three of them with shots of their own, six melee weapons with chains, two that are thrown, two more wands, three more scrolls and the Zip Bomb; next: james plays them, then more guns with shots of our own), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
 | 2b | **Built, from playtest four and five:** the new Greenhouse, The Tutorial without tools, item kinds and ammo slots, the Hotfix, difficulty levels, seven kinds of chest, playtest stats, the game in the new hub, no armour. **Still coming:** movement as items, the two Hookshot branches | New to james in playtest six |
 | 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox | Layer 1 with what is new, recorded |
 | 4 | **Two whole layers together** | Multiplayer playtests, from the first run that crosses both |
@@ -28,14 +28,14 @@ something, updates it in the same pull request.
 1. **The chests once more:** built: their lighting, larger, a shaft of light, an unlock moment, other spots each run and more with luck. The new models in Minecraft's own style are built too, with a tank for the medical one (CHESTS §5).
 2. **Less floating text:** built, waits for a playtest (ROOM_KIT §4c).
 
-**The second sound pass is in [PR 183](https://github.com/DrBiznes/Kill-Claude/pull/183), merged:** music for all layers, bosses and the ending, waterfalls, streams and each world's air, and enemy voices ([SOUND.md](SOUND.md) §3a, §4a). It waits for james to listen on the playground boards MUSIC and WATER AND AIR (§5).
+**The second sound pass is in [PR 183](https://github.com/DrBiznes/Kill-Claude/pull/183), merged:** music for all layers, bosses and the ending, waterfalls, streams and each world's air, and enemy voices ([SOUND.md](SOUND.md) §3a, §4a). It waits for james to listen in the playground, under MUSIC and WATER AND AIR (§5).
 Next in line: old direct sound calls moved to names of ours (S4), then the director's moments (S5).
 
 **The Sandbox is cut to what a playable run needs.** Left out for now, to be added later: nothing reported yet.
 
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
 
-**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a), an island in an open sea, and the game uses it now. All its places are built, and what they show comes from real runs. **Claude's study** under his house holds his settings and usage (HUB §10). Robots have walked it, no person has yet. The old hub is gone. **Waiting until 0.1.0 is out:** new tube stations with a map to click and a mailman Claude ([HUB.md](HUB.md) §3).
+**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a), an island in an open sea, and the game uses it now. All its places are built, and what they show comes from real runs. **Claude's study** under his house holds his settings and usage (HUB §10). Robots have walked it, no person has yet. The old hub is gone. **For 0.2.0:** new tube stations with a map to click and a mailman Claude ([HUB.md](HUB.md) §3), built, not yet tried by a person.
 
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.
@@ -55,8 +55,8 @@ that the ai director actually does some cool stuff so consider that in the branc
 | In the build | |
 |---|---|
 | The layer | The Terraces, six branches with a look and a boss of their own, The Tutorial in a lake that drains |
-| Fighting | 41 guns with real ammo, three wands, two books, three scrolls, Hookshot. A simple double jump, and Tail Call for the bhop |
-| Money | Seven kinds of chests with models and an opening of their own ([CHESTS.md](CHESTS.md)), shop, a canteen with cheap food, shrines, rising difficulty, one system of tiers ([TIERS.md](TIERS.md)) |
+| Fighting | 44 guns with real ammo, three wands, two books, three scrolls, Hookshot. A simple double jump, and Tail Call for the bhop |
+| Money | Seven kinds of chests with models and an opening of their own ([CHESTS.md](CHESTS.md)), shop, a canteen, shrines, rising difficulty, one system of tiers ([TIERS.md](TIERS.md)) |
 | Getting about | A chairlift of our own on both cliffs |
 | Around it | The hub in both its states, a minimap, total conversion with its menu in two states and own save, invite lobby, a UI of our own (HUD, inventory, party), items that show on your body and stack with falloff, playground v2 |
 
@@ -127,7 +127,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **Sound and music:** one direction for the whole game, reactive music from Minecraft's own tracks, Sound Physics Remastered installed beside our mod (**Decided**, james, 2026-12-27) | [SOUND.md](SOUND.md) |
    | **The second world, The Sandbox (desert)** (**Decided**), four branches, two hidden Hookshot branches (being built) and then two more buildings, its own final boss, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 
-   **For every world:** at least one feature with a custom model that only it has and that you use, as The Terraces has its chairlift (**Decided**, james, 2026-12-27; ROOM_KIT §4f). Chosen before the
+   **For every world:** one way to get around with a custom model that no other world has, as The Terraces has its chairlift (**Decided**, james, 2026-12-27 and 28; ROOM_KIT §4f). Chosen before the
    terrain, tried in the playground before the world is built.
 
    **For every layer, branch and hub:** it names the normal Minecraft biome it carries, so that fog mods and shaders work with it (**Decided**, james, 2026-12-27; ROOM_KIT §2f).
@@ -135,6 +135,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
 4. **One big playtest with The Sandbox finished,** and what james says about it worked in.
 5. **Two worlds for layer 3, Cold Storage and The Cache.** A run draws one of them, after The Terraces and The Sandbox (**Decided**, james, 2026-12-28, for version 0.1.0). **Both are in real runs,** with their final bosses and the ending after them. No person has played them yet, their branches are thin, and the branch bosses stand on stand-in models. Claude has taken both over from Gemini to bring them up to the first two layers: Cold Storage's land, The Cache, and the branches each have a thread. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
+   **After 0.1.0** Cold Storage goes to layer 2 beside The Sandbox ([what that needs](layers/COLD_STORAGE_AS_LAYER_2.md)), and a new world, [The Fine Print](layers/fine_print/README.md), joins The Cache on layer 3 (**Decided**, james, 2026-12-28). It is designed. Of the land nothing is built; the turning page and the first three rooms of The Page Turner stand in the playground.
 6. **Then** the hijacked layer and the boss layer. That is the first complete run.
 7. **Unlocks:** items and their collection are built ([UNLOCKS.md](UNLOCKS.md)). Still to come, on top of the profile that thread 21 of the round builds: memorial wall. The hub shows the rest: monument, log, achievements, bestiary and the Keepers ([HUB.md](HUB.md) §4c). Any time after the weapons.
 
@@ -159,9 +160,9 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | Question | We assume meanwhile |
 |---|---|
 | **Second buildings on The Terraces:** The Clock Tower and The Playhouse? **Second final boss:** The Welcome Party? (**Proposed**, ROOMS §3b, BOSSES §1a) | Yes to all three |
-| **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
-| **Which songs play where, and does the water and air sound right?** Listen on the playground boards MUSIC and WATER AND AIR (SOUND §3a, §4a), once PR 183 is in the build | Our first choice plays |
-| **Is the sand yacht fun?** Ride it on the board SAND YACHT. The Sandbox's dunes are shaped round it | The dunes wait |
+| **The Workshop's way around:** a giant seesaw that throws you? (**Proposed**, ROOM_KIT §4f) | Yes. Tried in the playground first |
+| **Which songs play where, and does the water and air sound right?** Listen in the playground, under MUSIC and WATER AND AIR (SOUND §3a, §4a), once PR 183 is in the build | Our first choice plays |
+| **Is the sand yacht fun now?** It is faster and drags crates out of the sand. In the playground under SAND YACHT, and in The Sandbox behind the castle | It stays as it is |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer

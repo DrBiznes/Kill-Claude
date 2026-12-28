@@ -57,7 +57,7 @@ public final class CacheTidePlot extends BasicStation {
     private @Nullable String lastLabel;
 
     public CacheTidePlot() {
-        super("cache_tide", "THE CACHE: TIDE", District.PLOTS, 35, Blocks.PRISMARINE);
+        super("cache_tide", "THE CACHE: TIDE", District.PLOTS, 99, Blocks.PRISMARINE);
         instance = this;
     }
 

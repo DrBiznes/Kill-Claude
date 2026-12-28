@@ -37,7 +37,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Combat shrine | One clearing near the entry, before the first branch |
 | Mountain shrine | One, in view of the finale arena |
 | Shop, weapon shrine | One of each, near the middle |
-| Food shop | Cheap, in every layer (**Decided**, james, 2026-12-27) |
+| Food shop | In every layer (**Decided**, james, 2026-12-27). A helping costs what a small chest does (LOOT, "The canteen") |
 | A shopkeeper | **Every shop is staffed** by a small Claude (**Decided**, james, 2026-12-27), with set lines and no live calls. Leave them a place behind the counter: room to stand and turn, a clear view of the goods and of whoever comes in. What they do: AI_DIRECTOR, "The shopkeeper" |
 | Secrets | Spots only a move gets you to, with the high-level chests (§2d). Also a Heart Piece, a bonus objective, easter eggs |
 
@@ -49,7 +49,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 - **Edges are nature:** cliffs, void, water. Never an invisible wall where another edge would do.
 - **Claude is still building it** (**Decided**, james, 2026-12-27): a few works in progress, tidy and half done (ROOM_KIT §3c).
 - **Something big moves,** and it is a physics body (§5a).
-- **One feature with a custom model that only this world has,** and that you use, like the chairlift (**Decided**, ROOM_KIT §4f).
+- **One way to get around with a custom model that only this world has,** like the chairlift, and of a kind no other world has (**Decided**, ROOM_KIT §4f).
 - Players may split up here. They come together for a branch and for the finale (§3a). The party is all here or all in one branch.
 
 ### 2b. Branches
@@ -194,10 +194,10 @@ How, all **Claude's call**:
 
 | The Terraces | Stands today | The second building (**Proposed**, the builder may find something better) |
 |---|---|---|
-| Tower spot, 15 each way and 33 to the south, 8 below, 68 above | The Drop Tower: movement | **The Clock Tower,** "being on time". A fight up through the works of a clock. The floors are gear wheels that turn, and mesh: stand in the wrong place and you are carried off the edge |
-| House spot, 31 each way, 13 below, 40 above | The Greenhouse: water puzzle | **The Playhouse,** "speaking up". A round theatre with a fight in every act. Trapdoors drop you under the stage, where another fight waits, and scenery comes down as cover |
+| Tower spot, 15 each way and 33 to the south, 8 below, 68 above | The Drop Tower: movement | **The Clock Tower,** "being on time": bells that make the hands of a clock leap. **Built** ([its page](layers/onboarding/CLOCK_TOWER.md)) |
+| House spot, 31 each way, 13 below, 40 above | The Greenhouse: water puzzle | **The Playhouse,** "speaking up". A round theatre with a fight in every act. Scenery comes down as cover, and trapdoors drop you under the stage, where a painted hill has to be put right. **Built** ([its page](layers/onboarding/PLAYHOUSE.md)) |
 
-- **In code:** a map with a choice in it is one level for each combination, four for two spots, under ids of their own (`terraces.clock_tower.playhouse`, from `layout/Layer.maps`), or everything that keeps levels by id would hand out the wrong one. All of them go through
+- **In code:** a map with a choice in it is one level for each combination, four for two spots. The first goes by the layer's own id, the others by one of their own (`terraces.clock_tower.greenhouse`, from `layout/Layer.maps`), or everything that keeps levels by id would hand out the wrong one. All of them go through
   `LevelChecks` and `Reachable`. The seed picks, or the director through the same path (`run/RunChoices`), before the map is built, and the save keeps the pick.
   **Built:** a second building is one more name in its spot's list (`Onboarding.LAYER`); the map's builder is told which stands where.
 

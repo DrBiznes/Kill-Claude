@@ -7,10 +7,13 @@ Run from the repo root; needs Pillow. Edit here and re-run, never the output. Un
 south (+z).
 """
 import json
+import math
 import random
 from pathlib import Path
 
 from PIL import Image
+
+from melee_kit import Weapon
 
 ASSETS = Path("src/main/resources/assets/killclaude")
 TILE = 16
@@ -29,7 +32,7 @@ M = {
 
 def texture():
     rng = random.Random(3)
-    img = Image.new("RGBA", (64, 64))
+    img = Image.new("RGBA", (64, 128))
     for name, (tx, ty, base, light, dark, _) in M.items():
         for y in range(TILE):
             for x in range(TILE):
@@ -48,7 +51,7 @@ def box(cx, cy, cz, w, h, d, mat, turn=None):
     tx, ty, glow = M[mat][0] * 4, M[mat][1] * 4, M[mat][5]
     e = {"from": [round(cx - w / 2, 3), round(cy - h / 2, 3), round(cz - d / 2, 3)], "to": [round(cx + w / 2, 3), round(cy + h / 2, 3), round(cz + d / 2, 3)], "faces": {}}
     for face, (a, b) in {"north": (w, h), "south": (w, h), "east": (d, h), "west": (d, h), "up": (w, d), "down": (w, d)}.items():
-        e["faces"][face] = {"uv": [tx, ty, round(tx + min(4, max(0.25, a / 4)), 3), round(ty + min(4, max(0.25, b / 4)), 3)], "texture": "#all"}
+        e["faces"][face] = {"uv": [tx, ty / 2, round(tx + min(4, max(0.25, a / 4)), 3), round((ty + min(4, max(0.25, b / 4))) / 2, 3)], "texture": "#all"}
     if turn:
         e["rotation"] = {"axis": turn[0], "angle": turn[1], "origin": [cx, cy, cz]}
     if glow:
@@ -115,6 +118,67 @@ def wands():
     save("frost_wand", e, WAND)
 
 
+def heavy_load():
+    """A stick far too thin for the boulder that is tied to its top. The stone looks at whoever carries it."""
+    w = Weapon("heavy_load")
+    stick = ["LL", "lL", "Ll", "LL", "lL", "Ll", "LL", "lL", "LL"]
+    w.draw("\n".join(stick), {"*": 1.4}, (8, 12, 7))
+    w.draw("L\nl", {"*": 1}, (8, 9, 9))  # where a twig was
+    w.draw("\n".join(["gG"] + ["cC", "Cc", "CO"] * 2 + ["gb", "Ll", "bb"]), {"g": 2.4, "G": 2.4, "b": 2.2, "l": 1.4, "L": 1.4, "*": 1.9}, (8, 3, 7))
+    turn = ("y", -22.5, (8, 17, 8))
+    w.ball((8, 17, 8), ("sSSSsr\nSSsssr\nSssrss\nsssSsr\nsrssrr\nrsserr", "sSSssr\nSsssrs\nSsrsss\nssrrsr\nssssrr\nerrsrr", "SSSsSS\nSssSSs\nSSrsSS\nsSSrsS\nSSssSs\nsSSSsS"), turn)
+    w.ball((10.43, 20.6, 6.57), ("Ss\nsr", "Ss\nsr", "SS\nSs"), turn)
+    w.ball((5.03, 13.63, 9.57), ("Ss\nsr", "Ss\nsr", "SS\nSs"), turn)
+    # The cord: once round, once over the top, and a knot where it meets the stick.
+    w.draw("""
+..CcCcCc..
+..........
+C........c
+c........C
+C........c
+c........C
+C........c
+c........C
+..........
+..cCcCcC..
+""", {"*": 1}, (3.02, 15.4, 3.02), "top", turn)
+    w.draw("""
+..CcCcCc..
+..........
+C........c
+c........C
+C........c
+c........C
+C........c
+c........C
+..........
+..cCcCcC..
+""", {"*": 1}, (13.05, 22.04, 6.8), "front", turn)
+    w.draw("cCc\nCOC\n.c.", {"*": 3}, (8, 13.2, 6.5))
+    w.draw("tt.tt\nwt.wt", {"*": 0.6}, (10.5, 18.6, 12), "front", turn)
+    w.draw("rrr..rrr", {"*": 0.8}, (12, 19.6, 12), "front", turn)
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
+def dark_mode():
+    """A black rod that holds a dark ball in a thin silver crescent."""
+    w = Weapon("dark_mode")
+    rod = ["dD", "fd", "dd", "VM", "fd", "dD", "dd", "vV", "fd"] + ["VM"] + ["Df", "dd", "fD"] * 2 + ["vV", "dd", "VM"]
+    w.draw("\n".join(rod), {"v": 2.2, "V": 2.2, "M": 2.2, "*": 1.6}, (8, 12, 7), glows=())
+    # The moon: one disc with another cut out of it, up and to the side.
+    n, rows = 13, []
+    for y in range(n):
+        row = ""
+        for x in range(n):
+            a, b = x - n // 2, y - n // 2
+            far, cut = math.hypot(a, b), math.hypot(a + 0.8, b + 1.5)
+            row += "." if far > 6.3 or cut < 5.3 else "M" if cut < 6.1 else "V" if far < 6 else "v"
+        rows.append(row)
+    w.draw("\n".join(rows), {"M": 1, "V": 1.4, "v": 1}, (14.5, 24.6, 8), "front", glows={"M"})
+    w.ball((8.4, 18.8, 8), ("dDDd\nDddf\ndddf\ndfff", "DDdd\nDddf\nddff\ndfff", "DDDd\nDDdd\nDddd\ndddf"))
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
 def book(name, cover, trim, emblem):
     e = [box(8, 8, 9.9, 11, 14, 0.8, cover), box(8, 8, 6.1, 11, 14, 0.8, cover), box(2.7, 8, 8, 0.9, 14, 4.6, cover), box(8.1, 8, 8, 10, 12.8, 3.1, "page")]
     e += [box(2.6, y, 8, 1.3, 0.9, 4.9, trim) for y in (3.5, 8, 12.5)]
@@ -139,26 +203,32 @@ def books():
 SCROLL = ["................", "...kkkkkkkkk....", "..kWwwwwwwwWk...", "..kkWWWWWWWkk...", "...kwwwwwwwk....", "...kw.....wk....",
           "...kw.....wk....", "...kw.....wk....", "...kw.....wk....", "...kw.....wk....", "...kwwwwwwwk....", "..kkWWWWWWWkkk..",
           "..kWwwwwwwwWkck.", "...kkkkkkkkkkCk.", "............ckc.", "................"]
-GLYPH = ("c...c", ".c.c.", "..C..", ".c.c.", "c...c")  # 5 x 5, set into the sheet
-INK = ((214, 46, 74), (255, 150, 160))
+# 5 x 5, set into the sheet, and the two colours it is written in.
+GLYPHS = {"interrupt": (("c...c", ".c.c.", "..C..", ".c.c.", "c...c"), (214, 46, 74), (255, 150, 160)),
+          "undo": (("..c..", ".cc..", "cCCc.", ".cc.c", "..ccc"), (16, 140, 134), (31, 212, 192)),
+          "firewall": (("ccccc", "C.C.C", "ccccc", ".C.C.", "ccccc"), (31, 170, 160), (120, 235, 220)),
+          "meteor_shower": (("...c.", "..c.c", "CC.c.", "CCc..", ".C..."), (222, 120, 28), (196, 58, 30))}
 
 
-def scroll():
-    colours = {"k": (72, 50, 36), "w": (244, 232, 200), "W": (208, 186, 142), "c": INK[0], "C": INK[1]}
+def scroll(name, glyph, ink, bright):
+    colours = {"k": (72, 50, 36), "w": (244, 232, 200), "W": (208, 186, 142), "c": ink, "C": bright}
     img = Image.new("RGBA", (16, 16))
     for y, row in enumerate(SCROLL):
         for x, ch in enumerate(row):
             if 5 <= y <= 9 and 5 <= x <= 9:
-                ch = GLYPH[y - 5][x - 5]
+                ch = glyph[y - 5][x - 5]
                 ch = "w" if ch == "." else ch
             if ch != ".":
                 img.putpixel((x, y), colours[ch] + (255,))
-    img.save(ASSETS / "textures/item/scroll_of_interrupt.png")
-    (ASSETS / "models/item/scroll_of_interrupt.json").write_text(json.dumps(
-        {"parent": "minecraft:item/generated", "textures": {"layer0": "killclaude:item/scroll_of_interrupt"}}, indent=2) + "\n")
+    img.save(ASSETS / f"textures/item/scroll_of_{name}.png")
+    (ASSETS / f"models/item/scroll_of_{name}.json").write_text(json.dumps(
+        {"parent": "minecraft:item/generated", "textures": {"layer0": f"killclaude:item/scroll_of_{name}"}}, indent=2) + "\n")
 
 
 texture()
 wands()
+heavy_load()
+dark_mode()
 books()
-scroll()
+for name, (glyph, ink, bright) in GLYPHS.items():
+    scroll(name, glyph, ink, bright)

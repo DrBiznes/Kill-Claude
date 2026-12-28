@@ -58,10 +58,11 @@ public final class ItemServer {
         int gazeShots;
         int gazeTick;
         int gazeWait;
-        /** Positive Feedback: crits in a row that count, and until when. Bug Report: when the HUD may say so again. */
+        /** Positive Feedback: crits in a row that count, and until when. */
         int feedback;
         int feedbackTicks;
-        int reportAgainAt = Integer.MIN_VALUE;
+        /** When the HUD may be told of each item again: {@link ProcFeed}. */
+        final int[] showAgainAt = new int[KINDS];
         /** Backprop: what the next hit gives back. */
         double stored;
         /** The two bands: when each works again. Broadcast Storm: until when it goes on, and until when it rests. */

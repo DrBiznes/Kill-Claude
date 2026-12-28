@@ -1,13 +1,13 @@
 # The invite lobby
 
-Main menu > Multiplayer takes you to the hub, where your party stands in a row at the way in, in front of a fixed camera.
+Main menu > Host Multiplayer takes you to the hub, where your party stands in a row at the way in, in front of a fixed camera.
 The host sends friends an address, everybody picks their starting items, and each walks into the hub when they like, the host first.
 There is no server of ours in it: the host's own game is the server, and [e4mc](https://modrinth.com/mod/e4mc)
 gives it an address the internet can reach.
 
 ## 1. How it plays
 
-1. **Host:** Multiplayer on the main menu. You stand at the hub's way in and e4mc starts by itself.
+1. **Host:** Host Multiplayer on the main menu. You stand at the hub's way in and e4mc starts by itself.
 2. e4mc prints its address in chat, and we add what to do with it. The address is also at the top of
    the screen with a **Copy address** button.
 3. **Friends:** Join a friend on the main menu, paste the address. They appear in the row.
@@ -39,8 +39,13 @@ They are turned away before they reach the hub, with a screen that says what to 
 - **Without the mod:** that this is a Kill Claude game, and to ask the host for their pack, with its version.
 - **With another build:** both versions, theirs and the host's.
 
-The version is the one in `Build.NAME`, such as `0.0.1-39f3f902`: number and commit, with `-edited` if it was built from changed files. **So the host has to play from the same build as the pack they sent.**
+The version is the one in `Build.NAME`, such as `0.1.0-39f3f902`: number and commit, with `-edited` if it was built from changed files. **So the host has to play from the same build as the pack they sent.**
 In code: `join/SameBuild`, and `SameBuildMixin` for players without NeoForge, whom it would otherwise turn away with its own text.
+
+### 1b. The playground
+
+**Decided** (james, 2026-12-28): several can be in one playground. The host presses **Invite friends** in the pause menu, and friends join as they do for the game. There is no row and no Play button:
+they land on the plaza. What is shared there is in [dev/PLAYGROUND.md](dev/PLAYGROUND.md), "Several players". A fifth can come too, and only watches runs.
 
 ### Losing the connection in the middle of a run
 
@@ -123,6 +128,13 @@ Two clients through whole runs (shops, chests, ghosts, worn items, the finale), 
 ```
 
 The same two commands with `-Pguest=watch` on the first: the guest watches a run, loses the connection, leaves, comes back, comes late, and drops out while the levels are being built.
+
+Two clients in one playground (inviting, a shared switch, a run together and back, watching and leaving):
+
+```bash
+./gradlew runPlaygroundHost
+./gradlew runPlaygroundGuest             # in any order; each logs [partytest] PASS
+```
 
 A cloud session cannot reach e4mc's relays. There, build the relay from its source, run it on `localhost`,
 and set `useBroker = false` and `relayHost = "localhost"` in the host's `e4mc.toml`. Tested that way on

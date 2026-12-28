@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.reply.ReplyModule;
+import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.motion.client.MotionClient;
 import com.killclaude.world.Playground;
@@ -81,7 +82,10 @@ public final class MotionShots {
     }
 
     private static Item chained(String name) {
-        return (name.endsWith("thrust") || name.endsWith("skewer") ? MeleeModule.POINTER : name.contains("cut") || name.endsWith("dance") ? MeleeModule.TAB_AND_SHIFT : MeleeModule.LEGACY_CODE).get();
+        if (name.contains("pick")) return ThrownModule.CHERRY_PICKS.get();
+        if (name.endsWith("aim") || name.endsWith("javelin") || name.endsWith("vault")) return ThrownModule.THROW_EXCEPTION.get();
+        return (name.endsWith("thrust") || name.endsWith("skewer") ? MeleeModule.POINTER : name.contains("cut") || name.endsWith("dance") ? MeleeModule.TAB_AND_SHIFT : name.contains("pole") || name.endsWith("hook") ? MeleeModule.GIT_PULL
+                : name.endsWith("_ban") ? MeleeModule.BAN_HAMMER : name.contains("draw") || name.endsWith("sheathe") ? MeleeModule.ZERO_LATENCY : MeleeModule.LEGACY_CODE).get();
     }
 
     private static final class Sheet extends Screen {

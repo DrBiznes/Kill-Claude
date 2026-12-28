@@ -143,11 +143,14 @@ public final class PlaygroundSelfTestClient {
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
             BladeRobot.tick(mc, PlaygroundSelfTest.bladeKeys);
             walk(mc, PlaygroundSelfTest.walk);
+            com.killclaude.playground.menu.client.MenuRobot.tick(mc);
             CameraType camera = PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT
                     : PlaygroundSelfTest.backCamera ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON;
             // A driven machine sets the camera itself.
             boolean driving = com.killclaude.ending.drive.GuardianRideEntity.isDriving(mc.player);
             if (!driving && camera != wanted) CameraClient.vanilla(wanted = camera);
+            PlaygroundSelfTest.aimNow = CameraClient.aim();
+            PlaygroundSelfTest.cameraNow = mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition());
             PlaygroundSelfTest.viewNow = CameraClient.shoulder() ? "shoulder" : CameraClient.filming() ? "film" : mc.options.getCameraType().name().toLowerCase(Locale.ROOT);
             if (shots >= MAX_SHOTS || ++ticks % (PlaygroundSelfTest.closeUp ? 4 : EVERY_TICKS) != 0) return;
             String name = String.format(Locale.ROOT, "kc_selftest_%03d.png", shots++);

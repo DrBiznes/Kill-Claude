@@ -6,6 +6,7 @@ import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.run.LoadingBar;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
@@ -63,6 +64,9 @@ final class LandWalk {
     /** What is being written into the world, or null for a version that stands. */
     private static final Map<Boolean, SiteStamper> WORK = new HashMap<>();
 
+    /** What those who wait see of it, for each version. */
+    private static final Map<Boolean, LoadingBar> BARS = new HashMap<>();
+
     /** The version to put down in the background, or null. */
     private static @Nullable Boolean next;
 
@@ -86,6 +90,7 @@ final class LandWalk {
             WAITING.clear();
             GATE.clear();
             WORK.clear();
+            BARS.clear();
             next = null;
         });
     }
@@ -100,7 +105,8 @@ final class LandWalk {
         GATE.remove(player.getUUID());
         Levels.get(id(after));
         WAITING.put(player.getUUID(), after);
-        player.displayClientMessage(Component.translatable("killclaude.hub.land.wait"), true);
+        BARS.values().forEach(bar -> bar.hide(player));
+        BARS.computeIfAbsent(after, k -> LoadingBar.of(Component.translatable("killclaude.loading.hub"))).show(player);
     }
 
     /** Puts that version down a chunk at a time while other things go on, so that nobody waits for it later. */
@@ -173,8 +179,16 @@ final class LandWalk {
             if (!WAITING.containsValue(after)) continue;
             CompletableFuture<Site> plan = Levels.get(id(after));
             ServerLevel level = server.getLevel(HubLayout.LAND.dimension(after));
-            if (level == null || !plan.isDone()) continue;
-            if (!work(level, after, stamper -> stamper.work(SLICE))) continue;
+            LoadingBar bar = BARS.get(after);
+            if (level == null || !plan.isDone()) {
+                bar.planning();
+                continue;
+            }
+            if (!work(level, after, stamper -> stamper.work(SLICE))) {
+                bar.building(WORK.get(after).progress());
+                continue;
+            }
+            BARS.remove(after).hide();
             for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
                 if (!WAITING.remove(player.getUUID(), after)) continue;
                 if (GATE.remove(player.getUUID())) Hub.toGate(player);

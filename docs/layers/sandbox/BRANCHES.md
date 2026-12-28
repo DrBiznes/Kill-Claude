@@ -2,7 +2,7 @@
 
 The buildings on the map: The Hourglass on the tall spot, The Toy Boat on the wide one. **Decided:** the two ideas (README §4). **Claude's call:** everything below. A robot has played both from the door to the wool. No person has.
 
-**Try them:** the board **THE SANDBOX** in the playground, *from its door* or *the last fight*. Everyone who is there comes along. [Pictures](pictures/branches.jpg).
+**Try them:** the board **THE SANDBOX: BRANCHES** in the playground, *from its door* or *the boss*. Everyone who is there comes along. [Pictures](pictures/branches.jpg).
 
 | | The Hourglass | The Toy Boat |
 |---|---|---|

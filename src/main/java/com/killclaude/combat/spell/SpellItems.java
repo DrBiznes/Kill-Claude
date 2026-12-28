@@ -80,7 +80,7 @@ public final class SpellItems {
 
     // --- Wands ----------------------------------------------------------------------------------
 
-    public enum Wand { SPARK, EMBER, FROST, ECHO, STATIC }
+    public enum Wand { SPARK, EMBER, FROST, HEAVY_LOAD, DARK_MODE, ECHO, STATIC }
 
     /**
      * LMB is unlimited casts on a short cooldown, and holding it keeps casting. RMB is the wand's big
@@ -111,6 +111,8 @@ public final class SpellItems {
                 case SPARK -> { Spells.spark(player); attackCooldown(player, SpellTuning.SPARK_COOLDOWN); }
                 case EMBER -> { Spells.ember(player); attackCooldown(player, SpellTuning.EMBER_COOLDOWN); }
                 case FROST -> { Spells.frost(player); attackCooldown(player, SpellTuning.FROST_COOLDOWN); }
+                case HEAVY_LOAD -> { Spells.rock(player); attackCooldown(player, SpellTuning.ROCK_COOLDOWN); }
+                case DARK_MODE -> { Spells.night(player); attackCooldown(player, SpellTuning.NIGHT_COOLDOWN); }
                 case ECHO -> { Spells.echo(player); attackCooldown(player, SpellTuning.ECHO_COOLDOWN); }
                 default -> { return; }
             }
@@ -128,6 +130,8 @@ public final class SpellItems {
                 case SPARK -> SpellTuning.STRIKE_RECHARGE;
                 case EMBER -> SpellTuning.METEOR_RECHARGE;
                 case FROST -> SpellTuning.WAVE_RECHARGE;
+                case HEAVY_LOAD -> SpellTuning.LOAD_RECHARGE;
+                case DARK_MODE -> SpellTuning.MOON_RECHARGE;
                 default -> 0;
             };
         }
@@ -141,6 +145,8 @@ public final class SpellItems {
                 case SPARK -> Spells.thunderstrike(player);
                 case EMBER -> Spells.meteor(player);
                 case FROST -> Spells.iceWave(player);
+                case HEAVY_LOAD -> Spells.heavyLoad(player);
+                case DARK_MODE -> Spells.moon(player);
                 default -> { return; }
             }
             double rate = Math.max(0.1, Combat.api().stats(player).get(Stat.COOLDOWN_RATE));
@@ -271,7 +277,7 @@ public final class SpellItems {
                             SpellTuning.BEAM_WINDUP + SpellTuning.BEAM_TICKS);
                     windUp(player, SpellTuning.BEAM_WINDUP, () -> Spells.beam(player));
                 }
-                case FIREWALL -> windUp(player, SpellTuning.FIREWALL_WINDUP, () -> Spells.firewall(player));
+                case FIREWALL -> windUp(player, SpellTuning.FIREWALL_WINDUP, () -> Spells.firewall(player, SpellModule.BOOK_OF_FIREWALL.getId(), SpellTuning.FIREWALL_WIDTH, SpellTuning.FIREWALL_TICKS, SpellTuning.FIREWALL_DAMAGE));
             }
         }
 
@@ -320,10 +326,15 @@ public final class SpellItems {
 
     // --- Scrolls --------------------------------------------------------------------------------
 
-    /** The Scroll of Interrupt, the only one there is (COMBAT §2.6). Single use, stacks to 16. */
+    public enum Scroll { INTERRUPT, UNDO, FIREWALL, METEOR_SHOWER }
+
+    /** One spell each, used up by reading it (COMBAT §2.6). A stack is how many charges you have. */
     public static class ScrollItem extends ActionItem {
-        public ScrollItem(Properties properties) {
+        private final Scroll scroll;
+
+        public ScrollItem(Properties properties, Scroll scroll) {
             super(properties);
+            this.scroll = scroll;
         }
 
         @Override
@@ -334,7 +345,25 @@ public final class SpellItems {
         @Override
         public void press(ServerPlayer player, ItemStack stack, boolean secondary) {
             if (secondary || !ready(player) || stack.isEmpty()) return;
-            Spells.interrupt(player);
+            boolean done = switch (scroll) {
+                case INTERRUPT -> {
+                    Spells.interrupt(player);
+                    yield true;
+                }
+                case UNDO -> Rewind.undo(player);
+                case FIREWALL -> {
+                    Spells.firewall(player, SpellModule.SCROLL_OF_FIREWALL.getId(), SpellTuning.WALL_WIDTH, SpellTuning.WALL_TICKS, SpellTuning.WALL_DAMAGE);
+                    yield true;
+                }
+                case METEOR_SHOWER -> {
+                    Spells.meteorShower(player);
+                    yield true;
+                }
+            };
+            if (!done) {
+                KitFx.sound(player, SoundEvents.DISPENSER_FAIL, 0.6f, 1.4f);
+                return;
+            }
             player.getCooldowns().addCooldown(this, SpellTuning.SCROLL_COOLDOWN);
             player.swing(InteractionHand.MAIN_HAND, true);
             KitFx.sound(player, SoundEvents.BOOK_PAGE_TURN, 1.0f, 1.2f);

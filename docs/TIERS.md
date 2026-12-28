@@ -104,7 +104,7 @@ For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`,
 | Big chest | 3 | One of three to choose: a movement item, or a Rare or Legendary weapon or passive |
 | Medical chest, supply chest | | No tiers. Healing and supplies |
 | Shop | 2 | You see it before you pay |
-| Food shop | | No tiers. Cheap, in every layer |
+| Food shop | | No tiers. In every layer, a helping for the price of a small chest |
 | Weapon shrine, gamble | | A weapon of the same tier, or one higher |
 | Trade-in machine (playground only so far) | | A copy of the passive it shows, for one of yours of the same tier (COMBAT §2.2b) |
 | Final fight of a layer | 2 | A weapon, a passive and a Heart Container |
@@ -213,9 +213,10 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 
 | | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
-| Guns | **Token Stream**, Hot Take, Rubber Duck Launcher | **Hot Path**, Cold Start, Beam Search | **Breaking Change**, **Full Stop**, Kernel Panic, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, 404 |
-| Melee | **Blade**, **Pointer**, Gauntlets | **Tab and Shift**, Hammer | **Legacy Code** | **Reply All** |
-| Wands | **Spark Wand** | **Ember Wand**, **Frost Wand**, *Echo Wand* | *Static Wand* | |
+| Guns | **Token Stream**, **Rubber Duck Launcher**, Hot Take | **Hot Path**, **Pop-Up Blocker**, Cold Start, Beam Search | **Breaking Change**, **Full Stop**, Kernel Panic, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, **404** |
+| Melee | **Blade**, **Pointer**, Gauntlets | **Tab and Shift**, **Git Pull** | **Legacy Code**, **Ban Hammer** | **Reply All**, **Zero Latency** |
+| Thrown | **Cherry Picks** | **Throw Exception** | | |
+| Wands | **Spark Wand** | **Ember Wand**, **Frost Wand**, **Heavy Load**, *Echo Wand* | **Dark Mode**, *Static Wand* | |
 | Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |
 | Summoner | *Tagging Whip* | *Wolf Whistle* | | |
 | Offhand | | Glider | Content Filter, Moderation Layer | Refusal |
@@ -235,7 +236,7 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 
 **Every item that moves you is Uncommon** (**Decided**, james, 2026-12-28), Tail Call too.
 
-**No tier:** **Scroll of Interrupt**; **Hard Reset**, **Rate Limiter**; **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
+**No tier:** **Scrolls of Interrupt, Undo, Firewall and Meteor Shower**; **Hard Reset**, **Rate Limiter**, **Zip Bomb**; **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
 **Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
 
 **What moved, and why**
@@ -245,7 +246,7 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
 
-**Gaps** the next items should fill, in this order: more Common passives, an Uncommon and a Rare melee weapon, and what COMBAT §3a lists as missing from the builds.
+**Gaps** the next items should fill, in this order: more Common passives, a Rare and a Legendary weapon to throw, a Common and a Legendary wand, and what COMBAT §3a lists as missing from the builds.
 
 ## 6a. Whom an item suits
 

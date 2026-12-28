@@ -87,7 +87,7 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 | **Pull Request,** hidden | Hookshot, by 27 | You pull drawers out of the walls. They become ledges and bridges, and carry you back in. **Built,** §3 there | The Stacker: pull out what it sits on |
 
 - 9 and 10 may find better ideas, as long as one sentence says what is new. **Taken:** see ROOMS §2c, the Firework Shed's kegs, and this table.
-- **Later, by 18.** Tall spot: **The Windmill,** climbing its turning sails. Wide spot: **The Buried Pyramid,** a small dungeon of locks and keys, dug free. One moves and one thinks, where the first two fight.
+- **The second buildings.** Wide spot: **[The Buried Pyramid](PYRAMID.md),** where a key comes out of its lock again. **Built.** Tall spot: **[The Windmill](WINDMILL.md),** where you turn the wind. Designed, its boss's model is made, and it **waits: james paused new branches** (2026-12-28).
 - **A door** is the same everywhere here: a gate turned out of a bucket, with a flag. The seed decides which branch is behind which door. Its name floats over it, and a shape on the flag says what kind it is (built, [PLACES.md](PLACES.md) §1). A shut one has a plank across. There is room for 10 around each.
 - A combat branch from a themed set can take any door without changing the map.
 
@@ -95,14 +95,12 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 
 | What | Where | Leads to |
 |---|---|---|
-| **The sand yacht** | A loop through the north dunes, three landings: the castle's back gate, near the Hourglass, near the boat. | The far dunes, and the fourth door. Everything there can be walked to as well |
+| **The sand yacht** | A loop of 462 blocks through the north dunes, three landings: behind the castle, where it lies, and one at each end | **Three crates** in the sand, each under a flag: white and orange pay Tokens, red holds a large chest's loot for everyone. Everything there can be walked to as well, but only the yacht pulls out a crate |
 | **A standing stone** | On the canyon's rim | Tipped over, it is a short cut across a side arm |
 | **A barrel lane** | Beside the combat shrine | Rolls down the dune into whoever comes up it |
 | **A swing for two** | From the spade's handle | Over the canyon, to a chest |
 
-**The yacht waits for james to ride it** (the SAND YACHT board). If it isn't fun, the rut goes and the dunes stay as they are: nothing depends on it. The world still needs a feature of its own then (ROOM_KIT §4f), and the spade's swing is first in line to be made big.
-
-Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 15 or more, up to 0.38 steep). The rut drawn today is a sketch and was not checked against `Rut`.
+**The yacht is built** (`Dunes`, ROOM_KIT §4h). It is made when somebody first comes within 80 blocks of its landing. A robot has sailed it in a run: a lap at up to 23 blocks a second without being thrown off, and all three crates. No person has yet.
 
 ## 6. Whose work it is
 
@@ -117,7 +115,7 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 
 - Everything four people need at once has the room: bridge 7 wide, yacht deck for four, doors with 10 around them.
 - A fall into the canyon costs nothing: nobody takes fall damage in a run, and two ramps lead out. Over the frame's gaps there is a pit that puts you back.
-- **Saved:** which building stands at each spot, which branch is behind which door, which final boss. A finale that was broken off starts again with the castle standing. The yacht and all toys stand where they were built.
+- **Saved:** which building stands at each spot, which branch is behind which door, which final boss, which of the yacht's crates were opened. A finale that was broken off starts again with the castle standing. The yacht lies behind the castle, and all toys stand where they were built.
 
 ## 8. For the director
 
@@ -138,7 +136,7 @@ Its numbers are in ROOM_KIT §4h (deck 5 by 9, 11 blocks clear above, bends of 1
 4. **Missing:** an ambush after the first wool, what the entry says.
 5. **Done:** the castle's fall (`CastleFall`). The top bucket drops into the middle one, both drop into the lowest, and that one breaks up from its rim down, with heaps left on the wall. The court stays flat. It takes about 8 seconds.
 6. **Done:** noon (`client/WorldTimes`: each world of the run dimension can have its own time and sky colour), weathered canyon walls and running sand (`Canyon`), and plants with giant grass and daisies along the boards (`Sandbox.plants`).
-   Left: the dunes, once james has ridden the yacht.
+   The dunes have the yacht and its crates (§5).
 7. Combining, detail pass, review by somebody who built none of it.
 
 **Checked so far:** a robot walked from the way in over the bridge into the castle's hall, fell into the canyon unhurt, and was put back after leaving through the gap in the frame. The level's own checks find nothing wrong, and there is no spot without a

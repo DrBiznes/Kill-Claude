@@ -37,8 +37,11 @@ public final class KillClaude {
         EnemyModule.init(modBus);
         PhysicsModule.init(modBus);
         com.killclaude.physics.toys.ToysModule.init(modBus);
+        com.killclaude.physics.slide.SlideModule.init(modBus);
+        com.killclaude.physics.rope.RopeModule.init(modBus);
         com.killclaude.physics.yacht.YachtModule.init();
         com.killclaude.physics.sled.SledModule.init();
+        com.killclaude.physics.page.PageModule.init(modBus);
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
         com.killclaude.meta.MetaModule.init(modBus);
@@ -59,6 +62,7 @@ public final class KillClaude {
         com.killclaude.rooms.RoomsModule.init(modBus);
         com.killclaude.rooms.block.RoomBlocks.init(modBus);
         com.killclaude.rooms.chest.ChestModule.init(modBus);
+        com.killclaude.rooms.shrine.ShrineModule.init(modBus);
         com.killclaude.rooms.building.BuildingBlocks.init(modBus);
         com.killclaude.rooms.hook.HookParts.init(modBus);
         com.killclaude.rooms.sun.SunParts.init(modBus);
@@ -82,6 +86,7 @@ public final class KillClaude {
         com.killclaude.rooms.content.branches.rink.RinkModule.init();
         com.killclaude.rooms.content.cold_storage.ColdStorageModule.init(modBus);
         com.killclaude.rooms.content.branches.wreck.WreckModule.init(modBus);
+        com.killclaude.rooms.content.branches.clock.ClockModule.init(modBus);
         com.killclaude.ai.Directors.init();
         com.killclaude.stats.StatsRecorder.init();
         com.killclaude.dev.RunSelfTest.init();

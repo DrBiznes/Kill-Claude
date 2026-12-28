@@ -71,7 +71,7 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
     }
 
     /**
-     * The ids of its maps. With a choice at a spot every combination is a map of its own ({@code terraces.clock_tower.greenhouse}),
+     * The ids of its maps. With a choice at a spot every other combination is a map of its own ({@code terraces.clock_tower.greenhouse}),
      * because everything keeps levels by id. All of them stand on the same ground, one at a time.
      */
     public List<String> maps() {
@@ -82,7 +82,15 @@ public record Layer(String id, List<Spot> spots, Land land, List<Wings.Wing> bra
             for (String map : out) for (String building : spot.buildings()) longer.add(map + "." + building);
             out = longer;
         }
+        // The first of everything goes by the layer's own name.
+        out.set(0, id);
         return out;
+    }
+
+    /** The world a level belongs to, by name, whichever of its maps this is. What is the same on all of them goes by this. The id of any other level is its own. */
+    public static String of(String map) {
+        int dot = map.indexOf('.');
+        return dot < 0 ? map : map.substring(0, dot);
     }
 
     /** Which branch stands on each spot of a map. */

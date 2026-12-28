@@ -27,7 +27,7 @@ public final class WeaponShrineStation extends BasicStation {
     private static final int TOKENS = 200;
 
     public WeaponShrineStation() {
-        super("weapon_shrine", "WEAPON SHRINE", District.PLOTS, 8, Blocks.CYAN_CONCRETE);
+        super("weapon_shrine", "WEAPON SHRINE", District.LOOT, 8, Blocks.CYAN_CONCRETE);
     }
 
     @Override
@@ -57,6 +57,6 @@ public final class WeaponShrineStation extends BasicStation {
 
     private static void go(ServerPlayer player) {
         if (Tokens.balance(player) < TOKENS) Tokens.add(player, TOKENS - Tokens.balance(player));
-        player.teleportTo(player.serverLevel(), Yards.SHRINE_SPOT.getX() + 0.5, Playground.STAND_Y, Yards.SHRINE_SPOT.getZ() - 2.2, Set.of(), 0, 12);
+        player.teleportTo(player.serverLevel(), Yards.SHRINE_SPOT.getX() + 0.5, Playground.STAND_Y, Yards.SHRINE_SPOT.getZ() - 3.2, Set.of(), 0, 8);
     }
 }

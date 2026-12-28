@@ -4,7 +4,7 @@ Co-op roguelite built on Minecraft. A **total conversion**: its own main menu an
 NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), Perspective API (camera), Player Animation Library, Minecraft Cursor, e4mc (invites), all client only. Mod id `killclaude`,
 base package `com.killclaude`.
 
-**This is the start page for every agent.** Claude reads it through `CLAUDE.md`, Antigravity and others read it directly. Change it here, never in a copy. Keep it under 12,000 characters.
+**This is the start page for every agent.** Claude reads it through `CLAUDE.md`. Change it here, never in a copy. Keep it under 12,000 characters.
 **james** owns and playtests the game. **Claude directs it:** design, models and what goes together. **Not one of Claude's threads? Read [docs/dev/OTHER_AGENTS.md](docs/dev/OTHER_AGENTS.md) next.**
 
 ## Read first
@@ -47,6 +47,7 @@ The **hub** is the place between runs.
 ./gradlew runClient      # dev client, opens on the game's main menu (game dir: run/)
 ./gradlew runPlayground  # dev client that opens the playground test world by itself (docs/dev/PLAYGROUND.md)
 ./gradlew playtestPack   # an .mrpack of the dev setup to send to a friend -> build/playtest/ (docs/dev/PLAYTEST_PACK.md)
+scripts\playtest.cmd     # Windows, by double-click: version, .mrpack, play (docs/dev/PLAYTEST_BUTTON.md)
 ./gradlew runServer      # dedicated server, --nogui
 ./gradlew runGameTestServer          # all game tests, about 3 minutes; -Ptests=<part of a name>,... for some, =failed for what failed last time, -Ptimes=<n> to repeat
 ./gradlew runMenuSelfTest # presses the main menu's buttons and takes screenshots -> build/selftest/menu/; opens a client
@@ -64,7 +65,7 @@ The **hub** is the place between runs.
 
 Without a display (any cloud machine), start clients with `scripts/cloud-client.sh`; see `docs/dev/CLOUD.md`.
 
-On Windows: `gradlew.bat`. A dev client is "up" when `run/logs/latest.log` shows
+On Windows `gradlew.bat`. A dev client is "up" when `run/logs/latest.log` shows
 `Kill Claude client loaded` followed by `Sound engine started`.
 
 Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Change them there only.
@@ -76,13 +77,13 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | Package | Responsibility |
 |---|---|
 | `world` | The game's own save and where logins land (`Home`), the run stash and the test arena |
-| `playground` | The dev test world: boards, weapon range, enemy lab. A new board is one class marked `@PlaygroundStation`, in your own package |
+| `playground` | The dev test world and its menu (Q): weapon range, enemy lab. A new page is one class marked `@PlaygroundStation`, in your own package |
 | `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, opening the world through e4mc |
 | `join` | Turns away players without the mod or with another build of it |
 | `watch` | Watching a run instead of playing: who joins mid run, and the bench in the hub |
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Every layer as one definition (`Layers`), the branches (`Wings`), and what a seed picks from them |
-| `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our own building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), the run's chests (`chest`), themed sets of combat rooms laid out by seed (`sets`, `content/sets`), the floor and ending final bosses share (`finale`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |
+| `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), the run's chests (`chest`), shrines (`shrine`), sets of combat rooms laid out by seed (`sets`, `content/sets`), the floor and ending final bosses share (`finale`). `kit`, `shell`, `def` and `bake` are older test rooms: don't build with them |
 | `combat` | Stats, damage pipeline, triggers, statuses (`status`), weapons, abilities, tools |
 | `items` | Passive item registry, proc handlers |
 | `subagent` | The pets that follow a player: who has which, their body, one job for each kind |
@@ -111,14 +112,14 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
   its own animations and movement abilities. Animation triggers go out from the server (`triggerAnim`).
 - **Registries** use `DeferredRegister` in the module that owns the content, wired from the `KillClaude`
   constructor via the mod event bus. No static-init side effects.
-- **A new feature gets its own package** and one line in `KillClaude`. The rules for wiring features and level parts: `docs/dev/ORCHESTRATION.md` §3.
+- **A new feature gets its own package** and one line in `KillClaude`. Wiring rules: `docs/dev/ORCHESTRATION.md` §3.
 - **Thin version wrappers.** Keep Minecraft/NeoForge-version-specific calls behind small helpers, for a later port.
 - **AI calls** never run on the server tick thread; every call has a hard timeout and a rule-based
   fallback returning the same schema.
 - **Dev commands** live under `/killclaude ...` (TECH_ARCHITECTURE §6).
 - Every inside-run state change must be undoable on any exit route (win, wipe, disconnect, crash).
-  The stash of what you had in the hub is written to disk immediately.
-- Translation keys go in the feature's own file under `src/main/lang/en_us/` (the build joins them into one); no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the board's class.
+  The hub stash is written to disk immediately.
+- Translation keys go in the feature's own file under `src/main/lang/en_us/` (the build joins them into one); no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the page's class.
 
 ## Models and animation (GeckoLib + Blockbench)
 
@@ -135,7 +136,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 
 ## Working style
 
-- Agents co-direct: make design calls, record them in the doc that owns the subject, bring a short list of real questions, and ship work in playtestable slices.
+- Agents co-direct: make design calls, record them in the doc that owns the subject, bring few, real questions, and ship work in playtestable slices.
   The user playtests. ROADMAP §4 says what to ask first.
 - **Anything the user should try gets a playground button** in the same slice ([docs/dev/PLAYGROUND.md](docs/dev/PLAYGROUND.md)). Don't ask them to type commands.
 - `C:\hackerman\Kill-Claude` on the user's PC is where they play. Don't switch its branch, pull, build or stop a program there unless asked. Use a worktree.

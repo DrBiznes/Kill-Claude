@@ -30,19 +30,20 @@ final class Defences {
         int firewall = s.counts[Passive.FIREWALL_BRACELET.ordinal()];
         if (firewall > 0 && hit.direct instanceof KcEnemyProjectile) {
             hit.amount *= 1 - Passive.FIREWALL_BRACELET.strength(firewall) * ItemTuning.FIREWALL_CUT;
-            PassiveTriggers.show(player, Passive.FIREWALL_BRACELET);
+            ProcFeed.show(player, Passive.FIREWALL_BRACELET);
         }
         int grace = s.counts[Passive.GRACE_PERIOD.ordinal()];
         if (grace > 0 && ItemServer.now(player) - s.lastHurt >= ItemTuning.GRACE_TICKS) {
             hit.amount *= 1 - Passive.GRACE_PERIOD.strength(grace) * ItemTuning.GRACE_CUT;
-            PassiveTriggers.show(player, Passive.GRACE_PERIOD);
+            ProcFeed.show(player, Passive.GRACE_PERIOD);
         }
         int anklet = s.counts[Passive.BACKOFF_ANKLET.ordinal()];
         if (anklet > 0) {
             if (ItemServer.now(player) - s.lastHurt > ItemTuning.BACKOFF_MEMORY_TICKS) s.backoff = 0;
             hit.amount *= Math.pow(1 - Passive.BACKOFF_ANKLET.strength(anklet) * ItemTuning.BACKOFF_CUT, s.backoff);
-            // Once, when it can't get any better: every hit would be noise.
-            if (s.backoff < ItemTuning.BACKOFF_HITS && ++s.backoff == ItemTuning.BACKOFF_HITS) PassiveTriggers.show(player, Passive.BACKOFF_ANKLET);
+            if (s.backoff < ItemTuning.BACKOFF_HITS) s.backoff++;
+            // From when it can't get any better: before that every hit would be noise.
+            if (s.backoff == ItemTuning.BACKOFF_HITS) ProcFeed.show(player, Passive.BACKOFF_ANKLET);
         }
     }
 
@@ -51,6 +52,7 @@ final class Defences {
         int rings = s.counts[Passive.ROUNDING_RING.ordinal()];
         if (rings == 0 || hit.amount <= ItemTuning.ROUNDING_LEAST) return;
         hit.amount = Math.max(ItemTuning.ROUNDING_LEAST, hit.amount - Passive.ROUNDING_RING.strength(rings) * ItemTuning.ROUNDING_HP);
+        ProcFeed.show(player, Passive.ROUNDING_RING);
     }
 
     /** What a hit sets off, once its size is known. */
@@ -61,7 +63,7 @@ final class Defences {
         if (breaker > 0 && now >= s.breakerReadyAt) {
             s.breakerReadyAt = now + (int) Math.round(ItemTuning.BREAKER_COOLDOWN / Passive.CIRCUIT_BREAKER.strength(breaker));
             s.breakerWaits = true;
-            PassiveTriggers.show(player, Passive.CIRCUIT_BREAKER);
+            ProcFeed.show(player, Passive.CIRCUIT_BREAKER);
             // Not in the middle of the hit that caused it.
             DelayedHits.later(1, () -> trip(player));
         }
@@ -71,7 +73,7 @@ final class Defences {
             s.failoverWaits = true;
             s.shieldTicks = ItemTuning.FAILOVER_TICKS;
             shield(player, player.getAbsorptionAmount() + Passive.FAILOVER_NECKLACE.strength(failover) * ItemTuning.FAILOVER_HP);
-            PassiveTriggers.show(player, Passive.FAILOVER_NECKLACE);
+            ProcFeed.show(player, Passive.FAILOVER_NECKLACE);
             ring(player, 1.2);
             KitFx.sound(player, SoundEvents.BEACON_POWER_SELECT, 0.7f, 1.6f);
         }

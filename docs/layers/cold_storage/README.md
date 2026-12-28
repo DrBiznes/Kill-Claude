@@ -21,7 +21,7 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 | **Ground** | A frozen lake, then a shore of snow, then glacier in broad steps of 12 to 14 |
 | **Blocks** | Packed ice, snow, spruce. Accent: brick red on ship, chimneys and doors. Plant: spruce with snow on it. Light: lanterns and warm froglights behind windows |
 | **"Water"** | The ice itself. Open black water only where the ship broke it, and round the arena in the finale |
-| **Sky** | Clear night, stars, a green aurora that moves slowly. It never gets light. Built: `client/NightSky` |
+| **Sky** | Night, with a snowstorm standing round the world and lighter snow in it; stars and a green aurora in the gaps overhead ([SKIES](../../SKIES.md) §4) |
 | **Biome** | `ice_spikes` (ROOM_KIT §2f). Snowfall and freezing are off |
 | **Motif** | Tracks in the snow: skates, sleds, small boots. Never the person |
 
@@ -87,11 +87,11 @@ A round dial as tall as a house on two skis, with a needle for its nose. The Kee
 
 ## 4. The branches
 
-To start: two on the map and two behind doors that belong to this world. The other doors take a room set ([BRANCH_JOBS](../BRANCH_JOBS.md)) or stay shut. A run opens three, at least one of them on the map.
+To start: one on the map and three behind doors that belong to this world. The other doors take a room set ([BRANCH_JOBS](../BRANCH_JOBS.md)) or stay shut. A run opens three, at least one of them on the map.
 
 | Branch | Where | Kind | What is new about it |
 |---|---|---|---|
-| **The Snow Globe** | Wide spot | Fight, building | **You can shake the room.** Everything loose flies up, and the snow comes down as other hills |
+| **The Snow Globe** | Door | Fight | **You can shake the room.** Everything loose flies up, and the snow comes down as other hills |
 | **The Ice Hotel** | Tall spot | Fight with physics, building | **You go down by dropping the chandelier.** It crushes who is under it and breaks the floor open |
 | **The Rink** | Door | Fight, handcrafted | **What you hit keeps sliding,** until it hits something. Billiards with enemies |
 | **Thaw** | Door | Puzzle | **One lever, two rooms.** Frozen, things hold and carry. Thawed, they flow, float and turn |
@@ -102,7 +102,7 @@ To start: two on the map and two behind doors that belong to this world. The oth
 
 ### 4a. The Snow Globe
 
-A glass ball 50 across on a wooden foot. From outside you see a small house in snow. You go in through the foot and come up inside, and now the house is as big as a house.
+A glass ball 50 across on a wooden foot. **It stands on the table of a curio shop in the harbor town, at night, and you are as big as a toy** (Claude's call, 2026-12-28, when the slide took its spot on the map). Striped paper, shelves with more globes, books and candles as tall as houses, and a window with the town in the snow. It is only to look at: `CurioShop`. You go in through the foot and come up inside, and now the house is as big as a house. After the boss a glass passage leads out of its back to the wool.
 
 **How shaking works.** A big key sticks out of the floor in the middle. Turn it: the ground rumbles for 1.5 s and white rings mark the floor. Then everything loose goes 6 up: light enemies, crates, not players. The snow resettles as the next of **three ground plans,** made of drifts up to 3 high. What fell lies dazed for 2 s. The key needs 20 s until the next turn.
 The three plans are stages. Players inside a drift that rises are lifted onto it.

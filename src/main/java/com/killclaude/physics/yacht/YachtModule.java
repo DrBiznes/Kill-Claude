@@ -14,6 +14,7 @@ public final class YachtModule {
     private YachtModule() {}
 
     public static void init() {
+        com.killclaude.physics.SableBridge.onPrePhysicsTick(Yacht::physics);
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
             if (event.getLevel() instanceof ServerLevel level) Yacht.tick(level);
         });

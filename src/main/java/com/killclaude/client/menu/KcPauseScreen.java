@@ -8,6 +8,8 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.lobby.Lobby;
 import com.killclaude.lobby.client.InviteLink;
 import com.killclaude.lobby.client.LobbyClient;
+import com.killclaude.playground.menu.client.MenuClient;
+import com.killclaude.world.Playground;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
@@ -19,13 +21,14 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 
 /**
- * Our own pause screen (HUD_AND_UI §6): what you can do on the left, how the run stands on the right ({@link RunPanel}). Alone the
- * game stands still behind it, a little darker; with friends it goes on, so nothing hides it.
+ * Our own pause screen (HUD_AND_UI §6): what you can do on the left, as a small floor plan like the main menu's ({@link FloorPlan}), how the
+ * run stands on the right ({@link RunPanel}). Alone the game stands still behind it, a little darker; with friends it goes on, so nothing hides it.
  */
 final class KcPauseScreen extends PauseScreen {
-    private static final int WIDTH = 128, PANEL = 206, PAD = 7, HEAD = 25, BUTTON = 20, ROW = 24, SMALL = 15;
-    private int left, top, high, y, ruleY;
+    private static final int WIDTH = 132, PANEL = 206, PAD = 6, FOOT = 26, ROOMS = WIDTH - 2 * PAD, HALF = ROOMS / 2;
+    private int left, top, high;
     private boolean alone, panel;
+    private FloorPlan plan;
 
     KcPauseScreen() {
         super(true);
@@ -40,44 +43,49 @@ final class KcPauseScreen extends PauseScreen {
         left = panel ? Math.max(6, (width - WIDTH - wide - 60) / 2) : (width - WIDTH) / 2;
         high = Math.min(height - 34, 216);
         top = Math.max(6, (height - high) / 2 - 10);
-        y = top + HEAD;
-        add(Component.translatable("menu.returnToGame"), true, b -> back());
+        boolean invite = LobbyClient.canInvite();
+        // Three high rows of rooms and up to two low ones share what the sheet has.
+        int low = (high - FOOT) * 3 / (invite || !alone ? 18 : 15), tall = (high - FOOT - low * (invite || !alone ? 2 : 1)) / 3;
+        int x = left + PAD, y = top + 4;
+        plan = new FloorPlan(x + 60, y + tall - 16);
+
+        room("back", x, y, ROOMS, tall, Component.translatable("menu.returnToGame"), "player", b -> back());
+        y += tall;
         if (HudClient.watching()) {
-            add(Component.translatable("killclaude.watch.back.menu"), false, b -> {
+            room("hub", x, y, HALF, tall, Component.translatable("killclaude.watch.back.menu"), "door", b -> {
                 minecraft.player.connection.sendCommand("killclaude watch leave");
                 back();
             });
         } else {
-            add(Component.translatable("killclaude.pack.title"), false, b -> minecraft.setScreen(new InventoryScreen(minecraft.player))).active = !minecraft.player.isSpectator();
+            room("items", x, y, HALF, tall, Component.translatable("killclaude.pack.title"), "star", b -> minecraft.setScreen(new InventoryScreen(minecraft.player))).active = !minecraft.player.isSpectator();
         }
-        add(Component.translatable("killclaude.pause.map"), false, b -> Minimap.open()).active = Minimap.canOpen();
-        add(Component.translatable("killclaude.menu.settings"), false, b -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
-        if (LobbyClient.canInvite()) {
+        room("map", x + HALF, y, HALF, tall, Component.translatable("killclaude.pause.map"), "target", b -> Minimap.open()).active = Minimap.canOpen();
+        y += tall;
+        room("settings", x, y, HALF, tall, Component.translatable("killclaude.menu.settings"), "gear", b -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
+        room("mods", x + HALF, y, HALF, tall, Component.translatable("fml.menu.mods"), "mods", b -> minecraft.setScreen(new ModListScreen(this)));
+        y += tall;
+        int players = alone ? 0 : invite ? 48 : ROOMS;
+        if (invite) {
             boolean open = InviteLink.state() == InviteLink.State.OPEN;
-            add(Component.translatable("killclaude.lobby.invite." + (open ? "copy" : "open")), false, LobbyClient::invite);
+            FloorPlan.Room room = room("invite", x, y, ROOMS - players, low, Component.translatable("killclaude.lobby.invite." + (open ? "copy" : "open")), "mail", LobbyClient::invite).iconRight();
+            int free = Lobby.MAX_PARTY - RunPanel.party();
+            if (open && free > 0) room.tip(Component.translatable(free == 1 ? "killclaude.pause.place" : "killclaude.pause.places", free));
         }
-
-        y = top + high - PAD - SMALL - 4 - BUTTON;
-        ruleY = y - 5;
+        if (players > 0) room("players", x + ROOMS - players, y, players, low, Component.translatable("killclaude.pause.players"), "party", b -> minecraft.setScreen(new SocialInteractionsScreen(this))).iconRight();
+        if (invite || !alone) y += low;
         Component quit = minecraft.isLocalServer() ? Component.translatable("menu.returnToMenu") : Component.translatable("killclaude.pause.leave");
-        add(quit, false, b -> {
+        room("quit", x, y, ROOMS, low, quit, "door", b -> {
             b.active = false;
             minecraft.getReportingContext().draftReportHandled(minecraft, this, this::leave, true);
-        });
-        int half = (WIDTH - 2 * PAD - 4) / 2, at = left + PAD;
-        boolean report = !alone;
-        addRenderableWidget(new Choice(at, y, report ? half : 2 * half + 4, SMALL, Component.translatable("fml.menu.mods"), false, b -> minecraft.setScreen(new ModListScreen(this))));
-        if (report) addRenderableWidget(new Choice(at + half + 4, y, half, SMALL, Component.translatable("killclaude.pause.players"), false, b -> minecraft.setScreen(new SocialInteractionsScreen(this))));
+        }).iconRight();
+    }
+
+    private FloorPlan.Room room(String id, int x, int y, int w, int h, Component text, String icon, Button.OnPress press) {
+        return addRenderableWidget(plan.add(new FloorPlan.Room(id, x, y, w, h, text, icon, press)));
     }
 
     private int panelWidth() {
         return Math.min(PANEL, width - WIDTH - 24);
-    }
-
-    private Button add(Component text, boolean first, Button.OnPress press) {
-        Button button = addRenderableWidget(new Choice(left + PAD, y, WIDTH - 2 * PAD, BUTTON, text, first, press));
-        y += ROW;
-        return button;
     }
 
     private void back() {
@@ -88,22 +96,15 @@ final class KcPauseScreen extends PauseScreen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         if (alone) g.fill(0, 0, width, height, 0x66000000);
-        Ui.panel(g, left, top, WIDTH, high, Ui.EDGE);
-        Ui.star(g, left + PAD, top + 7, 3, Ui.CLAY);
-        g.drawString(font, Component.translatable(alone ? "killclaude.pause.paused" : "killclaude.pause.goes_on"), left + PAD + 11, top + 7, Ui.IVORY, false);
-        g.fill(left + PAD, top + 18, left + WIDTH - PAD, top + 19, Ui.SLATE_3);
-        g.fill(left + PAD, ruleY, left + WIDTH - PAD, ruleY + 1, Ui.SLATE_3);
-        int free = Lobby.MAX_PARTY - RunPanel.party();
-        if (InviteLink.state() == InviteLink.State.OPEN && free > 0) {
-            Component text = Component.translatable(free == 1 ? "killclaude.pause.place" : "killclaude.pause.places", free);
-            // Between the two parts where there is room, otherwise the invitation says enough.
-            if (ruleY - 12 >= top + HEAD + 5 * ROW) g.drawString(font, text, left + (WIDTH - font.width(text)) / 2, ruleY - 11, Ui.OAT_DARK, false);
-        }
+        FloorPlan.sheet(g, left, top, WIDTH, high);
+        Ui.star(g, left + PAD + 2, top + high - 15, 3, Ui.CLAY);
+        g.drawString(font, Component.translatable(alone ? "killclaude.pause.paused" : "killclaude.pause.goes_on"), left + PAD + 13, top + high - 15, FloorPlan.LINE, false);
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
+        plan.head(g);
         // Last, because it can have a tooltip.
         if (panel) RunPanel.render(g, width - left - panelWidth(), top, panelWidth(), high, mouseX, mouseY);
     }
@@ -114,26 +115,5 @@ final class KcPauseScreen extends PauseScreen {
         if (local) minecraft.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
         else minecraft.disconnect();
         minecraft.setScreen(new MainMenuScreen());
-    }
-
-    /** A button in the dark: only its edge, and filled when it is the one to press. */
-    private static final class Choice extends Button {
-        private final boolean first;
-
-        Choice(int x, int y, int width, int height, Component text, boolean first, OnPress press) {
-            super(x, y, width, height, text, press, DEFAULT_NARRATION);
-            this.first = first;
-        }
-
-        @Override
-        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            boolean lit = active && isHoveredOrFocused();
-            int edge = !active ? Ui.SLATE_3 : lit ? Ui.IVORY : Ui.CLAY;
-            g.fill(getX() + 1, getY() + 1, getX() + width - 1, getY() + height - 1, first && active ? Ui.CLAY : lit ? Ui.SLATE_3 : Ui.SLATE);
-            Ui.edge(g, getX(), getY(), width, height, edge);
-            var font = net.minecraft.client.Minecraft.getInstance().font;
-            String text = Ui.fit(font, getMessage().getString(), width - 6);
-            g.drawString(font, text, getX() + (width - font.width(text)) / 2, getY() + (height - 8) / 2, active ? Ui.IVORY : Ui.PLATE, false);
-        }
     }
 }

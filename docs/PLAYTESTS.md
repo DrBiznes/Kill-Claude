@@ -14,6 +14,17 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Second playtest of 0.1.0, 2026-12-28
+
+| james said | What was done | Now |
+|---|---|---|
+| "I really dont like our mysterbox or any of the shrines [...] everything isnt big enough" and "at least 2 blocks wide" | New models with animations, two to three blocks wide: the box with a hammer and reels, a gong, a mountain (CHESTS §5a) | **Waiting** |
+| "all our chest models also need to be redesigned their sizes are fine its just the model and textures are no good" and "they arent cohesive at all" | A third set, all seven from one workshop, same sizes (CHESTS §5) | **Waiting** |
+| "the opening animations are good except for the legendary opening animation thats no good" | The golden chest has a new opening, the others keep theirs (CHESTS §5) | **Waiting** |
+| "food shops should cost more i dont really have to think about the tradeoff after doing one branch" | A helping costs what a small chest does (LOOT, "The canteen") | **Waiting** |
+| "maybe we just have it scale with an equation so we just fake the higher number and only balance for the first layer?" | One equation for everything earned and sold, and every branch pays the same (LOOT, "Income") | **Waiting** |
+| "do another pass on chess placement and location now that they are two wide" | Every chest and shrine has free room in front, and the level checks ask for it. Cold Storage gets new places with its new town | **Waiting** |
+
 ## Playtest of 0.1.0, 2026-12-27
 
 | james said | What was done | Now |
@@ -24,6 +35,9 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "maybe those shrines can become the weapon upgrade areas" | The Reroll Shrine is the weapon shrine now, and weapons have versions (COMBAT §2.2a) | **Waiting** |
 | "right now we have too few weapons for decisions to be made" | All 41 guns drop: the 35 that were set aside are back (arsenal §2). Three melee weapons with chains and specials: Pointer, Tab and Shift, Legacy Code (arsenal §4c). Wands and guns of our own come next | **Waiting** |
 | "we wanted weapon only slots are the hotbar [...] and then the inventory is for the ror2 style items and ammo" | Weapons, food, scrolls, grenades, spellbooks and tools only fit in the hotbar and the offhand. The pack takes items and ammo (COMBAT §2) | **Waiting** |
+| "the sand yacht is fine its a somewhat cool thing but it needs to be more usefull faster and used for something" | About half as fast again, and it tears three crates out of the dunes and drags them to a landing. The real one is in The Sandbox now, not only its stand-in (ROOM_KIT §4h) | **Waiting** |
+| "every layer needed to have something like the chairlift I meant something cool like a zipline or launch pad", "not two replicas of the same thing the sled and the sand yacht were basically the same thing" | A stricter rule: one way around per layer, and no kind twice (ROOM_KIT §4f). The Cache gets torpedo tubes | Rule **Waiting**, tubes **Open:** "Make getting around layers fun" |
+| No zipline for The Terraces and no sand speeder in The Sandbox: "zipline and glider should be saved for other layers", the speeder "for another bigger open desert area more mesa style" | On the list for later layers (ROOM_KIT §4f) | **Waiting** |
 
 ## Playtest six
 
@@ -165,6 +179,7 @@ They got stuck at the bell. Whether they then played the last fight, they didn't
 | Two Rate Limit bracelets, one from a chest and one from the shop, don't go into one stack | Rings, bracelets and pendants stack (`76ac4cb`) | **Built** |
 | Items should work as in Risk of Rain 2: carry as many as you collect, stacking with falloff | Every item says what more copies add (PR 29, TIERS §5) | **Built** |
 | "the moving lifts dont look good with the chain blocks above them" | A chairlift of our own on a real rope (`5c9aa31`) | **Built** |
+| "no building diagonal chains the minecraft chain block doesnt attach diagonal vertical so it looks bad ... make our own version of that which looks cool and has slack physics from sable" | Ropes and chains of our own between any two points, and a check that finds slanted chain blocks (ROOM_KIT §4k) | **Built** |
 | The bhop double jump is good, but may make the other moves irrelevant | Split: a simple one for everyone, and the Rare item Tail Call. Slam, Wall Kick and Leap feel better (PR 28, TIERS §7) | **Built** |
 | Sort out tiers, rarity and chests before the big round | One system of tiers (PR 25). The chests are designed ([CHESTS.md](CHESTS.md)) | Tiers **built**, chests **open:** thread 6 |
 | The way to the finale is "covered in water still was it supposed to drain?" | It drains when the bell is rung, and nothing said so. Now the wool's message and the bell itself do. The second ring also did nothing from the tower side (`6bed2f7`) | **Built** |

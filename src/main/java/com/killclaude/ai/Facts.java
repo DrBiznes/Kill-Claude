@@ -67,10 +67,20 @@ public final class Facts {
         WEAPONS.put("random_seed", "automatic rifle, every shot does random damage");
         WEAPONS.put("edge_network", "scoped rifle, stronger the farther away");
         WEAPONS.put("stream_of_consciousness", "fast stream of bullets with lightning, kills refill it");
+        WEAPONS.put("duck_launcher", "launcher, rubber ducks that bounce twice and burst among a group");
+        WEAPONS.put("popup_blocker", "automatic, windows stick to an enemy and the fifth closes them all with a bang");
+        WEAPONS.put("not_found", "pistol whose bullets vanish and turn up behind the nearest enemy, even through walls");
         WEAPONS.put("blade", "a sword");
         WEAPONS.put("pointer", "a long spear, hits everyone in a line, can charge through a row");
         WEAPONS.put("tab_shift", "two quick swords, very close, can spin through a crowd");
         WEAPONS.put("legacy_code", "a huge slow stone sword, wide heavy swings, can leap and smash the ground");
+        WEAPONS.put("git_pull", "a halberd, wide sweeps, its hook pulls light enemies in and pulls them to heavy ones");
+        WEAPONS.put("ban_hammer", "a huge hammer, slow, one blow sends light enemies flying and walls hurt them");
+        WEAPONS.put("zero_latency", "a katana, quick cuts, can sheathe it and cut everyone within eight blocks at once");
+        WEAPONS.put("heavy_load", "wand, throws rocks out of the floor and now and then a whole piece of the ground");
+        WEAPONS.put("dark_mode", "wand, splinters of night, and a slow dark moon that eats shots and bursts");
+        WEAPONS.put("cherry_picks", "small throwing picks, they stick in enemies and walls and all fly back at once");
+        WEAPONS.put("throw_exception", "a javelin, aimed long it goes through a whole row, can leap back and throw three");
     }
 
     /** What a weapon of the pool does, or null if nobody has written it down. */

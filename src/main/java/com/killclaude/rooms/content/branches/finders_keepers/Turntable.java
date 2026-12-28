@@ -2,6 +2,7 @@ package com.killclaude.rooms.content.branches.finders_keepers;
 
 import com.killclaude.combat.belt.BeltBlock;
 import com.killclaude.combat.belt.Belts;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -26,12 +27,12 @@ final class Turntable {
     static void build(Site site, Sculpt s, BlockPos middle) {
         for (int dx = -9; dx <= 9; dx++) for (int dz = -9; dz <= 9; dz++) {
             double d = Math.hypot(dx, dz);
-            if (d > OUTER && d <= OUTER + 1) s.set(middle.getX() + dx, middle.getY() - 1, middle.getZ() + dz, Blocks.WAXED_CUT_COPPER);
+            if (d > OUTER && d <= OUTER + 1) s.set(middle.getX() + dx, middle.getY() - 1, middle.getZ() + dz, BuildingBlocks.PANEL_BRASS.get());
         }
         belts(middle, true, (at, block) -> s.set(at.getX(), at.getY(), at.getZ(), block));
         for (int side : new int[] {-1, 1}) {
             BlockPos lever = middle.offset(0, 1, 11 * side);
-            s.set(lever.getX(), lever.getY() - 1, lever.getZ(), Blocks.WAXED_CUT_COPPER);
+            s.set(lever.getX(), lever.getY() - 1, lever.getZ(), BuildingBlocks.PANEL_BRASS.get());
             s.set(lever.getX(), lever.getY(), lever.getZ(), Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
                     .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
             site.interacts.add(new Site.Interact("turntable_" + (side < 0 ? "north" : "south"), lever, (live, player) -> turn(live, middle)));

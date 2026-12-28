@@ -67,6 +67,42 @@ public final class SpellTuning {
     public static final double WAVE_DAMAGE = 11;
     public static final int WAVE_FREEZE = 35;
 
+    // Heavy Load: rocks out of the floor
+    public static final int ROCK_COOLDOWN = 14;
+    public static final double ROCK_DAMAGE = 14;
+    /** How long one rises before it flies, and how fast. */
+    public static final int ROCK_RISES = 6;
+    public static final double ROCK_RISE = 0.24;
+    public static final double ROCK_SPEED = 1.9;
+
+    // Its big spell: a piece of the ground
+    public static final int LOAD_RECHARGE = 180;
+    public static final int LOAD_LIFT = 14;
+    public static final int LOAD_FLY = 9;
+    public static final double LOAD_HEIGHT = 3.8;
+    public static final double LOAD_RADIUS = 4.5;
+    public static final double LOAD_DAMAGE = 34;
+
+    // Dark Mode: splinters of night
+    public static final int NIGHT_COOLDOWN = 15;
+    public static final int NIGHT_SPLINTERS = 3;
+    public static final double NIGHT_DAMAGE = 7;
+    public static final double NIGHT_SPEED = 1.8;
+    public static final double NIGHT_TURN = 0.14;
+
+    // Its big spell: a dark moon
+    public static final int MOON_RECHARGE = 240;
+    /** At most; it bursts where you looked when you cast it. */
+    public static final int MOON_LIFE = 70;
+    public static final double MOON_SPEED = 0.42;
+    public static final double MOON_SIZE = 1.5;
+    /** Whoever is this near its middle is hurt every so many ticks, and their shots are gone. */
+    public static final double MOON_REACH = 3;
+    public static final int MOON_EVERY = 8;
+    public static final double MOON_DAMAGE = 6;
+    public static final double MOON_BURST_RADIUS = 5;
+    public static final double MOON_BURST_DAMAGE = 34;
+
     // Echo Wand (Echo)
     public static final int ECHO_COOLDOWN = 30;
     public static final double ECHO_DAMAGE = 7;
@@ -100,6 +136,7 @@ public final class SpellTuning {
     public static final int FIREWALL_TICKS = 100;
     public static final double FIREWALL_DAMAGE = 2;
     public static final int FIREWALL_DAMAGE_EVERY = 10;
+    public static final double FIREWALL_HEIGHT = 3;
 
     // Book of Garbage Collection: a black hole
     public static final int HOLE_CHARGES = 2;
@@ -134,4 +171,19 @@ public final class SpellTuning {
     public static final double INTERRUPT_PUSH_RANGE = 6;
     public static final int SCROLL_STACK = 16;
     public static final int SCROLL_COOLDOWN = 10;
+
+    /** Scroll of Undo: how far back it goes. */
+    public static final int UNDO_TICKS = 60;
+
+    /** Scroll of Firewall. */
+    public static final int WALL_TICKS = 160;
+    public static final int WALL_WIDTH = 9;
+    public static final double WALL_DAMAGE = 5;
+
+    /** Scroll of Meteor Shower: one rock every so many ticks, each somewhere near where you look just then. */
+    public static final int SHOWER_ROCKS = 10;
+    public static final int SHOWER_EVERY = 5;
+    public static final double SHOWER_SPREAD = 5;
+    public static final double SHOWER_RADIUS = 3;
+    public static final double SHOWER_DAMAGE = 20;
 }

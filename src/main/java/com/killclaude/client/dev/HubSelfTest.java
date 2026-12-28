@@ -175,7 +175,7 @@ public final class HubSelfTest {
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("still that class", player -> {
             check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id());
-            check(player.getInventory().countItem(net.minecraft.world.item.Items.COOKIE) == StartingSet.BREAD, "no bread for the run");
+            check(player.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == StartingSet.BREAD, "no bread for the run");
             check(!Home.claudeSaved(player.server), "Claude was saved before the win");
             // Something that is worth keeping.
             run[0] = RunManager.current().id();
@@ -597,7 +597,7 @@ public final class HubSelfTest {
         server("everything", Examples::fill);
         step("all of it", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 27, 5, () -> {});
         inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "tro_in", "tro_back", "lh_in", "keep_in", "keep_under");
-        shelf("look_boss", HubTrophies.SHELVES.size() / 2 + 6);
+        shelf("look_boss", HubTrophies.RING + 6);
         server("on foot to the log", player -> {
             player.setGameMode(GameType.ADVENTURE);
             Vec3 log = Vec3.atCenterOf(at.world(HubLighthouse.LOG));

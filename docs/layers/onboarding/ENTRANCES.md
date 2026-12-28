@@ -12,6 +12,8 @@ Written 2026-12-27. They stand on [The Terraces](TERRAIN.md), in the look each b
 | Load Test | A timber warehouse, a quay and a cargo boat | One big roof and a crane | Middle of the floor |
 | Line of Sight | An observatory with its back in the cliff | Copper dome and a telescope | Under the dome |
 | The Drop Tower | A fairground arch, two booths and a carousel in front of the tower | The tower, with its flags | The tower's own door |
+| The Clock Tower | A brick path to its door | A square clock case with four dials and a green roof, on a round tower | The tower's own door |
+| The Playhouse | Boards between tulips and lamps | A round white theatre with dark timbers, a thatched roof round an eye of glass, a flag | The gate, with a red carpet behind it |
 | The Firework Shed | A bamboo shed with paper windows, small rockets by the door | One huge rocket through the roof | Under the rocket |
 | The Greenhouse | A flower pergola, a potting shed and a watering can in front of the dome | The dome | The dome's own door |
 

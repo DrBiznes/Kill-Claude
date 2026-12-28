@@ -37,7 +37,7 @@ final class AttentionHead {
         s.gazeWait = ItemTuning.ATTENTION_INTERVAL;
         double damage = damage(s.gazeShots) * Passive.ATTENTION_HEAD.strength(copies);
         float focus = Math.min(1, s.gazeShots / (float) ItemTuning.ATTENTION_FULL_SHOTS);
-        if (++s.gazeShots == ItemTuning.ATTENTION_FULL_SHOTS) PassiveTriggers.show(player, Passive.ATTENTION_HEAD);
+        if (++s.gazeShots >= ItemTuning.ATTENTION_FULL_SHOTS) ProcFeed.show(player, Passive.ATTENTION_HEAD);
 
         Vec3 from = orb(player), path = target.getBoundingBox().getCenter().subtract(from);
         int points = Math.max(2, (int) (path.length() * 2.5));

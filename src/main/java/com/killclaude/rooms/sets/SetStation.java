@@ -1,39 +1,41 @@
 package com.killclaude.rooms.sets;
 
+import com.killclaude.layout.Layers;
+import com.killclaude.layout.Wings;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
+import com.killclaude.playground.Station;
 import com.killclaude.playground.StationButton;
-import com.killclaude.rooms.content.sets.firework.FireworkShed;
-import com.killclaude.rooms.content.sets.sand.SandWorks;
+import com.killclaude.playground.Stations;
+import com.killclaude.playground.stations.WorldStation;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 
 /** Layouts of a set: a new one, the same again, one by its number, or straight to a boss. */
-abstract class SetStation extends BasicStation {
+final class SetStation extends BasicStation {
     private final RoomSet set;
     /** The number the four digit buttons spell. */
     private final int[] digits = new int[4];
 
-    SetStation(RoomSet set, String id, String label, int order, Block block) {
-        super(id, label, District.PLOTS, order, block);
+    private SetStation(RoomSet set) {
+        super(set.id(), Wings.get(set.id()).title().getString().toUpperCase(Locale.ROOT).replaceFirst("^THE ", ""), District.WORLDS, after(Wings.get(set.id())), Wings.get(set.id()).wool());
         this.set = set;
     }
 
-    @PlaygroundStation
-    public static final class Shed extends SetStation {
-        public Shed() {
-            super(FireworkShed.SET, "room_sets", "FIREWORK SHED", 25, Blocks.BAMBOO_PLANKS);
-        }
+    /** Right after its world, or after all of them while no world deals it yet. */
+    private static int after(Wings.Wing wing) {
+        return Layers.ALL.stream().filter(layer -> layer.branches().contains(wing)).findFirst().map(layer -> WorldStation.order(layer) + 3).orElse(60);
     }
 
+    /** A page for every one of {@link Layouts#SETS}. */
     @PlaygroundStation
-    public static final class Sand extends SetStation {
-        public Sand() {
-            super(SandWorks.SET, "sand_works", "SAND WORKS", 26, Blocks.ACACIA_PLANKS);
+    public static final class All implements Stations.Many {
+        @Override
+        public List<? extends Station> stations() {
+            return Layouts.SETS.stream().map(SetStation::new).toList();
         }
     }
 

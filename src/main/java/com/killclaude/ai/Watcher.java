@@ -382,7 +382,7 @@ public final class Watcher {
     /** Two branches are buildings in the main area, and their fights carry their names. */
     private static String place(LiveSite live, String fight) {
         if (live != live.run.hub()) return live.site.id;
-        return fight.startsWith("greenhouse") ? "greenhouse" : fight.startsWith("drop_") ? "drop_tower" : MAIN_AREA;
+        return fight.startsWith("greenhouse") ? "greenhouse" : fight.startsWith("drop_") ? "drop_tower" : fight.startsWith("clock_") ? "clock_tower" : fight.startsWith("play_") ? "playhouse" : fight.startsWith("pyr_") ? "pyramid" : MAIN_AREA;
     }
 
     /** What this player is short of, in the words of the delivery card's options. */

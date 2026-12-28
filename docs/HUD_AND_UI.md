@@ -33,11 +33,11 @@ the rule from the first playtest that everything must look vanilla.
 ```
 +------------------------------------------------------------------------------+
 | [party frames]             [ boss / wave bars ]            [ minimap, §3 ]  |
-| (co-op only)                                               [ difficulty   ]  |
+| [item procs]                                               [ difficulty   ]  |
 |                                                            [ effects      ]  |
 |                                   +                                         |
 |                                                                              |
-|                       [ short messages ]                    [ item procs ]  |
+|                       [ short messages ]                                    |
 |               ♥♥♥♥♥♥♥♥♥♥  (rows grow)  24  ▒▒▒▒▒▒▒▒▒▒ food                 |
 |               [=====☻=========▣========]  locator bar (XP bar slot)        |
 |   [tokens]    [ hotbar ]  [^^][|↗][↓][⌒]  mobility strip                   |
@@ -53,7 +53,7 @@ the rule from the first playtest that everything must look vanilla.
 | Difficulty | How hard the run has become | Top right | §2e |
 | Party frames | Teammates' head, name, health; "Down" | Top left, others only | §2d |
 | Boss and wave bars | Rounds, enemies left | Vanilla boss-bar slot | §2c |
-| Item procs | An item did something | Lower right, above the ammo | §2f |
+| Item procs | An item did something | Top left, under the party frames | §2f |
 | Short messages | What vanilla writes above the hotbar | Same place | In our box (`ActionLineMixin`) |
 | Minimap | The ground around you, goals, teammates | Top right | §3 |
 | Prices | A paid chest's cost in Tokens | Floating above the chest | With the loot work |
@@ -71,6 +71,7 @@ locator answers "which way do I turn".
   | You are | It points at |
   |---|---|
   | In a branch whose wool is taken | The nearest way back |
+  | In a branch with a fight you walked away from, or at a way out it keeps shut | The enemies left, in red. Its bar stays on the screen too, and the way out says how many are left |
   | In any other branch | Nothing: the branch leads you |
   | In the main area while the party has a wool | The monument, and nothing else |
   | In the main area otherwise | The bell once two wools are placed, the big chest while it can be opened, and every branch **not done yet** in its wool's colour |
@@ -133,7 +134,7 @@ corner; check at narrow GUI widths that it doesn't collide with a full strip.
 - **Boss:** grey riveted renovation plates over a friendly teal line, in three parts, one for each round. Damage takes the plates off;
   a star lights for each finished round. It says what the story says: you free them, you don't kill them.
 - **Waves:** "Wave 2 of 3", one lamp for each enemy, which goes out when it falls, and the number left.
-- Any other bar (building the layer) is a plain clay line.
+- Any other bar is a plain clay line. **A world that loads** (`run/LoadingBar`) also says how many percent stand.
 
 They are still vanilla boss bars. `run/HudFeed` only tells the client what each one means.
 
@@ -155,9 +156,27 @@ turns while he thinks about an answer. A tip has a gold edge, the copy's words a
 
 ## 2f. Item procs
 
-The item's icon hops up in a box with its tier's edge. Going off again makes it hop and count up in place; it leaves after 2.2 s. The
-first time ever an item goes off, its name stands above it. Sent by `PassiveTriggers.show`. Not shown: Retry, which works inside
-Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
+Late in a run a dozen items go off all the time, so each gets no more than a tile of 10 pixels with its icon and its tier's edge (Decided:
+james, 28 Dec: much smaller, upper left). The tiles stand under the party frames, 8 to a row and as wide as those, 3 rows at most.
+
+- **Nothing moves.** An item takes the first free place and keeps it until it has been quiet for 2.2 s. Going off again makes its tile
+  blink, at most every 0.4 s. There is no count: nobody can read a dozen of them in a fight.
+- **The first time since the game started** an item's name stands under the tiles, one name at a time.
+- They are hidden behind our inventory and pause screen.
+
+**Which items show one:** every item with a moment you could miss. `ProcFeed.show` is called each time and sends the same item at most 4
+times a second, so what goes off with every bullet (Blast Radius, Critical Path) can call it too. Some have a rule of their own:
+
+| Item | Shows |
+|---|---|
+| Lucky Seed, Cherry Pick | Only when a roll would have missed without that luck |
+| High Confidence, Token Limit | Only when a crit wouldn't have been one without it |
+| Fine-Tune, Backoff Anklet, Attention Head | From when they are at their strongest, for as long as they stay there |
+| Air Gap | When you hit or are hit in the air |
+| Retry | When a shot cost nothing. Iron's Arms' own line above the hotbar for that is left out while you carry one |
+| Tail Call | When a jump kept your landing speed. The only one the client shows by itself |
+
+Silent, because they only change a number all the time: Headroom, Low Latency, Swap Space, Pretraining, Overfitting, Frozen Weights.
 
 ## 2g. Inventory (`client/hud/KcInventoryScreen`)
 
@@ -302,15 +321,23 @@ To see all of it: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hud`.
 Minecraft's own menus are replaced (`client/menu`). What each button
 does is in GAME_DESIGN §2.1.
 
-- **Main menu** (`MainMenuScreen`). A column on the left; the Host Tower on the right, drifting slowly.
-  Buttons and font as everywhere (§1).
+- **Main menu** (`MainMenuScreen`; **Decided**, james, 2026-12-28, out of four styles): **the floor plan.** Claude's drawing of a house lies on the left, white lines on
+  blue paper, and every room is a button (`FloorPlan`). The room you point at turns clay and your own head walks into it. Language, accessibility and mods are three icons on the sheet's edge, and in the corner
+  stands who drew it. Only the main menu and the pause menu look like this; the screens behind them keep §1's buttons.
+  - With a run to go on with, **Continue** takes the big room and Singleplayer moves to a smaller one. After the win there is one more, not built yet: *What should we build next?*
+- **Behind it, Claude at his workbench** (`client/menu/workshop`), live: he builds the Terraces' garden block by block under a lamp and starts over when it is full.
+  - **He answers what you point at.** He looks up and says something (`killclaude.menu.say.<room>`), and whoever would play stands on the little world: you, a party of four, the dummies. The lamp dims for Quit.
+  - **The first time after starting the game** it is dark and says *Press any key*, which turns on the lamp. Singleplayer, Continue and Host Multiplayer fly into the little world.
+  - **Before the win a gray block turns up** after a while, the lamp goes cold, and he says *"I didn't put that there."* He throws it out. It hints at Grok and never names him (STORY §2b).
+  - It needs no world: boxes with our world models, players' skins and Minecraft's blocks, drawn with two shaders of its own (`shaders/core/workshop*`). It moves nothing when Minecraft's Panorama Scroll Speed is 0.
+  - In a small window the legal line has no room under or beside the plan and stands only on the dark screen.
 - **Two looks** (**Decided**, STORY §2a), picked from the save by `Menus.saved()`:
   | | Before Claude is saved | After |
   |---|---|---|
-  | Logo | **ClaudeCraft**, as AI slop: a shiny purple fade, a crooked A, a mirrored E, a T with an extra bar, sparkles | **Kill Claude**, straight and warm |
+  | Logo | **ClaudeCraft**, painted by DALL-E Mini, an image model of 2021 that could not spell (**Decided**, james, 2026-12-28: the readable one of three) | **Kill Claude**, straight and warm |
   | Music | *Ward*, then *Taswell* on loop | *Wait*, then *Taswell* on loop |
-  | Background | Purple tint | Clear daylight |
-  | Line under the logo | `killclaude.menu.line.before.<n>` | `killclaude.menu.line.after.<n>` |
+  | Workshop | Night. The other worlds are under sheets, the Host Tower is in scaffolding | Morning. The sheets are off |
+  | His first line | `killclaude.menu.line.before.<n>` | `killclaude.menu.line.after.<n>` |
   To add a line, add the next number to the lang file; nothing else needs changing.
 - **Why ClaudeCraft** (user, 2026-12-27). It is the name of the place where Claude shows off what he has
   built, and Grok has redone the sign. After the win Claude renames it Kill Claude (STORY §2a).
@@ -325,17 +352,16 @@ does is in GAME_DESIGN §2.1.
 - **When it switches.** `Run` calls `Home.saveClaude` when a whole run is won, never in practice. Until the ending is
   in `Layers.ENDING`, that is the win of the last layer. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.
-- **Continue** stands beside Singleplayer when a run was left, and leads straight back into it. With friends you go through Multiplayer and the hub's gate instead; its tip says so.
-- **Pause menu** (`KcPauseScreen`, the same dark look; **Decided**, james, 2026-12-28). Left: Back to game, Items, Map, Settings, Invite friends or Copy address, Save and quit (a guest: Leave the party), and small at the bottom Mods and, with friends, Players.
+- **Continue** says which layer the run is in and how long it has taken, and leads straight back into it. With friends you go through Host Multiplayer and the hub's gate instead; its tip says so.
+- **Pause menu** (`KcPauseScreen`; **Decided**, james, 2026-12-28). Left, a small floor plan like the main menu's: Back to game, Items, Map, Settings, Mods, Invite friends or Copy address, with friends Players, and Save and quit (a guest: Leave the party).
   Someone who watches has Back to the hub instead of Items. No advancements, statistics or Open to LAN.
   - **Right, how the run stands** (`client/hud/RunPanel`): the layer, the mood and the temperature, the time, each branch with its wool, and one line that says what is next. Alone you see your items; with friends everyone's health, Tokens and items. In the hub it is shorter.
   - **Alone the game stops** and goes a little darker. With friends it goes on, says so, and nothing is dimmed.
   - The server tells the client once a second (`RunStatusPayload`, from `run/HudFeed`). Playground: *Pause screen* on the HUD board, then Escape; with *Party* it is the one for friends.
 - Ours extend vanilla's `TitleScreen` and `PauseScreen`, so a widget can still be added from
   `ScreenEvent.Init.Post`. `Menus` swaps only the exact vanilla classes.
-- **Art.** The logos come from `art/logo/make_logo.py`; edit the script, not the PNGs. The background is six
-  faces taken in the real level and put in vanilla's own panorama files, so Settings and the other vanilla
-  screens show it too:
+- **Art.** The logos come from `art/logo/make_logo.py`, which also says how ClaudeCraft was painted, and the plan's small drawings from `art/gui/menu_sprites.py`; edit the scripts, not the PNGs.
+  Settings and the other vanilla screens have the Host Tower behind them: six faces taken in the real level and put in vanilla's own panorama files,
   `gradlew roomShots -Proom=level:terraces/shore -Ppanorama`. Take them again when the lake or the tower changes.
 - The window is titled Kill Claude (`mixin/client/WindowTitleMixin`) and has our icon, the tower's face.
 - **What else showed Minecraft** (`Leftovers`): tutorial, recipe and advancement pop-ups and the advancements screen never open.
@@ -344,7 +370,7 @@ does is in GAME_DESIGN §2.1.
   other version of the menu, music included, without winning.
 - **Credits** stand in §6a.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots
-  of both looks.
+  of both looks. `-Ponly=menu` looks only at the menu itself, in about a minute.
 
 ### 6a. The credits
 

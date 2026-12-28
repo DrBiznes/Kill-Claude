@@ -70,7 +70,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 ## 3. The mail tubes, and later the paper plane
 
 **Decided** (james, 2026-12-27): mail tubes first, plane later.
-**Decided** (james, 2026-12-28, for after 0.1.0): a mailman Claude of their own, or the look of messages flying about Anthropic's servers on their way to Claude; real stations; a better way to pick where you go; no open end over the floor. That we do both looks at once, and everything below, is Claude's call.
+**Decided** (james, 2026-12-28): a mailman Claude of their own, or the look of messages flying about Anthropic's servers on their way to Claude; real stations; a better way to pick where you go; no open end over the floor. That we do both looks at once, and everything below, is Claude's call.
 
 - **What.** Glass tubes with copper rings, on posts across the whole island. What people ask flies through them all the time as speech bubbles, all of it to the wall at the gate, where Claude is: a few lines, a question in orange, a picture, code in black. Step into a cabin and you go too.
 - **Why here.** Requests arrive in this place. That is what the hub is for.
@@ -82,7 +82,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **A ride** is three to seven seconds for one line, with the island below you, and 17 with every stop passed. You look about freely, you can get out at every station, nobody blocks anybody, and four can travel at once.
 - **Nothing depends on them.** Every place can be walked to.
 - **In the first version** a gray message now and then goes the wrong way, one ring rattles, and one name on the map has a letter too many.
-- **To try:** playground, New things, MAIL TUBES: a short course with three stops, and a button that calls the mailman. Robots have ridden every line and clicked the map with a real mouse button. No person has.
+- **To try:** playground, The hub, MAIL TUBES: a short course with three stops, and a button that calls the mailman. Robots have ridden every line and clicked the map with a real mouse button. No person has.
 - **Tests:** `TubeGameTests` holds the course clear of everything built, checks that every place on every map can be clicked from inside the cabin, and sends a party of four of which one gets out and one drops out. `KC_SELFTEST_ONLY=hub_tubes` rides every line both ways, with pictures; `tubes` does the playground, the map and the mailman.
 - **In code,** `world/tube`: a `TubeNet` is the stops and lines, `TubePath` where a rider is at which tick, `TubeStation` the blocks, `TubeMap` where things lie on the map, `Mailman` his round. `rooms/content/hub/HubTubes` makes the network from the plots, so a station moves with its plot. Glass, cabin, door, map, lamps and messages are drawn by the client and cost no entity. What keeps you from walking through a cabin's glass are barriers. Textures come from `art/tube/tube_textures.py`.
 - **The paper plane** comes after them: a giant sheet of folded paper that glides from the ledge down to the bay. The ledge, the air in front of it and the bay stay clear for it.
@@ -270,7 +270,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 ## 8. How it works in code
 
 - **The hub has two dimensions of its own,** `killclaude:homestead_before` and `killclaude:homestead`, because their ground is an endless sea. `Home.claudeSaved` decides which version you get. It is set when a whole run is won, not by a single layer, and whoever stands in the first version then is moved to the other, with a title and a line.
-- Biomes: `windswept_hills` before, `forest` after. The gray of the first is in `client/RunSky`.
+- Biomes: `windswept_hills` before, `forest` after. The gray of the first is in `client/sky/RunSky`.
 - **The land** is the level `homestead` (`homestead_before`), a `Site` like any other, with its middle at (0, 0). `world/hub/LandWalk` puts it down, about 700 chunks: the version you get while the world's loading screen is up, and the other one in the background, a chunk every few ticks, so that a first win doesn't have to wait for it. Later starts only compare. It also gives the speed, and fetches back whoever got out too far.
 - **The life in it** is `world/hub/Hub`: the teachers, the dummies, and starting a run. Claude himself walks about (`world/hub/host`, [HUB_PEOPLE.md](HUB_PEOPLE.md) §7). Everybody else is a `people/Resident`.
 - **`rooms/content/hub/HubLayout.LAND`** says where that life takes place: the teachers, the dummies, the gate with its middle and size, the way back to the playground, the party's row. Who else lives there goes into the level's `labels`, by role.
@@ -307,7 +307,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 ## 9. Trying and testing it
 
-- **Playground:** GO TO, New things, the board THE HUB. Before, The first win and After lead to it. A green button beside the arrival leads back.
+- **Playground:** GO TO, The hub, the board THE HUB. Before, The first win and After lead to it. A green button beside the arrival leads back.
 - **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
 - **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.

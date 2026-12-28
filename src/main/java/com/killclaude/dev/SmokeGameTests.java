@@ -16,10 +16,13 @@ import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.KcEnemyProjectile;
+import com.killclaude.items.CreativeTabs;
 import com.killclaude.items.Tokens;
 import com.killclaude.net.ActionInputPayload;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.world.ArenaSession;
+import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -33,6 +36,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -50,6 +55,27 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(KillClaude.MODID)
 public final class SmokeGameTests {
     private SmokeGameTests() {}
+
+    /** The creative inventory builds every tab when it opens, and an item that is put into a tab twice crashes the game there. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty")
+    public static void everyCreativeTabOpens(GameTestHelper helper) {
+        var show = new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), true, helper.getLevel().registryAccess());
+        BuiltInRegistries.CREATIVE_MODE_TAB.entrySet().forEach(tab -> {
+            try {
+                tab.getValue().buildContents(show);
+            } catch (IllegalArgumentException e) {
+                helper.fail(tab.getKey().location() + ": " + e.getMessage());
+            }
+        });
+        // Ours fill themselves. Everything we have is on one of them, and only on one.
+        List<Item> shown = CreativeTabs.all().stream().flatMap(tab -> tab.getDisplayItems().stream().map(ItemStack::getItem).distinct()).toList();
+        BuiltInRegistries.ITEM.entrySet().stream().filter(item -> item.getKey().location().getNamespace().equals(KillClaude.MODID)).forEach(item -> {
+            int times = Collections.frequency(shown, item.getValue());
+            if (times != 1) helper.fail(item.getKey().location() + " is on " + times + " of our creative tabs");
+        });
+        helper.succeed();
+    }
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", timeoutTicks = 900)

@@ -11,7 +11,7 @@ user has not approved yet, so every block choice sits in one file.
 | The terrain tool, reusable for other layers | `rooms/sculpt/Land.java` |
 | Reserved places | `Terraces.PLOTS`, checked by the game test `levelsAreSound` |
 | Grass, water and sky colours | `data/killclaude/worldgen/biome/terraces.json` |
-| Sea of clouds | `client/CloudSea.java` |
+| Sea of clouds | `client/sky/CloudSea.java` |
 
 Walk it: playground, **Play a run**, button **The Terraces**. Use a render distance of 18 or more, or the peak fades out.
 
@@ -178,6 +178,8 @@ Done 2026-12-27, in `rooms/content/onboarding/Details.java` unless named otherwi
 | Timber on the inside walls of the Host Tower | `HostTower.timber` |
 | Hedge and barrels at the shop, straw dummies at the practice ring, a path round the play castle, a smile on the potting shed, sleepers where the track ends | |
 
+The level check walks every road from end to end on its own paving (`Site.roads`): a hedge, a tree or a bed across one fails it (james, 2026-12-28, on the way to The Firework
+Shed). Moving a road is a line in `Terraces.shape`.
 Cameras `walk_1` to `walk_23` stand at eye height on the roads. Judge the map from those.
 
 **Left over:**

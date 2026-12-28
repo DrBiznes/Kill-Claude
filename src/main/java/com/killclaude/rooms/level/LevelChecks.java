@@ -1,21 +1,36 @@
 package com.killclaude.rooms.level;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.Blocks;
+import com.killclaude.rooms.sculpt.Land;
+import com.killclaude.rooms.sculpt.Volume;
 import com.killclaude.KcIds;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.ChestModule;
 import com.killclaude.rooms.lift.LiftChecks;
+import com.killclaude.rooms.shrine.ShrineKind;
+import com.killclaude.rooms.shrine.ShrineModule;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,18 +52,23 @@ public final class LevelChecks {
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
         for (Site.ChestSpot c : site.chestSpots) {
             loot(out, site, reach, "chest spot " + c.id(), c.pos());
-            room(out, site, "chest spot " + c.id(), c);
+            room(out, site, "chest spot " + c.id(), c, 2);
         }
         for (Site.Secret c : site.secrets) {
             stands(out, site, "secret " + c.id(), c.pos());
-            room(out, site, "secret " + c.id(), c.spot());
+            room(out, site, "secret " + c.id(), c.spot(), 1);
         }
         for (Site.Lid lid : site.lids) {
             for (BlockPos p : lid.cells()) if (!site.volume.isFull(p.getX(), p.getY(), p.getZ())) out.add("lid " + lid.id() + " has a hole at " + p.toShortString());
             if (lid.cells().stream().noneMatch(p -> site.volume.isOpen(p.getX(), p.getY() - 1, p.getZ()))) out.add("lid " + lid.id() + " has nothing under it");
             for (BlockPos p : lid.cells()) if (!site.volume.isOpen(p.getX(), p.getY() + 1, p.getZ())) out.add("lid " + lid.id() + " is buried at " + p.toShortString());
         }
-        for (Site.Shrine c : site.shrines) loot(out, site, reach, "shrine " + c.id(), c.pos());
+        for (Site.Shrine c : site.shrines) {
+            loot(out, site, reach, "shrine " + c.id(), c.pos());
+            List<BlockPos> cells = new ArrayList<>();
+            ShrineModule.PART.get().around(c.kind() == Site.ShrineKind.COMBAT ? ShrineKind.COMBAT : ShrineKind.MOUNTAIN, c.facing(), c.pos(), p -> true, (p, part) -> cells.add(p.subtract(c.pos())));
+            room(out, site, "shrine " + c.id(), c.pos(), c.facing(), cells, 2);
+        }
         for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());
         for (Site.Goods c : site.goods) loot(out, site, reach, "goods " + c.id(), c.pos());
         for (Site.Shrine c : site.shrines) c.spawns().forEach(s -> spawn(out, site, reach, "shrine " + c.id(), s));
@@ -83,6 +103,7 @@ public final class LevelChecks {
             if (site.laterPaths.containsKey(b.id())) sweep(out, site, b, site.laterPaths.get(b.id()));
         }
 
+        chains(out, site.volume);
         // Over the hub's void the hub itself catches people, and nobody builds or breaks there.
         if (site.dimension == KcIds.RUN) {
             loose(out, site);
@@ -97,7 +118,96 @@ public final class LevelChecks {
         if (site.traps.size() > reach.count() / 20) out.add(site.traps.size() + " of " + reach.count() + " spots have no way out, such as " + BlockPos.of(site.traps.iterator().nextLong()).toShortString());
         for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
         for (Site.Chest c : site.chests) if (!safe(site, reach, c.pos())) out.add("chest " + c.id() + " is a trap");
+        roads(out, site);
         return out;
+    }
+
+    private static boolean passable(BlockState b, boolean feet) {
+        // Roads climb on slabs and stairs.
+        return !b.blocksMotion() && b.getFluidState().isEmpty() || feet && (b.getBlock() instanceof SlabBlock || b.getBlock() instanceof StairBlock);
+    }
+
+    /** Nothing stands across a road: a party can walk it from end to end on its own paving, not only around what is in the way. */
+    private static void roads(List<String> out, Site site) {
+        for (Land.Road road : site.roads) {
+            // The way as wide as it has to be: the corners of all squares of paving with nothing on them.
+            Map<Long, Integer> tops = new HashMap<>();
+            for (List<BlockPos> step : road.steps()) {
+                for (BlockPos p : step) {
+                    int y = p.getY();
+                    // Over water it is a bridge that is walked on.
+                    while (y < p.getY() + 8 && !clear(site, p.atY(y)) && wet(site, p)) y++;
+                    if (clear(site, p.atY(y))) tops.put(BlockPos.asLong(p.getX(), 0, p.getZ()), y);
+                }
+            }
+            Set<Long> wide = new HashSet<>();
+            for (long at : tops.keySet()) {
+                boolean all = true;
+                for (int dx = 0; dx < road.need(); dx++) for (int dz = 0; dz < road.need(); dz++) all &= tops.containsKey(BlockPos.offset(at, dx, 0, dz));
+                if (all) wide.add(at);
+            }
+            int from = 0, last = road.steps().size() - 1;
+            while (from < last) {
+                Set<Long> seen = new HashSet<>();
+                ArrayDeque<Long> queue = new ArrayDeque<>();
+                for (int i = from; i < Math.min(from + 8, last); i++) for (BlockPos p : road.steps().get(i)) start(p, wide, seen, queue);
+                while (!queue.isEmpty()) {
+                    long at = queue.poll();
+                    for (Direction d : Direction.Plane.HORIZONTAL) {
+                        long next = BlockPos.offset(at, d);
+                        if (wide.contains(next) && Math.abs(tops.get(next) - tops.get(at)) <= 1 && seen.add(next)) queue.add(next);
+                    }
+                }
+                int reached = from;
+                for (int i = from; i <= last; i++) if (road.steps().get(i).stream().anyMatch(p -> seen.contains(BlockPos.asLong(p.getX(), 0, p.getZ())))) reached = i;
+                // The end of it belongs to whatever it leads to.
+                if (reached >= last - 8) break;
+                List<BlockPos> stuck = road.steps().get(reached);
+                out.add("a road is blocked at " + stuck.get(stuck.size() / 2).toShortString());
+                from = reached + 8;
+            }
+        }
+    }
+
+    private static boolean clear(Site site, BlockPos feet) {
+        return passable(site.volume.at(feet.getX(), feet.getY(), feet.getZ()), true) && passable(site.volume.at(feet.getX(), feet.getY() + 1, feet.getZ()), false);
+    }
+
+    private static boolean wet(Site site, BlockPos p) {
+        for (int y = p.getY(); y < p.getY() + 3; y++) if (!site.volume.at(p.getX(), y, p.getZ()).getFluidState().isEmpty()) return true;
+        return false;
+    }
+
+    private static void start(BlockPos p, Set<Long> wide, Set<Long> seen, ArrayDeque<Long> queue) {
+        long at = BlockPos.asLong(p.getX(), 0, p.getZ());
+        if (wide.contains(at) && seen.add(at)) queue.add(at);
+    }
+
+    /**
+     * Minecraft's chain only joins straight on. One that holds on to nothing at either end is a step of a slanted chain, which
+     * looks broken: those are {@code Sculpt.rope} (ROOM_KIT §4k).
+     */
+    static void chains(List<String> out, Volume v) {
+        List<BlockPos> bad = new ArrayList<>();
+        v.forEachSection((key, states) -> {
+            for (int i = 0; i < states.length; i++) {
+                if (states[i] == null || !states[i].is(Blocks.CHAIN)) continue;
+                BlockPos at = new BlockPos((SectionPos.x(key) << 4) + (i & 15), (SectionPos.y(key) << 4) + (i >> 8), (SectionPos.z(key) << 4) + (i >> 4 & 15));
+                Direction.Axis axis = states[i].getValue(ChainBlock.AXIS);
+                if (!held(v, at, axis, 1) && !held(v, at, axis, -1)) bad.add(at);
+            }
+        });
+        if (!bad.isEmpty()) out.add(bad.size() + " chain blocks hold on to nothing, such as at " + bad.getFirst().toShortString() + ": a slanted chain is built with Sculpt.rope");
+    }
+
+    private static boolean held(Volume v, BlockPos at, Direction.Axis axis, int way) {
+        BlockPos.MutableBlockPos next = at.mutable();
+        BlockState state;
+        do {
+            next.move(axis == Direction.Axis.X ? way : 0, axis == Direction.Axis.Y ? way : 0, axis == Direction.Axis.Z ? way : 0);
+            state = v.at(next.getX(), next.getY(), next.getZ());
+        } while (state.is(Blocks.CHAIN) && state.getValue(ChainBlock.AXIS) == axis);
+        return !state.isAir() && !state.liquid() && !state.is(Blocks.CHAIN);
     }
 
     /** Sand and gravel with nothing under them slide away the first time something beside them changes. */
@@ -193,15 +303,31 @@ public final class LevelChecks {
     }
 
     /** The largest kind has to fit, whichever the seed puts there. */
-    private static void room(List<String> out, Site site, String what, Site.ChestSpot spot) {
+    private static void room(List<String> out, Site site, String what, Site.ChestSpot spot, int deep) {
         for (ChestKind kind : List.of(ChestKind.LARGE, ChestKind.GOLDEN)) {
-            for (BlockPos by : ChestModule.PART.get().around(kind, spot.facing()).keySet()) {
-                BlockPos p = spot.pos().offset(by);
-                if (site.volume.isAir(p.getX(), p.getY(), p.getZ())) continue;
-                out.add(what + " at " + spot.pos().toShortString() + " facing " + spot.facing() + " has no room for a big one, " + site.authored(p).getBlock() + " " + by.toShortString());
-                return;
-            }
+            if (!room(out, site, what, spot.pos(), spot.facing(), ChestModule.PART.get().around(kind, spot.facing()).keySet(), deep)) return;
         }
+    }
+
+    /** Whether nothing is where these cells go, and there is a place in front to stand in and for what comes out: three wide, and behind that a way to step back. */
+    private static boolean room(List<String> out, Site site, String what, BlockPos pos, Direction facing, Collection<BlockPos> cells, int deep) {
+        int front = 0;
+        for (BlockPos by : cells) {
+            front = Math.max(front, by.getX() * facing.getStepX() + by.getZ() * facing.getStepZ());
+            BlockPos p = pos.offset(by);
+            if (site.volume.isAir(p.getX(), p.getY(), p.getZ())) continue;
+            out.add(what + " at " + pos.toShortString() + " facing " + facing + " has no room for a big one, " + site.authored(p).getBlock() + " " + by.toShortString());
+            return false;
+        }
+        for (int far = front + 1; far <= front + deep; far++) for (int side = -1; side <= 1; side++) for (int up = 0; up <= 1; up++) {
+            if (far > front + 1 && side != 0) continue;
+            BlockPos p = pos.relative(facing, far).relative(facing.getClockWise(), side).above(up);
+            // Snow, a slab, a lantern: you walk over it.
+            if (site.volume.isOpen(p.getX(), p.getY(), p.getZ()) || site.volume.at(p.getX(), p.getY(), p.getZ()).is(Blocks.LADDER) || up == 0 && site.volume.at(p.getX(), p.getY(), p.getZ()).getCollisionShape(EmptyBlockGetter.INSTANCE, p).max(Direction.Axis.Y) < 0.6) continue;
+            out.add(what + " at " + pos.toShortString() + " facing " + facing + " has " + site.authored(p).getBlock() + " in front of it, " + p.subtract(pos).toShortString());
+            return false;
+        }
+        return true;
     }
 
     private static boolean safe(Site site, Reachable reach, BlockPos pos) {

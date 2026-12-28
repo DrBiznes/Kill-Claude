@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.cache;
 
+import com.killclaude.physics.rope.RopeLook;
 import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
@@ -8,6 +9,7 @@ import com.killclaude.enemy.Asks;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Tag;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -17,8 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -66,16 +68,8 @@ public final class PumpHouse {
                 }
             }
         }
-        // Solid roof ceiling at CEIL_Y with warm inset lanterns.
-        for (int dx = -13; dx <= 13; dx++) {
-            for (int dz = -13; dz <= 13; dz++) {
-                double d = Math.hypot(dx, dz);
-                if (d <= 13.0) {
-                    boolean lamp = (Math.abs(dx) == 5 && Math.abs(dz) == 5) || (dx == 0 && dz == 0);
-                    s.set(cx + dx, CEIL_Y, cz + dz, lamp ? Blocks.OCHRE_FROGLIGHT : Blocks.WAXED_WEATHERED_COPPER);
-                }
-            }
-        }
+        lining(s, cx, cz);
+        crown(s, cx, cz);
 
         // The cellar, the gallery half way up and the basin. The raft goes from one to the next.
         raftFloor(s, cx, cz, FLOOR1, true);
@@ -99,7 +93,7 @@ public final class PumpHouse {
         site.arrival("gate_" + ID, cx - 19.5, FLOOR1, cz + 0.5, 90);
         site.arrival("in_" + ID, cx - 10.5, FLOOR1, cz + 0.5, -90);
         site.buildings.put(ID, new Site.Building(ID,
-                List.of(box(cx - 13, FLOOR1 - 1, cz - 13, cx + 13, CEIL_Y, cz + 13), box(cx - 5, BOSS_Y - 1, cz + 12, cx + 5, BOSS_Y + 8, cz + 22)),
+                List.of(box(cx - 13, FLOOR1 - 1, cz - 13, cx + 13, CEIL_Y + 12, cz + 13), box(cx - 5, BOSS_Y - 1, cz + 12, cx + 5, BOSS_Y + 8, cz + 22)),
                 box(cx - 17, FLOOR1, cz - 2, cx - 15, FLOOR1 + 2, cz + 2)));
         site.arrival("boss_" + ID, cx + 0.5, BOSS_Y, cz - 9.5, 0);
         site.labels.put("gate_" + ID, new Vec3(cx - 16.5, FLOOR1 + 5.5, cz + 0.5));
@@ -132,9 +126,67 @@ public final class PumpHouse {
         // South wool balcony at BOSS_Y with zip-line down to the sand.
         woolBalcony(site, s, cx, cz);
 
-        site.mapInsides.add(new AABB(cx - 13, FLOOR1 - 1, cz - 13, cx + 13, CEIL_Y, cz + 13));
+        site.mapInsides.add(new AABB(cx - 13, FLOOR1 - 1, cz - 13, cx + 13, CEIL_Y + 12, cz + 13));
+        site.camera("pump_gallery", cx - 9, FLOOR2 + 5, cz - 3, cx + 6, FLOOR2 + 3, cz + 3)
+                .camera("pump_shaft", cx + 3, FLOOR1 + 2, cz + 3, cx - 4, FLOOR1 + 12, cz - 5)
+                .camera("pump_crown", cx - 8, BOSS_Y + 2, cz - 5, cx + 1, BOSS_Y + 13, cz + 1);
         site.camera("pump_inside", cx - 10, FLOOR1 + 5, cz - 4, cx + 2, FLOOR1 + 1, cz + 2)
                 .camera("pump_boss", cx - 9, BOSS_Y + 7, cz - 8, cx + 1, BOSS_Y + 2, cz + 2);
+    }
+
+    /**
+     * What you see of the wall on the way up: riveted plates between brass ribs, a band of the world's trim where a floor's wall ends,
+     * and round windows where the lamps of the tower's portholes are.
+     */
+    private static void lining(Sculpt s, int cx, int cz) {
+        for (int dx = -13; dx <= 13; dx++) for (int dz = -13; dz <= 13; dz++) {
+            double d = Math.hypot(dx, dz);
+            if (d <= 12.2 || d > 13.2) continue;
+            double angle = Math.atan2(dz, dx) + Math.PI;
+            double rib = Math.abs(angle % (Math.PI / 6) - Math.PI / 12) * d;
+            for (int y = FLOOR1; y < CEIL_Y; y++) {
+                // From outside it stays copper, also where the shell is one block thick.
+                BlockState shell = s.v.at(cx + dx, y, cz + dz);
+                int ox = dx + Integer.signum(dx), oz = dz + Integer.signum(dz);
+                if (s.v.at(cx + ox, y, cz + dz).isAir()) s.set(cx + ox, y, cz + dz, shell);
+                if (s.v.at(cx + dx, y, cz + oz).isAir()) s.set(cx + dx, y, cz + oz, shell);
+                int up = Math.floorMod(y - FLOOR1, PumpRaft.RISE);
+                // The tower's own portholes sit in the middle of six sectors, ten blocks apart.
+                double wide = Math.abs(angle % (Math.PI / 3) - Math.PI / 6) * d, high = Math.floorMod(y - FLOOR1 - 11 + 5, 10) - 5.5;
+                double hole = y > FLOOR1 + 8 && y < CEIL_Y - 4 ? Math.hypot(wide, high) : 99;
+                Block block = hole < 1.6 && shell.is(Blocks.OCHRE_FROGLIGHT) ? BuildingBlocks.SEA_GLASS.get()
+                        : hole < 2.8 ? BuildingBlocks.PANEL_BRASS.get()
+                        : rib < 0.6 ? BuildingBlocks.PANEL_BRASS.get()
+                        : up == PumpRaft.RISE - 1 || up == 0 ? BuildingBlocks.HULL_PLATE.get()
+                        : BuildingBlocks.PANEL_VERDIGRIS.get();
+                BlockState state = up == 6 && hole >= 2.8 && rib >= 0.6
+                        ? BuildingBlocks.CACHE.along(Math.abs(dx) > Math.abs(dz) ? Direction.Axis.Z : Direction.Axis.X)
+                        : block.defaultBlockState();
+                s.set(cx + dx, y, cz + dz, state);
+            }
+        }
+        // Four mains from the cellar to under the basin, with a flange every few blocks. The raft passes between them.
+        for (int sx : new int[] {-1, 1}) for (int sz : new int[] {-1, 1}) for (int y = FLOOR1; y < BOSS_Y - 1; y++) {
+            boolean flange = Math.floorMod(y - FLOOR1, 7) == 3;
+            s.set(cx + sx * 8, y, cz + sz * 8, flange ? BuildingBlocks.PANEL_BRASS.get() : Blocks.WAXED_COPPER_BLOCK);
+            if (flange) {
+                s.set(cx + sx * 9, y, cz + sz * 8, BuildingBlocks.PANEL_BRASS.get());
+                s.set(cx + sx * 8, y, cz + sz * 9, BuildingBlocks.PANEL_BRASS.get());
+            }
+        }
+    }
+
+    /** Over the basin the tower is open up to the lantern in its roof, with a ring of lamps hung from it. */
+    private static void crown(Sculpt s, int cx, int cz) {
+        for (int dx = -13; dx <= 13; dx++) for (int dz = -13; dz <= 13; dz++) {
+            double d = Math.hypot(dx, dz);
+            if (d > 11 && d <= 13.2) s.set(cx + dx, CEIL_Y, cz + dz, BuildingBlocks.PANEL_BRASS.get());
+            if (d > 4.5 && d <= 5.6) s.set(cx + dx, CEIL_Y + 1, cz + dz, Math.min(Math.abs(dx), Math.abs(dz)) == 3 ? Blocks.OCHRE_FROGLIGHT : BuildingBlocks.PANEL_BRASS.get());
+        }
+        for (Direction way : Direction.Plane.HORIZONTAL) {
+            int x = cx + way.getStepX() * 5, z = cz + way.getStepZ() * 5;
+            for (int y = CEIL_Y + 2; y < CEIL_Y + 14 && s.v.at(x, y, z).isAir(); y++) s.set(x, y, z, Blocks.CHAIN);
+        }
     }
 
     /** A ring gallery round the shaft. In the cellar the raft lies in shallow water with planks across to it. */
@@ -145,7 +197,7 @@ public final class PumpHouse {
                 if (d > 12.2) continue;
                 int x = cx + dx, z = cz + dz;
                 if (cellar) s.set(x, feet - 2, z, Blocks.STONE_BRICKS);
-                if (d >= 8.5) s.set(x, feet - 1, z, (Math.floorMod(dx + dz, 4) == 0) ? Blocks.STONE_BRICKS : Blocks.SMOOTH_STONE);
+                if (d >= 8.5) s.set(x, feet - 1, z, d < 9.4 ? Blocks.POLISHED_DEEPSLATE : Blocks.POLISHED_ANDESITE);
                 else if (cellar) s.set(x, feet - 1, z, (Math.abs(dx) == 3 || Math.abs(dz) == 3) && d > 6.5 && !PumpRaft.raft(dx, dz) ? Blocks.OAK_PLANKS : Blocks.WATER);
             }
         }
@@ -155,7 +207,7 @@ public final class PumpHouse {
             int lz = cz + (int) Math.round(Math.sin(a) * 10.5);
             // On brackets in the wall: nothing hangs in the raft's way.
             s.set(lx, feet + 5, lz, Blocks.OCHRE_FROGLIGHT);
-            s.set(lx + (int) Math.signum(lx - cx), feet + 5, lz, Blocks.WAXED_COPPER_BLOCK);
+            s.set(lx + (int) Math.signum(lx - cx), feet + 5, lz, BuildingBlocks.PANEL_BRASS.get());
         }
     }
 
@@ -166,7 +218,7 @@ public final class PumpHouse {
                 double d = Math.hypot(dx, dz);
                 if (d > 12.2) continue;
                 int x = cx + dx, z = cz + dz;
-                s.set(x, feet - 1, z, d > 9.5 ? Blocks.SMOOTH_STONE : Blocks.OAK_PLANKS);
+                s.set(x, feet - 1, z, d > 10.6 ? Blocks.POLISHED_ANDESITE : d > 9.5 ? Blocks.POLISHED_DEEPSLATE : Blocks.OAK_PLANKS);
             }
         }
         // Four decorative barrels around the basin rim as visual cue for The Siphon's mechanic.
@@ -222,7 +274,7 @@ public final class PumpHouse {
                     if (shell && Math.hypot(x - cx, z - cz) > 12.2) {
                         boolean frame = (Math.abs(x - cx) == 5 && (z == z0 || z == z1 || y == BOSS_Y + 7))
                                 || (z == z1 && y == BOSS_Y + 7);
-                        s.set(x, y, z, frame ? Blocks.DARK_OAK_LOG : Blocks.GLASS);
+                        s.set(x, y, z, frame ? BuildingBlocks.PANEL_BRASS.get() : BuildingBlocks.SEA_GLASS.get());
                     }
                 }
             }
@@ -231,7 +283,7 @@ public final class PumpHouse {
         s.clear(cx - 2, BOSS_Y, z0 - 2, cx + 2, BOSS_Y + 3, z0 + 2);
         s.box(cx - 2, BOSS_Y - 1, z0 - 2, cx + 2, BOSS_Y - 1, z0 + 2, Blocks.DARK_OAK_PLANKS);
         // Nothing open over the gate, on either side of it.
-        s.box(cx - 4, BOSS_Y + 4, z0, cx + 4, BOSS_Y + 6, z0 + 1, Blocks.DARK_OAK_PLANKS);
+        s.box(cx - 4, BOSS_Y + 4, z0, cx + 4, BOSS_Y + 6, z0 + 1, BuildingBlocks.PANEL_VERDIGRIS.get());
         Halls.gate(site, s, "cage_" + ID, cx, BOSS_Y, z0 + 1, Direction.SOUTH, true);
         WoolStand.build(site, s, ID, cx - 1, BOSS_Y, z1 - 3, Direction.NORTH);
 
@@ -248,8 +300,7 @@ public final class PumpHouse {
         int ex = 76, ez = 8, ey = Cache.SAND + 1;
         Vec3 to = new Vec3(ex + 0.5, ey, ez + 0.5);
         s.box(ex - 1, ey, ez, ex - 1, ey + 4, ez, Blocks.DARK_OAK_LOG);
-        s.cable(new Vec3(post.getX() + 0.5, BOSS_Y + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0,
-                Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.X));
+        s.rope(new Vec3(post.getX() + 0.5, BOSS_Y + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0.6, RopeLook.CABLE);
         site.zips.add(new Site.Zip(post, new Vec3(post.getX() + 0.5, BOSS_Y + 0.6, post.getZ() + 0.5), to));
         site.route(post.getX() + 1, BOSS_Y, post.getZ(), ex, ey, ez);
     }

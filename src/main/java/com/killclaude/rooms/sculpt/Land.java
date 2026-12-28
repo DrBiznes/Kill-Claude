@@ -1,5 +1,6 @@
 package com.killclaude.rooms.sculpt;
 
+import net.minecraft.core.BlockPos;
 import com.killclaude.rooms.kit.Mix;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -177,6 +178,7 @@ public final class Land {
 
     /** A road through points of {x, z, height}: it cuts into hills and is banked up over dips. */
     public void road(double r, double shoulder, double[]... points) {
+        lines.add(new Line(r, points));
         double[] length = new double[points.length];
         for (int p = 1; p < points.length; p++) length[p] = length[p - 1] + Math.hypot(points[p][0] - points[p - 1][0], points[p][1] - points[p - 1][1]);
         double x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9, out = r + shoulder + 3;
@@ -211,6 +213,38 @@ public final class Land {
             edge[i] = best > r - 1.1;
             paved[i] = true;
         });
+    }
+
+    /** A road as it was drawn: half its width, and (x, z, height) points. */
+    private record Line(double r, double[][] points) {}
+
+    private final java.util.List<Line> lines = new java.util.ArrayList<>();
+
+    /** Where feet go on a road, side by side for each step along it, and how wide the way on it has to stay. */
+    public record Road(int need, java.util.List<java.util.List<BlockPos>> steps) {}
+
+    /** Every road, for the check that nothing was put in its way ({@code Site.roads}). After {@link #settle}. */
+    public java.util.List<Road> allRoads() {
+        java.util.List<Road> out = new java.util.ArrayList<>();
+        for (Line line : lines) {
+            java.util.List<java.util.List<BlockPos>> steps = new java.util.ArrayList<>();
+            for (int p = 0; p + 1 < line.points().length; p++) {
+                double[] a = line.points()[p], b = line.points()[p + 1];
+                double length = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / length, nz = (b[0] - a[0]) / length;
+                for (double step = 0; step < length; step += 0.5) {
+                    double t = step / length;
+                    java.util.Set<BlockPos> across = new java.util.LinkedHashSet<>();
+                    // A road wanders a little from where it was drawn.
+                    for (double w = -line.r() - 1; w <= line.r() + 1; w += 0.5) {
+                        int x = (int) Math.floor(a[0] + (b[0] - a[0]) * t + nx * w), z = (int) Math.floor(a[1] + (b[1] - a[1]) * t + nz * w);
+                        if (top(x, z) != NONE) across.add(new BlockPos(x, top(x, z) + 1, z));
+                    }
+                    if (!across.isEmpty()) steps.add(java.util.List.copyOf(across));
+                }
+            }
+            out.add(new Road(line.r() < 2 ? 2 : 3, steps));
+        }
+        return out;
     }
 
     private boolean[] edge = new boolean[0], paved = new boolean[0];

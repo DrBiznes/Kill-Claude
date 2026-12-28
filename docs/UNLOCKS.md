@@ -69,8 +69,8 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Stream of Consciousness | Rare | Defeat 400 enemies with a gun in your hand |
 | Packet Storm | Rare | Win the fight at 5 combat shrines |
 
-With the Frost Wand, Long Context, Reply All and Full Attention above that is 21 locked and about 30 free. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
-**New weapons stay free until james has played them.** Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`, counted already).
+With the Frost Wand, Long Context, Reply All and Full Attention above that is 21 locked and 40 free. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
+**New weapons stay free until james has played them.** That goes for the Rubber Duck Launcher, Pop-Up Blocker and 404 too, and for the blades, thrown weapons and wands of the same day. Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`, counted already).
 
 The numbers are first guesses. A condition should teach something the item is about.
 
@@ -102,7 +102,7 @@ On the new land, plot `storage` ([HUB.md](HUB.md) §2). `HubStorage` builds it; 
 
 ## 5. Trying and testing it
 
-- **Playground:** New things, ITEM UNLOCKS. Everything there is on a copy.
+- **Playground:** The hub, ITEM UNLOCKS. Everything there is on a copy.
 - **Its buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=unlocks scripts/cloud-client.sh`.
 - **The hall in the game:** `scripts/cloud-client.sh runHubSelfTest -Pland=unlocks` photographs it with nothing unlocked, earns one item and then all.
 - **Game tests:** `UnlockGameTests`. 21,000 rolls never give a locked item and give every other one.

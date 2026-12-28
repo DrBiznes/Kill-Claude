@@ -36,10 +36,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -99,17 +97,16 @@ public final class RunManager {
         boolean ready;
         final List<UUID> players = new ArrayList<>();
         final Map<String, CompletableFuture<Site>> sites = new LinkedHashMap<>();
-        final ServerBossEvent bar = new ServerBossEvent(Component.translatable("killclaude.run.building"), BossEvent.BossBarColor.WHITE,
-                BossEvent.BossBarOverlay.PROGRESS);
+        final LoadingBar bar;
         @Nullable Deque<SiteStamper> stampers;
         int count;
-        float done;
 
         Preparing(RunChoices choices, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {
             this.choices = choices;
             this.set = set;
             this.boss = boss;
             this.trial = trial;
+            this.bar = LoadingBar.of(choices.world().title());
         }
     }
 
@@ -171,6 +168,11 @@ public final class RunManager {
     /** Whether this player's place in the run is kept from before it began. */
     public static boolean expects(UUID id) {
         return EXPECTED.contains(id);
+    }
+
+    /** Whether a run has this player, or is being built for them. */
+    public static boolean takes(ServerPlayer player) {
+        return current != null && current.has(player) || preparing != null && preparing.players.contains(player.getUUID());
     }
 
     public static boolean busy() {
@@ -259,7 +261,7 @@ public final class RunManager {
 
     /** How much of it stands, 0 to 1. */
     public static float heldProgress() {
-        return !held() ? 0 : preparing.ready ? 1 : preparing.done;
+        return !held() ? 0 : preparing.ready ? 1 : preparing.bar.progress();
     }
 
     /** The party goes in. Whoever of them is not here right now is let in when they are back. */
@@ -382,7 +384,7 @@ public final class RunManager {
         Preparing p = new Preparing(choices, set, boss, trial);
         for (ServerPlayer player : players) {
             p.players.add(player.getUUID());
-            p.bar.addPlayer(player);
+            p.bar.show(player);
         }
         p.sites.put(choices.map(), Levels.get(choices.map()));
         preparing = p;
@@ -409,7 +411,7 @@ public final class RunManager {
     }
 
     private static void stopPreparing() {
-        if (preparing != null) preparing.bar.removeAllPlayers();
+        if (preparing != null) preparing.bar.hide();
         preparing = null;
     }
 
@@ -438,7 +440,7 @@ public final class RunManager {
         Preparing p = preparing;
         if (!over) return;
         if (!p.ready) {
-            run.party().forEach(p.bar::addPlayer);
+            run.party().forEach(p.bar::show);
             return;
         }
         // What listens may still add to what it carries over.
@@ -455,7 +457,10 @@ public final class RunManager {
     private static void prepare(MinecraftServer server, Preparing p) {
         ServerLevel level = server.getLevel(KcIds.RUN);
         if (level == null || p.ready) return;
-        if (p.sites.values().stream().anyMatch(f -> !f.isDone())) return;
+        if (p.sites.values().stream().anyMatch(f -> !f.isDone())) {
+            p.bar.planning();
+            return;
+        }
         Map<String, Site> sites = new LinkedHashMap<>();
         for (var entry : p.sites.entrySet()) {
             try {
@@ -505,8 +510,7 @@ public final class RunManager {
                 STANDING.put(stamper.site().ground(), stamper.site());
                 p.stampers.poll();
             }
-            p.done = (float) Math.min(1, (p.count - p.stampers.size() + (p.stampers.isEmpty() ? 0 : p.stampers.peek().progress())) / p.count);
-            p.bar.setProgress(p.done);
+            p.bar.building((p.count - p.stampers.size() + (p.stampers.isEmpty() ? 0 : p.stampers.peek().progress())) / p.count);
             return;
         }
         p.ready = true;
@@ -517,7 +521,7 @@ public final class RunManager {
     /** Everything stands and nothing else is on. */
     private static void begin(MinecraftServer server, ServerLevel level, Preparing p) {
         preparing = null;
-        p.bar.removeAllPlayers();
+        p.bar.hide();
         sweep(level);
         Map<String, Site> sites = new LinkedHashMap<>();
         p.sites.forEach((id, site) -> sites.put(id, site.join()));
@@ -560,7 +564,7 @@ public final class RunManager {
             leave();
         }
         preparing = null;
-        p.bar.removeAllPlayers();
+        p.bar.hide();
         for (UUID id : p.players) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player != null) player.sendSystemMessage(Component.translatable("killclaude.run.error.build"));

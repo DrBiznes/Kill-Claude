@@ -48,7 +48,7 @@ final class HotfixScript {
         press(buttons, "items/update", 30);
         then(5, player -> check("update: version 2 and full", Hotfix.version(player) == 2 && Hotfix.charges(player) == Hotfix.capacity(player),
                 "version " + Hotfix.version(player) + ", " + Hotfix.charges(player) + " charges"));
-        press(buttons, "items/better_healing", 20);
+        press(buttons, "kinds/healing", 20);
         press(buttons, "items/hurt", 5);
         then(15, player -> holdUse = true);
         then(60, player -> {

@@ -85,6 +85,9 @@ public final class KcNetwork {
     public static volatile Consumer<FilmPayload> onFilm = payload -> {};
     public static volatile Consumer<MotionPayload> onMotion = payload -> {};
 
+    /** Wired by client.sky.Skies. */
+    public static volatile Consumer<WeatherPayload> onWeather = payload -> {};
+
     /** Wired by ClickClient. */
     public static volatile Consumer<FireworkPayload> onFirework = payload -> {};
 
@@ -100,6 +103,7 @@ public final class KcNetwork {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(VERSION);
+        com.killclaude.playground.menu.PlaygroundMenu.payloads(registrar);
         registrar.playToServer(ActionInputPayload.TYPE, ActionInputPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onActionInput.accept(payload, player);
         });
@@ -140,6 +144,7 @@ public final class KcNetwork {
         registrar.playToClient(MotionPayload.TYPE, MotionPayload.CODEC, (payload, ctx) -> onMotion.accept(payload));
         registrar.playToClient(FilmPayload.TYPE, FilmPayload.CODEC, (payload, ctx) -> onFilm.accept(payload));
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
+        registrar.playToClient(WeatherPayload.TYPE, WeatherPayload.CODEC, (payload, ctx) -> onWeather.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
         registrar.playToClient(HookLoosePayload.TYPE, HookLoosePayload.CODEC, (payload, ctx) -> onHookLoose.accept(payload));
         registrar.playToClient(LocatorPayload.TYPE, LocatorPayload.CODEC, (payload, ctx) -> onLocator.accept(payload));

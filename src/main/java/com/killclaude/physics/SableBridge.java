@@ -1,14 +1,18 @@
 package com.killclaude.physics;
 
 import com.killclaude.KillClaude;
+import com.killclaude.mixin.SableSectionsAccess;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.physics.constraint.PhysicsConstraintHandle;
 import dev.ryanhcode.sable.api.physics.constraint.RotaryConstraintConfiguration;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.api.physics.mass.MassTracker;
+import dev.ryanhcode.sable.api.physics.object.rope.RopeHandle;
+import dev.ryanhcode.sable.api.physics.object.rope.RopePhysicsObject;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.ClientSubLevelAccess;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.neoforge.event.ForgeSablePrePhysicsTickEvent;
@@ -17,6 +21,7 @@ import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -25,6 +30,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -139,8 +145,26 @@ public final class SableBridge {
         for (ServerSubLevel body : container.getAllSubLevels()) {
             if (!body.isRemoved() && filter.test(body)) doomed.add(body);
         }
-        for (ServerSubLevel body : doomed) container.removeSubLevel(body, SubLevelRemovalReason.REMOVED);
+        for (ServerSubLevel body : doomed) {
+            List<ChunkPos> chunks = body.getPlot().getLoadedChunks().stream().map(holder -> holder.getChunk().getPos()).toList();
+            container.removeSubLevel(body, SubLevelRemovalReason.REMOVED);
+            forget(container, chunks);
+        }
         return doomed.size();
+    }
+
+    /**
+     * Sable 2.0.6 clears away the colliders of a removed body a while later, and not at all if the next body has got its
+     * place in the world by then. That one keeps what stood on the old one as invisible walls, and may get no colliders
+     * of its own. So they go at once.
+     */
+    private static void forget(ServerSubLevelContainer container, List<ChunkPos> chunks) {
+        SubLevelPhysicsSystem physics = container.physicsSystem();
+        ((SableSectionsAccess) physics.getTicketManager()).killclaude$sections().keySet().removeIf(section -> {
+            if (!chunks.contains(section.chunk())) return false;
+            physics.getPipeline().handleChunkSectionRemoval(section.x(), section.y(), section.z());
+            return true;
+        });
     }
 
     public static int count(ServerLevel level) {
@@ -175,6 +199,12 @@ public final class SableBridge {
         if (body == null) return 0.0;
         Vector3d forward = body.logicalPose().orientation().transform(new Vector3d(0, 0, 1));
         return Math.atan2(forward.x, forward.z);
+    }
+
+    /** Which way a body is turned, as a copy, or null if it is gone. */
+    public static @Nullable Quaterniond turned(ServerLevel level, UUID id) {
+        ServerSubLevel body = body(level, id);
+        return body == null ? null : new Quaterniond(body.logicalPose().orientation());
     }
 
     /** Angle between a body's own up axis and the world up axis, in radians: 0 while it is level. */
@@ -322,12 +352,16 @@ public final class SableBridge {
      */
     public static boolean drive(ServerLevel level, UUID id, @Nullable Vec3 own, Vec3 target, double targetYaw, double targetPitch, double targetRoll, double seconds,
             double maxSpeed, double maxSpin) {
+        return drive(level, id, own, target, new Quaterniond().rotateY(targetYaw).rotateX(-targetPitch).rotateZ(targetRoll), seconds, maxSpeed, maxSpin);
+    }
+
+    /** The same with the body turned any way at all. */
+    public static boolean drive(ServerLevel level, UUID id, @Nullable Vec3 own, Vec3 target, Quaterniond goal, double seconds, double maxSpeed, double maxSpin) {
         ServerSubLevel body = body(level, id);
         RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
         if (handle == null || !handle.isValid()) return false;
         var pose = body.logicalPose();
 
-        Quaterniond goal = new Quaterniond().rotateY(targetYaw).rotateX(-targetPitch).rotateZ(targetRoll);
         Vector3d linear = new Vector3d(target.x, target.y, target.z);
         if (own != null) linear.add(goal.transform(new Vector3d(pose.rotationPoint()).sub(own.x, own.y, own.z)));
         linear.sub(pose.position()).div(seconds);
@@ -402,7 +436,7 @@ public final class SableBridge {
     }
 
     /** Pushes a body at a point of the world with an impulse, so that it turns as well unless that is its middle. {@link Push} is for gameplay. */
-    static boolean push(ServerLevel level, UUID id, Vec3 point, Vec3 impulse) {
+    public static boolean push(ServerLevel level, UUID id, Vec3 point, Vec3 impulse) {
         ServerSubLevel body = body(level, id);
         RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
         if (handle == null || !handle.isValid()) return false;
@@ -450,6 +484,24 @@ public final class SableBridge {
         RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
         if (handle == null || !handle.isValid()) return;
         handle.addLinearAndAngularVelocity(new Vector3d(more.x, more.y, more.z), new Vector3d(spin.x, spin.y, spin.z).sub(handle.getAngularVelocity(new Vector3d())));
+    }
+
+    /** Brings a body's spin round one world axis nearer to {@code wanted} radians per second, by this share of what is missing. */
+    public static void turn(ServerLevel level, UUID id, Vec3 axis, double wanted, double share) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return;
+        Vector3d spin = handle.getAngularVelocity(new Vector3d()), round = new Vector3d(axis.x, axis.y, axis.z);
+        handle.addLinearAndAngularVelocity(new Vector3d(), round.mul((wanted - spin.dot(round)) * share));
+    }
+
+    /** Brings a body's level spin (all of it but the turn round Y) nearer to {@code wanted}, by this share of what is missing. */
+    public static void righten(ServerLevel level, UUID id, Vec3 wanted, double share) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return;
+        Vector3d spin = handle.getAngularVelocity(new Vector3d());
+        handle.addLinearAndAngularVelocity(new Vector3d(), new Vector3d((wanted.x - spin.x) * share, 0, (wanted.z - spin.z) * share));
     }
 
     /** The box around a body's blocks in its own block grid, or null if it is gone. */
@@ -522,6 +574,70 @@ public final class SableBridge {
         if (!lift) change.y = 0.0;
         handle.addLinearAndAngularVelocity(change, handle.getAngularVelocity(new Vector3d()).mul(-calm));
         return true;
+    }
+
+    // ---- Ropes -------------------------------------------------------------------------------------------------
+
+    /** A rope in the physics world: a string of balls a block apart, held at both ends. */
+    public static final class Rope {
+        private final RopePhysicsObject object;
+
+        private Rope(RopePhysicsObject object) {
+            this.object = object;
+        }
+
+        /** False once its chunks were unloaded or it was removed: it has to be made again. */
+        public boolean alive() {
+            return object.isActive();
+        }
+    }
+
+    /**
+     * Hangs a rope between two ends. It can't get longer than its points are apart, collides with bodies and blocks, and pulls
+     * at a body it is tied to.
+     *
+     * @param points where it hangs at first, both ends included. Sable makes every piece one block long whatever the points say,
+     *               except the first, which may be shorter
+     * @param a      the body its first point is tied to, or null for the world
+     * @param ownA   where on it: in that body's own block grid, or in the world
+     */
+    public static @Nullable Rope rope(ServerLevel level, List<Vec3> points, double radius, @Nullable UUID a, Vec3 ownA, @Nullable UUID b, Vec3 ownB) {
+        ServerSubLevelContainer container = container(level);
+        ServerSubLevel first = a == null ? null : body(level, a), last = b == null ? null : body(level, b);
+        if (container == null || a != null && first == null || b != null && last == null) return null;
+        RopePhysicsObject object = new RopePhysicsObject(points.stream().map(p -> new Vector3d(p.x, p.y, p.z)).toList(), radius);
+        container.physicsSystem().addObject(object);
+        if (!object.isActive()) return null;
+        object.setAttachment(RopeHandle.AttachmentPoint.START, new Vector3d(ownA.x, ownA.y, ownA.z), first);
+        object.setAttachment(RopeHandle.AttachmentPoint.END, new Vector3d(ownB.x, ownB.y, ownB.z), last);
+        return new Rope(object);
+    }
+
+    public static void remove(ServerLevel level, Rope rope) {
+        ServerSubLevelContainer container = container(level);
+        if (container != null && rope.alive()) container.physicsSystem().removeObject(rope.object);
+    }
+
+    /** A point of a body's own block grid in the world, or null if there is no such body here. Safe on either side; on the client smooth between ticks. */
+    public static @Nullable Vec3 onBody(net.minecraft.world.level.Level level, UUID id, Vec3 own, float partial) {
+        SubLevelContainer container = SubLevelContainer.getContainer(level);
+        SubLevel body = container == null ? null : container.getSubLevel(id);
+        if (body == null || body.isRemoved()) return null;
+        return (body instanceof ClientSubLevelAccess client ? client.renderPose(partial) : body.logicalPose()).transformPosition(own);
+    }
+
+    /** The boxes of the bodies that touch {@code near} and are no bigger than {@code most} blocks. Safe on either side. */
+    public static List<AABB> boxes(net.minecraft.world.level.Level level, AABB near, double most) {
+        SubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null) return List.of();
+        List<AABB> out = new ArrayList<>();
+        for (SubLevel body : container.getAllSubLevels()) {
+            var b = body.boundingBox();
+            if (body.isRemoved() || !near.intersects(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ())) continue;
+            AABB box = new AABB(b.minX(), b.minY(), b.minZ(), b.maxX(), b.maxY(), b.maxZ());
+            if (box.getXsize() <= most && box.getZsize() <= most) out.add(box);
+        }
+        return out;
     }
 
     /** Bodies hinged to the world. Memory only, like everything else about bodies; ids of removed bodies are harmless. */
