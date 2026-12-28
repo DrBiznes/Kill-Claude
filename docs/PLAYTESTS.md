@@ -25,6 +25,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "food shops should cost more i dont really have to think about the tradeoff after doing one branch" | A helping costs what a small chest does (LOOT, "The canteen") | **Waiting** |
 | "maybe we just have it scale with an equation so we just fake the higher number and only balance for the first layer?" | One equation for everything earned and sold, and every branch pays the same (LOOT, "Income") | **Waiting** |
 | "do another pass on chess placement and location now that they are two wide" | Every chest and shrine has free room in front, and the level checks ask for it. Cold Storage gets new places with its new town | **Waiting** |
+| The new train fight is good, "its intense". "still a little bit of issues using the basic revolver starting gun to hit the buckle when i used the shotgun i had it always worked" | One bullet flew through the buckle into the pole behind it; the shotgun's spread went round. Any shot aimed at it counts now, and the same for the Gardener's bloom and the Siphon's hose (BOSSES §7) | **Waiting** |
 
 ## Playtest of 0.1.0, 2026-12-27
 

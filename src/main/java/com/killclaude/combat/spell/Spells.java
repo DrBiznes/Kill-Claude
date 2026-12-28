@@ -102,7 +102,7 @@ public final class Spells {
         Vec3 end = block.getType() == HitResult.Type.MISS ? eye.add(look.scale(range)) : SableBridge.toWorld(level, block.getLocation()).subtract(look.scale(0.05));
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1), e -> KitTargeting.isValidTarget(p, e)).stream()
                 .filter(e -> e.getBoundingBox().inflate(0.6).clip(eye, end).isPresent())
-                .min(Comparator.comparingDouble(e -> e.distanceToSqr(p))).map(Spells::center).orElse(end);
+                .min(Comparator.comparingDouble(e -> e.distanceToSqr(p))).map(e -> KitTargeting.aimPoint(p, e)).orElse(end);
     }
 
     /** The floor under a point, or the point itself when it hangs over a drop. */
@@ -574,9 +574,10 @@ public final class Spells {
             }
             if (i % SpellTuning.BEAM_DAMAGE_EVERY == 0) {
                 LooseHits.shot(level, wall, look, LooseHits.BEAM, p);
+                KitTargeting.SpotHit spot = KitTargeting.spotOnTheWay(p, level, eye, end, SpellTuning.BEAM_HALF_WIDTH);
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, search, e -> KitTargeting.isValidTarget(p, e))) {
                     AABB box = e.getBoundingBox().inflate(SpellTuning.BEAM_HALF_WIDTH);
-                    if (box.contains(eye) || box.clip(eye, end).isPresent()) {
+                    if (box.contains(eye) || box.clip(eye, end).isPresent() || spot != null && spot.target() == e) {
                         areaHit(p, e, source, SpellTuning.BEAM_DAMAGE, look.scale(0.08), 1, 0.3);
                     }
                 }
