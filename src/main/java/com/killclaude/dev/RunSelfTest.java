@@ -1392,7 +1392,7 @@ public final class RunSelfTest {
             });
         }
         if (wing.equals("greenhouse")) garden(run, site);
-        fights(run, site, f -> !f.id().equals(LEFT_OPEN) && (!building || site.site.buildings.get(wing).inside().stream().anyMatch(box -> box.contains(f.trigger().getCenter()) || f.spawns().stream().anyMatch(spawn -> box.contains(spawn.pos())))));
+        fights(run, site, f -> !(wing.equals("load_test") && f.id().equals(LEFT_OPEN)) && (!building || site.site.buildings.get(wing).inside().stream().anyMatch(box -> box.contains(f.trigger().getCenter()) || f.spawns().stream().anyMatch(spawn -> box.contains(spawn.pos())))));
         if (wing.equals("load_test")) shut(run, site);
         if (wing.equals("line_of_sight")) hooks(run, site);
         if (!building) chests(run, site);

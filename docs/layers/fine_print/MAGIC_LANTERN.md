@@ -50,7 +50,7 @@ The cards on their rails and the lamp hang **behind** the camera, in the back ha
 
 ## 4. The boss: Tall Tale
 
-A wolf's shadow on the strip. It only goes left and right. It is on the Sphinx's model until the Blockbench thread has made one (brief: a wolf hand-puppet's shadow, flat, with rods). 140 health a round, three rounds.
+A wolf's shadow on the strip. It only goes left and right. Its model (`art/scripts/tall_tale.py`) is flat and lies on the screen: a hand-puppet with its rods, a clamp on its snout. It grows as it nears the lamp, and its paw and jaws show on the screen where they will land. 140 health a round, three rounds.
 
 **Its size is its strength.** One of two lamps is lit. It walks to that one and grows in four steps, to 3 times its size. Each lamp has a switch in the screen, 9 from its lamp towards the middle. **Light the other lamp while it stands at the lit one:** it is far from the light now, a puppy for 6 s, and can be hurt. Then it walks across and grows again. A switch pressed while it is still on its way only turns it round.
 
@@ -70,7 +70,6 @@ It attacks only when it has stopped.
 
 ## 5. Still to do
 
-- Its model. Bosses of this layer have briefs in README §7.
 - The side camera: a robot's client has it and its pictures are right. How it is to walk, aim and fight with it, nobody knows yet. A way to switch it off is not built.
 - Whether 1.5 s is right, and whether three blocks of depth is enough to fight on in room 2.
 - The spare room in `lantern_rooms.py` is not built.

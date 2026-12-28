@@ -60,7 +60,11 @@ public final class MixGameTests {
     /** About what a run has reached halfway through each layer (director/Economy). */
     private static final double[] DIFFICULTY = {Economy.difficulty(1, 1, 1, 5 * 1200), Economy.difficulty(1, 2, 3, 12 * 1200), Economy.difficulty(1, 3, 5, 20 * 1200)};
     private static final int FIGHTS_PER_RUN = 5;
-    private static final int TOO_LONG = 20 * 150;
+    /**
+     * A fight is stuck when nobody is hurt, falls or comes for this long. How long all of it takes says nothing: the robot brings a starting
+     * weapon and no items, and on layer 3 that can take three minutes.
+     */
+    private static final int STUCK = 20 * 60, TOO_LONG = 20 * 600;
 
     /** As good as a starting weapon of its kind (docs/m1b/arsenal.md §4): what one hit does, how often, and how far. */
     private enum Weapon {
@@ -136,7 +140,16 @@ public final class MixGameTests {
                 now[0].begin(world, player);
             }
             if (!now[0].tick(player)) return;
-            check(helper, now[0].ticks < TOO_LONG, "a fight that doesn't end: " + now[0].line() + ", " + now[0].battle.describe());
+            if (!now[0].ended) {
+                String stuck = "a fight that doesn't end: " + now[0].line() + ", " + now[0].battle.describe();
+                // The tests after this one use the same arena.
+                now[0].battle.end();
+                clear(world);
+                robot = null;
+                TestKit.leave(player);
+                build(world, false);
+                check(helper, false, stuck);
+            }
             if (asked != null) KillClaude.LOGGER.info("[mix] {}", now[0].line());
             now[0].battle.end();
             now[0] = null;
@@ -181,7 +194,9 @@ public final class MixGameTests {
         Map<String, Double> taken = Map.of();
         Battle battle;
         Cast cast;
-        int ticks, side = 1, readyAt, turnAt;
+        int ticks, side = 1, readyAt, turnAt, movedAt;
+        double left;
+        boolean ended;
         double fall;
 
         Trial(Cast.Home home, Weapon weapon, long seed, int waves) {
@@ -229,8 +244,13 @@ public final class MixGameTests {
             }
             fight(player, enemies);
             player.setHealth(player.getMaxHealth());
-            if (over || ticks >= TOO_LONG) taken = new TreeMap<>(TAKEN);
-            return over || ticks >= TOO_LONG;
+            double health = enemies.stream().mapToDouble(KcEnemyEntity::getHealth).sum();
+            if (health != left) movedAt = ticks;
+            left = health;
+            ended = over;
+            over |= ticks - movedAt >= STUCK || ticks >= TOO_LONG;
+            if (over) taken = new TreeMap<>(TAKEN);
+            return over;
         }
 
         /** It moves, and hits when it can. */

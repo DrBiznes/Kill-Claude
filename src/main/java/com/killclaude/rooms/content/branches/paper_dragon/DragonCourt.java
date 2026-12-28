@@ -20,14 +20,14 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The court the dragon lies round, and its head (docs/layers/fine_print/PAPER_DRAGON.md §4). Six creases cross the floor: one before each
- * side, where the head can lie, in two halves, and two through the middle. The head is blocks, built once for each side and shown one
- * at a time.
+ * side, where the head can lie, in two halves, and two through the middle. As long as it sleeps the head is blocks, which one sees from the
+ * last rib; when the fight begins the boss is there instead.
  */
 final class DragonCourt {
     private DragonCourt() {}
 
-    /** From the middle of the court: the fold before a nose, the nose itself, and where the head begins. */
-    static final int NEAR = 9, NOSE = 13;
+    /** From the middle of the court: the fold before a nose, the nose itself, and where the neck comes out of the body. */
+    static final int NEAR = 9, NOSE = 13, NECK = 28;
     private static final Direction[] SIDES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
 
     static void build(Site site, Sculpt s, String fight, int feet) {
@@ -45,13 +45,9 @@ final class DragonCourt {
             for (int i = -5; i <= 5; i++) cells.add(crease(s, axis == Direction.Axis.X ? i : 0, feet, axis == Direction.Axis.X ? 0 : i, axis));
             folds.put("mid_" + axis.getName(), new Breath.Fold("court_mid_" + axis.getName(), cells, axis, 0));
         }
-        for (int q = 0; q < 4; q++) {
-            int quarter = q;
-            site.stage("head_" + q, o -> head(o, quarter, feet, false));
-            site.stage("head_" + q + "_open", o -> head(o, quarter, feet, true));
-        }
+        site.stage("asleep", o -> head(o, feet));
         site.onSetup.add(live -> {
-            if (!live.isCleared(fight)) live.stage("head_0");
+            if (!live.isCleared(fight)) live.stage("asleep");
         });
 
         site.bosses.put(fight, new Site.Boss(
@@ -78,13 +74,11 @@ final class DragonCourt {
         private final Map<String, Breath.Fold> folds;
         private final int feet;
         private final Set<String> shown = new HashSet<>(), up = new HashSet<>();
-        private int lies = 0;
-        private boolean open;
-
         Court(LiveSite live, Map<String, Breath.Fold> folds, int feet) {
             this.live = live;
             this.folds = folds;
             this.feet = feet;
+            live.unstage("asleep");
         }
 
         @Override
@@ -97,18 +91,11 @@ final class DragonCourt {
             return live.site.world(DragonCourt.nose(quarter, feet));
         }
 
+        /** Over the crest of its own body. */
         @Override
-        public void head(int quarter, boolean plates) {
-            if (quarter != lies) {
-                live.unstage("head_" + lies + "_open");
-                live.unstage("head_" + lies);
-            } else if (open && !plates) {
-                live.unstage("head_" + lies + "_open");
-            }
-            lies = quarter;
-            open = plates;
-            live.stage("head_" + quarter);
-            if (plates) live.stage("head_" + quarter + "_open");
+        public Vec3 neck(int quarter) {
+            Direction side = SIDES[quarter];
+            return live.site.world(new Vec3(0.5 + side.getStepX() * NECK, feet + 7.5, 0.5 + side.getStepZ() * NECK));
         }
 
         @Override
@@ -165,11 +152,11 @@ final class DragonCourt {
      * Its head, lying on the court floor with the snout towards the middle, and the neck coming over its own body behind it.
      * {@code a} is how far a block is from the middle of the court, {@code r} how far to the side.
      */
-    private static void head(Sculpt o, int quarter, int feet, boolean open) {
-        Direction side = SIDES[quarter], right = side.getClockWise();
+    private static void head(Sculpt o, int feet) {
+        Direction side = SIDES[0], right = side.getClockWise();
         BlockState scales = PaperBlocks.SCALES.get().defaultBlockState(), band = PaperBlocks.BAND.get().defaultBlockState(), steel = PaperBlocks.STEEL.get().defaultBlockState(),
                 cloth = PaperBlocks.CLOTH.get().defaultBlockState(), tooth = PaperBlocks.PAGE.get().defaultBlockState(), eye = PaperBlocks.SHADE.get().defaultBlockState(),
-                glow = PaperBlocks.LANTERN.get().defaultBlockState(), plate = open ? scales : steel;
+                glow = PaperBlocks.LANTERN.get().defaultBlockState();
         Put put = (a, r, y, state) -> o.set(side.getStepX() * a + right.getStepX() * r, feet + y, side.getStepZ() * a + right.getStepZ() * r, state);
         for (int a = NOSE + 1; a <= 21; a++) {
             int jaw = a <= 15 ? 2 : 3, top = a <= 14 ? 3 : 4;
@@ -183,17 +170,17 @@ final class DragonCourt {
                 boolean edge = Math.abs(r) == top || a == NOSE + 1;
                 if (a <= 19 && edge && Math.floorMod(a + r, 2) == 1) put.at(a, r, 3, tooth);
                 put.at(a, r, 4, edge ? band : scales);
-                put.at(a, r, 5, a <= 16 ? plate : scales);
-                if (Math.abs(r) < top) put.at(a, r, 6, a <= 16 ? plate : scales);
+                put.at(a, r, 5, a <= 16 ? steel : scales);
+                if (Math.abs(r) < top) put.at(a, r, 6, a <= 16 ? steel : scales);
                 // The back of the mouth, with its fire in it.
                 if (a >= 20) for (int y = 1; y <= 3; y++) put.at(a, r, y, Math.abs(r) <= 1 && y == 2 ? glow : scales);
             }
         }
         // Nostrils, brow, eyes.
-        put.at(NOSE + 1, -2, 5, open ? band : steel);
-        put.at(NOSE + 1, 2, 5, open ? band : steel);
+        put.at(NOSE + 1, -2, 5, steel);
+        put.at(NOSE + 1, 2, 5, steel);
         for (int a = 17; a <= 22; a++) for (int r = -4; r <= 4; r++) {
-            put.at(a, r, 7, a == 17 && Math.abs(r) >= 2 ? eye : a == 17 && Math.abs(r) <= 1 ? plate : scales);
+            put.at(a, r, 7, a == 17 && Math.abs(r) >= 2 ? eye : a == 17 && Math.abs(r) <= 1 ? steel : scales);
             if (a >= 18) put.at(a, r, 8, Math.abs(r) >= 2 && a == 18 ? band : scales);
         }
         // Horns of cane, a red mane, and a frill at each cheek.
