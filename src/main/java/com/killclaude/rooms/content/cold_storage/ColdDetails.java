@@ -81,7 +81,7 @@ final class ColdDetails {
         for (int away = 0; away < 10; away++) for (int dx = -away; dx <= away; dx++) for (int dz = -away; dz <= away; dz++) {
             if (Math.max(Math.abs(dx), Math.abs(dz)) != away) continue;
             int y = free(s, land, x + dx, z + dz, r);
-            if (y == Land.NONE || ColdSecrets.near(x + dx, z + dz) || ColdSled.near(x + dx, z + dz) || Curling.near(x + dx, z + dz) || ColdFinds.near(x + dx, z + dz, r + 2)) continue;
+            if (y == Land.NONE || ColdSecrets.near(x + dx, z + dz) || Curling.near(x + dx, z + dz) || ColdFinds.near(x + dx, z + dz, r + 2)) continue;
             s.clear(x + dx - r, y + 1, z + dz - r, x + dx + r, y + 1, z + dz + r);
             return new int[] {x + dx, y, z + dz};
         }

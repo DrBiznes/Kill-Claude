@@ -142,6 +142,13 @@ public final class Chute {
         return best * STEP;
     }
 
+    /** As points for a road under it: x, z and height. */
+    public double[][] road(double from, double to, double under) {
+        List<double[]> out = new ArrayList<>();
+        for (double s = from; s <= to; s += 6) out.add(new double[] {at(s).x, at(s).z, at(s).y - under});
+        return out.toArray(double[][]::new);
+    }
+
     /** The height of the ice, so far along and so far to the right of its middle. */
     public double height(double s, double w) {
         int i = index(s);
@@ -150,10 +157,11 @@ public final class Chute {
         return line[i].y + bank[i] * w + (edge ? CURL_HIGH * in * in : 0);
     }
 
-    /** Every column of the ice, {@code BlockPos.asLong} at height 0, to how high it is. */
-    public Map<Long, Double> floor() {
+    /** Every column of the ice between two places along it, {@code BlockPos.asLong} at height 0, to how high it is. */
+    public Map<Long, Double> floor(double from, double to) {
         Map<Long, double[]> near = new HashMap<>();
-        for (int i = 0; i < line.length; i++) {
+        int first = index(from), last = index(to), over = (int) (12 / STEP);
+        for (int i = Math.max(0, first - over); i <= Math.min(line.length - 1, last + over); i++) {
             Vec3 right = right(i * STEP);
             for (double w = -half[i]; w <= half[i]; w += 0.4) {
                 Vec3 p = line[i].add(right.scale(w));
@@ -163,11 +171,13 @@ public final class Chute {
                 double[] had = near.get(key);
                 if (had != null && had[0] <= d) continue;
                 double side = dx * right.x + dz * right.z;
-                near.put(key, new double[] {d, height(i * STEP, Math.clamp(side, -half[i], half[i]))});
+                near.put(key, new double[] {d, height(i * STEP, Math.clamp(side, -half[i], half[i])), i});
             }
         }
         Map<Long, Double> out = new HashMap<>();
-        near.forEach((key, v) -> out.put(key, v[1]));
+        near.forEach((key, v) -> {
+            if (v[2] >= first && (v[2] < last || last == line.length - 1)) out.put(key, v[1]);
+        });
         return out;
     }
 
@@ -179,7 +189,9 @@ public final class Chute {
      */
     public void build(int foot, int clear, BiConsumer<BlockPos, BlockState> set) {
         BlockState air = Blocks.AIR.defaultBlockState(), ice = SlideModule.ICE.get().defaultBlockState();
-        floor().forEach((column, y) -> {
+        // From the bottom up, a piece at a time: where the way passes over itself, both stay.
+        double piece = 20;
+        for (double from = Math.floor(length() / piece) * piece; from >= 0; from -= piece) floor(from, Math.min(length(), from + piece)).forEach((column, y) -> {
             int x = BlockPos.getX(column), z = BlockPos.getZ(column), eighths = (int) Math.round(y * 8), full = Math.floorDiv(eighths - 1, 8), layers = eighths - full * 8;
             for (int i = 1; i <= clear; i++) set.accept(new BlockPos(x, full + i, z), air);
             set.accept(new BlockPos(x, full, z), ice.setValue(IceBlock.LAYERS, layers));

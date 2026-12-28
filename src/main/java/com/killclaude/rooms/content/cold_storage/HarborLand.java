@@ -13,20 +13,16 @@ final class HarborLand {
     private HarborLand() {}
 
     /** Where the harbor ends, the height of the quay, and where the headland is and how high. */
-    static final int HARBOR = 76, QUAY = 62, HEAD_X = 110, HEAD_Z = -44, HEAD_TOP = 104;
+    static final int HARBOR = 76, QUAY = 62, HEAD_X = 112, HEAD_Z = -44, HEAD_TOP = 117;
     /** Beyond this the sea in the north is open. */
     static final int ICE_ENDS = 122;
 
     static final double[][] MAIN = {{0, 132, 76}, {0, 124, 76}, {0, 90, 64}, {0, 82, 62}, {0, 70, 62}};
-    static final double[][] FRONT = arc(86, -98, 98, 62);
+    static final double[][] FRONT = arc(86, -98, 84, 62);
     static final double[][] HIGH = arc(113, -62, 62, 71);
     static final double[][] WEST_LANE = {{-62, 60, 62}, {-80, 56, 64}, {-94, 56, 66}};
     static final double[][] EAST_LANE = {{57, 64, 62}, {76, 66, 64}, {94, 66, 66}};
     static final double[][] HOTEL_LANE = {{-85, -12, 62}, {-78, -24, 64}, {-75, -34, 66}};
-    static final double[][] HILL = {{85, 0, 62}, {100, 4, 68}, {120, -8, 77}, {134, -30, 86}, {130, -56, 94}, {114, -66, 100}, {106, -56, 104}};
-    /** The slide, from the lighthouse down round the headland and out onto the harbor. */
-    static final double[][] SLIDE = {{100, -46, 103}, {92, -56, 100}, {96, -72, 96}, {112, -80, 92}, {130, -74, 88}, {142, -56, 84}, {141, -34, 80}, {128, -18, 76}, {110, -16, 73}, {94, -24, 70}, {84, -38, 67}, {76, -50, 64}, {66, -50, 61}, {54, -38, 60}};
-
     private static double[][] arc(double r, double from, double to, double y) {
         int n = 24;
         double[][] out = new double[n + 1][];
@@ -48,8 +44,8 @@ final class HarborLand {
             double town = rw < HARBOR ? ColdStorage.LAKE : Math.min(QUAY, ColdStorage.LAKE + (rw - HARBOR) * 0.8) + 14 * Math.pow(Noise.step(92, 134, rw), 1.0);
             double hills = (11 * Noise.step(128, 146, rw) + 13 * Noise.step(143, 149, rw)) * (0.8 + 0.5 * Noise.fbm(0xC01D + 37, x / 26.0, z / 26.0, 3)) + (Noise.fbm(0xC01D + 23, x / 14.0, z / 14.0, 2) - 0.5) * 3 * Noise.step(94, 110, rw);
             double height = Noise.lerp(shore, ColdStorage.LAKE, town + hills);
-            double hx = x - HEAD_X, hz = z - HEAD_Z, d = Math.hypot(hx, hz * 0.92) + (Noise.fbm(31, x / 16.0, z / 16.0, 3) - 0.5) * 9;
-            double head = ColdStorage.LAKE + (HEAD_TOP - ColdStorage.LAKE) * Math.pow(Noise.step(56, 6, d), 0.85);
+            double hx = x - HEAD_X, hz = z - HEAD_Z, d = Math.hypot(hx < 0 ? hx * 1.35 : hx, hz * 0.95) + (Noise.fbm(31, x / 16.0, z / 16.0, 3) - 0.5) * 9;
+            double head = ColdStorage.LAKE + (HEAD_TOP - ColdStorage.LAKE) * Math.pow(Math.clamp((66 - d) / 50, 0, 1), 0.9);
             height = Math.max(height, head);
             // Open water in the north, with a torn edge.
             if (z < 0 && height < ColdStorage.LAKE + 1 && rw > ICE_ENDS) height = ColdStorage.LAKE - 5;
@@ -59,8 +55,9 @@ final class HarborLand {
         land.road(4.2, 6, MAIN);
         land.road(3.6, 5, FRONT);
         land.road(3, 5, HIGH);
-        for (double[][] lane : new double[][][] {WEST_LANE, EAST_LANE, HOTEL_LANE, HILL}) land.road(2.4, 5, lane);
-        land.road(3.6, 4, SLIDE);
+        for (double[][] lane : new double[][][] {WEST_LANE, EAST_LANE, HOTEL_LANE}) land.road(2.4, 5, lane);
+        // The slide lies in the open down to where it goes into the hill.
+        land.road(6.5, 7, Slide.CHUTE.road(16, Slide.INTO_HILL, 2));
         for (Plot p : ColdStorage.PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 6);
         land.plot(0, 0, ColdStorage.ARENA_EDGE, ColdStorage.LAKE, 2);
         land.reshape((x, z, h) -> x >= -44 && x <= 44 && z >= -74 && z <= -46 ? ColdStorage.LAKE : h);

@@ -27,14 +27,12 @@ final class HarborTown {
         TAKEN.clear();
         TAKEN.add(new int[] {-88, 88, -44, 112});
         water(s, land);
-        slide(s, land);
         whaler(s);
         wharf(s, -5, 44, 5, 84);
         wharf(s, 48, 26, 56, 62);
         wharf(s, -78, 2, -46, 10);
         int y = land.top(-52, 100);
         Colonial.church(s, -52, y, 100, Direction.EAST);
-        Colonial.lighthouse(s, HarborLand.HEAD_X, land.top(HarborLand.HEAD_X, HarborLand.HEAD_Z), HarborLand.HEAD_Z, 26);
         for (int side = -1; side <= 1; side += 2) for (int z = 124; z >= 92; z -= 1) lot(s, land, side * 9, z, side < 0 ? Direction.EAST : Direction.WEST);
         street(s, land, HarborLand.FRONT, 8);
         street(s, land, HarborLand.HIGH, 7);
@@ -105,22 +103,6 @@ final class HarborTown {
             if (top < ColdStorage.LAKE - 2) {
                 for (int y = top + 1; y < ColdStorage.LAKE; y++) s.set(x, y, z, Blocks.WATER);
                 if (Noise.fbm(41, x / 7.0, z / 7.0, 2) > 0.62) s.set(x, ColdStorage.LAKE - 1, z, Blocks.PACKED_ICE);
-            }
-        }
-    }
-
-    private static void slide(Sculpt s, Land land) {
-        double[][] p = HarborLand.SLIDE;
-        for (int i = 0; i + 1 < p.length; i++) for (double t = 0; t < 1; t += 0.02) {
-            double dx = p[i + 1][0] - p[i][0], dz = p[i + 1][1] - p[i][1], len = Math.hypot(dx, dz);
-            for (double w = -4.6; w <= 4.6; w += 0.5) {
-                int x = (int) Math.round(p[i][0] + dx * t - dz / len * w), z = (int) Math.round(p[i][1] + dz * t + dx / len * w);
-                int y = land.top(x, z);
-                if (y <= ColdStorage.LAKE) continue;
-                if (Math.abs(w) > 3.4) {
-                    if (land.paved(x, z)) continue;
-                    s.set(x, y + 1, z, Blocks.SNOW_BLOCK);
-                } else s.set(x, y, z, Math.abs(w) < 2.4 ? Blocks.BLUE_ICE : Blocks.PACKED_ICE);
             }
         }
     }
@@ -202,7 +184,7 @@ final class HarborTown {
             double r = Math.hypot(x, z);
             if (y < 66 || r < 100 || z > 40 && r < 128 && s.roll(x, 1, z, 68) < 0.6 || land.kept(x, z) != 0 || taken(x, z, 3) || land.relief(x, z, 1) > 3) continue;
             boolean wood = r > 134 || x < -100 && z < 40;
-            if (Math.hypot(x - HarborLand.HEAD_X, z - HarborLand.HEAD_Z) < 58 || s.roll(x, y, z, 67) > (wood ? 0.42 : 0.05)) continue;
+            if (Math.hypot(x - HarborLand.HEAD_X, z - HarborLand.HEAD_Z) < 64 || s.roll(x, y, z, 67) > (wood ? 0.42 : 0.05)) continue;
             boolean near = false;
             for (int[] t : trees) near |= Math.hypot(t[0] - x, t[1] - z) < 5.5;
             if (near) continue;
@@ -212,7 +194,7 @@ final class HarborTown {
     }
 
     private static void lamps(Sculpt s, Land land) {
-        for (double[][] road : new double[][][] {HarborLand.MAIN, HarborLand.FRONT, HarborLand.HIGH, HarborLand.WEST_LANE, HarborLand.EAST_LANE, HarborLand.HOTEL_LANE, HarborLand.HILL}) {
+        for (double[][] road : new double[][][] {HarborLand.MAIN, HarborLand.FRONT, HarborLand.HIGH, HarborLand.WEST_LANE, HarborLand.EAST_LANE, HarborLand.HOTEL_LANE}) {
             double carry = 4;
             int side = 1;
             for (int i = 0; i + 1 < road.length; i++) {

@@ -83,6 +83,7 @@ public final class ColdStorage {
             ColdPlaces.build(site, s);
             ColdDoors.build(site, s, List.of("door_west", "door_east"));
             HarborTown.build(s, land);
+            Slide.build(site, s);
             ColdArena.build(site, s);
             ColdFinds.build(site, land);
             Flurries.build(site, s);
@@ -103,7 +104,12 @@ public final class ColdStorage {
         site.camera("town", 34, 92, 30, -14, 66, 104);
         site.camera("harbor", -66, 84, 58, 40, 70, -40);
         site.camera("street", 2, 66, 78, -3, 72, 120);
-        site.camera("head", 40, 84, 6, 110, 90, -44);
+        site.camera("head", 34, 92, -8, 110, 92, -44);
+        site.camera("slide_top", 126, 126, -31, 90, 112, -36);
+        site.camera("slide_sea", 88, 124, -110, 118, 92, -76);
+        site.camera("slide_east", 146, 110, 26, 130, 84, -36);
+        site.camera("slide_above", 112, 230, -30, 108, 60, -44);
+        site.camera("slide_mouth", 124, 82, 12, 106, 68, -8);
         site.camera("steeple", -10, 74, 84, -56, 84, 100);
         site.camera("whaler", -30, 70, -22, 6, 82, -60);
         site.camera("hero", -28, 86, 118, 0, 72, -20);
