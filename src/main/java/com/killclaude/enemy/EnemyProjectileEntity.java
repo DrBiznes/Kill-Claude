@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.ProjectileColor;
+import com.killclaude.physics.SableBridge;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -129,7 +130,7 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
         BlockHitResult blockHit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         if (blockHit.getType() != HitResult.Type.MISS || BarrierEntity.stops(level(), from, to)) {
             if (server) {
-                pop(blockHit.getLocation());
+                pop(SableBridge.toWorld(level(), blockHit.getLocation()));
                 discard();
             } else {
                 // Wait at the wall for the server's removal instead of flying through it.
@@ -142,7 +143,7 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
         if (isGroundWave()) {
             BlockHitResult floor = level().clip(new ClipContext(new Vec3(to.x, to.y + 1.0, to.z), new Vec3(to.x, to.y - 2.0, to.z),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-            if (floor.getType() != HitResult.Type.MISS) y = floor.getLocation().y + 0.02;
+            if (floor.getType() != HitResult.Type.MISS) y = SableBridge.toWorld(level(), floor.getLocation()).y + 0.02;
         }
         setPos(to.x, y, to.z);
 
