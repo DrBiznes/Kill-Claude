@@ -146,6 +146,7 @@ To start: two on the map and two behind doors that belong to this world. The oth
 **How rolling works.** Winches come in two colours. A red one rolls the ship a quarter turn to its red side, a green one to its green side. The side walls are painted in the same colours, so you know what will be the floor before you pull. From red to green it always goes over the keel.
 The ship groans for 0.7 s and goes over. You come off the floor at the same place of the ship and drop onto the new one. The view turns with it ([CAMERA](../../CAMERA.md) §3a). Enemies are put on the new floor and lie dazed for 2 s. Shots in the air are gone.
 **Loose cannons** have lanes, marked by pale boards. After every roll each one runs down its lane to the other end: 20 for enemies, 4 for players.
+**How it looks.** Dark timber with brass knees where ribs and decks meet, the world's band along both sides, and round windows onto the sea. When the ship lies on a side, you walk over them. Hatches with light in the deck. No window where a cannon has its lane.
 **Every bulkhead has one tunnel, and it is at floor height on only one side.** On the others you see it high in a wall. That is the lock of the whole branch.
 
 | # | Room | What it teaches | What happens |
@@ -182,6 +183,8 @@ Freed, the ship lies down on its keel and stays there: a straight walk to the wo
 
 A round copper tower, 60 high, with portholes and an old steam pump beside it. It was meant to empty the sea.
 
+**How it looks inside.** Riveted verdigris plates between brass ribs, round windows where the tower's portholes are, and four copper mains from the cellar to the top. Over the basin the tower is open up to the lantern in its roof.
+
 **How rising works.** The shaft is 24 across. A handle on the wall starts the pump, and after 4 s to get aboard the water rises, and on it a **raft, 13 across**, a body that moves on a set path. Nobody can be left behind: you swim up with the water, whoever has been overboard for 2 s is put back on the raft, and it never leaves without anybody.
 On the way pipes burst. While one runs, the raft stands still. A valve that is hit shut springs open again after a while, so all of a set have to be shut at once. The last three blocks wait until everything that came through the portholes is gone.
 
@@ -216,7 +219,7 @@ Freed, it gives everybody a gentle shower, and out of the hose pops the wool. Dr
 
 ### 7c. Finders Keepers
 
-Claude's lost-property office: shelves, labels, long corridors. Plain inside (ROOM_KIT §3c).
+Claude's lost-property office: shelves, labels, long corridors. Dark wood below, cream panels above, and in every bay a cabinet with what people left somewhere. The turning floor has a round hall of its own, and the boss is in a strongroom of iron and brass.
 
 **How it plays.** In a fight room stands a **pile of treasure:** five golden things on a plinth. Thieves come out of holes with a lamp over them, take one each, carry it over their head and make for the nearest hole. **They don't attack while they carry.** Hit one and it drops the thing; walk over it and it goes back by itself.
 **The thief is built:** `EvictorEntity.steal(holes, gone)` sends an Evictor for the things and off to a hole. It only takes item entities, so make the golden things those.
@@ -253,6 +256,8 @@ Freed, it brings back what it took from you: the wool, and one of your own butto
 ### 7d. Sonar
 
 A station for listening to the sea. **It is dark in here on purpose:** the one place in this world where rule 2 of §1 doesn't hold, and the entrance says so.
+
+**How it looks.** A station of iron and brass with barrel vaults, as in *20,000 Leagues Under the Sea*, and windows onto a dim sea. The door's ear is the narrow end of a brass horn. Pale floors where there is a fight, dark ones where the ring is the light.
 
 **How it works.** Ring a bell with any hit: a ring of light runs out over the floor, 8 blocks a second. **What it has passed is lit for 3 s,** and whatever listens hears it when the ring gets there, not before. A bell it reaches rings too. A bell **wrapped in felt** only thuds, and the first hit takes the felt off. Every edge you can fall from is dimly lit. Nothing a puzzle needs hides in the dark only: it glows, so it works at any brightness.
 

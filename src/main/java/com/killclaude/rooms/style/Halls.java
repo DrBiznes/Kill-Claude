@@ -160,7 +160,7 @@ public final class Halls {
         s.fill(wall, (x, y, z, seed, depth) -> {
             double a = Math.atan2(z - cz, x - cx) / (Math.PI / 4);
             return Math.abs(a - Math.round(a)) < 0.2 && Math.floorMod((int) Math.round(a), 2) == 1 ? s.look.stand
-                    : y == f ? s.look.deckRim.at(x, y, z, seed, depth) : s.look.glass;
+                    : y == f ? s.look.rim.at(x, y, z, seed, depth) : s.look.glass;
         });
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.9, f + 5, f + 5), s.look.roof);
         s.set(cx, f + 5, cz, s.look.light);

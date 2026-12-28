@@ -83,6 +83,8 @@ public final class Looks {
             floor = tiles(BuildingBlocks.PANEL_LIGHT.get(), Blocks.BIRCH_PLANKS, Blocks.BRICKS, 5);
             border = Mix.of(Blocks.BIRCH_PLANKS);
             rim = Mix.of(Blocks.SMOOTH_QUARTZ);
+            // Everything moves here, so a warning on each deck would say nothing.
+            deckRim = Mix.of(BuildingBlocks.PANEL_BRASS.get());
             fill = Mix.of(Blocks.SPRUCE_PLANKS);
             ceiling = Mix.of(Blocks.BIRCH_PLANKS);
             roof = Mix.of(Blocks.TERRACOTTA);
