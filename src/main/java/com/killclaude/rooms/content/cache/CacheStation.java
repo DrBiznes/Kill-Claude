@@ -18,6 +18,9 @@ public final class CacheStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.command("run", "Play it", "a whole run", "killclaude run start cache"),
+                StationButton.command("moves", "Play it", "with every move", "killclaude run trial moves cache"),
+                StationButton.command("loot", "Play it", "with 400 Tokens", "killclaude run trial loot cache"),
+                StationButton.command("shop", "Play it", "in the boat", "killclaude run trial shop cache"),
                 StationButton.command("finale", "The Collector", "ring the bell", "killclaude run trial finale cache"),
                 StationButton.action("in", "Walk it", "the entry ledge", player -> CacheWalk.enter(player, "in")),
                 StationButton.action("lagoon", "Walk it", "the lagoon", player -> CacheWalk.enter(player, "lagoon")),

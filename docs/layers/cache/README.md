@@ -1,6 +1,6 @@
 # Layer 3: The Cache
 
-**The land and the tide are built. First the fixes in §12a, then go on in the order of §12, without waiting.** What being layer 3 changes: [NEW_WORLD](../NEW_WORLD.md) §0. james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
+**The land, the tide, the bell, the secrets and the finale are built. What is left: §12a.** What being layer 3 changes: [NEW_WORLD](../NEW_WORLD.md) §0. james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
 Everything else on this page is **Claude's call**, and james hasn't seen it.
 
 **The request:** *"sunken treasure but i can breathe."* Claude built the bottom of the sea with the treasure on it, and then had to put the sea somewhere. It comes and goes.
@@ -70,8 +70,8 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 
 - **The main path needs basic movement only,** at low and at high tide.
 - **A door** is the same everywhere here: a round copper hatch with a wheel, in a ring of rock. A sign shows today's branch. A shut one is grown over with coral. Room for 10 around each.
-- **Six secrets,** two for each move (ROOMS §2d). *Leap:* a ledge under the hole's rim beside the shelf, and the top of the wreck's mast. *Wall Kick:* a chimney in the west wall, and the gap between chest and mound. *Slam:* a cracked slab in the lagoon, bare only at low tide, and a rotten hatch in the grotto. All have a way back.
-- **What each wool does.** First: a key turns in the lock, and the first two chains between lid and ceiling pull tight. Second: the lock falls off, the chains start to hum, and the lid opens by a crack. Gold light comes out.
+- **Six secrets,** two for each move (ROOMS §2d), all with a way back. **Built** (`CacheFinds`). *Leap:* a crow's nest on a mast in the sand, level with the entry's ledge, and a pallet of cargo on a chain beside the high shelf. *Wall Kick:* a crack in the west wall and one in the south-east wall, each up to a room with a barred window. *Slam:* a lid on a rock in the lagoon, bare at every tide, and one in the grotto.
+- **What each wool does.** First: a key turns in the lock, and the first two chains between lid and ceiling pull tight. Second: the lock falls off, the chains start to hum, and the lid opens by a crack. Gold light comes out. **Built** (`CacheChest.wools`), without the hum; the lock lies on the mound afterwards.
 
 ## 3. The tide
 
@@ -80,9 +80,10 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 | | Low | High |
 |---|---|---|
 | Lagoon | Ankle-deep at 39 | Up to 43, the edge of the sand |
-| You can reach | The lagoon's floor: two small tunnels, a chest, the cracked slab | Rafts have come up and lie as bridges to the west and to the east. A barrel floats to where its chest is |
+| You can reach | The lagoon's floor, all the way round through a tunnel under the causeway, and a den in the mound's north side with a chest | Two rafts have come up and lie as bridges to the west and to the east |
 
-- **No branch, shop or shrine depends on it.** It opens shortcuts, two of the chests, and the way to one secret.
+- **Built** (`CacheTide`, `CacheLagoon`). Each layer is worked out from the land itself, so water goes to the nearest wall and no further. The run takes it out again. The back of the den is above high water: nobody is caught in it. The older `Tide` is for the playground's plot.
+- **No branch, shop, shrine or secret depends on it.** It opens shortcuts and one chest.
 - **Water that moves is expensive.** The ring is about 3,600 blocks wide open, times 4 high: **15,000 blocks, and that is the limit.** One layer of blocks a second, laid as full source blocks without neighbour updates, and none left behind (PLAYTESTS: the tower's water did). Everything else about the sea, such as the falls and the far pools, stands still.
 - **Try this first.** If it stutters, the ring gets narrower. It is not worth a worse frame.
 - **When the finale starts** the tide goes low by itself and stays there.
@@ -109,13 +110,13 @@ Hit an arm until it lets go, and you have one weapon less against you. When ever
 
 A copper bell for four on a chain from the ceiling, over a round blue hole. It goes to three stops: the shelf at 78, the sand at 44, and through the hole down to the grotto at 26, where it is dark and lamps come on.
 
-- **What you do:** a lever inside sends it to the next stop. **And it swings:** everybody runs to one side, then to the other, and at a wide swing you can jump out to two places nothing else reaches as easily. One is a chest.
-- **Going through the water is the moment.** The hole is open water, and in the bell it stays dry. The blocks inside the bell are air, and what you see through the windows is water.
-- **Built on what exists:** lifts as in Moving Parts, the swing from `Toys.swing`. Claude makes the model, you make the shaft, the stops and the grotto. If swinging and stopping don't go together, it only goes up and down.
+- **Built** (`CacheBell`), out of blocks. It goes round by itself and rests 5 s at each stop. A small bell on a post at every stop calls it. No lever and no swing: a ride that stops where you expect it won over a swing that might not.
+- **Going through the water is the moment.** Under the hole's lip water falls down all round the shaft, and the bell sinks through the middle of it, dry.
 - **Nothing depends on it.** Stairs lead to the shelf and to the grotto.
-- **To try in the playground first.**
 
 ## 6. Things to push, tip and float
+
+Not built yet.
 
 | What | Where | Leads to |
 |---|---|---|
@@ -322,6 +323,8 @@ Something else needed? OTHER_AGENTS §4.
 
 ## 10. Whose work it is
 
+**Built** (`CacheWorks`), all of it.
+
 | Claude is still building | Grok was here |
 |---|---|
 | A reef painted in only as far as his ladder reaches | Five times the same gray treasure chest in a row, all empty. *"More treasure. — Claude"* |
@@ -354,7 +357,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with `HoardArena.COLLECTOR` as its final boss. *Built, PR 148.*
 4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each. *Built, but the second and third lack their main idea: §12a.*
 5. The chest opens (§4). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 157.*
-6. The secrets. The bell's shaft, its three stops and the grotto. The Wreck with its boss, last because it is three rooms for each room.
+6. The secrets. The bell's shaft, its three stops and the grotto. *Both built.* The Wreck with its boss, last because it is three rooms for each room.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
 **What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the bell's code, and the way in from The Sandbox.
@@ -375,13 +378,8 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 - A boss needs all its texts: `sub`, `enter`, `hint1` to `hint3` and each with `.plain`, `round1`, `round2`, `free`. `round1` is said when round 1 is **lost**.
 - **The Cache paid 144% of its prices.** The limit is 110%. I made the fights of all three branches smaller. `[economy]` in the log of `runGameTestServer` says what each pays.
 
-**Change next, in this order, one pull request each:**
-
-1. **Sonar is lit (§7d).** The branch is one idea: it is dark, and a sound shows for a moment what is there. Now every floor glows and a bell only slows enemies. Take the lights out, let each bell send a ring of light that shows floor, walls and enemies and fades, and give rooms 1, 2, 3 and 5 something that can only be solved with it. Remember that people must still see where they may stand: a dim edge on every drop.
-2. **The Pump House doesn't rise (§7b).** It is three still floors with stairs, and the pump handles only make a sound. The brief: pumping lifts the water, the raft rises with you and the fight on it, and what floated before is now above you. The boss's room is 21 across and the brief says 38. If the tower can't hold that, tell me what fits. The text the director reads (`PumpHouse.WING`) must say what is there, not what is planned.
-3. **Finders Keepers, room 4:** the turntable is a drawing on the floor. Let it turn: `physics/` has moving platforms, and step by step is fine.
-4. Then step 6 of §12.
+**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own** (Sonar's dark, a Pump House that rises, the turntable, The Wreck). Left on the land: the things of §6.
 
 ## 13. Not tried by anybody
 
-No person has played any of it. Open: whether 15,000 blocks of water can move without a stutter, whether swapping a hold under players feels like rolling, and whether a closed cavern this big needs a shorter view distance.
+No person has played any of it. Open: whether the tide moves without a stutter on a normal computer, whether swapping a hold under players feels like rolling, and whether a closed cavern this big needs a shorter view distance.

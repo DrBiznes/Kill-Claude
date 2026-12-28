@@ -277,7 +277,8 @@ public final class RunSelfTest {
             if (SHOW) wools();
             if (PLACES) {
                 try {
-                    places();
+                    if (MAP.equals("cache")) CacheRobot.places();
+                    else places();
                 } catch (RuntimeException e) {
                     problem("the places: " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
