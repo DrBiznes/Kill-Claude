@@ -178,7 +178,7 @@ Freed, it climbs back to the bow and points forward, and the wool hangs from its
 
 A round copper tower, 60 high, with portholes and an old steam pump beside it. It was meant to empty the sea.
 
-**How rising works.** The shaft is 24 across. A handle on the wall starts the pump, and after 4 s to get aboard the water rises, and on it a **raft, 13 across**, a body that moves on a set path. Nobody can be left behind: you swim up with the water, whoever is far below is put back on the raft, and it never leaves without anybody.
+**How rising works.** The shaft is 24 across. A handle on the wall starts the pump, and after 4 s to get aboard the water rises, and on it a **raft, 13 across**, a body that moves on a set path. Nobody can be left behind: you swim up with the water, whoever has been overboard for 2 s is put back on the raft, and it never leaves without anybody.
 On the way pipes burst. While one runs, the raft stands still. A valve that is hit shut springs open again after a while, so all of a set have to be shut at once. The last three blocks wait until everything that came through the portholes is gone.
 
 | # | Room | What happens |
@@ -250,15 +250,15 @@ Freed, it brings back what it took from you: the wool, and one of your own butto
 
 A station for listening to the sea. **It is dark in here on purpose:** the one place in this world where rule 2 of §1 doesn't hold, and the entrance says so.
 
-**How it works.** A bell stands or hangs in every room. Ring it with any hit: a ring of light runs out over floor, walls and things, and **what it has touched stays visible for 3 s.** Your own surroundings, 4 round you, are always dimly lit, and so is every edge you can fall from. Nothing ever stands in the dark that hurts without a sound.
+**How it works.** Ring a bell with any hit: a ring of light runs out over the floor, 8 blocks a second. **What it has passed is lit for 3 s,** and whatever listens hears it when the ring gets there, not before. A bell it reaches rings too. A bell **wrapped in felt** only thuds, and the first hit takes the felt off. Every edge you can fall from is dimly lit. Nothing a puzzle needs hides in the dark only: it glows, so it works at any brightness.
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The first bell** | Safe. The door is on the far side of a room full of shelves, and one ring isn't enough to get there. There is a second bell on the way. Find it before the picture fades |
-| 2 | **Stepping stones** | A way over a shallow basin. Ring, remember, walk. Falling in costs only the time |
-| 3 | **Echo** | Two bells, high and low. The high one shows ways, the low one shows what is wrong with them |
-| 4 | **Listening** | A small fight: Crawlers click on the walls. The bell also dazes them for 1.5 s |
-| 5 | **The copy** | What the bell shows is a picture on the wall. The room is its mirror image. Then supplies |
+| 1 | **The first bell** | Safe. The door listens, and the bell at the entrance is too far off. Another hangs near the door, out of reach. The one between them stands in felt behind a shelf |
+| 2 | **The bridge** | A way over the water that is only there where the ring has just been: walk right behind it. The second half is longer than one ring lasts, and has a bell halfway |
+| 3 | **The tune** | Four chimes on rails, two bells in two corners. A chime sounds when the ring reaches it, so how far off it is decides when. Over each bell stands the tune it wants. One arrangement of 256 plays both |
+| 4 | **Listening** | A small fight. The ring dazes for 1.5 s and draws the outline of what it reaches |
+| 5 | **The copy** | Two floors with glass between them. The ring shows the way on the left one. The right one is the way, over water, and it is the mirror image. Gold marks the outer side of both. Then supplies |
 | 6 | **Boss** | The basin hall, 36 across, four bells |
 
 **Boss: The Angler.** A round copper fish that floats, with a lamp on a rod, once the night light of this place. Bolted on: a flat gray shutter over its lamp, and so everything went dark.
@@ -275,12 +275,12 @@ A station for listening to the sea. **It is dark in here on purpose:** the one p
 | Round | New |
 |---|---|
 | 1 | Four bells |
-| 2 | It bites one bell off. It hangs lower, and must be reached with a jump |
-| 3 | Two lamps in the dark. One is only the lamp. The real one hums |
+| 2 | Two bells wear felt, and each bell that blinds it is wrapped up afterwards |
+| 3 | All four wear felt. Two lamps in the dark, and only the real one hums |
 
 Freed, it takes the shutter off itself, and the whole branch lights up behind you. The wool hangs on its rod.
 
-**For the implementation:** light blocks laid in rings and taken away again, no shader. Telegraphs, enemies' eyes and other players must always be visible in the dark. Look at it with brightness at "Moody" and at "Bright": it must work at both.
+**In the code:** `SonarWave` is a room's sound: bells, what listens, and the light. `SonarBridge`, `SonarTune` and `SonarCopy` are rooms 2, 3 and 5. `client/SonarDark` takes the light away where no lamp reaches. The two fights are dim, not dark: warnings, enemies and players must always be visible.
 
 ### 7e. Later, not in the first order
 
@@ -357,7 +357,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. *Built, PR 128 and 130.*
 2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. *Built, PR 132.* Its fixes: §12a.
 3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with `HoardArena.COLLECTOR` as its final boss. *Built, PR 148.*
-4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each. *Built, but Sonar lacks its main idea: §12a.*
+4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each. *Built.*
 5. The chest opens (§4). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 157.*
 6. The secrets. The bell's shaft, its three stops and the grotto. *Both built.* The Wreck with its boss, last because it is three rooms for each room.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
@@ -380,7 +380,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 - A boss needs all its texts: `sub`, `enter`, `hint1` to `hint3` and each with `.plain`, `round1`, `round2`, `free`. `round1` is said when round 1 is **lost**.
 - **The Cache paid 144% of its prices.** The limit is 110%. I made the fights of all three branches smaller. `[economy]` in the log of `runGameTestServer` says what each pays.
 
-**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own.** The Pump House rises now (§7b): a robot plays it from its door to the boss, no person has. Still to come: Sonar's dark, the turntable, The Wreck. Left on the land: the things of §6.
+**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own.** The Pump House rises now (§7b): a robot plays it from its door to the boss, no person has. Sonar is dark and has its puzzles (§7d): a robot solves all four on foot (`-Pboss=branch/sonar`), no person has. Still to come: the turntable, The Wreck. Left on the land: the things of §6.
 
 ## 13. Not tried by anybody
 

@@ -91,7 +91,7 @@ final class PumpRobot {
         while (on(raft::rides)) {
             if (on(() -> live.level.getGameTime()) - began > 2400) throw new RunSelfTest.Failed("the raft hangs at " + on(raft::height) + ", leaks " + on(raft::leaks));
             double feet = on(() -> me().getY() - live.site.origin.getY()) - FLOOR;
-if (Math.abs(feet - on(raft::height)) > 1.5) overboard++;
+            if (Math.abs(feet - on(raft::height)) > 1.5) overboard++;
             List<BlockPos> leaks = on(raft::leaks);
             if (leaks.isEmpty()) {
                 PlaygroundSelfTest.holdForward = false;

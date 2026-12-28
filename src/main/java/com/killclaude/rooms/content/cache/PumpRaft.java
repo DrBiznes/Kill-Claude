@@ -5,7 +5,10 @@ import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,6 +43,8 @@ public final class PumpRaft {
 
     private final LiveSite live;
     private final int cx, cz;
+    /** For how many looks each of them has been in the water. */
+    private final Map<UUID, Integer> overboard = new HashMap<>();
     /** How far it is over its authored place, and where that was a tick ago. */
     private double height;
     private int ride = -1, burst;
@@ -162,6 +167,7 @@ public final class PumpRaft {
         if (ride < 0 || burst < 0 || live.playersHere().isEmpty()) return;
         Ride now = RIDES.get(ride);
         double up = height - ride * RISE, step = SPEED / 20;
+        if (live.level.getGameTime() % 10 == 0) fish();
         Burst next = burst < now.bursts.size() ? now.bursts.get(burst) : null;
         if (next != null && up + step >= next.at) {
             if (shut.length == 0) {
@@ -172,13 +178,6 @@ public final class PumpRaft {
             runs(now, next);
             return;
         }
-        // Whoever went overboard and is far behind is fished out again.
-        if (live.level.getGameTime() % 20 == 0) {
-            AABB below = live.site.world(Site.box(cx - 12, LOWEST - 1, cz - 12, cx + 12, now.from + (int) up - 5, cz + 12));
-            for (ServerPlayer player : live.playersHere()) {
-                if (up > 5 && !player.isSpectator() && below.contains(player.position())) live.run.teleport(player, live.site.world(new Vec3(cx + 0.5, LOWEST + height + 0.2, cz + 2.5)), player.getYRot());
-            }
-        }
         // It doesn't leave without anybody.
         AABB aboard = live.site.world(Site.box(cx - 8, now.from + (int) up - 2, cz - 8, cx + 8, now.from + (int) up + 7, cz + 8));
         if (live.playersHere().stream().noneMatch(p -> !p.isSpectator() && aboard.contains(p.position()))) return;
@@ -187,6 +186,20 @@ public final class PumpRaft {
         if (live.level.getGameTime() % 30 == 0) live.sound(new BlockPos(cx, now.from + (int) up, cz), SoundEvents.WATER_AMBIENT, 1, 0.8f);
         if (up + step >= RISE) arrive(now);
         fill();
+    }
+
+    /** Whoever has been overboard for two seconds is back on the raft: from the water nobody gets up onto it. */
+    private void fish() {
+        AABB water = live.site.world(Site.box(cx - 12, LOWEST - 1, cz - 12, cx + 12, LOWEST + 2 * RISE, cz + 12));
+        double deck = live.site.origin.getY() + LOWEST + height;
+        for (ServerPlayer player : live.playersHere()) {
+            boolean out = !player.isSpectator() && water.contains(player.position()) && player.getY() < deck - 0.3;
+            if (!out) overboard.remove(player.getUUID());
+            else if (overboard.merge(player.getUUID(), 1, Integer::sum) > 4) {
+                overboard.remove(player.getUUID());
+                live.run.teleport(player, live.site.world(new Vec3(cx + 0.5, LOWEST + height + 0.2, cz + 2.5)), player.getYRot());
+            }
+        }
     }
 
     /** Water comes out of every valve that is open. When all of them are shut, they stay so. */
