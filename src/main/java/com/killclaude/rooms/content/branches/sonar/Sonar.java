@@ -8,6 +8,8 @@ import com.killclaude.enemy.Asks;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Tag;
 import com.killclaude.layout.Wings;
+import com.killclaude.rooms.building.BuildingBlocks;
+import com.killclaude.rooms.content.cache.SeaView;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -16,6 +18,7 @@ import com.killclaude.rooms.style.Halls;
 import com.killclaude.rooms.style.Look;
 import com.killclaude.rooms.style.Space;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -47,29 +50,31 @@ public final class Sonar {
             0x4EA8DE,
             "A dark listening station beneath the sea. A bell sends out a ring of light that travels: a bridge is only there where it has just been, chimes sound in the order it reaches them, and it dazes enemies. Bells wrapped in felt must be unwrapped first. Boss: The Angler, blinded by ringing a bell while its shutter is open.");
 
-    /** Dark stone and copper. Where there is a puzzle no lamp burns, so that the ring is the light. */
-    private static final Look STATION = look(Blocks.OCHRE_FROGLIGHT), DARK = look(Blocks.WAXED_WEATHERED_COPPER);
+    /** A station of iron and brass, as The Cache is. Where there is a puzzle no lamp burns, so that the ring is the light. */
+    private static final Look STATION = look(Blocks.OCHRE_FROGLIGHT, () -> Blocks.POLISHED_ANDESITE), DARK = look(Blocks.WAXED_WEATHERED_COPPER, BuildingBlocks.PANEL_DARK);
 
-    private static Look look(Block lamp) {
+    /** @param tile pale where there is a fight, so that enemies and warnings stand out */
+    private static Look look(Block lamp, Supplier<? extends Block> tile) {
         return new Look() {
             {
-                base = Mix.of(Blocks.DEEPSLATE_BRICKS);
-                body = Mix.of(Blocks.POLISHED_DEEPSLATE);
-                course = frieze = Mix.of(Blocks.STONE_BRICKS);
-                floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 6) == 0 || Math.floorMod(z, 6) == 0 ? Blocks.SMOOTH_STONE : Blocks.POLISHED_ANDESITE).defaultBlockState();
-                border = Mix.of(Blocks.DEEPSLATE_TILES);
+                trim = BuildingBlocks.CACHE;
+                base = course = frieze = Mix.of(BuildingBlocks.HULL_PLATE.get());
+                body = Mix.of(BuildingBlocks.PANEL_VERDIGRIS.get());
+                // Hatches of five by five between iron.
+                floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 6) == 3 || Math.floorMod(z, 6) == 3 ? BuildingBlocks.HULL_PLATE.get() : tile.get()).defaultBlockState();
+                border = Mix.of(BuildingBlocks.HULL_PLATE.get());
                 dark = Mix.of(Blocks.DARK_OAK_PLANKS);
-                ceiling = Mix.of(Blocks.DEEPSLATE_BRICKS);
-                roof = Mix.of(Blocks.DEEPSLATE_TILES);
-                cover = Mix.of(Blocks.DARK_OAK_PLANKS);
-                pier = under = fill = Mix.of(Blocks.DEEPSLATE_BRICKS);
+                ceiling = roof = Mix.of(BuildingBlocks.HULL_PLATE.get());
+                cover = Mix.of(BuildingBlocks.PANEL_BRASS.get());
+                pier = under = fill = Mix.of(BuildingBlocks.HULL_PLATE.get());
                 rock = Mix.of(Blocks.DEEPSLATE);
-                rim = Mix.of(Blocks.WAXED_WEATHERED_COPPER);
+                rim = Mix.of(BuildingBlocks.PANEL_BRASS.get());
                 deck = Mix.of(Blocks.OAK_PLANKS);
-                deckRim = Mix.of(Blocks.WAXED_CUT_COPPER);
+                deckRim = Mix.of(BuildingBlocks.PANEL_BRASS.get());
                 light = lamp.defaultBlockState();
-                beam = shaft = jamb = Blocks.WAXED_WEATHERED_COPPER.defaultBlockState();
-                foot = head = frame = stand = Blocks.CHISELED_DEEPSLATE.defaultBlockState();
+                beam = shaft = jamb = BuildingBlocks.PANEL_BRASS.get().defaultBlockState();
+                foot = head = stand = BuildingBlocks.HULL_PLATE.get().defaultBlockState();
+                frame = BuildingBlocks.TRIM_CACHE_CORNER.get().defaultBlockState();
                 step = stair = Blocks.DEEPSLATE_BRICK_STAIRS;
                 slab = Blocks.DEEPSLATE_BRICK_SLAB;
             }
@@ -120,13 +125,17 @@ public final class Sonar {
         site.arrival("listening", 0.5, 1, 120.0, 0);
         site.arrival("boss", 0.5, 1, 181.0, 0);
 
-        site.camera("lobby", -6, 5, -4, 2, 2, 8)
-                .camera("first_bell", -10, 8, 20, 0, 2, 34)
-                .camera("stepping", -10, 8, 56, 0, 2, 68)
-                .camera("tune", -10, 8, 92, 2, 2, 104)
-                .camera("copy", 0, 8, 162, 0, 0, 172)
-                .camera("listening", -12, 9, 126, 0, 2, 140)
-                .camera("basin", -14, 12, 192, 0, 3, 206)
+        site.camera("lobby", -6, 6, 2, 4, 2, 9)
+                .camera("first_bell", -7, 7, 19.5, 2, 4, 40)
+                .camera("first_window", 4, 4, 24, -20, 3, 25)
+                .camera("stepping", -7, 7, 55.5, 2, 1, 72)
+                .camera("bridge_window", 3, 4, 63, -20, 3, 69)
+                .camera("tune", -7, 7, 92, 2, 2, 104)
+                .camera("copy", 6, 7, 163, -2, 1, 172)
+                .camera("listening", -6, 5, 126, 3, 5, 142)
+                .camera("skylight", 0, 3, 131, 0, 14, 142)
+                .camera("basin", -8, 5, 192, 4, 6, 210)
+                .camera("basin_window", 4, 5, 206, -20, 6, 206)
                 .camera("wool", 6, 5, 230, -2, 2, 238);
         return site;
     }
@@ -135,7 +144,7 @@ public final class Sonar {
     static void pit(Sculpt s, int x0, int z0, int x1, int z1) {
         for (int x = x0 - 1; x <= x1 + 1; x++) for (int z = z0 - 1; z <= z1 + 1; z++) {
             boolean in = x >= x0 && x <= x1 && z >= z0 && z <= z1 && s.v.isOpen(x, 1, z);
-            for (int y = -7; y <= -1; y++) s.set(x, y, z, in && y > -7 ? y < -3 ? Blocks.WATER : Blocks.AIR : Blocks.DEEPSLATE_BRICKS);
+            for (int y = -7; y <= -1; y++) s.set(x, y, z, in && y > -7 ? y < -3 ? Blocks.WATER : Blocks.AIR : BuildingBlocks.HULL_PLATE.get());
             if (in) s.set(x, 0, z, Blocks.AIR);
         }
     }
@@ -150,18 +159,41 @@ public final class Sonar {
         for (int x = x0 + 1; x < x1; x += 3) if (s.v.isAir(x, 1, z)) s.set(x, 1, z, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 5));
     }
 
+    /** A pressure hull: a round roof on ribs. It leaves ten blocks of height over the middle, and seven along the walls. */
+    private static void hull(Sculpt s, int z0, int z1) {
+        Space.build(s, Sdf.slabRound(-12, 1, z0, 12, 12, z1, 1), Space.barrel(-12, 12, 6, 5.4, true), 1, Space.Bays.STRAIGHT);
+    }
+
+    /** The sea on both sides. It glows no more than it must, or the ring would not be the light. */
+    private static void seaBeside(Sculpt s, int z, int half) {
+        SeaView.window(s, -13, 4, z, Direction.WEST, half, 2, 6, 4);
+        SeaView.window(s, 13, 4, z, Direction.EAST, half, 2, 6, 4);
+    }
+
+    /** The door's ear is the narrow end of a horn. */
+    private static void horn(Sculpt s, int x, int y, int z) {
+        for (int dx = -5; dx <= 5; dx++) for (int dy = 0; dy <= 4; dy++) {
+            double r = Math.hypot(dx, dy);
+            if (r > 4.4 || r < 1.2 || y + dy > 10) continue;
+            if (r > 3.3) s.set(x + dx, y + dy, z, BuildingBlocks.PANEL_BRASS.get());
+            else s.set(x + dx, y + dy, z + 1, r > 2.2 ? Blocks.WAXED_CUT_COPPER : Blocks.WAXED_COPPER_BLOCK);
+        }
+    }
+
     // ---- Room 1: The First Bell (x -12..12, z 18..46) -------------------------------------------
 
     /** The door listens. The first bell doesn't reach it, the last one does and hangs out of everybody's reach, and the one between them is wrapped up. */
     private static void firstBell(Site site, Sculpt s) {
-        Space.build(s, Sdf.slabRound(-12, 1, 18, 12, 10, 46, 2), null, 1, Space.Bays.STRAIGHT);
-        s.box(-14, 12, 16, 14, 12, 48, Blocks.DEEPSLATE_BRICKS);
+        hull(s, 18, 46);
+        seaBeside(s, 24, 3);
+        seaBeside(s, 40, 3);
         // Two shelves to walk round.
         shelf(s, -11, 3, 28);
         shelf(s, -3, 11, 37);
         BlockPos ear = new BlockPos(0, 7, 46);
         s.box(-1, 7, 46, 1, 8, 46, Blocks.WAXED_CUT_COPPER);
         s.set(0, 7, 46, Blocks.OCHRE_FROGLIGHT);
+        horn(s, 0, 8, 46);
         SonarWave wave = new SonarWave(site, "first", box(-12, 1, 18, 13, 11, 47), 0.4, 14.5)
                 .bell(s, "door", 0, 1, 22, 1.0f, false)
                 .bell(s, "felt", 7, 1, 33, 1.15f, true)
@@ -186,16 +218,15 @@ public final class Sonar {
     // ---- Room 2: The bridge (x -12..12, z 54..82) -----------------------------------------------
 
     private static void bridge(Site site, Sculpt s) {
-        Space.build(s, Sdf.slabRound(-12, 1, 54, 12, 10, 82, 2), null, 1, Space.Bays.STRAIGHT);
-        s.box(-14, 12, 52, 14, 12, 84, Blocks.DEEPSLATE_BRICKS);
+        hull(s, 54, 82);
+        seaBeside(s, 68, 7);
         SonarBridge.build(site, s, new SonarWave(site, "bridge", box(-12, 1, 54, 13, 11, 83), BRIDGE_SPEED, 20));
     }
 
     // ---- Room 3: The tune (x -12..12, z 90..116) ------------------------------------------------
 
     private static void tune(Site site, Sculpt s) {
-        Space.build(s, Sdf.slabRound(-12, 1, 90, 12, 10, 116, 2), null, 1, Space.Bays.STRAIGHT);
-        s.box(-14, 12, 88, 14, 12, 118, Blocks.DEEPSLATE_BRICKS);
+        hull(s, 90, 116);
         // Slow, so that the order can be heard. The two bells don't reach each other.
         SonarTune.build(site, s, new SonarWave(site, "tune", box(-12, 1, 90, 13, 11, 117), 0.25, 20.5));
     }
@@ -203,8 +234,11 @@ public final class Sonar {
     // ---- Room 4: Listening (x -14..14, z 124..154, fight + dazing bells) ------------------------
 
     private static void listening(Site site, Sculpt s) {
-        Space.build(s, Sdf.slabRound(-14, 1, 124, 14, 11, 154, 2), null, 1, Space.Bays.STRAIGHT);
-        s.box(-16, 13, 122, 16, 13, 156, Blocks.DEEPSLATE_BRICKS);
+        Space.build(s, Sdf.slabRound(-14, 1, 124, 14, 11, 154, 9), null, 1, Space.Bays.STRAIGHT);
+        s.box(-17, 13, 121, 17, 13, 157, BuildingBlocks.HULL_PLATE.get());
+        SeaView.skylight(s, 0, 12, 139, 8, 10, 7, 12);
+        SeaView.window(s, -15, 5, 139, Direction.WEST, 3, 2, 7, 12);
+        SeaView.window(s, 15, 5, 139, Direction.EAST, 3, 2, 7, 12);
         new SonarWave(site, "listening", box(-14, 1, 124, 15, 12, 155), 0.6, 16)
                 .bell(s, "west", -9, 1, 139, 1.0f, false)
                 .bell(s, "east", 9, 1, 139, 1.0f, false);
@@ -222,7 +256,7 @@ public final class Sonar {
 
     private static void copyRoom(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-10, 1, 162, 10, 9, 178, 2), null, 1, Space.Bays.STRAIGHT);
-        s.box(-12, 11, 160, 12, 11, 180, Blocks.DEEPSLATE_BRICKS);
+        s.box(-12, 11, 160, 12, 11, 180, BuildingBlocks.HULL_PLATE.get());
         SonarCopy.build(site, s, new SonarWave(site, "copy", box(-10, 1, 162, 11, 10, 179), 0.4, 18));
         site.supply("sonar_copy", -6, 1, 177, Direction.EAST);
     }
@@ -231,8 +265,10 @@ public final class Sonar {
 
     private static void basinHall(Site site, Sculpt s) {
         int cz = 206, r = 18;
-        Space.build(s, Sdf.cylinder(0.5, cz + 0.5, r, 1, 14), null, 1, Space.Bays.STRAIGHT);
-        s.fill(Sdf.cylinder(0.5, cz + 0.5, r + 2, 15, 16), Mix.of(Blocks.DEEPSLATE_BRICKS));
+        Space.build(s, Sdf.cylinder(0.5, cz + 0.5, r, 1, 18), Space.dome(0.5, cz + 0.5, r, 9, 8), 1, Space.Bays.round(0.5, cz + 0.5, 16));
+        // The two big windows of the station, with the deep behind them. The wall bends away from the middle of each, so they stand a little in front of it.
+        SeaView.window(s, -17, 6, cz, Direction.WEST, 6, 3, 10, 9);
+        SeaView.window(s, 17, 6, cz, Direction.EAST, 6, 3, 10, 9);
 
         // Dim, not dark: whoever fights has to see the floor and what is coming.
         for (int x = -15; x <= 15; x += 6) for (int z = cz - 15; z <= cz + 15; z += 6) if (s.v.isAir(x, 4, z)) s.set(x, 4, z, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 8));

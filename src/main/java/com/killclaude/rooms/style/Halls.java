@@ -117,10 +117,10 @@ public final class Halls {
             int a = Math.abs(w);
             if (a == 3) {
                 s.set(px, feet, pz, look.foot);
-                s.box(px, feet + 1, pz, px, feet + 4, pz, look.jamb);
+                s.box(px, feet + 1, pz, px, feet + 4, pz, look.trim == null ? look.jamb : look.trim.along(Direction.Axis.Y));
                 s.set(px, feet + 3, pz, look.light);
             }
-            if (a <= 3) s.set(px, feet + 5, pz, look.frame);
+            if (a <= 3) s.set(px, feet + 5, pz, look.trim == null ? look.frame : a == 3 ? look.trim.corner().get().defaultBlockState() : look.trim.along(right.getAxis()));
             if (a == 4) s.set(px, feet + 5, pz, Sculpt.stairs(look.step, w < 0 ? right : right.getOpposite(), true));
             if (a <= 2) s.set(px, feet + 6, pz, a == 2 ? Sculpt.stairs(look.step, w < 0 ? right : right.getOpposite(), false) : look.frame);
             if (a <= 2) s.box(px, feet, pz, px, feet + 4, pz, Sculpt.AIR);

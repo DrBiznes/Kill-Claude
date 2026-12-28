@@ -158,7 +158,9 @@ public final class Onb {
                 for (int h = 0; h <= height; h++) {
                     int px = x + right.getStepX() * w - faces.getStepX() * d, pz = z + right.getStepZ() * w - faces.getStepZ() * d;
                     boolean jamb = w < 0 || w == width;
-                    if (h == height) s.set(px, y + h, pz, !jamb && w == width / 2 ? s.look.light : s.look.frame);
+                    if (s.look.trim != null && (jamb || h == height && w != width / 2)) {
+                        s.set(px, y + h, pz, h < height ? s.look.trim.along(Direction.Axis.Y) : jamb ? s.look.trim.corner().get().defaultBlockState() : s.look.trim.along(right.getAxis()));
+                    } else if (h == height) s.set(px, y + h, pz, !jamb && w == width / 2 ? s.look.light : s.look.frame);
                     else if (jamb) s.set(px, y + h, pz, h == 0 ? s.look.foot : s.look.jamb);
                     else s.set(px, y + h, pz, Sculpt.AIR);
                 }
