@@ -123,6 +123,29 @@ final class FrontierScript {
         }
     }
 
+    /** Minecraft's own horses in a row beside ours, to see what a resource pack makes of each. Only pictures. */
+    static void breeds(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "ranch");
+        then(40, p -> {
+            for (int i = 0; i < 5; i++) {
+                net.minecraft.world.entity.animal.horse.Horse horse = net.minecraft.world.entity.EntityType.HORSE.create(p.serverLevel());
+                if (horse == null) continue;
+                Vec3 at = FrontierWalk.world(86.5, 65, 54.5 + i * 3.5);
+                horse.moveTo(at.x, at.y, at.z, 90, 0);
+                horse.setNoAi(true);
+                horse.setTamed(true);
+                if (i % 2 == 0) horse.equipSaddle(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE), null);
+                p.serverLevel().addFreshEntity(horse);
+            }
+            FrontierHorse ours = FrontierWalk.horse(p.serverLevel(), p);
+            Vec3 at = FrontierWalk.world(86.5, 65, 72);
+            ours.moveTo(at.x, at.y, at.z, 90, 0);
+        });
+        double[][] views = {{79, 66, 63, -90, 5}, {81, 66, 57, -75, 5}, {81, 66, 68, -105, 5}, {82, 66, 72, -90, 5}};
+        for (double[] v : views) then(70, p -> look(p, v[0], v[1], v[2], (float) v[3], (float) v[4]));
+        then(40, p -> {});
+    }
+
     static void heat(Map<String, PlacedButton> buttons, int heat) {
         arrive(buttons, "ranch");
         race(heat);
@@ -134,7 +157,7 @@ final class FrontierScript {
         then(10, p -> check("heat " + heat + " counts down", Derby.phase() == Derby.Phase.COUNT && p.getVehicle() instanceof FrontierHorse, Derby.phase() + ", riding " + p.getVehicle()));
         int most = 20 * 150;
         boolean[] over = new boolean[1];
-        double[] was = new double[2];
+        double[] was = {99};
         for (int tick = 0; tick < most; tick += 2) {
             int now = tick;
             then(2, p -> {
@@ -151,20 +174,16 @@ final class FrontierScript {
                 double[] ahead = course.at(along + 9);
                 Vec3 to = FrontierWalk.world(ahead[0], 0, ahead[1]);
                 p.connection.send(new ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor.EYES, to.x, p.getEyeY(), to.z));
-                // A fence: hold the jump from eleven blocks out and let go at four.
-                boolean jump = false;
-                for (int[] fence : Course.FENCES) {
-                    for (double d = 4; d <= 11 && !jump; d += 0.5) {
-                        double[] there = course.at(along + d);
-                        jump = fence[2] == 1 ? Math.abs(there[1] - fence[1] - 0.5) < 0.6 && Math.abs(there[0] - fence[0]) < 7 : Math.abs(there[0] - fence[0] - 0.5) < 0.6 && Math.abs(there[1] - fence[1]) < 7;
-                    }
-                }
+                // A fence: hold the jump while it comes nearer, from ten blocks out, and let go at three and a half.
                 // Stopped at one all the same: a jump from standing, held for half a second and let go.
-                if (now % 10 == 0) {
-                    was[1] = along - was[0];
-                    was[0] = along;
+                Vec3 here = FrontierWalk.local(p.position());
+                double nearest = 99;
+                for (int[] fence : Course.FENCES) {
+                    double away = fence[2] == 1 ? Math.abs(here.z - fence[1] - 0.5) : Math.abs(here.x - fence[0] - 0.5), beside = fence[2] == 1 ? Math.abs(here.x - fence[0]) : Math.abs(here.z - fence[1]);
+                    if (beside < 8) nearest = Math.min(nearest, away);
                 }
-                if (!jump && was[1] < 1 && Derby.phase() == Derby.Phase.RUN) jump = now % 20 < 12;
+                boolean jump = nearest < was[0] - 0.01 ? nearest >= 3.5 && nearest <= 10 : nearest < 3.5 && Math.abs(nearest - was[0]) < 0.02 && now % 20 < 12;
+                was[0] = nearest;
                 PlaygroundSelfTest.walk = Derby.phase() == Derby.Phase.RUN ? "wg" + (jump ? "j" : "") + (now % 60 < 4 ? "r" : "") : "";
                 if (now % 100 == 0) KillClaude.LOGGER.info("[selftest] heat {}: {} of {} blocks, Odds-On {}, at {}", heat, Math.round(along), Math.round(course.length()), Math.round(Derby.rivalAlong()), at(p));
             });
