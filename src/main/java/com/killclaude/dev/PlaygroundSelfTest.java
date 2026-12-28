@@ -147,6 +147,8 @@ public final class PlaygroundSelfTest {
             Map.entry("enemies", LabScripts::enemies),
             // Force Push, Attention Head, Backprop and the Ensemble at work, from your eyes and from outside.
             Map.entry("firstlot", FirstLotScript::firstLot),
+            // The look of every melee and thrown weapon: in hand, from outside, swung, in the slots and on the ground.
+            Map.entry("held", HeldScript::held),
             // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
             Map.entry("reply_all", FirstLotScript::replyAll),
             // The accessories that answer a hit: Circuit Breaker, Failover Necklace and the rest.
