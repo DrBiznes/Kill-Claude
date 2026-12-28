@@ -38,6 +38,8 @@ public final class BossBattle implements Encounter {
     private final LiveSite live;
     private final Site.Boss spec;
     private final List<Site.Spawn> spawns;
+    /** Spots further up or down than this are on another floor than the boss. */
+    private static final double STOREY = 8;
     /** In a room without spots on the ground it sends Cursors, one fewer than it would send Tokens. */
     private final boolean flying;
     private final double health;
@@ -162,6 +164,8 @@ public final class BossBattle implements Encounter {
             Vec3 at = live.site.world(spawn.pos());
             if (flying || !live.level.getBlockState(BlockPos.containing(at).below()).isAir()) spots.add(at);
         }
+        // A fight that goes down through a house: they come to the floor it is on, and wait for nobody on the one below.
+        if (spots.stream().anyMatch(at -> Math.abs(at.y - lastSeen.y) < STOREY)) spots.removeIf(at -> Math.abs(at.y - lastSeen.y) >= STOREY);
         if (spots.isEmpty()) return;
         List<ResourceLocation> crowd = round <= spec.crowd().size() ? spec.crowd().get(round - 1) : List.of();
         int count = crowd.isEmpty() ? (flying ? 1 : 2) + party : crowd.size() + party - 1;
@@ -184,7 +188,7 @@ public final class BossBattle implements Encounter {
             Entity entity = live.level.getEntity(id);
             if (entity != null && entity.isAlive()) {
                 // It went with the floor.
-                if (entity.getY() > centre().y - 12) return false;
+                if (entity.getY() > Math.min(centre().y, lastSeen.y) - 12) return false;
                 entity.discard();
                 return true;
             }

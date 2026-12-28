@@ -271,6 +271,9 @@ public final class EnemyEntities {
     public static final Enemy<com.killclaude.enemy.boss.SkaterEntity> SKATER = Enemy.boss("skater",
             com.killclaude.enemy.boss.SkaterEntity::new, com.killclaude.enemy.boss.SkaterEntity.HP_PER_ROUND)
             .size(2.4f, 3.2f, 1.8f).shadow(1.2f).add();
+    public static final Enemy<com.killclaude.enemy.boss.ConciergeEntity> CONCIERGE = Enemy.boss("concierge",
+            com.killclaude.enemy.boss.ConciergeEntity::new, com.killclaude.enemy.boss.ConciergeEntity.HP_PER_ROUND)
+            .size(2.4f, 3.6f, 2.6f).shadow(1.3f).add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)
@@ -309,6 +312,10 @@ public final class EnemyEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<KeyCapEntity>> TUTORIAL_KEY = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_KEY.getPath(),
             () -> EntityType.Builder.<KeyCapEntity>of(KeyCapEntity::new, MobCategory.MISC).sized(KeyCapEntity.SIZE, KeyCapEntity.HEIGHT)
                     .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(20).build(KcIds.ATK_TUTORIAL_KEY.toString()));
+    /** What The Concierge throws. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.killclaude.enemy.boss.SuitcaseEntity>> SUITCASE = ENTITY_TYPES.register("suitcase",
+            () -> EntityType.Builder.<com.killclaude.enemy.boss.SuitcaseEntity>of(com.killclaude.enemy.boss.SuitcaseEntity::new, MobCategory.MISC).sized(0.9f, 0.45f)
+                    .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build("suitcase"));
     public static final DeferredHolder<EntityType<?>, EntityType<MarkEntity>> TUTORIAL_MARK = ENTITY_TYPES.register(KcIds.ATK_TUTORIAL_MARK.getPath(),
             () -> EntityType.Builder.<MarkEntity>of(MarkEntity::new, MobCategory.MISC).sized(1.1f, 1.4f)
                     .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.ATK_TUTORIAL_MARK.toString()));
