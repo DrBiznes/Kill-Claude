@@ -17,19 +17,24 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallSignBlock;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Finders Keepers (docs/layers/cache/README.md §7c): Claude's lost-property office.
  * First playable two-room slice:
  * <ol>
- *   <li>Room 1 ("The Counter"): central plinth with five golden treasures, one east wall hole, one slow thief.</li>
- *   <li>Room 2 ("Shelves A to F"): labeled shelf aisles, two wall holes with tippable shelves beside each, two enemy waves + thieves.</li>
+ *   <li>Room 1 ("The Counter"): low dark plinth with five golden things, two opposite wall holes (west and east),
+ *       one Evictor thief from each hole, and a few Tokens in between.</li>
+ *   <li>Room 2 ("Shelves A to F"): shelf aisles marked with wall signs A–F, two wall holes with mutually exclusive
+ *       tippable shelves beside each, two enemy waves + Evictor thieves.</li>
  *   <li>Temporary wool room at the south end so the slice runs end-to-end.</li>
  * </ol>
  */
@@ -40,7 +45,7 @@ public final class FindersKeepers {
     public static final BlockPos ORIGIN = new BlockPos(1024, 112, -384);
 
     public static final Wings.Wing WING = new Wings.Wing(ID, FindersKeepers::build, null, Blocks.GOLD_BLOCK, 0xE6B830,
-            "Claude's lost-property office. Thieves steal five golden treasures from a plinth and carry them to wall holes; hit them to make them drop it and walk over it to return it.");
+            "Claude's lost-property office. Evictors steal five golden things from a plinth and carry them to wall holes; hit them to make them drop it and walk over it to return it.");
 
     /** Plain lost-property office palette: dark oak trim/shelves, stone walls, oak plank & smooth stone fight floors. Never teal, blue, purple, red, or gold on fight floors. */
     private static final Look OFFICE = new Look() {
@@ -110,9 +115,6 @@ public final class FindersKeepers {
         s.set(0, 6, 90, OFFICE.light);
         site.arrival("shelves", 0.5, 1, 49.0, 0);
 
-        // Lobby introductory text.
-        words(site, "lobby", 3.5, 3.4, 7.5);
-
         // Cameras for levelViews.
         site.camera("lobby", -6, 5, -4, 2, 2, 8)
                 .camera("counter", -10, 8, 20, 2, 2, 33)
@@ -128,10 +130,6 @@ public final class FindersKeepers {
         Halls.gate(site, s, id, 0, 1, z, Direction.SOUTH, shut);
     }
 
-    private static void words(Site site, String id, double x, double y, double z) {
-        site.onSetup.add(live -> live.label("text_" + id, Component.translatable("killclaude.text." + ID + "." + id), 0xFFF3D6, new Vec3(x, y, z)));
-    }
-
     // ---- Room 1: The Counter (x -12..12, z 18..44, floor y 1) -----------------------------------
 
     private static void counter(Site site, Sculpt s) {
@@ -139,28 +137,30 @@ public final class FindersKeepers {
         // Seal rounded ceiling corners so no diagonal sunlight pinholes leak onto the floor.
         s.box(-14, 13, 16, 14, 13, 46, Blocks.STONE_BRICKS);
 
-        // Central treasure plinth at (0, 1, 31).
+        // Central low dark treasure plinth at (0, 1, 31).
         plinth(s, 0, 1, 31);
 
-        // Lost-property reception counter along the west wall so the room reads as "The Counter".
-        s.box(-9, 1, 27, -9, 1, 35, Blocks.DARK_OAK_PLANKS);
-        s.box(-9, 2, 27, -9, 2, 35, Sculpt.slab(Blocks.OAK_SLAB, false));
-        s.set(-9, 1, 27, Blocks.STRIPPED_DARK_OAK_WOOD);
-        s.set(-9, 1, 35, Blocks.STRIPPED_DARK_OAK_WOOD);
+        // Lost-property reception counter in the north-west so the room reads as "The Counter"
+        // while keeping both west and east thief-hole lanes wide open.
+        s.box(-9, 1, 22, -4, 1, 22, Blocks.DARK_OAK_PLANKS);
+        s.box(-9, 2, 22, -4, 2, 22, Sculpt.slab(Blocks.OAK_SLAB, false));
+        s.set(-9, 1, 22, Blocks.STRIPPED_DARK_OAK_WOOD);
+        s.set(-4, 1, 22, Blocks.STRIPPED_DARK_OAK_WOOD);
 
-        // East wall thief hole at (12, 1, 31) with a glowing lamp above it.
+        // Two opposite wall holes at west (-12, 1, 31) and east (12, 1, 31), each with a glowing lamp overhead.
+        thiefHole(s, -12, 1, 31, Direction.WEST);
         thiefHole(s, 12, 1, 31, Direction.EAST);
 
-        // Fight: 1 slow thief (Token stand-in), no other enemies. Gate counter_out opens on clear.
+        // Fight: 4 Tokens in between, plus one Evictor thief from each opposite hole. Gate counter_out opens on clear.
         site.fights.add(new Site.Fight("counter", box(-11, 1, 19, 11, 6, 43), List.of(), List.of("counter_out"),
-                List.of(ground(10, 1, 31)), 1, 1, false, null, live -> TreasureHeist.onRoomClear(live, "counter"))
+                List.of(ground(-5, 1, 28), ground(5, 1, 28), ground(-5, 1, 34), ground(5, 1, 34)),
+                4, 1, false, null, live -> TreasureHeist.onRoomClear(live, "counter"))
                 .only("token"));
 
-        TreasureHeist.Hole eastHole = new TreasureHeist.Hole("east", new BlockPos(12, 1, 31), new BlockPos(11, 1, 31), null, null);
+        TreasureHeist.Hole westHole = new TreasureHeist.Hole("west", new BlockPos(-12, 1, 31), new BlockPos(-11, 1, 31), null);
+        TreasureHeist.Hole eastHole = new TreasureHeist.Hole("east", new BlockPos(12, 1, 31), new BlockPos(11, 1, 31), null);
         TreasureHeist.attach(site, new TreasureHeist.Plan("counter", box(-12, 1, 18, 12, 10, 44), new BlockPos(0, 1, 31),
-                List.of(eastHole), true, TreasureHeist.SLOW_THIEF_SPEED));
-
-        words(site, "counter", 0.5, 3.8, 20.5);
+                List.of(westHole, eastHole), true));
     }
 
     // ---- Room 2: Shelves A to F (x -16..16, z 54..88, floor y 1) --------------------------------
@@ -170,10 +170,10 @@ public final class FindersKeepers {
         // Seal rounded ceiling corners so no diagonal sunlight pinholes leak onto the floor.
         s.box(-18, 14, 52, 18, 14, 90, Blocks.STONE_BRICKS);
 
-        // Central treasure plinth at (0, 1, 71).
+        // Central low dark treasure plinth at (0, 1, 71).
         plinth(s, 0, 1, 71);
 
-        // Six labeled shelf blocks (A, B, C on the west; D, E, F on the east) with wide central aisles.
+        // Six shelf blocks (A, B, C on the west; D, E, F on the east) with aisle-facing wall signs.
         shelfRow(site, s, "A", -12, -6, 59, true);
         shelfRow(site, s, "B", -12, -6, 65, true);
         shelfRow(site, s, "C", -12, -6, 77, true);
@@ -190,33 +190,28 @@ public final class FindersKeepers {
         // Tippable shelf beside the east hole: stands at (15, 1..4, 68..69) with lever at (14, 2, 69).
         tippableShelf(site, s, "east", 15, 14, 16, Direction.WEST);
 
-        // Two waves of enemies (Token, Pop-up, Speculator, Linter via Asks) + dedicated thieves from unblocked holes.
+        // Two waves of enemies (Token, Pop-up, Speculator, Captcha via Asks) + Evictor thieves from unblocked holes.
         site.fights.add(new Site.Fight("shelves", box(-15, 1, 55, 15, 6, 87), List.of("shelves_in"), List.of("shelves_out"),
                 List.of(ground(-8, 1, 62), ground(8, 1, 62), ground(-8, 1, 82), ground(8, 1, 82), ground(0, 1, 83),
                         ground(-14, 1, 62), ground(14, 1, 62), Site.air(-6, 7, 71), Site.air(6, 7, 71)),
                 16, 2, false, null, live -> TreasureHeist.onRoomClear(live, "shelves"))
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.FLYING, Tag.BURSTER))
-                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER), Asks.one(Tag.GROUND, Tag.BLOCKER)));
+                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER), Asks.one(Tag.GROUND, Tag.SHIELDED)));
 
         site.supply("shelves", 14, 1, 85, Direction.WEST);
 
-        TreasureHeist.Hole westHole = new TreasureHeist.Hole("west", new BlockPos(-16, 1, 71), new BlockPos(-15, 1, 71),
-                "shelf_west", new BlockPos(-14, 3, 69));
-        TreasureHeist.Hole eastHole = new TreasureHeist.Hole("east", new BlockPos(16, 1, 71), new BlockPos(15, 1, 71),
-                "shelf_east", new BlockPos(14, 3, 69));
+        TreasureHeist.Hole westHole = new TreasureHeist.Hole("west", new BlockPos(-16, 1, 71), new BlockPos(-15, 1, 71), "shelf_west");
+        TreasureHeist.Hole eastHole = new TreasureHeist.Hole("east", new BlockPos(16, 1, 71), new BlockPos(15, 1, 71), "shelf_east");
         TreasureHeist.attach(site, new TreasureHeist.Plan("shelves", box(-16, 1, 54, 16, 11, 88), new BlockPos(0, 1, 71),
-                List.of(westHole, eastHole), false, TreasureHeist.THIEF_SPEED));
-
-        words(site, "shelves", 0.5, 3.8, 56.5);
+                List.of(westHole, eastHole), false));
     }
 
     // ---- Shared architectural helpers -----------------------------------------------------------
 
-    /** A 3x3 raised stone plinth for the five golden things (no gold on the floor). */
+    /** A 3x3 low dark deepslate-slab plinth so Evictors easily reach the items and gold pops visually. */
     private static void plinth(Sculpt s, int cx, int feet, int cz) {
-        s.box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1, Blocks.POLISHED_ANDESITE);
-        s.set(cx, feet, cz, Blocks.CHISELED_STONE_BRICKS);
-        s.set(cx, feet - 1, cz, OFFICE.light);
+        s.box(cx - 1, feet - 1, cz - 1, cx + 1, feet - 1, cz + 1, Blocks.DEEPSLATE_TILES);
+        s.box(cx - 1, feet, cz - 1, cx + 1, feet, cz + 1, Sculpt.slab(Blocks.DEEPSLATE_TILE_SLAB, false));
     }
 
     /** A recessed dark wall hole (2 high, 3 wide mouth) framed in dark oak with a glowing lamp overhead. */
@@ -239,8 +234,8 @@ public final class FindersKeepers {
         s.box(backX, feet - 1, cz - 2, backX, feet + 3, cz + 2, Blocks.BLACK_CONCRETE);
     }
 
-    /** A dark oak lost-property shelf unit with bookshelves, barrels, and a floating aisle letter label. */
-    private static void shelfRow(Site site, Sculpt s, String letter, int x0, int x1, int z0, boolean labelOnEast) {
+    /** A dark oak lost-property shelf unit with bookshelves, barrels, and a wall sign on its aisle-facing end. */
+    private static void shelfRow(Site site, Sculpt s, String letter, int x0, int x1, int z0, boolean signOnEast) {
         s.box(x0, 1, z0, x1, 4, z0 + 1, Blocks.DARK_OAK_PLANKS);
         for (int x = x0 + 1; x <= x1 - 1; x++) {
             s.set(x, 2, z0, Blocks.BOOKSHELF);
@@ -249,12 +244,26 @@ public final class FindersKeepers {
             s.set(x, 3, z0 + 1, (x & 1) == 0 ? Blocks.BOOKSHELF : Blocks.BARREL);
         }
         s.box(x0, 4, z0, x1, 4, z0 + 1, Sculpt.slab(Blocks.DARK_OAK_SLAB, false));
-        double lx = labelOnEast ? x1 + 0.8 : x0 - 0.8;
-        site.onSetup.add(live -> live.label("shelf_" + letter, Component.literal(letter), 0xFFE6A3, new Vec3(lx, 4.4, z0 + 1.0)));
+
+        int signX = signOnEast ? x1 + 1 : x0 - 1;
+        Direction signFace = signOnEast ? Direction.EAST : Direction.WEST;
+        BlockPos signPos = new BlockPos(signX, 3, z0);
+        s.set(signPos.getX(), signPos.getY(), signPos.getZ(),
+                Blocks.DARK_OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, signFace));
+        site.onSetup.add(live -> {
+            if (live.level.getBlockEntity(live.site.world(signPos)) instanceof SignBlockEntity sign) {
+                sign.setText(new SignText()
+                        .setMessage(1, Component.literal(letter))
+                        .setColor(DyeColor.WHITE)
+                        .setHasGlowingText(true), true);
+                sign.setWaxed(true);
+            }
+        });
     }
 
     /**
      * An upright shelf standing beside a wall hole, with a lever to tip it over and block the hole.
+     * Tipping one shelf automatically lifts the other so at most one hole is shut at a time.
      *
      * @param shelfX x of the upright shelf (1 block inside the wall)
      * @param leverX x of the interactive lever facing into the room
