@@ -1,5 +1,8 @@
 package com.killclaude.physics;
 
+import com.killclaude.net.KcNetwork;
+import com.killclaude.net.ToolGripPayload;
+import com.killclaude.net.ToolGripPayload.Grip;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -38,9 +41,13 @@ public final class GrabController {
     private record Hold(UUID body, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level) {}
 
     private static final Map<UUID, Hold> HOLDS = new HashMap<>();
+    /** What each player with the tool in hand was last told ({@link #tell}). */
+    private static final Map<UUID, Grip> TOLD = new HashMap<>();
+    private static final int TELL_EVERY = 2;
 
     static void clear() {
         HOLDS.clear();
+        TOLD.clear();
     }
 
     public static @Nullable UUID held(Player player) {
@@ -82,11 +89,35 @@ public final class GrabController {
     public static boolean grab(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         SableBridge.Body body = aimedAt(level, player);
-        if (body == null) return false;
-        // Too heavy even to drag with everyone already on it plus this player: the tool finds no grip.
-        if (body.mass() > PhysicsTuning.DRAG_MASS * (holders(body.id()) + 1)) return false;
+        if (body == null || tooHeavy(body)) return false;
         HOLDS.put(player.getUUID(), new Hold(body.id(), level.dimension()));
         return true;
+    }
+
+    /** Too heavy even to drag with everyone already on it plus one more: the tool finds no grip. */
+    private static boolean tooHeavy(SableBridge.Body body) {
+        return body.mass() > PhysicsTuning.DRAG_MASS * (holders(body.id()) + 1);
+    }
+
+    /** What {@link #grab} would do now, or that it already has. */
+    private static Grip grip(ServerPlayer player) {
+        if (held(player) != null) return Grip.HELD;
+        SableBridge.Body body = aimedAt(player.serverLevel(), player);
+        return body == null || tooHeavy(body) ? Grip.NOTHING : Grip.IN_REACH;
+    }
+
+    /** Tells whoever has the tool in hand, when it changes. */
+    static void tell(ServerPlayer player) {
+        if (player.tickCount % TELL_EVERY != 0) return;
+        Grip grip = grip(player);
+        if (TOLD.put(player.getUUID(), grip) != grip) KcNetwork.sendToPlayer(player, new ToolGripPayload(grip));
+    }
+
+    /** The tool is no longer in their hand. */
+    static void putAway(ServerPlayer player) {
+        release(player);
+        TOLD.remove(player.getUUID());
+        KcNetwork.sendToPlayer(player, new ToolGripPayload(Grip.NOTHING));
     }
 
     /** Lets go. The body keeps whatever speed it had. */
