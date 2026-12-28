@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,7 +20,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -32,8 +32,8 @@ import org.jetbrains.annotations.Nullable;
 public final class Spent {
     private Spent() {}
 
-    /** From its nose to its tail: what it is built of as a body, and what is drawn in the air. */
-    public static final BlockState[] BLOCKS = {Blocks.WAXED_CUT_COPPER.defaultBlockState(), Blocks.IRON_BLOCK.defaultBlockState(), Blocks.WAXED_COPPER_BLOCK.defaultBlockState(), Blocks.YELLOW_CONCRETE.defaultBlockState()};
+    /** How many pieces it is made of, from the tail in the north to the nose in the south. */
+    public static final int LONG = 4;
     /** Level blocks behind the landing that it needs. */
     public static final int ROOM = 12;
     private static final int FUSE = 36, SOONEST = 5;
@@ -44,24 +44,28 @@ public final class Spent {
 
     private static final Map<UUID, Going> GOING = new HashMap<>();
 
+    public static BlockState piece(int part) {
+        return TorpedoModule.PIECE.get().defaultBlockState().setValue(TorpedoBlock.PART, part);
+    }
+
     /** @param way in blocks a tick, as it came in */
     static void leave(ServerLevel level, String owner, Vec3 at, Vec3 way, @Nullable ServerPlayer by) {
         // Put together in the air above, where nothing is in the way of its blocks.
         BlockPos base = BlockPos.containing(at).above(9);
-        for (int i = 0; i < BLOCKS.length; i++) {
+        for (int i = 0; i < LONG; i++) {
             if (!level.getBlockState(base.south(i)).isAir()) {
                 burst(level, at, by);
                 return;
             }
         }
-        for (int i = 0; i < BLOCKS.length; i++) level.setBlock(base.south(i), BLOCKS[i], FLAGS);
-        UUID id = SableBridge.assemble(level, base, base.south(BLOCKS.length - 1), base, "kc_torpedo_" + owner);
+        for (int i = 0; i < LONG; i++) level.setBlock(base.south(i), piece(i), FLAGS);
+        UUID id = SableBridge.assemble(level, base, base.south(LONG - 1), base, "kc_torpedo_" + owner);
         if (id == null) return;
         SableBridge.setMass(level, id, MASS);
         PhysicsRegistry.track(level, owner, id);
         Vec3 flat = new Vec3(way.x, 0, way.z);
         // Its own middle: half a grid of blocks from the first one.
-        Vec3 own = SableBridge.toBody(level, id, new Vec3(base.getX() + 0.5, base.getY() + 0.5, base.getZ() + BLOCKS.length / 2.0));
+        Vec3 own = SableBridge.toBody(level, id, new Vec3(base.getX() + 0.5, base.getY() + 0.5, base.getZ() + LONG / 2.0));
         if (own != null) SableBridge.place(level, id, own, at, Math.atan2(flat.x, flat.z));
         SableBridge.addVelocity(level, id, flat.normalize().scale(Math.min(FASTEST, flat.length() * 20 * KEPT)).add(0, 2, 0));
         GOING.put(id, new Going(level, by, level.getGameTime()));
@@ -90,7 +94,7 @@ public final class Spent {
     private static void burst(ServerLevel level, Vec3 at, @Nullable ServerPlayer by) {
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 4, 0.8, 0.5, 0.8, 0);
         level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.5, at.z, 30, 0.8, 0.5, 0.8, 0.2);
-        for (BlockState state : BLOCKS) level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y + 0.6, at.z, 14, 0.6, 0.4, 0.6, 0.3);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, piece(0)), at.x, at.y + 0.6, at.z, 56, 0.6, 0.4, 0.6, 0.3);
         level.playSound(null, BlockPos.containing(at), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.6f, 0.9f);
         Push.blast(level, at, REACH + 1.5, STRENGTH, by);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(REACH), e -> KitTargeting.isValidTarget(by, e))) {

@@ -1,6 +1,7 @@
 package com.killclaude.physics.torpedo.client;
 
 import com.killclaude.physics.torpedo.Spent;
+import com.killclaude.physics.torpedo.TorpedoBlock;
 import com.killclaude.physics.torpedo.TorpedoEntity;
 import com.killclaude.physics.torpedo.TorpedoModule;
 import com.killclaude.physics.torpedo.Tube;
@@ -20,9 +21,12 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
-/** Draws a torpedo in flight out of the blocks it is as a body, until it has a model of its own. */
+/** Draws a torpedo in flight out of the pieces it is as a body. Its screw turns. */
 public final class TorpedoClient {
     private TorpedoClient() {}
+
+    /** Radians a tick, and the ticks before the shot in which the screw gets there. */
+    private static final double TURNS = 0.7, RUN_UP = 30;
 
     public static void init(IEventBus modBus) {
         // Drawn with the world and not as an entity: one is hidden while the bit of air it stands in was never looked at.
@@ -55,12 +59,21 @@ public final class TorpedoClient {
         pose.mulPose(Axis.XP.rotation((float) -Math.atan2(way.y, way.horizontalDistance())));
         // It turns about its own length, slowly enough to sit on.
         pose.mulPose(Axis.ZP.rotation((float) Math.sin(flown * 0.15) * 0.12f));
-        pose.scale(0.8f, 0.8f, 1);
-        pose.translate(-0.5, -0.5, -Spent.BLOCKS.length / 2.0);
-        for (var block : Spent.BLOCKS) {
-            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(block, pose, buffers, light, OverlayTexture.NO_OVERLAY);
-            pose.translate(0, 0, 1);
-        }
+        pose.translate(-0.5, -0.5, -Spent.LONG / 2.0);
+        for (int i = 0; i < Spent.LONG; i++) piece(i == 0 ? TorpedoBlock.STERN : i, i, pose, buffers, light);
+        pose.translate(0.5, 0.5, 0);
+        // It runs up while you wait in the tube.
+        double turned = flown > 0 ? flown * TURNS : Math.pow(Math.max(0, flown + RUN_UP), 2) * TURNS / (2 * RUN_UP) - RUN_UP * TURNS / 2;
+        pose.mulPose(Axis.ZP.rotation((float) (turned % (2 * Math.PI))));
+        pose.translate(-0.5, -0.5, 0);
+        piece(TorpedoBlock.SCREW, 0, pose, buffers, light);
+        pose.popPose();
+    }
+
+    private static void piece(int part, int along, PoseStack pose, MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        pose.translate(0, 0, along);
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(Spent.piece(part), pose, buffers, light, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 }

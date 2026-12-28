@@ -495,7 +495,8 @@ Tubes tubes = new Tubes(List.of(tube), owner, torpedo -> torpedo.addTag(Site.RUN
 - **How it goes:** walk into the back, a second and a half of pings, then off at up to 50 blocks a second. Sneak before the shot to get out; sneak in the air to jump off with the speed you have. One person a shot, the next one 3 seconds later.
 - **At the end** you get off and the torpedo goes on by itself, as a loose Sable body: it skids, knocks over what is in its way and bursts after 2 seconds or at the first enemy. The burst does 24 to enemies, throws loose things about and never hurts a player.
 - **For the land:** about 17 by 7 level blocks for the tube, 12 behind the landing for the torpedo. `tube.inTheWay(level)` must be empty; `VolumeView` reads a sculpted level. `CacheTubes` is the example.
-- **Not there yet:** a model for the torpedo (four blocks for now) and enemies that answer to being shot over.
+- **How it looks:** riveted iron, brass hoops and a copper head with two lamps, from `art/physics/torpedo.py`. It is four pieces of one block (`TorpedoBlock`), the same in the air and as a loose body. The screw turns in the air only.
+- **Not there yet:** enemies that answer to being shot over.
 - Try them on the playground: **TORPEDO TUBES**.
 
 ## 5. One world per branch
