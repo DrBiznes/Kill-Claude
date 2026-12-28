@@ -67,7 +67,7 @@ final class CachePlaces {
             new ChestSpot("north_west", -28, -88, Direction.SOUTH, Site.Reach.PLAIN),
             new ChestSpot("north_east", 24, -88, Direction.SOUTH, Site.Reach.PLAIN),
             new ChestSpot("north_door_west", -22, -112, Direction.EAST, Site.Reach.DETOUR),
-            new ChestSpot("north_door_east", 22, -112, Direction.WEST, Site.Reach.DETOUR),
+            new ChestSpot("north_door_east", 22, -113, Direction.WEST, Site.Reach.DETOUR),
             new ChestSpot("bell_west", 36, -76, Direction.EAST, Site.Reach.PLAIN),
             new ChestSpot("sw_rim", -104, 88, Direction.EAST, Site.Reach.HIDDEN),
             new ChestSpot("se_rim", 104, 92, Direction.WEST, Site.Reach.HIDDEN));
@@ -218,11 +218,11 @@ final class CachePlaces {
     private static void rerollShrine(Site site, Sculpt s) {
         Plot p = Cache.plot("reroll_shrine");
         int px = p.x(), g = p.y(), f = g + 1, pz = p.z();
-        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
-            if (Math.hypot(dx, dz) <= 2.4) s.set(px + dx, g, pz + dz, Blocks.SMOOTH_SANDSTONE);
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            if (Math.hypot(dx, dz) <= 4.4) s.set(px + dx, g, pz + dz, Blocks.SMOOTH_SANDSTONE);
         }
         Halls.weaponShrine(site, s, px, f, pz, p.faces(), Blocks.WAXED_CUT_COPPER);
-        s.sign(px - 2, f, pz + 2, Direction.WEST, "killclaude.sign.shrine", 3);
+        s.sign(px - 1, f, pz + 4, Direction.WEST, "killclaude.sign.shrine", 3);
     }
 
     /** Free big chest once the first wool is in, on flat sand at (20, 44, 86). */
@@ -260,6 +260,7 @@ final class CachePlaces {
                 s.set(spot.x + dx, y, spot.z + dz, Blocks.SMOOTH_SANDSTONE);
                 s.clear(spot.x + dx, y + 1, spot.z + dz, spot.x + dx, y + 3, spot.z + dz);
             }
+            Halls.chestFront(s, spot.x, y + 1, spot.z, spot.facing);
             site.lootChest(spot.id, spot.x, y + 1, spot.z, spot.facing, spot.reach);
         }
         String[] lostIds = {"south_west", "south_east", "north_west", "north_east", "west_rim"};

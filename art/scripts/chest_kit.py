@@ -152,10 +152,13 @@ class Look:
 def ring(x0,y,z0,w,k,d,c,t=2,rivets=0):
     """Four bars round a rectangle."""
     return [bar((x0,y,z0),(w,k,t),c,rivets),bar((x0,y,z0+d-t),(w,k,t),c,rivets),bar((x0,y,z0+t),(t,k,d-2*t),c,rivets),bar((x0+w-t,y,z0+t),(t,k,d-2*t),c,rivets)]
+def lining(c):
+    """A hair inside the bars round it, or the two flicker."""
+    c.grow=-.05; return c
 def trunk(o,sz,L,caps=True):
     """The lower half: open at the top, hollow, boards one pixel deep between the bars."""
     (x,y,z),(w,k,d)=o,sz; p=L.post; inn=all_(L.inside,(*SIDES,'down')); m=NAME[id(L.wood)]
-    out=[Cube((x+1,y,z+1),(w-2,k-1,d-2),m,all_(L.panel),[*SIDES]),Cube((x+2,y+1,z+2),(w-4,k-3,d-4),m,inn,[*SIDES,'down'])]
+    out=[Cube((x+1,y,z+1),(w-2,k-1,d-2),m,all_(L.panel),[*SIDES]),lining(Cube((x+2,y+1,z+2),(w-4,k-3,d-4),m,inn,[*SIDES,'down']))]
     out+=ring(x,y+k-2,z,w,2,d,L.frame)+ring(x,y,z,w,2,d,L.frame)
     out+=[bar((a,y+2,b),(p,k-4,p),L.frame) for a in(x,x+w-p) for b in(z,z+d-p)]
     out+=[bar((s,y+2,z),(L.strap,k-4,1),L.trim,4) for s in L.straps]+[bar((s,y+2,z+d-1),(L.strap,k-4,1),L.trim,4) for s in L.straps]
@@ -168,8 +171,8 @@ def handles(x,y,z,w,c):
     return [q for a in(x,x+w-1) for q in(bar((a,y,z-3),(1,1,6),c),bar((a,y+1,z-3),(1,1,1),c),bar((a,y+1,z+2),(1,1,1),c))]
 def barrel(o,sz,L,tiers):
     """The lid: a bar all round, then steps that get narrower. tiers: (height, how far in from front and back) for the metal; the boards lie one pixel deeper."""
-    (x,y,z),(w,k,d)=o,sz; p=L.post; m=NAME[id(L.wood)]; inner=tiers[0][0]   # not into the second step
-    out=ring(x,y,z,w,2,d,L.frame)+[Cube((x+2,y+.05,z+2),(w-4,inner,d-4),m,all_(L.inside,(*SIDES,'up')),[*SIDES,'up'])]
+    (x,y,z),(w,k,d)=o,sz; p=L.post; m=NAME[id(L.wood)]
+    out=ring(x,y,z,w,2,d,L.frame)+[lining(Cube((x+2,y,z+2),(w-4,2,d-4),m,all_(L.inside,(*SIDES,'up')),[*SIDES,'up']))]
     at=y+2
     for i,(t,n) in enumerate(tiers):
         up=1 if i else 0

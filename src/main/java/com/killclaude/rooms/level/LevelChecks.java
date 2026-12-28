@@ -5,16 +5,21 @@ import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.ChestModule;
 import com.killclaude.rooms.lift.LiftChecks;
+import com.killclaude.rooms.shrine.ShrineKind;
+import com.killclaude.rooms.shrine.ShrineModule;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
@@ -37,18 +42,23 @@ public final class LevelChecks {
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
         for (Site.ChestSpot c : site.chestSpots) {
             loot(out, site, reach, "chest spot " + c.id(), c.pos());
-            room(out, site, "chest spot " + c.id(), c);
+            room(out, site, "chest spot " + c.id(), c, 2);
         }
         for (Site.Secret c : site.secrets) {
             stands(out, site, "secret " + c.id(), c.pos());
-            room(out, site, "secret " + c.id(), c.spot());
+            room(out, site, "secret " + c.id(), c.spot(), 1);
         }
         for (Site.Lid lid : site.lids) {
             for (BlockPos p : lid.cells()) if (!site.volume.isFull(p.getX(), p.getY(), p.getZ())) out.add("lid " + lid.id() + " has a hole at " + p.toShortString());
             if (lid.cells().stream().noneMatch(p -> site.volume.isOpen(p.getX(), p.getY() - 1, p.getZ()))) out.add("lid " + lid.id() + " has nothing under it");
             for (BlockPos p : lid.cells()) if (!site.volume.isOpen(p.getX(), p.getY() + 1, p.getZ())) out.add("lid " + lid.id() + " is buried at " + p.toShortString());
         }
-        for (Site.Shrine c : site.shrines) loot(out, site, reach, "shrine " + c.id(), c.pos());
+        for (Site.Shrine c : site.shrines) {
+            loot(out, site, reach, "shrine " + c.id(), c.pos());
+            List<BlockPos> cells = new ArrayList<>();
+            ShrineModule.PART.get().around(c.kind() == Site.ShrineKind.COMBAT ? ShrineKind.COMBAT : ShrineKind.MOUNTAIN, c.facing(), c.pos(), p -> true, (p, part) -> cells.add(p.subtract(c.pos())));
+            room(out, site, "shrine " + c.id(), c.pos(), c.facing(), cells, 2);
+        }
         for (Site.Supply c : site.supplies) loot(out, site, reach, "supply " + c.id(), c.pos());
         for (Site.Goods c : site.goods) loot(out, site, reach, "goods " + c.id(), c.pos());
         for (Site.Shrine c : site.shrines) c.spawns().forEach(s -> spawn(out, site, reach, "shrine " + c.id(), s));
@@ -193,15 +203,31 @@ public final class LevelChecks {
     }
 
     /** The largest kind has to fit, whichever the seed puts there. */
-    private static void room(List<String> out, Site site, String what, Site.ChestSpot spot) {
+    private static void room(List<String> out, Site site, String what, Site.ChestSpot spot, int deep) {
         for (ChestKind kind : List.of(ChestKind.LARGE, ChestKind.GOLDEN)) {
-            for (BlockPos by : ChestModule.PART.get().around(kind, spot.facing()).keySet()) {
-                BlockPos p = spot.pos().offset(by);
-                if (site.volume.isAir(p.getX(), p.getY(), p.getZ())) continue;
-                out.add(what + " at " + spot.pos().toShortString() + " facing " + spot.facing() + " has no room for a big one, " + site.authored(p).getBlock() + " " + by.toShortString());
-                return;
-            }
+            if (!room(out, site, what, spot.pos(), spot.facing(), ChestModule.PART.get().around(kind, spot.facing()).keySet(), deep)) return;
         }
+    }
+
+    /** Whether nothing is where these cells go, and there is a place in front to stand in and for what comes out: three wide, and behind that a way to step back. */
+    private static boolean room(List<String> out, Site site, String what, BlockPos pos, Direction facing, Collection<BlockPos> cells, int deep) {
+        int front = 0;
+        for (BlockPos by : cells) {
+            front = Math.max(front, by.getX() * facing.getStepX() + by.getZ() * facing.getStepZ());
+            BlockPos p = pos.offset(by);
+            if (site.volume.isAir(p.getX(), p.getY(), p.getZ())) continue;
+            out.add(what + " at " + pos.toShortString() + " facing " + facing + " has no room for a big one, " + site.authored(p).getBlock() + " " + by.toShortString());
+            return false;
+        }
+        for (int far = front + 1; far <= front + deep; far++) for (int side = -1; side <= 1; side++) for (int up = 0; up <= 1; up++) {
+            if (far > front + 1 && side != 0) continue;
+            BlockPos p = pos.relative(facing, far).relative(facing.getClockWise(), side).above(up);
+            // Snow, a slab, a lantern: you walk over it.
+            if (site.volume.isOpen(p.getX(), p.getY(), p.getZ()) || site.volume.at(p.getX(), p.getY(), p.getZ()).is(Blocks.LADDER) || up == 0 && site.volume.at(p.getX(), p.getY(), p.getZ()).getCollisionShape(EmptyBlockGetter.INSTANCE, p).max(Direction.Axis.Y) < 0.6) continue;
+            out.add(what + " at " + pos.toShortString() + " facing " + facing + " has " + site.authored(p).getBlock() + " in front of it, " + p.subtract(pos).toShortString());
+            return false;
+        }
+        return true;
     }
 
     private static boolean safe(Site site, Reachable reach, BlockPos pos) {

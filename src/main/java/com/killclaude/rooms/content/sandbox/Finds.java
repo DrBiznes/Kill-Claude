@@ -6,6 +6,7 @@ import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Beach;
+import com.killclaude.rooms.style.Halls;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +37,7 @@ public final class Finds {
     /** On open ground. Nothing grows near them. */
     private static final List<Spot> SPOTS = List.of(
             new Spot("shrine", 48, 122, Direction.WEST, Site.Reach.PLAIN),
-            new Spot("shore", 28, 130, Direction.NORTH, Site.Reach.PLAIN),
+            new Spot("shore", 28, 130, Direction.EAST, Site.Reach.PLAIN),
             new Spot("stand", -26, 118, Direction.EAST, Site.Reach.PLAIN),
             new Spot("pegs", 76, 128, Direction.WEST, Site.Reach.PLAIN),
             new Spot("west_ring", -54, 2, Direction.EAST, Site.Reach.PLAIN),
@@ -82,7 +83,11 @@ public final class Finds {
 
     static void build(Site site, Land land) {
         Sculpt s = site.sculpt;
-        for (Spot spot : SPOTS) site.lootChest(spot.id, spot.x, land.top(spot.x, spot.z) + 1, spot.z, spot.facing, spot.reach);
+        for (Spot spot : SPOTS) {
+            int feet = land.top(spot.x, spot.z) + 1;
+            Halls.chestFront(s, spot.x, feet, spot.z, spot.facing);
+            site.lootChest(spot.id, spot.x, feet, spot.z, spot.facing, spot.reach);
+        }
         // Two caves at the foot of the canyon's walls, each beside a curtain of falling sand.
         for (Den den : DENS) den(site, den.id, den.x, den.face, den.in);
 

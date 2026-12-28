@@ -1,3 +1,6 @@
 {
-  "parent": "killclaude:block/weapon_box"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "killclaude:item/reroll_shrine"
+  }
 }

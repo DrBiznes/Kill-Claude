@@ -105,7 +105,7 @@ def medical():
     for a in(-9,5):
         for b in(-7,3): c=bar((a,0,b),(4,2,4),IVORY); c.grow=.35; foot.append(c)
     return [Bone('root',None,Z),Bone('body','root',Z,foot),
-     Bone('liquid','body',(0,3.1,0),[Cube((-6,3.1,-4),(12,18,8),'liquid',all_(bubbles,SIDES))]),bub(1,-3,-1),bub(2,3,1),bub(3,1,-2),
+     Bone('liquid','body',(0,2.05,0),[Cube((-6,2.05,-4),(12,19,8),'liquid',all_(bubbles,SIDES))]),bub(1,-3,-1),bub(2,3,1),bub(3,1,-2),
      # Green, or the white heart would be lost before it.
      Bone('light','body',(0,12,4.4),[Cube((-6,4,4.4),(12,17,0),'white',{'north':fill(LIQD)},['north'])]),Bone('items','body',(0,8,0)),
      Bone('glass','root',(0,3,0),[Cube((-7,3,-5),(14,19,10),'glass',{**all_(pane,SIDES),'up':fill(CLEAR),'down':fill(CLEAR)})]),
@@ -214,7 +214,7 @@ def golden():
      Bone('star','lock',(0,y,-12),[Cube((-4.5,y-4.5,-12.1),(9,9,0),'dark',{'north':both(fill(CLEAR),star(STAR9,'white'))},['north'])]),
      note('body',(5.5,8,-10.06),'north')]
 def golden_anims():
-    a=(3,0,0); o=(104,0,0); n=range(1,10); at={i:(0,0,(i-5)*-21) for i in n}; UP=(1,1,1); NO=(1,0,1)
+    a=(3,0,0); o=(104,0,0); n=range(1,10); at={i:(0,0,(i-5)*-15.5) for i in n}; UP=(1,1,1); NO=(1,0,1)
     shutR={**{f'ray_{i}':(Z,None,OFF) for i in n},'sun':(None,Z,OFF)}; openR={**{f'ray_{i}':(at[i],None,UP) for i in n},'sun':(None,Z,ON)}
     C=lambda s:{'clasp_1':(Z,Z,s),'clasp_2':(Z,Z,s)}
     base=dict(body=(Z,Z),halo=Z)
@@ -240,7 +240,7 @@ def golden_anims():
         sun=(None,[(0,(0,-6,0)),(.5,(0,-6,0)),(.7,Z,OUT),(1,Z)],[(0,OFF),(.5,OFF),(.55,ON),(1,ON)]),
         root=(None,None,[(0,ON),(.4,(1.07,.86,1.07),S),(.45,(1.09,.84,1.09)),(.55,(.94,1.1,.94),Q),(.7,ON),(.75,(1.06,.92,1.06)),(.9,ON,S),(1,ON)])),
         **{k:v for i in n for k,v in tr(**{f'ray_{i}':unfold(i)}).items()}}),
-     'opened':r.anim(2,'loop','open','open',{**tr(halo=[(0,Z),(.5,(0,0,3),S),(1.5,(0,0,-3),S),(2,Z,S)]),**{f'ray_{i}':{'rotation':hold(at[i],0,2),'scale':wag(2,UP,(1,1.1 if i%2 else .92,1))} for i in n}}),
+     'opened':r.anim(2,'loop','open','open',{**tr(halo=[(0,Z),(.5,(0,0,2),S),(1.5,(0,0,-2),S),(2,Z,S)]),**{f'ray_{i}':{'rotation':hold(at[i],0,2),'scale':wag(2,UP,(1,1.1 if i%2 else .92,1))} for i in n}}),
      'empty':r.anim(.5,'hold','open','empty',{**tr(lid=[(0,o),(.35,(28,0,0),IN),(.5,(34,0,0),S)]),**{f'ray_{i}':{'rotation':[(0,at[i]),(.3,Z,IN),(.5,Z)],'scale':[(0,UP),(.25,(1,.2,1),IN),(.3,OFF),(.5,OFF)]} for i in n},'sun':{'position':[(0,Z),(.3,(0,-6,0),IN),(.5,Z)],'scale':[(0,ON),(.3,ON),(.35,OFF),(.5,OFF)]},**going()})},.75
 
 def supply():

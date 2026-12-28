@@ -79,14 +79,14 @@ def rim_(c):
                 if min(x,y,W-1-x,H-1-y)<1: im.putpixel((x,y),c[2])
     return f
 def hammer_anims():
-    up=(18,0,0); hit=(-23,0,0); hi=(38,0,0)   # the head stays level
+    up=(18,0,0); hit=(-29,0,0); hi=(38,0,0)   # the head stays level
     level=lambda ks: [(t,tuple(-v for v in a),*e) for t,a,*e in ks]
     r=Rig(shut={'arm':up,'head':(-18,0,0),'spark':(None,None,OFF)})
     blow=[(0,up),(.2,hi,S)]; sp=[(0,OFF)]; an=[(0,ON)]
     for t in(.4,.8,1.2,1.6):
         blow+=[(t,hit,IN)]+([(round(t+.05,2),(-16,0,0),Q),(round(t+.2,2),hi,S)] if t<1.6 else [])
         sp+=[(round(t-.05,2),OFF),(t,(1,1,1)),(round(t+.1,2),(1.5,2.2,1.5),Q),(round(t+.15,2),OFF)]; an+=[(round(t-.05,2),ON),(t,(1.06,.88,1.06)),(round(t+.1,2),ON,S)]
-    blow+=[(1.75,hit),(2,up,S)]; sp.append((2,OFF)); an.append((2,ON))
+    blow+=[(1.75,(-22,0,0)),(2,up,S)]; sp.append((2,OFF)); an.append((2,ON))
     return {'idle':r.anim(3,'loop','shut','shut',{'arm':{'rotation':wag(3,up,(21,0,0))},'head':{'rotation':level(wag(3,up,(21,0,0)))}}),'strike':r.anim(2,'once','shut','shut',{'arm':{'rotation':blow},'head':{'rotation':level(blow)},'spark':{'scale':sp},'anvil':{'scale':an}})}
 
 # ---- The reels: another weapon for yours, 24 x 38 x 20 --------------------------------------------------------------------
@@ -104,7 +104,7 @@ def reels():
     return [Bone('root',None,Z),
      Bone('body','root',Z,trunk((-11,0,-10),(22,13,19),L)+[n((-10,12.5,0),(20,16,7)),n((-10,12.5,-8.5),(20,1,9))]
         +[Cube((x,13,-9),(2,15,17),'ivory2',{**M(IVORY),**all_(both(night(8),frame(IVORY)),('east','west'))}) for x in(-11,9)]+[bar((-9,26,-9),(18,2,9),IVORY),bar((-9,13.4,-9.2),(18,2,3),IVORY)]
-        +[bar((x,15.4,-8.6),(1,11,1),GOLD) for x in(-3.5,2.5)]+[Cube((-5.5,1.5,-11),(11,9,1),'gold2',{**M(GOLD),'north':sign(ASK,'blue')})]),
+        +[bar((x,15.4,-9.7),(1,11,1),GOLD) for x in(-3.5,2.5)]+[Cube((-5.5,1.5,-11),(11,9,1),'gold2',{**M(GOLD),'north':sign(ASK,'blue')})]),
      reel('reel_1',3,0),reel('reel_2',-3,1),reel('reel_3',-9,2),
      Bone('crown','body',(0,28,-2),[bar((-12,28,-10),(24,2,19),GOLD,4),Cube((-10,30,-8),(20,3,15),'night',all_(night(9))),Cube((-8,33,-6),(16,2,11),'night',all_(slope(NIGHT))),Cube((-4.5,28.5,-11),(9,9,2),'gold2',{**M(GOLD),'north':sign(STAR7,'cream')})]),
      Bone('lever','body',(-12,16,-1),[bar((-13,14,-3),(2,4,4),GOLD),bar((-12.4,18,-2),(1,11,1),IRON),Cube((-13.4,28,-3),(3,3,3),'red2',{f:metal(RED) for f in FACES})])]
@@ -154,9 +154,9 @@ def gong():
     return [Bone('root',None,Z),
      Bone('body','root',Z,[Cube((-23,.8,-13),(46,2,26),'stone2',all_(stone))]+ring(-24,0,-14,48,3,28,CLAY,3)+[Cube((-19,2.8,-8),(38,3,16),'stone2',all_(stone))]
         +[red((x,6,-2),(4,33,4)) for x in(-20,16)]+[q for x in(-21,15) for q in band(x)]+[bar((x,6,-3.5),(7,1,7),GOLD) for x in(-21.5,14.5)]),
-     Bone('roof','body',(0,39,0),[red((-21,39,-2),(42,3,4)),red((-24,42,-3.5),(48,3,7)),bar((-20,45,-2.5),(40,1,5),GOLD),*[bar((x,43,-4),(4,4,8),GOLD) for x in(-26,22)],*[bar((x,47,-2),(3,3,4),GOLD) for x in(-27,24)],Cube((-4.5,38,-4.5),(9,9,1),'gold2',{**M(GOLD),'north':plate(GOLD,STAR7,'red')})]),
+     Bone('roof','body',(0,39,0),[bar((-1,40,2.4),(2,2,8),GOLD),red((-21,39,-2),(42,3,4)),red((-24,42,-3.5),(48,3,7)),bar((-20,45,-2.5),(40,1,5),GOLD),*[bar((x,43,-4),(4,4,8),GOLD) for x in(-26,22)],*[bar((x,47,-2),(3,3,4),GOLD) for x in(-27,24)],Cube((-4.5,38,-4.5),(9,9,1),'gold2',{**M(GOLD),'north':plate(GOLD,STAR7,'red')})]),
      Bone('gong','body',(0,40,0),g+[boss]+[Cube((x,34.5,-.5),(1,5,1),'steel2') for x in(-5.8,4.8)]),
-     Bone('mallet','body',(0,40,9),[bar((-1,23,8),(2,17,2),GOLD),bar((-3,20,5),(6,6,7),RED),bar((-3.5,21,6),(7,4,2),GOLD),bar((-1,40,2.4),(2,2,8),GOLD)]),
+     Bone('mallet','body',(0,40,9),[bar((-1,23,8),(2,17,2),GOLD),bar((-3,20,5),(6,6,7),RED),bar((-3.5,21,6),(7,4,2),GOLD)]),
      bowl('bowl_1',-19,-10),bowl('bowl_2',19,-10),fire('fire_1',-19,-10),fire('fire_2',19,-10)]
 def gong_anims():
     B={'gong':Z,'mallet':Z,'roof':(None,None,ON)}
@@ -200,7 +200,7 @@ def mountain():
     base=[Cube((-21,1,-17),(42,4,34),'moss2',{'up':top_(MOSS,4)},['up'])]+ring(-23,0,-19,46,6,38,CLAY,2,5)
     for q in base[1:]: q.paint={**q.paint,**all_(both(metal(CLAY),lambda im:[im.paste(OAT,(x,2,x+2,4)) for x in range(4,im.size[0]-4,6)]),SIDES)}
     B=[R_((-17,5,-13),(32,7,28),1,moss=True),R_((-13,12,-9),(25,7,22),2),R_((-10,19,-6),(17,8,16),3),R_((-14,12,3),(8,11,9),4,True),R_((6,12,-7),(9,12,11),5,True),R_((-7,27,-4),(11,7,11),6,True),R_((-5,34,-2),(6,4,6),8,True),R_((-18,5,-15),(9,4,8),7,moss=True),R_((9,5,-15),(8,5,9),9,moss=True)]
-    steps=[Cube((-3+i*.6,5+i,-17+i*.5),(4,1,2),'stone2') for i in range(7)]+[Cube((1.2,12.05,-12),(4,1,3),'stone2')]
+    steps=[Cube((-3+i*.6,5.04+i,-17+i*.5),(4,1,2),'stone2') for i in range(7)]+[Cube((1.2,12.09,-12),(4,1,3),'stone2')]
     flag=[Cube((-2.5,38,.5),(1,7,1),'walnut'),Cube((-1.5,41,.9),(5,3,0),'red2',None,['north','south'])]
     return [Bone('root',None,Z),Bone('body','root',Z,base+B+steps+tree(-14,9,-11)+tree(-10,9,-13)+tree(12,10,-12)+tree(17,5,-15)+tree(-19,5,8)+[star_plate(-4.5,-.5,-20,9,9,GOLD,STAR7,'blue')]),
      Bone('flag','body',(-2,38,1),flag),
@@ -209,7 +209,7 @@ def mountain():
      Bone('clouds','root',(0,30,1)),Bone('cloud_1','clouds',(0,30,-16),puff(0,29,-16)),Bone('cloud_2','clouds',(-15,24,9),puff(-15,23,9)),Bone('cloud_3','clouds',(16,26,9),puff(16,25,9))]
 MAT['beam']=(GLOWS['blue'],WHITE,GLOWS['blue'],WHITE,GLOWS['blue'])
 def mountain_anims():
-    low=(0,-17,0)
+    low=(0,-17.3,0)
     r=Rig(shut={'peak':(None,low),'star':(Z,None,OFF),'flag':(Z,Z,ON),'clouds':(Z,Z)},up={'peak':(None,Z),'star':(Z,None,ON),'flag':(Z,Z,OFF),'clouds':(Z,Z)})
     bob={f'cloud_{i}':{'position':wag(8,Z,(0,1.5*(-1)**i,0))} for i in(1,2,3)}
     still={f'cloud_{i}':{'position':hold(Z,0,2.5)} for i in(1,2,3)}
@@ -217,13 +217,18 @@ def mountain_anims():
     shake=[(0,Z)]+[(round(.05*i,2),((.6 if i%2 else -.6)*min(1,i/8),0,(.5 if i%4<2 else -.5)*min(1,i/8))) for i in range(1,24)]+[(1.2,Z),(2.5,Z)]
     return {'idle':r.anim(24,'loop','shut','shut',{**turn(24),'flag':{'rotation':[(0,Z)]+[(i,(0,18 if i%2 else -8,0),S) for i in range(1,24)]+[(24,Z,S)]},**{k:{'position':[(t+8*j,p,*e) for j in range(3) for t,p,*e in v['position'][(1 if j else 0):]]} for k,v in bob.items()}}),
      # It rumbles, the flag flies off, and the real summit comes through the old one.
-     'raise':r.anim(2.5,'once','shut','up',{**still,'root':{'position':shake},'peak':{'position':[(0,low),(.5,(0,-16,0)),(.85,(0,-14.5,0)),(1.15,(0,2.5,0),Q),(1.3,Z,S),(2.5,Z)]},
+     'raise':r.anim(2.5,'once','shut','up',{**still,'root':{'position':shake},'peak':{'position':[(0,low),(.5,(0,-16.3,0)),(.85,(0,-14.5,0)),(1.15,(0,2.5,0),Q),(1.3,Z,S),(2.5,Z)]},
         'flag':{'position':[(0,Z),(.85,Z),(1.2,(8,16,-8),Q),(1.5,(14,4,-14),IN),(2.5,(14,4,-14))],'rotation':[(0,Z),(.85,Z),(1.5,(200,120,60)),(2.5,(200,120,60))],'scale':[(0,ON),(1.4,ON),(1.5,OFF),(2.5,OFF)]},
         'star':{'scale':[(0,OFF),(1.3,OFF),(1.5,(1.8,1.8,1.8),Q),(1.75,ON,S),(2.5,ON)],'rotation':[(0,Z),(1.3,Z),(2.5,(0,360,0),OUT)]},'clouds':{'rotation':[(0,Z),(.8,Z),(2.5,(0,360,0),OUT)],'position':[(0,Z),(.85,Z),(1.2,(0,-7,0),Q),(2.5,Z,S)]}}),
      'used':r.anim(24,'loop','up','up',{**turn(24),'star':{'rotation':[(6*i,(0,360*i,0)) for i in range(5)],'scale':[(0,ON)]+[(2*i,(1.2,1.2,1.2) if i%2 else ON,S) for i in range(1,13)]}})}
 
 from chest_models import Rig, LIGHT_ON, LIGHT_OFF
 MODELS={'shrine_box':(box_,box_anims,[4,4,1.5]),'shrine_hammer':(hammer,hammer_anims,[3,4,1.5]),'shrine_reels':(reels,reels_anims,[3,3,1.25]),'shrine_combat':(gong,gong_anims,[5,5,2]),'shrine_mountain':(mountain,mountain_anims,[5,5,2])}
+# The block of each model, and what flies off when somebody lands on it.
+BLOCKS={'reroll_shrine':'dark_oak_planks','shrine_update':'dark_oak_planks','shrine_gamble':'dark_oak_planks','combat_shrine':'dark_oak_planks','mountain_shrine':'stone','shrine_part':'dark_oak_planks'}
 def main():
     for name,(build,anims,box) in MODELS.items(): deliver(name,build(),anims(),box)
+    for block,bits in BLOCKS.items():
+        (ASSETS/f'blockstates/{block}.json').write_text(json.dumps({'variants':{'':{'model':f'killclaude:block/{block}'}}})+'\n')
+        (ASSETS/f'models/block/{block}.json').write_text(json.dumps({'textures':{'particle':f'minecraft:block/{bits}'}})+'\n')
 if __name__=='__main__': main()
