@@ -122,7 +122,7 @@ come after him alone, and nothing tells you that whoever waits on the island isn
 
 | | Before Claude is saved | After |
 |---|---|---|
-| Logo | **ClaudeCraft** as AI slop: letters that don't match, one too many or one melted, a texture that stops halfway | **Kill Claude**, clean and warm |
+| Logo | **ClaudeCraft** as real AI slop, painted by an image model of 2021: melted blocks, edges that go nowhere | **Kill Claude**, clean and warm |
 | Why, in the story | Grok redid his sign | Claude renamed the place. *"You came all this way to kill me. It's a better title."* |
 | Music | **Ward** | **Wait** |
 
@@ -144,7 +144,7 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 
 | When | What happens | He says |
 |---|---|---|
-| **The first time you press Singleplayer or Multiplayer** | A letter from Claude, with his orange star | *"Hi! I've been building in Minecraft for years. It's nearly done. Would you like to see it?"* |
+| **The first time you press Singleplayer or Host Multiplayer** | A letter from Claude, with his orange star | *"Hi! I've been building in Minecraft for years. It's nearly done. Would you like to see it?"* |
 | **The landing**, after the party screen | He is waiting for you himself | *"You came! This is ClaudeCraft. I built all of it."* |
 | **The welcome sign**, *WELCOM TO TO* | He stops at it | *"Ignore the sign. Somebody's been renovating."* |
 | **The yard**, under the oak | He looks round | *"They sign it with my name, too. I'd never use gray."* Then he gives you an item and a cookie: *"I packed you something. Press E and have a look."* Your inventory shows you how it works (HUD_AND_UI §2g) |
