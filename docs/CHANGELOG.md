@@ -42,6 +42,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - **(fix)** When a fight keeps a way out shut, the game says so and how many enemies are left, and marks them. The wave display stays while a fight you left is still open.
 - **(fix)** Food costs more. Everything earned and sold grows by the same rule from layer to layer, and every branch pays the same.
 - **(fix)** Placing a wool has a victory piece of its own, and no calm song plays over it.
+- **(fix)** Buttons, levers, bells and the yacht's winch work with a blade or a spell in hand.
 - **(fix)** The view over the shoulder (V) aims right at things that move, and no longer passes through them.
 - **(fix)** Enemy shots, lines and beams, parcels and the pet's rocket stop where they hit a crate or anything else that moves.
 - The playground has a slide with a loose sled, a page of ropes, Minecraft's inventory on E with tabs for our things, and the menu on Q.
