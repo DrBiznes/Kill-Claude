@@ -57,11 +57,11 @@ public final class Economy {
         return price(prices[tier == null ? 0 : tier.ordinal()], layer);
     }
 
-    // The canteen: food is a small tax and never the reason to skip a chest.
-    public static final int BREAD_PRICE = 3, STEAK_PRICE = 6, PATCH_PRICE = 8;
+    // The canteen: a helping costs what a small chest does, so you choose between the two.
+    public static final int BREAD_PRICE = 15, STEAK_PRICE = 20, PATCH_PRICE = 15;
 
     public static int mealPrice(Meal meal, int layer) {
-        return pay(meal.price, layer);
+        return price(meal.price, layer);
     }
 
     // The weapon shrine: the first gamble on a layer, what each further one adds, and an update for each version it brings.

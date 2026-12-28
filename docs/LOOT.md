@@ -57,13 +57,14 @@ buy as often as they like.
 
 | Meal | Price on layer 1 |
 |---|---|
-| Bread x4 | 3 |
-| Steak x3 | 6 |
-| Patch: one charge for your Hotfix | 8 |
+| Bread x4 | 15 |
+| Steak x3 | 20 |
+| Patch: one charge for your Hotfix | 15 |
 
 It won't sell you a Patch you can't use.
 
-A branch pays about 190, so food should never cost you a chest. **A new layer** calls `rooms/style/Canteen.build` with
+**A helping costs what a small chest does, so you choose between them** (james, 2026-12-28: "food shops should cost more i dont really have to think about the tradeoff after doing one branch"). The prices are Claude's call.
+Bread cost 3 before: in james's own runs one branch paid about 200, and 16 Tokens bought bread for the rest of the run. A branch uses up about one helping. **A new layer** calls `rooms/style/Canteen.build` with
 its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 
 ## Shrines
