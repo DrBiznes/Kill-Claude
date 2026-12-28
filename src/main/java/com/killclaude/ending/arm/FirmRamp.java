@@ -19,6 +19,9 @@ import net.minecraft.world.phys.Vec3;
  * @param top  the high end
  */
 public record FirmRamp(Vec3 foot, Vec3 top, double width) {
+    /** So far past its ends a block may have its middle: half a block's diagonal, so that no corner is left open. */
+    private static final double END = 0.75;
+
     /** What lies where. Only the heights: whoever lays it leaves out what is in the way. */
     public Map<BlockPos, BlockState> blocks() {
         Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
@@ -26,7 +29,7 @@ public record FirmRamp(Vec3 foot, Vec3 top, double width) {
         for (int x = Mth.floor(box.minX); x <= Mth.floor(box.maxX); x++) {
             for (int z = Mth.floor(box.minZ); z <= Mth.floor(box.maxZ); z++) {
                 Vec3 at = new Vec3(x + 0.5, 0, z + 0.5);
-                if (!covers(at, 0.25)) continue;
+                if (!covers(at, 0.25, END)) continue;
                 // Whole eighths, rounded down: two neighbours are then never further apart than the slope itself.
                 int eighths = Math.max(Mth.floor(height(at) * 8 + 1.0E-6), Mth.floor(foot.y * 8) + 1);
                 int y = Math.floorDiv(eighths - 1, 8);
@@ -67,8 +70,12 @@ public record FirmRamp(Vec3 foot, Vec3 top, double width) {
 
     /** Whether it is under, or over, a place on the floor. */
     public boolean covers(Vec3 at, double more) {
+        return covers(at, more, more);
+    }
+
+    private boolean covers(Vec3 at, double more, double ends) {
         double along = along(at);
-        return along >= -more && along <= flat().length() + more && Math.abs(aside(at)) <= width / 2 + more;
+        return along >= -ends && along <= flat().length() + ends && Math.abs(aside(at)) <= width / 2 + more;
     }
 
     public double height(Vec3 at) {
