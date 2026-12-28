@@ -2,6 +2,7 @@ package com.killclaude.enemy;
 
 import com.killclaude.KcIds;
 import com.killclaude.combat.ProjectileColor;
+import com.killclaude.physics.SableBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -170,7 +171,7 @@ public class CursorEntity extends KcEnemyEntity {
         Vec3 from = new Vec3(getX(), floor + SHOT_HEIGHT, getZ());
         BlockHitResult wall = level().clip(new ClipContext(from, from.add(dir.scale(LINE_LENGTH)),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        float length = wall.getType() == HitResult.Type.MISS ? (float) LINE_LENGTH : (float) wall.getLocation().distanceTo(from);
+        float length = wall.getType() == HitResult.Type.MISS ? (float) LINE_LENGTH : (float) SableBridge.toWorld(level(), wall.getLocation()).distanceTo(from);
 
         lockTelegraph(yaw, Math.max(1f, length), floor);
         faceYaw(yaw);
