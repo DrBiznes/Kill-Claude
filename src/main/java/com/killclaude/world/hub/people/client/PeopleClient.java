@@ -20,6 +20,7 @@ public final class PeopleClient {
     private static final class Renderer extends HubClient.Talker<ResidentEntity> {
         Renderer(EntityRendererProvider.Context ctx) {
             super(ctx);
+            addLayer(new Beard(this));
         }
 
         @Override

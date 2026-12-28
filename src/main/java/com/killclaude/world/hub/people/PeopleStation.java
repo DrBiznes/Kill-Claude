@@ -22,6 +22,8 @@ public final class PeopleStation extends BasicStation {
                 StationButton.action("post_before", "Post office", "before", player -> People.visit(player, "post_office", false)),
                 StationButton.action("post_after", "Post office", "made-up address", player -> People.visit(player, "post_office", true)),
                 StationButton.action("house_before", "Claude's house", "before", player -> People.visit(player, "house", false)),
-                StationButton.action("house_after", "Claude's house", "after", player -> People.visit(player, "house", true)));
+                StationButton.action("house_after", "Claude's house", "after", player -> People.visit(player, "house", true)),
+                StationButton.action("oak_before", "Old Man Mythos", "before", player -> People.visit(player, "oak", false)),
+                StationButton.action("oak_after", "Old Man Mythos", "after", player -> People.visit(player, "oak", true)));
     }
 }
