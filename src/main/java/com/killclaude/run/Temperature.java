@@ -12,7 +12,7 @@ import net.minecraft.world.level.saveddata.SavedData;
  * How hard a run is, picked before it starts: Claude's temperature (docs/LOOT.md, "Difficulty"). As in Risk of Rain 2 a level sets
  * how fast a run gets harder, and here also how hard enemies hit.
  *
- * <p>The choice for the next run belongs to the world ({@link #next}), so the party screen, the hub and the playground all set the
+ * <p>The choice for the next run belongs to the world ({@link #next}), so the start screen at the gate, the workshop's dial and the playground all set the
  * same one. A run keeps the one it began with.
  */
 public enum Temperature {

@@ -58,6 +58,8 @@ final class LandWalk {
     private static final int IDLE_PACE = 3, RUN_PACE = 10;
 
     private static final Map<UUID, Boolean> WAITING = new HashMap<>();
+    /** Of those, who wants to stand at the gate and not on the landing. */
+    private static final java.util.Set<UUID> GATE = new java.util.HashSet<>();
     /** What is being written into the world, or null for a version that stands. */
     private static final Map<Boolean, SiteStamper> WORK = new HashMap<>();
 
@@ -82,12 +84,20 @@ final class LandWalk {
         });
         bus.addListener((ServerStoppedEvent event) -> {
             WAITING.clear();
+            GATE.clear();
             WORK.clear();
             next = null;
         });
     }
 
+    /** To Claude at the gate, as soon as the first version stands. */
+    static void enterAtGate(ServerPlayer player) {
+        enter(player, false);
+        GATE.add(player.getUUID());
+    }
+
     static void enter(ServerPlayer player, boolean after) {
+        GATE.remove(player.getUUID());
         Levels.get(id(after));
         WAITING.put(player.getUUID(), after);
         player.displayClientMessage(Component.translatable("killclaude.hub.land.wait"), true);
@@ -166,7 +176,9 @@ final class LandWalk {
             if (level == null || !plan.isDone()) continue;
             if (!work(level, after, stamper -> stamper.work(SLICE))) continue;
             for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-                if (WAITING.remove(player.getUUID(), after)) Hub.visit(player, after);
+                if (!WAITING.remove(player.getUUID(), after)) continue;
+                if (GATE.remove(player.getUUID())) Hub.toGate(player);
+                else Hub.visit(player, after);
             }
             WAITING.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         }

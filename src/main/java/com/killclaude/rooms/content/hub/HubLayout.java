@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
  * @param after    level id of the version after it
  * @param origin   where (0, 0, 0) stands in the world, the same in both versions
  * @param teachers where each class is taught, in the order of {@code StartingSet}
- * @param gate     stand in here once the gate is open and you go
+ * @param gate     the opening that the light of the next run fills
  * @param wide     the opening's width, for the light in it
  * @param back     the playground's button home
  * @param row      the middle of the row a party waits in

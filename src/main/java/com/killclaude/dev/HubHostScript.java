@@ -6,6 +6,8 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.KillClaude;
 import com.killclaude.ai.Directors;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.net.GateActionPayload;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.rooms.content.hub.HubHost;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -67,9 +69,11 @@ final class HubHostScript {
             stand(player, gate().add(0, 0, 3));
         });
         then(20, HubHostScript::lookAtHim);
-        // The offer, "are you sure" and the gate, and before the first run he may offer his study.
-        for (int i = 0; i < 4; i++) then(30, HubHostScript::click);
+        // Before the first run he may offer his study. After that a click opens the start screen, whose buttons send these.
+        for (int i = 0; i < 2; i++) then(30, HubHostScript::click);
+        then(20, player -> KcNetwork.onGateAction.accept(new GateActionPayload(GateActionPayload.Action.START), player));
         then(40, player -> check(Hub.gateIsOpen(player.server), "asking him opens the gate"));
+        then(20, player -> KcNetwork.onGateAction.accept(new GateActionPayload(GateActionPayload.Action.CALL_OFF), player));
         // The way from the landing to the gate, in two stretches.
         then(1, player -> {
             stand(player, new Vec3(0.5, 115, 80.5));

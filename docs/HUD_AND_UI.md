@@ -171,19 +171,24 @@ Point at an item, and the part of a stat it gives turns clay. The recipe book an
 ## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 
 Drawn over the live view of the party in the hub, so all of it is dark panels at the edges and under feet, never over a body.
-The temperatures (LOOT, "Difficulty") stand in a column in the top left corner, across from the invite address: under the players there is only room for the cards and the starting items.
-- **Card** under each player: face, name, starting items. A full star when ready, the thinking star while they choose. Yours has an ivory edge.
+- **Card** under each player: face, name, the name of their kit and its weapon. The star is the host. Yours has an ivory edge.
 - **Classes:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
   means "you can't press this", and it isn't solid clay, because that is the mouse.
 - **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
-  You can switch as often as you like until you are ready. The mouse stays where it is.
-- **Ready up / Start** is the one main action, so it is the tallest button, right of that panel.
+  You can switch as often as you like. The mouse stays where it is.
+- **Play** is the one main action, so it is the tallest button, right of that panel.
 - **Address:** top right, with Copy under it. The star thinks while the address is on its way.
 
 ## 2i. What an item in a chest does (`client/hud/ItemLine`)
 
 Look at an item over an open chest, and a box where the short messages stand has its name in its tier's colour, its short line (COMBAT §3b) and what the buttons do. A short message pushes it up.
 The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for the whole card beside the crosshair. If many hearts push the box up to the crosshair, it leaves the buttons out.
+
+## 2j. Starting a run (`world/hub/gate/client`, [HUB.md](HUB.md) §8a)
+
+- **The start screen** is one panel over the live view, nearly opaque because Claude and his name stand right behind it. From the top: Claude's face with his line, four seats with everybody's kit, your kit, then the difficulty, the Subagent and the modifiers in one row. Two buttons at the bottom, the one that goes on always right.
+- **The panel at the top:** what the gate is doing, a bar, and a face with a star for each player, full when ready. Under it is a chip with the key to press. It gets an ivory edge once only you are missing.
+- **The light over the screen** is made of squares, 34 to the screen's height, in the colours of the gate. Titles are drawn over it, so the world's name can be read while it opens. The map goes once the light has reached its corner.
 
 ## 3. Minimap (2026-12-27)
 

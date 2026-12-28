@@ -49,7 +49,7 @@ public final class Home {
      * Where a login leads. Solo is the lobby without the invitation: the same place to pick your starting items, closed to others.
      * Continue is for the host alone: it opens the run that was left.
      */
-    public enum Door { HUB, SOLO, LOBBY, CONTINUE }
+    public enum Door { HUB, SOLO, LOBBY, CONTINUE, LATE }
 
     /** Puts a player in their place behind a door, building it first if needed. Server thread. */
     @FunctionalInterface
@@ -124,7 +124,8 @@ public final class Home {
     private static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || ignores(player.server)) return;
         if (isHome(player.server)) {
-            send(player, door);
+            // The door is open once whoever hosts has gone on into the hub. Who comes after that may still pick what they play.
+            send(player, door == Door.HUB ? Door.LATE : door);
         } else if (!FMLEnvironment.production) {
             KillClaude.LOGGER.warn("This world was not made by Kill Claude; a released build would turn players away");
         }

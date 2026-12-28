@@ -2,6 +2,7 @@ package com.killclaude.world.hub;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.HubGate;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.rooms.level.Levels;
@@ -9,28 +10,26 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.layout.Layers;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.Says;
-import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
-import com.killclaude.watch.Watchers;
+import com.killclaude.world.hub.host.HubClaude;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
+import com.killclaude.world.hub.gate.GateCall;
 import com.killclaude.world.hub.study.Study;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
@@ -46,13 +45,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -89,21 +84,10 @@ public final class Hub {
     /** Claude himself, who is a {@code host/HostEntity}. Everybody else who lives here is a {@code people/Resident}. */
     public static final String HOST = "host";
 
-    /** Asking takes three clicks within this long of each other: the offer, "are you sure", and the gate. */
-    private static final int PATIENCE = 20 * 30;
-    private static final int GATE_OPEN = 20 * 120;
-
-    /** Looks like a sheet with a world on it. Real paper would unlock recipes, with a toast. */
-    private static final Item CARD = Items.GLOBE_BANNER_PATTERN;
-
-    private record Asked(int step, int at) {}
-
-    private static final Map<UUID, Asked> ASKED = new HashMap<>();
     /** Looking at one version on purpose, from the playground: whether it is the one after the first win. */
     private static final Map<UUID, Boolean> VISITING = new HashMap<>();
     /** The playground's "first win": moved to the good hub at this tick. */
     private static final Map<UUID, Integer> WINNING = new HashMap<>();
-    private static int gateUntil;
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
@@ -121,6 +105,7 @@ public final class Hub {
         HubShows.init(modBus);
         TrainingGround.init(bus);
         Study.init(bus);
+        GateCall.init(bus);
         OddPlaces.init(bus);
         bus.addListener(Hub::onDeath);
         bus.addListener(Hub::onUseBlock);
@@ -130,15 +115,12 @@ public final class Hub {
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> forget(event.getEntity().getUUID()));
         bus.addListener((ServerStoppedEvent event) -> {
-            ASKED.clear();
             VISITING.clear();
             WINNING.clear();
-            gateUntil = 0;
         });
     }
 
     private static void forget(UUID id) {
-        ASKED.remove(id);
         VISITING.remove(id);
         WINNING.remove(id);
     }
@@ -225,9 +207,7 @@ public final class Hub {
             if (level.players().isEmpty() || !LandWalk.stands(after)) continue;
             if (now % 20 == 0) people(level, HubLayout.LAND, after);
             if (now % 20 == 0) TrainingGround.stock(level);
-            if (now % 2 == 0) gate(level, HubLayout.LAND, now);
         }
-        if (now % 5 == 0 && gateOpen(server) && !RunManager.busy()) depart(server);
     }
 
     private static void tick(ServerPlayer player, boolean after, int now) {
@@ -319,7 +299,7 @@ public final class Hub {
             teach(player, claude, set);
             return;
         }
-        if (role.equals(HOST)) ask(player, claude, "killclaude.hub." + (isAfter(player.level()) ? "after." : "before.") + role + ".");
+        if (role.equals(HOST)) ask(player, claude);
     }
 
     private static void speak(ServerPlayer player, ClaudeEntity claude, Component line) {
@@ -340,161 +320,38 @@ public final class Hub {
         ((ServerLevel) player.level()).sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1, player.getZ(), 12, 0.4, 0.6, 0.4, 0);
     }
 
-    /** "Would you like to play a game?" "Are you sure?" */
-    private static void ask(ServerPlayer player, ClaudeEntity claude, String base) {
-        int now = player.server.getTickCount();
-        if (RunManager.busy()) {
+    /** His start screen ({@link GateCall}). */
+    private static void ask(ServerPlayer player, ClaudeEntity claude) {
+        if (RunManager.busy() && !GateCall.on()) {
             speak(player, claude, Component.translatable("killclaude.hub.busy"));
             return;
         }
-        Asked last = ASKED.get(player.getUUID());
-        int step = last == null || now - last.at() > PATIENCE ? 0 : last.step() + 1;
-        RunManager.Left left = RunManager.left(player.server);
-        if (left != null) {
-            if (goOnOrThrowAway(player, claude, left, step, now)) return;
-            step = 0;
-        }
-        if (gateOpen(player.server)) {
-            speak(player, claude, Component.translatable("killclaude.hub.gate.open"));
-            return;
-        }
-        if (step == 0 && Study.offer(player)) {
+        if (!GateCall.on() && RunManager.left(player.server) == null && Study.offer(player)) {
             speak(player, claude, Component.translatable("killclaude.study.offer.said"));
             return;
         }
-        if (step < 2) {
-            ASKED.put(player.getUUID(), new Asked(step, now));
-            speak(player, claude, Component.translatable(base + (step + 1)));
-            if (step == 0 && ownsTheGame(player)) askHowHard(player);
-            if (step == 0 && !Loadouts.hasChosen(player)) speak(player, claude, Component.translatable("killclaude.hub.no_class", Loadouts.get(player).displayName()));
-            return;
-        }
-        ASKED.remove(player.getUUID());
-        gateUntil = now + GATE_OPEN;
-        claude.swing(InteractionHand.MAIN_HAND, true);
-        giveCard(player);
-        for (ServerPlayer p : guests(player.server)) {
-            speak(p, claude, Component.translatable(base + "3"));
-            p.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8f, 1);
-        }
+        GateCall.show(player);
     }
 
-    /**
-     * A run was left: the gate opens onto it at once, and asking on throws it away.
-     *
-     * @return false when it is gone and a new one can be talked about
-     */
-    private static boolean goOnOrThrowAway(ServerPlayer player, ClaudeEntity claude, RunManager.Left left, int step, int now) {
-        MinecraftServer server = player.server;
-        if (step == 0) {
-            ASKED.put(player.getUUID(), new Asked(step, now));
-            Component what = Component.translatable("killclaude.hub.left", left.world().title(),
-                    Component.translatable("killclaude.hub.left.wools." + Math.min(left.wools(), 3)), left.minutes());
-            boolean open = gateOpen(server);
-            gateUntil = now + GATE_OPEN;
-            claude.swing(InteractionHand.MAIN_HAND, true);
-            for (ServerPlayer p : open ? List.of(player) : guests(server)) {
-                speak(p, claude, what);
-                if (!open) p.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8f, 1);
-            }
-            return true;
-        }
-        if (!ownsTheGame(player)) {
-            speak(player, claude, Component.translatable("killclaude.hub.left.host"));
-            return true;
-        }
-        if (step == 1) {
-            ASKED.put(player.getUUID(), new Asked(step, now));
-            speak(player, claude, Component.translatable("killclaude.hub.left.sure"));
-            return true;
-        }
-        RunManager.forget(server);
-        gateUntil = 0;
-        for (ServerPlayer p : guests(server)) speak(p, claude, Component.translatable("killclaude.hub.left.gone"));
-        return false;
+    /** One of the lines he has for each version of the hub. */
+    public static String line(Level level, String which) {
+        return "killclaude.hub." + (isAfter(level) ? "after." : "before.") + HOST + "." + which;
     }
 
-    private static boolean ownsTheGame(ServerPlayer player) {
-        return player.server.isDedicatedServer() || player.server.isSingleplayerOwner(player.getGameProfile());
+    /** Claude, to people wherever they are. Who stands near him also sees it over his head. */
+    public static void hostSays(List<ServerPlayer> players, Component line) {
+        Component name = Component.translatable("killclaude.hub.name." + HOST);
+        for (ServerPlayer p : players) p.sendSystemMessage(Component.translatable("killclaude.hub.says", name, line));
+        players.stream().map(p -> HubClaude.near(p, 40)).filter(Objects::nonNull).findFirst().ifPresent(he -> he.speak(line));
     }
 
-    /** The temperatures as things to click in the chat, until the dial in the workshop stands (docs/HUB.md §2). */
-    private static void askHowHard(ServerPlayer player) {
-        Temperature now = Temperature.next(player.server);
-        Object[] choices = java.util.Arrays.stream(Temperature.values()).map(t -> Component.literal("[")
-                .append(Component.translatable("killclaude.temperature.button", t.degrees, t.displayName())).append("]")
-                .withStyle(style -> style.withColor(t.colour() & 0xFFFFFF).withBold(t == now)
-                        .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/killclaude run temperature " + t.id()))
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, t.describe())))).toArray();
-        player.sendSystemMessage(Component.translatable("killclaude.temperature.ask", choices));
-    }
-
-    /** The request, off the wall: what somebody asked Claude to build, and where you are going. */
-    private static void giveCard(ServerPlayer player) {
-        ItemStack card = new ItemStack(CARD);
-        card.set(DataComponents.ITEM_NAME, Component.translatable("killclaude.hub.card.item"));
-        card.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
-                Component.translatable("killclaude.hub.card.item.lore").withStyle(ChatFormatting.GRAY))));
-        card.set(DataComponents.HIDE_ADDITIONAL_TOOLTIP, net.minecraft.util.Unit.INSTANCE);
-        card.set(DataComponents.MAX_STACK_SIZE, 1);
-        takeCard(player);
-        player.getInventory().add(card);
-    }
-
-    private static void takeCard(ServerPlayer player) {
-        Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(CARD)) inv.setItem(i, ItemStack.EMPTY);
-    }
-
-    // ---- The gate -------------------------------------------------------------------------------
-
-    /** Whether a run has been asked for and the party may go. */
+    /** From the moment a run is called until the party has gone through. */
     public static boolean gateIsOpen(MinecraftServer server) {
-        return gateOpen(server);
+        return GateCall.on();
     }
 
-    private static boolean gateOpen(MinecraftServer server) {
-        return server.getTickCount() < gateUntil;
-    }
-
-    private static List<ServerPlayer> guests(MinecraftServer server) {
+    public static List<ServerPlayer> guests(MinecraftServer server) {
         return server.getPlayerList().getPlayers().stream().filter(p -> isHub(p.level()) && p.isAlive() && !p.isSpectator()).toList();
-    }
-
-    /** A turning disc of light where the way through is. */
-    private static void gate(ServerLevel level, HubLayout layout, int now) {
-        Vec3 c = layout.world(layout.gateMiddle());
-        HubShows.light(level, layout, gateOpen(level.getServer()) ? now - gateUntil + GATE_OPEN : -1);
-        if (!gateOpen(level.getServer())) return;
-        for (int arm = 0; arm < 5; arm++) {
-            for (int i = 1; i <= 6; i++) {
-                double r = i / 6.0, a = now * 0.05 + arm * Math.PI * 2 / 5 + i * 0.38;
-                level.sendParticles(arm % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.WAX_ON, c.x + Math.cos(a) * r * layout.wide() / 2, c.y + Math.sin(a) * r * layout.tall() / 2, c.z, 1, 0.05, 0.05, 0.05, 0);
-            }
-        }
-        if (now % 60 == 0) level.playSound(null, c.x, c.y, c.z, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 1.2f, 1.2f);
-    }
-
-    private static boolean inGate(ServerPlayer player) {
-        HubLayout layout = HubLayout.of(player.level());
-        return layout.world(layout.gate()).contains(player.position().add(0, 0.1, 0));
-    }
-
-    /** Everybody in the hub goes together, once everybody stands in the gate. */
-    private static void depart(MinecraftServer server) {
-        // Nobody waits for those who only watch, and they come along by themselves.
-        guests(server).stream().filter(p -> Watchers.chose(p.getUUID()) && inGate(p)).forEach(p -> p.displayClientMessage(Component.translatable("killclaude.watch.gate"), true));
-        List<ServerPlayer> all = Watchers.playing(guests(server)), in = all.stream().filter(p -> inGate(p)).toList();
-        if (in.isEmpty()) return;
-        if (in.size() < all.size()) {
-            in.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.waiting", in.size(), all.size()), true));
-            return;
-        }
-        gateUntil = 0;
-        in.forEach(Hub::takeCard);
-        in.forEach(TrainingGround::giveBack);
-        Component problem = RunManager.left(server) != null ? RunManager.resume(server, in) : RunManager.start(server, in, null, null, null);
-        if (problem != null) in.forEach(p -> p.sendSystemMessage(problem));
     }
 
     // ---- House rules ----------------------------------------------------------------------------
@@ -522,6 +379,13 @@ public final class Hub {
     /** For the robot: the new land, as the playground's buttons lead there. */
     public static void toLand(ServerPlayer player, boolean after) {
         LandWalk.enter(player, after);
+    }
+
+    /** From the playground: straight to Claude at the gate. */
+    static void toGate(ServerPlayer player) {
+        if (!visit(player, false)) return;
+        Vec3 at = HubLayout.LAND.world(new Vec3(1.5, HubGate.HOST.y, HubGate.HOST.z + 4.5));
+        player.teleportTo(player.serverLevel(), at.x, at.y, at.z, Set.of(), 180, -12);
     }
 
     /** For the robot: whether that version of the game's hub stands already. */

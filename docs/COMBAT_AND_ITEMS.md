@@ -39,16 +39,17 @@ and builds that feel different in the hands, not just in the numbers.
 - Background: [research/IRONS_MODS.md](research/IRONS_MODS.md).
 
 Everything you fight with, and every tool, is an **item**. Switch with number keys or the scroll
-wheel, the way Minecraft players already do. **We add no keybinds of our own (decided 2026-11-16).**
+wheel, the way Minecraft players already do. **We add no keybinds of our own for playing (decided 2026-11-16).**
 Movement is vanilla controls plus input combos (§2.5). Weapon cooldowns show as the vanilla item
 cooldown sweep on the hotbar.
 
 **Exception: Iron's Arms' own keybinds (decided 2026-11-20).** Iron's Arms registers its own keys,
 Reload (R) and the gun modifier screen (G). They belong to that mod, not to us, and that's fine:
 every gun we add is registered through its API and uses its reload and its keys. The rule is that
-*we* never register a keybind; keys owned by a required dependency are allowed. Since 2026-11-30 the
+*we* never register a keybind for a run; keys owned by a required dependency are allowed. Since 2026-11-30 the
 modifier screen is closed everywhere in a run (§2.2), so the only one players use is Reload.
 **Diorama's key for the map (M) is the second exception** (2026-12-27, HUD_AND_UI §3): the user asked for its map, and the key comes with it.
+**Ready, in the hub (Y), is the one key of our own** (**Decided**, james, 2026-12-28: "just a hotkey in the hub for party members"). It does nothing in a run, so fighting still needs no key of ours.
 
 | Input | Does |
 |---|---|
