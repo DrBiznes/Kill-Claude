@@ -892,6 +892,7 @@ final class BranchFronts {
         s.fill(Sdf.sphere(cx - 8.4, f + 8, cz, 1.7), Mix.of(Blocks.WAXED_CUT_COPPER));
         s.fill(Sdf.of(new double[] {cx - 5, f + 3, cz - 1, cx + 7, f + 12, cz + 1}, (px, y, pz) -> Math.max(Math.abs(Math.hypot(px - cx - 2.4, y - f - 6) - 3.6) - 0.5, Math.max(Math.abs(pz - cz) - 0.6, f + 3.5 - y))), Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD));
         for (int dz : new int[] {-1, 1}) s.set(x - 4 + 1, f + 3, z + dz * 2, s.look.light);
-        Props.flowerBed(s, x - 12, f, z - 3, x - 6, z + 3, Blocks.PINK_TULIP, Blocks.WHITE_TULIP);
+        // The road goes by under the spout.
+        Props.flowerBed(s, x - 12, f, z - 3, x - 8, z + 3, Blocks.PINK_TULIP, Blocks.WHITE_TULIP);
     }
 }

@@ -30,6 +30,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - Item notifications are small tiles in the upper left and stay in their place. 16 more items show one.
 
 **The rest**
+- **(fix)** On The Terraces the paths to The Firework Shed, the greenhouse and the garden station are clear: no hedge, tree, flower bed or cliff stands across them anymore.
 - **(fix)** The view over the shoulder (V) aims right at things that move, and no longer passes through them.
 - **(fix)** Enemy shots, lines and beams, parcels and the pet's rocket stop where they hit a crate or anything else that moves.
 - The playground has a slide with a loose sled, a page of ropes, Minecraft's inventory on E with tabs for our things, and the menu on Q.
