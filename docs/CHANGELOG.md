@@ -9,6 +9,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - The Terraces has a second building for the tower spot: **The Clock Tower**, with a boss of its own, The Grandfather. A run has either it or the Drop Tower.
 - The Terraces and The Sandbox each have another second building: **The Playhouse** with The Prompter, and **The Buried Pyramid** with The Sphinx.
 - The branches of The Cache look like the inside of the Nautilus, and The Snow Globe stands in a giant curio shop.
+- Torpedo tubes in The Cache: walk into the back of one and ride a torpedo across the cavern. Sneak to jump off early.
 
 - In The Sandbox a sand yacht waits behind the castle. It sails faster than before, and at full sail it tears crates with loot out of the dunes.
 - **Cold Storage is a new place:** a snowed-in harbor town with a whaler, warehouses and a church, and a mountain with a lighthouse on it.
@@ -23,8 +24,12 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - Ropes and chains hang and swing, and slanted chains no longer look broken.
 - Every world shows a bar with its name while it loads.
 
+**Moving**
+- You can sprint however hungry you are. **(fix)**
+
 **Tokens**
 - Food costs about as much as a small chest, so it is a choice now. **(fix)**
+- Enemies that a boss calls for help pay almost nothing.
 - Every branch pays the same, whether it is full of fights or of puzzles: 200 Tokens on layer 1. The wool pays whatever its rooms and enemies didn't.
 - Later layers pay more and charge more in step. What you carry over from the layer before buys a little less there.
 
@@ -44,9 +49,9 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - **(fix)** On The Terraces the paths to The Firework Shed, the greenhouse and the garden station are clear: no hedge, tree, flower bed or cliff stands across them anymore.
 - **(fix)** Taking a branch's wool ends every fight still open in it, so an enemy left in an earlier room no longer keeps you in.
 - **(fix)** When a fight keeps a way out shut, the game says so and how many enemies are left, and marks them. The wave display stays while a fight you left is still open.
-- **(fix)** Food costs more. Everything earned and sold grows by the same rule from layer to layer, and every branch pays the same.
 - **(fix)** Placing a wool has a victory piece of its own, and no calm song plays over it.
 - **(fix)** Buttons, levers, bells and the yacht's winch work with a blade or a spell in hand.
+- **(fix)** Shots hit the train boss's buckle, the Gardener's bloom and the Siphon's hose when you aim at them.
 - **(fix)** The view over the shoulder (V) aims right at things that move, and no longer passes through them.
 - **(fix)** Enemy shots, lines and beams, parcels and the pet's rocket stop where they hit a crate or anything else that moves.
 - The playground has a slide with a loose sled, a page of ropes, Minecraft's inventory on E with tabs for our things, and the menu on Q.

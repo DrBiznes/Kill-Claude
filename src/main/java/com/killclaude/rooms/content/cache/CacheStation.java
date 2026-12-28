@@ -13,7 +13,7 @@ public final class CacheStation extends WorldStation {
         super(CacheLayer.LAYER, Blocks.DARK_PRISMARINE);
     }
 
-    /** On foot, with nothing alive in it. */
+    /** On foot, with nothing alive in it, and a run that begins at the first torpedo tube. */
     @Override
     protected List<StationButton> more() {
         return List.of(
@@ -22,6 +22,7 @@ public final class CacheStation extends WorldStation {
                 StationButton.action("shelf", "Walk it", "the high shelf", player -> CacheWalk.enter(player, "shelf")),
                 StationButton.action("whale", "Walk it", "the iron whale", player -> CacheWalk.enter(player, "whale")),
                 StationButton.action("deep", "Walk it", "the lost city", player -> CacheWalk.enter(player, "deep")),
-                StationButton.action("grotto", "Walk it", "the grotto", player -> CacheWalk.enter(player, "grotto")));
+                StationButton.action("grotto", "Walk it", "the grotto", player -> CacheWalk.enter(player, "grotto")),
+                place("tube", "Torpedo tubes", "a run beside one"));
     }
 }

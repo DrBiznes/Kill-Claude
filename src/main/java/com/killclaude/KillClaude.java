@@ -70,6 +70,7 @@ public final class KillClaude {
         com.killclaude.rooms.sand.SandModule.init(modBus);
         com.killclaude.physics.deck.DeckModule.init(modBus);
         com.killclaude.world.tube.TubeModule.init(modBus);
+        com.killclaude.physics.torpedo.TorpedoModule.init(modBus);
         com.killclaude.rooms.content.branches.finders_keepers.GoldenThings.init(modBus);
         com.killclaude.world.miniature.WorldTables.init(modBus);
         com.killclaude.ending.EndingModule.init(modBus);

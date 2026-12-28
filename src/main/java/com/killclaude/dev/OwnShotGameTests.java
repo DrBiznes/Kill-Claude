@@ -67,6 +67,14 @@ public final class OwnShotGameTests {
         });
     }
 
+    /** Our own shots know a boss's coupling too. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "bosses", timeoutTicks = 1600)
+    public static void ownShotsUncoupleTheStationmaster(GameTestHelper helper) {
+        BossGameTests.shootTheCoupling(helper, new BlockPos(-52, 110, -10), java.util.stream.Stream.of("duck_launcher", "popup_blocker", "not_found")
+                .map(gun -> BossGameTests.gun(GunBuilds.create(gun))).toList());
+    }
+
     /** Shot at the floor it comes up again, twice, and bursts at the third touch. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)

@@ -286,7 +286,7 @@ missed every jump when it was five and a half.
 **Opening it:** hit the coupling, with anything, from a deck at its height, or in a jump off one, while you are behind it. A ledge by the wall
 or a jump from below doesn't count, so nothing is a way round the decks. A sword reaches it from the middle of a deck and closer: the
 coupling is a weak spot of its own (`KitTargeting.WeakSpot`), with 2.6 blocks of reach around it, because the engine itself hangs on the far side of
-the pole. It can't turn from the start of an attack until it has its breath back, about 4¼ seconds. It slides down the pole, crashes on
+the pole. A shot of any kind, bullet, bolt or beam, counts within one block of it: without that, one that was aimed well flew through the coupling into the pole. It can't turn from the start of an attack until it has its breath back, about 4¼ seconds. It slides down the pole, crashes on
 the turntable and lies there for 7 seconds.
 
 | Round | Where it hangs | What you ride |
@@ -519,8 +519,8 @@ Three valves stand round it. It floods four deep and drains by itself. What the 
 | **Seeds** | 0.9 s, bloom swells | A ring of slow seeds at the height you are at, two rings from round 2 | Between them |
 | **Roots** | 1.0 s, white rings at your feet | Roots come up there. In round 3 they also hold a valve shut | Step off. Pull the roots off the valve with a click |
 
-**Opening it:** turn valves until the garden is full. It bends its bloom down to drink. Hit it from the water and it is swamped: it flops
-over, the water runs out, and it lies there for 7 seconds.
+**Opening it:** turn valves until the garden is full. It bends its bloom down to drink. Hit it from the water and it is swamped (the bloom is a weak spot
+of its own, for shots too): it flops over, the water runs out, and it lies there for 7 seconds.
 
 | Round | Water | It stands for | Also |
 |---|---|---|---|
