@@ -370,7 +370,8 @@ public final class SiteLoot implements SavePart {
         Vec3 at = live.site.world(Vec3.atBottomCenterOf(from)).add(0, 1.0, 0);
         Vec3 way = player.position().subtract(at).multiply(1, 0, 1);
         way = way.lengthSqr() < 1e-4 ? Vec3.ZERO : way.normalize().scale(0.09 + live.level.random.nextDouble() * 0.06);
-        ItemEntity item = new ItemEntity(live.level, at.x, at.y, at.z, stack.copy(), way.x, 0.3, way.z);
+        // A low hop: a higher one ends at the awning, and what they bought falls back on the counter.
+        ItemEntity item = new ItemEntity(live.level, at.x, at.y, at.z, stack.copy(), way.x, 0.2, way.z);
         item.setTarget(player.getUUID());
         item.setPickUpDelay(18);
         item.setUnlimitedLifetime();

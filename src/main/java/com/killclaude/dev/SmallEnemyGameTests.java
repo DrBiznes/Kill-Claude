@@ -64,6 +64,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -607,6 +608,9 @@ public final class SmallEnemyGameTests {
     @GameTest(template = "empty", batch = "enemy_modifier_all", timeoutTicks = 1200)
     public static void everyModifierFitsEveryEnemy(GameTestHelper helper) {
         Stage s = new Stage(helper);
+        // All of them at once can kill in one tick, and a player who dies has the whole arena cleared.
+        s.player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        s.player.setHealth(1000);
         List<Enemy<?>> all = EnemyEntities.forSale().stream().filter(e -> !e.has(Tag.NO_MODIFIER)).toList();
         List<Modifier> modifiers = Modifiers.on(2);
         check(helper, modifiers.size() == 5, modifiers.size() + " modifiers on layer 2");

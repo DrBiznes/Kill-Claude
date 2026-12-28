@@ -12,6 +12,7 @@ import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Halls;
 import com.killclaude.rooms.style.Look;
 import com.killclaude.rooms.style.Onb;
+import com.killclaude.rooms.style.Props;
 import com.killclaude.rooms.style.Space;
 import java.util.HashSet;
 import java.util.List;
@@ -23,29 +24,28 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Thaw (docs/layers/cold_storage/README.md §4d): Cold Storage's sealed puzzle branch in the pump station.
- * One lever toggles each room between Frozen (solid ice, held fast) and Thawed (water, flows/floats/sinks).
+ * One lever for each room says whether its water is ice.
  *
  * <ol>
- *   <li><b>The key in the ice</b>: thaw to sink the key onto the plate, freeze again to walk across.</li>
- *   <li><b>The barrel</b>: thaw so the barrel floats up with the water, freeze at height to step across.</li>
- *   <li><b>The wheel</b>: thaw so the waterfall turns the wheel and levels the bridge, freeze to cross.</li>
- *   <li><b>Breather with a small fight</b>: supplies + Tokens on ice that swim badly when thawed.</li>
- *   <li><b>Two pools</b>: one lever toggles two pools opposite each other (A frozen / B thawed).</li>
- *   <li><b>Boss — The Boiler</b>: central pool with two levers; freeze it while it wades in the water.</li>
+ *   <li><b>The weight</b>: on ice a heavy thing slides until something stops it. Thaw, and it sinks onto the plate under it.</li>
+ *   <li><b>The barrels</b>: the water climbs and falls, and frozen it is a floor at the height it had. Two plates at two heights.</li>
+ *   <li><b>The shaft</b>: the falling water turns three pieces of it. Frozen in line they are the way across, and drive the door.</li>
+ *   <li><b>Breather with a small fight</b>: supplies, and Tokens on ice that swim badly when it thaws.</li>
+ *   <li><b>Two pools</b>: one lever freezes the one and thaws the other.</li>
+ *   <li><b>Boss, The Boiler</b>: central pool with two levers; freeze it while it wades in the water.</li>
  * </ol>
+ * The pools' rules are {@link PoolMap}'s, and a game test looks for their shortest solutions.
  */
 public final class Thaw {
     private Thaw() {}
 
     public static final String ID = "thaw";
     /** Cold Storage's second sealed-branch plot (docs/layers/NEW_WORLD.md §1). */
-    public static final BlockPos ORIGIN = new BlockPos(-1024, 112, -768);
+    public static final BlockPos ORIGIN = new BlockPos(-1024, 112, -800);
     static final int FEET = 1;
 
     static final BlockPos BOSS_LEVER_NORTH = new BlockPos(0, FEET + 1, 241);
@@ -83,9 +83,9 @@ public final class Thaw {
         s.depth = 0.15f;
 
         Halls.lobby(site, s, 0, 0, FEET, Direction.SOUTH, null);
-        room1KeyInIce(site, s);
-        room2Barrel(site, s);
-        room3Wheel(site, s);
+        room1Weight(site, s);
+        room2Barrels(site, s);
+        room3Shaft(site, s);
         room4BreatherFight(site, s);
         room5TwoPools(site, s);
         room6BoilerBoss(site, s);
@@ -126,110 +126,71 @@ public final class Thaw {
         return site;
     }
 
-    /** Room 1: The key in the ice (z 18..50). Thaw to sink the heavy key onto the plate; freeze to walk across. */
-    private static void room1KeyInIce(Site site, Sculpt s) {
-        Sdf hall = Sdf.slabRound(-10, FEET, 18, 10, 13, 50, 1);
-        Space.build(s, hall, Space.gable(-10, 10, 9, 0.38), FEET, Space.Bays.STRAIGHT);
-        s.box(-10, 0, 18, 10, 0, 50, Blocks.SNOW_BLOCK);
-        // Pool at x -6..6, z 29..41 (frozen by default so LevelChecks sees walkable ice, thaws to water).
-        s.box(-7, -3, 28, 7, -3, 42, Blocks.POLISHED_DEEPSLATE);
-        s.box(-6, -2, 29, 6, -1, 41, Blocks.WATER);
-        s.box(-6, 0, 29, 6, 0, 41, Blocks.PACKED_ICE);
-        // Heavy gold key suspended in the ice at (0, 1, 35) over copper plate at (0, -2, 35).
-        s.set(0, FEET, 35, Blocks.GOLD_BLOCK);
-        s.set(0, -2, 35, Blocks.CHISELED_COPPER);
+    static final PoolMap FIRST = new PoolMap(3, 0,
+            "0. 0. ^^ 0. 0. 0. 0.",
+            "0. 0. 0. 0. 0. 0. 3s",
+            "3s 0. w0 ^^ 0. 0. 0.",
+            "0. 0. 0. 0. 0. 0. 0.",
+            "0. 0. 0. 0. 0. 0. 0.",
+            "^^ 0. W. 0. ^^ 0. 0.",
+            "0. 0. 0. 0. 0. 0. 0.");
+    static final PoolMap SECOND = new PoolMap(5, 0,
+            "## ## ## ## b5 ## b2 ##",
+            "0. 0. 1s 0. 0. 0. 0. 0.",
+            "0. 0. ^^ 0. 0. 0. B. 0.",
+            "2s 0. 0. 0. 3s 0. 0. 0.",
+            "0. 0. 2s 0. 0. 0. B. 0.",
+            "0. 0. 4s 0. 0. 0. 0. 0.",
+            "0. 0. 0. 0. 0. 0. 0. 0.");
+    static final PoolMap THIRD = new PoolMap(4, 6,
+            "## 0. 0. 0. 0. 0. 0. 0.",
+            "## 0. 0. 0. ^^ ^^ 0. 0.",
+            "b4 0. 0. 3s 0. 0. 0. 0.",
+            "## 0. 0. 0. 0. 0. 0. 0.",
+            "## 0. 0. 0. 0. 0. 0. 0.",
+            "## 1s 0. w0 0. 0. 0. 0.",
+            "## ## ## 1. ## ## 3. ##",
+            "## 0. 0. 0. 0. 1s 0. 0.",
+            "## 0. B. 1s 0. 0. 0. 0.",
+            "## 0. 1s 0. 0. 0. 0. 0.",
+            "## 0. 3s W. 0. 0. 0. 0.",
+            "## 0. 0. 0. 0. 0. 0. 0.",
+            "## 0. 0. 0. 0. 0. 0. 0.");
 
-        site.stage("r1_thawed", o -> {
-            o.box(-6, 0, 29, 6, 0, 41, Blocks.WATER);
-            o.set(0, FEET, 35, Sculpt.AIR);
-            o.set(0, -1, 35, Blocks.GOLD_BLOCK);
-            o.set(0, -2, 35, Blocks.OCHRE_FROGLIGHT);
-        });
-
-        thawLever(site, s, "r1_lever", -7, FEET, 24, Direction.EAST, live -> {
-            boolean thawed = toggle(live, "r1");
-            if (thawed) {
-                live.stage("r1_thawed");
-                if (live.facts().mark("thaw", "r1_solved")) {
-                    live.openDoor("r1_out");
-                    live.sound(new BlockPos(0, FEET, 35), SoundEvents.IRON_DOOR_OPEN, 1.2f, 0.9f);
-                }
-            } else {
-                live.unstage("r1_thawed");
-            }
-            mist(live, 0, FEET + 1, 35, thawed);
-        });
-        lamps(s, 9, new int[] {24, 35, 46});
+    /** Room 1 (z 18..50): a weight on the ice and a plate you see through it. Slide it over the plate, thaw, and it goes down. */
+    private static void room1Weight(Site site, Sculpt s) {
+        hall(s, 10, 18, 50, 13, 9);
+        PoolPlay.author(site, s, new PoolPlay.Pool("r1", FIRST, -7, FEET, 28, false, List.of(new BlockPos(-9, FEET, 25)), List.of(Direction.NORTH), new BlockPos(9, FEET + 1, 25), "r1_out"));
+        dress(site, s, 10, 18, 50);
         site.arrival("room_1", 0.5, FEET, 20.5, 0);
     }
 
-    /** Room 2: The barrel (z 58..92). Thaw to float the barrel up to the switch ledge; freeze to hold it in place. */
-    private static void room2Barrel(Site site, Sculpt s) {
-        Sdf hall = Sdf.slabRound(-10, FEET, 58, 10, 14, 92, 1);
-        Space.build(s, hall, Space.gable(-10, 10, 9, 0.38), FEET, Space.Bays.STRAIGHT);
-        s.box(-10, 0, 58, 10, 0, 92, Blocks.SNOW_BLOCK);
-        s.box(-6, -2, 68, 6, -1, 82, Blocks.WATER);
-        s.box(-6, 0, 68, 6, 0, 82, Blocks.PACKED_ICE);
-        // Barrel in pool center
-        s.box(-1, FEET, 74, 1, FEET + 1, 76, Blocks.BARREL);
-        // Raised plate plinth on east wall with a stepped ice ledge (reachable when frozen at height)
-        s.box(7, FEET, 73, 9, FEET + 1, 77, Blocks.PACKED_ICE);
-        s.set(8, FEET + 2, 75, Blocks.LEVER.defaultBlockState()
-                .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
-        site.interacts.add(new Site.Interact("r2_plate", new BlockPos(8, FEET + 2, 75), (live, player) -> {
-            if (live.facts().mark("thaw", "r2_solved")) {
-                live.openDoor("r2_out");
-                live.sound(new BlockPos(8, FEET + 2, 75), SoundEvents.IRON_DOOR_OPEN, 1.2f, 0.9f);
-            }
-        }));
-
-        site.stage("r2_thawed", o -> {
-            o.box(-6, 0, 68, 6, 0, 82, Blocks.WATER);
-            o.clear(-1, FEET, 74, 1, FEET + 1, 76);
-            o.box(-1, FEET + 1, 74, 1, FEET + 2, 76, Blocks.BARREL);
-        });
-        thawLever(site, s, "r2_lever", -7, FEET, 64, Direction.EAST, live -> {
-            boolean thawed = toggle(live, "r2");
-            if (thawed) live.stage("r2_thawed");
-            else live.unstage("r2_thawed");
-            mist(live, 0, FEET + 1, 75, thawed);
-        });
-        lamps(s, 9, new int[] {64, 75, 86});
+    /** Room 2 (z 58..92): the water climbs and falls now, and how high it stands when it freezes is where the floor is. */
+    private static void room2Barrels(Site site, Sculpt s) {
+        hall(s, 11, 58, 92, 15, 11);
+        PoolPlay.author(site, s, new PoolPlay.Pool("r2", SECOND, -8, FEET, 69, true, List.of(new BlockPos(-10, FEET, 66)), List.of(Direction.NORTH), new BlockPos(10, FEET + 1, 66), "r2_out"));
+        dress(site, s, 11, 58, 92);
         site.arrival("room_2", 0.5, FEET, 60.5, 0);
     }
 
-    /** Room 3: The wheel (z 100..136). Thaw so the waterfall turns the wheel and levels the bridge; freeze to lock it. */
-    private static void room3Wheel(Site site, Sculpt s) {
-        Sdf hall = Sdf.slabRound(-11, FEET, 100, 11, 15, 136, 1);
-        Space.build(s, hall, Space.gable(-11, 11, 10, 0.38), FEET, Space.Bays.STRAIGHT);
-        s.box(-11, 0, 100, 11, 0, 136, Blocks.SNOW_BLOCK);
-        // Frozen waterfall on the east wall + timber bridge across the central channel
-        s.box(9, FEET, 115, 10, FEET + 7, 121, Blocks.PACKED_ICE);
-        s.box(-8, -2, 113, 8, -1, 123, Blocks.WATER);
-        s.box(-8, 0, 113, 8, 0, 123, Blocks.PACKED_ICE);
-        s.box(-3, 0, 113, 3, 0, 123, Blocks.SPRUCE_PLANKS);
-
-        site.stage("r3_thawed", o -> {
-            o.box(9, FEET, 115, 10, FEET + 7, 121, Blocks.WATER);
-            o.box(-8, 0, 113, 8, 0, 123, Blocks.WATER);
-            o.box(-3, 0, 113, 3, 0, 123, Blocks.SPRUCE_PLANKS);
-        });
-        thawLever(site, s, "r3_lever", -8, FEET, 107, Direction.EAST, live -> {
-            boolean thawed = toggle(live, "r3");
-            if (thawed) {
-                live.stage("r3_thawed");
-            } else {
-                live.unstage("r3_thawed");
-                if (live.facts().mark("thaw", "r3_solved")) {
-                    live.openDoor("r3_out");
-                    live.sound(new BlockPos(0, FEET, 124), SoundEvents.IRON_DOOR_OPEN, 1.2f, 0.9f);
-                }
-            }
-            mist(live, 0, FEET + 1, 118, thawed);
-        });
-        lamps(s, 10, new int[] {106, 118, 130});
+    /** Room 3 (z 100..136): falling water turns the pieces of a shaft over a drop. Stop them when they lie in line. */
+    private static void room3Shaft(Site site, Sculpt s) {
+        ThawShaft.build(site, s, FEET);
         site.arrival("room_3", 0.5, FEET, 102.5, 0);
+    }
+
+    private static void hall(Sculpt s, int half, int z0, int z1, int top, int eaves) {
+        Space.build(s, Sdf.slabRound(-half, FEET, z0, half, top, z1, 1), Space.gable(-half, half, eaves, 0.38), FEET, Space.Bays.STRAIGHT);
+        s.box(-half, 0, z0, half, 0, z1, Blocks.SNOW_BLOCK);
+    }
+
+    /** A strip of planks to walk on between the doors and the pool, and what a pump station has standing about. */
+    private static void dress(Site site, Sculpt s, int half, int z0, int z1) {
+        for (int z : new int[] {z0 + 1, z1 - 1}) s.box(-2, 0, z - 1, 2, 0, z + 1, Blocks.SPRUCE_PLANKS);
+        for (int side : new int[] {-1, 1}) {
+            Halls.pipe(s, new Vec3(side * (half - 0.4), 8.5, z0 + 1), new Vec3(side * (half - 0.4), 8.5, z1 - 1), 0.8);
+            Props.barrels(s, side * (half - 2), FEET, z1 - 2, side < 0 ? Direction.EAST : Direction.WEST);
+        }
     }
 
     /** Room 4: Breather with a small fight (z 144..176). Tokens on ice; thaw it and they swim badly. */
@@ -245,6 +206,7 @@ public final class Thaw {
             boolean thawed = toggle(live, "r4");
             if (thawed) live.stage("r4_thawed");
             else live.unstage("r4_thawed");
+            live.set(new BlockPos(-9, FEET + 1, 150), PoolBlocks.lever(Direction.EAST, !thawed));
             mist(live, 0, FEET + 1, 160, thawed);
         });
         site.supply("thaw_supply", 9, FEET, 148, Direction.WEST, SupplyKind.SUPPLY);
@@ -257,37 +219,12 @@ public final class Thaw {
         site.arrival("room_4", 0.5, FEET, 146.5, 0);
     }
 
-    /** Room 5: Two pools (z 184..224). One lever toggles Pool A and Pool B opposite each other. */
+    /** Room 5 (z 184..224): two pools and one lever. While one is ice the other is water, and a wall with two gaps is between them. */
     private static void room5TwoPools(Site site, Sculpt s) {
-        Sdf hall = Sdf.slabRound(-11, FEET, 184, 11, 14, 224, 1);
-        Space.build(s, hall, Space.gable(-11, 11, 9, 0.38), FEET, Space.Bays.STRAIGHT);
-        s.box(-11, 0, 184, 11, 0, 224, Blocks.SNOW_BLOCK);
-        // Pool A (z 192..200) and Pool B (z 208..216), middle snow island z 201..207
-        s.box(-8, -2, 192, 8, -1, 200, Blocks.WATER);
-        s.box(-8, 0, 192, 8, 0, 200, Blocks.PACKED_ICE);
-        s.box(-8, -2, 208, 8, -1, 216, Blocks.WATER);
-        s.box(-8, 0, 208, 8, 0, 216, Blocks.PACKED_ICE);
-
-        site.stage("r5_flip", o -> {
-            o.box(-8, 0, 192, 8, 0, 200, Blocks.WATER);
-            o.box(-8, 0, 208, 8, 0, 216, Blocks.PACKED_ICE);
-        });
-        java.util.function.Consumer<LiveSite> toggleFn = live -> {
-            boolean flipped = toggle(live, "r5");
-            if (flipped) {
-                live.stage("r5_flip");
-                if (live.facts().mark("thaw", "r5_solved")) {
-                    live.openDoor("r5_out");
-                    live.sound(new BlockPos(0, FEET, 220), SoundEvents.IRON_DOOR_OPEN, 1.2f, 0.9f);
-                }
-            } else {
-                live.unstage("r5_flip");
-            }
-            mist(live, 0, FEET + 1, 204, flipped);
-        };
-        thawLever(site, s, "r5_lever_a", -8, FEET, 188, Direction.EAST, toggleFn);
-        thawLever(site, s, "r5_lever_b", -8, FEET, 204, Direction.EAST, toggleFn);
-        lamps(s, 9, new int[] {189, 204, 219});
+        hall(s, 11, 184, 224, 15, 11);
+        PoolPlay.author(site, s, new PoolPlay.Pool("r5", THIRD, -8, FEET, 191, true, List.of(new BlockPos(-10, FEET, 188), new BlockPos(10, FEET, 206)),
+                List.of(Direction.NORTH, Direction.WEST), new BlockPos(10, FEET + 1, 188), "r5_out"));
+        dress(site, s, 11, 184, 224);
         site.arrival("room_5", 0.5, FEET, 186.5, 0);
     }
 
@@ -328,9 +265,7 @@ public final class Thaw {
     private static void thawLever(Site site, Sculpt s, String id, int x, int feet, int z, Direction facing,
                                   java.util.function.Consumer<LiveSite> onFlip) {
         s.set(x, feet, z, Blocks.IRON_BLOCK);
-        s.set(x, feet + 1, z, Blocks.LEVER.defaultBlockState()
-                .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
-                .setValue(BlockStateProperties.HORIZONTAL_FACING, facing));
+        s.set(x, feet + 1, z, PoolBlocks.lever(facing, true));
         site.interacts.add(new Site.Interact(id, new BlockPos(x, feet + 1, z), (live, player) -> onFlip.accept(live)));
     }
 
