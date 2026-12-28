@@ -4,15 +4,14 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.loot.WeaponVersions;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
-import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -92,20 +91,9 @@ record Trade(List<String> give, String get) {
         int free = slots.getFirst();
         // Into the place the old one had, so that a weapon stays where the hand expects it.
         if (bag.getItem(free).isEmpty()) bag.setItem(free, get.copy());
-        else give(player, get);
-        if (GunKit.isGun(get)) WeaponLoot.ammoFor(get).forEach(stack -> give(player, stack));
+        else PackRules.give(player, get);
+        if (GunKit.isGun(get)) WeaponLoot.ammoFor(get).forEach(stack -> PackRules.give(player, stack));
         player.containerMenu.broadcastChanges();
         return true;
-    }
-
-    private static void give(ServerPlayer player, ItemStack stack) {
-        ItemStack rest = stack.copy();
-        if (player.getInventory().add(rest) && rest.isEmpty()) return;
-        ItemEntity item = new ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), rest);
-        item.setTarget(player.getUUID());
-        item.setUnlimitedLifetime();
-        item.setGlowingTag(true);
-        item.addTag(Site.RUN_TAG);
-        player.level().addFreshEntity(item);
     }
 }

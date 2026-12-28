@@ -1,0 +1,13 @@
+{
+  "killclaude.swap.title": "No room: swap one?",
+  "killclaude.swap.new": "New",
+  "killclaude.swap.new.several": "New: %s copies",
+  "killclaude.swap.new.price": "New: %s for %s Tokens",
+  "killclaude.swap.destroyed": "Click: this is gone",
+  "killclaude.swap.destroyed.all": "Click: all %s are gone",
+  "killclaude.swap.dropped": "Click: drop this",
+  "killclaude.swap.how": "Click one of yours. It is destroyed, with all its copies, and the new one takes its place. Esc: leave it.",
+  "killclaude.swap.how.hand": "Click one of yours. It falls to the ground, and the new one takes its place. Esc: leave it.",
+  "killclaude.swap.hint": "%s: swap for one of yours",
+  "killclaude.swap.row": "Swap Space holds the items in its row. Clear that row first."
+}

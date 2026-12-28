@@ -1,5 +1,6 @@
 package com.killclaude.run;
 
+import com.killclaude.items.PackRules;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
@@ -70,7 +71,8 @@ final class Ground implements SavePart {
         if (mine == null) return;
         for (Lying one : mine) {
             ItemEntity item = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), one.stack(), 0, 0.1, 0);
-            if (one.shared()) item.setThrower(player);
+            // An item thrown down before they were personal is its owner's again.
+            if (one.shared() && !PackRules.isPersonal(one.stack())) item.setThrower(player);
             else item.setTarget(player.getUUID());
             item.setPickUpDelay(10);
             item.setUnlimitedLifetime();

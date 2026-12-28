@@ -70,6 +70,10 @@ public final class KcNetwork {
     /** Wired by client.hud.HudClient. */
     public static volatile Consumer<HudPayload> onHud = payload -> {};
     /** Wired by client.hud.HudClient. */
+    public static volatile Consumer<ToolGripPayload> onToolGrip = payload -> {};
+    /** Wired by client.hud.HudClient. */
+    public static volatile Consumer<RunStatusPayload> onRunStatus = payload -> {};
+    /** Wired by client.hud.HudClient. */
     public static volatile Consumer<BuildsPayload> onBuilds = payload -> {};
     /** Wired by client.hud.HudClient. */
     public static volatile Consumer<ProcPayload> onProc = payload -> {};
@@ -79,6 +83,7 @@ public final class KcNetwork {
 
     /** Wired by camera.client.CameraClient. */
     public static volatile Consumer<FilmPayload> onFilm = payload -> {};
+    public static volatile Consumer<MotionPayload> onMotion = payload -> {};
 
     /** Wired by ClickClient. */
     public static volatile Consumer<FireworkPayload> onFirework = payload -> {};
@@ -132,13 +137,16 @@ public final class KcNetwork {
         registrar.playToServer(RanchPayload.TYPE, RanchPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onRanch.accept(payload, player);
         });
+        registrar.playToClient(MotionPayload.TYPE, MotionPayload.CODEC, (payload, ctx) -> onMotion.accept(payload));
         registrar.playToClient(FilmPayload.TYPE, FilmPayload.CODEC, (payload, ctx) -> onFilm.accept(payload));
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
         registrar.playToClient(HookLoosePayload.TYPE, HookLoosePayload.CODEC, (payload, ctx) -> onHookLoose.accept(payload));
         registrar.playToClient(LocatorPayload.TYPE, LocatorPayload.CODEC, (payload, ctx) -> onLocator.accept(payload));
         registrar.playToClient(MapViewPayload.TYPE, MapViewPayload.CODEC, (payload, ctx) -> onMapView.accept(payload));
+        registrar.playToClient(ToolGripPayload.TYPE, ToolGripPayload.CODEC, (payload, ctx) -> onToolGrip.accept(payload));
         registrar.playToClient(HudPayload.TYPE, HudPayload.CODEC, (payload, ctx) -> onHud.accept(payload));
+        registrar.playToClient(RunStatusPayload.TYPE, RunStatusPayload.CODEC, (payload, ctx) -> onRunStatus.accept(payload));
         registrar.playToClient(BuildsPayload.TYPE, BuildsPayload.CODEC, (payload, ctx) -> onBuilds.accept(payload));
         registrar.playToClient(SayPayload.TYPE, SayPayload.CODEC, (payload, ctx) -> onSay.accept(payload));
         registrar.playToClient(ProcPayload.TYPE, ProcPayload.CODEC, (payload, ctx) -> onProc.accept(payload));

@@ -240,10 +240,10 @@ Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, 
 - **Tab and Shift is one item and two swords.** The second is drawn in the other hand as long as that is empty.
 - **A leap** lands when you do, however deep that is, and never hurts you. The player's own client moves them (`MeleePayload`), so it is smooth, and the server hits where it sees them.
 
-**To make a new one:** a `Chain` (each hit: reach, arc or width, damage, time, wind-up, push, step), a `Special`, one line in `MeleeModule`, one in `WeaponLoot` with its tags, one in `Facts`, its texts, and its swings in `MeleeHandClient`. The playground, chests, shrine and statistics find it by themselves.
+**To make a new one:** a `Chain` (each hit: reach, arc or width, damage, time, wind-up, push, step), a `Special`, one line in `MeleeModule`, one in `WeaponLoot` with its tags, one in `Facts`, its texts, its swings in `MeleeHandClient` (your own hand) and in `art/motion/player_motions.py` (what others see, [../MOTION.md](../MOTION.md)). The playground, chests, shrine and statistics find it by themselves.
 An id must not contain `_and_` or `_for_`: the director's trades are written with them.
 
-**The models** are stand-ins from `art/items/melee_models.py`. The brief for the real ones: [../ENEMIES.md](../ENEMIES.md) §8, job 16.
+**The models** come from `art/items/melee_models.py`. The second sword is a model of its own, `shift`. The brief they were made from: [../ENEMIES.md](../ENEMIES.md) §8, job 16.
 
 ## 5. Spells
 

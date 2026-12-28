@@ -5,6 +5,7 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.items.PackRules;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -36,7 +37,7 @@ final class PackSlots {
                 g.renderFakeItem(bullet, x, y);
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 200);
-                g.fill(x, y, x + 16, y + 16, 0xB0000000 | Ui.OAT & 0xFFFFFF);
+                g.fill(x, y, x + 16, y + 16, 0xB0000000 | (screen instanceof InventoryScreen ? Ui.SLATE_2 : Ui.OAT) & 0xFFFFFF);
                 g.pose().popPose();
             }
         }

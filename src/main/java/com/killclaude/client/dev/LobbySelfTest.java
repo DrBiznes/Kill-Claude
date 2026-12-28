@@ -42,7 +42,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Robot clients go through the invite lobby together ({@code gradlew runLobbyHost} and
  * {@code runLobbyGuest}, docs/LOBBY.md): the host opens it, the guest joins over this machine's network,
- * picks a set, the host presses Play, and then the guest does. Then the host calls a run at the hub's gate, the guest readies up with the key from
+ * picks a set, the host presses Play, and then the guest does. The host shows its moves ({@link MovesSeen}). Then the host calls a run at the hub's gate, the guest readies up with the key from
  * the landing, and the gate takes both (docs/HUB.md §8a). There the guest drops out and
  * comes back. A third, {@code runLobbyLate}, may join while the run is on, and watches. Each logs {@code Lobby self-test: PASS} or what went wrong,
  * saves screenshots and closes itself.
@@ -56,8 +56,8 @@ public final class LobbySelfTest {
     private static final int TIMEOUT_TICKS = 20 * 900;
 
     private static List<LobbyPayload.Member> members = List.of();
-    private static int alone, empty, called, standing, leaving;
-    private static boolean left, calledOff;
+    private static int shown, alone, empty, called, standing, leaving;
+    private static boolean left, calledOff, looked;
     private static boolean entered;
     private static int menuTicks, ticks, step, stepTicks;
 
@@ -149,7 +149,10 @@ public final class LobbySelfTest {
                 else next(mc, "released");
             }
             case 4 -> {
-                if (HOST) atTheGate(mc);
+                if (HOST && shown < MovesSeen.LENGTH) {
+                    MovesSeen.show(mc, ++shown);
+                    stepTicks = 0;
+                } else if (HOST) atTheGate(mc);
                 else fromTheLanding(mc);
             }
             case 5 -> {
@@ -217,6 +220,12 @@ public final class LobbySelfTest {
     /** Stays where it is, and presses the key two seconds after the run stands. */
     private static void fromTheLanding(Minecraft mc) {
         GatePayload gate = GateClient.now();
+        if (gate.phase() == Phase.QUIET && called == 0 && !left) MovesSeen.watch(mc);
+        if (gate.phase() == Phase.CALLED && called == 1 && !looked) {
+            looked = true;
+            String missing = MovesSeen.missing();
+            if (missing != null) finish(mc, "FAIL: " + missing);
+        }
         if (gate.phase() == Phase.CALLED && called == 5) GateClient.send(new GateActionPayload(GateActionPayload.Action.GO_NOW));
         if (standing == 60) net.minecraft.client.KeyMapping.click(GateClient.READY.getKey());
         together(mc, gate);

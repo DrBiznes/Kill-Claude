@@ -111,6 +111,8 @@ public final class PlaygroundSelfTest {
             Map.entry("chests", ChestScript::chests),
             // What an item in a chest says for itself, above the hotbar and, sneaking, on its card.
             Map.entry("item_lines", ChestScript::lines),
+            // A full pack at a chest and in front of an item on the ground: the swap window, with the real mouse.
+            Map.entry("swap", ChestScript::swap),
             // The lift plot, up and down once each, and that there is only ever one lift.
             Map.entry("chairlift", PhysicsScripts::chairlift),
             // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.
@@ -146,10 +148,14 @@ public final class PlaygroundSelfTest {
             Map.entry("old_town_board", OldTownScript::oldTown),
             // Our camera: V and F5, the view over the shoulder in the open, moving and at a wall, the shakes, every film and skipping one, a boss coming in.
             Map.entry("camera", CameraScript::camera),
+            // The player's body from over the shoulder: steps to every side, the Blade's hits, every button of the board, a ride through a tube.
+            Map.entry("motion", MotionScript::motion),
             // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.
             Map.entry("camera_use", CameraScript::use),
             // The hub's workbench: every dial a step and back, by hand.
             Map.entry("bench", BenchScript::bench),
+            // The crosshair with each kind of thing in hand: shooting, reloading, hits, a crate for Tool Use, the Hookshot's marks, the view over the shoulder.
+            Map.entry("crosshair", CrosshairScript::crosshair),
             // The Hookshot range, with the marks, the model and a full crossing.
             Map.entry("hookshot", HookshotScript::hookshot),
             // The small enemies posed side by side, then each one attacking and dying, close-up shots.
@@ -392,8 +398,12 @@ public final class PlaygroundSelfTest {
 
     /** The client holds the player list key. */
     public static volatile boolean holdList;
-    /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on the first passive. */
+    /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on a passive, 3 on a slot for ammo, 4 clicks a passive with the right button, 5 on the weapon in hand. 6 is the pause screen, for two seconds: the script stands still with the game. */
     public static volatile int openInventory;
+
+    /** The swap window: the inventory slot the mouse is on, or -1, and whether it is clicked there. */
+    public static volatile int swapSlot = -1;
+    public static volatile boolean swapClick;
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;

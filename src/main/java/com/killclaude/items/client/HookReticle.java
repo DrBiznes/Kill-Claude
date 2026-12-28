@@ -16,7 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The Hookshot's mark (HUD_AND_UI §2). Brackets sit on the thing the hook will take, not on the
- * crosshair, and slide from one target to the next. Teal takes you there, orange brings it here. Dots
+ * crosshair, and slide from one target to the next. Teal takes you there, gold brings it here. Small diamonds
  * mark the other anchors in reach; a grey mark with a distance is an anchor that is too far.
  */
 final class HookReticle {
@@ -24,6 +24,7 @@ final class HookReticle {
 
     private static final ResourceLocation GO = KcIds.id("hud/hook_go"), FETCH = KcIds.id("hud/hook_fetch");
     private static final ResourceLocation FAR = KcIds.id("hud/hook_far"), DOT = KcIds.id("hud/hook_dot");
+    private static final int GOLD = 0xFFC83D, TEAL = 0x5FE0C8, GREY = 0xB0B4BC;
     private static final int MARK = 21, DOT_SIZE = 7;
     /** How much of the way to its target the mark covers per tick. */
     private static final float SLIDE = 0.75f;
@@ -45,7 +46,7 @@ final class HookReticle {
         RenderSystem.enableBlend();
         for (BlockPos pos : HookClient.others) {
             float[] at = ScreenPoint.of(g, HookAim.centre(mc.level, pos));
-            if (at != null) sprite(g, DOT, at[0], at[1], DOT_SIZE, 1, 0.85f);
+            if (at != null) sprite(g, DOT, at[0], at[1], DOT_SIZE, 1, TEAL, 0.85f);
         }
         HookAim.Target target = HookClient.aimed;
         if (target != null) {
@@ -71,27 +72,28 @@ final class HookReticle {
                 x = Mth.lerp(step, x, at[0]);
                 y = Mth.lerp(step, y, at[1]);
                 float scale = 1 + SNAP * Math.max(0, 1 - age / SNAP_TICKS);
-                sprite(g, target.kind() == HookAim.Kind.LIGHT_ENEMY || target.kind() == HookAim.Kind.BODY ? FETCH : GO, x, y, MARK, scale, 1);
+                boolean comes = target.kind() == HookAim.Kind.LIGHT_ENEMY || target.kind() == HookAim.Kind.BODY;
+                sprite(g, comes ? FETCH : GO, x, y, MARK, scale, comes ? GOLD : TEAL, 1);
             }
         } else {
             lockedOn = null;
             BlockPos far = HookClient.tooFar;
             float[] at = far == null ? null : ScreenPoint.of(g, HookAim.centre(mc.level, far));
             if (at != null) {
-                sprite(g, FAR, at[0], at[1], MARK, 1, 0.9f);
+                sprite(g, FAR, at[0], at[1], MARK, 1, GREY, 0.9f);
                 String text = Integer.toString((int) Math.round(HookAim.centre(mc.level, far).distanceTo(mc.player.getEyePosition())));
-                g.drawString(mc.font, text, Math.round(at[0]) - mc.font.width(text) / 2, Math.round(at[1]) + MARK / 2 + 3, 0xB0B4BC, true);
+                g.drawString(mc.font, text, Math.round(at[0]) - mc.font.width(text) / 2, Math.round(at[1]) + MARK / 2 + 3, GREY, true);
             }
         }
         RenderSystem.disableBlend();
     }
 
-    private static void sprite(GuiGraphics g, ResourceLocation id, float x, float y, int size, float scale, float alpha) {
+    private static void sprite(GuiGraphics g, ResourceLocation id, float x, float y, int size, float scale, int colour, float alpha) {
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
         g.pose().scale(scale, scale, 1);
         g.pose().translate(-size / 2f, -size / 2f, 0);
-        g.setColor(1, 1, 1, alpha);
+        g.setColor((colour >> 16 & 255) / 255f, (colour >> 8 & 255) / 255f, (colour & 255) / 255f, alpha);
         g.blitSprite(id, 0, 0, size, size);
         g.setColor(1, 1, 1, 1);
         g.pose().popPose();
