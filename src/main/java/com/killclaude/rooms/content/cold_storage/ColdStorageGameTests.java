@@ -122,7 +122,7 @@ public final class ColdStorageGameTests {
         helper.assertTrue(ColdStorageLayer.LAYER.branches().size() == 4, "expected 4 branches, got " + ColdStorageLayer.LAYER.branches().size());
         java.util.Map<String, String> dealt = ColdStorageLayer.LAYER.deal(site.slots, 4711L);
         helper.assertTrue(dealt.size() == 3, "expected 3 dealt branches, got " + dealt);
-        helper.assertTrue(LevelChecks.run(Levels.get("thaw").join()).isEmpty(), "thaw level checks failed");
+        helper.assertTrue(LevelChecks.run(Levels.sculpt("thaw", Thaw::build).join()).isEmpty(), "thaw level checks failed");
         helper.succeed();
     }
 }

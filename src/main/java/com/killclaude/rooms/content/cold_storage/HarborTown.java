@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.cold_storage;
 
+import com.killclaude.physics.rope.RopeLook;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -14,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** What stands on {@link HarborLand}: streets of houses, the meeting house, wharves, the lighthouse and a whaler in the ice. */
 final class HarborTown {
@@ -28,6 +30,7 @@ final class HarborTown {
         TAKEN.add(new int[] {-88, 88, -44, 112});
         water(s, land);
         whaler(s);
+        rigging(s);
         wharf(s, -5, 44, 5, 84);
         wharf(s, 48, 26, 56, 62);
         wharf(s, -78, 2, -46, 10);
@@ -135,6 +138,27 @@ final class HarborTown {
             double lx = dx * Math.cos(pitch) - dy * Math.sin(pitch), ty = dx * Math.sin(pitch) + dy * Math.cos(pitch);
             BlockState put = whalerBlock(lx, ty * Math.cos(roll) + dz * Math.sin(roll), -ty * Math.sin(roll) + dz * Math.cos(roll));
             if (put != null) s.set(x, y, z, put);
+        }
+    }
+
+    /** A point on the whaler, along it, up from its waterline and across, where it lies in the land. */
+    private static Vec3 aboard(double lx, double ly, double lz) {
+        double roll = Math.toRadians(6), pitch = Math.toRadians(2), ty = ly * Math.cos(roll) - lz * Math.sin(roll), dz = ly * Math.sin(roll) + lz * Math.cos(roll);
+        return new Vec3(lx * Math.cos(pitch) + ty * Math.sin(pitch), ColdStorage.LAKE - lx * Math.sin(pitch) + ty * Math.cos(pitch), dz - 60);
+    }
+
+    /** Shrouds to both sides of each mast, stays from one to the next and to the bowsprit, and two lines that hold her to the ice. */
+    private static void rigging(Sculpt s) {
+        for (double[] mast : MASTS) for (int side = -1; side <= 1; side += 2) for (int k = -1; k <= 1; k++) {
+            double x = mast[0] + k * 3.2, half = ColdMassing.shipHalfBeam(x) * 0.72 - 0.6;
+            s.rope(aboard(mast[0], mast[1] * 0.86, side * 0.8), aboard(x, 9.8, side * half), 0, RopeLook.ROPE);
+        }
+        s.rope(aboard(MASTS[0][0], MASTS[0][1] - 1, 0), aboard(-61, 20.5, 0), 1, RopeLook.ROPE);
+        s.rope(aboard(MASTS[1][0], MASTS[1][1] - 1, 0), aboard(MASTS[0][0], MASTS[0][1] * 0.7, 0), 1, RopeLook.ROPE);
+        s.rope(aboard(MASTS[2][0], MASTS[2][1] - 1, 0), aboard(MASTS[1][0], MASTS[1][1] * 0.62, 0), 1, RopeLook.ROPE);
+        for (int[] post : new int[][] {{-46, -38}, {47, -36}}) {
+            s.box(post[0], ColdStorage.LAKE, post[1], post[0], ColdStorage.LAKE + 2, post[1], Blocks.SPRUCE_LOG);
+            s.rope(new Vec3(post[0] + 0.5, ColdStorage.LAKE + 2.5, post[1] + 0.5), aboard(post[0] < 0 ? -36 : 37, 9.5, 4), 2.5, RopeLook.ROPE);
         }
     }
 

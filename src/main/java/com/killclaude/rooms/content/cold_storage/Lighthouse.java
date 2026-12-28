@@ -92,11 +92,11 @@ public final class Lighthouse {
         int x0 = 67, x1 = 81, z0 = -21, z1 = -7;
         s.box(x0, LOW - 1, z0, x1, LOW - 1, z1, Frost.DECK);
         s.box(x0, LOW - 4, z0, x1, LOW - 2, z1, Frost.GRANITE);
-        s.box(x0, LOW, z0, x1, LOW + 6, z1, Blocks.MANGROVE_PLANKS);
+        s.box(x0, LOW, z0, x1, LOW + 6, z1, BuildingBlocks.CLAPBOARD_RED.get());
         for (int step = 0; step <= 8; step++) {
-            s.box(x0 - 1, LOW + 7 + step, z0 - 1 + step, x1, LOW + 7 + step, z0 - 1 + step, step < 8 ? Blocks.DEEPSLATE_TILES : Blocks.SNOW_BLOCK);
-            s.box(x0 - 1, LOW + 7 + step, z1 + 1 - step, x1, LOW + 7 + step, z1 + 1 - step, step < 8 ? Blocks.DEEPSLATE_TILES : Blocks.SNOW_BLOCK);
-            if (step > 0) s.box(x0, LOW + 6 + step, z0 - 1 + step, x0, LOW + 6 + step, z1 + 1 - step, Blocks.MANGROVE_PLANKS);
+            s.box(x0 - 1, LOW + 7 + step, z0 - 1 + step, x1, LOW + 7 + step, z0 - 1 + step, step < 8 ? BuildingBlocks.SHINGLES_SNOWY.block().get() : Blocks.SNOW_BLOCK);
+            s.box(x0 - 1, LOW + 7 + step, z1 + 1 - step, x1, LOW + 7 + step, z1 + 1 - step, step < 8 ? BuildingBlocks.SHINGLES_SNOWY.block().get() : Blocks.SNOW_BLOCK);
+            if (step > 0) s.box(x0, LOW + 6 + step, z0 - 1 + step, x0, LOW + 6 + step, z1 + 1 - step, BuildingBlocks.CLAPBOARD_RED.get());
             if (step > 0) s.clear(x0 + 1, LOW + 6 + step, z0 - 1 + step, x1 - 1, LOW + 6 + step, z1 + 1 - step);
         }
         s.clear(x0 + 1, LOW, z0 + 1, x1 - 1, LOW + 6, z1 - 1);

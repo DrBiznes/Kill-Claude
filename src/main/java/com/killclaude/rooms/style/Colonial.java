@@ -1,5 +1,6 @@
 package com.killclaude.rooms.style;
 
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import net.minecraft.core.Direction;
@@ -19,13 +20,13 @@ public final class Colonial {
     /** @param shutters a trapdoor, or null */
     public record Paint(Block wall, Block trim, Block shutters, Block door) {}
 
-    public static final Paint WHITE = new Paint(Blocks.SMOOTH_QUARTZ, Blocks.WHITE_CONCRETE, Blocks.DARK_OAK_TRAPDOOR, Blocks.CRIMSON_DOOR);
-    public static final Paint RED = new Paint(Blocks.MANGROVE_PLANKS, Blocks.WHITE_CONCRETE, null, Blocks.DARK_OAK_DOOR);
-    public static final Paint OCHRE = new Paint(Blocks.YELLOW_TERRACOTTA, Blocks.WHITE_CONCRETE, Blocks.WARPED_TRAPDOOR, Blocks.WARPED_DOOR);
-    public static final Paint SLATE = new Paint(Blocks.CYAN_TERRACOTTA, Blocks.WHITE_CONCRETE, null, Blocks.MANGROVE_DOOR);
+    public static final Paint WHITE = new Paint(BuildingBlocks.CLAPBOARD_WHITE.get(), Blocks.WHITE_CONCRETE, Blocks.DARK_OAK_TRAPDOOR, Blocks.CRIMSON_DOOR);
+    public static final Paint RED = new Paint(BuildingBlocks.CLAPBOARD_RED.get(), Blocks.WHITE_CONCRETE, null, Blocks.DARK_OAK_DOOR);
+    public static final Paint OCHRE = new Paint(BuildingBlocks.CLAPBOARD_OCHRE.get(), Blocks.WHITE_CONCRETE, Blocks.WARPED_TRAPDOOR, Blocks.WARPED_DOOR);
+    public static final Paint SLATE = new Paint(BuildingBlocks.CLAPBOARD_SLATE.get(), Blocks.WHITE_CONCRETE, null, Blocks.MANGROVE_DOOR);
     public static final Paint SHINGLE = new Paint(Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_OAK_LOG, Blocks.DARK_OAK_TRAPDOOR, Blocks.OAK_DOOR);
     public static final Paint BRICK = new Paint(Blocks.BRICKS, Blocks.SMOOTH_QUARTZ, Blocks.DARK_OAK_TRAPDOOR, Blocks.DARK_OAK_DOOR);
-    public static final Paint GRAY = new Paint(Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.STRIPPED_SPRUCE_LOG, null, Blocks.SPRUCE_DOOR);
+    public static final Paint GRAY = new Paint(BuildingBlocks.CLAPBOARD_GRAY.get(), Blocks.STRIPPED_SPRUCE_LOG, null, Blocks.SPRUCE_DOOR);
 
     /** A house: (x, z) is the middle of its front wall, y its ground floor's block, {@code half} its width to each side, {@code deep} its depth. */
     public record House(int x, int y, int z, Direction front, int half, int deep, int floors, Roof roof, Paint paint) {
@@ -130,12 +131,15 @@ public final class Colonial {
             int y = eave + (int) Math.floor(at) - 1;
             int x = h.wx(a, b), z = h.wz(a, b);
             boolean rake = Math.abs(a) == h.half + 1 && h.roof != Roof.FRONT_GABLE && h.roof != Roof.HIP || h.roof == Roof.FRONT_GABLE && (b == -1 || b == h.deep + 1);
-            boolean bare = rake || Noise.at(s.seed + 5, x / 3.2, y / 2.0, z / 3.2) > 0.7;
-            for (int fill = eave + (int) Math.floor(low); fill < y; fill++) s.set(x, fill, z, bare ? Blocks.DEEPSLATE_TILES : Blocks.SNOW_BLOCK);
-            if (grow >= 0.9) s.set(x, y, z, Sculpt.stairs(bare ? Blocks.DEEPSLATE_TILE_STAIRS : Blocks.SMOOTH_QUARTZ_STAIRS, up, false));
+            double snow = Noise.at(s.seed + 5, x / 3.2, y / 2.0, z / 3.2);
+            // Deep snow, thin snow, and where it has slid off.
+            BuildingBlocks.Roof tiles = rake || snow > 0.7 ? BuildingBlocks.SHINGLES : BuildingBlocks.SHINGLES_SNOWY;
+            boolean deep = !rake && snow < 0.45;
+            for (int fill = eave + (int) Math.floor(low); fill < y; fill++) s.set(x, fill, z, tiles.block().get());
+            if (grow >= 0.9) s.set(x, y, z, Sculpt.stairs(tiles.stairs().get(), up, false));
             else {
-                s.set(x, y, z, bare ? Blocks.DEEPSLATE_TILES : Blocks.SNOW_BLOCK);
-                if (at - Math.floor(at) >= 0.45) s.set(x, y + 1, z, Sculpt.slab(bare ? Blocks.DEEPSLATE_TILE_SLAB : Blocks.SMOOTH_QUARTZ_SLAB, false));
+                s.set(x, y, z, deep ? Blocks.SNOW_BLOCK : tiles.block().get());
+                if (at - Math.floor(at) >= 0.45) s.set(x, y + 1, z, Sculpt.slab(tiles.slab().get(), false));
             }
         }
         if (h.roof == Roof.HIP) for (int a = -h.half + 3; a <= h.half - 3; a++) for (int b = 3; b <= h.deep - 3; b++) {
@@ -159,7 +163,7 @@ public final class Colonial {
             put(s, nave, side * 7, y + i, b, Blocks.GLASS_PANE.defaultBlockState());
             put(s, nave, side * 6, y + i, b, Blocks.OCHRE_FROGLIGHT.defaultBlockState());
         }
-        BlockState white = Blocks.SMOOTH_QUARTZ.defaultBlockState(), trim = Blocks.WHITE_CONCRETE.defaultBlockState();
+        BlockState white = BuildingBlocks.CLAPBOARD_WHITE.get().defaultBlockState(), trim = Blocks.WHITE_CONCRETE.defaultBlockState();
         tower(s, nave, 4, y - 6, y + 21, white, trim);
         for (int i = 0; i < 3; i++) put(s, nave, 0, y + 11 + i, -4, Blocks.OCHRE_FROGLIGHT.defaultBlockState());
         for (int a = -1; a <= 1; a++) for (int i = 17; i <= 19; i++) for (int b : new int[] {-4, 4}) put(s, nave, a, y + i, b, (a == 0 && i == 18 ? Blocks.BLACK_CONCRETE : Blocks.GOLD_BLOCK).defaultBlockState());
@@ -172,7 +176,7 @@ public final class Colonial {
         put(s, nave, 1, y + 23, 1, Blocks.OCHRE_FROGLIGHT.defaultBlockState());
         for (int i = 29; i <= 52; i++) {
             double r = 3.4 * (1 - (i - 29) / 24.0);
-            for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) if (Math.hypot(a, b) <= r + 0.2) put(s, nave, a, y + i, b, (Noise.at(3, a, i / 4.0, b) > 0.6 ? Blocks.SNOW_BLOCK : Blocks.DEEPSLATE_TILES).defaultBlockState());
+            for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) if (Math.hypot(a, b) <= r + 0.2) put(s, nave, a, y + i, b, (Noise.at(3, a, i / 4.0, b) > 0.6 ? BuildingBlocks.SHINGLES_SNOWY.block().get() : BuildingBlocks.SHINGLES.block().get()).defaultBlockState());
         }
         put(s, nave, 0, y + 53, 0, Blocks.LIGHTNING_ROD.defaultBlockState());
     }

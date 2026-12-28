@@ -41,9 +41,9 @@ public final class ColdStorage {
 
     /** Every reserved place on the map (docs/layers/cold_storage/README.md §2). */
     public static final List<Plot> PLOTS = List.of(
-            plot("entry", Kind.ENTRY, 0, 76, 130, 9, Direction.NORTH, 0, 77, 120),
+            plot("entry", Kind.ENTRY, 0, 76, 130, 9, Direction.NORTH, 0, 77, 121),
             plot("combat_shrine", Kind.SHRINE, 40, 71, 112, 11, Direction.WEST, 28, 72, 112),
-            plot("cocoa_hut", Kind.SHOP, -32, 69, 108, 5, Direction.EAST, -26, 70, 108),
+            plot("cocoa_hut", Kind.SHOP, -32, 69, 108, 5, Direction.EAST, -27, 70, 108),
             plot("shop", Kind.SHOP, -56, LAKE, 40, 8, Direction.EAST, -47, LAKE + 1, 40),
             plot("lost_and_warm", Kind.SHOP, -19, 64, 94, 6, Direction.SOUTH, -19, 65, 101),
             plot("wide_spot", Kind.BRANCH, 74, 62, -14, 8, Direction.WEST, 64, 63, -14),
@@ -80,12 +80,15 @@ public final class ColdStorage {
         else {
             HotelShell.build(s);
             IceHotel.build(site, s);
+            HotelShell.clad(s);
             ColdPlaces.build(site, s);
             ColdDoors.build(site, s, List.of("door_west", "door_east"));
             HarborTown.build(s, land);
             Slide.build(site, s, land);
             Lighthouse.build(site, s);
+            ColdDetails.build(site, s, land);
             ColdArena.build(site, s);
+            ColdSecrets.build(site);
             ColdFinds.build(site, land);
             Flurries.build(site, s);
             Curling.build(site, s);
@@ -115,6 +118,10 @@ public final class ColdStorage {
         site.camera("slide_gully", 152, 100, -56, 134, 76, -28);
         site.camera("slide_above", 60, 330, -60, 58, 60, -76);
         site.camera("slide_mouth", 40, 70, -10, 70, 62, -34);
+        site.camera("warehouse", 44, 68, 22, 66, 68, 31);
+        site.camera("warehouses", -40, 66, 32, -66, 67, 20);
+        site.camera("houses", -8, 72, 100, 14, 70, 112);
+        site.camera("igloo", -46, 70, -62, -61, 63, -75);
         site.camera("steeple", -10, 74, 84, -56, 84, 100);
         site.camera("whaler", -30, 70, -22, 6, 82, -60);
         site.camera("hero", -28, 86, 118, 0, 72, -20);

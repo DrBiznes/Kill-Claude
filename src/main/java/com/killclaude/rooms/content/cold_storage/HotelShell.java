@@ -1,6 +1,7 @@
 package com.killclaude.rooms.content.cold_storage;
 
 import com.killclaude.rooms.level.Plot;
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.style.Frost;
 import net.minecraft.world.level.block.Block;
@@ -200,6 +201,31 @@ final class HotelShell {
             // Low snowy balcony parapet around the setback terrace edge
             s.box(x0, y1 + 1, z0, x1, y1 + 1, z1, Blocks.SNOW_BLOCK);
             s.clear(x0 + 1, y1 + 1, z0 + 1, x1 - 1, y1 + 1, z1 - 1);
+        }
+    }
+
+    /** Its rooms are of ice. From outside that shows nowhere: what anybody can see there gets the wall's boards. */
+    static void clad(Sculpt s) {
+        BlockState wall = BuildingBlocks.CLAPBOARD_WHITE.get().defaultBlockState();
+        int x0 = -128, x1 = -72, z0 = -62, z1 = -8;
+        for (int y = 67; y <= 150; y++) {
+            for (int z = z0; z <= z1; z++) {
+                first(s, x0, y, z, 1, 0, x1 - x0, wall);
+                first(s, x1, y, z, -1, 0, x1 - x0, wall);
+            }
+            for (int x = x0; x <= x1; x++) {
+                first(s, x, y, z0, 0, 1, z1 - z0, wall);
+                first(s, x, y, z1, 0, -1, z1 - z0, wall);
+            }
+        }
+    }
+
+    private static void first(Sculpt s, int x, int y, int z, int dx, int dz, int far, BlockState wall) {
+        for (int i = 0; i <= far; i++) {
+            BlockState at = s.v.at(x + dx * i, y, z + dz * i);
+            if (at.isAir()) continue;
+            if (at.is(Blocks.BLUE_ICE) || at.is(Blocks.PACKED_ICE)) s.set(x + dx * i, y, z + dz * i, wall);
+            return;
         }
     }
 }

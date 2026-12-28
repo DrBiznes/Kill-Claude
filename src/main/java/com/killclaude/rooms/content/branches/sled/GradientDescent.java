@@ -36,7 +36,7 @@ public final class GradientDescent {
     private GradientDescent() {}
 
     public static final String ID = "gradient_descent";
-    public static final BlockPos ORIGIN = new BlockPos(-1024, 32, -1664);
+    public static final BlockPos ORIGIN = new BlockPos(-1024, 32, -2176);
 
     /** Where feet are at the start, in the dip, on its rim, and at the end. */
     static final int PEAK = 191, DIP = 97, RIM = 102, LOWEST = 8;
