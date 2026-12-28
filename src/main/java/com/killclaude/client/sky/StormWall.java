@@ -40,7 +40,7 @@ final class StormWall {
         if (snow == null) snow = new DynamicTexture(image());
         for (int i = 0; i < SHEETS.length; i++) {
             // The figures stand at 200 to 222 from the middle.
-            if (i == 2) Backdrop.among(frame).haze(1e6f, 2e6f).tint(color.x * 0.62, color.y * 0.62, color.z * 0.66, 1).draw(inside, middle.x, middle.y, middle.z).done();
+            if (i == 2) Backdrop.among(frame).haze(1e6f, 2e6f).tint(color.x * 0.84, color.y * 0.84, color.z * 0.87, 1).draw(inside, middle.x, middle.y, middle.z).done();
             sheet(frame, middle, i, color, strength, flash, where);
         }
     }
@@ -55,10 +55,10 @@ final class StormWall {
         Matrix4f pose = frame.turned();
         BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, last ? DefaultVertexFormat.POSITION_COLOR : DefaultVertexFormat.POSITION_TEX_COLOR);
         // Nearer sheets are a little lighter, so that there is depth in it.
-        double light = 1 + 0.07 * which;
+        double light = 1 + 0.17 * which;
         // Each blows at a speed of its own. The picture repeats, so its place is kept small.
         double blow = frame.time() * (0.0011 + 0.0003 * which) % 1, fall = frame.time() * (0.0016 + 0.0002 * which) % 1;
-        float around = Math.round(r * Mth.TWO_PI / TILE), alpha = last ? 1 : (float) (0.4 + 0.35 * strength);
+        float around = Math.round(r * Mth.TWO_PI / TILE), alpha = last ? 1 : (float) (0.5 + 0.35 * strength);
         for (int side = 0; side < SIDES; side++) for (int k = 0; k + 1 < RISE.length; k++) {
             for (int c = 0; c < 4; c++) {
                 int s = side + (c == 1 || c == 2 ? 1 : 0), h = k + (c >= 2 ? 1 : 0);

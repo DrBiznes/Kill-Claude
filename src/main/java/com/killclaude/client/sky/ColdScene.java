@@ -28,7 +28,7 @@ final class ColdScene extends Scene {
     private static final @Nullable Vec3 LAMP = null;
     private static final double BEAM = 170, TURN = 0.012;
 
-    private static final Vec3 HAZE = new Vec3(0.14, 0.2, 0.31), CLOUD = new Vec3(0.13, 0.18, 0.28), SNOW = new Vec3(0.8, 0.87, 1);
+    private static final Vec3 HAZE = new Vec3(0.21, 0.24, 0.3), CLOUD = new Vec3(0.17, 0.2, 0.27), SNOW = new Vec3(0.8, 0.87, 1);
     /** From this far out the storm is all round whoever goes there. */
     private static final double EDGE = 150, IN_IT = 215;
     /** A flash inside the storm: at most one in this many ticks, and how long it glows. */

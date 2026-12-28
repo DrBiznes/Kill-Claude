@@ -15,7 +15,7 @@ First-pass land and stand-in massing for layer 3's world, **The Cache** (`docs/l
 - **Entry ledge & ramp:** Wooden ledge at `(0, 58, 126)` with a wall crack behind it and a 9-block-wide dark-oak stair descending north (`z = 115..102`) from `y = 58` to `y = 44`.
 - **NE shelf & wall stair:** Elevated smooth-stone shelf at `y = 78` around `door_high` `(96, 78, -84)` with a west landing covering `VISITS "shelf"` `(84.5, 79, -84.5)`, reached by a continuous walkable stone stair hugging the east cavern wall (`r = 126..132`) from `(126, 44, 31)` up to `(106, 78, -74)`.
 - **Grotto & long stair:** Underground stone chamber at `y = 26` spanning `reroll_shrine` `(74, 26, -112)` and the space beneath `diving_bell` `(56, 26, -88)`, keeping a solid roof below `y = 44` and `reroll_shrine` flat and dry in `bare = true`. A shallow 1-block-deep glowing grotto pool (dark prismarine & sea lantern floor at `y = 25`, water at `y = 26`) wraps the north, east, and south-east rim outside the shrine plot, fed by two slender back-wall waterfalls (`(85, -118)` and `(85, -106)`). Reached by a lighted 5-block-wide stone stair descending from sand `(30, 44, -112)` east to `(66, 26, -112)` at 1 block down every 2 blocks.
-- **Safety & colour rules:** All falling sand is settled onto sandstone (`Cache.settle`), `client/SeaLight` lights the cavern floor while warm lanterns mark paths and doorways, and teal/blue/purple/red/gold stay off walkable fight floors.
+- **Safety & colour rules:** All falling sand is settled onto sandstone (`Cache.settle`), `client/sky/CacheScene` lights the cavern floor while warm lanterns mark paths and doorways, and teal/blue/purple/red/gold stay off walkable fight floors.
 
 ## All 14 Plots (`Cache.PLOTS`)
 

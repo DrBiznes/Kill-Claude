@@ -72,7 +72,7 @@ final class FarLevel {
 
     /** @param haze where it starts and where it has taken everything: the same as on the real blocks, or the seam would show */
     void draw(Frame frame, float[] haze) {
-        if (ready()) render(frame.eye(), frame.modelView(), frame.projection(), haze);
+        if (ready()) render(frame.eye(), frame.camera().getLookVector(), frame.modelView(), frame.projection(), haze);
     }
 
     /** Built away from the render thread, once for as long as the game runs. */
@@ -103,7 +103,7 @@ final class FarLevel {
         return true;
     }
 
-    private void render(Vec3 eye, Matrix4f modelView, Matrix4f projection, float[] haze) {
+    private void render(Vec3 eye, Vector3f look, Matrix4f modelView, Matrix4f projection, float[] haze) {
         FogRenderer.levelFogColor();
         float fogStart = RenderSystem.getShaderFogStart(), fogEnd = RenderSystem.getShaderFogEnd();
         // Nothing further than this is drawn at all, so it is brought closer and made smaller, which looks the same.
@@ -124,6 +124,8 @@ final class FarLevel {
             // Only what reaches out of the real world's view. Its blocks are coarser and would stick out close by.
             double x = origin.getX() + tile.x - eye.x, z = origin.getZ() + tile.z - eye.z, wide = CELL * TILE;
             if (Math.hypot(Math.max(Math.abs(x), Math.abs(x + wide)), Math.max(Math.abs(z), Math.abs(z + wide))) < seen) continue;
+            // Nor what is behind the camera. A piece is as high as the whole level.
+            if ((x + wide / 2) * look.x + (origin.getY() + 90 - eye.y) * look.y + (z + wide / 2) * look.z < -180) continue;
             PoseStack pose = new PoseStack();
             pose.mulPose(modelView);
             pose.scale(scale, scale, scale);

@@ -79,8 +79,8 @@ One package of shared parts per layer makes separate builders' work read as one 
 
 ### 2d. The sky
 
-`client/RunSky` draws an early morning over a sea of clouds for the whole run dimension. A world with its own time of day is one line in `client/WorldTimes` (where it stands, how high the sun is, what its sky is tinted with): sun, haze and light
-follow. The Sandbox has noon that way.
+Every world has a sky, a horizon and weather of its own: [SKIES.md](SKIES.md). They are drawn by `client/sky`, not built. A new world needs one class there. Time of day is one line in
+`client/WorldTimes` (where the world stands, how high the sun is, what its sky is tinted with): sun, haze and light follow.
 
 ### 2e. Blocks of our own
 
