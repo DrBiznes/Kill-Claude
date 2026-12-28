@@ -221,7 +221,7 @@ Ready to send. The plan behind them is in [BIG_ROUND.md](BIG_ROUND.md): what wai
 
 ## 14. Physics and world features
 
-- **Goal:** loose things that answer to everything you do, and the thing each world is remembered for and that players use, as the chairlift on The Terraces.
+- **Goal:** loose things that answer to everything you do, and the one thing that stands out in each layer (ROOM_KIT §4f), as the chairlift on The Terraces.
 - **Read:** GAME_DESIGN §1b, COMBAT §2.7a. ROOM_KIT §4e and §4f, §5a on physics, research/SABLE. `rooms/lift` as the example.
 - **First: whatever hits a loose thing moves it** (GAME_DESIGN §1b). Guns, spells, explosions, melee and Slam, and enemies' shots push Sable bodies, through one call beside `SableBridge` that takes a point, a direction and a strength. The last one who pushed it gets the kill, as with
   Tool Use. Then a barrel that rolls (the one that bursts is 20's powder keg, `combat/keg`), a hinged pillar that falls, a rope swing. All on a playground plot with every weapon at hand. Watch the frame rate with twelve bodies and a fast gun.

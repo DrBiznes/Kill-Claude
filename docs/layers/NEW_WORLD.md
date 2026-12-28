@@ -74,7 +74,7 @@ What comes out of playing The Sandbox goes **here**, and the two briefs get chan
 | ~~Is a map of this size right?~~ | **Confirmed:** "a good size fun to walk across". Keep 290 across, and don't fill it up |
 | Is a finale that takes the landmark apart worth its blocks? | Yes, under 15,000 blocks and in steps |
 | Do four branches and a set feel like enough for a layer? | Yes |
-| Is the world's feature (the yacht there) used, or ridden once? | Used. If not, the sled and the bell get smaller |
+| Is what stands out in the layer (the yacht there) used, or ridden once? | Used. If not, the sled and the bell get smaller |
 | How hard is a layer, and how long? | About 20 minutes, today's difficulty steps |
 | Which way of building did The Sandbox settle: classes, order, checks? | §1, as it is today |
 

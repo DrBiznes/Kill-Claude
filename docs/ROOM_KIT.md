@@ -299,47 +299,58 @@ site.lift(lift);                                                   // the rest c
 - Models and textures are ours, from `art/lift/chairlift_models.py`. The way the rope is drawn (`RopeMesh`) is adapted from Create Aeronautics, whose **code** is MIT and whose **assets are
   all rights reserved**: never copy a model or texture from it. The notice is in `META-INF/licenses/simulated-project.txt` and stays there.
 
-### 4f. A way to get around of its own for every world
+### 4f. Two rules for every layer: fun to get around, and one thing that stands out
 
-**Decided** (james, 2026-12-27): every world has **at least one thing with a custom model that belongs to it and that players use,** as the chairlift belongs to The Terraces. "it could be simple like a
-launchpad or involved with sable features like the chairlift". On 2026-12-28 they said what they mean by it: "something cool like a zipline or launch pad or things like that to get around",
-"not two replicas of the same thing", and "think about cooler ways to use physics not just moving platforms around this is a physics engine". So:
+**Decided** (james, 2026-12-28), in place of the older rule that every world has one ride with a custom model:
 
-- **It gets you around,** and it is quicker than walking. **One per layer is enough** (james).
-- **No two layers have the same kind.** Look at the kinds in the table below before you choose. The sled and the yacht were both a deck on a fixed track: that kind is used up.
+1. **Getting around a layer is fun.** Crossing it is something you do, not a walk between places.
+2. **Each layer has one unique thing that stands out.** "it could be a huge mob like a giant dragon or the block model chairlifts that combine getting around and the cool thing".
+
+**One thing may do both,** as the chairlift does, and so far one does on every layer. It doesn't have to: a dragon asleep on a mountain is enough for the second rule, if the layer is fun to cross without it.
+
+**For getting around** (james, 2026-12-28: "something cool like a zipline or launch pad or things like that to get around", "think about cooler ways to use physics not just moving platforms around this is a physics engine"):
+
+- One ride per layer is enough. It needn't be a model of ours: launch pads, slopes, ropes and drops count too.
+- A ride is quicker than walking, and good for something besides: loot, a short cut, a fight.
 - **Physics should do something** that a platform on a path can't: tip, swing, throw, drag, float, break. A Sable body that only follows a line is a moving platform.
-- **It is good for something besides the ride:** loot, a short cut, a fight.
+
+**For what stands out:**
+
+- **Only this layer has it:** "not two replicas of the same thing". Look at the kinds in the table below first. The sled and the yacht were both a deck on a fixed track: that kind is used up.
+- It is what you would tell a friend about: a creature, a machine, a place that does something. An ordinary building or a view isn't enough.
 
 The rest of this section is Claude's call.
 
-- **Chosen in the world's brief, before the terrain,** with its size, where it starts and where it ends. The map is shaped round it: the chairlift works because there are cliffs.
-- **Tried in the playground before the world is built,** on a small plot of its own, ridden by a robot and by james. If it isn't fun there, it won't be in the world.
-- **You use it more than once.** It takes you somewhere, or does something in a fight. A thing to look at is an ornament.
-- **It grows out of the world's request and its toy** (STORY §4). Nobody should be able to move it to another world.
-- **It goes wrong gently:** you can always get off, nobody is stuck, it is back at its start for the next player, and it works for four.
-- **Nothing depends on it** that can't be reached another way, unless it runs by itself as the chairlift does.
+- **Both are chosen in the layer's brief, before the terrain,** with their size and place. The map is shaped round them: the chairlift works because there are cliffs.
+- **Tried in the playground before the layer is built,** by a robot and by james. If it isn't fun there, it won't be in the layer.
+- **What stands out does something,** and more than once: it takes you somewhere, or acts in the layer or in a fight. A thing to look at is an ornament.
+- **It grows out of the layer's request and its toy** (STORY §4). Nobody should be able to move it to another layer.
+- **A ride goes wrong gently:** you can always get off, nobody is stuck, it is back at its start for the next player, and it works for four.
+- **Nothing depends on a ride** that can't be reached another way, unless it runs by itself as the chairlift does.
 - The director may have one card for it (dev/DIRECTOR_HARNESS §7).
 
 **Learning from other mods,** Create and Create Aeronautics above all: look at how their machines move, how chunky the parts are, how you see what drives what. **Then draw our own.** Never copy a model, texture
 or sound. **Code only after reading that mod's licence,** file by file if need be, with its notice in `META-INF/licenses/`, as for the rope. In Aeronautics the code is MIT and all art is reserved. Every other
 mod is unknown until someone has looked. We depend on neither.
 
-| World | Kind | Its way around | |
+So far one thing does both on every layer:
+
+| World | Kind | What stands out, and gets you around | |
 |---|---|---|---|
 | **The Terraces** | Lift | The chairlift, up and down | Built, §4e. Nothing is added to it (james, 2026-12-28) |
 | **The Sandbox** | Ship | **The sand yacht.** The whole party on one deck, round the dunes. You set the sail at a winch, and under full sail it flies off the crests. Three crates lie in the sand: sail past fast enough, and the yacht tears them out and drags them behind it | Built, §4h and [its README](layers/sandbox/README.md) §5. "we can leave the sand yacht in", but "more usefull faster and used for something" (james). No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | Catapult | **The seesaw** (**Proposed**). A plank as long as a house over a log. Stand on the low end, somebody drops the anvil on the high one, and up you go. Alone, a rope lets the anvil go | A real body that tips and throws. Takes the place of the bellows, which was a launch pad with a picture on it |
 | **The Cache** | Cannon | **The torpedo tubes** (**Decided**, james, 2026-12-28). Climb in, and you fly across the cave on a torpedo, which goes on without you and blows up. The elevator, a little submarine, stays as the lift it is | Built, §4l and [its README](layers/cache/README.md) §5d |
-| **Cold Storage** | Slide | **The mountain slide.** Up by hoist, then 600 blocks down on a loose sled, over the harbor, round the mountain and through it | Built, §4j and [its README](layers/cold_storage/README.md) §4a |
+| **Cold Storage** | Slide | **The ice slide** down the mountain. Up by hoist, then 600 blocks down on a loose sled, over the harbor, round the mountain and through it | Built, §4j and [its README](layers/cold_storage/README.md) §4a |
 | **The hub** | Tube | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
-**Saved for later layers** (**Decided**, james, 2026-12-28). Take one of these for a new layer instead of a second way around for an old one:
+**Saved for later layers** (**Decided**, james, 2026-12-28). Take one of these for a new layer, not as a second ride for an old one:
 
 - **A sand speeder** for a bigger, open desert, more like a mesa: a hover bike as in Star Wars, steered freely, no Sable.
-- **A zipline** as a layer's own way around. Short ones inside a branch stay as they are.
+- **A zipline** as a layer's own ride. Short ones inside a branch stay as they are.
 - **A glider.**
 
-Later worlds choose theirs in their brief.
+Later layers choose theirs in their brief.
 
 ### 4g. Physics toys
 

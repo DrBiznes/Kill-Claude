@@ -282,9 +282,9 @@ Freed, it makes everybody warm (a full heal) and coughs up the wool, a little so
 - **Wide spot, second building: The Gift Factory.** A puzzle with conveyors that wrap whatever is on them.
 - **The Hookshot branch: Cold Chain.** You keep your speed when you let go on ice, and a post turns you round a corner. The Hookshot is shared code, so Claude builds it or gives it a brief of its own.
 
-## 5. The world's feature: the slide
+## 5. What stands out: the ice slide
 
-The slide is part of The Lighthouse (§4a), and it stays open: once somebody has been up there, the hoist and the sleds are there for the rest of the layer. The rope sled on rails that was here before is gone (james: "we can also get rid of the sled system").
+What this layer is remembered for (**Decided**, james, 2026-12-28; ROOM_KIT §4f), and its ride. The slide is part of The Lighthouse (§4a), and it stays open: once somebody has been up there, the hoist and the sleds are there for the rest of the layer. The rope sled on rails that was here before is gone (james: "we can also get rid of the sled system").
 
 ## 6. Things to push, tip and slide
 

@@ -140,7 +140,7 @@ It is dry. Whoever jumps down the shaft lands in the basin, unhurt. Its blue haz
 
 ### 5d. The torpedo tubes
 
-**Decided** (james, 2026-12-28): "the torpedo tubes do sound cool though". The way to get around that only this world has (ROOM_KIT §4f, §4l). Where they stand is Claude's call.
+**Decided** (james, 2026-12-28): "the torpedo tubes do sound cool though". What stands out in this layer, and what makes it fun to cross (ROOM_KIT §4f, §4l). Where they stand is Claude's call.
 
 **Built** (`CacheTubes`). Walk into the back of a tube, three pings, and you fly across the cavern sitting on a torpedo. Three of them make a round:
 
