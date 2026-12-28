@@ -1,6 +1,9 @@
 package com.killclaude.combat.gun.client;
 
+import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.items.ItemText;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -23,6 +26,13 @@ public final class GunClient {
     private static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         List<Component> lines = event.getToolTip();
+        // What it does, before Iron's Arms' numbers.
+        String build = GunBuilds.buildId(stack);
+        if (build != null && !lines.isEmpty()) {
+            List<Component> said = new ArrayList<>();
+            ItemText.add(said, "killclaude.gun." + build + ".desc");
+            lines.addAll(1, said);
+        }
         if (GunKit.isStarter(stack)) {
             // Right under the name, so it reads before Iron's Arms' stat block.
             lines.add(Math.min(1, lines.size()),

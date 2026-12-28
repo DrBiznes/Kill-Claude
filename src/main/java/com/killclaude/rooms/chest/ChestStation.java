@@ -43,6 +43,8 @@ public final class ChestStation extends BasicStation {
     private static Holds holds = Holds.REAL;
     private static boolean prices;
     private static @Nullable Row row;
+    /** For the self-test: all chests hold exactly this. */
+    public static @Nullable ItemStack sample;
 
     public ChestStation() {
         super("chests", "CHESTS", District.PLOTS, 12, Blocks.TERRACOTTA);
@@ -193,6 +195,7 @@ public final class ChestStation extends BasicStation {
 
         @Override
         public List<ItemStack> roll(ServerPlayer player, Chests.Spot spot, WeaponLoot.@Nullable Kind lean) {
+            if (sample != null) return List.of(sample.copy());
             RandomSource random = player.getRandom();
             List<ItemStack> golden = LootRolls.roll(player, LootRolls.Source.GOLDEN_CHEST, 3, random.nextLong());
             return switch (holds) {

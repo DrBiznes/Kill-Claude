@@ -177,6 +177,11 @@ The temperatures (LOOT, "Difficulty") stand in a column in the top left corner, 
 - **Ready up / Start** is the one main action, so it is the tallest button, right of that panel.
 - **Address:** top right, with Copy under it. The star thinks while the address is on its way.
 
+## 2i. What an item in a chest does (`client/hud/ItemLine`)
+
+Look at an item over an open chest, and a box where the short messages stand has its name in its tier's colour, its short line (COMBAT §3b) and what the buttons do. A short message pushes it up.
+The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for the whole card beside the crosshair. If many hearts push the box up to the crosshair, it leaves the buttons out.
+
 ## 3. Minimap (2026-12-27)
 
 [Diorama](research/DIORAMA.md) draws the ground as a small slanted model; we decide when it shows and how it looks at a place, and draw our frame and
