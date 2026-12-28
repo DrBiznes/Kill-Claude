@@ -78,6 +78,11 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
         goHome();
     }
 
+    /** Whether they stay at their place and turn back to it. Whoever walks about on their own doesn't. */
+    protected boolean keepsPost() {
+        return true;
+    }
+
     private void goHome() {
         getNavigation().stop();
         moveTo(post.x, post.y, post.z, postYaw, 0);
@@ -98,6 +103,13 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
         return false;
     }
 
+    /** How the arms are held, beyond what they carry. */
+    public enum Stance { NONE, READ, FISH }
+
+    public Stance stance() {
+        return Stance.NONE;
+    }
+
     public boolean stuck() {
         return entityData.get(STUCK);
     }
@@ -105,7 +117,7 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (position().distanceToSqr(post) > (roam + 6) * (roam + 6)) goHome();
+        if (keepsPost() && position().distanceToSqr(post) > (roam + 6) * (roam + 6)) goHome();
         if (!renovated) return;
         if (stuckFor > 0) {
             getNavigation().stop();
@@ -120,7 +132,7 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!level().isClientSide && roam == 0 && tickCount % 40 == 0 && level().getNearestPlayer(this, 6) == null) {
+        if (!level().isClientSide && keepsPost() && roam == 0 && tickCount % 40 == 0 && level().getNearestPlayer(this, 6) == null) {
             setYRot(postYaw);
             getLookControl().setLookAt(getX() - Math.sin(Math.toRadians(postYaw)) * 4, getEyeY(), getZ() + Math.cos(Math.toRadians(postYaw)) * 4);
         }
