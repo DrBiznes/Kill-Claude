@@ -347,7 +347,76 @@ wtmkH
     w.write(held(in_hand((-38, 16, 12), 0.5, 1), ((-10, 0, 0), (0, 5.2, 0.5), 0.85), ((0, 70, -45), (-1.7, -1.7, 0), 0.58)))
 
 
-ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code, git_pull, ban_hammer, zero_latency)}
+def cherry_picks():
+    """Three slim steel picks fanned out in one hand, points up, with a pair of cherries hanging from them."""
+    w = Weapon("cherry_picks")
+    one = """
+H.
+Ht
+Ht
+Ht
+Ht
+Ht
+Ht
+Ht
+hH
+gG
+km
+mk
+km
+mk
+km
+kk
+"""
+    deep = {"t": 0.5, "g": 1.7, "G": 1.7, "H": 0.9, "h": 0.9, "*": 1.2}
+    w.draw(one, deep, (8, 18, 7))
+    for side in (-1, 1):
+        w.draw(one, deep, (8 + side * 1.4, 17, 7), turn=("z", -22.5 * side, (8 + side * 1.4, 2, 8)))
+    # What ties them together, and the cherries on their stems.
+    w.draw("Ll\nlL", {"*": 5}, (8, 6.5, 7))
+    w.draw("""
+...jj.
+..j.j.
+.j...j
+.Xx..j
+xXxx.j
+xxxx.Xx
+.xx.xXxx
+....xxxx
+.....xx.
+""", {"j": 0.5, "*": 2.6}, (5.4, 9, 5), plane="front")
+    w.write(held(in_hand((-32, 18, 10), 0.62, 3), ((-10, 0, 0), (0, 3.6, 0.5), 0.85), ((10, 30, -20), (0.4, -0.8, 0), 0.9)))
+
+
+def throw_exception():
+    """A javelin whose head is an exclamation mark: a long clay blade with an edge of light, and a bead of clay behind it."""
+    w = Weapon("throw_exception")
+    w.draw("""
+...w...
+..tCt..
+..tCt..
+.tCOCt.
+.tCOCt.
+tCCOCCt
+tCCOCCt
+tCCOCCt
+tCCOCCt
+.tCOCt.
+.tCOCt.
+..cCc..
+...g...
+..gGg..
+.cCCCc.
+.CCOCC.
+.cCCCc.
+..gGg..
+""", {"w": 0.5, "t": 0.6, "C": 1.6, "O": 2.2, "c": 1.6, "g": 1.8, "G": 1.8, "*": 1.6}, (8, 32, 4.5))
+    pole = ["km", "mk", "km", "kk"] * 3 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk"] + ["gG", "bb"]
+    w.draw("\n".join(pole), {"g": 2.4, "G": 2.4, "b": 2.4, "*": 1.7}, (8, 14, 7))
+    w.write(held(in_hand((-36, 18, 16), 0.45, -4), ((-12, 0, 0), (0, 5.6, 0.5), 0.8), ((0, 70, -45), (-1.4, -1.4, 0), 0.52)))
+
+
+ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code, git_pull, ban_hammer, zero_latency, cherry_picks, throw_exception)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         ALL[name]()

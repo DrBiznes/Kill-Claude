@@ -16,6 +16,8 @@ public enum Move {
     BAN(20),
     /** The katana. SHEATHE lasts until the player lets go. */
     DRAW_RIGHT(10), DRAW_LEFT(10), DRAW_DOWN(13), SHEATHE(96), QUICKDRAW(16),
+    /** What is thrown ({@code combat/thrown}). AIM lasts until the player lets go. */
+    PICK(7), PICK_BACK(12), AIM(200), JAVELIN(12), VAULT(18),
     /** The slab hits the ground: nothing for the hands, but the view shakes. */
     LANDED(0);
 

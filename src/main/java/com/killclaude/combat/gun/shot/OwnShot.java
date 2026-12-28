@@ -29,7 +29,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** One thing a gun of ours shot. The server moves it, a new kind only says what happens each tick. Its position is its middle. Never saved. */
+/** One thing a gun of ours shot, or a weapon that is thrown. The server moves it, a new kind only says what happens each tick. Its position is its middle. Never saved. */
 public abstract class OwnShot extends Entity {
     private @Nullable UUID ownerId;
     private int shooterId = -1;
@@ -42,13 +42,14 @@ public abstract class OwnShot extends Entity {
         this.noPhysics = true;
     }
 
-    final void shoot(ServerPlayer owner, ItemStack gun, double damage, Vec3 from, Vec3 way) {
+    /** @param faster how many times its own speed */
+    final void shoot(ServerPlayer owner, ItemStack gun, double damage, Vec3 from, Vec3 way, double faster) {
         this.ownerId = owner.getUUID();
         this.shooterId = owner.getId();
         this.gun = gun;
         this.damage = damage;
         setPos(from);
-        setDeltaMovement(way.normalize().scale(speed()));
+        setDeltaMovement(way.normalize().scale(speed() * faster));
         owner.level().addFreshEntity(this);
     }
 
@@ -81,10 +82,13 @@ public abstract class OwnShot extends Entity {
 
     /** The first enemy on the way. */
     protected final @Nullable LivingEntity struck(ServerPlayer owner, Vec3 from, Vec3 to, double wide) {
-        AABB sweep = new AABB(from, to).inflate(wide);
-        return level().getEntitiesOfClass(LivingEntity.class, sweep, e -> KitTargeting.isValidTarget(owner, e)
-                        && (e.getBoundingBox().inflate(wide).contains(from) || e.getBoundingBox().inflate(wide).clip(from, to).isPresent())).stream()
-                .min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
+        return crossed(owner, from, to, wide).stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
+    }
+
+    /** Every enemy on the way. */
+    protected final List<LivingEntity> crossed(ServerPlayer owner, Vec3 from, Vec3 to, double wide) {
+        return level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(wide), e -> KitTargeting.isValidTarget(owner, e)
+                && (e.getBoundingBox().inflate(wide).contains(from) || e.getBoundingBox().inflate(wide).clip(from, to).isPresent()));
     }
 
     protected final List<LivingEntity> around(ServerPlayer owner, Vec3 at, double radius) {

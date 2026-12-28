@@ -178,7 +178,7 @@ public class MeleeItem extends ActionItem {
     // --- helpers --------------------------------------------------------------------------------
 
     /** Tells the player's own client what the hands do and where it carries them, and everybody what the body does. */
-    static void show(ServerPlayer player, Move move, double speed, Vec3 push, int glide) {
+    public static void show(ServerPlayer player, Move move, double speed, Vec3 push, int glide) {
         if (move.motion() != null) Motions.play(player, move.motion(), move.ticks(speed));
         // A test's player has nobody at the other end.
         if (player.connection != null && player.connection.hasChannel(MeleePayload.TYPE)) PacketDistributor.sendToPlayer(player, new MeleePayload(move, (float) speed, push, glide));

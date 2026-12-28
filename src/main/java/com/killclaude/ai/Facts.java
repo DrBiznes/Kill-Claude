@@ -77,6 +77,8 @@ public final class Facts {
         WEAPONS.put("git_pull", "a halberd, wide sweeps, its hook pulls light enemies in and pulls them to heavy ones");
         WEAPONS.put("ban_hammer", "a huge hammer, slow, one blow sends light enemies flying and walls hurt them");
         WEAPONS.put("zero_latency", "a katana, quick cuts, can sheathe it and cut everyone within eight blocks at once");
+        WEAPONS.put("cherry_picks", "small throwing picks, they stick in enemies and walls and all fly back at once");
+        WEAPONS.put("throw_exception", "a javelin, aimed long it goes through a whole row, can leap back and throw three");
     }
 
     /** What a weapon of the pool does, or null if nobody has written it down. */

@@ -63,6 +63,9 @@ public final class LooseHitGameTests {
             s.player.setXRot(60);
             grenade.start.run();
         }));
+        uses.add(action(s, "cherry pick", ThrownModule.CHERRY_PICKS.get(), false, 1, 30));
+        uses.add(action(s, "javelin", ThrownModule.THROW_EXCEPTION.get(), false, 24, 40));
+        uses.add(action(s, "zip bomb", ThrownModule.ZIP_BOMB.get(), false, 1, 50));
         uses.add(again(s, action(s, "spark", SpellModule.SPARK_WAND.get(), false, 4, 40)));
         uses.add(action(s, "thunderstrike", SpellModule.SPARK_WAND.get(), true, 40, 50));
         uses.add(action(s, "ember", SpellModule.EMBER_WAND.get(), false, 4, 30));

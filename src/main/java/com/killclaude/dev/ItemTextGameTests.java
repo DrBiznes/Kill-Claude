@@ -203,6 +203,11 @@ public final class ItemTextGameTests {
         item(w, "git_pull.more", MeleeTuning.HOOK_DAMAGE, MeleeTuning.HOOK_RECHARGE / 20.0);
         item(w, "ban_hammer.desc", 2, MeleeTuning.HAMMER_DAMAGE, MeleeTuning.POUND_DAMAGE);
         item(w, "ban_hammer.more", MeleeTuning.BAN_DAMAGE, MeleeTuning.BAN_WALL_DAMAGE, MeleeTuning.BAN_RECHARGE / 20.0);
+        item(w, "zip_bomb.desc", ThrownTuning.ZIP_RADIUS, ThrownTuning.ZIP_DAMAGE);
+        item(w, "cherry_picks.desc", ThrownTuning.PICK_DAMAGE, ThrownTuning.PICKS);
+        item(w, "cherry_picks.more", ThrownTuning.PICK_BACK_DAMAGE);
+        item(w, "throw_exception.desc", ThrownTuning.JAVELIN_DAMAGE, ThrownTuning.JAVELIN_FULL_DAMAGE);
+        item(w, "throw_exception.more", 3, ThrownTuning.JAVELIN_DAMAGE, ThrownTuning.VAULT_RECHARGE / 20.0);
         item(w, "zero_latency.desc", 2, MeleeTuning.KATANA_DAMAGE, MeleeTuning.KATANA_LAST_DAMAGE);
         item(w, "zero_latency.more", MeleeTuning.DRAW_DAMAGE, MeleeTuning.DRAW_REACH, MeleeTuning.DRAW_SHARP_DAMAGE, MeleeTuning.DRAW_RECHARGE / 20.0);
         item(w, "reply_all.desc", ReplyTuning.REPLY_DAMAGE, ReplyTuning.DAMAGE);

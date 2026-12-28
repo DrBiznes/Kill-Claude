@@ -82,6 +82,9 @@ public final class WeaponLoot {
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(MeleeModule.BAN_HAMMER.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(MeleeModule.ZERO_LATENCY.get()));
 
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(ThrownModule.CHERRY_PICKS.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(ThrownModule.THROW_EXCEPTION.get()));
+
         add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.SPARK_WAND.get()));
         add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY, BuildTag.EFFECT), () -> new ItemStack(SpellModule.EMBER_WAND.get()));
         add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.FROST_WAND.get()));
@@ -154,6 +157,7 @@ public final class WeaponLoot {
             entry("guns", grade, EnumSet.of(LootRolls.Source.SHRINE), EnumSet.of(Kind.GUN), Tier.COMMON);
             supply("hard_reset", grade, 40, ThrownModule.HARD_RESET, 2 + grade);
             supply("rate_limiter", grade, 30, ThrownModule.RATE_LIMITER, 1 + grade);
+            supply("zip_bomb", grade, 30, ThrownModule.ZIP_BOMB, 1 + grade);
             supply("scroll_of_interrupt", grade, 30, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
         }
         LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,

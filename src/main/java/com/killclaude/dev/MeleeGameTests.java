@@ -7,6 +7,9 @@ import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.combat.melee.MeleeItem;
 import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.melee.MeleeTuning;
+import com.killclaude.combat.thrown.PickShot;
+import com.killclaude.combat.thrown.ThrownModule;
+import com.killclaude.combat.thrown.ThrownTuning;
 import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.items.ItemTiers;
 import net.minecraft.core.BlockPos;
@@ -14,6 +17,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -243,7 +247,87 @@ public final class MeleeGameTests {
         helper.succeed();
     }
 
-    private static Stage stage(GameTestHelper helper, MeleeItem weapon) {
+    /** Picks stay in whom they hit, and tear through whoever stands in the way back. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "thrown_picks", timeoutTicks = 120)
+    public static void cherryPicksComeBack(GameTestHelper helper) {
+        Stage s = stage(helper, ThrownModule.CHERRY_PICKS.get());
+        LivingEntity far = target(s, 0, 7), beside = target(s, 3, 7);
+        LivingEntity[] near = {null};
+        helper.onEachTick(() -> {
+            still(far, beside);
+            if (near[0] != null) still(near[0]);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> input(s, false, true));
+        helper.runAtTickTime(5 + 3 * ThrownTuning.PICK_COOLDOWN - 2, () -> input(s, false, false));
+        helper.runAtTickTime(40, () -> {
+            lost(s, far, 3 * ThrownTuning.PICK_DAMAGE, "the one that was hit");
+            near[0] = target(s, 0, 3);
+        });
+        helper.runAtTickTime(45, () -> tap(s, true));
+        helper.runAtTickTime(65, () -> {
+            lost(s, far, 3 * (ThrownTuning.PICK_DAMAGE + ThrownTuning.PICK_BACK_DAMAGE), "the one they were stuck in");
+            lost(s, near[0], 3 * ThrownTuning.PICK_BACK_DAMAGE, "the one on the way back");
+            lost(s, beside, 0, "the one beside");
+            s.check(s.level.getEntitiesOfClass(PickShot.class, s.player.getBoundingBox().inflate(40)).isEmpty(), "picks are left over");
+            done(s, far, beside, near[0]);
+        });
+    }
+
+    /** A quick throw stops at the first, one that was aimed goes through both, and the leap goes back and throws again. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "thrown_javelin", timeoutTicks = 160)
+    public static void throwExceptionThrows(GameTestHelper helper) {
+        Stage s = stage(helper, ThrownModule.THROW_EXCEPTION.get());
+        LivingEntity first = target(s, 0, 4), second = target(s, 0, 7);
+        helper.onEachTick(() -> {
+            still(first, second);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> tap(s, false));
+        helper.runAtTickTime(18, () -> {
+            lost(s, first, ThrownTuning.JAVELIN_DAMAGE, "the first after a quick throw");
+            lost(s, second, 0, "the second after a quick throw");
+        });
+        helper.runAtTickTime(30, () -> input(s, false, true));
+        helper.runAtTickTime(30 + ThrownTuning.JAVELIN_AIM + 4, () -> input(s, false, false));
+        helper.runAtTickTime(75, () -> {
+            lost(s, first, ThrownTuning.JAVELIN_DAMAGE + ThrownTuning.JAVELIN_FULL_DAMAGE, "the first after a long one");
+            lost(s, second, ThrownTuning.JAVELIN_FULL_DAMAGE, "the second after a long one");
+            tap(s, true);
+        });
+        helper.runAtTickTime(100, () -> {
+            double after = 1000 - first.getHealth();
+            s.check(after > ThrownTuning.JAVELIN_DAMAGE + ThrownTuning.JAVELIN_FULL_DAMAGE, "nothing from the leap: " + after);
+            done(s, first, second);
+        });
+    }
+
+    /** The light ones end up in the middle, and it bursts among them. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "thrown_zip", timeoutTicks = 120)
+    public static void zipBombPacks(GameTestHelper helper) {
+        Stage s = stage(helper, ThrownModule.ZIP_BOMB.get());
+        LivingEntity left = light(s, 4.5, 5), right = light(s, -4.5, 5);
+        double[] closest = {99};
+        helper.onEachTick(() -> {
+            closest[0] = Math.min(closest[0], left.distanceTo(right));
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> {
+            s.player.setXRot(18);
+            tap(s, false);
+        });
+        helper.runAtTickTime(70, () -> {
+            s.check(closest[0] < 3, "they only got as near as " + closest[0]);
+            lost(s, left, ThrownTuning.ZIP_DAMAGE, "the left one");
+            lost(s, right, ThrownTuning.ZIP_DAMAGE, "the right one");
+            done(s, left, right);
+        });
+    }
+
+    private static Stage stage(GameTestHelper helper, Item weapon) {
         Stage s = new Stage(helper, AT);
         s.sheetNoCrit();
         s.cannotDie();

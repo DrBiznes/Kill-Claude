@@ -33,7 +33,10 @@ import net.minecraft.world.phys.Vec3;
 final class HeldScript {
     private HeldScript() {}
 
-    private static final String[] WEAPONS = {"blade", "reply_all", "pointer", "tab_shift", "legacy_code", "git_pull", "ban_hammer", "zero_latency"};
+    private static final String[] WEAPONS = {"blade", "reply_all", "pointer", "tab_shift", "legacy_code", "git_pull", "ban_hammer", "zero_latency", "cherry_picks", "throw_exception"};
+
+    /** Only these, by id and with commas in between, when there is no time for all of them. */
+    private static final String ONLY = System.getenv("KC_HELD");
 
     static void held(Map<String, PlacedButton> buttons) {
         // A number is the ticks a step stands before the next one.
@@ -42,7 +45,7 @@ final class HeldScript {
             player.setGameMode(GameType.ADVENTURE);
             player.teleportTo(player.serverLevel(), 0.5, Playground.STAND_Y, -20.5, 0f, 0f);
             List<ItemStack> all = all();
-            for (int i = 0; i < all.size(); i++) player.getInventory().setItem(i, all.get(i));
+            for (int i = 0; i < Math.min(9, all.size()); i++) player.getInventory().setItem(i, all.get(i));
             closeUp = true;
         });
         for (int i = 0; i < all().size(); i++) {
@@ -50,8 +53,10 @@ final class HeldScript {
             then(20, player -> {
                 // The last one's special may have carried them away.
                 player.teleportTo(player.serverLevel(), 0.5, Playground.STAND_Y, -20.5, 0f, 0f);
-                player.getInventory().selected = slot;
-                player.connection.send(new ClientboundSetCarriedItemPacket(slot));
+                // There are more of them than slots.
+                player.getInventory().setItem(slot % 9, all().get(slot));
+                player.getInventory().selected = slot % 9;
+                player.connection.send(new ClientboundSetCarriedItemPacket(slot % 9));
                 look(player, new Vec3(0.5, Playground.STAND_Y + 1.6, 0));
             });
             then(12, player -> backCamera = true);
@@ -60,7 +65,7 @@ final class HeldScript {
                 frontCamera = true;
             });
             then(8, player -> frontCamera = false);
-            if (slot >= WEAPONS.length) continue;
+            if (slot >= all().size() - 2) continue;
             // With the real keys: both buttons, one after the other.
             then(30, player -> bladeKeys = "");
             then(30, player -> bladeKeys = null);
@@ -103,7 +108,7 @@ final class HeldScript {
 
     private static List<ItemStack> all() {
         List<ItemStack> out = new ArrayList<>();
-        for (String id : WEAPONS) out.add(new ItemStack(BuiltInRegistries.ITEM.get(KcIds.id(id))));
+        for (String id : ONLY == null ? WEAPONS : ONLY.split(",")) out.add(new ItemStack(BuiltInRegistries.ITEM.get(KcIds.id(id))));
         out.add(new ItemStack(com.killclaude.combat.spell.SpellModule.SPARK_WAND.get()));
         out.add(GunBuilds.create("token_stream"));
         return out;
