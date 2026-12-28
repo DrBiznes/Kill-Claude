@@ -37,6 +37,8 @@ public final class LocalsStation extends BasicStation {
         List<StationButton> out = new ArrayList<>(List.of(
                 StationButton.asPlayer("garden_shed", "Garden Shed", "starts a run", "killclaude run trial locals terraces"),
                 StationButton.asPlayer("by_the_bucket", "By the Bucket", "starts a run", "killclaude run trial locals sandbox"),
+                StationButton.asPlayer("lost_and_warm", "Lost and Warm", "starts a run", "killclaude run trial locals cold_storage"),
+                StationButton.asPlayer("finest_findings", "Finest Findings", "starts a run", "killclaude run trial locals cache"),
                 StationButton.toggle("hide", "A fight", () -> scared ? "they hide" : "none near", player -> {
                     scared = !scared;
                     all(player.serverLevel()).forEach(l -> l.hide(scared));
