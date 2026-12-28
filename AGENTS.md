@@ -19,7 +19,8 @@ base package `com.killclaude`.
 | **Changing anything james has played** | `docs/PLAYTESTS.md` |
 | Puzzles, combat rooms, what a layer contains | `docs/ROOMS_AND_PUZZLES.md`, `docs/PLAYING_TOGETHER.md` (doors, dying, what a branch needs for a party) |
 | Anything a run must remember | `docs/dev/SAVING.md` |
-| Branch bosses and the finale | `docs/BOSSES.md` |
+| Branch bosses and the last boss of a layer | `docs/BOSSES.md` |
+| The end of the game: the way home, the last fight | `docs/FINALE.md` |
 | Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
 | Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
 | Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
