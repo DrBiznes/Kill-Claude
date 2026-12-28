@@ -64,6 +64,7 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Dockhand | *Stal* | *Strad*, *Relic* |
 | Stargazer | *otherside* | *Far*, *Relic* |
 | High Striker | *Mall* | *Cat*, *Pigstep* |
+| Grandfather | *Mellohi* | *Stal* |
 | Gardener | *Cat* | *Mellohi*, *Far* |
 | Firework bosses | *Strad* | *Pigstep*, *Mall* |
 | The Tutorial | *Creator* | *Precipice*, *Pigstep* |

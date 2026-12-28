@@ -60,6 +60,7 @@ last as long as it deserves?
 | **Moving Parts**, "getting around" | **The Stationmaster**, a toy engine clamped to the pole in the shed | Riding platforms | Its coupling can only be knocked loose by someone level with it, off a lift | It climbs higher, and what you ride runs faster, then the other way |
 | **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It throws crates at you; push one onto a lit plate, it reaches for it and the press comes down | Fewer plates, and it starts taking crates back |
 | **The Drop Tower**, "trying something scary" | **The High Striker**, a fairground strength machine | Height | Fall on its pad from high enough to ring the bell | It takes a higher stand each round, with more wind |
+| **The Clock Tower**, "being on time" | **The Grandfather** ([its page](layers/onboarding/CLOCK_TOWER.md)), a grandfather clock | The hands of a clock you make leap | He hops over the hand when it is on time; ring a bell and it comes early | He hears leaps from far away, then there are two hands |
 | **The Greenhouse**, "looking after something" | **The Gardener**, in the middle of its garden | Water level | Flood the garden and swim up to its bloom | It takes more valves, and roots hold them shut |
 | **Garbage Collection** (The Sandbox), "letting go" | **The Sweeper**, a street sweeper that can't leave anything lying about | Hookshot, things that fall | It runs under whatever is about to fall; a weight on its lid opens it | One weight, then two soon after each other, then three |
 | **Pull Request** (The Sandbox), "asking for help" | **The Stacker**, sitting on a pile of drawers | Hookshot, things you pull | You pull the bottom drawer out from under it | The handle is in front, then behind, then there are two |
@@ -608,7 +609,7 @@ and Claude explains it once.
 - **Its own attacks help you with it:** it stands dizzy for 3 s after an order that everybody got right or a mark hit back, which is the moment for the train, the crate or the wheel.
 - **Nothing hurts a friend,** and weapons only aim at one that wants to be hit just now.
 - **Only one branch freed:** that friend comes twice. At the end everybody who helped stands there and cheers.
-- **A new branch boss** needs one line in `Friend` and its part in `FriendEntity` to help here.
+- **A new branch boss** needs one line in `Friend` and its part in `FriendEntity` to help here. The Grandfather has none yet.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
