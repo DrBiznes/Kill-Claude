@@ -6,6 +6,7 @@ import com.killclaude.combat.PlayerAlly;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.net.SpellFxPayload.School;
 import com.killclaude.net.SpellFxPayload.Shape;
+import com.killclaude.physics.SableBridge;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -75,7 +76,7 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly {
         fly(way.scale(SubagentTuning.ROCKET_SPEED));
         Vec3 from = position(), to = from.add(getDeltaMovement());
         BlockHitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        if (wall.getType() != HitResult.Type.MISS) to = wall.getLocation();
+        if (wall.getType() != HitResult.Type.MISS) to = SableBridge.toWorld(level, wall.getLocation());
         LivingEntity struck = Targets.near(owner, to, 0.35).stream().findFirst().orElse(null);
         setPos(to);
         level.sendParticles(ParticleTypes.SMOKE, from.x, from.y + 0.1, from.z, 1, 0.02, 0.02, 0.02, 0);
