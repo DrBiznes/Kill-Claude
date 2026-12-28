@@ -33,11 +33,11 @@ the rule from the first playtest that everything must look vanilla.
 ```
 +------------------------------------------------------------------------------+
 | [party frames]             [ boss / wave bars ]            [ minimap, §3 ]  |
-| (co-op only)                                               [ difficulty   ]  |
+| [item procs]                                               [ difficulty   ]  |
 |                                                            [ effects      ]  |
 |                                   +                                         |
 |                                                                              |
-|                       [ short messages ]                    [ item procs ]  |
+|                       [ short messages ]                                    |
 |               ♥♥♥♥♥♥♥♥♥♥  (rows grow)  24  ▒▒▒▒▒▒▒▒▒▒ food                 |
 |               [=====☻=========▣========]  locator bar (XP bar slot)        |
 |   [tokens]    [ hotbar ]  [^^][|↗][↓][⌒]  mobility strip                   |
@@ -53,7 +53,7 @@ the rule from the first playtest that everything must look vanilla.
 | Difficulty | How hard the run has become | Top right | §2e |
 | Party frames | Teammates' head, name, health; "Down" | Top left, others only | §2d |
 | Boss and wave bars | Rounds, enemies left | Vanilla boss-bar slot | §2c |
-| Item procs | An item did something | Lower right, above the ammo | §2f |
+| Item procs | An item did something | Top left, under the party frames | §2f |
 | Short messages | What vanilla writes above the hotbar | Same place | In our box (`ActionLineMixin`) |
 | Minimap | The ground around you, goals, teammates | Top right | §3 |
 | Prices | A paid chest's cost in Tokens | Floating above the chest | With the loot work |
@@ -155,9 +155,27 @@ turns while he thinks about an answer. A tip has a gold edge, the copy's words a
 
 ## 2f. Item procs
 
-The item's icon hops up in a box with its tier's edge. Going off again makes it hop and count up in place; it leaves after 2.2 s. The
-first time ever an item goes off, its name stands above it. Sent by `PassiveTriggers.show`. Not shown: Retry, which works inside
-Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
+Late in a run a dozen items go off all the time, so each gets no more than a tile of 10 pixels with its icon and its tier's edge (Decided:
+james, 28 Dec: much smaller, upper left). The tiles stand under the party frames, 8 to a row and as wide as those, 3 rows at most.
+
+- **Nothing moves.** An item takes the first free place and keeps it until it has been quiet for 2.2 s. Going off again makes its tile
+  blink, at most every 0.4 s. There is no count: nobody can read a dozen of them in a fight.
+- **The first time since the game started** an item's name stands under the tiles, one name at a time.
+- They are hidden behind our inventory and pause screen.
+
+**Which items show one:** every item with a moment you could miss. `ProcFeed.show` is called each time and sends the same item at most 4
+times a second, so what goes off with every bullet (Blast Radius, Critical Path) can call it too. Some have a rule of their own:
+
+| Item | Shows |
+|---|---|
+| Lucky Seed, Cherry Pick | Only when a roll would have missed without that luck |
+| High Confidence, Token Limit | Only when a crit wouldn't have been one without it |
+| Fine-Tune, Backoff Anklet, Attention Head | From when they are at their strongest, for as long as they stay there |
+| Air Gap | When you hit or are hit in the air |
+| Retry | When a shot cost nothing. Iron's Arms' own line above the hotbar for that is left out while you carry one |
+| Tail Call | When a jump kept your landing speed. The only one the client shows by itself |
+
+Silent, because they only change a number all the time: Headroom, Low Latency, Swap Space, Pretraining, Overfitting, Frozen Weights.
 
 ## 2g. Inventory (`client/hud/KcInventoryScreen`)
 
