@@ -178,17 +178,18 @@ Freed, it climbs back to the bow and points forward, and the wool hangs from its
 
 A round copper tower, 60 high, with portholes and an old steam pump beside it. It was meant to empty the sea.
 
-**How rising works.** The tower's shaft is 24 across and full of water, and on the water lies a **raft, 14 across.** At each floor a **ring gallery** runs round the shaft, 4 wide, level with the raft. **Walking enemies stay on the galleries, flying ones come to the raft.** When a floor's fight is won, the pump is free: hit or use its handle, and the raft rises 10 in about 8 s to the next floor.
-On the way things come through the portholes. The raft is a moving platform on a set path, with foam and water drawn under it: real floating would tip people off.
+**How rising works.** The shaft is 24 across. A handle on the wall starts the pump, and after 4 s to get aboard the water rises, and on it a **raft, 13 across**, a body that moves on a set path. Nobody can be left behind: you swim up with the water, whoever is far below is put back on the raft, and it never leaves without anybody.
+On the way pipes burst. While one runs, the raft stands still. A valve that is hit shut springs open again after a while, so all of a set have to be shut at once. The last three blocks wait until everything that came through the portholes is gone.
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The boiler cellar** | A small raft in a small shaft. The handle is on the wall, not on the raft, and a valve lets the water out again. Push a barrel against the valve, pump, and jump on before it is too high. Safe |
-| 2 | **First floor** | A fight across the gap between raft and gallery. Barrels float in the gap and can be shoved into walkers' shins |
-| 3 | **Rising** | Half a minute on the raft. Pings through the portholes, and one valve that lets water out until somebody hits it shut |
-| 4 | **The keeper's room** | Breather on the gallery, supplies, a bed, a very wet book |
-| 5 | **Third floor** | The raft is loose and drifts from side to side, so the way to the gallery moves. Two waves |
-| 6 | **Boss** | The top basin under a glass roof, 38 across |
+| 1 | **The boiler cellar** | Three glass tanks that hold 8, 5 and 3, with the first one full. A valve beside each pours it into the tank on that side, until the one is empty or the other full. The pump wants 4 in both big ones, at the orange line. 7 pours at best, and every state leads back to the start. Safe |
+| 2 | **The first ride** | Pings. One valve, then two on opposite sides that stay shut for 7 s |
+| 3 | **The gallery** | A ring round the shaft, 4 wide, with the raft in the middle. Walkers on the ring, two waves. Supplies, and the second handle |
+| 4 | **The second ride** | Two opposite valves that stay shut for only 4 s, then three that stay for 6.5 s |
+| 5 | **Boss** | The basin, 24 across, which is what the tower holds. Its floor closes under the raft |
+
+`PumpTanks` is the cellar, with a solver a game test asks. `PumpRaft` is the rides: another burst is one more `Burst` in its list.
 
 **Boss: The Siphon.** A happy round pump with a hose for a nose. Bolted on: a flat gray drain box over its middle that swallows whatever you give it.
 
@@ -356,7 +357,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. *Built, PR 128 and 130.*
 2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. *Built, PR 132.* Its fixes: §12a.
 3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with `HoardArena.COLLECTOR` as its final boss. *Built, PR 148.*
-4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each. *Built, but the second and third lack their main idea: §12a.*
+4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each. *Built, but Sonar lacks its main idea: §12a.*
 5. The chest opens (§4). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 157.*
 6. The secrets. The bell's shaft, its three stops and the grotto. *Both built.* The Wreck with its boss, last because it is three rooms for each room.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
@@ -379,7 +380,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 - A boss needs all its texts: `sub`, `enter`, `hint1` to `hint3` and each with `.plain`, `round1`, `round2`, `free`. `round1` is said when round 1 is **lost**.
 - **The Cache paid 144% of its prices.** The limit is 110%. I made the fights of all three branches smaller. `[economy]` in the log of `runGameTestServer` says what each pays.
 
-**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own** (Sonar's dark, a Pump House that rises, the turntable, The Wreck). Left on the land: the things of §6.
+**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own.** The Pump House rises now (§7b): a robot plays it from its door to the boss, no person has. Still to come: Sonar's dark, the turntable, The Wreck. Left on the land: the things of §6.
 
 ## 13. Not tried by anybody
 
