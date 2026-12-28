@@ -177,6 +177,26 @@ final class LabScripts {
             for (int i = 0; i < (kind.equals("crawler") ? 220 : only != null ? 110 : 50); i++) {
                 then(1, player -> look(player, ((Entity) one[0]).getBoundingBox().getCenter()));
             }
+            // A boss is opened and beaten three times as well, up to where it is itself again.
+            if (kinds.size() < 8 && com.killclaude.enemy.EnemyEntities.all().stream().anyMatch(e -> e.isBoss() && e.id().getPath().equals(kind))) {
+                for (int round = 0; round < com.killclaude.enemy.boss.BossEntity.ROUNDS + 2; round++) { // two to spare: some fall over by themselves, and get up under the blow
+                    then(5, player -> {
+                        ((com.killclaude.enemy.boss.BossEntity) one[0]).forceDown();
+                        Entity boss = (Entity) one[0];
+                        player.teleportTo(player.serverLevel(), boss.getX(), floor, boss.getZ() - 6, 0f, 10f);
+                    });
+                    for (int i = 0; i < 12; i++) then(2, player -> look(player, ((Entity) one[0]).getBoundingBox().getCenter()));
+                    then(1, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) one[0],
+                            KcIds.id("selftest"), com.killclaude.combat.DamageEvent.Kind.AREA, 5000)));
+                    for (int i = 0; i < 25; i++) then(2, player -> look(player, ((Entity) one[0]).getBoundingBox().getCenter()));
+                }
+                then(1, player -> {
+                    closeUp = false;
+                    check("enemies: " + kind + " is freed", ((com.killclaude.enemy.boss.BossEntity) one[0]).isFreed(), "");
+                });
+                press(buttons, "fight/clear", 5);
+                continue;
+            }
             // Blasts open it too, one panel at a time.
             if (kind.equals("captcha")) for (int i = 0; i < com.killclaude.enemy.CaptchaEntity.PANELS; i++) {
                 then(30, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(player, (net.minecraft.world.entity.LivingEntity) one[0],

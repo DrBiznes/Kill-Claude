@@ -23,8 +23,8 @@ public final class HubHost {
     public static final BlockPos BUILD = new BlockPos(SITE.x(), SITE.y() + 1, SITE.z());
     /** Where he meets a party that comes back from a run: beside the way up, out of the lobby camera's sight. */
     public static final Stand WELCOME = stand(LANDING.x() - 3, LANDING.y() + 1, LANDING.z() - 6, LANDING.x(), LANDING.y() + 2, LANDING.z());
-    /** In front of the mail tube at the gate, for when he has to be there soon. */
-    public static final Vec3 TUBE = Site.mid(18, Homestead.GATE - 1, -80);
+    /** The bell that calls him to the gate, beside the road up to it. */
+    public static final BlockPos BELL = HubGate.BELL;
 
     /**
      * For each chore, by the id of its {@code Chore}, the places he goes back and forth between. One place for a chore he does

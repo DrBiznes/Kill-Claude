@@ -140,7 +140,8 @@ Package `world/hub/people`, with its own `client` part.
 It speaks only vanilla's protocol and not our mods', would take a place in the party, needs Node on the host's machine, and its README says that playing it on metered billing is "real money". Walking about costs us nothing.
 
 - **There is one Claude.** The one at the gate is the one who walks. His name is in the clay of his star, and nobody else is just called *Claude*. He is himself in both versions of the hub.
-- **The gate comes first.** Whoever comes within 34 blocks of it finds him there or sees him hurry. From far off he takes a mail tube. While the gate is open he stays.
+- **The bell at the gate calls him** (james's idea, 2026-12-28). It hangs beside the road, with a sign. Whoever rings sees him come running down the last 28 blocks of road, from wherever he was, and five seconds later at the latest he talks to them as if they had clicked him.
+- **The gate comes first.** He also comes without the bell when somebody has stood there for 12 seconds, or when the gate is open, and he doesn't leave while anybody is within 34 blocks of it.
 - **Clicked anywhere else** he says something; clicked again within half a minute he sets off to meet you at the gate.
 - **He goes on where nobody sees him.** His body is only there while its chunk runs; his day isn't.
 
@@ -157,10 +158,10 @@ It speaks only vanilla's protocol and not our mods', would take a place in the p
 
 He likes places near players best. **Greeting, mumbling and answering** are set lines in `hub_claude.json`: `killclaude.hub_claude.<event>.<n>`, and `doing.<id>.<n>` for what he mumbles at a chore. When you type near him he answers ([AI_DIRECTOR.md](AI_DIRECTOR.md) §5).
 
-**In code,** `world/hub/host`: `Mind` is his day, `HostEntity` the body, `Ways` the roads as a net (`Homestead.ROADS`), `BuildingSite` what he builds, `HubClaude` the way in for others: `near`, `lead`, `stopLeading`. Places are in `rooms/content/hub/HubHost`.
+**In code,** `world/hub/host`: `Mind` is his day, `HostEntity` the body, `Ways` the roads as a net (`Homestead.ROADS`), `BuildingSite` what he builds, `HubClaude` the way in for others: `near`, `lead`, `stopLeading`, `ring`. Places are in `rooms/content/hub/HubHost`.
 **A new chore** is one name in `Chore`, its places in `HubHost.CHORES`, a line in `Mind.work` and one in the lang file.
 **What he puts into the world** is taken away before it is saved, so the land always matches its plan.
-**Trying it:** playground, board WALKING CLAUDE. **Robots:** `KC_SELFTEST_ONLY=host` for every chore, `host_people` for clicks, the gate, coming back from a run and leading, `host_chat` for typing near him. `HubHostGameTests` holds every place to having ground and a way to it.
+**Trying it:** playground, board WALKING CLAUDE. **Robots:** `KC_SELFTEST_ONLY=host` for every chore, `host_people` for clicks, the bell, the gate, coming back from a run and leading, `host_chat` for typing near him. `HubHostGameTests` holds every place to having ground and a way to it.
 
 ## 8. Still to come
 

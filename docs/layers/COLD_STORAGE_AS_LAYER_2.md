@@ -14,6 +14,7 @@ It compiled, and all required tests passed but one, `aLayerPaysForMostOfIt`:
 
 - **The Snow Globe is the main reason:** it pays 0 for fights, because it has none yet, and 80 for the rest. The Rink pays 253 and 116, Thaw 56 and 92.
 - Its rooms are being built anew. **Measure again after that, before anybody touches a number.** Then bring The Rink down to about 250 as its brief says, if it isn't.
+- **On layer 3, where it is now, it pays enough:** 78 to 90% (NEW_WORLD §2). It falls short only as layer 2.
 - **Not measured:** parties of two and four here, and The Cache in this order. The test stops at its first failure.
 
 ## 2. What changes by itself
@@ -24,7 +25,7 @@ It goes by the number of the layer in the run: prices and pay (`Economy`), healt
 
 | What | Where | How |
 |---|---|---|
-| The route | `Layers.ROUTE` | `cold_storage` into the second list, `fine_print` into the third once it can be won |
+| The route | `Layers.ROUTE` | `cold_storage` from the third list to the second, `fine_print` into the third once it can be won |
 | Its enemies' home | `Cast.HOMES` | 3 to 2 |
 | **Who is met there first** | `Cast.LISTS`, ENEMIES §4 | Race Condition and Guardrail count as layer 3 kinds. **Claude's call:** they stay, and layer 2 is where they are new. The Cache and The Fine Print both bring Broadcaster and Captcha instead, so layer 3 still has two new ones, whichever way a run went |
 | The table in the hub | `MiniWorld.ALL` | 3 to 2. `MiniatureGameTests` checks the first two layers, and HUB §4a says when a table appears |
