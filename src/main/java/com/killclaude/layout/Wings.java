@@ -41,6 +41,21 @@ public final class Wings {
     /** Started from the playground only, until james has played it (docs/sets/SAND_WORKS.md). */
     private static final Wing SAND_WORKS = new Wing(SandWorks.SET.id(), () -> Levels.get(SandWorks.SET.id()).join(), EnemyEntities.CORE_DUMPER.id(), Blocks.MAGENTA_WOOL, 0xC74EBD, SandWorks.SET.says());
 
+    /**
+     * Started from the playground only: branches of a world that has no {@link Layer} yet, or that james hasn't played. No run draws one.
+     * One line each; {@code host} is the map such a run stands on.
+     */
+    public record Guest(Wing wing, String host, String world) {}
+
+    private static final List<Guest> GUESTS = List.of(
+            new Guest(SAND_WORKS, "sandbox", "sandbox"),
+            new Guest(com.killclaude.rooms.content.branches.paper_dragon.PaperDragon.WING, "terraces", "fine_print"),
+            new Guest(com.killclaude.rooms.content.branches.magic_lantern.MagicLantern.WING, "terraces", "fine_print"));
+
+    public static List<Guest> guests() {
+        return GUESTS;
+    }
+
     /** One that two layers share is in here once. */
     public static List<Wing> all() {
         return Layers.ALL.stream().flatMap(layer -> layer.branches().stream()).distinct().toList();
@@ -48,11 +63,11 @@ public final class Wings {
 
     /** Whether this build still has it: a saved run may be older. */
     public static boolean exists(String id) {
-        return all().stream().anyMatch(wing -> wing.id().equals(id)) || id.equals(SAND_WORKS.id());
+        return all().stream().anyMatch(wing -> wing.id().equals(id)) || GUESTS.stream().anyMatch(guest -> guest.wing().id().equals(id));
     }
 
     public static Wing get(String id) {
-        if (id.equals(SAND_WORKS.id())) return SAND_WORKS;
+        for (Guest guest : GUESTS) if (guest.wing().id().equals(id)) return guest.wing();
         return all().stream().filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
     }
 }

@@ -60,6 +60,12 @@ final class RunCommands {
         for (Wings.Wing wing : Wings.all()) {
             branches.then(Commands.literal(wing.id()).executes(ctx -> start(ctx, mapWith(wing), null, Run.BRANCH + wing.id())));
         }
+        // Branches the playground starts and no run draws, on a map that lends them a door.
+        for (Wings.Guest guest : Wings.guests()) {
+            if (guest.wing().made()) continue;
+            bosses.then(Commands.literal(guest.wing().id()).executes(ctx -> start(ctx, guest.host(), null, guest.wing().id())));
+            branches.then(Commands.literal(guest.wing().id()).executes(ctx -> start(ctx, guest.host(), null, Run.BRANCH + guest.wing().id())));
+        }
         // Each has two of the freed bosses to help against The Tutorial; together, all of them.
         for (var lessons : Map.of("finale_a", "line_of_sight/containment", "finale_b", "moving_parts/load_test", "finale_c", "drop_tower/greenhouse", "finale_d", "firework_shed/containment").entrySet()) {
             bosses.then(Commands.literal(lessons.getKey()).executes(ctx -> start(ctx, "terraces", null, Run.FINALE + lessons.getValue())));

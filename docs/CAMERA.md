@@ -40,6 +40,16 @@ It is built on [Perspective API](research/PERSPECTIVE_API.md). In code: `camera`
 
 In The Wreck ([Cache](layers/cache/README.md) §7a) a roll puts you into a copy of the ship that lies on another side. `ShipRoll` turns the view back by as much in the same moment, so the first picture is the one from before, and lets it go within 0.9 s: the ship seems to roll round you. The server starts it with `Films.roll`. Whoever has movement tilt at 0 gets a cut instead.
 
+## 3b. From the side
+
+Some places are a picture you walk about in: a strip three blocks deep in front of a wall, where in your own eyes you see nothing of the wall. There the camera stands off to one side and looks straight at it, level, like the stalls at a stage (**Claude's call**; the first is The Magic Lantern, [its page](layers/fine_print/MAGIC_LANTERN.md) §2a).
+
+- The server says where such places are: `Films.sideViews(player, zones)` with a `SideZone` each (the box you stand in, where the camera is, which way it looks, the angle). `SideView` on the client does the rest, and goes back to your own view when you step out.
+- Where the place is wider than the picture, the camera slides along with you and stops at the ends.
+- **The keys go by the picture:** left and right along it, forward into it, back towards the camera. **The mouse still turns and tilts you,** so you aim as always, and the crosshair sits on what your eyes look at, as over the shoulder.
+- It is above the view over the shoulder and below films. Looking through a scope leaves it.
+- Nothing may stand between the camera and the place. The Magic Lantern keeps its cards and its lamp behind the camera for that.
+
 ## 4. Films
 
 A film starts wherever the camera is and ends in the player's own view, so there is never a cut. Meanwhile the HUD is gone, bars close in, and the controls rest. Jump skips it.
