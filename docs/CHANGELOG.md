@@ -45,9 +45,9 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - **(fix)** On The Terraces the paths to The Firework Shed, the greenhouse and the garden station are clear: no hedge, tree, flower bed or cliff stands across them anymore.
 - **(fix)** Taking a branch's wool ends every fight still open in it, so an enemy left in an earlier room no longer keeps you in.
 - **(fix)** When a fight keeps a way out shut, the game says so and how many enemies are left, and marks them. The wave display stays while a fight you left is still open.
-- **(fix)** Food costs more. Everything earned and sold grows by the same rule from layer to layer, and every branch pays the same.
 - **(fix)** Placing a wool has a victory piece of its own, and no calm song plays over it.
 - **(fix)** Buttons, levers, bells and the yacht's winch work with a blade or a spell in hand.
+- **(fix)** Shots hit the train boss's buckle, the Gardener's bloom and the Siphon's hose when you aim at them.
 - **(fix)** The view over the shoulder (V) aims right at things that move, and no longer passes through them.
 - **(fix)** Enemy shots, lines and beams, parcels and the pet's rocket stop where they hit a crate or anything else that moves.
 - The playground has a slide with a loose sled, a page of ropes, Minecraft's inventory on E with tabs for our things, and the menu on Q.
