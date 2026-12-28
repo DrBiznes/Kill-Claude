@@ -138,7 +138,7 @@ public final class RoomShots {
                 if (parts.length > 2 && java.util.Arrays.stream(parts[2].split(",")).noneMatch(camera.name()::contains)) continue;
                 if (!texts && !signs && !borders && parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
                 // Far from the last one, the client has a whole view of chunks to receive and build.
-                int settle = last == null || last.distanceTo(camera.eye()) > 48 ? borders ? 150 : 260 : 60;
+                int settle = last == null || last.distanceTo(camera.eye()) > 48 ? 260 : 60;
                 last = camera.eye();
                 STEPS.add(new Step(settle, player -> look(player, level, site.world(camera.eye()), site.world(camera.look()))));
                 STEPS.add(new Step(4, player -> {
