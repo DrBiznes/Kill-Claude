@@ -19,7 +19,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.horse.Variant;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -70,8 +69,10 @@ public final class Derby {
     private static int heat, clock;
     private static Course course;
     private static final Map<UUID, Rider> RIDERS = new LinkedHashMap<>();
-    private static FrontierHorse rival;
-    private static ArmorStand jockey;
+    /** His clockwork horse, and Odds-On on its saddle. Both are tin: where they are is worked out here. */
+    private static TinEntity rival, jockey;
+    /** Where the top of the saddle is, above the horse's feet. */
+    private static final double SADDLE = 1.44;
     private static double rivalAlong, rivalSlower;
     private static int rivalHome, burn, rest, sinceBale;
     private static boolean gateShut, lastWon;
@@ -150,20 +151,22 @@ public final class Derby {
     private static void rival(ServerLevel level) {
         if (rival != null) rival.discard();
         if (jockey != null) jockey.discard();
-        rival = new FrontierHorse(FrontierModule.HORSE.get(), level);
-        rival.setVariant(Variant.BLACK);
-        rival.setNoGravity(true);
-        rival.setCustomName(Component.translatable("killclaude.frontier.odds_on"));
-        rival.setCustomNameVisible(true);
+        rival = FrontierModule.TIN_MACHINE.get().create(level);
+        jockey = FrontierModule.TIN_MACHINE.get().create(level);
+        if (rival == null || jockey == null) return;
+        rival.kind("clockwork_horse");
+        jockey.kind("odds_on");
+        jockey.setCustomName(Component.translatable("killclaude.frontier.odds_on"));
+        jockey.setCustomNameVisible(true);
         moveRival(level);
         level.addFreshEntity(rival);
-        jockey = new ArmorStand(level, rival.getX(), rival.getY(), rival.getZ());
-        jockey.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-        jockey.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        jockey.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
-        jockey.setInvulnerable(true);
         level.addFreshEntity(jockey);
-        jockey.startRiding(rival, true);
+    }
+
+    /** The same loop on horse and rider, which are made to go together. */
+    private static void rivalPlays(String horse, String rider) {
+        if (rival != null) rival.loop(horse);
+        if (jockey != null) jockey.loop(rider);
     }
 
     private static void moveRival(ServerLevel level) {
@@ -175,9 +178,7 @@ public final class Derby {
         while (y > Frontier.ORIGIN.getY() + F - 4 && level.getBlockState(new BlockPos(x, y - 1, z)).getCollisionShape(level, new BlockPos(x, y - 1, z)).isEmpty()) y--;
         float yaw = (float) Math.toDegrees(Math.atan2(-at[2], at[3]));
         rival.moveTo(world.x, y, world.z, yaw, 0);
-        rival.setYBodyRot(yaw);
-        rival.setYHeadRot(yaw);
-        rival.setDeltaMovement(Vec3.ZERO);
+        jockey.moveTo(world.x, y + SADDLE, world.z, yaw, 0);
     }
 
     static void tick(ServerLevel level, List<ServerPlayer> here) {
@@ -202,6 +203,8 @@ public final class Derby {
 
     private static void count(ServerLevel level, Map<UUID, ServerPlayer> present) {
         int left = COUNT - clock;
+        // His pistol goes off at 0.8 of the 1.4 s it takes him to raise it.
+        if (left == 16 && jockey != null) jockey.act("start");
         if (left % 20 == 0 && left > 0) {
             for (Rider rider : RIDERS.values()) {
                 ServerPlayer player = present.get(rider.id);
@@ -220,6 +223,7 @@ public final class Derby {
         level.sendParticles(ParticleTypes.POOF, rival.getX(), rival.getY() + 3, rival.getZ(), 8, 0.1, 0.2, 0.1, 0.02);
         phase = Phase.RUN;
         clock = 0;
+        rivalPlays("gallop", "gallop");
     }
 
     private static void run(ServerLevel level, Map<UUID, ServerPlayer> present) {
@@ -271,11 +275,15 @@ public final class Derby {
             }
         }
         if (!straight) burn = 0;
+        // The second of warning is his `rocket`, which is as long; then the burn.
+        boolean warns = straight && burn == 0 && rest > 0 && rest <= WARN;
+        rivalPlays(burn > 0 ? "boost" : warns ? "rocket" : "gallop", burn > 0 ? "boost" : warns ? "rocket" : "gallop");
         double pace = (burn > 0 ? ROCKET : kind == Course.Stretch.SLOW ? SLOW : PACE) * (1 - rivalSlower);
         rivalAlong += pace / 20;
         if (burn > 0) level.sendParticles(ParticleTypes.FLAME, rival.getX(), rival.getY() + 1, rival.getZ(), 3, 0.15, 0.15, 0.15, 0.01);
         if (kind == Course.Stretch.BALES && ++sinceBale >= BALE_EVERY) {
             sinceBale = 0;
+            if (jockey != null) jockey.act("attack_bale");
             double[] behind = course.at(rivalAlong - 2.5);
             BALES_COMING.put(BlockPos.containing(FrontierWalk.world(behind[0], F + 1, behind[1])), clock + BALE_WARN);
         }
@@ -371,6 +379,7 @@ public final class Derby {
         phase = Phase.OVER;
         clock = 0;
         lastWon = beaten;
+        rivalPlays(beaten ? "idle" : "happy", beaten ? "beaten" : "happy");
         Rider winner = RIDERS.values().stream().filter(rider -> rider.home >= 0).min(Comparator.comparingInt(rider -> rider.home)).orElse(null);
         if (beaten) {
             WINS.merge(winner.name, 1, Integer::sum);
