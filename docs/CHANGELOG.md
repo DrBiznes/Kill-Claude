@@ -7,6 +7,8 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 
 **The worlds**
 - The Terraces has a second building for the tower spot: **The Clock Tower**, with a boss of its own, The Grandfather. A run has either it or the Drop Tower.
+- The Terraces and The Sandbox each have another second building: **The Playhouse** with The Prompter, and **The Buried Pyramid** with The Sphinx.
+- The branches of The Cache look like the inside of the Nautilus, and The Snow Globe stands in a giant curio shop.
 
 - In The Sandbox a sand yacht waits behind the castle. It sails faster than before, and at full sail it tears crates with loot out of the dunes.
 - The Cache is closer to 20,000 Leagues Under the Sea: the elevator is a riveted submarine that rides on down past wrecks and a squid to a lost city, and an iron whale lies on
@@ -16,6 +18,11 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - All chests have new models. The mystery box and the shrines are big machines that move.
 - Ropes and chains hang and swing, and slanted chains no longer look broken.
 - Every world shows a bar with its name while it loads.
+
+**Tokens**
+- Food costs about as much as a small chest, so it is a choice now. **(fix)**
+- Every branch pays the same, whether it is full of fights or of puzzles: 200 Tokens on layer 1. The wool pays whatever its rooms and enemies didn't.
+- Later layers pay more and charge more in step. What you carry over from the layer before buys a little less there.
 
 **Weapons**
 - Three guns that shoot something of their own: the **Rubber Duck Launcher**, the **Pop-Up Blocker** and the **404**.
@@ -33,10 +40,14 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - **(fix)** On The Terraces the paths to The Firework Shed, the greenhouse and the garden station are clear: no hedge, tree, flower bed or cliff stands across them anymore.
 - **(fix)** Taking a branch's wool ends every fight still open in it, so an enemy left in an earlier room no longer keeps you in.
 - **(fix)** When a fight keeps a way out shut, the game says so and how many enemies are left, and marks them. The wave display stays while a fight you left is still open.
+- **(fix)** Food costs more. Everything earned and sold grows by the same rule from layer to layer, and every branch pays the same.
+- **(fix)** Placing a wool has a victory piece of its own, and no calm song plays over it.
+- **(fix)** Buttons, levers, bells and the yacht's winch work with a blade or a spell in hand.
 - **(fix)** The view over the shoulder (V) aims right at things that move, and no longer passes through them.
 - **(fix)** Enemy shots, lines and beams, parcels and the pet's rocket stop where they hit a crate or anything else that moves.
 - The playground has a slide with a loose sled, a page of ropes, Minecraft's inventory on E with tabs for our things, and the menu on Q.
 - The chairlift's leg rest is attached to its seat.
+- The playground has the first piece of a storybook world, The Fine Print: a book whose pages turn into rooms.
 - The playground plays six songs instead of one.
 
 ## 0.1.0, 2026-12-28 (`2586b395`)

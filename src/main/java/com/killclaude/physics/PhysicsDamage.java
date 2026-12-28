@@ -88,7 +88,7 @@ public final class PhysicsDamage {
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, body.box().inflate(0.15), LivingEntity::isAlive)) {
                 if (target.isSpectator() || GrabController.isHolding(target, body.id())) continue;
                 if (credit != null && now < credit.safeUntil && target.getUUID().equals(credit.player)) continue;
-                if (body.id().equals(SableBridge.bodyUnder(target))) continue;
+                if (body.id().equals(SableBridge.bodyUnder(target)) || !com.killclaude.physics.page.Passing.touches(target, body.id())) continue;
                 long pair = body.id().getLeastSignificantBits() ^ target.getUUID().getLeastSignificantBits();
                 Long again = REHIT.get(pair);
                 if (again != null && now < again) continue;

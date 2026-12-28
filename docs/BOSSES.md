@@ -61,11 +61,13 @@ last as long as it deserves?
 | **Load Test**, "lifting with your knees" | **The Dockhand**, a crane claw on rails | Heavy things | It throws crates at you; push one onto a lit plate, it reaches for it and the press comes down | Fewer plates, and it starts taking crates back |
 | **The Drop Tower**, "trying something scary" | **The High Striker**, a fairground strength machine | Height | Fall on its pad from high enough to ring the bell | It takes a higher stand each round, with more wind |
 | **The Clock Tower**, "being on time" | **The Grandfather** ([its page](layers/onboarding/CLOCK_TOWER.md)), a grandfather clock | The hands of a clock you make leap | He hops over the hand when it is on time; ring a bell and it comes early | He hears leaps from far away, then there are two hands |
+| **The Playhouse**, "speaking up" | **The Prompter** ([its page](layers/onboarding/PLAYHOUSE.md)), a prompter's box | Ropes that let scenery down | Its own shout comes back from scenery in front of it | It picks places without scenery, then the shout blows the flat away and takes two |
 | **The Greenhouse**, "looking after something" | **The Gardener**, in the middle of its garden | Water level | Flood the garden and swim up to its bloom | It takes more valves, and roots hold them shut |
 | **Garbage Collection** (The Sandbox), "letting go" | **The Sweeper**, a street sweeper that can't leave anything lying about | Hookshot, things that fall | It runs under whatever is about to fall; a weight on its lid opens it | One weight, then two soon after each other, then three |
 | **Pull Request** (The Sandbox), "asking for help" | **The Stacker**, sitting on a pile of drawers | Hookshot, things you pull | You pull the bottom drawer out from under it | The handle is in front, then behind, then there are two |
 | **The Hourglass** (The Sandbox) | **The Egg Timer** (§26) | Sand that runs out | It gets stuck in the neck when it stands on the ring as the sand goes | It hops, then the glass runs by itself |
 | **The Toy Boat** (The Sandbox) | **The Skipper** (§28) | A deck that tips | It slides into the mast | An anchor to knock loose, then waves |
+| **The Buried Pyramid** (The Sandbox) | **The Sphinx** ([its page](layers/sandbox/PYRAMID.md)), a stone cat | Keys that come out again | It goes into an open tunnel, and the gate shuts on its tail | It looks who waits at the lock, then wants both ends open |
 | **High Noon** (The Sandbox) | **Brain Freeze** (§36), an ice lolly | Sunlight | A beam from a mirror melts its ice | It ices the mirrors over, then the sun moves |
 | **The Toy Chest** (The Sandbox) | **Jack** (§38), a jack-in-the-box | Throwing | His own crates, thrown back | He hides under his lid, then his box rolls away |
 | **Layer finale** | **The Tutorial**, with the Keeper locked inside | None. The bosses you freed | Three rounds. In the first two a boss you freed comes to help you knock it over; the last is yours alone, with plain combat and the double jump | It tells you what to do, then lies about it, then says nothing. The last hit opens it and the Keeper climbs out |
@@ -609,7 +611,7 @@ and Claude explains it once.
 - **Its own attacks help you with it:** it stands dizzy for 3 s after an order that everybody got right or a mark hit back, which is the moment for the train, the crate or the wheel.
 - **Nothing hurts a friend,** and weapons only aim at one that wants to be hit just now.
 - **Only one branch freed:** that friend comes twice. At the end everybody who helped stands there and cheers.
-- **A new branch boss** needs one line in `Friend` and its part in `FriendEntity` to help here. The Grandfather has none yet.
+- **A new branch boss** needs one line in `Friend` and its part in `FriendEntity` to help here. The Grandfather and the Prompter have none yet.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|

@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.branches.sonar;
 
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -25,7 +26,7 @@ public final class SonarBridge {
 
     static void build(Site site, Sculpt s, SonarWave wave) {
         Sonar.pit(s, -12, FROM, 12, TO);
-        s.box(4, -6, 67, 10, 0, 69, Blocks.POLISHED_DEEPSLATE);
+        s.box(4, -6, 67, 10, 0, 69, BuildingBlocks.PANEL_BRASS.get());
         // Glass across the room, open only where the bridge goes through: no jump is long enough to go another way. Who swims gets under it, back to the ladder.
         glass(s, 70, 8);
         glass(s, 76, -10);
@@ -55,7 +56,7 @@ public final class SonarBridge {
     private static void glass(Sculpt s, int z, int open) {
         for (int x = -12; x <= 12; x++) for (int y = -1; y <= 10; y++) {
             if (y >= 0 && y <= 5 && x >= open && x <= open + 2 || !s.v.isOpen(x, y, z)) continue;
-            s.set(x, y, z, y < 1 ? Blocks.DEEPSLATE_BRICKS : y == 1 || y == 6 ? Blocks.WAXED_CUT_COPPER : Blocks.GLASS);
+            s.set(x, y, z, y < 1 ? BuildingBlocks.HULL_PLATE.get() : y == 1 || y == 6 ? BuildingBlocks.PANEL_BRASS.get() : BuildingBlocks.SEA_GLASS.get());
         }
     }
 

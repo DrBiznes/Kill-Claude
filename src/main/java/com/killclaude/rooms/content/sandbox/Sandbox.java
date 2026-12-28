@@ -2,6 +2,7 @@ package com.killclaude.rooms.content.sandbox;
 
 import static com.killclaude.rooms.level.Site.box;
 
+import com.killclaude.rooms.content.branches.pyramid.Pyramid;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Plot.Kind;
 import com.killclaude.rooms.level.Plot.Reach;
@@ -88,9 +89,18 @@ public final class Sandbox {
         return build(false);
     }
 
+    /** One of its maps, with this branch on each landmark spot ({@code Layer.Land}). */
+    static Site build(String map, List<String> buildings) {
+        return build(map, buildings, false);
+    }
+
     /** @param bare without anything on the plots, to check the ground every builder gets */
     public static Site build(boolean bare) {
-        Site site = new Site("sandbox", ORIGIN, 0x5A4DB0L);
+        return build("sandbox", List.of(Hourglass.ID, ToyBoat.ID), bare);
+    }
+
+    private static Site build(String map, List<String> buildings, boolean bare) {
+        Site site = new Site(map, ORIGIN, 0x5A4DB0L);
         site.biome = Biomes.DESERT;
         Sculpt s = site.sculpt;
         Land land = shape();
@@ -104,7 +114,8 @@ public final class Sandbox {
             Massing.build(s, land);
             Canyon.falls(site, s, land);
             Hourglass.build(site, s);
-            ToyBoat.build(site, s);
+            if (buildings.contains(Pyramid.ID)) Pyramid.build(site, s);
+            else ToyBoat.build(site, s);
             Court.build(site);
             BucketShop.build(site, s);
             DoorFronts.build(site, s);

@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 final class GlobeRobot {
     private GlobeRobot() {}
 
-    private static final int CX = 92, CZ = -14, FOOT = 63, FLOOR = 72;
+    private static final int CX = 0, CZ = 0, FOOT = 1, FLOOR = 10;
 
     static void branch(MinecraftServer server) {
         act(() -> server.tickRateManager().setTickRate(20));
@@ -38,10 +38,19 @@ final class GlobeRobot {
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         waitTicks(60);
         Run run = RunManager.current();
-        puzzles(run, run.hub(), true);
-        put(run.hub(), new Vec3(CX + 0.5, FLOOR + 4, CZ - 8.5));
-        until("the Skater", 200, () -> run.hub().fighting("globe_boss"));
-        look(run.hub(), new Vec3(CX + 0.5, FLOOR, CZ + 5), true, "9_boss");
+        LiveSite live = on(() -> run.sites().stream().filter(s -> s.site.id.equals("snow_globe")).findFirst().orElseThrow());
+        put(live, new Vec3(-42, 1, 6));
+        // The whole shop has to be there for a picture of it.
+        waitTicks(100);
+        look(live, new Vec3(0, 20, 0), true, "0_shop");
+        put(live, new Vec3(-30, 21, -40));
+        look(live, new Vec3(10, 22, 10), true, "0_shelf");
+        puzzles(run, live, true);
+        put(live, new Vec3(CX + 0.5, FLOOR + 4, CZ - 8.5));
+        until("the Skater", 200, () -> live.fighting("globe_boss"));
+        look(live, new Vec3(CX + 0.5, FLOOR, CZ + 5), true, "9_boss");
+        put(live, new Vec3(0.5, FLOOR, -40));
+        look(live, new Vec3(0, FLOOR + 2, -60), true, "9_wool");
         act(RunManager::quit);
         waitTicks(20);
         PlaygroundSelfTest.aimAt = null;

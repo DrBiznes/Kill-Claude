@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.enemy.mod.Modifiers;
+import com.killclaude.items.Tokens;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -118,6 +119,7 @@ public class RaceConditionEntity extends KcEnemyEntity {
         if (health != null && !getTags().contains(Modifiers.STRONG)) health.setBaseValue(getMaxHealth());
         other.setHealth(other.getMaxHealth());
         other.setNoAi(isNoAi());
+        Tokens.share(this, other, 0.5);
         if (!server.addFreshEntity(other)) return;
         this.twin = other;
         other.twin = this;

@@ -62,8 +62,8 @@ public final class KeepsakesGameTests {
         List<String> problems = new ArrayList<>();
         Language words = Language.getInstance();
         if (Keepsakes.exhibits().size() > HubMuseum.CASES.size()) problems.add(Keepsakes.exhibits().size() + " enemies and " + HubMuseum.CASES.size() + " cases in the museum (HubMuseum.CASES)");
-        int ring = HubTrophies.SHELVES.size() / 2;
-        if (Keepsakes.bosses().size() > ring) problems.add(Keepsakes.bosses().size() + " bosses on a shelf for " + ring);
+        int ring = HubTrophies.RING, upper = HubTrophies.SHELVES.size() - ring;
+        if (Keepsakes.bosses().size() > upper) problems.add(Keepsakes.bosses().size() + " bosses on a shelf for " + upper);
         if (Trophies.ALL.size() > ring - 1) problems.add(Trophies.ALL.size() + " achievements on a shelf for " + (ring - 1));
         if (Layers.ALL.size() > HubKeepers.SPOTS.size()) problems.add("more worlds than places for Keepers");
         List<String> keys = new ArrayList<>();

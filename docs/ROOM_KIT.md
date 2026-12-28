@@ -97,9 +97,12 @@ All in `rooms/building/BuildingBlocks`. See them in the playground: **BLOCKS**, 
 | **Trim with a pattern** | `TERRACES` (flowers), `SANDBOX` (battlements), `COLD_STORAGE` (compass stars), `CACHE` (waves), each a band and a corner block | Door frames, the foot and top of pillars, a border let into a floor |
 | **Clapboard** | `CLAPBOARD_WHITE`, `_RED`, `_OCHRE`, `_SLATE`, `_GRAY` | House walls in Cold Storage. The boards run on round corners |
 | **Shingles** | `SHINGLES`, `SHINGLES_SNOWY`, each `.block()`, `.stairs()`, `.slab()` | Roofs in Cold Storage, bare or with snow |
-| **Hull plate** and **sea glass** | `HULL_PLATE`, `SEA_GLASS` (joins like a panel) | Ship's iron and windows in The Cache |
+| **Hull plate** and **sea glass** | `HULL_PLATE`, `SEA_GLASS` (joins like a panel) | Ship's iron and windows in The Cache. `SeaView.window` and `.skylight` build a round window with a lit piece of sea behind it. Beside a drop it has to be `flush`, or its sill is a way round |
+| **Clear glass** | `CLEAR_GLASS` (joins like a panel) | Glass that is big and should hardly be seen: a globe, a shop window |
 | **Inset light,** neutral white | `INSET_LIGHT` (joins like a panel), `LIGHT_STRIP` | Light in a floor or a wall without a lamp |
 | **Puzzle tile** | `PUZZLE_TILE.get().showing(Mark.OFF / ON / DONE)` | Line puzzles and plates (ROOMS §5), so that all puzzles speak one language. Each state has its own mark, not only its own colour |
+
+**In a whole branch at once:** set `trim` in its `Look` (`style/Look`). Every wall, door frame and corridor mouth then carries the world's band. `deckRim` is the edge of its moving decks: the stripe, except in Moving Parts, where everything moves.
 
 **Rules**
 
@@ -223,7 +226,7 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | A fight | `fights` with a `Fight`: trigger box, doors to shut and open, spawns (`ground`, `air`, `turret`), threat budget, waves, elite |
 | A door | `door(id, box, closed, startsShut)`, or `Halls.gate` |
 | Something that changes: water, a bridge, the floor going | `stage(id, sculpt -> ...)`, then `LiveSite.stage(id)` and `unstage(id)` |
-| Something to press | `interacts`, or a `Sensor` for stepping in or for a crate's weight |
+| Something to press | `interacts`, or a `Sensor` for stepping in or for a crate's weight. A vanilla block to click has to be in the tag `clicked_in_a_fight` (buttons, levers, bells and the grindstone are), or melee weapons and spells swallow the click |
 | A moving or loose thing | `body(...)`, usually through `Halls` (§5a) |
 | A fall that puts you back | `pits` |
 | A launch pad, a zipline | `launches`, `zips` |

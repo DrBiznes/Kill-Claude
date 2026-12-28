@@ -954,7 +954,7 @@ public final class Run {
         }
         if (hub.site.buildings.containsKey(wing)) hub.openDoor("gate_" + wing);
         reviveAll();
-        pay(RunEvent.Pay.BRANCH, Economy.pay(Economy.WOOL_PAY, layer()), Component.translatable("killclaude.wool", Wings.get(wing).title()));
+        pay(RunEvent.Pay.BRANCH, Economy.wool(site.site, wing, layer()), Component.translatable("killclaude.wool", Wings.get(wing).title()));
         site.set(site.site.wools.get(wing), Blocks.AIR.defaultBlockState());
         Site.Stand stand = site.site.stands.get(wing);
         if (stand != null) {
@@ -999,6 +999,11 @@ public final class Run {
             site.forgetGround(player, at);
             teleport(player, at, stand.front().getOpposite().toYRot());
         }
+    }
+
+    /** A wool was won and isn't on the monument yet. */
+    public boolean carriesWool() {
+        return !progress.held.isEmpty();
     }
 
     /** What counts is that the party took it, not who carries the item: a lost wool can never end a run. */
