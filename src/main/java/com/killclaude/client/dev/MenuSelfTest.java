@@ -18,6 +18,7 @@ import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.kits.StartingSet;
+import com.killclaude.sound.Tracks;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.HubStation;
@@ -143,7 +144,7 @@ public final class MenuSelfTest {
             check(!Home.isHome(mc.getSingleplayerServer()), "the playground's save is marked as the game's");
             in(KcIds.PLAYGROUND);
             check(MenuMusic.track() == null, "the menu's music plays on in the playground");
-            check("aria_math".equals(GameMusic.playing()), "not Aria Math in the playground: " + GameMusic.playing());
+            check(Tracks.PLAYGROUND.songs().stream().anyMatch(t -> t.id().equals(GameMusic.playing())), "not a song of the playground: " + GameMusic.playing());
             check(MusicCheck.playing().size() == 1, "songs in the playground: " + MusicCheck.playing());
             shot("world_playground");
         });
