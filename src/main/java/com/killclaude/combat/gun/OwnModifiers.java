@@ -2,6 +2,7 @@ package com.killclaude.combat.gun;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.combat.gun.shot.ShotModule;
 import com.killclaude.items.ItemText;
 import io.redspace.irons_artifice.api.BulletImpactEvent;
 import io.redspace.irons_artifice.client.particle.ColorTransitionParticleOption;
@@ -13,7 +14,6 @@ import io.redspace.irons_artifice.data.ValueModifier;
 import io.redspace.irons_artifice.entity.Bullet;
 import io.redspace.irons_artifice.gun.ShotProfile;
 import io.redspace.irons_artifice.item.GunItem;
-import io.redspace.irons_artifice.item.MagazineContents;
 import io.redspace.irons_artifice.modifier.GunModifier;
 import io.redspace.irons_artifice.modifier.ModifierItem;
 import io.redspace.irons_artifice.modifier.OnShotEffect;
@@ -68,6 +68,15 @@ public final class OwnModifiers {
     public static final DeferredItem<ModifierItem> CACHE_HIT = modifier("cache_hit", new OwnModifier("cache_hit",
             c -> c.getOrCreate(ShotComponents.POST_HIT_EFFECTS).add(new RefundOnKill()),
             OwnTuning.CACHE_HIT_ROUNDS));
+
+    /** What our own guns shoot instead of bullets ({@code combat/gun/shot}). */
+    public static final DeferredItem<ModifierItem> RUBBER_DUCKS = ownShot("rubber_ducks", ShotModule.Kind.DUCK, OwnTuning.DUCK_BOUNCES);
+    public static final DeferredItem<ModifierItem> WINDOWS = ownShot("windows", ShotModule.Kind.WINDOW, OwnTuning.WINDOWS, (int) Math.round(OwnTuning.WINDOW_DAMAGE * OwnTuning.WINDOW_BANG));
+    public static final DeferredItem<ModifierItem> LOST = ownShot("lost", ShotModule.Kind.LOST, (int) OwnTuning.LOST_RANGE);
+
+    private static DeferredItem<ModifierItem> ownShot(String id, ShotModule.Kind kind, Object... args) {
+        return modifier(id, new OwnModifier(id, c -> c.set(ArtificeBridge.OWN_SHOT, kind), args));
+    }
 
     static void init(IEventBus modBus, IEventBus gameBus) {
         ITEMS.register(modBus);
@@ -130,10 +139,7 @@ public final class OwnModifiers {
         public void postHit(ServerLevel level, Bullet bullet, HitResult hitResult, Entity entity) {
             if (!(entity instanceof LivingEntity target) || !target.isDeadOrDying()) return;
             if (!(bullet.getOwner() instanceof LivingEntity shooter)) return;
-            ItemStack held = stillHeld(shooter, bullet);
-            if (held == null) return;
-            MagazineContents magazine = GunItem.getMagazine(held);
-            GunItem.setMagazine(held, magazine.with(Math.min(((GunItem) held.getItem()).magazineCapacity(), magazine.count() + OwnTuning.CACHE_HIT_ROUNDS)));
+            ArtificeBridge.giveBack(shooter, bullet.getProfile().itemStack(), OwnTuning.CACHE_HIT_ROUNDS);
         }
     }
 

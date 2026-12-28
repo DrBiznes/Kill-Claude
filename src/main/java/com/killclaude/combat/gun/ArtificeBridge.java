@@ -8,6 +8,7 @@ import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
+import com.killclaude.combat.gun.shot.ShotModule;
 import io.redspace.irons_artifice.api.GunShootEvent;
 import io.redspace.irons_artifice.damage.DamageSources;
 import io.redspace.irons_artifice.api.BulletImpactEvent;
@@ -18,6 +19,7 @@ import io.redspace.irons_artifice.entity.Bullet;
 import io.redspace.irons_artifice.gun.ShotProfile;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.item.GunplayManager;
+import io.redspace.irons_artifice.item.MagazineContents;
 import io.redspace.irons_artifice.menu.GunContainer;
 import io.redspace.irons_artifice.menu.GunModifierMenu;
 import io.redspace.irons_artifice.modifier.ModifierItem;
@@ -38,6 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -74,6 +77,7 @@ public final class ArtificeBridge {
         gameBus.addListener(ArtificeBridge::onImpact);
         gameBus.addListener(ArtificeBridge::onShootPre);
         gameBus.addListener(ArtificeBridge::onShootPost);
+        gameBus.addListener(ArtificeBridge::onBulletJoins);
         gameBus.addListener(ArtificeBridge::onContainerOpen);
         gameBus.addListener(ArtificeBridge::onPlayerTick);
         gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> RELOAD_START.remove(event.getEntity().getUUID()));
@@ -93,6 +97,30 @@ public final class ArtificeBridge {
     /** Whether they look through the scope of a gun. On both sides. */
     public static boolean isScoping(LivingEntity entity) {
         return GunItem.isScoping(entity);
+    }
+
+    // --- Our own shots --------------------------------------------------------------------------------
+
+    /** On a shot that isn't a bullet: what flies instead ({@code combat/gun/shot}). */
+    static final ComponentType<ShotModule.Kind> OWN_SHOT = new ComponentType<>(KcIds.id("own_shot"), () -> null);
+
+    /** Iron's Arms has no way to shoot something else, so its bullet is stopped at the door and ours takes its place, its way and its damage. */
+    private static void onBulletJoins(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide || !(event.getEntity() instanceof Bullet bullet) || !(bullet.getOwner() instanceof ServerPlayer shooter)) return;
+        ShotProfile profile = bullet.getProfile();
+        ShotModule.Kind kind = profile == null || !profile.components().has(OWN_SHOT) ? null : profile.peek(OWN_SHOT);
+        if (kind == null || !CombatZones.isCombatZone(shooter)) return;
+        event.setCanceled(true);
+        kind.shoot(shooter, profile.itemStack(), bullet.resolveDamage(), bullet.position(), bullet.getDeltaMovement());
+    }
+
+    /** Puts rounds back into the gun that shot, if it is still in the hand and not being reloaded. */
+    public static boolean giveBack(LivingEntity shooter, ItemStack fired, int rounds) {
+        ItemStack held = shooter.getMainHandItem();
+        if (!(held.getItem() instanceof GunItem gun) || !held.is(fired.getItem()) || !java.util.Objects.equals(GunBuilds.buildId(held), GunBuilds.buildId(fired)) || GunItem.isReloading(held)) return false;
+        MagazineContents magazine = GunItem.getMagazine(held);
+        GunItem.setMagazine(held, magazine.with(Math.min(gun.magazineCapacity(), magazine.count() + rounds)));
+        return true;
     }
 
     // --- Damage ---------------------------------------------------------------------------------------

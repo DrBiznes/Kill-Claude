@@ -26,7 +26,7 @@ public final class KillClaudeClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientCombatState.reset());
 
         KitClient.init(modBus);
-        GunClient.init();
+        GunClient.init(modBus);
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
         com.killclaude.items.trade.client.TradeInRenderer.init(modBus);

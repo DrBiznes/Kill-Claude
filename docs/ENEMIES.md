@@ -350,6 +350,11 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Pointer** (`pointer`): a spear of about 2.9 blocks. The head is the mouse pointer, cream with a dark outline and an edge of teal light, its notch where the pole goes in. Leather in the middle, a clay foot.
     - **Tab and Shift** (`tab_shift`, and `shift` for the left hand): two curved swords of 1.6 blocks. The guard is a key of a keyboard, a wide one with Tab's arrows and a wider one with Shift's. The blades curve back like a shamshir.
     - **Legacy Code** (`legacy_code`): a slab of old stone, 2.8 blocks long and 0.7 wide, chipped at the top, moss low down, lines of code cut into both sides that still glow. It should look far too heavy.
+17. **Three guns with shots of our own** ([m1b/arsenal.md](m1b/arsenal.md) §2c). Open. Stand-ins are in the game (`art/scripts/own_guns.py`, names below), so sizes, bones and animation names are there to copy:
+    keep them, and the slim stock, because anything bulky hides the view. Teal light, a glowmask each, Token Stream beside them as the measure.
+    - **Rubber Duck Launcher** (`duck_launcher`): a toy that somebody took seriously. A wide short barrel of bright yellow, a clear drum with six ducks looking out, a teal collar at the muzzle.
+    - **Pop-Up Blocker** (`popup_blocker`): office grey plastic with a small old monitor on top that faces the player. The magazine is a stack of windows with teal title bars.
+    - **404** (`not_found`): an elegant pistol with pieces missing. Parts of the slide hang in the air where the rest should be, with teal edges. A Legendary, so it should look wrong on purpose.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

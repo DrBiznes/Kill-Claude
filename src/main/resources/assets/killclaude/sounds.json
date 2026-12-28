@@ -1079,6 +1079,94 @@
       }
     ]
   },
+  "gun.duck.shoot": {
+    "subtitle": "killclaude.subtitle.gun.duck.shoot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.slime.jump",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "gun.duck.quack": {
+    "subtitle": "killclaude.subtitle.gun.duck.quack",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.no",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.4
+      }
+    ]
+  },
+  "gun.window.shoot": {
+    "subtitle": "killclaude.subtitle.gun.window.shoot",
+    "sounds": [
+      {
+        "name": "minecraft:ui.button.click",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "gun.window.open": {
+    "subtitle": "killclaude.subtitle.gun.window.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bit",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1
+      }
+    ]
+  },
+  "gun.window.close": {
+    "subtitle": "killclaude.subtitle.gun.window.close",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "volume": 1,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "gun.lost.gone": {
+    "subtitle": "killclaude.subtitle.gun.lost.gone",
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1
+      }
+    ]
+  },
+  "gun.lost.found": {
+    "subtitle": "killclaude.subtitle.gun.lost.found",
+    "sounds": [
+      {
+        "name": "minecraft:entity.enderman.teleport",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1
+      }
+    ]
+  },
+  "gun.lost.nobody": {
+    "subtitle": "killclaude.subtitle.gun.lost.nobody",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bass",
+        "type": "event",
+        "volume": 1,
+        "pitch": 0.7
+      }
+    ]
+  },
   "warn.slam": {
     "subtitle": "killclaude.subtitle.warn.slam",
     "sounds": [

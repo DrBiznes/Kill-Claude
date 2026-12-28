@@ -40,9 +40,9 @@ dev command only; no kit or button hands out modifier items.
 
 ## 2. The gun pool
 
-**All 41 builds drop** (**Decided**, james, 2026-12-28: "The base guns with custom locked modifiers are also good we can keep all of those that we ahve made").
+**All 44 builds drop** (**Decided**, james, 2026-12-28: "The base guns with custom locked modifiers are also good we can keep all of those that we ahve made").
 From 2026-12-27 to then only six did, so there was nothing to choose between. Those six each have a *signature*: a trick no other gun has
-(`combat/gun/Signatures`, numbers in `OwnTuning`), with its own effects and sounds. The other 35 (below) are the everyday finds. The list is the `pool(...)` lines in `GunBuilds`.
+(`combat/gun/Signatures`, numbers in `OwnTuning`), with its own effects and sounds. Three more shoot something of our own (§2c). The other 35 (below) are the everyday finds. The list is the `pool(...)` lines in `GunBuilds`.
 
 | Gun | Rarity | Frame | Signature | Also baked |
 |---|---|---|---|---|
@@ -143,6 +143,26 @@ teal trail.
 | Stop Sequence | The last shot in the magazine does triple damage |
 | Far Lookup | +2.5% damage for every block past 12, up to +100% at 52 blocks |
 | Cache Hit | A kill puts 3 rounds back in the magazine |
+
+## 2c. Guns with shots of our own (2026-12-28)
+
+**Decided** (james, 2026-12-28): "a bunch of custom fun and silly and cool and iconic guns like enter the gungeon with interesting bullet types but tehy should all just accept the basic bullet".
+The numbers and rules are **Claude's call**, and nobody has played them yet.
+
+| Gun | Rarity | Damage | Fire, magazine, reload | What flies |
+|---|---|---|---|---|
+| **Rubber Duck Launcher** (`duck_launcher`) | Common | 13 to everybody within 2.5 blocks | One a click, 0.5 s apart; 6; 1.8 s | A duck in an arc. It bounces twice with a quack and bursts on the third touch, or on the first enemy |
+| **Pop-Up Blocker** (`popup_blocker`) | Uncommon | 4 a window | Automatic, 0.2 s apart; 20; 1.7 s | A window that sticks to whom it hits for 6 s. The fifth closes them all: 16 to everybody within 3 blocks. **Windows of several players count together** |
+| **404** (`not_found`) | Legendary | 24 | One a click, 0.6 s apart; 8; 1.5 s | A 404. It is gone after 2 ticks or at a wall, turns up behind the nearest enemy within 24 blocks, walls or not, and hits. With nobody there the round goes back into the magazine |
+
+- **How it works:** Iron's Arms does everything up to the shot, so spread, damage, versions, passives and ammo work as on any gun. One baked modifier says what flies (`ArtificeBridge.OWN_SHOT`). When the
+  bullet would enter the world, `ArtificeBridge` leaves it out and puts our own shot there, with the same place, way and damage.
+- **Code:** `combat/gun/shot`. `OwnShot` is the base: whom it may hit, what happens at a wall or an enemy, a hit and a splash. A splash is `AREA`, never crits and counts half for procs.
+- **A new one:** a class on `OwnShot`, a line in `ShotModule` with its `Kind`, a renderer (plain boxes in code), a modifier in `OwnModifiers`, a profile in `OwnGuns`, numbers in `OwnTuning`, then a build as in §2.
+- **They look teal** like all that is a player's. Close to your eyes a shot is drawn smaller, or it would hide what you aim at.
+- **Models:** stand-ins from `art/scripts/own_guns.py`, on `gun_kit.py`, which `token_stream.py` uses as well. The finished ones are job 17 in [ENEMIES.md](../ENEMIES.md) §8.
+- **Checked** (`dev/OwnShotGameTests`, and `KC_SELFTEST_ONLY=own_guns` in a real client): bounces, the burst, five windows, the 404 behind a wall, the round that comes back, and pictures of each in the hand
+  and in flight. **Not checked:** how they feel, how they sound, two real players' windows on one enemy.
 
 ## 3. Action items (our weapons, spells and grenades)
 
@@ -316,7 +336,7 @@ weapons and tiers per class come later.
 ## 11. Not done yet
 
 - Gauntlets and Hammer (COMBAT §2.3), Content Filter shield.
-- More of our own guns (COMBAT §2.2 lists them). Token Stream has placeholder art.
+- More of our own guns (COMBAT §2.2 lists them). The three of §2c have stand-in models.
 - The weapon shrine has placeholder block models.
 - Weights that react to how the run is going (Pacer v1). Today they depend on the loot tier alone.
 - Real art for every item here.
@@ -345,7 +365,7 @@ The odds, what happens when you carry a lot, and which supplies come up are in [
   ([../m2b/items.md](../m2b/items.md)).
 - If the player is gone when it finishes, the weapon drops at the shrine, inside the run.
 
-**Checked** (`dev/WeaponGameTests`): all 41 builds fire and do damage; each signature does what §2 says; the shrine
+**Checked** (`dev/WeaponGameTests`): all 44 builds fire and do damage; each signature does what §2 says; the shrine
 turns every gun into another weapon of the pool; Far Lookup at 17 blocks; Cache Hit's refund; 4,000 rolls a tier; the shrine; the provoked
 range. In a real client (`KC_SELFTEST_ONLY=weapons`): the console, the shrine through a real click, and
 every pool gun held, fired and seen from the front. **Not checked:** feel, sound, balance in a real fight, co-op.
