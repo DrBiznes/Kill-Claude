@@ -11,6 +11,7 @@ import com.killclaude.ai.model.Paid;
 import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.PretendServer.Manner;
 import com.killclaude.ai.model.Setup;
+import com.killclaude.run.Says;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -99,7 +100,7 @@ public final class ModelGameTests {
                 Problem problem = null;
                 try {
                     Decision d = t.answer().join();
-                    helper.assertTrue(d.reply() != null && d.reply().text().contains("P2") && d.reply().face() == Decision.Face.SMUG, what + " answered " + d);
+                    helper.assertTrue(d.reply() != null && d.reply().text().contains("P2") && d.reply().face() == Says.Face.SMUG, what + " answered " + d);
                 } catch (RuntimeException e) {
                     problem = ModelBrain.problem(e);
                     helper.assertTrue(!e.toString().contains("MARKED") && !String.valueOf(e.getCause()).contains("MARKED"), what + " gives the key away");
@@ -128,7 +129,7 @@ public final class ModelGameTests {
             brain.decide(two, Ask.PLAN).join();
             brain.decide(two, TALK).join();
             Referee.Checked checked = Referee.check(plan, one, Ask.PLAN);
-            helper.assertTrue(checked.dropped().isEmpty() && checked.decision().plays().size() == 2 && checked.decision().lines().size() > 5, "the plan lost " + checked.dropped());
+            helper.assertTrue(checked.dropped().isEmpty() && checked.decision().plays().size() == 2, "the plan lost " + checked.dropped());
             JsonObject a = server.got.get(0), b = server.got.get(1), talk = server.got.get(2);
             JsonArray system = a.getAsJsonArray("system");
             helper.assertTrue(system.get(0).equals(b.getAsJsonArray("system").get(0)), "the cached part changes");
@@ -144,6 +145,31 @@ public final class ModelGameTests {
             double want = 2 * (1000 * 2 + 5000 * 0.1 + 100 * 10) / 1e6 + (1000 * 0.1 + 5000 * 0.01 + 100 * 0.5) / 1e6;
             helper.assertTrue(Math.abs(money.run() - want) < 1e-9 && Math.abs(money.month() - want) < 1e-9, "counted " + money.run() + " instead of " + want);
             helper.assertTrue(one.named("P1, watch p2. P12?").equals("Alex, watch Sam. P12?"), "names: " + one.named("P1, watch p2. P12?"));
+        }
+        helper.succeed();
+    }
+
+    /**
+     * He is meant to speak often, so what one word of his costs is held down here. A plan is dear and rare, a remark cheap and frequent.
+     * Letters, about four to a token.
+     */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void modelPagesStayShort(GameTestHelper helper) throws IOException {
+        try (PretendServer server = new PretendServer(Pretend::answer)) {
+            server.counts = true;
+            ModelBrain brain = ModelBrain.pretend(server.address(), Setup.Provider.ANTHROPIC, Money.pretend());
+            Situation s = Directors.example(1, 1, Act.Voice.CLAUDE);
+            Map<Ask, Integer> most = Map.of(Ask.PLAN, 7500, TALK, 6000, Directors.exampleMoment(), 4000);
+            most.forEach((ask, letters) -> {
+                Decision d = brain.decide(s, ask).join();
+                Referee.Checked checked = Referee.check(d, s, ask);
+                helper.assertTrue(checked.dropped().isEmpty() && (ask.isPlan() || d.reply() != null), ask + " came to " + checked);
+                int sent = server.got.getLast().toString().length();
+                com.killclaude.KillClaude.LOGGER.info("[director] {}: {} letters sent", ask.kind(), sent);
+                helper.assertTrue(sent < letters, ask.kind() + " sends " + sent + " letters");
+            });
+            com.killclaude.KillClaude.LOGGER.info("[director] costs {}", brain.tally());
+            helper.assertTrue(brain.tally().size() == 3 && brain.tally().get(Ask.Kind.REMARK).dollars() * 20 < brain.tally().get(Ask.Kind.PLAN).dollars(), "a remark is no longer cheap: " + brain.tally());
         }
         helper.succeed();
     }
@@ -189,9 +215,9 @@ public final class ModelGameTests {
             helper.assertTrue(Answers.read(none, TALK) == null && Answers.read(none, Ask.PLAN) == null, "found an answer in " + none.substring(0, Math.min(20, none.length())));
         }
         Decision d = Answers.read("Sure {thing}: {\"line\": \"A } in a \\\"line\\\"\", \"face\": \"SMUG\", \"card\": \"none\", \"who\": 7}", TALK);
-        helper.assertTrue(d != null && d.reply().text().equals("A } in a \"line\"") && d.reply().face() == Decision.Face.SMUG && d.plays().isEmpty(), "read " + d);
+        helper.assertTrue(d != null && d.reply().text().equals("A } in a \"line\"") && d.reply().face() == Says.Face.SMUG && d.plays().isEmpty(), "read " + d);
         d = Answers.read("{\"plays\": [{\"card\": \"Dare\", \"opening\": \"door\", \"option\": \"unhurt\", \"who\": \"p1\", \"line\": \"Hi.\"}, 5, null, {}], \"lines\": {\"no\": 1}, \"note\": [1]}", Ask.PLAN);
-        helper.assertTrue(d != null && d.plays().size() == 2 && d.lines().isEmpty() && d.note().isEmpty(), "read " + d);
+        helper.assertTrue(d != null && d.plays().size() == 2 && d.note().isEmpty(), "read " + d);
         Referee.Checked checked = Referee.check(d, Directors.example(1, 1, Act.Voice.CLAUDE), Ask.PLAN);
         helper.assertTrue(checked.decision().plays().size() == 1 && checked.dropped().size() == 1, "kept " + checked);
         helper.succeed();

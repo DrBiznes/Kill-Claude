@@ -26,7 +26,7 @@ public final class OpeningGameTests {
     public static void openingLinesFitTheRules(GameTestHelper helper) {
         Language.getInstance().getLanguageData().forEach((key, line) -> {
             if (!key.startsWith(Stop.BASE)) return;
-            int max = key.startsWith(Stop.BASE + "letter.") ? Lines.MAX_HAIKU : Lines.MAX;
+            int max = key.startsWith(Stop.BASE + "letter.") ? Lines.MAX_ROWS : Lines.MAX;
             helper.assertTrue(line.length() <= max, key + " is longer than " + max);
             helper.assertTrue(!line.toLowerCase(Locale.ROOT).contains("grok"), key + " gives the name away");
         });

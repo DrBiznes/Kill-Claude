@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The fights of a {@link LiveSite}: which are going on, their bars, what starts them and what winning one opens. Server thread only.
@@ -48,6 +49,11 @@ final class LiveFights {
 
     boolean any() {
         return !battles.isEmpty();
+    }
+
+    /** Help for whoever is stuck in a fight here, or null. */
+    @Nullable String advice() {
+        return battles.values().stream().map(Encounter::advice).filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
     boolean isOn(String fightId) {

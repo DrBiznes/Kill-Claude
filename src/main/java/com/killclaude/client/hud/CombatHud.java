@@ -69,6 +69,7 @@ final class CombatHud {
         // Somebody who is down still wants to see how the others do.
         PartyHud.frames(g, mc);
         DifficultyFace.render(g);
+        ClaudeBox.render(g, mc, DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT : DifficultyFace.top());
         if (player.isSpectator()) return;
         int w = g.guiWidth();
         int h = g.guiHeight();

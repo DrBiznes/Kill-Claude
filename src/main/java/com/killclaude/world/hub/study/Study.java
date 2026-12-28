@@ -17,6 +17,7 @@ import com.killclaude.net.StudyPayload.KeyState;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubStudy;
 import com.killclaude.rooms.content.hub.HubStudy.Control;
+import com.killclaude.run.Says;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -126,7 +127,7 @@ public final class Study {
         Setup.get().asked = true;
         Setup.get().save();
         if (answer.go()) go(player);
-        else player.sendSystemMessage(Component.translatable("killclaude.claude.says", Component.translatable("killclaude.study.offer.without")));
+        else player.sendSystemMessage(Says.chat(Component.translatable("killclaude.study.offer.without"), false));
     }
 
     /** The playground sends somebody: into the study as soon as they are on the land. {@code madeUp}: with usage nobody had. */
