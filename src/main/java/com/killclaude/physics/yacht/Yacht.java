@@ -55,11 +55,19 @@ public final class Yacht implements KinematicMover.Path {
     private final Vec3 start, own;
     private final BlockPos winch, yard;
     private final Map<BlockPos, Integer> bells = new HashMap<>();
+    /** Still in the sand. */
+    private final List<Buried> buried = new ArrayList<>();
+    private final Tow tow = new Tow();
+    private final String owner;
+    private @Nullable Digs digs;
+    private @Nullable UUID helm;
+    private int home;
     private int shown, empty;
     private boolean gusting;
     private long clicked = -100;
 
-    private Yacht(ServerLevel level, UUID id, Rut rut, Vec3 start) {
+    private Yacht(ServerLevel level, UUID id, Rut rut, Vec3 start, String owner) {
+        this.owner = owner;
         this.level = level.dimension();
         this.id = id;
         this.rut = rut;
@@ -85,7 +93,7 @@ public final class Yacht implements KinematicMover.Path {
         if (id == null) return null;
         SableBridge.setMass(level, id, MASS);
         PhysicsRegistry.track(level, owner, id);
-        Yacht made = new Yacht(level, id, rut, start);
+        Yacht made = new Yacht(level, id, rut, start, owner);
         ALL.put(id, made);
         KinematicMover.start(level, id, made);
         return made;
@@ -114,6 +122,80 @@ public final class Yacht implements KinematicMover.Path {
     /** A bell in the world that calls the yacht to a landing while nobody sails it. */
     public void bell(BlockPos pos, int landing) {
         bells.put(pos.immutable(), landing);
+    }
+
+    /** Where it lies when nobody needs it, and from now on. Straight after {@link #launch}. */
+    public Yacht home(ServerLevel level, int landing) {
+        home = landing;
+        sailing.moor(landing);
+        SableBridge.place(level, id, own, rut.at(sailing.s), rut.yaw(sailing.s));
+        return this;
+    }
+
+    /** What happens to the crates along the way, told to whoever made the yacht. */
+    public interface Digs {
+        /** It is out of the sand: its flag comes down. */
+        void hooked(Buried what);
+
+        /** It has been brought to a landing and broke open there, at a place in the world. */
+        void home(Buried what, Vec3 at);
+    }
+
+    /** Crates to fetch. Their blocks stand in the world already ({@link Buried#crate}). */
+    public void buried(List<Buried> what, Digs digs) {
+        buried.addAll(what);
+        this.digs = digs;
+    }
+
+    /** Ids of the crates on the rope, the nearest first. */
+    public List<String> towed() {
+        return tow.train().stream().map(crate -> crate.what().id()).toList();
+    }
+
+    /** Where they are now. */
+    public List<Vec3> towedAt(ServerLevel level) {
+        return tow.train().stream().map(crate -> SableBridge.position(level, crate.body())).filter(java.util.Objects::nonNull).toList();
+    }
+
+    private void dig(ServerLevel level, List<ServerPlayer> crew) {
+        ServerPlayer at = helm == null ? null : level.getServer().getPlayerList().getPlayer(helm);
+        tow.tick(level, at);
+        if (digs == null) return;
+        for (Buried what : List.copyOf(buried)) {
+            // Beside it in this tick, with somebody aboard.
+            if (crew.isEmpty() || rut.ahead(what.along(), sailing.s) > Math.max(0.5, sailing.speed() / 20 * 1.5)) continue;
+            if (sailing.speed() < what.speed()) {
+                say(crew, Component.translatable("killclaude.yacht.slow", Component.translatable("killclaude.yacht.sail." + what.sail())));
+                continue;
+            }
+            if (!tow.hook(level, rut, what, owner)) continue;
+            buried.remove(what);
+            digs.hooked(what);
+            say(crew, Component.translatable("killclaude.yacht.hooked"));
+        }
+        if (tow.train().isEmpty()) return;
+        for (int i = 0; i < rut.landings.length; i++) {
+            if (!sailing.liesAt(i)) continue;
+            // They slide up to the stern first.
+            if (++lying < 30) return;
+            for (Tow.Found found : tow.open(level)) digs.home(found.what(), found.at());
+            break;
+        }
+        lying = 0;
+    }
+
+    private int lying;
+
+    private static void say(List<ServerPlayer> crew, Component what) {
+        for (ServerPlayer mate : crew) mate.displayClientMessage(what, true);
+    }
+
+    static void physics(ServerLevel level, double dt) {
+        for (Yacht yacht : ALL.values()) {
+            if (yacht.level != level.dimension() || yacht.tow.train().isEmpty()) continue;
+            Vec3 stern = SableBridge.toWorld(level, yacht.own.add(0, 0.4, -HALF_LONG - 0.5)), speed = SableBridge.velocityAt(level, yacht.id, stern);
+            if (speed != null) yacht.tow.pull(level, yacht.rut, stern, speed, yacht.sailing.s, dt);
+        }
     }
 
     public UUID id() {
@@ -206,7 +288,7 @@ public final class Yacht implements KinematicMover.Path {
         empty = crew.isEmpty() && !sailing.sent() ? empty + 1 : 0;
         boolean lies = false;
         for (int i = 0; i < rut.landings.length; i++) lies |= sailing.liesAt(i);
-        if (!sailing.sent() && !sailing.liesAt(0) && empty >= (lies ? WAITS : LEFT)) sailing.send(0);
+        if (!sailing.sent() && !sailing.liesAt(home) && empty >= (lies ? WAITS : LEFT)) sailing.send(home);
         if (sailing.sail() != shown) cloth(level);
         Vec3 deck = SableBridge.toWorld(level, own);
         if (level.getGameTime() % 10 == 0) {
@@ -215,6 +297,7 @@ public final class Yacht implements KinematicMover.Path {
         }
         effects(level, deck);
         aside(level, crew, deck);
+        dig(level, crew);
     }
 
     /** Lets out or takes in the cloth, in the body's own grid. */
@@ -282,6 +365,7 @@ public final class Yacht implements KinematicMover.Path {
                 if (now - last < 7) return true;
                 int step = player.isShiftKeyDown() ? yacht.sailing.sail() - 1 : (yacht.sailing.sail() + 1) % (Sailing.FULL + 1);
                 yacht.sailing.sail(step);
+                yacht.helm = player.getUUID();
                 play(level, player.position(), step == 0 ? SoundEvents.WOOL_BREAK : SoundEvents.CHAIN_PLACE, 1, 0.7f + 0.15f * step);
                 for (ServerPlayer mate : yacht.crew(level)) mate.displayClientMessage(Component.translatable("killclaude.yacht.sail." + yacht.sailing.sail()), true);
                 return true;

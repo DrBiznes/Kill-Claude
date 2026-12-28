@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** The sand yacht on a loop through dunes: three landings, six crests. */
+/** The sand yacht on a loop through dunes: three landings, six crests, and three crates to pull out of the sand. */
 @PlaygroundStation
 public final class YachtPlot extends BasicStation {
     private static final int WIDTH = 94, HEIGHT = 20, DEPTH = 74;
@@ -87,7 +87,7 @@ public final class YachtPlot extends BasicStation {
 
     @Override
     public int version() {
-        return 2;
+        return 3;
     }
 
     @Override
@@ -96,6 +96,17 @@ public final class YachtPlot extends BasicStation {
         Map<Long, Double> floor = rut.floor();
         dunes(level, plot, floor);
         for (int i = 0; i < LANDINGS.length; i++) dock(level, plot, rut, floor.keySet(), i);
+        for (Buried what : buried(rut)) what.ground(rut, (pos, state) -> level.setBlock(pos, state, FLAGS));
+    }
+
+    /** One in the dip between each two crests, on the inside. Each takes more sail than the one before. */
+    public static List<Buried> buried(Rut rut) {
+        List<Buried> out = new ArrayList<>();
+        for (int i = 0; i < LANDINGS.length; i++) {
+            double to = i + 1 < LANDINGS.length ? LANDINGS[i + 1] : 1;
+            out.add(new Buried("crate_" + (i + 1), (LANDINGS[i] + to) / 2 * rut.length(), false, i + 1));
+        }
+        return out;
     }
 
     /** Sand up to the rut, a bank along both sides that can be walked up, and down to the grass from there. */
@@ -160,6 +171,9 @@ public final class YachtPlot extends BasicStation {
         player.getAbilities().flying = false;
         player.onUpdateAbilities();
         plot.put(player, 10.5, LOW + 0.1, DEPTH / 2 + 0.5, 180);
+        // Whoever was sailing a moment ago would otherwise fly on at that speed.
+        player.setDeltaMovement(Vec3.ZERO);
+        player.hurtMarked = true;
     }
 
     private void landing(ServerPlayer player, int which) {
@@ -184,6 +198,23 @@ public final class YachtPlot extends BasicStation {
         Rut rut = rut(plot);
         Yacht made = Yacht.launch(level, rut, OWNER);
         for (int i = 0; made != null && i < LANDINGS.length; i++) made.bell(bell(rut, i), i);
+        List<Buried> what = buried(rut);
+        for (Buried crate : what) {
+            crate.flag(rut, (pos, state) -> level.setBlock(pos, state, FLAGS), true);
+            crate.crate(rut, (pos, state) -> level.setBlock(pos, state, FLAGS));
+        }
+        if (made != null) made.buried(what, new Yacht.Digs() {
+            @Override
+            public void hooked(Buried crate) {
+                crate.flag(rut, (pos, state) -> level.setBlock(pos, state, FLAGS), false);
+            }
+
+            @Override
+            public void home(Buried crate, Vec3 at) {
+                // Out here there is nothing to win: only what it looks like.
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, at.x, at.y + 1, at.z, 30, 1, 1, 1, 0);
+            }
+        });
         readyFor = 0;
     }
 
