@@ -1,0 +1,16 @@
+{
+  "killclaude.wing.pump_house": "The Pump House",
+  "killclaude.wing.pump_house.sub": "Climb the water",
+  "entity.killclaude.siphon": "The Siphon",
+  "killclaude.boss.siphon.sub": "Just a little sip",
+  "killclaude.boss.siphon.enter": "The Siphon. It was meant to stop when the water was gone.",
+  "killclaude.boss.siphon.hint1": "It breathes in whatever's in front of it.",
+  "killclaude.boss.siphon.hint1.plain": "Push a barrel into the hose while it breathes in.",
+  "killclaude.boss.siphon.hint2": "It keeps moving. So does the pull.",
+  "killclaude.boss.siphon.hint2.plain": "Wait beside a barrel, and give it a push when the hose points your way.",
+  "killclaude.boss.siphon.hint3": "It spits the first one out now. How rude.",
+  "killclaude.boss.siphon.hint3.plain": "Two barrels, one right after the other.",
+  "killclaude.boss.siphon.round1": "Clogged! It's started walking round, though.",
+  "killclaude.boss.siphon.round2": "Nearly empty. It's learned to spit.",
+  "killclaude.boss.siphon.free": "It says thank you. That was the first breath out in years."
+}

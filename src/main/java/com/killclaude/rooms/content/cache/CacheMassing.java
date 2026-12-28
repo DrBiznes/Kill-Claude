@@ -21,7 +21,7 @@ final class CacheMassing {
         hangingWreck(s, openRoof);
         pumpTower(s);
         divingBell(s, openRoof);
-        doorHatches(s);
+        grottoAnchor(s);
         flora(s, land);
     }
 
@@ -168,43 +168,236 @@ final class CacheMassing {
         }
     }
 
-    /** Round copper pump tower on tall_spot (98, 46, -14): radius 13, height 52, copper bands & portholes. */
+    /**
+     * Copper pump house stand-in on tall_spot (98, 46, -14): wider stepped stone/copper foot,
+     * riveted copper shaft, 4 big flanged pipes arching down into the sand, an external spoked
+     * flywheel on the SW flank facing the cavern center, and a pitched conical copper roof with
+     * overhanging eaves and a glowing lantern cupola.
+     */
     private static void pumpTower(Sculpt s) {
-        int cx = 98, cy = Cache.DOOR_FLOOR + 1, cz = -14;
-        int r = 13, height = 52;
-        int domeStart = cy + height - 9;
+        int cx = 98, cy = Cache.DOOR_FLOOR + 1, cz = -14; // cy = 47
+        int shaftR = 14; // The Pump House is 12.2 inside (PumpHouse), and the rest is wall.
+        int eaveY = cy + 41; // 88
+        int roofTop = eaveY + 14; // 102
 
-        for (int y = cy; y < cy + height; y++) {
-            double ry = y < domeStart ? r : r * Math.sqrt(Math.max(0.0, 1.0 - Math.pow((y - domeStart) / 9.0, 2)));
+        // 1. Wider stepped foot (y = 47..53, radius 16 -> 14.5 -> 13) with stone brick base and copper trim.
+        for (int y = cy; y <= cy + 6; y++) {
+            double ry = y <= cy + 2 ? 17.0 : y <= cy + 4 ? 15.8 : 14.8;
+            boolean trim = y == cy + 2 || y == cy + 4 || y == cy + 6;
             int span = (int) Math.ceil(ry) + 1;
-            boolean band = y == cy || y == cy + 12 || y == cy + 24 || y == cy + 36 || y == domeStart;
             for (int dx = -span; dx <= span; dx++) {
                 for (int dz = -span; dz <= span; dz++) {
                     double d = Math.hypot(dx, dz);
-                    if (d > ry + (band ? 0.8 : 0.0) || d < ry - 2.2) continue;
+                    if (d > ry + (trim ? 0.5 : 0.0) || d < shaftR - 2.2) continue;
                     int x = cx + dx, z = cz + dz;
-                    // Glowing round portholes at three heights around the tower.
+                    if (trim) {
+                        s.set(x, y, z, Blocks.WAXED_CUT_COPPER);
+                    } else if (y <= cy + 2) {
+                        s.set(x, y, z, (dx + dz) % 4 == 0 ? Blocks.DEEPSLATE_BRICKS : Blocks.STONE_BRICKS);
+                    } else {
+                        s.set(x, y, z, Blocks.STONE_BRICKS);
+                    }
+                }
+            }
+        }
+
+        // 2. Main riveted copper tower shaft (y = 54..88, radius 12) with portholes and horizontal bands.
+        for (int y = cy + 7; y <= eaveY; y++) {
+            boolean band = y == cy + 16 || y == cy + 26 || y == cy + 36 || y == eaveY;
+            int span = shaftR + 2;
+            for (int dx = -span; dx <= span; dx++) {
+                for (int dz = -span; dz <= span; dz++) {
+                    double d = Math.hypot(dx, dz);
+                    if (d > shaftR + (band ? 0.8 : 0.0) || d < shaftR - 2.2) continue;
+                    int x = cx + dx, z = cz + dz;
                     double angle = Math.atan2(dz, dx);
                     double sector = Math.abs(((angle + Math.PI) % (Math.PI / 3)) - Math.PI / 6);
-                    boolean porthole = y < domeStart - 2 && Math.abs((y - cy - 6) % 12) <= 1 && sector < 0.14;
+                    boolean porthole = y < eaveY - 2 && Math.abs((y - cy - 11) % 10) <= 1 && sector < 0.14;
                     if (porthole) {
                         s.set(x, y, z, Blocks.OCHRE_FROGLIGHT);
                     } else if (band) {
                         s.set(x, y, z, Blocks.WAXED_CUT_COPPER);
                     } else {
                         double weather = Noise.at(420, x / 6.0, y / 8.0, z / 6.0);
-                        s.set(x, y, z, weather > 0.72 ? Blocks.WAXED_EXPOSED_COPPER : CachePalette.COPPER.at(x, y, z, s.seed, s.depth).getBlock());
+                        s.set(x, y, z, weather > 0.72
+                                ? Blocks.WAXED_EXPOSED_COPPER
+                                : CachePalette.COPPER.at(x, y, z, s.seed, s.depth).getBlock());
                     }
                 }
             }
         }
-        // Entrance arch on the west side facing tall_spot approach.
-        s.clear(cx - r - 2, cy, cz - 2, cx - r + 4, cy + 5, cz + 2);
-        // Side steam pipe rising up the north flank.
-        for (int y = cy; y <= cy + height - 4; y++) {
-            for (int dx = -1; dx <= 1; dx++) {
+
+        // 3. Pitched conical copper roof with overhanging eaves (y = 88..102) and lantern cupola (y = 102..113).
+        // Under-eave corbel ring at eaveY - 1.
+        for (int dx = -15; dx <= 15; dx++) {
+            for (int dz = -15; dz <= 15; dz++) {
+                double d = Math.hypot(dx, dz);
+                if (d >= shaftR && d <= 14.2) {
+                    double a = Math.atan2(dz, dx);
+                    int seg = Math.floorMod((int) Math.round(a / (Math.PI / 8)), 2);
+                    if (seg == 0) s.set(cx + dx, eaveY - 1, cz + dz, Blocks.DEEPSLATE_BRICKS);
+                }
+            }
+        }
+        // Overhanging eave skirt + conical pitched copper roof.
+        for (int y = eaveY; y <= roofTop; y++) {
+            double t = (y - eaveY) / (double) (roofTop - eaveY); // 0 at eaves .. 1 at cupola base
+            double ry = y == eaveY ? 16.6 : 16.0 * (1.0 - t) + 4.2 * t;
+            int span = (int) Math.ceil(ry) + 1;
+            for (int dx = -span; dx <= span; dx++) {
+                for (int dz = -span; dz <= span; dz++) {
+                    double d = Math.hypot(dx, dz);
+                    if (d > ry || d < Math.max(0.0, ry - 2.2)) continue;
+                    int x = cx + dx, z = cz + dz;
+                    double angle = Math.atan2(dz, dx);
+                    double rib = Math.abs(((angle + Math.PI) % (Math.PI / 4)) - Math.PI / 8);
+                    if (y == eaveY || y == roofTop) {
+                        s.set(x, y, z, Blocks.WAXED_CUT_COPPER);
+                    } else if (rib < 0.08) {
+                        s.set(x, y, z, Blocks.WAXED_CUT_COPPER);
+                    } else {
+                        double p = Noise.at(425, x / 5.0, y / 5.0, z / 5.0);
+                        s.set(x, y, z, p > 0.55 ? Blocks.WAXED_WEATHERED_COPPER : Blocks.WAXED_EXPOSED_COPPER);
+                    }
+                }
+            }
+        }
+        // Glowing lantern cupola + pointed copper cap + chimney finial (y = 102..113).
+        for (int y = roofTop + 1; y <= roofTop + 5; y++) {
+            for (int dx = -4; dx <= 4; dx++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    double d = Math.hypot(dx, dz);
+                    if (d > 4.2) continue;
+                    if (d <= 2.2) {
+                        s.set(cx + dx, y, cz + dz, y <= roofTop + 4 ? Blocks.OCHRE_FROGLIGHT : Blocks.WAXED_CUT_COPPER);
+                    } else if (d >= 3.2) {
+                        boolean pillar = Math.abs(dx) <= 1 || Math.abs(dz) <= 1;
+                        if (pillar || y == roofTop + 5) s.set(cx + dx, y, cz + dz, Blocks.WAXED_CUT_COPPER);
+                    }
+                }
+            }
+        }
+        for (int y = roofTop + 6; y <= roofTop + 9; y++) {
+            double ry = 4.6 - (y - (roofTop + 5)) * 1.05;
+            for (int dx = -5; dx <= 5; dx++) {
+                for (int dz = -5; dz <= 5; dz++) {
+                    if (Math.hypot(dx, dz) <= ry) s.set(cx + dx, y, cz + dz, Blocks.WAXED_WEATHERED_COPPER);
+                }
+            }
+        }
+        s.box(cx, roofTop + 10, cz, cx, roofTop + 12, cz, Blocks.WAXED_CUT_COPPER);
+
+        // 4. Four big flanged intake/outflow pipes arching out of the tower and plunging straight into the sand.
+        double[][] pipes = {
+                {70.0, cy + 20, 18.5},   // south-southeast (visible from arrive & hero)
+                {112.0, cy + 14, 18.5},  // south-southwest (visible from arrive, hero & pump_house)
+                {-135.0, cy + 24, 18.0}, // northwest
+                {-35.0, cy + 18, 18.0}   // northeast
+        };
+        for (double[] p : pipes) {
+            pumpPipe(s, cx, cy, cz, Math.toRadians(p[0]), (int) p[1], p[2]);
+        }
+
+        // 5. Large external spoked flywheel (radius 8) on the SW flank (139 deg) facing the cavern center.
+        pumpFlywheel(s, cx, cy + 19, cz, Math.toRadians(139.0), 14.5, 8.0);
+
+        // 6. Entrance arch on the west side facing tall_spot approach (75, 47, -14).
+        s.clear(cx - 17, cy, cz - 2, cx - shaftR + 4, cy + 5, cz + 2);
+        for (int y = cy; y <= cy + 6; y++) {
+            s.set(cx - 16, y, cz - 3, Blocks.WAXED_CUT_COPPER);
+            s.set(cx - 16, y, cz + 3, Blocks.WAXED_CUT_COPPER);
+        }
+        s.box(cx - 16, cy + 6, cz - 3, cx - 16, cy + 6, cz + 3, Blocks.WAXED_CUT_COPPER);
+        s.set(cx - 17, cy + 5, cz, Blocks.LANTERN);
+    }
+
+    /** A 3x3 flanged copper pipe arching out from the pump tower wall and plunging down into the sand. */
+    private static void pumpPipe(Sculpt s, int cx, int baseY, int cz, double angle, int exitY, double outR) {
+        double cos = Math.cos(angle), sin = Math.sin(angle);
+        // Horizontal run from inside the shaft (r = 10) out to the elbow (r = outR).
+        for (double r = 10.0; r <= outR; r += 0.5) {
+            int px = (int) Math.round(cx + cos * r);
+            int pz = (int) Math.round(cz + sin * r);
+            int py = exitY + (r > outR - 2.0 ? -1 : 0);
+            boolean collar = Math.abs(r - 13.5) < 0.4 || Math.abs(r - (outR - 0.5)) < 0.4;
+            pipeBlob(s, px, py, pz, collar);
+        }
+        // Vertical plunge straight down into the sand with flanged collars and a stone/copper base plinth.
+        int ex = (int) Math.round(cx + cos * outR);
+        int ez = (int) Math.round(cz + sin * outR);
+        for (int y = baseY - 2; y <= exitY - 1; y++) {
+            boolean collar = y == baseY || y == baseY + 6 || y == baseY + 12 || y == exitY - 2;
+            pipeBlob(s, ex, y, ez, collar);
+        }
+        // Heavy stone collar where the pipe enters the sand.
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (Math.hypot(dx, dz) <= 2.3) {
+                    s.set(ex + dx, baseY - 1, ez + dz, Blocks.STONE_BRICKS);
+                    if (Math.hypot(dx, dz) >= 1.4) s.set(ex + dx, baseY, ez + dz, Blocks.DEEPSLATE_BRICKS);
+                }
+            }
+        }
+    }
+
+    private static void pipeBlob(Sculpt s, int x, int y, int z, boolean collar) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
                 for (int dz = -1; dz <= 1; dz++) {
-                    if (Math.abs(dx) + Math.abs(dz) <= 1) s.set(cx + dx, y, cz - r - 3 + dz, Blocks.WAXED_CUT_COPPER);
+                    int m = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+                    if (!collar && m > 2) continue;
+                    s.set(x + dx, y + dy, z + dz, collar
+                            ? (m == 3 ? Blocks.DEEPSLATE_BRICKS : Blocks.WAXED_CUT_COPPER)
+                            : Blocks.WAXED_EXPOSED_COPPER);
+                }
+            }
+        }
+    }
+
+    /** External spoked flywheel mounted on a tower flank so its circular silhouette faces the cavern center. */
+    private static void pumpFlywheel(Sculpt s, int cx, int wy, int cz, double angle, double distOut, double wheelR) {
+        double nx = Math.cos(angle), nz = Math.sin(angle); // outward normal (axle direction)
+        double tx = -nz, tz = nx;                          // horizontal tangent along the wheel face
+
+        // Heavy axle shaft connecting tower interior (r = 10) out through the wheel hub (distOut + 1.5).
+        for (double r = 10.0; r <= distOut + 1.5; r += 0.5) {
+            int ax = (int) Math.round(cx + nx * r);
+            int az = (int) Math.round(cz + nz * r);
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int du = -1; du <= 1; du++) {
+                    if (Math.abs(dy) + Math.abs(du) > 1) continue;
+                    int x = (int) Math.round(ax + tx * du);
+                    int z = (int) Math.round(az + tz * du);
+                    s.set(x, wy + dy, z, r > distOut ? Blocks.WAXED_CUT_COPPER : Blocks.DEEPSLATE_BRICKS);
+                }
+            }
+        }
+
+        // Wheel rim (radius wheelR-1.3 .. wheelR) and 8 radial spokes.
+        int span = (int) Math.ceil(wheelR) + 1;
+        for (int u = -span; u <= span; u++) {
+            for (int v = -span; v <= span; v++) {
+                double d = Math.hypot(u, v);
+                if (d > wheelR + 0.3) continue;
+                boolean rim = d >= wheelR - 1.35;
+                boolean hub = d <= 2.1;
+                boolean spoke = !rim && !hub && (Math.abs(u) <= 0.6 || Math.abs(v) <= 0.6 || Math.abs(Math.abs(u) - Math.abs(v)) <= 0.7);
+                if (!rim && !hub && !spoke) continue;
+
+                // Give the rim 2 blocks of depth so it reads strongly from oblique angles.
+                double n0 = rim ? distOut - 0.6 : distOut;
+                double n1 = rim ? distOut + 0.6 : distOut;
+                for (double rn = n0; rn <= n1 + 0.01; rn += 0.6) {
+                    int x = (int) Math.round(cx + nx * rn + tx * u);
+                    int y = wy + v;
+                    int z = (int) Math.round(cz + nz * rn + tz * u);
+                    if (rim) {
+                        s.set(x, y, z, d > wheelR - 0.55 ? Blocks.WAXED_CUT_COPPER : Blocks.WAXED_COPPER_BLOCK);
+                    } else if (hub) {
+                        s.set(x, y, z, Blocks.WAXED_CUT_COPPER);
+                    } else {
+                        s.set(x, y, z, (Math.abs(u) <= 1 || Math.abs(v) <= 1) ? Blocks.DEEPSLATE_BRICKS : Blocks.DARK_OAK_LOG);
+                    }
                 }
             }
         }
@@ -298,27 +491,140 @@ final class CacheMassing {
         }
     }
 
-    /** Coral clusters and kelp columns along cavern margins and non-path terrain (never on fight floors or plots). */
+    /**
+     * Giant half-buried weathered copper & deepslate ship's anchor leaning against the far east grotto
+     * wall behind the glowing grotto pool, visible straight ahead from the grotto stair door (66, 26, -112)
+     * past the Reroll Shrine plot. Built only when {@code !bare}.
+     */
+    private static void grottoAnchor(Sculpt s) {
+        int cz = -112;
+        int baseY = Cache.GROTTO; // 26
+
+        // Leaning shank rising from the pool floor (x=82, y=26) up against the east wall (x=86, y=35).
+        for (int h = 0; h <= 9; h++) {
+            int y = baseY + h;
+            int x = 82 + (h * 4) / 9;
+            s.set(x, y, cz, (h % 3 == 0) ? Blocks.WAXED_WEATHERED_COPPER : Blocks.DEEPSLATE_BRICKS);
+            s.set(x + 1, y, cz, Blocks.DEEPSLATE_BRICKS);
+        }
+
+        // Top iron/copper anchor ring & chain disappearing into the grotto ceiling rock.
+        s.set(86, baseY + 10, cz - 1, Blocks.WAXED_CUT_COPPER);
+        s.set(86, baseY + 10, cz + 1, Blocks.WAXED_CUT_COPPER);
+        s.set(86, baseY + 11, cz, Blocks.WAXED_CUT_COPPER);
+        s.set(86, baseY + 10, cz, Blocks.CHAIN);
+
+        // Wooden & copper crossbar (stock) across the upper shank (y = 33..34, z = -116..-108).
+        int stockX = 85;
+        int stockY = baseY + 7; // 33
+        for (int dz = -4; dz <= 4; dz++) {
+            boolean tip = Math.abs(dz) == 4;
+            s.set(stockX, stockY, cz + dz, tip ? Blocks.WAXED_CUT_COPPER : Blocks.DARK_OAK_LOG);
+            if (Math.abs(dz) <= 1) s.set(stockX - 1, stockY, cz + dz, Blocks.WAXED_CUT_COPPER);
+        }
+
+        // Wide curved flukes (arms) sweeping north and south out of the glowing pool (y = 26..30).
+        int[][] flukeOffsets = {
+                // {dx_from_82, dy_from_26, dz}
+                {0, 0, -1}, {0, 0, 1},
+                {0, 1, -2}, {0, 1, 2},
+                {0, 1, -3}, {0, 1, 3},
+                {1, 2, -4}, {1, 2, 4},
+                {1, 3, -5}, {1, 3, 5},
+                {0, 4, -5}, {0, 4, 5},
+        };
+        for (int[] f : flukeOffsets) {
+            int fx = 82 + f[0], fy = baseY + f[1], fz = cz + f[2];
+            boolean barb = Math.abs(f[2]) >= 4 && f[1] >= 2;
+            s.set(fx, fy, fz, barb ? Blocks.WAXED_WEATHERED_COPPER : Blocks.DEEPSLATE_BRICKS);
+            s.set(fx + 1, fy, fz, Blocks.DEEPSLATE_BRICKS);
+        }
+
+        // Draped hanging moss and warm lanterns hanging from the crossbar ends.
+        s.set(stockX - 1, stockY + 1, cz - 3, Blocks.MOSS_BLOCK);
+        s.set(stockX - 1, stockY + 1, cz + 2, Blocks.MOSS_BLOCK);
+        s.set(stockX - 1, stockY - 1, cz - 3, Blocks.PRISMARINE_WALL);
+        s.set(stockX - 1, stockY - 2, cz - 3, Blocks.PRISMARINE_WALL);
+        s.set(stockX - 1, stockY - 1, cz + 3, Blocks.PRISMARINE_WALL);
+        s.set(stockX, stockY - 1, cz - 4, Blocks.CHAIN);
+        s.set(stockX, stockY - 2, cz - 4, Blocks.LANTERN);
+        s.set(stockX, stockY - 1, cz + 4, Blocks.CHAIN);
+        s.set(stockX, stockY - 2, cz + 4, Blocks.LANTERN);
+    }
+
+    /**
+     * Coral clusters along the outer cavern wall margins and tall slender kelp arranged in 6 distinct
+     * dense stands/groves with wide open pale sand between them (never on fight floors, roads, or plots).
+     */
     private static void flora(Sculpt s, Land land) {
+        // 1. Single-colour coral clusters hugging the outer cavern wall margins.
         for (int x = -Cache.CAVERN_RADIUS + 4; x <= Cache.CAVERN_RADIUS - 4; x += 6) {
             for (int z = -Cache.CAVERN_RADIUS + 4; z <= Cache.CAVERN_RADIUS - 4; z += 6) {
                 double d = Math.hypot(x, z);
-                // Keep central mound, lagoon water, and all plots/roads completely free of coral and kelp.
-                if (d < Cache.LAGOON_OUT + 4 || d > Cache.CAVERN_RADIUS - 4) continue;
+                if (d <= Cache.CAVERN_RADIUS - 26 || d > Cache.CAVERN_RADIUS - 4) continue;
                 if (Cache.nearAnyPlot(x, z, 3) || land.kept(x, z) > 0.1 || land.paved(x, z)) continue;
-                // Keep south causeway & entry ramp zone clear.
                 if (z > 50 && Math.abs(x) < 16) continue;
                 int y = land.top(x, z);
                 if (y == Land.NONE || !s.v.isFull(x, y, z) || !s.v.isAir(x, y + 1, z)) continue;
 
-                double roll = s.roll(x, y, z, 77);
-                if (d > Cache.CAVERN_RADIUS - 26 && roll < 0.28) {
+                if (s.roll(x, y, z, 77) < 0.28) {
                     int variant = (int) (s.roll(x, y, z, 78) * 5);
                     CachePalette.coralCluster(s, x, y + 1, z, variant);
-                } else if (roll > 0.84) {
-                    int height = 4 + (int) (s.roll(x, y, z, 79) * 9);
-                    CachePalette.kelpColumn(s, x, y + 1, z, height);
                 }
+            }
+        }
+
+        // 2. Six distinct dense kelp groves (tall 8..20 slender stalks) with wide open sand between them.
+        // {centerX, centerZ, radius, stalkCount}
+        int[][] kelpStands = {
+                {-62, 86, 6, 11},  // SW foreground grove (left frame from entry)
+                {-78, 14, 6, 10},  // West cavern / wreck shadow grove
+                {-56, -98, 6, 10}, // NW cavern wall grove
+                {78, 92, 6, 11},   // SE foreground grove (right frame from entry)
+                {64, 24, 5, 9},    // East lagoon margin grove (south of pump tower)
+                {-32, -62, 5, 8}   // NW lagoon edge grove
+        };
+        for (int si = 0; si < kelpStands.length; si++) {
+            int cx = kelpStands[si][0];
+            int cz = kelpStands[si][1];
+            int rad = kelpStands[si][2];
+            int targetCount = kelpStands[si][3];
+
+            int placed = 0;
+            int[] px = new int[targetCount];
+            int[] pz = new int[targetCount];
+            for (int attempt = 0; attempt < targetCount * 6 && placed < targetCount; attempt++) {
+                double a = s.roll(cx + attempt * 7, si, cz, 81) * Math.PI * 2;
+                double dist = Math.sqrt(s.roll(cx, si + attempt * 11, cz, 82)) * rad;
+                int kx = cx + (int) Math.round(Math.cos(a) * dist);
+                int kz = cz + (int) Math.round(Math.sin(a) * dist);
+
+                double dOrigin = Math.hypot(kx, kz);
+                if (dOrigin < Cache.LAGOON_OUT + 4 || dOrigin > Cache.CAVERN_RADIUS - 5) continue;
+                if (Cache.nearAnyPlot(kx, kz, 3) || land.kept(kx, kz) > 0.1 || land.paved(kx, kz)) continue;
+                if (kz > 50 && Math.abs(kx) < 16) continue;
+
+                // Keep stalks slightly spaced inside the stand so individual slender fronds read cleanly.
+                boolean tooClose = false;
+                for (int j = 0; j < placed; j++) {
+                    if (Math.hypot(kx - px[j], kz - pz[j]) < 1.8) {
+                        tooClose = true;
+                        break;
+                    }
+                }
+                if (tooClose) continue;
+
+                int y = land.top(kx, kz);
+                if (y == Land.NONE || !s.v.isFull(kx, y, kz) || !s.v.isAir(kx, y + 1, kz)) continue;
+
+                // Taller stalks (14..20) near the center of the stand, shorter (8..14) near the rim.
+                double centerBias = Math.max(0.0, 1.0 - dist / (rad + 0.5));
+                int height = 8 + (int) Math.round(centerBias * 7.0 + s.roll(kx, y, kz, 83) * 5.5);
+                height = Math.max(8, Math.min(20, height));
+                CachePalette.kelpColumn(s, kx, y + 1, kz, height);
+                px[placed] = kx;
+                pz[placed] = kz;
+                placed++;
             }
         }
     }

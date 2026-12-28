@@ -5,6 +5,7 @@ import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.Site;
 import com.killclaude.run.RunChoices;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -13,6 +14,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.tags.BlockTags;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -53,9 +55,19 @@ public final class LayerGameTests {
                 helper.assertTrue(Wings.exists(building) && Wings.get(building).building(), layer.id() + ": " + building + " is no building");
             }
             for (Wings.Wing wing : layer.branches()) helper.assertTrue(Wings.get(wing.id()) == wing, wing.id() + " is not in the list of branches");
+            Set<Object> wools = new HashSet<>();
+            for (Wings.Wing wing : layer.branches()) {
+                // Everything a won branch lights up is one of the sixteen dyes (rooms/level/show/Dyed), and a socket is told by its colour.
+                helper.assertTrue(wing.wool().defaultBlockState().is(BlockTags.WOOL), wing.id() + "'s wool is " + wing.wool());
+                helper.assertTrue(wools.add(wing.wool()), wing.id() + " has the wool of another branch of " + layer.id());
+            }
             for (String map : layer.maps()) {
                 helper.assertTrue(Layers.ofMap(map) == layer, map + " belongs to two layers");
                 helper.assertTrue(Levels.get(map).join().id.equals(map), map + " calls itself " + Levels.get(map).join().id);
+                Site site = Levels.get(map).join();
+                for (String building : layer.buildings(map)) {
+                    helper.assertTrue(site.buildings.containsKey(building) && site.arrivals.containsKey("in_" + building) && site.arrivals.containsKey("gate_" + building), map + ": nobody can get into " + building);
+                }
             }
         }
         helper.succeed();

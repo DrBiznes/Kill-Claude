@@ -53,8 +53,6 @@ public final class Wings {
 
     public static Wing get(String id) {
         if (id.equals(SAND_WORKS.id())) return SAND_WORKS;
-        if (id.equals(com.killclaude.rooms.content.branches.finders_keepers.FindersKeepers.WING.id()))
-            return com.killclaude.rooms.content.branches.finders_keepers.FindersKeepers.WING;
         return all().stream().filter(wing -> wing.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No wing " + id));
     }
 }

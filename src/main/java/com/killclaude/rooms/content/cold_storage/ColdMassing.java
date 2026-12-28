@@ -30,15 +30,8 @@ final class ColdMassing {
 
     static void build(Sculpt s, Land land) {
         icebreaker(s);
-        snowGlobe(s);
         iceHotel(s);
-        arenaAndFountain(s);
         entryShed(s);
-        snowballFort(s);
-        cocoaHut(s);
-        fishingHut(s);
-        coldDoors(s);
-        shrines(s);
         claudeSnowman(s, land);
         grokSnowmen(s, land);
     }
