@@ -4,7 +4,7 @@ Co-op roguelite built on Minecraft. A **total conversion**: its own main menu an
 NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), Perspective API (camera), Player Animation Library, Minecraft Cursor, e4mc (invites), all client only. Mod id `killclaude`,
 base package `com.killclaude`.
 
-**This is the start page for every agent.** Claude reads it through `CLAUDE.md`, Antigravity and others read it directly. Change it here, never in a copy. Keep it under 12,000 characters.
+**This is the start page for every agent.** Claude reads it through `CLAUDE.md`. Change it here, never in a copy. Keep it under 12,000 characters.
 **james** owns and playtests the game. **Claude directs it:** design, models and what goes together. **Not one of Claude's threads? Read [docs/dev/OTHER_AGENTS.md](docs/dev/OTHER_AGENTS.md) next.**
 
 ## Read first
