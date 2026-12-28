@@ -146,6 +146,18 @@ def moves():
     held=lambda z,y:up(body((0,0,z),(0,y,0)),arms(78,0,-8),spade(sc=OFF),crown((6,0,z),(0,-36+y,-40),(.8,.8,.8)),door(125),{'keeper':(None,None,OFF)})
     on=up(body((3,0,0)),door(125),{'keeper':(None,None,OFF)})
     A('happy',4,'loop',[(0,held(0,0)),(1,held(6,1),S),(2,held(0,0),S),(3,held(-6,1),S),(4,held(0,0),S)],[('face_glad',0)])
+    # With a player at the window instead of the Keeper (FINALE 3): the same five names on everything one can drive.
+    seat={'door':((0,125,0),),'keeper':(None,None,OFF)}
+    def D(n,t,loop,keys): A(n,t,loop,[(k[0],up(k[1],seat),*k[2:]) for k in keys],[('face_glad',0)] if n!='drive_charge' else [('face_mad',0)])
+    ds=lambda z=0,q=1:up(body((3,0,z),Z,(q,2-q,q)),arm('left',2*z,2))
+    D('drive_idle',2,'loop',[(0,ds()),(.5,ds(1.5,1.01),S),(1,ds(),S),(1.5,ds(-1.5,1.01),S),(2,ds(),S)])
+    dw=lambda s,l:up(body((0,-3*s*(l>0),-7*s*(l>0)),(0,2*(l>0),0),(1,1,1) if l else (1.02,.98,1.02)),step(s,l),arm('left',-16*s*(l==0),6),{'handle':((-10*s*(l>0),0,6*s*(l>0)),)},crown((0,0,-4+6*s*(l>0))))
+    D('drive_walk',1,'loop',[(0,dw(1,0)),(.25,dw(1,1),S),(.5,dw(-1,0),S),(.75,dw(-1,2),S),(1,dw(1,0),S)])
+    D('drive_punch',.5,'once',[(0,ds()),(.1,up(body((10,-26,0),(0,0,2)),arm('right',120,10),arm('left',20,10),spade((-30,0,0)),crown((0,0,-10),(2,1,0))),Q),(.15,up(body((-16,22,0),(0,-1,-5),(1.03,.96,1.03)),arm('right',62,-4),arm('left',-30,20),spade((-70,0,0)),crown((-8,0,2),(1,1,-1))),IN),(.25,up(body((-14,18,0),(0,-1,-4)),arm('right',58,-4),arm('left',-26,18),spade((-66,0,0)),crown())),(.5,ds(),S)])
+    D('drive_jump',1,'once',[(0,ds()),(.15,up(body((-10,0,0),(0,-1.5,0),(1.14,.78,1.14)),arms(-46,14)),S),(.3,up(body((4,0,0),(0,4,0),(.92,1.14,.92)),feet(((-30,0,0),(0,3,0)),((-30,0,0),(0,3,0))),arms(140,26),spade((0,0,0)),crown((0,0,-4),(1,3,0))),Q),(.65,up(body((0,0,0),(0,4,0)),feet(((20,0,0),(0,3,0)),((20,0,0),(0,3,0))),arms(110,44),spade((0,0,0)),crown((0,0,-8),(1,6,0)))),
+        (.75,up(body((-10,0,0),(0,-1,0),(1.18,.74,1.18)),arms(40,40),crown((6,0,-4),(1,-1,0))),IN),(1,ds(),S)])
+    dc=lambda s,l:up(body((-20,0,5*s*(l>0)),(0,2*(l>0),-3)),step(1.6*s,l),arms(84,8),spade((-80,0,0)),crown((-6,0,-4+6*s*(l>0)),(1,1,-1)))
+    D('drive_charge',.4,'loop',[(0,dc(1,0)),(.1,dc(1,1),S),(.2,dc(-1,0),S),(.3,dc(-1,2),S),(.4,dc(1,0),S)])
     A('death',.6,'hold',[(0,{'root':(None,None,ON)}),(.1,{'root':(None,None,(1.08,)*3)},Q),(.6,{'root':(None,None,OFF)},IN)],[('face_dizzy',0)])
     return M.out
 if __name__=='__main__': deliver('castle_king',king(),moves(),[7,8,3],(512,512))
