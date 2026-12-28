@@ -41,7 +41,7 @@ public final class LooseHitGameTests {
     private record Use(String name, int ticks, Runnable start) {}
 
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "loose_hits", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "loose_hits", timeoutTicks = 2200)
     public static void everythingPushesACrate(GameTestHelper helper) {
         Stage s = new Stage(helper, AT);
         SableBridge.removeInside(s.level, new AABB(AT).inflate(30));
@@ -53,6 +53,10 @@ public final class LooseHitGameTests {
         uses.add(action(s, "dance", MeleeModule.TAB_AND_SHIFT.get(), true, 6, 30));
         uses.add(action(s, "legacy code", MeleeModule.LEGACY_CODE.get(), false, 1, 30));
         uses.add(action(s, "plunge", MeleeModule.LEGACY_CODE.get(), true, 1, 30));
+        uses.add(action(s, "git pull", MeleeModule.GIT_PULL.get(), false, 1, 30));
+        uses.add(action(s, "ban hammer", MeleeModule.BAN_HAMMER.get(), false, 1, 30));
+        uses.add(action(s, "ban", MeleeModule.BAN_HAMMER.get(), true, 1, 30));
+        uses.add(action(s, "zero latency", MeleeModule.ZERO_LATENCY.get(), false, 1, 30));
         // At the floor in front of the crate: thrown at the crate itself it bounces back to the thrower.
         Use grenade = action(s, "grenade", ThrownModule.HARD_RESET.get(), false, 1, 60);
         uses.add(new Use("grenade", 60, () -> {

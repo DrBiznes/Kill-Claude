@@ -262,7 +262,92 @@ kbggbCOOCbggbk
     w.write(held(in_hand((-34, 18, 14), 0.5, -4), ((-10, 0, 0), (0, 6, 0.5), 0.9), ((0, 70, -45), (-1.8, -1.8, 0), 0.52)))
 
 
-ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code)}
+def git_pull():
+    """A halberd whose head is the pull request icon: an axe blade ahead, a spike on top, and the hook behind that brings them back."""
+    w = Weapon("git_pull")
+    w.draw("""
+........w.......
+.......twt......
+.......tkt......
+.......tmt......
+..ww...kmk......
+.wttk..kmk......
+wtqkkk.kmk......
+wtqmkkkkmk......
+wtqmmkkgGgkkk...
+wtqmmmmGCGmmkkt.
+wtqmmkkgGgkkkkkt
+wtqmkkkkmk...kkt
+wtqkkk.kmk....kt
+.wttk..kmk...kt.
+..ww...kgk..tt..
+.......gGg......
+""", {"w": 0.6, "t": 0.6, "q": 1.4, "g": 3, "G": 3.4, "C": 4, "*": 2}, (8, 32, -0.5))
+    pole = ["mk"] + ["km", "mk", "km", "mh"] * 2 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk", "km", "mh"] * 2 + ["gG"]
+    w.draw("\n".join(pole), {"g": 2.8, "G": 2.8, "b": 2.6, "l": 2.2, "L": 2.2, "*": 1.8}, (8, 16.03, 7.03))
+    w.draw(".CO.\ncCOC\ncCCc\n.cc.", {"C": 3.2, "O": 3.2, "c": 2.6}, (8, -11, 6))
+    w.write(held(in_hand((-40, 20, 18), 0.46, 2), ((-15, 0, 0), (0, 4.5, 0.5), 0.8), ((0, 70, -45), (-2.0, -2.0, 0), 0.52)))
+
+
+def ban_hammer():
+    """A judge's gavel for somebody three metres tall. The faces are clay, and the sign on its side needs no words."""
+    w = Weapon("ban_hammer")
+    w.draw("""
+.gGGGGGGGGGGGGGg.
+cbmhhhhhhhhhhhmbc
+CbmhhhhtttthhhmbC
+CbmhhhthhhtthhmbC
+ObmhhthhhtththmbO
+CbmhhthhthhththbC
+CbmhhtththhththbC
+CbmhhhtthhhthhmbC
+cbmkkkktttthkkmbc
+.bbbbbbbbbbbbbbb.
+""", {"t": 9.6, "g": 8, "G": 8, "b": 9.6, "c": 7, "C": 7.6, "O": 7.6, "*": 9}, (8, 30, -0.5))
+    w.draw("gGg\nbGb\nbgb", {"*": 3.6}, (8, 20.03, 6.5))
+    pole = ["km", "mk", "km", "mh"] * 2 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"]
+    w.draw("\n".join(pole), {"g": 3, "G": 3, "b": 2.8, "l": 2.4, "L": 2.4, "*": 2}, (8, 17.03, 7.03))
+    w.draw(".gG.\ngkmb\nbkkb\n.bb.", {"*": 3.4}, (8, -4, 6))
+    w.write(held(in_hand((-34, 22, 16), 0.46, -1), ((-10, 0, 0), (0, 5.4, 0.5), 0.85), ((0, 70, -45), (-1.6, -1.6, 0), 0.56)))
+
+
+def zero_latency():
+    """A katana with nothing on it that isn't needed: a long narrow blade, a line of light, a round guard, a cord of clay."""
+    w = Weapon("zero_latency")
+    w.draw("""
+...wt
+..wtH
+..wtH
+.wtqH
+.wtmH
+.wtmH
+.wtqH
+wtmkH
+wtmkH
+wtqkH
+wtmkH
+wtmkH
+wtqkH
+wtmkH
+wtmkH
+wtqkH
+wtmkH
+wtmkH
+.wtqH
+.wtmH
+.wtmH
+.wtqH
+.wtmH
+.wtmH
+..gG.
+""", {"w": 0.5, "t": 0.6, "q": 1.3, "g": 1.8, "G": 1.8, "*": 1.3}, (8, 32, 5))
+    w.draw(".gGGg.\ngbkkbG\ngbkkbG\n.gggg.", {"*": 1}, (5, 7.6, 8), plane="top")
+    w.draw("CW\nWC\nCc\ncW\nWC\nCc\ncW\nWC\nCc", {"*": 1.8}, (8, 7, 7))
+    w.draw("gG\nbb", {"*": 2.2}, (8, -2, 7))
+    w.write(held(in_hand((-38, 16, 12), 0.5, 1), ((-10, 0, 0), (0, 5.2, 0.5), 0.85), ((0, 70, -45), (-1.7, -1.7, 0), 0.58)))
+
+
+ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code, git_pull, ban_hammer, zero_latency)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         ALL[name]()

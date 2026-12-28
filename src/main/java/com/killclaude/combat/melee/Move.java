@@ -10,6 +10,12 @@ public enum Move {
     CUT_RIGHT(8), CUT_LEFT(8), CUT_BOTH(11), DANCE(0),
     /** Each with its own wind-up. The third is up in the air until it comes down. */
     SLAB_RIGHT(18), SLAB_LEFT(18), SLAB_RAISE(76), SLAB_DOWN(17), LEAP(76), PLUNGE(17),
+    /** The halberd in both hands, and its hook thrown out. */
+    POLE_RIGHT(13), POLE_LEFT(13), POLE_ROUND(17), HOOK(14),
+    /** The hammer swings and falls as the slab does; this one comes from below. */
+    BAN(20),
+    /** The katana. SHEATHE lasts until the player lets go. */
+    DRAW_RIGHT(10), DRAW_LEFT(10), DRAW_DOWN(13), SHEATHE(96), QUICKDRAW(16),
     /** The slab hits the ground: nothing for the hands, but the view shakes. */
     LANDED(0);
 

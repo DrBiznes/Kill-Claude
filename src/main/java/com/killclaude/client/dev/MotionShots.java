@@ -81,7 +81,8 @@ public final class MotionShots {
     }
 
     private static Item chained(String name) {
-        return (name.endsWith("thrust") || name.endsWith("skewer") ? MeleeModule.POINTER : name.contains("cut") || name.endsWith("dance") ? MeleeModule.TAB_AND_SHIFT : MeleeModule.LEGACY_CODE).get();
+        return (name.endsWith("thrust") || name.endsWith("skewer") ? MeleeModule.POINTER : name.contains("cut") || name.endsWith("dance") ? MeleeModule.TAB_AND_SHIFT : name.contains("pole") || name.endsWith("hook") ? MeleeModule.GIT_PULL
+                : name.endsWith("_ban") ? MeleeModule.BAN_HAMMER : name.contains("draw") || name.endsWith("sheathe") ? MeleeModule.ZERO_LATENCY : MeleeModule.LEGACY_CODE).get();
     }
 
     private static final class Sheet extends Screen {

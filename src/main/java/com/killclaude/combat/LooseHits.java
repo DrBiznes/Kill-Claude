@@ -22,6 +22,8 @@ public final class LooseHits {
     public static final double BLADE = 4, BLADE_SPIN = 7, RISING = 5;
     /** The weapons with a chain ({@code combat/melee}): a thrust and a charge of the spear, a cut of the two swords, a swing and the landing of the slab. */
     public static final double THRUST = 4, SKEWER = 8, CUT = 2.5, SLAB = 9, PLUNGE = 14;
+    /** A sweep of the halberd, a blow of the hammer and the one that sends them off, and the cut out of the sheath. */
+    public static final double POLE = 6, HAMMER = 10, BAN = 20, DRAW = 6;
     public static final double EMBER = 3, FULL_STOP = 8, BACKPROP = 8, PULSE = 8, BREAKER = 8, CASCADE = 6, SLAM = 10, STRIKE = 10, GRENADE = 12, METEOR = 18;
     /** The burst of a rubber duck, and a stack of windows that closes. */
     public static final double DUCK = 6, WINDOWS = 6;

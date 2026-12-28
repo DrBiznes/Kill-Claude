@@ -74,6 +74,9 @@ public final class Facts {
         WEAPONS.put("pointer", "a long spear, hits everyone in a line, can charge through a row");
         WEAPONS.put("tab_shift", "two quick swords, very close, can spin through a crowd");
         WEAPONS.put("legacy_code", "a huge slow stone sword, wide heavy swings, can leap and smash the ground");
+        WEAPONS.put("git_pull", "a halberd, wide sweeps, its hook pulls light enemies in and pulls them to heavy ones");
+        WEAPONS.put("ban_hammer", "a huge hammer, slow, one blow sends light enemies flying and walls hurt them");
+        WEAPONS.put("zero_latency", "a katana, quick cuts, can sheathe it and cut everyone within eight blocks at once");
     }
 
     /** What a weapon of the pool does, or null if nobody has written it down. */

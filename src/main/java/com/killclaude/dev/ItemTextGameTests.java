@@ -199,6 +199,12 @@ public final class ItemTextGameTests {
         item(w, "tab_shift.more", MeleeTuning.DANCE_TICKS / 20.0, MeleeTuning.DANCE_DAMAGE);
         item(w, "legacy_code.desc", 2, MeleeTuning.SLAB_DAMAGE, MeleeTuning.SMASH_DAMAGE, MeleeTuning.SMASH_HELD_DAMAGE);
         item(w, "legacy_code.more", MeleeTuning.PLUNGE_DAMAGE, MeleeTuning.PLUNGE_RADIUS, MeleeTuning.PLUNGE_RECHARGE / 20.0);
+        item(w, "git_pull.desc", 2, MeleeTuning.POLE_DAMAGE, MeleeTuning.ROUND_DAMAGE);
+        item(w, "git_pull.more", MeleeTuning.HOOK_DAMAGE, MeleeTuning.HOOK_RECHARGE / 20.0);
+        item(w, "ban_hammer.desc", 2, MeleeTuning.HAMMER_DAMAGE, MeleeTuning.POUND_DAMAGE);
+        item(w, "ban_hammer.more", MeleeTuning.BAN_DAMAGE, MeleeTuning.BAN_WALL_DAMAGE, MeleeTuning.BAN_RECHARGE / 20.0);
+        item(w, "zero_latency.desc", 2, MeleeTuning.KATANA_DAMAGE, MeleeTuning.KATANA_LAST_DAMAGE);
+        item(w, "zero_latency.more", MeleeTuning.DRAW_DAMAGE, MeleeTuning.DRAW_REACH, MeleeTuning.DRAW_SHARP_DAMAGE, MeleeTuning.DRAW_RECHARGE / 20.0);
         item(w, "reply_all.desc", ReplyTuning.REPLY_DAMAGE, ReplyTuning.DAMAGE);
         item(w, "reply_all.more", ReplyTuning.COPIES, ReplyTuning.COPY_DAMAGE, ReplyTuning.ROUND_DAMAGE);
         item(w, "swap_space.desc", SWAP_DAMAGE * 100, PackRules.ROW);

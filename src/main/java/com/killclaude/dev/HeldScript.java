@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 final class HeldScript {
     private HeldScript() {}
 
-    private static final String[] WEAPONS = {"blade", "reply_all", "pointer", "tab_shift", "legacy_code"};
+    private static final String[] WEAPONS = {"blade", "reply_all", "pointer", "tab_shift", "legacy_code", "git_pull", "ban_hammer", "zero_latency"};
 
     static void held(Map<String, PlacedButton> buttons) {
         // A number is the ticks a step stands before the next one.

@@ -168,9 +168,10 @@ public class MeleeItem extends ActionItem {
     }
 
     private void finish(ServerPlayer player, State s) {
+        int recharge = special.recharge(s.use);
         s.use = null;
         special.end(player);
-        rechargeCooldown(player, special.recharge());
+        rechargeCooldown(player, recharge);
         s.readyAt = Math.max(s.readyAt, now(player) + 4);
     }
 
