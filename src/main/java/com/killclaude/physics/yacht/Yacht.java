@@ -57,7 +57,7 @@ public final class Yacht implements KinematicMover.Path {
     private final Map<BlockPos, Integer> bells = new HashMap<>();
     /** Still in the sand. */
     private final List<Buried> buried = new ArrayList<>();
-    private final Tow tow = new Tow();
+    private final Tow tow;
     private final String owner;
     private @Nullable Digs digs;
     private @Nullable UUID helm;
@@ -68,6 +68,7 @@ public final class Yacht implements KinematicMover.Path {
 
     private Yacht(ServerLevel level, UUID id, Rut rut, Vec3 start, String owner) {
         this.owner = owner;
+        tow = new Tow(id, () -> stern(level));
         this.level = level.dimension();
         this.id = id;
         this.rut = rut;
@@ -193,10 +194,15 @@ public final class Yacht implements KinematicMover.Path {
         for (ServerPlayer mate : crew) mate.displayClientMessage(what, true);
     }
 
+    /** Where the rope is tied on. */
+    private Vec3 stern(ServerLevel level) {
+        return SableBridge.toWorld(level, own.add(0, 0.4, -HALF_LONG - 0.5));
+    }
+
     static void physics(ServerLevel level, double dt) {
         for (Yacht yacht : ALL.values()) {
             if (yacht.level != level.dimension() || yacht.tow.train().isEmpty()) continue;
-            Vec3 stern = SableBridge.toWorld(level, yacht.own.add(0, 0.4, -HALF_LONG - 0.5)), speed = SableBridge.velocityAt(level, yacht.id, stern);
+            Vec3 stern = yacht.stern(level), speed = SableBridge.velocityAt(level, yacht.id, stern);
             if (speed != null) yacht.tow.pull(level, yacht.rut, stern, speed, yacht.sailing.s, dt);
         }
     }

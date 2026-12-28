@@ -199,6 +199,9 @@ public final class Sandbox {
         land.road(path, 6, new double[][] {{-84, 104, BEACH}, {-84, 88, 56}, {-72, 76, 48}, {-52, 74, 38}, {-60, 58, CANYON + 3}, {-76, 48, CANYON + 1}});
         land.road(path, 6, new double[][] {{92, 92, BEACH}, {94, 76, 55}, {82, 64, 46}, {66, 73, 37}, {72, 52, CANYON + 3}, {84, 42, CANYON + 1}});
         land.road(4.5, 8, Dunes.road());
+        // Level spots beyond it: where a Subagent gets lost, and a chest.
+        land.road(5.6, 3, new double[][] {{-22, -140, 63}, {-14, -140, 63}, {1, -135, 63}});
+        land.plot(-50, -136, 3, 64, 4);
         for (Plot p : PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 6);
         land.plot(0, 0, 33, COURT, 2);
         return land.settle();

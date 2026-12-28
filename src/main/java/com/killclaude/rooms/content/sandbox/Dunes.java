@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Dunes {
     private Dunes() {}
 
-    private static final String OWNER = "sandbox/yacht", HAUL = "haul";
+    private static final String OWNER = "site/sandbox/yacht", HAUL = "haul";
     /** The two bends: how far to either side their middles are, how far north, and their radius. */
     private static final double SIDE = 82, NORTH = -106.5, RADIUS = 19.5;
     /** Of the deck at a landing. */

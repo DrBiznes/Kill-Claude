@@ -36,6 +36,8 @@ public final class Ropes {
         final Vec3 a, b;
         final double length;
         final RopeLook look;
+        /** Only drawn: something else sees to it that the ends stay together. */
+        boolean loose;
         SableBridge.@Nullable Rope rope;
         @Nullable RopeEntity seen;
 
@@ -65,12 +67,25 @@ public final class Ropes {
      * @return its id, or null if a body it should be tied to is gone
      */
     public static @Nullable UUID tie(ServerLevel level, String owner, RopeEnd a, RopeEnd b, double length, RopeLook look) {
+        return tie(level, owner, a, b, length, look, false);
+    }
+
+    /**
+     * The same rope to look at, but it pulls nothing: for ends that code keeps together. A real one between a yacht at full speed and
+     * what it drags jerks the deck from under its crew.
+     */
+    public static @Nullable UUID show(ServerLevel level, String owner, RopeEnd a, RopeEnd b, double length, RopeLook look) {
+        return tie(level, owner, a, b, length, look, true);
+    }
+
+    private static @Nullable UUID tie(ServerLevel level, String owner, RopeEnd a, RopeEnd b, double length, RopeLook look, boolean loose) {
         Vec3 ownA = a.body() == null ? a.world() : SableBridge.toBody(level, a.body(), a.world());
         Vec3 ownB = b.body() == null ? b.world() : SableBridge.toBody(level, b.body(), b.world());
         if (ownA == null || ownB == null) return null;
-        double enough = Math.max(SHORTEST, Math.max(length, a.world().distanceTo(b.world())));
+        double enough = loose ? length : Math.max(SHORTEST, Math.max(length, a.world().distanceTo(b.world())));
         UUID id = UUID.randomUUID();
         Tied tied = new Tied(level.dimension(), owner, a.body(), ownA, b.body(), ownB, enough, look);
+        tied.loose = loose;
         ROPES.put(id, tied);
         hold(level, tied, a.world(), b.world());
         return id;
@@ -106,7 +121,7 @@ public final class Ropes {
 
     /** Between two fixed points there is nothing to pull, so Sable needn't know. */
     private static void hold(ServerLevel level, Tied tied, Vec3 a, Vec3 b) {
-        if (tied.bodyA == null && tied.bodyB == null) return;
+        if (tied.loose || tied.bodyA == null && tied.bodyB == null) return;
         // Every piece but the first is a block long.
         int pieces = Math.max(2, (int) Math.ceil(tied.length));
         double first = Math.max(0.1, tied.length - (pieces - 1));

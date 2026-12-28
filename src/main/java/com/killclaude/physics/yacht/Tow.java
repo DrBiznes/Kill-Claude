@@ -3,9 +3,13 @@ package com.killclaude.physics.yacht;
 import com.killclaude.physics.PhysicsDamage;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.physics.rope.RopeEnd;
+import com.killclaude.physics.rope.RopeLook;
+import com.killclaude.physics.rope.Ropes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,6 +41,14 @@ final class Tow {
     record Crate(Buried what, UUID body) {}
 
     private final List<Crate> train = new ArrayList<>();
+    private final UUID yacht;
+    private final Supplier<Vec3> stern;
+
+    /** @param stern where the first rope is tied to the yacht, in the world */
+    Tow(UUID yacht, Supplier<Vec3> stern) {
+        this.yacht = yacht;
+        this.stern = stern;
+    }
 
     List<Crate> train() {
         return List.copyOf(train);
@@ -49,8 +61,12 @@ final class Tow {
         if (id == null) return false;
         SableBridge.setMass(level, id, MASS);
         PhysicsRegistry.track(level, owner, id);
+        Vec3 at = Vec3.atCenterOf(base).add(0, 0.5, 0);
+        // The rope you see. pull() does the work.
+        UUID before = train.isEmpty() ? yacht : train.getLast().body;
+        Vec3 knot = train.isEmpty() ? stern.get() : SableBridge.position(level, before);
+        if (knot != null) Ropes.show(level, owner, RopeEnd.on(before, knot), RopeEnd.on(id, at), ROPE + 1, RopeLook.ROPE);
         train.add(new Crate(what, id));
-        Vec3 at = Vec3.atCenterOf(base);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()), at.x, at.y + 1, at.z, 90, 1.4, 0.8, 1.4, 0.3);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.CROSSBOW_SHOOT, SoundSource.BLOCKS, 1.5f, 0.6f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 2, 0.5f);
