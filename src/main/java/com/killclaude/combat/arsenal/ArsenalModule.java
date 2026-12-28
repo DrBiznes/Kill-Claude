@@ -1,5 +1,6 @@
 package com.killclaude.combat.arsenal;
 
+import com.killclaude.combat.reply.ReplyModule;
 import com.killclaude.combat.shove.ShoveModule;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
@@ -29,6 +30,7 @@ public final class ArsenalModule {
         SpellModule.init(modBus);
         SummonModule.init(modBus);
         ShoveModule.init(modBus);
+        ReplyModule.init(modBus);
         modBus.addListener(ArsenalModule::registerPayloads);
         modBus.addListener(ArsenalModule::addToCreativeTab);
         SpellModule.registerTriggers();

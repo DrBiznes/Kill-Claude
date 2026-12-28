@@ -291,7 +291,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Crawler:** the head snaps forward at 0.1 s of `attack_web` (0.4 s). Its shape is nearly the same upside down; code turns it over for a ceiling.
 - **Daemon:** a second loop, `linked` (2.0 s), for as long as its cable is on a friend. The plugs are out at 0.1 s of `attack_link` (0.5 s).
 - **Speculator:** `telegraph_guess` and `attack_guess` lean to its own right, `telegraph_guess_left` and `attack_guess_left` to its left. Kicks at 0.05, 0.25 and 0.45 s of 0.6.
-- **Broadcaster:** the horns snap open at 0.1 s of `attack_ring` (0.5 s). *Every fourth ring was to be purple, to be sent back. Nothing in the game sends a shot back yet, so all are orange until something does.*
+- **Broadcaster:** the horns snap open at 0.1 s of `attack_ring` (0.5 s). *Every fourth ring was to be purple, to be sent back. All are orange until something that only sends back purple is built (Reply All sends back any colour).*
 - **Captcha:** the panels carry one, two and three pips, which is their order. Each lights with a bone of its own, `panel_1_lit` to `panel_3_lit`: code hides it once hit. `attack_shot` is 0.4 s, the shot at 0.05 s.
   Solved: `open` (0.8 s, holds), then the loop `opened` (2.0 s).
 - **Guardrail:** both arms hit the floor in front of it at 0.1 s of `attack_raise` (0.6 s).
@@ -323,6 +323,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 9. The golden things of Finders Keepers: done. Code has `GoldenThings.ALL` and `GoldenThings.put`; the playground's board GOLDEN THINGS shows them with two thieves.
 10. **The finale's models,** F1 to F6 ([FINALE.md](FINALE.md) §6): done, except the seats of layer 3's two final bosses. Those have no models yet and need a brief first.
 11. The miniature Cold Storage and Cache for the hub: done.
+12. Reply All, the Legendary melee weapon (brief: [m1b/arsenal.md](m1b/arsenal.md) §4b). It has a stand-in, so nothing waits for it. Best after james has played it.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

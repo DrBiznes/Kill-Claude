@@ -5,6 +5,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.check;
 import static com.killclaude.dev.PlaygroundSelfTest.closeUp;
 import static com.killclaude.dev.PlaygroundSelfTest.frontCamera;
 import static com.killclaude.dev.PlaygroundSelfTest.look;
+import static com.killclaude.dev.PlaygroundSelfTest.openInventory;
 import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 
@@ -78,6 +79,28 @@ final class FirstLotScript {
         then(3, player -> input(player, false, true));
         then(12, player -> input(player, false, false));
         then(1, player -> hurt("Backprop"));
+        then(1, player -> closeUp = false);
+        press(buttons, "fight/clear", 5);
+        press(buttons, "player/clear_inv", 10);
+    }
+
+    /** Reply All: a crowd that shoots, swings held, then all the way round. */
+    static void replyAll(Map<String, PlacedButton> buttons) {
+        press(buttons, "player/clear_inv", 5);
+        then(1, player -> closeUp = true);
+        then(60, player -> stage(player, EnemyEntities.SPINNER.get(), 5, false, new ItemStack(com.killclaude.combat.reply.ReplyModule.REPLY_ALL.get())));
+        // Out of reach of the swing itself, so that what hurts them is their own shots.
+        then(5, player -> player.teleportTo(player.serverLevel(), 0.5, Playground.STAND_Y, -26.5, 0f, 0f));
+        then(1, player -> CROWD.forEach(e -> e.setHealth(e.getMaxHealth())));
+        then(30, player -> input(player, false, true));
+        then(60, player -> frontCamera = true);
+        then(60, player -> frontCamera = false);
+        then(5, player -> input(player, false, false));
+        then(1, player -> hurt("Reply All, their own shots"));
+        then(40, player -> input(player, true, true));
+        then(5, player -> input(player, true, false));
+        then(30, player -> openInventory = 1);
+        then(5, player -> openInventory = 0);
         then(1, player -> closeUp = false);
         press(buttons, "fight/clear", 5);
         press(buttons, "player/clear_inv", 10);
