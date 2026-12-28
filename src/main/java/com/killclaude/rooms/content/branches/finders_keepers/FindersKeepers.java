@@ -255,7 +255,7 @@ public final class FindersKeepers {
                         ground(0, 1, 148), ground(-12, 1, 136), ground(12, 1, 136),
                         Site.air(-6, 7, 136), Site.air(6, 7, 136)),
                 7, 2, false, null, live -> TreasureHeist.onRoomClear(live, "turntable"))
-                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.GROUND, Tag.SHOOTER))
+                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER))
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.FLYING, Tag.BURSTER)));
 
         List<TreasureHeist.Hole> holes = List.of(

@@ -174,8 +174,8 @@ public final class Sonar {
                 List.of("listen_in"), List.of("listen_out"),
                 List.of(ground(-8, 1, 132), ground(8, 1, 132), ground(-8, 1, 146), ground(8, 1, 146),
                         ground(0, 1, 148), air(-5, 6, 139), air(5, 6, 139)),
-                14, 2, false, null, null)
-                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.GROUND, Tag.SHOOTER))
+                7, 2, false, null, null)
+                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER))
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHIELDED), Asks.two(Tag.FLYING, Tag.BURSTER)));
     }
 

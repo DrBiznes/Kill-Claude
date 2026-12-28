@@ -84,8 +84,18 @@ final class CacheChest {
             site.examSpawns.add(air(i % 2 == 0 ? 14 : -14, FEET + 9, i < 2 ? 14 : -14));
         }
         int r = (int) ARENA_RADIUS;
-        site.examTrigger = box(-r, FEET, -r, r - 1, FEET + 8, r - 1);
+        // As far as the bell: whoever rings it stands outside the chest, and a ring counts only from in here. hold() brings them in.
+        site.examTrigger = box(-r, FEET, -r, r - 1, FEET + 8, BELL_Z + 3);
         site.examFloor = new Site.ExamFloor(new Vec3(0, FEET, 0), ARENA_RADIUS, 0, new Vec3(0.5, FEET, 38.5));
+
+        // The floor the last fight needs, where the monument stood.
+        site.stage("arena_clear", o -> {
+            int wide = Monument.RADIUS;
+            o.clear(-wide, FEET, -wide, wide, FEET + Monument.HEIGHT, wide);
+            // The lamps under the lid hang on nothing once it is open.
+            for (int y = LID_Y0 - 4; y < LID_Y0; y++) for (int x = -28; x <= 28; x++) for (int z = -26; z <= 26; z++) if (site.volume.at(x, y, z).is(Blocks.OCHRE_FROGLIGHT)) o.set(x, y, z, Sculpt.AIR);
+            o.box(-wide, Cache.MOUND, -wide, wide, Cache.MOUND, wide, Blocks.DARK_OAK_PLANKS);
+        });
 
         // Three-jerk lid opening stages (each clears a third of the lid so the sun shines straight in).
         site.stage("lid_open_1", o -> o.clear(-33, LID_Y0, 11, 33, LID_Y1, 31));
@@ -125,6 +135,7 @@ final class CacheChest {
 
     private static void startFight(LiveSite live) {
         live.clearMonument();
+        live.stage("arena_clear");
         // When the finale starts, the tide goes low by itself and stays there.
         Tide.Ring ring = Tide.get("cache");
         if (ring != null) ring.setTarget(false);

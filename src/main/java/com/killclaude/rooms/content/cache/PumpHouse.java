@@ -129,7 +129,7 @@ public final class PumpHouse {
                 List.of(), List.of("pump_stair2"),
                 ringSpawns(cx, FLOOR2, cz),
                 7, 2, false, null, null)
-                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.GROUND, Tag.SHOOTER))
+                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER))
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.FLYING, Tag.BURSTER)));
 
         // Boss Fight (Top Basin: The Siphon).
