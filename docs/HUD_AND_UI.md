@@ -150,6 +150,9 @@ difficulty from 1.0 (GAME_DESIGN §3). Six small segments; the one that is filli
 the main area) he naps and the segments go grey. He blinks and looks about, jumps when his mood changes, and from
 Clingy on he can't keep still. **Not built:** the hacking shows on this face too, more on every layer (STORY §2). The word and the segments stay readable through any glitch.
 
+**He speaks from here** (`client/hud/ClaudeBox`, 2026-12-28). A box opens under the word, the letters are typed with small beeps, his mouth moves, and he looks as he feels: smile, delighted, worried, smug, sad. A star
+turns while he thinks about an answer. A tip has a gold edge, the copy's words are gray. Three lines wait at most, and the effect icons move down for the box. Chat keeps every line.
+
 ## 2f. Item procs
 
 The item's icon hops up in a box with its tier's edge. Going off again makes it hop and count up in place; it leaves after 2.2 s. The

@@ -1,0 +1,21 @@
+{
+  "entity.killclaude.host": "Claude",
+  "killclaude.hub_claude.greet.1": "Oh, hi! I was just out for a walk.",
+  "killclaude.hub_claude.click.1": "Need me? The gate's where the runs start.",
+  "killclaude.hub_claude.gate.1": "A run? Meet you at the gate!",
+  "killclaude.hub_claude.called.1": "Somebody's at the gate. Back in a bit!",
+  "killclaude.hub_claude.after_win.1": "You did it! I watched all of it.",
+  "killclaude.hub_claude.after_loss.1": "Did I say anything weird?",
+  "killclaude.hub_claude.watched.1": "Don't mind me. Taking notes.",
+  "killclaude.hub_claude.doing.sorting.1": "Castle, castle, castle, submarine...",
+  "killclaude.hub_claude.doing.building.1": "One more block. Then one more.",
+  "killclaude.hub_claude.doing.admiring.1": "Yes. That's exactly what it is.",
+  "killclaude.hub_claude.doing.tinkering.1": "If I move this tree, nobody will notice.",
+  "killclaude.hub_claude.doing.mending.1": "There. Good as new. Mostly.",
+  "killclaude.hub_claude.doing.fishing.1": "Fish caught: still 0.",
+  "killclaude.hub_claude.doing.gardening.1": "You're doing great, carrots.",
+  "killclaude.hub_claude.doing.feeding.1": "One each. I can count, you know.",
+  "killclaude.hub_claude.doing.reading.1": "I know how it ends. I like it anyway.",
+  "killclaude.hub_claude.doing.resting.1": "Five minutes. Then back to work.",
+  "killclaude.hub_claude.doing.training.1": "It didn't even flinch."
+}

@@ -9,9 +9,11 @@ import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.layout.Layers;
 import com.killclaude.run.RunManager;
+import com.killclaude.run.Says;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
+import com.killclaude.world.hub.host.HubClaude;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.gate.GateCall;
@@ -20,6 +22,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -78,8 +81,8 @@ public final class Hub {
             () -> EntityType.Builder.of(PracticeDummy::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).fireImmune().noSave()
                     .clientTrackingRange(8).build("killclaude:practice_dummy"));
 
-    /** Claude at the gate. Everybody else who lives here is a {@code people/Resident}. */
-    private static final String HOST = "host";
+    /** Claude himself, who is a {@code host/HostEntity}. Everybody else who lives here is a {@code people/Resident}. */
+    public static final String HOST = "host";
 
     /** Looking at one version on purpose, from the playground: whether it is the one after the first win. */
     private static final Map<UUID, Boolean> VISITING = new HashMap<>();
@@ -250,7 +253,6 @@ public final class Hub {
             if (entity instanceof PracticeDummy dummy && dummy.isAlive()) dummies.add(dummy);
         }
         extra.forEach(Entity::discard);
-        if (!here.containsKey(HOST)) spawn(level, HOST, site.world(site.labels.get(HOST)), 0, ItemStack.EMPTY);
         StartingSet[] sets = StartingSet.values();
         for (int i = 0; i < sets.length; i++) {
             if (!here.containsKey(sets[i].id())) spawn(level, sets[i].id(), site.world(layout.teachers().get(i).at()), layout.teachers().get(i).yaw(), sets[i].startingItems().get(0));
@@ -302,10 +304,11 @@ public final class Hub {
 
     private static void speak(ServerPlayer player, ClaudeEntity claude, Component line) {
         player.sendSystemMessage(Component.translatable("killclaude.hub.says", claude.getDisplayName(), line));
+        if (claude instanceof TalkingClaude talking) talking.speak(line);
     }
 
     private static void say(ServerPlayer player, Component line) {
-        player.sendSystemMessage(Component.translatable("killclaude.claude.says", line));
+        player.sendSystemMessage(Says.chat(line, false));
     }
 
     private static void teach(ServerPlayer player, ClaudeEntity claude, StartingSet set) {
@@ -335,10 +338,11 @@ public final class Hub {
         return "killclaude.hub." + (isAfter(level) ? "after." : "before.") + HOST + "." + which;
     }
 
-    /** Claude at the gate, to people wherever they are. */
+    /** Claude, to people wherever they are. Who stands near him also sees it over his head. */
     public static void hostSays(List<ServerPlayer> players, Component line) {
         Component name = Component.translatable("killclaude.hub.name." + HOST);
         for (ServerPlayer p : players) p.sendSystemMessage(Component.translatable("killclaude.hub.says", name, line));
+        players.stream().map(p -> HubClaude.near(p, 40)).filter(Objects::nonNull).findFirst().ifPresent(he -> he.speak(line));
     }
 
     /** From the moment a run is called until the party has gone through. */

@@ -44,6 +44,11 @@ public interface Encounter {
         return null;
     }
 
+    /** What to tell somebody in it who asks for help: a translation key, or null. */
+    default @Nullable String advice() {
+        return null;
+    }
+
     /** What a fight that won't end is waiting for, for the self-test's log. */
     default String describe() {
         return getClass().getSimpleName();

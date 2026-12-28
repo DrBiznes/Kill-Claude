@@ -5,6 +5,7 @@ import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
 import com.killclaude.world.hub.gate.GateCall;
+import com.killclaude.world.hub.opening.Opening;
 import com.killclaude.world.hub.study.Study;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,6 +21,10 @@ public final class HubStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
+                StationButton.action("opening", "The opening", "letter and walk", player -> {
+                    Opening.show(player);
+                    LandWalk.enter(player, false);
+                }),
                 StationButton.action("land_before", "Before", "renovated", player -> LandWalk.enter(player, false)),
                 StationButton.action("win", "The first win", "then after", Hub::showWin),
                 StationButton.action("land_after", "After", "Claude is saved", player -> LandWalk.enter(player, true)),

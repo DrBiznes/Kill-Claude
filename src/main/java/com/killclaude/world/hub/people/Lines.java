@@ -12,8 +12,8 @@ public final class Lines {
     private Lines() {}
 
     public static final String BASE = "killclaude.people.";
-    /** The longest a line may be, what fills it in not counted. Haiku's are three rows and have {@link #MAX_HAIKU}. */
-    public static final int MAX = 60, MAX_HAIKU = 90;
+    /** The longest a line may be, what fills it in not counted. Haiku's are three rows and Old Man Mythos' a riddle and its answer, so theirs have {@link #MAX_ROWS}. */
+    public static final int MAX = 60, MAX_ROWS = 90;
 
     /** Every line for this event in this version of the hub, as translation keys: first those that only this version has. */
     public static List<String> of(String who, boolean after, String event) {

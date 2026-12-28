@@ -45,7 +45,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10). THE LONG WAY HOME plays the way to the last fight, whole or from any stretch ([FINALE.md](../FINALE.md) §1) |
+| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB replays the opening (Claude's letter and his walk with you to the gate, STORY §2c), leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10). THE LONG WAY HOME plays the way to the last fight, whole or from any stretch ([FINALE.md](../FINALE.md) §1) |
 
 ### Testing weapons
 
@@ -88,6 +88,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **MAIL TUBES** (New things) | A short course of the hub's tubes ([../HUB.md](../HUB.md) §3). **Ride to the end** goes past one stop, sneak on the way to get out there; **Ride back**; **Do it yourself** puts you in front of a station: click an address, step onto the copper pad |
 | **ITEM UNLOCKS** (New things) | The way to the storage hall, unlock one item or all, start over, and whether runs here give every item or only yours ([../UNLOCKS.md](../UNLOCKS.md)). On a copy |
 | **HUB PEOPLE** (New things) | The new hub's **Campfire**, **Post office** and **Claude's house**, before and after ([../HUB_PEOPLE.md](../HUB_PEOPLE.md)). Click people to talk. The post office's letter gets a made-up address here |
+| **WALKING CLAUDE** (New things) | Claude himself in the hub, at the chore you pick ([../HUB_PEOPLE.md](../HUB_PEOPLE.md) §7): he comes walking and begins. Click him twice and he goes to the gate. **Back from a run**, won or lost: he waits for you on the landing |
 | **SUBAGENTS** (New things) | Calls any of the eight, which then follows you to every other board and into a run. Things for Fetch, a small fight, a knock-out, and all twelve skins on their steps |
 | **THE RANCH** (New things) | The ranch in the hub, on a copy of your progress that every button starts anew: **Nobody yet**, **Three**, **Twenty** with all paints earned, **Three bundles** to unpack, the third a super rare one, **Back home** with three that bring something from their errands, **Everything** they can bring and all of them dressed, and twenty in the hub before Claude is saved |
 | **A LOST ONE** (New things) | A run on The Terraces or The Sandbox that begins beside a lost Subagent, with the task you pick: flowers, a letter, or waiting. It is a whole run, so beating its last boss brings it home to the playground's ranch |
