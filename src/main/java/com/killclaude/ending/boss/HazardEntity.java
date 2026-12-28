@@ -2,6 +2,7 @@ package com.killclaude.ending.boss;
 
 import com.killclaude.KcIds;
 import com.killclaude.ending.EndingModule;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.level.Site;
 import java.util.HashSet;
 import java.util.Set;
@@ -123,7 +124,7 @@ public final class HazardEntity extends Entity {
     public double reach(float yaw, double height) {
         Vec3 way = Vec3.directionFromRotation(0, yaw), from = position().add(way.scale(BEAM_FROM)).add(0, height, 0), to = position().add(way.scale(a().x)).add(0, height, 0);
         HitResult hit = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        return hit.getType() == HitResult.Type.MISS ? a().x : hit.getLocation().subtract(position()).horizontalDistance();
+        return hit.getType() == HitResult.Type.MISS ? a().x : SableBridge.toWorld(level(), hit.getLocation()).subtract(position()).horizontalDistance();
     }
 
     private int life() {
