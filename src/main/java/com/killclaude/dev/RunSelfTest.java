@@ -509,6 +509,7 @@ public final class RunSelfTest {
         log("  the host lacks {} items", locked.size());
         waitTicks(20);
         check(seenOutside.isEmpty(), "the crossing led out of the run");
+        if (run.lastLayer() && !leaving) check(run.claudeGone(), "Claude didn't go ahead through the portal home");
         check(next.id().equals(run.id()) && next.runSeed() == run.runSeed(), "the next layer is another run");
         check(next.seed() != run.seed(), "both layers are drawn alike");
         check(on(RunSelfTest::lockedItems).equals(locked), "the next layer gives other items: without " + on(RunSelfTest::lockedItems) + ", not " + locked);
@@ -541,6 +542,8 @@ public final class RunSelfTest {
         LostRobot.help(run, name -> {
             if (photos) picture(name);
         });
+        // The tide stays high until the run leaves: nothing of it may be left behind.
+        run.hub().site.interacts.stream().filter(i -> i.id().equals("tide_wheel")).findFirst().ifPresent(wheel -> act(() -> wheel.action().accept(run.hub(), me())));
 
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;
