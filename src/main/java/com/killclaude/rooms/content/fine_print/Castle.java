@@ -188,6 +188,12 @@ final class Castle {
         site.examTrigger = box(-EDGE, FEET, -EDGE, EDGE - 1, FEET + 8, EDGE);
         site.examFloor = new Site.ExamFloor(new Vec3(0, FEET, 0), ARENA, 0, new Vec3(0.5, FEET, 40.5));
 
+        // The monument goes flat too, and leaves plain card.
+        site.stage("monument_folds", o -> {
+            int wide = Monument.RADIUS;
+            o.clear(-wide, FEET, -wide, wide, FEET + Monument.HEIGHT, wide);
+            for (int x = -wide; x < wide; x++) for (int z = -wide; z < wide; z++) if (Math.hypot(x + 0.5, z + 0.5) <= wide) o.set(x, FEET - 1, z, PaperBlocks.CARD.get());
+        });
         site.stage("court_shut", o -> {
             for (int x = -EDGE - 2; x <= EDGE + 2; x++) for (int z = -EDGE - 2; z <= EDGE + 2; z++) {
                 double r = Math.hypot(x + 0.5, z + 0.5);
@@ -227,8 +233,10 @@ final class Castle {
 
     private static void start(LiveSite live) {
         live.clearMonument();
+        live.stage("monument_folds");
         live.stage("court_shut");
-        hold(live);
+        // The bell hangs at the very edge: whoever rang it starts further in.
+        hold(live, ARENA - 2);
         for (int i = 0; i < SHEETS.size(); i++) {
             int sheet = SHEETS.size() - 1 - i;
             for (int step = 0; step < 3; step++) {
@@ -239,7 +247,7 @@ final class Castle {
                 });
             }
         }
-        live.after(20, () -> keepIn(live));
+        keepIn(live, live.site.examDelay);
     }
 
     private static void dust(LiveSite live, Sheet sheet, int step) {
@@ -266,18 +274,19 @@ final class Castle {
     }
 
     /** Nobody is under a sheet when it comes down, and nobody fights from outside. */
-    private static void hold(LiveSite live) {
+    private static void hold(LiveSite live, int edge) {
         for (ServerPlayer player : live.playersHere()) {
             Vec3 at = player.position().subtract(Vec3.atLowerCornerOf(live.site.origin));
             double r = Math.hypot(at.x, at.z);
-            if (player.isSpectator() || r < EDGE && at.y > FEET - 2) continue;
+            if (player.isSpectator() || r < edge && at.y > FEET - 2) continue;
             live.run.teleport(player, live.site.world(new Vec3(at.x / r * 22, FEET, at.z / r * 22)), player.getYRot());
         }
     }
 
-    private static void keepIn(LiveSite live) {
-        if (!live.fighting()) return;
-        hold(live);
-        live.after(20, () -> keepIn(live));
+    /** From the first sheet until the fight is over. {@code early} is how many ticks it still is until the fight begins. */
+    private static void keepIn(LiveSite live, int early) {
+        if (early <= 0 && !live.fighting()) return;
+        hold(live, EDGE);
+        live.after(20, () -> keepIn(live, early - 20));
     }
 }
