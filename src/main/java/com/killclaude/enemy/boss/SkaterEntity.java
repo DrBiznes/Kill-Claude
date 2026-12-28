@@ -144,6 +144,7 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
 
     @Override
     public void forceDown() {
+        if (isDown() || isFreed() || getEnemyState() == EnemyState.BREAKING) return;
         airborne = false;
         enter(EnemyState.STUNNED);
     }

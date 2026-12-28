@@ -169,6 +169,7 @@ public class BoilerEntity extends BossEntity implements FloorMarks {
 
     @Override
     public void forceDown() {
+        if (isDown() || isFreed() || getEnemyState() == EnemyState.BREAKING) return;
         enter(EnemyState.STUNNED);
     }
 
@@ -211,7 +212,7 @@ public class BoilerEntity extends BossEntity implements FloorMarks {
         if (isFreed()) return;
 
         boolean frozen = room.isFrozen();
-        if (getEnemyState() != EnemyState.SPAWNING && getEnemyState() != EnemyState.STUNNED) {
+        if (getEnemyState() != EnemyState.SPAWNING && getEnemyState() != EnemyState.STUNNED && getEnemyState() != EnemyState.BREAKING) {
             // Transition from thawed -> frozen while wading in the central pool freezes its feet!
             if (frozen && !wasFrozen && inPool()) {
                 playEnemySound(SoundEvents.GLASS_BREAK, 1.5f, 0.8f);

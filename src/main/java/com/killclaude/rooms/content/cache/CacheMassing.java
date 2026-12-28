@@ -176,13 +176,13 @@ final class CacheMassing {
      */
     private static void pumpTower(Sculpt s) {
         int cx = 98, cy = Cache.DOOR_FLOOR + 1, cz = -14; // cy = 47
-        int shaftR = 12;
+        int shaftR = 14; // The Pump House is 12.2 inside (PumpHouse), and the rest is wall.
         int eaveY = cy + 41; // 88
         int roofTop = eaveY + 14; // 102
 
         // 1. Wider stepped foot (y = 47..53, radius 16 -> 14.5 -> 13) with stone brick base and copper trim.
         for (int y = cy; y <= cy + 6; y++) {
-            double ry = y <= cy + 2 ? 16.0 : y <= cy + 4 ? 14.5 : 13.0;
+            double ry = y <= cy + 2 ? 17.0 : y <= cy + 4 ? 15.8 : 14.8;
             boolean trim = y == cy + 2 || y == cy + 4 || y == cy + 6;
             int span = (int) Math.ceil(ry) + 1;
             for (int dx = -span; dx <= span; dx++) {
@@ -242,7 +242,7 @@ final class CacheMassing {
         // Overhanging eave skirt + conical pitched copper roof.
         for (int y = eaveY; y <= roofTop; y++) {
             double t = (y - eaveY) / (double) (roofTop - eaveY); // 0 at eaves .. 1 at cupola base
-            double ry = y == eaveY ? 15.6 : 15.0 * (1.0 - t) + 4.2 * t;
+            double ry = y == eaveY ? 16.6 : 16.0 * (1.0 - t) + 4.2 * t;
             int span = (int) Math.ceil(ry) + 1;
             for (int dx = -span; dx <= span; dx++) {
                 for (int dz = -span; dz <= span; dz++) {

@@ -52,8 +52,8 @@ final class ColdFinds {
             new Spot("ship_south_east", 28, -36, Direction.SOUTH, Site.Reach.PLAIN),
             new Spot("ship_bow_west", -56, -48, Direction.EAST, Site.Reach.PLAIN),
             new Spot("ship_stern_east", 56, -42, Direction.WEST, Site.Reach.PLAIN),
-            new Spot("north_road_east", 44, -84, Direction.WEST, Site.Reach.DETOUR),
-            new Spot("north_road_west", -38, -88, Direction.EAST, Site.Reach.DETOUR));
+            new Spot("north_road_east", 44, -84, Direction.WEST, Site.Reach.HIDDEN),
+            new Spot("north_road_west", -38, -88, Direction.EAST, Site.Reach.HIDDEN));
 
     static void build(Site site, Land land) {
         Sculpt s = site.sculpt;

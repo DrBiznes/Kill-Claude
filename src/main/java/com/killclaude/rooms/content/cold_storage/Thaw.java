@@ -160,7 +160,6 @@ public final class Thaw {
             mist(live, 0, FEET + 1, 35, thawed);
         });
         lamps(s, 9, new int[] {24, 35, 46});
-        s.text(6, FEET, 22, "killclaude.sign.thaw.r1", 2);
         site.arrival("room_1", 0.5, FEET, 20.5, 0);
     }
 

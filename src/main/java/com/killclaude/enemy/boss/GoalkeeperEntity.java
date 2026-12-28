@@ -159,6 +159,7 @@ public class GoalkeeperEntity extends BossEntity implements FloorMarks {
 
     @Override
     public void forceDown() {
+        if (isDown() || isFreed() || getEnemyState() == EnemyState.BREAKING) return;
         arena().flashGoal(true);
         enter(EnemyState.STUNNED);
     }
@@ -188,7 +189,7 @@ public class GoalkeeperEntity extends BossEntity implements FloorMarks {
             room.flashGoal(false);
             return;
         }
-        if (getEnemyState() != EnemyState.SPAWNING && getEnemyState() != EnemyState.STUNNED) {
+        if (getEnemyState() != EnemyState.SPAWNING && getEnemyState() != EnemyState.STUNNED && getEnemyState() != EnemyState.BREAKING) {
             if (room.pollGoalScored()) {
                 scoreAgainst(room);
                 return;

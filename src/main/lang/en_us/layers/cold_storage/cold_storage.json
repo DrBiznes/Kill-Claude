@@ -3,7 +3,14 @@
   "killclaude.map.cold_storage.sub": "Snow day. Forever.",
   "killclaude.cold_storage.wait": "Freezing the lake. A few seconds.",
   "killclaude.cold_storage.busy": "Not while there is a run.",
-  "killclaude.sign.cold_storage.request": "Snow day. Forever.",
-  "killclaude.sign.cold_storage.bell": "Two wools in, then ring the ship's bell.",
-  "killclaude.sign.cold_storage.shop": "Bait, gear, and whatever comes up the hole."
+  "killclaude.sign.cold_storage.request.ask": "snow day. forever.",
+  "killclaude.sign.cold_storage.request.reply": "Done. I took the calendar down too.",
+  "killclaude.sign.cold_storage.bell.1": "Two wools in",
+  "killclaude.sign.cold_storage.bell.2": "the fountain,",
+  "killclaude.sign.cold_storage.bell.3": "then ring",
+  "killclaude.sign.cold_storage.bell.4": "for the ship.",
+  "killclaude.sign.cold_storage.shop.1": "Bait, gear,",
+  "killclaude.sign.cold_storage.shop.2": "and whatever",
+  "killclaude.sign.cold_storage.shop.3": "comes up",
+  "killclaude.sign.cold_storage.shop.4": "the hole."
 }

@@ -25,7 +25,9 @@ public final class CacheStation extends BasicStation {
                 StationButton.action("grotto", "Walk it", "the grotto", player -> CacheWalk.enter(player, "grotto")),
                 StationButton.action("pump_house", "The Pump House", "from its door", player -> play(player, "branch/pump_house")),
                 StationButton.action("pump_boss", "The Siphon", "the boss", player -> play(player, "pump_house")),
-                StationButton.command("sonar", "Sonar", "sealed branch", "killclaude run wing sonar"),
+                StationButton.action("finders", "The Magpie", "the boss", player -> play(player, "finders_keepers")),
+                StationButton.action("angler", "The Angler", "the boss", player -> play(player, "sonar")),
+                StationButton.command("sonar", "Sonar", "sealed branch", "killclaude run branch sonar"),
                 StationButton.command("collector", "The Collector", "boss only", "killclaude run boss finale_collector"));
     }
 

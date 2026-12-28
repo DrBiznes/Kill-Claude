@@ -38,7 +38,7 @@ public final class FindersKeepers {
     public static final String ID = "finders_keepers";
     public static final BlockPos ORIGIN = new BlockPos(1024, 112, -384);
 
-    public static final Wings.Wing WING = new Wings.Wing(ID, FindersKeepers::build, EnemyEntities.MAGPIE.id(), Blocks.GOLD_BLOCK, 0xE6B830,
+    public static final Wings.Wing WING = new Wings.Wing(ID, FindersKeepers::build, EnemyEntities.MAGPIE.id(), Blocks.YELLOW_WOOL, 0xE6B830,
             "Claude's lost-property office. Evictors steal five golden things from a plinth and carry them to wall holes; hit them to make them drop it and walk over it to return it. Boss: The Magpie, opened by letting it grab three golden things.");
 
     /** Plain lost-property office palette: dark oak trim/shelves, stone walls, oak plank & smooth stone fight floors. Never teal, blue, purple, red, or gold on fight floors. */
@@ -202,7 +202,7 @@ public final class FindersKeepers {
         site.fights.add(new Site.Fight("shelves", box(-15, 1, 55, 15, 6, 87), List.of("shelves_in"), List.of("shelves_out"),
                 List.of(ground(-8, 1, 62), ground(8, 1, 62), ground(-8, 1, 82), ground(8, 1, 82), ground(0, 1, 83),
                         ground(-14, 1, 62), ground(14, 1, 62), Site.air(-6, 7, 71), Site.air(6, 7, 71)),
-                16, 2, false, null, live -> TreasureHeist.onRoomClear(live, "shelves"))
+                6, 2, false, null, live -> TreasureHeist.onRoomClear(live, "shelves"))
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.FLYING, Tag.BURSTER))
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER), Asks.one(Tag.GROUND, Tag.SHIELDED)));
 
@@ -254,9 +254,9 @@ public final class FindersKeepers {
                 List.of(ground(-8, 1, 126), ground(8, 1, 126), ground(-8, 1, 146), ground(8, 1, 146),
                         ground(0, 1, 148), ground(-12, 1, 136), ground(12, 1, 136),
                         Site.air(-6, 7, 136), Site.air(6, 7, 136)),
-                18, 2, false, null, live -> TreasureHeist.onRoomClear(live, "turntable"))
+                7, 2, false, null, live -> TreasureHeist.onRoomClear(live, "turntable"))
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.GROUND, Tag.SHOOTER))
-                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHIELDED), Asks.two(Tag.FLYING, Tag.BURSTER)));
+                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.FLYING, Tag.BURSTER)));
 
         List<TreasureHeist.Hole> holes = List.of(
                 new TreasureHeist.Hole("nw", new BlockPos(-16, 1, 130), new BlockPos(-15, 1, 130), null),

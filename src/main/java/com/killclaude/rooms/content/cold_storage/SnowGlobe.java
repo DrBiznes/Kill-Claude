@@ -177,9 +177,12 @@ public final class SnowGlobe {
         // 7. Gated wool stand inside the cottage's back alcove (opened when The Skater is defeated)
         s.clear(hx - 2, floorFeet, hz - 4, hx + 2, floorFeet + 3, hz - 4);
         Halls.gate(site, s, "cage_" + ID, hx, floorFeet, hz - 4, Direction.SOUTH, true);
-        s.box(hx - 3, floorY, hz - 9, hx + 3, floorY, hz - 5, Blocks.SPRUCE_PLANKS);
-        s.clear(hx - 2, floorFeet, hz - 8, hx + 2, floorFeet + 4, hz - 5);
-        WoolStand.build(site, s, ID, hx, floorFeet, hz - 7, Direction.SOUTH);
+        // A closed shed that sticks out of the back of the globe, on brackets: the ball is too narrow there for the whole stand.
+        for (int down = 1; down <= 5; down++) s.box(hx - 4, floorY - down, hz - 14 + 2 * down, hx + 4, floorY - down, hz - 5, Blocks.SPRUCE_PLANKS);
+        s.box(hx - 4, floorY, hz - 14, hx + 4, floorFeet + 7, hz - 5, Blocks.SPRUCE_PLANKS);
+        s.clear(hx - 3, floorFeet, hz - 13, hx + 3, floorFeet + 6, hz - 5);
+        s.set(hx, floorFeet + 7, hz - 7, Blocks.OCHRE_FROGLIGHT);
+        WoolStand.build(site, s, ID, hx, floorFeet, hz - 10, Direction.SOUTH);
 
         // 8. Boss fight: The Skater on the pond in front of the house (center cx, floorFeet, cz + 4)
         List<Site.Spawn> bossSpawns = List.of(

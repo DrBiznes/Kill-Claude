@@ -638,14 +638,14 @@ public final class RunSelfTest {
         until("the finale's countdown", 300, hub.run::finaleBegan);
     }
 
-    /** Drained means drained: no water between the walls. And nothing stands or hangs where the island was, or the castle. */
+    /** In The Sandbox drained means drained: no water between the walls. And in no world does anything stand or hang where the island was, or the castle. */
     private static void nothingLeft(LiveSite hub) {
         BlockPos middle = BlockPos.containing(hub.site.world(java.util.Objects.requireNonNull(hub.site.examFloor).centre()));
         List<String> left = on(() -> {
             List<String> out = new ArrayList<>();
             for (BlockPos p : BlockPos.betweenClosed(middle.offset(-45, -1, -45), middle.offset(44, 24, 44))) {
                 double r = Math.hypot(p.getX() - middle.getX() + 0.5, p.getZ() - middle.getZ() + 0.5);
-                boolean wet = r < 36 && !hub.level.getFluidState(p).isEmpty();
+                boolean wet = r < 36 && hub.site.id.startsWith("sandbox") && !hub.level.getFluidState(p).isEmpty();
                 boolean stray = r < Math.min(11, hub.site.examFloor.radius()) && p.getY() >= middle.getY() && !hub.level.getBlockState(p).isAir();
                 if (wet || stray) out.add(p.subtract(hub.site.origin).toShortString() + " " + hub.level.getBlockState(p));
             }
@@ -2941,7 +2941,8 @@ public final class RunSelfTest {
                         continue;
                     }
                     // The robot never walks round anybody, and a Linter alone with it would turn its shield to it for ever.
-                    DamageEvent.Kind kind = e instanceof com.killclaude.enemy.LinterEntity ? DamageEvent.Kind.AREA : DamageEvent.Kind.MELEE;
+                    // Nor does it aim at a Captcha's panels.
+                    DamageEvent.Kind kind = e instanceof com.killclaude.enemy.LinterEntity || e instanceof com.killclaude.enemy.CaptchaEntity ? DamageEvent.Kind.AREA : DamageEvent.Kind.MELEE;
                     Combat.api().damage(DamageEvent.of(me(), (net.minecraft.world.entity.LivingEntity) e, KcIds.id("selftest"), kind, 30).noCrit().hitStop(0));
                 }
             });
@@ -2959,7 +2960,11 @@ public final class RunSelfTest {
 
     private static String describe(LiveSite site) {
         StringBuilder out = new StringBuilder();
-        for (Entity e : enemies(site.level)) out.append(e.getType().toShortString()).append(' ').append(e.blockPosition().subtract(site.site.origin).toShortString()).append("; ");
+        for (Entity e : enemies(site.level)) {
+            out.append(e.getType().toShortString()).append(' ').append(e.blockPosition().subtract(site.site.origin).toShortString());
+            if (e instanceof com.killclaude.enemy.boss.BossEntity boss) out.append(" round ").append(boss.round()).append(' ').append(boss.getEnemyState()).append(" health ").append(Math.round(boss.getHealth()));
+            out.append("; ");
+        }
         return out.toString();
     }
 

@@ -148,7 +148,6 @@ public final class Rink {
         curlingStone(site, s, "r1_stone", ROOM1_STONE.getX(), FEET, ROOM1_STONE.getZ());
         Halls.reset(site, s, "r1_", ROOM1_RESET.getX(), ROOM1_RESET.getY(), ROOM1_RESET.getZ(), Direction.EAST);
 
-        s.text(6, FEET, 22, "killclaude.sign.rink.hire", 2);
         site.arrival("room_1", 0.5, FEET, 20.5, 0);
     }
 
@@ -182,7 +181,6 @@ public final class Rink {
                 Halls.ids("practice_in"), Halls.ids("practice_out"), spawns, 10, 2, false, null, null).only("token"));
 
         site.supply("practice", 13, FEET, 66, Direction.WEST, SupplyKind.SUPPLY);
-        s.text(6, FEET, 66, "killclaude.sign.rink.practice", 2);
         site.arrival("room_2", 0.5, FEET, 66.5, 0);
     }
 

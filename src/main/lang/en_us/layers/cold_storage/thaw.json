@@ -4,6 +4,5 @@
   "entity.killclaude.boiler": "The Boiler",
   "killclaude.boss.boiler.round1": "The Boiler wades into the pool.",
   "killclaude.boss.boiler.round2": "Watch which lever its steam heats.",
-  "killclaude.boss.boiler.round3": "The Boiler thaws the ice itself!",
-  "killclaude.sign.thaw.r1": "Flip the lever to thaw the pool and sink the key, then freeze it again to cross."
+  "killclaude.boss.boiler.round3": "The Boiler thaws the ice itself!"
 }

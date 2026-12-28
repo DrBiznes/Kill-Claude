@@ -9,7 +9,5 @@
   "killclaude.rink.busy": "Not while there is a run.",
   "killclaude.rink.reset": "Stones and pins reset.",
   "killclaude.rink.gate_open": "Plate lit — gate open!",
-  "killclaude.rink.pins_cleared": "Strike! Practice ice cleared.",
-  "killclaude.sign.rink.hire": "Hit the curling stone onto both round plates — bank the second off the far board.",
-  "killclaude.sign.rink.practice": "Bowl the stones through the pins — hard hits send enemies sliding into boards and each other."
+  "killclaude.rink.pins_cleared": "Strike! Practice ice cleared."
 }

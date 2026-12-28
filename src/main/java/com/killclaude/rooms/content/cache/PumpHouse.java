@@ -94,9 +94,14 @@ public final class PumpHouse {
             }
         }
         BlockState copperDoor = Blocks.WAXED_CUT_COPPER.defaultBlockState();
-        site.door("gate_" + ID, cx - 14, FLOOR1, cz - 2, cx - 14, FLOOR1 + 3, cz + 2, copperDoor, true);
+        site.door("gate_" + ID, cx - 14, FLOOR1, cz - 2, cx - 14, FLOOR1 + 4, cz + 2, copperDoor, true);
         site.slots.add(ID);
         site.arrival("branch/" + ID, cx - 22.5, FLOOR1, cz + 0.5, -90);
+        site.arrival("gate_" + ID, cx - 19.5, FLOOR1, cz + 0.5, 90);
+        site.arrival("in_" + ID, cx - 10.5, FLOOR1, cz + 0.5, -90);
+        site.buildings.put(ID, new Site.Building(ID,
+                List.of(box(cx - 13, FLOOR1 - 1, cz - 13, cx + 13, CEIL_Y, cz + 13), box(cx - 5, BOSS_Y - 1, cz + 12, cx + 5, BOSS_Y + 8, cz + 22)),
+                box(cx - 17, FLOOR1, cz - 2, cx - 15, FLOOR1 + 2, cz + 2)));
         site.arrival("boss_" + ID, cx + 0.5, BOSS_Y, cz - 9.5, 0);
         site.labels.put("gate_" + ID, new Vec3(cx - 16.5, FLOOR1 + 5.5, cz + 0.5));
 
@@ -104,9 +109,9 @@ public final class PumpHouse {
         pumpHandle(site, s, "pump_handle_1", cx, FLOOR1, cz - 7);
         pumpHandle(site, s, "pump_handle_2", cx, FLOOR2, cz - 7);
 
-        // Gates blocking the stairways until each floor's fight is won.
-        site.door("pump_stair1", cx - 3, FLOOR1, cz + 9, cx + 3, FLOOR1 + 4, cz + 11, copperDoor, true);
-        site.door("pump_stair2", cx - 3, FLOOR2, cz - 11, cx + 3, FLOOR2 + 4, cz - 9, copperDoor, true);
+        // A hatch over each stair until the floor's fight is won.
+        hatch(site, s, "pump_stair1", cx, cz, FLOOR2 - 1, copperDoor);
+        hatch(site, s, "pump_stair2", cx, cz, BOSS_Y - 1, copperDoor);
 
         // Keeper's breather supplies on Floor 2 raft edge.
         site.supply("pump_keeper", cx - 5, FLOOR2, cz, Direction.EAST);
@@ -115,7 +120,7 @@ public final class PumpHouse {
         site.fights.add(new Site.Fight("pump_floor1", box(cx - 11, FLOOR1, cz - 11, cx + 11, FLOOR1 + 6, cz + 11),
                 List.of(), List.of("pump_stair1"),
                 ringSpawns(cx, FLOOR1, cz),
-                12, 2, false, null, null)
+                5, 2, false, null, null)
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.FLYING, Tag.BURSTER))
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER)));
 
@@ -123,9 +128,9 @@ public final class PumpHouse {
         site.fights.add(new Site.Fight("pump_floor2", box(cx - 11, FLOOR2, cz - 11, cx + 11, FLOOR2 + 6, cz + 11),
                 List.of(), List.of("pump_stair2"),
                 ringSpawns(cx, FLOOR2, cz),
-                16, 2, false, null, null)
+                7, 2, false, null, null)
                 .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.GROUND, Tag.SHOOTER))
-                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHIELDED), Asks.two(Tag.FLYING, Tag.BURSTER)));
+                .wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.FLYING, Tag.BURSTER)));
 
         // Boss Fight (Top Basin: The Siphon).
         site.fights.add(new Site.Fight("pump_boss", box(cx - 11, BOSS_Y, cz - 11, cx + 11, BOSS_Y + 8, cz + 11),
@@ -207,6 +212,18 @@ public final class PumpHouse {
         }
     }
 
+    /** Shuts the hole a stair comes up through. A door on the stair itself would take its steps away when it opens. */
+    private static void hatch(Site site, Sculpt s, String id, int cx, int cz, int y, BlockState closed) {
+        List<BlockPos> cells = new ArrayList<>();
+        for (int dx = -12; dx <= 12; dx++) {
+            for (int dz = -12; dz <= 12; dz++) {
+                if (Math.hypot(dx, dz) <= 12.2 && site.volume.isAir(cx + dx, y, cz + dz)) cells.add(new BlockPos(cx + dx, y, cz + dz));
+            }
+        }
+        site.doors.put(id, new Site.Door(id, List.copyOf(cells), closed, true));
+        for (BlockPos cell : cells) s.set(cell.getX(), y, cell.getZ(), closed);
+    }
+
     private static void pumpHandle(Site site, Sculpt s, String id, int x, int feet, int z) {
         s.set(x, feet, z, Blocks.WAXED_CUT_COPPER);
         BlockPos pos = new BlockPos(x, feet + 1, z);
@@ -247,6 +264,8 @@ public final class PumpHouse {
         // Opening through tower south wall + boss-clear gate.
         s.clear(cx - 2, BOSS_Y, z0 - 2, cx + 2, BOSS_Y + 3, z0 + 2);
         s.box(cx - 2, BOSS_Y - 1, z0 - 2, cx + 2, BOSS_Y - 1, z0 + 2, Blocks.DARK_OAK_PLANKS);
+        // Nothing open over the gate, on either side of it.
+        s.box(cx - 4, BOSS_Y + 4, z0, cx + 4, BOSS_Y + 6, z0 + 1, Blocks.DARK_OAK_PLANKS);
         Halls.gate(site, s, "cage_" + ID, cx, BOSS_Y, z0 + 1, Direction.SOUTH, true);
         WoolStand.build(site, s, ID, cx - 1, BOSS_Y, z1 - 3, Direction.NORTH);
 
