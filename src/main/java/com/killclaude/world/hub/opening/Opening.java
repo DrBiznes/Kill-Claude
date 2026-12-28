@@ -164,6 +164,16 @@ public final class Opening {
                 line = 0;
                 walking = false;
             }, () -> walking);
+            // He has been waiting for them, so he doesn't begin with his back to them.
+            for (ServerPlayer player : hub.players()) {
+                HostEntity claude = HubClaude.near(player, 200);
+                if (claude == null) continue;
+                claude.setYRot(0);
+                claude.setYHeadRot(0);
+                claude.setYBodyRot(0);
+                break;
+            }
+            quiet = 10;
         }
 
         /** @return false once he is done, or alone */
