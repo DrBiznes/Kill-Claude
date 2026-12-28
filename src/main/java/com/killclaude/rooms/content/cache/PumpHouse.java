@@ -235,19 +235,19 @@ public final class PumpHouse {
         for (int x = cx - 5; x <= cx + 5; x++) {
             for (int z = z0; z <= z1; z++) {
                 for (int y = BOSS_Y; y <= BOSS_Y + 7; y++) {
-                    boolean shell = Math.abs(x - cx) == 5 || z == z1 || y == BOSS_Y + 7;
-                    if (shell && Math.hypot(x - cx, z - cz) > 12.2) {
+                    boolean shell = Math.abs(x - cx) == 5 || z == z0 || z == z1 || y == BOSS_Y + 7;
+                    if (shell) {
                         boolean frame = (Math.abs(x - cx) == 5 && (z == z0 || z == z1 || y == BOSS_Y + 7))
-                                || (z == z1 && y == BOSS_Y + 7);
+                                || ((z == z0 || z == z1) && y == BOSS_Y + 7);
                         s.set(x, y, z, frame ? Blocks.DARK_OAK_LOG : Blocks.GLASS);
                     }
                 }
             }
         }
-        // Opening through tower south wall + boss-clear gate.
-        s.clear(cx - 2, BOSS_Y, z0 - 2, cx + 2, BOSS_Y + 3, z0 + 2);
-        s.box(cx - 2, BOSS_Y - 1, z0 - 2, cx + 2, BOSS_Y - 1, z0 + 2, Blocks.DARK_OAK_PLANKS);
-        Halls.gate(site, s, "cage_" + ID, cx, BOSS_Y, z0 + 1, Direction.SOUTH, true);
+        // Opening through tower south wall + exact-width boss-clear gate at z = z0.
+        s.clear(cx - 2, BOSS_Y, z0 - 2, cx + 2, BOSS_Y + 3, z0 + 1);
+        s.box(cx - 2, BOSS_Y - 1, z0 - 2, cx + 2, BOSS_Y - 1, z0 + 1, Blocks.DARK_OAK_PLANKS);
+        site.door("cage_" + ID, cx - 2, BOSS_Y, z0, cx + 2, BOSS_Y + 3, z0, Blocks.WAXED_CUT_COPPER.defaultBlockState(), true);
         WoolStand.build(site, s, ID, cx - 1, BOSS_Y, z1 - 3, Direction.NORTH);
 
         // Gated exit on the west glass wall leading onto the zip-line platform.
