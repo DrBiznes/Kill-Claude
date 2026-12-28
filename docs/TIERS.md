@@ -104,7 +104,7 @@ For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`,
 | Big chest | 3 | One of three to choose: a movement item, or a Rare or Legendary weapon or passive |
 | Medical chest, supply chest | | No tiers. Healing and supplies |
 | Shop | 2 | You see it before you pay |
-| Food shop | | No tiers. Cheap, in every layer |
+| Food shop | | No tiers. In every layer, a helping for the price of a small chest |
 | Weapon shrine, gamble | | A weapon of the same tier, or one higher |
 | Trade-in machine (playground only so far) | | A copy of the passive it shows, for one of yours of the same tier (COMBAT §2.2b) |
 | Final fight of a layer | 2 | A weapon, a passive and a Heart Container |

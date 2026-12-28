@@ -37,7 +37,7 @@ cavern. There is no longer a choice between "hub" and "open" layers.
 | Combat shrine | One clearing near the entry, before the first branch |
 | Mountain shrine | One, in view of the finale arena |
 | Shop, weapon shrine | One of each, near the middle |
-| Food shop | Cheap, in every layer (**Decided**, james, 2026-12-27) |
+| Food shop | In every layer (**Decided**, james, 2026-12-27). A helping costs what a small chest does (LOOT, "The canteen") |
 | A shopkeeper | **Every shop is staffed** by a small Claude (**Decided**, james, 2026-12-27), with set lines and no live calls. Leave them a place behind the counter: room to stand and turn, a clear view of the goods and of whoever comes in. What they do: AI_DIRECTOR, "The shopkeeper" |
 | Secrets | Spots only a move gets you to, with the high-level chests (§2d). Also a Heart Piece, a bonus objective, easter eggs |
 
