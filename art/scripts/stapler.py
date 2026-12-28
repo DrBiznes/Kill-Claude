@@ -61,7 +61,7 @@ def tool():
      *[Bone(n,'arm',(0,35,-37),[Cube((X(s,1.5,E),29,round(-37.05-.03*i,2)),(E,E,0),'eye',{'north':eye(k,s)},['north']) for s in(-1,1)]) for i,(n,k) in enumerate(MOODS.items())]]
     for n,(x,z) in FEET.items(): out.append(Bone('leg_'+n,'base',(x,10,z),[Cube((x-3,2,z-3),(6,8,6),'enamel_d',pl('enamel_d')),Cube((x-6,0,z-9),(12,3,15),'rubber',{'down':treads})]))
     # a tail: a paper clip
-    out+=[Bone('tail','base',(0,13,33),[Cube((-3,12.5,32),(1,1,16),'chrome'),Cube((2,12.5,32),(1,1,20),'chrome'),Cube((-3,12.5,47.6),(4,1,1),'chrome'),Cube((0,12.5,37),(1,1,11),'chrome'),Cube((-5,12.5,51.6),(8,1,1),'chrome'),Cube((-5,12.5,36),(1,1,16),'chrome')]),
+    out+=[Bone('tail','base',(0,13,33),[Cube((-3,12.5,29.6),(1,1,18),'chrome'),Cube((2,12.5,29.6),(1,1,22),'chrome'),Cube((-3,12.5,47.6),(4,1,1),'chrome'),Cube((0,12.5,37),(1,1,11),'chrome'),Cube((-5,12.5,51.6),(8,1,1),'chrome'),Cube((-5,12.5,36),(1,1,16),'chrome')]),
       *[Bone(f'box_{i+1}','arm',(0,37,z+8),[Cube((-17,35+(i==1),z),(34,4,18),'plate',PANEL),*[Cube((X(s,13.6,4),19+.2*i,z+(0 if i else 1)),(4,17,18-(0 if i else 1)),'plate',PANEL) for s in(-1,1)],*[Cube((x,39+(i==1),z+3),(3,2,12),'steel') for x in(-14,11)],*([Cube((-8,40,z+2),(16,3,13),'plate',{**P,'up':lambda im: lamp(im,10,7)})] if i==1 else [])]) for i,z in enumerate((-20,-3,14))]]
     return out
 # ---- Animations ---------------------------------------------------------------------------------------------------------
@@ -104,11 +104,11 @@ def moves():
     A('attack_tab',.5,'once',[(0,look(1.1)),(.1,up(body(-3,0,4,0,2),mouth(2),legs(0,16,0,0),tail(50)),IN),(.2,up(body(-2,0,3,0,2),mouth(6),legs(0,10,0,0),tail(50))),(.5,calm(0),S)],[('face_mad',0),('face_glad',.1)])
     # On its hood, feet up.
     def back(t,k=1): w=2*pi*t; return up(root((0,0,180+7*sn(w)),(-2*sn(w),42,0)),body(2*sn(2*w)),mouth(16+7*sn(2*w)),legs(40*sn(3*w)*k,-40*sn(3*w)*k,-40*sn(3*w+1)*k,40*sn(3*w+1)*k,8),tail(20,26*sn(3*w)))
-    A('yanked',.7,'hold',[(0,down),(.1,up(root((0,0,20),(0,16,0)),down),OUT),(.25,up(root((0,0,85),(0,40,0)),body(0),mouth(30),legs(30,-30,-30,30,10),tail(0))),(.4,up(root((0,0,150),(0,54,0)),body(0),mouth(44),legs(-30,30,30,-30,14),tail(40))),(.55,up(root((0,0,180),(0,40,0),(1.05,1,1.05)),body(0),mouth(4),legs(0,0,0,0,20),tail(60)),IN),(.7,back(0),S)],[('face_wide',0),('face_dizzy',.5)])
+    A('yanked',.7,'hold',[(0,down),(.1,up(root((0,0,20),(0,16,0)),down),OUT),(.25,up(root((0,0,85),(0,40,0)),body(0),mouth(30),legs(30,-30,-30,30,10),tail(0))),(.4,up(root((0,0,150),(0,54,0)),body(0),mouth(44),legs(-30,30,30,-30,14),tail(40))),(.55,up(root((0,0,180),(0,48,0),(1.05,1,1.05)),body(0),mouth(4),legs(0,0,0,0,20),tail(60)),IN),(.7,back(0),S)],[('face_wide',0),('face_dizzy',.5)])
     A('stunned',2,'loop',[(round(.05*i,2),back(i/40)) for i in range(41)],[('face_dizzy',0)])
     strain=lambda s:up(body(0,2*s,1.5*s,1),mouth(4+3*s),off(3+2*s,3*s,3-2*s),legs(6*s,-6*s,-6*s,6*s),tail(40,12*s))
     A('strain',1,'loop',[(round(.05*i,2),strain((-1)**i)) for i in range(21)],[('face_squint',0)])
-    A('break',1.5,'once',[(0,back(0)),*[(round(.05*n,2),up(back(n/40),off(n*(n%2),n*1.4*(n%2),n*(n%2)))) for n in range(1,14)],(.8,up(root((0,0,130),(0,56,0)),off(60,70,60),body(0),mouth(50),legs(-30,-30,30,30)),OUT),(.95,up(root((0,0,40),(0,44,0)),off(80,90,80),body(4),mouth(40),legs(-30,-30,30,30))),(1.1,up(root(),off(),body(-3,0,0,-1,0,(1.07,.9,1.04)),mouth(0),legs(0,0,0,0,10)),IN),(1.25,up(body(4,0,0,3),mouth(22),legs(),tail(50))),(1.5,calm(0),S)],[('face_dizzy',0),('face_wide',.7),('face_mad',1.2)])
+    A('break',1.5,'once',[(0,back(0)),*[(round(.05*n,2),up(back(n/40),off(n*(n%2),n*1.4*(n%2),n*(n%2)))) for n in range(1,14)],(.8,up(root((0,0,130),(0,62,0)),off(60,70,60),body(0),mouth(50),legs(-30,-30,30,30)),OUT),(.95,up(root((0,0,40),(0,44,0)),off(80,90,80),body(4),mouth(40),legs(-30,-30,30,30))),(1.1,up(root(),off(),body(-3,0,0,-1,0,(1.07,.9,1.04)),mouth(0),legs(0,0,0,0,10)),IN),(1.25,up(body(4,0,0,3),mouth(22),legs(),tail(50))),(1.5,calm(0),S)],[('face_dizzy',0),('face_wide',.7),('face_mad',1.2)])
     glee=lambda t:(lambda w:up(body(5*sn(2*w),0,6*sn(w),7*abs(sn(w))),mouth(16+14*sn(2*w)),legs(-20*abs(sn(w)),-20*abs(sn(w)),20*abs(sn(w)),20*abs(sn(w))),tail(40,40*sn(4*w))))(2*pi*t)
     # Puts the page back, with its tongue between its teeth if it had one.
     care=lambda a,b=0:up(body(-6,0,0,-1,3),mouth(a),legs(8,8,-6,-6),tail(30,b),tooth(1,-1 if a<8 else 0))

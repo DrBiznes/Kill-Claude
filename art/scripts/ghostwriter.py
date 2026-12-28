@@ -82,8 +82,8 @@ def press():
         return Bone(n,'root',(x,9,z),twin([Cube((x-9*a,9-9*b,z-2.5),(round(18*a),round(18*b),5),'iron',{},['east','west','up','down']) for a,b in((1,.44),(.89,.67),(.67,.89),(.44,1))]+[Cube((x-9,0,z-2.6),(18,18,0),'iron',{'north':spokes},['north']),Cube((x-9,0,z+2.6),(18,18,0),'iron',{'south':spokes},['south'])],'wheel'))
     def limb(n,s):
         x=37*s
-        return [Bone(f'arm_{n}','body',(x,84,-10),[Cube((X(s,31,5),79,-14),(5,10,8),'iron'),Cube((x-5,79,-15),(10,10,10),'iron',lined()),Cube((x-4,66,-14),(8,14,8),'oak_d',pl('oak_d')),Cube((x-8,42,-19),(16,26,18),'oak',{**planks('oak',False,3)}),Cube((x-8.6,64,-19.6),(17,4,19),'gilt',GOLD),Cube((x-8.6,42,-19.6),(17,3,19),'iron',lined())]),
-          Bone(f'drawer_{n}',f'arm_{n}',(x,54,-10),[Cube((x-6.6,30,-17),(13,26,14),'oak',{'north':letters,'south':letters,'east':letters,'west':letters}),Cube((x-7.4,27,-18),(15,4,16),'oak_d',{'down':front}),Cube((x-2,24,-12),(4,3,4),'gilt',GOLD)])]
+        return [Bone(f'arm_{n}','body',(x,84,-10),[Cube((X(s,31,5),79,-14),(5,10,8),'iron'),Cube((x-5,79,-15),(10,10,10),'iron',lined()),Cube((x-4,66,-14),(8,14,8),'oak_d',pl('oak_d')),Cube((x-8,42.5,-19),(16,25,18),'oak',{**planks('oak',False,3)}),Cube((x-8.6,64,-19.6),(17,4,19),'gilt',GOLD),Cube((x-8.6,42,-19.6),(17,3,19),'iron',lined())]),
+          Bone(f'drawer_{n}',f'arm_{n}',(x,54,-10),[Cube((x-6.6,30,-17),(13,35,14),'oak',{'north':letters,'south':letters,'east':letters,'west':letters}),Cube((x-7.4,27,-18),(15,4,16),'oak_d',{'down':front}),Cube((x-2,24,-12),(4,3,4),'gilt',GOLD)])]
     out=[Bone('root',None,Z),*[disc(n,x,z) for n,(x,z) in WHEELS.items()],
      Bone('body','root',(0,9,0),[
         *[Cube((X(s,18,14),7,-30),(14,9,58),'oak_d',planks('oak_d',True,2)) for s in(-1,1)],*[Cube((X(s,17,16),6,z),(16,11,4),'iron',lined()) for s in(-1,1) for z in(-31,25)],Cube((-19,9,-26),(38,6,8),'oak_d',pl('oak_d')),Cube((-19,9,14),(38,6,8),'oak_d',pl('oak_d')),
@@ -104,9 +104,9 @@ def press():
      *[Bone(f'dauber_{n}','body',(27*s,110,-10),[Cube((27*s-2,110,-12),(4,10,4),'oak'),Cube((27*s-7,119,-17),(14,9,14),'leather',pl('leather')),Cube((27*s-5,126,-15),(10,4,10),'leather',pl('leather',5)),Cube((27*s-5,117,-15),(10,3,10),'leather')]) for n,s in(('left',-1),('right',1))],
      Bone('roller','body',(0,20,-36),[*[Cube((-20,20-6*b,-36-6*a),(40,round(12*b),round(12*a)),'ink',pl('ink',2)) for a,b in((1,.5),(.8,.8),(.5,1))],*[Cube((X(s,20,3),18.4,-38),(3,3,4),'gilt') for s in(-1,1)]]),
      *[Bone(f'hook_{n}','body',(22*s,24,-28),[Cube((X(s,21,2),18,-38),(2,8,12),'iron')]) for n,s in(('left',-1),('right',1))],
-     Bone('tab','body',(28,18,-4),[Cube((30,17,-12),(12,2,16),'scarlet',all_of('book_cloth')),Cube((41,16,-13),(4,4,18),'trim',{k:moulding for k in ALL})]),
+     Bone('tab','body',(28,18,-4),[Cube((30,17,-12),(12,2,16),'scarlet',all_of('book_cloth')),Cube((-10,17.5,-9),(41,1,6),'scarlet'),Cube((41,16,-13),(4,4,18),'trim',{k:moulding for k in ALL})]),
      Bone('sheet','body',(0,31,-14),[Cube((-15,30.6,-27),(30,0,26),'page',{'up':words},['up'])]),
-     Bone('print','body',(0,31,-14),[Cube((-15,30.8,-27),(30,0,26),'page',{'up':house,'down':lambda im: im.paste(MAT['page'][2],(0,0,*im.size))},['up','down'])]),
+     Bone('print','body',(0,31,-14),[Cube((-15,31,-27),(30,0,26),'page',{'up':house},['up']),Cube((-15,30.6,-27),(30,0,26),'page',{'down':lambda im: im.paste(MAT['page'][2],(0,0,*im.size))},['down'])]),
      Bone('door','body',(-13,40,4),[Cube((-14,48,2),(28,3,3),'gilt',GOLD),Cube((-14,29,2),(28,3,3),'gilt',GOLD),Cube((-14,32,2),(3,16,3),'gilt',GOLD),Cube((11,32,2),(3,16,3),'gilt',GOLD),Cube((-11,32,3.4),(22,16,0),'page',{'north':pane,'south':pane},['north','south'])]),
      Bone('keeper','body',(0,30,11),[Cube((-3.5,32,9),(7,9,4),'keeper',{'north':k_eyes}),Cube((-2.5,41,10),(5,2,3),'keeper'),Cube((-4.5,33,9.5),(9,5,3),'keeper'),Cube((-3,32,8.4),(6,4,1),'page',{'north':apron}),Cube((-3,30,9.2),(3,2,3),'keeper'),Cube((0,30,9.2),(3,2,3),'keeper')]),
      Bone('keeper_arm_left','keeper',(-4.4,37.5,11),[Cube((-5.9,33,10),(2,5,2),'keeper')]),Bone('keeper_arm_right','keeper',(4.4,37.5,11),[Cube((3.9,33,10),(2,5,2),'keeper')]),
@@ -149,10 +149,10 @@ def moves():
     down=up(body(-8,0,0,(0,-1,-2),(1.04,.95,1.04)),plate(-17),arms(26,30),drawers(12),daub(24,12))
     A('attack_capital',.6,'once',[(0,up(high(),plate(16))),(.1,down,IN),(.2,up(down,body(-7,0,0,(0,0,-1),(1.01,.98,1.01)))),(.35,up(body(-2),plate(-10),arms(14,16),drawers(6)),S),(.6,calm(0),S)],[('face_shout',0),('face',.4)])
     grab=lambda s=0:up(body(-9,0,s),plate(4),arms(48,2,-20),drawers(12),rolls(40*s,(0,2+s,-2)),daub(10,4))
-    A('telegraph_roller',1.1,'hold',[(0,calm(0)),(.35,grab(),S),*[(round(.45+.1*n,2),grab((-1)**n),S) for n in range(4)],(.9,up(body(8),plate(8),arms(26,8,-10),drawers(6),rolls(-60,(0,8,8))),S),(1.1,up(body(10),plate(9),arms(22,8,-10),drawers(6),rolls(-80,(0,9,10))))],[('face',0),('face_mad',.3)])
-    A('attack_roller',.8,'once',[(0,up(body(10),plate(9),arms(22,8,-10),drawers(6),rolls(-80,(0,9,10)))),(.1,up(body(-12,0,0,(0,0,-3)),plate(-4),arms(88,6,-8),drawers(16),rolls(200,(0,-3,-26))),IN),(.15,up(body(-12,0,0,(0,0,-3)),plate(-4),arms(86,8,-8),drawers(16),rolls(260,(0,-3,-40),False))),(.35,up(body(-9,0,0,(0,0,-2)),plate(-2),arms(70,14),drawers(12),rolls(0,(0,-4,0),False)),S),(.55,up(body(-2),arms(30,12),drawers(6),rolls(0,(0,-6,0),False)),S),(.65,up(body(1),arms(20,10),drawers(3),rolls(0,(0,1,0))),OUT),(.8,calm(0),S)],[('face_shout',0),('face',.4)])
+    A('telegraph_roller',1.1,'hold',[(0,calm(0)),(.35,grab(),S),*[(round(.45+.1*n,2),grab((-1)**n),S) for n in range(4)],(.9,up(body(8),plate(8),arms(26,8,-10),drawers(6),rolls(-60,(0,9,3))),S),(1.1,up(body(10),plate(9),arms(22,8,-10),drawers(6),rolls(-80,(0,11,3))))],[('face',0),('face_mad',.3)])
+    A('attack_roller',.8,'once',[(0,up(body(10),plate(9),arms(22,8,-10),drawers(6),rolls(-80,(0,11,3)))),(.1,up(body(-12,0,0,(0,0,-3)),plate(-4),arms(88,6,-8),drawers(16),rolls(200,(0,-3,-26))),IN),(.15,up(body(-12,0,0,(0,0,-3)),plate(-4),arms(86,8,-8),drawers(16),rolls(260,(0,-3,-40),False))),(.35,up(body(-9,0,0,(0,0,-2)),plate(-2),arms(70,14),drawers(12),rolls(0,(0,-4,0),False)),S),(.55,up(body(-2),arms(30,12),drawers(6),rolls(0,(0,-6,0),False)),S),(.65,up(body(1),arms(20,10),drawers(3),rolls(0,(0,1,0))),OUT),(.8,calm(0),S)],[('face_shout',0),('face',.4)])
     # The ink balls, dipped and shaken.
-    dab=lambda s=0:up(body(3,0,3*s),plate(3),arms(158+4*s,-16),drawers(6+3*s),daub(14*s,-22+4*s))
+    dab=lambda s=0:up(body(3,0,3*s),plate(3),arms(150+4*s,2),drawers(6+3*s),daub(14*s,-22+4*s))
     A('telegraph_stops',1,'hold',[(0,calm(0)),(.35,dab(),OUT),*[(round(.4+.1*n,2),dab((-1)**n),S) for n in range(6)],(1,dab(1.2),S)],[('face',0),('face_squint',.35),('face_mad',.75)])
     flick=[]
     for n in range(3): flick+=[(round(.05+.15*n,2),up(body(-6,(-1)**n*6),plate(-3),arm('left',60 if n%2 else 120,20),arm('right',120 if n%2 else 60,20),drawers(14 if n%2 else 6,6 if n%2 else 14),daub(40,16)),IN),(round(.15+.15*n,2),up(dab(),body(0)),S)]
@@ -173,7 +173,7 @@ def moves():
     glee=lambda t:(lambda w:up(body(2*sn(2*w),0,5*sn(w),(0,1.5*abs(sn(w)),0)),plate(4+5*sn(2*w)),arms(120+20*sn(2*w),24+8*sn(w)),drawers(8+6*sn(2*w)),daub(0,16*sn(2*w)),wheels(20*sn(w)),sheet('print',Z),door(115),none))(2*pi*t)
     # One sheet, with nothing on it about any end.
     slow=lambda y,s=0:up(body(-2-y*.05,0,s),plate(y),arms(14,10),drawers(2),sheet('sheet'))
-    hold=lambda k,w=0:up(body(-7,0,0),plate(4),arm('right',66,0,-6),arm('left',66,0,-6),drawers(12),sheet('print',(0,30*k+w,-30*k),(-62*k,0,0)),door(0))
+    hold=lambda k,w=0:up(body(-7,0,0),plate(4),arm('right',66,-11,-6),arm('left',66,-11,-6),drawers(12),sheet('print',(0,30*k+w,-30*k),(-62*k,0,0)),door(0))
     D=lambda a,s:up(s,door(a)); K=lambda z,y,rot=Z,l=Z,r=Z:keeper((0,y,z),rot,l,r)
     A('freed',5,'once',[(0,calm(0)),(.3,up(body(2),plate(2),arms(10,14)),S),(.6,slow(4),S),(1.2,slow(-16),S),(1.5,slow(-17,.6)),(1.55,up(slow(-17),sheet('print'))),(2,up(slow(8),sheet('print')),S),(2.2,up(slow(10),sheet('print',(0,2,-4))),S),(2.6,hold(1),S),(2.75,hold(1,2),S),(2.9,hold(1),S),
         (3.2,up(hold(1),door(115),K(0,0,Z,(0,0,-60),(0,0,60))),S),(3.45,up(hold(1),door(115),K(-10,3,Z,(0,0,-100),(0,0,100))),Q),(3.6,up(hold(1),door(115),K(-24,1)),S),(3.75,up(hold(1),door(115),K(-38,6,Z,(0,0,-120),(0,0,120))),Q),(4.05,up(hold(1),door(115),K(-58,-24,Z,(0,0,-150),(0,0,150))),IN),(4.15,up(hold(1),door(115),K(-58,-24)),S),(4.4,up(hold(1),door(115),K(-58,-24,(0,180,0))),S),(4.6,up(hold(1,2),door(115),K(-58,-24,(0,180,0),Z,(0,0,150))),S),(4.8,up(hold(1),door(115),K(-58,-24,(0,180,0),Z,(0,0,120))),S),(5,up(glee(0),K(-58,-24,(0,180,0))),S)],

@@ -2,7 +2,7 @@
 
     python3 art/scripts/tall_tale.py      needs Pillow
 
-Flat: every part is one picture without thickness in the plane x=0, seen from its sides, and drawn at twice its size (TallTaleRenderer halves it and turns it to the screen).
+Flat: every part is one picture without thickness, each a hair before the next (none in the same plane, or they flicker), seen from its sides, and drawn at twice its size (TallTaleRenderer halves it and turns it to the screen).
 All shapes are written as polygons in the model's own (z, y), so front is to the left. Light comes through where a puppet maker cuts: the eye, the ribs, the seams.
 The gray clamp, "brightness 100%": box_1 on the head, box_2 with the dial on the back, box_3 at the hem. The renderer also draws tall_tale_paw.png and tall_tale_jaws.png, which come
 down where it hits.
@@ -49,24 +49,24 @@ def paw(z,y): return [(INK,[(z,y-3,5)]),(INK,[(z-5,y-3),(z-9,y-9),(z-6,y-14),(z-
 def hand(shapes): return [(INK if c else LIGHT,s) for c,s in shapes]
 def wolf():
     out=[Bone('root',None,Z),
-     Bone('body','root',(0,4,2),flat([(INK,TORSO),(LIGHT,[(-7,33),(3,35.2),(4,34),(-6,31.6)]),(LIGHT,[(-7,28),(4,30.2),(5,29),(-6,26.6)]),(LIGHT,[(-7,23),(4,25),(5,23.8),(-6,21.6)]),*[(LIGHT,[(z,7),(z+2.4,8)]) for z in range(-9,16,5)]])),
-     *[b for i,(z,y) in enumerate(((15,16),(25,19),(35,24)),1) for b in [Bone(f'tail_{i}',f'tail_{i-1}' if i>1 else 'body',(0,y,z),flat([(INK,[[(13,20),(26,25),(27,14),(12,11)],[(23,25),(36,31),(38,18),(24,13)],[(33,31),(42,37),(50,41),(47,31),(42,22),(35,18)]][i-1]),*([(LIGHT,[(41,31),(45,34)])] if i==3 else [])],0))]],
-     Bone('head','body',(0,44,0),flat([(INK,SKULL),(LIGHT,[(-32,51.4,1)])],.04)),Bone('jaw','head',(0,44,-2),flat([(INK,JAW)],0)),
-     Bone('ear_front','head',(0,62,-5),flat([(INK,[(-10,61),(-7,77),(0,62)]),(LIGHT,[(-7,65),(-6.5,71),(-4,64)])],0)),Bone('ear_back','head',(0,61,3),flat([(INK,[(-2,61),(5,75),(8,57)]),(LIGHT,[(2,63),(4.6,69),(5,61)])],.02)),
-     *[Bone(n,'head',(0,56,-9),flat([(LIGHT,s) for s in e]+([(INK,PUPIL[n])] if n in PUPIL else []),.08)) for n,e in EYES.items()]]
-    for n,z,x in(('far',-4,0),('near',3,.12)):
+     Bone('body','root',(0,4,2),flat([(INK,TORSO),(LIGHT,[(-7,33),(3,35.2),(4,34),(-6,31.6)]),(LIGHT,[(-7,28),(4,30.2),(5,29),(-6,26.6)]),(LIGHT,[(-7,23),(4,25),(5,23.8),(-6,21.6)]),*[(LIGHT,[(z,7),(z+2.4,8)]) for z in range(-9,16,5)]],.2)),
+     *[b for i,(z,y) in enumerate(((15,16),(25,19),(35,24)),1) for b in [Bone(f'tail_{i}',f'tail_{i-1}' if i>1 else 'body',(0,y,z),flat([(INK,[[(13,20),(26,25),(27,14),(12,11)],[(23,25),(36,31),(38,18),(24,13)],[(33,31),(42,37),(50,41),(47,31),(42,22),(35,18)]][i-1]),*([(LIGHT,[(41,31),(45,34)])] if i==3 else [])],.06*(i-1)))]],
+     Bone('head','body',(0,44,0),flat([(INK,SKULL),(LIGHT,[(-32,51.4,1)])],.4)),Bone('jaw','head',(0,44,-2),flat([(INK,JAW)],.3)),
+     Bone('ear_front','head',(0,62,-5),flat([(INK,[(-10,61),(-7,77),(0,62)]),(LIGHT,[(-7,65),(-6.5,71),(-4,64)])],.3)),Bone('ear_back','head',(0,61,3),flat([(INK,[(-2,61),(5,75),(8,57)]),(LIGHT,[(2,63),(4.6,69),(5,61)])],.24)),
+     *[Bone(n,'head',(0,56,-9),flat([(LIGHT,s) for s in e]+([(INK,PUPIL[n])] if n in PUPIL else []),.5)) for n,e in EYES.items()]]
+    for n,z,x in(('far',-4,0),('near',3,.6)):
         out+=[Bone(f'arm_{n}','body',(0,39,z),flat([(INK,limb(z,42,24,5,3.4)),(INK,fringe((z+4,38),(z+3,26),2,2.5,-1)),*([(LIGHT,[(z,39,1.4)])] if n=='near' else [])],x)),
-              Bone(f'fore_{n}',f'arm_{n}',(0,25,z),flat([(INK,limb(z,27,11,3.4,2.4)),(LIGHT,[(z,25,1.1)])],x)),Bone(f'paw_{n}',f'fore_{n}',(0,12,z),flat(paw(z,12),x)),
-              Bone(f'rod_{n}',f'paw_{n}',(0,9,z),flat([(INK,[(z-.8,9),(z+.8,9),(z+.8,-50),(z-.8,-50)])],x))]
+              Bone(f'fore_{n}',f'arm_{n}',(0,25,z),flat([(INK,limb(z,27,11,3.4,2.4)),(LIGHT,[(z,25,1.1)])],x+.06)),Bone(f'paw_{n}',f'fore_{n}',(0,12,z),flat(paw(z,12),x+.12)),
+              Bone(f'rod_{n}',f'paw_{n}',(0,9,z),flat([(INK,[(z-.8,9),(z+.8,9),(z+.8,-90),(z-.8,-90)])],x))]
     # What it does with its paws in the end: the hare, the bird and the dog, as one does them on a bedroom wall.
-    H=lambda n,s: out.append(Bone(n,'root',(0,30,-26),flat(s,.16)))
+    H=lambda n,s: out.append(Bone(n,'root',(0,30,-26),flat(s,.8)))
     H('hand_hare',[(INK,[(-26,24,8)]),(INK,[(-33,27,5.4)]),(INK,[(-28,30),(-31,50),(-27,51),(-23,31)]),(INK,[(-24,30),(-20,49),(-16,48),(-18,28)]),(INK,limb(-22,18,-2,6,5)),(LIGHT,[(-33,28,1.4)])])
     H('hand_bird',[(INK,[(-26,26,5)]),(INK,[(-30,30,3.6)]),(INK,[(-32,31),(-38,29),(-32,28)]),(INK,[(-26,29),(-14,46),(-10,42),(-12,38),(-8,37),(-11,33),(-8,31),(-20,23)]),(INK,[(-28,28),(-42,43),(-45,38),(-42,35),(-45,33),(-40,30),(-41,28),(-30,23)]),(INK,limb(-24,22,-2,4,5)),(LIGHT,[(-30.6,31,1.1)])])
     H('hand_dog',[(INK,[(-18,36),(-34,34),(-42,29),(-41,26),(-28,26),(-40,22),(-38,19),(-26,18),(-16,20)]),(INK,[(-20,34),(-22,45),(-15,36)]),(INK,limb(-20,24,-2,6,5)),(LIGHT,[(-30,31,1.4)]),(LIGHT,[(-40,24.5),(-28,24.5)])])
     # The clamp. Gray, or nobody could tell it from the wolf.
-    out+=[Bone('box_1','head',(0,64,-2),flat([(GRAY,[(-22,69),(7,69),(7,65),(-22,65)]),(GRAY,[(-22,67),(-18,67),(-18,43),(-22,43)]),(GRAY,[(3,67),(7,67),(7,45),(3,45)]),(GRAY_L,[(-22,69),(7,69),(7,68),(-22,68)]),(GRAY_D,[(-9,77),(-6,77),(-6,69),(-9,69)]),(GRAY_D,[(-13,80),(-2,80),(-2,77),(-13,77)])],.2)),
-      Bone('box_2','body',(0,30,12),flat([(GRAY,[(8,46),(28,46),(28,28),(8,28)]),(GRAY_L,[(8,46),(28,46),(28,45),(8,45)]),(GRAY_D,[(9,29),(27,29),(27,28),(9,28)]),(COLD,[(18,37,6)]),(GRAY_D,[(18,37),(22,41)]),(GRAY,[(4,34),(9,34),(9,31),(4,31)]),(GRAY_D,[(28,40),(33,40),(33,36),(28,36)])],.2)),
-      Bone('box_3','body',(0,8,2),flat([(GRAY,[(-15,13),(22,13),(22,6),(-15,6)]),(GRAY_L,[(-15,13),(22,13),(22,12),(-15,12)]),(GRAY_D,[(-12,9.5,1.4)]),(GRAY_D,[(3,9.5,1.4)]),(GRAY_D,[(18,9.5,1.4)]),(GRAY_D,[(22,15),(26,15),(26,4),(22,4)])],.2))]
+    out+=[Bone('box_1','head',(0,64,-2),flat([(GRAY,[(-22,69),(7,69),(7,65),(-22,65)]),(GRAY,[(-22,67),(-18,67),(-18,43),(-22,43)]),(GRAY,[(3,67),(7,67),(7,45),(3,45)]),(GRAY_L,[(-22,69),(7,69),(7,68),(-22,68)]),(GRAY_D,[(-9,77),(-6,77),(-6,69),(-9,69)]),(GRAY_D,[(-13,80),(-2,80),(-2,77),(-13,77)])],.9)),
+      Bone('box_2','body',(0,30,12),flat([(GRAY,[(8,46),(28,46),(28,28),(8,28)]),(GRAY_L,[(8,46),(28,46),(28,45),(8,45)]),(GRAY_D,[(9,29),(27,29),(27,28),(9,28)]),(COLD,[(18,37,6)]),(GRAY_D,[(18,37),(22,41)]),(GRAY,[(4,34),(9,34),(9,31),(4,31)]),(GRAY_D,[(28,40),(33,40),(33,36),(28,36)])],1.0)),
+      Bone('box_3','body',(0,8,2),flat([(GRAY,[(-15,13),(22,13),(22,6),(-15,6)]),(GRAY_L,[(-15,13),(22,13),(22,12),(-15,12)]),(GRAY_D,[(-12,9.5,1.4)]),(GRAY_D,[(3,9.5,1.4)]),(GRAY_D,[(18,9.5,1.4)]),(GRAY_D,[(22,15),(26,15),(26,4),(22,4)])],1.1))]
     return out
 # ---- Animations: everything turns about x only -----------------------------------------------------------------------------
 HANDS=('hand_hare','hand_bird','hand_dog')
@@ -129,4 +129,4 @@ def big():
     U=[(INK,up_),*[(INK,[(x,24),(x+14,24),(x+(9 if x>140 else 7),(4 if x in(150,) else 12))]) for x in range(6,160,16)],(LIGHT,[(160,36,3)]),*[(LIGHT,[(20+i*26,46),(40+i*26,43)]) for i in range(4)]]
     L=[(INK,lo),*[(INK,[(x,14),(x+12,14),(x+6,26)]) for x in range(14,156,16)]]
     im=Image.new('RGBA',(176,128),CLEAR); im.paste(picture(0,0,176,64,U),(0,0)); im.paste(picture(0,0,176,64,L),(0,64)); im.save(TEX/'tall_tale_jaws.png')
-if __name__=='__main__': big(); deliver_shared('tall_tale',whole(wolf()),moves(),[1.3,1.8,1.4],(512,256),lit=(LIGHT,))
+if __name__=='__main__': big(); deliver_shared('tall_tale',whole(wolf()),moves(),[1.3,1.8,1.4],(512,256),lit=(LIGHT,),still=False)

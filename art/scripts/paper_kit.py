@@ -39,9 +39,10 @@ def twin(cubes,key):
     """Boxes with the same key and size get one place on the texture."""
     for i,c in enumerate(cubes): c.twin=(key,i,tuple(c.sz))
     return cubes
-def deliver_shared(name,bones,moves,box,size,lit=()):
+def deliver_shared(name,bones,moves,box,size,lit=(),still=True):
     """`deliver_big` for a model with pieces that repeat."""
-    first={}
+    if still:   # sheets without thickness look after themselves
+        solid=[Bone(b.n,b.p,b.piv,[c for c in b.c if all(c.sz)]) for b in bones]; unflicker([b for b in solid if b.c])
     class One: pass
     def packed(bs,s):
         seen={}; rest=[]

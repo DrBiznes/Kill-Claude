@@ -125,7 +125,7 @@ def dragon():
         *[Cube((X(s,27.6,5),16,33),(5,24,17),'scarlet',{**cloth(),'east':curl,'west':curl}) for s in(-1,1)],*[Cube((x-2.5,21,-22.6),(5,6,3),'page') for x in(-22,-11,0,11,22)],*[Cube((X(s,26,3),21,z),(3,5,5),'page') for s in(-1,1) for z in(-13,-1,11)],
         # a beard of paper strips
         Cube((-18,-3,-22),(36,14,3),'page',HAIR),Cube((-12,-6,-18),(24,16,3),'page',HAIR)]),
-     Bone('tongue','jaw',(0,20,28),[Cube((-13,18,-6),(26,3,36),'tongue')]),Bone('tongue_tip','tongue',(0,20,-5),[Cube((-11,18.3,-24),(22,3,20),'tongue')]),
+     Bone('tongue','jaw',(0,20,28),[Cube((-13,18,-6),(26,3,36),'tongue')]),Bone('tongue_tip','tongue',(0,20,-5),[Cube((-11,18.3,-23),(22,3,19),'tongue')]),
      *eyes()]
     for n,s in(('left',-1),('right',1)):
         out+=[Bone(f'brow_{n}','head',(8*s,80,6),[Cube((X(s,5,30),77,-3),(30,6,12),'page',{**HAIR}),Cube((X(s,14,20),82,-1),(20,5,10),'page',HAIR),Cube((X(s,27,10),78,2),(10,12,10),'page',HAIR)]),
@@ -167,17 +167,17 @@ def moves():
     # The way they dance it: up, down, and a look to each side.
     def dance(t): w=2*pi*t; return up(head(4*math.sin(2*w),6*math.sin(w),-9*math.sin(w),(0,4+4*math.cos(2*w),0)),jaw(8+8*max(0,math.cos(2*w))),tongue(0,6*math.sin(2*w)),ears(0,14*math.sin(2*w)),frill(1+.03*math.cos(2*w)),whisk((44,26,20,16),tuple(10+12*math.sin(2*w-.9*i) for i in range(4))))
     A('move',1.2,'loop',[(round(.1*i,2),dance(i/12)) for i in range(13)],[('face_mad',0)])
-    low=up(head(-10,0,0,(0,-6,0)),jaw(0),ears(20,-20),brows(0,-3),frill(.8,8),whisk((70,30,10,0),(-14,-6,0,0)))
+    low=up(head(-10,0,0,(0,-6,0)),jaw(0),ears(20,-20),brows(0,-3),frill(.8,8),whisk((24,16,8,0),(-14,-6,0,0)))
     roar=lambda s=0:up(head(16,4*s,5*s,(0,16,4)),jaw(40),tongue(8,16+8*s,6,4*s),ears(-16,-14+6*s),brows(-8,4),frill(1.2+.03*s,-6),horns(4),whisk((20,-10,-10,-10),(30+6*s,20-8*s,16,20)))
     A('spawn',2,'once',[(0,up(low,{'root':(None,None,(.01,)*3)})),(.2,up(low,{'root':(None,None,(1.03,.96,1.03))}),Q),(.3,low,S),(.6,up(low,head(-8,0,0,(0,-4.5,0))),S),*[(round(.7+.05*n,2),up(low,head(-6,0,(-1)**n*(5+n*1.2),(0,-4+n,0)),ears(0,(-1)**n*20))) for n in range(7)],(1.2,up(head(-4,0,0,(0,2,6)),jaw(4),brows(0,0))),(1.35,roar(),OUT),*[(round(1.4+.05*n,2),roar((-1)**n)) for n in range(6)],(2,calm(0),S)],[('face_shut',0),('face_wide',.7),('face_mad',1.3)])
-    pull=lambda s=0:up(head(4+s,0,s,(0,6,26)),jaw(30+s),tongue(4,10),ears(24,10),brows(-14,-2),frill(.9,10),whisk((78,30,14,8),(8+s,6,6,6)))
+    pull=lambda s=0:up(head(4+s,0,s,(0,6,26)),jaw(30+s),tongue(4,10),ears(24,10),brows(-14,-2),frill(.9,10),whisk((-26,-12,-8,-4),(8+s,6,6,6)))
     A('telegraph_snap',.8,'hold',[(0,calm(0)),(.3,pull(),OUT),*[(round(.4+.05*n,2),pull((-1)**n*1.6)) for n in range(8)],(.8,pull(0))],[('face_mad',0)])
-    A('attack_snap',.65,'once',[(0,pull()),(.1,up(head(-4,0,0,(0,2,-10)),jaw(48),tongue(0,0,-4),ears(40,20),brows(-14,-2),frill(.8,20),whisk((88,20,8,4),(4,4,4,4))),IN),(.15,up(head(-8,0,0,(0,0,-14)),jaw(0),ears(46,20),brows(-16,-3),frill(.86,14),whisk((80,16,8,4),(0,0,0,0)))),(.3,up(head(-4,0,6,(0,1,-6)),jaw(2),ears(20,0),brows(-10),frill(1.06),whisk((30,40,30,20),(8,8,8,8))),S),(.45,up(head(0,0,-5,(0,2,4)),jaw(5),frill(1)),S),(.65,calm(0),S)],[('face_mad',0),('face_squint',.15),('face_mad',.35)])
+    A('attack_snap',.65,'once',[(0,pull()),(.1,up(head(-4,0,0,(0,2,-10)),jaw(48),tongue(0,0,-4),ears(40,20),brows(-14,-2),frill(.8,20),whisk((-50,-16,-10,-6),(4,4,4,4))),IN),(.15,up(head(-8,0,0,(0,0,-14)),jaw(0),ears(46,20),brows(-16,-3),frill(.86,14),whisk((-56,-18,-10,-6),(0,0,0,0)))),(.3,up(head(-4,0,6,(0,1,-6)),jaw(2),ears(20,0),brows(-10),frill(1.06),whisk((30,40,30,20),(8,8,8,8))),S),(.45,up(head(0,0,-5,(0,2,4)),jaw(5),frill(1)),S),(.65,calm(0),S)],[('face_mad',0),('face_squint',.15),('face_mad',.35)])
     # Down on its chin, both whiskers drawn back, and then all the way round.
-    sway=lambda s=0:up(head(-7,0,s,(0,-5,10)),jaw(3),ears(16,-10),brows(-12,-1),frill(.94,4),whisk((92+3*s,40,26,16),(-10,2,6+2*s,14+4*s)))
+    sway=lambda s=0:up(head(-7,0,s,(0,-5,10)),jaw(3),ears(16,-10),brows(-12,-1),frill(.94,4),whisk((-42+3*s,-22,-12,-6),(-4,4,8+2*s,16+4*s)))
     A('telegraph_sweep',1,'hold',[(0,calm(0)),(.35,sway(),OUT),*[(round(.45+.1*n,2),sway((-1)**n),S) for n in range(5)],(1,sway(1.4),S)],[('face',0),('face_mad',.2)])
     lash=lambda a,b,l=-13:up(head(-9,0,0,(0,-6,-6)),jaw(6),ears(30,0),brows(-14,-2),frill(1.08,0),whisk((a,b,b,b),(l,1,1,1)))
-    A('attack_sweep',.6,'once',[(0,sway(1.4)),(.05,lash(30,30),IN),(.1,lash(-40,-4)),(.15,lash(-76,-18),OUT),(.3,up(lash(-70,-26),head(-6,0,0,(0,-4,-2))),S),(.6,calm(0),S)],[('face_mad',0)])
+    A('attack_sweep',.6,'once',[(0,sway(1.4)),(.05,lash(24,20),IN),(.1,lash(-40,-4)),(.15,lash(-76,-18),OUT),(.3,up(lash(-70,-26),head(-6,0,0,(0,-4,-2))),S),(.6,calm(0),S)],[('face_mad',0)])
     # In: everything it has gets bigger.
     def draw(t,s=0): return up(head(10*t+s,0,s,(0,14*t,22*t)),jaw(8+26*t),tongue(-4*t,-14*t,-8*t),ears(-20*t,-16*t+2*s),brows(6*t,5*t),horns(5*t),frill(1+.3*t+.02*s,-8*t),whisk((40-60*t,25-20*t,20-16*t,15),tuple(8+16*t+3*s for _ in range(4))))
     A('telegraph_breath',2,'hold',[(0,calm(0)),(.15,up(head(-4,0,0,(0,-2,-4)),jaw(2),frill(.94)),S),*[(round(.4+.1*n,2),draw(min(1,(n+1)/13),(-1)**n*min(1,(n+1)/13))) for n in range(15)],(1.9,draw(1.08)),(2,draw(1.1))],[('face',0),('face_shut',.15),('face_wide',.45),('face_mad',1.7)])
