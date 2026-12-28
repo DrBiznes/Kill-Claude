@@ -26,6 +26,7 @@ james's idea (2026-12-28): the Claude from the hub follows you through every lay
 | Him to stop at something in your level that isn't a work order | `site.sights.put("<id>", at)` in the plan, on the ground in front of it |
 
 **Events:** `arrive.<layer>`, `sees.<id>` (a work order's id is the last part of its sign key: `sees.flowers`, `sees.tower`, `sees.order_shed`), `no_fighting`, `after_fight`, `keeper.meets.<layer>`, `keeper.answers.<layer>` (the Keeper speaks), `keeper.goes.<layer>`.
-**Set lines** are in `follower.json`: `killclaude.follower.<event>.<n>`. Without a line for `sees.flowers` he takes one for `sees`.
+**Set lines** are in `follower.json`: `killclaude.follower.<event>.<n>`. Without a line for `sees.flowers` he takes one for `sees`. The three lines of the talk with a Keeper are picked one by one, so each has to fit whatever the others are.
+**With the director** (`Director.noticed`): what he says in the corner turns the body to you, with the same face, and his gestures are made by it too. His written lines are free, so they come whenever nothing better is on its way; the corner waits until he and a Keeper are done, and while the opening speaks he says nothing of his own.
 
 **Trying it:** playground, board WALKING CLAUDE, **He comes along**. **Robots:** `KC_SELFTEST_ONLY=follower` for both layers with a made-up Keeper; every `runRunSelfTest` also checks that he keeps up with it, is there once, and not in the ending (`FollowerCheck`).
