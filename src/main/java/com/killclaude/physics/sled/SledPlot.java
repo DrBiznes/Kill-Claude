@@ -6,7 +6,6 @@ import com.killclaude.physics.yacht.Rut;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundBuilder;
-import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.Plot;
 import com.killclaude.playground.StationButton;
 import java.util.ArrayList;
@@ -23,8 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** The sled on a run of its own, on trestles: a tow, a long bend, two turns back on itself, two jumps and three gates. */
-@PlaygroundStation
+/** The sled on a run of its own, on trestles: a tow, a long bend, two turns back on itself, two jumps and three gates. No board any more: the loose sled has it now, and the tests still use this run. */
 public final class SledPlot extends BasicStation {
     private static final int WIDTH = 106, HEIGHT = 46, DEPTH = 122;
     public static final String OWNER = PlaygroundBuilder.OWNER + "/sled";
