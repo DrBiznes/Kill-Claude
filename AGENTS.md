@@ -26,7 +26,7 @@ base package `com.killclaude`.
 | The locals of a layer and their shop | `docs/LOCALS.md` |
 | Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
 | **The live AI director** (the game's most important feature), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
-| Item unlocks, achievements | `docs/UNLOCKS.md`, `docs/ACHIEVEMENTS.md` |
+| Item unlocks, what a run can give | `docs/UNLOCKS.md` |
 | The hub worlds | `docs/STORY.md` §6, `docs/HUB.md` |
 | The Subagents, pets from the ranch | `docs/SUBAGENTS.md` |
 | Claude himself, in the hub and in a run | `docs/HUB_PEOPLE.md` §7, `docs/FOLLOWER.md` |
