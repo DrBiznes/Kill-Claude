@@ -26,7 +26,7 @@ public final class CacheDoors {
 
     static final List<String> ALL_DOORS = List.of("door_west", "door_east", "door_north", "door_high");
     /** Active sealed-branch slots. Must not exceed the number of sealed branches in CacheLayer. */
-    static final List<String> OPEN_SLOTS = List.of("door_west");
+    static final List<String> OPEN_SLOTS = List.of("door_west", "door_east");
 
     private static final BlockState HATCH_DOOR = Blocks.WAXED_CUT_COPPER.defaultBlockState();
 

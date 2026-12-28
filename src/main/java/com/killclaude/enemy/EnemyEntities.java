@@ -2,6 +2,7 @@ package com.killclaude.enemy;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.enemy.boss.AnglerEntity;
 import com.killclaude.enemy.boss.BitBucketEntity;
 import com.killclaude.enemy.boss.BrainFreezeEntity;
 import com.killclaude.enemy.boss.CastleKingEntity;
@@ -258,6 +259,8 @@ public final class EnemyEntities {
             .size(2.4f, 3.2f, 2.4f).shadow(1.2f).standIn("party_popper").add();
     public static final Enemy<SiphonEntity> SIPHON = Enemy.boss("siphon", SiphonEntity::new, SiphonEntity.HP_PER_ROUND)
             .size(2.8f, 3.6f, 2.4f).shadow(1.4f).standIn("high_striker").add();
+    public static final Enemy<AnglerEntity> ANGLER = Enemy.boss("angler", AnglerEntity::new, AnglerEntity.HP_PER_ROUND)
+            .size(2.4f, 3.4f, 2.4f).shadow(1.2f).standIn("hall_monitor").add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)
