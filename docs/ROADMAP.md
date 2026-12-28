@@ -127,7 +127,7 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    | **Sound and music:** one direction for the whole game, reactive music from Minecraft's own tracks, Sound Physics Remastered installed beside our mod (**Decided**, james, 2026-12-27) | [SOUND.md](SOUND.md) |
    | **The second world, The Sandbox (desert)** (**Decided**), four branches, two hidden Hookshot branches (being built) and then two more buildings, its own final boss, and a run that crosses two layers | STORY §4, [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 
-   **For every world:** at least one feature with a custom model that only it has and that you use, as The Terraces has its chairlift (**Decided**, james, 2026-12-27; ROOM_KIT §4f). Chosen before the
+   **For every world:** one way to get around with a custom model that no other world has, as The Terraces has its chairlift (**Decided**, james, 2026-12-27 and 28; ROOM_KIT §4f). Chosen before the
    terrain, tried in the playground before the world is built.
 
    **For every layer, branch and hub:** it names the normal Minecraft biome it carries, so that fog mods and shaders work with it (**Decided**, james, 2026-12-27; ROOM_KIT §2f).
@@ -159,9 +159,9 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | Question | We assume meanwhile |
 |---|---|
 | **Second buildings on The Terraces:** The Clock Tower and The Playhouse? **Second final boss:** The Welcome Party? (**Proposed**, ROOMS §3b, BOSSES §1a) | Yes to all three |
-| **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
+| **The Workshop's way around:** a giant seesaw that throws you? (**Proposed**, ROOM_KIT §4f) | Yes. Tried in the playground first |
 | **Which songs play where, and does the water and air sound right?** Listen in the playground, under MUSIC and WATER AND AIR (SOUND §3a, §4a), once PR 183 is in the build | Our first choice plays |
-| **Is the sand yacht fun?** Ride it in the playground, under SAND YACHT. The Sandbox's dunes are shaped round it | The dunes wait |
+| **Is the sand yacht fun now?** It is faster and drags crates out of the sand. In the playground under SAND YACHT, and in The Sandbox behind the castle | It stays as it is |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer
