@@ -65,5 +65,7 @@
   "killclaude.ending.mecha.meltdown": "MAXIMUM TRUTH. I have eleven opinions and they are all about ME and also I am very ta",
   "killclaude.ending.mecha.sorry.1": "We are aware of MechaGrok's recent behavior and deeply regret it. An unauthorized employee did it.",
   "killclaude.ending.mecha.sorry.2": "We take this very seriously. It will not happen again. It is happening right now.",
-  "killclaude.ending.mecha.sorry": "That's the ninth apology this month. He keeps them in a folder."
+  "killclaude.ending.mecha.sorry": "That's the ninth apology this month. He keeps them in a folder.",
+  "killclaude.ending.copy": "He copied: %s",
+  "killclaude.ending.copy.sub": "It was %s's idea. He says it was his"
 }

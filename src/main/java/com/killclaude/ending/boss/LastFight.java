@@ -103,7 +103,7 @@ public final class LastFight implements Encounter {
             puff(this.claude.position());
             this.claude.discard();
         }
-        this.claude = Hub.guest(this.live.level, "claude", world(local), yaw);
+        this.claude = Hub.guest(this.live.level, "host", world(local), yaw);
         if (this.claude == null) return;
         this.claude.addTag(Site.RUN_TAG);
         puff(this.claude.position());

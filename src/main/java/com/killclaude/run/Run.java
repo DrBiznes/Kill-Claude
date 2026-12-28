@@ -949,6 +949,8 @@ public final class Run {
     /** @param branch whether it was in one, also in one that stands on the map */
     public void roomCleared(boolean branch, List<ServerPlayer> here) {
         progress.rooms++;
+        // A stage of the ending says for itself what was won.
+        if (stage()) return;
         if (branch) pay(RunEvent.Pay.ROOM, Economy.pay(Economy.ROOM_PAY, layer()), Component.translatable("killclaude.run.clear"));
         RoomClear.fire(here);
         here.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.clear"), true));

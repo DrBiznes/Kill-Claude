@@ -4,9 +4,14 @@ import com.killclaude.ending.arm.ArmEntity;
 import com.killclaude.ending.boss.HazardEntity.Falls;
 import com.killclaude.ending.boss.HazardEntity.Kind;
 import com.killclaude.ending.boss.HazardEntity.Sweeps;
+import com.killclaude.items.PassiveItem;
 import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -15,18 +20,20 @@ import org.joml.Vector3f;
 final class MechaAct extends Act {
     private enum Step { RISE, EDIT, ATTACK, SLAM, BREAK, OPEN, FALL }
 
-    private enum Attack { RAIN, FIST, BEAM, MELTDOWN }
+    private enum Attack { RAIN, FIST, BEAM, MELTDOWN, COPY }
 
     /** What he does before an arm comes down, round by round. */
     private static final List<List<Attack>> ROUNDS = List.of(
             List.of(Attack.RAIN, Attack.FIST),
-            List.of(Attack.BEAM, Attack.RAIN, Attack.FIST, Attack.BEAM),
-            List.of(Attack.MELTDOWN, Attack.FIST, Attack.BEAM, Attack.RAIN));
+            List.of(Attack.BEAM, Attack.COPY, Attack.RAIN, Attack.FIST, Attack.COPY, Attack.BEAM),
+            List.of(Attack.MELTDOWN, Attack.COPY, Attack.BEAM, Attack.FIST, Attack.COPY, Attack.RAIN));
     /** The one joke of its kind in the game (james, 2026-12-28). It comes with the worst edit. */
     private static final String MUSTACHE = "mustache";
+    private static final String COPY = "last_copy";
     private static final int PER_SLAM = 2;
-    private static final double LOCK = 80, ARM_OUT = 8.75;
-    private static final float ARM_SPREAD = 42;
+    private static final double LOCK = 80, LAST_LOCK = 60, ARM_OUT = 8.75;
+    /** They turn outwards more than inwards: the way up an arm must not lead through his chest. */
+    private static final float ARM_OUTWARDS = 16, ARM_SPREAD = 26;
 
     private ActorEntity body;
     /** His left one is in the east. */
@@ -34,6 +41,7 @@ final class MechaAct extends Act {
     private Step step = Step.RISE;
     private int round, attack, since;
     private boolean broke;
+    private int copied;
     /** Somebody changes his prompt before every round. */
     private @Nullable PromptBox prompt;
 
@@ -87,7 +95,7 @@ final class MechaAct extends Act {
         }
         if (this.t == 44) {
             for (int i = 0; i < 2; i++) {
-                this.arms[i] = this.fight.keep(ArmEntity.spawn(this.fight.live.level, this.fight.world(LastTown.HIS_PLACE.add(i == 0 ? ARM_OUT : -ARM_OUT, 0, 0)), 0, ARM_SPREAD, this.fight.strength(LOCK))
+                this.arms[i] = this.fight.keep(ArmEntity.spawn(this.fight.live.level, this.fight.world(LastTown.HIS_PLACE.add(i == 0 ? ARM_OUT : -ARM_OUT, 0, 0)), i == 0 ? -ARM_OUTWARDS : ARM_OUTWARDS, ARM_SPREAD, this.fight.strength(LOCK))
                         .blocks((at, state) -> this.fight.live.set(this.fight.local(at), state)));
                 this.arms[i].onBroken(() -> this.broke = true);
             }
@@ -120,11 +128,15 @@ final class MechaAct extends Act {
 
     private boolean attack(List<ServerPlayer> fighters) {
         List<Attack> list = ROUNDS.get(this.round);
-        return switch (list.get(this.attack % list.size())) {
+        Attack next = list.get(this.attack % list.size());
+        // He only melts down once.
+        if (next == Attack.MELTDOWN && this.attack > 0) next = Attack.BEAM;
+        return switch (next) {
             case RAIN -> rain(fighters);
             case FIST -> fists(fighters);
             case BEAM -> beam();
             case MELTDOWN -> meltdown(fighters);
+            case COPY -> copy(fighters);
         };
     }
 
@@ -165,6 +177,51 @@ final class MechaAct extends Act {
             HazardEntity.spawn(this.body, Kind.BEAM, this.body.position(), 0, new Vector3f(40, 0.9f, 40), new Vector3f(-62, 62, Sweeps.LIGHT.ordinal()), "mech_beam", 7);
             this.body.sound(SoundEvents.WARDEN_SONIC_BOOM, 3, 1.2f);
         }
+    }
+
+    /** Something out of somebody's own bag, held up for all to see. He only copies it: nobody loses anything. */
+    private boolean copy(List<ServerPlayer> fighters) {
+        if (this.t == 0) {
+            ServerPlayer from = this.fight.anyOf(fighters);
+            List<ItemStack> bag = from.getInventory().items.stream().filter(stack -> stack.getItem() instanceof PassiveItem).toList();
+            ItemStack stack = bag.isEmpty() ? from.getMainHandItem() : bag.get(this.fight.random.nextInt(bag.size()));
+            if (stack.isEmpty()) stack = new ItemStack(Items.BREAD);
+            this.copied = Math.floorMod(BuiltInRegistries.ITEM.getKey(stack.getItem()).hashCode(), 3);
+            this.body.play("telegraph_stolen", 40, "attack_stolen");
+            this.body.sound(SoundEvents.ENDER_CHEST_OPEN, 4, 0.7f);
+            this.fight.live.show(COPY, stack.copyWithCount(1), LastTown.HIS_PLACE.add(0, 13, 10), 7);
+            Component title = Component.translatable("killclaude.ending.copy", stack.getHoverName()), sub = Component.translatable("killclaude.ending.copy.sub", from.getDisplayName());
+            this.fight.live.run.party().forEach(p -> this.fight.live.run.title(p, title, sub));
+        }
+        Vec3 place = this.body.position(), middle = this.fight.world(LastTown.MIDDLE);
+        switch (this.copied) {
+            case 0 -> {
+                if (this.t == 42 || this.t == 62 || this.t == 82) {
+                    HazardEntity.spawn(this.body, Kind.RING, place, 0, new Vector3f(0.6f, 40, 0), new Vector3f(), "mech_copy", 6);
+                    this.body.sound(SoundEvents.GENERIC_EXPLODE.value(), 2, 1);
+                }
+            }
+            case 1 -> {
+                // Rows that march outwards, and one can stand between them.
+                int row = this.t - 42;
+                if (row >= 0 && row < 36 && row % 6 == 0) {
+                    for (int yaw = -60; yaw <= 60; yaw += 24) {
+                        Vec3 at = place.add(Vec3.directionFromRotation(0, yaw).scale(11 + row));
+                        if (at.distanceTo(middle) < LastTown.RADIUS + 1) slab(at);
+                    }
+                }
+            }
+            default -> {
+                if (this.t == 20 || this.t == 74) {
+                    HazardEntity.spawn(this.body, Kind.SQUARES, middle, 0, new Vector3f(5, 24, this.t == 20 ? 0 : 1), new Vector3f(28, 20, 0), "mech_copy", 2);
+                    this.body.sound(SoundEvents.NOTE_BLOCK_BASS.value(), 3, 0.8f);
+                }
+            }
+        }
+        if (this.t == 60) this.body.play("idle");
+        if (this.t < 124) return false;
+        this.fight.live.hide(COPY);
+        return true;
     }
 
     /** Three beams and slabs between them, while his company says it is sorry. */
@@ -236,7 +293,7 @@ final class MechaAct extends Act {
         this.fight.crowd();
         this.round++;
         this.attack = this.since = 0;
-        if (this.round == 2) for (ArmEntity arm : this.arms) arm.lock(this.fight.strength(LOCK));
+        if (this.round == 2) for (ArmEntity arm : this.arms) arm.lock(this.fight.strength(LAST_LOCK));
         step(Step.EDIT);
     }
 

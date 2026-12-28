@@ -27,16 +27,18 @@ import net.minecraft.world.phys.Vec3;
 final class LastFightRobot {
     /** Ten minutes, and nobody waits longer for one part. */
     private static final int LONGEST = 12000;
-    private static final float BLOW = 12;
+    private static final float BLOW = 18, QUICK = 90;
 
     private int ticks, blows, onArm = -1, climbed, hurt;
     private String part = "";
-    private float health = 20, lost;
+    private float health = 20, lost, blow = BLOW;
 
     private LastFightRobot() {}
 
     static void play(Map<String, PlacedButton> buttons, String from) {
         LastFightRobot robot = new LastFightRobot();
+        // From the mech on it is about how it looks.
+        if (from.equals("mecha")) robot.blow = QUICK;
         EndingScript.visit("last_fight");
         press(buttons, "last_fight/" + from, 5);
         then(200, p -> {});
@@ -48,7 +50,7 @@ final class LastFightRobot {
             PlaygroundSelfTest.walk = "";
             check("walked into the yard and it begins", LastFight.now() != null, "at " + local(p));
         });
-        then(1, robot::tick);
+        then(0, robot::tick);
         then(5, robot::drift);
     }
 
@@ -57,7 +59,7 @@ final class LastFightRobot {
     }
 
     private void again() {
-        PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(1, this::tick));
+        PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(0, this::tick));
     }
 
     private void tick(ServerPlayer player) {
@@ -70,6 +72,11 @@ final class LastFightRobot {
         String now = fight.describe();
         String step = now.replaceAll("\\d+(,|$|%).*", "");
         if (!step.equals(this.part) || this.ticks % 200 == 0) {
+            // To see the prompt and his face from the front.
+            if (!step.equals(this.part) && step.contains("EDIT")) {
+                Vec3 front = Vec3.atLowerCornerOf(LastTown.ORIGIN).add(0.5, LastTown.FLOOR, 18);
+                player.teleportTo(player.serverLevel(), front.x, front.y, front.z, Set.of(), 180, -20);
+            }
             this.part = step;
             KillClaude.LOGGER.info("[selftest] {} s: {}, at {}", this.ticks / 20, now, local(player));
         }
@@ -98,15 +105,15 @@ final class LastFightRobot {
             this.onArm = -1;
             ActorEntity near = player.serverLevel().getEntitiesOfClass(ActorEntity.class, new AABB(player.blockPosition()).inflate(80), a -> !(a instanceof ArmEntity)).stream().findFirst().orElse(null);
             // Between two things to do it steps from side to side and watches him.
-            if (near != null && this.ticks % 5 == 0) EndingScript.look(player, near.position().add(0, Math.min(9, near.getBbHeight() / 2), 0));
-            if (now.contains("part 1") || now.contains("part 2")) PlaygroundSelfTest.walk = this.ticks / 40 % 2 == 0 ? "a" : "d";
+            if (near != null && this.ticks % 5 == 0 && !(now.contains("EDIT") && near.model().equals("mecha_grok"))) EndingScript.look(player, near.position().add(0, Math.min(9, near.getBbHeight() / 2), 0));
+            if (now.contains("part 1") || now.contains("part 2") && !now.contains("EDIT")) PlaygroundSelfTest.walk = this.ticks / 40 % 2 == 0 ? "a" : "d";
         }
         again();
     }
 
     private void hit(ServerPlayer player, ActorEntity target) {
-        if (this.ticks % 5 != 0) return;
-        target.hurt(player.damageSources().playerAttack(player), BLOW);
+        if (this.ticks % 10 != 0) return;
+        target.hurt(player.damageSources().playerAttack(player), this.blow);
         this.blows++;
     }
 
@@ -119,7 +126,7 @@ final class LastFightRobot {
             return;
         }
         double far = player.position().subtract(arm.position()).horizontalDistance();
-        if (far > 3.6 && this.ticks - this.onArm > 3) PlaygroundSelfTest.walk = "w";
+        if (far > 3.6 && this.ticks - this.onArm > 6) PlaygroundSelfTest.walk = "wj";
         if (far > 5) return;
         if (this.climbed++ == 0) check("ran up the arm on foot", player.getY() > arm.getY() - 3, "at " + local(player));
         hit(player, arm);
@@ -127,22 +134,23 @@ final class LastFightRobot {
 
     private void climb(ServerPlayer player, Vec3 to) {
         Vec3 way = to.subtract(player.position());
-        EndingScript.look(player, to.add(0, 1.4, 0));
+        // Each look stops them for a moment.
+        if (this.ticks % 4 == 0) EndingScript.look(player, to.add(0, 1.4, 0));
         if (way.horizontalDistance() > 0.4) PlaygroundSelfTest.walk = way.y > 1.2 ? "wj" : "w";
     }
 
     /** After the last hit: down it goes, slowly. */
     private void drift(ServerPlayer player) {
         PlaygroundSelfTest.walk = "";
-        double[] top = {local(player).y}, slowest = {0};
+        double[] top = {local(player).y};
         int[] at = {0, 0};
         Runnable[] next = new Runnable[1];
-        next[0] = () -> PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(1, p -> {
+        next[0] = () -> PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(0, p -> {
             at[0]++;
             boolean run = p.level().dimension() == KcIds.RUN;
             if (run) {
-                EndingScript.look(p, LastTown.ORIGIN.getCenter().add(0, LastTown.FLOOR - 20, -20));
-                slowest[0] = Math.max(slowest[0], p.fallDistance);
+                // Each look stops a fall for a moment.
+                if (at[0] % 60 == 1) EndingScript.look(p, LastTown.ORIGIN.getCenter().add(0, LastTown.FLOOR - 20, -20));
                 if (at[1] == 0 && at[0] > 80 && p.onGround()) {
                     at[1] = at[0];
                     check("drifted down", at[0] > 200 && Math.abs(local(p).y - LastTown.FLOOR) < 1.5, "from " + top[0] + " to " + local(p) + " in " + at[0] / 20 + " s, health " + p.getHealth());

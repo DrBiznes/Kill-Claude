@@ -1,5 +1,7 @@
 package com.killclaude.ending.boss;
 
+import static com.killclaude.rooms.level.LiveSite.floats;
+
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -84,7 +86,7 @@ final class PromptBox {
         tag.putString("alignment", "left");
         // It turns to whoever looks.
         tag.putString("billboard", "vertical");
-        tag.putInt("line_width", 220);
+        tag.putInt("line_width", 290);
         tag.putInt("background", 0xF01A1B1F);
         tag.putFloat("view_range", 4);
         CompoundTag light = new CompoundTag();
@@ -99,11 +101,5 @@ final class PromptBox {
         tag.put("transformation", shape);
         this.box = this.fight.live.spawnDisplay(tag, "kc_prompt", at);
         if (this.box != null) this.fight.keep(this.box);
-    }
-
-    private static net.minecraft.nbt.ListTag floats(float... values) {
-        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
-        for (float value : values) list.add(net.minecraft.nbt.FloatTag.valueOf(value));
-        return list;
     }
 }

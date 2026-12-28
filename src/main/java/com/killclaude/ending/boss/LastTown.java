@@ -235,11 +235,13 @@ public final class LastTown {
         // Begins in the south, where the party stands, and goes round to the east.
         double angle = Math.PI / 2;
         java.util.Set<BlockPos> taken = new java.util.HashSet<>();
+        // Which step a column belongs to, by how high it is: two steps never lie over each other in one.
+        Map<Long, Integer> columns = new java.util.HashMap<>();
         for (int landing = 1; landing <= LANDINGS; landing++) {
             for (int i = 1; i <= STEPS; i++) {
                 angle -= 1.05 / OUT;
                 int half = (landing - 1) * STEPS + i;
-                steps.add(step(steps.size(), angle, half, taken));
+                steps.add(step(steps.size(), angle, half, taken, columns));
             }
             angle -= LANDING_WIDE / OUT;
             Vec3 middle = around(angle, FLOOR + landing * RISE);
@@ -266,7 +268,7 @@ public final class LastTown {
     }
 
     /** @param half how many half blocks over the yard its top is */
-    private static Step step(int number, double angle, int half, java.util.Set<BlockPos> taken) {
+    private static Step step(int number, double angle, int half, java.util.Set<BlockPos> taken, Map<Long, Integer> columns) {
         Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
         int y = FLOOR + (half - 1) / 2;
         BlockState state = Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, half % 2 == 1 ? SlabType.BOTTOM : SlabType.DOUBLE);
@@ -275,7 +277,9 @@ public final class LastTown {
                 double a = angle + turn / OUT;
                 BlockPos at = BlockPos.containing(0.5 + Math.cos(a) * out, y, 0.5 + Math.sin(a) * out);
                 // The step before keeps what it has.
-                if (taken.contains(at)) continue;
+                long column = BlockPos.asLong(at.getX(), 0, at.getZ());
+                if (taken.contains(at) || half - columns.getOrDefault(column, -99) < 10 && columns.getOrDefault(column, -99) != half) continue;
+                columns.put(column, half);
                 blocks.put(at, state);
             }
         }

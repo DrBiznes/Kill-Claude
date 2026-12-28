@@ -9,7 +9,7 @@ import net.minecraft.world.phys.Vec3;
 /** The long way down after the last hit: the tower goes, everybody drifts, and the town mends itself below them. */
 final class Homecoming extends Show {
     /** 40 blocks with this much of one's weight take about twenty seconds. */
-    private static final double WEIGHT = 0.026;
+    private static final double WEIGHT = 0.034;
     private static final int LETS_GO = 50, LONGEST = 500, STAYS = 100;
     private static final int[][] COLORS = {{0xE07B4F, 0xFFD9A0}, {0x7AD7C4, 0xFFF3D6}, {0xF2B84B, 0xE07B4F}};
 
