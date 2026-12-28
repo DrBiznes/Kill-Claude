@@ -175,7 +175,7 @@ public final class HubSelfTest {
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("still that class", player -> {
             check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id());
-            check(player.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == StartingSet.BREAD, "no bread for the run");
+            check(player.getInventory().countItem(net.minecraft.world.item.Items.COOKIE) == StartingSet.BREAD, "no bread for the run");
             check(!Home.claudeSaved(player.server), "Claude was saved before the win");
             // Something that is worth keeping.
             run[0] = RunManager.current().id();
@@ -330,7 +330,7 @@ public final class HubSelfTest {
     /** What Claude packed, and the three steps with the mouse. */
     private static void lesson() {
         Minecraft mc = Minecraft.getInstance();
-        step("his gift", () -> mc.player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 1 && mc.player.getInventory().countItem(Items.BREAD) == 1, 20,
+        step("his gift", () -> mc.player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 1 && mc.player.getInventory().countItem(Items.COOKIE) == 1, 20,
                 () -> mc.setScreen(new InventoryScreen(mc.player)));
         step("the inventory", () -> mc.screen instanceof InventoryScreen, 20, () -> {
             shot("lesson_start");
@@ -346,14 +346,14 @@ public final class HubSelfTest {
         });
         step("gone", () -> mc.player.getInventory().countItem(ItemModule.item(Passive.LOW_LATENCY)) == 0, 10, () -> {
             shot("lesson_gone");
-            over(Items.BREAD);
+            over(Items.COOKIE);
         });
-        step("take the bread", () -> true, 5, () -> click(0));
+        step("take the cookie", () -> true, 5, () -> click(0));
         step("carry it out", () -> true, 5, () -> {
             point(mc.getWindow().getGuiScaledWidth() / 2.0, 40);
             click(0);
         });
-        step("all of it", () -> MyProfile.get(Lesson.PART) == Lesson.ALL && mc.player.getInventory().countItem(Items.BREAD) == 0, 10, () -> {
+        step("all of it", () -> MyProfile.get(Lesson.PART) == Lesson.ALL && mc.player.getInventory().countItem(Items.COOKIE) == 0, 10, () -> {
             shot("lesson_done");
             mc.setScreen(null);
         });

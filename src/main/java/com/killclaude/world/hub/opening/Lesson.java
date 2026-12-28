@@ -41,7 +41,7 @@ public final class Lesson {
     public static final int ALL = (1 << Step.values().length) - 1;
     /** A Common that shows a number moving among the stats. */
     private static final Passive GIFT = Passive.LOW_LATENCY;
-    private static final Item FOOD = Items.BREAD;
+    private static final Item FOOD = Items.COOKIE;
 
     /** The steps a player has done, a bit for each; it never comes twice. */
     public static final ProfilePart<Integer> PART = new ProfilePart<>("pack_lesson", 1, Codec.intRange(0, ALL), 0);

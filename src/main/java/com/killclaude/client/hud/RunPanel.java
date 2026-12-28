@@ -88,7 +88,7 @@ public final class RunPanel {
         if (mc.player.isSpectator()) return;
         var inventory = mc.player.getInventory();
         List<Integer> all = PackGrid.byTier(inventory).stream().flatMap(List::stream).toList();
-        g.drawString(mc.font, Component.translatable("killclaude.pause.build"), left, row, Ui.OAT_DARK, false);
+        g.drawString(mc.font, Component.translatable(all.isEmpty() ? "killclaude.pause.build.none" : "killclaude.pause.build"), left, row, Ui.OAT_DARK, false);
         row += 11;
         int columns = (right - left + 1) / PackGrid.CELL, rows = Math.max(1, (end - row - 12) / PackGrid.CELL);
         int fit = Math.min(all.size(), columns * rows);

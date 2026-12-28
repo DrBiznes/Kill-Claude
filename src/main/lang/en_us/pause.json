@@ -14,6 +14,7 @@
   "killclaude.pause.wool.yours": "You have the wool",
   "killclaude.pause.wool.placed": "Wool placed",
   "killclaude.pause.build": "Your items",
+  "killclaude.pause.build.none": "No items yet",
   "killclaude.pause.count": "%s bullets, %s Tokens",
   "killclaude.pause.next": "Next: %s",
   "killclaude.pause.next.hub": "talk to Claude at the gate",

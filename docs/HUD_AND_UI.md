@@ -183,8 +183,8 @@ There is no question "are you sure": the red edge is the question. An item can't
 
 **The code.** `KcInventoryScreen` extends Minecraft's `InventoryScreen` and moves its slots each frame (`mixin/client/SlotAccess`), so everything the server knows of stays as it was. `client/pack/PackGrid` (the list) and `ItemCard` are shared with the window for a full pack.
 
-**The lesson** (`world/hub/opening/Lesson`; **Claude's call** after james asked for "a brief tutorial for it in the hub, it should feel natural"). On the first walk Claude gives you an item and some bread, and the foot of the list shows three steps: point at it, right-click it twice,
-drag the bread out. Each ticks off when you do it. It comes once, only in the hub, and nothing waits for it. Who ran past him finds it in the inventory anyway. Playground: *The inventory* on the board THE HUB.
+**The lesson** (`world/hub/opening/Lesson`; **Claude's call** after james asked for "a brief tutorial for it in the hub, it should feel natural"). On the first walk Claude gives you an item and a cookie, and the foot of the list shows three steps: point at it, right-click it twice,
+drag the cookie out. Each ticks off when you do it. It comes once, only in the hub, and nothing waits for it. Who ran past him finds it in the inventory anyway. Playground: *The inventory* on the board THE HUB.
 
 ## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
 
