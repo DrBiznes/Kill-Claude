@@ -3,7 +3,7 @@ package com.killclaude.rooms.content.branches.wreck;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
-import com.killclaude.run.kits.KitTargeting;
+import com.killclaude.combat.weapon.KitTargeting;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;

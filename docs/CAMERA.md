@@ -36,6 +36,10 @@ It is built on [Perspective API](research/PERSPECTIVE_API.md). In code: `camera`
 - Looking through a scope goes to first person for as long as it lasts. At the controls of a Guardian its own camera has the view.
 - Code that wants another view for a while uses `CameraClient.vanilla(...)`, never `options.setCameraType`: that one is ours to set while a view of ours is on.
 
+## 3a. The ship that rolls
+
+In The Wreck ([Cache](layers/cache/README.md) §7a) a roll puts you into a copy of the ship that lies on another side. `ShipRoll` turns the view back by as much in the same moment, so the first picture is the one from before, and lets it go within 0.9 s: the ship seems to roll round you. The server starts it with `Films.roll`. Whoever has movement tilt at 0 gets a cut instead.
+
 ## 4. Films
 
 A film starts wherever the camera is and ends in the player's own view, so there is never a cut. Meanwhile the HUD is gone, bars close in, and the controls rest. Jump skips it.

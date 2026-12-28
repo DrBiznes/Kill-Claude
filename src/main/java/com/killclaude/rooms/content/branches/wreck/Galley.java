@@ -46,8 +46,16 @@ public final class Galley {
         }
         ship.live.after(5, () -> put(maze.fresh(ship.side()).end()));
         ship.onRoll((from, to) -> {
-            if (!done()) play(maze.lean(to), AFTER);
+            if (done()) return;
+            // Rolls for the other holds don't solve it by accident: with nobody here, the ball is back at the start.
+            if (manned()) play(maze.lean(to), AFTER);
+            else put(maze.fresh(to).end());
         });
+    }
+
+    private boolean manned() {
+        double from = ship.live.site.world(new Vec3(0, 0, Hull.Hold.GALLEY.from - 1)).z, to = ship.live.site.world(new Vec3(0, 0, Hull.Hold.GALLEY.to + 1)).z;
+        return ship.aboard().stream().anyMatch(p -> !p.isSpectator() && p.getZ() >= from && p.getZ() <= to);
     }
 
     public boolean done() {

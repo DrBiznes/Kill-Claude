@@ -75,6 +75,7 @@ public final class CameraClient {
             Projector.stop();
             Shake.reset();
             Feel.INSTANCE.reset();
+            ShipRoll.INSTANCE.reset();
             ShoulderView.INSTANCE.set(false);
         });
         bus.addListener((PlayLevelSoundEvent.AtPosition event) -> Shake.onSound(event));

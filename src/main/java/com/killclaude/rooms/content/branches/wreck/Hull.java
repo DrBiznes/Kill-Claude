@@ -89,7 +89,9 @@ final class Hull {
     }
 
     private static BlockState bulkhead(int u, int v) {
-        return (Math.abs(v) == HIGH || Math.abs(u) == WIDE || v == 0 ? Blocks.STRIPPED_DARK_OAK_WOOD : Blocks.DARK_OAK_PLANKS).defaultBlockState();
+        if (Math.abs(v) == HIGH || Math.abs(u) == WIDE || v == 0 || u == 0 || Math.abs(u) == 6) return Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState();
+        // Sun through what is left of the glass.
+        return (Math.abs(v) == 4 && Math.abs(u) == 3 ? Blocks.OCHRE_FROGLIGHT : u < -6 ? Blocks.RED_TERRACOTTA : u > 6 ? Blocks.GREEN_TERRACOTTA : Blocks.SPRUCE_PLANKS).defaultBlockState();
     }
 
     static BlockState log(Direction.Axis axis) {

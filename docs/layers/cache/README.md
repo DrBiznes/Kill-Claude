@@ -130,7 +130,7 @@ To start: two on the map and two behind doors that belong to this world. The oth
 
 | Branch | Where | Kind | What is new about it |
 |---|---|---|---|
-| **The Wreck** | Wide spot | Fight, building | **Let go of a chain and the whole ship rolls over.** The wall is the floor now |
+| **The Wreck** | Wide spot | Fight, building | **Pull a winch and the whole ship rolls over.** The wall is the floor now |
 | **The Pump House** | Tall spot | Fight with physics, building | **The arena floats.** You pump, and the raft you fight on rises to the next floor |
 | **Finders Keepers** | Door | Fight, handcrafted | **They don't want you, they want the gold.** You defend it |
 | **Sonar** | Door | Puzzle | **It is dark, and sound shows what is there,** for three seconds |
@@ -141,38 +141,42 @@ To start: two on the map and two behind doors that belong to this world. The oth
 
 ### 7a. The Wreck
 
-It hangs on four chains, bow down, half its planks gone. Inside it is as big as it looks from outside.
+**Decided by Claude, built.** It hangs on chains over the sand. Under its bow stands a cargo cage: that is the way in, and it is only open when a run has the ship. Inside it is as big as it looks from outside, and much longer.
 
-**How rolling works.** In each hold is a winch with a chain. Let go, and the ship groans for 2 s, everybody floats for a moment, and lies on another side. Every hold is built **three times: keel down, on its left side, on its right side,** and rolling swaps the stage. Players and enemies are put on the nearest free floor of the new side, and enemies lie dazed for 2 s.
-Loose cannons slide across and hurt who is in their way: 20 for enemies, 4 for players. What was a door in the ceiling is a door in the wall now.
+**How rolling works.** Winches come in two colours. A red one rolls the ship a quarter turn to its red side, a green one to its green side. The side walls are painted in the same colours, so you know what will be the floor before you pull. From red to green it always goes over the keel.
+The ship groans for 0.7 s and goes over. You come off the floor at the same place of the ship and drop onto the new one. The view turns with it ([CAMERA](../../CAMERA.md) §3a). Enemies are put on the new floor and lie dazed for 2 s. Shots in the air are gone.
+**Loose cannons** have lanes, marked by pale boards. After every roll each one runs down its lane to the other end: 20 for enemies, 4 for players.
+**Every bulkhead has one tunnel, and it is at floor height on only one side.** On the others you see it high in a wall. That is the lock of the whole branch.
 
-| # | Room | What happens |
-|---|---|---|
-| 1 | **The captain's cabin** | Safe. Everything is nailed down except a sea chest, and the door is in the ceiling, locked. One winch. On one side you can walk to the door, on the other the chest slides down and bursts open on its key. Work out the order |
-| 2 | **Gun deck** | First fight, with a winch at each end. Cannons slide |
-| 3 | **The galley** | Breather, supplies. On its side: you walk on cupboards |
-| 4 | **The long hold** | Two waves, and the way out is only reachable on the right side. Shooters behind crates lose their cover when it rolls |
-| 5 | **The forecastle** | Gather, supplies. The boss's shape against the light |
-| 6 | **Boss** | The main hold, 40 by 24, open to the sun on one side |
+| # | Room | What it teaches | What happens |
+|---|---|---|---|
+| 1 | **The captain's cabin** | Rolling, and the order of it | Safe. A glass sea chest with a key in it is nailed to the red side, and the locked door is on the red side too. Only on the green side does the chest hang high enough to fall and burst. So: green, take the key, and all the way over to red |
+| 2 | **Gun deck** | Cannons | First fight, four lanes, winches at the stern and in the middle. The way out needs the keel |
+| 3 | **The galley** | Thinking ahead | No enemies, supplies. On the bulkhead hangs a flat glass box with a brass ball in it. It rolls as the ship does, always to the end, never up. In a black hole it is lost and a new one comes from the top. In the green ring it opens the door. **Eight rolls at least,** and no state without a way home. With nobody in the galley the ball goes back to the start |
+| 4 | **The long hold** | Both at once | Two waves, two lanes, crates on every side: whoever hides behind one loses it in the next roll |
+| 5 | **The forecastle** | | Supplies |
+| 6 | **Boss** | | The main hold, 40 long, with the mast |
 
-**Boss: The Figurehead.** The wooden lady from the bow, half a boat long, who has climbed down and now runs the ship. Bolted on: a gray steel anchor on a short chain round its waist, *"so that nothing moves any more"*.
+**Boss: The Figurehead.** The wooden lady from the bow, who has climbed down and now runs the ship. Bolted on: a gray steel anchor on a short chain round her waist, *"so that nothing moves any more"*.
 
-- **How it opens:** roll the ship while the anchor is not dug in. It loses its footing, slides down the new floor, and the anchor lands on top of it, for 6 s. It digs the anchor in most of the time, and pulls it out for each big attack.
-- **The winch** needs 8 s until the next roll. There are two.
+- **How she opens:** roll the ship while the anchor is out of the floor. She falls over with it on top of her, for 6 s. While it is dug in she stands through any roll. It comes out for the swing and the rush, from a third of a second into the warning until she has dug it in again: a pull as soon as she winds up is in time.
+- **A pair of winches** needs 7.5 s until it works again in this fight. There are two pairs.
 
 | Attack | Warning | What to do |
 |---|---|---|
 | **Anchor swing:** a half circle, 8 far, 4 | 1.0 s, the arc on the floor | Step back out of it. The anchor is out: roll |
-| **Bow wave:** rushes in a line, shoulder first, 4 | 1.0 s | Step off |
+| **Bow wave:** rushes in a line, shoulder first, 4 | 1.0 s | Step off. The anchor is out: roll |
 | **Splinters:** five shots in a fan, 2.4 | 0.7 s | Between them. The anchor stays dug in |
 
 | Round | New |
 |---|---|
 | 1 | Keel down |
-| 2 | On its side. The mast lies across the room as a bar to jump and hide behind |
-| 3 | On the other side. After a roll it grabs the mast, and you see it hang there by one hand: roll again, or hit the hand |
+| 2 | She rolls it onto the red side herself. The mast lies across the room |
+| 3 | On the green side. Thrown, she catches the mast and hangs there by one hand: roll again, or hit her until she lets go (45). After 7.5 s she climbs down by herself |
 
-Freed, it climbs back to the bow and points forward, and the wool hangs from its hand.
+Freed, the ship lies down on its keel and stays there: a straight walk to the wool.
+
+**In code** (`rooms/content/branches/wreck`): the ship stands three times side by side, one copy for each side it can lie on (`Side`, `Hull`). A roll teleports everybody to the same spot in another copy (`Ship`). `Hull.set` and `Hull.box` take the ship's own numbers and build all three. `BallMaze` is the galley's puzzle as pure numbers, tested. A robot does all of it with nothing but the winches: `-Pboss=branch/wreck`. **No person has played it,** and nobody has tried it with a party.
 
 ### 7b. The Pump House
 
@@ -359,7 +363,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with `HoardArena.COLLECTOR` as its final boss. *Built, PR 148.*
 4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each. *Built.*
 5. The chest opens (§4). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 157.*
-6. The secrets. The bell's shaft, its three stops and the grotto. *Both built.* The Wreck with its boss, last because it is three rooms for each room.
+6. The secrets. The bell's shaft, its three stops and the grotto. *Both built.* The Wreck with its boss, last because it is three rooms for each room. *Built.*
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
 **What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the bell's code, and the way in from The Sandbox.
@@ -380,7 +384,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 - A boss needs all its texts: `sub`, `enter`, `hint1` to `hint3` and each with `.plain`, `round1`, `round2`, `free`. `round1` is said when round 1 is **lost**.
 - **The Cache paid 144% of its prices.** The limit is 110%. I made the fights of all three branches smaller. `[economy]` in the log of `runGameTestServer` says what each pays.
 
-**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own.** The Pump House rises now (§7b): a robot plays it from its door to the boss, no person has. Sonar is dark and has its puzzles (§7d): a robot solves all four on foot (`-Pboss=branch/sonar`), no person has. Finders Keepers has its turntable and a puzzle before the boss (`-Pboss=branch/finders_keepers`). Still to come: The Wreck. Left on the land: the things of §6.
+**Since then:** Claude has gone over the main land: rock in beds, dunes and shelves, beaches, the reef, the tide, the bell, the secrets, §10 and what each wool does. **All branches are redone in a thread of their own.** The Pump House rises now (§7b): a robot plays it from its door to the boss, no person has. Sonar is dark and has its puzzles (§7d): a robot solves all four on foot (`-Pboss=branch/sonar`), no person has. Finders Keepers has its turntable and a puzzle before the boss (`-Pboss=branch/finders_keepers`). The Wreck rolls (§7a, `-Pboss=branch/wreck`). Left on the land: the things of §6.
 
 ## 13. Not tried by anybody
 

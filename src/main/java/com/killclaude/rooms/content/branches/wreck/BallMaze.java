@@ -13,7 +13,7 @@ import java.util.Map;
  * <p>From the red side to the green one the ship always comes over its keel, and then the ball falls a storey further: that is the whole trick.
  */
 public final class BallMaze {
-    /** Seen looking to the bow with the keel down, with port on the left. {@code #} wood, {@code x} a hole, {@code G} the ring. */
+    /** With the keel down and port on the left. In the ship you look to the bow, so there it is the other way round. {@code #} wood, {@code x} a hole, {@code G} the ring. */
     static final String[] ROWS = {
             "...........",
             "###.##.###.",
