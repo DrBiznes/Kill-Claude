@@ -391,7 +391,7 @@ public final class PlaygroundSelfTest {
 
     /** The client holds the player list key. */
     public static volatile boolean holdList;
-    /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on the first passive. */
+    /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on a passive, 3 on a slot for ammo, 4 clicks a passive with the right button, 5 on the weapon in hand. */
     public static volatile int openInventory;
 
     /** Read by the self-test client, which presses the real use key while it is set. */
