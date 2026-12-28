@@ -232,7 +232,7 @@ public final class ItemGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 80)
     public static void regularizationCountsKinds(GameTestHelper helper) {
-        Stage s = new Stage(helper, new BlockPos(-16, 94, -10));
+        Stage s = new Stage(helper, new BlockPos(-16, 102, -10));
         s.give(Passive.REGULARIZATION, 1);
         s.give(Passive.HEADROOM, 5);
         s.give(Passive.CHECKSUM_RING, 1);
