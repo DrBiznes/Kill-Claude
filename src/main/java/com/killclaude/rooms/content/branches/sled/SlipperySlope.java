@@ -91,6 +91,7 @@ public final class SlipperySlope {
     public static Site build() {
         Site site = new Site(ID, ORIGIN, 0x51099E7L);
         site.biome = Biomes.SNOWY_PLAINS;
+        site.mapInside = true;
         Sculpt s = site.sculpt;
         s.look = new Look() {};
         snowman(s);
@@ -198,9 +199,11 @@ public final class SlipperySlope {
         }
         int wx = 21, wz = 9;
         WoolStand.build(site, s, ID, wx, BELLY, wz, Direction.WEST);
-        s.box(wx - 5, BELLY, wz - 4, wx + 4, BELLY + 5, wz - 4, Blocks.IRON_BARS);
-        s.box(wx - 5, BELLY, wz + 4, wx + 4, BELLY + 5, wz + 4, Blocks.IRON_BARS);
-        s.box(wx - 5, BELLY, wz - 3, wx - 5, BELLY + 5, wz + 3, Blocks.IRON_BARS);
+        s.box(wx - 5, BELLY, wz - 4, wx + 4, BELLY + 5, wz - 4, Blocks.GLASS);
+        s.box(wx - 5, BELLY, wz + 4, wx + 4, BELLY + 5, wz + 4, Blocks.GLASS);
+        s.box(wx - 5, BELLY, wz - 3, wx - 5, BELLY + 5, wz + 3, Blocks.GLASS);
+        s.box(wx - 5, BELLY + 5, wz - 4, wx + 4, BELLY + 5, wz + 4, Blocks.GLASS);
+        s.box(wx + 5, BELLY, wz - 4, wx + 5, BELLY + 5, wz + 4, Blocks.GLASS);
         Halls.gate(site, s, "cage", wx - 5, BELLY, wz, Direction.WEST, true);
 
         // Who was quick gets more.
@@ -215,7 +218,7 @@ public final class SlipperySlope {
         VoidCourse.pipe(site, s, -20, BELLY, 13, Direction.EAST);
         AABB room = box(-24, BELLY, -24, 24, BELLY + 8, 24);
         site.fights.add(new Site.Fight("belly", room, List.of(), List.of("cage"),
-                List.of(ground(10, BELLY, 0), ground(-8, BELLY, 18), ground(8, BELLY, -10), ground(9, BELLY, 17), ground(20, BELLY, -8)), 16, 2, true, null, null));
+                List.of(ground(10, BELLY, 0), ground(-8, BELLY, 18), ground(8, BELLY, -10), ground(9, BELLY, 17), ground(20, BELLY, -8)), 10, 2, true, null, null));
     }
 
     private static final class Slope extends VoidCourse.Ride {

@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.killclaude.sound.Conductor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -114,8 +115,9 @@ public final class Lighthouse {
         site.labels.put("gate_" + ID, new Vec3(x0 - 1.5, LOW + 6, -13.5));
 
         // The wool can be seen from the first moment on, and is got to last.
-        s.box(73, LOW, z0 + 1, 73, LOW + 5, -13, Blocks.IRON_BARS);
-        s.box(74, LOW, -13, 80, LOW + 5, -13, Blocks.IRON_BARS);
+        s.box(73, LOW, z0 + 1, 73, LOW + 5, -13, Blocks.GLASS);
+        s.box(74, LOW, -13, 80, LOW + 5, -13, Blocks.GLASS);
+        s.box(74, LOW + 5, z0 + 1, 80, LOW + 5, -14, Blocks.GLASS);
         Halls.gate(site, s, "cage_" + ID, 73, LOW, -17, Direction.WEST, true);
         WoolStand.build(site, s, ID, 78, LOW, -17, Direction.WEST);
 
@@ -180,7 +182,7 @@ public final class Lighthouse {
         site.supply("lh_hall", 84, LOW, -33, Direction.EAST, SupplyKind.SUPPLY);
         site.supply("lh_deck", 84, DECK, -11, Direction.EAST, SupplyKind.SUPPLY);
         site.fights.add(new Site.Fight("lh_hall", box(X0, LOW, -34, LANE0 - 2, LOW + 3, -15), List.of("lh_in"), List.of(),
-                List.of(ground(86, LOW, -31), ground(87, LOW, -18), ground(87, 69, -34), ground(87, 77, -23), ground(86, DECK, -11)), 9, 1, false, null, null).without(Tag.FLYING));
+                List.of(ground(86, LOW, -31), ground(87, LOW, -18), ground(87, 69, -34), ground(87, 77, -23), ground(86, DECK, -11)), 7, 1, false, null, null).without(Tag.FLYING));
     }
 
     private static double lerp(int z, int za, int zb, double ya, double yb) {
@@ -245,7 +247,7 @@ public final class Lighthouse {
         s.set(HOIST_X, TOP + 4, HOIST_Z, LIGHT);
         site.supply("lh_top", HOIST_X - 6, TOP, HOIST_Z - 1, Direction.NORTH, SupplyKind.MONEY);
         site.fights.add(new Site.Fight("lh_lamp", box(98, TOP, -66, 124, TOP + 5, -40), List.of(), List.of(),
-                List.of(ground(100, TOP, -46), ground(104, TOP, -40), ground(121, TOP, -50), ground(102, TOP, -52), ground(120, TOP, -56)), 14, 2, true, null, null));
+                List.of(ground(100, TOP, -46), ground(104, TOP, -40), ground(121, TOP, -50), ground(102, TOP, -52), ground(120, TOP, -56)), 10, 2, true, null, null));
         site.arrival("boss_" + ID, HOIST_X - 5.5, TOP, HOIST_Z - 4.5, 160);
     }
 
@@ -301,6 +303,7 @@ public final class Lighthouse {
         protected boolean play() {
             if (shutAt > 0 && t >= shutAt && !won) shut();
             if (!won) barrels();
+            if (sleds) Conductor.riding(site.run, ID, sleds().underWay());
             if (t % 5 == 0 && won) {
                 ride();
                 if (!down && site.playersHere().stream().anyMatch(p -> site.site.world(LANDED).contains(p.position()))) landed();

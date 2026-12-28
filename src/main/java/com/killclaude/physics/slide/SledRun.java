@@ -129,6 +129,11 @@ public final class SledRun {
         return this;
     }
 
+    /** Whoever is on the way down. */
+    public List<ServerPlayer> underWay() {
+        return riders.stream().filter(r -> r.time >= 0 && !r.finished).flatMap(r -> r.sled.riders().stream()).toList();
+    }
+
     public List<FreeSled> sleds() {
         return riders.stream().map(r -> r.sled).filter(sled -> SableBridge.exists(level, sled.id)).toList();
     }

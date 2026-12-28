@@ -69,6 +69,12 @@ public final class Conductor {
 
     // ---- A run ----------------------------------------------------------------------------------
 
+    /** @param until the run's tick its song stops at */
+    private record Ride(String branch, MusicPayload hears, long until) {}
+
+    /** How long a ride's song goes on after the ride, so that a fall doesn't start it again. */
+    private static final int AFTER_RIDE = 6 * SECOND;
+
     private record Fight(String place, String id, int serial, @Nullable Track boss) {}
 
     /** What a run sounds like at the moment. None of it is saved: a run that is opened again starts with quiet. */
@@ -81,6 +87,8 @@ public final class Conductor {
         int pulse, sinceCalmer;
         /** Asked for by whoever runs this part of the way, for everybody. It comes before all other music. */
         @Nullable MusicPayload cue;
+        /** Who is on a sled, and hears its song. */
+        final Map<UUID, Ride> rides = new HashMap<>();
 
         Score(Run run) {
             this.run = run;
@@ -104,6 +112,16 @@ public final class Conductor {
         of(run).cue = (what == null ? new MusicPayload(0, "", false, false, true, 0, -1) : new MusicPayload(serial(), what.first().id(), true, false, false, -1, -1)).with(focus);
     }
 
+    /** Tell it on every tick of a ride: the branch's song plays from the start of it, the same for everybody who is on the way. */
+    public static void riding(Run run, String branch, List<ServerPlayer> crew) {
+        if (crew.isEmpty()) return;
+        Score s = of(run);
+        long until = crew.getFirst().serverLevel().getGameTime() + AFTER_RIDE;
+        MusicPayload hears = s.rides.values().stream().filter(r -> r.branch.equals(branch)).findFirst().map(Ride::hears)
+                .orElseGet(() -> new MusicPayload(serial(), Tracks.boss(run.map(), branch, "").id(), true, false, false, -1, -1));
+        for (ServerPlayer player : crew) s.rides.put(player.getUUID(), new Ride(branch, hears, until));
+    }
+
     private static void heard(Run run, RunEvent event) {
         switch (event) {
             case RunEvent.FightBegan f -> of(run).fights.add(new Fight(f.place(), f.fight(), serial(), f.boss() ? Tracks.boss(run.map(), f.place(), f.fight()) : null));
@@ -115,6 +133,7 @@ public final class Conductor {
             case RunEvent.Over over -> {
                 Score s = of(run);
                 s.fights.clear();
+                s.rides.clear();
                 s.calm.stop();
                 s.cue = null;
             }
@@ -142,6 +161,7 @@ public final class Conductor {
         boolean quietPlease = run.outcome() != null || run.finaleBegan();
         Set<UUID> exploring = new HashSet<>();
         Set<UUID> pressed = new HashSet<>();
+        if (!party.isEmpty()) s.rides.values().removeIf(ride -> ride.until < party.getFirst().serverLevel().getGameTime());
         for (ServerPlayer player : party) {
             UUID id = player.getUUID();
             String place = run.placeOf(player);
@@ -158,6 +178,9 @@ public final class Conductor {
             } else if (boss != null) {
                 pressed.remove(id);
                 out.put(id, new MusicPayload(boss.serial(), boss.boss().id(), true, false, false, 0, -1, Focus.FIGHT));
+            } else if (s.rides.containsKey(id)) {
+                pressed.remove(id);
+                out.put(id, s.rides.get(id).hears);
             } else if (!quietPlease && !run.stage() && place.equals(run.map())) {
                 exploring.add(id);
             }

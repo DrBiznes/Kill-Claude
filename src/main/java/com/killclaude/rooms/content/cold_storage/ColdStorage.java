@@ -53,12 +53,12 @@ public final class ColdStorage {
             plot("mountain_shrine", Kind.SHRINE, 42, LAKE, 38, 5, Direction.WEST, 36, LAKE + 1, 38),
             plot("reroll_shrine", Kind.SHRINE, -26, LAKE, 60, 4, Direction.EAST, -21, LAKE + 1, 60));
 
-    /** Where a playground walk can start: at the entry, on the lake, by the ship, on the high glacier step. */
+    /** Where a playground walk can start: at the entry, on the lake, by the ship, on the mountain. */
     public static final Map<String, Site.Arrival> VISITS = Map.of(
-            "in", new Site.Arrival("in", new Vec3(0.5, 67, 130.5), 180),
+            "in", new Site.Arrival("in", new Vec3(0.5, 77, 130.5), 180),
             "lake", new Site.Arrival("lake", new Vec3(0.5, LAKE + 1, 24.5), 180),
             "ship", new Site.Arrival("ship", new Vec3(0.5, LAKE + 1, -34.5), 180),
-            "glacier", new Site.Arrival("glacier", new Vec3(98.5, STEP2 + 1, -79.5), 35));
+            "peak", new Site.Arrival("peak", new Vec3(107.5, HarborLand.HEAD_TOP + 1, -46.5), 90));
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst()
@@ -87,6 +87,8 @@ public final class ColdStorage {
             Slide.build(site, s, land);
             Lighthouse.build(site, s);
             ColdDetails.build(site, s, land);
+            ColdMassing.claudeSnowman(site, s, land);
+            ColdMassing.grokSnowmen(site, s, land);
             ColdArena.build(site, s);
             ColdSecrets.build(site);
             ColdFinds.build(site, land);
@@ -131,6 +133,6 @@ public final class ColdStorage {
         site.camera("arena", 24, 92, 46, 0, 62, -6);
         site.camera("glacier", 56, 108, -28, 98, 92, -90);
         site.camera("snowmen", -14, 76, 10, -42, 70, -22);
-        site.camera("grok", 36, 76, 94, 58, 66, 68);
+        site.camera("grok", 14, 70, 66, 24, 65, 47);
     }
 }

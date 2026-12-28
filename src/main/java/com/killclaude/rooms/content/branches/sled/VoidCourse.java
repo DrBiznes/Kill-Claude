@@ -18,6 +18,7 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.show.Show;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
+import com.killclaude.sound.Conductor;
 import com.killclaude.rooms.style.Halls;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -185,6 +186,7 @@ public final class VoidCourse {
         protected boolean play() {
             if (t % 5 == 0) for (Leg leg : legs) if (!open.containsKey(leg)) open(leg);
             balls.values().forEach(Snowballs::tick);
+            open.values().forEach(run -> Conductor.riding(site.run, site.site.id, run.underWay()));
             List<ServerPlayer> here = site.playersHere();
             for (ServerPlayer player : here) {
                 take(player);

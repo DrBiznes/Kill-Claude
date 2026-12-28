@@ -619,7 +619,7 @@ final class ColdMassing {
      * Claude is still building (§9): a giant headless snowman in spruce scaffolding on the west lake,
      * off-road and off-plot at (-42, 60, -22), with its carrot-nosed head resting on open ice beside it at (-35, 60, -16).
      */
-    private static void claudeSnowman(Site site, Sculpt s, Land land) {
+    static void claudeSnowman(Site site, Sculpt s, Land land) {
         int cx = -42, cz = -22;
         int cy = Math.max(ColdStorage.LAKE, land.top(cx, cz));
 
@@ -657,10 +657,10 @@ final class ColdMassing {
 
     /**
      * Grok was here (§9): five identical flat-gray snowmen in a neat row on a poured concrete slab on the
-     * east shore, off-road and off-plot at (62, y, 68), lit by the ONLY cold sea lanterns in the level.
+     * ice between two piers, at (24, y, 48), lit by the ONLY cold sea lanterns in the level.
      */
-    private static void grokSnowmen(Site site, Sculpt s, Land land) {
-        int cx = 62, cz = 68;
+    static void grokSnowmen(Site site, Sculpt s, Land land) {
+        int cx = 24, cz = 48;
         int baseY = ColdStorage.LAKE;
         for (int x = cx - 10; x <= cx + 10; x++) {
             for (int z = cz - 4; z <= cz + 4; z++) {

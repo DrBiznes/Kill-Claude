@@ -97,6 +97,7 @@ public final class GradientDescent {
     public static Site build() {
         Site site = new Site(ID, ORIGIN, 0x6EAD1E47L);
         site.biome = Biomes.SNOWY_PLAINS;
+        site.mapInside = true;
         Sculpt s = site.sculpt;
         s.look = new Look() {};
         contours(s);
@@ -163,7 +164,7 @@ public final class GradientDescent {
         s.fill(Sdf.cylinder(cx, cz, 32.3, RIM, RIM + 2).cut(Sdf.cylinder(cx, cz, 30.3, RIM, RIM + 2)), Mix.of(Blocks.RED_CONCRETE));
         Vec3 at = FIRST.at(FIRST.length() - 6);
         site.fights.add(new Site.Fight("local_minimum", box(cx - 20, DIP, cz - 20, cx + 20, DIP + 6, cz + 20), List.of(), List.of(),
-                List.of(ground(cx - 12, DIP, cz + 10), ground(cx + 2, DIP, cz + 15), ground(cx + 13, DIP, cz + 8), ground(cx - 14, DIP, cz - 8), ground(cx + 4, DIP, cz - 15)), 16, 2, true, null, null));
+                List.of(ground(cx - 12, DIP, cz + 10), ground(cx + 2, DIP, cz + 15), ground(cx + 13, DIP, cz + 8), ground(cx - 14, DIP, cz - 8), ground(cx + 4, DIP, cz - 15)), 10, 2, true, null, null));
         site.supply("dip", cx + 2, DIP, cz - 16, Direction.SOUTH);
         site.arrival("dip", at.x, DIP, at.z + 8, 0);
     }
@@ -171,10 +172,11 @@ public final class GradientDescent {
     private static void end(Site site, Sculpt s) {
         int wx = 24, wz = -76;
         WoolStand.build(site, s, ID, wx, LOWEST, wz, Direction.EAST);
-        s.box(wx - 4, LOWEST, wz - 4, wx + 5, LOWEST + 5, wz - 4, Blocks.IRON_BARS);
-        s.box(wx - 4, LOWEST, wz + 4, wx + 5, LOWEST + 5, wz + 4, Blocks.IRON_BARS);
-        s.box(wx - 4, LOWEST, wz - 3, wx - 4, LOWEST + 5, wz + 3, Blocks.IRON_BARS);
-        s.box(wx + 5, LOWEST, wz - 3, wx + 5, LOWEST + 5, wz + 3, Blocks.IRON_BARS);
+        s.box(wx - 4, LOWEST, wz - 4, wx + 5, LOWEST + 5, wz - 4, Blocks.GLASS);
+        s.box(wx - 4, LOWEST, wz + 4, wx + 5, LOWEST + 5, wz + 4, Blocks.GLASS);
+        s.box(wx - 4, LOWEST, wz - 3, wx - 4, LOWEST + 5, wz + 3, Blocks.GLASS);
+        s.box(wx + 5, LOWEST, wz - 3, wx + 5, LOWEST + 5, wz + 3, Blocks.GLASS);
+        s.box(wx - 4, LOWEST + 5, wz - 4, wx + 5, LOWEST + 5, wz + 4, Blocks.GLASS);
         Halls.gate(site, s, "cage", wx + 5, LOWEST, wz, Direction.EAST, true);
 
         int px = 24, pz = -110;
