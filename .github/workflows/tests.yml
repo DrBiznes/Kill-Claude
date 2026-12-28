@@ -9,6 +9,15 @@ on:
       - "**/*.md"
       - "docs/**"
       - "art/**"
+  # Only to fill the download cache below, when what is downloaded changes. A pull request can read the cache of the branch it goes into, never another one's.
+  push:
+    branches: [main, claude/project-thread-d92x34]
+    paths:
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
+      - "gradle/**"
+      - ".github/workflows/tests.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +29,7 @@ concurrency:
 
 jobs:
   tests:
-    if: github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -35,6 +44,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # Minecraft, NeoForge and the libraries, made ready once and not on every run. By itself it only saves on main.
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Build
         run: ./gradlew build --console=plain

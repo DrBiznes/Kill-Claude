@@ -38,8 +38,7 @@ public final class LevelGameTests {
     /** Everything in every level can be reached and left again. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void levelsAreSound(GameTestHelper helper) {
-        List<String> problems = new ArrayList<>();
-        for (String id : Levels.ids()) LevelChecks.run(Levels.get(id).join()).forEach(p -> problems.add(id + ": " + p));
+        List<String> problems = TestKit.inEveryLevel(LevelChecks::run);
         problems.forEach(p -> KillClaude.LOGGER.error("[levels] {}", p));
         helper.assertTrue(problems.isEmpty(), problems.size() + " problems in the levels, first: " + (problems.isEmpty() ? "" : problems.get(0)));
         helper.succeed();
@@ -48,12 +47,11 @@ public final class LevelGameTests {
     /** Speed alone never gets anyone to a wool that is meant to need rides or the Hookshot. Smaller skips are only logged. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void speedSkipsNoWing(GameTestHelper helper) {
-        List<String> whole = new ArrayList<>();
-        for (String id : Levels.ids()) {
-            List<String> skips = LevelChecks.skips(Levels.get(id).join());
-            if (!skips.isEmpty()) KillClaude.LOGGER.info("[levels] {}: speed alone reaches {}", id, skips);
-            skips.stream().filter(s -> s.startsWith("wool")).forEach(s -> whole.add(id + ": " + s));
-        }
+        List<String> whole = TestKit.inEveryLevel(site -> {
+            List<String> skips = LevelChecks.skips(site);
+            if (!skips.isEmpty()) KillClaude.LOGGER.info("[levels] {}: speed alone reaches {}", site.id, skips);
+            return skips.stream().filter(s -> s.startsWith("wool")).toList();
+        });
         helper.assertTrue(whole.isEmpty(), "speed alone reaches " + whole);
         helper.succeed();
     }
@@ -61,8 +59,7 @@ public final class LevelGameTests {
     /** Whoever comes in with Leap, Wall Kick and Slam still has to open a door before they get to a wool. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void noMoveSkipsAWing(GameTestHelper helper) {
-        List<String> open = new ArrayList<>();
-        for (String id : Levels.ids()) for (String wool : LevelChecks.unguarded(Levels.get(id).join())) open.add(id + ": " + wool);
+        List<String> open = TestKit.inEveryLevel(LevelChecks::unguarded);
         KillClaude.LOGGER.info("[levels] with every move and no door open, in reach: {}", open);
         helper.assertTrue(open.isEmpty(), "moves alone reach " + open);
         helper.succeed();
@@ -81,21 +78,20 @@ public final class LevelGameTests {
     /** What a level names stands inside it and has a name, and the big map can show a level without showing the next one (HUD_AND_UI §3). */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
     public static void mapsShowOneLevel(GameTestHelper helper) {
-        List<String> problems = new ArrayList<>();
-        List<Site> run = new ArrayList<>();
-        for (String id : Levels.ids()) {
-            Site site = Levels.get(id).join();
-            if (site.dimension == com.killclaude.KcIds.RUN) run.add(site);
+        List<String> problems = new ArrayList<>(TestKit.inEveryLevel(site -> {
+            List<String> wrong = new ArrayList<>();
             Reachable reach = site.places.isEmpty() ? null : new Reachable(site).flood(BlockPos.containing(site.arrivals.get("in").pos()));
             for (Site.Place place : site.places) {
                 BlockPos feet = site.standNear(place.way());
-                check(problems, feet != null, id + ": nowhere to stand at the place " + place.id());
-                check(problems, feet == null || reach.reached(feet), id + ": travelling to the place " + place.id() + " leaves you at " + feet + ", cut off from the rest");
-                check(problems, site.zone().contains(site.world(place.pos())), id + ": the place " + place.id() + " is outside the level");
-                check(problems, net.minecraft.locale.Language.getInstance().has("killclaude.hub.place." + place.id()), id + ": the place " + place.id() + " has no name");
-                check(problems, Levels.at(site.dimension, site.world(place.pos())) == site, id + ": another level stands at the place " + place.id());
+                check(wrong, feet != null, "nowhere to stand at the place " + place.id());
+                check(wrong, feet == null || reach.reached(feet), "travelling to the place " + place.id() + " leaves you at " + feet + ", cut off from the rest");
+                check(wrong, site.zone().contains(site.world(place.pos())), "the place " + place.id() + " is outside the level");
+                check(wrong, net.minecraft.locale.Language.getInstance().has("killclaude.hub.place." + place.id()), "the place " + place.id() + " has no name");
+                check(wrong, Levels.at(site.dimension, site.world(place.pos())) == site, "another level stands at the place " + place.id());
             }
-        }
+            return wrong;
+        }));
+        List<Site> run = Levels.ids().stream().map(id -> Levels.get(id).join()).filter(site -> site.dimension == com.killclaude.KcIds.RUN).toList();
         check(problems, !Levels.get("homestead").join().places.isEmpty() && !Levels.get("homestead_before").join().places.isEmpty(), "the hub names no places");
         for (Site a : run) {
             for (Site b : run) {
