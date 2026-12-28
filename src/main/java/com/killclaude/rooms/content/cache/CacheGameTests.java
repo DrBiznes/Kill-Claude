@@ -6,7 +6,9 @@ import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Reachable;
 import com.killclaude.rooms.level.SecretChecks;
 import com.killclaude.rooms.level.Site;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -63,6 +65,22 @@ public final class CacheGameTests {
         int all = layers.stream().mapToInt(List::size).sum();
         helper.assertTrue(all > 10_000 && all <= Tide.MAX_MOVING_BLOCKS + 2_000, "the tide moves " + all + " blocks");
         for (List<BlockPos> layer : layers) for (BlockPos p : layer) helper.assertTrue(Math.hypot(p.getX(), p.getZ()) < CacheTide.LIMIT - 2, "the tide runs out over the sand at " + p.toShortString());
+        helper.succeed();
+    }
+
+    /** The cellar of The Pump House: no quick way, and none to get stuck, whatever somebody pours. */
+    @GameTest(template = "empty")
+    public static void pumpTanksAreAPuzzle(GameTestHelper helper) {
+        int pours = PumpTanks.solve(PumpTanks.start()).size();
+        helper.assertTrue(pours == 7, "the tanks take " + pours + " pours");
+        Random random = new Random(5);
+        int[] holds = PumpTanks.start();
+        for (int i = 0; i < 500; i++) {
+            int from = random.nextInt(3);
+            holds = PumpTanks.poured(holds, from, (from + 1 + random.nextInt(2)) % 3);
+            List<int[]> way = PumpTanks.solve(holds);
+            helper.assertTrue(way.size() <= 9 && (PumpTanks.solved(holds) || !way.isEmpty()), "no short way on from " + Arrays.toString(holds));
+        }
         helper.succeed();
     }
 }

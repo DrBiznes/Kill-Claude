@@ -109,12 +109,14 @@ The three plans are stages. Players inside a drift that rises are lifted onto it
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The foot** | The works of a music box. Safe. A small globe with a key on a table, and its three ground plans are the room's own. In one the drift leads up to a crank, in another to the door, and the crank opens the door only for as long as it unwinds: shake, crank, shake, run |
-| 2 | **Front garden** | First fight, in the south half. The key is in reach all the time |
-| 3 | **The house** | Breather: warm, a fire, supplies. The furniture shakes too, and a shelf that comes down is the ladder to the attic |
-| 4 | **Whiteout** | The whole globe, two waves. Shooters sit on the drifts: shake them down |
-| 5 | **Roof of the house** | Gather here, supplies. You look down at the empty ice where the boss waits |
+| 1 | **The foot** | The works of a music box. Safe. A small globe with a key on a table, and three drums in three alcoves. The snow buries two of them, and a turn of the key moves it on to the next. A wound drum plays for as many lamps as burn over it: 2, 3 or 7. All three at once open the stair for good. **The most lamps first, the fewest last,** which is against the order the snow goes in, so one drum has to be passed over each time. Whoever winds each as it comes free loses the middle one. A party can split up and is much faster |
+| 2 | **Front garden** | First fight. The key is in reach all the time. It opens the house |
+| 3 | **The house** | Breather: warm, a fire, supplies. A shelf stands under the attic. Shake after somebody has been in, and it comes down as a stair |
+| 4 | **Whiteout** | That same shake brings the whole globe down on you, two waves, a shooter in the second. It opens the attic's door |
+| 5 | **The lookout** | Supplies in the attic, then a glass front over the pond. The party gathers here, The Skater comes out on the ice, the glass goes, and you jump down |
 | 6 | **Boss** | The pond in front of the house, 40 across |
+
+The hatch to the foot is shut during every fight. The foot is `MusicBox`, the rest `SnowGlobe`. A drum's lamp burns for 3.45 s: a robot alone needs 7.4 s from the middle drum to the last and has 10.4.
 
 **Boss: The Skater.** A music-box dancer on one skate, once the globe's own figure. Bolted on: a square gray block round its other foot, *"for stability"*. It is heavy, and while the block stands on the ground nothing hurts it.
 
@@ -342,7 +344,7 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? *Built, PR 107.*
 2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. *Built, PR 109 and 129.*
 3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with `FloeArena.THERMOSTAT` as its final boss. *Built, PR 152.*
-4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each. *The Rink is built. Thaw has its rooms now. The Snow Globe has its door, boss and wool, but not its rooms: §12a.*
+4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each. *The Rink is built. All three are built: §12a.*
 5. The ice breaks (§3). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 152.*
 6. The secrets. *Built.* The sled run's points, checked with `Rut`. The Ice Hotel with its boss.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
@@ -357,7 +359,7 @@ Claude has taken this world over from Gemini. One thread has the land, its secre
 
 **Next:** the sled run, in the playground first (§5). Then the finale, gone over with what james said about the other last fights (PLAYTESTS).
 
-**Next in the branches:** The Snow Globe has nothing before its boss: the music box's crank puzzle in the foot, the garden's fight where a shake changes the ground, the whiteout (§4a). The Rink pays 576 coins and The Snow Globe 0: once the globe has fights, The Rink goes down to about 250 (`[economy]` in the log of `runGameTestServer`). Thaw is rebuilt; a robot solves all its rooms (`-Pboss=branch/thaw`), no person has.
+**In the branches since then:** Thaw is rebuilt (§4d) and The Snow Globe has all six rooms (§4a). A robot solves both (`-Pboss=branch/thaw`, `-Pboss=branch/snow_globe`), no person has. The Rink's fights are half as big, because the globe has fights now and the layer paid 111% of its prices. `[economy]` in the log of `runGameTestServer` says what each pays.
 
 **What went wrong here before, for whoever builds:**
 

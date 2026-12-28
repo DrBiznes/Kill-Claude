@@ -23,7 +23,7 @@ public final class ColdStorageLayer {
             EnemyEntities.SKATER.id(),
             Blocks.WHITE_WOOL,
             0xF0F4F8,
-            "A giant glass snow globe on a wooden foot. Turning the brass key shakes the whole globe, tossing enemies into the air and shifting the snow drifts into three ground plans. Boss: The Skater, flipped upside down by shaking while it is mid-jump.");
+            "A giant glass snow globe on a wooden foot. The foot is a music box: snow buries two of its three drums, and all three have to play at once to open the stair. Turning the brass key shakes the whole globe, tossing enemies into the air and shifting the snow drifts into three ground plans. Boss: The Skater, flipped upside down by shaking while it is mid-jump.");
 
     public static final Wing RINK = new Wing(
             "rink",
