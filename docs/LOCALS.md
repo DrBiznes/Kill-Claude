@@ -2,7 +2,7 @@
 
 Asked for by james, 2026-12-28: people in every layer like those of Super Mario Odyssey and Donkey Kong Bananza. They stand about or do one simple thing over and over, with no schedule. The Keeper of that world designed them, and
 they worry, because **their Opus hasn't been acting right.** They also run one shop in each layer that lets you steer your build, "but it should still be roguelike randomness for the most part".
-That much is **Decided**. The rest is Claude's call. The Terraces and The Sandbox are built: a robot met everybody and bought from both shops, and no person has. Cold Storage and The Cache get theirs once both layers have settled.
+That much is **Decided**. The rest is Claude's call. All four worlds have theirs: a robot met everybody and bought from every shop, and no person has.
 
 ## 1. The four peoples
 
@@ -89,7 +89,7 @@ Four models, made by `art/scripts/townsfolk.py`: `cottager`, `ninepin`, `flurry`
 
 ## 6. For a new layer
 
-Everything about a layer's locals is in one class in the layer's own package, called when all else is built: `Cottagers` in The Terraces, `Ninepins` in The Sandbox.
+Everything about a layer's locals is in one class in the layer's own package, called when all else is built: `Cottagers` in The Terraces, `Ninepins` in The Sandbox, `Flurries` in Cold Storage, `Bottlings` in The Cache.
 
 | Call | |
 |---|---|

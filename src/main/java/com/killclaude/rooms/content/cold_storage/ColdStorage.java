@@ -45,6 +45,7 @@ public final class ColdStorage {
             plot("combat_shrine", Kind.SHRINE, 40, SHORE, 112, 11, Direction.WEST, 28, SHORE + 1, 112),
             plot("cocoa_hut", Kind.SHOP, -32, SHORE, 108, 5, Direction.EAST, -26, SHORE + 1, 108),
             plot("shop", Kind.SHOP, -56, LAKE, 40, 8, Direction.EAST, -47, LAKE + 1, 40),
+            plot("lost_and_warm", Kind.SHOP, -19, 63, 94, 6, Direction.SOUTH, -19, 64, 101),
             plot("wide_spot", Kind.BRANCH, 92, 62, -14, 30, Direction.WEST, 61, 63, -14),
             plot("tall_spot", Kind.BRANCH, -100, 66, -34, 24, Direction.EAST, -75, 67, -34),
             plot("door_west", Kind.BRANCH, -104, SHORE, 56, 10, Direction.EAST, -93, SHORE + 1, 56),
@@ -86,6 +87,7 @@ public final class ColdStorage {
             ColdDoors.build(site, s, List.of("door_west", "door_east"));
             ColdArena.build(site, s);
             ColdFinds.build(site, land);
+            Flurries.build(site, s);
         }
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);

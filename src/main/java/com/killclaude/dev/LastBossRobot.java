@@ -32,7 +32,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Fights The Thermostat and The Collector with the real client, in whatever arena their run has. Part of {@link RunSelfTest}. */
+/** Fights The Thermostat and The Collector with the real client, each in its own arena. Part of {@link RunSelfTest}. */
 final class LastBossRobot {
     private LastBossRobot() {}
 
@@ -50,7 +50,7 @@ final class LastBossRobot {
     static void fight(String id) {
         called = id.substring(id.lastIndexOf('/') + 1);
         act(() -> RunSelfTest.server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(RunSelfTest.server, List.of(me()), "sandbox", RunSelfTest.SEED, RunSelfTest.SET, id));
+        Component refused = on(() -> RunManager.start(RunSelfTest.server, List.of(me()), called.equals("thermostat") ? "cold_storage" : "cache", RunSelfTest.SEED, RunSelfTest.SET, id));
         if (refused != null) throw new IllegalStateException("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         run = RunManager.current();
@@ -186,6 +186,11 @@ final class LastBossRobot {
                 quick("r3_felt_for");
             }
             return;
+        }
+        CollectorArmEntity rises = on(() -> boss.arms().stream().filter(a -> a.phase() == Phase.RISING).findFirst().orElse(null));
+        if (rises != null && !SHOTS.contains("rises")) {
+            PlaygroundSelfTest.aimAt = () -> rises.position().add(0, 1, 0);
+            shot("rises", 2);
         }
         CollectorArmEntity busy = on(() -> boss.arms().stream().filter(a -> a.phase() == Phase.TELEGRAPH || a.phase() == Phase.ATTACK).findFirst().orElse(null));
         if (on(() -> me().position().subtract(middle).horizontalDistance() < 14 || me().position().subtract(middle).horizontalDistance() > 19)) place(middle.add(0, 0, -16));

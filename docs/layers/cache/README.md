@@ -58,6 +58,7 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 | **Lagoon** | A ring from 46 to 57 round the mound | §3. A causeway in the south is dry at every tide |
 | **Tide wheel** | (16, 74), 4 | A ship's wheel on a pump, in view of the causeway |
 | **Shop** | (66, 64), 8 | Under an upturned rowing boat |
+| **Finest Findings** | (−22, 86), 6 | The Bottlings' own shop, a huge corked bottle beside it ([LOCALS](../../LOCALS.md)). `Bottlings` says who stands where |
 | **Wide spot** | The hull hangs over x −118 to −59, z −52 to −14, lowest point 54 | 40 above, and the sand under it stays free. A gangway leads up from the south-east |
 | **Tall spot** | (98, −14), 22, floor 46 | 60 above, 14 below free. Shape the ceiling so |
 | **Door west, door east** | (−106, 52) and (110, 54), 10, floor 46 | In the cavern's wall |
