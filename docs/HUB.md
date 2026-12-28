@@ -52,6 +52,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `beacon` | **The beacon** | The pyramid that makes everybody a little faster. It stands high, so you see its beam from everywhere | | 70, 158, -66 | 9 |
 | `spare_yard` | **The Keepers' corner** | Every Keeper you free moves in here and sets up a corner of its world (STORY §6) | The Keepers | -20, 120, -24 | 8 |
 | `table_1` to `table_7` | **The worktables** | **The miniature worlds** (§4a), to both sides of the last climb to the gate | | see `PLOTS` | 2 |
+| `claude_site` | **Claude's building site** | He builds small things here, one after the other ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). The plan holds only bare ground, also for the finale's town | Claude, now and then | -13, 120, -11 | 4 |
 | `spare_east` | *Nothing yet* | Room for an idea we haven't had | | 116, 125, -44 | 9 |
 | `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
 | `ledge` | **The ledge** | The last tube station, high on the mountain. The paper plane starts here later | | -74, 176, -91 | 7 |
@@ -270,7 +271,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The hub has two dimensions of its own,** `killclaude:homestead_before` and `killclaude:homestead`, because their ground is an endless sea. `Home.claudeSaved` decides which version you get. It is set when a whole run is won, not by a single layer, and whoever stands in the first version then is moved to the other, with a title and a line.
 - Biomes: `windswept_hills` before, `forest` after. The gray of the first is in `client/RunSky`.
 - **The land** is the level `homestead` (`homestead_before`), a `Site` like any other, with its middle at (0, 0). `world/hub/LandWalk` puts it down, about 700 chunks: the version you get while the world's loading screen is up, and the other one in the background, a chunk every few ticks, so that a first win doesn't have to wait for it. Later starts only compare. It also gives the speed, and fetches back whoever got out too far.
-- **The life in it** is `world/hub/Hub`: Claude at the gate, the teachers, the dummies, and starting a run. Everybody else is a `people/Resident`.
+- **The life in it** is `world/hub/Hub`: the teachers, the dummies, and starting a run. Claude himself walks about (`world/hub/host`, [HUB_PEOPLE.md](HUB_PEOPLE.md) §7). Everybody else is a `people/Resident`.
 - **`rooms/content/hub/HubLayout.LAND`** says where that life takes place: the teachers, the dummies, the gate with its middle and size, the way back to the playground, the party's row. Who else lives there goes into the level's `labels`, by role.
 - **The party's row** is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.

@@ -51,6 +51,7 @@ public final class KillClaudeClient {
         FarLand.init(NeoForge.EVENT_BUS);
         com.killclaude.world.hub.client.HubClient.init(modBus);
         com.killclaude.world.hub.people.client.PeopleClient.init(modBus);
+        com.killclaude.world.hub.host.client.HostClient.init(modBus);
         com.killclaude.world.hub.bench.client.BenchClient.init(modBus);
         com.killclaude.world.hub.study.client.StudyClient.init();
         com.killclaude.world.hub.keepsakes.client.KeepsakesClient.init();
