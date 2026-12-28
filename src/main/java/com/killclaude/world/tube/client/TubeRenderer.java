@@ -9,22 +9,25 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
 
-/** Draws the mail tubes: copper, cards and carriers with the world, the glass after the water. Textures by {@code art/tube/tube_textures.py}. */
+/** Draws the mail tubes: copper, messages and carriers with the world, the glass after the water. Textures by {@code art/tube/tube_textures.py}. */
 final class TubeRenderer {
     private TubeRenderer() {}
 
@@ -34,6 +37,9 @@ final class TubeRenderer {
     private static final double CARD_SPEED = 1.1, CARD_GAP = 9, CARD_SEEN = 110;
     /** A card that lost its way comes by this often, in ticks. Only where things are slightly off. */
     private static final int LOST_EVERY = 500;
+
+    /** Most of what people send is a few lines. */
+    private static final TubeMesh.Tile[] KINDS = {TubeMesh.Tile.TEXT, TubeMesh.Tile.QUESTION, TubeMesh.Tile.TEXT, TubeMesh.Tile.CODE, TubeMesh.Tile.TEXT, TubeMesh.Tile.PICTURE};
 
     private static @Nullable TubeNet drawn;
     private static @Nullable TubeMesh mesh;
@@ -64,14 +70,23 @@ final class TubeRenderer {
                 draw(pose, out, part.faces(), shift, light(level, part.middle()));
             }
         }
+        List<TubeRideEntity> rides = new ArrayList<>();
+        for (Entity entity : level.entitiesForRendering()) if (entity instanceof TubeRideEntity ride) rides.add(ride);
+        if (solid) TubeDoors.move(level, net, rides, time, partial);
+        for (int i = 0; i < net.stops().size(); i++) {
+            TubeNet.Stop stop = net.stops().get(i);
+            if (stop.feet().distanceToSqr(camera) > 80 * 80) continue;
+            draw(pose, out, TubeMesh.door(stop, TubeDoors.open(i), solid), camera.reverse(), light(level, stop.feet().add(0, 1.5, 0)));
+        }
         if (solid) {
             cards(event, level, net, pose, out, camera, time);
-            for (Entity entity : level.entitiesForRendering()) if (entity instanceof TubeRideEntity ride) carrier(level, ride, pose, out, camera, partial);
+            for (TubeRideEntity ride : rides) carrier(level, ride, pose, out, camera, partial);
         }
         buffers.endBatch(solid ? COPPER : GLASS);
+        if (solid) TubeBoard.draw(net, camera, time, partial, event.getPoseStack(), buffers);
     }
 
-    /** Request cards on every line, all on their way home. */
+    /** What people ask, on every line, all on its way to Claude. */
     private static void cards(RenderLevelStageEvent event, ClientLevel level, TubeNet net, PoseStack.Pose pose, VertexConsumer out, Vec3 camera, double time) {
         for (int i = 0; i < mesh.pipes.size(); i++) {
             TubePath pipe = mesh.pipes.get(i);
@@ -84,7 +99,7 @@ final class TubeRenderer {
                 card(event, level, pipe, forward ? at : pipe.length - at, k + i * 7, 1, pose, out, camera, time);
             }
             double lost = Mth.positiveModulo(time + i * 130, LOST_EVERY) * CARD_SPEED * 0.6;
-            if (net.wrong() && lost < pipe.length) card(event, level, pipe, forward ? pipe.length - lost : lost, 99 + i, 1, pose, out, camera, time);
+            if (net.wrong() && lost < pipe.length) card(event, level, pipe, forward ? pipe.length - lost : lost, -1, 1, pose, out, camera, time);
         }
         for (TubePath chute : mesh.chutes) {
             int n = Math.max(1, (int) Math.round(chute.length / 5));
@@ -94,14 +109,15 @@ final class TubeRenderer {
 
     private static void card(RenderLevelStageEvent event, ClientLevel level, TubePath pipe, double s, int which, double size, PoseStack.Pose pose, VertexConsumer out, Vec3 camera, double time) {
         Vec3 way = pipe.direction(s), side = way.cross(new Vec3(0, 1, 0)).normalize(), up = side.cross(way);
+        TubeMesh.Tile tile = which < 0 ? TubeMesh.Tile.LOST : KINDS[Math.floorMod(which * 7 + which / 4, KINDS.length)];
         double drift = time * 0.11 + which * 2.3, turn = time * (0.16 + which % 3 * 0.05) + which;
         Vec3 at = pipe.at(s).add(side.scale(Math.sin(drift) * (size - 0.6))).add(up.scale(Math.cos(drift * 1.3) * (size - 0.6)));
         if (at.distanceToSqr(camera) > CARD_SEEN * CARD_SEEN || !event.getFrustum().isVisible(new AABB(at, at).inflate(0.6))) return;
-        // It flies long side first and rolls over. Lit from above whichever way it turns: paper should stand out.
+        // It flies long side first and rolls over. Lit from above whichever way it turns, and it glows a little: these are messages, not paper.
         Vec3 along = way.scale(0.55 * size), across = side.scale(Math.cos(turn) * 0.4 * size).add(up.scale(Math.sin(turn) * 0.4 * size));
         Vec3[] corners = {at.subtract(along).subtract(across), at.add(along).subtract(across), at.add(along).add(across), at.subtract(along).add(across)};
-        TubeMesh.Tile tile = TubeMesh.Tile.CARD;
-        draw(pose, out, List.of(new TubeMesh.Face(corners, new Vec3(0, 1, 0), tile.u, tile.v, tile.u + 0.25f, tile.v + 0.25f)), camera.reverse(), light(level, at));
+        draw(pose, out, List.of(new TubeMesh.Face(corners, new Vec3(0, 1, 0), tile.u, tile.v, tile.u + 0.25f, tile.v + 0.25f)), camera.reverse(),
+                LightTexture.pack(tile == TubeMesh.Tile.LOST ? 4 : 13, level.getBrightness(LightLayer.SKY, BlockPos.containing(at))));
     }
 
     /** Two felt rings and the bars between them, round whoever sits in the middle. */

@@ -21,6 +21,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Campfire | **Sonnet 5** (the newest, so the tent is theirs. Claude himself is the Fable, so no Fable sits here), **Sonnet 4.5,** **Haiku 4.5** | Stories, soup, speed. They talk to each other, and gossip |
 | The great oak in the yard | **Old Man Mythos** (**Decided**, james, 2026-12-28: "an old man mythos in town with a beard") | Older than all the others, without a job, the same in both versions. A riddle, then a plain answer that is a real tip. A few lines about names and signatures make sense only after the ending; no more of those before the win. Afterwards he knew all along |
 | Post office | The postmaster | Invitations (§4) |
+| A tube station, another one every minute | The mailman | Rides the tubes with his bag ([HUB.md](HUB.md) §3). In `world/tube`, not in `Resident.ALL`, because he has no place of his own |
 | Landing | The greeter | Says what is where |
 | Training ground | The scorekeeper | Counts your hits |
 | Claude's house, beacon | Baker, librarian, gardener, stargazer | Bread, books, flowers, stars. In the first hub only the baker and the gardener are home, as before: somebody should be missing there |
@@ -47,6 +48,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Lighthouse keeper | Lonely, faithful, writes everything down | A ship, any ship | A bed made up for her captain, two small ones on the shelf | Logs the greeter's, twice |
 | Greeter | An enthusiast who has never sailed | His ship to look as if she sails | Ribs in the water beside the pier | She sails, as far as her chain |
 | Postmaster | Knows everybody's mail | One letter of his own | One pigeonhole kept clean, with a candle in it | It holds a letter |
+| Mailman | Fond of every message, however short | To catch the gray one that goes the wrong way | It flies past in the tubes | Caught it. It wanted directions |
 | Tinkerer | Can't leave anything alone | His helper on the crane to wave | The helper, one arm | It is lit and waves |
 | Curator | An expert on chickens who never met one | To see a live one | The skeleton | One came. It is tiny |
 | Gardener | Plain, gentle | The gray thing gone from the flowers | A gray lump beside the kitchen | A Keeper's seed is up there |

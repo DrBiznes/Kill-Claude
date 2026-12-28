@@ -28,9 +28,9 @@ public final class TubePlot extends BasicStation {
     private static final int WIDTH = 40, HEIGHT = 32, DEPTH = 62, HILL = 8;
     /** In the plot's own coordinates: feet are at 0. */
     public static final TubeNet LOCAL = new TubeNet("playground", List.of(
-            new TubeNet.Stop("start", new Vec3(6.5, 0, 7.5), 11, Direction.NORTH),
-            new TubeNet.Stop("middle", new Vec3(32.5, 0, 28.5), 12, Direction.WEST),
-            new TubeNet.Stop("hill", new Vec3(8.5, HILL, 52.5), HILL + 11, Direction.NORTH)),
+            new TubeNet.Stop("start", new Vec3(6.5, 0, 7.5), 11, Direction.NORTH, true),
+            new TubeNet.Stop("middle", new Vec3(32.5, 0, 28.5), 12, Direction.WEST, true),
+            new TubeNet.Stop("hill", new Vec3(8.5, HILL, 52.5), HILL + 11, Direction.NORTH, true)),
             List.of(new TubeNet.Line(0, 1, List.of(new Vec3(22.5, 17, 7.5), new Vec3(34, 13, 14))),
                     new TubeNet.Line(1, 2, List.of(new Vec3(32.5, 16, 46), new Vec3(22, 24, 55)))), List.of(), 2, false);
 
@@ -54,7 +54,8 @@ public final class TubePlot extends BasicStation {
         return List.of(
                 StationButton.action("ride", "Ride to the end", "past one stop", player -> ride(player, 0, 2)),
                 StationButton.action("back", "Ride back", "from the hill", player -> ride(player, 2, 0)),
-                StationButton.action("station", "Do it yourself", "pick, step in", player -> stand(player, 0)));
+                StationButton.action("station", "Do it yourself", "click, step in", player -> stand(player, 0)),
+                StationButton.action("mailman", "Call the mailman", "by tube", this::call));
     }
 
     private void stand(ServerPlayer player, int stop) {
@@ -66,9 +67,21 @@ public final class TubePlot extends BasicStation {
         PlaygroundBuilder.put(player, at, net.stops().get(stop).faces().getOpposite().toYRot());
     }
 
+    /** You at one end of the line, and he comes out at the same station. */
+    private void call(ServerPlayer player) {
+        int to = Mailman.stop(player.serverLevel()) == 0 ? 1 : 0;
+        stand(player, to);
+        Mailman.sendTo(player.serverLevel(), to);
+    }
+
     private void ride(ServerPlayer player, int from, int to) {
         stand(player, from);
         if (net() != null) Tubes.send(player, net(), from, to);
+    }
+
+    @Override
+    public int version() {
+        return 2;
     }
 
     @Override
