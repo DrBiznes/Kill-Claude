@@ -40,6 +40,16 @@ It is built on [Perspective API](research/PERSPECTIVE_API.md). In code: `camera`
 
 In The Wreck ([Cache](layers/cache/README.md) §7a) a roll puts you into a copy of the ship that lies on another side. `ShipRoll` turns the view back by as much in the same moment, so the first picture is the one from before, and lets it go within 0.9 s: the ship seems to roll round you. The server starts it with `Films.roll`. Whoever has movement tilt at 0 gets a cut instead.
 
+## 3b. From the side
+
+Some places are a picture you walk about in: a strip three blocks deep in front of a wall, where in your own eyes you see nothing of the wall. There the camera stands off to one side and looks straight at it, level, like the stalls at a stage (**Claude's call**; the first is The Magic Lantern, [its page](layers/fine_print/MAGIC_LANTERN.md) §2a).
+
+- The server says where such places are: `Films.sideViews(player, zones)` with a `SideZone` each (the box you stand in, where the camera is, which way it looks, the angle). `SideView` on the client does the rest, and goes back to your own view when you step out.
+- Where the place is wider than the picture, the camera slides along with you and stops at the ends.
+- **The keys go by the picture:** left and right along it, forward into it, back towards the camera. **The mouse still turns and tilts you,** so you aim as always, and the crosshair sits on what your eyes look at, as over the shoulder.
+- It is above the view over the shoulder and below films. Looking through a scope leaves it.
+- Nothing may stand between the camera and the place. The Magic Lantern keeps its cards and its lamp behind the camera for that.
+
 ## 4. Films
 
 A film starts wherever the camera is and ends in the player's own view, so there is never a cut. Meanwhile the HUD is gone, bars close in, and the controls rest. Jump skips it.
@@ -49,11 +59,33 @@ A film starts wherever the camera is and ends in the player's own view, so there
 | `EntranceFilm`, 2.3 s | Going on from picking a class (LOBBY §1) | From in front of the party up over your shoulder and into your eyes, while you turn round to the hub |
 | `GateFilm`, 3.4 s | The gate takes the party (HUB §8a) | Steps out of you, shows you before the light, then flies into it as it closes over the screen. If something is in the way, or the gate is far off, it only rises and looks. Can't be skipped |
 | `ArrivalFilm`, 1.7 s | The light opens on the other side | From above and behind into your eyes. You can walk already. Left out under a low ceiling |
-| `BossFilm`, 2 s (3 s for The Tutorial) | A boss comes in for the first time | Over to its front, low, a slow move past it, and back |
+| `BossFilm`, about 4 s (6 s for The Tutorial) | A boss comes in for the first time | Three parts with cuts between them, different for every boss (§4a) |
 
-- **Nobody pays for a boss's film.** It lasts exactly as long as the boss takes to get up, when it does nothing and can't be hurt. Only players within 64 blocks who aren't watching get it.
+- **Nobody pays for a boss's film.** The boss does nothing and can't be hurt until it is up, and nothing at all hurts whoever was shown the film until then (`Films.shielded`). Only players within 64 blocks who aren't watching get it.
 - The last fight of the game keeps its own staging ([FINALE.md](FINALE.md)) and gets the shakes.
 - A new film is a class that extends `Film`, played with `CameraClient.play`. What the server starts goes through `Films` and `FilmPayload`.
+
+## 4a. A boss comes in
+
+**Asked for** (james, 2026-12-28): the intros were "very weak", and the camera can do more than they used. He watches them with friends and on every run, so they stay short and can be skipped. How each is shot is Claude's call.
+
+**Three parts, and a cut between them.** A film still begins in the player's eyes and ends there without a cut. The cuts are inside it.
+
+| Part | How long | What |
+|---|---|---|
+| The place | 1.3 s (1.8 s for a final boss) | The camera leaves the player and shows where it will be. **The boss isn't there yet** |
+| It gets up | as long as its `spawn` animation: 2 s, 3 s for The Tutorial | One to three shots of its own. The cut to the first is the moment it appears |
+| Its name | 0.9 s (1.2 s) | It stands, to the right of the middle. Its name comes down at the lower left with a small shake, with its line under it, and stays a moment after the film |
+
+- **Every boss has a storyboard of its own** in `Storyboards`: one line, made of the shots below. It is shot the way the boss is fought. The Stargazer from your knees and up along it, the Dockhand from above like a crane, the Egg Timer's picture turns over, the Grandfather's swings like a pendulum, Jack's is nothing but a box for a long while. A boss without a line gets a plain one, so a new boss has a film at once.
+- **The shots** use what the camera can do beyond standing somewhere: a crash zoom, a zoom against the camera's own move (the room closes in behind the boss), a crooked picture that comes straight, one that turns right over, a swing, a rush along the floor, a turn down from above.
+- **A shot is two `Key`s** and how the camera gets from one to the other. Places are given in the boss's own sizes, measured on its model and not its hit box, so one shot fits a small boss and a tall one. Round the boss the camera goes in an arc.
+- **Walls.** Every shot is checked from the boss to the camera. All of a film is mirrored if the other side is freer, and a shot that still doesn't fit is pulled in, but never into the boss.
+- **Jump really skips.** The boss waits out of sight, and afterwards with its name, only for as long as somebody still watches (`BossEntity.film`, `FilmSeenPayload`). A party that all skip, or that has boss intros off, has it up after its two seconds, as before.
+- **The name** was one of Minecraft's titles before the boss was there. Now it belongs to the film (`BossCard`). Whoever skips before it, has intros off, is too far off or only watches gets the title as before.
+- **A pose for the name.** In the last part the boss holds the wind-up of the attack it is known for (`Intro.pose`: its first attack, or the one named there). A boss that gets an animation made for this moment only needs its name in that list.
+- **The name has a sound** (`NameSound`, [SOUND.md](SOUND.md) §4): a heavy blow and metal that rings on. Nobody has heard it yet.
+- **Checked in the real rooms** with `KC_SELFTEST_ONLY=intro_arenas`: a robot starts a run at every boss and walks in, or rings the bell. Five it can't start that way yet: the Drop Tower, The Snow Globe, The Ice Hotel, The Pump House and The Collector. Their films were only seen on the playground.
 
 ## 5. Options
 
@@ -61,5 +93,5 @@ A film starts wherever the camera is and ends in the player's own view, so there
 
 ## 6. Trying it
 
-The playground's **CAMERA** board (Moves) has every shake and film on a button. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, walks, stands
+The playground's **CAMERA** board (Moves) has every shake and film on a button, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arenas` plays each where the boss really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, walks, stands
 at a wall, plays and skips the films, and lets a boss come in. `KC_SELFTEST_ONLY=camera_use` plays with V on: guns and a wand that must hit, a scope, the chairlift, a Guardian. `camera_bodies` puts it beside a physics object. The entrance and the gate as they really are: `runHubSelfTest`.

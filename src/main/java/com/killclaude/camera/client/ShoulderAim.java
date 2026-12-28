@@ -30,7 +30,7 @@ final class ShoulderAim {
 
     /** Runs last, so that nobody can cancel the layer after we have moved it. */
     static void onLayerPre(RenderGuiLayerEvent.Pre event) {
-        if (!event.getName().equals(VanillaGuiLayers.CROSSHAIR) || !CameraClient.shoulder()) return;
+        if (!event.getName().equals(VanillaGuiLayers.CROSSHAIR) || !CameraClient.shoulder() && !CameraClient.side()) return;
         restore(event);
         Minecraft mc = Minecraft.getInstance();
         float[] at = ScreenPoint.of(event.getGuiGraphics(), target(mc.player, event.getPartialTick().getGameTimeDeltaPartialTick(true)));

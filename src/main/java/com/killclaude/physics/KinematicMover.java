@@ -164,6 +164,7 @@ public final class KinematicMover {
     public static boolean start(ServerLevel level, UUID body, Path path) {
         Vec3 home = path.own() == null ? SableBridge.position(level, body) : SableBridge.toWorld(level, path.own());
         if (home == null || !SableBridge.exists(level, body)) return false;
+        SableBridge.slim(level, body);
         PLATFORMS.computeIfAbsent(level.dimension(), key -> new LinkedHashMap<>()).put(body, new Platform(home, path));
         return true;
     }

@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.ProjectileColor;
+import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import java.util.List;
@@ -13,6 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -25,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  * barrels toward its hose. Knocking a barrel into the hose clogs it and opens its drain box for 6 s.
  * In round 3 it spits the first barrel back out, requiring a second.
  */
-public class SiphonEntity extends BossEntity {
+public class SiphonEntity extends BossEntity implements KitTargeting.WeakSpot {
     public static final double HP_PER_ROUND = 140;
 
     private static final int STUN_TICKS = 120; // 6 s
@@ -92,6 +94,17 @@ public class SiphonEntity extends BossEntity {
                 sl.sendParticles(ParticleTypes.SPLASH, getX(), getY(0.5), getZ(), 20, 1.2, 0.6, 1.2, 0.2);
             }
         }
+    }
+
+    /** The mouth of its hose, stretched out in front of it while it inhales. */
+    @Override
+    public @Nullable Vec3 weakSpot(LivingEntity attacker) {
+        return getEnemyState() == EnemyState.ATTACK && current == Attack.INHALE ? position().add(dirOfYaw(getYRot()).scale(2.8)).add(0, 1.9, 0) : null;
+    }
+
+    @Override
+    public double weakSpotRadius() {
+        return 1;
     }
 
     @Override

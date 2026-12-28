@@ -4,6 +4,7 @@ import com.killclaude.enemy.boss.BossEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -21,6 +22,12 @@ public class BossRenderer<T extends BossEntity> extends KcEnemyRenderer<T> {
     /** For a model whose bones move with the fight. */
     protected BossRenderer(EntityRendererProvider.Context context, GeoModel<T> model, float shadowRadius) {
         super(context, model, shadowRadius);
+    }
+
+    /** Nothing of it, its shadow neither, while its film still shows the place without it. */
+    @Override
+    public boolean shouldRender(T entity, Frustum frustum, double x, double y, double z) {
+        return !entity.waits() && super.shouldRender(entity, frustum, x, y, z);
     }
 
     @Override

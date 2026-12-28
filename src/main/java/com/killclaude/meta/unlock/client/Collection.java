@@ -154,7 +154,9 @@ final class Collection {
         if (have) for (Component words : words(shown)) lines.addAll(h.split(words, wide - 0.2, line));
         else if (goal != null) lines.addAll(h.split(goal.hint(), wide - 0.2, line));
         boolean counts = !have && goal != null && goal.times() > 1;
-        double high = 0.44 + lines.size() * (line + 0.035) + (counts ? 0.24 : 0);
+        // What it was earned by, or is to be: the same name as in the list of achievements.
+        boolean named = goal != null;
+        double high = 0.44 + lines.size() * (line + 0.035) + (counts ? 0.24 : 0) + (named ? 0.15 : 0);
         Vec3 out = Vec3.atLowerCornerOf(spot.wall().faces.getNormal());
         double floor = HubLayout.LAND.world(HubStorage.MIDDLE).y;
         double base = spot.at().y - floor > 2 ? -0.55 - high : 0.55;
@@ -172,6 +174,10 @@ final class Collection {
         y -= 0.17;
         if (have) h.text(Component.translatable("killclaude.tier." + shown.tier().name().toLowerCase(Locale.ROOT)), 0, y, 0.01, 0.1, Ui.OAT_DARK);
         y -= have ? 0.15 : 0.06;
+        if (named) {
+            h.text(Unlocks.title(shown.id()), 0, y - (have ? 0.02 : 0.08), 0.01, 0.1, Ui.CLAY_LIGHT);
+            y -= 0.15;
+        }
         for (var words : lines) {
             h.line(words, y, 0.01, line, Ui.IVORY);
             y -= line + 0.035;

@@ -11,6 +11,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.viewNow;
 import static com.killclaude.dev.PlaygroundSelfTest.walk;
 
 import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
 import com.killclaude.camera.Films;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
@@ -24,7 +25,15 @@ import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
 import com.killclaude.playground.lab.TargetRange;
 import com.killclaude.playground.Yards;
+import com.killclaude.layout.FinalBoss;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
+import com.killclaude.layout.Wings;
 import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.rooms.level.Site;
+import java.util.ArrayList;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
@@ -99,6 +108,98 @@ final class CameraScript {
             closeUp = false;
             RunManager.leave();
         });
+    }
+
+    /** Every boss's film from the board BOSS INTROS, or with {@code KC_INTRO} only that boss's. The last one is skipped, and its boss must not wait. */
+    static void intros(Map<String, PlacedButton> buttons) {
+        String only = System.getenv("KC_INTRO");
+        List<String> keys = buttons.keySet().stream().filter(key -> key.startsWith("intros/") && (only == null || key.equals("intros/" + only))).sorted().toList();
+        stand(0.5, -20.5, 0);
+        then(60, player -> closeUp = true);
+        for (String key : keys) {
+            press(buttons, key, 16);
+            then(1, player -> KillClaude.LOGGER.info("[selftest] film {} at {}", key, System.currentTimeMillis()));
+            sees("film", key);
+            then(4, player -> check(key + ": nothing hurts whoever watches", Films.shielded(player), "shielded"));
+            then(150, player -> {});
+            sees("first_person", key + " is over");
+        }
+        if (keys.isEmpty()) return;
+        press(buttons, keys.getLast(), 16);
+        key("J");
+        sees("first_person", "jump skips a boss");
+        then(30, player -> check("a boss nobody watches gets up at once",
+                player.serverLevel().getEntitiesOfClass(BossEntity.class, player.getBoundingBox().inflate(60)).stream().noneMatch(BossEntity::waits), "waits"));
+        then(60, player -> closeUp = false);
+    }
+
+    /**
+     * Every boss comes in where it really does: a run that starts at it, and the player walks into its room, or rings the bell
+     * for a layer's last one. With {@code KC_INTRO} only that branch's, or that last boss's.
+     */
+    static void introArenas(Map<String, PlacedButton> buttons) {
+        String only = System.getenv("KC_INTRO");
+        List<String> runs = new ArrayList<>();
+        for (Wings.Wing wing : Wings.all()) if (wing.boss() != null) runs.add("boss " + wing.id());
+        for (Layer layer : Layers.ALL) for (FinalBoss boss : layer.finals()) runs.add("final " + boss.id());
+        stand(0.5, -20.5, 0);
+        then(60, player -> closeUp = true);
+        for (String command : runs) {
+            String id = command.substring(command.indexOf(' ') + 1);
+            if (only != null && !only.equals(id)) continue;
+            boolean last = command.startsWith("final");
+            then(20, player -> player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "killclaude run " + command));
+            int[] at = new int[3];
+            for (int i = 0; i < 150; i++) then(4, player -> {
+                Run run = RunManager.current();
+                if (at[0] == 2 || run == null || player.level().dimension() != KcIds.RUN) return;
+                at[1]++;
+                if (at[0] == 0 && at[1] >= 45) {
+                    if (last) {
+                        run.ringBell(player);
+                        if (at[1] < 52) return;
+                        run.ringBell(player);
+                    } else walkIn(run, player, id);
+                    at[0] = 1;
+                }
+                if (at[0] != 1) return;
+                // A room that only begins once something else has happened: begin it.
+                if (at[2] == 0 && at[1] == 75 && !last) run.sites().stream().filter(s -> !s.site.bosses.isEmpty()).forEach(s -> s.site.bosses.keySet().forEach(s::start));
+                if (at[2] == 0 && viewNow.equals("film")) {
+                    at[2] = at[1];
+                    KillClaude.LOGGER.info("[selftest] film arena/{} at {}", id, System.currentTimeMillis());
+                }
+                if (at[2] > 0 && at[1] > at[2] + 40 || at[1] > 130) {
+                    check(id + ": its boss is shown in its room", at[2] > 0, viewNow);
+                    at[0] = 2;
+                    RunManager.leave();
+                }
+            });
+        }
+        then(40, player -> closeUp = false);
+    }
+
+    /** Into the room of the branch's boss from the side the player is on, onto its floor. */
+    private static void walkIn(Run run, ServerPlayer player, String wing) {
+        LiveSite live = run.sites().stream().filter(s -> !s.site.bosses.isEmpty()).min(Comparator.comparingInt(s -> s.site.id.equals(wing) ? 0 : 1)).orElse(null);
+        if (live == null) return;
+        for (Site.Fight fight : live.site.fights) {
+            Site.Boss boss = live.site.bosses.get(fight.id());
+            if (boss == null) continue;
+            AABB room = live.site.world(fight.trigger());
+            Vec3 from = player.position(), to = live.site.world(boss.at());
+            double x = Mth.clamp(from.x, Math.min(room.minX + 2, room.getCenter().x), Math.max(room.maxX - 2, room.getCenter().x));
+            double z = Mth.clamp(from.z, Math.min(room.minZ + 2, room.getCenter().z), Math.max(room.maxZ - 2, room.getCenter().z));
+            double y = room.minY + 0.2;
+            for (double high = Math.min(room.maxY - 2, to.y + 6); high > room.minY - 3; high--) {
+                BlockPos feet = BlockPos.containing(x, high, z);
+                if (!player.level().getBlockState(feet).isAir() || player.level().getBlockState(feet.below()).isAir()) continue;
+                y = feet.getY();
+                break;
+            }
+            run.teleport(player, new Vec3(x, y, z), (float) Math.toDegrees(Math.atan2(-(to.x - x), to.z - z)));
+            return;
+        }
     }
 
     /** Playing with the view over the shoulder on: a gun and a wand that hit what the crosshair is on, a scope, the chairlift, a Guardian. */

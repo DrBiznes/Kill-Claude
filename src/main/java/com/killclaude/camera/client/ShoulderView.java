@@ -22,7 +22,7 @@ final class ShoulderView implements PerspectiveBehavior {
 
     private static final double SIDE = 0.75, UP = 0.15, BACK = 2.6;
     /** Kept free around the camera, or the corner of a wall fills the screen. */
-    private static final double ROOM = 0.12;
+    static final double ROOM = 0.12;
     /** If the game's own camera is farther from the player than this, something else has it. */
     private static final double LOST = 8;
 

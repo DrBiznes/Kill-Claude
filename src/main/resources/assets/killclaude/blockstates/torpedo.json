@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "killclaude:block/torpedo_0"
+    },
+    "part=1": {
+      "model": "killclaude:block/torpedo_1"
+    },
+    "part=2": {
+      "model": "killclaude:block/torpedo_2"
+    },
+    "part=3": {
+      "model": "killclaude:block/torpedo_3"
+    },
+    "part=4": {
+      "model": "killclaude:block/torpedo_4"
+    },
+    "part=5": {
+      "model": "killclaude:block/torpedo_5"
+    }
+  }
+}

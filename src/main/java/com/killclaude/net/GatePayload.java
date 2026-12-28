@@ -15,15 +15,16 @@ import org.jetbrains.annotations.Nullable;
  * @param open        the start screen is open on this player's side, or should open now
  * @param members     who goes, the one who starts it first
  * @param temperature id of the {@code Temperature} the next run starts with
+ * @param modifiers   ids of the {@code RunModifier}s the next run starts with
  * @param left        the run that was left, or null
  * @param goesOn      the run being built is that one
  * @param built       how much of it stands, in percent
  */
-public record GatePayload(Phase phase, boolean open, List<Member> members, String temperature, @Nullable Left left, boolean goesOn, int built) implements CustomPacketPayload {
+public record GatePayload(Phase phase, boolean open, List<Member> members, String temperature, List<String> modifiers, @Nullable Left left, boolean goesOn, int built) implements CustomPacketPayload {
     /** Quiet: nobody has called a run. Called: it is being built and friends get ready. Leaving: the gate takes everyone. */
     public enum Phase { QUIET, CALLED, LEAVING }
 
-    public static final GatePayload NONE = new GatePayload(Phase.QUIET, false, List.of(), "", null, false, 0);
+    public static final GatePayload NONE = new GatePayload(Phase.QUIET, false, List.of(), "", List.of(), null, false, 0);
 
     /** @param set id of a {@code StartingSet} */
     public record Member(UUID id, String name, String set, boolean host, boolean ready) {
@@ -51,6 +52,7 @@ public record GatePayload(Phase phase, boolean open, List<Member> members, Strin
         buf.writeBoolean(open);
         buf.writeCollection(members, (out, member) -> member.write(out));
         buf.writeUtf(temperature);
+        buf.writeCollection(modifiers, (out, id) -> out.writeUtf(id, 32));
         buf.writeBoolean(left != null);
         if (left != null) buf.writeUtf(left.world).writeVarInt(left.wools).writeVarInt(left.minutes);
         buf.writeBoolean(goesOn);
@@ -58,7 +60,7 @@ public record GatePayload(Phase phase, boolean open, List<Member> members, Strin
     }
 
     private static GatePayload read(FriendlyByteBuf buf) {
-        return new GatePayload(buf.readEnum(Phase.class), buf.readBoolean(), buf.readList(Member::new), buf.readUtf(),
+        return new GatePayload(buf.readEnum(Phase.class), buf.readBoolean(), buf.readList(Member::new), buf.readUtf(), buf.readList(in -> in.readUtf(32)),
                 buf.readBoolean() ? new Left(buf.readUtf(), buf.readVarInt(), buf.readVarInt()) : null, buf.readBoolean(), buf.readVarInt());
     }
 

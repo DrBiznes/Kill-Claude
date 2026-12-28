@@ -4,6 +4,7 @@ import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
+import com.killclaude.run.RunModifier;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
@@ -30,6 +31,7 @@ public final class RunStation extends BasicStation {
                 StationButton.command("again", "Again", "same seed", "killclaude run again"),
                 StationButton.command("wool", "Wool show", "take 1, place 3", "killclaude run trial wool terraces"),
                 StationButton.toggle("temperature", "Temperature", RunStation::temperature, RunStation::turn),
+                StationButton.toggle("greed", "Greed", RunStation::greed, RunStation::switchGreed),
                 StationButton.command("loot", "Loot run", "400 Tokens", "killclaude run trial loot terraces"),
                 StationButton.command("finale", "Finale run", "ring the bell", "killclaude run trial finale terraces"));
     }
@@ -40,6 +42,18 @@ public final class RunStation extends BasicStation {
         StartingSet next = all[(Loadouts.get(player).ordinal() + 1) % all.length];
         Loadouts.choose(player, next);
         player.sendSystemMessage(Component.translatable("killclaude.run.set", next.displayName()));
+    }
+
+    private static String greed() {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        return server != null && RunModifier.next(server).contains(RunModifier.GREED) ? "ON" : "OFF";
+    }
+
+    /** The Greed modifier (docs/MODIFIERS.md). It counts from the next run. */
+    private static void switchGreed(ServerPlayer player) {
+        boolean on = RunModifier.toggle(player.server, RunModifier.GREED);
+        player.sendSystemMessage(Component.translatable(on ? "killclaude.run_modifier.is_on" : "killclaude.run_modifier.is_off", RunModifier.GREED.displayName()));
+        if (on) player.sendSystemMessage(RunModifier.GREED.describe());
     }
 
     private static String temperature() {

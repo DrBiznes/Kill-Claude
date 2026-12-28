@@ -14,6 +14,6 @@ public class CollectorRenderer extends BossRenderer<CollectorEntity> {
     /** It pulls also when it is behind one's back. */
     @Override
     public boolean shouldRender(CollectorEntity boss, Frustum frustum, double x, double y, double z) {
-        return boss.distanceToSqr(x, y, z) < 48 * 48 || super.shouldRender(boss, frustum, x, y, z);
+        return !boss.waits() && (boss.distanceToSqr(x, y, z) < 48 * 48 || super.shouldRender(boss, frustum, x, y, z));
     }
 }

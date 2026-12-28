@@ -17,6 +17,7 @@ public final class PlaygroundModule {
         gameBus.addListener(PlaygroundBuilder::onServerTick);
         PlayerSwitches.register(gameBus);
         EnemyLab.register(gameBus);
+        com.killclaude.playground.lab.IntroLab.register(gameBus);
         TargetRange.register(gameBus);
         WeatherSwitch.register(gameBus);
         com.killclaude.playground.stations.HudStation.init();

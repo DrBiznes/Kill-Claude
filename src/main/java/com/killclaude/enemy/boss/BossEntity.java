@@ -1,8 +1,13 @@
 package com.killclaude.enemy.boss;
 
+import com.killclaude.camera.Intro;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.sound.KcSounds;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -37,6 +42,10 @@ public abstract class BossEntity extends KcEnemyEntity {
     private static final int FREED_TICKS = 60;
 
     private static final EntityDataAccessor<Integer> DATA_LOST = SynchedEntityData.defineId(BossEntity.class, EntityDataSerializers.INT);
+    /** Not there yet: its film is still showing where it will be (docs/CAMERA.md §4a). */
+    private static final EntityDataAccessor<Boolean> DATA_WAITS = SynchedEntityData.defineId(BossEntity.class, EntityDataSerializers.BOOLEAN);
+    /** It is up, and strikes a pose for its name. */
+    private static final EntityDataAccessor<Boolean> DATA_POSES = SynchedEntityData.defineId(BossEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final RawAnimation ANIM_STRAIN = RawAnimation.begin().thenLoop("strain");
     private static final RawAnimation ANIM_YANKED = RawAnimation.begin().thenLoop("yanked");
@@ -47,6 +56,11 @@ public abstract class BossEntity extends KcEnemyEntity {
     private int round = 1;
     private int clinkAt;
     private int sinceOpened;
+    /** Who is still watching its film, and how long it waits for them before it gets up and after. */
+    private final Set<UUID> watchers = new HashSet<>();
+    private int lead, hold;
+    private boolean shown;
+    private @Nullable RawAnimation pose;
     /** Where it goes and stays once it is free. */
     protected @Nullable Vec3 perch;
 
@@ -296,6 +310,8 @@ public abstract class BossEntity extends KcEnemyEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_LOST, 0);
+        builder.define(DATA_WAITS, false);
+        builder.define(DATA_POSES, false);
     }
 
     @Override
@@ -313,14 +329,74 @@ public abstract class BossEntity extends KcEnemyEntity {
         if (tag.getBoolean("KcFreed")) setEnemyState(EnemyState.FREED);
     }
 
-    @Override
-    protected int spawnDuration() {
+    /** How long its {@code spawn} animation is. */
+    public int getUpTicks() {
         return 40;
     }
 
-    /** How long it takes to get up when it comes in. */
-    public final int entranceTicks() {
-        return spawnDuration();
+    /**
+     * It comes in with a film: it isn't there for {@code lead} ticks, gets up, and stands for {@code hold} more.
+     * All of that only for as long as somebody watches, so a party that skips it waits for nothing.
+     */
+    public void film(int lead, int hold, Collection<UUID> watchers) {
+        this.watchers.clear();
+        this.watchers.addAll(watchers);
+        this.lead = lead;
+        this.hold = hold;
+        this.entityData.set(DATA_WAITS, !this.watchers.isEmpty() && lead > 0);
+    }
+
+    /** This player has seen enough of its film. */
+    public void seen(UUID player) {
+        this.watchers.remove(player);
+    }
+
+    /** For the playground: it comes in and then only stands there. */
+    public void onShow() {
+        this.shown = true;
+    }
+
+    /** Whether its film still shows the place without it. On both sides. */
+    public boolean waits() {
+        return this.entityData.get(DATA_WAITS);
+    }
+
+    /** Whether it is still coming in, when it does nothing and nothing can hurt whoever watches. */
+    public boolean entering() {
+        return isAlive() && getEnemyState() == EnemyState.SPAWNING;
+    }
+
+    private RawAnimation pose() {
+        if (this.pose == null) this.pose = RawAnimation.begin().thenPlayAndHold(Intro.pose(this));
+        return this.pose;
+    }
+
+    private boolean watched() {
+        this.watchers.removeIf(id -> !(level().getPlayerByUUID(id) instanceof Player player) || !player.isAlive());
+        return !this.watchers.isEmpty();
+    }
+
+    @Override
+    protected final boolean holdsSpawn() {
+        if (waits()) {
+            if (this.lead-- > 0 && watched()) return true;
+            this.entityData.set(DATA_WAITS, false);
+        }
+        this.entityData.set(DATA_POSES, this.hold > 0 && this.stateTicks >= getUpTicks() - 1);
+        return this.shown && this.stateTicks >= getUpTicks();
+    }
+
+    /**
+     * The animation it holds while its name is up: the wind-up of the attack it is known for, unless {@link Intro} names another.
+     * A boss that gets an animation made for this only needs its name there.
+     */
+    public String entrancePose() {
+        return "telegraph_" + attackNames().getFirst();
+    }
+
+    @Override
+    protected final int spawnDuration() {
+        return getUpTicks() + (watched() ? this.hold : 0);
     }
 
     @Override
@@ -331,6 +407,7 @@ public abstract class BossEntity extends KcEnemyEntity {
             case STUNNED -> ANIM_STUNNED;
             case BREAKING -> ANIM_BREAK;
             case FREED -> ANIM_FREED;
+            case SPAWNING -> waits() ? null : this.entityData.get(DATA_POSES) ? pose() : super.stateAnimation(state);
             default -> super.stateAnimation(state);
         };
     }

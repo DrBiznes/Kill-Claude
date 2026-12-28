@@ -98,6 +98,8 @@ public final class PlaygroundSelfTest {
 
     /** What KC_SELFTEST_ONLY can name: one part of the playground, looked at in about a minute. A new feature adds a line and a class of its own. */
     private static final Map<String, Consumer<Map<String, PlacedButton>>> SCRIPTS = new TreeMap<>(Map.ofEntries(
+            // Frame time with three other players and twelve enemies on screen.
+            Map.entry("crowd", CrowdScript::crowd),
             // Every place on the map, the weapon range and the enemy lab. For new ground.
             Map.entry("boards", buttons -> {
                 boards();
@@ -112,6 +114,8 @@ public final class PlaygroundSelfTest {
             Map.entry("machines", EndingScript::machines),
             // All seven chests, opened, emptied and refused with the real use key, close-up shots.
             Map.entry("chests", ChestScript::chests),
+            // The same row with the Greed modifier: chests a friend took, and one of our own.
+            Map.entry("greed", ChestScript::greed),
             // The gong, the mountain and the weapon shrine, each at work, close-up shots.
             Map.entry("shrines", ShrineScript::shrines),
             // What an item in a chest says for itself, above the hotbar and, sneaking, on its card.
@@ -153,8 +157,14 @@ public final class PlaygroundSelfTest {
             Map.entry("old_town_board", OldTownScript::oldTown),
             // Our camera: V and F5, the view over the shoulder in the open, moving and at a wall, the shakes, every film and skipping one, a boss coming in.
             Map.entry("camera", CameraScript::camera),
+            // Every boss's film on the board BOSS INTROS, and skipping one.
+            Map.entry("intros", CameraScript::intros),
+            // Every boss's film where the boss really comes in.
+            Map.entry("intro_arenas", CameraScript::introArenas),
             // The player's body from over the shoulder: steps to every side, the Blade's hits, every button of the board, a ride through a tube.
             Map.entry("motion", MotionScript::motion),
+            // The same body for a clip: walking, jumping and stairs, a lever and a door, a gun, the Blade while walking, from behind and from the front.
+            Map.entry("motion_film", MotionScript::film),
             // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.
             Map.entry("camera_use", CameraScript::use),
             // Its crosshair and its camera beside a physics object.
@@ -232,6 +242,8 @@ public final class PlaygroundSelfTest {
             Map.entry("yacht_tow", YachtScript::tow),
             // Its winch and bell with a gun in hand.
             Map.entry("yacht_armed", YachtScript::armed),
+            // The torpedo tubes: there, back, and letting go on the way.
+            Map.entry("torpedo", TorpedoScript::torpedo),
             // The five golden things of Finders Keepers, near, from 15 blocks, and in a thief's claws.
             Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
@@ -259,6 +271,8 @@ public final class PlaygroundSelfTest {
             Map.entry("last_blow", b -> LastFightRobot.play(b, "blow")),
             // The Long Way Home, every stretch from its own button, with real keys.
             Map.entry("road", RoadScript::road),
+            // Everything the main areas want clicked, with a sword and with a grenade in hand.
+            Map.entry("run_armed", ArmedScript::clicks),
             // The Play a run console, the class button and the way out.
             Map.entry("run", RunScripts::runs)));
 
@@ -454,18 +468,22 @@ public final class PlaygroundSelfTest {
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
-    /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump, u for a right click and f for a left one, held. Pressed once: 1, k (the use key), v (our view), 5 (F5) and J (jump). */
+    /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump, u for a right click and f for a left one, held, r for a right click as the mouse gives it. Pressed once: 1, k (the use key), v (our view), 5 (F5) and J (jump). */
     public static volatile String walk = "";
     /** What the client looks through: "shoulder", "film" or Minecraft's camera type. */
     public static volatile String viewNow = "";
     /** Blocks from the player's eyes to what the crosshair of the view over the shoulder sits on, and to the camera. */
     public static volatile double aimNow, cameraNow;
+    /** The block the client's crosshair is on, or null. */
+    public static volatile BlockPos crosshair;
     /** The walk-backwards key. */
     public static volatile boolean holdBack;
     /** The run self-test walks and jumps with these. */
     public static volatile boolean holdForward, holdJump, holdSneak;
     /** Screenshots five times a second instead of one. */
     public static volatile boolean closeUp;
+    /** A picture every second tick, for a clip. */
+    public static volatile boolean filming;
 
     /** Where the self-test client keeps its crosshair while this is set, in the world. */
     public static volatile java.util.function.Supplier<Vec3> aimAt;

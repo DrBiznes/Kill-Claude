@@ -64,7 +64,8 @@ buy as often as they like.
 It won't sell you a Patch you can't use.
 
 **A helping costs what a small chest does, so you choose between them** (james, 2026-12-28: "food shops should cost more i dont really have to think about the tradeoff after doing one branch"). The prices are Claude's call.
-Bread cost 3 before: in james's own runs one branch paid about 200, and 16 Tokens bought bread for the rest of the run. A branch uses up about one helping. **A new layer** calls `rooms/style/Canteen.build` with
+Bread cost 3 before: in james's own runs one branch paid about 200, and 16 Tokens bought bread for the rest of the run. A branch uses up one to three helpings, 15 to 45 of its 200: on Meltdown, james ate 11 Bread in Moving Parts, ran out during the boss and died with about 500 Tokens unspent. "thats a fine way to die i didnt manage my food good".
+So the price doesn't starve anybody, going in with too little does. **A new layer** calls `rooms/style/Canteen.build` with
 its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 
 ## Shrines
@@ -73,7 +74,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 |---|---|
 | **Shrine of Combat** | Three waves (threat 14) around it. Clearing them pays everyone 20 Tokens, about 60 with what the enemies drop. Once per layer |
 | **Challenge of the Mountain** | The final fight gets harder and gives a second set of its reward. Once per layer, and only before that fight |
-| **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15 Tokens, and 10 more each time on the same layer (COMBAT §2.2a) |
+| **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15 Tokens, and 10 more each time on the same layer (COMBAT §2.2a); 20 more in a party that plays with Greed ([MODIFIERS.md](MODIFIERS.md) §3) |
 | **Trade-in machine** | A copy of the passive it shows for one of yours of the same tier, no Tokens (COMBAT §2.2b). Only in the playground so far |
 
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
@@ -106,7 +107,7 @@ The numbers below are Claude's call.
 
 - **A fight's coins are fixed before it starts** and dealt out by health (`Battle.share`), at least one each. More enemies, from a party or the difficulty, share the same coins, and a coin pays everyone. A payday and a rival pay on top.
   In a party of four on layer 1 there can be more enemies than coins; then a branch pays up to 11% more.
-- **An enemy nobody planned,** such as one that a boss calls, pays its health / 4.
+- **An enemy nobody planned,** such as one that a boss calls, pays 1 (`STRAY_PAY`). By health, the bosses paid for being slow: in james's last run Moving Parts paid 330 before its wool, over 140 of it during the boss fight.
 - **Luck** never touches prices or pay, only what is in a chest and how many there are ([TIERS.md](TIERS.md)).
 - **Tokens you carry into the next layer** buy a third less there: 60 left over are worth 40. That is a push to spend. It never costs you the big thing, because on every layer one branch pays for anything that is sold,
   the golden chest too (`EconomyGameTests.oneBranchBuysAnything`).

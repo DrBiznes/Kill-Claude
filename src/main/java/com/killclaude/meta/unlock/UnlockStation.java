@@ -1,6 +1,7 @@
 package com.killclaude.meta.unlock;
 
 import com.killclaude.meta.Profiles;
+import com.killclaude.net.KcNetwork;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
@@ -22,6 +23,7 @@ public final class UnlockStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.action("hall", "Storage hall", "look at them", StorageHall::visit),
+                StationButton.action("list", "Achievements", "the list", player -> KcNetwork.sendToPlayer(player, new ShowAchievementsPayload())),
                 // By doing what it asks for, as in a run.
                 StationButton.action("next", "Unlock one", "the next one", player -> locked(player).ifPresent(e -> Unlocked.count(player.getUUID(), e.getValue().deed(), e.getValue().times(), false))),
                 StationButton.action("all", "Unlock all", "", player -> Profiles.change(player, Unlocked.PART, old -> old.and(Unlocks.all().keySet()))),

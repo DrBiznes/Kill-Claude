@@ -91,6 +91,9 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 |---|---|---|
 | Cold Storage, exploring | *Infinite Amethyst*, *Stand Tall*, *One More Day*, *Wending* | *Aerie*, *Ancestry*, *Left to Bloom* |
 | Skater | *Puzzlebox* | *Creator (Music Box)* |
+| The mountain slide | *Mall* | *Strad* |
+| Slippery Slope | *otherside* | *Chirp* |
+| Gradient Descent | *Pigstep* | *otherside* |
 | Goalkeeper | *pokopoko* | *otherside* |
 | Boiler | *Firebugs* | *So Below* |
 | Thermostat | *Rubedo* | *Labyrinthine* |
@@ -99,6 +102,8 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Magpie | *So Below* | *Cat* |
 | Angler | *Deeper* | *Eld Unknown* |
 | Collector | *Chrysopoeia*, which means making gold | *Eld Unknown* |
+
+**A ride has a song like a boss fight,** from the first push until 6 seconds after it, the same for everybody on the way: `Conductor.riding`.
 
 **The ending** has a song for each part. Home comes back wrong at first, played too slowly, and right at the end.
 
@@ -142,7 +147,7 @@ A boss whose branch has no song yet gets one of three spare ones, and a game tes
 | **Loot** | Chime by tier: the same little motif, one note longer for each tier | You know a Rare with your eyes shut |
 | **Weapons and spells** | One body for each class, and its own top note | The hit is louder than the shot. The fifth in a row must not tire |
 | **Enemies** | A voice by what it is made of (`enemy/EnemyVoice`), a warning, a death. Under every death the same click: it switches off | **The telegraph has its own sound, the same for the same kind of attack.** It is the loudest thing in a fight |
-| **Bosses** | Entrance, round won, freed | Freed is Claude's side: wood and bells |
+| **Bosses** | Entrance, the name in its film (a heavy blow and low struck metal, `NameSound`), round won, freed | Freed is Claude's side: wood and bells |
 | **World** | Water, wind, machines at their place | The quiet between tracks belongs to it |
 
 **What is loudest,** in this order: telegraph, damage to you, a friend down, your hit, your shot, enemies, loot, UI, music. With many of one kind at once, only the nearest few play.

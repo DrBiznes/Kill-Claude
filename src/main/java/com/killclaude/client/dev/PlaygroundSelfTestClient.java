@@ -13,6 +13,8 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
@@ -36,6 +38,7 @@ public final class PlaygroundSelfTestClient {
     private static boolean clicked;
     private static int paused;
     private static String walking = "";
+    private static boolean rightHeld;
     /** What the script last asked for. In between, F5 may be tried. */
     private static CameraType wanted;
 
@@ -119,6 +122,17 @@ public final class PlaygroundSelfTestClient {
     public static void init() {
         if (PlaygroundSelfTest.ENABLED || Integer.getInteger("killclaude.dev.runSelfTest", 0) > 0) MusicCheck.init();
         if (!PlaygroundSelfTest.ENABLED) return;
+        // As the mouse does it: down once, before the game looks at its keys. Whoever takes the click may let the key go, and it stays up.
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> {
+            Minecraft mc = Minecraft.getInstance();
+            PlaygroundSelfTest.crosshair = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : null;
+            boolean wants = PlaygroundSelfTest.walk.contains("r");
+            if (wants && !rightHeld) {
+                net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+                mc.options.keyUse.setDown(true);
+            }
+            rightHeld = wants;
+        });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || !Playground.isPlayground(mc.player.level()) && !com.killclaude.world.hub.Hub.isHub(mc.player.level()) && mc.player.level().dimension() != com.killclaude.KcIds.RUN) return;
@@ -138,11 +152,13 @@ public final class PlaygroundSelfTestClient {
             mc.options.keyPlayerList.setDown(PlaygroundSelfTest.holdList);
             inventory(mc);
             swap(mc);
+            boolean rightDown = rightHeld && mc.options.keyUse.isDown();
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
             mc.options.keyShift.setDown(PlaygroundSelfTest.holdSneak);
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
             BladeRobot.tick(mc, PlaygroundSelfTest.bladeKeys);
             walk(mc, PlaygroundSelfTest.walk);
+            if (rightDown) mc.options.keyUse.setDown(true);
             com.killclaude.playground.menu.client.MenuRobot.tick(mc);
             CameraType camera = PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT
                     : PlaygroundSelfTest.backCamera ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON;
@@ -152,7 +168,7 @@ public final class PlaygroundSelfTestClient {
             PlaygroundSelfTest.aimNow = CameraClient.aim();
             PlaygroundSelfTest.cameraNow = mc.gameRenderer.getMainCamera().getPosition().distanceTo(mc.player.getEyePosition());
             PlaygroundSelfTest.viewNow = CameraClient.shoulder() ? "shoulder" : CameraClient.filming() ? "film" : mc.options.getCameraType().name().toLowerCase(Locale.ROOT);
-            if (shots >= MAX_SHOTS || ++ticks % (PlaygroundSelfTest.closeUp ? 4 : EVERY_TICKS) != 0) return;
+            if (shots >= MAX_SHOTS || ++ticks % (PlaygroundSelfTest.filming ? 2 : PlaygroundSelfTest.closeUp ? 4 : EVERY_TICKS) != 0) return;
             String name = String.format(Locale.ROOT, "kc_selftest_%03d.png", shots++);
             Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> {});
         });

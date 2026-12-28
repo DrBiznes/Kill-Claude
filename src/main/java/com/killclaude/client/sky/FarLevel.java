@@ -72,7 +72,12 @@ final class FarLevel {
 
     /** @param haze where it starts and where it has taken everything: the same as on the real blocks, or the seam would show */
     void draw(Frame frame, float[] haze) {
-        if (ready()) render(frame.eye(), frame.camera().getLookVector(), frame.modelView(), frame.projection(), haze);
+        if (ready()) render(frame.eye(), frame.camera().getLookVector(), frame.modelView(), frame.projection(), haze, false);
+    }
+
+    /** Only how far off it is, for what is drawn after the real blocks and would cover it otherwise. */
+    void depth(Frame frame, float[] haze) {
+        if (tiles != null) render(frame.eye(), frame.camera().getLookVector(), frame.modelView(), frame.projection(), haze, true);
     }
 
     /** Built away from the render thread, once for as long as the game runs. */
@@ -103,7 +108,7 @@ final class FarLevel {
         return true;
     }
 
-    private void render(Vec3 eye, Vector3f look, Matrix4f modelView, Matrix4f projection, float[] haze) {
+    private void render(Vec3 eye, Vector3f look, Matrix4f modelView, Matrix4f projection, float[] haze, boolean depthOnly) {
         FogRenderer.levelFogColor();
         float fogStart = RenderSystem.getShaderFogStart(), fogEnd = RenderSystem.getShaderFogEnd();
         // Nothing further than this is drawn at all, so it is brought closer and made smaller, which looks the same.
@@ -115,6 +120,7 @@ final class FarLevel {
         RenderSystem.setShader(GameRenderer::getRendertypeCloudsShader);
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
+        if (depthOnly) RenderSystem.colorMask(false, false, false, false);
         RenderSystem.disableCull();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -134,7 +140,8 @@ final class FarLevel {
             if (shader != null) tile.buffer.drawWithShader(pose.last().pose(), projection, shader);
         }
         VertexBuffer.unbind();
-        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        if (depthOnly) RenderSystem.colorMask(true, true, true, true);
+        else RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
         RenderSystem.setShaderFogStart(fogStart);

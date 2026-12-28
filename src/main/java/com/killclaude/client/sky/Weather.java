@@ -17,7 +17,8 @@ enum Weather {
     /** What the playground's button has set. */
     static WeatherPayload.Mode mode = START;
 
-    private final double wave, from, to, least;
+    final double least;
+    private final double wave, from, to;
 
     /**
      * @param wave  about how many ticks from one lull to the next

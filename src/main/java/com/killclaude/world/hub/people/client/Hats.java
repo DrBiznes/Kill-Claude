@@ -34,6 +34,9 @@ final class Hats extends RenderLayer<ResidentEntity, PlayerModel<ResidentEntity>
 
     private static final Map<String, List<Box>> LOOKS = Map.ofEntries(
             Map.entry("postmaster", List.of(new Box(-4, -5.4f, -7, 8, 1, 3, NAVY), new Box(-1, -7.4f, -5, 2, 2, 1, GOLD))),
+            // A cap with a wing on each side: he is the only one of them who flies.
+            Map.entry("mailman", List.of(new Box(-4.5f, -9.6f, -4.5f, 9, 3, 9, 0xD97757), new Box(-4, -7.4f, -7.4f, 8, 1, 3, INK), new Box(-1, -9, -5, 2, 2, 1, WHITE),
+                    new Box(-5.6f, -10.4f, -1, 1, 3, 5, WHITE), new Box(4.6f, -10.4f, -1, 1, 3, 5, WHITE))),
             Map.entry("greeter", List.of(new Box(-5, -9.6f, -5, 10, 2, 10, WHITE), new Box(-4, -6.4f, -7, 8, 1, 3, 0x405874), new Box(-1, -8.8f, -5.6f, 2, 2, 1, 0xD97757))),
             Map.entry("scorekeeper", List.of(new Box(-4, -6.4f, -7.5f, 8, 1, 4, 0x546842), new Box(4.1f, -5, -5, 1, 1, 7, PENCIL))),
             Map.entry("haiku45", List.of(new Box(-1.6f, -6.8f, 4.2f, 1, 4, 1, 0xD65C4C), new Box(0.6f, -6.8f, 4.2f, 1, 6, 1, 0xD65C4C))),

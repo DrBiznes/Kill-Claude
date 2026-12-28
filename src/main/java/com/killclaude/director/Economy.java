@@ -70,6 +70,11 @@ public final class Economy {
 
     // The weapon shrine: the first gamble on a layer, what each further one adds, and an update for each version it brings.
     public static final int REROLL_PRICE = 15, REROLL_STEP = 10, UPDATE_PRICE = 20;
+    /**
+     * What each further gamble adds in a party that plays with Greed (docs/MODIFIERS.md §3): there are fewer chests for each of them and
+     * the same pay, and the spare Tokens would otherwise buy five or six gambles a layer instead of three or four.
+     */
+    public static final int REROLL_STEP_GREED = 20;
 
     // The combat shrine: with what its enemies drop, about three small chests.
     public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 20;
@@ -134,19 +139,8 @@ public final class Economy {
         return (int) Math.round(more(Branch.of(site, main(site) ? site.buildings.get(wing) : null).wool(), layer));
     }
 
-    /** An enemy outside of a planned fight, such as one that a boss calls, is worth its health divided by this. */
-    private static final double HP_PER_TOKEN = 4;
-    /** A coin pays everyone, and each player after the first brings 60% more enemies. */
-    private static final double LESS_PER_PLAYER = 0.45;
-
-    /**
-     * What an enemy outside of a planned fight pays each of so many players.
-     *
-     * @param health its most
-     */
-    public static int worth(double health, int party, int layer) {
-        return Math.max(1, (int) Math.round(more(health / HP_PER_TOKEN, layer) / (1 + LESS_PER_PLAYER * (Math.max(1, party) - 1))));
-    }
+    /** What an enemy outside of a planned fight pays, such as one that a boss calls. Little, because a boss calls as many as the fight is long. */
+    public static final int STRAY_PAY = 1;
 
     // Difficulty, in the shape Risk of Rain 2 has it: what a run has done so far adds up, and every layer behind it multiplies the
     // sum. Where they count minutes, we count finished branches and the minutes in the main area. docs/LOOT.md compares the two.

@@ -1,0 +1,15 @@
+{
+  "killclaude.run_modifier.on": "Modifier: %s",
+  "killclaude.run_modifier.is_on": "%s (on)",
+  "killclaude.run_modifier.is_off": "%s (off)",
+  "killclaude.run_modifier.hint.switch": "Click to switch it.",
+  "killclaude.run_modifier.hint.host": "The host switches modifiers.",
+  "killclaude.run_modifier.hint.kept": "The run you left keeps its own. This counts from the next one.",
+  "killclaude.run_modifier.next": "The run you are in keeps its own. This counts from the next one.",
+  "killclaude.run_modifier.greed": "Greed",
+  "killclaude.run_modifier.greed.what": "Chests aren't shared. Each chest opens once, for whoever pays first, and is empty for everyone else. Supply chests and the big chest still open for all. Alone, nothing changes.",
+  "killclaude.run_modifier.greed.short": "One player per chest",
+  "killclaude.greed.took": "%s took the %s.",
+  "killclaude.greed.gone": "%s already took what was in here.",
+  "killclaude.greed.gone.somebody": "Somebody already took what was in here."
+}

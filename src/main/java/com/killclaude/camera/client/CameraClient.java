@@ -65,6 +65,7 @@ public final class CameraClient {
         CameraOptions.register(container);
         PerspectiveAPI.runWhenReady(KillClaude.MODID, CameraClient::register);
         KcNetwork.onFilm = CameraClient::accept;
+        KcNetwork.onSideView = payload -> Minecraft.getInstance().execute(() -> SideView.INSTANCE.zones(payload.zones()));
         modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(VIEW));
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.TITLE, BARS, (g, delta) -> Projector.bars(g)));
 
@@ -73,10 +74,16 @@ public final class CameraClient {
         bus.addListener((ClientTickEvent.Post event) -> tick(Minecraft.getInstance()));
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             Projector.stop();
+            BossCard.reset();
             Shake.reset();
             Feel.INSTANCE.reset();
             ShipRoll.INSTANCE.reset();
             ShoulderView.INSTANCE.set(false);
+            SideView.INSTANCE.reset();
+        });
+        bus.addListener((ClientPlayerNetworkEvent.Clone event) -> SideView.INSTANCE.reset());
+        bus.addListener(EventPriority.LOW, (MovementInputUpdateEvent event) -> {
+            if (event.getEntity() == Minecraft.getInstance().player && side()) SideView.INSTANCE.steer(event.getInput(), event.getEntity().getYRot());
         });
         bus.addListener((PlayLevelSoundEvent.AtPosition event) -> Shake.onSound(event));
         bus.addListener((PlayLevelSoundEvent.AtEntity event) -> Shake.onSound(event));
@@ -101,7 +108,7 @@ public final class CameraClient {
             if (Projector.playing() != null) event.setCanRender(TriState.FALSE);
         });
         bus.addListener(EventPriority.HIGH, (RenderGuiLayerEvent.Pre event) -> {
-            if (Projector.playing() != null && !KEPT.contains(event.getName())) event.setCanceled(true);
+            if (Projector.playing() != null && (!KEPT.contains(event.getName()) || event.getName().equals(VanillaGuiLayers.TITLE) && plays(BossFilm.class))) event.setCanceled(true);
         });
         bus.addListener(EventPriority.LOWEST, (MovementInputUpdateEvent event) -> {
             if (!Projector.locked() || event.getEntity() != Minecraft.getInstance().player) return;
@@ -125,6 +132,8 @@ public final class CameraClient {
         registry.register(PerspectiveInfo.builder(ShoulderView.ID, Component.translatable("key.killclaude.shoulder")).baseType(BaseType.THIRD_PERSON_BACK).switchable(false).build(), ShoulderView.INSTANCE);
         registry.register(PerspectiveInfo.builder(Projector.ID, Component.translatable("killclaude.camera.view.film")).baseType(BaseType.THIRD_PERSON_BACK).switchable(false).build(), Projector.INSTANCE);
         PerspectiveAPI.getOverrideChain().register(20_000, () -> Projector.playing() == null ? null : Projector.ID);
+        registry.register(PerspectiveInfo.builder(SideView.ID, Component.translatable("killclaude.camera.view.side")).baseType(BaseType.THIRD_PERSON_BACK).switchable(false).build(), SideView.INSTANCE);
+        PerspectiveAPI.getOverrideChain().register(15_000, () -> SideView.INSTANCE.wanted() ? SideView.ID : null);
         PerspectiveAPI.getOverrideChain().register(10_000, () -> ShoulderView.INSTANCE.wanted() ? ShoulderView.ID : null);
         PerspectiveAPI.getModifierChain().register(ShipRoll.ID, 900, ShipRoll.INSTANCE);
         PerspectiveAPI.getModifierChain().register(Feel.ID, 1000, Feel.INSTANCE);
@@ -162,8 +171,10 @@ public final class CameraClient {
     private static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) return;
         Projector.tick(mc);
+        BossCard.tick(mc);
         if (mc.isPaused()) return;
         ShoulderView.INSTANCE.tick(mc.player);
+        SideView.INSTANCE.tick(mc.player);
         Feel.INSTANCE.tick(mc.player);
     }
 
@@ -177,6 +188,11 @@ public final class CameraClient {
     /** Whether the view over the shoulder is what you see. */
     public static boolean shoulder() {
         return PerspectiveAPI.isCurrent(ShoulderView.ID);
+    }
+
+    /** Whether a place is seen from the side just now (§3b). */
+    public static boolean side() {
+        return PerspectiveAPI.isCurrent(SideView.ID);
     }
 
     /** What F5 is on. Not the game's own option, which one of our views may have changed. */
@@ -213,7 +229,8 @@ public final class CameraClient {
         Vec3 look = Vec3.directionFromRotation(new Vec2(0, player.getYRot())), eye = player.getEyePosition();
         switch (FilmPayload.Kind.values()[payload.kind()]) {
             case BOSS -> {
-                if (CameraOptions.bosses() && !player.isSpectator()) play(new BossFilm(payload.entity(), payload.amount()));
+                if (CameraOptions.bosses() && !player.isSpectator()) play(new BossFilm(payload.entity()));
+                else BossFilm.without(payload.entity());
             }
             case SHAKE -> shake(payload.amount() / 100.0);
             case SHOULDER -> ShoulderView.INSTANCE.set(!ShoulderView.INSTANCE.on());

@@ -31,7 +31,7 @@ public final class KcSounds {
     /** The same warning for the same kind of attack: something comes down, along a line, out of the air, or out of itself. */
     public static final DeferredHolder<SoundEvent, SoundEvent> WARN_SLAM = sound("warn.slam"), WARN_LINE = sound("warn.line"), WARN_THROW = sound("warn.throw"), WARN_BLAST = sound("warn.blast");
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> BOSS_ENTER = sound("boss.enter"), BOSS_FREED = sound("boss.freed"), BOSS_FREED_ECHO = sound("boss.freed.echo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BOSS_ENTER = sound("boss.enter"), BOSS_NAME = sound("boss.name"), BOSS_FREED = sound("boss.freed"), BOSS_FREED_ECHO = sound("boss.freed.echo");
 
     /** What our own guns shoot ({@code combat/gun/shot}). */
     public static final DeferredHolder<SoundEvent, SoundEvent> DUCK_SHOOT = sound("gun.duck.shoot"), DUCK_QUACK = sound("gun.duck.quack"),

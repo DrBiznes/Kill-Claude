@@ -14,6 +14,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -82,12 +83,20 @@ public record Unlocked(Set<String> items, Map<String, Integer> deeds) {
         for (String item : Profiles.get(player, PART).items()) if (!had.contains(item)) tell(player, item);
     }
 
+    /** Our own toast for them, and a line in everybody's chat (docs/ACHIEVEMENTS.md). Pointing at the achievement's name says what it was for. */
     static void tell(ServerPlayer player, String item) {
         Catalogue.Shown shown = Catalogue.byId(item);
-        if (shown == null) return;
+        Unlocks.Goal goal = Unlocks.goal(item);
+        if (shown == null || goal == null) return;
         KcNetwork.sendToPlayer(player, new UnlockedPayload(item));
+        Component title = Component.literal("[").append(Unlocks.title(item)).append("]")
+                .withStyle(style -> style.withColor(CLAY).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, goal.hint())));
         for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
-            if (other != player) other.sendSystemMessage(Component.translatable("killclaude.unlock.friend", player.getDisplayName(), shown.name()));
+            other.sendSystemMessage(other == player ? Component.translatable("killclaude.achievement.chat.mine", title, shown.name())
+                    : Component.translatable("killclaude.achievement.chat.friend", player.getDisplayName(), title, shown.name()));
         }
     }
+
+    /** The star's colour, as in the HUD. */
+    private static final int CLAY = 0xD97757;
 }

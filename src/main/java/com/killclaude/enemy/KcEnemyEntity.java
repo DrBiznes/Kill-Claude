@@ -151,6 +151,11 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         return EnemyTimings.SPAWN_ANIMATION;
     }
 
+    /** Server, every tick before it has begun to spawn: true keeps it from beginning. */
+    protected boolean holdsSpawn() {
+        return false;
+    }
+
     /** What the action controller holds for as long as this state lasts, or null for nothing. */
     protected @Nullable RawAnimation stateAnimation(EnemyState state) {
         return switch (state) {
@@ -269,8 +274,9 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
 
     @Override
     protected final void customServerAiStep() {
-        this.stateTicks++;
         EnemyState state = getEnemyState();
+        if (state == EnemyState.SPAWNING && holdsSpawn()) return;
+        this.stateTicks++;
         if (state == EnemyState.TELEGRAPH) {
             this.entityData.set(DATA_STATE_TICKS, this.stateTicks);
         }

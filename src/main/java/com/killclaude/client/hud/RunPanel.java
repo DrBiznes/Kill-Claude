@@ -7,6 +7,7 @@ import com.killclaude.items.client.ItemHud;
 import com.killclaude.net.BuildsPayload;
 import com.killclaude.net.HudPayload;
 import com.killclaude.net.RunStatusPayload;
+import com.killclaude.run.RunModifier;
 import com.killclaude.world.hub.Hub;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -78,7 +79,15 @@ public final class RunPanel {
         int seconds = run.ticks() / 20;
         String time = seconds >= 3600 ? String.format("%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60) : String.format("%d:%02d", seconds / 60, seconds % 60);
         g.drawString(font, time, right - font.width(time), row + 2, Ui.IVORY, false);
-        return rule(g, left, right, row + 14);
+        row += 14;
+        // The rules of this run, for everyone in it (docs/MODIFIERS.md §2).
+        for (RunModifier modifier : RunModifier.byIds(run.modifiers())) {
+            RunModifierIcon.draw(g, modifier, left, row, 9, true);
+            int end = g.drawString(font, modifier.displayName(), left + 13, row + 1, modifier.colour, false);
+            g.drawString(font, Ui.fit(font, modifier.brief().getString(), right - end - 6), end + 6, row + 1, GRAY, false);
+            row += 12;
+        }
+        return rule(g, left, right, row);
     }
 
     // ---- Alone ----------------------------------------------------------------------------------

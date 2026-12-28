@@ -6,6 +6,7 @@ import com.killclaude.net.GatePayload;
 import com.killclaude.net.GatePayload.Phase;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.run.RunManager;
+import com.killclaude.run.RunModifier;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
@@ -146,7 +147,7 @@ public final class GateCall {
                 VIEWING.remove(player.getUUID());
                 GatePayload sent = SENT.get(player.getUUID());
                 // They know: their own screen said so.
-                if (sent != null) SENT.put(player.getUUID(), new GatePayload(sent.phase(), false, sent.members(), sent.temperature(), sent.left(), sent.goesOn(), sent.built()));
+                if (sent != null) SENT.put(player.getUUID(), new GatePayload(sent.phase(), false, sent.members(), sent.temperature(), sent.modifiers(), sent.left(), sent.goesOn(), sent.built()));
             }
             case CHOOSE -> {
                 StartingSet set = StartingSet.byId(payload.what());
@@ -154,6 +155,10 @@ public final class GateCall {
             }
             case TEMPERATURE -> {
                 if (asked && leads(player) && !goesOn && phase != Phase.LEAVING) Temperature.choose(server, Temperature.byId(payload.what()));
+            }
+            case MODIFIER -> {
+                RunModifier modifier = RunModifier.byId(payload.what());
+                if (modifier != null && asked && leads(player) && !goesOn && phase != Phase.LEAVING) RunModifier.toggle(server, modifier);
             }
             case START, GO_ON -> {
                 if (asked && !on() && leads(player)) call(player, payload.action() == GateActionPayload.Action.GO_ON);
@@ -260,7 +265,7 @@ public final class GateCall {
             boolean open = VIEWING.containsKey(id) && here.contains(player);
             if (!open) VIEWING.remove(id);
             GatePayload now = !here.contains(player) || !on() && !open ? GatePayload.NONE
-                    : new GatePayload(phase, open, members, Temperature.next(server).id(), open ? VIEWING.get(id) : null, goesOn, (int) (RunManager.heldProgress() * 100));
+                    : new GatePayload(phase, open, members, Temperature.next(server).id(), RunModifier.ids(RunModifier.next(server)), open ? VIEWING.get(id) : null, goesOn, (int) (RunManager.heldProgress() * 100));
             if (!now.equals(SENT.getOrDefault(id, GatePayload.NONE))) KcNetwork.sendToPlayer(player, now);
             SENT.put(id, now);
         }

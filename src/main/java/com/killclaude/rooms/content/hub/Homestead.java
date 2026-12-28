@@ -243,7 +243,7 @@ public final class Homestead {
 
     // ---- Topography ----------------------------------------------------------------------------
 
-    private static Land shape() {
+    static Land shape() {
         Land land = new Land(HALF, FOOT, 0x40B3);
         // Low ground everywhere, then broad rises that melt into it: hills to walk over, not shelves.
         land.terrace(LANDING - 1, 4, 0, Lobe.of(0, 0, 260));

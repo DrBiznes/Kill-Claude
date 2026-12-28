@@ -40,6 +40,7 @@ public final class Levels {
             for (String map : layer.maps()) ALL.put(map, () -> layer.build(map));
             for (Wings.Wing wing : layer.branches()) if (!wing.building() && !wing.made()) ALL.put(wing.id(), wing.level());
         }
+        for (Wings.Guest guest : Wings.guests()) if (!guest.wing().building() && !guest.wing().made()) ALL.put(guest.wing().id(), guest.wing().level());
         for (Layer stage : Layers.ENDING) ALL.put(stage.id(), () -> stage.build(stage.id()));
         // The hub's new land (docs/HUB.md).
         ALL.put("homestead", () -> Homestead.build(false));

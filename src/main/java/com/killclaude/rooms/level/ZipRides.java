@@ -60,8 +60,10 @@ final class ZipRides {
         for (Iterator<Map.Entry<UUID, Ride>> it = rides.entrySet().iterator(); it.hasNext();) {
             var entry = it.next();
             Ride ride = entry.getValue();
-            Entity seat = level.getEntity(ride.seat());
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
+            // Asked from whoever sits on it first: the level doesn't know a seat whose chunk is still loading, and the ride would never end.
+            Entity under = player == null ? null : player.getVehicle();
+            Entity seat = under != null && under.getUUID().equals(ride.seat()) ? under : level.getEntity(ride.seat());
             Vec3 from = site.world(ride.zip().from()), to = site.world(ride.zip().to());
             double t = Math.min(1, (live.ticks() - ride.start()) * SPEED / from.distanceTo(to));
             boolean off = seat == null || player == null || player.getVehicle() != seat;

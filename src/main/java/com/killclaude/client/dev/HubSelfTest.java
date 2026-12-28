@@ -22,6 +22,7 @@ import com.killclaude.meta.unlock.Catalogue;
 import com.killclaude.meta.unlock.Deed;
 import com.killclaude.meta.unlock.Unlocked;
 import com.killclaude.meta.unlock.Unlocks;
+import com.killclaude.meta.unlock.client.UnlockClient;
 import com.killclaude.net.GatePayload;
 import com.killclaude.net.StudyPayload;
 import com.killclaude.rooms.content.hub.HubKeepers;
@@ -65,6 +66,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -131,7 +133,7 @@ public final class HubSelfTest {
     }
 
     private static void throughTheLobby() {
-        step("start", () -> LobbyClient.waiting() && Minecraft.getInstance().screen != null, 40, () -> press("killclaude.lobby.button.play"));
+        step("start", LobbyClient::canGo, 40, () -> press("killclaude.lobby.button.play"));
         // The way in (docs/CAMERA.md §4).
         step("the way in", LobbyClient::filming, 2, () -> {});
         for (int i = 1; i <= 9; i++) {
@@ -240,7 +242,7 @@ public final class HubSelfTest {
             Setup.get().asked = Setup.get().on = false;
             press("killclaude.menu.play");
         });
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.play"));
+        step("start", LobbyClient::canGo, 40, () -> press("killclaude.lobby.button.play"));
         step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
         step("the second hub", HubSelfTest::inWorld, 200, () -> {
             check(mc.player.level().dimension() == at.dimension(true), "a save with a win opens in " + mc.player.level().dimension().location());
@@ -418,6 +420,14 @@ public final class HubSelfTest {
     private static void startRun(String picture) {
         Minecraft mc = Minecraft.getInstance();
         askForRun(picture);
+        // A modifier's socket (docs/MODIFIERS.md §2): on, a picture of it, and off again.
+        String greed = com.killclaude.run.RunModifier.GREED.id();
+        step("greed on", () -> true, 2, () -> GateClient.send(new com.killclaude.net.GateActionPayload(com.killclaude.net.GateActionPayload.Action.MODIFIER, greed)));
+        step("its socket is lit", () -> GateClient.now().modifiers().contains(greed), 10, () -> {
+            shot(picture + "_greed");
+            GateClient.send(new com.killclaude.net.GateActionPayload(com.killclaude.net.GateActionPayload.Action.MODIFIER, greed));
+        });
+        step("greed off", () -> !GateClient.now().modifiers().contains(greed), 2, () -> {});
         step("start", () -> true, 1, () -> press("killclaude.gate.button.start"));
         step("sure", () -> true, 5, () -> {
             shot(picture + "_sure");
@@ -559,6 +569,29 @@ public final class HubSelfTest {
         step("told", HubSelfTest::inWorld, 25, () -> {
             check(MyProfile.get(Unlocked.PART).has("cherry_pick") && !MyProfile.get(Unlocked.PART).has("air_gapped"), "earned " + MyProfile.get(Unlocked.PART));
             shot("unlock_toast");
+        });
+        // The list of achievements with one earned and one half done, and the way to it.
+        step("list", HubSelfTest::inWorld, 5, () -> UnlockClient.showAchievements(null));
+        step("listed", () -> mc.screen != null && mc.screen.getTitle().getContents() instanceof TranslatableContents title && title.getKey().equals("killclaude.achievement.title"), 10, () -> {
+            shot("achievements");
+            mc.screen.onClose();
+            mc.pauseGame(false);
+        });
+        step("paused", () -> mc.screen instanceof PauseScreen, 10, () -> {
+            shot("achievements_pause");
+            press("killclaude.achievement.title");
+        });
+        step("from the pause menu", () -> mc.screen != null && !(mc.screen instanceof PauseScreen), 10, () -> {
+            mc.screen.mouseScrolled(0, 0, 0, -40);
+            shot("achievements_end");
+            mc.screen.onClose();
+            check(mc.screen instanceof PauseScreen, "the list did not lead back to the pause menu");
+            mc.setScreen(null);
+        });
+        step("chat", HubSelfTest::inWorld, 5, () -> mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen("")));
+        step("chat open", () -> mc.screen != null, 10, () -> {
+            shot("achievements_chat");
+            mc.setScreen(null);
         });
         hanging("air_gapped", "unlock_half");
         hanging("cherry_pick", "unlock_earned");

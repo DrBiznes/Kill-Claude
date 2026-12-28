@@ -21,6 +21,14 @@ abstract class PlaytestPack extends DefaultTask {
     @InputFiles
     abstract ConfigurableFileCollection getExtraJars()
 
+    /** Mods with no Modrinth page, whose license lets us pass them on. They go into the file, with what lies beside them: README, license and source. */
+    @InputFiles
+    abstract ConfigurableFileCollection getOwnFileJars()
+
+    /** Resource packs the game turns on by itself (motion/client/PlayerPacks). */
+    @InputFiles
+    abstract ConfigurableFileCollection getResourcePacks()
+
     @Input
     abstract Property<String> getPackName()
 
@@ -38,7 +46,7 @@ abstract class PlaytestPack extends DefaultTask {
 
     @TaskAction
     void build() {
-        List<File> jars = (gradleJars.files.findAll { isMod(it) } + extraJars.files) as List<File>
+        List<File> jars = (gradleJars.files.findAll { isMod(it) } + extraJars.files + resourcePacks.files) as List<File>
         Map<String, File> byHash = jars.collectEntries { [(sha512(it)): it] }
         Map<String, Object> versions = askModrinth(byHash.keySet())
 
@@ -51,7 +59,7 @@ abstract class PlaytestPack extends DefaultTask {
         def files = byHash.collect { hash, jar ->
             def file = versions[hash].files.find { it.hashes.sha512 == hash }
             [
-                    path     : "mods/${file.filename}".toString(),
+                    path     : "${jar.name.endsWith('.zip') ? 'resourcepacks' : 'mods'}/${file.filename}".toString(),
                     hashes   : [sha1: file.hashes.sha1, sha512: hash],
                     downloads: [file.url],
                     fileSize : file.size,
@@ -75,13 +83,22 @@ abstract class PlaytestPack extends DefaultTask {
             zip.write(JsonOutput.prettyPrint(JsonOutput.toJson(index)).getBytes('UTF-8'))
             zip.putNextEntry(new ZipEntry("overrides/mods/${modJar.get().asFile.name}"))
             modJar.get().asFile.withInputStream { zip << it }
+            ownFileJars.files.each { jar ->
+                zip.putNextEntry(new ZipEntry("overrides/mods/${jar.name}"))
+                jar.withInputStream { zip << it }
+                // Its README, license and source, as the GPL wants it.
+                jar.parentFile.listFiles().findAll { it != jar }.each { file ->
+                    zip.putNextEntry(new ZipEntry("overrides/licenses/${jar.parentFile.name}/${file.name}"))
+                    file.withInputStream { zip << it }
+                }
+            }
             // A new install sees 12 chunks far, and the layer 1 peak fades out below 18 (docs/layers/onboarding/TERRAIN.md).
             // 3955 is Minecraft 1.21.1's data version. The game fills in every other setting.
             zip.putNextEntry(new ZipEntry('overrides/options.txt'))
             zip.write('version:3955\nrenderDistance:18\n'.getBytes('UTF-8'))
         }
 
-        logger.lifecycle("In the pack: ${modJar.get().asFile.name}, just built, and ${files.size()} downloads:")
+        logger.lifecycle("In the pack: ${([modJar.get().asFile] + ownFileJars.files)*.name.join(' and ')}, and ${files.size()} downloads:")
         files.each { logger.lifecycle("  ${it.path - 'mods/'}") }
         if (extraJars.empty) {
             logger.lifecycle('run/mods has no mods in it, so these are only the ones the game needs.')
@@ -131,6 +148,8 @@ tasks.register('playtestPack', PlaytestPack) {
         componentFilter { it instanceof ModuleComponentIdentifier && it.group != 'net.neoforged' }
     }.files)
     extraJars.from(fileTree('run/mods') { include '*.jar' })
+    ownFileJars.from(fileTree('libs') { include '*/*.jar' })
+    resourcePacks.from(configurations.named('playerPacks'))
     packName = "${mod_name} playtest".toString()
     packVersion = version
     minecraftVersion = minecraft_version

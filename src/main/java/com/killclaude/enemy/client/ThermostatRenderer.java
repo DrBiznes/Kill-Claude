@@ -32,7 +32,7 @@ public class ThermostatRenderer extends BossRenderer<ThermostatEntity> {
     /** What it does happens all over the arena, also behind one's back. */
     @Override
     public boolean shouldRender(ThermostatEntity boss, Frustum frustum, double x, double y, double z) {
-        return boss.distanceToSqr(x, y, z) < 64 * 64 || super.shouldRender(boss, frustum, x, y, z);
+        return !boss.waits() && (boss.distanceToSqr(x, y, z) < 64 * 64 || super.shouldRender(boss, frustum, x, y, z));
     }
 
     /** Its needle is where the fight has it. Blue is on the left of whoever looks at it. */

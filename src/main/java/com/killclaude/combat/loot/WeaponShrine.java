@@ -77,6 +77,8 @@ public final class WeaponShrine {
     /** Free until the items module, which owns Tokens, installs the real one. */
     private static Wallet wallet;
     private static int layer = 1;
+    /** What each further gamble on a layer adds to its price. A run may set another ({@link #setStep}). */
+    private static int step = Economy.REROLL_STEP;
     /** Of the run, so that leaving and coming back rolls nothing new. Null outside of one. */
     private static @Nullable Long seed;
     /** In blocks above the ground: the weapon on show over the open box, and the one on the anvil. And how far down in the box it starts, and when it leaves it. */
@@ -93,7 +95,19 @@ public final class WeaponShrine {
     public static void newLayer(int number, @Nullable Long runSeed) {
         layer = Math.max(1, number);
         seed = runSeed;
+        step = Economy.REROLL_STEP;
         USES.clear();
+        syncAll();
+    }
+
+    public static int step() {
+        return step;
+    }
+
+    /** What each further gamble adds, on layer 1. Until the next {@link #newLayer}. */
+    public static void setStep(int tokens) {
+        if (step == tokens) return;
+        step = tokens;
         syncAll();
     }
 
@@ -144,7 +158,7 @@ public final class WeaponShrine {
     }
 
     private static void sync(ServerPlayer player) {
-        KcNetwork.sendToPlayer(player, new ShrinePayload(layer, USES.getOrDefault(player.getUUID(), 0)));
+        KcNetwork.sendToPlayer(player, new ShrinePayload(layer, USES.getOrDefault(player.getUUID(), 0), step));
     }
 
     private static void syncAll() {
@@ -167,11 +181,11 @@ public final class WeaponShrine {
 
     /** What this player's next gamble costs. */
     public static int price(Player player) {
-        return gamblePrice(layer, USES.getOrDefault(player.getUUID(), 0));
+        return gamblePrice(layer, USES.getOrDefault(player.getUUID(), 0), step);
     }
 
-    public static int gamblePrice(int layer, int uses) {
-        return Economy.price(Economy.REROLL_PRICE + Economy.REROLL_STEP * uses, layer);
+    public static int gamblePrice(int layer, int uses, int step) {
+        return Economy.price(Economy.REROLL_PRICE + step * uses, layer);
     }
 
     /** What it costs to bring a weapon of this version up to the layer's. */

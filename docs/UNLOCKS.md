@@ -84,7 +84,7 @@ lock("gradient_descent", "drop_tower");   // a branch
 lock("fan_out", Passive.WEBHOOK, 2);      // so many copies of another item at once
 ```
 
-The id is the passive's, the gun build's, or otherwise the item's. The hint, the shape on the wall, the progress and the count come by themselves. Chests, shop, shrine and the director's gifts leave it out until the host has it.
+The id is the passive's, the gun build's, or otherwise the item's. The hint, the shape on the wall, the progress and the count come by themselves. **It also needs a name:** every locked item is an achievement ([ACHIEVEMENTS.md](ACHIEVEMENTS.md)), `killclaude.achievement.<id>` in `lang/en_us/achievements.json`. Chests, shop, shrine and the director's gifts leave it out until the host has it.
 
 **Something new to count** is one more `Deed`, two lines in `lang/en_us/unlocks.json` (many, and once) and one case in `DeedWatch`. Every deed is counted from the start, also when no item asks for it, so a later item knows what somebody has done.
 

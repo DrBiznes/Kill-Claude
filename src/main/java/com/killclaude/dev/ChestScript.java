@@ -80,6 +80,29 @@ final class ChestScript {
         go(buttons, "real", 5);
     }
 
+    /** The Greed modifier (docs/MODIFIERS.md §3): how chests look that a friend took, what a click on one says, and that our own still opens. */
+    static void greed(Map<String, PlacedButton> buttons) {
+        then(5, player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            player.getInventory().clearContent();
+        });
+        go(buttons, "taken", 40);
+        go(buttons, "far", 60);
+        go(buttons, "taken", 60);
+        before(ChestKind.GOLDEN);
+        opened(ChestKind.GOLDEN, 50);
+        then(5, player -> KillClaude.LOGGER.info("[selftest] {} greed: a taken chest gave {}", player.getInventory().isEmpty() ? "ok" : "FAIL", player.getInventory().items.stream().filter(i -> !i.isEmpty()).toList()));
+        // Off and on again: all of them are shut, and the first one there has it.
+        go(buttons, "greed", 5);
+        go(buttons, "greed", 5);
+        before(ChestKind.LARGE);
+        opened(ChestKind.LARGE, 70);
+        point(ChestKind.LARGE, 0, 2.27);
+        took("ours with Greed", 10);
+        go(buttons, "greed", 5);
+        go(buttons, "real", 5);
+    }
+
     /** One item after the other: its line above the hotbar, then its card. */
     static void lines(Map<String, PlacedButton> buttons) {
         then(5, player -> {

@@ -55,6 +55,8 @@ public final class KcNetwork {
     public static volatile Consumer<MovesPayload> onMoves = payload -> {};
     /** OWNER: HUD agent (locator bar). */
     public static volatile Consumer<LocatorPayload> onLocator = payload -> {};
+    /** Wired by client.ClickClient. */
+    public static volatile Consumer<ClickSpotsPayload> onClickSpots = payload -> {};
     /** Wired by client.map.Minimap. */
     public static volatile Consumer<MapViewPayload> onMapView = payload -> {};
     /** Wired by combat.spell.client.SpellFx. */
@@ -83,6 +85,9 @@ public final class KcNetwork {
 
     /** Wired by camera.client.CameraClient. */
     public static volatile Consumer<FilmPayload> onFilm = payload -> {};
+    /** Wired by camera.Films. */
+    public static volatile BiConsumer<FilmSeenPayload, ServerPlayer> onFilmSeen = (payload, player) -> {};
+    public static volatile Consumer<SideViewPayload> onSideView = payload -> {};
     public static volatile Consumer<MotionPayload> onMotion = payload -> {};
 
     /** Wired by client.sky.Skies. */
@@ -143,11 +148,16 @@ public final class KcNetwork {
         });
         registrar.playToClient(MotionPayload.TYPE, MotionPayload.CODEC, (payload, ctx) -> onMotion.accept(payload));
         registrar.playToClient(FilmPayload.TYPE, FilmPayload.CODEC, (payload, ctx) -> onFilm.accept(payload));
+        registrar.playToServer(FilmSeenPayload.TYPE, FilmSeenPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onFilmSeen.accept(payload, player);
+        });
+        registrar.playToClient(SideViewPayload.TYPE, SideViewPayload.CODEC, (payload, ctx) -> onSideView.accept(payload));
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(WeatherPayload.TYPE, WeatherPayload.CODEC, (payload, ctx) -> onWeather.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
         registrar.playToClient(HookLoosePayload.TYPE, HookLoosePayload.CODEC, (payload, ctx) -> onHookLoose.accept(payload));
         registrar.playToClient(LocatorPayload.TYPE, LocatorPayload.CODEC, (payload, ctx) -> onLocator.accept(payload));
+        registrar.playToClient(ClickSpotsPayload.TYPE, ClickSpotsPayload.CODEC, (payload, ctx) -> onClickSpots.accept(payload));
         registrar.playToClient(MapViewPayload.TYPE, MapViewPayload.CODEC, (payload, ctx) -> onMapView.accept(payload));
         registrar.playToClient(ToolGripPayload.TYPE, ToolGripPayload.CODEC, (payload, ctx) -> onToolGrip.accept(payload));
         registrar.playToClient(HudPayload.TYPE, HudPayload.CODEC, (payload, ctx) -> onHud.accept(payload));

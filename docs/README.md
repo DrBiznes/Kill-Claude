@@ -26,6 +26,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Chests, prices, money, shrines, difficulty steps: the numbers | [LOOT.md](LOOT.md) |
 | Tiers: what each means, the odds, the tier of every item, stacking | [TIERS.md](TIERS.md) |
 | The chests: kinds, models, opening | [CHESTS.md](CHESTS.md) |
+| Run modifiers (as Risk of Rain 2's artifacts): how they are switched and shown, Greed, adding one | [MODIFIERS.md](MODIFIERS.md) |
 | What a layer is made of, branches, puzzles, combat room rules | [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) |
 | A themed set of combat rooms: its rooms, how it is laid out and checked | [sets/README.md](sets/README.md) for making one, [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) for the first, [sets/SAND_WORKS.md](sets/SAND_WORKS.md) for the second (paused) |
 | Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |
@@ -42,6 +43,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
 | Which items a run can give, how the rest are unlocked, the collection | [UNLOCKS.md](UNLOCKS.md) |
+| Achievements: their names, the toast, the chat line and the list | [ACHIEVEMENTS.md](ACHIEVEMENTS.md) |
 | Claude himself coming along in a run: what he does there, and how other code reaches him | [FOLLOWER.md](FOLLOWER.md) |
 | The Subagents: the ranch's pets, what each does, skins, how they are found and kept | [SUBAGENTS.md](SUBAGENTS.md) |
 | How the two hubs are built and tested | [HUB.md](HUB.md) |
