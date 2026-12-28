@@ -201,13 +201,15 @@ The village's clock house. In the middle of each room stands a sundial as big as
 | 4. The Sundial | |
 
 **The Sundial.** A brass arm on a round stone table, the first clock he made. The bolted-on part is a gray floodlight that makes it always noon.
-**Its unique thing: its shadow is the only safe place by day, and the only dangerous one by night.** The arm's shadow sweeps the floor. By day the floor burns and the shadow doesn't. Hit the small dial and it is night: now the shadow is where its blades come down, and the rest is safe. It is open while it resets its light, 7 seconds after each change, but only for whoever was in the right place.
+**Its unique thing: it can only be hurt at night, and at night the room wakes.** By day nothing marks it, and its arm sweeps the floor (1.1 s, a white strip; 4). Turn the small dial beside it and it is night for 8 seconds: it stands open, and every sleeper in the room gets up. So you choose when, and how many are standing when you do.
 
 | Round | What is new |
 |---|---|
-| 1 | One shadow, slow |
-| 2 | The shadow sweeps faster, and it changes the time itself every 12 s |
-| 3 | Two arms, two shadows that cross |
+| 1 | Two sleepers. They can be broken by day, slowly |
+| 2 | It turns the time back itself after 4 s, unless somebody stays at the dial |
+| 3 | The dial is across a moonlight bridge, which is only there at night. Somebody has to be on the far side before dark |
+
+**Kept apart from High Noon** in The Sandbox, where sunlight burns and shade is safe: here light and dark hurt nobody. They change what is solid and who is awake.
 
 ### 4b. Height Limit
 
