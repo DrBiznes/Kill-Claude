@@ -6,6 +6,7 @@ A stone cat in a pharaoh's headcloth. The gray "keep off": box_1 the mask, box_2
 (`cat`), and the legs bend to get there. The head has no neck to speak of, so it looks round with all of it.
 """
 from branch_kit import *
+from branch_kit import _at
 
 tones('sand','DDC08C','EED7A8','B7955F','E5CB99','B7955F')
 tones('carved','CFAF78','E2C893','A88650','D8BA84','A88650')
@@ -55,7 +56,7 @@ def stone():
     for n,(x,z) in FEET.items():
         front=n.startswith('front'); s=1 if x>0 else -1; up_=Cube((x-5,16,z-6),(10,18,12),'sand',pl('sand',9)) if front else Cube((x-5,15,z-8),(10,20,16),'sand',pl('sand',10))
         out+=[Bone('leg_'+n,'body' if front else 'hind',(x,29,z),[up_]),Bone('shin_'+n,'leg_'+n,(x,16,z),[Cube((x-4,3,z-4),(8,15,8),'carved',pl('carved',7)),Cube((x-4.5,5,z-4.5),(9,2,9),'gilt')]),
-              Bone('paw_'+n,'shin_'+n,(x,3,z),[Cube((x-5,0,z-9),(10,5,14),'sand',{**pl('sand',7),'north':toes,'down':pads})])]
+              Bone('paw_'+n,'shin_'+n,(x,3,z),[Cube((x-(6 if front else 5.5),0,z-9),(12 if front else 11,5,14),'sand',{**pl('sand',7),'north':toes,'down':pads})])]
     out+=[Bone('head','body',(0,36,-16),[Cube((-11,29,-34),(22,17,16),'sand',pl('sand',11)),Cube((-6,29,-38),(12,6,5),'sand',pl('sand',12)),Cube((-2,34,-38.8),(3,2,2),'pad'),
         Cube((-12.5,43.2,-33),(25,4,18),'cloth',STRIPED),*[Cube((X(s,11.5,3),24,-31),(3,21,14),'cloth',STRIPED) for s in(-1,1)],Cube((-12,22,-18),(24,24,3),'cloth',STRIPED),*[Cube((X(s,7,6),15,-22.6),(6,14,3),'cloth',STRIPED) for s in(-1,1)],*[Cube((X(s,6.9,6),14,-22.8),(6,1,3),'gilt') for s in(-1,1)],
         Cube((-12,42.4,-35),(24,3,3),'gilt',pl('gilt',4)),
@@ -95,8 +96,26 @@ def jaw(a): return {'jaw':((-a,0,0),(0,-a*.03,0)),'gape':(None,(0,-a*.03,0),(1,1
 def off(a=0,b=0,c=0,j=0): return {'box_1':((a,0,j),(0,0,-a*.1)),'box_2':((-b,0,-j),),'box_3':((c,0,j),(0,c*.12,0))}
 SHUT=jaw(0); REST={**SHUT}
 def sit(k=0,y=0,**more):
-    return up(cat(-5-.25*k,3,20,24,(1+.006*k,1+.01*k,1),front_left=(3,0),front_right=(3,0),back_left=(-15,0),back_right=(-15,0)),head(-19-.8*k,y,0),tail((-46,2,2,4),(38,52,42,30)))
+    return up(cat(-2.6-.25*k,3,20,24,(1+.006*k,1+.01*k,1),front_left=(1,0),front_right=(1,0),back_left=(-11.5,0),back_right=(-11.5,0)),head(-19-.8*k,y,0),tail((-46,2,2,4),(38,52,42,30)))
 def stand(y=-4,z=0,p=0,q=0,**f): return cat(y,z,p,q,**f)
+LOOSE=('head','jaw','gape','box_1','ear_left','ear_right','tail_1','tail_2','tail_3','tail_4')
+def clear(bones,out):
+    """Only the paws and the belly carry it (`plant` skips the rest), so the tail and the headcloth are lifted off the floor by themselves."""
+    for name,(length,loop,tracks) in out.items():
+        if name in('hurt','death'): continue
+        for part,ch,axis,by in(('tail_1','rotation',0,-1),('head','position',1,.5)):
+            own=[b.n for b in bones if (b.n.startswith('tail') if part=='tail_1' else b.n=='head')]; rest=[b.n for b in bones if b.n not in own]
+            old=tracks.setdefault(part,{}).get(ch) or [(0,Z),(length,Z)]; ease={k[0]:k[2:] for k in old}; new=[]
+            for t in sorted({k[0] for tr in tracks.values() for ks in tr.values() for k in ks}|{0,length}):
+                v=list(_at({part:{ch:old}},part,ch,t,Z)); n=0
+                while n<24:
+                    tracks[part][ch]=[(0,tuple(v)),(length,tuple(v))]
+                    if lowest(bones,tracks,t,rest)>=-.05: break
+                    v[axis]+=by; n+=1
+                if n==24: v=list(_at({part:{ch:old}},part,ch,t,Z)); print('not clear',name,t,part)
+                new.append((t,tuple(round(q,2) for q in v),*ease.get(t,())))
+            tracks[part][ch]=new
+    return out
 def moves():
     M=Moves(tuple(MOODS),REST); A=M.add
     A('idle',2.4,'loop',[(0,up(sit(0),ears())),(.6,up(sit(1),ears()),S),(.8,up(sit(1),ears(0,0,-6),{'ear_left':((0,50,10),)}),S),(1,up(sit(.6,6),{'ear_left':((0,50,10),)}),S),(1.2,up(sit(0,8),ears(),tail((-46,2,2,10),(38,52,42,46))),S),(1.4,up(sit(.4,8),ears(),tail((-46,2,2,2),(38,52,42,20))),S),(1.8,up(sit(1,2),ears()),S),(2.4,up(sit(0),ears()),S)])
@@ -124,13 +143,13 @@ def moves():
     fly=lambda a,y=0:up(root((a,0,0),(0,y,0)),cat(-3,-3,0,0,front_left=(-24,16,50),front_right=(-24,16,50),back_left=(23,10,-60),back_right=(23,10,-60)),head(4),ears(50,8),tail((8,4,2,0)),jaw(14))
     A('telegraph_pounce',1.1,'hold',[(0,up(stand(-7),ears(),head(-2))),(.1,crouch(0,.4),S),(.2,crouch(0,.8)),(.35,crouch(0),OUT),*[(round(.45+.1*n,2),crouch((-1)**n),S) for n in range(6)],(1.1,crouch(0,1.06),S)],[('face',0),('face_wide',.25)])
     land=up(cat(-15,-3,-10,4,front_left=(-18,0),front_right=(-18,0),back_left=(-6,0),back_right=(-6,0)),head(0),ears(10),tail((24,10,-6,-14)))
-    A('attack_pounce',.7,'once',[(0,crouch(0,1.06)),(.05,up(crouch(0,.6),head(14)),IN),(.15,fly(16,5),OUT),(.3,fly(0),S),(.4,up(fly(-14),jaw(8)),S),(.45,land,IN),(.55,up(cat(-8,0,-3,2),head(-4),ears(0),tail((0,8,8,8))),S),(.7,up(stand(-7),ears(),head(-2)),S)],[('face_wide',0),('face_mad',.4)])
+    A('attack_pounce',.7,'once',[(0,crouch(0,1.06)),(.05,up(crouch(0,.6),head(14),root(Z,(0,4,0))),IN),(.1,fly(12,3)),(.15,fly(16,5),OUT),(.3,fly(0),S),(.4,up(fly(-14),jaw(8)),S),(.45,land,IN),(.55,up(cat(-8,0,-3,2),head(-4),ears(0),tail((0,8,8,8))),S),(.7,up(stand(-7),ears(),head(-2)),S)],[('face_wide',0),('face_mad',.4)])
     # One paw. The right one goes across the front, from its right to its left.
-    def paw(p,reach,turn,out,lean,yaw,y=-6):
-        g=up(cat(y,1,p,-p*.7,back_left=(-2,0),back_right=(2,0)),head(-p*.6,-yaw*.4,-lean),ears(14)); g['body']=((p,yaw,lean),*g['body'][1:]); g['hind']=((-p*.7,-yaw*.8,-lean),); g['leg_front_right']=((reach,turn,out),); g['shin_front_right']=((28 if out>0 else 10,0,0),); g['paw_front_right']=((-34,0,0),); return g
+    def paw(p,reach,turn,out,lean,yaw,y=-6,duck=0):
+        g=up(cat(y,1,p,-p*.7,back_left=(-2,0),back_right=(2,0)),head(-p*.6+16*duck,-yaw*.4,-lean,(0,3*duck,3*duck)),ears(14)); g['body']=((p,yaw,lean),*g['body'][1:]); g['hind']=((-p*.7,-yaw*.8,-lean),); g['leg_front_right']=((reach,turn,out),); g['shin_front_right']=((28 if out>0 else 10,0,0),); g['paw_front_right']=((-34,0,0),); return g
     wind=lambda s=0:up(paw(10,64+s,-20,34,-7,-20),tail((10,14,6,-10),(-14,-14,-10+4*s,-6)))
     A('telegraph_swipe',.7,'hold',[(0,up(stand(-7),ears(),head(-2))),(.35,wind(),OUT),(.5,wind(4),S),(.6,wind(-2),S),(.7,wind(3),S)],[('face',0),('face_mad',.15)])
-    A('attack_swipe',.5,'once',[(0,wind(3)),(.05,up(paw(4,82,-34,24,-3,-8,-8),tail((6,10,6,0),(-6,-6,-4,0))),IN),(.1,up(paw(-3,86,10,0,3,12,-9),jaw(16),tail((4,8,6,4),(10,10,8,6)))),(.15,up(paw(-5,80,42,-10,8,26,-9),jaw(18),tail((4,8,6,4),(18,18,14,10))),Q),(.3,up(paw(-3,68,30,-4,4,14,-8),tail((4,8,6,4),(10,10,8,6))),S),(.5,up(stand(-7),ears(),head(-2)),S)],[('face_mad',0)])
+    A('attack_swipe',.5,'once',[(0,wind(3)),(.05,up(paw(4,72,-30,24,-3,-8,-8,.7),tail((6,10,6,0),(-6,-6,-4,0))),IN),(.1,up(paw(-3,64,6,0,3,12,-9,1),jaw(16),tail((4,8,6,4),(10,10,8,6)))),(.15,up(paw(-5,62,34,-10,8,26,-9,1),jaw(18),tail((4,8,6,4),(18,18,14,10))),Q),(.3,up(paw(-3,56,26,-4,4,14,-8,.8),tail((4,8,6,4),(10,10,8,6))),S),(.4,up(stand(-7,front_right=(-6,3,-10)),head(-2),ears(6),tail((2,4,3,2),(5,5,4,3)))),(.5,up(stand(-7),ears(),head(-2)),S)],[('face_mad',0)])
     # It comes from very far down.
     heave=lambda k,j=0:up(cat(-9-3*k,2*k,3-9*k,-4+15*k,(1+.05*k,1+.02*k,1-.04*k),front_left=(-5,0),front_right=(-5,0),back_left=(-5,0),back_right=(-5,0)),head(-16+4*k-j*.4,0,0,(0,-2*k,-3*k)),jaw(j),ears(30+12*k,8),tail((-10,4,4,4)))
     A('telegraph_ball',1,'hold',[(0,up(stand(-7),ears(),head(-2))),(.15,heave(0),S),(.3,heave(1,14),IN),(.4,heave(-.1,4),S),(.55,heave(1.2,20),IN),(.65,heave(-.1,5),S),(.8,heave(1.4,26),IN),(1,up(heave(-.5,0),head(10),cat(-6,4,10,-8,(1.06,1.03,.97),front_left=(-3,0),front_right=(-3,0))),S)],[('face',0),('face_squint',.2),('face_wide',.85)])
@@ -151,11 +170,11 @@ def moves():
         g=up(cat(-6),head(0,0,-26*s*k),ears(0),{'ear_left':((0,0,40*s*k),),'ear_right':((0,0,40*s*k),)},tail((0,4,4,4),(-20*s*k,-14*s*k,10*s*k,16*s*k))); g['body']=((0,0,14*s*k),*g['body'][1:]); g['hind']=((0,0,-20*s*k),); return g
     # On its back, paws in the air. The headcloth is a good pillow.
     def rolled(s,k=0):
-        g=up(root((0,0,180),(0,42.5,0)),cat(-4,0,0,0,(1+.012*k,1-.015*k,1),front_left=(-7+3*s,9+4*s,-60),front_right=(-7-3*s,9-4*s,-60),back_left=(5-3*s,8-3*s,-50),back_right=(5+3*s,8+3*s,-50)),head(-14,9*s,8*s),ears(20,10),tail((-4,-6,-8,-8),(16*s,18*s,20*s,22*s))); g['body']=((0,0,7*s),*g['body'][1:]); g['hind']=((0,0,-9*s),); return g
+        g=up(root((-7,0,180),(0,40,0)),cat(-4,0,0,0,(1+.012*k,1-.015*k,1),front_left=(-7+3*s,9+4*s,-60),front_right=(-7-3*s,9-4*s,-60),back_left=(5-3*s,8-3*s,-50),back_right=(5+3*s,8+3*s,-50)),head(-14,9*s,8*s,(0,-3,0)),ears(84,10),tail((-4,-6,-8,-8),(16*s,18*s,20*s,22*s))); g['body']=((0,0,7*s),*g['body'][1:]); g['hind']=((0,0,-9*s),); return g
     yawn=up(cat(-5,3,16,18,front_left=(-3,0),front_right=(-3,0),back_left=(-11,0),back_right=(-11,0)),head(6),jaw(46),ears(50,10),tail((-36,4,4,4),(30,40,36,26)))
     A('freed',4,'once',[(0,up(sit(0),ears())),(.25,up(cat(-6),head(-6),ears()),S),*[(round(.4+.1*n,2),shake((-1)**n,min(1,(8-n)/5)),S) for n in range(8)],(1.3,up(cat(-6),head(0),ears()),S),(1.6,up(yawn,jaw(8)),S),(1.95,yawn,S),(2.25,up(yawn,head(9),jaw(50))),(2.45,up(sit(0),jaw(0),ears()),S),
         # and over
-        (2.75,up(lying,head(6)),S),(3.1,up(rolled(0),root((0,0,95),(-20,34,0)),head(-6)),S),(3.4,up(rolled(0),root((0,0,184),(0,43,0))),S),(3.7,rolled(.6),S),(4,rolled(0),S)],[('face',0),('face_squint',.35),('face_wide',1.2),('face_squint',1.5),('face_glad',2.4)])
+        (2.75,up(lying,head(6)),S),(3.1,up(rolled(0),root((0,0,95),(-16,14,0)),head(-6)),S),(3.25,up(rolled(0),root((-4,0,140),(-10,37,0)),head(-10))),(3.4,up(rolled(0),root((-7,0,184),(0,40,0))),S),(3.7,rolled(.6),S),(4,rolled(0),S)],[('face',0),('face_squint',.35),('face_wide',1.2),('face_squint',1.5),('face_glad',2.4)])
     A('happy',2,'loop',[(round(.25*i,2),rolled(math.sin(math.pi*i/4),i%2),S) for i in range(9)],[('face_glad',0)])
     ends(M,root); return M.out
-if __name__=='__main__': b=whole(stone()); deliver_big('sphinx',b,plant(b,moves(),leave=('death','hurt')),[4.5,3.4,1.7],(512,512),lit=(LIT,))
+if __name__=='__main__': b=whole(stone()); deliver_big('sphinx',b,clear(b,plant(b,moves(),leave=('death','hurt'),skip=LOOSE)),[4.5,3.4,1.7],(512,512),lit=(LIT,))
