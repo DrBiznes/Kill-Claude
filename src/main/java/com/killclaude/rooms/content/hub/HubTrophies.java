@@ -34,13 +34,15 @@ public final class HubTrophies {
     private static final List<BlockPos> LOWER = lower();
     /** How many of the {@link #SHELVES} are on the lower ring. The others are the upper one's. */
     public static final int RING = LOWER.size();
-    /** Every free place on a shelf: the lower ring, then the upper one, which goes on over the door. */
+    /** Every free place on a shelf: the lower ring, then the upper one, which goes on over the door, then a board under the roof. */
     public static final List<BlockPos> SHELVES = shelves();
 
     private static List<BlockPos> shelves() {
         List<BlockPos> out = new ArrayList<>(LOWER);
         for (BlockPos p : LOWER) out.add(p.above(3));
         for (int dz = -2; dz <= 2; dz++) out.add(new BlockPos(CX - 5, F + 5, CZ + dz));
+        // There are more bosses than that by now: a third board, across the back, under the roof.
+        for (BlockPos p : LOWER) if (p.getX() > CX + 1) out.add(p.above(5));
         return List.copyOf(out);
     }
 
@@ -93,7 +95,7 @@ public final class HubTrophies {
         for (int i = 0; i < SHELVES.size(); i++) {
             BlockPos p = SHELVES.get(i);
             if (i < RING) s.set(p.getX(), F + 1, p.getZ(), i % 4 == 2 ? Mix.of(Blocks.CHISELED_BOOKSHELF) : Mix.of(Blocks.STRIPPED_SPRUCE_WOOD));
-            else s.set(p.getX(), F + 4, p.getZ(), slab(Blocks.SPRUCE_SLAB, true));
+            else s.set(p.getX(), p.getY() - 1, p.getZ(), slab(Blocks.SPRUCE_SLAB, true));
         }
         BlockPos first = SHELVES.get(FIRST);
         s.set(first.getX(), first.getY(), first.getZ(), Blocks.POTTED_DEAD_BUSH);

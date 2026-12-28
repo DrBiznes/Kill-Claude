@@ -25,7 +25,7 @@ public final class Layers {
     public static final List<List<String>> ROUTE = List.of(
             List.of(Onboarding.LAYER.id()),
             List.of(SandboxLayer.LAYER.id()),
-            List.of(ColdStorageLayer.LAYER.id(), CacheLayer.LAYER.id()));
+            List.of(ColdStorageLayer.LAYER.id(), CacheLayer.LAYER.id(), FinePrintLayer.LAYER.id()));
 
     /**
      * What comes after the last layer, in this order (docs/FINALE.md): long_way, then last_town. Each is a {@link Layer#stage}.

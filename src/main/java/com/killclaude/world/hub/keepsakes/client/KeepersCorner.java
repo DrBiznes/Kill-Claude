@@ -41,7 +41,9 @@ final class KeepersCorner {
             "sandbox", new Things(Blocks.SAND, Blocks.DEAD_BUSH, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE_WALL),
             // A bit of the snow that will not thaw, and a lamp in the window.
             "cold_storage", new Things(Blocks.SNOW_BLOCK, Blocks.LANTERN, Blocks.SPRUCE_PLANKS, Blocks.FLOWER_POT),
-            "cache", new Things(Blocks.PRISMARINE_BRICKS, Blocks.SEA_PICKLE, Blocks.DARK_OAK_PLANKS, Blocks.GOLD_BLOCK));
+            "cache", new Things(Blocks.PRISMARINE_BRICKS, Blocks.SEA_PICKLE, Blocks.DARK_OAK_PLANKS, Blocks.GOLD_BLOCK),
+            // A shelf of its own to sleep on, and the lamp left on.
+            "fine_print", new Things(Blocks.BOOKSHELF, Blocks.LANTERN, Blocks.BIRCH_PLANKS, Blocks.CANDLE));
     /** Still in boxes. */
     private static final Things OTHERS = new Things(Blocks.BARREL, Blocks.CANDLE, Blocks.CRAFTING_TABLE, Blocks.AIR);
 

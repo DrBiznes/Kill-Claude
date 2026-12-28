@@ -1,6 +1,6 @@
 # Layer 3: The Fine Print
 
-**The land is built and can be played from the playground** (page THE FINE PRINT), with the castle that folds down, [The Paper Dragon](PAPER_DRAGON.md) and [The Magic Lantern](MAGIC_LANTERN.md) in it. A robot crossed it and won its last fight there; no person has walked it. **No real run goes there** until its third branch and its own last boss stand and a robot has won the whole layer. What stands in for what: §13.
+**Built, and one of the worlds a run can draw for layer 3** (`Layers.ROUTE`). The playground's page THE FINE PRINT starts it directly. Its branches: [The Paper Dragon](PAPER_DRAGON.md), [The Magic Lantern](MAGIC_LANTERN.md) and [The Page Turner](PAGE_TURNER.md). Its last boss: [The Ghostwriter](GHOSTWRITER.md). Robots have won it; no person has walked it. What is still missing: §13.
 james picked the world from a picture and three sentences (**Decided**, 2026-12-28). Everything else on this page is **Claude's call**. How a world gets into the game: [NEW_WORLD](../NEW_WORLD.md).
 
 **The plan it belongs to** (james): layer 1 is The Terraces, layer 2 is The Sandbox or Cold Storage, layer 3 is The Cache or this one. What Cold Storage needs for that: [COLD_STORAGE_AS_LAYER_2](../COLD_STORAGE_AS_LAYER_2.md).
@@ -301,7 +301,7 @@ Room 4's small one is in the file as `two_leaves`, and two more of the size of 3
 **Boss: The Stapler.** Long jaw, flat feet, very eager. It used to keep books together. Bolted on: a gray steel hood, clamped over its back, *"safety cover"*. From above nothing gets through.
 
 - **How it opens: turn the page while it is stapled to it.** Its bite drives a staple through the paper, and for 3 s it is stuck to the leaf. Pull the tab, and it goes over with the page and lands on its back, hood under it, for 6 s. Not stuck, it hops off and grins.
-- **Not settled since red is everywhere:** pull while you stand on the page and you go over with it. Whether that is the fun of it or too easy, the first trial says. The red is ready again after 5 s.
+- **As built,** with what is different: [PAGE_TURNER](PAGE_TURNER.md).
 - **Alone:** let it bite near the rim. **Together:** one is the bait.
 
 | Attack | Warning | What to do |
@@ -496,17 +496,16 @@ After 0.1.0, and after james has seen this page. One part, one pull request, eac
 2. **The Page Turner's rooms 1, 3 and 5,** with a game test each that plays the solver's steps. james plays them before the boss is made.
 3. **Speed through a hole:** one room with an in, an out and three stains. The camera is the question here. If it makes people sick, Wormholes keeps its holes for things and enemies, and players come out standing.
 4. **The lantern's room 1,** as solved. Is it fun to be lifted by a shadow, and is a second long enough?
-5. **Built:** the land (`rooms/content/fine_print`, the place list is `FinePrint.PLOTS`), its shops, shrines, 36 chest spots, six secrets, its sky and the castle's fold. Until their own stand, The Collector is the last fight and Finders Keepers is behind the east door; the doors west, north and high are drawn on but shut.
-6. The Page Turner whole, in the place of Finders Keepers. The Ghostwriter in the place of The Collector. The Dog-Ears and The Footnote, on its plot.
-7. A robot wins the layer from arrival to the end. **Then it is let into runs.**
-8. The Loose Leaf in the land, Wormholes, models for the bosses, the detail pass, and a review by somebody who built none of it.
+5. **Built:** the land (`rooms/content/fine_print`, the place list is `FinePrint.PLOTS`), its shops, shrines, 36 chest spots, six secrets, its sky and the castle's fold, the Dog-Ears and The Footnote, three branches and The Ghostwriter. The doors west, north and high are drawn on but shut, since there are no more branches yet.
+6. **Next:** james plays it, and what comes out of that goes first.
+7. The Loose Leaf in the land (§5), Wormholes, its model for the hub's table, the detail pass, and a review by somebody who built none of it.
 
-**Its numbers in a run:** `aLayerPaysForMostOfIt` wants 70 to 110%. Two of the four branches are light on fights, so The Paper Dragon and Wormholes have to pay more, or The Page Turner's puzzles get a wave each. Cold Storage fell short for this very reason.
+**Its numbers in a run:** `aLayerPaysForMostOfIt` wants 70 to 110%. The test passes with the three branches there are.
 
 ## 14. What is known and what isn't
 
 - **Checked:** the page rooms and the lantern rooms, each with two solvers written separately. That says they can be done and in how many steps, not that they are fun. The places of §2 don't overlap, by their radii.
 - **Ideas only:** the rooms of Wormholes. They have no drawings yet.
-- **Tried by a robot only:** the land, the fold of the castle, the two branches and the page rooms. Whether the ways are clear to a person, nobody knows.
+- **Tried by a robot only:** the land, the fold of the castle, the three branches and the last fight. Whether the ways are clear to a person, nobody knows.
 - **Not tried at all:** the flight through a hole, whether the brown court shows white telegraphs well under warm light, and most numbers on this page.
 - **One conflict looked for and avoided:** the paper plane is kept for the hub.
