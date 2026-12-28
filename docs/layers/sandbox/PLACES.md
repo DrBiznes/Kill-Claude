@@ -32,6 +32,7 @@ When the second wool tips it further (README §2), the shop moves with it. That 
 
 | Place | What it is |
 |---|---|
+| **By the Bucket** | The locals' shop, across the road from the lemonade: a hut with a red pail as its measure ([../../LOCALS.md](../../LOCALS.md)) |
 | **Lemonade stand** | The canteen with every meal. Behind it a glass of lemonade as tall as a house |
 | **Combat shrine** | A ring in the sand with small castles round it. The fight is inside the ring |
 | **Mountain shrine** | Three mountains, made with both hands |

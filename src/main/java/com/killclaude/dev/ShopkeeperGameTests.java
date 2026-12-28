@@ -34,6 +34,8 @@ public final class ShopkeeperGameTests {
             Site site = Levels.get(map).join();
             for (Site.Goods goods : site.goods) {
                 Site.Trade trade = Site.Trade.of(goods);
+                // One of the locals keeps that one (LocalGameTests).
+                if (trade == null) continue;
                 helper.assertTrue(site.clerks.stream().filter(c -> c.trade() == trade).count() == 1, map + " needs one clerk for its " + trade);
             }
             for (Site.Clerk clerk : site.clerks) {
@@ -84,7 +86,7 @@ public final class ShopkeeperGameTests {
                 for (BlockPos pos : own.keySet()) {
                     helper.assertTrue(own.get(pos).price() == themed.get(pos).price() && ItemTiers.of(own.get(pos).stack()) == ItemTiers.of(themed.get(pos).stack()),
                             theme + " changes a price or a tier, seed " + seed);
-                    if (own.get(pos).goods().meal() != null) continue;
+                    if (Site.Trade.of(own.get(pos).goods()) != Site.Trade.SHOP) continue;
                     if (theme.fits(own.get(pos).stack())) before++;
                     if (theme.fits(themed.get(pos).stack())) fits++;
                 }

@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/overfitting",
+  "places": [
+    {"bone": "body", "at": [-3.4, -9.4, -1.6]}
+  ]
+}
