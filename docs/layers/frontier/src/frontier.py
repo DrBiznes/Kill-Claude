@@ -57,6 +57,22 @@ for k in range(5):w.box(x-1+k,y+27+k,z-1+k,x+8-k,y+27+k,z+8-k,dko)
 x,z=58,124;y=top(x,z)+1
 for s in((0,0),(6,0),(0,6),(6,6)):w.box(x+s[0],y,z+s[1],x+s[0],y+12,z+s[1],sl)
 w.box(x-1,y+13,z-1,x+7,y+20,z+7,spr);w.box(x-1,y+16,z-1,x+7,y+16,z+7,iron);w.box(x,y+21,z,x+6,y+21,z+6,dko)
+
+# the ranch: an oval track with a white fence, a barn
+fen=b('white_concrete');pth=b('coarse_dirt');barn=b('red_concrete')
+for a in np.linspace(0,2*math.pi,900):
+    for R in np.arange(0,6,.5):
+        x,z=300+math.cos(a)*(30+R),132+math.sin(a)*(17+R)
+        if 0<x<359 and 0<z<359:w.set(x,top(x,z),z,pth)
+for a in np.linspace(0,2*math.pi,240):
+    for (rx,rz) in((29,16),(37,24)):
+        x,z=300+math.cos(a)*rx,132+math.sin(a)*rz;w.set(x,top(x,z)+1,z,fen)
+y=top(300,132)+1;w.box(292,y,127,308,y+7,137,barn);w.box(291,y+8,126,309,y+9,138,dko);w.box(299,y,126,301,y+4,126,dko)
+# the station turntable
+for a in np.linspace(0,2*math.pi,300):
+    for R in np.arange(0,13,.6):
+        x,z=206+math.cos(a)*R,118+math.sin(a)*R;w.set(x,top(x,z),z,spr if R<12 else iron)
+y=top(206,118);w.box(194,y+1,117,218,y+1,117,iron);w.box(194,y+1,119,218,y+1,119,iron)
 # cacti, bushes, barrels
 for k in range(160):
     x,z=r.integers(6,354),r.integers(6,330);y=top(x,z)

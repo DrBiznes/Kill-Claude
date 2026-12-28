@@ -485,7 +485,7 @@ Layer 5 is FINALE as it stands.
 |---|---|---|
 | **New World** | Layer 4, always | This one |
 | **Latent Space** | Layer 2 or 3. Small round worlds, each with its own pull, and wings | [latent_space](../latent_space/README.md), worked out |
-| **The Frontier** | Layer 2 or 3. A western mesa, the sand speeder, a train, sandstorms | [frontier](../frontier/README.md), a start |
+| **The Frontier** | Layer 2. A cowboy town at sundown: horses, a train that never stops, a shooting gallery and a horse race with scores | [frontier](../frontier/README.md), worked out |
 | The Benchmark | Layer 2 or 3, some day. james: "great previous layer variations" | [benchmark](../benchmark/README.md), a start |
 
 **What comes next is more design, not building:**
@@ -495,8 +495,7 @@ Layer 5 is FINALE as it stands.
 3. Each branch's rooms, drawn and solved on paper, with a solver where it is a puzzle, as The Fine Print's are. Daylight Cycle and Render Distance first: they are the puzzles.
 4. Spawn Protection and the five branch bosses as briefs for BOSSES, with what each needs of its model.
 5. The trial for Greed, in full, with its numbers.
-6. The Frontier's page, to the depth of this one.
-7. Then the order of building, with small tests first: the dragon as a line of saddles, the scale you fall under, a room with wind, a room with fog.
+6. Then the order of building, with small tests first: the dragon as a line of saddles, the scale you fall under, a room with wind, a room with fog.
 
 **When it is built:** `Layers.ROUTE` gets a fourth step with this world alone in it, and the ending follows layer 4 instead of layer 3. Id `new_world`. The land is 560 across, so it wants a place of its own, far from the others: `(0, 48, −6144)` looks free (NEW_WORLD §1).
 
