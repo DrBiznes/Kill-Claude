@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.onboarding;
 
+import com.killclaude.physics.rope.RopeLook;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.sculpt.Sculpt.slab;
 import static com.killclaude.rooms.sculpt.Sculpt.stairs;
@@ -617,7 +618,7 @@ final class BranchFronts {
         Vec3 foot = new Vec3(cx + 0.5, f + 8.5, cz + 0.5), tip = new Vec3(-58.5, f + 21.5, 89.5);
         s.cable(foot, tip, 0, Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState());
         s.cable(new Vec3(cx + 0.5, f + 9.5, cz + 0.5), tip.add(0, 1, 0), 0, Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState());
-        s.cable(new Vec3(cx + 0.5, f + 19.5, cz + 0.5), tip.add(0, 1, 0), 0.8, Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState());
+        s.rope(new Vec3(cx + 0.5, f + 19.5, cz + 0.5), tip.add(0, 1.4, 0), 0.8, RopeLook.ROPE);
         Props.slungLoad(s, -59, f + 9, 89);
         s.box(-74, f, 78, -73, f, 79, Blocks.HAY_BLOCK);
         Props.barrels(s, -62, f, 75, Direction.EAST);
