@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -30,12 +31,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * An arm of {@link CollectorEntity}, and what it holds. It is a creature of its own so that every weapon finds it. Hit often enough it
  * lets go and is gone, and the thing lies where it stood.
  */
-public class CollectorArmEntity extends Mob implements KcEnemy, FloorMarks {
+public class CollectorArmEntity extends Mob implements KcEnemy, FloorMarks, GeoEntity {
     /** What it took, and what it does with it. */
     public enum Thing {
         /** Comes down along a line and sticks. */
@@ -213,6 +221,11 @@ public class CollectorArmEntity extends Mob implements KcEnemy, FloorMarks {
                 shown = phase();
                 phaseTicks = 0;
             }
+            // It looks where it strikes, and at whoever is near while it has nothing to do.
+            Player near = phase() == Phase.UP ? level().getNearestPlayer(this, 40) : null;
+            float to = near != null ? KcEnemyEntity.yawOf(near.getX() - getX(), near.getZ() - getZ())
+                    : phase() == Phase.TELEGRAPH ? aim() : phase() == Phase.ATTACK ? thing() == Thing.HOSE ? hoseYaw(phaseTicks) : aim() : yBodyRotO;
+            yBodyRot = Mth.approachDegrees(yBodyRotO, to, phase() == Phase.UP ? 6 : 30);
             return;
         }
         if (owner == null || owner.isRemoved() || owner.isFreed()) {
@@ -267,7 +280,7 @@ public class CollectorArmEntity extends Mob implements KcEnemy, FloorMarks {
     private void attack(int ticks) {
         switch (thing()) {
             case ANCHOR -> {
-                if (ticks != 4) return;
+                if (ticks != 3) return;
                 Vec3 along = KcEnemyEntity.dirOfYaw(aim());
                 for (Player player : level().players()) {
                     Vec3 to = player.position().subtract(position());
@@ -431,6 +444,45 @@ public class CollectorArmEntity extends Mob implements KcEnemy, FloorMarks {
                 yield spotsAt().stream().map(spot -> Mark.disc(spot, GOLD_RADIUS, falls, FloorMarks.flashes((1 - falls) * (telling ? thing().telegraph : GOLD_BEAT)), 0)).toList();
             }
         };
+    }
+
+    // ---------------------------------------------------------------- its model
+
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "phase", 0, state -> {
+            // The end of a stroke goes over into swaying, every telegraph starts on its tick.
+            boolean over = phase() == Phase.ATTACK && phaseTicks > thing().attack - 8;
+            state.getController().transitionLength(over || phase() == Phase.SINKING ? 6 : 0);
+            return state.setAndContinue(animation(over));
+        }));
+        controllers.add(new AnimationController<>(this, "hurt", 0, state -> hurtTime > 0 && phase().isThere() ? state.setAndContinue(HURT) : PlayState.STOP));
+    }
+
+    private static final RawAnimation HURT = RawAnimation.begin().thenPlay("hurt");
+
+    private RawAnimation animation(boolean over) {
+        String thing = thing().name().toLowerCase(Locale.ROOT);
+        return switch (phase()) {
+            case UNDER, RISING -> RawAnimation.begin().thenPlayAndHold("rise");
+            case UP -> RawAnimation.begin().thenLoop("idle");
+            case TELEGRAPH -> RawAnimation.begin().thenPlayAndHold("telegraph_" + thing);
+            case ATTACK -> over ? RawAnimation.begin().thenLoop("idle") : switch (thing()) {
+                case ANCHOR -> RawAnimation.begin().thenPlayAndHold("attack_anchor");
+                case BELL -> RawAnimation.begin().thenPlay("attack_bell").thenLoop("idle");
+                case HOSE, IDOL -> RawAnimation.begin().thenLoop("attack_" + thing);
+            };
+            case SINKING -> RawAnimation.begin().thenPlayAndHold("sink");
+            case LIES -> RawAnimation.begin().thenPlayAndHold("let_go");
+            case FELT_FOR -> RawAnimation.begin().thenLoop("reach");
+        };
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 
     // ---------------------------------------------------------------- what it isn't

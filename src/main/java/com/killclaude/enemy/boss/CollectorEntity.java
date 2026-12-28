@@ -354,7 +354,7 @@ public class CollectorEntity extends FinalBossEntity implements FloorMarks {
         return List.of(Mark.disc(middle(), MINE_RADIUS, telegraphProgress(partialTick), FloorMarks.flashes(MINE_TELEGRAPH - clientTelegraphTicks(partialTick)), 0));
     }
 
-    private static final String MINE = "stamp";
+    private static final String MINE = "mine";
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {

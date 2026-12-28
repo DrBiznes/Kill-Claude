@@ -11,8 +11,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 
 /** The Thermostat with its needle, its walls of frost, the icicles on their way down and the beam of its lamp. */
 public class ThermostatRenderer extends BossRenderer<ThermostatEntity> {
@@ -22,7 +22,7 @@ public class ThermostatRenderer extends BossRenderer<ThermostatEntity> {
     private static final Component CUE = Component.translatable("killclaude.boss.thermostat.cue");
 
     public ThermostatRenderer(EntityRendererProvider.Context context, ResourceLocation id, float shadowRadius) {
-        super(context, id, shadowRadius);
+        super(context, new Dial(id), shadowRadius);
     }
 
     /** What it does happens all over the arena, also behind one's back. */
@@ -31,12 +31,16 @@ public class ThermostatRenderer extends BossRenderer<ThermostatEntity> {
         return boss.distanceToSqr(x, y, z) < 64 * 64 || super.shouldRender(boss, frustum, x, y, z);
     }
 
-    @Override
-    public void preRender(PoseStack pose, ThermostatEntity boss, BakedGeoModel model, @Nullable MultiBufferSource buffers, @Nullable VertexConsumer buffer,
-            boolean isReRender, float partialTick, int light, int overlay, int colour) {
-        // Blue is on the left of whoever looks at it.
-        model.getBone("needle").ifPresent(needle -> needle.setRotZ(-boss.needle(partialTick) * LEANS * Mth.DEG_TO_RAD));
-        super.preRender(pose, boss, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
+    /** Its needle is where the fight has it. Blue is on the left of whoever looks at it. */
+    private static final class Dial extends DefaultedEntityGeoModel<ThermostatEntity> {
+        Dial(ResourceLocation id) {
+            super(id);
+        }
+
+        @Override
+        public void setCustomAnimations(ThermostatEntity boss, long instanceId, AnimationState<ThermostatEntity> state) {
+            getAnimationProcessor().getBone("needle").setRotZ(boss.needle(state.getPartialTick()) * LEANS * Mth.DEG_TO_RAD);
+        }
     }
 
     @Override

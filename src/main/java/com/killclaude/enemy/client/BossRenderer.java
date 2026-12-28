@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.model.GeoModel;
 
 /** A boss: the bones {@code box_1} to {@code box_3}, or {@code box_1a} and on where a piece has parts, are gone once that round is lost. */
 public class BossRenderer<T extends BossEntity> extends KcEnemyRenderer<T> {
@@ -15,6 +16,11 @@ public class BossRenderer<T extends BossEntity> extends KcEnemyRenderer<T> {
 
     public BossRenderer(EntityRendererProvider.Context context, ResourceLocation id, float shadowRadius) {
         super(context, id, shadowRadius);
+    }
+
+    /** For a model whose bones move with the fight. */
+    protected BossRenderer(EntityRendererProvider.Context context, GeoModel<T> model, float shadowRadius) {
+        super(context, model, shadowRadius);
     }
 
     @Override
