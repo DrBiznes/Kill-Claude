@@ -44,9 +44,11 @@ final class ClickClient {
         }
         if (!(mc.hitResult instanceof BlockHitResult hit)) return;
         BlockPos pos = hit.getBlockPos();
-        if (hit.getType() != HitResult.Type.BLOCK || !(mc.level.getBlockState(pos).getBlock() instanceof ClickBlock)) {
+        if (hit.getType() != HitResult.Type.BLOCK || !(mc.level.getBlockState(pos).getBlock() instanceof ClickBlock block)) {
             pos = ValveBlock.aimedAt(mc.level, mc.player.getEyePosition(), hit.getLocation());
             if (pos == null) return;
+        } else if (event.isAttack() && !block.takesHits()) {
+            return;
         }
         event.setCanceled(true);
         event.setSwingHand(false);

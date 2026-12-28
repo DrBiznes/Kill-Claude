@@ -52,6 +52,7 @@ The **hub** is the place between runs.
 ./gradlew runRunSelfTest  # a robot plays whole runs (-Pruns=<n>, -Pseed=<first>) and checks nothing is left behind; opens a client
 ./gradlew runRunSelfTest -Pboss=line_of_sight  # the robot fights that branch's boss instead -> pictures in build/room-review/boss/
 ./gradlew runRunSelfTest -Players=2 # each run goes on into a second layer (docs/dev/SAVING.md)
+./gradlew runRunSelfTest -Pwhole    # as the hub starts a run: every layer and the ending, and what the profile keeps
 ./gradlew runRunSelfTest -Pguest  # with runRunGuest: two clients play whole runs, and one loses the connection (docs/LOBBY.md)
 ./gradlew roomShots -Proom=level:<id>   # screenshots of a level (ids: rooms/level/Levels) -> build/room-review/levels/; opens a client
 ./gradlew playtestReport  # what ran out, what was plentiful, what killed people, from runs played here -> build/playtest-report.html (docs/dev/PLAYTEST_STATS.md)
@@ -87,6 +88,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `stats` | What happened in each run, in a file for balancing, and the report made from many |
 | `sound` | Music: the one list of songs, what plays when, the hub's jukebox, and `KcSounds` for sounds with names of ours |
 | `meta` | Unlocks, challenges, per-player save data |
+| `credits` | The credits after a win and on the main menu |
 | `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own) |
 | `net` | Custom payloads |
 | `dev` | Self-tests, robots, photo mode |

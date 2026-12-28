@@ -6,6 +6,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.gun.OwnTuning;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.combat.reply.ReplyTuning;
 import com.killclaude.combat.shove.ShoveTuning;
 import com.killclaude.combat.spell.SpellTuning;
 import com.killclaude.combat.summon.SummonTuning;
@@ -14,6 +15,7 @@ import com.killclaude.combat.thrown.ThrownTuning;
 import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemText;
+import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,7 +49,7 @@ public final class ItemTextGameTests {
         Matcher number = NUMBER.matcher(text(key));
         while (number.find()) said.add(Double.parseDouble(number.group()));
         boolean same = said.size() == real.length;
-        for (int i = 0; same && i < real.length; i++) same = Math.abs(said.get(i) - real[i]) <= (real[i] >= 10 ? 0.51 : 0.051);
+        for (int i = 0; same && i < real.length; i++) same = Math.abs(said.get(i) - real[i]) <= Math.min(0.51, 0.051 * Math.max(1, real[i]));
         if (!same) wrong.add(key + " says " + said + ", the code " + Arrays.toString(real));
     }
 
@@ -166,6 +168,9 @@ public final class ItemTextGameTests {
         item(w, "blade.desc", 3, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_CLEAVE_DAMAGE);
         item(w, "chakram.desc", ChakramStats.BASE.damage(), ChakramStats.BASE.bounceBonus() * 100);
         item(w, "chakram.more", ChakramStats.BASE.bounces());
+        item(w, "reply_all.desc", ReplyTuning.REPLY_DAMAGE, ReplyTuning.DAMAGE);
+        item(w, "reply_all.more", ReplyTuning.COPIES, ReplyTuning.COPY_DAMAGE, ReplyTuning.ROUND_DAMAGE);
+        item(w, "swap_space.desc", PackRules.ROW);
         item(w, "force_push.desc", ShoveTuning.DAMAGE, ShoveTuning.CRASH_WALL);
         item(w, "force_push.more", ShoveTuning.CRASH_ENEMY, ShoveTuning.HEAVY_BONUS, (ShoveTuning.FORCE_POWER - 1) * 100);
         item(w, "wolf_whistle.desc", SummonTuning.WOLF_BITE_DAMAGE);

@@ -84,7 +84,8 @@ final class ChestScript {
         });
         List<ItemStack> shown = new ArrayList<>();
         for (Passive passive : List.of(Passive.MEMORY_LEAK, Passive.SEGFAULT, Passive.HEADROOM, Passive.FAILOVER_NECKLACE, Passive.BURN_RATE, Passive.LUCKY_SEED)) shown.add(new ItemStack(ItemModule.item(passive)));
-        for (WeaponLoot.Entry entry : WeaponLoot.all()) shown.add(entry.stack().get());
+        shown.add(new ItemStack(ItemModule.item(Passive.SWAP_SPACE)));
+        for (WeaponLoot.Entry entry : WeaponLoot.all()) if (entry.kind() != WeaponLoot.Kind.GUN || entry.id().equals("full_stop")) shown.add(entry.stack().get());
         shown.add(new ItemStack(ItemModule.PATCH.get(), 4));
         for (ItemStack stack : shown) {
             then(1, player -> ChestStation.sample = stack);

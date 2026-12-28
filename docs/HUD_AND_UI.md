@@ -161,7 +161,8 @@ Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 There are no armour slots (COMBAT §2.9), and the figure has their room.
 
 Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
-In the bottom row of the pack (COMBAT §2), closed slots are bare paper with four corners and a dot, and empty ammo slots show a faint bullet; pointing at one says what it is (`items/client/PackSlots`).
+In the bottom row of the pack (COMBAT §2), empty ammo slots show a faint bullet; pointing at one says what it is (`items/client/PackSlots`).
+With Swap Space the page grows by a row under the hotbar (`items/RowSlot`).
 Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
 
 ## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
@@ -175,6 +176,11 @@ The temperatures (LOOT, "Difficulty") stand in a column in the top left corner, 
   You can switch as often as you like until you are ready. The mouse stays where it is.
 - **Ready up / Start** is the one main action, so it is the tallest button, right of that panel.
 - **Address:** top right, with Copy under it. The star thinks while the address is on its way.
+
+## 2i. What an item in a chest does (`client/hud/ItemLine`)
+
+Look at an item over an open chest, and a box where the short messages stand has its name in its tier's colour, its short line (COMBAT §3b) and what the buttons do. A short message pushes it up.
+Hold sneak for the whole card beside the crosshair. If many hearts push the box up to the crosshair, it leaves the buttons out.
 
 ## 3. Minimap (2026-12-27)
 
@@ -206,7 +212,7 @@ marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text o
   you see the branch, in the main area the main area.
 - **Blank with every run,** as the minimap is: it is the same memory. Only what has been loaded shows, and inside only what you have seen.
 - **Marks:** your goals and the hub's places as icons, teammates as their faces. **A name shows only while you point at its icon,** in every world (user, 2026-12-27): all of them at once hid the map.
-- **In the hub, a click on a place's icon takes you there** (user, 2026-12-27). In the new land you arrive outside, looking at it; in the old hub right at the place, so in a house you are inside. At the gate never in the gate itself. Only on this map,
+- **In the hub, a click on a place's icon takes you there** (user, 2026-12-27). You arrive outside, looking at it. At the gate never in the gate itself. Only on this map,
   and only in a hub: the server checks (`Hub.travel`). A place says where you arrive with the `way` of `site.place`; the game test `mapsShowOneLevel` checks that you can stand there and walk on.
 - Drag to move, scroll to zoom. It opens on you and everything that is marked. The game goes on behind it.
 - **Ours, not Diorama's own full map:** that one has buttons for waypoints, dimensions, drawing, saving a picture and teleporting, and no way to keep it inside a level.
@@ -258,8 +264,8 @@ does is in GAME_DESIGN §2.1.
   back from a game starts it over.
 - **Never two songs at once** (`OneSong`), ours or Minecraft's. Plugging in headphones restarts the sound engine; the first song then starts again
   instead of giving way to *Taswell*. The menu robot listens to the sound channels all the way through and fails on two.
-- **When it switches.** `Run` calls `Home.saveClaude` on a win. Until there is a boss, winning the layer counts
-  as beating the game. The flag is in the host's save, so a guest's own menu does not change yet.
+- **When it switches.** `Run` calls `Home.saveClaude` when a whole run is won, never in practice. Until the ending is
+  in `Layers.ENDING`, that is the win of the last layer. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.
 - **Continue** stands beside Singleplayer when a run was left, and leads straight back into it. With friends you go through Multiplayer and the hub's gate instead; its tip says so.
 - **Pause menu** (`KcPauseScreen`). Back to game, Settings, Mods, Save and quit. No advancements,
@@ -275,5 +281,19 @@ does is in GAME_DESIGN §2.1.
   Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. Mojang's loading screen stays.
 - **Dev builds** have two small buttons, top right: "Dev: worlds" opens other saves, and "Dev: flip look" shows the
   other version of the menu, music included, without winning.
+- **Credits** stand in §6a.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots
   of both looks.
+
+### 6a. The credits
+
+**Decided** (james, 2026-12-28): brief, skippable, and nearly everything is credited to Claude, over and over, as a certain kind of director does it. james is
+**DrBiznes** there, never by another name. **Gemini Neon** is named for its world work. The rest is Claude's call.
+
+- **The text is one file,** `assets/killclaude/texts/credits.txt`, beside where Minecraft keeps its own. Its top explains the format. It is not in the lang files, because order and layout are the point.
+- **When:** 8 seconds after a winner arrives in the hub, on every win, and only for runs that count (`credits/Credits`). Never over a screen the player has open. Also behind **Credits** on the main menu, where a button leads on to Minecraft's own.
+- **About 50 seconds.** Escape or **Skip** ends them, Space hurries them. Each player has their own and the world goes on behind them, so nobody waits for a friend.
+- **No spoilers:** lines marked `!` (Grok) appear only once Claude is saved, and until then the logo is ClaudeCraft (STORY §2b).
+- **Music:** *Wait*, as on the menu after the win. On the menu its own song goes on.
+- New people or parts of the game: add a line. The last joke counts the Claudes by itself.
+

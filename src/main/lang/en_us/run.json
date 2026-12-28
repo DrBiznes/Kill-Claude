@@ -46,6 +46,8 @@
   "killclaude.run.ghost.sub": "You come back at the boss, or when the branch is done",
   "killclaude.run.downed.main": "%s is down. They come back once the fighting is over.",
   "killclaude.run.ghost.main": "You come back once the fighting is over",
+  "killclaude.run.downed.stage": "%s is down. They come back further on.",
+  "killclaude.run.ghost.stage": "You come back further on, if the others make it",
   "killclaude.run.quit": "Run ended.",
   "killclaude.run.none": "No run is going.",
   "killclaude.run.set": "Starting items: %s",

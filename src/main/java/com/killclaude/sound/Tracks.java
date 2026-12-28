@@ -102,6 +102,7 @@ public final class Tracks {
     /** There from the start. */
     public static final List<Track> MENU = List.of(WARD, WAIT, TASWELL);
     public static final Moment HUB = Moment.of("hub", "The hub", Choice.of(SWEDEN, MICE_ON_VENUS, WET_HANDS, HAGGSTROM));
+    public static final Moment CREDITS = Moment.of("credits", "The credits", Choice.of(WAIT));
     public static final Moment PLAYGROUND = Moment.of("playground", "Playground", Choice.of(ARIA_MATH));
 
     public static final List<World> WORLDS = List.of(new World("terraces",

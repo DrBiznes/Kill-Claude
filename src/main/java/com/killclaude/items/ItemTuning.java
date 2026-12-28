@@ -23,10 +23,8 @@ public final class ItemTuning {
     /** Coins pop out and are visible for a moment before they fly to anyone. */
     public static final int COIN_FREE_TICKS = 12;
 
-    // The pack: 27 slots, first the open ones, then the closed ones Swap Space opens, then those only for ammo.
-    public static final int PACK_OPEN = 18;
+    // The pack: 27 slots, the last of them only for ammo.
     public static final int PACK_AMMO = 3;
-    public static final int SWAP_SPACE_SLOTS = 2;
 
     // Passives and accessories: what one copy does. What more of them add is each item's Stacking, in Passive.
     public static final int PASSIVE_STACK = 64;

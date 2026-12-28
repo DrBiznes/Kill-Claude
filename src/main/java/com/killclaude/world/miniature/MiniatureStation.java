@@ -25,6 +25,7 @@ public final class MiniatureStation extends BasicStation {
                 button("visited", "After a visit", "half finished", 1, 0, true),
                 button("beaten", "After a win", "finished", 1, 1, true),
                 button("both", "Two worlds won", "The Sandbox too", 2, 2, true),
+                button("all", "Everything won", "all worlds", MiniWorld.ALL.size(), MiniWorld.ALL.size(), true),
                 button("renovated", "After a visit", "the hub before", 1, 0, false));
     }
 

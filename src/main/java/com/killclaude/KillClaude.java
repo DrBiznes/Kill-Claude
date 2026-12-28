@@ -32,6 +32,7 @@ public final class KillClaude {
         com.killclaude.combat.arsenal.ArsenalModule.init(modBus);
         com.killclaude.items.ItemModule.init(modBus);
         com.killclaude.combat.loot.WeaponLootModule.init(modBus);
+        com.killclaude.items.trade.TradeInModule.init(modBus);
         EnemyModule.init(modBus);
         PhysicsModule.init(modBus);
         com.killclaude.physics.toys.ToysModule.init(modBus);
@@ -45,6 +46,7 @@ public final class KillClaude {
         com.killclaude.world.hub.people.People.init(modBus);
         com.killclaude.world.hub.bench.Bench.init(modBus);
         com.killclaude.sound.SoundModule.init(modBus);
+        com.killclaude.credits.Credits.init(modBus);
         com.killclaude.world.shop.Shopkeepers.init(modBus);
         com.killclaude.subagent.SubagentModule.init(modBus);
         com.killclaude.lobby.Lobby.init();

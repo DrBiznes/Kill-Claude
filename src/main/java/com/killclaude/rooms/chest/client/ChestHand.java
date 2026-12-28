@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -52,8 +53,15 @@ final class ChestHand {
     private static @Nullable Pointed look() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.isSpectator() || mc.screen != null) return null;
+        Pointed out = look(mc, mc.player.getEyePosition(1));
+        // Sneaking, to read the card, lowers the eyes: what they were on before still counts.
+        if (out == null && mc.player.isShiftKeyDown()) out = look(mc, mc.player.position().add(0, mc.player.getEyeHeight(Pose.STANDING), 0));
+        return out;
+    }
+
+    private static @Nullable Pointed look(Minecraft mc, Vec3 eye) {
         double now = ChestViews.now(), best = REACH;
-        Vec3 eye = mc.player.getEyePosition(1), to = eye.add(mc.player.getViewVector(1).scale(REACH));
+        Vec3 to = eye.add(mc.player.getViewVector(1).scale(REACH));
         // Not through a wall. The chest itself is no wall: its lid may stand in front of them.
         if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && chest(hit) == null) best = hit.getLocation().distanceTo(eye);
         Pointed out = null;
@@ -146,23 +154,31 @@ final class ChestHand {
                 : key.getValue() > 0 && InputConstants.isKeyDown(window, key.getValue());
     }
 
-    /** What it does, in a sentence above the hotbar. While sneaking, all of it: the card the game shows for an item everywhere, beside the crosshair. */
+    private static Component hint(Pointed at) {
+        return Component.translatable(at.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint", Minecraft.getInstance().options.keyUse.getTranslatedKeyMessage());
+    }
+
+    /** What it does, in a sentence above the hotbar. */
+    static void line(GuiGraphics g, DeltaTracker delta) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui || mc.screen != null || pointed == null || mc.options.keyShift.isDown()) return;
+        ItemLine.draw(g, pointed.item().stack(), pointed.item().count(),
+                Component.translatable("killclaude.chest.hint.more", hint(pointed), mc.options.keyShift.getTranslatedKeyMessage()));
+    }
+
+    /** While sneaking, all of it: the card the game shows for an item everywhere, beside the crosshair. */
     static void card(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.screen != null) return;
         int x = g.guiWidth() / 2, y = g.guiHeight() / 2;
         if (holding != null && held > 2) Ui.line(g, x - 10, y + 9, 20, 2, held / (float) HOLD, Ui.CLAY, Ui.SLATE);
-        if (pointed == null) return;
+        if (pointed == null || !mc.options.keyShift.isDown()) return;
         ItemStack stack = pointed.item().stack();
-        String hint = pointed.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint";
-        if (!mc.options.keyShift.isDown()) {
-            ItemLine.draw(g, stack, pointed.item().count(), Component.translatable("killclaude.chest.hint.more",
-                    Component.translatable(hint, mc.options.keyUse.getTranslatedKeyMessage()), mc.options.keyShift.getTranslatedKeyMessage()));
-            return;
-        }
         List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(mc, stack));
         if (pointed.item().count() > 1 && !lines.isEmpty()) lines.set(0, Component.translatable("killclaude.loot.several", lines.get(0), pointed.item().count()));
-        lines.add(Component.translatable(hint, mc.options.keyUse.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
+        lines.add(hint(pointed).copy().withStyle(ChatFormatting.GRAY));
         g.renderTooltip(mc.font, lines, stack.getTooltipImage(), stack, x + 8, y + 4);
+        // Its letters wait for the next flush, and by then other layers have drawn over their depth.
+        g.flush();
     }
 }
