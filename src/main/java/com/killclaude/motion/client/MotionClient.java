@@ -26,7 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
-import net.neoforged.fml.ModList;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -41,12 +41,13 @@ public final class MotionClient {
     /** Ticks from one pose into the next. A blow must not lose its first moment to it. */
     private static final int INTO_MOVE = 2, INTO_STATE = 5, OUT = 4;
 
-    public static void init() {
+    public static void init(IEventBus modBus) {
+        PlayerPacks.init(modBus);
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(STEPS, 500, Footwork::new);
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(STATE, 1000, StateLayer::new);
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(MOVE, 1500, player -> new PlayerAnimationController(player, (controller, data, setter) -> PlayState.STOP));
         KcNetwork.onMotion = MotionClient::receive;
-        if (ModList.get().isLoaded("entity_model_features")) EmfBody.register();
+        EmfBody.register();
         NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre event) -> {
             if (event.getEntity() instanceof AbstractClientPlayer player) TubePose.face(player, event.getPartialTick());
         });

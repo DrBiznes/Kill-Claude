@@ -88,3 +88,18 @@ A co-op roguelite run by an AI director who is also the villain.
     versionRange="${diorama_version_range}"
     ordering="AFTER"
     side="CLIENT"
+
+# Client only: resource packs move the player's body through these two, and our moves go on top (docs/MOTION.md §4).
+[[dependencies.${mod_id}]]
+    modId="entity_model_features"
+    type="required"
+    versionRange="${emf_version_range}"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="entity_texture_features"
+    type="required"
+    versionRange="${etf_version_range}"
+    ordering="AFTER"
+    side="CLIENT"

@@ -32,10 +32,13 @@ The lobby's two robots ([LOBBY.md](LOBBY.md) §5) show them to each other: the g
 
 ## 4. Under a pack that animates the player
 
-**Proposed**, waiting for james (2026-12-28): Fresh Animations and Touch'n Motion do the everyday moves (walking, stairs, a hand on a lever), and ours go on top. Without those mods everything stays as above.
+**Decided** (james, 2026-12-28), part of 0.2.0: Fresh Animations and Touch'n Motion do the everyday moves (walking, stairs, a hand on a lever), and ours go on top. So draw only what is ours: weapons, tools, rides.
+
+- **The mods** come with Gradle, and with the playtest pack. EMF and ETF are required on the client. Touch'n Motion is a file in `libs/touch-n-motion`, because it has no Modrinth page yet.
+- **The two resource packs** may not be in our jar. The playtest pack downloads them into `resourcepacks`, and `PlayerPacks` turns them on, always. If they are missing, a line in the log says so and the body moves as in plain Minecraft.
 
 Such a pack runs through Entity Model Features (EMF) and moves every part of the body after our library has, so our moves were lost. `motion/client/emf/EmfBody` hooks into EMF's public API and lays them over the pack's pose once more.
-What a move doesn't name goes on as the pack has it. A held gun keeps the arms Iron's Arms gave it. It is only registered when EMF is there, and only `motion/client/emf` imports EMF.
+What a move doesn't name goes on as the pack has it. A held gun keeps the arms Iron's Arms gave it. Only `motion/client/emf` imports EMF.
 
 - **Seen with** EMF 3.3.17, ETF 7.2.11, Fresh Animations 1.11.3, Player Extension 1.1, EMF Compat Core 2.4.0, Touch'n Motion 1.0.5 and Sodium 0.8.13: moves, guns, scope, chairlift, all enemies, the hub's people, first person, and a second robot's screen (that one without Sodium).
 - **The same mods without the bridge:** no swing, no hands on the glider, and the gun hangs down.
@@ -44,7 +47,7 @@ What a move doesn't name goes on as the pack has it. A held gun keeps the arms I
 
 ## 5. Open
 
-- The mods and packs of §4 aren't in the playtest pack. Touch'n Motion isn't on Modrinth, so `playtestPack` can't link it ([research](research/PLAYER_ANIMATION.md)).
+- The frame rate with §4 on a real PC, and two real people with it.
 - Slam, Leap, Wall Kick, the wands, eating and the Hookshot have no moves of their own yet.
 - The glider and paper plane are poses only. There is no plane to sit in yet ([HUB.md](HUB.md) §3).
 - Two robots saw each other's moves (2026-12-28). No two people have.
