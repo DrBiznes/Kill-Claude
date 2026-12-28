@@ -388,13 +388,14 @@ public final class PlaygroundSelfTest {
                 then(1, player -> {
                     if (!Playground.isPlayground(player.level()) || com.killclaude.run.RunManager.busy()) com.killclaude.run.RunManager.quit();
                 });
-                // Twice, because the hub's land may still be going up and takes them a little later.
-                for (int i = 0; i < 2; i++) {
-                    then(15, player -> {
-                        if (!Playground.isPlayground(player.level())) Playground.enter(player);
-                    });
-                }
-                RunScripts.until(b.key() + " and back", 600, player -> Playground.isPlayground(player.level()) && !com.killclaude.run.RunManager.busy());
+                // For good, because the hub's land may still be going up and takes them a little later.
+                int[] here = {0};
+                RunScripts.until(b.key() + " and back", 900, player -> {
+                    boolean back = Playground.isPlayground(player.level()) && !com.killclaude.run.RunManager.busy();
+                    if (!Playground.isPlayground(player.level()) && here[0]-- % 20 == 0) Playground.enter(player);
+                    if (back) here[0] = Math.max(1, here[0] + 1);
+                    return back && here[0] > 30;
+                });
             }
         }
     }
