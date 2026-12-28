@@ -98,6 +98,8 @@ public final class PlaygroundSelfTest {
 
     /** What KC_SELFTEST_ONLY can name: one part of the playground, looked at in about a minute. A new feature adds a line and a class of its own. */
     private static final Map<String, Consumer<Map<String, PlacedButton>>> SCRIPTS = new TreeMap<>(Map.ofEntries(
+            // Frame time with three other players and twelve enemies on screen.
+            Map.entry("crowd", CrowdScript::crowd),
             // Every place on the map, the weapon range and the enemy lab. For new ground.
             Map.entry("boards", buttons -> {
                 boards();

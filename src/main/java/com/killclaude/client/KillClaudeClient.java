@@ -86,6 +86,7 @@ public final class KillClaudeClient {
         PlaygroundSelfTestClient.init();
         com.killclaude.client.dev.MotionShots.init();
         com.killclaude.client.dev.BodyCost.init();
+        com.killclaude.client.dev.CrowdProbe.init();
         com.killclaude.client.dev.RoomShotsClient.init();
         com.killclaude.client.dev.MenuSelfTest.init();
         com.killclaude.client.dev.LobbySelfTest.init();
