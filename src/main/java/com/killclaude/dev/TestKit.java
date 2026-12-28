@@ -35,7 +35,7 @@ final class TestKit {
         for (int x = cx - 4; x <= cx + 4; x++) {
             for (int z = cz - 4; z <= cz + 4; z++) level.getChunk(x, z);
         }
-        // Wide enough that a returning chakram that overshoots the player stays in ticking chunks.
+        // Wide enough that a shot that flies on past the player stays in ticking chunks.
         for (int x = cx - 2; x <= cx + 2; x++) {
             for (int z = cz - 2; z <= cz + 2; z++) level.setChunkForced(x, z, true);
         }

@@ -153,12 +153,12 @@ public final class UnlockGameTests {
     public static void poolIsSavedWithTheRun(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
         try {
-            SavePart first = ItemPool.begin(Set.of("retry", "force_push"));
+            SavePart first = ItemPool.begin(Set.of("retry", "reply_all"));
             CompoundTag tag = first.carry(registries);
             check(helper, tag != null && tag.equals(first.save(registries)), "the next layer gets another pool");
             SavePart second = ItemPool.begin(Set.of("frost_wand"));
             second.load(tag, second.version(), registries);
-            check(helper, !ItemPool.allows("retry") && !ItemPool.allows("force_push") && ItemPool.allows("frost_wand"), "another pool after loading");
+            check(helper, !ItemPool.allows("retry") && !ItemPool.allows("reply_all") && ItemPool.allows("frost_wand"), "another pool after loading");
         } finally {
             ItemPool.end();
         }

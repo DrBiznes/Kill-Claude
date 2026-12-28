@@ -27,7 +27,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -262,7 +261,7 @@ final class KitServer {
                     if (!player.isAlive()) return;
                     Vec3 centre = player.position().add(0, height, 0);
                     for (int i = from; i < to; i++) {
-                        Vec3 dir = forward.yRot((float) Math.toRadians(-i * 360.0 / points));
+                        Vec3 dir = forward.yRot((float) Math.toRadians(i * 360.0 / points - 90));
                         KitFx.particles(level, KitFx.TEAL, centre.add(dir.scale(reach)), 1, 0.02, 0);
                         if (i % 8 == 0) KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, centre.add(dir.scale(range * 0.55)), 1, 0, 0);
                     }
@@ -275,7 +274,7 @@ final class KitServer {
             return;
         }
         // Hit 1 sweeps from the right, high to low; hit 2 from the left, low to high.
-        double fromDeg = step == 1 ? 60 : -60, toDeg = -fromDeg;
+        double fromDeg = step == 1 ? -60 : 60, toDeg = -fromDeg;
         double fromY = step == 1 ? 0.45 : -0.35, toY = -fromY;
         int points = 12, ticks = 3;
         for (int t = 0; t < ticks; t++) {

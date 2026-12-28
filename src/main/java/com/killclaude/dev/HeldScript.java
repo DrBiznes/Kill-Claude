@@ -4,14 +4,12 @@ import static com.killclaude.dev.PlaygroundSelfTest.backCamera;
 import static com.killclaude.dev.PlaygroundSelfTest.bladeKeys;
 import static com.killclaude.dev.PlaygroundSelfTest.closeUp;
 import static com.killclaude.dev.PlaygroundSelfTest.frontCamera;
+import static com.killclaude.dev.PlaygroundSelfTest.holdUse;
 import static com.killclaude.dev.PlaygroundSelfTest.look;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.KcIds;
-import com.killclaude.combat.arsenal.ActionServer;
-import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.combat.gun.GunBuilds;
-import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.world.Playground;
 import java.util.ArrayList;
@@ -29,13 +27,13 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The look of every melee and thrown weapon, between a wand and a gun: in your own hand, from behind, from the front,
- * swung or thrown, in the slots and on the ground. For {@link PlaygroundSelfTest}. A new weapon adds its id here.
+ * The look of every melee weapon, between a wand and a gun: in your own hand, from behind, from the front,
+ * swung, in the slots and on the ground. For {@link PlaygroundSelfTest}. A new weapon adds its id here.
  */
 final class HeldScript {
     private HeldScript() {}
 
-    private static final String[] WEAPONS = {"blade", "chakram", "force_push", "reply_all"};
+    private static final String[] WEAPONS = {"blade", "reply_all"};
 
     static void held(Map<String, PlacedButton> buttons) {
         // A number is the ticks a step stands before the next one.
@@ -61,8 +59,11 @@ final class HeldScript {
             });
             then(8, player -> frontCamera = false);
             if (slot >= WEAPONS.length) continue;
-            then(30, player -> swing(player, true));
-            then(40, player -> swing(player, false));
+            // With the real keys: both buttons, one after the other.
+            then(30, player -> bladeKeys = "");
+            then(30, player -> bladeKeys = null);
+            then(4, player -> holdUse = true);
+            then(40, player -> holdUse = false);
         }
         then(40, player -> {
             player.getInventory().clearContent();
@@ -104,11 +105,5 @@ final class HeldScript {
         out.add(new ItemStack(com.killclaude.combat.spell.SpellModule.SPARK_WAND.get()));
         out.add(GunBuilds.create("token_stream"));
         return out;
-    }
-
-    /** The Blade's swings start on the client, all the others here. */
-    private static void swing(ServerPlayer player, boolean down) {
-        if (player.getMainHandItem().is(KitRegistry.BLADE.get())) bladeKeys = down ? "" : null;
-        else ActionServer.onInput(new ArsenalInputPayload(false, down), player);
     }
 }

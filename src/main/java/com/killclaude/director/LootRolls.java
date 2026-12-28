@@ -55,7 +55,7 @@ public final class LootRolls {
 
     /** What sort of thing an entry is. A recipe asks for kinds, so a chest never gives three scrolls. */
     public enum Kind {
-        /** Guns, melee, wands, books, the Chakram, summons: something you fight with. */
+        /** Guns, melee, wands, books, summons: something you fight with. */
         WEAPON,
         /** Passive items. */
         ITEM,
@@ -298,7 +298,6 @@ public final class LootRolls {
     public static void registerFallbacks() {
         for (GunBuilds.GunBuild build : GunBuilds.pool()) fallback("gun/" + build.id(), Kind.WEAPON, 1.0, () -> GunBuilds.create(build));
         fallback("blade", Kind.WEAPON, 1.0, () -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(com.killclaude.KcIds.BLADE)));
-        fallback("chakram", Kind.WEAPON, 1.0, () -> new ItemStack(ThrownModule.CHAKRAM.get()));
         fallback("ember_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.EMBER_WAND.get()));
         fallback("frost_wand", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.FROST_WAND.get()));
         fallback("book_garbage", Kind.WEAPON, 1.0, () -> new ItemStack(SpellModule.BOOK_OF_GARBAGE_COLLECTION.get()));

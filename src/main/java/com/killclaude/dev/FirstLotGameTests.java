@@ -2,14 +2,6 @@ package com.killclaude.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
-import com.killclaude.combat.arsenal.ActionServer;
-import com.killclaude.combat.arsenal.ArsenalInputPayload;
-import com.killclaude.combat.gun.GunBuilds;
-import com.killclaude.combat.gun.GunKit;
-import com.killclaude.combat.shove.ShoveModule;
-import com.killclaude.combat.shove.ShoveTuning;
-import com.killclaude.combat.spell.SpellModule;
-import com.killclaude.combat.spell.SpellTuning;
 import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.items.ItemTuning;
 import com.killclaude.items.Passive;
@@ -17,15 +9,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Force Push, Attention Head and Backprop (docs/m2b/items.md, docs/m1b/arsenal.md), one after the other on one floor. */
+/** Attention Head and Backprop (docs/m2b/items.md, docs/m1b/arsenal.md), one after the other on one floor. */
 @GameTestHolder(KillClaude.MODID)
 public final class FirstLotGameTests {
     private FirstLotGameTests() {}
@@ -37,45 +26,6 @@ public final class FirstLotGameTests {
         e.getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
         e.setHealth((float) health);
         return e;
-    }
-
-    /** A thrown Token hurts itself on a wall, and one in between is hit by the one that flies. */
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "lot1_shove", timeoutTicks = 120)
-    public static void forcePushThrows(GameTestHelper helper) {
-        Stage s = new Stage(helper, AT);
-        s.sheetNoCrit();
-        s.player.getInventory().setItem(0, new ItemStack(ShoveModule.FORCE_PUSH.get()));
-        s.player.getInventory().selected = 0;
-        for (int x = -7; x <= 7; x++) for (int y = 1; y <= 6; y++) s.level.setBlock(AT.offset(x, y, 6), Blocks.STONE.defaultBlockState(), 3);
-        LivingEntity[] tokens = new LivingEntity[2];
-        LivingEntity heavy = sturdy(s.enemy(KcIds.id("spinner"), new Vec3(3, 1, 1.5)), 500);
-        helper.onEachTick(s::tick);
-        helper.runAtTickTime(5, () -> {
-            tokens[0] = sturdy(s.enemy(KcIds.TOKEN, new Vec3(0, 1, 2.5)), 200);
-            ((Mob) tokens[0]).setNoAi(false);
-            ActionServer.onInput(new ArsenalInputPayload(false, true), s.player);
-            ActionServer.onInput(new ArsenalInputPayload(false, false), s.player);
-        });
-        helper.runAtTickTime(40, () -> {
-            double wall = 200 - tokens[0].getHealth(), slab = 500 - heavy.getHealth();
-            s.check(Math.abs(wall - ShoveTuning.DAMAGE - ShoveTuning.CRASH_WALL) < 0.1, "wall crash: " + wall);
-            s.check(Math.abs(slab - ShoveTuning.DAMAGE - ShoveTuning.HEAVY_BONUS) < 0.1, "too heavy to throw: " + slab);
-            tokens[0].discard();
-            heavy.discard();
-            tokens[0] = sturdy(s.enemy(KcIds.TOKEN, new Vec3(0, 1, 1.5)), 200);
-            tokens[1] = sturdy(s.enemy(KcIds.TOKEN, new Vec3(0, 1, 5)), 200);
-            for (LivingEntity t : tokens) ((Mob) t).setNoAi(false);
-            ActionServer.onInput(new ArsenalInputPayload(false, true), s.player);
-            ActionServer.onInput(new ArsenalInputPayload(false, false), s.player);
-        });
-        helper.runAtTickTime(75, () -> {
-            double first = 200 - tokens[0].getHealth(), second = 200 - tokens[1].getHealth();
-            s.check(first >= ShoveTuning.DAMAGE + ShoveTuning.CRASH_ENEMY - 0.1, "the one that flew: " + first);
-            s.check(second >= ShoveTuning.CRASH_ENEMY - 0.1, "the one it hit: " + second);
-            for (LivingEntity t : tokens) t.discard();
-            s.done();
-        });
     }
 
     /** It shoots what you look at, harder with time, and leaves alone what you don't. */

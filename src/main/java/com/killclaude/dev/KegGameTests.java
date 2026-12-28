@@ -5,7 +5,6 @@ import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.keg.KegEntity;
 import com.killclaude.combat.keg.KegTuning;
 import com.killclaude.combat.spell.SpellModule;
-import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.combat.weapon.KitTuning;
 import com.killclaude.dev.ItemGameTests.Stage;
@@ -58,14 +57,6 @@ public final class KegGameTests {
         opens(helper, new BlockPos(-20, 110, -10), 6, s -> {
             s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SpellModule.SPARK_WAND.get()));
             SpellModule.SPARK_WAND.get().press(s.player, s.player.getMainHandItem(), false);
-        });
-    }
-
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
-    public static void aChakramOpensThePopper(GameTestHelper helper) {
-        opens(helper, new BlockPos(-20, 126, -10), 6, s -> {
-            s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ThrownModule.CHAKRAM.get()));
-            ThrownModule.CHAKRAM.get().press(s.player, s.player.getMainHandItem(), false);
         });
     }
 
