@@ -34,7 +34,6 @@ public final class Unlocks {
         lock("backprop", Deed.DOWNS, 3);
         lock("lazy_loading", Deed.WEAPONS_CARRIED, 5);
         lock("frost_wand", Deed.SHRINES, 2);
-        lock("force_push", Deed.GOLDEN_CHESTS, 1);
         lock("long_context", Deed.WINS, 1);
         lock("reply_all", Deed.BOSSES, 6);
         lock("book_of_full_attention", Deed.SPELL_KILLS, 150);

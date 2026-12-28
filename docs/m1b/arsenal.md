@@ -22,8 +22,7 @@ Where this page and an older plan disagree, this page wins and COMBAT has been u
    zone. They become Ignite and Frost when statuses land (M3).
 6. **Our weapons and spells use one input path** (§3): a held "action item" owns LMB/RMB in a zone,
    like the Blade. Cooldowns are the vanilla item cooldown (hotbar sweep). Charges are the item bar.
-7. **Chakram follows Mojang's Throwing Disc** (announced Nov 2026 for the first 2027 drop: ricochets
-   off hard blocks, hits several targets) plus our own return-and-catch rule (§4).
+7. **The Chakram and Force Push are out of the game** (**Decided**, james, 2026-12-28), the Chakram's starting set too. git has their code, last in `5e708740`.
 8. **The Blade combo reads like Zelda: no HUD.** The combo pips are removed. Each hit is told apart by
    its swing direction, its arc particles and a rising pitch; hit 3 is a spin (§6).
 9. Art is placeholder: items borrow vanilla textures through their item models until Blockbench work.
@@ -158,60 +157,28 @@ zone, swallows vanilla attack/use, and sends press/release edges (`ArsenalInputP
 taken when the item has a secondary, so an offhand shield still raises under a wand without one.
 The server re-reads the held item on every input and ticks held items. Everything is decided there.
 
-## 3a. How a melee or thrown weapon looks (2026-12-28)
+## 3a. How a melee weapon looks (2026-12-28)
 
 **Decided** (james): they are 3D like the wands and guns, and still low resolution, 16x, the way Wynncraft does it. The rest is **Claude's call**, awaiting playtest.
 
 - **One pixel is one sixteenth of a block,** never finer. The colours are drawn pixel by pixel, no noise and no gradients.
 - **A weapon is a few pixel drawings with thickness.** `art/items/melee_kit.py` cuts a drawing into boxes, and each letter has a colour and a thickness. Edges are thin (0.6), blades 1.4 to 2, fittings 2.6 to 3.4. The steps between them make it 3D.
-- **The same materials on every one:** black steel, an edge of teal light that glows in the dark, brass where parts meet, brown leather where the hand goes, one spot of clay. Cream is for Force Push's rim and Reply All's front arrow. New colours go in the kit, so that the next weapon can have them.
-- **The shape says which weapon it is,** in the slot too: a broad clipped blade, a ring with four swept teeth, a plate with two arrows, the reply-all icon on a pole.
+- **The same materials on every one:** black steel, an edge of teal light that glows in the dark, brass where parts meet, brown leather where the hand goes, one spot of clay. Cream is for Reply All's front arrow. New colours go in the kit, so that the next weapon can have them.
+- **The shape says which weapon it is,** in the slot too: a broad clipped blade, the reply-all icon on a pole.
 - **Size:** 15 to 45 pixels long. In your own hand it stays in the right third of the screen.
 
 **To make a new one:** a function in `art/items/melee_models.py` with its drawings and its poses, then `python art/items/melee_models.py <name>`, which writes the finished model and texture (64 x 64).
 Handles stand upright and the edge faces north (-z). Keep two drawings from sharing a plane, or they flicker: move one by 0.03.
 Then add its id to `dev/HeldScript` and run `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=held scripts/cloud-client.sh`. In a minute and a half it takes pictures of every weapon beside a wand and a gun: in your hand, from outside, swung, in the slots, on the ground.
-A thrown weapon flies as the same model, in its `fixed` pose. While it is out, `chakram_thrown` stays in the slot and the hand.
 
-## 4. Thrown weapons and grenades
+**In your own hand** (2026-12-28, after james: the first-person view of the new models was "off" and looked "weird"; awaiting playtest). Rules for the next one too:
 
-**Chakram** (Chakram set; Uncommon as loot). Reworked 2026-11-30 after the first playtest (§9).
+- **Show the edge and the handle, not the flat side.** The weapon leans forward and in, its edge towards the middle of the screen, and the handle runs out of the picture at the bottom right, where the hand is. The first poses had the flat side to the camera and the handle outside the picture, so it looked like a sign that floats there.
+- **`in_hand(rotation, scale, grip)`** in `melee_models.py` puts the drawing's height `grip` in the hand. Everything turns about that point.
+- **A swing goes through poses of its own,** in `combat/arsenal/client/MeleeHandClient`: strike, stay there a moment, come back. It has its own clock, not vanilla's swing, and the next swing sets out from wherever the last one had got to. So the Blade's three hits are one movement: right to left, back again, all the way round.
+- **The light goes the way the hand goes.** The arcs of the Blade and of Reply All are drawn from the right, like the swing. They ran the other way before.
 
-The Chakram is a **weapon class**: `ChakramItem` takes a `ChakramStats` record, and the entity reads
-its stats from the item it was thrown from and draws that item. A new tier is one more registered item
-with its own stats and art. The Chakram here is the base tier (`ChakramStats.BASE`). Direction (user
-pick): **trick-shot ricochet**.
-
-- LMB throws it flat along your look: 1.8 blocks/tick, no gravity for the first 14 blocks.
-- **Ricochet:** it bounces off any solid block face (reflects), up to 3 times. Each bounce adds +25%
-  damage and a little airtime. **Bank-shot assist:** after a bounce, if an enemy is in sight within
-  35° of the new course and 14 blocks, it steers straight at it (a chime marks the lock). Bank shots
-  are meant to land.
-- **Cuts:** 9 damage, kind RANGED, to every enemy it passes, on the way out and on the way back. One
-  enemy can be hit at most once every 5 ticks, so out + back = two hits, and a tight ricochet can
-  hit the same enemy again. Hit box reaches 0.7 blocks up and down.
-- **Return:** after its last bounce, 18 blocks out, or 1.5 s, it homes back to you through walls.
-  RMB recalls it early.
-- **Catch (the rule the first playtest couldn't read):** it is always caught on its own when it
-  reaches you, then there's a 10-tick recovery (the hotbar sweep). **Perfect catch:** on the way back,
-  within 4.5 blocks, the disc slows to 0.9 blocks/tick, grows, pulses and flashes, and you alone hear
-  a bell. Press LMB then (or up to 3 ticks before) and it is caught out of the air and **thrown
-  again at once** with no recovery. The old "airborne catch refunds the cooldown" rule is gone.
-- While it's out, the hotbar icon turns into a hollow dashed ring (item property `killclaude:thrown`),
-  not a fake cooldown. One in flight per Chakram item.
-- If you die, leave or swap dimension it vanishes and the item is ready again. The item never leaves
-  your inventory.
-- **Feel:** the client flies its own copy of the disc between server updates (no 20 Hz stepping).
-  Full-bright, banked into its course, spinning fast. A teal trail that brightens and sparks with
-  each bounce. A rising-pitch slice on each enemy cut in one throw. Crit and spark bursts on banked
-  hits. A ping that rises with each bounce. The model is drawn in `art/items/melee_models.py` (§3a)
-  (+ `chakram_thrown.png`), painted by script until Blockbench.
-- **DPS (balanced against the other starting weapons, user call):** a plain throw at one enemy is
-  2 × 9 per ~30-tick cycle ≈ 12 DPS. Perfect catches cut the cycle to ~20 ticks ≈ 18 DPS. Bank shots
-  add +25% per bounce. For reference: Spark Wand ≈ 15 DPS (homing, ranged), Blade ≈ 35 (melee,
-  in reach). The Chakram trades single-target DPS for crowd cutting and bank shots around cover.
-
-**Bows:** Bows were cut on 2026-11-30 (user call): Blade, Chakram, guns and summoner cover the roster.
+## 4. Grenades and summons
 
 **Summoner** (COMBAT §2.3b; loot). Built 2026-11-30. The first companion is a **wolf** (user call,
 for now). Little Claude and other companions come later. Code: `combat/summon`.
@@ -243,19 +210,6 @@ for now). Little Claude and other companions come later. Code: `combat/summon`.
 | **Rate Limiter** | Stasis charge. Sticks where it lands; for 5 s every enemy in 5 blocks is slowed 60% and enemy projectiles in range freeze in place, then shatter (deleted) |
 
 Player things stay teal. Grenade telegraphs (fuse ring) are teal too, never white.
-
-## 4a. Force Push (2026-12-27, awaiting playtest)
-
-A Rare melee weapon, a ram with a broad plate. Code `combat/shove`, numbers in `ShoveTuning`, model from `art/items/melee_models.py` (§3a).
-
-- **LMB,** held to repeat every 14 ticks: shoves everything within 4.2 blocks and 120° for 6 damage. **Light** enemies (`KcEnemy.isLaunchable`) are thrown where you aim.
-  Into a wall: 22 more. Into another enemy: 16 to both, and that one flies on if it is light, up to three times.
-- **Heavy** enemies and bosses hardly move. They take the force at once, 20 more, so it is never useless: 26 a shove is 37 a second, a little under the Blade.
-- **RMB,** held for 16 ticks and let go: `--force`, 7 blocks, 60°, everything ×1.7. Let go early it is a plain shove.
-- It never moves the player, so it opens no secrets.
-- **For the director:** turns walls and crowds into weapons; best against many small enemies near something solid.
-- Loose objects fly too (COMBAT_AND_ITEMS §2.7b).
-- The range's targets don't move, so try the throws in the enemy lab.
 
 ## 4b. Reply All (2026-12-28, Claude's call, awaiting playtest)
 
@@ -300,27 +254,25 @@ Reroll Shrine are next to it ([../dev/PLAYGROUND.md](../dev/PLAYGROUND.md)).
 
 ## 8. Verified (2026-11-30)
 
-- `gradlew runGameTestServer`: all 13 pass. New in `dev/ArsenalGameTests`, `ChakramGameTests`, `SpellGameTests` and `SummonGameTests`:
+- `gradlew runGameTestServer`: all 13 pass. New in `dev/ArsenalGameTests`, `SpellGameTests` and `SummonGameTests`:
   - `gunBuildsBake`: all 30 builds bake, with the right modifiers, rarity, build id and a full magazine;
   - `gunModifierLock`: G (through the real packet handler and the mixin) opens for a plain gun outside
     a zone, and stays shut for a build, and for a plain gun inside a zone;
-  - `chakramRicochetsAndReturns`: hits a Token, bounces, comes back and is caught;
   - `grenadeExplodes`, `spellsWork` (Spark hits, a book spends and refills a charge, Interrupt
     deletes enemy shots), `startingSets`.
 - Playground self-test: every Start set and Loot button answers `success 1`; no model or texture
   errors in the log.
 
-Second weapons pass (2026-11-30), `gradlew runGameTestServer`: all 18 pass. New: `chakramPerfectCatch`,
-`chakramBankShotAssist`, `summonCapAndExit` (cap 2, oldest replaced, wolves gone when the owner
+Second weapons pass (2026-11-30), `gradlew runGameTestServer`: all 18 pass. New: `summonCapAndExit` (cap 2, oldest replaced, wolves gone when the owner
 dies), `whipTagsForWolf`, `companionsAreAllies` (no player target, gone on logout). Summoner floors are in the x−16 column. Changing dimension isn't testable with a fake player on the test
 server. The playground self-test (client) was not run this pass.
 
-**Not verified (needs the playtest):** how any of it feels: Chakram catch timing, grenade arcs, spell
+**Not verified (needs the playtest):** how any of it feels: grenade arcs, spell
 readability, the Blade swing and hand motion, the guns' balance against our enemies, co-op.
 
 Test notes: GameTests that need damage must stand inside the arena's bounds in the arena dimension
-(the arena returns anyone outside them to its spawn), and keep a wide ring of chunks forced so a
-returning chakram doesn't freeze in an unticked chunk.
+(the arena returns anyone outside them to its spawn), and keep a wide ring of chunks forced so that
+nothing in flight freezes in an unticked chunk.
 
 ## 9. First playtest (user, 2026-11-30)
 
@@ -328,17 +280,16 @@ returning chakram doesn't freeze in an unticked chunk.
 - **Wands:** feel great.
 - **Chakram:** needs a lot of work. Specifics (asked 2026-11-30): aiming felt good and it always came
   back, but the catch was unreadable ("does it auto catch? does catching reduce the cooldown?"), the
-  flight looked bad, and it felt weak and boring. Reworked (§4): Perfect catch, client flight, juice,
+  flight looked bad, and it felt weak and boring. Reworked: Perfect catch, client flight, juice,
   bank-shot assist, DPS matched to the other starters. Second playtest (2026-11-30): "it all feels
-  great". Kept as the base Chakram.
+  great". Taken out on 2026-12-28, after 0.1.0 (§0).
 - Requests: a bow line with magic effects (COMBAT §2.3a; later cut, §10), a fourth weapon class in the Terraria
   sense, the summoner (COMBAT §2.3b), and companions from items, including a Claude-themed one.
 
 ## 10. Next weapons pass
 
-1. Chakram rework from the user's playtest notes.
-2. ~~Bows~~: Bows were cut on 2026-11-30 (user call): Blade, Chakram, guns and summoner cover the roster.
-3. Summoner line and companions (COMBAT §2.3b): companion base, one summon item (a **wolf** for now,
+1. ~~Bows~~: cut on 2026-11-30 (user call).
+2. Summoner line and companions (COMBAT §2.3b): companion base, one summon item (a **wolf** for now,
    user call), one whip. **Built** (§4, Summoner): Wolf Whistle + Tagging Whip. Awaiting playtest.
 
 Weapons are classes (COMBAT §2.3): each of these is the base weapon of its class. Many more unique

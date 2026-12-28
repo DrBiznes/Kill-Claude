@@ -40,7 +40,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
 | `hub_monument` | **The monument** | One slot for each branch in the game (GAME_DESIGN §2.3a) | | 17, 120, 31 | 7 |
-| `class_hall` | **The class hall** | Your **starting items:** a bay and a teacher for each class | The teachers | 50, 120, 14 | 16 |
+| `class_hall` | **The class hall** | Your **starting items:** a bay and a teacher for each class. The fourth bay was the Chakram's; now it is a **music corner** with note blocks and a bell you can play, until a new class needs it | The teachers | 50, 120, 14 | 16 |
 | `range` | **The training ground** | **Trying weapons** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27): racks with every weapon you have unlocked, to borrow while you are here, and dummies close by, far off, moving and in a group | Someone who keeps score | 90, 122, -18 | 18 |
 | `storage` | **The storage hall** | **Unlocks,** built ([UNLOCKS.md](UNLOCKS.md) §4). Every base has one: walls of barrels with every item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27) | The storekeeper, who has a system | 44, 120, -24 | 11 |
 | `trophies` | **The trophy house** | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |

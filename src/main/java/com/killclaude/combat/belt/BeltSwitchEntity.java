@@ -28,7 +28,7 @@ public class BeltSwitchEntity extends LivingEntity {
     private static final EntityDataAccessor<Integer> DATA_TURNS = SynchedEntityData.defineId(BeltSwitchEntity.class, EntityDataSerializers.INT);
 
     private int lastHit = -BeltTuning.SWITCH_REST;
-    /** The last thing in flight that hit it. One that comes back, like a chakram, doesn't turn it again. */
+    /** The last thing in flight that hit it. One that comes back doesn't turn it again. */
     private @Nullable Entity thrown;
     private @Nullable Consumer<ServerPlayer> onHit;
     /** How far round it is drawn, in half turns. Client only. */
