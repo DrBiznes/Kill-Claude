@@ -419,31 +419,8 @@ public final class RunSelfTest {
             if (layer < LAYERS) now = cross(now, number % 2 == 1);
         }
         after(map, seed, marker, before, Run.Outcome.WON, now, number % 2 == 1 ? LAYERS - 1 : 0);
-        for (WholeRunCheck player : kept) on(() -> player.after(server, won)).forEach(RunSelfTest::problem);
-    }
-
-    /** What a whole run has to add to a profile. */
-    private static List<String> keeps(Run run, List<String> worlds, com.killclaude.meta.Worlds before, com.killclaude.world.hub.keepsakes.RunLog log, com.killclaude.meta.unlock.Unlocked deeds) {
-        List<String> out = new ArrayList<>();
-        var now = com.killclaude.meta.Profiles.get(me(), com.killclaude.meta.Worlds.PART);
-        for (String world : worlds) {
-            int visits = now.get(world).visits() - before.get(world).visits(), beaten = now.get(world).beaten() - before.get(world).beaten();
-            if (visits != 1 || beaten != 1) out.add(world + " has " + visits + " more visits and " + beaten + " more wins");
-        }
-        for (var stage : Layers.ENDING) if (now.hasVisited(stage.id())) out.add(stage.id() + " counts as a world");
-        var written = com.killclaude.meta.Profiles.get(me(), com.killclaude.world.hub.keepsakes.RunLog.PART);
-        if (written.total() != log.total() + 1 || written.entries().getFirst().end() != com.killclaude.world.hub.keepsakes.RunLog.End.WON || written.entries().getFirst().layer() != worlds.size()) {
-            out.add("the lighthouse's log went from " + log.total() + " to " + written.total() + ", " + written.entries());
-        }
-        var did = com.killclaude.meta.Profiles.get(me(), com.killclaude.meta.unlock.Unlocked.PART);
-        for (var deed : List.of(com.killclaude.meta.unlock.Deed.RUNS, com.killclaude.meta.unlock.Deed.WINS)) {
-            if (did.count(deed.id()) != deeds.count(deed.id()) + 1) out.add(deed.id() + " went from " + deeds.count(deed.id()) + " to " + did.count(deed.id()));
-        }
-        if (run.beaten().size() != worlds.size()) out.add("beaten: " + run.beaten());
-        // The playground is no save of the game, so it can't keep that. The hub's robot wins in a real one.
-        if (com.killclaude.world.Home.isHome(server) && !com.killclaude.world.Home.claudeSaved(server)) out.add("Claude is not saved");
-        if (RunManager.left(server) != null) out.add("a finished run can be gone on with");
-        return out;
+        Run last = now;
+        for (WholeRunCheck player : kept) on(() -> player.after(server, won, last)).forEach(RunSelfTest::problem);
     }
 
     /** A run as the hub starts it: through all its layers and the ending, and then everything it leaves in the profile. */
@@ -455,9 +432,8 @@ public final class RunSelfTest {
         });
         packFriend();
         Vec3 home = on(() -> me().position());
-        var worldsBefore = on(() -> com.killclaude.meta.Profiles.get(me(), com.killclaude.meta.Worlds.PART));
-        var logBefore = on(() -> com.killclaude.meta.Profiles.get(me(), com.killclaude.world.hub.keepsakes.RunLog.PART));
-        var deedsBefore = on(() -> com.killclaude.meta.Profiles.get(me(), com.killclaude.meta.unlock.Unlocked.PART));
+        List<WholeRunCheck> kept = on(() -> party().stream().map(WholeRunCheck::of).toList());
+        List<Run> won = new ArrayList<>();
         Component refused = on(() -> RunManager.start(server, party(), null, seed, StartingSet.BLADE));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
@@ -476,6 +452,7 @@ public final class RunSelfTest {
                 check(now.outcome() == Run.Outcome.WIPED, "the run ended " + now(now));
                 return;
             }
+            won.add(now);
             if (layer < worlds.size() || !Layers.ENDING.isEmpty()) now = cross(now, leaving);
         }
         for (int i = 0; i < Layers.ENDING.size(); i++) {
@@ -492,7 +469,7 @@ public final class RunSelfTest {
         until("the way home", 400, () -> RunManager.current() == null);
         waitTicks(60);
         check(end.outcome() == Run.Outcome.WON, "the run ended " + now(end));
-        on(() -> keeps(end, worlds, worldsBefore, logBefore, deedsBefore)).forEach(RunSelfTest::problem);
+        for (WholeRunCheck player : kept) on(() -> player.after(server, won, end)).forEach(RunSelfTest::problem);
         home(end, marker, home);
         log("whole run with seed {} is won after {} s", seed, end.ticks() / 20);
     }

@@ -8,6 +8,7 @@ import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.enemy.boss.CollectorArmEntity;
 import com.killclaude.enemy.boss.CollectorArmEntity.Phase;
+import com.killclaude.enemy.boss.CollectorArmEntity.Thing;
 import com.killclaude.enemy.boss.CollectorEntity;
 import com.killclaude.enemy.boss.ExamYard;
 import com.killclaude.enemy.boss.ThermostatEntity;
@@ -264,24 +265,30 @@ public final class LastBossGameTests {
         Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
         CollectorEntity boss = enter(s, EnemyEntities.COLLECTOR.get().create(s.level), floor.middle, 2);
         boss.setYard(floor);
-        Map<CollectorArmEntity.Thing, Integer> struck = new HashMap<>();
-        int[] jumped = {0};
-        boolean[] high = {false};
+        // Each has its turn, one after the other, and the bell a second one with the player in the air.
+        List<Thing> turns = List.of(Thing.ANCHOR, Thing.BELL, Thing.HOSE, Thing.IDOL, Thing.BELL);
+        int[] turn = {0}, hits = new int[turns.size()];
+        boolean[] strikes = {false};
         helper.onEachTick(() -> {
             s.tick();
             s.player.invulnerableTime = 0;
-            List<CollectorArmEntity> busy = boss.arms().stream().filter(arm -> arm.phase() == Phase.ATTACK).toList();
-            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
-            if (hurt && busy.size() == 1) {
-                if (high[0] && busy.getFirst().thing() == CollectorArmEntity.Thing.BELL) jumped[0]++;
-                else struck.merge(busy.getFirst().thing(), 1, Integer::sum);
-            }
-            high[0] = struck.containsKey(CollectorArmEntity.Thing.BELL);
-            stand(s, floor.middle.add(0, high[0] && busy.stream().anyMatch(arm -> arm.thing() == CollectorArmEntity.Thing.BELL) ? 0.8 : 0, -6));
+            if (turn[0] == turns.size()) return;
+            Thing thing = turns.get(turn[0]);
+            boss.letOnly(thing);
+            CollectorArmEntity arm = boss.arms().stream().filter(a -> a.thing() == thing).findFirst().orElse(null);
+            if (arm == null) return;
+            boolean attacks = arm.phase() == Phase.ATTACK;
+            if (strikes[0] && s.player.getHealth() < s.player.getMaxHealth()) hits[turn[0]]++;
+            if (strikes[0] && !attacks) turn[0]++;
+            strikes[0] = attacks;
+            // On the far side of it from the middle, out of reach of the slap.
+            Vec3 out = arm.position().subtract(floor.middle).multiply(1, 0, 1).normalize();
+            stand(s, arm.position().add(out.scale(6)).add(0, attacks && turn[0] == 4 ? 0.8 : 0, 0));
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(struck.size() == 4, "struck by " + struck);
-            helper.assertTrue(jumped[0] == 0, "the ring hit somebody in the air");
+            helper.assertTrue(turn[0] == turns.size(), "at turn " + turn[0] + ", hits " + Arrays.toString(hits));
+            for (int i = 0; i < 4; i++) s.check(hits[i] > 0, turns.get(i) + " struck nobody");
+            s.check(hits[4] == 0, "the ring hit somebody in the air");
             leave(s, boss);
         });
     }
