@@ -29,13 +29,10 @@ II
 III
 IIII
 IIIII
-IIIIII
-IIIIIII
-IIIIOO
-IIOCC
-Io.CC
-o...CC
-....CC
+IIIO
+I.CC
+...C
+...CC
 """
 HAND = """
 ...II
@@ -166,7 +163,7 @@ def spark(step):
 
 def badge(text):
     img = outlined(draw(blank(), ARROW))
-    mark = outlined(draw(blank(), text, 10, 10))
+    mark = outlined(draw(blank(), text, 9, 9))
     img.alpha_composite(mark)
     return img.resize((SIZE * ZOOM, SIZE * ZOOM), Image.NEAREST)
 
