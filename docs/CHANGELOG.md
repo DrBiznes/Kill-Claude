@@ -7,6 +7,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 
 - **The Fine Print**, a giant pop-up storybook, is a new world for layer 3: The Paper Dragon, The Magic Lantern, The Page Turner, and The Ghostwriter at the end, a printing press that turns the page
   under you. For the last fight the castle folds down flat.
+- The Fine Print has a miniature of its own on the way to the hub's gate.
 - Its people are the **Dog-Ears**, sheets of paper with a folded corner. One of them runs The Footnote and sells **Regularization:** more damage for each different item you carry. A new enemy
   there, the **Outliner**, draws a line around you, and what is inside when it closes pops up.
 
