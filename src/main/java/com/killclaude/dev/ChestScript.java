@@ -107,9 +107,13 @@ final class ChestScript {
 
     /** Full pack and hotbar: an item for an item, a weapon for a weapon, leaving it, and one that lies on the ground. */
     static void swap(Map<String, PlacedButton> buttons) {
+        go(buttons, "near", 30);
         then(5, player -> {
             player.setGameMode(GameType.ADVENTURE);
             player.getInventory().clearContent();
+            // From the last time.
+            BlockPos chest = ChestStation.where(ChestKind.LARGE);
+            if (chest != null) player.serverLevel().getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(chest).inflate(16)).forEach(ItemEntity::discard);
         });
         go(buttons, "full", 5);
         before(ChestKind.LARGE);
@@ -146,9 +150,12 @@ final class ChestScript {
         go(buttons, "real", 5);
     }
 
+    /** Until the window opens: a slow client misses short presses, and what comes out of the chest may not be up yet. */
     private static void click() {
-        then(2, player -> PlaygroundSelfTest.holdUse = true);
-        then(1, player -> PlaygroundSelfTest.holdUse = false);
+        for (int i = 0; i < 10; i++) {
+            then(3, player -> PlaygroundSelfTest.holdUse = Swaps.current(player) == 0);
+            then(5, player -> PlaygroundSelfTest.holdUse = false);
+        }
     }
 
     /** What the robot gives for it: the last thing that can go, a stack of three if there is one, for the picture. */
