@@ -46,7 +46,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           # Minecraft, NeoForge and the libraries, made ready once and not on every run. By itself it only saves on main.
-          cache-read-only: false # for one run, to see that saving and restoring work
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
 
       - name: Build
         run: ./gradlew build --console=plain
