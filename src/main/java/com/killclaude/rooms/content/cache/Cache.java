@@ -115,6 +115,8 @@ public final class Cache {
         if (bare) site.plots.addAll(PLOTS);
         else {
             CacheMassing.build(s, land, openRoof);
+            // Under the bow of the ship on its chains.
+            site.sights.put("wreck", new Vec3(-59.5, SAND + 1, -32.5));
             PumpHouse.build(site, s);
             CacheDoors.build(site, s);
             CacheChest.build(site, s);
