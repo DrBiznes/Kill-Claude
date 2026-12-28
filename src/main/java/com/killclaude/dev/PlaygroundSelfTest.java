@@ -466,6 +466,8 @@ public final class PlaygroundSelfTest {
     public static volatile String viewNow = "";
     /** Blocks from the player's eyes to what the crosshair of the view over the shoulder sits on, and to the camera. */
     public static volatile double aimNow, cameraNow;
+    /** The block the client's crosshair is on, or null. */
+    public static volatile BlockPos crosshair;
     /** The walk-backwards key. */
     public static volatile boolean holdBack;
     /** The run self-test walks and jumps with these. */

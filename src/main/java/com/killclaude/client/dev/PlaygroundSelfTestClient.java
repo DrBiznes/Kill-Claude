@@ -13,6 +13,8 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
@@ -122,9 +124,10 @@ public final class PlaygroundSelfTestClient {
         if (!PlaygroundSelfTest.ENABLED) return;
         // As the mouse does it: down once, before the game looks at its keys. Whoever takes the click may let the key go, and it stays up.
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> {
+            Minecraft mc = Minecraft.getInstance();
+            PlaygroundSelfTest.crosshair = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : null;
             boolean wants = PlaygroundSelfTest.walk.contains("r");
             if (wants && !rightHeld) {
-                Minecraft mc = Minecraft.getInstance();
                 net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
                 mc.options.keyUse.setDown(true);
             }
