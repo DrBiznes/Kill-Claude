@@ -1,5 +1,6 @@
 package com.killclaude.ending.road;
 
+import com.killclaude.follower.WalkingClaude;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.show.Prop;
@@ -16,9 +17,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -29,12 +33,18 @@ import org.joml.Vector3f;
  * and the way to the next stage doesn't wait for it.
  */
 public final class PortalHome extends Show {
-    /** Ticks from the win: it opens once the words of the win are off the screen, he sees it, runs, is through, it snaps, its pieces are gone. */
-    private static final int OPENS = 110, SEES = OPENS + 24, RUNS = SEES + 22, THROUGH = RUNS + 26, SNAPS = THROUGH + 5, GONE = SNAPS + 34;
-    /** How long the party has to stay for all of it. */
-    public static final int LENGTH = GONE + 6;
+    /** It opens this long after the win, once the words of the win are off the screen, or when Claude and the Keeper are done talking, but not later than this. */
+    private static final int OPENS = 110, LATEST = 300;
+    /** Ticks from then on: he sees it, and runs. */
+    private static final int SEES = 24, RUNS = SEES + 22;
+    /** Ticks from when he is through: it snaps, its pieces are gone. */
+    private static final int SNAPS = 5, GONE = SNAPS + 34;
+    /** How long the party stays at least. The rest it asks for once it is open. */
+    public static final int LENGTH = OPENS + RUNS + GONE + 40;
 
     private static final double RADIUS = 2.9, MIDDLE = 3.1, RUN = 7.5;
+    /** Blocks a tick, and from how far off he runs there himself. */
+    private static final double SPEED = 0.3, FAR = 24;
     private static final int STONES = 18;
 
     /** Something of the portal: its middle counted from the middle of the ring (aside, up, along the way through), and its size. */
@@ -43,7 +53,12 @@ public final class PortalHome extends Show {
     private record Place(Vec3 foot, Direction way, double score) {}
 
     private final List<Piece> stones = new ArrayList<>(), picture = new ArrayList<>();
-    private @Nullable Place place;
+    /** Set as soon as it opens. */
+    private Place place;
+    private int opened = -1, through = RUNS + (int) (RUN / SPEED);
+    /** Where he runs from, in front of the portal, and through it. */
+    private Vec3 from = Vec3.ZERO, before = Vec3.ZERO, in = Vec3.ZERO;
+    private float looked;
     private @Nullable ClaudeEntity claude;
 
     public PortalHome(LiveSite site) {
@@ -52,33 +67,48 @@ public final class PortalHome extends Show {
 
     @Override
     protected boolean play() {
-        if (site.site.examFloor == null || t > GONE) return true;
-        if (t == OPENS) {
-            place = find();
-            build();
-            claude = come();
-            sound(SoundEvents.BEACON_ACTIVATE, 1);
+        if (site.site.examFloor == null) return true;
+        if (opened < 0) {
+            if (t < OPENS || t < LATEST && he() != null && he().talking()) {
+                site.run.stay(LENGTH - OPENS);
+                return false;
+            }
+            open();
         }
-        if (place == null) return false;
-        if (t == OPENS + 1) {
+        int now = t - opened;
+        if (now == 1) {
             stones.forEach(p -> pose(p, 1, 14));
             picture.forEach(p -> pose(p, 1, 14));
         }
-        if (t == SEES) {
+        if (now == SEES) {
+            come();
             site.run.say(Component.translatable("killclaude.long_way.portal"));
             sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f);
         }
-        if (t < THROUGH) run();
-        if (t > OPENS && t < SNAPS && t % 3 == 0) particles(ParticleTypes.END_ROD, at(new Vec3(0, 0, -0.2)), 2, 1.3, 0.02);
-        if (t == THROUGH) {
+        if (now >= SEES && now < through) run(now);
+        if (now > 0 && now < through + SNAPS && now % 3 == 0) particles(ParticleTypes.END_ROD, at(new Vec3(0, 0, -0.2)), 2, 1.3, 0.02);
+        if (now == through) {
             site.run.claudeGone(true);
             if (claude != null) claude.discard();
             particles(ParticleTypes.FLASH, at(new Vec3(0, -1.5, -0.3)), 1, 0, 0);
             sound(SoundEvents.ENDERMAN_TELEPORT, 1.3f);
         }
-        if (t == SNAPS) snap();
-        if (t == SNAPS + 5) picture.forEach(p -> p.prop().discard());
-        return false;
+        if (now == through + SNAPS) snap();
+        if (now == through + SNAPS + 5) picture.forEach(p -> p.prop().discard());
+        return now > through + GONE;
+    }
+
+    private void open() {
+        opened = t;
+        place = find();
+        build();
+        site.run.stay(through + GONE + 6);
+        sound(SoundEvents.BEACON_ACTIVATE, 1);
+    }
+
+    /** The one who has walked with the party, if he is here. */
+    private @Nullable WalkingClaude he() {
+        return WalkingClaude.of(site.run);
     }
 
     // ---- Where ----------------------------------------------------------------------------------
@@ -180,28 +210,45 @@ public final class PortalHome extends Show {
 
     // ---- Claude ---------------------------------------------------------------------------------
 
-    private @Nullable ClaudeEntity come() {
-        Vec3 from = site.site.world(place.foot().add(turned(place.way(), new Vec3(0, 0, -RUN))));
-        ClaudeEntity he = Hub.guest(site.level, "host", from, place.way().toYRot());
-        if (he == null) return null;
-        he.addTag(Site.RUN_TAG);
+    /** From where he stands if he can run straight there, otherwise he is suddenly beside the portal. The walking one goes for good. */
+    private void come() {
+        WalkingClaude walking = he();
+        WalkingClaude.Spot spot = walking == null ? null : walking.takeAway();
+        in = site.site.world(place.foot());
+        before = site.site.world(place.foot().add(turned(place.way(), new Vec3(0, 0, -2))));
+        boolean runs = spot != null && spot.at().distanceTo(before) < FAR && Math.abs(spot.at().y - before.y) < 1.2 && free(spot.at());
+        from = runs ? spot.at() : site.site.world(place.foot().add(turned(place.way(), new Vec3(0, 0, -RUN))));
+        looked = runs ? spot.yaw() : place.way().toYRot();
+        through = RUNS + Mth.ceil((from.distanceTo(before) + before.distanceTo(in)) / SPEED);
+        site.run.stay(through - SEES + GONE + 6);
+        claude = Hub.guest(site.level, Hub.HOST, from, looked);
+        if (claude == null) return;
+        claude.addTag(Site.RUN_TAG);
         // He goes where this says.
-        he.setNoAi(true);
-        site.level.sendParticles(ParticleTypes.POOF, from.x, from.y + 0.8, from.z, 12, 0.3, 0.6, 0.3, 0.02);
-        return he;
+        claude.setNoAi(true);
+        if (!runs) site.level.sendParticles(ParticleTypes.POOF, from.x, from.y + 0.8, from.z, 12, 0.3, 0.6, 0.3, 0.02);
     }
 
-    private void run() {
+    private boolean free(Vec3 at) {
+        for (double up : new double[] {0.6, 1.6}) {
+            if (site.level.clip(new ClipContext(at.add(0, up, 0), before.add(0, up, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() != HitResult.Type.MISS) return false;
+        }
+        return true;
+    }
+
+    private void run(int now) {
         if (claude == null || claude.isRemoved()) return;
-        // Two hops for joy, and off.
-        double hop = t >= SEES && t < SEES + 16 ? Math.abs(Math.sin((t - SEES) * Math.PI / 8)) * 0.45 : 0;
-        double way = Mth.clamp((t - RUNS) / (double) (THROUGH - RUNS), 0, 1);
-        Vec3 at = site.site.world(place.foot().add(turned(place.way(), new Vec3(0, hop, -RUN * (1 - way)))));
-        float yaw = place.way().toYRot();
-        claude.setSprinting(t >= RUNS);
-        claude.moveTo(at.x, at.y, at.z, yaw, 0);
-        claude.setYHeadRot(yaw);
-        claude.setYBodyRot(yaw);
+        // He turns to it, two hops for joy, and off.
+        double hop = now < SEES + 16 ? Math.abs(Math.sin((now - SEES) * Math.PI / 8)) * 0.45 : 0;
+        double gone = Math.max(0, now - RUNS) * SPEED, first = from.distanceTo(before);
+        Vec3 at = gone < first ? from.lerp(before, gone / first) : before.lerp(in, Math.min(1, (gone - first) / before.distanceTo(in)));
+        Vec3 to = gone < first - 0.5 ? before : in;
+        float there = to.distanceToSqr(at) < 0.01 ? place.way().toYRot() : (float) Math.toDegrees(Math.atan2(at.x - to.x, to.z - at.z));
+        looked = Mth.approachDegrees(looked, there, 25);
+        claude.setSprinting(now >= RUNS);
+        claude.moveTo(at.x, at.y + hop, at.z, looked, 0);
+        claude.setYHeadRot(looked);
+        claude.setYBodyRot(looked);
     }
 
     private void sound(SoundEvent sound, float pitch) {

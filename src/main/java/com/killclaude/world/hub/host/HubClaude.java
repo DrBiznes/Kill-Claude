@@ -1,6 +1,7 @@
 package com.killclaude.world.hub.host;
 
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.HubHost;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
@@ -14,18 +15,23 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -59,6 +65,7 @@ public final class HubClaude {
         });
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
+        bus.addListener(HubClaude::onUseBlock);
         // Before the world is saved for the last time.
         bus.addListener((ServerStoppingEvent event) -> MINDS.values().forEach(Mind::tidy));
         bus.addListener((ServerStoppedEvent event) -> {
@@ -130,6 +137,24 @@ public final class HubClaude {
             if (ended != null && !mind.leading() && mind.welcome(ended)) ended = null;
             mind.tick();
         }
+    }
+
+    // ---- The bell -------------------------------------------------------------------------------
+
+    private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (HubLayout.of(event.getLevel()) != HubLayout.LAND || !event.getPos().equals(HubLayout.LAND.world(HubHost.BELL))) return;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer player && !player.isSpectator()) ring(player);
+    }
+
+    /** Somebody rings the bell at the gate: he comes running, and then it is as if they had clicked him. */
+    public static void ring(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        BlockPos at = HubLayout.LAND.world(HubHost.BELL);
+        if (level.getBlockState(at).getBlock() instanceof BellBlock bell) bell.attemptToRing(level, at, null);
+        Mind mind = wake(level);
+        if (mind != null) mind.ring(player);
     }
 
     // ---- For the playground ---------------------------------------------------------------------

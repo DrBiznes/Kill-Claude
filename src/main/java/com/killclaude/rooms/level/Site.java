@@ -321,6 +321,8 @@ public final class Site {
     public final List<ChestSpot> chestSpots = new ArrayList<>();
     public final List<Secret> secrets = new ArrayList<>();
     public final List<Lid> lids = new ArrayList<>();
+    /** What Claude stops at besides work orders ({@code follower/Sight}), by the name his lines about it have. */
+    public final Map<String, Vec3> sights = new LinkedHashMap<>();
     public final List<Shrine> shrines = new ArrayList<>();
     public final List<Supply> supplies = new ArrayList<>();
     public final List<Goods> goods = new ArrayList<>();

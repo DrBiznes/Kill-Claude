@@ -1,0 +1,99 @@
+package com.killclaude.dev;
+
+import static com.killclaude.dev.PlaygroundSelfTest.look;
+import static com.killclaude.dev.PlaygroundSelfTest.press;
+import static com.killclaude.dev.PlaygroundSelfTest.then;
+
+import com.killclaude.enemy.EnemyEntities;
+import com.killclaude.enemy.boss.KeeperEntity;
+import com.killclaude.follower.FollowerEntity;
+import com.killclaude.follower.Sight;
+import com.killclaude.follower.WalkingClaude;
+import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.run.Run;
+import com.killclaude.run.RunManager;
+import com.killclaude.world.Playground;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+
+/** Claude coming along into both layers from the board WALKING CLAUDE: to what is wrong there, over a gap, and up to a Keeper. For {@link PlaygroundSelfTest}. */
+final class FollowerScript {
+    private FollowerScript() {}
+
+    static void along(Map<String, PlacedButton> buttons) {
+        for (String button : new String[] {"along", "along_2"}) {
+            then(0, player -> player.setGameMode(GameType.ADVENTURE));
+            var front = buttons.get("host/" + button).buttonPos();
+            PlaygroundSelfTest.view(60, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+            press(buttons, "host/" + button, 20);
+            PlaygroundSelfTest.STEPS.add(new PlaygroundSelfTest.Step(20, player -> arrived(player, button, 150)));
+            for (int i = 0; i < 3; i++) then(40, FollowerScript::lookAtHim);
+            Sight[] sight = new Sight[1];
+            then(5, player -> sight[0] = toSight(player));
+            for (int i = 0; i < 6; i++) then(40, FollowerScript::lookAtHim);
+            then(5, player -> check(sight[0] == null || he() != null && RunManager.current() != null && WalkingClaude.of(RunManager.current()).toString().contains(sight[0].id()), button + ": he looks at what is wrong: " + WalkingClaude.of(RunManager.current())));
+            // A Keeper, as after the last fight.
+            then(5, player -> {
+                KeeperEntity keeper = EnemyEntities.KEEPER.get().create(player.serverLevel());
+                Vec3 at = he().position();
+                keeper.moveTo(at.x + 5, at.y, at.z);
+                keeper.addTag(Site.RUN_TAG);
+                player.serverLevel().addFreshEntity(keeper);
+            });
+            for (int i = 0; i < 8; i++) then(30, FollowerScript::lookAtHim);
+            then(5, player -> {
+                check(WalkingClaude.of(RunManager.current()).toString().contains("Keeper"), button + ": he talks with the Keeper: " + WalkingClaude.of(RunManager.current()));
+                WalkingClaude.Spot spot = WalkingClaude.of(RunManager.current()).takeAway();
+                check(spot != null && WalkingClaude.of(RunManager.current()) == null, button + ": taken away from " + spot);
+                RunManager.leave();
+            });
+            then(60, player -> {});
+            then(20, Playground::enter);
+        }
+    }
+
+    private static void arrived(ServerPlayer player, String button, int tries) {
+        if (he() != null) check(true, button + ": he is there");
+        else if (tries == 0) check(false, button + ": he never came along");
+        else PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(20, p -> arrived(p, button, tries - 1)));
+    }
+
+    /** Straight to something wrong, over whatever is in between: he has to be there too. */
+    private static Sight toSight(ServerPlayer player) {
+        Run run = RunManager.current();
+        LiveSite live = run.hub();
+        List<Sight> all = Sight.in(live.site);
+        check(!all.isEmpty(), live.site.id + " has " + all.size() + " things wrong with it");
+        if (all.isEmpty()) return null;
+        Vec3 at = live.site.world(all.getFirst().at());
+        for (int turn = 0; turn < 8; turn++) {
+            Vec3 spot = at.add(Math.sin(turn * Math.PI / 4) * 5, 0.05, Math.cos(turn * Math.PI / 4) * 5);
+            if (!player.level().noCollision(player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(spot)) || player.level().noCollision(player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(spot).move(0, -0.6, 0))) continue;
+            player.teleportTo(player.serverLevel(), spot.x, spot.y, spot.z, Set.of(), 0, 0);
+            look(player, at.add(0, 1, 0));
+            return all.getFirst();
+        }
+        check(false, "nowhere to stand at " + all.getFirst());
+        return null;
+    }
+
+    private static FollowerEntity he() {
+        Run run = RunManager.current();
+        WalkingClaude claude = run == null ? null : WalkingClaude.of(run);
+        return claude == null ? null : claude.body();
+    }
+
+    private static void lookAtHim(ServerPlayer player) {
+        if (he() != null) look(player, he().position().add(0, 1.3, 0));
+    }
+
+    private static void check(boolean ok, String what) {
+        PlaygroundSelfTest.check("follower", ok, what);
+    }
+}

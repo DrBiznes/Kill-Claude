@@ -1,0 +1,12 @@
+{
+  "entity.killclaude.follower": "Claude",
+  "killclaude.follower.arrive.1": "I built this one. What happened to it?",
+  "killclaude.follower.sees.1": "I never wrote that.",
+  "killclaude.follower.sees.2": "Who signed this? That's my name.",
+  "killclaude.follower.sees.3": "That was right when I left it.",
+  "killclaude.follower.no_fighting.1": "My programming won't let me hurt anything. Sorry!",
+  "killclaude.follower.after_fight.1": "Is it over? Oh, good.",
+  "killclaude.follower.keeper.meets.1": "You're out! Are you all right?",
+  "killclaude.follower.keeper.answers.1": "I am now. What took you?",
+  "killclaude.follower.keeper.goes.1": "Go home and rest. We'll fix the others."
+}

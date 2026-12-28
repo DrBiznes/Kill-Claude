@@ -138,6 +138,8 @@ public final class PlaygroundSelfTest {
             Map.entry("host", HubHostScript::chores),
             Map.entry("host_people", HubHostScript::people),
             Map.entry("host_chat", HubHostScript::chat),
+            // And coming along into a run.
+            Map.entry("follower", FollowerScript::along),
             // The board OLD TOWN: each button leads to its own place in the hub.
             Map.entry("old_town_board", OldTownScript::oldTown),
             // The hub's workbench: every dial a step and back, by hand.

@@ -1245,6 +1245,11 @@ public final class Run {
         endAt = progress.ticks + ticks;
     }
 
+    /** After the win: nobody is taken on before so many ticks from now. */
+    public void stay(int ticks) {
+        if (outcome == Outcome.NEXT) endAt = Math.max(endAt, progress.ticks + ticks);
+    }
+
     /** Ticks from the win to the way home: longer where somebody still has a walk ahead of them. */
     private int ending() {
         int ticks = hub.site.examFloor != null && hub.site.examFloor.keeperGoes() != null ? 240 : 140;
