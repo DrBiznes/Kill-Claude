@@ -32,9 +32,13 @@ It is built on [Perspective API](research/PERSPECTIVE_API.md). In code: `camera`
 
 - 2.6 blocks behind the player's eyes and 0.75 to the right, or to the left in the options. A wall pushes the camera in at once, and it eases back out.
 - **F5 is Minecraft's own.** V goes to our view and back to whatever F5 was on. F5 leaves our view.
-- **The crosshair tells the truth.** Shots still leave from the player's eyes, so it sits on what those eyes look at instead of the middle of the screen. Guns keep their own crosshair.
+- **The crosshair tells the truth.** Shots still leave from the player's eyes, so it sits on what those eyes look at instead of the middle of the screen. Guns keep their own crosshair; ours is in [HUD_AND_UI.md](HUD_AND_UI.md) §2l.
 - Looking through a scope goes to first person for as long as it lasts. At the controls of a Guardian its own camera has the view.
 - Code that wants another view for a while uses `CameraClient.vanilla(...)`, never `options.setCameraType`: that one is ours to set while a view of ours is on.
+
+## 3a. The ship that rolls
+
+In The Wreck ([Cache](layers/cache/README.md) §7a) a roll puts you into a copy of the ship that lies on another side. `ShipRoll` turns the view back by as much in the same moment, so the first picture is the one from before, and lets it go within 0.9 s: the ship seems to roll round you. The server starts it with `Films.roll`. Whoever has movement tilt at 0 gets a cut instead.
 
 ## 4. Films
 

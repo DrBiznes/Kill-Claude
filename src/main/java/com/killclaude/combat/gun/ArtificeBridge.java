@@ -50,8 +50,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The bridge to Iron's Arms 'n Artifice (TECH §1 thin-wrapper rule). Only this class, {@link OwnGuns}
- * and {@link OwnModifiers} import it. Iron's Arms is a port branch on 1.21.1; when its API moves,
- * those three files are what change.
+ * and {@link OwnModifiers} import it, and on the client {@code GunGlowLayer}. Iron's Arms is a port branch on 1.21.1; when its API moves,
+ * those files are what change.
  *
  * <ul>
  *   <li>Bullet (and modifier side-effect) damage in a combat zone is cancelled and re-issued as a
