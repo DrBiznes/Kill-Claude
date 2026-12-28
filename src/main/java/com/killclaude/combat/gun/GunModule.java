@@ -19,7 +19,7 @@ public final class GunModule {
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, KillClaude.MODID);
 
-    /** Marks a class starting gun: it never uses ammo. Synced so the tooltip can say so. */
+    /** Marks a set's starting weapon ({@link GunKit#starter}). Synced so the tooltip can say so. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> STARTER =
             COMPONENTS.registerComponentType("starter", b -> b.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)));
 

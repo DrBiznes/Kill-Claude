@@ -21,6 +21,7 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "the first person view for our new melee weapons 3d models are off and look weird" | New poses that show the edge and the handle, and swings that turn about the hand (arsenal §3a) | **Waiting** |
 | "Lets remove chakrams and chakram set starting kit from the game" | Gone, with the class (arsenal §0). Its bay in the class hall is a music corner | **Waiting** |
 | "we can also get rid of force push" | Gone (arsenal §0) | **Waiting** |
+| "maybe those shrines can become the weapon upgrade areas" | The Reroll Shrine is the weapon shrine now, and weapons have versions (COMBAT §2.2a) | **Waiting** |
 
 ## Playtest six
 

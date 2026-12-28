@@ -147,7 +147,7 @@ final class ItemScripts {
     }
 
     /**
-     * The weapon loot console and the Reroll Shrine beside it, then Token Stream in the player's hand:
+     * The weapon loot console and the weapon shrine beside it, then Token Stream in the player's hand:
      * held, firing, reloading, and seen from the front.
      */
     static void weapons(Map<String, PlacedButton> buttons) {
@@ -155,23 +155,30 @@ final class ItemScripts {
         press(buttons, "player/clear_inv", 5);
         view(60, 37.0, y, -50.0, 180, 0, false);
         for (String id : new String[] {"tier1", "tier2", "tier3"}) press(buttons, "rolls/" + id, 20);
-        press(buttons, "items/tokens", 5); // the shrine costs Tokens
-        view(40, Yards.SHRINE_SPOT.getX() + 0.5, y, Yards.SHRINE_SPOT.getZ() - 2.0, 0, 30, false);
+        // On the third layer, so that there is something to update.
+        press(buttons, "weapon_shrine/layer3", 5);
+        press(buttons, "weapon_shrine/blade", 60);
+        then(50, player -> com.killclaude.combat.loot.WeaponLootModule.UPDATE_PLATE.get().click(player, Yards.SHRINE_UPDATE));
+        then(30, player -> {
+            ItemStack now = player.getMainHandItem();
+            if (com.killclaude.combat.loot.WeaponVersions.of(now) == 3) KillClaude.LOGGER.info("[selftest] PASS update: {}", now.getHoverName().getString());
+            else KillClaude.LOGGER.error("[selftest] FAIL update: the hand holds {}", now);
+        });
+        press(buttons, "weapon_shrine/layer1", 30);
         ItemStack[] offered = {null};
-        // The loot above is random; the shrine only takes guns.
+        // The loot above is random; the gamble wants a weapon.
         then(5, player -> player.setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create("hot_path")));
         then(30, player -> {
             offered[0] = player.getMainHandItem().copy();
-            player.gameMode.useItemOn(player, player.serverLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(
-                    Vec3.atCenterOf(Yards.SHRINE_SPOT), Direction.NORTH, Yards.SHRINE_SPOT, false));
+            com.killclaude.combat.loot.WeaponLootModule.GAMBLE_PLATE.get().click(player, Yards.SHRINE_GAMBLE);
         });
-        then(50, player -> {
+        then(60, player -> {
             if (player.getMainHandItem().isEmpty()) KillClaude.LOGGER.info("[selftest] PASS shrine: it took {}", offered[0].getHoverName().getString());
             else KillClaude.LOGGER.error("[selftest] FAIL shrine: the gun is still in hand");
         });
-        then(20, player -> {
+        then(40, player -> {
             ItemStack now = player.getMainHandItem();
-            if (GunKit.isGun(now) && !ItemStack.isSameItemSameComponents(now, offered[0])) {
+            if (com.killclaude.combat.loot.WeaponLoot.isWeapon(now) && !ItemStack.isSameItemSameComponents(now, offered[0])) {
                 KillClaude.LOGGER.info("[selftest] PASS shrine: it gave back {}", now.getHoverName().getString());
             } else KillClaude.LOGGER.error("[selftest] FAIL shrine: the hand holds {}", now);
         });

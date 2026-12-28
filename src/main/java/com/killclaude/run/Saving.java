@@ -1,7 +1,7 @@
 package com.killclaude.run;
 
 import com.killclaude.Build;
-import com.killclaude.combat.loot.RerollShrine;
+import com.killclaude.combat.loot.WeaponShrine;
 import com.killclaude.run.save.RunSave;
 import com.killclaude.run.save.SaveFile;
 import com.killclaude.run.save.SavePart;
@@ -56,7 +56,7 @@ final class Saving {
 
     /** Writes if this is a moment to come back to. Otherwise the last one stays. */
     boolean now() {
-        if (file == null || !run.quietNow() || RerollShrine.busy()) return false;
+        if (file == null || !run.quietNow() || WeaponShrine.busy()) return false;
         written = run.changes();
         writtenAt = run.ticks();
         file.write(new RunSave(Build.NAME, run.choices(), RunSave.collect(parts, registries), run.packs()));

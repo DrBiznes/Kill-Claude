@@ -63,7 +63,7 @@ reports your building. Build in your own file with one call from `Terraces.build
 | `firework_shed` | 48, 126 | 38 | 8 | west | 31, 39, 126 | The Firework Shed, away from everything that could burn. Nothing behind it but clouds |
 | `combat_shrine` | 32, 88 | 46 | 11 | west | 19, 47, 86 | Open ground, first fight before any branch. `Finds.combat(..., 32, 88, 47, 9, WEST)` fits it |
 | `mountain_shrine` | -40, -32 | 56 | 5 | east | -33, 57, -27 | Challenge of the Mountain, in view of the lake |
-| `reroll_shrine` | 38, 36 | 56 | 4 | west | 33, 57, 32 | Reroll Shrine, in view of the old cherry on the shore |
+| `reroll_shrine` | 38, 36 | 56 | 4 | west | 33, 57, 32 | weapon shrine, in view of the old cherry on the shore |
 | `shop` | 56, 12 | 56 | 8 | west | 46, 57, 11 | The shop |
 | `canteen` | -9, 69 | 46 | 5 | south | -8, 47, 77 | The food stand |
 | `garden_shed` | -25, 65 | 46 | 6 | south | -25, 47, 72 | The locals' shop ([../../LOCALS.md](../../LOCALS.md)) |

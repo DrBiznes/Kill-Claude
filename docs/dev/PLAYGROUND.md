@@ -40,7 +40,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Rooms** | north edge of the plaza | BAKED ROOMS, LOCATOR. The rooms are stamped north of it |
 | **Enemy lab** | south edge of the plaza, facing the arena at `(0, 0)` | ENEMIES, FIGHT. The arena is the M1 arena at the same coordinates as `killclaude:arena`, with **no walls** |
 | **Weapon range** | east, `x 46..113`, `z -61..-28` | GUNS, MAGIC, START SETS, BLADES + THROWN, TARGETS, and a lane 40 blocks long |
-| **Items and loot** | between plaza and range | ITEMS, ONE ITEM, RARE ITEM, and a working **Reroll Shrine** |
+| **Items and loot** | between plaza and range | ITEMS, ONE ITEM, RARE ITEM, and a working **weapon shrine** |
 | **Moves** | east of the arena | MOVES, the moves course and the jump course |
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
@@ -90,7 +90,8 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **ITEMS** | Common, Uncommon, Rare, Legendary (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. **Hotfix** (a new one), Patch, Update, **Healing** (its three passives), **Defence** (six that keep you alive), **Procs** (the nine that go off on a hit, a crit or a kill), **Lucky Seed** (press again for more), **Hurt me** (down to one heart), Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
 | **BUILDS** | Whole builds to try with any weapon: **Bleed**, **Crit**, **Chain**. And a small item with the Legendary that makes it: **Missiles**, **Lightning**, **Big crits**, and **Both bands** ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §3a, §3c) |
 | **ONE ITEM**, **RARE ITEM** | Every Common and Uncommon passive, and every Rare and Legendary one, on a button of its own. They fill themselves |
-| **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive and supply each. The Reroll Shrine beside ITEMS takes a gun that isn't a starting weapon and costs Tokens: press **Tokens** first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
+| **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive and supply each. |
+| **WEAPON SHRINE** | Takes you to the shrine beside ITEMS with 200 Tokens, and with a gun, the Blade or a wand from layer 1. **Layer 1** to **4** set which layer it thinks it is on: what it gives, what an update brings, the prices, and the version of what the other boards roll ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §2.2a) |
 | **TRADE-IN** (New things) | The trade-in machine ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §2.2b). **Give me some** hands you about a layer's worth of passives, **Another item** rolls what it shows as a run would, **A Common**, **An Uncommon** and **A Rare** pick the tier, **No passives** empties you. Click the machine to see what it wants, click again to trade, sneak and click for another of yours. What to judge: is it clear, is it worth a detour, should it cost something |
 | **WATCHING** | Watching a run instead of playing it ([../PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)). **Watch a run** starts a practice run on The Terraces with a stand-in for a friend, who moves to another place every 12 seconds, and you watch. Click them to see through their eyes, and leave by the pause menu. **Only watch** does what the bench in the hub does; press it again to play |
 | **MINIATURE WORLDS** (The hub) | The worktables on the hub's path to the gate ([../HUB.md](../HUB.md) §4a), on a copy of your progress that every button starts anew. **Nothing yet**, **After a visit** (the sheet comes off when you look at it), **After a win** (off, then finished), **Two worlds won**, and **After a visit** in the hub before Claude is saved |
@@ -385,7 +386,7 @@ movement keys point. Under a minute.
 Tail Calls, Leap, Slam, the wall-kick shaft, then the jump course with and without a Tail Call. It logs how far and how fast each one went. About two minutes.
 
 **Weapon loot only.** `$env:KC_SELFTEST_ONLY='weapons'` runs the weapon rolls, a real click on the
-Reroll Shrine, Token Stream held, firing, reloading and seen from the front, then the other five guns the same way. Under a minute.
+Weapon shrine (an update and a gamble), Token Stream held, firing, reloading and seen from the front, then the other five guns the same way. Under a minute.
 
 **Runs only.** `KC_SELFTEST_ONLY='run'` presses the Play a run buttons, with the revolver picked by *Your class*
 on the same board, and leaves by the button, each time. About a minute.

@@ -229,7 +229,7 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | An anchor that crumbles and falls, a sack that comes down | `weights` with a `Weight`, or `HookBranch.crumbling` and `sack`. `landed` says what happens where it hits (`rooms/hook/Weights`) |
 | An orange handle for the Hookshot | `handles` with a `Handle`: what happens when it is pulled, and how long until it can be pulled again |
 | A drawer: a platform that comes out when its handle is pulled, and goes back | `Drawers.add`. Leave its whole way free (`rooms/hook/Drawers`) |
-| Wool, monument, big chest, Reroll Shrine | `wools`, `monument`, `bigChest`, `shrine`. With the monument work: `WoolStand.build` places a wool and `Monument.build` the monument, and both register themselves (`layers/onboarding/MONUMENT.md`) |
+| Wool, monument, big chest, weapon shrine | `wools`, `monument`, `bigChest`, `shrine`. With the monument work: `WoolStand.build` places a wool and `Monument.build` the monument, and both register themselves (`layers/onboarding/MONUMENT.md`) |
 | Chests, spots, the finale | `chest(...)`, `pois`, `examSpawns`, `examTrigger`, `onExamStart` |
 | Set up once per run, or when wool is placed | `onSetup`, `onWool` |
 | A review picture | `camera(name, eye, look)` |
