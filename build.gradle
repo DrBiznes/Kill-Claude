@@ -123,10 +123,10 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.show', (project.findProperty('show') ?: 'false').toString()
             // -Pdirector=stand_in, chaos or pretend: who thinks for the live director (docs/dev/DIRECTOR_HARNESS.md §5).
             systemProperty 'killclaude.dev.director', (project.findProperty('director') ?: 'off').toString()
-            // -PdirectorLayer=2: he acts as on that layer (docs/AI_DIRECTOR.md §6).
+            // -PdirectorLayer=2: he acts as on that layer (docs/AI_DIRECTOR.md §6), whichever one the run is on.
             // -PdirectorCard=dare, swap, delivery, rival, house_rule or last_bet: he plays that one card as often as he can.
             systemProperty 'killclaude.dev.director.card', (project.findProperty('directorCard') ?: '').toString()
-            systemProperty 'killclaude.dev.director.layer', (project.findProperty('directorLayer') ?: '1').toString()
+            systemProperty 'killclaude.dev.director.layer', (project.findProperty('directorLayer') ?: '0').toString()
             systemProperty 'killclaude.dev.runSelfTest.laps', (project.findProperty('laps') ?: '0').toString()
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'

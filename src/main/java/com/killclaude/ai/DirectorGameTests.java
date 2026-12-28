@@ -134,6 +134,20 @@ public final class DirectorGameTests {
         helper.succeed();
     }
 
+    /** The nudges and the plain answers in a boss fight, and nothing anywhere that gives the end away. The Tutorial's tips are james's favourites and stay long. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void directorTipsAreShort(GameTestHelper helper) {
+        var texts = net.minecraft.locale.Language.getInstance().getLanguageData();
+        texts.forEach((key, text) -> {
+            if (key.startsWith("killclaude.director.")) helper.assertTrue(!text.toLowerCase(java.util.Locale.ROOT).contains("grok"), key + " gives the end away");
+            if (!key.startsWith("killclaude.boss.") || key.startsWith("killclaude.boss.tutorial.") || !key.matches(".*\\.hint\\d")) return;
+            String plain = texts.get(key + ".plain");
+            helper.assertTrue(plain != null, key + " has no plain answer");
+            helper.assertTrue(text.length() <= 100 && plain.length() <= 100, key + " is too long to read in a fight");
+        });
+        helper.succeed();
+    }
+
     /** Heavy things are said soon, small ones after a silence, and the same thing not over and over. */
     @GameTest(template = "empty", batch = BATCH)
     public static void directorPicksHisMoments(GameTestHelper helper) {

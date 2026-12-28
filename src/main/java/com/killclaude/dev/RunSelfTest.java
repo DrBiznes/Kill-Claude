@@ -2906,7 +2906,9 @@ public final class RunSelfTest {
     }
 
     private static void answer() {
-        for (int i = 0; i < (CARD == null ? 1 : 15); i++) {
+        // A dare is on without a yes.
+        boolean waits = CARD != null && CARD != Card.DARE;
+        for (int i = 0; i < (waits ? 15 : 1); i++) {
             boolean taken = on(() -> {
                 Director director = Directors.last();
                 Entity note = director == null ? null : director.note(me());
@@ -2933,9 +2935,9 @@ public final class RunSelfTest {
                 });
                 return;
             }
-            if (CARD != null) waitTicks(20);
+            if (waits) waitTicks(20);
         }
-        if (CARD != null) log("  no note came; on the ground {}, in {}", on(() -> me().onGround()), on(() -> me().position()));
+        if (waits) log("  no note came; on the ground {}, in {}", on(() -> me().onGround()), on(() -> me().position()));
     }
 
     private static BlockPos spotIn(Site site, Site.Fight fight) {
@@ -3449,9 +3451,9 @@ public final class RunSelfTest {
             net.minecraft.nbt.ListTag ground = tag.getCompound("Parts").getCompound("ground").getCompound("Data").getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND);
             for (net.minecraft.nbt.Tag one : ground) count(things, java.util.Arrays.toString(((net.minecraft.nbt.CompoundTag) one).getIntArray("Owner")), ((net.minecraft.nbt.CompoundTag) one).getCompound("Item"));
             tag.getCompound("Parts").remove("ground");
-            // The director may say the line he had on his tongue between the two looks.
+            // The director may say something between the two looks.
             net.minecraft.nbt.CompoundTag director = tag.getCompound("Parts").getCompound("director").getCompound("Data");
-            if (director.contains("State")) director.putString("State", director.getString("State").replaceAll("\"(lastLine|hiccup)\":-?\\d+,", ""));
+            if (director.contains("State")) director.putString("State", director.getString("State").replaceAll("\"(lastLine|hiccup|remarks|asked|answers)\":-?\\d+,", ""));
             net.minecraft.nbt.CompoundTag players = tag.getCompound("Players");
             for (String who : players.getAllKeys()) {
                 net.minecraft.nbt.CompoundTag pack = players.getCompound(who);
