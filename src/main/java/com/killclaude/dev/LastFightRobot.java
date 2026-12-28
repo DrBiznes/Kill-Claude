@@ -29,7 +29,7 @@ final class LastFightRobot {
     private static final int LONGEST = 12000;
     private static final float BLOW = 18, QUICK = 90;
 
-    private int ticks, blows, onArm = -1, climbed, hurt;
+    private int ticks, blows, onArm = -1, climbed, hurt, together;
     private String part = "";
     private float health = 20, lost, blow = BLOW;
 
@@ -97,7 +97,13 @@ final class LastFightRobot {
         } else if (target != null) {
             this.onArm = -1;
             EndingScript.look(player, target.position().add(0, target.getBbHeight() / 2, 0));
-            if (now.contains("part 4")) {
+            if (now.contains("TOGETHER")) {
+                // Long enough to see that he holds it, and that nothing ends without a player.
+                if (this.together++ == 60) {
+                    check("waits for a player's hit", LastFight.now() == fight, now);
+                    target.hurt(player.damageSources().playerAttack(player), this.blow);
+                }
+            } else if (now.contains("part 4")) {
                 if (this.ticks % 60 == 0) LastFight.heard(player, "hm, no");
                 if (this.ticks % 100 == 0) player.server.execute(() -> LastFight.heard(player, "Yes!"));
             } else hit(player, target);
