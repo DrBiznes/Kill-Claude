@@ -122,6 +122,8 @@ public final class Opening {
             return;
         }
         if (RunManager.busy() || server.getTickCount() % 10 != 0) return;
+        // Friends come in one at a time. For one who comes late he doesn't leave the others at the gate; they get the walk in a game of their own.
+        if (hub.players().stream().anyMatch(p -> !Lobby.waiting(p) && !due.contains(p))) return;
         if (due.stream().noneMatch(p -> FREE.get(p.getUUID()) >= (SHOWN.contains(p.getUUID()) ? READING : BREATH) && near(p, HubLayout.LAND.world(HubLayout.LAND.row()), ALONE))) return;
         Guide guide = HostGuide.at(hub, place(Stop.ALL.getFirst()));
         if (guide != null) walk = new Walk(guide);
