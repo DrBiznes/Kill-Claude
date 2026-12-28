@@ -142,7 +142,7 @@ A boss whose branch has no song yet gets one of three spare ones, and a game tes
 | **Loot** | Chime by tier: the same little motif, one note longer for each tier | You know a Rare with your eyes shut |
 | **Weapons and spells** | One body for each class, and its own top note | The hit is louder than the shot. The fifth in a row must not tire |
 | **Enemies** | A voice by what it is made of (`enemy/EnemyVoice`), a warning, a death. Under every death the same click: it switches off | **The telegraph has its own sound, the same for the same kind of attack.** It is the loudest thing in a fight |
-| **Bosses** | Entrance, round won, freed | Freed is Claude's side: wood and bells |
+| **Bosses** | Entrance, the name in its film (a heavy blow and low struck metal, `NameSound`), round won, freed | Freed is Claude's side: wood and bells |
 | **World** | Water, wind, machines at their place | The quiet between tracks belongs to it |
 
 **What is loudest,** in this order: telegraph, damage to you, a friend down, your hit, your shot, enemies, loot, UI, music. With many of one kind at once, only the nearest few play.
