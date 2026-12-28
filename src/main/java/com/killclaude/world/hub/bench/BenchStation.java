@@ -21,7 +21,7 @@ public final class BenchStation extends BasicStation {
     private static final int WIDTH = 15, DEPTH = 9, Z = 6;
 
     public BenchStation() {
-        super("bench", "WORKBENCH", District.PLOTS, 23, Blocks.SPRUCE_PLANKS);
+        super("bench", "WORKBENCH", District.HUB, 24, Blocks.SPRUCE_PLANKS);
     }
 
     @Override

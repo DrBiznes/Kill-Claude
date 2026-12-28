@@ -7,7 +7,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A station's own ground. The board stands at its north end and faces north; local z runs away from the board.
+ * A station's own ground. You come in through a gate at its north end; local z runs away from the gate.
  *
  * @param origin the north-west corner, one above the grass: where feet go
  */
@@ -21,7 +21,7 @@ public record Plot(BlockPos origin, Vec3i size) {
                 origin.getZ() + size.getZ() - 1);
     }
 
-    /** Puts a player at a local spot, looking the way {@code yaw} says: 0 is away from the board. */
+    /** Puts a player at a local spot, looking the way {@code yaw} says: 0 is away from the gate. */
     public void put(ServerPlayer player, double x, double y, double z, float yaw) {
         PlaygroundBuilder.put(player, Vec3.atLowerCornerOf(origin).add(x, y, z), yaw);
     }

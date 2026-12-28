@@ -26,6 +26,6 @@ public final class GunsStation extends BasicStation {
 
     static List<StationButton> guns(Set<Tier> tiers) {
         return WeaponLoot.all().stream().filter(e -> e.kind() == WeaponLoot.Kind.GUN && tiers.contains(e.tier())).map(e -> StationButton.action(e.id(), e.stack().get().getHoverName().getString(),
-                e.tier().name().toLowerCase(Locale.ROOT), player -> Hands.give(player, e.stack().get()))).toList();
+                e.tier().name().toLowerCase(Locale.ROOT), player -> Hands.give(player, e.stack().get())).with(e.stack())).toList();
     }
 }

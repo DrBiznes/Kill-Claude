@@ -32,7 +32,7 @@ Four words say how sure a decision is: **Decided** (james said so, only they cha
 | For a branch or a set without a world: `rooms/content/branches/<branch>` or `rooms/content/sets/<set>`, and a page of its own beside its brief | The generator `rooms/sets`, and every other set |
 | The fight of a boss in a branch you build, in that branch's package, from the design in your brief and on a stand-in model | `enemy/boss`, final bosses, and what all bosses share |
 | Its text: a file of its own in `src/main/lang/en_us/` | Models, textures and animations: `art/`, `geo/`, `animations/`, `textures/` |
-| Its boards in the playground, in your own package | `build.gradle`, `gradle.properties`, `.github/`, new mods or libraries |
+| Its pages in the playground's menu, in your own package | `build.gradle`, `gradle.properties`, `.github/`, new mods or libraries |
 
 **A new world** is one `Layer` definition in your own package and one line in `layout/Layers.java`. **Shared lists** (`Layers`, `Levels`, `Wings`) take your lines as one block at the end. Don't sort, reformat or "improve" what is there: a dozen agents have work open in those files.
 
@@ -115,7 +115,7 @@ Hand back: the commit, what you checked with its result, what you didn't, what y
 | `Levels.ALL`, `Layers.ALL`, `EnemyEntities`, `KillClaude` | Only the lead writes there, one line for the whole world (in `EnemyEntities` one for each new boss), at the end of its list. In `KillClaude`: one `init()` that calls all your others |
 | A conflict in one of those | Both lines stay. Take the trunk in, keep the other one's line, build again |
 | Places in the run world | NEW_WORLD §1 has reserved them. Never take one from the other world's row |
-| Playground boards | A station class in your own package, with your world's name in its id. Run the game tests after taking the trunk in: they find two boards on one spot |
+| Playground pages | A station class in your own package, with your world's name in its id. Run the game tests after taking the trunk in: they find two pages with one id |
 | Requests (§4) | Number them `CS1`, `CS2` for Cold Storage and `CA1`, `CA2` for The Cache |
 | A rule that acts on the whole game (a listener for every hit, every block) | Limit it to your own levels, so that it can't change a fight in the other world |
 | Shared code you both need | Neither writes it. Ask (§4) and work around it |

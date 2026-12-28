@@ -8,6 +8,8 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.lobby.Lobby;
 import com.killclaude.lobby.client.InviteLink;
 import com.killclaude.lobby.client.LobbyClient;
+import com.killclaude.playground.menu.client.MenuClient;
+import com.killclaude.world.Playground;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
@@ -50,7 +52,9 @@ final class KcPauseScreen extends PauseScreen {
         } else {
             add(Component.translatable("killclaude.pack.title"), false, b -> minecraft.setScreen(new InventoryScreen(minecraft.player))).active = !minecraft.player.isSpectator();
         }
-        add(Component.translatable("killclaude.pause.map"), false, b -> Minimap.open()).active = Minimap.canOpen();
+        // The playground has no map of its own.
+        if (MenuClient.works() && Playground.isPlayground(minecraft.level)) add(Component.translatable("killclaude.playground.menu"), false, b -> MenuClient.ask());
+        else add(Component.translatable("killclaude.pause.map"), false, b -> Minimap.open()).active = Minimap.canOpen();
         add(Component.translatable("killclaude.menu.settings"), false, b -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
         if (LobbyClient.canInvite()) {
             boolean open = InviteLink.state() == InviteLink.State.OPEN;

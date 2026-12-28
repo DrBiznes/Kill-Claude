@@ -17,8 +17,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The fixed ground of the playground: floors, roads, yards, courses and the shooting range. Boards are not built here
- * ({@link BoardLayout}), and neither is anything a new feature needs: that goes on a {@link Plot}.
+ * The fixed ground of the playground: floors, roads, yards, courses and the shooting range. Nothing a new
+ * feature needs is built here: that goes on a {@link Plot}.
  */
 public final class Yards {
     private Yards() {}
@@ -76,20 +76,6 @@ public final class Yards {
     private static final BlockState DOCK = Blocks.STONE_BRICKS.defaultBlockState();
     private static final BlockState GLASS = Blocks.GLASS.defaultBlockState();
 
-    /** Ground that no board may stand on, for {@link BoardLayout#check}. */
-    public static List<BoundingBox> taken() {
-        return List.of(area(ArenaLayout.MIN, ArenaLayout.MIN, ArenaLayout.MAX, ArenaLayout.MAX),
-                area(YARD_MIN_X, YARD_MIN_Z, YARD_MAX_X, YARD_MAX_Z), area(PLAT_MIN_X, PLAT_MIN_Z, PLAT_MAX_X, PLAT_MAX_Z),
-                area(LINE_X + 1, -62, BACKSTOP_X, -27), area(31, -18, 58, 28), area(62, -17, 84, -5), area(-48, -20, -29, 21),
-                area(SHRINE_SPOT.getX() - 2, SHRINE_SPOT.getZ() - 2, SHRINE_SPOT.getX() + 2, SHRINE_SPOT.getZ() + 2),
-                // Where baked rooms are stamped (rooms/RoomReview).
-                area(-30, -120, 30, -62));
-    }
-
-    private static BoundingBox area(int x0, int z0, int x1, int z1) {
-        return new BoundingBox(x0, Y, z0, x1, Y + 40, z1);
-    }
-
     static void build(ServerLevel level) {
         floors(level);
         ArenaBuilder.stampOpen(level);
@@ -99,11 +85,88 @@ public final class Yards {
         jumpCourse(level);
         hookRange(level);
         range(level);
+        plaza(level);
         // As in a run: the box on a plinth, and a plate on either side.
         level.setBlock(SHRINE_SPOT.below(), Blocks.CHISELED_DEEPSLATE.defaultBlockState(), FLAGS);
         level.setBlock(SHRINE_SPOT, WeaponLootModule.SHRINE_BOX.get().defaultBlockState(), FLAGS);
         level.setBlock(SHRINE_UPDATE, WeaponLootModule.UPDATE_PLATE.get().defaultBlockState(), FLAGS);
         level.setBlock(SHRINE_GAMBLE, WeaponLootModule.GAMBLE_PLATE.get().defaultBlockState(), FLAGS);
+    }
+
+    /** The roads south of the platforms, one for each row of plots, the avenue that joins them, and a gate and a hedge for each plot. */
+    static void rows(ServerLevel level, BoardLayout layout) {
+        if (layout.rows().isEmpty()) return;
+        fillGround(level, BoardLayout.AVENUE_X0, layout.rows().getFirst().road().minZ(), BoardLayout.AVENUE_X1, layout.rows().getLast().road().maxZ(), PATH);
+        for (BoardLayout.Row row : layout.rows()) {
+            BoundingBox road = row.road();
+            fillGround(level, road.minX(), road.minZ(), road.maxX(), road.maxZ(), PATH);
+            for (int x = road.minX() + 2; x <= road.maxX(); x += 18) lamp(level, x, road.minZ() - 1);
+        }
+        for (BoardLayout.Board board : layout.boards()) if (board.plot() != null) gate(level, board);
+    }
+
+    /** Two posts in the station's colour with its name between them, and the way in from the road. */
+    private static void gate(ServerLevel level, BoardLayout.Board board) {
+        BlockPos front = board.front();
+        BoundingBox plot = board.plot().box();
+        BlockState post = board.station().colour().defaultBlockState();
+        fillGround(level, front.getX() - 2, front.getZ() - BoardLayout.GATE, front.getX() + 2, plot.minZ() - 1, PATH);
+        for (int side : new int[] {-3, 3}) {
+            fill(level, front.getX() + side, Y + 1, front.getZ(), front.getX() + side, Y + 4, front.getZ(), post);
+            level.setBlock(front.offset(side, 5, 0), Blocks.LANTERN.defaultBlockState(), FLAGS);
+        }
+        String title = board.station().title();
+        // A letter is about 0.15 blocks at scale 1.
+        double scale = Math.min(3, 13 / (0.17 * title.length()));
+        PlaygroundEntities.text(level, new Vec3(front.getX() + 0.5, Y + 5.5, front.getZ() + 0.5), Direction.NORTH, title, scale);
+        // Open towards the ground itself, so that nothing stands in the way of what goes on there.
+        for (int x = plot.minX() - 2; x <= plot.maxX() + 2; x++) if (Math.abs(x - front.getX()) > 3) level.setBlock(new BlockPos(x, Y + 1, front.getZ()), HEDGE, FLAGS);
+        tree(level, plot.maxX() + BoardLayout.GAP / 2 + 1, front.getZ() + 3);
+    }
+
+    private static final BlockState HEDGE = Blocks.AZALEA_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
+
+    private static void lamp(ServerLevel level, int x, int z) {
+        fill(level, x, Y + 1, z, x, Y + 3, z, Blocks.SPRUCE_FENCE.defaultBlockState());
+        level.setBlock(new BlockPos(x, Y + 4, z), Blocks.LANTERN.defaultBlockState(), FLAGS);
+    }
+
+    /** A small round one. */
+    private static void tree(ServerLevel level, int x, int z) {
+        BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
+        for (BlockPos pos : BlockPos.betweenClosed(x - 2, Y + 4, z - 2, x + 2, Y + 8, z + 2)) {
+            double dx = pos.getX() - x, dy = pos.getY() - (Y + 6), dz = pos.getZ() - z;
+            if (dx * dx + dy * dy + dz * dz <= 6.5) level.setBlock(pos, leaves, FLAGS);
+        }
+        fill(level, x, Y + 1, z, x, Y + 6, z, Blocks.OAK_LOG.defaultBlockState());
+    }
+
+    /** A bed with a tree and flowers in it, five by five, with a rim to sit on. */
+    private static void bed(ServerLevel level, int x, int z) {
+        fill(level, x - 2, Y + 1, z - 2, x + 2, Y + 1, z + 2, Blocks.STONE_BRICKS.defaultBlockState());
+        fill(level, x - 1, Y + 1, z - 1, x + 1, Y + 1, z + 1, Blocks.GRASS_BLOCK.defaultBlockState());
+        for (int[] at : new int[][] {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
+            level.setBlock(new BlockPos(x + at[0], Y + 2, z + at[1]), (at[0] == at[1] ? Blocks.ORANGE_TULIP : Blocks.WHITE_TULIP).defaultBlockState(), FLAGS);
+        }
+        tree(level, x, z);
+    }
+
+    /** What makes the plaza a place to arrive in: beds in its corners, lamps along its ways, the names of what is around it. */
+    private static void plaza(ServerLevel level) {
+        for (int x : new int[] {-13, 12}) for (int z : new int[] {-54, -35}) bed(level, x, z);
+        for (int x : new int[] {-5, 4}) for (int z : new int[] {-52, -36}) lamp(level, x, z);
+        name(level, 0, -31.5, Direction.NORTH, District.ENEMIES);
+        name(level, 0, -61.5, Direction.SOUTH, District.ROOMS);
+        name(level, -32.5, -44, Direction.EAST, District.PHYSICS);
+        name(level, 18, -44, Direction.WEST, District.LOOT);
+        name(level, 46, -44, Direction.WEST, District.WEAPONS);
+        name(level, 59.5, -18, Direction.NORTH, District.MOVES);
+        name(level, -41, -20.5, Direction.NORTH, District.HOOKSHOT);
+        name(level, PLAT_MIN_X, 49.5, Direction.WEST, District.PLATFORMS);
+    }
+
+    private static void name(ServerLevel level, double x, double z, Direction facing, District district) {
+        PlaygroundEntities.text(level, new Vec3(x, Y + 7, z), facing, district.title.toUpperCase(java.util.Locale.ROOT), 3);
     }
 
     private static void floors(ServerLevel level) {
@@ -113,14 +176,11 @@ public final class Yards {
         fillGround(level, -3, -44, 2, ArenaLayout.MIN - 1, PATH);
         fillGround(level, -33, -46, -3, -43, PATH);
         fillGround(level, 2, -46, 45, -43, PATH);
-        // In front of the enemy boards.
+        // Where you stand to look into the arena.
         fillGround(level, -24, -31, 23, -28, FLOOR);
         fillGround(level, -3, -31, 2, ArenaLayout.MIN - 1, PATH);
-        // In front of the physics board.
-        fillGround(level, -32, -48, -19, -47, FLOOR);
         // Loot market.
-        fillGround(level, 19, -55, 41, -47, FLOOR);
-        fillGround(level, 19, -42, 41, -34, FLOOR);
+        fillGround(level, 19, -55, 41, -34, FLOOR);
         fillGround(level, SHRINE_SPOT.getX() - 1, SHRINE_SPOT.getZ() - 1, SHRINE_SPOT.getX() + 1, SHRINE_SPOT.getZ() + 1, MARK);
         // Moves strip, from the arena's north-east corner.
         fillGround(level, 24, -22, 88, -19, PATH);
@@ -131,10 +191,9 @@ public final class Yards {
         fillGround(level, -42, 25, -3, 28, PATH);
         fillGround(level, -42, 29, -39, 75, PATH);
         fillGround(level, -38, 45, PLAT_MIN_X - 1, 51, PATH);
-        fillGround(level, -60, 71, 60, 75, PATH);
     }
 
-    /** The shooting range: a gallery with the boards round it, then lanes with a line at each distance. */
+    /** The shooting range: a gallery to stand in, then lanes with a line at each distance. */
     private static void range(ServerLevel level) {
         fillGround(level, 47, -60, LINE_X, -29, FLOOR);
         fillGround(level, 47, -46, LINE_X, -43, PATH);

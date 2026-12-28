@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class UnlockStation extends BasicStation {
     public UnlockStation() {
-        super("unlocks", "ITEM UNLOCKS", District.PLOTS, 61, Blocks.BARREL);
+        super("unlocks", "ITEM UNLOCKS", District.HUB, 27, Blocks.BARREL);
     }
 
     @Override

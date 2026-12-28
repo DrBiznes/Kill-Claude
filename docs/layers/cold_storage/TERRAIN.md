@@ -2,7 +2,7 @@
 
 Step 2 of [Cold Storage](README.md) (§12 and §12a). Built on the same `Land` / `Sculpt` / `Site` pattern as [The Sandbox](../sandbox/README.md), with `origin = (0, 48, -2048)` ([NEW_WORLD](../NEW_WORLD.md) §1), level id `cold_storage`, biome `ice_spikes`, and night sky `client/NightSky`.
 
-**Walk it** from the **COLD STORAGE** board in the playground (`District.PLOTS`): buttons for *the way in*, *the lake*, *the icebreaker*, and *the glacier*, with a green return button inside the open entry shed.
+**Walk it** from the **COLD STORAGE** board in the playground (on the Worlds street): buttons for *the way in*, *the lake*, *the icebreaker*, and *the glacier*, with a green return button inside the open entry shed.
 
 ## What is built
 
