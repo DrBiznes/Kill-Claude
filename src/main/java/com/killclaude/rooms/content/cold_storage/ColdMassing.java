@@ -96,7 +96,7 @@ final class ColdMassing {
         }
     }
 
-    private static double shipHalfBeam(double lx) {
+    static double shipHalfBeam(double lx) {
         if (lx < -43.5 || lx > 43.5) return 0.0;
         if (lx < -12.0) {
             double t = (-12.0 - lx) / 31.5;
@@ -488,7 +488,7 @@ final class ColdMassing {
 
     /** Four insulated cold-room doors in snow banks, each with a big lever and warm lamp over it (§2). */
     private static void coldDoors(Sculpt s) {
-        for (String id : new String[] {"door_west", "door_east", "door_north", "door_high"}) {
+        for (String id : new String[] {"door_west", "door_east"}) {
             coldDoor(s, ColdStorage.plot(id));
         }
     }

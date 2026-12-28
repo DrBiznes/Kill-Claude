@@ -49,9 +49,9 @@ final class HotelShell {
             int rx = step;
             int rz = step / 2;
             s.box(x40 - 1 + rx, up + 40 + step, z40 - 1 + rz, x41 + 1 - rx, up + 40 + step, z41 + 1 - rz,
-                    step == 0 ? Blocks.BLUE_ICE : Blocks.SNOW_BLOCK);
+                    step % 3 == 2 ? Blocks.SNOW_BLOCK : Blocks.OXIDIZED_CUT_COPPER);
         }
-        s.box(cx - 2, up + 48, cz - 7, cx, up + 48, cz + 7, Blocks.RED_TERRACOTTA);
+        s.box(cx - 2, up + 48, cz - 7, cx, up + 48, cz + 7, Blocks.BRICKS);
         s.box(cx - 1, up + 49, cz - 7, cx - 1, up + 49, cz + 7, Blocks.SNOW_BLOCK);
 
         // Glowing gabled dormer windows projecting from the mansard roof slopes
@@ -72,16 +72,16 @@ final class HotelShell {
             s.box(dx - 1, up + 45, z41 - 1, dx + 1, up + 45, z41 + 1, Blocks.SNOW_BLOCK);
         }
         // Brick-red chimney on the NW roof slope
-        s.box(cx - 6, up + 44, cz - 7, cx - 5, up + 52, cz - 6, Blocks.RED_TERRACOTTA);
+        s.box(cx - 6, up + 44, cz - 7, cx - 5, up + 52, cz - 6, Blocks.BRICKS);
         s.box(cx - 6, up + 53, cz - 7, cx - 5, up + 53, cz - 6, Blocks.SNOW_BLOCK);
 
         // Tall slender SE corner clock/bell tower: centered at (cx+9, cz+12) = (-91, -22), 9x9 shaft
         int tx = cx + 9, tz = cz + 12;
-        s.box(tx - 4, cy + 1, tz - 4, tx + 4, up + 48, tz + 4, Blocks.PACKED_ICE);
+        s.box(tx - 4, cy + 1, tz - 4, tx + 4, up + 48, tz + 4, Blocks.SMOOTH_QUARTZ);
         s.clear(tx - 2, cy + 2, tz - 2, tx + 2, up + 47, tz + 2);
         for (int sx : new int[] {tx - 4, tx + 4}) {
             for (int sz : new int[] {tz - 4, tz + 4}) {
-                s.box(sx, cy + 1, sz, sx, up + 48, sz, Blocks.BLUE_ICE);
+                s.box(sx, cy + 1, sz, sx, up + 48, sz, Blocks.WHITE_CONCRETE);
             }
         }
         for (int sy : new int[] {LOBBY + 10, SAUNA + 5, BALLROOM + 9, BREAKFAST + 9, up + 40}) {
@@ -98,10 +98,10 @@ final class HotelShell {
         }
         // Belfry cornice & glowing clock/lantern belfry (y = cy+48..cy+55 -> 114..121)
         s.box(tx - 5, up + 48, tz - 5, tx + 5, up + 48, tz + 5, Blocks.SNOW_BLOCK);
-        s.box(tx - 4, up + 49, tz - 4, tx + 4, up + 54, tz + 4, Blocks.PACKED_ICE);
+        s.box(tx - 4, up + 49, tz - 4, tx + 4, up + 54, tz + 4, Blocks.SMOOTH_QUARTZ);
         for (int sx : new int[] {tx - 4, tx + 4}) {
             for (int sz : new int[] {tz - 4, tz + 4}) {
-                s.box(sx, up + 49, sz, sx, up + 54, sz, Blocks.BLUE_ICE);
+                s.box(sx, up + 49, sz, sx, up + 54, sz, Blocks.WHITE_CONCRETE);
             }
         }
         // Four warm glowing clock faces with dark deepslate clock hands
@@ -114,12 +114,12 @@ final class HotelShell {
             s.set(face[0], up + 52, face[1], Blocks.DEEPSLATE_TILES);
         }
         // Belfry eave with brick-red trim & pointed snowy spire peaking at y = cy+62 (128)
-        s.box(tx - 5, up + 55, tz - 5, tx + 5, up + 55, tz + 5, Blocks.RED_TERRACOTTA);
+        s.box(tx - 5, up + 55, tz - 5, tx + 5, up + 55, tz + 5, Blocks.BRICKS);
         s.box(tx - 4, up + 56, tz - 4, tx + 4, up + 56, tz + 4, Blocks.SNOW_BLOCK);
-        s.box(tx - 3, up + 57, tz - 3, tx + 3, up + 57, tz + 3, Blocks.PACKED_ICE);
-        s.box(tx - 3, up + 58, tz - 3, tx + 3, up + 58, tz + 3, Blocks.SNOW_BLOCK);
-        s.box(tx - 2, up + 59, tz - 2, tx + 2, up + 59, tz + 2, Blocks.SNOW_BLOCK);
-        s.box(tx - 1, up + 60, tz - 1, tx + 1, up + 60, tz + 1, Blocks.SNOW_BLOCK);
+        s.box(tx - 3, up + 57, tz - 3, tx + 3, up + 57, tz + 3, Blocks.OXIDIZED_CUT_COPPER);
+        s.box(tx - 3, up + 58, tz - 3, tx + 3, up + 58, tz + 3, Blocks.OXIDIZED_CUT_COPPER);
+        s.box(tx - 2, up + 59, tz - 2, tx + 2, up + 59, tz + 2, Blocks.OXIDIZED_CUT_COPPER);
+        s.box(tx - 1, up + 60, tz - 1, tx + 1, up + 60, tz + 1, Blocks.OXIDIZED_CUT_COPPER);
         s.box(tx - 1, up + 61, tz - 1, tx + 1, up + 61, tz + 1, Blocks.GOLD_BLOCK);
         s.set(tx, up + 62, tz, Blocks.OCHRE_FROGLIGHT);
 
@@ -131,7 +131,7 @@ final class HotelShell {
         // Four grand blue-ice & smooth-quartz portico columns along x = x11 + 7 (-80)
         for (int pz : new int[] {cz - 6, cz - 3, cz + 3, cz + 6}) {
             s.set(x11 + 7, cy + 1, pz, Blocks.SMOOTH_QUARTZ);
-            s.box(x11 + 7, cy + 2, pz, x11 + 7, cy + 8, pz, Blocks.BLUE_ICE);
+            s.box(x11 + 7, cy + 2, pz, x11 + 7, cy + 8, pz, Blocks.WHITE_CONCRETE);
             s.set(x11 + 7, cy + 9, pz, Blocks.SMOOTH_QUARTZ);
         }
         // Solid portico soffit/entablature at y = cy+9 (red-and-white awning underside + quartz outer rim)
@@ -148,8 +148,8 @@ final class HotelShell {
         // Pitched snowy portico gable/pediment with brick-red fascia trim & glowing rose window
         for (int step = 0; step <= 4; step++) {
             s.box(x11 + 1, cy + 10 + step, cz - 7 + step, x11 + 7, cy + 10 + step, cz + 7 - step, Blocks.SNOW_BLOCK);
-            s.set(x11 + 7, cy + 10 + step, cz - 7 + step, Blocks.RED_TERRACOTTA);
-            s.set(x11 + 7, cy + 10 + step, cz + 7 - step, Blocks.RED_TERRACOTTA);
+            s.set(x11 + 7, cy + 10 + step, cz - 7 + step, Blocks.BRICKS);
+            s.set(x11 + 7, cy + 10 + step, cz + 7 - step, Blocks.BRICKS);
         }
         s.box(x11 + 7, cy + 11, cz - 1, x11 + 7, cy + 12, cz + 1, Blocks.OCHRE_FROGLIGHT);
 
@@ -166,13 +166,13 @@ final class HotelShell {
 
     private static void hotelTier(Sculpt s, int x0, int x1, int z0, int z1, int y0, int y1,
                                   boolean skipEastFoyer, int foyerZ, boolean balconyParapet) {
-        s.box(x0, y0, z0, x1, y1 - 1, z1, Blocks.PACKED_ICE);
+        s.box(x0, y0, z0, x1, y1 - 1, z1, Blocks.SMOOTH_QUARTZ);
         s.clear(x0 + 2, y0, z0 + 2, x1 - 2, y1 - 1, z1 - 2);
 
         // Blue-ice corner pilasters
         for (int px : new int[] {x0, x1}) {
             for (int pz : new int[] {z0, z1}) {
-                s.box(px - 1, y0, pz - 1, px + 1, y1 - 1, pz + 1, Blocks.BLUE_ICE);
+                s.box(px - 1, y0, pz - 1, px + 1, y1 - 1, pz + 1, Blocks.WHITE_CONCRETE);
             }
         }
 
