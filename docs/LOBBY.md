@@ -115,7 +115,7 @@ skip Mojang's login check so that they work without accounts; a released build c
 Two clients through whole runs (shops, chests, ghosts, worn items, the finale), with one of them losing the connection:
 
 ```bash
-./gradlew runRunSelfTest -Pguest          # -Pruns, -Pseed as usual; -Pguest=drops: only the lost connections
+./gradlew runRunSelfTest -Pguest          # -Pruns, -Pseed as usual; -Pguest=drops: only the lost connections, =last: only runs that hang on one player
 ./gradlew runRunGuest                     # once the first logs "open to the guest"
 ```
 
