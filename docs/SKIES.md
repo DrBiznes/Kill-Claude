@@ -59,7 +59,7 @@ The lighthouse on the mountain throws a beam round (`ColdScene.LAMP` is its lamp
 
 ## 7. Particle Rain, tried on 2026-12-28
 
-james asked for a trial of the mod [Particle Rain](https://modrinth.com/mod/particle-rain) as a new dependency. **Claude's call: keep our own.** Open until james has seen the clip.
+james asked for a trial of the mod [Particle Rain](https://modrinth.com/mod/particle-rain) as a new dependency. **Decided** (james, 2026-12-28, after a clip of both): **we keep our own.**
 
 Tried: 4.0.5 for NeoForge 1.21.1 (MIT, client only, needs no other mod) with Sodium 0.8.13, in The Sandbox. It starts and draws a sandstorm, with grains in the colour of the ground.
 
