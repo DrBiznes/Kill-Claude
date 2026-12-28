@@ -31,7 +31,7 @@ base package `com.killclaude`.
 | The Subagents, pets from the ranch | `docs/SUBAGENTS.md` |
 | Claude himself, in the hub and in a run | `docs/HUB_PEOPLE.md` §7, `docs/FOLLOWER.md` |
 | Menus, HUD, inviting friends | `docs/HUD_AND_UI.md`, `docs/LOBBY.md` |
-| Camera, films, player moves | `docs/CAMERA.md`, `docs/MOTION.md` |
+| Camera, player moves | `docs/CAMERA.md`, `docs/MOTION.md` |
 | Sound and music | `docs/SOUND.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
 | **Designing any branch, enemy, boss, chest or world**: what the director sees and does there | `docs/dev/ORCHESTRATION.md` §3a, `docs/dev/DIRECTOR_HARNESS.md` §7 |
