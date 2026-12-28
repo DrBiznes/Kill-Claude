@@ -22,7 +22,6 @@ import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /** An arm of The Collector with what it holds or has let go, and what that does: the bell's ring, the hose's jet, the gold. */
 public class CollectorArmRenderer extends GeoEntityRenderer<CollectorArmEntity> {
@@ -33,7 +32,6 @@ public class CollectorArmRenderer extends GeoEntityRenderer<CollectorArmEntity> 
 
     public CollectorArmRenderer(EntityRendererProvider.Context context) {
         super(context, new Arm());
-        addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     /** The more it has been hit, the further its fingers are off what it holds. */
@@ -97,7 +95,7 @@ public class CollectorArmRenderer extends GeoEntityRenderer<CollectorArmEntity> 
             Vec3 at = KcEnemyEntity.dirOfYaw(arm.yBodyRot).scale(LIES_AHEAD);
             Cues.ring((float) at.x, 0.06f, (float) at.z, 1.2f + 1.8f * left, 1.5f + 1.8f * left, 0, 230, pose, buffers);
         }
-        if (arm.asks() && isNearest(arm)) Cues.words(CUE, true, time, 6.6, pose, buffers, entityRenderDispatcher, getFont());
+        if (arm.asks() && isNearest(arm)) Cues.words(CUE, true, time, 6, pose, buffers, entityRenderDispatcher, getFont());
     }
 
     private static final float JET_HIGH = 2.6f;

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.network.chat.Component;
@@ -12,17 +13,20 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 /** The Thermostat with its needle, its walls of frost, the icicles on their way down and the beam of its lamp. */
 public class ThermostatRenderer extends BossRenderer<ThermostatEntity> {
-    private static final int FROST = 0x2E9BFF, CREST = 0xE4F7FF, ICICLE = 0xA9DDF5, HEAT = 0xFF9A3C;
+    private static final int FROST = 0x1668C7, CREST = 0xFFFFFF, ICICLE = 0xA9DDF5, HEAT = 0xFF9A3C;
     /** How far the needle leans at either end of the dial, in degrees. */
     private static final float LEANS = 66;
     private static final Component CUE = Component.translatable("killclaude.boss.thermostat.cue");
 
     public ThermostatRenderer(EntityRendererProvider.Context context, ResourceLocation id, float shadowRadius) {
         super(context, new Dial(id), shadowRadius);
+        addRenderLayer(new Glow(this));
     }
 
     /** What it does happens all over the arena, also behind one's back. */
@@ -54,19 +58,21 @@ public class ThermostatRenderer extends BossRenderer<ThermostatEntity> {
         float lamp = boss.lampShines(partialTick);
         if (!Float.isNaN(lamp)) beam(lamp, time, pose, buffers.getBuffer(KcRenderTypes.GLOW));
         if (!boss.isCreeping()) return;
-        glow(boss, partialTick, time, pose, buffers.getBuffer(KcRenderTypes.GLOW));
         Cues.words(CUE, true, time, boss.getBbHeight() + 1.5, pose, buffers, entityRenderDispatcher, getFont());
     }
 
-    /** Teal round the needle, for as long as hits move it. */
-    private static void glow(ThermostatEntity boss, float partialTick, float time, PoseStack pose, VertexConsumer out) {
-        float beat = 0.5f + 0.5f * Mth.sin(time * 0.35f);
-        pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(-boss.getViewYRot(partialTick)));
-        pose.translate(0, 3, 0.95);
-        pose.mulPose(Axis.ZP.rotationDegrees(-boss.needle(partialTick) * LEANS));
-        KcRenderTypes.box(out, pose.last(), -0.28f, -0.3f, 0, 0.28f, 2.3f, 0.25f, Cues.R << 16 | Cues.G << 8 | Cues.B, 110 + (int) (110 * beat));
-        pose.popPose();
+    /** Teal round the needle, for as long as hits move it. In the needle's own place, so that it goes along with everything the body does. */
+    private static final class Glow extends GeoRenderLayer<ThermostatEntity> {
+        Glow(ThermostatRenderer renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void renderForBone(PoseStack pose, ThermostatEntity boss, GeoBone bone, RenderType type, MultiBufferSource buffers, VertexConsumer buffer, float partialTick, int light, int overlay) {
+            if (!boss.isCreeping() || !bone.getName().equals("needle")) return;
+            float beat = 0.5f + 0.5f * Mth.sin((boss.tickCount + partialTick) * 0.35f);
+            KcRenderTypes.box(buffers.getBuffer(KcRenderTypes.GLOW), pose.last(), -0.5f, 2.65f, -1.2f, 0.5f, 5.3f, -0.75f, Cues.R << 16 | Cues.G << 8 | Cues.B, 90 + (int) (90 * beat));
+        }
     }
 
     private static void wall(ThermostatEntity.Wall wall, Vec3 here, float time, PoseStack pose, MultiBufferSource buffers) {
@@ -79,8 +85,8 @@ public class ThermostatRenderer extends BossRenderer<ThermostatEntity> {
         float wide = wall.half() / pieces, high = (float) ThermostatEntity.WALL_HIGH;
         for (int i = -pieces; i < pieces; i++) {
             float x = i * wide, up = high - 0.12f + 0.12f * Mth.sin(i * 1.7f + time * 0.6f);
-            KcRenderTypes.box(solid, pose.last(), x, 0, -0.35f, x + wide, up * 0.75f, 0.35f, FROST, 255);
-            KcRenderTypes.box(solid, pose.last(), x, up * 0.75f, -0.2f, x + wide, up, 0.2f, CREST, 255);
+            KcRenderTypes.box(solid, pose.last(), x, 0, -0.35f, x + wide, up * 0.55f, 0.35f, FROST, 255);
+            KcRenderTypes.box(solid, pose.last(), x, up * 0.55f, -0.25f, x + wide, up, 0.25f, CREST, 255);
         }
         pose.popPose();
     }

@@ -57,12 +57,13 @@ final class LastBossRobot {
         site = run.hub();
         waitTicks(60);
         middle = on(() -> site.site.world(site.site.examFloor.centre()));
-        Map<BlockPos, BlockState> before = on(LastBossRobot::floor);
         RunSelfTest.ring(site);
         until("the way to the last fight", site.site.examDelay + 100, () -> site.fighting(Run.EXAM));
         Supplier<BossEntity> find = () -> RunSelfTest.enemies(site.level).stream().filter(e -> e instanceof ThermostatEntity || e instanceof CollectorEntity).map(e -> (BossEntity) e).findFirst().orElse(null);
         until("the boss", 400, () -> find.get() != null);
         BossEntity boss = on(find);
+        // The level clears its own things away for the fight, so not before now.
+        Map<BlockPos, BlockState> before = on(LastBossRobot::floor);
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
         waitTicks(30);
         quick("1_enters");
@@ -199,7 +200,7 @@ final class LastBossRobot {
         PlaygroundSelfTest.aimAt = () -> busy.position().add(0, 2.5, 0);
         if (!SHOTS.contains(doing)) {
             place(on(() -> busy.position().add(middle.subtract(busy.position()).normalize().cross(new Vec3(0, 1, 0)).scale(7))));
-            shot(doing, on(busy::phase) == Phase.ATTACK ? 2 : 9);
+            shot(doing, on(busy::phase) == Phase.ATTACK && busy.thing() == CollectorArmEntity.Thing.ANCHOR ? 0 : 9);
         }
         waitTicks(2);
     }

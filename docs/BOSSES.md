@@ -1445,7 +1445,7 @@ Hitbox 2.8 × 4.4. The box 44 px wide and 30 high, the figure up to 70.
 
 ## 40. The Thermostat
 
-Cold Storage's first final boss (`ThermostatEntity`, its floor `rooms/content/cold_storage/FloeArena`). It kept a small house warm. Then somebody set it to *forever* and locked it, and now it swings from too cold to too warm and finds no middle. **Claude's call.**
+Cold Storage's first final boss (`ThermostatEntity`, its floor `rooms/content/cold_storage/FloeArena`). It kept a small house warm. Then somebody set it to *forever* and locked it, and now it swings from too cold to too warm and finds no middle. **Claude's call.** Built. A robot wins all three rounds with the blade in 2½ minutes; no person has played it. Until Cold Storage has an arena it is tried out in The Sandbox's court: the button on Cold Storage's board, or `/killclaude run boss finale_thermostat`.
 
 A dial as tall as a house on two skis, blue on its right half and red on its left, with a needle for a nose. The Keeper sits behind the glass.
 
@@ -1483,7 +1483,7 @@ A dial as tall as a house on two skis, blue on its right half and red on its lef
 - **For a party:** one keeps its face turned, the others get in front too. It looks at whoever hit it last while the needle creeps, so it can be led.
 - **Driven** (FINALE §3): its charge is Downhill, a groove of ice behind it.
 
-Numbers (first guess): 160 health a round, Downhill, Freeze and Thaw 5, the rest 4. **Saved:** nothing; a finale broken off starts again. **The director sees** the rounds, who was hit by what, and how often the needle was knocked back. **His:** which temper it starts in. **Never here:** low gravity, over a floor that makes you jump.
+Numbers (first guess): 160 health a round, Downhill, Freeze and Thaw 5, the rest 4. **Saved:** nothing; a finale broken off starts again. **The director sees** the rounds and who was hit by what. How often the needle was knocked back he doesn't see yet. **His:** which temper it starts in. **Never here:** low gravity, over a floor that makes you jump.
 
 **What it needs of an arena:** a flat floor, 26 round the middle, 9 clear above it. It lays the floor's top layer anew (`FinaleFloor.set`, y −1) and takes away a snow carpet on it. It never opens a hole.
 
@@ -1525,7 +1525,7 @@ Hitbox 3.4 × 5.0. The dial about 76 px across and 20 deep. **Its two halves and
 
 ## 42. The Collector
 
-The Cache's first final boss (`CollectorEntity`, its floor `rooms/content/cache/HoardArena`, its arms `CollectorArmEntity`). It used to find what people had lost at sea and give it back. Then it stopped giving back. **Claude's call.**
+The Cache's first final boss (`CollectorEntity`, its floor `rooms/content/cache/HoardArena`, its arms `CollectorArmEntity`). It used to find what people had lost at sea and give it back. Then it stopped giving back. **Claude's call.** Built. A robot wins all three rounds with the blade in 2½ minutes; no person has played it. Until The Cache has an arena it is tried out in The Sandbox's court: the button on The Cache's board, or `/killclaude run boss finale_collector`.
 
 An octopus of copper with a diving helmet for a head, sunk in the middle of the chest up to its window, and the Keeper looks out of that. Shut, nothing gets through the copper.
 
@@ -1552,7 +1552,7 @@ An octopus of copper with a diving helmet for a head, sunk in the middle of the 
 - **For a party:** everybody can take an arm. Arms get tougher with the party like a boss.
 - **Driven** (FINALE §3): it walks on its own short arms, and its charge is a wheel, all arms rolled in.
 
-Numbers (first guess): 100 health a round for the head, 34 for an arm. Anchor and *Mine!* 5, bell and gold 4, hose 1 each time. **Saved:** nothing. **The director sees** the rounds, each thing that was let go, and what hit whom. **His:** what the arms of round 3 hold. **Never here:** low gravity, because of the bell and the hose.
+Numbers (first guess): 100 health a round for the head, 34 for an arm. Anchor and *Mine!* 5, bell and gold 4, hose 1 each time. **Saved:** nothing. **The director sees** the rounds and what hit whom. Which things were let go he doesn't see yet. **His:** what the arms of round 3 hold. **Never here:** low gravity, because of the bell and the hose.
 
 **What it needs of an arena:** a flat floor, 20 round the middle, 10 clear above it. It changes no block.
 
