@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
  * @param ticks  how long the shape lasts, for shapes whose length the server decides
  */
 public record SpellFxPayload(Shape shape, School school, int caster, Vec3 a, Vec3 b, float size, int ticks) implements CustomPacketPayload {
-    public enum School { SHOCK, FIRE, FROST, VOID, LIGHT }
+    public enum School { SHOCK, FIRE, FROST, VOID, LIGHT, EARTH, NIGHT }
 
     public enum Shape {
         /** A rune circle at the caster's hand for {@code ticks}, {@code size} wide. */
@@ -40,7 +40,13 @@ public record SpellFxPayload(Shape shape, School school, int caster, Vec3 a, Vec
         /** An expanding ring on the floor at a, radius size. */
         RING,
         /** A streak from a to b where someone teleported. */
-        STREAK
+        STREAK,
+        /** Pieces of the floor at a rise to b in {@code ticks}. */
+        LIFT,
+        /** The pieces that this caster lifted last fly from a to b in {@code ticks}. */
+        HURL,
+        /** An upright wall along the floor from a to b, size tall, for {@code ticks}. */
+        WALL
     }
 
     public static final Type<SpellFxPayload> TYPE = new Type<>(KcIds.id("spell_fx"));

@@ -21,7 +21,7 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 | **Ground** | A frozen lake, then a shore of snow, then glacier in broad steps of 12 to 14 |
 | **Blocks** | Packed ice, snow, spruce. Accent: brick red on ship, chimneys and doors. Plant: spruce with snow on it. Light: lanterns and warm froglights behind windows |
 | **"Water"** | The ice itself. Open black water only where the ship broke it, and round the arena in the finale |
-| **Sky** | Clear night, stars, a green aurora that moves slowly. It never gets light. Built: `client/NightSky` |
+| **Sky** | Night, with a snowstorm standing round the world and lighter snow in it; stars and a green aurora in the gaps overhead ([SKIES](../../SKIES.md) §4) |
 | **Biome** | `ice_spikes` (ROOM_KIT §2f). Snowfall and freezing are off |
 | **Motif** | Tracks in the snow: skates, sleds, small boots. Never the person |
 

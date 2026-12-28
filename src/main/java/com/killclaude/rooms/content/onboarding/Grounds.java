@@ -239,7 +239,7 @@ final class Grounds {
         s.set(x, f + 10, z, Blocks.LIGHTNING_ROD);
         Cottage.hang(s, x, s.v.isAir(x, f + 8, z) ? f + 8 : f + 7, z, 2);
         Halls.weaponShrine(site, s, x, f, z, p.faces(), Blocks.CHISELED_SANDSTONE);
-        s.sign(x - 2, f, z - 2, Direction.WEST, "killclaude.sign.shrine", 3);
+        s.sign(x - 1, f, z - 4, Direction.WEST, "killclaude.sign.shrine", 3);
         for (int dz = -1; dz <= 1; dz++) s.set(x + 3, f, z + dz, dz == 0 ? Cottage.leaves(Blocks.FLOWERING_AZALEA_LEAVES) : Cottage.leaves(Blocks.AZALEA_LEAVES));
     }
 

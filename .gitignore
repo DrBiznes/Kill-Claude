@@ -42,3 +42,6 @@ repo/
 ### Claude Code (per-user) ###
 .claude/settings.local.json
 .claude/worktrees/
+
+# Python
+__pycache__/

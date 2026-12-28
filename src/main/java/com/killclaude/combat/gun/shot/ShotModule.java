@@ -1,6 +1,8 @@
 package com.killclaude.combat.gun.shot;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.thrown.JavelinShot;
+import com.killclaude.combat.thrown.PickShot;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,7 +14,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The projectiles of our own guns. A new one is a class, a line here, a line in {@link Kind} and a drawing in {@code client/ShotClient}. */
+/** The projectiles of our own guns and of the weapons one throws. A new one is a class, a line here, a line in {@link Kind} and a drawing in {@code client/ShotClient}. */
 public final class ShotModule {
     private ShotModule() {}
 
@@ -22,9 +24,13 @@ public final class ShotModule {
     public static final DeferredHolder<EntityType<?>, EntityType<WindowShot>> WINDOW = shot("window_shot", WindowShot::new);
     public static final DeferredHolder<EntityType<?>, EntityType<LostShot>> LOST = shot("lost_shot", LostShot::new);
 
-    /** What a gun shoots in place of a bullet. */
+    public static final DeferredHolder<EntityType<?>, EntityType<PickShot>> PICK = shot("pick_shot", PickShot::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<JavelinShot>> JAVELIN = shot("javelin_shot", JavelinShot::new);
+
+    /** What a gun shoots in place of a bullet, or a hand throws. */
     public enum Kind {
-        DUCK(() -> ShotModule.DUCK.get()), WINDOW(() -> ShotModule.WINDOW.get()), LOST(() -> ShotModule.LOST.get());
+        DUCK(() -> ShotModule.DUCK.get()), WINDOW(() -> ShotModule.WINDOW.get()), LOST(() -> ShotModule.LOST.get()),
+        PICK(() -> ShotModule.PICK.get()), JAVELIN(() -> ShotModule.JAVELIN.get());
 
         private final Supplier<EntityType<? extends OwnShot>> type;
 
@@ -33,8 +39,13 @@ public final class ShotModule {
         }
 
         public void shoot(ServerPlayer owner, ItemStack gun, double damage, Vec3 from, Vec3 way) {
+            shoot(owner, gun, damage, from, way, 1);
+        }
+
+        /** @param faster how many times its own speed */
+        public void shoot(ServerPlayer owner, ItemStack gun, double damage, Vec3 from, Vec3 way, double faster) {
             OwnShot shot = type.get().create(owner.level());
-            if (shot != null) shot.shoot(owner, gun.copy(), damage, from, way);
+            if (shot != null) shot.shoot(owner, gun.copy(), damage, from, way, faster);
         }
     }
 

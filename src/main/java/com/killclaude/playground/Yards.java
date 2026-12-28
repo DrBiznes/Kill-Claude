@@ -1,7 +1,10 @@
 package com.killclaude.playground;
 
+import com.killclaude.combat.loot.ShrinePlate;
 import com.killclaude.combat.loot.WeaponLootModule;
 import com.killclaude.physics.PlatformProps;
+import com.killclaude.rooms.shrine.ShrineBlock;
+import com.killclaude.rooms.shrine.ShrineModule;
 import com.killclaude.world.ArenaBuilder;
 import com.killclaude.world.ArenaLayout;
 import com.killclaude.world.Playground;
@@ -50,8 +53,8 @@ public final class Yards {
     public static final BlockPos TANK_MIN = new BlockPos(4, Y + 1, 54);
     public static final int TANK_SIZE = 5, TANK_DEPTH = 3;
 
-    /** The weapon shrine's box and plates, in the middle of the loot market. You stand north of it. */
-    public static final BlockPos SHRINE_SPOT = new BlockPos(30, Y + 2, -40), SHRINE_UPDATE = SHRINE_SPOT.offset(1, -1, 0), SHRINE_GAMBLE = SHRINE_SPOT.offset(-1, -1, 0);
+    /** The weapon shrine's box and its machines, in the middle of the loot market. You stand north of it. */
+    public static final BlockPos SHRINE_SPOT = new BlockPos(30, Y + 1, -40), SHRINE_UPDATE = SHRINE_SPOT.east(ShrinePlate.ASIDE), SHRINE_GAMBLE = SHRINE_SPOT.west(ShrinePlate.ASIDE);
 
     // The shooting range: you stand west of the line and shoot east.
     public static final int LINE_X = 70, LANE_MIN_Z = -58, LANE_MAX_Z = -31, BACKSTOP_X = 113;
@@ -86,11 +89,16 @@ public final class Yards {
         hookRange(level);
         range(level);
         plaza(level);
-        // As in a run: the box on a plinth, and a plate on either side.
-        level.setBlock(SHRINE_SPOT.below(), Blocks.CHISELED_DEEPSLATE.defaultBlockState(), FLAGS);
-        level.setBlock(SHRINE_SPOT, WeaponLootModule.SHRINE_BOX.get().defaultBlockState(), FLAGS);
-        level.setBlock(SHRINE_UPDATE, WeaponLootModule.UPDATE_PLATE.get().defaultBlockState(), FLAGS);
-        level.setBlock(SHRINE_GAMBLE, WeaponLootModule.GAMBLE_PLATE.get().defaultBlockState(), FLAGS);
+        // As in a run: the box, and a machine on either side.
+        shrine(level, SHRINE_SPOT, WeaponLootModule.SHRINE_BOX.get());
+        shrine(level, SHRINE_UPDATE, WeaponLootModule.UPDATE_PLATE.get());
+        shrine(level, SHRINE_GAMBLE, WeaponLootModule.GAMBLE_PLATE.get());
+    }
+
+    /** One of the big shrines, facing north, with the cells round it. */
+    public static void shrine(ServerLevel level, BlockPos at, Block block) {
+        level.setBlock(at, block.defaultBlockState(), FLAGS);
+        ShrineModule.PART.get().around(((ShrineBlock) block).shrine(), Direction.NORTH, at, p -> level.getBlockState(p).isAir(), (p, part) -> level.setBlock(p, part, FLAGS));
     }
 
     /** The roads south of the platforms, one for each row of plots, the avenue that joins them, and a gate and a hedge for each plot. */
@@ -181,7 +189,7 @@ public final class Yards {
         fillGround(level, -3, -31, 2, ArenaLayout.MIN - 1, PATH);
         // Loot market.
         fillGround(level, 19, -55, 41, -34, FLOOR);
-        fillGround(level, SHRINE_SPOT.getX() - 1, SHRINE_SPOT.getZ() - 1, SHRINE_SPOT.getX() + 1, SHRINE_SPOT.getZ() + 1, MARK);
+        fillGround(level, SHRINE_SPOT.getX() - 3, SHRINE_SPOT.getZ() - 1, SHRINE_SPOT.getX() + 3, SHRINE_SPOT.getZ() + 1, MARK);
         // Moves strip, from the arena's north-east corner.
         fillGround(level, 24, -22, 88, -19, PATH);
         // Hookshot strip, from its north-west corner.

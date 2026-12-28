@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The weapons on the racks, which are only for looking at. Minecraft's own
+ * Items that are only for looking at: the weapons on the hub's racks and the one a weapon shrine has in hand. Minecraft's own
  * display entities, as types of ours that are never saved with the world, so none can be left over.
  */
 public final class HubShows {
@@ -33,14 +33,25 @@ public final class HubShows {
 
     /** An item flat against a wall that faces east; {@code at} is its middle. */
     static void hang(ServerLevel level, Vec3 at, ItemStack stack) {
-        Display.ItemDisplay shown = RACKED.get().create(level);
-        if (shown == null) return;
-        CompoundTag tag = look(0.8f, 0.8f, 0.8f);
+        show(level, at, 90, 0, 0.8f, stack);
+    }
+
+    /** An item in the air, turned like an entity looking that way. A later {@link #glide} moves it smoothly. */
+    public static Display.ItemDisplay show(ServerLevel level, Vec3 at, float yaw, float pitch, float size, ItemStack stack) {
+        Display.ItemDisplay shown = new Display.ItemDisplay(RACKED.get(), level);
+        CompoundTag tag = look(size, size, size);
         tag.put("item", stack.save(level.registryAccess()));
         tag.putString("item_display", "fixed");
+        tag.putInt("teleport_duration", 7);
         shown.load(tag);
-        shown.moveTo(at.x, at.y, at.z, 90, 0);
+        shown.moveTo(at.x, at.y, at.z, yaw, pitch);
         level.addFreshEntity(shown);
+        return shown;
+    }
+
+    public static void glide(Display.ItemDisplay shown, Vec3 to) {
+        shown.setPos(to);
+        shown.hasImpulse = true;
     }
 
     private static CompoundTag look(float x, float y, float z) {

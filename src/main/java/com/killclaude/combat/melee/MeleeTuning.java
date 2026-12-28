@@ -2,7 +2,7 @@ package com.killclaude.combat.melee;
 
 /**
  * The numbers of the melee weapons with chains (docs/m1b/arsenal.md §4c). Distances in blocks, times in ticks, speeds in blocks a tick.
- * On one enemy a Common does about 40 a second, an Uncommon 44, a Rare 50.
+ * On one enemy a Common does about 40 a second, an Uncommon 44, a Rare 50, a Legendary 56.
  */
 public final class MeleeTuning {
     private MeleeTuning() {}
@@ -37,4 +37,36 @@ public final class MeleeTuning {
     public static final double LEAP_AHEAD = 0.75, LEAP_UP = 0.85, PLUNGE_DOWN = 1.1;
     /** When the slab tips over and pulls you down, and when a leap that never lands is given up. */
     public static final int PLUNGE_FROM = 11, PLUNGE_GIVE_UP = 80, PLUNGE_RECHARGE = 160;
+
+    // Git Pull, a halberd with a hook: wide, and nobody stays away.
+    public static final double POLE_DAMAGE = 27, ROUND_DAMAGE = 36;
+    public static final double POLE_REACH = 4.2, POLE_ARC = 150, ROUND_ARC = 360;
+    public static final int POLE_TICKS = 12, ROUND_TICKS = 17;
+
+    public static final double HOOK_DAMAGE = 24, HOOK_REACH = 16, HOOK_WIDTH = 1;
+    /** Blocks a tick, and how much room is left between the two. */
+    public static final double HOOK_SPEED = 1.3, HOOK_STOPS = 1.4;
+    public static final int HOOK_TICKS = 16, HOOK_STUN = 12, HOOK_RECHARGE = 120, HOOK_MISSED = 30;
+
+    // Ban Hammer: two blows, and light ones fly.
+    public static final double HAMMER_DAMAGE = 45, POUND_DAMAGE = 70;
+    public static final double HAMMER_REACH = 3.8, HAMMER_ARC = 140, POUND_REACH = 4.2, POUND_ARC = 90;
+    public static final int HAMMER_TICKS = 19, HAMMER_LANDS = 6, POUND_TICKS = 27, POUND_LANDS = 8;
+
+    public static final double BAN_DAMAGE = 70, BAN_REACH = 4, BAN_ARC = 110, BAN_PUSH = 2.6, BAN_LIFT = 0.55;
+    /** For whoever flies into a wall at more than so many blocks a tick. */
+    public static final double BAN_WALL_DAMAGE = 40, BAN_WALL_SPEED = 0.35;
+    public static final int BAN_LANDS = 7, BAN_FLIES = 24, BAN_RECHARGE = 160;
+
+    // Zero Latency, a katana: three clean cuts, and patience.
+    public static final double KATANA_DAMAGE = 22, KATANA_LAST_DAMAGE = 34;
+    public static final double KATANA_REACH = 3.6, KATANA_ARC = 120, KATANA_LAST_ARC = 90, KATANA_STEP = 0.25;
+    public static final int KATANA_TICKS = 8, KATANA_LAST_TICKS = 12;
+
+    public static final double DRAW_DAMAGE = 60, DRAW_SHARP_DAMAGE = 95, DRAW_REACH = 8, DRAW_DOWN = 3, DRAW_UP = 5;
+    /** How much slower you walk with the sword sheathed. */
+    public static final double DRAW_SLOW = -0.45;
+    /** Until the glint, how long after it still counts as right on it, how long one can hold it, and how late the cuts show. */
+    public static final int DRAW_READY = 16, DRAW_SHARP = 6, DRAW_HOLD = 70, DRAW_LATE = 7;
+    public static final int DRAW_RECHARGE = 160, DRAW_CALLED_OFF = 10;
 }

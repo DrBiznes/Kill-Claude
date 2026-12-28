@@ -158,7 +158,7 @@ We ship none of its files. Players install it, and we only reference its registr
 
 **The pool: all 44 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
 (Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Three shoot something of our own: Rubber Duck Launcher (Common), Pop-Up Blocker (Uncommon), 404 (Legendary). The other 35 are a frame with one to five locked modifiers:
-the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Pointer, Tab and Shift, Legacy Code, Reply All, the magic pool and the Hard Reset grenade.
+the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Pointer, Tab and Shift, Legacy Code, Git Pull, Ban Hammer, Zero Latency, Reply All, Cherry Picks, Throw Exception, the magic pool, the grenades and the scrolls.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -245,7 +245,7 @@ and the build-craft is which guns suit the passives you have.
 **Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 15% of the first one's damage, about what a layer adds to the difficulty by itself, so a weapon you never touch slowly
 falls behind and a plain new one can beat your fancy old one. The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
 
-**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a box on a plinth with a plate on either side. You use a plate with the weapon in your hand, and a small card over it says what
+**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a small card over it says what
 you would get and for how much. There is no menu.
 
 | | Update | Gamble |
@@ -255,11 +255,10 @@ you would get and for how much. There is no menu.
 | Takes | Any weapon, books and starting ones too | Guns, melee weapons and wands. No books, and no starting weapon |
 
 - Prices rise by half on each further layer, like all others, and are per player.
-- The gamble is a show for everyone near: the lid bursts open, weapons flicker past slower and slower, and light in the tier's colour gives it away just before it lands. About 4 seconds. The update
-  is four blows of a hammer.
+- The gamble is a show for everyone near: the lid slams back, your weapon rises out of the box, others flicker past slower and slower, and light in the tier's colour gives it away just before it lands. About 4 seconds. The update
+  is four blows of a hammer on your weapon.
 - Someone who gambles a melee weapon or a wand and gets a gun gets bullets with it.
-- The box and the plates are stand-ins from `art/blocks/loot_blocks.py` until there are models.
-- The numbers, what each plate takes and the show are **Claude's call**, awaiting playtest. An older idea, a dud on the hijacked layer (a Rubber Duck, Tokens refunded), is not built.
+- The numbers, what each machine takes and the show are **Claude's call**, awaiting playtest. An older idea, a dud on the hijacked layer (a Rubber Duck, Tokens refunded), is not built.
 
 Code: `combat/loot` (`WeaponVersions`, `WeaponShrine`). Odds and details: [m1b/arsenal.md](m1b/arsenal.md) §12.
 
@@ -319,9 +318,13 @@ other by DPS: comparable, none clearly best.
 | **Tab and Shift** | Melee | Uncommon, built 2026-12-28. Two curved swords: four quick cuts that carry you ahead. RMB: a spin you steer |
 | **Legacy Code** | Melee | Rare, built 2026-12-28. A slab of stone: two slow wide swings and a smash you can hold back. RMB: a leap that breaks the ground |
 | **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round (arsenal §4b) |
-| **Hard Reset / Rate Limiter** | Grenades | One to kill a crowd, one to hold it: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4). With the Scroll of Interrupt they are **all the consumables there are** |
+| **Git Pull** | Melee | Uncommon, built 2026-12-28. A halberd with wide sweeps. RMB: a hook that brings light ones to you, and you to heavy ones |
+| **Ban Hammer** | Melee | Rare, built 2026-12-28. Two heavy blows. RMB: light ones fly, and a wall hurts them |
+| **Zero Latency** | Melee | Legendary, built 2026-12-28. A katana. RMB: sheathe it, wait for the glint, and everyone around is cut |
+| **Cherry Picks** | Thrown | Common, built 2026-12-28. Small picks that stay where they hit. RMB: all of them back through whoever stands in between (arsenal §4d) |
+| **Throw Exception** | Thrown | Uncommon, built 2026-12-28. A javelin, through a whole row when aimed. RMB: a leap back and three in a fan |
+| **Hard Reset / Rate Limiter / Zip Bomb** | Grenades | One to kill a crowd, one to hold it, one to pack it together: a bouncy frag, a stasis charge that slows enemies and freezes their projectiles, and one that drags light enemies in and bursts (arsenal §4) |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
-| **Hammer** | Melee | Slow; slam sends a shockwave along the ground |
 
 Melee weapons are found in runs like guns. They never use ammo.
 
@@ -384,7 +387,10 @@ To cast, you switch to a spell item and press a button. There are three kinds:
 | **Frost Wand** | Wand | Frost | A fan of ice that slows. Big spell: **Ice Wave**, crystals along the floor that freeze what they hit |
 | **Book of Garbage Collection** | Book, 2 | Void | A black hole drags enemies together, swallows their shots, then bursts |
 | **Book of Full Attention** | Book, 1 | None | A huge beam that follows your look for three seconds |
+| **Heavy Load** | Wand | Earth | Rocks out of the floor. Big spell: a whole piece of the ground, thrown |
+| **Dark Mode** | Wand | Night | Splinters that find their target. Big spell: a dark moon that swallows shots and bursts |
 | **Scroll of Interrupt** | Scroll | None | Our "blank", §2.6 |
+| **Scrolls of Undo, Firewall, Meteor Shower** | Scroll | | Back three seconds; a wall against shots; ten meteors ([MAGIC.md](MAGIC.md) §2) |
 
 They are meant to be combined: a black hole gathers a crowd for a Meteor, an Ice Wave holds it still for a gun.
 
@@ -484,7 +490,6 @@ that turns your speed with a small push, and keeping speed through landings is a
 
 The **Scroll of Interrupt** is a consumable panic button. It deletes every enemy projectile in the
 room (all colours) and pushes nearby enemies back. It deals no damage.
-It is the only scroll: Pulse was a weaker Interrupt, and Snapshot never found a use.
 - It is an ordinary scroll, used by switching to it like any item. Minecraft players already swap
   items under pressure, so there's no dedicated key.
 - All starting items include 1. Claude hands each player 1 more at the start of every layer ("in case you
@@ -631,6 +636,9 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | Pointer: a thrust, the charge | 4, 8 |
 | Tab and Shift: a cut, a turn of the dance | 2.5 |
 | Legacy Code: a swing, the landing | 9, 14 |
+| Git Pull, Ban Hammer: a swing; the ban | 6, 10; 20 |
+| Zero Latency: a cut, out of the sheath | 2.5, 6 |
+| A javelin aimed to the end | 9 |
 | Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
 | Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
 | Ice wave | 2 a row; a crate in its way is thrown |

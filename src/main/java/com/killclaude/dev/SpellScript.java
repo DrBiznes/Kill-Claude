@@ -29,6 +29,20 @@ final class SpellScript {
     static void spells(Map<String, PlacedButton> buttons) {
         press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
+        for (boolean outside : new boolean[] {false, true}) {
+            then(1, player -> frontCamera = outside);
+            cast("firewall", com.killclaude.combat.spell.SpellModule.SCROLL_OF_FIREWALL.get(), false, 1, 50, false);
+        }
+        then(1, player -> frontCamera = false);
+        cast("undo", com.killclaude.combat.spell.SpellModule.SCROLL_OF_UNDO.get(), false, 1, 16, false);
+        cast("cherry picks", com.killclaude.combat.thrown.ThrownModule.CHERRY_PICKS.get(), false, 50, 4);
+        cast("javelin", com.killclaude.combat.thrown.ThrownModule.THROW_EXCEPTION.get(), false, 24, 24);
+        cast("zip bomb", com.killclaude.combat.thrown.ThrownModule.ZIP_BOMB.get(), false, 1, 60);
+        cast("rocks", com.killclaude.combat.spell.SpellModule.HEAVY_LOAD.get(), false, 24, 24);
+        cast("heavy load", com.killclaude.combat.spell.SpellModule.HEAVY_LOAD.get(), true, 1, 44);
+        cast("night", com.killclaude.combat.spell.SpellModule.DARK_MODE.get(), false, 24, 24);
+        cast("moon", com.killclaude.combat.spell.SpellModule.DARK_MODE.get(), true, 1, 84);
+        cast("meteor shower", com.killclaude.combat.spell.SpellModule.SCROLL_OF_METEOR_SHOWER.get(), false, 1, 84);
         cast("spark", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), false, 16, 20);
         cast("thunderstrike", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), true, 1, 28);
         cast("ember", com.killclaude.combat.spell.SpellModule.EMBER_WAND.get(), false, 20, 20);
@@ -51,6 +65,11 @@ final class SpellScript {
 
     /** One spell: stand, aim at a fresh crowd of six Spinners, hold the button for {@code hold} ticks, look for {@code watch}. */
     static void cast(String name, net.minecraft.world.item.Item item, boolean secondary, int hold, int watch) {
+        cast(name, item, secondary, hold, watch, true);
+    }
+
+    /** @param hurts whether it should do damage to them */
+    private static void cast(String name, net.minecraft.world.item.Item item, boolean secondary, int hold, int watch, boolean hurts) {
         List<net.minecraft.world.entity.LivingEntity> crowd = new java.util.ArrayList<>();
         float[] before = {0};
         then(14, player -> {
@@ -82,7 +101,7 @@ final class SpellScript {
         then(watch, player -> ActionServer.onInput(new ArsenalInputPayload(secondary, false), player));
         then(1, player -> {
             float dealt = before[0] - (float) crowd.stream().mapToDouble(e -> Math.max(0, e.getHealth())).sum();
-            check("spell " + name, dealt > 0, "dealt " + dealt + " to six");
+            if (hurts) check("spell " + name, dealt > 0, "dealt " + dealt + " to six");
         });
     }
 }

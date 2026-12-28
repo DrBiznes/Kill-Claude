@@ -3,6 +3,7 @@ package com.killclaude.rooms.content.cold_storage;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.style.Halls;
 import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
@@ -71,6 +72,7 @@ final class ColdFinds {
                     s.clear(spot.x + dx, y + 1, spot.z + dz, spot.x + dx, y + 3, spot.z + dz);
                 }
             }
+            Halls.chestFront(s, spot.x, y + 1, spot.z, spot.facing);
             site.lootChest(spot.id, spot.x, y + 1, spot.z, spot.facing, spot.reach);
         }
 

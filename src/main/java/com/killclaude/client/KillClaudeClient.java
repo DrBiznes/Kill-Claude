@@ -45,6 +45,7 @@ public final class KillClaudeClient {
         com.killclaude.rooms.content.branches.wreck.client.WreckClient.init(modBus);
         com.killclaude.rooms.content.branches.clock.client.ClockClient.init(modBus);
         com.killclaude.rooms.chest.client.ChestClient.init(modBus);
+        com.killclaude.rooms.shrine.client.ShrineRenderer.init(modBus);
         com.killclaude.rooms.lift.client.LiftClient.init(modBus);
         com.killclaude.rooms.text.client.FloatingTextRenderer.init(modBus);
         com.killclaude.physics.toys.client.ToysClient.init(modBus);
@@ -53,10 +54,9 @@ public final class KillClaudeClient {
         com.killclaude.world.tube.client.TubeClient.init(modBus);
         com.killclaude.world.miniature.client.WorldTableRenderer.init(modBus);
         com.killclaude.ending.client.EndingClient.init(modBus);
-        RunSky.init(modBus);
+        com.killclaude.client.sky.Skies.init(modBus);
         HomeCurrent.init(NeoForge.EVENT_BUS);
         FarLand.init(NeoForge.EVENT_BUS);
-        FarLevel.init(NeoForge.EVENT_BUS);
         com.killclaude.world.hub.client.HubClient.init(modBus);
         com.killclaude.world.hub.people.client.PeopleClient.init(modBus);
         com.killclaude.world.hub.host.client.HostClient.init(modBus);

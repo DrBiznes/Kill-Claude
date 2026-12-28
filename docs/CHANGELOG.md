@@ -11,11 +11,17 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - In The Sandbox a sand yacht waits behind the castle. It sails faster than before, and at full sail it tears crates with loot out of the dunes.
 - The Cache is closer to 20,000 Leagues Under the Sea: the elevator is a riveted submarine that rides on down past wrecks and a squid to a lost city, and an iron whale lies on
   the west sand to walk into. Both hold a loot chest.
+- Every world has its own sky, horizon and weather: a sea of clouds and showers over The Terraces, a giant garden round The Sandbox, snowstorms and northern lights in Cold Storage,
+  shafts of light in The Cache.
+- All chests have new models. The mystery box and the shrines are big machines that move.
 - Ropes and chains hang and swing, and slanted chains no longer look broken.
 - Every world shows a bar with its name while it loads.
 
 **Weapons**
 - Three guns that shoot something of their own: the **Rubber Duck Launcher**, the **Pop-Up Blocker** and the **404**.
+- Three blades: **Git Pull** hooks an enemy to you, the **Ban Hammer** sends them into the wall, **Zero Latency** is sheathed and drawn.
+- Things to throw: **Cherry Picks** that come back on right click, the **Throw Exception** javelin, and the **Zip Bomb**, which pulls enemies in.
+- Two wands, **Heavy Load** and **Dark Mode**, and three scrolls: **Undo**, **Firewall** and **Meteor Shower**.
 
 **Screens**
 - A new main menu: Claude's workshop, where he builds The Terraces while you look on. It changes after the first win. "Multiplayer" is now "Host Multiplayer", and Continue

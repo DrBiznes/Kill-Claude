@@ -84,6 +84,10 @@ final class FxCanvas {
                 case FROST -> new Palette(0xFFFFFF, 0xA8E6FF, 0x3C86DC, Cell.RUNE_FROST);
                 case VOID -> new Palette(0xFFE6F2, 0xFF5CA6, 0x7D0D46, Cell.RUNE_VOID);
                 case LIGHT -> new Palette(0xFFFFFF, 0x7DFFEA, 0x11A79C, Cell.RUNE_LIGHT);
+                // Sand and stone, well away from the enemies' orange.
+                case EARTH -> new Palette(0xFFF6DE, 0xD8C08A, 0x57493A, Cell.RUNE_LIGHT);
+                // Black with a silver rim, never purple.
+                case NIGHT -> new Palette(0xF6F8FC, 0xB4BECC, 0x0B0E15, Cell.RUNE_VOID);
             };
         }
     }
@@ -186,6 +190,22 @@ final class FxCanvas {
         if (side.lengthSqr() < 1e-8) return;
         side = side.normalize();
         quad(layer, cell, a.subtract(side.scale(halfA)), a.add(side.scale(halfA)), b.add(side.scale(halfB)), b.subtract(side.scale(halfB)), rgbA, alphaA, rgbB, alphaB);
+    }
+
+    /** A plain sphere that writes depth, so that whatever goes round it goes behind it. */
+    void ball(Vec3 at, double r, int rgb) {
+        int rows = 8, cols = 14;
+        for (int i = 0; i < rows; i++) {
+            double a0 = Math.PI * i / rows - Math.PI / 2, a1 = Math.PI * (i + 1) / rows - Math.PI / 2;
+            for (int j = 0; j < cols; j++) {
+                double b0 = Math.PI * 2 * j / cols, b1 = Math.PI * 2 * (j + 1) / cols;
+                quad(Layer.SOLID, Cell.WHITE, on(at, r, a0, b0), on(at, r, a0, b1), on(at, r, a1, b1), on(at, r, a1, b0), rgb, 1, rgb, 1);
+            }
+        }
+    }
+
+    private static Vec3 on(Vec3 at, double r, double a, double b) {
+        return at.add(Math.cos(a) * Math.cos(b) * r, Math.sin(a) * r, Math.cos(a) * Math.sin(b) * r);
     }
 
     /** A soft light with a coloured body, readable on dark and bright backgrounds. */

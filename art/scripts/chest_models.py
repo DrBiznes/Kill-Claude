@@ -1,74 +1,20 @@
-"""The seven chests, second set (docs/CHESTS.md 5a): one family, built like Minecraft's own chest.
+"""The seven chests, third set (docs/CHESTS.md 5): one box in seven sizes, metals and linings, built from chest_kit.py.
 
     python3 art/scripts/chest_models.py      needs Pillow
 
 Writes art/models/chest_*.bbmodel, geometry, animations and textures. It exports what Blockbench would (see subagents.py), so it runs without it.
-Same bones in all of them: root, body, lid (golden: two petals; medical: two doors), light, lock, items, note. Every animation says where every
+Same bones in all of them: root, body, lid (medical: two doors), light, lock, items, note. Every animation says where every
 moving bone is, so any of them can follow any other. `open` begins where `strain` ends.
 """
-import json, math, uuid
+import math
 from next_crew import *
-from hub_models import BLOCK, WARML
-from subagents import ASSETS, animations, geo
+from chest_kit import *
 
-SIDES=('north','south','east','west')
-FACES=(*SIDES,'up','down')
-CLEAR=(0,0,0,0)
-# What a face is made of: base, light, dark, joint.
-def m(*c): return tuple(h(x) for x in c)
-BIRCH=m('DCC894','E9D9AC','CDB67F','AF9862'); DARKOAK=m('55381D','634324','472E17','332010'); CRATE=m('C39A62','D2AB72','B0874F','94703F')
-GOLD=m('F2B632','FFDC62','DE9A24','C67F1C'); STONE=m('CFC6B8','DAD2C5','C1B7A7','A39985'); CLAYS=m('C4694A','D17A5A','B45C3F','96492F')
-# Frames: one pixel round every face. Base, lit edge, shaded edge.
-TERRA=m('9A4A33','B65F44','7C3826'); TEAL=m('2F8F8A','4FB3AA','1F6562'); IRON=m('8E9294','B4B8B9','6A6E71'); DARKIRON=m('4A4B4E','66686B','333437')
-AMBER=m('A9671A','FFE48A','85490F'); SPRUCE=m('5C4023','75532F','452E18'); BRASS=m('D9A441','F5CE74','9C6B22'); SLAB=m('8F8573','B3A997','766C5B')
-def stuff(name,c): MAT[name]=(c[0],c[1],c[2],c[1],c[2])
-for n,c in {'terra':TERRA,'teal':TEAL,'iron':IRON,'darkiron':DARKIRON,'amber':AMBER,'spruce':SPRUCE,'slab':SLAB,'wool':m('F1EDE2','FBF8F0','D3CBB9'),'copper':m('C46F4C','E89B74','8F4A30'),
-    'brass':BRASS,'glass':m('D5EDF0','FFFFFF','A9CDD3')}.items(): stuff(n,c)
-GEMD=h('F7D98A')
-LIQ,LIQL,LIQD=h('3FBF62'),h('8CF0A0'),h('2FA052')
-MAT['liquid']=(LIQ,LIQ,LIQD,LIQL,LIQD); MAT['gem']=(WH,WHL,WARML,WHL,WARML); MAT['gem_shade']=(WARML,WHL,GEMD,WHL,GEMD); MAT['heart']=(WHL,)*5
-LIT={WH,WHL,WARML,GEMD,LIQ,LIQL,LIQD}
-
-def fill(c): return lambda im: im.paste(h(c) if isinstance(c,str) else c,(0,0,*im.size))
-def both(*fs):
-    def f(im): [g(im) for g in fs]
-    return f
-def grain(x,y,row): return (x*7+row*13+(x//5)*3+y*5)%17
-def planks(c,step=5,upright=False):
-    """Boards with a joint between them and a few long streaks, like Minecraft's."""
-    def f(im):
-        W,H=im.size
-        for x in range(W):
-            for y in range(H):
-                a,b=(y,x) if upright else (x,y); row,k=b//step,b%step
-                g=((a+row*7)//4*5+k*3+row)%9
-                im.putpixel((x,y),c[3] if k==step-1 or (a+row*9)%23==11 else c[1] if g in(0,4) else c[2] if g==2 else c[0])
-    return f
-def ingots(c):
-    """The gold block: light from the top left."""
-    def f(im):
-        W,H=im.size
-        for x in range(W):
-            for y in range(H): im.putpixel((x,y),c[1] if (x+y)%11 in(3,4) else c[2] if x+y>.78*(W+H) else c[0])
-    return f
-def rim(frame,n=1):
-    def f(im):
-        W,H=im.size
-        for x in range(W):
-            for y in range(H):
-                if min(x,y,W-1-x,H-1-y)<n: im.putpixel((x,y),frame[2] if y==H-1 or (x,y) in((0,0),(W-1,0)) else frame[1] if y==0 else frame[0])
-    return f
-def hole(t):
-    """The top of a box that is open: only the edge of its walls."""
-    return lambda im: im.paste(CLEAR,(t,t,im.size[0]-t,im.size[1]-t))
-def box(o,sz,mat,paint,inside,t=2,down=False,**more):
-    """A box that is open at the top, or below if `down`: one cube with a hole in it and one for what you see through it, so every face is one picture with one frame."""
-    (x,y,z),(w,k,d)=o,sz; inn=fill(inside); open_,shut=('down','up') if down else ('up','down')
-    return [Cube(o,sz,mat,{**{f:paint for f in (*SIDES,shut)},**more,open_:hole(t)}),
-        Cube((x+t,y if down else y+t,z+t),(w-2*t,k-t,d-2*t),mat,{f:inn for f in (*SIDES,shut)},[*SIDES,shut])]
+CREAM,LIQ,LIQL,LIQD=h('F5DF8E'),h('3FBF62'),h('8CF0A0'),h('2FA052')
+MAT['liquid']=(LIQ,LIQ,LIQD,LIQL,LIQD); MAT['glass']=(h('D5EDF0'),)*5; LIT|={LIQ,LIQL,LIQD,WH,WHL}
 def sheet_of_light(x,y,z,w,d): return [Cube((x,y,z),(w,0,d),'white',None,['up'])]
 def paper(im):   # the director's note: code shows it when there is one
-    W,H=im.size; im.paste(h('F5DF8E'),(0,0,W,H)); im.paste(CL,(0,0,W,1))
+    W,H=im.size; im.paste(CREAM,(0,0,W,H)); im.paste(CL,(0,0,W,1))
     for y in range(2,H,2): im.putpixel((1,y),S3); im.putpixel((2,y),S3)
 def note(parent,at,face_):
     sz=(4,0,5) if face_=='up' else (4,5,0)
@@ -115,13 +61,12 @@ def going(t=.2): return {'light':{'scale':[(0,ON),(t,OFF),(.5,OFF)]}}
 # ---- The six small ones ------------------------------------------------------------------------------------------------
 
 def small():
-    p=both(planks(BIRCH,5),rim(TERRA))
-    def slot(im): im.putpixel((1,2),S1); im.putpixel((1,3),S1)
+    L=Look(OAK,CLAY,hollow(OAK))
     return [Bone('root',None,Z),
-     Bone('body','root',Z,box((-10,0,-7.5),(20,11,16),'terra',p,'5E4B2C')),
-     Bone('light','body',(0,9.5,.5),sheet_of_light(-8,9.5,-5.5,16,12)),Bone('items','body',(0,10,.5)),
-     Bone('lid','root',(0,11,8.5),box((-10,11,-7.5),(20,6,16),'terra',p,'7A6440',down=True)),
-     Bone('lock','root',(0,11,-8),[Cube((-1.5,8.5,-8.5),(3,5,1),'copper',{'north':slot}),Cube((-2.5,9.5,-8.5),(1,3,1),'copper'),Cube((1.5,9.5,-8.5),(1,3,1),'copper')]),
+     Bone('body','root',Z,trunk((-10,0,-7.5),(20,11,16),L)+handles(-10,5,.5,20,CLAY)),
+     Bone('light','body',(0,8.5,.5),sheet_of_light(-8,8.5,-5.5,16,12)),Bone('items','body',(0,10,.5)),
+     Bone('lid','root',(0,11,8.5),barrel((-10,11,-7.5),(20,6,16),L,((2,0),(2,3)))),
+     Bone('lock','root',(0,11,-8),[star_plate(-3.5,7,-8.5,7,7,CLAY,STAR5,'cream')]),
      note('lid',(-2,17.06,-2.5),'up')]
 def small_anims():
     a=(6,0,0); o=(105,0,0); down=((90,0,0),(0,-10.5,-5))   # the lock on the ground, face up
@@ -134,36 +79,46 @@ def small_anims():
         lid=[(0,a),(.05,Z,Q),(.2,(128,0,0),Q),(.35,(96,0,0),S),(.5,(108,0,0),S),(.6,o,S)],root=(None,[(0,Z),(.05,Z),(.15,(0,2,0),Q),(.3,Z,IN),(.6,Z)],[(0,ON),(.05,(1.06,.88,1.06)),(.15,(.95,1.08,.95)),(.3,(1.05,.94,1.05)),(.45,ON,S),(.6,ON)]))),
      'opened':r.anim(2,'loop','open','open',tr(lid=wag(2,o,(102,0,0)))),
      'empty':r.anim(.5,'hold','open','empty',{**tr(lid=[(0,o),(.3,(42,0,0),IN),(.4,(52,0,0),S),(.5,(48,0,0),S)]),**going()})},.2
-
 def medical():
-    """A tank in an iron frame. The frame comes apart in two halves, the glass slides down, and what bubbled in it is a puddle in which the things lie."""
-    def grid_(im):   # iron, with a groove
-        W,H=im.size; im.paste(h('C9CCCB'),(0,0,W,H))
-        if H>3: [im.putpixel((x,H//2),h('A3A7A8')) for x in range(3,W-3)]
-    p=both(grid_,rim(IRON)); post=both(fill('B4B8B9'),lambda im:[im.putpixel((im.size[0]-1,y),h('6A6E71')) for y in range(im.size[1])])
+    """The same box stood on end, with a tank for its middle. The frame comes apart in two halves, the glass slides down, and what bubbled in it is a puddle in which the things lie."""
+    L=Look(WALNUT,IVORY,hollow(WALNUT))
     def pane(im):
-        W,H=im.size; im.paste(CLEAR,(0,0,W,H)); g,l=h('D5EDF0'),WHITE
+        W,H=im.size; im.paste(CLEAR,(0,0,W,H)); g=h('D5EDF0')
         for x in range(W): im.putpixel((x,0),g); im.putpixel((x,H-1),g)
         for y in range(H): im.putpixel((0,y),g); im.putpixel((W-1,y),g)
-        for i in range(2): im.putpixel((2+i,3-i),l)
-        for i in range(3): im.putpixel((W-5+i,H-3-i),l)
-    WHITE=h('F4FCFD')
+        for i in range(3): im.putpixel((2+i,4-i),h('F4FCFD')); im.putpixel((W-5+i,H-3-i),h('F4FCFD'))
+        im.putpixel((2,6),h('F4FCFD')); im.putpixel((3,5),h('F4FCFD'))
     def bubbles(im):
         W,H=im.size
-        for x,y in((2,3),(8,6),(5,11),(3,15),(9,14)):
+        for y in range(H):
+            for x in range(W):
+                if y<2: im.putpixel((x,y),LIQL)
+                elif hash_(x//2,y//3,5)%7==0: im.putpixel((x,y),LIQD)
+        for x,y in((2,4),(8,6),(5,11),(3,15),(9,14)):
             if y+1<H and x+1<W: im.paste(LIQL,(x,y,x+2,y+1)); im.putpixel((x,y+1),LIQL)
-    half=lambda n,s: Bone(n,'root',(9*s,3,0),[Cube((0 if s>0 else -9,22,-7),(9,4,14),'iron',{f:p for f in FACES}),*[Cube((7 if s>0 else -9,3,z),(2,19,2),'iron',{f:post for f in SIDES}) for z in(-7,5)]])
+    def half(n,s):
+        x=lambda w: 0 if s>0 else -w
+        cap=[bar((x(9),22,-7),(9,2,14),IVORY),Cube((-8 if s<0 else 1,24,-6),(7,1,12),'walnut',all_(L.slope),[*SIDES,'up']),bar((7 if s>0 else -9,24,-7),(2,2,14),IVORY),bar((x(2),24,-7),(2,2,14),IVORY)]
+        return Bone(n,'root',(9*s,3,0),cap+[bar((7 if s>0 else -9,3,z),(2,19,2),IVORY) for z in(-7,5)])
     bub=lambda i,x,z: Bone(f'bubble_{i}','body',(x,13,z),[Cube((x-1,12.5,z-1),(2,2,2),'liquid')])
-    return [Bone('root',None,Z),
-     Bone('body','root',Z,[Cube((-9,0,-7),(18,3,14),'iron',{f:p for f in FACES})]),
-     Bone('liquid','body',(0,3.1,0),[Cube((-6,3.1,-4),(12,18,8),'liquid',{f:bubbles for f in SIDES})]),bub(1,-3,-1),bub(2,3,1),bub(3,1,-2),
+    foot=[Cube((-8,1,-6),(16,1,12),'walnut',all_(L.panel),[*SIDES,'up','down'])]+ring(-9,0,-7,18,3,14,IVORY)
+    for a in(-9,5):
+        for b in(-7,3): c=bar((a,0,b),(4,2,4),IVORY); c.grow=.35; foot.append(c)
+    return [Bone('root',None,Z),Bone('body','root',Z,foot),
+     Bone('liquid','body',(0,2.05,0),[Cube((-6,2.05,-4),(12,19,8),'liquid',all_(bubbles,SIDES))]),bub(1,-3,-1),bub(2,3,1),bub(3,1,-2),
      # Green, or the white heart would be lost before it.
      Bone('light','body',(0,12,4.4),[Cube((-6,4,4.4),(12,17,0),'white',{'north':fill(LIQD)},['north'])]),Bone('items','body',(0,8,0)),
-     Bone('glass','root',(0,3,0),[Cube((-7,3,-5),(14,19,10),'glass',{**{f:pane for f in SIDES},'up':fill(CLEAR),'down':fill(CLEAR)})]),
-     # Ten by eight, in steps like the hearts of the health bar, and it is the lock.
-     Bone('lock','glass',(0,13,-5),[Cube((x,y,-6),(w,k,1),'heart') for x,y,w,k in((-4,17,2,1),(2,17,2,1),(-5,15,4,2),(1,15,4,2),(-5,13,10,2),(-4,12,8,1),(-3,11,6,1),(-2,10,4,1),(-1,9,2,1))]),
+     Bone('glass','root',(0,3,0),[Cube((-7,3,-5),(14,19,10),'glass',{**all_(pane,SIDES),'up':fill(CLEAR),'down':fill(CLEAR)})]),
+     # In steps like the hearts of the health bar, in a rim of the frame's metal, and it is the lock.
+     Bone('lock','glass',(0,13,-5),[Cube((-6.5,7.5,-6),(13,11,1),'ivory2',{**all_(fill(CLEAR)),'north':heart,'south':heart})]),
      half('door_left',-1),half('door_right',1),
-     note('door_right',(2.5,20.5,-7.06),'north')]
+     note('door_right',(2.5,16.5,-7.06),'north')]
+def heart(im):
+    im.paste(CLEAR,(0,0,*im.size))
+    art(['..mmm...mmm..','.mddmm.mmddm.','md####m####dm','md#########dm','md##o######dm','md#########dm','.md#######dm.','..md#####dm..','...md###dm...','....md#dm....','.....mdm.....'],{'m':IVORY[3],'d':SOCKET,'#':WHL,'o':WHL})(im)
+    for x in range(im.size[0]):
+        for y in range(im.size[1]):
+            if im.getpixel((x,y))==IVORY[3] and (y>5 or x>9): im.putpixel((x,y),IVORY[1])
 def medical_anims():
     D=lambda a:{'door_left':(0,0,a),'door_right':(0,0,-a)}
     lev=lambda k:(1,k,1); wide=(1,.03,1)
@@ -187,19 +142,17 @@ def medical_anims():
         'liquid':{'scale':[(0,ON),(.1,ON),(.35,(1.04,.08,1.1),IN),(.45,lev(.22),Q),(.6,lev(.16),S)]},'light':{'scale':[(0,ON),(.05,ON),(.1,OFF),(.6,OFF)]}}),
      'opened':r.anim(2,'loop','open','open',{**dd((0,24),(1,23,S),(2,24,S)),'liquid':{'scale':wag(2,lev(.16),lev(.2))}}),
      'empty':r.anim(.5,'hold','open','empty',{**dd((0,24),(.35,7,S),(.5,9,S)),'liquid':{'scale':[(0,lev(.16)),(.25,(1,.02,1)),(.3,OFF),(.5,OFF)]}})},.35
-
 def large():
-    p=both(planks(DARKOAK,5),rim(TEAL)); plate=both(fill('24262A'),rim(BRASS))
-    def slot(im): im.paste(S1,(1,1,5,3))
+    L=Look(WALNUT,TEAL,hollow(WALNUT),(-9,6),step=5)
     c=(0,14,-11.5)
     return [Bone('root',None,Z),
-     Bone('body','root',Z,box((-14,0,-10),(28,16,22),'teal',p,'24170C')),
-     Bone('light','body',(0,14,1),sheet_of_light(-12,14,-8,24,18)),Bone('items','body',(0,14,1)),
-     Bone('lid','root',(0,16,12),box((-14,16,-10),(28,8,22),'teal',p,'2F1F11',down=True)),
+     Bone('body','root',Z,trunk((-14,0,-10),(28,16,22),L)+handles(-14,7,1,28,TEAL)),
+     Bone('light','body',(0,13.5,1),sheet_of_light(-12,13.5,-8,24,18)),Bone('items','body',(0,14,1)),
+     Bone('lid','root',(0,16,12),barrel((-14,16,-10),(28,8,22),L,((2,0),(2,2),(2,5)))),
      # The two bolts of the frame, held by the lock.
-     Bone('bar_left','root',(-8,16,-10.5),[Cube((-13,14.5,-11),(9,3,1),'teal')]),Bone('bar_right','root',(8,16,-10.5),[Cube((4,14.5,-11),(9,3,1),'teal')]),
-     Bone('lock','root',c,[Cube((-4,10,-11.05),(8,8,1),'brass',{'north':plate})]),
-     Bone('ring','lock',c,[Cube((-3,12,-12),(6,4,1),'brass',{'north':slot}),Cube((-2,11,-12),(4,1,1),'brass'),Cube((-2,16,-12),(4,1,1),'brass')]),
+     Bone('bar_left','root',(-8,16,-10.5),[bar((-13,14.5,-11),(9,3,1),TEAL,6)]),Bone('bar_right','root',(8,16,-10.5),[bar((4,14.5,-11),(9,3,1),TEAL,6)]),
+     Bone('lock','root',c,[star_plate(-4.5,9.5,-11.05,9,9,GOLD,['.......'],'teal')]),
+     Bone('ring','lock',c,[Cube((-3.5,10.5,-11.6),(7,7,0),'dark',{'north':both(fill(CLEAR),star(STAR7,'teal'))},['north'])]),
      note('lid',(-2,24.06,-3),'up')]
 def large_anims():
     a=(3,0,0); o=(103,0,0); q=(0,0,90)
@@ -214,29 +167,18 @@ def large_anims():
         **bb((0,0),(.1,0),(.2,5.8,Q),(.25,5),(.6,5))}),
      'opened':r.anim(2,'loop','open','open',tr(lid=wag(2,o,(101,0,0)))),
      'empty':r.anim(.5,'hold','open','empty',{**tr(lid=[(0,o),(.35,(36,0,0),IN),(.5,(40,0,0),S)]),**going()})},.4
-
 def weapon():
-    def bands(im):
-        W,H=im.size
-        for x0 in(4,W-10):
-            for x in range(6):
-                for y in range(H): im.putpixel((x0+x,y),DARKIRON[1] if x==0 else DARKIRON[2] if x==5 else DARKIRON[0])
-            for y in(1,H-2): im.putpixel((x0+2,y),IRON[1]); im.putpixel((x0+3,y),IRON[1])
-    def swords(im):  # two of them, crossed, with nothing round them
-        W,H=im.size; put=lambda x,y,c: [im.putpixel((q,y),c) for q in(W//2+x,W//2-1-x)]
-        for i in range(10):
-            x,y=7-i,2+i
-            put(x,y,IRON[1]); put(x-1,y,IRON[0]); put(x-2,y,IRON[2])
-        for x,y in((-6,9),(-5,10),(-4,11),(-3,12),(-2,13)): put(x+1,y,BRASS[0])
-        for x,y in((-4,12),(-5,13),(-6,14)): put(x,y,BRASS[2]); put(x-1,y,BRASS[2])
-    w=planks(DARKOAK,4); p=both(w,bands,rim(DARKIRON)); e=both(w,rim(DARKIRON)); ends_={'east':e,'west':e}
-    lk=lambda n,x: Bone(n,'lock',(x+2,11,-8),[Cube((x,6,-9),(4,5,1),'brass',{'north':lambda im:im.paste(S1,(1,2,3,3))})])
+    L=Look(WALNUT,STEEL,cloth(RED),(-10,7),trim=STEEL); L.step=4
+    SW=['s.........s','hs.......sh','dhs.....shd','.dhs...shd.','..dhs.shd..','...dhshd...','....dhd....','...shdhs...','g.shd.dhs.g','.ghd...dhg.','.bgg...ggb.','bb.gg.gg.bb']
+    swords=both(fill(CLEAR),art(SW,{'s':STEEL[4],'h':IRON[3],'d':IRON[1],'g':GOLD[2],'b':WALNUT[4]}))
+    lk=lambda n,x: Bone(n,'lock',(x+2,11,-8),[bar((x,6,-9),(5,5,1),GOLD,0,north=plate(GOLD,['o'],'red'))])
     return [Bone('root',None,Z),
-     Bone('body','root',Z,box((-15,0,-8),(30,9,17),'darkiron',p,'8E2A2A',**ends_)),
-     Bone('light','body',(0,7.5,.5),sheet_of_light(-13,7.5,-6,26,13)),Bone('items','body',(0,10,.5)),
-     Bone('rack','body',(0,2,.5),[Cube((-11,2.1,-2),(2,6,5),'spruce'),Cube((9,2.1,-2),(2,6,5),'spruce'),Cube((-9,4,0),(18,2,1),'spruce'),*[Cube((x,8.1,z),(2,2,1),'spruce') for x in(-11,9) for z in(-2,2)]]),
-     Bone('lid','root',(0,9,9),box((-15,9,-8),(30,5,17),'darkiron',p,'A8322F',down=True,**ends_,up=both(w,rim(DARKIRON),swords))),
-     Bone('lock','lid',(0,11,-8)),lk('lock_left',-10),lk('lock_right',6),
+     Bone('body','root',Z,trunk((-15,0,-8),(30,9,17),L)+handles(-15,3.5,.5,30,STEEL)),
+     Bone('light','body',(0,6.5,.5),sheet_of_light(-13,6.5,-6,26,13)),Bone('items','body',(0,10,.5)),
+     Bone('rack','body',(0,2,.5),[Cube((-11,2.1,-2),(2,6,5),'walnut'),Cube((9,2.1,-2),(2,6,5),'walnut'),Cube((-9,4,0),(18,2,1),'walnut'),*[Cube((x,8.1,z),(2,2,1),'gold2') for x in(-11,9) for z in(-2,2)]]),
+     Bone('lid','root',(0,9,9),barrel((-15,9,-8),(30,5,17),L,((2,0),(1,3)))+[Cube((-5.5,14.1,-5.5),(11,0,12),'steel2',{'up':swords},['up'])]),
+     # A shield between the two locks, with the star.
+     Bone('lock','lid',(0,11,-8),[star_plate(-3.5,6,-8.6,7,7,STEEL,STAR5,'red')]),lk('lock_left',-11),lk('lock_right',6),
      note('lid',(8,14.06,-3),'up')]
 def weapon_anims():
     a=(4,0,0); o=(100,0,0); up=(0,6,0); f=(120,0,0)
@@ -250,60 +192,73 @@ def weapon_anims():
         rack=(None,[(0,Z),(.25,Z),(.45,(0,7,0),Q),(.6,up,S)]),root=(None,None,[(0,ON),(.15,(1.02,.94,1.02)),(.3,(1.03,.94,1.03)),(.4,ON,S),(.6,ON)]))),
      'opened':r.anim(2,'loop','open','open',tr(rack=(None,wag(2,up,(0,6.5,0))))),
      'empty':r.anim(.5,'hold','open','empty',{**tr(lid=[(0,o),(.4,(34,0,0),IN),(.5,(38,0,0),S)],lock_left=[(0,f),(.4,(20,0,0),IN),(.5,(25,0,0))],lock_right=[(0,f),(.4,(20,0,0),IN),(.5,(25,0,0))],rack=(None,[(0,up),(.2,Z,IN),(.5,Z)])),**going()})},.3
-
 def golden():
-    """Lifts off its feet, turns once, and the two halves of its lid fly up and stay beside it like wings."""
-    p=both(ingots(GOLD),rim(AMBER)); red=fill('8E2A2A')
-    def side(im):   # a second frame inside the first
-        p(im); W,H=im.size
-        for x in range(3,W-3): im.putpixel((x,3),GOLD[3]); im.putpixel((x,H-4),GOLD[1])
-        for y in range(3,H-3): im.putpixel((3,y),GOLD[3]); im.putpixel((W-4,y),GOLD[1])
-    A={f:p for f in FACES}
-    def half(n,s):
-        x=lambda w: 0 if s>0 else -w
-        inner='west' if s>0 else 'east'
-        return Bone(n,'body',(6*s,20,.5),[Cube((x(12),19,-11),(12,6,23),'amber',{**A,'down':red,inner:red}),Cube((x(10),25,-9),(10,3,19),'amber',{**A,inner:red})])
+    """The one that makes a scene: four clasps, and a sun of gilded rays that unfolds behind what comes up."""
+    L=Look(LACQUER,GOLD,cloth(RED),(-8,5),step=4); y=19
+    A=lambda n,x: Bone(n,'body',(x+1.5,y,-11),[bar((x,y-4,-11.6),(3,7,1),GOLD,3)])
+    def ray(i):   # blades that taper, long and short; each a hair behind the last, or they flicker where they cross
+        z=7+.04*i; steps=((5,6),(3,6),(1,5)) if i%2 else ((3,6),(1,4)); y0=22; out=[]
+        for w,k in steps: out.append(bar((-w/2,y0,z),(w,k,1),GOLD)); y0+=k
+        return Bone(f'ray_{i}','halo',(0,16,8),out)
+    def disc(im):   # half a sun, the star on it
+        metal(GOLD)(im); star(STAR5,'white')(im)
+    sun=[bar((-w/2,16+y0,6.4),(w,k,2),GOLD) for w,y0,k in((17,0,3),(15,3,3),(11,6,2),(7,8,1))]+[Cube((-3.5,17,5.9),(7,7,1),'gold2',{**M(GOLD),'north':plate(GOLD,STAR5,'white')})]
     return [Bone('root',None,Z),
-     Bone('feet','root',Z,[Cube((x,0,z),(5,4,5),'amber',{f:both(fill(GOLD[2]),rim(AMBER)) for f in SIDES}) for x in(-12,7) for z in(-11,7)]),
-     Bone('body','root',(0,4,.5),[Cube((-12,4,-11),(24,3,23),'amber',A)]+box((-11,7,-10),(22,12,21),'amber',side,'5E2020')),
-     Bone('light','body',(0,17,.5),sheet_of_light(-9,17,-8,18,17)),Bone('items','body',(0,18,.5)),
-     half('petal_1',-1),half('petal_2',1),
-     Bone('lock','body',(0,19,-11.5),[Cube((x-.5,19-k/2,-12),(1,k,1),'gem' if x>-1 else 'gem_shade') for x,k in((-4,1),(-3,3),(-2,5),(-1,7),(0,9),(1,7),(2,5),(3,3),(4,1))]),
-     note('body',(5.5,9,-10.06),'north')]
+     Bone('body','root',(0,4,.5),[Cube((-11,5,-10),(22,1,21),'gold2',{},['up','down'])]+ring(-12,4,-11,24,3,23,GOLD,2,5)+trunk((-11,7,-10),(22,12,21),L)+handles(-11,11,.5,22,GOLD)),
+     Bone('feet','body',Z,[bar((x,0,z),(5,4,5),GOLD) for x in(-12,7) for z in(-11,7)]),
+     Bone('light','body',(0,16.5,.5),sheet_of_light(-9,16.5,-8,18,17)),Bone('items','body',(0,18,.5)),
+     Bone('lid','body',(0,y,11),barrel((-12,y,-11),(24,9,23),L,((2,0),(2,2),(3,5)))),
+     Bone('halo','body',(0,16,8)),Bone('sun','halo',(0,16,8),sun),*[ray(i) for i in range(1,10)],
+     A('clasp_1',-11.5),A('clasp_2',8.5),
+     Bone('lock','body',(0,y,-11.5),[star_plate(-5.5,y-5.5,-11.9,11,11,GOLD,['.'],'white')]),
+     Bone('star','lock',(0,y,-12),[Cube((-4.5,y-4.5,-12.1),(9,9,0),'dark',{'north':both(fill(CLEAR),star(STAR9,'white'))},['north'])]),
+     note('body',(5.5,8,-10.06),'north')]
 def golden_anims():
-    def P(a,x=0,y=0): return {'petal_1':((0,0,a),(-x,y,0)),'petal_2':((0,0,-a),(x,y,0))}
-    def fly(*k):
-        out={'petal_1':{'rotation':[],'position':[]},'petal_2':{'rotation':[],'position':[]}}
-        for t,(a,x,y),*e in k:
-            for n,s in(('petal_1',1),('petal_2',-1)): out[n]['rotation'].append((t,(0,0,a*s),*e)); out[n]['position'].append((t,(-x*s,y,0),*e))
-        return out
-    shut_,aj,wing,rest=(0,0,0),(2,.4,.3),(38,9,3),(10,2.5,.6)
-    W=lambda v:P(*v); big=(1.25,1.25,1.25)
-    r=Rig(shut={'body':(Z,Z),**W(shut_),'lock':(None,None,ON),**LIGHT_OFF},ajar={'body':(Z,(0,1,0)),**W(aj),'lock':(None,None,ON),**LIGHT_ON},open={'body':(Z,Z),**W(wing),'lock':(None,None,OFF),**LIGHT_ON},empty={'body':(Z,Z),**W(rest),'lock':(None,None,OFF),**LIGHT_OFF})
-    return {'idle':r.anim(3,'loop','shut','shut',{'lock':{'scale':wag(3,ON,(1.15,1.15,1.15))}}),
-     'near':r.anim(.4,'hold','shut','ajar',light(.4)),
-     'refuse':r.anim(.4,'once','ajar','ajar',{**RATTLE,**fly((0,aj),(.05,shut_),(.15,aj),(.2,shut_),(.4,aj,S)),'lock':{'scale':[(0,ON),(.1,(.5,.5,.5)),(.2,ON),(.3,(.6,.6,.6)),(.4,ON)]}}),
-     'strain':r.anim(.4,'once','ajar','ajar',{**fly((0,aj),(.05,shut_),(.1,(3,.5,.5)),(.15,shut_),(.2,(4,.7,.7)),(.25,shut_),(.3,(6,1,1)),(.35,shut_),(.4,aj)),'lock':{'scale':[(0,ON),(.1,big),(.2,ON),(.3,(1.5,1.5,1.5)),(.4,ON)]}}),
-     # It starts a whole turn back, so that it ends where every other animation begins.
-     'open':r.anim(1,'once','ajar','open',{**fly((0,aj),(.1,shut_),(.55,shut_),(.7,(50,12,6),Q),(.85,(34,8,2),S),(1,wing,S)),'lock':{'scale':[(0,ON),(.1,(1.6,1.6,1.6),Q),(.5,big),(.6,OFF,IN),(1,OFF)]},
-        **tr(body=([(0,(0,-360,0)),(.1,(0,-360,0)),(.6,Z,'easeInOutCubic'),(1,Z)],[(0,(0,1,0)),(.1,Z),(.35,(0,8,0),Q),(.6,(0,8,0)),(.8,Z,IN),(1,Z)]),root=(None,None,[(0,ON),(.1,(1.06,.9,1.06)),(.2,ON),(.8,ON),(.85,(1.06,.92,1.06)),(1,ON,S)]))}),
-     'opened':r.anim(2,'loop','open','open',fly((0,wing),(1,(34,9,4.2),S),(2,wing,S))),
-     'empty':r.anim(.5,'hold','open','empty',{**fly((0,wing),(.35,(7,2,.4),IN),(.5,rest,S)),**going()})},.75
+    a=(3,0,0); o=(104,0,0); n=range(1,10); at={i:(0,0,(i-5)*-13.5) for i in n}; UP=(1,1,1); NO=(1,0,1)
+    shutR={**{f'ray_{i}':(Z,None,OFF) for i in n},'sun':(None,Z,OFF)}; openR={**{f'ray_{i}':(at[i],None,UP) for i in n},'sun':(None,Z,ON)}
+    C=lambda s:{'clasp_1':(Z,Z,s),'clasp_2':(Z,Z,s)}
+    base=dict(body=(Z,Z),halo=Z)
+    r=Rig(shut={**base,**shutR,**C(ON),'lid':Z,'lock':(Z,Z,ON),'star':(Z,None,ON),**LIGHT_OFF},ajar={**base,**shutR,**C(ON),'lid':a,'lock':(Z,Z,ON),'star':(Z,None,ON),**LIGHT_ON},
+        open={**base,**openR,**C(OFF),'lid':o,'lock':(Z,Z,OFF),'star':(Z,None,OFF),**LIGHT_ON},empty={**base,**shutR,**C(OFF),'lid':(34,0,0),'lock':(Z,Z,OFF),'star':(Z,None,OFF),**LIGHT_OFF})
+    def pop(t,s):   # a clasp springs off to its side and is gone
+        e=round(t+.25,2); return ([(0,Z),(t,Z),(e,(40,0,70*s)),(1,(40,0,70*s))],[(0,Z),(t,Z),(round(t+.1,2),(-6*s,4,-5),Q),(e,(-10*s,-6,-7),IN),(1,(-10*s,-6,-7))],[(0,ON),(round(t+.15,2),ON),(e,OFF),(1,OFF)])
+    def unfold(i):
+        t=round(.55+.05*(abs(i-5)//2),2); far=tuple(1.12*v for v in at[i])
+        return ([(0,Z),(.55,Z),(.75,far,OUT),(.9,at[i],S),(1,at[i])],None,[(0,OFF),(.5,OFF),(.55,(1,.1,1)),(.75,(1,1.25,1),OUT),(.9,UP,S),(1,UP)])
+    turn=lambda length,end,far: [(0,Z),(length,(0,0,far),S),(end,(0,0,far))]
+    return {'idle':r.anim(3,'loop','shut','shut',{'star':{'scale':wag(3,ON,(1.12,1.12,1))}}),
+     'near':r.anim(.4,'hold','shut','ajar',{**light(.4),**tr(lid=[(0,Z),(.2,(5,0,0),Q),(.4,a,S)],star=(None,None,[(0,ON),(.2,(1.25,1.25,1),Q),(.4,ON,S)]))}),
+     'refuse':r.anim(.4,'once','ajar','ajar',{**RATTLE,**tr(lid=[(0,a),(.05,Z),(.15,(3,0,0)),(.2,Z),(.4,a,S)],star=([(0,Z),(.1,(0,0,-25)),(.2,(0,0,20)),(.3,(0,0,-8)),(.4,Z,S)],None,[(0,ON),(.1,(.7,.7,1)),(.4,ON)]))}),
+     'strain':r.anim(.4,'once','ajar','ajar',tr(lid=knock(a,(9,0,0)),star=(None,None,[(0,ON),(.1,(1.15,1.15,1)),(.2,ON),(.3,(1.3,1.3,1)),(.4,ON)]),clasp_1=tremble(5),clasp_2=tremble(-5))),
+     # The star winds up, one clasp goes, then the other, it holds its breath, and everything comes at once.
+     'open':r.anim(1,'once','ajar','open',{**tr(
+        star=([(0,Z),(.45,(0,0,-540),'easeInCubic'),(1,(0,0,-540))],None,[(0,ON),(.3,(1.2,1.2,1)),(.45,(1.5,1.5,1),IN),(.5,OFF),(1,OFF)]),
+        lock=(None,[(0,Z),(.45,Z),(.6,(0,-3,-6),Q),(1,(0,-3,-6))],[(0,ON),(.45,ON),(.6,OFF,IN),(1,OFF)]),
+        clasp_1=pop(.15,1),clasp_2=pop(.3,-1),
+        lid=[(0,a),(.1,Z),(.45,Z),(.6,(122,0,0),IN),(.7,(95,0,0),S),(.8,(108,0,0),S),(.9,o,S),(1,o)],
+        body=([(0,Z),(.15,Z),(.2,(0,0,-4)),(.3,Z,S),(.35,(0,0,4)),(.45,Z,S),(1,Z)],[(0,Z),(.45,Z),(.6,(0,5,0),Q),(.75,Z,IN),(1,Z)]),
+        sun=(None,[(0,(0,-6,0)),(.5,(0,-6,0)),(.7,Z,OUT),(1,Z)],[(0,OFF),(.5,OFF),(.55,ON),(1,ON)]),
+        root=(None,None,[(0,ON),(.4,(1.07,.86,1.07),S),(.45,(1.09,.84,1.09)),(.55,(.94,1.1,.94),Q),(.7,ON),(.75,(1.06,.92,1.06)),(.9,ON,S),(1,ON)])),
+        **{k:v for i in n for k,v in tr(**{f'ray_{i}':unfold(i)}).items()}}),
+     'opened':r.anim(2,'loop','open','open',{**tr(halo=[(0,Z),(.5,(0,0,2),S),(1.5,(0,0,-2),S),(2,Z,S)]),**{f'ray_{i}':{'rotation':hold(at[i],0,2),'scale':wag(2,UP,(1,1.1 if i%2 else .92,1))} for i in n}}),
+     'empty':r.anim(.5,'hold','open','empty',{**tr(lid=[(0,o),(.35,(28,0,0),IN),(.5,(34,0,0),S)]),**{f'ray_{i}':{'rotation':[(0,at[i]),(.3,Z,IN),(.5,Z)],'scale':[(0,UP),(.25,(1,.2,1),IN),(.3,OFF),(.5,OFF)]} for i in n},'sun':{'position':[(0,Z),(.3,(0,-6,0),IN),(.5,Z)],'scale':[(0,ON),(.3,ON),(.35,OFF),(.5,OFF)]},**going()})},.75
 
 def supply():
-    def boards(im):   # of two pixels each, with dark between them, and the joints of a crate
-        W,H=im.size
-        for x in range(W):
-            for y in range(H): im.putpixel((x,y),h('3E2B16') if y%3==0 else CRATE[1] if y%3==1 else CRATE[2] if (x*3+y)%8==0 else CRATE[0])
-    b=both(boards,rim(SPRUCE)); w=planks(CRATE,4); p=top=both(w,rim(SPRUCE))
+    """The plain one: the same box without a lid that rounds, and with paint for a star."""
+    def slats(im):
+        wood(PINE,3,seed=2)(im); W,H=im.size
+        for y in range(2,H,3):
+            for x in range(1,W-1): im.putpixel((x,y),h('2E1D0E'))
+    L=Look(PINE,IRON,hollow(PINE),panel=slats); top=both(wood(PINE,3,seed=4),star(STAR7,'plain'))
     def label(im): W,H=im.size; im.paste(KR,(0,0,W,H)); im.paste(STR,(W//2-1,0,W//2+1,H)); im.paste(STR,(0,H//2,W,H//2+1))
+    L.post=2
     return [Bone('root',None,Z),
-     Bone('body','root',Z,box((-8,0,-7),(16,8,15),'spruce',b,'4A3218')),
+     Bone('body','root',Z,trunk((-8,0,-7),(16,8,15),L,False)),
      # Parcels; gone once it is empty.
-     Bone('stuff','body',(0,2,0),[Cube((-5,2.1,-4),(6,4,6),'kraft',{f:label for f in('north','south','up')}),Cube((2,2.1,-2),(3,3,6),'kraft')]),
-     Bone('light','body',(0,6.5,.5),sheet_of_light(-6,6.5,-5,12,11)),Bone('items','body',(0,7,.5)),
-     Bone('lid','root',(-8,8,.5),[Cube((-8,8,-7),(16,4,15),'spruce',{**{f:p for f in SIDES},'up':top,'down':top})]),
-     Bone('lock','lid',(0,10,-7),[Cube((-1.5,6,-8),(3,4,1),'iron')]),
+     Bone('stuff','body',(0,2,0),[Cube((-5,1.1,-4),(6,4,6),'kraft',{f:label for f in('north','south','up')}),Cube((2,1.1,-2),(3,3,6),'kraft')]),
+     Bone('light','body',(0,5.5,.5),sheet_of_light(-6,5.5,-5,12,11)),Bone('items','body',(0,7,.5)),
+     Bone('lid','root',(-8,8,.5),ring(-8,8,-7,16,3,15,IRON)+[Cube((-7,8.5,-6),(14,3,13),'pine',{**all_(slats),'up':top,'down':wood(PINE,3)})]),
+     Bone('lock','lid',(0,10,-7),[star_plate(-2.5,6,-8,5,5,IRON,['o'],'plain')]),
      note('lid',(-2,12.06,-3),'up')]
 def supply_anims():
     aside=((0,0,15),(-9,-2.4,0)); F=(None,None,ON); up=(60,0,0)
@@ -315,45 +270,43 @@ def supply_anims():
      'open':r.anim(.3,'once','ajar','open',tr(lock=[(0,Z),(.05,(80,0,0),Q),(.3,up,S)],lid=([(0,Z),(.1,Z),(.2,(0,0,19),Q),(.3,aside[0],S)],[(0,(-1,0,0)),(.1,(-8,0,0),Q),(.2,(-9,-3,0),Q),(.3,aside[1],S)]))),
      'opened':r.anim(2,'loop','open','open'),
      'empty':r.anim(.5,'hold','open','empty',{**going(),**tr(stuff=(None,None,[(0,ON),(.2,OFF,IN),(.5,OFF)]))})},.2
-
 # ---- The big chest, 44 x 34 x 30 -----------------------------------------------------------------------------------------
 
 def big():
-    """The shape of the first set; only its pictures are new."""
+    """The same box in stone and clay, the monument's stuff, held shut by two chains and a wool."""
     def courses(im):   # blocks of stone, each joint half a stone on
         W,H=im.size
         for x in range(W):
             for y in range(H):
-                r=y//6; g=(x//3*5+y*3+r)%11
-                im.putpixel((x,y),STONE[3] if y%6==5 or (x+(5 if r%2 else 0))%10==9 else STONE[1] if g in(0,5) else STONE[2] if g==3 else STONE[0])
-    def squares(im):   # terracotta with the monument's squares
-        W,H=im.size; planks(CLAYS,6)(im)
+                r,k=divmod(y,6); a=(x+(5 if r%2 else 0))%10; g=hash_(x//2,y,r)%9; b=hash_((x+(5 if r%2 else 0))//10,r,W)%3-1
+                im.putpixel((x,y),STONE[0] if k==5 or a==9 else STONE[4] if k==0 and g<5 else STONE[3] if k==0 or a==0 else tone(STONE,2+(g==0)-(g in(1,2))+(b if g in(3,4,5) else 0)))
+    def squares(im):   # a band with the monument's squares
+        metal(CLAY)(im); W,H=im.size
         for x in range(3,W-4,6):
-            if H>3: im.paste(OAT,(x,1,x+2,H-1))
-    blocks=both(courses,rim(SLAB)); tiles=both(squares,rim(TERRA)); plain=both(planks(CLAYS,5),rim(TERRA))
+            if H>3: im.paste(OAT,(x,1,x+2,H-1)); im.putpixel((x+1,H-2),OAT2)
+    L=Look(STONE,CLAY,hollow(STONE),(-16,11),strap=5,post=4,trim=GOLD,panel=courses); B=Look(STONE,CLAY,hollow(WALNUT),(),post=4,trim=GOLD,panel=courses)
+    L.slope=both(slope(STONE),lambda im:[im.putpixel((x,y),STONE[1]) for x in range(6,im.size[0],9) for y in range(1,im.size[1])]); L.end=both(slope(STONE),edge(CLAY))
     def woolly(im):
         W,H=im.size
-        for x in range(1,W-1):
-            for y in range(1,H-1):
-                if (x*5+y*3)%7==0: im.putpixel((x,y),h('D9D2C2'))
-    def keyhole(im): woolly(im); im.paste(S2,(2,1,6,4)); im.paste(S2,(3,4,5,7))
+        for x in range(W):
+            for y in range(H): im.putpixel((x,y),h(('F1EDE2','FBF8F0','DDD6C6')[hash_(x//2,y//2,3)%3 if (x+y)%2 else 0]))
+        for x in range(W): im.putpixel((x,H-1),h('CFC7B6'))
     def links(im):
         W,H=im.size
         for y in range(H):
-            m=MAT['darkiron']; k=y%4
-            im.putpixel((0,y),m[1] if k!=3 else (0,0,0,0)); im.putpixel((W-1,y),m[2] if k!=3 else (0,0,0,0))
-            if W>2: im.putpixel((1,y),m[0] if k in(0,2) else (0,0,0,0) if k==1 else m[1])
-    none=lambda im: im.paste((0,0,0,0),(0,0,*im.size))
-    C={'north':links,'south':links,'east':none,'west':none}
-    chain=lambda n,x: Bone(n,'root',(x+1.5,0,-13),[Cube((x,2,-13),(3,23,1),'darkiron',C)])
-    B={f:blocks for f in SIDES}
+            k=y%4
+            im.putpixel((0,y),STEEL[4] if k!=3 else CLEAR); im.putpixel((W-1,y),STEEL[2] if k!=3 else CLEAR)
+            if W>2: im.putpixel((1,y),STEEL[3] if k in(0,2) else CLEAR if k==1 else STEEL[4])
+    none=fill(CLEAR); C={'north':links,'south':links,'east':none,'west':none}
+    chain=lambda n,x: Bone(n,'root',(x+1.5,0,-13),[Cube((x,2,-13),(3,23,1),'steel2',C)])
+    plinth=ring(-22,0,-11,44,4,26,CLAY,3)
+    for q in plinth: q.paint={**q.paint,**all_(squares,SIDES)}
     return [Bone('root',None,Z),
-     Bone('body','root',Z,[Cube((-22,0,-11),(44,4,26),'terra',{f:tiles for f in SIDES})]+box((-20,4,-9),(40,16,22),'slab',blocks,'4B3A30')+
-        [Cube((x,3.9,z),(4,16,4),'terra',{f:plain for f in SIDES}) for x in(-21,17) for z in(-10,10)]),
-     Bone('light','body',(0,17,2),sheet_of_light(-18,17,-7,36,18)),Bone('items','body',(0,20,2)),
-     Bone('lid','root',(0,20,15),[Cube((-22,20,-11),(44,5,26),'slab',{**B,'up':blocks,'down':fill('4B3A30')}),Cube((-18,25,-7),(36,5,18),'terra',{'up':plain,**{f:tiles for f in SIDES}}),Cube((-12,30,-3),(24,4,10),'slab',{**B,'up':blocks})]),
+     Bone('body','root',Z,plinth+[Cube((-20,2,-9),(40,1,22),'stone2',{},['up'])]+trunk((-20,4,-9),(40,16,22),B)),
+     Bone('light','body',(0,17,2),sheet_of_light(-17,17,-6,34,16)),Bone('items','body',(0,20,2)),
+     Bone('lid','root',(0,20,15),barrel((-22,20,-11),(44,14,26),L,((4,0),(4,3),(4,7)))),
      chain('chain_left',-15),chain('chain_right',12),
-     Bone('lock','root',(0,17,-13),[Cube((-4,13,-15),(8,8,4),'wool',{'north':keyhole,**{f:woolly for f in('up','east','west','south','down')}})]),
+     Bone('lock','root',(0,17,-13),[Cube((-5,12,-15),(10,10,4),'ivory',{**all_(woolly),'north':both(woolly,lambda im:im.paste(SOCKET,(1,1,9,9)),star(STAR7,'cream'))})]),
      note('lid',(-2,34.06,-1),'up')]
 def big_anims():
     # The lock lies on the ground in front, the chains are two heaps, the lid leans on the back edge.
@@ -372,21 +325,9 @@ def big_anims():
      'opened':r.anim(2,'loop','open','open'),
      'empty':r.anim(.5,'hold','open','empty',{'light':{'scale':[(0,ON),(.3,OFF),(.5,OFF)]},'lid':{c:[(round(.05*i,2),lean(24-1.6*i,13-.5*i)[j]) for i in range(11)] for j,c in enumerate(CH[:2])}})},1.9
 
-MODELS={'chest_small':(small,small_anims,[3,2.5,1],(64,128)),'chest_large':(large,large_anims,[4,4,1.5],(128,256)),'chest_golden':(golden,golden_anims,[5,3.5,1.25],(128,256)),
- 'chest_weapon':(weapon,weapon_anims,[3,2.5,1],(128,128)),'chest_medical':(medical,medical_anims,[4,2.5,1],(128,64)),'chest_supply':(supply,supply_anims,[3,2,.75],(64,128)),'chest_big':(big,big_anims,[6,5,1.5],(256,256))}
+MODELS={'chest_small':(small,small_anims,[3,2.5,1]),'chest_large':(large,large_anims,[4,4,1.5]),'chest_golden':(golden,golden_anims,[5,4,1.5]),
+ 'chest_weapon':(weapon,weapon_anims,[3,2.5,1]),'chest_medical':(medical,medical_anims,[4,2.5,1]),'chest_supply':(supply,supply_anims,[3,2,.75]),'chest_big':(big,big_anims,[6,5,1.5])}
 def main():
-    for name,(build,anims,box_,size) in MODELS.items():
-        bones=build(); layout(bones,size); tex,_=paint(bones,size); glow=Image.new('RGBA',size)
-        for x in range(size[0]):
-            for y in range(size[1]):
-                if tex.getpixel((x,y)) in LIT: glow.putpixel((x,y),tex.getpixel((x,y)))
-        tex.save(BLOCK/f'{name}.png'); glow.save(BLOCK/f'{name}_glowmask.png')
-        table,reveal=anims(); model=bbmodel(name,bones,table,box_,(tex,glow),size); model['geckolib_model_type']='Block'
-        # The moment items may rise: a custom instruction keyframe in `open`.
-        a=next(a for a in model['animations'] if a['name']=='open')
-        a['animators']['effects']={'name':'Effects','type':'effect','keyframes':[{'channel':'timeline','data_points':[{'script':'reveal'}],'uuid':str(uuid.uuid5(uuid.NAMESPACE_URL,f'killclaude/{name}/reveal')),'time':reveal,'color':-1,'interpolation':'linear'}]}
-        (ROOT/f'art/models/{name}.bbmodel').write_text(json.dumps(model),newline='\n')
-        moves=animations(table); moves['animations']['open']['timeline']={str(reveal):'reveal;'}
-        (ASSETS/f'geo/block/{name}.geo.json').write_text(json.dumps(geo(name,bones,box_,size),indent='\t')+'\n',newline='\n')
-        (ASSETS/f'animations/block/{name}.animation.json').write_text(json.dumps(moves,indent='\t')+'\n',newline='\n')
+    for name,(build,anims,box_) in MODELS.items():
+        table,reveal=anims(); deliver(name,build(),table,box_,reveal)
 if __name__=='__main__': main()

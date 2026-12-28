@@ -11,6 +11,8 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
+import com.killclaude.combat.Stat;
+import com.killclaude.combat.StatSheet;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemyEntity;
@@ -126,7 +128,6 @@ public final class SubagentGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 160)
     public static void scoutShoots(GameTestHelper helper) {
-        // Critical hits come on top.
         strength(helper, SubagentKind.SCOUT, new BlockPos(-16, 94, -10), 9, 5, 3.5, 8, 12);
     }
 
@@ -156,6 +157,8 @@ public final class SubagentGameTests {
         LivingEntity target = token(level, Vec3.atBottomCenterOf(base.offset(0, 1, away)));
         target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
         target.setHealth(500);
+        // A few lucky hits would change the number, and a test that fails leaves its player standing in the next ones.
+        Combat.api().stats(player).setModifier(KcIds.id("test_no_crit"), Stat.CRIT_CHANCE, StatSheet.Op.MULTIPLY, 0);
         int[] hits = {0};
         Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
             if (ctx.owner() == player && ctx.other() == target) hits[0]++;
