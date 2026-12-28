@@ -7,9 +7,12 @@ import com.killclaude.client.map.Minimap;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.net.HitFeedbackPayload;
 import com.killclaude.net.KcNetwork;
+import dev.diorama.Diorama;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.AdvancementToast;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -41,6 +44,11 @@ public final class HudClient {
                 && HudState.hud().party().stream().noneMatch(member -> member.id().equals(mc.player.getUUID()));
     }
 
+    /** While our inventory or pause screen is open: they stand where the party, the map and the difficulty are, and show the same. */
+    static boolean covered() {
+        return Minecraft.getInstance().screen instanceof InventoryScreen || Minecraft.getInstance().screen instanceof PauseScreen pause && pause.showsPauseMenu();
+    }
+
     public static void init(IEventBus modBus) {
         modBus.addListener(RegisterGuiLayersEvent.class, HudClient::registerLayers);
 
@@ -48,6 +56,7 @@ public final class HudClient {
         KcNetwork.onLocator = LocatorBar::accept;
         KcNetwork.onHud = HudState::accept;
         KcNetwork.onBuilds = HudState::accept;
+        KcNetwork.onRunStatus = HudState::accept;
         KcNetwork.onProc = ProcHud::accept;
         KcNetwork.onSay = ClaudeBox::accept;
 
@@ -82,6 +91,10 @@ public final class HudClient {
 
     /** Vanilla's effect icons start in the corner the map and the difficulty stand in: they go under both. The item you pick is named over the name of a place. */
     private static void makeRoom(RenderGuiLayerEvent.Pre event) {
+        if (covered() && (event.getName().equals(VanillaGuiLayers.EFFECTS) || event.getName().equals(Diorama.id("minimap")))) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getName().equals(VanillaGuiLayers.SELECTED_ITEM_NAME)) {
             event.getGuiGraphics().pose().pushPose();
             if (LocatorBar.naming()) event.getGuiGraphics().pose().translate(0, -11, 0);

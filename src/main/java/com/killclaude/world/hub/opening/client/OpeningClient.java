@@ -11,6 +11,7 @@ public final class OpeningClient {
     private OpeningClient() {}
 
     public static void init() {
+        LessonClient.init();
         Opening.onLetter = payload -> Minecraft.getInstance().setScreen(new LetterScreen(null, () -> Minecraft.getInstance().setScreen(null)));
     }
 

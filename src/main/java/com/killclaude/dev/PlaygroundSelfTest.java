@@ -111,6 +111,8 @@ public final class PlaygroundSelfTest {
             Map.entry("chests", ChestScript::chests),
             // What an item in a chest says for itself, above the hotbar and, sneaking, on its card.
             Map.entry("item_lines", ChestScript::lines),
+            // A full pack at a chest and in front of an item on the ground: the swap window, with the real mouse.
+            Map.entry("swap", ChestScript::swap),
             // The lift plot, up and down once each, and that there is only ever one lift.
             Map.entry("chairlift", PhysicsScripts::chairlift),
             // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.
@@ -394,8 +396,12 @@ public final class PlaygroundSelfTest {
 
     /** The client holds the player list key. */
     public static volatile boolean holdList;
-    /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on the first passive. */
+    /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on a passive, 3 on a slot for ammo, 4 clicks a passive with the right button, 5 on the weapon in hand. 6 is the pause screen, for two seconds: the script stands still with the game. */
     public static volatile int openInventory;
+
+    /** The swap window: the inventory slot the mouse is on, or -1, and whether it is clicked there. */
+    public static volatile int swapSlot = -1;
+    public static volatile boolean swapClick;
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;

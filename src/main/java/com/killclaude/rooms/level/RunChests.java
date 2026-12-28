@@ -4,6 +4,7 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
+import com.killclaude.items.PackRules;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.Chests;
@@ -109,7 +110,7 @@ record RunChests(LiveSite live) implements Chests.Host {
         if (GunKit.isGun(stack)) {
             List<ItemStack> ammo = WeaponLoot.ammoFor(stack);
             ammo.forEach(one -> loot.add(one.copy()));
-            ammo.forEach(one -> player.getInventory().placeItemBackInInventory(one));
+            ammo.forEach(one -> PackRules.give(player, one));
         }
         live.run.countChest(loot);
         live.run.tellGot(player, told(spot.kind()), "", 0, loot);

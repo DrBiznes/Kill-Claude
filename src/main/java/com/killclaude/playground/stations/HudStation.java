@@ -3,10 +3,13 @@ package com.killclaude.playground.stations;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
+import com.killclaude.layout.Layers;
+import com.killclaude.layout.Wings;
 import com.killclaude.net.BuildsPayload;
 import com.killclaude.net.HudPayload;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.ProcPayload;
+import com.killclaude.net.RunStatusPayload;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
@@ -14,8 +17,10 @@ import com.killclaude.playground.StationButton;
 import com.killclaude.rooms.text.FloatingTextEntity;
 import com.killclaude.rooms.text.TextModule;
 import com.killclaude.run.HudFeed;
+import com.killclaude.run.Temperature;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -77,6 +82,7 @@ public final class HudStation extends BasicStation {
                     if (HudFeed.extraDifficulty == 0) HudFeed.extraDifficulty = 1.05;
                     HudFeed.extraClock = !HudFeed.extraClock;
                 }),
+                StationButton.toggle("pause", "Pause screen", () -> HudFeed.extraStatus == null ? "no run" : "in a run", player -> HudFeed.extraStatus = HudFeed.extraStatus == null ? status() : null),
                 StationButton.action("procs", "Item procs", "press it often", player -> {
                     for (Passive passive : List.of(Passive.AUTOCOMPLETE, Passive.GRADIENT_DESCENT, Passive.ZERO_SHOT)) proc(player, passive);
                     proc(player, Passive.AUTOCOMPLETE);
@@ -117,6 +123,15 @@ public final class HudStation extends BasicStation {
         ServerBossEvent bar = new ServerBossEvent(name, BossEvent.BossBarColor.WHITE, overlay);
         bar.addPlayer(player);
         return bar;
+    }
+
+    /** Press Escape to see it. With the button Party it is the one for friends. */
+    private static RunStatusPayload status() {
+        RunStatusPayload.Wool[] wools = {RunStatusPayload.Wool.PLACED, RunStatusPayload.Wool.YOURS, RunStatusPayload.Wool.THERE};
+        List<Wings.Wing> wings = Layers.get("terraces").branches();
+        List<RunStatusPayload.Branch> branches = new ArrayList<>();
+        for (int i = 0; i < wools.length; i++) branches.add(new RunStatusPayload.Branch(wings.get(i).title(), wools[i]));
+        return new RunStatusPayload(Layers.get("terraces").title(), 1, Temperature.WARM.brief(), 14 * 60 * 20, branches, Optional.of(Component.translatable("killclaude.pause.next.monument")));
     }
 
     private static void drop(@Nullable ServerBossEvent bar) {
