@@ -73,7 +73,9 @@ A film starts wherever the camera is and ends in the player's own view, so there
 - **Walls.** Every shot is checked from the boss to the camera. All of a film is mirrored if the other side is freer, and a shot that still doesn't fit is pulled in, but never into the boss.
 - **Jump really skips.** The boss waits out of sight, and afterwards with its name, only for as long as somebody still watches (`BossEntity.film`, `FilmSeenPayload`). A party that all skip, or that has boss intros off, has it up after its two seconds, as before.
 - **The name** was one of Minecraft's titles before the boss was there. Now it belongs to the film (`BossCard`). Whoever skips before it, has intros off, is too far off or only watches gets the title as before.
-- In the last part the boss holds the end of `spawn`. An animation of its own for that (a pose, a roar) is the next thing to give these.
+- **A pose for the name.** In the last part the boss holds the wind-up of the attack it is known for (`Intro.pose`: its first attack, or the one named there). A boss that gets an animation made for this moment only needs its name in that list.
+- **The name has a sound** (`NameSound`, [SOUND.md](SOUND.md) §4): a heavy blow and metal that rings on. Nobody has heard it yet.
+- **Checked in the real rooms** with `KC_SELFTEST_ONLY=intro_arenas`: a robot starts a run at every boss and walks in, or rings the bell. Five it can't start that way yet: the Drop Tower, The Snow Globe, The Ice Hotel, The Pump House and The Collector. Their films were only seen on the playground.
 
 ## 5. Options
 
@@ -81,5 +83,5 @@ A film starts wherever the camera is and ends in the player's own view, so there
 
 ## 6. Trying it
 
-The playground's **CAMERA** board (Moves) has every shake and film on a button, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arena` plays The Stargazer's where it really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, walks, stands
+The playground's **CAMERA** board (Moves) has every shake and film on a button, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arenas` plays each where the boss really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, walks, stands
 at a wall, plays and skips the films, and lets a boss come in. `KC_SELFTEST_ONLY=camera_use` plays with V on: guns and a wand that must hit, a scope, the chairlift, a Guardian. `camera_bodies` puts it beside a physics object. The entrance and the gate as they really are: `runHubSelfTest`.

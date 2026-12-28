@@ -133,33 +133,6 @@ final class CameraScript {
         then(60, player -> closeUp = false);
     }
 
-    /** The Stargazer comes in where it really does, at the end of Line of Sight. */
-    static void introArena(Map<String, PlacedButton> buttons) {
-        stand(0.5, -20.5, 0);
-        then(60, player -> closeUp = true);
-        press(buttons, "camera/boss", 20);
-        boolean[] seen = new boolean[2];
-        int[] waited = new int[1];
-        for (int i = 0; i < 160; i++) then(4, player -> {
-            Run run = RunManager.current();
-            if (run == null || player.level().dimension() != KcIds.RUN) return;
-            if (!seen[0] && viewNow.equals("film")) {
-                seen[0] = true;
-                KillClaude.LOGGER.info("[selftest] film arena at {}", System.currentTimeMillis());
-            }
-            // Once the world is there and its name has gone from the screen.
-            if (seen[1] || ++waited[0] < 45) return;
-            seen[1] = true;
-            LiveSite site = run.sites().stream().filter(s -> s.site.id.equals("line_of_sight")).findFirst().orElseThrow();
-            run.teleport(player, site.site.world(new Vec3(0.5, 9, 201.5)), 0);
-        });
-        then(5, player -> check("the boss is shown in its room", seen[0], viewNow));
-        then(10, player -> {
-            closeUp = false;
-            RunManager.leave();
-        });
-    }
-
     /**
      * Every boss comes in where it really does: a run that starts at it, and the player walks into its room, or rings the bell
      * for a layer's last one. With {@code KC_INTRO} only that branch's, or that last boss's.
