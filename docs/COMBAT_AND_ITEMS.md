@@ -158,7 +158,7 @@ We ship none of its files. Players install it, and we only reference its registr
 
 **The pool: all 41 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
 (Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). The other 35 are a frame with one to five locked modifiers:
-the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Reply All, the magic pool and the Hard Reset grenade.
+the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Pointer, Tab and Shift, Legacy Code, Reply All, the magic pool and the Hard Reset grenade.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
 first guess, tune in playtest):
@@ -285,11 +285,14 @@ What exists today is the *base* weapon of each class. Later passes add many more
 tiers within each class (e.g. Blade variants, gun lines). Starting weapons are balanced against each
 other by DPS: comparable, none clearly best.
 
-**Two melee weapons are left,** the Blade (Common) and Reply All (Legendary, locked at first). **Open:** what fills Uncommon and Rare between them.
+**Five melee weapons,** one or two of each tier. All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
 
 | Weapon | Kind | Notes |
 |---|---|---|
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
+| **Pointer** | Melee | Common, built 2026-12-28. A spear: four long thrusts at everyone in line. RMB: a charge |
+| **Tab and Shift** | Melee | Uncommon, built 2026-12-28. Two curved swords: four quick cuts that carry you ahead. RMB: a spin you steer |
+| **Legacy Code** | Melee | Rare, built 2026-12-28. A slab of stone: two slow wide swings and a smash you can hold back. RMB: a leap that breaks the ground |
 | **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round (arsenal §4b) |
 | **Hard Reset / Rate Limiter** | Grenades | One to kill a crowd, one to hold it: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4). With the Scroll of Interrupt they are **all the consumables there are** |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
@@ -600,6 +603,9 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | A bullet or a wand's bolt | A fifth of its damage, 0.8 to 5: one light shot nudges a crate, a burst drives it along |
 | Blade: a swing, the spin, the rising slash | 4, 7, 5 |
 | Reply All: a swing, all the way round | 4, 7 |
+| Pointer: a thrust, the charge | 4, 8 |
+| Tab and Shift: a cut, a turn of the dance | 2.5 |
+| Legacy Code: a swing, the landing | 9, 14 |
 | Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
 | Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
 | Ice wave | 2 a row; a crate in its way is thrown |

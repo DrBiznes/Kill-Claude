@@ -222,6 +222,29 @@ Code `combat/reply`, numbers in `ReplyTuning`, model from `art/items/melee_model
 
 **The model:** the reply-all icon on a pole of about 2.4 blocks, held at the leather in the middle. The front arrow is cream and the back one gold, both edged in teal light. The gold one's tail winds round the pole, and a clay seal holds the head. Its flat side faces the swing.
 
+## 4c. Melee weapons with chains (2026-12-28, Claude's call, awaiting playtest)
+
+**Decided** (james): more melee weapons, of a few kinds as in the Souls games, with three or four hits that differ and a special as in Elden Ring, each with a model of its own. The three below and their numbers are Claude's call.
+
+Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, RMB is the special. A press up to 8 ticks early still counts, so one can tap along. Attack speed shortens the chain, wind-ups too; cooldown rate shortens the special's recharge, which starts when it ends.
+
+| | LMB | On one enemy | RMB |
+|---|---|---|---|
+| **Pointer,** a spear (Common) | 4 thrusts at whoever stands on the line you look along: 5 blocks, 17 each, the last 6 blocks and 28 | 40 a second | A charge of about 8 blocks. Everyone in line once, 34. 5 s |
+| **Tab and Shift,** two curved swords (Uncommon) | Right, left, right, both: 3 blocks, 11 each, 19 for both. Each carries you a little ahead | 43 | Held, up to 2.5 s: you spin, walk a third faster and go where you like. 9 every 4 ticks to all within 3.2. 5 s |
+| **Legacy Code,** a slab of old stone (Rare) | Two swings of 160° and 4.4 blocks for 45, 0.3 s after they begin. The third comes down in front, 5 blocks, 70. Held back for up to a second it does up to 110 | 50, held back 48 | A leap. Where you land the ground breaks, 60 within 4.5 blocks, light enemies fly up. 8 s |
+
+- **For balance:** a Common does about 40 a second on one enemy, an Uncommon 44, a Rare 50 (`chainsKeepToTheirTier` checks it).
+- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air.
+- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together.
+- **Tab and Shift is one item and two swords.** The second is drawn in the other hand as long as that is empty.
+- **A leap** lands when you do, however deep that is, and never hurts you. The player's own client moves them (`MeleePayload`), so it is smooth, and the server hits where it sees them.
+
+**To make a new one:** a `Chain` (each hit: reach, arc or width, damage, time, wind-up, push, step), a `Special`, one line in `MeleeModule`, one in `WeaponLoot` with its tags, one in `Facts`, its texts, and its swings in `MeleeHandClient`. The playground, chests, shrine and statistics find it by themselves.
+An id must not contain `_and_` or `_for_`: the director's trades are written with them.
+
+**The models** are stand-ins from `art/items/melee_models.py`. The brief for the real ones: [../ENEMIES.md](../ENEMIES.md) §8, job 16.
+
 ## 5. Spells
 
 Redone on 2026-12-27: see [../MAGIC.md](../MAGIC.md). Still true from the first version: every cast fires `ON_CAST`, book charges
