@@ -1,6 +1,10 @@
 {
   "killclaude.wing.finders_keepers": "Finders Keepers",
   "killclaude.wing.finders_keepers.sub": "Mind the gold",
+  "killclaude.sign.finders_keepers.scales.1": "One is only brass",
+  "killclaude.sign.finders_keepers.scales.2": "and weighs less.",
+  "killclaude.sign.finders_keepers.scales.3": "Leave it alone on",
+  "killclaude.sign.finders_keepers.scales.4": "a pan and ring.",
   "killclaude.finders_keepers.saved_reason": "%s of %s treasures saved",
   "entity.killclaude.magpie": "The Magpie",
   "killclaude.boss.magpie.sub": "Ooh, shiny",

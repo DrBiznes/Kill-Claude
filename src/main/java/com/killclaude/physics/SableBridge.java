@@ -309,7 +309,7 @@ public final class SableBridge {
 
     /**
      * Steers a body so that it is at {@code target}, turned {@code targetYaw} around Y and with its z+ end
-     * raised by {@code targetPitch}, when the coming substep ends. Sable has no kinematic bodies for world-space platforms (its
+     * raised by {@code targetPitch} and its x+ side by {@code targetRoll}, when the coming substep ends. Sable has no kinematic bodies for world-space platforms (its
      * {@code KinematicContraption} is a collider carried inside another body), so a platform is a
      * normal body whose velocity we replace every substep: it still carries riders and loose bodies
      * by contact, and nothing that lands on it can push it off its path for longer than a substep.
@@ -320,14 +320,14 @@ public final class SableBridge {
      * @param maxSpin  cap on the turn rate used to catch up, radians per second
      * @return false if the body is gone
      */
-    public static boolean drive(ServerLevel level, UUID id, @Nullable Vec3 own, Vec3 target, double targetYaw, double targetPitch, double seconds,
+    public static boolean drive(ServerLevel level, UUID id, @Nullable Vec3 own, Vec3 target, double targetYaw, double targetPitch, double targetRoll, double seconds,
             double maxSpeed, double maxSpin) {
         ServerSubLevel body = body(level, id);
         RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
         if (handle == null || !handle.isValid()) return false;
         var pose = body.logicalPose();
 
-        Quaterniond goal = new Quaterniond().rotateY(targetYaw).rotateX(-targetPitch);
+        Quaterniond goal = new Quaterniond().rotateY(targetYaw).rotateX(-targetPitch).rotateZ(targetRoll);
         Vector3d linear = new Vector3d(target.x, target.y, target.z);
         if (own != null) linear.add(goal.transform(new Vector3d(pose.rotationPoint()).sub(own.x, own.y, own.z)));
         linear.sub(pose.position()).div(seconds);
@@ -433,6 +433,15 @@ public final class SableBridge {
     public static Vec3 gravity(ServerLevel level) {
         var g = DimensionPhysicsData.getGravity(level);
         return new Vec3(g.x(), g.y(), g.z());
+    }
+
+    /** Puts a body somewhere else at once, turned that way, with nothing in between: {@code own}, a point of its grid, comes to {@code target}. */
+    public static void place(ServerLevel level, UUID id, Vec3 own, Vec3 target, double yaw) {
+        ServerSubLevel body = body(level, id);
+        RigidBodyHandle handle = body == null ? null : RigidBodyHandle.of(body);
+        if (handle == null || !handle.isValid()) return;
+        Quaterniond goal = new Quaterniond().rotateY(yaw);
+        handle.teleport(goal.transform(new Vector3d(body.logicalPose().rotationPoint()).sub(own.x, own.y, own.z)).add(target.x, target.y, target.z), goal);
     }
 
     /** Adds to a body's speed and replaces its spin (radians per second round a world axis). */

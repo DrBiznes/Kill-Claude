@@ -57,6 +57,14 @@ A co-op roguelite run by an AI director who is also the villain.
     ordering="AFTER"
     side="CLIENT"
 
+# Client only: our camera is built on it (docs/CAMERA.md).
+[[dependencies.${mod_id}]]
+    modId="perspective_api"
+    type="required"
+    versionRange="${perspective_api_version_range}"
+    ordering="AFTER"
+    side="CLIENT"
+
 # Client only: the minimap (docs/HUD_AND_UI.md §3). We mix into it, so only the version we tested.
 [[dependencies.${mod_id}]]
     modId="diorama"

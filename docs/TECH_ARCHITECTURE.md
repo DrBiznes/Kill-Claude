@@ -21,10 +21,11 @@
   - PolyForm Shield license: we depend on it and never bundle or fork it.
   - See [research/SABLE.md](research/SABLE.md).
 - **Diorama** (client only) draws the minimap and the big map ([HUD_AND_UI.md](HUD_AND_UI.md) §3). We mix into it: pin it exactly ([research/DIORAMA.md](research/DIORAMA.md)).
+- **Perspective API** (client only) is what our camera is built on ([CAMERA.md](CAMERA.md)). Only `camera/client` imports it; pin it exactly ([research/PERSPECTIVE_API.md](research/PERSPECTIVE_API.md)).
 - **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
 - **Sound Physics Remastered** (client only, optional): echo, and walls that muffle. Installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
 - No other gameplay dependencies without a research note in `docs/research/`.
-- Required on both client and server (custom HUD, models, renderers). We register one keybind, Ready in the hub (HUB §8a). Iron's Arms' own Reload/modifier keys and Diorama's map key are the other exceptions (COMBAT §2).
+- Required on both client and server (custom HUD, models, renderers). We register two keybinds: Ready in the hub (HUB §8a) and the view over the shoulder (CAMERA §3). Iron's Arms' own Reload/modifier keys and Diorama's map key are the other exceptions (COMBAT §2).
 - Mod id: `killclaude`.
 
 ## 2. Modules (packages)
@@ -44,7 +45,8 @@
 | `director` | The Pacer: intensity, wave timing, pickup and loot rolls (AI_DIRECTOR §2). Plain code, no model calls |
 | `ai` | *Not built.* Providers, prompt builders, the page he reads, his cards, checks, budgets, the stand-in, memory, personas |
 | `meta` | *Mostly not built.* Unlocks, challenges, per-player save data |
-| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own; Ready is in `world/hub/gate`) |
+| `client` | Main menu and pause menu (`client/menu`), HUD, effects, damage numbers (no keybinds of our own; Ready is in `world/hub/gate`, V in `camera/client`) |
+| `camera` | Movement tilt, shakes, the view over the shoulder, films ([CAMERA.md](CAMERA.md)) |
 | `net` | Custom payloads |
 
 ## 2a. Models and animation (GeckoLib + Blockbench)

@@ -57,8 +57,8 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Door west, door east** | (−104, 56) and (104, 66), 10, floor 64 | On the shore |
 | **Door north** | (12, −126), 10, floor 76 | An ice cave behind the ship, first step of the glacier |
 | **Door high** | (98, −90), 10, floor 90 | On the second step. Stairs lead up, and the sled run passes above |
-| **Mountain shrine, Reroll Shrine** | (42, 38), 5 and (−26, 60), 4 | Both on the ice, with snow round them |
-| **Sled run** | From (−36, −128) at 118 down to (−56, 8) at 61 | §5 |
+| **Mountain shrine, weapon shrine** | (42, 38), 5 and (−26, 60), 4 | Both on the ice, with snow round them |
+| **Sled run** | Its station on the shore is at (−105, 14), floor 64, with a path from the west lake road. The top is at (−22, −122), floor 121. The rope goes round inside the west wall, the way down outside of it, through the ice | §5. A game test keeps it free |
 
 - **The main path needs basic movement only,** and no sliding.
 - **A door** is the same everywhere here: a cold room's thick insulated door in a snow bank, with a big lever and a lamp over it. A sign shows today's branch. A shut one is iced over. Room for 10 around each.
@@ -180,7 +180,7 @@ An ice hall behind a shed door: boards round the ice, benches, a scoreboard. Pla
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **Skate hire** | Safe. Two gates, two round plates. The first lies at the end of the lane. The second lies round a corner, so the stone has to come off a board. A new stone comes each time. *Built with the first plate only* |
+| 1 | **Skate hire** | Safe. Two gates, two round plates. The first lies at the end of the lane. The second lies round a corner, so the stone has to come off a board. A new stone comes each time. A robot gets a stone onto both by walking into it (`-Pboss=branch/rink`) |
 | 2 | **Practice ice** | First fight. Snow round the edge, ice in the middle. Tokens in rows, like pins |
 | 3 | **Bumpers** | Posts in the ice that send everything on. Two waves |
 | 4 | **The changing room** | Breather, supplies. Through a window you see the goal |
@@ -258,13 +258,13 @@ Freed, it makes everybody warm (a full heal) and coughs up the wool, a little so
 
 ## 5. The world's feature: the sled run
 
-A bob for four on a run of ice, 350 blocks long, from the top of the glacier behind the ship down to the lake. A rope tows it back up with you in it, slowly, and that is the way to the view.
+A sled for four on a run of ice (`ColdSled`, the parts in `physics/sled`, ROOM_KIT §4j). *Built, a robot rode it, no person has.* A rope pulls it up the inner face of the west wall with you in it, past the back of the hotel. That takes 32 seconds and is the way to the view. From the top it goes back through the glacier, 30 seconds, at up to 20 blocks a second, with two drops it flies off, and comes out over the shore.
 
-- **Built on the yacht's way of moving** (`physics/yacht`, ROOM_KIT §4h): a deck moved along a closed rut, so it can't get lost. Claude makes the sled itself. You make the run, as points, with the tow as its last part.
-- **Every bend has a radius of 15 or more, no part is steeper than 0.38, 11 blocks are clear above it.** The line in §2's plan is a sketch and hasn't been checked with `Rut`.
-- **What you do:** lean. Everybody on the left makes it climb the left bank, and there two gates can be hit, which ring. Jump off where you like: the high door, the hotel's roof terrace, the ship's stern.
-- **Nothing depends on it.** Everything it reaches has stairs too.
-- **To try in the playground first,** before the glacier is shaped round it.
+- **Get on and ring the bell on its nose.** It also leaves by itself, after 15 seconds with somebody aboard at the top.
+- **What you do:** lean. Whoever stands on one side makes it climb that bank. Five bells hang on the outside of five bends, left and right in turn, and only a leaning crew reaches them. Each rings a step higher than the last one, and all five in one ride get a firework.
+- **Nothing depends on it.** It leads to no loot and no door, a run remembers nothing of it, and nothing says how it works but the sled itself.
+- **Changing it:** move the points in `ColdSled.rut`, then run the game tests. They ride it with a crew that leans and with one that doesn't, and measure how steep and how narrow it gets.
+- **Proposed:** a stop on the way where one jumps off, once james has ridden it.
 
 ## 6. Things to push, tip and slide
 
@@ -344,20 +344,20 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 1. **The Rink's first two rooms** in the playground, on plain snow and ice. Is sliding fun? *Built, PR 107.*
 2. **The land:** bowl, lake, shore, glacier in steps, and all places of §2 as `Plot`s with stand-ins. *Built, PR 109 and 129.*
 3. **The main area:** ship, entrances, shop, hut, shrines, monument, chest spots, and the `Layer` itself. The high and the north door stay shut, the hotel stands closed. A robot crosses it, with `FloeArena.THERMOSTAT` as its final boss. *Built, PR 152.*
-4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each. *The Rink is built. All three are built: §12a.*
+4. **The Rink, whole,** with its boss. Then **Thaw.** Then **the Snow Globe.** One pull request each. *All three are built: §12a.*
 5. The ice breaks (§3). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0). *Built, PR 152.*
-6. The secrets. *Built.* The sled run's points, checked with `Rut`. The Ice Hotel with its boss.
+6. The secrets. *Built.* The sled run. *Built.* The Ice Hotel with its boss.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
-**What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the sled, the sky, and the way in from The Sandbox.
+**What Claude does meanwhile:** the enemies, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the sky, and the way in from The Sandbox.
 
 ### 12a. Who has what now (2026-12-28)
 
 Claude has taken this world over from Gemini. One thread has the land, its secrets, the sled run and the finale. The thread that builds branches for every layer has The Rink, Thaw and The Snow Globe.
 
-**In the land since then:** six secrets, curling, half steps in the snow, fires, snowmen, sleds, ice ridges and fishing holes, and the far side of the level is drawn from anywhere (`client/FarLevel`): the ship, the hotel and the globe show from the way in, whatever the player's render distance.
+**In the land since then:** the sled run (§5), six secrets, curling, half steps in the snow, fires, snowmen, sleds, ice ridges and fishing holes, and the far side of the level is drawn from anywhere (`client/FarLevel`): the ship, the hotel and the globe show from the way in, whatever the player's render distance.
 
-**Next:** the sled run, in the playground first (§5). Then the finale, gone over with what james said about the other last fights (PLAYTESTS).
+**Next:** the finale, gone over with what james said about the other last fights (PLAYTESTS).
 
 **In the branches since then:** Thaw is rebuilt (§4d) and The Snow Globe has all six rooms (§4a). A robot solves both (`-Pboss=branch/thaw`, `-Pboss=branch/snow_globe`), no person has. The Rink's fights are half as big, because the globe has fights now and the layer paid 111% of its prices. `[economy]` in the log of `runGameTestServer` says what each pays.
 

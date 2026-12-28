@@ -6,11 +6,13 @@ import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Gun stacks for kits, classes and dev commands. Works only in item ids and stacks, so callers never
@@ -24,11 +26,20 @@ public final class GunKit {
         return stack(id, 1);
     }
 
-    /** A set's starting gun (COMBAT §2.1). It uses ammo like any other; the shrine just won't take it. */
+    /** A set's starting gun (COMBAT §2.1). It uses ammo like any other. */
     public static ItemStack starterGun(ResourceLocation id) {
-        ItemStack stack = gun(id);
+        return starter(gun(id));
+    }
+
+    /** Marks a set's weapon: the shrine won't gamble it, and nobody trades for it. */
+    public static ItemStack starter(ItemStack stack) {
         if (!stack.isEmpty()) stack.set(GunModule.STARTER.get(), Unit.INSTANCE);
         return stack;
+    }
+
+    /** The gun in someone's main hand, or null. */
+    static @Nullable ItemStack heldGun(LivingEntity shooter) {
+        return isGun(shooter.getMainHandItem()) ? shooter.getMainHandItem() : null;
     }
 
     public static boolean isStarter(ItemStack stack) {

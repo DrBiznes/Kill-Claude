@@ -30,12 +30,14 @@ public final class KillClaudeClient {
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
         com.killclaude.items.trade.client.TradeInRenderer.init(modBus);
+        com.killclaude.combat.loot.client.ShrineCards.init(modBus);
         EnemyClient.init(modBus);
         com.killclaude.combat.keg.client.KegClient.init(modBus);
         com.killclaude.combat.belt.client.BeltClient.init(modBus);
         com.killclaude.rooms.sand.client.SandClient.init(modBus);
         com.killclaude.physics.deck.client.DeckClient.init();
         HudClient.init(modBus);
+        com.killclaude.camera.client.CameraClient.init(modBus, container);
         com.killclaude.client.map.Minimap.init(modBus);
         com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.chest.client.ChestClient.init(modBus);

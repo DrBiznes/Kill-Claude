@@ -1,0 +1,19 @@
+{
+  "key.killclaude.shoulder": "View over the shoulder",
+  "killclaude.camera.title": "Camera",
+  "killclaude.camera.open": "Camera...",
+  "killclaude.camera.movement": "Movement tilt",
+  "killclaude.camera.movement.tip": "How much the view leans and dips with your steps. It never moves your aim.",
+  "killclaude.camera.shake": "Shake",
+  "killclaude.camera.shake.tip": "How much heavy hits and explosions shake the view.",
+  "killclaude.camera.percent": "%s%%",
+  "killclaude.camera.bosses": "Boss intros",
+  "killclaude.camera.bosses.tip": "Shows a boss for two seconds when it comes in. It can't hurt you meanwhile.",
+  "killclaude.camera.side": "Look over",
+  "killclaude.camera.side.left": "The left shoulder",
+  "killclaude.camera.side.right": "The right shoulder",
+  "killclaude.camera.side.tip": "For the view that %s turns on. F5 is still Minecraft's own.",
+  "killclaude.camera.skip": "%s to skip",
+  "killclaude.camera.view.vanilla": "Minecraft's view",
+  "killclaude.camera.view.film": "Film"
+}

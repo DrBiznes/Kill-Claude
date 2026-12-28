@@ -780,7 +780,7 @@ final class ColdMassing {
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, front));
     }
 
-    /** Mountain shrine and Reroll shrine plinths on snow aprons on the ice (§2). */
+    /** Mountain shrine and weapon shrine plinths on snow aprons on the ice (§2). */
     private static void shrines(Sculpt s) {
         shrinePlinth(s, ColdStorage.plot("mountain_shrine"), 4, Blocks.PACKED_ICE);
         shrinePlinth(s, ColdStorage.plot("reroll_shrine"), 3, Blocks.POLISHED_ANDESITE);

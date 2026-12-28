@@ -124,6 +124,12 @@ public final class HubSelfTest {
 
     private static void throughTheLobby() {
         step("start", () -> LobbyClient.waiting() && Minecraft.getInstance().screen != null, 40, () -> press("killclaude.lobby.button.play"));
+        // The way in (docs/CAMERA.md §4).
+        step("the way in", LobbyClient::filming, 2, () -> {});
+        for (int i = 1; i <= 9; i++) {
+            int number = i;
+            step("the way in " + i, () -> true, 5, () -> shot("way_in_" + number));
+        }
         step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
     }
 
@@ -352,8 +358,12 @@ public final class HubSelfTest {
             mc.player.setXRot(-20);
         });
         step("the gate lights up", () -> GateClient.now().phase() != GatePayload.Phase.QUIET, 30, () -> shot(picture + "_lit"));
-        step("the gate takes me", () -> GateClient.now().phase() == GatePayload.Phase.LEAVING, 14, () -> shot(picture + "_leaving"));
-        step("nearly shut", () -> true, 20, () -> shot(picture + "_shut"));
+        step("the gate takes me", () -> GateClient.now().phase() == GatePayload.Phase.LEAVING, 6, () -> {});
+        // The film into the gate (docs/CAMERA.md §4).
+        for (int i = 1; i <= 9; i++) {
+            int number = i;
+            step("into the gate " + i, () -> true, 6, () -> shot(picture + "_film_" + number));
+        }
         step("the other side", () -> mc.level != null && mc.level.dimension() == KcIds.RUN, 1, () -> {});
         step("through", HubSelfTest::inWorld, 3, () -> shot(picture + "_through"));
         step("open", HubSelfTest::inWorld, 12, () -> shot(picture + "_opening"));

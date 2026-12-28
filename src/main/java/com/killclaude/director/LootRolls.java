@@ -6,6 +6,7 @@ import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.LootTuning;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.combat.loot.WeaponVersions;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.summon.SummonModule;
 import com.killclaude.combat.thrown.ThrownModule;
@@ -238,7 +239,7 @@ public final class LootRolls {
             used.add(picked.id());
             ItemStack stack;
             try {
-                stack = picked.make().apply(player, random);
+                stack = WeaponVersions.found(picked.make().apply(player, random));
             } catch (RuntimeException e) {
                 KillClaude.LOGGER.error("Loot entry {} failed", picked.id(), e);
                 stack = ItemStack.EMPTY;

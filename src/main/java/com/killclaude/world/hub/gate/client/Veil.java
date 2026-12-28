@@ -1,8 +1,12 @@
 package com.killclaude.world.hub.gate.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.camera.client.ArrivalFilm;
+import com.killclaude.camera.client.CameraClient;
+import com.killclaude.camera.client.GateFilm;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.net.GatePayload.Phase;
+import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.world.hub.gate.GateCall;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.function.BooleanSupplier;
@@ -13,6 +17,7 @@ import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
@@ -27,6 +32,8 @@ final class Veil {
     /** Squares of the screen's height. */
     private static final int ROWS = 34;
     private static final long CLOSE_MILLIS = (GateCall.LEAVE_TICKS - 6) * 50L, OPEN_MILLIS = 1100;
+    /** The camera steps out of the player first, and nothing covers that. */
+    private static final long BEFORE_MILLIS = 1300;
     /** The land around may take longer than the ground under your feet, but nobody waits for it for long. */
     private static final long LAND_MILLIS = 1500, STUCK_MILLIS = 8000;
 
@@ -54,6 +61,7 @@ final class Veil {
         if (state != State.NONE) return;
         set(State.CLOSING);
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PORTAL_TRIGGER, 1.15f, 0.5f));
+        CameraClient.play(new GateFilm(HubLayout.LAND.world(HubLayout.LAND.gateMiddle()), new Vec3(0, 0, 1), () -> state == State.CLOSING || state == State.SHUT));
     }
 
     static void tick(Minecraft mc) {
@@ -78,6 +86,7 @@ final class Veil {
     private static void open(Minecraft mc) {
         set(State.OPENING);
         mc.getSoundManager().play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PORTAL_TRAVEL, 1.4f, 0.12f));
+        if (mc.level != null && mc.level.dimension() == KcIds.RUN) CameraClient.play(new ArrivalFilm());
     }
 
     /** 0 nothing covered, 1 all of it. */
@@ -85,7 +94,7 @@ final class Veil {
         double t = Util.getMillis() - since;
         return switch (state) {
             case NONE -> 0;
-            case CLOSING -> Math.pow(Math.min(1, t / CLOSE_MILLIS), 1.6);
+            case CLOSING -> Math.pow(Math.clamp((t - BEFORE_MILLIS) / (CLOSE_MILLIS - BEFORE_MILLIS), 0, 1), 1.4);
             case SHUT -> 1;
             case OPENING -> Math.pow(1 - Math.min(1, t / OPEN_MILLIS), 1.4);
         };
@@ -96,7 +105,7 @@ final class Veil {
     }
 
     static void render(GuiGraphics g) {
-        if (state == State.NONE) return;
+        if (state == State.NONE || shut() <= 0) return;
         double shut = shut(), time = Util.getMillis() % 1_000_000 / 1000.0;
         int w = g.guiWidth(), h = g.guiHeight(), columns = (int) Math.ceil((double) ROWS * w / h);
         // Beyond this from the middle it is covered; 1 is a corner.

@@ -40,6 +40,11 @@ public final class KinematicMover {
             return 0.0;
         }
 
+        /** Left side up at {@code seconds}, in radians, for a body whose front is its z+ side. */
+        default double roll(double seconds) {
+            return 0.0;
+        }
+
         /** The point in the body's own block grid that follows the path, or null for its centre of mass, which moves when its blocks change. */
         default @Nullable Vec3 own() {
             return null;
@@ -206,7 +211,7 @@ public final class KinematicMover {
             Vec3 target = platform.home.add(platform.path.offset(platform.seconds));
             // Twice the path's own top speed, and a little for those that stay put, is enough to catch up after a knock
             // without a visible snap.
-            boolean alive = SableBridge.drive(level, entry.getKey(), platform.path.own(), target, platform.path.yaw(platform.seconds), platform.path.pitch(platform.seconds), seconds,
+            boolean alive = SableBridge.drive(level, entry.getKey(), platform.path.own(), target, platform.path.yaw(platform.seconds), platform.path.pitch(platform.seconds), platform.path.roll(platform.seconds), seconds,
                     platform.path.topSpeed() * 2.0 + 1.0, platform.path.topSpin() * 2.0 + 0.5);
             if (!alive) it.remove();
         }

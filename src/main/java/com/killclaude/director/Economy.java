@@ -64,8 +64,8 @@ public final class Economy {
         return pay(meal.price, layer);
     }
 
-    // The reroll shrine: the first one on a layer, and what each further one adds.
-    public static final int REROLL_PRICE = 15, REROLL_STEP = 10;
+    // The weapon shrine: the first gamble on a layer, what each further one adds, and an update for each version it brings.
+    public static final int REROLL_PRICE = 15, REROLL_STEP = 10, UPDATE_PRICE = 20;
 
     // The combat shrine: with what its enemies drop, about three small chests.
     public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 20;

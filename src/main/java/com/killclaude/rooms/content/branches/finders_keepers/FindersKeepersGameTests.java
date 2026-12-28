@@ -114,6 +114,25 @@ public final class FindersKeepersGameTests {
         helper.succeed();
     }
 
+    /** Three against three and then one against one finds the brass one, wherever it is. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void twoWeighingsAreEnough(GameTestHelper helper) {
+        for (int brass = 0; brass < LostScales.THINGS; brass++) {
+            int three = third(LostScales.weigh(new int[] {1, 1, 1, 2, 2, 2, 0, 0, 0}, brass)) * 3;
+            int[] on = new int[LostScales.THINGS];
+            on[three] = 1;
+            on[three + 1] = 2;
+            int found = three + third(LostScales.weigh(on, brass));
+            helper.assertTrue(found == brass, "found " + found + " and it was " + brass);
+        }
+        helper.succeed();
+    }
+
+    /** The light side holds it, or it was not on the scales. */
+    private static int third(int weighed) {
+        return weighed < 0 ? 0 : weighed > 0 ? 1 : 2;
+    }
+
     /** Payout scales via Economy.pay and lost treasure indices persist in Facts across re-entry. */
     @GameTest(template = "empty", batch = BATCH)
     public static void economyPayAndFactsPersistence(GameTestHelper helper) {

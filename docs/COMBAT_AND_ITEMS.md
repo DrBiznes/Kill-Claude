@@ -49,7 +49,8 @@ every gun we add is registered through its API and uses its reload and its keys.
 *we* never register a keybind for a run; keys owned by a required dependency are allowed. Since 2026-11-30 the
 modifier screen is closed everywhere in a run (§2.2), so the only one players use is Reload.
 **Diorama's key for the map (M) is the second exception** (2026-12-27, HUD_AND_UI §3): the user asked for its map, and the key comes with it.
-**Ready, in the hub (Y), is the one key of our own** (**Decided**, james, 2026-12-28: "just a hotkey in the hub for party members"). It does nothing in a run, so fighting still needs no key of ours.
+**Ready, in the hub (Y), is a key of our own** (**Decided**, james, 2026-12-28: "just a hotkey in the hub for party members"). It does nothing in a run, so fighting still needs no key of ours.
+**The view over the shoulder (V)** is the second (**Decided**, james, 2026-12-28, [CAMERA.md](CAMERA.md) §3). It changes what you see, not what you can do, so fighting still needs none.
 
 | Input | Does |
 |---|---|
@@ -236,20 +237,30 @@ and the build-craft is which guns suit the passives you have.
 - **Readability.** Iron's Arms bullets are fast streaks. Enemy projectiles are slow, glowing orbs
   in the colour language, so they read differently. Our own guns stay teal.
 
-### 2.2a The Reroll Shrine (decided 2026-11-30)
+### 2.2a Versions and the weapon shrine
 
-One per layer, in its main area (ROOMS §2a). It is a shrine, not a workbench: you don't improve a gun, you
-gamble it.
+**Decided** (james, 2026-12-28): weapons from later layers are stronger, you can upgrade a favourite, and the shrine that used to reroll guns is where that happens.
 
-- Offer the gun you're holding plus Tokens. The shrine takes it, cycles through guns for about
-  3 seconds where everyone can see, and hands back a random one.
-- The result is the same tier or one higher, weighted by layer. The Pacer rolls it (AI_DIRECTOR §2).
-- The price rises with each use in that layer, per player, and resets on the next layer.
-- Starter weapons can't be offered.
-- Guns only for now. Melee weapons and spell items may join later.
-- **Built 2026-12-25** without the dud; odds and prices in [m1b/arsenal.md](m1b/arsenal.md) §12.
-- On the hijacked layer there is a small chance of a dud (a Rubber Duck) with the Tokens refunded.
-  First guess; cut it if it only annoys.
+**Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 15% of the first one's damage, about what a layer adds to the difficulty by itself, so a weapon you never touch slowly
+falls behind and a plain new one can beat your fancy old one. The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
+
+**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a box on a plinth with a plate on either side. You use a plate with the weapon in your hand, and a small card over it says what
+you would get and for how much. There is no menu.
+
+| | Update | Gamble |
+|---|---|---|
+| What you get | The same weapon at this layer's version, for certain | A random weapon of the same tier, or one tier higher, at this layer's version |
+| Price on layer 1's scale | 20 Tokens for each version it goes up | 15 Tokens, and 10 more for each use on that layer |
+| Takes | Any weapon, books and starting ones too | Guns, melee weapons and wands. No books, and no starting weapon |
+
+- Prices rise by half on each further layer, like all others, and are per player.
+- The gamble is a show for everyone near: the lid bursts open, weapons flicker past slower and slower, and light in the tier's colour gives it away just before it lands. About 4 seconds. The update
+  is four blows of a hammer.
+- Someone who gambles a melee weapon or a wand and gets a gun gets bullets with it.
+- The box and the plates are stand-ins from `art/blocks/loot_blocks.py` until there are models.
+- The numbers, what each plate takes and the show are **Claude's call**, awaiting playtest. An older idea, a dud on the hijacked layer (a Rubber Duck, Tokens refunded), is not built.
+
+Code: `combat/loot` (`WeaponVersions`, `WeaponShrine`). Odds and details: [m1b/arsenal.md](m1b/arsenal.md) §12.
 
 ### 2.2b The trade-in machine
 
@@ -601,7 +612,7 @@ A swing pushes the way you look, an explosion away from its middle and a little 
 
 - **Where items come from** (**Decided**, james, 2026-12-27): **chests you pay for in the main area**, with Tokens. They give weapons (gun, melee or
   thrown), spell items, passives, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
-  better. Branches hold none of it, only supply spots with ammo and healing. Shop, Reroll Shrine (§2.2a) and Guardian come on top.
+  better. Branches hold none of it, only supply spots with ammo and healing. Shop, weapon shrine (§2.2a) and Guardian come on top.
 - Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: [LOOT.md](LOOT.md). The Pacer rolls all of
   it (AI_DIRECTOR §2).
 - **Synergies.** Specific named pairs get a bonus and a "Synergy!" pop on pickup:

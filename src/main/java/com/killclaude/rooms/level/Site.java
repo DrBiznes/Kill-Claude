@@ -373,7 +373,7 @@ public final class Site {
     public final List<BlockPos> monument = new ArrayList<>();
     public @Nullable Dial dial;
     public @Nullable BlockPos bigChest;
-    /** The Reroll Shrine, a block that does its own work; named here so it can be checked and pointed at. */
+    /** The box of the weapon shrine, a block that does its own work; named here so it can be checked and pointed at. */
     public @Nullable BlockPos shrine;
     /** Where a floating label can hang, by id: {@code gate_<slot>} names the wing behind a gate. */
     public final Map<String, Vec3> labels = new LinkedHashMap<>();

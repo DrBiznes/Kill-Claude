@@ -43,6 +43,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | The Subagents: the ranch's pets, what each does, skins, how they are found and kept | [SUBAGENTS.md](SUBAGENTS.md) |
 | How the two hubs are built and tested | [HUB.md](HUB.md) |
 | HUD and menus | [HUD_AND_UI.md](HUD_AND_UI.md) |
+| The camera: tilt, shakes, the view over the shoulder, films | [CAMERA.md](CAMERA.md) |
 | Sound and music | [SOUND.md](SOUND.md) |
 | Inviting friends | [LOBBY.md](LOBBY.md) |
 | Modules, pipelines, saving, risks | [TECH_ARCHITECTURE.md](TECH_ARCHITECTURE.md) |
@@ -58,7 +59,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 Plans mentioned in them may be old.
 
 **Research** on outside mods is in `research/`: [Iron's mods](research/IRONS_MODS.md), [Sable](research/SABLE.md), [Diorama](research/DIORAMA.md),
-[CTM maps](research/CTM_MAPS.md), [Nucleation](research/NUCLEATION.md) (not adopted).
+[Perspective API](research/PERSPECTIVE_API.md), [CTM maps](research/CTM_MAPS.md), [Nucleation](research/NUCLEATION.md) (not adopted).
 
 **[archive/](archive/README.md) is history.** Never build from it.
 

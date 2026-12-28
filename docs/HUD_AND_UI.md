@@ -124,7 +124,7 @@ you carry their item or a branch lends them. Each slot has three looks:
 | Slam | Airborne, 2+ blocks above the floor | Item-bar style height bar while airborne (teal once high enough, full at 12 blocks: the shockwave stops growing there) |
 | Leap | On the ground, sprinting, off cooldown | Vanilla item-cooldown veil while on cooldown |
 
-The strip also teaches the input combos. We have no keybinds, so a slot lighting up the moment a combo
+The strip also teaches the input combos. No move has a keybind, so a slot lighting up the moment a combo
 becomes possible is how players find the moves. The Iron's Arms ammo counter sits in the bottom-right
 corner; check at narrow GUI widths that it doesn't collide with a full strip.
 

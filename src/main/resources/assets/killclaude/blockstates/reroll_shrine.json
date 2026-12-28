@@ -1,5 +1,10 @@
 {
   "variants": {
-    "": { "model": "killclaude:block/reroll_shrine" }
+    "open=false": {
+      "model": "killclaude:block/weapon_box"
+    },
+    "open=true": {
+      "model": "killclaude:block/weapon_box_open"
+    }
   }
 }
