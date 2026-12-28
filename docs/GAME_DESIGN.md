@@ -56,7 +56,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 3. **Moving is the fun part.** Jumps, swings and drops with momentum. Leave room for them.
 4. **A fight and the place it is in belong together.** Load Test got "much better" when two Cursors joined its moving platform.
 5. **Detail where people look,** plain where they work: full on the map and in the buildings on it, simple in the hidden branches (ROOM_KIT §3c).
-6. **A few finished things over many half ones:** six guns, not thirty.
+6. **A few finished things over many half ones:** a gun, a boss or a room is done before the next one starts.
 7. **You can always tell what to do next.** james got stuck twice: how to take the wool, and how to start the last fight.
 8. **Funny and kind.** Claude is proud of his worlds. The jokes are short and on him.
 

@@ -95,7 +95,7 @@ public final class TradeIn {
             KitFx.sound(player, SoundEvents.UI_BUTTON_CLICK.value(), 0.4f, 1.4f);
             return false;
         }
-        if (!swap(player, offer.give, shown)) return refuse(player, Component.translatable("killclaude.pack.full"));
+        if (!swap(player, offer.give, shown)) return refuse(player, PackRules.full(new ItemStack(ItemModule.item(shown))));
         Vec3 over = Vec3.atBottomCenterOf(machine.getBlockPos().above()).add(0, 0.3, 0);
         KitFx.particles(player.serverLevel(), KitFx.TEAL, over, 14, 0.25, 0.05);
         KitFx.sound(player.serverLevel(), over, SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1, 0.9f);

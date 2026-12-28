@@ -69,7 +69,7 @@ The id is the passive's, the gun build's, or otherwise the item's. The hint, the
 
 On the new land, plot `storage` ([HUB.md](HUB.md) §2). `HubStorage` builds it; `meta/unlock/client/Collection` draws what hangs in it on each player's own screen.
 
-- **Weapons** on the left, **Common and Uncommon items** ahead, **Rare and Legendary items** on the right, common first. The walls have room for 27, 39 and 27. A game test fails when a wall is full.
+- **Weapons** on the left, **Common and Uncommon items** ahead, **Rare and Legendary items** on the right, common first. Once a wall has more things than barrels they hang closer and smaller (`HubStorage.Wall.cell`), so there is room for 85, 125 and 85. A game test fails when a wall is full.
 - **An unlocked item** shows itself with an edge in its tier's colour. Look at it to read its name, tier and what it does.
 - **A locked one** is a gray shape. Look at it for the hint and how far you are.
 - Over the door stands how many you have.

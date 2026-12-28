@@ -1,6 +1,7 @@
 package com.killclaude.playground.stations;
 
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.items.Tier;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
@@ -11,7 +12,7 @@ import java.util.Locale;
 import java.util.Set;
 import net.minecraft.world.level.block.Blocks;
 
-/** Every gun that drops, one button each. Fills itself from {@link WeaponLoot}: a new one that can drop is here without a line of code. */
+/** The Common and Uncommon guns, one button each; {@link RareGunsStation} has the rest. Fills itself from {@link WeaponLoot}: a new one that can drop is here without a line of code. */
 @PlaygroundStation
 public final class GunsStation extends BasicStation {
     public GunsStation() {
@@ -20,9 +21,11 @@ public final class GunsStation extends BasicStation {
 
     @Override
     public List<StationButton> buttons() {
-        return WeaponLoot.all().stream().filter(e -> KINDS.contains(e.kind())).map(e -> StationButton.action(e.id(), e.stack().get().getHoverName().getString(),
-                e.tier().name().toLowerCase(Locale.ROOT), player -> Hands.give(player, e.stack().get()))).toList();
+        return guns(Set.of(Tier.COMMON, Tier.UNCOMMON));
     }
 
-    private static final Set<WeaponLoot.Kind> KINDS = Set.of(WeaponLoot.Kind.GUN);
+    static List<StationButton> guns(Set<Tier> tiers) {
+        return WeaponLoot.all().stream().filter(e -> e.kind() == WeaponLoot.Kind.GUN && tiers.contains(e.tier())).map(e -> StationButton.action(e.id(), e.stack().get().getHoverName().getString(),
+                e.tier().name().toLowerCase(Locale.ROOT), player -> Hands.give(player, e.stack().get()))).toList();
+    }
 }
