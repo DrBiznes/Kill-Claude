@@ -3,7 +3,9 @@ package com.killclaude.combat.melee;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /** What RMB does. One object for everybody: what belongs to one use is in its {@link Use}. */
 interface Special {
@@ -17,10 +19,19 @@ interface Special {
         final Set<Integer> hit = new HashSet<>();
         /** Where the player was a tick ago. */
         Vec3 before = Vec3.ZERO;
+        /** Whom it holds on to. */
+        @Nullable LivingEntity caught;
+        /** Whether it did what it is for. */
+        boolean done;
     }
 
     /** In ticks, from its end. */
     int recharge();
+
+    /** The same after this use of it: one that came to nothing is back sooner. */
+    default int recharge(Use use) {
+        return recharge();
+    }
 
     /** Every tick from the press on. @return whether it goes on */
     boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held);

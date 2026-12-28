@@ -168,16 +168,17 @@ public class MeleeItem extends ActionItem {
     }
 
     private void finish(ServerPlayer player, State s) {
+        int recharge = special.recharge(s.use);
         s.use = null;
         special.end(player);
-        rechargeCooldown(player, special.recharge());
+        rechargeCooldown(player, recharge);
         s.readyAt = Math.max(s.readyAt, now(player) + 4);
     }
 
     // --- helpers --------------------------------------------------------------------------------
 
     /** Tells the player's own client what the hands do and where it carries them, and everybody what the body does. */
-    static void show(ServerPlayer player, Move move, double speed, Vec3 push, int glide) {
+    public static void show(ServerPlayer player, Move move, double speed, Vec3 push, int glide) {
         if (move.motion() != null) Motions.play(player, move.motion(), move.ticks(speed));
         // A test's player has nobody at the other end.
         if (player.connection != null && player.connection.hasChannel(MeleePayload.TYPE)) PacketDistributor.sendToPlayer(player, new MeleePayload(move, (float) speed, push, glide));

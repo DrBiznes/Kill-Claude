@@ -21,7 +21,7 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 | **Ground** | Pale sand in low steps, a mound under the chest, rock shelves round the wall |
 | **Blocks** | Prismarine and stone in wide beds, dark oak, sand. Accent: gold on chests, copper on machines. Plant: coral in groups of one colour, tall kelp. Light: the shaft of sun, and warm lanterns |
 | **"Water"** | The sea, §3. Three thin falls come down from the hole's rim |
-| **Sky** | Only through the hole: bright noon. The cavern has a green haze that never hides the far wall. **Built** (`client/SeaLight`), and it lights the floor too: nothing here needs a lamp to be seen. `levelViews` shows daylight, `roomShots` the real thing |
+| **Sky** | Only through the hole: bright noon. The cavern has a green haze that never hides the far wall. **Built** (`client/sky/CacheScene`), and it lights the floor too: nothing here needs a lamp to be seen. `levelViews` shows daylight, `roomShots` the real thing |
 | **Biome** | `warm_ocean` (ROOM_KIT §2f) |
 | **Motif** | Labels. Claude has put a tag on everything he hid: *"spoon. nice one"* |
 
@@ -323,7 +323,7 @@ A station for listening to the sea. **It is dark in here on purpose:** the one p
 
 Freed, it takes the shutter off itself, and the whole branch lights up behind you. The wool hangs on its rod.
 
-**In the code:** `SonarWave` is a room's sound: bells, what listens, and the light. `SonarBridge`, `SonarTune` and `SonarCopy` are rooms 2, 3 and 5. `client/SonarDark` takes the light away where no lamp reaches. The two fights are dim, not dark: warnings, enemies and players must always be visible.
+**In the code:** `SonarWave` is a room's sound: bells, what listens, and the light. `SonarBridge`, `SonarTune` and `SonarCopy` are rooms 2, 3 and 5. `client/sky/SonarDark` takes the light away where no lamp reaches. The two fights are dim, not dark: warnings, enemies and players must always be visible.
 
 ### 7e. Later, not in the first order
 

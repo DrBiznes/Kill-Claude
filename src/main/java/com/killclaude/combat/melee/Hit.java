@@ -53,6 +53,7 @@ public final class Hit {
     Hit step(double step) { this.step = step; return this; }
     Hit hitStop(int ticks) { this.hitStop = ticks; return this; }
     Hit hold(int ticks, double damage, Move landing) { this.hold = ticks; this.held = damage; this.landing = landing; return this; }
+    Hit landing(Move landing) { this.landing = landing; return this; }
 
     /** @param waited how long it was held back */
     double damage(int waited) {

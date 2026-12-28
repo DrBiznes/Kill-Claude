@@ -1,6 +1,7 @@
 package com.killclaude.combat.spell.client;
 
 import com.killclaude.combat.spell.SpellBoltEntity;
+import com.killclaude.combat.spell.SpellTuning;
 import com.killclaude.combat.spell.client.FxCanvas.Cell;
 import com.killclaude.combat.spell.client.FxCanvas.Layer;
 import com.killclaude.combat.spell.client.FxCanvas.Palette;
@@ -21,6 +22,8 @@ final class BoltFx {
             case SPARK -> School.SHOCK;
             case EMBER -> School.FIRE;
             case FROST -> School.FROST;
+            case ROCK -> School.EARTH;
+            case NIGHT, MOON -> School.NIGHT;
             case ECHO, FORK -> School.VOID;
         });
     }
@@ -29,7 +32,8 @@ final class BoltFx {
     private static Vec3 at(SpellBoltEntity bolt, float partial) {
         Vec3 at = new Vec3(Mth.lerp(partial, bolt.xo, bolt.getX()), Mth.lerp(partial, bolt.yo, bolt.getY()), Mth.lerp(partial, bolt.zo, bolt.getZ()));
         float age = bolt.tickCount + partial;
-        if (age >= FROM_HAND) return at;
+        // These don't come out of the hand.
+        if (age >= FROM_HAND || bolt.kind() == SpellBoltEntity.Kind.ROCK || bolt.kind() == SpellBoltEntity.Kind.NIGHT || bolt.kind() == SpellBoltEntity.Kind.MOON) return at;
         Vec3 hand = SpellFx.hand(bolt.casterId(), partial);
         return hand == null ? at : hand.lerp(at, age / FROM_HAND);
     }
@@ -49,6 +53,15 @@ final class BoltFx {
                 FxSparks.add(Layer.ALPHA, Cell.SMOKE, at, back, 0.18, 14, 0x6A3E30, 0x2B2628).grow(2).alpha(0.4f);
             }
             case FROST -> FxSparks.add(Layer.ALPHA, Cell.SMOKE, at, back.scale(0.5), 0.12, 9, 0xF2FBFF, 0xA8D8F5).grow(1.8).alpha(0.45f);
+            case ROCK -> FxSparks.add(Layer.ALPHA, Cell.SMOKE, at, back.scale(0.5), 0.16, 10, 0xCFC4AE, 0x82786A).grow(2).alpha(0.4f);
+            case NIGHT -> FxSparks.add(Layer.ALPHA, Cell.SMOKE, at, back.scale(0.4), 0.14, 10, c.edge(), 0x2A303C).grow(1.8).alpha(0.7f);
+            case MOON -> {
+                for (int i = 0; i < 4; i++) {
+                    Vec3 out = FxSparks.any();
+                    FxSparks.add(Layer.ALPHA, Cell.SMOKE, at.add(out.scale(SpellTuning.MOON_SIZE)), out.scale(0.04), 0.5, 20 + i, c.edge(), 0x2A303C).grow(1.8).alpha(0.5f);
+                    FxSparks.add(Layer.ADD, Cell.STAR, at.add(FxSparks.any().scale(SpellTuning.MOON_REACH)), new Vec3(0, -0.02, 0), 0.08, 18, c.core(), c.body());
+                }
+            }
             case ECHO, FORK -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.03), 0.2, 10, c.core(), c.body());
         }
     }
@@ -82,6 +95,34 @@ final class BoltFx {
                 g.crystal(Cell.ICE, at.subtract(dir.scale(0.45 * k)), at.add(dir.scale(0.35 * k)), 0.09 * k, 0x4E9BE6, 0xF4FCFF);
                 g.strip(Layer.ALPHA, Cell.BEAM, at, at.subtract(dir.scale(tail + 0.2 * k)), 0.13 * k, 0.02 * k, c.body(), 0.8f, c.edge(), 0);
                 g.sprite(Layer.ADD, Cell.GLOW, at, 0.4 * k, 0, c.edge(), 0.8f);
+            }
+            case ROCK -> {
+                // A tumbling stone of three crossed crystals.
+                double size = 0.42 * k;
+                for (int i = 0; i < 3; i++) {
+                    Vec3 axis = new Vec3(Math.cos(age * 0.4 + i * 2.1), Math.sin(age * 0.3 + i), Math.sin(age * 0.4 + i * 2.1)).normalize().scale(size);
+                    g.crystal(Cell.ROCK, at.subtract(axis), at.add(axis), size * 0.7, 0x6E655A, 0xD2C8B6);
+                }
+                if (dir.lengthSqr() > 0) g.strip(Layer.ALPHA, Cell.BEAM, at, at.subtract(dir.scale(tail)), 0.3 * k, 0.05 * k, c.body(), 0.6f, c.body(), 0);
+            }
+            case NIGHT -> {
+                boolean waits = dir.lengthSqr() == 0;
+                Vec3 way = waits ? new Vec3(0, 1, 0) : dir;
+                double reach = waits ? 0.5 * Math.min(1, age / 3) : 0.75;
+                g.sprite(Layer.ADD, Cell.GLOW, at, 0.55 * k, 0, c.body(), 0.55f);
+                g.crystal(Cell.WHITE, at.subtract(way.scale(reach * k)), at.add(way.scale(reach * 0.7 * k)), 0.12 * k, c.edge(), 0x39414F);
+                g.strip(Layer.ADD, Cell.WHITE, at.subtract(way.scale(reach * k)), at.add(way.scale(reach * 0.7 * k)), 0.03 * k, 0.03 * k, c.body(), 1, c.core(), 1);
+                if (!waits) g.strip(Layer.ALPHA, Cell.BEAM, at, at.subtract(dir.scale(tail * 1.3)), 0.24 * k, 0.03 * k, c.edge(), 0.9f, c.edge(), 0);
+            }
+            case MOON -> {
+                double r = SpellTuning.MOON_SIZE * Math.min(1, age / 8);
+                g.sprite(Layer.ALPHA, Cell.GLOW, at, r * 2.6, 0, c.edge(), 0.6f);
+                g.sprite(Layer.ADD, Cell.GLOW, at, r * 2, 0, c.body(), 0.5f);
+                g.ball(at, r, c.edge());
+                // A rim of light, thicker on one side, like a moon that has almost gone.
+                g.sprite(Layer.ADD, Cell.WAVE, at, r * 1.4, 0, c.core(), 1);
+                g.sprite(Layer.ADD, Cell.WAVE, at.add(g.left.scale(r * 0.08)).add(g.up.scale(r * 0.08)), r * 1.36, 0, c.body(), 1);
+                g.sprite(Layer.ADD, Cell.WAVE, at, SpellTuning.MOON_REACH * (0.6 + 0.4 * (age / 16 % 1)), 0, c.body(), 0.5f * (1 - age / 16 % 1));
             }
             case ECHO, FORK -> {
                 g.light(at, 0.75, c, 1);

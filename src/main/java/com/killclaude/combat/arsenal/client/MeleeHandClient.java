@@ -6,6 +6,7 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.melee.MeleePayload;
 import com.killclaude.combat.reply.ReplyModule;
+import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
@@ -68,7 +69,29 @@ public final class MeleeHandClient {
         SLAB_BACK(11, 18, 1, key(4.6f, -0.95f, 0.15f, 0.1f, 60, -30, -75), key(6.2f, -0.4f, 0.03f, -0.2f, 5, -66, -90), key(8, 0.15f, 0, 0, -70, -85, -90)),
         /** Over the head, until it comes down. */
         RAISE(70, 76, 1, key(5, -0.3f, 0.5f, 0.15f, 8, 18, 0)),
-        SMASH(9, 17, 1, key(1.2f, -0.35f, 0.3f, -0.3f, 6, -50, 0), key(2.4f, -0.35f, -0.3f, -0.4f, 6, -100, 0));
+        SMASH(9, 17, 1, key(1.2f, -0.35f, 0.3f, -0.3f, 6, -50, 0), key(2.4f, -0.35f, -0.3f, -0.4f, 6, -100, 0)),
+        /** The halberd, there and back. */
+        POLE(6, 13, 1.2f, DOWN.keys),
+        POLE_BACK(6, 13, 1.2f, BACK.keys),
+        /** The hook goes out as a thrust does, and is drawn in. */
+        HOOK(9, 14, 1, key(1, 0.05f, 0, 0.4f, 6, -76, 0), key(2.6f, -0.24f, 0.04f, -0.45f, 10, -88, 0), key(7, -0.05f, 0.05f, 0.35f, 6, -70, 0)),
+        /** The hammer from behind and below, up and over. It lands at 7. */
+        BAN(12, 20, 1, key(5, 0.25f, -0.35f, 0.25f, -60, -120, 180), key(7, -0.25f, -0.05f, -0.3f, 0, -85, 180), key(9, -0.45f, 0.45f, -0.05f, 20, -15, 180)),
+        /** The katana: narrower than the Blade, and over sooner. */
+        KATANA(5, 10, 0.9f, DOWN.keys),
+        KATANA_BACK(5, 10, 0.9f, BACK.keys),
+        KATANA_DOWN(6.5f, 13, 1, key(1.2f, -0.2f, 0.45f, 0.1f, 5, 10, 0), key(2.6f, -0.3f, 0.05f, -0.3f, 8, -70, 0), key(3.8f, -0.32f, -0.3f, -0.2f, 8, -110, 0)),
+        /** Low across the body, the hilt in view: one waits for its glint. */
+        SHEATHE(90, 96, 1, key(5, -0.3f, 0.06f, -0.2f, 65, -104, 90)),
+        /** A flick, and the hand is empty for a moment. */
+        PICK(3.6f, 6, 1, key(0.6f, 0.05f, 0.2f, 0.25f, -10, 5, 0), key(1.8f, -0.25f, 0.05f, -0.45f, 5, -75, 0), key(2.2f, -0.1f, -0.9f, 0, 0, -60, 0)),
+        /** The open hand held out, and they come. */
+        PICK_BACK(8, 12, 1, key(1, -0.2f, 0.15f, -0.35f, 15, -20, 0), key(5, -0.2f, 0.15f, -0.35f, 15, -10, 0), key(7, 0, 0, 0.2f, 0, -25, 0)),
+        /** Beside the head, the point at whoever it is for. */
+        AIM(194, 200, 1, key(5, 0.02f, 0.42f, 0.25f, 5, -84, 0)),
+        JAVELIN(5, 11, 1, key(1.4f, -0.25f, 0.2f, -0.9f, 6, -90, 0), key(2.2f, -0.2f, -1.4f, -0.4f, 6, -80, 0)),
+        VAULT(12, 18, 1, key(4, 0.02f, 0.45f, 0.3f, 5, -88, 0), key(6.4f, -0.25f, 0.1f, -0.9f, 6, -100, 0), key(7.4f, -0.2f, -1.4f, -0.4f, 6, -80, 0)),
+        QUICKDRAW(9, 16, 1, key(1.5f, -0.1f, 0.05f, -0.2f, -20, -75, -90), key(2.8f, 0.3f, 0.12f, 0, -80, -80, -90));
 
         private final float hold, end;
         private final Key[] keys;
@@ -164,6 +187,24 @@ public final class MeleeHandClient {
                 start(MAIN, Swing.SMASH, speed);
                 ImpactFx.kick(1.5f, 2);
             }
+            case POLE_RIGHT -> start(MAIN, Swing.POLE, speed);
+            case POLE_LEFT -> start(MAIN, Swing.POLE_BACK, speed);
+            case POLE_ROUND -> start(MAIN, Swing.ROUND, speed);
+            case HOOK -> start(MAIN, Swing.HOOK, speed);
+            case BAN -> start(MAIN, Swing.BAN, speed);
+            case DRAW_RIGHT -> start(MAIN, Swing.KATANA, speed);
+            case DRAW_LEFT -> start(MAIN, Swing.KATANA_BACK, speed);
+            case DRAW_DOWN -> start(MAIN, Swing.KATANA_DOWN, speed);
+            case SHEATHE -> start(MAIN, Swing.SHEATHE, speed);
+            case QUICKDRAW -> {
+                start(MAIN, Swing.QUICKDRAW, speed);
+                ImpactFx.kick(1.2f, 2);
+            }
+            case PICK -> start(MAIN, Swing.PICK, speed);
+            case PICK_BACK -> start(MAIN, Swing.PICK_BACK, speed);
+            case AIM -> start(MAIN, Swing.AIM, speed);
+            case JAVELIN -> start(MAIN, Swing.JAVELIN, speed);
+            case VAULT -> start(MAIN, Swing.VAULT, speed);
             case LANDED -> ImpactFx.kick(3.5f, 4);
         }
         if (payload.glide() > 0) {
@@ -198,12 +239,18 @@ public final class MeleeHandClient {
         else if (held.is(KitRegistry.BLADE.get())) start(Swing.DOWN);
         else if (held.is(MeleeModule.POINTER.get())) start(Swing.THRUST);
         else if (held.is(MeleeModule.TAB_AND_SHIFT.get())) start(Swing.CUT);
-        else if (held.is(MeleeModule.LEGACY_CODE.get())) start(Swing.SLAB);
+        else if (held.is(MeleeModule.LEGACY_CODE.get()) || held.is(MeleeModule.BAN_HAMMER.get())) start(Swing.SLAB);
+        else if (held.is(MeleeModule.GIT_PULL.get())) start(Swing.POLE);
+        else if (held.is(MeleeModule.ZERO_LATENCY.get())) start(Swing.KATANA);
+        else if (held.is(ThrownModule.CHERRY_PICKS.get())) start(Swing.PICK);
+        else if (held.is(ThrownModule.THROW_EXCEPTION.get())) start(Swing.THRUST);
     }
 
     static void register(RegisterClientExtensionsEvent event) {
         List<Item> weapons = new ArrayList<>(List.of(KitRegistry.BLADE.get(), ReplyModule.REPLY_ALL.get()));
         MeleeModule.ALL.forEach(item -> weapons.add(item.get()));
+        weapons.add(ThrownModule.CHERRY_PICKS.get());
+        weapons.add(ThrownModule.THROW_EXCEPTION.get());
         event.registerItem(new IClientItemExtensions() {
             @Override
             public boolean applyForgeHandTransform(PoseStack pose, LocalPlayer player, HumanoidArm arm, ItemStack stack,

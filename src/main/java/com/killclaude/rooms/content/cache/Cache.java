@@ -609,7 +609,7 @@ public final class Cache {
         }
     }
 
-    /** Copper lamps along the paths, and floor lights in the grotto. The cavern's own green light is client/SeaLight. */
+    /** Copper lamps along the paths, and floor lights in the grotto. The cavern's own green light is client/sky/CacheScene. */
     private static void lighting(Sculpt s, Land land) {
         Plot grotto = plot("reroll_shrine");
         for (int x = grotto.x() - grotto.radius(); x <= grotto.x() + grotto.radius(); x++) {

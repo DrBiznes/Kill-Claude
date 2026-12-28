@@ -1,6 +1,7 @@
 package com.killclaude.rooms.level;
 
 import com.killclaude.combat.Luck;
+import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
@@ -18,6 +19,9 @@ import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.ChestModule;
 import com.killclaude.rooms.chest.ChestPartBlock;
 import com.killclaude.rooms.chest.Chests;
+import com.killclaude.rooms.shrine.ShrineKind;
+import com.killclaude.rooms.shrine.ShrineModule;
+import com.killclaude.rooms.shrine.ShrinePart;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
@@ -57,6 +61,10 @@ import org.jetbrains.annotations.Nullable;
  * the shop and Token stashes. What is in the chests is kept by {@link Chests}. Server thread only.
  */
 public final class SiteLoot implements SavePart {
+    /** Over the roof of the gong and the flag of the mountain, in blocks. */
+    private static final double SHRINE_SIGN = 3.35;
+    /** Ticks into their animations at which the gong is hit and the summit breaks through (art/scripts/shrine_models.py). */
+    private static final int GONG = 11, SUMMIT = 18;
     /** A held button clicks again every four ticks. It should buy one meal and not five. */
     private static final int HOLD_TICKS = 7;
 
@@ -176,8 +184,9 @@ public final class SiteLoot implements SavePart {
         for (Site.Shrine shrine : live.site.shrines) {
             boolean combat = shrine.kind() == Site.ShrineKind.COMBAT;
             place(shrine.pos(), combat ? RoomBlocks.COMBAT_SHRINE.get() : RoomBlocks.MOUNTAIN_SHRINE.get(), shrine.facing());
+            ShrineModule.PART.get().around(combat ? ShrineKind.COMBAT : ShrineKind.MOUNTAIN, shrine.facing(), shrine.pos(), at -> live.level.getBlockState(live.site.world(at)).isAir(), live::set);
             shrines.put(shrine.pos(), shrine);
-            sign(shrine.pos(), Component.translatable(combat ? "killclaude.loot.combat" : "killclaude.loot.mountain"), combat ? 0xFF6A5C : 0x7FC8FF);
+            sign(shrine.pos(), Component.translatable(combat ? "killclaude.loot.combat" : "killclaude.loot.mountain"), combat ? 0xFF6A5C : 0x7FC8FF, SHRINE_SIGN);
             if (live.facts().has(SHRINE, shrine.id())) use(shrine.pos());
         }
         for (Site.Supply supply : live.site.supplies) {
@@ -306,7 +315,11 @@ public final class SiteLoot implements SavePart {
     }
 
     private void sign(BlockPos pos, Component text, int color) {
-        live.label(signId(pos), text, color, Vec3.atBottomCenterOf(pos).add(0, 1.35, 0));
+        sign(pos, text, color, 1.35);
+    }
+
+    private void sign(BlockPos pos, Component text, int color, double up) {
+        live.label(signId(pos), text, color, Vec3.atBottomCenterOf(pos).add(0, up, 0));
     }
 
     private static String signId(BlockPos pos) {
@@ -318,7 +331,7 @@ public final class SiteLoot implements SavePart {
         BlockPos world = live.site.world(local);
         BlockState clicked = live.level.getBlockState(world);
         Chests.Spot chest = chests.at(clicked.is(ChestModule.PART) ? ChestPartBlock.chest(clicked, world) : world);
-        Site.Shrine shrine = shrines.get(local);
+        Site.Shrine shrine = shrines.get(clicked.is(ShrineModule.PART) ? ShrinePart.middle(clicked, local) : local);
         Site.Supply supply = stashes.get(local);
         Offer offer = offers.get(local);
         if (chest == null && shrine == null && supply == null && offer == null) return false;
@@ -429,6 +442,12 @@ public final class SiteLoot implements SavePart {
             live.facts().mark(SHRINE, shrine.id());
             use(shrine.pos());
             live.sound(shrine.pos(), SoundEvents.BELL_RESONATE, 1.5f, 0.6f);
+            // The new summit breaks through the old one.
+            DelayedHits.repeat(SUMMIT, 1, i -> {
+                live.sound(shrine.pos(), SoundEvents.DRAGON_FIREBALL_EXPLODE, 0.8f, 0.6f);
+                live.sound(shrine.pos(), SoundEvents.DEEPSLATE_BREAK, 2f, 0.5f);
+                return false;
+            });
             return;
         }
         if (live.fighting()) {
@@ -436,6 +455,12 @@ public final class SiteLoot implements SavePart {
             return;
         }
         live.sound(shrine.pos(), SoundEvents.RAID_HORN.value(), 8f, 1.2f);
+        // When the mallet meets the gong.
+        DelayedHits.repeat(GONG, 1, i -> {
+            live.sound(shrine.pos(), SoundEvents.BELL_BLOCK, 3f, 0.5f);
+            live.sound(shrine.pos(), SoundEvents.BELL_RESONATE, 1.5f, 0.5f);
+            return false;
+        });
         Site.Fight fight = new Site.Fight("shrine_" + shrine.id(), new AABB(shrine.pos()), List.of(), List.of(), shrine.spawns(), Economy.COMBAT_BUDGET, Economy.COMBAT_WAVES,
                 false, null, site -> {
                     // Only now: whoever leaves the run before it is won can pray again.
