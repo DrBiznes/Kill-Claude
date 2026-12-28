@@ -24,7 +24,7 @@ public final class PlaygroundSelfTestClient {
     private PlaygroundSelfTestClient() {}
 
     private static final int EVERY_TICKS = 20;
-    private static final int MAX_SHOTS = 240;
+    private static final int MAX_SHOTS = 900;
 
     private static int ticks;
     private static int shots;
@@ -101,6 +101,7 @@ public final class PlaygroundSelfTestClient {
             mc.options.keyPlayerList.setDown(PlaygroundSelfTest.holdList);
             inventory(mc);
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
+            mc.options.keyShift.setDown(PlaygroundSelfTest.holdSneak);
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
             BladeRobot.tick(mc, PlaygroundSelfTest.bladeKeys);
             walk(mc, PlaygroundSelfTest.walk);

@@ -109,6 +109,8 @@ public final class PlaygroundSelfTest {
             Map.entry("machines", EndingScript::machines),
             // All seven chests, opened, emptied and refused with the real use key, close-up shots.
             Map.entry("chests", ChestScript::chests),
+            // What an item in a chest says for itself, above the hotbar and, sneaking, on its card.
+            Map.entry("item_lines", ChestScript::lines),
             // The lift plot, up and down once each, and that there is only ever one lift.
             Map.entry("chairlift", PhysicsScripts::chairlift),
             // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.
@@ -197,6 +199,10 @@ public final class PlaygroundSelfTest {
             Map.entry("next_worlds", NextWorldsScript::visit),
             // The end of the game: a Guardian driven through walls, and the big arm run up.
             Map.entry("ending", EndingScript::ending),
+            // The last fight from its first card to the ground of the mended town, and home. Parts of it: last_mecha, last_tower.
+            Map.entry("last_fight", b -> LastFightRobot.play(b, "table")),
+            Map.entry("last_mecha", b -> LastFightRobot.play(b, "mecha")),
+            Map.entry("last_tower", b -> LastFightRobot.play(b, "tower")),
             // The Long Way Home, every stretch from its own button, with real keys.
             Map.entry("road", RoadScript::road),
             // The Play a run console, the class button and the way out.

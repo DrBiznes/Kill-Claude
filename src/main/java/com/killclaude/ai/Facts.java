@@ -46,8 +46,10 @@ public final class Facts {
     }
 
     private static @Nullable String card(String id) {
-        String key = "item.killclaude." + id + ".desc";
-        return Language.getInstance().has(key) ? Component.translatable(key).getString() : null;
+        String key = "item.killclaude." + id;
+        if (!Language.getInstance().has(key + ".desc")) return null;
+        String brief = Component.translatable(key + ".desc").getString();
+        return Language.getInstance().has(key + ".more") ? brief + " " + Component.translatable(key + ".more").getString() : brief;
     }
 
     /** What a passive or a weapon is called, or null for anything that isn't worth talking about, such as bullets. */

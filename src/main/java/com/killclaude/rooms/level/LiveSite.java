@@ -350,13 +350,34 @@ public final class LiveSite {
 
     /** A floating, untouchable picture of an item, until {@link #hide}. */
     public void show(String id, net.minecraft.world.item.ItemStack stack, Vec3 local) {
+        show(id, stack, local, 1);
+    }
+
+    /** The same, so many blocks big. */
+    public void show(String id, net.minecraft.world.item.ItemStack stack, Vec3 local, float size) {
         CompoundTag tag = new CompoundTag();
+        if (size != 1) {
+            CompoundTag shape = new CompoundTag();
+            shape.put("translation", floats(0, 0, 0));
+            shape.put("scale", floats(size, size, size));
+            shape.put("left_rotation", floats(0, 0, 0, 1));
+            shape.put("right_rotation", floats(0, 0, 0, 1));
+            tag.put("transformation", shape);
+            tag.putFloat("view_range", 3f);
+        }
         tag.putString("id", "minecraft:item_display");
         tag.put("item", stack.save(level.registryAccess()));
         tag.putString("billboard", "vertical");
         // The way it looks in a slot: a gun shows its side and not its end.
         tag.putString("item_display", "gui");
         spawnDisplay(tag, "kc_show_" + id, local);
+    }
+
+    /** A list for a display's {@code transformation}. */
+    public static net.minecraft.nbt.ListTag floats(float... values) {
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (float value : values) list.add(net.minecraft.nbt.FloatTag.valueOf(value));
+        return list;
     }
 
     /** Takes away what {@link #label} and {@link #show} put up under this id. */
