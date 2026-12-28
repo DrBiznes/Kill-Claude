@@ -1,5 +1,6 @@
 package com.killclaude.client.dev;
 
+import com.killclaude.camera.client.CameraClient;
 import com.killclaude.dev.PlaygroundSelfTest;
 import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
@@ -32,12 +33,17 @@ public final class PlaygroundSelfTestClient {
     private static Boolean pauseOnLostFocus;
 
     private static String walking = "";
+    /** What the script last asked for. In between, F5 may be tried. */
+    private static CameraType wanted;
 
     private static void walk(Minecraft mc, String keys) {
         if (keys.isEmpty() && walking.isEmpty()) return;
         // Pressed once and let go, as a click is.
         if (keys.contains("k") && !walking.contains("k")) net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
         if (keys.contains("1") && !walking.contains("1")) net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
+        if (keys.contains("v") && !walking.contains("v")) net.minecraft.client.KeyMapping.click(CameraClient.VIEW.getKey());
+        if (keys.contains("5") && !walking.contains("5")) net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
+        if (keys.contains("J") && !walking.contains("J")) net.minecraft.client.KeyMapping.click(mc.options.keyJump.getKey());
         walking = keys;
         mc.options.keyUp.setDown(keys.contains("w"));
         mc.options.keyLeft.setDown(keys.contains("a"));
@@ -109,7 +115,8 @@ public final class PlaygroundSelfTestClient {
                     : PlaygroundSelfTest.backCamera ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON;
             // A driven machine sets the camera itself.
             boolean driving = com.killclaude.ending.drive.GuardianRideEntity.isDriving(mc.player);
-            if (!driving && mc.options.getCameraType() != camera) mc.options.setCameraType(camera);
+            if (!driving && camera != wanted) CameraClient.vanilla(wanted = camera);
+            PlaygroundSelfTest.viewNow = CameraClient.shoulder() ? "shoulder" : CameraClient.filming() ? "film" : mc.options.getCameraType().name().toLowerCase(Locale.ROOT);
             if (shots >= MAX_SHOTS || ++ticks % (PlaygroundSelfTest.closeUp ? 4 : EVERY_TICKS) != 0) return;
             String name = String.format(Locale.ROOT, "kc_selftest_%03d.png", shots++);
             Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> {});

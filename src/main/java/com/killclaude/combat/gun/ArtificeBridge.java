@@ -58,7 +58,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>The modifier screen (G) is closed by {@link GunLock} (packet mixin, plus a menu-open backstop here).</li>
  *   <li>Gun builds are baked into the gun's own modifier container ({@link #bakeModifiers}).</li>
  * </ul>
- * Server side only, except {@link #isGun}.
+ * Server side only, except {@link #isGun} and {@link #isScoping}.
  */
 public final class ArtificeBridge {
     private ArtificeBridge() {}
@@ -88,6 +88,11 @@ public final class ArtificeBridge {
 
     public static boolean isGun(ItemStack stack) {
         return stack.getItem() instanceof GunItem;
+    }
+
+    /** Whether they look through the scope of a gun. On both sides. */
+    public static boolean isScoping(LivingEntity entity) {
+        return GunItem.isScoping(entity);
     }
 
     // --- Damage ---------------------------------------------------------------------------------------

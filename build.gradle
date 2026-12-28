@@ -286,6 +286,8 @@ dependencies {
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
     // Diorama: the minimap (docs/HUD_AND_UI.md §3). Client only, and it does nothing on a dedicated server.
     implementation "maven.modrinth:diorama-map:${diorama_version}+neoforge-${minecraft_version}"
+    // Perspective API: what our camera is built on (docs/CAMERA.md). Client only.
+    implementation "maven.modrinth:perspective-api:${perspective_api_version}+neoforge-1.21"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
     compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
@@ -306,6 +308,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             sable_version_range    : sable_version_range,
             e4mc_version_range     : e4mc_version_range,
             diorama_version_range  : diorama_version_range,
+            perspective_api_version_range : perspective_api_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

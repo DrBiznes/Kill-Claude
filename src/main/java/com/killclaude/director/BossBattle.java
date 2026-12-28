@@ -1,6 +1,7 @@
 package com.killclaude.director;
 
 import com.killclaude.KcIds;
+import com.killclaude.camera.Films;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.BossEntity;
@@ -143,9 +144,11 @@ public final class BossBattle implements Encounter {
             live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + ".enter"));
             hintAt = ticks + entity.firstHintAfter();
         }
+        boolean first = boss == null;
         wired = entity;
         spec.onEnter().accept(live, entity);
         live.level.addFreshEntity(entity);
+        if (first) Films.bossEnters(entity, live.playersHere());
         boss = entity.getUUID();
         lastSeen = at;
     }

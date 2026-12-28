@@ -144,6 +144,8 @@ public final class PlaygroundSelfTest {
             Map.entry("host_chat", HubHostScript::chat),
             // The board OLD TOWN: each button leads to its own place in the hub.
             Map.entry("old_town_board", OldTownScript::oldTown),
+            // Our camera: V and F5, the view over the shoulder in the open, moving and at a wall, the shakes, every film and skipping one, a boss coming in.
+            Map.entry("camera", CameraScript::camera),
             // The hub's workbench: every dial a step and back, by hand.
             Map.entry("bench", BenchScript::bench),
             // The Hookshot range, with the marks, the model and a full crossing.
@@ -392,6 +394,8 @@ public final class PlaygroundSelfTest {
     public static volatile boolean holdUse;
     /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump and u for a right click. */
     public static volatile String walk = "";
+    /** What the client looks through: "shoulder", "film" or Minecraft's camera type. */
+    public static volatile String viewNow = "";
     /** The walk-backwards key. */
     public static volatile boolean holdBack;
     /** The run self-test walks and jumps with these. */

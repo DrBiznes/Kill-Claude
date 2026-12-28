@@ -315,6 +315,11 @@ public abstract class BossEntity extends KcEnemyEntity {
         return 40;
     }
 
+    /** How long it takes to get up when it comes in. */
+    public final int entranceTicks() {
+        return spawnDuration();
+    }
+
     @Override
     protected @Nullable RawAnimation stateAnimation(EnemyState state) {
         return switch (state) {
