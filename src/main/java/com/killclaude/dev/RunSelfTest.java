@@ -423,7 +423,8 @@ public final class RunSelfTest {
             if (did.count(deed.id()) != deeds.count(deed.id()) + 1) out.add(deed.id() + " went from " + deeds.count(deed.id()) + " to " + did.count(deed.id()));
         }
         if (run.beaten().size() != worlds.size()) out.add("beaten: " + run.beaten());
-        if (!com.killclaude.world.Home.claudeSaved(server)) out.add("Claude is not saved");
+        // The playground is no save of the game, so it can't keep that. The hub's robot wins in a real one.
+        if (com.killclaude.world.Home.isHome(server) && !com.killclaude.world.Home.claudeSaved(server)) out.add("Claude is not saved");
         if (RunManager.left(server) != null) out.add("a finished run can be gone on with");
         return out;
     }

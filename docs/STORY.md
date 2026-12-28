@@ -160,7 +160,7 @@ still playing in.
 
 ### The pool
 
-Eight worlds. Layer 1 is designed below; the others are starting points. **Layer 2 has three to draw from** (**Decided**, james, 2026-12-27): The Sandbox, **Cold Storage** and **The Cache**. The Workshop is the plan for the world after them, the others stay free for later layers.
+Eight worlds. Layer 1 is designed below; the others are starting points. **Layer 2 is The Sandbox, and layer 3 is Cold Storage or The Cache,** drawn by the seed (**Decided**, james, 2026-12-28). The Workshop is the plan for the world after them, the others stay free for later layers.
 
 | World | The request | Terrain and sky | Main blocks | Its "water" | Toy |
 |---|---|---|---|---|---|

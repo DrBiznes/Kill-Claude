@@ -66,7 +66,7 @@ THE WORK
 9. Step 1 of the brief's "Order of work" is done: The Rink's first two rooms, branch gemini/rink-rooms (PR 107).
    If that isn't in your starting branch yet, merge it into yours. Use its IceSliding; don't write a second one.
 10. Do step 2, the land. A good split: the ground (lake, shore, glacier) / the look and its props /
-   the playground board. You put the land together. Then stop and wait for me.
+   the playground board. You put the land together. Then go on in the brief's order (NEW_WORLD §0).
 One part, one draft pull request, with pictures and the results of the checks.
 
 Work on branches called gemini/cold_storage-<part>. Don't merge pull requests.
@@ -102,7 +102,7 @@ THE WORK
 9. Do step 1 of the brief's "Order of work". Two pull requests: the tide, and Finders Keepers' first two rooms.
    A good split: the tide with its timing test / the two rooms / the playground board.
 10. Then do step 2, the land, as a third pull request, so that I can look at all of it at once.
-   Then stop and wait for me.
+   Then go on in the brief's order (NEW_WORLD §0).
 One part, one draft pull request, with pictures and the results of the checks.
 
 Work on branches called gemini/cache-<part>. Don't merge pull requests.
