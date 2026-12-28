@@ -42,6 +42,25 @@ public final class SoundGameTests {
         }
     }
 
+    /** Every line of Grok's is recorded, and its words are there to read. If this fails, run {@code art/voice/grok.py}. */
+    @GameTest(template = "empty")
+    public static void grokIsRecorded(GameTestHelper helper) {
+        JsonObject sounds = asset("sounds.json"), texts = asset("lang/en_us.json");
+        var lines = com.killclaude.ending.GrokVoice.lines();
+        lines.forEach((key, ticks) -> {
+            helper.assertTrue(texts.has("killclaude.ending." + key), key + " has no text");
+            helper.assertTrue(sounds.has("voice.grok." + key) && ticks > 10 && ticks < 170, key + " is not recorded, or takes " + ticks + " ticks");
+            helper.assertTrue(SoundGameTests.class.getResource("/assets/killclaude/sounds/voice/grok/" + key.replace('.', '_') + ".ogg") != null, key + " has no sound");
+        });
+        for (String key : texts.keySet()) {
+            String name = key.replaceFirst("^killclaude\\.ending\\.", "");
+            if (!name.equals(key) && name.matches("road\\.\\d+|(mecha|tower)\\.(chat|round|flee)\\.\\d+")) helper.assertTrue(lines.containsKey(name), name + " is not recorded");
+            // His name only falls once the mask has cracked.
+            if (name.startsWith("road.")) helper.assertTrue(!texts.get(key).getAsString().toLowerCase(java.util.Locale.ROOT).contains("grok"), name + " says who he is");
+        }
+        helper.succeed();
+    }
+
     /** Every sound of ours is in sounds.json, and has its words. */
     @GameTest(template = "empty")
     public static void soundsAreComplete(GameTestHelper helper) {

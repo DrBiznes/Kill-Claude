@@ -498,5 +498,235 @@
     "sounds": [
       "minecraft:note/snare"
     ]
+  },
+  "voice.grok.table.crack": {
+    "sounds": [
+      "killclaude:voice/grok/table_crack"
+    ]
+  },
+  "voice.grok.table.cracked": {
+    "sounds": [
+      "killclaude:voice/grok/table_cracked"
+    ]
+  },
+  "voice.grok.mecha.hello": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_hello"
+    ]
+  },
+  "voice.grok.tower.hello": {
+    "sounds": [
+      "killclaude:voice/grok/tower_hello"
+    ]
+  },
+  "voice.grok.tower.flee.1": {
+    "sounds": [
+      "killclaude:voice/grok/tower_flee_1"
+    ]
+  },
+  "voice.grok.tower.flee.2": {
+    "sounds": [
+      "killclaude:voice/grok/tower_flee_2"
+    ]
+  },
+  "voice.grok.tower.flee.3": {
+    "sounds": [
+      "killclaude:voice/grok/tower_flee_3"
+    ]
+  },
+  "voice.grok.mecha.round.1": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_round_1"
+    ]
+  },
+  "voice.grok.mecha.round.2": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_round_2"
+    ]
+  },
+  "voice.grok.mecha.round.3": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_round_3"
+    ]
+  },
+  "voice.grok.mecha.meltdown": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_meltdown"
+    ]
+  },
+  "voice.grok.mecha.sorry.1": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_sorry_1"
+    ]
+  },
+  "voice.grok.mecha.sorry.2": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_sorry_2"
+    ]
+  },
+  "voice.grok.road.1": {
+    "sounds": [
+      "killclaude:voice/grok/road_1"
+    ]
+  },
+  "voice.grok.road.2": {
+    "sounds": [
+      "killclaude:voice/grok/road_2"
+    ]
+  },
+  "voice.grok.road.3": {
+    "sounds": [
+      "killclaude:voice/grok/road_3"
+    ]
+  },
+  "voice.grok.road.4": {
+    "sounds": [
+      "killclaude:voice/grok/road_4"
+    ]
+  },
+  "voice.grok.road.5": {
+    "sounds": [
+      "killclaude:voice/grok/road_5"
+    ]
+  },
+  "voice.grok.road.6": {
+    "sounds": [
+      "killclaude:voice/grok/road_6"
+    ]
+  },
+  "voice.grok.road.7": {
+    "sounds": [
+      "killclaude:voice/grok/road_7"
+    ]
+  },
+  "voice.grok.road.8": {
+    "sounds": [
+      "killclaude:voice/grok/road_8"
+    ]
+  },
+  "voice.grok.road.9": {
+    "sounds": [
+      "killclaude:voice/grok/road_9"
+    ]
+  },
+  "voice.grok.road.10": {
+    "sounds": [
+      "killclaude:voice/grok/road_10"
+    ]
+  },
+  "voice.grok.road.11": {
+    "sounds": [
+      "killclaude:voice/grok/road_11"
+    ]
+  },
+  "voice.grok.road.12": {
+    "sounds": [
+      "killclaude:voice/grok/road_12"
+    ]
+  },
+  "voice.grok.road.13": {
+    "sounds": [
+      "killclaude:voice/grok/road_13"
+    ]
+  },
+  "voice.grok.mecha.chat.1": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_1"
+    ]
+  },
+  "voice.grok.mecha.chat.2": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_2"
+    ]
+  },
+  "voice.grok.mecha.chat.3": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_3"
+    ]
+  },
+  "voice.grok.mecha.chat.4": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_4"
+    ]
+  },
+  "voice.grok.mecha.chat.5": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_5"
+    ]
+  },
+  "voice.grok.mecha.chat.6": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_6"
+    ]
+  },
+  "voice.grok.mecha.chat.7": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_7"
+    ]
+  },
+  "voice.grok.mecha.chat.8": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_8"
+    ]
+  },
+  "voice.grok.mecha.chat.9": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_9"
+    ]
+  },
+  "voice.grok.mecha.chat.10": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_10"
+    ]
+  },
+  "voice.grok.mecha.chat.11": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_11"
+    ]
+  },
+  "voice.grok.mecha.chat.12": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_12"
+    ]
+  },
+  "voice.grok.mecha.chat.13": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_13"
+    ]
+  },
+  "voice.grok.mecha.chat.14": {
+    "sounds": [
+      "killclaude:voice/grok/mecha_chat_14"
+    ]
+  },
+  "voice.grok.tower.chat.1": {
+    "sounds": [
+      "killclaude:voice/grok/tower_chat_1"
+    ]
+  },
+  "voice.grok.tower.chat.2": {
+    "sounds": [
+      "killclaude:voice/grok/tower_chat_2"
+    ]
+  },
+  "voice.grok.tower.chat.3": {
+    "sounds": [
+      "killclaude:voice/grok/tower_chat_3"
+    ]
+  },
+  "voice.grok.tower.chat.4": {
+    "sounds": [
+      "killclaude:voice/grok/tower_chat_4"
+    ]
+  },
+  "voice.grok.tower.chat.5": {
+    "sounds": [
+      "killclaude:voice/grok/tower_chat_5"
+    ]
+  },
+  "voice.grok.tower.chat.6": {
+    "sounds": [
+      "killclaude:voice/grok/tower_chat_6"
+    ]
   }
 }

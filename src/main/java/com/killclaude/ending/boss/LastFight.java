@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.director.Economy;
 import com.killclaude.director.Encounter;
 import com.killclaude.ending.EndingModule;
+import com.killclaude.ending.GrokVoice;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.world.hub.ClaudeEntity;
@@ -35,6 +36,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class LastFight implements Encounter {
     public static final String ID = "last";
+    /** So long he and Claude have been quiet before he starts to chat, in ticks. */
+    private static final int BORED = 200, AFTER_CLAUDE = 90;
     private static final float[] SHARE = {0.3f, 0.45f, 0.24f, 0.01f};
 
     /** The one that is going on, for the chat and for robots. */
@@ -49,6 +52,10 @@ public final class LastFight implements Encounter {
     private final Set<UUID> minions = new HashSet<>();
     private final List<Act> acts;
     private int act, killed;
+    private final GrokVoice voice;
+    /** While he pretends to be Claude he can only beep like him, and it isn't quite right: how many ticks of that are left. */
+    private int beeps;
+    private long claudeSpoke;
     /** The real one, once he is out. */
     @Nullable ClaudeEntity claude;
     @Nullable ActorEntity core;
@@ -57,6 +64,7 @@ public final class LastFight implements Encounter {
     LastFight(LiveSite live, int party, ActorEntity he) {
         now = this;
         this.live = live;
+        this.voice = new GrokVoice(live);
         this.party = Math.max(1, party);
         this.health = Economy.bossHealth(live.run.difficulty()) * (1 + 0.6 * (this.party - 1));
         this.random = new Random(live.run.seed() ^ ID.hashCode());
@@ -120,6 +128,7 @@ public final class LastFight implements Encounter {
 
     /** The real Claude says it. */
     void say(String key) {
+        this.claudeSpoke = this.live.level.getGameTime();
         this.live.run.say(Component.translatable("killclaude.ending." + key));
     }
 
@@ -128,6 +137,26 @@ public final class LastFight implements Encounter {
         Component line = Component.translatable(named ? "killclaude.ending.grok.says" : "killclaude.ending.claude.says", Component.translatable("killclaude.ending." + key))
                 .withStyle(named ? ChatFormatting.RED : ChatFormatting.WHITE);
         this.live.run.party().forEach(p -> p.sendSystemMessage(line));
+        if (GrokVoice.ticks(key) > 0) this.voice.say(key, mouth(), 6);
+        else this.beeps = line.getString().length();
+    }
+
+    private Vec3 mouth() {
+        return this.core != null && !this.core.isRemoved() ? this.core.position() : world(LastTown.HIS_PLACE.add(0, 12, 0));
+    }
+
+    /** He is cut off. */
+    void hush() {
+        this.voice.stop();
+        this.beeps = 0;
+    }
+
+    /** What he says by himself in between. */
+    private void chatter() {
+        if (this.beeps > 0 && this.beeps-- % 2 == 0) sound(mouth(), SoundEvents.NOTE_BLOCK_BIT.value(), 2, this.random.nextInt(7) == 0 ? 0.95f : 0.5f + this.random.nextFloat() * 0.12f);
+        String kind = this.acts.get(this.act).chatter();
+        if (kind == null || this.voice.talking() || this.voice.quiet() < BORED || this.live.level.getGameTime() - this.claudeSpoke < AFTER_CLAUDE) return;
+        grok(this.voice.next(kind), true);
     }
 
     void title(String key, boolean sub) {
@@ -196,9 +225,11 @@ public final class LastFight implements Encounter {
         this.feather.tick(this.live.level.getServer());
         List<ServerPlayer> standing = List.copyOf(fighters);
         if (standing.isEmpty()) return false;
+        chatter();
         if (!this.acts.get(this.act).tick(standing)) return false;
         if (this.act == this.acts.size() - 1) return true;
         this.act++;
+        if (this.acts.get(this.act) instanceof AskAct) hush();
         return false;
     }
 
@@ -263,6 +294,7 @@ public final class LastFight implements Encounter {
     @Override
     public void end() {
         if (now == this) now = null;
+        hush();
         this.acts.forEach(Act::end);
         this.feather.end(this.live.level.getServer());
         this.stage.forEach(Entity::discard);
