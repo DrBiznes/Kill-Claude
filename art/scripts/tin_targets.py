@@ -115,7 +115,7 @@ def can_moves():
     M=Plain(); P=lambda r=Z,s=ON,l=30:{'can':(r,None,s),'lid':((l,0,0),)}
     M.add('idle',2,'loop',[(0,P()),(2,P())])
     M.add('hit',.3,'hold',[(0,P()),(.05,P((14,0,0),(1.3,.72,.8),70),Q),(.15,P((-6,0,4),(.9,1.1,1.04),110),S),(.3,P(Z,(1.04,.9,.94),95),S)])
-    M.add('up',.25,'once',[(0,P(Z,(.2,)*3)),(.15,P(Z,(.92,1.15,.92)),OUT),(.25,P(),S)])
+    M.add('up',.25,'once',[(0,P(Z,(.2,)*3,95)),(.15,P(Z,(.92,1.15,.92)),OUT),(.25,P(),S)])
     return M.out
 def bottle():
     def label(im): W,H=im.size; im.paste(PAL['c'],(0,2,W,5)); [im.putpixel((x,3),PAL['r']) for x in range(0,W,2)]

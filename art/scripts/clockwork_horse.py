@@ -76,7 +76,7 @@ def cmoves(bones):
     add('boost',.4,'loop',[(round(.05*i,2),up(rock(i/8,1),key(-90*i),fl(1.1+.25*(-1)**i),R(1.5*(-1)**i,.5,-1.5))) for i in range(9)],lamps=(('lamp',0),))
     # Made to fire on a bend: it glows, and the horse goes where the rocket wants.
     add('overheat',.5,'loop',[(round(.05*i,2),up(rock(i/10,.3),B(6*cs(i/10),2,10*sn(i/10)),key(-72*i),fl(.5+.4*(-1)**i),R(6*sn(i/5),.6+.6*(-1)**i,-1,(1.06+.05*(-1)**i,)*3),neck(6,-10,18*sn(i/10)),ears(30,-30))) for i in range(11)],lamps=(('lamp_hot',0),))
-    add('jump',.9,'hold',[(0,up(rock(0),key(0),fl(0))),(.15,up(B(14),*[leg(n,50 if 'f' in n else -24,60 if 'f' in n else 0) for n in LEGS],neck(-10),ears(),tail(10),key(-90),fl(0),R()),Q),(.5,up(B(0,2),*[leg(n,52 if 'f' in n else -34,50) for n in LEGS],neck(-20),ears(),tail(40),key(-200),fl(0),R()),S),(.75,up(B(-12,1),*[leg(n,34 if 'f' in n else 10,0 if 'f' in n else 60) for n in LEGS],neck(4),ears(),tail(44),key(-300),fl(0),R(8,1)),S),(.9,up(B(-6),*[leg(n,20 if 'f' in n else 24,0 if 'f' in n else 40) for n in LEGS],neck(4),ears(),tail(30),key(-360),fl(0),R()),IN)])
+    add('jump',.9,'hold',[(0,up(rock(0),key(0),fl(0))),(.15,up(B(14),*[leg(n,50 if 'f' in n else -24,60 if 'f' in n else 0) for n in LEGS],neck(-10),ears(),tail(10),key(-90),fl(0),R()),Q),(.5,up(B(0,2),*[leg(n,52 if 'f' in n else -34,50) for n in LEGS],neck(-20),ears(),tail(40),key(-200),fl(0),R()),S),(.75,up(B(-12,1),*[leg(n,34 if 'f' in n else 10,0 if 'f' in n else 60) for n in LEGS],neck(4),ears(),tail(44),key(-300),fl(0),R(3,2.5)),S),(.9,up(B(-6),*[leg(n,20 if 'f' in n else 24,0 if 'f' in n else 40) for n in LEGS],neck(4),ears(),tail(30),key(-360),fl(0),R()),IN)])
     # After the third heat. The straps go, it hops off to the left, and the horse finds out that it is light.
     off=lambda t,p,r,sc=ON:{'rocket':(r,p,sc)}
     c=up(calm(0)); c.pop('rocket')
@@ -84,6 +84,6 @@ def cmoves(bones):
     gone=off(0,Z,Z,OFF)
     def prance(t): return up(B(5*cs(t),2+2*cs(2*t)),*[leg(n,(26 if 'f' in n else 14)*cs(t-(0 if 'left' in n else .5))+10,60*max(0,-sn(t-(0 if 'left' in n else .5)))) for n in LEGS],neck(8+4*cs(2*t),-4,10*sn(t)),ears(6),tail(20,24*sn(t)),key(-360*t),fl(0),gone)
     add('happy',1,'loop',[(round(.05*i,2),prance(i/20)) for i in range(21)],(('eyes_shut',0),))
-    return plant(bones,M.out,leave=('jump',),skip=('rocket','flame','lamp','lamp_hot','lamp_off'))
+    return plant(bones,M.out,skip=('rocket','flame','lamp','lamp_hot','lamp_off'))
 if __name__=='__main__':
     b=clockwork(); deliver_big('clockwork_horse',b,cmoves(b),[2.5,2.8,1],(128,128),(h('FFFDF2'),MAT['fire'][0],MAT['fire'][1],MAT['fire'][3]))

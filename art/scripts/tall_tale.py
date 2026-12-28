@@ -57,7 +57,7 @@ def wolf():
     for n,z,x in(('far',-4,0),('near',3,.6)):
         out+=[Bone(f'arm_{n}','body',(0,39,z),flat([(INK,limb(z,42,24,5,3.4)),(INK,fringe((z+4,38),(z+3,26),2,2.5,-1)),*([(LIGHT,[(z,39,1.4)])] if n=='near' else [])],x)),
               Bone(f'fore_{n}',f'arm_{n}',(0,25,z),flat([(INK,limb(z,27,11,3.4,2.4)),(LIGHT,[(z,25,1.1)])],x+.06)),Bone(f'paw_{n}',f'fore_{n}',(0,12,z),flat(paw(z,12),x+.12)),
-              Bone(f'rod_{n}',f'paw_{n}',(0,9,z),flat([(INK,[(z-.8,9),(z+.8,9),(z+.8,-90),(z-.8,-90)])],x))]
+              Bone(f'rod_{n}',f'paw_{n}',(0,9,z),flat([(INK,[(z-.8,9),(z+.8,9),(z+.8,-90),(z-.8,-90)])],x+.03))]
     # What it does with its paws in the end: the hare, the bird and the dog, as one does them on a bedroom wall.
     H=lambda n,s: out.append(Bone(n,'root',(0,30,-26),flat(s,.8)))
     H('hand_hare',[(INK,[(-26,24,8)]),(INK,[(-33,27,5.4)]),(INK,[(-28,30),(-31,50),(-27,51),(-23,31)]),(INK,[(-24,30),(-20,49),(-16,48),(-18,28)]),(INK,limb(-22,18,-2,6,5)),(LIGHT,[(-33,28,1.4)])])

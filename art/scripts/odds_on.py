@@ -33,7 +33,7 @@ def watch(im):   # the time it takes everybody else
     im.putpixel((2,3),MAT['silk'][0])
 def rider():
     S4={k:quarters for k in SIDES}
-    out=[Bone('root',None,Z),Bone('hips','root',(0,1,0),[Cube((-3.5,0,-2),(7,3,4),'tin')]),
+    out=[Bone('root',None,Z),Bone('hips','root',(0,1,0),[Cube((-3,0,-2),(6,3,4),'tin')]),
      Bone('torso','hips',(0,2,0),[Cube((-3.5,3,-2),(7,8,4),'silk',S4),Cube((-2.5,5,-3),(5,5,1),'brass',{'north':watch}),Cube((-.5,10,-3),(1,1,1),'brass'),Cube((-2,11,-1.5),(4,1,3),'tin')]),
      Bone('head','torso',(0,12,0),[Cube((-4,12,-4),(8,7,8),'skin'),Cube((-4.5,14,-1),(9,2,2),'brass')]),
      Bone('cap','head',(0,18.5,0),[Cube((-4.5,18,-4.5),(9,3,9),'silk',{**{k:cap for k in SIDES},'up':cap}),Cube((-3,18,-8),(6,1,4),'silk'),Cube((-1,21,-1),(2,1,2),'brass')]),
@@ -44,7 +44,7 @@ def rider():
               Bone(f'leg_{n}','root',(3*s,1.5,0),[Cube((3*s-1.5,-5,-1.5),(3,7,3),'tin')]),Bone(f'shin_{n}',f'leg_{n}',(3*s,-4.5,0),[Cube((3*s-1.5,-10,-1.5),(3,6,3),'boot'),Cube((3*s-1.5,-10,-3.5),(3,2,2),'boot')])]
     out+=[Bone('pistol','fore_right',(5,.5,0),[Cube((4.5,-4.5,-1),(1,5,2),'brass'),Cube((4.4,-1,.5),(1,2,2),'leather')]),
           Bone('bang','pistol',(5,-5,0),[Cube((4,-7,-1),(2,2,2),'fire'),Cube((2,-6.5,-.5),(6,1,1),'white'),Cube((4.5,-9,-.5),(1,6,1),'white'),Cube((4.5,-6.5,-3),(1,1,6),'white')]),
-          Bone('bale','torso',(0,6,-6),[Cube((-3,4,-9),(6,4,5),'trim',{'north':lambda im:im.paste(MAT['leather'][0],(1,0,2,4)),'up':lambda im:im.paste(MAT['leather'][0],(1,0,2,5))})])]
+          Bone('bale','torso',(0,6,-6),[Cube((-4,4,-9),(8,4,5),'trim',{'north':lambda im:im.paste(MAT['leather'][0],(1,0,2,4)),'up':lambda im:im.paste(MAT['leather'][0],(1,0,2,5))})])]
     return whole(out)
 
 def rmoves():
@@ -53,7 +53,7 @@ def rmoves():
     def H(x=0,y=0,z=0): return {'head':((x,y,z),)}
     def seat(y=0,x=0,z=0): return {'hips':((x,0,0),(0,y,z))}
     def legs(k=0): # k: how far he stands up in the stirrups
-        return {n:v for s,m in((-1,'left'),(1,'right')) for n,v in((f'leg_{m}',((52-20*k,0,(24-4*k)*s),(0,k*2,0))),(f'shin_{m}',((-58+14*k,0,-18*s),)))}
+        return {n:v for s,m in((-1,'left'),(1,'right')) for n,v in((f'leg_{m}',((52-20*k,0,(40-4*k)*s),(0,k*2,0))),(f'shin_{m}',((-58+14*k,0,-32*s),)))}
     def fore(l,r=None): return {'fore_left':((l,0,0),),'fore_right':((l if r is None else r,0,0),)}
     rein=lambda k=0:up(arms(34+k,-4),fore(34))
     hide=up({'bang':(None,None,OFF)},{'bale':(None,None,OFF)}); cap_=lambda y=0,z=0:{'cap':((0,0,z),(0,y,0))}
@@ -70,9 +70,9 @@ def rmoves():
     A('boost',.4,'loop',[(round(.05*i,2),fly(i)) for i in range(9)],[('face_shout',0)])
     # A bale out of nowhere, over his head, and behind him.
     bale=lambda p,r=Z:{'bale':(r,p,ON)}
-    A('telegraph_bale',1,'hold',[(0,crouch(0)),(.2,up(crouch(0),T(-46),arms(20,0),fore(10),bale((0,-6,4))),S),(.55,up(seat(2),legs(.8),T(6),H(4),arms(168,-8),fore(10),cap_(),{'bang':(None,None,OFF)},bale((0,18.5,5),(60,0,0))),OUT),(.75,up(seat(2),legs(.8),T(8),H(6,-40),arms(170,-8),fore(10),cap_(),{'bang':(None,None,OFF)},bale((0,19,5.5),(64,0,0)))),(1,up(seat(2),legs(.8),T(10),H(8,-70),arms(174,-8),fore(14),cap_(),{'bang':(None,None,OFF)},bale((0,19.5,6.5),(70,0,0))),S)],[('face',0),('face_sly',.4)])
+    A('telegraph_bale',1,'hold',[(0,crouch(0)),(.2,up(crouch(0),T(-46),arms(20,0),fore(10),bale((0,-5,-5))),S),(.35,up(seat(1.4),legs(.6),T(-14),H(10),arms(95,6),fore(10),cap_(),{'bang':(None,None,OFF)},bale((0,7,-9),(30,0,0))),Q),(.55,up(seat(2),legs(.8),T(6),H(4),arms(168,7),fore(10),cap_(),{'bang':(None,None,OFF)},bale((0,18,4),(60,0,0))),OUT),(.75,up(seat(2),legs(.8),T(8),H(6,-40),arms(170,7),fore(10),cap_(),{'bang':(None,None,OFF)},bale((0,18.5,4.5),(64,0,0)))),(1,up(seat(2),legs(.8),T(10),H(8,-70),arms(174,7),fore(14),cap_(),{'bang':(None,None,OFF)},bale((0,19,5.5),(70,0,0))),S)],[('face',0),('face_sly',.4)])
     M.out['telegraph_bale'][2]['bale']['scale']=[(0,OFF),(.15,OFF),(.2,ON,Q),(1,ON)]
-    A('attack_bale',.4,'once',[(0,up(seat(2),legs(.8),T(10),H(8,-70),arms(174,-8),fore(14),cap_(),{'bang':(None,None,OFF)},bale((0,19.5,6.5),(70,0,0)))),(.1,up(seat(2),legs(.9),T(24),H(10,-70),arms(205,6),fore(0),cap_(1),{'bang':(None,None,OFF)},{'bale':((120,0,0),(0,19,18),OFF)}),IN),(.4,crouch(0),S)],[('face_shout',0),('face',.3)])
+    A('attack_bale',.4,'once',[(0,up(seat(2),legs(.8),T(10),H(8,-70),arms(174,7),fore(14),cap_(),{'bang':(None,None,OFF)},bale((0,19,5.5),(70,0,0)))),(.1,up(seat(2),legs(.9),T(24),H(10,-70),arms(205,6),fore(0),cap_(1),{'bang':(None,None,OFF)},{'bale':((120,0,0),(0,19,18),OFF)}),IN),(.4,crouch(0),S)],[('face_shout',0),('face',.3)])
     def reel(t): return up(seat(1,0,0),legs(.3),T(-10+14*cs(2*t),0,24*sn(t)),H(8,0,-20*sn(t)),up(arm('left',70+40*sn(t),30),arm('right',70-40*sn(t),30)),fore(30),cap_(1.5+1.5*cs(2*t),14*sn(t)),hide)
     A('overheat',.5,'loop',[(round(.05*i,2),reel(i/10)) for i in range(11)],[('face_wide',0)])
     # The start of a heat: up goes the pistol, and at 0.8 s it goes off.

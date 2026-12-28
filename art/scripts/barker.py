@@ -46,7 +46,7 @@ def barker():
     for n,(x,z) in zip(WHEELS,((-8,-8.5),(8,-8.5),(-8,6.5),(8,6.5))): b.append(Bone(n,'cart',(x,4,z+1),ztube(8,z,2,'brass',{k:(lambda im:(im.paste(S2,(im.size[0]//2-1,0,im.size[0]//2+1,im.size[1])),im.paste(S2,(0,im.size[1]//2-1,im.size[0],im.size[1]//2+1)))) for k in('north','south')},x=x,y=4)))
     b+=[Bone('post','cart',(0,14,0),[Cube((-2.5,14,-2.5),(5,6,5),'steelbox',{k:(lambda im:[im.paste(MAT['steelbox'][2],(0,y,im.size[0],y+1)) for y in range(1,im.size[1],2)]) for k in SIDES})]),
         Bone('body','root',(0,20,0),[Cube((-9,19,-5),(18,17,10),'blazer',str_),Cube((-10,16,-6),(20,5,12),'blazer',str_),Cube((-4,19,-5.6),(8,17,1),'glove',{'north':lambda im:[im.putpixel((4,y),S1) for y in(6,10,14)]}),
-             Cube((-6,19,-5.8),(2,17,1),'teal'),Cube((4,19,-5.8),(2,17,1),'teal'),Cube((-5,33,-7),(4,3,2),'tinred'),Cube((1,33,-7),(4,3,2),'tinred'),Cube((-1,33.5,-7.2),(2,2,2),'tinred'),Cube((-6,36,-5),(12,1,10),'glove')]),
+             Cube((-6,19,-5.8),(2,17,1),'teal'),Cube((4,19,-5.8),(2,17,1),'teal'),Cube((-5,33,-7),(4,3,2),'tinred'),Cube((1,33,-7),(4,3,2),'tinred'),Cube((-1,33.5,-7.2),(2,2,2),'tinred'),Cube((-6,36,-5),(12,1,10),'glove'),Cube((-7,19,5),(14,16,3),'grey')]),
         Bone('head','body',(0,37,0),[Cube((-8,37,-7),(16,13,14),'skin'),Cube((X(1,8,1),42,-2),(1,4,4),'skin'),Cube((X(-1,8,1),42,-2),(1,4,4),'skin'),Cube((-1,42,-8),(2,2,1),'tinred')]),
         *faces('head',(0,43,-7),(-7,38.5,-7.06),ROWS),
         Bone('hat','head',(0,49.5,0),[Cube((-11,49,-10),(22,2,20),'straw'),Cube((-7,51,-7),(14,6,14),'straw',{k:(lambda im:im.paste(MAT['teal'][0],(0,2,im.size[0],5))) for k in SIDES})]),
@@ -58,8 +58,8 @@ def barker():
         b.append(disc(f'{n}_hand',f'hand_{n}',(x,2,2.4),-1))
     # The copied mistake: a third arm, only to hold the megaphone.
     b+=[Bone('megaphone','body',(-9,37,0),[Cube((-14,36,-1.5),(7,3,3),'teal'),Cube((-17,36,-1.5),(3,8,3),'teal'),Cube((-18,43,-4),(5,3,6),'glove'),*[c for i,(w,z,d,m) in enumerate(((4,-3,4,'brass'),(7,-8,5,'tinred'),(9,-12,4,'tinred'),(12,-14,2,'brass'))) for c in ztube(w,z,d,m,{'north':fill('2A2420')} if i==3 else None,x=-15.5,y=47)]]),disc('megaphone','megaphone',(-15.5,52,-12)),
-        Bone('cabinet','body',(0,36,5),[Cube((-9.5,17,5),(19,25,9),'steelbox',{**{k:panel for k in SIDES},'south':wins}),Cube((-10.5,41,4),(21,2,11),'grey'),Cube((-10,15,5),(20,2,10),'grey'),Cube((-7,34,-5.9),(1,1,12),'grey'),Cube((6,34,-5.9),(1,1,12),'grey'),Cube((-2,43,8),(4,3,4),'dark',{k:(lambda im:im.paste(COLD,(1,0,3,2))) for k in SIDES})]),
-        Bone('door_left','cabinet',(-9.5,30,14),[Cube((-9.5,17,14),(10,24,1),'steelbox',{'south':grille})]),Bone('door_right','cabinet',(9.5,30,14),[Cube((.5,17,14),(9,24,1),'steelbox',{'south':grille})])]
+        Bone('cabinet','body',(0,36,8),[Cube((-9.5,17,8),(19,25,9),'steelbox',{**{k:panel for k in SIDES},'south':wins}),Cube((-10.5,41,7),(21,2,11),'grey'),Cube((-10,15,8),(20,2,10),'grey'),Cube((-7,34,-5.9),(1,1,14),'grey'),Cube((6,34,-5.9),(1,1,14),'grey'),Cube((-2,43,11),(4,3,4),'dark',{k:(lambda im:im.paste(COLD,(1,0,3,2))) for k in SIDES})]),
+        Bone('door_left','cabinet',(-9.5,30,17),[Cube((-9.5,17,17),(10,24,1),'steelbox',{'south':grille})]),Bone('door_right','cabinet',(9.5,30,17),[Cube((.5,17,17),(9,24,1),'steelbox',{'south':grille})])]
     return whole(b)
 
 PARTS_=('hat','megaphone','left_hand','right_hand')
@@ -80,7 +80,7 @@ def bmoves(bones):
     def aim(p,k=1,j=0,kick=0):
         base=up(rest,B_(-4*k),arms(14,12),fore(50))
         if p=='hat': q=up(base,B_(8*k,0,0),H(14*k-20*kick,0,0),hat(-2+j-6*kick,1.5*k,70*k+50*kick),arms(26*k,50),fore(50))
-        elif p=='megaphone': q=up(base,B_(-6*k+12*kick,0,0),H(4*k,-10*k,0),{'megaphone':((3*j,-8*k,0),(11*k,-3*k,-3*k-3*kick),(1+.02*j+.14*kick,)*3)},arms(30,40),fore(60))
+        elif p=='megaphone': q=up(base,B_(-6*k+12*kick,0,0),H(4*k,-10*k,0),{'megaphone':((3*j,-8*k,0),(11*k,-6*k,-8*k-3*kick),(1+.02*j+.14*kick,)*3)},arms(30,40),fore(60))
         else:
             s=p.split('_')[0]; o='left' if s=='right' else 'right'; sg=1 if s=='right' else -1
             q=up(base,B_(-2+10*kick,14*sg*k,0),H(0,-12*sg*k,0),arm(s,88*k+j+22*kick,8),arm(o,20,24),{f'fore_{s}':((4+10*kick,0,0),),f'fore_{o}':((70,0,0),)},{f'hand_{s}':((86*k+j,0,0),),f'hand_{o}':((0,0,0),)})
@@ -102,13 +102,13 @@ def bmoves(bones):
     A('break',2,'once',[(0,calm(0))]+[(round(.05*i,2),up(rest,B_(3*(-1)**i,0,3*(-1)**(i//2)),H(-6*(-1)**i),arms(60,40+10*(-1)**i),fore(40),hat(0,1),cab((4*(-1)**i,0,3*(-1)**(i//2)),(0,0,.5)))) for i in range(1,15)]+[(.8,up(rest,B_(-30),H(-10),arms(110,30),fore(30),hat(10,3),cab((30,0,0),(0,2,6))),OUT),(1.05,up(rest,B_(-14),H(-4),arms(80,30),fore(40),hat(),cab((110,0,20),(0,-12,26))),IN),(1.15,up(rest,B_(-4),H(),arms(40,30),fore(40),hat(),cab((90,0,8),(0,-21,30))),IN),(1.5,up(rest,B_(),H(0,-30),arms(20,20),fore(40),hat(),cab((90,0,8),(0,-21,30)))),(1.7,up(rest,B_(),H(0,-30),arms(20,20),fore(40),hat(),cab((90,0,8),(0,-21,30),OFF)),IN),(2,up(calm(0),cab(Z,Z,OFF)),S)],[('face_dizzy',0),('face_wide',.8),('face',1.7)])
     off_=cab(Z,Z,OFF)
     # He counts what everybody scored on his fingers, finds that it is a lot, and throws his hat.
-    def joy(t): return up(rest,off_,B_(3*cs(2*t),0,7*sn(t),(0,1.2*abs(sn(t)),0)),H(4,0,-8*sn(t)),arm('left',156,16+16*sn(2*t)),arm('right',156,16-16*sn(2*t)),fore(14),hat(0,1.5*abs(sn(t)),0,6*sn(t)),mega(6*sn(t),0))
+    def joy(t): return up(rest,off_,B_(3*cs(2*t),0,7*sn(t),(0,1.2*abs(sn(t)),0)),H(4,0,-8*sn(t)),arm('left',24,34+10*sn(2*t)),arm('right',156,30-14*sn(2*t)),fore(70,14),hat(0,1.5*abs(sn(t)),0,6*sn(t)),mega(6*sn(t),0))
     count=lambda k:up(rest,off_,B_(-8),H(-14,8*k),arm('left',62,-22),arm('right',62+8*k,-22),fore(34,34+10*k),hand(0,-20*k))
-    A('freed',4,'once',[(0,up(calm(0),off_)),(.4,count(0),S),(.6,count(1),S),(.8,count(0),S),(1,count(1),S),(1.2,count(0),S),(1.4,count(1),S),(1.7,up(rest,off_,B_(8),H(10),arms(30,50),fore(60),hat(0,2)),OUT),(2.1,up(rest,off_,B_(8),H(10),arms(30,50),fore(60),hat())),(2.3,up(rest,off_,B_(-10,0,0,(0,-1.5,0)),H(-8),arms(70,10),fore(90),hat()),S),(2.6,up(rest,off_,B_(8,0,0,(0,2,0)),H(16),arms(170,16),fore(6),hat(0,22,0,180)),OUT),(2.8,up(rest,off_,B_(6,0,0,(0,1,0)),H(18),arms(166,14),fore(8),hat(0,24,0,280))),(3.1,up(rest,off_,B_(),H(4),arms(150,14),fore(14),hat(0,0,0,360)),IN),(3.2,up(rest,off_,B_(-3,0,0,(0,-1,0)),H(-4),arms(150,16),fore(14),hat(0,-.6,0,360)),Q),(3.6,up(joy(0),hat(0,0,0,360)),S),(4,up(joy(0),hat(0,0,0,360)))],[('face_sad',0),('face',.4),('face_wide',1.6),('face_glad',2.4)])
+    A('freed',4,'once',[(0,up(calm(0),off_)),(.4,count(0),S),(.6,count(1),S),(.8,count(0),S),(1,count(1),S),(1.2,count(0),S),(1.4,count(1),S),(1.7,up(rest,off_,B_(8),H(10),arms(30,50),fore(60),hat(0,2)),OUT),(2.1,up(rest,off_,B_(8),H(10),arms(30,50),fore(60),hat())),(2.3,up(rest,off_,B_(-10,0,0,(0,-1.5,0)),H(-8),arms(70,10),fore(90),hat()),S),(2.6,up(rest,off_,B_(8,0,0,(0,2,0)),H(16),arm('left',30,40),arm('right',170,16),fore(70,6),hat(0,22,0,180)),OUT),(2.8,up(rest,off_,B_(6,0,0,(0,1,0)),H(18),arm('left',30,40),arm('right',166,20),fore(70,8),hat(0,24,0,280))),(3.1,up(rest,off_,B_(),H(4),arm('left',26,36),arm('right',150,28),fore(70,14),hat(0,0,0,360)),IN),(3.2,up(rest,off_,B_(-3,0,0,(0,-1,0)),H(-4),arm('left',26,36),arm('right',150,28),fore(70,14),hat(0,-.6,0,360)),Q),(3.6,up(joy(0),hat(0,0,0,360)),S),(4,up(joy(0),hat(0,0,0,360)))],[('face_sad',0),('face',.4),('face_wide',1.6),('face_glad',2.4)])
     A('happy',2,'loop',[(round(.1*i,2),joy(i/20)) for i in range(21)],[('face_glad',0)])
     # Up out of the counter like a jack in a box.
-    low=up(rest,{'body':(Z,(0,-15,0),(1,.4,1)),'post':(None,None,(1,.2,1))},arms(0,2),fore(0),H())
-    A('spawn',1.6,'once',[(0,up(low,{'root':(None,None,(.9,.05,.9))})),(.3,up(low,{'root':(None,None,ON)}),OUT),(.6,low),(.8,up(rest,B_(-4,0,0,(0,6,0),(.94,1.14,.94)),H(8),arms(150,24),fore(10),hat(0,7)),OUT),(1,up(rest,B_(5,0,0,(0,-1.5,0),(1.05,.92,1.05)),H(-6),arms(120,40),fore(30),hat(0,-.5)),IN),(1.2,up(rest,B_(-2,0,0,(0,.6,0)),H(2),arms(90,40),fore(50),hat()),S),(1.6,calm(0),S)],[('face_dizzy',0),('face_shout',.7),('face',1.2)])
+    low=up(rest,{'body':(Z,(0,-13.5,0),(.55,.25,.55)),'post':(None,None,(1,.2,1))},arms(0,2),fore(0),H())
+    A('spawn',1.6,'once',[(0,up(low,{'root':(None,None,(.9,.05,.9))})),(.3,up(low,{'root':(None,None,ON)}),OUT),(.6,low),(.8,up(rest,B_(-4,0,0,(0,6,0),(.94,1.14,.94)),H(8),arm('left',30,30),arm('right',150,24),fore(60,10),hat(0,7)),OUT),(1,up(rest,B_(5,0,0,(0,-1.5,0),(1.05,.92,1.05)),H(-6),arm('left',30,40),arm('right',120,40),fore(60,30),hat(0,-.5)),IN),(1.2,up(rest,B_(-2,0,0,(0,.6,0)),H(2),arms(90,40),fore(50),hat()),S),(1.6,calm(0),S)],[('face_dizzy',0),('face_shout',.7),('face',1.2)])
     ends(M,lambda sc=ON,**k:up(calm(0),{'root':(None,None,sc)}))
     return plant(bones,M.out,skip=('cabinet','door_left','door_right'))
 if __name__=='__main__':

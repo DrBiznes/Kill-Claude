@@ -162,18 +162,18 @@ def off(a=0,b=0,c=0): return {'box_1':((-a,0,0),(0,a*.1,0)),'box_2a':((0,0,-b),)
 REST=up(head(),jaw(6),whisk(),off())
 def moves():
     M=Moves(tuple(MOODS),REST); A=M.add; pi=math.pi
-    def calm(t,k=1): w=2*pi*t; return up(head(2*math.sin(w)*k,0,0,(0,2.4*math.sin(w)*k,0)),jaw(7+4*math.sin(w+1)),tongue(2*math.sin(w),4*math.sin(w+1)),ears(0,6*math.sin(w)),frill(1+.02*math.sin(w)),whisk((40+4*math.sin(w),25,20,15),tuple(8+7*math.sin(w-.8*i) for i in range(4))))
+    def calm(t,k=1): w=2*pi*t; return up(head(2*math.sin(w)*k,0,0,(0,2.4*math.sin(w)*k,0)),jaw(7+4*math.sin(w+1)),tongue(2*math.sin(w),4*math.sin(w+1)),ears(0,6*math.sin(w)),frill(1+.02*math.sin(w)),whisk((32+4*math.sin(w),14,8,4),tuple(8+7*math.sin(w-.8*i) for i in range(4))))
     A('idle',3,'loop',[(round(.25*i,2),calm(i/12)) for i in range(13)],[('face',0),('face_shut',2.3),('face',2.45)])
     # The way they dance it: up, down, and a look to each side.
-    def dance(t): w=2*pi*t; return up(head(4*math.sin(2*w),6*math.sin(w),-9*math.sin(w),(0,4+4*math.cos(2*w),0)),jaw(8+8*max(0,math.cos(2*w))),tongue(0,6*math.sin(2*w)),ears(0,14*math.sin(2*w)),frill(1+.03*math.cos(2*w)),whisk((44,26,20,16),tuple(10+12*math.sin(2*w-.9*i) for i in range(4))))
+    def dance(t): w=2*pi*t; return up(head(4*math.sin(2*w),6*math.sin(w),-9*math.sin(w),(0,4+4*math.cos(2*w),0)),jaw(8+8*max(0,math.cos(2*w))),tongue(0,6*math.sin(2*w)),ears(0,14*math.sin(2*w)),frill(1+.03*math.cos(2*w)),whisk((34,14,8,4),tuple(10+12*math.sin(2*w-.9*i) for i in range(4))))
     A('move',1.2,'loop',[(round(.1*i,2),dance(i/12)) for i in range(13)],[('face_mad',0)])
     low=up(head(-10,0,0,(0,-6,0)),jaw(0),ears(20,-20),brows(0,-3),frill(.8,8),whisk((24,16,8,0),(-14,-6,0,0)))
     roar=lambda s=0:up(head(16,4*s,5*s,(0,16,4)),jaw(40),tongue(8,16+8*s,6,4*s),ears(-16,-14+6*s),brows(-8,4),frill(1.2+.03*s,-6),horns(4),whisk((20,-10,-10,-10),(30+6*s,20-8*s,16,20)))
     A('spawn',2,'once',[(0,up(low,{'root':(None,None,(.01,)*3)})),(.2,up(low,{'root':(None,None,(1.03,.96,1.03))}),Q),(.3,low,S),(.6,up(low,head(-8,0,0,(0,-4.5,0))),S),*[(round(.7+.05*n,2),up(low,head(-6,0,(-1)**n*(5+n*1.2),(0,-4+n,0)),ears(0,(-1)**n*20))) for n in range(7)],(1.2,up(head(-4,0,0,(0,2,6)),jaw(4),brows(0,0))),(1.35,roar(),OUT),*[(round(1.4+.05*n,2),roar((-1)**n)) for n in range(6)],(2,calm(0),S)],[('face_shut',0),('face_wide',.7),('face_mad',1.3)])
     pull=lambda s=0:up(head(4+s,0,s,(0,6,26)),jaw(30+s),tongue(4,10),ears(24,10),brows(-14,-2),frill(.9,10),whisk((-26,-12,-8,-4),(8+s,6,6,6)))
     A('telegraph_snap',.8,'hold',[(0,calm(0)),(.3,pull(),OUT),*[(round(.4+.05*n,2),pull((-1)**n*1.6)) for n in range(8)],(.8,pull(0))],[('face_mad',0)])
-    A('attack_snap',.65,'once',[(0,pull()),(.1,up(head(-4,0,0,(0,2,-10)),jaw(48),tongue(0,0,-4),ears(40,20),brows(-14,-2),frill(.8,20),whisk((-50,-16,-10,-6),(4,4,4,4))),IN),(.15,up(head(-8,0,0,(0,0,-14)),jaw(0),ears(46,20),brows(-16,-3),frill(.86,14),whisk((-56,-18,-10,-6),(0,0,0,0)))),(.3,up(head(-4,0,6,(0,1,-6)),jaw(2),ears(20,0),brows(-10),frill(1.06),whisk((30,40,30,20),(8,8,8,8))),S),(.45,up(head(0,0,-5,(0,2,4)),jaw(5),frill(1)),S),(.65,calm(0),S)],[('face_mad',0),('face_squint',.15),('face_mad',.35)])
-    # Down on its chin, both whiskers drawn back, and then all the way round.
+    A('attack_snap',.65,'once',[(0,pull()),(.1,up(head(-4,0,0,(0,2,-10)),jaw(48),tongue(0,0,-4),ears(40,20),brows(-14,-2),frill(.8,20),whisk((-50,-16,-10,-6),(4,4,4,4))),IN),(.15,up(head(-8,0,0,(0,0,-14)),jaw(0),ears(46,20),brows(-16,-3),frill(.86,14),whisk((-56,-18,-10,-6),(0,0,0,0)))),(.3,up(head(-4,0,6,(0,1,-6)),jaw(2),ears(20,0),brows(-10),frill(1.06),whisk((26,18,10,6),(8,8,8,8))),S),(.45,up(head(0,0,-5,(0,2,4)),jaw(5),frill(1)),S),(.65,calm(0),S)],[('face_mad',0),('face_squint',.15),('face_mad',.35)])
+    # Down on its chin, both whiskers held out in front, and then all the way round.
     sway=lambda s=0:up(head(-7,0,s,(0,-5,10)),jaw(3),ears(16,-10),brows(-12,-1),frill(.94,4),whisk((-42+3*s,-22,-12,-6),(-4,4,8+2*s,16+4*s)))
     A('telegraph_sweep',1,'hold',[(0,calm(0)),(.35,sway(),OUT),*[(round(.45+.1*n,2),sway((-1)**n),S) for n in range(5)],(1,sway(1.4),S)],[('face',0),('face_mad',.2)])
     lash=lambda a,b,l=-13:up(head(-9,0,0,(0,-6,-6)),jaw(6),ears(30,0),brows(-14,-2),frill(1.08,0),whisk((a,b,b,b),(l,1,1,1)))
@@ -184,7 +184,7 @@ def moves():
     def blow(s): return up(head(-3+s,0,1.2*s,(0,0,-14)),jaw(42+2*s),tongue(4+3*s,14*s,10),ears(56,8*s),brows(-10,-2),horns(-3),frill(.82+.03*s,24),whisk((-62+4*s,-10,-6,4),tuple(2+8*s*(-1)**i for i in range(4))))
     A('attack_breath',1.5,'once',[(0,draw(1.1)),(.2,up(draw(1.15),head(14,0,0,(0,18,26)))),(.35,up(head(0,0,0,(0,4,-4)),jaw(40),frill(1,10)),IN),*[(round(.4+.05*n,2),blow((-1)**n)) for n in range(18)],(1.35,up(head(-6,0,0,(0,-3,0)),jaw(12),tongue(4,10,6),ears(20,-20),frill(.9)),S),(1.5,calm(0),S)],[('face_mad',0),('face_squint',.35),('face',1.35)])
     # Its own breath, in its face. The plates stand open.
-    flop=lambda t:(lambda w:up(head(-9+1.2*math.sin(w),3*math.sin(w),8*math.sin(w),(0,-5+.8*math.sin(2*w),4)),jaw(9+3*math.sin(2*w)),tongue(3,16+6*math.sin(w),14,6*math.sin(w)),ears(20,-24+6*math.sin(2*w)),brows(12,2),frill(.86+.02*math.sin(w),12),whisk((60,34,30,20),tuple(-9+6*math.sin(w-i) for i in range(4))),off(52+3*math.sin(w),64+4*math.sin(w+1),70+3*math.sin(w+2))))(2*pi*t)
+    flop=lambda t:(lambda w:up(head(-9+1.2*math.sin(w),3*math.sin(w),8*math.sin(w),(0,-5+.8*math.sin(2*w),4)),jaw(9+3*math.sin(2*w)),tongue(3,6+4*math.sin(w),14,6*math.sin(w)),ears(20,-24+6*math.sin(2*w)),brows(12,2),frill(.86+.02*math.sin(w),12),whisk((40,14,8,4),tuple(-9+6*math.sin(w-i) for i in range(4))),off(52+3*math.sin(w),64+4*math.sin(w+1),70+3*math.sin(w+2))))(2*pi*t)
     A('stunned',2,'loop',[(round(.1*i,2),flop(i/20)) for i in range(21)],[('face_dizzy',0)])
     A('yanked',.5,'hold',[(0,calm(0)),(.1,up(head(30,0,8,(0,20,24)),jaw(50),tongue(0,-20),ears(-30,-20),frill(1.3,-12),off(30,40,40)),OUT),(.25,up(head(20,0,-8,(0,14,18)),jaw(40),frill(1.1),off(70,80,86))),(.5,flop(0),IN)],[('face_wide',0),('face_dizzy',.35)])
     strain=lambda s:up(head(-4,0,3*s,(0,0,4)),jaw(2),ears(20,4*s),brows(-12,-2),frill(1.04+.02*s),off(6+3*s,5-3*s,4+3*s))

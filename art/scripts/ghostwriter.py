@@ -149,8 +149,8 @@ def moves():
     down=up(body(-8,0,0,(0,-1,-2),(1.04,.95,1.04)),plate(-17),arms(26,30),drawers(12),daub(24,12))
     A('attack_capital',.6,'once',[(0,up(high(),plate(16))),(.1,down,IN),(.2,up(down,body(-7,0,0,(0,0,-1),(1.01,.98,1.01)))),(.35,up(body(-2),plate(-10),arms(14,16),drawers(6)),S),(.6,calm(0),S)],[('face_shout',0),('face',.4)])
     grab=lambda s=0:up(body(-9,0,s),plate(4),arms(48,2,-20),drawers(12),rolls(40*s,(0,2+s,-2)),daub(10,4))
-    A('telegraph_roller',1.1,'hold',[(0,calm(0)),(.35,grab(),S),*[(round(.45+.1*n,2),grab((-1)**n),S) for n in range(4)],(.9,up(body(8),plate(8),arms(26,8,-10),drawers(6),rolls(-60,(0,9,3))),S),(1.1,up(body(10),plate(9),arms(22,8,-10),drawers(6),rolls(-80,(0,11,3))))],[('face',0),('face_mad',.3)])
-    A('attack_roller',.8,'once',[(0,up(body(10),plate(9),arms(22,8,-10),drawers(6),rolls(-80,(0,11,3)))),(.1,up(body(-12,0,0,(0,0,-3)),plate(-4),arms(88,6,-8),drawers(16),rolls(200,(0,-3,-26))),IN),(.15,up(body(-12,0,0,(0,0,-3)),plate(-4),arms(86,8,-8),drawers(16),rolls(260,(0,-3,-40),False))),(.35,up(body(-9,0,0,(0,0,-2)),plate(-2),arms(70,14),drawers(12),rolls(0,(0,-4,0),False)),S),(.55,up(body(-2),arms(30,12),drawers(6),rolls(0,(0,-6,0),False)),S),(.65,up(body(1),arms(20,10),drawers(3),rolls(0,(0,1,0))),OUT),(.8,calm(0),S)],[('face_shout',0),('face',.4)])
+    A('telegraph_roller',1.1,'hold',[(0,calm(0)),(.35,grab(),S),*[(round(.45+.1*n,2),grab((-1)**n),S) for n in range(4)],(.9,up(body(8),plate(8),arms(26,8,-10),drawers(6),rolls(-60,(0,9,-2))),S),(1.1,up(body(10),plate(9),arms(22,8,-10),drawers(6),rolls(-80,(0,11,-2))))],[('face',0),('face_mad',.3)])
+    A('attack_roller',.8,'once',[(0,up(body(10),plate(9),arms(22,8,-10),drawers(6),rolls(-80,(0,11,-2)))),(.1,up(body(-12,0,0,(0,0,-3)),plate(-4),arms(88,6,-8),drawers(16),rolls(200,(0,-.8,-26))),IN),(.15,up(body(-12,0,0,(0,0,-3)),plate(-4),arms(86,8,-8),drawers(16),rolls(260,(0,-3,-40),False))),(.35,up(body(-9,0,0,(0,0,-2)),plate(-2),arms(70,14),drawers(12),rolls(0,(0,-4,0),False)),S),(.55,up(body(-2),arms(30,12),drawers(6),rolls(0,(0,-6,0),False)),S),(.65,up(body(1),arms(20,10),drawers(3),rolls(0,(0,1,0))),OUT),(.8,calm(0),S)],[('face_shout',0),('face',.4)])
     # The ink balls, dipped and shaken.
     dab=lambda s=0:up(body(3,0,3*s),plate(3),arms(150+4*s,2),drawers(6+3*s),daub(14*s,-22+4*s))
     A('telegraph_stops',1,'hold',[(0,calm(0)),(.35,dab(),OUT),*[(round(.4+.1*n,2),dab((-1)**n),S) for n in range(6)],(1,dab(1.2),S)],[('face',0),('face_squint',.35),('face_mad',.75)])
@@ -161,7 +161,7 @@ def moves():
     reach=lambda k=0,s=0:up(body(-2,8,-8-3*k+s,(0,0,0)),plate(2+2*k),arm('right',10,16+20*k+2*s),arm('left',30+30*k,20+20*k),drawers(0,14),tab(2+14*k+s),daub(0,8*k+3*s))
     A('telegraph_page',2,'hold',[(0,calm(0)),(.4,reach(-.1),S),(.5,reach(0)),*[(round(.6+.1*n,2),reach((n+1)/14,(-1)**n)) for n in range(13)],(1.9,reach(1)),(2,reach(1.05))],[('face',0),('face_up',.2),('face_squint',.55),('face_mad',1.6)])
     A('attack_page',.8,'once',[(0,reach(1.05)),(.1,up(body(-4,-10,12),plate(-6),arm('right',60,96),arm('left',20,4),drawers(0,18),tab(26),daub(0,-20)),Q),(.3,up(body(-3,-8,9),plate(-4),arm('right',70,90),arm('left',20,6),drawers(0,14),tab(24)),S),(.5,up(body(0),arm('right',30,30),tab(3)),S),(.8,calm(0),S)],[('face_shout',0),('face',.5)])
-    strain=lambda s:up(body(0,0,1.2*s),plate(-6+2*s,30*s),arms(140,-6),drawers(3),off(2*s,2*s,6*s),daub(4*s,4*s))
+    strain=lambda s:up(body(0,0,1.2*s),plate(-6+2*s,30*s),arms(108,6),drawers(1),off(2*s,2*s,6*s),daub(4*s,4*s))
     A('strain',1,'loop',[(round(.05*i,2),strain((-1)**i)) for i in range(21)],[('face_squint',0)])
     # Its own capital, on its own head.
     def open_(t,k=1): w=2*pi*t; return up(body(11+1.5*sn(w),0,5*sn(w),(0,0,2)),plate(16+1.5*sn(2*w),200+30*sn(w),(-12+3*sn(2*w),6*sn(w))),arms(-6+6*sn(w),18+6*sn(w+1)),drawers(17+2*sn(2*w)),daub(-30+6*sn(2*w),20*sn(w)),keeper(Z,Z,(0,0,-130-20*sn(4*w)),(0,0,130+20*sn(4*w))))

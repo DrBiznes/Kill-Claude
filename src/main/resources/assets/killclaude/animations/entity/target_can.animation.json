@@ -168,17 +168,26 @@
 					"rotation": {
 						"0.0": {
 							"vector": [
-								-30,
+								-95,
 								0,
 								0
 							]
+						},
+						"0.15": {
+							"vector": [
+								-30,
+								0,
+								0
+							],
+							"easing": "easeOutCubic"
 						},
 						"0.25": {
 							"vector": [
 								-30,
 								0,
 								0
-							]
+							],
+							"easing": "easeInOutSine"
 						}
 					}
 				}

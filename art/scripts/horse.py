@@ -17,7 +17,7 @@ tones('leather','6B3A22','8A5233','4A2614','7A4429','4A2614')
 BLANKETS={'horse':('B93A2E','E8C15A'),'horse_teal':('23827C','F0E2C0'),'horse_gold':('DDA12F','8C2F2A'),'horse_plum':('6E4A8E','F0C9A0')}
 cloth=['B93A2E','E8C15A']
 EYES=('eyes','eyes_shut')
-LEGS={'front_left':(-2.8,-7.5),'front_right':(2.8,-7.5),'back_left':(-2.8,7.5),'back_right':(2.8,7.5)}
+LEGS={'front_left':(-3.1,-7.5),'front_right':(3.1,-7.5),'back_left':(-2.8,7.5),'back_right':(2.8,7.5)}
 sn,cs=(lambda t:math.sin(2*math.pi*t)),(lambda t:math.cos(2*math.pi*t))
 
 def woven(im):   # stripes, a row of diamonds, and a fringe
@@ -63,7 +63,7 @@ def eyes(at=3.06,lid='coat'):
         return [Cube((at+k,25.5,-12.5),(0,3,3),lid,{'east':side(True)},['east']),Cube((-at-k,25.5,-12.5),(0,3,3),lid,{'west':side(False)},['west'])]
     return f
 def saddle(cl=True):
-    return [Cube((-5.5,12,-5),(11,10,11),'leather',{**same(woven),'up':spread}),Cube((-3.5,22,-3),(7,1,7),'leather'),Cube((-3.5,22,4),(7,3,1),'leather'),Cube((-1.5,22,-5),(3,2,2),'leather'),Cube((-1,24,-5),(2,1,2),'brass'),
+    return [Cube((-5.5,12,-5),(11,10,11),'leather',{**same(woven),'up':spread}),Cube((-3.5,22,-3),(7,1,7),'leather'),Cube((-3.5,22,4),(7,3,1),'leather'),Cube((-1.5,22,-5),(3,2,2),'leather'),Cube((-.5,24,-5),(1,1,2),'brass'),
             *[c for s in(-1,1) for c in(Cube((X(s,5.5,1),15,-2),(1,7,4),'leather'),Cube((X(s,5.7,1),12,-1.5),(1,3,3),'grey'))]]
 
 def horse():
@@ -114,7 +114,7 @@ def moves(bones):
     A('graze',5,'loop',[(0,down()),(.3,down(3,4),S),(.6,down(-2,5),S),(.9,down(4,2),S),(1.2,down(-2,-3),S),(1.5,down(3,-5),S),(1.8,down(),S),(2.4,up(calm(0),ears(6)),S),(2.7,up(calm(0),neck(4,0,24),ears(6,-20)),S),(3.4,up(calm(0),neck(4,0,24),tail(4,30)),S),(3.7,up(calm(0),neck(2,0,-4),tail(0,-24)),S),(4.4,down(),S),(4.7,down(3,3),S),(5,down(),S)],blink(.6,3.0))
     A('swim',1,'loop',[(round(.05*i,2),up(B(9,.5*cs(2*i/20),1.5*sn(i/20)),stride(i/20,WALK,30,86),neck(16+3*cs(2*i/20),-6),ears(-10),tail(48,12*sn(i/20)))) for i in range(21)])
     settle(bones,M.out,('idle','walk','graze'))
-    return plant(bones,M.out,leave=('idle','walk','graze','swim','jump'))
+    return plant(bones,M.out,leave=('idle','walk','graze','swim'))
 if __name__=='__main__':
     for name,c in reversed(BLANKETS.items()):
         cloth[:]=c; UNLIT.add(name); b=horse(); m=moves(b); deliver_big('horse',b,m,[2.5,2.5,1],(128,128)); (TEX/'horse_glowmask.png').unlink()
