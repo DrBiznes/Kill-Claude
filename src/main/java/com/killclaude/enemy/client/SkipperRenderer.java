@@ -26,7 +26,7 @@ public class SkipperRenderer extends BossRenderer<SkipperEntity> {
     /** Its anchor and the mast are looked at with the boss out of the picture. */
     @Override
     public boolean shouldRender(SkipperEntity boss, Frustum frustum, double x, double y, double z) {
-        return boss.distanceToSqr(x, y, z) < 48 * 48 || super.shouldRender(boss, frustum, x, y, z);
+        return !boss.waits() && (boss.distanceToSqr(x, y, z) < 48 * 48 || super.shouldRender(boss, frustum, x, y, z));
     }
 
     /** The anchor hangs on its back plate while it isn't in the deck, for as long as that plate is there. */

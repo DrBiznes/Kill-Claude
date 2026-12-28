@@ -3,6 +3,7 @@ package com.killclaude.camera.client;
 import com.killclaude.camera.Intro;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.net.FilmSeenPayload;
+import com.killclaude.sound.client.NameSound;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -105,6 +106,7 @@ final class BossFilm extends Film {
             named = true;
             BossCard.show(stage.boss);
             Shake.add(0.4);
+            NameSound.play();
         }
         View shot = shots.get(last).at((t - turn) / (length - turn), stage, fits[last], partialTick);
         return shot.lerp(live, View.ease((t - (length - OUT)) / OUT));

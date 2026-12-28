@@ -156,6 +156,8 @@ public final class PlaygroundSelfTest {
             // Every boss's film on the board BOSS INTROS, and skipping one.
             Map.entry("intros", CameraScript::intros),
             Map.entry("intro_arena", CameraScript::introArena),
+            // Every boss's film where the boss really comes in.
+            Map.entry("intro_arenas", CameraScript::introArenas),
             // The player's body from over the shoulder: steps to every side, the Blade's hits, every button of the board, a ride through a tube.
             Map.entry("motion", MotionScript::motion),
             // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.

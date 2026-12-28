@@ -147,7 +147,7 @@ final class Storyboards {
         // Clamped to its pole: up the pole.
         add("stationmaster", over(), climb(), orbit(40, -10, 0.6), hero());
         // A crane: seen the way it sees the floor.
-        add("dockhand", crane(), above(), looming());
+        add("dockhand", crane(), above(), hero());
         // The one you fall onto: all the way up it, then the drop.
         add("high_striker", knees(), climb().weight(1.4), vertigo(), looming());
         // He keeps time.

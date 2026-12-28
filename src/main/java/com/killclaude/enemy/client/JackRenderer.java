@@ -22,7 +22,7 @@ public class JackRenderer extends BossRenderer<JackEntity> {
     /** His crates are looked at with him out of the picture. */
     @Override
     public boolean shouldRender(JackEntity boss, Frustum frustum, double x, double y, double z) {
-        return boss.distanceToSqr(x, y, z) < 48 * 48 || super.shouldRender(boss, frustum, x, y, z);
+        return !boss.waits() && (boss.distanceToSqr(x, y, z) < 48 * 48 || super.shouldRender(boss, frustum, x, y, z));
     }
 
     /** His box runs on wheels once the steel is off its corners. */
