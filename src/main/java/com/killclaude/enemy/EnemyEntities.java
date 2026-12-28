@@ -167,7 +167,7 @@ public final class EnemyEntities {
     /** The Fine Print's own. On the Cursor's model, in a pencil's yellow, until its own is drawn. */
     public static final Enemy<OutlinerEntity> OUTLINER = Enemy.of("outliner", OutlinerEntity::new)
             .size(0.7f, 1.9f, 1.5f).shadow(0.35f).health(OutlinerEntity.MAX_HP).speed(OutlinerEntity.MOVE_SPEED)
-            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(2).own("fine_print").standIn("cursor")
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(2).own("fine_print")
             .says("A pencil that runs round you and draws a circle on the floor. Closed, everything inside pops up, its friends too. Step out, or hit it while it draws.").add();
 
     // ---- Met on layer 3 first
