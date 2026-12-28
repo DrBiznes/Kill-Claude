@@ -23,6 +23,7 @@ base package `com.killclaude`.
 | The end of the game: the way home, the last fight | `docs/FINALE.md` |
 | Enemies, elites, anything made in Blockbench | `docs/ENEMIES.md`, `docs/m1/enemies.md` |
 | Weapons, spells, items, tools | `docs/COMBAT_AND_ITEMS.md`, and the code notes in `docs/m1b/`, `docs/m2b/` |
+| The locals of a layer and their shop | `docs/LOCALS.md` |
 | Chests, prices, item tiers, secrets | `docs/LOOT.md`, `docs/TIERS.md`, `docs/CHESTS.md`, `docs/ROOMS_AND_PUZZLES.md` §2d |
 | **The live AI director** (the game's most important feature), waves, drops, difficulty | `docs/AI_DIRECTOR.md`, `docs/dev/DIRECTOR_HARNESS.md`, `docs/GAME_DESIGN.md` §3 |
 | Item unlocks, what a run can give | `docs/UNLOCKS.md` |
@@ -76,6 +77,8 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | `world` | The game's own save and where logins land (`Home`), the run stash and the test arena |
 | `playground` | The dev test world: boards, weapon range, enemy lab. A new board is one class marked `@PlaygroundStation`, in your own package |
 | `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, opening the world through e4mc |
+| `join` | Turns away players without the mod or with another build of it |
+| `watch` | Watching a run instead of playing: who joins mid run, and the bench in the hub |
 | `run` | Run state machine, party, wools and finale, difficulty, revive, starting items |
 | `layout` | Every layer as one definition (`Layers`), the branches (`Wings`), and what a seed picks from them |
 | `rooms` | Sculpting toolkit (`sculpt`), layer styles (`style`), our own building blocks (`building`), levels and their life in a run (`level`), the levels themselves (`content/<layer>`), the run's chests (`chest`), themed sets of combat rooms laid out by seed (`sets`, `content/sets`), the floor and ending final bosses share (`finale`). `kit`, `shell`, `def` and `bake` are the older baked test rooms: don't build levels with them |

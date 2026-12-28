@@ -23,7 +23,7 @@ public final class HubHost {
     public static final BlockPos BUILD = new BlockPos(SITE.x(), SITE.y() + 1, SITE.z());
     /** Where he meets a party that comes back from a run: beside the way up, out of the lobby camera's sight. */
     public static final Stand WELCOME = stand(LANDING.x() - 3, LANDING.y() + 1, LANDING.z() - 6, LANDING.x(), LANDING.y() + 2, LANDING.z());
-    /** The bell that calls him to the gate, east of the road up to it. */
+    /** The bell that calls him to the gate, beside the road up to it. */
     public static final BlockPos BELL = HubGate.BELL;
 
     /**

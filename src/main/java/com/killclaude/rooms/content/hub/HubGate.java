@@ -39,11 +39,15 @@ public final class HubGate {
     /** Where Claude waits, beside his wall. */
     public static final Vec3 HOST = new Vec3(CX + 4.5, G + 1, PLOT.z() + 8.5);
 
+    /** The bench for those who only watch, with its sign: a click on any of it (watch/Watchers). Across the path from Claude, in everybody's way to the gate. */
+    private static final int BX = CX + 7, BZ = PLOT.z() + 14;
+    public static final net.minecraft.world.level.levelgen.structure.BoundingBox BENCH = new net.minecraft.world.level.levelgen.structure.BoundingBox(BX - 2, G + 1, BZ, BX + 3, G + 1, BZ);
+
     /** The wall's west end, its foot and its front, which faces south. */
     private static final int WX = CX + 6, WZ = PLOT.z() + 6, CARDS = 9;
 
-    /** Hangs beside the road, where you come up to the gate and before you stand in front of it. */
-    static final BlockPos BELL = new BlockPos(CX + 7, G + 3, PLOT.z() + 14);
+    /** Hangs over the west edge of the road, where you come up to the gate and before you stand in front of it, across from the bench. */
+    static final BlockPos BELL = new BlockPos(CX - 4, G + 3, PLOT.z() + 15);
 
     private final Site site;
     private final Sculpt s;
@@ -70,8 +74,15 @@ public final class HubGate {
         Lodge.path(s, CX + 3, PLOT.z() + 10, WX + 5, WZ + 2, G, 1.8);
         Lodge.path(s, CX - 3, PLOT.z() + 9, CX - 15, PLOT.z() + 3, G, 2.3);
         Lodge.lawn(s, PLOT);
+        bench();
         site.camera("gate_out", CX + 0.5, G + 3, PLOT.z() + 30, CX + 0.5, G + 15, Z0).camera("gate_side", CX + 24, G + 14, PLOT.z() + 20, CX, G + 9, Z0).camera("gate_wall", CX + 6, G + 3, WZ + 8, WX + 5, G + 3, WZ)
                 .camera("gate_yard", CX + 1, G + 4, PLOT.z() + 19, CX - 11, G + 2, PLOT.z() + 9).camera("gate_far", CX + 0.5, 122, 30, CX + 0.5, G + 12, Z0);
+    }
+
+    private void bench() {
+        s.clear(BX - 2, G + 1, BZ - 1, BX + 3, G + 3, BZ);
+        Lodge.bench(s, BX, G + 1, BZ, Direction.NORTH);
+        s.sign(BX + 3, G + 1, BZ, Direction.SOUTH, "killclaude.watch.sign", 4);
     }
 
     private void platform() {
@@ -166,20 +177,17 @@ public final class HubGate {
         s.set(x1 + 1, y, WZ + 1, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
     }
 
-    /** Ring it and Claude comes running. Two posts, a beam and a small roof, like the wall's. */
+    /** Ring it and Claude comes running. One post with an arm: between the road and the casting yard there is no room for more. */
     private void bell() {
-        int x = BELL.getX(), y = G + 1, z = BELL.getZ();
-        s.clear(x - 3, y, z - 2, x + 3, y + 5, z + 3);
-        Lodge.path(s, CX + 2, z + 1, x + 0.5, z + 1, G, 1.8);
-        for (int px : new int[] {x - 2, x + 2}) {
-            s.box(px, G - 1, z, px, G, z, Lodge.FOOT);
-            s.box(px, y, z, px, y + 2, z, Lodge.POST);
-        }
-        s.box(x - 2, y + 3, z, x + 2, y + 3, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-        for (int px = x - 3; px <= x + 3; px++) s.set(px, y + 4, z, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+        int x = BELL.getX(), y = G + 1, z = BELL.getZ(), post = x - 1;
+        s.clear(post, y, z - 1, x + 1, y + 5, z + 1);
+        s.box(post, G - 1, z, post, G, z, Lodge.FOOT);
+        s.box(post, y, z, post, y + 3, z, Lodge.POST);
+        s.set(x, y + 3, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        for (int px = post - 1; px <= x + 1; px++) s.set(px, y + 4, z, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
         s.set(x, BELL.getY(), z, Blocks.BELL.defaultBlockState().setValue(BlockStateProperties.BELL_ATTACHMENT, BellAttachType.CEILING).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-        s.wallSign(x - 2, y + 1, z + 1, Direction.SOUTH, "killclaude.hub.bell", 4);
-        site.camera("gate_bell", x - 3, G + 3, z + 7, x, G + 3, z);
+        s.wallSign(post, y + 1, z + 1, Direction.SOUTH, "killclaude.hub.bell", 4);
+        site.camera("gate_bell", x + 3, G + 3, z + 7, x, G + 3, z);
     }
 
     /** Where the mail's thin pipe ends (docs/HUB.md §3): the ridge of the wall's roof, in the middle. */

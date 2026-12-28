@@ -11,6 +11,7 @@ import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
 import com.killclaude.subagent.Fights;
 import com.killclaude.world.hub.ClaudeEntity.Stance;
+import com.killclaude.world.hub.opening.Opening;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -257,7 +258,8 @@ public final class WalkingClaude {
         flicker();
         if (!arrived && now > 60 && !Fights.on(leader)) {
             arrived = true;
-            notice("arrive." + run.world().id());
+            // Somebody new is told about this place by the opening.
+            if (run.party().stream().noneMatch(Opening::running)) notice("arrive." + run.world().id());
         }
         boolean fight = Fights.on(leader);
         if (fight) drop();

@@ -184,6 +184,10 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Backport, hearts over 4 s | Linear | 2 | 4 | 10 | 20 | no limit |
 | Hot Reload, how long | Up to 4 | 5 s | 8 s | 12.5 s | 15.4 s | 20 s |
 | Rollback, hearts for each charge | Linear | 2 | 4 | 10 | 20 | no limit |
+| Pretraining, damage for each branch finished | Linear | +6% | +12% | +30% | +60% | no limit |
+| Overfitting, damage for each copy in the biggest stack, 15 at most | Linear | +5% | +10% | +25% | +50% | no limit |
+| Frozen Weights, damage for each heart you can have | Linear | +2% | +4% | +10% | +20% | no limit |
+| Token Limit, crit chance for every 10 Tokens carried | Linear | +1% | +2% | +5% | +10% | 40% in all |
 
 **Rules for a new item**
 
@@ -224,6 +228,8 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | **Memory Leak**, **High Confidence** | **Lucky Seed**, **Positive Feedback**, **Burn Rate**, **Webhook**, **Bug Report** | **Segfault** | |
 | Bigger Context | Overfit, Fork, Ricochet Policy, Rubber Duck (was Common) | | |
 
+**Only in the locals' shops** ([LOCALS.md](LOCALS.md) §4), all Rare: **Pretraining**, **Overfitting**, **Frozen Weights**, **Token Limit**. No chest and no odds count them.
+
 **Accessories** (no armour: **Decided**, COMBAT §2.9)
 
 | | Common | Uncommon | Rare |
@@ -254,15 +260,15 @@ Swap Space has none, because it suits everyone alike. Chests use only the tag of
 | Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache, Hot Reload, Ensemble |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
 | Melee | Blades and thrown weapons | Blade, Chakram, Force Push, Reply All | Low Latency, Backprop, Backoff Anklet |
-| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Reply All, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook |
-| Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand, Force Push | Zero-Shot, Attention Head |
+| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Reply All, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting |
+| Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand, Force Push | Zero-Shot, Attention Head, Pretraining, Overfitting, Frozen Weights |
 | Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Reply All, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process |
-| Crit | Better with crits | Full Stop | Zero-Shot, High Confidence, Positive Feedback, Segfault, Lucky Seed |
-| Chance | Goes off by chance: better with many hits, and with luck |  | Lucky Seed, Memory Leak, High Confidence, Chain of Thought, Webhook, Orphan Process, Retry |
+| Crit | Better with crits | Full Stop | Zero-Shot, High Confidence, Positive Feedback, Segfault, Lucky Seed, Token Limit |
+| Chance | Goes off by chance: better with many hits, and with luck |  | Lucky Seed, Memory Leak, High Confidence, Chain of Thought, Webhook, Orphan Process, Retry, Token Limit |
 | Effect | Leaves something on enemies, or makes use of it |  | Memory Leak, Burn Rate, Bug Report, Segfault, Stack Trace |
 | Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call, Drop Table, Bounce Buffer |
 | Speed | For moving fast |  | Tail Call, Attention Head, Bounce Buffer, Skip Connection, Grace Period |
-| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant, Rounding Ring, Grace Period, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace |
+| Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant, Rounding Ring, Grace Period, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace, Frozen Weights |
 | Healing | Gives health back |  | Backport, Hot Reload, Rollback, Heartbeat Pendant |
 
 A new item can't be added without at least one (`items/BuildTag`). A weapon gets its kind's tag by itself. Everything without a tier has none.

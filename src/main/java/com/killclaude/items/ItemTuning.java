@@ -54,6 +54,17 @@ public final class ItemTuning {
     /** Crit damage added to a Zero-Shot by each copy's worth after the first. */
     public static final double ZERO_SHOT_PER_COPY = 0.5;
 
+    // The specials of the worlds' own shops (docs/LOCALS.md §4)
+    public static final double PRETRAINING_DAMAGE = 0.06;
+    public static final double OVERFITTING_DAMAGE = 0.05;
+    public static final int OVERFITTING_MOST = 15;
+    /** For each heart, not each half. */
+    public static final double FROZEN_DAMAGE = 0.02;
+    public static final double LIMIT_CRIT = 0.01;
+    public static final int LIMIT_TOKENS = 10;
+    /** In all, however many copies. */
+    public static final double LIMIT_MOST = 0.40;
+
     // Attention Head: a shot this often, from the first damage to the full one over so many shots at the same enemy.
     public static final int ATTENTION_INTERVAL = 10;
     public static final double ATTENTION_DAMAGE = 3;

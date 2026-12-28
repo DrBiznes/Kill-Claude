@@ -104,17 +104,32 @@ final class Drive {
         List<Machine> all = machines();
         int count = Math.min(Boulevard.SEATS.length, Math.max(1, site.run.party().size()));
         for (int i = 0; i < count; i++) {
-            Vec3 at = Boulevard.SEATS[i];
-            GuardianRideEntity ride = GuardianRideEntity.park(site.level, all.get(i % all.size()), site.site.world(at), 180);
-            ride.addTag(Site.RUN_TAG);
-            parked.add(ride);
-            site.label("seat" + i, Component.translatable("killclaude.long_way.climb"), 0xFFB067, at.add(0, 6.2, 0));
+            parked.add(park(i, all.get(i % all.size())));
+            site.label("seat" + i, Component.translatable("killclaude.long_way.climb"), 0xFFB067, Boulevard.SEATS[i].add(0, 6.2, 0));
+        }
+    }
+
+    private GuardianRideEntity park(int seat, Machine machine) {
+        GuardianRideEntity ride = GuardianRideEntity.park(site.level, machine, site.site.world(Boulevard.SEATS[seat]), 180);
+        ride.addTag(Site.RUN_TAG);
+        return ride;
+    }
+
+    /** A machine goes with its chunk when that is unloaded, and the run lets nothing back in from the disk. Without one nobody gets any further. */
+    private void bringBack() {
+        for (int i = 0; i < parked.size(); i++) {
+            GuardianRideEntity ride = parked.get(i);
+            if (ride.getRemovalReason() != Entity.RemovalReason.UNLOADED_TO_CHUNK || !ride.isParked()) continue;
+            if (!site.level.isPositionEntityTicking(BlockPos.containing(site.site.world(Boulevard.SEATS[i])))) continue;
+            com.killclaude.KillClaude.LOGGER.info("[road] the machine at seat {} went with its chunk; there is a new one", i);
+            parked.set(i, park(i, ride.machine()));
         }
     }
 
     /** @return true once everybody is down on the beach */
     boolean tick(List<ServerPlayer> here) {
         t++;
+        bringBack();
         if (!flights.isEmpty()) return fly(here);
         for (ServerPlayer player : here) {
             if (player.getVehicle() instanceof GuardianRideEntity ride) driving(player, ride);

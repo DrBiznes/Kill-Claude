@@ -166,6 +166,7 @@ public final class Homestead {
         HubTubes.build(site, land, before);
         HubStorage.build(site, before);
         HubTables.build(site);
+        HubLives.build(site, before);
         HubPeople.build(site);
         HubHost.build(site);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);

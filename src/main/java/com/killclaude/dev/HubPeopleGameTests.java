@@ -34,7 +34,7 @@ public final class HubPeopleGameTests {
             String key = entry.getKey(), line = entry.getValue();
             if (!key.startsWith(Lines.BASE)) continue;
             seen++;
-            int max = key.startsWith(Lines.BASE + "haiku.") ? Lines.MAX_HAIKU : Lines.MAX;
+            int max = key.startsWith(Lines.BASE + "haiku.") || key.startsWith(Lines.BASE + Resident.MYTHOS + ".") ? Lines.MAX_ROWS : Lines.MAX;
             helper.assertTrue(line.replace("%s", "").length() <= max, key + " is longer than " + max);
             helper.assertTrue(!line.toLowerCase(Locale.ROOT).contains("grok"), key + " gives the name away");
             int dot = key.lastIndexOf('.');
@@ -56,6 +56,7 @@ public final class HubPeopleGameTests {
                 helper.assertTrue(site.labels.containsKey(who.label()), site.id + " has no place for " + who.id());
                 helper.assertTrue(Language.getInstance().has(Lines.BASE + who.id() + ".name"), who.id() + " has no name");
                 for (String event : new String[] {"greet", "chat"}) helper.assertTrue(Lines.of(who.id(), after, event).size() > 1, who.id() + " has too little to say for " + event);
+                helper.assertTrue(!Lines.first(who.id()).isEmpty(), who.id() + " never introduces themselves");
             }
             for (String event : new String[] {"invite", "writing", "ready", "copied", "failed", "full", "guest", "joined"})
                 helper.assertTrue(!Lines.of(Resident.POSTMASTER, after, event).isEmpty(), "the postmaster says nothing for " + event);

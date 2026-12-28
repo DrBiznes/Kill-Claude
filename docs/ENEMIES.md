@@ -274,8 +274,11 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `castle_king.py`, `egg_timer.py`, `skipper.py`, `brain_freeze.py`, `jack.py` | The Sandbox's five bosses (BOSSES §27 to §39) |
 | `cold_crew.py` | Drift, Cold Start, Evictor |
 | `art/items/golden_things.py` | The five golden things of Finders Keepers. Item models, so not through Blockbench: the script writes the finished files |
+| `art/items/melee_models.py` | The Blade, Chakram, Force Push and Reply All, item models too. The style every later melee and thrown weapon follows: [m1b/arsenal.md](m1b/arsenal.md) §3a |
+| `townsfolk.py` | The four locals: cottager, ninepin, flurry, bottling (LOCALS §5) |
 | `boss_kit.py` | Nothing by itself: surfaces, faces and animations written as poses, for the bosses and the cold crew above and whatever comes next. It writes the geometry and animations too |
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
+| `townsfolk.py` | The locals of the four layers ([LOCALS.md](LOCALS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `hub_worlds.py` | The miniature Cold Storage and Cache. Writes the geometry and animations too |
 | `thermostat.py`, `collector_arm.py`, `collector.py` | Layer 3's final bosses (BOSSES §41 and §43) |
@@ -314,6 +317,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Driven machines** (Rough Draft, The Tutorial, King of the Castle, Thermostat, Collector): `drive_punch` lands at 0.15 s with the right arm, `drive_jump` is 1.0 s and lands at 0.75, `drive_charge` loops for as long as it charges. The Rough Draft's bone `seat` has its pivot where the driver sits.
 - **Race Condition:** cut open on its own left. Code mirrors it for the other half. The cut lands at 0.15 s of `attack_slash` (0.5 s).
 
+- **The locals:** code shows one `hold_` bone or none, and none in `sit`; all of them and `apron` are visible in the file. Three paints each, `<name>_1.png` to `_3.png`. In `hide` the cottager sinks 7 px into the floor, the ninepin and the bottling lie down and need a block of room.
+
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
 1. The Tutorial's keys, marks and new animations ([BOSSES.md](BOSSES.md) §21): done. Then fixes to models that exist. The six branch bosses of layer 1 are done.
@@ -327,8 +332,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 9. The golden things of Finders Keepers: done. Code has `GoldenThings.ALL` and `GoldenThings.put`; the playground's board GOLDEN THINGS shows them with two thieves.
 10. **The finale's models,** F1 to F6 ([FINALE.md](FINALE.md) §6): done, with seats in layer 3's two final bosses as well.
 11. The miniature Cold Storage and Cache for the hub: done.
-12. Reply All, the Legendary melee weapon (brief: [m1b/arsenal.md](m1b/arsenal.md) §4b). It has a stand-in, so nothing waits for it. Best after james has played it.
+12. The melee and thrown weapons in 3D, Reply All among them: done.
 13. Layer 3's final bosses, the Thermostat and the Collector with its arm (BOSSES §41 and §43): done.
+14. The four locals of the layers (LOCALS §5): done.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

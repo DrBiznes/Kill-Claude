@@ -7,10 +7,10 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.run.Run;
+import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.neoforge.common.NeoForge;
@@ -45,8 +45,9 @@ public final class Directors {
     }
 
     private static Mode mode = start(System.getProperty("killclaude.dev.director", ""));
-    /** Whose act he plays, while there is only one layer to play it on. */
-    private static int layer = Math.clamp(Integer.getInteger("killclaude.dev.director.layer", 1), 1, Act.values().length);
+    /** Whose act he plays, or 0 for the one that belongs to the layer they are on. Only the playground and the robot say otherwise. */
+    private static final int LAYER = Math.clamp(Integer.getInteger("killclaude.dev.director.layer", 0), 0, Act.values().length);
+    private static int layer = LAYER;
     /** The one card the next run is for, or null. */
     private static @Nullable Card rehearse;
     /** The robot's: every run is for this card. */
@@ -60,11 +61,13 @@ public final class Directors {
     }
 
     public static void init() {
+        HubChat.init();
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> tick());
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> Paid.world(Playground.owns(event.getServer())));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             Paid.world(false);
             rehearse = null;
+            layer = LAYER;
             // What the playground's board chose ends with that world.
             mode = start(System.getProperty("killclaude.dev.director", ""));
             run = null;
@@ -78,7 +81,10 @@ public final class Directors {
             director.table.use(player);
         });
         NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
-            if (director != null && event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0) director.table.hurt(player);
+            if (director != null && event.getEntity() instanceof ServerPlayer player && event.getNewDamage() > 0) director.hurt(player);
+        });
+        RunEvents.listen((of, event) -> {
+            if (of == run && director != null) director.told(event);
         });
         Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
             if (director != null && ctx.owner() instanceof ServerPlayer) director.table.hit(ctx);
@@ -99,7 +105,7 @@ public final class Directors {
                 Brain brain = card != null ? new StandIn() : brain(now);
                 String why = brain instanceof StandIn ? card != null ? "board" : why(mode, Setup.get().on, Setup.get().complete(), Paid.allowed()) : null;
                 KillClaude.LOGGER.info("[director] {} directs this run{}", brain == null ? "nobody" : brain.name(), why == null ? "" : " (" + why + ")");
-                director = new Director(now, brain, layer, card, why);
+                director = new Director(now, brain, layer > 0 ? layer : now.layer(), card, why);
                 rehearse = null;
             }
         }
@@ -137,7 +143,7 @@ public final class Directors {
     }
 
     private static void chat(ServerPlayer player, String text) {
-        if (run == null || director == null || !run.has(player) || !text.toLowerCase(Locale.ROOT).contains("claude")) return;
+        if (run == null || director == null || !run.has(player) || !director.meant(player, text)) return;
         Director to = director;
         player.server.execute(() -> {
             if (director == to && run != null) to.said(player, text);
@@ -155,9 +161,10 @@ public final class Directors {
 
     /** Counts from the next run on. */
     public static void nextLayer() {
-        layer = layer % Act.values().length + 1;
+        layer = (layer + 1) % (Act.values().length + 1);
     }
 
+    /** 0 for whichever layer the run is on. */
     public static int layer() {
         return layer;
     }
@@ -165,6 +172,10 @@ public final class Directors {
     /** The director of this run or the last one, or null. */
     public static @Nullable Director last() {
         return director;
+    }
+
+    public static Ask exampleMoment() {
+        return Ask.remark(new Happening(14_000, Happening.Kind.LOW, "P2", "greenhouse", ""));
     }
 
     /** A made-up moment, to try a brain on without playing. */
@@ -180,6 +191,6 @@ public final class Directors {
                 new Legal(Card.SWAP, "warm_cache_for_stack_trace", "P2", true, 0, "One Warm Cache for Stack Trace, both common."));
         return new Situation(layer, voice, "terraces", seed, 700, 1.3, 1, false, List.of("drop_tower", "load_test"), List.of("greenhouse"), List.of(one, two),
                 List.of("P2 went down in greenhouse", "the fight was won (the boss) in greenhouse", "the wool was taken in greenhouse"),
-                List.of(Card.DARE, Card.SWAP, Card.DELIVERY), 3, "", legal, "");
+                List.of(Card.DARE, Card.SWAP, Card.DELIVERY), 3, "", legal, "", List.of("you: P2, the Greenhouse bites back.", "P2: i noticed"), List.of());
     }
 }

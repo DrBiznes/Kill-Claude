@@ -13,6 +13,7 @@ import com.killclaude.layout.Wings;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.level.ChestDeal;
 import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.LocalShop;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteLoot;
 import com.killclaude.rooms.sets.Layouts;
@@ -79,7 +80,10 @@ public final class EconomyGameTests {
         double chests = 0, shop = 0;
         for (long seed = 0; seed < SEEDS; seed++) {
             for (var kind : ChestDeal.deal(hub, seed, 0).values()) chests += Economy.chestPrice(kind, number) / (double) SEEDS;
-            for (var offer : SiteLoot.stock(hub, seed, number).values()) if (offer.goods().meal() == null) shop += offer.price() / (double) SEEDS;
+            for (var offer : SiteLoot.stock(hub, seed, number).values()) {
+                // Of what the locals sell each player may have one.
+                if (offer.goods().meal() == null) shop += offer.price() / (double) SEEDS / (offer.goods().shelf() == null ? 1 : LocalShop.Shelf.values().length);
+            }
         }
         // Halfway through the layer, at the usual pace.
         double difficulty = Economy.difficulty(1, number, 2 * number - 1, (4 * number - 2) * 1200);

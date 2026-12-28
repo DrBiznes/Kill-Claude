@@ -632,7 +632,7 @@ public final class StatsRecorder {
                 if (supply.kind() != Site.SupplyKind.MONEY && beenIn(stats, live, supply.id()) && !live.facts().has("supply", supply.id(), player)) tally.add(Measure.LEFT_SHUT, "supply", 1);
             }
             live.loot().offers().values().forEach(offer -> {
-                if (offer.goods().meal() == null && !live.facts().has("goods", offer.goods().id(), player)) tally.add(Measure.NOT_BOUGHT, RunEvent.Thing.of(offer.stack()).id(), 1);
+                if (offer.goods().meal() == null && !live.loot().had(offer, player)) tally.add(Measure.NOT_BOUGHT, RunEvent.Thing.of(offer.stack()).id(), 1);
             });
         }
     }

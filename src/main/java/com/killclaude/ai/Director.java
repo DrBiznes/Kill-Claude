@@ -11,7 +11,11 @@ import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
 import com.killclaude.items.Tier;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.net.SayPayload;
 import com.killclaude.run.Run;
+import com.killclaude.run.RunEvent;
+import com.killclaude.run.Says;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
 import com.killclaude.run.save.Saved;
@@ -37,8 +41,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * He, during one run: asks the {@link Brain} at the right moments, keeps its plan, and plays it when the openings come. Never waits
- * for an answer. What a card does once it is played is the {@link Table}'s. Server thread only.
+ * He, during one run: says something about what happens, answers whoever talks to him, and plays the cards he chose when the openings
+ * come. Never waits for an answer. What a card does once it is played is the {@link Table}'s. Server thread only.
  */
 public final class Director implements SavePart {
     /** His part of a saved run. Never the key, and nothing about the connection. */
@@ -47,16 +51,23 @@ public final class Director implements SavePart {
     private static final String AGAIN = "he gets a new chance after coming back", BRIEF = "only matters for a few seconds", OWN = "made anew";
 
     /** How long an answer may take before the stand-in does it. */
-    private static final long PLAN_NANOS = 20_000_000_000L, TALK_NANOS = 8_000_000_000L;
+    private static final long PLAN_NANOS = 20_000_000_000L, TALK_NANOS = 8_000_000_000L, REMARK_NANOS = 5_000_000_000L;
     /** Failures in a row before he rests, and for how long. */
     private static final int FAILURES = 3;
     private static final long REST_NANOS = 300_000_000_000L;
-    /** Between two lines of his own accord, between two answers for one player, and answers in a layer. */
-    private static final int LINE_GAP = 45 * 20, TALK_GAP = 4 * 20, TALKS = 60;
-    private static final int REPLAN = 4 * 60 * 20, QUIET = 40 * 20;
+    /** Between two answers for one player, and how often a model may be asked in a layer, whatever the money says. */
+    private static final int TALK_GAP = 3 * 20, TALKS = 60, REMARKS = 70, PLANS = 5;
+    /** Before he plans again without a wool, how long they must have done nothing for a quiet moment, and how long after a wool he waits for the next thing. */
+    private static final int REPLAN = 6 * 60 * 20, QUIET = 40 * 20, SETTLE = 4 * 20;
+    /** Silence before he says something for no reason, and how long he waits for an answer to a question of his. */
+    private static final int SILENCE = 95 * 20, LISTENS = 20 * 20;
+    /** What is kept of the talk. */
+    private static final int TALK = 12;
+    private static final java.util.regex.Pattern YES = java.util.regex.Pattern.compile("(?i)\\b(yes|yeah|yep|yup|ye|y|sure|ok|okay|deal|do it|bring it|lets go|let's go|fine|i'm in|im in)\\b"),
+            NO = java.util.regex.Pattern.compile("(?i)\\b(no|nope|nah|n|no thanks|not now|never|pass|skip)\\b");
     /** An event is an opening for this long: they may still be in the air when it happens. */
     private static final int FRESH = 10 * 20;
-    private static final int HICCUP = 6 * 20;
+    private static final int HICCUP = 6 * 20, ASIDE = 50;
     private static final double NEAR = 8, TOGETHER = 32;
 
     private record Pending(Ask ask, Situation situation, CompletableFuture<Decision> answer, long started, boolean fallback) {}
@@ -81,7 +92,9 @@ public final class Director implements SavePart {
     @NotSaved("the host's choice at the moment")
     private final Brain brain;
     @NotSaved(OWN)
-    private final Brain standIn = new StandIn();
+    private final StandIn standIn;
+    @NotSaved(BRIEF)
+    private final Moments moments = new Moments();
     @Saved(PART)
     private Purse purse;
     /** Null when he only watches. */
@@ -91,11 +104,19 @@ public final class Director implements SavePart {
     private Decision plan = Decision.NOTHING;
     @Saved(PART)
     private String note = "";
+    /** Who made the plan. The same one signs the cards. */
+    @Saved(PART)
+    private Act.Voice planned = Act.Voice.CLAUDE;
     /** A plan that is still on its way is asked for again. */
     @NotSaved("an answer finds nobody once the run is left")
-    private @Nullable Pending planning, talking;
+    private @Nullable Pending planning, talking, remarking;
     @Saved(PART)
-    private int plannedAt, lastLine = -LINE_GAP, talks, played, asked, hiccup;
+    private int plannedAt, lastLine, plans, remarks, talks, played, asked, hiccup;
+    /** When to ask for the next plan, or 0. */
+    @NotSaved("he plans again when he comes back")
+    private int planAt;
+    @NotSaved(BRIEF)
+    private int aside, lastNews;
     @NotSaved(AGAIN)
     private int failures;
     @NotSaved(AGAIN)
@@ -122,6 +143,15 @@ public final class Director implements SavePart {
     private final Map<Opening, Integer> events = new EnumMap<>(Opening.class);
     @NotSaved(BRIEF)
     private final Map<String, Integer> spoke = new HashMap<>();
+    /** Whom he asked something, and when: what they say next is for him. */
+    @NotSaved(BRIEF)
+    private final Map<String, Integer> listens = new HashMap<>();
+    /** The last things said, by him and to him. */
+    @NotSaved(BRIEF)
+    private final List<String> talk = new ArrayList<>();
+    /** From when on he may make each gesture again. */
+    @NotSaved(BRIEF)
+    private final Map<Gesture, Integer> rested = new EnumMap<>(Gesture.class);
     @Saved(PART)
     private final Map<Happening.Kind, Integer> counts = new EnumMap<>(Happening.Kind.class);
     /** Who was given something to trade. */
@@ -144,6 +174,7 @@ public final class Director implements SavePart {
         this.slips = new java.util.Random(run.seed() ^ 0x511B5L);
         this.watcher = new Watcher(run);
         this.brain = brain;
+        this.standIn = brain instanceof StandIn he ? he : new StandIn();
         this.rehearsal = rehearsal;
         this.purse = rehearsal == null ? new Purse(run.seed()) : new Purse(rehearsal);
         this.table = new Table(run, this::ended);
@@ -156,6 +187,7 @@ public final class Director implements SavePart {
             log.write(start);
         }
         run.keep(this);
+        if (brain != null) run.hears(this::written);
         // After that: a new count would wipe out what a run that goes on, or crosses into its next layer, has already cost.
         if (money() != null && !loaded && run.layer() == 1) money().newRun(run.seed());
     }
@@ -163,7 +195,7 @@ public final class Director implements SavePart {
     // ---- Leaving a run and coming back -----------------------------------------------------------
 
     /** The numbers and small things, next to the plan, the purse and what he has seen. */
-    record State(int plannedAt, int lastLine, int talks, int played, int asked, int hiccup, boolean arrived, int answers, int missed, String note, double spent,
+    record State(int plannedAt, int lastLine, int plans, int remarks, int talks, int played, int asked, int hiccup, boolean arrived, int answers, int missed, String note, @Nullable Act.Voice planned, double spent,
             Map<Happening.Kind, Integer> counts, Set<UUID> prepared) {}
 
     @Override
@@ -174,7 +206,7 @@ public final class Director implements SavePart {
     @Override
     public CompoundTag save(HolderLookup.Provider registries) {
         // An opening he planned for the arrival is over by the time anyone comes back.
-        return pack(new State(planning != null ? 0 : plannedAt, lastLine, talks, played, asked, hiccup, arrived, answers, missed, note, money() == null ? spentBefore : money().run(),
+        return pack(new State(planning != null ? 0 : plannedAt, lastLine, plans, remarks, talks, played, asked, hiccup, arrived, answers, missed, note, planned, money() == null ? spentBefore : money().run(),
                 new EnumMap<>(counts), new TreeSet<>(prepared)), later(plan), purse.saved(table.open()), table.saved(), watcher.saved());
     }
 
@@ -184,7 +216,6 @@ public final class Director implements SavePart {
         tag.putString("Purse", GSON.toJson(purse));
         if (table != null) tag.putString("Bet", GSON.toJson(table));
         tag.put("Plays", list(plan.plays()));
-        tag.put("Lines", list(plan.lines()));
         // One by one: a long run has more of them than fit in one text.
         tag.put("Happened", list(seen.all()));
         tag.putString("Seen", GSON.toJson(new Watcher.State(seen.players(), seen.taken(), List.of(), seen.wools(), seen.mountains(), seen.bell())));
@@ -214,7 +245,6 @@ public final class Director implements SavePart {
         Table.State bet = tag.contains("Bet") ? read(tag.getString("Bet"), Table.State.class) : null;
         // What is no longer in the game reads as null.
         List<Decision.Play> plays = list(tag, "Plays", Decision.Play.class).stream().filter(p -> p.card() != null && p.opening() != null).toList();
-        List<Decision.Line> lines = list(tag, "Lines", Decision.Line.class).stream().filter(l -> l.on() != null).toList();
         Watcher.State s = read(tag.getString("Seen"), Watcher.State.class);
         Watcher.State seen = new Watcher.State(List.copyOf(s.players()), Set.copyOf(s.taken()), list(tag, "Happened", Happening.class), s.wools(), s.mountains(), s.bell());
         Map<Happening.Kind, Integer> newCounts = new EnumMap<>(Happening.Kind.class);
@@ -226,10 +256,13 @@ public final class Director implements SavePart {
         watcher.load(seen);
         purse = newPurse;
         table.load(bet);
-        plan = new Decision("", plays, lines, null);
+        plan = new Decision("", plays, null);
         note = String.valueOf(state.note);
+        planned = state.planned == null ? Act.Voice.CLAUDE : state.planned;
         plannedAt = state.plannedAt;
         lastLine = state.lastLine;
+        plans = state.plans;
+        remarks = state.remarks;
         talks = state.talks;
         played = state.played;
         asked = state.asked;
@@ -248,9 +281,10 @@ public final class Director implements SavePart {
     /** Everybody hears once where their words go, and the host why it isn't the real one they set up. */
     private void notice() {
         if (why != null) tellHost(Component.translatable("killclaude.director.stand_in." + why));
-        if (!(brain instanceof ModelBrain model)) return;
+        // In the ending he is gone, so nothing is sent.
+        if (run.stage() || !(brain instanceof ModelBrain model)) return;
         Component text = Component.translatable("killclaude.director.notice", model.provider()).withStyle(ChatFormatting.GRAY);
-        run.party().forEach(p -> p.sendSystemMessage(text));
+        run.audience().forEach(p -> p.sendSystemMessage(text));
     }
 
     /** Only whoever opened the world hears about keys and money. */
@@ -278,7 +312,7 @@ public final class Director implements SavePart {
 
     /** What he would read now. */
     public Situation situation() {
-        return watcher.situation(layer, act.voice(asked), purse, Moves.find(watcher, purse), note);
+        return watcher.situation(layer, act.voice(asked), purse, Moves.find(watcher, purse), note, talk);
     }
 
     /** The last page he was asked with and what came of it, or empty. */
@@ -296,54 +330,139 @@ public final class Director implements SavePart {
         int now = run.ticks();
         if (planning != null) planning = poll(planning, PLAN_NANOS);
         if (talking != null) talking = poll(talking, TALK_NANOS);
+        if (remarking != null) remarking = poll(remarking, REMARK_NANOS);
         table.tick();
-        // Not before he has seen who is there.
-        boolean ask = plannedAt == 0 && watcher.knowsEverybody();
         if (!noticed && watcher.knowsEverybody()) {
             noticed = true;
             notice();
         }
         for (Happening happening : news) {
             write("happened", happening.text());
+            lastNews = now;
             switch (happening.kind()) {
                 case FIGHT_WON -> events.put(Opening.AFTER_FIGHT, now);
-                case WOOL -> events.put(Opening.AFTER_BRANCH, now);
+                case WOOL -> {
+                    events.put(Opening.AFTER_BRANCH, now);
+                    planAt = now + SETTLE;
+                }
                 default -> {}
             }
-            ask |= happening.kind() == Happening.Kind.WOOL || happening.kind() == Happening.Kind.BELL;
-            react(happening);
+            moments.add(happening);
             // Layer 1: the only sign that anything is wrong with him.
             if (happening.kind() == Happening.Kind.BELL && act == Act.HIMSELF) hiccup = now + HICCUP;
         }
+        // The ending is written, every word of it. It begins with the win of the last layer: he runs ahead then.
+        if (run.stage() || run.outcome() != null && run.homeNext()) return;
+        // Somebody's first arrival has words of its own. He plans meanwhile, and what he had for the arrival waits.
+        if (run.outcome() == null && run.party().stream().anyMatch(com.killclaude.world.hub.opening.Opening::running)) {
+            events.computeIfPresent(Opening.ARRIVE, (opening, at) -> now);
+            think(now);
+            return;
+        }
+        speak(now);
         if (run.outcome() != null) return;
         if (hiccup > 0 && now >= hiccup) {
             hiccup = 0;
-            if (!run.finaleStarted()) written(Act.Voice.CLAUDE, "hiccup");
+            if (!run.finaleStarted()) ours(Act.Voice.CLAUDE, "hiccup", "", Says.Face.WORRIED);
         }
-        ask |= now - plannedAt >= REPLAN && !watcher.fighting() && everyoneOutside();
-        if (ask && !run.finaleStarted()) {
-            plannedAt = Math.max(1, now);
-            // A newer plan replaces one that is still being thought about.
-            planning = ask(Ask.PLAN);
+        if (aside > 0 && now >= aside) {
+            aside = 0;
+            ours(Act.Voice.COPY, "aside", "", Says.Face.SMUG);
         }
+        think(now);
         if (now % 20 == 0) {
             if (rehearsal == null) openings();
             else rehearse();
         }
     }
 
+    /** A plan is the dearest thing he asks for: at the start, after each wool, and later only once he has nothing left to play. */
+    private void think(int now) {
+        // Not before he has seen who is there.
+        if (plannedAt == 0 && watcher.knowsEverybody()) planAt = now;
+        if (planAt == 0 && plan.plays().isEmpty() && now - plannedAt >= REPLAN && !watcher.fighting() && everyoneOutside()) planAt = now;
+        if (planAt == 0 || now < planAt || planning != null) return;
+        planAt = 0;
+        plannedAt = Math.max(1, now);
+        if (run.finaleStarted() || purse.left() <= 0 || plans >= PLANS) return;
+        plans++;
+        planning = ask(Ask.PLAN);
+    }
+
+    /** About the one thing that is worth a word now, if there is one. */
+    private void speak(int now) {
+        if (talking != null || remarking != null) return;
+        boolean over = run.outcome() != null, boss = !over && watcher.fightingABoss();
+        if (!over && !boss && !watcher.fighting() && now - Math.max(lastLine, lastNews) >= SILENCE && watcher.knowsEverybody()) {
+            lastNews = now;
+            moments.add(new Happening(now, Happening.Kind.QUIET, "", "", ""));
+        }
+        Happening best = moments.next(now, lastLine, boss);
+        if (best == null) return;
+        Ask ask = Ask.remark(best);
+        if (remarks >= REMARKS) {
+            remarking = ask(ask, standIn);
+            return;
+        }
+        remarks++;
+        remarking = ask(ask);
+    }
+
     void killed(ServerPlayer player, TriggerContext ctx) {
         watcher.killed(player, ctx);
     }
 
-    /** Somebody said something with his name in it. */
+    void hurt(ServerPlayer player) {
+        watcher.hurt(player);
+        table.hurt(player);
+    }
+
+    void told(RunEvent event) {
+        watcher.told(event);
+    }
+
+    /**
+     * Whether this is for him: his name is in it, nobody else is here, or he has just asked this player something. Nothing else that is
+     * said in the chat is looked at or kept.
+     */
+    boolean meant(ServerPlayer player, String text) {
+        String who = watcher.tag(player);
+        if (brain == null || who == null || run.stage() || run.claudeGone()) return false;
+        return text.toLowerCase(java.util.Locale.ROOT).contains("claude") || run.party().size() == 1 || run.ticks() - listens.getOrDefault(who, -LISTENS) < LISTENS
+                || table.note(player) != null && brief(text) && (YES.matcher(text).find() || NO.matcher(text).find());
+    }
+
+    private static boolean brief(String text) {
+        return text.strip().length() <= 24;
+    }
+
+    /** Somebody said something to him. */
     void said(ServerPlayer player, String text) {
         String who = watcher.tag(player);
         int now = run.ticks();
-        if (brain == null || who == null || run.outcome() != null || talking != null || talks >= TALKS || now - spoke.getOrDefault(who, -TALK_GAP) < TALK_GAP) return;
+        if (who == null || run.outcome() != null) return;
+        // A yes to the note in front of them is as good as using it.
+        if (table.note(player) != null && brief(text)) {
+            boolean yes = YES.matcher(text).find(), no = NO.matcher(text).find();
+            if (yes != no) {
+                if (yes) table.use(player);
+                else table.refuse(player);
+                return;
+            }
+        }
+        if (talking != null || now - spoke.getOrDefault(who, -TALK_GAP) < TALK_GAP) return;
         spoke.put(who, now);
-        talks++;
-        talking = ask(new Ask(who, Referee.plain(text, Referee.SAID)));
+        listens.remove(who);
+        Ask ask = new Ask(who, Referee.plain(text, Referee.SAID));
+        if (ask.said().isEmpty()) return;
+        if (talks++ < TALKS) {
+            talking = ask(ask);
+            if (!talking.fallback) {
+                SayPayload thinks = SayPayload.thinking(talking.situation.voice() == Act.Voice.COPY);
+                run.party().forEach(p -> KcNetwork.sendToPlayer(p, thinks));
+            }
+        } else talking = ask(ask, standIn);
+        remember(who + ": " + ask.said());
     }
 
     /** The run is over. An answer that is still on its way finds nobody. */
@@ -351,12 +470,14 @@ public final class Director implements SavePart {
         table.clear();
         planning = null;
         talking = null;
+        remarking = null;
         plan = Decision.NOTHING;
         write("end", String.valueOf(run.outcome()));
         Money money = money();
         if (money == null) return;
+        ((ModelBrain) brain).tally().forEach((kind, tally) -> write("tokens", kind.name().toLowerCase(java.util.Locale.ROOT) + ": " + tally));
         write("cost", Money.text(money.run()) + ", " + missed + " of " + answers + " answers from the stand-in");
-        tellHost(Component.translatable("killclaude.director.cost", Money.text(money.run()), answers, missed));
+        if (answers > 0) tellHost(Component.translatable("killclaude.director.cost", Money.text(money.run()), answers, missed));
     }
 
     // ---- Asking ----------------------------------------------------------------------------------
@@ -372,7 +493,7 @@ public final class Director implements SavePart {
     private Pending ask(Ask ask, Brain who) {
         Situation situation = situation();
         // The stand-in jumping in for a failed answer is still the same turn.
-        if (who != standIn || resting) asked++;
+        if (who == brain || resting) asked++;
         CompletableFuture<Decision> answer;
         try {
             answer = who.decide(situation, ask);
@@ -380,7 +501,7 @@ public final class Director implements SavePart {
             answer = CompletableFuture.failedFuture(e);
         }
         if (log != null) {
-            JsonObject entry = DirectorLog.entry(ask.isPlan() ? "plan" : "talk", run.ticks());
+            JsonObject entry = DirectorLog.entry(ask.kind().name().toLowerCase(java.util.Locale.ROOT), run.ticks());
             entry.addProperty("brain", who.name());
             entry.add("page", DirectorLog.array(situation.lines(ask)));
             log.write(entry);
@@ -402,7 +523,7 @@ public final class Director implements SavePart {
         }
         Referee.Checked checked = Referee.check(raw, p.situation, p.ask);
         Decision d = checked.decision();
-        boolean empty = d.plays().isEmpty() && d.lines().isEmpty() && d.reply() == null;
+        boolean empty = d.plays().isEmpty() && d.reply() == null;
         if (empty && !checked.dropped().isEmpty()) return failed(p, "nothing usable: " + checked.dropped().getFirst(), Model.Problem.NONSENSE);
         if (!p.fallback) {
             failures = 0;
@@ -415,8 +536,9 @@ public final class Director implements SavePart {
             plan = arrived ? later(d) : d;
             arrived = true;
             note = d.note();
+            planned = p.situation.voice();
         } else {
-            answer(d, p.ask);
+            answer(d, p);
         }
         return null;
     }
@@ -424,7 +546,7 @@ public final class Director implements SavePart {
     private static Decision later(Decision d) {
         List<Decision.Play> plays = d.plays().stream().map(p -> p.opening() != Opening.ARRIVE ? p
                 : new Decision.Play(Opening.OUTSIDE, p.card(), p.option(), p.who(), p.line())).toList();
-        return new Decision(d.note(), plays, d.lines(), d.reply());
+        return new Decision(d.note(), plays, d.reply());
     }
 
     /** This moment goes to the stand-in, which answers at once. */
@@ -440,7 +562,7 @@ public final class Director implements SavePart {
             restUntil = System.nanoTime() + REST_NANOS;
             KillClaude.LOGGER.warn("[director] {} rests after {} failures: {}", brain.name(), failures, why);
             if (brain instanceof ModelBrain) tellHost(Component.translatable("killclaude.director.rests", Component.translatable(problem.key())));
-            if (problem == Model.Problem.CAP) written(act.voice(asked), "tired");
+            if (problem == Model.Problem.CAP) ours(act.voice(asked), "tired", "", Says.Face.SAD);
         }
         return ask(p.ask, standIn);
     }
@@ -463,57 +585,58 @@ public final class Director implements SavePart {
         out.add("ANSWER");
         Decision d = checked.decision();
         for (Decision.Play play : d.plays()) out.add("  at " + play.opening().id() + ": " + play.card().id() + " " + play.option() + " " + play.who() + ", \"" + play.line() + "\"");
-        for (Decision.Line line : d.lines()) out.add("  on " + line.on().id() + (line.who().isEmpty() ? "" : " " + line.who()) + ": \"" + line.text() + "\"");
-        if (d.reply() != null) out.add("  says: \"" + d.reply().text() + "\"");
+        if (d.reply() != null) out.add("  says: \"" + d.reply().text() + "\"" + (d.reply().gesture() == Gesture.NONE ? "" : ", " + d.reply().gesture().id()));
         for (String why : checked.dropped()) out.add("  DROPPED " + why);
         return out;
     }
 
     // ---- Speaking --------------------------------------------------------------------------------
 
-    private void answer(Decision d, Ask ask) {
+    private void answer(Decision d, Pending p) {
+        Ask ask = p.ask;
+        Act.Voice voice = p.situation.voice();
+        Decision.Reply reply = d.reply();
         if (!d.plays().isEmpty()) {
             Decision.Play play = d.plays().getFirst();
-            if (play(play)) return;
+            if (play(play, voice)) return;
             // His words may promise the card that didn't come, so they go too.
-            Referee.Checked other = Referee.check(standIn.decide(situation(), new Ask(ask.who(), "")).join(), situation(), ask);
-            if (other.decision().reply() != null) say(other.decision().reply().text());
-            return;
+            reply = standIn.decide(p.situation, new Ask(ask.who(), "")).join().reply();
         }
-        if (d.reply() != null) say(act.slip(d.reply().text(), slips));
-    }
-
-    /** The line he prepared for this, if it is time for one. Each is used once. */
-    private void react(Happening happening) {
-        // How his own card ended is always worth a word.
-        boolean card = switch (happening.kind()) {
-            case BET_WON, BET_LOST, TRADED, RIVAL_DOWN, RULES_DONE, LET_GO -> true;
-            default -> false;
-        };
-        if (!card && run.ticks() - lastLine < LINE_GAP || watcher.fightingABoss() && run.outcome() == null) return;
-        Decision.Line line = plan.lines().stream().filter(l -> l.on() == happening.kind() && l.who().equals(happening.who())).findFirst()
-                .or(() -> plan.lines().stream().filter(l -> l.on() == happening.kind() && l.who().isEmpty()).findFirst()).orElse(null);
-        if (line == null) {
-            String ours = card ? StandIn.say(act.voice(asked), "on." + happening.kind().id(), called(happening.who()), slips) : null;
-            if (ours != null) say(ours);
-            return;
+        if (reply == null) return;
+        boolean copy = voice == Act.Voice.COPY;
+        String line = act.slip(reply.text(), slips);
+        say(line, reply.face(), copy);
+        if (!ask.who().isEmpty() && line.endsWith("?")) listens.put(ask.who(), run.ticks());
+        ServerPlayer player = ask.who().isEmpty() ? run.party().stream().filter(q -> !q.isSpectator()).findFirst().orElse(null) : watcher.player(ask.who());
+        if (player != null && run.ticks() >= rested.getOrDefault(reply.gesture(), 0) && reply.gesture().make(run, watcher, player)) {
+            rested.put(reply.gesture(), run.ticks() + reply.gesture().rest);
+            write("gesture", reply.gesture().id() + " " + ask.who());
         }
-        List<Decision.Line> rest = new ArrayList<>(plan.lines());
-        rest.remove(line);
-        plan = new Decision(plan.note(), plan.plays(), List.copyOf(rest), null);
-        say(act.slip(line.text(), slips));
     }
 
     /** One of our own lines. */
-    private void written(Act.Voice voice, String key) {
-        String line = StandIn.say(voice, key, "", slips);
-        if (line != null) say(line);
+    private void ours(Act.Voice voice, String key, String name, Says.Face face) {
+        String line = standIn.fresh(voice, key, name, slips);
+        if (line != null) say(line, face, voice == Act.Voice.COPY);
     }
 
-    private void say(String line) {
+    /** A line that belongs to a place or a boss was said. He doesn't talk over it, but on layer 3 the other one can't always hold back. */
+    private void written(Says says) {
+        lastLine = run.ticks();
+        remember("you: " + says.text().getString());
+        if (act == Act.TWO_VOICES && !says.tip() && !run.stage() && slips.nextInt(3) == 0) aside = run.ticks() + ASIDE;
+    }
+
+    private void remember(String said) {
+        talk.add(said);
+        if (talk.size() > TALK) talk.removeFirst();
+    }
+
+    private void say(String line, Says.Face face, boolean copy) {
         lastLine = run.ticks();
         String text = situation().named(line);
-        run.say(Component.literal(text));
+        run.say(new Says(Component.literal(text), face, false, copy));
+        remember("you: " + text);
         write("said", text);
     }
 
@@ -527,7 +650,7 @@ public final class Director implements SavePart {
         if (plan.plays().isEmpty() || !purse.ready(run.ticks()) || watcher.fighting()) return;
         Set<Opening> open = open();
         for (Decision.Play play : plan.plays()) {
-            if (open.contains(play.opening()) && play(play)) return;
+            if (open.contains(play.opening()) && play(play, planned)) return;
         }
     }
 
@@ -575,7 +698,7 @@ public final class Director implements SavePart {
     }
 
     /** Puts a card on the table if that is still right. */
-    private boolean play(Decision.Play play) {
+    private boolean play(Decision.Play play, Act.Voice voice) {
         if (!purse.ready(run.ticks()) || !calm(play)) return false;
         Legal legal = Referee.still(play, Moves.find(watcher, purse));
         if (legal == null) return false;
@@ -590,11 +713,14 @@ public final class Director implements SavePart {
         boolean strange = act.strange(played++);
         List<Decision.Play> rest = new ArrayList<>(plan.plays());
         rest.remove(play);
-        plan = new Decision(plan.note(), List.copyOf(rest), plan.lines(), null);
+        plan = new Decision(plan.note(), List.copyOf(rest), null);
         write("played", legal.card().id() + " " + legal.option() + " " + legal.who());
-        String other = strange ? StandIn.say(Act.Voice.COPY, "card." + legal.card().id(), called(legal.who()), slips) : null;
-        say(other == null ? play.line() : other);
-        if (other != null) written(Act.Voice.CLAUDE, "not_mine");
+        String other = strange ? standIn.fresh(Act.Voice.COPY, "card." + legal.card().id(), called(legal.who()), slips) : null;
+        if (other == null) say(play.line(), voice == Act.Voice.COPY ? Says.Face.SMUG : Says.Face.DELIGHTED, voice == Act.Voice.COPY);
+        else {
+            say(other, Says.Face.SMUG, true);
+            ours(Act.Voice.CLAUDE, "not_mine", "", Says.Face.WORRIED);
+        }
         return true;
     }
 
@@ -604,8 +730,9 @@ public final class Director implements SavePart {
         run.party().forEach(this::prepare);
         for (Legal legal : Moves.find(watcher, purse)) {
             if (!legal.now() || slips.nextInt(3) == 0) continue;
-            String line = StandIn.say(act.voice(played), "card." + legal.card().id(), called(legal.who()), slips);
-            if (line != null && play(new Decision.Play(Opening.NOW, legal.card(), legal.option(), legal.who(), line))) return;
+            Act.Voice voice = act.voice(played);
+            String line = standIn.fresh(voice, "card." + legal.card().id(), called(legal.who()), slips);
+            if (line != null && play(new Decision.Play(Opening.NOW, legal.card(), legal.option(), legal.who(), line), voice)) return;
         }
     }
 
@@ -630,7 +757,7 @@ public final class Director implements SavePart {
         };
         if (kind == null) return;
         counts.merge(kind, 1, Integer::sum);
-        react(watcher.card(kind, card.who().equals(Legal.ALL) ? "" : card.who(), card.option()));
+        moments.add(watcher.card(kind, card.who().equals(Legal.ALL) ? "" : card.who(), card.option().replace('_', ' ')));
     }
 
     /** How often a card has ended this way. */

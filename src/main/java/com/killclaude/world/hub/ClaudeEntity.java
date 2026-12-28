@@ -90,6 +90,19 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
         setYBodyRot(postYaw);
     }
 
+    /** Held in the air by a scene that moves him itself, a call for each tick. */
+    public void hover(Vec3 at, float yaw) {
+        post = at;
+        postYaw = yaw;
+        setNoGravity(true);
+        setDeltaMovement(Vec3.ZERO);
+        getNavigation().stop();
+        setPos(at);
+        setYRot(yaw);
+        setYHeadRot(yaw);
+        setYBodyRot(yaw);
+    }
+
     public String role() {
         return role;
     }

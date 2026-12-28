@@ -86,7 +86,7 @@ public final class HudFeed {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             boolean zone = CombatZones.isCombatZone(player);
             Run run = RunManager.current();
-            if (run != null && !run.has(player)) run = null;
+            if (run != null && !run.has(player) && !com.killclaude.watch.Watchers.isWatching(player)) run = null;
             List<ServerPlayer> party = !zone ? List.of() : run != null ? run.party() : player.serverLevel().players();
             HudPayload payload = payload(player, zone, run, party, fights);
             if (!payload.equals(SENT.put(player.getUUID(), payload))) KcNetwork.sendToPlayer(player, payload);
@@ -101,7 +101,8 @@ public final class HudFeed {
             members.add(new HudPayload.Member(p.getUUID(), p.getScoreboardName(), downed ? 0 : p.getHealth(), p.getMaxHealth(), downed));
         }
         if (zone && run == null) members.addAll(EXTRA_PARTY);
-        double difficulty = run != null ? run.difficulty() : zone ? extraDifficulty : 0;
+        // It is his face that shows it.
+        double difficulty = run != null ? run.claudeGone() ? 0 : run.difficulty() : zone ? extraDifficulty : 0;
         boolean clock = run != null ? run.clockRunning() : extraClock;
         return new HudPayload((float) difficulty, clock, zone ? fights : List.of(), members, stats(player));
     }

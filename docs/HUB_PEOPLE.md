@@ -9,7 +9,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 1. **You never need them.** Everything a person or a dial does is also in a menu, and nobody stands in the way.
 2. **Set lines, no live calls.** Only Claude himself (§7) may answer live.
-3. **At most 60 characters,** without what fills them in. Haiku's are three short rows and may be longer.
+3. **At most 60 characters,** without what fills them in. Haiku's are three short rows, Mythos' a riddle and its answer; those may have 90.
 4. **Nobody explains the plot, and Grok's name is nowhere before the final boss is beaten.** We leave it out of the lines after the win too, so one test covers all of them.
 5. **The joke is on the building or on what they say, and it is fond.** Sonnet 3.5's theories are never about real people, politics or groups.
 6. **The first hub is off by a little:** a letter wrong in a name, a line said twice, a short freeze. Never the host, never the early Claudes, who are the same in both.
@@ -18,7 +18,8 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 | Where | Who | What they do |
 |---|---|---|
-| Campfire | **Fable 5** (the newest, so the tent is theirs), **Sonnet 4.5,** **Haiku 4.5** | Stories, soup, speed. They talk to each other, and gossip |
+| Campfire | **Sonnet 5** (the newest, so the tent is theirs. Claude himself is the Fable, so no Fable sits here), **Sonnet 4.5,** **Haiku 4.5** | Stories, soup, speed. They talk to each other, and gossip |
+| The great oak in the yard | **Old Man Mythos** (**Decided**, james, 2026-12-28: "an old man mythos in town with a beard") | Older than all the others, without a job, the same in both versions. A riddle, then a plain answer that is a real tip. A few lines about names and signatures make sense only after the ending; no more of those before the win. Afterwards he knew all along |
 | Post office | The postmaster | Invitations (§4) |
 | Landing | The greeter | Says what is where |
 | Training ground | The scorekeeper | Counts your hits |
@@ -37,14 +38,43 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 
 **Who is at the campfire changes** later: the three above are there for now, and once the Old Town stands one of them swaps with a visitor from it now and then.
 
+## 2a. Who they are
+
+**One personality, one want.** Each says it once, the first time a player meets them, and has got it after the win. What they want also stands in their house, without words (`HubLives`). Walls, roofs, plots and roads are [HUB.md](HUB.md)'s; `HubLives` only adds small things.
+
+| Who | Is | Wants | You see it | After the win |
+|---|---|---|---|---|
+| Lighthouse keeper | Lonely, faithful, writes everything down | A ship, any ship | A bed made up for her captain, two small ones on the shelf | Logs the greeter's, twice |
+| Greeter | An enthusiast who has never sailed | His ship to look as if she sails | Ribs in the water beside the pier | She sails, as far as her chain |
+| Postmaster | Knows everybody's mail | One letter of his own | One pigeonhole kept clean, with a candle in it | It holds a letter |
+| Tinkerer | Can't leave anything alone | His helper on the crane to wave | The helper, one arm | It is lit and waves |
+| Curator | An expert on chickens who never met one | To see a live one | The skeleton | One came. It is tiny |
+| Gardener | Plain, gentle | The gray thing gone from the flowers | A gray lump beside the kitchen | A Keeper's seed is up there |
+| Baker | Always one more plate | The Keepers back at the table | Laid for eight, seven chairs | Everybody came |
+| Storekeeper | Proud of a system | Somebody to ask about it | Rows and rows | It was himself. Still counts |
+| Scorekeeper | Honest to a fault | A reason to give a ten | | Gave it to the straw, for patience |
+| Rancher | Outnumbered, calm | One nap | | Four minutes |
+| Sonnet 5, Sonnet 4.5, Haiku 4.5 | Stories, patience, speed | An ending, a finished soup, somebody to race | The fire | All three have it, and nobody dares to eat the soup |
+| Librarian, stargazer, fisher, archivist | Quiet, dreamy, content, fond | The last page, a name for the best star, no fish, to remember the old ones | | |
+| Claude 2, Sonnet 3.7, Opus 4 | Too careful, too eager, nearly there | To place one block, to be told to stop, to see upstairs | Their houses | Nearly, all three. The Old Town is the same in both hubs, so only their lines change |
+| Sonnet 3.5, Opus 3, Opus 3.5, Haiku | Certain, moved, unseen, content | To be believed, to finish the poem, an audience, a guest | Their houses | |
+| Claudius, the Bridge, the lost Claude | | To earn one coin, to be asked how he is, the exit | Their places | One coin, framed. The frame cost three |
+
+**They talk about each other,** by their jobs. The greeter and the lighthouse keeper want the same ship and don't know it; Mythos does.
+
+**Told apart from afar** by hats, goggles, a moustache or a pencil behind the ear (`client/Hats`): boxes on the head, each with a color. In the first hub they sit crooked.
+
 ## 3. How they talk
 
 - **A bubble over the head,** the same one the shopkeepers have, instead of a line in the chat. Everyone near sees it.
+- **The first time** a player meets somebody, they introduce themselves. It is kept in the player's profile (`Known`). After the win only those who weren't home before still do.
+- **A freed Keeper is news:** until the win it is what everybody says first, for as long as they have a line about it. It counts for the player who clicks.
 - **Coming near** gets you a greeting, once a visit. **A right click** gets you a line, never the same twice in a row. What is new since the win comes first.
 - **By themselves:** with a player within 10 blocks and nobody clicking, the campfire plays a short scene of three lines every 25 to 45 seconds. A click interrupts it.
 - **Gossip** about an early Claude is said only by somebody newer than them.
 
-**The lines** are in `src/main/lang/en_us/hub_people.json`: `killclaude.people.<who>.<any|before|after>.<event>.<n>`, n from 1 without gaps. `any` counts in both versions, the other two are added to it.
+**The lines** are in `src/main/lang/en_us/hub_people.json`: `killclaude.people.<who>.<any|before|freed|after>.<event>.<n>`, n from 1 without gaps. `any` counts in both versions, `before` and `after` are added to it, `freed` is for before the win once a Keeper is free. `first.greet` is the introduction, and everybody needs one.
+**Mind what stays true:** a line about a wish that comes true belongs in `before`, not in `any`.
 **To add a line, edit only that file.** Scenes are `killclaude.people.scene.<scene>.<n>`; which of the three says which line is in code. A scene that starts with `before_` or `after_` belongs to that version.
 
 ## 4. Inviting a friend at the post office
@@ -90,12 +120,16 @@ Package `world/hub/people`, with its own `client` part.
 | `Postmaster`, `Post`, `LetterPayloads` | The counter: bell, envelopes, the letter, the heads. Clicks are taken before `Hub.onUseBlock`, only at those two blocks |
 | `client/Letters` | The host's own game: opens the world through `InviteLink`, draws and copies the address |
 | `rooms/content/hub/HubPeople` | Places: labels and what lies on the counter |
+| `Known` | Whom a player has met |
+| `rooms/content/hub/HubLives` | What stands in the houses because of who lives there |
+| `client/Hats` | What they wear on their heads. A new one is one line |
+| `client/Beard` | Mythos' beard, a model of a few boxes that hangs on his head |
 | `client/SpeechBubble` | The bubble, shared with the shopkeepers |
 
 - **The workbench** is a package of its own, `world/hub/bench`: `Dial` (what there is to set), `Bench` (the block and the bench), `client/BenchClient` (turns, reads and draws). A new dial is one name in `Dial`, its option in `BenchClient` and one line in the art script.
 - **Art:** `python3 art/scripts/hub_people_art.py` paints skins, letter and envelopes, `hub_bench_art.py` the dials and their models.
 - **Tests:** `HubPeopleGameTests` holds every line to its length, its numbering and the forbidden name, and everybody to a place and lines in both versions.
-- **Trying it:** playground, board HUB PEOPLE: the campfire, the post office and Claude's house, before and after. Board OLD TOWN leads to the early Claudes and the small finds (robot: `KC_SELFTEST_ONLY=old_town`). Board HUB BUILDINGS leads to the workshop, the museum and the lighthouse (robot for the four who look after things there and in the storage hall: `KC_SELFTEST_ONLY=indoors`). Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
+- **Trying it:** playground, board HUB PEOPLE: the campfire, the post office, Claude's house and Mythos, before and after. Board OLD TOWN leads to the early Claudes and the small finds (robot: `KC_SELFTEST_ONLY=old_town`). Board HUB BUILDINGS leads to the workshop, the museum and the lighthouse (robot for the four who look after things there and in the storage hall: `KC_SELFTEST_ONLY=indoors`). Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
 - **For a run's save and the live director:** nothing. Nobody here is saved, a letter is taken away when you leave the hub, and he doesn't play here.
 
 ## 7. Claude himself, who walks about
@@ -122,12 +156,12 @@ It speaks only vanilla's protocol and not our mods', would take a place in the p
 | `waiting` | On the landing, when a party comes back from a run that was won or lost |
 | `leading` | Shows somebody the way, for other code (`HubClaude.lead`) |
 
-He likes places near players best. **Greeting, mumbling and answering** are set lines in `hub_claude.json`: `killclaude.hub_claude.<event>.<n>`, and `doing.<id>.<n>` for what he mumbles at a chore. What he says live is the director's ([AI_DIRECTOR.md](AI_DIRECTOR.md)); it reaches him through `HostEntity.say`.
+He likes places near players best. **Greeting, mumbling and answering** are set lines in `hub_claude.json`: `killclaude.hub_claude.<event>.<n>`, and `doing.<id>.<n>` for what he mumbles at a chore. When you type near him he answers ([AI_DIRECTOR.md](AI_DIRECTOR.md) §5).
 
 **In code,** `world/hub/host`: `Mind` is his day, `HostEntity` the body, `Ways` the roads as a net (`Homestead.ROADS`), `BuildingSite` what he builds, `HubClaude` the way in for others: `near`, `lead`, `stopLeading`, `ring`. Places are in `rooms/content/hub/HubHost`.
 **A new chore** is one name in `Chore`, its places in `HubHost.CHORES`, a line in `Mind.work` and one in the lang file.
 **What he puts into the world** is taken away before it is saved, so the land always matches its plan.
-**Trying it:** playground, board WALKING CLAUDE. **Robots:** `KC_SELFTEST_ONLY=host` for every chore, `host_people` for clicks, the bell, the gate, coming back from a run and leading. `HubHostGameTests` holds every place to having ground and a way to it.
+**Trying it:** playground, board WALKING CLAUDE. **Robots:** `KC_SELFTEST_ONLY=host` for every chore, `host_people` for clicks, the bell, the gate, coming back from a run and leading, `host_chat` for typing near him. `HubHostGameTests` holds every place to having ground and a way to it.
 
 ## 8. Still to come
 

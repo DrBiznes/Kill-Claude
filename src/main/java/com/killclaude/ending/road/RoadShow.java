@@ -7,6 +7,7 @@ import static com.killclaude.ending.road.LongWay.LOW;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.ending.GrokVoice;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.show.Prop;
@@ -46,6 +47,9 @@ final class RoadShow extends Show {
     private static final double SAND_RADIUS = 1.9, SAND_HURTS = 4;
     private static final int MOST_DEBRIS = 36;
 
+    /** How far north somebody has to be for each thing the loudspeakers say. The last stretch is quiet. */
+    static final int[] SPEAKERS = {-6, -52, -98, -142, -186, -246, -306, -366, -452, -520, -590, -655, -725};
+
     /** Where each playground button starts, by its id: feet and which way is ahead. */
     private static @Nullable Vec3 startsAt;
 
@@ -78,12 +82,31 @@ final class RoadShow extends Show {
     /** Everything south of this is gone, and when it started. */
     private double edge = CRASH + 1;
     private int crashed;
+    /** Whoever built all this. Nobody says his name before the last fight. */
+    private final GrokVoice voice;
+    private int speaker;
     private @Nullable Prop light;
     private Vec3 lightHome = Vec3.ZERO, lightAt = Vec3.ZERO;
 
     RoadShow(LiveSite live, Falling road) {
         super(live);
         this.road = road;
+        this.voice = new GrokVoice(live);
+    }
+
+    private void speak(List<ServerPlayer> here, double first) {
+        if (part == Part.SHORE || part == Part.DONE) {
+            voice.stop();
+            return;
+        }
+        if (speaker >= SPEAKERS.length || first > SPEAKERS[speaker] || voice.talking()) return;
+        // Whoever is fast misses some.
+        while (speaker + 1 < SPEAKERS.length && first <= SPEAKERS[speaker + 1]) speaker++;
+        String key = "road." + ++speaker;
+        ServerPlayer front = here.stream().min(java.util.Comparator.comparingDouble(this::z)).orElseThrow();
+        voice.say(key, front.position().add(0, 8, -14), 4);
+        Component line = Component.translatable("killclaude.ending.speaker.says", Component.translatable("killclaude.ending." + key)).withStyle(net.minecraft.ChatFormatting.GRAY);
+        site.run.party().forEach(p -> p.sendSystemMessage(line));
     }
 
     @Override
@@ -99,6 +122,7 @@ final class RoadShow extends Show {
             case SHORE -> shore(here);
             case DONE -> { }
         }
+        speak(here, first);
         tidyUp();
         guide(first);
         return false;
@@ -355,6 +379,7 @@ final class RoadShow extends Show {
 
     @Override
     public void end() {
+        voice.stop();
         debris.forEach(d -> d.prop().discard());
         debris.clear();
         loads.forEach(l -> { if (l.prop != null) l.prop.discard(); });

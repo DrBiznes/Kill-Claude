@@ -45,7 +45,7 @@ each button and the button in front of it. The **GO TO** board on the plaza take
 | **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10). THE LONG WAY HOME plays the way to the last fight, whole or from any stretch ([FINALE.md](../FINALE.md) §1) |
+| **New things** | a street at `z 76`, farthest south | One plot for each new feature that wants ground of its own. LINE-UP is the first. THE HUB replays the opening (Claude's letter and his walk with you to the gate, STORY §2c), leads to both hub worlds, to the land of the new, bigger one, and to Claude's study in it ([HUB.md](../HUB.md) §9, §10). THE LONG WAY HOME plays the way to the last fight, whole or from any stretch ([FINALE.md](../FINALE.md) §1) |
 
 ### Testing weapons
 
@@ -71,6 +71,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | Board | Buttons |
 |---|---|
 | **SHOPKEEPERS** | **Layer 1 to 4** puts you in front of that layer's shopkeeper ([../SHOPKEEPERS.md](../SHOPKEEPERS.md)). On each counter: **Buy**, **Too poor**, **Buy again**. Walk up, look at the item, talk to him, hit him, walk off. **In the shop** starts a run on The Terraces at the shop, with 40 Tokens |
+| **LOCALS** | The four peoples of the layers ([../LOCALS.md](../LOCALS.md)): in front whoever keeps their shop, behind them three at work. Walk up, talk to them. **Garden Shed** and **By the Bucket** start a run at that shop, with 100 Tokens more. **A fight** makes them hide, **Opus is free** makes them cheer. The other four buttons give you what only they sell |
 | **CHESTS** (New things) | All seven chests of a run in a row ([../CHESTS.md](../CHESTS.md)), free, and every button shuts them again. **Go to them**, **From 25 blocks** (can you tell them apart?), **Real loot**, **One item**, **Four items**, **A stack**, **A Legendary**, **They cost Tokens** (to be refused), **Full inventory**, **A friend opens** (what you see of it), **Claude's note**. Click an item to take it, hold to take all |
 | **BLOCKS** | Our own building blocks ([../ROOM_KIT.md](../ROOM_KIT.md) §2e): **The Terraces** and **The Sandbox** put you in front of them beside that world's materials, **What moves** in front of a lift and a sliding wall, **Puzzle tiles** steps every tile through off, on and done |
 | **HOOK BRANCHES** (New things) | The Sandbox's two hidden Hookshot branches ([../layers/sandbox/HOOK_BRANCHES.md](../layers/sandbox/HOOK_BRANCHES.md)). **Garbage Coll.** and **Pull Request** start at the branch's door, **The Sweeper** and **The Stacker** go straight to the boss with the Hookshot in hand |
@@ -83,6 +84,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **ONE ITEM**, **ONE ACCESSORY** | Every passive, and every accessory, on a button of its own. They fill themselves |
 | **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive, accessory and supply each. The Reroll Shrine beside it takes a gun that isn't a starting weapon and costs Tokens: press **Tokens** first ([../m1b/arsenal.md](../m1b/arsenal.md) §12) |
 | **TRADE-IN** (New things) | The trade-in machine ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §2.2b). **Give me some** hands you about a layer's worth of passives, **Another item** rolls what it shows as a run would, **A Common**, **An Uncommon** and **A Rare** pick the tier, **No passives** empties you. Click the machine to see what it wants, click again to trade, sneak and click for another of yours. What to judge: is it clear, is it worth a detour, should it cost something |
+| **WATCHING** | Watching a run instead of playing it ([../PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)). **Watch a run** starts a practice run on The Terraces with a stand-in for a friend, who moves to another place every 12 seconds, and you watch. Click them to see through their eyes, and leave by the pause menu. **Only watch** does what the bench in the hub does; press it again to play |
 | **MINIATURE WORLDS** (New things) | The worktables on the hub's path to the gate ([../HUB.md](../HUB.md) §4a), on a copy of your progress that every button starts anew. **Nothing yet**, **After a visit** (the sheet comes off when you look at it), **After a win** (off, then finished), **Two worlds won**, and **After a visit** in the hub before Claude is saved |
 | **MAIL TUBES** (New things) | A short course of the hub's tubes ([../HUB.md](../HUB.md) §3). **Ride to the end** goes past one stop, sneak on the way to get out there; **Ride back**; **Do it yourself** puts you in front of a station: click an address, step onto the copper pad |
 | **ITEM UNLOCKS** (New things) | The way to the storage hall, unlock one item or all, start over, and whether runs here give every item or only yours ([../UNLOCKS.md](../UNLOCKS.md)). On a copy |
@@ -301,7 +303,7 @@ came to rest. That says whether riding works at all. It does not say how riding 
 
 **Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
 `KC_SELFTEST_ONLY='stats'` presses the four buttons of the PLAYTEST STATS board.
-`KC_SELFTEST_ONLY='road'` plays The Long Way Home from each of its buttons, about eight minutes. `KC_ROAD='versions'` (or `rooms`, which crosses the first three on foot and wins their fight, `crash`, `boss`, `gate`, `shore`) plays one stretch, about two.
+`KC_SELFTEST_ONLY='road'` plays The Long Way Home from each of its buttons, about eight minutes. `KC_ROAD='versions'` (or `portal`, the end of the last layer, `rooms`, which crosses the first three on foot and wins their fight, `crash`, `boss`, `gate`, `shore`) plays one stretch, about two.
 `KC_SELFTEST_ONLY='next_worlds'` goes to Cold Storage, The Cache, The Rink and Finders Keepers from their boards and back. About eight minutes.
 This is the one to run after adding a board. About two minutes.
 
@@ -317,6 +319,8 @@ each load it logs `[selftest] PASS rooms/<button>` if the right room is on the p
 skin with the player inside it. For a physics room it also logs `PASS rooms/<button>: N physics
 bodies after loading` and, after pressing **Reset room**, `... after a reset`: one live body for
 each body marker. About five minutes. Bake first (`gradlew roomBake`).
+
+**Locals only.** `KC_SELFTEST_ONLY='locals'` greets all four peoples, has them hide and cheer, then buys in both locals' shops and visits everybody in The Terraces and The Sandbox. About three minutes.
 
 **Shopkeepers only.** `KC_SELFTEST_ONLY='shopkeepers'` has all four greet, name a thing, sell, shrug, get hit and talk, with pictures. `KC_SELFTEST_ONLY='shop'` buys out the
 shop of a real run, visits the food stand and checks that nobody is left behind. Two to three minutes each.

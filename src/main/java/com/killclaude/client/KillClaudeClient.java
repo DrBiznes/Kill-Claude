@@ -56,14 +56,17 @@ public final class KillClaudeClient {
         com.killclaude.world.hub.bench.client.BenchClient.init(modBus);
         com.killclaude.world.hub.study.client.StudyClient.init();
         com.killclaude.world.hub.keepsakes.client.KeepsakesClient.init();
+        com.killclaude.watch.client.WatchClient.init();
         com.killclaude.world.shop.client.ShopkeeperClient.init(modBus);
         com.killclaude.world.shop.client.ShelfLook.init(modBus);
+        com.killclaude.world.locals.client.LocalClient.init(modBus);
         com.killclaude.subagent.client.SubagentClient.init(modBus);
         com.killclaude.client.fx.Spray.init();
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init(modBus);
         com.killclaude.sound.client.SoundClient.init(modBus);
         com.killclaude.credits.client.CreditsClient.init();
+        com.killclaude.world.hub.opening.client.OpeningClient.init();
         ClickClient.init();
         com.killclaude.meta.client.MyProfile.init();
         com.killclaude.meta.unlock.client.UnlockClient.init();
