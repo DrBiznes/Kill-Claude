@@ -71,7 +71,7 @@ Packages are under `src/main/java/com/killclaude/`.
 
 - **Keep it to about eight at once,** the hub's threads counted in. More would wait on the trunk keeper. 5 and 19 are short and make room for the next. What is running ends soon, but for 4 and 15. 13 works in lots behind the others, so it can pause.
 - **If something has to wait,** it is 18, then the second final boss, then 13. A run through two plain layers comes before a second version of anything.
-- **Layer 2's two other worlds are not in this round.** Another agent builds them afterwards (§6).
+- **Cold Storage and The Cache are not in this round.** Another agent builds them afterwards (§6).
 - **Everyone designs for the director** (ORCHESTRATION §3a). A brief without that part isn't finished.
 
 ## 3. How james balances
@@ -141,9 +141,9 @@ The plan of the place and **who owns which plot are in [HUB.md](../HUB.md) §7.*
 4. **Before handing over,** merge the trunk into your own branch and run the tests there.
 5. **Only james lets anything into `main`** (ROADMAP §4), and it is always a merge commit.
 
-## 6. After the round: layer 2 gets three worlds
+## 6. After the round: two more worlds
 
-**Decided** (james, 2026-12-27): "layer 2 should have 3 different variants, sandbox and two more". They picked **Cold Storage** and **The Cache.** Gemini, in Antigravity, builds these two; Claude stays "the game director" and in charge of Blockbench and new enemies. In this order:
+**Since 2026-12-28 these two are layer 3** (**Decided**, james), and no longer variants of layer 2. How it began (james, 2026-12-27): "layer 2 should have 3 different variants, sandbox and two more". They picked **Cold Storage** and **The Cache.** Gemini, in Antigravity, builds these two; Claude stays "the game director" and in charge of Blockbench and new enemies. In this order:
 
 | | What | Who |
 |---|---|---|

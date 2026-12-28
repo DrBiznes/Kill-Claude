@@ -1,6 +1,6 @@
 # The Cache — Terrain & Stand-in Massing (Step 2)
 
-First-pass land and stand-in massing for Layer 2's alternate world, **The Cache** (`docs/layers/cache/README.md` §12 step 2). Everything standing on the 14 plots is a stand-in in `CacheMassing.java` and is omitted when `Cache.build(true)` (`bare`) runs.
+First-pass land and stand-in massing for layer 3's world, **The Cache** (`docs/layers/cache/README.md` §12 step 2). Everything standing on the 14 plots is a stand-in in `CacheMassing.java` and is omitted when `Cache.build(true)` (`bare`) runs.
 
 ## Topography
 
