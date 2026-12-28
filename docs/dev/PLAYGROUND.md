@@ -80,7 +80,7 @@ Everyone has the menu, and anyone may press anything. Items, moves and going som
 | **Weapon range** | east, `x 46..113`, `z -61..-28` | A lane 40 blocks long. GUNS, RARE GUNS, MAGIC, BLADES + THROWN, TARGETS |
 | **Items and loot** | between plaza and range | A working **weapon shrine**. ONE ITEM, RARE ITEM, ITEMS BY KIND, WEAPON SHRINE, ITEMS, BUILDS, CHEST ROLLS, and all that is registered: SUPPLIES, TOOLS + BENCHED, GUN PARTS, IRON'S ARMS, OUR BLOCKS, BLOCKS OF LEVELS |
 | **Enemy lab** | south of the plaza | The M1 arena at the same coordinates as `killclaude:arena`, with **no walls**. ENEMIES, FIGHT |
-| **Moves** | east of the arena | The moves course and the jump course. MOVES, CAMERA |
+| **Moves** | east of the arena | The moves course and the jump course. MOVES, CAMERA, PLAYER MOVES |
 | **Hookshot range** | west of the arena | Three anchors and a tower |
 | **Physics yard** | west of the plaza, yellow curb | Props drop on the lantern mark |
 | **Platforms** | south of the arena, orange curb | A shuttle lane, a lift with a tower, a turntable, a water tank |
@@ -144,6 +144,7 @@ Stand at the yellow line. Take a weapon from the menu and shoot east.
 | **CREDITS** (The ending) | The credits ([../HUD_AND_UI.md](../HUD_AND_UI.md) §6a): **Roll them** as after a win, **Before a win** as from the main menu, without the ending. Your real ones come 8 seconds after you get home from a won run |
 | **WORKBENCH** (The hub) | Minecraft's own options as dials and levers. Click turns up, sneak and click down. They are your real options and stay turned |
 | **CAMERA** | Our camera ([../CAMERA.md](../CAMERA.md)): **Shoulder view** (V does the same), **Small shake**, **Big shake**, and the films without the way to them: **Entrance**, **Into the gate**, **Arrival**. **Boss intro** takes you to the Stargazer; walk into its room. What to judge: is the tilt subtle enough, can you fight with V on, are the films short enough |
+| **PLAYER MOVES** | Your own body ([../MOTION.md](../MOTION.md)), best with **Shoulder view** on: **Blade, 3 hits**, and **Tube flight**, **Glider**, **Paper plane**, which stay until **Stop**. What to judge: do the hits read, do your legs look right to the side, which pose suits the plane |
 | **MOVES** | Wall Kick, Slam, Leap (each cycles through 0, 1 and 3 copies of its item), Lent (all three as a branch lends them, on/off), All moves, No moves (also air jumps back to 1 and no Tail Calls), Air jumps (1, 2, 3), Tail Call (none, 1, 3), Jump course (takes you there) |
 | **HOOKSHOT** | Take the Hookshot, go to the start pad |
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |

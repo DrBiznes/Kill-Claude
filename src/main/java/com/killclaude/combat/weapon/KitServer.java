@@ -11,6 +11,7 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.weapon.KitRegistry.Weapon;
 import com.killclaude.enemy.KcEnemy;
+import com.killclaude.motion.Motions;
 import com.killclaude.net.ActionInputPayload;
 import com.killclaude.net.AirJumpPayload;
 import com.killclaude.net.CooldownPayload;
@@ -217,6 +218,7 @@ final class KitServer {
         double lift = cleave ? KitTuning.BLADE_CLEAVE_KNOCKBACK_Y : KitTuning.BLADE_LIGHT_KNOCKBACK_Y;
 
         player.swing(InteractionHand.MAIN_HAND, true);
+        Motions.play(player, cleave ? Motions.BLADE_3 : step == 1 ? Motions.BLADE_1 : Motions.BLADE_2, 0);
         swingFx(player, step, range);
         fireTrigger(player, CombatApi.TriggerType.ON_SWING);
 
@@ -316,6 +318,7 @@ final class KitServer {
         player.resetFallDistance();
 
         player.swing(InteractionHand.MAIN_HAND, true);
+        Motions.play(player, Motions.BLADE_RISE, 0);
         ServerLevel level = player.serverLevel();
         Vec3 feet = player.position();
         for (int i = 0; i < 4; i++) {
