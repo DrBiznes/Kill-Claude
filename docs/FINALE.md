@@ -19,7 +19,7 @@ The portal home snaps halfway. You land on a road through the sky, made of scrap
 
 **Built** (2026-12-28, `ending/road`). A robot has played every stretch from its own button on the board THE LONG WAY HOME. No person has yet. What is still Claude's guess and wants a playtest: the speeds of the seam, how fast the road falls, how long the street is.
 
-One level, straight ahead, four stretches. Falling costs what it does everywhere (BOSSES §1, rule 7) and puts you back at the last safe ground.
+One level, straight ahead, four stretches. Except in 1a, falling costs what it does everywhere (BOSSES §1, rule 7). It puts you back at the last safe ground.
 
 **The island on the horizon** is a picture (`IslandAhead`), as its chunks are far out of sight. At the start it hangs higher and is bigger than it really is, or the road would hide it. When the gate breaks it is where it belongs, and the real one takes over.
 
@@ -34,7 +34,7 @@ A glowing **seam** cuts the road lengthwise or across. On one side stands Claude
 - Claude's side has bridges, stairs and lamps. Grok's has slabs, walls, doors that lead through what is solid on the other side.
 - **Three rooms, each one idea:** (1) it sweeps slowly, walk with it; (2) it stands still until somebody stands on a plate, so two people on two sides open the way for each other; (3) it sweeps fast and enemies are only real on their own side.
 - **Alone:** the seam comes back by itself. Nothing needs two people.
-- **Fair:** the seam shows where it goes 1 s before it moves. Nobody is ever inside a block: whoever would be is lifted on top.
+- **Fair:** the seam shows where it goes 1 s before it moves. Nobody is ever inside a block: whoever would be is lifted on top. A fall costs only the way back, no health, since the ground is taken away here. In the fight the whole room is his once in every sweep, so nobody can stay untouchable behind the seam.
 - *In code:* two block sets for the same box, both authored. The seam is a plane; a change writes only the slice it passes, through `LiveSite.set`. Keep a room under 24 × 16 × 48.
 
 ### 1b. Everything at once (2 min)
