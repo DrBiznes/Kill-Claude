@@ -153,6 +153,8 @@ public final class PlaygroundSelfTest {
             Map.entry("progress", ProfileScript::progress),
             // The item unlocks: earning one, all of them, whose items a run gives, and the way to the storage hall.
             Map.entry("unlocks", UnlockScript::unlocks),
+            // The trade-in machine: asked, traded, another offered, with the real use key and a weapon in hand.
+            Map.entry("trade_in", TradeInScript::trade),
             // Just the items console and a Hookshot ride.
             Map.entry("items", ItemScripts::items),
             Map.entry("pack", ItemScripts::pack),

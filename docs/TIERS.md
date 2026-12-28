@@ -104,6 +104,7 @@ For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`,
 | Shop | 2 | You see it before you pay |
 | Food shop | | No tiers. Cheap, in every layer |
 | Reroll Shrine | | A gun of the same tier, or one higher |
+| Trade-in machine (playground only so far) | | A copy of the passive it shows, for one of yours of the same tier (COMBAT §2.2b) |
 | Final fight of a layer | 2 | A weapon, a passive and a Heart Container |
 | Ordinary enemies | | Tokens and supplies, never an item |
 
@@ -173,7 +174,6 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Webhook, share of the hit | Linear | 300% | 600% | 1500% | 3000% | no limit |
 | Bug Report, more damage | Linear | +25% | +50% | +125% | +250% | no limit |
 | Segfault, damage a second of each bleed | Linear | 2 | 4 | 10 | 20 | no limit |
-| Swap Space, pack slots opened | Linear | 2 | 4 | 6 | 6 | 6, all there are |
 | Heartbeat Pendant, half a heart every | Up to 5 | 10.0 s | 6.0 s | 3.6 s | 2.8 s | 2 s |
 | Rounding Ring, hearts off every hit | Up to 4 | 0.25 | 0.4 | 0.63 | 0.77 | 1 |
 | Grace Period, off the first hit | Up to 2.5 | 30% | 43% | 58% | 65% | 75% |
@@ -218,8 +218,8 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 | **Low Latency** | **Air Gap** | **Tail Call** (§7) | **Ensemble** |
 | **Stack Trace** | **Gradient Descent** | **Attention Head** | Bottomless Context |
 | **Warm Cache** | **Autocomplete** (was Common) | **Backprop** | Second Opinion (needs a new effect) |
-| **Lazy Loading** | **Hot Reload** | **Rollback** | |
-| **Retry** (was Uncommon) | **Swap Space**, **Chain of Thought** | Recursion | **Orphan Process** |
+| **Lazy Loading** | **Hot Reload** | **Rollback**, **Swap Space** (was Uncommon) | |
+| **Retry** (was Uncommon) | **Chain of Thought** | Recursion | **Orphan Process** |
 | **Backport** | **Drop Table**, **Bounce Buffer**, **Skip Connection** (§7) | Last Token | **Cascading Failure** |
 | **Memory Leak**, **High Confidence** | **Lucky Seed**, **Positive Feedback**, **Burn Rate**, **Webhook**, **Bug Report** | **Segfault** | |
 | Bigger Context | Overfit, Fork, Ricochet Policy, Rubber Duck (was Common) | | |

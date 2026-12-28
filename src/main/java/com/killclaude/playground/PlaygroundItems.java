@@ -52,7 +52,7 @@ final class PlaygroundItems {
                 .then(give("procs", () -> stacks(1, Passive.MEMORY_LEAK, Passive.HIGH_CONFIDENCE, Passive.POSITIVE_FEEDBACK, Passive.BURN_RATE, Passive.CHAIN_OF_THOUGHT,
                         Passive.WEBHOOK, Passive.BUG_REPORT, Passive.SEGFAULT, Passive.ORPHAN_PROCESS)))
                 .then(give("luck", () -> stacks(1, Passive.LUCKY_SEED)))
-                // Three whole builds (docs/COMBAT_AND_ITEMS.md §3a), as they might stand at the end of a layer.
+                // Three whole builds (docs/COMBAT_AND_ITEMS.md §3a), about what two layers give someone who only finds the right things.
                 .then(give("build_bleed", () -> stacks(3, Passive.MEMORY_LEAK, Passive.STACK_TRACE, Passive.LOW_LATENCY, Passive.SEGFAULT, Passive.BUG_REPORT, Passive.LUCKY_SEED)))
                 .then(give("build_crit", () -> stacks(3, Passive.HIGH_CONFIDENCE, Passive.POSITIVE_FEEDBACK, Passive.SEGFAULT, Passive.ZERO_SHOT, Passive.LUCKY_SEED)))
                 .then(give("build_chain", () -> stacks(2, Passive.BURN_RATE, Passive.CASCADING_FAILURE, Passive.ORPHAN_PROCESS, Passive.CHAIN_OF_THOUGHT, Passive.WEBHOOK, Passive.LUCKY_SEED)))
@@ -80,7 +80,7 @@ final class PlaygroundItems {
                 }))
                 .then(button("sorted", player -> {
                     List<ItemStack> mixed = new java.util.ArrayList<>(com.killclaude.run.kits.StartingSet.WAND.startingItems());
-                    for (ItemStack passive : ItemModule.passives(false)) if (!passive.is(ItemModule.item(Passive.SWAP_SPACE))) mixed.add(passive);
+                    for (ItemStack passive : ItemModule.passives(false)) mixed.add(passive);
                     mixed.addAll(GunKit.bullets(150));
                     mixed.add(new ItemStack(ItemModule.HOOKSHOT.get()));
                     ArenaSession.rekit(player, mixed);
