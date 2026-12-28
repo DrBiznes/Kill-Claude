@@ -125,6 +125,7 @@ public final class CameraClient {
         registry.register(PerspectiveInfo.builder(Projector.ID, Component.translatable("killclaude.camera.view.film")).baseType(BaseType.THIRD_PERSON_BACK).switchable(false).build(), Projector.INSTANCE);
         PerspectiveAPI.getOverrideChain().register(20_000, () -> Projector.playing() == null ? null : Projector.ID);
         PerspectiveAPI.getOverrideChain().register(10_000, () -> ShoulderView.INSTANCE.wanted() ? ShoulderView.ID : null);
+        PerspectiveAPI.getModifierChain().register(ShipRoll.ID, 900, ShipRoll.INSTANCE);
         PerspectiveAPI.getModifierChain().register(Feel.ID, 1000, Feel.INSTANCE);
         PerspectiveAPI.getModifierChain().register(Shake.ID, 2000, Shake.INSTANCE);
         ready = true;
@@ -213,6 +214,7 @@ public final class CameraClient {
             case ENTRANCE -> play(new EntranceFilm(eye.add(look.scale(-9)).add(0, 0.3, 0), 5, player.getYRot(), 35));
             case GATE -> play(new GateFilm(eye.add(look.scale(22)).add(0, 3, 0), look.scale(-1), () -> false));
             case ARRIVAL -> play(new ArrivalFilm());
+            case ROLL -> ShipRoll.INSTANCE.start(payload.amount(), payload.entity());
         }
     }
 }
