@@ -6,6 +6,7 @@ import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.sound.KcSounds;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -145,6 +146,7 @@ public final class BossBattle implements Encounter {
         }
         wired = entity;
         spec.onEnter().accept(live, entity);
+        if (boss == null) live.level.playSound(null, BlockPos.containing(at), KcSounds.BOSS_ENTER.value(), SoundSource.HOSTILE, 3, 1);
         live.level.addFreshEntity(entity);
         boss = entity.getUUID();
         lastSeen = at;

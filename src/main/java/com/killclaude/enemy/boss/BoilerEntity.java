@@ -5,6 +5,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.FloorMarks;
+import com.killclaude.sound.KcSounds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -334,6 +335,11 @@ public class BoilerEntity extends BossEntity implements FloorMarks {
         lockTelegraph(yaw, len, arena().centre().y);
         enter(EnemyState.TELEGRAPH);
         triggerAction("telegraph_" + attack.anim);
+        playEnemySound((switch (attack) {
+            case EMBERS -> KcSounds.WARN_THROW;
+            case STEAM -> KcSounds.WARN_BLAST;
+            case STOMP -> KcSounds.WARN_SLAM;
+        }).value(), 1.5f, 1f);
     }
 
     private void doEmbers() {
