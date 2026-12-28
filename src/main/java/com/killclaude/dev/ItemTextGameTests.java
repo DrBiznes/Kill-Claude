@@ -1,0 +1,224 @@
+package com.killclaude.dev;
+
+import static com.killclaude.items.ItemTuning.*;
+
+import com.killclaude.KillClaude;
+import com.killclaude.combat.Move;
+import com.killclaude.combat.gun.OwnTuning;
+import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.combat.shove.ShoveTuning;
+import com.killclaude.combat.spell.SpellTuning;
+import com.killclaude.combat.summon.SummonTuning;
+import com.killclaude.combat.thrown.ChakramStats;
+import com.killclaude.combat.thrown.ThrownTuning;
+import com.killclaude.combat.weapon.KitTuning;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.ItemText;
+import com.killclaude.items.Passive;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/** What items say about themselves: that every number is the one the code uses, and that the short line is short (docs/COMBAT_AND_ITEMS.md §3b). */
+@GameTestHolder(KillClaude.MODID)
+public final class ItemTextGameTests {
+    private ItemTextGameTests() {}
+
+    private static final Pattern NUMBER = Pattern.compile("(?<![\\w.])\\d+(?:\\.\\d+)?");
+    /** As many letters as two lines above the hotbar hold on a small window. */
+    private static final int BRIEF = 80;
+
+    private static String text(String key) {
+        return Language.getInstance().getOrDefault(key, "");
+    }
+
+    /** Every number in the text, in order, against what the code says. Texts round, so a little off is fine. */
+    private static void says(List<String> wrong, String key, double... real) {
+        List<Double> said = new ArrayList<>();
+        Matcher number = NUMBER.matcher(text(key));
+        while (number.find()) said.add(Double.parseDouble(number.group()));
+        boolean same = said.size() == real.length;
+        for (int i = 0; same && i < real.length; i++) same = Math.abs(said.get(i) - real[i]) <= (real[i] >= 10 ? 0.51 : 0.051);
+        if (!same) wrong.add(key + " says " + said + ", the code " + Arrays.toString(real));
+    }
+
+    private static void item(List<String> wrong, String id, double... real) {
+        says(wrong, "item.killclaude." + id, real);
+    }
+
+    /** What the card says of two copies and of the most there is. */
+    private static void copies(List<String> wrong, Passive passive, double one) {
+        item(wrong, passive.id + ".stack", 2, one * passive.strength(2), one * passive.stacking.limit());
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void itemTextsTellTheTruth(GameTestHelper helper) {
+        List<String> w = new ArrayList<>();
+        item(w, "headroom.desc", HEADROOM_HP / 2);
+        item(w, "headroom.stack", HEADROOM_HP / 2);
+        item(w, "low_latency.desc", LOW_LATENCY_SPEED * 100);
+        copies(w, Passive.LOW_LATENCY, LOW_LATENCY_SPEED * 100);
+        item(w, "autocomplete.desc", AUTOCOMPLETE_EVERY, AUTOCOMPLETE_DAMAGE);
+        item(w, "autocomplete.more", AUTOCOMPLETE_RANGE);
+        item(w, "autocomplete.stack", AUTOCOMPLETE_DAMAGE);
+        item(w, "stack_trace.desc", STACK_TRACE_BONUS * 100, STACK_TRACE_TICKS / 20.0);
+        item(w, "stack_trace.stack", STACK_TRACE_BONUS * 100);
+        item(w, "warm_cache.desc", WARM_CACHE_TICKS / 20.0);
+        copies(w, Passive.WARM_CACHE, WARM_CACHE_TICKS / 20.0);
+        item(w, "lazy_loading.desc", LAZY_LOADING_SPEED * 100);
+        copies(w, Passive.LAZY_LOADING, LAZY_LOADING_SPEED * 100);
+        item(w, "fine_tune.desc", FINE_TUNE_PER_HIT * 100, FINE_TUNE_CAP * 100);
+        item(w, "fine_tune.more", FINE_TUNE_MEMORY_TICKS / 20.0);
+        item(w, "fine_tune.stack", FINE_TUNE_CAP_PER_COPY * 100);
+        item(w, "air_gap.desc", AIR_GAP_DAMAGE * 100, AIR_GAP_REDUCTION * 100);
+        item(w, "air_gap.stack", AIR_GAP_DAMAGE * 100, AIR_GAP_REDUCTION_STACKING.of(2) * AIR_GAP_REDUCTION * 100, 2, AIR_GAP_REDUCTION_STACKING.limit() * AIR_GAP_REDUCTION * 100);
+        item(w, "gradient_descent.desc", DESCENT_DAMAGE_PER_BLOCK);
+        item(w, "gradient_descent.more", DESCENT_MIN_FALL, DESCENT_MAX_FALL * DESCENT_DAMAGE_PER_BLOCK, DESCENT_RADIUS);
+        item(w, "gradient_descent.stack", DESCENT_DAMAGE_PER_BLOCK);
+        item(w, "retry.desc", RETRY_CHANCE * 100);
+        copies(w, Passive.RETRY, RETRY_CHANCE * 100);
+        item(w, "zero_shot.desc");
+        item(w, "zero_shot.stack", ZERO_SHOT_PER_COPY * 100);
+        item(w, "attention_head.desc", 20.0 / ATTENTION_INTERVAL, ATTENTION_DAMAGE, ATTENTION_DAMAGE_FULL);
+        item(w, "attention_head.more", ATTENTION_FULL_SHOTS, ATTENTION_RANGE);
+        item(w, "backprop.desc", BACKPROP_FACTOR);
+        item(w, "backprop.more", BACKPROP_MAX, BACKPROP_RADIUS);
+        item(w, "lucky_seed.desc", SEED_LUCK);
+        copies(w, Passive.LUCKY_SEED, SEED_LUCK);
+        item(w, "memory_leak.desc", LEAK_CHANCE * 100, BLEED_PER_SECOND * BLEED_SECONDS);
+        item(w, "memory_leak.more", BLEED_SECONDS);
+        copies(w, Passive.MEMORY_LEAK, LEAK_CHANCE * 100);
+        item(w, "high_confidence.desc", CONFIDENCE_CRIT * 100);
+        copies(w, Passive.HIGH_CONFIDENCE, CONFIDENCE_CRIT * 100);
+        item(w, "positive_feedback.desc", FEEDBACK_SPEED * 100, FEEDBACK_TICKS / 20.0, FEEDBACK_MOST);
+        copies(w, Passive.POSITIVE_FEEDBACK, FEEDBACK_SPEED * 100);
+        item(w, "burn_rate.desc", BURN_RATE_PER_SECOND * BURN_RATE_SECONDS);
+        item(w, "burn_rate.more", BURN_RATE_SECONDS, BURN_RATE_RADIUS);
+        item(w, "burn_rate.stack", BURN_RATE_PER_SECOND * BURN_RATE_SECONDS);
+        item(w, "chain_of_thought.desc", THOUGHT_CHANCE * 100, THOUGHT_JUMPS, THOUGHT_SHARE * 100);
+        item(w, "chain_of_thought.more", THOUGHT_RANGE);
+        item(w, "chain_of_thought.stack", THOUGHT_SHARE * 100);
+        item(w, "webhook.desc", WEBHOOK_CHANCE * 100, WEBHOOK_SHARE * 100);
+        item(w, "webhook.stack", WEBHOOK_SHARE * 100);
+        item(w, "bug_report.desc", REPORT_BONUS * 100, REPORT_EFFECTS);
+        item(w, "bug_report.stack", REPORT_BONUS * 100);
+        item(w, "segfault.more", BLEED_PER_SECOND * BLEED_SECONDS, BLEED_SECONDS, SEGFAULT_MOST, SEGFAULT_RADIUS);
+        item(w, "segfault.stack", BLEED_PER_SECOND * BLEED_SECONDS);
+        item(w, "orphan_process.desc", ORPHANS, ORPHAN_DAMAGE);
+        item(w, "orphan_process.more", SEEK_RANGE);
+        item(w, "orphan_process.stack", ORPHAN_DAMAGE);
+        item(w, "ensemble.desc", ENSEMBLE_SHARE * 100);
+        item(w, "ensemble.stack", ENSEMBLE_SHARE * 100);
+        item(w, "backport.desc", BACKPORT_HP * BACKPORT_SECONDS / 2);
+        item(w, "backport.more", BACKPORT_SECONDS, BACKPORT_RANGE);
+        item(w, "backport.stack", BACKPORT_HP * BACKPORT_SECONDS / 2);
+        item(w, "hot_reload.desc", HOT_RELOAD_SPEED * 100);
+        item(w, "hot_reload.more", HOT_RELOAD_TICKS / 20.0);
+        copies(w, Passive.HOT_RELOAD, HOT_RELOAD_TICKS / 20.0);
+        item(w, "rollback.more", ROLLBACK_HP / 2);
+        item(w, "rollback.stack", ROLLBACK_HP / 2);
+        item(w, "drop_table.desc", Move.Tuning.SLAM_DAMAGE_BASE, Move.Tuning.SLAM_DAMAGE_PER_BLOCK);
+        item(w, "drop_table.more", Move.Tuning.SLAM_DAMAGE_BASE + Move.Tuning.SLAM_FULL_HEIGHT * Move.Tuning.SLAM_DAMAGE_PER_BLOCK);
+        item(w, "bounce_buffer.desc", Move.Tuning.WALL_KICK_DAMAGE * 100, Move.Tuning.WALL_KICK_DAMAGE_TICKS / 20.0);
+        item(w, "bounce_buffer.stack", Move.Tuning.WALL_KICK_DAMAGE * 100);
+        item(w, "skip_connection.desc", Move.Tuning.LEAP_DAMAGE);
+        item(w, "skip_connection.more", Move.Tuning.LEAP_COOLDOWN / 20.0);
+        item(w, "skip_connection.stack", Move.Tuning.LEAP_DAMAGE);
+        item(w, "checksum_ring.desc", CHECKSUM_REDUCTION * 100);
+        copies(w, Passive.CHECKSUM_RING, CHECKSUM_REDUCTION * 100);
+        item(w, "rate_limit_bracelet.desc", RATE_LIMIT_DAMAGE / 2, RATE_LIMIT_WINDOW / 20.0, RATE_LIMIT_CUT * 100);
+        copies(w, Passive.RATE_LIMIT_BRACELET, RATE_LIMIT_CUT * 100);
+        item(w, "heartbeat_pendant.desc", 0.5, HEARTBEAT_INTERVAL / 20.0);
+        item(w, "heartbeat_pendant.more", HEARTBEAT_DELAY / 20.0);
+        item(w, "heartbeat_pendant.stack", 2, HEARTBEAT_INTERVAL / 20.0 / Passive.HEARTBEAT_PENDANT.strength(2), HEARTBEAT_INTERVAL / 20.0 / Passive.HEARTBEAT_PENDANT.stacking.limit());
+        item(w, "cascading_failure.desc", CASCADE_SHARE * 100);
+        item(w, "cascading_failure.more", CASCADE_MOST, CASCADE_RADIUS);
+        item(w, "cascading_failure.stack", CASCADE_SHARE * 100);
+        item(w, "rounding_ring.desc", ROUNDING_HP / 2);
+        copies(w, Passive.ROUNDING_RING, ROUNDING_HP / 2);
+        item(w, "grace_period.desc", GRACE_TICKS / 20.0, GRACE_CUT * 100);
+        copies(w, Passive.GRACE_PERIOD, GRACE_CUT * 100);
+        item(w, "firewall_bracelet.desc", FIREWALL_CUT * 100);
+        copies(w, Passive.FIREWALL_BRACELET, FIREWALL_CUT * 100);
+        item(w, "backoff_anklet.desc", BACKOFF_MEMORY_TICKS / 20.0, BACKOFF_CUT * 100, BACKOFF_HITS);
+        copies(w, Passive.BACKOFF_ANKLET, BACKOFF_CUT * 100);
+        item(w, "circuit_breaker.more", BREAKER_DAMAGE, BREAKER_RADIUS, BREAKER_COOLDOWN / 20.0);
+        item(w, "circuit_breaker.stack", 2, BREAKER_COOLDOWN / 20.0 / Passive.CIRCUIT_BREAKER.strength(2), BREAKER_COOLDOWN / 20.0 / Passive.CIRCUIT_BREAKER.stacking.limit());
+        item(w, "failover_necklace.desc", FAILOVER_BELOW / 2, FAILOVER_HP / 2);
+        item(w, "failover_necklace.more", FAILOVER_TICKS / 20.0, FAILOVER_COOLDOWN / 20.0);
+        item(w, "failover_necklace.stack", FAILOVER_HP / 2);
+
+        item(w, "heart_container.desc", CONTAINER_HP / 2);
+        item(w, "heart_piece.desc", PIECES_PER_CONTAINER);
+        item(w, "hard_reset.desc", ThrownTuning.FRAG_DAMAGE, ThrownTuning.FRAG_RADIUS);
+        item(w, "rate_limiter.desc", ThrownTuning.STASIS_TICKS / 20.0, (ThrownTuning.STASIS_SLOW_AMPLIFIER + 1) * 15);
+        item(w, "rate_limiter.more", ThrownTuning.STASIS_RADIUS);
+        item(w, "blade.desc", 3, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_CLEAVE_DAMAGE);
+        item(w, "chakram.desc", ChakramStats.BASE.damage(), ChakramStats.BASE.bounceBonus() * 100);
+        item(w, "chakram.more", ChakramStats.BASE.bounces());
+        item(w, "force_push.desc", ShoveTuning.DAMAGE, ShoveTuning.CRASH_WALL);
+        item(w, "force_push.more", ShoveTuning.CRASH_ENEMY, ShoveTuning.HEAVY_BONUS, (ShoveTuning.FORCE_POWER - 1) * 100);
+        item(w, "wolf_whistle.desc", SummonTuning.WOLF_BITE_DAMAGE);
+        item(w, "wolf_whistle.more", SummonTuning.CAP);
+        item(w, "tagging_whip.desc", SummonTuning.WHIP_DAMAGE, SummonTuning.TAG_COMPANION_BONUS * 100, SummonTuning.TAG_TICKS / 20.0);
+
+        item(w, "spark_wand.desc", SpellTuning.SPARK_DAMAGE);
+        item(w, "spark_wand.big", SpellTuning.STRIKE_DAMAGE, SpellTuning.STRIKE_CHAIN_DAMAGE, SpellTuning.STRIKE_CHAINS, SpellTuning.STRIKE_RECHARGE / 20.0);
+        item(w, "ember_wand.desc", SpellTuning.EMBER_DAMAGE);
+        item(w, "ember_wand.big", SpellTuning.METEOR_DAMAGE, SpellTuning.METEOR_RECHARGE / 20.0);
+        item(w, "frost_wand.desc", SpellTuning.FROST_SHARDS, SpellTuning.FROST_DAMAGE);
+        item(w, "frost_wand.big", SpellTuning.WAVE_DAMAGE, SpellTuning.WAVE_RECHARGE / 20.0);
+        item(w, "echo_wand.desc", SpellTuning.ECHO_DAMAGE, SpellTuning.ECHO_DELAY / 20.0);
+        item(w, "static_wand.desc", SpellTuning.STATIC_TARGETS, SpellTuning.STATIC_DAMAGE * 20 / SpellTuning.STATIC_INTERVAL);
+        item(w, "static_wand.more", (1 - SpellTuning.STATIC_MOVE) * 100, SpellTuning.STATIC_RANGE);
+        item(w, "book_of_cold_storage.more", SpellTuning.COLD_STORAGE_TICKS / 20.0, SpellTuning.COLD_STORAGE_RANGE);
+        item(w, "book_of_fork_bomb.desc", 2, 4, 8, SpellTuning.FORK_BOMB_DAMAGE);
+        item(w, "book_of_firewall.desc", SpellTuning.FIREWALL_TICKS / 20.0);
+        item(w, "book_of_firewall.more", SpellTuning.FIREWALL_DAMAGE * 20 / SpellTuning.FIREWALL_DAMAGE_EVERY);
+        item(w, "book_of_garbage_collection.desc", SpellTuning.HOLE_BURST_DAMAGE);
+        item(w, "book_of_garbage_collection.more", SpellTuning.HOLE_TICKS / 20.0, SpellTuning.HOLE_RADIUS);
+        item(w, "book_of_full_attention.desc", SpellTuning.BEAM_DAMAGE * SpellTuning.BEAM_TICKS / SpellTuning.BEAM_DAMAGE_EVERY, SpellTuning.BEAM_TICKS / 20.0);
+
+        says(w, "killclaude.gun.token_stream.desc", OwnTuning.STREAM_PER_HIT * OwnTuning.STREAM_MAX_HITS * 100);
+        says(w, "killclaude.gun.hot_path.desc", OwnTuning.FLARE_DAMAGE);
+        says(w, "killclaude.gun.full_stop.desc", OwnTuning.PUNCTUATION_LAST * 100);
+        says(w, "killclaude.gun.edge_case.desc", OwnTuning.BANK_PER_BOUNCE * 100);
+        says(w, "killclaude.gun.long_context.desc", OwnTuning.LINE_PER_ENEMY * 100);
+        helper.assertTrue(w.isEmpty(), String.join("; ", w));
+        helper.succeed();
+    }
+
+    /** Everything a chest can hold of ours has its sentence, and it is short enough to read in a fight. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void everyItemHasAShortLine(GameTestHelper helper) {
+        List<ItemStack> all = new ArrayList<>();
+        for (Passive passive : Passive.values()) all.add(new ItemStack(ItemModule.item(passive)));
+        for (WeaponLoot.Entry entry : WeaponLoot.all()) all.add(entry.stack().get());
+        for (var item : List.of(ItemModule.PATCH, ItemModule.UPDATE, ItemModule.HEART_PIECE, ItemModule.HEART_CONTAINER, ItemModule.TOKEN_COIN)) all.add(new ItemStack(item.get()));
+        List<String> wrong = new ArrayList<>();
+        for (ItemStack stack : all) {
+            Component brief = ItemText.brief(stack);
+            if (brief == null) wrong.add(stack.getHoverName().getString() + " has no short line");
+            else if (brief.getString().length() > BRIEF) wrong.add(stack.getHoverName().getString() + "'s line has " + brief.getString().length() + " letters");
+        }
+        // Bold and coloured by the code, and nothing lost on the way.
+        String plain = "A 15% chance to bleed for 8 damage.";
+        Component line = ItemText.line(Component.literal(plain));
+        if (!line.getString().equals(plain)) wrong.add("the line became " + line.getString());
+        long bold = line.toFlatList().stream().filter(part -> part.getStyle().isBold()).count();
+        if (bold != 3) wrong.add(bold + " bold pieces instead of 3");
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+}

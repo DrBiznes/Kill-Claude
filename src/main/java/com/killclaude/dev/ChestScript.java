@@ -5,14 +5,20 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 import static com.killclaude.dev.PlaygroundSelfTest.view;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.items.ItemModule;
+import com.killclaude.items.Passive;
 import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.ChestStation;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
@@ -68,6 +74,30 @@ final class ChestScript {
         go(buttons, "prices", 5);
         go(buttons, "friend", 80);
         go(buttons, "real", 5);
+    }
+
+    /** One item after the other: its line above the hotbar, then its card. */
+    static void lines(Map<String, PlacedButton> buttons) {
+        then(5, player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            player.getInventory().clearContent();
+        });
+        List<ItemStack> shown = new ArrayList<>();
+        for (Passive passive : List.of(Passive.MEMORY_LEAK, Passive.SEGFAULT, Passive.HEADROOM, Passive.FAILOVER_NECKLACE, Passive.BURN_RATE, Passive.LUCKY_SEED)) shown.add(new ItemStack(ItemModule.item(passive)));
+        for (WeaponLoot.Entry entry : WeaponLoot.all()) shown.add(entry.stack().get());
+        shown.add(new ItemStack(ItemModule.PATCH.get(), 4));
+        for (ItemStack stack : shown) {
+            then(1, player -> ChestStation.sample = stack);
+            go(buttons, "one", 5);
+            before(ChestKind.SMALL);
+            then(2, player -> PlaygroundSelfTest.holdUse = true);
+            then(1, player -> PlaygroundSelfTest.holdUse = false);
+            then(40, player -> look(player, Vec3.atBottomCenterOf(ChestStation.where(ChestKind.SMALL)).add(0, ChestKind.SMALL.top() + 0.45, 0)));
+            then(24, player -> KillClaude.LOGGER.info("[selftest] item_lines: {}", stack.getHoverName().getString()));
+            then(24, player -> PlaygroundSelfTest.holdSneak = true);
+            then(1, player -> PlaygroundSelfTest.holdSneak = false);
+        }
+        then(1, player -> ChestStation.sample = null);
     }
 
     private static void go(Map<String, PlacedButton> buttons, String id, int delay) {

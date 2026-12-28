@@ -100,6 +100,7 @@ public final class PlaygroundSelfTestClient {
             mc.options.keyPlayerList.setDown(PlaygroundSelfTest.holdList);
             inventory(mc);
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
+            mc.options.keyShift.setDown(PlaygroundSelfTest.holdSneak);
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
             BladeRobot.tick(mc, PlaygroundSelfTest.bladeKeys);
             walk(mc, PlaygroundSelfTest.walk);

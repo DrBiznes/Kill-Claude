@@ -1,5 +1,6 @@
 package com.killclaude.rooms.chest.client;
 
+import com.killclaude.client.hud.ItemLine;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.rooms.block.LootBlock;
 import com.killclaude.rooms.chest.ChestBlock;
@@ -145,7 +146,7 @@ final class ChestHand {
                 : key.getValue() > 0 && InputConstants.isKeyDown(window, key.getValue());
     }
 
-    /** The card the game shows for an item everywhere, beside the crosshair. */
+    /** What it does, in a sentence above the hotbar. While sneaking, all of it: the card the game shows for an item everywhere, beside the crosshair. */
     static void card(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.screen != null) return;
@@ -153,9 +154,15 @@ final class ChestHand {
         if (holding != null && held > 2) Ui.line(g, x - 10, y + 9, 20, 2, held / (float) HOLD, Ui.CLAY, Ui.SLATE);
         if (pointed == null) return;
         ItemStack stack = pointed.item().stack();
+        String hint = pointed.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint";
+        if (!mc.options.keyShift.isDown()) {
+            ItemLine.draw(g, stack, pointed.item().count(), Component.translatable("killclaude.chest.hint.more",
+                    Component.translatable(hint, mc.options.keyUse.getTranslatedKeyMessage()), mc.options.keyShift.getTranslatedKeyMessage()));
+            return;
+        }
         List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(mc, stack));
         if (pointed.item().count() > 1 && !lines.isEmpty()) lines.set(0, Component.translatable("killclaude.loot.several", lines.get(0), pointed.item().count()));
-        lines.add(Component.translatable(pointed.view().kind.chooseOne() ? "killclaude.chest.hint.choose" : "killclaude.chest.hint", mc.options.keyUse.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable(hint, mc.options.keyUse.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY));
         g.renderTooltip(mc.font, lines, stack.getTooltipImage(), stack, x + 8, y + 4);
     }
 }

@@ -3,11 +3,15 @@ package com.killclaude.combat.arsenal;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.Stat;
 import com.killclaude.items.ItemKind;
+import com.killclaude.items.ItemText;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -48,14 +52,9 @@ public abstract class ActionItem extends Item implements ItemKind.Kinded {
         return false;
     }
 
-    /** One grey description line, {@code item.killclaude.<id>.desc}, when the lang file has it. */
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<net.minecraft.network.chat.Component> lines,
-                                net.minecraft.world.item.TooltipFlag flag) {
-        String key = getDescriptionId() + ".desc";
-        if (net.minecraft.locale.Language.getInstance().has(key)) {
-            lines.add(net.minecraft.network.chat.Component.translatable(key).withStyle(net.minecraft.ChatFormatting.GRAY));
-        }
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        ItemText.describe(stack, lines);
     }
 
     // --- helpers --------------------------------------------------------------------------------
