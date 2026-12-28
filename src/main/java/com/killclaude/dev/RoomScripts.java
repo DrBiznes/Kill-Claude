@@ -22,6 +22,9 @@ final class RoomScripts {
      */
     static void rooms(Map<String, PlacedButton> buttons) {
         double ox = -21, oz = -82, y = Playground.STAND_Y;
+        // Far from the board its command block sleeps, and an old save starts anywhere.
+        then(40, player -> com.killclaude.playground.PlaygroundBuilder.arrive(player, com.killclaude.playground.District.ROOMS));
+        then(20, player -> {});
         // A room button pressed again loads the next skin; the next room comes up in the skin the last one had.
         String[] layer = {"onboarding"};
         for (String id : new String[] {"specimen", "specimen_deep"}) {
