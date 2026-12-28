@@ -79,6 +79,7 @@ public final class ColdStorage {
         Land land = ColdLand.shape();
         land.build(s, Frost.SKIN);
         ColdLand.surface(s, land);
+        ColdDetails.drifts(s, land);
         if (bare) site.plots.addAll(PLOTS);
         else {
             ColdMassing.build(site, s, land);
@@ -88,10 +89,13 @@ public final class ColdStorage {
             ColdArena.build(site, s);
             ColdFinds.build(site, land);
             Flurries.build(site, s);
+            ColdSecrets.build(site);
+            Curling.build(site, s);
+            ColdDetails.build(site, s, land);
         }
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
-        if (!bare) s.chat(entry.x() - 4, entry.y() + 1, entry.z() - 6, "killclaude.sign.cold_storage.request");
+        if (!bare) s.chat(entry.x() - 7, land.top(entry.x() - 7, 110) + 1, 110, "killclaude.sign.cold_storage.request");
         site.pits.add(box(-400, -48, -400, 400, 12, 400));
         cameras(site);
         return site;

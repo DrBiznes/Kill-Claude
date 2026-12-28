@@ -28,7 +28,7 @@ final class NightSky {
     private static final AABB PLACE = new AABB(-220, -64, -2268, 220, 400, -1828);
 
     /** What is left of the daylight. Bluish, and enough to see the ground by; lamps do the rest. */
-    private static final Vector3f MOONLIGHT = new Vector3f(0.20f, 0.28f, 0.48f);
+    static final Vector3f MOONLIGHT = new Vector3f(0.20f, 0.28f, 0.48f);
     private static final Vec3 HORIZON = new Vec3(0.07, 0.13, 0.23);
     private static final Vec3 ZENITH = new Vec3(0.015, 0.025, 0.08);
 
@@ -36,7 +36,12 @@ final class NightSky {
     private static final float FAR = 100;
 
     boolean here() {
-        return PLACE.contains(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+        return isHere();
+    }
+
+    /** Whether the camera is in this world. */
+    static boolean isHere() {
+        return Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension().equals(com.killclaude.KcIds.RUN) && PLACE.contains(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
     }
 
     Vec3 fog() {

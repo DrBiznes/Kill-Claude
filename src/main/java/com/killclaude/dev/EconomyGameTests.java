@@ -60,8 +60,12 @@ public final class EconomyGameTests {
             paid += Economy.pay(Economy.ROOM_PAY, layer);
             if (!site.bosses.containsKey(fight.id())) coins += coins(level, site, fight, party, home, difficulty, seed);
         }
-        if (building == null) paid += site.supplies.stream().filter(s -> s.kind() == Site.SupplyKind.MONEY).count() * Economy.pay(Economy.STASH_PAY, layer);
+        if (building == null) paid += stashes(site, layer);
         return new double[] {coins, paid};
+    }
+
+    private static double stashes(Site site, int layer) {
+        return site.supplies.stream().filter(s -> s.kind() == Site.SupplyKind.MONEY).count() * Economy.pay(Economy.STASH_PAY, layer);
     }
 
     /** Two branches and the combat shrine buy most of a layer's chests but not all of them, on every layer and for every party. */
@@ -103,11 +107,14 @@ public final class EconomyGameTests {
             }
             double start = Economy.pay(Economy.COMBAT_PAY, number);
             for (long seed = 0; seed < SEEDS; seed++) start += coins(level, hub, shrine, party, home, Economy.difficulty(1, number, 2 * number - 2, (4 * number - 4) * 1200), seed) / SEEDS;
+            double shrinePays = start;
+            // What the main area keeps for whoever solves something there.
+            start += stashes(hub, number);
             double all = start + BRANCHES * (coins + paid);
-            KillClaude.LOGGER.info("[economy] {}, party of {}: shrine {}, a branch {} + {}, a layer {}; chests cost {}, the shop {}: it pays for {}", layer.id(), party, Math.round(start),
+            KillClaude.LOGGER.info("[economy] {}, party of {}: shrine {}, a branch {} + {}, a layer {}; chests cost {}, the shop {}: it pays for {}", layer.id(), party, Math.round(shrinePays),
                     Math.round(coins), Math.round(paid), Math.round(all), Math.round(chests), Math.round(shop), Math.round(100 * all / (chests + shop)) + "%");
             helper.assertTrue(all > 0.7 * (chests + shop) && all < 1.1 * (chests + shop), layer.id() + ", party of " + party + ": earns " + Math.round(all) + " of " + Math.round(chests + shop));
-            helper.assertTrue(start >= Economy.STARTERS * Economy.chestPrice(ChestKind.SMALL, number), layer.id() + ": the shrine doesn't pay for the chests beside it");
+            helper.assertTrue(shrinePays >= Economy.STARTERS * Economy.chestPrice(ChestKind.SMALL, number), layer.id() + ": the shrine doesn't pay for the chests beside it");
         }
     }
 }

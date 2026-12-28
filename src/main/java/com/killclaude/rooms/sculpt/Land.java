@@ -371,6 +371,13 @@ public final class Land {
         return inside(x, z) ? kept[index(x, z)] : 0;
     }
 
+    /** How much of the next block up the ground really reaches here, 0 to 1. */
+    public double part(int x, int z) {
+        if (!inside(x, z)) return 0;
+        double at = raw[index(x, z)] + 0.5;
+        return at - Math.floor(at);
+    }
+
     /** Distance to the middle of the nearest road, 99 if none is near. */
     public double toRoad(int x, int z) {
         return inside(x, z) ? road[index(x, z)] : 99;

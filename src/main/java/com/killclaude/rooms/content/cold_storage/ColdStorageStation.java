@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class ColdStorageStation extends BasicStation {
     public ColdStorageStation() {
-        super("cold_storage", "COLD STORAGE", District.PLOTS, 14, Blocks.PACKED_ICE);
+        super("cold_storage", "COLD STORAGE", District.PLOTS, 16, Blocks.PACKED_ICE);
     }
 
     @Override
@@ -28,6 +28,8 @@ public final class ColdStorageStation extends BasicStation {
                 StationButton.action("glacier", "Walk it", "the glacier", player -> ColdStorageWalk.enter(player, "glacier")),
                 StationButton.command("loot", "Play it", "with 400 Tokens", "killclaude run trial loot cold_storage"),
                 StationButton.command("shop", "Play it", "in the hut", "killclaude run trial shop cold_storage"),
+                StationButton.command("moves", "Secrets", "all moves", "killclaude run trial moves cold_storage"),
+                StationButton.action("curling", "Curling", "on the lake", player -> play(player, "place/curling")),
                 StationButton.action("globe", "The Snow Globe", "from its door", player -> play(player, "branch/snow_globe")),
                 StationButton.action("skater", "The Skater", "the boss", player -> play(player, "snow_globe")),
                 StationButton.action("rink", "The Rink", "the boss", player -> play(player, "rink")),
