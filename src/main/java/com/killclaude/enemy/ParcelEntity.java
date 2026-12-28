@@ -6,6 +6,7 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.status.Statuses;
 import com.killclaude.combat.ProjectileColor;
+import com.killclaude.physics.SableBridge;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -91,7 +92,7 @@ public class ParcelEntity extends Entity implements KcEnemyProjectile {
             Vec3 line = from.lerp(to, t);
             BlockHitResult up = level().clip(new ClipContext(line, line.add(0, HIGHEST + HEADROOM, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             // Inside a wall says nothing about the ceiling: it means to go over that.
-            if (up.getType() != HitResult.Type.MISS && !up.isInside()) rise = Math.min(rise, (up.getLocation().y - line.y - HEADROOM) / (4 * t * (1 - t)));
+            if (up.getType() != HitResult.Type.MISS && !up.isInside()) rise = Math.min(rise, (SableBridge.toWorld(level(), up.getLocation()).y - line.y - HEADROOM) / (4 * t * (1 - t)));
         }
         return Math.max(LOWEST, rise);
     }
@@ -135,7 +136,7 @@ public class ParcelEntity extends Entity implements KcEnemyProjectile {
         // On its way up it leaves over the edge of things. Coming down, a roof is where it ends.
         if (this.tickCount * 2 < FLIGHT_TICKS) return;
         BlockHitResult hit = level().clip(new ClipContext(before, now, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        if (hit.getType() != HitResult.Type.MISS) burst(hit.getLocation());
+        if (hit.getType() != HitResult.Type.MISS) burst(SableBridge.toWorld(level(), hit.getLocation()));
     }
 
     private void burst(Vec3 at) {
