@@ -114,6 +114,7 @@ public final class Cache {
         if (bare) site.plots.addAll(PLOTS);
         else {
             CacheMassing.build(s, land, openRoof);
+            PumpHouse.build(site, s);
             CacheDoors.build(site, s);
             CacheChest.build(site, s);
             CachePlaces.build(site, s, land);
