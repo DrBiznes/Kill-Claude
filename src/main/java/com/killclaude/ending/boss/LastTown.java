@@ -164,7 +164,7 @@ public final class LastTown {
                     if (far > r || state == null || state.isAir()) continue;
                     boolean told = v.blockEntities().containsKey(BlockPos.asLong(x, y, z));
                     if (!told) stood.put(new BlockPos(x, y, z), state);
-                    if (y == plot.y()) v.set(x, y, z, (Noise.at(816, x / 3.0, 0, z / 3.0) > 0.5 ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState());
+                    if (y == plot.y()) v.set(x, y, z, (Noise.at(816, x / 3.0, 0, z / 3.0) > 0.5 || v.isAir(x, y - 1, z) ? Blocks.COARSE_DIRT : Blocks.GRAVEL).defaultBlockState());
                     else clear(v, x, y, z);
                 }
             }
