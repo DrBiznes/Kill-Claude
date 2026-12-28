@@ -551,6 +551,9 @@ public final class RunSelfTest {
         });
         // The tide stays high until the run leaves: nothing of it may be left behind.
         run.hub().site.interacts.stream().filter(i -> i.id().equals("tide_wheel")).findFirst().ifPresent(wheel -> act(() -> wheel.action().accept(run.hub(), me())));
+        ColdRobot.curling(run, name -> {
+            if (photos) picture(name);
+        });
 
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;
