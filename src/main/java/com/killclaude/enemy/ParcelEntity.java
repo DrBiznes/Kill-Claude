@@ -72,7 +72,7 @@ public class ParcelEntity extends Entity implements KcEnemyProjectile {
         return lob(level, owner, from, to, BucketEntity.ATTACK);
     }
 
-    static ParcelEntity lob(ServerLevel level, LivingEntity owner, Vec3 from, Vec3 to, ResourceLocation attack) {
+    public static ParcelEntity lob(ServerLevel level, LivingEntity owner, Vec3 from, Vec3 to, ResourceLocation attack) {
         ParcelEntity parcel = new ParcelEntity(EnemyEntities.PARCEL.get(), level);
         parcel.owner = owner;
         parcel.attack = attack;

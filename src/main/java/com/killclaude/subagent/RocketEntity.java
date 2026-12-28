@@ -43,7 +43,7 @@ public class RocketEntity extends Entity implements GeoEntity, PlayerAlly {
         this.noPhysics = true;
     }
 
-    static void launch(ServerPlayer owner, LivingEntity target, Vec3 from, Vec3 way) {
+    public static void launch(ServerPlayer owner, LivingEntity target, Vec3 from, Vec3 way) {
         RocketEntity rocket = new RocketEntity(SubagentModule.ROCKET.get(), owner.level());
         rocket.ownerId = owner.getUUID();
         rocket.target = target;
