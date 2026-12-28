@@ -31,6 +31,9 @@ public abstract class Film {
         return true;
     }
 
+    /** It is over, to its end or not. */
+    void ended(Minecraft mc) {}
+
     /**
      * @param t    seconds since it began
      * @param from where the camera was then

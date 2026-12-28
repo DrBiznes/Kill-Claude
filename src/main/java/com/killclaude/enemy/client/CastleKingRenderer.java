@@ -27,7 +27,7 @@ public class CastleKingRenderer extends BossRenderer<CastleKingEntity> {
     /** What it does happens all over the arena, also behind one's back. */
     @Override
     public boolean shouldRender(CastleKingEntity boss, Frustum frustum, double x, double y, double z) {
-        return boss.distanceToSqr(x, y, z) < 64 * 64 || super.shouldRender(boss, frustum, x, y, z);
+        return !boss.waits() && (boss.distanceToSqr(x, y, z) < 64 * 64 || super.shouldRender(boss, frustum, x, y, z));
     }
 
     /** Its crown is out there as a ring until the last of them has gone by. */

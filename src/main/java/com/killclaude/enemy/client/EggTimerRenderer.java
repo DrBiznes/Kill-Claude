@@ -23,7 +23,7 @@ public class EggTimerRenderer extends BossRenderer<EggTimerEntity> {
     /** Its hands and its ring are looked at with the boss out of the picture. */
     @Override
     public boolean shouldRender(EggTimerEntity boss, Frustum frustum, double x, double y, double z) {
-        return boss.distanceToSqr(x, y, z) < 48 * 48 || super.shouldRender(boss, frustum, x, y, z);
+        return !boss.waits() && (boss.distanceToSqr(x, y, z) < 48 * 48 || super.shouldRender(boss, frustum, x, y, z));
     }
 
     @Override

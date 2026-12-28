@@ -157,6 +157,10 @@ public final class PlaygroundSelfTest {
             Map.entry("old_town_board", OldTownScript::oldTown),
             // Our camera: V and F5, the view over the shoulder in the open, moving and at a wall, the shakes, every film and skipping one, a boss coming in.
             Map.entry("camera", CameraScript::camera),
+            // Every boss's film on the board BOSS INTROS, and skipping one.
+            Map.entry("intros", CameraScript::intros),
+            // Every boss's film where the boss really comes in.
+            Map.entry("intro_arenas", CameraScript::introArenas),
             // The player's body from over the shoulder: steps to every side, the Blade's hits, every button of the board, a ride through a tube.
             Map.entry("motion", MotionScript::motion),
             // The same body for a clip: walking, jumping and stairs, a lever and a door, a gun, the Blade while walking, from behind and from the front.
