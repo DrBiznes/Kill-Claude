@@ -24,12 +24,26 @@ Written 2026-12-27. Checked by robots and screenshots only: how it feels and sou
 | **Ember Wand** | Uncommon | Fireball, 9 + 5 in 2.5 blocks + burn, every 16 ticks | **Meteor**, 10 s. Lands after 0.8 s: 28 in the middle, 14 at the edge of 5 blocks, and burns. Starts under the ceiling indoors |
 | **Frost Wand** | Uncommon | Fan of 5 shards, 4 each, slows 2 s, every 18 ticks | **Ice Wave**, 7.5 s. Crystals run 16 blocks along the floor, up and down steps: 11, and frozen for 1.75 s |
 
+| **Heavy Load** | Uncommon | A rock breaks out of the floor beside you, rises for 0.3 s and flies where you look by then, 14, every 14 ticks. Throws light ones back | **Heavy Load**, 9 s. A piece of the ground, made of the floor's own blocks, rises for 0.7 s and is thrown where you look by then: 34 in the middle, 17 at the edge of 4.5 blocks |
+| **Dark Mode** | Rare | 3 splinters of night over your shoulders, 7 each, one after the other, and they turn a little toward enemies. Every 15 ticks | **Dark moon**, 12 s. Drifts at 8 blocks a second to where you aimed, at most 29 blocks. Within 3 blocks: 6 every 0.4 s, slowed, and enemy shots are gone. Then it bursts, 34 in 5 blocks |
+
+Heavy Load and Dark Mode are of 2026-12-28, Claude's call, and wait for a playtest.
+
 | Book | Rarity | Charges | What it does |
 |---|---|---|---|
 | **Book of Garbage Collection** | Rare | 2 | Black hole for 3 s: drags in enemies within 8, swallows shots within 3.5, 2 every 0.5 s, then bursts for 20 in 5 |
 | **Book of Full Attention** | Epic (Legendary) | 1 | A beam for 3 s that follows your look, 48 blocks, through every enemy: 5 every 3 ticks. Deletes shots it touches. You move at 50%. Putting the book away ends it |
 
-One scroll: **Interrupt** (COMBAT §2.6). Pulse, Blink and Snapshot are deleted.
+| Scroll (no tier) | In a chest | What it does |
+|---|---|---|
+| **Interrupt** (COMBAT §2.6) | 1, or 2 | Every enemy shot in the room is gone, and enemies near you are pushed back |
+| **Undo** | 1, or 2 | Back to where you were 3 s ago, with the best health you had in that time |
+| **Firewall** | 2 | A wall of light 4 blocks ahead for 8 s, 9 wide and 3 high. No enemy shot of any colour comes through, yours do. Whoever walks through takes 5 every half second |
+| **Meteor Shower** | 1, or 2 | 10 meteors in 2.5 s, each near where you look just then: 20 in the middle of 3 blocks, 10 at the edge, and burns |
+
+**A wand is what you do all the time, a scroll is for one bad moment** (**Decided** that some spells are scrolls with charges, james, 2026-12-28; which ones is Claude's call). A stack is its charges.
+Undo goes back along the way you came (`Rewind`), so it stops at a door that has closed since, and a jump through a portal ends what it remembers. It never takes health away. If there is nothing to undo the scroll isn't used up.
+Pulse, Blink and Snapshot are deleted.
 
 **Bosses** (100 HP or more, `HEAVY_HP`) are slowed instead of frozen, and black holes don't drag them.
 
@@ -53,7 +67,7 @@ exist by id but nothing gives them and no button does. Bring one back only with 
 
 | Class | Job |
 |---|---|
-| `SpellFx` | One short-lived object per payload: strike, blast, meteor, spikes, hole, beam, rune circles |
+| `SpellFx` | One short-lived object per payload: strike, blast, meteor, spikes, hole, beam, rune circles, the wall, and the lifted ground, which is drawn from real blocks |
 | `BoltFx` | Bolts in flight. They are drawn leaving the hand and slide onto their true path |
 | `FxSparks` | Loose sparks, flames and smoke; follows Minecraft's particle setting |
 | `FxCanvas` | Quads in three layers. SOLID writes depth, ALPHA covers, ADD is light on top |
@@ -67,14 +81,14 @@ Rules, learned from the screenshots:
 1. **ALPHA under ADD.** Light alone vanishes against layer 1's bright walls and sky.
 2. **Keep the middle of the caster's view clear.** Bolts are slim near your own eye, the beam opens over nine blocks, loose
    bits fade out within two.
-3. **Colours.** Shock and light are teal, fire is white-gold with a red edge, frost is pale blue, void is rose. Never a plain
+3. **Colours.** Shock and light are teal, fire is white-gold with a red edge, frost is pale blue, void is rose, earth is sand and stone, night is black with a silver rim. Never a plain
    orange ball (enemy shot), purple (parry) or white floor outline (enemy area). Our floor marks are always rune circles.
 4. **Draw after the weather pass,** or clouds paint over the effect. That pass can leave depth writing off, so
    `FxCanvas.end` turns it on.
 
 ## 5. Testing
 
-- `KC_SELFTEST_ONLY=spells KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` casts the whole pool at six Spinners, checks
-  the damage and takes close-up screenshots. About a minute and a half.
-- Game tests `spellsWork` and `bigSpellsWork` in `SpellGameTests`.
+- `KC_SELFTEST_ONLY=spells KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` casts the whole pool at six Spinners, and throws
+  what is thrown, checks the damage and takes close-up screenshots. About two and a half minutes.
+- Game tests `spellsWork`, `bigSpellsWork`, `heavyAndDarkWork` and `scrollsWork` in `SpellGameTests`.
 - By hand: playground, weapon range, **MAGIC** board.
