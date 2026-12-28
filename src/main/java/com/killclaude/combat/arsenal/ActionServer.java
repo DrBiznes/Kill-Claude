@@ -23,7 +23,8 @@ public final class ActionServer {
     private static final Map<UUID, State> STATES = new HashMap<>();
 
     private static boolean canAct(ServerPlayer player) {
-        return player.isAlive() && !player.isRemoved() && !player.isSpectator() && CombatZones.isCombatZone(player);
+        return player.isAlive() && !player.isRemoved() && !player.isSpectator() && CombatZones.isCombatZone(player)
+                && !com.killclaude.ending.drive.GuardianRideEntity.isDriving(player);
     }
 
     /** Public for game tests: feeds an input edge exactly like the client payload does. */
