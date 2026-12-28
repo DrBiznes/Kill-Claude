@@ -1,5 +1,9 @@
 package com.killclaude.enemy.boss;
 
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -18,16 +22,46 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** The Keeper, out of The Tutorial (docs/BOSSES.md §16). Waves, and then walks to where it was going. Nothing hurts it. */
 public class KeeperEntity extends PathfinderMob implements GeoEntity {
+    private static final EntityDataAccessor<Component> SAYS = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.COMPONENT);
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), MOVE = RawAnimation.begin().thenLoop("move");
     /** Waves first, and again this often while it has nowhere to go. */
     private static final int SETS_OFF = 40, WAVES_EVERY = 100;
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable Vec3 goal;
+    private int quietAt, saysSince;
 
     public KeeperEntity(EntityType<? extends KeeperEntity> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+    }
+
+    /** In a bubble, for as long as it takes to read. */
+    public void say(Component line) {
+        this.entityData.set(SAYS, line, true);
+        this.quietAt = this.tickCount + 60 + line.getString().length();
+    }
+
+    /** Empty while they are quiet. */
+    public Component says() {
+        return this.entityData.get(SAYS);
+    }
+
+    /** Client side: ticks since the line began. */
+    public int saysFor() {
+        return this.tickCount - this.saysSince;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SAYS, Component.empty());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (SAYS.equals(key)) this.saysSince = this.tickCount;
     }
 
     /** @param goal in the world, or null to stay */
@@ -37,6 +71,10 @@ public class KeeperEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     protected void customServerAiStep() {
+        if (this.quietAt > 0 && this.tickCount >= this.quietAt) {
+            this.quietAt = 0;
+            this.entityData.set(SAYS, Component.empty());
+        }
         if (this.goal != null && distanceToSqr(this.goal) < 2) this.goal = null;
         if (this.goal != null && this.tickCount > SETS_OFF) {
             if (getNavigation().isDone() && !getNavigation().moveTo(this.goal.x, this.goal.y, this.goal.z, 1)) {
