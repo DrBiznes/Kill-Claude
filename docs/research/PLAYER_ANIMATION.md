@@ -1,6 +1,6 @@
 # Mods for the player's animations
 
-Looked at on 2026-12-28 for [../MOTION.md](../MOTION.md), for NeoForge 1.21.1. **Recommended, and used in the trial: Player Animation Library.**
+Looked at on 2026-12-28 for [../MOTION.md](../MOTION.md), for NeoForge 1.21.1. **Chosen: Player Animation Library** (james, 2026-12-28).
 
 | Mod | License | For us |
 |---|---|---|

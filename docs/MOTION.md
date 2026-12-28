@@ -1,6 +1,6 @@
 # The player's body
 
-**Status: a trial** (2026-12-28), for james to judge. It is not decided and not part of 0.1.0. Which mods were looked at and why this one: [research/PLAYER_ANIMATION.md](research/PLAYER_ANIMATION.md).
+**Built, and part of 0.1.0** (**Decided**, james, 2026-12-28). The moves themselves are **Claude's call** until james has played with them. Which mods were looked at and why this one: [research/PLAYER_ANIMATION.md](research/PLAYER_ANIMATION.md).
 
 What others see of you, and what you see of yourself over the shoulder (V, [CAMERA.md](CAMERA.md)). First person is not here: weapons in your own hand are `MeleeHandClient`'s.
 
@@ -26,9 +26,10 @@ A bone that a move doesn't name keeps doing what it did, so legs go on running u
 ## 3. Trying it
 
 The playground's **PLAYER MOVES** board (Moves). `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=motion` walks to every side, swings, presses the board and rides a tube.
+The lobby's two robots ([LOBBY.md](LOBBY.md) §5) show them to each other: the guest saves what it sees of the host as `build/lobbytest/guest/screenshots/moves_*.png`.
 
 ## 4. Open
 
 - Slam, Leap, Wall Kick, the wands, eating and the Hookshot have no moves of their own yet.
 - The glider and paper plane are poses only. There is no plane to sit in yet ([HUB.md](HUB.md) §3).
-- Nobody has seen it on a second player's screen.
+- Two robots saw each other's moves (2026-12-28). No two people have.
