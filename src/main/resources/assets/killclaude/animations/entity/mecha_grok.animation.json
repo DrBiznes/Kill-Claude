@@ -6012,6 +6012,151 @@
 				}
 			}
 		},
+		"mustache_on": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.6,
+			"bones": {
+				"mustache": {
+					"scale": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						},
+						"0.1": {
+							"vector": [
+								1.35,
+								1.35,
+								1.2
+							],
+							"easing": "easeOutQuad"
+						},
+						"0.2": {
+							"vector": [
+								0.9,
+								0.9,
+								1
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.3": {
+							"vector": [
+								1.06,
+								1.06,
+								1
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.4": {
+							"vector": [
+								1,
+								1,
+								1
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.6": {
+							"vector": [
+								1,
+								1,
+								1
+							]
+						}
+					},
+					"rotation": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								-30
+							]
+						},
+						"0.1": {
+							"vector": [
+								0,
+								0,
+								22
+							],
+							"easing": "easeOutQuad"
+						},
+						"0.2": {
+							"vector": [
+								0,
+								0,
+								-6
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.3": {
+							"vector": [
+								0,
+								0,
+								15
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.4": {
+							"vector": [
+								0,
+								0,
+								5
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.5": {
+							"vector": [
+								0,
+								0,
+								10
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.6": {
+							"vector": [
+								0,
+								0,
+								8
+							],
+							"easing": "easeInOutSine"
+						}
+					},
+					"position": {
+						"0.0": {
+							"vector": [
+								0,
+								0,
+								4
+							]
+						},
+						"0.1": {
+							"vector": [
+								0,
+								1,
+								-5
+							],
+							"easing": "easeOutQuad"
+						},
+						"0.2": {
+							"vector": [
+								0,
+								0,
+								0
+							],
+							"easing": "easeInOutSine"
+						},
+						"0.6": {
+							"vector": [
+								0,
+								0,
+								0
+							]
+						}
+					}
+				}
+			}
+		},
 		"break_1": {
 			"animation_length": 2.2,
 			"bones": {
