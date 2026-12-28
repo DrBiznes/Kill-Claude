@@ -485,7 +485,7 @@ Layer 5 is FINALE as it stands.
 |---|---|---|
 | **New World** | Layer 4, always | This one |
 | **Latent Space** | Layer 2 or 3. Small round worlds, each with its own pull, and wings | [latent_space](../latent_space/README.md), worked out |
-| **The Frontier** | Layer 2. A cowboy town at sundown: horses, a train that never stops, a shooting gallery and a horse race with scores | [frontier](../frontier/README.md), worked out |
+| **The Frontier** | Layer 2. A cowboy town at sundown under arches and a canyon wall: horses, a train that stands still, a shooting gallery and a horse race with scores | [frontier](../frontier/README.md), worked out |
 | The Benchmark | Layer 2 or 3, some day. james: "great previous layer variations" | [benchmark](../benchmark/README.md), a start |
 
 **What comes next is more design, not building:**

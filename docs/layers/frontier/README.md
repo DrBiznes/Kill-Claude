@@ -7,13 +7,16 @@
 - "Get started on the western cowboy frontier town layer."
 - "the two built in branches can be a horse race you have to win like Lon Lon ranch. The other should be a shooting gallery with three round you have to get a specific score we give you a specific simple pea shooter 22 tool gun thats the only one you can use for the shooting gallery."
 - "Also track scores between players in coop to so they can compete."
-- "The hidden branches are up to you."
+- "The hidden branches are up to you." Then, having read them: "a couple hidden simple combat branches which I guess can be the heist and saloon brawl and the mine with dynamite fuse can be the puzzle branch."
+- On the land: "cooler terrain though like an arches or Zion type look."
+- On the train: "The horse for mobility is good and we don't need a rideable train the horse fulfills the one unique thing but a built train that doesn't move could still be cool."
+- "We should save the speeder for a huge Endor forest style layer."
 - "a few local reference the van der Lin gang talking about Tahiti references to rdr2."
 - Earlier: a sandstorm instead of rain for "a future mesa western cowboy layer", and the two rules for every layer (ROOM_KIT §4f).
 
 Everything else on this page is **Claude's call**, and james hasn't seen it. How a world gets into the game: [NEW_WORLD](../NEW_WORLD.md).
 
-**The request:** *"cowboy town. with a train"*
+**The request:** *"cowboy town. somewhere with a view"*
 
 **In one sentence:** everything here is a contest with a score on a board, and you ride to it.
 
@@ -26,26 +29,26 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 | | |
 |---|---|
 | **It is for layer 2,** beside The Sandbox and Cold Storage | A run draws one world for each layer, so it never has this desert and The Sandbox's together. That settles STORY §4 rule 3 for the two. Its two branches on the map are games with a score, which is gentle enough for a second layer |
-| **Getting around is on a horse,** not on the sand speeder | A horse race needs horses, and a cowboy town wants them. The speeder stays saved for another world (ROOM_KIT §4f). If james would rather have the speeder here, the race becomes a speeder race and little else changes |
+| **The horse is both of this world's two things** (**Decided**, james) | It is how you get around and it is what stands out (ROOM_KIT §4f). The train is built and stands still. The sand speeder is saved for a forest world |
 | **Two of its branches can't be lost by dying,** only by a low score | New for the game. §5 says how a branch like that fails, pays and ends |
 
 ## 1. Look
 
-**What it is.** Somebody asked for a cowboy town with a train, and Claude had only ever seen one in films. So he built the film: one street of fronts with less behind them than you would think, a station, a ranch, and buttes placed where they look best at sundown. He is very pleased with the train.
+**What it is.** Somebody asked for a cowboy town with a train, and Claude had only ever seen one in films. So he built the film, and then the view got away from him: one street of fronts with less behind them than you would think, a station, a ranch, and behind it all a wall of rock a hundred blocks high with a canyon cut into it, and stone arches wherever one would look good at sundown. He is very pleased with the big one.
 
 | Part | Direction |
 |---|---|
 | **Feeling** | The last reel of a western. Long shadows, a piano somewhere, and everybody has a score to settle that is written on a board |
-| **Outline** | Flat-topped buttes, a row of square false fronts, and a train on a trestle |
+| **Outline** | **The Eye,** a stone arch 64 high with a train standing through it. Behind it the Rim, a sheer wall, pale on top. In front a row of square false fronts |
 | **Edge** | Open desert that gets hotter and paler until it is glare. Ride into it and the horse turns round by itself after 20 blocks. On foot it costs a heart and a half and puts you back (BOSSES §1, rule 7) |
-| **Ground** | Mostly flat, so that you can gallop. Buttes 30 to 60 high, one canyon 30 deep in the north, one dry riverbed |
-| **Blocks** | Red sand, terracotta in bands, spruce. Accent: iron rail. Plant: cactus. Light: oil lamps |
+| **Ground** | In the way of Arches and Zion. **The Rim** closes the north: a sheer wall 100 high in stepped towers. **The Long Hall** is the canyon cut into it, 60 wide at its mouth, narrowing to **the Squeeze,** a slot 5 wide with the sky a line overhead. South of the Rim the ground is open so that you can gallop, and out of it stand **fins,** thin walls of red rock 40 to 60 high, with arches through them that a horse fits under. Spires, one balanced rock, one dry riverbed |
+| **Blocks** | Red sand, terracotta in bands, spruce. The fins and arches are the dark reds, the Rim the pale bands with white on top, so the two never run together. Accent: iron rail. Plant: cactus. Light: oil lamps |
 | **"Water"** | Dust. The riverbed is dry until the second wool, and then it runs for the rest of the layer |
-| **Sky** | The hour before sundown, and it stays. Orange low, violet high, a big pale sun. **Dust storms:** every four minutes or so the air goes thick for 30 seconds and you see 14 blocks. The first world with weather ([SKIES.md](../../SKIES.md)); it wants the particles james named for it |
+| **Sky** | The hour before sundown, and it stays. Orange low, violet high, a big pale sun in the west, **and from the station it sets through the Eye.** **Dust storms:** every four minutes or so the air goes thick for 30 seconds and you see 14 blocks. The first world with weather ([SKIES.md](../../SKIES.md)); it wants the particles james named for it |
 | **Biome** | `badlands`, if nobody has taken it (ROOM_KIT §2f) |
 | **Motif** | **A board with chalk on it.** At the gallery, the ranch, the saloon, the station: who is ahead |
 
-**It must not look like The Sandbox,** the other desert. That one is yellow, soft, round and at noon, and made of sand. This one is red, hard, square-topped and at sundown, and made of rock and planks. Nothing here is a dune and nothing here is sandstone.
+**It must not look like The Sandbox,** the other desert. That one is yellow, soft, round and at noon, and made of sand. This one is red, hard, sheer and at sundown, and made of rock and planks: walls, arches and slots. Nothing here is a dune and nothing here is sandstone.
 
 **Three rules that keep it playable**
 
@@ -61,7 +64,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 
 | Place | Where (x, z), radius | Floor | Notes |
 |---|---|---|---|
-| **Arrival: the stage stop** | (0, 172), 8 | 64 | You climb down from a stagecoach at the bottom of Main Street. The request floats over it. The station's clock tower is straight ahead, the buttes behind it, and the train crosses within the first minute. A horse is tied up for each player |
+| **Arrival: the stage stop** | (0, 172), 8 | 64 | You climb down from a stagecoach at the bottom of Main Street. The request floats over it. The station's clock tower is straight ahead, the Rim fills the sky behind it with the Long Hall as a dark cut, and the Eye stands to the left with the sun in it. A horse is tied up for each player |
 | **Main Street** | x 0, from z 160 to 40 | 64 | Twelve fronts to a side. What isn't a place below is a front with a locked door, a balcony and something to climb |
 | **General store: shop** | (−18, 122), 7 | 64 | Its layer's shopkeeper (SHOPKEEPERS) |
 | **Cantina: food** | (18, 130), 6 | 64 | |
@@ -72,59 +75,63 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **The Station: arena, monument** | (0, 0), 34 | 66 | A turntable in a yard, §4. The monument is three signal arms on a mast: each wool raises one |
 | **The Derby: the ranch** | (138, 62), 58 | 64 | A branch on the map, and it needs the room: an oval track 104 by 68, a barn, a paddock. §5b |
 | **Combat shrine: the corral** | (−112, 124), 14 | 64 | A round pen of split rails on packed earth |
-| **Boot Hill: mountain shrine** | (−152, −22), 7 | 96 | On top of the west butte, among crooked crosses with jokes on them |
-| **Door: Short Fuse** | (−122, −112), 10 | 70 | A mine mouth in the north-west butte. §5d |
-| **The water stop** | (92, −124), 8 | 66 | Where the train slows to a walk for 12 seconds. The door to The Heist is its baggage car. §5e |
-| **The gang's camp** | (−72, 40), 8 | 64 | A fire, a wagon, six locals with a plan. §6a |
-| **A door, shut, and a tall spot kept free** | (152, −152), 10 and (−62, −72), 24 | 72, 66 | Later branches (§5f) |
-| **Chest spots** | About thirty marked | | Three times what a run uses (NEW_WORLD §3): on a butte's top, under the trestle, in the hayloft, behind a front |
+| **Boot Hill: mountain shrine** | (−152, −22), 7 | 96 | On top of a fin, among crooked crosses with jokes on them. The way up is the fin's own back: a ramp of bare rock 4 wide, and a horse will take it |
+| **Door: Short Fuse** | (−122, −112), 10 | 70 | A mine mouth in the foot of the Rim. §5d |
+| **Door: The Heist** | (−96, −4), 6 | 66 | The baggage car of the standing train, just east of the Eye. §5e |
+| **The gang's camp** | (−72, 40), 8 | 64 | A fire, a wagon, six locals with a plan, between two fins with an arch in each. §6a |
+| **A door, shut, and a tall spot kept free** | (52, −198), 10 and (−62, −72), 24 | 66, 66 | Later branches (§5f). The door is at the far end of the Squeeze, which is reason enough to ride in |
+| **The Eye** | From (−112, −44) to (−112, 34) | 64 | The great arch, 7 thick, its opening 48 wide and 46 high. The railway and the train go through it. No fight is under it |
+| **The Rim, the Long Hall, the Squeeze** | North of z −118. The hall's mouth at (20, −112) | 66 | The hall runs 60 blocks in and the Squeeze 40 more. **The Landing** is a fin that sticks out into the hall at floor 110, reached on foot by a path cut in the wall. A wooden trestle crosses the hall 40 up, from one tunnel mouth to the other |
+| **The Windows** | South-east, x 90 to 200, z 135 to 200 | 64 | Five fins in rows with an arch in each: a slalom on a horse. The ranch's last heat goes through it |
+| **The Hat** | (111, 129), 5 | 64 | A balanced rock on a thin neck (§6c) |
+| **The Spires** | East, around (180, −60) | 64 | Four thin towers of rock, a chest on one |
+| **Chest spots** | About thirty marked | | Three times what a run uses (NEW_WORLD §3): on a fin's top, under the trestle, on the Landing, in the hayloft, behind a front |
 
 - **The main path needs basic movement only,** and never a horse. Everything on Main Street is a minute's walk from the stage stop.
 - **A door** is the same everywhere here: a pair of swing doors in a plank frame, with a lamp over them. A shut one has a board nailed across: *"CLOSED. gone to lunch (1887)"*.
-- **Six secrets,** two for each move (ROOMS §2d). *Leap:* from the water tower to the bank's roof, and across the canyon at its narrowest. *Wall Kick:* up between two fronts to a balcony nobody can reach, and up the inside of the clock tower. *Slam:* the saloon's cellar hatch, and a grave on Boot Hill that sounds hollow. All have a way back.
-- **What each wool does.** First: a signal arm goes up, and the lamps along Main Street are lit. Second: the second arm, and the riverbed floods: a wall of water comes down it once, and then it is a river with two fords. Third, if a run takes it: the third arm, and the train whistles all the way round.
+- **Six secrets,** two for each move (ROOMS §2d). *Leap:* from the water tower to the bank's roof, and from the Landing down onto the trestle. *Wall Kick:* up between two fronts to a balcony nobody can reach, and up the Squeeze between its walls to a ledge with the sky close. *Slam:* the saloon's cellar hatch, and a grave on Boot Hill that sounds hollow. All have a way back.
+- **What each wool does.** First: a signal arm goes up, and the lamps along Main Street are lit. Second: the second arm, and **a flash flood:** a wall of water comes out of the Squeeze and down the Long Hall once, with ten seconds of rumble first, and then the riverbed is a river with two fords. It throws whoever it meets downstream and hurts nobody. Third, if a run takes it: the third arm, and the standing train blows its whistle, which nobody knew it could.
 
 ### Why it doesn't feel like another meadow with doors
 
-It is a place people go to in order to win something. From the stage stop you can already read three boards.
+It is a place people go to in order to win something: from the stage stop you can already read three boards. And every part of the land is a different ride: flat out across the open ground, in and out of the Windows, up a fin's back, and into the Squeeze at a walk with your knees against the rock.
 
-## 3. Getting around, and what stands out
+## 3. The horse: getting around, and what stands out
 
-### Horses (rule 1: getting around is fun)
+**Decided** (james): the horse is both. How it works is Claude's call.
 
 - **One for each player,** at the stage stop, and one at every hitching post after that. There is a post at every place in §2. Get off anywhere and your horse walks to the nearest post by itself.
 - **Minecraft's own riding,** with three things added: a **gallop** on the sprint key, **six carrots** that each give a burst and grow back one every 5 seconds, and a **jump** that clears a fence 2 high if you are galloping.
 - **You can shoot and swing from the saddle,** in the open. A horse can't be hurt. A hard hit throws you off gently, and you land on your feet.
-- **Not in a fight's floor, a branch or the arena,** except where the branch is about it (§5b, §5e). A horse stops at the fence.
-- **It is good for something besides the ride:** it is how you catch the train, five chest spots want a jump from the saddle, and the fords are too deep on foot until you know where they are.
+- **Not in a fight's floor, a branch or the arena,** except in The Derby (§5b). A horse stops at the fence.
+- **The land is made for it:** every arch is tall enough to gallop under, five chest spots want a jump from the saddle, a fin's back is a ramp, and the fords are too deep on foot until you know where they are.
+- **Nothing on the main path depends on it** (ROOM_KIT §4f).
 - **How it could be built:** a vanilla horse with our own model, speed and jump fixed so that every player's is the same, and no taming. Nobody has tried riding beside our own moves (MOTION), or four horses through one gate.
 - **Our own model,** a plain blocky horse with a blanket in its rider's colour. Claude's Blockbench thread makes it.
 
-### The train (rule 2: the thing that stands out)
+### The train, which stands still
 
-A locomotive and eleven cars on a loop round the whole land, **and it never stops.** Four minutes a lap. You hear it from everywhere, and the ground shakes a little when it is near.
+**Decided** (james): it is built and it doesn't move. A locomotive and eleven cars stand on the line into the station, with the middle of the train under the Eye. Claude laid the track before he had worked out where it should go, and the train has been about to leave ever since.
 
-- **You catch it.** Gallop alongside, match its speed, and jump from the saddle onto a car. On foot it can be boarded at the water stop, where it slows to a walk.
-- **It is a street that moves:** you can walk its roofs from end to end. The caboose is a second shop window (the same shop, the same prices). A flat car carries two chests that are only there on some laps. The baggage car is a branch's door (§4e).
-- **It crosses the trestle** over the canyon, 30 up. Being on the roof for that is the view of the layer.
-- **Used more than once:** a fast way to the far side, a branch, loot, and the finale is what finally stops it (§4).
-- **Nothing on the main path depends on it,** and it runs by itself (ROOM_KIT §4f).
-- **How it could be built:** cars as moving decks on a fixed path, as the chairlift's chairs are (ROOM_KIT §4e), with the trick of FINALE §4 for standing on them. Not Sable. **This kind, a deck on a fixed track, is the one ROOM_KIT §4f calls used up** by the yacht and the sled. The difference is that this one is never yours to drive and never waits: you board it at speed. If that isn't difference enough for james, the train stays as the landmark and the finale, and loses its roofs.
+- **It is a street that is a train:** you can walk its roofs from end to end. The caboose is a second shop window (the same shop, the same prices). A flat car carries two chest spots. The baggage car is a branch's door (§5e).
+- **The line is a place too.** West of the Eye it turns north into a tunnel in the Rim, runs behind the cliff past windows cut in the rock, and comes out over the Long Hall on **the trestle,** 40 up. All of it can be walked, and the trestle is the view of the layer.
+- **It is blocks,** with the locomotive as a model. Nothing here needs moving decks.
+- **It moves once:** in the finale (§4).
 
 ## 4. The finale: the train comes in
 
-With two wools in, two signal arms are up, and the lever at the foot of the mast can be thrown. The train takes the points for the first time, comes off the loop, and rolls into the station yard with its brakes screaming.
+With two wools in, two signal arms are up, and the lever at the foot of the mast can be thrown. The locomotive that has never moved lets go of its cars, blows steam over half the town, and rolls the last 40 blocks onto the turntable.
 
 - **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 66, flat, planks and ballast, no piers, open above. It is the yard's **turntable.** The Keeper walks off down Main Street.
 - **The mast goes first** (`live.clearMonument()`).
-- **The cars make the walls.** Eleven cars uncouple and are shunted into a ring round the yard, about 600 blocks each, so 7,000 in all, under the 15,000 of NEW_WORLD §3. Whoever is on one is put in the yard first.
-- **Afterwards** the cars couple up behind a locomotive that is itself again, and the train goes back to its loop, a little slower, with the Keeper driving and waving. The way home opens on the turntable with his house in it (`PortalHome`).
+- **The cars stay where they are,** under the Eye. The yard's own sheds and a fence of sleepers are the walls, about 3,000 blocks, under the 15,000 of NEW_WORLD §3.
+- **Afterwards** the locomotive is itself again, backs up to its cars, and leaves at last: out through the Eye, into the tunnel, and across the trestle, with the Keeper driving and waving. It is the only time anybody sees it run. The way home opens on the turntable with his house in it (`PortalHome`).
 
 ### The first final boss: The Express
 
 Claude builds this one, model and code.
 
-The locomotive. The Keeper is in the cab, behind the firebox door, where the fireman should be. Somebody bolted a gray plough to its front and took its brakes off, and it has not stopped since.
+The locomotive. The Keeper is in the cab, behind the firebox door, where the fireman should be. Somebody bolted a gray plough to its front and took its brakes off. It stood still for as long as the Keeper could hold it.
 
 **Its unique thing: it is on rails, the rail is the turntable, and the turntable is yours.** It can only go where the table points. Four levers stand at the rim, a quarter apart, and throwing one turns the table to face it. Three tracks leave the yard into sheds, and the fourth ends at a **buffer stop.** When it charges (2 s, a white strip along the rail), be at the lever that faces the buffer: it runs into it, its plough buckles, and the firebox door hangs open for 8 seconds.
 
@@ -148,15 +155,15 @@ The locomotive. The Keeper is in the cab, behind the firebox door, where the fir
 
 ## 5. The branches
 
-Two on the map, which james chose, and three behind doors. A run opens three, at least one of them on the map.
+Two on the map and three behind doors, and james chose what all five are: the two games, two simple fights and one puzzle. A run opens three, at least one of them on the map.
 
 | Branch | Where | Kind | What is new about it |
 |---|---|---|---|
 | **Few-Shot** (james) | Main Street | A game with a score | **A shooting gallery.** One small gun for everybody, three rounds, a mark to beat in each |
 | **The Derby** (james) | The ranch | A game with a clock | **A horse race you have to win,** three heats against a rider who cheats |
-| **Last Call** | Door, the saloon | Fight, with physics | **Everything in the room is a weapon,** and so are you when you are thrown |
-| **Short Fuse** | Door, the mine | Puzzle, with physics | **You choose when it goes off,** by how long you cut the fuse |
-| **The Heist** | Door, on the train | Movement and fight | **The floor is a moving train,** and the world outside it can hit you |
+| **Last Call** (james) | Door, the saloon | A simple fight | **A bar-room brawl:** everything in the room can be thrown |
+| **Short Fuse** (james) | Door, the mine | The puzzle | **You choose when it goes off,** by how long you cut the fuse |
+| **The Heist** (james) | Door, the baggage car | A simple fight | **A fight along a train,** car by car. In here it moves |
 
 - **The three behind doors follow the frame:** ROOMS §2b and §4a for the order of rooms, PLAYING_TOGETHER for doors and gathering, about five minutes, supplies before the boss, no chests, no items.
 - **No first room explains** (NEW_WORLD §3).
@@ -230,11 +237,11 @@ The ranch east of town, with a white-fenced oval, a barn and a paddock. A race y
 |---|---|---|---|
 | **1. Twice round** | The oval, 2 laps, about 70 s | The rocket on both straights | Sit behind him when it fires and you are pulled along: a free carrot's worth. Pass him on the bend, where he is slow |
 | **2. The steeplechase** | The oval and the infield: four fences, a water jump, through the barn. 2 laps | He drops hay bales behind him (white squares, 1 s). Hit one and you lose two carrots | Jump them: a bale jumped gives a carrot back. The barn has a second door that he doesn't use |
-| **3. Out and back** | Out of the ranch gate, across the flats, along the railway beside the train, through a ford, and home. About 2 minutes | **He shuts the ranch gate behind him** as he comes in ahead, or tries to. And his rocket no longer goes out | A hay cart stands by the fence as a ramp. At a gallop you clear the fence beside the gate. His rocket overheats if he is made to use it on a bend: stay beside him at the ford and he runs wide |
+| **3. Out and back** | Out of the ranch gate, round the Hat, in and out of the Windows and under their last arch, through a ford, and home. About 2 minutes | **He shuts the ranch gate behind him** as he comes in ahead, or tries to. And his rocket no longer goes out | A hay cart stands by the fence as a ramp. At a gallop you clear the fence beside the gate. His rocket overheats if he is made to use it on a bend: stay beside him in the Windows and he runs wide of an arch |
 
 - **Passed** when any player crosses the line before him. The board shows every rider's time and place. **A heat lost** is run again, and he is 3% slower each time, down to 12%.
 - **What the mark is here:** his time. The board shows it as a ghost time before the heat.
-- **Falls:** a fence taken too slowly stops your horse for 1.5 s. Nobody is thrown, and nothing in the first two heats can hurt you. In heat 3 two Tokens on the flats can: hearts still count.
+- **Falls:** a fence taken too slowly stops your horse for 1.5 s. Nobody is thrown, and nothing in the first two heats can hurt you. In heat 3 two Tokens in the Windows can: hearts still count.
 - **After heat 3** the rocket comes off and lands in the trough. Odds-On fires his starting pistol into the air, which is all he ever wanted to do, and hands over the wool.
 - **For a party** all ride at once. Horses pass through each other, so nobody is blocked at a fence. **Alone** it is as described.
 - **Records:** best time for each heat, kept for good.
@@ -243,7 +250,7 @@ The ranch east of town, with a white-fenced oval, a barn and a paddock. A race y
 
 ### 5c. Last Call
 
-Through the saloon's doors, and it is larger inside. The world's first physics branch. **The tool is Tool Use** (COMBAT §2.7a), which is built: grab a thing and throw it. Here it grabs chairs, bottles, stools, a spittoon, a wagon wheel, and an enemy that is stunned.
+Through the saloon's doors, and it is larger inside. **A simple fight** (james): three rooms of enemies and a boss, and the one twist is what you fight with. **The tool is Tool Use** (COMBAT §2.7a), which is built: grab a thing and throw it. Here it grabs chairs, bottles, stools, a spittoon, a wagon wheel, and an enemy that is stunned.
 
 | Room | What it asks |
 |---|---|
@@ -266,7 +273,7 @@ Through the saloon's doors, and it is larger inside. The world's first physics b
 
 ### 5d. Short Fuse
 
-The mine in the north-west butte. **The tool is a bundle of dynamite sticks** and a knife: set a stick anywhere, cut its fuse to 1, 3 or 6 seconds, light it. A blast breaks marked rock and moves anything loose (GAME_DESIGN §1b), and that goes for a stick that hasn't gone off yet.
+The mine in the foot of the Rim, and **the world's puzzle branch** (james). **The tool is a bundle of dynamite sticks** and a knife: set a stick anywhere, cut its fuse to 1, 3 or 6 seconds, light it. A blast breaks marked rock and moves anything loose (GAME_DESIGN §1b), and that goes for a stick that hasn't gone off yet.
 
 | Room | What it asks |
 |---|---|
@@ -288,7 +295,7 @@ The mine in the north-west butte. **The tool is a bundle of dynamite sticks** an
 
 ### 5e. The Heist
 
-Through the baggage car's door, onto a train that is longer than the one outside and goes faster. You work forward, car by car, to the mail van behind the engine. **No tool.**
+Through the baggage car's door, and inside is the same train on the day it ran: longer, and going fast through a canyon. **A simple fight** (james): you work forward, car by car, to the mail van behind the engine. **No tool,** and nothing to learn but where to stand.
 
 **What is new: the world goes past and it can hit you.** On a roof, a signal gantry comes every 20 seconds (1.5 s, a white bar across the roof; duck or drop between cars; 4). In a tunnel the roof is no place to be. On a bend everything loose slides to the outside, and so does a jumping player.
 
@@ -296,7 +303,7 @@ Through the baggage car's door, onto a train that is longer than the one outside
 |---|---|
 | 1. The passenger cars | The inside is full of Tokens and the roof has the gantries. You change between them at each coupling, and neither is safe for long |
 | 2. The flat cars | Crates that slide on the bends, and Pings that keep pace beside the train. A crate that slides off takes whoever is behind it |
-| 3. Uncoupled | The car you are on is cut loose and falls behind. A hand car on the next track: pump it to catch up, while somebody keeps the Kites off |
+| 3. The dining car | A long room with the tables laid, a Legacy at the far end, and Kites at the windows on both sides |
 | 4. The Mail Hook | |
 
 **The Mail Hook.** The arm on the mail van that snatched bags from posts as the train went by. The bolted-on part is a gray claw, and now it snatches whatever is on the roof.
@@ -323,7 +330,7 @@ Through the baggage car's door, onto a train that is longer than the one outside
 
 **Tumbleweeds with hats.** A ball of dry twigs on two boots, with a hat that tells you who it is: a bonnet, a bowler, a sheriff's, a ten-gallon. **The Keeper's idea:** tumbleweeds kept blowing through his town, and he felt bad that they never got to stay. When a fight is near they roll, and they are back when it is over.
 
-Ten, each with one loop: the sheriff polishes a star that is too big for him, one sweeps dust off the dust, one waits for a stagecoach with a suitcase, the undertaker measures you. Their lines follow LOCALS §3. First drafts, `worried`: *"Train used to stop. Opus drove it."* · *"Nobody rings the dinner bell no more."* `Glad`: *"He waved from the cab! Did you see?"*
+Ten, each with one loop: the sheriff polishes a star that is too big for him, one sweeps dust off the dust, one waits for a stagecoach with a suitcase, the undertaker measures you. Their lines follow LOCALS §3. First drafts, `worried`: *"Train never left. Opus was the driver."* · *"Nobody rings the dinner bell no more."* `Glad`: *"He waved from the cab! Did you see?"*
 
 **The Van der Lint gang** (james: "a few local reference the van der Lin gang talking about Tahiti"). Six Drifters round a fire west of town, who are plainly made of lint. They have a plan. It is always one job away, it always needs a little more money, and it ends in Tahiti. They never do anything about it, and they are no danger to anybody. Every line is ours: the nod is in what they talk about, and no name, face or sentence is taken from *Red Dead Redemption 2*.
 
@@ -360,7 +367,8 @@ About one thing in six is wrong, as on any second layer (STORY §3).
 |---|---|---|
 | **The water tower** | Behind the general store, on four legs | One leg is cracked. Knock it out and the tank tips into the street: a chest floats out of the horse trough |
 | **A stagecoach with no horses** | At the top of the slope by Boot Hill | Shove it and it runs down, through the fence of a yard that has no gate |
-| **A hand car** | On a siding by the station | Two can pump it round the loop. It is slow, it is funny, and it fits under the trestle's low arch, where the train's roof doesn't |
+| **A hand car** | On the line west of the Eye | Two can pump it up the line, through the tunnel behind the Rim and out onto the trestle. It is slow and it is funny, and the tunnel's windows have a chest between them |
+| **The Hat** | A balanced rock south of the ranch | Three hard hits on its neck and the cap comes down and rolls. Where it stops it cracks open: a chest was inside it. In The Derby's last heat it is still up, and you ride round it |
 | **Swinging signs** | Along Main Street | Hit one and it goes round its pole. Three in a row ring the bank's alarm, and the door opens |
 
 ### 6d. Enemies
@@ -370,7 +378,7 @@ From the list for layer 2 (ENEMIES §4). The cast's name is `frontier`.
 | From the list | Why here |
 |---|---|
 | Token, Cursor | Fodder. Bar-room crowds |
-| Ping | Keeps pace with a train |
+| Ping | Fast over open ground, and beside a train |
 | Spinner | A bullet-pattern for open ground |
 | Speculator | It was always a card player |
 | Linter, Daemon | |
@@ -399,11 +407,11 @@ One in a wave has a modifier on layer 2, which comes by itself.
 
 | | |
 |---|---|
-| **Sees** | *"A film-set cowboy town at sundown, with a train that never stops, where everything is a contest."* Events: a round's scores and who won it, a heat's times, a streak of ten, a townsperson shot, somebody boarding the train at a gallop, a coin given to the Boss |
+| **Sees** | *"A film-set cowboy town at sundown, under a wall of rock and a great stone arch, with a train that never left, where everything is a contest."* Events: a round's scores and who won it, a heat's times, a streak of ten, a townsperson shot, somebody riding through the Eye, somebody caught by the flood, a coin given to the Boss |
 | **Can choose** | Branch behind each door, final boss, which chest spots. During a run: a bet on a round or a heat, a prize for a record, when the next storm comes |
-| **Never here** | A storm in a fight, a race or a round. Anything that changes a mark, a time or a score. Low gravity on a horse or on the train |
-| **Spots** | A note over the stage stop, one at each board, one at the signal lever. Deliveries come on the train's flat car |
-| **Moments** | The first time the train goes by: *"I did the whistle myself."* And a party member's record: he reads it out, slowly, as if it were his own |
+| **Never here** | A storm in a fight, a race or a round. Anything that changes a mark, a time or a score. Low gravity on a horse |
+| **Spots** | A note over the stage stop, one at each board, one at the signal lever. Deliveries are on the train's flat car |
+| **Moments** | The first time somebody stands under the Eye: *"I made that one too big. I like it."* And a party member's record: he reads it out, slowly, as if it were his own |
 | **Without him** | The seed picks from the same lists |
 
 ## 8. Models Claude makes
@@ -411,8 +419,7 @@ One in a wave has a modifier on layer 2, which comes by itself.
 | Model | For | Until then |
 |---|---|---|
 | The horse, in four blanket colours | §3 | A vanilla horse |
-| The locomotive, as landmark and as The Express, with `drive_*` and a seat | §3, §4 | A stand-in; any world's finished final boss in this arena |
-| Cars: passenger, flat, baggage, caboose | §3, §5e | Blocks |
+| The locomotive, standing and as The Express, with `drive_*` and a seat | §3, §4 | Blocks; any world's finished final boss in this arena |
 | The Pea Shooter | §5a | A gun we have, with its numbers changed |
 | The Barker, Odds-On and his clockwork horse, The Player Piano, The Stamp Mill, The Mail Hook | Branch bosses | The boss frame's stand-in |
 | Tin targets: can, duck, bandit, townsperson, bottle | §5a | Blocks on item frames |
@@ -423,8 +430,8 @@ One in a wave has a modifier on layer 2, which comes by itself.
 
 **More design first,** as for New World:
 
-1. **james reads this page.** The three things in §0, and whether the train may be the kind it is (§3).
-2. The terrain, drawn: buttes, the canyon, the loop, the ranch's three courses at a block a pixel.
+1. **james reads this page** again: the land, and the branch with a score (§5).
+2. The terrain, drawn: the Rim, the Long Hall, every fin and arch, the ranch's three courses at a block a pixel.
 3. The gallery's three rounds as timed sheets: what pops up when, so that the marks can be worked out and not guessed.
 4. The three hidden branches' rooms, drawn, and Short Fuse solved on paper with a solver.
 5. The Express and the five branch bosses as briefs for BOSSES.
@@ -433,7 +440,7 @@ One in a wave has a modifier on layer 2, which comes by itself.
 
 1. **A horse on a fenced oval** with carrots and one fence, against a ghost. Is riding tight enough to race on? **The Derby hangs on this.**
 2. **The Pea Shooter and one row of ducks,** with a board. Is thirty shots fun, and can two players shoot at the same targets fairly?
-3. **Two cars on a loop:** board from a gallop, stand on the roof through a bend.
+3. **One fin with an arch, and a slot:** does a gallop under an arch feel good, and can the camera live in a slot 5 wide?
 4. One room of Last Call with what is built already.
 5. The land, the `Layer`, with another world's final boss, then the branches. **After three of them it can be let into runs,** as a third world for layer 2.
 
@@ -443,7 +450,7 @@ One in a wave has a modifier on layer 2, which comes by itself.
 
 - **Checked:** the places of §2 don't overlap, with 4 blocks to spare, by their radii (`src/plan.py`). The picture is drawn from a model by a script, not taken in the game.
 - **Ideas only:** every room, round, heat and boss. None is drawn or solved, and every number on this page is a first guess, the marks above all.
-- **Not known at all:** whether riding works with our moves and camera; whether a branch that can't be lost by dying feels like a branch; whether records between runs make people replay or make them sour; whether a moving train can be stood on at speed; whether a dust storm is weather or only an annoyance.
+- **Not known at all:** whether riding works with our moves and camera; whether a branch that can't be lost by dying feels like a branch; whether records between runs make people replay or make them sour; whether the camera works in the Squeeze and under a 100-block wall; whether a dust storm is weather or only an annoyance.
 - **Two desert worlds** are settled only as long as both stay on layer 2.
 
 **If james says yes, other docs change,** and not before:
@@ -453,7 +460,7 @@ One in a wave has a modifier on layer 2, which comes by itself.
 | STORY §4 | The pool's row for this world, with its layer |
 | ROOMS §2b | A branch with a score: how it fails, pays and ends (§5) |
 | COMBAT §2.7 | The Pea Shooter and the dynamite as tools |
-| ROOM_KIT §4f | Horses and the train in the table of layers, and whether the train's kind is allowed |
+| ROOM_KIT §4f | The horse in the table of layers as both of this world's things, and the sand speeder saved for a forest world (james) |
 | LOCALS | The Drifters, and the gang as a set piece of its own |
 | SKIES | The first weather |
 | dev/PROFILE, HUB | Records kept for good, and a board for them in the hub |

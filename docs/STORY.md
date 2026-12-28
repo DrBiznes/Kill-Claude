@@ -231,7 +231,7 @@ Eleven worlds. Layer 1 is designed below; the others are starting points. **Laye
 | **The Server Farm** | *"a farm but for servers. you know what i mean"* | Wide flat fields in rows, golden late afternoon | Iron, hay, wheat | Irrigation ditches of coolant | A combine that harvests racks |
 | **The Gallery** | *"a museum where you can go in the paintings"* | Formal gardens that change style at every frame, grey and still outside the frames | Smooth stone, amethyst, cherry | Paint | A frame you walk through |
 | **Latent Space** | None. His own note: *"ideas. sort later."* | Small round worlds on the arms of an orrery, each with its own pull, in a violet sky with no time of day. Designed: [layers/latent_space](layers/latent_space/README.md). For layer 2 or 3, with the layer 4 update (**Decided**, james, 2026-12-28) | End stone, purpur, obsidian | Air | The orrery's dial, which turns the worlds |
-| **The Frontier** | *"cowboy town. with a train"* | Red buttes, one street of false fronts and a canyon, the hour before sundown, with dust storms. Designed: [layers/frontier](layers/frontier/README.md). For layer 2, with the layer 4 update (**Decided**, james, 2026-12-28) | Red sand, banded terracotta, spruce | Dust | A train that never stops |
+| **The Frontier** | *"cowboy town. somewhere with a view"* | A sheer wall of rock with a canyon cut into it, stone arches and fins, one street of false fronts, the hour before sundown, with dust storms. Designed: [layers/frontier](layers/frontier/README.md). For layer 2, with the layer 4 update (**Decided**, james, 2026-12-28) | Red sand, banded terracotta, spruce | Dust | A horse for each player |
 
 ## 5. Layer 1: Onboarding
 

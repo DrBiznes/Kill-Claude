@@ -7,25 +7,73 @@ spr=b('spruce_planks');dko=b('dark_oak_planks');sl=log('spruce');wht=b('white_co
 iron=b('iron_block');blk=b('black_concrete');cac=b('cactus_side',top='cactus_top',side='cactus_side');dead=b('dead_bush',kind=1);gold=b('gold_block');cold=b('sea_lantern',em=(.2,.28,.4),glow=1.8);gray=b('gray_concrete');redc=b('red_concrete');bar=b('barrel_side',top='barrel_top',side='barrel_side');rail=b('rail',kind=1)
 gx,gz=w.gx,w.gz;n1=w.noise(30);n2=w.noise(6)
 h=24+n1*2.2+n2*.5
-# canyon across the middle distance
-can=np.exp(-((gz-205+18*np.sin(gx/55))/16)**2);h-=can*16
-# buttes
-def butte(x,z,R,H,sq=1.):
-    d=np.hypot((gx-x)/sq,gz-z)+n1*5+n2*2
-    return np.where(d<R,H+n2*.6,np.where(d<R+7,H-10-(d-R)*1.2,np.where(d<R+22,26+(R+22-d)*.9,0)))
-for x,z,R,H,sq in((70,285,34,112,1.3),(150,318,20,128,1.),(250,300,30,100,1.6),(322,246,22,84,1.),(28,206,20,76,1.),(196,270,10,118,1.),(118,250,9,92,1.)):
-    h=np.maximum(h,butte(x,z,R,H,sq))
-bands=[tor,ter,tre,tor,twh,tbr,ter,tye,tre,tor,tlg,ter]
+# the Rim: a wall of rock across the back, with the Long Hall cut into it
+zf=216+13*np.sin(gx/31)+7*np.sin(gx/11+1)+n1*4
+zf=np.minimum(zf,np.where(gx<46,120+gx*1.9+n1*4,999));zf=zf+np.clip(gx-262,0,999)*1.3
+cxl=205+9*np.sin((gz-214)/42);hw=np.maximum(5,34-(gz-200)*.24)+n2*1.2
+inhall=(np.abs(gx-cxl)<hw)&(gz>zf-6)
+tier=np.round((n1*9+np.clip((gz-zf)*.5,0,22))/11)*11
+finm=np.zeros(h.shape,bool)
+rim=np.where(gz>zf,112+tier+n2*1.0,np.where(gz>zf-9,26+(gz-zf+9)*1.6,0))
+h=np.maximum(h,rim);h=np.where(inhall,25+n2*.4,h)
+# fins: thin walls of rock in rows
+def fin(ax,az,bx,bz,t,Hh):
+    px,pz=bx-ax,bz-az;L2=px*px+pz*pz;s_=np.clip(((gx-ax)*px+(gz-az)*pz)/L2,0,1)
+    d=np.hypot(gx-ax-s_*px,gz-az-s_*pz)+n2*.7
+    prof=Hh*(1-.55*np.abs(2*s_-1)**3)+n1*2
+    return np.where(d<t/2,prof,np.where(d<t/2+5,26+(t/2+5-d)*1.2,0))
+FINS=((84,150,150,146,6,74),(100,176,178,170,7,88),(70,196,128,190,6,66),(300,186,352,178,6,70),(150,192,186,196,5,58),(18,150,60,140,6,60))
+for f_ in FINS:
+    ff=fin(*f_);finm|=ff>h;h=np.maximum(h,ff)
+# the Eye: one great arch over the railway
+ex,ez=243,165;u=np.clip(np.abs(gx-ex)/37,0,1)
+ee=np.where((np.abs(gz-ez)<3.6+n2*.4)&(u<1),24+64*np.sqrt(1-u**2.4),0);finm|=ee>h;h=np.maximum(h,ee)
+# hoodoos
+for x,z,R,Hh in((326,150,3,52),(338,160,2.5,64),(318,164,2.5,44),(346,140,3,58),(40,176,3,50),(52,186,2.5,62)):
+    h=np.maximum(h,np.where(np.hypot(gx-x,gz-z)+n2*.5<R,Hh,0))
+riv=(np.abs(gx-(205+(214-gz)*1.9+8*np.sin(gz/14)))<4)&(gz>120)&(gz<=214)
+h=np.where(riv&(h<30),h-1.5,h)
+bands=[tor,tye,ter,twh,tor,tye,tlg,ter,tor,tye]
+fb=[tre,tor,tre,tre,tbr,tre,tor]
+cap=[twh,tlg,twh,tye,twh]
 def lay(y,dep):
     k=((y+np.round(n1*1.5).astype(int))//4)%len(bands)
     o=np.select([k==i for i in range(len(bands))],bands)
-    return np.where((dep<1)&(y<34),rs,np.where((dep<3)&(y<30),rss,o))
+    kc=((y+np.round(n1*1.5).astype(int))//5)%len(cap)
+    o=np.where(y>96+n1*3,np.select([kc==i for i in range(len(cap))],cap),o)
+    kf=((y+np.round(n1*1.5).astype(int))//3)%len(fb)
+    o=np.where(finm,np.select([kf==i for i in range(len(fb))],fb),o)
+    o=np.where((dep<1)&(y<34),rs,np.where((dep<3)&(y<30),rss,o))
+    return np.where(riv&(dep<1)&(y<30),twh,o)
 w.land(h,lay);H=w.h
 def top(x,z):return int(H[int(x),int(z)])
+def carve(cx,cy,cz,rx,ry,rz):
+    x0,x1=max(0,int(cx-rx)),min(w.X,int(cx+rx)+1);y0,y1=max(0,int(cy-ry)),min(w.Y,int(cy+ry)+1);z0,z1=max(0,int(cz-rz)),min(w.Z,int(cz+rz)+1)
+    g=np.meshgrid(np.arange(x0,x1)+.5,np.arange(y0,y1)+.5,np.arange(z0,z1)+.5,indexing='ij')
+    m=((g[0]-cx)/rx)**2+((g[1]-cy)/ry)**2+((g[2]-cz)/rz)**2<1
+    V=w.v[x0:x1,y0:y1,z0:z1];V[m]=0
+    hh=H[x0:x1,z0:z1];col=m.any(1);low=np.where(m,g[1],999).min(1)
+    H[x0:x1,z0:z1]=np.where(col&(hh<cy+ry),np.minimum(hh,np.maximum(low.astype(int)-1,1)),hh)
+# the Eye's opening, and windows in the fins
+carve(243,26,165,24,46,9)
+for c in((112,54,148,12,13,8),(126,58,174,16,18,8),(160,48,172,7,9,8),(96,44,193,9,10,8),(326,48,182,11,12,8)):carve(*c)
+# the tunnel mouth in the Rim and the trestle across the Long Hall
+carve(240,30,222,5,8,22)
+tz_=268;cxt=205+20*math.sin((tz_-214)/42);ty_=66
+for x in range(int(cxt-34),int(cxt+34)):
+    if w.v[x,ty_,tz_]==0 or abs(x-cxt)<18:
+        w.box(x,ty_,tz_-2,x,ty_,tz_+2,spr)
+        if x%6==0:
+            for s_ in(-2,2):w.box(x,26,tz_+s_,x,ty_-1,tz_+s_,sl)
+carve(cxt-24,ty_+5,tz_,10,6,4);carve(cxt+24,ty_+5,tz_,10,6,4)
+w.box(int(cxt-30),ty_,tz_-2,int(cxt+30),ty_,tz_+2,spr)
+# the Hat: a balanced rock
+x,z=222,70;y=top(x,z)
+w.box(x-1,y+1,z-1,x+1,y+11,z+1,tre);w.box(x-1,y+5,z-1,x+1,y+7,z+1,tor);w.box(x-4,y+12,z-4,x+4,y+17,z+4,tor);w.box(x-3,y+18,z-3,x+3,y+19,z+3,ter);w.box(x-5,y+14,z-5,x+5,y+15,z+5,tbr)
 # railway: straight with a trestle over the canyon, running away from camera
 for z in range(20,330):
-    x=236+int(10*math.sin(z/70));y=30
-    if top(x,z)>y+2:continue
+    x=236+int(10*math.sin(z/70));y=26
+    if w.v[x,y+1,z]!=0 and w.v[x,y+3,z]!=0:continue
     w.box(x-2,y,z,x+2,y,z,spr);w.set(x-1,y+1,z,iron);w.set(x+1,y+1,z,iron)
     if top(x,z)<y-1:
         if z%6==0:
@@ -33,10 +81,10 @@ for z in range(20,330):
             w.line((x-2,top(x-2,z)+1,z),(x+2,y-1,z),sl)
 # train
 tz=118;tx=236+int(10*math.sin(tz/70))
-w.box(tx-2,32,tz,tx+2,36,tz+12,blk);w.box(tx-3,32,tz+13,tx+3,39,tz+18,redc);w.box(tx-1,37,tz+2,tx+1,41,tz+3,blk);w.box(tx-2,36,tz+14,tx+2,37,tz+17,win);w.set(tx,34,tz-1,lan)
+w.box(tx-2,28,tz,tx+2,32,tz+12,blk);w.box(tx-3,28,tz+13,tx+3,35,tz+18,redc);w.box(tx-1,33,tz+2,tx+1,37,tz+3,blk);w.box(tx-2,32,tz+14,tx+2,33,tz+17,win);w.set(tx,30,tz-1,lan)
 for c in range(3):
-    z0=tz+22+c*14;w.box(tx-2,32,z0,tx+2,37,z0+11,(spr,dko,tye)[c]);w.box(tx-3,38,z0,tx+3,38,z0+11,dko)
-for k in range(1,9):w.box(tx-1+k//3,41+k,tz+2-k,tx+1+k//2,42+k,tz+3-k,b('white_wool'))
+    z0=tz+22+c*14;w.box(tx-2,28,z0,tx+2,33,z0+11,(spr,dko,tye)[c]);w.box(tx-3,34,z0,tx+3,34,z0+11,dko)
+for k in range(1,9):w.box(tx-1+k//3,37+k,tz+2-k,tx+1+k//2,38+k,tz+3-k,b('white_wool'))
 # town street: false fronts along x, facing the camera side
 def shop(x,z,wd,hh,col,roof=dko):
     y=top(x,z)+1;w.box(x,y,z,x+wd,y+hh-3,z+9,spr);w.box(x-1,y,z-1,x+wd+1,y+hh,z-1,col);w.box(x-1,y+hh+1,z-1,x+wd+1,y+hh+1,z-1,roof)
@@ -92,4 +140,4 @@ def sky(d,sun):
     s=grad(d,[(-1,(.5,.22,.1)),(0,(.95,.42,.16)),(.12,(.80,.36,.22)),(.4,(.30,.20,.34)),(1,(.10,.10,.26))])
     k=np.clip((d@sun-.9975)/.002,0,1);return s+k[...,None]*np.array([6,3.5,1.2])
 pv='pv' in sys.argv
-shoot(w,'frontier.jpg',(120,62,-36),(190,44,170),66,sky,(.35,.22,.9),(1.5,.72,.30),(.20,.17,.26),(.26,.14,.10),(.80,.40,.20),.0022,60,W=800 if pv else 1600,H=450 if pv else 900,ss=1 if pv else 4,expo=1.0)
+shoot(w,'frontier.jpg',(134,54,-22),(210,50,180),66,sky,(-.80,.27,-.30),(1.5,.72,.30),(.20,.17,.26),(.26,.14,.10),(.80,.40,.20),.0017,60,W=800 if pv else 1600,H=450 if pv else 900,ss=1 if pv else 4,expo=1.0)
