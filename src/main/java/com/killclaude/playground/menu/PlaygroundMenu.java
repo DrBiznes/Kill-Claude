@@ -6,7 +6,9 @@ import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
 import com.killclaude.playground.StationButton;
+import com.killclaude.playground.lab.Hands;
 import com.killclaude.run.RunManager;
+import com.killclaude.watch.Watchers;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
 import java.util.HashMap;
@@ -16,11 +18,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -36,6 +44,7 @@ public final class PlaygroundMenu {
     /** Client-side hooks, wired by {@code menu/client/MenuClient}. */
     public static volatile Consumer<MenuPayload> onMenu = payload -> {};
     public static volatile Consumer<PressedPayload> onPressed = payload -> {};
+    public static volatile Consumer<StatesPayload> onStates = payload -> {};
     public static volatile Consumer<PlacePayload> onPlace = payload -> {};
 
     /** Settled this long in the playground before a press from outside goes on, in ticks. */
@@ -55,6 +64,7 @@ public final class PlaygroundMenu {
 
     private static final Map<UUID, Waiting> WAITING = new HashMap<>();
     private static final Map<UUID, PlacePayload> PLACES = new HashMap<>();
+    private static final Map<UUID, StatesPayload> STATES = new HashMap<>();
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(PlaygroundMenu::tick);
@@ -62,12 +72,14 @@ public final class PlaygroundMenu {
         gameBus.addListener((ServerStoppedEvent event) -> {
             WAITING.clear();
             PLACES.clear();
+            STATES.clear();
         });
     }
 
     public static void payloads(PayloadRegistrar registrar) {
         registrar.playToClient(MenuPayload.TYPE, MenuPayload.CODEC, (payload, ctx) -> onMenu.accept(payload));
         registrar.playToClient(PressedPayload.TYPE, PressedPayload.CODEC, (payload, ctx) -> onPressed.accept(payload));
+        registrar.playToClient(StatesPayload.TYPE, StatesPayload.CODEC, (payload, ctx) -> onStates.accept(payload));
         registrar.playToClient(PlacePayload.TYPE, PlacePayload.CODEC, (payload, ctx) -> onPlace.accept(payload));
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) pressed(player, payload.key());
@@ -77,6 +89,7 @@ public final class PlaygroundMenu {
     private static void forget(UUID player) {
         WAITING.remove(player);
         PLACES.remove(player);
+        STATES.remove(player);
     }
 
     /** Only in the playground and its own save: nobody gets at this in the game. */
@@ -85,6 +98,7 @@ public final class PlaygroundMenu {
     }
 
     private static void tick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 10 == 0) keepUp(event.getServer());
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             Waiting waiting = WAITING.get(player.getUUID());
             if (waiting != null) goOn(player, waiting);
@@ -93,6 +107,14 @@ public final class PlaygroundMenu {
             PlacePayload now = new PlacePayload(allowed(player), here == null ? "" : here.plot() != null || !Playground.isPlayground(player.level()) ? name(here.station().title()) : here.station().district().title);
             if (!now.equals(PLACES.put(player.getUUID(), now))) KcNetwork.sendToPlayer(player, now);
         }
+    }
+
+    /** What the switches are set to, for everybody who has the menu. Only when one has changed, whoever or whatever changed it. */
+    private static void keepUp(MinecraftServer server) {
+        List<ServerPlayer> players = server.getPlayerList().getPlayers().stream().filter(PlaygroundMenu::allowed).toList();
+        if (players.isEmpty()) return;
+        StatesPayload now = new StatesPayload(states());
+        for (ServerPlayer player : players) if (!now.equals(STATES.put(player.getUUID(), now))) KcNetwork.sendToPlayer(player, now);
     }
 
     // ---- What is where --------------------------------------------------------------------------
@@ -152,23 +174,42 @@ public final class PlaygroundMenu {
         if (!allowed(player) || !player.isAlive()) return;
         if (key.equals(PressPayload.OPEN)) {
             open(player);
-        } else if (Playground.isPlayground(player.level()) && !RunManager.busy()) {
+        } else if (Playground.isPlayground(player.level()) && !RunManager.takes(player)) {
             Vec3 at = player.position();
             Result result = press(player, key);
-            boolean moved = !Playground.isPlayground(player.level()) || RunManager.busy() || player.position().distanceTo(at) > 2;
-            KcNetwork.sendToPlayer(player, new PressedPayload(moved, result.success, result.says, states()));
+            boolean moved = !Playground.isPlayground(player.level()) || RunManager.takes(player) || player.position().distanceTo(at) > 2;
+            KcNetwork.sendToPlayer(player, new PressedPayload(moved, result.success, result.says));
+            tellOthers(player, key);
         } else {
             WAITING.put(player.getUUID(), new Waiting(key));
-            RunManager.quit();
-            KcNetwork.sendToPlayer(player, new PressedPayload(true, true, Component.empty(), Map.of()));
+            // Ends it for the whole party, and all come back. Whoever only watches leaves the others to it.
+            if (RunManager.takes(player)) {
+                others(player).filter(RunManager::takes).forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.playground.menu.took_back", player.getDisplayName())));
+                RunManager.quit();
+            } else if (!Watchers.leave(player) && RunManager.held() && others(player).noneMatch(p -> Hub.isHub(p.level()))) {
+                RunManager.quit();
+            }
+            KcNetwork.sendToPlayer(player, new PressedPayload(true, true, Component.empty()));
         }
+    }
+
+    private static Stream<ServerPlayer> others(ServerPlayer player) {
+        return player.server.getPlayerList().getPlayers().stream().filter(p -> p != player);
+    }
+
+    /** Most switches are set for everybody, so nobody should wonder why their fight is suddenly another one. */
+    private static void tellOthers(ServerPlayer player, String key) {
+        PlacedButton placed = find(key);
+        if (placed == null || placed.button().state() == null) return;
+        Component text = Component.translatable("killclaude.playground.menu.switched", player.getDisplayName(), placed.button().label(), placed.button().subNow());
+        others(player).filter(PlaygroundMenu::allowed).forEach(p -> p.displayClientMessage(text, true));
     }
 
     /** Brings them back first, then does what they pressed. */
     private static void goOn(ServerPlayer player, Waiting waiting) {
-        boolean back = Playground.isPlayground(player.level()) && !RunManager.busy();
+        boolean back = Playground.isPlayground(player.level()) && !RunManager.takes(player);
         waiting.settled = back ? waiting.settled + 1 : 0;
-        if (!back && !RunManager.busy() && waiting.waited % 20 == 0 && player.isAlive()) Playground.enter(player);
+        if (!back && !RunManager.takes(player) && waiting.waited % 20 == 0 && player.isAlive()) Playground.enter(player);
         if (waiting.settled < SETTLED && ++waiting.waited < GIVE_UP) return;
         WAITING.remove(player.getUUID());
         if (back) press(player, waiting.key);
@@ -178,6 +219,12 @@ public final class PlaygroundMenu {
         if (key.startsWith(PressPayload.BACK)) return new Result(true, Component.empty());
         if (key.startsWith(PressPayload.GO)) {
             PlaygroundBuilder.toBoard(player, key.substring(PressPayload.GO.length()));
+            return new Result(true, Component.empty());
+        }
+        if (key.startsWith(PressPayload.GIVE)) {
+            ResourceLocation id = ResourceLocation.tryParse(key.substring(PressPayload.GIVE.length()));
+            Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
+            Hands.give(player, new ItemStack(item, item.getDefaultMaxStackSize()));
             return new Result(true, Component.empty());
         }
         return run(player, key);

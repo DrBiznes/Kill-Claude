@@ -101,6 +101,7 @@ public final class PlaygroundCommands {
     private static int cycle(CommandContext<CommandSourceStack> ctx, Passive passive) {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
+        Playground.fight(player);
         int had = player.getInventory().countItem(ItemModule.item(passive)), now = had == 0 ? 1 : had < 3 ? 3 : 0;
         carry(player, passive, now);
         ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.moves.copies", ItemModule.item(passive).getDescription(), now), true);
@@ -119,6 +120,7 @@ public final class PlaygroundCommands {
     private static int toggleLent(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
+        Playground.fight(player);
         boolean had = MoveServer.isLent(player, Move.LEAP);
         MoveServer.lend(player, had ? Set.of() : EnumSet.allOf(Move.class));
         return 1;
@@ -129,6 +131,7 @@ public final class PlaygroundCommands {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
         BlockPos at = Yards.JUMP_START;
+        Playground.fight(player);
         player.teleportTo(player.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 10);
         ctx.getSource().sendSuccess(() -> Component.translatable("killclaude.playground.moves.course"), true);
         return 1;

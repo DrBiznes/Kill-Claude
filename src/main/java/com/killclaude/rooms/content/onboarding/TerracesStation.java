@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class TerracesStation extends WorldStation {
     public TerracesStation() {
-        super(Onboarding.LAYER, 10, Blocks.GRASS_BLOCK);
+        super(Onboarding.LAYER, Blocks.GRASS_BLOCK);
     }
 
     @Override

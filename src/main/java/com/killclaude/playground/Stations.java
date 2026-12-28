@@ -1,6 +1,7 @@
 package com.killclaude.playground;
 
 import com.killclaude.KillClaude;
+import com.killclaude.playground.stations.WorldStation;
 import java.lang.annotation.ElementType;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,6 +38,7 @@ public final class Stations {
                 }
             });
         }
+        found.addAll(WorldStation.missing(found));
         found.sort(Comparator.comparing(Station::district).thenComparingInt(Station::order).thenComparing(Station::id));
         KillClaude.LOGGER.info("Found {} playground stations", found.size());
         all = List.copyOf(found);

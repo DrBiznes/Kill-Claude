@@ -9,6 +9,11 @@ import org.lwjgl.glfw.GLFW;
 public final class MenuRobot {
     private MenuRobot() {}
 
+    /** What a switch says in the open menu, or nothing. */
+    public static String shown(String key) {
+        return Minecraft.getInstance().screen instanceof MenuScreen menu ? menu.shown(key) : "";
+    }
+
     public static void tick(Minecraft mc) {
         MenuScreen menu = mc.screen instanceof MenuScreen screen ? screen : null;
         PlaygroundSelfTest.menuShows = menu == null ? "" : menu.chosen();

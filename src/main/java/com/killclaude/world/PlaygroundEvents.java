@@ -8,6 +8,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /** The playground's own save ({@link Playground#owns}): everyone who logs in lands in the playground. */
 final class PlaygroundEvents {
@@ -15,6 +16,11 @@ final class PlaygroundEvents {
 
     static void register(IEventBus gameBus) {
         gameBus.addListener(PlaygroundEvents::onServerStarted);
+        // Also Minecraft's own switch, F3 + F4. A run takes the mode away before it takes the player.
+        gameBus.addListener((PlayerEvent.PlayerChangeGameModeEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player && Playground.isPlayground(player.level()) && !ArenaSession.hasStash(player)) Playground.MODES.put(player.getUUID(), event.getNewGameMode());
+        });
+        gameBus.addListener((ServerStoppedEvent event) -> Playground.MODES.clear());
         // LOWEST, and registered after ArenaEvents: an arena stash is restored before we move anyone.
         gameBus.addListener(EventPriority.LOWEST, PlaygroundEvents::onLoggedIn);
     }
@@ -30,6 +36,7 @@ final class PlaygroundEvents {
         if (!(event.getEntity() instanceof ServerPlayer player) || !Playground.owns(player.server)) return;
         if (Playground.isPlayground(player.level())) {
             PlaygroundBuilder.ensureBuilt(player.serverLevel());
+            player.setGameMode(Playground.mode(player));
             return;
         }
         if (!Playground.enter(player)) {

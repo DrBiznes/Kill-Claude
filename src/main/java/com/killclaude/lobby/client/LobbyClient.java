@@ -7,7 +7,6 @@ import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyPayload;
 import com.killclaude.world.Home;
-import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.gate.client.GateClient;
 import java.util.List;
@@ -159,10 +158,9 @@ public final class LobbyClient {
         return entity;
     }
 
-    /** For a host who came in by Singleplayer and wants company after all: the pause menu's top right corner. */
+    /** For a host in the playground, or who came in by Singleplayer and wants company after all: the pause menu's top right corner. */
     private static void addInviteButton(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof PauseScreen pause) || !pause.showsPauseMenu() || !InviteLink.canHost()
-                || Playground.owns(Minecraft.getInstance().getSingleplayerServer())) return;
+        if (!(event.getScreen() instanceof PauseScreen pause) || !pause.showsPauseMenu() || !InviteLink.canHost()) return;
         boolean open = InviteLink.state() == InviteLink.State.OPEN;
         Button button = Button.builder(Component.translatable("killclaude.lobby.invite." + (open ? "copy" : "open")), pressed -> {
             if (InviteLink.state() == InviteLink.State.OPEN) {

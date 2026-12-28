@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class CacheStation extends WorldStation {
     public CacheStation() {
-        super(CacheLayer.LAYER, 40, Blocks.DARK_PRISMARINE);
+        super(CacheLayer.LAYER, Blocks.DARK_PRISMARINE);
     }
 
     /** On foot, with nothing alive in it. */

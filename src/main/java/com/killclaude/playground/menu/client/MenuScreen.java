@@ -23,6 +23,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -31,7 +33,7 @@ import org.lwjgl.glfw.GLFW;
  * page you picked, or whatever fits the words you typed. Tap its key to open and close it, or hold the key and let go.
  */
 final class MenuScreen extends Screen {
-    private static final int MOST_WIDE = 480, MOST_TALL = 300, PAD = 8, LIST = 132, LINE = 13, TILE = 26, GAP = 3, TILE_WIDE = 100, HEAD = 22, FOOT = 14;
+    private static final int MOST_WIDE = 480, MOST_TALL = 300, PAD = 8, LIST = 132, MODE = 20, LINE = 13, TILE = 26, GAP = 3, TILE_WIDE = 100, HEAD = 22, FOOT = 14;
     /** Held longer than this, the key closes the menu when it is let go. */
     private static final long HELD = 350;
     private static final int RECENT = 9;
@@ -44,7 +46,7 @@ final class MenuScreen extends Screen {
 
     private record Tile(Page page, Button button) {
         String key() {
-            return page.id() + "/" + button.id();
+            return CreativePages.key(page, button);
         }
     }
 
@@ -57,7 +59,8 @@ final class MenuScreen extends Screen {
     private final long opened = Util.getMillis();
     private final String here;
     private String chosen;
-    private String words = "";
+    private String words = "", foundFor = "";
+    private List<Tile> found = List.of();
     private EditBox search;
     private int x, y, w, h;
     private double listAt, tilesAt;
@@ -135,6 +138,8 @@ final class MenuScreen extends Screen {
     private List<Tile> tiles() {
         List<Tile> all = new ArrayList<>();
         if (searching()) {
+            // Asked for several times a frame.
+            if (words.equals(foundFor)) return found;
             String[] wanted = words.toLowerCase(Locale.ROOT).trim().split("\\s+");
             for (Page page : menu.pages()) for (Button button : page.buttons()) {
                 String text = (page.title() + " " + button.label() + " " + button.sub()).toLowerCase(Locale.ROOT);
@@ -144,10 +149,12 @@ final class MenuScreen extends Screen {
             }
             // What is called that comes before what only stands on a page called that.
             all.sort(java.util.Comparator.comparing(tile -> !tile.button().label().toLowerCase(Locale.ROOT).contains(wanted[0])));
+            foundFor = words;
+            found = all;
             return all;
         }
         if (chosen.equals(LATELY)) {
-            for (String key : recent.reversed()) for (Page page : menu.pages()) for (Button button : page.buttons()) if (key.equals(page.id() + "/" + button.id())) all.add(new Tile(page, button));
+            for (String key : recent.reversed()) for (Page page : menu.pages()) for (Button button : page.buttons()) if (key.equals(CreativePages.key(page, button)) && all.stream().noneMatch(tile -> tile.key().equals(key))) all.add(new Tile(page, button));
             return all;
         }
         Page page = page(chosen);
@@ -160,7 +167,33 @@ final class MenuScreen extends Screen {
     }
 
     private int listTall() {
-        return h - 2 * PAD - 18;
+        return h - 2 * PAD - 18 - (modes() ? MODE + 4 : 0);
+    }
+
+    // Game modes, under the list. A run and the hub have their own.
+    private static final GameType[] MODES = {GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR};
+    private static final ItemStack[] MODE_ICONS = {new ItemStack(Items.GRASS_BLOCK), new ItemStack(Items.IRON_SWORD), new ItemStack(Items.ENDER_EYE)};
+    private static final String[] MODE_BUTTONS = {"player/build", "player/fight", "player/ghost"};
+
+    private boolean modes() {
+        return !menu.away();
+    }
+
+    private int modeAt(double mx, double my) {
+        int wide = LIST / MODES.length;
+        return modes() && in(mx, my, x + PAD, y + h - PAD - MODE, wide * MODES.length, MODE) ? (int) (mx - x - PAD) / wide : -1;
+    }
+
+    private void modes(GuiGraphics g, int mouseX, int mouseY) {
+        if (!modes()) return;
+        int wide = LIST / MODES.length, top = y + h - PAD - MODE, over = modeAt(mouseX, mouseY);
+        for (int i = 0; i < MODES.length; i++) {
+            int left = x + PAD + i * wide;
+            boolean on = minecraft.gameMode.getPlayerMode() == MODES[i];
+            g.fill(left, top, left + wide - 2, top + MODE, on ? Ui.CLAY : i == over ? Ui.SLATE_3 : Ui.SLATE_2);
+            g.renderItem(MODE_ICONS[i], left + (wide - 18) / 2, top + 2);
+        }
+        if (over >= 0) g.renderTooltip(font, Component.translatable("killclaude.playground.mode." + MODES[over].getName()), mouseX, mouseY);
     }
 
     private int rightX() {
@@ -234,7 +267,7 @@ final class MenuScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, width, height, 0x40000000);
-        Ui.page(g, x, y, w, h);
+        Ui.panel(g, x, y, w, h, Ui.EDGE);
     }
 
     @Override
@@ -246,7 +279,8 @@ final class MenuScreen extends Screen {
         Tile over = buttons(g, mouseX, mouseY);
         int foot = y + h - PAD - 9;
         String line = says.getString().isEmpty() ? hint() : says.getString();
-        g.drawString(font, Ui.fit(font, line, rightWide()), rightX(), foot, failed ? Ui.RED : Ui.SLATE_3, false);
+        g.drawString(font, Ui.fit(font, line, rightWide()), rightX(), foot, failed ? Ui.RED : Ui.PLATE, false);
+        modes(g, mouseX, mouseY);
         if (over != null && !over.button().icon().isEmpty()) g.renderTooltip(font, over.button().icon(), mouseX, mouseY);
     }
 
@@ -256,7 +290,7 @@ final class MenuScreen extends Screen {
 
     private void list(GuiGraphics g, int mouseX, int mouseY) {
         int left = x + PAD, top = listTop();
-        g.fill(left + LIST + PAD / 2 - 1, y + PAD, left + LIST + PAD / 2, y + h - PAD, Ui.OAT);
+        g.fill(left + LIST + PAD / 2 - 1, y + PAD, left + LIST + PAD / 2, y + h - PAD, Ui.SLATE_3);
         g.enableScissor(left, top, left + LIST, top + listTall());
         List<Line> lines = lines();
         Line over = lineAt(mouseX, mouseY);
@@ -265,15 +299,15 @@ final class MenuScreen extends Screen {
             int at = top + i * LINE - (int) listAt;
             if (at + LINE < top || at > top + listTall()) continue;
             boolean lately = line.tab().equals(LATELY), on = !searching() && (line.page() != null ? line.page().id().equals(chosen) : lately && chosen.equals(LATELY));
-            if (on || line.equals(over)) g.fill(left, at, left + LIST, at + LINE - 1, on ? Ui.CLAY_LIGHT : Ui.OAT);
+            if (on || line.equals(over)) g.fill(left, at, left + LIST, at + LINE - 1, on ? Ui.CLAY : Ui.SLATE_3);
             if (line.page() != null) {
                 small(g, line.page().icon(), left + 9, at + 2);
-                g.drawString(font, Ui.fit(font, line.page().title(), LIST - 24), left + 21, at + 2, Ui.SLATE, false);
+                g.drawString(font, Ui.fit(font, line.page().title(), LIST - 24), left + 21, at + 2, on ? Ui.IVORY : Ui.OAT, false);
                 continue;
             }
             String name = lately ? Component.translatable("killclaude.playground.menu.recent").getString() : line.tab();
-            g.drawString(font, Component.literal(Ui.fit(font, name, LIST - 20)).withStyle(s -> s.withBold(true)), left + 9, at + 2, Ui.SLATE_2, false);
-            if (!lately) g.drawString(font, open.contains(line.tab()) ? "-" : "+", left + 1, at + 2, Ui.SLATE_3, false);
+            g.drawString(font, Component.literal(Ui.fit(font, name, LIST - 20)).withStyle(s -> s.withBold(true)), left + 9, at + 2, Ui.IVORY, false);
+            if (!lately) g.drawString(font, open.contains(line.tab()) ? "-" : "+", left + 1, at + 2, Ui.PLATE, false);
             // You are here.
             if (line.tab().equals(here)) Ui.star(g, left + LIST - 11, at + 3, 3, Ui.CLAY);
         }
@@ -284,7 +318,7 @@ final class MenuScreen extends Screen {
     private static void bar(GuiGraphics g, int x, int y, int tall, int all, double at) {
         if (all <= tall) return;
         int size = Math.max(10, tall * tall / all);
-        g.fill(x, y + (int) (at * (tall - size) / (all - tall)), x + 2, y + (int) (at * (tall - size) / (all - tall)) + size, Ui.OAT_DARK);
+        g.fill(x, y + (int) (at * (tall - size) / (all - tall)), x + 2, y + (int) (at * (tall - size) / (all - tall)) + size, Ui.PLATE);
     }
 
     private static void small(GuiGraphics g, ItemStack item, int x, int y) {
@@ -298,11 +332,11 @@ final class MenuScreen extends Screen {
     private void head(GuiGraphics g, int mouseX, int mouseY) {
         Page page = page(chosen);
         Component title = searching() ? Component.translatable("killclaude.playground.menu.found", tiles().size()) : page == null ? Component.translatable("killclaude.playground.menu.recent") : Component.literal(page.title());
-        g.drawString(font, title.copy().withStyle(s -> s.withBold(true)), rightX(), y + PAD + 4, Ui.SLATE, false);
+        g.drawString(font, title.copy().withStyle(s -> s.withBold(true)), rightX(), y + PAD + 4, Ui.IVORY, false);
         Component go = go();
         if (go == null) return;
         int wide = font.width(go) + 12, left = x + w - PAD - wide;
-        g.fill(left, y + PAD, left + wide, y + PAD + 16, overGo(mouseX, mouseY) ? Ui.CLAY : Ui.SLATE_2);
+        g.fill(left, y + PAD, left + wide, y + PAD + 16, overGo(mouseX, mouseY) ? Ui.CLAY : Ui.SLATE_3);
         g.drawString(font, go, left + 6, y + PAD + 4, Ui.IVORY, false);
     }
 
@@ -318,7 +352,8 @@ final class MenuScreen extends Screen {
             int tx = rightX() + i % columns() * (wide + GAP), ty = top + i / columns() * (TILE + GAP) - (int) tilesAt;
             if (ty + TILE < top || ty > top + tilesTall()) continue;
             boolean lit = tile.key().equals(flash) && Util.getMillis() - flashed < 250;
-            g.fill(tx, ty, tx + wide, ty + TILE, lit ? Ui.CLAY : tile.equals(over) ? Ui.CLAY_LIGHT : Ui.OAT);
+            g.fill(tx, ty, tx + wide, ty + TILE, lit ? Ui.CLAY : tile.equals(over) ? Ui.SLATE_3 : Ui.SLATE_2);
+            if (tile.equals(over)) Ui.edge(g, tx, ty, wide, TILE, Ui.CLAY);
             int text = tx + 5;
             if (!tile.button().icon().isEmpty()) {
                 g.renderItem(tile.button().icon(), tx + 4, ty + 5);
@@ -326,8 +361,8 @@ final class MenuScreen extends Screen {
             }
             int room = tx + wide - 3 - text;
             String sub = tile.button().isSwitch() ? states.getOrDefault(tile.key(), tile.button().sub()) : mixed && !tile.button().sub().isEmpty() ? tile.page().title() + ", " + tile.button().sub() : mixed ? tile.page().title() : tile.button().sub();
-            g.drawString(font, Ui.fit(font, tile.button().label(), room), text, ty + (sub.isEmpty() ? 9 : 4), Ui.SLATE, false);
-            g.drawString(font, Ui.fit(font, sub, room), text, ty + 14, tile.button().isSwitch() && !lit ? 0xFFB4532F : Ui.SLATE_3, false);
+            g.drawString(font, Ui.fit(font, tile.button().label(), room), text, ty + (sub.isEmpty() ? 9 : 4), Ui.IVORY, false);
+            g.drawString(font, Ui.fit(font, sub, room), text, ty + 14, tile.button().isSwitch() && !lit ? Ui.CLAY_LIGHT : lit ? Ui.IVORY : Ui.OAT_DARK, false);
         }
         g.disableScissor();
         bar(g, x + w - PAD - 2, top, tilesTall(), Mth.positiveCeilDiv(tiles.size(), columns()) * (TILE + GAP), tilesAt);
@@ -370,6 +405,12 @@ final class MenuScreen extends Screen {
             click();
             return true;
         }
+        int mode = modeAt(mouseX, mouseY);
+        if (mode >= 0) {
+            click();
+            MenuClient.send(MODE_BUTTONS[mode]);
+            return true;
+        }
         if (overGo(mouseX, mouseY)) {
             click();
             MenuClient.send(menu.away() ? PressPayload.BACK : PressPayload.GO + chosen);
@@ -406,9 +447,18 @@ final class MenuScreen extends Screen {
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
     }
 
+    void states(Map<String, String> now) {
+        states.putAll(now);
+    }
+
+    /** For the robot. */
+    String shown(String key) {
+        for (Page page : menu.pages()) for (Button button : page.buttons()) if (key.equals(page.id() + "/" + button.id())) return states.getOrDefault(key, button.sub());
+        return "";
+    }
+
     /** What the server made of it. */
     void pressed(PressedPayload payload) {
-        states.putAll(payload.states());
         says = payload.says();
         failed = !payload.success();
         if (payload.close()) onClose();
@@ -436,7 +486,7 @@ final class MenuScreen extends Screen {
             }
             return super.keyPressed(key, scan, modifiers);
         }
-        if (MenuClient.key().matches(key, scan)) {
+        if (MenuClient.key().matches(key, scan) || minecraft.options.keyInventory.matches(key, scan)) {
             onClose();
             return true;
         }

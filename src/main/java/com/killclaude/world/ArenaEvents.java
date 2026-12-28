@@ -119,13 +119,15 @@ final class ArenaEvents {
             ServerLevel level = player.serverLevel();
             boolean playground = Playground.isPlayground(level);
             if (!playground && !ArenaLayout.isArena(level)) continue;
-            if (cleared.add(level)) ArenaSpawner.clear(level);
+            // In the playground somebody else may still be fighting them.
+            boolean goesOn = playground && level.players().stream().anyMatch(p -> p != player && !p.isSpectator() && !PENDING_RESET.contains(p.getUUID()) && ArenaLayout.inBounds(p.getX(), p.getY(), p.getZ()));
+            if (!goesOn && cleared.add(level)) ArenaSpawner.clear(level);
             player.removeAllEffects();
             player.setHealth(player.getMaxHealth());
             player.getFoodData().setFoodLevel(20);
             if (playground) Playground.teleportToSpawn(player, level);
             else ArenaSession.teleportToArenaSpawn(player, level);
-            player.sendSystemMessage(Component.translatable("killclaude.arena.death"));
+            player.sendSystemMessage(Component.translatable(goesOn ? "killclaude.arena.death.on" : "killclaude.arena.death"));
         }
         PENDING_RESET.clear();
     }

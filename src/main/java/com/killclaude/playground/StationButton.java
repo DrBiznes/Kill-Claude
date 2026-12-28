@@ -50,6 +50,16 @@ public record StationButton(String id, String label, String sub, @Nullable Strin
         return command != null ? command : "killclaude playground press " + station.id() + " " + id;
     }
 
+    /** A name from one of the game's lists, cut to what a button holds. */
+    public static String fit(String text, int most) {
+        return text.length() <= most ? text : text.substring(0, most - 1).stripTrailing() + ".";
+    }
+
+    /** What an id says: cold_storage is Cold storage. */
+    public static String words(String id) {
+        return id.isEmpty() ? id : Character.toUpperCase(id.charAt(0)) + id.substring(1).replace('_', ' ');
+    }
+
     public String subNow() {
         return state != null ? state.get() : sub;
     }

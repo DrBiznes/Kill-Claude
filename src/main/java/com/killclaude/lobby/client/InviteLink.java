@@ -1,6 +1,7 @@
 package com.killclaude.lobby.client;
 
 import com.killclaude.KillClaude;
+import com.killclaude.world.Playground;
 import link.e4mc.E4mcClient;
 import link.e4mc.QuiclimeSession;
 import net.minecraft.client.Minecraft;
@@ -64,7 +65,7 @@ public final class InviteLink {
             return;
         }
         if (DEV_PORT != 0) server.setUsesAuthentication(false);
-        boolean opened = server.publishServer(GameType.ADVENTURE, false, DEV_PORT != 0 ? DEV_PORT : HttpUtil.getAvailablePort());
+        boolean opened = server.publishServer(Playground.owns(server) ? GameType.CREATIVE : GameType.ADVENTURE, false, DEV_PORT != 0 ? DEV_PORT : HttpUtil.getAvailablePort());
         if (!opened || !hasE4mc()) state = State.FAILED;
         KillClaude.LOGGER.info("Opening the world to friends: listening {}, e4mc {}", opened, hasE4mc() ? "present" : "missing");
     }

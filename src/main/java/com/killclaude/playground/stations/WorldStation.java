@@ -5,6 +5,7 @@ import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layers;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
+import com.killclaude.playground.Station;
 import com.killclaude.playground.StationButton;
 import com.killclaude.run.RunManager;
 import java.util.ArrayList;
@@ -12,18 +13,28 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 /**
- * One world of a run, as a whole: play it, its last boss, and the way on into the next. A new world makes a class of these and
- * marks it {@code @PlaygroundStation}. Its branches need none, see {@link BranchBoards}.
+ * One world of a run, as a whole: play it, its last boss, and the way on into the next. A new world has one by itself
+ * ({@link #missing}); it only needs a class of these, marked {@code @PlaygroundStation}, for buttons of its own. Its branches need none, see {@link BranchBoards}.
  */
-public abstract class WorldStation extends BasicStation {
+public class WorldStation extends BasicStation {
     private final Layer layer;
 
-    /** @param order tens, one for each world: what belongs to this one alone stands right after it */
-    protected WorldStation(Layer layer, int order, Block colour) {
-        super(layer.id(), layer.title().getString().toUpperCase(Locale.ROOT), District.WORLDS, order, colour);
+    protected WorldStation(Layer layer, Block colour) {
+        super(layer.id(), layer.title().getString().toUpperCase(Locale.ROOT), District.WORLDS, order(layer), colour);
         this.layer = layer;
+    }
+
+    /** Ten apart, so that what belongs to one world alone stands right after it. */
+    public static int order(Layer layer) {
+        return 10 + 10 * Layers.ALL.indexOf(layer);
+    }
+
+    /** Plain pages for the worlds that have no class of their own among these. */
+    public static List<Station> missing(List<Station> found) {
+        return Layers.ALL.stream().filter(layer -> found.stream().noneMatch(s -> s instanceof WorldStation world && world.layer == layer)).<Station>map(layer -> new WorldStation(layer, Blocks.GRASS_BLOCK)).toList();
     }
 
     public Layer layer() {

@@ -51,6 +51,7 @@ public final class PlaygroundSelfTest {
 
     public static void register(IEventBus gameBus) {
         if (!ENABLED) return;
+        Playground.firstMode = GameType.ADVENTURE;
         gameBus.addListener(PlaygroundSelfTest::onServerTick);
     }
 

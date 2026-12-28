@@ -54,7 +54,7 @@ final class SetScripts {
     private static RoomSet set;
 
     static void shed(Map<String, PlacedButton> buttons) {
-        play(buttons, FireworkShed.SET, "room_sets", "round_yard");
+        play(buttons, FireworkShed.SET, "firework_shed", "round_yard");
     }
 
     static void sand(Map<String, PlacedButton> buttons) {

@@ -2,11 +2,9 @@ package com.killclaude.physics;
 
 import com.killclaude.KillClaude;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -23,9 +21,6 @@ public final class PhysicsModule {
 
     public static void init(IEventBus modBus) {
         ITEMS.register(modBus);
-        modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.COMBAT) event.accept(TOOL_USE);
-        });
         PhysicsRegistry.register(NeoForge.EVENT_BUS);
         KinematicMover.register(NeoForge.EVENT_BUS);
         // After the platforms: a held body on a moving deck is steered from where the deck has just been put.

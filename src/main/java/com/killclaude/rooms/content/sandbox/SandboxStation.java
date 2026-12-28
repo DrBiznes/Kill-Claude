@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class SandboxStation extends WorldStation {
     public SandboxStation() {
-        super(SandboxLayer.LAYER, 20, Blocks.SMOOTH_SANDSTONE);
+        super(SandboxLayer.LAYER, Blocks.SMOOTH_SANDSTONE);
     }
 
     /** On foot, with nothing alive in it. */

@@ -190,6 +190,25 @@ neoForge {
             programArguments.addAll '--username', 'Guest'
         }
 
+        // Two in one playground (client/dev/PlaygroundPartyTest, docs/LOBBY.md): start both, in any order.
+        playgroundHost {
+            client()
+            gameDirectory = project.file('build/selftest/playground-host')
+            systemProperty 'killclaude.dev.playground', 'true'
+            systemProperty 'killclaude.dev.playgroundParty', 'host'
+            systemProperty 'killclaude.dev.lobbyPort', '25593'
+            systemProperty 'killclaude.dev.noOpening', 'true'
+            programArguments.addAll '--username', 'Host'
+        }
+        playgroundGuest {
+            client()
+            gameDirectory = project.file('build/selftest/playground-guest')
+            systemProperty 'killclaude.dev.playgroundParty', 'guest'
+            systemProperty 'killclaude.dev.lobbyPort', '25593'
+            systemProperty 'killclaude.dev.noOpening', 'true'
+            programArguments.addAll '--username', 'Guest'
+        }
+
         // Presses the main menu's buttons in a fresh game folder and takes screenshots: gradlew runMenuSelfTest (client/dev/MenuSelfTest)
         menuSelfTest {
             client()

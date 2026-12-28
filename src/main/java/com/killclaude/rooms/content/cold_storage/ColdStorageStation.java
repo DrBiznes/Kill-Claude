@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class ColdStorageStation extends WorldStation {
     public ColdStorageStation() {
-        super(ColdStorageLayer.LAYER, 30, Blocks.PACKED_ICE);
+        super(ColdStorageLayer.LAYER, Blocks.PACKED_ICE);
     }
 
     /** On foot, with nothing alive in it. */

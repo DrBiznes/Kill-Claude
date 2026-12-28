@@ -28,7 +28,7 @@ public final class BranchBoards implements Stations.Many {
         private final Layer layer;
 
         Board(Layer layer) {
-            super(layer.id() + "_branches", layer.title().getString().toUpperCase(Locale.ROOT).replaceFirst("^THE ", "") + " BRANCHES", District.WORLDS, 11 + 10 * Layers.ALL.indexOf(layer), Blocks.BLACK_CONCRETE);
+            super(layer.id() + "_branches", layer.title().getString().toUpperCase(Locale.ROOT).replaceFirst("^THE ", "") + " BRANCHES", District.WORLDS, WorldStation.order(layer) + 1, Blocks.BLACK_CONCRETE);
             this.layer = layer;
         }
 
