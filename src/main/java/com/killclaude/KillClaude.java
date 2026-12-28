@@ -38,6 +38,7 @@ public final class KillClaude {
         PhysicsModule.init(modBus);
         com.killclaude.physics.toys.ToysModule.init(modBus);
         com.killclaude.physics.yacht.YachtModule.init();
+        com.killclaude.physics.sled.SledModule.init();
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
         com.killclaude.meta.MetaModule.init(modBus);
