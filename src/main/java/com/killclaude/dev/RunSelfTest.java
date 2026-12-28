@@ -258,6 +258,7 @@ public final class RunSelfTest {
                     else if (BOSS.endsWith("/castle_king")) castleKing();
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
+                    else if (BOSS.equals("place/sled")) ColdRobot.sled();
                     else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
                     else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);
@@ -557,6 +558,7 @@ public final class RunSelfTest {
         ColdRobot.curling(run, name -> {
             if (photos) picture(name);
         });
+        ColdRobot.sledThere(run);
 
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;

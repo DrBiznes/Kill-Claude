@@ -17,19 +17,20 @@ final class ColdSecrets {
     private static final int FLOOR = ColdStorage.SHORE, LOFT = FLOOR + 8;
     /** The two ice towers: middle, and height of the top. */
     private static final int[] TOWER_EAST = {39, -87, ColdStorage.STEP2}, TOWER_WEST = {-73, -64, ColdStorage.STEP2};
+    private static final int[] CREVASSE_WEST = {-104, 79};
     private static final int[] IGLOO = {-61, -75};
 
     /** Whether nothing else may grow or stand here. */
     static boolean near(int x, int z) {
         return Math.hypot(x - TOWER_EAST[0], z - TOWER_EAST[1]) < 9 || Math.hypot(x - TOWER_WEST[0], z - TOWER_WEST[1]) < 9 || Math.hypot(x - IGLOO[0], z - IGLOO[1]) < 10
-                || Math.abs(x) > 114 && Math.abs(z - 20) < 7 || Math.hypot(x + 70, z - 22) < 6;
+                || x > 114 && Math.abs(z - 20) < 7 || x < CREVASSE_WEST[0] + 13 && Math.abs(z - CREVASSE_WEST[1]) < 7 || Math.hypot(x + 70, z - 22) < 6;
     }
 
     static void build(Site site) {
         Sculpt s = site.sculpt;
         tower(site, "tower_east", TOWER_EAST, Direction.NORTH);
         tower(site, "tower_west", TOWER_WEST, Direction.EAST);
-        crevasse(site, "crevasse_west", -127, 20, -1);
+        crevasse(site, "crevasse_west", CREVASSE_WEST[0], CREVASSE_WEST[1], -1);
         crevasse(site, "crevasse_east", 127, 20, 1);
         cellar(site, "thin_ice", -70, 22, ColdStorage.LAKE);
         igloo(site, s);
