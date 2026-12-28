@@ -366,7 +366,9 @@ All three are in the trunk, together with Cold Storage's fixes. **Start from the
 
 **Change first,** as two small pull requests. **Finders Keepers:**
 
-1. **Use the Evictor.** `EvictorEntity.steal(holes, gone)`, §7c. The golden things become item entities. Token thieves go.
+1. **Use the Evictor.** `EvictorEntity.steal(holes, gone)`, §7c. Token thieves go.
+   **The five golden things are made too:** `GoldenThings.ALL` and `GoldenThings.put(level, item, at)`, in the branch's own package. If you don't have that class, pull the trunk first.
+   They are item entities. Leave their pickup delay at 0, because an Evictor only takes what can be picked up. So the branch catches a player's pickup itself and sends the thing back to the plinth: it must never land in a bag. The board GOLDEN THINGS shows them with two thieves.
 2. **The counter as §7c has it now:** two holes on opposite sides, a thief from each, a few Tokens in between.
 3. **No chat.** james: *"too many tips required in chat to understand whats going on"*. Nothing for a theft, a drop, a return, a loss or a shelf. A sound for each, the thing itself over the thief's head, an empty place on the plinth. No floating labels. Shelf letters are signs.
 4. **Both shelves down makes the room safe.** Then no thief ever comes. Pushing one over lifts the other, so you choose which side to watch.
