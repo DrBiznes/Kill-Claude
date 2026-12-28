@@ -1098,6 +1098,15 @@ public final class RunSelfTest {
         return things.stream().noneMatch(stack -> PackRules.hasRoom(who.getInventory(), stack));
     }
 
+    /** Two blocks from something for sale, on a side with room to stand: a counter has a wall behind it. */
+    private static BlockPos inFront(LiveSite hub, BlockPos goods) {
+        for (net.minecraft.core.Direction side : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.SOUTH)) {
+            BlockPos feet = goods.below().relative(side, 2), at = hub.site.world(feet);
+            if (hub.level.getBlockState(at).getCollisionShape(hub.level, at).isEmpty() && hub.level.getBlockState(at.above()).getCollisionShape(hub.level, at.above()).isEmpty()) return feet;
+        }
+        throw new Failed("no room to stand in front of what is for sale at " + goods);
+    }
+
     /** Buys one of each, and tries to buy it again. */
     private static void shop(Run run) {
         if (run.hub().site.goods.isEmpty()) return;
@@ -1111,7 +1120,7 @@ public final class RunSelfTest {
             // Of the locals' three things everyone gets one, and the first one it is.
             boolean refused = offer.goods().shelf() != null && offer.goods().shelf() != run.hub().site.goods.stream().filter(g -> g.shelf() != null).findFirst().orElseThrow().shelf();
             boolean patch = offer.goods().meal() == com.killclaude.director.Meal.PATCH;
-            act(() -> stand(run.hub(), pos.offset(-2, -1, 0)));
+            act(() -> stand(run.hub(), inFront(run.hub(), pos)));
             waitTicks(20);
             act(() -> party().forEach(p -> {
                 BlockPos at = run.hub().site.world(pos);
