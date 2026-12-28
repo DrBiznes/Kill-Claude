@@ -217,8 +217,8 @@ public final class PlaygroundSelfTest {
             Map.entry("pushes", PushScript::pushes),
             // The sand yacht: a ride with each sail, a fall overboard, and the bell.
             Map.entry("yacht", YachtScript::yacht),
-            // The sled run: up the rope, down again, and the bells at the stations.
-            Map.entry("sled", SledScript::sled),
+            // The loose sled: down the whole run with real keys.
+            Map.entry("sled", SlideScript::sled),
             // The five golden things of Finders Keepers, near, from 15 blocks, and in a thief's claws.
             Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
