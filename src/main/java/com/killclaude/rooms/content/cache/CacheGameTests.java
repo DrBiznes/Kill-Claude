@@ -57,7 +57,9 @@ public final class CacheGameTests {
     /** The tide stays in the lagoon, moves no more blocks than it may, and has a wall wherever its water ends. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void cacheTideStaysInTheLagoon(GameTestHelper helper) {
-        List<List<BlockPos>> layers = CacheTide.layers(Levels.sculpt("cache", Cache::build).join());
+        com.killclaude.rooms.level.Site cache = Levels.sculpt("cache", Cache::build).join();
+        List<List<BlockPos>> layers = CacheTide.layers(cache);
+        for (BlockPos p : CacheTide.reach(cache)) helper.assertTrue(p.getY() > CacheTide.LOW, "the tide runs down into a dry hollow at " + p.toShortString());
         int all = layers.stream().mapToInt(List::size).sum();
         helper.assertTrue(all > 10_000 && all <= Tide.MAX_MOVING_BLOCKS + 2_000, "the tide moves " + all + " blocks");
         for (List<BlockPos> layer : layers) for (BlockPos p : layer) helper.assertTrue(Math.hypot(p.getX(), p.getZ()) < CacheTide.LIMIT - 2, "the tide runs out over the sand at " + p.toShortString());

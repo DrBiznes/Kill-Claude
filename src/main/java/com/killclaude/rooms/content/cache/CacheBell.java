@@ -3,7 +3,6 @@ package com.killclaude.rooms.content.cache;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
-import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.style.CachePalette;
 import net.minecraft.core.BlockPos;
@@ -22,7 +21,7 @@ final class CacheBell {
 
     private static final int X = 56, Z = -88, DECK = Cache.SAND, TOP = DECK + 9, CHAIN = TOP + 54;
     /** The bell, the hole it fits through, and the falling water below the hole's lip. */
-    private static final double BELL = 4.3, HOLE = 5.9, FALL = 7.1, WELL = 8.2;
+    private static final double BELL = 4.3, HOLE = 5.9, RIM = 7.1, WELL = 8.2;
     private static final String ID = "diving_bell";
     /** From the sand: the grotto, the sand and the shelf. */
     private static final int[] STOPS = {Cache.GROTTO - DECK, 0, Cache.SHELF - DECK};
@@ -60,6 +59,11 @@ final class CacheBell {
             else if (r <= WELL) {
                 s.clear(x, Cache.GROTTO + 1, z, x, DECK - 3, z);
                 s.box(x, DECK - 2, z, x, DECK - 1, z, CachePalette.ROCK);
+                // Over the walk round the bell the lip hangs lower, and hides where the water comes from.
+                if (r <= RIM) {
+                    s.set(x, DECK - 3, z, CachePalette.ROCK);
+                    s.set(x, Cache.GROTTO, z, Blocks.SMOOTH_STONE);
+                }
                 s.set(x, DECK, z, r < HOLE + 1 ? Blocks.WAXED_CUT_COPPER : Blocks.SMOOTH_SANDSTONE);
             } else if (r <= WELL + 1.2) for (int y = Cache.GROTTO + 9; y < DECK; y++) s.set(x, y, z, y % 7 == 0 && (dx == 0 || dz == 0) ? Blocks.SEA_LANTERN.defaultBlockState() : CachePalette.ROCK.at(x, y, z, s.seed, 0));
             // The bell's floor ends level with the grotto's.
@@ -68,11 +72,15 @@ final class CacheBell {
                 s.clear(x, Cache.GROTTO, z, x, Cache.GROTTO, z);
             }
             // A dry gap to the north, towards the shrine.
-            if (r > FALL - 1 && r <= FALL && !(dz < 0 && Math.abs(dx) <= 2)) {
+            if (r > RIM && r <= WELL && !(dz < 0 && Math.abs(dx) <= 2)) {
                 s.set(x, Cache.GROTTO - 1, z, dx * dz % 3 == 0 ? Blocks.SEA_LANTERN : Blocks.DARK_PRISMARINE);
                 s.set(x, Cache.GROTTO, z, Blocks.WATER);
-                for (int y = Cache.GROTTO + 1; y <= DECK - 3; y++) s.set(x, y, z, Land.FALLING);
             }
+        }
+        // Once every wall stands.
+        for (int dx = -9; dx <= 9; dx++) for (int dz = -9; dz <= 9; dz++) {
+            double r = Math.hypot(dx, dz);
+            if (r > RIM && r <= WELL && !(dz < 0 && Math.abs(dx) <= 2)) Cache.fall(s, X + dx, Cache.GROTTO + 1, DECK - 3, Z + dz);
         }
     }
 

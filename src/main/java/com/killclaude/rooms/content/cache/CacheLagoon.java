@@ -64,6 +64,11 @@ final class CacheLagoon {
         for (int side = -1; side <= 1; side += 2) for (int z = 49; z <= 53; z += 4) s.box(side * 6, FLOOR, z, side * 6, WATER + 3, z, Blocks.DARK_OAK_LOG);
     }
 
+    /** Every hollow a tide could run down into holds water from the start, or the first tide would fill it and leave it full. Once everything else stands. */
+    static void still(Site site, Sculpt s) {
+        for (BlockPos p : CacheTide.reach(site)) if (p.getY() <= WATER) s.set(p.getX(), p.getY(), p.getZ(), Blocks.WATER);
+    }
+
     /** A cave in the mound's north side. Its back is higher than any tide, so nobody is ever caught in it. */
     private static void den(Site site, Sculpt s) {
         int x = 13, back = -34;

@@ -111,7 +111,7 @@ Hit an arm until it lets go, and you have one weapon less against you. When ever
 A copper bell for four on a chain from the ceiling, over a round blue hole. It goes to three stops: the shelf at 78, the sand at 44, and through the hole down to the grotto at 26, where it is dark and lamps come on.
 
 - **Built** (`CacheBell`), out of blocks. It goes round by itself and rests 5 s at each stop. A small bell on a post at every stop calls it. No lever and no swing: a ride that stops where you expect it won over a swing that might not.
-- **Going through the water is the moment.** Under the hole's lip water falls down all round the shaft, and the bell sinks through the middle of it, dry.
+- **Going through the water is the moment.** Under the hole's lip water falls from springs in the rock all round the shaft, and the bell sinks through the middle of it, dry.
 - **Nothing depends on it.** Stairs lead to the shelf and to the grotto.
 
 ## 6. Things to push, tip and float

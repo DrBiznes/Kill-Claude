@@ -48,6 +48,11 @@ final class CacheRobot {
         check(water(41) == 0, "the last run's tide is still in the lagoon");
         for (Site.Lid lid : hub.site.lids) check(on(() -> !block(lid.cells().getFirst()).isAir()), "the lid " + lid.id() + " is still open in the next run");
         leave();
+        act(() -> {
+            com.killclaude.rooms.level.SiteStamper again = new com.killclaude.rooms.level.SiteStamper(hub.level, hub.site);
+            again.work(Long.MAX_VALUE);
+            check(again.changed() == 0, again.changed() + " blocks were not put back, such as " + again.firstChange());
+        });
         log("the places are done");
     }
 
@@ -152,6 +157,15 @@ final class CacheRobot {
         look(56, 28, -100);
         shot("cache_bell_grotto");
         press("call_bell_1");
+        go(62, 27, -99);
+        look(55, 34, -86);
+        shot("cache_bell_well");
+        go(-126, 45, -10);
+        look(-126, 58, -17);
+        shot("cache_shaft");
+        go(-30, 59, 100);
+        look(0, 62, 0);
+        shot("cache_chest");
         go(40, 46, -74);
         look(56, 48, -88);
         shot("cache_bell");
@@ -163,9 +177,9 @@ final class CacheRobot {
         act(() -> {
             if (!MoveServer.has(me(), Move.SLAM)) me().getInventory().placeItemBackInInventory(new ItemStack(ItemModule.item(Passive.of(Move.SLAM))));
         });
-        go(middle.getX(), middle.getY() + 1, middle.getZ() + 5);
+        go(middle.getX(), middle.getY() + 1, middle.getZ() + 2);
         look(middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5);
-        waitTicks(20);
+        shot("cache_" + lid.id() + "_shut");
         PlaygroundSelfTest.aimAt = null;
         PlaygroundSelfTest.jumping = "slam";
         go(middle.getX(), middle.getY() + 7, middle.getZ());
@@ -174,6 +188,8 @@ final class CacheRobot {
         } finally {
             PlaygroundSelfTest.jumping = null;
         }
+        // It hops after a Slam, and may have come down beside the hole.
+        go(middle.getX(), middle.getY() + 1, middle.getZ());
         until("the fall into the cellar", 80, () -> me().onGround() && me().getY() < hub.site.world(middle).getY() - 3);
         look(middle.getX() + 0.5, middle.getY() - 8, middle.getZ() + 3);
         shot("cache_" + lid.id());

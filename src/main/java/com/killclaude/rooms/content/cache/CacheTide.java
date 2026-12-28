@@ -127,8 +127,19 @@ final class CacheTide extends Show {
         return LAYERS.computeIfAbsent(site, CacheTide::flood);
     }
 
-    /** Up to the high water, everything the lagoon's water can get to: up, sideways and down into every hollow on the way. */
     private static List<List<BlockPos>> flood(Site site) {
+        Set<BlockPos> wet = reach(site);
+        // Nothing below the low water is empty (CacheLagoon.still).
+        List<List<BlockPos>> out = new ArrayList<>();
+        for (int y = LOW + 1; y <= HIGH; y++) {
+            int layer = y;
+            out.add(wet.stream().filter(p -> p.getY() == layer).toList());
+        }
+        return List.copyOf(out);
+    }
+
+    /** Every empty block the lagoon's water can get to, up to the high water: up, sideways and down into each hollow on the way. */
+    static Set<BlockPos> reach(Site site) {
         Set<BlockPos> wet = new HashSet<>();
         ArrayDeque<BlockPos> next = new ArrayDeque<>();
         for (int x = -LIMIT; x <= LIMIT; x++) for (int z = -LIMIT; z <= LIMIT; z++) if (Math.hypot(x, z) <= LIMIT && site.volume.at(x, LOW, z).getFluidState().is(Fluids.WATER)) next.add(new BlockPos(x, LOW, z));
@@ -139,13 +150,7 @@ final class CacheTide extends Show {
                 if (q.getY() <= HIGH && Math.hypot(q.getX(), q.getZ()) <= LIMIT && free(site, q) && wet.add(q)) next.add(q);
             }
         }
-        // A hollow lower than the low water fills with the first layer.
-        List<List<BlockPos>> out = new ArrayList<>();
-        for (int y = LOW + 1; y <= HIGH; y++) {
-            int layer = y;
-            out.add(wet.stream().filter(p -> Math.max(p.getY(), LOW + 1) == layer).toList());
-        }
-        return List.copyOf(out);
+        return wet;
     }
 
     /** A raft makes way. */

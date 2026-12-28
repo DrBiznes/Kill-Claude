@@ -125,6 +125,7 @@ public final class Cache {
             CacheWorks.build(site, s);
             CacheReef.build(s, land);
             Bottlings.build(site, s);
+            CacheLagoon.still(site, s);
         }
         settle(s);
         Plot entry = plot("entry");
@@ -346,15 +347,24 @@ public final class Cache {
         return best;
     }
 
+    /** Water falling from a spring at {@code top}. The game dries up a fall without one, and a spring runs into every gap beside it: so it sits in rock. */
+    static void fall(Sculpt s, int x, int bottom, int top, int z) {
+        for (int y = bottom; y < top; y++) s.set(x, y, z, Land.FALLING);
+        s.set(x, top, z, Blocks.WATER);
+        for (int k = 0; k < 4; k++) {
+            int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), nz = z + (k == 2 ? 1 : k == 3 ? -1 : 0);
+            if (!s.v.isFull(nx, top, nz) && !s.v.at(nx, top, nz).is(Blocks.WATER)) s.set(nx, top, nz, CachePalette.ROCK);
+        }
+        if (s.v.isAir(x, top + 1, z)) s.set(x, top + 1, z, CachePalette.ROCK);
+    }
+
     /** Three slender waterfalls dropping from the skylight hole rim onto the mound's back and flanks. */
     private static void waterfalls(Sculpt s) {
         int[][] falls = {{-36, -16}, {0, -39}, {36, -16}};
         for (int[] f : falls) {
             int fx = f[0], fz = f[1];
             int topY = ceilingY(fx, fz);
-            for (int dx = 0; dx <= 1; dx++) {
-                for (int y = MOUND + 1; y <= topY; y++) s.set(fx + dx, y, fz, Land.FALLING);
-            }
+            for (int dx = 0; dx <= 1; dx++) fall(s, fx + dx, MOUND + 1, topY, fz);
             // Small catch basin at mound edge so the fall lands cleanly.
             for (int dx = -1; dx <= 2; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
@@ -519,9 +529,7 @@ public final class Cache {
             int wx = 85;
             s.set(wx, GROTTO - 1, wz, Blocks.SEA_LANTERN);
             s.set(wx, GROTTO, wz, Blocks.WATER);
-            for (int y = GROTTO + 1; y <= GROTTO + 9; y++) {
-                s.set(wx, y, wz, Land.FALLING);
-            }
+            fall(s, wx, GROTTO + 1, GROTTO + 9, wz);
         }
         // Warm ceiling lanterns in the grotto (keep reroll_shrine r=4 clear!).
         int[][] grottoLights = {{66, -112}, {62, -104}, {56, -98}, {64, -88}, {48, -88}, {74, -104}, {81, -118}, {81, -106}};

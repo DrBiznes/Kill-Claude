@@ -74,7 +74,7 @@ final class CacheMassing {
             s.box(kx, y0 + 10, lockZ, kx, y0 + 12, lockZ, Blocks.DEEPSLATE_BRICKS);
         }
 
-        // Arched chest lid (y = 73..86) with gold ribs, slightly ajar on the south face.
+        // Arched chest lid (y = 73..86) with gold ribs, shut until the second wool (CacheChest).
         int lidBase = y1 + 1;
         for (int x = -hx; x <= hx; x++) {
             for (int z = -hz; z <= hz; z++) {
@@ -83,7 +83,7 @@ final class CacheMassing {
                 int topY = lidBase + arch;
                 boolean endCap = Math.abs(x) >= hx - 2;
                 boolean goldBand = Math.abs(x) >= hx - 4 || Math.abs(x) <= 2 || Math.abs(Math.abs(x) - 16) <= 1 || Math.abs(z) >= hz - 2;
-                if (endCap) {
+                if (endCap || Math.abs(z) == hz) {
                     for (int y = lidBase; y <= topY; y++) {
                         s.set(x, y, z, (goldBand || y >= topY - 1) ? CachePalette.CHEST_GOLD : CachePalette.CHEST_WOOD);
                     }

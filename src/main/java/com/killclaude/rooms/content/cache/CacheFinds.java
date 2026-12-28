@@ -66,7 +66,14 @@ final class CacheFinds {
         Box at = (d0, w0, y0, d1, w1, y1, mix) -> s.box(x + in.getStepX() * d0 + over.getStepX() * w0, y0, z + in.getStepZ() * d0 + over.getStepZ() * w0,
                 x + in.getStepX() * d1 + over.getStepX() * w1, y1, z + in.getStepZ() * d1 + over.getStepZ() * w1, mix);
         Mix air = Mix.of(Sculpt.AIR);
-        at.fill(0, -4, feet - 2, 9, 5, LOFT + 6, CachePalette.ROCK);
+        // A buttress: its face is flat where the crack is, its sides and its top lean back into the wall.
+        int[] back = {0, 0, 0, 1, 2, 4, 6};
+        for (int side = 0; side < back.length; side++) for (int y = feet - 2; y <= LOFT + 14; y++) {
+            int d = back[side] + (side > 1 ? (y / 5 + side) % 2 : 0) + Math.max(0, y - LOFT - 4);
+            if (d > 9) continue;
+            at.fill(d, -side, y, 9, -side, y, CachePalette.ROCK);
+            at.fill(d, side + 1, y, 9, side + 1, y, CachePalette.ROCK);
+        }
         at.fill(-7, 0, feet - 1, 6, 1, feet - 1, CachePalette.PATH);
         at.fill(-7, 0, feet, 6, 1, feet + 2, air);
         at.fill(5, 0, feet, 6, 1, LOFT + 4, air);
@@ -87,7 +94,7 @@ final class CacheFinds {
 
     /** A rock in the lagoon that no tide covers, and what is under it. */
     private static void lagoonRock(Site site, Sculpt s) {
-        s.fill(Sdf.lathe(ROCK_X + 0.5, ROCK_Z + 0.5, 5, Cache.LAGOON_FLOOR - 1, Cache.SAND + 1, h -> 4.3 - Math.max(0, h - Cache.LAGOON_FLOOR) * 0.08), CachePalette.ROCK);
+        s.fill(Sdf.lathe(ROCK_X + 0.5, ROCK_Z + 0.5, 5, Cache.LAGOON_FLOOR - 1, Cache.SAND, h -> 4.3 - Math.max(0, h - Cache.LAGOON_FLOOR) * 0.08), CachePalette.ROCK);
         lid(site, s, "lid_lagoon", ROCK_X, ROCK_Z, Cache.SAND, 13);
     }
 
@@ -106,6 +113,7 @@ final class CacheFinds {
         s.box(x - 2, ground, z - 2, x + 2, ground, z + 2, Blocks.STONE_BRICKS);
         s.box(x - 1, ground, z - 1, x + 1, ground, z + 1, Blocks.CRACKED_STONE_BRICKS);
         s.set(x, ground, z, Blocks.WAXED_COPPER_GRATE);
+        s.clear(x - 2, ground + 1, z - 2, x + 2, ground + 3, z + 2);
         site.lid(id, x - 1, ground, z - 1, x + 1, ground, z + 1);
         for (int side = -2; side <= 2; side += 4) s.set(x + side, floor + 1, z + 5, Blocks.LANTERN);
         site.route(x, floor + 1, z, x, ground + 1, z - 2);

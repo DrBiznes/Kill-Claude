@@ -44,6 +44,7 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -1109,7 +1110,9 @@ public final class RunSelfTest {
             // Of the locals' three things everyone gets one, and the first one it is.
             boolean refused = offer.goods().shelf() != null && offer.goods().shelf() != run.hub().site.goods.stream().filter(g -> g.shelf() != null).findFirst().orElseThrow().shelf();
             boolean patch = offer.goods().meal() == com.killclaude.director.Meal.PATCH;
-            act(() -> stand(run.hub(), pos.offset(-2, -1, 0)));
+            // In front of a local's counter, not behind it with them.
+            Direction front = offer.goods().shelf() == null ? Direction.WEST : run.hub().site.locals.stream().filter(Site.Local::keeper).findFirst().map(k -> Direction.fromYRot(k.yaw())).orElse(Direction.WEST);
+            act(() -> stand(run.hub(), pos.relative(front, 2).below()));
             waitTicks(20);
             act(() -> party().forEach(p -> {
                 BlockPos at = run.hub().site.world(pos);
