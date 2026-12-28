@@ -133,6 +133,8 @@ final class FirstLotScript {
         press(buttons, "player/clear_inv", 5);
         press(buttons, "kinds/tanky", 10);
         then(1, player -> check("the button gives them all", ItemModule.passives(com.killclaude.items.Tier.values()).stream().filter(i -> player.getInventory().contains(i)).count() >= 6, "carried"));
+        // Some of them heal, which the checks below would take for a blow that never came.
+        press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
         then(20, player -> stage(player, EnemyEntities.TOKEN.get(), 6, false, java.util.Arrays.stream(four).map(ItemStack::copy).toArray(ItemStack[]::new)));
         Vec3[] from = new Vec3[1];
