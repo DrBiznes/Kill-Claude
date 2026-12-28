@@ -310,7 +310,8 @@ public final class Hub {
 
     // ---- Talking --------------------------------------------------------------------------------
 
-    static void talk(ServerPlayer player, ClaudeEntity claude) {
+    /** What a click on somebody in the hub does. */
+    public static void talk(ServerPlayer player, ClaudeEntity claude) {
         String role = claude.role();
         claude.getLookControl().setLookAt(player);
         claude.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.2f);

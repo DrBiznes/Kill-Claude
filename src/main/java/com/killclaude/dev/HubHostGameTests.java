@@ -1,6 +1,7 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.hub.HubGate;
 import com.killclaude.rooms.content.hub.HubHost;
 import com.killclaude.rooms.content.hub.HubHost.Stand;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -62,6 +63,24 @@ public final class HubHostGameTests {
             }
         }
         helper.assertTrue(wrong.isEmpty(), wrong.size() + " wrong: " + String.join(" | ", wrong));
+        helper.succeed();
+    }
+
+    /** The bell hangs where a hand reaches it, with ground in front of it, and stands in nobody's view of the gate from his place. */
+    @GameTest(template = "empty")
+    public static void theBellAtTheGateCanBeRung(GameTestHelper helper) {
+        for (boolean after : new boolean[] {false, true}) {
+            Site site = Levels.get(HubLayout.LAND.id(after)).join();
+            BlockPos bell = HubHost.BELL;
+            helper.assertTrue(site.volume.at(bell.getX(), bell.getY(), bell.getZ()).is(net.minecraft.world.level.block.Blocks.BELL), site.id + ": no bell");
+            Vec3 front = Ways.ground(site, bell.getX() + 0.5, bell.getY() - 2, bell.getZ() + 2.5);
+            helper.assertTrue(front != null && bell.getY() + 0.5 - front.y < 3.5, site.id + ": nowhere to stand in front of the bell, or it hangs too high: " + front);
+            Vec3 eye = HubGate.HOST.add(0, 1.6, 0);
+            for (int k = 1; k < 60; k++) {
+                Vec3 at = eye.lerp(HubGate.MIDDLE, k / 60.0);
+                helper.assertTrue(site.volume.isOpen((int) Math.floor(at.x), (int) Math.floor(at.y), (int) Math.floor(at.z)), site.id + ": he can't see the gate, something is at " + at);
+            }
+        }
         helper.succeed();
     }
 

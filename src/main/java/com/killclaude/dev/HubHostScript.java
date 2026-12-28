@@ -18,10 +18,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.ServerChatEvent;
@@ -58,15 +60,23 @@ final class HubHostScript {
         then(10, HubHostScript::click);
         then(5, player -> says(player, "gate"));
         then(100, HubHostScript::lookAtHim);
-        // Somebody comes to the gate while he is far off.
-        then(1, player -> stand(player, new Vec3(0.5, 137, -66)));
-        for (int i = 0; i < 4; i++) then(50, HubHostScript::lookAtHim);
-        then(5, player -> {
+        // Somebody rings the bell while he fishes at the other end of the land.
+        home();
+        go(buttons, "bell");
+        then(120, player -> check(HubClaude.where(player).startsWith("fishing"), "far off before the bell: " + HubClaude.where(player)));
+        then(20, player -> {
+            BlockPos bell = HubLayout.LAND.world(HubHost.BELL);
+            look(player, bell.getCenter());
+            player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(bell.getCenter(), Direction.SOUTH, bell, false));
+        });
+        for (int i = 0; i < 9; i++) then(i == 0 ? 5 : 12, HubHostScript::lookAtHim);
+        then(1, player -> {
             HostEntity he = HubClaude.near(player, 60);
-            check(he != null && he.doing().equals("sorting") && he.position().distanceTo(gate()) < 3, "at the gate ten seconds after somebody came: " + HubClaude.where(player));
+            check(he != null && he.doing().equals("sorting") && he.position().distanceTo(gate()) < 3, "at the gate five seconds after the bell: " + HubClaude.where(player));
+            check(he != null && !he.says().getString().isEmpty(), "he answers the bell: " + (he == null ? "gone" : key(he)));
             stand(player, gate().add(0, 0, 3));
         });
-        then(20, HubHostScript::lookAtHim);
+        then(40, HubHostScript::lookAtHim);
         // The offer, "are you sure" and the gate, and before the first run he may offer his study.
         for (int i = 0; i < 4; i++) then(30, HubHostScript::click);
         then(40, player -> check(Hub.gateIsOpen(player.server), "asking him opens the gate"));
