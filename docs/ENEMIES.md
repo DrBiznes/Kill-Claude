@@ -273,7 +273,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `sandbox_crew.py` | Kite, Digger, Bucket |
 | `castle_king.py`, `egg_timer.py`, `skipper.py`, `brain_freeze.py`, `jack.py` | The Sandbox's five bosses (BOSSES §27 to §39) |
 | `cold_crew.py` | Drift, Cold Start, Evictor |
-| `boss_kit.py` | Nothing by itself: surfaces, faces and animations written as poses, for the two rows above and whatever comes next. It writes the geometry and animations too |
+| `art/items/golden_things.py` | The five golden things of Finders Keepers. Item models, so not through Blockbench: the script writes the finished files |
+| `boss_kit.py` | Nothing by itself: surfaces, faces and animations written as poses, for the bosses and the cold crew above and whatever comes next. It writes the geometry and animations too |
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
@@ -295,7 +296,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Bucket:** open from 0.3 s of `telegraph_throw` until 0.35 s of `attack_throw` (0.5 s); the ball leaves the claw at 0.1 s and the model hides its own from 0.15 s. Launched off: code hides the bone `bucket`, there is a whole crab under it.
 - **Drift:** `attack_slide` (0.4 s, loop) and `lying` (1.5 s, loop) are flat on its belly, nose first. Code turns nothing.
 - **Cold Start:** `idle` is the frozen pose, arms round itself. `attack_jump` is 0.8 s and lands at 0.45 s; code moves it.
-- **Evictor:** the claws come forward at 0.08 s of `attack_throw`, and shut at 0.06 s of `attack_pinch` (both 0.4 s).
+- **Evictor:** the claws come forward at 0.1 s of `attack_throw`, and shut at 0.05 s of `attack_pinch` (both 0.4 s).
 - **King of the Castle:** code hides the bone `crown` while its rings are out. **Skipper:** code hides `anchor` while that is in the deck, and plays `slide`. **Jack:** `pop`, `duck` and `hidden` go with his lid, code shows `wheels` in round 3.
 - **Race Condition:** cut open on its own left. Code mirrors it for the other half. The cut lands at 0.15 s of `attack_slash` (0.5 s).
 
@@ -309,6 +310,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
 7. The first branch set's two bosses, the Catherine Wheel and the Party Popper: done.
 8. The second set's two bosses, the Core Dumper and the Bit Bucket (BOSSES §33 and §35). Only once james has played them and likes them.
+9. The golden things of Finders Keepers: done. Code has `GoldenThings.ALL` and `GoldenThings.put`; the playground's board GOLDEN THINGS shows them with two thieves.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
