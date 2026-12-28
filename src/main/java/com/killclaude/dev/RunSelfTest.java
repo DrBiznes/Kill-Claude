@@ -44,6 +44,7 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -280,7 +281,8 @@ public final class RunSelfTest {
             if (SHOW) wools();
             if (PLACES) {
                 try {
-                    places();
+                    if (MAP.equals("cache")) CacheRobot.places();
+                    else places();
                 } catch (RuntimeException e) {
                     problem("the places: " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
