@@ -3,6 +3,8 @@ package com.killclaude.client.hud;
 import com.killclaude.KcIds;
 import com.killclaude.client.map.Minimap;
 import com.killclaude.net.HudPayload;
+import com.killclaude.net.RunStatusPayload;
+import com.killclaude.run.RunModifier;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -98,6 +100,13 @@ final class DifficultyFace {
         g.drawString(Minecraft.getInstance().font, Component.translatable("killclaude.hud.mood." + mood), left, y + 4, COLOURS[mood], false);
         for (int i = 0; i < MOODS; i++) {
             Ui.line(g, left + i * 8, y + 13, 7, 1, along - i, hud.clock() ? Ui.CLAY : 0xFF8A877E, Ui.SLATE_3);
+        }
+        // The rules of this run beside it, so that nobody forgets them (docs/MODIFIERS.md §2).
+        RunStatusPayload run = HudState.run();
+        int at = x - 13;
+        if (run != null) for (RunModifier modifier : RunModifier.byIds(run.modifiers())) {
+            RunModifierIcon.draw(g, modifier, at, y + 3, 11, true);
+            at -= 13;
         }
     }
 }

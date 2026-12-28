@@ -47,6 +47,10 @@ public final class ChestStation extends BasicStation {
 
     private static Holds holds = Holds.REAL;
     private static boolean prices;
+    /** The Greed modifier (docs/MODIFIERS.md §3): each of them opens once, for whoever is first. */
+    private static boolean greed;
+    /** Nobody who is there: the friend who was faster. */
+    private static final UUID FRIEND = new UUID(7, 7);
     private static @Nullable Row row;
     /** For the self-test: all chests hold exactly this. */
     public static @Nullable ItemStack sample;
@@ -66,6 +70,16 @@ public final class ChestStation extends BasicStation {
                 holding("stack", "A stack", "in each", Holds.STACK),
                 holding("legendary", "A Legendary", "in each", Holds.LEGENDARY),
                 StationButton.toggle("prices", "They cost Tokens", () -> prices ? "YES" : "NO", player -> prices = !prices),
+                StationButton.toggle("greed", "Greed", () -> greed ? "ON" : "OFF", player -> {
+                    greed = !greed;
+                    if (row != null) row.shutForAll();
+                }),
+                action("taken", "A friend took them", "with Greed", (player, row) -> {
+                    greed = true;
+                    row.shutForAll();
+                    for (ChestKind kind : ChestKind.values()) row.first.put(kind, FRIEND);
+                    row.chests.tellAgain();
+                }),
                 action("full", "Full inventory", "swap for them", (player, row) -> {
                     holds = Holds.NEW;
                     row.shutFor(player);
@@ -159,9 +173,33 @@ public final class ChestStation extends BasicStation {
             }
         }
 
+        /** Who opened each first, for Greed. */
+        final Map<ChestKind, UUID> first = new EnumMap<>(ChestKind.class);
+
         void shutFor(ServerPlayer player) {
+            // What one of them took is gone for all, so all of them get it back.
+            if (greed) {
+                shutForAll();
+                return;
+            }
             had.values().forEach(who -> who.remove(player.getUUID()));
             chests.forget(player);
+        }
+
+        void shutForAll() {
+            had.values().forEach(Set::clear);
+            first.clear();
+            level.players().forEach(chests::forget);
+        }
+
+        @Override
+        public boolean forOne(Chests.Spot spot) {
+            return greed && spot.kind() != ChestKind.SUPPLY && spot.kind() != ChestKind.BIG;
+        }
+
+        @Override
+        public @Nullable UUID first(Chests.Spot spot) {
+            return first.get(spot.kind());
         }
 
         @Override
@@ -187,6 +225,7 @@ public final class ChestStation extends BasicStation {
         @Override
         public void setHad(Chests.Spot spot, ServerPlayer player) {
             had.get(spot.kind()).add(player.getUUID());
+            first.putIfAbsent(spot.kind(), player.getUUID());
         }
 
         @Override

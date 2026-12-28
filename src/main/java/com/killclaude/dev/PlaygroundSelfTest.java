@@ -114,6 +114,8 @@ public final class PlaygroundSelfTest {
             Map.entry("machines", EndingScript::machines),
             // All seven chests, opened, emptied and refused with the real use key, close-up shots.
             Map.entry("chests", ChestScript::chests),
+            // The same row with the Greed modifier: chests a friend took, and one of our own.
+            Map.entry("greed", ChestScript::greed),
             // The gong, the mountain and the weapon shrine, each at work, close-up shots.
             Map.entry("shrines", ShrineScript::shrines),
             // What an item in a chest says for itself, above the hotbar and, sneaking, on its card.

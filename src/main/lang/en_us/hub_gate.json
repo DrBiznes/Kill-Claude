@@ -8,7 +8,7 @@
   "killclaude.gate.subagent.none": "Nobody yet",
   "killclaude.gate.subagent.tip": "Your Subagent comes along. Pick another one at the ranch.",
   "killclaude.gate.modifiers": "Modifiers",
-  "killclaude.gate.modifiers.tip": "Nothing to put in here yet. Claude is still building these.",
+  "killclaude.gate.modifiers.tip": "Nothing to put in here yet. Claude is still building more of these.",
   "killclaude.gate.says.building": "I'm building as fast as I can! Change your mind about anything while you wait.",
   "killclaude.gate.says.stands": "All done! We leave as soon as everyone's ready.",
   "killclaude.gate.says.left": "You left something half done! %s, %s, %s minutes in. Shall we go on?",

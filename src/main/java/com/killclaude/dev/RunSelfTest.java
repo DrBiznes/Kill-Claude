@@ -111,6 +111,8 @@ public final class RunSelfTest {
     private static final boolean LAST = System.getProperty("killclaude.dev.runSelfTest.guest", "").equals("last");
     /** Instead of whole runs: the friend only watches, chosen or because they came late ({@link WatchRobot}). */
     private static final boolean WATCH = System.getProperty("killclaude.dev.runSelfTest.guest", "").equals("watch");
+    /** Instead of whole runs: the two share the chests of a run with the Greed modifier ({@link GreedRobot}). */
+    private static final boolean GREED = System.getProperty("killclaude.dev.runSelfTest.guest", "").equals("greed");
     /** What the host's own screen shows the player with this id wearing: copies by passive. Set by the client. */
     public static volatile java.util.function.Function<UUID, List<Integer>> wornOnScreen = id -> List.of();
     private static volatile boolean follow = true;
@@ -305,7 +307,7 @@ public final class RunSelfTest {
                     act(RunManager::quit);
                 }
             }
-            for (int i = 0; LAPS == 0 && !SAVE && !DROPS && !LAST && !WATCH && FINALE.isEmpty() && !SHOW && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
+            for (int i = 0; LAPS == 0 && !SAVE && !DROPS && !LAST && !WATCH && !GREED && FINALE.isEmpty() && !SHOW && !PLACES && BOSS.isEmpty() && i < RUNS; i++) {
                 // One that asks for a tool or for light: through that one alone, played for real. With a map, a run that has it.
                 if (MAP.isEmpty() && (NoonRobot.knows(WING) || SandboxLayer.HOOKS.stream().anyMatch(w -> w.id().equals(WING)))) {
                     try {
@@ -356,6 +358,8 @@ public final class RunSelfTest {
                 try {
                     if (WATCH) {
                         WatchRobot.watches();
+                    } else if (GREED) {
+                        GreedRobot.shares();
                     } else {
                         if (DROPS) dropsEverywhere();
                         lastOneStanding();

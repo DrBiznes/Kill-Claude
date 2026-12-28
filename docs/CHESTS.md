@@ -15,6 +15,8 @@ income are in [LOOT.md](LOOT.md), the odds of each tier in [TIERS.md](TIERS.md).
 
 The rest is Claude's call: change it for a good reason and say why.
 
+**With the Greed modifier** a bought chest opens once, for whoever pays first, and is empty for everyone else: [MODIFIERS.md](MODIFIERS.md) §3. Everything below is the game without it.
+
 ## 2. The kinds
 
 | Chest | Tokens on layer 1 | Gives | Never |

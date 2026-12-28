@@ -15,10 +15,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param title       the layer's name
  * @param layer       which one it is, from 1; 0 in the ending
  * @param temperature how hard the run is, with its colour
+ * @param modifiers   ids of the {@code RunModifier}s that are on
  * @param ticks       how long the run has lasted
  * @param next        what to do now; empty when that speaks for itself
  */
-public record RunStatusPayload(Component title, int layer, Component temperature, int ticks, List<Branch> branches, Optional<Component> next) implements CustomPacketPayload {
+public record RunStatusPayload(Component title, int layer, Component temperature, List<String> modifiers, int ticks, List<Branch> branches, Optional<Component> next) implements CustomPacketPayload {
     public static final Type<RunStatusPayload> TYPE = new Type<>(KcIds.id("run_status"));
     public static final StreamCodec<RegistryFriendlyByteBuf, RunStatusPayload> CODEC = StreamCodec.ofMember(RunStatusPayload::write, RunStatusPayload::new);
 
@@ -30,7 +31,7 @@ public record RunStatusPayload(Component title, int layer, Component temperature
     private static final StreamCodec<RegistryFriendlyByteBuf, Component> TEXT = ComponentSerialization.TRUSTED_STREAM_CODEC;
 
     private RunStatusPayload(RegistryFriendlyByteBuf buf) {
-        this(TEXT.decode(buf), buf.readVarInt(), TEXT.decode(buf), buf.readVarInt(),
+        this(TEXT.decode(buf), buf.readVarInt(), TEXT.decode(buf), buf.readList(b -> b.readUtf(32)), buf.readVarInt(),
                 buf.readList(b -> new Branch(TEXT.decode(buf), b.readEnum(Wool.class))), buf.readOptional(b -> TEXT.decode(buf)));
     }
 
@@ -38,6 +39,7 @@ public record RunStatusPayload(Component title, int layer, Component temperature
         TEXT.encode(buf, title);
         buf.writeVarInt(layer);
         TEXT.encode(buf, temperature);
+        buf.writeCollection(modifiers, (b, id) -> b.writeUtf(id, 32));
         buf.writeVarInt(ticks);
         buf.writeCollection(branches, (b, branch) -> {
             TEXT.encode(buf, branch.name());

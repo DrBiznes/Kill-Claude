@@ -10,6 +10,8 @@ import com.killclaude.net.GateActionPayload.Action;
 import com.killclaude.net.GatePayload;
 import com.killclaude.net.GatePayload.Member;
 import com.killclaude.net.GatePayload.Phase;
+import com.killclaude.client.hud.RunModifierIcon;
+import com.killclaude.run.RunModifier;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.subagent.Herd;
@@ -285,17 +287,40 @@ public final class GateScreen extends Screen {
         return x + w - PAD - SOCKETS * (ROW + 2) + 2;
     }
 
-    /** Room for what isn't in the game yet. */
+    /** The rules of the run (docs/MODIFIERS.md): everyone sees which are on, and the host switches them. Empty sockets are room for what isn't in the game yet. */
     private void modifiers(GuiGraphics g, int mouseX, int mouseY) {
         int mx = socketsX(), my = levelY();
         label(g, "modifiers", mx, my);
+        RunModifier[] all = RunModifier.values();
         for (int i = 0; i < SOCKETS; i++) {
             int sx = mx + i * (ROW + 2);
+            RunModifier modifier = i < all.length ? all[i] : null;
+            boolean on = modifier != null && GateClient.now().modifiers().contains(modifier.id()), over = in(mouseX, mouseY, sx, my + 11, ROW, ROW);
             g.fill(sx, my + 11, sx + ROW, my + 11 + ROW, Ui.SLATE_2);
-            Ui.edge(g, sx, my + 11, ROW, ROW, Ui.SLATE_3);
-            Ui.star(g, sx + 7, my + 18, 0, Ui.SLATE_3);
+            Ui.edge(g, sx, my + 11, ROW, ROW, on ? modifier.colour : over && modifier != null && canSwitch() ? Ui.IVORY : Ui.SLATE_3);
+            if (modifier == null) Ui.star(g, sx + 7, my + 18, 0, Ui.SLATE_3);
+            else RunModifierIcon.draw(g, modifier, sx + 2, my + 13, 16, on);
+            if (!over) continue;
+            if (modifier == null) tip = font.split(Component.translatable("killclaude.gate.modifiers.tip"), 170);
+            else tip = RunModifierIcon.tip(font, modifier, on, canSwitch() ? "switch" : host() ? "kept" : "host");
         }
-        if (in(mouseX, mouseY, mx, my + 11, SOCKETS * (ROW + 2), ROW)) tip = font.split(Component.translatable("killclaude.gate.modifiers.tip"), 170);
+    }
+
+    /** The host, and not for a run that goes on: that keeps its own. */
+    private static boolean canSwitch() {
+        return host() && !GateClient.now().goesOn() && GateClient.now().phase() != Phase.LEAVING;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        RunModifier[] all = RunModifier.values();
+        for (int i = 0; i < Math.min(SOCKETS, all.length); i++) {
+            if (!in((int) mouseX, (int) mouseY, socketsX() + i * (ROW + 2), levelY() + 11, ROW, ROW) || !canSwitch()) continue;
+            GateClient.send(new GateActionPayload(Action.MODIFIER, all[i].id()));
+            minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1));
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private static boolean in(int mouseX, int mouseY, int ax, int ay, int wide, int tall) {

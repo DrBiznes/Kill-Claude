@@ -9,6 +9,7 @@ import com.killclaude.items.Tokens;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.chest.Chests;
 import com.killclaude.run.RunEvent;
+import com.killclaude.run.RunModifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -55,6 +56,18 @@ record RunChests(LiveSite live) implements Chests.Host {
     @Override
     public void setHad(Chests.Spot spot, ServerPlayer player) {
         live.facts().mark(fact(spot), name(spot), player);
+    }
+
+    /** Greed: what is bought is for one of them. What a branch hands out to keep them going, and the party's prize for the first wool, are still for all. */
+    @Override
+    public boolean forOne(Chests.Spot spot) {
+        return live.run.has(RunModifier.GREED) && spot.kind() != ChestKind.SUPPLY && spot.kind() != ChestKind.BIG;
+    }
+
+    @Override
+    public @Nullable UUID first(Chests.Spot spot) {
+        // In the order they were noted in, and saved in.
+        return live.facts().players(fact(spot), name(spot)).stream().findFirst().orElse(null);
     }
 
     @Override

@@ -420,6 +420,14 @@ public final class HubSelfTest {
     private static void startRun(String picture) {
         Minecraft mc = Minecraft.getInstance();
         askForRun(picture);
+        // A modifier's socket (docs/MODIFIERS.md §2): on, a picture of it, and off again.
+        String greed = com.killclaude.run.RunModifier.GREED.id();
+        step("greed on", () -> true, 2, () -> GateClient.send(new com.killclaude.net.GateActionPayload(com.killclaude.net.GateActionPayload.Action.MODIFIER, greed)));
+        step("its socket is lit", () -> GateClient.now().modifiers().contains(greed), 10, () -> {
+            shot(picture + "_greed");
+            GateClient.send(new com.killclaude.net.GateActionPayload(com.killclaude.net.GateActionPayload.Action.MODIFIER, greed));
+        });
+        step("greed off", () -> !GateClient.now().modifiers().contains(greed), 2, () -> {});
         step("start", () -> true, 1, () -> press("killclaude.gate.button.start"));
         step("sure", () -> true, 5, () -> {
             shot(picture + "_sure");

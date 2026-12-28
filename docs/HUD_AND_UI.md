@@ -223,7 +223,7 @@ The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for 
 
 ## 2j. Starting a run (`world/hub/gate/client`, [HUB.md](HUB.md) §8a)
 
-- **The start screen** is one panel over the live view, nearly opaque because Claude and his name stand right behind it. From the top: Claude's face with his line, four seats with everybody's kit, your kit, then the difficulty, the Subagent and the modifiers in one row. Two buttons at the bottom, the one that goes on always right.
+- **The start screen** is one panel over the live view, nearly opaque because Claude and his name stand right behind it. From the top: Claude's face with his line, four seats with everybody's kit, your kit, then the difficulty, the Subagent and the modifiers in one row. A modifier that is on has a gold edge and a bright picture; in a run its picture stands left of Claude's face in the corner and on a line of the pause screen ([MODIFIERS.md](MODIFIERS.md) §2). Two buttons at the bottom, the one that goes on always right.
 - **The panel at the top:** what the gate is doing, a bar, and a face with a star for each player, full when ready. Under it is a chip with the key to press. It gets an ivory edge once only you are missing.
 - **The light over the screen** is made of squares, 34 to the screen's height, in the colours of the gate. Titles are drawn over it, so the world's name can be read while it opens. The map goes once the light has reached its corner.
 

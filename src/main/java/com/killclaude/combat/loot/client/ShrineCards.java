@@ -88,7 +88,7 @@ public final class ShrineCards extends ShrineRenderer<ShrinePlate.Card> {
             price = WeaponShrine.updatePrice(shrine.layer(), WeaponVersions.of(held));
         } else {
             wrap(out, Component.translatable("killclaude.shrine.card.another", (tier == null ? Tier.COMMON : tier).label()), color);
-            price = WeaponShrine.gamblePrice(shrine.layer(), shrine.gambles());
+            price = WeaponShrine.gamblePrice(shrine.layer(), shrine.gambles(), shrine.step());
         }
         wrap(out, Component.translatable("killclaude.shrine.card.price", price), ItemHud.tokens() < price ? SHORT : Ui.OAT_DARK);
         return out;

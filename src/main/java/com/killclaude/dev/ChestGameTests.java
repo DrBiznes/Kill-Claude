@@ -62,6 +62,9 @@ public final class ChestGameTests {
         final Map<UUID, Integer> had = new HashMap<>();
         final Chests.Spot spot;
         int rolls;
+        /** The Greed modifier: it opens once, for whoever is first. */
+        boolean greed;
+        @Nullable UUID first;
         Chests chests = new Chests("test", this);
 
         Pretend(GameTestHelper helper, ServerPlayer... players) {
@@ -94,6 +97,17 @@ public final class ChestGameTests {
         @Override
         public void setHad(Chests.Spot spot, ServerPlayer player) {
             had.merge(player.getUUID(), 1, Integer::sum);
+            if (first == null) first = player.getUUID();
+        }
+
+        @Override
+        public boolean forOne(Chests.Spot spot) {
+            return greed;
+        }
+
+        @Override
+        public @Nullable UUID first(Chests.Spot spot) {
+            return first;
         }
 
         @Override
@@ -146,6 +160,51 @@ public final class ChestGameTests {
         check(helper, one.left(ben) == 0, "something is left after the end");
         check(helper, one.level.getEntitiesOfClass(ItemEntity.class, new AABB(one.spot.pos()).inflate(8)).isEmpty(), "loot in the world");
         List.of(ann, ben, stranger).forEach(TestKit::leave);
+        helper.succeed();
+    }
+
+    /**
+     * Greed (docs/MODIFIERS.md §3): two reach for one chest. The first pays and has it, the second pays nothing, gets nothing and can't
+     * have a note on it, however often they try and whatever was shown to them before; and a save changes none of that.
+     */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void greedGivesItToOne(GameTestHelper helper) {
+        ServerPlayer ann = fakePlayer(helper.getLevel()), ben = fakePlayer(helper.getLevel());
+        Pretend one = new Pretend(helper, ann, ben);
+        one.greed = true;
+        for (ServerPlayer p : List.of(ann, ben)) Tokens.add(p, ChestKind.SMALL.price + 15);
+        // The director showed Ben what he would get. Ann is faster.
+        check(helper, one.chests.note("one", ben, Component.literal("For you."), null, true) && one.rolls == 1, "no note before anybody opened it");
+        check(helper, !one.chests.gone(one.spot, ann.getUUID()) && !one.chests.gone(one.spot, ben.getUUID()), "gone before anybody opened it");
+        one.chests.use(ann, one.spot);
+        for (int i = 0; i < 3; i++) one.chests.use(ben, one.spot);
+        check(helper, one.left(ann) == 43 && one.left(ben) == 0 && one.rolls == 2, "in it: " + one.left(ann) + " and " + one.left(ben) + " after " + one.rolls + " rolls");
+        check(helper, Tokens.balance(ann) == 15 && Tokens.balance(ben) == ChestKind.SMALL.price + 15, "the first paid " + Tokens.balance(ann) + ", the second " + Tokens.balance(ben));
+        check(helper, one.chests.gone(one.spot, ben.getUUID()) && !one.chests.gone(one.spot, ann.getUUID()) && !one.had.containsKey(ben.getUUID()), "it is not gone for the second only");
+        check(helper, !one.chests.note("one", ben, Component.literal("Again."), null, true) && one.rolls == 2, "a note on a chest that is gone");
+        one.chests.give(ben, one.spot, List.of(new ItemStack(Items.DIAMOND)));
+        one.chests.take(ben, one.spot, ALL);
+        check(helper, ben.getInventory().isEmpty() && one.left(ben) == 0, "the second got something after all");
+
+        CompoundTag saved = one.chests.save(helper.getLevel().registryAccess());
+        check(helper, !saved.getCompound("one").contains(ben.getUUID().toString()), "what the second was shown is still saved");
+        Chests again = new Chests("test", one);
+        again.add(one.spot);
+        again.load(saved, 1, helper.getLevel().registryAccess());
+        one.chests.end();
+        one.chests = again;
+        one.chests.use(ben, one.spot);
+        check(helper, one.chests.gone(one.spot, ben.getUUID()) && Tokens.balance(ben) == ChestKind.SMALL.price + 15 && one.left(ann) == 43, "after a save: the second pays or the first lost it");
+        one.chests.take(ann, one.spot, ALL);
+        check(helper, one.left(ann) == 0 && ann.getInventory().countItem(Items.ARROW) == 40, "the first can't take what is theirs");
+
+        // Without Greed the same chest is everybody's again.
+        one.greed = false;
+        one.chests.use(ben, one.spot);
+        check(helper, one.left(ben) > 0 && Tokens.balance(ben) == 15, "without Greed the second gets nothing");
+        one.chests.end();
+        leave(ann);
+        leave(ben);
         helper.succeed();
     }
 
