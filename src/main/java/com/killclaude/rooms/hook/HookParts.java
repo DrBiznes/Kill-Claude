@@ -44,6 +44,5 @@ public final class HookParts {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(HANDLE.get(), LivingEntity.createLivingAttributes().build()));
-        HookPlay.init();
     }
 }

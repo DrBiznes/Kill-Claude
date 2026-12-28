@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class HostStation extends BasicStation {
     public HostStation() {
-        super("host", "WALKING CLAUDE", District.PLOTS, 23, Blocks.TERRACOTTA);
+        super("host", "WALKING CLAUDE", District.HUB, 21, Blocks.TERRACOTTA);
     }
 
     @Override

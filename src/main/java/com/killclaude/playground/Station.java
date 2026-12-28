@@ -7,36 +7,41 @@ import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * One button board in the playground, with a big title over it, and the ground behind it if it asks for any.
+ * One page of the playground's menu, and the ground that belongs to it if it asks for any.
  * Implement it in a class of its own with a constructor without arguments and mark it {@link PlaygroundStation}.
- * Where the board goes is worked out by {@link BoardLayout}; a station never names coordinates for it.
+ * Where its ground goes is worked out by {@link BoardLayout}; a station never names coordinates for it.
  */
 public interface Station {
     /** Lower case, one word, unique. */
     String id();
 
-    /** The big text over the board. */
+    /** The name of the page, and the big text over its ground. In capitals: the menu writes it small. */
     String title();
 
-    /** Which part of the playground it belongs to. A new feature with ground of its own goes to {@link District#PLOTS}. */
+    /** Which tab of the menu it is under. A new feature with ground of its own goes to {@link District#PLOTS}. */
     default District district() {
         return District.PLOTS;
     }
 
-    /** The colour of the board. */
+    /** Its picture in the menu, and what its gate is made of. */
     Block colour();
 
-    /** Asked again at every rebuild, so a board may fill itself from a registry. */
+    /** Asked again at every rebuild, so a page may fill itself from a registry. */
     List<StationButton> buttons();
 
-    /** Boards of one district stand in this order, then by id. */
+    /** Pages of one district come in this order, then by id. */
     default int order() {
         return 100;
     }
 
-    // ---- Ground of its own, only in District.PLOTS ----
+    /** How many buttons stand side by side, for a page that is read as a table. 0 leaves it to the menu. */
+    default int columns() {
+        return 0;
+    }
 
-    /** Ground behind the board: width, height, depth away from the board. Null for a board alone. */
+    // ---- Ground of its own ----
+
+    /** Its ground: width, height, depth away from the gate. Null for a page alone. */
     default @Nullable Vec3i ground() {
         return null;
     }

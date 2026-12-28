@@ -194,9 +194,9 @@ public final class Watchers {
         WAITING.add(player.getUUID());
     }
 
-    /** Only four can play. A dedicated server has its own limit, and a test world none. */
+    /** Only four can play. A dedicated server has its own limit. */
     private static boolean limited(MinecraftServer server) {
-        return !server.isDedicatedServer() && com.killclaude.world.Home.isHome(server);
+        return !server.isDedicatedServer() && (com.killclaude.world.Home.isHome(server) || com.killclaude.world.Playground.owns(server));
     }
 
     private static int players(MinecraftServer server) {

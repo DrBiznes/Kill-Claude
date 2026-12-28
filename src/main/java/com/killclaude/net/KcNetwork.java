@@ -100,6 +100,7 @@ public final class KcNetwork {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(VERSION);
+        com.killclaude.playground.menu.PlaygroundMenu.payloads(registrar);
         registrar.playToServer(ActionInputPayload.TYPE, ActionInputPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onActionInput.accept(payload, player);
         });

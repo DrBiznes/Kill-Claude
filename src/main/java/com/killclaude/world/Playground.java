@@ -3,6 +3,10 @@ package com.killclaude.world;
 import com.killclaude.KcIds;
 import com.killclaude.ai.model.Paid;
 import com.killclaude.playground.PlaygroundBuilder;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.network.chat.Component;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -50,7 +54,7 @@ public final class Playground {
 
     /**
      * Sends a player to the hub spawn, building the playground first if needed. Coming from another
-     * dimension they arrive in adventure mode and respawn here from then on.
+     * dimension they arrive in creative, or in the mode they last had here, and respawn here from then on.
      *
      * @return false if this world has no playground dimension or the move was vetoed
      */
@@ -65,9 +69,24 @@ public final class Playground {
         player.stopRiding();
         teleportToSpawn(player, playground);
         if (!isPlayground(player.level())) return false;
-        if (arriving) player.setGameMode(GameType.ADVENTURE);
+        if (arriving) player.setGameMode(mode(player));
         player.setRespawnPosition(KcIds.PLAYGROUND, BlockPos.containing(SPAWN), SPAWN_YAW, true, false);
         return true;
+    }
+
+    /** What everybody starts in: you are here to build and try things. A robot fights, and says so before it begins. */
+    public static volatile GameType firstMode = GameType.CREATIVE;
+    static final Map<UUID, GameType> MODES = new HashMap<>();
+
+    static GameType mode(ServerPlayer player) {
+        return MODES.getOrDefault(player.getUUID(), firstMode);
+    }
+
+    /** Before something that needs a body: enemies don't see a creative player, and a double jump would be flying. */
+    public static void fight(ServerPlayer player) {
+        if (!player.isCreative() || !isPlayground(player.level())) return;
+        player.setGameMode(GameType.ADVENTURE);
+        player.displayClientMessage(Component.translatable("killclaude.playground.mode.fight"), true);
     }
 
     static void teleportToSpawn(ServerPlayer player, ServerLevel playground) {

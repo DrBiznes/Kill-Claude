@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class KeepsakesStation extends BasicStation {
     public KeepsakesStation() {
-        super("keepsakes", "HUB BUILDINGS", District.PLOTS, 24, Blocks.WAXED_CUT_COPPER);
+        super("keepsakes", "HUB BUILDINGS", District.HUB, 23, Blocks.WAXED_CUT_COPPER);
     }
 
     @Override
