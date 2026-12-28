@@ -73,6 +73,7 @@ public final class CameraClient {
         bus.addListener((ClientTickEvent.Post event) -> tick(Minecraft.getInstance()));
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             Projector.stop();
+            BossCard.reset();
             Shake.reset();
             Feel.INSTANCE.reset();
             ShipRoll.INSTANCE.reset();
@@ -101,7 +102,7 @@ public final class CameraClient {
             if (Projector.playing() != null) event.setCanRender(TriState.FALSE);
         });
         bus.addListener(EventPriority.HIGH, (RenderGuiLayerEvent.Pre event) -> {
-            if (Projector.playing() != null && !KEPT.contains(event.getName())) event.setCanceled(true);
+            if (Projector.playing() != null && (!KEPT.contains(event.getName()) || event.getName().equals(VanillaGuiLayers.TITLE) && plays(BossFilm.class))) event.setCanceled(true);
         });
         bus.addListener(EventPriority.LOWEST, (MovementInputUpdateEvent event) -> {
             if (!Projector.locked() || event.getEntity() != Minecraft.getInstance().player) return;
@@ -162,6 +163,7 @@ public final class CameraClient {
     private static void tick(Minecraft mc) {
         if (mc.level == null || mc.player == null) return;
         Projector.tick(mc);
+        BossCard.tick(mc);
         if (mc.isPaused()) return;
         ShoulderView.INSTANCE.tick(mc.player);
         Feel.INSTANCE.tick(mc.player);
@@ -213,7 +215,8 @@ public final class CameraClient {
         Vec3 look = Vec3.directionFromRotation(new Vec2(0, player.getYRot())), eye = player.getEyePosition();
         switch (FilmPayload.Kind.values()[payload.kind()]) {
             case BOSS -> {
-                if (CameraOptions.bosses() && !player.isSpectator()) play(new BossFilm(payload.entity(), payload.amount()));
+                if (CameraOptions.bosses() && !player.isSpectator()) play(new BossFilm(payload.entity()));
+                else BossFilm.without(payload.entity());
             }
             case SHAKE -> shake(payload.amount() / 100.0);
             case SHOULDER -> ShoulderView.INSTANCE.set(!ShoulderView.INSTANCE.on());

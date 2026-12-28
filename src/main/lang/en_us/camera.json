@@ -8,7 +8,7 @@
   "killclaude.camera.shake.tip": "How much heavy hits and explosions shake the view.",
   "killclaude.camera.percent": "%s%%",
   "killclaude.camera.bosses": "Boss intros",
-  "killclaude.camera.bosses.tip": "Shows a boss for two seconds when it comes in. It can't hurt you meanwhile.",
+  "killclaude.camera.bosses.tip": "Shows a boss in a few pictures when it comes in, with its name. Jump skips it. Nothing can hurt you meanwhile.",
   "killclaude.camera.side": "Look over",
   "killclaude.camera.side.left": "The left shoulder",
   "killclaude.camera.side.right": "The right shoulder",

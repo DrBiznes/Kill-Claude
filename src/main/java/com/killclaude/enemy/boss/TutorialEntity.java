@@ -937,7 +937,7 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
     }
 
     @Override
-    protected int spawnDuration() {
+    public int getUpTicks() {
         return 60;
     }
 

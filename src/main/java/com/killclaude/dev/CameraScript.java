@@ -11,6 +11,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.viewNow;
 import static com.killclaude.dev.PlaygroundSelfTest.walk;
 
 import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
 import com.killclaude.camera.Films;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
@@ -95,6 +96,56 @@ final class CameraScript {
         });
         then(5, player -> check("the boss is shown", seen[0], viewNow));
         sees("first_person", "and the fight has their eyes");
+        then(10, player -> {
+            closeUp = false;
+            RunManager.leave();
+        });
+    }
+
+    /** Every boss's film from the board BOSS INTROS, or with {@code KC_INTRO} only that boss's. The last one is skipped, and its boss must not wait. */
+    static void intros(Map<String, PlacedButton> buttons) {
+        String only = System.getenv("KC_INTRO");
+        List<String> keys = buttons.keySet().stream().filter(key -> key.startsWith("intros/") && (only == null || key.equals("intros/" + only))).sorted().toList();
+        stand(0.5, -20.5, 0);
+        then(60, player -> closeUp = true);
+        for (String key : keys) {
+            press(buttons, key, 16);
+            then(1, player -> KillClaude.LOGGER.info("[selftest] film {} at {}", key, System.currentTimeMillis()));
+            sees("film", key);
+            then(4, player -> check(key + ": nothing hurts whoever watches", Films.shielded(player), "shielded"));
+            then(150, player -> {});
+            sees("first_person", key + " is over");
+        }
+        if (keys.isEmpty()) return;
+        press(buttons, keys.getLast(), 16);
+        key("J");
+        sees("first_person", "jump skips a boss");
+        then(30, player -> check("a boss nobody watches gets up at once",
+                player.serverLevel().getEntitiesOfClass(BossEntity.class, player.getBoundingBox().inflate(60)).stream().noneMatch(BossEntity::waits), "waits"));
+        then(60, player -> closeUp = false);
+    }
+
+    /** The Stargazer comes in where it really does, at the end of Line of Sight. */
+    static void introArena(Map<String, PlacedButton> buttons) {
+        stand(0.5, -20.5, 0);
+        then(60, player -> closeUp = true);
+        press(buttons, "camera/boss", 20);
+        boolean[] seen = new boolean[2];
+        int[] waited = new int[1];
+        for (int i = 0; i < 160; i++) then(4, player -> {
+            Run run = RunManager.current();
+            if (run == null || player.level().dimension() != KcIds.RUN) return;
+            if (!seen[0] && viewNow.equals("film")) {
+                seen[0] = true;
+                KillClaude.LOGGER.info("[selftest] film arena at {}", System.currentTimeMillis());
+            }
+            // Once the world is there and its name has gone from the screen.
+            if (seen[1] || ++waited[0] < 45) return;
+            seen[1] = true;
+            LiveSite site = run.sites().stream().filter(s -> s.site.id.equals("line_of_sight")).findFirst().orElseThrow();
+            run.teleport(player, site.site.world(new Vec3(0.5, 9, 201.5)), 0);
+        });
+        then(5, player -> check("the boss is shown in its room", seen[0], viewNow));
         then(10, player -> {
             closeUp = false;
             RunManager.leave();

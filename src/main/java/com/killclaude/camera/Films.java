@@ -3,9 +3,22 @@ package com.killclaude.camera;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.net.FilmPayload;
 import com.killclaude.net.FilmPayload.Kind;
+import com.killclaude.net.FilmSeenPayload;
 import com.killclaude.net.KcNetwork;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /** The server's side of the camera: it only says what happens, each client films it (docs/CAMERA.md §4). */
 public final class Films {
@@ -14,11 +27,50 @@ public final class Films {
     /** Farther off than this, a player isn't at the fight. */
     private static final double BOSS_RANGE = 64;
 
-    /** A boss comes in. The film is as long as it takes to get up, and nothing can be hit until then. */
+    /** Who was shown a boss coming in, and which. Nothing hurts them until it is up. */
+    private static final Map<UUID, BossEntity> WATCHING = new ConcurrentHashMap<>();
+
+    public static void init() {
+        KcNetwork.onFilmSeen = (payload, player) -> seen(player, payload);
+        NeoForge.EVENT_BUS.addListener((LivingIncomingDamageEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player && shielded(player)) event.setCanceled(true);
+        });
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> WATCHING.remove(event.getEntity().getUUID()));
+    }
+
+    /**
+     * A boss comes in. It waits out of sight while the film leaves the players, gets up, and stands for its name (docs/CAMERA.md §4a).
+     * Whoever is too far off or only watching gets its name the plain way.
+     */
     public static void bossEnters(BossEntity boss, Collection<ServerPlayer> players) {
+        Intro intro = Intro.of(boss);
+        List<UUID> watchers = new ArrayList<>();
         for (ServerPlayer player : players) {
-            if (!player.isSpectator() && player.position().closerThan(boss.position(), BOSS_RANGE)) KcNetwork.sendToPlayer(player, new FilmPayload(Kind.BOSS, boss.getId(), boss.entranceTicks()));
+            FilmPayload film = new FilmPayload(Kind.BOSS, boss.getId(), intro.ticks());
+            if (!player.isSpectator() && player.position().closerThan(boss.position(), BOSS_RANGE) && player.connection != null && player.connection.hasChannel(film)) {
+                watchers.add(player.getUUID());
+                WATCHING.put(player.getUUID(), boss);
+                KcNetwork.sendToPlayer(player, film);
+            } else if (player.connection != null) {
+                player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 45, 15));
+                player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("killclaude.boss." + boss.getType().builtInRegistryHolder().key().location().getPath() + ".sub")));
+                player.connection.send(new ClientboundSetTitleTextPacket(boss.getType().getDescription()));
+            }
         }
+        boss.film(intro.lead(), intro.hold(), watchers);
+    }
+
+    /** Whether a boss is coming in before this player's eyes. Then nothing may hurt them: they can't move. */
+    public static boolean shielded(ServerPlayer player) {
+        BossEntity boss = WATCHING.get(player.getUUID());
+        if (boss == null) return false;
+        if (!boss.isRemoved() && boss.entering() && boss.level() == player.level()) return true;
+        WATCHING.remove(player.getUUID());
+        return false;
+    }
+
+    private static void seen(ServerPlayer player, FilmSeenPayload payload) {
+        if (player.level().getEntity(payload.entity()) instanceof BossEntity boss) boss.seen(player.getUUID());
     }
 
     /** @param strength 0 to 1. Big hits of bosses shake by themselves, from their sound ({@code camera.client.Shake}) */

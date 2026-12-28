@@ -31,6 +31,7 @@ final class Projector implements PerspectiveBehavior {
     private static boolean skipped;
 
     static void play(Film film) {
+        if (waiting != null) waiting.ended(Minecraft.getInstance());
         waiting = film;
         waited = 0;
         tick(Minecraft.getInstance());
@@ -45,6 +46,9 @@ final class Projector implements PerspectiveBehavior {
     }
 
     static void stop() {
+        Minecraft mc = Minecraft.getInstance();
+        if (playing != null) playing.ended(mc);
+        if (waiting != null) waiting.ended(mc);
         playing = waiting = null;
         from = null;
     }
@@ -59,13 +63,17 @@ final class Projector implements PerspectiveBehavior {
             if (waiting.ready(mc)) {
                 start(mc, waiting);
                 waiting = null;
-            } else if (++waited > WAIT_TICKS) waiting = null;
+            } else if (++waited > WAIT_TICKS) {
+                waiting.ended(mc);
+                waiting = null;
+            }
         }
         // Over, and also if nothing is drawn for a while.
         if (playing != null && time >= playing.length() && !playing.holds(mc)) stop();
     }
 
     private static void start(Minecraft mc, Film film) {
+        if (playing != null) playing.ended(mc);
         PerspectiveState now = PerspectiveAPI.getPreviousCameraState();
         from = now == null ? null : View.of(now);
         playing = film;
@@ -114,13 +122,17 @@ final class Projector implements PerspectiveBehavior {
 
     static void bars(GuiGraphics g) {
         Film film = playing;
-        if (film == null || !film.bars()) return;
+        if (film == null || !film.bars()) {
+            BossCard.draw(g);
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         double in = View.ease(Math.min(time, film.holds(mc) ? time : film.length() - time) / BAR_SECONDS);
         int high = (int) Math.round(g.guiHeight() * BAR * in);
         if (high <= 0) return;
         g.fill(0, 0, g.guiWidth(), high, 0xFF000000);
         g.fill(0, g.guiHeight() - high, g.guiWidth(), g.guiHeight(), 0xFF000000);
+        BossCard.draw(g);
         if (!film.skippable() || in < 1) return;
         Component skip = Component.translatable("killclaude.camera.skip", mc.options.keyJump.getTranslatedKeyMessage());
         g.drawString(mc.font, skip, g.guiWidth() - mc.font.width(skip) - 8, g.guiHeight() - high / 2 - 4, 0xFF8C8880, false);
