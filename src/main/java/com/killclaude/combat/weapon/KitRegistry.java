@@ -3,11 +3,9 @@ package com.killclaude.combat.weapon;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -24,13 +22,6 @@ public final class KitRegistry {
 
     static void init(IEventBus modBus) {
         ITEMS.register(modBus);
-        modBus.addListener(KitRegistry::addToCreativeTab);
-    }
-
-    private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            event.accept(BLADE);
-        }
     }
 
     public static Weapon weaponOf(ItemStack stack) {

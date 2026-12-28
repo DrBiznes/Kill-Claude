@@ -284,6 +284,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `skater.py`, `goalkeeper.py`, `boiler.py` | Cold Storage's branch bosses (its README §4) |
 | `concierge.py` | The Concierge and the suitcase it throws (Cold Storage §4b) |
 | `figurehead.py` | The Figurehead and the deck cannon (The Cache §7a) |
+| `grandfather.py` | The Grandfather (The Clock Tower, The Terraces) |
 | `magpie.py`, `angler.py`, `siphon.py` | The Cache's branch bosses (its README §7) |
 | `branch_kit.py` | Nothing by itself: lifts a model wherever a pose would push it into the floor, and the usual `hurt` and `death` |
 | `thermostat.py`, `collector_arm.py`, `collector.py` | Layer 3's final bosses (BOSSES §41 and §43) |
@@ -329,6 +330,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **The Concierge:** the cases on its trolley leave at 0.1 s of `attack_luggage` and are back at 0.5 s. It rings at 0.05 s of `attack_service`. `attack_express` is a loop of 0.4 s; `telegraph_express` ends leaning into it.
 - **The suitcase** (`suitcase`, 0.9 × 0.65 × 0.4): lies flat, handle and tag to the front. `idle`, `slide` (0.4 s, loop), `stop` (0.4 s, once, holds).
 - **The Figurehead:** the anchor is out of the floor from 0.35 s of `telegraph_swing` to 0.45 s of `attack_swing`; it goes round from her right to her left between 0.05 and 0.2 s. `hang`: her right hand holds the point 5 blocks over her origin and the rest swings under it, so put her 5 under the mast. `box_1`, `box_2` are the flukes, `box_3` the shank, `box_3a` the chain, `box_3b` the belt.
+- **The Grandfather:** the pendulum's weight is at its right side at 0.05 s of `attack_pendulum` and at its left at 0.2 s, 6 blocks from its middle in front and half a block over the floor, where it passes at 0.1 to 0.15 s. In `hop` the feet are 1.3 blocks up at 0.3 s. The cuckoo's hatch is 4.4 blocks up. `box_1` is the plate over the eyes, `box_2` the one under them, `box_3` the frame.
 - **The deck cannon** (`deck_cannon`): `idle`, and `roll` (0.4 s, loop, one turn of the wheels). It rolls muzzle first.
 - **The Angler:** the shutter is open from the end of `telegraph_look` to 1.0 s of `attack_look`, with a kick for each shot at 0.2, 0.55 and 0.9 s.
 

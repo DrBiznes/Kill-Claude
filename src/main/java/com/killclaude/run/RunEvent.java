@@ -79,7 +79,7 @@ public sealed interface RunEvent {
     }
 
     /** Why the whole party is given Tokens. */
-    enum Pay { BRANCH, ROOM, SHRINE, STASH, FISHING, SMILE, CLAUDE, TEST }
+    enum Pay { BRANCH, ROOM, SHRINE, STASH, HAUL, FISHING, SMILE, CLAUDE, TEST }
 
     /** @param each what every player gets */
     record Paid(Pay why, int each) implements RunEvent {}

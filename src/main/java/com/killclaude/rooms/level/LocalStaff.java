@@ -2,6 +2,7 @@ package com.killclaude.rooms.level;
 
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.run.Run;
+import com.killclaude.layout.Layer;
 import com.killclaude.world.locals.LocalEntity;
 import com.killclaude.world.locals.Locals;
 import java.util.HashMap;
@@ -48,7 +49,7 @@ public final class LocalStaff {
         if (!live.level.isPositionEntityTicking(BlockPos.containing(post))) return null;
         LocalEntity somebody = Locals.LOCAL.get().create(live.level);
         if (somebody == null) return null;
-        somebody.settle(local.folk(), live.site.id + "." + local.id(), local.paint(), local.act(), post, local.yaw(), local.to() == null ? null : live.site.world(Vec3.atBottomCenterOf(local.to())), local.keeper());
+        somebody.settle(local.folk(), Layer.of(live.site.id) + "." + local.id(), local.paint(), local.act(), post, local.yaw(), local.to() == null ? null : live.site.world(Vec3.atBottomCenterOf(local.to())), local.keeper());
         somebody.addTag(Site.RUN_TAG);
         live.level.addFreshEntity(somebody);
         here.put(local.id(), somebody);

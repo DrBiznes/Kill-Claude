@@ -1,0 +1,32 @@
+# What changed for players
+
+One section per version, newest first, in words for somebody who plays. It becomes the patch notes. Whoever merges into the shared branch adds the line; a fix from
+a playtest is marked with **(fix)**. How a thing works is in the doc of its subject, and what james said about it in [PLAYTESTS.md](PLAYTESTS.md).
+
+## 0.2.0, being made
+
+**The worlds**
+- The Terraces has a second building for the tower spot: **The Clock Tower**, with a boss of its own, The Grandfather. A run has either it or the Drop Tower.
+
+- In The Sandbox a sand yacht waits behind the castle. It sails faster than before, and at full sail it tears crates with loot out of the dunes.
+- Ropes and chains hang and swing, and slanted chains no longer look broken.
+- Every world shows a bar with its name while it loads.
+
+**Weapons**
+- Three guns that shoot something of their own: the **Rubber Duck Launcher**, the **Pop-Up Blocker** and the **404**.
+
+**Screens**
+- A new main menu: Claude's workshop, where he builds The Terraces while you look on. It changes after the first win. "Multiplayer" is now "Host Multiplayer", and Continue
+  says which layer your run is in and for how long.
+- The pause menu's buttons are the rooms of a floor plan.
+- Item notifications are small tiles in the upper left and stay in their place. 16 more items show one.
+
+**The rest**
+- **(fix)** The view over the shoulder (V) aims right at things that move, and no longer passes through them.
+- The playground has a slide with a loose sled, a page of ropes, Minecraft's inventory on E with tabs for our things, and the menu on Q.
+- The chairlift's leg rest is attached to its seat.
+- The playground plays six songs instead of one.
+
+## 0.1.0, 2026-12-28 (`2586b395`)
+
+The first version with a whole run: The Terraces, The Sandbox, then Cold Storage or The Cache, the drive home and the last fight.

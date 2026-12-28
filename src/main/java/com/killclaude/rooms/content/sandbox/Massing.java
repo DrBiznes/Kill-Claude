@@ -18,7 +18,6 @@ final class Massing {
         castle(s);
         bridge(s);
         spade(s);
-        yacht(s);
     }
 
     /** Four boards round the world, open where the canyon runs out. */
@@ -145,14 +144,5 @@ final class Massing {
         s.fill(Sdf.capsule(neck.subtract(up.scale(5)), top, 1.7), Mix.of(Blocks.STRIPPED_BIRCH_WOOD));
         Vec3 a = top.add(wide.scale(-5)), b = top.add(wide.scale(5)), lift = up.scale(8);
         s.fill(Sdf.tube(1.4, top, a, a.add(lift), b.add(lift), b, top), Mix.of(Blocks.YELLOW_CONCRETE));
-    }
-
-    /** The sand yacht, lying at its first landing, and the three jetties. */
-    private static void yacht(Sculpt s) {
-        int y = Sandbox.BEACH + 5;
-        s.box(-4, y, -89, 4, y, -85, Blocks.ACACIA_PLANKS);
-        s.box(0, y + 1, -87, 0, y + 9, -87, Blocks.STRIPPED_BIRCH_LOG);
-        for (int h = 2; h <= 9; h++) for (int k = 1; k <= 5 - h / 2; k++) s.set(k, y + h, -87, Blocks.WHITE_WOOL);
-        s.box(-9, y, -82, 9, y, -78, Blocks.STRIPPED_BIRCH_WOOD);
     }
 }

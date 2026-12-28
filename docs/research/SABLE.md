@@ -178,6 +178,9 @@ barely nudges them inside a substep.
 8. **What Sable collides with is the block's collision shape,** cut to its own block, as boxes. A shape of a few boxes is round enough to roll, but each step costs a barrel speed, so `physics/toys/Barrels` gives most of it back.
 9. **An entity can live in a body's own grid** (tag `sable:retain_in_sub_level`): then it moves exactly with it on both sides, and a player riding it sees the world tilt with the body.
 10. **A body that was in storage comes back** with its chunk, minutes later, on top of a new one. Whoever builds bodies again must first remove strays by name.
+11. **Sable's rope** (`RopePhysicsObject`, checked 2026-12-28 by the tests in `physics/rope`): every piece is one block long whatever points you give it, only the first can be shorter
+    (points half a block apart made a rope twice as long). It holds a weight of 0.5 as well as one of 30, and pulls one body behind another. It collides, also with the body it is tied to:
+    with a thickness of 0.08 light bodies wound themselves up in it, so ours is 0.001. It must not start inside a floor or a body. It has no call to push it, so a person can't brush it aside: that part is ours, on the client.
 
 ## 6. Not adopted
 

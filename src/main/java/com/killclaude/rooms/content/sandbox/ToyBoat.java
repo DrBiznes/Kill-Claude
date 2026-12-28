@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.sandbox;
 
+import com.killclaude.physics.rope.RopeLook;
 import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
@@ -27,7 +28,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -369,7 +369,7 @@ final class ToyBoat {
         int ex = 34, ez = -34, ey = s.top(ex, ez, 80, 40) + 1;
         Vec3 to = new Vec3(ex + 0.5, ey, ez + 0.5);
         s.box(ex - 1, ey, ez, ex - 1, ey + 4, ez, Blocks.STRIPPED_SPRUCE_WOOD);
-        s.cable(new Vec3(post.getX() + 0.5, ABOVE + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0, Blocks.CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.X));
+        s.rope(new Vec3(post.getX() + 0.5, ABOVE + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0.8, RopeLook.ROPE);
         site.zips.add(new Site.Zip(post, new Vec3(post.getX() + 0.5, ABOVE + 0.6, post.getZ() + 0.5), to));
         site.route(post.getX() + 1, ABOVE, post.getZ(), ex, ey, ez);
     }
@@ -381,6 +381,6 @@ final class ToyBoat {
                 .camera("boat_steerage", 56, BELOW + 3, z - 3, 66, BELOW, z + 2).camera("boat_hold", 71, BELOW + 5, z - 5, 84, BELOW, z + 3)
                 .camera("boat_trunk", 89, BELOW + 5, z - 6, 95, BELOW, z + 6).camera("boat_stair", 99, BELOW + 2, z + 6, 106, BELOW + 4, z - 4)
                 .camera("boat_cabin", 110, ABOVE + 3, z - 2, 102, ABOVE + 1, z - 3).camera("boat_deck", 99, ABOVE + 7, z + 7, 78, ABOVE, z - 2)
-                .camera("boat_wool", 68, ABOVE + 3, z + 3, 56, ABOVE + 1, z).camera("boat_down", 58, ABOVE + 3, z + 4, 34, 66, -34);
+                .camera("boat_wool", 68, ABOVE + 3, z + 3, 56, ABOVE + 1, z).camera("boat_line", 36, 74, -8, 46, 74, -42).camera("boat_down", 58, ABOVE + 3, z + 4, 34, 66, -34);
     }
 }

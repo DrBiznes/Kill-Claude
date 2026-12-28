@@ -94,7 +94,7 @@ public final class Finds {
         lid(site, "lid_dunes", 26, -74, 64);
         site.secrets.addAll(SECRETS);
         // Quiet corners for a lost Subagent (docs/SUBAGENTS.md §4).
-        site.lost("beach_west", -97, 61, 116, -106, 61, 103).lost("beach_east", 104, 61, 111, 119, 61, 104).lost("dunes", -16, 64, -136, 0, 66, -131).lost("canyon", 49, 28, 63, 34, 28, 58).lost("ridge", -114, 67, 60, -127, 67, 63);
+        site.lost("beach_west", -97, 61, 116, -106, 61, 103).lost("beach_east", 104, 61, 111, 119, 61, 104).lost("dunes", -16, 64, -140, 0, 64, -132).lost("canyon", 49, 28, 63, 34, 28, 58).lost("ridge", -114, 67, 60, -127, 67, 63);
     }
 
     /** A room at the end of a short way in, straight into the wall. {@code face} is where the wall starts, {@code in} which way it goes. */

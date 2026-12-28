@@ -169,6 +169,11 @@ public final class CameraClient {
 
     // ---- What others ask and say ----------------------------------------------------------------
 
+    /** How far off what the crosshair of the view over the shoulder sits on is, from the eyes. */
+    public static double aim() {
+        return ShoulderAim.distance();
+    }
+
     /** Whether the view over the shoulder is what you see. */
     public static boolean shoulder() {
         return PerspectiveAPI.isCurrent(ShoulderView.ID);

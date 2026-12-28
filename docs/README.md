@@ -11,6 +11,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Subject | Doc |
 |---|---|
 | What we work on now, what is next, what is undecided | [ROADMAP.md](ROADMAP.md) |
+| What changed for players in each version | [CHANGELOG.md](CHANGELOG.md) |
 | What james said in each playtest, what was done, what is open | [PLAYTESTS.md](PLAYTESTS.md) |
 | What the game is: the player's journey, how a run is built, core systems | [GAME_DESIGN.md](GAME_DESIGN.md) |
 | Our direction: what we take from Zelda, Risk of Rain 2 and the others, and what to match | [GAME_DESIGN.md](GAME_DESIGN.md) §1a, physics as a way to play in §1b |

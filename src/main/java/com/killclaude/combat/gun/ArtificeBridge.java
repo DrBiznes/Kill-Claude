@@ -9,6 +9,9 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.gun.shot.ShotModule;
+import com.killclaude.items.Passive;
+import com.killclaude.items.ProcFeed;
+import io.redspace.irons_artifice.api.AmmoEvent;
 import io.redspace.irons_artifice.api.GunShootEvent;
 import io.redspace.irons_artifice.damage.DamageSources;
 import io.redspace.irons_artifice.api.BulletImpactEvent;
@@ -77,6 +80,7 @@ public final class ArtificeBridge {
         gameBus.addListener(ArtificeBridge::onImpact);
         gameBus.addListener(ArtificeBridge::onShootPre);
         gameBus.addListener(ArtificeBridge::onShootPost);
+        gameBus.addListener(EventPriority.LOWEST, true, ArtificeBridge::onConsume);
         gameBus.addListener(ArtificeBridge::onBulletJoins);
         gameBus.addListener(ArtificeBridge::onContainerOpen);
         gameBus.addListener(ArtificeBridge::onPlayerTick);
@@ -202,6 +206,11 @@ public final class ArtificeBridge {
         ItemStack gun = event.getShotProfile().itemStack();
         // The magazine was depleted before the shot was spawned, so this is the post-shot count.
         if (gun.getItem() instanceof GunItem && GunItem.getMagazine(gun).isEmpty()) fire(TriggerType.ON_EMPTY, player);
+    }
+
+    /** A shot that costs nothing: Iron's Arms rolls that itself, off the player's attribute, and cancels this. */
+    private static void onConsume(AmmoEvent.Consume event) {
+        if (event.isCanceled() && event.getEntity() instanceof ServerPlayer player) ProcFeed.show(player, Passive.RETRY);
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
