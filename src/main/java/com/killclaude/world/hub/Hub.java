@@ -84,8 +84,8 @@ public final class Hub {
             () -> EntityType.Builder.of(PracticeDummy::new, MobCategory.MISC).sized(0.6f, 1.8f).eyeHeight(1.62f).fireImmune().noSave()
                     .clientTrackingRange(8).build("killclaude:practice_dummy"));
 
-    /** Claude at the gate. Everybody else who lives here is a {@code people/Resident}. */
-    private static final String HOST = "host";
+    /** Claude himself, who is a {@code host/HostEntity}. Everybody else who lives here is a {@code people/Resident}. */
+    public static final String HOST = "host";
 
     /** Asking takes three clicks within this long of each other: the offer, "are you sure", and the gate. */
     private static final int PATIENCE = 20 * 30;
@@ -271,7 +271,6 @@ public final class Hub {
             if (entity instanceof PracticeDummy dummy && dummy.isAlive()) dummies.add(dummy);
         }
         extra.forEach(Entity::discard);
-        if (!here.containsKey(HOST)) spawn(level, HOST, site.world(site.labels.get(HOST)), 0, ItemStack.EMPTY);
         StartingSet[] sets = StartingSet.values();
         for (int i = 0; i < sets.length; i++) {
             if (!here.containsKey(sets[i].id())) spawn(level, sets[i].id(), site.world(layout.teachers().get(i).at()), layout.teachers().get(i).yaw(), sets[i].startingItems().get(0));
@@ -287,23 +286,15 @@ public final class Hub {
         }
     }
 
-    /** Claude, somewhere else than at the gate: he is only ever in one place. @return null while that place is not awake */
-    public static @Nullable ClaudeEntity hostAt(ServerLevel level, Vec3 at, float yaw) {
-        if (!level.isPositionEntityTicking(BlockPos.containing(at))) return null;
-        level.getEntities(CLAUDE.get(), c -> c.role().equals(HOST)).forEach(Entity::discard);
-        return spawn(level, HOST, at, yaw, ItemStack.EMPTY);
-    }
-
-    private static @Nullable ClaudeEntity spawn(ServerLevel level, String role, Vec3 at, float yaw, ItemStack holds) {
+    private static void spawn(ServerLevel level, String role, Vec3 at, float yaw, ItemStack holds) {
         ClaudeEntity claude = CLAUDE.get().create(level);
         // Into an unloaded chunk they would be gone again at once.
-        if (claude == null || !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at))) return null;
+        if (claude == null || !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at))) return;
         claude.cast(role, role, at, yaw, 0, false);
         claude.setItemSlot(EquipmentSlot.MAINHAND, holds);
         claude.setCustomName(Component.translatable("killclaude.hub.name." + role));
         claude.setCustomNameVisible(true);
         level.addFreshEntity(claude);
-        return claude;
     }
 
     /** A Claude in another world, who only stands there. Whoever asks for them takes them away again. */
@@ -331,6 +322,7 @@ public final class Hub {
 
     private static void speak(ServerPlayer player, ClaudeEntity claude, Component line) {
         player.sendSystemMessage(Component.translatable("killclaude.hub.says", claude.getDisplayName(), line));
+        if (claude instanceof TalkingClaude talking) talking.speak(line);
     }
 
     private static void say(ServerPlayer player, Component line) {
@@ -453,6 +445,11 @@ public final class Hub {
     }
 
     // ---- The gate -------------------------------------------------------------------------------
+
+    /** Whether a run has been asked for and the party may go. */
+    public static boolean gateIsOpen(MinecraftServer server) {
+        return gateOpen(server);
+    }
 
     private static boolean gateOpen(MinecraftServer server) {
         return server.getTickCount() < gateUntil;

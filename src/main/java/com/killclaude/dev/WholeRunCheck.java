@@ -1,12 +1,16 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.Profiles;
 import com.killclaude.meta.Worlds;
 import com.killclaude.meta.unlock.Deed;
 import com.killclaude.meta.unlock.Unlocked;
 import com.killclaude.run.Run;
+import com.killclaude.run.RunManager;
+import com.killclaude.world.Home;
 import com.killclaude.world.hub.keepsakes.Bestiary;
 import com.killclaude.world.hub.keepsakes.RunLog;
 import java.util.ArrayList;
@@ -25,15 +29,15 @@ record WholeRunCheck(UUID id, Worlds worlds, Bestiary met, RunLog log, Unlocked 
     }
 
     /**
-     * @param won every layer of that run, in order
+     * @param won  every layer of that run, in order, without the stages of the ending
+     * @param last where it was won: the last layer, or the last stage of the ending
      * @return what is wrong
      */
-    List<String> after(MinecraftServer server, List<Run> won) {
+    List<String> after(MinecraftServer server, List<Run> won, Run last) {
         ServerPlayer player = server.getPlayerList().getPlayer(id);
         if (player == null) return List.of("somebody is gone whose hub was to be checked");
         WholeRunCheck now = of(player);
         List<String> wrong = new ArrayList<>();
-        Run last = won.getLast();
         RunLog.Entry page = now.log.entries().isEmpty() ? null : now.log.entries().getFirst();
         KillClaude.LOGGER.info("[runtest] the log's newest page is {}", page);
         if (now.log.total() != log.total() + 1) wrong.add("one run wrote " + (now.log.total() - log.total()) + " pages into the log");
@@ -47,11 +51,19 @@ record WholeRunCheck(UUID id, Worlds worlds, Bestiary met, RunLog log, Unlocked 
         for (Run layer : won) {
             String world = layer.world().id(), boss = layer.finalBoss().entity().getPath();
             int beaten = now.worlds.get(world).beaten() - worlds.get(world).beaten(), times = (int) won.stream().filter(l -> l.world().id().equals(world)).count();
+            int visits = now.worlds.get(world).visits() - worlds.get(world).visits();
+            if (visits < 1 || visits > times) wrong.add(world + " was crossed " + times + " times and counts " + visits + " visits");
             if (beaten != times) wrong.add(world + " was won " + times + " times and counts " + beaten);
             int freed = now.met.beaten(boss) - met.beaten(boss), fought = (int) won.stream().filter(l -> l.finalBoss().entity().getPath().equals(boss)).count();
             if (freed != fought) wrong.add(boss + " was beaten " + fought + " times and counts " + freed);
             if (!Profiles.get(player, Branches.PART).finished().containsAll(layer.dealt().values().stream().filter(layer::isDone).toList())) wrong.add("the monument lacks a branch of " + world);
         }
+        for (Layer stage : Layers.ENDING) if (now.worlds.hasVisited(stage.id())) wrong.add(stage.id() + " counts as a world");
+        List<String> bosses = won.stream().map(layer -> layer.finalBoss().id()).toList();
+        if (!last.beaten().equals(bosses)) wrong.add("the run beat " + bosses + " and remembers " + last.beaten());
+        // The playground is no save of the game, so it can't keep that. The hub's robot wins in a real one.
+        if (Home.isHome(server) && !Home.claudeSaved(server)) wrong.add("Claude is not saved");
+        if (RunManager.left(server) != null) wrong.add("a finished run can be gone on with");
         return wrong;
     }
 }

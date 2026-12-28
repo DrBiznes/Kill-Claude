@@ -51,6 +51,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `beacon` | **The beacon** | The pyramid that makes everybody a little faster. It stands high, so you see its beam from everywhere | | 70, 158, -66 | 9 |
 | `spare_yard` | **The Keepers' corner** | Every Keeper you free moves in here and sets up a corner of its world (STORY §6) | The Keepers | -20, 120, -24 | 8 |
 | `table_1` to `table_7` | **The worktables** | **The miniature worlds** (§4a), to both sides of the last climb to the gate | | see `PLOTS` | 2 |
+| `claude_site` | **Claude's building site** | He builds small things here, one after the other ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). The plan holds only bare ground, also for the finale's town | Claude, now and then | -13, 120, -11 | 4 |
 | `spare_east` | *Nothing yet* | Room for an idea we haven't had | | 116, 125, -44 | 9 |
 | `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
 | `ledge` | **The ledge** | The last tube station, high on the mountain. The paper plane starts here later | | -74, 176, -91 | 7 |
@@ -269,7 +270,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The hub has two dimensions of its own,** `killclaude:homestead_before` and `killclaude:homestead`, because their ground is an endless sea. `Home.claudeSaved` decides which version you get. It is set when a whole run is won, not by a single layer, and whoever stands in the first version then is moved to the other, with a title and a line.
 - Biomes: `windswept_hills` before, `forest` after. The gray of the first is in `client/RunSky`.
 - **The land** is the level `homestead` (`homestead_before`), a `Site` like any other, with its middle at (0, 0). `world/hub/LandWalk` puts it down, about 700 chunks: the version you get while the world's loading screen is up, and the other one in the background, a chunk every few ticks, so that a first win doesn't have to wait for it. Later starts only compare. It also gives the speed, and fetches back whoever got out too far.
-- **The life in it** is `world/hub/Hub`: Claude at the gate, the teachers, the dummies, and starting a run. Everybody else is a `people/Resident`.
+- **The life in it** is `world/hub/Hub`: the teachers, the dummies, and starting a run. Claude himself walks about (`world/hub/host`, [HUB_PEOPLE.md](HUB_PEOPLE.md) §7). Everybody else is a `people/Resident`.
 - **`rooms/content/hub/HubLayout.LAND`** says where that life takes place: the teachers, the dummies, the gate with its middle and size, the way back to the playground, the party's row. Who else lives there goes into the level's `labels`, by role.
 - **The party's row** is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
@@ -280,7 +281,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 **What you can do there:**
 
 - **Pick a class** by clicking a teacher. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
-- **The first time, Claude meets you at the landing** and walks you to the gate: `world/hub/opening` (STORY §2c). `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
+- **The first time, Claude meets you at the landing** and walks you to the gate: `world/hub/opening` (STORY §2c), led by `HubClaude.lead`. `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
 - **Start a run** by clicking Claude three times: the offer, "Are you sure?", and he hands you the first card and opens the gate for two minutes. The run starts when everybody stands in it.
 - **Talk.** Nobody explains the plot (STORY §2b).
 - **Meet your friends** at the arrival (**Decided**, james, 2026-12-27: a physical place in the hub, so the game starts without a cut). The invite itself is in [LOBBY.md](LOBBY.md).
@@ -293,7 +294,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
 - **The whole story:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win on foot, leaves and rejoins a run on the way, and photographs everybody (`client/dev/HubSelfTest`). It walks fixed points, which move with the places.
-- **The opening:** the button *The opening* on the board THE HUB shows the letter and the walk again. `runHubSelfTest -Pland=opening` plays it as a new player, from the letter to the first words in The Terraces. The other robots leave it out (`killclaude.dev.noOpening`).
+- **The opening:** the button *The opening* on the board THE HUB shows the letter and the walk again. `runHubSelfTest -Pland=opening` (`=opening_ahead`: running past him) plays it as a new player, from the letter to the first words in The Terraces. The other robots leave it out (`killclaude.dev.noOpening`).
 - **One version:** `-Pland=before` (or `after`) photographs the places, picks a class, borrows a weapon, loses it by leaving, and starts a run at the gate. `-Pshots=range_` takes only the pictures whose names begin like that.
 - **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.
 

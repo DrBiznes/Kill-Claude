@@ -13,10 +13,15 @@ import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
+import com.killclaude.world.hub.Hub;
+import com.killclaude.world.hub.host.HostEntity;
+import com.killclaude.world.hub.host.HubClaude;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -25,6 +30,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -45,6 +51,8 @@ public final class Opening {
     private static final int BREATH = 50, READING = 170;
     /** Somebody this near hears him. Nobody within {@link #ALONE}: he waits. */
     private static final double HEARS = 9, ALONE = 22;
+    /** This near the gate, somebody who has run ahead is not coming back for him. */
+    private static final double GATE = 34;
     /** Whoever is this far north of a stop has run past it. */
     private static final double PAST = 14;
     /** With nobody near for this long, he goes home. The next time somebody new is at the landing he begins again. */
@@ -115,8 +123,8 @@ public final class Opening {
         FREE.keySet().removeIf(id -> due.stream().noneMatch(p -> p.getUUID().equals(id)));
         due.forEach(p -> FREE.merge(p.getUUID(), 1, Integer::sum));
         if (walk != null) {
-            if (due.isEmpty() || RunManager.busy() || !walk.guide.here() || !walk.tick(due)) {
-                walk.guide.release();
+            if (due.isEmpty() || RunManager.busy() || !walk.tick(due)) {
+                HubClaude.stopLeading(hub);
                 walk = null;
             }
             return;
@@ -125,8 +133,7 @@ public final class Opening {
         // Friends come in one at a time. For one who comes late he doesn't leave the others at the gate; they get the walk in a game of their own.
         if (hub.players().stream().anyMatch(p -> !Lobby.waiting(p) && !due.contains(p))) return;
         if (due.stream().noneMatch(p -> FREE.get(p.getUUID()) >= (SHOWN.contains(p.getUUID()) ? READING : BREATH) && near(p, HubLayout.LAND.world(HubLayout.LAND.row()), ALONE))) return;
-        Guide guide = HostGuide.at(hub, place(Stop.ALL.getFirst()));
-        if (guide != null) walk = new Walk(guide);
+        if (Hub.ready(false)) walk = new Walk(hub);
     }
 
     private static boolean near(ServerPlayer player, Vec3 at, double blocks) {
@@ -140,12 +147,23 @@ public final class Opening {
         return site.world(feet == null || stop.last() ? stop.at() : Vec3.atBottomCenterOf(feet));
     }
 
+    /** What he says at each stop, and when he may go on. How he gets there is {@link HubClaude}'s business. */
     private static final class Walk {
-        final Guide guide;
+        /** Where he stands or has last stood. */
         private int stop, line, quiet, alone;
+        /** On his way to the next one. */
+        private boolean walking;
+        /** They have run ahead of him: he is left to find his own way to the gate, and has only his line there to say. */
+        private boolean overtaken;
 
-        Walk(Guide guide) {
-            this.guide = guide;
+        Walk(ServerLevel hub) {
+            List<Vec3> stops = Stop.ALL.stream().skip(1).map(Opening::place).toList();
+            HubClaude.lead(hub, place(Stop.ALL.getFirst()), stops, i -> {
+                if (overtaken) return;
+                stop = i + 1;
+                line = 0;
+                walking = false;
+            }, () -> walking);
         }
 
         /** @return false once he is done, or alone */
@@ -154,34 +172,43 @@ public final class Opening {
                 quiet--;
                 return true;
             }
-            // Straight on to where the first of them is. At the gate he says his line in any case.
-            double front = due.stream().mapToDouble(ServerPlayer::getZ).min().orElseThrow();
-            while (!Stop.ALL.get(stop).last() && line == 0 && front < place(Stop.ALL.get(stop)).z - PAST) stop++;
-            Stop here = Stop.ALL.get(stop);
-            Vec3 at = place(here), now = guide.at();
-            ServerPlayer listener = due.stream().filter(p -> near(p, now, HEARS)).findFirst().orElse(null);
-            if (now.distanceToSqr(at) > 2.5 * 2.5) {
-                // Never so far ahead that they lose him. Somebody ahead of him is somebody to catch up with.
-                boolean company = due.stream().anyMatch(p -> near(p, now, ALONE) || p.getZ() < now.z);
-                alone = company ? 0 : alone + 1;
-                if (company) guide.walk(at);
-                return alone < GIVES_UP;
+            ServerPlayer front = due.stream().min(Comparator.comparingDouble(ServerPlayer::getZ)).orElseThrow();
+            Vec3 now = due.stream().map(p -> HubClaude.near(p, 200)).filter(Objects::nonNull).map(Entity::position).findFirst().orElse(null);
+            if (!overtaken && now != null && front.getZ() < now.z - ALONE && near(front, place(Stop.ALL.getLast()), GATE)) {
+                overtaken = true;
+                stop = Stop.ALL.size() - 1;
+                line = 0;
+                walking = false;
+                HubClaude.stopLeading(front.serverLevel());
+                return true;
             }
-            if (listener == null) return ++alone < GIVES_UP;
-            alone = 0;
+            // At the gate he is wherever they find him again.
+            boolean company = due.stream().anyMatch(p -> HubClaude.near(p, ALONE) != null);
+            alone = company || overtaken ? 0 : alone + 1;
+            if (alone >= GIVES_UP) return false;
+            if (walking) return true;
+            Stop here = Stop.ALL.get(stop);
+            if (overtaken && (now == null || now.distanceToSqr(place(here)) > 4 * 4)) return true;
+            // Whoever has gone past this one doesn't want to hear about it.
+            if (!here.last() && line == 0 && front.getZ() < place(here).z - PAST) {
+                walking = true;
+                return true;
+            }
+            ServerPlayer listener = due.stream().filter(p -> HubClaude.near(p, HEARS) != null).findFirst().orElse(null);
+            if (listener == null) return true;
+            HostEntity claude = HubClaude.near(listener, HEARS);
             List<String> lines = here.lines();
-            guide.face(listener);
             Component said = Component.translatable(lines.get(line));
             quiet = 45 + said.getString().length();
-            guide.say(said, quiet);
+            claude.lookAt(listener);
+            claude.say(said, quiet);
             for (ServerPlayer player : due) {
-                if (near(player, now, ALONE)) player.sendSystemMessage(Component.translatable("killclaude.claude.says", said));
+                if (HubClaude.near(player, ALONE) != null) player.sendSystemMessage(Component.translatable("killclaude.claude.says", said));
                 if (stop == 0) Profiles.change(player, Seen.PART, Seen::withMet);
             }
             if (++line < lines.size()) return true;
-            line = 0;
             if (!here.last()) {
-                stop++;
+                walking = true;
                 return true;
             }
             // Whoever is still looking at the tulips has had it too: a party has one Claude.

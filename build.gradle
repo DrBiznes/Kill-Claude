@@ -196,8 +196,8 @@ neoForge {
             systemProperty 'killclaude.dev.hubSelfTest', 'true'
             // -Pland=before or after: only the new land (docs/HUB.md §9). =won: a save that has a win already, which you put in build/selftest/hub/saves. -Pland=study: only Claude's study. -Pland=unlocks: only the storage hall.
             systemProperty 'killclaude.dev.hubLand', (project.findProperty('land') ?: '').toString()
-            // -Pland=opening: a new player's letter and first walk with Claude (docs/STORY.md §2c). The others leave it out.
-            systemProperty 'killclaude.dev.noOpening', (project.findProperty('land') != 'opening').toString()
+            // -Pland=opening: a new player's letter and first walk with Claude (docs/STORY.md §2c). =opening_ahead: the same, running past him to the gate. The others leave it out.
+            systemProperty 'killclaude.dev.noOpening', (!(project.findProperty('land') ?: '').toString().startsWith('opening')).toString()
             // -Pshots=range_,class_in: only cameras whose names begin like that.
             systemProperty 'killclaude.dev.hubShots', (project.findProperty('shots') ?: 'landing,class_,range_,gate_,post_,house_,fire_,mono_,beacon_').toString()
         }
@@ -396,7 +396,7 @@ tasks.matching { it.name == 'runMenuSelfTest' }.configureEach {
     doFirst { saves.deleteDir(); players.deleteDir() }
 }
 // So does the opening's: Claude only comes to meet somebody new.
-if (findProperty('land') == 'opening') tasks.matching { it.name == 'runHubSelfTest' }.configureEach {
+if ((findProperty('land') ?: '').toString().startsWith('opening')) tasks.matching { it.name == 'runHubSelfTest' }.configureEach {
     def saves = file('build/selftest/hub/saves'), players = file('build/selftest/home-hubSelfTest/players')
     doFirst { saves.deleteDir(); players.deleteDir() }
 }

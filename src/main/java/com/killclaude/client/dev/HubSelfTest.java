@@ -111,7 +111,7 @@ public final class HubSelfTest {
         else if (land.equals("unlocks")) unlocks();
         else if (land.equals("keepsakes")) keepsakes();
         else if (land.equals("won")) won();
-        else if (land.equals("opening")) opening();
+        else if (land.startsWith("opening")) opening(land.endsWith("_ahead"));
         else land(land.equals("after"));
     }
 
@@ -253,7 +253,7 @@ public final class HubSelfTest {
     }
 
     /** The letter, Claude at the landing, the walk to the gate with him, and what he says in the first world. */
-    private static void opening() {
+    private static void opening(boolean ahead) {
         Minecraft mc = Minecraft.getInstance();
         HubLayout at = HubLayout.LAND;
         List<String> heard = new java.util.ArrayList<>();
@@ -276,6 +276,12 @@ public final class HubSelfTest {
         });
         throughTheLobby();
         step("he says hello", () -> heard.contains("killclaude.opening.landing.1"), 15, () -> shot("opening_landing"));
+        if (ahead) {
+            along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+            step("he is at the gate too", () -> heard.contains("killclaude.opening.gate.2"), 20, () -> shot("opening_ahead"));
+            step("that was it", () -> MyProfile.get(Seen.PART).walked(), 20, () -> KillClaude.LOGGER.info("[hubTest] heard {}", heard));
+            return;
+        }
         step("come on", () -> heard.contains("killclaude.opening.landing.2"), 60, () -> {});
         walk(at.world(new Vec3(0.5, 0, 73)));
         step("the sign", () -> heard.contains("killclaude.opening.sign.1"), 20, () -> shot("opening_sign"));
