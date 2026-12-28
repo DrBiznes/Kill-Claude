@@ -417,7 +417,8 @@ public final class RunSelfTest {
         packFriend();
         Vec3 before = on(() -> me().position());
         // Before the start: a visit counts within the first second.
-        List<WholeRunCheck> kept = on(() -> party().stream().map(WholeRunCheck::of).toList());
+        // The friend drops out on the way, and in the playground that forgets their copy of the profile (docs/dev/PROFILE.md).
+        List<WholeRunCheck> kept = on(() -> (GUEST ? List.of(me()) : party()).stream().map(WholeRunCheck::of).toList());
         StartingSet set = StartingSet.values()[number % StartingSet.values().length];
         Component refused = on(() -> LAYERS > 1 ? RunManager.startRoute(server, party(), route(map), seed, set)
                 : RunManager.start(server, party(), map, seed, set));
@@ -461,7 +462,8 @@ public final class RunSelfTest {
         });
         packFriend();
         Vec3 home = on(() -> me().position());
-        List<WholeRunCheck> kept = on(() -> party().stream().map(WholeRunCheck::of).toList());
+        // The friend drops out on the way, and in the playground that forgets their copy of the profile (docs/dev/PROFILE.md).
+        List<WholeRunCheck> kept = on(() -> (GUEST ? List.of(me()) : party()).stream().map(WholeRunCheck::of).toList());
         List<Run> won = new ArrayList<>();
         Component refused = on(() -> RunManager.start(server, party(), null, seed, StartingSet.BLADE));
         if (refused != null) throw new Failed("start refused: " + refused.getString());
@@ -3177,6 +3179,8 @@ public final class RunSelfTest {
     }
 
     private static void down(ServerPlayer who) {
+        // Nothing hurts whoever is being shown a boss coming in.
+        until("the end of the boss's entrance", 1200, () -> !com.killclaude.camera.Films.shielded(who));
         act(() -> who.hurt(who.damageSources().genericKill(), 10_000));
         check(on(who::isSpectator), who.getGameProfile().getName() + " did not become a ghost");
     }

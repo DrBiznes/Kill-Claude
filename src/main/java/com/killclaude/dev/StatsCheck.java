@@ -141,7 +141,8 @@ final class StatsCheck {
         double dealt = 0, spent = 0;
         for (String tag : stats.players.keySet()) {
             double time = stats.get(tag, "time", "all") * 20;
-            if (Math.abs(time - stats.ticks) > 400) out.add(tag + " was there for " + time + " ticks of " + stats.ticks);
+            // A friend's connection drops on the way, and nobody counts for them meanwhile.
+            if (RunSelfTest.GUEST ? time > stats.ticks + 400 || time < stats.ticks * 0.8 : Math.abs(time - stats.ticks) > 400) out.add(tag + " was there for " + time + " ticks of " + stats.ticks);
             // Every Token somebody has came from somewhere.
             double has = stats.sum(tag, "earned") - stats.sum(tag, "spent");
             RunRecord.Look last = stats.last(tag);

@@ -21,10 +21,14 @@ final class FollowerCheck {
     /** Further off than this he isn't with anybody, and for longer than this many ticks he shouldn't be. */
     private static final double AWAY = 36;
     private static final int TOO_LONG = 20 * 12;
+    /** He comes to whoever has stood for this long, in ticks. */
+    private static final int STANDS = 20;
 
     private static final class Seen {
         int ticks, near, away, longest, most, there, aloft;
         String where = "", last = "";
+        /** For how many ticks each has stood on the ground. */
+        final Map<java.util.UUID, Integer> firm = new HashMap<>();
     }
 
     private static final Map<Run, Seen> SEEN = new HashMap<>();
@@ -50,8 +54,9 @@ final class FollowerCheck {
             int bodies = (int) StreamSupport.stream(up.getFirst().serverLevel().getAllEntities().spliterator(), false).filter(FollowerEntity.class::isInstance).count();
             seen.most = Math.max(seen.most, bodies);
         }
-        // Up a rope or in the air he can't be beside them.
-        boolean aloft = up.stream().noneMatch(p -> p.onGround() && !p.isPassenger());
+        for (ServerPlayer p : up) seen.firm.merge(p.getUUID(), 1, (n, one) -> p.onGround() && !p.isPassenger() ? n + one : 0);
+        // Up a rope or in the air he can't be beside them. He walks with one of them, and a friend whose game can't keep up with a fast server hardly ever stands.
+        boolean aloft = up.size() == 1 ? !up.getFirst().onGround() || up.getFirst().isPassenger() : up.stream().anyMatch(p -> seen.firm.get(p.getUUID()) < STANDS);
         if (body != null) seen.there++;
         if (aloft) seen.aloft++;
         boolean near = body != null && up.stream().anyMatch(p -> p.distanceTo(body) < AWAY) || aloft;
