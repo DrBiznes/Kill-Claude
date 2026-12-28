@@ -17,8 +17,12 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - Ropes and chains hang and swing, and slanted chains no longer look broken.
 - Every world shows a bar with its name while it loads.
 
+**Moving**
+- You can sprint however hungry you are. **(fix)**
+
 **Tokens**
 - Food costs about as much as a small chest, so it is a choice now. **(fix)**
+- Enemies that a boss calls for help pay almost nothing.
 - Every branch pays the same, whether it is full of fights or of puzzles: 200 Tokens on layer 1. The wool pays whatever its rooms and enemies didn't.
 - Later layers pay more and charge more in step. What you carry over from the layer before buys a little less there.
 
