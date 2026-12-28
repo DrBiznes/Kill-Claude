@@ -27,7 +27,6 @@ public final class RunStation extends BasicStation {
                 StationButton.action("class", "Your class", "the next one", RunStation::nextClass),
                 StationButton.command("continue", "Go on", "where you left", "killclaude run continue"),
                 StationButton.command("terraces", "The Terraces", "the new map", "killclaude run start terraces"),
-                StationButton.command("two_layers", "Two layers", "win, and go on", "killclaude run two_layers"),
                 StationButton.command("again", "Again", "same seed", "killclaude run again"),
                 StationButton.command("wool", "Wool show", "take 1, place 3", "killclaude run trial wool terraces"),
                 StationButton.toggle("temperature", "Temperature", RunStation::temperature, RunStation::turn),

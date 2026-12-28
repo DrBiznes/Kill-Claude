@@ -216,7 +216,7 @@ public final class Hub {
         player.setHealth(player.getMaxHealth());
         ArenaSession.rekit(player, Loadouts.get(player).startingItems());
         // So that the first run does not wait for the map to be worked out.
-        Layers.get(Layers.ROUTE.getFirst()).maps().forEach(Levels::get);
+        Layers.ROUTE.getFirst().forEach(world -> Layers.get(world).maps().forEach(Levels::get));
         return true;
     }
 

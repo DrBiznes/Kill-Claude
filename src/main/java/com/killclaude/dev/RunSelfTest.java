@@ -73,6 +73,8 @@ public final class RunSelfTest {
     private static final int LAPS = Integer.getInteger("killclaude.dev.runSelfTest.laps", 0);
     /** How many layers each run crosses. While there is only one, it is the same again. */
     private static final int LAYERS = Integer.getInteger("killclaude.dev.runSelfTest.layers", 1);
+    /** Every run is a real one, from the first layer to the end of the ending. */
+    private static final boolean WHOLE = Boolean.getBoolean("killclaude.dev.runSelfTest.whole");
     /** The first run goes through this wing: it is one of the two it does. */
     private static final String WING = System.getProperty("killclaude.dev.runSelfTest.wing", "");
     /** Instead of whole runs: the boss of this branch, fought with the real tool by the real client. */
@@ -287,6 +289,17 @@ public final class RunSelfTest {
                     }
                     continue;
                 }
+                if (WHOLE) {
+                    try {
+                        whole(SEED + i, i);
+                    } catch (RuntimeException e) {
+                        problem("whole run, seed " + (SEED + i) + ": " + e);
+                        KillClaude.LOGGER.error("[runtest]", e);
+                        act(RunManager::quit);
+                        waitTicks(20);
+                    }
+                    continue;
+                }
                 String map = !MAP.isEmpty() ? MAP : Levels.mainAreas().get(i % Levels.mainAreas().size());
                 try {
                     long seed = SEED + i;
@@ -392,6 +405,85 @@ public final class RunSelfTest {
         after(map, seed, marker, before, Run.Outcome.WON, now, number % 2 == 1 ? LAYERS - 1 : 0);
     }
 
+    /** What a whole run has to add to a profile. */
+    private static List<String> keeps(Run run, List<String> worlds, com.killclaude.meta.Worlds before, com.killclaude.world.hub.keepsakes.RunLog log, com.killclaude.meta.unlock.Unlocked deeds) {
+        List<String> out = new ArrayList<>();
+        var now = com.killclaude.meta.Profiles.get(me(), com.killclaude.meta.Worlds.PART);
+        for (String world : worlds) {
+            int visits = now.get(world).visits() - before.get(world).visits(), beaten = now.get(world).beaten() - before.get(world).beaten();
+            if (visits != 1 || beaten != 1) out.add(world + " has " + visits + " more visits and " + beaten + " more wins");
+        }
+        for (var stage : Layers.ENDING) if (now.hasVisited(stage.id())) out.add(stage.id() + " counts as a world");
+        var written = com.killclaude.meta.Profiles.get(me(), com.killclaude.world.hub.keepsakes.RunLog.PART);
+        if (written.total() != log.total() + 1 || written.entries().getFirst().end() != com.killclaude.world.hub.keepsakes.RunLog.End.WON || written.entries().getFirst().layer() != worlds.size()) {
+            out.add("the lighthouse's log went from " + log.total() + " to " + written.total() + ", " + written.entries());
+        }
+        var did = com.killclaude.meta.Profiles.get(me(), com.killclaude.meta.unlock.Unlocked.PART);
+        for (var deed : List.of(com.killclaude.meta.unlock.Deed.RUNS, com.killclaude.meta.unlock.Deed.WINS)) {
+            if (did.count(deed.id()) != deeds.count(deed.id()) + 1) out.add(deed.id() + " went from " + deeds.count(deed.id()) + " to " + did.count(deed.id()));
+        }
+        if (run.beaten().size() != worlds.size()) out.add("beaten: " + run.beaten());
+        // The playground is no save of the game, so it can't keep that. The hub's robot wins in a real one.
+        if (com.killclaude.world.Home.isHome(server) && !com.killclaude.world.Home.claudeSaved(server)) out.add("Claude is not saved");
+        if (RunManager.left(server) != null) out.add("a finished run can be gone on with");
+        return out;
+    }
+
+    /** A run as the hub starts it: through all its layers and the ending, and then everything it leaves in the profile. */
+    private static void whole(long seed, int number) {
+        ItemStack marker = new ItemStack(Items.DIAMOND, 7);
+        act(() -> {
+            me().getInventory().clearContent();
+            me().getInventory().setItem(5, marker.copy());
+        });
+        packFriend();
+        Vec3 home = on(() -> me().position());
+        var worldsBefore = on(() -> com.killclaude.meta.Profiles.get(me(), com.killclaude.meta.Worlds.PART));
+        var logBefore = on(() -> com.killclaude.meta.Profiles.get(me(), com.killclaude.world.hub.keepsakes.RunLog.PART));
+        var deedsBefore = on(() -> com.killclaude.meta.Profiles.get(me(), com.killclaude.meta.unlock.Unlocked.PART));
+        Component refused = on(() -> RunManager.start(server, party(), null, seed, StartingSet.BLADE));
+        if (refused != null) throw new Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        List<String> worlds = Layers.draw(Layers.ROUTE, seed);
+        log("whole run {}: seed {} through {} and {}", number + 1, seed, worlds, Layers.ENDING.stream().map(com.killclaude.layout.Layer::id).toList());
+        waitTicks(20);
+        Run now = RunManager.current();
+        moves(now);
+        // Every other run is left on each way, and gone on with.
+        boolean leaving = number % 2 == 1;
+        for (int layer = 1; layer <= worlds.size(); layer++) {
+            check(now.layer() == layer && now.world().id().equals(worlds.get(layer - 1)), "layer " + layer + " is " + now.world().id() + ", number " + now.layer());
+            check(now.lastLayer() == (layer == worlds.size()) && now.beaten().size() == layer - 1, "in layer " + layer + " the last one is " + now.lastLayer() + ", beaten " + now.beaten());
+            if (!layer(now, number, false)) {
+                until("the way home", 400, () -> RunManager.current() == null);
+                check(now.outcome() == Run.Outcome.WIPED, "the run ended " + now(now));
+                return;
+            }
+            if (layer < worlds.size() || !Layers.ENDING.isEmpty()) now = cross(now, leaving);
+        }
+        for (int i = 0; i < Layers.ENDING.size(); i++) {
+            Run stage = now;
+            check(stage.world() == Layers.ENDING.get(i) && stage.layer() == worlds.size() && !stage.lastLayer(), "this is " + stage.world().id() + ", layer " + stage.layer());
+            check(!on(stage::saveNow), "a run is saved in the middle of the ending");
+            waitTicks(100);
+            boolean last = i == Layers.ENDING.size() - 1;
+            act(() -> stage.finishStage(40));
+            check(stage.outcome() == (last ? Run.Outcome.WON : Run.Outcome.NEXT), stage.world().id() + " ended " + stage.outcome());
+            if (!last) now = cross(stage, leaving);
+        }
+        Run end = now;
+        until("the way home", 400, () -> RunManager.current() == null);
+        waitTicks(60);
+        check(end.outcome() == Run.Outcome.WON, "the run ended " + now(end));
+        on(() -> keeps(end, worlds, worldsBefore, logBefore, deedsBefore)).forEach(RunSelfTest::problem);
+        home(end, marker, home);
+        log("whole run with seed {} is won after {} s", seed, end.ticks() / 20);
+    }
+
+    private static String now(Run run) {
+        return run.outcome() + " in " + run.world().id();
+    }
+
     private static List<String> lockedItems() {
         return com.killclaude.meta.unlock.Unlocks.all().keySet().stream().filter(item -> !com.killclaude.meta.unlock.ItemPool.allows(item)).toList();
     }
@@ -409,7 +501,7 @@ public final class RunSelfTest {
             until("the way home", 400, () -> !RunManager.busy());
             waitTicks(20);
             RunManager.Left left = on(() -> RunManager.left(server));
-            check(left != null && left.layer() == run.layer() + 1, "leaving after a won layer kept " + left);
+            check(left != null && left.layer() == run.layer() + (run.stage() || run.lastLayer() ? 0 : 1), "leaving after a won layer kept " + left);
             Component refused = on(() -> RunManager.resume(server, party()));
             if (refused != null) throw new Failed("could not go on into the next layer: " + refused.getString());
         }
@@ -425,7 +517,7 @@ public final class RunSelfTest {
         check(next.id().equals(run.id()) && next.runSeed() == run.runSeed(), "the next layer is another run");
         check(next.seed() != run.seed(), "both layers are drawn alike");
         check(on(RunSelfTest::lockedItems).equals(locked), "the next layer gives other items: without " + on(RunSelfTest::lockedItems) + ", not " + locked);
-        check(on(next::difficulty) >= hard * com.killclaude.director.Economy.PER_LAYER - 0.001 || on(next::difficulty) == com.killclaude.director.Economy.MAX_DIFFICULTY,
+        check(on(next::difficulty) >= hard * (next.stage() ? 1 : com.killclaude.director.Economy.PER_LAYER) - 0.001 || on(next::difficulty) == com.killclaude.director.Economy.MAX_DIFFICULTY,
                 "the next layer is no harder: " + hard + " and " + next.difficulty());
         List<Belongings> have = on(() -> party().stream().map(Belongings::withoutWools).toList());
         // What the last fight dropped may have come along, and is picked up by now.
@@ -436,6 +528,7 @@ public final class RunSelfTest {
         }
         check(next.woolsPlaced() == 0 && !next.bigChestOpen() && next.mountains() == 0, "something of the last layer is done already");
         // Leaving a won layer is no end of a run, and nobody comes back from errands.
+        if (run.stage()) return next;
         if (!leaving) LostRobot.after(true);
         ToldCheck.problems(run, true).forEach(RunSelfTest::problem);
         return next;
@@ -535,7 +628,7 @@ public final class RunSelfTest {
         moves(run);
         exam(run, number < 2 && !GUEST && run.layer() == 1);
         // The errands are over once the next layer stands (cross).
-        if (run.layer() == LAYERS) LostRobot.after(true);
+        if (run.lastLayer() && !(WHOLE && !Layers.ENDING.isEmpty())) LostRobot.after(true);
         return true;
     }
 
@@ -3272,6 +3365,12 @@ public final class RunSelfTest {
         for (Move move : Move.values()) check(!on(() -> MoveServer.has(me(), move)), "still has " + move + " after the run");
         ToldCheck.problems(run, FINALE.isEmpty()).forEach(RunSelfTest::problem);
         StatsCheck.problems(run, breaks, 0).forEach(RunSelfTest::problem);
+        home(run, marker, before);
+        log("run on {} seed {} over: {} after {} s", map, seed, run.outcome(), run.ticks() / 20);
+    }
+
+    /** Everything is as it was before the run, outside and in its levels. */
+    private static void home(Run run, ItemStack marker, Vec3 before) {
         act(() -> {
             check(Playground.isPlayground(me().level()), "not back in the playground");
             check(me().position().distanceTo(before) < 1.5, "back in the wrong place: " + me().position());
@@ -3292,7 +3391,6 @@ public final class RunSelfTest {
                 check(again.changed() == 0, site.site.id + ": " + again.changed() + " blocks were not put back, such as " + again.firstChange());
             }
         });
-        log("run on {} seed {} over: {} after {} s", map, seed, run.outcome(), run.ticks() / 20);
     }
 
     /** The live director saw the run as it was. What its brain did shows in the checks after it: nothing may be left behind. */
