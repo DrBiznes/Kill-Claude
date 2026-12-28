@@ -88,6 +88,8 @@ public final class WeaponLoot {
         add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.SPARK_WAND.get()));
         add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY, BuildTag.EFFECT), () -> new ItemStack(SpellModule.EMBER_WAND.get()));
         add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.FROST_WAND.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(SpellModule.HEAVY_LOAD.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.DARK_MODE.get()));
 
         // Benched for playtest two (2026-12-27): Wolf Whistle and Tagging Whip (Kind.SUMMON).
 
@@ -159,6 +161,9 @@ public final class WeaponLoot {
             supply("rate_limiter", grade, 30, ThrownModule.RATE_LIMITER, 1 + grade);
             supply("zip_bomb", grade, 30, ThrownModule.ZIP_BOMB, 1 + grade);
             supply("scroll_of_interrupt", grade, 30, SpellModule.SCROLL_OF_INTERRUPT, grade == 3 ? 2 : 1);
+            supply("scroll_of_undo", grade, 20, SpellModule.SCROLL_OF_UNDO, grade == 3 ? 2 : 1);
+            supply("scroll_of_firewall", grade, 20, SpellModule.SCROLL_OF_FIREWALL, 2);
+            supply("scroll_of_meteor_shower", grade, 15, SpellModule.SCROLL_OF_METEOR_SHOWER, grade == 1 ? 1 : 2);
         }
         LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,
                 EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), Luck.of(player), random), random, WEAPONS).stack().get(), false));

@@ -41,7 +41,7 @@ public final class LooseHitGameTests {
     private record Use(String name, int ticks, Runnable start) {}
 
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "loose_hits", timeoutTicks = 2200)
+    @GameTest(template = "empty", batch = "loose_hits", timeoutTicks = 2800)
     public static void everythingPushesACrate(GameTestHelper helper) {
         Stage s = new Stage(helper, AT);
         SableBridge.removeInside(s.level, new AABB(AT).inflate(30));
@@ -74,6 +74,11 @@ public final class LooseHitGameTests {
         uses.add(action(s, "ice wave", SpellModule.FROST_WAND.get(), true, 40, 60));
         uses.add(action(s, "black hole", SpellModule.BOOK_OF_GARBAGE_COLLECTION.get(), false, 1, 90));
         uses.add(action(s, "beam", SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 60));
+        uses.add(again(s, action(s, "rock", SpellModule.HEAVY_LOAD.get(), false, 4, 40)));
+        uses.add(action(s, "heavy load", SpellModule.HEAVY_LOAD.get(), true, 30, 50));
+        uses.add(again(s, action(s, "night", SpellModule.DARK_MODE.get(), false, 4, 40)));
+        uses.add(action(s, "moon", SpellModule.DARK_MODE.get(), true, 1, 60));
+        uses.add(action(s, "meteor shower", SpellModule.SCROLL_OF_METEOR_SHOWER.get(), false, 1, 80));
         uses.add(action(s, "interrupt", SpellModule.SCROLL_OF_INTERRUPT.get(), false, 1, 30));
         for (String gun : new String[] {"token_stream", "full_stop"}) {
             uses.add(again(s, new Use(gun, 40, () -> {

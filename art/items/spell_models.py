@@ -23,13 +23,14 @@ M = {
     "char": (0, 2, (54, 38, 38), (84, 56, 50), (32, 22, 26), 0), "silver": (1, 2, (176, 194, 212), (230, 240, 250), (118, 136, 160), 0),
     "plum": (2, 2, (58, 20, 46), (88, 34, 68), (36, 10, 30), 0), "ink": (3, 2, (18, 8, 18), (44, 14, 38), (6, 2, 8), 0),
     "ivory": (0, 3, (236, 232, 220), (252, 250, 244), (204, 196, 180), 0), "page": (1, 3, (240, 228, 198), (252, 246, 226), (206, 188, 150), 0),
-    "light": (2, 3, (125, 255, 234), (255, 255, 255), (24, 190, 176), 1), "grip": (3, 3, (74, 50, 82), (104, 74, 114), (48, 32, 56), 0),
+    "light": (2, 3, (125, 255, 234), (255, 255, 255), (24, 190, 176), 1), "rock": (0, 4, (122, 114, 100), (164, 154, 136), (84, 78, 70), 0), "clay": (1, 4, (190, 104, 78), (226, 140, 108), (140, 70, 52), 0),
+    "night": (2, 4, (20, 23, 32), (44, 50, 64), (9, 11, 16), 0), "moon": (3, 4, (214, 222, 234), (255, 255, 255), (150, 162, 182), 1), "grip": (3, 3, (74, 50, 82), (104, 74, 114), (48, 32, 56), 0),
 }
 
 
 def texture():
     rng = random.Random(3)
-    img = Image.new("RGBA", (64, 64))
+    img = Image.new("RGBA", (64, 128))
     for name, (tx, ty, base, light, dark, _) in M.items():
         for y in range(TILE):
             for x in range(TILE):
@@ -48,7 +49,7 @@ def box(cx, cy, cz, w, h, d, mat, turn=None):
     tx, ty, glow = M[mat][0] * 4, M[mat][1] * 4, M[mat][5]
     e = {"from": [round(cx - w / 2, 3), round(cy - h / 2, 3), round(cz - d / 2, 3)], "to": [round(cx + w / 2, 3), round(cy + h / 2, 3), round(cz + d / 2, 3)], "faces": {}}
     for face, (a, b) in {"north": (w, h), "south": (w, h), "east": (d, h), "west": (d, h), "up": (w, d), "down": (w, d)}.items():
-        e["faces"][face] = {"uv": [tx, ty, round(tx + min(4, max(0.25, a / 4)), 3), round(ty + min(4, max(0.25, b / 4)), 3)], "texture": "#all"}
+        e["faces"][face] = {"uv": [tx, ty / 2, round(tx + min(4, max(0.25, a / 4)), 3), round((ty + min(4, max(0.25, b / 4))) / 2, 3)], "texture": "#all"}
     if turn:
         e["rotation"] = {"axis": turn[0], "angle": turn[1], "origin": [cx, cy, cz]}
     if glow:
@@ -114,6 +115,21 @@ def wands():
         e.append(box(8 + dx * 2.2, 13 + tall / 2, 8 + dz * 2.2, 1.3, tall, 1.3, "frost", (axis, -22.5 * s if axis == "z" else 22.5 * s)))
     save("frost_wand", e, WAND)
 
+    # Heavy Load: a stick too thin for the boulder tied to its top with cord.
+    e = shaft("wood", "brass", 12)
+    e += [box(8, 17, 8, 6.4, 6.4, 6.4, "rock"), box(8, 17, 8, 6.2, 6.2, 6.2, "rock", ("y", 45)), box(8, 17.4, 8, 5, 8, 5, "rock", ("y", 22.5)), box(6.2, 20.6, 9.4, 2.6, 2.4, 2.6, "rock", ("z", 22.5))]
+    e += [box(8, 15.4, 8, 7.2, 0.8, 7.2, "clay"), box(8, 18.2, 8, 7.2, 0.8, 7.2, "clay"), box(8, 16.8, 8, 1, 8.6, 7.4, "clay"), box(8, 12.6, 8, 2.4, 1.4, 2.4, "clay")]
+    e += [box(5, 16.8, 4.9, 1.6, 0.5, 0.5, "light"), box(10.6, 16.9, 4.9, 0.5, 1.6, 0.5, "light")]
+    save("heavy_load", e, WAND)
+
+    # Dark Mode: a black rod that holds a dark ball in a thin silver crescent.
+    e = shaft("night", "silver", 12)
+    e += [box(8, 18.4, 8, 4, 4, 4, "night"), box(8, 18.4, 8, 4, 4, 3.9, "night", ("z", 45)), box(8, 18.4, 8, 3.9, 4, 4, "night", ("y", 45))]
+    e += [box(8, 13.6, 8, 5, 1, 1.2, "moon"), box(4.8, 15, 8, 1, 3.4, 1.2, "moon", ("z", 22.5)), box(3.8, 18.2, 8, 0.9, 4, 1.1, "moon"), box(4.7, 21.4, 8, 0.8, 3.2, 1, "moon", ("z", -22.5)), box(6.2, 23.4, 8, 0.6, 2, 0.8, "moon", ("z", -45)),
+          box(11.2, 14.8, 8, 0.8, 2.6, 1, "moon", ("z", -22.5)), box(12, 16.9, 8, 0.6, 1.8, 0.8, "moon")]
+    e += [box(8, y, 8, 1.8, 0.4, 1.8, "moon") for y in (6, 9)]
+    save("dark_mode", e, WAND)
+
 
 def book(name, cover, trim, emblem):
     e = [box(8, 8, 9.9, 11, 14, 0.8, cover), box(8, 8, 6.1, 11, 14, 0.8, cover), box(2.7, 8, 8, 0.9, 14, 4.6, cover), box(8.1, 8, 8, 10, 12.8, 3.1, "page")]
@@ -139,26 +155,30 @@ def books():
 SCROLL = ["................", "...kkkkkkkkk....", "..kWwwwwwwwWk...", "..kkWWWWWWWkk...", "...kwwwwwwwk....", "...kw.....wk....",
           "...kw.....wk....", "...kw.....wk....", "...kw.....wk....", "...kw.....wk....", "...kwwwwwwwk....", "..kkWWWWWWWkkk..",
           "..kWwwwwwwwWkck.", "...kkkkkkkkkkCk.", "............ckc.", "................"]
-GLYPH = ("c...c", ".c.c.", "..C..", ".c.c.", "c...c")  # 5 x 5, set into the sheet
-INK = ((214, 46, 74), (255, 150, 160))
+# 5 x 5, set into the sheet, and the two colours it is written in.
+GLYPHS = {"interrupt": (("c...c", ".c.c.", "..C..", ".c.c.", "c...c"), (214, 46, 74), (255, 150, 160)),
+          "undo": (("..c..", ".cc..", "cCCc.", ".cc.c", "..ccc"), (16, 140, 134), (31, 212, 192)),
+          "firewall": (("ccccc", "C.C.C", "ccccc", ".C.C.", "ccccc"), (31, 170, 160), (120, 235, 220)),
+          "meteor_shower": (("...c.", "..c.c", "CC.c.", "CCc..", ".C..."), (222, 120, 28), (196, 58, 30))}
 
 
-def scroll():
-    colours = {"k": (72, 50, 36), "w": (244, 232, 200), "W": (208, 186, 142), "c": INK[0], "C": INK[1]}
+def scroll(name, glyph, ink, bright):
+    colours = {"k": (72, 50, 36), "w": (244, 232, 200), "W": (208, 186, 142), "c": ink, "C": bright}
     img = Image.new("RGBA", (16, 16))
     for y, row in enumerate(SCROLL):
         for x, ch in enumerate(row):
             if 5 <= y <= 9 and 5 <= x <= 9:
-                ch = GLYPH[y - 5][x - 5]
+                ch = glyph[y - 5][x - 5]
                 ch = "w" if ch == "." else ch
             if ch != ".":
                 img.putpixel((x, y), colours[ch] + (255,))
-    img.save(ASSETS / "textures/item/scroll_of_interrupt.png")
-    (ASSETS / "models/item/scroll_of_interrupt.json").write_text(json.dumps(
-        {"parent": "minecraft:item/generated", "textures": {"layer0": "killclaude:item/scroll_of_interrupt"}}, indent=2) + "\n")
+    img.save(ASSETS / f"textures/item/scroll_of_{name}.png")
+    (ASSETS / f"models/item/scroll_of_{name}.json").write_text(json.dumps(
+        {"parent": "minecraft:item/generated", "textures": {"layer0": f"killclaude:item/scroll_of_{name}"}}, indent=2) + "\n")
 
 
 texture()
 wands()
 books()
-scroll()
+for name, (glyph, ink, bright) in GLYPHS.items():
+    scroll(name, glyph, ink, bright)

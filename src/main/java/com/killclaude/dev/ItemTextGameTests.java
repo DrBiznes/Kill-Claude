@@ -223,6 +223,14 @@ public final class ItemTextGameTests {
         item(w, "ember_wand.big", SpellTuning.METEOR_DAMAGE, SpellTuning.METEOR_RECHARGE / 20.0);
         item(w, "frost_wand.desc", SpellTuning.FROST_SHARDS, SpellTuning.FROST_DAMAGE);
         item(w, "frost_wand.big", SpellTuning.WAVE_DAMAGE, SpellTuning.WAVE_RECHARGE / 20.0);
+        item(w, "heavy_load.desc", SpellTuning.ROCK_DAMAGE);
+        item(w, "heavy_load.big", SpellTuning.LOAD_DAMAGE, SpellTuning.LOAD_RECHARGE / 20.0);
+        item(w, "dark_mode.desc", SpellTuning.NIGHT_SPLINTERS, SpellTuning.NIGHT_DAMAGE);
+        item(w, "dark_mode.big", SpellTuning.MOON_BURST_DAMAGE, SpellTuning.MOON_RECHARGE / 20.0);
+        item(w, "scroll_of_undo.desc", SpellTuning.UNDO_TICKS / 20.0);
+        item(w, "scroll_of_firewall.desc", SpellTuning.WALL_TICKS / 20.0);
+        item(w, "scroll_of_firewall.more", SpellTuning.WALL_WIDTH, SpellTuning.WALL_DAMAGE * 20 / SpellTuning.FIREWALL_DAMAGE_EVERY);
+        item(w, "scroll_of_meteor_shower.desc", SpellTuning.SHOWER_ROCKS, SpellTuning.SHOWER_DAMAGE);
         item(w, "echo_wand.desc", SpellTuning.ECHO_DAMAGE, SpellTuning.ECHO_DELAY / 20.0);
         item(w, "static_wand.desc", SpellTuning.STATIC_TARGETS, SpellTuning.STATIC_DAMAGE * 20 / SpellTuning.STATIC_INTERVAL);
         item(w, "static_wand.more", (1 - SpellTuning.STATIC_MOVE) * 100, SpellTuning.STATIC_RANGE);

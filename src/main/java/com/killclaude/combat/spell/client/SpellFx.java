@@ -2,29 +2,41 @@ package com.killclaude.combat.spell.client;
 
 import com.killclaude.client.fx.ImpactFx;
 import com.killclaude.combat.spell.SpellBoltEntity;
-import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellItems.SpellbookItem;
+import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.client.FxCanvas.Cell;
 import com.killclaude.combat.spell.client.FxCanvas.Layer;
 import com.killclaude.combat.spell.client.FxCanvas.Palette;
 import com.killclaude.net.KcNetwork;
-import com.killclaude.net.SpellFxPayload;
 import com.killclaude.net.SpellFxPayload.School;
+import com.killclaude.net.SpellFxPayload;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Quaternionf;
 
 /**
  * Every spell effect that isn't a flying bolt ({@link BoltFx}): one short-lived object per
@@ -53,6 +65,7 @@ public final class SpellFx {
 
     private static void clear() {
         LIVE.clear();
+        Chunk.LIFTED.clear();
         FxSparks.clear();
     }
 
@@ -76,6 +89,12 @@ public final class SpellFx {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || level == null) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         // After the clouds: they don't write depth, so anything drawn before them ends up behind.
+        Vec3 eye = event.getCamera().getPosition();
+        PoseStack pose = new PoseStack();
+        pose.translate(-eye.x, -eye.y, -eye.z);
+        MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        for (Effect e : LIVE) e.blocks(pose, buffers, partial);
+        buffers.endBatch();
         CANVAS.begin(event.getCamera());
         for (Effect e : LIVE) e.draw(CANVAS, partial);
         for (Entity e : level.entitiesForRendering()) if (e instanceof SpellBoltEntity bolt) BoltFx.draw(CANVAS, bolt, partial);
@@ -99,6 +118,8 @@ public final class SpellFx {
             case BEAM -> new Beam(p);
             case RING -> new Ring(p);
             case STREAK -> new Streak(p);
+            case LIFT, HURL -> new Chunk(p);
+            case WALL -> new Wall(p);
         });
     }
 
@@ -136,8 +157,12 @@ public final class SpellFx {
         int age;
 
         Effect(SpellFxPayload p, int life) {
+            this(p, life, Palette.of(p.school()));
+        }
+
+        Effect(SpellFxPayload p, int life, Palette c) {
             this.p = p;
-            this.c = Palette.of(p.school());
+            this.c = c;
             this.life = life;
         }
 
@@ -148,6 +173,9 @@ public final class SpellFx {
         void tick() {}
 
         abstract void draw(FxCanvas g, float partial);
+
+        /** What isn't light but blocks of the world. The pose stands at the camera and counts in world coordinates. */
+        void blocks(PoseStack pose, MultiBufferSource buffers, float partial) {}
     }
 
     // --- casting --------------------------------------------------------------------------------
@@ -313,7 +341,8 @@ public final class SpellFx {
     /** Fireball, meteor impact, and the black hole letting go. */
     private static final class Blast extends Effect {
         Blast(SpellFxPayload p) {
-            super(p, p.size() > 3.5f ? 20 : 12);
+            // The dark moon bursts dark.
+            super(p, p.size() > 3.5f ? 20 : 12, p.school() == School.NIGHT ? new Palette(0x8E9AAE, 0x3C4658, 0x0B0E15, Cell.RUNE_VOID) : Palette.of(p.school()));
             double r = p.size();
             boolean fire = p.school() == School.FIRE;
             boolean big = r > 3.5;
@@ -331,6 +360,12 @@ public final class SpellFx {
                 for (int k = 0; k < 3; k++) {
                     FxSparks.add(Layer.ALPHA, Cell.flame(i + k), p.a().add(FxSparks.any().scale(r * 0.15)), v.add(FxSparks.any().scale(r * 0.05)), r * 0.09, 8 + (i + k * 3) % 9,
                             c.core(), c.edge()).burning(c.body()).grow(1.4).alpha(0.85f);
+                }
+            }
+            if (big && p.school() == School.EARTH) {
+                for (int i = 0; i < 26; i++) {
+                    Vec3 out = FxSparks.any();
+                    FxSparks.add(Layer.ALPHA, Cell.ROCK, p.a(), new Vec3(out.x * 0.5, 0.3 + Math.abs(out.y) * 0.5, out.z * 0.5), FxSparks.range(0.12, 0.32), 32, 0xC9BFAE, 0x6E655A).gravity(0.055).drag(0.97);
                 }
             }
             if (big && fire) {
@@ -361,7 +396,7 @@ public final class SpellFx {
             g.floor(Layer.ALPHA, Cell.WAVE, p.a().subtract(0, 0.4, 0), r * 1.25 * out, 0, c.edge(), gone * 1.5f);
             g.floor(Layer.ADD, Cell.WAVE, p.a().subtract(0, 0.38, 0), r * 1.2 * out, 0, c.core(), gone * 1.6f);
             g.sprite(Layer.ADD, Cell.WAVE, p.a(), r * out, 0, c.body(), gone);
-            if (r > 3.5 && p.school() == School.FIRE) g.floor(Layer.ALPHA, Cell.CRACKS, p.a().subtract(0, 0.52, 0), r * 0.8, seed, 0x2A0F0A, 1 - t);
+            if (r > 3.5 && (p.school() == School.FIRE || p.school() == School.EARTH)) g.floor(Layer.ALPHA, Cell.CRACKS, p.a().subtract(0, 0.52, 0), r * 0.8, seed, 0x2A0F0A, 1 - t);
         }
     }
 
@@ -403,6 +438,123 @@ public final class SpellFx {
             g.strip(Layer.ALPHA, Cell.BEAM, at, at.add(back.scale(6)), r * 1.15, r * 0.3, c.edge(), 0.8f, c.edge(), 0);
             g.strip(Layer.ADD, Cell.BEAM, at, at.add(back.scale(5)), r * 0.85, r * 0.15, c.body(), 0.9f, c.edge(), 0);
             g.sprite(Layer.ADD, Cell.GLOW, at, r * 2.4, 0, c.body(), 0.75f);
+        }
+    }
+
+    // --- earth ----------------------------------------------------------------------------------
+
+    /** What the ground is made of there, three by three and two deep: first it rises, then it is thrown. */
+    private static final class Chunk extends Effect {
+        private record Piece(Vec3 off, BlockState state) {}
+
+        private static final Map<Integer, List<Piece>> LIFTED = new HashMap<>();
+        private final boolean up;
+        private final List<Piece> pieces;
+
+        Chunk(SpellFxPayload p) {
+            super(p, p.ticks() - 1);
+            up = p.shape() == SpellFxPayload.Shape.LIFT;
+            if (up) {
+                pieces = new ArrayList<>();
+                BlockPos floor = BlockPos.containing(p.a().subtract(0, 0.3, 0));
+                for (BlockPos at : BlockPos.betweenClosed(floor.offset(-1, -1, -1), floor.offset(1, 0, 1))) {
+                    BlockState state = level.getBlockState(at);
+                    BlockPos off = at.subtract(floor);
+                    // Rounder than a box, and smaller below.
+                    boolean corner = off.getX() != 0 && off.getZ() != 0, below = off.getY() < 0 && (off.getX() != 0 || off.getZ() != 0);
+                    if (!corner && !below && state.getRenderShape() == RenderShape.MODEL) pieces.add(new Piece(new Vec3(off.getX(), off.getY(), off.getZ()), state));
+                }
+                if (pieces.isEmpty()) pieces.add(new Piece(Vec3.ZERO, Blocks.STONE.defaultBlockState()));
+                LIFTED.put(p.caster(), pieces);
+                shake(p.a(), 1.5f, 16, 6);
+            } else {
+                List<Piece> mine = LIFTED.remove(p.caster());
+                pieces = mine == null ? List.of(new Piece(Vec3.ZERO, Blocks.STONE.defaultBlockState())) : mine;
+            }
+        }
+
+        private Vec3 at(float time) {
+            float t = Mth.clamp(time / p.ticks(), 0, 1);
+            if (up) return p.a().lerp(p.b(), easeOut(t));
+            return p.a().lerp(p.b(), t).add(0, Math.sin(t * Math.PI) * p.a().distanceTo(p.b()) * 0.1, 0);
+        }
+
+        @Override
+        void tick() {
+            Vec3 at = at(age);
+            for (int i = 0; i < 3; i++) {
+                FxSparks.add(Layer.ALPHA, Cell.ROCK, at.add(FxSparks.any().scale(1.1)), new Vec3(0, -0.05, 0), FxSparks.range(0.05, 0.12), 16, 0xC9BFAE, 0x6E655A).gravity(0.04);
+                FxSparks.add(Layer.ALPHA, Cell.SMOKE, at.add(FxSparks.any()), FxSparks.any().scale(0.05), 0.4, 14 + i, 0xCFC4AE, 0x82786A).grow(2).alpha(0.35f);
+            }
+        }
+
+        @Override
+        void draw(FxCanvas g, float partial) {
+            float time = age + partial;
+            if (up) g.light(p.a().add(0, 0.2, 0), 1.6 * (1 - time / p.ticks()), c, 0.6f);
+        }
+
+        @Override
+        void blocks(PoseStack pose, MultiBufferSource buffers, float partial) {
+            float time = age + partial, t = Mth.clamp(time / p.ticks(), 0, 1);
+            Vec3 at = at(time);
+            int light = LevelRenderer.getLightColor(level, BlockPos.containing(at));
+            Vec3 way = p.b().subtract(p.a()).multiply(1, 0, 1);
+            pose.pushPose();
+            pose.translate(at.x, at.y, at.z);
+            // It wobbles as it comes up and tumbles once it flies.
+            if (up) pose.mulPose(Axis.YP.rotationDegrees(t * 25));
+            else if (way.lengthSqr() > 1e-4) pose.mulPose(new Quaternionf().rotateAxis(t * 5, (float) way.z, 0, (float) -way.x).rotateY(25 * Mth.DEG_TO_RAD));
+            for (Piece piece : pieces) {
+                pose.pushPose();
+                // The first tick it still lies in the ground.
+                pose.translate(piece.off.x * 0.97 - 0.5, piece.off.y * 0.97 - (up ? 1 - 0.5 * t : 0.5), piece.off.z * 0.97 - 0.5);
+                Minecraft.getInstance().getBlockRenderer().renderSingleBlock(piece.state, pose, buffers, light, OverlayTexture.NO_OVERLAY);
+                pose.popPose();
+            }
+            pose.popPose();
+        }
+    }
+
+    // --- the firewall ---------------------------------------------------------------------------
+
+    /** Bright posts, rows that climb, and see-through in between, so that one still sees whom to shoot. */
+    private static final class Wall extends Effect {
+        Wall(SpellFxPayload p) {
+            super(p, p.ticks());
+        }
+
+        @Override
+        void tick() {
+            Vec3 along = p.b().subtract(p.a());
+            for (int i = 0; i < 3; i++) {
+                Vec3 at = p.a().add(along.scale(FxSparks.range(0, 1)));
+                FxSparks.add(Layer.ADD, Cell.flame(i + age), at.add(0, 0.2, 0), new Vec3(0, FxSparks.range(0.05, 0.14), 0), 0.24, 16, c.core(), c.body());
+            }
+        }
+
+        @Override
+        void draw(FxCanvas g, float partial) {
+            float time = age + partial, left = life + 1 - time;
+            // Up at once, and it flickers before it goes.
+            float a = Math.min(1, time / 4) * (left < 24 && (int) (left / 3) % 2 == 0 ? 0.4f : 1);
+            Vec3 along = p.b().subtract(p.a());
+            Vec3 up = new Vec3(0, p.size() * easeOut(time / 6), 0);
+            int posts = Math.max(1, (int) Math.round(along.length()));
+            g.quad(Layer.ALPHA, Cell.WHITE, p.a(), p.b(), p.b().add(up), p.a().add(up), c.edge(), 0.45f * a, c.edge(), 0.12f * a);
+            for (int i = 0; i <= posts; i++) {
+                Vec3 at = p.a().add(along.scale(i / (double) posts));
+                boolean end = i == 0 || i == posts;
+                g.strip(Layer.ADD, Cell.WHITE, at, at.add(up), end ? 0.09 : 0.03, end ? 0.09 : 0.03, c.body(), a * (end ? 1 : 0.7f), c.body(), a * (end ? 1 : 0.35f));
+            }
+            for (int i = 0; i < 4; i++) {
+                float k = (i + time / 24f) % 4 / 4;
+                Vec3 at = up.scale(k);
+                g.strip(Layer.ADD, Cell.WHITE, p.a().add(at), p.b().add(at), 0.035, 0.035, c.body(), a * (1 - k) * 0.9f, c.body(), a * (1 - k) * 0.9f);
+            }
+            g.strip(Layer.ADD, Cell.BEAM, p.a().add(0, 0.08, 0), p.b().add(0, 0.08, 0), 0.35, 0.35, c.body(), a, c.body(), a);
+            Vec3 mid = p.a().add(along.scale(0.5)).add(up.scale(0.55)), x = along.normalize();
+            g.plane(Layer.ADD, c.rune(), mid, x, new Vec3(0, 1, 0), 0.7, time * 0.02, c.body(), a * 0.35f);
         }
     }
 
@@ -491,7 +643,7 @@ public final class SpellFx {
             g.plane(Layer.ALPHA, Cell.SWIRL, p.a(), x, y, r * 3.5, -time * 0.16, c.edge(), 0.95f);
             g.plane(Layer.ADD, Cell.SWIRL, p.a(), x, y, r * 3.2, -time * 0.24, c.body(), 1);
             g.plane(Layer.ADD, Cell.SWIRL, p.a(), x, y, r * 2.5, -time * 0.42, c.core(), 0.9f);
-            ball(g, p.a(), r, 0x050006);
+            g.ball(p.a(), r, 0x050006);
             // The light bent round its edge.
             g.sprite(Layer.ADD, Cell.WAVE, p.a(), r * 1.38, 0, c.core(), 0.95f);
             g.sprite(Layer.ADD, Cell.GLOW, p.a(), r * 3, 0, c.edge(), 0.35f);
@@ -500,22 +652,6 @@ public final class SpellFx {
                 float k = 1 - (time / 22f + i * 0.5f) % 1;
                 g.floor(Layer.ALPHA, Cell.WAVE, p.b().add(0, 0.05 + i * 0.01, 0), p.size() * k * 1.1, 0, c.body(), Math.min(1, (1 - k) * 3) * 0.55f * shut);
             }
-        }
-
-        /** A plain sphere that writes depth, so the far half of the disc goes behind it. */
-        private static void ball(FxCanvas g, Vec3 at, double r, int rgb) {
-            int rows = 8, cols = 14;
-            for (int i = 0; i < rows; i++) {
-                double a0 = Math.PI * i / rows - Math.PI / 2, a1 = Math.PI * (i + 1) / rows - Math.PI / 2;
-                for (int j = 0; j < cols; j++) {
-                    double b0 = Math.PI * 2 * j / cols, b1 = Math.PI * 2 * (j + 1) / cols;
-                    g.quad(Layer.SOLID, Cell.WHITE, on(at, r, a0, b0), on(at, r, a0, b1), on(at, r, a1, b1), on(at, r, a1, b0), rgb, 1, rgb, 1);
-                }
-            }
-        }
-
-        private static Vec3 on(Vec3 at, double r, double a, double b) {
-            return at.add(Math.cos(a) * Math.cos(b) * r, Math.sin(a) * r, Math.cos(a) * Math.sin(b) * r);
         }
     }
 
