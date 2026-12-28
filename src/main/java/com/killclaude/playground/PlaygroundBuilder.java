@@ -64,19 +64,16 @@ public final class PlaygroundBuilder {
 
     /** Takes a player to a part of the playground. */
     public static void arrive(ServerPlayer player, District district) {
-        put(player, arrival(district), district.yaw);
-    }
-
-    public static Vec3 arrival(District district) {
-        if (district.arrive != null) return district.arrive;
-        return layout().streets().stream().filter(s -> s.district() == district && s.first()).findFirst().map(BoardLayout.Street::arrive).orElse(Playground.SPAWN);
+        if (district.arrive != null) put(player, district.arrive, district.yaw);
+        // The first board of a street says what else is on it.
+        else layout().boards().stream().filter(b -> b.station().district() == district).findFirst().ifPresent(b -> toBoard(player, b.station().id()));
     }
 
     /** Takes a player in front of a board. */
     public static void toBoard(ServerPlayer player, String station) {
         layout().boards().stream().filter(b -> b.station().id().equals(station)).findFirst().ifPresent(board -> {
             Vec3 at = Vec3.atBottomCenterOf(board.first().above()).add(Vec3.atLowerCornerOf(board.along().getNormal()).scale((board.width() - 1) / 2.0))
-                    .add(Vec3.atLowerCornerOf(board.facing().getNormal()).scale(4));
+                    .add(Vec3.atLowerCornerOf(board.facing().getNormal()).scale(7));
             put(player, at, board.facing().getOpposite().toYRot());
         });
     }

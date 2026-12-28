@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -37,17 +36,11 @@ public final class BoardLayout {
     /**
      * One road with boards along it. A district with many boards has more than one.
      *
-     * @param z     the wall behind the signs
-     * @param first whether the district begins here
+     * @param z the wall behind the signs
      */
-    public record Street(District district, int z, int x1, boolean first) {
+    public record Street(District district, int z, int x1) {
         BoundingBox road() {
             return new BoundingBox(AVENUE_X0, Y, z - ROAD, x1, Y, z - 1);
-        }
-
-        /** By the first board, looking down the street. */
-        Vec3 arrive() {
-            return new Vec3(STREET_X0 - 2, Playground.STAND_Y, z - ROAD + 0.5);
         }
     }
 
@@ -152,15 +145,13 @@ public final class BoardLayout {
     private int street(District district, List<Station> stations, int z) {
         if (stations.isEmpty()) return z;
         int x = STREET_X0, deepest = 0;
-        boolean begins = true;
         for (Station station : stations) {
             List<StationButton> buttons = station.buttons();
             Vec3i size = station.ground();
             int rows = rows(station, buttons.size()), board = columns(buttons.size(), rows) * 2 + 1;
             int width = Math.max(board, size == null ? 0 : size.getX());
             if (x > STREET_X0 && x + width - 1 > STREET_X1) {
-                streets.add(new Street(district, z, x - PLOT_GAP, begins));
-                begins = false;
+                streets.add(new Street(district, z, x - PLOT_GAP));
                 x = STREET_X0;
                 z += deepest + STREET_GAP;
                 deepest = 0;
@@ -172,7 +163,7 @@ public final class BoardLayout {
             x += width + PLOT_GAP;
             deepest = Math.max(deepest, THICK + 1 + (size == null ? 0 : size.getZ()));
         }
-        streets.add(new Street(district, z, x - PLOT_GAP, begins));
+        streets.add(new Street(district, z, x - PLOT_GAP));
         return z + deepest + STREET_GAP;
     }
 

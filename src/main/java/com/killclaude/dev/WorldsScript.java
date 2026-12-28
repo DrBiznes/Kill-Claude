@@ -29,9 +29,19 @@ final class WorldsScript {
         layer.finals().forEach(boss -> branch(buttons, layer.id() + "/final_" + boss.id(), null));
     }
 
-    /** The way on from a world whose last boss is beaten. It is walked by the robot of the whole run, so here only that it begins. */
+    /** The way on from a world whose last boss is beaten: nobody does anything, and the next one is where they end up. */
     static void on(Map<String, PlacedButton> buttons, Layer layer) {
-        buttons.keySet().stream().filter(key -> key.startsWith(layer.id() + "/on_")).sorted().forEach(key -> branch(buttons, key, null));
+        String start = layer.id() + "/on_";
+        buttons.keySet().stream().filter(key -> key.startsWith(start)).sorted().forEach(key -> {
+            String next = key.substring(start.length());
+            BlockPos board = buttons.get(key).buttonPos();
+            view(30, board.getX() + 0.5, Playground.STAND_Y, board.getZ() - 2.5, 0, -10, false);
+            press(buttons, key, 5);
+            until(key, 6000, p -> RunManager.current() != null && RunManager.current().hub().site.id.equals(next) && RunManager.current().siteOf(p) != null);
+            then(60, p -> check(key, p.isAlive() && p.level().dimension() == KcIds.RUN, "in " + RunManager.current().hub().site.id + " at " + p.position()));
+            then(5, p -> RunManager.quit());
+            until(key + " leaving", 600, p -> Playground.isPlayground(p.level()) && !RunManager.busy());
+        });
     }
 
     /** @param wing where the button should lead, or null for the main area */

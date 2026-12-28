@@ -212,6 +212,11 @@ public final class PlaygroundSelfTest {
             Map.entry("world_sandbox", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("sandbox"))),
             Map.entry("world_cold_storage", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("cold_storage"))),
             Map.entry("world_cache", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("cache"))),
+            // Every button along one street, the way everything() does it.
+            Map.entry("street_worlds", b -> plots(b, com.killclaude.playground.District.WORLDS)),
+            Map.entry("street_hub", b -> plots(b, com.killclaude.playground.District.HUB)),
+            Map.entry("street_ending", b -> plots(b, com.killclaude.playground.District.ENDING)),
+            Map.entry("street_plots", b -> plots(b, com.killclaude.playground.District.PLOTS)),
             // Walking the worlds on foot from their boards: Cold Storage, The Cache and its tide, The Rink.
             Map.entry("next_worlds", NextWorldsScript::visit),
             // The end of the game: a Guardian driven through walls, and the big arm run up.
@@ -340,7 +345,7 @@ public final class PlaygroundSelfTest {
         ItemScripts.items(buttons);
         LabScripts.range(buttons);
         LabScripts.lab(buttons);
-        plots(buttons);
+        for (com.killclaude.playground.District d : com.killclaude.playground.District.values()) if (d.street()) plots(buttons, d);
         RoomScripts.rooms(buttons);
 
                 press(buttons, "player/rebuild", 40);
@@ -367,10 +372,10 @@ public final class PlaygroundSelfTest {
         view(60, 0.0, Playground.STAND_Y + 40, 125.0, 180, 35, true);
     }
 
-    /** Presses every button of the stations with ground of their own, so that a new feature is covered without a line here. */
-    private static void plots(Map<String, PlacedButton> buttons) {
+    /** Presses every button along a street, so that a new feature is covered without a line here. */
+    private static void plots(Map<String, PlacedButton> buttons, com.killclaude.playground.District street) {
         for (Board board : PlaygroundBuilder.layout().boards()) {
-            if (!board.station().district().street()) continue;
+            if (board.station().district() != street) continue;
             // Their buttons lead elsewhere, and each has a part of its own: worlds, next_worlds, last_fight.
             if (board.station() instanceof com.killclaude.playground.stations.WorldStation || board.station() instanceof com.killclaude.playground.stations.DirectoryStation || Set.of("rink", "last_fight").contains(board.station().id())) continue;
             for (PlacedButton b : board.buttons()) {
@@ -379,6 +384,17 @@ public final class PlaygroundSelfTest {
                 BlockPos at = b.buttonPos().relative(board.facing(), 2);
                 view(20, at.getX() + 0.5, Playground.STAND_Y, at.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
                 press(buttons, b.key(), 40);
+                // Some start a run or lead to the hub, and the next button is here.
+                then(1, player -> {
+                    if (!Playground.isPlayground(player.level()) || com.killclaude.run.RunManager.busy()) com.killclaude.run.RunManager.quit();
+                });
+                // Twice, because the hub's land may still be going up and takes them a little later.
+                for (int i = 0; i < 2; i++) {
+                    then(15, player -> {
+                        if (!Playground.isPlayground(player.level())) Playground.enter(player);
+                    });
+                }
+                RunScripts.until(b.key() + " and back", 600, player -> Playground.isPlayground(player.level()) && !com.killclaude.run.RunManager.busy());
             }
         }
     }

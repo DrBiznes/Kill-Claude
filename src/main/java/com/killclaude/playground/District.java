@@ -39,7 +39,7 @@ public enum District {
     PLOTS("New things");
 
     public final String title;
-    /** Where the Go to button puts you, and which way you look. Null for a street: see {@link PlaygroundBuilder#arrive}. */
+    /** Where the Go to button puts you, and which way you look. Null for a street: there it is its first board. */
     final @Nullable Vec3 arrive;
     final float yaw;
     final List<Line> lines;
@@ -53,7 +53,7 @@ public enum District {
 
     /** Boards side by side along a road south of everything else, with room for {@link Plot}s behind them. */
     District(String title) {
-        this(title, null, -60);
+        this(title, null, 0);
     }
 
     /** Whether it is a street, whose place {@link BoardLayout} works out. */
