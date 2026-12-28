@@ -78,6 +78,8 @@ final class HubHostScript {
         });
         then(5, player -> check(REACHED.equals(List.of(0, 1)), "he led to the stops " + REACHED + ", now " + HubClaude.where(player)));
         home();
+        // As long as the gate is open that comes first, and he meets nobody at the landing.
+        PlaygroundSelfTest.STEPS.add(new PlaygroundSelfTest.Step(20, player -> closed(player, 150)));
         for (String how : new String[] {"won", "lost"}) {
             go(buttons, how);
             PlaygroundSelfTest.STEPS.add(new PlaygroundSelfTest.Step(20, player -> again(player, how, 120)));
@@ -109,6 +111,12 @@ final class HubHostScript {
         if (he != null && (wants == null ? he.doing().equals(chore) : key(he).contains(wants))) check(true, chore + " after " + tries + " more tries, " + HubClaude.where(player));
         else if (tries == 0) check(false, chore + " never began: " + (Hub.isHub(player.level()) ? HubClaude.where(player) : "no hub"));
         else PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(20, p -> again(p, chore, tries - 1)));
+    }
+
+    private static void closed(ServerPlayer player, int tries) {
+        if (!Hub.gateIsOpen(player.server)) return;
+        if (tries == 0) check(false, "the gate never closed");
+        else PlaygroundSelfTest.STEPS.addFirst(new PlaygroundSelfTest.Step(20, p -> closed(p, tries - 1)));
     }
 
     private static Vec3 gate() {

@@ -102,6 +102,8 @@ final class Mind {
     private final Map<UUID, Integer> met = new HashMap<>(), clicked = new HashMap<>();
     private final Map<String, String> said = new HashMap<>();
     private int mumbles;
+    /** What he still has to say to those who have just come back, or null. */
+    private @Nullable String welcomes;
     /** Cracks he has filled, and what was there. They open again. */
     private final Map<BlockPos, BlockState> mended = new HashMap<>();
 
@@ -381,7 +383,13 @@ final class Mind {
             case GARDENING -> busy(35, ParticleTypes.HAPPY_VILLAGER, look, SoundEvents.HOE_TILL);
             case FEEDING -> busy(50, ParticleTypes.HEART, look, SoundEvents.GENERIC_EAT);
             case TRAINING -> busy(18, random.nextInt(3) == 0 ? ParticleTypes.CRIT : null, look, SoundEvents.PLAYER_ATTACK_WEAK);
-            case READING, WAITING -> {
+            case WAITING -> {
+                if (welcomes == null || now < mumbles) return;
+                line(welcomes);
+                welcomes = null;
+                level.players().forEach(p -> met.put(p.getUUID(), now));
+            }
+            case READING -> {
                 if (now % 110 == 0) sound(SoundEvents.BOOK_PAGE_TURN, 0.7f, 1);
             }
             case FISHING -> {
@@ -587,27 +595,23 @@ final class Mind {
         body.speak(Component.translatable(key));
     }
 
-    /** @return true once he stands on the landing and has said it, or it is too late for that */
+    /** Meets a party that comes back from a run. @return true once that is settled, also when somebody at the gate needs him more */
     boolean welcome(Run.Outcome outcome) {
         Vec3 landing = HubLayout.LAND.world(HubLayout.LAND.row());
         if (level.players().stream().noneMatch(p -> !p.isSpectator() && p.position().distanceTo(landing) < 16)) return false;
-        if (chore != Chore.WAITING) {
-            if (chore == Chore.MENDING) reopen();
-            way = null;
-            leaves = 0;
-            chore = Chore.WAITING;
-            put(place(HubHost.WELCOME.at()));
-            until = now + 20 * chore.most;
-            if (body() != null) {
-                body.begin(chore);
-                turn();
-            }
-            mumbles = now + 40;
-            return false;
+        if (wanted(COMES)) return true;
+        if (chore == Chore.MENDING) reopen();
+        way = null;
+        leaves = 0;
+        chore = Chore.WAITING;
+        put(place(HubHost.WELCOME.at()));
+        until = now + 20 * chore.most;
+        welcomes = outcome == Run.Outcome.WON ? "after_win" : "after_loss";
+        mumbles = now + 40;
+        if (body() != null) {
+            body.begin(chore);
+            turn();
         }
-        if (body() == null || now < mumbles) return now >= until;
-        line(outcome == Run.Outcome.WON ? "after_win" : "after_loss");
-        level.players().forEach(p -> met.put(p.getUUID(), now));
         return true;
     }
 
