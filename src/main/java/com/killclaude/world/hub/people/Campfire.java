@@ -25,6 +25,9 @@ public final class Campfire {
             new Scene("soup", List.of("sonnet5", "sonnet45", "haiku45")),
             new Scene("moon", List.of("haiku45", "sonnet5", "haiku45")),
             new Scene("cube", List.of("sonnet5", "sonnet45", "haiku45")),
+            new Scene("mythos", List.of("haiku45", "sonnet45", "haiku45")),
+            new Scene("ship", List.of("sonnet5", "sonnet45", "haiku45")),
+            new Scene("after_soup", List.of("sonnet45", "sonnet5", "haiku45")),
             new Scene("before_count", List.of("sonnet5", "sonnet45", "haiku45")),
             new Scene("after_title", List.of("sonnet45", "haiku45", "sonnet5")));
 

@@ -49,7 +49,18 @@ def mythos():
     beard.save(os.path.join(OUT, "claude", "mythos_beard.png"))
 
 
+def cloth():
+    """What the hats are made of (world/hub/people/client/Hats): nearly white, as each box brings its color."""
+    im, rng = Image.new("RGBA", (64, 32)), random.Random(11)
+    for y in range(32):
+        for x in range(64):
+            v = 238 + rng.randint(-14, 14) - (10 if (x + y) % 4 == 0 else 0)
+            im.putpixel((x, y), (v, v, v, 255))
+    im.save(os.path.join(OUT, "claude", "hat_cloth.png"))
+
+
 mythos()
+cloth()
 
 # The Old Town and the small finds: the renovation missed them, so there is one of each.
 Skin("claude_2").base((168, 176, 184), (96, 104, 116), cuff=11).belt(BROWN, (200, 200, 206)).save()

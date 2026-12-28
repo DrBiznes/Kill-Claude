@@ -7,6 +7,7 @@ import com.killclaude.world.hub.people.ResidentEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -24,12 +25,21 @@ public final class PeopleClient {
         Renderer(EntityRendererProvider.Context ctx) {
             super(ctx);
             addLayer(new Beard(this));
+            addLayer(new Hats(this));
         }
 
         @Override
         public ResourceLocation getTextureLocation(ResidentEntity entity) {
             // Nobody has seen Opus 3.5, so there is no picture of him either.
             return HubClient.skin(entity.isInvisible() ? "host" : entity.skin());
+        }
+
+        @Override
+        protected void renderNameTag(ResidentEntity entity, Component name, PoseStack pose, MultiBufferSource buffers, int light, float partialTick) {
+            pose.pushPose();
+            pose.translate(0, Hats.height(entity), 0);
+            super.renderNameTag(entity, name, pose, buffers, light, partialTick);
+            pose.popPose();
         }
 
         /** The bubble takes the name tag's place while they talk. */
@@ -41,7 +51,7 @@ public final class PeopleClient {
         @Override
         public void render(ResidentEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
             super.render(entity, yaw, partialTick, pose, buffers, light);
-            double top = entity.getBbHeight() - (entity.sits() ? HubClient.SEAT : 0);
+            double top = entity.getBbHeight() + Hats.height(entity) - (entity.sits() ? HubClient.SEAT : 0);
             // A haiku comes in three rows.
             SpeechBubble.draw(entity, top, entity.says().getString().replace(" / ", "\n"), entity.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
         }
