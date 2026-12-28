@@ -17,6 +17,8 @@ What comes after the last layer. In 0.1.0 that is layer 3, later layer 4. The st
 
 The portal home snaps halfway. You land on a road through the sky, made of scraps of every world Claude built. His island is ahead from the first step, small, then larger. An orange light goes before you: it is what is left of him, and it never speaks.
 
+**How Claude goes** (`PortalHome`, STORY §2; **Claude's call**, james hasn't said yet whether he should come along). When the last layer's boss is beaten, the portal home opens on the floor of the fight with his house in it. He runs ahead (*"That's my house! Come on!"*) and it snaps behind him, so the party lands on the road alone. Nobody is held. No sign on the road says or hints that he was taken, or that whoever waits on the island isn't him. The walking Claude stays away from both stages of the ending; the last fight brings its own. It is one class and one call in `Run.examWon`, and any level with an `examFloor` gets it.
+
 **Built** (2026-12-28, `ending/road`). A robot has played every stretch from its own button on the board THE LONG WAY HOME. No person has yet. What is still Claude's guess and wants a playtest: the speeds of the seam, how fast the road falls, how long the street is.
 
 One level, straight ahead, four stretches. Except in 1a, falling costs what it does everywhere (BOSSES §1, rule 7). It puts you back at the last safe ground.
