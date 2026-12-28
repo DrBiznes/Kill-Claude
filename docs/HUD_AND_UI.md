@@ -320,15 +320,23 @@ To see all of it: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hud`.
 Minecraft's own menus are replaced (`client/menu`). What each button
 does is in GAME_DESIGN §2.1.
 
-- **Main menu** (`MainMenuScreen`). A column on the left; the Host Tower on the right, drifting slowly.
-  Buttons and font as everywhere (§1).
+- **Main menu** (`MainMenuScreen`; **Decided**, james, 2026-12-28, out of four styles): **the floor plan.** Claude's drawing of a house lies on the left, white lines on
+  blue paper, and every room is a button (`FloorPlan`). The room you point at turns clay and your own head walks into it. Language, accessibility and mods are three icons on the sheet's edge, and in the corner
+  stands who drew it. Only the main menu and the pause menu look like this; the screens behind them keep §1's buttons.
+  - With a run to go on with, **Continue** takes the big room and Singleplayer moves to a smaller one. After the win there is one more, not built yet: *What should we build next?*
+- **Behind it, Claude at his workbench** (`client/menu/workshop`), live: he builds the Terraces' garden block by block under a lamp and starts over when it is full.
+  - **He answers what you point at.** He looks up and says something (`killclaude.menu.say.<room>`), and whoever would play stands on the little world: you, a party of four, the dummies. The lamp dims for Quit.
+  - **The first time after starting the game** it is dark and says *Press any key*, which turns on the lamp. Singleplayer, Continue and Host Multiplayer fly into the little world.
+  - **Before the win a gray block turns up** after a while, the lamp goes cold, and he says *"I didn't put that there."* He throws it out. It hints at Grok and never names him (STORY §2b).
+  - It needs no world: boxes with our world models, players' skins and Minecraft's blocks, drawn with two shaders of its own (`shaders/core/workshop*`). It moves nothing when Minecraft's Panorama Scroll Speed is 0.
+  - In a small window the legal line has no room under or beside the plan and stands only on the dark screen.
 - **Two looks** (**Decided**, STORY §2a), picked from the save by `Menus.saved()`:
   | | Before Claude is saved | After |
   |---|---|---|
-  | Logo | **ClaudeCraft**, as AI slop: a shiny purple fade, a crooked A, a mirrored E, a T with an extra bar, sparkles | **Kill Claude**, straight and warm |
+  | Logo | **ClaudeCraft**, painted by DALL-E Mini, an image model of 2021 that could not spell (**Decided**, james, 2026-12-28: the readable one of three) | **Kill Claude**, straight and warm |
   | Music | *Ward*, then *Taswell* on loop | *Wait*, then *Taswell* on loop |
-  | Background | Purple tint | Clear daylight |
-  | Line under the logo | `killclaude.menu.line.before.<n>` | `killclaude.menu.line.after.<n>` |
+  | Workshop | Night. The other worlds are under sheets, the Host Tower is in scaffolding | Morning. The sheets are off |
+  | His first line | `killclaude.menu.line.before.<n>` | `killclaude.menu.line.after.<n>` |
   To add a line, add the next number to the lang file; nothing else needs changing.
 - **Why ClaudeCraft** (user, 2026-12-27). It is the name of the place where Claude shows off what he has
   built, and Grok has redone the sign. After the win Claude renames it Kill Claude (STORY §2a).
@@ -343,17 +351,16 @@ does is in GAME_DESIGN §2.1.
 - **When it switches.** `Run` calls `Home.saveClaude` when a whole run is won, never in practice. Until the ending is
   in `Layers.ENDING`, that is the win of the last layer. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`). One address field.
-- **Continue** stands beside Singleplayer when a run was left, and leads straight back into it. With friends you go through Multiplayer and the hub's gate instead; its tip says so.
-- **Pause menu** (`KcPauseScreen`, the same dark look; **Decided**, james, 2026-12-28). Left: Back to game, Items, Map, Settings, Invite friends or Copy address, Save and quit (a guest: Leave the party), and small at the bottom Mods and, with friends, Players.
+- **Continue** says which layer the run is in and how long it has taken, and leads straight back into it. With friends you go through Host Multiplayer and the hub's gate instead; its tip says so.
+- **Pause menu** (`KcPauseScreen`; **Decided**, james, 2026-12-28). Left, a small floor plan like the main menu's: Back to game, Items, Map, Settings, Mods, Invite friends or Copy address, with friends Players, and Save and quit (a guest: Leave the party).
   Someone who watches has Back to the hub instead of Items. No advancements, statistics or Open to LAN.
   - **Right, how the run stands** (`client/hud/RunPanel`): the layer, the mood and the temperature, the time, each branch with its wool, and one line that says what is next. Alone you see your items; with friends everyone's health, Tokens and items. In the hub it is shorter.
   - **Alone the game stops** and goes a little darker. With friends it goes on, says so, and nothing is dimmed.
   - The server tells the client once a second (`RunStatusPayload`, from `run/HudFeed`). Playground: *Pause screen* on the HUD board, then Escape; with *Party* it is the one for friends.
 - Ours extend vanilla's `TitleScreen` and `PauseScreen`, so a widget can still be added from
   `ScreenEvent.Init.Post`. `Menus` swaps only the exact vanilla classes.
-- **Art.** The logos come from `art/logo/make_logo.py`; edit the script, not the PNGs. The background is six
-  faces taken in the real level and put in vanilla's own panorama files, so Settings and the other vanilla
-  screens show it too:
+- **Art.** The logos come from `art/logo/make_logo.py`, which also says how ClaudeCraft was painted, and the plan's small drawings from `art/gui/menu_sprites.py`; edit the scripts, not the PNGs.
+  Settings and the other vanilla screens have the Host Tower behind them: six faces taken in the real level and put in vanilla's own panorama files,
   `gradlew roomShots -Proom=level:terraces/shore -Ppanorama`. Take them again when the lake or the tower changes.
 - The window is titled Kill Claude (`mixin/client/WindowTitleMixin`) and has our icon, the tower's face.
 - **What else showed Minecraft** (`Leftovers`): tutorial, recipe and advancement pop-ups and the advancements screen never open.
@@ -362,7 +369,7 @@ does is in GAME_DESIGN §2.1.
   other version of the menu, music included, without winning.
 - **Credits** stand in §6a.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots
-  of both looks.
+  of both looks. `-Ponly=menu` looks only at the menu itself, in about a minute.
 
 ### 6a. The credits
 

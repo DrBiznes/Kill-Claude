@@ -7,6 +7,7 @@ import com.killclaude.ai.model.Money;
 import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.client.menu.ClaudeScreen;
+import com.killclaude.client.menu.MainMenuScreen;
 import com.killclaude.credits.CreditsStation;
 import com.killclaude.credits.client.CreditsScreen;
 import com.killclaude.sound.client.GameMusic;
@@ -25,10 +26,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -78,7 +81,13 @@ public final class MenuSelfTest {
 
     private static void script() {
         Minecraft mc = Minecraft.getInstance();
-        step("menu", MenuSelfTest::atMenu, 40, () -> {
+        step("the lamp is off", MenuSelfTest::atMenu, 40, () -> {
+            shot("menu_dark");
+            check(widgets().noneMatch(w -> w.visible), "buttons in the dark");
+            mc.screen.keyPressed(InputConstants.KEY_SPACE, 0, 0);
+        });
+        step("menu", MenuSelfTest::atMenu, 60, () -> {
+            check(widgets().allMatch(w -> w.visible), "no buttons in the light");
             shot("menu_before");
             playing(MenuMusic.BEFORE);
             // What the game does when headphones are plugged in.
@@ -97,6 +106,22 @@ public final class MenuSelfTest {
             }
         });
         step("after a stumble", MenuSelfTest::atMenu, 60, () -> check(MusicCheck.playing().size() == 1, "songs on the menu: " + MusicCheck.playing()));
+        for (String id : new String[] {"play", "multiplayer", "playground", "settings"}) {
+            step("point at " + id, MenuSelfTest::atMenu, 5, () -> pointAt("killclaude.menu." + id));
+            step("look at it", MenuSelfTest::atMenu, 40, () -> shot("menu_before_" + id));
+        }
+        step("point at nothing", MenuSelfTest::atMenu, 5, () -> {
+            pointAt(mc.getWindow().getWidth() - 20, mc.getWindow().getHeight() / 2.0);
+            ((MainMenuScreen) mc.screen).workshop().prankNow();
+        });
+        step("a gray block", () -> atMenu() && ((MainMenuScreen) mc.screen).workshop().pranked(), 1, () -> shot("menu_gray"));
+        if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("menu")) {
+            step("the other look", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.dev_flip"));
+            step("look at it", MenuSelfTest::atMenu, 80, () -> shot("menu_after"));
+            step("point at Continue's place", MenuSelfTest::atMenu, 5, () -> pointAt("killclaude.menu.ask"));
+            step("look at that", MenuSelfTest::atMenu, 40, () -> shot("menu_after_ask"));
+            return;
+        }
         step("join", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.join"));
         step("join screen", () -> mc.screen != null && !atMenu(), 10, () -> {
             shot("join");
@@ -147,6 +172,7 @@ public final class MenuSelfTest {
             playing(MenuMusic.BEFORE);
         });
         step("play", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.play"));
+        step("into the little world", MenuSelfTest::atMenu, 9, () -> shot("menu_dive"));
         step("a letter first", () -> mc.screen instanceof LetterScreen, 10, () -> {
             playing(MenuMusic.BEFORE);
             mc.screen.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
@@ -213,6 +239,7 @@ public final class MenuSelfTest {
         playing("play", Home.Door.HUB);
         step("menu after", MenuSelfTest::atMenu, 80, () -> {
             shot("menu_after");
+            press("killclaude.menu.ask");
             playing(MenuMusic.AFTER);
             silence();
         });
@@ -382,6 +409,17 @@ public final class MenuSelfTest {
         } catch (ReflectiveOperationException e) {
             check(false, "could not move the mouse: " + e);
         }
+    }
+
+    private static Stream<AbstractWidget> widgets() {
+        return Minecraft.getInstance().screen.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast);
+    }
+
+    /** At the middle of the button with this text. */
+    private static void pointAt(String key) {
+        double scale = Minecraft.getInstance().getWindow().getGuiScale();
+        widgets().filter(w -> w.getMessage().getContents() instanceof TranslatableContents t && t.getKey().equals(key)).findFirst()
+                .ifPresentOrElse(w -> pointAt((w.getX() + w.getWidth() / 2.0) * scale, (w.getY() + w.getHeight() / 2.0) * scale), () -> check(false, "no button " + key));
     }
 
     private static boolean clash;

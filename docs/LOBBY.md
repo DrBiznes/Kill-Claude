@@ -1,13 +1,13 @@
 # The invite lobby
 
-Main menu > Multiplayer takes you to the hub, where your party stands in a row at the way in, in front of a fixed camera.
+Main menu > Host Multiplayer takes you to the hub, where your party stands in a row at the way in, in front of a fixed camera.
 The host sends friends an address, everybody picks their starting items, and each walks into the hub when they like, the host first.
 There is no server of ours in it: the host's own game is the server, and [e4mc](https://modrinth.com/mod/e4mc)
 gives it an address the internet can reach.
 
 ## 1. How it plays
 
-1. **Host:** Multiplayer on the main menu. You stand at the hub's way in and e4mc starts by itself.
+1. **Host:** Host Multiplayer on the main menu. You stand at the hub's way in and e4mc starts by itself.
 2. e4mc prints its address in chat, and we add what to do with it. The address is also at the top of
    the screen with a **Copy address** button.
 3. **Friends:** Join a friend on the main menu, paste the address. They appear in the row.

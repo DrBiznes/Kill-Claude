@@ -2,6 +2,9 @@ package com.killclaude.client.menu;
 
 import com.killclaude.KillClaude;
 import com.killclaude.client.hud.KcInventoryScreen;
+import com.killclaude.client.menu.workshop.Workshop;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
 import com.killclaude.run.save.SaveFile;
 import com.killclaude.sound.client.MenuMusic;
 import com.killclaude.world.Home;
@@ -19,6 +22,7 @@ import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -39,6 +43,7 @@ public final class Menus {
         NeoForge.EVENT_BUS.addListener(Menus::onOpening);
         NeoForge.EVENT_BUS.addListener(ClaudeScreen::onOptions);
         Leftovers.init();
+        Workshop.init(modBus);
     }
 
     /** Which look the menus have. Null until first asked. */
@@ -127,9 +132,12 @@ public final class Menus {
                 mc.screen);
     }
 
-    /** Whether a run waits in the save. */
-    static boolean runLeft() {
-        return SaveFile.goesOn(Minecraft.getInstance().getLevelSource().getLevelPath(Home.SAVE_ID).resolve(SaveFile.NAME));
+    /** The run that waits in the save, as one line: the layer and how long it has taken. Null if there is none. */
+    static @Nullable Component leftRun() {
+        SaveFile.Left left = SaveFile.left(Minecraft.getInstance().getLevelSource().getLevelPath(Home.SAVE_ID).resolve(SaveFile.NAME));
+        if (left == null) return null;
+        Layer layer = Layers.ofMap(left.map());
+        return Component.translatable("killclaude.menu.continue.left", layer == null ? "" : layer.title(), left.ticks() / 1200);
     }
 
     /** {@link Home#claudeSaved} without a world open. */

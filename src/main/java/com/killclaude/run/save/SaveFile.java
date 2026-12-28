@@ -73,16 +73,26 @@ public final class SaveFile implements AutoCloseable {
         return Files.isRegularFile(file);
     }
 
-    /** Whether a run of this build is kept in this file. For the menu, which has no world open. */
-    public static boolean goesOn(Path file) {
-        return Build.NAME.equals(buildOf(file));
+    /** What the menu says about a left run. @param ticks how long it has been played */
+    public record Left(String map, int ticks) {}
+
+    /** The run in this file if it is of this build, or null. For the menu, which has no world open. */
+    public static @Nullable Left left(Path file) {
+        CompoundTag tag = tagOf(file);
+        if (tag == null || !Build.NAME.equals(tag.getString("Build"))) return null;
+        return new Left(tag.getString("Map"), tag.getCompound("Parts").getCompound("progress").getCompound("Data").getInt("Ticks"));
     }
 
     /** The build that saved the run in this file, "" for one from before that was noted, or null if there is none to read. */
     private static @Nullable String buildOf(Path file) {
+        CompoundTag tag = tagOf(file);
+        return tag == null ? null : tag.getString("Build");
+    }
+
+    private static @Nullable CompoundTag tagOf(Path file) {
         if (!Files.isRegularFile(file)) return null;
         try {
-            return NbtIo.readCompressed(file, NbtAccounter.create(MAX_BYTES)).getString("Build");
+            return NbtIo.readCompressed(file, NbtAccounter.create(MAX_BYTES));
         } catch (IOException | RuntimeException e) {
             return null;
         }
