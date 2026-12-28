@@ -281,7 +281,8 @@ public final class Director implements SavePart {
     /** Everybody hears once where their words go, and the host why it isn't the real one they set up. */
     private void notice() {
         if (why != null) tellHost(Component.translatable("killclaude.director.stand_in." + why));
-        if (!(brain instanceof ModelBrain model)) return;
+        // In the ending he is gone, so nothing is sent.
+        if (run.stage() || !(brain instanceof ModelBrain model)) return;
         Component text = Component.translatable("killclaude.director.notice", model.provider()).withStyle(ChatFormatting.GRAY);
         run.audience().forEach(p -> p.sendSystemMessage(text));
     }
@@ -350,8 +351,14 @@ public final class Director implements SavePart {
             // Layer 1: the only sign that anything is wrong with him.
             if (happening.kind() == Happening.Kind.BELL && act == Act.HIMSELF) hiccup = now + HICCUP;
         }
-        // The ending is written, every word of it.
-        if (run.stage()) return;
+        // The ending is written, every word of it. It begins with the win of the last layer: he runs ahead then.
+        if (run.stage() || run.outcome() != null && run.homeNext()) return;
+        // Somebody's first arrival has words of its own. He plans meanwhile, and what he had for the arrival waits.
+        if (run.outcome() == null && run.party().stream().anyMatch(com.killclaude.world.hub.opening.Opening::running)) {
+            events.computeIfPresent(Opening.ARRIVE, (opening, at) -> now);
+            think(now);
+            return;
+        }
         speak(now);
         if (run.outcome() != null) return;
         if (hiccup > 0 && now >= hiccup) {
@@ -420,7 +427,7 @@ public final class Director implements SavePart {
      */
     boolean meant(ServerPlayer player, String text) {
         String who = watcher.tag(player);
-        if (brain == null || who == null || run.stage()) return false;
+        if (brain == null || who == null || run.stage() || run.claudeGone()) return false;
         return text.toLowerCase(java.util.Locale.ROOT).contains("claude") || run.party().size() == 1 || run.ticks() - listens.getOrDefault(who, -LISTENS) < LISTENS
                 || table.note(player) != null && brief(text) && (YES.matcher(text).find() || NO.matcher(text).find());
     }
@@ -470,7 +477,7 @@ public final class Director implements SavePart {
         if (money == null) return;
         ((ModelBrain) brain).tally().forEach((kind, tally) -> write("tokens", kind.name().toLowerCase(java.util.Locale.ROOT) + ": " + tally));
         write("cost", Money.text(money.run()) + ", " + missed + " of " + answers + " answers from the stand-in");
-        tellHost(Component.translatable("killclaude.director.cost", Money.text(money.run()), answers, missed));
+        if (answers > 0) tellHost(Component.translatable("killclaude.director.cost", Money.text(money.run()), answers, missed));
     }
 
     // ---- Asking ----------------------------------------------------------------------------------

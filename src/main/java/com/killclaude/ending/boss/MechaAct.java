@@ -1,5 +1,6 @@
 package com.killclaude.ending.boss;
 
+import com.killclaude.ending.GrokVoice;
 import com.killclaude.ending.arm.ArmEntity;
 import com.killclaude.ending.boss.HazardEntity.Falls;
 import com.killclaude.ending.boss.HazardEntity.Kind;
@@ -102,12 +103,15 @@ final class MechaAct extends Act {
             this.fight.grok("mecha.hello", true);
             this.fight.crowd();
         }
-        if (this.t >= 100) step(Step.EDIT);
+        if (this.t >= 50 + GrokVoice.ticks("mecha.hello")) step(Step.EDIT);
     }
 
     private void edit() {
         int number = this.round + 1;
+        // Claude comments once he has finished.
+        int answer = PromptBox.TICKS + 10 + GrokVoice.ticks("mecha.round." + number);
         if (this.t == 0) {
+            this.fight.hush();
             this.prompt = new PromptBox(this.fight, number);
             if (number == 1) this.fight.say("mecha.who");
         }
@@ -120,8 +124,14 @@ final class MechaAct extends Act {
                 this.body.sound(SoundEvents.CHICKEN_EGG, 4, 0.5f);
             }
         }
-        if (this.t == PromptBox.TICKS + 30) this.fight.say("mecha.after." + number);
-        if (this.t >= PromptBox.TICKS + 40) step(Step.ATTACK);
+        if (this.t == answer) this.fight.say("mecha.after." + number);
+        if (this.t >= answer + 10) step(Step.ATTACK);
+    }
+
+    @Override
+    @Nullable String chatter() {
+        boolean melting = this.step == Step.ATTACK && this.attack == 0 && ROUNDS.get(this.round).getFirst() == Attack.MELTDOWN;
+        return this.step == Step.ATTACK && !melting || this.step == Step.SLAM ? "mecha.chat" : null;
     }
 
     // ---------------------------------------------------------------- what he does
@@ -298,6 +308,7 @@ final class MechaAct extends Act {
     }
 
     private void open(List<ServerPlayer> fighters) {
+        if (this.t == 0) this.fight.hush();
         if (this.t == 20) {
             this.body.play("open", 24, "opened");
             this.body.sound(SoundEvents.IRON_DOOR_OPEN, 4, 0.5f);

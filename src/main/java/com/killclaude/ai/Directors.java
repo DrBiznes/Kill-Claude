@@ -61,6 +61,7 @@ public final class Directors {
     }
 
     public static void init() {
+        HubChat.init();
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> tick());
         NeoForge.EVENT_BUS.addListener((ServerAboutToStartEvent event) -> Paid.world(Playground.owns(event.getServer())));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {

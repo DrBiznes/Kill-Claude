@@ -68,6 +68,11 @@ final class TowerAct extends Act {
         return false;
     }
 
+    @Override
+    String chatter() {
+        return "tower.chat";
+    }
+
     // ---------------------------------------------------------------- the way up
 
     private void follow(List<ServerPlayer> fighters) {

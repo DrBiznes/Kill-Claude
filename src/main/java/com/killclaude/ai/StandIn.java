@@ -27,6 +27,9 @@ public final class StandIn implements Brain {
 
     static {
         want("who", "who are you|are you (real|an? (ai|bot|robot))|what are you|who did|who broke|who ruined|gemini|chatgpt|gpt|grok");
+        want("fight", "(help|come|can you|why don.?t you|won.?t you) (me |us |you )?(fight|attack|shoot|kill|hit)|fight with (me|us)|do something");
+        want("keeper", "keepers?|guardians?|opus");
+        want("pet", "pets?|subagents?|haikus?");
         want("sorry", "sorry|my bad|oops|whoops");
         want("thanks", "thanks?|thank you|thx|ty|cheers");
         want("love", "love (you|u)|best friend|you.?re (great|the best|funny|cute)|good (bot|job|claude)|nice one");
@@ -98,7 +101,7 @@ public final class StandIn implements Brain {
             if (line != null) plays = List.of(new Decision.Play(Opening.NOW, Card.DELIVERY, help.option(), help.who(), line));
         }
         String text = null, key = "talk";
-        if (HELP.matcher(said).find()) {
+        if (HELP.matcher(said).find() && !WANTS.get("fight").matcher(said).find()) {
             // About something they named, or else where they are.
             List<String> facts = Facts.about(said);
             if (facts.isEmpty()) facts = s.help();
@@ -119,7 +122,10 @@ public final class StandIn implements Brain {
 
     private Decision remark(Situation s, Ask ask, Random random) {
         Happening.Kind kind = ask.about();
-        String text = kind == null ? null : fresh(s.voice(), "on." + kind.id(), name(s, ask.who()), random);
+        String text = null;
+        // Every other time about this world of his.
+        if (kind != null && random.nextBoolean()) text = fresh(s.voice(), "on." + kind.id() + "." + s.map(), name(s, ask.who()), random);
+        if (kind != null && text == null) text = fresh(s.voice(), "on." + kind.id(), name(s, ask.who()), random);
         if (text == null) return Decision.NOTHING;
         Gesture gesture = s.voice() == Act.Voice.COPY ? Gesture.NONE : switch (kind) {
             case WOOL, UNHURT, BET_WON -> Gesture.CHEER;
@@ -177,6 +183,23 @@ public final class StandIn implements Brain {
 
     private static <T> T pick(List<T> list, Random random) {
         return list.get(random.nextInt(list.size()));
+    }
+
+    /** What he says in the hub, where there is no run to speak of. */
+    @Nullable String chat(String said, String name) {
+        Random random = new Random(asked++ * 0x5DEECE66DL + said.hashCode());
+        List<String> facts = Facts.about(said);
+        if (!facts.isEmpty()) {
+            String line = Referee.line(whole(facts.getFirst()));
+            if (line != null) return line;
+        }
+        String key = said.strip().endsWith("?") ? "talk.question" : "talk";
+        for (Map.Entry<String, Pattern> want : WANTS.entrySet()) {
+            if (!want.getValue().matcher(said.replaceAll("(?i)claude", "")).find()) continue;
+            key = "talk." + want.getKey();
+            break;
+        }
+        return fresh(Act.Voice.CLAUDE, key, name, random);
     }
 
     /** As many whole sentences as fit in a line. */

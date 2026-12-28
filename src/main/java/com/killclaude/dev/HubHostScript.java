@@ -5,6 +5,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 
 import com.killclaude.KillClaude;
+import com.killclaude.ai.Directors;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.rooms.content.hub.HubHost;
 import com.killclaude.rooms.content.hub.HubLayout;
@@ -17,10 +18,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.ServerChatEvent;
 
 /** The Claude who walks about in the hub, at each chore, called to the gate, and showing somebody the way, for {@link PlaygroundSelfTest}. */
 final class HubHostScript {
@@ -86,6 +90,42 @@ final class HubHostScript {
             then(50, HubHostScript::lookAtHim);
             home();
         }
+    }
+
+    /** Something is typed near him: with our own answers, then with a real one that is only pretended, and from too far off. */
+    static void chat(Map<String, PlacedButton> buttons) {
+        go(buttons, "fishing");
+        arrive("fishing", 120);
+        type("Claude, what are you doing?", 5);
+        then(40, player -> check(!said(player).isEmpty() && !said(player).contains("pretending"), "our own answer: " + said(player)));
+        then(60, player -> Directors.mode(Directors.Mode.PRETEND));
+        type("hello?", 5);
+        then(40, player -> check(!said(player).contains("pretending"), "the first word isn't sent: " + said(player)));
+        then(60, HubHostScript::lookAtHim);
+        type("and now?", 5);
+        then(60, player -> check(said(player).contains("pretending"), "the pretended answer: " + said(player)));
+        then(100, player -> {});
+        type("Claude, can you hear me?", 20);
+        then(40, player -> check(said(player).isEmpty() || !said(player).contains("pretending"), "too far to hear: " + said(player)));
+        then(1, player -> Directors.mode(Directors.Mode.PAGE));
+        home();
+    }
+
+    private static void type(String text, double away) {
+        then(10, player -> {
+            HostEntity he = HubClaude.near(player, 60);
+            if (he == null) return;
+            stand(player, he.position().add(away == 5 ? 0 : away, 0.2, away == 5 ? 3 : 0));
+            lookAtHim(player);
+        });
+        then(10, player -> NeoForge.EVENT_BUS.post(new ServerChatEvent(player, text, Component.literal(text))));
+        then(30, HubHostScript::lookAtHim);
+    }
+
+    /** What stands over his head now. */
+    private static String said(ServerPlayer player) {
+        HostEntity he = HubClaude.near(player, 60);
+        return he == null || !he.talking() ? "" : he.says().getString();
     }
 
     private static void go(Map<String, PlacedButton> buttons, String button) {
