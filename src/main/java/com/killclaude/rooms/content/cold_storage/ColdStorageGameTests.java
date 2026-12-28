@@ -37,6 +37,12 @@ public final class ColdStorageGameTests {
         helper.succeed();
     }
 
+    /** Six secrets, two for each move, out of reach without it, and with a way out (docs/ROOMS_AND_PUZZLES.md §2d). */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void coldStorageSecretsTakeAMove(GameTestHelper helper) {
+        com.killclaude.dev.SandboxGameTests.secretsTakeAMove(helper, ColdStorage.build(false));
+    }
+
     /** Straight from the way in to the lake's floe edge there is never more than one block to step up. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void coldStorageMainPathIsAWalk(GameTestHelper helper) {

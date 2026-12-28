@@ -59,7 +59,11 @@ public final class SandboxGameTests {
     /** No secret can be had by speed alone, and each lets you out again without a move (docs/ROOMS_AND_PUZZLES.md §2d). */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void sandboxSecretsTakeAMove(GameTestHelper helper) {
-        Site site = Sandbox.build();
+        secretsTakeAMove(helper, Sandbox.build());
+    }
+
+    /** For every main area with secrets. It opens the lids of {@code site}, so give it one of its own. */
+    public static void secretsTakeAMove(GameTestHelper helper, Site site) {
         BlockPos start = BlockPos.containing(site.arrivals.get("in").pos());
         Reachable fast = new Reachable(site, Reachable.FASTEST, true).flood(start);
         List<BlockPos> ground = fast.all();
@@ -75,7 +79,7 @@ public final class SandboxGameTests {
             if (secret.move() != Move.LEAP) continue;
             // From ground that is no lower, to the edge of the needle's top.
             double gap = ground.stream().filter(p -> p.getY() >= at.getY() && !(Math.abs(p.getX() - at.getX()) <= 3 && Math.abs(p.getZ() - at.getZ()) <= 3)).mapToDouble(p -> Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) - 3).min().orElse(99);
-            KillClaude.LOGGER.info("[sandbox] {} is {} blocks from the rim", secret.id(), gap);
+            KillClaude.LOGGER.info("[secrets] {}: {} is {} blocks from the nearest ground as high", site.id, secret.id(), gap);
             if (gap > LEAP) problems.add(secret.id() + " is " + gap + " away, too far for a Leap");
         }
         for (Move way : Move.values()) if (site.secrets.stream().filter(s -> s.move() == way).count() < 2) problems.add("fewer than two secrets for " + way);

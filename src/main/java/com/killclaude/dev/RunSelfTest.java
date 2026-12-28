@@ -546,6 +546,9 @@ public final class RunSelfTest {
         });
         // The tide stays high until the run leaves: nothing of it may be left behind.
         run.hub().site.interacts.stream().filter(i -> i.id().equals("tide_wheel")).findFirst().ifPresent(wheel -> act(() -> wheel.action().accept(run.hub(), me())));
+        ColdRobot.curling(run, name -> {
+            if (photos) picture(name);
+        });
 
         // The last run ends in the middle, on its last legs.
         boolean dies = number == RUNS - 1 && RUNS > 2;
@@ -1140,7 +1143,8 @@ public final class RunSelfTest {
                 // With a full pack it lies at their feet. A second client on the same machine can be slow to come and get it.
                 BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : noRoom(p, List.of(offer.stack())) || p.getInventory().contains(i -> i.is(offer.stack().getItem()));
                 for (int i = 0; i < 20 && !on(got::getAsBoolean); i++) waitTicks(20);
-                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName());
+                if (!on(got::getAsBoolean)) log("  {} stands at {}, and there lie {}", p.getGameProfile().getName(), on(p::position), on(() -> p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12)).stream().map(e -> e.getItem() + " at " + e.position()).toList()));
+                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName() + (patch ? ", who has " + com.killclaude.items.Hotfix.charges(p) + " charges" : ""));
             }
             if (offer.goods().meal() != null) {
                 act(() -> {
