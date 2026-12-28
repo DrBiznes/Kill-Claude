@@ -7,7 +7,7 @@ the geometry and animations as well.
 """
 import json
 from hub_models import *
-from mecha_kit import CLEAR, pack
+from mecha_kit import CLEAR, pack, unflicker
 from subagents import ASSETS, animations, geo
 
 ALL6=(*SIDES,'up','down')
@@ -43,22 +43,22 @@ def cold():
     def frame(im): W,H=im.size; keep=im.copy(); im.paste(CLEAR,(0,0,W,H)); [im.putpixel((x,y),keep.getpixel((x,y))) for x in range(W) for y in range(H) if x in(0,W-1) or y in(0,H-1) or y%4==0 or x==W//2]
     def bridge(im): lit(im,*((x,1,x+1,3) for x in range(1,im.size[0],2)))
     def holes(im): lit(im,*((x,1,x+1,2) for x in range(2,im.size[0]-1,3)))
-    hotel=lambda P:[Cube((5,4,-1),(6,5,9),'ice',P),Cube((5.5,9,0),(5,4,7),'ice',P),Cube((6,13,1),(4,4,5),'ice',P)]
-    F={k:frame for k in ALL6}
+    hotel=lambda P,k=None:[Cube((5,4,-1),(6,5,9),'ice',P,k),Cube((5.5,9,0),(5,4,7),'ice',P,k),Cube((6,13,1),(4,4,5),'ice',P,k)]
+    F={k:frame for k in ALL6 if k!='down'}   # its underside would lie in the snow
     return [Bone('root',None,Z),
       Bone('land','root',Z,[Cube((-12,0,-12),(24,4,24),'ice',{**ground(SNOWY,ICE)}),Cube((-4.5,4.02,-11),(9,0,19),'ice',{'up':frozen},['up']),
         # Snow along the rim, and a berg behind.
         *[Cube((x,4,z),sz,'snow') for x,z,sz in((-12,8,(8,2,4)),(-12,5,(3,1,3)),(-4,9,(5,1,3)),(8,-12,(4,1,3)),(11,-9,(1,1,6)),(-12,-12,(2,1,2)))],Cube((-11,6,8.5),(5,4,3),'ice'),Cube((-10,10,9),(3,3,2),'ice'),Cube((-10.5,13,9),(2,1,2),'snow'),
         *[Cube((x,4,z),(2,1,1),'ice') for x,z in((-5.5,-5),(4,-8),(-5.2,3))]]),
       # Stuck, and tilted a little.
-      Bone('ship','root',(0,4,-1),[Cube((-3,3,-7),(6,3,15),'tar'),Cube((-3.5,6,-7),(7,2,15),'hull',{'east':holes,'west':holes}),Cube((-2.5,4,-9),(5,4,2),'hull'),Cube((-1.5,5,-10.5),(3,3,2),'hull'),Cube((-.5,7,-11.4),(1,2,2),'tar'),Cube((-3,8,-6.5),(6,1,14),'oak'),
+      Bone('ship','root',(0,4,-1),[Cube((-3,3,-7),(6,3,15),'tar'),Cube((-3.5,6,-7),(7,2,15),'hull',{'east':holes,'west':holes}),Cube((-2.5,4,-9),(5,4,2),'hull'),Cube((-1.5,4.7,-10.5),(3,3,2),'hull'),Cube((-.5,7,-11.4),(1,2,2),'tar'),Cube((-3,8,-6.5),(6,1,14),'oak'),
         Cube((-2.5,9,-1),(5,3,7),'ivory',{f:rows_of(1,2,1,9,1) for f in SIDES}),Cube((-3,12,-2),(6,3,4),'ivory',{f:bridge for f in SIDES}),Cube((-3.2,15,-2.2),(6,1,4),'hull'),Cube((-1,12,2.5),(2,5,3),'hull',{'up':lambda im:im.paste(S1,(0,0,*im.size))}),Cube((-1.2,15.4,2.3),(2,1,3),'tar'),
-        Cube((-.5,9,-5),(1,6,1),'tar'),Cube((-1.5,13,-5),(3,1,1),'tar'),Cube((1.6,9,-5.5),(1,1,2),'copper')]),
+        Cube((-.5,9,-5),(1,6,1),'tar'),Cube((-1.5,13,-5.4),(3,1,2),'tar'),Cube((1.6,9,-5.5),(1,1,2),'copper')]),
       Bone('globe','root',(-8,4,-6),[Cube((-11,4,-9),(6,2,6),'oak2'),Cube((-10.5,6,-8.5),(5,1,5),'snow'),Cube((-8.5,7,-6.5),(1,1,1),'beam'),Cube((-9.5,8,-7.5),(3,2,3),'leaf'),Cube((-8.5,10,-6.5),(1,1,1),'leaf')]),
       Bone('glass','globe',(-8,9,-6),[Cube((-11,6.5,-9),(6,6,6),'ice',G),Cube((-10,12.4,-8),(4,1,4),'ice',G)]),
       *[Bone(f'flake_{i}','globe',(x,12,z),[Cube((x-.5,11.4,z-.5),(1,1,1),'snow')]) for i,(x,z) in enumerate(((-9.6,-7.6),(-6.8,-4.6),(-9.4,-4.8),(-6.6,-7.4)),1)],
       Bone('hotel','root',(8,4,3),hotel({f:rows_of(1,2,1,4,2) for f in SIDES})+[Cube((4.6,9,-.6),(1,1,8),'snow'),Cube((6,17,1),(4,1,5),'snow'),Cube((7.5,18,3),(1,3,1),'ice'),Cube((7,4,-2),(2,3,1),'warm')]),
-      Bone('frame','root',(8,4,3),hotel(F)+[Cube((4,4,-2),(1,9,1),'brass'),Cube((11,4,-2),(1,9,1),'brass'),Cube((4,9,-2.4),(8,1,2),'wood')]),
+      Bone('frame','root',(8,4,3),hotel(F,list(F))+[Cube((4,4,-2),(1,9,1),'brass'),Cube((11,4,-2),(1,9,1),'brass'),Cube((3.5,9,-2.4),(9,1,2),'wood')]),
       Bone('smoke_1','root',(0,17,3),[Cube((-1,17,2.5),(2,1,2),'grey')]),Bone('smoke_2','root',(0,17,3),[Cube((-.5,17,3),(1,1,1),'grey')])]
 def cold_anims():
     v=variants(('hotel','glass','flake_1','flake_2','flake_3','flake_4','smoke_1','smoke_2'),('frame',)); tilt={'ship':{'rotation':hold((-4,0,6),0,4)}}
@@ -92,13 +92,13 @@ def cache():
         Cube((-12,5,8),(5,14,4),'rock',R),Cube((8,5,8),(4,14,4),'rock',R),Cube((-7,5,10),(2,5,2),'rock',R),Cube((6,5,9),(2,3,3),'rock',R),Cube((-7,16,9),(2,3,3),'rock',R),Cube((5,17,9),(3,2,3),'rock',R),Cube((-12,19,3),(24,3,9),'rock',R),Cube((-9,22,5),(19,2,7),'rock',R),Cube((-8,17,4),(1,2,1),'rock'),Cube((9,16,5),(1,3,1),'rock'),Cube((10.5,17.5,3.5),(1,2,1),'rock'),
         # Coral.
         Cube((-11,3,-10),(1,4,1),'coral'),Cube((-10,5,-10),(1,1,1),'coral'),Cube((-9,5,-10),(1,2,1),'coral'),Cube((-11.5,3,-3),(2,2,2),'coral2'),Cube((9,3,-11),(2,1,2),'coral2'),Cube((10,3,-8),(1,3,1),'coral'),Cube((10,5,-7),(1,2,1),'coral'),Cube((10.5,3,2),(1,5,1),'leaf'),Cube((-11,5,6.5),(1,4,1),'leaf'),Cube((-6,3,-11.5),(1,1,1),'ivory')]),
-      Bone('water','root',(0,3,-3),[Cube((-9,2.6,-9.5),(18,1,14),'sea',{'up':ripples})]),
+      Bone('water','root',(0,3,-3),[Cube((-9,1.6,-9.5),(18,2,14),'sea',{'up':ripples})]),
       Bone('chest','root',(0,3,-3),[Cube((-6,3,-7),(12,5,8),'oak2',{**CH,'up':heap}),Cube((-5.4,7.6,-6.4),(11,1,7),'gold2',{f:heap for f in ALL6}),Cube((-3,8.2,-5),(4,1,3),'gold2',{f:heap for f in ALL6}),Cube((-1,5.5,-7.6),(2,2,1),'gold2',{'north':lambda im:im.putpixel((0,1),S1)}),
         *[Cube((x,2.8,z),(1,5,1),'gold2') for x in(-6.3,5.3) for z in(-7.3,.3)]]),
       Bone('lid','chest',(0,8,1),[Cube((-6,8,-7),(12,2,8),'oak2',{**CH,'up':lid}),Cube((-5.5,10,-6),(11,1,6),'oak2',{**CH,'up':lid}),Cube((-1,7.4,-7.8),(2,2,1),'gold2')]),
       # The wreck, in chains under the roof.
       Bone('wreck','root',(0,19,5),[Cube((-5,13,3.5),(10,2,4),'oak2',P),Cube((-6,14.9,3),(12,1,5),'oak2',P),Cube((-4,12,4.5),(8,1,2),'oak2',P),Cube((-7.5,15,4.5),(2,1,2),'oak2'),Cube((5.4,15,3.4),(1,3,4),'oak2',P),Cube((3,15.6,3.6),(3,1,4),'oak'),Cube((-1.5,15.6,5),(1,3,1),'beam'),Cube((-1.6,13.4,3.4),(2,1,1),'tar'),chain(-4.5,5,15.6,4),chain(2.2,5,15.6,4)]),
-      Bone('scaffold','root',(0,5,5),[Cube((x,3,z),(1,10,1),'brass') for x in(-6,5) for z in(3.2,7)]+[Cube((-6.5,11.2,2.8),(13,1,5),'wood'),Cube((-6.4,7,2.9),(13,1,1),'wood')]),
+      Bone('scaffold','root',(0,5,5),[Cube((x,3,z),(1,10,1),'brass') for x in(-6,5) for z in(3.2,6.8)]+[Cube((-6.5,11.2,2.8),(13,1,5),'wood'),Cube((-6.4,7,2.9),(13,1,1),'wood')]),
       Bone('boards','root',(7,3,-9),[Cube((5,3,-11.5),(4,1,2),'wood'),Cube((5.5,4,-11.3),(3,1,2),'oak')])]
 def cache_anims():
     v=variants(('lid',),('scaffold','boards')); done=v(True)
@@ -110,7 +110,7 @@ WORLDS={'world_cold_storage':(cold,cold_anims,{GLOW,GLOWL,*MAT['warm']}),'world_
 def main():
     size,box=(128,256),[2.5,2.5,.75]; block=ASSETS/'textures/block'
     for name,(build,anims,shine) in WORLDS.items():
-        bones,moves=build(),anims(); print(name,'texture used',pack(bones,size),'of',size[1]); tex,_=paint(bones,size); glow=Image.new('RGBA',size)
+        bones,moves=build(),anims(); unflicker(bones); print(name,'texture used',pack(bones,size),'of',size[1]); tex,_=paint(bones,size); glow=Image.new('RGBA',size)
         for x in range(size[0]):
             for y in range(size[1]):
                 if tex.getpixel((x,y)) in shine: glow.putpixel((x,y),tex.getpixel((x,y)))

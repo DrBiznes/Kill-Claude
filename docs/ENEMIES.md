@@ -280,7 +280,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `hub_worlds.py` | The miniature Cold Storage and Cache. Writes the geometry and animations too |
 | `mecha_grok_arm.py`, `mecha_grok.py`, `false_claude.py`, `grok_core.py`, `rough_draft.py` | The finale's models ([FINALE.md](FINALE.md) §6) |
 | `tutorial_drive.py` | The Tutorial's five `drive_*` moves, added to the model that exists. The King's are in `castle_king.py` |
-| `mecha_kit.py` | Nothing by itself: house walls, roofs and slabs, a tighter texture layout, and delivery for models of 8 px a block |
+| `mecha_kit.py` | Nothing by itself: house walls, roofs and slabs, a tighter texture layout, delivery for models of 8 px a block, and `unflicker`, which grows a box by a hair where two faces would share a plane |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
 
 **What code has to know**
