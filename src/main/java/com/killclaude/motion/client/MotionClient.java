@@ -1,0 +1,100 @@
+package com.killclaude.motion.client;
+
+import com.killclaude.KcIds;
+import com.killclaude.KillClaude;
+import com.killclaude.motion.Motions;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.net.MotionPayload;
+import com.killclaude.world.tube.TubeRideEntity;
+import com.zigythebird.playeranim.animation.PlayerAnimResources;
+import com.zigythebird.playeranim.animation.PlayerAnimationController;
+import com.zigythebird.playeranim.api.PlayerAnimationAccess;
+import com.zigythebird.playeranim.api.PlayerAnimationFactory;
+import com.zigythebird.playeranimcore.animation.Animation;
+import com.zigythebird.playeranimcore.animation.RawAnimation;
+import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
+import com.zigythebird.playeranimcore.animation.layered.modifier.AdjustmentModifier;
+import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
+import com.zigythebird.playeranimcore.easing.EasingType;
+import com.zigythebird.playeranimcore.enums.PlayState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/**
+ * The player's body (docs/MOTION.md), in three layers, each over the one before: the steps ({@link Footwork}), what lasts
+ * as long as something is so (a ride through a tube), and single moves the server names.
+ */
+public final class MotionClient {
+    private MotionClient() {}
+
+    private static final ResourceLocation STEPS = KcIds.id("steps"), STATE = KcIds.id("state"), MOVE = KcIds.id("move");
+    /** Ticks from one pose into the next. A blow must not lose its first moment to it. */
+    private static final int INTO_MOVE = 2, INTO_STATE = 5, OUT = 4;
+
+    public static void init() {
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(STEPS, 500, Footwork::new);
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(STATE, 1000, StateLayer::new);
+        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(MOVE, 1500, player -> new PlayerAnimationController(player, (controller, data, setter) -> PlayState.STOP));
+        KcNetwork.onMotion = MotionClient::receive;
+        NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre event) -> {
+            if (event.getEntity() instanceof AbstractClientPlayer player) TubePose.face(player, event.getPartialTick());
+        });
+    }
+
+    private static void receive(MotionPayload payload) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.getEntity(payload.player()) instanceof AbstractClientPlayer player) play(player, payload.motion(), payload.ticks());
+    }
+
+    public static void play(AbstractClientPlayer player, String motion, int ticks) {
+        if (!(PlayerAnimationAccess.getPlayerAnimationLayer(player, MOVE) instanceof PlayerAnimationController layer)) return;
+        layer.removeModifierIf(modifier -> modifier instanceof SpeedModifier);
+        if (motion.isEmpty()) {
+            rest(layer);
+            return;
+        }
+        Animation animation = PlayerAnimResources.getAnimation(KcIds.id(motion));
+        if (animation == null) {
+            KillClaude.LOGGER.warn("No player animation {}", motion);
+            return;
+        }
+        if (ticks > 0) layer.addModifierLast(new SpeedModifier(animation.length() / ticks));
+        layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(INTO_MOVE, EasingType.EASE_OUT_SINE), animation, true);
+    }
+
+    /** Back into what is below. "rest" moves nothing: only while something plays does the library fade. */
+    private static void rest(PlayerAnimationController layer) {
+        Animation rest = PlayerAnimResources.getAnimation(KcIds.id("rest"));
+        if (layer.isActive() && rest != null) layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(OUT, EasingType.EASE_IN_OUT_SINE), rest, true);
+    }
+
+    /** For pictures: one moment of a move, on a player who doesn't tick. */
+    public static void hold(AbstractClientPlayer player, Animation animation, float at) {
+        if (PlayerAnimationAccess.getPlayerAnimationLayer(player, MOVE) instanceof PlayerAnimationController layer) layer.triggerAnimation(RawAnimation.begin().thenPlayAndHold(animation), at);
+    }
+
+    /** What is so right now, and lasts. */
+    private static final class StateLayer extends PlayerAnimationController {
+        private String playing = "";
+
+        StateLayer(AbstractClientPlayer player) {
+            super(player, (controller, data, setter) -> PlayState.STOP);
+            addModifierLast(new AdjustmentModifier(bone -> bone.equals("body") ? TubePose.body(player, getAnimationData()) : java.util.Optional.empty()));
+        }
+
+        @Override
+        public void tick(com.zigythebird.playeranimcore.animation.AnimationData data) {
+            String now = player.getVehicle() instanceof TubeRideEntity ? Motions.TUBE : "";
+            if (!now.equals(playing)) {
+                playing = now;
+                Animation animation = now.isEmpty() ? null : PlayerAnimResources.getAnimation(KcIds.id(now));
+                if (animation == null) rest(this);
+                else replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(INTO_STATE, EasingType.EASE_IN_OUT_SINE), animation, true);
+            }
+            super.tick(data);
+        }
+    }
+}
