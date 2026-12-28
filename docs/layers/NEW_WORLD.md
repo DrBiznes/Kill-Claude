@@ -1,6 +1,6 @@
 # Building a layer 3 world: what holds for both
 
-For whoever builds [Cold Storage](cold_storage/README.md) or [The Cache](cache/README.md). Their pages say what to build, this one how it gets into the game and what is still missing. Checked against the trunk at `92ba44f2`, 2026-12-27. If the code says otherwise, the code is right.
+For whoever builds [Cold Storage](cold_storage/README.md) or [The Cache](cache/README.md). After 0.1.0 also [The Fine Print](fine_print/README.md), which is only designed, and then Cold Storage [moves to layer 2](COLD_STORAGE_AS_LAYER_2.md). Their pages say what to build, this one how it gets into the game and what is still missing. Checked against the trunk at `92ba44f2`, 2026-12-27. If the code says otherwise, the code is right.
 
 ## 0. New on 2026-12-28: you are layer 3, and you don't wait
 
