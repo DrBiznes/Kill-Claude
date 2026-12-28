@@ -162,7 +162,10 @@ public class SiphonEntity extends BossEntity {
                         sl.sendParticles(ParticleTypes.FALLING_WATER, getX(), getY(1.2), getZ(), 8, 1.0, 0.4, 1.0, 0.1);
                     }
                 }
-                if (ticks >= current.telegraph) enter(EnemyState.ATTACK);
+                if (ticks >= current.telegraph) {
+                    enter(EnemyState.ATTACK);
+                    triggerAction("attack_" + attackName());
+                }
             }
             case ATTACK -> {
                 if (current == Attack.INHALE) {
@@ -215,6 +218,7 @@ public class SiphonEntity extends BossEntity {
             playEnemySound(SoundEvents.GENERIC_SPLASH, 1.2f, 1.0f);
         }
         enter(EnemyState.TELEGRAPH);
+        triggerAction("telegraph_" + attackName());
     }
 
     private void pullPlayers(int ticks) {
@@ -261,6 +265,11 @@ public class SiphonEntity extends BossEntity {
     @Override
     protected String attackName() {
         return current != null ? current.name().toLowerCase(java.util.Locale.ROOT) : "inhale";
+    }
+
+    @Override
+    protected List<String> attackNames() {
+        return List.of("inhale", "jet", "puddles");
     }
 
     @Override

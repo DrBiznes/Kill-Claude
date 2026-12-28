@@ -199,6 +199,11 @@ public class BoilerEntity extends BossEntity implements FloorMarks {
         return attackKind().anim;
     }
 
+    @Override
+    protected List<String> attackNames() {
+        return List.of("embers", "steam", "stomp");
+    }
+
     private boolean inPool() {
         Vec3 c = arena().centre();
         return Math.hypot(getX() - c.x, getZ() - c.z) <= arena().poolRadius() + 0.5;
