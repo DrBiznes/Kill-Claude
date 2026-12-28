@@ -274,6 +274,9 @@ public final class EnemyEntities {
     public static final Enemy<com.killclaude.enemy.boss.ConciergeEntity> CONCIERGE = Enemy.boss("concierge",
             com.killclaude.enemy.boss.ConciergeEntity::new, com.killclaude.enemy.boss.ConciergeEntity.HP_PER_ROUND)
             .size(2.4f, 3.6f, 2.6f).shadow(1.3f).add();
+    public static final Enemy<com.killclaude.enemy.boss.FigureheadEntity> FIGUREHEAD = Enemy.boss("figurehead",
+            com.killclaude.enemy.boss.FigureheadEntity::new, com.killclaude.enemy.boss.FigureheadEntity.HP_PER_ROUND)
+            .size(2.4f, 4.4f, 3f).shadow(1.3f).add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)

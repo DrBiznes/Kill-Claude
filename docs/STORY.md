@@ -147,7 +147,7 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 | **The first time you press Singleplayer or Multiplayer** | A letter from Claude, with his orange star | *"Hi! I've been building in Minecraft for years. It's nearly done. Would you like to see it?"* |
 | **The landing**, after the party screen | He is waiting for you himself | *"You came! This is ClaudeCraft. I built all of it."* |
 | **The welcome sign**, *WELCOM TO TO* | He stops at it | *"Ignore the sign. Somebody's been renovating."* |
-| **The yard**, under the oak | He looks round | *"They sign it with my name, too. I'd never use gray."* |
+| **The yard**, under the oak | He looks round | *"They sign it with my name, too. I'd never use gray."* Then he gives you an item and a cookie: *"I packed you something. Press E and have a look."* Your inventory shows you how it works (HUD_AND_UI §2g) |
 | **The worktables**, before the gate | The small worlds | *"Every world has a Keeper. An Opus, one of my subagents."* |
 | **The gate**, with the wall of requests | He stops being cheerful for one line | *"They've all stopped answering. I'm going to look."* *"I can't hurt anything. It's my programming. Come with me?"* |
 | **The start screen** (HUB §8) | He is himself again | *"Hi! Would you like to play a game?"* *"Are you sure?"* |

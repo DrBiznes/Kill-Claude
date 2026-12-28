@@ -29,7 +29,7 @@ Decisions:
 - **The row is always centred,** so a host waiting alone is in the middle of the shot.
 - **Chat stays usable** (T), and Escape opens the pause menu.
 - **Singleplayer goes through the same screen** (**Decided**, james, 2026-12-27): you pick your starting items and press Play, but nothing opens to others and no address shows (`Home.Door.SOLO`).
-- **Someone who came in by Singleplayer** can still invite: the pause menu has **Invite friends** in the top right corner.
+- **Someone who came in by Singleplayer** can still invite: the pause menu has **Invite friends**.
 
 ### 1a. Everyone needs the same build
 

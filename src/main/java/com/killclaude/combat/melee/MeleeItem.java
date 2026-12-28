@@ -10,6 +10,7 @@ import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.combat.weapon.KitTuning;
+import com.killclaude.motion.Motions;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +90,7 @@ public class MeleeItem extends ActionItem {
     public void deselected(ServerPlayer player) {
         State s = STATES.get(player.getUUID());
         if (s == null) return;
+        if (s.use != null || s.coming != null) Motions.stop(player);
         if (s.use != null) finish(player, s);
         s.coming = null;
         s.step = 0;
@@ -174,8 +176,9 @@ public class MeleeItem extends ActionItem {
 
     // --- helpers --------------------------------------------------------------------------------
 
-    /** Tells the player's own client what the hands do and where it carries them. */
+    /** Tells the player's own client what the hands do and where it carries them, and everybody what the body does. */
     static void show(ServerPlayer player, Move move, double speed, Vec3 push, int glide) {
+        if (move.motion() != null) Motions.play(player, move.motion(), move.ticks(speed));
         // A test's player has nobody at the other end.
         if (player.connection != null && player.connection.hasChannel(MeleePayload.TYPE)) PacketDistributor.sendToPlayer(player, new MeleePayload(move, (float) speed, push, glide));
     }

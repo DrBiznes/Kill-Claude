@@ -2,6 +2,7 @@ package com.killclaude.client.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.reply.ReplyModule;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.motion.client.MotionClient;
@@ -21,6 +22,7 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -72,10 +74,14 @@ public final class MotionShots {
         figures = new RemotePlayer[MOMENTS];
         for (int i = 0; i < MOMENTS; i++) {
             RemotePlayer figure = figures[i] = new RemotePlayer(mc.level, new GameProfile(UUID.nameUUIDFromBytes(new byte[] {4}), "Motion"));
-            ItemStack held = name.startsWith("reply") ? new ItemStack(ReplyModule.REPLY_ALL.get()) : name.startsWith("blade") ? new ItemStack(KitRegistry.BLADE.get()) : ItemStack.EMPTY;
+            ItemStack held = name.startsWith("reply") ? new ItemStack(ReplyModule.REPLY_ALL.get()) : name.startsWith("blade") ? new ItemStack(KitRegistry.BLADE.get()) : name.startsWith("chain_") ? new ItemStack(chained(name)) : ItemStack.EMPTY;
             figure.setItemSlot(EquipmentSlot.MAINHAND, held);
             MotionClient.hold(figure, animation, animation.length() * i / (MOMENTS - 1));
         }
+    }
+
+    private static Item chained(String name) {
+        return (name.endsWith("thrust") || name.endsWith("skewer") ? MeleeModule.POINTER : name.contains("cut") || name.endsWith("dance") ? MeleeModule.TAB_AND_SHIFT : MeleeModule.LEGACY_CODE).get();
     }
 
     private static final class Sheet extends Screen {

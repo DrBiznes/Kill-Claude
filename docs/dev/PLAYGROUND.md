@@ -39,7 +39,7 @@ noon. It is a combat zone (`CombatZones`), so weapons, enemies, our HP and the H
 
 Press **Q** (the key for dropping things, whatever yours is; with Ctrl it still drops). Tap it to open and close the menu, or hold it and let go.
 
-- **In creative the inventory key opens it too,** in place of Minecraft's item list. In fight mode that key opens what you carry, as in a run.
+- **In creative the inventory key opens it too,** in place of Minecraft's item list. In fight mode that key opens what you carry, as in a run. The pause menu has **Playground menu** where a run has its map.
 - **Game mode:** the three pictures under the list are creative, fight mode and spectator. Minecraft's own switch, F3 + F4, works as well (for the host). Enemies don't see a creative player and a double jump would be flying, so sending enemies, taking a move and the jump course put you in fight mode, and say so.
 - **It opens where you are:** on the guns at the weapon range, on the enemies in the arena, on SLED RUN beside the sled. If you picked another page there, it comes back to that one. The bottom left of the screen
   names the place when you come to it.

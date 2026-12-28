@@ -45,6 +45,7 @@ public final class CacheDoors {
             if (OPEN_SLOTS.contains(id)) openHatch(site, s, id);
             else shutHatch(s, id);
         }
+        cargoCage(site, s);
     }
 
     /** Working copper hatch with a lift chamber behind it, registered as a branch slot. */
@@ -111,6 +112,34 @@ public final class CacheDoors {
         BlockPos in = p.approach();
         site.arrival(gate, in.getX() + 0.5, in.getY(), in.getZ() + 0.5, face.toYRot());
         site.labels.put(gate, new Vec3(hx + face.getStepX() * 1.6 + 0.5, f + 5.4, hz + face.getStepZ() * 1.6 + 0.5));
+    }
+
+    /** The way up into The Wreck: a cargo cage on the sand under its bow, on four chains. It only ever holds that branch. */
+    private static void cargoCage(Site site, Sculpt s) {
+        String id = com.killclaude.rooms.content.branches.wreck.Wreck.ID, gate = "gate_" + id;
+        int x = -68, z = -33, f = Cache.SAND + 1, top = f + 5;
+        s.clear(x - 3, f, z - 3, x + 7, top, z + 3);
+        s.box(x - 3, f - 1, z - 3, x + 3, f - 1, z + 3, Blocks.DARK_OAK_PLANKS);
+        s.box(x - 1, f - 1, z - 1, x + 1, f - 1, z + 1, Blocks.WAXED_CUT_COPPER);
+        s.box(x + 4, f - 1, z - 3, x + 7, f - 1, z + 3, Blocks.SMOOTH_SANDSTONE);
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+            boolean ex = Math.abs(dx) == 3, ez = Math.abs(dz) == 3;
+            s.set(x + dx, top, z + dz, ex || ez ? Blocks.STRIPPED_DARK_OAK_WOOD : Blocks.DARK_OAK_PLANKS);
+            if (ex && ez) s.box(x + dx, f, z + dz, x + dx, top - 1, z + dz, Blocks.STRIPPED_DARK_OAK_WOOD);
+            else if (ez || dx == -3) s.box(x + dx, f, z + dz, x + dx, top - 1, z + dz, Blocks.WAXED_COPPER_GRATE);
+        }
+        s.box(x + 3, top - 1, z - 2, x + 3, top - 1, z + 2, Blocks.STRIPPED_DARK_OAK_WOOD);
+        s.set(x, top, z, Blocks.OCHRE_FROGLIGHT);
+        for (int side = -1; side <= 1; side += 2) {
+            s.set(x + 3, top - 1, z + side * 2, Blocks.OCHRE_FROGLIGHT);
+            for (int dx : new int[] {-2, 2}) for (int y = top + 1; y < top + 30 && s.v.isAir(x + dx, y, z + side * 2); y++) s.set(x + dx, y, z + side * 2, Blocks.CHAIN);
+        }
+        site.door(gate, x + 3, f, z - 2, x + 3, top - 2, z + 2, Blocks.WAXED_COPPER_GRATE.defaultBlockState(), true);
+        site.slots.add(id);
+        site.portals.add(new Site.Portal(gate, box(x - 2, f, z - 2, x + 2, f + 2, z + 2), true, "wing:" + id));
+        site.arrival(gate, x + 6.5, f, z + 0.5, -90);
+        site.labels.put(gate, new Vec3(x + 4.6, top + 1.8, z + 0.5));
+        site.camera("wreck_cage", -52, f + 5, -26, -68, f + 5, -33);
     }
 
     /** Shut copper hatch grown over with dry-safe coral/prismarine (not a slot). */

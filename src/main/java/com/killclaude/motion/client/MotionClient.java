@@ -6,6 +6,9 @@ import com.killclaude.motion.Motions;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.MotionPayload;
 import com.killclaude.world.tube.TubeRideEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import com.zigythebird.playeranim.animation.PlayerAnimManager;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
@@ -15,11 +18,13 @@ import com.zigythebird.playeranimcore.animation.RawAnimation;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AdjustmentModifier;
 import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
+import com.zigythebird.playeranimcore.bones.PlayerAnimBone;
 import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.HumanoidArm;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -69,6 +74,16 @@ public final class MotionClient {
     private static void rest(PlayerAnimationController layer) {
         Animation rest = PlayerAnimResources.getAnimation(KcIds.id("rest"));
         if (layer.isActive() && rest != null) layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(OUT, EasingType.EASE_IN_OUT_SINE), rest, true);
+    }
+
+    /** The library turns what vanilla draws in the hands. For what we draw there ourselves, this does, once the pose stands in the hand as vanilla puts it. */
+    public static void tipItem(AbstractClientPlayer player, HumanoidArm arm, PoseStack pose) {
+        PlayerAnimManager all = PlayerAnimationAccess.getPlayerAnimManager(player);
+        if (!all.isActive()) return;
+        PlayerAnimBone bone = all.get3DTransform(new PlayerAnimBone(arm == HumanoidArm.LEFT ? "left_item" : "right_item"));
+        pose.mulPose(Axis.ZP.rotation(-bone.getRotY()));
+        pose.mulPose(Axis.YP.rotation(bone.getRotZ()));
+        pose.mulPose(Axis.XP.rotation(-bone.getRotX()));
     }
 
     /** For pictures: one moment of a move, on a player who doesn't tick. */

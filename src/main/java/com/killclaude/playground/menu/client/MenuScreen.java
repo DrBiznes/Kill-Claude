@@ -1,6 +1,7 @@
 package com.killclaude.playground.menu.client;
 
 import com.killclaude.client.hud.Ui;
+import com.killclaude.client.pack.ItemCard;
 import com.killclaude.playground.menu.MenuPayload;
 import com.killclaude.playground.menu.MenuPayload.Button;
 import com.killclaude.playground.menu.MenuPayload.Page;
@@ -33,7 +34,7 @@ import org.lwjgl.glfw.GLFW;
  * page you picked, or whatever fits the words you typed. Tap its key to open and close it, or hold the key and let go.
  */
 final class MenuScreen extends Screen {
-    private static final int MOST_WIDE = 480, MOST_TALL = 300, PAD = 8, LIST = 132, MODE = 20, LINE = 13, TILE = 26, GAP = 3, TILE_WIDE = 100, HEAD = 22, FOOT = 14;
+    private static final int MOST_WIDE = 480, MOST_TALL = 300, PAD = 8, LIST = 132, MODE = 20, CARD = 128, LINE = 13, TILE = 26, GAP = 3, TILE_WIDE = 100, HEAD = 22, FOOT = 14;
     /** Held longer than this, the key closes the menu when it is let go. */
     private static final long HELD = 350;
     private static final int RECENT = 9;
@@ -281,7 +282,16 @@ final class MenuScreen extends Screen {
         String line = says.getString().isEmpty() ? hint() : says.getString();
         g.drawString(font, Ui.fit(font, line, rightWide()), rightX(), foot, failed ? Ui.RED : Ui.PLATE, false);
         modes(g, mouseX, mouseY);
-        if (over != null && !over.button().icon().isEmpty()) g.renderTooltip(font, over.button().icon(), mouseX, mouseY);
+        if (over != null && !over.button().icon().isEmpty()) card(g, over.button().icon(), mouseX, mouseY);
+    }
+
+    /** The card the inventory shows, beside the mouse. */
+    private void card(GuiGraphics g, ItemStack item, int mouseX, int mouseY) {
+        int tall = Math.min(height - 8, ItemCard.height(item, CARD)), left = mouseX + 12 + CARD > width - 4 ? mouseX - 12 - CARD : mouseX + 12;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400);
+        ItemCard.draw(g, item, 0, null, left, Mth.clamp(mouseY - 12, 4, Math.max(4, height - 4 - tall)), CARD, height - 8);
+        g.pose().popPose();
     }
 
     private String hint() {

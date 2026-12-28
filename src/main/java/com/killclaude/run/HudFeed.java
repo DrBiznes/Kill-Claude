@@ -13,6 +13,7 @@ import com.killclaude.items.Tokens;
 import com.killclaude.net.BuildsPayload;
 import com.killclaude.net.HudPayload;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.net.RunStatusPayload;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +29,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Feeds our HUD (HUD_AND_UI §2): difficulty, what the boss bars mean, the party's health and builds, and the
@@ -52,6 +54,7 @@ public final class HudFeed {
     /** Shown where there is no run; 0 shows none. */
     public static double extraDifficulty;
     public static boolean extraClock;
+    public static @Nullable RunStatusPayload extraStatus;
 
     public static void init() {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
@@ -71,6 +74,7 @@ public final class HudFeed {
         EXTRA_BUILDS.clear();
         extraDifficulty = 0;
         extraClock = false;
+        extraStatus = null;
     }
 
     /** Says what a boss bar is about. Call it every tick of the fight; it is forgotten soon after the last call. */
@@ -91,6 +95,8 @@ public final class HudFeed {
             HudPayload payload = payload(player, zone, run, party, fights);
             if (!payload.equals(SENT.put(player.getUUID(), payload))) KcNetwork.sendToPlayer(player, payload);
             if (zone && now % BUILDS_INTERVAL == 0) KcNetwork.sendToPlayer(player, builds(party));
+            RunStatusPayload status = run != null ? run.status(player) : extraStatus;
+            if (zone && status != null && now % BUILDS_INTERVAL == 0) KcNetwork.sendToPlayer(player, status);
         }
     }
 

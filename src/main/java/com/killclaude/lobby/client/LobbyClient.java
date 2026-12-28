@@ -12,7 +12,6 @@ import com.killclaude.world.hub.gate.client.GateClient;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -27,7 +26,6 @@ import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
@@ -78,7 +76,6 @@ public final class LobbyClient {
         bus.addListener((CustomizeGuiOverlayEvent.Chat event) -> {
             if (waiting() && camera != null) event.setPosY(event.getPosY() - LobbyScreen.CHAT_LIFT);
         });
-        bus.addListener(LobbyClient::addInviteButton);
     }
 
     /** What the big button does. */
@@ -158,20 +155,20 @@ public final class LobbyClient {
         return entity;
     }
 
-    /** For a host in the playground, or who came in by Singleplayer and wants company after all: the pause menu's top right corner. */
-    private static void addInviteButton(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof PauseScreen pause) || !pause.showsPauseMenu() || !InviteLink.canHost()) return;
-        boolean open = InviteLink.state() == InviteLink.State.OPEN;
-        Button button = Button.builder(Component.translatable("killclaude.lobby.invite." + (open ? "copy" : "open")), pressed -> {
-            if (InviteLink.state() == InviteLink.State.OPEN) {
-                InviteLink.copyAddress();
-                pressed.setMessage(Component.translatable("killclaude.lobby.invite.copied"));
-            } else {
-                InviteLink.open();
-                // Back to the game, where e4mc's message shows up.
-                Minecraft.getInstance().setScreen(null);
-            }
-        }).bounds(pause.width - 106, 6, 100, 20).build();
-        event.addListener(button);
+    /** Whether the pause menu offers it: also to a host who came in by Singleplayer and wants company after all. */
+    public static boolean canInvite() {
+        return InviteLink.canHost();
+    }
+
+    /** What the button there does. */
+    public static void invite(Button pressed) {
+        if (InviteLink.state() == InviteLink.State.OPEN) {
+            InviteLink.copyAddress();
+            pressed.setMessage(Component.translatable("killclaude.lobby.invite.copied"));
+        } else {
+            InviteLink.open();
+            // Back to the game, where e4mc's message shows up.
+            Minecraft.getInstance().setScreen(null);
+        }
     }
 }

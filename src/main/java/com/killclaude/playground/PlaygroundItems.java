@@ -1,6 +1,8 @@
 package com.killclaude.playground;
 
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.GunTuning;
+import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.PackRules;
@@ -25,7 +27,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /** {@code /killclaude playground items ...}: the wiring behind the items console. */
-final class PlaygroundItems {
+public final class PlaygroundItems {
     private PlaygroundItems() {}
 
     private static List<ItemStack> pair(Passive small, Passive big, int copies) {
@@ -92,8 +94,7 @@ final class PlaygroundItems {
                     return mixed.size();
                 }))
                 .then(button("full", player -> {
-                    ItemStack filler = new ItemStack(Items.STICK, 64);
-                    while (PackRules.freeSlot(player.getInventory(), filler) >= 0) player.getInventory().add(filler.copy());
+                    fill(player, Passive.HEARTBEAT_PENDANT);
                     ItemEntity lying = new ItemEntity(player.level(), player.getX(), player.getY() + 0.5, player.getZ(), new ItemStack(ItemModule.item(Passive.HEARTBEAT_PENDANT)), 0, 0, 0);
                     lying.setNoPickUpDelay();
                     player.level().addFreshEntity(lying);
@@ -112,6 +113,24 @@ final class PlaygroundItems {
                     say(player, Component.translatable("killclaude.playground.items.reset"));
                     return 1;
                 }));
+    }
+
+    /** The pack full of items, all but this one and two or three copies of some, and the hotbar full of weapons. */
+    public static void fill(ServerPlayer player, Passive but) {
+        Inventory inventory = player.getInventory();
+        int n = 0;
+        for (Passive passive : Passive.values()) {
+            ItemStack stack = new ItemStack(ItemModule.item(passive), 1 + n % 3);
+            if (passive == but || passive == Passive.SWAP_SPACE || passive.shopOnly() || inventory.countItem(stack.getItem()) > 0 || PackRules.freeSlot(inventory, stack) < 0) continue;
+            inventory.add(stack);
+            n++;
+        }
+        for (WeaponLoot.Entry entry : WeaponLoot.all()) {
+            ItemStack weapon = entry.stack().get();
+            // Not the one the full chests hold.
+            if (!weapon.is(GunKit.gun(GunTuning.MUSKET).getItem()) && PackRules.freeSlot(inventory, weapon) >= 0) inventory.add(weapon);
+        }
+        inventory.player.inventoryMenu.broadcastChanges();
     }
 
     private static List<ItemStack> stacks(int copies, Passive... passives) {

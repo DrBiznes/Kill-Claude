@@ -89,8 +89,8 @@ final class CachePlaces {
             out.add(new int[] {at[0], at[1], 5});
             out.add(new int[] {at[2], at[3], 4});
         }
-        // The big chest, the way into the grotto, and the walk of the locals.
-        out.addAll(List.of(new int[] {20, 86, 5}, new int[] {36, -112, 7}, new int[] {8, 84, 7}));
+        // The big chest, the way into the grotto, the walk of the locals, and the cage under the wreck.
+        out.addAll(List.of(new int[] {20, 86, 5}, new int[] {36, -112, 7}, new int[] {8, 84, 7}, new int[] {-66, -33, 9}));
         out.addAll(CacheFinds.KEPT);
         out.addAll(CacheWorks.KEPT);
         return List.copyOf(out);

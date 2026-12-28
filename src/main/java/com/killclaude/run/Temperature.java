@@ -60,6 +60,11 @@ public enum Temperature {
         return Component.translatable("killclaude.temperature", degrees, displayName()).withStyle(colour);
     }
 
+    /** "0.7 Normal", in its colour. */
+    public Component brief() {
+        return Component.translatable("killclaude.temperature.button", degrees, displayName()).withStyle(colour);
+    }
+
     public int colour() {
         return 0xFF000000 | java.util.Objects.requireNonNull(colour.getColor());
     }

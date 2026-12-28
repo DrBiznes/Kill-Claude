@@ -1,9 +1,11 @@
 package com.killclaude.rooms.chest;
 
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.items.ItemKind;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
+import com.killclaude.items.swap.Swaps;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
@@ -288,6 +290,7 @@ public final class Chests implements SavePart {
         boolean choice = spot.kind().chooseOne() && box.entries.size() > 1;
         if (choice && what == ChestUsePayload.ALL) return;
         boolean full = false, any = false;
+        Entry noRoom = null;
         // The best first, in case there isn't room for everything.
         for (Entry entry : List.copyOf(box.entries).reversed()) {
             if (what != ChestUsePayload.ALL && entry.id != what) continue;
@@ -300,6 +303,7 @@ public final class Chests implements SavePart {
                 took += most - stack.getCount();
                 if (stack.isEmpty()) continue;
                 full = true;
+                if (noRoom == null && (what != ChestUsePayload.ALL || !ItemKind.of(stack).inHand || WeaponLoot.isWeapon(stack)) && Swaps.needed(player, stack)) noRoom = entry;
                 break;
             }
             if (entry.count == 0) box.entries.remove(entry);
@@ -311,9 +315,21 @@ public final class Chests implements SavePart {
             if (tier(entry.one) == Tier.LEGENDARY.ordinal()) legendary(player, entry.one.copy());
             break;
         }
-        if (full) player.displayClientMessage(Component.translatable("killclaude.chest.full").withStyle(ChatFormatting.RED), true);
+        if (noRoom != null) swap(player, spot, box, noRoom, what == ChestUsePayload.ALL);
+        else if (full) player.displayClientMessage(Component.translatable("killclaude.chest.full").withStyle(ChatFormatting.RED), true);
         if (any) player.inventoryMenu.broadcastChanges();
         tell(player, spot, ChestPayload.What.IS);
+    }
+
+    /** There is no slot for this one: they say what it replaces, and until then it waits in the chest. If they wanted everything, the rest comes next. */
+    private void swap(ServerPlayer player, Spot spot, Box box, Entry entry, boolean all) {
+        Swaps.offer(player, entry.one.copyWithCount(entry.count), 0, () -> box(spot, player.getUUID()) == box && box.entries.contains(entry) && reaches(player, spot), old -> {
+            int before = entry.count;
+            take(player, spot, entry.id);
+            if (entry.count == before) return false;
+            if (all && !box.entries.isEmpty()) take(player, spot, ChestUsePayload.ALL);
+            return true;
+        });
     }
 
     private void refuse(ServerPlayer player, Spot spot, Component why) {

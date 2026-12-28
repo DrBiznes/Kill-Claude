@@ -1,13 +1,18 @@
 package com.killclaude.rooms.chest;
 
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.LootRolls;
+import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Passive;
 import com.killclaude.items.Tier;
 import com.killclaude.items.Tokens;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundBuilder;
+import com.killclaude.playground.PlaygroundItems;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.Plot;
 import com.killclaude.playground.StationButton;
@@ -38,7 +43,7 @@ public final class ChestStation extends BasicStation {
     private static final int[] AT = {2, 5, 8, 11, 14, 17, 21};
 
     /** What the chests hold, until another button says otherwise. */
-    private enum Holds { REAL, ONE, FOUR, STACK, LEGENDARY }
+    private enum Holds { REAL, ONE, FOUR, STACK, LEGENDARY, NEW }
 
     private static Holds holds = Holds.REAL;
     private static boolean prices;
@@ -61,8 +66,10 @@ public final class ChestStation extends BasicStation {
                 holding("stack", "A stack", "in each", Holds.STACK),
                 holding("legendary", "A Legendary", "in each", Holds.LEGENDARY),
                 StationButton.toggle("prices", "They cost Tokens", () -> prices ? "YES" : "NO", player -> prices = !prices),
-                StationButton.action("full", "Full inventory", "then take one", player -> {
-                    for (int i = 0; i < 36; i++) if (player.getInventory().getItem(i).isEmpty()) player.getInventory().setItem(i, new ItemStack(Items.STICK, 64));
+                action("full", "Full inventory", "swap for them", (player, row) -> {
+                    holds = Holds.NEW;
+                    row.shutFor(player);
+                    PlaygroundItems.fill(player, Passive.WEBHOOK);
                 }),
                 action("friend", "A friend opens", "what you see", (player, row) -> {
                     row.shutFor(player);
@@ -204,6 +211,8 @@ public final class ChestStation extends BasicStation {
                 case ONE -> List.of(golden.get(0));
                 case FOUR -> golden;
                 case STACK -> List.of(new ItemStack(Items.ARROW, 48), golden.get(1));
+                // Nothing the full pack has, so there is no room for either.
+                case NEW -> List.of(new ItemStack(ItemModule.item(Passive.WEBHOOK), 2), GunKit.gun(GunTuning.MUSKET));
                 case LEGENDARY -> List.of(golden.get(1), legendary(player, random));
             };
         }
