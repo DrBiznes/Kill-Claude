@@ -42,6 +42,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -576,7 +577,7 @@ public final class Run {
     }
 
     /** Playtest shortcuts, from the playground's Loot run console. */
-    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT, SHOP, MOVES }
+    public enum Trial { NONE, LOOT, FINALE, WOOL, LIFT, SHOP, LOCALS, MOVES }
 
     void trial(Trial trial) {
         if (trial == Trial.MOVES) {
@@ -609,6 +610,17 @@ public final class Run {
                 for (ServerPlayer player : party()) {
                     hub.forgetGround(player, at);
                     teleport(player, at, clerk.faces().getOpposite().toYRot());
+                }
+            });
+        } else if (trial == Trial.LOCALS) {
+            party().forEach(p -> Tokens.add(p, 100));
+            hub.site.locals.stream().filter(Site.Local::keeper).findFirst().ifPresent(keeper -> {
+                // At the edge of their roof, one step down from where they stand.
+                Direction out = Direction.fromYRot(keeper.yaw());
+                Vec3 at = hub.site.world(Vec3.atBottomCenterOf(keeper.pos().below().relative(out, 6)));
+                for (ServerPlayer player : party()) {
+                    hub.forgetGround(player, at);
+                    teleport(player, at, out.getOpposite().toYRot());
                 }
             });
         } else if (trial == Trial.LIFT && !hub.site.lifts.isEmpty()) {

@@ -1,0 +1,112 @@
+package com.killclaude.world.locals.client;
+
+import com.killclaude.KcIds;
+import com.killclaude.client.SpeechBubble;
+import com.killclaude.world.locals.Act;
+import com.killclaude.world.locals.Folk;
+import com.killclaude.world.locals.LocalEntity;
+import com.killclaude.world.locals.Locals;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoEntityRenderer;
+
+/** Draws the locals: a model for each people, a paint for each of them, and only what they hold. */
+public final class LocalClient {
+    private LocalClient() {}
+
+    public static void init(IEventBus modBus) {
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(Locals.LOCAL.get(), Renderer::new));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, LocalClient::onClick);
+    }
+
+    /** Our weapons take the right click for themselves, and in a run everybody has one in hand. */
+    private static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
+        Minecraft game = Minecraft.getInstance();
+        if (!event.isUseItem() || event.isCanceled() || game.player == null || !(game.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LocalEntity local)) return;
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+        event.getKeyMapping().setDown(false);
+        game.gameMode.interact(game.player, local, InteractionHand.MAIN_HAND);
+    }
+
+    private static final class Model extends GeoModel<LocalEntity> {
+        private static final ResourceLocation[] SHAPES = new ResourceLocation[Folk.values().length], MOVES = new ResourceLocation[SHAPES.length];
+        private static final ResourceLocation[][] PAINTS = new ResourceLocation[SHAPES.length][Folk.PAINTS];
+
+        static {
+            for (Folk folk : Folk.values()) {
+                int i = folk.ordinal();
+                SHAPES[i] = KcIds.id("geo/entity/" + folk.id() + ".geo.json");
+                MOVES[i] = KcIds.id("animations/entity/" + folk.id() + ".animation.json");
+                for (int paint = 1; paint <= Folk.PAINTS; paint++) PAINTS[i][paint - 1] = KcIds.id("textures/entity/" + folk.id() + "_" + paint + ".png");
+            }
+        }
+
+        @Override
+        public ResourceLocation getModelResource(LocalEntity local) {
+            return SHAPES[local.folk().ordinal()];
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(LocalEntity local) {
+            return PAINTS[local.folk().ordinal()][(local.paint() - 1) % Folk.PAINTS];
+        }
+
+        @Override
+        public ResourceLocation getAnimationResource(LocalEntity local) {
+            return MOVES[local.folk().ordinal()];
+        }
+    }
+
+    private static final class Renderer extends GeoEntityRenderer<LocalEntity> {
+        Renderer(EntityRendererProvider.Context context) {
+            super(context, new Model());
+            shadowRadius = 0.4f;
+        }
+
+        /** The Bottlings are glass with holes in it. */
+        @Override
+        public RenderType getRenderType(LocalEntity local, ResourceLocation texture, @Nullable MultiBufferSource buffers, float partialTick) {
+            return RenderType.entityCutoutNoCull(texture);
+        }
+
+        @Override
+        public void preRender(PoseStack pose, LocalEntity local, BakedGeoModel model, @Nullable MultiBufferSource buffers, @Nullable VertexConsumer buffer,
+                boolean isReRender, float partialTick, int light, int overlay, int colour) {
+            super.preRender(pose, local, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
+            // The model is shared, so every bone is set for every one of them.
+            for (Act act : Act.values()) {
+                if (!act.holds.isEmpty()) model.getBone(act.holds).ifPresent(bone -> bone.setHidden(act != local.act() || local.mood() != LocalEntity.Mood.USUAL));
+            }
+            model.getBone("apron").ifPresent(bone -> bone.setHidden(!local.keeper()));
+        }
+
+        /** The bubble takes the name tag's place while they talk, and nobody calls out while they hide. */
+        @Override
+        public boolean shouldShowName(LocalEntity local) {
+            return !local.talking() && local.mood() != LocalEntity.Mood.HIDING && super.shouldShowName(local) && entityRenderDispatcher.distanceToSqr(local) < 10 * 10;
+        }
+
+        @Override
+        public void render(LocalEntity local, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+            super.render(local, yaw, partialTick, pose, buffers, light);
+            SpeechBubble.draw(local, 1.35, local.says().getString(), local.saysFor() + partialTick, partialTick, pose, buffers, entityRenderDispatcher, getFont());
+        }
+    }
+}

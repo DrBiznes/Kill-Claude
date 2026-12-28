@@ -21,6 +21,7 @@ import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
 import com.killclaude.run.save.Saved;
 import com.killclaude.world.shop.ShopkeeperEntity;
+import com.killclaude.world.shop.Vendor;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -73,6 +74,8 @@ public final class SiteLoot implements SavePart {
     private Map<BlockPos, Offer> offers = Map.of();
     @NotSaved("made again from the seed")
     private final ShopStaff staff;
+    @NotSaved("made again from the seed")
+    private final LocalStaff locals;
     /** Null until setup, or from the save. */
     @Saved("shop")
     private ShopPlan plan;
@@ -89,6 +92,7 @@ public final class SiteLoot implements SavePart {
     SiteLoot(LiveSite live) {
         this.live = live;
         this.staff = new ShopStaff(live);
+        this.locals = new LocalStaff(live);
         this.chests = new Chests(live.site.id, new RunChests(live));
         live.run.keep(this);
         live.run.keep(chests);
@@ -105,6 +109,11 @@ public final class SiteLoot implements SavePart {
         for (Site.Goods goods : site.goods) {
             if (goods.meal() != null) {
                 out.put(goods.pos(), new Offer(goods, goods.meal().stack(), Economy.mealPrice(goods.meal(), layer)));
+                continue;
+            }
+            if (goods.shelf() != null) {
+                ItemStack stack = java.util.Objects.requireNonNull(site.localShop).stock(goods.shelf(), seed ^ (site.id + goods.id()).hashCode() * 31L);
+                if (!stack.isEmpty()) out.put(goods.pos(), new Offer(goods, stack, LocalShop.price(goods.shelf(), stack, layer)));
                 continue;
             }
             // Nobody in particular: the shelves must not depend on what one player carries.
@@ -188,7 +197,7 @@ public final class SiteLoot implements SavePart {
 
     /** What everyone here already had looks used: for a party that has just come back. */
     public void partyIsBack() {
-        offers.values().stream().filter(offer -> offer.goods().meal() == null).forEach(offer -> finishIfAllHad(GOODS, offer.goods().id(), offer.goods().pos()));
+        offers.values().stream().filter(offer -> offer.goods().meal() == null).forEach(this::finishIfAllHad);
     }
 
     @Override
@@ -235,6 +244,7 @@ public final class SiteLoot implements SavePart {
         live.chests().look();
         if (asideFor == null) putAside();
         staff.tick(plan, asideFor);
+        locals.tick();
     }
 
     /** Waits for the party, because the seed's choice is one of them. */
@@ -255,6 +265,7 @@ public final class SiteLoot implements SavePart {
     void end() {
         chests.end();
         staff.end();
+        locals.end();
     }
 
     /** What was settled before the layer began. A saved run has to keep it. */
@@ -265,6 +276,17 @@ public final class SiteLoot implements SavePart {
     /** Whoever is behind a counter right now. */
     public List<ShopkeeperEntity> staff() {
         return staff.all();
+    }
+
+    /** The people who live here. */
+    public LocalStaff locals() {
+        return locals;
+    }
+
+    /** Whether this player can't buy this any more: they have it, or in the locals' shop something else from there. */
+    public boolean had(Offer offer, ServerPlayer player) {
+        if (offer.goods().shelf() == null) return live.facts().has(GOODS, offer.goods().id(), player);
+        return live.site.goods.stream().anyMatch(g -> g.shelf() != null && live.facts().has(GOODS, g.id(), player));
     }
 
     private void chest(String id, ChestKind kind, BlockPos pos, Direction facing, boolean shines) {
@@ -317,9 +339,10 @@ public final class SiteLoot implements SavePart {
             refuse(player, Component.translatable("killclaude.hotfix.full"));
             return;
         }
-        ShopkeeperEntity keeper = staff.of(offer.goods());
-        if (live.facts().has(GOODS, offer.goods().id(), player)) {
-            refuse(player, Component.translatable("killclaude.loot.bought"));
+        boolean theirs = offer.goods().shelf() != null;
+        Vendor keeper = theirs ? locals.keeper() : staff.of(offer.goods());
+        if (had(offer, player)) {
+            refuse(player, Component.translatable(theirs ? "killclaude.local.one" : "killclaude.loot.bought"));
             if (keeper != null) keeper.alreadyHad();
             return;
         }
@@ -339,7 +362,7 @@ public final class SiteLoot implements SavePart {
         live.facts().mark(GOODS, offer.goods().id(), player);
         ammo.forEach(stack -> toss(player, pos, stack));
         live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
-        finishIfAllHad(GOODS, offer.goods().id(), pos);
+        finishIfAllHad(offer);
     }
 
     /** Out of the chest and at the player it is for. Nobody else can pick it up, and it does not despawn. */
@@ -392,8 +415,10 @@ public final class SiteLoot implements SavePart {
         live.run.pay(RunEvent.Pay.STASH, Economy.pay(Economy.STASH_PAY, live.run.layer()), Component.translatable("killclaude.loot.stash"));
     }
 
-    private void finishIfAllHad(String kind, String id, BlockPos pos) {
-        if (live.run.party().stream().allMatch(p -> live.facts().has(kind, id, p))) use(pos);
+    private void finishIfAllHad(Offer offer) {
+        if (!live.run.party().stream().allMatch(p -> had(offer, p))) return;
+        if (offer.goods().shelf() == null) use(offer.goods().pos());
+        else offers.values().stream().filter(o -> o.goods().shelf() != null).forEach(o -> use(o.goods().pos()));
     }
 
     /** Shows that there is nothing left here. */

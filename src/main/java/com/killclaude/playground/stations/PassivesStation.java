@@ -28,7 +28,8 @@ public final class PassivesStation extends BasicStation {
     static List<StationButton> oneEach(boolean accessories) {
         List<StationButton> out = new ArrayList<>();
         for (Passive passive : Passive.values()) {
-            if (passive.accessory != accessories) continue;
+            // The board of the locals has what only they sell.
+            if (passive.accessory != accessories || passive.shopOnly()) continue;
             ItemStack item = new ItemStack(ItemModule.item(passive));
             out.add(StationButton.action(passive.name().toLowerCase(Locale.ROOT), item.getHoverName().getString(), "",
                     player -> Hands.giveAll(player, List.of(new ItemStack(ItemModule.item(passive))))));
