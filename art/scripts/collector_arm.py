@@ -73,9 +73,10 @@ def lying(parts,at=Z,lift=0):
     return out
 SEG=11; WIDE=(14,13,12,11,10,9); TOP=SEG*6
 def arm_():
-    bones=[Bone('root',None,Z)]
+    # The collar at the floor stays level when the arm falls over.
+    bones=[Bone('root',None,Z),Bone('foot','root',Z,[Cube((-8.5,-3,-8.5),(17,4,17),'old',worn(seed=40,much=3))])]
     for i,w in enumerate(WIDE):
-        bones.append(Bone(f'seg_{i+1}',f'seg_{i}' if i else 'root',(0,SEG*i,0),length(SEG*i,SEG,w,i*3)+([Cube((-8.5,-3,-8.5),(17,4,17),'old',worn(seed=40,much=3))] if not i else [])))
+        bones.append(Bone(f'seg_{i+1}',f'seg_{i}' if i else 'root',(0,SEG*i,0),length(SEG*i,SEG,w,i*3)))
     y=TOP
     bones.append(Bone('hand','seg_6',(0,y,0),[Cube((-5,y,-5),(10,3,10),'gilt'),Cube((-6,y+2,-5),(12,5,10),'old',worn(seed=22)),Cube((-5,y+2,-6),(10,5,12),'old',worn(seed=23)),sucker(0,y+2.5,-6,4)]))
     def finger(n,piv,o,inner):
@@ -97,7 +98,7 @@ LONG=2.36                                # stretched flat the anchor's end is 13
 def bend(xs,hand=0,z=(0,)*6,hz=0,yaw=0):
     """Six bends from the floor up. Less than 0 is forward."""
     p={f'seg_{i+1}':((x,yaw if i==0 else 0,s),) for i,(x,s) in enumerate(zip(xs,z))}; p['hand']=((hand,0,hz),); return p
-def at(p,b,pos=None,sc=None): r=p.get(b,((0,0,0),)); return up(p,{b:(r[0],pos,sc)})
+def at(p,b,pos=None,sc=None): r=p.get(b,((0,0,0),)); return up(p,{b:(r[0],pos,sc)},{'foot':(None,(0,min(0,pos[1]),0))} if b=='seg_1' and pos else {})
 def swell(p,i,k):
     """A bulge that wanders up the hose of an arm. What is above it stays as it was."""
     names=[f'seg_{n}' for n in range(1,7)]+['hand']; q=dict(p)
@@ -130,7 +131,7 @@ def moves():
     A('telegraph_hose',1,'hold',[(0,S0),(.35,aim,OUT),(.5,swell(aim,1,1.25)),(.6,swell(aim,2,1.3)),(.7,swell(aim,3,1.35)),(.8,swell(aim,4,1.4)),(1,swell(braced,5,1.45),S)])
     jet=lambda s,i,k=1.25:swell(bend((18+s,14,-8,-32-s,-40,-26),-16+2*s,(0,s,-s,2*s,-2*s,s),3*s),i,k)
     A('attack_hose',.4,'loop',[(0,jet(1,1)),(.1,jet(-1,2)),(.2,jet(1,3)),(.3,jet(-1,4)),(.4,jet(1,1))])
-    hug=lambda s:bend((6,0,-22,-46,-54,-44),-38,(0,s,2*s,2*s,s,s),2*s)
+    hug=lambda s:bend((10,6,-18,-46,-52,-42),-36,(0,s,2*s,2*s,s,s),2*s)
     shake=lambda s:bend((3,2,1,0,-2,-3),0,(1*s,3*s,5*s,6*s,7*s,8*s),14*s)
     A('telegraph_idol',1.3,'hold',[(0,S0),(.5,hug(0),OUT),*[(round(.6+.1*i,2),hug((-1)**i)) for i in range(5)],(1.1,hug(0)),(1.3,shake(0),IN)])
     A('attack_idol',.5,'loop',[(0,shake(0)),(.1,shake(1),S),(.2,shake(-1),S),(.35,shake(1),S),(.45,shake(-.6),S),(.5,shake(0))])
