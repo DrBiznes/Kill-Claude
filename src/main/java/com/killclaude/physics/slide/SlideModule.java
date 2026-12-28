@@ -28,6 +28,14 @@ public final class SlideModule {
     public static final DeferredBlock<IceBlock> ICE = BLOCKS.registerBlock("slide_ice", IceBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(2.0f, 6.0f).friction(0.98f).sound(SoundType.GLASS).noLootTable());
 
+    /** The same, but it pushes a sled on. */
+    public static final DeferredBlock<IceBlock> BOOST = BLOCKS.registerBlock("slide_boost", IceBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(2.0f, 6.0f).friction(0.98f).sound(SoundType.GLASS).noLootTable().lightLevel(state -> 10));
+
+    /** What a sled is made of. There is no item of it. */
+    public static final DeferredBlock<SledBlock> SLED = BLOCKS.registerBlock("sled_deck", SledBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0f, 3600000.0f).sound(SoundType.WOOD).noLootTable().noOcclusion());
+
     /** Lives in the sled's own block grid (tag {@code sable:retain_in_sub_level}). */
     public static final DeferredHolder<EntityType<?>, EntityType<SledSeatEntity>> SEAT = ENTITIES.register("sled_seat",
             () -> EntityType.Builder.<SledSeatEntity>of(SledSeatEntity::new, MobCategory.MISC)
@@ -35,6 +43,7 @@ public final class SlideModule {
 
     static {
         ITEMS.registerSimpleBlockItem(ICE);
+        ITEMS.registerSimpleBlockItem(BOOST);
     }
 
     public static void init(IEventBus modBus) {
@@ -43,8 +52,14 @@ public final class SlideModule {
         ENTITIES.register(modBus);
         SableBridge.onPrePhysicsTick(FreeSled::physics);
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
-            if (event.getLevel() instanceof ServerLevel level) FreeSled.tick(level);
+            if (event.getLevel() instanceof ServerLevel level) {
+                FreeSled.tick(level);
+                SledRun.tick(level);
+            }
         });
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> FreeSled.clear());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            FreeSled.clear();
+            SledRun.clear();
+        });
     }
 }

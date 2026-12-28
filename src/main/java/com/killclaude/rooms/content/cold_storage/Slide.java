@@ -11,7 +11,7 @@ import java.util.List;
 final class Slide {
     private Slide() {}
 
-    private static final int SEA = -1, LAND = 0;
+    private static final Chute.Kind SEA = Chute.Kind.OPEN_LEFT, LAND = Chute.Kind.WALLED;
 
     /** From beside the lighthouse north along the face over the harbor, round over the open sea, down the back, and through the hill to the shore. */
     static final Chute CHUTE = new Chute(List.of(

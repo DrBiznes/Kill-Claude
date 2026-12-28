@@ -40,12 +40,14 @@ public final class FreeSled {
     private static final double SIDE = 1.15, END = 1.9;
     static final double RIDES = 0.5;
     /** The runners' springs, per mass: how stiff, how damped, and the hardest they push. */
-    private static final double STIFF = 260, DAMP = 17, HARDEST = 90;
+    private static final double STIFF = 260, DAMP = 17, HARDEST = 140;
     /** Share of the sideways speed the runners take away each second, and of the forward speed; and the air's drag. */
-    private static final double GRIP = 1.9, RUBS = 0.03, AIR = 0.0035;
+    private static final double GRIP = 2.4, RUBS = 0.02, AIR = 0.003, KEEPS = 0.85;
+    /** More pull down a slope than a body has by itself, so that a gentle one is quick too. */
+    private static final double WAX = 9;
     /** Radians per second at full lock, how quickly it gets there, and how strongly the runners turn it into its own way. */
     private static final double TURNS = 1.7, TURN_IN = 7, FOLLOWS = 1.5;
-    private static final double KICK = 9, KICK_TO = 5, HEELS = 9, HOP = 6.2;
+    private static final double KICK = 9, KICK_TO = 7, HEELS = 9, HOP = 6.2, BOOST = 22, BOOST_TO = 22;
     private static final int REST = 25, HOP_REST = 16;
 
     private static final Map<UUID, FreeSled> ALL = new HashMap<>();
@@ -59,7 +61,7 @@ public final class FreeSled {
     private final SledSeatEntity[] taken = new SledSeatEntity[2];
     private double steer, push;
     private int down, lastHop;
-    private boolean flew;
+    private boolean flew, boosted, wasBoosted;
     private double fell;
     /** A robot's hands. */
     private double @Nullable [] robot;
@@ -85,7 +87,8 @@ public final class FreeSled {
     }
 
     private static BlockState deck(int x, int z) {
-        return (x == 0 ? Blocks.SPRUCE_PLANKS : Blocks.MANGROVE_PLANKS).defaultBlockState();
+        // Its nose is z+ in its own grid, so x- is the right hand side.
+        return SlideModule.SLED.get().defaultBlockState().setValue(SledBlock.X, x + 1).setValue(SledBlock.Z, z + LONG);
     }
 
     public static String name(String owner) {
@@ -120,6 +123,10 @@ public final class FreeSled {
 
     public Vec3 nose(ServerLevel level) {
         return SableBridge.direction(level, id, new Vec3(0, 0, 1));
+    }
+
+    public ResourceKey<Level> level() {
+        return level;
     }
 
     /** How many of its four runners are on the ground. */
@@ -181,9 +188,14 @@ public final class FreeSled {
         if (down >= 2) {
             Vec3 across = left.subtract(slope.scale(left.dot(slope))).normalize(), on = nose.subtract(slope.scale(nose.dot(slope))).normalize();
             double side = v.dot(across), forth = v.dot(on);
-            Vec3 change = across.scale(-side * Math.min(1, GRIP * dt)).add(on.scale(-forth * RUBS * dt));
+            // What the runners take from a skid mostly goes into the way ahead: a bend costs little speed.
+            double grips = Math.min(1, GRIP * dt), kept = Math.sqrt(forth * forth + side * side * (1 - (1 - grips) * (1 - grips)) * KEEPS) - Math.abs(forth);
+            Vec3 change = across.scale(-side * grips).add(on.scale(Math.signum(forth) * kept - forth * RUBS * dt));
+            change = change.add(slope.scale(slope.y).subtract(0, 1, 0).scale(WAX * dt));
             if (push > 0.1 && forth < KICK_TO) change = change.add(on.scale(KICK * push * dt));
             if (push < -0.1 && speed > 0.2) change = change.subtract(v.scale(Math.min(1, HEELS * dt / speed)));
+            boosted = boost(level, middle);
+            if (boosted && forth < BOOST_TO) change = change.add(on.scale(BOOST * dt));
             SableBridge.addVelocity(level, id, change);
             // The runners want to go where the nose points, so the nose comes round to where the sled goes.
             Vec3 flat = v.multiply(1, 0, 1);
@@ -197,6 +209,11 @@ public final class FreeSled {
             SableBridge.turn(level, id, new Vec3(0, 1, 0), steer * TURNS, Math.min(1, 2 * dt));
         }
         SableBridge.addVelocity(level, id, v.scale(-Math.min(0.2, AIR * speed * dt)));
+    }
+
+    private static boolean boost(ServerLevel level, Vec3 middle) {
+        for (double down = 0.2; down < 1.7; down += 0.5) if (level.getBlockState(BlockPos.containing(middle.x, middle.y - down, middle.z)).is(SlideModule.BOOST.get())) return true;
+        return false;
     }
 
     private static Vec3 at(Vec3 foot, double y) {
@@ -305,6 +322,11 @@ public final class FreeSled {
         }
         flew = false;
         fell = 0;
+        if (boosted && !wasBoosted) {
+            play(level, at, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1, 1.2f);
+            level.sendParticles(ParticleTypes.FIREWORK, at.x, at.y, at.z, 20, 1, 0.2, 1, 0.15);
+        }
+        wasBoosted = boosted;
         double speed = v.horizontalDistance();
         if (speed < 2) return;
         double drift = Math.abs(v.dot(SableBridge.direction(level, id, new Vec3(1, 0, 0))));
