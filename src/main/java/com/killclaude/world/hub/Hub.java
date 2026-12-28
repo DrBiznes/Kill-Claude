@@ -48,7 +48,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -369,10 +372,11 @@ public final class Hub {
         Playground.enter(player);
     }
 
-    /** The furniture is for looking at. What you hold still works. */
+    /** The furniture is for looking at, all but doors and what makes a sound. What you hold still works. */
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!isHub(event.getLevel()) || event.getEntity().isCreative()) return;
-        if (!(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock)) event.setUseBlock(TriState.FALSE);
+        Block block = event.getLevel().getBlockState(event.getPos()).getBlock();
+        if (!(block instanceof DoorBlock || block instanceof NoteBlock || block instanceof BellBlock)) event.setUseBlock(TriState.FALSE);
     }
 
     // ---- For the playground ---------------------------------------------------------------------

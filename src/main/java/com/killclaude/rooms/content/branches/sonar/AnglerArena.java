@@ -3,6 +3,7 @@ package com.killclaude.rooms.content.branches.sonar;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.boss.AnglerEntity;
 import com.killclaude.rooms.level.Site;
+import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
@@ -10,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 final class AnglerArena {
     private AnglerArena() {}
 
-    static void build(Site site, String fight, Vec3 middle, double radius) {
+    static void build(Site site, SonarWave bells, String fight, Vec3 middle, double radius) {
         site.bosses.put(fight, new Site.Boss(
                 EnemyEntities.ANGLER.id(),
                 middle.add(0, 3, 4),
@@ -25,7 +26,11 @@ final class AnglerArena {
                         return radius;
                     }
                 }),
-                (live, round) -> live.run.say(Component.translatable("killclaude.boss.angler.round" + round)),
+                (live, round) -> {
+                    // It has learnt what the bells do to it.
+                    for (String bell : round == 1 ? List.of("west", "east") : List.of("west", "east", "north", "south")) bells.felt(live, bell);
+                    live.run.say(Component.translatable("killclaude.boss.angler.round" + round));
+                },
                 player -> {}));
     }
 }

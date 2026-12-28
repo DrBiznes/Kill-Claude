@@ -176,7 +176,7 @@ public final class LobbySelfTest {
     /** Comes while the others are in a run: picks what to play next, and watches until then. */
     private static void late(Minecraft mc) {
         if (step == 0 && LobbyClient.waiting() && mc.screen != null && stepTicks > 100) {
-            send(new LobbyActionPayload(Action.CHOOSE, "chakram"));
+            send(new LobbyActionPayload(Action.CHOOSE, "revolver"));
             next(mc, "late");
         } else if (step == 1 && stepTicks == 20) {
             if (!press(mc, "killclaude.lobby.button.watch")) finish(mc, "FAIL: no button to watch the run");

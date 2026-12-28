@@ -1,6 +1,6 @@
 package com.killclaude.world.shop;
 
-import com.killclaude.combat.thrown.ThrownModule;
+import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundBuilder;
@@ -105,7 +105,7 @@ public final class ShopkeeperStation extends BasicStation {
     }
 
     private static ItemStack ware(Stage stage) {
-        return stage.ordinal() % 2 == 0 ? new ItemStack(ThrownModule.CHAKRAM.get()) : new ItemStack(Items.BREAD);
+        return stage.ordinal() % 2 == 0 ? new ItemStack(KitRegistry.BLADE.get()) : new ItemStack(Items.BREAD);
     }
 
     private static Vec3 shelf(Plot plot, Stage stage) {

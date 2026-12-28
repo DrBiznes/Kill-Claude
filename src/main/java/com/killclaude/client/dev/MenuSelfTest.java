@@ -171,7 +171,7 @@ public final class MenuSelfTest {
             double scale = mc.getWindow().getGuiScale();
             pointAt((mc.screen.width / 2.0 + 25) * scale, (mc.screen.height - 27) * scale);
         });
-        for (StartingSet set : new StartingSet[] {StartingSet.CHAKRAM, StartingSet.REVOLVER, StartingSet.BLADE, StartingSet.WAND}) {
+        for (StartingSet set : new StartingSet[] {StartingSet.REVOLVER, StartingSet.BLADE, StartingSet.WAND}) {
             step("press " + set.id(), () -> LobbyClient.waiting() && mc.screen != null, 5, () -> press("killclaude.set." + set.id()));
             step("look at " + set.id(), () -> LobbyClient.waiting() && mc.screen != null, 20, () -> {
                 // A new screen puts the mouse back in the middle.

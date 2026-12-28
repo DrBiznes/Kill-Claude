@@ -6,7 +6,7 @@ import com.killclaude.combat.StruckBlocks;
 import com.killclaude.combat.arsenal.ActionItem;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
-import com.killclaude.combat.shove.ShoveModule;
+import com.killclaude.combat.reply.ReplyModule;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.dev.ItemGameTests.Stage;
@@ -45,8 +45,7 @@ public final class LooseHitGameTests {
         Stage s = new Stage(helper, AT);
         SableBridge.removeInside(s.level, new AABB(AT).inflate(30));
         List<Use> uses = new ArrayList<>();
-        uses.add(action(s, "force push", ShoveModule.FORCE_PUSH.get(), false, 1, 30));
-        uses.add(action(s, "chakram", ThrownModule.CHAKRAM.get(), false, 1, 60));
+        uses.add(action(s, "reply all", ReplyModule.REPLY_ALL.get(), false, 1, 30));
         // At the floor in front of the crate: thrown at the crate itself it bounces back to the thrower.
         Use grenade = action(s, "grenade", ThrownModule.HARD_RESET.get(), false, 1, 60);
         uses.add(new Use("grenade", 60, () -> {

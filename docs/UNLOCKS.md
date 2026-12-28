@@ -37,7 +37,6 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Attention Head | Rare | Defeat 3 bosses |
 | Circuit Breaker | Rare | Win 3 fights with two hearts or less left |
 | Swap Space | Rare | Carry 15 different items at once |
-| Force Push | Rare | Open a golden chest |
 | Orphan Process | Legendary | Defeat 5 enemies within 3 seconds |
 | Blast Radius | Legendary | Defeat 8 enemies within 3 seconds |
 | Cherry-Pick | Legendary | Open 3 golden chests |

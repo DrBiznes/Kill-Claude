@@ -9,6 +9,7 @@ import com.killclaude.run.Run;
 import com.killclaude.run.RunEvent;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
+import com.killclaude.sound.MusicPayload.Focus;
 import com.killclaude.watch.Watchers;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
@@ -78,6 +79,8 @@ public final class Conductor {
         /** Ticks left of a boss's cut, by place. */
         final Map<String, Integer> cut = new HashMap<>();
         int pulse, sinceCalmer;
+        /** Asked for by whoever runs this part of the way, for everybody. It comes before all other music. */
+        @Nullable MusicPayload cue;
 
         Score(Run run) {
             this.run = run;
@@ -88,6 +91,17 @@ public final class Conductor {
     private static Score of(Run run) {
         if (score == null || score.run != run) score = new Score(run);
         return score;
+    }
+
+    /**
+     * A part of the way with a song of its own, until the next one or the end of the run.
+     *
+     * @param moment one of {@link Tracks#ending}, or empty: then the music breaks off and it stays silent
+     * @param focus  see {@link Focus}. A boss fight decides that itself
+     */
+    public static void cue(Run run, String moment, Focus focus) {
+        Tracks.Moment what = Tracks.ending(moment);
+        of(run).cue = (what == null ? new MusicPayload(0, "", false, false, true, 0, -1) : new MusicPayload(serial(), what.first().id(), true, false, false, -1, -1)).with(focus);
     }
 
     private static void heard(Run run, RunEvent event) {
@@ -102,6 +116,7 @@ public final class Conductor {
                 Score s = of(run);
                 s.fights.clear();
                 s.calm.stop();
+                s.cue = null;
             }
             default -> {}
         }
@@ -138,10 +153,12 @@ public final class Conductor {
                 if (fight.boss() != null && (here || fight.place().equals(place))) boss = fight;
                 else if (here) pressed.add(id);
             }
-            if (boss != null) {
+            if (s.cue != null) {
+                out.put(id, boss != null ? s.cue.with(Focus.FIGHT) : s.cue);
+            } else if (boss != null) {
                 pressed.remove(id);
-                out.put(id, new MusicPayload(boss.serial(), boss.boss().id(), true, false, false, 0, -1));
-            } else if (!quietPlease && place.equals(run.map())) {
+                out.put(id, new MusicPayload(boss.serial(), boss.boss().id(), true, false, false, 0, -1, Focus.FIGHT));
+            } else if (!quietPlease && !run.stage() && place.equals(run.map())) {
                 exploring.add(id);
             }
         }
@@ -151,7 +168,9 @@ public final class Conductor {
             if (out.containsKey(id)) continue;
             MusicPayload hears = exploring.contains(id) ? s.calm.heardBy(id) : MusicPayload.SILENCE;
             if (s.cut.containsKey(run.placeOf(player)) && hears.track().isEmpty()) hears = new MusicPayload(0, "", false, false, true, 0, -1);
-            out.put(id, pressed.contains(id) ? hears.withPulse(s.pulse) : hears);
+            if (pressed.contains(id)) hears = hears.withPulse(s.pulse).with(Focus.FIGHT);
+            else if (!run.placeOf(player).equals(run.map())) hears = hears.with(Focus.INSIDE);
+            out.put(id, hears);
         }
     }
 
@@ -213,12 +232,12 @@ public final class Conductor {
 
         static void play(Tracks.Moment what, Track track, boolean fight) {
             moment = what;
-            now = new MusicPayload(serial(), track.id(), fight, false, false, 0, -1);
+            now = new MusicPayload(serial(), track.id(), fight, false, false, 0, -1, fight ? Focus.FIGHT : Focus.OPEN);
         }
 
         /** One round further, three in all. */
         static void round() {
-            if (now != null && now.loop()) now = new MusicPayload(now.serial(), now.track(), true, false, false, (now.step() + 1) % 3, -1);
+            if (now != null && now.loop()) now = new MusicPayload(now.serial(), now.track(), true, false, false, (now.step() + 1) % 3, -1, Focus.FIGHT);
         }
 
         /** The small fight, one level more; after the highest it is won. */
@@ -226,7 +245,13 @@ public final class Conductor {
             int level = now == null ? 0 : now.pulse() + 1;
             if (moment != null) level = 0;
             moment = null;
-            now = level > 4 ? null : MusicPayload.SILENCE.withPulse(level);
+            now = level > 4 ? null : MusicPayload.SILENCE.withPulse(level).with(Focus.FIGHT);
+        }
+
+        /** No music, only how busy somebody is. */
+        static void focus(Focus focus) {
+            moment = null;
+            now = MusicPayload.SILENCE.with(focus);
         }
 
         static int round(Tracks.Moment what) {

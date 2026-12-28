@@ -6,7 +6,6 @@ import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.spell.SpellModule;
-import com.killclaude.combat.thrown.ThrownModule;
 import com.killclaude.items.ItemModule;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,8 +26,7 @@ public enum StartingSet {
     BLADE("duelist"),
     /** The Blackpowder Revolver and a good supply of bullets; after that the Pacer keeps it fed. */
     REVOLVER("gunslinger"),
-    WAND("mage"),
-    CHAKRAM("thrower");
+    WAND("mage");
 
     /** Enough until the first chests and the canteen. */
     public static final int BREAD = 4;
@@ -47,7 +45,7 @@ public enum StartingSet {
     /** What this set's weapon is: chests favour more of it. */
     public WeaponLoot.Kind sort() {
         return switch (this) {
-            case BLADE, CHAKRAM -> WeaponLoot.Kind.MELEE_THROWN;
+            case BLADE -> WeaponLoot.Kind.MELEE_THROWN;
             case REVOLVER -> WeaponLoot.Kind.GUN;
             case WAND -> WeaponLoot.Kind.WAND;
         };
@@ -88,7 +86,6 @@ public enum StartingSet {
                     () -> KillClaude.LOGGER.warn("Starting item {} is not registered", KcIds.BLADE));
             case REVOLVER -> items.add(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER));
             case WAND -> items.add(new ItemStack(SpellModule.SPARK_WAND.get()));
-            case CHAKRAM -> items.add(new ItemStack(ThrownModule.CHAKRAM.get()));
         }
         items.add(new ItemStack(ItemModule.HOTFIX.get()));
         items.add(new ItemStack(SpellModule.SCROLL_OF_INTERRUPT.get()));

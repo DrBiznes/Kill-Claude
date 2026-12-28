@@ -4,15 +4,16 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.enemy.mod.Modifier;
 import com.killclaude.enemy.mod.Modifiers;
 import com.killclaude.physics.BodyNavigation;
+import com.killclaude.sound.KcSounds;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -451,6 +452,7 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
             setEnemyState(EnemyState.DYING);
             getNavigation().stop();
             triggerAction("death");
+            playEnemySound(KcSounds.ENEMY_OFF.value(), 0.5f, 0.9f + getRandom().nextFloat() * 0.2f);
             if (this.modifier != null) this.modifier.onDeath(this);
         }
     }
@@ -502,14 +504,24 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
         return false;
     }
 
+    private EnemyVoice voice() {
+        return EnemyVoice.of(BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath());
+    }
+
+    /** The bigger, the deeper. */
+    @Override
+    public float getVoicePitch() {
+        return super.getVoicePitch() * Mth.clamp(1.25f - 0.2f * getBbWidth(), 0.7f, 1.15f);
+    }
+
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.AMETHYST_BLOCK_HIT;
+        return voice().hurt();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.AMETHYST_BLOCK_BREAK;
+        return voice().death();
     }
 
     // ---------------------------------------------------------------- save
