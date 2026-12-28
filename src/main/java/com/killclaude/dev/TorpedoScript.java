@@ -49,16 +49,24 @@ final class TorpedoScript {
             then(50, p -> result(p.getVehicle() == null && p.position().distanceTo(tube.land()) < 5 && p.getHealth() >= p.getMaxHealth(), tube.id() + ": off at " + p.position() + ", wanted " + tube.land() + ", health " + p.getHealth()));
             then(0, p -> result(crates(p.serverLevel(), tube).distanceTo(crates[0]) > 0.8, tube.id() + ": the torpedo moved the crates from " + crates[0] + " to " + crates(p.serverLevel(), tube)));
         }
-        // Letting go in the air.
-        press(buttons, "torpedo/there", 20);
-        then(16, p -> PlaygroundSelfTest.walk = "w");
-        then(55, p -> PlaygroundSelfTest.walk = "");
-        then(8, p -> {
-            result(p.getVehicle() instanceof TorpedoEntity, "in the air at " + p.position());
-            p.stopRiding();
-        });
-        then(100, p -> result(p.getVehicle() == null && p.position().y > board.plot().origin().getY() + 6, "let go, and still flying at " + p.position()));
-        then(0, p -> result(p.getHealth() >= p.getMaxHealth() && PhysicsRegistry.count(p.serverLevel(), TorpedoPlot.OWNER) == 18, "down at " + p.position() + ", health " + p.getHealth() + ", bodies " + PhysicsRegistry.count(p.serverLevel(), TorpedoPlot.OWNER)));
+        // Letting go in the air with the real sneak key: you fly on. More than once, because it depends on which packet comes first.
+        for (int i = 0; i < 4; i++) {
+            Vec3[] from = new Vec3[1];
+            press(buttons, "torpedo/there", 20);
+            then(16, p -> PlaygroundSelfTest.walk = "w");
+            then(48, p -> PlaygroundSelfTest.walk = "");
+            then(6, p -> {
+                result(p.getVehicle() instanceof TorpedoEntity, "in the air at " + p.position());
+                from[0] = p.position();
+                PlaygroundSelfTest.holdSneak = true;
+            });
+            then(80, p -> {
+                PlaygroundSelfTest.holdSneak = false;
+                result(p.getVehicle() == null, "let go at " + p.position());
+            });
+            then(0, p -> result(p.getHealth() >= p.getMaxHealth() && p.position().z - from[0].z > 8, "flew on " + (p.position().z - from[0].z) + " blocks, down at " + p.position() + ", health " + p.getHealth()));
+        }
+        then(0, p -> result(PhysicsRegistry.count(p.serverLevel(), TorpedoPlot.OWNER) == 18, "bodies " + PhysicsRegistry.count(p.serverLevel(), TorpedoPlot.OWNER)));
     }
 
     /** The middle of the crates behind this tube's landing. */

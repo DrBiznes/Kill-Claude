@@ -1,6 +1,7 @@
 package com.killclaude.physics.torpedo;
 
 import com.killclaude.camera.Films;
+import com.killclaude.combat.arsenal.DelayedHits;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -158,14 +159,23 @@ public final class TorpedoEntity extends Entity {
         player.resetFallDistance();
     }
 
+    private static void fling(Entity who, Vec3 way) {
+        who.setDeltaMovement(way);
+        who.hurtMarked = true;
+    }
+
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         Tube tube = tube();
         double flown = flown(1);
         if (level().isClientSide || tube == null || flown < 1 || flown >= tube.ticks()) return;
-        passenger.setDeltaMovement(Tube.way(tube.speed(), flown).scale(0.8));
-        passenger.hurtMarked = true;
+        Vec3 on = Tube.way(tube.speed(), flown).scale(0.8);
+        fling(passenger, on);
+        // Their own game drops a push that comes before the news that they are off.
+        DelayedHits.later(2, () -> {
+            if (!passenger.isRemoved() && !passenger.isPassenger() && !passenger.onGround()) fling(passenger, on);
+        });
     }
 
     @Override
