@@ -320,6 +320,9 @@ dependencies {
     implementation "maven.modrinth:perspective-api:${perspective_api_version}"
     // Player Animation Library: the player's body plays our animation files (docs/MOTION.md). Client only.
     implementation "maven.modrinth:player-animation-library:${player_animation_file}"
+    // Entity Model and Entity Texture Features: resource packs animate the player's body, our moves go on top (docs/MOTION.md §4). Optional.
+    compileOnly "maven.modrinth:entity-model-features:${emf_version}"
+    compileOnly "maven.modrinth:entitytexturefeatures:${etf_version}"
     // Minecraft Cursor: shows our mouse cursors (docs/HUD_AND_UI.md §6b). Client only, and no code of ours calls it.
     runtimeOnly "maven.modrinth:minecraft-cursor:${minecraft_cursor_file}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
