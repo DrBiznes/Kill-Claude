@@ -17,7 +17,13 @@ What comes after the last layer. In 0.1.0 that is layer 3, later layer 4. The st
 
 The portal home snaps halfway. You land on a road through the sky, made of scraps of every world Claude built. His island is ahead from the first step, small, then larger. An orange light goes before you: it is what is left of him, and it never speaks.
 
+**Built** (2026-12-28, `ending/road`). A robot has played every stretch from its own button on the board THE LONG WAY HOME. No person has yet. What is still Claude's guess and wants a playtest: the speeds of the seam, how fast the road falls, how long the street is.
+
 One level, straight ahead, four stretches. Falling costs what it does everywhere (BOSSES §1, rule 7) and puts you back at the last safe ground.
+
+**The island on the horizon** is a picture (`IslandAhead`), as its chunks are far out of sight. At the start it hangs higher and is bigger than it really is, or the road would hide it. When the gate breaks it is where it belongs, and the real one takes over.
+
+**Not saved in between.** A run that is left starts the road again. If everybody dies, the run is over, as everywhere.
 
 ### 1a. Two versions at once (2½ min)
 
@@ -34,19 +40,21 @@ A glowing **seam** cuts the road lengthwise or across. On one side stands Claude
 The seam bursts. Pieces of worlds crash into one another and each lasts 15 to 25 seconds: down a slope of Cold Storage's ice, under The Sandbox's falling sand, along The Cache with the tide behind you, past worlds nobody has played yet. **No new rule,** only ones the
 player has met or sees at once. The road falls away behind the last player, slowly enough for the slowest.
 
-### 1c. You become the boss (2½ min)
+### 1c. You become the boss (2 min)
 
-A dead end, an army, and the empty Guardians, sitting open. **You climb in where the Keeper sat.**
+A dead end, a wall, and the empty Guardians, sitting open. **You climb in where the Keeper sat:** walk up to one and you are in it.
 
-- **The run's Guardians,** in the order you beat them, then **The Rough Draft**: Claude's first try at one, never finished, all scaffolding and oak. With three layers that is four seats for four players. Alone you find the last one you beat.
+- **The run's Guardians,** the last one you beat first, then **The Rough Draft**: Claude's first try at one, never finished, all scaffolding and oak. There are as many as players. Alone you find the last one you beat.
 - **Everything in front of you breaks.** Grok's walls, his army, his towers. It is not a fight you can lose: the machine takes no damage. It is the reward for the whole run.
-- Its end is a gate as high as the sky. All machines hit it together, or one alone four times, and everybody falls through towards the island.
+- **The street:** ten walls, 32 blocks apart. Between them: watch towers, five copies of one house, a maze that only people without a Guardian would need, a hole to hop over, Grok's statue of himself, and then the first four again. A tower comes down once a quarter of its foot is gone.
+- **Nobody is without one.** Whoever falls off, comes back into the game or dawdled at the dead end sits in theirs again after a moment.
+- **Its end is a gate** as high as the sky, with his eye on it. All machines hit it within 2 seconds, or it takes four blows from anybody. Then it bursts, and everybody is carried in a long arc down to the island.
 
 **Driving** (§3) is the same for all. What tells them apart is one move each on the right button.
 
 ### 1d. Quiet (1 min)
 
-The machine comes down on the beach and falls apart. Nobody attacks. You walk up through the town as Grok left it, to a door with Claude's name on it. The party gathers there, as at every door, and that is the save point.
+The machine comes down on the beach, gives out and stays there. Nobody attacks. You walk up through the town as Grok left it, to a door with Claude's name on it. The party gathers there, as at every door, and that is the save point.
 
 ## 2. The last fight
 

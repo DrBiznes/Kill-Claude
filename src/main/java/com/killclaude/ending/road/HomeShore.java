@@ -8,6 +8,8 @@ import com.killclaude.rooms.sculpt.Noise;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Onb;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
@@ -36,7 +38,7 @@ final class HomeShore {
     }
 
     /** Where the island ends. */
-    private static boolean land(int x, int z) {
+    static boolean land(int x, int z) {
         double cx = x / (double) WIDE, cz = (z - (SHORE - 66)) / 70.0;
         return Math.hypot(cx, cz) + (Noise.fbm(0x15EA, x / 15.0, z / 15.0, 2) - 0.5) * 0.24 < 1 || Math.abs(x) < 7 && z < SHORE + 1 && z > SHORE - 40;
     }
@@ -49,6 +51,12 @@ final class HomeShore {
                 Onb.SOIL, Onb.ROCK);
         town(s);
         house(s);
+        // Half a step before every step of the street, so that nobody has to hop home.
+        for (int z = SHORE; z > DOOR.getZ() + 8; z--) for (int x = -WIDE; x <= WIDE; x++) {
+            if (Math.abs(x - street(z)) >= 3.4 || !land(x, z)) continue;
+            int y = ground(x, z) + 1;
+            if (ground(x, z - 1) == y && site.volume.isAir(x, y, z)) s.set(x, y, z, Blocks.SMOOTH_SANDSTONE_SLAB);
+        }
         Onb.plants(s, -WIDE, 16, END, WIDE, 50, SHORE - 20, 0.35);
         site.arrival("shore", 0.5, ground(0, SHORE - 8) + 1, SHORE - 7.5, 180);
         site.route(0, LongWay.LOW + 1, LongWay.BOULEVARD + 5, 0, ground(0, SHORE - 8) + 1, SHORE - 8);
@@ -58,17 +66,30 @@ final class HomeShore {
         site.camera("island", 70, 80, SHORE + 50, 0, 26, SHORE - 60);
     }
 
+    /** Of a house in the town. */
+    private static final int WIDTH = 9, DEPTH = 8;
+
+    /** Where the houses stand: their low corners, on both sides of the street, from the beach up. */
+    static List<BlockPos> homes() {
+        List<BlockPos> out = new ArrayList<>();
+        for (int z = SHORE - 34; z > SHORE - 100; z -= 15) {
+            for (int side = -1; side <= 1; side += 2) {
+                int at = z + side * 3, x = (int) Math.round(street(at)) + (side < 0 ? -7 - WIDTH : 7);
+                out.add(new BlockPos(x, ground(side < 0 ? x + WIDTH : x, at + 3) + 1, at));
+            }
+        }
+        return out;
+    }
+
     /** Houses along the street. Grok has been at every one of them, a little more at each. */
     private static void town(Sculpt s) {
         int n = 0;
-        for (int z = SHORE - 34; z > SHORE - 100; z -= 15) {
-            for (int side = -1; side <= 1; side += 2) {
-                int at = z + side * 3, w = 9, d = 8, x = (int) Math.round(street(at)) + (side < 0 ? -7 - w : 7), floor = ground(side < 0 ? x + w : x, at + 3);
-                s.box(x - 1, floor - 5, at - 1, x + w, floor, at + d, Stuff.CLAUDE_FLOOR);
-                s.clear(x - 1, floor + 1, at - 1, x + w, floor + 11, at + d);
-                Stuff.cottage(s, x, floor + 1, at, w, d);
-                ruin(s, n++, x, floor + 1, at, w, d);
-            }
+        for (BlockPos p : homes()) {
+            int x = p.getX(), floor = p.getY() - 1, at = p.getZ();
+            s.box(x - 1, floor - 5, at - 1, x + WIDTH, floor, at + DEPTH, Stuff.CLAUDE_FLOOR);
+            s.clear(x - 1, floor + 1, at - 1, x + WIDTH, floor + 11, at + DEPTH);
+            Stuff.cottage(s, x, floor + 1, at, WIDTH, DEPTH);
+            ruin(s, n++, x, floor + 1, at, WIDTH, DEPTH);
         }
         for (int z = SHORE - 24; z > SHORE - 108; z -= 14) {
             int x = (int) Math.round(street(z)) + (Math.floorMod(z, 28) < 14 ? -5 : 5);

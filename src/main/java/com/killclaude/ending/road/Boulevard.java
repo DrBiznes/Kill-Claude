@@ -25,7 +25,7 @@ final class Boulevard {
     /** Solid, and it stays: tuff and blackstone. */
     private static final Mix GROUND = Mix.patches(Blocks.TUFF_BRICKS, 4, Blocks.POLISHED_TUFF, 3, Blocks.POLISHED_BLACKSTONE, 1), ROCK = Stuff.GROK_ROCK;
     /** All of it breaks. */
-    private static final Mix BUILT = Mix.patches(Blocks.GRAY_CONCRETE, 7, Blocks.BLACK_CONCRETE, 1, Blocks.LIGHT_GRAY_CONCRETE, 2);
+    private static final Mix BUILT = Mix.of(Blocks.GRAY_CONCRETE);
     /** The walls across the street, from south to north. */
     static final List<Integer> WALLS = walls();
     /** Where the machines stand open, in the order they are filled. Feet. */
@@ -48,6 +48,7 @@ final class Boulevard {
         }
         // The dead end: a wall across, thicker than anything else here.
         s.box(-HALF, LOW + 1, BOULEVARD, HALF, LOW + 14, BOULEVARD + 2, BUILT);
+        panels(s, BOULEVARD + 3, 14);
         for (int z : WALLS) wall(s, z, 9 + Math.floorMod(z, 5));
         for (int i = 0; i + 1 < WALLS.size(); i++) between(site, i, WALLS.get(i) - 6, WALLS.get(i + 1) + 6);
         gate(s);
@@ -57,8 +58,20 @@ final class Boulevard {
         for (Vec3 seat : SEATS) site.route(0, LOW + 1, BOULEVARD + 5, (int) Math.floor(seat.x), LOW + 1, (int) Math.floor(seat.z));
     }
 
+    /** The south face of a wall: posts and rails, every one like the last, and a panel here and there that was forgotten. */
+    private static void panels(Sculpt s, int z, int high) {
+        for (int x = -HALF; x <= HALF; x += 6) s.box(x, LOW + 1, z, x, LOW + high, z, Blocks.BLACK_CONCRETE);
+        s.box(-HALF, LOW + high, z, HALF, LOW + high, z, Blocks.BLACK_CONCRETE);
+        s.box(-HALF, LOW + 1, z, HALF, LOW + 1, z, Blocks.BLACK_CONCRETE);
+        for (int x = -HALF; x < HALF; x += 6) {
+            double roll = s.roll(x, z, 0, 3);
+            if (roll < 0.35) s.box(x + 1, LOW + 2, z - 1, x + 5, LOW + high - 1, z - 1, Blocks.LIGHT_GRAY_CONCRETE);
+        }
+    }
+
     private static void wall(Sculpt s, int z, int high) {
         s.box(-HALF, LOW + 1, z - 1, HALF, LOW + high, z, BUILT);
+        panels(s, z + 1, high);
         for (int x = -HALF; x <= HALF; x++) {
             // Slots for windows that were never put in, and teeth that stop halfway.
             if (Math.floorMod(x, 6) == 2) s.box(x, LOW + 4, z - 1, x + 1, LOW + 6, z, Blocks.TINTED_GLASS);
@@ -135,6 +148,7 @@ final class Boulevard {
             s.box(side * 8 - 1, LOW + 9, z - 1, side * 8 + 1, LOW + 18, z + 1, BUILT);
         }
         s.box(-6, LOW + 10, z - 3, 6, LOW + 19, z + 3, BUILT);
+        for (int side = -1; side <= 1; side += 2) s.box(side * 8 - 2, LOW + 16, z - 2, side * 8 + 2, LOW + 19, z + 2, Blocks.LIGHT_GRAY_CONCRETE);
         s.box(-3, LOW + 12, z + 4, 3, LOW + 17, z + 4, Blocks.BLACK_CONCRETE);
         s.box(-3, LOW + 20, z - 3, 3, LOW + 26, z + 3, Blocks.BLACK_CONCRETE);
         for (int x = -2; x <= 2; x++) for (int y = -1; y <= 1; y++) if (Math.abs(x) + Math.abs(y) < 3) s.set(x, LOW + 23 + y, z + 4, x == 0 && y == 0 ? Blocks.BLACK_CONCRETE : Blocks.LIGHT_GRAY_CONCRETE);

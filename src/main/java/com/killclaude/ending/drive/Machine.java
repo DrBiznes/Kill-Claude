@@ -5,8 +5,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /** What a driven machine looks like: the model of a final boss, and which of its animations go with what the driver does. */
 public enum Machine {
-    TUTORIAL("tutorial", "attack_stamp", "attack_charge", "death"),
-    CASTLE_KING("castle_king", "attack_leap", "attack_bucket", "death"),
+    TUTORIAL("tutorial", "attack_stamp", "attack_charge", "stunned"),
+    CASTLE_KING("castle_king", "attack_leap", "attack_bucket", "stunned"),
     /** Claude's first try at a Guardian. */
     ROUGH_DRAFT("rough_draft", "drive_punch", "drive_charge", "collapse");
 

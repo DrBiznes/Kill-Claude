@@ -34,8 +34,10 @@ import org.joml.Vector3f;
  * the seam run themselves ({@link SeamRooms}). Nothing here is saved: a run that is left starts the road again.
  */
 final class RoadShow extends Show {
-    /** Blocks a tick the road falls away: slower than a walk, so only who stands still is caught. */
-    private static final double PACE = 3.4 / 20;
+    /** Blocks a tick the road falls away: slower than a walk, so only who stands still is caught. Far behind the last player it hurries. */
+    private static final double PACE = 3.4 / 20, HURRY = 11.0 / 20;
+    /** So close behind the last player it goes at its own pace again. */
+    private static final double BEHIND = 16;
     /** Ticks between the first step on it and the first block that goes. */
     private static final int HEAD_START = 60;
     /** How far ahead of the edge somebody is put back who went down with it. */
@@ -157,7 +159,8 @@ final class RoadShow extends Show {
     private void crash(List<ServerPlayer> here, double first) {
         if (t - crashed > HEAD_START && edge > DEAD_END + 1) {
             int before = Mth.ceil(edge);
-            edge -= PACE;
+            double last = here.stream().mapToDouble(this::z).max().orElse(edge);
+            edge -= Mth.clampedLerp(PACE, HURRY, (edge - last - BEHIND) / 12);
             for (int z = before - 1; z >= Mth.ceil(edge); z--) goes(z);
         }
         for (ServerPlayer player : here) keepAhead(player);
@@ -233,7 +236,9 @@ final class RoadShow extends Show {
         double z = z(player);
         Vec3 last = site.lastGround(player).subtract(Vec3.atLowerCornerOf(site.site.origin));
         if (last.z > edge - AHEAD / 2.0) {
-            BlockPos spot = road.spot(Math.max(DEAD_END + 1, Mth.floor(edge) - AHEAD));
+            int to = Mth.floor(edge) - AHEAD;
+            // Near the end that is firm ground: the last rows go too.
+            BlockPos spot = to > DEAD_END ? road.spot(to) : new BlockPos(0, LOW + 1, DEAD_END - 3);
             site.safeAt(player, site.site.world(Vec3.atBottomCenterOf(spot)));
         }
         if (hall(z) && player.isInWater()) {

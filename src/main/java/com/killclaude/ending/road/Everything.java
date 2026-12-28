@@ -187,6 +187,8 @@ final class Everything {
         }
         // The crater: a ring of cliffs round a lake of lava. It hangs in the air like everything else here.
         double cz = FORGE - 20;
+        // Nobody walks about down there.
+        site.pits.add(new AABB(-60, LOW - 40, cz - 50, 60, LOW - 7, cz + 36));
         s.fill(Sdf.lathe(0.5, cz, 34, LOW - 20, LOW + 14, y -> 27 + Math.abs(y - (LOW - 10)) * 0.12).cut(Sdf.cylinder(0.5, cz, 21, LOW - 14, LOW + 40)).cut(Sdf.box(-11, LOW - 3, cz - 60, 12, LOW + 40, cz + 60)).rough(s.seed, 5, 2.5), under);
         s.fill(Sdf.cylinder(0.5, cz, 22, LOW - 15, LOW - 13), Mix.of(Blocks.SMOOTH_BASALT));
         s.fill(Sdf.cylinder(0.5, cz, 19, LOW - 13, LOW - 13), Mix.of(Blocks.SHROOMLIGHT));
