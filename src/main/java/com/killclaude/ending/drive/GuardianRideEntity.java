@@ -58,8 +58,13 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
     private static final EntityDataAccessor<Byte> DATA_MACHINE = SynchedEntityData.defineId(GuardianRideEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_CHARGING = SynchedEntityData.defineId(GuardianRideEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Byte> DATA_STATE = SynchedEntityData.defineId(GuardianRideEntity.class, EntityDataSerializers.BYTE);
+    /** Somebody sits in it, it stands open and waits, or it has come to its end and lies there. */
+    private static final byte DRIVEN = 0, PARKED = 1, WRECK = 2;
+
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int punchIn = -1, punchAgain, chargeLeft, chargeAgain, hopAgain;
+    private int blows;
     private double top;
     private boolean landed = true;
     private double stride;
@@ -78,20 +83,55 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
 
     /** Puts a player into a machine of their own. @param open whether sneaking lets them out again */
     public static @Nullable GuardianRideEntity mount(ServerPlayer player, Machine machine, Vec3 at, float yaw, boolean open) {
-        ServerLevel level = player.serverLevel();
+        GuardianRideEntity ride = park(player.serverLevel(), machine, at, yaw);
+        ride.open = open;
+        player.setYRot(yaw);
+        if (ride.board(player)) return ride;
+        ride.discard();
+        return null;
+    }
+
+    /** An empty machine that waits for somebody to {@link #board} it. Until then it only stands there. */
+    public static GuardianRideEntity park(ServerLevel level, Machine machine, Vec3 at, float yaw) {
         GuardianRideEntity ride = new GuardianRideEntity(com.killclaude.ending.EndingModule.RIDE.get(), level);
         ride.entityData.set(DATA_MACHINE, (byte) machine.ordinal());
-        ride.open = open;
+        ride.entityData.set(DATA_STATE, PARKED);
         ride.moveTo(at.x, at.y, at.z, yaw, 0);
         ride.setYBodyRot(yaw);
         ride.setYHeadRot(yaw);
         ride.top = at.y;
         level.addFreshEntity(ride);
+        return ride;
+    }
+
+    /** @return whether they sit in it now */
+    public boolean board(ServerPlayer player) {
+        if (!isParked()) return false;
         player.stopRiding();
-        player.setYRot(yaw);
-        if (player.startRiding(ride, true)) return ride;
-        ride.discard();
-        return null;
+        if (!player.startRiding(this, true)) return false;
+        this.entityData.set(DATA_STATE, DRIVEN);
+        this.tickCount = 0;
+        return true;
+    }
+
+    public boolean isParked() {
+        return this.entityData.get(DATA_STATE) == PARKED;
+    }
+
+    /** It falls apart where it is, lets its driver out, and stays there. */
+    public void wreck() {
+        this.entityData.set(DATA_STATE, WRECK);
+        this.entityData.set(DATA_CHARGING, false);
+        ejectPassengers();
+        setDeltaMovement(Vec3.ZERO);
+        setNoAi(true);
+        sound(SoundEvents.ANVIL_DESTROY, 1.2f, 0.5f);
+        if (level() instanceof ServerLevel level) dust(level, 80, 1.8);
+    }
+
+    /** How often it has punched or begun a charge so far, for what counts the hits it takes. */
+    public int blows() {
+        return this.blows;
     }
 
     /** The end of the ride for everybody: they stand where they were. */
@@ -163,6 +203,7 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
         if (own && this.chargeAgain <= 0) {
             this.chargeAgain = CHARGE_EVERY;
             this.chargeLeft = CHARGE_TICKS;
+            this.blows++;
             this.run.clear();
             this.entityData.set(DATA_CHARGING, true);
             sound(SoundEvents.RAVAGER_ROAR, 1.4f, 0.8f);
@@ -178,6 +219,7 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel level)) return;
+        if (this.entityData.get(DATA_STATE) != DRIVEN) return;
         if (!(getFirstPassenger() instanceof ServerPlayer driver)) {
             // Whoever sat in it has left the game or got out.
             if (this.tickCount > 5) discard();
@@ -204,6 +246,7 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
     }
 
     private void punch(ServerLevel level, ServerPlayer driver) {
+        this.blows++;
         AABB box = ahead(1, REACH - 1);
         int broken = Smash.blocks(level, driver, box);
         boolean hit = !Smash.enemies(level, driver, box, position(), KcIds.id("guardian_punch"), PUNCH_DAMAGE, 1.5).isEmpty();
@@ -307,6 +350,7 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
         super.defineSynchedData(builder);
         builder.define(DATA_MACHINE, (byte) 0);
         builder.define(DATA_CHARGING, false);
+        builder.define(DATA_STATE, DRIVEN);
     }
 
     // ---------------------------------------------------------------- how it looks
@@ -315,7 +359,7 @@ public final class GuardianRideEntity extends Mob implements GeoEntity, PlayerAl
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         RawAnimation idle = RawAnimation.begin().thenLoop("idle"), move = RawAnimation.begin().thenLoop("move");
         controllers.add(new AnimationController<>(this, "legs", 3, state -> state.setAndContinue(
-                isCharging() ? RawAnimation.begin().thenLoop(machine().charge) : state.isMoving() ? move : idle)));
+                this.entityData.get(DATA_STATE) == WRECK ? RawAnimation.begin().thenPlayAndHold(machine().end) : isCharging() ? RawAnimation.begin().thenLoop(machine().charge) : state.isMoving() ? move : idle)));
         AnimationController<GuardianRideEntity> act = new AnimationController<>(this, "act", 2, state -> software.bernie.geckolib.animation.PlayState.STOP);
         for (Machine machine : Machine.values()) act.triggerableAnim(machine.name(), RawAnimation.begin().thenPlay(machine.punch));
         controllers.add(act);

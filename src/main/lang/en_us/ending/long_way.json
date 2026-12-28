@@ -5,5 +5,9 @@
   "killclaude.sign.long_way.door.2": "Claude",
   "killclaude.long_way.ahead": "Everything at once",
   "killclaude.long_way.home": "Home",
-  "killclaude.long_way.door": "The last door"
+  "killclaude.long_way.door": "The last door",
+  "killclaude.long_way.climb": "Climb in",
+  "killclaude.long_way.boss": "You are the boss",
+  "killclaude.long_way.gate": "All together",
+  "killclaude.long_way.gate.alone": "Hit it"
 }

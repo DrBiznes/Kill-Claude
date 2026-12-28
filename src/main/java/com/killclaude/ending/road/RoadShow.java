@@ -51,7 +51,7 @@ final class RoadShow extends Show {
         startsAt = spot;
     }
 
-    private enum Part { VERSIONS, CRASH, DEAD_END, SHORE, DONE }
+    private enum Part { VERSIONS, CRASH, DRIVE, SHORE, DONE }
 
     private record Debris(Prop prop, int until) {}
 
@@ -71,6 +71,7 @@ final class RoadShow extends Show {
     private final List<Debris> debris = new ArrayList<>();
     private final List<Load> loads = new ArrayList<>();
     private Part part = Part.VERSIONS;
+    private @Nullable Drive drive;
     private boolean placed;
     /** Everything south of this is gone, and when it started. */
     private double edge = CRASH + 1;
@@ -92,7 +93,7 @@ final class RoadShow extends Show {
         switch (part) {
             case VERSIONS -> versions(here, first);
             case CRASH -> crash(here, first);
-            case DEAD_END -> deadEnd(here);
+            case DRIVE -> drive(here);
             case SHORE -> shore(here);
             case DONE -> { }
         }
@@ -108,8 +109,9 @@ final class RoadShow extends Show {
         startsAt = null;
         if (to == null) return;
         if (to.z < LongWay.SHORE) part = Part.SHORE;
-        else if (to.z < DEAD_END) part = Part.DEAD_END;
+        else if (to.z < DEAD_END) part = Part.DRIVE;
         send(site.playersHere(), to);
+        if (part == Part.DRIVE) drive = new Drive(site, to.z < LongWay.BOULEVARD);
     }
 
     private void send(List<ServerPlayer> who, Vec3 to) {
@@ -163,7 +165,8 @@ final class RoadShow extends Show {
         loads.removeIf(this::fall);
         if (t % 5 == 0) for (int i = 0; i < 4; i++) crumble(Mth.floor(edge) - site.level.random.nextInt(3));
         if (here.stream().allMatch(p -> z(p) < DEAD_END - 1)) {
-            part = Part.DEAD_END;
+            part = Part.DRIVE;
+            drive = new Drive(site, false);
             site.run.reviveAll();
             loads.forEach(l -> { if (l.prop != null) l.prop.discard(); });
             loads.clear();
@@ -288,19 +291,13 @@ final class RoadShow extends Show {
 
     // ---- The dead end and home ------------------------------------------------------------------
 
-    private void deadEnd(List<ServerPlayer> here) {
-        AABB before = site.site.world(Site.box(-Boulevard.HALF, LOW, LongWay.BOULEVARD + 3, Boulevard.HALF, LOW + 6, DEAD_END - 6));
-        if (site.run.countdowns().tick("long_way/dead_end", Gather.Kind.DOOR, p -> site.run.siteOf(p) == site && before.contains(p.position().add(0, 0.1, 0)),
-                Component.translatable("killclaude.long_way.home"), true) == null) return;
-        // The machines go here (FINALE §1c). Until they are in, the way home is short.
-        land();
-    }
-
-    /** Everybody comes down on the beach. */
-    private void land() {
+    private void drive(List<ServerPlayer> here) {
+        if (drive == null || !drive.tick(here)) return;
         part = Part.SHORE;
         site.run.reviveAll();
-        site.run.arrive(site, "shore", site.playersHere());
+        // Whoever flew stands there already.
+        List<ServerPlayer> behind = site.playersHere().stream().filter(p -> z(p) > LongWay.SHORE + 4).toList();
+        if (!behind.isEmpty()) site.run.arrive(site, "shore", behind);
     }
 
     private void shore(List<ServerPlayer> here) {
@@ -335,7 +332,11 @@ final class RoadShow extends Show {
             return new Vec3(HomeShore.street(Mth.floor(to)) + 0.5, HomeShore.ground((int) HomeShore.street(Mth.floor(to)), Mth.floor(to)) + 3.5, to);
         }
         if (z > CRASH) return new Vec3(0.5, LongWay.HIGH + 3.5, z);
-        if (z < DEAD_END) return new Vec3(0.5, LOW + 3.5, Math.max(z, LongWay.BOULEVARD + 5));
+        if (z < DEAD_END) {
+            // Over the walls, and in front of the first one until somebody sits in a machine.
+            boolean off = drive != null && drive.moving();
+            return new Vec3(0.5, LOW + (off ? 15.5 : 6.5), Math.max(z - 8, off ? LongWay.GATE + 8 : LongWay.BOULEVARD + 5));
+        }
         return Vec3.atBottomCenterOf(road.spot(Mth.floor(z))).add(0, 2.5, 0);
     }
 
@@ -355,6 +356,7 @@ final class RoadShow extends Show {
         loads.clear();
         if (light != null) light.discard();
         light = null;
+        if (drive != null) drive.end();
         super.end();
     }
 }

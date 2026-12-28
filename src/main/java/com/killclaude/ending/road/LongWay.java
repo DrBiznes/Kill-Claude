@@ -23,7 +23,7 @@ public final class LongWay {
     /** Floor of the rooms with the seam, and of the dead end and the boulevard behind it. */
     static final int HIGH = 100, LOW = 88;
     /** Where each stretch begins. */
-    static final int CRASH = -176, DEAD_END = -422, BOULEVARD = -441, GATE = -700, SHORE = -752;
+    static final int CRASH = -176, DEAD_END = -422, BOULEVARD = -441, GATE = -800, SHORE = -852;
 
     static Site build() {
         Site site = new Site(ID, ORIGIN, 0x10A6A7L);
