@@ -155,6 +155,8 @@ public final class PlaygroundSelfTest {
             Map.entry("motion", MotionScript::motion),
             // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.
             Map.entry("camera_use", CameraScript::use),
+            // Its crosshair and its camera beside a physics object.
+            Map.entry("camera_bodies", CameraScript::bodies),
             // The hub's workbench: every dial a step and back, by hand.
             Map.entry("bench", BenchScript::bench),
             // The crosshair with each kind of thing in hand: shooting, reloading, hits, a crate for Tool Use, the Hookshot's marks, the view over the shoulder.
@@ -443,6 +445,8 @@ public final class PlaygroundSelfTest {
     public static volatile String walk = "";
     /** What the client looks through: "shoulder", "film" or Minecraft's camera type. */
     public static volatile String viewNow = "";
+    /** Blocks from the player's eyes to what the crosshair of the view over the shoulder sits on, and to the camera. */
+    public static volatile double aimNow, cameraNow;
     /** The walk-backwards key. */
     public static volatile boolean holdBack;
     /** The run self-test walks and jumps with these. */
