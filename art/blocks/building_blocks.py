@@ -205,12 +205,16 @@ def lined(body, outer, inner_line):
 
 # ---- Blocks that join into one ----------------------------------------------------------------
 
-def joined(name, body, line, light, dark, glows=False):
+def joined(name, body, line, light, dark, glows=False, clear=None):
     """
     A face with a thin frame that is left out towards neighbours of the same kind. {name}.png is the plain middle,
     {name}_frame.png a sheet of all 16 frames: bit 0 has a neighbour above, 1 right, 2 below, 3 left.
+
+    @param clear makes it a window: how solid the middle is, 0 to 255, with a glint across it
     """
     def plain(x, y):
+        if clear is not None:
+            return body[:3] + (clear + (34 if (x + y) % 16 in (5, 6, 8) else 0),)
         return shade(body, grain(x, y))
 
     def frame(px, py):
@@ -228,14 +232,16 @@ def joined(name, body, line, light, dark, glows=False):
     draw(f"{name}_frame", frame, 64)
     more = {"shade": False, "neoforge_data": {"block_light": 15, "sky_light": 15}} if glows else {}
 
+    look = {} if clear is None else {"render_type": "minecraft:translucent"}
+
     def uv(mask):
         u, v = mask % 4 * 4, mask // 4 * 4
         return [u, v, u + 4, v + 4]
 
     for mask in range(16):
-        model(f"{name}_{mask}", {"parent": "minecraft:block/block", "textures": {"particle": tex(name), "frame": tex(f"{name}_frame")}, "elements": [
+        model(f"{name}_{mask}", {"parent": "minecraft:block/block", **look, "textures": {"particle": tex(name), "frame": tex(f"{name}_frame")}, "elements": [
             {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"north": {"uv": uv(mask), "texture": "#frame", "cullface": "north"}}, **more}]})
-    model(f"{name}_inventory", {"parent": "minecraft:block/block", "textures": {"particle": tex(name), "frame": tex(f"{name}_frame")}, "elements": [
+    model(f"{name}_inventory", {"parent": "minecraft:block/block", **look, "textures": {"particle": tex(name), "frame": tex(f"{name}_frame")}, "elements": [
         {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {f: {"uv": uv(0), "texture": "#frame"} for f in FACES}}]})
     item(name, f"{name}_inventory")
     parts = []
@@ -246,6 +252,24 @@ def joined(name, body, line, light, dark, glows=False):
             when = {d: str(bool(mask >> i & 1)).lower() for i, d in enumerate(around)}
             parts.append({"when": when, "apply": apply(f"{name}_{mask}", x, y)})
     write(f"blockstates/{name}", {"multipart": parts})
+
+
+# ---- One plain block ---------------------------------------------------------------------------
+
+def plate(name, body, light, dark, rivet):
+    """A plate of iron with a rivet in each corner. The seam is one pixel, so a wall of them reads as plates and not as a grid."""
+    def pixel(x, y):
+        if (x in (2, 12) or x in (3, 13)) and (y in (2, 12) or y in (3, 13)):
+            return rivet if x in (2, 12) and y in (2, 12) else shade(body, 0.62)
+        c = dark if x == 15 or y == 15 else light if x == 0 or y == 0 else body
+        # Worn in streaks, from the top down.
+        worn = 0.94 if (x * 7 + y // 6 * 5) % 11 == 0 else 1
+        return shade(c, grain(x, y, 0.035) * worn)
+
+    draw(name, pixel)
+    model(name, {"parent": "minecraft:block/cube_all", "textures": {"all": tex(name)}})
+    write(f"blockstates/{name}", {"variants": {"": {"model": tex(name)}}})
+    item(name)
 
 
 # ---- Trim with a pattern ----------------------------------------------------------------------
@@ -303,6 +327,9 @@ joined("panel_light", *map(rgb, ("E3DCCB", "8D8676", "F5F1E6", "C6BDA9")))
 joined("panel_dark", *map(rgb, ("45444A", "232226", "5E5D64", "35343A")))
 joined("panel_sand", *map(rgb, ("DCCB95", "9C8250", "EFE2B4", "C2AC72")))
 joined("inset_light", *map(rgb, ("F7F8F4", "77756F", "FFFFFF", "E9EBE4")), glows=True)
+
+joined("sea_glass", *map(rgb, ("9FD8DC", "6B4A22", "E3BC63", "A67A34")), clear=38)
+plate("hull_plate", *map(rgb, ("46555E", "5A6B74", "2C373E", "8FA0A6")))
 
 # A row of flowers between two birch rails.
 trim("trim_terraces", [
@@ -377,6 +404,43 @@ trim("trim_sandbox", [
     "dbbbbbbbbbbbbbbd",
     "dddddddddddddddd",
 ], {"d": "8A6F42", "b": "E6D5A0", "B": "D2BE85", "s": "BFA86C", "c": "EADCAE", "r": "7E4B33", "R": "9A6044"})
+
+# Waves between two brass rails, and a hatch wheel where they meet.
+trim("trim_cache", [
+    "dddddddddddddddd",
+    "bbbbbbbbbbbbbbbb",
+    "BBBBBBBBBBBBBBBB",
+    "ssssssssssssssss",
+    "cccccccccccccccc",
+    "ccwwwcccccwwwccc",
+    "cwwcwwcccwwcwwcc",
+    "cwcccwccc" "wcccwcc",
+    "wwccwwccwwccwwcc",
+    "wcccccccwccccccc",
+    "wwccccwwwwccccww",
+    "WwwwwwwWWwwwwwwW",
+    "ssssssssssssssss",
+    "bbbbbbbbbbbbbbbb",
+    "BBBBBBBBBBBBBBBB",
+    "dddddddddddddddd",
+], [
+    "dddddddddddddddd",
+    "dbbbbbbbbbbbbbbd",
+    "dbBBBBBBBBBBBBbd",
+    "dbBssssssssssBbd",
+    "dbBsccbbbbccsBbd",
+    "dbBscbbccbbcsBbd",
+    "dbBsbbcbbcbbsBbd",
+    "dbBsbcbBBbcbsBbd",
+    "dbBsbcbBBbcbsBbd",
+    "dbBsbbcbbcbbsBbd",
+    "dbBscbbccbbcsBbd",
+    "dbBsccbbbbccsBbd",
+    "dbBssssssssssBbd",
+    "dbBBBBBBBBBBBBbd",
+    "dbbbbbbbbbbbbbbd",
+    "dddddddddddddddd",
+], {"d": "5E431C", "b": "D9AE55", "B": "B48A3C", "s": "6E5023", "c": "2F4A50", "w": "7FC0B8", "W": "A9DCD2"})
 
 puzzle_tile({
     "off": (["............", "............", "..oooooooo..", "..o......o..", "..o......o..", "..o......o..",

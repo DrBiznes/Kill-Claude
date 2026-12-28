@@ -44,6 +44,15 @@ public final class BuildingBlocks {
     public static final DeferredBlock<RotatedPillarBlock> TRIM_SANDBOX = block("trim_sandbox", RotatedPillarBlock::new, solid(MapColor.SAND, SoundType.STONE));
     public static final DeferredBlock<Block> TRIM_SANDBOX_CORNER = block("trim_sandbox_corner", Block::new, solid(MapColor.SAND, SoundType.STONE));
 
+    public static final DeferredBlock<RotatedPillarBlock> TRIM_CACHE = block("trim_cache", RotatedPillarBlock::new, solid(MapColor.GOLD, SoundType.COPPER));
+    public static final DeferredBlock<Block> TRIM_CACHE_CORNER = block("trim_cache_corner", Block::new, solid(MapColor.GOLD, SoundType.COPPER));
+
+    /** Ship's iron, a rivet in each corner. */
+    public static final DeferredBlock<Block> HULL_PLATE = block("hull_plate", Block::new, solid(MapColor.COLOR_CYAN, SoundType.NETHERITE_BLOCK));
+    /** A window in a brass frame. Joins like a panel: build a round one, and it is one round window. */
+    public static final DeferredBlock<JoinedGlass> SEA_GLASS = block("sea_glass", JoinedGlass::new, solid(MapColor.NONE, SoundType.GLASS).noOcclusion()
+            .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false).isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false));
+
     /** Neutral white light, flush with a floor or a wall. Joins like a panel. */
     public static final DeferredBlock<JoinedBlock> INSET_LIGHT = block("inset_light", JoinedBlock::new, solid(MapColor.SNOW, SoundType.GLASS).lightLevel(state -> 15));
     public static final DeferredBlock<StripBlock> LIGHT_STRIP = strip("light_strip", 2, MapColor.SNOW, 11);
@@ -57,7 +66,7 @@ public final class BuildingBlocks {
         }
     }
 
-    public static final Trim TERRACES = new Trim(TRIM_TERRACES, TRIM_TERRACES_CORNER), SANDBOX = new Trim(TRIM_SANDBOX, TRIM_SANDBOX_CORNER);
+    public static final Trim TERRACES = new Trim(TRIM_TERRACES, TRIM_TERRACES_CORNER), SANDBOX = new Trim(TRIM_SANDBOX, TRIM_SANDBOX_CORNER), CACHE = new Trim(TRIM_CACHE, TRIM_CACHE_CORNER);
 
     private static BlockBehaviour.Properties solid(MapColor color, SoundType sound) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(2.0f, 6.0f).sound(sound).noLootTable();

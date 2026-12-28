@@ -11,6 +11,10 @@
   "block.killclaude.trim_terraces_corner": "Flower Trim Corner",
   "block.killclaude.trim_sandbox": "Sandcastle Trim",
   "block.killclaude.trim_sandbox_corner": "Sandcastle Trim Corner",
+  "block.killclaude.trim_cache": "Brass Wave Trim",
+  "block.killclaude.trim_cache_corner": "Brass Wave Trim Corner",
+  "block.killclaude.hull_plate": "Hull Plate",
+  "block.killclaude.sea_glass": "Sea Glass",
   "block.killclaude.inset_light": "Inset Light",
   "block.killclaude.light_strip": "Light Strip",
   "block.killclaude.puzzle_tile": "Puzzle Tile"
