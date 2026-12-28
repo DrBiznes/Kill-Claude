@@ -319,7 +319,7 @@ mod is unknown until someone has looked. We depend on neither.
 | **The Sandbox** | **The sand yacht** (**Proposed**, on a playground plot for james to judge). A deck with a mast and a sail for the whole party, in a rut through the dunes. You set the sail at a winch: more is faster, and under full sail it flies off the crests. Jump off wherever you like | §4h. Steering freely over open sand is the bigger version; try that only if this one is fun. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | **The bellows** (**Proposed**). The giant bellows of its toy, with a round grate in front. Jump on the top board, it squashes, and whoever stands on the grate is blown up to the next ledge on a column of hot air. Two on the board throw higher | A launch pad with a machine you can read: one model with GeckoLib, no physics needed. The smaller ones blow in a rhythm, by themselves, so that nobody alone is stuck |
 | **Cold Storage** | **The sled run.** A rope pulls four people up the glacier, and down they go through the ice, leaning for the bells | Built, §4j and [its README](layers/cold_storage/README.md) §5 |
-| **The Cache** | The diving bell | Built, [its README](layers/cache/README.md) §5 |
+| **The Cache** | The elevator, a little submarine | Built, [its README](layers/cache/README.md) §5 |
 | **The hub** | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
 Later worlds choose theirs in their brief.

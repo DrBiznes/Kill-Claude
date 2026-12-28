@@ -86,12 +86,12 @@ final class CacheIron {
         return r;
     }
 
-    /** Mains round the back of the cavern, each with risers up into the roof. Clear of doors, stairs and secrets. */
+    /** Mains round the back of the cavern, each with risers up into the roof. Clear of doors, stairs and the crow's nest, which they would lead to. */
     private static void pipes(Sculpt s) {
         main(s, 197, 246, 72, new double[] {200, 222, 244});
         main(s, 131, 145, 66, new double[] {133, 143});
         main(s, 40, 52, 66, new double[] {42, 50});
-        main(s, 67, 80, 74, new double[] {69, 78});
+        main(s, 98, 108, 74, new double[] {99, 107});
     }
 
     private static void main(Sculpt s, double from, double to, int y, double[] risers) {

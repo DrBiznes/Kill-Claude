@@ -154,6 +154,7 @@ final class CacheWhale {
             s.set(NOSE - LONG + 2 - out / 2 - w, y + 1 + out / 4, Z + side * out, w == 0 ? Blocks.WAXED_CUT_COPPER : BuildingBlocks.HULL_PLATE.get());
         // It hangs under the fluke, on a post of its own.
         int sx = NOSE - LONG + 1, sy = y - 6;
+        s.clear(sx - 1, Cache.SAND + 1, Z - 4, sx + 1, sy + 3, Z + 4);
         s.box(sx + 1, sy, Z, sx + 1, y - 2, Z, Blocks.POLISHED_DEEPSLATE);
         for (int dy = -3; dy <= 3; dy++) for (int dz = -3; dz <= 3; dz++) {
             boolean blade = dy == 0 || dz == 0 || Math.abs(dy) == 1 && Math.abs(dz) == 1;

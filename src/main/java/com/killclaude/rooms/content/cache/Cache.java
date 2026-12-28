@@ -314,7 +314,7 @@ public final class Cache {
                     for (int y = UNDER; y <= maxY; y++) {
                         double foot = Math.max(0, 1 - (y - SAND) / 26.0), head = Math.max(0, 1 - (ceilBot - y) / 34.0);
                         double out = CachePalette.jut(x, y, z) + pier * (6 + 5 * foot * foot + 9 * head * head);
-                        if (noLedge && y > SAND + 5 && y < ENTRY + 14) out = over = Math.max(over, out);
+                        if (noLedge && y > SAND + 5 && y < ENTRY + 28) out = over = Math.max(over, out);
                         if (r >= wallIn - out && r <= wallOuter) s.set(x, y, z, CachePalette.ROCK);
                     }
                 }
