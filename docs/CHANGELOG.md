@@ -5,7 +5,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 
 ## After 0.2.0-b2, being made
 
-- **The Fine Print**, the storybook world, can be walked from the playground, with The Paper Dragon and The Magic Lantern at their places. For the last fight its castle folds down flat.
+- **The Fine Print**, the storybook world, can be walked from the playground, with The Paper Dragon and The Magic Lantern at their places. For the last fight its castle folds down flat. Its own last boss, **The Ghostwriter**, a printing press that turns the page under you, can be fought on a page of its own.
 - Its people are the **Dog-Ears**, sheets of paper with a folded corner. One of them runs The Footnote and sells **Regularization:** more damage for each different item you carry. A new enemy
   there, the **Outliner**, draws a line around you, and what is inside when it closes pops up.
 
