@@ -6,8 +6,11 @@ import com.killclaude.combat.Momentum;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTuning;
+import com.killclaude.items.Passive;
 import com.killclaude.items.tool.HookMotion;
 import com.killclaude.net.AirJumpPayload;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.net.ProcPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -120,8 +123,10 @@ final class AirJumpClient {
         buffered = 0;
         if (!CombatZones.isCombatZone(player) || blocked(player)) return;
         Vec3 now = Momentum.flat(player.getDeltaMovement()), wish = wish(player);
-        double keep = Math.max(Momentum.hop(landingSpeed, sinceLanding, now, wish, ClientCombatState.tailCalls), MoveClient.slamDash(now, wish));
+        double kept = Momentum.hop(landingSpeed, sinceLanding, now, wish, ClientCombatState.tailCalls), keep = Math.max(kept, MoveClient.slamDash(now, wish));
         if (keep <= 0) return;
+        // The server never hears of this one, so the player's own client tells the HUD.
+        if (kept > 0) KcNetwork.onProc.accept(new ProcPayload(Passive.TAIL_CALL.ordinal()));
         Vec3 way = wish.normalize();
         hop = way.scale(keep);
         // This tick still walks: leave room for the step it adds.
