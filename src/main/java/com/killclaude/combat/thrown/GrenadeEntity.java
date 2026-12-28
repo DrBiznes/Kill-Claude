@@ -5,10 +5,12 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
+import com.killclaude.enemy.KcEnemy;
 import com.killclaude.enemy.KcEnemyProjectile;
 import com.killclaude.physics.Push;
 import com.killclaude.physics.SableBridge;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -22,16 +24,19 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * A thrown grenade (docs/m1b/arsenal.md §4). Which grenade is decided by its item: Hard Reset bounces
- * and explodes on a fuse or on an enemy; Rate Limiter sticks where it lands and holds a stasis field.
+ * and explodes on a fuse or on an enemy; Rate Limiter sticks where it lands and holds a stasis field;
+ * Zip Bomb sticks too, drags everybody near into itself and bursts.
  * Rendered as its item. Never saved.
  */
 public class GrenadeEntity extends ThrowableItemProjectile {
@@ -59,6 +64,15 @@ public class GrenadeEntity extends ThrowableItemProjectile {
         return getItem().is(ThrownModule.RATE_LIMITER.get());
     }
 
+    private boolean isZip() {
+        return getItem().is(ThrownModule.ZIP_BOMB.get());
+    }
+
+    /** Whether it stays where it lands. */
+    private boolean sticks() {
+        return isStasis() || isZip();
+    }
+
     private @Nullable ServerPlayer thrower() {
         return getOwner() instanceof ServerPlayer p ? p : null;
     }
@@ -70,7 +84,7 @@ public class GrenadeEntity extends ThrowableItemProjectile {
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
-        if (isStasis()) {
+        if (sticks()) {
             stick(SableBridge.toWorld(level(), result.getLocation()));
             return;
         }
@@ -89,7 +103,7 @@ public class GrenadeEntity extends ThrowableItemProjectile {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         if (level().isClientSide) return;
-        if (isStasis()) stick(result.getLocation());
+        if (sticks()) stick(result.getLocation());
         else explode();
     }
 
@@ -99,7 +113,8 @@ public class GrenadeEntity extends ThrowableItemProjectile {
         setDeltaMovement(Vec3.ZERO);
         setNoGravity(true);
         setPos(at.x, at.y, at.z);
-        playSound(SoundEvents.BEACON_ACTIVATE, 0.8f, 1.8f);
+        if (isZip()) playSound(SoundEvents.ENDER_CHEST_OPEN, 1, 1.6f);
+        else playSound(SoundEvents.BEACON_ACTIVATE, 0.8f, 1.8f);
     }
 
     @Override
@@ -107,12 +122,14 @@ public class GrenadeEntity extends ThrowableItemProjectile {
         if (stuck) {
             // Stuck: no projectile movement at all, just the field.
             baseTick();
-            if (!level().isClientSide) stasisTick();
+            if (level().isClientSide) return;
+            if (isZip()) zipTick();
+            else stasisTick();
             return;
         }
         super.tick();
         if (level().isClientSide || isRemoved()) return;
-        if (isStasis()) {
+        if (sticks()) {
             if (tickCount > ThrownTuning.STASIS_MAX_FLIGHT) discard();
             return;
         }
@@ -143,6 +160,53 @@ public class GrenadeEntity extends ThrowableItemProjectile {
                     ThrownTuning.FRAG_DAMAGE * falloff).direct(this).knockback(push).noCrit());
         }
         discard();
+    }
+
+    /** In a line to the middle, and not through a wall. Whoever is heavy stands firm, and is still caught by the burst. */
+    private void zipTick() {
+        if (!(level() instanceof ServerLevel server)) return;
+        ServerPlayer owner = thrower();
+        if (owner == null) {
+            discard();
+            return;
+        }
+        Vec3 c = position().add(0, 0.4, 0);
+        double r = ThrownTuning.ZIP_RADIUS;
+        if (stuckTicks++ < ThrownTuning.ZIP_TICKS) {
+            for (LivingEntity e : near(server, owner, c, r)) {
+                if (!(e instanceof KcEnemy enemy) || !enemy.isLaunchable()) continue;
+                Vec3 in = c.subtract(e.getBoundingBox().getCenter());
+                if (in.length() < 0.4) continue;
+                e.setDeltaMovement(e.getDeltaMovement().scale(0.3).add(in.normalize().scale(Math.min(in.length() * 0.5, ThrownTuning.ZIP_PULL))));
+                e.hurtMarked = true;
+            }
+            LooseHits.pull(server, c, r, LooseHits.BLACK_HOLE, owner);
+            // Rings that close, one after the other.
+            double k = 1 - stuckTicks % 8 / 8.0;
+            for (int i = 0; i < 28; i++) {
+                double a = i / 28.0 * Math.PI * 2 + stuckTicks * 0.1;
+                KitFx.particles(server, KitFx.TEAL_SMALL, c.add(Math.cos(a) * r * k, 0.1, Math.sin(a) * r * k), 1, 0, 0);
+            }
+            if (stuckTicks % 3 == 0) KitFx.sound(server, c, SoundEvents.WOODEN_BUTTON_CLICK_ON, 0.7f, 0.8f + stuckTicks * 0.05f);
+            return;
+        }
+        server.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 2, 0.5, 0.3, 0.5, 0);
+        KitFx.particles(server, KitFx.TEAL_BIG, c, 40, ThrownTuning.ZIP_BURST_RADIUS * 0.4, 0.3);
+        KitFx.sound(server, c, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.9f);
+        Push.blast(server, c, ThrownTuning.ZIP_BURST_RADIUS, LooseHits.GRENADE, owner);
+        for (LivingEntity e : near(server, owner, c, ThrownTuning.ZIP_BURST_RADIUS)) {
+            Vec3 away = e.position().subtract(c).multiply(1, 0, 1);
+            Vec3 push = (away.lengthSqr() > 1e-6 ? away.normalize().scale(0.6) : Vec3.ZERO).add(0, 0.4, 0);
+            Combat.api().damage(DamageEvent.of(owner, e, ThrownModule.ZIP_BOMB.getId(), DamageEvent.Kind.AREA, ThrownTuning.ZIP_DAMAGE).direct(this).knockback(push).noCrit());
+        }
+        discard();
+    }
+
+    /** Whom it reaches with nothing in between. */
+    private List<LivingEntity> near(ServerLevel server, ServerPlayer owner, Vec3 c, double r) {
+        return server.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r), e -> KitTargeting.isValidTarget(owner, e)
+                && e.getBoundingBox().distanceToSqr(c) <= r * r
+                && server.clip(new ClipContext(c, e.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS);
     }
 
     private void stasisTick() {

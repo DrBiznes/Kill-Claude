@@ -262,7 +262,181 @@ kbggbCOOCbggbk
     w.write(held(in_hand((-34, 18, 14), 0.5, -4), ((-10, 0, 0), (0, 6, 0.5), 0.9), ((0, 70, -45), (-1.8, -1.8, 0), 0.52)))
 
 
-ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code)}
+def git_pull():
+    """A halberd drawn like a branch in git: it leaves the main line at one node, is an axe blade on the way, and comes back at the other."""
+    w = Weapon("git_pull")
+    w.draw("""
+........w.......
+.......twt......
+.......tkt......
+.......kmk......
+...w...kmk......
+..wtk.......kk..
+.wtqkkk...kkkkk.
+wtqmmkk...kkhkkt
+wtqmk........kkt
+wtqk...kmk....kt
+wtqk...kmk....kt
+wtqmk..kmk...kt.
+wtqmmkk.....tt..
+.wtqkkk.........
+..wtk...........
+...w............
+""", {"w": 0.6, "t": 0.6, "q": 1.4, "k": 2, "h": 2.2, "*": 2.2}, (8, 32, -0.53))
+    # The two nodes, round and thicker than all the rest.
+    for y in (27.5, 21.03):
+        w.draw(".gGg.\ngbkbg\nGkCkG\ngbkbg\n.gGg.", {"C": 3, "k": 2.3, "b": 2.3, "*": 2.7}, (8, y, 5.5))
+    pole = ["mk"] + ["km", "mk", "km", "mh"] * 2 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk", "km", "mh"] * 2 + ["gG"]
+    w.draw("\n".join(pole), {"g": 2.8, "G": 2.8, "b": 2.6, "l": 2.2, "L": 2.2, "*": 1.8}, (8, 16.03, 7.03))
+    w.draw(".CO.\ncCOC\ncCCc\n.cc.", {"C": 3.2, "O": 3.2, "c": 2.6}, (8, -11, 6))
+    w.write(held(in_hand((-40, 20, 18), 0.46, 2), ((-15, 0, 0), (0, 4.5, 0.5), 0.8), ((0, 70, -45), (-2.0, -2.0, 0), 0.52)))
+
+
+def ban_hammer():
+    """A judge's gavel for somebody three metres tall. The faces are clay, and the sign on its sides needs no words."""
+    w = Weapon("ban_hammer")
+    # The barrel, rounded above and below, with a brass hoop at either end.
+    w.draw("\n".join(["bgkmhhhhhmkgb"] + ["bGkmmmmmmmkGb"] * 3 + ["bgkkmmmmmkkgb"] * 3 + ["bgkkkkkkkkkgb"] * 2), {"b": 10, "g": 10, "G": 10, "*": 9}, (8, 29.5, 1.5))
+    for y in (30.5, 20.5):
+        w.draw("gGbbbbbbbbbGg", {"*": 6.6}, (8, y, 1.5))
+    w.draw("""
+..ttttt..
+.tt...tt.
+ttt....tt
+tt.t...tt
+tt..t..tt
+tt...t.tt
+tt....ttt
+.tt...tt.
+..ttttt..
+""", {"*": 9.5}, (8, 29.46, 3.5))
+    # What it strikes with: turned clay, a ring in each face and a brass nail in the middle.
+    face = """
+..CCCCC..
+.COOOOCC.
+CCcccccCC
+COcCCCcCC
+COcCgCcCc
+COcCCCcCc
+CCcccccCc
+.CCCCCcc.
+..ccccc..
+"""
+    for z, out in ((0.5, -1), (15.5, 1)):
+        w.draw(face, {"*": 2}, (12.5, 29.5, z), plane="front")
+        w.draw(".gg.\ngGGg\ngGGg\n.bb.", {"*": 0.6}, (10, 27, z + out), plane="front")
+    w.draw("gGGg\nbGgb\n.gb.", {"*": 4}, (8, 19.53, 6))
+    pole = ["km", "mk", "km", "mh"] * 2 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"]
+    w.draw("\n".join(pole), {"g": 3, "G": 3, "b": 2.8, "l": 2.4, "L": 2.4, "*": 2}, (8, 17.03, 7.03))
+    w.draw(".gG.\ncCOC\ncCCc\n.cc.", {"g": 3, "G": 3, "*": 3.6}, (8, -4, 6))
+    w.write(held(in_hand((-34, 22, 16), 0.46, -1), ((-10, 0, 0), (0, 5.4, 0.5), 0.85), ((0, 70, -45), (-1.6, -1.6, 0), 0.56)))
+
+
+def zero_latency():
+    """A katana with nothing on it that isn't needed: a long narrow blade, a line of light, a round guard, a cord of clay."""
+    w = Weapon("zero_latency")
+    w.draw("""
+.....w
+....wh
+....wH
+...wkH
+...wkh
+...wkh
+..wkkh
+..wkh.
+..wkh.
+..wkh.
+.wkkh.
+.wkh..
+.wkh..
+.wkh..
+.wkh..
+wkkh..
+wkh...
+wkh...
+wkh...
+wkh...
+wkh...
+wkh...
+wkh...
+gGg...
+gGb...
+""", {"w": 0.5, "g": 1.7, "G": 1.7, "b": 1.7, "k": 0.8, "*": 1}, (8, 32, 6.6))
+    w.draw("..gg..\n.gkkg.\ngkbbkG\ngkbbkG\n.gkkG.\n..GG..", {"b": 1.1, "k": 0.8, "*": 1.2}, (5, 7.2, 5), plane="top")
+    w.draw("CC\nWC\nCW\nCC\nWC\nCW\nCC\nWC\nCW", {"W": 2.1, "*": 1.8}, (8, 7, 7))
+    w.draw("gG\nbb", {"*": 2.2}, (8, -2, 7))
+    w.write(held(in_hand((-38, 16, 12), 0.5, 1), ((-10, 0, 0), (0, 5.2, 0.5), 0.85), ((0, 70, -45), (-1.7, -1.7, 0), 0.58)))
+
+
+def cherry_picks():
+    """Three slim steel picks fanned out in one hand, points up, with a pair of cherries hanging from them."""
+    w = Weapon("cherry_picks")
+    one = """
+.A
+.A
+tA
+tA
+ta
+tA
+tA
+ta
+tA
+aa
+gG
+km
+mk
+km
+mk
+gb
+"""
+    deep = {"t": 0.5, "g": 1.8, "G": 1.8, "b": 1.5, "A": 0.8, "a": 0.9, "*": 1.2}
+    w.draw(one, deep, (8, 18, 7))
+    for side in (-1, 1):
+        w.draw(one, deep, (8 + side * 1.4, 17, 7), turn=("z", -22.5 * side, (8 + side * 1.4, 2, 8)))
+    # The cord that ties them together. A leaf and two cherries hang from it, on the side that the holder sees.
+    w.draw("Ll\nlL", {"*": 5}, (8, 6.5, 6.9))
+    w.draw("""
+.JJ....
+JjJJ...
+.jjj...
+..j.jj.
+.j...j.
+......j
+""", {"j": 0.6, "J": 0.8}, (11.6, 9, 10.4), plane="front")
+    cherry = ("XWX\nXXx\nxxz", "XXx\nXxx\nxxz", "XXX\nXXx\nXxx")
+    w.ball((10.2, 3.1, 10.6), cherry)
+    w.ball((4.9, 1.1, 10.8), cherry)
+    w.write(held(in_hand((-32, 18, 10), 0.62, 3), ((-10, 0, 0), (0, 3.6, 0.5), 0.85), ((10, 30, -20), (0.4, -0.8, 0), 0.9)))
+
+
+def throw_exception():
+    """A javelin whose head is an exclamation mark from every side: four clay blades with an edge of light, and a round bead behind them."""
+    w = Weapon("throw_exception")
+    head = """
+...w...
+..wOw..
+.tCOCt.
+tCCOCCt
+tCCOCCt
+.CCOCC.
+.CCOCC.
+.CCOCC.
+..COC..
+..COC..
+..COC..
+..cCc..
+"""
+    deep = {"w": 0.5, "t": 0.6, "C": 1.2, "O": 1.6, "c": 1.6}
+    w.draw(head, deep, (8, 32, 4.5))
+    w.draw("\n".join(r[:3] + "." + r[4:] for r in head.split()[1:]), deep, (11.5, 30.97, 8), plane="front")
+    w.draw("gG\nbg", {"*": 1.6}, (8, 20, 7))
+    w.ball((8, 16.2, 8), ("OOC\nOCC\nCCc", "COO\nCCO\ncCC", "OOC\nOOC\nCCC"))
+    pole = ["gG", "bb"] + ["km", "mk", "km", "kk"] * 2 + ["mk", "km"] + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk"] + ["gG", "bb"]
+    w.draw("\n".join(pole), {"g": 2.4, "G": 2.4, "b": 2.4, "*": 1.7}, (8, 14, 7))
+    w.write(held(in_hand((-36, 18, 16), 0.45, -4), ((-12, 0, 0), (0, 5.6, 0.5), 0.8), ((0, 70, -45), (-1.4, -1.4, 0), 0.52)))
+
+
+ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code, git_pull, ban_hammer, zero_latency, cherry_picks, throw_exception)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         ALL[name]()

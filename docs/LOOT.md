@@ -91,6 +91,7 @@ The loot of the last fight goes along into the next layer, also what nobody had 
 | Taking a branch's wool | 45 |
 | A Token stash, down a side route in a branch | 15 |
 | Shrine of Combat | 20 |
+| The sand yacht's crates, under the white and the orange flag | 15 and 25. The red one holds a large chest's loot for everyone |
 | A smile, all five, the best catch | 3, 30 more, 8 |
 | Claude's bets and his rules for a fight | 10 to 30, and 12 |
 
@@ -176,10 +177,11 @@ Branches and minutes count over the whole run. A branch is finished when its woo
 
 | Call on `Site` | |
 |---|---|
-| `lootChest(id, x, y, z, facing, reach)` | `PLAIN`, `DETOUR` or `HIDDEN`. Have at least 30, on flat ground 5 × 5 (the check finds those without room for a big chest), five plain ones near the combat shrine and one hidden |
+| `lootChest(id, x, y, z, facing, reach)` | `PLAIN`, `DETOUR` or `HIDDEN`. Have at least 30, on flat ground 5 × 5 facing where players come from (the check finds those without room for a big chest or without room in front), five plain ones near the combat shrine and one hidden |
 | `secret(id, x, y, z, facing, move)` | A chest spot only that move leads to. At least two, for two different moves |
 | `combatShrine(id, x, y, z, facing, spawns)` | About nine spawns in a ring, a third of them in the air |
-| `mountainShrine(id, x, y, z, facing)` | |
+| `mountainShrine(id, x, y, z, facing)` | Both shrines are three blocks wide and deep: flat ground 5 × 5, nothing within one block, two free in front |
+| `Halls.weaponShrine(site, s, x, feet, z, faces, floor)` | Seven wide, three deep, five free above. Paves its own strip |
 | `supply(id, x, y, z, facing[, kind])` | `SUPPLY` (the default) or `MONEY`, a Token stash |
 | `meal(id, x, y, z, meal)` | One dish of a canteen. `Canteen.build` places all three |
 | `clerk(trade, x, y, z, faces, reach)` | Where the shopkeeper stands, and how far he may step to each side. Every shop needs one; the canteen brings its own |
@@ -187,5 +189,5 @@ Branches and minutes count over the whole run. A branch is finished when its woo
 | `goods(id, x, y, z, kind)` | One stand of a shop. The level picks the kind of thing, the seed picks which |
 
 The position is the empty block the thing stands in. `LevelChecks` makes sure that it is open, has a floor and can be
-reached. `rooms/content/onboarding/Finds` has helpers for paving a shrine and placing its spawns. Stashes and shrines are drawn by
-`art/blocks/loot_blocks.py`, the chests are models.
+reached. `rooms/content/onboarding/Finds` has helpers for paving a shrine and placing its spawns. Stashes are drawn by
+`art/blocks/loot_blocks.py`, chests and shrines are models ([CHESTS.md](CHESTS.md) §5).

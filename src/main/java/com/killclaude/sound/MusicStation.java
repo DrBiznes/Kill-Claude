@@ -74,7 +74,7 @@ public final class MusicStation extends BasicStation {
     }
 
     private static boolean calm(Tracks.Moment moment) {
-        return moment == Tracks.HUB || Tracks.WORLDS.stream().anyMatch(w -> w.calm() == moment);
+        return moment == Tracks.HUB || moment == Tracks.PLAYGROUND || Tracks.WORLDS.stream().anyMatch(w -> w.calm() == moment);
     }
 
     private static void play(ServerPlayer player, Tracks.Moment moment) {

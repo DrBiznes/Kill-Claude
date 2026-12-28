@@ -69,8 +69,8 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Stream of Consciousness | Rare | Defeat 400 enemies with a gun in your hand |
 | Packet Storm | Rare | Win the fight at 5 combat shrines |
 
-With the Frost Wand, Long Context, Reply All and Full Attention above that is 21 locked and about 30 free. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
-**New weapons stay free until james has played them.** Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`, counted already).
+With the Frost Wand, Long Context, Reply All and Full Attention above that is 21 locked and 40 free. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
+**New weapons stay free until james has played them.** That goes for the Rubber Duck Launcher, Pop-Up Blocker and 404 too, and for the blades, thrown weapons and wands of the same day. Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`, counted already).
 
 The numbers are first guesses. A condition should teach something the item is about.
 

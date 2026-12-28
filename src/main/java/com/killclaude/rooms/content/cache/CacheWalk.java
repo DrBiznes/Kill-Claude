@@ -1,9 +1,11 @@
 package com.killclaude.rooms.content.cache;
 
 import com.killclaude.KcIds;
+import com.killclaude.layout.Layers;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
+import com.killclaude.run.LoadingBar;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.ArenaSession;
 import java.util.HashMap;
@@ -44,6 +46,8 @@ public final class CacheWalk {
     /** Who is waiting, and where they want to go. */
     private static final Map<UUID, String> WAITING = new HashMap<>();
     private static SiteStamper work;
+    /** What those who wait see, while somebody does. */
+    private static LoadingBar bar;
     private static boolean stands;
 
     public static void init() {
@@ -51,6 +55,7 @@ public final class CacheWalk {
         NeoForge.EVENT_BUS.addListener(CacheWalk::onUseBlock);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             WAITING.clear();
+            bar = null;
             work = null;
             stands = false;
         });
@@ -64,6 +69,8 @@ public final class CacheWalk {
         }
         Levels.get(Cache.ID);
         WAITING.put(player.getUUID(), visit);
+        if (bar == null) bar = LoadingBar.of(Layers.get("cache").title());
+        bar.show(player);
         player.displayClientMessage(Component.translatable("killclaude.cache.wait"), true);
     }
 
@@ -91,13 +98,19 @@ public final class CacheWalk {
         CompletableFuture<Site> plan = Levels.get(Cache.ID);
         ServerLevel level = server.getLevel(KcIds.RUN);
         if (level == null || RunManager.busy()) {
-            WAITING.clear();
+            arrived();
             return;
         }
-        if (!plan.isDone()) return;
+        if (!plan.isDone()) {
+            bar.planning();
+            return;
+        }
         if (!stands) {
             if (work == null) work = new SiteStamper(level, plan.join());
-            if (!work.work(SLICE)) return;
+            if (!work.work(SLICE)) {
+                bar.building(work.progress());
+                return;
+            }
             work = null;
             stands = true;
             wayBack(level);
@@ -109,7 +122,13 @@ public final class CacheWalk {
             if (to == null) return;
             ArenaSession.enter(player, null, level, site().world(to.pos()), to.yaw());
         });
+        arrived();
+    }
+
+    private static void arrived() {
         WAITING.clear();
+        bar.hide();
+        bar = null;
     }
 
     private static void place(ServerPlayer player, Site.Arrival to) {

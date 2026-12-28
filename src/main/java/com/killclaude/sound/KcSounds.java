@@ -33,6 +33,11 @@ public final class KcSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> BOSS_ENTER = sound("boss.enter"), BOSS_FREED = sound("boss.freed"), BOSS_FREED_ECHO = sound("boss.freed.echo");
 
+    /** What our own guns shoot ({@code combat/gun/shot}). */
+    public static final DeferredHolder<SoundEvent, SoundEvent> DUCK_SHOOT = sound("gun.duck.shoot"), DUCK_QUACK = sound("gun.duck.quack"),
+            WINDOW_SHOOT = sound("gun.window.shoot"), WINDOW_OPEN = sound("gun.window.open"), WINDOW_CLOSE = sound("gun.window.close"),
+            LOST_GONE = sound("gun.lost.gone"), LOST_FOUND = sound("gun.lost.found"), LOST_NOBODY = sound("gun.lost.nobody");
+
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(KcIds.id(name)));
     }

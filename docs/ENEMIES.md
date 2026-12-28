@@ -284,6 +284,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `skater.py`, `goalkeeper.py`, `boiler.py` | Cold Storage's branch bosses (its README §4) |
 | `concierge.py` | The Concierge and the suitcase it throws (Cold Storage §4b) |
 | `figurehead.py` | The Figurehead and the deck cannon (The Cache §7a) |
+| `grandfather.py` | The Grandfather (The Clock Tower, The Terraces) |
 | `magpie.py`, `angler.py`, `siphon.py` | The Cache's branch bosses (its README §7) |
 | `branch_kit.py` | Nothing by itself: lifts a model wherever a pose would push it into the floor, and the usual `hurt` and `death` |
 | `thermostat.py`, `collector_arm.py`, `collector.py` | Layer 3's final bosses (BOSSES §41 and §43) |
@@ -329,6 +330,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **The Concierge:** the cases on its trolley leave at 0.1 s of `attack_luggage` and are back at 0.5 s. It rings at 0.05 s of `attack_service`. `attack_express` is a loop of 0.4 s; `telegraph_express` ends leaning into it.
 - **The suitcase** (`suitcase`, 0.9 × 0.65 × 0.4): lies flat, handle and tag to the front. `idle`, `slide` (0.4 s, loop), `stop` (0.4 s, once, holds).
 - **The Figurehead:** the anchor is out of the floor from 0.35 s of `telegraph_swing` to 0.45 s of `attack_swing`; it goes round from her right to her left between 0.05 and 0.2 s. `hang`: her right hand holds the point 5 blocks over her origin and the rest swings under it, so put her 5 under the mast. `box_1`, `box_2` are the flukes, `box_3` the shank, `box_3a` the chain, `box_3b` the belt.
+- **The Grandfather:** the pendulum's weight is at its right side at 0.05 s of `attack_pendulum` and at its left at 0.2 s, 6 blocks from its middle in front and half a block over the floor, where it passes at 0.1 to 0.15 s. In `hop` the feet are 1.3 blocks up at 0.3 s. The cuckoo's hatch is 4.4 blocks up. `box_1` is the plate over the eyes, `box_2` the one under them, `box_3` the frame.
 - **The deck cannon** (`deck_cannon`): `idle`, and `roll` (0.4 s, loop, one turn of the wheels). It rolls muzzle first.
 - **The Angler:** the shutter is open from the end of `telegraph_look` to 1.0 s of `attack_look`, with a kick for each shot at 0.2, 0.55 and 0.9 s.
 
@@ -353,6 +355,20 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Pointer** (`pointer`): a spear of about 2.9 blocks. The head is the mouse pointer, cream with a dark outline and an edge of teal light, its notch where the pole goes in. Leather in the middle, a clay foot.
     - **Tab and Shift** (`tab_shift`, and `shift` for the left hand): two curved swords of 1.6 blocks. The guard is a key of a keyboard, a wide one with Tab's arrows and a wider one with Shift's. The blades curve back like a shamshir.
     - **Legacy Code** (`legacy_code`): a slab of old stone, 2.8 blocks long and 0.7 wide, chipped at the top, moss low down, lines of code cut into both sides that still glow. It should look far too heavy.
+17. **Three guns with shots of our own** ([m1b/arsenal.md](m1b/arsenal.md) §2c). **Done** (2026-12-28): `art/scripts/own_guns.py`, seen in the game by a robot. What was asked for:
+    - **Rubber Duck Launcher** (`duck_launcher`): a toy that somebody took seriously. A wide short barrel of bright yellow, a clear drum with six ducks looking out, a teal collar at the muzzle.
+    - **Pop-Up Blocker** (`popup_blocker`): office grey plastic with a small old monitor on top that faces the player. The magazine is a stack of windows with teal title bars.
+    - **404** (`not_found`): an elegant pistol with pieces missing. Parts of the slide hang in the air where the rest should be, with teal edges. A Legendary, so it should look wrong on purpose.
+
+18. **Seven weapons that stood in as code drawings** ([m1b/arsenal.md](m1b/arsenal.md) §4c, §4d, [MAGIC.md](MAGIC.md) §2). **Done** (2026-12-28): `art/items/melee_models.py` and `spell_models.py`, seen in the game by a robot. What was asked for:
+    In the hand each has to read from the player's own eyes first, then in a slot. Teal is the light on all of them but the two wands.
+    - **Git Pull** (`git_pull`): a halberd. The axe blade and the hook on its back are a branch that leaves the main line and comes back to it, with a round node at each joint. About 2.6 blocks.
+    - **Ban Hammer** (`ban_hammer`): a judge's gavel grown to a war hammer. Clay and brass, the crossed-out circle glowing on both faces of the head. The heaviest thing in the game after Legacy Code.
+    - **Zero Latency** (`zero_latency`): a katana with nothing on it that isn't needed. Long, narrow, dark, one line of light along the edge, a round guard, a cord of clay and cream. A Legendary by its restraint.
+    - **Cherry Picks** (`cherry_picks`): three slim steel picks fanned out in one hand, a pair of shiny cherries hanging from them. The one in flight is drawn by code (`PickRenderer`), one pick with two cherries.
+    - **Throw Exception** (`throw_exception`): a javelin whose head is an exclamation mark, a long clay blade and a bead behind it. In flight: `JavelinRenderer`.
+    - **Heavy Load** (`heavy_load`): a stick far too thin for the boulder that is tied to its top with cord. Two small glowing eyes or runes in the stone.
+    - **Dark Mode** (`dark_mode`): a black rod that holds a dark ball in a thin silver crescent. Black and silver, no purple.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

@@ -7,6 +7,7 @@ import com.killclaude.combat.Move;
 import com.killclaude.combat.Move.Tuning;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.net.MovePayload;
+import com.killclaude.physics.SableBridge;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction;
@@ -201,7 +202,7 @@ final class MoveClient {
         Vec3 from = player.position();
         Vec3 to = from.subtract(0, FLOOR_SCAN, 0);
         BlockHitResult hit = player.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
-        return hit.getType() == HitResult.Type.MISS ? FLOOR_SCAN : from.y - hit.getLocation().y;
+        return hit.getType() == HitResult.Type.MISS ? FLOOR_SCAN : from.y - SableBridge.toWorld(player.level(), hit.getLocation()).y;
     }
 
     /** The wall beside the player, preferring the one they face; null if none within reach. */

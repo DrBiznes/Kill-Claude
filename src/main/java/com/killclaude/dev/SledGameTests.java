@@ -16,7 +16,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The numbers of the sled, on the playground's run, without a world. A robot rides the real one: {@code SledScript}. */
+/** The numbers of the sled, on the playground's run, without a world. A robot rides the real one: {@code ColdRobot}. */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
 public final class SledGameTests {

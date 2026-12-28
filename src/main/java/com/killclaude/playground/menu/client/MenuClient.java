@@ -6,21 +6,18 @@ import com.killclaude.playground.menu.MenuPayload;
 import com.killclaude.playground.menu.PlacePayload;
 import com.killclaude.playground.menu.PlaygroundMenu;
 import com.killclaude.playground.menu.PressPayload;
-import com.killclaude.world.Playground;
 import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -51,13 +48,6 @@ public final class MenuClient {
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.CHAT, KcIds.id("playground_menu"), (g, delta) -> hint(g)));
         // Before Minecraft reads its keys, which would drop what is in your hand.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (ClientTickEvent.Pre event) -> keys(Minecraft.getInstance()));
-        // In creative it takes the place of Minecraft's own item list. In fight mode the key opens what you carry, as in a run.
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.Opening event) -> {
-            Minecraft mc = Minecraft.getInstance();
-            if (!(event.getNewScreen() instanceof EffectRenderingInventoryScreen<?>) || !place.on() || mc.player == null || !mc.player.isCreative() || !Playground.isPlayground(mc.level)) return;
-            event.setCanceled(true);
-            send(PressPayload.OPEN);
-        });
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             place = NOWHERE;
             MenuScreen.forget();

@@ -5,6 +5,7 @@ import com.killclaude.items.Tier;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.spell.SpellItems.Book;
+import com.killclaude.combat.spell.SpellItems.Scroll;
 import com.killclaude.combat.spell.SpellItems.ScrollItem;
 import com.killclaude.combat.spell.SpellItems.SpellbookItem;
 import com.killclaude.combat.spell.SpellItems.Wand;
@@ -46,6 +47,8 @@ public final class SpellModule {
     public static final DeferredItem<WandItem> SPARK_WAND = wand("spark_wand", Wand.SPARK, Tier.COMMON);
     public static final DeferredItem<WandItem> EMBER_WAND = wand("ember_wand", Wand.EMBER, Tier.UNCOMMON);
     public static final DeferredItem<WandItem> FROST_WAND = wand("frost_wand", Wand.FROST, Tier.UNCOMMON);
+    public static final DeferredItem<WandItem> HEAVY_LOAD = wand("heavy_load", Wand.HEAVY_LOAD, Tier.UNCOMMON);
+    public static final DeferredItem<WandItem> DARK_MODE = wand("dark_mode", Wand.DARK_MODE, Tier.RARE);
     public static final DeferredItem<WandItem> ECHO_WAND = wand("echo_wand", Wand.ECHO, Tier.UNCOMMON);
     public static final DeferredItem<WandItem> STATIC_WAND = wand("static_wand", Wand.STATIC, Tier.RARE);
 
@@ -61,8 +64,10 @@ public final class SpellModule {
     public static final DeferredItem<SpellbookItem> BOOK_OF_FULL_ATTENTION =
             book("book_of_full_attention", Book.FULL_ATTENTION, SpellTuning.BEAM_CHARGES, Tier.LEGENDARY);
 
-    public static final DeferredItem<ScrollItem> SCROLL_OF_INTERRUPT = ITEMS.register("scroll_of_interrupt",
-            () -> new ScrollItem(new Item.Properties().stacksTo(SpellTuning.SCROLL_STACK)));
+    public static final DeferredItem<ScrollItem> SCROLL_OF_INTERRUPT = scroll("scroll_of_interrupt", Scroll.INTERRUPT);
+    public static final DeferredItem<ScrollItem> SCROLL_OF_UNDO = scroll("scroll_of_undo", Scroll.UNDO);
+    public static final DeferredItem<ScrollItem> SCROLL_OF_FIREWALL = scroll("scroll_of_firewall", Scroll.FIREWALL);
+    public static final DeferredItem<ScrollItem> SCROLL_OF_METEOR_SHOWER = scroll("scroll_of_meteor_shower", Scroll.METEOR_SHOWER);
 
     public static final DeferredHolder<EntityType<?>, EntityType<SpellBoltEntity>> BOLT_ENTITY = ENTITIES.register("spell_bolt",
             () -> EntityType.Builder.<SpellBoltEntity>of(SpellBoltEntity::new, MobCategory.MISC)
@@ -77,7 +82,12 @@ public final class SpellModule {
         return ITEMS.register(id, () -> new SpellbookItem(new Item.Properties().stacksTo(1).rarity(tier.rarity()), book, charges));
     }
 
+    private static DeferredItem<ScrollItem> scroll(String id, Scroll scroll) {
+        return ITEMS.register(id, () -> new ScrollItem(new Item.Properties().stacksTo(SpellTuning.SCROLL_STACK), scroll));
+    }
+
     public static void init(IEventBus modBus) {
+        Rewind.init();
         COMPONENTS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
@@ -106,12 +116,12 @@ public final class SpellModule {
         SpellItems.freeCaster(player);
     }
 
-    /** The pool (docs/MAGIC.md §2): three wands, two books and a few scrolls. For the playground. */
+    /** The pool (docs/MAGIC.md §2): the wands, two books and the scrolls. For the playground. */
     public static List<ItemStack> allSpellItems() {
         List<ItemStack> out = new ArrayList<>();
-        for (DeferredItem<?> wand : List.of(SPARK_WAND, EMBER_WAND, FROST_WAND)) out.add(new ItemStack(wand.get()));
+        for (DeferredItem<?> wand : List.of(SPARK_WAND, EMBER_WAND, FROST_WAND, HEAVY_LOAD, DARK_MODE)) out.add(new ItemStack(wand.get()));
         for (DeferredItem<?> book : List.of(BOOK_OF_GARBAGE_COLLECTION, BOOK_OF_FULL_ATTENTION)) out.add(new ItemStack(book.get()));
-        out.add(new ItemStack(SCROLL_OF_INTERRUPT.get(), 4));
+        for (DeferredItem<?> scroll : List.of(SCROLL_OF_INTERRUPT, SCROLL_OF_UNDO, SCROLL_OF_FIREWALL, SCROLL_OF_METEOR_SHOWER)) out.add(new ItemStack(scroll.get(), 4));
         return out;
     }
 }

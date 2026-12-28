@@ -7,6 +7,9 @@ import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.combat.melee.MeleeItem;
 import com.killclaude.combat.melee.MeleeModule;
 import com.killclaude.combat.melee.MeleeTuning;
+import com.killclaude.combat.thrown.PickShot;
+import com.killclaude.combat.thrown.ThrownModule;
+import com.killclaude.combat.thrown.ThrownTuning;
 import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.items.ItemTiers;
 import net.minecraft.core.BlockPos;
@@ -14,6 +17,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -126,6 +130,105 @@ public final class MeleeGameTests {
         });
     }
 
+    /** The sweep reaches wide, the hook brings a light one near, and the player to a heavy one. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_hook", timeoutTicks = 160)
+    public static void gitPullPulls(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.GIT_PULL.get());
+        LivingEntity light = light(s, 0, 11);
+        s.check(((com.killclaude.enemy.KcEnemy) light).isLaunchable(), "the light one can't be lifted");
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(5, () -> tap(s, true));
+        helper.runAtTickTime(5 + MeleeTuning.HOOK_TICKS + 3, () -> {
+            lost(s, light, MeleeTuning.HOOK_DAMAGE, "the hooked one");
+            double gap = light.distanceTo(s.player);
+            s.check(gap < 3, "it hangs " + gap + " away");
+            light.discard();
+        });
+        LivingEntity[] side = new LivingEntity[2];
+        helper.runAtTickTime(40, () -> {
+            side[0] = target(s, 3, 1.2);
+            side[1] = target(s, 0, -3);
+        });
+        helper.runAtTickTime(45, () -> input(s, false, true));
+        helper.onEachTick(() -> {
+            if (side[0] != null) still(side);
+        });
+        helper.runAtTickTime(45 + 2 * MeleeTuning.POLE_TICKS - 3, () -> {
+            lost(s, side[0], 2 * MeleeTuning.POLE_DAMAGE, "the one at the side");
+            lost(s, side[1], 0, "the one behind before the round");
+        });
+        helper.runAtTickTime(45 + 2 * MeleeTuning.POLE_TICKS + 4, () -> {
+            input(s, false, false);
+            lost(s, side[1], MeleeTuning.ROUND_DAMAGE, "the one behind after the round");
+            done(s, side);
+        });
+    }
+
+    /** Two blows after their wind-up. The swing from below sends a light one off, and a wall hurts it once more; one with room behind it is hurt once. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_ban", timeoutTicks = 200)
+    public static void banHammerThrowsThemOut(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.BAN_HAMMER.get());
+        for (int x = -3; x <= 3; x++) for (int y = 1; y <= 5; y++) s.level.setBlock(AT.offset(x, y, 8), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        LivingEntity[] one = {light(s, 0, 2.5)};
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(5, () -> tap(s, true));
+        helper.runAtTickTime(5 + MeleeTuning.BAN_LANDS - 3, () -> lost(s, one[0], 0, "before it lands"));
+        helper.runAtTickTime(5 + MeleeTuning.BAN_LANDS + MeleeTuning.BAN_FLIES + 2, () -> {
+            lost(s, one[0], MeleeTuning.BAN_DAMAGE + MeleeTuning.BAN_WALL_DAMAGE, "the one that met the wall");
+            one[0].discard();
+            one[0] = target(s, 0, 2.8);
+        });
+        helper.onEachTick(() -> {
+            if (one[0].getMaxHealth() == 1000 && helper.getTick() > 45) still(one);
+        });
+        helper.runAtTickTime(60, () -> input(s, false, true));
+        helper.runAtTickTime(60 + MeleeTuning.HAMMER_TICKS + MeleeTuning.POUND_LANDS + 4, () -> {
+            input(s, false, false);
+            lost(s, one[0], MeleeTuning.HAMMER_DAMAGE + MeleeTuning.POUND_DAMAGE, "the two blows");
+            done(s, one);
+        });
+    }
+
+    /** Let go too soon nothing happens, right at the glint it does the most, and later the usual. All of it a moment late. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_sheath", timeoutTicks = 200)
+    public static void zeroLatencyWaits(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.ZERO_LATENCY.get());
+        LivingEntity near = target(s, 0, 3), behind = target(s, 0, -6);
+        double walk = s.player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        helper.onEachTick(() -> {
+            still(near, behind);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> input(s, true, true));
+        helper.runAtTickTime(10, () -> {
+            s.check(s.player.getAttributeValue(Attributes.MOVEMENT_SPEED) < walk * 0.7, "as fast as ever with the sword sheathed");
+            input(s, true, false);
+        });
+        helper.runAtTickTime(28, () -> {
+            lost(s, behind, 0, "let go too soon");
+            s.near(s.player.getAttributeValue(Attributes.MOVEMENT_SPEED), walk, "the speed after it");
+            input(s, true, true);
+        });
+        int glint = 28 + MeleeTuning.DRAW_READY + 3;
+        helper.runAtTickTime(glint, () -> input(s, true, false));
+        helper.runAtTickTime(glint + 3, () -> lost(s, behind, 0, "before the cuts show"));
+        helper.runAtTickTime(glint + MeleeTuning.DRAW_LATE + 4, () -> {
+            lost(s, behind, MeleeTuning.DRAW_SHARP_DAMAGE, "right at the glint, behind");
+            lost(s, near, MeleeTuning.DRAW_SHARP_DAMAGE, "right at the glint, in front");
+            s.player.getCooldowns().removeCooldown(MeleeModule.ZERO_LATENCY.get());
+            input(s, true, true);
+        });
+        int late = glint + MeleeTuning.DRAW_LATE + 4 + MeleeTuning.DRAW_READY + MeleeTuning.DRAW_SHARP + 6;
+        helper.runAtTickTime(late, () -> input(s, true, false));
+        helper.runAtTickTime(late + MeleeTuning.DRAW_LATE + 4, () -> {
+            lost(s, behind, MeleeTuning.DRAW_SHARP_DAMAGE + MeleeTuning.DRAW_DAMAGE, "later");
+            done(s, near, behind);
+        });
+    }
+
     /** What a tier does a second on one enemy. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "melee_numbers")
@@ -135,6 +238,7 @@ public final class MeleeGameTests {
             double should = switch (ItemTiers.byRarity(new ItemStack(weapon).getRarity())) {
                 case COMMON -> 40;
                 case UNCOMMON -> 44;
+                case LEGENDARY -> 56;
                 default -> 50;
             };
             double is = weapon.chain.perSecond();
@@ -143,7 +247,87 @@ public final class MeleeGameTests {
         helper.succeed();
     }
 
-    private static Stage stage(GameTestHelper helper, MeleeItem weapon) {
+    /** Picks stay in whom they hit, and tear through whoever stands in the way back. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "thrown_picks", timeoutTicks = 120)
+    public static void cherryPicksComeBack(GameTestHelper helper) {
+        Stage s = stage(helper, ThrownModule.CHERRY_PICKS.get());
+        LivingEntity far = target(s, 0, 7), beside = target(s, 3, 7);
+        LivingEntity[] near = {null};
+        helper.onEachTick(() -> {
+            still(far, beside);
+            if (near[0] != null) still(near[0]);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> input(s, false, true));
+        helper.runAtTickTime(5 + 3 * ThrownTuning.PICK_COOLDOWN - 2, () -> input(s, false, false));
+        helper.runAtTickTime(40, () -> {
+            lost(s, far, 3 * ThrownTuning.PICK_DAMAGE, "the one that was hit");
+            near[0] = target(s, 0, 3);
+        });
+        helper.runAtTickTime(45, () -> tap(s, true));
+        helper.runAtTickTime(65, () -> {
+            lost(s, far, 3 * (ThrownTuning.PICK_DAMAGE + ThrownTuning.PICK_BACK_DAMAGE), "the one they were stuck in");
+            lost(s, near[0], 3 * ThrownTuning.PICK_BACK_DAMAGE, "the one on the way back");
+            lost(s, beside, 0, "the one beside");
+            s.check(s.level.getEntitiesOfClass(PickShot.class, s.player.getBoundingBox().inflate(40)).isEmpty(), "picks are left over");
+            done(s, far, beside, near[0]);
+        });
+    }
+
+    /** A quick throw stops at the first, one that was aimed goes through both, and the leap goes back and throws again. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "thrown_javelin", timeoutTicks = 160)
+    public static void throwExceptionThrows(GameTestHelper helper) {
+        Stage s = stage(helper, ThrownModule.THROW_EXCEPTION.get());
+        LivingEntity first = target(s, 0, 4), second = target(s, 0, 7);
+        helper.onEachTick(() -> {
+            still(first, second);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> tap(s, false));
+        helper.runAtTickTime(18, () -> {
+            lost(s, first, ThrownTuning.JAVELIN_DAMAGE, "the first after a quick throw");
+            lost(s, second, 0, "the second after a quick throw");
+        });
+        helper.runAtTickTime(30, () -> input(s, false, true));
+        helper.runAtTickTime(30 + ThrownTuning.JAVELIN_AIM + 4, () -> input(s, false, false));
+        helper.runAtTickTime(75, () -> {
+            lost(s, first, ThrownTuning.JAVELIN_DAMAGE + ThrownTuning.JAVELIN_FULL_DAMAGE, "the first after a long one");
+            lost(s, second, ThrownTuning.JAVELIN_FULL_DAMAGE, "the second after a long one");
+            tap(s, true);
+        });
+        helper.runAtTickTime(100, () -> {
+            double after = 1000 - first.getHealth();
+            s.check(after > ThrownTuning.JAVELIN_DAMAGE + ThrownTuning.JAVELIN_FULL_DAMAGE, "nothing from the leap: " + after);
+            done(s, first, second);
+        });
+    }
+
+    /** The light ones end up in the middle, and it bursts among them. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "thrown_zip", timeoutTicks = 120)
+    public static void zipBombPacks(GameTestHelper helper) {
+        Stage s = stage(helper, ThrownModule.ZIP_BOMB.get());
+        LivingEntity left = light(s, 4.5, 5), right = light(s, -4.5, 5);
+        double[] closest = {99};
+        helper.onEachTick(() -> {
+            closest[0] = Math.min(closest[0], left.distanceTo(right));
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> {
+            s.player.setXRot(18);
+            tap(s, false);
+        });
+        helper.runAtTickTime(70, () -> {
+            s.check(closest[0] < 3, "they only got as near as " + closest[0]);
+            lost(s, left, ThrownTuning.ZIP_DAMAGE, "the left one");
+            lost(s, right, ThrownTuning.ZIP_DAMAGE, "the right one");
+            done(s, left, right);
+        });
+    }
+
+    private static Stage stage(GameTestHelper helper, Item weapon) {
         Stage s = new Stage(helper, AT);
         s.sheetNoCrit();
         s.cannotDie();
@@ -156,6 +340,16 @@ public final class MeleeGameTests {
         LivingEntity e = s.enemy(KcIds.id("spinner"), new Vec3(x, 1, z));
         e.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
         e.setHealth(1000);
+        return e;
+    }
+
+    private static LivingEntity light(Stage s, double x, double z) {
+        LivingEntity e = s.enemy(KcIds.id("token"), new Vec3(x, 1, z));
+        e.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        e.setHealth(1000);
+        // One without AI doesn't move at all, whatever pushes it.
+        ((net.minecraft.world.entity.Mob) e).setNoAi(false);
+        ((net.minecraft.world.entity.Mob) e).goalSelector.removeAllGoals(goal -> true);
         return e;
     }
 

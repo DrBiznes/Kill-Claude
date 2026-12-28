@@ -181,7 +181,7 @@ public final class MixGameTests {
         Map<String, Double> taken = Map.of();
         Battle battle;
         Cast cast;
-        int ticks, side = 1, readyAt;
+        int ticks, side = 1, readyAt, turnAt;
         double fall;
 
         Trial(Cast.Home home, Weapon weapon, long seed, int waves) {
@@ -334,7 +334,11 @@ public final class MixGameTests {
             if (player.onGround()) fall = wave || high ? 0.42 : -0.08;
             else fall = (fall - 0.08) * 0.98;
             player.move(MoverType.SELF, flat.add(0, fall, 0));
-            if (player.horizontalCollision) side = -side;
+            // Not every tick: with a pillar right between it and the last enemy it would tremble there for good.
+            if (player.horizontalCollision && ticks >= turnAt) {
+                side = -side;
+                turnAt = ticks + 25;
+            }
         }
 
         String line() {

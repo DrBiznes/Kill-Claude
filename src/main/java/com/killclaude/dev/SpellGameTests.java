@@ -13,6 +13,8 @@ import com.killclaude.combat.ProjectileColor;
 import com.killclaude.combat.spell.SpellItems.SpellbookItem;
 import com.killclaude.combat.spell.SpellItems;
 import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.spell.SpellTuning;
+import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.combat.spell.Spells;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.KcEnemyProjectile;
@@ -130,6 +132,144 @@ public final class SpellGameTests {
                 leave(player);
                 helper.succeed();
             });
+        });
+    }
+
+    /** The rocks and the splinters find what one looks at, the ground comes down on them, and the moon hurts on its way and at its end. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "spells_new", timeoutTicks = 260)
+    public static void heavyAndDarkWork(GameTestHelper helper) {
+        Stage s = new Stage(helper, NEW);
+        s.sheetNoCrit();
+        s.cannotDie();
+        LivingEntity target = standing(s, 0, 7), beside = standing(s, 2.4, 7);
+        double[] hp = new double[2];
+        Runnable aim = () -> {
+            s.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+            hp[0] = target.getHealth();
+            hp[1] = beside.getHealth();
+        };
+        helper.onEachTick(s::tick);
+        cast(helper, s, 5, SpellModule.HEAVY_LOAD.get(), false, aim);
+        helper.runAtTickTime(35, () -> s.near(hp[0] - target.getHealth(), SpellTuning.ROCK_DAMAGE, "a rock"));
+        cast(helper, s, 40, SpellModule.HEAVY_LOAD.get(), true, aim);
+        helper.runAtTickTime(40 + SpellTuning.LOAD_LIFT + SpellTuning.LOAD_FLY + 6, () -> {
+            s.check(hp[0] - target.getHealth() > SpellTuning.LOAD_DAMAGE * 0.6, "the ground did " + (hp[0] - target.getHealth()));
+            s.check(beside.getHealth() < hp[1], "the ground missed the one beside");
+        });
+        cast(helper, s, 80, SpellModule.DARK_MODE.get(), false, aim);
+        helper.runAtTickTime(110, () -> s.near(hp[0] - target.getHealth(), SpellTuning.NIGHT_SPLINTERS * SpellTuning.NIGHT_DAMAGE, "the splinters"));
+        cast(helper, s, 115, SpellModule.DARK_MODE.get(), true, aim);
+        helper.runAtTickTime(140, () -> {
+            s.check(hp[0] - target.getHealth() >= SpellTuning.MOON_BURST_DAMAGE && beside.getHealth() < hp[1], "the moon did only " + (hp[0] - target.getHealth()));
+            s.check(target.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "the moon did not slow");
+        });
+        helper.runAtTickTime(115 + SpellTuning.MOON_LIFE + 10, () -> {
+            s.check(s.level.getEntitiesOfClass(com.killclaude.combat.spell.SpellBoltEntity.class, s.player.getBoundingBox().inflate(60)).isEmpty(), "the moon is still there");
+            target.discard();
+            beside.discard();
+            s.done();
+        });
+    }
+
+    /** Undo goes back and heals but not through a wall that wasn't there, the firewall stops shots of any colour, and the shower rains. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "spells_scrolls", timeoutTicks = 300)
+    public static void scrollsWork(GameTestHelper helper) {
+        Stage s = new Stage(helper, NEW);
+        s.sheetNoCrit();
+        s.cannotDie();
+        helper.onEachTick(() -> {
+            s.tick();
+            // Nobody ticks a test's player.
+            net.neoforged.neoforge.event.EventHooks.firePlayerTickPost(s.player);
+        });
+        Vec3 home = s.player.position();
+        float[] had = {0};
+        // Walks four blocks and is hurt on the way.
+        for (int i = 1; i <= 20; i++) {
+            Vec3 at = home.add(0, 0, i * 0.2);
+            helper.runAtTickTime(10 + i, () -> s.player.setPos(at));
+        }
+        helper.runAtTickTime(12, () -> {
+            had[0] = s.player.getHealth();
+            s.player.setHealth(had[0] / 2);
+        });
+        helper.runAtTickTime(40, () -> read(s, SpellModule.SCROLL_OF_UNDO.get()));
+        helper.runAtTickTime(42, () -> {
+            s.check(s.player.position().distanceTo(home) < 0.5, "undone to " + s.player.position().subtract(home));
+            s.near(s.player.getHealth(), had[0], "the health it gave back");
+            s.check(s.player.getMainHandItem().isEmpty(), "the scroll is still there");
+        });
+        BlockPos wall = BlockPos.containing(home.add(0, 0, 2));
+        for (int i = 1; i <= 20; i++) {
+            Vec3 at = home.add(0, 0, i * 0.2);
+            helper.runAtTickTime(50 + i, () -> s.player.setPos(at));
+        }
+        helper.runAtTickTime(75, () -> {
+            for (int x = -4; x <= 4; x++) for (int y = 0; y < 4; y++) s.level.setBlockAndUpdate(wall.offset(x, y, 0), net.minecraft.world.level.block.Blocks.IRON_BLOCK.defaultBlockState());
+            read(s, SpellModule.SCROLL_OF_UNDO.get());
+        });
+        helper.runAtTickTime(77, () -> {
+            s.check(s.player.getZ() > wall.getZ() + 1, "it went through a closed door");
+            for (int x = -4; x <= 4; x++) for (int y = 0; y < 4; y++) s.level.removeBlock(wall.offset(x, y, 0), false);
+            s.player.setPos(home);
+            s.player.setYRot(0);
+            s.player.setXRot(0);
+        });
+        int[] before = {0};
+        helper.runAtTickTime(90, () -> read(s, SpellModule.SCROLL_OF_FIREWALL.get()));
+        helper.runAtTickTime(95, () -> {
+            for (ProjectileColor colour : SHOTS) {
+                EnemyProjectiles.spawn(s.level, null, home.add(colour.ordinal() - 1, 1.2, 9), new Vec3(0, 0, -1), 12, colour, 1f, KcIds.id("test"), 200);
+            }
+            before[0] = shots(s);
+        });
+        helper.runAtTickTime(115, () -> {
+            s.check(before[0] == SHOTS.length, before[0] + " shots to begin with");
+            s.check(shots(s) == 0, shots(s) + " shots came through the wall");
+        });
+        LivingEntity[] target = {null};
+        helper.runAtTickTime(190, () -> {
+            target[0] = standing(s, 0, 8);
+            s.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target[0].getBoundingBox().getCenter());
+            read(s, SpellModule.SCROLL_OF_METEOR_SHOWER.get());
+        });
+        helper.runAtTickTime(190 + SpellTuning.SHOWER_ROCKS * SpellTuning.SHOWER_EVERY + SpellTuning.METEOR_FALL + 6, () -> {
+            double lost = 1000 - target[0].getHealth();
+            s.check(lost > 2 * SpellTuning.SHOWER_DAMAGE, "the shower only did " + lost);
+            target[0].discard();
+            s.done();
+        });
+    }
+
+    private static final BlockPos NEW = new BlockPos(16, 102, -10);
+    /** White is only ever a mark on the floor. */
+    private static final ProjectileColor[] SHOTS = java.util.Arrays.stream(ProjectileColor.values()).filter(c -> c != ProjectileColor.WHITE).toArray(ProjectileColor[]::new);
+
+    private static int shots(Stage s) {
+        return s.level.getEntities((Entity) null, new AABB(s.player.blockPosition()).inflate(20), e -> e instanceof KcEnemyProjectile).size();
+    }
+
+    private static LivingEntity standing(Stage s, double x, double z) {
+        LivingEntity e = s.enemy(KcIds.id("spinner"), new Vec3(x, 1, z));
+        e.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        e.setHealth(1000);
+        return e;
+    }
+
+    private static void read(Stage s, SpellItems.ScrollItem scroll) {
+        s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(scroll));
+        s.player.getCooldowns().removeCooldown(scroll);
+        scroll.press(s.player, s.player.getMainHandItem(), false);
+    }
+
+    private static void cast(GameTestHelper helper, Stage s, int tick, SpellItems.WandItem wand, boolean big, Runnable aim) {
+        helper.runAtTickTime(tick, () -> {
+            aim.run();
+            s.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wand));
+            s.player.getCooldowns().removeCooldown(wand);
+            wand.press(s.player, s.player.getMainHandItem(), big);
         });
     }
 }

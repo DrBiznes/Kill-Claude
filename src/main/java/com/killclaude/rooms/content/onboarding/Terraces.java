@@ -128,7 +128,12 @@ public final class Terraces {
     }
 
     public static Site build() {
-        Site site = new Site("terraces", ORIGIN, 0x7E44ACEL);
+        return build("terraces", List.of("drop_tower", "greenhouse"));
+    }
+
+    /** @param buildings what stands on the tower's spot and on the house's */
+    static Site build(String map, List<String> buildings) {
+        Site site = new Site(map, ORIGIN, 0x7E44ACEL);
         site.biome = ResourceKey.create(Registries.BIOME, KcIds.id("terraces"));
         Sculpt s = site.sculpt;
         Land land = shape();
@@ -145,7 +150,7 @@ public final class Terraces {
         Details.cliffs(s, land);
         Grounds.build(site, s);
         finds(site, s);
-        BranchFronts.build(site, s);
+        BranchFronts.build(site, s, buildings.getFirst());
         Details.build(site, s, land);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         Cottagers.build(site, s);
@@ -440,6 +445,7 @@ public final class Terraces {
     }
 
     private static void cameras(Site site) {
+        site.camera("sky_west", -20, 82, 60, -200, 100, 30).camera("sky_south", -20, 100, 60, 0, 90, 300);
         site.camera("entry", 10, 40.7, 131, -4, 74, -60).camera("hero", 40, 104, 150, -8, 62, -30).camera("above", 0, 190, 100, 0, 40, -14).camera("shore", 6, 60, 44, -14, 74, -66)
                 .camera("lawn", -2, 48.7, 98, -2, 60, 30).camera("fall", 23, 59.5, -44, 38, 80, -96).camera("west", -30, 62, 24, -106, 74, -30).camera("playground", -84, 74, 28, -106, 72, -30)
                 .camera("observatory", -66, 95, -70, -66, 110, -130).camera("view", -58, 97, -88, 30, 44, 60).camera("arch", 58, 92, -66, 34, 98, -104).camera("station", 60, 88, -72, 92, 92, -112)

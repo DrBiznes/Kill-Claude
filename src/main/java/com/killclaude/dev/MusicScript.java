@@ -28,7 +28,8 @@ final class MusicScript {
         BlockPos stand = MusicStation.jukebox().offset(0, 0, -3);
         PlaygroundSelfTest.view(10, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0, 0, false);
         // The playground's own comes by itself.
-        hears(200, Tracks.PLAYGROUND.first().id());
+        then(200, p -> {});
+        then(1, p -> check("music", Tracks.PLAYGROUND.songs().stream().anyMatch(song -> song.id().equals(SoundModule.sounding.get())), "the playground's own: " + SoundModule.sounding.get()));
         for (Tracks.Moment moment : Tracks.moments()) {
             press(buttons, "music/" + moment.id(), 1);
             hears(75, moment.first().id());

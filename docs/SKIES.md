@@ -1,0 +1,57 @@
+# Skies, horizons and weather
+
+What is over each world, round it, and in the air. Code: `client/sky`. Looks only: nothing here changes how the game plays.
+
+**The request** (james, 2026-12-28): *"what happened to the cool custom skyboxes and stuff like in the hub we have thouse clouds instead of the void and islands in the distance can we get that like fog instead thick
+snow storm in the distance. We could even consider building a weather system."* What each world got is **Claude's call**, unless a line says otherwise.
+
+## 1. Rules
+
+- **Nobody ever sees that a world ends.** Something belongs behind it: clouds, a garden, a storm.
+- **What is out there fits the world's one idea,** and nobody can go there.
+- **Weather never decides a fight.** It hides no landmark you find your way by, and hurts nobody. Nothing falls under a roof.
+- **Nothing hangs on Minecraft's own clouds or rain.** Sodium draws clouds itself and never asks a mod. That is what happened to layer 1's sea of clouds: it was built, and nobody with Sodium ever saw it. Everything
+  here is drawn at NeoForge's render stages (`Skies`). Check changes with Sodium in `run/mods`, and take it out again: the game-test server does not start with it.
+
+## 2. The Terraces
+
+The sea of clouds, and out of it nine garden mountains with trees, falls and a house or two. A hot-air balloon goes round. Petals in the air. **Weather:** now and then a light shower in the sun, and after it a rainbow in the west.
+
+## 3. The Sandbox
+
+The garden the sandbox stands in, as big as it is for somebody ten centimetres tall: lawn, daisies, a white fence, the house with its back door open a crack, trees, a swing, sunflowers, a ball, a watering can, and a cat
+asleep on the fence. Its tail swings. Where the canyon runs out you see earth. **Weather:** gusts that carry sand and make the air dusty.
+
+## 4. Cold Storage
+
+**A snowstorm stands round it on every side** (`StormWall`): seven sheets of driving snow 170 to 238 from the middle, the last one solid. It stands between the real blocks, so land may simply run into it. In it are two headlands and three
+ships. Up to about 150 from the middle the air stays clear enough for the big landmarks. Whoever goes further is in the storm. **Weather:** it always snows a little, with gusts. Seldom, a soft flash inside the storm (off with
+Minecraft's *Hide Lightning Flashes*). Overhead the clouds have gaps, with stars and the aurora.
+
+The lighthouse's beam is built and waits for the lighthouse: put its lamp into `ColdScene.LAMP`.
+
+## 5. The Cache, and the rest
+
+- **The Cache** has no sky and no weather. Shafts of light wander under the hole in the ceiling, always inside its radius, and motes drift. Under the grotto the haze turns deep blue and close, for the deep.
+- **The way home and the last fight** have the sea of clouds and long clouds above, both in evening light.
+- **Closed branches** have the plain sea of clouds outside.
+
+## 6. How it works
+
+| Part | What it does |
+|---|---|
+| `Scene` | One world: its sky, what is behind it, haze, light and what falls. Found by where the camera is |
+| `Backdrop`, `FarMesh` | Draw big plain boxes far away, at any render distance |
+| `FarLevel` | Draws the level itself once more in coarse blocks where no chunks are sent. All four worlds have it, so the other end is always there |
+| `Weather` | How strong it is, 0 to 1. It follows from the world's clock, so a whole party has the same and nothing is sent |
+| `Flakes` | Snow, rain, sand, petals, motes. Minecraft's *Particles* setting makes them fewer |
+
+**In the playground** every world's page has **Weather**: as it comes, calm, full strength. It holds for everybody until the game is closed. In pictures: `roomShots -Pweather=full`.
+
+**A new world** needs a `Scene` in `Skies.SCENES`. Budget: what is on the horizon is one mesh, made once.
+
+## 7. Not done
+
+- Whether it is smooth on a real graphics card: cloud sessions have none.
+- Shader packs, and *Fabulous!* graphics.
+- The director can't call the weather. It would be one more field for him to choose.
