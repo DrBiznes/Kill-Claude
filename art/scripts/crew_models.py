@@ -25,7 +25,7 @@ def dims(sz,f):
     w,hh,d=sz
     return {'up':(w,d),'down':(w,d),'east':(d,hh),'west':(d,hh),'north':(w,hh),'south':(w,hh)}[f]
 class Cube:
-    def __init__(s,o,sz,mat,paint=None,faces=None): s.o,s.sz,s.mat,s.paint,s.faces=o,sz,mat,paint or {},faces
+    def __init__(s,o,sz,mat,paint=None,faces=None): s.o,s.sz,s.mat,s.paint,s.faces=o,sz,mat,paint or {},faces; s.grow=0
 # materials: base, light edge, dark edge, top, underside
 MAT={'ivory':(IV,IV,OAT2,IV,OAT2),'oat':(OAT,IV,OAT2,IV,OAT2),'slate':(S2,S3,S1,S3,S1),'grey':(h('8C897F'),OAT2,h('6A675F'),OAT2,h('6A675F')),'oat2':(OAT2,OAT,h('A39A88'),OAT,h('A39A88')),'dark':(S1,S3,S1,S2,S1),
      'gold':(GO,GOL,GOM,GO,GOD),'brass':(GOD,GOM,h('6B3F10'),GOM,h('6B3F10')),'orange':(OR,ORL,OR,OR,OR),'clay':(CL,CLL,CLD,CLL,CLD)}
@@ -267,7 +267,7 @@ def bbmodel(name,bones,anims,box,tex,size=(64,64),texture=None):
                 if f=='down': uv=[x+w,y,x,y+hh]
                 faces[f]={'uv':uv,'texture':0}
             e={'name':b.n if len(b.c)==1 else f'{b.n}_{i+1}','box_uv':True,'render_order':'default','locked':False,'export':True,'scope':0,'allow_mirror_modeling':True,
-               'from':list(c.o),'to':[p+q for p,q in zip(c.o,c.sz)],'autouv':0,'color':0,'origin':list(b.piv),'uv_offset':list(c.uv),'faces':faces,'type':'cube','uuid':uid('cube',b.n,i)}
+               'from':list(c.o),'to':[p+q for p,q in zip(c.o,c.sz)],'autouv':0,'color':0,'origin':list(b.piv),'uv_offset':list(c.uv),'faces':faces,'type':'cube','uuid':uid('cube',b.n,i),**({'inflate':c.grow} if c.grow else {})}
             els.append(e); node[b.n]['children'].append(e['uuid'])
     out=[]
     for an,(length,loop,tracks) in anims.items():
