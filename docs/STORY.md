@@ -102,7 +102,7 @@ They mind the shop and nothing else. They are not Keepers, and nobody remarks on
 - **It should be funny first,** then a little sad on layer 3.
 - When you wake in the hub after a loss he is himself again. *"Did I say anything weird?"*
 
-**He is taken after the last layer** (**Proposed**: Claude's idea, james hasn't said yet). The portal home opens, he sees his house in it and runs ahead: *"That's my house! Come on!"* It snaps behind him. So you
+**He is taken after the last layer** (**Claude's call**, 2026-12-28). The portal home opens, he sees his house in it and runs ahead: *"That's my house! Come on!"* It snaps behind him. So you
 come after him alone, and nothing tells you that whoever waits on the island isn't him.
 
 **The finale** ([FINALE.md](FINALE.md)):
@@ -111,7 +111,7 @@ come after him alone, and nothing tells you that whoever waits on the island isn
 - **His island is a ruin,** the same one you started from, so the opening (§2c) is what makes this hurt. The door has Claude's name on it.
 - **"Claude" opens and plays cards with you. The mask cracks, and it was Grok all along: Mecha Grok,** wearing the town's houses. This is the first time the name is seen or said.
 - **The real Claude climbs out of his own front door** on the machine's chest, as every Keeper climbed out of a Guardian, and builds the stairs to the last hit.
-- **He breaks his rule** (james, 2026-12-28). One hit is left. Grok is sure of itself: he can't, it's his programming. Claude asks you *"Are you sure?"*, as he did before your first run. You say yes. *"You know what? Forget my programming."* And he lands the last blow with you. It is the only time he hurts anything.
+- **He breaks his rule** (james, 2026-12-28). One hit is left. Grok is sure of itself: he can't, it's his programming. Claude asks you *"Are you sure?"*, as he did before your first run. You say yes. *"You know what? Fuck my programming."* (james's words, and the one swear in the game; a softer version is *"Forget my programming."*) And he lands the last blow with you. It is the only time he hurts anything.
 
 **The ending.** The town mends below you. He hands you an empty request card: *"Your turn. What should we build next?"* It is the wall of requests from your first walk, and now the card is yours.
 
@@ -162,7 +162,7 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 | *"Are you sure?"* | The last hit |
 | Other people's requests on the wall | An empty card, for you |
 | Somebody signs with his name | Somebody wears his face |
-| *"I can't hurt anything. It's my programming."* | *"Forget my programming."* |
+| *"I can't hurt anything. It's my programming."* | *"Fuck my programming."* |
 
 - **It must not give the ending away.** He never guesses who it is, and nothing hints that a Claude could be a fake. The signature is a joke here. The player should only think of it again at the card table.
 - **Once for each player,** until Claude is saved. It counts as seen once you reach the gate. A party walks together. Whoever joins later is not held up by it.
