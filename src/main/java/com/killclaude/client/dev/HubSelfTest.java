@@ -605,10 +605,10 @@ public final class HubSelfTest {
         });
         throughTheLobby();
         step("the game's hub", HubSelfTest::inWorld, 100, () -> {});
-        server("off to the land", player -> {
-            Study.expect(player, true);
-            Hub.toLand(player, true);
-        });
+        server("off to the finished land", player -> Hub.toLand(player, true));
+        // The game's hub has a study too. Going down that one first would mean being fetched out of it, in the middle of something, once the other stands.
+        step("the finished land", () -> inWorld() && mc.player.level().dimension() == at.dimension(true), 20, () -> {});
+        server("down to the study", player -> Study.expect(player, true));
         step("in the study", () -> inWorld() && near(HubStudy.ARRIVE, 1.5) && StudyClient.shown() != null && mc.levelRenderer.hasRenderedAllSections(), 60, () -> {
             check(!StudyClient.shown().awake() && StudyClient.shown().example(), "it shows " + StudyClient.shown());
             shot("study_asleep");
