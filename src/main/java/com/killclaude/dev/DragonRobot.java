@@ -48,6 +48,8 @@ final class DragonRobot {
         // A new breath: this one may have hit the robot already, and it hits once.
         phase(breath, 20);
         put(live, new Vec3(6.5, 1, 30.5), -90);
+        // The robot is healed every tick, or it would never see the gust hurt.
+        RunSelfTest.immortal = false;
         act(() -> me().setHealth(20));
         float before = on(() -> me().getHealth());
         float open = lowest(breath, Breath.CYCLE - 30);
@@ -58,6 +60,7 @@ final class DragonRobot {
         put(live, new Vec3(-10.5, 1, 26.5), -90);
         float safe = on(() -> me().getHealth());
         check(lowest(breath, Breath.CYCLE - 30) >= safe, "the gust reached the robot behind a fold");
+        RunSelfTest.immortal = true;
         quick("dragon_1_tail_sheltered");
 
         // The ribs.
