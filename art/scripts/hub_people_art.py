@@ -7,6 +7,7 @@ def sonnet5(n): return Skin(n).base((236, 226, 202), (70, 78, 92), cuff=11).coat
 def sonnet45(n): return Skin(n).base((112, 128, 168), (72, 76, 96), cuff=5).apron((240, 230, 211)).glasses((58, 44, 40))
 def haiku45(n): return Skin(n).base((240, 190, 84), (92, 112, 88), shoes=(214, 92, 76), cuff=3).hat((214, 92, 76), (250, 226, 150), 2)
 def postmaster(n): return Skin(n).base((226, 232, 240), (44, 58, 92), cuff=11).coat((58, 78, 128), (226, 184, 90)).hat((58, 78, 128), (226, 184, 90), 3)
+def mailman(n): return Skin(n).base((240, 230, 211), (72, 66, 62), shoes=(217, 119, 87), cuff=5).belt(BROWN, (226, 184, 90)).coat((64, 58, 56), (217, 119, 87))
 def greeter(n): return Skin(n).base((236, 236, 230), (64, 88, 116), cuff=7).scarf((217, 119, 87)).hat((236, 236, 230), (64, 88, 116), 2)
 def scorekeeper(n): return Skin(n).base((206, 176, 120), (84, 72, 60), cuff=5).belt(BROWN, (220, 220, 226)).hat((120, 150, 96), (84, 104, 66), 2)
 
@@ -17,7 +18,7 @@ def storekeeper(n): return Skin(n).base((196, 206, 178), (92, 74, 58), cuff=4).a
 def lighthouse_keeper(n): return Skin(n).base((236, 232, 222), (44, 54, 76), cuff=11).coat((232, 186, 64), (196, 148, 44)).hat((44, 54, 76), (232, 186, 64), 2)
 
 
-for make in (sonnet5, sonnet45, haiku45, postmaster, greeter, scorekeeper, tinkerer, curator, storekeeper, lighthouse_keeper, rancher):
+for make in (sonnet5, sonnet45, haiku45, postmaster, mailman, greeter, scorekeeper, tinkerer, curator, storekeeper, lighthouse_keeper, rancher):
     make(make.__name__).save()
     make(make.__name__ + "_off").off().save()
 

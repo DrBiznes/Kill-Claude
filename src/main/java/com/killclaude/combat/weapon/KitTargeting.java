@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -24,7 +25,15 @@ public final class KitTargeting {
 
         /** How far from there still counts, so that a swing doesn't have to be exact. */
         double weakSpotRadius();
+
+        /** The same for a shot, which is aimed: what you see of it, and a little more because it moves. */
+        default double shotRadius() {
+            return 1;
+        }
     }
+
+    /** A weak spot in the way of a shot, and where the shot meets it. */
+    public record SpotHit(LivingEntity target, Vec3 at) {}
 
     /** How far the middle of something may be from its weak spot. */
     private static final double SPOT_FROM_MIDDLE = 4;
@@ -109,6 +118,32 @@ public final class KitTargeting {
             }
             if (clear(attacker, attacker.getEyePosition(), spot)) hits.add(target);
         }
+    }
+
+    /**
+     * The first weak spot on a shot's way. Whatever flies has to ask, because the spot is not in its owner's box.
+     *
+     * @param to   where the shot ends or a wall stops it, so nothing is hit through one
+     * @param wide half the width of the shot
+     */
+    public static @Nullable SpotHit spotOnTheWay(@Nullable Entity attacker, Level level, Vec3 from, Vec3 to, double wide) {
+        if (!(attacker instanceof LivingEntity shooter)) return null;
+        SpotHit first = null;
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(SPOT_FROM_MIDDLE), e -> e instanceof WeakSpot && isValidTarget(shooter, e))) {
+            WeakSpot weak = (WeakSpot) target;
+            Vec3 spot = weak.weakSpot(shooter);
+            if (spot == null) continue;
+            AABB box = new AABB(spot, spot).inflate(weak.shotRadius() + wide);
+            Vec3 at = box.contains(from) ? from : box.clip(from, to).orElse(null);
+            if (at != null && (first == null || from.distanceToSqr(at) < from.distanceToSqr(first.at))) first = new SpotHit(target, at);
+        }
+        return first;
+    }
+
+    /** Where to send something that finds its own way: the weak spot, or else the middle. */
+    public static Vec3 aimPoint(LivingEntity attacker, LivingEntity target) {
+        Vec3 spot = target instanceof WeakSpot weak ? weak.weakSpot(attacker) : null;
+        return spot != null ? spot : target.getBoundingBox().getCenter();
     }
 
     /** Upright cylinder around the player. */

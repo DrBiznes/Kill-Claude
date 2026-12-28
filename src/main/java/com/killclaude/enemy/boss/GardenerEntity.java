@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.ProjectileColor;
+import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -30,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * The Gardener, the Greenhouse's boss (docs/BOSSES.md §13): rooted in the middle of the garden. Valves fill the garden
  * ({@link Waterworks}); once it is full the Gardener bends down to drink, and a hit from the water swamps it.
  */
-public class GardenerEntity extends BossEntity {
+public class GardenerEntity extends BossEntity implements KitTargeting.WeakSpot {
     public static final double HP_PER_ROUND = 130;
 
     private static final int LASH_TELEGRAPH = 18;      // 0.9 s
@@ -43,6 +45,8 @@ public class GardenerEntity extends BossEntity {
     private static final int RECOVER_TICKS = 18, STUN_TICKS = 140, ROUND_PAUSE = 40;
     /** Above the floor by this much, a player is up in the water. */
     static final double UP = 2;
+    /** The bloom hangs in front of the box that is hit. */
+    static final double HEART_RADIUS = 1.2;
 
     enum Attack { LASH, SEEDS, ROOTS }
 
@@ -196,6 +200,16 @@ public class GardenerEntity extends BossEntity {
     /** Where the heart of its bloom is while it drinks. */
     public Vec3 heart() {
         return heart(this);
+    }
+
+    @Override
+    public @Nullable Vec3 weakSpot(LivingEntity attacker) {
+        return attacker instanceof Player player && getEnemyState() == EnemyState.OPEN && wellPlaced(player) ? heart() : null;
+    }
+
+    @Override
+    public double weakSpotRadius() {
+        return HEART_RADIUS;
     }
 
     /** The same for anything that bends down like it. */

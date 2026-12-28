@@ -1,5 +1,7 @@
 package com.killclaude.client.sky;
 
+import com.killclaude.rooms.content.branches.sled.GradientDescent;
+import com.killclaude.rooms.content.branches.sled.SlipperySlope;
 import com.killclaude.KcIds;
 import com.killclaude.ending.boss.LastTown;
 import com.killclaude.ending.road.LongWay;
@@ -29,6 +31,7 @@ public final class Skies {
 
     private static final Vec3 EVENING = new Vec3(1, 0.8, 0.76);
     private static final List<Scene> SCENES = List.of(new TerracesScene(), new SandboxScene(), new ColdScene(), new CacheScene(),
+            new VoidScene(SlipperySlope.ID, SlipperySlope.ORIGIN, new Vec3(0.09, 0.13, 0.24)), new VoidScene(GradientDescent.ID, GradientDescent.ORIGIN, new Vec3(0.13, 0.08, 0.24)),
             new OpenScene(LongWay.ORIGIN.north(470), 400, 530, EVENING), new OpenScene(LastTown.ORIGIN, 400, 400, EVENING));
     private static final Scene ELSEWHERE = new OpenScene();
 

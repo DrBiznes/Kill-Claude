@@ -30,8 +30,24 @@ A bone that a move doesn't name keeps doing what it did, so legs go on running u
 The playground's **PLAYER MOVES** board (Moves). `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=motion` walks to every side, swings, presses the board and rides a tube.
 The lobby's two robots ([LOBBY.md](LOBBY.md) §5) show them to each other: the guest saves what it sees of the host as `build/lobbytest/guest/screenshots/moves_*.png`.
 
-## 4. Open
+## 4. Under a pack that animates the player
 
+**Decided** (james, 2026-12-28), part of 0.2.0: Fresh Animations and Touch'n Motion do the everyday moves (walking, stairs, a hand on a lever), and ours go on top. So draw only what is ours: weapons, tools, rides.
+
+- **The mods** come with Gradle, and with the playtest pack. EMF and ETF are required on the client. Touch'n Motion is a file in `libs/touch-n-motion`, because it has no Modrinth page yet.
+- **The two resource packs** may not be in our jar. The playtest pack downloads them into `resourcepacks`, and `PlayerPacks` turns them on, always. If they are missing, a line in the log says so and the body moves as in plain Minecraft.
+
+Such a pack runs through Entity Model Features (EMF) and moves every part of the body after our library has, so our moves were lost. `motion/client/emf/EmfBody` hooks into EMF's public API and lays them over the pack's pose once more.
+What a move doesn't name goes on as the pack has it. A held gun keeps the arms Iron's Arms gave it. Only `motion/client/emf` imports EMF.
+
+- **Seen with** EMF 3.3.17, ETF 7.2.11, Fresh Animations 1.11.3, Player Extension 1.1, EMF Compat Core 2.4.0, Touch'n Motion 1.0.5 and Sodium 0.8.13: moves, guns, scope, chairlift, all enemies, the hub's people, first person, and a second robot's screen (that one without Sodium).
+- **The same mods without the bridge:** no swing, no hands on the glider, and the gun hangs down.
+- **Cost:** in the cloud's slow software renderer, drawing one player took about 0.6 ms without the pack, 0.85 with it and 1.6 with Touch'n Motion. `[bodycost]` lines in the log (`client/dev/BodyCost`). Not measured on a real PC.
+- **To look at it:** `KC_SELFTEST_ONLY=motion_film` takes a picture every 2 ticks: stairs, a lever, the Blade, glider and a gun, from behind and in front.
+
+## 5. Open
+
+- The frame rate with §4 on a real PC, and two real people with it.
 - Slam, Leap, Wall Kick, the wands, eating and the Hookshot have no moves of their own yet.
 - The glider and paper plane are poses only. There is no plane to sit in yet ([HUB.md](HUB.md) §3).
 - Two robots saw each other's moves (2026-12-28). No two people have.

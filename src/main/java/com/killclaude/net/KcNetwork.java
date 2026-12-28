@@ -55,6 +55,8 @@ public final class KcNetwork {
     public static volatile Consumer<MovesPayload> onMoves = payload -> {};
     /** OWNER: HUD agent (locator bar). */
     public static volatile Consumer<LocatorPayload> onLocator = payload -> {};
+    /** Wired by client.ClickClient. */
+    public static volatile Consumer<ClickSpotsPayload> onClickSpots = payload -> {};
     /** Wired by client.map.Minimap. */
     public static volatile Consumer<MapViewPayload> onMapView = payload -> {};
     /** Wired by combat.spell.client.SpellFx. */
@@ -148,6 +150,7 @@ public final class KcNetwork {
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
         registrar.playToClient(HookLoosePayload.TYPE, HookLoosePayload.CODEC, (payload, ctx) -> onHookLoose.accept(payload));
         registrar.playToClient(LocatorPayload.TYPE, LocatorPayload.CODEC, (payload, ctx) -> onLocator.accept(payload));
+        registrar.playToClient(ClickSpotsPayload.TYPE, ClickSpotsPayload.CODEC, (payload, ctx) -> onClickSpots.accept(payload));
         registrar.playToClient(MapViewPayload.TYPE, MapViewPayload.CODEC, (payload, ctx) -> onMapView.accept(payload));
         registrar.playToClient(ToolGripPayload.TYPE, ToolGripPayload.CODEC, (payload, ctx) -> onToolGrip.accept(payload));
         registrar.playToClient(HudPayload.TYPE, HudPayload.CODEC, (payload, ctx) -> onHud.accept(payload));

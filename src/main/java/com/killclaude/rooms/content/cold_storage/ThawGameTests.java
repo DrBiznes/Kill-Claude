@@ -56,7 +56,7 @@ public final class ThawGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void thawIsValid(GameTestHelper helper) {
-        List<String> problems = LevelChecks.run(Levels.get("thaw").join());
+        List<String> problems = LevelChecks.run(Levels.sculpt("thaw", Thaw::build).join());
         helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
         helper.succeed();
     }

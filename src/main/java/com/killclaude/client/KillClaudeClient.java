@@ -38,7 +38,7 @@ public final class KillClaudeClient {
         com.killclaude.physics.deck.client.DeckClient.init();
         HudClient.init(modBus);
         com.killclaude.camera.client.CameraClient.init(modBus, container);
-        com.killclaude.motion.client.MotionClient.init();
+        com.killclaude.motion.client.MotionClient.init(modBus);
         com.killclaude.client.map.Minimap.init(modBus);
         com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.content.cold_storage.client.ColdStorageClient.init(modBus);
@@ -52,6 +52,7 @@ public final class KillClaudeClient {
         com.killclaude.physics.slide.client.SlideClient.init(modBus);
         com.killclaude.physics.rope.client.RopeClient.init(modBus);
         com.killclaude.world.tube.client.TubeClient.init(modBus);
+        com.killclaude.physics.torpedo.client.TorpedoClient.init(modBus);
         com.killclaude.world.miniature.client.WorldTableRenderer.init(modBus);
         com.killclaude.ending.client.EndingClient.init(modBus);
         com.killclaude.client.sky.Skies.init(modBus);
@@ -84,6 +85,8 @@ public final class KillClaudeClient {
         com.killclaude.playground.menu.client.MenuClient.init(modBus);
         PlaygroundSelfTestClient.init();
         com.killclaude.client.dev.MotionShots.init();
+        com.killclaude.client.dev.BodyCost.init();
+        com.killclaude.client.dev.CrowdProbe.init();
         com.killclaude.client.dev.RoomShotsClient.init();
         com.killclaude.client.dev.MenuSelfTest.init();
         com.killclaude.client.dev.LobbySelfTest.init();

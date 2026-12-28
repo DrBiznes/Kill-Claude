@@ -27,11 +27,13 @@ For a newer build, send a new pack.
 |---|---|
 | Kill Claude | Built when you run the command, and inside the file |
 | The mods the game needs | The versions Gradle gives the dev client |
+| Touch'n Motion | `libs/touch-n-motion`, inside the file with its license and source, because it isn't on Modrinth yet |
+| Two resource packs | Fresh Animations and its Player Extension, as links. The game turns them on by itself |
 | Your extra mods | Whatever is in `run/mods` when you run the command |
 | Settings | Only a render distance of 18, because the layer 1 peak fades out below that |
 
-Only our own jar is inside the file. The other mods are links to Modrinth, because several of them don't allow passing their jars on. The task
-finds each link by the hash of the jar you play with, so it is the same file down to the last byte. A jar that isn't on Modrinth stops the task and is named.
+Only our own jar and what lies in `libs` are inside the file. Everything else is links to Modrinth, because several of them don't allow passing their jars on. The task
+finds each link by the hash of the jar you play with, so it is the same file down to the last byte. Any other jar that isn't on Modrinth stops the task and is named.
 
 - **`run/mods` isn't in git,** so a pack made in another checkout, a worktree or a cloud session has no extra mods unless you put them there.
 - **The pack is for players.** Don't make a dedicated server from it: e4mc would put that server on the internet ([LOBBY.md](../LOBBY.md)).

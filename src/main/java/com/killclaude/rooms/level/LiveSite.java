@@ -524,6 +524,16 @@ public final class LiveSite {
         return false;
     }
 
+    /** Every block here that {@link #use} has an answer for, in the world's coordinates. What is a block of ours anyway, as the wools and chests are, isn't in it. */
+    public Set<BlockPos> clickable() {
+        Set<BlockPos> out = new HashSet<>();
+        for (Site.Interact interact : site.interacts) out.add(site.world(interact.pos()));
+        for (Site.Zip zip : site.zips) out.add(site.world(zip.handle()));
+        for (BlockPos local : clicks.keySet()) out.add(site.world(local));
+        for (BlockPos local : loot.clickable()) out.add(site.world(local));
+        return out;
+    }
+
     /** Whether this slot's gate is on offer this run. */
     public boolean gateOpen(String slot) {
         return portals.gateOpen(slot);
