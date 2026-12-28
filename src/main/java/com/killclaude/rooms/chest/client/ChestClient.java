@@ -22,9 +22,9 @@ public final class ChestClient {
         ChestPayload.onReceive = ChestViews::hear;
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(ChestModule.ENTITY.get(), ChestRenderer::new));
         modBus.addListener((RegisterGuiLayersEvent event) -> {
-            event.registerAbove(VanillaGuiLayers.CROSSHAIR, KcIds.id("chest_card"), ChestHand::card);
-            // After the hearts and the short messages: it stands above both.
+            // After the hearts and the short messages: the line stands above both, and a long card covers them.
             event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, KcIds.id("chest_line"), ChestHand::line);
+            event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, KcIds.id("chest_card"), ChestHand::card);
         });
         NeoForge.EVENT_BUS.addListener(ChestLight::shafts);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (InputEvent.InteractionKeyMappingTriggered event) -> ChestHand.onClick(event));
