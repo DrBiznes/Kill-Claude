@@ -12,6 +12,7 @@
     "OpenModifierMenuMixin",
     "SameBuildMixin",
     "SlotMixin",
+    "StillWaterMixin",
     "UnloadQueueMixin"
   ],
   "client": [

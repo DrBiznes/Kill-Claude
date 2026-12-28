@@ -34,7 +34,7 @@ final class ColdMassing {
         iceHotel(s);
         entryShed(s);
         claudeSnowman(site, s, land);
-        grokSnowmen(site, s, land);
+        site.sights.put("snowmen", grokSnowmen(s, land));
     }
 
     // ---- Landmarks --------------------------------------------------------------------------
@@ -845,8 +845,10 @@ final class ColdMassing {
     /**
      * Grok was here (§9): five identical flat-gray snowmen in a neat row on a poured concrete slab on the
      * east shore, off-road and off-plot at (62, y, 68), lit by the ONLY cold sea lanterns in the level.
+     *
+     * @return where to stand and look at them
      */
-    private static void grokSnowmen(Site site, Sculpt s, Land land) {
+    private static Vec3 grokSnowmen(Sculpt s, Land land) {
         int cx = 62, cz = 68;
         int baseY = ColdStorage.LAKE;
         for (int x = cx - 10; x <= cx + 10; x++) {
@@ -871,12 +873,11 @@ final class ColdMassing {
             s.set(sx, baseY + 4, sz + 1, Blocks.GRAY_CONCRETE);
         }
 
-        site.sights.put("snowmen", new Vec3(cx + 0.5, baseY + 1, cz + 2.5));
-
         // Cold white sea-lantern posts flanking the concrete slab (the ONLY cold lamps in Cold Storage)
         for (int lx : new int[] {cx - 9, cx + 9}) {
             s.box(lx, baseY + 1, cz + 3, lx, baseY + 3, cz + 3, Blocks.IRON_BARS);
             s.set(lx, baseY + 4, cz + 3, Blocks.SEA_LANTERN);
         }
+        return new Vec3(cx + 0.5, baseY + 1, cz + 2.5);
     }
 }
