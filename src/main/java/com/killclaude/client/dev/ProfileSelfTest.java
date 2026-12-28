@@ -1,6 +1,10 @@
 package com.killclaude.client.dev;
 
 import com.killclaude.KillClaude;
+import net.neoforged.neoforge.network.PacketDistributor;
+import com.killclaude.net.LobbyPayload;
+import com.killclaude.net.LobbyActionPayload;
+import com.killclaude.lobby.client.LobbyClient;
 import com.killclaude.meta.Profiles;
 import com.killclaude.meta.Worlds;
 import com.killclaude.meta.client.MyProfile;
@@ -53,6 +57,7 @@ public final class ProfileSelfTest {
         if (!problem.isEmpty()) finish(mc, "FAIL: " + problem);
         else if (++ticks > TIMEOUT_TICKS) finish(mc, "FAIL: stuck at step " + step + ", screen " + mc.screen);
         else if (mc.getOverlay() == null && mc.screen instanceof AccessibilityOnboardingScreen) mc.screen.onClose();
+        else if (LobbyClient.waiting() && LobbyClient.go() != LobbyPayload.Go.WAIT && stepTicks % 20 == 0) PacketDistributor.sendToServer(new LobbyActionPayload(LobbyActionPayload.Action.PLAY));
         else if (ROLE.equals("host")) host(mc);
         else guest(mc);
     }

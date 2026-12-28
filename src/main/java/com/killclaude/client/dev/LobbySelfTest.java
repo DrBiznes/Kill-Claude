@@ -40,10 +40,11 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Two robot clients go through the invite lobby together ({@code gradlew runLobbyHost} and
+ * Robot clients go through the invite lobby together ({@code gradlew runLobbyHost} and
  * {@code runLobbyGuest}, docs/LOBBY.md): the host opens it, the guest joins over this machine's network,
- * picks a set and readies up, and the host starts. Then the host calls a run at the hub's gate, the guest readies up with the key from
- * the landing, and the gate takes both (docs/HUB.md §8a). Each logs {@code Lobby self-test: PASS} or what went wrong,
+ * picks a set, the host presses Play, and then the guest does. Then the host calls a run at the hub's gate, the guest readies up with the key from
+ * the landing, and the gate takes both (docs/HUB.md §8a). There the guest drops out and
+ * comes back. A third, {@code runLobbyLate}, may join while the run is on, and watches. Each logs {@code Lobby self-test: PASS} or what went wrong,
  * saves screenshots and closes itself.
  */
 public final class LobbySelfTest {
@@ -55,10 +56,10 @@ public final class LobbySelfTest {
     private static final int TIMEOUT_TICKS = 20 * 900;
 
     private static List<LobbyPayload.Member> members = List.of();
-    private static int called, standing, leaving;
+    private static int alone, empty, called, standing, leaving;
     private static boolean left, calledOff;
     private static boolean entered;
-    private static int menuTicks, ticks, step, stepTicks, earlyStarts;
+    private static int menuTicks, ticks, step, stepTicks;
 
     public static void init() {
         if (ROLE.isEmpty()) return;
@@ -109,6 +110,10 @@ public final class LobbySelfTest {
         if (!entered) throughMenu(mc);
         if (mc.player == null || mc.level == null) return;
         stepTicks++;
+        if (ROLE.equals("late")) {
+            late(mc);
+            return;
+        }
         if (step == 3 && stepTicks < 60 && stepTicks % 6 == 0) Screenshot.grab(mc.gameDirectory, "lobby_" + ROLE + "_flight_" + stepTicks / 6 + ".png", mc.getMainRenderTarget(), message -> {});
         boolean inLobby = LobbyClient.waiting();
         switch (step) {
@@ -121,25 +126,19 @@ public final class LobbySelfTest {
             }
             case 1 -> {
                 if (HOST) {
-                    // A start while the guest is still choosing must be refused. Only at first: a late one could arrive just after they are ready.
-                    if (members.size() == 2 && !guestReady() && earlyStarts++ < 5) send(new LobbyActionPayload(Action.START));
-                    if (members.size() == 2 && guestReady() && stepTicks > 60) next(mc, "ready");
+                    if (members.size() == 2 && members.get(1).set().equals("wand") && stepTicks > 60) next(mc, "chosen");
                 } else if (members.size() == 2 && stepTicks > 60) {
                     send(new LobbyActionPayload(Action.CHOOSE, "wand"));
+                    // Before the host has gone, so this must do nothing.
+                    send(new LobbyActionPayload(Action.PLAY));
                     next(mc, "arrived");
                 }
             }
             case 2 -> {
-                if (stepTicks < 60) return;
-                if (HOST) {
-                    if (!members.get(1).set().equals("wand")) finish(mc, "FAIL: the guest's set is " + members.get(1).set());
-                    else send(new LobbyActionPayload(Action.START));
-                } else {
-                    // Not a host, so this must do nothing.
-                    send(new LobbyActionPayload(Action.START));
-                    send(new LobbyActionPayload(Action.READY));
-                }
-                next(mc, "chosen");
+                if (!inLobby) finish(mc, "FAIL: let go before the host");
+                if (HOST ? stepTicks < 60 : members.size() != 1 || ++alone < 60) return;
+                if (!press(mc, "killclaude.lobby.button.play")) finish(mc, "FAIL: no Play");
+                next(mc, "play");
             }
             case 3 -> {
                 if (inLobby || LobbyClient.filming() || stepTicks < 60 || !members.isEmpty()) return;
@@ -154,10 +153,37 @@ public final class LobbySelfTest {
                 else fromTheLanding(mc);
             }
             case 5 -> {
-                // The guest leaves first, so it isn't thrown out by the host closing.
-                if (stepTicks > (HOST ? 200 : 100)) finish(mc, "PASS, invite state " + InviteLink.state() + " " + InviteLink.address());
+                if (HOST) {
+                    // Until the others have done what they came for and left.
+                    empty = mc.getSingleplayerServer().getPlayerCount() > 1 ? 0 : empty + 1;
+                    if (stepTicks > 600 && empty > 300) finish(mc, "PASS, invite state " + InviteLink.state() + " " + InviteLink.address());
+                } else if (stepTicks > 100) {
+                    // Loses the connection, and joins again.
+                    next(mc, "dropping out");
+                    entered = false;
+                    mc.level.disconnect();
+                    mc.disconnect(new TitleScreen());
+                }
+            }
+            case 6 -> {
+                if (inLobby) finish(mc, "FAIL: has to pick again on the way back into the run");
+                if (mc.level.dimension() == KcIds.RUN && !mc.player.isSpectator() && stepTicks > 60) finish(mc, "PASS");
             }
             default -> {}
+        }
+    }
+
+    /** Comes while the others are in a run: picks what to play next, and watches until then. */
+    private static void late(Minecraft mc) {
+        if (step == 0 && LobbyClient.waiting() && mc.screen != null && stepTicks > 100) {
+            send(new LobbyActionPayload(Action.CHOOSE, "chakram"));
+            next(mc, "late");
+        } else if (step == 1 && stepTicks == 20) {
+            if (!press(mc, "killclaude.lobby.button.watch")) finish(mc, "FAIL: no button to watch the run");
+            next(mc, "watch");
+        } else if (step == 2 && mc.level.dimension() == KcIds.RUN && mc.player.isSpectator() && stepTicks > 100) {
+            next(mc, "watching");
+            finish(mc, "PASS");
         }
     }
 
@@ -222,10 +248,6 @@ public final class LobbySelfTest {
 
     private static void shot(Minecraft mc, String name) {
         Screenshot.grab(mc.gameDirectory, "lobby_" + ROLE + "_" + name + ".png", mc.getMainRenderTarget(), message -> {});
-    }
-
-    private static boolean guestReady() {
-        return members.stream().anyMatch(member -> !member.host() && member.ready());
     }
 
     private static void send(LobbyActionPayload payload) {

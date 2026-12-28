@@ -6,6 +6,7 @@ import com.killclaude.net.LobbyPayload;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
+import com.killclaude.world.hub.gate.client.GateClient;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -37,15 +38,19 @@ public final class LobbyClient {
     private LobbyClient() {}
 
     private static List<LobbyPayload.Member> members = List.of();
+    private static LobbyPayload.Go go = LobbyPayload.Go.WAIT;
     /** Client-only entity the game looks through. While it is the camera, vanilla ignores movement keys. */
     private static @Nullable Entity camera;
     /** How long the camera takes from its place into the player's own eyes, and how long they take to turn round. */
     private static final int FLIGHT_TICKS = 36, TURN_TICKS = 16;
-    /** Ticks since the party was let go; 0 while it waits. */
+    /** Ticks since this player went on; 0 while they pick. */
     private static int flight;
 
     public static void init() {
-        KcNetwork.onLobby = payload -> members = payload.members();
+        KcNetwork.onLobby = payload -> {
+            members = payload.members();
+            go = payload.go();
+        };
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ClientTickEvent.Post event) -> tick());
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
@@ -70,13 +75,19 @@ public final class LobbyClient {
             if (filming()) event.setCanRender(TriState.FALSE);
         });
         bus.addListener((RenderGuiLayerEvent.Pre event) -> {
-            if (filming() && !event.getName().equals(VanillaGuiLayers.CHAT)) event.setCanceled(true);
+            // A run may take them straight out of here, and then its light closes over this too.
+            if (filming() && !event.getName().equals(VanillaGuiLayers.CHAT) && !event.getName().equals(GateClient.VEIL)) event.setCanceled(true);
         });
         // Above our buttons, or they hide its last line.
         bus.addListener((CustomizeGuiOverlayEvent.Chat event) -> {
             if (waiting() && filming()) event.setPosY(event.getPosY() - LobbyScreen.CHAT_LIFT);
         });
         bus.addListener(LobbyClient::addInviteButton);
+    }
+
+    /** What the big button does. */
+    public static LobbyPayload.Go go() {
+        return go;
     }
 
     static List<LobbyPayload.Member> members() {
@@ -111,7 +122,9 @@ public final class LobbyClient {
         if (camera == null || camera.level() != mc.level) camera = makeCamera(mc);
         // Arriving in a dimension hands the view back to the player.
         if (mc.getCameraEntity() != camera) mc.setCameraEntity(camera);
-        for (AbstractClientPlayer player : mc.level.players()) player.setYBodyRot(player.getYHeadRot());
+        for (AbstractClientPlayer player : mc.level.players()) {
+            if (members.stream().anyMatch(member -> member.id().equals(player.getUUID()))) player.setYBodyRot(player.getYHeadRot());
+        }
         if (mc.screen == null) mc.setScreen(new LobbyScreen());
         if (inviting() && InviteLink.state() == InviteLink.State.CLOSED && !mc.getSingleplayerServer().isPublished()) InviteLink.open();
     }

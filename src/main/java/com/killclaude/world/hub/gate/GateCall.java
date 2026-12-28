@@ -64,6 +64,8 @@ public final class GateCall {
     private static boolean goesOn, goNow;
     /** By the clock too: a server that fell behind while building catches up in fast ticks, and nobody would see the light close. */
     private static long leftAt;
+    /** When the party was asked. */
+    private static long calledAt;
     private static int since;
     private static final Set<UUID> READY = new HashSet<>();
     /** Who was part of this call at any time, so that a lost connection doesn't cost anybody their place. */
@@ -114,9 +116,9 @@ public final class GateCall {
         return player.server.isDedicatedServer() || player.server.isSingleplayerOwner(player.getGameProfile());
     }
 
-    /** Who goes. Nobody who only watches, and nobody who is still picking on the landing. */
+    /** Who goes. Nobody who only watches, but also who is still picking on the landing: they would be left behind. */
     private static List<ServerPlayer> party(MinecraftServer server) {
-        return Watchers.playing(Hub.guests(server)).stream().filter(p -> !Lobby.waiting(p)).toList();
+        return Watchers.playing(Hub.guests(server));
     }
 
     // ---- What players do --------------------------------------------------------------------------
@@ -176,6 +178,7 @@ public final class GateCall {
         }
         quiet();
         phase = Phase.CALLED;
+        calledAt = Util.getMillis();
         caller = player.getUUID();
         goesOn = left;
         since = server.getTickCount();
@@ -216,14 +219,16 @@ public final class GateCall {
                 phase = Phase.LEAVING;
                 since = server.getTickCount();
                 leftAt = Util.getMillis();
+                // Whoever is still picking gets their own eyes back, to see it.
+                party.forEach(Lobby::go);
             } else if (phase == Phase.LEAVING && ticks >= LEAVE_TICKS && Util.getMillis() - leftAt >= LEAVE_TICKS * 50L) go(server, party);
         }
         if (server.getTickCount() % 2 == 0) sync(server);
     }
 
-    /** Ready, or not touching anything for a minute: then they are not waited for, and come along (docs/PLAYING_TOGETHER.md). */
+    /** Ready, or not touching anything for a minute since they were asked: then they are not waited for, and come along (docs/PLAYING_TOGETHER.md). */
     private static boolean settled(ServerPlayer player) {
-        return player.getUUID().equals(caller) || READY.contains(player.getUUID()) || Util.getMillis() - player.getLastActionTime() > IDLE_MILLIS;
+        return player.getUUID().equals(caller) || READY.contains(player.getUUID()) || Util.getMillis() - Math.max(calledAt, player.getLastActionTime()) > IDLE_MILLIS;
     }
 
     private static void go(MinecraftServer server, List<ServerPlayer> party) {

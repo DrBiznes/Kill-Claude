@@ -106,7 +106,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   | Join a friend | Paste the address a friend's lobby printed |
   | Playground | Opens the test world, in a save of its own (**Decided**, james, 2026-12-27: apart from the game). Nothing done there counts in the game |
   | Settings, Quit | As you'd expect. Language, accessibility, mods and credits are small buttons below |
-- **One save** for the game. There are no worlds to manage. Progress lives in it; friends join yours.
+- **One save** for the game. There are no worlds to manage. Progress lives in it; friends join yours. Whoever joins in the middle of a run watches it, and plays the next ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)).
 - **Before you save Claude the menu says *ClaudeCraft*,** done badly, and plays *Ward*. Afterwards it says *Kill Claude*, clean, and plays *Wait* (**Decided**, james, 2026-12-27; STORY §2a).
 - A line under the logo is the host talking. Before you save Claude it is a little off.
 - **A run starts with an invitation.** Talk to Claude in the hub: *"Hi! Would you like to play a game?"*, then *"Are you sure?"*, as the lines of the start screen (HUB §8a). The boss's

@@ -33,6 +33,8 @@ public final class GateClient {
     private GateClient() {}
 
     /** The one key of our own (docs/COMBAT_AND_ITEMS.md §2): it works in the hub only, while a run is called. */
+    /** The light over the screen, as a layer of the HUD. */
+    public static final ResourceLocation VEIL = KcIds.id("gate_veil");
     public static final KeyMapping READY = new KeyMapping(GateCall.READY_KEY, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.KEY_Y, "key.categories.killclaude");
 
     private static GatePayload now = GatePayload.NONE;
@@ -47,7 +49,7 @@ public final class GateClient {
         modBus.addListener((RegisterGuiLayersEvent event) -> {
             event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, KcIds.id("gate_call"), (g, delta) -> CallHud.render(g));
             // Under the titles: the name of the world is read on it.
-            event.registerBelow(VanillaGuiLayers.TITLE, KcIds.id("gate_veil"), (g, delta) -> Veil.render(g));
+            event.registerBelow(VanillaGuiLayers.TITLE, VEIL, (g, delta) -> Veil.render(g));
         });
         KcNetwork.onGate = GateClient::accept;
         IEventBus bus = NeoForge.EVENT_BUS;

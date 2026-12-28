@@ -60,6 +60,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,6 +76,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * first hub, walks to the class hall and picks a class, walks to Claude, asks, goes through the gate and into a run, leaves it,
  * comes back to it, throws it away, wins the next (the exam is handed to it), and comes home to the second hub, where it photographs everybody.
  * {@code -Pland=before} or {@code after} instead photographs the places of one version and tries the training ground.
+ * {@code -Pland=watch} sits down on the bench for those who only watch, watches a stand-in's run and leaves it by the pause menu.
  * {@code -Pland=won} opens a save that has a win already, also one from an older build.
  * Pictures go to {@code build/selftest/hub/screenshots}; look for {@code [hubTest] PASS}. Delete {@code build/selftest/hub/saves} first ({@code scripts/cloud-client.sh} does).
  */
@@ -110,12 +112,13 @@ public final class HubSelfTest {
         else if (land.equals("study")) study();
         else if (land.equals("unlocks")) unlocks();
         else if (land.equals("keepsakes")) keepsakes();
+        else if (land.equals("watch")) watch();
         else if (land.equals("won")) won();
         else land(land.equals("after"));
     }
 
     private static void throughTheLobby() {
-        step("start", () -> LobbyClient.waiting() && Minecraft.getInstance().screen != null, 40, () -> press("killclaude.lobby.button.start"));
+        step("start", () -> LobbyClient.waiting() && Minecraft.getInstance().screen != null, 40, () -> press("killclaude.lobby.button.play"));
         step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
     }
 
@@ -218,7 +221,7 @@ public final class HubSelfTest {
             Setup.get().asked = Setup.get().on = false;
             press("killclaude.menu.play");
         });
-        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.start"));
+        step("start", () -> LobbyClient.waiting() && mc.screen != null, 40, () -> press("killclaude.lobby.button.play"));
         step("on my own feet", () -> inWorld() && !LobbyClient.waiting() && !LobbyClient.filming(), 5, () -> {});
         step("the second hub", HubSelfTest::inWorld, 200, () -> {
             check(mc.player.level().dimension() == at.dimension(true), "a save with a win opens in " + mc.player.level().dimension().location());
@@ -458,6 +461,44 @@ public final class HubSelfTest {
         Vec3 keeper = Vec3.atBottomCenterOf(HubKeepers.SPOTS.getFirst()), in = Vec3.atBottomCenterOf(HubKeepers.MIDDLE).subtract(keeper).normalize();
         look("look_keeper", keeper.add(0, 1, 0), in, 2.6);
         step("he talks", HubSelfTest::inWorld, 40, () -> shot("keeper_talks"));
+    }
+
+    private static void watch() {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.LAND;
+        java.util.UUID[] me = new java.util.UUID[1];
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        throughTheLobby();
+        Vec3 front = at.world(new Vec3(7.5, com.killclaude.rooms.content.hub.HubGate.BENCH.minY(), -86.5));
+        var seat = at.world(new net.minecraft.core.BlockPos(7, com.killclaude.rooms.content.hub.HubGate.BENCH.minY(), -84));
+        server("to the bench", player -> {
+            me[0] = player.getUUID();
+            player.teleportTo(player.serverLevel(), front.x + 5, front.y + 2, front.z - 3, Set.of(), 60, 20);
+        });
+        step("see it", HubSelfTest::inWorld, 60, () -> aimAt(seat));
+        step("the bench", HubSelfTest::inWorld, 10, () -> shot("watch_bench"));
+        for (boolean wants : new boolean[] {true, false, true}) {
+            server("in front of it", player -> player.teleportTo(player.serverLevel(), front.x, front.y, front.z, Set.of(), 0, 20));
+            step("aim", HubSelfTest::inWorld, 10, () -> aimAt(seat));
+            step("sit down", HubSelfTest::inWorld, 5, HubSelfTest::click);
+            step("sat", HubSelfTest::inWorld, 20, () -> check(com.killclaude.watch.Watchers.chose(me[0]) == wants, "a click with " + mc.player.getMainHandItem() + " in hand: watching is not " + wants));
+        }
+        step("said", HubSelfTest::inWorld, 5, () -> shot("watch_chosen"));
+        server("somebody plays", player -> {
+            Component problem = com.killclaude.dev.StandIn.play(player);
+            check(problem == null, "the stand-in can't play: " + problem);
+        });
+        step("watching", () -> inWorld() && mc.player.level().dimension() == KcIds.RUN && mc.player.isSpectator(), 80, () -> shot("watch_run"));
+        step("a while later", HubSelfTest::inWorld, 300, () -> shot("watch_later"));
+        step("menu", HubSelfTest::inWorld, 5, () -> mc.pauseGame(false));
+        step("back", () -> mc.screen != null, 10, () -> {
+            shot("watch_menu");
+            press("killclaude.watch.back.menu");
+        });
+        step("home", () -> inWorld() && at.dimension(false) == mc.player.level().dimension() && !RunManager.busy(), 60, () -> {
+            check(!mc.player.isSpectator() && !mc.player.getInventory().isEmpty(), "came home as a spectator or with nothing");
+            check(mc.getSingleplayerServer().getPlayerCount() == 1, "the stand-in is still here");
+        });
     }
 
     private static void shelf(String name, int i) {

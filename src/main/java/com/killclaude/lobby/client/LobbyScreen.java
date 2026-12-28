@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Over the lobby's camera: a card under each player, the classes with what you start with, and Ready or Start. The host also gets the
+ * Over the lobby's camera: a card under each player, the classes with what you start with, and Play. The host also gets the
  * invite address. The world stays visible behind it, and so does the chat. Its look: docs/HUD_AND_UI.md §2h.
  */
 final class LobbyScreen extends Screen {
@@ -51,7 +51,7 @@ final class LobbyScreen extends Screen {
         left = (width - (all.length * (each + GAP) - GAP)) / 2;
         int y = itemsY();
         for (int i = 0; i < all.length; i++) addRenderableWidget(new ItemsButton(all[i], left + i * (each + GAP), y, each));
-        go = addRenderableWidget(Button.builder(Component.empty(), b -> pressGo()).bounds(goX(), y + ROW + GAP, each, PANEL).build());
+        go = addRenderableWidget(Button.builder(Component.empty(), b -> send(new LobbyActionPayload(Action.PLAY))).bounds(goX(), y + ROW + GAP, each, PANEL).build());
         invite = addRenderableWidget(Button.builder(Component.empty(), b -> pressInvite()).bounds(width - MARGIN - INVITE_WIDTH, MARGIN + 20, INVITE_WIDTH, ROW).build());
         refresh();
     }
@@ -74,26 +74,18 @@ final class LobbyScreen extends Screen {
     private void refresh() {
         LobbyPayload.Member me = me();
         if (me == null) return;
-        if (me.host()) {
-            long waiting = LobbyClient.members().stream().filter(member -> !member.host() && !member.ready()).count();
-            go.active = waiting == 0;
-            go.setMessage(waiting == 0 ? Component.translatable("killclaude.lobby.button.start")
-                    : Component.translatable("killclaude.lobby.button.start_waiting", waiting));
-        } else {
-            go.setMessage(Component.translatable(me.ready() ? "killclaude.lobby.button.not_ready" : "killclaude.lobby.button.ready"));
-        }
+        go.active = LobbyClient.go() != LobbyPayload.Go.WAIT;
+        go.setMessage(switch (LobbyClient.go()) {
+            case WAIT -> Component.translatable("killclaude.lobby.button.wait");
+            case PLAY -> Component.translatable("killclaude.lobby.button.play");
+            case WATCH -> Component.translatable("killclaude.lobby.button.watch");
+        });
         invite.visible = LobbyClient.inviting() && InviteLink.state() != InviteLink.State.OPENING;
         invite.setMessage(Component.translatable("killclaude.lobby.invite." + switch (InviteLink.state()) {
             case OPEN -> copied > 0 ? "copied" : "copy";
             case FAILED -> "retry";
             default -> "open";
         }));
-    }
-
-    private void pressGo() {
-        LobbyPayload.Member me = me();
-        if (me == null) return;
-        send(new LobbyActionPayload(me.host() ? Action.START : me.ready() ? Action.NOT_READY : Action.READY));
     }
 
     private void pressInvite() {
@@ -175,7 +167,7 @@ final class LobbyScreen extends Screen {
         graphics.drawString(font, line, x + 5 + star, MARGIN + 5, Ui.IVORY, false);
     }
 
-    /** Face, name and starting items, centred under the player's feet. The star is full once they are ready. */
+    /** Face, name and starting items, centred under the player's feet. The star is whoever hosts. */
     private void card(GuiGraphics graphics, LobbyPayload.Member member, Vec3 feet) {
         int x = screenX(feet) - CARD_WIDTH / 2, y = screenY(feet) + 4;
         boolean mine = minecraft.player != null && member.id().equals(minecraft.player.getUUID());
@@ -193,8 +185,7 @@ final class LobbyScreen extends Screen {
             graphics.renderItem(items(set).getFirst(), 0, 0);
             graphics.pose().popPose();
         }
-        if (member.ready() || member.host()) Ui.star(graphics, x + CARD_WIDTH - 12, y + 5, 3, Ui.CLAY_LIGHT);
-        else Ui.thinking(graphics, x + CARD_WIDTH - 12, y + 5, Ui.CLAY_LIGHT);
+        if (member.host()) Ui.star(graphics, x + CARD_WIDTH - 12, y + 5, 3, Ui.CLAY_LIGHT);
     }
 
     // The camera looks north, so east is right on screen and only its pitch matters.
@@ -257,8 +248,6 @@ final class LobbyScreen extends Screen {
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             LobbyPayload.Member me = me();
-            // Ready means settled.
-            active = me != null && !me.ready();
             super.renderWidget(graphics, mouseX, mouseY, partialTick);
             graphics.renderItem(icon, getX() + 4, getY() + 2);
             if (me == null || !set.id().equals(me.set())) return;

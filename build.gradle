@@ -131,7 +131,7 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.runSelfTest', (project.findProperty('runs') ?: '4').toString()
-            // -Pguest: waits for runRunGuest and plays every run with it. -Pguest=drops: only the guest's bad connection.
+            // -Pguest: waits for runRunGuest and plays every run with it. -Pguest=drops: only the guest's bad connection. =last: only its end, where a run hangs on one player.
             systemProperty 'killclaude.dev.runSelfTest.guest', (project.hasProperty('guest') ? project.property('guest') ?: 'all' : '').toString()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
@@ -159,6 +159,15 @@ neoForge {
             // -Paddress=<what the host's lobby shows> goes through e4mc instead of straight to the host.
             systemProperty 'killclaude.dev.lobbyAddress', (project.findProperty('address') ?: 'localhost:25590').toString()
             programArguments.addAll '--username', 'Guest'
+        }
+
+        // A third, started once those two are in the run: it picks, and then watches.
+        lobbyLate {
+            client()
+            gameDirectory = project.file('build/lobbytest/late')
+            systemProperty 'killclaude.dev.lobbySelfTest', 'late'
+            systemProperty 'killclaude.dev.lobbyAddress', 'localhost:25590'
+            programArguments.addAll '--username', 'Late'
         }
 
         // What a guest earns at a friend's is theirs at home (docs/dev/PROFILE.md): start both, in any order.
