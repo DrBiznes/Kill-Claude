@@ -998,6 +998,11 @@ public final class Run {
         }
     }
 
+    /** A wool was won and isn't on the monument yet. */
+    public boolean carriesWool() {
+        return !progress.held.isEmpty();
+    }
+
     /** What counts is that the party took it, not who carries the item: a lost wool can never end a run. */
     public boolean placeWool(LiveSite site, int slot, ServerPlayer player) {
         if (progress.placed.containsKey(slot) || player.isSpectator()) return true;

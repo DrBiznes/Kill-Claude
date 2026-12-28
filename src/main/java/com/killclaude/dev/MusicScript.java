@@ -52,6 +52,9 @@ final class MusicScript {
         // Only the beat.
         hears(75, "");
         for (int i = 0; i < 5; i++) press(buttons, "music/pulse", 25);
+        press(buttons, "music/wool", 1);
+        hears(40, "victory");
+        hears(100, "");
         press(buttons, "music/stop", 70);
 
         ambience(buttons);
