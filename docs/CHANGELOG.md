@@ -53,6 +53,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - **(fix)** Placing a wool has a victory piece of its own, and no calm song plays over it.
 - **(fix)** Buttons, levers, bells and the yacht's winch work with a blade or a spell in hand.
 - **(fix)** Shots hit the train boss's buckle, the Gardener's bloom and the Siphon's hose when you aim at them.
+- **(fix)** Lifts and moving platforms no longer lag, bang and throw up dust when a room is played again.
 - **(fix)** The view over the shoulder (V) aims right at things that move, and no longer passes through them.
 - **(fix)** Enemy shots, lines and beams, parcels and the pet's rocket stop where they hit a crate or anything else that moves.
 - The playground has a slide with a loose sled, a page of ropes, Minecraft's inventory on E with tabs for our things, and the menu on Q.
