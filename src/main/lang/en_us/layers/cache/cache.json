@@ -2,5 +2,14 @@
   "killclaude.map.cache": "The Cache",
   "killclaude.map.cache.sub": "Sunken treasure, without the sea",
   "killclaude.cache.wait": "Draining the cavern. A few seconds.",
-  "killclaude.cache.busy": "Not while there is a run."
+  "killclaude.cache.busy": "Not while there is a run.",
+  "killclaude.sign.cache.request.ask": "sunken treasure but i can breathe",
+  "killclaude.sign.cache.request.reply": "I put the sea somewhere else. It comes back if you ask.",
+  "killclaude.sign.cache_bell.1": "Two wools in",
+  "killclaude.sign.cache_bell.2": "the lock, then",
+  "killclaude.sign.cache_bell.3": "ring the bell",
+  "killclaude.sign.cache_bell.4": "to open it.",
+  "killclaude.sign.cache_cookies.1": "for whoever",
+  "killclaude.sign.cache_cookies.2": "comes",
+  "killclaude.sign.cache_cookies.3": "(cookies)"
 }
