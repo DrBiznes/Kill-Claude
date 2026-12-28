@@ -44,7 +44,7 @@ public final class Examples {
         Deed.BOSSES.done(id, 2);
         Deed.WINS.done(id, 1);
         Deed.AIR_KILLS.done(id, 31);
-        String world = Layers.ROUTE.getFirst();
+        String world = Layers.ROUTE.getFirst().getFirst();
         Worlds.visit(id, world, UUID.randomUUID());
         Worlds.played(id, world, 5400);
         Worlds.beaten(id, world);

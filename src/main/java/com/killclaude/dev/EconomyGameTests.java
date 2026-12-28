@@ -67,38 +67,41 @@ public final class EconomyGameTests {
     public static void aLayerPaysForMostOfIt(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (int number = 1; number <= Layers.ROUTE.size(); number++) {
-            Layer layer = Layers.get(Layers.ROUTE.get(number - 1));
-            Site hub = Levels.get(layer.maps().getFirst()).join();
-            double chests = 0, shop = 0;
-            for (long seed = 0; seed < SEEDS; seed++) {
-                for (var kind : ChestDeal.deal(hub, seed, 0).values()) chests += Economy.chestPrice(kind, number) / (double) SEEDS;
-                for (var offer : SiteLoot.stock(hub, seed, number).values()) if (offer.goods().meal() == null) shop += offer.price() / (double) SEEDS;
-            }
-            // Halfway through the layer, at the usual pace.
-            double difficulty = Economy.difficulty(1, number, 2 * number - 1, (4 * number - 2) * 1200);
-            Site.Fight shrine = new Site.Fight("shrine", Site.NEVER, List.of(), List.of(), hub.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().orElseThrow().spawns(),
-                    Economy.COMBAT_BUDGET, Economy.COMBAT_WAVES, false, null, null);
-            for (int party : new int[] {1, 2, 4}) {
-                double coins = 0, paid = 0;
-                for (Wings.Wing wing : layer.branches()) {
-                    double[] one = {0, 0};
-                    for (long seed = 0; seed < SEEDS; seed++) {
-                        double[] got = branch(level, hub, wing, party, number, difficulty, seed);
-                        for (int i = 0; i < 2; i++) one[i] += got[i] / SEEDS;
-                    }
-                    if (party == 1) KillClaude.LOGGER.info("[economy] {} {}: {} in coins, {} paid", layer.id(), wing.id(), Math.round(one[0]), Math.round(one[1]));
-                    coins += one[0] / layer.branches().size();
-                    paid += one[1] / layer.branches().size();
-                }
-                double start = Economy.pay(Economy.COMBAT_PAY, number);
-                for (long seed = 0; seed < SEEDS; seed++) start += coins(level, hub, shrine, party, number, Economy.difficulty(1, number, 2 * number - 2, (4 * number - 4) * 1200), seed) / SEEDS;
-                double all = start + BRANCHES * (coins + paid);
-                KillClaude.LOGGER.info("[economy] {}, party of {}: shrine {}, a branch {} + {}, a layer {}; chests cost {}, the shop {}: it pays for {}", layer.id(), party, Math.round(start),
-                        Math.round(coins), Math.round(paid), Math.round(all), Math.round(chests), Math.round(shop), Math.round(100 * all / (chests + shop)) + "%");
-                helper.assertTrue(all > 0.7 * (chests + shop) && all < 1.1 * (chests + shop), layer.id() + ", party of " + party + ": earns " + Math.round(all) + " of " + Math.round(chests + shop));
-                helper.assertTrue(start >= Economy.STARTERS * Economy.chestPrice(ChestKind.SMALL, number), layer.id() + ": the shrine doesn't pay for the chests beside it");
-            }
+            for (String world : Layers.ROUTE.get(number - 1)) paysForMostOfIt(helper, level, Layers.get(world), number);
         }
         helper.succeed();
+    }
+
+    private static void paysForMostOfIt(GameTestHelper helper, ServerLevel level, Layer layer, int number) {
+        Site hub = Levels.get(layer.maps().getFirst()).join();
+        double chests = 0, shop = 0;
+        for (long seed = 0; seed < SEEDS; seed++) {
+            for (var kind : ChestDeal.deal(hub, seed, 0).values()) chests += Economy.chestPrice(kind, number) / (double) SEEDS;
+            for (var offer : SiteLoot.stock(hub, seed, number).values()) if (offer.goods().meal() == null) shop += offer.price() / (double) SEEDS;
+        }
+        // Halfway through the layer, at the usual pace.
+        double difficulty = Economy.difficulty(1, number, 2 * number - 1, (4 * number - 2) * 1200);
+        Site.Fight shrine = new Site.Fight("shrine", Site.NEVER, List.of(), List.of(), hub.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().orElseThrow().spawns(),
+                Economy.COMBAT_BUDGET, Economy.COMBAT_WAVES, false, null, null);
+        for (int party : new int[] {1, 2, 4}) {
+            double coins = 0, paid = 0;
+            for (Wings.Wing wing : layer.branches()) {
+                double[] one = {0, 0};
+                for (long seed = 0; seed < SEEDS; seed++) {
+                    double[] got = branch(level, hub, wing, party, number, difficulty, seed);
+                    for (int i = 0; i < 2; i++) one[i] += got[i] / SEEDS;
+                }
+                if (party == 1) KillClaude.LOGGER.info("[economy] {} {}: {} in coins, {} paid", layer.id(), wing.id(), Math.round(one[0]), Math.round(one[1]));
+                coins += one[0] / layer.branches().size();
+                paid += one[1] / layer.branches().size();
+            }
+            double start = Economy.pay(Economy.COMBAT_PAY, number);
+            for (long seed = 0; seed < SEEDS; seed++) start += coins(level, hub, shrine, party, number, Economy.difficulty(1, number, 2 * number - 2, (4 * number - 4) * 1200), seed) / SEEDS;
+            double all = start + BRANCHES * (coins + paid);
+            KillClaude.LOGGER.info("[economy] {}, party of {}: shrine {}, a branch {} + {}, a layer {}; chests cost {}, the shop {}: it pays for {}", layer.id(), party, Math.round(start),
+                    Math.round(coins), Math.round(paid), Math.round(all), Math.round(chests), Math.round(shop), Math.round(100 * all / (chests + shop)) + "%");
+            helper.assertTrue(all > 0.7 * (chests + shop) && all < 1.1 * (chests + shop), layer.id() + ", party of " + party + ": earns " + Math.round(all) + " of " + Math.round(chests + shop));
+            helper.assertTrue(start >= Economy.STARTERS * Economy.chestPrice(ChestKind.SMALL, number), layer.id() + ": the shrine doesn't pay for the chests beside it");
+        }
     }
 }
