@@ -361,6 +361,7 @@ came to rest. That says whether riding works at all. It does not say how riding 
 **Places only.** `KC_SELFTEST_ONLY='boards'` stands in front of every gate for a picture, then tries the range, the enemy lab and the line-up.
 `KC_SELFTEST_ONLY='shrines'` rings the gong, raises the mountain, then has a weapon updated and gambled with the real key. Under a minute.
 `KC_SELFTEST_ONLY='stats'` presses the four buttons of PLAYTEST STATS.
+`KC_SELFTEST_ONLY='crowd'` logs frame time with three other players and twelve enemies on screen (`[crowd]`). Two minutes.
 `KC_SELFTEST_ONLY='road'` plays The Long Way Home from each of its buttons, about eight minutes. `KC_ROAD='versions'` (or `portal`, the end of the last layer in three worlds, or `portal_cache` for one of them, `rooms`, which crosses the first three on foot and wins their fight, `crash`, `boss`, `gate`, `shore`) plays one stretch, about two.
 `KC_SELFTEST_ONLY='next_worlds'` walks Cold Storage, The Cache and The Rink from their buttons and back.
 `KC_SELFTEST_ONLY='worlds'` presses every branch and boss button of every world, checks where it leads and that you come back to where you stood. About ten minutes; `world_terraces`, `world_sandbox`, `world_cold_storage` or `world_cache` is one of them, about three. `worlds_on` tries the **On to** buttons. It doesn't fight anybody.
