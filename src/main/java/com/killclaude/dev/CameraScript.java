@@ -2,6 +2,7 @@ package com.killclaude.dev;
 
 import static com.killclaude.dev.PlaygroundSelfTest.check;
 import static com.killclaude.dev.PlaygroundSelfTest.closeUp;
+import static com.killclaude.dev.PlaygroundSelfTest.look;
 import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 import static com.killclaude.dev.PlaygroundSelfTest.viewNow;
@@ -9,15 +10,29 @@ import static com.killclaude.dev.PlaygroundSelfTest.walk;
 
 import com.killclaude.KcIds;
 import com.killclaude.camera.Films;
+import com.killclaude.combat.gun.ArtificeBridge;
+import com.killclaude.combat.gun.GunBuilds;
+import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.ending.drive.GuardianRideEntity;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.net.FilmPayload.Kind;
+import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
+import com.killclaude.playground.PlaygroundBuilder;
+import com.killclaude.playground.lab.TargetRange;
+import com.killclaude.playground.Yards;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
@@ -80,6 +95,67 @@ final class CameraScript {
             closeUp = false;
             RunManager.leave();
         });
+    }
+
+    /** Playing with the view over the shoulder on: a gun and a wand that hit what the crosshair is on, a scope, the chairlift, a Guardian. */
+    static void use(Map<String, PlacedButton> buttons) {
+        PlaygroundSelfTest.view(60, Yards.LINE_X - 1.0, Playground.STAND_Y, Yards.LANE_Z, -90, 0, false);
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "targets/row", 40);
+        then(5, player -> closeUp = true);
+        key("v");
+        for (String weapon : new String[] {"token_stream", "long_poll", "wand"}) {
+            press(buttons, "targets/row", 30);
+            then(30, player -> {
+                player.getInventory().setItem(0, weapon.equals("wand") ? new ItemStack(SpellModule.SPARK_WAND.get()) : GunBuilds.create(weapon));
+                player.getInventory().selected = 0;
+                player.connection.send(new ClientboundSetCarriedItemPacket(0));
+            });
+            then(40, ArtificeBridge::reloadForTest);
+            for (int i = 0; i < 5; i++) {
+                then(6, player -> look(player, targets(player).getFirst().getBoundingBox().getCenter()));
+                then(4, player -> walk = "1f");
+                then(8, player -> walk = "");
+            }
+            then(15, player -> check(weapon + " hits", targets(player).stream().anyMatch(LivingEntity::hasCustomName), viewNow));
+            sees("shoulder", "with " + weapon);
+            if (!weapon.equals("long_poll")) continue;
+            then(20, player -> walk = "u");
+            sees("first_person", "through the scope");
+            then(12, player -> walk = "");
+            sees("shoulder", "and out of it");
+        }
+        press(buttons, "targets/remove", 5);
+
+        Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("chairlift")).findFirst().orElseThrow();
+        BlockPos front = buttons.get("chairlift/ride").buttonPos().relative(board.facing(), 6);
+        PlaygroundSelfTest.view(80, front.getX() + 0.5, Playground.STAND_Y, front.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
+        press(buttons, "chairlift/ride", 5);
+        int[] seats = new int[2];
+        for (int i = 0; i < 40; i++) then(9, player -> {
+            if (!player.isPassenger()) return;
+            seats[0]++;
+            if (viewNow.equals("shoulder")) seats[1]++;
+        });
+        then(5, player -> check("on the chairlift", seats[0] > 3 && seats[1] == seats[0], seats[1] + " of " + seats[0] + " looks on it, at " + player.position()));
+        sees("shoulder", "off the chairlift");
+
+        EndingScript.visit("drive");
+        press(buttons, "drive/thermostat", 20);
+        then(20, player -> walk = "w");
+        then(2, player -> check("a Guardian has its own camera", GuardianRideEntity.isDriving(player) && viewNow.equals("third_person_back"), viewNow));
+        then(20, player -> walk = "c");
+        then(10, player -> walk = "");
+        sees("shoulder", "and out of it");
+        key("v");
+        sees("first_person", "in the end");
+        then(1, player -> closeUp = false);
+    }
+
+    /** Nearest first. */
+    private static List<LivingEntity> targets(ServerPlayer player) {
+        return player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(60), TargetRange::isTarget).stream()
+                .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(player))).toList();
     }
 
     private static boolean fighting(ServerPlayer player) {

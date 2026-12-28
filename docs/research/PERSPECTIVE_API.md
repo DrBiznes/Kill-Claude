@@ -14,7 +14,8 @@ Only `camera/client` imports it. Three views (Minecraft's own, over the shoulder
   selected on the first client tick, because the API reads its saved choice after the game has started.
 - **It sets Minecraft's camera type whenever the view changes,** so `VanillaView` remembers what F5 was on. Sable adds camera types of its own to F5, and they keep working.
 - **Its state is the camera after NeoForge's events,** so recoil and `ImpactFx` are already in it. Its field of view is one frame old.
-- The API is a beta and changed between 1.4, 1.5 and the version after. **The version is pinned.** On a bump: run the `camera` self-test and look at the pictures.
+- The API is a beta and changed between 1.4, 1.5 and the version after. **The version is pinned:** the dev
+  setup, the friends' pack and what the mod requires at startup all come from `gradle.properties`, and no other version starts. On a bump: run the `camera` and `camera_use` self-tests and look at the pictures.
 
 ## Why Camera Overhaul is not in our mod
 

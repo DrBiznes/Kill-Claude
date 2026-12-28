@@ -292,7 +292,7 @@ dependencies {
     // Diorama: the minimap (docs/HUD_AND_UI.md §3). Client only, and it does nothing on a dedicated server.
     implementation "maven.modrinth:diorama-map:${diorama_version}+neoforge-${minecraft_version}"
     // Perspective API: what our camera is built on (docs/CAMERA.md). Client only.
-    implementation "maven.modrinth:perspective-api:${perspective_api_version}+neoforge-1.21"
+    implementation "maven.modrinth:perspective-api:${perspective_api_version}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
     compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
