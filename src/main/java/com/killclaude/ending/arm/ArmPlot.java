@@ -38,7 +38,7 @@ public final class ArmPlot extends BasicStation {
         if (plot == null) return;
         clear(player.serverLevel());
         plot.put(player, WIDTH / 2.0, 0, 14.5, 0);
-        ArmEntity.spawn(player.serverLevel(), Vec3.atLowerCornerOf(plot.origin()).add(SHOULDER), 180, 38);
+        ArmEntity.spawn(player.serverLevel(), Vec3.atLowerCornerOf(plot.origin()).add(SHOULDER), 180, 38, 100).alone();
     }
 
     private void clear(ServerLevel level) {
