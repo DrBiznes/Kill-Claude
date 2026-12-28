@@ -1,0 +1,16 @@
+{
+  "killclaude.wing.sonar": "Sonar",
+  "killclaude.wing.sonar.sub": "Listen in the dark",
+  "entity.killclaude.angler": "The Angler",
+  "killclaude.boss.angler.sub": "Is anybody there?",
+  "killclaude.boss.angler.enter": "The Angler. It only wants to see who's there. It's very bright about it.",
+  "killclaude.boss.angler.hint1": "It opens its eye to look for you. It's all ears, too.",
+  "killclaude.boss.angler.hint1.plain": "Ring a bell while its eye is open.",
+  "killclaude.boss.angler.hint2": "I'd listen, if I were you. It hums.",
+  "killclaude.boss.angler.hint2.plain": "Follow the hum, and ring the bell when its eye opens.",
+  "killclaude.boss.angler.hint3": "Two lamps. I only made one Angler.",
+  "killclaude.boss.angler.hint3.plain": "Only one of the lamps hums. Ring a bell when that one looks.",
+  "killclaude.boss.angler.round1": "It blinked! It's put the lamp out now.",
+  "killclaude.boss.angler.round2": "I can see two of it. Can you see two of it?",
+  "killclaude.boss.angler.free": "It says it's nice to finally see you."
+}

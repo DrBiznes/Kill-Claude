@@ -1,5 +1,7 @@
 package com.killclaude.layout;
 
+import com.killclaude.rooms.content.cache.CacheLayer;
+import com.killclaude.rooms.content.cold_storage.ColdStorageLayer;
 import com.killclaude.rooms.content.onboarding.Onboarding;
 import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import it.unimi.dsi.fastutil.HashCommon;
@@ -13,12 +15,11 @@ import org.jetbrains.annotations.Nullable;
 public final class Layers {
     private Layers() {}
 
-    public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER);
+    public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER, ColdStorageLayer.LAYER, CacheLayer.LAYER);
 
     /**
      * Where a run goes: for each of its layers the worlds it can be, and the seed picks one. A world that isn't ready to be played is
-     * only in {@link #ALL}, and the playground starts it. The third layer will be cold_storage or cache: whichever is ready
-     * first makes the third list, and the other joins it there.
+     * only in {@link #ALL}, and the playground starts it. The third layer will be cold_storage and cache, which make the third list.
      */
     public static final List<List<String>> ROUTE = List.of(
             List.of(Onboarding.LAYER.id()),
