@@ -1,5 +1,9 @@
 {
   "killclaude.wing.finders_keepers": "Finders Keepers",
   "killclaude.wing.finders_keepers.sub": "Mind the gold",
-  "killclaude.finders_keepers.saved_reason": "%s of %s treasures saved"
+  "killclaude.finders_keepers.saved_reason": "%s of %s treasures saved",
+  "entity.killclaude.magpie": "The Magpie",
+  "killclaude.boss.magpie.round1": "The Magpie eyes the pile.",
+  "killclaude.boss.magpie.round2": "It isn't the only one collecting.",
+  "killclaude.boss.magpie.round3": "Three pieces left. Stand clear when it circles."
 }

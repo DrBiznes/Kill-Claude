@@ -18,6 +18,7 @@ import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.JackEntity;
 import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.enemy.boss.KeyCapEntity;
+import com.killclaude.enemy.boss.MagpieEntity;
 import com.killclaude.enemy.boss.MarkEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
 import com.killclaude.enemy.boss.SkipperAnchorEntity;
@@ -250,6 +251,10 @@ public final class EnemyEntities {
             .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
     public static final Enemy<CollectorEntity> COLLECTOR = Enemy.boss("collector", CollectorEntity::new, CollectorEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
+
+    /** The Cache's branch bosses, on borrowed models until Claude makes theirs. */
+    public static final Enemy<MagpieEntity> MAGPIE = Enemy.boss("magpie", MagpieEntity::new, MagpieEntity.HP_PER_ROUND)
+            .size(2.4f, 3.2f, 2.4f).shadow(1.2f).standIn("party_popper").add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)
