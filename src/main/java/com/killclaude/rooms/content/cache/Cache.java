@@ -531,34 +531,15 @@ public final class Cache {
         }
     }
 
-    /** Flush ochre froglights on a staggered 6x6 floor grid (light >= 11 everywhere) plus warm lantern posts. */
+    /** Warm lantern posts along the paths, and floor lights in the grotto. The cavern's own green light is client/SeaLight. */
     private static void lighting(Sculpt s, Land land) {
-        BlockState floorLight = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
-        for (int x = -CAVERN_RADIUS + 4; x <= CAVERN_RADIUS - 4; x++) {
-            int mx = Math.floorMod(x, 6);
-            if (mx != 0 && mx != 3) continue;
-            for (int z = -CAVERN_RADIUS + 4; z <= CAVERN_RADIUS - 4; z++) {
-                int mz = Math.floorMod(z, 6);
-                if (mx != mz) continue;
-                if (Math.hypot(x, z) > CAVERN_RADIUS - 4) continue;
-                int y = land.top(x, z);
-                if (y != Land.NONE && y >= SAND - 1 && s.v.isFull(x, y, z) && s.v.isAir(x, y + 1, z)) {
-                    s.set(x, y, z, floorLight);
-                }
-            }
-        }
-        // Guarantee light >= 11 on elevated entry ledge, NE shelf, and underground grotto.
-        for (Plot p : PLOTS) {
-            int r = p.radius();
-            for (int x = p.x() - r; x <= p.x() + r; x++) {
+        Plot grotto = plot("reroll_shrine");
+        for (int x = grotto.x() - grotto.radius(); x <= grotto.x() + grotto.radius(); x++) {
+            for (int z = grotto.z() - grotto.radius(); z <= grotto.z() + grotto.radius(); z++) {
                 int mx = Math.floorMod(x, 6);
-                if (mx != 0 && mx != 3) continue;
-                for (int z = p.z() - r; z <= p.z() + r; z++) {
-                    int mz = Math.floorMod(z, 6);
-                    if (mx != mz) continue;
-                    if (Math.hypot(x - p.x(), z - p.z()) <= r && s.v.isFull(x, p.y(), z) && s.v.isAir(x, p.y() + 1, z)) {
-                        s.set(x, p.y(), z, floorLight);
-                    }
+                if (mx % 3 != 0 || mx != Math.floorMod(z, 6)) continue;
+                if (Math.hypot(x - grotto.x(), z - grotto.z()) <= grotto.radius() && s.v.isFull(x, grotto.y(), z) && s.v.isAir(x, grotto.y() + 1, z)) {
+                    s.set(x, grotto.y(), z, Blocks.OCHRE_FROGLIGHT);
                 }
             }
         }

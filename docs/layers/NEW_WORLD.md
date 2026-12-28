@@ -36,7 +36,7 @@ A branch built as a job of its own (BRANCH_JOBS) takes its world's first place.
 |---|---|---|
 | **Choosing between layer 2's worlds by seed,** saved with the run. Today `ROUTE` is one fixed order | Once a second layer 2 world is ready | Your world is started by itself |
 | **Enemies per world: built,** and so are Drift, Cold Start and the Evictor, on borrowed models (ENEMIES §4). The cast goes by the world's id, so **your `Layer` must be called exactly `cold_storage` or `cache`.** Then a fight there gets the right enemies by itself | In the trunk soon after 2026-12-27. No `DriftEntity` in your checkout? Take the trunk in again | The stand-ins your page names |
-| A sky of its own for each world. **Cold Storage's night is built** (`client/NightSky`: stars, aurora, moonlight). The Cache's haze is not | When the land stands | Today's sky. `levelViews` always shows daylight: for Cold Storage look at `roomShots` too |
+| A sky of its own for each world. **Both are built:** Cold Storage's night (`client/NightSky`: stars, aurora, moonlight) and The Cache's green light (`client/SeaLight`) | Done | `levelViews` always shows daylight: look at `roomShots` too |
 | Models, final bosses, the sled, the diving bell | On request, OTHER_AGENTS §4 | Stand-ins |
 | Merging, and adding your world to `ROUTE` | After james has played it | Your pull request stays open |
 

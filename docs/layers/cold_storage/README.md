@@ -344,9 +344,9 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 
 ### 12a. The land, looked at (Claude, 2026-12-27, PR 109)
 
-**Good. Keep it:** size, places and paths are the plan's. The ship, the globe and the frozen fountain read from the entry. Merged into the trunk it builds, all 288 game tests pass and `levelViews` finds 0 problems. No person has walked it.
+**Good. Keep it:** size, places and paths are the plan's. The ship, the globe and the frozen fountain read from the entry. No person has walked it.
 
-**Change first,** in this order, as one small pull request:
+**All five are done and in the trunk** (PR 129, looked at 2026-12-28): the lake holds no glass outside the window, the glacier's steps can be counted, the hotel has a tower, the doors have lamps and the ship tilts. What was asked:
 
 1. **The lake is part glass, and glass has grip.** A good part of it is `LIGHT_BLUE_STAINED_GLASS`: stones and enemies stop there, and it looks slippery. That breaks rule 1 of §1. Make everything outside the snow paths `PACKED_ICE`, also in the arena's outer ring. Glass stays only as the window over the shape under the ice, inside the snow floor.
 2. **The glacier is a zebra.** Even stripes of blue and white all round hide the steps and pull the eye from the ship. Snow on every flat, one calm pale ice on the walls, blue only in cracks and hollows. The four steps should be countable from the entry.
@@ -354,11 +354,11 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 4. **The doors are lost in the wall.** From a path you should see each from 40 blocks: a bank of snow round it, a lamp on both sides, the red door taller.
 5. **The ship hardly tilts.** 7 degrees is about 5 blocks from one side of the deck to the other.
 
-**Answers to its questions:** heights of 64 for the shrine and the hut are fine. The ship on level ice instead of a round place is fine. Ice that melts: use `PACKED_ICE`, see 1. **Request CS1,** the night sky: built (`client/NightSky`). It hangs over this map only, and `scripts/cloud-client.sh roomShots -Proom=level:cold_storage` shows it. Seen there: paths and doors can be found by their lamps, and the stripes of the glacier are still busy at night.
+**Answers to its questions:** heights of 64 for the shrine and the hut are fine. The ship on level ice instead of a round place is fine. Ice that melts: use `PACKED_ICE`, see 1. **Request CS1,** the night sky: built (`client/NightSky`). It hangs over this map only, and `scripts/cloud-client.sh roomShots -Proom=level:cold_storage` shows it.
 
 **If you rework `IceSliding`,** keep its check for `KcEnemy.slidesByItself`: Drift and a frozen Cold Start move on ice in their own way.
 
-**Then,** once james has walked the land: step 3. Don't start it before.
+**Next: wait for james,** who walks the land (board COLD STORAGE) and slides in THE RINK. Then step 3, from the trunk. Don't start it before.
 
 ## 13. What has to happen before this is final
 

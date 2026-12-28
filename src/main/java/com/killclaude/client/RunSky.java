@@ -43,36 +43,43 @@ class RunSky extends DimensionSpecialEffects {
         });
     }
 
-    /** Over the run: the early morning, and Cold Storage's night where that world stands. */
+    /** Over the run: the early morning, Cold Storage's night and The Cache's green light where those worlds stand. */
     private static final class Worlds extends RunSky {
         private final NightSky night = new NightSky();
+        private final SeaLight sea = new SeaLight();
 
         @Override
         public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
+            if (sea.here()) return sea.fog();
             return night.here() ? night.fog() : super.getBrightnessDependentFogColor(color, brightness);
         }
 
         @Override
         public float[] getSunriseColor(float timeOfDay, float partialTicks) {
-            return night.here() ? null : super.getSunriseColor(timeOfDay, partialTicks);
+            return night.here() || sea.here() ? null : super.getSunriseColor(timeOfDay, partialTicks);
         }
 
         @Override
         public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelView, Camera camera, Matrix4f projection, boolean foggy, Runnable setupFog) {
+            if (sea.here()) {
+                sea.render(modelView, camera.getPosition(), setupFog);
+                return true;
+            }
             if (!night.here()) return false;
             night.render(ticks + partialTick, modelView, setupFog);
             return true;
         }
 
-        /** No morning clouds at night: the glacier closes this world off. */
+        /** No morning clouds there: a glacier closes one world off, a cavern the other. */
         @Override
         public boolean renderClouds(ClientLevel level, int ticks, float partialTick, PoseStack pose, double camX, double camY, double camZ, Matrix4f modelView, Matrix4f projection) {
-            return night.here() || super.renderClouds(level, ticks, partialTick, pose, camX, camY, camZ, modelView, projection);
+            return night.here() || sea.here() || super.renderClouds(level, ticks, partialTick, pose, camX, camY, camZ, modelView, projection);
         }
 
         @Override
         public void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float flicker, float skyLight, int block, int sky, Vector3f colors) {
             if (night.here()) night.light(skyLight, colors);
+            else if (sea.here()) sea.light(colors);
         }
     }
 

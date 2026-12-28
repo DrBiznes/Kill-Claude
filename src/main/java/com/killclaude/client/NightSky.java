@@ -74,22 +74,26 @@ final class NightSky {
 
     /** From the horizon's haze to nearly black overhead. Below the horizon it stays haze. */
     private static void dome(Matrix4f pose) {
+        // The game mixes its day sky into the haze, and distant ground fades into that. So ask it for the result.
+        FogRenderer.levelFogColor();
+        float[] fog = RenderSystem.getShaderFogColor();
+        Vec3 haze = new Vec3(fog[0], fog[1], fog[2]);
         BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (int ring = -RINGS; ring < RINGS; ring++) {
             float low = Mth.HALF_PI * ring / RINGS, high = Mth.HALF_PI * (ring + 1) / RINGS;
             for (int side = 0; side < SIDES; side++) {
                 float a = Mth.TWO_PI * side / SIDES, b = Mth.TWO_PI * (side + 1) / SIDES;
-                dome(out, pose, a, low);
-                dome(out, pose, b, low);
-                dome(out, pose, b, high);
-                dome(out, pose, a, high);
+                dome(out, pose, haze, a, low);
+                dome(out, pose, haze, b, low);
+                dome(out, pose, haze, b, high);
+                dome(out, pose, haze, a, high);
             }
         }
         BufferUploader.drawWithShader(out.buildOrThrow());
     }
 
-    private static void dome(BufferBuilder out, Matrix4f pose, float around, float up) {
-        Vec3 color = HORIZON.lerp(ZENITH, Math.sqrt(Math.max(0, Mth.sin(up))));
+    private static void dome(BufferBuilder out, Matrix4f pose, Vec3 haze, float around, float up) {
+        Vec3 color = haze.lerp(ZENITH, Math.sqrt(Math.max(0, Mth.sin(up))));
         out.addVertex(pose, Mth.cos(around) * Mth.cos(up) * FAR, Mth.sin(up) * FAR, Mth.sin(around) * Mth.cos(up) * FAR)
                 .setColor((float) color.x, (float) color.y, (float) color.z, 1);
     }

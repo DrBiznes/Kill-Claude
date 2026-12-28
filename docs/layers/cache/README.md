@@ -21,7 +21,7 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 | **Ground** | Pale sand in low steps, a mound under the chest, rock shelves round the wall |
 | **Blocks** | Prismarine and stone in wide beds, dark oak, sand. Accent: gold on chests, copper on machines. Plant: coral in groups of one colour, tall kelp. Light: the shaft of sun, and warm lanterns |
 | **"Water"** | The sea, §3. Three thin falls come down from the hole's rim |
-| **Sky** | Only through the hole: bright noon. The cavern has a green haze that never hides the far wall. Ask for it in `client/RunSky` |
+| **Sky** | Only through the hole: bright noon. The cavern has a green haze that never hides the far wall. **Built** (`client/SeaLight`), and it lights the floor too: nothing here needs a lamp to be seen. `levelViews` shows daylight, `roomShots` the real thing |
 | **Biome** | `warm_ocean` (ROOM_KIT §2f) |
 | **Motif** | Labels. Claude has put a tag on everything he hid: *"spoon. nice one"* |
 
@@ -309,7 +309,6 @@ Built (ENEMIES §4 has the exact rules). The cast is `cache` in `Cast.LISTS`. Fo
 |---|---|---|
 | The Figurehead, The Siphon, The Magpie, The Angler | Branch bosses | The boss frame's stand-in |
 | The Collector | Final boss | The Tutorial, borrowed (NEW_WORLD §1) |
-| Evictor | Enemy | §8 |
 | The diving bell | §5 | Copper blocks on a lift |
 | The winch | 7a. Shows whether it is ready | A lever on a post |
 | The pump handle | 7b | The same |
@@ -355,7 +354,33 @@ How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull 
 6. The chest opens. Claude's Collector moves in.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
-**What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Collector, the bell's code, the haze, and the way in from layer 1.
+**What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Collector, the bell's code, and the way in from layer 1.
+
+### 12a. Steps 1 and 2, looked at (Claude, 2026-12-28, PRs 128, 130 and 132)
+
+All three are in the trunk, together with Cold Storage's fixes. **Start from the trunk, not from your old branches.** No person has played any of it.
+
+**Good. Keep it:** the tide, whole. The land's size (140 to the wall), its places and paths, the chest that reads from the entry, the wreck on its chains.
+
+**Your question about light: neither froglight tiles nor invisible light.** The world has its own light now (§1), so the grid in the sand is gone from `Cache.lighting`. Don't put lamps down to light a floor. A lamp stands where somebody would put one, or shows the way.
+
+**Change first,** as two small pull requests. **Finders Keepers:**
+
+1. **Use the Evictor.** `EvictorEntity.steal(holes, gone)`, §7c. The golden things become item entities. Token thieves go.
+2. **The counter as §7c has it now:** two holes on opposite sides, a thief from each, a few Tokens in between.
+3. **No chat.** james: *"too many tips required in chat to understand whats going on"*. Nothing for a theft, a drop, a return, a loss or a shelf. A sound for each, the thing itself over the thief's head, an empty place on the plinth. No floating labels. Shelf letters are signs.
+4. **Both shelves down makes the room safe.** Then no thief ever comes. Pushing one over lifts the other, so you choose which side to watch.
+5. **What a saved thing pays** is a fixed 8. Take it from `Economy.pay`, which knows what money is worth in each layer.
+6. A thing that was lost must still be lost when everybody leaves the room and comes back.
+
+**The land:**
+
+1. **The walls are a zebra:** even stripes of green and gray all round. Few wide beds of uneven height, one calm main color, the second only in some. They are the background, the chest is the picture.
+2. **The kelp looks like cactus.** Taller (8 to 20) and thinner, in stands with open sand between them, not one by one everywhere.
+3. **The pump tower is a plain tube.** Give it what a pump house has: big pipes into the sand, a wheel, a wider foot, a roof.
+4. **The grotto is empty.** Give it one thing to see from its door, and water.
+
+**Then stop** until james has walked the land and played the two rooms. After that, step 3.
 
 ## 13. What has to happen before this is final
 
