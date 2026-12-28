@@ -258,8 +258,9 @@ public final class HubSelfTest {
         List<String> heard = new java.util.ArrayList<>();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientChatReceivedEvent event) -> {
             if (event.getMessage().getContents() instanceof TranslatableContents said && said.getArgs().length > 0
-                    && said.getArgs()[0] instanceof net.minecraft.network.chat.Component line && line.getContents() instanceof TranslatableContents t && t.getKey().startsWith(Stop.BASE)) {
+                    && said.getArgs()[said.getArgs().length - 1] instanceof net.minecraft.network.chat.Component line && line.getContents() instanceof TranslatableContents t && t.getKey().startsWith(Stop.BASE)) {
                 heard.add(t.getKey());
+                check(event.getMessage().getString().contains(line.getString()), "the chat shows " + event.getMessage().getString());
                 KillClaude.LOGGER.info("[hubTest] he says {}", event.getMessage().getString());
             }
         });
@@ -296,6 +297,13 @@ public final class HubSelfTest {
             check(hosts == 1, "he is there " + hosts + " times");
             check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the run did not start");
         });
+        step("he looks round in it", () -> heard.contains("killclaude.opening.terraces.1"), 5, () -> {});
+        server("he has come along", player -> {
+            var claude = com.killclaude.follower.WalkingClaude.of(RunManager.current());
+            check(claude != null && claude.body() != null && claude.body().talking(), "he isn't there to say it");
+            if (claude != null && claude.body() != null) aim(player, player.getEyePosition(), claude.body().getEyePosition());
+        });
+        step("he says it to me", () -> heard.contains("killclaude.opening.terraces.2"), 15, () -> shot("opening_along"));
         step("in the first world", () -> MyProfile.get(Seen.PART).arrived(), 5, () -> {
             check(heard.contains("killclaude.opening.terraces.1") && heard.contains("killclaude.opening.terraces.2"), "he said nothing in the first world");
             check(heard.size() == java.util.Set.copyOf(heard).size(), "he said something twice: " + heard);
