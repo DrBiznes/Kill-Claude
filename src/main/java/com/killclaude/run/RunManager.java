@@ -112,6 +112,7 @@ public final class RunManager {
 
     public static void init() {
         IEventBus bus = NeoForge.EVENT_BUS;
+        ClickFeed.init();
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         // Every level is authored to the last block. Left to itself, covered grass turns to dirt, and crops grow, in the middle of a run.
         bus.addListener((ServerStartedEvent event) -> event.getServer().getGameRules().getRule(GameRules.RULE_RANDOMTICKING).set(0, event.getServer()));

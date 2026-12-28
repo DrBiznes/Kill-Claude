@@ -261,6 +261,8 @@ public final class PlaygroundSelfTest {
             Map.entry("last_blow", b -> LastFightRobot.play(b, "blow")),
             // The Long Way Home, every stretch from its own button, with real keys.
             Map.entry("road", RoadScript::road),
+            // Everything the main areas want clicked, with a sword and with a grenade in hand.
+            Map.entry("run_armed", ArmedScript::clicks),
             // The Play a run console, the class button and the way out.
             Map.entry("run", RunScripts::runs)));
 
@@ -456,7 +458,7 @@ public final class PlaygroundSelfTest {
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
-    /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump, u for a right click and f for a left one, held. Pressed once: 1, k (the use key), v (our view), 5 (F5) and J (jump). */
+    /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump, u for a right click and f for a left one, held, r for a right click as the mouse gives it. Pressed once: 1, k (the use key), v (our view), 5 (F5) and J (jump). */
     public static volatile String walk = "";
     /** What the client looks through: "shoulder", "film" or Minecraft's camera type. */
     public static volatile String viewNow = "";

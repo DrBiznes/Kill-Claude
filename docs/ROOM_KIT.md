@@ -226,7 +226,7 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | A fight | `fights` with a `Fight`: trigger box, doors to shut and open, spawns (`ground`, `air`, `turret`), threat budget, waves, elite |
 | A door | `door(id, box, closed, startsShut)`, or `Halls.gate` |
 | Something that changes: water, a bridge, the floor going | `stage(id, sculpt -> ...)`, then `LiveSite.stage(id)` and `unstage(id)` |
-| Something to press | `interacts`, or a `Sensor` for stepping in or for a crate's weight. A vanilla block to click has to be in the tag `clicked_in_a_fight` (buttons, levers, bells and the grindstone are), or melee weapons and spells swallow the click |
+| Something to press | `interacts`, or a `Sensor` for stepping in or for a crate's weight. In a run any block works, whatever is in the hand. A block outside of one that listens for `RightClickBlock` has to be in the tag `clicked_in_a_fight` (buttons, levers, bells and the grindstone are), or melee weapons and spells swallow the click |
 | A moving or loose thing | `body(...)`, usually through `Halls` (§5a) |
 | A fall that puts you back | `pits` |
 | A launch pad, a zipline | `launches`, `zips` |
