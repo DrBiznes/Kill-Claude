@@ -27,7 +27,8 @@ public final class LastPage {
     public static final FinalBoss GHOSTWRITER = new FinalBoss(KcIds.id("ghostwriter"), false, (boss, floor, branches) -> ((GhostwriterEntity) boss).setYard(floor.yard("ghostwriter")));
 
     public static final String ID = "last_page";
-    public static final BlockPos ORIGIN = new BlockPos(2048, 0, -1600);
+    /** As high as the land, well above the sea of clouds. */
+    public static final BlockPos ORIGIN = new BlockPos(2048, FinePrint.ORIGIN.getY(), -1600);
     /** As in the land: the floor block is at 62. */
     public static final int FEET = 63;
     public static final double RADIUS = 26;
