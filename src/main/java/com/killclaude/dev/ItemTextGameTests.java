@@ -224,6 +224,7 @@ public final class ItemTextGameTests {
         item(w, "book_of_full_attention.desc", SpellTuning.BEAM_DAMAGE * SpellTuning.BEAM_TICKS / SpellTuning.BEAM_DAMAGE_EVERY, SpellTuning.BEAM_TICKS / 20.0);
 
         says(w, "killclaude.gun.token_stream.desc", OwnTuning.STREAM_PER_HIT * OwnTuning.STREAM_MAX_HITS * 100);
+        says(w, "killclaude.gun.popup_blocker.desc", OwnTuning.WINDOWS);
         says(w, "killclaude.gun.hot_path.desc", OwnTuning.FLARE_DAMAGE);
         says(w, "killclaude.gun.full_stop.desc", OwnTuning.PUNCTUATION_LAST * 100);
         says(w, "killclaude.gun.final_answer.desc", OwnTuning.STOP_SEQUENCE_MULTIPLIER * 100);

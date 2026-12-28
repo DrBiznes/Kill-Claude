@@ -5,12 +5,14 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 import static com.killclaude.dev.PlaygroundSelfTest.view;
 
 import com.killclaude.KillClaude;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.physics.yacht.Sailing;
 import com.killclaude.physics.yacht.Yacht;
 import com.killclaude.physics.yacht.YachtPlot;
 import com.killclaude.playground.BoardLayout.Board;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.playground.PlaygroundBuilder;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -97,10 +99,43 @@ final class YachtScript {
         for (int i = 0; i < 7; i++) then(100, p -> KillClaude.LOGGER.info("[selftest] yacht alone: {}", state(p)));
         then(0, p -> result(YachtPlot.yacht(p.serverLevel()).sailing().liesAt(0), "home by itself: " + state(p)));
         press(buttons, "yacht/second", 20);
-        then(0, p -> click(p, YachtPlot.bell(YachtPlot.rut(board.plot()), 1)));
+        then(0, p -> click(p, com.killclaude.physics.yacht.Jetty.bell(YachtPlot.rut(board.plot()), 1)));
         then(400, p -> {});
         then(0, p -> result(YachtPlot.yacht(p.serverLevel()).sailing().liesAt(1), "comes when the bell is rung: " + state(p)));
         press(buttons, "yacht/reset", 40);
         then(0, p -> result(YachtPlot.yacht(p.serverLevel()).sailing().liesAt(0), "reset"));
+    }
+
+    /** Full sail round the loop until all three crates are on the rope, a look back at them, and to a landing with them. */
+    static void tow(Map<String, PlacedButton> buttons) {
+        view(60, PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals("yacht")).findFirst().orElseThrow().plot().at(47, 20, 37).getX(), 90, 400, 0, 20, true);
+        press(buttons, "yacht/ride", 60);
+        for (int i = 0; i < Sailing.FULL; i++) then(10, p -> click(p, YachtPlot.yacht(p.serverLevel()).winch()));
+        int[] far = new int[2];
+        for (int i = 0; i < 50; i++) {
+            then(10, p -> {
+                Yacht yacht = YachtPlot.yacht(p.serverLevel());
+                List<Vec3> crates = yacht.towedAt(p.serverLevel());
+                Vec3 last = SableBridge.toWorld(p.serverLevel(), yacht.winch().getCenter());
+                StringBuilder gaps = new StringBuilder();
+                for (Vec3 at : crates) {
+                    gaps.append(String.format(java.util.Locale.ROOT, " %.1f", at.distanceTo(last)));
+                    if (at.distanceTo(last) > 20) far[0]++;
+                    last = at;
+                }
+                if (!yacht.crew(p.serverLevel()).contains(p)) far[1]++;
+                KillClaude.LOGGER.info("[selftest] yacht: along {}, speed {}, crates{}, on deck {}, health {}", yacht.sailing().along(), yacht.sailing().speed(), gaps, yacht.onDeck(p.serverLevel(), p.position()), p.getHealth());
+                if (!crates.isEmpty()) PlaygroundSelfTest.aimAt = crates::getFirst;
+            });
+        }
+        then(0, p -> result(YachtPlot.yacht(p.serverLevel()).towed().size() == 3 && far[0] < 5 && far[1] == 0,
+                "on the rope: " + YachtPlot.yacht(p.serverLevel()).towed() + ", too far behind in " + far[0] + " looks, off the deck in " + far[1]));
+        then(0, p -> click(p, YachtPlot.yacht(p.serverLevel()).winch()));
+        for (int i = 0; i < 12; i++) then(20, p -> KillClaude.LOGGER.info("[selftest] yacht stops: {}, towed {}, health {}", state(p), YachtPlot.yacht(p.serverLevel()).towed(), p.getHealth()));
+        then(0, p -> {
+            PlaygroundSelfTest.aimAt = null;
+            Yacht yacht = YachtPlot.yacht(p.serverLevel());
+            result(yacht.towed().isEmpty() && yacht.crew(p.serverLevel()).contains(p) && p.getHealth() >= p.getMaxHealth() - 1, "the crates break open at a landing, health " + p.getHealth());
+        });
     }
 }

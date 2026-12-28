@@ -20,6 +20,7 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
@@ -104,8 +105,11 @@ public final class PlaygroundPartyTest {
             }
             case 1 -> when(mc, "is in the playground", () -> inPlayground(mc) && mc.level.players().size() == 2, () -> {
                 if (!mc.player.isCreative()) finish(mc, "FAIL: not in creative at first");
-                // As the inventory key does, which opens the menu here.
+                // As the inventory key does.
                 mc.setScreen(new InventoryScreen(mc.player));
+                if (!(mc.screen instanceof CreativeModeInventoryScreen)) finish(mc, "FAIL: the inventory key opened " + mc.screen);
+                mc.setScreen(null);
+                press(PressPayload.OPEN);
             });
             // Later than the host, who should see it change.
             case 2 -> when(mc, "has the menu", () -> MenuRobot.shown(SWITCH).equals("off"), () -> {

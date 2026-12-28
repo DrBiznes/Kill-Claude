@@ -73,6 +73,9 @@ public final class Economy {
     // Branches: the main income. About half of it is what their enemies drop.
     public static final int ROOM_PAY = 8, WOOL_PAY = 45, STASH_PAY = 15;
 
+    /** What the sand yacht pulls out of the dunes: the first crate and the second. */
+    public static final int[] HAUL_PAY = {15, 25};
+
     /**
      * An enemy is worth its health divided by this, at least 1, and this many times as much on each further layer. That is less than prices rise,
      * because the enemies there are also more, and tougher.

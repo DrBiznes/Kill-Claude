@@ -1,4 +1,9 @@
 {
+  "killclaude.tab.guns": "Kill Claude: Guns",
+  "killclaude.tab.weapons": "Kill Claude: Weapons and Magic",
+  "killclaude.tab.items": "Kill Claude: Items",
+  "killclaude.tab.supplies": "Kill Claude: Supplies and Tools",
+  "killclaude.tab.blocks": "Kill Claude: Blocks",
   "killclaude.stat.damage": "Damage",
   "killclaude.stat.rate": "Rate",
   "killclaude.stat.crit": "Crit",

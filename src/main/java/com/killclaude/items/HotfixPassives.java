@@ -24,7 +24,7 @@ final class HotfixPassives {
                 s.mend = s.mendTicks > 0 ? Math.max(s.mend, each) : each;
                 s.mendTicks = ItemTuning.BACKPORT_SECONDS * 20;
             }
-            PassiveTriggers.show(player, Passive.BACKPORT);
+            ProcFeed.show(player, Passive.BACKPORT);
         }
         int hot = ItemServer.count(player, Passive.HOT_RELOAD);
         State own = ItemServer.state(player);
@@ -33,7 +33,7 @@ final class HotfixPassives {
             PassiveTriggers.coolWands(player, ItemTuning.HOT_RELOAD_COOLS);
             own.hotTicks = (int) Math.round(Passive.HOT_RELOAD.strength(hot) * ItemTuning.HOT_RELOAD_TICKS);
             Passive.HOT_RELOAD.setHot(player, true);
-            PassiveTriggers.show(player, Passive.HOT_RELOAD);
+            ProcFeed.show(player, Passive.HOT_RELOAD);
         }
     }
 
@@ -62,6 +62,6 @@ final class HotfixPassives {
         Combat.api().heal(player, charges * ItemTuning.ROLLBACK_HP * Passive.ROLLBACK.strength(copies) - player.getHealth(), "rollback");
         player.serverLevel().sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1, player.getZ(), 40, 0.4, 0.8, 0.4, 0.1);
         KitFx.sound(player, SoundEvents.TOTEM_USE, 0.6f, 1.5f);
-        PassiveTriggers.show(player, Passive.ROLLBACK);
+        ProcFeed.show(player, Passive.ROLLBACK);
     }
 }

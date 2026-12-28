@@ -6,13 +6,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
 
 /**
  * Draws every vanilla boss bar our way (HUD_AND_UI §2c). A boss: grey renovation plates come off the friendly
  * colour under them, and a star lights for each round won. A wave: one lamp for each enemy, going out. Any other
- * bar is a plain clay line.
+ * bar is a plain clay line, with how far it is if a world is loading.
  */
 final class FightBars {
     private FightBars() {}
@@ -28,7 +29,8 @@ final class FightBars {
         // Vanilla's first bar is at 12, under its name. Ours holds its own name.
         int y = event.getY() - 6;
         boolean boss = fight != null && fight.boss();
-        int w = boss ? BOSS_WIDTH : Math.max(WAVE_WIDTH, font.width(name) + 12);
+        String share = isLoading(bar) ? Math.round(bar.getProgress() * 100) + "%" : "";
+        int w = boss ? BOSS_WIDTH : Math.max(WAVE_WIDTH, font.width(name) + (share.isEmpty() ? 12 : 24 + font.width("100%")));
         int x = g.guiWidth() / 2 - w / 2;
         Ui.panel(g, x, y, w, HEIGHT, Ui.EDGE);
         g.drawString(font, Ui.fit(font, name, w - (boss ? 45 : 12)), x + 6, y + 4, Ui.IVORY, false);
@@ -39,10 +41,16 @@ final class FightBars {
             g.drawString(font, left, x + w - 5 - font.width(left), y + 4, Ui.CLAY_LIGHT, false);
             wave(g, x + 6, y + 14, w - 12, fight);
         } else {
+            g.drawString(font, share, x + w - 6 - font.width(share), y + 4, Ui.CLAY_LIGHT, false);
             Ui.line(g, x + 6, y + 14, w - 12, 2, bar.getProgress(), Ui.CLAY, Ui.SLATE_3);
         }
         event.setCanceled(true);
         event.setIncrement(HEIGHT + 3);
+    }
+
+    /** {@link com.killclaude.run.LoadingBar} */
+    private static boolean isLoading(LerpingBossEvent bar) {
+        return bar.getName().getContents() instanceof TranslatableContents text && text.getKey().equals("killclaude.loading");
     }
 
     private static void boss(GuiGraphics g, int x, int y, int w, float left, int rounds) {

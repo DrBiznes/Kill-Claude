@@ -1,14 +1,19 @@
 """Draws the main menu logo in its two looks. Run: python3 art/logo/make_logo.py  (needs Pillow)
 
-Blocky letters like Minecraft's own title: a lit face over a deep dark side. "after" is straight and warm.
-"after" says KILL CLAUDE. "before" says CLAUDECRAFT, made by something that did not look closely: a shiny purple fade
-over everything, one letter crooked, one mirrored, one with a bar too many, and sparkles.
+"after" says KILL CLAUDE in blocky letters like Minecraft's own title: a lit face over a deep dark side, straight and warm.
+
+"before" says CLAUDECRAFT and is real early AI slop. claudecraft_repainted.png came out of DALL-E Mini (2021, Apache 2.0, the "mega"
+weights run with min-dalle): it was shown the word, drawn in orange and purple blocks, and painted it again, at every spot from the 40
+pieces of picture most like what stood there. This script only cuts it off its white paper, not too neatly, and gives it the
+outline the other logo has.
 """
 import random
+from collections import deque
 from pathlib import Path
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-OUT = Path(__file__).resolve().parents[2] / "src/main/resources/assets/killclaude/textures/gui/title"
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parents[1] / "src/main/resources/assets/killclaude/textures/gui/title"
 FONT = {
     "K": ["##..##", "##..##", "##.##.", "####..", "##.##.", "##..##", "##..##"],
     "I": ["##", "##", "##", "##", "##", "##", "##"],
@@ -17,10 +22,6 @@ FONT = {
     "A": [".####.", "######", "##..##", "######", "######", "##..##", "##..##"],
     "U": ["##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
     "D": ["#####.", "######", "##..##", "##..##", "##..##", "######", "#####."],
-    "R": ["#####.", "######", "##..##", "#####.", "##.##.", "##..##", "##..##"],
-    "F": ["######", "######", "##....", "####..", "##....", "##....", "##...."],
-    "T": ["######", "######", "..##..", "..##..", "..##..", "..##..", "..##.."],
-    "t": ["######", "######", "..##..", ".####.", "..##..", "..##..", "..###."],  # the slop T
     "E": ["######", "######", "##....", "####..", "##....", "######", "######"],
 }
 CELL, DEPTH = 7, 7
@@ -59,10 +60,6 @@ def letter(ch, face, side, rng):
     return out
 
 
-def mix(a, b, t):
-    return tuple(int(x + (y - x) * t) for x, y in zip(a, b))
-
-
 def clean():
     rng = random.Random(7)
     img = Image.new("RGBA", (512, 128))
@@ -75,55 +72,53 @@ def clean():
     return img
 
 
-def sparkle(img, cx, cy, r):
-    px = img.load()
-    for dy in range(-r, r + 1):
-        for dx in range(-r, r + 1):
-            if (abs(dx) + 1) * (abs(dy) + 1) <= r + 1:
-                px[cx + dx, cy + dy] = (255, 250, 214, 255)
+def crumbs(mask, least):
+    """Takes out what is left of the paper: spots of fewer pixels than this."""
+    px, (w, h), seen = mask.load(), mask.size, set()
+    for start in ((x, y) for y in range(h) for x in range(w)):
+        if not px[start] or start in seen:
+            continue
+        spot, todo = [], deque([start])
+        seen.add(start)
+        while todo:
+            x, y = todo.popleft()
+            spot.append((x, y))
+            for near in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 0 <= near[0] < w and 0 <= near[1] < h and px[near] and near not in seen:
+                    seen.add(near)
+                    todo.append(near)
+        if len(spot) < least:
+            for at in spot:
+                px[at] = 0
 
 
 def slop():
-    global CELL
-    CELL = 6
-    rng = random.Random(7)
-    img = Image.new("RGBA", (512, 128))
-    x = 4
-    word = "CLAUDECRAFt"
-    for i, ch in enumerate(word):
-        t = i / (len(word) - 1)
-        face = mix((236, 142, 104), (150, 96, 236), t)
-        side = mix((112, 52, 60), (58, 30, 112), t)
-        glyph = letter(ch, face, side, rng)
-        # A plastic shine across the middle, the same on every letter.
-        px = glyph.load()
-        for gy in range(9, 15):
-            for gx in range(glyph.width):
-                c = px[gx, gy]
-                if c[3] and sum(c[:3]) > 200:
-                    px[gx, gy] = mix(c[:3], (255, 255, 255), 0.38) + (255,)
-        y = 34
-        if i == 2:
-            glyph, y = glyph.rotate(-10, Image.NEAREST, expand=True), y + 4
-        if i == 5:
-            glyph = ImageOps.mirror(glyph)
-        if i == 7:  # An R that came out a size too big.
-            glyph, y = glyph.resize((glyph.width, int(glyph.height * 1.18)), Image.NEAREST), y - 8
-        img.alpha_composite(glyph, (x, y))
-        x += len(FONT[ch][0]) * CELL + (4 if i != 9 else -2)  # the F runs into the T
-    for cx, cy, r in ((x + 12, 36, 9), (x + 24, 56, 5), (180, 26, 5)):
-        sparkle(img, cx, cy, r)
-    print("ClaudeCraft ends at", x)
-    return img
+    img = Image.open(HERE / "claudecraft_repainted.png").convert("RGB")
+    r, g, b = img.split()
+    light = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    dark = ImageChops.darker(ImageChops.darker(r, g), b)
+    pale = ImageChops.multiply(dark.point(lambda v: 255 * (v > 168)), ImageChops.subtract(light, dark).point(lambda v: 255 * (v < 52)))
+    # Only what hangs together with the edge is paper. White inside a letter stays, as in any bad cut-out.
+    paper = Image.new("L", (img.width + 2, img.height + 2), 255)
+    paper.paste(pale.filter(ImageFilter.MedianFilter(5)), (1, 1))
+    ImageDraw.floodfill(paper, (0, 0), 128)
+    word = paper.crop((1, 1, img.width + 1, img.height + 1)).point(lambda v: 255 * (v != 128))
+    crumbs(word, 1600)
+    soft = ImageFilter.GaussianBlur(1)
+    out = Image.new("RGBA", img.size, (18, 14, 24, 0))
+    for picture, mask in ((Image.new("RGB", img.size, (18, 14, 24)), word.filter(ImageFilter.MaxFilter(7))), (img, word.filter(ImageFilter.MinFilter(3)))):
+        layer = picture.convert("RGBA")
+        layer.putalpha(mask.filter(soft))
+        out.alpha_composite(layer)
+    return out
 
 
 def vanilla_slot():
     """Our logo where Minecraft keeps its own, for the vanilla screens that draw it (the first-launch one)."""
     out = OUT.parents[3] / "minecraft/textures/gui/title"
     out.mkdir(parents=True, exist_ok=True)
-    ours = Image.open(OUT / "logo_before.png").crop((0, 20, 500, 108))
-    img = Image.new("RGBA", (512, 128))
-    img.alpha_composite(ours, (6, 0))  # 256x64 in the game, of which the top 44 rows are drawn
+    img = Image.new("RGBA", (1024, 256))  # 256x64 in the game, of which the top 44 rows are drawn
+    img.alpha_composite(Image.open(OUT / "logo_before.png").crop((0, 34, 1024, 218)).resize((979, 176), Image.LANCZOS), (22, 0))
     img.save(out / "minecraft.png")
     Image.new("RGBA", (128, 16)).save(out / "edition.png")
 
@@ -147,5 +142,7 @@ def icon():
 OUT.mkdir(parents=True, exist_ok=True)
 clean().save(OUT / "logo_after.png")
 slop().save(OUT / "logo_before.png")
+# Smooth when it is made smaller: this one is a picture, not pixel art.
+(OUT / "logo_before.png.mcmeta").write_text('{"texture": {"blur": true, "clamp": true}}\n')
 vanilla_slot()
 icon()

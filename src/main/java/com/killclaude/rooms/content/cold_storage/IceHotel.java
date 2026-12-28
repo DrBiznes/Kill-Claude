@@ -498,7 +498,7 @@ public final class IceHotel {
     private static void winch(Sculpt s, BlockPos at, Direction out) {
         s.set(at.getX(), at.getY() - 1, at.getZ(), Blocks.CHISELED_DEEPSLATE);
         s.clear(at.getX(), at.getY(), at.getZ(), at.getX(), at.getY() + 1, at.getZ());
-        s.box(at.getX(), at.getY() + 2, at.getZ(), at.getX(), at.getY() + 4, at.getZ(), Blocks.CHAIN);
+        for (int y = at.getY() + 2; y < at.getY() + 40 && s.v.isAir(at.getX(), y, at.getZ()); y++) s.set(at.getX(), y, at.getZ(), Blocks.CHAIN);
         BlockPos behind = at.relative(out.getOpposite());
         s.box(behind.getX(), at.getY(), at.getZ(), behind.getX(), at.getY() + 1, at.getZ(), Blocks.POLISHED_DEEPSLATE);
     }
