@@ -43,8 +43,8 @@ public enum Passive {
     SKIP_CONNECTION("skip_connection", Tier.UNCOMMON, false, Stacking.LINEAR, BuildTag.of(BuildTag.SPEED, BuildTag.AREA)),
     ATTENTION_HEAD("attention_head", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.TANKY, BuildTag.SPEED)),
     BACKPROP("backprop", Tier.RARE, false, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE, BuildTag.AREA)),
-    /** Opens closed pack slots: {@link PackRules}. */
-    SWAP_SPACE("swap_space", Tier.UNCOMMON, false, Stacking.LINEAR, Set.of()),
+    /** Opens a whole row of the pack, once: {@link PackRules}. */
+    SWAP_SPACE("swap_space", Tier.RARE, false, Stacking.LINEAR, Set.of()),
     // What builds are made of: Procs
     /** Luck itself, and what it does to everything else, is {@link Luck}. */
     LUCKY_SEED("lucky_seed", Tier.UNCOMMON, false, Stacking.upTo(4), BuildTag.of(BuildTag.CHANCE, BuildTag.CRIT)),
@@ -119,7 +119,8 @@ public enum Passive {
             case WARM_CACHE -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItems.WandItem);
             case ENSEMBLE -> Ensemble.useful(player);
             case BUG_REPORT -> Procs.leavesEffects(player);
-            case SWAP_SPACE -> PackRules.closed(player.getInventory()) > 0;
+            // A second one opens nothing.
+            case SWAP_SPACE -> player.getInventory().countItem(ItemModule.item(this)) == 0;
             default -> true;
         };
     }

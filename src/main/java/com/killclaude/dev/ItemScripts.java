@@ -68,16 +68,20 @@ final class ItemScripts {
         press(buttons, "player/heal", 5);
     }
 
-    /** The inventory with everything sorted by kind, closed slots, Swap Space, and a full pack. */
+    /** The inventory with everything sorted by kind, the slots for ammo, and a full pack. */
     static void pack(Map<String, PlacedButton> buttons) {
         view(30, 0.0, Playground.STAND_Y, -46.0, 0, 5, false);
         press(buttons, "items/sorted", 10);
         then(5, player -> openInventory = 1);
         then(40, player -> openInventory = 3);
+        // Swap Space, and its row filled.
         then(40, player -> {
             openInventory = 1;
-            player.getInventory().add(new net.minecraft.world.item.ItemStack(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.SWAP_SPACE)));
+            for (var passive : new com.killclaude.items.Passive[] {com.killclaude.items.Passive.SWAP_SPACE, com.killclaude.items.Passive.ROUNDING_RING, com.killclaude.items.Passive.GRACE_PERIOD, com.killclaude.items.Passive.CIRCUIT_BREAKER}) {
+                player.getInventory().add(new ItemStack(com.killclaude.items.ItemModule.item(passive)));
+            }
         });
+        then(40, player -> check("Swap Space opens a row and passives go there", !player.getInventory().getItem(com.killclaude.items.PackRules.ROW_FROM).isEmpty(), "empty"));
         then(40, player -> openInventory = 0);
         press(buttons, "player/clear_inv", 10);
         press(buttons, "sets/wand", 10);

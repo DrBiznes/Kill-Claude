@@ -161,6 +161,11 @@ public class ParcelEntity extends Entity implements KcEnemyProjectile {
     }
 
     @Override
+    public @Nullable LivingEntity owner() {
+        return owner;
+    }
+
+    @Override
     public ProjectileColor color() {
         return ProjectileColor.ORANGE;
     }

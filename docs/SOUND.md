@@ -28,6 +28,7 @@ It adds echo, and muffles what is behind a wall. Checked 2026-12-27:
 | Moment | What plays |
 |---|---|
 | Menu, lobby, loading | As built: *Ward* before the first win, *Wait* after it, then *Taswell* |
+| The credits | *Wait*, for as long as they roll (HUD_AND_UI §6a) |
 | Playground | *Aria Math*, then a minute or two of quiet. Claude's pick |
 | The hub | A track now and then, long quiet between |
 | Main area, exploring | **As in Minecraft: one calm track, then minutes of nothing but the place itself.** Each world has three to five tracks of its own |

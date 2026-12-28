@@ -82,7 +82,7 @@ inventory become a container.
 | Lazy Loading | Common | Reload 30% faster |
 | Fine-Tune | Uncommon | +5% per hit in a row on one enemy, up to +40%. Forgets after 4 s |
 | Air Gap | Uncommon | In the air: +20% damage, 15% less damage taken |
-| Swap Space | Uncommon | Opens two more slots in the pack, at most six (COMBAT §2). Not offered once all are open |
+| Swap Space | Rare | A row of 9 more pack slots for passives and accessories, once (COMBAT §2) |
 | Gradient Descent | Uncommon | Landing from more than 2.5 blocks: 2 damage per block fallen, 2.5 blocks around you |
 | Drop Table | Uncommon | Slam: sneak in the air. COMBAT §2.5 for this and the next two; `Passive.move()` says which move an item gives |
 | Bounce Buffer | Uncommon | Wall Kick: jump at a wall in the air. After a kick +15% damage for 3 s |
@@ -117,7 +117,6 @@ inventory become a container.
 - *Attention Head:* free damage for someone who keeps their eyes on one enemy; helps while reloading or running, does little in a swarm.
 - *Backprop:* for someone who gets hit a lot, or wants to: every mistake becomes an explosion.
 - *Drop Table:* for someone who is up high a lot and fights crowds. *Bounce Buffer:* for someone who keeps moving near walls. *Skip Connection:* for closing in with a blade, or for getting away with a gun.
-- *Swap Space:* for someone whose pack is nearly full. Nothing for a fight.
 - *Backport:* for whoever stays close to friends; little for someone alone who heals at full food.
 - *Hot Reload:* makes healing in the middle of a fight worth it. Best with a gun that is slow to reload.
 - *Rollback:* a second life, but only while charges are left. Someone who has just used it has no healing: a Patch means a lot then.

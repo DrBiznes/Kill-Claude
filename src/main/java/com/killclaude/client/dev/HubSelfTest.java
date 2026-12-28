@@ -8,6 +8,7 @@ import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.client.map.Minimap;
 import com.killclaude.client.menu.ClaudeScreen;
+import com.killclaude.credits.client.CreditsScreen;
 import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.lobby.client.LobbyClient;
@@ -123,9 +124,9 @@ public final class HubSelfTest {
         });
         throughTheLobby();
         step("the first hub", HubSelfTest::inWorld, 200, () -> {
-            check(mc.player.level().dimension() == HubLayout.GAME.dimension(false), "a new save starts in " + mc.player.level().dimension().location());
+            check(mc.player.level().dimension() == HubLayout.LAND.dimension(false), "a new save starts in " + mc.player.level().dimension().location());
         });
-        HubLayout at = HubLayout.GAME;
+        HubLayout at = HubLayout.LAND;
         overTheMiddle(at);
         people(at.dimension(false), 7);
         server("back to the landing", player -> {
@@ -158,7 +159,7 @@ public final class HubSelfTest {
             RunManager.current().hub().facts().mark("test", "been");
             RunManager.leave();
         });
-        step("left it", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 60, () -> {});
+        step("left it", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(false), 60, () -> {});
         server("to the host again", player -> {
             check(RunManager.left(player.server) != null, "nothing was kept");
             toHost(player, at);
@@ -173,7 +174,7 @@ public final class HubSelfTest {
             check(player.getInventory().contains(pick.startingItems().get(0)), "the pack did not come back");
             RunManager.leave();
         });
-        step("left it again", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(false), 60, () -> {});
+        step("left it again", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(false), 60, () -> {});
         server("to the host once more", player -> toHost(player, at));
         step("there", HubSelfTest::inWorld, 60, () -> {});
         for (int i = 0; i < 3; i++) talk("host");
@@ -185,7 +186,7 @@ public final class HubSelfTest {
         step("in a new run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
         // The way home after losing: the first hub again.
         server("lose it", player -> RunManager.quit());
-        step("home without a win", () -> inWorld() && !RunManager.busy(), 100, () -> check(mc.player.level().dimension() == HubLayout.GAME.dimension(false),
+        step("home without a win", () -> inWorld() && !RunManager.busy(), 100, () -> check(mc.player.level().dimension() == HubLayout.LAND.dimension(false),
                 "leaving a run led to " + mc.player.level().dimension().location()));
         server("another run", player -> check(RunManager.start(player.server, player.server.getPlayerList().getPlayers(), null, null, null) == null, "the second run did not start"));
         // It is put down in the background, so that a win does not wait for it.
@@ -202,7 +203,8 @@ public final class HubSelfTest {
             step("through " + stage.id(), () -> inWorld() && RunManager.current() != null && RunManager.current().world() == stage && mc.player.level().dimension() == KcIds.RUN, 100,
                     () -> mc.getSingleplayerServer().execute(() -> RunManager.current().finishStage(40)));
         }
-        step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.GAME.dimension(true), 45, () -> shot("welcome"));
+        step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(true), 45, () -> shot("welcome"));
+        step("the credits", () -> mc.screen instanceof CreditsScreen, 5, () -> mc.screen.onClose());
         overTheMiddle(at);
         people(at.dimension(true), 9);
         portraits(at);
@@ -214,7 +216,7 @@ public final class HubSelfTest {
      */
     private static void won() {
         Minecraft mc = Minecraft.getInstance();
-        HubLayout at = HubLayout.GAME;
+        HubLayout at = HubLayout.LAND;
         step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> {
             Setup.get().asked = Setup.get().on = false;
             press("killclaude.menu.play");

@@ -307,7 +307,9 @@ public final class RunManager {
 
     /** A click on a {@link com.killclaude.rooms.block.ClickBlock}. */
     private static void onClick(com.killclaude.net.ClickPayload payload, ServerPlayer player) {
-        if (current == null || player.level().dimension() != KcIds.RUN || player.isSpectator() || !player.canInteractWithBlock(payload.pos(), 1)) return;
+        if (player.isSpectator() || !player.canInteractWithBlock(payload.pos(), 1)) return;
+        if (player.level().getBlockState(payload.pos()).getBlock() instanceof com.killclaude.rooms.block.ClickBlock block && block.click(player, payload.pos())) return;
+        if (current == null || player.level().dimension() != KcIds.RUN) return;
         LiveSite site = current.siteOf(player);
         if (site != null) site.use(player, payload.pos());
     }

@@ -161,7 +161,8 @@ Iron's Arms where we can't see it. Fine-Tune shows once, when it is fully tuned.
 There are no armour slots (COMBAT §2.9), and the figure has their room.
 
 Vanilla's, with every slot where it always is. In place of the crafting grid are your stats: damage, rate, crit, reload, guard, speed.
-In the bottom row of the pack (COMBAT §2), closed slots are bare paper with four corners and a dot, and empty ammo slots show a faint bullet; pointing at one says what it is (`items/client/PackSlots`).
+In the bottom row of the pack (COMBAT §2), empty ammo slots show a faint bullet; pointing at one says what it is (`items/client/PackSlots`).
+With Swap Space the page grows by a row under the hotbar (`items/RowSlot`).
 Point at an item, and the part of a stat it gives turns clay. The recipe book and its messages are gone.
 
 ## 2h. Party invite (`lobby/client/LobbyScreen`, [LOBBY.md](LOBBY.md))
@@ -206,7 +207,7 @@ marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text o
   you see the branch, in the main area the main area.
 - **Blank with every run,** as the minimap is: it is the same memory. Only what has been loaded shows, and inside only what you have seen.
 - **Marks:** your goals and the hub's places as icons, teammates as their faces. **A name shows only while you point at its icon,** in every world (user, 2026-12-27): all of them at once hid the map.
-- **In the hub, a click on a place's icon takes you there** (user, 2026-12-27). In the new land you arrive outside, looking at it; in the old hub right at the place, so in a house you are inside. At the gate never in the gate itself. Only on this map,
+- **In the hub, a click on a place's icon takes you there** (user, 2026-12-27). You arrive outside, looking at it. At the gate never in the gate itself. Only on this map,
   and only in a hub: the server checks (`Hub.travel`). A place says where you arrive with the `way` of `site.place`; the game test `mapsShowOneLevel` checks that you can stand there and walk on.
 - Drag to move, scroll to zoom. It opens on you and everything that is marked. The game goes on behind it.
 - **Ours, not Diorama's own full map:** that one has buttons for waypoints, dimensions, drawing, saving a picture and teleporting, and no way to keep it inside a level.
@@ -275,5 +276,19 @@ does is in GAME_DESIGN §2.1.
   Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. Mojang's loading screen stays.
 - **Dev builds** have two small buttons, top right: "Dev: worlds" opens other saves, and "Dev: flip look" shows the
   other version of the menu, music included, without winning.
+- **Credits** stand in §6a.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots
   of both looks.
+
+### 6a. The credits
+
+**Decided** (james, 2026-12-28): brief, skippable, and nearly everything is credited to Claude, over and over, as a certain kind of director does it. james is
+**DrBiznes** there, never by another name. **Gemini Neon** is named for its world work. The rest is Claude's call.
+
+- **The text is one file,** `assets/killclaude/texts/credits.txt`, beside where Minecraft keeps its own. Its top explains the format. It is not in the lang files, because order and layout are the point.
+- **When:** 8 seconds after a winner arrives in the hub, on every win, and only for runs that count (`credits/Credits`). Never over a screen the player has open. Also behind **Credits** on the main menu, where a button leads on to Minecraft's own.
+- **About 50 seconds.** Escape or **Skip** ends them, Space hurries them. Each player has their own and the world goes on behind them, so nobody waits for a friend.
+- **No spoilers:** lines marked `!` (Grok) appear only once Claude is saved, and until then the logo is ClaudeCraft (STORY §2b).
+- **Music:** *Wait*, as on the menu after the win. On the menu its own song goes on.
+- New people or parts of the game: add a line. The last joke counts the Claudes by itself.
+
