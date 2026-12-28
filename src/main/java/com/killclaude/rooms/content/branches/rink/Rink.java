@@ -178,7 +178,7 @@ public final class Rink {
 
         List<Site.Spawn> spawns = ROOM2_PINS.stream().map(p -> ground(p.getX(), p.getY(), p.getZ())).toList();
         site.fights.add(new Site.Fight("practice", box(-13, FEET, 68, 13, FEET + 6, 98),
-                Halls.ids("practice_in"), Halls.ids("practice_out"), spawns, 10, 2, false, null, null).only("token"));
+                Halls.ids("practice_in"), Halls.ids("practice_out"), spawns, 5, 2, false, null, null).only("token"));
 
         site.supply("practice", 13, FEET, 66, Direction.WEST, SupplyKind.SUPPLY);
         site.arrival("room_2", 0.5, FEET, 66.5, 0);
@@ -213,7 +213,7 @@ public final class Rink {
                 ground(-8, FEET, 142), ground(8, FEET, 142),
                 ground(0, FEET, 142), ground(0, FEET, 121));
         site.fights.add(new Site.Fight("bumpers", box(-13, FEET, 114, 13, FEET + 6, 146),
-                Halls.ids("bumpers_in"), Halls.ids("bumpers_out"), spawns, 14, 2, false, null, null));
+                Halls.ids("bumpers_in"), Halls.ids("bumpers_out"), spawns, 7, 2, false, null, null));
         site.arrival("room_3", 0.5, FEET, 112.5, 0);
     }
 
@@ -269,7 +269,7 @@ public final class Rink {
                 ground(0, FEET, 215), ground(-8, FEET, 218),
                 ground(8, FEET, 218), ground(0, FEET, 200));
         site.fights.add(new Site.Fight("two_halves", box(-13, FEET, 189, 13, FEET + 6, 221),
-                Halls.ids("halves_in"), Halls.ids("halves_out"), spawns, 16, 2, false, null, null));
+                Halls.ids("halves_in"), Halls.ids("halves_out"), spawns, 8, 2, false, null, null));
         site.arrival("room_5", 0.5, FEET, 188.5, 0);
     }
 
