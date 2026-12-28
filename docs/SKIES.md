@@ -20,7 +20,8 @@ The sea of clouds, and out of it nine garden mountains with trees, falls and a h
 ## 3. The Sandbox
 
 The garden the sandbox stands in, as big as it is for somebody ten centimetres tall: lawn, daisies, a white fence, the house with its back door open a crack, trees, a swing, sunflowers, a ball, a watering can, and a cat
-asleep on the fence. Its tail swings. Where the canyon runs out you see earth. **Weather:** gusts that carry sand and make the air dusty.
+asleep on the fence. Its tail swings. Where the canyon runs out you see earth. **Weather:** now and then a sandstorm (`Dust`, `Flakes`): drifts of dust sweep by, grains fly, and sky and
+haze take the colour of sand. The big landmarks stay in sight.
 
 ## 4. Cold Storage
 
@@ -35,7 +36,8 @@ The lighthouse on the mountain throws a beam round (`ColdScene.LAMP` is its lamp
 ## 5. The Cache, and the rest
 
 - **The Cache** has no sky and no weather. Shafts of light wander under the hole in the ceiling, always inside its radius, and motes drift. Under the grotto the haze turns deep blue and close, for the deep.
-- **The way home and the last fight** have the sea of clouds and long clouds above, both in evening light.
+- **The way home and the last fight** (`HomewardScene`) have the sea of clouds and long clouds above, both in evening light. Far out float pieces of the worlds the run went through: a garden mountain, a sandbox
+  with a castle, a glacier with the harbor's lighthouse, a sea floor with a copper bell. The way ahead stays empty for Claude's island. **A new layer gets a piece here too.**
 - **Closed branches** have the plain sea of clouds outside.
 
 ## 6. How it works
@@ -45,14 +47,33 @@ The lighthouse on the mountain throws a beam round (`ColdScene.LAMP` is its lamp
 | `Scene` | One world: its sky, what is behind it, haze, light and what falls. Found by where the camera is |
 | `Backdrop`, `FarMesh` | Draw big plain boxes far away, at any render distance |
 | `FarLevel` | Draws the level itself once more in coarse blocks where no chunks are sent. All four worlds have it, so the other end is always there |
+| `Dust` | Big thin drifts of dust on the wind, and a sky of the same colour |
 | `Weather` | How strong it is, 0 to 1. It follows from the world's clock, so a whole party has the same and nothing is sent |
 | `Flakes` | Snow, rain, sand, petals, motes. Minecraft's *Particles* setting makes them fewer |
 
 **In the playground** every world's page has **Weather**: as it comes, calm, full strength. It holds for everybody until the game is closed. In pictures: `roomShots -Pweather=full`.
 
+**Checking borders:** `roomShots -Proom=level:<id>/borders` looks out over all four edges, from near each and from high up.
+
 **A new world** needs a `Scene` in `Skies.SCENES`. Budget: what is on the horizon is one mesh, made once.
 
-## 7. Not done
+## 7. Particle Rain, tried on 2026-12-28
+
+james asked for a trial of the mod [Particle Rain](https://modrinth.com/mod/particle-rain) as a new dependency. **Decided** (james, 2026-12-28, after a clip of both): **we keep our own.**
+
+Tried: 4.0.5 for NeoForge 1.21.1 (MIT, client only, needs no other mod) with Sodium 0.8.13, in The Sandbox. It starts and draws a sandstorm, with grains in the colour of the ground.
+
+| | Particle Rain | Ours |
+|---|---|---|
+| Steering it for each world | Through Minecraft's rain, which our worlds don't have. We would have to pretend that it rains, and the sky turns dark blue with it. What falls follows from the biome and the block on the ground | Every world sets its own, in code |
+| Same for a whole party | Each player has a config of their own | Yes |
+| Horizon, sky, storm walls | No | Yes |
+| Time for a picture in the storm at two spots, without a graphics card, both run side by side | 276 and 175 ms | 129 and 101 ms |
+| Ready made | Ripples on water, drops that run down walls, tumbleweeds, sounds of wind | Would have to be made |
+
+The times only compare the two: a real graphics card is far faster, and was not tried.
+
+## 8. Not done
 
 - Whether it is smooth on a real graphics card: cloud sessions have none.
 - Shader packs, and *Fabulous!* graphics.

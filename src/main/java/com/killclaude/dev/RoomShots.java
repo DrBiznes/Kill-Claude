@@ -113,6 +113,7 @@ public final class RoomShots {
     /**
      * {@code level:<id>[/<camera>]}: a whole sculpted level from its own cameras, saved under {@code levels/<id>/}. {@code level:<id>/texts} looks
      * at everything that hangs in the air to be read, and {@code level:<id>/signs} at every sign, as somebody does who stands before it.
+     * {@code level:<id>/borders} looks out over all four edges, once from near each edge and once from high over the middle (docs/SKIES.md).
      * One more part keeps those with one of these in their key: {@code level:terraces/signs/shop,desk}.
      */
     private static void levelScript(MinecraftServer server, String target) {
@@ -132,10 +133,10 @@ public final class RoomShots {
             Site site = Levels.get(id).join();
             ServerLevel level = server.getLevel(site.dimension);
             Vec3 last = null;
-            boolean texts = parts.length > 1 && parts[1].equals("texts"), signs = parts.length > 1 && parts[1].equals("signs");
-            for (Site.Camera camera : texts || signs ? readers(site, signs) : site.cameras) {
+            boolean texts = parts.length > 1 && parts[1].equals("texts"), signs = parts.length > 1 && parts[1].equals("signs"), borders = parts.length > 1 && parts[1].equals("borders");
+            for (Site.Camera camera : borders ? borders(site) : texts || signs ? readers(site, signs) : site.cameras) {
                 if (parts.length > 2 && java.util.Arrays.stream(parts[2].split(",")).noneMatch(camera.name()::contains)) continue;
-                if (!texts && !signs && parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
+                if (!texts && !signs && !borders && parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
                 // Far from the last one, the client has a whole view of chunks to receive and build.
                 int settle = last == null || last.distanceTo(camera.eye()) > 48 ? 260 : 60;
                 last = camera.eye();
@@ -146,6 +147,19 @@ public final class RoomShots {
                 }));
             }
         }
+    }
+
+    private static List<Site.Camera> borders(Site site) {
+        List<Site.Camera> out = new ArrayList<>();
+        int[] b = site.volume.bounds();
+        double feet = site.arrivals.values().iterator().next().pos().y, midX = (b[0] + b[3]) / 2.0, midZ = (b[2] + b[5]) / 2.0;
+        for (int high = 0; high < 2; high++) for (Direction way : Direction.Plane.HORIZONTAL) {
+            double part = high == 1 ? 0 : 0.72, x = midX + way.getStepX() * part * (b[3] - b[0]) / 2, z = midZ + way.getStepZ() * part * (b[5] - b[2]) / 2, y = feet + (high == 1 ? 70 : 3);
+            while (y < 250 && !(site.volume.isOpen((int) x, (int) y - 1, (int) z) && site.volume.isOpen((int) x, (int) y, (int) z) && site.volume.isOpen((int) x, (int) y + 2, (int) z))) y++;
+            Vec3 eye = new Vec3(x, y + 1, z);
+            out.add(new Site.Camera((high == 1 ? "high_" : "edge_") + way.getName(), eye, eye.add(way.getStepX() * 40, high == 1 ? -14 : 1, way.getStepZ() * 40)));
+        }
+        return out;
     }
 
     /** Before each text or sign, on the side with the most room. A sign is looked at from its front. */
