@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "killclaude:item/ensemble"
+    "layer0": "killclaude:item/fan_out"
   }
 }

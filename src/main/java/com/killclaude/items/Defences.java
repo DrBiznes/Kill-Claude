@@ -21,7 +21,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** The accessories that answer a hit: Rounding Ring, Grace Period, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace (docs/m2b/items.md). */
+/** The passives that answer a hit: Rounding Ring, Grace Period, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace (docs/m2b/items.md). */
 final class Defences {
     private Defences() {}
 

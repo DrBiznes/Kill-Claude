@@ -1,4 +1,4 @@
-"""Builds the 3D models of passives and accessories as worn on the player's body (docs/m2b/items.md, "Worn on the body").
+"""Builds the 3D models of passives as worn on the player's body (docs/m2b/items.md, "Worn on the body").
 
 Run from the repo root; needs Pillow. Edit here and re-run, never the output (models/worn/*.json and
 textures/item/worn.png). Where a model sits on the body is not decided here but in assets/killclaude/worn/<item>.json,
@@ -169,10 +169,6 @@ MODELS = {
     "skip_connection": band(2.15, 2.15, -0.5, 0.4, 0.25, "a", z=-2.3) + [
         box(s * 1 - 0.25, y, 0.2, s * 1 + 0.25, y + 0.75, 0.2 + deep, m) for s in (-1, 1)
         for y, deep, m in ((-0.4, 1.6, "a"), (0.35, 2.6, "A"), (1.1, 3.6, "w"), (1.85, 2.4, "w"))],
-    # A golden ring behind the head: the weapons that float there are its choir.
-    "ensemble": pixels(["....yyyyy....", "..yyYYYYYyy..", ".yyY.....Yyy.", ".yY.......Yy.", "yY.........Yy", "yY.........Yy", "yY.........Yy", "yY.........Yy",
-                        "yY.........Yy", ".yY.......Yy.", ".yyY.....Yyy.", "..yyYYYYYyy..", "....yyyyy...."], 1.1, -0.35, 0.35)
-        + [box(-0.5, 7.1, -0.5, 0.5, 9.2, 0.5, "Y"), box(6.9, 0, -0.5, 8.9, 1, 0.5, "Y"), box(-8.9, 0, -0.5, -6.9, 1, 0.5, "Y")],
     # A first-aid pouch on the hip, with a small heart on it for the friend.
     "backport": [
         box(-1.9, -1.7, -1.5, 1.9, 1.5, 0, "w"), box(-2, 0.5, -1.7, 2, 1.7, 0, "W"), box(-0.3, 0.1, -1.9, 0.3, 0.7, -1.7, "y")]
@@ -254,6 +250,27 @@ MODELS = {
     "token_limit": [box(-1.1, -1.6, -2.2, 1.1, 0.6, 0, "y"), box(-1.2, 0.6, -2.3, 1.2, 0.8, 0.1, "r"), box(-1.1, 0.8, -2.2, 1.1, 1.4, 0, "C"), box(-0.8, 1.4, -1.9, 0.8, 2, -0.3, "b")],
     # Three bolts that wait behind the back.
     "orphan_process": [box(x - w, y - h, z - w, x + w, y + h, z + w, m) for x, y, z in ((-6.5, 1, 0), (6.5, 1, 0), (0, -5, 1.5)) for w, h, m in ((0.4, 1.7, "t"), (0.65, 0.8, "Y"))],
+    # A ring round each boot, one with a fire on it and one with a crystal.
+    "warm_boot_band": band(2.2, 2.2, -0.5, 0.5, 0.35, "y") + [box(2.55, -0.7, -0.8, 3, 0.7, 0.8, "o")]
+        + [box(2.65, 0.7, -0.7, 3, 1.5, 0.1, "a"), box(2.65, 0.7, 0.1, 3, 2.1, 0.6, "a"), box(3, -0.4, -0.4, 3.15, 0.6, 0.4, "Y")],
+    "cold_boot_band": band(2.2, 2.2, -0.5, 0.5, 0.35, "G") + [box(-3, -0.7, -0.8, -2.55, 0.7, 0.8, "g"),
+        box(-3.3, -0.3, -0.6, -2.9, 0.6, 0.6, "c"), box(-3.2, 0.6, -0.4, -2.8, 1.6, 0.4, "C"), box(-3.1, 1.6, -0.2, -2.8, 2.1, 0.2, "w")],
+    # Three rockets that spread behind the head.
+    "fan_out": [box(-1.6, -0.4, -0.6, 1.6, 1.4, 0.6, "s"), box(-1, 0, -0.7, 1, 0.8, 0.7, "a")]
+        + [box(-w, y0, -w, w, y1, w, m, ("z", turn, (0, 0, 0))) for turn in (-45, 0, 45)
+           for w, y0, y1, m in ((0.55, 3, 8.6, "g"), (0.75, 7, 8, "t"), (0.35, 8.6, 9.6, "t"), (0.8, 3, 4, "s"))],
+    # A coil that floats at the side, its ball lit.
+    "broadcast_storm": [box(-1.6, -3.2, -1.6, 1.6, -2.4, 1.6, "s"), box(-0.7, -2.4, -0.7, 0.7, 2, 0.7, "k")]
+        + [box(-1.1, y, -1.1, 1.1, y + 0.5, 1.1, "a") for y in (-2, -1, 0, 1)]
+        + [box(-1.5, 2, -1.5, 1.5, 3.6, 1.5, "G"), box(-1.1, 1.7, -1.1, 1.1, 3.9, 1.1, "t"), box(-1.8, 2.5, -0.5, 1.8, 3.1, 0.5, "t"), box(-0.5, 2.5, -1.8, 0.5, 3.1, 1.8, "t")],
+    # A round bomb on the chest, its fuse lit.
+    "blast_radius": [box(-1.2, -1.2, -1.9, 1.2, 1.2, 0, "k"), box(-0.8, -1.5, -1.6, 0.8, 1.5, -0.2, "k"), box(-1.5, -0.8, -1.6, 1.5, 0.8, -0.2, "k"),
+        box(-0.4, 1.5, -1.3, 0.4, 1.8, -0.5, "g"), box(-0.15, 1.8, -1, 0.15, 2.4, -0.7, "b"), box(-0.35, 2.4, -1.2, 0.35, 3, -0.5, "a"), box(0.3, 0.3, -2, 0.8, 0.8, -1.8, "G")],
+    # A red lens over the other eye.
+    "critical_path": pixels([".kkk.", "krrrk", "krRrk", "krrrk", ".kkk."], 0.55, -0.7, 0) + [box(-0.3, -0.3, -1.3, 0.3, 0.3, -0.7, "r")],
+    # Two cherries that hang over one ear.
+    "cherry_pick": [box(-0.9, 1.6, -0.3, 0.9, 2, 0.6, "l"), box(-0.15, -0.2, -1, 0.15, 1.7, -0.7, "e"), box(-0.15, -0.9, 0.8, 0.15, 1.7, 1.1, "e"),
+        box(-0.8, -1.8, -1.7, 0.8, -0.2, -0.1, "r"), box(-0.8, -2.5, 0.2, 0.8, -0.9, 1.8, "r"), box(-0.95, -0.9, -1.4, -0.8, -0.5, -1, "R"), box(-0.95, -1.6, 0.5, -0.8, -1.2, 0.9, "R")],
 }
 
 

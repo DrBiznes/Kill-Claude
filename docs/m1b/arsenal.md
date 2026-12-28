@@ -95,7 +95,7 @@ rarity colour (white, yellow, aqua, magenta).
 | 20 | Garbage Collector | Musket | Singularity Charge, Scope, Steel Core | Rare | Gravity well on hit |
 | 21 | Spin Up | Clockwork Rifle | Mechanical Accelerator, Hair Trigger, Gas Vent | Rare | Damage ramps while you hold fire |
 | 22 | Ghost in the Machine | Blackpowder Revolver | Soulfire Coin, Trick Bullet, Gun Oil | Rare | Soul coins to shoot for bonus damage |
-| 23 | Broadcast Storm | Blunderbuss | Voltaic Core, Scattershot, Gas Vent | Rare | A cloud of chaining pellets |
+| 23 | Packet Storm | Blunderbuss | Voltaic Core, Scattershot, Gas Vent | Rare | A cloud of chaining pellets |
 | 24 | Freeze Frame | Arquebus | Frozen Jacket, Mechanical Repeater, Gun Oil | Rare | Auto freeze rifle |
 | 25 | Flame War | Clockwork Rifle | Incendiary Tip, Scattershot, Hair Trigger | Rare | Burning bullet hose |
 | 26 | Infinite Loop | Six Shooter | Enchanted Bullet ×2, Hair Trigger | Rare | Rarely uses ammo |

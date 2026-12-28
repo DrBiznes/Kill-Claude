@@ -56,11 +56,11 @@ public final class WeaponLootGameTests {
         }
     }
 
-    /** Passives and accessories roll their tier first, everything that drops has the tier it should, and nobody is offered what they can't use. */
+    /** Passives roll their tier first, everything that drops has the tier it should, and nobody is offered what they can't use. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void carriedLootRolls(GameTestHelper helper) {
-        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM, LootRolls.Kind.ACCESSORY}) {
+        for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM}) {
             for (int grade = 1; grade <= 3; grade++) {
                 Map<Tier, Integer> counts = new EnumMap<>(Tier.class);
                 for (int i = 0; i < 4000; i++) {
@@ -139,7 +139,7 @@ public final class WeaponLootGameTests {
             List<ItemStack> shrine = LootRolls.roll(player, LootRolls.Source.SHRINE, 1, i);
             check(helper, shrine.size() == 1 && GunBuilds.isBuild(shrine.get(0)), "shrine source gave " + shrine);
             List<ItemStack> chest = LootRolls.roll(player, LootRolls.Source.BIG_CHEST, 1, i);
-            check(helper, chest.size() == 3 && chest.get(0).getItem() instanceof com.killclaude.items.PassiveItem move && move.passive().move() != null, "nothing to choose from, or no move, in the big chest: " + chest);
+            check(helper, chest.size() == 3 && chest.get(0).getItem() instanceof com.killclaude.items.PassiveItem move && (move.passive().move() != null || move.passive() == com.killclaude.items.Passive.TAIL_CALL), "nothing to choose from, or no move, in the big chest: " + chest);
             check(helper, ItemTiers.of(chest.get(1)).ordinal() >= Tier.RARE.ordinal() && ItemTiers.of(chest.get(2)).ordinal() >= Tier.RARE.ordinal(), "the big chest offers little: " + chest);
             List<ItemStack> golden = LootRolls.roll(player, LootRolls.Source.GOLDEN_CHEST, 1, i);
             Tier found = ItemTiers.of(LootRolls.roll(player, LootRolls.Source.FIRST_CHEST, 1, i).get(0));

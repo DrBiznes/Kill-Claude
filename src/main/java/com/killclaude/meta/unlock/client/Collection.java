@@ -47,8 +47,8 @@ final class Collection {
     private static Wall wall(Section section) {
         return switch (section) {
             case WEAPONS -> Wall.WEST;
-            case PASSIVES -> Wall.NORTH;
-            case ACCESSORIES -> Wall.EAST;
+            case ITEMS -> Wall.NORTH;
+            case RARE_ITEMS -> Wall.EAST;
         };
     }
 

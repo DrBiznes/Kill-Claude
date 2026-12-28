@@ -43,7 +43,7 @@ The random shop sells what the seed likes. **This one always has the same kind o
 |---|---|---|
 | **The house special** | One item that is found nowhere else, always there | 60 |
 | **The bundle** | A stack of one Common. The seed picks which, of three | 50 for three, 85 for five |
-| **The pair** | Two of one Uncommon. The seed picks which, of three | 60, or 50 if it is an accessory |
+| **The pair** | Two of one Uncommon. The seed picks which, of three | 60 |
 
 **One thing for each player, in each of these shops.** Once you have bought, the other two are closed to you. Prices rise with the layer as everywhere (`Economy.price`). A bundle or a pair that the host has not unlocked is passed over for the next in its list ([UNLOCKS.md](UNLOCKS.md)).
 
@@ -59,7 +59,7 @@ The random shop sells what the seed likes. **This one always has the same kind o
 | Item | Tier | What it does | Copies |
 |---|---|---|---|
 | **Pretraining** | Rare | +6% damage for every branch finished in this run | Linear |
-| **Overfitting** | Rare | +5% damage for every copy in your biggest stack of a passive or accessory, 15 at most. The specials don't count | Linear |
+| **Overfitting** | Rare | +5% damage for every copy in your biggest stack of one passive, 15 at most. The specials don't count | Linear |
 | **Frozen Weights** | Rare | +2% damage for every heart you can have | Linear |
 | **Token Limit** | Rare | +1% crit chance for every 10 Tokens you carry | Linear, but 40% in all at most |
 

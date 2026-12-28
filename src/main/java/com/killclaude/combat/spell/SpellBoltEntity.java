@@ -40,9 +40,6 @@ public class SpellBoltEntity extends Entity {
     private int life = SpellTuning.BOLT_LIFE;
     private int age;
     private int casterId = -1;
-    /** How much of its damage it does, and whether an item fired it instead of the player. */
-    private double share = 1;
-    private boolean along;
 
     public SpellBoltEntity(EntityType<? extends SpellBoltEntity> type, Level level) {
         super(type, level);
@@ -62,35 +59,14 @@ public class SpellBoltEntity extends Entity {
         return bolt;
     }
 
-    /** One that leaves from beside the player instead of from their hand, for a share of the damage. */
-    static void fireAlong(ServerPlayer owner, Kind kind, Vec3 from, Vec3 direction, double speed, int life, double share) {
-        SpellBoltEntity bolt = new SpellBoltEntity(SpellModule.BOLT_ENTITY.get(), owner.level());
-        bolt.ownerId = owner.getUUID();
-        bolt.entityData.set(KIND, (byte) kind.ordinal());
-        bolt.life = life;
-        bolt.share = share;
-        bolt.along = true;
-        bolt.setPos(from);
-        bolt.setDeltaMovement(direction.normalize().scale(speed));
-        owner.level().addFreshEntity(bolt);
-    }
-
     private double damage() {
-        return share * switch (kind()) {
+        return switch (kind()) {
             case SPARK -> SpellTuning.SPARK_DAMAGE;
             case EMBER -> SpellTuning.EMBER_DAMAGE;
             case FROST -> SpellTuning.FROST_DAMAGE;
             case ECHO -> SpellTuning.ECHO_DAMAGE;
             case FORK -> 0;
         };
-    }
-
-    double share() {
-        return share;
-    }
-
-    boolean along() {
-        return along;
     }
 
     public Kind kind() {

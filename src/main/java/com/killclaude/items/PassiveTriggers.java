@@ -52,7 +52,6 @@ final class PassiveTriggers {
         api.registerTrigger(TriggerType.ON_ROOM_CLEAR, ctx -> {
             if (ctx.owner() instanceof ServerPlayer player) Defences.roomCleared(player);
         });
-        for (TriggerType attack : new TriggerType[] {TriggerType.ON_SHOT, TriggerType.ON_CAST, TriggerType.ON_SWING}) api.registerTrigger(attack, Ensemble::attacked);
     }
 
     /** Tells the player's HUD that this item just did something. */
@@ -104,7 +103,7 @@ final class PassiveTriggers {
         int autocomplete = s.counts[Passive.AUTOCOMPLETE.ordinal()];
         if (autocomplete > 0 && ++s.hits >= ItemTuning.AUTOCOMPLETE_EVERY) {
             s.hits = 0;
-            DelayedHits.later(2, () -> autocompleteBolt(player, autocomplete));
+            for (int i = 0, n = Procs.bolts(s); i < n; i++) DelayedHits.later(2 + i * ItemTuning.FAN_DELAY, () -> autocompleteBolt(player, autocomplete));
         }
     }
 
@@ -177,7 +176,7 @@ final class PassiveTriggers {
         for (int i = 1; i <= points; i++) KitFx.particles(level, KitFx.TEAL_SMALL, from.add(path.scale(i / (double) points)), 1, 0, 0);
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_HIT, 0.5f, 2.0f);
         Combat.api().damage(DamageEvent.of(player, target, Passive.AUTOCOMPLETE.source, DamageEvent.Kind.RANGED,
-                ItemTuning.AUTOCOMPLETE_DAMAGE * Passive.AUTOCOMPLETE.strength(copies)).hitStop(0).proc(0.5, 1));
+                ItemTuning.AUTOCOMPLETE_DAMAGE * Passive.AUTOCOMPLETE.strength(copies) * Procs.boltStrength(ItemServer.state(player))).hitStop(0).proc(0.5, 1));
     }
 
     private static void onKill(TriggerContext ctx) {
@@ -278,7 +277,7 @@ final class PassiveTriggers {
         AttentionHead.tick(player, s, s.counts[Passive.ATTENTION_HEAD.ordinal()]);
         Defences.tick(player, s);
         Procs.tick(player, s);
-        Ensemble.tick(player, s.counts[Passive.ENSEMBLE.ordinal()]);
+        BroadcastStorm.tick(player, s);
         if (s.counts[Passive.BACKPROP.ordinal()] == 0) s.stored = 0;
         // What is stored shows round the hands: a trickle, or a lot of it.
         else if (s.stored > 0 && ItemServer.now(player) % 4 == 0) {

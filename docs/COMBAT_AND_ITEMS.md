@@ -73,16 +73,17 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   | Utility | Stays, with charges or a long recharge: spellbooks | yes, first | yes |
   | Tool | Opens the way: Hookshot, Tool Use | yes, first | yes |
   | Ammo | Bullets | **no** | yes |
-  | Passive | Works by being carried: passives, accessories, Heart Pieces, gun modifiers | **no** | yes |
+  | Passive | Works by being carried: passives, Heart Pieces, gun modifiers | **no** | yes |
   | Other | Wool, the hub's cards | yes | yes |
 
   It holds for every way in: picking up, being given, clicking, dragging, shift-click, number keys, F. An item with no slot left stays on the
   ground. A pack saved before the rule is put right by itself, and nothing is dropped for it.
-- **The pack's 27 slots:** **24 for anything**, **3 only for ammo** (192 rounds, more goes into the others). **Decided**, james, 2026-12-28: passives and
-  accessories stay in the pack, and no slot starts closed any more.
+- **The pack's 27 slots:** **24 for anything**, **3 only for ammo** (192 rounds, more goes into the others). **Decided**, james, 2026-12-28: passives
+  stay in the pack, and no slot starts closed any more.
   By a count from the loot tables, someone who opens nearly everything carries about 21 different ones after two layers, besides their supplies, so from the third layer on you choose.
   **That is wanted** (**Decided**, james, 2026-12-28: "It's also fine if the inventory fills up"): balance items and loot around a pack that fills.
 - **Swap Space adds a row** of 9 under the hotbar (**Claude's call**, 2026-12-28, after james asked for "a rare or legendary tier item that adds another row to your pack"). It is a Rare, works once, and isn't offered to someone who has it.
+  **It also gives +2% damage for every different item you carry,** itself among them (**Decided**, james, same day), because a row alone does nothing until the pack is full. It is the opposite of Overfitting: one of everything. About +40% by the end of the second layer; the 2% is a first guess.
   The row takes only what works by being carried, and new passives go there first, so everything that looks for weapons, ammo or supplies need not know of it. Without Swap Space it closes: what is in it comes back to the pack as far as there is room,
   and the rest stays, still works and can be taken out. It is one more compartment behind the offhand (`InventoryMixin`, slots 41 to 49), saved with the inventory. **To find passives, loop to `getContainerSize()`, not over `items`.** Numbers: `ItemTuning.PACK_AMMO`, `PackRules.ROW`.
 - **Adding an item:** its class implements `ItemKind.Kinded` (`ActionItem` is a weapon unless it says otherwise), and it is given with
@@ -93,7 +94,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 
 HP is **vanilla 20 (10 hearts)**, shown with vanilla hearts, and grows with heart containers (§2.10).
 Every HP figure in this doc is on that scale. Write new ones in HP and think in hearts (2 HP = 1 heart). **Vanilla hunger is on** and food drives natural regen. The Hotfix replaces potions,
-there is no armour, and accessories are used (§2.9).
+there is no armour, and passives do its work (§2.9).
 
 ### 2.1 Classes are starting item sets
 
@@ -256,8 +257,8 @@ gamble it.
 
 The rest is **Claude's call**, awaiting playtest:
 - **One for one, no Tokens, as often as you like.** What you lose is variety, and that is price enough.
-- **It shows the same item to everyone:** Common 60%, Uncommon 30%, Rare 10%. Only passives the run can give (`ItemPool`); no Legendary, no accessory, no move, no Swap Space.
-- **It takes any other passive or accessory of that tier.** They can't be held, so it picks one and asks: click to see what it wants, click again to give it, sneak and click for another of yours.
+- **It shows the same item to everyone:** Common 60%, Uncommon 30%, Rare 10%. Only passives the run can give (`ItemPool`); no Legendary, no move, no Swap Space.
+- **It takes any other passive of that tier.** They can't be held, so it picks one and asks: click to see what it wants, click again to give it, sneak and click for another of yours.
   It starts with what you have fewest of and names moves last. After ten seconds it asks anew.
 - Only the use button counts, whatever is in your hand, so a swing in a fight beside it gives nothing away.
 
@@ -602,7 +603,7 @@ A swing pushes the way you look, an explosion away from its middle and a little 
 ### 2.8 Loot flow and synergies
 
 - **Where items come from** (**Decided**, james, 2026-12-27): **chests you pay for in the main area**, with Tokens. They give weapons (gun, melee or
-  thrown), spell items, passives, accessories, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
+  thrown), spell items, passives, offhand items, and extras: food, healing, ammo, scrolls. Dearer chests give more and
   better. Branches hold none of it, only supply spots with ammo and healing. Shop, Reroll Shrine (§2.2a) and Guardian come on top.
 - Target per layer: about 3 weapons, 1–2 spell items, 4–6 passives. Prices, amounts and odds: [LOOT.md](LOOT.md). The Pacer rolls all of
   it (AI_DIRECTOR §2).
@@ -614,7 +615,7 @@ A swing pushes the way you look, an explosion away from its middle and a little 
 
   Target: about one synergy per weapon.
 
-### 2.9 Survival layer: hunger, healing, accessories (decided 2026-11-16)
+### 2.9 Survival layer: hunger, healing, defence (decided 2026-11-16)
 
 **Hunger is fully on in runs.** Vanilla food bar, exhaustion from sprinting and jumping, natural regen
 when fed, starving when empty. Food is a resource you manage, CTM style. Our damage type keeps
@@ -650,12 +651,12 @@ or items that improve it, "you decide". So it is both, and vanilla potions, gold
 The food bar is the slow way back between fights, the Hotfix the quick one inside them. Revive and death rules are unchanged.
 
 **No armour** (**Decided**, james, 2026-12-27): "remove armor from the game no vanilla minecraft armor and just balance around our own damage system and ror2 style items". So no armour in chests, shops or kits, no armour slots and no armour bar, and no armour sets of our own. A run from before that still holds armour gets a Checksum Ring for each piece (`PackRules.tidy`).
-What armour did, passive items and accessories do now: less damage taken, more health, shields. All of it goes through `DAMAGE_REDUCTION` and the damage pipeline, with its cap of 90%. What the armour sets promised (shorter statuses, knockback immunity, faster cooldowns) can come back as passives.
+What armour did, passives do now: less damage taken, more health, shields. All of it goes through `DAMAGE_REDUCTION` and the damage pipeline, with its cap of 90%. What the armour sets promised (shorter statuses, knockback immunity, faster cooldowns) can come back as passives.
 
-**Accessories: passive defence, carried in your inventory.** Necklaces, bracelets and rings work
+**Defence is passives, carried in your inventory.** Necklaces, bracelets and rings are items like all the others, in the same tiers (**Decided**, james, 2026-12-28). They work
 from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is wearing.
 
-| Accessory | Kind | Rarity | Effect |
+| Item | Kind | Rarity | Effect |
 |---|---|---|---|
 | **Checksum Ring** | Ring | Common | +6% damage reduction |
 | **Rate Limit Bracelet** | Bracelet | Common | Taking more than 6 damage (3 hearts) in 1 s: the excess is halved |
@@ -672,12 +673,11 @@ from **anywhere in your inventory**. No equipment slots, no Curios. Carrying is 
 Rules:
 - Every copy adds a little less than the one before, up to a limit of its own ([TIERS](TIERS.md) §5). Total damage reduction is still capped by the pipeline.
 - Copies share one inventory slot, like every passive (playtest two; they used to take a slot each).
-- In co-op you can hand an accessory to a teammate. Loot is still per-player, but giving is allowed.
-- The Rebalance (GAME_DESIGN §2.6) can take an accessory, and the boss wears it.
+- In co-op you can hand an item to a teammate. Loot is still per-player, but giving is allowed.
+- The Rebalance (GAME_DESIGN §2.6) can take one, and the boss wears it.
 
 **Claude's call, veto at playtest:** all passive items in §3 follow the same rule: they're physical
 items that work from anywhere in your inventory, and stacks of the same item are RoR2 stacking.
-Accessories are just the defensive part of that pool, with jewellery looks.
 
 ### 2.10 Max HP: heart containers
 
@@ -736,7 +736,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Uncommon | Burn Rate | **Built.** Enemies you defeat set everyone near them on fire |
 | Uncommon | Webhook | **Built.** 10% chance that a hit calls a homing bolt for 300% of its damage |
 | Uncommon | Bug Report | **Built.** +25% damage to enemies with two different effects on them |
-| Rare | Swap Space | **Built.** A row of 9 more pack slots, for passives and accessories, once (§2) |
+| Rare | Swap Space | **Built.** +2% damage for every different item you carry, and a row of 9 more pack slots. Once (§2) |
 | Rare | Segfault | **Built.** Crits make enemies bleed; whoever falls bleeding passes it on to everyone near |
 | Legendary | Orphan Process | **Built.** Every enemy you defeat leaves three homing bolts behind |
 | Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
@@ -758,13 +758,19 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Rare | Last Token | The last shot in a magazine deals triple damage |
 | Rare | Attention Head | **Built.** An orb that fires at whatever you are looking at, harder the longer you keep looking |
 | Rare | Zero-Shot | First hit on a full-HP enemy always crits |
-| Rare | Tail Call | Jump as you land and you keep your speed; double jumps push harder (§2.5) |
+| Uncommon | Tail Call | Jump as you land and you keep your speed; double jumps push harder (§2.5) |
 | Rare | Backprop | **Built.** Stores the damage you take ten times over. Your next hit, with anything, blasts it back |
 | Legendary | Cascading Failure | Enemies you defeat explode for 60% of their full health, and whoever falls to that explodes too |
 | Legendary | System Prompt | Choose one rule for the run, e.g. "My crits ignite" or "My jumps shock" |
 | Legendary | Second Opinion | Needs a new effect: tools stay in their branch now (§2.7) |
 | Legendary | Bottomless Context | Spellbooks gain +1 charge; scrolls have a 25% chance not to be used up |
-| Legendary | Ensemble | **Built.** When you attack with anything, the other guns and wands on your hotbar float behind you and fire along at 25% damage |
+| Uncommon | Warm Boot Band | **Built.** A hit of 25 or more burns everyone within 4 blocks for 300% of it over 3 s. Again after 10 s |
+| Uncommon | Cold Boot Band | **Built.** The same hit sets off an ice blast for 250% of it and slows the enemy. Again after 10 s |
+| Legendary | Fan-Out | **Built.** Webhook, Autocomplete and Orphan Process send three bolts for every one |
+| Legendary | Broadcast Storm | **Built.** Lightning strikes three enemies near you twice a second, 6 damage each, one more for every Chain of Thought. 10 s on, 10 s off |
+| Legendary | Blast Radius | **Built.** All your hits explode for 40% of their damage, 3 blocks wide |
+| Legendary | Critical Path | **Built.** Crits do 100% more damage |
+| Legendary | Cherry-Pick | **Built.** Everything with a chance gets a second try (+2 luck) |
 | Cursed | Rate Limit | +80% damage, but all cooldowns are shared |
 | Cursed | Hallucination | Double chest loot, but some chests are mimics |
 | Cursed | Temperature 2.0 | Every hit rolls 0–300% damage |
@@ -780,15 +786,22 @@ together, and four are a way to play. So every new item has to answer "what does
 
 | Build | Starters | Multipliers | Payoff | Weapons that suit it | Still missing |
 |---|---|---|---|---|---|
-| **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads | Token Stream, Hot Path, Blade, Spark Wand | A way to heal from bleeding enemies |
-| **Crit** | High Confidence | Lucky Seed, Positive Feedback | Segfault, Zero-Shot | Full Stop, Edge Case, Token Stream | A Rare that makes crits themselves bigger |
-| **Chain** (hits that go on) | Chain of Thought, Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | They start each other | Long Context and Breaking Change for big jumps, anything fast for many | |
-| **Burnout** (kills that go on) | Burn Rate | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, Warm Cache | Ember Wand, Hot Path, Breaking Change | A Common that starts it |
-| **Sniper** (few, big hits) | Zero-Shot, Attention Head | Fine-Tune, Webhook | Overfit, Last Token (not built) | Full Stop, Long Context | Both payoffs |
-| **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change, Force Push | |
-| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace | Blade, Force Push, Reply All | A blow when you are low |
+| **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads. Cherry-Pick: nearly twice as many | Token Stream, Hot Path, Blade, Spark Wand | A way to heal from bleeding enemies |
+| **Crit** | High Confidence | Lucky Seed, Positive Feedback | **Critical Path:** every crit three times the hit. Segfault, Zero-Shot | Full Stop, Edge Case, Token Stream | A melee weapon that is about crits |
+| **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All, Force Push: the storm reaches 8 blocks | A Rare, and a gun for close up |
+| **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | A Rare |
+| **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Wand, Hot Path, Breaking Change | A Common that starts it |
+| **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | A Common |
+| **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change, Force Push | A Rare and a Legendary |
+| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Force Push, Reply All | A blow when you are low |
+| **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | A second item that counts them |
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
-| **Orchestra** | Ensemble | Low Latency, every weapon you find | All procs, from every weapon at once | Four guns and wands | |
+
+**What this asks of the weapons**
+- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the last shot of Full Stop (50), Ember Wand's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8), Edge Case (10 before bounces) and the Chakram (9) don't get there early.
+- **Blast Radius, Memory Leak, Webhook and Chain of Thought live from the number of hits.** Token Stream does ten a second. Blast Radius pays by damage and not by hits, so it is no worse with a slow gun.
+- **Broadcast Storm asks you to stand within 8 blocks.** Melee and Breaking Change do. No other gun rewards it.
+- **Playing through all your weapons in turn has no item of its own.** Lazy Loading, Warm Cache and Hot Reload are what helps someone who carries several.
 
 **Rules for how they set each other off** (code: `items/Procs`)
 - **A hit an item makes can start other items,** at half their chance, and never the same item again. After three steps a chain ends. So a lucky hit runs on for a moment and never for ever.
@@ -816,6 +829,24 @@ A gun's short line is `killclaude.gun.<build>.desc`.
 - **Plain text, with digits.** `items/ItemText` makes numbers bold white with what they count, and gives each effect its own colour everywhere: bleeding red, fire orange, cold blue, crits yellow, luck green,
   healing pink, golden hearts gold. A new effect gets its word and colour there. No formatting codes in the language files.
 - **No number by hand alone.** `ItemTextGameTests` compares the numbers in the texts with the ones the code uses. Change a number in the code, and it names the text to change. A new item adds its lines there.
+
+### 3c. A small item and the Legendary that makes it
+
+**Decided** (james, 2026-12-28): Legendaries are as big as Risk of Rain 2's red items, and "synergies of a smaller more common item you can stack and a red item is one of the best parts". Which ones is Claude's call, awaiting playtest.
+
+| The small one, by the stack | The Legendary | From Risk of Rain 2 | Together |
+|---|---|---|---|
+| Webhook, Autocomplete | Fan-Out | AtG Missile and Pocket I.C.B.M. | Three bolts for one |
+| Chain of Thought | Broadcast Storm | Ukulele and Unstable Tesla Coil | Each copy lets the storm reach one more, and its strikes jump on |
+| High Confidence | Critical Path | Lens-Maker's Glasses and Laser Scope | More crits, each three times the hit |
+| Memory Leak, Webhook, Chain of Thought, High Confidence | Cherry-Pick | 57 Leaf Clover | Every chance twice |
+| Burn Rate | Cascading Failure, Orphan Process | Gasoline and Will-o'-the-wisp | One kill clears the room |
+| Low Latency | Blast Radius | Soldier's Syringe and Brilliant Behemoth | Every hit an explosion |
+| Warm Boot Band **and** Cold Boot Band | | Kjaro's and Runald's Bands | One big hit sets off both |
+
+- **The hint of a locked Legendary names its partner** where it can (UNLOCKS §2): carry two Webhooks and Fan-Out is yours. So whoever has it has already played the small one.
+- **A Legendary that does nothing alone is not offered alone.** That is only Fan-Out.
+- **What Legendaries do can't start itself:** explosions start nothing at all, lightning starts other items at less than a third of their chance.
 
 ## 4. Enemies
 

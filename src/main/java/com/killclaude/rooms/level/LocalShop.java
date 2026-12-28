@@ -3,7 +3,6 @@ package com.killclaude.rooms.level;
 import com.killclaude.director.Economy;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
-import com.killclaude.items.PassiveItem;
 import com.killclaude.meta.unlock.ItemPool;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.List;
@@ -31,7 +30,7 @@ public enum LocalShop {
     }
 
     /** On layer 1. */
-    public static final int SPECIAL_PRICE = 60, THREE_PRICE = 50, FIVE_PRICE = 85, PAIR_PRICE = 60, WORN_PAIR_PRICE = 50;
+    public static final int SPECIAL_PRICE = 60, THREE_PRICE = 50, FIVE_PRICE = 85, PAIR_PRICE = 60;
 
     public final Passive special;
     public final int bundle;
@@ -72,7 +71,7 @@ public enum LocalShop {
         return Economy.price(switch (shelf) {
             case SPECIAL -> SPECIAL_PRICE;
             case BUNDLE -> stack.getCount() > 3 ? FIVE_PRICE : THREE_PRICE;
-            case PAIR -> stack.getItem() instanceof PassiveItem item && item.passive().accessory ? WORN_PAIR_PRICE : PAIR_PRICE;
+            case PAIR -> PAIR_PRICE;
         }, layer);
     }
 }

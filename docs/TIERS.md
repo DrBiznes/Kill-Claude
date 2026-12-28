@@ -1,6 +1,6 @@
 # Tiers: how rare a thing is, and where it comes from
 
-One system for weapons, spells, passives, and accessories. **This page owns the tier of every item,** built or planned, and the odds.
+One system for weapons, spells and passives. Jewellery is a passive like any other (**Decided**, james, 2026-12-28). **This page owns the tier of every item,** built or planned, and the odds.
 Prices are in [LOOT.md](LOOT.md), chests in [CHESTS.md](CHESTS.md), what an item does in [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md).
 
 james left the setup to us (2026-12-27: "you decide how we set that up and sort weapons and items and all that stuff"), so all of it is Claude's call unless marked.
@@ -20,15 +20,17 @@ Older notes say "loot tier 1 to 3" for grade.
 
 A tier says **how much an item changes the way you play**. It is not a damage multiplier.
 
-| Tier | Colour | A passive or accessory | A weapon or spell | In a run |
+| Tier | Colour | A passive | A weapon or spell | In a run |
 |---|---|---|---|---|
 | **Common** | White | A number that is always useful. You never mind a fifth one | Does one thing well. A run can be won with it | Many |
 | **Uncommon** | Green `5FE36B` | Something new happens, when you do a certain thing | Has a trick | Several per layer |
 | **Rare** | Blue `4FA3FF` | You start playing for it | The trick decides how you fight | One to three per layer |
-| **Legendary** | Gold `FFC83D` | A rule of the game changes for you | You build the run round it | Never certain, always remembered |
+| **Legendary** | Red `FF5A4D` | A rule of the game changes for you | You build the run round it | Never certain, always remembered |
 
 - **Deciding a new item's tier:** read its effect in one sentence. Only a number: Common. "When you...": Uncommon. If players would change what they do in every fight: Rare.
   If friends would come to look: Legendary.
+- **The colours are Risk of Rain 2's,** white, green and red (**Decided**, james, 2026-12-28: "the same color coding as ror2"), with blue for Rare, because we have a tier more.
+- **You see the tier before you read anything** (james, same day). In a chest an item flies out with a ribbon in its colour and keeps a star of it (CHESTS §3). In the pack and the hotbar it has a frame round its slot, thin for Common, and its card has an edge in its colour. Code: `items/client/TierLook`.
 - **The tier is written on the card as a word,** too, for anyone who can't tell the colours apart.
 - **Why not Minecraft's colours:** its yellow and light purple sit close to our orange and purple, and those mean danger (COMBAT §1).
 - **Starting weapons are Common,** all four. None is a better start than another.
@@ -45,22 +47,22 @@ You use them up, or everybody gets them. Their names are white and they are draw
 | Grade | | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|---|
 | **1** | Weapon | 40 | 45 | 14 | 1 |
-| | Passive, accessory | 80 | 16 | 3 | 1 |
+| | Passive | 80 | 16 | 3 | 1 |
 | **2** | Weapon | 10 | 40 | 38 | 12 |
-| | Passive, accessory | 35 | 50 | 13 | 2 |
+| | Passive | 35 | 50 | 13 | 2 |
 | **3** | Weapon | 0 | 0 | 67 | 33 |
-| | Passive, accessory | 0 | 62 | 30 | 8 |
+| | Passive | 0 | 62 | 30 | 8 |
 | **First chest of a run** | Weapon | 0 | 0 | 85 | 15 |
 
 - **A dearer chest has a floor under it** (james after playtest four: rarity of item and chest "should be paired better and matter more"). A large chest gives nothing Common, a weapon chest no Common weapon, a golden
   one a Rare or better weapon **and** passive. What the roll had below the floor comes up at the floor. Best item in 1,500 of each: Rare or better in 9% of small chests, 49% of weapon, 57% of large and all golden ones.
 - **More of what you began with** (james, same day: "not guarenteed but more significantly more often"). Half of all weapons are of your starting set's sort outright, if their tier has one you don't carry; the other half
   roll as for anyone. The tier is never touched. Guns 59% to 80% with the revolver, wands 33% to 57% with the wand, melee and thrown 9% to 31% with the blade or the chakram, which is all that a pool of three allows.
-  Passives and accessories with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop is the same for everyone.
+  Passives with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop is the same for everyone.
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
-- **A thin tier waits its turn.** A tier counts in full once it holds 4 passives, 4 accessories or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
-  Today there are three Legendary passives, the Ensemble, Cascading Failure and the Orphan Process. Without this rule they would be every Legendary passive anyone finds.
-- **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Accessories share a tier equally.
+- **A thin tier waits its turn.** A tier counts in full once it holds 4 passives or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
+  Seven Legendary passives are in the game, so the tier has its full share. A locked one counts too (UNLOCKS §1).
+- **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Passives share a tier equally.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
 - **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
@@ -118,8 +120,7 @@ For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`,
 | Tokens on layer 1 | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
 | Weapon | 20 | 35 | 55 | 100 |
-| Passive | 15 | 25 | 45 | 90 |
-| Accessory | 15 | 20 | 35 | 75 |
+| Passive | 15 | 20 | 40 | 80 |
 
 ## 5. Stacking
 
@@ -127,7 +128,7 @@ For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`,
 
 | Kind | One slot holds |
 |---|---|
-| Passive, accessory | 64 |
+| Passive | 64 |
 | Weapon, spell | 1. Two of the same don't add up; a second gun is what the Reroll Shrine is for |
 | Scroll, grenade | 16 |
 | Hotfix | 1, and you only ever have one. Patches and Updates go into it as you pick them up |
@@ -162,7 +163,14 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Rate Limit Bracelet, cut past 3 hearts a second | Up to 1.8 | 50% | 64% | 78% | 83% | 90% |
 | Attention Head, damage a shot at full focus | Linear | 8 | 16 | 40 | 80 | no limit |
 | Backprop, times what you took, and the most it stores | Linear | ×10, 60 | ×20, 120 | ×50, 300 | ×100, 600 | no limit |
-| Ensemble, share of each weapon's damage | Linear | 25% | 50% | 125% | 250% | no limit |
+| Warm Boot Band, of the hit over 3 s | Linear | 300% | 600% | 1500% | 3000% | no limit |
+| Cold Boot Band, of the hit | Linear | 250% | 500% | 1250% | 2500% | no limit |
+| Fan-Out, damage of each bolt | Linear | ×1 | ×1.5 | ×3 | ×5.5 | no limit |
+| Broadcast Storm, damage of each strike | Linear | 6 | 12 | 30 | 60 | no limit |
+| Blast Radius, of every hit | Linear | 40% | 80% | 200% | 400% | no limit |
+| Critical Path, on top of a crit's double damage | Linear | +100% | +200% | +500% | +1000% | no limit |
+| Cherry-Pick, luck (§3a) | Linear | 2 | 4 | 10 | 20 | no limit |
+| Swap Space, damage for each different item | Once | +2% | +2% | +2% | +2% | one copy |
 | Cascading Failure, share of full health | Linear | 60% | 120% | 300% | 600% | no limit |
 | Orphan Process, damage of each bolt | Linear | 10 | 20 | 50 | 100 | no limit |
 | Lucky Seed, luck (§3a) | Up to 4 | 1 | 1.6 | 2.5 | 3.1 | 4 |
@@ -216,25 +224,16 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 
 **Passives**
 
-| Common | Uncommon | Rare | Legendary |
-|---|---|---|---|
-| **Headroom** | **Fine-Tune** | **Zero-Shot** | System Prompt |
-| **Low Latency** | **Air Gap** | **Tail Call** (§7) | **Ensemble** |
-| **Stack Trace** | **Gradient Descent** | **Attention Head** | Bottomless Context |
-| **Warm Cache** | **Autocomplete** (was Common) | **Backprop** | Second Opinion (needs a new effect) |
-| **Lazy Loading** | **Hot Reload** | **Rollback**, **Swap Space** (was Uncommon) | |
-| **Retry** (was Uncommon) | **Chain of Thought** | Recursion | **Orphan Process** |
-| **Backport** | **Drop Table**, **Bounce Buffer**, **Skip Connection** (§7) | Last Token | **Cascading Failure** |
-| **Memory Leak**, **High Confidence** | **Lucky Seed**, **Positive Feedback**, **Burn Rate**, **Webhook**, **Bug Report** | **Segfault** | |
-| Bigger Context | Overfit, Fork, Ricochet Policy, Rubber Duck (was Common) | | |
+| Tier | In the game | Planned |
+|---|---|---|
+| Common | **Headroom**, **Low Latency**, **Stack Trace**, **Warm Cache**, **Lazy Loading**, **Retry**, **Backport**, **Memory Leak**, **High Confidence**, **Checksum Ring**, **Rate Limit Bracelet**, **Rounding Ring**, **Grace Period** | Bigger Context |
+| Uncommon | Moving: **Tail Call**, **Drop Table**, **Bounce Buffer**, **Skip Connection** (§7), **Air Gap**, **Gradient Descent**. The bands: **Warm Boot Band**, **Cold Boot Band**. The rest: **Fine-Tune**, **Autocomplete**, **Hot Reload**, **Chain of Thought**, **Lucky Seed**, **Positive Feedback**, **Burn Rate**, **Webhook**, **Bug Report**, **Heartbeat Pendant**, **Firewall Bracelet**, **Backoff Anklet** | Overfit, Fork, Ricochet Policy, Rubber Duck, Sandbox Bracelet, Warm Standby Locket |
+| Rare | **Zero-Shot**, **Attention Head**, **Backprop**, **Rollback**, **Swap Space**, **Segfault**, **Failover Necklace**, **Circuit Breaker** | Recursion, Last Token |
+| Legendary | **Cascading Failure**, **Orphan Process**, **Fan-Out**, **Broadcast Storm**, **Blast Radius**, **Critical Path**, **Cherry-Pick** | System Prompt, Bottomless Context, Second Opinion (needs a new effect) |
 
 **Only in the locals' shops** ([LOCALS.md](LOCALS.md) §4), all Rare: **Pretraining**, **Overfitting**, **Frozen Weights**, **Token Limit**. No chest and no odds count them.
 
-**Accessories** (no armour: **Decided**, COMBAT §2.9)
-
-| | Common | Uncommon | Rare |
-|---|---|---|---|
-| Jewellery | **Checksum Ring**, **Rate Limit Bracelet**, **Rounding Ring**, **Grace Period** | **Heartbeat Pendant**, **Firewall Bracelet**, **Backoff Anklet**, Sandbox Bracelet, Warm Standby Locket (was Rare) | **Failover Necklace**, **Circuit Breaker** |
+**Every item that moves you is Uncommon** (**Decided**, james, 2026-12-28), Tail Call too.
 
 **No tier:** **Scroll of Interrupt**; **Hard Reset**, **Rate Limiter**; **Hotfix**, **Patch**, **Update**; **Heart Piece**, **Heart Container**;
 **Hookshot** and every other branch tool. **Cursed:** Rate Limit, Hallucination, Temperature 2.0.
@@ -243,7 +242,7 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 - **Chakram to Common:** it is a starting weapon, like the Blade and the Spark Wand.
 - **Autocomplete and Retry swap:** a free bolt every fourth hit is something new happening, a chance to save a bullet is a number.
 - **Rubber Duck to Uncommon,** by the same rule: something happens when you are hit.
-- **Warm Standby Locket to Uncommon:** twice a small heal is nothing to play for.
+- **Warm Standby Locket is Uncommon:** twice a small heal is nothing to play for.
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
 
@@ -251,21 +250,21 @@ The 35 benched gun builds keep the tier they have ([m1b/arsenal.md](m1b/arsenal.
 
 ## 6a. Whom an item suits
 
-Every weapon, passive and accessory has tags. They are a hint for whoever chooses between items, first of all Claude as the director ([AI_DIRECTOR.md](AI_DIRECTOR.md)): an item suits someone whose weapons share a tag with it. No weapon is Speed, Tanky or Healing: those go by how someone plays or how hurt they are.
+Every weapon and passive has tags. They are a hint for whoever chooses between items, first of all Claude as the director ([AI_DIRECTOR.md](AI_DIRECTOR.md)): an item suits someone whose weapons share a tag with it. No weapon is Speed, Tanky or Healing: those go by how someone plays or how hurt they are.
 Swap Space has none, because it suits everyone alike. Chests use only the tag of your starting weapon (§3), shops none. Whether an item does anything at all for you is a separate question (`Passive.useful`, §3). **Claude's call.**
 
-| Tag | Means | Weapons | Passives and accessories |
+| Tag | Means | Weapons | Passives |
 |---|---|---|---|
-| Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload, Ensemble |
-| Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache, Hot Reload, Ensemble |
+| Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload |
+| Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache, Hot Reload |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
-| Melee | Blades and thrown weapons | Blade, Chakram, Force Push, Reply All | Low Latency, Backprop, Backoff Anklet |
-| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Reply All, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting |
-| Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand, Force Push | Zero-Shot, Attention Head, Pretraining, Overfitting, Frozen Weights |
-| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Reply All, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process |
-| Crit | Better with crits | Full Stop | Zero-Shot, High Confidence, Positive Feedback, Segfault, Lucky Seed, Token Limit |
-| Chance | Goes off by chance: better with many hits, and with luck |  | Lucky Seed, Memory Leak, High Confidence, Chain of Thought, Webhook, Orphan Process, Retry, Token Limit |
-| Effect | Leaves something on enemies, or makes use of it |  | Memory Leak, Burn Rate, Bug Report, Segfault, Stack Trace |
+| Melee | Blades and thrown weapons | Blade, Chakram, Force Push, Reply All | Low Latency, Backprop, Backoff Anklet, Broadcast Storm |
+| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Reply All, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |
+| Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Ember Wand, Force Push | Zero-Shot, Attention Head, Pretraining, Overfitting, Frozen Weights, Warm Boot Band, Cold Boot Band, Critical Path |
+| Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Chakram, Force Push, Reply All, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process, Warm Boot Band, Broadcast Storm, Blast Radius |
+| Crit | Better with crits | Full Stop | Zero-Shot, High Confidence, Positive Feedback, Segfault, Lucky Seed, Token Limit, Critical Path, Cherry-Pick |
+| Chance | Goes off by chance: better with many hits, and with luck |  | Lucky Seed, Memory Leak, High Confidence, Chain of Thought, Webhook, Orphan Process, Retry, Token Limit, Fan-Out, Cherry-Pick |
+| Effect | Leaves something on enemies, or makes use of it |  | Memory Leak, Burn Rate, Bug Report, Segfault, Stack Trace, Warm Boot Band, Cold Boot Band |
 | Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call, Drop Table, Bounce Buffer |
 | Speed | For moving fast |  | Tail Call, Attention Head, Bounce Buffer, Skip Connection, Grace Period |
 | Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant, Rounding Ring, Grace Period, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace, Frozen Weights |
@@ -302,7 +301,7 @@ Measured by a robot in the game. The speeds are in COMBAT §2.5.
 | Whom an item suits (§6a) | `items/BuildTag`. `BuildTag.of(stack)` gives the tags of anything |
 | The odds of §3 | `director/LootOdds` |
 | Weapons | `combat/loot/WeaponLoot`. A new weapon is one `add` or `pool` line, with its tags |
-| Passives, accessories | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier, its curve and its tags; if it needs a gun or a wand, one line in `Passive.useful` |
+| Passives | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier, its curve and its tags; if it needs a gun or a wand, one line in `Passive.useful` |
 | Fewer weapons from 4 on, more of your own sort, what a chest never gives | `LootTuning`, `LootRolls.roll`, `WeaponLoot.pick` |
 | Shop prices | `Economy.shopPrice` |
 | The word on the card | `items/client/TierTooltip` |
@@ -326,10 +325,8 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 |---|---|---|---|---|
 | Weapons and spells: now | 4 | 3 | 4 | 3 |
 | Weapons and spells: first complete run | 6 | 9 | 9 | 6 |
-| Passives: now | 9 | 15 | 6 | 3 |
-| Passives: first complete run | 12 | 18 | 10 | 5 |
-| Accessories: now | 4 | 3 | 2 | 0 |
-| Accessories: first complete run | 4 | 5 | 3 | 0 |
+| Passives: now | 13 | 18 | 8 | 7 |
+| Passives: first complete run | 16 | 23 | 13 | 8 |
 
 **Strength, for later.** When numbers are tuned, compare each weapon's damage over ten seconds in the same fight with the Blade's. Yardstick: Common 1, Uncommon 1.15, Rare 1.3, Legendary 1.5. Measured, not applied.
 A bigger gap than that would make a Common find worthless.
