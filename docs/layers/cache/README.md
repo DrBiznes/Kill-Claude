@@ -313,7 +313,7 @@ Built (ENEMIES §4 has the exact rules). The cast is `cache` in `Cast.LISTS`. Fo
 | Model | For | Until then |
 |---|---|---|
 | The Siphon, The Magpie, The Angler | Branch bosses | Done |
-| The Figurehead | Branch boss | The boss frame's stand-in |
+| The Figurehead, and the deck cannon | Branch boss, prop | Models done |
 | The Collector | Final boss | The fight is built, `HoardArena.COLLECTOR`, on a borrowed model |
 | The diving bell | §5 | Copper blocks on a lift |
 | The winch | 7a. Shows whether it is ready | A lever on a post |
