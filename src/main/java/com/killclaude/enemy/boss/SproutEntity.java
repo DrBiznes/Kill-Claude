@@ -1,5 +1,6 @@
 package com.killclaude.enemy.boss;
 
+import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
 import java.util.List;
@@ -10,6 +11,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -20,7 +22,7 @@ import software.bernie.geckolib.animation.RawAnimation;
  * A young flower in the Greenhouse, one for each lesson (docs/BOSSES.md §13). It has the Gardener's own bloom and bends down to
  * drink in the same way, so whoever has watered these three knows how to open the boss. It hurts nobody and nothing hurts it.
  */
-public class SproutEntity extends KcEnemyEntity {
+public class SproutEntity extends KcEnemyEntity implements KitTargeting.WeakSpot {
     /** Shut tight: what the Gardener's bloom does before it throws seeds. */
     private static final RawAnimation SHUT = RawAnimation.begin().thenPlayAndHold("telegraph_seeds");
     private static final RawAnimation THIRSTY = RawAnimation.begin().thenLoop("move");
@@ -73,6 +75,16 @@ public class SproutEntity extends KcEnemyEntity {
 
     public Vec3 heart() {
         return GardenerEntity.heart(this);
+    }
+
+    @Override
+    public @Nullable Vec3 weakSpot(LivingEntity attacker) {
+        return getEnemyState() == EnemyState.OPEN && attacker.getY() >= getY() + GardenerEntity.UP ? heart() : null;
+    }
+
+    @Override
+    public double weakSpotRadius() {
+        return GardenerEntity.HEART_RADIUS;
     }
 
     @Override

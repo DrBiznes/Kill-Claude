@@ -138,6 +138,8 @@ public class SpellBoltEntity extends Entity {
         AABB sweep = getBoundingBox().expandTowards(end.subtract(from)).inflate(SpellTuning.BOLT_HIT_INFLATE);
         LivingEntity target = level().getEntitiesOfClass(LivingEntity.class, sweep, e -> KitTargeting.isValidTarget(owner, e)).stream()
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
+        KitTargeting.SpotHit spot = target != null ? null : KitTargeting.spotOnTheWay(owner, level(), from, end, SpellTuning.BOLT_HIT_INFLATE);
+        if (spot != null) target = spot.target();
         if (target != null) {
             Spells.boltHit(owner, this, target);
             discard();
@@ -160,7 +162,7 @@ public class SpellBoltEntity extends Entity {
         double bestScore = Double.MAX_VALUE;
         double r = SpellTuning.SPARK_SEEK_RANGE;
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, new AABB(here, here).inflate(r), e -> KitTargeting.isValidTarget(owner, e))) {
-            Vec3 to = e.position().add(0, e.getBbHeight() / 2, 0).subtract(here);
+            Vec3 to = KitTargeting.aimPoint(owner, e).subtract(here);
             double d = to.length();
             if (d > r || d < 1e-3 || to.normalize().dot(dir) < 0.3) continue;
             if (d < bestScore) {
@@ -169,7 +171,7 @@ public class SpellBoltEntity extends Entity {
             }
         }
         if (best == null) return vel;
-        Vec3 want = best.position().add(0, best.getBbHeight() / 2, 0).subtract(here).normalize();
+        Vec3 want = KitTargeting.aimPoint(owner, best).subtract(here).normalize();
         Vec3 turned = dir.add(want.subtract(dir).scale(turn)).normalize();
         return turned.scale(vel.length());
     }

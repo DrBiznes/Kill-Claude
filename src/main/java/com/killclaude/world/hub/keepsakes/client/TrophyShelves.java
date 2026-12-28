@@ -43,7 +43,7 @@ final class TrophyShelves {
         if (shadow == null) shadow = new Shadow();
         Unlocked deeds = MyProfile.get(Unlocked.PART);
         Bestiary met = MyProfile.get(Bestiary.PART);
-        int ring = HubTrophies.SHELVES.size() / 2;
+        int ring = HubTrophies.RING, upper = HubTrophies.SHELVES.size() - ring;
         Card card = null;
         Vec3 over = null;
         double best = 0.5;
@@ -72,8 +72,8 @@ final class TrophyShelves {
         shadow.endBatch();
         Lighting.setupLevel();
         List<Enemy<?>> beaten = met.inOrder().stream().filter(id -> met.beaten(id) > 0)
-                .<Enemy<?>>flatMap(id -> Keepsakes.bosses().stream().filter(e -> e.id().getPath().equals(id))).limit(ring).toList();
-        int step = beaten.size() <= ring / 2 ? 2 : 1;
+                .<Enemy<?>>flatMap(id -> Keepsakes.bosses().stream().filter(e -> e.id().getPath().equals(id))).limit(upper).toList();
+        int step = beaten.size() <= upper / 2 ? 2 : 1;
         for (int i = 0; i < beaten.size(); i++) {
             Enemy<?> boss = beaten.get(i);
             BlockPos place = HubTrophies.SHELVES.get(ring + i * step), block = HubLayout.LAND.world(place);

@@ -37,7 +37,9 @@ final class TubeMesh {
 
     /** Tiles of the copper sheet, each a quarter of it wide. */
     enum Tile {
-        COPPER(0, 0), DARK(1, 0), FELT(2, 0), CARD(3, 0);
+        COPPER(0, 0), DARK(1, 0), FELT(2, 0),
+        /** Messages: a few lines, a question, a picture, code, and the gray one that goes the wrong way. */
+        TEXT(0, 1), QUESTION(1, 1), PICTURE(2, 1), CODE(3, 1), LOST(0, 2);
 
         final float u, v;
 
@@ -128,21 +130,74 @@ final class TubeMesh {
         copper.add(new Part(ball, band(new Frame(ball, up, side), 0.14, r + 0.08, r - 0.08, Tile.COPPER), -1));
         copper.add(band(new Frame(ball.add(0, -Math.sin(2 * step) * r, 0), up, side), 0.25, Math.cos(2 * step) * r + 0.15, R, -1));
 
-        // The pipe down to the pad, and its mouth.
-        double from = stop.feet().y + TubeNet.MOUTH + 0.7, to = ball.y - Math.sin(2 * step) * r;
+        // The pipe down to the cabin.
+        double from = stop.feet().y + TubeNet.CABIN + 0.2, to = ball.y - Math.sin(2 * step) * r;
         int n = Math.max(1, (int) Math.round((to - from) / PANE));
         for (int i = 0; i < n; i++) {
             Frame a = new Frame(new Vec3(ball.x, from + (to - from) * i / n, ball.z), up, side), b = new Frame(new Vec3(ball.x, from + (to - from) * (i + 1) / n, ball.z), up, side);
             glass.add(new Part(a.at, ring(a, R, b, R, null), -1));
             if (i > 0 && i % 4 == 0) copper.add(band(a, 0.22, R + 0.12, R, -1));
         }
-        Vec3 mouth = stop.feet().add(0, TubeNet.MOUTH, 0);
-        Frame lip = new Frame(mouth, up, side), neck = new Frame(mouth.add(0, 0.7, 0), up, side);
-        List<Face> bell = new ArrayList<>(ring(lip, R + 0.45, neck, R + 0.05, Tile.COPPER));
-        copper.add(new Part(mouth, bell, -1));
-        copper.add(band(new Frame(mouth, up, side), 0.12, R + 0.52, R + 0.35, -1));
-        copper.add(band(neck, 0.18, R + 0.15, R, -1));
+        cabin(stop, glass, copper);
         add(glass, copper);
+    }
+
+    /** Half of what the door leaves open, seen from the middle: three of the eight sides. */
+    private static final double DOOR = Math.toRadians(67.5);
+    /** The door slides past the glass on the outside. */
+    private static final double SLIDES = R + 0.06, SILL = 0.16;
+
+    /** The end of the pipe, which stands on the floor: a copper foot with a felt seat, glass all round but in front, and a frame for the door. */
+    private void cabin(TubeNet.Stop stop, List<Part> glass, List<Part> copper) {
+        Vec3 feet = stop.feet(), up = new Vec3(0, 1, 0), side = Vec3.atLowerCornerOf(stop.faces().getNormal());
+        double top = TubeNet.CABIN;
+        Vec3 lit = feet.add(0, 1.5, 0);
+        copper.add(new Part(lit, band(new Frame(feet.add(0, 0.08, 0), up, side), 0.08, R + 0.2, R - 0.1, Tile.COPPER), -1));
+        copper.add(new Part(lit, ring(new Frame(feet.add(0, 0.05, 0), up, side), R - 0.08, new Frame(feet.add(0, 0.06, 0), up, side), 0.02, Tile.FELT), -1));
+        copper.add(new Part(lit, band(new Frame(feet.add(0, top, 0), up, side), 0.22, R + 0.2, R - 0.02, Tile.COPPER), -1));
+        Frame low = new Frame(feet.add(0, SILL, 0), up, side), half = new Frame(feet.add(0, (SILL + top - 0.2) / 2, 0), up, side), high = new Frame(feet.add(0, top - 0.2, 0), up, side);
+        for (Frame[] pane : new Frame[][] {{low, half}, {half, high}}) {
+            List<Face> around = ring(pane[0], R, pane[1], R, null);
+            // The first side is the front one, and one on each side of it belongs to the door too.
+            for (int i = 2; i < SIDES - 1; i++) glass.add(new Part(lit, List.of(towardsMap(i) ? clear(around.get(i)) : around.get(i)), -1));
+        }
+        // None before the map.
+        for (int i = 1; i < SIDES - 1; i++) if (!towardsMap(i) || !towardsMap(i + 1)) copper.add(new Part(lit, bar(feet, side, (i + 0.5) * 2 * Math.PI / SIDES, R, SILL, top - 0.2, 0.055, Tile.COPPER), -1));
+    }
+
+    private static boolean towardsMap(int side) {
+        return Math.abs(side - SIDES / 2) <= 1;
+    }
+
+    /** Glass without streaks or an edge: only the middle of the texture. */
+    private static Face clear(Face pane) {
+        return new Face(pane.at, pane.normal, 0.1f, 0.1f, 0.15f, 0.15f);
+    }
+
+    /** An upright copper bar. */
+    private static List<Face> bar(Vec3 feet, Vec3 front, double angle, double r, double from, double to, double thick, Tile tile) {
+        Vec3 up = new Vec3(0, 1, 0), at = new Frame(feet, up, front).around(angle, r);
+        return ring(new Frame(at.add(0, from, 0), up, front), thick, new Frame(at.add(0, to, 0), up, front), thick, tile);
+    }
+
+    /** The two halves of a door, which slide round the cabin to its sides. {@code open} is from 0 to 1. */
+    static List<Face> door(TubeNet.Stop stop, double open, boolean frame) {
+        Vec3 feet = stop.feet(), up = new Vec3(0, 1, 0), front = Vec3.atLowerCornerOf(stop.faces().getNormal());
+        Frame low = new Frame(feet.add(0, SILL + 0.02, 0), up, front), high = new Frame(feet.add(0, TubeNet.CABIN - 0.22, 0), up, front);
+        List<Face> out = new ArrayList<>();
+        for (int side = -1; side <= 1; side += 2) {
+            double from = side * open * DOOR * 0.94, half = side * DOOR / 2;
+            if (frame) {
+                out.addAll(bar(feet, front, from + side * 0.03, SLIDES, SILL, TubeNet.CABIN - 0.2, 0.05, Tile.DARK));
+                continue;
+            }
+            for (int i = 0; i < 2; i++) {
+                double a = from + i * half, b = a + half;
+                Vec3[] at = {low.around(a, SLIDES), low.around(b, SLIDES), high.around(b, SLIDES), high.around(a, SLIDES)};
+                out.add(new Face(at, at[1].subtract(at[0]).cross(at[3].subtract(at[0])).normalize(), 0, 0, 1, 1));
+            }
+        }
+        return out;
     }
 
     /** A copper ring round a pipe: its outside and its two edges. */

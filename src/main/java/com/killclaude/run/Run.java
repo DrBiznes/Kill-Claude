@@ -945,13 +945,16 @@ public final class Run {
         progress.held.add(wing);
         progress.branches++;
         tell(new RunEvent.WoolTaken(wing, player.getUUID()));
+        // Nobody goes back for an enemy they left in an earlier room: with the wool in hand the way out is open.
+        if (site != hub) site.callOff();
+        else if (site.site.buildings.containsKey(wing)) site.callOff(site.site.buildings.get(wing).inside());
         if (wing.equals(building)) {
             building = null;
             party().forEach(this::tellPlace);
         }
         if (hub.site.buildings.containsKey(wing)) hub.openDoor("gate_" + wing);
         reviveAll();
-        pay(RunEvent.Pay.BRANCH, Economy.pay(Economy.WOOL_PAY, layer()), Component.translatable("killclaude.wool", Wings.get(wing).title()));
+        pay(RunEvent.Pay.BRANCH, Economy.wool(site.site, wing, layer()), Component.translatable("killclaude.wool", Wings.get(wing).title()));
         site.set(site.site.wools.get(wing), Blocks.AIR.defaultBlockState());
         Site.Stand stand = site.site.stands.get(wing);
         if (stand != null) {
@@ -996,6 +999,11 @@ public final class Run {
             site.forgetGround(player, at);
             teleport(player, at, stand.front().getOpposite().toYRot());
         }
+    }
+
+    /** A wool was won and isn't on the monument yet. */
+    public boolean carriesWool() {
+        return !progress.held.isEmpty();
     }
 
     /** What counts is that the party took it, not who carries the item: a lost wool can never end a run. */
@@ -1387,13 +1395,17 @@ public final class Run {
     }
 
     /**
-     * Where this player should go next, for the locator bar (HUD_AND_UI §2a): out of a branch whose wool is taken,
+     * Where this player should go next, for the locator bar (HUD_AND_UI §2a): back to the enemies of a fight they left open, out of a branch whose wool is taken,
      * with a wool to the monument, and otherwise to the bell once enough are placed, the big chest and the branches
      * not done yet. Inside a branch the way on is the branch's own business.
      */
     public List<Locator.Mark> goals(ServerPlayer player) {
         LiveSite site = siteOf(player);
         if (site == null || examStarted || outcome != null) return List.of();
+        List<Vec3> behind = site.leftBehind(player);
+        if (!behind.isEmpty()) {
+            return behind.stream().map(at -> Locator.Mark.goal(Locator.Kind.GUARDIAN, level.dimension(), at, Component.translatable("killclaude.goal.enemy"), 0xFFFFFF)).toList();
+        }
         if (site != hub) {
             if (!progress.isDone(site.site.id)) return List.of();
             Vec3 back = nearestWayBack(site, player);

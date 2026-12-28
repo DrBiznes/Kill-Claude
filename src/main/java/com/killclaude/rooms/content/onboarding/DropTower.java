@@ -4,6 +4,7 @@ import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.Site.SupplyKind;
@@ -71,8 +72,9 @@ final class DropTower {
                 int h = y - f;
                 for (int[] p : new int[][] {{i, -FRAME}, {i, FRAME}, {-FRAME, i}, {FRAME, i}}) {
                     boolean post = Math.floorMod(i, 4) == 2, window = h >= 2 && h <= 4 && !post;
-                    Block block = window ? null : h == 0 ? Blocks.STRIPPED_SPRUCE_WOOD : post ? Blocks.STRIPPED_BIRCH_WOOD : h == 6 ? Blocks.WHITE_CONCRETE : Blocks.BIRCH_PLANKS;
-                    if (block != null) s.set(x + p[0], y, z + p[1], block);
+                    Block block = window ? null : h == 0 ? Blocks.STRIPPED_SPRUCE_WOOD : post ? Blocks.STRIPPED_BIRCH_WOOD : BuildingBlocks.CLAPBOARD_WHITE.get();
+                    boolean band = !post && (h == 1 || h == 5);
+                    if (block != null) s.set(x + p[0], y, z + p[1], band ? BuildingBlocks.TERRACES.along(Math.abs(p[0]) == FRAME ? Direction.Axis.Z : Direction.Axis.X) : block.defaultBlockState());
                     else s.set(x + p[0], y, z + p[1], h == 2 ? Sculpt.slab(Blocks.BIRCH_SLAB, false) : Blocks.WHITE_STAINED_GLASS_PANE.defaultBlockState());
                 }
             }

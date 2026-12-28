@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.cache;
 
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -85,7 +86,7 @@ public final class PumpTanks {
             Direction way = AT[tank];
             for (int out = FRONT; out <= BACK; out++) for (int side = -2; side <= 2; side++) for (int up = 0; up <= HOLDS[tank]; up++) {
                 boolean shell = out == FRONT || Math.abs(side) == 2;
-                BlockState block = up == HOLDS[tank] ? (shell ? Blocks.WAXED_CUT_COPPER.defaultBlockState() : Blocks.AIR.defaultBlockState())
+                BlockState block = up == HOLDS[tank] ? (shell ? BuildingBlocks.PANEL_BRASS.get().defaultBlockState() : Blocks.AIR.defaultBlockState())
                         : !shell ? (up < start()[tank] ? Blocks.WATER : Blocks.AIR).defaultBlockState()
                         // The line runs along the top of the fourth.
                         : tank < 2 && up == WANTED - 1 ? Blocks.ORANGE_STAINED_GLASS.defaultBlockState() : Blocks.GLASS.defaultBlockState();
@@ -104,7 +105,7 @@ public final class PumpTanks {
         // One pipe all the way round over the tanks.
         for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
             double d = Math.hypot(dx, dz);
-            if (d > 11.2 && d <= 12.2) put(s, middle.offset(dx, HOLDS[0] + 2, dz), Blocks.WAXED_COPPER_BLOCK.defaultBlockState());
+            if (d > 11.2 && d <= 12.2) put(s, middle.offset(dx, HOLDS[0] + 2, dz), BuildingBlocks.PANEL_BRASS.get().defaultBlockState());
         }
         site.onSetup.add(live -> live.memory().put("pump_tanks", new PumpTanks(live, middle)));
     }

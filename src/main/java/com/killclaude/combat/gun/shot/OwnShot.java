@@ -87,8 +87,11 @@ public abstract class OwnShot extends Entity {
 
     /** Every enemy on the way. */
     protected final List<LivingEntity> crossed(ServerPlayer owner, Vec3 from, Vec3 to, double wide) {
-        return level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(wide), e -> KitTargeting.isValidTarget(owner, e)
+        List<LivingEntity> met = level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(wide), e -> KitTargeting.isValidTarget(owner, e)
                 && (e.getBoundingBox().inflate(wide).contains(from) || e.getBoundingBox().inflate(wide).clip(from, to).isPresent()));
+        KitTargeting.SpotHit spot = KitTargeting.spotOnTheWay(owner, level(), from, to, wide);
+        if (spot != null && !met.contains(spot.target())) met.add(spot.target());
+        return met;
     }
 
     protected final List<LivingEntity> around(ServerPlayer owner, Vec3 at, double radius) {

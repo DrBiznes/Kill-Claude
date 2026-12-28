@@ -28,8 +28,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Tokens {
     private Tokens() {}
 
-    /** On an enemy: the part of its coins it pays ({@link Economy#share}). Without it, all of them. */
-    public static final String SHARE = "killclaude_token_share";
+    /** On an enemy of a planned fight: its part of the fight's coins ({@link Economy#coins}). */
+    public static final String COINS = "killclaude_coins";
 
     public static int balance(ServerPlayer player) {
         return player.hasData(ItemModule.TOKENS.get()) ? player.getData(ItemModule.TOKENS.get()) : 0;
@@ -67,12 +67,20 @@ public final class Tokens {
         sync(player);
     }
 
-    /** What an enemy is worth. By max HP, so elite versions pay more without a table. */
+    /** What an enemy is worth: what its fight gave it to drop, or next to nothing if nobody planned it. */
     public static int worth(LivingEntity enemy) {
-        int party = enemy.level() instanceof ServerLevel level ? paid(level).size() : 1;
-        double share = enemy.getPersistentData().contains(SHARE) ? enemy.getPersistentData().getDouble(SHARE) : 1;
+        int twice = enemy.getTags().contains(FightRules.DOUBLE) ? 2 : 1;
+        if (enemy.getPersistentData().contains(COINS)) return enemy.getPersistentData().getInt(COINS) * twice;
         Run run = RunManager.current();
-        return Economy.worth(enemy.getMaxHealth() * share, party, run == null ? 1 : run.layer()) * (enemy.getTags().contains(FightRules.DOUBLE) ? 2 : 1);
+        return Economy.pay(Economy.STRAY_PAY, run == null ? 1 : run.layer()) * twice;
+    }
+
+    /** For an enemy that brings a second one the fight didn't plan: that one gets this part of its coins. */
+    public static void share(LivingEntity from, LivingEntity to, double part) {
+        if (!from.getPersistentData().contains(COINS)) return;
+        int all = from.getPersistentData().getInt(COINS), given = (int) (all * part);
+        from.getPersistentData().putInt(COINS, all - given);
+        to.getPersistentData().putInt(COINS, given);
     }
 
     /** Everyone a collected coin pays. */

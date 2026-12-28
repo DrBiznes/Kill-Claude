@@ -664,7 +664,7 @@ A swing pushes the way you look, an explosion away from its middle and a little 
 ### 2.9 Survival layer: hunger, healing, defence (decided 2026-11-16)
 
 **Hunger is fully on in runs.** Vanilla food bar, exhaustion from sprinting and jumping, natural regen
-when fed, starving when empty. Food is a resource you manage, CTM style. Our damage type keeps
+when fed, starving when empty. **You can sprint however hungry you are** (**Decided**, james, 2026-12-28; `HungrySprintMixin`): an empty bar costs you healing, not your legs. Food is a resource you manage, CTM style. Our damage type keeps
 `exhaustion: 0`, so getting hit doesn't drain hunger; moving and fighting do. At 20 HP, vanilla regen
 is vanilla-strength again (half a heart per step). That's a lot stronger relative to max HP than it was
 at 100 HP. Watch it in playtests; if fights get topped up mid-room, slow regen in combat zones, not

@@ -205,13 +205,14 @@ def lined(body, outer, inner_line):
 
 # ---- Blocks that join into one ----------------------------------------------------------------
 
-def joined(name, body, line, light, dark, glows=False, clear=None, rivets=None):
+def joined(name, body, line, light, dark, glows=False, clear=None, rivets=None, faint=None):
     """
     A face with a thin frame that is left out towards neighbours of the same kind. {name}.png is the plain middle,
     {name}_frame.png a sheet of all 16 frames: bit 0 has a neighbour above, 1 right, 2 below, 3 left.
 
     @param clear makes it a window: how solid the middle is, 0 to 255, with a glint across it
     @param rivets the colour of the studs along the frame, for plates of metal
+    @param faint only a thin line for a frame, and how solid that is
     """
     def plain(x, y):
         if clear is not None:
@@ -222,6 +223,8 @@ def joined(name, body, line, light, dark, glows=False, clear=None, rivets=None):
         mask, x, y = px // 16 + py // 16 * 4, px % 16, py % 16
         near = [99 if mask >> i & 1 else d for i, d in enumerate((y, 15 - x, 15 - y, x))]
         first, second = sorted(near)[:2]
+        if faint is not None:
+            return line[:3] + (faint,) if first == 0 else plain(x, y)
         if first == 0:
             # The corner pixel is clipped, like the corners of our UI boxes.
             return shade(line, 0.8 if second == 0 else 1)
@@ -415,6 +418,8 @@ joined("panel_verdigris", *map(rgb, ("4F8478", "243F3A", "6BA294", "3E6C62")), r
 joined("inset_light", *map(rgb, ("F7F8F4", "77756F", "FFFFFF", "E9EBE4")), glows=True)
 
 joined("sea_glass", *map(rgb, ("9FD8DC", "6B4A22", "E3BC63", "A67A34")), clear=38)
+# As sea_glass, for a pane that should not be seen: The Snow Globe, a shop window.
+joined("clear_glass", *map(rgb, ("EEF8FB", "E4F1F6", "FFFFFF", "CFE0E6")), clear=10, faint=70)
 plate("hull_plate", *map(rgb, ("46555E", "5A6B74", "2C373E", "8FA0A6")))
 
 # A row of flowers between two birch rails.

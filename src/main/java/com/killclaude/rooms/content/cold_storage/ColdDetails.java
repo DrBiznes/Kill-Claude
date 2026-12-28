@@ -57,7 +57,7 @@ final class ColdDetails {
         fishing(s, land, -36, 40);
         fishing(s, land, 48, 58);
         fishing(s, land, 72, 4);
-        double[][] walks = {{4, 68, 96, -40, 66, 60}, {0, 62.7, 70, 30, 62, 50}, {-24, 66.7, 100, -80, 66, 70}, {26, 66.7, 100, 90, 68, 66}, {-60, 62.7, 32, -72, 60, 20}, {-92, 66.7, 80, -106, 70, 79}, {-50, 63, -58, -72, 74, -68},
+        double[][] walks = {{4, 68, 96, -40, 66, 60}, {0, 62.7, 70, 30, 62, 50}, {-60, 62.7, 32, -72, 60, 20}, {-92, 66.7, 80, -106, 70, 79}, {-50, 63, -58, -72, 74, -68},
                 {52, 63, -72, 39, 82, -88}, {66, 86, 34, 38, 61, -18}, {52, 63, 12, 92, 72, -14}};
         for (int i = 0; i < walks.length; i++) {
             double[] w = walks[i];
@@ -81,7 +81,7 @@ final class ColdDetails {
         for (int away = 0; away < 10; away++) for (int dx = -away; dx <= away; dx++) for (int dz = -away; dz <= away; dz++) {
             if (Math.max(Math.abs(dx), Math.abs(dz)) != away) continue;
             int y = free(s, land, x + dx, z + dz, r);
-            if (y == Land.NONE || ColdSecrets.near(x + dx, z + dz) || ColdSled.near(x + dx, z + dz) || Curling.near(x + dx, z + dz) || ColdFinds.near(x + dx, z + dz, r + 2)) continue;
+            if (y == Land.NONE || ColdSecrets.near(x + dx, z + dz) || Curling.near(x + dx, z + dz) || ColdFinds.near(x + dx, z + dz, r + 2)) continue;
             s.clear(x + dx - r, y + 1, z + dz - r, x + dx + r, y + 1, z + dz + r);
             return new int[] {x + dx, y, z + dz};
         }

@@ -9,6 +9,7 @@ import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.content.branches.clock.ClockTower;
+import com.killclaude.rooms.content.branches.playhouse.Playhouse;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
@@ -18,6 +19,7 @@ import com.killclaude.rooms.style.Look;
 import com.killclaude.rooms.style.Looks;
 import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,7 +52,8 @@ final class BranchFronts {
         this.s = s;
     }
 
-    static void build(Site site, Sculpt s, String tower) {
+    /** @param buildings what stands on the tower's spot and on the house's */
+    static void build(Site site, Sculpt s, List<String> buildings) {
         Look before = s.look;
         float depth = s.depth;
         s.depth = 0;
@@ -59,9 +62,10 @@ final class BranchFronts {
         fronts.playground();
         fronts.warehouse();
         fronts.observatory();
-        if (tower.equals(ClockTower.ID)) fronts.clockTower();
+        if (buildings.contains(ClockTower.ID)) fronts.clockTower();
         else fronts.fairground();
-        fronts.greenhouse();
+        if (buildings.contains(Playhouse.ID)) fronts.playhouse();
+        else fronts.greenhouse();
         new ShedFront(fronts, site, s).build();
         for (String id : SITES) fronts.lawn(Terraces.plot(id));
         s.look = before;
@@ -830,6 +834,12 @@ final class BranchFronts {
     // ---- The Greenhouse ------------------------------------------------------------------------------
 
     /** The dome is the branch. In front of its stairs: a pergola in flower, a potting shed, and a watering can. */
+    /** The other building for this spot. */
+    private void playhouse() {
+        Playhouse.build(site, s);
+        notice(40, Terraces.LAWN + 1, 74, Direction.WEST, Playhouse.ID);
+    }
+
     private void greenhouse() {
         int x = 86, z = 68, floor = Terraces.LAWN, f = floor + 1;
         Greenhouse.build(site, s, x, z, floor);
@@ -892,6 +902,7 @@ final class BranchFronts {
         s.fill(Sdf.sphere(cx - 8.4, f + 8, cz, 1.7), Mix.of(Blocks.WAXED_CUT_COPPER));
         s.fill(Sdf.of(new double[] {cx - 5, f + 3, cz - 1, cx + 7, f + 12, cz + 1}, (px, y, pz) -> Math.max(Math.abs(Math.hypot(px - cx - 2.4, y - f - 6) - 3.6) - 0.5, Math.max(Math.abs(pz - cz) - 0.6, f + 3.5 - y))), Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD));
         for (int dz : new int[] {-1, 1}) s.set(x - 4 + 1, f + 3, z + dz * 2, s.look.light);
-        Props.flowerBed(s, x - 12, f, z - 3, x - 6, z + 3, Blocks.PINK_TULIP, Blocks.WHITE_TULIP);
+        // The road goes by under the spout.
+        Props.flowerBed(s, x - 12, f, z - 3, x - 8, z + 3, Blocks.PINK_TULIP, Blocks.WHITE_TULIP);
     }
 }

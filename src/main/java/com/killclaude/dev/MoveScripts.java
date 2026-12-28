@@ -97,7 +97,7 @@ final class MoveScripts {
 
     static void setUp(ServerPlayer player, String[] how) {
         player.setGameMode(GameType.ADVENTURE);
-        player.getFoodData().setFoodLevel(20); // a hungry robot cannot sprint
+        player.getFoodData().setFoodLevel(2); // a hungry robot sprints all the same
         PlaygroundCommands.carry(player, Passive.TAIL_CALL, Integer.parseInt(how[1]));
         // "leap" is one copy of what gives it, "leap*64" a stack.
         String[] move = how[2].split("\\*");

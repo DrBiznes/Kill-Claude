@@ -237,6 +237,21 @@ public final class LiveSite {
         fights.callOff();
     }
 
+    /** The same for what is in these boxes only. Level coordinates. */
+    public void callOff(List<AABB> boxes) {
+        fights.callOff(boxes);
+    }
+
+    /** Somebody stands at a way out that a fight keeps shut: tells them why, and marks who is left. Call it every tick they stand there. */
+    public void tellShut(ServerPlayer player) {
+        fights.tellShut(player);
+    }
+
+    /** The enemies left in a fight this player walked away from and that keeps them in this branch. */
+    public List<Vec3> leftBehind(ServerPlayer player) {
+        return fights.leftBehind(player);
+    }
+
     /** The fights someone at this spot is part of: the ones whose bar they see. */
     public Set<String> fightsAround(Vec3 at) {
         return fights.around(at);

@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.sandbox;
 
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.style.Look;
 import com.killclaude.rooms.style.Onb;
@@ -18,7 +19,9 @@ final class ToyLooks {
             slab = slabs;
             light = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
             stand = Blocks.CHISELED_SANDSTONE.defaultBlockState();
+            trim = BuildingBlocks.SANDBOX;
             deck = Onb.DECK;
+            deckRim = Mix.of(BuildingBlocks.HAZARD_STRIPE.get());
             glass = Blocks.GLASS.defaultBlockState();
         }
     }
@@ -29,9 +32,9 @@ final class ToyLooks {
             body = Mix.of(Blocks.SMOOTH_SANDSTONE);
             base = under = pier = Mix.of(Blocks.DARK_OAK_PLANKS);
             course = frieze = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
-            floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 5) == 0 || Math.floorMod(z, 5) == 0 ? Blocks.CUT_SANDSTONE : Blocks.SMOOTH_SANDSTONE).defaultBlockState();
+            floor = (x, y, z, seed, depth) -> (Math.floorMod(x, 5) == 0 || Math.floorMod(z, 5) == 0 ? Blocks.CUT_SANDSTONE : BuildingBlocks.PANEL_SAND.get()).defaultBlockState();
             border = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
-            rim = Mix.of(Blocks.GOLD_BLOCK);
+            rim = Mix.of(BuildingBlocks.PANEL_BRASS.get());
             fill = ceiling = roof = dark = Mix.of(Blocks.DARK_OAK_PLANKS);
         }
     };
@@ -39,7 +42,7 @@ final class ToyLooks {
     /** The Toy Boat: painted white boards, birch trim, brass, and spruce below deck. Its red stays on the outside of the hull. */
     static final Look BOAT = new Toy(Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_WOOD, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB) {
         {
-            body = Mix.of(Blocks.BIRCH_PLANKS);
+            body = Mix.of(BuildingBlocks.CLAPBOARD_WHITE.get());
             base = under = pier = Mix.of(Blocks.STRIPPED_SPRUCE_WOOD);
             course = frieze = Mix.of(Blocks.WHITE_CONCRETE);
             floor = (x, y, z, seed, depth) -> (Math.floorMod(z, 3) == 0 ? Blocks.STRIPPED_BIRCH_WOOD : Blocks.BIRCH_PLANKS).defaultBlockState();

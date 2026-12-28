@@ -178,6 +178,8 @@ Done 2026-12-27, in `rooms/content/onboarding/Details.java` unless named otherwi
 | Timber on the inside walls of the Host Tower | `HostTower.timber` |
 | Hedge and barrels at the shop, straw dummies at the practice ring, a path round the play castle, a smile on the potting shed, sleepers where the track ends | |
 
+The level check walks every road from end to end on its own paving (`Site.roads`): a hedge, a tree or a bed across one fails it (james, 2026-12-28, on the way to The Firework
+Shed). Moving a road is a line in `Terraces.shape`.
 Cameras `walk_1` to `walk_23` stand at eye height on the roads. Judge the map from those.
 
 **Left over:**

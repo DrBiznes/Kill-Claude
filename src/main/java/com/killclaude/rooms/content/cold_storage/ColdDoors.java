@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 final class ColdDoors {
     private ColdDoors() {}
 
-    static final List<String> ALL_DOORS = List.of("door_west", "door_east", "door_north", "door_high");
+    static final List<String> ALL_DOORS = List.of("door_west", "door_east");
 
     private static final BlockState HANGING_LANTERN =
             Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);

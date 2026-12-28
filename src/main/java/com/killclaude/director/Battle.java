@@ -34,6 +34,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -52,9 +53,16 @@ public final class Battle implements Encounter {
 
     private static final int MOST_PER_WAVE = 14;
 
-    private record Order(Enemy<?> enemy, boolean elite, @Nullable Modifier modifier, @Nullable Component name) {
+    /** @param coins what it drops, once the whole fight is bought */
+    private record Order(Enemy<?> enemy, boolean elite, @Nullable Modifier modifier, @Nullable Component name, int coins) {
         Order(Enemy<?> enemy, boolean elite, @Nullable Modifier modifier) {
-            this(enemy, elite, modifier, null);
+            this(enemy, elite, modifier, null, 0);
+        }
+
+        /** Its part of the coins goes by this, so that whoever takes longer pays more. */
+        double health() {
+            double health = DefaultAttributes.getSupplier(enemy.get()).getBaseValue(Attributes.MAX_HEALTH);
+            return elite || modifier != null ? Math.max(Modifiers.LEAST_HEALTH, health * Modifiers.HEALTH) : health;
         }
     }
 
@@ -128,7 +136,30 @@ public final class Battle implements Encounter {
             if (i == fight.waves() && rules.rival() != null) orders.add(battle.rival(rules.rival()));
             battle.waves.add(orders);
         }
+        // More enemies on a payday are more coins. All others, however many come, share what the fight pays.
+        battle.share(Economy.coins(site, fight, cast.home().layer()) * (rules.payday() ? rules.budget() : 1));
         return battle;
+    }
+
+    /** Deals the fight's coins out by health, at least one each. A rival comes on top, at the same rate. */
+    private void share(double coins) {
+        double all = waves.stream().flatMap(List::stream).filter(o -> o.name() == null).mapToDouble(Order::health).sum();
+        double[] sofar = {0};
+        for (List<Order> wave : waves) {
+            wave.replaceAll(o -> {
+                double part = coins * o.health() / Math.max(1, all);
+                // Rounded along the way and not one by one, so that the sum is right.
+                double before = sofar[0];
+                if (o.name() == null) sofar[0] += part;
+                int own = (int) (o.name() == null ? Math.round(sofar[0]) - Math.round(before) : Math.round(part));
+                return new Order(o.enemy(), o.elite(), o.modifier(), o.name(), Math.max(1, own));
+            });
+        }
+    }
+
+    /** What all of its enemies drop together, for each player: for tests. */
+    public int coins() {
+        return waves.stream().flatMap(List::stream).mapToInt(o -> o.coins() * (rules.payday() || o.name() != null ? 2 : 1)).sum();
     }
 
     /** On layer 1, with everyone it has. */
@@ -215,7 +246,7 @@ public final class Battle implements Encounter {
 
     private Order rival(FightRules.Rival rival) {
         Enemy<?> kind = allowed.stream().filter(e -> e.id().getPath().equals(rival.enemy()) && !e.has(Tag.NO_MODIFIER)).findFirst().orElseGet(() -> elite().enemy());
-        return new Order(kind, true, null, rival.name());
+        return new Order(kind, true, null, rival.name(), 0);
     }
 
     /** One wave: what the fight asks for, or a mix. */
@@ -461,7 +492,7 @@ public final class Battle implements Encounter {
         if (scale != null && rules.size() != 1) scale.setBaseValue(scale.getBaseValue() * rules.size());
         if (p.order().name() != null) entity.setCustomName(p.order().name());
         if (rules.payday() || p.order().name() != null) entity.addTag(FightRules.DOUBLE);
-        entity.getPersistentData().putDouble(Tokens.SHARE, Economy.share(site));
+        entity.getPersistentData().putInt(Tokens.COINS, p.order().coins());
         if (!level.addFreshEntity(entity)) return;
         alive.add(entity.getUUID());
         lastSeen.put(entity.getUUID(), entity.blockPosition());

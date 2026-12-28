@@ -32,7 +32,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -53,6 +55,7 @@ public final class PhysicsGameTests {
     private static final BlockPos SABLE_MASS = new BlockPos(8, 100, 8);
     private static final BlockPos SABLE_PLATFORM = new BlockPos(8, 100, 72);
     private static final BlockPos SABLE_TURNTABLE = new BlockPos(8, 100, 136);
+    private static final BlockPos SABLE_FORGETS = new BlockPos(72, 100, 72);
     private static final BlockPos SABLE_TANK = new BlockPos(72, 100, 8);
     /** In the arena dimension (a combat zone), inside the arena's bounds so the player is not sent back to its spawn. */
     private static final BlockPos SABLE_WALKWAY = new BlockPos(-6, 90, -1);
@@ -91,6 +94,61 @@ public final class PhysicsGameTests {
     public static void clearOldBodies(ServerLevel level) {
         int removed = SableBridge.removeAll(level);
         if (removed > 0) KillClaude.LOGGER.info("[smoke] removed {} bodies left by an earlier run", removed);
+    }
+
+    /**
+     * Sable gives the place of a removed body to the next one. A crate dropped on the next one must neither
+     * land on what stood on the old one, nor fall through.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = SABLE, timeoutTicks = 200)
+    public static void sableForgetsRemovedBodies(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        String owner = "test/forgets";
+        PhysicsRegistry.remove(level, owner);
+        BlockPos at = SABLE_FORGETS;
+        keepLoaded(level, at, true);
+        UUID[] crate = new UUID[1], platform = new UUID[1];
+        Vec3[] floor = new Vec3[1];
+        plate(helper, at, owner);
+        helper.runAtTickTime(5, () -> post(level, owner, at));
+        helper.runAtTickTime(40, () -> {
+            PhysicsRegistry.remove(level, owner);
+            platform[0] = plate(helper, at, owner);
+            floor[0] = SableBridge.toBody(level, platform[0], at.getCenter());
+        });
+        // Something high in the corner, because Sable looks no further than a body's own box.
+        helper.runAtTickTime(45, () -> post(level, owner, at.offset(-2, 0, -2)));
+        helper.runAtTickTime(50, () -> crate[0] = block(level, at.above(24), Blocks.OAK_PLANKS, owner));
+        helper.runAtTickTime(140, () -> {
+            // Measured on the platform, which sinks a little under a post in its corner.
+            Vec3 lies = SableBridge.toBody(level, platform[0], SableBridge.position(level, crate[0])).subtract(floor[0]);
+            PhysicsRegistry.remove(level, owner);
+            int items = level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(30)).size();
+            keepLoaded(level, at, false);
+            check(helper, items == 0, items + " items lie about");
+            check(helper, Math.abs(lies.y - 1) < 0.3, "the crate lies at " + lies + " on the platform");
+            helper.succeed();
+        });
+    }
+
+    /** Twenty blocks up from here on the platform. */
+    private static void post(ServerLevel level, String owner, BlockPos at) {
+        BlockPos on = BlockPos.containing(SableBridge.toBody(level, PhysicsRegistry.bodies(level, owner).iterator().next(), at.getCenter()));
+        for (int up = 1; up <= 20; up++) level.setBlock(on.above(up), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+    }
+
+    /** A platform five wide, held in the air. */
+    private static UUID plate(GameTestHelper helper, BlockPos at, String owner) {
+        ServerLevel level = helper.getLevel();
+        BlockPos low = at.offset(-2, 0, -2), high = at.offset(2, 0, 2);
+        for (BlockPos pos : BlockPos.betweenClosed(low, high)) level.setBlock(pos, Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        UUID plate = PhysicsRegistry.track(level, owner, SableBridge.assemble(level, low, high, at, null));
+        check(helper, plate != null, "Sable assembled nothing");
+        // Lighter than its blocks, like most platforms.
+        SableBridge.setMass(level, plate, 5);
+        KinematicMover.start(level, plate, KinematicMover.hold());
+        return plate;
     }
 
     /**

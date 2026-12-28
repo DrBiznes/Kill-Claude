@@ -210,7 +210,7 @@ public final class ItemGameTests {
         s.player.getCooldowns().addCooldown(SpellModule.ECHO_WAND.get(), 30);
         LivingEntity cursor = s.enemy(KcIds.CURSOR, new Vec3(0, 1, 3));
         int worth = Tokens.worth(cursor);
-        s.check(worth == 10, "a Cursor is worth " + worth);
+        s.check(worth == 1, "a Cursor is worth " + worth);
         s.check(s.hit(cursor, 500).killed(), "the Cursor survived");
         // 30 - 10 = 20 left: over in 21 ticks, still running in 15.
         helper.onEachTick(s::tick);

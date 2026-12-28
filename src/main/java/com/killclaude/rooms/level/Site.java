@@ -328,6 +328,8 @@ public final class Site {
     public final Sculpt sculpt;
 
     public final List<Fight> fights = new ArrayList<>();
+    /** What has to be true before a fight that somebody walks into begins, by its id. One that isn't in here always may. */
+    public final Map<String, java.util.function.Predicate<LiveSite>> fightWhen = new HashMap<>();
     /** By fight id. */
     public final Map<String, Boss> bosses = new LinkedHashMap<>();
     public final Map<String, Door> doors = new LinkedHashMap<>();
@@ -359,6 +361,8 @@ public final class Site {
     public final List<Zip> zips = new ArrayList<>();
     public final List<Lift> lifts = new ArrayList<>();
     public final List<Camera> cameras = new ArrayList<>();
+    /** Roads that have to stay clear for their whole length ({@link LevelChecks}). */
+    public final List<com.killclaude.rooms.sculpt.Land.Road> roads = new ArrayList<>();
     public final List<Route> routes = new ArrayList<>();
     public final List<Hook> hooks = new ArrayList<>();
     public final List<Weight> weights = new ArrayList<>();

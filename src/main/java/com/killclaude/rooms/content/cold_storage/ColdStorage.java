@@ -41,26 +41,24 @@ public final class ColdStorage {
 
     /** Every reserved place on the map (docs/layers/cold_storage/README.md §2). */
     public static final List<Plot> PLOTS = List.of(
-            plot("entry", Kind.ENTRY, 0, 66, 130, 9, Direction.NORTH, 0, 67, 120),
-            plot("combat_shrine", Kind.SHRINE, 40, SHORE, 112, 11, Direction.WEST, 28, SHORE + 1, 112),
-            plot("cocoa_hut", Kind.SHOP, -32, SHORE, 108, 5, Direction.EAST, -26, SHORE + 1, 108),
+            plot("entry", Kind.ENTRY, 0, 76, 130, 9, Direction.NORTH, 0, 77, 121),
+            plot("combat_shrine", Kind.SHRINE, 40, 71, 112, 11, Direction.WEST, 28, 72, 112),
+            plot("cocoa_hut", Kind.SHOP, -32, 69, 108, 5, Direction.EAST, -27, 70, 108),
             plot("shop", Kind.SHOP, -56, LAKE, 40, 8, Direction.EAST, -47, LAKE + 1, 40),
-            plot("lost_and_warm", Kind.SHOP, -19, 63, 94, 6, Direction.SOUTH, -19, 64, 101),
-            plot("wide_spot", Kind.BRANCH, 92, 62, -14, 30, Direction.WEST, 61, 63, -14),
+            plot("lost_and_warm", Kind.SHOP, -19, 64, 94, 6, Direction.SOUTH, -19, 65, 101),
+            plot("wide_spot", Kind.BRANCH, 74, 62, -14, 8, Direction.WEST, 64, 63, -14),
             plot("tall_spot", Kind.BRANCH, -100, 66, -34, 24, Direction.EAST, -75, 67, -34),
-            plot("door_west", Kind.BRANCH, -104, SHORE, 56, 10, Direction.EAST, -93, SHORE + 1, 56),
-            plot("door_east", Kind.BRANCH, 104, SHORE, 66, 10, Direction.WEST, 93, SHORE + 1, 66),
-            plot("door_north", Kind.BRANCH, 12, STEP1, -126, 10, Direction.SOUTH, 12, STEP1 + 1, -115),
-            plot("door_high", Kind.BRANCH, 98, STEP2, -90, 10, Direction.SOUTH, 98, STEP2 + 1, -79),
+            plot("door_west", Kind.BRANCH, -104, 66, 56, 10, Direction.EAST, -93, 67, 56),
+            plot("door_east", Kind.BRANCH, 104, 66, 66, 10, Direction.WEST, 94, 67, 66),
             plot("mountain_shrine", Kind.SHRINE, 42, LAKE, 38, 5, Direction.WEST, 36, LAKE + 1, 38),
             plot("reroll_shrine", Kind.SHRINE, -26, LAKE, 60, 4, Direction.EAST, -21, LAKE + 1, 60));
 
-    /** Where a playground walk can start: at the entry, on the lake, by the ship, on the high glacier step. */
+    /** Where a playground walk can start: at the entry, on the lake, by the ship, on the mountain. */
     public static final Map<String, Site.Arrival> VISITS = Map.of(
-            "in", new Site.Arrival("in", new Vec3(0.5, 67, 130.5), 180),
+            "in", new Site.Arrival("in", new Vec3(0.5, 77, 130.5), 180),
             "lake", new Site.Arrival("lake", new Vec3(0.5, LAKE + 1, 24.5), 180),
             "ship", new Site.Arrival("ship", new Vec3(0.5, LAKE + 1, -34.5), 180),
-            "glacier", new Site.Arrival("glacier", new Vec3(98.5, STEP2 + 1, -79.5), 35));
+            "peak", new Site.Arrival("peak", new Vec3(107.5, HarborLand.HEAD_TOP + 1, -46.5), 90));
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst()
@@ -76,24 +74,26 @@ public final class ColdStorage {
         Site site = new Site("cold_storage", ORIGIN, 0xC01D570L);
         site.biome = Biomes.ICE_SPIKES;
         Sculpt s = site.sculpt;
-        Land land = ColdLand.shape();
-        land.build(s, Frost.SKIN);
-        ColdLand.surface(s, land);
-        ColdDetails.drifts(s, land);
+        Land land = HarborLand.shape();
+        land.build(s, Frost.HARBOR);
         if (bare) site.plots.addAll(PLOTS);
         else {
-            ColdMassing.build(site, s, land);
-            SnowGlobe.build(site, s);
+            HotelShell.build(s);
             IceHotel.build(site, s);
+            HotelShell.clad(s);
             ColdPlaces.build(site, s);
             ColdDoors.build(site, s, List.of("door_west", "door_east"));
+            HarborTown.build(s, land);
+            Slide.build(site, s, land);
+            Lighthouse.build(site, s);
+            ColdDetails.build(site, s, land);
+            ColdMassing.claudeSnowman(site, s, land);
+            ColdMassing.grokSnowmen(site, s, land);
             ColdArena.build(site, s);
+            ColdSecrets.build(site);
             ColdFinds.build(site, land);
             Flurries.build(site, s);
-            ColdSecrets.build(site);
             Curling.build(site, s);
-            ColdSled.build(site, s, land);
-            ColdDetails.build(site, s, land);
         }
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
@@ -106,15 +106,33 @@ public final class ColdStorage {
     private static void cameras(Site site) {
         site.camera("map_above", 0, 290, 115, 0, 60, 0);
         site.camera("map_corner", -215, 220, 230, 0, 60, 0);
-        site.camera("arrive", 0.5, 69.5, 126.5, 0, 74, -40);
+        site.camera("arrive", 0.5, 79.5, 128.5, 0, 72, 0);
+        site.camera("town", 34, 92, 30, -14, 66, 104);
+        site.camera("harbor", -66, 84, 58, 40, 70, -40);
+        site.camera("street", 2, 66, 78, -3, 72, 120);
+        site.camera("head", 20, 104, 40, 96, 112, -60);
+        site.camera("slide_top", 118, 172, -57, 60, 142, -64);
+        site.camera("slide_jump", 62, 168, -20, 48, 138, -64);
+        site.camera("slide_harbor", 40, 66, 30, -10, 118, -90);
+        site.camera("slide_sea", -96, 142, -170, 10, 104, -110);
+        site.camera("slide_north", 60, 128, -176, 104, 94, -96);
+        site.camera("slide_east", 157, 140, 40, 128, 78, -46);
+        site.camera("slide_gully", 152, 100, -56, 134, 76, -28);
+        site.camera("slide_above", 60, 330, -60, 58, 60, -76);
+        site.camera("slide_mouth", 40, 70, -10, 70, 62, -34);
+        site.camera("warehouse", 44, 68, 22, 66, 68, 31);
+        site.camera("warehouses", -40, 66, 32, -66, 67, 20);
+        site.camera("houses", -8, 72, 100, 14, 70, 112);
+        site.camera("igloo", -46, 70, -62, -61, 63, -75);
+        site.camera("steeple", -10, 74, 84, -56, 84, 100);
+        site.camera("whaler", -30, 70, -22, 6, 82, -60);
         site.camera("hero", -28, 86, 118, 0, 72, -20);
         site.camera("ship", 14, 78, -14, 0, 76, -60);
         site.camera("globe", 44, 82, 26, 92, 82, -14);
         site.camera("hotel", -44, 88, 12, -100, 88, -34);
         site.camera("arena", 24, 92, 46, 0, 62, -6);
         site.camera("glacier", 56, 108, -28, 98, 92, -90);
-        site.camera("door_north", -10, 88, -94, 12, 78, -126);
         site.camera("snowmen", -14, 76, 10, -42, 70, -22);
-        site.camera("grok", 36, 76, 94, 58, 66, 68);
+        site.camera("grok", 14, 70, 66, 24, 65, 47);
     }
 }
