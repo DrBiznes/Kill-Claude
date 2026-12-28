@@ -153,8 +153,10 @@ public final class PhysicsGameTests {
         SableBridge.removeAll(level);
         Site site = Levels.get("moving_parts").join();
         for (BlockPos p : BlockPos.betweenClosed(-16, -3, 128, 16, 30, 160)) level.setBlock(hall.offset(p), site.volume.at(p.getX(), p.getY(), p.getZ()), 2);
+        // Only here: every finished test has a humming beacon.
+        AABB near = new AABB(-16, 80, 0, 17, 125, 33);
         int[] sounds = {0};
-        Consumer<PlayLevelSoundEvent.AtPosition> count = event -> { if (event.getLevel() == level) sounds[0]++; };
+        Consumer<PlayLevelSoundEvent.AtPosition> count = event -> { if (event.getLevel() == level && near.contains(event.getPosition())) sounds[0]++; };
         helper.runAtTickTime(5, () -> {
             for (int i = 0; i < 3; i++) {
                 BlockPos from = SABLE_MASS.offset(i * 10, 40, 0), to = from.offset(6, 1, 6);
@@ -177,7 +179,7 @@ public final class PhysicsGameTests {
             KillClaude.LOGGER.info("[smoke] three lifts in their holes: {} sounds", sounds[0]);
             PhysicsRegistry.remove(level, owner);
             keepLoaded(level, SABLE_MASS, false);
-            check(helper, sounds[0] < 60, "the lifts of Moving Parts knock against the level: " + sounds[0] + " sounds");
+            check(helper, sounds[0] < 20, "the lifts of Moving Parts knock against the level: " + sounds[0] + " sounds");
             helper.succeed();
         });
     }
