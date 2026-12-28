@@ -185,6 +185,7 @@ final class LiveFights {
             if (!gathers(fight) && live.ticks() % 5 != 0) continue;
             if (live.isCleared(fight.id()) || battles.containsKey(fight.id())) continue;
             if (fight.poi() != null && !run.livePoi(fight.poi())) continue;
+            if (site.fightWhen.containsKey(fight.id()) && !site.fightWhen.get(fight.id()).test(live)) continue;
             AABB trigger = site.world(fight.trigger());
             Predicate<ServerPlayer> inside = p -> run.siteOf(p) == live && trigger.contains(p.position().add(0, 0.1, 0));
             if (gathers(fight)) {

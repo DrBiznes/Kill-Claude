@@ -150,7 +150,7 @@ public final class Terraces {
         Details.cliffs(s, land);
         Grounds.build(site, s);
         finds(site, s);
-        BranchFronts.build(site, s, buildings.getFirst());
+        BranchFronts.build(site, s, buildings);
         Details.build(site, s, land);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id()) && !BranchFronts.SITES.contains(p.id())).forEach(site.plots::add);
         Cottagers.build(site, s);

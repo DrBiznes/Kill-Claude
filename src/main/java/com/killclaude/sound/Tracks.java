@@ -124,6 +124,7 @@ public final class Tracks {
                     Moment.boss("line_of_sight", "Stargazer", OTHERSIDE, FAR, RELIC),
                     Moment.boss("drop_tower", "High Striker", MALL, CAT, PIGSTEP),
                     Moment.boss("clock_tower", "Grandfather", MELLOHI, STAL),
+                    Moment.boss("playhouse", "Prompter", RELIC, FAR),
                     Moment.boss("greenhouse", "Gardener", CAT, MELLOHI, FAR),
                     Moment.boss("firework_shed", "Firework bosses", STRAD, PIGSTEP, MALL)),
             Moment.boss("tutorial", "The Tutorial", CREATOR, PRECIPICE, PIGSTEP), true),

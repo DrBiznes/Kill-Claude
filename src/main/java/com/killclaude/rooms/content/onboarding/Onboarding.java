@@ -7,6 +7,7 @@ import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layer.Spot;
 import com.killclaude.layout.Wings.Wing;
 import com.killclaude.rooms.content.branches.clock.ClockTower;
+import com.killclaude.rooms.content.branches.playhouse.Playhouse;
 import com.killclaude.rooms.content.sets.firework.FireworkShed;
 import com.killclaude.rooms.level.Levels;
 import java.util.List;
@@ -17,7 +18,7 @@ public final class Onboarding {
     private Onboarding() {}
 
     public static final Layer LAYER = new Layer("terraces",
-            List.of(new Spot("tower", List.of("drop_tower", ClockTower.ID)), new Spot("house", List.of("greenhouse"))),
+            List.of(new Spot("tower", List.of("drop_tower", ClockTower.ID)), new Spot("house", List.of("greenhouse", Playhouse.ID))),
             Terraces::build,
             List.of(
                     new Wing("moving_parts", MovingParts::build, KcIds.STATIONMASTER, Blocks.LIGHT_BLUE_WOOL, 0x7FC8F0,
@@ -33,6 +34,7 @@ public final class Onboarding {
                     ClockTower.WING,
                     new Wing("greenhouse", null, KcIds.GARDENER, Blocks.LIME_WOOL, 0x86D43A,
                             "A dome with a round garden in a pond. Valves flood it, and you swim up to thirsty flowers. Boss: the Gardener, hit while it drinks."),
+                    Playhouse.WING,
                     // Made from a set's rooms, anew for every run (Layouts).
                     new Wing(FireworkShed.SET.id(), () -> Levels.get(FireworkShed.SET.id()).join(), KcIds.id("party_popper"), Blocks.ORANGE_WOOL, 0xF2913D, FireworkShed.SET.says())),
             List.of(new FinalBoss(KcIds.TUTORIAL, true, (boss, floor, branches) -> TutorialArena.enter((TutorialEntity) boss, floor, branches))));
