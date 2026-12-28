@@ -1256,7 +1256,7 @@ public final class Run {
             for (int i = 0; i <= progress.mountains; i++) loot.addAll(LootRolls.roll(p, LootRolls.Source.EXAM, 1, seed ^ p.getUUID().getLeastSignificantBits() ^ i * 0x5EEDL));
             finds(loot);
             tellGot(p, RunEvent.Source.FINALE, "", 0, loot);
-            loot.forEach(stack -> p.getInventory().placeItemBackInInventory(stack));
+            loot.forEach(stack -> com.killclaude.items.PackRules.give(p, stack));
         }
         finish(choices.last() ? Outcome.WON : Outcome.NEXT);
         if (homeNext()) hub.play(new PortalHome(hub));

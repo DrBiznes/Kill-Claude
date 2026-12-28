@@ -568,6 +568,13 @@ public final class StatsRecorder {
         if (Supplies.kind(stack) == null) now.at(player).add(Measure.DROPPED, RunEvent.Thing.of(stack).id(), stack.getCount());
     }
 
+    /** An item they destroyed to make room. Counted with what was thrown away. */
+    public static void destroyed(ServerPlayer player, ItemStack stack) {
+        safely(() -> {
+            if (on(player)) now.at(player).add(Measure.DROPPED, RunEvent.Thing.of(stack).id(), stack.getCount());
+        });
+    }
+
     private static void usedUp(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !on(player)) return;
         String kind = Supplies.kind(event.getItem());

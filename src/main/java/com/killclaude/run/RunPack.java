@@ -3,6 +3,7 @@ package com.killclaude.run;
 import com.killclaude.combat.Move;
 import com.killclaude.combat.weapon.MoveServer;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.PackRules;
 import com.killclaude.items.Passive;
 import com.killclaude.items.RunItems;
 import java.util.Set;
@@ -43,7 +44,7 @@ public record RunPack(ListTag inventory, int selected, RunItems.Kept items, Set<
         player.getInventory().selected = selected;
         player.connection.send(new ClientboundSetCarriedItemPacket(selected));
         RunItems.giveBack(player, items);
-        oldMoves.forEach(move -> player.getInventory().placeItemBackInInventory(new ItemStack(ItemModule.item(Passive.of(move)))));
+        oldMoves.forEach(move -> PackRules.give(player, new ItemStack(ItemModule.item(Passive.of(move)))));
         player.setHealth(Math.clamp(health, 1, player.getMaxHealth()));
         player.inventoryMenu.broadcastChanges();
     }
