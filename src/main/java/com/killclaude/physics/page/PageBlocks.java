@@ -19,7 +19,7 @@ public final class PageBlocks {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(KillClaude.MODID);
 
     /** Red card. Whatever is red turns the page, from either side. Only with the use button, or a stray swing would turn it in a fight. */
-    public static final DeferredBlock<Clicked> EDGE = block("page_edge", MapColor.COLOR_RED, false, (player, pos) -> Page.pull(player.serverLevel(), pos));
+    public static final DeferredBlock<Clicked> EDGE = block("page_edge", MapColor.COLOR_RED, false, (player, pos) -> Page.pull(player, pos));
     /** A parcel two blocks each way, eight of these. A click or a hit shoves it one cell away from you. */
     public static final DeferredBlock<Clicked> PARCEL = block("page_parcel", MapColor.COLOR_BROWN, true, (player, pos) -> PageRoom.shove(player, pos));
     /** Puts a page room back to how it was found. */

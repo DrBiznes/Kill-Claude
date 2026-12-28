@@ -1,0 +1,17 @@
+{
+  "killclaude.wing.page_turner": "The Page Turner",
+  "killclaude.wing.page_turner.sub": "Mind the fold",
+  "killclaude.page_turner.settling": "The page is still settling",
+  "entity.killclaude.stapler": "The Stapler",
+  "killclaude.boss.stapler.sub": "Safety cover fitted",
+  "killclaude.boss.stapler.enter": "The Stapler. It used to hold books together. It is still trying, look at it go.",
+  "killclaude.boss.stapler.hint1": "It bites so hard it can't get its teeth out again. Not at once.",
+  "killclaude.boss.stapler.hint1.plain": "Let it bite the thick leaf. While it is stuck there, click something red to turn the page.",
+  "killclaude.boss.stapler.hint2": "The staples stay in the paper now. They come along when it turns.",
+  "killclaude.boss.stapler.hint2.plain": "Same as before: get it to bite the leaf, then turn the page while it is stuck.",
+  "killclaude.boss.stapler.hint3": "It has found out about the red bits. Stand on the rim if you'd rather stay.",
+  "killclaude.boss.stapler.hint3.plain": "It turns the page itself now. After that it bites again: turn the page while it is stuck in the leaf.",
+  "killclaude.boss.stapler.round1": "One piece of that cover is off! It's leaving the staples in now. That's a choice.",
+  "killclaude.boss.stapler.round2": "Oh, it has worked out how pages turn. That took me ages.",
+  "killclaude.boss.stapler.free": "It puts a loose page back in. It checks it twice. Good stapler."
+}

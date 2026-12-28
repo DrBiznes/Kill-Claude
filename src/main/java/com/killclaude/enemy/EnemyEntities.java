@@ -335,6 +335,9 @@ public final class EnemyEntities {
     public static final Enemy<com.killclaude.enemy.boss.TallTaleEntity> TALL_TALE = Enemy.boss("tall_tale",
             com.killclaude.enemy.boss.TallTaleEntity::new, com.killclaude.enemy.boss.TallTaleEntity.HP_PER_ROUND)
             .size(1.3f, 1.8f, 1.4f).shadow(0.6f).standIn("sphinx").add();
+    public static final Enemy<com.killclaude.enemy.boss.StaplerEntity> STAPLER = Enemy.boss("stapler",
+            com.killclaude.enemy.boss.StaplerEntity::new, com.killclaude.enemy.boss.StaplerEntity.HP_PER_ROUND)
+            .size(2.6f, 2.2f, 1.4f).shadow(1.3f).add();
 
     /** The Fine Print's final boss, on the Thermostat's model until it has its own. */
     public static final Enemy<com.killclaude.enemy.boss.GhostwriterEntity> GHOSTWRITER = Enemy.boss("ghostwriter",
