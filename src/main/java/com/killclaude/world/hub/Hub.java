@@ -12,6 +12,7 @@ import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
+import com.killclaude.watch.Watchers;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.study.Study;
@@ -475,7 +476,9 @@ public final class Hub {
 
     /** Everybody in the hub goes together, once everybody stands in the gate. */
     private static void depart(MinecraftServer server) {
-        List<ServerPlayer> all = guests(server), in = all.stream().filter(p -> inGate(p)).toList();
+        // Nobody waits for those who only watch, and they come along by themselves.
+        guests(server).stream().filter(p -> Watchers.chose(p.getUUID()) && inGate(p)).forEach(p -> p.displayClientMessage(Component.translatable("killclaude.watch.gate"), true));
+        List<ServerPlayer> all = Watchers.playing(guests(server)), in = all.stream().filter(p -> inGate(p)).toList();
         if (in.isEmpty()) return;
         if (in.size() < all.size()) {
             in.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.waiting", in.size(), all.size()), true));

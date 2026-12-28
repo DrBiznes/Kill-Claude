@@ -34,6 +34,13 @@ public final class HudClient {
 
     private static ClientLevel lastLevel;
 
+    /** In a run's world without being in its party. A ghost is in it. */
+    public static boolean watching() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && mc.player.isSpectator() && mc.player.level().dimension() == KcIds.RUN && !HudState.hud().party().isEmpty()
+                && HudState.hud().party().stream().noneMatch(member -> member.id().equals(mc.player.getUUID()));
+    }
+
     public static void init(IEventBus modBus) {
         modBus.addListener(RegisterGuiLayersEvent.class, HudClient::registerLayers);
 

@@ -250,7 +250,7 @@ public final class Director implements SavePart {
         if (why != null) tellHost(Component.translatable("killclaude.director.stand_in." + why));
         if (!(brain instanceof ModelBrain model)) return;
         Component text = Component.translatable("killclaude.director.notice", model.provider()).withStyle(ChatFormatting.GRAY);
-        run.party().forEach(p -> p.sendSystemMessage(text));
+        run.audience().forEach(p -> p.sendSystemMessage(text));
     }
 
     /** Only whoever opened the world hears about keys and money. */

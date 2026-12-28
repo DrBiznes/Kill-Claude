@@ -28,6 +28,13 @@ final class KcPauseScreen extends PauseScreen {
             minecraft.setScreen(null);
             minecraft.mouseHandler.grabMouse();
         });
+        if (com.killclaude.client.hud.HudClient.watching()) {
+            add(Component.translatable("killclaude.watch.back.menu"), b -> {
+                minecraft.player.connection.sendCommand("killclaude watch leave");
+                minecraft.setScreen(null);
+                minecraft.mouseHandler.grabMouse();
+            });
+        }
         add(Component.translatable("killclaude.menu.settings"), b -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
         if (!minecraft.isLocalServer() || minecraft.getSingleplayerServer().isPublished()) {
             add(Component.translatable("menu.playerReporting"), b -> minecraft.setScreen(new SocialInteractionsScreen(this)));
