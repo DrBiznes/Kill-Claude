@@ -334,3 +334,13 @@ does is in GAME_DESIGN §2.1.
 - **Music:** *Wait*, as on the menu after the win. On the menu its own song goes on.
 - New people or parts of the game: add a line. The last joke counts the Claudes by itself.
 
+### 6b. The mouse cursor
+
+**Decided** (james, 2026-12-28): our own cursor, on a mod that every player needs, in a resource pack that is on by itself.
+
+- [Minecraft Cursor](research/MINECRAFT_CURSOR.md) shows it and picks the shape: an arrow, a hand over what can be clicked, a fist while dragging, a beam in text, a spark that turns while something loads,
+  an arrow with a sign when a click would move a whole stack or does nothing.
+- **The look:** ivory with a slate outline and one part in clay, the colours of the rest (§1). The three arrows point with the same corner, so nothing jumps when a sign appears.
+- **The pack** is `src/main/resources/resourcepacks/cursors`, put in by `client/Cursors`. It is always on. A player's own cursor pack goes on top of it, and size and single
+  shapes are in **Controls > Mouse Settings**, which the mod adds to.
+- **Art:** `art/gui/cursors.py`; edit the script, not the PNGs.
