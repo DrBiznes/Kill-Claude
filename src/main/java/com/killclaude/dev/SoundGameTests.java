@@ -5,10 +5,13 @@ import static com.killclaude.dev.TestKit.fakePlayer;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.killclaude.KillClaude;
+import com.killclaude.enemy.EnemyEntities;
+import com.killclaude.enemy.EnemyVoice;
 import com.killclaude.layout.Layers;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.Profiles;
 import com.killclaude.meta.Worlds;
+import com.killclaude.sound.Air;
 import com.killclaude.sound.KcSounds;
 import com.killclaude.sound.MusicPayload;
 import com.killclaude.sound.Quiet;
@@ -71,10 +74,21 @@ public final class SoundGameTests {
             helper.assertTrue(sounds.getAsJsonObject(name).has("subtitle") && sounds.getAsJsonObject(name).get("subtitle").getAsString().equals(subtitle), name + " has no subtitle");
             helper.assertTrue(texts.has(subtitle), subtitle + " has no text");
         }
+        for (Air air : Air.values()) {
+            helper.assertTrue(sounds.has(air.loop.sound()), air.loop.sound() + " is not in sounds.json");
+            air.nows.forEach(now -> helper.assertTrue(sounds.has(now.sound()), now.sound() + " is not in sounds.json"));
+        }
         for (Track track : Tracks.all()) {
             helper.assertTrue(sounds.has("music." + track.id()), track.id() + " is not in sounds.json");
             helper.assertTrue(texts.has("killclaude.music." + track.id()) && texts.has("killclaude.music.by." + track.composer()), track.id() + " has no name");
         }
+        helper.succeed();
+    }
+
+    /** Who isn't in the list sounds like sheet metal, which is only right for the bosses. */
+    @GameTest(template = "empty")
+    public static void everyEnemyHasAVoice(GameTestHelper helper) {
+        EnemyEntities.all().stream().filter(enemy -> !enemy.isBoss()).forEach(enemy -> helper.assertTrue(EnemyVoice.has(enemy.id().getPath()), enemy.id() + " has no voice: add it to EnemyVoice"));
         helper.succeed();
     }
 
@@ -86,8 +100,11 @@ public final class SoundGameTests {
             world.bosses().values().forEach(boss -> helper.assertTrue(had.add(boss.choices().getFirst().songs().getFirst()), boss.id() + " shares its song"));
             helper.assertTrue(had.add(world.finale().choices().getFirst().songs().getFirst()), "the finale shares its song");
         }
-        // A layer without music of its own borrows.
-        Tracks.WORLDS.stream().flatMap(world -> Layers.ofMap(world.map()).branches().stream()).filter(w -> !w.id().equals("start")).forEach(w -> helper.assertTrue(Tracks.WORLDS.stream().anyMatch(world -> world.bosses().containsKey(w.id())), "no song for " + w.id()));
+        for (var layer : Layers.ALL) {
+            helper.assertTrue(Tracks.WORLDS.stream().anyMatch(world -> Layers.ofMap(world.map()) == layer && world.open()), layer.id() + " has no music: give it a World in sound/Tracks");
+            layer.branches().stream().filter(w -> !w.id().equals("start")).forEach(w -> helper.assertTrue(Tracks.WORLDS.stream().anyMatch(world -> world.bosses().containsKey(w.id())),
+                    "no song for " + w.id() + ": add a Moment.boss to its world in sound/Tracks"));
+        }
         helper.succeed();
     }
 

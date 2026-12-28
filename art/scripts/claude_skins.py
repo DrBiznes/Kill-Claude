@@ -19,7 +19,6 @@ Skin("archivist").base((198, 168, 122), (104, 80, 60)).belt(BROWN, (226, 184, 70
 Skin("blade").base((72, 74, 86), (52, 48, 56)).belt(BROWN, (220, 220, 226)).scarf((190, 62, 54)).save()
 Skin("revolver").base((224, 206, 176), (86, 66, 54)).coat((134, 90, 58), (100, 64, 42)).belt((60, 42, 34), (230, 190, 80)).hat((104, 70, 48), (56, 38, 30), 3).save()
 Skin("wand").base((106, 78, 146), (74, 56, 108)).belt((226, 184, 90), (250, 226, 150)).hat((106, 78, 146), (226, 184, 90), 4).save()
-Skin("chakram").base((66, 134, 128), (52, 72, 78), cuff=3).belt((190, 106, 80), (240, 200, 160)).hat((190, 106, 80), None, 2).save()
 
 d = Skin("dummy")
 for part in (HEAD, BODY, RARM, LARM, RLEG, LLEG):

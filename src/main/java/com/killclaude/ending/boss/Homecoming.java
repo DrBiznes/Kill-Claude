@@ -2,6 +2,9 @@ package com.killclaude.ending.boss;
 
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.show.Show;
+import com.killclaude.sound.Conductor;
+import com.killclaude.sound.MusicPayload.Focus;
+import com.killclaude.sound.Tracks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.phys.Vec3;
@@ -34,6 +37,7 @@ final class Homecoming extends Show {
             this.site.unstage("porch_2");
             this.site.play(Mending.floor(this.site, this.fight.tower.gone(), 10, 220));
             this.fight.say("home");
+            Conductor.cue(this.site.run, Tracks.ROAD_HOME, Focus.OPEN);
         }
         var here = this.site.playersHere();
         if (this.t == LETS_GO) {

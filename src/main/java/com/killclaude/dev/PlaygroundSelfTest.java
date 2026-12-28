@@ -240,7 +240,7 @@ public final class PlaygroundSelfTest {
         boards();
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
 
-        for (String id : new String[] {"blade", "revolver", "wand", "chakram"}) press(buttons, "sets/" + id, 10);
+        for (String id : new String[] {"blade", "revolver", "wand"}) press(buttons, "sets/" + id, 10);
         for (PlacedButton b : PlaygroundBuilder.placedButtons()) {
             if (Set.of("guns", "magic", "melee").contains(b.board())) press(buttons, b.key(), 6);
         }

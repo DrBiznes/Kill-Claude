@@ -2578,7 +2578,7 @@ public final class RunSelfTest {
 
     /** The attack key as somebody would press it who wants to hit as often as they can. */
     static void attack() {
-        holdAttack = SET != StartingSet.REVOLVER && SET != StartingSet.CHAKRAM || ticks % 6 < 3; // those two go once for each press
+        holdAttack = SET != StartingSet.REVOLVER || ticks % 6 < 3; // it goes once for each press
         if (SET == StartingSet.REVOLVER && ticks % 80 == 0) reload = true; // about six shots
     }
 

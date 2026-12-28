@@ -274,7 +274,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `castle_king.py`, `egg_timer.py`, `skipper.py`, `brain_freeze.py`, `jack.py` | The Sandbox's five bosses (BOSSES §27 to §39) |
 | `cold_crew.py` | Drift, Cold Start, Evictor |
 | `art/items/golden_things.py` | The five golden things of Finders Keepers. Item models, so not through Blockbench: the script writes the finished files |
-| `art/items/melee_models.py` | The Blade, Chakram, Force Push and Reply All, item models too. The style every later melee and thrown weapon follows: [m1b/arsenal.md](m1b/arsenal.md) §3a |
+| `art/items/melee_models.py` | The Blade and Reply All, item models too. The style every later melee weapon follows: [m1b/arsenal.md](m1b/arsenal.md) §3a |
 | `townsfolk.py` | The four locals: cottager, ninepin, flurry, bottling (LOCALS §5) |
 | `boss_kit.py` | Nothing by itself: surfaces, faces and animations written as poses, for the bosses and the cold crew above and whatever comes next. It writes the geometry and animations too |
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
