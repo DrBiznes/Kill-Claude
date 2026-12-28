@@ -6,6 +6,8 @@
   "entity.killclaude.grenade": "Grenade",
   "item.killclaude.chakram.desc": "LMB throws. It ricochets off walls toward enemies, harder each bounce, and always comes back. Press LMB as it flashes on the way back for a Perfect catch: thrown again at once. RMB recalls.",
   "item.killclaude.rate_limiter.desc": "LMB throws, RMB lobs. Sticks where it lands: for 5 seconds enemies there crawl and their shots stop dead.",
+  "item.killclaude.reply_all": "Reply All",
+  "item.killclaude.reply_all.desc": "Swing at enemy shots: each goes back to its sender, and a copy to everyone around. RMB swings all the way round.",
   "item.killclaude.force_push": "Force Push",
   "item.killclaude.force_push.desc": "LMB shoves. Light enemies fly, and crashing into a wall or each other hurts most. Hold RMB and let go for --force.",
   "item.killclaude.wolf_whistle": "Wolf Whistle",

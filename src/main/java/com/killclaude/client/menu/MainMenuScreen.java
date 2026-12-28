@@ -2,6 +2,7 @@ package com.killclaude.client.menu;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.credits.client.CreditsScreen;
 import com.killclaude.world.Home;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
@@ -12,7 +13,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CommonButtons;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
@@ -94,7 +94,7 @@ public final class MainMenuScreen extends TitleScreen {
         accessibility.setPosition(LEFT + 23, y);
         addRenderableWidget(Button.builder(Component.translatable("fml.menu.mods"), b -> minecraft.setScreen(new ModListScreen(this)))
                 .bounds(LEFT + 46, y, 50, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("killclaude.menu.credits"), b -> minecraft.setScreen(new CreditsAndAttributionScreen(this)))
+        addRenderableWidget(Button.builder(Component.translatable("killclaude.menu.credits"), b -> minecraft.setScreen(new CreditsScreen(this, saved)))
                 .bounds(LEFT + 99, y, BUTTON_W - 99, 20).build());
 
         if (!FMLEnvironment.production) {

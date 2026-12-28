@@ -30,13 +30,7 @@ public final class KcIds {
     /** Where every run is played: each level stands in its own place in here (docs/ROOM_KIT.md §14). */
     public static final ResourceKey<Level> RUN = ResourceKey.create(Registries.DIMENSION, id("run"));
 
-    /** Claude's house, as it should be (docs/HUB.md). */
-    public static final ResourceKey<Level> HUB = ResourceKey.create(Registries.DIMENSION, id("hub"));
-
-    /** The same place before he is saved: something has been "renovating". */
-    public static final ResourceKey<Level> HUB_BEFORE = ResourceKey.create(Registries.DIMENSION, id("hub_before"));
-
-    /** The new hub: Claude's survival world, an island in an endless sea (docs/HUB.md §8). Takes the place of {@link #HUB} when it is ready. */
+    /** The hub: Claude's survival world, an island in an endless sea (docs/HUB.md §8). */
     public static final ResourceKey<Level> HOMESTEAD = ResourceKey.create(Registries.DIMENSION, id("homestead"));
 
     /** The same before he is saved. */

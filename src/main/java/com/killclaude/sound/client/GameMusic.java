@@ -25,14 +25,21 @@ public final class GameMusic {
     private static final float OUT = 0.35f;
     private static final int MOST_STEPS = 3;
 
-    private static MusicPayload want = MusicPayload.SILENCE;
+    /** What the server asked for, and what counts: the credits have a song of their own while they roll. */
+    private static MusicPayload asked = MusicPayload.SILENCE, want = MusicPayload.SILENCE;
+    /** The server counts its songs up from 0, the credits theirs down. */
+    private static int credits;
+    private static boolean rolling;
     private static @Nullable Song song;
     /** The calm song that has been heard: it does not start again. */
     private static int heard;
     private static int wait;
 
     static void init() {
-        SoundModule.onMusic = payload -> want = payload;
+        SoundModule.onMusic = payload -> {
+            asked = payload;
+            if (!rolling) want = payload;
+        };
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
         NeoForge.EVENT_BUS.addListener((LevelEvent.Unload event) -> {
             if (event.getLevel().isClientSide()) forget();
@@ -52,8 +59,16 @@ public final class GameMusic {
         return now != null && !now.paused() && Minecraft.getInstance().getSoundManager().isActive(now) ? now.track.id() + (now.step() > 0 ? "+" + now.step() : "") : "";
     }
 
+    /** The song of the menu once Claude is saved, for as long as the credits roll in a world. */
+    public static void credits(boolean on) {
+        if (on == rolling) return;
+        rolling = on;
+        want = on ? new MusicPayload(--credits, Tracks.CREDITS.first().id(), false, false, false, 0, -1) : asked;
+    }
+
     private static void forget() {
-        want = MusicPayload.SILENCE;
+        rolling = false;
+        asked = want = MusicPayload.SILENCE;
         silence();
         Pulse.stop();
         heard = wait = 0;

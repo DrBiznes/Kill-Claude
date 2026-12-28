@@ -72,6 +72,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 | **Shrine of Combat** | Three waves (threat 14) around it. Clearing them pays everyone 20 Tokens, about 60 with what the enemies drop. Once per layer |
 | **Challenge of the Mountain** | The final fight gets harder and gives a second set of its reward. Once per layer, and only before that fight |
 | **Reroll Shrine** | A new gun for yours ([m1b/arsenal.md](m1b/arsenal.md) §12). 15 Tokens, and 10 more each time on the same layer |
+| **Trade-in machine** | A copy of the passive it shows for one of yours of the same tier, no Tokens (COMBAT §2.2b). Only in the playground so far |
 
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
 A real boss reads `run.mountains()` and scales itself.

@@ -3,7 +3,7 @@
 Who lives in the new hub, what they say, and the menus you use with your hands (thread H3 of the big round). The places themselves are in [HUB.md](HUB.md) §2, the tone in [STORY.md](STORY.md) §2b.
 Claude's call unless marked. **Decided** (james, playtest three): "physical menus and npcs and stuff like the shop keepers but for different parts of the game", old Claudes with lines, "like gossip like other newer claudes say 3.5 halucinates a lot".
 
-**What stands:** the campfire, the post office, the greeter, the scorekeeper, those in Claude's house and at the beacon, everybody in the Old Town and at the small finds, on the new land in both versions. The workbench (§5) stands on a playground plot. A robot has talked to everybody and mailed a letter with a made-up address. No person has, no real address has been tried, and neither have two players.
+**What stands:** the campfire, the post office, the greeter, the scorekeeper, those in Claude's house and at the beacon, everybody in the Old Town and at the small finds, in both versions of the hub. The workbench (§5) stands on a playground plot. A robot has talked to everybody and mailed a letter with a made-up address. No person has, no real address has been tried, and neither have two players.
 
 ## 1. Rules
 
@@ -24,10 +24,10 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Training ground | The scorekeeper | Counts your hits |
 | Claude's house, beacon | Baker, librarian, gardener, stargazer | Bread, books, flowers, stars. In the first hub only the baker and the gardener are home, as before: somebody should be missing there |
 | The study, the cellar under Claude's house | Nobody of ours | The settings of the live Claude: key, model, spending. Another thread's (`world/hub/study`, `hub_study.json`), with Claude's lines about it at the gate. One line of the librarian upstairs points down the stairs |
-| Class hall, gate | The teachers, Claude | As in the old hub. Their jobs don't change |
+| Class hall, gate | The teachers, Claude | Their jobs don't change |
 | Old Town | Claude 2, Opus 3, Sonnet 3.5, Opus 3.5, Sonnet 3.7, Haiku, Opus 4 | At home. Opus 3.5 is under his sheet: a voice in front of it, which can be clicked, and nobody to see |
 | Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
-| Start of the lane, jetty | The archivist, the fisher | After the win only, as in the old hub. One shows people round the Old Town, one would rather nothing bit |
+| Start of the lane, jetty | The archivist, the fisher | After the win only. One shows people round the Old Town, one would rather nothing bit |
 | Ranch | The rancher | Knows all of them, has lost count of none |
 | Workshop | The tinkerer | Says what the dials do (§5) |
 | Museum, lighthouse | The curator, the lighthouse keeper | The curator is proud of the chicken and takes a cloth off a case when you met something new. The keeper writes everything down. Their lines stay true however full cases and book are, because that differs for each player |

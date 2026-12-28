@@ -29,7 +29,7 @@ public record Resident(String id, String label, float yaw, int roam, boolean sit
             new Resident(POSTMASTER, "postmaster", -90, 0, false, false, false, true, () -> ItemStack.EMPTY),
             new Resident("greeter", "greeter", 0, 0, false, false, false, true, () -> new ItemStack(Items.SPYGLASS)),
             new Resident("scorekeeper", "scorekeeper", 90, 0, false, false, false, true, () -> new ItemStack(Items.WRITABLE_BOOK)),
-            // They came over from the old hub, where they still talk in the chat (Hub).
+            // At Claude's house and round it.
             new Resident("baker", "baker", 180, 4, false, true, false, true, () -> new ItemStack(Items.BREAD)),
             new Resident("gardener", "gardener", 0, 5, false, false, false, true, () -> new ItemStack(Items.POPPY)),
             new Resident("librarian", "librarian", 180, 2, false, true, false, false, () -> new ItemStack(Items.WRITABLE_BOOK)),

@@ -57,8 +57,8 @@ public final class PlaygroundSelfTestClient {
         if (PlaygroundSelfTest.openInventory == 1) point(mc, 1, 1);
         if (PlaygroundSelfTest.openInventory < 2 || !(mc.screen instanceof InventoryScreen screen)) return;
         for (Slot slot : screen.getMenu().slots) {
-            // 2: an item that changes a stat. 3: a closed slot.
-            if (PlaygroundSelfTest.openInventory == 3 ? slot.index != PackRules.AMMO_FROM - 1
+            // 2: an item that changes a stat. 3: a slot for ammo.
+            if (PlaygroundSelfTest.openInventory == 3 ? slot.index != PackRules.AMMO_FROM
                     : !(slot.getItem().getItem() instanceof PassiveItem item) || item.passive() != Passive.LOW_LATENCY) continue;
             double scale = mc.getWindow().getGuiScale();
             point(mc, (screen.getGuiLeft() + slot.x + 8) * scale, (screen.getGuiTop() + slot.y + 8) * scale);

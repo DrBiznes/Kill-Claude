@@ -64,7 +64,8 @@ public final class LogBook {
     private static Component page(Entry run, int number) {
         MutableComponent page = Component.translatable(KEY + "run", number).withStyle(ChatFormatting.BOLD);
         page.append(plain("\n" + DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(Instant.ofEpochMilli(run.finished()).atZone(ZoneId.systemDefault())) + "\n"));
-        Component where = Layers.find(run.world()) == null ? Component.literal(run.world()) : Layers.find(run.world()).title();
+        // What is no world of its own is where the last of it happens.
+        Component where = Layers.find(run.world()) == null ? Component.translatable(KEY + "home") : Layers.find(run.world()).title();
         page.append(Component.translatable(KEY + "end." + run.end().name().toLowerCase(Locale.ROOT), where).withStyle(s -> s.withBold(false).withColor(run.end() == End.WON ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_RED)));
         page.append(plain("\n\n"));
         line(page, "layer", run.layer());

@@ -60,7 +60,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 | Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
 
 **Carrying (vanilla rules).**
-- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack; some start closed, below) and offhand. No armour slots (§2.9). It is
+- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack) and offhand. No armour slots (§2.9). It is
   a fresh run inventory; what you had in the hub is put back afterwards (TECH §4).
 - **What an item is decides where it goes** (**Decided**, james, 2026-12-27). Every item has one kind (`items/ItemKind`), and `items/PackRules` is
   the only place with slot rules:
@@ -77,11 +77,13 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 
   It holds for every way in: picking up, being given, clicking, dragging, shift-click, number keys, F. An item with no slot left stays on the
   ground. A pack saved before the rule is put right by itself, and nothing is dropped for it.
-- **The pack's 27 slots** (**Claude's call**, james left it open, 2026-12-27; awaiting playtest): **18 open**, **3 only for ammo** (192 rounds, more goes into open slots) and
-  **6 closed**. The passive **Swap Space** (Uncommon) opens two of them a copy, so three copies open all, and then it is no longer offered. So a run
-  has room for about as many different passives as one layer gives, and later you choose. No pouch: Swap Space already makes room for more ammo.
-  A closed slot takes nothing in, but gives back what is in it. The slots are Minecraft's own, so saves, Iron's Arms and everything that reads the inventory need nothing.
-  Numbers: `ItemTuning.PACK_OPEN`, `PACK_AMMO`, `SWAP_SPACE_SLOTS`.
+- **The pack's 27 slots:** **24 for anything**, **3 only for ammo** (192 rounds, more goes into the others). **Decided**, james, 2026-12-28: passives and
+  accessories stay in the pack, and no slot starts closed any more.
+  By a count from the loot tables, someone who opens nearly everything carries about 21 different ones after two layers, besides their supplies, so from the third layer on you choose.
+  **That is wanted** (**Decided**, james, 2026-12-28: "It's also fine if the inventory fills up"): balance items and loot around a pack that fills.
+- **Swap Space adds a row** of 9 under the hotbar (**Claude's call**, 2026-12-28, after james asked for "a rare or legendary tier item that adds another row to your pack"). It is a Rare, works once, and isn't offered to someone who has it.
+  The row takes only what works by being carried, and new passives go there first, so everything that looks for weapons, ammo or supplies need not know of it. Without Swap Space it closes: what is in it comes back to the pack as far as there is room,
+  and the rest stays, still works and can be taken out. It is one more compartment behind the offhand (`InventoryMixin`, slots 41 to 49), saved with the inventory. **To find passives, loop to `getContainerSize()`, not over `items`.** Numbers: `ItemTuning.PACK_AMMO`, `PackRules.ROW`.
 - **Adding an item:** its class implements `ItemKind.Kinded` (`ActionItem` is a weapon unless it says otherwise), and it is given with
   `Inventory.add` or `placeItemBackInInventory`, never `setItem`. A game test fails for an item without a kind. `ItemKind.Bound` marks one that can't be thrown away.
 - Otherwise organise it however you like. Scrolls stack to 16. Iron's Arms bullets are ordinary stacks in the pack, which is exactly how Iron's Arms reloads.
@@ -246,6 +248,20 @@ gamble it.
 - On the hijacked layer there is a small chance of a dud (a Rubber Duck) with the Tokens refunded.
   First guess; cut it if it only annoys.
 
+### 2.2b The trade-in machine
+
+**Decided** (james, 2026-12-28): one per layer shows an item, and you swap passives of the same tier for copies of it, like Risk of Rain 2's 3D printer. It is how you steer towards a build (§3a).
+**It stands only in the playground so far** (board TRADE-IN). Once james has tried it, every map gets a spot for one, rolled from the run's seed and saved with it.
+
+The rest is **Claude's call**, awaiting playtest:
+- **One for one, no Tokens, as often as you like.** What you lose is variety, and that is price enough.
+- **It shows the same item to everyone:** Common 60%, Uncommon 30%, Rare 10%. Only passives the run can give (`ItemPool`); no Legendary, no accessory, no move, no Swap Space.
+- **It takes any other passive or accessory of that tier.** They can't be held, so it picks one and asks: click to see what it wants, click again to give it, sneak and click for another of yours.
+  It starts with what you have fewest of and names moves last. After ten seconds it asks anew.
+- Only the use button counts, whatever is in your hand, so a swing in a fight beside it gives nothing away.
+
+Code: `items/trade`. Model: a stand-in from `art/blocks/loot_blocks.py`.
+
 ### 2.3 Other weapons (our own)
 
 **Weapons are classes, and each class gets many weapons (user call, 2026-11-30).** The classes are
@@ -262,6 +278,7 @@ class is one item class plus a stats record, a tier is a new item with its own s
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
 | **Chakram** | Thrown | A weapon class (tiers to come); this is the base tier. Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each, steering at an enemy ahead of each bounce) and cuts every enemy it passes, out and back. It always returns and is caught on its own (short recovery); LMB as it flashes on the way back is a **Perfect catch**: thrown again at once. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
 | **Force Push** | Melee | Rare, built 2026-12-27. A ram that shoves everything in front. Light enemies fly, and crash damage into walls and each other is where the damage is; heavy ones take it at once. RMB held and let go: `--force`, farther and harder (arsenal §4a) |
+| **Reply All** | Melee | Legendary, built 2026-12-28 on a stand-in model. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round (arsenal §4b) |
 | **Hard Reset / Rate Limiter** | Grenades | One to kill a crowd, one to hold it: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4). With the Scroll of Interrupt they are **all the consumables there are** |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
 | **Hammer** | Melee | Slow; slam sends a shockwave along the ground |
@@ -572,6 +589,7 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 | Blade: a swing, the spin, the rising slash | 4, 7, 5 |
 | Chakram | 3 a bounce |
 | Force Push | 14, more when charged |
+| Reply All: a swing, all the way round | 4, 7 |
 | Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
 | Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
 | Ice wave | 2 a row; a crate in its way is thrown |
@@ -717,6 +735,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Uncommon | Burn Rate | **Built.** Enemies you defeat set everyone near them on fire |
 | Uncommon | Webhook | **Built.** 10% chance that a hit calls a homing bolt for 300% of its damage |
 | Uncommon | Bug Report | **Built.** +25% damage to enemies with two different effects on them |
+| Rare | Swap Space | **Built.** A row of 9 more pack slots, for passives and accessories, once (§2) |
 | Rare | Segfault | **Built.** Crits make enemies bleed; whoever falls bleeding passes it on to everyone near |
 | Legendary | Orphan Process | **Built.** Every enemy you defeat leaves three homing bolts behind |
 | Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
@@ -727,7 +746,6 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Common | Bigger Context | +50% magazine size |
 | Uncommon | Chain of Thought | **Built.** 20% chance that a hit jumps on to three more enemies for 60% of its damage |
 | Uncommon | Drop Table, Bounce Buffer, Skip Connection | **Built.** Slam, Wall Kick and Leap (§2.5) |
-| Uncommon | Swap Space | **Built.** Two more pack slots a copy, six in all (§2) |
 | Uncommon | Fine-Tune | Repeated hits on one enemy ramp damage up to +40% |
 | Uncommon | Overfit | +50% damage to the last enemy type you killed, −10% to others |
 | Uncommon | Air Gap | +20% damage and 15% damage reduction while airborne |
@@ -767,7 +785,7 @@ together, and four are a way to play. So every new item has to answer "what does
 | **Burnout** (kills that go on) | Burn Rate | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, Warm Cache | Ember Wand, Hot Path, Breaking Change | A Common that starts it |
 | **Sniper** (few, big hits) | Zero-Shot, Attention Head | Fine-Tune, Webhook | Overfit, Last Token (not built) | Full Stop, Long Context | Both payoffs |
 | **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change, Force Push | |
-| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace | Blade, Force Push | A blow when you are low |
+| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace | Blade, Force Push, Reply All | A blow when you are low |
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 | **Orchestra** | Ensemble | Low Latency, every weapon you find | All procs, from every weapon at once | Four guns and wands | |
 
