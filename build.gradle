@@ -55,6 +55,11 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+configurations {
+    // Resource packs the game wants beside it (docs/MOTION.md §4). A dev client reads them from Gradle's cache, a player has them in resourcepacks.
+    playerPacks { canBeConsumed = false }
+}
+
 neoForge {
     version = project.neo_version
 
@@ -288,6 +293,7 @@ neoForge {
             if (!(run.name in ['client', 'playground', 'server', 'playgroundServer']) || providers.environmentVariable('KC_PLAYGROUND_SELFTEST').isPresent()) {
                 systemProperty 'killclaude.dev.home', project.file('build/selftest/home-' + run.name).getAbsolutePath()
             }
+            systemProperties.put 'killclaude.dev.playerPacks', configurations.named('playerPacks').flatMap { it.elements }.map { packs -> packs*.asFile*.absolutePath.join(File.pathSeparator) }
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
         }
@@ -322,12 +328,22 @@ dependencies {
     implementation "maven.modrinth:perspective-api:${perspective_api_version}"
     // Player Animation Library: the player's body plays our animation files (docs/MOTION.md). Client only.
     implementation "maven.modrinth:player-animation-library:${player_animation_file}"
+    // Entity Model and Entity Texture Features: resource packs animate the player's body, our moves go on top (docs/MOTION.md §4). Client only: not in the server runs.
+    compileOnly "maven.modrinth:entity-model-features:${emf_version}"
+    compileOnly "maven.modrinth:entitytexturefeatures:${etf_version}"
+    playerPacks "maven.modrinth:fresh-animations:${fresh_animations_file}@zip"
+    playerPacks "maven.modrinth:fa-player-extension:${fresh_animations_player_file}@zip"
     // Minecraft Cursor: shows our mouse cursors (docs/HUD_AND_UI.md §6b). Client only, and no code of ours calls it.
     runtimeOnly "maven.modrinth:minecraft-cursor:${minecraft_cursor_file}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
     compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
         runtimeOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
+        runtimeOnly "maven.modrinth:entity-model-features:${emf_version}"
+        runtimeOnly "maven.modrinth:entitytexturefeatures:${etf_version}"
+        // EMF Compat Core and Touch'n Motion: hands on levers, feet on stairs. The second isn't on Modrinth (libs/touch-n-motion/README.md).
+        runtimeOnly "maven.modrinth:emf-compat-core:${emf_compat_core_file}"
+        runtimeOnly files('libs/touch-n-motion/touch_n_motion-1.0.5.jar')
         // Sound Physics Remastered: echo, and walls that muffle (docs/SOUND.md §2). No code of ours knows it. -PplainSound leaves it out, to compare.
         if (!project.hasProperty('plainSound')) runtimeOnly "maven.modrinth:sound-physics-remastered:${sound_physics_version}"
     }
@@ -347,6 +363,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             perspective_api_version_range : perspective_api_version_range,
             player_animation_version_range: player_animation_version_range,
             minecraft_cursor_version_range: minecraft_cursor_version_range,
+            emf_version_range      : emf_version_range,
+            etf_version_range      : etf_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

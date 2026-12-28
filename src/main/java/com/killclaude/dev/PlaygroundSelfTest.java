@@ -155,6 +155,8 @@ public final class PlaygroundSelfTest {
             Map.entry("camera", CameraScript::camera),
             // The player's body from over the shoulder: steps to every side, the Blade's hits, every button of the board, a ride through a tube.
             Map.entry("motion", MotionScript::motion),
+            // The same body for a clip: walking, jumping and stairs, a lever and a door, a gun, the Blade while walking, from behind and from the front.
+            Map.entry("motion_film", MotionScript::film),
             // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.
             Map.entry("camera_use", CameraScript::use),
             // Its crosshair and its camera beside a physics object.
@@ -470,6 +472,8 @@ public final class PlaygroundSelfTest {
     public static volatile boolean holdForward, holdJump, holdSneak;
     /** Screenshots five times a second instead of one. */
     public static volatile boolean closeUp;
+    /** A picture every second tick, for a clip. */
+    public static volatile boolean filming;
 
     /** Where the self-test client keeps its crosshair while this is set, in the world. */
     public static volatile java.util.function.Supplier<Vec3> aimAt;

@@ -27,6 +27,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 
 **Moving**
 - You can sprint however hungry you are. **(fix)**
+- Your character moves more naturally: walking, swimming, feet on stairs, and a hand that reaches for the lever. Sword swings and gliding go on top.
 
 **Tokens**
 - Food costs about as much as a small chest, so it is a choice now. **(fix)**
