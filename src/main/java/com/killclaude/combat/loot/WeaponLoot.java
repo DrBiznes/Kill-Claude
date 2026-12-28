@@ -70,14 +70,14 @@ public final class WeaponLoot {
     public static synchronized List<Entry> all() {
         if (entries != null) return entries;
         List<Entry> out = new ArrayList<>();
-        for (GunBuild build : GunBuilds.pool()) out.add(new Entry(build.id(), Kind.GUN, build.tier(), with(Kind.GUN, build.tags()), () -> GunBuilds.create(build)));
+        for (GunBuild build : GunBuilds.all()) out.add(new Entry(build.id(), Kind.GUN, build.tier(), with(Kind.GUN, build.tags()), () -> GunBuilds.create(build)));
 
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(KitRegistry.BLADE.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(ReplyModule.REPLY_ALL.get()));
 
         add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.SPARK_WAND.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY), () -> new ItemStack(SpellModule.EMBER_WAND.get()));
-        add(out, Kind.WAND, BuildTag.of(BuildTag.AREA), () -> new ItemStack(SpellModule.FROST_WAND.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.HEAVY, BuildTag.EFFECT), () -> new ItemStack(SpellModule.EMBER_WAND.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.FROST_WAND.get()));
 
         // Benched for playtest two (2026-12-27): Wolf Whistle and Tagging Whip (Kind.SUMMON).
 
@@ -99,7 +99,7 @@ public final class WeaponLoot {
         return Collections.unmodifiableSet(all);
     }
 
-    /** What a weapon is. Guns outside the pool are just guns; none for what is no weapon. Use {@link BuildTag#of(ItemStack)}. */
+    /** What a weapon is. A gun that is no build is just a gun; none for what is no weapon. Use {@link BuildTag#of(ItemStack)}. */
     public static Set<BuildTag> tags(ItemStack stack) {
         String id = idOf(stack);
         for (Entry entry : all()) if (entry.id().equals(id)) return entry.tags();

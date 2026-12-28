@@ -137,7 +137,7 @@ public final class BoardLayout {
     }
 
     private static int rows(int buttons) {
-        return buttons <= 4 ? 1 : 2;
+        return buttons <= 4 ? 1 : buttons <= 16 ? 2 : MAX_ROWS;
     }
 
     private static int columns(int buttons, int rows) {
