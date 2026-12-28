@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","textures":{"particle":"killclaude:block/panel_slate","frame":"killclaude:block/panel_slate_frame"},"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"uv":[8,4,12,8],"texture":"#frame","cullface":"north"}}}]}

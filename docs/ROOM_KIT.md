@@ -93,8 +93,11 @@ All in `rooms/building/BuildingBlocks`. See them in the playground: **BLOCKS**, 
 |---|---|---|
 | **Hazard stripe,** black and yellow diagonals | `HAZARD_STRIPE`, `HAZARD_STRIPE_SLAB`, `HAZARD_STRIP` | **It means "this part moves".** Lift edges, sliding walls, the rim of a floor that drops |
 | **Edge strip** | `EDGE_STRIP_LIGHT`, `EDGE_STRIP_DARK` | The border of a platform or a path, in place of a row of slabs |
-| **Panel** with a frame | `PANEL_LIGHT`, `PANEL_DARK`, `PANEL_SAND` | Neighbours of one kind join into one large panel. Machine walls, puzzle boards |
-| **Trim with a pattern** | `TERRACES` (flowers), `SANDBOX` (battlements), each a band and a corner block | Door frames, the foot and top of pillars, a border let into a floor |
+| **Panel** with a frame | `PANEL_LIGHT`, `PANEL_DARK`, `PANEL_SAND`, `PANEL_SLATE` (Cold Storage), `PANEL_BRASS` and `PANEL_VERDIGRIS` with rivets (The Cache) | Neighbours of one kind join into one large panel. Machine walls, puzzle boards |
+| **Trim with a pattern** | `TERRACES` (flowers), `SANDBOX` (battlements), `COLD_STORAGE` (compass stars), `CACHE` (waves), each a band and a corner block | Door frames, the foot and top of pillars, a border let into a floor |
+| **Clapboard** | `CLAPBOARD_WHITE`, `_RED`, `_OCHRE`, `_SLATE`, `_GRAY` | House walls in Cold Storage. The boards run on round corners |
+| **Shingles** | `SHINGLES`, `SHINGLES_SNOWY`, each `.block()`, `.stairs()`, `.slab()` | Roofs in Cold Storage, bare or with snow |
+| **Hull plate** and **sea glass** | `HULL_PLATE`, `SEA_GLASS` (joins like a panel) | Ship's iron and windows in The Cache |
 | **Inset light,** neutral white | `INSET_LIGHT` (joins like a panel), `LIGHT_STRIP` | Light in a floor or a wall without a lamp |
 | **Puzzle tile** | `PUZZLE_TILE.get().showing(Mark.OFF / ON / DONE)` | Line puzzles and plates (ROOMS §5), so that all puzzles speak one language. Each state has its own mark, not only its own colour |
 
@@ -324,7 +327,7 @@ mod is unknown until someone has looked. We depend on neither.
 | **The Sandbox** | Ship | **The sand yacht.** The whole party on one deck, round the dunes. You set the sail at a winch, and under full sail it flies off the crests. Three crates lie in the sand: sail past fast enough, and the yacht tears them out and drags them behind it | Built, §4h and [its README](layers/sandbox/README.md) §5. "we can leave the sand yacht in", but "more usefull faster and used for something" (james). No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | Catapult | **The seesaw** (**Proposed**). A plank as long as a house over a log. Stand on the low end, somebody drops the anvil on the high one, and up you go. Alone, a rope lets the anvil go | A real body that tips and throws. Takes the place of the bellows, which was a launch pad with a picture on it |
 | **Cold Storage** | Slide | **The sled run.** A rope pulls four people up the glacier, and down they go through the ice, leaning for the bells | Built, §4j and [its README](layers/cold_storage/README.md) §5 |
-| **The Cache** | Cannon | **The torpedo tubes** (**Decided**, james, 2026-12-28). Climb in, and you are shot across the cave. The diving bell stays as the lift it is | [Its README](layers/cache/README.md) §5 |
+| **The Cache** | Cannon | **The torpedo tubes** (**Decided**, james, 2026-12-28). Climb in, and you are shot across the cave. The elevator, now a little submarine, stays the lift it is | [Its README](layers/cache/README.md) §5 |
 | **The hub** | Tube | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
 **Saved for later layers** (**Decided**, james, 2026-12-28). Take one of these for a new layer instead of a second way around for an old one:

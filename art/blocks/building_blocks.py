@@ -205,12 +205,17 @@ def lined(body, outer, inner_line):
 
 # ---- Blocks that join into one ----------------------------------------------------------------
 
-def joined(name, body, line, light, dark, glows=False):
+def joined(name, body, line, light, dark, glows=False, clear=None, rivets=None):
     """
     A face with a thin frame that is left out towards neighbours of the same kind. {name}.png is the plain middle,
     {name}_frame.png a sheet of all 16 frames: bit 0 has a neighbour above, 1 right, 2 below, 3 left.
+
+    @param clear makes it a window: how solid the middle is, 0 to 255, with a glint across it
+    @param rivets the colour of the studs along the frame, for plates of metal
     """
     def plain(x, y):
+        if clear is not None:
+            return body[:3] + (clear + (34 if (x + y) % 16 in (5, 6, 8) else 0),)
         return shade(body, grain(x, y))
 
     def frame(px, py):
@@ -222,20 +227,28 @@ def joined(name, body, line, light, dark, glows=False):
             return shade(line, 0.8 if second == 0 else 1)
         if first == 1:
             return light if near[0] == 1 or near[3] == 1 and near[2] != 1 else dark
+        # Two studs a block along each side that has a frame, lit from above. Eight pixels apart, so they run on evenly.
+        if rivets:
+            for side, along, across in ((0, x, y), (2, x, 15 - y), (1, y, 15 - x), (3, y, x)):
+                if not mask >> side & 1 and across in (3, 4) and along % 8 in (3, 4):
+                    top = y % 8 == 3 if side in (1, 3) else y in (3, 11)
+                    return rivets if top else shade(rivets, 0.72)
         return plain(x, y)
 
     draw(name, plain)
     draw(f"{name}_frame", frame, 64)
     more = {"shade": False, "neoforge_data": {"block_light": 15, "sky_light": 15}} if glows else {}
 
+    look = {} if clear is None else {"render_type": "minecraft:translucent"}
+
     def uv(mask):
         u, v = mask % 4 * 4, mask // 4 * 4
         return [u, v, u + 4, v + 4]
 
     for mask in range(16):
-        model(f"{name}_{mask}", {"parent": "minecraft:block/block", "textures": {"particle": tex(name), "frame": tex(f"{name}_frame")}, "elements": [
+        model(f"{name}_{mask}", {"parent": "minecraft:block/block", **look, "textures": {"particle": tex(name), "frame": tex(f"{name}_frame")}, "elements": [
             {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {"north": {"uv": uv(mask), "texture": "#frame", "cullface": "north"}}, **more}]})
-    model(f"{name}_inventory", {"parent": "minecraft:block/block", "textures": {"particle": tex(name), "frame": tex(f"{name}_frame")}, "elements": [
+    model(f"{name}_inventory", {"parent": "minecraft:block/block", **look, "textures": {"particle": tex(name), "frame": tex(f"{name}_frame")}, "elements": [
         {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {f: {"uv": uv(0), "texture": "#frame"} for f in FACES}}]})
     item(name, f"{name}_inventory")
     parts = []
@@ -246,6 +259,24 @@ def joined(name, body, line, light, dark, glows=False):
             when = {d: str(bool(mask >> i & 1)).lower() for i, d in enumerate(around)}
             parts.append({"when": when, "apply": apply(f"{name}_{mask}", x, y)})
     write(f"blockstates/{name}", {"multipart": parts})
+
+
+# ---- One plain block ---------------------------------------------------------------------------
+
+def plate(name, body, light, dark, rivet):
+    """A plate of iron with a rivet in each corner. The seam is one pixel, so a wall of them reads as plates and not as a grid."""
+    def pixel(x, y):
+        if (x in (2, 12) or x in (3, 13)) and (y in (2, 12) or y in (3, 13)):
+            return rivet if x in (2, 12) and y in (2, 12) else shade(body, 0.62)
+        c = dark if x == 15 or y == 15 else light if x == 0 or y == 0 else body
+        # Worn in streaks, from the top down.
+        worn = 0.94 if (x * 7 + y // 6 * 5) % 11 == 0 else 1
+        return shade(c, grain(x, y, 0.035) * worn)
+
+    draw(name, pixel)
+    model(name, {"parent": "minecraft:block/cube_all", "textures": {"all": tex(name)}})
+    write(f"blockstates/{name}", {"variants": {"": {"model": tex(name)}}})
+    item(name)
 
 
 # ---- Trim with a pattern ----------------------------------------------------------------------
@@ -270,6 +301,81 @@ def trim(name, rows, corner, colours):
     write(f"blockstates/{name}_corner", {"variants": {"": {"model": tex(f"{name}_corner")}}})
     item(name, f"{name}_x")
     item(f"{name}_corner")
+
+
+# ---- Clapboard --------------------------------------------------------------------------------
+
+def clapboard(name, colour):
+    """Painted boards, four to a block, each lapping over the one below. The same on all sides, so they run on round corners."""
+    body = rgb(colour)
+
+    def side(x, y):
+        board, v = y // 4, y % 4
+        # Now and then two boards meet, never in the same place twice.
+        if v < 3 and x == (5, 13, 2, 10)[board]:
+            return shade(body, 0.86)
+        return shade(body, (1.05, 1.0, 0.97, 0.76)[v] * grain(x, y, 0.025))
+
+    draw(name, side)
+    draw(f"{name}_top", lambda x, y: shade(body, (0.86 if x in (0, 15) or y in (0, 15) else 0.97) * grain(x, y)))
+    model(name, {"parent": "minecraft:block/cube_column", "textures": {"end": tex(f"{name}_top"), "side": tex(name)}})
+    write(f"blockstates/{name}", {"variants": {"": {"model": tex(name)}}})
+    item(name)
+
+
+# ---- Shingles ---------------------------------------------------------------------------------
+
+def shingles(name, colour, snow=None):
+    """
+    A roof: a block, stairs and a slab.
+
+    @param snow its colour, if some lies on it. Steps then have it on each edge
+    """
+    body = rgb(colour)
+
+    def tiles(x, y):
+        row, v = y // 4, y % 4
+        u = (x + (4 if row % 2 else 0)) % 8
+        tile = (x + (4 if row % 2 else 0)) // 8 % 2 * 2 + row
+        if u == 7:
+            return shade(body, 0.68)
+        return shade(body, (1.12, 1.0, 0.94, 0.7)[v] * (1, 0.93, 1.06, 0.97, 1.03, 0.95)[tile] * grain(x, y))
+
+    def snowed(edges):
+        def pixel(x, y):
+            for edge in edges:
+                # A lip that hangs down further in some places.
+                deep = 2 + (x % 8 in (1, 2, 3)) + (x % 16 in (9, 10))
+                if edge <= y < edge + deep:
+                    return shade(rgb(snow), 0.88 if y == edge + deep - 1 else 1)
+            return tiles(x, y)
+        return pixel
+
+    draw(name, tiles if not snow else snowed((0,)))
+    if snow:
+        draw(f"{name}_steps", snowed((0, 8)))
+        draw(f"{name}_top", lambda x, y: shade(rgb(snow), grain(x, y)))
+    under = tex(name.replace("_snowy", ""))
+    top, steps = tex(f"{name}_top" if snow else name), tex(f"{name}_steps" if snow else name)
+    model(name, {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": top, "side": tex(name), "bottom": under}})
+    write(f"blockstates/{name}", {"variants": {"": {"model": tex(name)}}})
+    item(name)
+
+    textures = {"bottom": under, "top": top, "side": steps}
+    for suffix, parent in (("_stairs", "stairs"), ("_stairs_inner", "inner_stairs"), ("_stairs_outer", "outer_stairs"), ("_slab", "slab"), ("_slab_top", "slab_top")):
+        model(name + suffix, {"parent": f"minecraft:block/{parent}", "textures": textures})
+    write(f"blockstates/{name}_slab", {"variants": {
+        "type=bottom": {"model": tex(f"{name}_slab")}, "type=top": {"model": tex(f"{name}_slab_top")}, "type=double": {"model": tex(name)}}})
+    variants = {}
+    for (facing, turn), half, shape in product((("east", 0), ("south", 90), ("west", 180), ("north", 270)), ("bottom", "top"),
+                                               ("straight", "inner_left", "inner_right", "outer_left", "outer_right")):
+        suffix = "" if shape == "straight" else f"_{shape.split('_')[0]}"
+        y = turn - 90 if shape.endswith("left") and half == "bottom" else turn + 90 if shape.endswith("right") and half == "top" else turn
+        x = 180 if half == "top" else 0
+        variants[f"facing={facing},half={half},shape={shape}"] = apply(f"{name}_stairs{suffix}", x, y % 360, **({"uvlock": True} if x or y % 360 else {}))
+    write(f"blockstates/{name}_stairs", {"variants": variants})
+    item(f"{name}_stairs")
+    item(f"{name}_slab")
 
 
 # ---- The puzzle tile --------------------------------------------------------------------------
@@ -302,7 +408,14 @@ strip("light_strip", 2, lambda x, y, d: rgb("FFFFFF" if d else "F1F3EE"), glows=
 joined("panel_light", *map(rgb, ("E3DCCB", "8D8676", "F5F1E6", "C6BDA9")))
 joined("panel_dark", *map(rgb, ("45444A", "232226", "5E5D64", "35343A")))
 joined("panel_sand", *map(rgb, ("DCCB95", "9C8250", "EFE2B4", "C2AC72")))
+# Painted wood of the harbour town, and riveted brass and copper from under the sea.
+joined("panel_slate", *map(rgb, ("6F8A97", "3B4E59", "8CA5B0", "58717E")))
+joined("panel_brass", *map(rgb, ("B08A45", "5C4420", "D3AE64", "8E6C33")), rivets=rgb("E3C47C"))
+joined("panel_verdigris", *map(rgb, ("4F8478", "243F3A", "6BA294", "3E6C62")), rivets=rgb("C99A56"))
 joined("inset_light", *map(rgb, ("F7F8F4", "77756F", "FFFFFF", "E9EBE4")), glows=True)
+
+joined("sea_glass", *map(rgb, ("9FD8DC", "6B4A22", "E3BC63", "A67A34")), clear=38)
+plate("hull_plate", *map(rgb, ("46555E", "5A6B74", "2C373E", "8FA0A6")))
 
 # A row of flowers between two birch rails.
 trim("trim_terraces", [
@@ -377,6 +490,86 @@ trim("trim_sandbox", [
     "dbbbbbbbbbbbbbbd",
     "dddddddddddddddd",
 ], {"d": "8A6F42", "b": "E6D5A0", "B": "D2BE85", "s": "BFA86C", "c": "EADCAE", "r": "7E4B33", "R": "9A6044"})
+
+# Waves between two brass rails, and a hatch wheel where they meet.
+trim("trim_cache", [
+    "dddddddddddddddd",
+    "bbbbbbbbbbbbbbbb",
+    "BBBBBBBBBBBBBBBB",
+    "ssssssssssssssss",
+    "cccccccccccccccc",
+    "ccwwwcccccwwwccc",
+    "cwwcwwcccwwcwwcc",
+    "cwcccwccc" "wcccwcc",
+    "wwccwwccwwccwwcc",
+    "wcccccccwccccccc",
+    "wwccccwwwwccccww",
+    "WwwwwwwWWwwwwwwW",
+    "ssssssssssssssss",
+    "bbbbbbbbbbbbbbbb",
+    "BBBBBBBBBBBBBBBB",
+    "dddddddddddddddd",
+], [
+    "dddddddddddddddd",
+    "dbbbbbbbbbbbbbbd",
+    "dbBBBBBBBBBBBBbd",
+    "dbBssssssssssBbd",
+    "dbBsccbbbbccsBbd",
+    "dbBscbbccbbcsBbd",
+    "dbBsbbcbbcbbsBbd",
+    "dbBsbcbBBbcbsBbd",
+    "dbBsbcbBBbcbsBbd",
+    "dbBsbbcbbcbbsBbd",
+    "dbBscbbccbbcsBbd",
+    "dbBsccbbbbccsBbd",
+    "dbBssssssssssBbd",
+    "dbBBBBBBBBBBBBbd",
+    "dbbbbbbbbbbbbbbd",
+    "dddddddddddddddd",
+], {"d": "5E431C", "b": "D9AE55", "B": "B48A3C", "s": "6E5023", "c": "2F4A50", "w": "7FC0B8", "W": "A9DCD2"})
+
+# The walls of the harbour town.
+for paint, colour in (("white", "E9E8E0"), ("red", "96392F"), ("ochre", "C6983F"), ("slate", "6F8A97"), ("gray", "85796A")):
+    clapboard(f"clapboard_{paint}", colour)
+shingles("shingles_slate", "4C5560")
+shingles("shingles_slate_snowy", "4C5560", snow="F4F8FA")
+
+# A compass star on slate blue, between two white painted boards.
+trim("trim_cold_storage", [
+    "dddddddddddddddd",
+    "wwwwwwwwwwwwwwww",
+    "WWWWWWWWWWWWWWWW",
+    "ssssssssssssssss",
+    "bbbbbbbyYbbbbbbb",
+    "bbbbbbbyYbbbbbbb",
+    "bbbbbByyYYBbbbbb",
+    "ybbyyyyyYYYYYbbY",
+    "ybbYYYYYyyyyybbY",
+    "bbbbbBYYyyBbbbbb",
+    "bbbbbbbYybbbbbbb",
+    "bbbbbbbYybbbbbbb",
+    "ssssssssssssssss",
+    "wwwwwwwwwwwwwwww",
+    "WWWWWWWWWWWWWWWW",
+    "dddddddddddddddd",
+], [
+    "dddddddddddddddd",
+    "dwwwwwwwwwwwwwwd",
+    "dwWWWWWWWWWWWWwd",
+    "dwWssssssssssWwd",
+    "dwWsbbbyYbbbsWwd",
+    "dwWsbByyYYBbsWwd",
+    "dwWsbyBbbBYbsWwd",
+    "dwWsyybrrbYYsWwd",
+    "dwWsYYbrrbyysWwd",
+    "dwWsbYBbbBybsWwd",
+    "dwWsbBYYyyBbsWwd",
+    "dwWsbbbYybbbsWwd",
+    "dwWssssssssssWwd",
+    "dwWWWWWWWWWWWWwd",
+    "dwwwwwwwwwwwwwwd",
+    "dddddddddddddddd",
+], {"d": "8E9A9E", "w": "F0F1EC", "W": "DADFDD", "s": "46606E", "b": "5F7E8E", "B": "7D9AA8", "y": "F6F1E0", "Y": "D5CDB4", "r": "B5483C"})
 
 puzzle_tile({
     "off": (["............", "............", "..oooooooo..", "..o......o..", "..o......o..", "..o......o..",
