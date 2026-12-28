@@ -27,9 +27,8 @@ import org.joml.Matrix4f;
 public final class Skies {
     private Skies() {}
 
-    private static final Vec3 EVENING = new Vec3(1, 0.8, 0.76);
     private static final List<Scene> SCENES = List.of(new TerracesScene(), new SandboxScene(), new ColdScene(), new CacheScene(),
-            new OpenScene(LongWay.ORIGIN.north(470), 400, 530, EVENING), new OpenScene(LastTown.ORIGIN, 400, 400, EVENING));
+            HomewardScene.road(LongWay.ORIGIN.north(470)), HomewardScene.town(LastTown.ORIGIN));
     private static final Scene ELSEWHERE = new OpenScene();
 
     public static void init(IEventBus modBus) {

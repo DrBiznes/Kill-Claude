@@ -3,6 +3,8 @@ package com.killclaude.client.sky;
 import com.killclaude.rooms.content.sandbox.Sandbox;
 import com.killclaude.rooms.sculpt.Noise;
 import com.mojang.blaze3d.vertex.VertexBuffer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -17,11 +19,12 @@ final class SandboxScene extends Scene {
     private static final double LAWN = 60, BOARDS = Sandbox.FRAME + 6, FENCE = 430, END = 900;
     private static final int GRASS = 0x6DA13F, GRASS2 = 0x7BB04A, EARTH = 0x6B4A2F, PLANK = 0xF3EFE4, BARK = 0x6E4A2C, LEAVES = 0x4C8A36, LEAVES2 = 0x5B9A3E, BRICK = 0xC8694B, WALL = 0xF2DDB0, ROOF = 0x9C4433, GLASS = 0x9CC9E8, FRAME = 0xFBF8EE, FUR = 0x4A4A52;
     private static final Vec3 CAT = new Vec3(170, LAWN + 84, -FENCE);
-    private static final Vec3 DUSTY = new Vec3(0.9, 0.8, 0.6);
+    private static final Vec3 DUSTY = new Vec3(0.88, 0.75, 0.53), GRAINS = new Vec3(0.97, 0.88, 0.68);
 
     private final FarLevel level = new FarLevel("sandbox", new Vector3f(1, 1, 1));
     private final HighClouds clouds = new HighClouds(0x5A2D, 420, 0.34f, 0.06f);
-    private final Flakes sand = new Flakes(new Flakes.Kind(26, 0.05f, 0.6f, 0, true), 1500, 0x5A4DL);
+    private final Flakes sand = new Flakes(new Flakes.Kind(26, 0.045f, 0.32f, 0, true), 3600, 0x5A4DL);
+    private final Dust dust = new Dust(0xD15L);
     private @Nullable VertexBuffer garden, tail;
 
     SandboxScene() {
@@ -33,6 +36,13 @@ final class SandboxScene extends Scene {
         double gust = Skies.strength(Weather.SAND);
         // The furthest thing to walk to stays in sight.
         return new float[] {(float) Mth.lerp(gust, 220, 60), (float) Mth.lerp(gust, 1300, 480)};
+    }
+
+    /** The air itself turns to sand. */
+    @Override
+    Vec3 haze(Vec3 eye) {
+        Vec3 calm = Vec3.fromRGB24(Minecraft.getInstance().level.getBiome(BlockPos.containing(eye)).value().getFogColor());
+        return calm.lerp(DUSTY, 0.85 * gust());
     }
 
     @Override
@@ -48,13 +58,21 @@ final class SandboxScene extends Scene {
         // Its tail hangs over the fence and swings, a piece at a time.
         for (int i = 0; i < 6; i++) drop.draw(tail, origin.x + CAT.x + 32 + Math.sin(frame.time() * 0.045 - i * 0.5) * i * 2.2, origin.y + CAT.y - i * 8, origin.z + CAT.z + 9);
         drop.done();
+        Dust.sky(frame, gust(), DUSTY);
         level.draw(frame, reach(frame.eye(), 0));
     }
 
     @Override
     void veil(Frame frame) {
-        double gust = Skies.strength(Weather.SAND);
-        sand.draw(frame, 0.05 + 0.95 * gust, new Vec3(0.28 + 0.4 * gust, -0.02, 0.1 + 0.16 * gust), DUSTY, (float) (0.35 + 0.3 * gust));
+        double gust = gust();
+        Vec3 wind = new Vec3(0.28 + 0.4 * gust, -0.02, 0.1 + 0.16 * gust);
+        dust.draw(frame, gust, wind, DUSTY);
+        sand.draw(frame, 0.03 + 0.97 * gust, wind, GRAINS, (float) (0.4 + 0.45 * gust));
+    }
+
+    /** 0 while it is calm, 1 in a sandstorm. */
+    private static double gust() {
+        return Mth.clamp((Skies.strength(Weather.SAND) - Weather.SAND.least) / (1 - Weather.SAND.least), 0, 1);
     }
 
     private static VertexBuffer garden() {

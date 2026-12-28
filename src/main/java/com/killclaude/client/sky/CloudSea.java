@@ -20,8 +20,18 @@ final class CloudSea {
     private static final int CELL = 12, OUT = 48, NEAR = 26;
     private static final float SWELL = 10, STEP = 2;
 
+    private final boolean melts;
     private @Nullable VertexBuffer near, far;
     private int builtX = Integer.MIN_VALUE, builtZ;
+
+    CloudSea() {
+        this(false);
+    }
+
+    /** @param melts its rim thins out into whatever sky is behind it. For a low sun: the haze has one colour, and that sky has two */
+    CloudSea(boolean melts) {
+        this.melts = melts;
+    }
 
     private static double drift(Frame frame) {
         return frame.time() * 0.03 % 1_000_000;
@@ -56,7 +66,7 @@ final class CloudSea {
     }
 
     private void draw(Backdrop drop, Frame frame, VertexBuffer mesh, Vec3 color) {
-        drop.haze(REACH * 0.25f, REACH * 0.97f).tint(color.x, color.y, color.z, 1).draw(mesh, builtX * CELL - drift(frame), LEVEL, builtZ * CELL);
+        drop.haze(REACH * 0.25f, REACH * (melts ? 1.6f : 0.97f)).tint(color.x, color.y, color.z, 1).draw(mesh, builtX * CELL - drift(frame), LEVEL, builtZ * CELL);
     }
 
     private static float height(int x, int z) {
@@ -64,11 +74,16 @@ final class CloudSea {
         return (float) (Math.round(Math.max(-1, Math.min(1, (n - 0.5) * 4.5)) * SWELL / STEP) * STEP);
     }
 
-    private static VertexBuffer mesh(float[] heights, boolean near) {
+    private VertexBuffer mesh(float[] heights, boolean near) {
         FarMesh out = new FarMesh();
         int row = 2 * OUT + 2;
         for (int i = -OUT; i < OUT; i++) for (int j = -OUT; j < OUT; j++) {
             if ((i >= -NEAR && i < NEAR && j >= -NEAR && j < NEAR) != near) continue;
+            if (melts) {
+                double left = 1 - Math.hypot(i + 0.5, j + 0.5) / OUT;
+                if (left < 0.02) continue;
+                out.alpha((float) Math.min(1, left / 0.4));
+            }
             int at = (i + OUT + 1) * row + j + OUT + 1;
             float h = heights[at], x = i * CELL, z = j * CELL;
             // Troughs are a little darker, so the swell reads from above.
