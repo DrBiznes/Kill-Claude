@@ -175,6 +175,8 @@ public final class Ambience {
     // ---- Air ------------------------------------------------------------------------------------
 
     private static void place(ClientLevel level, Vec3 ear) {
+        // Its biome is only known once it has arrived.
+        if (!level.hasChunkAt(BlockPos.containing(ear))) return;
         Air now = forced != null ? forced : Air.of(level, level.getBiome(BlockPos.containing(ear)).unwrapKey().map(key -> key.location().getPath()).orElse(""));
         if (now == air) return;
         air = now;
