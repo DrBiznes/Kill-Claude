@@ -97,6 +97,11 @@ public final class TippingDeck implements KinematicMover.Path {
             }
 
             @Override
+            public double topSpin() {
+                return 1;
+            }
+
+            @Override
             public double pitch(double seconds) {
                 return Math.toRadians(most) * Math.sin(seconds);
             }

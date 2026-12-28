@@ -84,6 +84,8 @@ final class ColdScene extends Scene {
         // Soft and seldom: it glows up in the storm and never lights the town.
         boolean flashes = Noise.at(0xF1A5, beat, 0, 0) > 0.55 && since > 0 && since < FLASH && !Minecraft.getInstance().options.hideLightningFlash().get();
         double flash = flashes ? Math.min(since / 3, 1 - since / FLASH) * strength : 0;
+        // The storm stands behind the mountain and the ship, also where they are only drawn from afar.
+        level.depth(frame, reach(frame.eye(), 0));
         storm.draw(frame, origin, figures, haze(frame.eye()), strength, flash, (float) (Noise.at(0xF1A6, beat * 3, 0, 0) * Mth.TWO_PI * 2));
         beam(frame, origin.add(LAMP));
         // The wind comes from the sea in the north.

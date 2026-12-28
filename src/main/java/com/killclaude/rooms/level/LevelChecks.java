@@ -433,6 +433,13 @@ public final class LevelChecks {
         if (Math.abs(drop.getY() - hook.land().getY()) > 1 || drop.distManhattan(hook.land()) > 5) out.add("hook " + hook.id() + " lets go over " + drop.toShortString() + ", not " + hook.land().toShortString());
     }
 
+    /**
+     * How far into a platform's blocks the level may come before the two touch. {@link com.killclaude.physics.SableBridge#slim}
+     * leaves a sixteenth at each side: one that slides may be flush with the level and no closer, so that it never rests
+     * against it. The corners of one that turns may graze by most of that sixteenth, in passing.
+     */
+    private static final double FLUSH = 0.01, GRAZE = 0.05;
+
     /** A platform must not touch the level anywhere on its way. */
     private static void sweep(List<String> out, Site site, Site.Body body, KinematicMover.Path path) {
         Set<BlockPos> cells = new HashSet<>();
@@ -444,13 +451,14 @@ public final class LevelChecks {
         }
         if (cells.isEmpty()) return;
         middle = middle.scale(1.0 / cells.size());
+        double tight = path.topSpin() > 0 ? GRAZE : FLUSH;
         for (double t = 0; t < 60; t += 0.1) {
             Vec3 offset = path.offset(t);
             double sin = Math.sin(path.yaw(t)), cos = Math.cos(path.yaw(t)), dip = Math.sin(-path.pitch(t)), flat = Math.cos(path.pitch(t));
             for (BlockPos cell : cells) {
                 for (int corner = 0; corner < 8; corner++) {
-                    double x = cell.getX() + ((corner & 1) == 0 ? 0.05 : 0.95) - middle.x, across = cell.getZ() + ((corner & 2) == 0 ? 0.05 : 0.95) - middle.z;
-                    double high = cell.getY() + ((corner & 4) == 0 ? 0.05 : 0.95) - middle.y, z = high * dip + across * flat;
+                    double x = cell.getX() + ((corner & 1) == 0 ? tight : 1 - tight) - middle.x, across = cell.getZ() + ((corner & 2) == 0 ? tight : 1 - tight) - middle.z;
+                    double high = cell.getY() + ((corner & 4) == 0 ? tight : 1 - tight) - middle.y, z = high * dip + across * flat;
                     BlockPos at = BlockPos.containing(middle.x + offset.x + x * cos + z * sin, middle.y + high * flat - across * dip + offset.y,
                             middle.z + offset.z - x * sin + z * cos);
                     if (!cells.contains(at) && !site.volume.isOpen(at.getX(), at.getY(), at.getZ()) && !hasLeft(site, body, at, t)) {

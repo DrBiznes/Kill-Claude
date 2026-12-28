@@ -313,6 +313,8 @@ dependencies {
     // Sable: physics sub-levels (research/SABLE.md). Non-transitive: the jar carries Veil, the Rapier
     // natives and sable-companion jar-in-jar, and its POM drags in Create's dev setup.
     implementation("dev.ryanhcode.sable:sable-neoforge-${minecraft_version}:${sable_version}") { transitive = false }
+    // Only for SableBridge.slim: the solver is inside the jar above.
+    compileOnly("dev.ryanhcode.sable:sable-sable_rapier-${minecraft_version}:${sable_version}") { transitive = false }
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") { transitive = false }
     // Diorama: the minimap (docs/HUD_AND_UI.md §3). Client only, and it does nothing on a dedicated server.
     implementation "maven.modrinth:diorama-map:${diorama_version}+neoforge-${minecraft_version}"
