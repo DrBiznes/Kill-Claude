@@ -41,6 +41,7 @@ public final class Levels {
             for (String map : layer.maps()) ALL.put(map, () -> layer.build(map));
             for (Wings.Wing wing : layer.branches()) if (!wing.building() && !wing.made()) ALL.put(wing.id(), wing.level());
         }
+        for (Layer stage : Layers.ENDING) ALL.put(stage.id(), () -> stage.build(stage.id()));
         ALL.put("hub", HubPlan::build);
         ALL.put("hub_before", HubPlan::buildBefore);
         // The hub's new land (docs/HUB.md). It takes the place of the two above once its buildings are in.

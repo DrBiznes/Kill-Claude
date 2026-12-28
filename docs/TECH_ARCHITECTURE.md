@@ -197,7 +197,7 @@ How to build one: [ROOM_KIT.md](ROOM_KIT.md). This is only how the parts fit.
 | `rooms/level/SiteStamper` | Puts a site into `killclaude:run`, a slice per tick |
 | `rooms/level/LiveSite` | One site during one run, and what a level's code may do with it. Remembers every change and puts it back. The work is in its parts: `SiteSetup`, `LiveFights`, `LiveBodies`, `LiveGround`, `LivePortals`, `ZipRides`, `SiteChests`, `SiteLoot` |
 | `rooms/level/LevelChecks`, `Reachable` | What must hold before anyone plays it. Runs as game tests |
-| `layout/Layers`, `Layer` | Every layer as one definition: its map, landmark spots, branches and final bosses, and how the seed picks from them. `Layers.ROUTE` is what a run crosses |
+| `layout/Layers`, `Layer` | Every layer as one definition: its map, landmark spots, branches and final bosses, and how the seed picks from them. `Layers.ROUTE` is what a run crosses: for each layer the worlds it can be, and the seed picks one. `Layers.ENDING` is what follows the last layer ([dev/SAVING.md](dev/SAVING.md), "The ending") |
 | `layout/Wings` | The branches, one entry each |
 | `run/RunChoices` | Everything settled before a layer begins. Whoever wants to choose instead of the seed, replaces it here |
 | `run/Run` | The run: wools, finale, revive, win and wipe |
