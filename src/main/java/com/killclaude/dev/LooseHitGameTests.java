@@ -41,7 +41,7 @@ public final class LooseHitGameTests {
     private record Use(String name, int ticks, Runnable start) {}
 
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "loose_hits", timeoutTicks = 1200)
+    @GameTest(template = "empty", batch = "loose_hits", timeoutTicks = 2800)
     public static void everythingPushesACrate(GameTestHelper helper) {
         Stage s = new Stage(helper, AT);
         SableBridge.removeInside(s.level, new AABB(AT).inflate(30));
@@ -53,12 +53,19 @@ public final class LooseHitGameTests {
         uses.add(action(s, "dance", MeleeModule.TAB_AND_SHIFT.get(), true, 6, 30));
         uses.add(action(s, "legacy code", MeleeModule.LEGACY_CODE.get(), false, 1, 30));
         uses.add(action(s, "plunge", MeleeModule.LEGACY_CODE.get(), true, 1, 30));
+        uses.add(action(s, "git pull", MeleeModule.GIT_PULL.get(), false, 1, 30));
+        uses.add(action(s, "ban hammer", MeleeModule.BAN_HAMMER.get(), false, 1, 30));
+        uses.add(action(s, "ban", MeleeModule.BAN_HAMMER.get(), true, 1, 30));
+        uses.add(action(s, "zero latency", MeleeModule.ZERO_LATENCY.get(), false, 1, 30));
         // At the floor in front of the crate: thrown at the crate itself it bounces back to the thrower.
         Use grenade = action(s, "grenade", ThrownModule.HARD_RESET.get(), false, 1, 60);
         uses.add(new Use("grenade", 60, () -> {
             s.player.setXRot(60);
             grenade.start.run();
         }));
+        uses.add(action(s, "cherry pick", ThrownModule.CHERRY_PICKS.get(), false, 1, 30));
+        uses.add(action(s, "javelin", ThrownModule.THROW_EXCEPTION.get(), false, 24, 40));
+        uses.add(action(s, "zip bomb", ThrownModule.ZIP_BOMB.get(), false, 1, 50));
         uses.add(again(s, action(s, "spark", SpellModule.SPARK_WAND.get(), false, 4, 40)));
         uses.add(action(s, "thunderstrike", SpellModule.SPARK_WAND.get(), true, 40, 50));
         uses.add(action(s, "ember", SpellModule.EMBER_WAND.get(), false, 4, 30));
@@ -67,6 +74,11 @@ public final class LooseHitGameTests {
         uses.add(action(s, "ice wave", SpellModule.FROST_WAND.get(), true, 40, 60));
         uses.add(action(s, "black hole", SpellModule.BOOK_OF_GARBAGE_COLLECTION.get(), false, 1, 90));
         uses.add(action(s, "beam", SpellModule.BOOK_OF_FULL_ATTENTION.get(), false, 1, 60));
+        uses.add(again(s, action(s, "rock", SpellModule.HEAVY_LOAD.get(), false, 4, 40)));
+        uses.add(action(s, "heavy load", SpellModule.HEAVY_LOAD.get(), true, 30, 50));
+        uses.add(again(s, action(s, "night", SpellModule.DARK_MODE.get(), false, 4, 40)));
+        uses.add(action(s, "moon", SpellModule.DARK_MODE.get(), true, 1, 60));
+        uses.add(action(s, "meteor shower", SpellModule.SCROLL_OF_METEOR_SHOWER.get(), false, 1, 80));
         uses.add(action(s, "interrupt", SpellModule.SCROLL_OF_INTERRUPT.get(), false, 1, 30));
         for (String gun : new String[] {"token_stream", "full_stop"}) {
             uses.add(again(s, new Use(gun, 40, () -> {

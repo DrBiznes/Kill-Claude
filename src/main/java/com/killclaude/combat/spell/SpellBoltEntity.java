@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * Never saved.
  */
 public class SpellBoltEntity extends Entity {
-    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK }
+    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SpellBoltEntity.class, EntityDataSerializers.BYTE);
 
@@ -40,6 +40,9 @@ public class SpellBoltEntity extends Entity {
     private int life = SpellTuning.BOLT_LIFE;
     private int age;
     private int casterId = -1;
+    /** Ticks it still hangs in the air before it flies where its caster looks then. */
+    private int waits;
+    private double speed;
 
     public SpellBoltEntity(EntityType<? extends SpellBoltEntity> type, Level level) {
         super(type, level);
@@ -59,13 +62,28 @@ public class SpellBoltEntity extends Entity {
         return bolt;
     }
 
+    /** One that appears somewhere near the caster, waits, and then flies to where they look. */
+    static void wait(ServerPlayer owner, Kind kind, Vec3 start, int ticks, double speed, int life) {
+        SpellBoltEntity bolt = new SpellBoltEntity(SpellModule.BOLT_ENTITY.get(), owner.level());
+        bolt.ownerId = owner.getUUID();
+        bolt.casterId = owner.getId();
+        bolt.entityData.set(KIND, (byte) kind.ordinal());
+        bolt.life = life + ticks;
+        bolt.waits = ticks;
+        bolt.speed = speed;
+        bolt.setPos(start);
+        owner.level().addFreshEntity(bolt);
+    }
+
     private double damage() {
         return switch (kind()) {
             case SPARK -> SpellTuning.SPARK_DAMAGE;
             case EMBER -> SpellTuning.EMBER_DAMAGE;
             case FROST -> SpellTuning.FROST_DAMAGE;
             case ECHO -> SpellTuning.ECHO_DAMAGE;
-            case FORK -> 0;
+            case ROCK -> SpellTuning.ROCK_DAMAGE;
+            case NIGHT -> SpellTuning.NIGHT_DAMAGE;
+            case FORK, MOON -> 0;
         };
     }
 
@@ -85,17 +103,37 @@ public class SpellBoltEntity extends Entity {
         ServerPlayer owner = owner();
         if (owner == null || owner.level() != level() || ++age > life) {
             if (owner != null && kind() == Kind.FORK) Spells.forkBomb(owner, position());
+            if (owner != null && owner.level() == level() && kind() == Kind.MOON) Spells.moonBursts(owner, position());
             discard();
             return;
         }
+        if (waits > 0) {
+            if (kind() == Kind.ROCK) setPos(getX(), getY() + SpellTuning.ROCK_RISE, getZ());
+            if (--waits > 0) return;
+            Vec3 way = Spells.aim(owner, SpellTuning.AIM_RANGE).subtract(position());
+            // Something right in front of the caster's nose may lie behind it.
+            setDeltaMovement((way.dot(owner.getLookAngle()) > 0.5 ? way.normalize() : owner.getLookAngle()).scale(speed));
+        }
         Vec3 vel = getDeltaMovement();
-        if (kind() == Kind.SPARK) vel = seek(owner, vel);
+        if (kind() == Kind.SPARK) vel = seek(owner, vel, SpellTuning.SPARK_TURN);
+        if (kind() == Kind.NIGHT) vel = seek(owner, vel, SpellTuning.NIGHT_TURN);
         setDeltaMovement(vel);
 
         Vec3 from = position();
         Vec3 to = from.add(vel);
         BlockHitResult block = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         Vec3 end = block.getType() == HitResult.Type.MISS ? to : SableBridge.toWorld(level(), block.getLocation());
+
+        if (kind() == Kind.MOON) {
+            // It goes through everybody, and only a wall stops it.
+            setPos(end);
+            Spells.moonPasses(owner, end, age);
+            if (block.getType() == HitResult.Type.MISS) return;
+            LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.METEOR, owner);
+            Spells.moonBursts(owner, end.subtract(vel.normalize().scale(0.3)));
+            discard();
+            return;
+        }
 
         AABB sweep = getBoundingBox().expandTowards(end.subtract(from)).inflate(SpellTuning.BOLT_HIT_INFLATE);
         LivingEntity target = level().getEntitiesOfClass(LivingEntity.class, sweep, e -> KitTargeting.isValidTarget(owner, e)).stream()
@@ -115,7 +153,7 @@ public class SpellBoltEntity extends Entity {
     }
 
     /** Turn a little toward the nearest enemy ahead. */
-    private Vec3 seek(ServerPlayer owner, Vec3 vel) {
+    private Vec3 seek(ServerPlayer owner, Vec3 vel, double turn) {
         Vec3 here = position();
         Vec3 dir = vel.normalize();
         LivingEntity best = null;
@@ -132,7 +170,7 @@ public class SpellBoltEntity extends Entity {
         }
         if (best == null) return vel;
         Vec3 want = best.position().add(0, best.getBbHeight() / 2, 0).subtract(here).normalize();
-        Vec3 turned = dir.add(want.subtract(dir).scale(SpellTuning.SPARK_TURN)).normalize();
+        Vec3 turned = dir.add(want.subtract(dir).scale(turn)).normalize();
         return turned.scale(vel.length());
     }
 

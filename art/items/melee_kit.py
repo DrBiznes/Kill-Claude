@@ -18,7 +18,11 @@ LEATHER = {"l": (70, 43, 33), "L": (114, 72, 49)}
 CLAY = {"c": (156, 72, 50), "C": (217, 119, 87), "O": (244, 164, 128)}
 CREAM = {"n": (164, 156, 142), "N": (214, 208, 194), "W": (246, 243, 234)}
 STONE = {"r": (74, 72, 68), "s": (112, 108, 99), "S": (150, 145, 131), "e": (92, 104, 74)}
-COLOURS = {**INK, **TEAL, **BRASS, **LEATHER, **CLAY, **CREAM, **STONE}
+CHERRY = {"X": (232, 72, 80), "x": (196, 40, 54), "z": (146, 26, 42), "j": (72, 120, 58), "J": (118, 172, 84)}
+STEEL = {"a": (148, 160, 174), "A": (212, 222, 232)}
+NIGHT = {"f": (9, 11, 16), "d": (20, 23, 32), "D": (46, 53, 68)}
+SILVER = {"v": (138, 150, 172), "V": (202, 212, 226), "M": (244, 248, 255)}
+COLOURS = {**CHERRY, **STEEL, **NIGHT, **SILVER, **INK, **TEAL, **BRASS, **LEATHER, **CLAY, **CREAM, **STONE}
 GLOWS = set("tw")
 # Where a drawing lies: which axis runs right, which runs down, which is its thickness, and their directions.
 PLANES = {"side": ((2, 1), (1, -1), 0), "front": ((0, -1), (1, -1), 2), "top": ((0, 1), (2, 1), 1)}
@@ -72,6 +76,16 @@ class Weapon:
             _, x1, y1 = best
             left -= {(x, y) for x in range(x0, x1) for y in range(y0, y1)}
             self._box(cell, (x0, y0, x1, y1), (ox, oy), cell[x0, y0], at, plane, turn)
+
+    def ball(self, at, faces, turn=None, glows=GLOWS):
+        """A rounded stone: a cube whose faces each stand out by a pixel. faces: the square drawings for front, side and top."""
+        n = len(faces[0].split())
+        for art, plane in zip(faces, ("front", "side", "top")):
+            (ra, rs), (da, ds), _ = PLANES[plane]
+            corner = list(at)
+            corner[ra] -= rs * n / 2
+            corner[da] -= ds * n / 2
+            self.draw(art, {"*": n + 2}, corner, plane, turn, glows)
 
     def _box(self, cell, rect, tile, kind, at, plane, turn):
         (ra, rs), (da, ds), ta = PLANES[plane]
@@ -127,14 +141,14 @@ class Weapon:
             e["neoforge_data"] = {"block_light": 15, "sky_light": 15}
         self.elements.append(e)
 
-    def write(self, display, overrides=None, light="side"):
+    def write(self, display, overrides=None, light="side", credit="art/items/melee_models.py"):
         """light: how it is lit in a slot; "front" for a weapon that shows one flat side there."""
         (ASSETS / f"textures/item/{self.name}.png").parent.mkdir(parents=True, exist_ok=True)
         self.img.save(ASSETS / f"textures/item/{self.name}.png")
         tex = f"killclaude:item/{self.name}"
         for e in self.elements:
             assert all(-16 <= n <= 32 for n in e["from"] + e["to"]), (self.name, e["from"], e["to"])
-        model = {"credit": "art/items/melee_models.py", "gui_light": light, "textures": {"all": tex, "particle": tex}, "elements": self.elements, "display": display}
+        model = {"credit": credit, "gui_light": light, "textures": {"all": tex, "particle": tex}, "elements": self.elements, "display": display}
         if overrides:
             model["overrides"] = overrides
         (ASSETS / f"models/item/{self.name}.json").write_text(json.dumps(model, separators=(",", ":")) + "\n")

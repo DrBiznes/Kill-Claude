@@ -3,6 +3,7 @@ package com.killclaude.combat.melee;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -11,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -98,6 +100,54 @@ final class MeleeFx {
         KitFx.particles(level, ParticleTypes.EXPLOSION, middle.add(0, 0.3, 0), 1, 0, 0);
         KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, 0.7f);
         KitFx.sound(player, SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 0.7f);
+    }
+
+    /** The chain of the hook, from the hand to its end. */
+    static void chain(ServerPlayer player, Vec3 to) {
+        Vec3 from = player.getEyePosition().add(0, -0.5, 0).add(player.getLookAngle().scale(0.8)), way = to.subtract(from);
+        int links = (int) Math.max(1, way.length() / 0.45);
+        for (int i = 1; i <= links; i++) KitFx.particles(player.serverLevel(), i == links ? KitFx.TEAL_BIG : KitFx.TEAL_SMALL, from.add(way.scale(i / (double) links)), 1, 0, 0);
+    }
+
+    /** From below, up and away. */
+    static void banned(ServerPlayer player, double reach) {
+        Vec3 ahead = KitTargeting.horizontalLook(player), side = new Vec3(-ahead.z, 0, ahead.x);
+        for (int i = 0; i < 22; i++) {
+            double a = Math.toRadians(-20 + i * 6);
+            Vec3 at = player.position().add(ahead.scale(Math.cos(a) * reach * 0.85)).add(0, 0.8 + Math.sin(a) * 2.2, 0);
+            for (int across = -1; across <= 1; across++) KitFx.particles(player.serverLevel(), KitFx.TEAL_BIG, at.add(side.scale(across * 0.3)), 1, 0.03, 0);
+        }
+        dig(player.serverLevel(), player.position().add(ahead.scale(1.5)), 16);
+        KitFx.sound(player, SoundEvents.MACE_SMASH_AIR, 1, 0.7f);
+        KitFx.sound(player, SoundEvents.ANVIL_LAND, 0.5f, 0.8f);
+    }
+
+    /** Somebody has met a wall. */
+    static void wall(LivingEntity target) {
+        ServerLevel level = (ServerLevel) target.level();
+        Vec3 at = target.getBoundingBox().getCenter();
+        KitFx.particles(level, ParticleTypes.EXPLOSION, at, 1, 0, 0);
+        KitFx.particles(level, KitFx.TEAL_BIG, at, 18, 0.5, 0.1);
+        KitFx.sound(level, at, SoundEvents.ANVIL_LAND, 0.7f, 1.3f);
+    }
+
+    /** A thin ring of light at once, and a line through everybody whom it will turn out to have cut. */
+    static void drawn(ServerPlayer player, double reach, List<LivingEntity> targets, boolean sharp) {
+        ServerLevel level = player.serverLevel();
+        Vec3 middle = player.position().add(0, 1.1, 0);
+        for (int i = 0; i < 72; i++) {
+            Vec3 way = new Vec3(Math.cos(i * Math.PI / 36), 0, Math.sin(i * Math.PI / 36));
+            KitFx.particles(level, KitFx.TEAL, middle.add(way.scale(reach)), 1, 0, 0);
+            if (sharp) KitFx.particles(level, KitFx.TEAL_BIG, middle.add(way.scale(reach * 0.6)), 1, 0, 0);
+        }
+        for (LivingEntity target : targets) {
+            Vec3 at = target.getBoundingBox().getCenter(), from = KitTargeting.away(player, target), across = new Vec3(-from.z, 0.5, from.x).normalize();
+            double half = target.getBbWidth() * 0.5 + 0.9;
+            for (double d = -half; d <= half; d += 0.15) KitFx.particles(level, KitFx.TEAL_SMALL, at.add(across.scale(d)), 1, 0, 0);
+            KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, at, 1, 0, 0);
+        }
+        KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 2);
+        KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6f, 1.9f);
     }
 
     /** Crumbs of whatever the floor is there. */
