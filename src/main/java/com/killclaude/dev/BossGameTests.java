@@ -2,6 +2,10 @@ package com.killclaude.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.combat.gun.ArtificeBridge;
+import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.GunTuning;
+import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.dev.ItemGameTests.Stage;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
@@ -26,12 +30,18 @@ import com.killclaude.layout.Layers;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -272,6 +282,89 @@ public final class BossGameTests {
         helper.succeedWhen(() -> {
             helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState() + " at " + boss.position().subtract(foot));
             helper.assertTrue(seen[1] && seen[2] && seen[3], "it skipped a round");
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
+    /** Aimed at from a deck with a real pole behind it, the coupling takes one shot, whatever it was shot with. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
+    public static void stationmasterIsUncoupledByAShot(GameTestHelper helper) {
+        shootTheCoupling(helper, new BlockPos(-52, 126, -10), List.of(gun(GunKit.starterGun(GunTuning.BLACKPOWDER_REVOLVER)),
+                gun(GunKit.starterGun(GunTuning.BLUNDERBUSS)), player -> {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SpellModule.SPARK_WAND.get()));
+                    SpellModule.SPARK_WAND.get().press(player, player.getMainHandItem(), false);
+                }));
+    }
+
+    static Consumer<ServerPlayer> gun(ItemStack gun) {
+        return player -> {
+            player.setItemInHand(InteractionHand.MAIN_HAND, gun.copy());
+            ArtificeBridge.readyForTest(player);
+            if (!ArtificeBridge.fireForTest(player, player.getLookAngle())) throw new GameTestAssertException(gun.getHoverName().getString() + " did not fire");
+        };
+    }
+
+    /** One shot in each round, with the next of these. */
+    static void shootTheCoupling(GameTestHelper helper, BlockPos base, List<Consumer<ServerPlayer>> weapons) {
+        Stage s = new Stage(helper, base);
+        StationmasterEntity boss = EnemyEntities.STATIONMASTER.get().create(s.level);
+        Vec3 foot = Vec3.atBottomCenterOf(base.offset(0, 1, 6));
+        // The stage is only cut out seven blocks high, and this goes on above that.
+        for (BlockPos at : BlockPos.betweenClosed(base.offset(-8, 8, -3), base.offset(8, 13, 15))) s.level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+        for (int y = 0; y < 12; y++) s.level.setBlockAndUpdate(BlockPos.containing(foot).above(y), Blocks.IRON_BLOCK.defaultBlockState());
+        boss.setArena(new StationmasterEntity.Arena() {
+            @Override
+            public Vec3 foot() {
+                return foot;
+            }
+
+            @Override
+            public double[] stops() {
+                return new double[] {5, 7};
+            }
+
+            @Override
+            public boolean onDeck(Vec3 at) {
+                return Math.hypot(at.x - foot.x, at.z - foot.z) < 9;
+            }
+
+            @Override
+            public void ride(double speed) {}
+        });
+        boss.moveTo(foot.x, foot.y + 5, foot.z + StationmasterEntity.POLE, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        boolean[] opened = new boolean[4];
+        int[] wait = {0}, shotIn = {0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (state == EnemyState.YANKED) opened[boss.round()] = true;
+            if (boss.isFreed() || state == EnemyState.YANKED || state == EnemyState.BREAKING || state == EnemyState.SPAWNING) return;
+            if (boss.isDown()) {
+                s.hit(boss, 1000);
+                return;
+            }
+            Vec3 deck = new Vec3(foot.x, boss.getY(), foot.z).add(KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(-6));
+            s.player.teleportTo(deck.x, deck.y, deck.z);
+            s.player.setOnGround(true);
+            s.player.lookAt(EntityAnchorArgument.Anchor.EYES, boss.coupling());
+            int round = boss.round();
+            if (shotIn[0] == round) {
+                s.check(--wait[0] > 0, "shot " + round + " went past the coupling");
+                return;
+            }
+            wait[0] = state == EnemyState.RECOVER ? wait[0] + 1 : 0;
+            if (wait[0] < 12) return;
+            weapons.get(round - 1).accept(s.player);
+            shotIn[0] = round;
+            wait[0] = 12;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] && opened[2] && opened[3], "it skipped a round");
+            for (int y = 0; y < 12; y++) s.level.setBlockAndUpdate(BlockPos.containing(foot).above(y), Blocks.AIR.defaultBlockState());
             boss.discard();
             s.player.getServer().getPlayerList().remove(s.player);
         });
