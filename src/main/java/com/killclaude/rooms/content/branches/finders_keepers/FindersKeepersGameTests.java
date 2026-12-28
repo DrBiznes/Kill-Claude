@@ -1,21 +1,31 @@
 package com.killclaude.rooms.content.branches.finders_keepers;
 
 import com.killclaude.KillClaude;
+import com.killclaude.director.Economy;
 import com.killclaude.enemy.EnemyEntities;
-import com.killclaude.enemy.TokenEntity;
+import com.killclaude.enemy.EvictorEntity;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.run.save.Facts;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * Game tests for Finders Keepers: level reachability/unguarded checks and the treasure-heist rules
- * (thief steals, damage event drops immediately, walk-over returns, tipped shelf blocks hole).
+ * Game tests for Finders Keepers: level reachability/unguarded checks, real EvictorEntity + GoldenThings
+ * pickup cancellation and plinth return, mutual-exclusion shelf tipping, Economy.pay scaling, and Facts
+ * persistence of lost treasures.
  */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
@@ -36,81 +46,117 @@ public final class FindersKeepersGameTests {
         helper.succeed();
     }
 
-    /** Thief steals a treasure, taking damage drops it via LivingDamageEvent.Post, and walking over it returns it. */
+    /**
+     * GoldenThings pickup is always cancelled for players (never lands in bag), walking over a dropped
+     * golden thing teleports it back to its plinth slot, and EvictorEntity.steal wires up cleanly.
+     */
     @GameTest(template = "empty", batch = BATCH)
-    public static void stealHitDropAndReturn(GameTestHelper helper) {
+    public static void evictorAndGoldenPickupReturn(GameTestHelper helper) {
         TreasureHeist.init();
-        TreasureHeist.Plan plan = testPlan();
-        TreasureHeist.Session session = new TreasureHeist.Session(plan);
-        TokenEntity thief = EnemyEntities.TOKEN.get().create(helper.getLevel());
-        helper.assertTrue(thief != null, "failed to create TokenEntity");
-        BlockPos worldPos = helper.absolutePos(new BlockPos(2, 2, 2));
-        thief.moveTo(worldPos.getX() + 0.5, worldPos.getY(), worldPos.getZ() + 0.5, 0, 0);
-        thief.addTag(TreasureHeist.THIEF_TAG);
-        helper.getLevel().addFreshEntity(thief);
+        Vec3 plinthWorld = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))).add(0, 0.55, 0);
+        Vec3 droppedWorld = plinthWorld.add(4.0, 0, 0);
+        Vec3 holeWorld = plinthWorld.add(-6.0, 0, 0);
 
+        ItemEntity golden = GoldenThings.put(helper.getLevel(), GoldenThings.SPOON.get(), droppedWorld);
+        AtomicInteger returns = new AtomicInteger();
+        TreasureHeist.trackGoldenItem(golden, plinthWorld, returns::incrementAndGet);
+
+        EvictorEntity evictor = EnemyEntities.EVICTOR.get().create(helper.getLevel());
+        helper.assertTrue(evictor != null, "failed to create EvictorEntity");
+        evictor.moveTo(holeWorld.x, holeWorld.y, holeWorld.z, 0, 0);
+        evictor.steal(List.of(holeWorld), thing -> {});
+        helper.getLevel().addFreshEntity(evictor);
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         try {
-            TreasureHeist.Treasure first = session.treasures.getFirst();
-            helper.assertTrue(first.state == TreasureHeist.State.ON_PLINTH, "expected ON_PLINTH");
-            helper.assertTrue(session.steal(thief, first), "thief should steal treasure");
-            helper.assertTrue(first.state == TreasureHeist.State.CARRIED, "expected CARRIED after steal");
-            helper.assertTrue(thief.getUUID().equals(first.carrierId), "carrierId should match thief");
+            helper.assertTrue(!golden.hasPickUpDelay(), "golden item should keep pickup delay at 0 for Evictors");
 
-            // Hitting the tagged thief must trigger LivingDamageEvent.Post and drop the treasure immediately.
-            first.pos = new Vec3(4.0, 1.5, 71.0);
-            thief.hurt(helper.getLevel().damageSources().generic(), 2.0f);
-            helper.assertTrue(first.state == TreasureHeist.State.DROPPED, "expected DROPPED after thief hurt");
-            helper.assertTrue(first.carrierId == null, "carrierId should be cleared after drop");
+            // Player touching dropped golden item: pickup cancelled and item teleported back to plinth.
+            ItemEntityPickupEvent.Pre firstTouch = new ItemEntityPickupEvent.Pre(player, golden);
+            NeoForge.EVENT_BUS.post(firstTouch);
+            helper.assertTrue(firstTouch.canPickup() == TriState.FALSE, "player must never pick up a golden thing");
+            helper.assertTrue(golden.position().distanceTo(plinthWorld) < 0.05,
+                    "dropped golden thing should return to plinth, was at " + golden.position());
+            helper.assertTrue(returns.get() == 1, "expected 1 return callback, got " + returns.get());
 
-            // Walking outside RETURN_RADIUS does not return it.
-            int far = session.returnNear(new Vec3(10.0, 1.0, 71.0), null);
-            helper.assertTrue(far == 0 && first.state == TreasureHeist.State.DROPPED, "far walk should not return treasure");
-
-            // Walking within RETURN_RADIUS returns it to the plinth.
-            int near = session.returnNear(new Vec3(4.5, 1.0, 71.5), null);
-            helper.assertTrue(near == 1 && first.state == TreasureHeist.State.ON_PLINTH, "near walk should return treasure to plinth");
-            helper.assertTrue(session.savedCount() == 5 && session.bonusTokens() == 5 * TreasureHeist.TOKENS_PER_SAVED,
-                    "expected 5 saved treasures and full bonus payout");
+            // Touching it again while already on the plinth still cancels pickup without re-triggering return.
+            ItemEntityPickupEvent.Pre plinthTouch = new ItemEntityPickupEvent.Pre(player, golden);
+            NeoForge.EVENT_BUS.post(plinthTouch);
+            helper.assertTrue(plinthTouch.canPickup() == TriState.FALSE, "plinth golden thing must still block pickup");
+            helper.assertTrue(returns.get() == 1, "already-on-plinth golden thing should not fire return again");
         } finally {
-            session.dispose();
-            thief.discard();
+            TreasureHeist.untrackGoldenItem(golden);
+            golden.discard();
+            evictor.discard();
         }
         helper.succeed();
     }
 
-    /** Tipping a shelf blocks its wall hole so thieves route to the other hole, and blocking both leaves no escape. */
+    /** Tipping one shelf shuts its hole and lifts the other so both holes are never blocked at once. */
     @GameTest(template = "empty", batch = BATCH)
-    public static void tippedShelfBlocksHole(GameTestHelper helper) {
+    public static void mutualExclusionShelfTipping(GameTestHelper helper) {
         TreasureHeist.Session session = new TreasureHeist.Session(testPlan());
-        try {
-            Vec3 nearWest = new Vec3(-12.0, 1.0, 71.0);
-            TreasureHeist.Hole before = session.nearestUnblockedHole(nearWest);
-            helper.assertTrue(before != null && "west".equals(before.id()), "west hole should be nearest initially");
+        helper.assertTrue(session.unblockedHoles().size() == 2, "both holes should start unblocked");
 
-            helper.assertTrue(session.blockHole("west"), "blocking west hole should succeed");
-            helper.assertTrue(!session.blockHole("west"), "blocking west hole twice should return false");
-            helper.assertTrue(session.isHoleBlocked("west"), "west hole should be marked blocked");
+        helper.assertTrue(session.tipHole("west"), "tipping west shelf should succeed");
+        helper.assertTrue(!session.tipHole("west"), "tipping west shelf twice should return false");
+        helper.assertTrue(session.isHoleBlocked("west") && !session.isHoleBlocked("east"),
+                "only west hole should be blocked");
+        helper.assertTrue(session.unblockedHoles().size() == 1 && "east".equals(session.unblockedHoles().getFirst().id()),
+                "only east hole should remain open");
 
-            TreasureHeist.Hole after = session.nearestUnblockedHole(nearWest);
-            helper.assertTrue(after != null && "east".equals(after.id()), "east hole should be nearest once west is blocked");
+        // Tipping east immediately lifts west back up.
+        helper.assertTrue(session.tipHole("east"), "tipping east shelf should succeed");
+        helper.assertTrue(session.isHoleBlocked("east") && !session.isHoleBlocked("west"),
+                "tipping east should lift west back up");
+        helper.assertTrue(session.unblockedHoles().size() == 1 && "west".equals(session.unblockedHoles().getFirst().id()),
+                "only west hole should remain open");
+        helper.succeed();
+    }
 
-            helper.assertTrue(session.blockHole("east"), "blocking east hole should succeed");
-            helper.assertTrue(session.nearestUnblockedHole(nearWest) == null, "no unblocked hole should remain");
-            helper.assertTrue(session.unblockedHoles().isEmpty(), "unblockedHoles should be empty");
+    /** Payout scales via Economy.pay and lost treasure indices persist in Facts across re-entry. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void economyPayAndFactsPersistence(GameTestHelper helper) {
+        TreasureHeist.Plan plan = testPlan();
+        Facts facts = new Facts();
+        Facts.Place place = facts.at(FindersKeepers.ID);
 
-            // Losing all 5 treasures gives 0 bonus tokens (never negative, never fails).
-            for (TreasureHeist.Treasure t : session.treasures) session.lose(t);
-            helper.assertTrue(session.savedCount() == 0 && session.bonusTokens() == 0, "losing all 5 should yield 0 bonus tokens");
-        } finally {
-            session.dispose();
-        }
+        TreasureHeist.Session first = new TreasureHeist.Session(plan);
+        helper.assertTrue(first.bonusTokens(1) == 5 * Economy.pay(TreasureHeist.BASE_TOKENS_PER_SAVED, 1),
+                "layer 1 full payout should use Economy.pay");
+        helper.assertTrue(first.bonusTokens(2) == 5 * Economy.pay(TreasureHeist.BASE_TOKENS_PER_SAVED, 2),
+                "layer 2 full payout should use Economy.pay");
+        helper.assertTrue(first.bonusTokens(1) == 25 && first.bonusTokens(2) == 40,
+                "expected 25 on L1 and 40 on L2, got " + first.bonusTokens(1) + " / " + first.bonusTokens(2));
+
+        // Lose treasures 1 and 3 and persist them into Facts.
+        helper.assertTrue(first.markLost(first.treasures.get(1), place), "marking index 1 lost should return true");
+        helper.assertTrue(!first.markLost(first.treasures.get(1), place), "marking index 1 lost twice should return false");
+        helper.assertTrue(first.markLost(first.treasures.get(3), place), "marking index 3 lost should return true");
+        helper.assertTrue(first.savedCount() == 3, "expected 3 saved treasures");
+        helper.assertTrue(first.bonusTokens(2) == 3 * Economy.pay(TreasureHeist.BASE_TOKENS_PER_SAVED, 2),
+                "partial payout should scale with saved count");
+
+        // Re-entering the room creates a fresh Session and restores lost items from Facts.
+        TreasureHeist.Session reloaded = new TreasureHeist.Session(plan);
+        reloaded.restoreLost(place);
+        helper.assertTrue(reloaded.treasures.get(1).lost && reloaded.treasures.get(3).lost,
+                "lost treasures 1 and 3 should stay lost after re-entry");
+        helper.assertTrue(!reloaded.treasures.get(0).lost && !reloaded.treasures.get(2).lost && !reloaded.treasures.get(4).lost,
+                "saved treasures should remain present after re-entry");
+        helper.assertTrue(reloaded.savedCount() == 3, "reloaded session should still have 3 saved treasures");
+
+        // Losing all remaining treasures pays 0.
+        for (TreasureHeist.Treasure t : reloaded.treasures) reloaded.markLost(t, place);
+        helper.assertTrue(reloaded.savedCount() == 0 && reloaded.bonusTokens(2) == 0,
+                "losing all 5 should yield 0 bonus tokens");
         helper.succeed();
     }
 
     private static TreasureHeist.Plan testPlan() {
-        TreasureHeist.Hole west = new TreasureHeist.Hole("west", new BlockPos(-16, 1, 71), new BlockPos(-15, 1, 71), "shelf_west", null);
-        TreasureHeist.Hole east = new TreasureHeist.Hole("east", new BlockPos(16, 1, 71), new BlockPos(15, 1, 71), "shelf_east", null);
+        TreasureHeist.Hole west = new TreasureHeist.Hole("west", new BlockPos(-16, 1, 71), new BlockPos(-15, 1, 71), "shelf_west");
+        TreasureHeist.Hole east = new TreasureHeist.Hole("east", new BlockPos(16, 1, 71), new BlockPos(15, 1, 71), "shelf_east");
         return new TreasureHeist.Plan("shelves", Site.box(-16, 1, 54, 16, 11, 88), new BlockPos(0, 1, 71),
-                List.of(west, east), false, TreasureHeist.THIEF_SPEED);
+                List.of(west, east), false);
     }
 }

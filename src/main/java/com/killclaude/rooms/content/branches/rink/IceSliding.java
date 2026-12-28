@@ -292,7 +292,7 @@ public final class IceSliding {
             Vec3 impactDir = target.position().subtract(body.position()).multiply(1, 0, 1);
             Vec3 pushDir = impactDir.lengthSqr() > 0.04 ? state.dir.scale(0.65).add(impactDir.normalize().scale(0.35)).normalize() : state.dir;
             Vec3 kb = pushDir.scale(0.65).add(0, 0.18, 0);
-            Combat.api().damage(DamageEvent.of(attacker, target, RinkTuning.STONE_SOURCE, DamageEvent.Kind.PHYSICS, RinkTuning.STONE_DAMAGE)
+            Combat.api().damage(DamageEvent.of(attacker, target, RinkTuning.STONE_SOURCE, DamageEvent.Kind.PHYSICS, RinkTuning.STONE_DAMAGE * damageScale())
                     .noCrit().knockback(kb).hitStop(2));
 
             Vec3 at = target.getBoundingBox().getCenter();
@@ -390,7 +390,7 @@ public final class IceSliding {
         slide.level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 10, 0.3, 0.3, 0.3, 0.08);
         slide.level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 6, 0.25, 0.25, 0.25, 0.08);
         if (alive) {
-            Combat.api().damage(DamageEvent.of(attacker, entity, RinkTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, RinkTuning.WALL_DAMAGE)
+            Combat.api().damage(DamageEvent.of(attacker, entity, RinkTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, RinkTuning.WALL_DAMAGE * damageScale())
                     .noCrit().knockback(slide.dir.scale(-0.2).add(0, 0.15, 0)).hitStop(2).proc(0.5, 1));
         }
     }
@@ -407,11 +407,12 @@ public final class IceSliding {
         Vec3 passDir = away.lengthSqr() > 0.04 ? slide.dir.scale(0.6).add(away.normalize().scale(0.4)).normalize() : slide.dir;
         double passedSpeed = slide.speed * RinkTuning.ENEMY_PASS_ON;
 
-        // Hurt both for 8 (Cold Storage §4c).
-        Combat.api().damage(DamageEvent.of(attacker, other, RinkTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, RinkTuning.ENEMY_DAMAGE)
+        // Hurt both for 8 * difficulty health scale (Cold Storage §4c, NEW_WORLD §0).
+        double dmg = RinkTuning.ENEMY_DAMAGE * damageScale();
+        Combat.api().damage(DamageEvent.of(attacker, other, RinkTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, dmg)
                 .noCrit().knockback(passDir.scale(0.35).add(0, 0.12, 0)).hitStop(2).proc(0.5, 1));
         if (sliderAlive && slider.isAlive()) {
-            Combat.api().damage(DamageEvent.of(attacker, slider, RinkTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, RinkTuning.ENEMY_DAMAGE)
+            Combat.api().damage(DamageEvent.of(attacker, slider, RinkTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, dmg)
                     .noCrit().knockback(Vec3.ZERO).hitStop(2).proc(0.5, 1));
             slider.setDeltaMovement(slider.getDeltaMovement().multiply(0.25, 1.0, 0.25));
             slider.hurtMarked = true;
@@ -442,5 +443,11 @@ public final class IceSliding {
                 : 0.0;
         double base = Math.max(RinkTuning.ENEMY_MIN_LAUNCH, kb * RinkTuning.ENEMY_KB_BOOST);
         return Math.min(RinkTuning.ENEMY_MAX_SPEED, base * (1.0 - resist));
+    }
+
+    /** Multiplies authored room damage by Economy.health(run.difficulty()) during a run, or 1 outside one (NEW_WORLD §0). */
+    private static double damageScale() {
+        com.killclaude.run.Run run = com.killclaude.run.RunManager.current();
+        return run == null ? 1.0 : com.killclaude.director.Economy.health(run.difficulty());
     }
 }
