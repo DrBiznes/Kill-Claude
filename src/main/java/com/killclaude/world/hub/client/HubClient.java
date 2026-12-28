@@ -34,7 +34,6 @@ public final class HubClient {
                     return skin(entity.skin());
                 }
             });
-            event.registerEntityRenderer(HubShows.LIGHT.get(), ctx -> new DisplayRenderer.BlockDisplayRenderer(ctx) {});
             event.registerEntityRenderer(HubShows.RACKED.get(), ctx -> new DisplayRenderer.ItemDisplayRenderer(ctx) {});
             event.registerEntityRenderer(Hub.DUMMY.get(), ctx -> new Person<PracticeDummy>(ctx) {
                 @Override

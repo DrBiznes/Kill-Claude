@@ -51,7 +51,6 @@
   "killclaude.run.quit": "Run ended.",
   "killclaude.run.none": "No run is going.",
   "killclaude.run.set": "Starting items: %s",
-  "killclaude.run.waiting": "Waiting for everyone: %s of %s here",
   "killclaude.run.wave": "Wave %s of %s",
   "killclaude.run.wool1.bell": "That's one. Bring one more and you can ring the bell.",
   "killclaude.run.wool2.bell": "That's two. Ring the bell at the edge of the island and the lake drains.",

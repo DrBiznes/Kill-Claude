@@ -43,7 +43,7 @@ How a party stays one party: entering, staying together, dying, dropping out. Fo
 - If the last one alive drops out, the run waits 45 seconds for them. Then the party goes back to the last save, which is before the branch, the same as when the host quits. That was a lost connection and no defeat.
 
 **Saving** (**Decided**): the main area saves as you go. Quitting in a branch, a shrine fight or the finale goes back to just before it. That someone can quit a losing fight and do the branch again is allowed.
-You come back through the hub's gate, everyone together, or with Continue on the main menu. Asking the host Claude again throws the old run away, and only whoever hosts can do that.
+You come back through the hub's gate, everyone together, or with Continue on the main menu. Claude's start screen offers *Go on* and *Start over*, and only whoever hosts can choose ([HUB.md](HUB.md) §8a).
 
 ## What it means for a branch
 

@@ -109,7 +109,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 - **One save** for the game. There are no worlds to manage. Progress lives in it; friends join yours.
 - **Before you save Claude the menu says *ClaudeCraft*,** done badly, and plays *Ward*. Afterwards it says *Kill Claude*, clean, and plays *Wait* (**Decided**, james, 2026-12-27; STORY §2a).
 - A line under the logo is the host talking. Before you save Claude it is a little off.
-- **A run starts with an invitation.** Talk to Claude in the hub: *"Hi! Would you like to play a game?"*, then *"Are you sure?"* The boss's
+- **A run starts with an invitation.** Talk to Claude in the hub: *"Hi! Would you like to play a game?"*, then *"Are you sure?"*, as the lines of the start screen (HUB §8a). The boss's
   finisher mirrors it (§2.8).
 
 ### 2.2 The hub

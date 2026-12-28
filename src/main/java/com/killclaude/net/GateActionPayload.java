@@ -1,0 +1,26 @@
+package com.killclaude.net;
+
+import com.killclaude.KcIds;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+
+/** C2S: a button of the start screen, or the ready key. {@code what} is a {@code StartingSet} id for CHOOSE, a {@code Temperature} id for TEMPERATURE, and otherwise empty. */
+public record GateActionPayload(Action action, String what) implements CustomPacketPayload {
+    /** START begins a new run and throws away the one that was left. GO_NOW doesn't wait for whoever isn't ready. */
+    public enum Action { CLOSED, CHOOSE, TEMPERATURE, START, GO_ON, READY, NOT_READY, GO_NOW, CALL_OFF }
+
+    public GateActionPayload(Action action) {
+        this(action, "");
+    }
+
+    public static final Type<GateActionPayload> TYPE = new Type<>(KcIds.id("gate_action"));
+    public static final StreamCodec<FriendlyByteBuf, GateActionPayload> CODEC = StreamCodec.ofMember(
+            (payload, buf) -> buf.writeEnum(payload.action).writeUtf(payload.what, 32),
+            buf -> new GateActionPayload(buf.readEnum(Action.class), buf.readUtf(32)));
+
+    @Override
+    public Type<GateActionPayload> type() {
+        return TYPE;
+    }
+}

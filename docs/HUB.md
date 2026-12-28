@@ -4,7 +4,6 @@ What the hub means in the story is in [STORY.md](STORY.md) §6. This doc is the 
 Everything here is Claude's call unless marked.
 
 **Where it stands (2026-12-28).** It is the game's hub, in both versions, and the old one is gone. Every place in §2 is built except `spare_east` and the last three worktables. What it shows comes from real runs (§4c, dev/PROFILE): the monument, the worktables, the museum, the trophies, the log, the Keepers, the storage hall and the ranch. You can also walk it from the playground (§9).
-**The game itself still uses the old, small hub** (§8) until the new one has its gate, its meeting place and its people.
 
 ## 1. What it is
 
@@ -276,15 +275,30 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
 - **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubCorners.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
 - **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there: what the host has unlocked. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
-- **The gate's light** and the weapons on the wall are Minecraft's display entities as types of ours that are never saved (`HubShows`).
+- **The weapons on the wall** are Minecraft's display entities as a type of ours that is never saved (`HubShows`). The gate's light is drawn by each player's own game (§8a).
 
 **What you can do there:**
 
 - **Pick a class** by clicking a teacher. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
-- **Start a run** by clicking Claude three times: the offer, "Are you sure?", and he hands you the first card and opens the gate for two minutes. The run starts when everybody stands in it.
+- **Start a run** by clicking Claude at the gate (§8a).
 - **Talk.** Nobody explains the plot (STORY §2b).
 - **Meet your friends** at the arrival (**Decided**, james, 2026-12-27: a physical place in the hub, so the game starts without a cut). The invite itself is in [LOBBY.md](LOBBY.md).
 - Nothing hurts you for good, you never get hungry, and furniture can't be used, only doors.
+
+## 8a. Starting a run (`world/hub/gate`)
+
+**Decided** (james, 2026-12-28): one screen at the gate for everything about the next run, the difficulty no longer in the party screen, a ready-up, the world built behind the portal, and no seam. The rest is **Claude's call**.
+
+1. **The host clicks Claude at the gate.** The start screen opens (`GateScreen`): *"Hi! Would you like to play a game?"*, everybody's kit, a last change of your own, the difficulty, and places for a Subagent and three modifiers. Nothing makes modifiers yet, so their sockets are empty. Friends who click him see the same screen, and can only change their own kit.
+2. **Start, "Are you sure?", Yes.** He hands the host the first card.
+3. **The run is built while everybody is still in the hub.** The gate's light is the progress: a spark that grows until it fills the frame, then a burst. A panel at the top of everybody's screen says how far it is and who is ready.
+4. **Friends ready up from wherever they are:** with **Y** (it can be changed in the controls), a click in chat, or on the start screen. Only the host has to go to the gate, so nobody is fetched from the range or the ranch.
+5. **When the world stands and everybody is ready,** the light turns white, reaches for you and closes over the screen. Behind it you change worlds, so Minecraft's loading screen is never seen. It opens onto the run, with the world's name over it.
+
+- **Nobody holds up the party.** Who hasn't moved for a minute isn't waited for and comes along. The host can go without waiting, or call it off.
+- **A run you left:** the screen says which and how far it got, and offers *Go on* and *Start over*. Its save is only thrown away in the moment the new run begins, so calling it off keeps the old one.
+- **Friends who join while it is being built** can come along.
+- **In code:** `GateCall` is the server's side. `RunManager.hold` builds a run without starting it, `release` starts it with a party, `callOff` forgets it. `GateLight` is the light in the frame, `Veil` what closes over the screen, `CallHud` the panel. All three take their colours from `Swirl`.
 
 ## 9. Trying and testing it
 
@@ -294,6 +308,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
 - **The whole story:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win on foot, leaves and rejoins a run on the way, and photographs everybody (`client/dev/HubSelfTest`). It walks fixed points, which move with the places.
 - **One version:** `-Pland=before` (or `after`) photographs the places, picks a class, borrows a weapon, loses it by leaving, and starts a run at the gate. `-Pshots=range_` takes only the pictures whose names begin like that.
+- **Starting a run:** the board THE HUB, **Start a run**, alone or with two made-up friends who ready up by themselves. Robots: `runHubSelfTest` (alone, going on with a left run, starting over) and the two of the lobby (`runLobbyHost` with `runLobbyGuest`: a friend on the landing readies up with the key, and a run called off half built leaves nothing behind).
 - **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.
 
 ## 10. Claude's study: his settings as a place

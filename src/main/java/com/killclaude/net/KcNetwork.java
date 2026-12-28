@@ -28,6 +28,8 @@ public final class KcNetwork {
 
     /** Wired by lobby.Lobby. */
     public static volatile BiConsumer<LobbyActionPayload, ServerPlayer> onLobbyAction = (payload, player) -> {};
+    /** Wired by world.hub.gate.GateCall. */
+    public static volatile BiConsumer<GateActionPayload, ServerPlayer> onGateAction = (payload, player) -> {};
     /** Wired by RunManager: a wool or a socket was clicked. */
     public static volatile BiConsumer<ClickPayload, ServerPlayer> onClick = (payload, player) -> {};
     /** Wired by ending.EndingModule: a mouse button of whoever drives a Guardian. */
@@ -61,6 +63,9 @@ public final class KcNetwork {
     public static volatile Consumer<HookLoosePayload> onHookLoose = payload -> {};
     /** Wired by lobby.client.LobbyClient. */
     public static volatile Consumer<LobbyPayload> onLobby = payload -> {};
+
+    /** Wired by world.hub.gate.client.GateClient. */
+    public static volatile Consumer<GatePayload> onGate = payload -> {};
 
     /** Wired by client.hud.HudClient. */
     public static volatile Consumer<HudPayload> onHud = payload -> {};
@@ -101,6 +106,10 @@ public final class KcNetwork {
         });
         registrar.playToClient(StudyPayload.TYPE, StudyPayload.CODEC, (payload, ctx) -> onStudy.accept(payload));
         registrar.playToClient(StudyOfferPayload.TYPE, StudyOfferPayload.CODEC, (payload, ctx) -> onStudyOffer.accept(payload));
+        registrar.playToServer(GateActionPayload.TYPE, GateActionPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onGateAction.accept(payload, player);
+        });
+        registrar.playToClient(GatePayload.TYPE, GatePayload.CODEC, (payload, ctx) -> onGate.accept(payload));
         registrar.playToClient(LobbyPayload.TYPE, LobbyPayload.CODEC, (payload, ctx) -> onLobby.accept(payload));
         registrar.playToServer(ClickPayload.TYPE, ClickPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onClick.accept(payload, player);

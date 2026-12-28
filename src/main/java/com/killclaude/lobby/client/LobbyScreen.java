@@ -5,9 +5,7 @@ import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.net.LobbyActionPayload.Action;
 import com.killclaude.net.LobbyPayload;
-import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.StartingSet;
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +13,6 @@ import java.util.UUID;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -30,7 +27,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * invite address. The world stays visible behind it, and so does the chat. Its look: docs/HUD_AND_UI.md §2h.
  */
 final class LobbyScreen extends Screen {
-    private static final int ITEMS_WIDTH = 96, INVITE_WIDTH = 90, GAP = 4, ROW = 20, MARGIN = 8, HEADING = 17, LEVEL_WIDTH = 96;
+    private static final int ITEMS_WIDTH = 96, INVITE_WIDTH = 90, GAP = 4, ROW = 20, MARGIN = 8;
     private static final int CARD_WIDTH = 92, CARD_HEIGHT = 26;
     private static final int COPIED_TICKS = 30;
     /** The panel under the classes: four lines of text high. */
@@ -54,9 +51,6 @@ final class LobbyScreen extends Screen {
         left = (width - (all.length * (each + GAP) - GAP)) / 2;
         int y = itemsY();
         for (int i = 0; i < all.length; i++) addRenderableWidget(new ItemsButton(all[i], left + i * (each + GAP), y, each));
-        Temperature[] levels = Temperature.values();
-        // The corner, because the cards under the players' feet need the middle.
-        for (int i = 0; i < levels.length; i++) addRenderableWidget(new LevelButton(levels[i], MARGIN, MARGIN + HEADING + i * (ROW + GAP)));
         go = addRenderableWidget(Button.builder(Component.empty(), b -> pressGo()).bounds(goX(), y + ROW + GAP, each, PANEL).build());
         invite = addRenderableWidget(Button.builder(Component.empty(), b -> pressInvite()).bounds(width - MARGIN - INVITE_WIDTH, MARGIN + 20, INVITE_WIDTH, ROW).build());
         refresh();
@@ -126,7 +120,6 @@ final class LobbyScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         List<LobbyPayload.Member> members = LobbyClient.members();
         for (int i = 0; i < members.size(); i++) card(graphics, members.get(i), LobbyStage.spot(i, members.size()));
-        heading(graphics, "killclaude.temperature.pick", MARGIN + LEVEL_WIDTH / 2, MARGIN + HEADING);
         if (LobbyClient.inviting()) address(graphics);
         LobbyPayload.Member me = me();
         StartingSet mine = me == null ? null : StartingSet.byId(me.set());
@@ -162,23 +155,7 @@ final class LobbyScreen extends Screen {
 
     /** One stack of each thing, however many it takes to carry them. */
     private List<ItemStack> items(StartingSet set) {
-        return items.computeIfAbsent(set, key -> {
-            List<ItemStack> one = new ArrayList<>();
-            for (ItemStack stack : key.startingItems()) {
-                ItemStack same = one.stream().filter(had -> ItemStack.isSameItemSameComponents(had, stack)).findFirst().orElse(null);
-                if (same == null) one.add(stack.copy());
-                else same.grow(stack.getCount());
-            }
-            return one;
-        });
-    }
-
-    /** What the buttons under it are for. */
-    private void heading(GuiGraphics graphics, String key, int middle, int below) {
-        Component text = Component.translatable(key);
-        int w = font.width(text) + 12;
-        Ui.panel(graphics, middle - w / 2, below - HEADING, w, 14, Ui.SLATE_3);
-        graphics.drawCenteredString(font, text, middle, below - HEADING + 3, Ui.IVORY);
+        return items.computeIfAbsent(set, StartingSet::shown);
     }
 
     private void address(GuiGraphics graphics) {
@@ -207,7 +184,15 @@ final class LobbyScreen extends Screen {
         int room = CARD_WIDTH - 25 - 13;
         graphics.drawString(font, Ui.fit(font, member.name(), room), x + 25, y + 5, Ui.IVORY, false);
         StartingSet set = StartingSet.byId(member.set());
-        if (set != null) graphics.drawString(font, Ui.fit(font, set.displayName().getString(), CARD_WIDTH - 30), x + 25, y + 15, Ui.OAT_DARK, false);
+        if (set != null) {
+            graphics.drawString(font, Ui.fit(font, set.displayName().getString(), CARD_WIDTH - 46), x + 25, y + 15, Ui.OAT_DARK, false);
+            // What they carry, for whoever can't tell it by the hand it is in.
+            graphics.pose().pushPose();
+            graphics.pose().translate(x + CARD_WIDTH - 14, y + 13, 0);
+            graphics.pose().scale(0.625f, 0.625f, 1);
+            graphics.renderItem(items(set).getFirst(), 0, 0);
+            graphics.pose().popPose();
+        }
         if (member.ready() || member.host()) Ui.star(graphics, x + CARD_WIDTH - 12, y + 5, 3, Ui.CLAY_LIGHT);
         else Ui.thinking(graphics, x + CARD_WIDTH - 12, y + 5, Ui.CLAY_LIGHT);
     }
@@ -256,28 +241,6 @@ final class LobbyScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
-    }
-
-    /** One temperature. Everyone sees which one it is, and the host picks it. */
-    private final class LevelButton extends Button {
-        private final Temperature level;
-
-        LevelButton(Temperature level, int x, int y) {
-            super(x, y, LEVEL_WIDTH, ROW, Component.translatable("killclaude.temperature.button", level.degrees, level.displayName()),
-                    b -> send(new LobbyActionPayload(Action.TEMPERATURE, level.id())), DEFAULT_NARRATION);
-            this.level = level;
-            setTooltip(Tooltip.create(level.describe()));
-        }
-
-        @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-            LobbyPayload.Member me = me();
-            active = me != null && me.host();
-            super.renderWidget(graphics, mouseX, mouseY, partialTick);
-            if (LobbyClient.temperature() != level) return;
-            Ui.edge(graphics, getX(), getY(), getWidth(), getHeight(), level.colour());
-            Ui.star(graphics, getX() + getWidth() - 9, getY() + 2, 3, level.colour());
-        }
     }
 
     /** One choice of starting items: icon and name. The one you have carries an ivory edge and a star. */

@@ -3,7 +3,6 @@ package com.killclaude.lobby;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LobbyActionPayload;
 import com.killclaude.net.LobbyPayload;
-import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.watch.Watchers;
@@ -15,6 +14,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,6 +39,13 @@ public final class Lobby {
     /** In the order they arrived. */
     private static final Set<UUID> LINEUP = new LinkedHashSet<>();
     private static final Set<UUID> READY = new HashSet<>();
+
+    private static final List<Consumer<List<ServerPlayer>>> GO = new ArrayList<>();
+
+    /** Told who was let go into the hub, each time a party is. */
+    public static void onGo(Consumer<List<ServerPlayer>> told) {
+        GO.add(told);
+    }
 
     public static void init() {
         Home.onArrive(Home.Door.LOBBY, Lobby::arrive);
@@ -86,10 +93,6 @@ public final class Lobby {
                 // They hold its items from now on, so the lineup shows who plays what.
                 Loadouts.choose(player, set);
             }
-            case TEMPERATURE -> {
-                if (!isHost(player)) return;
-                Temperature.choose(player.server, Temperature.byId(payload.set()));
-            }
             case READY -> READY.add(player.getUUID());
             case NOT_READY -> READY.remove(player.getUUID());
             case START -> {
@@ -112,6 +115,7 @@ public final class Lobby {
             player.teleportTo(player.serverLevel(), player.getX(), player.getY(), player.getZ(), Set.of(), LobbyStage.GO_YAW, 0);
             KcNetwork.sendToPlayer(player, LobbyPayload.CLOSED);
         }
+        GO.forEach(told -> told.accept(party));
     }
 
     private static void remove(ServerPlayer player) {
@@ -170,7 +174,7 @@ public final class Lobby {
             members.add(new LobbyPayload.Member(player.getUUID(), player.getGameProfile().getName(), Loadouts.get(player).id(),
                     isHost(player), READY.contains(player.getUUID())));
         }
-        LobbyPayload payload = new LobbyPayload(members, Temperature.next(server).id());
+        LobbyPayload payload = new LobbyPayload(members);
         for (ServerPlayer player : players) KcNetwork.sendToPlayer(player, payload);
     }
 }
