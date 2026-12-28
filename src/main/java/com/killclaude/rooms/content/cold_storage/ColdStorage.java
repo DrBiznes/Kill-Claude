@@ -49,7 +49,7 @@ public final class ColdStorage {
             plot("wide_spot", Kind.BRANCH, 74, 62, -14, 8, Direction.WEST, 64, 63, -14),
             plot("tall_spot", Kind.BRANCH, -100, 66, -34, 24, Direction.EAST, -75, 67, -34),
             plot("door_west", Kind.BRANCH, -104, 66, 56, 10, Direction.EAST, -93, 67, 56),
-            plot("door_east", Kind.BRANCH, 104, 66, 66, 10, Direction.WEST, 93, 67, 66),
+            plot("door_east", Kind.BRANCH, 104, 66, 66, 10, Direction.WEST, 94, 67, 66),
             plot("mountain_shrine", Kind.SHRINE, 42, LAKE, 38, 5, Direction.WEST, 36, LAKE + 1, 38),
             plot("reroll_shrine", Kind.SHRINE, -26, LAKE, 60, 4, Direction.EAST, -21, LAKE + 1, 60));
 
@@ -84,6 +84,7 @@ public final class ColdStorage {
             ColdDoors.build(site, s, List.of("door_west", "door_east"));
             HarborTown.build(s, land);
             Slide.build(site, s, land);
+            Lighthouse.build(site, s);
             ColdArena.build(site, s);
             ColdFinds.build(site, land);
             Flurries.build(site, s);
@@ -111,6 +112,7 @@ public final class ColdStorage {
         site.camera("slide_sea", -96, 142, -170, 10, 104, -110);
         site.camera("slide_north", 60, 128, -176, 104, 94, -96);
         site.camera("slide_east", 157, 140, 40, 128, 78, -46);
+        site.camera("slide_gully", 152, 100, -56, 134, 76, -28);
         site.camera("slide_above", 60, 330, -60, 58, 60, -76);
         site.camera("slide_mouth", 40, 70, -10, 70, 62, -34);
         site.camera("steeple", -10, 74, 84, -56, 84, 100);

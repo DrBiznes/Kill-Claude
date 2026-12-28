@@ -19,6 +19,43 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class ColdStorageGameTests {
     private ColdStorageGameTests() {}
 
+    /** Barrels let go at the top of the cooperage come down both ramps, turn round between them, and reach the counterweight. */
+    @GameTest(template = "empty", batch = "sable", timeoutTicks = 700)
+    public static void barrelsReachTheCounterweight(GameTestHelper helper) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos at = new BlockPos(420, 0, 300);
+        for (int x = 31; x <= 33; x++) for (int z = 15; z <= 19; z++) level.setChunkForced(x, z, true);
+        com.killclaude.rooms.level.Site hall = Lighthouse.cooperage();
+        for (int x = 80; x <= 98; x++) for (int y = 58; y <= 90; y++) for (int z = -40; z <= -5; z++) level.setBlock(at.offset(x, y, z), hall.volume.at(x, y, z), 2);
+        java.util.Map<java.util.UUID, Integer> kegs = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < 6; i++) {
+            int n = i;
+            helper.runAtTickTime(20 + i * 60, () -> {
+                java.util.UUID keg = com.killclaude.physics.toys.Toys.barrel(level, at.offset(91 + n % 3, 81, -10), net.minecraft.core.Direction.Axis.X, "test/kegs");
+                com.killclaude.physics.SableBridge.addVelocity(level, keg, new net.minecraft.world.phys.Vec3(0, 0, -4));
+                kegs.put(keg, 0);
+            });
+        }
+        for (int t = 21; t < 680; t++) {
+            int now = t;
+            helper.runAtTickTime(t, () -> kegs.forEach((keg, when) -> {
+                net.minecraft.world.phys.Vec3 is = com.killclaude.physics.SableBridge.position(level, keg);
+                if (is == null) return;
+                Lighthouse.Works.urge(level, new net.minecraft.world.phys.Vec3(at.getX(), at.getY(), at.getZ()), com.killclaude.physics.SableBridge.info(level, keg));
+                is = is.subtract(at.getX(), at.getY(), at.getZ());
+                if (when == 0 && is.y < 65 && is.z > -14) kegs.put(keg, now);
+                if (now % 40 == 0) com.killclaude.KillClaude.LOGGER.info("[slide] {}: keg {} {} {}", now, Math.round(is.x * 10) / 10.0, Math.round(is.y * 10) / 10.0, Math.round(is.z * 10) / 10.0);
+            }));
+        }
+        helper.runAtTickTime(690, () -> {
+            com.killclaude.physics.PhysicsRegistry.remove(level, "test/kegs");
+            for (int x = 31; x <= 33; x++) for (int z = 15; z <= 19; z++) level.setChunkForced(x, z, false);
+            com.killclaude.KillClaude.LOGGER.info("[slide] down at {}", kegs.values());
+            helper.assertTrue(kegs.values().stream().filter(when -> when > 0).count() >= 5, "only these came down: " + kegs.values());
+            helper.succeed();
+        });
+    }
+
     /** The slide off the mountain can be ridden, with both jumps. */
     @GameTest(template = "empty", batch = "sable", timeoutTicks = 1300)
     public static void sledRidesTheMountain(GameTestHelper helper) {

@@ -62,6 +62,7 @@ final class HarborLand {
         // Round the back of the mountain the slide lies on a ledge, down to where it goes into the hill.
         land.road(6.5, 7, Slide.CHUTE.road(Slide.ON_LEDGE, Slide.JUMPS, 2));
         land.road(6.5, 7, Slide.CHUTE.road(Slide.LANDS, Slide.INTO_HILL, 2));
+        land.plot(HEAD_X + 2, HEAD_Z + 4, 19, HEAD_TOP, 3);
         for (Plot p : ColdStorage.PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 6);
         land.plot(0, 0, ColdStorage.ARENA_EDGE, ColdStorage.LAKE, 2);
         land.reshape((x, z, h) -> x >= -44 && x <= 44 && z >= -74 && z <= -46 ? ColdStorage.LAKE : h);

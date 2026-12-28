@@ -261,6 +261,7 @@ public final class RunSelfTest {
                     else if (BOSS.startsWith("finale/")) tutorial();
                     else if (BOSS.equals("branch/thaw")) ThawRobot.branch(server);
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
+                    else if (BOSS.equals("branch/lighthouse")) LighthouseRobot.branch(server);
                     else if (BOSS.equals("branch/ice_hotel")) HotelRobot.branch(server);
                     else if (BOSS.equals("branch/wreck")) WreckRobot.branch(server);
                     else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);

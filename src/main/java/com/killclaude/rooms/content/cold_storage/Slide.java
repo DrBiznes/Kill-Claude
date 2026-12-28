@@ -45,6 +45,12 @@ final class Slide {
             // In the air it lies on planks.
             if (state.is(Blocks.BLUE_ICE) && pos.getY() - land.top(pos.getX(), pos.getZ()) > 3) s.set(pos.getX(), pos.getY() - 1, pos.getZ(), Blocks.SPRUCE_PLANKS);
         });
+        // The gully it jumps, and room over the ice beyond for a sled that comes down out of the air.
+        for (double at = JUMPS - 8; at < LANDS + 22; at += 0.5) for (double w = -7; w <= 7; w += 0.5) {
+            Vec3 p = CHUTE.at(at).add(CHUTE.right(at).scale(w));
+            int x = Mth.floor(p.x), z = Mth.floor(p.z), y = Mth.floor(p.y);
+            s.clear(x, CHUTE.kind(at) == Kind.GAP ? y - 9 : y + 4, z, x, y + 15, z);
+        }
         Colonial.lighthouse(s, HarborLand.HEAD_X + 6, HarborLand.HEAD_TOP, HarborLand.HEAD_Z + 8, 21);
     }
 
