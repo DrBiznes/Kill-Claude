@@ -10,7 +10,9 @@ Units are model pixels (16 to a block). A chair faces north (-z), the way it goe
   wheel   one twelfth of a wheel round (0, 0, 0), towards +x
   sheave  the rope is at (8, 0, 8); it hangs from a beam a block above
 """
+import itertools
 import json
+import math
 import random
 from pathlib import Path
 
@@ -88,7 +90,45 @@ def boards(x0, x1, step, make):
     return out
 
 
+def corners(e):
+    """The eight corners of a cuboid and its three edge directions, turned as the game turns them."""
+    (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+    turn = e.get("rotation", {"axis": "x", "angle": 0, "origin": [0, 0, 0]})
+    a, b = {"x": (1, 2), "y": (2, 0), "z": (0, 1)}[turn["axis"]]
+    cos, sin = math.cos(math.radians(turn["angle"])), math.sin(math.radians(turn["angle"]))
+
+    def turned(p, origin):
+        q = [v - o for v, o in zip(p, origin)]
+        q[a], q[b] = q[a] * cos - q[b] * sin, q[a] * sin + q[b] * cos
+        return [v + o for v, o in zip(q, origin)]
+
+    points = [turned(p, turn["origin"]) for p in itertools.product((x0, x1), (y0, y1), (z0, z1))]
+    return points, [turned(axis, (0, 0, 0)) for axis in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+
+
+def touch(e, f):
+    """Whether two cuboids meet: no direction separates them."""
+    (p, axes), (q, more) = corners(e), corners(f)
+    crosses = [[u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]] for u in axes for v in more]
+    for axis in axes + more + crosses:
+        a, b = ([sum(i * j for i, j in zip(point, axis)) for point in points] for points in (p, q))
+        if max(a) < min(b) - 1e-6 or max(b) < min(a) - 1e-6:
+            return False
+    return True
+
+
+def check_joined(name, elements):
+    """Every part has to hang on to the rest. A foot rail once floated in front of its struts."""
+    joined, waiting = [elements[0]], elements[1:]
+    while found := [e for e in waiting if any(touch(e, f) for f in joined)]:
+        joined += found
+        waiting = [e for e in waiting if e not in found]
+    if waiting:
+        raise SystemExit(f"{name}: loose parts: " + ", ".join(f"{e['from']} to {e['to']}" for e in waiting))
+
+
 def write(name, elements):
+    check_joined(name, elements)
     path = ASSETS / f"models/lift/{name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     model = {"credit": "art/lift/chairlift_models.py", "ambientocclusion": False,
@@ -101,8 +141,9 @@ def chair():
     # Seat: three slats across, on two bearers.
     for z in (1, 5, 9):
         e += boards(-8, 24, 16, lambda a, b, z=z: box(a, 13.5, z, b, 15, z + 3.4, "wood"))
-    for x in (-5, 7, 19):
-        e.append(box(x, 12, 1.5, x + 2, 13.5, 14, "metal"))
+    # The outer two come out in front of the seat, for the foot rail to hang from.
+    for x, front in ((-5, -1.8), (7, 1.5), (19, -1.8)):
+        e.append(box(x, 12, front, x + 2, 13.5, 14, "metal"))
     # A striped cushion each.
     for x in (-6.5, 8.5):
         e.append(box(x, 15, 1.6, x + 14, 16, 12, "cloth"))
@@ -115,12 +156,12 @@ def chair():
         e += [box(x, 12, 13, x + 1.5, 29, 15, "cream"), box(x, 12, 0.5, x + 1.5, 13.5, 13, "cream"),
               box(x, 13.5, 0.5, x + 1.5, 21, 2, "cream"), box(x - 0.25, 21, 0, x + 1.75, 22.4, 13, "wood"),
               box(x + 0.25, 13.5, 6.5, x + 1.25, 21, 7.5, "metal")]
-    # Rail for the feet, on two struts.
-    for x in (-4.5, 19):
-        e.append(box(x, 3.5, -1, x + 1.5, 13, 0.5, "metal", ("x", -22.5, (x, 13, 1))))
+    # Rail for the feet, on two struts that slant forward from the bearers into the rail.
+    for x in (-4.75, 19.25):
+        e.append(box(x, 3.85, -1.8, x + 1.5, 12.9, -0.3, "metal", ("x", 22.5, (x, 12.75, -1.05))))
     e += boards(-6, 22, 14, lambda a, b: box(a, 4, -5.2, b, 5.3, -3.6, "metal"))
     # Lower end of the hanger, behind the backrest, with its brace.
-    e += [box(7, 11, 15, 9, 32, 17, "cream"), box(-6, 23, 15, 7, 24.5, 16.2, "metal"), box(9, 23, 15, 22, 24.5, 16.2, "metal"),
+    e += [box(7, 11, 15, 9, 32, 17, "cream"), box(-8, 23, 14.1, 7, 24.5, 15.3, "metal"), box(9, 23, 14.1, 24, 24.5, 15.3, "metal"),
           box(6.5, 11, 13.5, 9.5, 13.5, 17.5, "brass"), box(6.5, 22.6, 14.6, 9.5, 25, 17.4, "brass")]
     write("chair", e)
 
