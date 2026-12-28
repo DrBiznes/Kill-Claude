@@ -48,6 +48,7 @@ public final class Levels {
         ALL.put("homestead_before", () -> Homestead.build(true));
         // The Frontier, while it is not a layer yet (docs/layers/frontier/README.md).
         ALL.put(com.killclaude.rooms.content.frontier.Frontier.ID, com.killclaude.rooms.content.frontier.Frontier::build);
+        ALL.put(com.killclaude.rooms.content.frontier.LastCall.ID, com.killclaude.rooms.content.frontier.LastCall::build);
     }
 
     public static List<String> ids() {

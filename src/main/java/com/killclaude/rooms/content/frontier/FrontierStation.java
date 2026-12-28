@@ -44,6 +44,7 @@ public final class FrontierStation extends BasicStation {
                         if (Derby.phase() == Derby.Phase.IDLE || Derby.phase() == Derby.Phase.OVER) FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server));
                     })));
         }
+        out.add(StationButton.command("last_call", "Last Call", "the saloon brawl", "killclaude run branch " + LastCall.ID));
         return out;
     }
 }
