@@ -118,7 +118,7 @@ final class PageScript {
         then(0, p -> {
             Page page = PagePlot.page(p.serverLevel());
             SableBridge.remove(p.serverLevel(), things(p.serverLevel()));
-            page.put(p.serverLevel(), PhysicsProps.CRATE, Vec3.atLowerCornerOf(corner).add(9.5, 1.2, 11.5));
+            page.put(p.serverLevel(), PagePlot.prop(PhysicsProps.CRATE), Vec3.atLowerCornerOf(corner).add(9.5, 1.2, 11.5));
         });
         view(10, corner.getX() + 4, corner.getY() + 13, corner.getZ() - 10, 30, 35, true);
         press(buttons, "page/turn", 170);

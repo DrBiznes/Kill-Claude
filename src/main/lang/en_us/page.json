@@ -1,3 +1,13 @@
 {
-  "killclaude.page.won": "The end of the page. A castle stands up."
+  "killclaude.page.won": "The end of the page. A castle stands up.",
+  "killclaude.page.wall": "Something would land in a wall.",
+  "killclaude.page.squash": "A parcel would land on somebody.",
+  "killclaude.page.stuck": "It doesn't go that way.",
+  "killclaude.page.taken": "Somebody is in the way.",
+  "killclaude.page.steps": "Turns: %s, shoves: %s",
+  "killclaude.page.open": "The door is open.",
+  "killclaude.page.shut": "The door closes again.",
+  "block.killclaude.page_edge": "Red Card",
+  "block.killclaude.page_parcel": "Parcel",
+  "block.killclaude.page_back": "Start Over"
 }

@@ -242,18 +242,18 @@ Freed, it does the hare, the bird and the dog with its paws, badly, and bows. Th
 
 ### 4c. The Page Turner
 
-A door in a picture of a door. Behind it every room is an open book: two pages of 12 by 12, a high fold between them that nobody gets over, and a rim of card outside each page. At each rim stands a red tab.
+A door in a picture of a door. Behind it every room is an open book: two pages of 12 by 12, a high fold between them that nobody gets over, and a rim of card outside each page.
 
 **The rules, all of them.** You can see each one the first time it happens.
 
 1. **You are on one page. The fold is a wall.** The only way over is to be thrown.
-2. **The tab on the right turns a leaf forward, the one on the left turns one back.** 2 s, crease and landing places in white. Nobody stays under: who would be covered is set on top.
+2. **Click anything red and the page turns,** with any weapon in hand and from wherever you are, also in the air. Red are a ribbon down the middle of the page, its edge, the fold and a strip along each rim, so something is always in reach. 2 s, crease and landing places in white. Nobody stays under: who would be covered is set on top. *The first version had a tab on each rim, and james found the page hard to turn while standing on it (2026-12-28). The solver says turning from anywhere makes no room shorter. With two leaves in a book, red on the right turns one forward and red on the left turns one back.*
 3. **What lies on the leaf lands mirrored.** Crates, enemies, you. If you'd rather not, stand on the rim, and the next page lies beside you.
 4. **What a page comes down on is pressed.** It is in the book, flat, and is there again when you turn back. **A pressed crate still weighs on its plate.** This is the one that makes you go "oh".
 5. **A leaf doesn't turn if a crate would land on a wall.** The place blinks.
-6. **You push crates, a cell at a time, never pull.** A cell is 2 × 2 blocks. A bell on each rim puts the room back.
+6. **You push crates, a cell at a time, never pull.** A cell is 2 × 2 blocks. The blue block on each rim puts the room back.
 
-**The model is exact, the bodies only show it.** The room keeps a grid. A crate is a Sable body that is locked to its cell and slides one cell for one shove (any weapon, or walking against it for half a second). So what the solver says holds in the game, and no crate ever leans in a corner.
+**The model is exact, the bodies only show it.** The room keeps a grid. A crate is a Sable body that is locked to its cell and slides one cell for one click or hit, away from you. So what the solver says holds in the game, and no crate ever leans in a corner.
 
 | # | Room | What happens |
 |---|---|---|
@@ -284,14 +284,16 @@ turned       turned          turned       turned          turned       turned
 | 3 | 5 turns, 7 pushes | 133 |
 | 5 | 4 turns, 8 pushes, two crates | 704 |
 
-Room 4's small one is in the file as `two_leaves`, and two more of the size of 3 and 5 as spares. **Still wanted:** a harder room with two leaves, for a second building or a later version. A pop-up in these rooms is anything a paper engineer would put there, a tree, a well, a cow, as long as it fills its cells and is higher than you can jump. **A game test runs the solver's steps in the built room.** The walls have to be tall enough that no move skips them, so no gaps, only walls.
+![The first page rooms in the playground](pictures/page_rooms.jpg)
 
-**With friends:** one on the page, one on the rim, and the one on the rim is quicker at the tab. Nobody is ever needed twice.
+Room 4's small one is in the file as `two_leaves`, and two more of the size of 3 and 5 as spares. **Still wanted:** a harder room with two leaves, for a second building or a later version. A pop-up in these rooms is anything a paper engineer would put there, a tree, a well, a cow, as long as it fills its cells and is higher than you can jump. **Rooms 1, 3 and 5 stand in the playground** (PAGE ROOMS), on one leaf each. The same solver runs in the game: a game test checks the lengths above, **Next step** shows the way from wherever you are, and a robot has solved all three with real clicks and a gun in hand. No person has yet. The walls have to be tall enough that no move skips them, so no gaps, only walls.
+
+**With friends:** one on the page, one on the rim, and the page takes only the first. Nobody is ever needed twice.
 
 **Boss: The Stapler.** Long jaw, flat feet, very eager. It used to keep books together. Bolted on: a gray steel hood, clamped over its back, *"safety cover"*. From above nothing gets through.
 
 - **How it opens: turn the page while it is stapled to it.** Its bite drives a staple through the paper, and for 3 s it is stuck to the leaf. Pull the tab, and it goes over with the page and lands on its back, hood under it, for 6 s. Not stuck, it hops off and grins.
-- **The way from its bite to the rim is always under 2 s,** and the tab is ready again after 5 s.
+- **Not settled since red is everywhere:** pull while you stand on the page and you go over with it. Whether that is the fun of it or too easy, the first trial says. The red is ready again after 5 s.
 - **Alone:** let it bite near the rim. **Together:** one is the bait.
 
 | Attack | Warning | What to do |
@@ -364,7 +366,7 @@ One leaf of the land itself, 40 by 30, hinged on the fold north of the castle. O
 - **Used more than once:** a shoved thing of §7 has to go over with it, a run's modifier fight may take place on it, and each wool turns it once by itself.
 - **Nothing depends on it.** A path goes round both sides.
 
-**How it is built.** `physics/page`, one leaf 12 wide and 16 long, stands in the playground as TURNING PAGE and works. A robot rode it, no person has.
+**How it is built.** `physics/page`, one leaf 12 wide and 16 long, stands in the playground as TURNING PAGE and works. james rode it (2026-12-28): being thrown is fun, turning the page was hard, §4c rule 2.
 
 ![One leaf going over](pictures/turning_page.jpg)
 

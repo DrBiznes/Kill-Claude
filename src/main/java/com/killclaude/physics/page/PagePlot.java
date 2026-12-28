@@ -42,7 +42,7 @@ public final class PagePlot extends BasicStation {
     private static final String GUEST = "kc_page_guest";
     private static final int WIDTH = 46, HEIGHT = 30, DEPTH = 32;
     /** The hinge, where the leaf begins, and the height people walk at. */
-    private static final int MIDDLE = WIDTH / 2, NORTH = 9, PAPER = 2;
+    private static final int MIDDLE = WIDTH / 2, NORTH = 9, PAPER = 2, LONG = 16;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final int OUT = (int) Turning.OUTER, TAB = OUT + 3;
     /** The gold: out and along, three by three. */
@@ -59,7 +59,7 @@ public final class PagePlot extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.action("ride", "Stand on the page", "then turn it", this::stand),
-                StationButton.action("turn", "Turn the page", "or click a red tab", p -> turn(p.serverLevel())),
+                StationButton.action("turn", "Turn the page", "or click anything red", p -> turn(p.serverLevel())),
                 StationButton.action("tab", "Stand at the tab", "and stay behind", this::tab),
                 StationButton.action("guests", "Tokens on the page", "turn it on them", this::guests),
                 StationButton.action("reset", "Reset", "a new book", p -> reset(p.serverLevel())));
@@ -72,7 +72,7 @@ public final class PagePlot extends BasicStation {
 
     @Override
     public int version() {
-        return 1;
+        return 3;
     }
 
     // ---- The book
@@ -91,25 +91,25 @@ public final class PagePlot extends BasicStation {
         for (int z = 7; z < DEPTH - 5; z += 2) {
             for (int x = 3; x < WIDTH - 3; x++) {
                 int out = Math.abs(x * 2 + 1 - WIDTH) / 2;
-                if (out > OUT + 1 && x % 7 != z % 5 && Math.abs(z - NORTH - Page.LONG / 2) > 2) level.setBlock(plot.at(x, 1, z), Blocks.CUT_SANDSTONE.defaultBlockState(), FLAGS);
+                if (out > OUT + 1 && x % 7 != z % 5 && Math.abs(z - NORTH - LONG / 2) > 2) level.setBlock(plot.at(x, 1, z), Blocks.CUT_SANDSTONE.defaultBlockState(), FLAGS);
             }
         }
         for (int out = 2; out < OUT; out++) {
-            for (int along = 0; along < Page.LONG; along++) {
+            for (int along = 0; along < LONG; along++) {
                 level.setBlock(plot.at(MIDDLE + out, 1, NORTH + along), pond(out, along), FLAGS);
                 level.setBlock(plot.at(MIDDLE - 1 - out, 1, NORTH + along), village(out, along), FLAGS);
             }
         }
-        // The fold: too high for a crate, and low enough for the leaf to clear it.
+        // The fold: too high for a crate, and low enough for the leaf to clear it. Like everything red it turns the page.
         for (int x = MIDDLE - 1; x <= MIDDLE; x++) {
-            for (int z = NORTH; z < NORTH + Page.LONG; z++) level.setBlock(plot.at(x, PAPER, z), Blocks.RED_NETHER_BRICKS.defaultBlockState(), FLAGS);
+            for (int z = NORTH; z < NORTH + LONG; z++) level.setBlock(plot.at(x, PAPER, z), PageBlocks.EDGE.get().defaultBlockState(), FLAGS);
         }
         // The tabs: red card that sticks out from under the leaf.
         for (int way : new int[] {-1, 1}) {
             for (int out = OUT; out <= TAB; out++) {
-                for (int along = -1; along <= 1; along++) level.setBlock(tabAt(plot, way, out).offset(0, -1, along), Blocks.RED_CONCRETE.defaultBlockState(), FLAGS);
+                for (int along = -1; along <= 1; along++) level.setBlock(tabAt(plot, way, out).offset(0, -1, along), PageBlocks.EDGE.get().defaultBlockState(), FLAGS);
             }
-            level.setBlock(tabAt(plot, way, TAB), Blocks.RED_CONCRETE.defaultBlockState(), FLAGS);
+            level.setBlock(tabAt(plot, way, TAB), PageBlocks.EDGE.get().defaultBlockState(), FLAGS);
         }
         BlockState steps = Blocks.SMOOTH_SANDSTONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.SOUTH);
         for (int x = MIDDLE - 3; x < MIDDLE + 3; x++) {
@@ -119,29 +119,33 @@ public final class PagePlot extends BasicStation {
     }
 
     private static BlockPos tabAt(Plot plot, int way, int out) {
-        return plot.at(way > 0 ? MIDDLE + out : MIDDLE - 1 - out, PAPER, NORTH + Page.LONG / 2);
+        return plot.at(way > 0 ? MIDDLE + out : MIDDLE - 1 - out, PAPER, NORTH + LONG / 2);
     }
 
     private static BlockState pond(int out, int along) {
         double far = Math.hypot((out - 8) / 1.2, along - 7.5);
+        if (out == 7 && far >= 5.4) return PageBlocks.EDGE.get().defaultBlockState();
         return (far < 4 ? Blocks.WATER : far < 5.4 ? Blocks.SMOOTH_QUARTZ : Blocks.TERRACOTTA).defaultBlockState();
     }
 
     private static BlockState village(int out, int along) {
+        if (out == 7) return PageBlocks.EDGE.get().defaultBlockState();
         return (Math.abs(along - 8) < 2 || Math.abs(out - 7) < 1 ? Blocks.SMOOTH_STONE : Blocks.BROWN_TERRACOTTA).defaultBlockState();
     }
 
     private static boolean edge(int out, int along) {
-        return out == 2 || out == OUT - 1 || along == 0 || along == Page.LONG - 1;
+        return out == 2 || out == OUT - 1 || along == 0 || along == LONG - 1;
     }
 
     private static BlockState meadow(int out, int along) {
+        if (out == OUT - 1 || out == 7) return PageBlocks.EDGE.get().defaultBlockState();
         if (edge(out, along)) return Blocks.SMOOTH_SANDSTONE.defaultBlockState();
         return (Math.abs(along - 6 - Math.round(2 * Math.sin(out * 0.5))) < 1 ? Blocks.TERRACOTTA : Blocks.LIME_TERRACOTTA).defaultBlockState();
     }
 
     private static BlockState meadowAtNight(int out, int along) {
         if (out >= GOLD_OUT && out < GOLD_OUT + 3 && along >= GOLD_ALONG && along < GOLD_ALONG + 3) return Blocks.GOLD_BLOCK.defaultBlockState();
+        if (out == OUT - 1 || out == 7) return PageBlocks.EDGE.get().defaultBlockState();
         if (edge(out, along)) return Blocks.SMOOTH_SANDSTONE.defaultBlockState();
         return (Math.abs(along - 6 - Math.round(2 * Math.sin(out * 0.5))) < 1 ? Blocks.TERRACOTTA : Blocks.CYAN_TERRACOTTA).defaultBlockState();
     }
@@ -224,22 +228,42 @@ public final class PagePlot extends BasicStation {
         guestsGone(level, plot);
         BlockPos corner = corner(plot);
         // What stood on the bare pages when the world was left.
-        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-OUT, 0, 0), corner.offset(OUT - 1, 10, Page.LONG - 1))) {
+        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-OUT, 0, 0), corner.offset(OUT - 1, 10, LONG - 1))) {
             if (pos.getY() > corner.getY() || Math.abs(pos.getX() * 2 + 1 - corner.getX() * 2) > 2) level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
         }
-        Page page = Page.lay(level, OWNER, corner, PagePlot::meadow, PagePlot::meadowAtNight, day(), night(), reeds(), houses());
+        Page page = Page.lay(level, OWNER, corner, LONG, PagePlot::meadow, PagePlot::meadowAtNight, day(), night(), reeds(), houses());
         readyFor = 0;
         if (page == null) return;
-        page.tab(tabAt(plot, -1, TAB));
-        page.tab(tabAt(plot, 1, TAB));
         page.prize(new Page.Prize(new AABB(GOLD_OUT, 0.5, GOLD_ALONG, GOLD_OUT + 3, 4, GOLD_ALONG + 3), castle()));
         Vec3 from = Vec3.atLowerCornerOf(corner);
-        page.put(level, PhysicsProps.CRATE, from.add(6.5, 1.2, 9.5));
-        page.put(level, PhysicsProps.BIG_CRATE, from.add(4.5, 1.2, 3.5));
-        page.put(level, PhysicsProps.BEAM, from.add(8.5, 1.2, 8.5));
-        for (int i = 0; i < 3; i++) page.put(level, PhysicsProps.CRATE, from.add(8.5, 1.2 + i * 1.05, 3.5));
+        page.put(level, prop(PhysicsProps.CRATE), from.add(6.5, 1.1, 9.5));
+        page.put(level, prop(PhysicsProps.BIG_CRATE), from.add(5, 1.1, 4));
+        page.put(level, prop(PhysicsProps.BEAM), from.add(10.5, 1.1, 8.5));
+        for (int i = 0; i < 3; i++) page.put(level, prop(PhysicsProps.CRATE), from.add(8.5, 1.1 + i * 1.05, 3.5));
         // One on the bare page, to be pressed.
-        page.put(level, PhysicsProps.CRATE, from.add(-4.5, 0.2, 7.5));
+        page.put(level, prop(PhysicsProps.CRATE), from.add(-4.5, 0, 7.5));
+    }
+
+    /** One of the physics yard's props as a thing that a page can throw. */
+    public static Page.Loose prop(PhysicsProps kind) {
+        return new Page.Loose() {
+            @Override
+            public UUID make(ServerLevel level, BlockPos lowest, String owner) {
+                List<UUID> before = PhysicsRegistry.bodies(level, owner);
+                kind.spawn(level, lowest, lowest, owner);
+                return PhysicsRegistry.bodies(level, owner).stream().filter(id -> !before.contains(id)).findFirst().orElse(null);
+            }
+
+            @Override
+            public int wide() {
+                return kind == PhysicsProps.BIG_CRATE ? 2 : kind == PhysicsProps.BEAM ? 5 : 1;
+            }
+
+            @Override
+            public int deep() {
+                return kind == PhysicsProps.BIG_CRATE ? 2 : 1;
+            }
+        };
     }
 
     /** As with the toys: not saved with the world, built when someone comes and gone when they leave. */
@@ -276,7 +300,7 @@ public final class PagePlot extends BasicStation {
         if (page == null) return;
         boolean west = page.over();
         plot.put(player, west ? MIDDLE - 6 : MIDDLE + 6, PAPER + 1.1, NORTH + 6.5, west ? -90 : 90);
-        player.sendSystemMessage(Component.literal("Turn it with a red tab, or in the menu. The gold is only there at night, behind a hedge: put the small crate in its place by day, then turn."));
+        player.sendSystemMessage(Component.literal("Click anything red to turn it: the ribbon or the edge under you, the fold, a tab. The gold is only there at night, behind a hedge: put the small crate in its place by day, then turn."));
     }
 
     private void tab(ServerPlayer player) {
@@ -284,7 +308,7 @@ public final class PagePlot extends BasicStation {
         if (plot == null) return;
         Playground.fight(player);
         if (page(player.serverLevel()) == null) reset(player.serverLevel());
-        plot.put(player, MIDDLE + TAB + 2.5, PAPER + 0.1, NORTH + Page.LONG / 2 + 0.5, 90);
+        plot.put(player, MIDDLE + TAB + 2.5, PAPER + 0.1, NORTH + LONG / 2 + 0.5, 90);
     }
 
     private void guests(ServerPlayer player) {

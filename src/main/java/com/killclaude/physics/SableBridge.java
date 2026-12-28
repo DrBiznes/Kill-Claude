@@ -1,6 +1,7 @@
 package com.killclaude.physics;
 
 import com.killclaude.KillClaude;
+import com.killclaude.mixin.SableSectionsAccess;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.physics.constraint.PhysicsConstraintHandle;
@@ -17,6 +18,7 @@ import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -25,6 +27,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -139,8 +142,26 @@ public final class SableBridge {
         for (ServerSubLevel body : container.getAllSubLevels()) {
             if (!body.isRemoved() && filter.test(body)) doomed.add(body);
         }
-        for (ServerSubLevel body : doomed) container.removeSubLevel(body, SubLevelRemovalReason.REMOVED);
+        for (ServerSubLevel body : doomed) {
+            List<ChunkPos> chunks = body.getPlot().getLoadedChunks().stream().map(holder -> holder.getChunk().getPos()).toList();
+            container.removeSubLevel(body, SubLevelRemovalReason.REMOVED);
+            forget(container, chunks);
+        }
         return doomed.size();
+    }
+
+    /**
+     * Sable 2.0.6 clears away the colliders of a removed body a while later, and not at all if the next body has got its
+     * place in the world by then. That one keeps what stood on the old one as invisible walls, and may get no colliders
+     * of its own. So they go at once.
+     */
+    private static void forget(ServerSubLevelContainer container, List<ChunkPos> chunks) {
+        SubLevelPhysicsSystem physics = container.physicsSystem();
+        ((SableSectionsAccess) physics.getTicketManager()).killclaude$sections().keySet().removeIf(section -> {
+            if (!chunks.contains(section.chunk())) return false;
+            physics.getPipeline().handleChunkSectionRemoval(section.x(), section.y(), section.z());
+            return true;
+        });
     }
 
     public static int count(ServerLevel level) {

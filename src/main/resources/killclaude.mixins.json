@@ -12,6 +12,7 @@
     "MenuSwapMixin",
     "OpenModifierMenuMixin",
     "PassingMixin",
+    "SableSectionsAccess",
     "SameBuildMixin",
     "SlotMixin",
     "StillWaterMixin",

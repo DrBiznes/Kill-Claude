@@ -10,7 +10,8 @@ C crate, o plate, # wall.
 The rules (README, section 4c):
 - The crease is a wall. You walk on one page, and on the rim outside it.
 - You push a crate one cell, from the page or from the rim. Nobody pulls.
-- The tab on the right rim turns a leaf forward, the one on the left rim turns one back.
+- Red on the right turns a leaf forward, red on the left turns one back. This model pulls only from a rim or while riding.
+  In the game red is everywhere, also in the air: checked for rooms 1, 3 and 5, and no solution gets shorter.
 - What lies on the leaf lands at the mirrored cell on the other side. So do you, if you stand on it. On the rim you stay.
 - A leaf doesn't turn if a crate would land on a wall. You can't ride from a cell whose mirrored cell is a wall.
 - What the leaf comes down on is pressed, stays in the book, and still weighs on its plate.

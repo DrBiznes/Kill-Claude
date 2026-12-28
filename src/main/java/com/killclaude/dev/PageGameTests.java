@@ -1,6 +1,7 @@
 package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
+import com.killclaude.physics.page.Puzzle;
 import com.killclaude.physics.page.Turning;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -37,6 +38,17 @@ public final class PageGameTests {
             }
         }
         if (Turning.angle(Turning.LIFT + Turning.OVER) != Math.PI || (Turning.LIFT + Turning.OVER) * 20 + Turning.AHEAD > Turning.TICKS) helper.fail("the leaf isn't down before they are");
+        helper.succeed();
+    }
+
+    /** Every page room can be solved, in as many steps as the script beside the brief says. */
+    @GameTest(template = "empty")
+    public static void pageRoomsSolve(GameTestHelper helper) {
+        int[] steps = {6, 12, 12};
+        for (int i = 0; i < Puzzle.ALL.size(); i++) {
+            var way = Puzzle.ALL.get(i).solve();
+            if (way == null || way.size() != steps[i]) helper.fail(Puzzle.ALL.get(i).name() + " takes " + (way == null ? "for ever" : way.size() + " steps"));
+        }
         helper.succeed();
     }
 }
