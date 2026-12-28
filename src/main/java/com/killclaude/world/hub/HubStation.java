@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class HubStation extends BasicStation {
     public HubStation() {
-        super("hub", "THE HUB", District.PLOTS, 15, Blocks.TERRACOTTA);
+        super("hub", "THE HUB", District.HUB, 10, Blocks.TERRACOTTA);
     }
 
     @Override

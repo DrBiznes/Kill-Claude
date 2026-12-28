@@ -13,6 +13,11 @@ import org.jetbrains.annotations.Nullable;
 public final class Stations {
     private Stations() {}
 
+    /** Mark a class with this instead of a {@link Station} for boards that are made from a list. */
+    public interface Many {
+        List<? extends Station> stations();
+    }
+
     private static @Nullable List<Station> all;
 
     public static synchronized List<Station> all() {
@@ -21,9 +26,11 @@ public final class Stations {
         for (ModFileScanData scan : ModList.get().getAllScanData()) {
             scan.getAnnotatedBy(PlaygroundStation.class, ElementType.TYPE).map(data -> data.clazz().getClassName()).distinct().forEach(name -> {
                 try {
-                    var constructor = Class.forName(name).asSubclass(Station.class).getDeclaredConstructor();
+                    var constructor = Class.forName(name).asSubclass(Object.class).getDeclaredConstructor();
                     constructor.setAccessible(true);
-                    found.add(constructor.newInstance());
+                    Object made = constructor.newInstance();
+                    if (made instanceof Many many) found.addAll(many.stations());
+                    else found.add((Station) made);
                 } catch (ReflectiveOperationException | ClassCastException e) {
                     // One broken station must not take the playground down for everybody else.
                     KillClaude.LOGGER.error("Playground station {} could not be made", name, e);

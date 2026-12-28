@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -24,8 +25,31 @@ public final class BoardLayout {
     static final int STANDING_ROOM = 3;
 
     private static final int Y = Playground.GROUND_Y;
-    // The street of plots: boards along its south side, from west to east.
+    // The streets, one after the other to the south: boards along the south side of each, from west to east.
     private static final int STREET_X0 = -60, STREET_X1 = 110, STREET_Z = 76, PLOT_GAP = 6;
+    /** From the back of one row of plots to the boards of the next. */
+    private static final int STREET_GAP = 16;
+    /** The road in front of the boards. */
+    static final int ROAD = 5;
+    /** West of all streets, from one to the next. */
+    static final int AVENUE_X0 = STREET_X0 - 7, AVENUE_X1 = STREET_X0 - 4;
+
+    /**
+     * One road with boards along it. A district with many boards has more than one.
+     *
+     * @param z     the wall behind the signs
+     * @param first whether the district begins here
+     */
+    public record Street(District district, int z, int x1, boolean first) {
+        BoundingBox road() {
+            return new BoundingBox(AVENUE_X0, Y, z - ROAD, x1, Y, z - 1);
+        }
+
+        /** By the first board, looking down the street. */
+        Vec3 arrive() {
+            return new Vec3(STREET_X0 - 2, Playground.STAND_Y, z - ROAD + 0.5);
+        }
+    }
 
     /** @param command the block that does the work, behind the wall the button is on */
     public record PlacedButton(String board, StationButton button, String command, BlockPos buttonPos, BlockPos commandBlock, BlockPos signPos) {
@@ -62,12 +86,17 @@ public final class BoardLayout {
     }
 
     private final List<Board> boards = new ArrayList<>();
+    private final List<Street> streets = new ArrayList<>();
     private final List<String> problems = new ArrayList<>();
 
     private BoardLayout() {}
 
     public List<Board> boards() {
         return boards;
+    }
+
+    public List<Street> streets() {
+        return streets;
     }
 
     public List<String> problems() {
@@ -80,9 +109,10 @@ public final class BoardLayout {
 
     public static BoardLayout of(List<Station> stations) {
         BoardLayout layout = new BoardLayout();
+        int z = STREET_Z;
         for (District district : District.values()) {
             List<Station> here = stations.stream().filter(s -> s.district() == district).toList();
-            if (district == District.PLOTS) layout.street(here);
+            if (district.street()) z = layout.street(district, here, z);
             else layout.lines(district, here);
         }
         return layout;
@@ -100,7 +130,7 @@ public final class BoardLayout {
     }
 
     private boolean fit(District district, Station station, List<StationButton> buttons, int[] used) {
-        for (int rows = rows(buttons.size()); rows <= MAX_ROWS; rows++) {
+        for (int rows = rows(station, buttons.size()); rows <= MAX_ROWS; rows++) {
             int width = columns(buttons.size(), rows) * 2 + 1;
             for (int i = 0; i < used.length; i++) {
                 District.Line line = district.lines.get(i);
@@ -114,17 +144,25 @@ public final class BoardLayout {
         return false;
     }
 
-    /** Boards face north, plots lie behind them; a full row starts another street further south. */
-    private void street(List<Station> stations) {
-        int x = STREET_X0, z = STREET_Z, deepest = 0;
+    /**
+     * Boards face north, plots lie behind them; a full row starts another street further south.
+     *
+     * @return where the next district's street can be
+     */
+    private int street(District district, List<Station> stations, int z) {
+        if (stations.isEmpty()) return z;
+        int x = STREET_X0, deepest = 0;
+        boolean begins = true;
         for (Station station : stations) {
             List<StationButton> buttons = station.buttons();
             Vec3i size = station.ground();
-            int rows = rows(buttons.size()), board = columns(buttons.size(), rows) * 2 + 1;
+            int rows = rows(station, buttons.size()), board = columns(buttons.size(), rows) * 2 + 1;
             int width = Math.max(board, size == null ? 0 : size.getX());
             if (x > STREET_X0 && x + width - 1 > STREET_X1) {
+                streets.add(new Street(district, z, x - PLOT_GAP, begins));
+                begins = false;
                 x = STREET_X0;
-                z += deepest + 16;
+                z += deepest + STREET_GAP;
                 deepest = 0;
             }
             Plot plot = size == null ? null : new Plot(new BlockPos(x + (width - size.getX()) / 2, Y + 1, z + THICK + 1), size);
@@ -134,10 +172,13 @@ public final class BoardLayout {
             x += width + PLOT_GAP;
             deepest = Math.max(deepest, THICK + 1 + (size == null ? 0 : size.getZ()));
         }
+        streets.add(new Street(district, z, x - PLOT_GAP, begins));
+        return z + deepest + STREET_GAP;
     }
 
-    private static int rows(int buttons) {
-        return buttons <= 4 ? 1 : 2;
+    private static int rows(Station station, int buttons) {
+        if (station.rows() > 0) return Math.min(station.rows(), MAX_ROWS);
+        return buttons <= 4 ? 1 : buttons <= 16 ? 2 : 3;
     }
 
     private static int columns(int buttons, int rows) {
@@ -165,6 +206,7 @@ public final class BoardLayout {
             all.add(board.claimed());
             if (board.plot() != null) all.add(board.plot().box());
         }
+        for (Street street : streets) all.add(street.road());
         return BoundingBox.encapsulatingBoxes(all).orElseThrow();
     }
 

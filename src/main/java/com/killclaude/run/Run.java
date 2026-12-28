@@ -821,6 +821,7 @@ public final class Run {
             site.forgetGround(player, spot);
             teleport(player, spot, at.yaw());
         }
+        if (whole) for (ServerPlayer player : audience()) announce(player, Wings.get(wing));
     }
 
     /** The way down to the last fight, and then nobody is there. */

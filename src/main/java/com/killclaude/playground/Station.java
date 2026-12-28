@@ -34,7 +34,12 @@ public interface Station {
         return 100;
     }
 
-    // ---- Ground of its own, only in District.PLOTS ----
+    /** How many rows its buttons stand in, 1 to 3, for a board that is read as a table. 0 leaves it to the layout. */
+    default int rows() {
+        return 0;
+    }
+
+    // ---- Ground of its own, only on a street (District.street) ----
 
     /** Ground behind the board: width, height, depth away from the board. Null for a board alone. */
     default @Nullable Vec3i ground() {

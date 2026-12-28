@@ -3,7 +3,7 @@
 Two branches that need the Hookshot from the first gap to the boss. **Decided:** that there are two, hidden, and harder than Line of Sight (james, playtest four:
 "we should def have more harder hookshot branches for the later layers def add one more two as hidden options in layer 2"). **Claude's call:** everything below. james has not played them yet.
 
-**Try them:** the board **HOOK BRANCHES** in the playground. *From the door* plays the branch, *its boss* goes straight to the fight.
+**Try them:** the board **THE SANDBOX: BRANCHES** in the playground. *From its door* plays the branch, *the boss* goes straight to the fight.
 
 | | Garbage Collection | Pull Request |
 |---|---|---|

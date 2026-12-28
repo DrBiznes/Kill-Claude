@@ -1,5 +1,8 @@
 package com.killclaude.playground.stations;
 
+import com.killclaude.layout.FinalBoss;
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
@@ -7,36 +10,36 @@ import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
 import com.killclaude.rooms.content.onboarding.Onboarding;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 import net.minecraft.world.level.block.Blocks;
 
-/** A run that starts at the boss of one branch (docs/BOSSES.md). */
+/** A run that starts at a boss, for every boss of the game (docs/BOSSES.md). Fills itself from the layers. */
 @PlaygroundStation
 public final class BossStation extends BasicStation {
     public BossStation() {
-        super("bosses", "BOSS FIGHTS", District.PLAZA, 30, Blocks.BLACK_CONCRETE);
+        super("bosses", "BOSS FIGHTS", District.WORLDS, 5, Blocks.BLACK_CONCRETE);
+    }
+
+    @Override
+    public int rows() {
+        return 3;
     }
 
     @Override
     public List<StationButton> buttons() {
         List<StationButton> out = new ArrayList<>();
-        // The other worlds have boards of their own.
-        for (Wings.Wing wing : Onboarding.LAYER.branches()) {
-            out.add(StationButton.command(wing.boss().getPath(), words(wing.boss().getPath()), words(wing.id()), "killclaude run boss " + wing.id()));
+        out.add(StationButton.command("again", "Again", "the last one", "killclaude run again"));
+        for (Layer layer : Layers.ALL) {
+            for (Wings.Wing wing : layer.branches()) {
+                if (wing.boss() != null) out.add(StationButton.command(wing.boss().getPath(), BranchBoards.boss(wing.boss()), layer.title().getString(), "killclaude run boss " + wing.id()));
+            }
+            if (layer != Onboarding.LAYER) for (FinalBoss boss : layer.finals()) out.add(WorldStation.lastBoss(boss));
         }
-        // Its flowers teach the fight, so it is worth playing from the start.
-        out.add(StationButton.command("greenhouse_whole", "The Greenhouse", "from its door", "killclaude run branch greenhouse"));
-        // The finale's fight, each time with other helpers.
+        // The Tutorial, each time with other helpers.
         out.add(StationButton.command("finale_a", "The Tutorial 1", "light, sign", "killclaude run boss finale_a"));
         out.add(StationButton.command("finale_b", "The Tutorial 2", "rails, crate", "killclaude run boss finale_b"));
         out.add(StationButton.command("finale_c", "The Tutorial 3", "plate, wheel", "killclaude run boss finale_c"));
         out.add(StationButton.command("finale_d", "The Tutorial 4", "kegs, sign", "killclaude run boss finale_d"));
         return out;
-    }
-
-    private static String words(String id) {
-        return Arrays.stream(id.split("_")).map(w -> w.equals("of") ? w : Character.toUpperCase(w.charAt(0)) + w.substring(1)).collect(Collectors.joining(" "));
     }
 }

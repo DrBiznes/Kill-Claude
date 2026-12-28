@@ -19,21 +19,21 @@ abstract class SetStation extends BasicStation {
     private final int[] digits = new int[4];
 
     SetStation(RoomSet set, String id, String label, int order, Block block) {
-        super(id, label, District.PLOTS, order, block);
+        super(id, label, District.WORLDS, order, block);
         this.set = set;
     }
 
     @PlaygroundStation
     public static final class Shed extends SetStation {
         public Shed() {
-            super(FireworkShed.SET, "room_sets", "FIREWORK SHED", 25, Blocks.BAMBOO_PLANKS);
+            super(FireworkShed.SET, "room_sets", "FIREWORK SHED", 13, Blocks.BAMBOO_PLANKS);
         }
     }
 
     @PlaygroundStation
     public static final class Sand extends SetStation {
         public Sand() {
-            super(SandWorks.SET, "sand_works", "SAND WORKS", 26, Blocks.ACACIA_PLANKS);
+            super(SandWorks.SET, "sand_works", "SAND WORKS", 23, Blocks.ACACIA_PLANKS);
         }
     }
 

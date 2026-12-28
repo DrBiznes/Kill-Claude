@@ -78,7 +78,7 @@ On the new land, plot `storage` ([HUB.md](HUB.md) §2). `HubStorage` builds it; 
 
 ## 5. Trying and testing it
 
-- **Playground:** New things, ITEM UNLOCKS. Everything there is on a copy.
+- **Playground:** The hub, ITEM UNLOCKS. Everything there is on a copy.
 - **Its buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=unlocks scripts/cloud-client.sh`.
 - **The hall in the game:** `scripts/cloud-client.sh runHubSelfTest -Pland=unlocks` photographs it with nothing unlocked, earns one item and then all.
 - **Game tests:** `UnlockGameTests`. 21,000 rolls never give a locked item and give every other one.

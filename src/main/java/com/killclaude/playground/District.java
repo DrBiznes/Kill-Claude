@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The parts of the playground. Each has room for boards along its {@link Line}s; {@link BoardLayout} fills them in order.
@@ -28,20 +29,36 @@ public enum District {
     HOOKSHOT("Hookshot range", new Vec3(-44.5, Playground.STAND_Y, -19.5), 180, line(Direction.SOUTH, -24, -47, -30)),
     PHYSICS("Physics yard", new Vec3(-23, Playground.STAND_Y, -44.5), 160, line(Direction.SOUTH, -49, -32, -19)),
     PLATFORMS("Platforms", new Vec3(-28, Playground.STAND_Y, 49), 160, line(Direction.SOUTH, 44, -36, -22)),
-    /** New features, each on ground of its own, side by side along a street. */
-    PLOTS("New things", new Vec3(-52, Playground.STAND_Y, 71), -60);
+    /** The four worlds of a run: a board for each, one for its branches, and what belongs to a single world. */
+    WORLDS("Worlds, bosses"),
+    /** The hub and everybody who lives there. */
+    HUB("The hub"),
+    /** The way home and the last fight. */
+    ENDING("The ending"),
+    /** New features, each on ground of its own. */
+    PLOTS("New things");
 
     public final String title;
-    /** Where the Go to button puts you, and which way you look. */
-    public final Vec3 arrive;
-    public final float yaw;
+    /** Where the Go to button puts you, and which way you look. Null for a street: see {@link PlaygroundBuilder#arrive}. */
+    final @Nullable Vec3 arrive;
+    final float yaw;
     final List<Line> lines;
 
-    District(String title, Vec3 arrive, float yaw, Line... lines) {
+    District(String title, @Nullable Vec3 arrive, float yaw, Line... lines) {
         this.title = title;
         this.arrive = arrive;
         this.yaw = yaw;
         this.lines = List.of(lines);
+    }
+
+    /** Boards side by side along a road south of everything else, with room for {@link Plot}s behind them. */
+    District(String title) {
+        this(title, null, -60);
+    }
+
+    /** Whether it is a street, whose place {@link BoardLayout} works out. */
+    public boolean street() {
+        return lines.isEmpty();
     }
 
     /**

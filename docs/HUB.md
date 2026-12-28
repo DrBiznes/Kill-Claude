@@ -77,7 +77,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **A ride** is three to six seconds with the island below you. You look about freely, you can get out at every station, nobody blocks anybody, and four can travel at once.
 - **Nothing depends on them.** Every place can be walked to.
 - **In the first version** a card now and then goes the wrong way, and one ring rattles.
-- **Tried in the playground first,** on a short course with three stops: New things, MAIL TUBES. Built, ridden by a robot, not yet by a person.
+- **Tried in the playground first,** on a short course with three stops: The hub, MAIL TUBES. Built, ridden by a robot, not yet by a person.
 - **How you ride.** Stand on the copper pad under the pipe. With an address picked on the board behind it you go at once, without one after two seconds, to the gate. Everybody sits in a carrier of their own. Sneaking gets you out at the next station on the way. Whoever leaves the game inside a tube wakes up in front of the station they were going to.
 - **On the land:** all seven stations stand, in both versions, and a thin pipe carries cards from the gate's station to the wall there. `rooms/content/hub/HubTubes` makes the network from the plots and `Homestead.TUBES`, so a station moves with its plot. Posts keep off roads, plots and water. The longest ride, with every stop passed, is 17 seconds; one line is three to seven.
 - **In the first version** one name on each address board has a letter too many as well.
@@ -305,7 +305,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 ## 9. Trying and testing it
 
-- **Playground:** GO TO, New things, the board THE HUB. Before, The first win and After lead to it. A green button beside the arrival leads back.
+- **Playground:** GO TO, The hub, the board THE HUB. Before, The first win and After lead to it. A green button beside the arrival leads back.
 - **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
 - **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.

@@ -101,6 +101,19 @@ public final class Yards {
         level.setBlock(SHRINE_SPOT, com.killclaude.combat.loot.WeaponLootModule.REROLL_SHRINE.get().defaultBlockState(), FLAGS);
     }
 
+    /** The roads south of the platforms, one for each row of boards, and the avenue that joins them. */
+    static void streets(ServerLevel level, List<BoardLayout.Street> streets) {
+        if (streets.isEmpty()) return;
+        fillGround(level, BoardLayout.AVENUE_X0, streets.getFirst().road().minZ(), BoardLayout.AVENUE_X1, streets.getLast().road().maxZ(), PATH);
+        for (BoardLayout.Street street : streets) {
+            BoundingBox road = street.road();
+            fillGround(level, road.minX(), road.minZ(), road.maxX(), road.maxZ(), PATH);
+            // Read from the avenue, looking down the street.
+            Vec3 sign = new Vec3(BoardLayout.AVENUE_X1 + 1.5, Y + 6.5, (road.minZ() + road.maxZ() + 1) / 2.0);
+            PlaygroundEntities.text(level, sign, Direction.WEST, street.district().title.toUpperCase(java.util.Locale.ROOT), 3);
+        }
+    }
+
     private static void floors(ServerLevel level) {
         // Plaza, with a lantern where you arrive, and roads out of it on three sides.
         fillGround(level, -16, -57, 15, -32, FLOOR);
@@ -126,7 +139,6 @@ public final class Yards {
         fillGround(level, -42, 25, -3, 28, PATH);
         fillGround(level, -42, 29, -39, 75, PATH);
         fillGround(level, -38, 45, PLAT_MIN_X - 1, 51, PATH);
-        fillGround(level, -60, 71, 60, 75, PATH);
     }
 
     /** The shooting range: a gallery with the boards round it, then lanes with a line at each distance. */

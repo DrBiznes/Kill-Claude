@@ -34,7 +34,7 @@ public final class PlaygroundBuilder {
     private PlaygroundBuilder() {}
 
     /** Bump when {@link Yards} changes. Boards and plots are noticed without it. */
-    private static final int GROUND_VERSION = 1;
+    private static final int GROUND_VERSION = 2;
 
     private static final String DATA_NAME = "killclaude_playground";
 
@@ -60,6 +60,25 @@ public final class PlaygroundBuilder {
     /** A station's own ground, for its buttons. Null if it has none. */
     public static @Nullable Plot plot(Station station) {
         return layout().boards().stream().filter(b -> b.station().id().equals(station.id())).findFirst().map(Board::plot).orElse(null);
+    }
+
+    /** Takes a player to a part of the playground. */
+    public static void arrive(ServerPlayer player, District district) {
+        put(player, arrival(district), district.yaw);
+    }
+
+    public static Vec3 arrival(District district) {
+        if (district.arrive != null) return district.arrive;
+        return layout().streets().stream().filter(s -> s.district() == district && s.first()).findFirst().map(BoardLayout.Street::arrive).orElse(Playground.SPAWN);
+    }
+
+    /** Takes a player in front of a board. */
+    public static void toBoard(ServerPlayer player, String station) {
+        layout().boards().stream().filter(b -> b.station().id().equals(station)).findFirst().ifPresent(board -> {
+            Vec3 at = Vec3.atBottomCenterOf(board.first().above()).add(Vec3.atLowerCornerOf(board.along().getNormal()).scale((board.width() - 1) / 2.0))
+                    .add(Vec3.atLowerCornerOf(board.facing().getNormal()).scale(4));
+            put(player, at, board.facing().getOpposite().toYRot());
+        });
     }
 
     public static void ensureBuilt(ServerLevel level) {
@@ -106,6 +125,7 @@ public final class PlaygroundBuilder {
         BoundingBox box = layout().extent(Yards.EXTENT);
         flatten(level, state.box == null ? box : BoundingBox.encapsulatingBoxes(List.of(box, state.box)).orElse(box));
         Yards.build(level);
+        Yards.streets(level, layout().streets());
         for (Board board : layout().boards()) {
             Boards.build(level, board);
             if (board.plot() == null) continue;

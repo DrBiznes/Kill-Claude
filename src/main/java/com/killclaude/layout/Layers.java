@@ -43,6 +43,12 @@ public final class Layers {
         return out;
     }
 
+    /** The worlds a run can go on to from this one; from the last layer the first stage of the ending. */
+    public static List<String> after(String id) {
+        for (int i = 0; i < ROUTE.size() - 1; i++) if (ROUTE.get(i).contains(id)) return ROUTE.get(i + 1);
+        return List.of(ENDING.getFirst().id());
+    }
+
     /** A layer or a stage of the ending, or null. */
     public static @Nullable Layer find(String id) {
         return Stream.concat(ALL.stream(), ENDING.stream()).filter(layer -> layer.id().equals(id)).findFirst().orElse(null);

@@ -205,7 +205,14 @@ public final class PlaygroundSelfTest {
             Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
             Map.entry("sandbox", SandboxScript::walk),
-            // The boards of the worlds no run leads to yet: Cold Storage, The Cache and its tide, The Rink, Finders Keepers.
+            // Every branch and boss button of every world, there and back. One world by itself: world_<id>.
+            Map.entry("worlds", b -> com.killclaude.layout.Layers.ALL.forEach(layer -> WorldsScript.world(b, layer))),
+            Map.entry("worlds_on", b -> com.killclaude.layout.Layers.ALL.forEach(layer -> WorldsScript.on(b, layer))),
+            Map.entry("world_terraces", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("terraces"))),
+            Map.entry("world_sandbox", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("sandbox"))),
+            Map.entry("world_cold_storage", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("cold_storage"))),
+            Map.entry("world_cache", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("cache"))),
+            // Walking the worlds on foot from their boards: Cold Storage, The Cache and its tide, The Rink.
             Map.entry("next_worlds", NextWorldsScript::visit),
             // The end of the game: a Guardian driven through walls, and the big arm run up.
             Map.entry("ending", EndingScript::ending),
@@ -343,7 +350,7 @@ public final class PlaygroundSelfTest {
     /** From where each district's Go to button puts you, then each board from five blocks in front of it, then all of it from above. */
     private static void boards() {
         for (com.killclaude.playground.District d : com.killclaude.playground.District.values()) {
-            view(20, d.arrive.x, d.arrive.y, d.arrive.z, d.yaw, 0, false);
+            then(20, player -> PlaygroundBuilder.arrive(player, d));
             then(20, player -> KillClaude.LOGGER.info("[selftest] at district {}", d));
         }
         for (Board board : PlaygroundBuilder.layout().boards()) {
@@ -363,7 +370,9 @@ public final class PlaygroundSelfTest {
     /** Presses every button of the stations with ground of their own, so that a new feature is covered without a line here. */
     private static void plots(Map<String, PlacedButton> buttons) {
         for (Board board : PlaygroundBuilder.layout().boards()) {
-            if (board.station().district() != com.killclaude.playground.District.PLOTS) continue;
+            if (!board.station().district().street()) continue;
+            // Their buttons lead elsewhere, and each has a part of its own: worlds, next_worlds, last_fight.
+            if (board.station() instanceof com.killclaude.playground.stations.WorldStation || board.station() instanceof com.killclaude.playground.stations.DirectoryStation || Set.of("rink", "last_fight").contains(board.station().id())) continue;
             for (PlacedButton b : board.buttons()) {
                 // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the miniature worlds (miniatures), the way home (road), the Old Town (old_town_board) and the room sets (sets).
                 if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("road/") || b.key().startsWith("miniatures/") || b.key().startsWith("old_town/") || b.key().startsWith("room_sets/") || b.key().startsWith("sand_works/")) continue;

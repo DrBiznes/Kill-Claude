@@ -20,6 +20,6 @@ public final class GoToStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return Arrays.stream(District.values()).filter(d -> d != District.PLAZA)
-                .map(d -> StationButton.action(d.name().toLowerCase(Locale.ROOT), d.title, "", player -> PlaygroundBuilder.put(player, d.arrive, d.yaw))).toList();
+                .map(d -> StationButton.action(d.name().toLowerCase(Locale.ROOT), d.title, "", player -> PlaygroundBuilder.arrive(player, d))).toList();
     }
 }
