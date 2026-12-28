@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Tab and Shift: round and round for as long as RMB is held, faster on your feet, and you go where you like. */
 final class Dance implements Special {
-    private static final ResourceLocation SPEED = KcIds.id("tab_and_shift_dance");
+    private static final ResourceLocation SPEED = KcIds.id("tab_shift_dance");
 
     @Override
     public int recharge() {

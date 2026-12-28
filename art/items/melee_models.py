@@ -137,9 +137,9 @@ tt..bGb..tt
     w.write(held(in_hand((-66, 14, 8), 0.5, 3), ((-15, 0, 0), (0, 4.5, 0.5), 0.8), ((0, 70, -45), (-1.8, -1.8, 0), 0.56)))
 
 
-def tab_and_shift():
+def tab_shift():
     """One of two curved swords, with the Tab key for a guard. Stands in until Blockbench makes the two of them."""
-    w = Weapon("tab_and_shift")
+    w = Weapon("tab_shift")
     w.draw("""
 .......hh
 .....wtHh
@@ -215,7 +215,7 @@ kbgbbCCbbgbk
     w.write(held(in_hand((-34, 18, 14), 0.5, -4), ((-10, 0, 0), (0, 6, 0.5), 0.9), ((0, 70, -45), (-1.6, -1.6, 0), 0.54)))
 
 
-ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_and_shift, legacy_code)}
+ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, legacy_code)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         ALL[name]()

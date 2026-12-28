@@ -69,7 +69,7 @@ public final class Facts {
         WEAPONS.put("stream_of_consciousness", "fast stream of bullets with lightning, kills refill it");
         WEAPONS.put("blade", "a sword");
         WEAPONS.put("pointer", "a long spear, hits everyone in a line, can charge through a row");
-        WEAPONS.put("tab_and_shift", "two quick swords, very close, can spin through a crowd");
+        WEAPONS.put("tab_shift", "two quick swords, very close, can spin through a crowd");
         WEAPONS.put("legacy_code", "a huge slow stone sword, wide heavy swings, can leap and smash the ground");
     }
 

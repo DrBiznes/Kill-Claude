@@ -12,6 +12,9 @@ import net.minecraft.world.entity.LivingEntity;
 
 /** Pointer: a charge along the floor. Everyone in line is hit once. */
 final class Skewer implements Special {
+    private static final double STILL = 0.3;
+    private static final int LATE = 10;
+
     @Override
     public int recharge() {
         return SKEWER_RECHARGE;
@@ -28,6 +31,9 @@ final class Skewer implements Special {
         }
         if (use.age % 3 == 0) LooseHits.swing(player, SKEWER_REACH, 40, LooseHits.SKEWER);
         for (int i = 0; i < 6; i++) KitFx.particles(player.serverLevel(), i > 3 ? KitFx.TEAL_BIG : KitFx.TEAL, player.position().add(0, 1.1, 0).add(use.way.scale(i * 0.5)), 1, 0.06, 0);
-        return use.age < SKEWER_TICKS;
+        // The client moves by itself and is a little behind, so it isn't over before the player has come to a stop.
+        boolean moving = player.position().distanceToSqr(use.before) > STILL * STILL;
+        use.before = player.position();
+        return use.age < SKEWER_TICKS || moving && use.age < SKEWER_TICKS + LATE;
     }
 }

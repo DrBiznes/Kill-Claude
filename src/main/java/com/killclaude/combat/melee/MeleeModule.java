@@ -26,7 +26,7 @@ public final class MeleeModule {
             thrust(), thrust(), thrust(),
             Hit.thrust(LONG_THRUST_REACH, THRUST_WIDTH, LONG_THRUST_DAMAGE, LONG_THRUST_TICKS, Move.LONG_THRUST).push(0.8, 0.15).step(0.25).hitStop(3)), new Skewer());
 
-    public static final DeferredItem<MeleeItem> TAB_AND_SHIFT = weapon("tab_and_shift", Tier.UNCOMMON, Chain.of(LooseHits.CUT, 1.5,
+    public static final DeferredItem<MeleeItem> TAB_AND_SHIFT = weapon("tab_shift", Tier.UNCOMMON, Chain.of(LooseHits.CUT, 1.5,
             cut(Move.CUT_RIGHT, Hit.Way.FROM_RIGHT), cut(Move.CUT_LEFT, Hit.Way.FROM_LEFT), cut(Move.CUT_RIGHT, Hit.Way.FROM_RIGHT),
             Hit.sweep(CUT_REACH, CROSS_ARC, CROSS_DAMAGE, CROSS_TICKS, Move.CUT_BOTH).way(Hit.Way.BOTH).push(0.6, 0.15).step(CROSS_STEP).hitStop(3)), new Dance());
 

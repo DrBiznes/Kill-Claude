@@ -15,6 +15,8 @@ interface Special {
         Vec3 way = Vec3.ZERO;
         /** Ids of whom it has hit, for one that hits everybody once. */
         final Set<Integer> hit = new HashSet<>();
+        /** Where the player was a tick ago. */
+        Vec3 before = Vec3.ZERO;
     }
 
     /** In ticks, from its end. */
