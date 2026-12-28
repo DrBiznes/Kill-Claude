@@ -47,7 +47,7 @@ public final class WeaponGameTests {
 
     /** Every build fires and hurts what it hits, through the pipeline. Logs one line of damage per build. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = ALL_GUNS, timeoutTicks = 1000)
+    @GameTest(template = "empty", batch = ALL_GUNS, timeoutTicks = 1200)
     public static void everyBuildShoots(GameTestHelper helper) {
         GunRange range = GunRange.at(helper, new BlockPos(0, 70, -10), 5);
         List<GunBuild> builds = GunBuilds.all();
@@ -59,7 +59,8 @@ public final class WeaponGameTests {
                 range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(build));
                 check(helper, range.fire(), build.id() + " did not fire");
             });
-            helper.runAtTickTime(25 + i * step + 6, () -> {
+            // 404 takes its time to turn up.
+            helper.runAtTickTime(25 + i * step + 12, () -> {
                 KillClaude.LOGGER.info("[weapons] {} ({}): {} damage", build.id(), build.tier(), range.dealt());
                 check(helper, range.dealt() > 0, build.id() + " did no damage");
             });

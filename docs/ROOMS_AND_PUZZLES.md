@@ -194,10 +194,10 @@ How, all **Claude's call**:
 
 | The Terraces | Stands today | The second building (**Proposed**, the builder may find something better) |
 |---|---|---|
-| Tower spot, 15 each way and 33 to the south, 8 below, 68 above | The Drop Tower: movement | **The Clock Tower,** "being on time". A fight up through the works of a clock. The floors are gear wheels that turn, and mesh: stand in the wrong place and you are carried off the edge |
+| Tower spot, 15 each way and 33 to the south, 8 below, 68 above | The Drop Tower: movement | **The Clock Tower,** "being on time": bells that make the hands of a clock leap. **Built** ([its page](layers/onboarding/CLOCK_TOWER.md)) |
 | House spot, 31 each way, 13 below, 40 above | The Greenhouse: water puzzle | **The Playhouse,** "speaking up". A round theatre with a fight in every act. Trapdoors drop you under the stage, where another fight waits, and scenery comes down as cover |
 
-- **In code:** a map with a choice in it is one level for each combination, four for two spots, under ids of their own (`terraces.clock_tower.playhouse`, from `layout/Layer.maps`), or everything that keeps levels by id would hand out the wrong one. All of them go through
+- **In code:** a map with a choice in it is one level for each combination, four for two spots. The first goes by the layer's own id, the others by one of their own (`terraces.clock_tower.greenhouse`, from `layout/Layer.maps`), or everything that keeps levels by id would hand out the wrong one. All of them go through
   `LevelChecks` and `Reachable`. The seed picks, or the director through the same path (`run/RunChoices`), before the map is built, and the save keeps the pick.
   **Built:** a second building is one more name in its spot's list (`Onboarding.LAYER`); the map's builder is told which stands where.
 

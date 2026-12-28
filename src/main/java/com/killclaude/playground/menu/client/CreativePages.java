@@ -15,7 +15,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 
-/** Minecraft's own creative tabs as pages at the end of the menu, which stands in for that screen. Made here, because only the client has them. */
+/** Minecraft's own creative tabs as pages at the end of the menu, for fight mode, where there is no creative inventory. Made here, because only the client has them. */
 final class CreativePages {
     private CreativePages() {}
 

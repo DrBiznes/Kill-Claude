@@ -3,6 +3,7 @@ package com.killclaude.camera.client;
 import com.killclaude.KcIds;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.ending.drive.GuardianRideEntity;
+import com.killclaude.physics.SableBridge;
 import io.github.leawind.perspectiveapi.api.PerspectiveBehavior;
 import io.github.leawind.perspectiveapi.api.PerspectiveContext;
 import io.github.leawind.perspectiveapi.api.PerspectiveState;
@@ -90,7 +91,7 @@ final class ShoulderView implements PerspectiveBehavior {
         for (int i = 0; i < 8; i++) {
             Vec3 start = from.add(((i & 1) * 2 - 1) * ROOM, ((i >> 1 & 1) * 2 - 1) * ROOM, ((i >> 2 & 1) * 2 - 1) * ROOM);
             HitResult hit = entity.level().clip(new ClipContext(start, start.add(way), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity));
-            if (hit.getType() != HitResult.Type.MISS) best = Math.min(best, hit.getLocation().distanceTo(start));
+            if (hit.getType() != HitResult.Type.MISS) best = Math.min(best, SableBridge.toWorld(entity.level(), hit.getLocation()).distanceTo(start));
         }
         return Math.max(0, best) / length;
     }

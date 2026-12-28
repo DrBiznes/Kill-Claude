@@ -1,9 +1,7 @@
 package com.killclaude.combat.gun.client;
 
-import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.GunBuilds;
-import com.killclaude.combat.gun.OwnGuns;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -19,6 +17,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -36,10 +35,7 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  * tinted. That map is made in memory from the installed texture; none of its files are shipped.
  */
 final class GunGlowLayer extends GeoRenderLayer<GunItem> {
-    /** The teal parts of Token Stream's own texture. */
-    private static final ResourceLocation TOKEN_STREAM_GLOW = KcIds.id("textures/item/token_stream_glowmask.png");
-
-    /** Build id to colour. Token Stream has a model and a glow texture of its own. */
+    /** Build id to colour. Our own guns have a glow texture beside their own one instead. */
     private static final Map<String, Integer> COLOURS = Map.ofEntries(
             Map.entry("hot_path", 0x1E8CFF),
             Map.entry("breaking_change", 0xFFC23A),
@@ -101,8 +97,9 @@ final class GunGlowLayer extends GeoRenderLayer<GunItem> {
                        @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         ItemStack stack = gun.getCurrentItemStack();
         String id = stack == null ? null : GunBuilds.buildId(stack);
-        if (item == OwnGuns.TOKEN_STREAM.get()) {
-            draw(poseStack, item, model, buffers, TOKEN_STREAM_GLOW, partialTick, 0xFFFFFFFF);
+        ResourceLocation name = BuiltInRegistries.ITEM.getKey(item);
+        if (name.getNamespace().equals(KillClaude.MODID)) {
+            draw(poseStack, item, model, buffers, name.withPath(path -> "textures/item/" + path + "_glowmask.png"), partialTick, 0xFFFFFFFF);
             return;
         }
         Integer colour = id == null ? null : COLOURS.get(id);

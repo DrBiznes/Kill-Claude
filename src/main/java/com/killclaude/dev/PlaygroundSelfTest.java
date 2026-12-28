@@ -155,6 +155,8 @@ public final class PlaygroundSelfTest {
             Map.entry("motion", MotionScript::motion),
             // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.
             Map.entry("camera_use", CameraScript::use),
+            // Its crosshair and its camera beside a physics object.
+            Map.entry("camera_bodies", CameraScript::bodies),
             // The hub's workbench: every dial a step and back, by hand.
             Map.entry("bench", BenchScript::bench),
             // The crosshair with each kind of thing in hand: shooting, reloading, hits, a crate for Tool Use, the Hookshot's marks, the view over the shoulder.
@@ -170,6 +172,8 @@ public final class PlaygroundSelfTest {
             // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
             Map.entry("reply_all", FirstLotScript::replyAll),
             Map.entry("chains", FirstLotScript::chains),
+            // Our own guns with shots of their own: held, fired at a crowd, reloaded, from your eyes and from the front.
+            Map.entry("own_guns", FirstLotScript::ownGuns),
             // The items that answer a hit: Circuit Breaker, Failover Necklace and the rest.
             Map.entry("defence", FirstLotScript::defence),
             Map.entry("builds", FirstLotScript::builds),
@@ -216,12 +220,12 @@ public final class PlaygroundSelfTest {
             Map.entry("pushes", PushScript::pushes),
             // The sand yacht: a ride with each sail, a fall overboard, and the bell.
             Map.entry("yacht", YachtScript::yacht),
+            // The loose sled: down the whole run with real keys.
+            Map.entry("sled", SlideScript::sled),
             // Its crates.
             Map.entry("yacht_tow", YachtScript::tow),
             // The torpedo tubes: there, back, and letting go on the way.
             Map.entry("torpedo", TorpedoScript::torpedo),
-            // The sled run: up the rope, down again, and the bells at the stations.
-            Map.entry("sled", SledScript::sled),
             // The five golden things of Finders Keepers, near, from 15 blocks, and in a thief's claws.
             Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
@@ -448,6 +452,8 @@ public final class PlaygroundSelfTest {
     public static volatile String walk = "";
     /** What the client looks through: "shoulder", "film" or Minecraft's camera type. */
     public static volatile String viewNow = "";
+    /** Blocks from the player's eyes to what the crosshair of the view over the shoulder sits on, and to the camera. */
+    public static volatile double aimNow, cameraNow;
     /** The walk-backwards key. */
     public static volatile boolean holdBack;
     /** The run self-test walks and jumps with these. */

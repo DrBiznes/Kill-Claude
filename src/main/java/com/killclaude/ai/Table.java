@@ -7,6 +7,7 @@ import com.killclaude.director.FightRules;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.items.Tokens;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.show.CrateShow;
 import com.killclaude.run.Run;
@@ -173,8 +174,8 @@ final class Table {
                 if (level.clip(new ClipContext(eye, behind, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player)).getType() != HitResult.Type.MISS) continue;
                 if (!ground) return to;
                 var floor = level.clip(new ClipContext(to, to.add(0, -3, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
-                // Not over an edge, not into water, and somewhere it can be walked to.
-                if (floor.getType() == HitResult.Type.BLOCK && level.getFluidState(floor.getBlockPos()).isEmpty()
+                // Not over an edge, not into water, not on a physics object that moves on without it, and somewhere it can be walked to.
+                if (floor.getType() == HitResult.Type.BLOCK && level.getFluidState(floor.getBlockPos()).isEmpty() && SableBridge.bodyAt(level, floor.getBlockPos()) == null
                         && Math.abs(floor.getLocation().y - player.getY()) < 1.2) return floor.getLocation();
             }
         }

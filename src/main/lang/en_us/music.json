@@ -90,5 +90,10 @@
   "killclaude.subtitle.warn.blast": "Something draws breath",
   "killclaude.subtitle.boss.enter": "Something big wakes up",
   "killclaude.subtitle.boss.freed": "A bell rings",
-  "killclaude.subtitle.boss.freed.echo": "The bell rings on"
+  "killclaude.subtitle.boss.freed.echo": "The bell rings on",
+  "killclaude.music.biome_fest": "Biome Fest",
+  "killclaude.music.blind_spots": "Blind Spots",
+  "killclaude.music.haunt_muskie": "Haunt Muskie",
+  "killclaude.music.dreiton": "Dreiton",
+  "killclaude.music.moog_city_2": "Moog City 2"
 }

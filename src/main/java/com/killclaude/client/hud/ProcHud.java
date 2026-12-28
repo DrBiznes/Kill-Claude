@@ -3,96 +3,110 @@ package com.killclaude.client.hud;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
 import com.killclaude.net.ProcPayload;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Set;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Items that just did something hop up at the lower right (HUD_AND_UI §2f). One that keeps going off counts up in
- * place; the first time ever it also says its name.
+ * Items that just did something light up as small tiles in the upper left, under the party (HUD_AND_UI §2f). Late in a run a
+ * dozen of them go off all the time, so nothing moves: each keeps its place until it has been quiet for a while, and going off
+ * again only makes it blink. The first time ever it also says its name.
  */
 final class ProcHud {
     private ProcHud() {}
 
-    private static final int SIZE = 22, STEP = 24, MAX = 5, FROM_BOTTOM = 52;
-    private static final long STAY_MS = 2200, HOP_MS = 260, LEAVE_MS = 200, NAME_MS = 3500;
+    /** As wide as the party's frames above. */
+    private static final int LEFT = 6, STEP = 11, COLUMNS = 8, ROWS = 3;
+    /** One that goes off with every bullet blinks every so often instead of staying lit. */
+    private static final long STAY_MS = 2200, LEAVE_MS = 150, BLINK_MS = 140, BLINK_EVERY_MS = 400, NAME_MS = 3500;
+    private static final float BLINK_SIZE = 0.3f;
 
-    private static final class Entry {
+    private static final class Tile {
         final Passive passive;
         final ItemStack icon;
-        final boolean named;
-        int count;
-        long last;
+        final int edge;
+        final long first;
+        long last, blink;
 
-        Entry(Passive passive, boolean named) {
+        Tile(Passive passive, long now) {
             this.passive = passive;
             this.icon = new ItemStack(ItemModule.item(passive));
-            this.named = named;
-        }
-
-        long stay() {
-            return named ? NAME_MS : STAY_MS;
+            this.edge = Ui.rarity(icon);
+            this.first = now;
         }
     }
 
-    /** The last one that was new. Only one name shows at a time, or they would cover each other. */
-    private static Entry introduced;
-    private static final List<Entry> ENTRIES = new ArrayList<>();
+    private static final @Nullable Tile[] TILES = new Tile[COLUMNS * ROWS];
     /** Named once since the game started. */
     private static final Set<Passive> MET = EnumSet.noneOf(Passive.class);
+    /** The last one that was new: only one name shows at a time. */
+    private static @Nullable Tile introduced;
 
     static void accept(ProcPayload payload) {
         if (payload.passive() < 0 || payload.passive() >= Passive.values().length) return;
         Passive passive = Passive.values()[payload.passive()];
-        Entry entry = ENTRIES.stream().filter(e -> e.passive == passive).findFirst().orElse(null);
-        if (entry == null) {
-            entry = new Entry(passive, MET.add(passive));
-            if (entry.named) introduced = entry;
-            // The newest stands at the left end, so the others don't move.
-            ENTRIES.add(entry);
-            if (ENTRIES.size() > MAX) ENTRIES.remove(0);
+        long now = Util.getMillis();
+        Tile tile = tile(passive, now);
+        tile.last = Math.max(tile.last, now);
+        if (now - tile.blink >= BLINK_EVERY_MS) tile.blink = now;
+        if (!MET.add(passive)) return;
+        introduced = tile;
+        // It doesn't leave before its name.
+        tile.last = now + NAME_MS - STAY_MS;
+    }
+
+    /** Its tile, or a new one in the first free place. With none free the one that has been quiet the longest goes. */
+    private static Tile tile(Passive passive, long now) {
+        int place = 0;
+        for (Tile tile : TILES) if (tile != null && tile.passive == passive && !gone(tile, now)) return tile;
+        for (int i = 0; i < TILES.length; i++) {
+            if (TILES[i] == null || gone(TILES[i], now)) {
+                place = i;
+                break;
+            }
+            if (TILES[i].last < TILES[place].last) place = i;
         }
-        entry.count++;
-        entry.last = Util.getMillis();
+        return TILES[place] = new Tile(passive, now);
+    }
+
+    private static boolean gone(Tile tile, long now) {
+        return now - tile.last > STAY_MS + LEAVE_MS;
     }
 
     static void reset() {
-        ENTRIES.clear();
+        Arrays.fill(TILES, null);
+        introduced = null;
     }
 
-    static void render(GuiGraphics g, Minecraft mc) {
+    /** @param top where the party's frames end */
+    static void render(GuiGraphics g, Minecraft mc, int top) {
         long now = Util.getMillis();
-        ENTRIES.removeIf(e -> now - e.last > e.stay() + LEAVE_MS);
-        int x = g.guiWidth() - 6 - SIZE;
-        for (Entry entry : ENTRIES) {
-            long age = now - entry.last;
-            float hop = age < HOP_MS ? Mth.sin(age / (float) HOP_MS * Mth.PI) * 7 : 0;
-            float leave = Math.max(0, (age - entry.stay()) / (float) LEAVE_MS);
+        int rows = 0;
+        for (int i = 0; i < TILES.length; i++) {
+            Tile tile = TILES[i];
+            if (tile == null) continue;
+            if (gone(tile, now)) {
+                TILES[i] = null;
+                continue;
+            }
+            rows = i / COLUMNS + 1;
+            float lit = Math.max(0, 1 - (now - tile.blink) / (float) BLINK_MS);
+            float leaving = Math.max(0, (now - tile.last - STAY_MS) / (float) LEAVE_MS);
+            float size = (1 + BLINK_SIZE * lit) * (1 - Math.min(1, leaving));
             g.pose().pushPose();
-            g.pose().translate(x, g.guiHeight() - FROM_BOTTOM - SIZE - Math.round(hop) + Math.round(leave * 14), 0);
-            Ui.panel(g, 0, 0, SIZE, SIZE, Ui.rarity(entry.icon));
-            g.renderItem(entry.icon, 3, 3);
-            g.pose().translate(0, 0, 200);
-            if (entry.count > 1) {
-                String count = Integer.toString(entry.count);
-                g.drawString(mc.font, count, SIZE + 1 - mc.font.width(count), -3, Ui.IVORY, true);
-            }
-            if (entry == introduced) {
-                String name = entry.icon.getHoverName().getString();
-                int w = mc.font.width(name) + 9;
-                // Above its box, kept on the screen.
-                int left = Math.min(0, SIZE - w);
-                Ui.panel(g, left, -17, w, 14, Ui.rarity(entry.icon));
-                g.drawString(mc.font, name, left + 5, -14, Ui.IVORY, false);
-            }
+            // One that blinks lies over its neighbours.
+            g.pose().translate(LEFT + 5 + i % COLUMNS * STEP, top + 5 + i / COLUMNS * STEP, lit > 0 ? 200 : 0);
+            g.pose().scale(size, size, 1);
+            Ui.place(g, tile.icon, tile.edge);
             g.pose().popPose();
-            x -= STEP;
         }
+        if (introduced == null) return;
+        if (now - introduced.first > NAME_MS) introduced = null;
+        else g.drawString(mc.font, introduced.icon.getHoverName(), LEFT, top + Math.max(1, rows) * STEP + 2, introduced.edge, true);
     }
 }

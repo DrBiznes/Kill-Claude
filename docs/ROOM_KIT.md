@@ -425,6 +425,23 @@ sled.station(pos, Sledding.TOP);                       // a bell at a station ca
 
 **A robot rides it for real:** `./gradlew runRunSelfTest -Pboss=place/sled -Pmap=cold_storage`. Look at its pictures too. `Sled.off` says how far the sled is from where it should be: once it was wedged at the start while its numbers went up and down the glacier, and only the pictures and `off` showed it.
 
+**The loose sled** (`physics/slide`) is the newer one, and nothing guides it: a free body on four springs that players steer. New slides use it.
+
+```java
+Chute chute = new Chute(List.of(new Point(x, y, z, half, Kind.OPEN), ...));   // the way down: banks itself, crosses over itself, GAP and BOOST for jumps
+chute.build(foot, clear, setter);                                              // the ice
+SledRun.open(level, chute, sleds, owner, snowballs).onFinish(...).onFall(...); // sleds at the top; SledRun.close(level, owner)
+```
+
+| For the course | |
+|---|---|
+| **How steep** | 0.13 is about 13 blocks a second, 0.45 gets to 20. Under 0.05 it slows down |
+| **Width** | A half width of 5 to 6.5. The sled is 3 wide |
+| **A jump** | A `BOOST` of 10 blocks, then up again by 1 or 2 over the last 9, then a `GAP` of 12. It flies about 30 blocks, so the ice beyond has to fall by 0.4 where it lands: flat ice there takes half its speed |
+| **Open edges** | Only where falling is fair. A rider is put back a little before the place |
+
+`-Ptests=sledRidesDown` has a robot steer it down the playground's run.
+
 ### 4j. A deck that tips
 
 `physics/deck`. A floor that is one Sable body and turns about its long axis, which runs from west to east. Code decides how far, from who and what stands on which side, so it never swings about. The Toy Boat has four.

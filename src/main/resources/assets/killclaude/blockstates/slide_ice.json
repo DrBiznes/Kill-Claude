@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "layers=1": {
+   "model": "killclaude:block/slide_ice_1"
+  },
+  "layers=2": {
+   "model": "killclaude:block/slide_ice_2"
+  },
+  "layers=3": {
+   "model": "killclaude:block/slide_ice_3"
+  },
+  "layers=4": {
+   "model": "killclaude:block/slide_ice_4"
+  },
+  "layers=5": {
+   "model": "killclaude:block/slide_ice_5"
+  },
+  "layers=6": {
+   "model": "killclaude:block/slide_ice_6"
+  },
+  "layers=7": {
+   "model": "killclaude:block/slide_ice_7"
+  },
+  "layers=8": {
+   "model": "killclaude:block/slide_ice_8"
+  }
+ }
+}
