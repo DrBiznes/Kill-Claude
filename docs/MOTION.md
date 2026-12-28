@@ -10,7 +10,7 @@ What others see of you, and what you see of yourself over the shoulder (V, [CAME
 |---|---|---|
 | Steps | The chest goes where you look, only the legs go where you walk. Minecraft turns the whole body instead | `Footwork` |
 | States | As long as something is so. Now: flat out in a mail tube, turned along the pipe | `MotionClient.StateLayer`, `TubePose` |
-| Moves | Single ones the server names: every hit of the Blade and Reply All | `Motions.play` |
+| Moves | Single ones the server names: every hit of the Blade, Reply All and the weapons with a chain (`Move.motion`) | `Motions.play` |
 
 A bone that a move doesn't name keeps doing what it did, so legs go on running under a blow.
 
@@ -20,7 +20,9 @@ A bone that a move doesn't name keeps doing what it did, so legs go on running u
 2. `Motions.play(player, name, ticks)` on the server, where the hit starts. Everybody near sees it. With 0 ticks it lasts as long as it was drawn.
 3. Look at it: `KC_MOTION_SHOTS=1 scripts/cloud-client.sh` saves each move moment by moment as `run/screenshots/motion_*.png`.
 
-- **A blow is through within 3 or 4 ticks.** The server hits at once, so a long wind-up would come after the hit.
+- **A blow is through within 3 or 4 ticks.** The server hits at once, so a long wind-up would come after the hit. Legacy Code's is real: its blow lands at tick 6.
+- **Bend the waist 30 degrees at most.** The head stays where it is, and past that one sees between it and the chest.
+- **What we draw in a hand ourselves,** as the second sword of Tab and Shift, asks `MotionClient.tipItem` for its angle.
 - **Its moments are those of the first-person swing,** so both views tell the same.
 
 ## 3. Trying it

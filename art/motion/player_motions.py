@@ -22,13 +22,13 @@ def frames(keys):
     return {f"{tick / 20:.4f}": {"vector": list(v), "easing": ease} for tick, v, ease in keys}
 
 
-def blow(hold, end, **bones):
+def blow(hold, end, ease=STRIKE, **bones):
     """Keys are ticks. From `hold` on, the body goes back into whatever it does otherwise. A full turn ends with a jump from
     -360 to 0, or the body would unwind there."""
     out = {}
     for name, keys in bones.items():
         kind = "position" if name.endswith("_at") else "rotation"
-        out.setdefault(name.removesuffix("_at"), {})[kind] = frames([(t, v, SOFT if i == 0 else STRIKE) for i, (t, v) in enumerate(keys.items())])
+        out.setdefault(name.removesuffix("_at"), {})[kind] = frames([(t, v, SOFT if i == 0 else ease) for i, (t, v) in enumerate(keys.items())])
     return {"loop": False, "animation_length": end / 20, "player_animation_library": {"endTick": hold}, "bones": out, **WAIST}
 
 
@@ -92,6 +92,94 @@ MOTIONS = {
         right_leg={0: (0, 0, 0), 1.3: (0, 0, 10), 8: (0, 0, 5)},
         left_leg={0: (0, 0, 0), 1.3: (0, 0, -10), 8: (0, 0, -5)},
         right_item={0: (55, 0, 0), 1.3: (66, 0, 0)}),
+    # The weapons with a chain (combat/melee): chain_<Move>. How long each lasts stands in Move as well.
+    # Pointer, a spear in both hands. The item's angle keeps it level while the arm goes back and out.
+    "chain_thrust": blow(4, 9,
+        waist={0: (4, 15, 0), 0.6: (0, 38, 0), 1.8: (10, -28, 0)},
+        right_arm={0: (-45, 5, 0), 0.6: (-25, -10, 0), 1.8: (-88, 24, 0)},
+        left_arm={0: (-55, 30, 0), 0.6: (-70, 10, 0), 1.8: (-45, 55, 0)},
+        right_item={0: (20, 0, 0), 0.6: (2, 0, 0), 1.8: (64, 0, 0)}),
+    "chain_long_thrust": blow(6.5, 12,
+        body_at={0: (0, 0, 0), 2.4: (0, -2, 0)},
+        waist={0: (4, 15, 0), 1: (-6, 50, 0), 2.4: (24, -38, 0)},
+        right_arm={0: (-45, 5, 0), 1: (-15, -20, 0), 2.4: (-108, 34, 0)},
+        left_arm={0: (-55, 30, 0), 1: (-75, 0, 0), 2.4: (40, 0, -30)},
+        right_leg={0: (0, 0, 0), 2.4: (-38, 0, 2)},
+        left_leg={0: (0, 0, 0), 2.4: (34, 0, -2)},
+        right_item={0: (20, 0, 0), 1: (-6, 0, 0), 2.4: (66, 0, 0)}),
+    "chain_skewer": blow(9.5, 15,
+        waist={0: (10, 10, 0), 1.2: (26, -18, 0)},
+        right_arm={0: (-45, 5, 0), 1.2: (-106, 16, 0)},
+        left_arm={0: (-55, 30, 0), 1.2: (-88, 42, 0)},
+        right_item={0: (20, 0, 0), 1.2: (62, 0, 0)}),
+    # Tab in the right hand, Shift in the left.
+    "chain_cut_right": blow(4, 8,
+        waist={0: (4, 10, 0), 0.6: (0, 34, 4), 2.8: (12, -32, -4)},
+        right_arm={0: (-60, 20, 10), 0.6: (-125, 40, 20), 2.8: (-50, -45, 0)},
+        left_arm={0: (-30, -10, -15), 2.8: (-55, -45, -15)},
+        right_item={0: (40, 0, 0), 2.8: (70, 0, 0)},
+        left_item={0: (40, 0, 0), 2.8: (45, 0, 0)}),
+    "chain_cut_left": blow(4, 8,
+        waist={0: (4, -10, 0), 0.6: (0, -34, -4), 2.8: (12, 32, 4)},
+        left_arm={0: (-60, -20, -10), 0.6: (-125, -40, -20), 2.8: (-50, 45, 0)},
+        right_arm={0: (-30, 10, 15), 2.8: (-55, 45, 15)},
+        left_item={0: (40, 0, 0), 2.8: (70, 0, 0)},
+        right_item={0: (40, 0, 0), 2.8: (45, 0, 0)}),
+    "chain_cut_both": blow(5.5, 11,
+        body_at={0: (0, 0, 0), 1: (0, 1, 0), 3.4: (0, -1.5, 0)},
+        waist={0: (0, 0, 0), 1: (-14, 0, 0), 3.4: (24, 0, 0)},
+        right_arm={0: (-70, 30, 10), 1: (-150, 40, 25), 3.4: (-65, -38, 0)},
+        left_arm={0: (-70, -30, -10), 1: (-150, -40, -25), 3.4: (-60, 38, 0)},
+        right_item={0: (40, 0, 0), 3.4: (68, 0, 0)},
+        left_item={0: (40, 0, 0), 3.4: (68, 0, 0)}),
+    # Round and round, longer than anybody may dance. The server stops it.
+    "chain_dance": blow(60, 64, ease="linear",
+        body={t: v for i in range(15) for t, v in ((4 * i + 0.01 if i else 0, (0, 0, 0)), (4 * i + 4, (0, -360, 0)))},
+        waist={0: (8, 0, 0), 1: (8, 0, 0)},
+        right_arm={0: (-85, 80, 0), 1: (-85, 80, 0)},
+        left_arm={0: (-85, -80, 0), 1: (-85, -80, 0)},
+        right_item={0: (62, 0, 0), 1: (62, 0, 0)},
+        left_item={0: (62, 0, 0), 1: (62, 0, 0)}),
+    # Legacy Code: the wind-up is real, the server's blow lands at 6.
+    "chain_slab_right": blow(11, 18,
+        waist={0: (4, 10, 0), 4.6: (-10, 55, 6), 8: (18, -50, -4)},
+        right_arm={0: (-50, 10, 0), 4.6: (-120, 45, 15), 6.2: (-85, 5, 0), 8: (-60, -28, 0)},
+        left_arm={0: (-50, 30, 0), 4.6: (-105, 70, 0), 6.2: (-80, 40, 0), 8: (-58, -10, 0)},
+        right_item={0: (30, 0, 0), 4.6: (20, 0, 0), 6.2: (62, 0, 0), 8: (70, 0, 0)}),
+    "chain_slab_left": blow(11, 18,
+        waist={0: (10, -30, 0), 4.6: (-6, -60, -6), 8: (16, 50, 4)},
+        right_arm={0: (-55, -20, 0), 4.6: (-95, -50, 0), 6.2: (-85, 0, 0), 8: (-68, 35, 0)},
+        left_arm={0: (-55, 0, 0), 4.6: (-85, -15, 0), 6.2: (-80, 35, 0), 8: (-65, 60, 0)},
+        right_item={0: (60, 0, 0), 4.6: (30, 0, 0), 6.2: (62, 0, 0), 8: (68, 0, 0)}),
+    # Up over the head, for as long as it takes.
+    "chain_slab_raise": blow(70, 76,
+        waist={0: (0, 0, 0), 5: (-18, 8, 0)},
+        right_arm={0: (-60, 0, 0), 5: (-190, 0, -10)},
+        left_arm={0: (-60, 20, 0), 5: (-185, 0, 14)},
+        right_item={0: (30, 0, 0), 5: (35, 0, 0)}),
+    "chain_slab_down": blow(9, 17,
+        body_at={0: (0, 0, 0), 2.4: (0, -2.5, 0)},
+        waist={0: (-10, 0, 0), 2.4: (30, 0, 0)},
+        right_arm={0: (-170, 0, -8), 2.4: (-68, 0, -6)},
+        left_arm={0: (-165, 0, 12), 2.4: (-66, 0, 12)},
+        right_leg={0: (0, 0, 0), 2.4: (-30, 0, 4)},
+        left_leg={0: (0, 0, 0), 2.4: (26, 0, -4)},
+        right_item={0: (45, 0, 0), 2.4: (68, 0, 0)}),
+    "chain_leap": blow(70, 76,
+        waist={0: (10, 0, 0), 5: (-24, 0, 0)},
+        right_arm={0: (-60, 0, 0), 5: (-195, 0, -10)},
+        left_arm={0: (-60, 20, 0), 5: (-190, 0, 14)},
+        right_leg={0: (0, 0, 0), 5: (-50, 0, 3)},
+        left_leg={0: (0, 0, 0), 5: (35, 0, -3)},
+        right_item={0: (30, 0, 0), 5: (25, 0, 0)}),
+    "chain_plunge": blow(9, 17,
+        body_at={0: (0, 0, 0), 2.4: (0, -2.5, 0)},
+        waist={0: (-10, 0, 0), 2.4: (30, 0, 0)},
+        right_arm={0: (-170, 0, -8), 2.4: (-64, 0, -6)},
+        left_arm={0: (-165, 0, 12), 2.4: (-62, 0, 12)},
+        right_leg={0: (-40, 0, 3), 2.4: (-45, 0, 4)},
+        left_leg={0: (30, 0, -3), 2.4: (38, 0, -4)},
+        right_item={0: (45, 0, 0), 2.4: (70, 0, 0)}),
     # In a mail tube: flat out, one fist ahead. TubePose turns the body along the pipe.
     "tube_fly": sway(24, hide_item=True,  # it would stick out through the glass
         body=((90, 0, 0), (0, 0, 9), 0),
