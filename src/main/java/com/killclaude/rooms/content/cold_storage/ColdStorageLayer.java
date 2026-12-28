@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * Layer 3: Cold Storage (docs/layers/cold_storage/README.md).
  *
- * <p>Four branches: The Lighthouse (on {@code wide_spot}), The Ice Hotel (on {@code tall_spot}), and two sled courses
- * in the void, Slippery Slope and Gradient Descent, with {@link FloeArena#THERMOSTAT} as its final boss. The Rink and Thaw are out of
+ * <p>Five branches: The Lighthouse (on {@code wide_spot}), The Ice Hotel (on {@code tall_spot}), and behind the doors The Snow Globe
+ * and two sled courses in the void, Slippery Slope and Gradient Descent, with {@link FloeArena#THERMOSTAT} as its final boss. The Rink and Thaw are out of
  * the draw; their code stays until the sled courses have been played.
  */
 public final class ColdStorageLayer {
@@ -22,11 +22,11 @@ public final class ColdStorageLayer {
 
     public static final Wing SNOW_GLOBE = new Wing(
             SnowGlobe.ID,
-            null,
+            SnowGlobe::build,
             EnemyEntities.SKATER.id(),
             Blocks.WHITE_WOOL,
             0xF0F4F8,
-            "A giant glass snow globe on a wooden foot. The foot is a music box: snow buries two of its three drums, and all three have to play at once to open the stair. Turning the brass key shakes the whole globe, tossing enemies into the air and shifting the snow drifts into three ground plans. Boss: The Skater, flipped upside down by shaking while it is mid-jump.");
+            "A giant glass snow globe on the table of a curio shop, with the party as small as toys. The foot is a music box: snow buries two of its three drums, and all three have to play at once to open the stair. Turning the brass key shakes the whole globe, tossing enemies into the air and shifting the snow drifts into three ground plans. Boss: The Skater, flipped upside down by shaking while it is mid-jump.");
 
     public static final Wing LIGHTHOUSE = new Wing(
             Lighthouse.ID,
@@ -80,6 +80,6 @@ public final class ColdStorageLayer {
             "cold_storage",
             List.of(new Spot("wide_spot", List.of(Lighthouse.ID)), new Spot("tall_spot", List.of(IceHotel.ID))),
             (map, buildings) -> ColdStorage.build(),
-            List.of(LIGHTHOUSE, ICE_HOTEL, SLIPPERY_SLOPE, GRADIENT_DESCENT),
+            List.of(LIGHTHOUSE, ICE_HOTEL, SNOW_GLOBE, SLIPPERY_SLOPE, GRADIENT_DESCENT),
             List.of(FloeArena.THERMOSTAT));
 }

@@ -1,6 +1,6 @@
 # Building a layer 3 world: what holds for both
 
-For whoever builds [Cold Storage](cold_storage/README.md) or [The Cache](cache/README.md). Their pages say what to build, this one how it gets into the game and what is still missing. Checked against the trunk at `92ba44f2`, 2026-12-27. If the code says otherwise, the code is right.
+For whoever builds [Cold Storage](cold_storage/README.md) or [The Cache](cache/README.md). After 0.1.0 also [The Fine Print](fine_print/README.md), which is only designed, and then Cold Storage [moves to layer 2](COLD_STORAGE_AS_LAYER_2.md). Their pages say what to build, this one how it gets into the game and what is still missing. Checked against the trunk at `92ba44f2`, 2026-12-27. If the code says otherwise, the code is right.
 
 ## 0. New on 2026-12-28: you are layer 3, and you don't wait
 
@@ -57,7 +57,7 @@ A branch built as a job of its own (BRANCH_JOBS) takes its world's first place.
 
 | Claude's side does | When | Until then |
 |---|---|---|
-| **Choosing between the two worlds by seed: built.** A run saves its choice (`Layers.draw`) | Done. `aLayerPaysForMostOfIt` checks that a world pays for 70 to 110% of what it sells: Cold Storage 92 to 106%, The Cache 91 to 95%, with the locals' shops | |
+| **Choosing between the two worlds by seed: built.** A run saves its choice (`Layers.draw`) | Done. `aLayerPaysForMostOfIt` checks that a world pays for 70 to 110% of what it sells: Cold Storage 86%, The Cache 91 to 95%, with the locals' shops | |
 | **Enemies per world: built,** and so are Drift, Cold Start and the Evictor, on borrowed models (ENEMIES §4). The cast goes by the world's id, so **your `Layer` must be called exactly `cold_storage` or `cache`.** Then a fight there gets the right enemies by itself | In the trunk soon after 2026-12-27. No `DriftEntity` in your checkout? Take the trunk in again | The stand-ins your page names |
 | A sky of its own for each world. **Both are built:** Cold Storage's night (`client/sky/NightSky`: stars, aurora, moonlight) and The Cache's green light (`client/sky/CacheScene`) | Done | `levelViews` always shows daylight: look at `roomShots` too |
 | Models, final bosses, the sled, the diving bell | On request, OTHER_AGENTS §4 | Stand-ins |

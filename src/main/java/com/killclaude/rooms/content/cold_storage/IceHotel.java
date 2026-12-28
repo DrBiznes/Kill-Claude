@@ -574,6 +574,7 @@ public final class IceHotel {
                 boolean up = CAR_DOWN.contains(at.x, at.y + 0.1, at.z), down = CAR_UP.contains(at.x, at.y + 0.1, at.z);
                 if (!up && !down || player.isSpectator() || live.fighting() && down) {
                     riding.remove(player.getUUID());
+                    if (down && !player.isSpectator()) live.tellShut(player);
                     continue;
                 }
                 int since = riding.merge(player.getUUID(), 1, Integer::sum);

@@ -1,5 +1,6 @@
 package com.killclaude.rooms.style;
 
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.sculpt.Sculpt;
 import net.minecraft.core.Direction;
@@ -43,13 +44,15 @@ public final class Looks {
 
     private abstract static class Garden extends Look {
         Garden() {
+            trim = BuildingBlocks.TERRACES;
             body = CREAM;
             rock = WARM_ROCK;
             light = GLOW;
             stand = Blocks.CHISELED_SANDSTONE.defaultBlockState();
             hanging = Blocks.LANTERN.defaultBlockState();
             deck = Onb.DECK;
-            deckRim = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
+            // It says that this part moves.
+            deckRim = Mix.of(BuildingBlocks.HAZARD_STRIPE.get());
             glass = Blocks.GLASS.defaultBlockState();
         }
 
@@ -77,9 +80,11 @@ public final class Looks {
             pier = Mix.of(Blocks.BRICKS);
             foot = Blocks.POLISHED_ANDESITE.defaultBlockState();
             head = Blocks.SPRUCE_PLANKS.defaultBlockState();
-            floor = tiles(Blocks.SMOOTH_SANDSTONE, Blocks.BIRCH_PLANKS, Blocks.BRICKS, 5);
+            floor = tiles(BuildingBlocks.PANEL_LIGHT.get(), Blocks.BIRCH_PLANKS, Blocks.BRICKS, 5);
             border = Mix.of(Blocks.BIRCH_PLANKS);
             rim = Mix.of(Blocks.SMOOTH_QUARTZ);
+            // Everything moves here, so a warning on each deck would say nothing.
+            deckRim = Mix.of(BuildingBlocks.PANEL_BRASS.get());
             fill = Mix.of(Blocks.SPRUCE_PLANKS);
             ceiling = Mix.of(Blocks.BIRCH_PLANKS);
             roof = Mix.of(Blocks.TERRACOTTA);
@@ -119,11 +124,11 @@ public final class Looks {
             base = Mix.of(Blocks.BIRCH_PLANKS);
             course = Mix.of(Blocks.WHITE_CONCRETE);
             frieze = Mix.of(Blocks.WHITE_CONCRETE);
-            body = Mix.of(Blocks.SMOOTH_QUARTZ);
+            body = Mix.of(BuildingBlocks.PANEL_LIGHT.get());
             under = Mix.of(Blocks.STRIPPED_BIRCH_WOOD);
             pier = Mix.of(Blocks.STRIPPED_BIRCH_WOOD);
             shaft = Blocks.WHITE_CONCRETE.defaultBlockState();
-            floor = tiles(Blocks.SMOOTH_SANDSTONE, Blocks.BIRCH_PLANKS, Blocks.WHITE_TERRACOTTA, 7);
+            floor = tiles(BuildingBlocks.PANEL_SAND.get(), Blocks.BIRCH_PLANKS, Blocks.WHITE_TERRACOTTA, 7);
             border = Mix.of(Blocks.STRIPPED_BIRCH_WOOD);
             rim = Mix.of(Blocks.LIME_CONCRETE);
             fill = Mix.of(Blocks.BIRCH_PLANKS);
@@ -170,7 +175,7 @@ public final class Looks {
             body = Mix.of(Blocks.BIRCH_PLANKS);
             frieze = Mix.of(Blocks.SPRUCE_PLANKS);
             foot = Blocks.MUD_BRICKS.defaultBlockState();
-            floor = tiles(Blocks.SMOOTH_STONE, Blocks.STONE_BRICKS, Blocks.MUD_BRICKS, 5);
+            floor = tiles(BuildingBlocks.PANEL_SAND.get(), Blocks.STONE_BRICKS, Blocks.MUD_BRICKS, 5);
             border = Mix.of(Blocks.MUD_BRICKS);
             rim = Mix.of(Blocks.CUT_SANDSTONE);
             fill = Mix.of(Blocks.SPRUCE_PLANKS);
@@ -205,12 +210,12 @@ public final class Looks {
 
     /** Line of Sight: an observatory cut into a cliff. Pale stone, brass, and star charts everywhere you look up. */
     public static final Look OBSERVATORY = new Garden() {
-        private final BlockState night = Blocks.CYAN_TERRACOTTA.defaultBlockState(), brass = Blocks.WAXED_COPPER_BLOCK.defaultBlockState();
+        private final BlockState night = Blocks.CYAN_TERRACOTTA.defaultBlockState(), brass = BuildingBlocks.PANEL_BRASS.get().defaultBlockState();
 
         {
             wood(Blocks.DARK_OAK_PLANKS, Blocks.STRIPPED_DARK_OAK_WOOD, Blocks.SMOOTH_SANDSTONE_STAIRS, Blocks.SMOOTH_SANDSTONE_SLAB);
-            base = under = pier = Mix.of(Blocks.POLISHED_DEEPSLATE);
-            body = Mix.of(Blocks.CALCITE);
+            base = under = pier = Mix.of(BuildingBlocks.PANEL_DARK.get());
+            body = Mix.of(BuildingBlocks.PANEL_LIGHT.get());
             course = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
             frieze = Mix.of(Blocks.POLISHED_DEEPSLATE);
             shaft = Blocks.QUARTZ_PILLAR.defaultBlockState();
@@ -218,7 +223,7 @@ public final class Looks {
             head = brass;
             frame = Blocks.DARK_OAK_PLANKS.defaultBlockState();
             beam = Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState();
-            floor = tiles(Blocks.SMOOTH_SANDSTONE, Blocks.CALCITE, Blocks.POLISHED_DEEPSLATE, 7);
+            floor = tiles(BuildingBlocks.PANEL_SAND.get(), Blocks.CALCITE, Blocks.POLISHED_DEEPSLATE, 7);
             border = Mix.of(Blocks.POLISHED_DEEPSLATE);
             rim = Mix.of(Blocks.CHISELED_SANDSTONE);
             fill = Mix.of(Blocks.STRIPPED_DARK_OAK_WOOD);
@@ -268,6 +273,7 @@ public final class Looks {
             wood(Blocks.BIRCH_PLANKS, Blocks.STRIPPED_BIRCH_WOOD, Blocks.BIRCH_STAIRS, Blocks.BIRCH_SLAB);
             base = under = Mix.of(Blocks.STRIPPED_SPRUCE_WOOD);
             course = frieze = Mix.of(Blocks.WHITE_CONCRETE);
+            body = Mix.of(BuildingBlocks.PANEL_LIGHT.get());
             floor = Mix.of(Blocks.BIRCH_PLANKS);
             border = Mix.of(Blocks.STRIPPED_SPRUCE_WOOD);
             rim = Mix.of(Blocks.WHITE_CONCRETE);
@@ -284,7 +290,7 @@ public final class Looks {
             base = under = Mix.of(Blocks.MUD_BRICKS);
             course = Mix.of(Blocks.STRIPPED_BIRCH_WOOD);
             frieze = Mix.of(Blocks.TERRACOTTA);
-            floor = tiles(Blocks.SMOOTH_SANDSTONE, Blocks.PACKED_MUD, Blocks.TERRACOTTA, 5);
+            floor = tiles(BuildingBlocks.PANEL_SAND.get(), Blocks.PACKED_MUD, Blocks.TERRACOTTA, 5);
             border = Mix.of(Blocks.MUD_BRICKS);
             rim = Mix.of(Blocks.CUT_SANDSTONE);
             fill = Mix.of(Blocks.PACKED_MUD);

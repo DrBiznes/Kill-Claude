@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.branches.sonar;
 
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -42,12 +43,12 @@ public final class SonarCopy {
         s.box(-10, 0, FROM, -1, 0, to, Blocks.DEEPSLATE_TILES);
         Sonar.pit(s, 2, FROM, 10, to);
         // It is shut off all round, or the picture would be a way too.
-        s.box(-1, 1, FROM, 1, 9, to + 1, Blocks.GLASS);
-        s.box(-1, 0, FROM, 1, 0, to + 1, Blocks.WAXED_CUT_COPPER);
-        s.box(-10, 1, to + 1, 1, 9, to + 1, Blocks.GLASS);
+        s.box(-1, 1, FROM, 1, 9, to + 1, BuildingBlocks.SEA_GLASS.get());
+        s.box(-1, 0, FROM, 1, 0, to + 1, BuildingBlocks.PANEL_BRASS.get());
+        s.box(-10, 1, to + 1, 1, 9, to + 1, BuildingBlocks.SEA_GLASS.get());
         for (int x : new int[] {-10, 10}) s.box(x, 0, FROM, x, 0, FROM + 1, Blocks.GOLD_BLOCK);
-        s.box(10, -6, FROM + 2, 10, 0, to, Blocks.DEEPSLATE_BRICKS);
-        s.box(10, 1, FROM, 10, 9, to, Blocks.DEEPSLATE_BRICKS);
+        s.box(10, -6, FROM + 2, 10, 0, to, BuildingBlocks.HULL_PLATE.get());
+        s.box(10, 1, FROM, 10, 9, to, BuildingBlocks.HULL_PLATE.get());
         Sonar.ladder(s, 9, FROM);
         Sonar.edge(s, 2, 9, FROM - 1);
         Sonar.edge(s, 2, 9, to + 1);

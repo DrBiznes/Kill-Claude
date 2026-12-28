@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.branches.wreck;
 
+import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
 import java.util.ArrayList;
@@ -8,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -36,6 +38,8 @@ final class Hull {
 
     /** What makes a tunnel's floor: it is level with the hold's floor while the ship lies on that side, and high in a wall otherwise. */
     private static final int REACH = 1;
+
+    private static final Block[] CORALS = {Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.BUBBLE_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK, Blocks.SMOOTH_SANDSTONE};
 
     private final Sculpt s;
 
@@ -68,6 +72,46 @@ final class Hull {
         }
     }
 
+    /**
+     * A round window in both sides, with the sea behind it. When the ship lies on that side you walk over it.
+     *
+     * @param z its middle, half way between two ribs
+     */
+    void porthole(int z) {
+        for (int way : new int[] {-1, 1}) for (int v = -4; v <= 4; v++) for (int dz = -4; dz <= 4; dz++) {
+            double r = Math.hypot(v, dz);
+            if (r < 1.5) set(way * (WIDE + 1), v, z + dz, BuildingBlocks.SEA_GLASS.get().defaultBlockState());
+            else if (r < 2.4) set(way * (WIDE + 1), v, z + dz, BuildingBlocks.PANEL_BRASS.get().defaultBlockState());
+            for (int out = 2; out <= 6; out++) {
+                int u = way * (WIDE + out);
+                boolean edge = out == 6 || r > 3.4 || out == 2 && r > 1.5;
+                if (edge) set(u, v, z + dz, (s.roll(u, v, z + dz, 13) < 0.3 ? Blocks.PRISMARINE : Blocks.DARK_PRISMARINE).defaultBlockState());
+                else if (out == 5 && s.roll(u, v, z + dz, 14) < 0.45) set(u, v, z + dz, CORALS[(int) (s.roll(u, v, z + dz, 15) * CORALS.length)].defaultBlockState());
+                else if (v == 0 && dz == 0 && out == 4) set(u, v, z, Blocks.LIGHT.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true).setValue(LightBlock.LEVEL, 11));
+                else set(u, v, z + dz, Blocks.WATER.defaultBlockState());
+            }
+        }
+    }
+
+    /** A hatch in the deck, with daylight through its glass. */
+    void hatch(int z) {
+        for (int u = -3; u <= 3; u++) for (int dz = -2; dz <= 2; dz++) {
+            boolean frame = Math.abs(u) == 3 || Math.abs(dz) == 2 || u == 0;
+            set(u, HIGH + 1, z + dz, (frame ? BuildingBlocks.PANEL_BRASS.get() : BuildingBlocks.SEA_GLASS.get()).defaultBlockState());
+            set(u, HIGH + 2, z + dz, Blocks.OCHRE_FROGLIGHT.defaultBlockState());
+        }
+    }
+
+    /** Timber knees in all four corners of a hold, where the ribs meet the decks. */
+    void knees(int z) {
+        for (int u : new int[] {-1, 1}) for (int v : new int[] {-1, 1}) {
+            set(u * WIDE, v * HIGH, z, log(Direction.Axis.Y));
+            if (v < 0) continue;
+            set(u * (WIDE - 1), v * HIGH, z, log(Direction.Axis.X));
+            set(u * WIDE, v * (HIGH - 1), z, log(Direction.Axis.Y));
+        }
+    }
+
     private static Hold hold(int z) {
         for (Hold hold : Hold.values()) if (z >= hold.from && z <= hold.to) return hold;
         return null;
@@ -82,6 +126,8 @@ final class Hull {
             return lamp ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : log(side ? Direction.Axis.Y : Direction.Axis.X);
         }
         if (side && Math.abs(along) <= HIGH && Math.abs(along) >= 5) return (u < 0 ? Blocks.RED_TERRACOTTA : Blocks.GREEN_TERRACOTTA).defaultBlockState();
+        // The world's band along both sides, half way between the axis and the paint.
+        if (side && Math.abs(along) == 4) return BuildingBlocks.CACHE.along(Direction.Axis.Z);
         if (side) return s.roll(u, v, z / 3, 11) < 0.2 ? Blocks.STRIPPED_SPRUCE_WOOD.defaultBlockState() : Blocks.SPRUCE_PLANKS.defaultBlockState();
         // The deck over you is darker than the boards under you.
         if (v > 0) return Blocks.DARK_OAK_PLANKS.defaultBlockState();
@@ -113,7 +159,7 @@ final class Hull {
         for (int z : new int[] {z0, z1}) for (int du = -2; du <= 2; du++) for (int dv = -2; dv <= 2; dv++) {
             int u = c[0] + du, v = c[1] + dv;
             if (Math.abs(u) > WIDE || Math.abs(v) > HIGH) continue;
-            set(u, v, z, (Math.abs(du) == 2 && Math.abs(dv) == 2 ? Blocks.OCHRE_FROGLIGHT : Blocks.WAXED_CUT_COPPER).defaultBlockState());
+            set(u, v, z, (Math.abs(du) == 2 && Math.abs(dv) == 2 ? Blocks.OCHRE_FROGLIGHT : BuildingBlocks.PANEL_BRASS.get()).defaultBlockState());
         }
         box(c[0] - 1, c[1] - 1, z0, c[0] + 1, c[1] + 1, z1, Sculpt.AIR);
     }

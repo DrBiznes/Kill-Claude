@@ -69,8 +69,10 @@ final class Grounds {
         Cottage.ring(s, cx, cz, 9.6, 10.7, g, Mix.of(Blocks.CUT_SANDSTONE));
         Cottage.ring(s, cx, cz, 3.6, 4.5, g, Mix.of(Blocks.MUD_BRICKS));
         s.box(x - 3, g, z - 12, x + 3, g, z - 9, Garden.PATH);
-        // A low hedge along the sides, and a rail where the ground ends in clouds.
-        s.ringRail(cx, cz, 10.6, f, Cottage.leaves(Blocks.AZALEA_LEAVES), a -> Math.sin(a) < -0.45 || Math.sin(a) > 0.62);
+        // The way to the shed starts in the paving, so it is seen from the gate.
+        s.box(x + 5, g, z - 2, x + 13, g, z + 2, Garden.PATH);
+        // A low hedge along the sides, open where that way goes through, and a rail where the ground ends in clouds.
+        s.ringRail(cx, cz, 10.6, f, Cottage.leaves(Blocks.AZALEA_LEAVES), a -> Math.sin(a) < -0.45 || Math.sin(a) > 0.62 || Math.cos(a) > 0 && Math.abs(Math.sin(a)) < 0.3);
         s.ringRail(cx, cz, 10.6, f, Blocks.BIRCH_FENCE.defaultBlockState(), a -> Math.sin(a) < 0.62);
         // The round gate you came through. It shows only sky.
         for (int side = -1; side <= 1; side += 2) Cottage.pillar(s, x + side * 5, f, z + 8, 4);

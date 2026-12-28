@@ -21,9 +21,11 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "I really dont like our mysterbox or any of the shrines [...] everything isnt big enough" and "at least 2 blocks wide" | New models with animations, two to three blocks wide: the box with a hammer and reels, a gong, a mountain (CHESTS §5a) | **Waiting** |
 | "all our chest models also need to be redesigned their sizes are fine its just the model and textures are no good" and "they arent cohesive at all" | A third set, all seven from one workshop, same sizes (CHESTS §5) | **Waiting** |
 | "the opening animations are good except for the legendary opening animation thats no good" | The golden chest has a new opening, the others keep theirs (CHESTS §5) | **Waiting** |
+| "food shops should cost more i dont really have to think about the tradeoff after doing one branch" | A helping costs what a small chest does (LOOT, "The canteen") | **Waiting** |
+| "maybe we just have it scale with an equation so we just fake the higher number and only balance for the first layer?" | One equation for everything earned and sold, and every branch pays the same (LOOT, "Income") | **Waiting** |
 | "do another pass on chess placement and location now that they are two wide" | Every chest and shrine has free room in front, and the level checks ask for it. Cold Storage has new places in its new town | **Waiting** |
 | "the main terrain of cold storage needs a complete redesign [...] old east coast really early america snowy harbor town", "we can also get rid of the sled system", "a real sable sled down a hill [...] like the mario 64 penguin sliding levels" | A harbor town, and a mountain with a lighthouse and a slide of 600 blocks as a branch of its own. The rope sled is gone (cold_storage/README) | **Waiting** |
-| "a few hidden branch variations for cold storage replacing the gemini ones [...] custom floating in the void" | Slippery Slope and Gradient Descent, behind the doors in place of The Rink, Thaw and The Snow Globe | **Waiting** |
+| "a few hidden branch variations for cold storage replacing the gemini ones [...] custom floating in the void" | Slippery Slope and Gradient Descent, behind the doors in place of The Rink and Thaw | **Waiting** |
 | "I also dont see us using our custom modded blocks" | The town's walls and roofs are our clapboard and shingles. The other layers follow in their detail pass | **Waiting** |
 
 ## Playtest of 0.1.0, 2026-12-27

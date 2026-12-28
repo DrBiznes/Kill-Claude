@@ -76,16 +76,17 @@ A round dial as tall as a house on two skis, with a needle for its nose. The Kee
 
 ## 4. The branches
 
-Two on the map and two behind doors. A run opens three, at least one of them on the map.
+Two on the map and three that take turns behind the two doors. A run opens three, at least one of them on the map.
 
 | Branch | Where | Kind | What is new about it |
 |---|---|---|---|
 | **The Lighthouse** | The mountain | Physics puzzle, fight, ride | **The way out is a slide.** 600 blocks, by sled, round and through the mountain |
 | **The Ice Hotel** | Tall spot | Fight with physics, building | **You go down by dropping the chandelier.** It crushes who is under it and breaks the floor open |
 | **Slippery Slope** | Door | Ride, one fight | **One long run down a snowman** as tall as a tower, floating in nothing |
+| **The Snow Globe** | Door | Fight | **You can shake the room.** Everything loose flies up, and the snow comes down as other hills |
 | **Gradient Descent** | Door | Two rides, one fight | **Two short wild runs,** and ten pins at the end |
 
-The Rink, Thaw and The Snow Globe are out of the draw (§4e). james, 2026-12-28: "a few hidden branch variations for cold storage replacing the gemini ones". Their code stays until the courses have been played.
+The Rink and Thaw are out of the draw (§4f). james, 2026-12-28: "a few hidden branch variations for cold storage replacing the gemini ones". Their code stays until the courses have been played.
 
 **What every ride shares.** The sled is a free body on springs, for two, and nothing guides it (ROOM_KIT §4j). Step on and you sit. Four of them wait at the top, so four can race. Whoever falls off gets a sled where they left the ice. Every ride has its branch's song from the first push on. Nobody has to be good at it: being quick or exact opens a chest, getting down opens the wool.
 
@@ -155,13 +156,9 @@ Everything has the colour of its height: red at the top, violet at the bottom.
 
 Both courses are `rooms/content/branches/sled`: `VoidCourse` holds what they share, and a third course is one more class with a list of points. Robots: `-Pboss=branch/slippery_slope`, `-Pboss=branch/gradient_descent`. Robots need 37 to 60 s for a ride and knock over 3 to 10 pins. No person has tried.
 
-### 4e. Out of the draw, and later
+### 4e. The Snow Globe
 
-These three are built and not in a run:
-
-#### The Snow Globe
-
-A glass ball 50 across on a wooden foot. From outside you see a small house in snow. You go in through the foot and come up inside, and now the house is as big as a house.
+A glass ball 50 across on a wooden foot. **It stands on the table of a curio shop in the harbor town, at night, and you are as big as a toy** (Claude's call, 2026-12-28, when the slide took its spot on the map). Striped paper, shelves with more globes, books and candles as tall as houses, and a window with the town in the snow. It is only to look at: `CurioShop`. You go in through the foot and come up inside, and now the house is as big as a house. After the boss a glass passage leads out of its back to the wool.
 
 **How shaking works.** A big key sticks out of the floor in the middle. Turn it: the ground rumbles for 1.5 s and white rings mark the floor. Then everything loose goes 6 up: light enemies, crates, not players. The snow resettles as the next of **three ground plans,** made of drifts up to 3 high. What fell lies dazed for 2 s. The key needs 20 s until the next turn.
 The three plans are stages. Players inside a drift that rises are lifted onto it.
@@ -195,6 +192,10 @@ The hatch to the foot is shut during every fight. The foot is `MusicBox`, the re
 | 3 | Two jumps in a row. The first is a low hop: no crouch, no music, no ring on the floor. Shake at the second |
 
 Freed, it dances once round the pond on both feet, and the wool falls out of the last spin.
+
+### 4f. Out of the draw, and later
+
+These two are built and not in a run:
 
 #### The Rink
 

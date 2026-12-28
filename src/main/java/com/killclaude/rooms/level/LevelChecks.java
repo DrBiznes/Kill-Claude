@@ -3,6 +3,7 @@ package com.killclaude.rooms.level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.Blocks;
+import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Volume;
 import com.killclaude.KcIds;
 import com.killclaude.physics.KinematicMover;
@@ -13,11 +14,14 @@ import com.killclaude.rooms.shrine.ShrineKind;
 import com.killclaude.rooms.shrine.ShrineModule;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +29,8 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -112,7 +118,69 @@ public final class LevelChecks {
         if (site.traps.size() > reach.count() / 20) out.add(site.traps.size() + " of " + reach.count() + " spots have no way out, such as " + BlockPos.of(site.traps.iterator().nextLong()).toShortString());
         for (Site.Fight f : site.fights) for (Site.Spawn s : f.spawns()) if (site.traps.contains(BlockPos.containing(s.pos()).asLong())) out.add("fight " + f.id() + " has a spawn nobody can leave");
         for (Site.Chest c : site.chests) if (!safe(site, reach, c.pos())) out.add("chest " + c.id() + " is a trap");
+        roads(out, site);
         return out;
+    }
+
+    private static boolean passable(BlockState b, boolean feet) {
+        // Roads climb on slabs and stairs.
+        return !b.blocksMotion() && b.getFluidState().isEmpty() || feet && (b.getBlock() instanceof SlabBlock || b.getBlock() instanceof StairBlock);
+    }
+
+    /** Nothing stands across a road: a party can walk it from end to end on its own paving, not only around what is in the way. */
+    private static void roads(List<String> out, Site site) {
+        for (Land.Road road : site.roads) {
+            // The way as wide as it has to be: the corners of all squares of paving with nothing on them.
+            Map<Long, Integer> tops = new HashMap<>();
+            for (List<BlockPos> step : road.steps()) {
+                for (BlockPos p : step) {
+                    int y = p.getY();
+                    // Over water it is a bridge that is walked on.
+                    while (y < p.getY() + 8 && !clear(site, p.atY(y)) && wet(site, p)) y++;
+                    if (clear(site, p.atY(y))) tops.put(BlockPos.asLong(p.getX(), 0, p.getZ()), y);
+                }
+            }
+            Set<Long> wide = new HashSet<>();
+            for (long at : tops.keySet()) {
+                boolean all = true;
+                for (int dx = 0; dx < road.need(); dx++) for (int dz = 0; dz < road.need(); dz++) all &= tops.containsKey(BlockPos.offset(at, dx, 0, dz));
+                if (all) wide.add(at);
+            }
+            int from = 0, last = road.steps().size() - 1;
+            while (from < last) {
+                Set<Long> seen = new HashSet<>();
+                ArrayDeque<Long> queue = new ArrayDeque<>();
+                for (int i = from; i < Math.min(from + 8, last); i++) for (BlockPos p : road.steps().get(i)) start(p, wide, seen, queue);
+                while (!queue.isEmpty()) {
+                    long at = queue.poll();
+                    for (Direction d : Direction.Plane.HORIZONTAL) {
+                        long next = BlockPos.offset(at, d);
+                        if (wide.contains(next) && Math.abs(tops.get(next) - tops.get(at)) <= 1 && seen.add(next)) queue.add(next);
+                    }
+                }
+                int reached = from;
+                for (int i = from; i <= last; i++) if (road.steps().get(i).stream().anyMatch(p -> seen.contains(BlockPos.asLong(p.getX(), 0, p.getZ())))) reached = i;
+                // The end of it belongs to whatever it leads to.
+                if (reached >= last - 8) break;
+                List<BlockPos> stuck = road.steps().get(reached);
+                out.add("a road is blocked at " + stuck.get(stuck.size() / 2).toShortString());
+                from = reached + 8;
+            }
+        }
+    }
+
+    private static boolean clear(Site site, BlockPos feet) {
+        return passable(site.volume.at(feet.getX(), feet.getY(), feet.getZ()), true) && passable(site.volume.at(feet.getX(), feet.getY() + 1, feet.getZ()), false);
+    }
+
+    private static boolean wet(Site site, BlockPos p) {
+        for (int y = p.getY(); y < p.getY() + 3; y++) if (!site.volume.at(p.getX(), y, p.getZ()).getFluidState().isEmpty()) return true;
+        return false;
+    }
+
+    private static void start(BlockPos p, Set<Long> wide, Set<Long> seen, ArrayDeque<Long> queue) {
+        long at = BlockPos.asLong(p.getX(), 0, p.getZ());
+        if (wide.contains(at) && seen.add(at)) queue.add(at);
     }
 
     /**

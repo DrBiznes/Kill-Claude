@@ -130,6 +130,11 @@ public final class Conductor {
                 s.fights.removeIf(fight -> fight.place().equals(f.place()) && fight.id().equals(f.fight()));
                 if (f.boss() && f.won()) s.cut.put(f.place(), CUT);
             }
+            case RunEvent.WoolPlaced wool -> {
+                // The moment belongs to the victory piece, and a while after it to the place.
+                of(run).calm.stop();
+                victory(run, wool.count());
+            }
             case RunEvent.Over over -> {
                 Score s = of(run);
                 s.fights.clear();
@@ -138,6 +143,16 @@ public final class Conductor {
                 s.cue = null;
             }
             default -> {}
+        }
+    }
+
+    /** For everybody who can see the monument. */
+    private static void victory(Run run, int count) {
+        List<ServerPlayer> there = run.party().stream().filter(player -> run.placeOf(player).equals(run.map())).toList();
+        VictoryPayload piece = new VictoryPayload(count);
+        there.forEach(player -> KcNetwork.sendToPlayer(player, piece));
+        for (ServerPlayer player : run.party()) {
+            for (ServerPlayer watcher : Watchers.of(player.server)) if (Watchers.guide(run, watcher) == player && there.contains(player)) KcNetwork.sendToPlayer(watcher, piece);
         }
     }
 
@@ -185,7 +200,8 @@ public final class Conductor {
                 exploring.add(id);
             }
         }
-        s.calm.tick(EVERY, exploring, !pressed.isEmpty() && pressed.containsAll(exploring));
+        // With a wool in hand no song begins, or it would run into the moment on the monument.
+        s.calm.tick(EVERY, exploring, !pressed.isEmpty() && pressed.containsAll(exploring) || s.calm.waiting() && run.carriesWool());
         for (ServerPlayer player : party) {
             UUID id = player.getUUID();
             if (out.containsKey(id)) continue;

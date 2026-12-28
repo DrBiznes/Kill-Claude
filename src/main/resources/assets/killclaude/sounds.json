@@ -1101,6 +1101,26 @@
       "minecraft:note/snare"
     ]
   },
+  "victory.bell": {
+    "sounds": [
+      "minecraft:note/bell"
+    ]
+  },
+  "victory.guitar": {
+    "sounds": [
+      "minecraft:note/guitar"
+    ]
+  },
+  "victory.harp": {
+    "sounds": [
+      "minecraft:note/harp2"
+    ]
+  },
+  "victory.lead": {
+    "sounds": [
+      "minecraft:note/iron_xylophone"
+    ]
+  },
   "warn.blast": {
     "subtitle": "killclaude.subtitle.warn.blast",
     "sounds": [

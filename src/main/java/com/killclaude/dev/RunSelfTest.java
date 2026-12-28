@@ -36,6 +36,7 @@ import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.StartingSet;
+import com.killclaude.sound.SoundModule;
 import com.killclaude.world.Playground;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -266,6 +267,8 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/lighthouse")) LighthouseRobot.branch(server);
                     else if (BOSS.equals("branch/ice_hotel")) HotelRobot.branch(server);
                     else if (BOSS.equals("branch/clock_tower")) ClockRobot.branch(server);
+                    else if (BOSS.equals("branch/pyramid")) PyramidRobot.branch(server);
+                    else if (BOSS.equals("branch/playhouse")) PlayRobot.branch(server);
                     else if (BOSS.equals("branch/wreck")) WreckRobot.branch(server);
                     else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);
                     else if (BOSS.equals("branch/finders_keepers")) FindersRobot.branch(server);
@@ -1361,6 +1364,8 @@ public final class RunSelfTest {
         if (wing.equals("snow_globe")) GlobeRobot.puzzles(run, site, false);
         if (wing.equals("ice_hotel")) HotelRobot.puzzles(run, site, false);
         if (wing.equals("clock_tower")) ClockRobot.puzzles(run, site, false);
+        if (wing.equals("pyramid")) PyramidRobot.puzzles(run, site, false);
+        if (wing.equals("playhouse")) PlayRobot.puzzles(run, site, false);
         if (wing.equals("wreck")) WreckRobot.puzzles(run, site, false);
         if (wing.equals("line_of_sight")) {
             BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
@@ -1378,7 +1383,8 @@ public final class RunSelfTest {
             });
         }
         if (wing.equals("greenhouse")) garden(run, site);
-        fights(run, site, f -> !building || site.site.buildings.get(wing).inside().stream().anyMatch(box -> box.contains(f.trigger().getCenter()) || f.spawns().stream().anyMatch(spawn -> box.contains(spawn.pos()))));
+        fights(run, site, f -> !f.id().equals(LEFT_OPEN) && (!building || site.site.buildings.get(wing).inside().stream().anyMatch(box -> box.contains(f.trigger().getCenter()) || f.spawns().stream().anyMatch(spawn -> box.contains(spawn.pos())))));
+        if (wing.equals("load_test")) shut(run, site);
         if (wing.equals("line_of_sight")) hooks(run, site);
         if (!building) chests(run, site);
         BlockPos wool = site.site.wools.get(wing);
@@ -1397,6 +1403,30 @@ public final class RunSelfTest {
         check(on(run::building) == null, "still in " + wing + " with its wool taken");
         lentNow(wing, false);
         log("  {} done", wing);
+    }
+
+    /** The Load Test's fight that locks nothing, which the robot leaves for later as players do. */
+    private static final String LEFT_OPEN = "exam";
+
+    /** With a fight left open the way out is shut, the enemies are marked, and the bar stays. Taking the wool ends all that. */
+    private static void shut(Run run, LiveSite site) {
+        Site.Fight fight = site.site.fights.stream().filter(f -> f.id().equals(LEFT_OPEN)).findFirst().orElseThrow();
+        act(() -> {
+            // Passing through may have started it, and the robot strikes everything in the branch.
+            site.facts().set("fight", LEFT_OPEN, 0);
+            run.teleport(me(), site.site.world(Vec3.atBottomCenterOf(spotIn(site.site, fight))), 0);
+        });
+        until(LEFT_OPEN + " to start", 600, () -> site.fighting(LEFT_OPEN));
+        Site.Portal back = site.site.portals.stream().filter(p -> p.id().equals("end_back")).findFirst().orElseThrow();
+        act(() -> run.teleport(me(), site.site.world(back.volume().getBottomCenter()), 0));
+        waitTicks(60);
+        act(() -> {
+            check(site.fighting(), "the fight left open is over by itself");
+            check(run.siteOf(me()) == site, "out of the branch with a fight still open");
+            check(!site.leftBehind(me()).isEmpty(), "the way out is shut and no enemy is marked");
+            check(run.goals(me()).stream().allMatch(goal -> goal.kind() == Locator.Kind.GUARDIAN), "something else is marked than the enemies left");
+        });
+        picture("shut");
     }
 
     static void holdHookshot() {
@@ -3663,7 +3693,9 @@ public final class RunSelfTest {
             click(hub, hub.site.monument.get(n));
             return run.woolsPlaced() == n + 1;
         });
-        waitTicks(80);
+        waitTicks(40);
+        check(SoundModule.sounding.get().equals("victory"), "a wool was placed and what plays is \"" + SoundModule.sounding.get() + "\"");
+        waitTicks(40);
     }
 
     private static Run startToLeave(long seed) {

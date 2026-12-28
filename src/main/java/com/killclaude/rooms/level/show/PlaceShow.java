@@ -96,14 +96,14 @@ public final class PlaceShow extends Show {
         }
 
         bloom(at);
-        // A third of the hours for each wool, one after the other.
-        if (at >= 10 && (at - 10) % 6 == 0 && (at - 10) / 6 < 4) {
-            int hour = (count - 1) * 4 + (at - 10) / 6;
+        // A third of the hours for each wool, one after the other, in step with the victory piece (sound/client/Victory).
+        if (at >= 12 && (at - 12) % 6 == 0 && (at - 12) / 6 < 4) {
+            int hour = (count - 1) * 4 + (at - 12) / 6;
             if (hour < dial.marks().size()) {
                 BlockPos mark = dial.marks().get(hour);
                 site.set(mark, Blocks.OCHRE_FROGLIGHT.defaultBlockState());
                 particles(ParticleTypes.END_ROD, Vec3.atBottomCenterOf(mark.above()), 6, 0.2, 0.04);
-                site.sound(mark, SoundEvents.NOTE_BLOCK_BELL.value(), 1f, (float) Math.pow(2, (new int[] {0, 4, 7, 12}[(at - 10) / 6] - 6 + count) / 12.0));
+                site.sound(mark, SoundEvents.NOTE_BLOCK_BELL.value(), 1f, (float) Math.pow(2, (new int[] {0, 4, 7, 12}[(at - 12) / 6] - 6 + count) / 12.0));
             }
         }
         if (at >= WAKE && at - WAKE < 20 && !sun.isEmpty()) wake(at - WAKE);

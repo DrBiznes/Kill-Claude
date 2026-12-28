@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.onboarding;
 
+import com.killclaude.director.Economy;
 import com.killclaude.items.Tokens;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
@@ -106,8 +107,9 @@ public final class Traces {
             live.sound(bucket, SoundEvents.FISHING_BOBBER_RETRIEVE, 1, 0.9f);
             player.displayClientMessage(Component.translatable("killclaude.trace.fishing." + (n % CATCHES + 1)), true);
             if (n != CATCHES - 1) return;
-            live.run.tell(new RunEvent.Paid(RunEvent.Pay.FISHING, CATCH_PAY));
-            live.run.party().forEach(each -> Tokens.add(each, CATCH_PAY));
+            int pay = Economy.pay(CATCH_PAY, live.run.layer());
+            live.run.tell(new RunEvent.Paid(RunEvent.Pay.FISHING, pay));
+            live.run.party().forEach(each -> Tokens.add(each, pay));
         }));
     }
 
@@ -294,7 +296,7 @@ public final class Traces {
         int found = smilesFound(live);
         boolean last = found == all;
         live.run.say(Component.translatable(last ? "killclaude.trace.smile.last" : "killclaude.trace.smile", player.getDisplayName(), found, all));
-        int pay = SMILE_PAY + (last ? ALL_SMILES_PAY : 0);
+        int pay = Economy.pay(SMILE_PAY + (last ? ALL_SMILES_PAY : 0), live.run.layer());
         live.run.tell(new RunEvent.Paid(RunEvent.Pay.SMILE, pay));
         live.run.party().forEach(each -> Tokens.add(each, pay));
         live.level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 0.9f + found * 0.15f);
