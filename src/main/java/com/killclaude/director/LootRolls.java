@@ -59,7 +59,6 @@ public final class LootRolls {
         WEAPON,
         /** Passive items. */
         ITEM,
-        ACCESSORY,
         /** Heart Container and Heart Piece. */
         HEART,
         /** Patches and Updates for the Hotfix ({@link com.killclaude.items.Hotfix}). */
@@ -82,7 +81,7 @@ public final class LootRolls {
      * @param make    builds the stack; may return an empty one to be skipped. The player is null for the shop's shelves
      * @param tier    if set, the kind's tier is rolled first ({@link LootOdds#CARRIED}). A kind has a tier on all its entries or on none
      * @param useful  whether it would do anything for this player
-     * @param tags    of a passive or accessory: it comes up more often for someone who began with that sort of weapon
+     * @param tags    of a passive: it comes up more often for someone who began with that sort of weapon
      */
     public record Entry(String id, Kind kind, int minGrade, int maxGrade, double weight, Set<Source> sources,
             BiFunction<ServerPlayer, RandomSource, ItemStack> make, boolean fallback, @Nullable Tier tier, Predicate<ServerPlayer> useful, Set<BuildTag> tags) {
@@ -146,7 +145,7 @@ public final class LootRolls {
         boolean enough = WeaponLoot.carried(player) >= LootTuning.ENOUGH_WEAPONS;
         switch (source) {
             case CHEST -> {
-                draw(out, used, player, source, t, random, random.nextInt(100) < 45 ? Kind.WEAPON : random.nextInt(100) < 75 ? Kind.ITEM : Kind.ACCESSORY);
+                draw(out, used, player, source, t, random, random.nextInt(100) < 45 ? Kind.WEAPON : Kind.ITEM);
                 draw(out, used, player, source, t, random, random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
                 draw(out, used, player, source, t, random, random.nextBoolean() ? Kind.AMMO : Kind.FOOD);
             }
@@ -167,13 +166,13 @@ public final class LootRolls {
             }
             case SMALL_CHEST -> {
                 draw(out, used, player, source, t, random, random.nextInt(100) < (enough ? LootTuning.SMALL_WEAPON_ENOUGH : LootTuning.SMALL_WEAPON) ? Kind.WEAPON : Kind.ITEM);
-                draw(out, used, player, source, t, random, random.nextInt(100) < 40 ? Kind.ACCESSORY : random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
+                draw(out, used, player, source, t, random, random.nextInt(100) < 40 ? Kind.ITEM : random.nextBoolean() ? Kind.CONSUMABLE : Kind.HEALING);
             }
             case LARGE_CHEST -> {
                 boolean weapon = weapons == Source.FIRST_CHEST || !enough || random.nextInt(100) < LootTuning.LARGE_WEAPON_ENOUGH;
                 draw(out, used, player, weapon ? weapons : source, better, random, weapon ? Kind.WEAPON : Kind.ITEM, Tier.UNCOMMON);
                 draw(out, used, player, source, better, random, Kind.ITEM, Tier.UNCOMMON);
-                draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ACCESSORY : Kind.CONSUMABLE, Tier.UNCOMMON);
+                draw(out, used, player, source, better, random, random.nextBoolean() ? Kind.ITEM : Kind.CONSUMABLE, Tier.UNCOMMON);
             }
             case GOLDEN_CHEST -> {
                 draw(out, used, player, source, MAX_GRADE, random, Kind.WEAPON);
@@ -183,7 +182,7 @@ public final class LootRolls {
             }
             case WEAPON_CHEST -> {
                 draw(out, used, player, weapons, better, random, Kind.WEAPON);
-                draw(out, used, player, source, better, random, Kind.ACCESSORY);
+                draw(out, used, player, source, better, random, Kind.ITEM);
             }
             case MEDICAL_CHEST -> {
                 // For Tokens it is sure to make the Hotfix better, as long as it can be.
@@ -218,7 +217,7 @@ public final class LootRolls {
         draw(out, used, player, source, grade, random, kind, Tier.COMMON);
     }
 
-    /** @param least of a passive or accessory: this tier or better, if there is one they can use. A chest's weapon has its own in {@link WeaponLoot} */
+    /** @param least of a passive: this tier or better, if there is one they can use. A chest's weapon has its own in {@link WeaponLoot} */
     private static void draw(List<ItemStack> out, Set<String> used, @Nullable ServerPlayer player, Source source, int grade, RandomSource random, Kind kind, Tier least) {
         List<Entry> pool = pool(kind, source, grade, used, false);
         if (player != null) pool.removeIf(entry -> !entry.useful().test(player));

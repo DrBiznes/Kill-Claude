@@ -151,12 +151,12 @@ public final class BucketShop {
             s.set(x, f, p.z() + 12, Blocks.ACACIA_FENCE);
         }
         // Three upturned moulds for what is on sale, the counter behind them, and shelves against the bucket's bottom.
-        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ACCESSORY};
+        LootRolls.Kind[] kinds = {LootRolls.Kind.ITEM, LootRolls.Kind.WEAPON, LootRolls.Kind.ITEM};
         for (int i = 0; i < 3; i++) {
             int x = cx - 4 + i * 4, z = p.z() - 2;
             s.set(x, f, z, Blocks.CHISELED_SANDSTONE);
             s.set(x, f - 1, z, Blocks.CUT_RED_SANDSTONE);
-            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT), x, f + 1, z, kinds[i]);
+            site.goods("shop_" + kinds[i].name().toLowerCase(Locale.ROOT) + (i == 2 ? "_2" : ""), x, f + 1, z, kinds[i]);
         }
         int bar = p.z() - 5;
         for (int x = cx - 3; x <= cx + 3; x++) s.set(x, f, bar, Math.abs(x - cx) == 3 ? Blocks.STRIPPED_ACACIA_LOG.defaultBlockState() : Sculpt.slab(Blocks.BIRCH_SLAB, true));

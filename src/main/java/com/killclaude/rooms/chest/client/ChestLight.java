@@ -2,6 +2,7 @@ package com.killclaude.rooms.chest.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -81,6 +82,31 @@ final class ChestLight {
             quad(out, pose.last(), colour, alpha, 0, -dy * 0.03f, dx * 0.03f, 0, dy * 0.03f, -dx * 0.03f, 0, dx * far + dy * half * far, dy * far - dx * half * far, 0, dx * far - dy * half * far, dy * far + dx * half * far, 0);
         }
         pose.popPose();
+    }
+
+    /** A flat band through these points, turned towards us: whole at the first, gone at the last. */
+    static void ribbon(PoseStack pose, MultiBufferSource buffers, int colour, List<Vec3> way, float half, Vec3 origin) {
+        VertexConsumer out = buffers.getBuffer(RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, true));
+        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(origin);
+        int all = way.size();
+        for (int i = 0; i + 1 < all; i++) {
+            Vec3 a = way.get(i), b = way.get(i + 1);
+            if (a.distanceToSqr(b) < 1e-7) continue;
+            Vec3 side = b.subtract(a).cross(eye.subtract(a)).normalize();
+            float from = 1 - i / (float) all, to = 1 - (i + 1) / (float) all;
+            Vec3 wide = side.scale(half * from), thin = side.scale(half * to);
+            for (float in : new float[] {1, 0.4f}) {
+                // The colour, and a white heart in it.
+                int shade = in == 1 ? colour : 0xFFFFFF;
+                float strong = in == 1 ? 0.75f : 0.6f;
+                quad(out, pose.last(), shade, strong * from, strong * to, f(a.x - wide.x * in), f(a.y - wide.y * in), f(a.z - wide.z * in), f(a.x + wide.x * in), f(a.y + wide.y * in), f(a.z + wide.z * in),
+                        f(b.x + thin.x * in), f(b.y + thin.y * in), f(b.z + thin.z * in), f(b.x - thin.x * in), f(b.y - thin.y * in), f(b.z - thin.z * in));
+            }
+        }
+    }
+
+    private static float f(double d) {
+        return (float) d;
     }
 
     private static void quad(VertexConsumer out, PoseStack.Pose at, int colour, float near, float far, float... p) {

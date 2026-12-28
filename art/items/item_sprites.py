@@ -47,13 +47,6 @@ def item(name, rows, parent="minecraft:item/generated"):
     (ASSETS / f"models/item/{name}.json").write_text(json.dumps(model, indent=2) + "\n")
 
 
-# The Blade: a broad dark blade with one bright cutting edge and a clay grip. Nothing like a diamond sword.
-item("blade", [
-    "...........kkkk.", "..........ksSSTk", ".........ksSStTk", "........ksSStTk.",
-    ".......ksSStTk..", "......ksSStTk...", ".....ksSStTk....", "....ksSStTk.....",
-    "...ksSStTk......", "...kSSstTk......", ".kkkyskTk.......", ".kyyyykk........",
-    "..kkyyk.........", ".kakkyk.........", "kaqk.kk.........", "kkk............."], "minecraft:item/handheld")
-
 # Healing: a canister with a window, a sticking plaster, and an arrow up.
 HOTFIX = ["................", ".....kkk", ".....kaA", "....kkkk", "...kwwww", "..kwWWWW", "..kwkkkk", "..kwktTT",
           "..kwkttw", "..kwktww", "..kwkttw", "..kwkddd", "..kwkkkk", "..kWgggg", "...kgggg", "....kkkk"]
@@ -179,12 +172,8 @@ item("swap_space", [  # a pocket with two arrows that change places
     "................", ".kkkkkkkkkkkkkk.", ".kbbbbbbbbbbbBk.", ".kbkkkkkkkkkkBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.",
     ".kbbbbbbbttbbBk.", ".kbttttttTttbBk.", ".kbbbbbbbttbbBk.", ".kbbbaabbbbbbBk.", ".kbaaAaaaaaabBk.", ".kbbbaabbbbbbBk.",
     ".kbbbbbbbbbbbBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.", "................"])
-item("ensemble", [  # three weapons under one conductor's arc
-    ".....kkkkkk.....", "...kkYYYYYYkk...", "..kYYyyyyyyYYk..", ".kYykkkkkkkkyYk.", ".kykk..kk..kkyk.", "kyk...ktTk...kyk",
-    "kk....ktTk....kk", ".kk...kddk...kk.", "kGgk..kbBk..kgGk", ".kGgk.kbBk.kgGk.", "..kGgkkbBkkgGk..", "...kGgkbBkgGk...",
-    "....kbkbBkbk....", "....kbBkkBbk....", ".....kk..kk.....", "................"])
 
-# Accessories.
+# What keeps you alive.
 item("checksum_ring", [
     "................", "......kk", ".....kCC", ".....kcc", "......kn", "....kkGG", "...kGGkk", "..kGgk..",
     "..kGk...", "..kGk...", "..kgk...", "..kggk..", "...kgskk", "....kkss", "......kk", "................"])
@@ -249,6 +238,31 @@ item("segfault", [  # a cracked core that bleeds
 item("orphan_process", [  # three bolts that fly out of an empty chair of light
     ".......kk.......", "......kTTk......", "......kttk......", ".......tt.......", ".......dt.......", ".......d........", ".......kk.......", "......kvvk......",
     ".....kvVVvk.....", ".....kvVVvk.....", "..d...kvvk...d..", ".ttd...kk...dtt.", "kttd........dttk", "kTTk........kTTk", ".kkk........kkk.", "................"])
+
+# The two bands (docs/COMBAT_AND_ITEMS.md §3a): one ring in gold with a fire on it, one in steel with ice.
+item("warm_boot_band", [
+    ".......k", "......ka", ".....kaA", "....kaAY", "....kaAY", "....kkaA", "...kyykk", "..kyYkkk",
+    "..kyk...", ".kyYk...", ".kyyk...", ".kyyk...", "..kyyk..", "..kkyykk", "....kkoo", "......kk"])
+item("cold_boot_band", [
+    ".......k", "......kw", ".....kwC", "....kwCc", "....kCcc", "....kkcn", "...kGGkk", "..kGwkkk",
+    "..kGk...", ".kGwk...", ".kGgk...", ".kggk...", "..kggk..", "..kkggkk", "....kkss", "......kk"])
+
+# Legendaries that make a smaller item more (§3c).
+item("fan_out", [  # one goes in, three fly out
+    ".......k", "kkkk..kT", "kTTtk.kT", "kTttk.kt", "kttkk.kt", "kkktdkkt", "...kddkt", "....kddd",
+    ".....kdd", "......kd", ".....kka", "....kaaA", "....kaaa", "....kqqa", ".....kkk", "........"])
+item("broadcast_storm", [  # a coil that strikes to all sides
+    "..T.....", "...Tkkkk", "...kkGGG", ".TTkGgww", "...kkggg", "..T.kkkk", ".T...kaA", ".....kqq",
+    ".....kaA", ".....kqq", ".....kaA", ".....kqq", "...kkkkk", "..kgGGGG", "..ksssss", "..kkkkkk"])
+item("blast_radius", [  # a bomb in the middle of what it does
+    "...y...y", ".y..y.yy", "..yyyyYY", ".yyYYaaa", "..yYaakk", "y.yaakss", ".yyaksSS", "yyYakSSS",
+    "yyYakSSS", ".yyakSSS", "y.yaakSS", "..yYaakk", ".yyYYaaa", "..yyyyYY", ".y..y.yy", "...y...y"])
+item("critical_path", [  # steps that lead to the one that counts
+    "..........kkkkk.", ".........krrrrrk", ".........krwwwrk", ".........krwRwrk", ".........krwwwrk", ".........krrrrrk", "....kkk..tkkkkk.", "...kGGGkttk.....",
+    "...kGtGttk......", "...kGGGkk.......", "...tkkk.........", "..ttk...........", "kkttk...........", "kGGGk...........", "kGgGk...........", "kkkkk..........."])
+item("cherry_pick", [  # the two best ones
+    "........kkkkk...", ".......keelllk..", "......kekklllk..", ".....kek.kekk...", "....kek..kek....", "....kek...kek...", "...kek....kek...", "..kkkkk..kkkkk..",
+    ".krrrrrkkrrrrrk.", "krRwrrrkrRwrrrrk", "krRrrrrkrRrrrrrk", "krrrrrmkrrrrrrmk", "krrrrmmkrrrrrmmk", ".krmmmkkkrmmmmk.", "..kkkk...kkkkk..", "................"])
 
 # What the worlds' own shops sell and nobody else (docs/LOCALS.md §4).
 item("pretraining", [  # a seedling in a terracotta pot, reading

@@ -37,7 +37,7 @@ The landmark, and the backdrop of the finale. It answers every question, so it w
 | `mountain_shrine` | The shrine in front of the mountain, one to twelve, with its curled horn |
 | `reroll_shrine` | A small round pavilion |
 | `big_chest` | A plinth on paving |
-| `shop` | Sells a passive, a weapon and an accessory for Tokens ([../../LOOT.md](../../LOOT.md)) |
+| `shop` | Sells a weapon and two passives for Tokens ([../../LOOT.md](../../LOOT.md)) |
 | `canteen` | The food stand, left of the steps up to the lake, in sight from the arch ([../../LOOT.md](../../LOOT.md)) |
 | `keeper_walk` | A ring in the paving, flush, and a bench east of it |
 | `gust_west`, `gust_east` | **Chairlifts** instead of launch pads |

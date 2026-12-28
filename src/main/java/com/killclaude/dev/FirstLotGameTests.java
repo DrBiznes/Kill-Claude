@@ -11,7 +11,6 @@ import com.killclaude.combat.shove.ShoveTuning;
 import com.killclaude.combat.spell.SpellModule;
 import com.killclaude.combat.spell.SpellTuning;
 import com.killclaude.dev.ItemGameTests.Stage;
-import com.killclaude.items.Ensemble;
 import com.killclaude.items.ItemTuning;
 import com.killclaude.items.Passive;
 import net.minecraft.core.BlockPos;
@@ -26,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Force Push, Attention Head, Backprop and the Ensemble (docs/m2b/items.md, docs/m1b/arsenal.md), one after the other on one floor. */
+/** Force Push, Attention Head and Backprop (docs/m2b/items.md, docs/m1b/arsenal.md), one after the other on one floor. */
 @GameTestHolder(KillClaude.MODID)
 public final class FirstLotGameTests {
     private FirstLotGameTests() {}
@@ -130,43 +129,6 @@ public final class FirstLotGameTests {
             s.check(Math.abs(main - 2 - 3 * ItemTuning.BACKPROP_FACTOR) < 0.1, "the one that was hit: " + main);
             hit.discard();
             near.discard();
-            s.done();
-        });
-    }
-
-    /** A swing at nothing sets off the gun and the wand on the hotbar, for a quarter, at their own pace and without ammo. */
-    @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "lot1_ensemble", timeoutTicks = 120)
-    public static void ensemblePlays(GameTestHelper helper) {
-        Stage s = new Stage(helper, AT);
-        s.sheetNoCrit();
-        var inv = s.player.getInventory();
-        inv.setItem(0, new ItemStack(ShoveModule.FORCE_PUSH.get()));
-        inv.setItem(1, new ItemStack(SpellModule.SPARK_WAND.get()));
-        inv.setItem(20, new ItemStack(com.killclaude.items.ItemModule.item(Passive.ENSEMBLE)));
-        inv.selected = 0;
-        LivingEntity target = sturdy(s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 9)), 1000);
-        double[] wand = {0};
-        helper.onEachTick(s::tick);
-        helper.runAtTickTime(10, () -> {
-            s.check(Ensemble.of(s.player).size() == 1, "floating: " + Ensemble.of(s.player));
-            ActionServer.onInput(new ArsenalInputPayload(false, true), s.player);
-            ActionServer.onInput(new ArsenalInputPayload(false, false), s.player);
-        });
-        helper.runAtTickTime(35, () -> {
-            wand[0] = 1000 - target.getHealth();
-            s.check(Math.abs(wand[0] - SpellTuning.SPARK_DAMAGE * ItemTuning.ENSEMBLE_SHARE) < 0.1, "the wand: " + wand[0]);
-            inv.setItem(1, GunBuilds.create("token_stream"));
-        });
-        helper.runAtTickTime(45, () -> {
-            ActionServer.onInput(new ArsenalInputPayload(false, true), s.player);
-            ActionServer.onInput(new ArsenalInputPayload(false, false), s.player);
-        });
-        helper.runAtTickTime(70, () -> {
-            double gun = 1000 - target.getHealth() - wand[0];
-            s.check(gun > 0 && gun < 5, "the gun: " + gun);
-            s.check(GunKit.isGun(inv.getItem(1)) && ItemStack.isSameItemSameComponents(inv.getItem(1), GunBuilds.create("token_stream")), "it used its own ammo");
-            target.discard();
             s.done();
         });
     }

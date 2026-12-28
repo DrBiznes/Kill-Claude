@@ -18,8 +18,11 @@ import org.jetbrains.annotations.Nullable;
 /** How one chest is for us: what we were told of it, and when. Times are in {@link ChestViews#now}. */
 final class ChestView {
     static final double LONG_AGO = -1e6;
-    /** How long an item takes to come up. */
-    static final int RISE = 7;
+    /** How long an item is in the air, and how far above its place the throw takes it: the best one higher. */
+    static final int RISE = 12;
+    private static final double ARC = 0.8, ARC_STAR = 1.2;
+    /** Ticks of its way that glow behind it. */
+    static final double TRAIL = 7;
     /** The last one is up after this many ticks, the big chest's after more: it opens once. */
     private static final int ALL_UP = 51, ALL_UP_BIG = 66;
     /** The Tokens fly in and the chest shakes before it opens. Not in the middle of a fight, and the big one has a lock that turns. */
@@ -148,10 +151,12 @@ final class ChestView {
         double along = star ? 0 : (slot(item) - (row - 1) / 2.0) * (kind == ChestKind.BIG ? 0.75 : 0.58);
         // Out of a tall one things come to the front, where we can reach them.
         double front = tall ? kind.depth / 32 + 0.42 : 0.12, high = (tall ? 1.55 : kind.top() + 0.62) + (star ? 0.72 : -0.09 * along * along);
-        float p = up(item, now), eased = p >= 1 ? 1 : 1 + 2.2f * (float) Math.pow(p - 1, 3) + 1.2f * (float) Math.pow(p - 1, 2);
-        double bob = p < 1 ? 0 : 0.03 * Math.sin((now + slot(item) * 13) * 0.09);
+        // Thrown out in a high arc. It falls into its place, dips and comes to rest.
+        float p = up(item, now);
+        double since = now - openedAt - starts(item) - RISE;
+        double lift = p < 1 ? (star ? ARC_STAR : ARC) * 4 * p * (1 - p) : 0.03 * Math.sin((now + slot(item) * 13) * 0.09) - 0.16 * Math.exp(-since * 0.35) * Math.sin(since * 0.9);
         Vec3 way = Vec3.atLowerCornerOf(facing.getNormal()), side = Vec3.atLowerCornerOf(facing.getClockWise().getNormal());
-        return side.scale(along * eased).add(way.scale(front * eased)).add(0, Mth.lerp(eased, kind.from, high) + bob, 0);
+        return side.scale(along * p).add(way.scale(front * p)).add(0, Mth.lerp(p, kind.from, high) + lift, 0);
     }
 
     /** In the world. */

@@ -212,7 +212,7 @@ public final class WeaponLoot {
         return player instanceof ServerPlayer p && Loadouts.hasChosen(p) ? Loadouts.get(p).sort() : null;
     }
 
-    /** What a passive or accessory with these tags counts for with this player: more if it goes with what they began with. */
+    /** What a passive with these tags counts for with this player: more if it goes with what they began with. */
     public static double suits(@Nullable Player player, Set<BuildTag> tags) {
         Kind sort = favourite(player);
         return sort != null && tags.contains(sort.tag) ? LootTuning.KIT_PASSIVE : 1;

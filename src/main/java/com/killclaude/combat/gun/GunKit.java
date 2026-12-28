@@ -59,16 +59,6 @@ public final class GunKit {
         return rounds;
     }
 
-    /**
-     * Fires a gun the player carries but doesn't hold, at a point: no ammo, no recoil, and it counts as nobody's shot.
-     *
-     * @param share how much of its damage it does
-     * @return ticks until it would fire again in the hand, its reloads spread over its shots; 0 if it can't
-     */
-    public static int fireAlong(ServerPlayer player, ItemStack gun, double share, Vec3 from, Vec3 at) {
-        return ArtificeBridge.fireAlong(player, gun, share, from, at);
-    }
-
     public static boolean hasGun(Player player) {
         return player.getInventory().contains(GunKit::isGun);
     }

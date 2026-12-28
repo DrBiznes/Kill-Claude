@@ -80,10 +80,10 @@ public final class ItemModule {
         return PASSIVES.get(passive).get();
     }
 
-    /** One of each passive ({@code accessories} false) or each accessory. */
-    public static List<ItemStack> passives(boolean accessories) {
+    /** One of each passive of these tiers, the best first. */
+    public static List<ItemStack> passives(Tier... tiers) {
         List<ItemStack> out = new ArrayList<>();
-        for (Passive passive : Passive.values()) if (passive.accessory == accessories) out.add(new ItemStack(item(passive)));
+        for (Tier tier : List.of(tiers).reversed()) for (Passive passive : Passive.values()) if (passive.tier == tier) out.add(new ItemStack(item(passive)));
         return out;
     }
 
@@ -92,7 +92,6 @@ public final class ItemModule {
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
         Worn.register(ATTACHMENTS);
-        Ensemble.register(ATTACHMENTS);
         ATTACHMENTS.register(modBus);
         modBus.addListener(ItemModule::registerPayloads);
         modBus.addListener(ItemModule::addToCreativeTab);
