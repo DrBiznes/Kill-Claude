@@ -148,6 +148,8 @@ public final class PlaygroundSelfTest {
             Map.entry("camera", CameraScript::camera),
             // The player's body from over the shoulder: steps to every side, the Blade's hits, every button of the board, a ride through a tube.
             Map.entry("motion", MotionScript::motion),
+            // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.
+            Map.entry("camera_use", CameraScript::use),
             // The hub's workbench: every dial a step and back, by hand.
             Map.entry("bench", BenchScript::bench),
             // The Hookshot range, with the marks, the model and a full crossing.
@@ -205,6 +207,8 @@ public final class PlaygroundSelfTest {
             Map.entry("pushes", PushScript::pushes),
             // The sand yacht: a ride with each sail, a fall overboard, and the bell.
             Map.entry("yacht", YachtScript::yacht),
+            // The sled run: up the rope, down again, and the bells at the stations.
+            Map.entry("sled", SledScript::sled),
             // The five golden things of Finders Keepers, near, from 15 blocks, and in a thief's claws.
             Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
@@ -244,7 +248,7 @@ public final class PlaygroundSelfTest {
         boards();
         view(20, Playground.SPAWN.x, Playground.STAND_Y, Playground.SPAWN.z, 0, 8, false);
 
-        for (String id : new String[] {"blade", "revolver", "wand", "chakram"}) press(buttons, "sets/" + id, 10);
+        for (String id : new String[] {"blade", "revolver", "wand"}) press(buttons, "sets/" + id, 10);
         for (PlacedButton b : PlaygroundBuilder.placedButtons()) {
             if (Set.of("guns", "magic", "melee").contains(b.board())) press(buttons, b.key(), 6);
         }
@@ -394,7 +398,7 @@ public final class PlaygroundSelfTest {
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
-    /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump and u for a right click. */
+    /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump, u for a right click and f for a left one, held. Pressed once: 1, k (the use key), v (our view), 5 (F5) and J (jump). */
     public static volatile String walk = "";
     /** What the client looks through: "shoulder", "film" or Minecraft's camera type. */
     public static volatile String viewNow = "";

@@ -236,6 +236,11 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // roomSim (docs/ROOM_KIT.md §5a) is one of the game tests: -Proom=<id> runs it for one room. It writes sim.txt here.
             systemProperty 'killclaude.sim.room', (project.findProperty('room') ?: '').toString()
+            // -Ptests=chests,LiftGameTests: only tests with one of these in the name of the test, its batch or its class. =failed: what failed last time (dev/GameTestLog).
+            systemProperty 'killclaude.dev.tests', (project.findProperty('tests') ?: '').toString()
+            // -Ptimes=10: each of them so often, to find one that only fails now and then.
+            systemProperty 'killclaude.dev.tests.times', (project.findProperty('times') ?: '1').toString()
+            systemProperty 'killclaude.dev.tests.failed', file('build/gametests/failed.txt').getAbsolutePath()
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
         }
 
@@ -291,7 +296,7 @@ dependencies {
     // Diorama: the minimap (docs/HUD_AND_UI.md §3). Client only, and it does nothing on a dedicated server.
     implementation "maven.modrinth:diorama-map:${diorama_version}+neoforge-${minecraft_version}"
     // Perspective API: what our camera is built on (docs/CAMERA.md). Client only.
-    implementation "maven.modrinth:perspective-api:${perspective_api_version}+neoforge-1.21"
+    implementation "maven.modrinth:perspective-api:${perspective_api_version}"
     // Player Animation Library: the player's body plays our animation files (docs/MOTION.md). Client only.
     implementation "maven.modrinth:player-animation-library:${player_animation_file}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.

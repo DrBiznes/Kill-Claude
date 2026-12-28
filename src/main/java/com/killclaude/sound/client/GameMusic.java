@@ -53,6 +53,11 @@ public final class GameMusic {
         return want.jukebox() ? Tracks.get(want.track()) : null;
     }
 
+    /** What the player is busy with, so that the place itself can step back. */
+    static MusicPayload.Focus focus() {
+        return asked.focus();
+    }
+
     /** See {@link SoundModule#sounding}. */
     public static String playing() {
         Song now = song;
@@ -108,7 +113,7 @@ public final class GameMusic {
             } else {
                 song.hold(want.pulse() >= 0);
                 song.loudness(mc.player.isSpectator() ? OUT : 1);
-                if (want.loop()) song.step(Math.min(MOST_STEPS, Math.max(want.step(), HudState.bossRound() - 1)));
+                if (want.loop() && want.step() >= 0) song.step(Math.min(MOST_STEPS, Math.max(want.step(), HudState.bossRound() - 1)));
             }
         }
         if (wait > 0) wait--;

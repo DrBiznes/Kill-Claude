@@ -214,8 +214,8 @@ public final class LevelChecks {
      * an expert is fine, a whole branch skipped is not. It ignores the runway the speed needs, so it says too much, never too little.
      */
     public static List<String> skips(Site site) {
-                Site.Arrival in = site.arrivals.get("in");
-        if (in == null) return List.of();
+        Site.Arrival in = site.arrivals.get("in");
+        if (in == null || site.routes.isEmpty() && site.hooks.isEmpty() && site.chests.isEmpty() && site.wools.isEmpty()) return List.of();
         BlockPos start = BlockPos.containing(in.pos());
         Reachable slow = new Reachable(site, Reachable.EVERYONE, false).flood(start), fast = new Reachable(site, Reachable.FASTEST, false).flood(start);
         List<String> out = new ArrayList<>();

@@ -2,9 +2,13 @@ package com.killclaude.dev;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.Site;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -35,7 +39,7 @@ final class TestKit {
         for (int x = cx - 4; x <= cx + 4; x++) {
             for (int z = cz - 4; z <= cz + 4; z++) level.getChunk(x, z);
         }
-        // Wide enough that a returning chakram that overshoots the player stays in ticking chunks.
+        // Wide enough that a shot that flies on past the player stays in ticking chunks.
         for (int x = cx - 2; x <= cx + 2; x++) {
             for (int z = cz - 2; z <= cz + 2; z++) level.setChunkForced(x, z, true);
         }
@@ -67,6 +71,33 @@ final class TestKit {
         if (ok) return;
         KillClaude.LOGGER.error("[test] FAIL {}", message);
         helper.fail(message);
+    }
+
+    /** Starts building every level, side by side in the background. Whoever then asks for them one by one waits for the slowest, not for the sum. */
+    static void startLevels() {
+        Levels.ids().forEach(Levels::get);
+    }
+
+    /**
+     * Looks at every level, several at once, each on one thread because a {@link com.killclaude.rooms.sculpt.Volume} can't be read by two.
+     *
+     * @return what {@code look} found, with the level's id before it
+     */
+    static List<String> inEveryLevel(Function<Site, List<String>> look) {
+        startLevels();
+        return Levels.ids().parallelStream().flatMap(id -> look.apply(Levels.get(id).join()).stream().map(found -> id + ": " + found)).toList();
+    }
+
+    /**
+     * For a test with a long timeout, instead of {@code helper.onEachTick}. That one books every tick until the timeout at once, and
+     * the framework goes through all of them on every tick: with two million, that took fifty times as long as the test itself.
+     */
+    static void eachTick(GameTestHelper helper, Runnable task) {
+        helper.startSequence().thenWaitUntil(() -> {
+            helper.runAfterDelay(1, task);
+            // How a sequence is told to come back next tick.
+            helper.fail("not done in time");
+        });
     }
 
     static void leave(ServerPlayer player) {

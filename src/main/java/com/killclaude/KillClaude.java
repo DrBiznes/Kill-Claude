@@ -38,6 +38,7 @@ public final class KillClaude {
         PhysicsModule.init(modBus);
         com.killclaude.physics.toys.ToysModule.init(modBus);
         com.killclaude.physics.yacht.YachtModule.init();
+        com.killclaude.physics.sled.SledModule.init();
         ArenaModule.init(modBus);
         com.killclaude.run.kits.Loadouts.register(modBus);
         com.killclaude.meta.MetaModule.init(modBus);
@@ -87,7 +88,7 @@ public final class KillClaude {
         com.killclaude.dev.GameTestLog.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.dev.RoomShots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
-        com.killclaude.rooms.content.cache.CacheModule.init();
+        com.killclaude.rooms.content.cache.CacheModule.init(modBus);
         com.killclaude.rooms.content.branches.finders_keepers.TreasureHeist.init();
         LOGGER.info("Kill Claude loaded");
     }

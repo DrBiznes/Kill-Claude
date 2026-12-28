@@ -30,6 +30,7 @@ public final class KillClaudeClient {
         com.killclaude.combat.arsenal.client.ArsenalClient.init(modBus);
         com.killclaude.items.client.ItemsClient.init(modBus);
         com.killclaude.items.trade.client.TradeInRenderer.init(modBus);
+        com.killclaude.combat.loot.client.ShrineCards.init(modBus);
         EnemyClient.init(modBus);
         com.killclaude.combat.keg.client.KegClient.init(modBus);
         com.killclaude.combat.belt.client.BeltClient.init(modBus);
@@ -50,6 +51,7 @@ public final class KillClaudeClient {
         RunSky.init(modBus);
         HomeCurrent.init(NeoForge.EVENT_BUS);
         FarLand.init(NeoForge.EVENT_BUS);
+        FarLevel.init(NeoForge.EVENT_BUS);
         com.killclaude.world.hub.client.HubClient.init(modBus);
         com.killclaude.world.hub.people.client.PeopleClient.init(modBus);
         com.killclaude.world.hub.host.client.HostClient.init(modBus);

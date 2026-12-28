@@ -25,6 +25,12 @@ final class ActionInputClient {
     private static boolean switchPending;
     /** RMB was down when the item was drawn; it must come up before it counts. */
     private static boolean secondaryStale;
+    private static boolean secondaryLast;
+
+    /** Whether RMB is what the weapon last heard; it goes before LMB while it is held. */
+    static boolean secondaryLast() {
+        return secondaryLast;
+    }
 
     static void reset() {
         sentPrimary = false;
@@ -81,12 +87,14 @@ final class ActionInputClient {
     private static void sendPrimary(boolean down) {
         if (sentPrimary == down) return;
         sentPrimary = down;
+        if (down) secondaryLast = sentSecondary;
         PacketDistributor.sendToServer(new ArsenalInputPayload(false, down));
     }
 
     private static void sendSecondary(boolean down) {
         if (sentSecondary == down) return;
         sentSecondary = down;
+        if (down) secondaryLast = true;
         PacketDistributor.sendToServer(new ArsenalInputPayload(true, down));
     }
 }

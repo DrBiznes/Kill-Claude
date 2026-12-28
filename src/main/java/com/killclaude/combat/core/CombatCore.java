@@ -9,6 +9,7 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.Luck;
 import com.killclaude.combat.Stat;
 import com.killclaude.combat.StatSheet;
+import com.killclaude.combat.loot.WeaponVersions;
 import com.killclaude.net.HitFeedbackPayload;
 import com.killclaude.stats.Stats;
 import java.util.Arrays;
@@ -66,6 +67,7 @@ public final class CombatCore implements CombatApi {
         LivingEntity attacker = event.attacker;
 
         // 1. Attacker modifiers.
+        event.amount *= WeaponVersions.power(event);
         StatSheet attackerStats = attacker != null ? sheets.get(attacker) : null;
         if (attackerStats != null) event.amount *= attackerStats.get(Stat.DAMAGE);
         if (!event.canCrit) {

@@ -44,6 +44,7 @@ public final class PlaygroundSelfTestClient {
         if (keys.contains("v") && !walking.contains("v")) net.minecraft.client.KeyMapping.click(CameraClient.VIEW.getKey());
         if (keys.contains("5") && !walking.contains("5")) net.minecraft.client.KeyMapping.click(mc.options.keyTogglePerspective.getKey());
         if (keys.contains("J") && !walking.contains("J")) net.minecraft.client.KeyMapping.click(mc.options.keyJump.getKey());
+        if (keys.contains("f") || walking.contains("f")) mc.options.keyAttack.setDown(keys.contains("f"));
         walking = keys;
         mc.options.keyUp.setDown(keys.contains("w"));
         mc.options.keyLeft.setDown(keys.contains("a"));

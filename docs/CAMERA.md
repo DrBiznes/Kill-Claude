@@ -58,4 +58,4 @@ A film starts wherever the camera is and ends in the player's own view, so there
 ## 6. Trying it
 
 The playground's **CAMERA** board (Moves) has every shake and film on a button. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, walks, stands
-at a wall, plays and skips the films, and lets a boss come in. The entrance and the gate as they really are: `runHubSelfTest`.
+at a wall, plays and skips the films, and lets a boss come in. `KC_SELFTEST_ONLY=camera_use` plays with V on: guns and a wand that must hit, a scope, the chairlift, a Guardian. The entrance and the gate as they really are: `runHubSelfTest`.

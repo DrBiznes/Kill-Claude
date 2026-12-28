@@ -19,7 +19,7 @@ face follows the nearest player. Six branch entrances stand in a ring around it,
 | Combat shrine | The first lawn, before any branch | Radius 11. A few plain chests within reach, so its money can be spent at once |
 | Monument | An island in the middle of the lake | A garden sundial. Its flower beds take the colour of each wool |
 | Finale arena | **The lake bed** | The party starts the finale at the sundial once two wools are in. The lake drains, the island goes, and The Tutorial climbs out |
-| Mountain shrine, shop, Reroll Shrine, big chest | The lake shore | The mountain shrine in view of the arena. The shop and the canteen each get a shopkeeper behind the counter (ROOMS §2a), not built yet |
+| Mountain shrine, shop, weapon shrine, big chest | The lake shore | The mountain shrine in view of the arena. The shop and the canteen each get a shopkeeper behind the counter (ROOMS §2a), not built yet |
 | Chests | 16 spots: plain, a detour, or hidden | More than a run uses. The dearer ones are harder to reach |
 | Branch entrances | The ring | Below |
 

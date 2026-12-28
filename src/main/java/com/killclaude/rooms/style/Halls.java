@@ -188,8 +188,19 @@ public final class Halls {
         site.doors.put(id, new Site.Door(id, cells, Onb.DOOR, true));
     }
 
-    public static BlockState shrine() {
-        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.killclaude.KcIds.id("reroll_shrine")).defaultBlockState();
+    /** The weapon shrine: its box on a plinth, facing this way, with the update on your left as you stand before it and the gamble on your right. */
+    public static void weaponShrine(Site site, Sculpt s, int x, int feet, int z, Direction faces, Block plinth) {
+        Direction left = faces.getClockWise();
+        s.set(x, feet, z, plinth);
+        s.set(x, feet + 1, z, ours("reroll_shrine"));
+        s.set(x + left.getStepX(), feet, z + left.getStepZ(), ours("shrine_update"));
+        s.set(x - left.getStepX(), feet, z - left.getStepZ(), ours("shrine_gamble"));
+        site.shrine = new BlockPos(x, feet + 1, z);
+        site.camera("weapon_shrine", x + 0.5 + faces.getStepX() * 5 + left.getStepX() * 1.5, feet + 2.6, z + 0.5 + faces.getStepZ() * 5 + left.getStepZ() * 1.5, x + 0.5, feet + 1, z + 0.5);
+    }
+
+    private static Block ours(String id) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.killclaude.KcIds.id(id));
     }
 
     private static void backPortal(Site site, String id, int cx, int cz, int feet) {

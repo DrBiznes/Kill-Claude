@@ -47,6 +47,9 @@ final class ColdLand {
     private static final double[][] ROAD_WEST_LAKE = {
             {0, 60, 60}, {-21, 60, 60}, {-34, 52, 60}, {-47, 40, 60}, {-72, 48, 62}, {-93, 56, 64}};
 
+    /** From the west lake road to the planks where the sled lies. */
+    private static final double[][] ROAD_SLED = {{-72, 48, 62}, {-80, 32, 63}, {-91, 18, 64}, {-96, 14.5, 64}};
+
     /** Short spur into reroll_shrine and shop plots so their edges sit flush. */
     private static final double[][] ROAD_REROLL_SPUR = {{-21, 60, 60}, {-23, 60, 60}};
     private static final double[][] ROAD_SHOP_SPUR = {{-47, 40, 60}, {-50, 40, 60}};
@@ -82,7 +85,7 @@ final class ColdLand {
 
     private static final double[][][] LAMP_ROADS = {
             ROAD_SPINE, ROAD_COMBAT, ROAD_DOOR_EAST, ROAD_COCOA, ROAD_DOOR_WEST,
-            ROAD_WEST_LAKE, ROAD_EAST_LAKE, ROAD_EAST_LOOP, ROAD_TALL_SPOT,
+            ROAD_WEST_LAKE, ROAD_SLED, ROAD_EAST_LAKE, ROAD_EAST_LOOP, ROAD_TALL_SPOT,
             ROAD_DOOR_NORTH_EAST, ROAD_DOOR_NORTH_WEST, ROAD_DOOR_HIGH};
 
     // ---- Topography -----------------------------------------------------------------------------
@@ -154,6 +157,7 @@ final class ColdLand {
         land.road(path, 5, ROAD_COCOA);
         land.road(path, 5, ROAD_DOOR_WEST);
         land.road(path, 5, ROAD_WEST_LAKE);
+        land.road(path, 4, ROAD_SLED);
         land.road(path, 4, ROAD_REROLL_SPUR);
         land.road(path, 4, ROAD_SHOP_SPUR);
         land.road(path, 5, ROAD_EAST_LAKE);
@@ -289,7 +293,7 @@ final class ColdLand {
     private static boolean tryLamp(Sculpt s, Land land, List<int[]> placed, int x, int z) {
         if (!land.inside(x, z)) return false;
         if (land.paved(x, z) || land.onPlot(x, z)) return false;
-        if (inIcebreaker(x, z, 2)) return false;
+        if (inIcebreaker(x, z, 2) || ColdSled.near(x, z)) return false;
         if (Math.hypot(x, z) <= ColdStorage.ARENA_EDGE + 2) return false;
         int y = land.top(x, z);
         if (y == Land.NONE || land.relief(x, z, 1) > 2) return false;
@@ -339,7 +343,7 @@ final class ColdLand {
         if (x >= 16 && x <= 44 && z >= 68 && z <= 104) return;
         if (x >= 48 && x <= 76 && z >= 60 && z <= 75) return;
         if (x >= -56 && x <= -28 && z >= -32 && z <= -10) return;
-        if (inIcebreaker(x, z, 4)) return;
+        if (inIcebreaker(x, z, 4) || ColdSecrets.near(x, z) || ColdSled.near(x, z)) return;
         if (land.kept(x, z) != 0 || land.onPlot(x, z)) return;
         int y = land.top(x, z);
         if (y == Land.NONE || y < ColdStorage.LAKE + 2 || y > ColdStorage.STEP3) return;

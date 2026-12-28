@@ -23,6 +23,7 @@ public final class SoundClient {
     public static void init(IEventBus modBus) {
         MenuMusic.init(modBus);
         GameMusic.init();
+        Ambience.init();
         Jukebox.onNow = GameMusic::record;
         SoundModule.sounding = GameMusic::playing;
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(Jukebox.ENTITY.get(), context -> new JukeboxRenderer()));
