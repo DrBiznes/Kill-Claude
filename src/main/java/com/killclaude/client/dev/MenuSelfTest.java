@@ -208,7 +208,7 @@ public final class MenuSelfTest {
                 shot("class_" + set.id());
             });
         }
-        step("start", () -> LobbyClient.waiting() && LobbyClient.go() != com.killclaude.net.LobbyPayload.Go.WAIT && mc.screen != null, 20, () -> press("killclaude.lobby.button.play"));
+        step("start", LobbyClient::canGo, 20, () -> press("killclaude.lobby.button.play"));
         step("the first hub", () -> !LobbyClient.waiting() && !LobbyClient.filming() && inWorld() && mc.player.level().dimension() == HubLayout.LAND.dimension(false), 40, () -> {
             check(!Home.claudeSaved(mc.getSingleplayerServer()), "Claude was saved before the win (delete the old save first)");
             check(mc.player.getInventory().contains(StartingSet.WAND.startingItems().get(0)), "the class I picked is not in my hands");

@@ -97,6 +97,11 @@ public final class LobbyClient {
         return !members.isEmpty();
     }
 
+    /** Whether the class screen is up, not a loading screen, and its big button does something. */
+    public static boolean canGo() {
+        return Minecraft.getInstance().screen instanceof LobbyScreen && go != LobbyPayload.Go.WAIT;
+    }
+
     /** Is this a host who wants company? Singleplayer stays closed until they press Invite friends in the pause menu. */
     static boolean inviting() {
         return InviteLink.canHost() && (Home.door() != Home.Door.SOLO || InviteLink.state() != InviteLink.State.CLOSED);
