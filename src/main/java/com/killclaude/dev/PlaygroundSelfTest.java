@@ -189,6 +189,8 @@ public final class PlaygroundSelfTest {
             Map.entry("sandbox", SandboxScript::walk),
             // The boards of the worlds no run leads to yet: Cold Storage, The Cache and its tide, The Rink, Finders Keepers.
             Map.entry("next_worlds", NextWorldsScript::visit),
+            // The end of the game: a Guardian driven through walls, and the big arm run up.
+            Map.entry("ending", EndingScript::ending),
             // The Play a run console, the class button and the way out.
             Map.entry("run", RunScripts::runs)));
 

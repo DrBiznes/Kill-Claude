@@ -61,6 +61,7 @@ public final class KillClaude {
         com.killclaude.world.tube.TubeModule.init(modBus);
         com.killclaude.rooms.content.branches.finders_keepers.GoldenThings.init(modBus);
         com.killclaude.world.miniature.WorldTables.init(modBus);
+        com.killclaude.ending.EndingModule.init(modBus);
         com.killclaude.director.LootRolls.registerFallbacks();
         com.killclaude.run.Locator.init();
         com.killclaude.run.MapFeed.init();
