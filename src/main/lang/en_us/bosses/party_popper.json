@@ -1,11 +1,14 @@
 {
   "entity.killclaude.party_popper": "The Party Popper",
   "killclaude.boss.party_popper.sub": "It never knew when the party was over",
-  "killclaude.boss.party_popper.enter": "That's the Party Popper. I built it for one birthday, and it never stopped. Its lid is on tight.",
-  "killclaude.boss.party_popper.hint1": "Set off a keg right beside it. That should loosen the lid.",
-  "killclaude.boss.party_popper.hint2": "One keg only cracks it now. Get a second one in quickly.",
-  "killclaude.boss.party_popper.hint3": "No more kegs in here. The green circles are duds. Send one back.",
+  "killclaude.boss.party_popper.enter": "The Party Popper! I built it for one birthday. It never stopped.",
+  "killclaude.boss.party_popper.hint1": "That lid needs something loud.",
+  "killclaude.boss.party_popper.hint1.plain": "Set off a keg right beside it. That loosens the lid.",
+  "killclaude.boss.party_popper.hint2": "One keg only cracks it now.",
+  "killclaude.boss.party_popper.hint2.plain": "Set off two kegs beside it, quickly one after the other.",
+  "killclaude.boss.party_popper.hint3": "That was my last keg. But not everything it fires goes off.",
+  "killclaude.boss.party_popper.hint3.plain": "The green circles are duds. Hit one back at it.",
   "killclaude.boss.party_popper.round1": "Lid's loose! It'll hold on harder now. One keg won't do.",
-  "killclaude.boss.party_popper.round2": "Nearly! That was the last of my kegs, though. Watch for shells that don't go off.",
+  "killclaude.boss.party_popper.round2": "Nearly! Those were all my kegs. Watch for shells that don't go off.",
   "killclaude.boss.party_popper.free": "It's quiet! I think it needed somebody to tell it."
 }

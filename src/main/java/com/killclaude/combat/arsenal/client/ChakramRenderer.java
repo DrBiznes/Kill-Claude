@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * A Chakram in flight, any tier: the item it was thrown from, lying almost flat, banked into its
  * course, spinning fast and drawn full-bright so it reads against dark rooms. It grows a little with
- * every bounce and pulses while it's in the catch window. Placeholder until each tier has a model.
+ * every bounce and pulses while it's in the catch window.
  */
 final class ChakramRenderer extends EntityRenderer<ChakramEntity> {
     private final ItemRenderer items;

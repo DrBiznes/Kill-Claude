@@ -34,7 +34,7 @@ public final class HubPeopleGameTests {
             String key = entry.getKey(), line = entry.getValue();
             if (!key.startsWith(Lines.BASE)) continue;
             seen++;
-            int max = key.startsWith(Lines.BASE + "haiku.") ? Lines.MAX_HAIKU : Lines.MAX;
+            int max = key.startsWith(Lines.BASE + "haiku.") || key.startsWith(Lines.BASE + Resident.MYTHOS + ".") ? Lines.MAX_ROWS : Lines.MAX;
             helper.assertTrue(line.replace("%s", "").length() <= max, key + " is longer than " + max);
             helper.assertTrue(!line.toLowerCase(Locale.ROOT).contains("grok"), key + " gives the name away");
             int dot = key.lastIndexOf('.');

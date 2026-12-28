@@ -1,11 +1,14 @@
 {
   "entity.killclaude.bit_bucket": "The Bit Bucket",
   "killclaude.boss.bit_bucket.sub": "Everything ends up in it",
-  "killclaude.boss.bit_bucket.enter": "That's the Bit Bucket. You throw things in and never see them again. It does enjoy sand.",
-  "killclaude.boss.bit_bucket.hint1": "It swallows whatever the belts bring. A red brick would jam it. It turns the belts away from those, so hit the target.",
-  "killclaude.boss.bit_bucket.hint2": "Two bricks now, and sand washes them down. Send the bricks to it and keep the sand away.",
-  "killclaude.boss.bit_bucket.hint3": "It turns the belts back once more after a load has dropped. Hit the target again.",
-  "killclaude.boss.bit_bucket.round1": "It bit on something hard! It has made room for two of them now.",
+  "killclaude.boss.bit_bucket.enter": "The Bit Bucket. Whatever goes in never comes out. I lost a chair in there.",
+  "killclaude.boss.bit_bucket.hint1": "It eats everything on the belts. Something hard might disagree with it.",
+  "killclaude.boss.bit_bucket.hint1.plain": "Hit the target to turn a belt, so that a red brick goes into it.",
+  "killclaude.boss.bit_bucket.hint2": "Two bricks this time. And sand washes them down.",
+  "killclaude.boss.bit_bucket.hint2.plain": "Send both red bricks into it, and turn the belts with sand away.",
+  "killclaude.boss.bit_bucket.hint3": "It's learned to turn the belts back. Watch it do that.",
+  "killclaude.boss.bit_bucket.hint3.plain": "Once a load drops it turns the belts back. Hit the target again right after.",
+  "killclaude.boss.bit_bucket.round1": "It bit on something hard! It has made room for two now.",
   "killclaude.boss.bit_bucket.round2": "One more! It has noticed what you do with the belts.",
   "killclaude.boss.bit_bucket.free": "It's full. I didn't know it could be full."
 }

@@ -34,6 +34,13 @@ public final class HudClient {
 
     private static ClientLevel lastLevel;
 
+    /** In a run's world without being in its party. A ghost is in it. */
+    public static boolean watching() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && mc.player.isSpectator() && mc.player.level().dimension() == KcIds.RUN && !HudState.hud().party().isEmpty()
+                && HudState.hud().party().stream().noneMatch(member -> member.id().equals(mc.player.getUUID()));
+    }
+
     public static void init(IEventBus modBus) {
         modBus.addListener(RegisterGuiLayersEvent.class, HudClient::registerLayers);
 
@@ -42,6 +49,7 @@ public final class HudClient {
         KcNetwork.onHud = HudState::accept;
         KcNetwork.onBuilds = HudState::accept;
         KcNetwork.onProc = ProcHud::accept;
+        KcNetwork.onSay = ClaudeBox::accept;
 
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(RenderGuiLayerEvent.Pre.class, VanillaHudHider::onLayerPre);
@@ -83,7 +91,7 @@ public final class HudClient {
         event.getGuiGraphics().pose().pushPose();
         if (!CombatHud.active(Minecraft.getInstance())) return;
         int down = DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT + 1 : Minimap.bottom(0);
-        event.getGuiGraphics().pose().translate(0, down, 0);
+        event.getGuiGraphics().pose().translate(0, down + ClaudeBox.height(), 0);
     }
 
     private static void madeRoom(RenderGuiLayerEvent.Post event) {
@@ -125,6 +133,7 @@ public final class HudClient {
         HudState.reset();
         ProcHud.reset();
         DifficultyFace.reset();
+        ClaudeBox.reset();
         VanillaHudHider.restoreIndicator();
     }
 }

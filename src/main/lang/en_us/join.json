@@ -1,0 +1,5 @@
+{
+  "killclaude.join.missing": "This is a Kill Claude game. You need the Kill Claude mod to join it.\n\nAsk your host for the pack they play with (version %s).",
+  "killclaude.join.other": "You and your host have different versions of Kill Claude.\n\nHost: %s\nYou: %s\n\nInstall the same version as your host, then join again.",
+  "killclaude.join.older": "Your version of Kill Claude is older than your host's.\n\nInstall the same version as your host (%s), then join again."
+}

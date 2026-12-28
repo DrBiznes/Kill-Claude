@@ -6,6 +6,7 @@ import com.killclaude.net.LobbyPayload;
 import com.killclaude.run.Temperature;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
+import com.killclaude.watch.Watchers;
 import com.killclaude.world.Home;
 import com.killclaude.world.hub.Hub;
 import java.util.ArrayList;
@@ -18,7 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class Lobby {
     private Lobby() {}
 
-    /** The levels are built for up to four (docs/FIRST_PLAYABLE.md). */
+    /** The levels are built for up to four. Whoever comes after that watches ({@link Watchers}). */
     public static final int MAX_PARTY = 4;
 
     /** In the order they arrived. */
@@ -45,7 +45,6 @@ public final class Lobby {
         Home.onArrive(Home.Door.SOLO, Lobby::arrive);
         KcNetwork.onLobbyAction = Lobby::act;
         IEventBus bus = NeoForge.EVENT_BUS;
-        bus.addListener(EventPriority.HIGHEST, Lobby::onLoggedIn);
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             if (event.getEntity() instanceof ServerPlayer player) remove(player);
         });
@@ -62,13 +61,6 @@ public final class Lobby {
         });
     }
 
-    /** A fifth player is turned away wherever the party is. Only for games hosted by a player: a dedicated server has its own limit. */
-    private static void onLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.server.isDedicatedServer() || player.server.getPlayerCount() <= MAX_PARTY || !Home.isHome(player.server)) return;
-        player.connection.disconnect(Component.translatable("killclaude.lobby.full", MAX_PARTY));
-    }
-
     /** Still picking, with the menu's song in their ears. */
     public static boolean waiting(ServerPlayer player) {
         return LINEUP.contains(player.getUUID());
@@ -77,6 +69,8 @@ public final class Lobby {
     private static boolean arrive(ServerPlayer player) {
         if (!player.connection.isAcceptingMessages()) return true;  // just turned away
         if (!Hub.enter(player)) return false;
+        // A fifth, or somebody who only watches: straight into the hub.
+        if (Watchers.chose(player.getUUID())) return true;
         LINEUP.add(player.getUUID());
         lineUp(player.server);
         sync(player.server);

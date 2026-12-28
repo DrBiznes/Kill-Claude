@@ -44,7 +44,7 @@ public final class ClaudeStation extends BasicStation {
                     Directors.Mode[] all = Directors.Mode.values();
                     Directors.mode(all[(Directors.mode().ordinal() + 1) % all.length]);
                 }),
-                StationButton.toggle("layer", "How hacked", () -> "as on layer " + Directors.layer(), player -> Directors.nextLayer()),
+                StationButton.toggle("layer", "How hacked", () -> Directors.layer() == 0 ? "as the layer" : "as on layer " + Directors.layer(), player -> Directors.nextLayer()),
                 StationButton.toggle("pretend", "How it goes", () -> Pretend.manner().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '), player -> Pretend.nextManner()),
                 StationButton.toggle("style", "Pretend to be", () -> Pretend.style() == Setup.Provider.ANTHROPIC ? "Anthropic" : "another firm", player -> Pretend.nextStyle()),
                 StationButton.action("ask", "Say hello", "who thinks", ClaudeStation::hello),
@@ -115,15 +115,19 @@ public final class ClaudeStation extends BasicStation {
         else show(player, last.lastPage().isEmpty() ? last.situation().lines(Ask.PLAN) : last.lastPage());
     }
 
+    /** All three things he is asked for, about a made-up moment. */
     private static void sample(ServerPlayer player, Brain brain) {
         Random random = new Random();
-        Act.Voice voice = Act.of(Directors.layer()).voice(random.nextInt(2));
-        Situation example = Directors.example(random.nextInt(1_000_000), Directors.layer(), voice);
-        show(player, List.of("WHO " + Act.of(Directors.layer()).persona(voice)));
-        show(player, example.lines(Ask.PLAN));
-        // Asked for its words only: chaos may also throw or never answer, and that is for the tests.
-        var raw = brain instanceof Chaos chaos ? chaos.nonsense(example, Ask.PLAN) : brain.decide(example, Ask.PLAN).join();
-        show(player, Director.describe(Referee.check(raw, example, Ask.PLAN)));
+        int layer = Math.max(1, Directors.layer());
+        Act.Voice voice = Act.of(layer).voice(random.nextInt(2));
+        Situation example = Directors.example(random.nextInt(1_000_000), layer, voice);
+        show(player, List.of("WHO " + Act.of(layer).persona(voice)));
+        for (Ask ask : List.of(Ask.PLAN, Directors.exampleMoment(), new Ask("P1", "claude, what does the Air Gap do?"))) {
+            show(player, example.lines(ask));
+            // Asked for its words only: chaos may also throw or never answer, and that is for the tests.
+            var raw = brain instanceof Chaos chaos ? chaos.nonsense(example, ask) : brain.decide(example, ask).join();
+            show(player, Director.describe(Referee.check(raw, example, ask)));
+        }
     }
 
     /** The first word of a line that starts a part stands out. */

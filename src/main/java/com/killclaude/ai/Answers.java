@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.killclaude.run.Says;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -18,28 +19,23 @@ final class Answers {
 
     /** @return null if there is no answer in it */
     static @Nullable Decision read(String text, Ask ask) {
-        JsonObject json = find(text, ask.isPlan() ? List.of("plays", "lines", "note") : List.of("line"));
+        JsonObject json = find(text, ask.isPlan() ? List.of("plays", "note") : List.of("line"));
         if (json == null) return null;
         if (!ask.isPlan()) {
             String line = string(json, "line");
-            Decision.Face face = Decision.Face.SMILE;
-            for (Decision.Face f : Decision.Face.values()) if (f.name().equalsIgnoreCase(string(json, "face"))) face = f;
+            Says.Face face = Says.Face.SMILE;
+            for (Says.Face f : Says.Face.values()) if (f.name().equalsIgnoreCase(string(json, "face"))) face = f;
             String card = id(json, "card");
             // Some write "none" where we asked for nothing.
             List<Decision.Play> plays = card.isEmpty() || card.equals("none") || card.equals("null") ? List.of()
                     : List.of(new Decision.Play(Opening.NOW, Card.byId(card), id(json, "option"), who(json), line));
-            return new Decision("", plays, List.of(), line.isBlank() ? null : new Decision.Reply(line, face));
+            return new Decision("", plays, line.isBlank() ? null : new Decision.Reply(line, face, Gesture.byId(id(json, "gesture"))));
         }
         List<Decision.Play> plays = new ArrayList<>();
         for (JsonObject o : objects(json, "plays")) {
             plays.add(new Decision.Play(Opening.byId(id(o, "opening")), Card.byId(id(o, "card")), id(o, "option"), who(o), string(o, "line")));
         }
-        List<Decision.Line> lines = new ArrayList<>();
-        for (JsonObject o : objects(json, "lines")) {
-            String who = who(o);
-            lines.add(new Decision.Line(Happening.Kind.byId(id(o, "event")), who.equals(Legal.ALL) ? "" : who, string(o, "text")));
-        }
-        return new Decision(string(json, "note"), plays, lines, null);
+        return new Decision(string(json, "note"), plays, null);
     }
 
     /** The first object in the text that holds one of these fields. */

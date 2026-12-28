@@ -6,22 +6,26 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
-import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.ending.drive.GuardianRideEntity;
 import com.killclaude.ending.road.LongWay;
 import com.killclaude.ending.road.RoadStation;
+import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.playground.BoardLayout.PlacedButton;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
+import com.killclaude.world.hub.ClaudeEntity;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -82,12 +86,43 @@ final class RoadScript {
     }
 
     static void road(Map<String, PlacedButton> buttons) {
+        if (ONLY.isEmpty() || ONLY.equals("portal")) portal();
         start("versions", null, RoadScript::versions);
         start("rooms", null, RoadScript::rooms);
         start("crash", RoadStation.CRASH, RoadScript::crash);
         start("boss", RoadStation.BOSS, RoadScript::boss);
         start("gate", RoadStation.GATE, RoadScript::gate);
         start("shore", RoadStation.SHORE, RoadScript::shore);
+    }
+
+    /** The last layer is won: the portal opens, Claude goes in, it is gone, and the road begins without him. */
+    private static void portal() {
+        then(20, RoadStation::portal);
+        boolean[] seen = new boolean[4];
+        for (int i = 0; i < 260; i++) then(5, p -> {
+            LiveSite site = site(p);
+            if (site == null || seen[3]) return;
+            boolean road = site.site.id.equals(LongWay.ID);
+            List<Display> ring = near(p, Display.class).stream().filter(d -> d.getTags().contains("kc_portal_home")).toList();
+            int claudes = near(p, ClaudeEntity.class).size();
+            if (road) {
+                seen[3] = true;
+                seen[2] = ring.isEmpty() && claudes == 0;
+                return;
+            }
+            if (ring.isEmpty()) return;
+            seen[0] = true;
+            seen[1] |= claudes == 1;
+            p.lookAt(EntityAnchorArgument.Anchor.EYES, ring.get(0).position());
+        });
+        then(0, p -> check("portal: it opened and Claude was there", seen[0] && seen[1], "portal " + seen[0] + ", Claude " + seen[1]));
+        then(0, p -> check("portal: the road begins, and he isn't on it", seen[2] && seen[3], "road " + seen[3] + ", without him " + seen[2]));
+        then(10, p -> { if (RunManager.current() != null) RunManager.quit(); });
+        for (int i = 0; i < 12; i++) then(10, p -> {});
+    }
+
+    private static <T extends Entity> List<T> near(ServerPlayer p, Class<T> what) {
+        return p.serverLevel().getEntitiesOfClass(what, p.getBoundingBox().inflate(50));
     }
 
     private static void versions() {

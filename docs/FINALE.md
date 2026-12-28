@@ -17,6 +17,8 @@ What comes after the last layer. In 0.1.0 that is layer 3, later layer 4. The st
 
 The portal home snaps halfway. You land on a road through the sky, made of scraps of every world Claude built. His island is ahead from the first step, small, then larger. An orange light goes before you: it is what is left of him, and it never speaks.
 
+**How Claude goes** (`PortalHome`, STORY §2; **Claude's call**, james hasn't said yet whether he should come along). When the last layer's boss is beaten, the portal home opens on the floor of the fight with his house in it. He runs ahead (*"That's my house! Come on!"*) and it snaps behind him, so the party lands on the road alone. Nobody is held. No sign on the road says or hints that he was taken, or that whoever waits on the island isn't him. The walking Claude stays away from both stages of the ending; the last fight brings its own. It is one class and one call in `Run.examWon`, and any level with an `examFloor` gets it.
+
 **Built** (2026-12-28, `ending/road`). A robot has played every stretch from its own button on the board THE LONG WAY HOME. No person has yet. What is still Claude's guess and wants a playtest: the speeds of the seam, how fast the road falls, how long the street is.
 
 One level, straight ahead, four stretches. Except in 1a, falling costs what it does everywhere (BOSSES §1, rule 7). It puts you back at the last safe ground.
@@ -24,6 +26,8 @@ One level, straight ahead, four stretches. Except in 1a, falling costs what it d
 **The island on the horizon** is a picture (`IslandAhead`), as its chunks are far out of sight. At the start it hangs higher and is bigger than it really is, or the road would hide it. When the gate breaks it is where it belongs, and the real one takes over.
 
 **Not saved in between.** A run that is left starts the road again. If everybody dies, the run is over, as everywhere.
+
+**The loudspeakers** say 13 recorded lines on the way, in the voice of the last fight (§2). They are the signs' author, so they don't name themselves either.
 
 **The signs** (tone **Decided**, james, 2026-12-28): whoever built all this is vain, needy and pathetic, never cool. He puts up stiff apologies and does it again, his prompt is updated "by an unauthorized employee", and the town can't stand him and writes so underneath. He isn't named on the road, and we never say who the employee was.
 
@@ -60,6 +64,9 @@ The machine comes down on the beach, gives out and stays there. Nobody attacks. 
 
 ## 2. The last fight
 
+**Who knows what:** the real Claude walks with the players through all three layers. After the third he sees his house, runs ahead through the portal, and it snaps shut behind him (STORY §2). So the Claude at the card table is the wrong one, and **nothing before the crack says that he was taken.** That he goes there is Claude's call: james hasn't said yet
+whether he would rather have him along to the island. When he climbs out in round 3 he still can't fight; building is what he can do.
+
 **Where:** the yard of the hub and its houses, as `last_town`: a level of its own, built from `Homestead`'s plan with a ruin pass over it. The hub people come back to is never touched. **Middle** (0, 0) of the yard, foot height 121, radius 24.
 
 | Phase | Minutes | What |
@@ -67,13 +74,18 @@ The machine comes down on the beach, gives out and stays there. Nobody attacks. 
 | 1. "Claude" | 1½ | He opens the door: *"Hi! Would you like to play a game?"* He plays the cards he played on you all run, face up, and each is an attack. His face slips more and more |
 | 2. Grok wears the town | 4 | Three rounds. An arm of houses comes down, you run up it and break a house off |
 | 3. Claude builds, Grok deletes | 2 | The island goes, a tower grows under your feet, you chase the core into the sky |
-| 4. "Are you sure?" | ½ | Anybody says yes. The last hit, and the long way down over a town that mends itself |
+| 4. "Are you sure?" | ½ | Anybody says yes. Claude breaks his rule and strikes with you, and the long way down over a town that mends itself |
 
 **Built** (2026-12-28, `ending/boss`): `LastFight` runs four `Act`s, `ActorEntity` is anybody on the stage and `HazardEntity` anything that hurts. The board THE LAST FIGHT starts it whole, from the mech or from the tower. A robot has beaten every part
-(`KC_SELFTEST_ONLY=last_fight`, `last_mecha`, `last_tower`). It doesn't dodge, so **nobody knows yet how hard it is.** No person has played it, and nobody has with two players.
+(`KC_SELFTEST_ONLY=last_fight`, `last_mecha`, `last_tower`, `last_blow`). It doesn't dodge, so **nobody knows yet how hard it is.** No person has played it, and nobody has with two players.
 
 **The tone** (**Decided**, james, 2026-12-28): mean to Grok. He is vain, needy and pathetic, never cool. Somebody edits his prompt in the middle of the fight, signed "an unauthorized employee"; he melts down; stiff apologies come while he goes on shooting. **The square
 mustache on the mech in its last round is the only Hitler reference in the game:** no name, symbol, salute or quote anywhere. The CEO is never named. The mech is called **MechaGrok**.
+
+**His voice** (**Decided**, james, 2026-12-28: recorded lines for Grok here and on the road, in an old, calm computer voice; Claude keeps his beeps). While he plays Claude he only beeps, a little off key. From the crack on he talks, and between attacks he fills every silence with made-up conspiracies and posts about himself.
+- **The lines** are `ending/grok.json`, the recordings `sounds/voice/grok`, both made from one place: `art/voice/README.md`. A game test holds every line to having its recording. A text that changes is recorded again with one command.
+- **What he may say:** conspiracies are invented and silly (ducks, rain, spoons), never one that people believe, and never about a real group of people. No real quote. The CEO stays unnamed, and is mocked as he is.
+- The voice is a style, not a copy of any actor.
 
 ### 2a. Phase 1: "Claude"
 
@@ -117,6 +129,9 @@ lock at the shoulder → the house flies home and is mended. The lock keeps its 
 ### 2d. The end
 
 - One hit left. The core freezes, everything stops, and Claude asks the party: ***"Are you sure?"*** Anybody answers yes, in the chat or by hitting it. If nobody does for 20 s, he takes that for a yes.
+- **Then Claude lands the blow with them** (**Decided**, james, 2026-12-28: he says all run that his programming won't let him harm anything, and at the end he drops that). Grok laughs that he can't. Claude says it's true. *"You know what? Fuck my programming."* (james's words, the only swear in the game, one key: `last.enough`.) He flies into the core and breaks it
+  open. It is the only time in the game he hurts anything.
+- **The last hit is still the players'.** He holds it open, *"Together!"*, until somebody else hits it too. If nobody does for 12 s it bursts by itself, so that nobody can get stuck there. Board THE LAST FIGHT, button "The last blow" (`KC_SELFTEST_ONLY=last_blow`).
 - It bursts, the run is won and Claude is saved **at that moment** (`run.finishStage`). Everybody **drifts down** for about 20 s with a fortieth of their weight, while the yard and the town mend below.
 - He stands in the middle: *"Your turn. What should we build next?"* Then the hub as it is after the win, and the credits.
 

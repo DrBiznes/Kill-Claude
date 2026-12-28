@@ -4,7 +4,8 @@ Claude, called through an API while you play, runs the show. This page says what
 How it is built and tested, and the jobs: [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md).
 
 **Decided** (james, 2026-12-27): he is the most important feature, and the game is designed so that he "actually does some cool stuff".
-**Decided** as well: he directs with cards he plays face up (james, 2026-12-27, "Build it" on that proposal). The cards, numbers and models below are Claude's call. §2 is partly built. No model call exists yet.
+**Decided** as well: he directs with cards he plays face up (james, 2026-12-27, "Build it" on that proposal). The cards, numbers and models below are Claude's call. §2 is partly built.
+**Decided** (james, 2026-12-28, for 0.1.0): "More usage and instances of him but also optimization and trying to keep token usage down. More chatting through haiku", so that he feels "like you're actually watching and in the world". That is §5.
 
 ## 1. The idea
 
@@ -101,7 +102,7 @@ At the start of a layer code deals him **four** from those that work in this lay
 **Built: all but the note on a chest and the twist.** Those two are not dealt yet. The first bets: win the next fight unhurt (20 Tokens), within 45 seconds (10), or with wands alone (30, only for
 someone who carries a wand and another weapon). A bet waits up to five minutes for a fight, skips bosses, and is called off without a loser if the fight is. No trade for a Cursed item yet.
 
-**What everybody has to say yes to** is one note for the whole party, offered only when they stand together. It counts the answers, and floats for 45 seconds. If one doesn't use it, nothing happens. Once agreed it waits for the next ordinary fight, up to five
+**What everybody has to say yes to** is one note for the whole party, offered only when they stand together. It counts the answers. If one doesn't use it, nothing happens. Once agreed it waits for the next ordinary fight, up to five
 minutes, and never touches a boss or the finale, except for the last bet. First numbers, to be tuned from playtests:
 
 | | What happens | What it pays |
@@ -121,7 +122,8 @@ Later worlds add one card of their own each.
 - **What is risky pays.** No card is only bad for you.
 - **One at a time,** at least 2.5 minutes apart. Never in the middle of a jump, a puzzle or a boss round.
 - **The hand is mixed:** at least one kind card and one risky one in every four.
-- **Yes and no** are given in the world: use the floating note, or walk away. It goes after 30 seconds, and for the first 8 of them nobody has walked away yet. No screen, no key.
+- **A dare needs no yes:** it costs nothing to lose, so it is simply on, and he tells you.
+- **Yes and no** to the rest are given in the world: use the floating note, walk away, or say yes or no in chat. It stays for 40 seconds, 60 if everybody is asked, and nobody has walked away in the first 25. No screen, no key.
 - **Whatever a card changes is put back** when it ends, and on every way out of the run.
 
 ### The shopkeeper
@@ -140,19 +142,37 @@ while you play. The details below are Claude's call.
 
 ## 5. When he speaks
 
-| Kind | Where it comes from | How fast |
-|---|---|---|
-| **To what happens** | Lines he wrote ahead, for this party and this build, each tied to an event | At once |
-| **To what you say** | A quick call, when you say his name, answer his question, or stand at his stage | 1 to 2 seconds expected, to be measured. Meanwhile his face thinks |
-| **With a card** | Written with the plan, shown only if the card really happens | At once |
+**He watches, and says a word about it.** Until 2026-12-27 his lines were written ahead with each plan, and most were never heard: 21 lines in 62 minutes, five of them about something that had just happened. Now there are three kinds of asks:
 
-- At most one line of his own accord every 45 seconds, and none during a boss's telegraph. If you talk to him, he answers.
-- Up to 140 characters. **One Claude on screen:** the face at the top right that shows the difficulty (HUD_AND_UI) also speaks. Its box grows, the face changes (smile, delighted, worried, smug, sad), and it shrinks back. A
-  small star opens and closes while he thinks. Chat keeps the line.
-- A card in play is a small box under the boss bar, with its timer or count. The backs of his remaining cards sit under the face if there is room.
+| Kind | When | Who thinks | What comes back |
+|---|---|---|---|
+| **Remark** | Something worth a word just happened (`Moments`) | Haiku | One line, a face, maybe a gesture |
+| **Talk** | You say something to him | Haiku | The same, and maybe a card |
+| **Plan** | On arrival, after a wool, at the bell, and again after 6 minutes if his cards are used up. Five a layer at most | Sonnet | Up to two cards with their lines, and a note to himself |
+
+- **What is worth a word** is code: a fight without a scratch, five kills in a row, a rare item, a friend helped up, a bow (crouch at nobody), three minutes stuck in a branch, a long silence. Heavy moments come first, the same kind twice in 90 seconds counts less, and
+  a word that comes more than 6 seconds late isn't said.
+- **How often:** 28 seconds after his last word for an ordinary moment, 13 for a good one, 3 for the big ones. In a boss fight only good ones, 24 seconds apart. After 95 quiet seconds he says something about the world. At most 70 a layer.
+- **When you mean him:** his name, or you are alone, or he asked you something. Then he answers, whatever he said a moment ago. *"Yes"* and *"no"* in chat also answer the note that floats before you.
+- **Help:** ask him what to do and he knows the goal, the branch you are in and the boss's tip. Ask what an item does and he has read its card.
+- Up to 140 characters. **One Claude on screen:** the box under the difficulty's face (HUD_AND_UI §2e). Chat keeps the line.
+- **Gestures:** a cheer (fireworks), a cookie at your feet, a trail to the nearest chest you can pay, a knock. Code does them, each with a rest. None changes a fight.
 - **He never promises what he can't do.** A line that offers something is only shown together with the card.
-- **Tower, signs, chat.** Every world gives him a stage. On layer 1 it is the Host Tower, whose face already follows you.
-- Puzzles: only when asked, or when code says someone is stuck, he gives the next hint the builder wrote. Never the solution.
+- He doesn't talk over a scripted line, and the ending belongs to the story: from the moment he runs through the portal home until he is freed there is no word, no gift and no face from him (`Run.claudeGone`).
+
+### In the hub
+Type something within 8 blocks of him and he answers over his head (`HubChat`). With the real one on, that is Haiku with one short page: what he is doing, whether the worlds are safe, and the last few things said. No plan, no cards. Without it, or in the playground until the button is pressed, he has written answers.
+- If other people stand near him too, his name has to be in it.
+- The first time, a player reads that their words are sent, and that first one isn't.
+- 3 seconds between two answers for a player, 200 real answers for each start of the game, and all of it counts toward the host's caps.
+- What he says by himself there is written ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7), so a quiet evening in the hub costs nothing.
+
+### Scripted lines
+Everything Claude writes in chat that isn't live: a boss's entrance, rounds and tips, the Greenhouse's lessons, the smiles. Same box, same voice, with or without a key.
+- **Short:** a tip has at most 100 characters (a game test checks that). One thought, from somebody who made this place and is fond of it. He is worried about the Keepers, and never explains who did it.
+- **Tips come twice.** First a nudge (`hint1`), and if that didn't help the plain answer (`hint1.plain`), then less and less often. Gold edge on the box.
+- **The Tutorial's tips stay as they are** (**Decided**, james, 2026-12-28: "those are funny and good").
+- On layer 3 the copy sometimes adds a word behind one of them.
 
 ## 6. In the story
 
@@ -243,21 +263,20 @@ After a run the host reads what it cost, and how many answers the stand-in had t
 | What | What players notice |
 |---|---|
 | No key, or switched off | The stand-in. A line in the menu says how to wake Claude up |
-| Slow | Nothing waits for him. Plans are asked for early. A reply that takes more than 8 seconds is dropped and he shrugs |
+| Slow | Nothing waits for him. A reply that takes more than 7.5 seconds is dropped and the stand-in answers. A remark that takes more than 4.5 is not said |
 | Fails, is overloaded, declines, or answers nonsense | That moment goes to the stand-in. After three failures in a row he rests for five minutes |
 | Money for this run is used up | The stand-in, and one line from him about being tired |
 
 ### Money
 Prices of 2026-12-27, per million tokens in and out: Haiku 5.5 $0.10 and $0.50, Sonnet 5.6 $2 and $10, Opus 5.6 $4 and $20 ([source](https://platform.claude.com/docs/en/about-claude/pricing)).
 
-| | Plans | Talking | One layer, estimated | Five layers, estimated |
-|---|---|---|---|---|
-| Everything on Haiku | Haiku | Haiku | $0.02 | $0.11 |
-| **Default** | **Sonnet** | **Haiku** | **$0.21** | **$0.96** |
-| Better plans | Opus | Haiku | $0.41 | $1.86 |
-| Better talk | Sonnet | Sonnet | $0.58 | $2.79 |
+| For about an hour of play | Lines he said | Tokens | Cost |
+|---|---|---|---|
+| **Before**, measured in six of james's runs on 2026-12-27 (62 minutes) | 21 | about 79,000 | $0.17 |
+| **Now**, estimated | about 90 | about 80,000 | about $0.07 |
 
-Eight plans and sixty replies a layer, with sizes we guessed (harness §4). **Not measured.** The party's size hardly matters. Default cap: **$1 a run**, set by the host.
+The estimate takes a remark (about 700 tokens, $0.0001) and a plan (about 1,200 read) as counted by our pretend server at four letters a token, and as much written for a plan as the real Claude wrote before. **Not measured with the real one yet.**
+Almost all of the money is plans, almost all of the words are Haiku's. So more talk is nearly free, and more plans are not. The party's size hardly matters. Default cap: **$1 a run**, set by the host.
 The game counts from the usage each answer reports, and stops asking before the cap.
 **A model without a known price** is counted at $10 and $50 until the host types in its price, so the cap still holds and errs on the safe side. A model on the host's own machine is free.
 
@@ -283,4 +302,4 @@ At most one such room in a run, always beside the way and never on it.
 | Hidden knobs on the Pacer | Cards, face up | A knob nobody can see isn't cool, and it feels unfair when noticed |
 | Favour points and seven tools | A hand of cards | One thing to learn, build, test and limit. Every run gets a different hand |
 | Ten messages of everyone's chat | Only what is said to him | Privacy, and fewer ways to trick him |
-| $0.50 cap, $0.15 target | $1 cap, about $0.21 a layer estimated | Today's prices and richer plans |
+| $0.50 cap, $0.15 target | $1 cap, about $0.07 an hour estimated | Short pages, and Haiku does the talking |

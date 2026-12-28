@@ -19,6 +19,7 @@ import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.run.save.RunSave;
 import com.killclaude.run.save.SaveFile;
+import com.killclaude.watch.Watchers;
 import com.killclaude.world.Home;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -70,6 +71,8 @@ public final class RunManager {
     private static String session = "";
     /** Levels checked against their code since the server started, by id: a branch made from a set changes under the same one. */
     private static final Map<String, Site> STANDING = new HashMap<>();
+    /** Meant to be in the run that is on, but out of reach when it began. They are let in when they are back. */
+    private static final java.util.Set<UUID> EXPECTED = new java.util.HashSet<>();
     private static @Nullable String lastMap;
     private static @Nullable List<String> lastRoute;
     private static @Nullable String lastBoss;
@@ -112,11 +115,12 @@ public final class RunManager {
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         // Every level is authored to the last block. Left to itself, covered grass turns to dirt, and crops grow, in the middle of a run.
         bus.addListener((ServerStartedEvent event) -> event.getServer().getGameRules().getRule(GameRules.RULE_RANDOMTICKING).set(0, event.getServer()));
-        bus.addListener((ServerStoppingEvent event) -> stop());
+        bus.addListener((ServerStoppingEvent event) -> stop(event.getServer()));
         bus.addListener((ServerStoppedEvent event) -> {
             current = null;
             preparing = null;
             STANDING.clear();
+            EXPECTED.clear();
             if (file != null) file.close();
             file = null;
         });
@@ -161,6 +165,11 @@ public final class RunManager {
         return current;
     }
 
+    /** Whether this player's place in the run is kept from before it began. */
+    public static boolean expects(UUID id) {
+        return EXPECTED.contains(id);
+    }
+
     public static boolean busy() {
         return current != null || preparing != null;
     }
@@ -192,8 +201,9 @@ public final class RunManager {
     }
 
     /** Goes on with the run that was left. @return a problem to show, or null if it is on its way */
-    public static @Nullable Component resume(MinecraftServer server, Collection<ServerPlayer> players) {
+    public static @Nullable Component resume(MinecraftServer server, Collection<ServerPlayer> all) {
         if (busy()) return Component.translatable("killclaude.run.error.busy");
+        List<ServerPlayer> players = Watchers.playing(all);
         if (server.getLevel(KcIds.RUN) == null) return Component.translatable("killclaude.arena.error.no_dimension");
         if (players.isEmpty()) return Component.translatable("killclaude.arena.error.empty");
         RunSave save = file(server).read();
@@ -261,8 +271,9 @@ public final class RunManager {
         return start(server, players, map, seed, set, boss, Run.Trial.NONE);
     }
 
-    private static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, @Nullable String map, @Nullable Long seed, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {
+    private static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> all, @Nullable String map, @Nullable Long seed, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {
         if (busy()) return Component.translatable("killclaude.run.error.busy");
+        List<ServerPlayer> players = Watchers.playing(all);
         ServerLevel level = server.getLevel(KcIds.RUN);
         if (level == null) return Component.translatable("killclaude.arena.error.no_dimension");
         if (players.isEmpty()) return Component.translatable("killclaude.arena.error.empty");
@@ -277,12 +288,22 @@ public final class RunManager {
     }
 
     /** A run through these layers, for trying out how they follow each other. One that starts in the ending is practice. */
-    public static @Nullable Component startRoute(MinecraftServer server, Collection<ServerPlayer> players, List<String> route, long seed, @Nullable StartingSet set) {
+    public static @Nullable Component startRoute(MinecraftServer server, Collection<ServerPlayer> all, List<String> route, long seed, @Nullable StartingSet set) {
         if (busy()) return Component.translatable("killclaude.run.error.busy");
+        List<ServerPlayer> players = Watchers.playing(all);
         if (players.isEmpty()) return Component.translatable("killclaude.arena.error.empty");
         lastMap = null;
         lastRoute = List.copyOf(route);
         return start(server, players, RunChoices.start(route, seed), set, null, Run.Trial.NONE);
+    }
+
+    /** Through these layers, with the last fight of the first one as already won, for practice. */
+    public static @Nullable Component startWon(MinecraftServer server, Collection<ServerPlayer> players, List<String> route, long seed) {
+        if (busy()) return Component.translatable("killclaude.run.error.busy");
+        if (players.isEmpty()) return Component.translatable("killclaude.arena.error.empty");
+        lastMap = null;
+        lastRoute = List.copyOf(route);
+        return start(server, players, RunChoices.start(route, seed), null, Run.WON, Run.Trial.NONE);
     }
 
     private static @Nullable Component start(MinecraftServer server, Collection<ServerPlayer> players, RunChoices choices, @Nullable StartingSet set, @Nullable String boss, Run.Trial trial) {
@@ -335,8 +356,9 @@ public final class RunManager {
 
     private static void tick(MinecraftServer server) {
         if (preparing != null) prepare(server, preparing);
-        if (current != null) current.comeBack();
         if (current == null) return;
+        current.comeBack();
+        letIn(server);
         boolean over = current.tick();
         // A stage has no last fight to look on from while the next one is built, so that starts as soon as they are in it.
         boolean ahead = current.outcome() == null && current.stage() && !current.choices().last();
@@ -442,16 +464,31 @@ public final class RunManager {
         Run run = new Run(level, p.choices, hub, sites, keeps(p) ? file(server) : null, p.from);
         current = run;
         run.tell(new RunEvent.Began(p.from != null && !p.crossing));
-        List<ServerPlayer> players = p.players.stream().map(id -> server.getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).toList();
+        List<ServerPlayer> players = p.players.stream().map(id -> server.getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).filter(player -> !Watchers.chose(player.getUUID())).toList();
         java.util.function.Function<ServerPlayer, List<ItemStack>> kit = player -> (p.set != null ? p.set : Loadouts.get(player)).startingItems();
         int joined = 0;
         if (p.from != null) joined = run.reopen(p.from, p.crossing, players, kit);
         else for (ServerPlayer player : players) if (run.join(player, kit.apply(player))) joined++;
         KillClaude.LOGGER.info("[run] {} on {} seed {} with {} players; {}", p.crossing ? "crossed" : p.from != null ? "goes on" : "started", p.choices.map(), p.choices.runSeed(), joined, p.choices);
         if (!p.crossing) run.party().forEach(player -> player.sendSystemMessage(run.temperature().line()));
+        // Those who had something in the run already are in Run.away.
+        if (!p.crossing) EXPECTED.clear();
+        for (UUID id : p.players) if (server.getPlayerList().getPlayer(id) == null && !run.away().contains(id)) EXPECTED.add(id);
+        if (joined > 0) Watchers.began(server, run, p.crossing);
         if (joined == 0) close(server);
         else if (p.boss != null) run.practise(p.boss);
         else run.trial(p.trial);
+    }
+
+    /** Whoever lost the connection while the levels were being built. */
+    private static void letIn(MinecraftServer server) {
+        if (EXPECTED.isEmpty() || current.outcome() != null) return;
+        for (UUID id : List.copyOf(EXPECTED)) {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            // As long as for those who come back.
+            if (player == null || player.tickCount < 20 || Watchers.chose(id)) continue;
+            if (current.has(player) || current.joinLate(player, Loadouts.get(player).startingItems())) EXPECTED.remove(id);
+        }
     }
 
     private static void fail(MinecraftServer server, Preparing p) {
@@ -474,6 +511,8 @@ public final class RunManager {
         List<ServerPlayer> party = run.party();
         run.end();
         current = null;
+        EXPECTED.clear();
+        Watchers.over(server, run.goingBack());
         // Everybody left while the next layer was on its way.
         if (preparing != null && preparing.crossing) stopPreparing();
         ServerLevel level = server.getLevel(KcIds.RUN);
@@ -486,11 +525,12 @@ public final class RunManager {
     }
 
     /** Clean shutdown in the middle of a run: the levels are put back before they are saved. */
-    private static void stop() {
+    private static void stop(MinecraftServer server) {
         if (current != null) {
             current.saveNow();
             current.end();
             current = null;
+            Watchers.over(server, false);
         }
     }
 

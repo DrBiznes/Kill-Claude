@@ -30,6 +30,7 @@ public final class RoadStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
+                StationButton.action("portal", "Portal home", "Claude goes in", RoadStation::portal),
                 StationButton.action("all", "Play it", "from the start", player -> play(player, null)),
                 StationButton.action("crash", "Everything", "at once", player -> play(player, CRASH)),
                 StationButton.action("boss", "You become", "the boss", player -> play(player, BOSS)),
@@ -44,6 +45,12 @@ public final class RoadStation extends BasicStation {
         if (problem == null) return;
         RoadShow.startAt(null);
         player.displayClientMessage(problem, true);
+    }
+
+    /** The end of the last layer, on the Sandbox's floor, and then the road. */
+    public static void portal(ServerPlayer player) {
+        Component problem = RunManager.startWon(player.server, player.server.getPlayerList().getPlayers(), List.of("sandbox", LongWay.ID), new Random().nextInt(1_000_000));
+        if (problem != null) player.displayClientMessage(problem, true);
     }
 
     /** Where the road goes on from this z, for the robot that walks it. */
