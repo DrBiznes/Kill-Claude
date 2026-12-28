@@ -39,7 +39,7 @@ They are turned away before they reach the hub, with a screen that says what to 
 - **Without the mod:** that this is a Kill Claude game, and to ask the host for their pack, with its version.
 - **With another build:** both versions, theirs and the host's.
 
-The version is the one in `Build.NAME`, such as `0.0.1-39f3f902`: number and commit, with `-edited` if it was built from changed files. **So the host has to play from the same build as the pack they sent.**
+The version is the one in `Build.NAME`, such as `0.1.0-39f3f902`: number and commit, with `-edited` if it was built from changed files. **So the host has to play from the same build as the pack they sent.**
 In code: `join/SameBuild`, and `SameBuildMixin` for players without NeoForge, whom it would otherwise turn away with its own text.
 
 ### 1b. The playground

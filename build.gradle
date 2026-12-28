@@ -318,6 +318,8 @@ dependencies {
     implementation "maven.modrinth:perspective-api:${perspective_api_version}"
     // Player Animation Library: the player's body plays our animation files (docs/MOTION.md). Client only.
     implementation "maven.modrinth:player-animation-library:${player_animation_file}"
+    // Minecraft Cursor: shows our mouse cursors (docs/HUD_AND_UI.md §6b). Client only, and no code of ours calls it.
+    runtimeOnly "maven.modrinth:minecraft-cursor:${minecraft_cursor_file}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
     compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
@@ -340,6 +342,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             diorama_version_range  : diorama_version_range,
             perspective_api_version_range : perspective_api_version_range,
             player_animation_version_range: player_animation_version_range,
+            minecraft_cursor_version_range: minecraft_cursor_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,

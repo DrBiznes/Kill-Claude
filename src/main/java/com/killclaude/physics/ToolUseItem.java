@@ -51,8 +51,13 @@ public final class ToolUseItem extends ActionItem {
     }
 
     @Override
+    public void heldTick(ServerPlayer player, ItemStack stack, int primaryTicks, int secondaryTicks) {
+        GrabController.tell(player);
+    }
+
+    @Override
     public void deselected(ServerPlayer player) {
-        GrabController.release(player);
+        GrabController.putAway(player);
     }
 
     private static void sound(ServerPlayer player, net.minecraft.sounds.SoundEvent event, float volume, float pitch) {

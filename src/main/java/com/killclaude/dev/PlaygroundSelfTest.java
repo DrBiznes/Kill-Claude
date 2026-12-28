@@ -157,6 +157,8 @@ public final class PlaygroundSelfTest {
             Map.entry("camera_use", CameraScript::use),
             // The hub's workbench: every dial a step and back, by hand.
             Map.entry("bench", BenchScript::bench),
+            // The crosshair with each kind of thing in hand: shooting, reloading, hits, a crate for Tool Use, the Hookshot's marks, the view over the shoulder.
+            Map.entry("crosshair", CrosshairScript::crosshair),
             // The Hookshot range, with the marks, the model and a full crossing.
             Map.entry("hookshot", HookshotScript::hookshot),
             // The small enemies posed side by side, then each one attacking and dying, close-up shots.
