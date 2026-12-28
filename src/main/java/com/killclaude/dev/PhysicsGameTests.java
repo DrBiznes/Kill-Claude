@@ -18,9 +18,13 @@ import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.PhysicsTuning;
 import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.Site;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,6 +40,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -87,6 +93,108 @@ public final class PhysicsGameTests {
             check(helper, SableBridge.position(level, body) == null, "the body is still there after removal");
             helper.succeed();
         });
+    }
+
+    private static final BlockPos SABLE_SEAT = new BlockPos(72, 100, 72);
+
+    /**
+     * Six decks resting flush in their holes, as every lift does, must not cost Sable a contact for every pair of blocks.
+     * Against the same six hanging free they took 80 times as long before {@link SableBridge#slim}, and take 15 times as long with it.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "sable_seat", timeoutTicks = 600)
+    public static void sableSeatedPlatformsAreCheap(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        String owner = "test/seat";
+        SableBridge.removeAll(level);
+        keepLoaded(level, SABLE_SEAT, true);
+        long[] from = {0};
+        // The quickest substep: whatever else the machine is doing only ever adds to it.
+        long[] best = {0};
+        SableBridge.PhysicsTick before = (at, seconds) -> { if (at == level) from[0] = System.nanoTime(); };
+        SableBridge.PhysicsTick after = (at, seconds) -> { if (at == level) best[0] = Math.min(best[0], System.nanoTime() - from[0]); };
+        SableBridge.onPrePhysicsTick(before);
+        SableBridge.onPostPhysicsTick(after);
+        // The first round only warms the code up.
+        boolean[] seated = {true, false, true};
+        double[] cost = new double[3];
+        for (int i = 0; i < 3; i++) {
+            int round = i;
+            helper.runAtTickTime(2 + round * 150, () -> {
+                // All of them: an earlier run that was cut short leaves its own, and they come back with their chunks.
+                SableBridge.removeAll(level);
+                decks(level, owner, seated[round]);
+            });
+            helper.runAtTickTime(42 + round * 150, () -> best[0] = Long.MAX_VALUE - round);
+            helper.runAtTickTime(142 + round * 150, () -> cost[round] = best[0] / 1.0e3);
+        }
+        helper.runAtTickTime(460, () -> {
+            KillClaude.LOGGER.info("[smoke] six decks, microseconds of physics per substep: hanging free {}, seated {}", cost[1], cost[2]);
+            check(helper, cost[2] < cost[1] * 35, "decks in their holes cost " + cost[2] + " microseconds a substep, and " + cost[1] + " hanging free");
+            PhysicsRegistry.remove(level, owner);
+            keepLoaded(level, SABLE_SEAT, false);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * The three lifts of Moving Parts, built in a place that others have just left, as they are when a level wakes again.
+     * What was left of the old ones stuck to them as invisible walls, and each time a lift came down it slammed into its
+     * hole: 1500 sounds in this time, and up to 487 in one go in james's game, with dust for each.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "sable_lifts", timeoutTicks = 1000)
+    public static void sableLiftsComeDownQuietly(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        String owner = "test/lifts";
+        // The hall from z 128 on, at x 0 and z 0 of the test world.
+        BlockPos hall = new BlockPos(0, 90, -128);
+        keepLoaded(level, SABLE_MASS, true);
+        SableBridge.removeAll(level);
+        Site site = Levels.get("moving_parts").join();
+        for (BlockPos p : BlockPos.betweenClosed(-16, -3, 128, 16, 30, 160)) level.setBlock(hall.offset(p), site.volume.at(p.getX(), p.getY(), p.getZ()), 2);
+        int[] sounds = {0};
+        AABB around = new AABB(-20, 80, -4, 20, 125, 36);
+        Consumer<PlayLevelSoundEvent.AtPosition> count = event -> {
+            // In the hall only: other tests run in this world at the same time.
+            if (event.getLevel() == level && around.contains(event.getPosition())) sounds[0]++;
+        };
+        helper.runAtTickTime(5, () -> {
+            for (int i = 0; i < 3; i++) {
+                BlockPos from = SABLE_MASS.offset(i * 10, 40, 0), to = from.offset(6, 1, 6);
+                for (BlockPos p : BlockPos.betweenClosed(from, to)) level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+                PhysicsRegistry.track(level, owner, SableBridge.assemble(level, from, to, from, null));
+            }
+            PhysicsRegistry.remove(level, owner);
+            NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, count);
+            for (String id : List.of("lift_a", "lift_b", "lift_c")) {
+                Site.Body body = site.bodies.get(id);
+                BlockPos from = hall.offset(body.from()), to = hall.offset(body.to());
+                UUID lift = PhysicsRegistry.track(level, owner, SableBridge.assemble(level, from, to, from, null));
+                SableBridge.setMass(level, lift, body.mass());
+                KinematicMover.start(level, lift, body.path());
+            }
+        });
+        // Four times up and down.
+        helper.runAtTickTime(850, () -> {
+            NeoForge.EVENT_BUS.unregister(count);
+            KillClaude.LOGGER.info("[smoke] three lifts in their holes: {} sounds", sounds[0]);
+            PhysicsRegistry.remove(level, owner);
+            keepLoaded(level, SABLE_MASS, false);
+            check(helper, sounds[0] < 60, "the lifts of Moving Parts knock against the level: " + sounds[0] + " sounds");
+            helper.succeed();
+        });
+    }
+
+    private static void decks(ServerLevel level, String owner, boolean seated) {
+        for (BlockPos p : BlockPos.betweenClosed(SABLE_SEAT.offset(-1, -1, -1), SABLE_SEAT.offset(19, 0, 12))) level.setBlock(p, (seated ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 2);
+        for (int i = 0; i < 6; i++) {
+            BlockPos a = SABLE_SEAT.offset(i % 3 * 7, 0, i / 3 * 7), b = a.offset(4, 0, 4);
+            for (BlockPos p : BlockPos.betweenClosed(a, b)) level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+            UUID deck = PhysicsRegistry.track(level, owner, SableBridge.assemble(level, a, b, a, null));
+            SableBridge.setMass(level, deck, 100);
+            KinematicMover.start(level, deck, KinematicMover.turntable(new Vec3(0, 0.05, 0), 0));
+        }
     }
 
     /** Bodies saved by an earlier, failed run would collide with this one's. */
