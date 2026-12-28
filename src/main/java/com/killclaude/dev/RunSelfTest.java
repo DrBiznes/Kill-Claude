@@ -1143,7 +1143,8 @@ public final class RunSelfTest {
                 // With a full pack it lies at their feet. A second client on the same machine can be slow to come and get it.
                 BooleanSupplier got = () -> patch ? com.killclaude.items.Hotfix.charges(p) == 1 : noRoom(p, List.of(offer.stack())) || p.getInventory().contains(i -> i.is(offer.stack().getItem()));
                 for (int i = 0; i < 20 && !on(got::getAsBoolean); i++) waitTicks(20);
-                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName());
+                check(on(got::getAsBoolean), offer.stack() + " did not reach " + p.getGameProfile().getName() + " at " + on(() -> p.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))) + " from it, and lies at "
+                        + on(() -> run.hub().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(12)).stream().map(i -> i.getItem() + " " + i.position().subtract(Vec3.atLowerCornerOf(run.hub().site.world(pos)))).toList()));
             }
             if (offer.goods().meal() != null) {
                 act(() -> {
