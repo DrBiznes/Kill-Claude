@@ -1098,13 +1098,18 @@ public final class RunSelfTest {
         return things.stream().noneMatch(stack -> PackRules.hasRoom(who.getInventory(), stack));
     }
 
-    /** Two blocks from something for sale, on a side with room to stand: a counter has a wall behind it. */
+    /** Two blocks from something for sale, on a side with nothing in between: a counter has a wall behind it and a post at its end. */
     private static BlockPos inFront(LiveSite hub, BlockPos goods) {
         for (net.minecraft.core.Direction side : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.SOUTH)) {
-            BlockPos feet = goods.below().relative(side, 2), at = hub.site.world(feet);
-            if (hub.level.getBlockState(at).getCollisionShape(hub.level, at).isEmpty() && hub.level.getBlockState(at.above()).getCollisionShape(hub.level, at.above()).isEmpty()) return feet;
+            BlockPos next = goods.below().relative(side);
+            if (roomFor(hub, next) && roomFor(hub, next.relative(side))) return next.relative(side);
         }
         throw new Failed("no room to stand in front of what is for sale at " + goods);
+    }
+
+    private static boolean roomFor(LiveSite hub, BlockPos feet) {
+        BlockPos at = hub.site.world(feet);
+        return hub.level.getBlockState(at).getCollisionShape(hub.level, at).isEmpty() && hub.level.getBlockState(at.above()).getCollisionShape(hub.level, at.above()).isEmpty();
     }
 
     /** Buys one of each, and tries to buy it again. */
