@@ -82,7 +82,7 @@ public final class ColdStorage {
         else {
             ColdMassing.build(s, land);
             ColdPlaces.build(site, s);
-            ColdDoors.build(site, s, List.of());
+            ColdDoors.build(site, s, List.of("door_west"));
             ColdArena.build(site, s);
             ColdFinds.build(site, land);
         }

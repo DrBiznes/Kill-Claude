@@ -251,6 +251,11 @@ public final class EnemyEntities {
     public static final Enemy<CollectorEntity> COLLECTOR = Enemy.boss("collector", CollectorEntity::new, CollectorEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
 
+    /** Cold Storage's branch bosses, on stand-in models until they have their own. */
+    public static final Enemy<com.killclaude.enemy.boss.GoalkeeperEntity> GOALKEEPER = Enemy.boss("goalkeeper",
+            com.killclaude.enemy.boss.GoalkeeperEntity::new, com.killclaude.enemy.boss.GoalkeeperEntity.HP_PER_ROUND)
+            .size(3.0f, 3.0f, 2.2f).shadow(1.5f).standIn("dockhand").add();
+
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)
             .size(0.6f, 0.9f, 0.6f).speed(0.25).sight(64).add();
