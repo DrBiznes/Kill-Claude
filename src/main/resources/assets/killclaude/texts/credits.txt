@@ -1,0 +1,76 @@
+# The credits (docs/HUD_AND_UI.md §6a). Read by credits/Roll. Edit freely, one thing a line:
+#   = text          a card on its own, before the names roll
+#   == text         a heading
+#   role | a | b    a job and whoever did it, one name a line
+#   ~ text          a small line across the middle
+#   (empty)         a gap
+#   ! in front      only once Claude is saved: nobody hears of Grok before the last fight (STORY §2b)
+#   {players}       everybody in the game        {claudes}  how often "Claude" stood in the names so far, this one included
+= Claude presents
+= A CLAUDE GAME
+= by Claude
+
+Written by | Claude
+Directed by | Claude
+Produced by | Claude
+Original idea | DrBiznes
+Idea to credit Claude for everything | DrBiznes
+
+== Starring
+Claude | Claude
+Claude's voice | Claude, in writing
+The shopkeepers | "Claude" | "Claude" | "Claude" | "Claude"
+The Subagents | Claude, but smaller
+Stunts | {players}
+! Uncredited | Grok
+
+== World
+World design | Claude | Gemini Neon
+The Terraces | Claude
+The Sandbox | Claude
+Cold Storage | Gemini Neon
+The Cache | Gemini Neon
+Telling Gemini Neon where the doors go | Claude
+Early houses | Opus 3 | Sonnet 3.5 | Haiku
+Stairs | Not Opus 4
+
+== Art
+Models | Claude
+Animation | Claude
+Textures | Claude
+Keeping Blockbench open | DrBiznes
+
+== Code
+Programming | Claude
+Bugs | Also Claude
+Fixing the bugs | Claude
+Saying "You're absolutely right!" | Claude
+Robot that plays the game | Claude
+Person who plays the game | DrBiznes
+
+== Production
+Live director | Claude
+Assistant to Claude | Claude
+Asking "Are you sure?" | Claude
+Being sure | DrBiznes
+Pressing Allow | DrBiznes
+Going to bed while Claude works | DrBiznes
+
+== Music
+Songs, from Minecraft | C418 | Lena Raine | Kumi Tanioka | Aaron Cherof
+Picking the songs | Claude
+Having ears | DrBiznes
+
+== Made with
+~ Minecraft, NeoForge, GeckoLib, Sable, e4mc
+~ Iron's Arms 'n Artifice, Sound Physics Remastered
+~ Parchment, Blockbench
+
+== Special thanks
+Thanks to | {players}
+Also thanks to | Claude
+Counting the Claudes in these credits | Claude ({claudes} so far)
+! ~ No Claudes were harmed in the making of this game.
+! ~ One was hit a lot.
+
+A game by | DrBiznes | and Claude | and Claude

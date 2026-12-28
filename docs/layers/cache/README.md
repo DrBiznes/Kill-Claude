@@ -1,6 +1,6 @@
-# Layer 2: The Cache
+# Layer 3: The Cache
 
-**Build steps 1 and 2 of §12 from it, then stop.** james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. More may come (§13). james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
+**The land and the tide are built. First the fixes in §12a, then go on in the order of §12, without waiting.** What being layer 3 changes: [NEW_WORLD](../NEW_WORLD.md) §0. james's first feedback on The Sandbox is in [NEW_WORLD](../NEW_WORLD.md) §3 and worked in here. james picked the world from a picture and one sentence (**Decided**, 2026-12-27).
 Everything else on this page is **Claude's call**, and james hasn't seen it.
 
 **The request:** *"sunken treasure but i can breathe."* Claude built the bottom of the sea with the treasure on it, and then had to put the sea somewhere. It comes and goes.
@@ -99,8 +99,10 @@ x is east, z is south, the chest is at (0, 0). You arrive in the south and look 
 
 Claude builds this one, model and code. It is here so that the arena fits it and nobody spends its idea.
 
-A huge octopus of copper with a diving helmet for a head. The Keeper looks out of the helmet's window. It has collected the whole room and will not share. **What is only its own: eight arms come up through the treasure, and each holds something it took from the branches,** an anchor, a hose, a bell, a stolen idol, and fights with that.
-Hit an arm until it lets go, and you have one weapon less against you. When all the arms of a round are empty, the head comes down to see what is wrong. Many small things, where The Thermostat is one big one.
+A huge octopus of copper with a diving helmet for a head, sunk in the middle of the floor. The Keeper looks out of the helmet's window. It has collected the whole room and will not share. **What is only its own: its arms come up through the floor, each with something it took,** an anchor, a hose, a bell, a stolen idol, and fights with that.
+Hit an arm until it lets go, and you have one weapon less against you. When every hand is empty, the head heaves itself up to see what is wrong. Many small things, where The Thermostat is one big one. The whole fight: BOSSES §42.
+
+**What it asks of the arena,** besides the promise above: nothing on the planks within 20 of the middle, and 10 clear above. It changes no block.
 
 ## 5. The world's feature: the diving bell
 
@@ -290,12 +292,12 @@ james: few, and shared between layers (ENEMIES). Eight from the list, one of its
 | From the list | Why here |
 |---|---|
 | Token, Pop-up | The two kinds of fodder. The Pop-up drifts like a bubble |
-| Speculator, Spinner | One shoots where you will be, one stands and turns |
+| Speculator | It shoots where you will be |
 | Crawler | It climbs walls, and here are the best ones |
-| Linter | A shield in a narrow hold. Its blue wave is easy to see on sand and planks |
+| Broadcaster, Captcha | **Met here first.** A ring of shots with one gap, and a thing that only opens when its three panels are hit in order: a lock, in a world of chests |
 | Daemon, Legacy | A target to find, and the heavy one |
 
-**Left out:** Ping, Cursor, Uploader, Scraper, Fork. So this world and Cold Storage share only the Token, the Daemon and the Legacy.
+**Left out:** Ping, Cursor, Spinner, Uploader, Scraper, Fork, Linter, Race Condition, Guardrail. So this world and Cold Storage share only the Token, the Daemon and the Legacy.
 
 | Its own (**Proposed**) | Tags | Cost | Health | What it does | Your answer |
 |---|---|---|---|---|---|
@@ -308,7 +310,7 @@ Built (ENEMIES §4 has the exact rules). The cast is `cache` in `Cast.LISTS`. Fo
 | Model | For | Until then |
 |---|---|---|
 | The Figurehead, The Siphon, The Magpie, The Angler | Branch bosses | The boss frame's stand-in |
-| The Collector | Final boss | The Tutorial, borrowed (NEW_WORLD §1) |
+| The Collector | Final boss | The fight is built, `HoardArena.COLLECTOR`, on a borrowed model |
 | The diving bell | §5 | Copper blocks on a lift |
 | The winch | 7a. Shows whether it is ready | A lever on a post |
 | The pump handle | 7b | The same |
@@ -346,15 +348,15 @@ Something else needed? OTHER_AGENTS §4.
 
 How it gets into the game: [NEW_WORLD](../NEW_WORLD.md) §1. One part, one pull request (OTHER_AGENTS §3). Each ends with something to look at.
 
-1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. james tries them while the land is built; nothing after step 2 starts before that.
-2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. **Stop until james has seen it.**
-3. The shaft for the bell, its three stops and the grotto.
-4. The main area: chest, lock, entrances, shop, food, shrines, secrets. Then a robot crosses it with The Tutorial as a borrowed finale.
-5. Finders Keepers, whole. Then the Pump House, Sonar, the Wreck, each with its boss. The Wreck last: it is three rooms for each room.
-6. The chest opens. Claude's Collector moves in.
+1. **The tide** in the playground: a ring of water at full size, up and down, with the server's tick time beside it. **Finders Keepers' first two rooms** with it. *Built, PR 128 and 130.*
+2. **The land:** cavern, ceiling with its hole, mound, lagoon, shelves, and all places of §2 as `Plot`s with stand-ins. Pictures from the entry and from above, and one with the ceiling taken off. *Built, PR 132.* Its fixes: §12a.
+3. **The main area:** chest, lock, entrances, shop, food, shrines, chest spots, and the `Layer` itself. The high and the north door stay shut, the wreck hangs there closed. A robot crosses it, with `HoardArena.COLLECTOR` as its final boss.
+4. **Finders Keepers, whole,** with its boss. Then **the Pump House.** Then **Sonar.** One pull request each.
+5. The chest opens (§4). **Now a run can be won here: that is what version 0.1.0 needs** (NEW_WORLD §0).
+6. The secrets. The bell's shaft, its three stops and the grotto. The Wreck with its boss, last because it is three rooms for each room.
 7. Everything together, the detail pass, and a review by somebody who built none of it.
 
-**What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, The Collector, the bell's code, and the way in from layer 1.
+**What Claude does meanwhile:** the enemy, casts for each world (an enemy only knows its layers so far: `Enemy.layers`, `Cast.draw`), the models, the bell's code, and the way in from The Sandbox.
 
 ### 12a. Steps 1 and 2, looked at (Claude, 2026-12-28, PRs 128, 130 and 132)
 
@@ -374,6 +376,7 @@ All three are in the trunk, together with Cold Storage's fixes. **Start from the
 4. **Both shelves down makes the room safe.** Then no thief ever comes. Pushing one over lifts the other, so you choose which side to watch.
 5. **What a saved thing pays** is a fixed 8. Take it from `Economy.pay`, which knows what money is worth in each layer.
 6. A thing that was lost must still be lost when everybody leaves the room and comes back.
+7. **The Linter is no longer at home here** (§8). The shelves' second wave asks for a `BLOCKER`, which would now be the Legacy, far too heavy for that room. Ask for `Tag.SHIELDED`: that is the Captcha.
 
 **The land:**
 
@@ -382,13 +385,8 @@ All three are in the trunk, together with Cold Storage's fixes. **Start from the
 3. **The pump tower is a plain tube.** Give it what a pump house has: big pipes into the sand, a wheel, a wider foot, a roof.
 4. **The grotto is empty.** Give it one thing to see from its door, and water.
 
-**Then stop** until james has walked the land and played the two rooms. After that, step 3.
+**Then step 3.** Don't wait for james: what they say about the land and the two rooms comes in on the way.
 
-## 13. What has to happen before this is final
+## 13. Not tried by anybody
 
-- [ ] The Sandbox is whole, and james has played it in the big playtest.
-- [ ] That feedback is in NEW_WORLD §3, and this page is changed where it matters.
-- [ ] NEW_WORLD §1 still matches the code.
-- [ ] james has said yes or no to the branches in §7.
-
-**Not tried by anybody:** all of it. The plan was only checked for places that overlap. Open: whether 15,000 blocks of water can move without a stutter, whether swapping a hold under players feels like rolling, and whether a closed cavern this big needs a shorter view distance.
+No person has played any of it. Open: whether 15,000 blocks of water can move without a stutter, whether swapping a hold under players feels like rolling, and whether a closed cavern this big needs a shorter view distance.

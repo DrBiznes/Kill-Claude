@@ -68,7 +68,7 @@ final class LandWalk {
         // After Home, which marks a new save. The world's loading screen is still up here, so that is where the first wait belongs.
         bus.addListener(EventPriority.LOWEST, (ServerStartedEvent event) -> {
             MinecraftServer server = event.getServer();
-            if (HubLayout.GAME != HubLayout.LAND || !Home.isHome(server)) return;
+            if (!Home.isHome(server)) return;
             boolean after = Home.claudeSaved(server);
             finish(server.getLevel(HubLayout.LAND.dimension(after)), after);
             // The first win leads straight to the other one.
@@ -166,7 +166,7 @@ final class LandWalk {
             if (level == null || !plan.isDone()) continue;
             if (!work(level, after, stamper -> stamper.work(SLICE))) continue;
             for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-                if (WAITING.remove(player.getUUID(), after)) Hub.visit(player, HubLayout.LAND, after);
+                if (WAITING.remove(player.getUUID(), after)) Hub.visit(player, after);
             }
             WAITING.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
         }

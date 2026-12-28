@@ -42,6 +42,12 @@ public final class MiniatureGameTests {
         TestKit.check(helper, solid(helper, 1, been), "the next table is there after a visit");
         TestKit.check(helper, !solid(helper, 1, fresh), "somebody bumps into a table they can't see");
         TestKit.check(helper, !MiniWorld.stands(MiniWorld.ALL.size(), mine), "a table without a world");
+        // Layer 3 is one of two worlds: both are there once somebody has been to layer 2.
+        Worlds.visit(been.getUUID(), "sandbox", UUID.randomUUID());
+        Worlds two = Profiles.get(been, Worlds.PART);
+        for (int i = 0; i < MiniWorld.ALL.size(); i++) {
+            TestKit.check(helper, MiniWorld.stands(i, two) && MiniWorld.stands(i, mine) == MiniWorld.ALL.get(i).layer() <= 2, "the table of " + MiniWorld.ALL.get(i).id());
+        }
         TestKit.leave(been);
         TestKit.leave(fresh);
         helper.succeed();

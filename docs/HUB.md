@@ -3,7 +3,7 @@
 What the hub means in the story is in [STORY.md](STORY.md) §6. This doc is the plan of the place, who builds what, and how it works in code.
 Everything here is Claude's call unless marked.
 
-**Where it stands (2026-12-27).** The new land is built, in both versions: terrain, trees, paths, water, the mine, and a flat marked space for every building. H2a's nine places stand: landing, gate, class hall, training ground, Claude's house, post office, campfire, monument and beacon. The monument shows each player the wool of the branches they have finished (dev/PROFILE); real runs don't count there yet. You can walk it from the playground (§9).
+**Where it stands (2026-12-28).** It is the game's hub, in both versions, and the old one is gone. Every place in §2 is built except `spare_east` and the last three worktables. What it shows comes from real runs (§4c, dev/PROFILE): the monument, the worktables, the museum, the trophies, the log, the Keepers, the storage hall and the ranch. You can also walk it from the playground (§9).
 **The game itself still uses the old, small hub** (§8) until the new one has its gate, its meeting place and its people.
 
 ## 1. What it is
@@ -97,14 +97,14 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
   played it, and when you were last there.
 - **Before you have been there** the table holds something under a sheet, with its request card, and the text says "???". **The first visit** takes the sheet off: the model, unfinished. **Beating that world** finishes it, and small parts of it start to move.
 - **You see it happen.** The sheet comes off when you next walk past and look, not while you are away. A world beaten on the first visit is uncovered first and finished two and a half seconds later.
-- **Nobody can count them.** A table only appears when it is the next one or already yours. The other places are grass. There are more worlds than places in the plan so far, and H1 adds places when they are needed.
-- **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final".
+- **Nobody can count them.** A table only appears when it is already yours or a run can take you there next. Layer 3 is one of two worlds, so both of its tables appear, covered, after the first visit to layer 2. The other places are grass. There are more worlds than places in the plan so far, and H1 adds places when they are needed.
+- **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final", Cold Storage "winter backup DO NOT THAW", The Cache "temp (safe to delete)".
 - **In the first version** the tables stand a little crooked.
-- **Built:** The Terraces and The Sandbox. The Sandbox's table is there, covered, after the first visit to The Terraces, although its world can't be played yet. Its picture is one of the model until there is a world to photograph.
+- **Built:** all four worlds of 0.1.0. A world without a model yet stays under its sheet, also after a visit.
 
 **In code,** `world/miniature`:
 
-- **A new world** is a line in `MiniWorld.ALL`, the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, a name in `miniatures.json`, and its plot in `Homestead.BUILT`.
+- **A new world** is a line at the end of `MiniWorld.ALL`, with the layer it can be, the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, a name in `miniatures.json`, and its plot in `Homestead.BUILT`.
 - **One block for each table,** in the middle of its plot, the same for everybody. Each player's own game draws what they have earned from `meta/Worlds`. Whoever has no table there yet walks through it.
 - **`Unveiled`** is a part of the profile: how much of each world a player has seen being uncovered. The server moves it on when they look (`WorldTables`).
 
@@ -153,9 +153,11 @@ Outlines first: you see them from the path, six blocks away. No text on any of t
 | `world_sheet` | 26 × 20 × 26 | A white sheet over something, with an orange patch and a request card pinned on. You must not be able to guess the world under it | `idle` 3 s: one corner lifts a little. `reveal` 1.2 s, once: it is pulled up and away | One | Nothing |
 | `world_terraces` | 24 × 24 × 24 | Three garden terraces on a cut block of earth, the Host Tower with its smile, a waterfall over the edge | `idle` 4 s, only when finished: the water runs, a cloud goes round the tower | `unfinished`: scaffolding on the tower, one terrace is bare planks. `finished` | The tower's face, when finished |
 | `world_sandbox` | 24 × 24 × 24 | A dune and a canyon, the bucket the size of a house lying in it, a flag on a sandcastle | `idle` 4 s, only when finished: sand falls from the bucket's edge, the flag waves | `unfinished`: half the castle is pencil lines on blue paper. `finished` | Nothing |
+| `world_cold_storage` | 24 × 24 × 24 | A cut block of ice with snow on its rim. The red and black icebreaker stuck in the middle, tilted a little, the snow globe on one side and the ice hotel on the other | `idle` 4 s, only when finished: snow falls in the globe, smoke leaves the funnel | `unfinished`: the hotel is a bare frame, the globe has no glass. `finished` | Windows and lamps, when finished |
+| `world_cache` | 24 × 24 × 24 | Sandy sea floor with coral, the gold and dark oak chest as big as a house, its lid open a crack, the wreck on chains from a bit of cavern roof at the back | `idle` 4 s, only when finished: the water round the chest rises and falls a pixel, the wreck sways | `unfinished`: no lid, scaffolding under the wreck. `finished` | The gold behind the crack, when finished |
 | `hub_jukebox` | 16 × 32 × 14 | Two blocks tall, round at the top like an old bar's: oak, copper trim, a window with the record in it, a row of small record sleeves, two warm tubes at the sides | `idle` 2 s: next to nothing. `play` 2 s: the record turns, the front bounces on the beat. `change` 1 s, once: an arm lifts one record out and lays in the next | One. The record's middle is a bone of its own, so that it can take a track's colour | Both tubes and the window, only while it plays |
 
-- **Order:** `hub_jukebox` first, it is the one james asked for with its size and will see first. Then `world_table`, `world_sheet`, `world_terraces`, `world_sandbox`. The other worlds follow when their brief is settled.
+- **All seven are made.** The order was `hub_jukebox` first, it is the one james asked for with its size and will see first. Then `world_table`, `world_sheet`, `world_terraces`, `world_sandbox`. The other worlds follow when their brief is settled.
 - **The front faces north** in the file. Nothing may stand out over the size, or it reaches into the path.
 - The places are built by H7 for the worlds, and sound and music for the jukebox.
 
@@ -265,13 +267,12 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 ## 8. How it works in code
 
-- **The game uses the new land.** The old hub can only be visited from the playground, and goes with its code and its two dimensions once james has walked the new one.
-- **The land has two dimensions of its own,** `killclaude:homestead_before` and `killclaude:homestead`, because their ground is an endless sea. The old ones are `killclaude:hub_before` and `killclaude:hub`. `Home.claudeSaved` decides which version you get. Whoever stands in the first when a run is won is moved to the other, with a title and a line.
+- **The hub has two dimensions of its own,** `killclaude:homestead_before` and `killclaude:homestead`, because their ground is an endless sea. `Home.claudeSaved` decides which version you get. It is set when a whole run is won, not by a single layer, and whoever stands in the first version then is moved to the other, with a title and a line.
 - Biomes: `windswept_hills` before, `forest` after. The gray of the first is in `client/RunSky`.
-- **The new land** is the level `homestead` (`homestead_before`), a `Site` like any other, with its middle at (0, 0). `world/hub/LandWalk` puts it down, about 700 chunks: the version you get while the world's loading screen is up, and the other one in the background, a chunk every few ticks, so that a first win doesn't have to wait for it. Later starts only compare. It also gives the speed, and fetches back whoever got out too far.
-- **The old hub** is `rooms/content/hub/HubPlan` at 0, 0, and `world/hub/Hub` is the life in it.
-- **`rooms/content/hub/HubLayout`** says where a hub's life takes place: the teachers, who looks where, the dummies, the gate with its middle and size, the way back to the playground, the party's row. `OLD` and `LAND` are the two plans. `Hub`, `LobbyStage` and the training ground read from it. **`HubLayout.GAME` is the one the game uses.** Who else lives in a hub goes into the level's `labels`, by role.
-- **The party's row** on the new land is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
+- **The land** is the level `homestead` (`homestead_before`), a `Site` like any other, with its middle at (0, 0). `world/hub/LandWalk` puts it down, about 700 chunks: the version you get while the world's loading screen is up, and the other one in the background, a chunk every few ticks, so that a first win doesn't have to wait for it. Later starts only compare. It also gives the speed, and fetches back whoever got out too far.
+- **The life in it** is `world/hub/Hub`: Claude at the gate, the teachers, the dummies, and starting a run. Everybody else is a `people/Resident`.
+- **`rooms/content/hub/HubLayout.LAND`** says where that life takes place: the teachers, the dummies, the gate with its middle and size, the way back to the playground, the party's row. Who else lives there goes into the level's `labels`, by role.
+- **The party's row** is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
 - **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubCorners.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
 - **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there: what the host has unlocked. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
@@ -287,7 +288,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 ## 9. Trying and testing it
 
-- **Playground:** GO TO, New things, the board THE HUB. Before, The first win and After lead to it, and two more to the old hub. A green button beside the arrival leads back.
+- **Playground:** GO TO, New things, the board THE HUB. Before, The first win and After lead to it. A green button beside the arrival leads back.
 - **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
 - **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
@@ -318,7 +319,6 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **Only the host.** The server decides that, not the screen. Friends see everything on the consoles and get "Only the host can change this."
 - **The key never leaves the host's screen.** The room knows only whether there is one: not its last four characters, and not the address of another company's server. `StudyPayload` is all a friend's game gets.
 - **The offer.** The first time the host talks to Claude at the gate with nothing set up, a dialog: *Show me the study* takes them there, *Play without it* doesn't. Either way he never asks again (`Setup.asked`, on the host's machine). Closing it is no answer, and he asks again the next time the game is started. A run left half way comes first.
-- **Not in the old hub:** the study is on the new land, and so is the offer. Both appear for players when `HubLayout.GAME` moves over.
 - **The history** is `usage.json` beside `spent.json` in the user's folder (`ai/model/Ledger`): dollars, calls and tokens for 62 days and 24 runs. It starts with this version, so earlier spending is only in the totals. The caps never read it.
 - **In code:** the room is `rooms/content/hub/HubStudy`, what it does `world/hub/study/Study`, what floats `world/hub/study/client`. Everything floating is drawn by each player's own game and turns to face them; there are no entities.
 - **In the first version** one of the copper ribs is gray.

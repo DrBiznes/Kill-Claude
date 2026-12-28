@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "DisplayAccess",
+    "InventoryMenuMixin",
     "InventoryMixin",
     "JumpKeyAccess",
     "MenuSwapMixin",
@@ -15,6 +16,7 @@
   "client": [
     "client.ActionLineMixin",
     "client.ChatComponentMixin",
+    "client.GuiAccess",
     "client.ItemDisplayLightMixin",
     "client.KeepMenuMusicMixin",
     "client.KeepMenuMusicOnMoveMixin",

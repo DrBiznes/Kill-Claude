@@ -65,13 +65,24 @@ final class RunCommands {
         }
         // The Sandbox's last: two of its branches done, before the bell.
         bosses.then(Commands.literal("finale_king").executes(ctx -> start(ctx, "sandbox", null, Run.FINALE + "hourglass/toy_boat/castle_king")));
+        // Layer 3's two, in The Sandbox's court until their own worlds have an arena.
+        for (String last : List.of("thermostat", "collector")) {
+            bosses.then(Commands.literal("finale_" + last).executes(ctx -> start(ctx, "sandbox", null, Run.FINALE + "hourglass/toy_boat/" + last)));
+        }
+        // From one stage of the ending to its end, as practice.
+        LiteralArgumentBuilder<CommandSourceStack> ending = Commands.literal("ending");
+        List<String> stages = Layers.ENDING.stream().map(Layer::id).toList();
+        for (int i = 0; i < stages.size(); i++) {
+            List<String> rest = stages.subList(i, stages.size());
+            ending.then(Commands.literal(rest.getFirst()).executes(ctx -> route(ctx, rest, new Random().nextInt(1_000_000))));
+        }
         event.getDispatcher().register(Commands.literal("killclaude").then(Commands.literal("run")
                 .then(start)
                 .then(trials)
                 .then(sets)
                 .then(temperatures)
                 .then(bosses)
-                .then(Commands.literal("two_layers").executes(ctx -> route(ctx, Layers.ROUTE, new Random().nextInt(1_000_000))))
+                .then(ending)
                 .then(Commands.literal("again").executes(RunCommands::again))
                 .then(branches)
                 .then(Commands.literal("moves").executes(ctx -> {

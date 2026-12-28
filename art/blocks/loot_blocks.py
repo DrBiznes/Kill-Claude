@@ -1,4 +1,4 @@
-"""Draws the run's loot blocks (docs/LOOT.md): Token stash and shrines. The chests are models: art/scripts/chest_models.py. Textures, models and blockstates.
+"""Draws the run's loot blocks (docs/LOOT.md): Token stash, shrines and the trade-in machine. The chests are models: art/scripts/chest_models.py. Textures, models and blockstates.
 
 Every model is a few boxes over one 16x16 sheet per colour. Run from the repo root; needs Pillow. Edit here and
 re-run, never the output.
@@ -118,3 +118,13 @@ for used in (False, True):
         box([5.5, 10, 5], [10.5, 13, 10], "snow", glow=not used), box([7, 13, 6.5], [9.5, 16, 9], "snow", glow=not used)])
 for name in ("combat_shrine", "mountain_shrine"):
     states(name, name, f"{name}_used")
+
+# The trade-in machine: a cabinet that looks the same from every side, a slot to put things in, and a lit plate the item turns over.
+COPPER, CLAY, TEAL = (217, 119, 87), (140, 68, 48), (40, 226, 205)
+panel("trade_in_side", COPPER, CLAY, (40, 34, 34), ["########", "########", "........", "...##...", "..####..", "...##..."])
+panel("trade_in_base", (68, 66, 74), (44, 43, 50))
+panel("trade_in_plate", TEAL, (190, 255, 246))
+model("trade_in", {"body": "trade_in_side", "base": "trade_in_base", "plate": "trade_in_plate"}, [
+    box([1, 0, 1], [15, 2, 15], "base"), box([2, 2, 2], [14, 11, 14], "body"), box([1, 11, 1], [15, 12.5, 15], "base"),
+    box([4, 12.5, 4], [12, 13, 12], "plate", glow=True)])
+(ASSETS / "blockstates/trade_in.json").write_text(json.dumps({"variants": {"": {"model": "killclaude:block/trade_in"}}}, indent=2) + "\n")

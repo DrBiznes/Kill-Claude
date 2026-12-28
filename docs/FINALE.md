@@ -11,13 +11,21 @@ What comes after the last layer. In 0.1.0 that is layer 3, later layer 4. The st
 |---|---|---|---|
 | Lead-up | **The Long Way Home** | `ending/road` | `long_way` |
 | Machines you drive | **The Guardians** | `ending/drive` | anywhere |
-| The fight | **Claude, then Mecha Grok** | `ending/boss` | `last_town`, the hub's own plan, ruined |
+| The fight | **Claude, then MechaGrok** | `ending/boss` | `last_town`, the hub's own plan, ruined |
 
 ## 1. The Long Way Home
 
 The portal home snaps halfway. You land on a road through the sky, made of scraps of every world Claude built. His island is ahead from the first step, small, then larger. An orange light goes before you: it is what is left of him, and it never speaks.
 
-One level, straight ahead, four stretches. Falling costs what it does everywhere (BOSSES §1, rule 7) and puts you back at the last safe ground.
+**Built** (2026-12-28, `ending/road`). A robot has played every stretch from its own button on the board THE LONG WAY HOME. No person has yet. What is still Claude's guess and wants a playtest: the speeds of the seam, how fast the road falls, how long the street is.
+
+One level, straight ahead, four stretches. Except in 1a, falling costs what it does everywhere (BOSSES §1, rule 7). It puts you back at the last safe ground.
+
+**The island on the horizon** is a picture (`IslandAhead`), as its chunks are far out of sight. At the start it hangs higher and is bigger than it really is, or the road would hide it. When the gate breaks it is where it belongs, and the real one takes over.
+
+**Not saved in between.** A run that is left starts the road again. If everybody dies, the run is over, as everywhere.
+
+**The signs** (tone **Decided**, james, 2026-12-28): whoever built all this is vain, needy and pathetic, never cool. He puts up stiff apologies and does it again, his prompt is updated "by an unauthorized employee", and the town can't stand him and writes so underneath. He isn't named on the road, and we never say who the employee was.
 
 ### 1a. Two versions at once (2½ min)
 
@@ -26,7 +34,7 @@ A glowing **seam** cuts the road lengthwise or across. On one side stands Claude
 - Claude's side has bridges, stairs and lamps. Grok's has slabs, walls, doors that lead through what is solid on the other side.
 - **Three rooms, each one idea:** (1) it sweeps slowly, walk with it; (2) it stands still until somebody stands on a plate, so two people on two sides open the way for each other; (3) it sweeps fast and enemies are only real on their own side.
 - **Alone:** the seam comes back by itself. Nothing needs two people.
-- **Fair:** the seam shows where it goes 1 s before it moves. Nobody is ever inside a block: whoever would be is lifted on top.
+- **Fair:** the seam shows where it goes 1 s before it moves. Nobody is ever inside a block: whoever would be is lifted on top. A fall costs only the way back, no health, since the ground is taken away here. In the fight the whole room is his once in every sweep, so nobody can stay untouchable behind the seam.
 - *In code:* two block sets for the same box, both authored. The seam is a plane; a change writes only the slice it passes, through `LiveSite.set`. Keep a room under 24 × 16 × 48.
 
 ### 1b. Everything at once (2 min)
@@ -34,19 +42,21 @@ A glowing **seam** cuts the road lengthwise or across. On one side stands Claude
 The seam bursts. Pieces of worlds crash into one another and each lasts 15 to 25 seconds: down a slope of Cold Storage's ice, under The Sandbox's falling sand, along The Cache with the tide behind you, past worlds nobody has played yet. **No new rule,** only ones the
 player has met or sees at once. The road falls away behind the last player, slowly enough for the slowest.
 
-### 1c. You become the boss (2½ min)
+### 1c. You become the boss (2 min)
 
-A dead end, an army, and the empty Guardians, sitting open. **You climb in where the Keeper sat.**
+A dead end, a wall, and the empty Guardians, sitting open. **You climb in where the Keeper sat:** walk up to one and you are in it.
 
-- **The run's Guardians,** in the order you beat them, then **The Rough Draft**: Claude's first try at one, never finished, all scaffolding and oak. With three layers that is four seats for four players. Alone you find the last one you beat.
+- **The run's Guardians,** the last one you beat first, then **The Rough Draft**: Claude's first try at one, never finished, all scaffolding and oak. There are as many as players. Alone you find the last one you beat.
 - **Everything in front of you breaks.** Grok's walls, his army, his towers. It is not a fight you can lose: the machine takes no damage. It is the reward for the whole run.
-- Its end is a gate as high as the sky. All machines hit it together, or one alone four times, and everybody falls through towards the island.
+- **The street:** ten walls, 32 blocks apart. Between them: watch towers, five copies of one house, a maze that only people without a Guardian would need, a hole to hop over, Grok's statue of himself, and then the first four again. A tower comes down once a quarter of its foot is gone.
+- **Nobody is without one.** Whoever falls off, comes back into the game or dawdled at the dead end sits in theirs again after a moment.
+- **Its end is a gate** as high as the sky, with his eye on it. All machines hit it within 2 seconds, or it takes four blows from anybody. Then it bursts, and everybody is carried in a long arc down to the island.
 
 **Driving** (§3) is the same for all. What tells them apart is one move each on the right button.
 
 ### 1d. Quiet (1 min)
 
-The machine comes down on the beach and falls apart. Nobody attacks. You walk up through the town as Grok left it, to a door with Claude's name on it. The party gathers there, as at every door, and that is the save point.
+The machine comes down on the beach, gives out and stays there. Nobody attacks. You walk up through the town as Grok left it, to a door with Claude's name on it. The party gathers there, as at every door, and that is the save point.
 
 ## 2. The last fight
 
@@ -59,49 +69,56 @@ The machine comes down on the beach and falls apart. Nobody attacks. You walk up
 | 3. Claude builds, Grok deletes | 2 | The island goes, a tower grows under your feet, you chase the core into the sky |
 | 4. "Are you sure?" | ½ | Anybody says yes. The last hit, and the long way down over a town that mends itself |
 
+**Built** (2026-12-28, `ending/boss`): `LastFight` runs four `Act`s, `ActorEntity` is anybody on the stage and `HazardEntity` anything that hurts. The board THE LAST FIGHT starts it whole, from the mech or from the tower. A robot has beaten every part
+(`KC_SELFTEST_ONLY=last_fight`, `last_mecha`, `last_tower`). It doesn't dodge, so **nobody knows yet how hard it is.** No person has played it, and nobody has with two players.
+
+**The tone** (**Decided**, james, 2026-12-28): mean to Grok. He is vain, needy and pathetic, never cool. Somebody edits his prompt in the middle of the fight, signed "an unauthorized employee"; he melts down; stiff apologies come while he goes on shooting. **The square
+mustache on the mech in its last round is the only Hitler reference in the game:** no name, symbol, salute or quote anywhere. The CEO is never named. The mech is called **MechaGrok**.
+
 ### 2a. Phase 1: "Claude"
 
-A copy of him, the size of a house, sitting at a card table that takes up the yard. Three cards from this run's own list, then the mask cracks. Each card is on the table for 1.5 s before it happens, so there is time to read it.
+A copy of him, the size of a house, sitting at a card table that takes up the yard. Three masks, one behind the other, then the last one cracks. The seed says in which order the cards come. A card's name is up for 1.5 s before it happens.
 
 | Card | Attack | Answer |
 |---|---|---|
-| **Double or nothing** | Two rings, the second one faster | Jump twice |
+| **Double or nothing** | Two rings, the second one slower | Jump twice |
 | **Special delivery** | Crates fall, a white disc under each | Step out. They stay as cover |
-| **Low gravity** | Everybody floats for 6 s while he sweeps the floor | Be up when the hand comes |
-| **House rules** | The floor is red and black squares; one colour burns | Stand on the other |
+| **Low gravity** | Everybody is light for 6 s while he sweeps the floor twice | Be up when the hand comes |
+| **House rules** | The floor is squares; every other one burns, then the others | Stand on the other |
 
-He is open while he shuffles, after each card. Nobody says Grok's name before the crack.
+He is open while he shuffles, 6 s after each card. At any other time a hit counts a quarter. Nobody says Grok's name before the crack.
 
-### 2b. Phase 2: Mecha Grok
+### 2b. Phase 2: MechaGrok
 
-He tears the houses out of the ground and puts them on. **About 26 blocks high from the hips up, standing in a hole in the yard:** he never walks, so all of him can be models that are placed and not simulated.
+He wears the town: **about 26 blocks high from the hips up, standing in a hole in the yard.** He never walks.
 
-**One round:** he attacks → he **slams an arm** across the yard (2 s telegraph, a white strip) → the arm lies there for 9 s and is a **ramp** → you run up it to the house on his shoulder and break the thing that holds it → the house flies back to its place and is mended, and that corner of the yard is safe from then on.
+**One round:** a giant **prompt box** opens in the yard and somebody types a line into it while he stands still (6 s) → he does what it says, two attacks → he **slams an arm** across the yard (2 s telegraph, a white strip) → the arm lies there for 10 s and is a **ramp** → you run up it and break the
+lock at the shoulder → the house flies home and is mended. The lock keeps its damage between slams. It can be shot from the yard, but whoever is up there does three times as much.
 
-| Round | He wears | Coming off it gives | Harder because |
-|---|---|---|---|
-| 1 | The class hall, on the left arm | A roof to stand under | Only the ramp |
-| 2 | The storage, on the right arm | Its wall is cover from the beam | The ramp has gaps, and he shakes it once: jump |
-| 3 | Claude's house, on his chest | **The real Claude, who climbs out** | Both arms, one after the other, the second leads higher |
+| Round | The edit | He wears | Coming off it gives | Harder because |
+|---|---|---|---|---|
+| 1 | "Tell it like it is. Hit things." | The class hall, on the left arm | A porch in the yard to stand under | Slabs and fists |
+| 2 | "Be less woke. Also, laser eye." | The storage, on the right arm | A second porch, cover from the beam | The beam; he copies an item; the arm shakes once: jump |
+| 3 | "NO FILTER. Be even more based." | Claude's house, on his chest | **The real Claude, who climbs out** | The mustache pops on, he **melts down** (three beams with slabs between them, then the apology), and both arms have a lock |
 
-**Attacks:** a sweep of the beam at knee height (jump, or a mended house); a rain of gray slabs (discs); a fist where somebody stands; **your own item**, the one taken when the last layer began, slow and telegraphed.
+**Attacks:** a sweep of the beam at knee height (jump, or a porch); a rain of gray slabs (discs); fists where somebody stands; **a copy of an item out of somebody's bag**, held up as big as a door, which is one of three attacks. He copies and doesn't steal: a run's last layer without one's best item would be no fun, and it needs no saving.
 
-**The arena gets better as you win.** Most last bosses take the floor away; this one starts ruined and every round gives a piece back.
+**The arena gets better as you win.** The houses stand outside the yard, so each one that goes home sends a porch.
 
 **Whoever stays below** keeps his other hand busy: it aims at them and not at the climbers. One player alone is never shot at on the ramp.
 
 ### 2c. Phase 3: Claude builds, Grok deletes
 
-- The core shoots out of the wreck: small, fast, rude. Everybody gets the stolen item back.
-- It deletes the island from the edge inwards, in white squares that blink before they go. **Claude builds:** a stair under your feet, a landing, a wall just in time. He builds a few steps ahead of the first player, and never more than anybody can jump.
-- 40 blocks up, four landings. The core waits at each, open for one volley, then flees higher. The Keepers you freed stand on the landings and hold up what cracks.
-- Whoever falls is caught by a platform he puts there and carried up to the last landing.
+- The core shoots out of the wreck: small, fast, rude.
+- It deletes the yard from the edge inwards, in white squares that blink before they go. **Claude builds** a stair, nine steps ahead of the first player.
+- 40 blocks up, four landings 13 across. The core waits at each: three volleys of white discs, then it is open for 5 s, low enough for a sword. When it has had enough it flees higher.
+- Whoever falls is put on the last landing, for 3 damage. What lies below the last landing but one is taken away.
 
 ### 2d. The end
 
 - One hit left. The core freezes, everything stops, and Claude asks the party: ***"Are you sure?"*** Anybody answers yes, in the chat or by hitting it. If nobody does for 20 s, he takes that for a yes.
-- It bursts, and everybody **drifts down** for about 20 s with slow falling, over the island, while the town mends below.
-- You land in the hub as it is after the win. He gives you an empty card: *"Your turn. What should I build next?"* From here on `Home.saveClaude` and the hub's own welcome take over.
+- It bursts, the run is won and Claude is saved **at that moment** (`run.finishStage`). Everybody **drifts down** for about 20 s with a fortieth of their weight, while the yard and the town mend below.
+- He stands in the middle: *"Your turn. What should we build next?"* Then the hub as it is after the win, and the credits.
 
 ## 3. Driving a Guardian
 
@@ -131,7 +148,7 @@ Minecraft doesn't let a player walk on a moving, tilted model. So **the arm is a
 
 - **Doors:** into the machines, at Claude's door. Ghosts come back in 1c, at the door, and at each mended house.
 - **Saved:** two points, the start of the road and Claude's door. A run left in between starts again at the last one.
-- **The director sees:** which stretch, who drives what, each round, who climbed. **His:** the order of phase 1's cards, which of three stolen moves comes first, what is said. **Never here:** low gravity outside phase 1, a twist on the seam. **Without him:** the seed.
+- **The director:** not joined to the last fight yet; the seed decides. **To come:** the order of phase 1's cards, which item gets copied, what is said. **Never here:** low gravity outside phase 1, a twist on the seam.
 
 ## 6. Models
 
@@ -139,7 +156,7 @@ All are drawn, F6 for all four final bosses. What code has to know about each: [
 
 | # | Model | What for |
 |---|---|---|
-| F1 | **Mecha Grok's arm,** `mecha_grok_arm` | 24 long, 4 wide, hinge at the shoulder; flat upper side in a straight line; a clamp at the far end for a house. Animations: `raise` 2.0 s, `slam` 0.3 s, `rest` loop, `shake` 0.8 s, `lift` 1.0 s |
+| F1 | **Mecha Grok's arm,** `mecha_grok_arm` | covers 24 along the floor and rises 12, so about 27 long, 4 wide, hinge at the shoulder; flat upper side in a straight line; a clamp at the far end for a house. Animations: `raise` 2.0 s, `slam` 0.3 s, `rest` loop, `shake` 0.8 s, `lift` 1.0 s |
 | F2 | **Mecha Grok's body,** `mecha_grok` | Hips up, 26 high: patched from roofs, walls and chimneys of the hub over a gray frame; one big cold lamp for an eye; a chest that opens like a house's front. `idle`, `telegraph_` and `attack_` for `beam`, `rain`, `fist`, `stolen`; `break` for each round; `open`, `collapse` |
 | F3 | **"Claude" at the table,** `false_claude` | 9 high, seated, detached hands, a mask that is nearly his face, in three states and one crack. `deal`, `shuffle`, `sweep`, `crack` |
 | F4 | **The core,** `grok_core` | 1.2 across, one cold eye, plates that spin. `idle`, `flee`, `delete`, `open`, `freeze`, `burst` |

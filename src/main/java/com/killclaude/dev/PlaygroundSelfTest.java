@@ -105,8 +105,12 @@ public final class PlaygroundSelfTest {
             }),
             // Our building blocks beside the materials of both worlds, and what moves.
             Map.entry("blocks", BuildingScript::blocks),
+            // Layer 3's final bosses, driven down the street of the finale's board.
+            Map.entry("machines", EndingScript::machines),
             // All seven chests, opened, emptied and refused with the real use key, close-up shots.
             Map.entry("chests", ChestScript::chests),
+            // What an item in a chest says for itself, above the hotbar and, sneaking, on its card.
+            Map.entry("item_lines", ChestScript::lines),
             // The lift plot, up and down once each, and that there is only ever one lift.
             Map.entry("chairlift", PhysicsScripts::chairlift),
             // The mail tubes: to the end and back, out at the stop between, and an address picked by hand.
@@ -140,6 +144,8 @@ public final class PlaygroundSelfTest {
             Map.entry("enemies", LabScripts::enemies),
             // Force Push, Attention Head, Backprop and the Ensemble at work, from your eyes and from outside.
             Map.entry("firstlot", FirstLotScript::firstLot),
+            // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
+            Map.entry("reply_all", FirstLotScript::replyAll),
             // The accessories that answer a hit: Circuit Breaker, Failover Necklace and the rest.
             Map.entry("defence", FirstLotScript::defence),
             Map.entry("builds", FirstLotScript::builds),
@@ -153,6 +159,8 @@ public final class PlaygroundSelfTest {
             Map.entry("progress", ProfileScript::progress),
             // The item unlocks: earning one, all of them, whose items a run gives, and the way to the storage hall.
             Map.entry("unlocks", UnlockScript::unlocks),
+            // The trade-in machine: asked, traded, another offered, with the real use key and a weapon in hand.
+            Map.entry("trade_in", TradeInScript::trade),
             // Just the items console and a Hookshot ride.
             Map.entry("items", ItemScripts::items),
             Map.entry("pack", ItemScripts::pack),
@@ -189,6 +197,14 @@ public final class PlaygroundSelfTest {
             Map.entry("sandbox", SandboxScript::walk),
             // The boards of the worlds no run leads to yet: Cold Storage, The Cache and its tide, The Rink, Finders Keepers.
             Map.entry("next_worlds", NextWorldsScript::visit),
+            // The end of the game: a Guardian driven through walls, and the big arm run up.
+            Map.entry("ending", EndingScript::ending),
+            // The last fight from its first card to the ground of the mended town, and home. Parts of it: last_mecha, last_tower.
+            Map.entry("last_fight", b -> LastFightRobot.play(b, "table")),
+            Map.entry("last_mecha", b -> LastFightRobot.play(b, "mecha")),
+            Map.entry("last_tower", b -> LastFightRobot.play(b, "tower")),
+            // The Long Way Home, every stretch from its own button, with real keys.
+            Map.entry("road", RoadScript::road),
             // The Play a run console, the class button and the way out.
             Map.entry("run", RunScripts::runs)));
 
@@ -338,8 +354,8 @@ public final class PlaygroundSelfTest {
         for (Board board : PlaygroundBuilder.layout().boards()) {
             if (board.station().district() != com.killclaude.playground.District.PLOTS) continue;
             for (PlacedButton b : board.buttons()) {
-                // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the miniature worlds (miniatures), the Old Town (old_town_board) and the room sets (sets).
-                if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("miniatures/") || b.key().startsWith("old_town/") || b.key().startsWith("room_sets/") || b.key().startsWith("sand_works/")) continue;
+                // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the miniature worlds (miniatures), the way home (road), the Old Town (old_town_board) and the room sets (sets).
+                if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("road/") || b.key().startsWith("miniatures/") || b.key().startsWith("old_town/") || b.key().startsWith("room_sets/") || b.key().startsWith("sand_works/")) continue;
                 BlockPos at = b.buttonPos().relative(board.facing(), 2);
                 view(20, at.getX() + 0.5, Playground.STAND_Y, at.getZ() + 0.5, board.facing().getOpposite().toYRot(), 0, false);
                 press(buttons, b.key(), 40);

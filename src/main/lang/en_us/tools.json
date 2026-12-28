@@ -1,7 +1,9 @@
 {
   "item.killclaude.tool_use": "Tool Use",
-  "item.killclaude.tool_use.desc": "Hold RMB to grab a loose object. LMB throws it. LMB with nothing held shoves what is in front of you.",
+  "item.killclaude.tool_use.desc": "Hold RMB to grab a loose object. LMB throws it.",
+  "item.killclaude.tool_use.more": "LMB with nothing held shoves what is in front of you.",
   "item.killclaude.hookshot": "Hookshot",
-  "item.killclaude.hookshot.desc": "Hold RMB to fire and reel in. Let go at speed to be thrown on, or jump off. Anchors and heavy things pull you over; light things come to you.",
+  "item.killclaude.hookshot.desc": "Hold RMB to fire and reel in. Let go at speed to be thrown on.",
+  "item.killclaude.hookshot.more": "You can jump off, too. Anchors and heavy things pull you over, light things come to you.",
   "entity.killclaude.hook": "Hook"
 }

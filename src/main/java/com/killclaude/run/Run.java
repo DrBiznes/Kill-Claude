@@ -302,7 +302,8 @@ public final class Run {
         List<ServerPlayer> party = party();
         // What hangs on somebody's cursor is in no pack.
         if (party.stream().anyMatch(p -> !p.containerMenu.getCarried().isEmpty())) return false;
-        return outcome == null && !examStarted && building == null && !party.isEmpty()
+        // A stage of the ending is saved as it begins, by the layer or stage before it.
+        return outcome == null && !stage() && !examStarted && building == null && !party.isEmpty()
                 && party.stream().allMatch(p -> where.get(p.getUUID()) == hub && hub.fightsAround(p.position()).isEmpty());
     }
 
@@ -439,9 +440,24 @@ public final class Run {
         return choices.runSeed();
     }
 
-    /** Which layer of the run this is, from 1. */
+    /** Which layer of the run this is, from 1. The ending counts as part of the last one. */
     public int layer() {
-        return choices.layer();
+        return choices.depth();
+    }
+
+    /** No other layer comes after this one, only the ending. False in the ending itself. */
+    public boolean lastLayer() {
+        return choices.lastLayer();
+    }
+
+    /** This is a stage of the ending and not a layer ({@link Layer#stage}). */
+    public boolean stage() {
+        return world().stage();
+    }
+
+    /** The final bosses this run has beaten, by id and in that order. */
+    public List<String> beaten() {
+        return List.copyOf(progress.beaten);
     }
 
     /** What this layer is. */
@@ -489,7 +505,7 @@ public final class Run {
 
     /** Whether the difficulty's clock is ticking: somebody is up and in the main area. */
     boolean clockRunning() {
-        return building == null && party().stream().anyMatch(p -> !p.isSpectator() && where.get(p.getUUID()) == hub);
+        return building == null && !stage() && party().stream().anyMatch(p -> !p.isSpectator() && where.get(p.getUUID()) == hub);
     }
 
     public Countdowns countdowns() {
@@ -933,6 +949,8 @@ public final class Run {
     /** @param branch whether it was in one, also in one that stands on the map */
     public void roomCleared(boolean branch, List<ServerPlayer> here) {
         progress.rooms++;
+        // A stage of the ending says for itself what was won.
+        if (stage()) return;
         if (branch) pay(RunEvent.Pay.ROOM, Economy.pay(Economy.ROOM_PAY, layer()), Component.translatable("killclaude.run.clear"));
         RoomClear.fire(here);
         here.forEach(p -> p.displayClientMessage(Component.translatable("killclaude.run.clear"), true));
@@ -983,15 +1001,20 @@ public final class Run {
         }
         ghosts.add(player.getUUID());
         tell(new RunEvent.Down(player.getUUID(), placeOf(player)));
-        if (where.get(player.getUUID()) == hub && building == null) {
+        // In the ending they wait until it calls reviveAll.
+        if (where.get(player.getUUID()) == hub && building == null && !stage()) {
             fellInMain.add(player.getUUID());
             quietSince = progress.ticks;
         }
         player.setGameMode(GameType.SPECTATOR);
         player.setHealth(player.getMaxHealth());
-        party().forEach(p -> p.sendSystemMessage(Component.translatable(fellInMain.contains(player.getUUID()) ? "killclaude.run.downed.main" : "killclaude.run.downed", player.getDisplayName())));
+        party().forEach(p -> p.sendSystemMessage(Component.translatable(fellInMain.contains(player.getUUID()) ? "killclaude.run.downed.main" : stage() ? "killclaude.run.downed.stage" : "killclaude.run.downed", player.getDisplayName())));
         if (nobodyLeft()) finish(Outcome.WIPED);
-        else title(player, Component.translatable("killclaude.run.ghost"), Component.translatable(fellInMain.contains(player.getUUID()) ? "killclaude.run.ghost.main" : "killclaude.run.ghost.sub"));
+        else title(player, Component.translatable("killclaude.run.ghost"), Component.translatable(fellInMain.contains(player.getUUID()) ? "killclaude.run.ghost.main" : ghostWaits()));
+    }
+
+    private String ghostWaits() {
+        return stage() ? "killclaude.run.ghost.stage" : "killclaude.run.ghost.sub";
     }
 
     /** Only ghosts, and nobody on the way back who could still save them. */
@@ -1104,13 +1127,14 @@ public final class Run {
         hub.fight(fight, FinalBosses.fight(last, hub, List.copyOf(progress.placed.values()), Math.max(1, living), progress.mountains, Economy.bossHealth(difficulty()), seed ^ 0xE8A3), last.title());
     }
 
-    /** Who waits at the end of this layer. */
-    public FinalBoss finalBoss() {
+    /** Who waits at the end of this layer. Null in a stage of the ending. */
+    public @Nullable FinalBoss finalBoss() {
         return practisedFinal != null ? practisedFinal : choices.boss();
     }
 
     public void examWon(LiveSite site) {
         if (site.site.onExamWon != null) site.site.onExamWon.accept(site);
+        progress.beaten.add(finalBoss().id());
         reviveAll();
         for (ServerPlayer p : party()) {
             List<ItemStack> loot = new ArrayList<>();
@@ -1120,6 +1144,17 @@ public final class Run {
             loot.forEach(stack -> p.getInventory().placeItemBackInInventory(stack));
         }
         finish(choices.last() ? Outcome.WON : Outcome.NEXT);
+    }
+
+    /**
+     * This stage of the ending is over: the party goes on to the next one after so many ticks. After the last stage the run is won
+     * now, and they go home then. What they see and hear meanwhile is up to the stage.
+     */
+    public void finishStage(int ticks) {
+        if (!stage() || outcome != null) return;
+        reviveAll();
+        finish(choices.last() ? Outcome.WON : Outcome.NEXT);
+        endAt = progress.ticks + ticks;
     }
 
     /** Ticks from the win to the way home: longer where somebody still has a walk ahead of them. */
@@ -1134,15 +1169,15 @@ public final class Run {
         // First of all, so that nothing that goes wrong from here on keeps a finished run.
         if (how == Outcome.NEXT) saving.writeNext();
         else if (how != Outcome.LEFT) saving.delete();
-        // Winning the last layer is beating the game.
-        if (how == Outcome.WON) {
+        // Winning the last part of a run is beating the game. Practice is not.
+        if (how == Outcome.WON && counts()) {
             com.killclaude.world.Home.saveClaude(level.getServer());
             party().forEach(com.killclaude.world.hub.Hub::won);
         }
         if (how != Outcome.NEXT) tell(new RunEvent.Over(how));
         overAt = progress.ticks;
         endAt = progress.ticks + (how == Outcome.QUIT || how == Outcome.LEFT ? 0 : how == Outcome.WON || how == Outcome.NEXT ? ending() : 80);
-        if (how == Outcome.LEFT) return;
+        if (how == Outcome.LEFT || stage() && (how == Outcome.WON || how == Outcome.NEXT)) return;
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
         for (ServerPlayer player : party()) {
             if (how != Outcome.QUIT) title(player, Component.translatable(key), Component.translatable(key + ".sub"));
@@ -1359,7 +1394,7 @@ public final class Run {
             title(player, world().title(), world().subtitle());
             return;
         }
-        title(player, Component.translatable("killclaude.run.back"), ghost ? Component.translatable("killclaude.run.ghost.sub") : world().title());
+        title(player, Component.translatable("killclaude.run.back"), ghost ? Component.translatable(ghostWaits()) : world().title());
         party().forEach(p -> p.sendSystemMessage(Component.translatable("killclaude.run.returned", player.getDisplayName())));
     }
 

@@ -32,7 +32,7 @@ something, updates it in the same pull request.
 
 Which thread is in which wave and what it waits for: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §1.
 
-**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a), an island in an open sea, and the game uses it now. The nine places a game needs stand; the rest are marked, empty plots. **Claude's study** under his house holds his settings and usage (HUB §10). Robots have walked it, no person has yet. The old hub is still in the playground (HUB §8).
+**The hub is rebuilt as a world of its own** (**Decided**, james, 2026-12-27; dev/BIG_ROUND §2a), an island in an open sea, and the game uses it now. All its places are built, and what they show comes from real runs. **Claude's study** under his house holds his settings and usage (HUB §10). Robots have walked it, no person has yet. The old hub is gone.
 
 **The goal of the big round** (**Decided**, james: "lets try to get to two whole layers with variations and branches and all that"): The Terraces and The Sandbox, each complete with branches, two buildings for each landmark spot, enemies,
 bosses and a final boss of its own, played by a party from the first layer into the second.
@@ -68,6 +68,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 | **The Tutorial:** redesigned so that no lesson needs a tool, in the trunk for the next build. Next: what every final boss shares, and a second one | Build custom bosses for layer 1 |
 | **Saving a run and playing together:** leave and come back, the host's countdown at doors, when the dead return ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [dev/SAVING.md](dev/SAVING.md)). **Settled before any new branch is designed** (**Decided**, james, 2026-12-27). All of it is in the game: a run can be left and continued at the hub's gate or from the main menu. Robots left and compared runs through all six branches alone, and through two of them as a pair. No person has tried it. The director goes on where he was, tested with a pretend Claude only | Build run saving and rejoining |
 | **The live AI director.** Designed: he holds a few cards and plays them face up (**Decided**, james, 2026-12-27). Built: what he sees and may do, the check on his answers, a stand-in (D1); the real Claude and other companies' models on the host's own key, with caps and a page in the options (D2); his first cards, a bet, a trade and a crate (D3); an elite with a name, rules for one fight and a last bet before the finale (part of D4). Robots have played all of it. **No person has, and no real model has been asked: that takes james's key.** The other jobs are in [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) §8 | Design the live AI director |
+| **The last fight** ([FINALE.md](FINALE.md) §2): card table, MechaGrok, the tower, "Are you sure?". All of it is in the game and a robot has won it in one go. No person has played it. Next: james plays it, then how hard it is, and two players | Build the final boss fight |
 | **The shopkeepers:** a small Claude in every shop, worse on every layer (**Decided**, james, 2026-12-27) | Add Claude shopkeepers |
 
 Finished means a person has tried it: the hub alone, the lobby and playing together with two.
@@ -126,8 +127,8 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
 4. **One big playtest with The Sandbox finished,** and what james says about it worked in.
-5. **Two more worlds for layer 2, Cold Storage and The Cache,** so that it has three to draw from (**Decided**, james, 2026-12-27). Gemini builds them in Antigravity, and later combat branches too. Claude directs and makes enemies and models. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
-6. **Then a third layer,** the hijacked layer and the boss layer. That is the first complete run.
+5. **Two worlds for layer 3, Cold Storage and The Cache.** A run draws one of them, after The Terraces and The Sandbox (**Decided**, james, 2026-12-28, for version 0.1.0). Gemini builds them in Antigravity, and later combat branches too. Claude directs and makes enemies and models. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
+6. **Then** the hijacked layer and the boss layer. That is the first complete run.
 7. **Unlocks:** items and their collection are built ([UNLOCKS.md](UNLOCKS.md)). Still to come, on top of the profile that thread 21 of the round builds: memorial wall. The hub shows the rest: monument, log, achievements, bestiary and the Keepers ([HUB.md](HUB.md) §4c). Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).

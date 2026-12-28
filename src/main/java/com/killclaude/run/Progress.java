@@ -57,6 +57,9 @@ final class Progress implements SavePart {
     /** Wools that were placed in earlier layers. */
     @Saved("progress")
     int woolsBefore;
+    /** The final bosses the run has beaten, by id and in that order. */
+    @Saved("progress")
+    final List<String> beaten = new ArrayList<>();
     /** How hard the run is. Picked before it starts and never changed in it. */
     @Saved("progress")
     Temperature temperature = Temperature.WARM;
@@ -78,7 +81,7 @@ final class Progress implements SavePart {
 
     /** Another number whenever something happened. The clock doesn't count. */
     int changes() {
-        return Objects.hash(held, placed, bigChestOpen, hadBigChest, bought, wingsEntered, drafts, branches, mountains, kills, chests, rooms);
+        return Objects.hash(held, placed, bigChestOpen, hadBigChest, bought, wingsEntered, drafts, branches, beaten, mountains, kills, chests, rooms);
     }
 
     @Override
@@ -91,8 +94,9 @@ final class Progress implements SavePart {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("Run", run);
         tag.putInt("WoolsBefore", woolsBefore);
-        ListTag heldTag = new ListTag(), placedTag = new ListTag(), findsTag = new ListTag();
+        ListTag heldTag = new ListTag(), placedTag = new ListTag(), beatenTag = new ListTag(), findsTag = new ListTag();
         held.forEach(wing -> heldTag.add(StringTag.valueOf(wing)));
+        beaten.forEach(boss -> beatenTag.add(StringTag.valueOf(boss)));
         placed.forEach((slot, wing) -> {
             CompoundTag one = new CompoundTag();
             one.putInt("Slot", slot);
@@ -102,6 +106,7 @@ final class Progress implements SavePart {
         finds.forEach(name -> findsTag.add(StringTag.valueOf(Component.Serializer.toJson(name, registries))));
         tag.put("Held", heldTag);
         tag.put("Placed", placedTag);
+        tag.put("Beaten", beatenTag);
         tag.put("Finds", findsTag);
         tag.putBoolean("BigChest", bigChestOpen);
         tag.put("HadBigChest", ids(hadBigChest));
@@ -132,6 +137,8 @@ final class Progress implements SavePart {
     public void load(CompoundTag tag, int version, HolderLookup.Provider registries) {
         List<String> heldRead = new ArrayList<>();
         for (Tag wing : tag.getList("Held", Tag.TAG_STRING)) heldRead.add(wing.getAsString());
+        List<String> beatenRead = new ArrayList<>();
+        for (Tag boss : tag.getList("Beaten", Tag.TAG_STRING)) beatenRead.add(boss.getAsString());
         Map<Integer, String> placedRead = new LinkedHashMap<>();
         for (Tag one : tag.getList("Placed", Tag.TAG_COMPOUND)) placedRead.put(((CompoundTag) one).getInt("Slot"), ((CompoundTag) one).getString("Branch"));
         List<Component> findsRead = new ArrayList<>();
@@ -144,6 +151,7 @@ final class Progress implements SavePart {
         run = tag.getUUID("Run");
         held.addAll(heldRead);
         placed.putAll(placedRead);
+        beaten.addAll(beatenRead);
         finds.addAll(findsRead);
         hadBigChest.addAll(hadRead);
         bought.addAll(boughtRead);

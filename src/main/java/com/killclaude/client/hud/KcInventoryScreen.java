@@ -4,6 +4,7 @@ import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemTuning;
 import com.killclaude.items.Passive;
 import com.killclaude.items.PassiveItem;
+import com.killclaude.items.RowSlot;
 import com.killclaude.net.HudPayload;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -42,8 +43,25 @@ public final class KcInventoryScreen extends InventoryScreen {
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         g.blit(INVENTORY_LOCATION, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        if (rowShown()) {
+            // Cut from the same picture: the gap over the hotbar, a row of the pack, the lower edge.
+            g.blit(INVENTORY_LOCATION, leftPos, topPos + RowSlot.TOP - 5, 0, 137, imageWidth, 4);
+            g.blit(INVENTORY_LOCATION, leftPos, topPos + RowSlot.TOP - 1, 0, 83, imageWidth, 18);
+            g.blit(INVENTORY_LOCATION, leftPos, topPos + RowSlot.TOP + 17, 0, 159, imageWidth, 7);
+        }
         // In the middle of the room the armour slots left.
         renderEntityInInventoryFollowsMouse(g, leftPos + 7, topPos + 8, leftPos + 75, topPos + 78, 30, 0.0625f, mouseX, mouseY, minecraft.player);
+    }
+
+    /** The row Swap Space opens. */
+    private boolean rowShown() {
+        return menu.slots.stream().anyMatch(slot -> slot instanceof RowSlot && slot.isActive());
+    }
+
+    /** What is dropped on the row's edge isn't thrown away. */
+    @Override
+    protected boolean hasClickedOutside(double x, double y, int left, int top, int button) {
+        return super.hasClickedOutside(x, y, left, top, button) && !(rowShown() && x >= left && x < left + imageWidth && y >= top && y < top + RowSlot.TOP + 24);
     }
 
     @Override

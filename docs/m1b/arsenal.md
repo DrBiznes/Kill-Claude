@@ -242,6 +242,25 @@ A Rare melee weapon, a ram with a broad plate. Code `combat/shove`, numbers in `
 - Loose objects fly too (COMBAT_AND_ITEMS §2.7b).
 - The range's targets don't move, so try the throws in the enemy lab.
 
+## 4b. Reply All (2026-12-28, Claude's call, awaiting playtest)
+
+The Legendary melee weapon: a glaive with the two arrowheads of a reply-all button for a blade. **The rule it changes: enemy shots are your ammunition.** Every other weapon wants you out of the line of fire, this one wants you in it.
+Code `combat/reply`, numbers in `ReplyTuning`, stand-in model from `art/items/reply_all_model.py`.
+
+- **LMB,** held to repeat every 10 ticks: 3.8 blocks, 150°, 18 damage. That is 36 a second, a little under the Blade, when nobody shoots at you.
+- **Every enemy shot the swing meets** is gone. The first five go back: 14 damage to whoever fired, and a copy for 7 to each of the four others nearest, within 24 blocks. A sender who is dead or unknown is replaced by the nearest enemy.
+- A swing catches shots in its first 5 ticks, so half of the time it doesn't: when you swing still counts. It reaches 0.8 blocks farther for shots than for enemies.
+- **RMB:** once all the way round, 4.4 blocks, 24 damage, up to ten shots. Then 24 ticks before the next swing.
+- **Any colour** goes back, parcels and sand too. Waves along the floor too, if they are shots by code (`KcEnemyProjectile`). Beams, blows and blasts don't.
+- A reply always arrives, through walls too. It can set items off, at half their chance, as a hit that an item made.
+- **The danger in it:** you have to stand in front of what shoots. What charges at you, and beams, still hurt.
+- **For the director:** strongest against crowds that shoot (Spinners, Broadcasters, Uploaders), plain against those that don't (Tokens, Scrapers, Digger). Mix both, never only one.
+
+**Brief for the model** (an item, so a script may write the finished files, as for the golden things): about 2.2 blocks long, held at the middle, arrows forward (−Z).
+Two arrowheads one behind the other, both pointing forward like the icon, the front one off-white and the back one gold, each with a thin teal edge that glows. The icon's curved tail runs from the back arrow down the pole as a ribbon of brass.
+Dark pole, leather grip, gold bands, an envelope's wax seal in orange where the head meets the pole. It must read as the icon from the side at slot size, and its flat side faces the swing.
+Files: `models/item/reply_all.json`, `textures/item/reply_all.png`; the first and third person poses of the stand-in may be kept.
+
 ## 5. Spells
 
 Redone on 2026-12-27: see [../MAGIC.md](../MAGIC.md). Still true from the first version: every cast fires `ON_CAST`, book charges

@@ -104,6 +104,8 @@ neoForge {
             gameDirectory = project.file('build/selftest/' + (project.findProperty('seed') ?: '100'))
             // -Players=2: each run goes on into a second layer. While there is only one, it is the same again.
             systemProperty 'killclaude.dev.runSelfTest.layers', (project.findProperty('layers') ?: '1').toString()
+            // -Pwhole: each run is one as the hub's gate starts it, through every layer and the ending, and the profile is checked after it.
+            systemProperty 'killclaude.dev.runSelfTest.whole', project.hasProperty('whole').toString()
             systemProperty 'killclaude.dev.runSelfTest.wing', (project.findProperty('wing') ?: '').toString()
             systemProperty 'killclaude.dev.runSelfTest.map', (project.findProperty('map') ?: '').toString()
             // -Pboss=line_of_sight: only that branch's boss, fought with the real tool. Pictures in build/room-review/boss/.

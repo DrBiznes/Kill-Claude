@@ -82,6 +82,7 @@ public final class WorldTableRenderer implements BlockEntityRenderer<WorldTableB
 
     private final Map<WorldTableBlock.Table, Seen> seen = new WeakHashMap<>();
     private final Map<ResourceLocation, GeoObjectRenderer<Piece>> models = new HashMap<>();
+    private final Map<ResourceLocation, Boolean> made = new HashMap<>();
     private final WorldLabel label;
 
     private WorldTableRenderer(BlockEntityRendererProvider.Context context) {
@@ -104,7 +105,8 @@ public final class WorldTableRenderer implements BlockEntityRenderer<WorldTableB
         follow(now, MyProfile.get(Unveiled.PART).get(world.id()), level, Vec3.atBottomCenterOf(table.getBlockPos()).add(0, TOP, 0));
 
         double since = now.pulled == 0 ? SHEET_GONE : (Util.getMillis() - now.pulled) / 1000.0;
-        boolean covered = now.stage == MiniWorld.COVERED;
+        // The sheet stays on a world whose model is still being made.
+        boolean covered = now.stage == MiniWorld.COVERED || !made(world.model());
         now.sheet.plays = covered ? IDLE : REVEAL;
         now.world.plays = now.stage == MiniWorld.FINISHED ? IDLE : UNFINISHED;
         Direction faces = table.getBlockState().getValue(WorldTableBlock.FACING);
@@ -117,7 +119,11 @@ public final class WorldTableRenderer implements BlockEntityRenderer<WorldTableB
         if (!covered && since >= WORLD_SHOWS) draw(world.model(), now.world, pose, buffers, light, partial);
         if (covered || since < SHEET_GONE) draw(SHEET, now.sheet, pose, buffers, light, partial);
         pose.popPose();
-        label.draw(table, world, covered ? null : mine.get(world.id()), pose, buffers);
+        label.draw(table, world, now.stage == MiniWorld.COVERED ? null : mine.get(world.id()), pose, buffers);
+    }
+
+    private boolean made(ResourceLocation model) {
+        return made.computeIfAbsent(model, id -> Minecraft.getInstance().getResourceManager().getResource(id.withPath(path -> "geo/block/" + path + ".geo.json")).isPresent());
     }
 
     private static void follow(Seen now, int stage, Level level, Vec3 at) {

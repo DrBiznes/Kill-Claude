@@ -24,7 +24,7 @@ public final class PlaygroundSelfTestClient {
     private PlaygroundSelfTestClient() {}
 
     private static final int EVERY_TICKS = 20;
-    private static final int MAX_SHOTS = 240;
+    private static final int MAX_SHOTS = 900;
 
     private static int ticks;
     private static int shots;
@@ -37,6 +37,7 @@ public final class PlaygroundSelfTestClient {
         if (keys.isEmpty() && walking.isEmpty()) return;
         // Pressed once and let go, as a click is.
         if (keys.contains("k") && !walking.contains("k")) net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+        if (keys.contains("1") && !walking.contains("1")) net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
         walking = keys;
         mc.options.keyUp.setDown(keys.contains("w"));
         mc.options.keyLeft.setDown(keys.contains("a"));
@@ -56,8 +57,8 @@ public final class PlaygroundSelfTestClient {
         if (PlaygroundSelfTest.openInventory == 1) point(mc, 1, 1);
         if (PlaygroundSelfTest.openInventory < 2 || !(mc.screen instanceof InventoryScreen screen)) return;
         for (Slot slot : screen.getMenu().slots) {
-            // 2: an item that changes a stat. 3: a closed slot.
-            if (PlaygroundSelfTest.openInventory == 3 ? slot.index != PackRules.AMMO_FROM - 1
+            // 2: an item that changes a stat. 3: a slot for ammo.
+            if (PlaygroundSelfTest.openInventory == 3 ? slot.index != PackRules.AMMO_FROM
                     : !(slot.getItem().getItem() instanceof PassiveItem item) || item.passive() != Passive.LOW_LATENCY) continue;
             double scale = mc.getWindow().getGuiScale();
             point(mc, (screen.getGuiLeft() + slot.x + 8) * scale, (screen.getGuiTop() + slot.y + 8) * scale);
@@ -100,12 +101,15 @@ public final class PlaygroundSelfTestClient {
             mc.options.keyPlayerList.setDown(PlaygroundSelfTest.holdList);
             inventory(mc);
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);
+            mc.options.keyShift.setDown(PlaygroundSelfTest.holdSneak);
             mc.options.keyDown.setDown(PlaygroundSelfTest.holdBack || JumpRobot.back);
             BladeRobot.tick(mc, PlaygroundSelfTest.bladeKeys);
             walk(mc, PlaygroundSelfTest.walk);
             CameraType camera = PlaygroundSelfTest.frontCamera() ? CameraType.THIRD_PERSON_FRONT
                     : PlaygroundSelfTest.backCamera ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON;
-            if (mc.options.getCameraType() != camera) mc.options.setCameraType(camera);
+            // A driven machine sets the camera itself.
+            boolean driving = com.killclaude.ending.drive.GuardianRideEntity.isDriving(mc.player);
+            if (!driving && mc.options.getCameraType() != camera) mc.options.setCameraType(camera);
             if (shots >= MAX_SHOTS || ++ticks % (PlaygroundSelfTest.closeUp ? 4 : EVERY_TICKS) != 0) return;
             String name = String.format(Locale.ROOT, "kc_selftest_%03d.png", shots++);
             Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), message -> {});
