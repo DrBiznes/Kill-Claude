@@ -91,7 +91,9 @@ final class Drive {
         List<String> beaten = site.run.beaten();
         for (int i = beaten.size() - 1; i >= 0; i--) {
             ResourceLocation id = beaten.get(i).contains(":") ? ResourceLocation.parse(beaten.get(i)) : KcIds.id(beaten.get(i));
-            out.add(Machine.of(id));
+            Machine machine = Machine.of(id);
+            // A boss without a seat of its own yet leaves its place to the one before.
+            if (machine.boss.equals(id)) out.add(machine);
         }
         if (out.isEmpty()) out.add(Machine.TUTORIAL);
         out.add(Machine.ROUGH_DRAFT);

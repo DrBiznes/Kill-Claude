@@ -3,30 +3,26 @@ package com.killclaude.ending.drive;
 import com.killclaude.KcIds;
 import net.minecraft.resources.ResourceLocation;
 
-/** What a driven machine looks like: the model of a final boss, and which of its animations go with what the driver does. */
+/** What a driven machine looks like. Each model has the same {@code drive_} animations. */
 public enum Machine {
-    TUTORIAL("tutorial", "attack_stamp", "attack_charge", "stunned"),
-    CASTLE_KING("castle_king", "attack_leap", "attack_bucket", "stunned"),
-    /** Claude's first try at a Guardian. */
-    ROUGH_DRAFT("rough_draft", "drive_punch", "drive_charge", "collapse");
+    TUTORIAL("tutorial", "stunned"),
+    CASTLE_KING("castle_king", "stunned"),
+    /** What the real Claude made out of scaffolding, for whoever has no freed boss to sit in. */
+    ROUGH_DRAFT("rough_draft", "collapse");
 
-    /** The boss, whose files the machine borrows. */
+    /** Whose model it is. */
     public final ResourceLocation boss;
-    /** Played once for a punch, and over and over in a charge. */
-    public final String punch, charge;
-    /** How it falls apart, and lies there. */
+    /** How it gives out at the end of the road, and lies there. */
     public final String end;
 
-    Machine(String boss, String punch, String charge, String end) {
+    Machine(String boss, String end) {
         this.boss = KcIds.id(boss);
-        this.punch = punch;
-        this.charge = charge;
         this.end = end;
     }
 
-    /** The one that goes with a run's final boss. Bosses without a model of their own borrow the first. */
+    /** The one that goes with a run's final boss. For a boss without a seat it is the Rough Draft. */
     public static Machine of(ResourceLocation boss) {
         for (Machine machine : values()) if (machine.boss.equals(boss)) return machine;
-        return TUTORIAL;
+        return ROUGH_DRAFT;
     }
 }

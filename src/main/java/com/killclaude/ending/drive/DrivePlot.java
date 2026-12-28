@@ -38,6 +38,7 @@ public final class DrivePlot extends BasicStation {
         return List.of(
                 StationButton.action("king", "The Castle King", "sneak: get out", player -> drive(player, Machine.CASTLE_KING)),
                 StationButton.action("tutorial", "The Tutorial", "sneak: get out", player -> drive(player, Machine.TUTORIAL)),
+                StationButton.action("draft", "The Rough Draft", "sneak: get out", player -> drive(player, Machine.ROUGH_DRAFT)),
                 StationButton.action("again", "Build the", "walls again", player -> {
                     Plot plot = PlaygroundBuilder.plot(this);
                     if (plot != null) fill(player.serverLevel(), plot);
