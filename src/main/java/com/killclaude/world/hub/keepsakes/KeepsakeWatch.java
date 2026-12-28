@@ -74,7 +74,7 @@ final class KeepsakeWatch {
         if (event instanceof RunEvent.WoolTaken wool) freed(run, Wings.get(wool.branch()).boss());
         if (!(event instanceof RunEvent.Over over)) return;
         pay();
-        if (!run.stage() && (over.outcome() == Run.Outcome.WON || over.outcome() == Run.Outcome.NEXT)) freed(run, run.finalBoss().entity());
+        if (over.outcome() == Run.Outcome.WON || over.outcome() == Run.Outcome.NEXT) freed(run, run.finalBoss().entity());
         RunLog.End end = switch (over.outcome()) {
             case WON -> RunLog.End.WON;
             case WIPED -> RunLog.End.LOST;
