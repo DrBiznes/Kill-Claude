@@ -35,6 +35,8 @@ final class ItemScripts {
         press(buttons, "items/reset", 5); // Tokens left in the saved world by an earlier run
         for (String id : new String[] {"common", "uncommon", "rare", "legendary", "many", "healing", "patch", "update", "container", "pieces", "tokens"}) {
             press(buttons, "items/" + id, 10);
+            // One of everything is more than a pack holds, and what comes next would lie on the ground.
+            if (id.equals("many")) press(buttons, "player/clear_inv", 10);
         }
         press(buttons, "rolls/chest", 10);
         press(buttons, "hookshot/take", 10);

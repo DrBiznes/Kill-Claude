@@ -135,25 +135,27 @@ final class FirstLotScript {
         press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
         for (String build : new String[] {"build_bleed", "build_crit", "build_chain", "pair_missiles", "pair_lightning", "pair_bands"}) {
-            then(10, player -> stage(player, EnemyEntities.SPINNER.get(), 6, true, GunBuilds.create("token_stream")));
-            // The board stands so far from the arena that its command block sleeps, so the robot walks over as a person would.
+            // The board stands so far from the arena that its command block sleeps, so the robot walks over as a person would. The
+            // crowd comes after, or it would be gone by then.
             PlacedButton board = buttons.get("builds/" + build);
-            then(10, player -> player.teleportTo(player.serverLevel(), board.buttonPos().getX() + 0.5, board.buttonPos().getY(), board.buttonPos().getZ() + 0.5, 0f, 0f));
+            then(10, player -> {
+                player.getInventory().clearContent();
+                player.teleportTo(player.serverLevel(), board.buttonPos().getX() + 0.5, board.buttonPos().getY(), board.buttonPos().getZ() + 0.5, 0f, 0f);
+            });
             press(buttons, "builds/" + build, 10);
-            then(5, player -> {
-                player.teleportTo(player.serverLevel(), 0.5, Playground.STAND_Y, -20.5, 0f, 0f);
-                look(player, new Vec3(0.5, Playground.STAND_Y + 0.9, -14));
-                if (player.getInventory().items.stream().noneMatch(stack -> stack.getItem() instanceof com.killclaude.items.PassiveItem)) {
-                    com.killclaude.KillClaude.LOGGER.error("[selftest] FAIL {} gave no items", build);
-                }
+            then(10, player -> {
+                java.util.List<ItemStack> kit = new java.util.ArrayList<>(java.util.List.of(GunBuilds.create("token_stream")));
+                player.getInventory().items.stream().filter(stack -> stack.getItem() instanceof com.killclaude.items.PassiveItem).forEach(stack -> kit.add(stack.copy()));
+                if (kit.size() == 1) com.killclaude.KillClaude.LOGGER.error("[selftest] FAIL {} gave no items", build);
+                stage(player, EnemyEntities.SPINNER.get(), 6, true, kit.toArray(ItemStack[]::new));
             });
             then(1, player -> CROWD.forEach(e -> e.setHealth(e.getMaxHealth())));
-            // Eight hits of a gun's size, one after another.
+            // Eight hits of a gun's size, one after another. The bands want bigger ones.
             for (int i = 0; i < 8; i++) {
                 then(4, player -> CROWD.stream().filter(LivingEntity::isAlive).findFirst().ifPresent(e -> com.killclaude.combat.Combat.api().damage(
-                        com.killclaude.combat.DamageEvent.of(player, e, com.killclaude.KcIds.id("test"), com.killclaude.combat.DamageEvent.Kind.RANGED, 4))));
+                        com.killclaude.combat.DamageEvent.of(player, e, com.killclaude.KcIds.id("test"), com.killclaude.combat.DamageEvent.Kind.RANGED, build.equals("pair_bands") ? 30 : 4))));
             }
-            then(20, player -> hurt(build + ", eight hits of 4"));
+            then(20, player -> hurt(build + ", eight hits"));
             then(20, player -> frontCamera = true);
             then(5, player -> frontCamera = false);
         }
