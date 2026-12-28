@@ -19,7 +19,13 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Its own small item for now, so that a score never hangs on another weapon's numbers. The bar on it is what is loaded.
  */
-public class PeaShooterItem extends Item {
+public class PeaShooterItem extends Item implements com.killclaude.items.ItemKind.Kinded {
+    /** A tool: It fights nothing. */
+    @Override
+    public com.killclaude.items.ItemKind kind() {
+        return com.killclaude.items.ItemKind.TOOL;
+    }
+
     public static final int LOADS = 6, RELOAD_TICKS = 16, BETWEEN_TICKS = 4;
     public static final double RANGE = 64;
 

@@ -10,7 +10,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 /** A carrot for the horse you sit on: a burst of speed. You carry six, and one grows back every five seconds (README §3). */
-public class RanchCarrotItem extends Item {
+public class RanchCarrotItem extends Item implements com.killclaude.items.ItemKind.Kinded {
+    /** Eaten by the horse, and it grows back. */
+    @Override
+    public com.killclaude.items.ItemKind kind() {
+        return com.killclaude.items.ItemKind.CONSUMABLE;
+    }
+
     public static final int MOST = 6, REGROW_TICKS = 100;
 
     public RanchCarrotItem(Properties properties) {
