@@ -14,6 +14,15 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Second playtest of 0.1.0, 2026-12-28
+
+| james said | What was done | Now |
+|---|---|---|
+| "I really dont like our mysterbox or any of the shrines [...] everything isnt big enough" and "at least 2 blocks wide" | New models with animations, two to three blocks wide: the box with a hammer and reels, a gong, a mountain (CHESTS §5a) | **Waiting** |
+| "all our chest models also need to be redesigned their sizes are fine its just the model and textures are no good" and "they arent cohesive at all" | A third set, all seven from one workshop, same sizes (CHESTS §5) | **Waiting** |
+| "the opening animations are good except for the legendary opening animation thats no good" | The golden chest has a new opening, the others keep theirs (CHESTS §5) | **Waiting** |
+| "do another pass on chess placement and location now that they are two wide" | Every chest and shrine has free room in front, and the level checks ask for it. Cold Storage gets new places with its new town | **Waiting** |
+
 ## Playtest of 0.1.0, 2026-12-27
 
 | james said | What was done | Now |

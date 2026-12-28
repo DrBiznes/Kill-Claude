@@ -41,7 +41,7 @@ public final class WeaponLootModule {
             () -> BlockEntityType.Builder.of(ShrinePlate.Card::new, UPDATE_PLATE.get(), GAMBLE_PLATE.get()).build(null));
 
     private static BlockBehaviour.Properties stone(MapColor color) {
-        return BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().sound(SoundType.LODESTONE).lightLevel(state -> 10);
+        return BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn().sound(SoundType.LODESTONE).lightLevel(state -> 10);
     }
 
     /** For the client's renderer. */

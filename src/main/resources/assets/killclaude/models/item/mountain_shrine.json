@@ -1,3 +1,6 @@
 {
-  "parent": "killclaude:block/mountain_shrine"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "killclaude:item/mountain_shrine"
+  }
 }

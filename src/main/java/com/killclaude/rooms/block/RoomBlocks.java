@@ -1,6 +1,8 @@
 package com.killclaude.rooms.block;
 
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.shrine.RunShrineBlock;
+import com.killclaude.rooms.shrine.ShrineKind;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -38,8 +40,8 @@ public final class RoomBlocks {
 
     // What a run's money goes into and comes out of (docs/LOOT.md). The chests are in rooms/chest.
     public static final DeferredBlock<LootBlock> TOKEN_STASH = loot("token_stash", MapColor.GOLD, 7, 3, 7);
-    public static final DeferredBlock<LootBlock> COMBAT_SHRINE = loot("combat_shrine", MapColor.COLOR_RED, 11, 2, 16);
-    public static final DeferredBlock<LootBlock> MOUNTAIN_SHRINE = loot("mountain_shrine", MapColor.COLOR_LIGHT_BLUE, 11, 1, 16);
+    public static final DeferredBlock<LootBlock> COMBAT_SHRINE = shrine("combat_shrine", MapColor.COLOR_RED, ShrineKind.COMBAT);
+    public static final DeferredBlock<LootBlock> MOUNTAIN_SHRINE = shrine("mountain_shrine", MapColor.COLOR_LIGHT_BLUE, ShrineKind.MOUNTAIN);
 
     /** Where one of the shop's goods floats: takes the click, draws nothing. */
     public static final DeferredBlock<LootBlock> SHOP_SPOT = BLOCKS.register("shop_spot", () -> new LootBlock(BlockBehaviour.Properties.of().mapColor(MapColor.NONE)
@@ -49,6 +51,11 @@ public final class RoomBlocks {
         // Solid however low it is, or flowing water washes it away: there is a stash on the bottom of the Greenhouse's basin.
         return BLOCKS.register(id, () -> new LootBlock(BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn()
                 .sound(SoundType.COPPER).lightLevel(state -> state.getValue(LootBlock.USED) ? 0 : light), inset, height));
+    }
+
+    private static DeferredBlock<LootBlock> shrine(String id, MapColor color, ShrineKind kind) {
+        return BLOCKS.register(id, () -> new RunShrineBlock(BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn()
+                .sound(SoundType.COPPER).lightLevel(state -> state.getValue(LootBlock.USED) && kind == ShrineKind.COMBAT ? 0 : 11), kind));
     }
 
     static {
