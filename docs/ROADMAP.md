@@ -9,7 +9,7 @@ something, updates it in the same pull request.
 
 | | What | james plays |
 |---|---|---|
-| 1 | **Running, first pieces in the trunk:** physics (board PHYSICS TOYS), the hub's places, mail tubes and people. The Firework Shed, the first set of generated combat rooms, is "pretty fun" (james), so it goes into real runs and a second set follows | The playground: new layouts, things to throw, the tubes. The Tutorial again |
+| 1 | **Running, first pieces in the trunk:** physics (PHYSICS TOYS in the playground), the hub's places, mail tubes and people. The Firework Shed, the first set of generated combat rooms, is "pretty fun" (james), so it goes into real runs and a second set follows | The playground: new layouts, things to throw, the tubes. The Tutorial again |
 | 2 | **Running:** weapons and items (in the trunk: Reply All, Attention Head, Backprop, defence, luck, bleeding, the bands and the Legendaries of COMBAT §3c, unlocks for all of them; weapon versions and the weapon shrine, all 41 guns in the loot; next: james plays them, then melee weapons with chains of their own), enemies (Ping, Pop-up, Scraper, tags and casts), chests with their own models, the Blockbench queue. The building blocks are done | Small lots in the playground, to balance |
 | 2b | **Built, from playtest four and five:** the new Greenhouse, The Tutorial without tools, item kinds and ammo slots, the Hotfix, difficulty levels, seven kinds of chest, playtest stats, the game in the new hub, no armour. **Still coming:** movement as items, the two Hookshot branches | New to james in playtest six |
 | 3 | **When the clean-up is done:** playtest stats first, then layer 1 revisions and The Sandbox | Layer 1 with what is new, recorded |
@@ -28,7 +28,7 @@ something, updates it in the same pull request.
 1. **The chests once more:** built: their lighting, larger, a shaft of light, an unlock moment, other spots each run and more with luck. The new models in Minecraft's own style are built too, with a tank for the medical one (CHESTS §5).
 2. **Less floating text:** built, waits for a playtest (ROOM_KIT §4c).
 
-**The second sound pass is in [PR 183](https://github.com/DrBiznes/Kill-Claude/pull/183), merged:** music for all layers, bosses and the ending, waterfalls, streams and each world's air, and enemy voices ([SOUND.md](SOUND.md) §3a, §4a). It waits for james to listen on the playground boards MUSIC and WATER AND AIR (§5).
+**The second sound pass is in [PR 183](https://github.com/DrBiznes/Kill-Claude/pull/183), merged:** music for all layers, bosses and the ending, waterfalls, streams and each world's air, and enemy voices ([SOUND.md](SOUND.md) §3a, §4a). It waits for james to listen in the playground, under MUSIC and WATER AND AIR (§5).
 Next in line: old direct sound calls moved to names of ours (S4), then the director's moments (S5).
 
 **The Sandbox is cut to what a playable run needs.** Left out for now, to be added later: nothing reported yet.
@@ -159,8 +159,8 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 |---|---|
 | **Second buildings on The Terraces:** The Clock Tower and The Playhouse? **Second final boss:** The Welcome Party? (**Proposed**, ROOMS §3b, BOSSES §1a) | Yes to all three |
 | **The Sandbox's feature:** the sand yacht? **The Workshop's:** the bellows? (**Proposed**, ROOM_KIT §4f) | Yes to both. The yacht is tried in the playground first |
-| **Which songs play where, and does the water and air sound right?** Listen on the playground boards MUSIC and WATER AND AIR (SOUND §3a, §4a), once PR 183 is in the build | Our first choice plays |
-| **Is the sand yacht fun?** Ride it on the board SAND YACHT. The Sandbox's dunes are shaped round it | The dunes wait |
+| **Which songs play where, and does the water and air sound right?** Listen in the playground, under MUSIC and WATER AND AIR (SOUND §3a, §4a), once PR 183 is in the build | Our first choice plays |
+| **Is the sand yacht fun?** Ride it in the playground, under SAND YACHT. The Sandbox's dunes are shaped round it | The dunes wait |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer

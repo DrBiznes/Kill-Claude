@@ -30,7 +30,7 @@ The fourth branch, the sled or the bell, and the detail pass come after that.
 | Step | What | Copy from |
 |---|---|---|
 | **1. The land** | A class that returns a `Site`, with its places as `Plot`s. One line at the end of `ALL` in `rooms/level/Levels`, so that `levelViews -Plevel=<id>` knows it | `rooms/content/sandbox/Sandbox` |
-| **2. A board** | One `@PlaygroundStation` in your package that extends `WorldStation`, with a button for each part of the land. Branches and bosses get their buttons by themselves | `SandboxStation`, `SandboxWalk` |
+| **2. A page of the playground's menu** | One `@PlaygroundStation` in your package that extends `WorldStation`, with a button for each part of the land. Branches and bosses get their buttons by themselves | `SandboxStation`, `SandboxWalk` |
 | **3. The layer** | `public static final Layer LAYER` in your package: id, landmark spots, land, branches, final bosses. One entry in `Layers.ALL`. Then take the line from step 1 out of `Levels`: a layer brings its own maps and branches | `Onboarding.LAYER` |
 | **4. Its text** | `killclaude.map.<id>`, `killclaude.map.<id>.sub`, and `killclaude.wing.<branch>` with its `.sub` for each branch, in files of your own in `src/main/lang/en_us/layers/<id>/` | `layers/terraces/`, and the map's keys in `hud.json` |
 | **5. A run on it alone** | `/killclaude run start <id>` plays it by itself. Give it a button | The button for The Terraces |

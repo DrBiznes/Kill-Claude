@@ -76,7 +76,7 @@ Versions are pinned in `gradle.properties` (NeoForge, Parchment, GeckoLib). Chan
 | Package | Responsibility |
 |---|---|
 | `world` | The game's own save and where logins land (`Home`), the run stash and the test arena |
-| `playground` | The dev test world: boards, weapon range, enemy lab. A new board is one class marked `@PlaygroundStation`, in your own package |
+| `playground` | The dev test world and its menu (Q): weapon range, enemy lab. A new page is one class marked `@PlaygroundStation`, in your own package |
 | `lobby` | The invite lobby: row at the hub's way in, fixed camera, starting items, opening the world through e4mc |
 | `join` | Turns away players without the mod or with another build of it |
 | `watch` | Watching a run instead of playing: who joins mid run, and the bench in the hub |
@@ -118,7 +118,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 - **Dev commands** live under `/killclaude ...` (TECH_ARCHITECTURE §6).
 - Every inside-run state change must be undoable on any exit route (win, wipe, disconnect, crash).
   The stash of what you had in the hub is written to disk immediately.
-- Translation keys go in the feature's own file under `src/main/lang/en_us/` (the build joins them into one); no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the board's class.
+- Translation keys go in the feature's own file under `src/main/lang/en_us/` (the build joins them into one); no hard-coded player-facing strings. Playground labels are the exception: only testers see them, so they are plain text in the page's class.
 
 ## Models and animation (GeckoLib + Blockbench)
 

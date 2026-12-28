@@ -27,7 +27,7 @@ public final class WeaponShrineStation extends BasicStation {
     private static final int TOKENS = 200;
 
     public WeaponShrineStation() {
-        super("weapon_shrine", "WEAPON SHRINE", District.PLOTS, 8, Blocks.CYAN_CONCRETE);
+        super("weapon_shrine", "WEAPON SHRINE", District.LOOT, 8, Blocks.CYAN_CONCRETE);
     }
 
     @Override

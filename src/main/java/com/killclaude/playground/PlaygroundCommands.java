@@ -13,6 +13,7 @@ import com.killclaude.physics.PhysicsRegistry;
 import com.killclaude.physics.PlatformProps;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.world.ArenaSpawner;
+import com.killclaude.playground.menu.PlaygroundMenu;
 import com.killclaude.world.Playground;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -70,19 +71,16 @@ public final class PlaygroundCommands {
                 .then(locator());
     }
 
-    /** What a board's button runs when it has an action of its own instead of a command. */
+    /** The same as pressing the button in the menu. */
     private static int press(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer player = playgroundPlayer(ctx.getSource());
         if (player == null) return 0;
         String key = StringArgumentType.getString(ctx, "station") + "/" + StringArgumentType.getString(ctx, "button");
-        for (BoardLayout.PlacedButton placed : PlaygroundBuilder.placedButtons()) {
-            if (!placed.key().equals(key) || placed.button().action() == null) continue;
-            placed.button().action().accept(player);
-            PlaygroundBuilder.refresh(player.serverLevel());
-            return 1;
+        if (PlaygroundMenu.find(key) == null) {
+            ctx.getSource().sendFailure(Component.translatable("killclaude.playground.error.no_button", key));
+            return 0;
         }
-        ctx.getSource().sendFailure(Component.translatable("killclaude.playground.error.no_button", key));
-        return 0;
+        return PlaygroundMenu.run(player, key).success() ? 1 : 0;
     }
 
     // ---- Moves console: the items that give a move, and lending one -------

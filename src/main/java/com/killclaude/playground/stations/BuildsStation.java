@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Blocks;
 @PlaygroundStation
 public final class BuildsStation extends BasicStation {
     public BuildsStation() {
-        super("builds", "BUILDS", District.PLOTS, 21, Blocks.PURPLE_CONCRETE);
+        super("builds", "BUILDS", District.LOOT, 21, Blocks.PURPLE_CONCRETE);
     }
 
     @Override

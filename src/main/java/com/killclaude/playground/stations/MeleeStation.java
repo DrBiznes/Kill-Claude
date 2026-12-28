@@ -24,7 +24,7 @@ public final class MeleeStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         List<StationButton> out = new ArrayList<>(WeaponLoot.all().stream().filter(e -> KINDS.contains(e.kind())).map(e -> StationButton.action(e.id(), e.stack().get().getHoverName().getString(),
-                e.tier().name().toLowerCase(Locale.ROOT), player -> Hands.give(player, e.stack().get()))).toList());
+                e.tier().name().toLowerCase(Locale.ROOT), player -> Hands.give(player, e.stack().get())).with(e.stack())).toList());
         // A grenade is a supply: it has no tier.
         out.add(StationButton.action("hard_reset", new ItemStack(ThrownModule.HARD_RESET.get()).getHoverName().getString(), "four",
                 player -> Hands.give(player, new ItemStack(ThrownModule.HARD_RESET.get(), 4))));

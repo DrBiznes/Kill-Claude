@@ -64,7 +64,7 @@ final class SetScripts {
     private static void play(Map<String, PlacedButton> buttons, RoomSet which, String station, String lastBoss) {
         set = which;
         Board board = PlaygroundBuilder.layout().boards().stream().filter(b -> b.station().id().equals(station)).findFirst().orElseThrow();
-        Vec3 at = Vec3.atCenterOf(board.first()).add(Vec3.atLowerCornerOf(board.along().getNormal()).scale(board.columns())).add(Vec3.atLowerCornerOf(board.facing().getNormal()).scale(5));
+        Vec3 at = Vec3.atCenterOf(board.front()).add(Vec3.atLowerCornerOf(board.facing().getNormal()).scale(5));
         view(60, at.x, Playground.STAND_Y, at.z, board.facing().getOpposite().toYRot(), -8, false);
         Layout.Plan[] last = {null};
         // Again when it is played: the steps are written down before any of them runs.

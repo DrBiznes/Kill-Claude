@@ -21,11 +21,6 @@ public final class BossStation extends BasicStation {
     }
 
     @Override
-    public int rows() {
-        return 3;
-    }
-
-    @Override
     public List<StationButton> buttons() {
         List<StationButton> out = new ArrayList<>();
         out.add(StationButton.command("again", "Again", "the last one", "killclaude run again"));

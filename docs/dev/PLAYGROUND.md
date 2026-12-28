@@ -3,8 +3,11 @@
 Decided 2026-11-30 (user): playtests must not need typed commands. There is one flat test world with
 things to do in it, and every test action is a button.
 
+Decided 2026-12-28 (user): the buttons are in **one menu on a key**, as in Garry's Mod, and not on walls in the map. It opens on
+what belongs to the place you stand in.
+
 **Rule for every later slice:** anything the user is meant to playtest gets a button in the
-playground in the same slice. A typed `/killclaude` command is wiring, not a way to play.
+playground's menu in the same slice. A typed `/killclaude` command is wiring, not a way to play.
 
 ## Start it
 
@@ -16,46 +19,56 @@ Press **Playground** on the main menu, or start straight into it:
 
 - The first run creates a save called `kc_playground` (creative, cheats on, no mob spawning, fixed
   noon) and opens it. Later runs open it directly; there is no menu to click through.
-- You land on the plaza in adventure mode, looking at the enemy lab with the arena behind it.
+- You land on the plaza in adventure mode, looking at the arena.
 - It is apart from the game: Singleplayer opens another save, and winning a run here does not save Claude there.
-- The world is disposable. Delete `run/saves/kc_playground` to start over, or press **Rebuild**. It also builds itself
-  again at login whenever a board or a plot was added or changed.
+- The world is disposable. Delete `run/saves/kc_playground` to start over, or press **Rebuild** (Player). It also builds itself
+  again at login whenever its ground was changed.
 - `gradlew runClient` opens the game itself, on its main menu. Quitting the playground to the title shows
   the same menu, and Play there opens the game's own save.
 
-Co-op on a dedicated server: `gradlew runPlaygroundServer`. It needs `enable-command-block=true` in
-`run/server.properties`, and the Minecraft EULA accepted in `run/eula.txt`.
+Co-op on a dedicated server: `gradlew runPlaygroundServer`. It needs the Minecraft EULA accepted in
+`run/eula.txt`.
 
 ## What is in it
 
 Dimension `killclaude:playground`: flat grass at Y 64, void biome (no mobs, no weather), permanent
 noon. It is a combat zone (`CombatZones`), so weapons, enemies, our HP and the HUD all work.
 
-Since 2026-12-27 it is laid out in **districts**, with a road between them. Each has a few boards: a wall with a big title over it, a glowing sign for
-each button and the button in front of it. The **GO TO** board on the plaza takes you to any district, so nobody has to walk.
+### The menu
 
-| District | Where | What is there |
+Press **Q** (the key for dropping things, whatever yours is; with Ctrl it still drops). Tap it to open and close the menu, or hold it and let go.
+
+- **It opens where you are:** on the guns at the weapon range, on the enemies in the arena, on SLED RUN beside the sled. If you picked another page there, it comes back to that one. The bottom left of the screen
+  names the place when you come to it.
+- **In a run or in the hub** it opens on that world's page or on the hub's. A press there takes you back to the playground first and then does it, and **Back to the playground** is at the top.
+- On the left are the parts of the playground, each with its pages; a star marks the part you are in. **Go there** takes you to the place a page is about.
+- **Search** (Tab) looks through every button by its name, what it says and its page. Enter presses the first.
+- **Used last** holds the last nine buttons you pressed.
+- It stays open while you take things and turn switches, and closes when a button takes you somewhere. The world goes on behind it. What a button answers is at the bottom.
+
+### The map
+
+| Part | Where | What is there |
 |---|---|---|
-| **Plaza** | spawn `(0, 65, -46)`, facing south | PLAY A RUN, WORLDS, GO TO, PLAYER |
-| **Rooms** | north edge of the plaza | BAKED ROOMS, LOCATOR. The rooms are stamped north of it |
-| **Enemy lab** | south edge of the plaza, facing the arena at `(0, 0)` | ENEMIES, FIGHT. The arena is the M1 arena at the same coordinates as `killclaude:arena`, with **no walls** |
-| **Weapon range** | east, `x 46..113`, `z -61..-28` | GUNS, RARE GUNS, MAGIC, BLADES + THROWN, TARGETS, and a lane 40 blocks long |
-| **Items and loot** | between plaza and range | ITEMS, ONE ITEM, RARE ITEM, START SETS, and a working **weapon shrine** |
-| **Moves** | east of the arena | MOVES, CAMERA, the moves course and the jump course |
-| **Hookshot range** | west of the arena | HOOKSHOT, three anchors and a tower |
-| **Physics yard** | west of the plaza, yellow curb | PHYSICS. Props drop on the lantern mark |
-| **Platforms** | south of the arena, orange curb | PLATFORMS: a shuttle lane, a lift with a tower, a turntable, a water tank |
-| **Worlds** | first street south of the platforms | BOSS FIGHTS with every boss of the game, then for each world its own board, its branches, and what belongs to it: FIREWORK SHED and CHAIRLIFT, SAND WORKS, THE RINK, GOLDEN THINGS. At the end SHOPKEEPERS, LOCALS, A LOST ONE |
-| **The hub** | the next street | THE HUB (replays the opening, STORY §2c, and leads to both hub worlds and Claude's study, [HUB.md](../HUB.md) §9, §10) and everything else that stands or lives there |
-| **The ending** | the next street | THE LONG WAY HOME (whole or from any stretch, [FINALE.md](../FINALE.md) §1), THE LAST FIGHT, CREDITS, BE A GUARDIAN, THE BIG ARM |
-| **New things** | the last street, farthest south | Everything else that wants ground of its own: BUILDS, CHEST ROLLS, CHESTS, CLAUDE, LINE-UP, MUSIC and more |
+| **Start** | the plaza, spawn `(0, 65, -46)`, facing south | Pages: PLAY A RUN, PLAYER |
+| **Worlds and bosses** | | BOSS FIGHTS with every boss of the game, then for each world its own page, its branches, and what belongs to it: FIREWORK SHED and CHAIRLIFT, SAND WORKS, THE RINK, GOLDEN THINGS. At the end SHOPKEEPERS, LOCALS, A LOST ONE |
+| **Weapon range** | east, `x 46..113`, `z -61..-28` | A lane 40 blocks long. GUNS, RARE GUNS, MAGIC, BLADES + THROWN, TARGETS |
+| **Items and loot** | between plaza and range | A working **weapon shrine**. ONE ITEM, RARE ITEM, WEAPON SHRINE, ITEMS, BUILDS, CHEST ROLLS |
+| **Enemy lab** | south of the plaza | The M1 arena at the same coordinates as `killclaude:arena`, with **no walls**. ENEMIES, FIGHT |
+| **Moves** | east of the arena | The moves course and the jump course. MOVES, CAMERA |
+| **Hookshot range** | west of the arena | Three anchors and a tower |
+| **Physics yard** | west of the plaza, yellow curb | Props drop on the lantern mark |
+| **Platforms** | south of the arena, orange curb | A shuttle lane, a lift with a tower, a turntable, a water tank |
+| **Rooms and map** | north of the plaza | BAKED ROOMS are stamped there. LOCATOR |
+| **The hub** | | THE HUB (replays the opening, STORY §2c, and leads to both hub worlds and Claude's study, [HUB.md](../HUB.md) §9, §10) and everything else that stands or lives there |
+| **The ending** | | THE LONG WAY HOME (whole or from any stretch, [FINALE.md](../FINALE.md) §1), THE LAST FIGHT, CREDITS, BE A GUARDIAN, THE BIG ARM |
+| **New things** | | Everything else: CHESTS, CLAUDE, LINE-UP, MUSIC and more |
 
-**The streets** (2026-12-28) stand one behind the other, joined by an avenue at their west end. A street with many boards has a second road behind the first. The first board of each,
-**ON THIS STREET**, leads to every other board there and back to the plaza. When a run ends you stand in front of the board you started it from.
+What has ground of its own stands in rows south of the platforms, each behind a gate with its name on it and a road in front, joined by an avenue at their west end. When a run ends you stand where you started it.
 
 ### Testing weapons
 
-Stand on the range between the boards and the yellow line. Take a weapon from a board behind you, turn round and shoot east.
+Stand at the yellow line. Take a weapon from the menu and shoot east.
 - **GUNS** (Common and Uncommon), **RARE GUNS, MAGIC, BLADES + THROWN** hold every weapon a chest can drop, one button each. They read the loot list (`WeaponLoot`), so a new weapon
   shows up by itself. **START SETS**, with the items and loot, replace your inventory; the others add to it.
 - **TARGETS** puts up targets that can't die: **Row** (one each at 5, 10, 20, 30 and 40 blocks), **Crowd** (nine together at 10) or **Moving** (three speeds).
@@ -72,9 +85,9 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 - When a fight is over, chat says how long it took and what hurt you, and by how much. With **Can't be hurt** on it says what you would have taken.
 - **LINE-UP** (New things) shows all enemies and bosses side by side, from 4 or from 20 blocks away.
 
-### The other boards
+### The other pages
 
-| Board | Buttons |
+| Page | Buttons |
 |---|---|
 | **SHOPKEEPERS** (Worlds) | **Layer 1 to 4** puts you in front of that layer's shopkeeper ([../SHOPKEEPERS.md](../SHOPKEEPERS.md)). On each counter: **Buy**, **Too poor**, **Buy again**. Walk up, look at the item, talk to him, hit him, walk off. **In the shop** starts a run on The Terraces at the shop, with 40 Tokens |
 | **LOCALS** (Worlds) | The four peoples of the layers ([../LOCALS.md](../LOCALS.md)): in front whoever keeps their shop, behind them three at work. Walk up, talk to them. **Garden Shed**, **By the Bucket**, **Lost and Warm** and **Finest Findings** start a run at that shop, with 100 Tokens more. **A fight** makes them hide, **Opus is free** makes them cheer. The other four buttons give you what only they sell |
@@ -82,16 +95,15 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **BLOCKS** | Our own building blocks ([../ROOM_KIT.md](../ROOM_KIT.md) §2e): **The Terraces** and **The Sandbox** put you in front of them beside that world's materials, **What moves** in front of a lift and a sliding wall, **Puzzle tiles** steps every tile through off, on and done |
 | **FIREWORK SHED**, **SAND WORKS** (Worlds) | Combat branches laid out anew each time ([../sets/FIREWORK_SHED.md](../sets/FIREWORK_SHED.md)). **New layout** builds one and puts you at its door; its number and rooms are in the chat. **Same again**, **Boss 1** and **Boss 2** (The Party Popper and The Catherine Wheel: the room before each). **Digit 1 to 4**, then **Play number**, for one by its number. In the branch, signs at the door and beside the wool do **New layout** and **Playground**. The first press builds The Terraces too, so it takes longest |
 | **PLAY A RUN** | **Temperature**: how hard the next run is, Chilled, Toasty or Meltdown (LOOT, "Difficulty"). **Start** and **The Terraces** (a new seed each: **Start** is a whole run, one layer after another with everything you have, as from the hub's gate; **The Terraces** is that one layer), **Again** (same map and seed). **Wool show**: take one wool, place three. **Loot run**: The Terraces with 200 Tokens in your purse, at the combat shrine, to try chests and shrines. **Finale run**: the Terraces with two wools placed, on the island in front of the bell. Ring it twice: the lake drains, the island rides down and the last fight begins ([../layers/onboarding/TERRAIN.md](../layers/onboarding/TERRAIN.md) §4). The Challenge of the Mountain on the shore, pressed first, makes it harder. The first build of a map in a world takes some seconds; a bar shows it. You arrive on the entry pad with a **Leave the run** button (press it twice). Your inventory is put away and comes back however the run ends. What to look for: [../archive/FIRST_PLAYABLE.md](../archive/FIRST_PLAYABLE.md) §8 |
-| **WORLDS** (plaza) | A column for each world: **play it**, its last boss (**ring the bell**), and the way to **its boards** |
 | **BOSS FIGHTS** (Worlds) | Every boss of the game, straight to the fight, with what it needs. **Again** repeats the last one. **The Tutorial 1 to 4**: to the bell of the last fight (ring it twice), each with two other friends to help (Stargazer and Hall Monitor; Stationmaster and Dockhand; High Striker and Gardener; Party Popper and Hall Monitor) |
 | **THE TERRACES**, **THE SANDBOX**, **COLD STORAGE**, **THE CACHE** (Worlds) | **Play it**: only this layer, or with 400 Tokens at the combat shrine, with every move, in the shop, at the locals. Its last boss. **On to ...**: as if that boss were beaten, so you see the way out and arrive in the next world; from layer 3 it is the way home. **Walk it** (not The Terraces): on foot from four places, with nothing alive and no chests; the green button beside the way in leads back. The first press takes a few seconds |
-| **... : BRANCHES** (Worlds) | One column for each branch of that world: **from its door** above, **the boss** below. Everyone comes along. They read the layer's list, so a new branch is there by itself |
+| **... BRANCHES** (Worlds) | One line for each branch of that world: **from its door** on the left, **the boss** on the right. Everyone comes along. They read the layer's list, so a new branch is there by itself |
 | **PLAYER** | Heal, Can't be hurt, Clear inventory, Fight mode (adventure), Build mode (creative), Rebuild |
 | **ITEMS** | Common, Uncommon, Rare, Legendary (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. **Hotfix** (a new one), Patch, Update, **Healing** (its three passives), **Defence** (six that keep you alive), **Procs** (the nine that go off on a hit, a crit or a kill), **Lucky Seed** (press again for more), **Hurt me** (down to one heart), Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
 | **BUILDS** | Whole builds to try with any weapon: **Bleed**, **Crit**, **Chain**. And a small item with the Legendary that makes it: **Missiles**, **Lightning**, **Big crits**, and **Both bands** ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §3a, §3c) |
 | **ONE ITEM**, **RARE ITEM** | Every Common and Uncommon passive, and every Rare and Legendary one, on a button of its own. They fill themselves |
 | **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive and supply each. |
-| **WEAPON SHRINE** | Takes you to the shrine beside ITEMS with 200 Tokens, and with a gun, the Blade or a wand from layer 1. **Layer 1** to **4** set which layer it thinks it is on: what it gives, what an update brings, the prices, and the version of what the other boards roll ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §2.2a) |
+| **WEAPON SHRINE** | Takes you to the shrine beside ITEMS with 200 Tokens, and with a gun, the Blade or a wand from layer 1. **Layer 1** to **4** set which layer it thinks it is on: what it gives, what an update brings, the prices, and the version of what the other pages roll ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §2.2a) |
 | **TRADE-IN** (New things) | The trade-in machine ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §2.2b). **Give me some** hands you about a layer's worth of passives, **Another item** rolls what it shows as a run would, **A Common**, **An Uncommon** and **A Rare** pick the tier, **No passives** empties you. Click the machine to see what it wants, click again to trade, sneak and click for another of yours. What to judge: is it clear, is it worth a detour, should it cost something |
 | **WATCHING** | Watching a run instead of playing it ([../PLAYING_TOGETHER.md](../PLAYING_TOGETHER.md)). **Watch a run** starts a practice run on The Terraces with a stand-in for a friend, who moves to another place every 12 seconds, and you watch. Click them to see through their eyes, and leave by the pause menu. **Only watch** does what the bench in the hub does; press it again to play |
 | **MINIATURE WORLDS** (The hub) | The worktables on the hub's path to the gate ([../HUB.md](../HUB.md) §4a), on a copy of your progress that every button starts anew. **Nothing yet**, **After a visit** (the sheet comes off when you look at it), **After a win** (off, then finished), **Two worlds won**, and **After a visit** in the hub before Claude is saved |
@@ -99,7 +111,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **ITEM UNLOCKS** (The hub) | The way to the storage hall, unlock one item or all, start over, and whether runs here give every item or only yours ([../UNLOCKS.md](../UNLOCKS.md)). On a copy |
 | **HUB PEOPLE** (The hub) | The new hub's **Campfire**, **Post office** and **Claude's house**, before and after ([../HUB_PEOPLE.md](../HUB_PEOPLE.md)). Click people to talk. The post office's letter gets a made-up address here |
 | **WALKING CLAUDE** (The hub) | Claude himself in the hub, at the chore you pick ([../HUB_PEOPLE.md](../HUB_PEOPLE.md) §7): he comes walking and begins. Click him twice and he goes to the gate. **Ring for him**: you stand at the bell and he is far off. **He comes along**: a run in either layer, with him in it ([../FOLLOWER.md](../FOLLOWER.md)). **Back from a run**, won or lost: he waits for you on the landing |
-| **SUBAGENTS** (New things) | Calls any of the eight, which then follows you to every other board and into a run. Things for Fetch, a small fight, a knock-out, and all twelve skins on their steps |
+| **SUBAGENTS** (New things) | Calls any of the eight, which then follows you everywhere and into a run. Things for Fetch, a small fight, a knock-out, and all twelve skins on their steps |
 | **THE RANCH** (The hub) | The ranch in the hub, on a copy of your progress that every button starts anew: **Nobody yet**, **Three**, **Twenty** with all paints earned, **Three bundles** to unpack, the third a super rare one, **Back home** with three that bring something from their errands, **Everything** they can bring and all of them dressed, and twenty in the hub before Claude is saved |
 | **A LOST ONE** (Worlds) | A run on The Terraces or The Sandbox that begins beside a lost Subagent, with the task you pick: flowers, a letter, or waiting. It is a whole run, so beating its last boss brings it home to the playground's ranch |
 | **MUSIC** (New things) | A button for each place and each boss. The first press plays what the game has now, each further one the next choice, and its name comes up in the chat. *Next song* goes through a place's songs, *Next round* is a boss's next round, *Small fight* gets harder with each press. The jukebox stands beside it; *All records* unlocks them. What you heard last also counts in the runs you start from here |
@@ -112,7 +124,7 @@ Stand on the range between the boards and the yellow line. Take a weapon from a 
 | **PHYSICS** | **Tool Use** (puts the physics tool in your hand), **Targets** (3 Tokens in the yard), Crate, Iron block, Big crate 2x2x2, Stack of 3, Beam, Brick wall (12 bodies), Seesaw (hinged), Jenga (Sable's own test), Kick (launch every body), Clear bodies |
 | **PHYSICS TOYS** (New things) | **Barrels** puts you on top of the ramp: walk into one. **Tip the stone**: walk against it until it goes, then cross. **Swing**: jump on, hold W, jump off on the way up, double jump. **Bang**: crates fly. **Tokens** puts five where the barrels and the stone come down. **Tool Use**, **Reset**. What to judge: does a barrel go where you want, does the stone take too long, does the swing throw you far enough, and is the camera that tilts with it fun or sickening ([../ROOM_KIT.md](../ROOM_KIT.md) §4g) |
 | **SAND YACHT** (New things) | **Get on** puts you at the winch: right-click it for more sail, sneak for less. **Landing 2** has a bell that calls the yacht. **Reset**. What to judge: is a lap fun, is it more fun with two, is full sail wild enough, do you want to steer ([../ROOM_KIT.md](../ROOM_KIT.md) §4h) |
-| **SLED RUN** (New things) | **Get on** puts you on the sled: ring the bell on its nose. **The top** starts there. **Reset**. Lean by standing on one side, and the bells on the walls ring. What to judge: is it fast enough, does leaning feel like yours, is the way up too long. The real one is **The sled run** on the board COLD STORAGE ([../ROOM_KIT.md](../ROOM_KIT.md) §4j) |
+| **SLED RUN** (New things) | **Get on** puts you on the sled: ring the bell on its nose. **The top** starts there. **Reset**. Lean by standing on one side, and the bells on the walls ring. What to judge: is it fast enough, does leaning feel like yours, is the way up too long. The real one is **The sled run** on the page COLD STORAGE ([../ROOM_KIT.md](../ROOM_KIT.md) §4j) |
 | **PLATFORMS** | Shuttle, Lift, Turntable, Cargo (3 crates on the shuttle), Tokens (3 on the shuttle), Float test (crate + iron block into the tank), Stop |
 | **LOCATOR, MAP** | Marks for the locator bar and the minimap: Teammates (two stand-ins), Down A (teammate A downed on/off), Guardian, Big chest, Exit, Clear. **Map view** (from the sky or inside; go into a baked room to compare), **Forget map** (blank, as a new run starts). In a run the level chooses the view ([../HUD_AND_UI.md](../HUD_AND_UI.md) §3) |
 | **PLAYTEST STATS** | What runs leave behind ([PLAYTEST_STATS.md](PLAYTEST_STATS.md)): **Last run** says the last real one in the chat, **Made-up run** writes one to try it with, and the two **Report page** buttons make the page and give its link, the first from your own runs, the second with made-up ones too |
@@ -152,8 +164,8 @@ the plaza, replacing the last one, and puts you two blocks inside its `in` door.
   2026-11-30 (53 was too big in the playtest; the open arena south of the plaza is 48), and its
   two doors sit three blocks off centre.
 - **Room wave** spawns 6 Tokens on ground markers, 2 Cursors on air markers and a Spinner on a
-  turret marker, never within six blocks of you. It stands in for the Pacer. The FIGHT board's
-  **Clear** removes them; its other buttons still spawn in the open arena.
+  turret marker, never within six blocks of you. It stands in for the Pacer. **Clear** (FIGHT)
+  removes them; its other buttons still spawn in the open arena.
 - **Markers** shows every marker and socket of the loaded room as a floating label; press again to
   hide them.
 - Loading a room clears the enemies and the labels of the last one.
@@ -168,7 +180,7 @@ then walk into the yard.
 - **Left click while holding** throws it. **Left click with nothing held** shoves what is in front
   of you, crates and Tokens alike.
 - **Targets** spawns three Tokens in the yard. A thrown crate hurts them (damage numbers show);
-  aim at head height, a low throw skids along the floor. **Clear** on the FIGHT board removes them.
+  aim at head height, a low throw skids along the floor. **Clear** (FIGHT) removes them.
 - **Iron block** is too heavy for one player to grab. **Big crate** (mass 4) too; the Beam (2.5)
   only drags along the floor.
 - **Walking into a crate** slides it ahead of you.
@@ -192,7 +204,7 @@ watch the mobility strip beside the hotbar (HUD_AND_UI §2b):
 | Slam tower | Middle: stone bricks, 10 high, ladder on the south face | Climb, jump off, sneak in the air, and jump as you land to shoot off. Watch the height bar fill; spawn enemies in the arena to feel the shockwave |
 | Leap gap | Right: two raised pads with a 6-block gap (terracotta floor) | Sprint along the near pad and jump. The Leap slot shows the cooldown veil afterwards |
 
-**The jump course** is east of the arena; the MOVES board's **Jump course** button takes you there. A loop of stone pads two blocks up, with
+**The jump course** is east of the arena; **Jump course** (MOVES) takes you there. A loop of stone pads two blocks up, with
 gaps of 8. Everyone can get round, one sprint and late double jump at a time. With a **Tail Call**, hold or press jump as you land and you go round without a stop.
 The lantern lane beside it is flat, for building speed.
 - What to judge: is the plain double jump still fun, does the Tail Call feel worth a Rare item, does the speed build too fast or too slowly, can you steer it, does a landing ever kill your speed when you
@@ -217,11 +229,11 @@ it from the beginning of its path.
 | Float test | A wooden crate and an iron block dropped into the tank | |
 | Stop | Removes the platforms and everything these buttons dropped. The docks stay | |
 
-**Clear bodies** on the PHYSICS board removes every body in the playground, platforms included.
+**Clear bodies** (PHYSICS) removes every body in the playground, platforms included.
 
 - Dying puts you back on the plaza and clears the enemies, as in the arena.
 - In Build mode you can break and place blocks; in Fight mode the playground is protected like a room.
-- Feedback for each press shows in chat as grey `[@: ...]` lines.
+- What a button answers shows at the bottom of the menu.
 
 ## How it is built
 
@@ -229,13 +241,15 @@ it from the beginning of its path.
 |---|---|
 | `world/Playground` | Ids, spawn, `enter`, dev-mode flag (`-Dkillclaude.dev.playground=true`) |
 | `world/PlaygroundEvents` | Dev mode: send players to the playground on login; mark the experimental-settings warning as answered |
-| `playground/Station`, `BasicStation`, `StationButton`, `Plot` | One board: its title, its buttons, and its own ground if it wants any |
-| `playground/stations/` | The boards themselves, one class each |
-| `playground/Stations` | Finds every class marked `@PlaygroundStation`, in any package. One that is a `Stations.Many` gives several boards, made from a list |
-| `playground/stations/WorldStation`, `BranchBoards`, `DirectoryStation` | The boards of a world, of its branches, and the first one of a street |
-| `playground/District`, `BoardLayout`, `Boards` | Where boards may stand; which board goes where, so that none overlap; building them |
-| `playground/Yards` | The ground that stays: plaza, roads, arena, range, yards and courses |
-| `playground/PlaygroundBuilder` | Puts it all together, and builds again when a board, a plot or the ground changed |
+| `playground/Station`, `BasicStation`, `StationButton`, `Plot` | One page: its title, its buttons, and its own ground if it wants any |
+| `playground/stations/` | The pages themselves, one class each |
+| `playground/Stations` | Finds every class marked `@PlaygroundStation`, in any package. One that is a `Stations.Many` gives several pages, made from a list |
+| `playground/stations/WorldStation`, `BranchBoards` | The pages of a world and of its branches |
+| `playground/District`, `BoardLayout` | The parts and where they are; every station with its buttons, where its ground goes, and which page belongs to a place |
+| `playground/menu/PlaygroundMenu` | The menu's server half: what is on it, what a press does, and bringing you back from a run first |
+| `playground/menu/client/` | `MenuClient` (the key and the hint on the screen), `MenuScreen`, and `MenuRobot` for the self-test |
+| `playground/Yards` | The ground that stays: plaza, roads, arena, range, yards, courses, and the gates of the rows |
+| `playground/PlaygroundBuilder` | Puts it all together, and builds again when a plot or the ground changed |
 | `playground/lab/` | The enemy lab, the targets and their damage meter, the two player switches |
 | `playground/PlaygroundCommands` | `/killclaude playground [rebuild\|press <station> <button>\|prop <id>\|platform <id>\|kick\|clear\|bodies\|moves <id>\|locator <id>]` |
 | `playground/PlaygroundMarkers` | Locator test marks: stand-in teammates and objective lodestones, all under the `playground/` mark prefix |
@@ -244,13 +258,8 @@ it from the beginning of its path.
 | `physics/PlatformProps` | The test platforms: a deck, its mass, and its `KinematicMover` path. The yard's docks are built around its constants |
 | `physics/PhysicsRegistry` | Who made which body. The playground's bodies sit under `playground/props` and `playground/platforms/...`, so Stop and Rebuild remove exactly those |
 
-- **A button is a real command block.** Each button stands on a coloured ground block with a command
-  block directly underneath, holding one plain command (`killclaude run start`,
-  `execute as @p run killclaude playground press guns <id>`, ...). In Build
-  mode you can dig one up and edit it; Rebuild puts the originals back.
-- **Why the command block is under the ground block:** a button strongly powers the block it sits
-  on, and a command block next to a strongly powered block fires too. With the buttons directly on
-  the command blocks, one press ran its neighbours as well (found by the self-test).
+- **A button runs as whoever pressed it,** with every permission: a plain command (`killclaude run start`, `@p` is the presser) or code of ours. The switches' states come back with every press.
+- **The menu works only in the playground and its save.** The server checks that, so nobody gets at it in the game.
 - **Arena commands work in the playground.** `/killclaude arena spawn|wave|clear|heal|give|<kit>|rebuild`
   act on the playground when run there. Kits replace the inventory with no stash, because nothing in
   the playground is real.
@@ -260,13 +269,13 @@ it from the beginning of its path.
 - **Outside dev mode** the dimension exists but is empty, and `/killclaude playground` refuses to
   take a player there, so nobody wanders in from the game.
 
-### Adding a button or a board
+### Adding a button or a page
 
 **A new weapon, enemy or passive needs nothing.** Its button appears by itself.
 
-**One more button on a board that exists:** add a `StationButton` line to that board's class in `playground/stations/`.
+**One more button on a page that exists:** add a `StationButton` line to that page's class in `playground/stations/`.
 
-**Something new: write a board of your own, in your own package.** Nothing else has to be changed, so two threads never meet in a file. There is no list
+**Something new: write a page of your own, in your own package.** Nothing else has to be changed, so two threads never meet in a file. There is no list
 to add it to, no coordinate to pick, no version to raise and no lang key.
 
 ```java
@@ -285,15 +294,15 @@ public final class LiftStation extends BasicStation {
 }
 ```
 
-- **Buttons:** `command` runs as the server, `asPlayer` as whoever pressed, `action` calls your code, `toggle` is a switch whose sign shows its state.
-  A sign line holds 15 characters: two lines of label and one below.
-- **A new branch or boss needs nothing** either: `Layer.branches` and `Layer.finals` fill the boards. **A new world** makes one class of five lines, a `WorldStation` like `ColdStorageStation`; a game test asks for it.
-- **Which district:** the one it belongs to: `WORLDS`, `HUB`, `ENDING`, one of those round the plaza, or `PLOTS`. In `WORLDS` each world has ten numbers of `order` (The Cache 40 to 49). A board that doesn't fit any more fails the game test, which says so.
-- **Ground of its own** (only on a street): `ground()` gives width, height and depth, `build(level, plot)` builds on it with `plot.at(x, y, z)`, and
+- **Buttons:** `command` runs a command as whoever pressed, `action` calls your code, `toggle` is a switch that shows its state.
+  A label holds 30 characters, the line under it 24. `.with(stack)` puts an item's picture on it.
+- **A new branch or boss needs nothing** either: `Layer.branches` and `Layer.finals` fill the pages. **A new world** makes one class of five lines, a `WorldStation` like `ColdStorageStation`; a game test asks for it.
+- **Which district:** the one it belongs to: `WORLDS`, `HUB`, `ENDING`, one of the others, or `PLOTS`. In `WORLDS` each world has ten numbers of `order` (The Cache 40 to 49).
+- **Ground of its own:** `ground()` gives width, height and depth, `build(level, plot)` builds on it with `plot.at(x, y, z)`, and
   `keep(level, plot)` runs once a second for what isn't saved with the world. Raise `version()` when `build` changes. `LineUpStation` is the example.
-  The plot is given a free place on the street; the board stands at its north end.
+  It is given a free place in the rows, with a gate at its north end, and the menu opens on your page there.
 - Labels are plain text on purpose: this is a test tool, not something a player of the game sees.
-- `runGameTestServer` checks the layout (`playgroundLayout`: no overlaps, everything fits, ids unique) and that boards fill themselves (`playgroundFillsItself`).
+- `runGameTestServer` checks the menu (`playgroundLayout`: words fit, ids are unique, commands exist, each place opens its own page) and that pages fill themselves (`playgroundFillsItself`).
 
 ## Self-test
 
@@ -301,8 +310,8 @@ public final class LiftStation extends BasicStation {
 $env:KC_PLAYGROUND_SELFTEST='1'; .\gradlew.bat runPlayground
 ```
 
-`dev/PlaygroundSelfTest` rebuilds the playground, presses every button the way a player would, logs
-what each command block answered (`[selftest]` lines in `run/logs/latest.log`), saves a screenshot a
+`dev/PlaygroundSelfTest` rebuilds the playground, does what every button does, logs
+what each answered (`[selftest]` lines in `run/logs/latest.log`), saves a screenshot a
 second to `run/screenshots/kc_selftest_NNN.png`, and closes the game. Run all of it only after
 changing the playground's own code: it takes about eight minutes in the cloud. For anything else, run one part (ORCHESTRATION §5a).
 
@@ -314,13 +323,15 @@ came to rest. That says whether riding works at all. It does not say how riding 
 
 **Enemies only.** `KC_SELFTEST_ONLY='enemies'` poses the small enemies side by side, then lets each attack and die, with close-up shots. `KC_SELFTEST_ENEMIES='linter,legacy'` looks at those only, and for longer: one run stops at 240 pictures.
 
-**Boards only.** `KC_SELFTEST_ONLY='boards'` stands in front of every board for a picture, then tries the range, the enemy lab and the line-up.
-`KC_SELFTEST_ONLY='stats'` presses the four buttons of the PLAYTEST STATS board.
+**The menu only.** `KC_SELFTEST_ONLY='menu'` presses the real key in every place and checks which page opens, then clicks a gun, a switch, a boss through the search, and a gun from inside that run. About four minutes.
+
+**Places only.** `KC_SELFTEST_ONLY='boards'` stands in front of every gate for a picture, then tries the range, the enemy lab and the line-up.
+`KC_SELFTEST_ONLY='stats'` presses the four buttons of PLAYTEST STATS.
 `KC_SELFTEST_ONLY='road'` plays The Long Way Home from each of its buttons, about eight minutes. `KC_ROAD='versions'` (or `portal`, the end of the last layer in three worlds, or `portal_cache` for one of them, `rooms`, which crosses the first three on foot and wins their fight, `crash`, `boss`, `gate`, `shore`) plays one stretch, about two.
-`KC_SELFTEST_ONLY='next_worlds'` walks Cold Storage, The Cache and The Rink from their boards and back.
-`KC_SELFTEST_ONLY='worlds'` presses every branch and boss button of every world, checks where it leads and that you come back to the board. About ten minutes; `world_terraces`, `world_sandbox`, `world_cold_storage` or `world_cache` is one of them, about three. `worlds_on` tries the **On to** buttons. It doesn't fight anybody.
-`KC_SELFTEST_ONLY='street_hub'` presses every button along that street, and `street_worlds`, `street_ending` and `street_plots` do the others.
-This is the one to run after adding a board. About two minutes.
+`KC_SELFTEST_ONLY='next_worlds'` walks Cold Storage, The Cache and The Rink from their buttons and back.
+`KC_SELFTEST_ONLY='worlds'` presses every branch and boss button of every world, checks where it leads and that you come back to where you stood. About ten minutes; `world_terraces`, `world_sandbox`, `world_cold_storage` or `world_cache` is one of them, about three. `worlds_on` tries the **On to** buttons. It doesn't fight anybody.
+`KC_SELFTEST_ONLY='street_hub'` presses every button under that tab, and `street_worlds`, `street_ending` and `street_plots` do the others.
+This is the one to run after adding a page. About two minutes.
 
 **Rooms only.** To look at a kit or room change without the whole four minutes:
 
@@ -353,7 +364,7 @@ the button that leads to The Terraces.
 
 **Sand yacht only.** `KC_SELFTEST_ONLY='yacht'` has a real client set the sail, ride with each one, leave, and ring the bell. About three and a half minutes.
 
-**Sled only.** `KC_SELFTEST_ONLY='sled'` has a real client ride up and down on the board SLED RUN, once in the middle and once leaning, and ring the bells of both stations. About four minutes.
+**Sled only.** `KC_SELFTEST_ONLY='sled'` has a real client ride up and down on SLED RUN, once in the middle and once leaning, and ring the bells of both stations. About four minutes.
 
 **The ranch only.** `KC_SELFTEST_ONLY='ranch'` looks at everything there, takes one along with a real click, paints it and brings it home. About two minutes.
 
@@ -379,7 +390,7 @@ crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS
 
 **Reply All only.** `KC_SELFTEST_ONLY='reply_all'` swings it in front of five Spinners that shoot, out of its own reach, and checks that they are hurt. 20 seconds.
 
-**Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS board, checks the results and rides the
+**Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS page, checks the results and rides the
 Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
 at speed and takes five screenshots a second, for looking at the marks and the model.
 
@@ -393,7 +404,7 @@ Tail Calls, Leap, Slam, the wall-kick shaft, then the jump course with and witho
 Weapon shrine (an update and a gamble), Token Stream held, firing, reloading and seen from the front, then the other guns with a modifier of ours the same way. Under a minute.
 
 **Runs only.** `KC_SELFTEST_ONLY='run'` presses the Play a run buttons, with the revolver picked by *Your class*
-on the same board, and leaves by the button, each time. About a minute.
+on the same page, and leaves by the button, each time. About a minute.
 
 **Whole runs.** `gradlew runRunSelfTest [-Pruns=<n>] [-Pseed=<first seed>]` has a robot finish runs on both maps
 and check that nothing is left behind: `[runtest]` lines in the log, `DONE: n runs, 0 problems` at the end.

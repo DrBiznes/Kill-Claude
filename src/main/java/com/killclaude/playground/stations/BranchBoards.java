@@ -16,7 +16,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 
-/** For every world a board of its branches: from its door above, its boss below. Read from {@link Layer#branches}, so a new branch is on it by itself. */
+/** For every world a page of its branches: from its door on the left, its boss on the right. Read from {@link Layer#branches}, so a new branch is on it by itself. */
 @PlaygroundStation
 public final class BranchBoards implements Stations.Many {
     @Override
@@ -28,25 +28,24 @@ public final class BranchBoards implements Stations.Many {
         private final Layer layer;
 
         Board(Layer layer) {
-            super(layer.id() + "_branches", layer.title().getString().toUpperCase(Locale.ROOT) + ": BRANCHES", District.WORLDS, 11 + 10 * Layers.ALL.indexOf(layer), Blocks.BLACK_CONCRETE);
+            super(layer.id() + "_branches", layer.title().getString().toUpperCase(Locale.ROOT).replaceFirst("^THE ", "") + " BRANCHES", District.WORLDS, 11 + 10 * Layers.ALL.indexOf(layer), Blocks.BLACK_CONCRETE);
             this.layer = layer;
         }
 
         @Override
-        public int rows() {
+        public int columns() {
             return 2;
         }
 
         @Override
         public List<StationButton> buttons() {
-            List<StationButton> doors = new ArrayList<>(), bosses = new ArrayList<>();
+            List<StationButton> out = new ArrayList<>();
             for (Wings.Wing wing : layer.branches()) {
-                doors.add(StationButton.command(wing.id(), wing.title().getString(), "from its door", "killclaude run branch " + wing.id()));
+                out.add(StationButton.command(wing.id(), wing.title().getString(), "from its door", "killclaude run branch " + wing.id()));
                 // Without a boss it still ends in a fight.
-                bosses.add(StationButton.command(wing.id() + "_boss", wing.boss() == null ? "Its last fight" : boss(wing.boss()), "the boss", "killclaude run boss " + wing.id()));
+                out.add(StationButton.command(wing.id() + "_boss", wing.boss() == null ? "Its last fight" : boss(wing.boss()), "the boss", "killclaude run boss " + wing.id()));
             }
-            doors.addAll(bosses);
-            return doors;
+            return out;
         }
     }
 

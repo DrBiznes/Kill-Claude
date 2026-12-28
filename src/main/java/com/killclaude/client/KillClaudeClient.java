@@ -74,6 +74,7 @@ public final class KillClaudeClient {
         com.killclaude.meta.client.MyProfile.init();
         com.killclaude.meta.unlock.client.UnlockClient.init();
         PlaygroundAutoJoin.init();
+        com.killclaude.playground.menu.client.MenuClient.init(modBus);
         PlaygroundSelfTestClient.init();
         com.killclaude.client.dev.RoomShotsClient.init();
         com.killclaude.client.dev.MenuSelfTest.init();
