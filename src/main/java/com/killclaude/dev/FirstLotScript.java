@@ -12,8 +12,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.then;
 import com.killclaude.combat.arsenal.ActionServer;
 import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.combat.gun.GunBuilds;
-import com.killclaude.combat.shove.ShoveModule;
-import com.killclaude.combat.spell.SpellModule;
+import com.killclaude.combat.reply.ReplyModule;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.items.ItemModule;
@@ -35,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
-/** Force Push, Attention Head and Backprop used on real enemies, for {@link PlaygroundSelfTest}. */
+/** Attention Head and Backprop used on real enemies, for {@link PlaygroundSelfTest}. */
 final class FirstLotScript {
     private FirstLotScript() {}
 
@@ -44,24 +43,13 @@ final class FirstLotScript {
     static void firstLot(Map<String, PlacedButton> buttons) {
         press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
-        // The ram: held, a shove into a crowd, --force into a heavy one.
-        then(30, player -> stage(player, EnemyEntities.TOKEN.get(), 6, false, new ItemStack(ShoveModule.FORCE_PUSH.get())));
-        then(4, player -> input(player, false, true));
-        then(24, player -> input(player, false, false));
-        then(1, player -> hurt("force push on six Tokens"));
-        then(20, player -> stage(player, EnemyEntities.SPINNER.get(), 3, true, new ItemStack(ShoveModule.FORCE_PUSH.get())));
-        then(20, player -> input(player, true, true));
-        then(20, player -> input(player, true, false));
-        then(1, player -> hurt("--force on three Spinners"));
-        then(20, player -> frontCamera = true);
-        then(1, player -> frontCamera = false);
         // The orb.
-        then(4, player -> stage(player, EnemyEntities.SPINNER.get(), 1, true, new ItemStack(ShoveModule.FORCE_PUSH.get()), ItemModule.item(Passive.ATTENTION_HEAD).getDefaultInstance()));
+        then(4, player -> stage(player, EnemyEntities.SPINNER.get(), 1, true, new ItemStack(ReplyModule.REPLY_ALL.get()), ItemModule.item(Passive.ATTENTION_HEAD).getDefaultInstance()));
         then(50, player -> {});
         then(40, player -> backCamera = true);
         then(1, player -> hurt("Attention Head on what you look at"));
         // What was taken goes back.
-        then(4, player -> stage(player, EnemyEntities.TOKEN.get(), 6, true, new ItemStack(ShoveModule.FORCE_PUSH.get()), ItemModule.item(Passive.BACKPROP).getDefaultInstance()));
+        then(4, player -> stage(player, EnemyEntities.TOKEN.get(), 6, true, new ItemStack(ReplyModule.REPLY_ALL.get()), ItemModule.item(Passive.BACKPROP).getDefaultInstance()));
         then(20, player -> com.killclaude.combat.Combat.api().damage(com.killclaude.combat.DamageEvent.of(CROWD.getFirst(), player, com.killclaude.KcIds.id("test"),
                 com.killclaude.combat.DamageEvent.Kind.MELEE, 5).noCrit()));
         then(3, player -> input(player, false, true));
@@ -76,7 +64,7 @@ final class FirstLotScript {
     static void replyAll(Map<String, PlacedButton> buttons) {
         press(buttons, "player/clear_inv", 5);
         then(1, player -> closeUp = true);
-        then(60, player -> stage(player, EnemyEntities.SPINNER.get(), 5, false, new ItemStack(com.killclaude.combat.reply.ReplyModule.REPLY_ALL.get())));
+        then(60, player -> stage(player, EnemyEntities.SPINNER.get(), 5, false, new ItemStack(ReplyModule.REPLY_ALL.get())));
         // Out of reach of the swing itself, so that what hurts them is their own shots.
         then(5, player -> player.teleportTo(player.serverLevel(), 0.5, Playground.STAND_Y, -26.5, 0f, 0f));
         then(1, player -> CROWD.forEach(e -> e.setHealth(e.getMaxHealth())));
@@ -96,9 +84,9 @@ final class FirstLotScript {
 
     /** The defensive items: Tokens thrown back, the golden hearts, and all four worn. */
     static void defence(Map<String, PlacedButton> buttons) {
-        ItemStack[] four = {new ItemStack(ShoveModule.FORCE_PUSH.get()), ItemModule.item(Passive.CIRCUIT_BREAKER).getDefaultInstance(), ItemModule.item(Passive.FAILOVER_NECKLACE).getDefaultInstance(),
+        ItemStack[] four = {new ItemStack(ReplyModule.REPLY_ALL.get()), ItemModule.item(Passive.CIRCUIT_BREAKER).getDefaultInstance(), ItemModule.item(Passive.FAILOVER_NECKLACE).getDefaultInstance(),
                 ItemModule.item(Passive.FIREWALL_BRACELET).getDefaultInstance(), ItemModule.item(Passive.BACKOFF_ANKLET).getDefaultInstance()};
-        ItemStack[] loud = {new ItemStack(ShoveModule.FORCE_PUSH.get()), ItemModule.item(Passive.CASCADING_FAILURE).getDefaultInstance()};
+        ItemStack[] loud = {new ItemStack(ReplyModule.REPLY_ALL.get()), ItemModule.item(Passive.CASCADING_FAILURE).getDefaultInstance()};
         press(buttons, "player/clear_inv", 5);
         press(buttons, "items/defence", 10);
         then(1, player -> check("the button gives six", ItemModule.passives(com.killclaude.items.Tier.values()).stream().filter(i -> player.getInventory().contains(i)).count() >= 6, "carried"));

@@ -4,7 +4,8 @@ package com.killclaude.rooms.content.cache;
 public final class CacheModule {
     private CacheModule() {}
 
-    public static void init() {
+    public static void init(net.neoforged.bus.api.IEventBus modBus) {
+        PumpBlocks.init(modBus);
         Tide.init();
         CacheTidePlot.init();
         CacheWalk.init();

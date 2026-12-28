@@ -2,13 +2,10 @@
   "killclaude.class.duelist": "Duelist",
   "killclaude.class.gunslinger": "Gunslinger",
   "killclaude.class.mage": "Mage",
-  "killclaude.class.thrower": "Thrower",
   "killclaude.set.blade": "Blade",
   "killclaude.set.revolver": "Revolver",
   "killclaude.set.wand": "Wand",
-  "killclaude.set.chakram": "Chakram",
   "killclaude.set.blade.desc": "Up close. Three swings in a row, and the third is a leaping spin.",
   "killclaude.set.revolver.desc": "From a distance. Every shot costs a bullet, so look for more on the way.",
-  "killclaude.set.wand.desc": "Sparks that find their target, and lightning when you need it.",
-  "killclaude.set.chakram.desc": "Throw it off the walls. It hits harder with every bounce and comes back."
+  "killclaude.set.wand.desc": "Sparks that find their target, and lightning when you need it."
 }

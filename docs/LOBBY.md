@@ -11,7 +11,7 @@ gives it an address the internet can reach.
 2. e4mc prints its address in chat, and we add what to do with it. The address is also at the top of
    the screen with a **Copy address** button.
 3. **Friends:** Join a friend on the main menu, paste the address. They appear in the row.
-4. Everyone picks one of four starting items. It shows in their hand and on their card. How hard the run gets is asked at the gate, not here ([HUB.md](HUB.md) §8a).
+4. Everyone picks one of three starting items. It shows in their hand and on their card. How hard the run gets is asked at the gate, not here ([HUB.md](HUB.md) §8a).
 5. **The host presses Play when they like.** Until then the friends' button reads "Waiting for host". After that each friend
    presses **Play** for themselves, and nobody waits for anybody (**Decided**, james, 2026-12-28). Being ready is asked at the gate, before a run.
 6. **Play changes nothing but the view:** you turn round to the hub, the camera comes over your shoulder into your own eyes ([CAMERA.md](CAMERA.md) §4), and you walk off.

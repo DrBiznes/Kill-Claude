@@ -105,14 +105,15 @@ A class is a **starting item set** and nothing more: a weapon, a Hotfix (§2.9),
 - It is only what is in your inventory when the run starts. It has no stats and no restrictions.
 - Everything else can be found by anyone during a run.
 - Everyone has Double Jump; the other moves are items found during the run (§2.5).
-- Code: `run/kits/StartingSet`, `/killclaude arena blade|revolver|wand|chakram` (renamed 2026-11-30).
+- Code: `run/kits/StartingSet`, `/killclaude arena blade|revolver|wand` (renamed 2026-11-30).
 
 | Set | Contents | Plays like |
 |---|---|---|
 | **Blade set** | Blade (M1) | Melee and air combos; rising slash launches enemies |
 | **Revolver set** | Blackpowder Revolver, starter build (§2.2), 128 bullets | Mid-range, steady fire |
 | **Wand set** | Spark Wand | Juggling cooldowns across several wands |
-| **Chakram set** | Chakram | Ricochet angles and catching your own weapon |
+
+There was a fourth, the Chakram set. It went with the Chakram (**Decided**, james, 2026-12-28).
 
 The Revolver set comes with 128 bullets on top of the loaded six. The starting revolver uses ammo like
 any other gun (user call, 2026-12-27; it used to be unlimited). After that the Pacer supplies it ("Ammo" in §2.2).
@@ -156,7 +157,7 @@ We ship none of its files. Players install it, and we only reference its registr
 **The playtest pool (user call, 2026-12-27): few weapons, each worked on.** Six guns drop, one per frame, and
 each has a trick no other gun has ([m1b/arsenal.md](m1b/arsenal.md) §2): Token Stream (Common), Hot Path
 (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Beside them: Blade,
-Chakram, the magic pool and the Hard Reset grenade. The other 35 builds are benched, not deleted. A gun joins
+Reply All, the magic pool and the Hard Reset grenade. The other 35 builds are benched, not deleted. A gun joins
 the pool only with a trick of its own.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
@@ -268,29 +269,27 @@ Code: `items/trade`. Model: a stand-in from `art/blocks/loot_blocks.py`.
 ### 2.3 Other weapons (our own)
 
 **Weapons are classes, and each class gets many weapons (user call, 2026-11-30).** The classes are
-guns, chakrams (thrown), blades (melee), utility (grenades, scrolls, books, shields) and summoner
-(bows were cut, §2.3a).
+guns, blades (melee), utility (grenades, scrolls, books, shields) and summoner
+(bows were cut, §2.3a, and so were the Chakram and Force Push: **Decided**, james, 2026-12-28).
 What exists today is the *base* weapon of each class. Later passes add many more, unique weapons and
-tiers within each class (e.g. Chakram tiers, Blade variants, gun lines). Code follows this: a
-class is one item class plus a stats record, a tier is a new item with its own stats and art
-(`ChakramItem` + `ChakramStats`, arsenal §4). Starting weapons are balanced against each other by DPS
-(arsenal §4 has the Chakram's numbers): comparable, none clearly best.
+tiers within each class (e.g. Blade variants, gun lines). Starting weapons are balanced against each
+other by DPS: comparable, none clearly best.
+
+**Two melee weapons are left,** the Blade (Common) and Reply All (Legendary, locked at first). **Open:** what fills Uncommon and Rare between them.
 
 | Weapon | Kind | Notes |
 |---|---|---|
 | **Blade** | Melee | M1 Blade: 3-hit combo, the third a spin that leaps where you are moving (not at all if you stand still), rising slash. Blade set |
-| **Chakram** | Thrown | A weapon class (tiers to come); this is the base tier. Modelled on Mojang's Throwing Disc: ricochets off blocks (3 bounces, +25% damage each, steering at an enemy ahead of each bounce) and cuts every enemy it passes, out and back. It always returns and is caught on its own (short recovery); LMB as it flashes on the way back is a **Perfect catch**: thrown again at once. RMB recalls. Chakram set ([m1b/arsenal.md](m1b/arsenal.md) §4) |
-| **Force Push** | Melee | Rare, built 2026-12-27. A ram that shoves everything in front. Light enemies fly, and crash damage into walls and each other is where the damage is; heavy ones take it at once. RMB held and let go: `--force`, farther and harder (arsenal §4a) |
 | **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round (arsenal §4b) |
 | **Hard Reset / Rate Limiter** | Grenades | One to kill a crowd, one to hold it: a bouncy frag, and a stasis charge that slows enemies and freezes their projectiles (arsenal §4). With the Scroll of Interrupt they are **all the consumables there are** |
 | **Gauntlets** | Melee | Fast punches; RMB parry reflects purple, staggers on a perfect time |
 | **Hammer** | Melee | Slow; slam sends a shockwave along the ground |
 
-Melee and thrown weapons are found in runs like guns. They never use ammo.
+Melee weapons are found in runs like guns. They never use ammo.
 
 **Offhand shield: Content Filter** (Rare, and part of the unlockable Shield set).
 - An offhand item. Hold RMB to raise it (vanilla shield rule: it only works when the main-hand item
-  has no RMB action of its own). So it pairs with most guns, the Chakram and scrolls, but not with the
+  has no RMB action of its own). So it pairs with most guns and scrolls, but not with the
   Blade. That trade-off is part of the build.
 - Blocks enemy projectiles from the front. Each block drains its charge bar (the item bar); it refills
   over time and breaks for 5 s at zero.
@@ -302,7 +301,7 @@ Melee and thrown weapons are found in runs like guns. They never use ammo.
 
 ### 2.3a Bows
 
-There are none (**Decided**, james, 2026-11-30): Blade, Chakram, guns and summoner cover the roster.
+There are none (**Decided**, james, 2026-11-30): melee, guns, spells and summoner cover the roster.
 
 ### 2.3b The summoner line and companions (decided 2026-11-30, first pieces built)
 
@@ -590,8 +589,6 @@ a crate (0.5) flies, a barrel (1.5) rolls and a standing stone (16) needs someth
 |---|---|
 | A bullet or a wand's bolt | A fifth of its damage, 0.8 to 5: one light shot nudges a crate, a burst drives it along |
 | Blade: a swing, the spin, the rising slash | 4, 7, 5 |
-| Chakram | 3 a bounce |
-| Force Push | 14, more when charged |
 | Reply All: a swing, all the way round | 4, 7 |
 | Ember's splash, Full Stop's shockwave, Backprop, Interrupt | 3, 8, 8, 8 |
 | Slam, a lightning strike, a grenade, a meteor | 10, 10, 12, 18 |
@@ -612,7 +609,6 @@ A swing pushes the way you look, an explosion away from its middle and a little 
   - Rubber Duck + Rubber Duck Launcher: the ducks taunt.
   - Chain of Thought + Static Wand: +1 arc.
   - Recursion + Kernel Panic: the grenade explodes three times.
-  - Chakram + Ricochet Policy: two extra bounces.
 
   Target: about one synergy per weapon.
 
@@ -754,7 +750,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Uncommon | Fork | On kill, 20% chance your projectiles split in two for 3 s |
 | Uncommon | Gradient Descent | Landing deals damage that scales with fall distance |
 | Common | Retry | 15% chance a shot uses no ammo |
-| Uncommon | Ricochet Policy | Your projectiles (and Chakram) bounce once more off walls |
+| Uncommon | Ricochet Policy | Your projectiles bounce once more off walls |
 | Rare | Recursion | Spell casts have a 15% chance to trigger again (Echo) |
 | Rare | Last Token | The last shot in a magazine deals triple damage |
 | Rare | Attention Head | **Built.** An orb that fires at whatever you are looking at, harder the longer you keep looking |
@@ -789,17 +785,17 @@ together, and four are a way to play. So every new item has to answer "what does
 |---|---|---|---|---|---|
 | **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads. Cherry-Pick: nearly twice as many | Token Stream, Hot Path, Blade, Spark Wand | A way to heal from bleeding enemies |
 | **Crit** | High Confidence | Lucky Seed, Positive Feedback | **Critical Path:** every crit three times the hit. Segfault, Zero-Shot | Full Stop, Edge Case, Token Stream | A melee weapon that is about crits |
-| **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All, Force Push: the storm reaches 8 blocks | A Rare, and a gun for close up |
+| **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All: the storm reaches 8 blocks | A Rare, and a gun for close up |
 | **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | A Rare |
 | **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Wand, Hot Path, Breaking Change | A Common that starts it |
 | **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | A Common |
-| **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change, Force Push | A Rare and a Legendary |
-| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Force Push, Reply All | A blow when you are low |
+| **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change | A Rare, a Legendary, and a second weapon |
+| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Reply All | A blow when you are low |
 | **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | A second item that counts them |
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 
 **What this asks of the weapons**
-- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the last shot of Full Stop (50), Ember Wand's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8), Edge Case (10 before bounces) and the Chakram (9) don't get there early.
+- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the last shot of Full Stop (50), Ember Wand's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
 - **Blast Radius, Memory Leak, Webhook and Chain of Thought live from the number of hits.** Token Stream does ten a second. Blast Radius pays by damage and not by hits, so it is no worse with a slow gun.
 - **Broadcast Storm asks you to stand within 8 blocks.** Melee and Breaking Change do. No other gun rewards it.
 - **Playing through all your weapons in turn has no item of its own.** Lazy Loading, Warm Cache and Hot Reload are what helps someone who carries several.

@@ -40,7 +40,7 @@ public record HubLayout(String before, String after, BlockPos origin, List<Spot>
         }
     }
 
-    public static final HubLayout LAND = new HubLayout("homestead_before", "homestead", Homestead.ORIGIN, IntStream.range(0, 4).mapToObj(i -> new Spot(HubClassHall.teacher(i), HubClassHall.teacherYaw(i))).toList(),
+    public static final HubLayout LAND = new HubLayout("homestead_before", "homestead", Homestead.ORIGIN, IntStream.range(0, HubClassHall.CLASSES).mapToObj(i -> new Spot(HubClassHall.teacher(i), HubClassHall.teacherYaw(i))).toList(),
             HubRange.DUMMIES, HubGate.THROUGH, HubGate.MIDDLE, HubGate.WIDE, HubGate.TALL, HubLanding.DEV_RETURN, HubLanding.ROW);
 
     /** The world it stands in. */

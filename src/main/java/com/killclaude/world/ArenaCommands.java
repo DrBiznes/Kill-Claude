@@ -141,7 +141,6 @@ final class ArenaCommands {
     private static List<ItemStack> weapons() {
         List<ItemStack> out = new ArrayList<>();
         out.add(new ItemStack(com.killclaude.combat.weapon.KitRegistry.BLADE.get()));
-        out.add(new ItemStack(ThrownModule.CHAKRAM.get()));
         out.add(new ItemStack(ThrownModule.HARD_RESET.get(), 8));
         return out;
     }

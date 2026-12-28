@@ -3,6 +3,7 @@ package com.killclaude.combat.weapon.client;
 import com.killclaude.client.ClientCombatState;
 import com.killclaude.combat.ActionSlot;
 import com.killclaude.combat.CombatZones;
+import com.killclaude.combat.arsenal.client.MeleeHandClient;
 import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.combat.weapon.KitRegistry.Weapon;
 import com.killclaude.combat.weapon.KitTargeting;
@@ -120,6 +121,7 @@ final class KitInputClient {
         if (payload.slot() == ActionSlot.PRIMARY) {
             int step = ClientCombatState.comboStep % 3 + 1;
             ClientCombatState.comboStep = step;
+            MeleeHandClient.start(step == 1 ? MeleeHandClient.Swing.DOWN : step == 2 ? MeleeHandClient.Swing.BACK : MeleeHandClient.Swing.SPIN);
             // +1: this tick's countdown has not run yet when the payload arrives mid-tick.
             comboTicksLeft = KitTuning.comboResetTicks(payload.totalTicks()) + 1;
             if (step == 3) {
@@ -127,6 +129,7 @@ final class KitInputClient {
                 player.setDeltaMovement(player.getDeltaMovement().add(KitTargeting.cleaveStep(wish)));
             }
         } else if (payload.slot() == ActionSlot.SECONDARY) {
+            MeleeHandClient.start(MeleeHandClient.Swing.RISE);
             AirJumpClient.refill();
         }
     }

@@ -94,12 +94,12 @@ public final class ReplyAll {
         });
     }
 
-    /** The part of the arc between two moments of the swing, 0 to 1, as a line of light at its edge. */
+    /** The part of the arc between two moments of the swing, 0 to 1, as a line of light at its edge: from the right, as the hand goes. */
     private static void sweep(ServerPlayer player, double range, double arc, double from, double to) {
         Vec3 middle = player.position().add(0, 1.1, 0);
         int points = (int) (arc * (to - from) / 7);
         for (int p = 0; p < points; p++) {
-            double a = Math.toRadians(player.getYRot() + arc * (from + (to - from) * p / points - 0.5));
+            double a = Math.toRadians(player.getYRot() + arc * (0.5 - from - (to - from) * p / points));
             Vec3 way = new Vec3(-Math.sin(a), 0, Math.cos(a));
             KitFx.particles(player.serverLevel(), KitFx.TEAL, middle.add(way.scale(range)), 1, 0.03, 0);
             if (p % 2 == 0) KitFx.particles(player.serverLevel(), KitFx.TEAL_SMALL, middle.add(way.scale(range * 0.8)), 1, 0.03, 0);
