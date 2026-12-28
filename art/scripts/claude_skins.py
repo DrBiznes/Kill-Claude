@@ -10,6 +10,8 @@ def baker(n): return Skin(n).base(CREAM, (120, 100, 88), cuff=6).apron((250, 248
 gardener("gardener").save(), baker("baker").save()
 gardener("gardener_off").off().save(), baker("baker_off").off().save()
 Skin("host").base(CREAM, (74, 66, 82)).coat((176, 88, 62), (236, 200, 150)).scarf((246, 214, 150)).save()
+# His face when it isn't his, for a moment (docs/FOLLOWER.md).
+Skin("host_off").base(CREAM, (74, 66, 82)).coat((176, 88, 62), (236, 200, 150)).scarf((246, 214, 150)).off().save()
 Skin("librarian").base((226, 214, 190), (94, 72, 62)).coat((112, 84, 66), (84, 60, 48)).glasses((58, 44, 40)).save()
 Skin("fisher").base((236, 226, 202), (64, 88, 116), cuff=4).apron((226, 184, 70)).hat((226, 184, 70), (190, 148, 48), 3).save()
 Skin("stargazer").base((58, 60, 104), (44, 44, 72)).scarf((240, 214, 130)).hat((58, 60, 104), (240, 214, 130), 3).save()

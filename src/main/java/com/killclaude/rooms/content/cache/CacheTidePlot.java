@@ -46,7 +46,7 @@ public final class CacheTidePlot extends BasicStation {
     private static final int WHEEL_DX = 7;
     private static final int WHEEL_DZ = 58;
     private static final int INNER_R2 = Tide.INNER_RADIUS * Tide.INNER_RADIUS;
-    private static final int OUTER_R2 = Tide.OUTER_RADIUS * Tide.OUTER_RADIUS;
+    private static final int OUTER_R2 = (int) ((Tide.OUTER_RADIUS - 0.5) * (Tide.OUTER_RADIUS - 0.5));
 
     private static final String RING_ID = "playground_tide";
     private static final String LABEL_TAG = "kc_cache_tide_label";

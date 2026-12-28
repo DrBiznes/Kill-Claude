@@ -319,6 +319,11 @@ public class GoalkeeperEntity extends BossEntity implements FloorMarks {
         return attackKind().anim;
     }
 
+    @Override
+    protected List<String> attackNames() {
+        return List.of("clearance", "slam", "penalty");
+    }
+
     private void begin(Attack attack, Player player) {
         entityData.set(DATA_ATTACK, (byte) attack.ordinal());
         Vec3 to = player.position().subtract(position());

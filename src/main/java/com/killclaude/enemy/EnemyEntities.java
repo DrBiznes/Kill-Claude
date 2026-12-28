@@ -254,23 +254,23 @@ public final class EnemyEntities {
     public static final Enemy<CollectorEntity> COLLECTOR = Enemy.boss("collector", CollectorEntity::new, CollectorEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
 
-    /** The Cache's branch bosses, on borrowed models until Claude makes theirs. */
+    /** The Cache's branch bosses. */
     public static final Enemy<MagpieEntity> MAGPIE = Enemy.boss("magpie", MagpieEntity::new, MagpieEntity.HP_PER_ROUND)
-            .size(2.4f, 3.2f, 2.4f).shadow(1.2f).standIn("party_popper").add();
+            .size(2.4f, 3.2f, 2.4f).shadow(1.2f).add();
     public static final Enemy<SiphonEntity> SIPHON = Enemy.boss("siphon", SiphonEntity::new, SiphonEntity.HP_PER_ROUND)
-            .size(2.8f, 3.6f, 2.4f).shadow(1.4f).standIn("high_striker").add();
+            .size(2.8f, 3.6f, 2.4f).shadow(1.4f).add();
     public static final Enemy<AnglerEntity> ANGLER = Enemy.boss("angler", AnglerEntity::new, AnglerEntity.HP_PER_ROUND)
-            .size(2.4f, 3.4f, 2.4f).shadow(1.2f).standIn("hall_monitor").add();
-    /** Cold Storage's branch bosses, on stand-in models until they have their own. */
+            .size(2.4f, 3.4f, 2.4f).shadow(1.2f).add();
+    /** Cold Storage's branch bosses. */
     public static final Enemy<com.killclaude.enemy.boss.GoalkeeperEntity> GOALKEEPER = Enemy.boss("goalkeeper",
             com.killclaude.enemy.boss.GoalkeeperEntity::new, com.killclaude.enemy.boss.GoalkeeperEntity.HP_PER_ROUND)
-            .size(3.0f, 3.0f, 2.2f).shadow(1.5f).standIn("dockhand").add();
+            .size(3.0f, 3.0f, 2.2f).shadow(1.5f).add();
     public static final Enemy<com.killclaude.enemy.boss.BoilerEntity> BOILER = Enemy.boss("boiler",
             com.killclaude.enemy.boss.BoilerEntity::new, com.killclaude.enemy.boss.BoilerEntity.HP_PER_ROUND)
-            .size(2.8f, 3.2f, 2.4f).shadow(1.4f).standIn("high_striker").add();
+            .size(2.8f, 3.2f, 2.4f).shadow(1.4f).add();
     public static final Enemy<com.killclaude.enemy.boss.SkaterEntity> SKATER = Enemy.boss("skater",
             com.killclaude.enemy.boss.SkaterEntity::new, com.killclaude.enemy.boss.SkaterEntity.HP_PER_ROUND)
-            .size(2.4f, 3.2f, 1.8f).shadow(1.2f).standIn("catherine_wheel").add();
+            .size(2.4f, 3.2f, 1.8f).shadow(1.2f).add();
 
     /** The Tutorial's prisoner. Not an enemy: it has no tags and no cost. */
     public static final Enemy<KeeperEntity> KEEPER = Enemy.of("keeper", KeeperEntity::new)

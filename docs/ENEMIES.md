@@ -281,6 +281,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `townsfolk.py` | The locals of the four layers ([LOCALS.md](LOCALS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `hub_worlds.py` | The miniature Cold Storage and Cache. Writes the geometry and animations too |
+| `skater.py`, `goalkeeper.py`, `boiler.py` | Cold Storage's branch bosses (its README §4) |
+| `magpie.py`, `angler.py`, `siphon.py` | The Cache's branch bosses (its README §7) |
+| `branch_kit.py` | Nothing by itself: lifts a model wherever a pose would push it into the floor, and the usual `hurt` and `death` |
 | `thermostat.py`, `collector_arm.py`, `collector.py` | Layer 3's final bosses (BOSSES §41 and §43) |
 | `mecha_grok_arm.py`, `mecha_grok.py`, `false_claude.py`, `grok_core.py`, `rough_draft.py` | The finale's models ([FINALE.md](FINALE.md) §6) |
 | `tutorial_drive.py` | The Tutorial's five `drive_*` moves, added to the model that exists. The King's are in `castle_king.py` |
@@ -319,6 +322,10 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 
 - **The locals:** code shows one `hold_` bone or none, and none in `sit`; all of them and `apron` are visible in the file. Three paints each, `<name>_1.png` to `_3.png`. In `hide` the cottager sinks 7 px into the floor, the ninepin and the bottling lie down and need a block of room.
 
+- **The Skater:** `attack_jump` is the 1.3 s in the air and the landing; `attack_hop` (0.5 s) is round three's false one. `attack_eight` leans into the curves, so code turns it along its path.
+- **The Boiler, the Magpie, the Siphon:** `ice_1` to `ice_4` and `barrel` show only in `stunned` and `break`, by their animations. The Magpie's `gold_1` to `gold_3` are shown by `MagpieRenderer`, as many as it holds.
+- **The Angler:** the shutter is open from the end of `telegraph_look` to 1.0 s of `attack_look`, with a kick for each shot at 0.2, 0.55 and 0.9 s.
+
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
 1. The Tutorial's keys, marks and new animations ([BOSSES.md](BOSSES.md) §21): done. Then fixes to models that exist. The six branch bosses of layer 1 are done.
@@ -335,6 +342,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 12. The melee and thrown weapons in 3D, Reply All among them: done.
 13. Layer 3's final bosses, the Thermostat and the Collector with its arm (BOSSES §41 and §43): done.
 14. The four locals of the layers (LOCALS §5): done.
+15. The six branch bosses of Cold Storage and The Cache: done. If a branch is reworked, its thread says here what its boss needs.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
