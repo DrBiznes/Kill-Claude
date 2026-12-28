@@ -65,10 +65,9 @@ final class RunCommands {
         }
         // The Sandbox's last: two of its branches done, before the bell.
         bosses.then(Commands.literal("finale_king").executes(ctx -> start(ctx, "sandbox", null, Run.FINALE + "hourglass/toy_boat/castle_king")));
-        // Layer 3's two, in The Sandbox's court until their own worlds have an arena.
-        for (String last : List.of("thermostat", "collector")) {
-            bosses.then(Commands.literal("finale_" + last).executes(ctx -> start(ctx, "sandbox", null, Run.FINALE + "hourglass/toy_boat/" + last)));
-        }
+        // Layer 3's two, each in its own arena.
+        bosses.then(Commands.literal("finale_thermostat").executes(ctx -> start(ctx, "cold_storage", null, Run.FINALE + "rink/thaw/thermostat")));
+        bosses.then(Commands.literal("finale_collector").executes(ctx -> start(ctx, "cache", null, Run.FINALE + "finders_keepers/sonar/collector")));
         // From one stage of the ending to its end, as practice.
         LiteralArgumentBuilder<CommandSourceStack> ending = Commands.literal("ending");
         List<String> stages = Layers.ENDING.stream().map(Layer::id).toList();
