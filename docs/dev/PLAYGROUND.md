@@ -117,7 +117,7 @@ Stand at the yellow line. Take a weapon from the menu and shoot east.
 | Page | Buttons |
 |---|---|
 | **SHOPKEEPERS** (Worlds) | **Layer 1 to 4** puts you in front of that layer's shopkeeper ([../SHOPKEEPERS.md](../SHOPKEEPERS.md)). On each counter: **Buy**, **Too poor**, **Buy again**. Walk up, look at the item, talk to him, hit him, walk off. **In the shop** starts a run on The Terraces at the shop, with 40 Tokens |
-| **LOCALS** (Worlds) | The four peoples of the layers ([../LOCALS.md](../LOCALS.md)): in front whoever keeps their shop, behind them three at work. Walk up, talk to them. **Garden Shed**, **By the Bucket**, **Lost and Warm** and **Finest Findings** start a run at that shop, with 100 Tokens more. **A fight** makes them hide, **Opus is free** makes them cheer. The other four buttons give you what only they sell |
+| **LOCALS** (Worlds) | The five peoples of the layers ([../LOCALS.md](../LOCALS.md)): in front whoever keeps their shop, behind them three at work. Walk up, talk to them. **Garden Shed**, **By the Bucket**, **Lost and Warm** and **Finest Findings** start a run at that shop, with 100 Tokens more. **A fight** makes them hide, **Opus is free** makes them cheer. The other five buttons give you what only they sell, Regularization among them. The Dog-Ears' shop gets its button, **The Footnote**, by itself once The Fine Print's land is among the maps |
 | **CHESTS** (New things) | All seven chests of a run in a row ([../CHESTS.md](../CHESTS.md)), free, and every button shuts them again. **Go to them**, **From 25 blocks** (can you tell them apart?), **Real loot**, **One item**, **Four items**, **A stack**, **A Legendary**, **They cost Tokens** (to be refused), **Full inventory**, **A friend opens** (what you see of it), **Claude's note**. **Greed** switches the modifier for this row ([../MODIFIERS.md](../MODIFIERS.md)): a chest then opens once, for whoever is first, and **A friend took them** shows how a taken one looks. Click an item to take it, hold to take all |
 | **SHRINES** (New things) | The Shrine of Combat and the Challenge of the Mountain as models ([../CHESTS.md](../CHESTS.md) §5a). **Go to them**, **Ring the gong**, **Raise the mountain**. The mystery box is under WEAPON SHRINE |
 | **BLOCKS** | Our own building blocks ([../ROOM_KIT.md](../ROOM_KIT.md) §2e): **The Terraces** and **The Sandbox** put you in front of them beside that world's materials, **What moves** in front of a lift and a sliding wall, **Puzzle tiles** steps every tile through off, on and done |
@@ -382,7 +382,7 @@ skin with the player inside it. For a physics room it also logs `PASS rooms/<but
 bodies after loading` and, after pressing **Reset room**, `... after a reset`: one live body for
 each body marker. About five minutes. Bake first (`gradlew roomBake`).
 
-**Locals only.** `KC_SELFTEST_ONLY='locals'` greets all four peoples, has them hide and cheer, then buys in all four locals' shops and visits everybody in the four worlds. About six minutes.
+**Locals only.** `KC_SELFTEST_ONLY='locals'` greets all four peoples, has them hide and cheer, then buys in all four locals' shops and visits everybody in the four worlds. About six minutes. With `KC_SELFTEST_LOCALS=board` it stops after the board, in under a minute.
 
 **Shopkeepers only.** `KC_SELFTEST_ONLY='shopkeepers'` has all four greet, name a thing, sell, shrug, get hit and talk, with pictures. `KC_SELFTEST_ONLY='shop'` buys out the
 shop of a real run, visits the food stand and checks that nobody is left behind. Two to three minutes each.
