@@ -194,13 +194,13 @@ our name and lore. Only guns we register ourselves need our own art.
 |---|---|---|---|
 | **Token Stream** | Common | Iron's Arms AUTO | SMG. Weak, fast, wide spread. First gun to prove the API. **Built 2026-12-25**, model redone 2026-12-27 |
 | **Hot Take** | Common | Iron's Arms SEMI | Shotgun, 6 pellets. Point-blank pellets ignite |
-| **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces. **Built 2026-12-28**, stand-in model |
-| **Pop-Up Blocker** | Uncommon | Iron's Arms AUTO | Windows that stick to an enemy; the fifth closes them all with a bang. **Built 2026-12-28**, stand-in model |
+| **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces. **Built 2026-12-28** |
+| **Pop-Up Blocker** | Uncommon | Iron's Arms AUTO | Windows that stick to an enemy; the fifth closes them all with a bang. **Built 2026-12-28** |
 | **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
 | **Kernel Panic** | Rare | Iron's Arms SEMI | Grenade that explodes twice (Echo) |
 | **Stochastic Parrot** | Rare | Iron's Arms AUTO | Each shot copies a random other gun you carry |
 | **Prompt Injector** | Rare | Iron's Arms SEMI | Dart. The tagged enemy fights for you for 4 s (not Guardians) |
-| **404** | Legendary | Iron's Arms SEMI | Bullets vanish, then reappear right behind the nearest enemy. **Built 2026-12-28**, stand-in model |
+| **404** | Legendary | Iron's Arms SEMI | Bullets vanish, then reappear right behind the nearest enemy. **Built 2026-12-28** |
 | **Long Context** | Legendary | Musket build | One huge shot through everything in line, stronger for each enemy. **Built 2026-12-27** |
 | **Beam Search** | Uncommon | *own code* (beam) | Beam that forks into 3 weaker beams on first hit (Shock) |
 

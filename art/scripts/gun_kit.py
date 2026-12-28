@@ -1,7 +1,7 @@
 """What our own guns are drawn with (art/scripts/token_stream.py, own_guns.py): boxes in, a GeckoLib model, its texture and its glow out.
 
 Units are model pixels; the barrel points at -Z and the grip sits on the origin, as in Iron's Arms' guns.
-A gun is BONES = {bone: (parent, pivot, rotation, [(name, origin, size, colour, inflate)])} and SOCKETS = {bone: (parent, pivot)}.
+A gun is BONES = {bone: (parent, pivot, rotation, [(name, origin, size, colour, inflate)])} (`drawn` makes a colour with pictures on it) and SOCKETS = {bone: (parent, pivot)}.
 """
 import json
 import random
@@ -16,6 +16,26 @@ WHITE, GREY, DARK, TEAL, SCREEN = (222, 226, 228), (128, 136, 142), (52, 58, 66)
 
 def shade(c, f):
     return tuple(max(0, min(255, int(v * f))) for v in c) + (255,)
+
+
+class drawn:
+    """A colour with a pixel drawing on some of the faces: drawn(WHITE, {"T": TEAL}, south=("TTT", ".T.")). A dot is the colour itself, a space is a hole.
+
+    A drawing sits in the middle of its face. east and west are the gun's own right and left as the one who holds it sees them."""
+
+    def __init__(self, colour, letters, **faces):
+        self.colour, self.letters, self.faces = colour, letters, faces
+
+    def at(self, face, x, y, w, h):
+        rows = self.faces.get(face)
+        if not rows:
+            return self.colour
+        x, y = x - (w - len(rows[0])) // 2, y - (h - len(rows)) // 2
+        c = rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[0]) else "."
+        return None if c == " " else self.letters.get(c, self.colour)
+
+
+FACES = ("up", "down", "east", "north", "west", "south")
 
 
 def build(name_of_gun, all_bones, sockets):
@@ -43,16 +63,22 @@ def build(name_of_gun, all_bones, sockets):
             # Box UV: top and bottom on the first d rows, then east, north, west, south.
             faces = [(x + d, y, w, d, 1.12), (x + d + w, y, w, d, 0.7), (x, y + d, d, h, 0.92),
                      (x + d, y + d, w, h, 1.0), (x + d + w, y + d, d, h, 0.92), (x + 2 * d + w, y + d, w, h, 0.85)]
-            for fx, fy, fw, fh, light in faces:
+            for face, (fx, fy, fw, fh, light) in zip(FACES, faces):
                 for px in range(fw):
                     for py in range(fh):
                         f = light * rng.uniform(0.95, 1.05)
                         if colour in (WHITE, GREY, DARK) and py == fh - 1 and fh > 2:
                             f *= 0.86
                         c = colour
+                        if isinstance(colour, drawn):
+                            c = colour.at(face, px, py, fw, fh)
+                            if c is None:
+                                continue
+                            if c == TEAL:
+                                f = 1.0
                         if part.startswith("screen") and fw == d and (px + 2 * py) % 3 != 0:
                             c, f = TEAL, rng.uniform(0.7, 1.0)  # a line of text scrolling by
-                        if part == "monitor" and fw == w and fh == h and (py == 0 or py in (2, 3) and 0 < px < w - 2):
+                        if part == "monitor" and not isinstance(colour, drawn) and fw == w and fh == h and (py == 0 or py in (2, 3) and 0 < px < w - 2):
                             c, f = TEAL, 1.0  # a window with a bar and something in it
                         img.putpixel((fx + px, fy + py), shade(c, f))
                         if c == TEAL:

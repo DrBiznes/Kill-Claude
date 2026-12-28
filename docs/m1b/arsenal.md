@@ -160,7 +160,7 @@ The numbers and rules are **Claude's call**, and nobody has played them yet.
 - **Code:** `combat/gun/shot`. `OwnShot` is the base: whom it may hit, what happens at a wall or an enemy, a hit and a splash. A splash is `AREA`, never crits and counts half for procs.
 - **A new one:** a class on `OwnShot`, a line in `ShotModule` with its `Kind`, a renderer (plain boxes in code), a modifier in `OwnModifiers`, a profile in `OwnGuns`, numbers in `OwnTuning`, then a build as in §2.
 - **They look teal** like all that is a player's. Close to your eyes a shot is drawn smaller, or it would hide what you aim at.
-- **Models:** stand-ins from `art/scripts/own_guns.py`, on `gun_kit.py`, which `token_stream.py` uses as well. The finished ones are job 17 in [ENEMIES.md](../ENEMIES.md) §8.
+- **Models:** `art/scripts/own_guns.py`, on `gun_kit.py`, which `token_stream.py` uses as well. `drawn` in the kit puts pixel drawings on the faces of a box.
 - **Checked** (`dev/OwnShotGameTests`, and `KC_SELFTEST_ONLY=own_guns` in a real client): bounces, the burst, five windows, the 404 behind a wall, the round that comes back, and pictures of each in the hand
   and in flight. **Not checked:** how they feel, how they sound, two real players' windows on one enemy.
 
@@ -336,7 +336,7 @@ weapons and tiers per class come later.
 ## 11. Not done yet
 
 - Gauntlets and Hammer (COMBAT §2.3), Content Filter shield.
-- More of our own guns (COMBAT §2.2 lists them). The three of §2c have stand-in models.
+- More of our own guns (COMBAT §2.2 lists them).
 - The weapon shrine has placeholder block models.
 - Weights that react to how the run is going (Pacer v1). Today they depend on the loot tier alone.
 - Real art for every item here.

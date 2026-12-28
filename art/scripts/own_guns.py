@@ -1,102 +1,146 @@
-"""Writes the Rubber Duck Launcher, the Pop-Up Blocker and 404 (stand-ins until they are made in Blockbench, docs/ENEMIES.md §8).
+"""Writes the Rubber Duck Launcher, the Pop-Up Blocker and 404 (docs/m1b/arsenal.md §2c).
 
 Run from the repo root: python3 art/scripts/own_guns.py [name]   (needs Pillow)
 """
 import sys
 
-from gun_kit import DARK, GREY, LEFT, RIGHT, SCREEN, TEAL, WHITE, keys, save, static
+from gun_kit import DARK, GREY, LEFT, RIGHT, SCREEN, TEAL, WHITE, drawn, keys, save, static
 
-YELLOW, LIGHT, BEAK, TILE, PINK = (255, 214, 58), (255, 232, 118), (238, 122, 42), (188, 226, 232), (240, 96, 96)
+YELLOW, LIGHT, AMBER, BEAK, TILE = (255, 214, 58), (255, 232, 118), (226, 168, 34), (238, 122, 42), (188, 226, 232)
+PLASTIC, PUTTY, PINK, INK, BRASS = (206, 200, 184), (168, 161, 146), (240, 96, 96), (30, 34, 40), (222, 166, 60)
+L = {"T": TEAL, "D": DARK, "G": GREY, "W": WHITE, "Y": YELLOW, "l": LIGHT, "a": AMBER, "O": BEAK, "P": PINK, "k": INK, "p": PUTTY, "s": SCREEN, "B": BRASS}
 GRIP = ("gun", [0, 2, 0], [15, 0, 0], [("handle", [-1, -3, 0], [2, 5, 3], DARK, -0.02)])
 
-# A stretch of bathroom pipe with a duck for a sight and a tub of ducks below.
+
+def disc(name, y, r, z, d, colour, grow=0.0):
+    """A short round piece along the barrel, of three boxes. `r` is a whole number from 2 up."""
+    half, most = max(1, r // 2), r - 1
+    return [(name + "_wide", [-r, y - half, z], [2 * r, 2 * half, d], colour, grow), (name + "_high", [-half, y - r, z], [2 * half, 2 * r, d], colour, grow + 0.02),
+            (name + "_core", [-most, y - most, z], [2 * most, 2 * most, d], colour, grow + 0.04)]
+
+
+def around(parent, middle, z, names, first, cubes):
+    """The same cubes several times round a middle, each a bone of its own."""
+    return {n: (parent, [0, middle, z], [0, 0, first + i * 360 / len(names)], cubes(i)) for i, n in enumerate(names)}
+
+
+# A toy that somebody took seriously: a fat yellow barrel on a real receiver, a duck for a sight, and six more in a drum who look out.
+DRUM = -2
 DUCK = {
     "gun": ("root", [0, 0, 1.5], None, [
-        ("body", [-1.5, 2, -8], [3, 3, 9], WHITE, 0),
-        ("tube", [-2.5, 1, -16], [5, 5, 8], YELLOW, 0),
-        ("mouth", [-3, 0.5, -18], [6, 6, 2], TEAL, 0),
-        ("bore", [-2, 1.5, -18], [4, 4, 1], DARK, 0.12),
-        ("ring_1", [-2.5, 1, -9], [5, 5, 1], GREY, 0.2),
-        ("ring_2", [-2.5, 1, -13], [5, 5, 1], GREY, 0.2),
-        ("tap", [-0.5, 5, -2], [1, 1, 1], GREY, 0),
-        ("tap_bar", [-1.5, 6, -2], [3, 1, 1], GREY, -0.1),
+        ("body", [-1.5, 2, -9], [3, 3, 10], drawn(WHITE, L, east=("..........", ".D.DD.DD..", "TT........"), west=("..........", "..DD.DD.D.", "........TT")), 0),
+        ("top_cover", [-1, 5, -8], [2, 1, 9], GREY, 0),
+        *disc("tube", 3.5, 3, -16, 7, drawn(YELLOW, L, up=("." * 6, "l" * 6), down=("a" * 6,) * 7)),
+        *disc("collar", 3.5, 4, -18, 2, TEAL, -0.12),
+        ("bore", [-3, 0.5, -18], [6, 6, 1], drawn(TEAL, L, north=("TYYYYT", "YkYYkY", "YYOOYY", "YOOOOY", "kYYYYk", "TkkkkT")), 0.16),
+        *disc("band", 3.5, 3, -10, 1, GREY, 0.2),
+        ("strap", [-1, 6.2, -16], [2, 1, 6], AMBER, -0.1),
+        ("bolt", [1.5, 3, -5], [1, 1, 2], GREY, -0.1),
         ("stock_top", [-0.5, 4, 1], [1, 1, 6], GREY, 0),
         ("stock_bottom", [-0.5, 2, 1], [1, 1, 6], DARK, 0),
-        ("butt", [-1, 1, 7], [2, 5, 1], DARK, 0.05),
-        ("foregrip", [-1, -2, -14], [2, 3, 2], DARK, 0),
+        ("butt", [-1, 1, 7], [2, 5, 1], drawn(DARK, L, south=("YY", "YY", "..", "..", "..")), 0.05),
+        ("foregrip", [-1, -2, -15], [2, 3, 2], DARK, 0),
+        ("foregrip_cap", [-1, -2.6, -15], [2, 1, 2], YELLOW, 0.1),
     ]),
-    "duck": ("gun", [0, 6, -10], None, [
-        ("duck_body", [-1.5, 6, -13], [3, 2, 4], YELLOW, 0),
-        ("duck_tail", [-1, 7.5, -9.5], [2, 1, 1], LIGHT, 0),
-        ("duck_head", [-1, 8, -14], [2, 2, 2], YELLOW, 0.15),
-        ("duck_beak", [-0.5, 8.3, -15.2], [1, 1, 1], BEAK, -0.1),
+    "duck": ("gun", [0, 7, -12], None, [
+        ("duck_body", [-1.5, 7, -14], [3, 2, 4], drawn(YELLOW, L, east=("....", "aaa."), west=("....", ".aaa")), 0),
+        ("duck_tail", [-1, 8.3, -10.4], [2, 1, 1], LIGHT, 0),
+        ("duck_head", [-1, 8.8, -14.4], [2, 2, 2], drawn(YELLOW, L, east=(".k", ".."), west=("k.", "..")), 0.2),
+        ("duck_beak", [-0.5, 9, -15.6], [1, 1, 1], BEAK, 0),
     ]),
     "grip": GRIP,
     "magazine": ("gun", [0, 1, -4], None, [
-        ("tub", [-2, -2, -6], [4, 3, 5], TILE, 0),
-        ("tub_rim", [-2, 0.5, -6], [4, 1, 5], WHITE, 0.25),
+        *disc("drum_front", DRUM, 4, -10, 1, TILE), *disc("drum_back", DRUM, 4, -5, 1, drawn(TILE, L, south=("TT", "TT"))),
+        ("axle", [-1, DRUM - 1, -9], [2, 2, 4], TEAL, 0),
+        ("clip", [-1, 1.4, -10], [2, 1, 6], GREY, 0.1),
     ]),
+    **around("magazine", DRUM, -7, ["duck_%d" % i for i in range(1, 7)], 0, lambda i: [
+        ("sitter", [-1, DRUM + 2.1, -8.5], [2, 2, 3], drawn(YELLOW, L, up=("kk", "..", "..")), 0),
+        ("sitter_beak", [-0.5, DRUM + 3.7, -7.8], [1, 1, 1], BEAK, -0.05)]),
+    **around("magazine", DRUM, -7, ["bar_%d" % i for i in range(1, 7)], 30, lambda i: [("bar", [-0.5, DRUM + 3, -9], [1, 1, 4], TILE, -0.35)]),
 }
 
-# An old monitor on a grip, its screen towards you: what flies out of the front is what it shows.
+# An office computer with a trigger. What flies out of the slot in front is what the little monitor shows its owner.
+PAGE = ("TTTPT"[1:], "WWWW", "WppW", "WWWW")
 POPUP = {
     "gun": ("root", [0, 0, 1.5], None, [
-        ("case", [-3, 2, -9], [6, 5, 4], WHITE, 0),
-        ("monitor", [-2, 3, -5.7], [4, 3, 1], SCREEN, 0.25),
-        ("screen_left", [-3.5, 2.5, -8.5], [1, 4, 3], SCREEN, -0.1),
-        ("screen", [2.5, 2.5, -8.5], [1, 4, 3], SCREEN, -0.1),
-        ("lower", [-1, 1, -8], [2, 2, 10], DARK, 0),
-        ("rail", [-1.5, 2.5, -13], [3, 3, 8], DARK, 0),
-        ("slot_top", [-2.5, 5.2, -15], [5, 1, 10], WHITE, 0),
-        ("slot_bottom", [-2.5, 1.8, -15], [5, 1, 10], WHITE, 0),
-        ("slot_light", [-2, 3.5, -14], [4, 1, 9], TEAL, 0.05),
-        ("cross_1", [1.8, 7, -7], [1, 1, 1], PINK, 0),
-        ("dash", [0, 7, -7], [1, 1, 1], GREY, 0),
-        ("antenna_l", [-2.5, 7, -8.5], [1, 4, 1], DARK, -0.3),
-        ("antenna_r", [-1, 7, -8.5], [1, 3, 1], DARK, -0.3),
-        ("foregrip", [-1, -1.5, -12], [2, 3, 2], DARK, 0),
+        ("case", [-1.5, 2, -9], [3, 2, 11], drawn(PLASTIC, L, east=("...........", ".G.G.G.G..."), west=("...........", "...G.G.G.G.")), 0),
+        ("stripe", [-1.5, 1, -9], [3, 1, 10], PUTTY, -0.06),
+        # The monitor: a bezel, and the tube that gets smaller towards the front.
+        ("monitor", [-3, 2.8, -5], [6, 5, 2], drawn(PLASTIC, L, south=("......", ".TTTP.", ".ssss.", ".sTss.", "....T.")), 0),
+        ("tube", [-2, 3.4, -8], [4, 4, 3], drawn(PUTTY, L, up=("DDDD", "....", "DDDD")), 0),
+        ("tube_end", [-1, 3.6, -10], [2, 3, 2], PUTTY, 0),
+        ("note", [3, 4.8, -4.9], [1, 2, 2], drawn(YELLOW, L, east=("..", "a."), west=("..", ".a")), -0.35),
+        # A window that got out on its own.
+        ("popup", [-5.2, 5.8, -5.6], [4, 3, 1], drawn(WHITE, L, south=("TTTP", "WppW", "WWWW"), north=("TTTT", "WWWW", "WWWW"), up=("TTTT",)), -0.2),
+        ("feeder", [-1.5, 2, -15], [3, 2, 6], DARK, 0),
+        ("slot_top", [-3, 4.6, -16], [6, 1, 7], drawn(PLASTIC, L, up=("......", ".G..G.")), 0),
+        ("slot_bottom", [-3, 1.4, -16], [6, 1, 7], PLASTIC, 0),
+        ("slot_light", [-2.5, 2.6, -15.5], [5, 2, 6], TEAL, -0.02),
+        ("slot_left", [-3, 2.4, -16], [1, 2, 4], PUTTY, -0.05),
+        ("slot_right", [2, 2.4, -16], [1, 2, 4], PUTTY, -0.05),
+        ("window", [-2, 2.9, -17.2], [4, 1, 4], drawn(WHITE, L, up=("TTTP", "WWWW", "WppW", "WWWW")), -0.2),
+        ("cable", [1.4, 3.2, -2], [1, 1, 4], DARK, -0.2),
+        ("stock", [-0.5, 2, 2], [1, 1, 5], DARK, 0),
+        ("butt", [-1, 0.5, 7], [2, 4, 1], drawn(PUTTY, L, south=("..", "DD", "DD", "..")), 0.05),
+        ("foregrip", [-1, -1.6, -13], [2, 3, 2], PUTTY, 0),
     ]),
     "grip": GRIP,
-    # A stack of windows waiting their turn.
+    # Windows one behind the other, each a step lower, as they pile up on a desk.
     "magazine": ("gun", [0, 1, -4], [-6, 0, 0], [
-        ("mag", [-1.5, -4, -5.5], [3, 5, 3], GREY, 0),
-        ("page_1", [-1.5, 0, -5.8], [3, 1, 3], TEAL, 0.05),
-        ("page_2", [-1.5, -2, -5.8], [3, 1, 3], TEAL, 0.05),
-        ("mag_base", [-1.5, -5, -5.5], [3, 1, 3], DARK, 0.15),
+        *[("page_%d" % (i + 1), [-2, -2 - 0.8 * i, -8 + 1.1 * (4 - i)], [4, 4, 1], drawn(WHITE, L, south=PAGE, north=("PTTT", "WWWW", "WppW", "WWWW"), up=("TTTT",), east=("T", "W", "W", "W"), west=("T", "W", "W", "W")), -0.1) for i in range(5)],
+        ("mag_side", [-0.5, -3, -8.5], [1, 5, 6], DARK, -0.1),
+        ("mag_base", [-1.5, -6.2, -8.4], [3, 1, 3], DARK, 0),
     ]),
 }
 
-# A clean white pistol whose middle is missing. The muzzle hangs in the air where it should be.
+# A fine white pistol whose middle was not found. The pieces that are left hang where they belong, every broken edge glows, and dots mark the rest.
 LOST = {
     "gun": ("root", [0, 0, 1.5], None, [
-        ("slide_back", [-1.5, 3, -4], [3, 3, 6], WHITE, 0),
-        ("frame", [-1, 2, -4], [2, 1, 6], DARK, 0),
-        ("guard", [-0.5, -0.5, -4], [1, 1, 3], DARK, -0.1),
-        ("guard_front", [-0.5, 0, -4], [1, 2, 1], DARK, -0.1),
-        ("sight", [-0.5, 6, 0.5], [1, 1, 1], DARK, -0.15),
-        ("edge_back", [-1.5, 3, -4.5], [3, 3, 1], TEAL, -0.25),
+        ("slide_back", [-1.5, 3, -2], [3, 3, 5], drawn(WHITE, L, east=(".....", "BD.D.", "....."), west=(".....", ".D.DB", "....."), south=("...", ".T.", "...")), 0),
+        ("slide_low", [-1.5, 3, -4], [3, 1, 2], WHITE, -0.01),
+        ("slide_right", [0.5, 4, -3], [1, 2, 1], WHITE, -0.01),
+        ("break_low", [-1.5, 3, -5], [3, 1, 1], TEAL, -0.2),
+        ("break_right", [0.5, 4, -4], [1, 2, 1], TEAL, -0.2),
+        ("break_left", [-1.5, 4, -3], [2, 2, 1], TEAL, -0.2),
+        ("frame", [-1, 2, -4], [2, 1, 7], DARK, 0),
+        ("frame_line", [-1, 2.6, -4], [2, 1, 6], BRASS, 0.06),
+        ("guard", [-0.5, -0.5, -4], [1, 1, 3], BRASS, -0.2),
+        ("guard_front", [-0.5, 0, -4], [1, 2, 1], BRASS, -0.2),
+        ("trigger", [-0.5, 0.4, -2], [1, 2, 1], TEAL, -0.25),
+        ("hammer", [-0.5, 5, 2.6], [1, 2, 1], BRASS, -0.1),
+        ("sight_l", [-1.3, 6, 1], [1, 1, 1], DARK, -0.15),
+        ("sight_r", [0.3, 6, 1], [1, 1, 1], DARK, -0.15),
     ]),
-    "front": ("gun", [0, 4.5, -9], None, [
-        ("slide_front", [-1.5, 3, -12], [3, 3, 4], WHITE, 0),
-        ("frame_front", [-1, 2, -11], [2, 1, 3], DARK, 0),
-        ("edge_front", [-1.5, 3, -8.5], [3, 3, 1], TEAL, -0.25),
-        ("bore", [-0.5, 4, -12.2], [1, 1, 1], TEAL, 0.1),
-        ("sight_front", [-0.5, 6, -11.5], [1, 1, 1], TEAL, -0.2),
+    "front": ("gun", [0, 4.5, -10], None, [
+        ("slide_front", [-1.5, 3, -14], [3, 3, 4], drawn(WHITE, L, east=("....", ".D.D", "...."), west=("....", "D.D.", "....")), 0),
+        ("slide_top", [-1.5, 5, -10], [3, 1, 1], WHITE, -0.01),
+        ("slide_left", [-1.5, 3, -10], [1, 2, 2], WHITE, -0.01),
+        ("edge_top", [-0.5, 5, -9], [2, 1, 1], TEAL, -0.2),
+        ("edge_left", [-1.5, 3, -8], [1, 2, 1], TEAL, -0.2),
+        ("edge_low", [-0.5, 3, -10], [2, 2, 1], TEAL, -0.2),
+        ("frame_front", [-1, 2, -13], [2, 1, 3], DARK, 0),
+        ("crown", [-1.5, 3, -15], [3, 3, 1], drawn(BRASS, L, north=("...", ".k.", "...")), 0.08),
+        ("sight_front", [-0.5, 6, -13.5], [1, 1, 1], TEAL, -0.2),
     ]),
-    # Crumbs of what used to be between.
-    "crumbs": ("gun", [0, 4.5, -6], None, [
-        ("crumb_1", [-1.4, 4.6, -6.2], [1, 1, 1], WHITE, -0.15),
-        ("crumb_2", [0.5, 3.2, -7], [1, 1, 1], TEAL, -0.25),
-        ("crumb_3", [0.2, 5, -5.6], [1, 1, 1], WHITE, -0.3),
-        ("crumb_4", [-0.8, 3, -5.8], [1, 1, 1], TEAL, -0.3),
+    # What is left of the piece between, and dots where its corners should be.
+    "crumbs": ("gun", [0, 4.5, -6.5], None, [
+        ("crumb_1", [-1.4, 4.6, -6.2], [1, 1, 2], WHITE, -0.15),
+        ("crumb_2", [0.4, 3.1, -7.2], [1, 1, 1], TEAL, -0.2),
+        ("crumb_3", [0.3, 4.9, -5.6], [1, 1, 1], WHITE, -0.25),
+        ("crumb_4", [-0.9, 3, -5.8], [1, 1, 1], BRASS, -0.28),
+        ("crumb_5", [-0.4, 4.2, -7.8], [1, 1, 1], WHITE, -0.3),
+        *[("dot_%d" % i, [x - 0.5, y - 0.5, z - 0.5], [1, 1, 1], TEAL, -0.38) for i, (x, y, z) in enumerate((x, y, z) for x in (-1.5, 1.5) for y in (3, 6) for z in (-5, -6.5, -8))],
     ]),
     "grip": ("gun", [0, 2, 0], [15, 0, 0], [
-        ("handle", [-1, -3.5, -0.5], [2, 6, 3], WHITE, 0),
-        ("handle_side", [-1, -2.5, 0], [2, 4, 2], DARK, 0.08),
+        ("handle", [-1, -1.5, -0.5], [2, 4, 3], WHITE, 0),
+        ("handle_side", [-1, -1, 0], [2, 3, 2], drawn(DARK, L, east=("..", ".B", ".."), west=("..", "B.", "..")), 0.1),
+        # A slice is gone here too.
+        ("handle_edge", [-1, -2.2, -0.5], [2, 1, 3], TEAL, -0.3),
+        ("handle_low", [-1, -4, -0.5], [2, 1, 3], WHITE, 0),
     ]),
-    "magazine": ("grip", [0, 0, 0], None, [("mag_base", [-1, -4.5, -0.5], [2, 1, 3], DARK, 0.05), ("mag", [-0.5, -4, 0], [1, 5, 2], TEAL, -0.05)]),
+    "magazine": ("grip", [0, 0, 0], None, [("mag_base", [-1, -5, -0.5], [2, 1, 3], BRASS, 0.08), ("mag", [-0.5, -4.5, 0], [1, 5, 2], TEAL, -0.05)]),
 }
-
 
 def sockets(muzzle_y, muzzle_z, top):
     return {"attachment_optic": ("gun", [0, top, -3]), "attachment_muzzle": ("gun", [0, muzzle_y, muzzle_z]), "attachment_bayonet": ("gun", [0, 2, muzzle_z + 3])}
