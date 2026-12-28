@@ -278,6 +278,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `hub_worlds.py` | The miniature Cold Storage and Cache. Writes the geometry and animations too |
+| `thermostat.py`, `collector_arm.py`, `collector.py` | Layer 3's final bosses (BOSSES §41 and §43) |
 | `mecha_grok_arm.py`, `mecha_grok.py`, `false_claude.py`, `grok_core.py`, `rough_draft.py` | The finale's models ([FINALE.md](FINALE.md) §6) |
 | `tutorial_drive.py` | The Tutorial's five `drive_*` moves, added to the model that exists. The King's are in `castle_king.py` |
 | `mecha_kit.py` | Nothing by itself: house walls, roofs and slabs, a tighter texture layout, delivery for models of 8 px a block, and `unflicker`, which grows a box by a hair where two faces would share a plane |
@@ -303,11 +304,14 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Evictor:** the claws come forward at 0.1 s of `attack_throw`, and shut at 0.05 s of `attack_pinch` (both 0.4 s).
 - **King of the Castle:** code hides the bone `crown` while its rings are out. **Skipper:** code hides `anchor` while that is in the deck, and plays `slide`. **Jack:** `pop`, `duck` and `hidden` go with his lid, code shows `wheels` in round 3.
 - **Mecha Grok, his arm, the false Claude:** drawn at 8 px a block, so shown at scale 2.
-- **Mecha Grok:** the arms' origins go at (-8.75, 12, 0) and (8.75, 12, 0) blocks. `break_1` drops the bone `house_left`, `break_2` `house_right`, `break_3` `claude_house`: hide each once its break has played. `collapse` lets the core out at 0.6 s: hide `core`. In `attack_beam` (2.4 s) the head goes from his left to his right, 0 to 2.0 s.
+- **Mecha Grok:** the arms' origins go at (-8.75, 12, 0) and (8.75, 12, 0) blocks. `break_1` drops the bone `house_left`, `break_2` `house_right`, `break_3` `claude_house`: hide each once its break has played. `collapse` lets the core out at 0.6 s: hide `core`. The bone `mustache` is hidden until the last round; `mustache_on` (0.6 s, holds) moves nothing else, so it runs on a second controller. In `attack_beam` (2.4 s) the head goes from his left to his right, 0 to 2.0 s.
 - **His arm:** the origin is the shoulder, exactly on the line of the upper side. In `rest` it ends 24 blocks out and 12 down and doesn't move. The floor is hit at 0.25 s of `slam`. `clamp_open` goes on a controller of its own while it rests; hide `lock` after it.
 - **The false Claude:** hide `mask_1` to show the second mask, then `mask_2` for the third. `deal` lays the card down at 0.6 s, `attack_slam` hits at 0.1 and 0.45 s, `crack` splits at 1.6 s of 3.0.
 - **The core:** its middle is 12 px above its origin. `attack_delete` fires at 0.05 s, `burst` comes apart at 0.55 s.
-- **Driven machines** (Rough Draft, The Tutorial, King of the Castle): `drive_punch` lands at 0.15 s with the right arm, `drive_jump` is 1.0 s and lands at 0.75, `drive_charge` loops for as long as it charges. The Rough Draft's bone `seat` has its pivot where the driver sits.
+- **Thermostat:** the bone `needle` is code's alone, no animation keys it. `spawn` hides the skis until 1.45 s.
+- **The Collector's arm:** code shows one `hold_` or one `drop_`. The drops lie 20 px in front of it; swap them at 0.1 s of `let_go`. `finger_1` to `finger_3` are keyed only in `let_go` and `reach`. `attack_anchor` hits at 0.15 s, its end 13 blocks ahead.
+- **The Collector:** `attack_mine` hits at 0.1 s; its short arms reach over the floor while it is sunk by 30 px. In `drive_charge` it rolls about its own middle, 0.4 s a turn, window shut.
+- **Driven machines** (Rough Draft, The Tutorial, King of the Castle, Thermostat, Collector): `drive_punch` lands at 0.15 s with the right arm, `drive_jump` is 1.0 s and lands at 0.75, `drive_charge` loops for as long as it charges. The Rough Draft's bone `seat` has its pivot where the driver sits.
 - **Race Condition:** cut open on its own left. Code mirrors it for the other half. The cut lands at 0.15 s of `attack_slash` (0.5 s).
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
@@ -321,8 +325,9 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 7. The first branch set's two bosses, the Catherine Wheel and the Party Popper: done.
 8. The second set's two bosses, the Core Dumper and the Bit Bucket (BOSSES §33 and §35). Only once james has played them and likes them.
 9. The golden things of Finders Keepers: done. Code has `GoldenThings.ALL` and `GoldenThings.put`; the playground's board GOLDEN THINGS shows them with two thieves.
-10. **The finale's models,** F1 to F6 ([FINALE.md](FINALE.md) §6): done, except the seats of layer 3's two final bosses. Those have no models yet and need a brief first.
+10. **The finale's models,** F1 to F6 ([FINALE.md](FINALE.md) §6): done, with seats in layer 3's two final bosses as well.
 11. The miniature Cold Storage and Cache for the hub: done.
+12. Layer 3's final bosses, the Thermostat and the Collector with its arm (BOSSES §41 and §43): done.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
