@@ -4,9 +4,11 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.run.RunEvents;
 import java.util.function.Consumer;
+import net.minecraft.world.level.GameRules;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -18,9 +20,15 @@ public final class UnlockModule {
     /** Wired by client.UnlockClient. */
     public static volatile Consumer<UnlockedPayload> onUnlocked = payload -> {};
 
+    /** Wired by client.UnlockClient. */
+    public static volatile Runnable onShow = () -> {};
+
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1")
-                .playToClient(UnlockedPayload.TYPE, UnlockedPayload.CODEC, (payload, ctx) -> onUnlocked.accept(payload)));
+                .playToClient(UnlockedPayload.TYPE, UnlockedPayload.CODEC, (payload, ctx) -> onUnlocked.accept(payload))
+                .playToClient(ShowAchievementsPayload.TYPE, ShowAchievementsPayload.CODEC, (payload, ctx) -> onShow.run()));
+        // Ours are the only achievements anybody reads of: in every save, also an old one and a server's.
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> event.getServer().getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(false, event.getServer()));
         RunEvents.listen(DeedWatch::told);
         Combat.api().registerTrigger(TriggerType.ON_KILL, DeedWatch::killed);
         Combat.api().registerTrigger(TriggerType.ON_HIT, DeedWatch::hit);

@@ -94,6 +94,12 @@ public final class UnlockGameTests {
         Set<String> deeds = new HashSet<>(EnumSet.allOf(Deed.class).stream().map(Deed::id).toList());
         Arrays.stream(Passive.values()).map(p -> "copies_" + p.id).forEach(deeds::add);
         Unlocks.all().forEach((item, goal) -> check(helper, deeds.contains(goal.deed()) || branches.contains(goal.deed()), item + " asks for " + goal.deed() + ", which nobody counts"));
+        // Each is an achievement with a name of its own (docs/ACHIEVEMENTS.md).
+        Set<String> names = new HashSet<>();
+        for (String item : Unlocks.all().keySet()) {
+            check(helper, Language.getInstance().has(Unlocks.TITLE + item), "the achievement for " + item + " has no name");
+            check(helper, names.add(Unlocks.title(item).getString()), "two achievements are called " + Unlocks.title(item).getString());
+        }
         helper.succeed();
     }
 

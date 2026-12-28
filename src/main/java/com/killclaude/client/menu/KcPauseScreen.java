@@ -8,6 +8,7 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.lobby.Lobby;
 import com.killclaude.lobby.client.InviteLink;
 import com.killclaude.lobby.client.LobbyClient;
+import com.killclaude.meta.unlock.client.UnlockClient;
 import com.killclaude.playground.menu.client.MenuClient;
 import com.killclaude.world.Playground;
 import net.minecraft.client.gui.GuiGraphics;
@@ -44,8 +45,8 @@ final class KcPauseScreen extends PauseScreen {
         high = Math.min(height - 34, 216);
         top = Math.max(6, (height - high) / 2 - 10);
         boolean invite = LobbyClient.canInvite();
-        // Three high rows of rooms and up to two low ones share what the sheet has.
-        int low = (high - FOOT) * 3 / (invite || !alone ? 18 : 15), tall = (high - FOOT - low * (invite || !alone ? 2 : 1)) / 3;
+        // Three high rows of rooms and up to three low ones share what the sheet has.
+        int lows = invite || !alone ? 3 : 2, low = (high - FOOT) * 3 / (12 + 3 * lows), tall = (high - FOOT - low * lows) / 3;
         int x = left + PAD, y = top + 4;
         plan = new FloorPlan(x + 60, y + tall - 16);
 
@@ -64,6 +65,8 @@ final class KcPauseScreen extends PauseScreen {
         room("settings", x, y, HALF, tall, Component.translatable("killclaude.menu.settings"), "gear", b -> minecraft.setScreen(new OptionsScreen(this, minecraft.options)));
         room("mods", x + HALF, y, HALF, tall, Component.translatable("fml.menu.mods"), "mods", b -> minecraft.setScreen(new ModListScreen(this)));
         y += tall;
+        room("achievements", x, y, ROOMS, low, Component.translatable("killclaude.achievement.title"), "medal", b -> UnlockClient.showAchievements(this)).iconRight().tip(UnlockClient.achievementCount());
+        y += low;
         int players = alone ? 0 : invite ? 48 : ROOMS;
         if (invite) {
             boolean open = InviteLink.state() == InviteLink.State.OPEN;
