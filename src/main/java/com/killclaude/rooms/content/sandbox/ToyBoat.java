@@ -381,6 +381,6 @@ final class ToyBoat {
                 .camera("boat_steerage", 56, BELOW + 3, z - 3, 66, BELOW, z + 2).camera("boat_hold", 71, BELOW + 5, z - 5, 84, BELOW, z + 3)
                 .camera("boat_trunk", 89, BELOW + 5, z - 6, 95, BELOW, z + 6).camera("boat_stair", 99, BELOW + 2, z + 6, 106, BELOW + 4, z - 4)
                 .camera("boat_cabin", 110, ABOVE + 3, z - 2, 102, ABOVE + 1, z - 3).camera("boat_deck", 99, ABOVE + 7, z + 7, 78, ABOVE, z - 2)
-                .camera("boat_wool", 68, ABOVE + 3, z + 3, 56, ABOVE + 1, z).camera("boat_down", 58, ABOVE + 3, z + 4, 34, 66, -34);
+                .camera("boat_wool", 68, ABOVE + 3, z + 3, 56, ABOVE + 1, z).camera("boat_line", 36, 74, -8, 46, 74, -42).camera("boat_down", 58, ABOVE + 3, z + 4, 34, 66, -34);
     }
 }

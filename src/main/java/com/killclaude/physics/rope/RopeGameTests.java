@@ -20,8 +20,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class RopeGameTests {
     private RopeGameTests() {}
 
-    /** Near the origin, where Sable can move a body by less than a block (see PhysicsGameTests). */
-    private static final BlockPos WEIGHTS = new BlockPos(136, 100, 8), PULL = new BlockPos(136, 100, 72);
+    /** Near the origin, where Sable can move a body by less than a block (see PhysicsGameTests), and where no other test builds. */
+    private static final BlockPos WEIGHTS = new BlockPos(328, 100, 8), PULL = new BlockPos(328, 100, 72);
     /** A knot gives a little, and the last piece hangs from the middle of a face. */
     private static final double GIVE = 0.4;
 
@@ -63,7 +63,7 @@ public final class RopeGameTests {
 
     /** Weights light and heavy fall into their ropes and stay on them. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "sable", timeoutTicks = 260)
+    @GameTest(template = "empty", batch = "ropes", timeoutTicks = 260)
     public static void ropeHoldsWeights(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         String owner = "test/rope_weights";
@@ -107,7 +107,7 @@ public final class RopeGameTests {
 
     /** One body drags another behind it. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = "sable", timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "ropes", timeoutTicks = 200)
     public static void ropePullsBody(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         String owner = "test/rope_pull";
