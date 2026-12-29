@@ -1,0 +1,10 @@
+{
+  "killclaude.keeper.tip": "Talk to the Keeper when you want to go on. Until then this world is yours, and it keeps getting harder.",
+  "killclaude.keeper.busy": "Give them a moment",
+  "killclaude.keeper.ask": "Ready for the next world? Your Tokens stay here. Ask me again.",
+  "killclaude.keeper.sure": "Talk to the Keeper again to go on. Tokens stay in this world",
+  "killclaude.keeper.go": "Off we go. Thank you.",
+  "killclaude.goal.keeper": "Talk to the Keeper",
+  "killclaude.pause.next.keeper": "talk to the Keeper",
+  "killclaude.run.tokens_stay": "%s Tokens stayed in %s."
+}

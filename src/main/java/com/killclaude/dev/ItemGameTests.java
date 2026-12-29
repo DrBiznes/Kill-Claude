@@ -24,6 +24,7 @@ import com.killclaude.items.tool.HookMotion;
 import com.killclaude.items.tool.Tool;
 import com.killclaude.items.tool.ToolServer;
 import com.killclaude.world.ArenaLayout;
+import com.killclaude.run.RunPack;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -40,7 +41,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -72,6 +75,66 @@ public final class ItemGameTests {
             s.check(s.player.getInventory().countItem(Tool.HOOKSHOT.item()) == 0, "came back after the reset");
             s.done();
         });
+    }
+
+    /** A lent tool is taken back wherever it is carried, also from a pack that was put away with it, and comes again with its place. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void lentToolIsTakenBack(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(16, 102, 20));
+        Item tool = Tool.HOOKSHOT.item();
+        ItemStack bread = new ItemStack(Items.BREAD, 3);
+        s.player.getInventory().add(bread.copy());
+        ToolServer.lend(s.player, Tool.HOOKSHOT);
+        ToolServer.lend(s.player, Tool.HOOKSHOT);
+        s.check(s.player.getInventory().countItem(tool) == 1, "lent " + s.player.getInventory().countItem(tool));
+        RunPack pack = RunPack.of(s.player);
+
+        s.player.getInventory().clearContent();
+        s.player.getInventory().add(bread.copy());
+        s.player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(tool));
+        s.player.inventoryMenu.setCarried(new ItemStack(tool));
+        s.player.inventoryMenu.getCraftSlots().setItem(0, new ItemStack(tool));
+        ToolServer.lend(s.player, null);
+        s.check(!ToolServer.has(s.player), "still owned outside its place");
+        s.check(s.player.getOffhandItem().isEmpty(), "left in the other hand");
+        s.check(s.player.inventoryMenu.getCarried().isEmpty(), "left on the cursor");
+        s.check(s.player.inventoryMenu.getCraftSlots().isEmpty(), "left in the crafting grid");
+        s.check(s.player.getInventory().countItem(Items.BREAD) == 3, "took more than the tool");
+
+        // Whoever loses the connection inside comes back with their pack, and maybe outside.
+        pack.giveTo(s.player);
+        s.check(s.player.getInventory().countItem(tool) == 1, "not in the pack they come back with");
+        ToolServer.lend(s.player, null);
+        s.check(s.player.getInventory().countItem(tool) == 0, "kept through a lost connection");
+
+        // One out of a chest.
+        s.player.getInventory().add(new ItemStack(tool));
+        helper.onEachTick(() -> {
+            s.tick();
+            ToolServer.lend(s.player, null);
+        });
+        helper.runAtTickTime(50, () -> {
+            s.check(s.player.getInventory().countItem(tool) == 0, "a stray one stays");
+            ToolServer.lend(s.player, Tool.HOOKSHOT);
+            s.check(s.player.getInventory().countItem(tool) == 1, "not lent again");
+            s.done();
+        });
+    }
+
+    /** Nobody hangs on a rope whose tool is back on its stand. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
+    public static void takingBackLetsGo(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 102, 20));
+        s.level.setBlock(s.base.offset(0, 6, 12), com.killclaude.rooms.style.Halls.anchorBlock(), 3);
+        ToolServer.lend(s.player, Tool.HOOKSHOT);
+        s.fire(Vec3.atCenterOf(s.base.offset(0, 6, 12)));
+        s.check(HookEntity.live(s.player) != null, "nothing fired");
+        ToolServer.lend(s.player, null);
+        s.check(HookEntity.live(s.player) == null, "still on the rope");
+        s.check(s.player.getInventory().countItem(Tool.HOOKSHOT.item()) == 0, "kept the tool");
+        s.done();
     }
 
     /** Two finds of the same thing share a slot, whatever they came from. Only weapons take one each. */

@@ -6,7 +6,6 @@ import static com.killclaude.rooms.level.Site.ground;
 
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.tool.Tool;
-import com.killclaude.items.tool.ToolServer;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
@@ -23,7 +22,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -81,12 +79,10 @@ public final class LineOfSight {
             live.show("hook", new ItemStack(ItemModule.HOOKSHOT.get()), new Vec3(-3.5, 3.1, 6.5));
         });
         site.interacts.add(new Site.Interact("hook", new BlockPos(-4, 2, 6), (live, player) -> take(live)));
-        // Someone who joined the wing late, or came back from a wipe of their inventory.
-        site.sensors.add(new Site.Sensor("hook_again", box(-6, 1, 20, 6, 5, 27), true, 1e9, LineOfSight::take, null));
+        site.lendTool(Tool.HOOKSHOT, "hook");
     }
 
     private static void take(LiveSite live) {
-        for (ServerPlayer player : live.run.party()) ToolServer.grant(player, Tool.HOOKSHOT);
         if (!live.facts().mark("progress", "hook")) return;
         live.hide("hook");
         live.openDoor("hook_out");

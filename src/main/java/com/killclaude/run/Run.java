@@ -5,12 +5,16 @@ import com.killclaude.director.Economy;
 import com.killclaude.director.FightRules;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.Pacer;
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.ending.road.PortalHome;
 import com.killclaude.follower.WalkingClaude;
+import com.killclaude.items.PackRules;
 import com.killclaude.items.RunItems;
 import com.killclaude.items.Tokens;
 import com.killclaude.layout.FinalBoss;
+import com.killclaude.items.tool.ToolServer;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Wings;
 import com.killclaude.net.KcNetwork;
@@ -179,6 +183,22 @@ public final class Run {
     private int rungAt;
     @NotSaved("a finished run has no save")
     private @Nullable Outcome outcome;
+    /**
+     * The last fight is won and the Keeper is out: the layer goes on, clock and all, until somebody talks to them (GAME_DESIGN §2a).
+     * Only what leads into a branch is shut.
+     */
+    @NotSaved("a won layer is saved as the start of its next one")
+    private boolean keeperWaits;
+    @NotSaved("found again")
+    private @Nullable KeeperEntity keeper;
+    /** Where the Keeper was last seen, for the bar at the bottom. */
+    @NotSaved("found again")
+    private @Nullable Vec3 keeperAt;
+    /** When somebody last asked the Keeper to go on, and whether everyone was told what to do. */
+    @NotSaved("they ask again")
+    private int askedAt;
+    @NotSaved("told again")
+    private boolean keeperTold;
     /** The end was told, and nothing comes after it. */
     @NotSaved("a finished run has no save")
     private boolean overTold;
@@ -270,15 +290,15 @@ public final class Run {
         return saving.next();
     }
 
-    /** What everybody takes along into the next layer: all they have, and full health. Not the wools, which belong here. */
+    /** What everybody takes along into the next layer: all they have but their Tokens, and full health. Not the wools, which belong here. */
     Map<UUID, CompoundTag> packsForNext() {
         Map<UUID, CompoundTag> out = new LinkedHashMap<>();
         for (ServerPlayer player : party()) {
             // What hangs on the cursor goes back into the pack.
             player.closeContainer();
-            out.put(player.getUUID(), new PackTag(RunPack.of(player).healed(), false).toTag());
+            out.put(player.getUUID(), new PackTag(RunPack.of(player).healed().broke(), false).toTag());
         }
-        away.forEach((id, gone) -> out.put(id, new PackTag(gone.pack().healed(), false).toTag()));
+        away.forEach((id, gone) -> out.put(id, new PackTag(gone.pack().healed().broke(), false).toTag()));
         return out;
     }
 
@@ -403,10 +423,7 @@ public final class Run {
         if (party.stream().allMatch(p -> ghosts.contains(p.getUUID()))) {
             for (ServerPlayer player : party) stand(player);
         }
-        for (String wing : progress.held) {
-            boolean carried = party.stream().anyMatch(p -> p.getInventory().contains(stack -> stack.is(Wings.get(wing).wool().asItem())));
-            if (!carried) handOver(wing, party.get(0));
-        }
+        handOutWools(party.get(0));
         if (!progress.placed.isEmpty()) ambush();
         sites.values().forEach(site -> site.loot().partyIsBack());
         return party.size();
@@ -838,7 +855,11 @@ public final class Run {
         Site.Arrival at = site.site.arrivals.get((whole ? "in" : "boss") + (site == hub ? "_" + wing : ""));
         if (at == null) return;
         progress.wingsEntered = true;
-        if (!whole) site.memory().put("practise", wing);
+        if (!whole) {
+            site.memory().put("practise", wing);
+            Site.Loan loan = site.site.tools.get(wing);
+            if (loan != null) site.facts().mark("progress", loan.fact());
+        }
         for (ServerPlayer player : party()) {
             if (!whole) site.site.bosses.values().forEach(boss -> boss.ready().accept(player));
             Vec3 spot = site.site.world(at.pos());
@@ -981,16 +1002,32 @@ public final class Run {
         audience().forEach(p -> title(p, Component.translatable("killclaude.wool", wing.title()), Component.translatable("killclaude.wool.sub")));
     }
 
-    /** The wool itself, to whoever took it or, if they have left, to someone who hasn't. Not once it is on the monument. */
-    private void handOver(String wing, ServerPlayer taker) {
+    /**
+     * The wool itself, into the off hand of whoever took it or, if that hand is full or they have left, of someone else. With no free
+     * hand it waits: what counts is that the party took it, and it shows up as soon as a hand is empty. Not once it is on the monument.
+     */
+    private void handOver(String wing, @Nullable ServerPlayer taker) {
         if (!progress.held.contains(wing)) return;
-        ServerPlayer to = has(taker) && !taker.hasDisconnected() ? taker : party().stream().findFirst().orElse(null);
+        Item wool = Wings.get(wing).wool().asItem();
+        List<ServerPlayer> all = party();
+        if (all.stream().anyMatch(p -> p.getInventory().contains(stack -> stack.is(wool)))) return;
+        List<ServerPlayer> order = new ArrayList<>(all);
+        if (taker != null && order.remove(taker) && !taker.hasDisconnected()) order.addFirst(taker);
+        ServerPlayer to = order.stream().filter(p -> !PackRules.isWool(p.getOffhandItem())).findFirst().orElse(null);
         if (to == null) return;
-        ItemStack stack = new ItemStack(Wings.get(wing).wool());
+        ItemStack stack = new ItemStack(wool);
         stack.set(DataComponents.ITEM_NAME, Component.translatable("killclaude.wool", Wings.get(wing).title()));
-        to.getInventory().add(stack);
+        // Whatever got into that hand before the rule goes to the pack.
+        ItemStack was = to.getOffhandItem();
+        to.getInventory().setItem(Inventory.SLOT_OFFHAND, stack);
+        if (!was.isEmpty()) PackRules.give(to, was);
         level.playSound(null, to.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8f, 0.8f);
         level.playSound(null, to.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.4f);
+    }
+
+    /** Every wool the party has won and nobody carries, to whoever has a hand free. */
+    private void handOutWools(@Nullable ServerPlayer first) {
+        for (String wing : List.copyOf(progress.held)) handOver(wing, first);
     }
 
     /** For looking at the wools without playing for them: to the first sealed wing's stand, with the other wools in hand. */
@@ -1025,11 +1062,12 @@ public final class Run {
             return true;
         }
         String wing = progress.held.iterator().next();
-        ItemStack hand = player.getMainHandItem();
-        for (String id : progress.held) if (hand.is(Wings.get(id).wool().asItem())) wing = id;
+        for (String id : progress.held) if (player.getOffhandItem().is(Wings.get(id).wool().asItem()) || player.getMainHandItem().is(Wings.get(id).wool().asItem())) wing = id;
         progress.held.remove(wing);
         progress.placed.put(slot, wing);
         for (ServerPlayer p : party()) removeWool(p.getInventory(), wing);
+        // The next one was waiting for a free hand.
+        handOutWools(player);
         int count = progress.placed.size();
         tell(new RunEvent.WoolPlaced(wing, count, player.getUUID()));
         site.play(new PlaceShow(site, wing, site.site.dial, slot, count, player));
@@ -1126,7 +1164,7 @@ public final class Run {
         player.setHealth(1);
         player.removeAllEffects();
         player.clearFire();
-        if (outcome != null) return;
+        if (outcome != null && !keeperWaits) return;
         if (progress.drafts > 0) {
             progress.drafts--;
             player.setHealth(player.getMaxHealth() * 0.5f);
@@ -1187,7 +1225,7 @@ public final class Run {
 
     /** In the main area there is no boss to wait for: whoever went down there is back once nothing has fought for a while. */
     private void quiet() {
-        if (hub.fighting() || building != null || examStarted || !clockRunning()) quietSince = progress.ticks;
+        if (hub.fighting() || building != null || examStarted && !keeperWaits || !clockRunning()) quietSince = progress.ticks;
         if (fellInMain.isEmpty() || progress.ticks - quietSince < QUIET) return;
         revive(p -> fellInMain.contains(p.getUUID()));
         fellInMain.removeIf(id -> !ghosts.contains(id) && !away.containsKey(id));
@@ -1281,7 +1319,75 @@ public final class Run {
             loot.forEach(stack -> com.killclaude.items.PackRules.give(p, stack));
         }
         finish(choices.last() ? Outcome.WON : Outcome.NEXT);
+        keeperWaits = outcome == Outcome.NEXT;
         if (homeNext()) hub.play(new PortalHome(hub));
+    }
+
+    // ---- The Keeper, between two layers ------------------------------------------------------------
+
+    /** The last fight is won, and the party stays in this layer until it talks to the Keeper. */
+    public boolean keeperWaits() {
+        return keeperWaits;
+    }
+
+    /**
+     * Somebody talks to the Keeper. Asked twice, as the bell is: there is no way back, and the Tokens stay here.
+     *
+     * @return whether that was a Keeper of this run
+     */
+    public boolean askKeeper(ServerPlayer player, KeeperEntity who) {
+        if (!has(player) || who.level() != level) return false;
+        if (!keeperWaits || player.isSpectator()) return true;
+        keeper = who;
+        if (progress.ticks < endAt) {
+            // What the win shows comes first: Claude and the Keeper have things to say to each other.
+            player.displayClientMessage(Component.translatable("killclaude.keeper.busy"), true);
+        } else if (askedAt == 0 || progress.ticks - askedAt > 200) {
+            askedAt = progress.ticks;
+            who.say(Component.translatable("killclaude.keeper.ask"));
+            party().forEach(p -> p.displayClientMessage(Component.translatable("killclaude.keeper.sure"), true));
+        } else if (progress.ticks - askedAt > 5) {
+            who.say(Component.translatable("killclaude.keeper.go"));
+            keeperWaits = false;
+            reviveAll();
+            endAt = progress.ticks + 30;
+        }
+        return true;
+    }
+
+    /** The Keeper who waits, once they are out and somebody is near. */
+    public @Nullable KeeperEntity keeper() {
+        return keeperWaits && keeper != null && keeper.isAlive() ? keeper : null;
+    }
+
+    /** As if the Keeper had been asked twice: for tests that only want to see what comes after. */
+    public void goOn() {
+        keeperWaits = false;
+    }
+
+    /** The Keeper of this layer once they are out, wherever they have walked to. One comes if the fight left none, as when it was skipped. */
+    private void tickKeeper() {
+        if (progress.ticks % 20 != 0) return;
+        if (keeper == null || !keeper.isAlive()) {
+            Vec3 middle = keeperAt != null ? keeperAt : hub.site.examFloor != null ? hub.site.world(hub.site.examFloor.centre()) : entryOf(hub);
+            keeper = level.getEntitiesOfClass(KeeperEntity.class, net.minecraft.world.phys.AABB.ofSize(middle, 160, 160, 160)).stream().findFirst().orElse(null);
+            if (keeper == null && keeperAt == null && progress.ticks >= endAt) {
+                keeper = EnemyEntities.KEEPER.get().create(level);
+                if (keeper != null) {
+                    keeper.moveTo(middle.x, middle.y, middle.z, 0, 0);
+                    keeper.addTag(Site.RUN_TAG);
+                    level.addFreshEntity(keeper);
+                }
+            }
+        }
+        if (keeper != null && keeper.isAlive()) {
+            keeperAt = keeper.position();
+            keeper.world(world().id());
+        }
+        if (!keeperTold && progress.ticks >= endAt) {
+            keeperTold = true;
+            tip(Component.translatable("killclaude.keeper.tip"));
+        }
     }
 
     /** Whether the ending comes after this layer: Claude goes ahead then. */
@@ -1312,9 +1418,10 @@ public final class Run {
     }
 
     void finish(Outcome how) {
-        // On the way to the next layer one can still leave, or give the run up.
-        if (outcome != null && !(outcome == Outcome.NEXT && (how == Outcome.LEFT || how == Outcome.QUIT))) return;
+        // On the way to the next layer one can still leave, or give the run up. While the Keeper waits one can still die.
+        if (outcome != null && !(outcome == Outcome.NEXT && (how == Outcome.LEFT || how == Outcome.QUIT || how == Outcome.WIPED && keeperWaits))) return;
         outcome = how;
+        if (how != Outcome.NEXT) keeperWaits = false;
         // First of all, so that nothing that goes wrong from here on keeps a finished run.
         if (how == Outcome.NEXT) saving.writeNext();
         else if (how != Outcome.LEFT) saving.delete();
@@ -1365,7 +1472,8 @@ public final class Run {
         countdowns.begin(party);
         if (clockRunning()) progress.clock++;
         for (LiveSite site : sites.values()) site.tick();
-        if (outcome != null) return progress.ticks >= endAt;
+        if (keeperWaits) tickKeeper();
+        else if (outcome != null) return progress.ticks >= endAt;
         // The last one standing may have lost the connection.
         if (nobodyLeft()) {
             nobodyCame();
@@ -1376,10 +1484,12 @@ public final class Run {
         quiet();
         unbench();
         if (progress.ticks % BELL_CALL == 0) callToBell();
+        if (progress.ticks % 20 == 0 && !progress.held.isEmpty()) handOutWools(null);
         for (ServerPlayer player : party) {
             // Looked up instead of handed out and taken back: whichever way somebody left a branch, its move stays there.
             LiveSite site = where.getOrDefault(player.getUUID(), hub);
             MoveServer.lend(player, site.site.lends.getOrDefault(placeOf(player), Set.of()));
+            lendTool(player);
             // Ghosts fly near the living, not off through the rock.
             if (!player.isSpectator()) continue;
             party.stream().filter(p -> !p.isSpectator() && p.distanceToSqr(player) > 40 * 40).findFirst()
@@ -1387,6 +1497,13 @@ public final class Run {
         }
         saving.tick();
         return false;
+    }
+
+    /** Looked up instead of handed out and taken back: whichever way somebody left a branch, its tool stays there. */
+    private void lendTool(ServerPlayer player) {
+        LiveSite site = where.getOrDefault(player.getUUID(), hub);
+        Site.Loan loan = site.site.tools.get(placeOf(player));
+        ToolServer.lend(player, loan != null && site.facts().has("progress", loan.fact()) ? loan.tool() : null);
     }
 
     /** The bell swings by itself once it can be rung, under a column of light, and tells whoever comes near what to do. */
@@ -1414,6 +1531,9 @@ public final class Run {
      */
     public List<Locator.Mark> goals(ServerPlayer player) {
         LiveSite site = siteOf(player);
+        if (site != null && keeperWaits && keeperAt != null && progress.ticks >= endAt) {
+            return List.of(Locator.Mark.goal(Locator.Kind.EXIT, level.dimension(), keeperAt.add(0, 1, 0), Component.translatable("killclaude.goal.keeper"), 0xD97757));
+        }
         if (site == null || examStarted || outcome != null) return List.of();
         List<Vec3> behind = site.leftBehind(player);
         if (!behind.isEmpty()) {
@@ -1458,6 +1578,7 @@ public final class Run {
     /** What {@link #goals} says, in words, and one thing only. */
     private @Nullable String next(ServerPlayer player) {
         LiveSite site = siteOf(player);
+        if (keeperWaits) return "killclaude.pause.next.keeper";
         if (site == null || examStarted || outcome != null || stage()) return null;
         String next = "killclaude.pause.next.";
         if (site != hub) return next + (progress.isDone(site.site.id) ? "back" : "wool");
@@ -1598,6 +1719,8 @@ public final class Run {
     /** The levels as they were, with the party still in this dimension: their next layer takes them from here. */
     void handOver() {
         for (ServerPlayer player : party()) {
+            int tokens = Tokens.balance(player);
+            if (tokens > 0) player.sendSystemMessage(Component.translatable("killclaude.run.tokens_stay", tokens, world().title()).withStyle(ChatFormatting.GRAY));
             player.stopRiding();
             player.removeAllEffects();
             player.clearFire();

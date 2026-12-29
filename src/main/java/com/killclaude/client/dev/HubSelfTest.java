@@ -213,12 +213,18 @@ public final class HubSelfTest {
         // It is put down in the background, so that a win does not wait for it.
         step("the second hub stands", () -> Hub.ready(true), 1, () -> {});
         step("win it", () -> inWorld() && RunManager.current() != null, 60,
-                () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
+                () -> mc.getSingleplayerServer().execute(() -> {
+                    RunManager.current().examWon(RunManager.current().hub());
+                    RunManager.current().goOn();
+                }));
         // Only winning the last layer beats the game.
         for (int layer = 2; layer <= Layers.ROUTE.size(); layer++) {
             int next = layer;
             step("win layer " + layer, () -> inWorld() && RunManager.current() != null && RunManager.current().layer() == next && mc.player.level().dimension() == KcIds.RUN, 100,
-                    () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
+                    () -> mc.getSingleplayerServer().execute(() -> {
+                    RunManager.current().examWon(RunManager.current().hub());
+                    RunManager.current().goOn();
+                }));
         }
         for (com.killclaude.layout.Layer stage : Layers.ENDING) {
             step("through " + stage.id(), () -> inWorld() && RunManager.current() != null && RunManager.current().world() == stage && mc.player.level().dimension() == KcIds.RUN, 100,

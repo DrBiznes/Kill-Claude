@@ -7,6 +7,7 @@ import com.killclaude.director.Meal;
 import com.killclaude.enemy.Asks;
 import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.items.tool.Tool;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.lift.Lift;
 import com.killclaude.rooms.lift.LiftPath;
@@ -97,6 +98,9 @@ public final class Site {
             this(entity, at, onEnter, onRound, ready, List.of());
         }
     }
+
+    /** @param fact what is marked under {@code progress} once the tool was taken from its stand */
+    public record Loan(Tool tool, String fact) {}
 
     /** Cells that fill with {@code closed} when shut and empty when open. */
     public record Door(String id, List<BlockPos> cells, BlockState closed, boolean startsShut) {}
@@ -397,6 +401,8 @@ public final class Site {
     public final Map<String, Building> buildings = new LinkedHashMap<>();
     /** Moves everyone has while they are in there, by the branch's id: this site's own, or a building's. */
     public final Map<String, Set<Move>> lends = new HashMap<>();
+    /** Tools that belong to a branch, by its id: this site's own, or a building's. */
+    public final Map<String, Loan> tools = new HashMap<>();
     /** What changes for good when a wool is placed, with how many are in now. Called again for each when a run is opened that was left. */
     public @Nullable BiConsumer<LiveSite, Integer> onWool;
     /** Called when the exam starts and when it is won. */
@@ -477,6 +483,20 @@ public final class Site {
     /** The same for a branch that stands in this level, by its {@link Building}'s id. */
     public Site lend(String branch, Move move) {
         lends.computeIfAbsent(branch, k -> EnumSet.noneOf(Move.class)).add(move);
+        return this;
+    }
+
+    /**
+     * This branch's tool. Everyone has it for as long as they are in here, from the moment its stand was used, and hands it back at
+     * the door (COMBAT_AND_ITEMS §2.7). The stand only marks {@code fact} under {@code progress}.
+     */
+    public Site lendTool(Tool tool, String fact) {
+        return lendTool(id, tool, fact);
+    }
+
+    /** The same for a branch that stands in this level, by its {@link Building}'s id. */
+    public Site lendTool(String branch, Tool tool, String fact) {
+        tools.put(branch, new Loan(tool, fact));
         return this;
     }
 

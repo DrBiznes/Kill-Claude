@@ -56,18 +56,18 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 |---|---|
 | LMB | Use the held item: attack, fire, cast |
 | RMB | The held item's secondary, if it has one (Blade rising slash, wand alt-cast, Hookshot fire). Otherwise an offhand item works by vanilla rules (shield raises) |
-| F | Vanilla swap with offhand |
+| F | Nothing in a run: the off hand is the wool's (§2) |
 | R | Reload the held gun (Iron's Arms binding) |
 | Space in air | Double Jump; against a wall, Wall Kick once found (§2.5) |
 | Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
 
 **Carrying (vanilla rules).**
-- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack) and offhand. No armour slots (§2.9). It is
+- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack) and the off hand, which is for a wool only. No armour slots (§2.9). It is
   a fresh run inventory; what you had in the hub is put back afterwards (TECH §4).
 - **What an item is decides where it goes** (**Decided**, james, 2026-12-27 and 28: what you use sits in the hotbar only, "and then the inventory is for the ror2 style items and ammo"). Every item has one kind (`items/ItemKind`), and `items/PackRules` is
   the only place with slot rules:
 
-  | Kind | What | Hotbar and offhand | Pack |
+  | Kind | What | Hotbar | Pack |
   |---|---|---|---|
   | Weapon | What you fight with all the time: blades, guns, wands, thrown, summoning | yes | **no** |
   | Consumable | Used up, or refilled by finding more: healing, food, scrolls, grenades, Heart Containers | yes | **no** |
@@ -75,7 +75,12 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   | Tool | Opens the way: Hookshot, Tool Use | yes | **no** |
   | Ammo | Bullets | **no** | yes |
   | Passive | Works by being carried: passives, Heart Pieces, gun modifiers | **no** | yes |
-  | Other | Wool, the hub's cards | yes | yes |
+  | Other | The hub's cards | yes | yes |
+  | Wool | A branch's wool | **no** | **no** |
+
+  **A wool is carried in the off hand and nowhere else, and nothing else goes there** (**Decided**, james, 2026-12-29), so it never needs room in the pack. Whoever takes it gets it there. F does
+  nothing in a run. If that hand already holds a wool, the next one goes to a friend's, and with no free hand it waits and shows up when one is placed: what counts is that
+  the party took it (`Run.handOver`). The monument takes it from either hand. This ends the offhand shield and Mirror Plate as written below until they get another slot.
 
   It holds for every way in: picking up, being given, clicking, dragging, shift-click, number keys, F. An item with no slot left stays on the
   ground, and a line says which part is full. A branch's tool waits until there is a slot, and says so too. A pack saved before the rule is put right by itself, and nothing is dropped for it.
@@ -512,12 +517,10 @@ What a run keeps is its moves (§2.5): those open the secrets of the main areas 
   is a list of ideas, not a set to complete. A small one is as welcome: a snow shovel that digs the floor out from under enemies, say.
 - **Two branches may share a tool,** but each teaches it from the start. No branch may count on another one having been played.
 
-**What the change takes** (**paused 2026-12-27**, nearly done; until it is in, the Hookshot is kept for the run).
-Pick it up from `hookshot/tools-stay-in-branch.patch` in the project's files (it applies to the trunk of that day). A branch says
-`site.lendTool(Tool.HOOKSHOT, "hook")`, and the run looks up every tick which tool the place a player is in lends, so no way out can be missed. All game
-tests passed with it, and the robot handed the Hookshot back in Line of Sight and Garbage Collection and got it again on going back in. Left: a robot run
-each for Pull Request, for leaving and continuing (`-Psave -Pwing=line_of_sight`) and with two players, then the docs (this table, m2b/items.md,
-`layers/sandbox/HOOK_BRANCHES.md` §1).
+**How it is built** (in since 0.2.0-b6). A branch says `site.lendTool(Tool.HOOKSHOT, "hook")`, with the fact its stand marks, and the run looks up every tick which tool the
+place a player is in lends (`ToolServer.lend`), so no way out can be missed: the exit, walking out, a ghost brought out, the finale, a disconnect. Going back in gives it
+again. The Hookshot branches, The Toy Chest and Last Call do so. A robot handed the Hookshot back in Line of Sight and Garbage Collection on 2026-12-27; Tool Use has only been
+through the game tests.
 
 | Where | What changes |
 |---|---|

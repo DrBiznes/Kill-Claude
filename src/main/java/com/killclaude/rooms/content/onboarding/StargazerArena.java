@@ -7,8 +7,6 @@ import com.killclaude.KcIds;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.enemy.boss.StargazerEntity;
-import com.killclaude.items.tool.Tool;
-import com.killclaude.items.tool.ToolServer;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -62,7 +60,7 @@ final class StargazerArena {
                 List.of(ground(-13, FLOOR, 214), ground(13, FLOOR, 214), ground(0, FLOOR, 226), ground(-4, FLOOR, 209), ground(4, FLOOR, 209), ground(0, FLOOR, 217)),
                 0, BossEntity.ROUNDS, false, null, StargazerArena::free));
         site.bosses.put("exam", new Site.Boss(KcIds.STARGAZER, new Vec3(0.5, FLOOR + 7.5, 216.5), StargazerArena::enter, StargazerArena::roundLost,
-                player -> ToolServer.grant(player, Tool.HOOKSHOT), List.of(
+                player -> {}, List.of(
                         List.of(EnemyEntities.TOKEN.id(), EnemyEntities.TOKEN.id(), EnemyEntities.PING.id()),
                         List.of(EnemyEntities.CURSOR.id(), EnemyEntities.POP_UP.id(), EnemyEntities.POP_UP.id()),
                         List.of(EnemyEntities.PING.id(), EnemyEntities.PING.id(), EnemyEntities.POP_UP.id()))));

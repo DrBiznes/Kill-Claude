@@ -422,7 +422,10 @@ public final class MenuSelfTest {
             check(problem == null, "the run did not start: " + problem);
         }));
         step("win it", () -> inWorld() && RunManager.current() != null, 40,
-                () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
+                () -> mc.getSingleplayerServer().execute(() -> {
+                    RunManager.current().examWon(RunManager.current().hub());
+                    RunManager.current().goOn();
+                }));
         step("back from the run", () -> inWorld() && !RunManager.busy(), 20, () -> {});
     }
 

@@ -49,6 +49,13 @@ public final class LevelChecks {
         reach.flood(start);
 
         for (Site.Arrival a : site.arrivals.values()) stand(out, reach, "arrival " + a.id(), BlockPos.containing(a.pos()));
+        // Whoever arrives at a building's door must not stand where the door takes them straight back.
+        for (Site.Building b : site.buildings.values()) {
+            var leaning = LivePortals.leaning(site, b.id());
+            Site.Arrival outside = site.arrivals.get("gate_" + b.id()), inside = site.arrivals.get("in_" + b.id());
+            if (outside != null && (leaning.contains(outside.pos().add(0, 0.1, 0)) || b.door().contains(outside.pos().add(0, 0.1, 0)))) out.add("arrival gate_" + b.id() + " is at the door, which takes them in again");
+            if (inside != null && leaning.contains(inside.pos().add(0, 0.1, 0))) out.add("arrival in_" + b.id() + " leans on the door, which takes them out again");
+        }
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
         for (Site.ChestSpot c : site.chestSpots) {
             loot(out, site, reach, "chest spot " + c.id(), c.pos());
