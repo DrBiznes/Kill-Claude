@@ -19,32 +19,47 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.1
+
+**Weapons and items**
+
 - **Legendary blades have great moves:** new **Singularity** and **Hard Fork**, and bigger RMBs on Zero Latency and Reply All.
 - **Six more blades:** Backslash, Brute Force, Cron Job, Ping, Force Quit, Daisy Chain.
-- **Chat** is our own now: it matches the HUD and can be moved and sized with the rest.
-- **The Hotfix is a drink:** hold right click for a second to heal.
-- **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
-- **Chests keep to your starting set:** about four in five weapons are of its kind.
-- **Close Reading, Bullet Points, Spell Check:** new Common items. Each makes melee weapons, guns or wands likelier to find, and is the way to another kind than your set's.
-- **A layer's last boss throws out its reward:** your weapon, item and Heart Container burst out of the boss and land around it, glowing, for you to pick up.
-- **Inviting friends:** the invite link copies itself when you host, and Join a friend has its own screen that takes it from your clipboard.
-- **The weapon gamble:** three tries a layer at the usual price, then 100, 300, 900 Tokens.
-- **The gift shop:** each player buys two of its three things.
-- **First run:** a local stops Claude at the start of The Terraces and tells you where to go.
-- **What to do next** is written under the minimap.
 - **Seven new wands:** Callback, Bubble Sort, Extended Thinking, Spin Lock, Floating Point, Overclock, Cutting Edge.
-- **Between layers** the party goes up in beams of light and comes down on the other side.
-- **The hub** is a step faster to walk, and the ring's lever says what it is set to.
 - **Four big guns:** Kernel Panic and Beam Search (Rare), Ship It and Uplink (Legendary).
 - **Full Stop:** the big hit is the fourth hit in a row. A miss starts the count again.
-- **The Heist:** a mail crane on the tender teaches the mail sack before the boss, and sacks have a gold outline.
-- **Maps:** the mail tubes show on the minimap and the map.
-- **Starting kits:** the three teachers moved to stalls at the landing, where you arrive.
+- **The Hotfix is a drink:** hold right click for a second to heal.
+- **Close Reading, Bullet Points, Spell Check:** new Common items. Each makes melee weapons, guns or wands likelier to find, and is the way to another kind than your set's.
 - **Shortcut, Turbo Button:** new Common items for movement speed, and for a little of movement and attack speed.
 - **Items show when they go off:** missiles, lightning and blast rings are bright and easy to see.
+- **Chests keep to your starting set:** about four in five weapons are of its kind.
+
+**Runs**
+
+- **First run:** a local stops Claude at the start of The Terraces and tells you where to go.
+- **What to do next** is written under the minimap.
+- **Between layers** the party goes up in beams of light and comes down on the other side.
+- **A layer's last boss throws out its reward:** your weapon, item and Heart Container burst out of the boss and land around it, glowing, for you to pick up.
+- **The weapon gamble:** three tries a layer at the usual price, then 100, 300, 900 Tokens.
+- **The gift shop:** each player buys two of its three things.
+- **The Heist:** a mail crane on the tender teaches the mail sack before the boss, and sacks have a gold outline.
+
+**The hub**
+
+- **Starting kits:** the three teachers moved to stalls at the landing, where you arrive.
 - **The paper plane:** click it on the hub's ledge and fly down wherever you look. *(also in the playground)*
 - **Claude's inbox:** the wall by the gate is a live screen of what people ask him, fed by the mail tubes.
 - **The first walk** says what is going on and what to do.
+- **The hub** is a step faster to walk, and the ring's lever says what it is set to.
+
+**Screens**
+
+- **Chat** is our own now: it matches the HUD and can be moved and sized with the rest.
+- **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
+- **Inviting friends:** the invite link copies itself when you host, and Join a friend has its own screen that takes it from your clipboard.
+- **Maps:** the mail tubes show on the minimap and the map.
+
+**Fixes**
+
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** The Hourglass: turrets in the lower glass are no longer shut inside wooden boxes.

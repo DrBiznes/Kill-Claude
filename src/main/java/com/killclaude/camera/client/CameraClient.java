@@ -65,6 +65,7 @@ public final class CameraClient {
         CameraOptions.register(container);
         PerspectiveAPI.runWhenReady(KillClaude.MODID, CameraClient::register);
         KcNetwork.onFilm = CameraClient::accept;
+        com.killclaude.client.hud.Titles.hold = CameraClient::crossing;
         KcNetwork.onSideView = payload -> Minecraft.getInstance().execute(() -> SideView.INSTANCE.zones(payload.zones()));
         modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(VIEW));
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.TITLE, BARS, (g, delta) -> {
