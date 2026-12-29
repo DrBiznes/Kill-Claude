@@ -133,6 +133,7 @@ public final class HubSelfTest {
         else if (land.equals("study")) study();
         else if (land.equals("unlocks")) unlocks();
         else if (land.equals("keepsakes")) keepsakes();
+        else if (land.equals("keepers")) keepers();
         else if (land.equals("watch")) watch();
         else if (land.equals("won")) won();
         else if (land.startsWith("opening")) opening(land.endsWith("_ahead"));
@@ -717,6 +718,42 @@ public final class HubSelfTest {
         Vec3 keeper = Vec3.atBottomCenterOf(HubKeepers.SPOTS.getFirst()), in = Vec3.atBottomCenterOf(HubKeepers.MIDDLE).subtract(keeper).normalize();
         look("look_keeper", keeper.add(0, 1, 0), in, 2.6);
         step("he talks", HubSelfTest::inWorld, 40, () -> shot("keeper_talks"));
+    }
+
+    /** The Keepers' corner alone ({@code -Pland=keepers}): empty, with the first Keeper, and with all of them, who then talk. */
+    private static void keepers() {
+        Minecraft mc = Minecraft.getInstance();
+        HubLayout at = HubLayout.LAND;
+        Site site = Levels.get(at.id(true)).join();
+        step("play", () -> mc.level == null && mc.getOverlay() == null && mc.screen instanceof TitleScreen, 40, () -> press("killclaude.menu.play"));
+        throughTheLobby();
+        step("awake", HubSelfTest::inWorld, 100, () -> {});
+        server("to the land", player -> {
+            Profiles.change(player, Bestiary.PART, old -> Bestiary.NONE);
+            Profiles.change(player, RunLog.PART, old -> RunLog.NONE);
+            Profiles.change(player, Worlds.PART, old -> Worlds.NONE);
+            Profiles.change(player, com.killclaude.meta.Branches.PART, old -> com.killclaude.meta.Branches.NONE);
+            player.setGameMode(GameType.SPECTATOR);
+            Hub.toLand(player, true);
+        });
+        step("there", () -> inWorld() && mc.player.level().dimension() == at.dimension(true), 60, () -> {});
+        server("fly", player -> player.setGameMode(GameType.SPECTATOR));
+        inside(site, "new_", "keep_out", "keep_in");
+        server("a few runs", Examples::some);
+        step("they know", () -> inWorld() && MyProfile.get(Worlds.PART).hasBeaten(Layers.ROUTE.getFirst().getFirst()), 5, () -> {});
+        inside(site, "some_", "keep_in", "keep_north");
+        server("everything", Examples::fill);
+        step("all of it", () -> inWorld() && Layers.ALL.stream().allMatch(layer -> MyProfile.get(Worlds.PART).hasBeaten(layer.id())), 5, () -> {});
+        inside(site, "all_", "keep_out", "keep_in", "keep_north", "keep_south", "keep_top");
+        check(HubKeepers.BAYS.size() == 6, "six bays");
+        for (int bay : new int[] {0, 3, 4}) {
+            HubKeepers.Bay b = HubKeepers.BAYS.get(bay);
+            look("keeper_" + b.world(), b.point(2.5, 1, 2.5), b.point(2.5, 1, 6).subtract(b.point(2.5, 1, 2.5)), 2.6);
+            for (int n = 1; n <= 3; n++) {
+                int shot = n;
+                step("they talk", HubSelfTest::inWorld, n == 1 ? 60 : 165, () -> shot("keeper_" + b.world() + "_" + shot));
+            }
+        }
     }
 
     private static void watch() {
