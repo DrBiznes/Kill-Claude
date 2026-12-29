@@ -126,6 +126,20 @@ final class Wools {
         }
     }
 
+    /** The playground's button: what the next wool does, without a wool. Only in a run, because only a run's land can change. */
+    static void next(ServerPlayer player) {
+        com.killclaude.run.Run run = FrontierWalk.run();
+        if (run == null) {
+            player.displayClientMessage(Component.literal("Start The Frontier as a run first (Play it)."), false);
+            return;
+        }
+        LiveSite live = run.hub();
+        for (int count = 1; count <= 3; count++) if (live.facts().mark("progress", "dev_wool_" + count)) {
+            placed(live, count);
+            return;
+        }
+    }
+
     private static void flood(LiveSite live) {
         BlockPos mouth = new BlockPos(20, Frontier.YARD + 1, -112);
         for (ServerPlayer player : live.playersHere()) player.displayClientMessage(Component.translatable("killclaude.frontier.flood"), false);

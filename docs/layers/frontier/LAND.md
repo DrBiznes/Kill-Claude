@@ -27,7 +27,7 @@ x is east, z is south, the turntable is at (0, 0). Ground is y 64, the yard and 
 | Side | From the stage stop north |
 |---|---|
 | West | Hitching rail · road to the corral · Assay (flat) · **General store** · **Bank** (shut; gold on shelves behind bars) · **Saloon** (Last Call's doors) · road to the camp · **Sheriff** · Telegraph (flat) |
-| East | **Stage line** · alley · **Hotel** · **Cantina** · Undertaker (flat) · Church (a front, a steeple, and its back in four numbered stacks) · Few-Shot's hall · road to the ranch · **The Lint Trap** (a shell; its shop comes with its item) |
+| East | **Stage line** · alley · **Hotel** · **Cantina** · Undertaker (flat) · Church (a front, a steeple, and its back in four numbered stacks) · Few-Shot's hall · road to the ranch · **The Lint Trap** (the Drifters' shop, below) |
 
 - **General store:** three stands, the shopkeeper at the back, shelves.
 - **Cantina:** the food counter. The wagon at the stage stop is gone.
@@ -86,6 +86,14 @@ Two for each move (ROOMS §2d). All six pass `SecretChecks`: out of reach for th
 - **The river** is one block deep, about 1,400 blocks of water. A game test checks that none of it has air beside it.
 - **Two fords** of stones, at (86, -58) and (135, -33), a block higher than the bed. They are there before the river is.
 - Not built: the one with the boat rowing off in it.
+
+## The Lint Trap and who you fight
+
+- **The Lint Trap** is a room behind its front on Main Street: a counter with the three shelves, Pocket Fluff behind it on a step, hats on pegs. It sells **Quick Draw** ([LOCALS.md](../../LOCALS.md) §4): your first hit after 3 seconds without one deals 60% more. **Claude's call:** Rare, not Uncommon as first proposed, because every shop special is Rare and costs the same; and it counts hits, not shots fired, so a miss costs you nothing.
+- **The cast** is the design's list (`Cast.LISTS`): Token, Cursor, Ping, Spinner, Speculator, Linter, Daemon, Legacy. No Kite, which lives only in The Sandbox. A run draws seven of the eight.
+- **Nothing fights in the open land** outside the corral's combat shrine and the finale, as in every other world. The enemies come in the shrine, the branches and the Express.
+- Not built: **Quickdraw**, the layer's own enemy. It stays Proposed until the layer has been played once.
+- Playground: **Next wool** on The Frontier's page (in a run started with *Play it*) does what the next wool does: lamps, then the flood, then the whistle. The weather button brings a dust storm. **The Lint Trap** on the LOCALS page starts a run at the shop.
 
 ## 8. Sky and storms
 

@@ -166,6 +166,8 @@ public final class ItemTextGameTests {
         item(w, "regularization.desc", REGULARIZATION_DAMAGE * 100);
         item(w, "regularization.more", REGULARIZATION_MOST * 100);
         item(w, "regularization.stack", REGULARIZATION_DAMAGE * 100, REGULARIZATION_MOST * 100);
+        item(w, "quick_draw.desc", QUICK_DRAW_TICKS / 20.0, QUICK_DRAW_DAMAGE * 100);
+        item(w, "quick_draw.stack", QUICK_DRAW_DAMAGE * 100);
         item(w, "checksum_ring.desc", CHECKSUM_REDUCTION * 100);
         copies(w, Passive.CHECKSUM_RING, CHECKSUM_REDUCTION * 100);
         item(w, "rate_limit_bracelet.desc", RATE_LIMIT_DAMAGE / 2, RATE_LIMIT_WINDOW / 20.0, RATE_LIMIT_CUT * 100);

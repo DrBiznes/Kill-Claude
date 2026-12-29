@@ -54,9 +54,10 @@ The random shop sells what the seed likes. **This one always has the same kind o
 | **The Sandbox** | **By the Bucket.** Much of one thing | **Overfitting** | 5 of Low Latency, Stack Trace, Memory Leak | Chain of Thought, Webhook, Gradient Descent |
 | **Cold Storage** | **Lost and Warm.** Things that keep you alive | **Frozen Weights** | 5 of Headroom, Checksum Ring, Rounding Ring | Heartbeat Pendant, Firewall Bracelet, Air Gap |
 | **The Fine Print** | **The Footnote.** A bit of everything | **Regularization** | 5 of Headroom, High Confidence, Stack Trace | Fine-Tune, Gradient Descent, Heartbeat Pendant |
+| **The Frontier** | **The Lint Trap.** One shot that counts | **Quick Draw** | 3 of High Confidence, Stack Trace, Low Latency | Fine-Tune, Lucky Seed, Air Gap |
 | **The Cache** | **Finest Findings.** Luck and treasure | **Token Limit** | 5 of High Confidence, Low Latency, Memory Leak | Lucky Seed, Positive Feedback, Webhook |
 
-**The five specials.** Each asks a question about the rest of your build.
+**The six specials.** Each asks a question about the rest of your build.
 
 | Item | Tier | What it does | Copies |
 |---|---|---|---|
@@ -65,6 +66,7 @@ The random shop sells what the seed likes. **This one always has the same kind o
 | **Frozen Weights** | Rare | +2% damage for every heart you can have | Linear |
 | **Token Limit** | Rare | +1% crit chance for every 10 Tokens you carry | Linear, but 40% in all at most |
 | **Regularization** | Rare | +3% damage for every different passive or accessory you carry, itself among them | Linear, but 45% in all at most |
+| **Quick Draw** | Rare | Your first hit after 3 seconds without one deals 60% more. Every pellet of that shot counts; burns and other items' hits don't reset it | Linear. **Claude's call:** the design proposed Uncommon, but every shop special is Rare and costs the same |
 
 **Why it doesn't take over the run:**
 - One purchase in each layer is at most three in a run, against about ten chests in every layer.

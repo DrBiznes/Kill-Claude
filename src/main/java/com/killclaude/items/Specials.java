@@ -20,7 +20,7 @@ final class Specials {
     static void tick(ServerPlayer player, ItemServer.State s) {
         if (player.tickCount % EVERY != 0) return;
         for (Passive passive : Passive.values()) {
-            int count = passive.shopOnly() || passive == Passive.SWAP_SPACE ? s.counts[passive.ordinal()] : 0;
+            int count = passive != Passive.QUICK_DRAW && (passive.shopOnly() || passive == Passive.SWAP_SPACE) ? s.counts[passive.ordinal()] : 0;
             if (count > 0) apply(player, passive, passive.strength(count));
         }
     }

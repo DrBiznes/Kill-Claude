@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/quick_draw",
+  "places": [
+    {"bone": "body", "at": [-4.4, -11.2, 0]}
+  ]
+}

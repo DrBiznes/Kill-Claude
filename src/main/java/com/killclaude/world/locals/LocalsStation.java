@@ -42,6 +42,7 @@ public final class LocalsStation extends BasicStation {
                 StationButton.asPlayer("finest_findings", "Finest Findings", "starts a run", "killclaude run trial locals cache"),
                 // The Fine Print's, once its land is among the maps.
                 Levels.mainAreas().contains("fine_print") ? StationButton.asPlayer("footnote", "The Footnote", "starts a run", "killclaude run trial locals fine_print") : null,
+                Levels.mainAreas().contains("frontier") ? StationButton.asPlayer("lint_trap", "The Lint Trap", "starts a run", "killclaude run trial locals frontier") : null,
                 StationButton.toggle("hide", "A fight", () -> scared ? "they hide" : "none near", player -> {
                     scared = !scared;
                     all(player.serverLevel()).forEach(l -> l.hide(scared));
