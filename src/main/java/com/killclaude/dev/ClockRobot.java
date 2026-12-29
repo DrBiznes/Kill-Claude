@@ -66,6 +66,8 @@ final class ClockRobot {
         act(() -> server.tickRateManager().setTickRate(20));
         put(live, 0, -6, 0);
         look(live, 0, 6, 2, 0, pictures, "0_hall");
+        RunSelfTest.hint(run, ClockTower.ID);
+        if (pictures) wrongWay(live);
         strike(live, "clock_hall", 0, new int[] {0, 3, 2, 4, 5, 1}, pictures);
         if (pictures) stair(live);
         put(live, 1, 0, -7);
@@ -96,6 +98,24 @@ final class ClockRobot {
             if (i == 2 && pictures) quick("clock_" + storey + "_rung");
         }
         until(id, 60, () -> live.facts().has(ClockTower.ID, id));
+    }
+
+    /** Rings the hall's bells into a dead end: a bell no hand points at stays lit, and the dial says why it starts over. */
+    private static void wrongWay(LiveSite live) {
+        Dial dial = on(() -> ClockTower.dial(live, "clock_hall"));
+        until("the hands", 100, () -> !dial.hands().isEmpty());
+        int[] way = {3, 0, 4, 5, 1};
+        for (int i = 0; i < way.length; i++) {
+            int bell = way[i];
+            until("bell " + bell, 100, () -> dial.ready(bell));
+            act(() -> RunSelfTest.click(live, dial.bell(bell)));
+            waitTicks(22);
+            if (i == 1) quick("clock_0_open");
+        }
+        quick("clock_0_stuck");
+        check(!on(() -> live.facts().has(ClockTower.ID, "clock_hall")), "the hall is solved by a dead end");
+        waitTicks(110);
+        quick("clock_0_again");
     }
 
     /** On its own feet up to the first floor. */

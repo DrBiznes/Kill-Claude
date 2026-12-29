@@ -47,6 +47,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -64,6 +65,8 @@ public final class Signatures {
     /** Presence flags. */
     private static final ComponentType<Boolean> KICKBACK_SHOT = new ComponentType<>(KcIds.id("kickback"), () -> false);
     private static final ComponentType<Boolean> LAST_SHOT = new ComponentType<>(KcIds.id("last_shot"), () -> false);
+    /** Full Stop: which of its shooter's rounds this is. */
+    private static final ComponentType<Value> COUNTED = new ComponentType<>(KcIds.id("counted_shot"), () -> Value.of(0));
     private static final ComponentType<Boolean> BANK_SHOT = new ComponentType<>(KcIds.id("bank_shot"), () -> false);
     private static final ComponentType<Boolean> LINE_SHOT = new ComponentType<>(KcIds.id("line_shot"), () -> false);
     /** Bounces or enemies behind this bullet so far, and its damage before any of them. */
@@ -89,14 +92,15 @@ public final class Signatures {
         c.set(ShotComponents.CHARACTER_BLOWBACK, Value.of(0));
     }));
 
-    /** Full Stop: count to four. The last round hits triple with a shockwave, and a kill with it reloads the gun. */
+    /** Full Stop: four hits in a row. The fourth hits triple with a shockwave, and a kill with it reloads the gun. A miss starts the count again. */
     public static final DeferredItem<ModifierItem> PUNCTUATION = OwnModifiers.modifier("punctuation", new OwnModifiers.OwnModifier("punctuation", c -> {
         multiply(c, ShotComponents.DAMAGE, OwnTuning.PUNCTUATION_DAMAGE);
         multiply(c, ShotComponents.FIRE_RATE, OwnTuning.PUNCTUATION_FIRE_RATE);
         c.getOrCreate(ShotComponents.ON_SHOT).add(new CountDown());
         c.getOrCreate(ShotComponents.ON_HIT).add(new Shockwave());
+        c.getOrCreate(ShotComponents.POST_HIT_EFFECTS).add(new Landed());
         c.getOrCreate(ShotComponents.POST_HIT_EFFECTS).add(new ReloadOnLastKill());
-    }, percent(OwnTuning.PUNCTUATION_LAST)));
+    }, OwnTuning.PUNCTUATION_ROW, percent(OwnTuning.PUNCTUATION_LAST)));
 
     /** Edge Case: every wall turns the bullet toward an enemy and makes it stronger. */
     public static final DeferredItem<ModifierItem> BANK = OwnModifiers.modifier("bank", new OwnModifiers.OwnModifier("bank", c -> {
@@ -121,9 +125,14 @@ public final class Signatures {
     static void init(IEventBus gameBus) {
         gameBus.addListener(Signatures::onImpact);
         gameBus.addListener(Signatures::onAboutToShoot);
-        gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> STREAMS.remove(event.getEntity().getUUID()));
+        gameBus.addListener(Signatures::onBulletGone);
+        gameBus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            STREAMS.remove(event.getEntity().getUUID());
+            ROWS.remove(event.getEntity().getUUID());
+        });
         gameBus.addListener((ServerStoppedEvent event) -> {
             STREAMS.clear();
+            ROWS.clear();
             BURNING.clear();
         });
     }
@@ -284,24 +293,80 @@ public final class Signatures {
 
     // --- Full Stop: punctuation -----------------------------------------------------------------------
 
+    /** Shots in a row that have not missed, the one in the air counted, and whether that one is still on its way. */
+    private static final class Row {
+        int shots, serial;
+        boolean open;
+    }
+
+    private static final Map<UUID, Row> ROWS = new HashMap<>();
+
+    /** How many rounds of Full Stop this shooter has sent in a row without a miss. The next is the big one at {@link OwnTuning#PUNCTUATION_ROW} - 1. */
+    public static int row(LivingEntity shooter) {
+        Row row = ROWS.get(shooter.getUUID());
+        return row == null ? 0 : row.shots;
+    }
+
+    private static void missed(LivingEntity shooter, Row row, boolean big) {
+        boolean lost = big || row.shots > 0;
+        row.shots = 0;
+        row.open = false;
+        if (lost && shooter instanceof ServerPlayer player) player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.7f, 0.55f);
+    }
+
+    /** The clicks count the row, not the magazine: it goes on through a reload, and a miss starts it again. */
     private record CountDown() implements OnShotEffect {
         @Override
         public void onShot(ServerLevel level, LivingEntity shooter, ShotProfile profile) {
-            int left = profile.magazineContents().count(), capacity = profile.gun().magazineCapacity();
-            if (left > 1) {
-                KitFx.sound(shooter, SoundEvents.NOTE_BLOCK_BIT.value(), 0.5f, 0.7f + 0.25f * (capacity - left));
+            Row row = ROWS.computeIfAbsent(shooter.getUUID(), id -> new Row());
+            // A bullet flies 12 blocks a tick, so one that has met nobody by the next shot has gone into the sky.
+            if (row.open) missed(shooter, row, false);
+            row.open = true;
+            profile.components().set(COUNTED, Value.of(++row.serial));
+            if (row.shots < OwnTuning.PUNCTUATION_ROW - 1) {
+                KitFx.sound(shooter, SoundEvents.NOTE_BLOCK_BIT.value(), 0.5f, 0.7f + 0.25f * row.shots);
+                row.shots++;
                 return;
             }
+            row.shots = 0;
             profile.components().set(LAST_SHOT, true);
             scaleDamage(profile, OwnTuning.PUNCTUATION_LAST);
             KitFx.sound(shooter, SoundEvents.WARDEN_SONIC_BOOM, 0.45f, 1.6f);
         }
     }
 
+    /** Whether this bullet is the last one this shooter sent, and nothing is known of it yet. */
+    private static @org.jetbrains.annotations.Nullable Row waitingFor(LivingEntity shooter, ShotProfile profile) {
+        Row row = ROWS.get(shooter.getUUID());
+        return row != null && row.open && profile.components().has(COUNTED) && (int) profile.value(COUNTED) == row.serial ? row : null;
+    }
+
+    private record Landed() implements PostHitEffect {
+        @Override
+        public void postHit(ServerLevel level, Bullet bullet, HitResult hitResult, Entity entity) {
+            if (!(bullet.getOwner() instanceof LivingEntity shooter) || !(entity instanceof LivingEntity target)) return;
+            if (!KitTargeting.isValidTarget(shooter, target) && target.isAlive()) return;
+            Row row = waitingFor(shooter, bullet.getProfile());
+            if (row == null) return;
+            row.open = false;
+            // As many sparks as the row is long, so that the count can be seen where one aims.
+            if (row.shots > 0) KitFx.particles(level, KitFx.TEAL_BIG, hitResult.getLocation().add(0, 0.4, 0), row.shots, 0.18, 0);
+        }
+    }
+
+    /** A round of Full Stop that is gone and met nobody was a miss, whatever it hit instead. */
+    private static void onBulletGone(EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Bullet bullet) || bullet.getProfile() == null) return;
+        if (!(bullet.getOwner() instanceof LivingEntity shooter)) return;
+        Row row = waitingFor(shooter, bullet.getProfile());
+        if (row != null) missed(shooter, row, bullet.getProfile().peek(LAST_SHOT));
+    }
+
     private record Shockwave() implements OnHitEffect {
         @Override
         public void onHit(ServerLevel level, Bullet bullet, HitResult hitResult, HitEntityAccumulator accumulator) {
-            if (!bullet.getProfile().peek(LAST_SHOT) || !(bullet.getOwner() instanceof LivingEntity shooter)) return;
+            // Only on an enemy: the big round at a wall is a miss like any other.
+            if (!bullet.getProfile().peek(LAST_SHOT) || !(hitResult instanceof EntityHitResult) || !(bullet.getOwner() instanceof LivingEntity shooter)) return;
             Vec3 at = SableBridge.toWorld(level, hitResult.getLocation());
             Push.blast(level, at, OwnTuning.PUNCTUATION_RADIUS, LooseHits.FULL_STOP, shooter instanceof ServerPlayer player ? player : null);
             for (int i = 0; i < 32; i++) {

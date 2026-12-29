@@ -148,7 +148,7 @@ final class StatsCheck {
             RunRecord.Look last = stats.last(tag);
             if (last == null || Math.abs(has - last.tokens()) > 0.5) out.add(tag + " earned and spent up to " + has + " Tokens but has " + (last == null ? "nothing" : last.tokens()));
             dealt += stats.sum(tag, "dealt");
-            spent += stats.sum(tag, "spent") - stats.get(tag, "spent", "other");
+            spent += stats.sum(tag, "spent") - stats.get(tag, "spent", "other") - stats.get(tag, "spent", "left_behind");
             KillClaude.LOGGER.info("[runtest]   stats of {}: {}", tag, List.of("found", "picked", "used", "kills", "downs", "spared", "healed", "taken", "earned", "spent", "opened", "left_shut", "uses").stream()
                     .map(measure -> measure + " " + stats.of(tag, measure)).toList());
         }

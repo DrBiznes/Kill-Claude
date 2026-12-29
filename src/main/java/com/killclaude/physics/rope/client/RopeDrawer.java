@@ -1,12 +1,14 @@
 package com.killclaude.physics.rope.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.physics.rope.RopeAnchor;
 import com.killclaude.physics.rope.RopeLook;
 import com.killclaude.physics.rope.RopeSway;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.EnumMap;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -49,62 +51,56 @@ final class RopeDrawer {
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(corner);
         if (rope.look.links) links(stack.last(), out, rope.look.width, at, light, camera);
         else cord(stack.last(), out, rope.look.width / 2, at, light);
+        // Before the iron: asking for another buffer can end this one.
+        RopeAnchor first = anchor(level, at[0], at[1], corner, bodyA), last = anchor(level, at[n], at[n - 1], corner, bodyB);
         VertexConsumer iron = buffers.getBuffer(FITTING);
-        fitting(level, stack.last(), iron, rope.look.width, at[0], at[1], corner, bodyA, light[0]);
-        fitting(level, stack.last(), iron, rope.look.width, at[n], at[n - 1], corner, bodyB, light[n]);
+        if (first != null) bracket(stack.last(), iron, rope.look.width, first, at[0], at[1], light[0]);
+        if (last != null) bracket(stack.last(), iron, rope.look.width, last, at[n], at[n - 1], light[n]);
     }
 
     // ---- What it ends in -------------------------------------------------------------------------------------
 
     /**
-     * An iron plate on whatever holds this end, and an eye on it that the rope goes through. Without it a chain looks as if it
-     * stuck to the wall by itself (james, playtest of 2026-12-28).
-     *
-     * @param end  the last point, {@code next} the one before it
      * @param body tied to a physics body: the plate lies across the rope, since the body's blocks can't be asked
+     * @return where this end's bracket sits, from the pose's corner; null for a loose end, which gets none
      */
-    private static void fitting(Level level, PoseStack.Pose pose, VertexConsumer out, double width, Vec3 end, Vec3 next, Vec3 corner, boolean body, int light) {
+    private static @Nullable RopeAnchor anchor(Level level, Vec3 end, Vec3 next, Vec3 corner, boolean body) {
         Vec3 away = next.subtract(end);
-        if (away.lengthSqr() < 1.0e-6) return;
+        if (away.lengthSqr() < 1.0e-6) return null;
         away = away.normalize();
-        Vec3 base = end, normal = body ? away : null;
-        if (!body) {
-            Vec3 world = end.add(corner);
-            if (solid(level, world)) {
-                // The level put the knot inside the block: the plate is where the rope comes out of it.
-                for (double d = 0.05; d < 1.5 && normal == null; d += 0.05) {
-                    if (solid(level, world.add(away.scale(d)))) continue;
-                    base = end.add(away.scale(d));
-                    normal = Vec3.atLowerCornerOf(net.minecraft.core.Direction.getNearest(away.x, away.y, away.z).getNormal());
-                }
-            } else {
-                // On a face: the block behind the one that looks most the rope's way.
-                double best = -0.3;
-                for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
-                    Vec3 to = Vec3.atLowerCornerOf(side.getNormal());
-                    double facing = -to.dot(away);
-                    if (facing <= best || !solid(level, world.add(to.scale(0.3)))) continue;
-                    best = facing;
-                    normal = to.scale(-1);
-                    // Flat on that face, wherever between two blocks the level put the end.
-                    double on = Math.round(side.getAxis().choose(world.x, world.y, world.z));
-                    base = end.add(to.scale(side.getAxis().choose(to.x, to.y, to.z) * (on - side.getAxis().choose(world.x, world.y, world.z))));
-                }
-            }
-        }
-        // Nothing to hold it: a loose end gets no plate.
-        if (normal == null) return;
-        Vec3 u = Math.abs(normal.y) > 0.9 ? new Vec3(1, 0, 0) : normal.cross(new Vec3(0, 1, 0)).normalize(), v = normal.cross(u);
-        double half = Math.min(0.5, Math.max(0.17, width * 1.2)), thick = 0.035, bar = Math.max(0.035, width * 0.16), reach = Math.max(0.16, width * 1.1), gap = width * 0.5 + bar + 0.03;
-        plain(pose, out, base.add(normal.scale(thick)), u.scale(half), normal.scale(thick), v.scale(half), light, 0, 0, 0.5f, 0.5f);
-        for (int s = -1; s <= 1; s += 2) plain(pose, out, base.add(normal.scale(reach / 2)).add(u.scale(s * gap)), u.scale(bar), normal.scale(reach / 2), v.scale(bar), light, 0.5f, 0, 1, 0.5f);
-        plain(pose, out, base.add(normal.scale(reach)), u.scale(gap + bar), normal.scale(bar), v.scale(bar), light, 0.5f, 0.5f, 1, 1);
+        if (body) return new RopeAnchor(end, away);
+        RopeAnchor found = RopeAnchor.find(pos -> solid(level, pos), end.add(corner), away);
+        return found == null ? null : new RopeAnchor(found.base().subtract(corner), found.normal());
     }
 
-    private static boolean solid(Level level, Vec3 world) {
-        BlockPos pos = BlockPos.containing(world);
+    /**
+     * A bolted iron plate on whatever holds this end, and a staple out of it that the rope or the last link goes through. Big enough
+     * to see from across a room: without it a chain looks as if it stuck to the wall by itself (james, playtests of 2026-12-28 and
+     * 12-29, when the first, smaller one went unseen).
+     *
+     * @param end the rope's last point, {@code next} the one before it
+     */
+    private static void bracket(PoseStack.Pose pose, VertexConsumer out, double width, RopeAnchor anchor, Vec3 end, Vec3 next, int light) {
+        Vec3 normal = anchor.normal(), base = anchor.base(), away = next.subtract(end).normalize();
+        Vec3 u = Math.abs(normal.y) > 0.9 ? new Vec3(1, 0, 0) : normal.cross(new Vec3(0, 1, 0)).normalize(), v = normal.cross(u);
+        double half = Math.min(0.5, Math.max(0.27, width * 1.1 + 0.12)), thick = half * 0.16, bar = Math.max(0.04, width * 0.2), reach = Math.max(0.22, width * 1.2), gap = width * 0.5 + bar + 0.03;
+        plain(pose, out, base.add(normal.scale(thick)), u.scale(half), normal.scale(thick), v.scale(half), light, 0, 0, 0.5f, 0.5f);
+        // The staple: out to the rope's end when that is off the face, along the rope when it comes out of the block.
+        Vec3 to = end.subtract(base);
+        Vec3 way = to.length() > reach ? to.normalize() : to.dot(normal) < -1.0e-3 || to.length() < 0.05 ? away.add(normal).normalize() : normal;
+        double far = Math.max(reach, to.length() + bar);
+        Vec3 side = normal.cross(way);
+        side = side.lengthSqr() < 1.0e-4 ? u : side.normalize();
+        Vec3 third = way.cross(side).normalize();
+        for (int s = -1; s <= 1; s += 2) plain(pose, out, base.add(way.scale(far / 2)).add(side.scale(s * gap)), side.scale(bar), way.scale(far / 2), third.scale(bar), light, 0.5f, 0, 1, 0.5f);
+        plain(pose, out, base.add(way.scale(far)), side.scale(gap + bar), way.scale(bar), third.scale(bar), light, 0.5f, 0.5f, 1, 1);
+        // Feet, so the legs stand on the plate and don't grow out of it.
+        for (int s = -1; s <= 1; s += 2) plain(pose, out, base.add(normal.scale(thick * 2 + bar * 0.6)).add(side.scale(s * gap)), side.scale(bar * 1.7), normal.scale(bar * 0.6), third.scale(bar * 1.7), light, 0, 0.5f, 0.5f, 1);
+    }
+
+    private static boolean solid(Level level, BlockPos pos) {
         net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
-        return !state.isAir() && !state.getCollisionShape(level, pos).isEmpty();
+        return !state.isAir() && !state.is(com.killclaude.physics.rope.RopeModule.BLOCK.get()) && !state.getCollisionShape(level, pos).isEmpty();
     }
 
     /** A box of the fitting's texture: {@code x}, {@code y} and {@code z} reach from the middle to three of its faces. */

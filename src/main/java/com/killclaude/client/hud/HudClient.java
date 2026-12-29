@@ -135,7 +135,7 @@ public final class HudClient {
         if (!event.getName().equals(VanillaGuiLayers.EFFECTS)) return;
         event.getGuiGraphics().pose().pushPose();
         if (!CombatHud.active(Minecraft.getInstance())) return;
-        int down = DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT + 1 : Minimap.bottom(0);
+        int down = DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT + 1 : Minimap.bottom(0) + GoalLine.room();
         event.getGuiGraphics().pose().translate(0, down + ClaudeBox.height(), 0);
     }
 
@@ -186,6 +186,7 @@ public final class HudClient {
         ProcHud.reset();
         DifficultyFace.reset();
         ClaudeBox.reset();
+        GoalLine.reset();
         OfferHud.reset();
         Titles.reset();
         GhostHud.reset();

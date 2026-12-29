@@ -172,8 +172,9 @@ public final class Heist {
                 List.of(ground(0, F, 132), ground(0, F, 126), ground(0, F, 120), ground(0, F, 114), ground(-1, F, 130), ground(1, F, 124), air(-7, F + 2, 112), air(7, F + 2, 118), air(-7, F + 2, 126), air(7, F + 2, 130)),
                 20, 3, false, null, null).wave(Asks.one(Tag.GROUND, Tag.NORMAL), Asks.many(Tag.GROUND, Tag.FODDER)).wave(Asks.two(Tag.FLYING), Asks.many(Tag.GROUND, Tag.FODDER)));
         // The tender: supplies, and where a run that starts at the last fight begins.
-        s.box(-2, F, 148, 2, F + 1, 151, Blocks.COAL_BLOCK);
+        s.box(-2, F, 149, 2, F, 150, Blocks.COAL_BLOCK);
         site.supply("tender", -2, F, 141, Direction.EAST);
+        MailCrane.build(site, s, F);
         site.arrival("boss", 0.5, F, 144.5, 0);
         // 4. The mail van, a long flat roof.
         s.box(-HALF, F - 1, 156, HALF, F - 1, 193, Blocks.DARK_OAK_PLANKS);
@@ -186,6 +187,7 @@ public final class Heist {
         Vec3 middle = new Vec3(0.5, F, 175);
         site.bosses.put("van", new Site.Boss(EnemyEntities.MAIL_HOOK.id(), new Vec3(0.5, F, 190.5), (live, boss) -> {
             live.unstage("tunnel");
+            MailCrane.end(live);
             ((MailHookEntity) boss).setRoof(new MailHookEntity.Roof() {
             @Override
             public Vec3 centre() {
@@ -214,8 +216,8 @@ public final class Heist {
 
             @Override
             public void sack(int post, boolean there) {
-                live.level.setBlockAndUpdate(live.site.world(new BlockPos(POSTS[post][0], F + 2, POSTS[post][1])), (there ? Blocks.BROWN_WOOL : Blocks.AIR).defaultBlockState());
                     live.hide("sack_" + post);
+                    if (there) live.spawnDisplay(com.killclaude.enemy.boss.MailSack.tag(0.9f), "kc_show_sack_" + post, new Vec3(POSTS[post][0] + 0.5, F + 2, POSTS[post][1] + 0.5));
                     if (there) live.label("sack_" + post, Component.translatable("killclaude.boss.mail_hook.sack"), 0xFFD27A, new Vec3(POSTS[post][0] + 0.5, F + 3.6, POSTS[post][1] + 0.5));
             }
         });

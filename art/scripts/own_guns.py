@@ -178,6 +178,130 @@ PEA_SHOOTER = {
     **{"pea_%d" % (i + 1): ("magazine", [x, 6.5 + y, -3], None, [("pea_%d" % (i + 1), [x - 0.5, 6 + y, -3.5], [1, 1, 1], drawn(PEA, L, south=("h",), up=("h",)), 0.12 if x else 0.2)]) for i, (x, y) in enumerate(PEAS)},
 }
 
+# --- The big ones (docs/m1b/arsenal.md §2e) ---------------------------------------------------------------------------------------------
+
+BLUE, BOX, TAPE, STEEL = (36, 92, 190), (176, 132, 84), (222, 200, 150), (92, 100, 110)
+L |= {"U": BLUE, "x": BOX, "t": TAPE, "S": STEEL}
+
+# A grenade launcher made of the computer that crashed: a beige tower for a body, the blue screen with its sad face on both sides, a fat short barrel, and a drum of four.
+FACE_L, FACE_R = ("UUUUUUU", "UWUUUWU", "UUUUUUU", "UUWWWUU", "UWUUUWU", "UUUUUUU"), ("UUUUUUU", "UWUUUWU", "UUUUUUU", "UUWWWUU", "UWUUUWU", "UUUUUUU")
+PANIC = {
+    "gun": ("root", [0, 0, 1.5], None, [
+        ("tower", [-2, 1, -8], [4, 6, 9], drawn(PLASTIC, L, east=("." * 9, ".UUUUUUU.", ".UWUUUWU.", ".UUUUUUU.", ".UUWWWUU.", ".UWUUUWU."), west=("." * 9, ".UUUUUUU.", ".UWUUUWU.", ".UUUUUUU.", ".UUWWWUU.", ".UWUUUWU."),
+                                                 up=("....", ".GG.", "....", ".GG.", "....", ".GG.", "....", "....", "...."), south=("....", ".TT.", "....", ".kk.", ".kk.", "....")), 0),
+        ("tower_foot", [-2, 0.4, -8], [4, 1, 9], PUTTY, -0.05),
+        *disc("barrel", 4, 3, -15, 7, drawn(DARK, L, up=("." * 6,) * 3 + ("TTTTTT",) + ("." * 6,) * 3)),
+        *disc("muzzle", 4, 4, -17, 2, TEAL, -0.15),
+        ("bore", [-2, 2, -17.2], [4, 4, 1], INK, 0.1),
+        *disc("ring", 4, 3, -9, 1, GREY, 0.25),
+        ("sight", [-0.5, 7.4, -15], [1, 1, 1], TEAL, -0.2),
+        ("cable", [1.6, 5, -1], [1, 1, 4], DARK, -0.2),
+        ("stock", [-0.5, 3, 1], [1, 1, 6], DARK, 0),
+        ("stock_low", [-0.5, 1, 1], [1, 1, 6], GREY, 0),
+        ("butt", [-1, 0, 7], [2, 5, 1], drawn(PUTTY, L, south=("..", "UU", "UU", "..", "..")), 0.05),
+        ("foregrip", [-1, -2, -13], [2, 3, 2], DARK, 0),
+    ]),
+    "grip": GRIP,
+    "magazine": ("gun", [0, 0, -5], None, [
+        *disc("drum", -2, 3, -8, 5, drawn(GREY, L, south=("TT", "TT"))),
+        *[("shell_%d" % i, [x - 0.5, y - 2.5, -8.6], [1, 1, 1], TEAL, 0) for i, (x, y) in enumerate([(-1.4, 1.4), (1.4, 1.4), (-1.4, -1.4), (1.4, -1.4)])],
+        ("drum_clip", [-1, 0.4, -8], [2, 1, 5], DARK, 0.1),
+    ]),
+}
+
+# A long white rifle round a rod of light. Two rails hold the rod, and at the muzzle a fork of three prongs says what the beam will do.
+SEARCH = {
+    "gun": ("root", [0, 0, 1.5], None, [
+        ("body", [-1.5, 2, -7], [3, 3, 9], drawn(WHITE, L, east=(".........", ".D.TTT.D.", "........."), west=(".........", ".D.TTT.D.", ".........")), 0),
+        ("rod", [-0.5, 3, -21], [1, 1, 14], TEAL, 0.1),
+        ("rail_top", [-0.5, 5, -19], [1, 1, 13], WHITE, 0),
+        ("rail_low", [-0.5, 1.6, -19], [1, 1, 12], GREY, 0),
+        *[("brace_%d" % i, [-1, 1.6, z], [2, 5, 1], DARK, -0.1) for i, z in enumerate((-10, -14, -18))],
+        ("prong_mid", [-0.5, 3, -24], [1, 1, 3], WHITE, -0.1),
+        ("prong_left", [-2.6, 3, -23], [1, 1, 3], WHITE, -0.1),
+        ("prong_right", [1.6, 3, -23], [1, 1, 3], WHITE, -0.1),
+        ("prong_bar", [-2.5, 3, -21], [5, 1, 1], DARK, -0.05),
+        ("tip_mid", [-0.5, 3, -25], [1, 1, 1], TEAL, 0.05), ("tip_left", [-2.6, 3, -24], [1, 1, 1], TEAL, 0.05), ("tip_right", [1.6, 3, -24], [1, 1, 1], TEAL, 0.05),
+        ("scope", [-1, 5.6, -5], [2, 2, 5], drawn(DARK, L, south=("TT", "TT"), north=("TT", "TT")), 0),
+        ("stock", [-1, 2.4, 2], [2, 2, 5], WHITE, 0),
+        ("stock_core", [-0.5, 1, 2], [1, 2, 4], TEAL, -0.2),
+        ("butt", [-1, 0.4, 7], [2, 5, 1], DARK, 0.05),
+        ("foregrip", [-1, -1.4, -11], [2, 3, 2], DARK, 0),
+    ]),
+    "grip": GRIP,
+    # The cell: a block of light in a dark frame.
+    "magazine": ("gun", [0, 1, -4], None, [
+        ("cell", [-1, -2.5, -6], [2, 4, 3], TEAL, 0),
+        ("cell_frame", [-1.5, -3, -6.5], [3, 1, 4], DARK, 0),
+        ("cell_top", [-1.5, 1.2, -6.5], [3, 1, 4], DARK, -0.1),
+    ]),
+}
+
+# A launch tube out of the post room: white, with a cardboard sleeve, tape round it and a label. The nose of the next release looks out in front.
+SHIP = {
+    "gun": ("root", [0, 0, 1.5], None, [
+        *disc("tube", 5, 3, -18, 21, drawn(WHITE, L, up=("." * 6,) * 2 + ("GGGGGG",) + ("." * 6,) * 15 + ("GGGGGG",) + ("." * 6,) * 2)),
+        # The sleeve: a label with what is inside and which way is up, a stamp that says how fast, tape over the top and round both ends.
+        *disc("sleeve", 5, 3, -13, 11, drawn(BOX, L, east=("ttxxxxxxxtt", "ttWWWWWxxtt", "ttWkkkWxRtt", "ttWWWWWxRtt", "ttWkWkWxxtt", "ttxxxxxxxtt"),
+                                             west=("ttxxxxxxxtt", "ttxkxxxkxtt", "ttkkkxkkktt", "ttxkxxxkxtt", "ttxkxxxkxtt", "ttxxxxxxxtt"),
+                                             up=("tttttt",) * 2 + ("xxttxx",) * 7 + ("tttttt",) * 2, down=("tttttt",) * 2 + ("xxxxxx",) * 7 + ("tttttt",) * 2), 0.3),
+        *disc("mouth", 5, 4, -20, 2, TEAL, -0.15),
+        *disc("mouth_band", 5, 4, -18, 1, DARK, -0.05),
+        # The back opens out, and it is hot in there.
+        *disc("back", 5, 4, 2, 2, DARK, -0.1),
+        *disc("flare", 5, 5, 3.6, 1, DARK, -0.3),
+        ("vent", [-2.5, 2.5, 4], [5, 5, 1], drawn(TEAL, L, south=("TTTTT", "TWWWT", "TWWWT", "TWWWT", "TTTTT")), -0.3),
+        # A frame to look through, with a dot of light in it.
+        ("sight_post", [-0.5, 8, -8], [1, 2, 1], DARK, -0.1),
+        ("sight", [-1.5, 9.4, -8.5], [3, 3, 1], drawn(DARK, L, south=("DDD", "DTD", "DDD"), north=("DDD", "DTD", "DDD")), -0.1),
+        ("sight_front", [-0.5, 8, -17], [1, 2, 1], TEAL, -0.25),
+        # The tag on its string, as on anything that leaves the post room.
+        ("tag_string", [2.7, 1.6, -6], [1, 2, 1], TAPE, -0.38),
+        ("tag", [2.7, -0.6, -7], [1, 3, 2], drawn(TAPE, L, east=("R.", "..", "kk"), west=(".R", "..", "kk")), -0.3),
+        ("pad", [-1.5, 1.2, -1], [3, 1, 4], DARK, 0),
+        ("foregrip", [-1, -1, -13], [2, 3, 2], DARK, 0),
+        ("foregrip_cap", [-1, -1.6, -13], [2, 1, 2], BOX, 0.1),
+        ("grip_bridge", [-1, 1.2, -3], [2, 1, 4], GREY, 0),
+    ]),
+    "grip": GRIP,
+    # The rocket itself. It is what one puts in, from the front: a white release with a red band, four fins and a nose of light.
+    "magazine": ("gun", [0, 5, -18], None, [
+        ("rocket", [-1.5, 3.5, -21], [3, 3, 6], WHITE, 0),
+        ("rocket_band", [-1.5, 3.5, -22], [3, 3, 1], RED, 0.1),
+        ("fin_up", [-0.5, 6.4, -21.5], [1, 1, 2], RED, -0.1), ("fin_down", [-0.5, 2.6, -21.5], [1, 1, 2], RED, -0.1),
+        ("fin_left", [-2.5, 4.5, -21.5], [1, 1, 2], RED, -0.1), ("fin_right", [1.5, 4.5, -21.5], [1, 1, 2], RED, -0.1),
+        ("nose", [-1, 4, -24], [2, 2, 2], TEAL, 0),
+        ("nose_tip", [-0.5, 4.5, -25], [1, 1, 1], TEAL, 0.05),
+    ]),
+}
+
+# Something one points with, not a gun: a short handset, a dish on top that looks at the sky, an aerial with a light, and a little screen for the one who holds it.
+DISH = 8
+UPLINK = {
+    "gun": ("root", [0, 0, 1.5], None, [
+        ("handset", [-1.5, 2, -8], [3, 3, 10], drawn(WHITE, L, east=("..........", ".D.D..TT..", ".........."), west=("..........", "..TT..D.D.", ".........."), south=("...", ".s.", "...")), 0),
+        ("lens_ring", [-1.5, 2, -9], [3, 3, 1], DARK, 0.1),
+        ("lens", [-0.5, 3, -9.6], [1, 1, 1], TEAL, 0.15),
+        ("screen", [-1.5, 5, -1], [3, 2, 1], drawn(DARK, L, south=("sTs", "sss")), 0),
+        ("mast", [-0.5, 5, -5], [1, 3, 1], GREY, 0),
+        ("dish_low", [-2, DISH, -7], [4, 1, 4], WHITE, 0),
+        ("dish_rim_front", [-3, DISH + 1, -8], [6, 1, 1], WHITE, 0), ("dish_rim_back", [-3, DISH + 1, -3], [6, 1, 1], WHITE, 0),
+        ("dish_rim_left", [-3, DISH + 1, -7], [1, 1, 4], WHITE, 0), ("dish_rim_right", [2, DISH + 1, -7], [1, 1, 4], WHITE, 0),
+        ("feed", [-0.5, DISH + 1, -5.5], [1, 2, 1], DARK, -0.2),
+        ("feed_light", [-0.5, DISH + 3, -5.5], [1, 1, 1], TEAL, 0),
+        ("aerial", [1, 5, 0], [1, 6, 1], GREY, -0.3),
+        ("aerial_light", [1, 11, 0], [1, 1, 1], TEAL, -0.1),
+        ("guard", [-0.5, 0.5, -4], [1, 1, 3], DARK, -0.2),
+        ("trigger", [-0.5, 0.6, -2], [1, 2, 1], TEAL, -0.25),
+    ]),
+    "grip": ("gun", [0, 2, 0], [15, 0, 0], [
+        ("handle", [-1, -2.5, -0.5], [2, 5, 3], DARK, 0),
+        ("handle_stripe", [-1, -1, -0.5], [2, 1, 3], TEAL, 0.05),
+    ]),
+    "magazine": ("grip", [0, 0, 0], None, [("mag_base", [-1, -3.6, -0.5], [2, 1, 3], WHITE, 0.08), ("mag", [-0.5, -3, 0], [1, 4, 2], TEAL, -0.05)]),
+}
+
+
 def sockets(muzzle_y, muzzle_z, top):
     return {"attachment_optic": ("gun", [0, top, -3]), "attachment_muzzle": ("gun", [0, muzzle_y, muzzle_z]), "attachment_bayonet": ("gun", [0, 2, muzzle_z + 3])}
 
@@ -226,11 +350,19 @@ LEVER = {"rotation": keys({0: [0, 0, 0], 0.08: [0, 0, 0], 0.18: [-48, 0, 0], 0.3
 SWING = {"rotation": keys({0: [0, 0, 0], 0.08: [26, 0, 0], 0.22: [-14, 0, 0], 0.36: [0, 0, 0]})}
 HANG = {"rotation": keys({0: [-4, 0, 3], 1: [4, 0, -3], 2: [-4, 0, 3]})}
 
+# The rocket is gone the moment one fires, and the next slides up. The light ones hum.
+LAUNCH = {"position": keys({0: [0, 0, 0], 0.04: [0, 0, -40], 0.3: [0, 0, 14], 0.7: [0, 0, 0]}), "scale": keys({0: [1, 1, 1], 0.05: [0, 0, 0], 0.3: [1, 1, 1]})}
+HUM = {"position": keys({0: [0, 0, 0], 1: [0, 0.12, 0], 2: [0, 0, 0]})}
+
 GUNS = {
     "pea_shooter": (PEA_SHOOTER, sockets(4.5, -20, 6), animations(LEFT, lambda a: fire(a, 0.36, 3, 0.8, lever=LEVER, chain_1=SWING, chain_2=SWING), 0.8, [0, 13, 4], {"chain_1": HANG, "chain_2": HANG})),
     "duck_launcher": (DUCK, sockets(3.5, -18.5, 7), animations(LEFT, lambda a: fire(a, 0.4, 9, 3, duck=SQUEEZE), 1.8, [0, -12, 3])),
     "popup_blocker": (POPUP, sockets(4, -15.5, 7), animations(LEFT, lambda a: fire(a, 0.2, 2, 1.2), 1.7, [0, -13, 4])),
     "not_found": (LOST, sockets(4.5, -12.5, 7), animations(AWAY, lambda a: fire(a, 0.5, 14, 1.5, front=SNAP), 1.5, [0, -12, 3], {"front": FLOAT, "crumbs": CRUMBS})),
+    "kernel_panic": (PANIC, sockets(4, -17.5, 8), animations(LEFT, lambda a: fire(a, 0.5, 11, 3.5), 2.0, [0, -12, 3])),
+    "beam_search": (SEARCH, sockets(3.5, -25, 8), animations(LEFT, lambda a: fire(a, 0.2, 0.8, 0.4), 1.6, [0, -12, 3], {"gun": HUM})),
+    "ship_it": (SHIP, sockets(5, -20.5, 12), animations(LEFT, lambda a: fire(a, 0.7, 16, 5, magazine=LAUNCH), 2.5, [0, 0, -14])),
+    "uplink": (UPLINK, sockets(3.5, -10, 12), animations(AWAY, lambda a: fire(a, 0.2, 1, 0.3), 2.0, [0, -12, 3], {"gun": HUM})),
 }
 
 if __name__ == "__main__":

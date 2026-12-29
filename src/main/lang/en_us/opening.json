@@ -17,5 +17,12 @@
   "killclaude.opening.gate.3": "I can't hurt anything. It's my programming. You can.",
   "killclaude.opening.gate.4": "Come with me? Talk to me here when you want to go.",
   "killclaude.opening.terraces.1": "I built this one for a first day. What happened?",
-  "killclaude.opening.terraces.2": "The Keeper's desk is in the tower. After you."
+  "killclaude.opening.terraces.2": "Three branches out there, a wool in each. After you.",
+  "killclaude.opening.terraces.talk.1.local": "Claude! You locked our Opus up. I saw you do it!",
+  "killclaude.opening.terraces.talk.2.claude": "Me? I only just got here.",
+  "killclaude.opening.terraces.talk.3.local": "It looked just like you. Gray star, mind.",
+  "killclaude.opening.terraces.talk.4.claude": "Gray? Not mine. How do we get him out?",
+  "killclaude.opening.terraces.talk.5.local.you": "Three branches out there, a wool in each. Bring back two.",
+  "killclaude.opening.terraces.talk.6.local.you": "Put them in the monument, then ring the big bell.",
+  "killclaude.opening.terraces.talk.7.claude": "You heard Porch. Pick a branch. I'm right behind you."
 }

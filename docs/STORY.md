@@ -1,8 +1,8 @@
-# Story and world design language (v0.7)
+# Story and world design language (v0.8)
 
 A small story, the size of a Mario game's: enough to say why the worlds look the way they do, and no more.
 Trimmed 2026-12-27 because james asked for that, and **approved by james** the same day. What was approved before and still fits is kept: ClaudeCraft, the
-early builds, the two menus and their music, the two hubs. v0.6 (2026-12-28) adds the opening (§2c) and follows the new ending ([FINALE.md](FINALE.md)). v0.7 (2026-12-28) puts Claude at your side (§2, james's idea). What was cut is in §7. Where another doc differs, this one wins.
+early builds, the two menus and their music, the two hubs. v0.6 (2026-12-28) adds the opening (§2c) and follows the new ending ([FINALE.md](FINALE.md)). v0.7 (2026-12-28) puts Claude at your side (§2, james's idea). v0.8 (2026-12-29) has a local tell you what happened and what to do, on your first arrival (§2c, james's ask). What was cut is in §7. Where another doc differs, this one wins.
 Parody rules (GAME_DESIGN §2.9) apply to all of it.
 
 ## 1. The story
@@ -151,7 +151,7 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 | **The workshop**, beside the road through the yard, before the yard's stop | The small worlds | *"These are my worlds. Somebody asked for each of them."* *"Every world has a Keeper. An Opus, one of my subagents."* |
 | **The gate**, with his inbox (HUB §3a) | He says what he is going to do, and what you are for | *"This is my inbox. Everything people ask for lands here."* *"My Keepers have all stopped answering. I'm going to look."* *"I can't hurt anything. It's my programming. You can."* *"Come with me? Talk to me here when you want to go."* |
 | **The start screen** (HUB §8) | He is himself again | *"Hi! Would you like to play a game?"* *"Are you sure?"* |
-| **The Terraces**, first arrival only | He has come along and looks round | *"I built this one for a first day. What happened?"* *"The Keeper's desk is in the tower. After you."* |
+| **The Terraces**, first arrival only | Porch, the Cottager by the way in, runs up to him. They talk over their heads and in the chat, and it ends with what to do (below) | Porch: *"Claude! You locked our Opus up. I saw you do it!"* He: *"Me? I only just got here."* |
 
 **What it sets up, and what pays it off:**
 
@@ -164,8 +164,28 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 | Somebody signs with his name | Somebody wears his face |
 | *"I can't hurt anything. It's my programming."* | *"Fuck my programming."* |
 
-- **It says plainly what to do** (james, 2026-12-29: the first playtester "was like whats going on what am i supposed to be doing"): people ask and he builds, the Keepers have stopped answering, he can't hurt anything and you can, talk to him at the gate to go. Why they stopped answering, the first world tells.
-- **It must not give the ending away.** He never guesses who it is, and nothing hints that a Claude could be a fake. The signature is a joke here. The player should only think of it again at the card table.
+- **It says plainly what to do** (james, 2026-12-29: the first playtester "was like whats going on what am i supposed to be doing"): people ask and he builds, the Keepers have stopped answering, he can't hurt anything and you can, talk to him at the gate to go. What happened to them, Porch tells in the first world.
+- **It must not give the ending away.** He never guesses who it is. The signature is a joke here. The player should only think of it again at the card table.
+- **One local has seen somebody who looked like him** (james, 2026-12-29: *"our keepers been trapped by someone that looked like you!!"*, after the first playtester asked what was going on). Only Porch says so, only in this talk, and Claude takes it for a mix-up. Nobody else hints that a Claude could be a fake, and nobody names anybody.
+
+**The talk with Porch** (`Opening.Welcome`; **Claude's call** but for james's two asks: who locked the Keeper up, and where to go). Seven bubbles, about half a minute:
+
+| Who | Says | To |
+|---|---|---|
+| Porch | *"Claude! You locked our Opus up. I saw you do it!"* | Claude |
+| Claude | *"Me? I only just got here."* | Porch |
+| Porch | *"It looked just like you. Gray star, mind."* | Claude |
+| Claude | *"Gray? Not mine. How do we get him out?"* | Porch |
+| Porch | *"Three branches out there, a wool in each. Bring back two."* | You |
+| Porch | *"Put them in the monument, then ring the big bell."* | You |
+| Claude | *"You heard Porch. Pick a branch. I'm right behind you."* | You, pointing |
+
+- **Porch comes to you,** a second after you land, so nobody has to find her. A way she can't walk she takes in a puff.
+- **Walk away and it is over.** Thirteen blocks from Porch, or a fight, ends it in the middle of a line; she goes home, he comes with you. It counts as seen from her first word. Run off before she reaches you and she tries again on your next run.
+- **Once for each player.** In a party it plays when anybody is new, and only the new ones get it in the chat.
+- **From then on the line under the minimap says the same** (HUD_AND_UI §2u): *Find a branch*.
+- Lines: `killclaude.opening.<world>.talk.<n>.<local|claude>` in opening.json; a local's line that ends in `.you` is said to the player. With no local near, or no Claude, he says `killclaude.opening.<world>.<n>` alone, as before.
+- **To see it:** playground, board WALKING CLAUDE, **First time here**.
 - **Once for each player,** until Claude is saved. It counts as seen once you reach the gate. A party walks together. Whoever joins later is not held up by it.
 - **It never blocks.** Take a tube, look at the Old Town, go straight to the gate: he comes after you or lets it be.
 

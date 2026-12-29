@@ -88,6 +88,10 @@ public final class MenuSelfTest {
             photos();
             return;
         }
+        if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("join")) {
+            join();
+            return;
+        }
         step("the lamp is off", MenuSelfTest::atMenu, 40, () -> {
             shot("menu_dark");
             check(widgets().noneMatch(w -> w.visible), "buttons in the dark");
@@ -333,6 +337,58 @@ public final class MenuSelfTest {
             }
         }
         step("done", MenuSelfTest::atMenu, 5, () -> {});
+    }
+
+    /**
+     * {@code -Ponly=join}: Join a friend at several window sizes ({@code -Psizes} as for photos), first with an invite link in the clipboard,
+     * then with something that is none. It checks what the screen makes of each.
+     */
+    private static void join() {
+        Minecraft mc = Minecraft.getInstance();
+        String sizes = System.getProperty("killclaude.dev.menuSelfTest.sizes", "");
+        if (sizes.isEmpty()) sizes = "854x480@0,1280x720@0,1920x1080@0,1920x1080@2";
+        step("the lamp is off", MenuSelfTest::atMenu, 40, () -> mc.screen.keyPressed(InputConstants.KEY_SPACE, 0, 0));
+        for (String size : sizes.split(",")) {
+            int w = Integer.parseInt(size.substring(0, size.indexOf('x'))), h = Integer.parseInt(size.substring(size.indexOf('x') + 1, size.indexOf('@')));
+            int scale = Integer.parseInt(size.substring(size.indexOf('@') + 1));
+            String at = "join_" + w + "x" + h + "_s" + scale;
+            step("window " + size, MenuSelfTest::atMenu, 5, () -> {
+                org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), w, h);
+                mc.options.guiScale().set(scale);
+            });
+            step("resized", () -> atMenu() && mc.getWindow().getWidth() == w && mc.getWindow().getHeight() == h, 10, () -> {
+                mc.resizeDisplay();
+                mc.keyboardHandler.setClipboard("  <https://brave-fox.sg.e4mc.link/>  ");
+                press("killclaude.menu.join");
+            });
+            step("a link in the clipboard", () -> mc.screen != null && !atMenu(), 30, () -> {
+                shot(at);
+                check(field().getValue().equals("brave-fox.sg.e4mc.link"), "the link in the clipboard became '" + field().getValue() + "'");
+                check(active("killclaude.menu.join.go"), "Join is off with a link in the field");
+                field().setValue("not a link");
+            });
+            step("not a link", () -> mc.screen != null && !atMenu(), 10, () -> {
+                shot(at + "_wrong");
+                check(!active("killclaude.menu.join.go"), "Join is on for something that is no address");
+                mc.keyboardHandler.setClipboard("192.168.1.20:25565");
+                press("killclaude.menu.join.paste");
+            });
+            step("pasted", () -> mc.screen != null && !atMenu(), 10, () -> {
+                check(field().getValue().equals("192.168.1.20:25565"), "Paste put in '" + field().getValue() + "'");
+                check(active("killclaude.menu.join.go"), "Join is off for a pasted address");
+                press("killclaude.menu.join.back");
+            });
+        }
+        step("done", MenuSelfTest::atMenu, 5, () -> {});
+    }
+
+    private static EditBox field() {
+        for (GuiEventListener one : Minecraft.getInstance().screen.children()) if (one instanceof EditBox box) return box;
+        throw new IllegalStateException("no field to write in");
+    }
+
+    private static boolean active(String key) {
+        return widgets().anyMatch(w -> w.active && w.getMessage().getContents() instanceof TranslatableContents t && t.getKey().equals(key));
     }
 
     /** Points at a button and looks: at once, and after its tooltip has come. */

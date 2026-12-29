@@ -162,7 +162,7 @@ We ship none of its files. Players install it, and we only reference its registr
   the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
 **The pool: all 44 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
-(Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Three shoot something of our own: Rubber Duck Launcher (Common), Pop-Up Blocker (Uncommon), 404 (Legendary). The other 35 are a frame with one to five locked modifiers:
+(Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Seven shoot something of our own: Rubber Duck Launcher (Common), Pop-Up Blocker (Uncommon), Kernel Panic and Beam Search (Rare), 404, Ship It and Uplink (Legendary; arsenal §2e). The other 35 are a frame with one to five locked modifiers:
 the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Pointer, Tab and Shift, Legacy Code, Git Pull, Ban Hammer, Zero Latency, Reply All, Cherry Picks, Throw Exception, the magic pool, the grenades and the scrolls.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
@@ -202,12 +202,14 @@ our name and lore. Only guns we register ourselves need our own art.
 | **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces. **Built 2026-12-28** |
 | **Pop-Up Blocker** | Uncommon | Iron's Arms AUTO | Windows that stick to an enemy; the fifth closes them all with a bang. **Built 2026-12-28** |
 | **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
-| **Kernel Panic** | Rare | Iron's Arms SEMI | Grenade that explodes twice (Echo) |
+| **Kernel Panic** | Rare | Iron's Arms SEMI | A shell that goes off twice, the second blast wider and stronger. **Built 2026-12-29** (arsenal §2e) |
 | **Stochastic Parrot** | Rare | Iron's Arms AUTO | Each shot copies a random other gun you carry |
 | **Prompt Injector** | Rare | Iron's Arms SEMI | Dart. The tagged enemy fights for you for 4 s (not Guardians) |
 | **404** | Legendary | Iron's Arms SEMI | Bullets vanish, then reappear right behind the nearest enemy. **Built 2026-12-28** |
 | **Long Context** | Legendary | Musket build | One huge shot through everything in line, stronger for each enemy. **Built 2026-12-27** |
-| **Beam Search** | Uncommon | *own code* (beam) | Beam that forks into 3 weaker beams on first hit (Shock) |
+| **Beam Search** | Rare | Iron's Arms AUTO | Beam that forks to 3 enemies near the one it hits. **Built 2026-12-29** as a Rare (arsenal §2e) |
+| **Ship It** | Legendary | Iron's Arms SEMI | Rocket with a huge blast, then 4 homing hotfixes. **Built 2026-12-29** |
+| **Uplink** | Legendary | Iron's Arms AUTO | Marks a spot; a pillar of light comes down and follows the aim. **Built 2026-12-29** |
 
 **Guns and passives.** A gun is fixed: what it does is decided when it drops. Passive items are the
 whole-run build and apply to every gun you pick up. So swapping guns never costs you your build,
@@ -250,16 +252,19 @@ and the build-craft is which guns suit the passives you have.
 **Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 25% of the first one's damage, which is what a layer adds to enemy health, so a weapon you never touch
 falls behind, by about a fifth a layer, and a plain new one can beat your fancy old one (**Decided**, james, 2026-12-29: early weapons should need their updates to keep up. The table is in [TIERS](TIERS.md) §2a). The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
 
-**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a small card over it says what
-you would get and for how much. There is no menu.
+**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a card over it, readable from ten blocks, says what
+you would get and what it **costs**: in gold, red with what you have if you can't pay, and there before you hold anything it takes (james after b6, 2026-12-29: "it should be clear how much the cost is"). The gamble's card also says what the next try will cost. There is no menu.
+The combat and the mountain shrine say "Free" under their names.
 
 | | Update | Gamble |
 |---|---|---|
 | What you get | The same weapon at this layer's version, for certain | A random weapon of the same tier, or one tier higher, at this layer's version |
-| Price on layer 1's scale | 20 Tokens for each version it goes up | 15 Tokens, and 10 more for each use on that layer |
+| Price on layer 1's scale | 20 Tokens for each version it goes up | 15, 25, 35 Tokens for your first three on that layer. Then 100, 300, 900 |
 | Takes | Any weapon, books and starting ones too | Guns, melee weapons and wands. No books, and no starting weapon |
 
 - Prices rise by half on each further layer, like all others, and are per player.
+- **Three gambles a layer each, then it is too dear to go on** (**Decided**, james, 2026-12-29: "limited to like three or four tries per person max and then become super cost prohibitive"). The fourth costs half of what a branch pays, the fifth more than a layer does
+  (`Economy.REROLL_FAIR`, `REROLL_STEEP`, `REROLL_STEEPER`). Three and not four because every layer has a shrine: that is up to twelve in a run.
 - The gamble is a show for everyone near: the lid slams back, your weapon rises out of the box, others flicker past slower and slower, and light in the tier's colour gives it away just before it lands. About 4 seconds. The update
   is four blows of a hammer on your weapon.
 - Someone who gambles a melee weapon or a wand and gets a gun gets bullets with it.
@@ -314,7 +319,7 @@ What exists today is the *base* weapon of each class. Later passes add many more
 tiers within each class (e.g. Blade variants, gun lines). How hard each tier hits, for melee and for ranged weapons, is in [TIERS](TIERS.md) §2a:
 the three starting weapons are Common, and the revolver and the wand do 70% of the Blade's damage for being used from afar.
 
-**Melee weapons,** two of each tier and four Legendaries. A Legendary's RMB is a great move, seen across an arena (arsenal §4e). All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
+**Melee weapons,** four of each tier. A Legendary's RMB is a great move, seen across an arena (arsenal §4e). All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
 
 | Weapon | Kind | Notes |
 |---|---|---|
@@ -328,6 +333,12 @@ the three starting weapons are Common, and the revolver and the wand do 70% of t
 | **Zero Latency** | Melee | Legendary, built 2026-12-28. A katana. RMB: sheathe it, wait for the glint, and everyone around is cut. Right at the glint the blade stays live, and every cut throws a wave of light |
 | **Singularity** | Melee | Legendary, built 2026-12-29. A sword as long as two people. RMB: a dark star drags everyone within 14 blocks to your feet, and the blade falls on them |
 | **Hard Fork** | Melee | Legendary, built 2026-12-29. A great trident. RMB: thrown at the sky, it lands as big as a tower where you look, and the ground splits in two, then in four |
+| **Backslash** | Melee | Common, built 2026-12-29. A sabre: three quick cuts. RMB: a wide cut and a leap back |
+| **Brute Force** | Melee | Common, built 2026-12-29. A club: two slow blows. RMB held: a blow that grows from 40 to 100 |
+| **Cron Job** | Melee | Uncommon, built 2026-12-29. A scythe with wide sweeps. RMB: a sweep that repeats four times at the same place |
+| **Ping** | Melee | Uncommon, built 2026-12-29. A rapier: fast thin thrusts. RMB: to a far enemy, one hit, and back |
+| **Force Quit** | Melee | Rare, built 2026-12-29. A great axe. RMB: triple to whoever has 35% health or less, and ready again after a kill |
+| **Daisy Chain** | Melee | Rare, built 2026-12-29. A blade on a chain, long and narrow. RMB: a lash that jumps from enemy to enemy |
 | **Cherry Picks** | Thrown | Common, built 2026-12-28. Small picks that stay where they hit. RMB: all of them back through whoever stands in between (arsenal §4d) |
 | **Throw Exception** | Thrown | Uncommon, built 2026-12-28. A javelin, through a whole row when aimed. RMB: a leap back and three in a fan |
 | **Hard Reset / Rate Limiter / Zip Bomb** | Grenades | One to kill a crowd, one to hold it, one to pack it together: a bouncy frag, a stasis charge that slows enemies and freezes their projectiles, and one that drags light enemies in and bursts (arsenal §4) |
@@ -396,6 +407,13 @@ To cast, you switch to a spell item and press a button. There are three kinds:
 | **Book of Full Attention** | Book, 1 | None | A huge beam that follows your look for three seconds |
 | **Heavy Load** | Wand | Earth | Rocks out of the floor. Big spell: a whole piece of the ground, thrown |
 | **Dark Mode** | Wand | Night | Splinters that find their target. Big spell: a dark moon that swallows shots and bursts |
+| **Callback** | Wand | Light | A ring that flies out and comes back through everyone. Big spell: three big rings |
+| **Bubble Sort** | Wand | Water | Slow bubbles that burst on what they touch. Big spell: a huge bubble that carries light enemies off and bursts |
+| **Extended Thinking** | Wand | Light | Hold to draw an arrow, stronger the longer. Big spell: three whole arrows at once |
+| **Spin Lock** | Wand | Wind | Blades of wind that shove. Big spell: a whirlwind that takes light enemies round with it |
+| **Floating Point** | Wand | Weight | Balls that throw enemies into the air. Big spell: everyone in a circle floats up and is thrown at the floor |
+| **Overclock** | Wand | Fire | A stream of fire. Big spell: rings of fire pillars round you |
+| **Cutting Edge** | Wand | Light | Crescents through everyone. Big spell: a sword of light ten blocks long, swung across the room |
 | **Scroll of Interrupt** | Scroll | None | Our "blank", §2.6 |
 | **Scrolls of Undo, Firewall, Meteor Shower** | Scroll | | Back three seconds; a wall against shots; ten meteors ([MAGIC.md](MAGIC.md) §2) |
 
@@ -853,7 +871,7 @@ together, and four are a way to play. So every new item has to answer "what does
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 
 **What this asks of the weapons**
-- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the last shot of Full Stop (50), Ember Wand's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
+- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the fourth hit in a row of Full Stop (50), Ember Wand's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
 - **Blast Radius, Memory Leak, Webhook and Chain of Thought live from the number of hits.** Token Stream does ten a second. Blast Radius pays by damage and not by hits, so it is no worse with a slow gun.
 - **Broadcast Storm asks you to stand within 8 blocks.** Melee and Breaking Change do. No other gun rewards it.
 - **Playing through all your weapons in turn has no item of its own.** Lazy Loading, Warm Cache and Hot Reload are what helps someone who carries several.
@@ -924,7 +942,7 @@ Every branch ends in a boss of its own: three rounds, opened with what the branc
 
 Every layer has one of its own, in time several with one picked per run, all in the same arena (**Decided**, james, 2026-12-27; BOSSES §1a).
 
-The party starts the fight at the monument, once two wools are in (GAME_DESIGN §2.3a). Each drops a Heart Container. Inside each is that world's Keeper
+The party starts the fight at the monument, once two wools are in (GAME_DESIGN §2.3a). Each throws out a weapon, an item and a Heart Container for every player ([LOOT.md](LOOT.md), "The last boss"). Inside each is that world's Keeper
 (STORY §2).
 
 | World | Guardian | Idea |

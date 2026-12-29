@@ -127,6 +127,7 @@ public final class Homestead {
         Sculpt s = site.sculpt;
         Land land = shape();
         land.build(s, Wilds.SKIN);
+        rim(s);
         beaches(s, land);
         Underground.mine(site, s);
         plots(s);
@@ -139,9 +140,10 @@ public final class Homestead {
         Wilds.undergrowth(s, land);
         Cracks.draw(s, land, before);
         HubLanding.build(site, before);
+        HubKits.build(site, before);
         HubGate.build(site, before);
         HubStorage.build(site, before);
-        HubKits.build(site, before);
+        HubPond.build(site);
         HubRange.build(site, before);
         HubArena.build(site, before);
         HubClaudeHouse.build(site, before);
@@ -188,7 +190,7 @@ public final class Homestead {
         place(site, "class_hall", Items.CHEST);
         place(site, "range", Items.TARGET);
         place(site, "spare_east", Items.SHIELD);
-        place(site, "storage", Items.IRON_SWORD);
+        site.place("kits", HubKits.MIDDLE.x, HubKits.MIDDLE.y, HubKits.MIDDLE.z, Items.IRON_SWORD);
         place(site, "museum", Items.SKELETON_SKULL);
         place(site, "ranch", Items.LEAD);
         place(site, "workshop", Items.LEVER);
@@ -277,6 +279,24 @@ public final class Homestead {
     private static final double[][] ROCKS = {{-150, 146, 9, 7}, {-128, 164, 5, 4}, {52, 172, 6, 5}, {172, 70, 8, 9}, {164, 92, 4, 3}, {176, -128, 7, 14}, {-176, -40, 7, 8}, {-168, -58, 4, 4}, {-20, -190, 6, 12}};
 
     // ---- Ground ----------------------------------------------------------------------------------
+
+    /**
+     * The sea out to the edge of the last chunks. The land is an odd number of blocks across, so its last row in the east and in the
+     * south is the first of a new chunk, and a level is put into the world in whole chunks: the other fifteen rows were air down to
+     * the stone, a dry trench in the sea, and gray on the map. They get what the last row has.
+     */
+    private static void rim(Sculpt s) {
+        int end = (HALF | 15) + 1;
+        for (int a = HALF + 1; a < end; a++) {
+            for (int b = -HALF; b < end; b++) {
+                for (int y = 0; y <= SEA; y++) {
+                    BlockState east = s.v.get(HALF, y, Math.min(b, HALF)), south = s.v.get(Math.min(b, HALF), y, HALF);
+                    if (east != null) s.v.set(a, y, b, east);
+                    if (south != null) s.v.set(b, y, a, south);
+                }
+            }
+        }
+    }
 
     /** Sand from the water up to the first grass. */
     private static void beaches(Sculpt s, Land land) {

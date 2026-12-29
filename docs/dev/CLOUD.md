@@ -23,6 +23,9 @@ cloud session. The software renderer is slow, so judge looks there, never frame 
 `scripts/cloud-client.sh` starts a virtual display and, in a fresh `run/` or run self-test folder (`build/selftest/<seed>/`), writes an `options.txt` that
 skips Minecraft's first-launch "Welcome" screen. Without that the playground never opens and the robot hangs.
 
+**A client that dies with `SIGILL` in `libgallium` on the first frame of a world** is on a processor that reports AVX-512 VNNI without the
+plain AVX form. `scripts/cloud-client.sh` sees that and sets `GALLIUM_OVERRIDE_CPU_CAPS=avx`. Starting a client another way, set it yourself.
+
 ## What the environment must allow
 
 On top of the common package registries, the network settings need these hosts:

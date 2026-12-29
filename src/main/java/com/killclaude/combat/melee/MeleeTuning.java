@@ -94,4 +94,44 @@ public final class MeleeTuning {
     public static final double FORK_AIM = 28, FORK_DAMAGE = 110, FORK_RADIUS = 5.5, FORK_LAUNCH = 0.8;
     public static final double CRACK_DAMAGE = 55, CRACK_LENGTH = 10, CRACK_WIDTH = 2.2, CRACK_ANGLE = 28, CRACK_SPEED = 1.25;
     public static final int FORK_FALLS = 16, FORK_RECHARGE = 240;
+
+    // Backslash, a sabre: three cuts, and never there when the answer comes.
+    public static final double SABRE_DAMAGE = 14, SABRE_LAST_DAMAGE = 20, SABRE_REACH = 3.4, SABRE_ARC = 120;
+    public static final int SABRE_TICKS = 7, SABRE_LAST_TICKS = 10;
+    public static final double BACK_DAMAGE = 26, BACK_REACH = 4, BACK_ARC = 180, BACK_SPEED = 1.05, BACK_UP = 0.38;
+    public static final int BACK_RECHARGE = 80;
+
+    // Brute Force, a club: two blows, and patience pays.
+    public static final double CLUB_DAMAGE = 36, CLUB_DOWN_DAMAGE = 54, CLUB_REACH = 3.6, CLUB_ARC = 130, CLUB_DOWN_ARC = 80;
+    public static final int CLUB_TICKS = 18, CLUB_LANDS = 6, CLUB_DOWN_TICKS = 27, CLUB_DOWN_LANDS = 8;
+    public static final double BRUTE_LEAST = 40, BRUTE_MOST = 100, BRUTE_REACH = 4.2, BRUTE_ARC = 120, BRUTE_SLOW = -0.35;
+    /** Until it is at its fullest, and how long one can keep it there. */
+    public static final int BRUTE_FULL = 30, BRUTE_HOLD = 60, BRUTE_RECHARGE = 120;
+
+    // Cron Job, a scythe: wide sweeps, and what it did once it does again on time.
+    public static final double SCYTHE_DAMAGE = 28, SCYTHE_ROUND_DAMAGE = 38, SCYTHE_REACH = 4.6, SCYTHE_ARC = 170;
+    public static final int SCYTHE_TICKS = 12, SCYTHE_ROUND_TICKS = 17;
+    public static final double CRON_DAMAGE = 30, CRON_RADIUS = 5;
+    /** After the first, so many more, one every so many ticks. */
+    public static final int CRON_RUNS = 4, CRON_EVERY = 30, CRON_RECHARGE = 280;
+
+    // Ping, a rapier: quick and thin, and there and back before anyone has answered.
+    public static final double RAPIER_DAMAGE = 13, RAPIER_LONG_DAMAGE = 22, RAPIER_REACH = 4.5, RAPIER_LONG_REACH = 5.2, RAPIER_WIDTH = 1;
+    public static final int RAPIER_TICKS = 6, RAPIER_LONG_TICKS = 9;
+    public static final double PING_DAMAGE = 40, PING_REACH = 14, PING_WIDTH = 1.4, PING_SPEED = 1.6;
+    public static final int PING_TICKS = 12, PING_RECHARGE = 100, PING_MISSED = 20;
+
+    // Force Quit, an axe for both hands: three slow blows, and an end for whoever is nearly done.
+    public static final double AXE_DAMAGE = 46, AXE_DOWN_DAMAGE = 70, AXE_REACH = 4, AXE_ARC = 140, AXE_DOWN_ARC = 80;
+    public static final int AXE_TICKS = 17, AXE_LANDS = 6, AXE_DOWN_TICKS = 26, AXE_DOWN_LANDS = 8;
+    /** Whoever has this part of their health or less takes it so many times over. */
+    public static final double QUIT_DAMAGE = 80, QUIT_BELOW = 0.35, QUIT_TIMES = 3, QUIT_REACH = 4.5, QUIT_ARC = 70;
+    public static final int QUIT_LANDS = 8, QUIT_RECHARGE = 200, QUIT_AGAIN = 30;
+
+    // Daisy Chain, a sword of links on a chain: far and narrow, and from one to the next.
+    public static final double LINK_DAMAGE = 36, LINK_LAST_DAMAGE = 52, LINK_REACH = 6.5, LINK_ARC = 70, LINK_LAST_ARC = 100;
+    public static final int LINK_TICKS = 13, LINK_LAST_TICKS = 20;
+    public static final double LASH_DAMAGE = 50, LASH_REACH = 12, LASH_WIDTH = 1.2, LASH_JUMP = 6;
+    /** How many more after the first, one every so many ticks. */
+    public static final int LASH_LINKS = 5, LASH_EVERY = 2, LASH_RECHARGE = 160, LASH_MISSED = 30;
 }

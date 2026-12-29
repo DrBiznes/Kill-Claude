@@ -18,6 +18,10 @@
   "killclaude.hub.arena.lever.busy": "The lever only moves while the ring is empty.",
   "killclaude.hub.arena.lever.bring": "The ring: bring what you took at the range.",
   "killclaude.hub.arena.lever.kits": "The ring: kits only.",
+  "killclaude.hub.arena.lever.title": "WEAPONS IN THE RING",
+  "killclaude.hub.arena.lever.now.kits": "Kits only",
+  "killclaude.hub.arena.lever.now.bring": "What you took at the range",
+  "killclaude.hub.arena.lever.how": "Pull the lever to change it",
   "killclaude.hub.arena.board.kits": "kits only",
   "killclaude.hub.arena.board.bring": "range weapons too"
 }

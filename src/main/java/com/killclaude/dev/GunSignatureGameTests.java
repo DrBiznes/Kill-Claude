@@ -86,34 +86,32 @@ public final class GunSignatureGameTests {
         helper.succeed();
     }
 
-    /** Full Stop: three even shots, a triple one that also hurts the bystander, and a full gun after a kill with it. */
+    /** Full Stop: a miss starts the count again, the fourth hit in a row is triple and also hurts the bystander, and a kill with it fills the gun. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
     public static void punctuationEndsIt(GameTestHelper helper) {
         GunRange range = GunRange.at(helper, new BlockPos(32, 86, -10), 5);
         IronGolem beside = GunRange.golem(range, 2, 5);
         ItemStack gun = GunBuilds.create("full_stop");
         range.player().setItemInHand(InteractionHand.MAIN_HAND, gun);
-        float[] dealt = new float[4];
-        for (int i = 0; i < 4; i++) {
+        // Hit, hit, a miss into the sky, then four hits. The third of those would have been the big one without the miss.
+        float[] dealt = new float[7];
+        for (int i = 0; i < 7; i++) {
             int shot = i;
             helper.runAtTickTime(5 + i * 20, () -> {
                 range.reset();
-                check(helper, range.fire(), "shot " + shot + " did not fire");
+                if (shot == 4) range.player().setItemInHand(InteractionHand.MAIN_HAND, ArtificeBridge.loadedForTest(gun, 4));
+                if (shot == 6) range.target().setHealth(5);
+                check(helper, shot == 2 ? ArtificeBridge.fireForTest(range.player(), new Vec3(0, 1, 0)) : range.fire(), "shot " + shot + " did not fire");
             });
             helper.runAtTickTime(10 + i * 20, () -> dealt[shot] = range.dealt());
         }
-        helper.runAtTickTime(75, () -> {
+        helper.runAtTickTime(102, () -> check(helper, beside.getHealth() == beside.getMaxHealth(), "a wave before the fourth hit in a row"));
+        helper.runAtTickTime(135, () -> {
             KillClaude.LOGGER.info("[weapons] full_stop shots: {}", java.util.Arrays.toString(dealt));
-            check(helper, GunRange.near(dealt[0], dealt[1], 1) && GunRange.near(dealt[2], dealt[1], 1), "plain shots differ");
-            check(helper, GunRange.near(dealt[3], dealt[1], OwnTuning.PUNCTUATION_LAST), "last shot " + dealt[3]);
+            for (int i : new int[] {1, 3, 4, 5}) check(helper, GunRange.near(dealt[i], dealt[0], 1), "shot " + i + " dealt " + dealt[i] + ", the first " + dealt[0]);
+            check(helper, dealt[2] == 0, "the miss dealt " + dealt[2]);
             check(helper, GunRange.near(beside.getMaxHealth() - beside.getHealth(), (float) OwnTuning.PUNCTUATION_WAVE, 1), "wave dealt " + (beside.getMaxHealth() - beside.getHealth()));
-            range.reset();
-            range.target().setHealth(5);
-            range.player().setItemInHand(InteractionHand.MAIN_HAND, ArtificeBridge.loadedForTest(gun, 1));
-        });
-        helper.runAtTickTime(90, () -> check(helper, range.fire(), "killing shot did not fire"));
-        helper.runAtTickTime(95, () -> {
             int rounds = ArtificeBridge.magazineCount(range.player().getMainHandItem());
             check(helper, !range.target().isAlive() && rounds == 4, "rounds after the kill: " + rounds);
             beside.discard();

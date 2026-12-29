@@ -75,6 +75,28 @@ final class GreatMovesScript {
         });
     }
 
+    /** The six of 2026-12-29, each one's RMB once among enemies. */
+    static void moreMelee(Map<String, PlacedButton> buttons) {
+        Item[] six = {MeleeModule.BACKSLASH.get(), MeleeModule.BRUTE_FORCE.get(), MeleeModule.CRON_JOB.get(), MeleeModule.PING.get(), MeleeModule.FORCE_QUIT.get(), MeleeModule.DAISY_CHAIN.get()};
+        for (Item weapon : six) {
+            then(30, player -> {
+                stage(player, weapon);
+                for (int i = 0; i < 3; i++) enemy(player, EnemyEntities.TOKEN.get(), -1.5 + i * 1.5, 2.8, true);
+                for (int i = 0; i < 4; i++) enemy(player, EnemyEntities.TOKEN.get(), -3 + i * 3, 9 + i % 2 * 2, true);
+            });
+            then(weapon == MeleeModule.BRUTE_FORCE.get() ? MeleeTuning.BRUTE_FULL + 4 : 2, player -> input(player, true, true));
+            then(weapon == MeleeModule.CRON_JOB.get() ? 70 : 30, player -> input(player, true, false));
+            // And the chain, for the swing and the model.
+            then(40, player -> input(player, false, true));
+            then(10, player -> input(player, false, false));
+        }
+        then(5, player -> {
+            clear(player);
+            player.getInventory().clearContent();
+            closeUp = backCamera = false;
+        });
+    }
+
     private static void stage(ServerPlayer player, Item weapon) {
         clear(player);
         player.setGameMode(GameType.ADVENTURE);

@@ -204,6 +204,10 @@ public final class FewShot {
     }
 
     static void forget() {
+        if (host != null) host.discard();
+        host = null;
+        saidAt = -1;
+        OFFERED.clear();
         phase = Phase.IDLE;
         SHOOTERS.clear();
         TARGETS.clear();
@@ -220,6 +224,69 @@ public final class FewShot {
         BEST.clear();
     }
 
+    // ---- He is the way in, as Odds-On is at the ranch (james, 2026-12-29: no starting by a button) ----
+
+    /** Where The Barker keeps his booth between rounds: just behind the counter, in the middle, facing whoever comes in. */
+    static final double HOST_X = Gallery.COUNTER + 2.8, HOST_Z = 88.5;
+    private static TinEntity host;
+    private static int hostClock, saidAt = -1;
+    private static final Map<UUID, Integer> OFFERED = new HashMap<>();
+
+    /**
+     * Between rounds he stands behind the counter, and a right click talks to him: the first has him say what is next, the
+     * second takes him up on it. For round 3 he goes to his stage.
+     */
+    static void host(ServerLevel level, List<ServerPlayer> here, boolean wanted, java.util.function.Consumer<ServerPlayer> start) {
+        if (phase != Phase.IDLE) return;
+        hostClock++;
+        boolean there = host != null && host.isAlive() && host.level() == level;
+        if (!wanted || here.isEmpty()) {
+            if (there) host.discard();
+            host = null;
+            return;
+        }
+        if (!there) {
+            host = FrontierModule.TIN_MACHINE.get().create(level);
+            if (host == null) return;
+            Vec3 world = FrontierWalk.world(HOST_X, F + 1, HOST_Z);
+            host.kind("barker").moveTo(world.x, world.y, world.z, 90, 0);
+            host.setCustomName(Component.translatable("killclaude.frontier.barker"));
+            host.setCustomNameVisible(true);
+            host.talks(player -> talk(player, start));
+            level.addFreshEntity(host);
+        }
+        if (hostClock % 20 == 0) for (ServerPlayer player : here) {
+            Vec3 at = FrontierWalk.local(player.position());
+            if (Math.hypot(at.x - HOST_X, at.z - HOST_Z) < 9 && !OFFERED.containsKey(player.getUUID())) player.displayClientMessage(Component.translatable("killclaude.frontier.host.hint.barker", Component.keybind("key.use")), true);
+        }
+        OFFERED.values().removeIf(since -> hostClock - since > Derby.OFFER);
+        if (saidAt >= 0 && hostClock - saidAt > Derby.OFFER) hush();
+    }
+
+    private static void hush() {
+        Boards.wipe("barker_says");
+        saidAt = -1;
+    }
+
+    private static void talk(ServerPlayer player, java.util.function.Consumer<ServerPlayer> start) {
+        if (phase != Phase.IDLE) return;
+        if (OFFERED.remove(player.getUUID()) != null) {
+            start.accept(player);
+            return;
+        }
+        OFFERED.put(player.getUUID(), hostClock);
+        if (host != null) host.act("attack_megaphone");
+        player.playNotifySound(SoundEvents.VILLAGER_TRADE, SoundSource.NEUTRAL, 1, 1.2f);
+        Boards.write(player.serverLevel(), "barker_says", new Vec3(HOST_X - 1.2, F + 3.1, HOST_Z - 2.4), 90, 0.75f, List.of(Component.translatable("killclaude.frontier.host.round." + openRound()).withStyle(ChatFormatting.YELLOW)), true);
+        saidAt = hostClock;
+        player.displayClientMessage(Component.translatable("killclaude.frontier.host.again.round", Component.keybind("key.use"), openRound()).withStyle(ChatFormatting.GOLD), true);
+    }
+
+    /** For a robot: a right click on him. */
+    public static void talkForTest(ServerPlayer player) {
+        if (host != null) host.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+    }
+
     /** Everybody who is in The Frontier shoots, from behind the counter. */
     public static void start(ServerLevel level, int which, List<ServerPlayer> players) {
         start(level, which, players, true);
@@ -230,6 +297,11 @@ public final class FewShot {
         if (phase != Phase.IDLE) end(level);
         show = shown;
         if (players.isEmpty()) return;
+        // He leaves his booth: the range is the targets' now.
+        if (host != null) host.discard();
+        host = null;
+        hush();
+        OFFERED.clear();
         round = which;
         clock = 0;
         mark = (int) Math.round(MARK[round] * (1 - Math.min(EASIEST, EASIER * MISSED[round])) / 10) * 10;
