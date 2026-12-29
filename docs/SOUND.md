@@ -175,6 +175,7 @@ Before, the song began at full strength the moment the fight did, so it played o
 - A party can be mixed: each player hears what their own computer has.
 - The jukebox only shows a newer record to somebody who has its file. The stand-in's record opens with it.
 - So far: *Lilypad*, *Fireflies*, *O's Piano*, *Broken Clocks*, *Below and Above* (Amos Roddy, 1.21.6).
+- **The playtest pack links one** (the coordinator's pick, 2026-12-28, for james to confirm): *1.21.6 Music Backport*, 14 MB, pinned in `gradle.properties`. The game turns it on by itself, like the packs that move the body, and a dev client has it too. `-PplainSound` leaves it out.
 - Without a pack Minecraft writes one line per missing file into the log when it loads. That is all.
 - In code: `Track.orElse`, and `client/Extras`, which asks Minecraft whether the sound has a file.
 

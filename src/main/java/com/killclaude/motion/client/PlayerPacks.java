@@ -22,14 +22,15 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 
 /**
- * Turns on Fresh Animations and its Player Extension, which do the everyday moves of the body (docs/MOTION.md §4). We may not carry them
+ * Turns on Fresh Animations and its Player Extension, which do the everyday moves of the body (docs/MOTION.md §4), and the pack with
+ * the newer Minecraft songs (docs/SOUND.md §3d). We may not carry them
  * in our jar, so the modpack puts them into the resourcepacks folder, where Minecraft would leave them off. A dev client gets them from Gradle.
  */
 final class PlayerPacks {
     private PlayerPacks() {}
 
     /** How a pack's file begins: as its authors name it, and as Gradle does. */
-    private record Named(String file, String gradle) {
+    private record Named(String file, String gradle, String without) {
         boolean is(Path path) {
             String name = path.getFileName().toString();
             return name.startsWith(file) || name.startsWith(gradle);
@@ -37,7 +38,10 @@ final class PlayerPacks {
     }
 
     /** The lower one first. */
-    private static final Named[] PACKS = {new Named("FreshAnimations_", "fresh-animations-"), new Named("FA+Player-", "fa-player-extension-")};
+    private static final Named[] PACKS = {new Named("FreshAnimations_", "fresh-animations-", "the player's body moves as in plain Minecraft"),
+            new Named("FA+Player-", "fa-player-extension-", "the player's body moves as in plain Minecraft"),
+            // Newer Minecraft songs (docs/SOUND.md §3d). It has nothing the two above have, so its place among them doesn't matter.
+            new Named("v1.21.6 Music Backport", "chase-the-skies-music-backport-", "other songs stand in for the newer ones")};
 
     static void init(IEventBus modBus) {
         modBus.addListener((AddPackFindersEvent event) -> {
@@ -51,7 +55,7 @@ final class PlayerPacks {
             Named named = PACKS[i];
             Path file = files.stream().filter(named::is).findFirst().orElse(null);
             if (file == null) {
-                KillClaude.LOGGER.warn("No resource pack {}*.zip: the player's body moves as in plain Minecraft", named.file);
+                KillClaude.LOGGER.warn("No resource pack {}*.zip: {}", named.file, named.without);
                 continue;
             }
             // Packs that are always on go on top of each other in the order of their ids.

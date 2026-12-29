@@ -60,5 +60,5 @@ There is no mod that does this for NeoForge 1.21.1, only resource packs. The dis
 
 **For james to decide:**
 
-1. Whether the playtest pack links one of these packs, as it links Sound Physics. Claude's pick is the 14 MB *1.21.6 Music Backport*: it has only what is missing. It is a resource pack, so each player turns it on once.
+1. Whether the playtest pack links one of these packs. **Done for now** with the 14 MB *1.21.6 Music Backport*, which has only what is missing: the coordinator's pick on 2026-12-28, easy to undo. The game turns it on by itself.
 2. Whether the other eight songs are wanted. They need the 185 MB or the 289 MB pack, and somebody to measure and place them.

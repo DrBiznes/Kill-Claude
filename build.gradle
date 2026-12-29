@@ -333,6 +333,8 @@ dependencies {
     compileOnly "maven.modrinth:entitytexturefeatures:${etf_version}"
     playerPacks "maven.modrinth:fresh-animations:${fresh_animations_file}@zip"
     playerPacks "maven.modrinth:fa-player-extension:${fresh_animations_player_file}@zip"
+    // Newer Minecraft songs, for whoever has them (docs/SOUND.md §3d). -PplainSound leaves it out, to hear the stand-ins.
+    if (!project.hasProperty('plainSound')) playerPacks "maven.modrinth:chase-the-skies-music-backport:${music_backport_file}@zip"
     // Minecraft Cursor: shows our mouse cursors (docs/HUD_AND_UI.md §6b). Client only, and no code of ours calls it.
     runtimeOnly "maven.modrinth:minecraft-cursor:${minecraft_cursor_file}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
