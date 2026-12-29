@@ -53,7 +53,7 @@ LOOKS={
  'sandbox':[Part('worn',[Box((-5,12,-4.5),(10,1,9),YEL_L),Box((-4.5,13,-4),(9,5,8),YEL,{1:YEL_D},top=YEL_D),Box((-3.5,18,-3),(7,1,6),YEL_L,top=YEL),
         Box((-4.6,8,-4.3),(1,4,1),RED),Box((3.4,8,-4.3),(1,4,1),RED),Box((-4.6,7,-4.4),(9,1,1),RED)],parent='body')],
  # A thick red knitted scarf, one long end hanging. Under its eyes: it has no neck.
- 'cold_storage':[Part('worn',[Box((-5.5,7,-4.5),(11,2,9),WOOL,cols=WOOL_D,top=WOOL_L),Box((-6,6.4,-5.4),(3,3,2),WOOL_L,cols=WOOL)],parent='body'),
+ 'cold_storage':[Part('worn',[Box((-5.5,7.1,-4.5),(11,2,9),WOOL,cols=WOOL_D,top=WOOL_L),Box((-6,6.4,-5.4),(3,3,2),WOOL_L,cols=WOOL)],parent='body'),
         Part('worn_end',[Box((-5.5,.8,-5.5),(2,6,1),WOOL,{3:CREAM,-1:CREAM},cols=WOOL_D)],pivot=(-4.5,6.8,-5),rot=(0,0,-5))],
  # A brass diving mask pushed up on the forehead, with a snorkel.
  'cache':[Part('worn',[Box((-4.5,12.1,-3.5),(9,1,7),RUBBER),Box((-4,11.2,-4.9),(8,3,2),BRASS,{0:BRASS_L,2:BRASS_D},top=BRASS_L),Box((-3,11.7,-5.2),(6,2,1),GLASS,{0:GLASS_L}),
@@ -64,7 +64,7 @@ LOOKS={
         Part('worn_tail',[Box((-8.5,13.5,-1.5),(3,6,3),BLUE,{1:CREAM,3:CREAM,5:CREAM},top=BLUE),Box((-9,10.5,-2),(4,3,4),WHITE,{2:'D9DCE4'})],pivot=(-7,19.5,0),rot=(0,0,6))],
  # A cowboy hat a size too big, tipped back.
  'frontier':[Part('worn',[Box((-8,12.2,-7),(16,1,14),FELT,top=FELT_L),Box((-8.6,13,-4),(1,1,8),FELT_L),Box((7.6,13,-4),(1,1,8),FELT_L),
-        Box((-5,13.2,-4),(10,5,8),FELT,{4:BAND},top=FELT_D),Box((-5,18.2,-2.5),(4,1,5),FELT,top=FELT_L),Box((1,18.2,-2.5),(4,1,5),FELT,top=FELT_L),Box((-1,13.3,-4.3),(2,1,1),BRASS)],pivot=(0,12,3),rot=(-13,0,0),parent='body')],
+        Box((-5,13.2,-4),(10,5,8),FELT,{4:BAND},top=FELT_D),Box((-5,18.2,-2.5),(4,1,5),FELT,top=FELT_L),Box((1,18.2,-2.5),(4,1,5),FELT,top=FELT_L),Box((-1,13.3,-4.3),(2,1,1),BRASS)],pivot=(0,12,3),rot=(13,0,0),parent='body')],
 }
 def place(boxes,size=(64,64),top=24):
     """Rows of boxes, tallest first."""
