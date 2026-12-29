@@ -27,13 +27,11 @@ import org.jetbrains.annotations.Nullable;
 public class ResidentEntity extends TalkingClaude {
     /** Somebody this near has come to them, and has left only when they are this far. */
     private static final double IN = 4.5, OUT = 9;
-    /** Whoever comes back sooner than this is not greeted again. */
-    private static final int AWAY = 20 * 60;
 
     private @Nullable Resident who;
     private boolean after;
-    /** For each player near: true. For the others when they left. */
-    private final Map<UUID, Integer> near = new HashMap<>(), left = new HashMap<>();
+    /** Each player who is near, and since when. */
+    private final Map<UUID, Integer> near = new HashMap<>();
     /** What is still unsaid, for each event. Everything is said once before anything is said twice. */
     private final Map<String, Deque<String>> unsaid = new HashMap<>();
     private final Map<String, String> last = new HashMap<>();
@@ -71,12 +69,17 @@ public class ResidentEntity extends TalkingClaude {
             if (near.containsKey(id)) {
                 if (far < OUT && player.isAlive()) continue;
                 near.remove(id);
-                left.put(id, tickCount);
+                if (who != null) Quiet.left(player, who.id());
             } else if (far < IN && player.isAlive() && !player.isSpectator()) {
                 near.put(id, tickCount);
-                // Several of them round a fire don't all say hello.
-                if (tickCount - left.getOrDefault(id, -AWAY) >= AWAY && !talking() && !People.somebodyTalks(this, 8)) {
-                    if (!introduce(player)) say("greet");
+                // Nobody asked, so it waits for quiet (Quiet), and then it is gone: no greeting is kept for later.
+                boolean stranger = meets(player);
+                if (who != null && (stranger || Quiet.back(player, who.id())) && Quiet.mayTell(this, player, stranger)) {
+                    Quiet.left(player, who.id());
+                    if (!introduce(player)) {
+                        say("greet");
+                        Quiet.told(player);
+                    }
                     face(player.getEyePosition(), 60);
                 }
             }
@@ -90,6 +93,7 @@ public class ResidentEntity extends TalkingClaude {
         // Not while the last line is still being written.
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server && who != null && tickCount > quietAt - 50) {
             Campfire.interrupt(this);
+            Quiet.hushRound(this);
             face(player.getEyePosition(), 80);
             java.util.function.Predicate<ServerPlayer> desk = People.DESKS.get(who.id());
             if (desk != null && desk.test(server)) {
@@ -108,13 +112,17 @@ public class ResidentEntity extends TalkingClaude {
      * @return false when they know each other
      */
     private boolean introduce(ServerPlayer player) {
-        if (after && who.before() || !Profiles.ready(player) || Profiles.get(player, Known.PART).people().contains(who.id())) return false;
+        if (!meets(player)) return false;
         List<String> lines = Lines.first(who.id());
-        if (lines.isEmpty()) return false;
         String id = who.id();
         Profiles.change(player, Known.PART, known -> known.with(id));
         speak(Component.translatable(lines.get(getRandom().nextInt(lines.size()))));
         return true;
+    }
+
+    /** Whether they have never met and have something to say about it. */
+    private boolean meets(ServerPlayer player) {
+        return who != null && !(after && who.before()) && Profiles.ready(player) && !Profiles.get(player, Known.PART).people().contains(who.id()) && !Lines.first(who.id()).isEmpty();
     }
 
     private void chat(ServerPlayer player) {

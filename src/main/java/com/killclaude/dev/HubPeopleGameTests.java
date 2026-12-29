@@ -7,15 +7,21 @@ import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.world.hub.people.Campfire;
 import com.killclaude.world.hub.people.Lines;
+import com.killclaude.world.hub.people.People;
 import com.killclaude.world.hub.people.Post;
+import com.killclaude.world.hub.people.Quiet;
 import com.killclaude.world.hub.people.Resident;
+import com.killclaude.world.hub.people.ResidentEntity;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -68,6 +74,40 @@ public final class HubPeopleGameTests {
             int n = 0;
             while (Language.getInstance().has(Lines.BASE + "scene." + scene.id() + "." + (n + 1))) n++;
             helper.assertTrue(n == scene.cast().size(), scene.id() + " has " + n + " lines for " + scene.cast().size());
+        }
+        helper.succeed();
+    }
+
+    /** What nobody asked for: one of them at a time within earshot, one line in twenty seconds, none to somebody with a screen open (ROOM_KIT §4c). */
+    @GameTest(template = "empty")
+    public static void hubPeopleKeepQuiet(GameTestHelper helper) {
+        ServerPlayer player = TestKit.fakePlayer(helper.getLevel());
+        ResidentEntity one = People.RESIDENT.get().create(helper.getLevel()), two = People.RESIDENT.get().create(helper.getLevel());
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
+        one.settle(Resident.ALL.get(0), true, at);
+        two.settle(Resident.ALL.get(1), true, at.add(2, 0, 0));
+        helper.getLevel().addFreshEntity(one);
+        helper.getLevel().addFreshEntity(two);
+        try {
+            helper.assertTrue(Quiet.mayTell(two, player, false), "nobody talks, and she may not greet");
+            one.speak(Component.literal("One at a time."));
+            helper.assertTrue(Quiet.somebodyTalks(two) && !Quiet.mayTell(two, player, true), "two of them talk at once");
+            one.hush();
+            helper.assertTrue(Quiet.mayTell(two, player, false), "he is quiet again, and she may not greet");
+            Quiet.told(player);
+            helper.assertTrue(!Quiet.mayTell(two, player, false), "a second greeting within " + Quiet.BETWEEN + " ticks");
+            helper.assertTrue(Quiet.mayTell(two, player, true), "an introduction waits for the last greeting");
+            Quiet.reading(player, true);
+            helper.assertTrue(!Quiet.mayTell(two, player, true), "she talks to somebody who has a screen open");
+            Quiet.reading(player, false);
+            helper.assertTrue(Quiet.back(player, "baker"), "never met, and not greeted");
+            Quiet.left(player, "baker");
+            helper.assertTrue(!Quiet.back(player, "baker"), "greeted again at once");
+            helper.assertTrue(Campfire.LEAST >= 20 * 60, "the campfire talks more than once a minute");
+        } finally {
+            Quiet.left(player);
+            one.discard();
+            two.discard();
         }
         helper.succeed();
     }

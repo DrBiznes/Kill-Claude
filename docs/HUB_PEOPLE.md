@@ -71,8 +71,13 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 - **A bubble over the head,** the same one the shopkeepers have, instead of a line in the chat. Everyone near sees it.
 - **The first time** a player meets somebody, they introduce themselves. It is kept in the player's profile (`Known`). After the win only those who weren't home before still do.
 - **A freed Keeper is news:** until the win it is what everybody says first, for as long as they have a line about it. It counts for the player who clicks.
-- **Coming near** gets you a greeting, once a visit. **A right click** gets you a line, never the same twice in a row. What is new since the win comes first.
-- **By themselves:** with a player within 10 blocks and nobody clicking, the campfire plays a short scene of three lines every 25 to 45 seconds. A click interrupts it.
+- **A right click** gets you a line, never the same twice in a row. What is new since the win comes first. Whoever else was talking within earshot stops.
+- **What nobody asked for is rare** (**Decided**, james, 2026-12-28: "too many floating text messages in the hub only keep the most funny and best ones"; how is Claude's call, `Quiet`):
+  - **One of them at a time within earshot,** 16 blocks. A bubble of Claude himself or of a pet counts, so nobody talks into it.
+  - **Coming near** gets you a greeting only if you were away from them for ten minutes, and from everybody together one greeting in 20 seconds. A greeting that had to wait is dropped, not kept. The introduction is the exception: it comes once in a life, so it waits for quiet only.
+  - **The campfire** plays a scene of three lines every 60 to 120 seconds with a player within 10 blocks, and walking past twice doesn't get two. A click interrupts it.
+  - **None to somebody with a screen open,** whichever screen: the player's own game tells the server.
+  - **Names** show within 6 blocks or when you look at them, not across a square.
 - **Gossip** about an early Claude is said only by somebody newer than them.
 
 **The lines** are in `src/main/lang/en_us/hub_people.json`: `killclaude.people.<who>.<any|before|freed|after>.<event>.<n>`, n from 1 without gaps. `any` counts in both versions, `before` and `after` are added to it, `freed` is for before the win once a Keeper is free. `first.greet` is the introduction, and everybody needs one.
@@ -119,6 +124,7 @@ Package `world/hub/people`, with its own `client` part.
 | `Resident` | The list of people: id, level label, how they look about, what they hold. Somebody appears where the level has their label, so a new house brings its Claude by placing one |
 | `ResidentEntity` | Greets, talks when clicked, picks the next line. Everything is said once before anything is said twice, and gossip is shared: what one has told, the next doesn't |
 | `Campfire` | The scenes and who says which line |
+| `Quiet` | When somebody may say what nobody asked for: earshot, the 20 seconds, the ten minutes, the open screen |
 | `Postmaster`, `Post`, `LetterPayloads` | The counter: bell, envelopes, the letter, the heads. Clicks are taken before `Hub.onUseBlock`, only at those two blocks |
 | `client/Letters` | The host's own game: opens the world through `InviteLink`, draws and copies the address |
 | `rooms/content/hub/HubPeople` | Places: labels and what lies on the counter |
@@ -130,7 +136,7 @@ Package `world/hub/people`, with its own `client` part.
 
 - **The workbench** is a package of its own, `world/hub/bench`: `Dial` (what there is to set), `Bench` (the block and the bench), `client/BenchClient` (turns, reads and draws). A new dial is one name in `Dial`, its option in `BenchClient` and one line in the art script.
 - **Art:** `python3 art/scripts/hub_people_art.py` paints skins, letter and envelopes, `hub_bench_art.py` the dials and their models.
-- **Tests:** `HubPeopleGameTests` holds every line to its length, its numbering and the forbidden name, and everybody to a place and lines in both versions.
+- **Tests:** `HubPeopleGameTests` holds every line to its length, its numbering and the forbidden name, everybody to a place and lines in both versions, and what nobody asked for to `Quiet`.
 - **Trying it:** playground, board HUB PEOPLE: the campfire, the post office, Claude's house and Mythos, before and after. Board OLD TOWN leads to the early Claudes and the small finds (robot: `KC_SELFTEST_ONLY=old_town`). Board HUB BUILDINGS leads to the workshop, the museum and the lighthouse (robot for the four who look after things there and in the storage hall: `KC_SELFTEST_ONLY=indoors`). Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
 - **For a run's save and the live director:** nothing. Nobody here is saved, a letter is taken away when you leave the hub, and he doesn't play here.
 
