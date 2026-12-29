@@ -465,6 +465,10 @@ public final class MenuSelfTest {
             else mc.pauseGame(false);
         });
         step("paused", () -> mc.screen instanceof PauseScreen, 10, () -> shot("pause_" + name));
+        step("point at the achievements", () -> mc.screen instanceof PauseScreen, 5, () -> pointAt("killclaude.achievement.title"));
+        step("their tooltip", () -> mc.screen instanceof PauseScreen, 34, () -> shot("pause_" + name + "_tip"));
+        step("point at the settings", () -> mc.screen instanceof PauseScreen, 5, () -> pointAt("killclaude.menu.settings"));
+        step("your head in a small room", () -> mc.screen instanceof PauseScreen, 10, () -> shot("pause_" + name + "_settings"));
         step("quit to menu", () -> mc.screen instanceof PauseScreen, 5, () -> press("menu.returnToMenu"));
     }
 

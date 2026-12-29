@@ -39,10 +39,15 @@ The design is [README.md](README.md) §4 and §5. This page says where the build
 - **The block locomotive leaves the line when the fight starts** (the town's stage `engine_gone`).
 - **Its film is its own:** along the rail at it, up its plough to the stack, then dead ahead.
 
-| Not built | |
+## What both games share
+
+| | |
 |---|---|
-| Films for Odds-On and the Barker | They are tin, not bosses, and a boss's film needs a boss |
-| Pay by how well a game went, the winner's purse, records kept for good | README §5, "How a branch with a score works" |
+| **Their starters come in with a film** | Odds-On at a run's first heat and the Barker at its first round 3 have a boss's intro and name card, though they are tin and not bosses. Anything that implements `camera/Filmed` can have one: `Films.enters(entity, players)`, a storyboard in `Storyboards` under its `filmId()`, a line `killclaude.boss.<id>.sub`. The count runs 110 ticks longer that once, so the card is gone before "3". Space skips it for yourself. |
+| **Heat 3's shut gate** | When Odds-On is home first he shuts the gate (`Derby.shutGate`). A hay cart stands against the outside of the fence five blocks south of it from the start of the heat (`Derby.cart`), and a horse walks up it and over. A title says so. |
+| **Pay by how well it went** | The wool pays a whole branch's pay, as any branch without fights does, and winning the last heat or round adds up to a fifth of that on top (`FrontierRun.pay`). Nothing on top is every part won at its bare mark: a dead heat with Odds-On, a round's own mark. The whole fifth is every part half as good again: a tenth faster than he is, one and a half times the mark. The three parts are averaged. README §5 asked for 80% to 120%; it is 100% to 120% because `Economy.BRANCH_PAY` is what every finished branch pays and its test holds every branch to that. |
+| **The winner's purse** | In a party, whoever wins a heat or a round has 10 Tokens of their own (`FrontierRun.PURSE`, raised with the layer like all pay). |
+| **Records kept for good** | Each player's best time in each heat and best score in each round is in their profile (`GameRecords`, part `frontier_records`), and the board shows the best of those present as "Best ever". |
 
 ## A robot plays the games in a run
 
