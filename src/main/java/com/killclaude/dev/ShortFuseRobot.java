@@ -70,8 +70,10 @@ final class ShortFuseRobot {
             Vec3 cart = cart(live);
             log("  short fuse: the cart is at {}", cart);
             if (cart == null) break;
-            stick(live, cart.x, cart.y - 0.3, cart.z - 1.6, 20);
-            waitTicks(70);
+            // Behind it, on the step it stands on: a blast from below the step's edge doesn't reach it.
+            double behind = cart.y > -0.7 ? Math.max(cart.z - 1.6, 78.3) : cart.y > -1.2 ? Math.max(cart.z - 1.6, 72.3) : cart.z - 1.6;
+            stick(live, cart.x, cart.y - 0.3, behind, 20);
+            waitTicks(90);
             if (sticks == 0) quick("short_fuse_cart");
         }
         check(!shut(live, "cart_out"), "after " + sticks + " sticks the cart is not on the plate");

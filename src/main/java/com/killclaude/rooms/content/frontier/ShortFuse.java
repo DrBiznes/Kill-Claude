@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.frontier;
 
+import com.killclaude.physics.SableBridge;
 import net.minecraft.network.chat.Component;
 import com.killclaude.enemy.boss.StampMillEntity;
 import com.killclaude.enemy.EnemyEntities;
@@ -183,22 +184,62 @@ public final class ShortFuse {
         site.sensors.add(new Site.Sensor("sticks_again", box(-6, F, 20, 6, F + 4, 24), true, 1e9, live -> live.run.party().forEach(Dynamite::fill), null));
     }
 
-    /** 2. The ore cart, which here is a crate, in a trench. Blasts behind it send it to the plate at the far end. */
+    /** Where the cart's plate is: at the top of the climb, against the end of the trench. */
+    static final int PLATE_Z = 86;
+
+    /**
+     * 2. The ore cart, which here is a crate, in a trench that climbs two half steps. A blast behind it sends it on and lifts it
+     * over one step, so it takes three, each set on the step the cart stands on: a blast from below a step's edge doesn't reach it.
+     * It has to come to rest on the plate at the top. Nothing yet punishes too much: the old shaft behind the plate was tried, and
+     * every third blast sent the cart down it.
+     */
     private static void cart(Site site, Sculpt s) {
         Space.build(s, Sdf.slabRound(-12, F, 60, 12, F + 8, 92, 2), null, F, Space.Bays.STRAIGHT);
-        int low = F - 2;
+        int low = F - 3;
         s.box(-3, low - 1, 64, 3, F - 1, 89, s.look.dark);
         s.clear(-1, low, 65, 1, F - 1, 88);
+        // The climb: half a block at 72, another at 78, and level from there to the shaft.
+        s.box(-1, low, 72, 1, low, 77, Sculpt.slab(Blocks.DEEPSLATE_BRICK_SLAB, false));
+        s.box(-1, low, 78, 1, low, 88, s.look.dark);
+        s.box(-1, low, PLATE_Z - 1, 1, low, PLATE_Z + 1, Blocks.CHISELED_COPPER);
+        BlockState lit = s.look.light;
+        site.stage("cart_lit", o -> o.box(-1, low, PLATE_Z - 1, 1, low, PLATE_Z + 1, lit));
         // Rails along it, for the look.
         for (int z = 65; z <= 88; z += 2) s.set(-2, F - 1, z, Blocks.STRIPPED_SPRUCE_WOOD);
         for (int z = 65; z <= 88; z += 2) s.set(2, F - 1, z, Blocks.STRIPPED_SPRUCE_WOOD);
-        Halls.crate(site, s, "cart", 0, low, 68);
-        Halls.plate(site, s, "cart", 0, low, 86, live -> live.openDoor("cart_out"));
+        Halls.crate(site, s, "cart", 0, low, 67);
         // A ladder out, for whoever jumps in after it.
         for (int y = low; y <= F - 1; y++) s.set(1, y, 65, Sculpt.facing(Blocks.LADDER, Direction.SOUTH));
         rack(site, s, "rack_cart", 6, 63);
         s.text(-5, F + 2, 63, "killclaude.text.short_fuse.cart");
         Halls.reset(site, s, "cart", 9, F + 1, 60, Direction.SOUTH);
+        site.onSetup.add(live -> {
+            if (live.facts().has("plate", "cart")) {
+                live.stage("cart_lit");
+                live.openDoor("cart_out");
+            } else live.after(5, () -> watchCart(live, low, 0));
+        });
+    }
+
+    /** The cart counts once it lies still on the plate for a second. Down the shaft, it is put back. */
+    private static void watchCart(LiveSite live, int low, int still) {
+        java.util.UUID cart = live.bodyId("cart");
+        Vec3 at = cart == null ? null : SableBridge.position(live.level, cart), speed = cart == null ? null : SableBridge.velocity(live.level, cart);
+        int now = 0;
+        if (at != null && speed != null) {
+            Vec3 local = at.subtract(Vec3.atLowerCornerOf(live.site.origin));
+            if (local.y < low - 3) live.resetBodies("cart");
+            else if (Math.abs(local.x - 0.5) < 1.6 && Math.abs(local.z - PLATE_Z - 0.5) < 1.6 && local.y > low + 0.5 && speed.length() < 0.4) now = still + 1;
+        }
+        if (now >= 4) {
+            live.facts().mark("plate", "cart");
+            live.stage("cart_lit");
+            live.sound(new BlockPos(0, low + 1, PLATE_Z), net.minecraft.sounds.SoundEvents.STONE_PRESSURE_PLATE_CLICK_ON, 1.2f, 0.6f);
+            live.openDoor("cart_out");
+            return;
+        }
+        int next = now;
+        live.after(5, () -> watchCart(live, low, next));
     }
 
     /** 3. The cave-in: a long tunnel, and a wave comes down it. */
