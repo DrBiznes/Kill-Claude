@@ -29,6 +29,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Inviting friends:** the invite link copies itself when you host, and Join a friend has its own screen that takes it from your clipboard.
 - **The weapon gamble:** three tries a layer at the usual price, then 100, 300, 900 Tokens.
 - **The gift shop:** each player buys two of its three things.
+- **First run:** a local stops Claude at the start of The Terraces and tells you where to go.
+- **What to do next** is written under the minimap.
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
@@ -41,6 +43,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** Coins are your own: you see and collect only yours, and a friend's pickup no longer pays you.
 - **(fix)** A chest a friend opens stays shut for you.
 - **(fix)** Weapon shrine cards show the price from further off, and what the next gamble costs.
+- **(fix)** The Frontier's games: their hosts start them, hoops mark the Derby's line, and a showdown follows heat 3.
 
 ## 0.2.0
 
