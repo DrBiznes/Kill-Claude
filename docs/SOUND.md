@@ -97,7 +97,7 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Goalkeeper | *pokopoko* | *otherside* |
 | Boiler | *Firebugs* | *So Below* |
 | Thermostat | *Rubedo* | *Labyrinthine* |
-| The Cache, exploring | *Axolotl*, *Dragon Fish*, *Shuniji* | *Aerie*, *Ancestry*, *Infinite Amethyst* |
+| The Cache, exploring | *Axolotl*, *Dragon Fish*, *Shuniji*, and *Ebb* and *Shores* for whoever has them (§3d) | *Aerie*, *Ancestry*, *Infinite Amethyst* |
 | Siphon | *Labyrinthine* | *Mellohi* |
 | Magpie | *So Below* | *Cat* |
 | Angler | *Deeper* | *Eld Unknown* |
@@ -112,7 +112,7 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Tall Tale | *Creator (Music Box)* | *Stal* |
 | Stapler | *Chirp* | *pokopoko* |
 | Ghostwriter | *Labyrinthine* | *Strad* |
-| The Frontier, exploring | *Clark*, *Danny*, *Dry Hands* | *Crescent Dunes*, *Echo in the Wind*, *Bromeliad* |
+| The Frontier, exploring | *Clark*, *Danny*, *Dry Hands*, **Memories**, **Nightly** | *Crescent Dunes*, *Echo in the Wind*, *Bromeliad* |
 | The Derby (Odds-On) | *Chirp* | *Far*, *Mall* |
 | Few-Shot (Barker) | *Creator (Music Box)* | *Cat* |
 | Player Piano | **O's Piano** | *Ballad of the Cats*, *Cat* |
@@ -133,10 +133,10 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | The road, two versions at once | *Sweden*, too slow | *Ancestry* |
 | The road falls away | *Labyrinthine* | *otherside* |
 | In the machines | *Precipice* | *Stal* |
-| The shore, and the way down after the win | *Sweden*, as in the hub | |
+| The shore, and the way down after the win | *Sweden*, as in the hub | *Home* (§3d) |
 | "Claude" at the table | *Cat*, too slow | *Mellohi* |
-| MechaGrok | *Pigstep* | *Eld Unknown* |
-| The tower | *Endless* | *otherside* |
+| MechaGrok | *Bounce* for whoever has it (§3d), else *Pigstep* | *Eld Unknown* |
+| The tower | *Endless* | *Tears* (§3d), *otherside* |
 | "Are you sure?" | The music breaks off | |
 
 A boss whose branch has no song yet gets one of three spare ones, and a game test says which line is missing. The jukebox doesn't have the ending's songs.
@@ -174,8 +174,25 @@ Before, the song began at full strength the moment the fight did, so it played o
 - **Whoever has a resource pack that brings the file hears it.** Everybody else hears the stand-in. Any backport pack works, because they all use Minecraft's own file names.
 - A party can be mixed: each player hears what their own computer has.
 - The jukebox only shows a newer record to somebody who has its file. The stand-in's record opens with it.
-- So far: *Lilypad*, *Fireflies*, *O's Piano*, *Broken Clocks*, *Below and Above* (Amos Roddy, 1.21.6).
-- **The playtest pack links one** (the coordinator's pick, 2026-12-28, for james to confirm): *1.21.6 Music Backport*, 14 MB, pinned in `gradle.properties`. The game turns it on by itself, like the packs that move the body, and a dev client has it too. `-PplainSound` leaves it out.
+- **james** (2026-12-28): not bundled, linked so that the launcher downloads it. The fingerspit songs "would be very good for our layers and bosses", *Bounce* "is the best one", not all of them have to be used now, and where they go is Claude's call.
+- **Where they are** (Proposed, nobody has listened):
+
+| Song | By, from | Where | Otherwise |
+|---|---|---|---|
+| *Lilypad*, *Fireflies* | Amos Roddy, 1.21.6 | The Fine Print, exploring | *yakusoku*, *Floating Trees* |
+| *O's Piano* | | The Player Piano | *Ballad of the Cats* |
+| *Broken Clocks* | | The Express | *Precipice* |
+| *Below and Above* | | To choose from, for The Express | *Strad* |
+| *Tears* (record) | | To choose from, for the tower in the last fight | *otherside* |
+| *Ebb*, *Shores* | fingerspit, 26.2 | The Cache, exploring: it had only three songs | *Axolotl*, *Dragon Fish* |
+| *Memories*, *Nightly* | | The Frontier, exploring, at sundown | *Clark*, *Danny* |
+| *Home* | | To choose from, for the shore at the end of the road. *Sweden* stays first there: it is the hub's, and that is the point | *Sweden* |
+| **Bounce** (record) | | **MechaGrok** | *Pigstep* |
+
+- *Lava Chicken* is left out: it is a film's joke with singing.
+- **Layer 4 and whatever comes after have none yet,** on purpose. When they get music, these are the first to look at again.
+- **The playtest pack links one** (james, 2026-12-28): *Music : Backported*, 289 MB, the only one with all 13, pinned in `gradle.properties`. The game turns it on by itself, like the packs that move the body, and a dev client has it too. `-PplainSound` leaves it out.
+- **Only its song files are taken** (`motion/client/PlayerPacks`). It also carries a newer Minecraft's whole `sounds.json`, which would add to every Minecraft sound ours are made of and name hundreds of files 1.21.1 lacks. The older songs it packs again are the same as 1.21.1's, measured.
 - Without a pack Minecraft writes one line per missing file into the log when it loads. That is all.
 - In code: `Track.orElse`, and `client/Extras`, which asks Minecraft whether the sound has a file.
 

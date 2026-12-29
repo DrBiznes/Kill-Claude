@@ -22,7 +22,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Frontier's hidden branches have bosses:** The Player Piano, The Stamp Mill and The Mail Hook *(playground)*.
 - **Boss music:** the song starts when the boss appears in its intro, and is loudest on its name.
 - **The Frontier and The Fine Print:** songs and background sound of their own.
-- **Five newer Minecraft songs** in those two worlds. The playtest pack brings them.
+- **Twelve newer Minecraft songs,** among them Bounce for MechaGrok. The playtest pack brings them.
 
 ## 0.2.0-b4, 2026-12-28
 

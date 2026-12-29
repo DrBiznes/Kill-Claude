@@ -70,12 +70,16 @@ public final class Tracks {
             BEGINNING_2 = track("beginning_2", "c418", 183, 0xB7B0D8), MUTATION = track("mutation", "c418", 195, 0x8C8FB0);
     private static final Track BALLAD_OF_THE_CATS = track("ballad_of_the_cats", "c418", 280, 0x7A4B3A), DEAD_VOXEL = track("dead_voxel", "c418", 304, 0x5A3A3A);
     /**
-     * From Minecraft 1.21.6, by Amos Roddy. 1.21.1 doesn't have their files and we ship no audio, so they only play for somebody
+     * From Minecraft 1.21.6, by Amos Roddy; Tears is its record. 1.21.1 doesn't have their files and we ship no audio, so they only play for somebody
      * whose resource packs bring them, under Minecraft's own file names. Everybody else hears the song named last (docs/SOUND.md §3d).
      */
     private static final Track LILYPAD = extra("lilypad", "roddy", 236, 0x7FB77E, YAKUSOKU), FIREFLIES = extra("fireflies", "roddy", 156, 0xE6D36A, FLOATING_TREES),
             OS_PIANO = extra("os_piano", "roddy", 275, 0xE8E0D0, BALLAD_OF_THE_CATS), BROKEN_CLOCKS = extra("broken_clocks", "roddy", 214, 0xB08D57, PRECIPICE),
-            BELOW_AND_ABOVE = extra("below_and_above", "roddy", 212, 0x6C9BD1, STRAD);
+            BELOW_AND_ABOVE = extra("below_and_above", "roddy", 212, 0x6C9BD1, STRAD), TEARS = extra("tears", "roddy", 175, 0xDDE6F0, OTHERSIDE);
+    /** From Minecraft 26.2, by fingerspit, on the same terms. */
+    private static final Track EBB = extra("ebb", "fingerspit", 306, 0x3E7C8C, AXOLOTL), SHORES = extra("shores", "fingerspit", 320, 0xD9C9A3, DRAGON_FISH),
+            MEMORIES = extra("memories", "fingerspit", 245, 0xC4A484, CLARK), NIGHTLY = extra("nightly", "fingerspit", 302, 0x2E3A5F, DANNY),
+            HOME = extra("home", "fingerspit", 380, 0x8FBF6A, SWEDEN), BOUNCE = extra("bounce", "fingerspit", 235, 0xF25C54, PIGSTEP);
     /** Songs you know, played too slowly: something is only pretending to be home. */
     private static final Track SWEDEN_WRONG = track("sweden_wrong", "c418", 320, 0x4A4A4A), CAT_WRONG = track("cat_wrong", "c418", 238, 0x4A4A4A);
 
@@ -168,7 +172,7 @@ public final class Tracks {
                             Moment.boss("rink", "Goalkeeper", POKOPOKO, OTHERSIDE),
                             Moment.boss("thaw", "Boiler", FIREBUGS, SO_BELOW)),
                     Moment.boss("cold_storage_finale", "Thermostat", RUBEDO, LABYRINTHINE), true),
-            new World("cache", Moment.of("cache", "The Cache", Choice.of(AXOLOTL, DRAGON_FISH, SHUNIJI), Choice.of(AERIE, ANCESTRY, INFINITE_AMETHYST)),
+            new World("cache", Moment.of("cache", "The Cache", Choice.of(AXOLOTL, DRAGON_FISH, SHUNIJI, EBB, SHORES), Choice.of(AERIE, ANCESTRY, INFINITE_AMETHYST)),
                     bosses(Moment.boss("pump_house", "Siphon", LABYRINTHINE, MELLOHI),
                             Moment.boss("finders_keepers", "Magpie", SO_BELOW, CAT),
                             Moment.boss("sonar", "Angler", DEEPER, ELD_UNKNOWN),
@@ -181,7 +185,7 @@ public final class Tracks {
                             Moment.boss("page_turner", "Stapler", CHIRP, POKOPOKO)),
                     Moment.boss("fine_print_finale", "Ghostwriter", LABYRINTHINE, STRAD), true),
             // A piano somewhere: C418's oldest pieces, which no other world has.
-            new World("frontier", Moment.of("frontier", "The Frontier", Choice.of(CLARK, DANNY, DRY_HANDS), Choice.of(CRESCENT_DUNES, ECHO_IN_THE_WIND, BROMELIAD)),
+            new World("frontier", Moment.of("frontier", "The Frontier", Choice.of(CLARK, DANNY, DRY_HANDS, MEMORIES, NIGHTLY), Choice.of(CRESCENT_DUNES, ECHO_IN_THE_WIND, BROMELIAD)),
                     bosses(Moment.boss("derby", "Odds-On", CHIRP, FAR, MALL),
                             Moment.boss("few_shot", "Barker", MUSIC_BOX, CAT),
                             Moment.boss("last_call", "Player Piano", OS_PIANO, BALLAD_OF_THE_CATS, CAT),
@@ -199,9 +203,9 @@ public final class Tracks {
     public static final String ROAD_VERSIONS = "road_versions", ROAD_FALLS = "road_falls", ROAD_DRIVE = "road_drive", ROAD_HOME = "road_home",
             LAST_TABLE = "last_table", LAST_MECHA = "last_mecha", LAST_TOWER = "last_tower";
     private static final Map<String, Moment> ENDING = bosses(Moment.boss(ROAD_VERSIONS, "Road: start", SWEDEN_WRONG, ANCESTRY), Moment.boss(ROAD_FALLS, "Road: it falls", LABYRINTHINE, OTHERSIDE),
-            Moment.boss(ROAD_DRIVE, "Road: machines", PRECIPICE, STAL), Moment.boss(ROAD_HOME, "Road: the shore", SWEDEN),
-            Moment.boss(LAST_TABLE, "Last: \"Claude\"", CAT_WRONG, MELLOHI), Moment.boss(LAST_MECHA, "Last: MechaGrok", PIGSTEP, ELD_UNKNOWN),
-            Moment.boss(LAST_TOWER, "Last: the tower", ENDLESS, OTHERSIDE));
+            Moment.boss(ROAD_DRIVE, "Road: machines", PRECIPICE, STAL), Moment.boss(ROAD_HOME, "Road: the shore", SWEDEN, HOME),
+            Moment.boss(LAST_TABLE, "Last: \"Claude\"", CAT_WRONG, MELLOHI), Moment.boss(LAST_MECHA, "Last: MechaGrok", BOUNCE, PIGSTEP, ELD_UNKNOWN),
+            Moment.boss(LAST_TOWER, "Last: the tower", ENDLESS, TEARS, OTHERSIDE));
 
     public static @Nullable Moment ending(String id) {
         return ENDING.get(id);
