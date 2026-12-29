@@ -481,7 +481,7 @@ does is in GAME_DESIGN §2.1.
 - **The screen** (`changelog/client/ChangelogScreen`) is an ivory page (§1): versions down the left, newest first, with a star on the one you have; the chosen one on the right.
   It opens on yours. A version with several headings lists them under its name, a click scrolls there, and the one you are reading is marked.
   Wheel, a bar to drag, arrows, Page keys, Home and End scroll; left and right change the version. Fixes begin with a green *Fixed:*.
-- **One entry per version** (james, 2026-12-28): 0.2.0-b5 and every other build of 0.2.0 read the entry `0.2.0`, which has the star. The dot goes by the whole build name, so each build lights it again. The old `After ..., being made` heading is still understood.
+- **One entry per version.** The star is on the entry of the version you have, and the dot comes back with every new one. A build named `0.2.0-b5` still reads the entry `0.2.0`; from 0.2.1 on there are no such builds ([CHANGELOG.md](CHANGELOG.md)).
 - **Test:** `gradlew runMenuSelfTest -Ponly=menu` opens it and takes `changelog*.png`.
 
 ### 6d. Starting options (`client/FirstOptions`, james, 2026-12-28)
