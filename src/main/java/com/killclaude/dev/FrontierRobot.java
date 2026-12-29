@@ -111,7 +111,7 @@ final class FrontierRobot {
                 boolean runs = Derby.phase() == Derby.Phase.RUN;
                 PlaygroundSelfTest.holdForward = runs;
                 PlaygroundSelfTest.holdJump = runs && jump;
-                if (runs && tick % 60 == 0) RunSelfTest.clickUse = true;
+                if (runs && tick % 60 == 0) com.killclaude.rooms.content.frontier.RanchCarrotItem.spur(me());
                 return nearest;
             });
             if (now == 200) quick("derby_heat_" + heat);
@@ -120,6 +120,17 @@ final class FrontierRobot {
         PlaygroundSelfTest.holdForward = false;
         PlaygroundSelfTest.holdJump = false;
         boolean won = on(Derby::lastWon);
+        // The last heat won, he wants it settled: ridden until he is beaten.
+        int thrown = 0;
+        for (int now = 0; on(() -> Derby.phase() == Derby.Phase.DUEL); now += 2) {
+            if (now > 20 * 240) throw new RunSelfTest.Failed("the showdown with Odds-On never ended");
+            PlaygroundSelfTest.holdForward = true;
+            if (on(() -> FrontierScript.duelStep(me()))) thrown++;
+            if (now == 300) quick("derby_showdown");
+            waitTicks(2);
+        }
+        PlaygroundSelfTest.holdForward = false;
+        if (heat == 3 && won) log("  derby showdown: Odds-On {}, the robot was off its horse for {} steps", on(Derby::champion) ? "beaten" : "not beaten", thrown);
         log("  derby heat {}: the robot {} Odds-On (home after {} s, he after {} s)", heat, won ? "beat" : "lost to", on(() -> Derby.home(me())) / 20.0, on(Derby::rivalHome) / 20.0);
         return won;
     }

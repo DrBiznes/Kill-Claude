@@ -55,6 +55,10 @@ public final class EconomyGameTests {
     /** Whatever is sold once: nobody has to save for longer than one branch, so what a layer's leftover coins lose on the next one never costs anybody the big thing. */
     @GameTest(template = "empty")
     public static void oneBranchBuysAnything(GameTestHelper helper) {
+        // The gamble: three tries a layer that a branch pays for many times over, and then none that anybody would pay for twice.
+        int[] gambles = {15, 25, 35, 100, 300, 900};
+        for (int i = 0; i < gambles.length; i++) helper.assertTrue(Economy.gamblePrice(1, i, Economy.REROLL_STEP) == gambles[i], "gamble " + (i + 1) + " costs " + Economy.gamblePrice(1, i, Economy.REROLL_STEP));
+        helper.assertTrue(Economy.gamblePrice(4, 40, Economy.REROLL_STEP) > 0, "the price of a late gamble ran over");
         for (int layer = 1; layer <= 4; layer++) {
             int branch = Economy.pay(Economy.BRANCH_PAY, layer), least = Economy.pay(Economy.WOOL_PAY, layer);
             for (ChestKind kind : ChestKind.values()) helper.assertTrue(Economy.chestPrice(kind, layer) < branch, kind + " on layer " + layer + " costs more than a branch pays");
@@ -82,9 +86,11 @@ public final class EconomyGameTests {
         double chests = 0, shop = 0;
         for (long seed = 0; seed < SEEDS; seed++) {
             for (var kind : ChestDeal.deal(hub, seed, 0).values()) chests += Economy.chestPrice(kind, number) / (double) SEEDS;
-            for (var offer : SiteLoot.stock(hub, seed, number).values()) {
-                // Of what the locals sell each player may have one.
-                if (offer.goods().meal() == null) shop += offer.price() / (double) SEEDS / (offer.goods().shelf() == null ? 1 : LocalShop.Shelf.values().length);
+            var stock = SiteLoot.stock(hub, seed, number).values();
+            int gifts = (int) stock.stream().filter(o -> o.goods().meal() == null && o.goods().shelf() == null).count();
+            for (var offer : stock) {
+                // Of what the locals sell each player may have one, and of the seed's things all but one (Economy.shopMost): the average of those.
+                if (offer.goods().meal() == null) shop += offer.price() / (double) SEEDS * (offer.goods().shelf() == null ? Economy.shopMost(gifts) / (double) gifts : 1.0 / LocalShop.Shelf.values().length);
             }
         }
         // Halfway through the layer, at the usual pace.

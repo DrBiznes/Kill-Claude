@@ -76,6 +76,8 @@ public final class WeaponShrine {
 
     /** Free until the items module, which owns Tokens, installs the real one. */
     private static Wallet wallet;
+    /** What they have, for the line that says they can't pay. */
+    private static java.util.function.ToIntFunction<ServerPlayer> purse = player -> 0;
     private static int layer = 1;
     /** What each further gamble on a layer adds to its price. A run may set another ({@link #setStep}). */
     private static int step = Economy.REROLL_STEP;
@@ -87,8 +89,9 @@ public final class WeaponShrine {
     private static final Map<UUID, Integer> USES = new HashMap<>();
     private static final Set<GlobalPos> BUSY = new HashSet<>();
 
-    public static void setWallet(Wallet newWallet) {
+    public static void setWallet(Wallet newWallet, java.util.function.ToIntFunction<ServerPlayer> has) {
         wallet = newWallet;
+        purse = has;
     }
 
     /** Prices start over, and rolls use this layer's odds. */
@@ -185,7 +188,7 @@ public final class WeaponShrine {
     }
 
     public static int gamblePrice(int layer, int uses, int step) {
-        return Economy.price(Economy.REROLL_PRICE + step * uses, layer);
+        return Economy.gamblePrice(layer, uses, step);
     }
 
     /** What it costs to bring a weapon of this version up to the layer's. */
@@ -296,7 +299,7 @@ public final class WeaponShrine {
     private static boolean ready(ServerPlayer player, BlockPos pos, @Nullable String no, int price) {
         if (BUSY.contains(GlobalPos.of(player.level().dimension(), pos))) return refuse(player, Component.translatable("killclaude.shrine.busy"));
         if (no != null) return refuse(player, Component.translatable(no));
-        if (wallet != null && !wallet.pay(player, price)) return refuse(player, Component.translatable("killclaude.shrine.price", price));
+        if (wallet != null && !wallet.pay(player, price)) return refuse(player, Component.translatable("killclaude.loot.poor", price, purse.applyAsInt(player)));
         return true;
     }
 

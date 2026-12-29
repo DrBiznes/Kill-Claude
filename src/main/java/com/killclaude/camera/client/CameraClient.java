@@ -67,13 +67,17 @@ public final class CameraClient {
         KcNetwork.onFilm = CameraClient::accept;
         KcNetwork.onSideView = payload -> Minecraft.getInstance().execute(() -> SideView.INSTANCE.zones(payload.zones()));
         modBus.addListener((RegisterKeyMappingsEvent event) -> event.register(VIEW));
-        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.TITLE, BARS, (g, delta) -> Projector.bars(g)));
+        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerBelow(VanillaGuiLayers.TITLE, BARS, (g, delta) -> {
+            Projector.bars(g);
+            Crossing.veil(g);
+        }));
 
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(EventPriority.HIGHEST, (ClientTickEvent.Pre event) -> keys(Minecraft.getInstance()));
         bus.addListener((ClientTickEvent.Post event) -> tick(Minecraft.getInstance()));
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             Projector.stop();
+            Crossing.reset();
             BossCard.reset();
             Shake.reset();
             Feel.INSTANCE.reset();
@@ -92,6 +96,8 @@ public final class CameraClient {
         bus.addListener(EventPriority.HIGHEST, ShoulderAim::onLayerPost);
         bus.addListener(ShoulderAim::onGuiPost);
         filming(bus);
+        bus.addListener(EventPriority.LOWEST, Crossing::before);
+        bus.addListener(EventPriority.HIGHEST, Crossing::after);
         bus.addListener((RenderPlayerEvent.Pre event) -> {
             Minecraft mc = Minecraft.getInstance();
             if (event.getEntity() == mc.player && mc.screen == null && (Projector.playing() != null || ShoulderView.INSTANCE.on())
@@ -109,6 +115,8 @@ public final class CameraClient {
         });
         bus.addListener(EventPriority.HIGH, (RenderGuiLayerEvent.Pre event) -> {
             if (Projector.playing() != null && (!KEPT.contains(event.getName()) || event.getName().equals(VanillaGuiLayers.TITLE) && plays(BossFilm.class))) event.setCanceled(true);
+            // A title over the light could not be read. Its time starts when the light opens.
+            else if (event.getName().equals(VanillaGuiLayers.TITLE) && Crossing.covered()) event.setCanceled(true);
         });
         bus.addListener(EventPriority.LOWEST, (MovementInputUpdateEvent event) -> {
             if (!Projector.locked() || event.getEntity() != Minecraft.getInstance().player) return;
@@ -169,6 +177,7 @@ public final class CameraClient {
     }
 
     private static void tick(Minecraft mc) {
+        Crossing.tick(mc);
         if (mc.level == null || mc.player == null) return;
         Projector.tick(mc);
         BossCard.tick(mc);
@@ -223,6 +232,11 @@ public final class CameraClient {
         return Projector.playing() == null ? null : Projector.playing().hint(Minecraft.getInstance()).getString();
     }
 
+    /** Whether the light between two layers is over the screen. What is written on it then should wait (docs/CAMERA.md §4d). */
+    public static boolean crossing() {
+        return Crossing.covered();
+    }
+
     /** @param strength 0 to 1 */
     public static void shake(double strength) {
         Shake.add(strength);
@@ -250,6 +264,8 @@ public final class CameraClient {
             case VOTES -> {
                 if (Projector.playing() instanceof BossFilm film) film.votes(payload.entity(), payload.amount() / 100, payload.amount() % 100);
             }
+            case LEAVE -> Crossing.leave(Minecraft.getInstance(), payload.entity(), payload.amount() / 1000, payload.amount() % 1000);
+            case LAND -> Crossing.land(Minecraft.getInstance(), payload.entity(), payload.amount());
             case SKIP -> {
                 if (Projector.playing() instanceof BossFilm film && film.shows(payload.entity())) Projector.cut();
             }

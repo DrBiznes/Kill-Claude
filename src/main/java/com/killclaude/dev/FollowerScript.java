@@ -58,6 +58,34 @@ final class FollowerScript {
         }
     }
 
+    /** The first arrival in The Terraces from the button **First time here**: Porch comes over, they talk, and she goes home. */
+    static void welcome(Map<String, PlacedButton> buttons) {
+        then(0, player -> player.setGameMode(GameType.ADVENTURE));
+        var front = buttons.get("host/first").buttonPos();
+        PlaygroundSelfTest.view(60, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "host/first", 20);
+        PlaygroundSelfTest.STEPS.add(new PlaygroundSelfTest.Step(20, player -> arrived(player, "first", 150)));
+        boolean[] spoke = new boolean[1];
+        com.killclaude.world.locals.LocalEntity[] porch = new com.killclaude.world.locals.LocalEntity[1];
+        for (int i = 0; i < 40; i++) then(20, player -> {
+            var talking = player.level().getEntitiesOfClass(com.killclaude.world.locals.LocalEntity.class, player.getBoundingBox().inflate(12), l -> l.who().endsWith(".greeter"));
+            if (!talking.isEmpty()) porch[0] = talking.getFirst();
+            spoke[0] |= porch[0] != null && porch[0].talking();
+            if (porch[0] != null && he() != null) look(player, porch[0].position().add(he().position()).scale(0.5).add(0, 1.2, 0));
+        });
+        then(5, player -> {
+            check(spoke[0], "first: Porch came over and spoke");
+            check(!com.killclaude.world.hub.opening.Opening.running(player), "first: the talk is over");
+        });
+        for (int i = 0; i < 6; i++) then(40, FollowerScript::lookAtHim);
+        then(5, player -> {
+            check(porch[0] != null && porch[0].distanceTo(player) > 6, "first: Porch went home, " + (porch[0] == null ? "nobody" : (int) porch[0].distanceTo(player) + " blocks off"));
+            RunManager.leave();
+        });
+        then(60, player -> {});
+        then(20, Playground::enter);
+    }
+
     private static void arrived(ServerPlayer player, String button, int tries) {
         if (he() != null) check(true, button + ": he is there");
         else if (tries == 0) check(false, button + ": he never came along");

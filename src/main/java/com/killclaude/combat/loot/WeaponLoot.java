@@ -85,6 +85,12 @@ public final class WeaponLoot {
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(MeleeModule.ZERO_LATENCY.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(MeleeModule.SINGULARITY.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(MeleeModule.HARD_FORK.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(MeleeModule.BACKSLASH.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(MeleeModule.BRUTE_FORCE.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(MeleeModule.CRON_JOB.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(MeleeModule.PING.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(MeleeModule.FORCE_QUIT.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(MeleeModule.DAISY_CHAIN.get()));
 
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(ThrownModule.CHERRY_PICKS.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(ThrownModule.THROW_EXCEPTION.get()));
@@ -96,6 +102,13 @@ public final class WeaponLoot {
         add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.DARK_MODE.get()));
         add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.PROMPT_WAND.get()));
         add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.CHANCE), () -> new ItemStack(SpellModule.STACK_OVERFLOW.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(SpellModule.CALLBACK.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(SpellModule.BUBBLE_SORT.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(SpellModule.EXTENDED_THINKING.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.SPIN_LOCK.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.FLOATING_POINT.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.OVERCLOCK.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(SpellModule.CUTTING_EDGE.get()));
 
         // Benched for playtest two (2026-12-27): Wolf Whistle and Tagging Whip (Kind.SUMMON).
 

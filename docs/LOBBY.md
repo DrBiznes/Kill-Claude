@@ -1,16 +1,17 @@
 # The invite lobby
 
 Main menu > Host Multiplayer takes you to the hub, where your party stands in a row at the way in, in front of a fixed camera.
-The host sends friends an address, everybody picks their starting items, and each walks into the hub when they like, the host first.
+The host sends friends an invite link, everybody picks their starting items, and each walks into the hub when they like, the host first.
 There is no server of ours in it: the host's own game is the server, and [e4mc](https://modrinth.com/mod/e4mc)
 gives it an address the internet can reach.
 
 ## 1. How it plays
 
 1. **Host:** Host Multiplayer on the main menu. You stand at the hub's way in and e4mc starts by itself.
-2. e4mc prints its address in chat, and we add what to do with it. The address is also at the top of
-   the screen with a **Copy address** button.
-3. **Friends:** Join a friend on the main menu, paste the address. They appear in the row.
+2. **The invite link copies itself** the moment e4mc gives one (asked by james, 2026-12-29), and a card top right says so: *Invite link copied!*, the link,
+   what to do with it, and **Copy link again**. The card stays while the host waits alone; once a friend is in the row it is one line with **Copy link**.
+   Outside the lobby (pause menu > Invite friends, the playground) the chat and the line over the hotbar say the same.
+3. **Friends:** Join a friend on the main menu ([HUD_AND_UI.md](HUD_AND_UI.md) §6). A link in their clipboard is already filled in; otherwise they paste it. They appear in the row.
 4. Everyone picks one of three starting items. It shows in their hand and on their card. How hard the run gets is asked at the gate, not here ([HUB.md](HUB.md) §8a).
 5. **The host presses Play when they like.** Until then the friends' button reads "Waiting for host". After that each friend
    presses **Play** for themselves, and nobody waits for anybody (**Decided**, james, 2026-12-28). Being ready is asked at the gate, before a run.
@@ -94,7 +95,7 @@ the game ends for all.
   in chat, so `ChatComponentMixin` lets us read the message; we match its translation keys, never its English
   text. Re-test invites whenever `e4mc_version` changes.
 - **An error after the address** is left alone: it concerns the direct route between players, and the relay
-  still works. A relay that hangs up shows as "No address yet" with **Try again**.
+  still works. A relay that hangs up shows as "No invite link yet" with **Try again**.
 - **The camera is a client-only entity.** While the game looks through it, vanilla ignores movement keys.
   The server also puts anyone who moves back in place.
 - **Sets** go through `run.kits.Loadouts`, shared with the hub and the start of a run.
@@ -116,6 +117,8 @@ Two robot clients go through the menus and the lobby together and check it. Star
 ./gradlew runLobbyLate                       # a third, once the two are in the run: it picks, and watches
 ./gradlew runLobbyGuest -Paddress=<address>  # joins through e4mc, with the address the host shows
 ```
+
+Where no relay can be reached, `-Dkillclaude.dev.inviteLink=<anything>` (dev builds only; in `JAVA_TOOL_OPTIONS` for a Gradle run) makes the host act as if that link had arrived, to look at its card.
 
 The host also shows its body's moves, and the guest checks that they arrive ([MOTION.md](MOTION.md)). Each logs `Lobby self-test: PASS`. Screenshots are in `build/lobbytest/<host|guest>/screenshots`. These runs
 skip Mojang's login check so that they work without accounts; a released build cannot.

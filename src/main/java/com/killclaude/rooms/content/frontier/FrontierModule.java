@@ -61,6 +61,9 @@ public final class FrontierModule {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(HORSE.get(), FrontierHorse.attributes().build()));
+        modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) -> event.registrar("1").playToServer(SpurPayload.TYPE, SpurPayload.CODEC, (payload, context) -> {
+            if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) RanchCarrotItem.spur(player);
+        }));
         FrontierWalk.init();
         FewShot.init();
     }

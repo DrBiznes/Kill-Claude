@@ -4,6 +4,7 @@ import com.killclaude.client.fx.ImpactFx;
 import com.killclaude.combat.spell.SpellBoltEntity;
 import com.killclaude.combat.spell.SpellItems.SpellbookItem;
 import com.killclaude.combat.spell.SpellItems;
+import com.killclaude.combat.spell.SpellTuning;
 import com.killclaude.combat.spell.client.FxCanvas.Cell;
 import com.killclaude.combat.spell.client.FxCanvas.Layer;
 import com.killclaude.combat.spell.client.FxCanvas.Palette;
@@ -120,6 +121,11 @@ public final class SpellFx {
             case STREAK -> new Streak(p);
             case LIFT, HURL -> new Chunk(p);
             case WALL -> new Wall(p);
+            case FLOAT -> new Hover(p);
+            case BREATH -> new Breath(p);
+            case PILLARS -> new Pillars(p);
+            case SWEEP -> new Sweep(p);
+            case TORNADO -> new Twister(p);
         });
     }
 
@@ -724,6 +730,364 @@ public final class SpellFx {
             g.strip(Layer.ADD, Cell.BEAM, a, b, wa * 1.5, wb * 1.5, c.body(), 0.9f, c.body(), 0.9f);
             g.strip(Layer.ALPHA, Cell.BEAM, a, b, wa * 0.8, wb * 0.8, c.core(), 1, c.core(), 1);
             g.strip(Layer.ALPHA, Cell.WHITE, a, b, wa * 0.3, wb * 0.3, c.core(), 1, c.core(), 1);
+        }
+    }
+
+    // --- weight ---------------------------------------------------------------------------------
+
+    /** Rounding Error: a circle where nothing weighs anything. Pieces of the floor drift up, hang, and are thrown back down. */
+    private static final class Hover extends Effect {
+        private record Piece(Vec3 at, BlockState state, double high, double spin, float size) {}
+
+        private static final int FALL = 3;
+        private final List<Piece> pieces = new ArrayList<>();
+
+        Hover(SpellFxPayload p) {
+            super(p, p.ticks() + FALL);
+            for (int i = 0; i < 14; i++) {
+                double turn = i * 2.4, out = p.size() * 0.92 * Math.sqrt((i + 0.5) / 14);
+                Vec3 at = p.a().add(Math.cos(turn) * out, 0, Math.sin(turn) * out);
+                BlockState state = level.getBlockState(BlockPos.containing(at.x, p.a().y - 0.3, at.z));
+                if (state.getRenderShape() != RenderShape.MODEL) continue;
+                pieces.add(new Piece(at, state, FxSparks.range(1.2, 4.6), FxSparks.range(-2, 2), (float) FxSparks.range(0.3, 0.7)));
+            }
+            shake(p.a(), 1.2f, 20, 8);
+        }
+
+        /** How far up the hold is by now: 0 on the floor, 1 where things hang, and 0 again when it is over. */
+        private float up(float time) {
+            if (time > p.ticks()) {
+                float fall = (time - p.ticks()) / FALL;
+                return Math.max(0, 1 - fall * fall);
+            }
+            return easeOut(time / (p.ticks() * 0.7f));
+        }
+
+        @Override
+        void tick() {
+            if (age > p.ticks()) return;
+            for (int i = 0; i < 5; i++) {
+                double turn = FxSparks.range(0, Math.PI * 2), out = p.size() * Math.sqrt(FxSparks.RANDOM.nextDouble());
+                Vec3 at = p.a().add(Math.cos(turn) * out, FxSparks.range(0, 1.5), Math.sin(turn) * out);
+                FxSparks.add(Layer.ADD, Cell.GLOW, at, new Vec3(0, FxSparks.range(0.1, 0.25), 0), 0.08, 18, c.core(), c.body()).drag(1).streak();
+                if (i == 0) FxSparks.add(Layer.ALPHA, Cell.ROCK, at, new Vec3(0, 0.08, 0), FxSparks.range(0.06, 0.14), 22, 0xC9BFAE, 0x6E655A).drag(0.99);
+            }
+        }
+
+        @Override
+        void draw(FxCanvas g, float partial) {
+            float time = age + partial, up = up(time);
+            float in = easeOut(time / 6f), out = Mth.clamp((life + 1 - time) / 3f, 0, 1);
+            double r = p.size() * in;
+            Vec3 floor = p.a().add(0, 0.05, 0);
+            g.floor(Layer.ALPHA, c.rune(), floor, r * 1.02, time * 0.04, c.edge(), out * 0.95f);
+            g.floor(Layer.ADD, c.rune(), floor.add(0, 0.01, 0), r, time * 0.04, c.body(), out);
+            g.floor(Layer.ADD, c.rune(), floor.add(0, 0.02, 0), r * 0.45, -time * 0.09, c.core(), out * 0.8f);
+            // Rings leave the floor one after the other and thin out on the way up.
+            for (int i = 0; i < 3; i++) {
+                float k = (time / 14f + i / 3f) % 1;
+                Vec3 at = p.a().add(0, 0.1 + k * (SpellTuning.ROUND_HEIGHT + 2.5), 0);
+                g.floor(Layer.ALPHA, Cell.WAVE, at, r * (1 - 0.25 * k), 0, c.edge(), (1 - k) * 0.6f * out);
+                g.floor(Layer.ADD, Cell.WAVE, at.add(0, 0.01, 0), r * (1 - 0.25 * k), 0, c.body(), (1 - k) * 0.7f * out);
+            }
+            // Thin lines of light straight up from the rim: the edge of where it holds.
+            for (int i = 0; i < 12; i++) {
+                double turn = i * Math.PI / 6 + time * 0.03;
+                Vec3 base = p.a().add(Math.cos(turn) * r, 0, Math.sin(turn) * r);
+                double tall = (SpellTuning.ROUND_HEIGHT + 2.5) * up * (0.6 + 0.4 * Math.sin(i * 1.7 + time * 0.2));
+                g.strip(Layer.ADD, Cell.WHITE, base, base.add(0, tall, 0), 0.04, 0.02, c.body(), 0.8f * out, c.body(), 0);
+            }
+            g.light(p.a().add(0, SpellTuning.ROUND_HEIGHT * up, 0), p.size() * 0.5, c, 0.5f * out);
+        }
+
+        @Override
+        void blocks(PoseStack pose, MultiBufferSource buffers, float partial) {
+            float time = age + partial, up = up(time);
+            if (up <= 0) return;
+            for (Piece piece : pieces) {
+                double y = piece.high * up + 0.12 * Math.sin(time * 0.25 + piece.spin * 3);
+                Vec3 at = piece.at.add(0, y, 0);
+                pose.pushPose();
+                pose.translate(at.x, at.y, at.z);
+                pose.mulPose(new Quaternionf().rotateAxis((float) (time * 0.06 * piece.spin), 0.3f, 1, 0.2f));
+                pose.scale(piece.size, piece.size, piece.size);
+                pose.translate(-0.5, -0.5, -0.5);
+                Minecraft.getInstance().getBlockRenderer().renderSingleBlock(piece.state, pose, buffers, LevelRenderer.getLightColor(level, BlockPos.containing(at)), OverlayTexture.NO_OVERLAY);
+                pose.popPose();
+            }
+        }
+    }
+
+    // --- more fire ------------------------------------------------------------------------------
+
+    /** One puff of Overclock's stream. A puff is only what it throws out; the stream is one puff after the other. */
+    private static final class Breath extends Effect {
+        Breath(SpellFxPayload p) {
+            super(p, p.ticks());
+        }
+
+        @Override
+        void tick() {
+            Vec3 from = hand(p.caster(), 1);
+            if (from == null || !(level.getEntity(p.caster()) instanceof LivingEntity caster)) return;
+            Vec3 look = caster.getViewVector(1);
+            // Flames need about ten ticks to the end of the stream; drag is off, so they get there.
+            double speed = p.size() / 10;
+            for (int i = 0; i < 6; i++) {
+                Vec3 v = look.scale(speed * FxSparks.range(0.75, 1.1)).add(FxSparks.any().scale(speed * 0.13));
+                Vec3 at = from.add(look.scale(0.5)).add(v.scale(FxSparks.RANDOM.nextDouble()));
+                FxSparks.add(Layer.ALPHA, Cell.flame(i + age), at, v, 0.16, 9 + i % 3, c.core(), c.edge()).burning(c.body()).grow(4.5).drag(1).alpha(0.9f);
+                if (i < 2) FxSparks.add(Layer.ADD, Cell.GLOW, at, v.scale(1.2).add(FxSparks.any().scale(0.06)), 0.06, 12, c.core(), 0xFF4A1C).drag(0.97).gravity(0.01).streak();
+            }
+            Vec3 far = from.add(look.scale(p.size() * 0.8));
+            FxSparks.add(Layer.ALPHA, Cell.SMOKE, far.add(FxSparks.any().scale(0.6)), look.scale(0.08).add(0, 0.06, 0), 0.45, 16, 0x5A3A30, 0x2B2628).grow(2.2).alpha(0.35f);
+        }
+
+        @Override
+        void draw(FxCanvas g, float partial) {
+            Vec3 from = hand(p.caster(), partial);
+            if (from == null || !(level.getEntity(p.caster()) instanceof LivingEntity caster)) return;
+            Vec3 look = caster.getViewVector(partial);
+            g.light(from.add(look.scale(0.4)), 0.22, c, 0.8f);
+            g.sprite(Layer.ADD, Cell.GLOW, from.add(look.scale(p.size() * 0.5)), p.size() * 0.3, 0, c.edge(), 0.25f);
+        }
+    }
+
+    /** One ring of Thermal Runaway: pillars of fire out of the floor, all at once. */
+    private static final class Pillars extends Effect {
+        private final List<Vec3> bases = new ArrayList<>();
+        private final double tall;
+
+        Pillars(SpellFxPayload p) {
+            super(p, p.ticks());
+            tall = p.b().z;
+            int n = Math.max(1, (int) Math.round(p.b().x));
+            for (int i = 0; i < n; i++) {
+                double turn = p.b().y + i * Math.PI * 2 / n;
+                Vec3 at = p.a().add(Math.cos(turn) * p.size(), 0, Math.sin(turn) * p.size());
+                // On the floor there, if there is one within a few steps up or down. Not behind a wall.
+                if (level.clip(new ClipContext(p.a().add(0, 1.2, 0), at.add(0, 1.2, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() != HitResult.Type.MISS) continue;
+                HitResult down = level.clip(new ClipContext(at.add(0, 1.2, 0), at.subtract(0, 4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+                if (down.getType() == HitResult.Type.MISS) continue;
+                Vec3 base = com.killclaude.physics.SableBridge.toWorld(level, down.getLocation());
+                bases.add(base);
+                for (int k = 0; k < 9; k++) {
+                    Vec3 v = new Vec3(FxSparks.range(-0.06, 0.06), FxSparks.range(0.25, 0.75), FxSparks.range(-0.06, 0.06));
+                    FxSparks.add(Layer.ALPHA, Cell.flame(k + i), base.add(FxSparks.any().scale(0.3)), v, 0.5, 9 + k, c.core(), c.edge()).burning(c.body()).grow(1.6).drag(0.93);
+                    if (k < 4) FxSparks.add(Layer.ADD, Cell.GLOW, base, v.scale(1.4).add(FxSparks.any().scale(0.12)), 0.09, 18, c.core(), 0xFF4A1C).gravity(0.03).drag(0.97).streak();
+                    if (k < 3) FxSparks.add(Layer.ALPHA, Cell.SMOKE, base.add(0, tall * 0.6, 0), v.scale(0.4), 0.5, 26 + k * 3, 0x5A3A30, 0x2B2628).grow(2.4).alpha(0.4f);
+                }
+            }
+            shake(p.a(), 2.6f, p.size() * 3 + 10, 4);
+        }
+
+        @Override
+        void draw(FxCanvas g, float partial) {
+            float time = age + partial, t = t(partial);
+            float rise = easeOut(time / 3f), fade = 1 - t * t;
+            // Thick while it breaks out, then it thins to a thread.
+            double wide = 0.7 * (1 - 0.75 * easeOut(Math.max(0, time - 4) / (life - 3f)));
+            for (int i = 0; i < bases.size(); i++) {
+                Vec3 base = bases.get(i), top = base.add(0, tall * rise, 0), waist = base.add(0, tall * rise * 0.35, 0);
+                g.strip(Layer.ALPHA, Cell.BEAM, base, waist, wide * 1.5, wide * 1.2, c.edge(), 0.85f * fade, c.edge(), 0.8f * fade);
+                g.strip(Layer.ALPHA, Cell.BEAM, waist, top, wide * 1.2, wide * 0.25, c.edge(), 0.8f * fade, c.edge(), 0);
+                g.strip(Layer.ADD, Cell.BEAM, base, waist, wide, wide * 0.8, c.body(), fade, c.body(), 0.9f * fade);
+                g.strip(Layer.ADD, Cell.BEAM, waist, top, wide * 0.8, wide * 0.1, c.body(), 0.9f * fade, c.body(), 0);
+                g.strip(Layer.ALPHA, Cell.WHITE, base, waist, wide * 0.3, wide * 0.18, c.core(), fade, c.core(), 0.9f * fade);
+                // Flames climbing it.
+                for (int k = 0; k < 3; k++) {
+                    float h = (time / 7f + k / 3f + i * 0.37f) % 1;
+                    g.sprite(Layer.ALPHA, Cell.flame(age / 2 + k + i), base.add(0, tall * rise * h, 0), wide * (1.5 - h), 0, h < 0.4f ? c.body() : c.edge(), fade * (1 - h));
+                }
+                float wave = easeOut(time / 8f);
+                g.floor(Layer.ALPHA, Cell.CRACKS, base.add(0, 0.04, 0), 1.1, seed + i, 0x2A0F0A, fade * 0.9f);
+                g.floor(Layer.ADD, Cell.WAVE, base.add(0, 0.06, 0), 1.6 * wave, 0, c.body(), (1 - wave) * 1.5f);
+                g.light(base.add(0, 0.5, 0), 1.3, c, fade * 0.8f);
+            }
+        }
+    }
+
+    // --- wind -----------------------------------------------------------------------------------
+
+    /** Cyclone: a funnel of rings, narrow at the floor and wide at the top, that leans as it walks. Arms of wind wind up it. */
+    private static final class Twister extends Effect {
+        private static final int LAYERS = 11;
+        private final Vec3 step;
+        private Vec3 at, before;
+
+        Twister(SpellFxPayload p) {
+            super(p, p.ticks() + 6);
+            step = p.b().multiply(1, 0, 1);
+            at = before = p.a();
+            shake(p.a(), 1.2f, 18, 6);
+        }
+
+        private double wide(double h) {
+            return 0.5 + h * h * p.size() * 0.85;
+        }
+
+        /** The middle of the funnel at a height, 0 to 1: the top lags behind and wanders. */
+        private Vec3 middle(Vec3 foot, double h, float time) {
+            return foot.add(Math.cos(time * 0.23 + h * 4) * h * 0.9, h * SpellTuning.CYCLONE_TALL, Math.sin(time * 0.19 + h * 4) * h * 0.9).subtract(step.scale(h * 5));
+        }
+
+        @Override
+        void tick() {
+            before = at;
+            if (age >= p.ticks()) return;
+            if (age <= p.b().y) at = com.killclaude.combat.spell.Spells.cycloneStep(level, at, step);
+            for (int i = 0; i < 5; i++) {
+                double h = FxSparks.RANDOM.nextDouble(), turn = FxSparks.range(0, Math.PI * 2), r = wide(h);
+                Vec3 from = middle(at, h, age).add(Math.cos(turn) * r, 0, Math.sin(turn) * r);
+                Vec3 round = new Vec3(-Math.sin(turn), 0.25, Math.cos(turn)).scale(0.25 + 0.3 * h);
+                if (i < 2) FxSparks.add(Layer.ALPHA, Cell.ROCK, from, round, FxSparks.range(0.06, 0.16), 14, 0xC9BFAE, 0x6E655A).drag(0.97);
+                else FxSparks.add(Layer.ALPHA, Cell.SMOKE, from, round.scale(0.6), 0.35, 12 + i, 0xF2FBFF, 0xA8B8C8).grow(2).alpha(0.3f);
+            }
+            BlockState floor = level.getBlockState(BlockPos.containing(at.x, at.y - 0.3, at.z));
+            if (!floor.isAir() && age % 2 == 0) {
+                level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, floor), at.x, at.y + 0.2, at.z, 0, 0.3, 0);
+            }
+        }
+
+        @Override
+        void draw(FxCanvas g, float partial) {
+            float time = age + partial;
+            float in = easeOut(time / 8f), out = Mth.clamp((life + 1 - time) / 6f, 0, 1), a = in * out;
+            Vec3 foot = before.lerp(at, partial);
+            Vec3[][] arms = new Vec3[3][LAYERS];
+            for (int k = 0; k < LAYERS; k++) {
+                double h = k / (LAYERS - 1.0), r = wide(h) * in;
+                Vec3 c0 = middle(foot, h, time);
+                // Rings: every other one bright, the rest only an outline against the sky.
+                g.floor(Layer.ALPHA, Cell.WAVE, c0, r * 1.03, 0, c.edge(), a * (0.35f + 0.25f * (float) h));
+                if (k % 2 == 0) g.floor(Layer.ADD, Cell.WAVE, c0.add(0, 0.01, 0), r, 0, c.body(), a * 0.7f);
+                for (int arm = 0; arm < 3; arm++) {
+                    double turn = time * 0.55 + arm * Math.PI * 2 / 3 - h * 5.5;
+                    arms[arm][k] = c0.add(Math.cos(turn) * r, 0, Math.sin(turn) * r);
+                }
+            }
+            for (Vec3[] arm : arms) {
+                for (int k = 0; k + 1 < LAYERS; k++) {
+                    double w = 0.05 + 0.16 * k / LAYERS;
+                    g.strip(Layer.ALPHA, Cell.WHITE, arm[k], arm[k + 1], w * 1.6, w * 1.8, c.edge(), a * 0.5f, c.edge(), a * 0.5f);
+                    g.strip(Layer.ALPHA, Cell.WHITE, arm[k], arm[k + 1], w, w * 1.1, c.core(), a * 0.9f, c.core(), a * 0.9f);
+                }
+            }
+            g.floor(Layer.ALPHA, c.rune(), foot.add(0, 0.05, 0), p.size() * 0.6 * in, -time * 0.3, c.edge(), a * 0.9f);
+            g.floor(Layer.ADD, c.rune(), foot.add(0, 0.06, 0), p.size() * 0.58 * in, -time * 0.3, c.body(), a);
+            g.light(foot.add(0, 1, 0), 1.6, c, a * 0.6f);
+        }
+    }
+
+    // --- the sword ------------------------------------------------------------------------------
+
+    /**
+     * Bleeding Edge: a sword of light far bigger than who holds it. It gathers over the right shoulder, then goes
+     * round from right to left and leaves a fan of light where it has been. It follows the caster.
+     */
+    private static final class Sweep extends Effect {
+        private static final int AFTER = 7;
+        private final int windup;
+        private Vec3 dir;
+
+        Sweep(SpellFxPayload p) {
+            super(p, p.ticks() + AFTER);
+            windup = Math.max(1, p.ticks() - SpellTuning.SWORD_SWING);
+            dir = p.b();
+        }
+
+        private Vec3 origin(Entity caster, float partial) {
+            return caster.getPosition(partial).add(0, caster.getBbHeight() * 0.68, 0);
+        }
+
+        private Vec3 right() {
+            return new Vec3(-dir.z, 0, dir.x);
+        }
+
+        /** Which way the blade points when the swing is this far, 0 to 1. */
+        private Vec3 swung(double s) {
+            double turn = Math.toRadians(SpellTuning.SWORD_ARC * (0.5 - s));
+            return dir.scale(Math.cos(turn)).add(right().scale(Math.sin(turn))).add(0, 0.28 - 0.4 * s, 0).normalize();
+        }
+
+        private float swing(float time) {
+            float s = Mth.clamp((time - windup) / SpellTuning.SWORD_SWING, 0, 1);
+            return s * s * (3 - 2 * s);
+        }
+
+        @Override
+        void tick() {
+            if (!(level.getEntity(p.caster()) instanceof LivingEntity caster)) return;
+            if (age < windup) {
+                // Until it goes, it turns with whoever holds it.
+                Vec3 look = caster.getViewVector(1).multiply(1, 0, 1);
+                if (look.lengthSqr() > 1e-4) dir = look.normalize();
+            }
+            if (age == windup) shake(caster.position(), 3.5f, 24, 5);
+            if (age < windup || age > windup + SpellTuning.SWORD_SWING) return;
+            Vec3 from = origin(caster, 1), blade = swung(swing(age)), left = right().scale(-1);
+            for (int i = 0; i < 10; i++) {
+                Vec3 at = from.add(blade.scale(FxSparks.range(1.5, p.size())));
+                FxSparks.add(Layer.ADD, Cell.GLOW, at, left.scale(FxSparks.range(0.1, 0.5)).add(FxSparks.any().scale(0.15)), 0.1, 10 + i, c.core(), c.body()).gravity(0.02).streak();
+                if (i < 3) FxSparks.add(Layer.ADD, Cell.STAR, at, FxSparks.any().scale(0.04), 0.2, 12, c.core(), c.body());
+            }
+        }
+
+        @Override
+        void draw(FxCanvas g, float partial) {
+            if (!(level.getEntity(p.caster()) instanceof LivingEntity caster)) return;
+            float time = age + partial;
+            Vec3 from = origin(caster, partial);
+            float after = Mth.clamp((time - windup - SpellTuning.SWORD_SWING) / AFTER, 0, 1);
+            Vec3 blade;
+            double length;
+            float alpha;
+            if (time < windup) {
+                float grow = easeOut(time / windup);
+                blade = right().scale(0.5).add(0, 0.82, 0).subtract(dir.scale(0.25)).normalize().lerp(swung(0), Math.max(0, time / windup - 0.7) / 0.3).normalize();
+                length = p.size() * grow;
+                alpha = Math.min(1, time / 2);
+            } else {
+                blade = swung(swing(time));
+                length = p.size() * (1 - 0.3 * after);
+                alpha = 1 - after;
+            }
+            // Where it has been: a fan from the right as far as the blade, brightest right behind it.
+            if (time >= windup) {
+                float s = swing(time);
+                int n = 14;
+                for (int i = 0; i < n; i++) {
+                    float s0 = s * i / n, s1 = s * (i + 1) / n;
+                    Vec3 b0 = swung(s0), b1 = swung(s1);
+                    float a0 = (1 - after) * Math.max(0, 1 - (s - s0) * 2.2f), a1 = (1 - after) * Math.max(0, 1 - (s - s1) * 2.2f);
+                    if (a1 <= 0.02f) continue;
+                    Vec3 in0 = from.add(b0.scale(length * 0.3)), in1 = from.add(b1.scale(length * 0.3)), out0 = from.add(b0.scale(length)), out1 = from.add(b1.scale(length));
+                    g.quad(Layer.ALPHA, Cell.WHITE, in0, in1, out1, out0, c.edge(), 0, c.edge(), 0.5f * (a0 + a1) / 2);
+                    g.quad(Layer.ADD, Cell.WHITE, in0, in1, out1, out0, c.body(), 0, c.body(), 0.8f * (a0 + a1) / 2);
+                    g.strip(Layer.ADD, Cell.WHITE, out0, out1, 0.08, 0.08, c.core(), a0, c.core(), a1);
+                }
+            }
+            if (alpha <= 0.02f) return;
+            // The blade starts an arm's length out, so that whoever swings it can see past it.
+            Vec3 base = from.add(blade.scale(1.1)), tip = from.add(blade.scale(Math.max(1.4, length))), point = tip.add(blade.scale(0.9));
+            double wide = 0.62;
+            g.strip(Layer.ALPHA, Cell.BEAM, base, tip, wide * 1.35, wide * 1.1, c.edge(), 0.8f * alpha, c.edge(), 0.8f * alpha);
+            g.strip(Layer.ALPHA, Cell.BEAM, tip, point, wide * 1.1, 0.03, c.edge(), 0.8f * alpha, c.edge(), 0.6f * alpha);
+            g.strip(Layer.ADD, Cell.BEAM, base, tip, wide, wide * 0.8, c.body(), alpha, c.body(), alpha);
+            g.strip(Layer.ADD, Cell.BEAM, tip, point, wide * 0.8, 0.02, c.body(), alpha, c.body(), alpha);
+            g.strip(Layer.ALPHA, Cell.WHITE, base, tip, wide * 0.22, wide * 0.16, c.core(), alpha, c.core(), alpha);
+            g.strip(Layer.ALPHA, Cell.WHITE, tip, point, wide * 0.16, 0.02, c.core(), alpha, c.core(), alpha);
+            // The guard: a rune circle that the blade stands in, and a bar across it.
+            Vec3 x = blade.cross(Math.abs(blade.y) > 0.95 ? new Vec3(1, 0, 0) : UP).normalize(), y = blade.cross(x);
+            g.plane(Layer.ALPHA, c.rune(), base, x, y, 1.25, time * 0.2, c.edge(), 0.8f * alpha);
+            g.plane(Layer.ADD, c.rune(), base.add(blade.scale(0.02)), x, y, 1.2, time * 0.2, c.body(), alpha);
+            g.strip(Layer.ADD, Cell.BEAM, base.subtract(x.scale(1.3)), base.add(x.scale(1.3)), 0.2, 0.2, c.core(), alpha, c.core(), alpha);
+            for (double d = 0.3; d < 1; d += 0.3) {
+                g.plane(Layer.ADD, Cell.WAVE, from.add(blade.scale(1.1 + (length - 1.1) * d)), x, y, wide * 1.5, 0, c.body(), 0.6f * alpha);
+            }
+            g.lightning(base, tip, 0.05, seed + age / 2, 1, c, alpha * 0.9f);
+            g.light(tip, 1.4, c, alpha);
+            g.sprite(Layer.ADD, Cell.STAR, point, 1.1, time * 0.4, c.core(), alpha);
         }
     }
 

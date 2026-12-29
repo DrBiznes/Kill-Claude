@@ -68,7 +68,7 @@ public final class Arena {
     /** Of the writing. At this size a row is about as wide as the board with a name of {@link #NAME} letters. */
     private static final float SIZE = 1.8f;
     private static final int NAME = 10;
-    private static final String BOARD_TAG = "kc_arena_board";
+    private static final String BOARD_TAG = "kc_arena_board", LEVER_TAG = "kc_arena_lever";
 
     private static final class Row {
         final String name;
@@ -89,7 +89,7 @@ public final class Arena {
     /** From the playground: to the arch once they are in the hub. */
     private static final Set<UUID> EXPECTED = new HashSet<>();
     /** What each hub's board says now. */
-    private static final Map<ResourceKey<Level>, String> WRITTEN = new HashMap<>();
+    private static final Map<String, String> WRITTEN = new HashMap<>();
     private static @Nullable String lastWinner;
     /** The lever on the arch: what was taken at the range may come in too. Kits only whenever the game starts. */
     private static boolean bring;
@@ -320,35 +320,56 @@ public final class Arena {
     // ---- The board ------------------------------------------------------------------------------
 
     private static void write(ServerLevel level) {
-        Vec3 at = HubLayout.LAND.world(HubArena.BOARD);
+        show(level, HubLayout.LAND.world(HubArena.BOARD), BOARD_TAG, text(), "fixed", SIZE);
+        // Over the lever, what it is set to, so nobody has to pull it to find out.
+        Vec3 lever = HubLayout.LAND.world(Vec3.atCenterOf(HubArena.LEVER).add(0, 1.2, 0.3));
+        show(level, lever, LEVER_TAG, leverText(), "center", 0.8f);
+        // The lever is saved with the world and the choice isn't: it starts on kits only.
+        net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(HubLayout.LAND.world(Vec3.atCenterOf(HubArena.LEVER)));
+        if (level.isLoaded(at)) {
+            net.minecraft.world.level.block.state.BlockState block = level.getBlockState(at);
+            var powered = net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
+            if (block.hasProperty(powered) && block.getValue(powered) != bring) level.setBlock(at, block.setValue(powered, bring), 2);
+        }
+    }
+
+    private static MutableComponent leverText() {
+        MutableComponent text = Component.translatable("killclaude.hub.arena.lever.title").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+        text.append(Component.literal("\n").append(Component.translatable(bring ? "killclaude.hub.arena.lever.now.bring" : "killclaude.hub.arena.lever.now.kits")).withStyle(style -> style.withBold(false).withColor(ChatFormatting.WHITE)));
+        text.append(Component.literal("\n").append(Component.translatable("killclaude.hub.arena.lever.how")).withStyle(style -> style.withBold(false).withColor(ChatFormatting.GRAY)));
+        return text;
+    }
+
+    /** One text in the air with this tag, saying this. Written again only when it changes. */
+    private static void show(ServerLevel level, Vec3 at, String mark, MutableComponent text, String billboard, float size) {
         if (!level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at))) return;
-        List<Display.TextDisplay> boards = level.getEntities(EntityTypeTest.forClass(Display.TextDisplay.class), AABB.ofSize(at, 6, 6, 6), e -> e.getTags().contains(BOARD_TAG));
+        List<Display.TextDisplay> boards = level.getEntities(EntityTypeTest.forClass(Display.TextDisplay.class), AABB.ofSize(at, 6, 6, 6), e -> e.getTags().contains(mark));
         // One was saved with the world, or two were: keep one.
         for (int i = 1; i < boards.size(); i++) boards.get(i).discard();
         Display.TextDisplay board = boards.isEmpty() ? null : boards.getFirst();
-        MutableComponent text = text();
         String now = text.toString();
-        if (board != null && now.equals(WRITTEN.get(level.dimension()))) return;
+        String key = level.dimension().location() + " " + mark;
+        if (board != null && now.equals(WRITTEN.get(key))) return;
         if (board == null) {
             board = EntityType.TEXT_DISPLAY.create(level);
             if (board == null) return;
-            board.addTag(BOARD_TAG);
+            board.addTag(mark);
             board.moveTo(at.x, at.y, at.z, 0, 0);
             level.addFreshEntity(board);
         }
         CompoundTag tag = board.saveWithoutId(new CompoundTag());
         tag.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
-        tag.putString("billboard", "fixed");
+        tag.putString("billboard", billboard);
         tag.putInt("background", 0);
         tag.putInt("line_width", 400);
         CompoundTag shape = new CompoundTag();
         shape.put("translation", floats(0, 0, 0));
         shape.put("left_rotation", floats(0, 0, 0, 1));
-        shape.put("scale", floats(SIZE, SIZE, SIZE));
+        shape.put("scale", floats(size, size, size));
         shape.put("right_rotation", floats(0, 0, 0, 1));
         tag.put("transformation", shape);
         board.load(tag);
-        WRITTEN.put(level.dimension(), now);
+        WRITTEN.put(key, now);
     }
 
     /** Always six lines, so the heading stays where it is: the heading, what is going on, and four rows. */

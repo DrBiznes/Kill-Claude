@@ -29,6 +29,27 @@ Written 2026-12-27. Checked by robots and screenshots only: how it feels and sou
 | **Dark Mode** | Rare | 3 splinters of night over your shoulders, 8 each, one after the other, and they turn a little toward enemies. Every 15 ticks | **Dark moon**, 12 s. Drifts at 8 blocks a second to where you aimed, at most 29 blocks. Within 3 blocks: 7 every 0.4 s, slowed, and enemy shots are gone. Then it bursts, 46 in 5 blocks |
 | **Stack Overflow** | Legendary | A seeking spark, 3.5. Every cast in a row sends one more, up to 5 at once; 1.5 s without a cast and it starts over. Every 10 ticks. A spark counts as 0.6 of a hit for items | **Overflow**, 12 s. After 0.35 s, lightning on up to 8 enemies within 16 blocks that you can see, 36 each. With nobody near it comes down where you aim |
 
+**The seven of 2026-12-29** (james: "elden ring coolest spells and iron spells mod too", then "many more magic"). All Claude's call, checked by tests and one look at screenshots, not by a person.
+
+| Item | Rarity | LMB, hold to repeat | RMB, the big spell |
+|---|---|---|---|
+| **Callback** | Common | A ring of light flies out 15 blocks or to a wall and comes back to your hand, through everyone: 8 each way. Every 14 ticks | **Promise**, 6 s. Three big rings in a fan of 14 degrees, 14 each way |
+| **Bubble Sort** | Uncommon | A slow bubble, 12 blocks a second. It bursts on the first thing it touches, or after 2.25 s: 9 to everyone within 2.2 blocks. Every 8 ticks | **Big O**, 12 s. A bubble 3.6 blocks across drifts to where you aimed and draws in light enemies within 3.5 on its way. There it bursts, 50 in 5 blocks, and throws them |
+| **Extended Thinking** | Uncommon | Hold to draw an arrow of light, let go to loose it: 8 at a tap, 54 after 1.5 s. A whole one goes through everyone. A chime says when it is whole | **Conclusion**, 10 s. Three whole arrows in a fan of 12 degrees, 30 each. Up close all three hit one enemy |
+| **Spin Lock** | Rare | A blade of wind 2.6 blocks wide, through everyone, 13, and it shoves. Reaches 8 blocks. Every 8 ticks | **Cyclone**, 10 s. A whirlwind 4.5 blocks wide walks to what you aimed at and stays 3 s in all. Light enemies go round with it off the floor, 5 every 0.3 s, and are thrown at the end |
+| **Floating Point** | Rare | A heavy ball, 16. Whom it hits is thrown into the air. Every 10 ticks | **Rounding Error**, 10 s. In a circle of 6 blocks where you aim, enemies, loose things and pieces of the floor float up 3 blocks and hang for 1.2 s. Then all of it is thrown at the floor: 60 |
+| **Overclock** | Rare | A stream of fire while held: 5 every 4 ticks to everyone in it. 7.5 blocks long, 0.6 wide at the hand and 2.8 at the end. A hit counts as half a hit for items | **Thermal Runaway**, 10 s. After 0.3 s, three rings of fire pillars break out round you, 2.6, 5.2 and 7.8 blocks out, a quarter second apart: 44 and a burn, once, to everyone within 9 |
+| **Cutting Edge** | Legendary | A crescent of light 2.6 blocks wide, through everyone, 22. Flies 25 blocks. Every 12 ticks | **Bleeding Edge**, 10 s. A sword of light 10 blocks long gathers over your shoulder for 0.4 s and is swung from right to left through 160 degrees: 80, and enemy shots in its way are gone |
+
+**What we took from Elden Ring and Iron's Spells, and it is ideas only:** a spell has two beats, a gathering that everyone can read and then something bigger than the caster (the sword, the rings of fire);
+it leaves something in the world for a moment (the hanging floor, the whirlwind, the big bubble); and the world answers it (enemies lifted, carried, thrown). Each wand is one way of playing that the others
+aren't: a throw that comes back, slow area denial, a charged shot, a shove at close range, a lift, a flamethrower, a line that cuts a crowd. No art, sound or code of either is in the game.
+
+**Bosses** are never lifted, carried or shoved far: the circle, the bubble and the whirlwind slow them and do their damage. A boss that stands still takes all of the whirlwind, because it stays on what you aimed at.
+
+**Their damage by the measure of [TIERS.md](TIERS.md) §2a:** Callback 27.5 a second (both ways hit), Bubble Sort 26.7 and Overclock 29.4 (area, so 80% of their tier), Extended Thinking 33 (whole arrows, and one of the three of
+Conclusion), Spin Lock 37.5, Floating Point 38, Cutting Edge 44.7. `WeaponGameTests.rangedKeepsToItsTier` checks them.
+
 Heavy Load and Dark Mode are of 2026-12-28, Prompt Wand and Stack Overflow of 2026-12-29; all four are Claude's call and wait for a playtest.
 
 **Damage was raised on 2026-12-29** so that a wand does what its tier should ([TIERS.md](TIERS.md) §2a): on one enemy, the big spell counted, Spark 24 a second, Prompt 28, Ember 26, Frost 30, Heavy Load 32, Dark Mode 36, Stack Overflow 38 at five sparks.
@@ -72,7 +93,7 @@ exist by id but nothing gives them and no button does. Bring one back only with 
 
 | Class | Job |
 |---|---|
-| `SpellFx` | One short-lived object per payload: strike, blast, meteor, spikes, hole, beam, rune circles, the wall, and the lifted ground, which is drawn from real blocks |
+| `SpellFx` | One short-lived object per payload: strike, blast, meteor, spikes, hole, beam, rune circles, the wall, the lifted ground and the floating floor, which are drawn from real blocks, the stream of fire, rings of pillars, the sword and its fan of light, and the whirlwind |
 | `BoltFx` | Bolts in flight. They are drawn leaving the hand and slide onto their true path |
 | `FxSparks` | Loose sparks, flames and smoke; follows Minecraft's particle setting |
 | `FxCanvas` | Quads in three layers. SOLID writes depth, ALPHA covers, ADD is light on top |
@@ -95,5 +116,6 @@ Rules, learned from the screenshots:
 
 - `KC_SELFTEST_ONLY=spells KC_PLAYGROUND_SELFTEST=1 scripts/cloud-client.sh` casts the whole pool at six Spinners, and throws
   what is thrown, checks the damage and takes close-up screenshots. About two and a half minutes.
-- Game tests `spellsWork`, `bigSpellsWork`, `heavyAndDarkWork` and `scrollsWork` in `SpellGameTests`.
+- Game tests `spellsWork`, `bigSpellsWork`, `heavyAndDarkWork`, `promptAndStackWork`, `weightFireAndSwordWork`, `ringsBubblesArrowsAndWindWork` and `scrollsWork` in `SpellGameTests`. A test that fails leaves its enemies standing, and the next ones fail on them: fix the first failure first.
+- **Shared with the melee thread:** `Shape.SWEEP` draws any sword of light in a caster's hand, `Shape.FLOAT`, `PILLARS` and `TORNADO` take a place and a size. Send them with `Spells.fx`. Its `combat/weapon/BigFx` is particles and item models; ours is the canvas.
 - By hand: playground, weapon range, **MAGIC** board.
