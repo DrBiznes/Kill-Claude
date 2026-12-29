@@ -30,6 +30,8 @@
   "killclaude.hud.layout.part.locator": "Locator bar",
   "killclaude.hud.layout.part.tokens": "Tokens",
   "killclaude.hud.layout.part.offer": "Claude's offers",
+  "killclaude.chat.says": "%s: %s",
+  "killclaude.hud.layout.part.chat": "Chat",
   "key.killclaude.offer.accept": "Say yes to Claude's offer",
   "key.killclaude.offer.decline": "Say no to Claude's offer",
   "killclaude.offer.accept": "Yes",

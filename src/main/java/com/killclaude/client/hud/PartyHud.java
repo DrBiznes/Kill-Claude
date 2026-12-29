@@ -4,6 +4,7 @@ import com.killclaude.items.ItemModule;
 import com.killclaude.net.BuildsPayload;
 import com.killclaude.net.HudPayload;
 import java.util.List;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,33 +15,60 @@ import net.minecraft.world.item.ItemStack;
 final class PartyHud {
     private PartyHud() {}
 
-    private static final int FRAME_WIDTH = 86, FRAME_HEIGHT = 16;
+    private static final int FRAME_WIDTH = 104, FRAME_HEIGHT = 21;
     private static final int LIST_WIDTH = 330, ICON = 17, GEAR = 5;
 
     private static ItemStack token = ItemStack.EMPTY;
 
-    /** @return where the next thing under them can start */
+    /**
+     * A frame for each friend: face, name, what they hold, health as a bar and a number, and where they are when that is not here.
+     *
+     * @return where the next thing under them can start
+     */
     static int frames(GuiGraphics g, Minecraft mc) {
         int y = 6;
+        Font font = mc.font;
         for (HudPayload.Member member : HudState.hud().party()) {
             if (member.id().equals(mc.player.getUUID())) continue;
             float share = member.health() / Math.max(1, member.maxHealth());
             boolean low = share < 0.3f;
-            Ui.panel(g, 6, y, FRAME_WIDTH, FRAME_HEIGHT, member.downed() ? Ui.RED : Ui.EDGE);
-            Ui.face(g, member.id(), 10, y + 4, 8);
-            int room = FRAME_WIDTH - 22;
-            if (member.downed()) {
-                Component down = Component.translatable("killclaude.hud.down");
-                g.drawString(mc.font, Ui.fit(mc.font, member.name(), room - mc.font.width(down) - 11), 22, y + 3, 0xFF8A877E, false);
-                g.drawString(mc.font, down, 6 + FRAME_WIDTH - 5 - mc.font.width(down), y + 3, Ui.RED, false);
-                Ui.thinking(g, 6 + FRAME_WIDTH - 14 - mc.font.width(down), y + 3, Ui.RED);
-            } else {
-                g.drawString(mc.font, Ui.fit(mc.font, member.name(), room), 22, y + 3, Ui.IVORY, false);
+            int x = 6, right = x + FRAME_WIDTH - 4, colour = member.downed() ? Ui.RED : low ? Ui.RED : Ui.HEALTH;
+            Ui.panel(g, x, y, FRAME_WIDTH, FRAME_HEIGHT, member.downed() || low && Util.getMillis() / 300 % 2 == 0 ? Ui.RED : Ui.EDGE);
+            float shade = member.downed() ? 0.45f : 1;
+            g.setColor(shade, shade, shade, 1);
+            Ui.face(g, member.id(), x + 4, y + 4, 12);
+            g.setColor(1, 1, 1, 1);
+            // What they fight with, small, at the end of the name's row.
+            BuildsPayload.Build build = HudState.build(member.id());
+            if (build != null && !build.gear().isEmpty() && !member.downed()) {
+                g.pose().pushPose();
+                g.pose().translate(right - 8, y + 2, 0);
+                g.pose().scale(0.5f, 0.5f, 1);
+                g.renderItem(build.gear().getFirst(), 0, 0);
+                g.pose().popPose();
+                right -= 10;
             }
-            Ui.line(g, 22, y + 12, room, 2, share, low ? Ui.RED : Ui.HEALTH, Ui.SLATE_3);
+            Component where = away(member);
+            Component name = where == null ? Component.literal(member.name()) : Component.literal(member.name()).append(Component.literal("  ").append(where).withColor(0x8A877E));
+            Ui.fitted(g, font, name, x + 20, y + 3, right - x - 20, 1, member.downed() ? 0xFF8A877E : Ui.IVORY, false);
+            Component state = member.downed() ? Component.translatable("killclaude.hud.down") : Component.literal(Math.round(member.health()) + "/" + Math.round(member.maxHealth()));
+            int wide = Math.round(font.width(state) * 0.75f), bar = FRAME_WIDTH - 28 - wide - (member.downed() ? 9 : 0);
+            Ui.line(g, x + 20, y + 14, bar, 3, share, colour, Ui.SLATE_3);
+            if (member.downed()) Ui.thinking(g, x + 22 + bar, y + 11, Ui.RED);
+            g.pose().pushPose();
+            g.pose().translate(x + FRAME_WIDTH - 4 - wide, y + 12, 0);
+            g.pose().scale(0.75f, 0.75f, 1);
+            g.drawString(font, state, 0, 0, colour, false);
+            g.pose().popPose();
             y += FRAME_HEIGHT + 3;
         }
         return y;
+    }
+
+    /** The part of the layer a friend is in, when it is another one than yours. The locator knows. */
+    private static @org.jetbrains.annotations.Nullable Component away(HudPayload.Member member) {
+        for (var entry : LocatorBar.entries()) if (entry.away() && member.id().equals(entry.profile())) return entry.label();
+        return null;
     }
 
     static void list(GuiGraphics g, Minecraft mc) {

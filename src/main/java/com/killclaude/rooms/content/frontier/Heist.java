@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>The train stands still and the canyon goes past it ({@link Passing}): the ground, poles, rocks and the walls. Every twenty
  * seconds a signal gantry sweeps the roofs of the passenger cars, and whoever stands up there and does not duck is hit for 4.
- * Every thirty a bend comes, and the crates on the flat cars slide to the outside, as does whoever is in the air. Fall off and
+ * Every thirty a bend comes, and the crates on the flat cars slide to the outside. Nothing pushes a player (PLAYTESTS, b6). Fall off and
  * you are back on the train. The Mail Hook's last round is in a tunnel, which is built over the van when the round starts.
  */
 public final class Heist {
@@ -97,6 +97,8 @@ public final class Heist {
         // Nobody is left behind: whoever falls is put back.
         site.pits.add(box(-200, -80, -60, 200, F - 3, 300));
         site.onSetup.add(live -> live.after(GANTRY_EVERY, () -> gantry(live)));
+        site.onSetup.add(live -> live.after(20, () -> herd(live, new java.util.HashMap<>())));
+        s.text(2, F + 1, 62, "killclaude.text.heist.load");
         site.onSetup.add(live -> Passing.start(live, F, FIRST, 193, List.of("flat_0", "flat_1", "flat_2", "flat_3", "flat_4", "flat_5")));
         // The line under the train: ballast and two rails, which look the same standing as running.
         s.box(-3, F - 5, -8, 3, F - 5, 230, Blocks.GRAVEL);
@@ -213,6 +215,8 @@ public final class Heist {
             @Override
             public void sack(int post, boolean there) {
                 live.level.setBlockAndUpdate(live.site.world(new BlockPos(POSTS[post][0], F + 2, POSTS[post][1])), (there ? Blocks.BROWN_WOOL : Blocks.AIR).defaultBlockState());
+                    live.hide("sack_" + post);
+                    if (there) live.label("sack_" + post, Component.translatable("killclaude.boss.mail_hook.sack"), 0xFFD27A, new Vec3(POSTS[post][0] + 0.5, F + 3.6, POSTS[post][1] + 0.5));
             }
         });
         }, (live, round) -> {
@@ -226,6 +230,41 @@ public final class Heist {
 
     /** Where a mail sack can hang: three posts on the west edge of the van, then three on the east. */
     private static final int[][] POSTS = {{-HALF, 165}, {-HALF, 175}, {-HALF, 185}, {HALF, 165}, {HALF, 175}, {HALF, 185}};
+
+    // ---- Whoever can't be reached ----------------------------------------------------------------
+
+    /** The closed cars, whose roofs are out of reach from inside. */
+    private static final int[][] CLOSED = {{20, 37}, {41, 58}, {104, 135}};
+    /** Enemies put back so far since the game started: a robot asks. */
+    public static int herded;
+
+    /**
+     * Once a second: an enemy that fell to the line under the train is back on the floor of the car above it, and one that has
+     * stood on a closed car's roof for three seconds with no player up there comes down inside.
+     */
+    private static void herd(LiveSite live, java.util.Map<java.util.UUID, Integer> waited) {
+        live.after(20, () -> herd(live, waited));
+        List<ServerPlayer> here = live.playersHere();
+        if (here.isEmpty()) return;
+        boolean somebodyUp = here.stream().anyMatch(player -> !player.isSpectator() && player.getY() - live.site.origin.getY() >= ROOF - 0.5);
+        Vec3 origin = Vec3.atLowerCornerOf(live.site.origin);
+        for (net.minecraft.world.entity.Entity entity : live.level.getAllEntities()) {
+            if (!(entity instanceof com.killclaude.enemy.KcEnemy enemy) || !entity.isAlive() || enemy.isSpent() || entity instanceof com.killclaude.enemy.boss.BossEntity) continue;
+            Vec3 at = entity.position().subtract(origin);
+            if (Math.abs(at.x) > 60 || at.z < 0 || at.z > 200 || Math.abs(at.y) > 60) continue;
+            boolean under = at.y < F - 1.5, up = false;
+            if (!under && entity.onGround() && at.y >= ROOF - 0.5 && !somebodyUp) for (int[] car : CLOSED) up |= at.z >= car[0] && at.z <= car[1] + 1;
+            int count = up ? waited.merge(entity.getUUID(), 1, Integer::sum) : 0;
+            if (!up) waited.remove(entity.getUUID());
+            if (!under && count < 3) continue;
+            waited.remove(entity.getUUID());
+            Vec3 to = live.site.world(new Vec3(0.5, F, Math.max(21.5, Math.min(192.5, at.z))));
+            entity.teleportTo(to.x, to.y, to.z);
+            entity.setDeltaMovement(Vec3.ZERO);
+            live.level.sendParticles(ParticleTypes.POOF, to.x, to.y + 1, to.z, 8, 0.3, 0.5, 0.3, 0.02);
+            herded++;
+        }
+    }
 
     // ---- The gantry -------------------------------------------------------------------------------
 
@@ -251,8 +290,6 @@ public final class Heist {
                 if (!onRoof(live, player) || player.isCrouching()) continue;
                 gantryHits++;
                 player.hurt(live.level.damageSources().generic(), GANTRY_HURTS);
-                player.setDeltaMovement(player.getDeltaMovement().add(0, 0.3, -0.9));
-                player.hurtMarked = true;
             }
         });
     }
