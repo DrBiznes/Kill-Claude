@@ -13,7 +13,7 @@ A round theatre with a stage in the middle and benches all round, 13 below the f
 | **Foyer** | A painted tree stands in the way, a rope of its colour hangs beside it | Hit a rope and its scenery moves |
 | **Act one,** a fight | Four painted flats hang over the stage, four ropes on the post. Enemies come from the front benches, shooters among them | Scenery stops shots, and hurts whoever stands under it. A line on the floor in the rope's colour shows where |
 | **The fall** | All four trapdoors open after the fight, with water below | It leads on. The curtain opens too, so nobody is shut in |
-| **Under the stage,** a puzzle | Five strips of a painted hill on counterweights. A rope pulls one strip up and lets the one two further on down | The hill has to be whole. The rope shows both colours: above, the strip that goes up, below, the one that comes down |
+| **Under the stage,** a puzzle | Five strips of a painted hill on counterweights. A rope pulls one strip up and lets the one two further on down | The hill has to be whole. Each chain ends in a pull handle in the colour of the strip that goes up; the floor under it has the colour of the one that comes down |
 | **Act two,** a fight | Trapdoors open in turn, two at a time. They glow for 1.5 s first | Drive enemies onto one: what falls is gone. A player who falls lands in the water and takes the stairs |
 | **Act three** | **The Prompter,** 8 s after act two | Below |
 | **The box of honour** | Its curtain opens on the wool, across from the way in | |

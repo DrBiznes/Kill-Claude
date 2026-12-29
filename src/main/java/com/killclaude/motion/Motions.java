@@ -10,7 +10,7 @@ public final class Motions {
 
     /** The names in {@code assets/killclaude/player_animations}, from {@code art/motion/player_motions.py}. */
     public static final String BLADE_1 = "blade_1", BLADE_2 = "blade_2", BLADE_3 = "blade_3", BLADE_RISE = "blade_rise", REPLY_SWEEP = "reply_sweep",
-            REPLY_ROUND = "reply_round", TUBE = "tube_fly", GLIDE = "glide", PLANE = "plane";
+            REPLY_ROUND = "reply_round", TUBE = "tube_fly", GLIDE = "glide", PLANE = "plane", ZIP = "zip_hang";
 
     /** @param ticks how long it should take, or 0 for as long as it was drawn */
     public static void play(ServerPlayer player, String motion, int ticks) {

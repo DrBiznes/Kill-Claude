@@ -6,6 +6,7 @@ import com.killclaude.motion.Motions;
 import com.killclaude.motion.client.emf.EmfBody;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.MotionPayload;
+import com.killclaude.rooms.zip.ZipTrolleyEntity;
 import com.killclaude.world.tube.TubeRideEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -49,7 +50,10 @@ public final class MotionClient {
         KcNetwork.onMotion = MotionClient::receive;
         EmfBody.register();
         NeoForge.EVENT_BUS.addListener((RenderPlayerEvent.Pre event) -> {
-            if (event.getEntity() instanceof AbstractClientPlayer player) TubePose.face(player, event.getPartialTick());
+            if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
+            TubePose.face(player, event.getPartialTick());
+            // On a zipline the body faces down the cable, wherever they look.
+            if (player.getVehicle() instanceof ZipTrolleyEntity zip) player.yBodyRot = player.yBodyRotO = zip.getYRot();
         });
     }
 
@@ -106,7 +110,7 @@ public final class MotionClient {
 
         @Override
         public void tick(com.zigythebird.playeranimcore.animation.AnimationData data) {
-            String now = player.getVehicle() instanceof TubeRideEntity ? Motions.TUBE : "";
+            String now = player.getVehicle() instanceof TubeRideEntity ? Motions.TUBE : player.getVehicle() instanceof ZipTrolleyEntity ? Motions.ZIP : "";
             if (!now.equals(playing)) {
                 playing = now;
                 Animation animation = now.isEmpty() ? null : PlayerAnimResources.getAnimation(KcIds.id(now));

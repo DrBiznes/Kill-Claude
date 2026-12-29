@@ -1,4 +1,4 @@
-"""Draws the run's loot blocks (docs/LOOT.md): Token stash and the trade-in machine. The chests and shrines are models: art/scripts/chest_models.py and shrine_models.py. Textures, models and blockstates.
+"""Draws the run's trade-in machine (docs/LOOT.md). The Token stash is in prop_blocks.py. The chests and shrines are models: art/scripts/chest_models.py and shrine_models.py. Textures, models and blockstates.
 
 Every model is a few boxes over one 16x16 sheet per colour. Run from the repo root; needs Pillow. Edit here and
 re-run, never the output.
@@ -85,18 +85,6 @@ def states(name, ready, used):
     (ASSETS / f"blockstates/{name}.json").write_text(json.dumps({"variants": variants}, indent=2) + "\n")
     (ASSETS / f"models/item/{name}.json").write_text(json.dumps({"parent": f"killclaude:block/{ready}"}, indent=2) + "\n")
 
-
-GOLD, DEEP = (240, 194, 66), (150, 98, 24)
-
-# A small heap of Tokens on a dish.
-panel("token_stash_side", GOLD, DEEP, (255, 244, 190), [".##.", "####", "####", ".##."])
-panel("token_stash_dish", (90, 94, 106), (60, 62, 74))
-tex = {"body": "token_stash_side", "dish": "token_stash_dish"}
-dish = box([3, 0, 3], [13, 1, 13], "dish")
-model("token_stash", tex, [dish, box([4, 1, 5], [9, 5, 10], "body"), box([8.5, 1, 4], [12, 3.5, 8], "body"), box([7, 1, 8.5], [12, 6, 12.5], "body"),
-                           box([4.5, 5, 5.5], [8, 6.5, 9], "body", rotation={"origin": [6, 5, 7], "axis": "y", "angle": 22.5})])
-model("token_stash_empty", tex, [dish])
-states("token_stash", "token_stash", "token_stash_empty")
 
 # The trade-in machine: a cabinet that looks the same from every side, a slot to put things in, and a lit plate the item turns over.
 COPPER, CLAY, TEAL = (217, 119, 87), (140, 68, 48), (40, 226, 205)

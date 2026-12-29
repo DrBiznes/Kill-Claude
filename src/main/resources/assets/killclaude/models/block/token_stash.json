@@ -1,359 +1,589 @@
 {
+ "credit": "art/blocks/prop_blocks.py",
  "parent": "minecraft:block/block",
  "render_type": "minecraft:solid",
  "textures": {
-  "particle": "killclaude:block/token_stash_side",
-  "body": "killclaude:block/token_stash_side",
-  "dish": "killclaude:block/token_stash_dish"
+  "particle": "killclaude:block/token_stash_wood",
+  "wood": "killclaude:block/token_stash_wood",
+  "side": "killclaude:block/token_stash_side",
+  "coins": "killclaude:block/token_stash_coins",
+  "inside": "killclaude:block/token_stash_inside"
  },
  "elements": [
   {
    "from": [
-    3,
+    2,
     0,
-    3
+    4
    ],
    "to": [
-    13,
-    1,
-    13
+    14,
+    6,
+    12
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      0,
+      14,
+      6
+     ],
+     "texture": "#wood"
+    },
+    "south": {
+     "uv": [
+      2,
+      0,
+      14,
+      6
+     ],
+     "texture": "#wood"
+    },
+    "east": {
+     "uv": [
+      2,
+      0,
+      10,
+      6
+     ],
+     "texture": "#wood"
+    },
+    "west": {
+     "uv": [
+      2,
+      0,
+      10,
+      6
+     ],
+     "texture": "#wood"
+    },
+    "up": {
+     "uv": [
+      2,
+      0,
+      14,
+      8
+     ],
+     "texture": "#inside"
+    },
+    "down": {
+     "uv": [
+      2,
+      0,
+      14,
+      8
+     ],
+     "texture": "#inside"
+    }
+   }
+  },
+  {
+   "from": [
+    2,
+    6,
+    11
+   ],
+   "to": [
+    14,
+    12,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      0,
+      14,
+      6
+     ],
+     "texture": "#wood"
+    },
+    "south": {
+     "uv": [
+      2,
+      0,
+      14,
+      6
+     ],
+     "texture": "#wood"
+    },
+    "east": {
+     "uv": [
+      2,
+      0,
+      3.5,
+      6
+     ],
+     "texture": "#wood"
+    },
+    "west": {
+     "uv": [
+      2,
+      0,
+      3.5,
+      6
+     ],
+     "texture": "#wood"
+    },
+    "up": {
+     "uv": [
+      2,
+      0,
+      14,
+      1.5
+     ],
+     "texture": "#wood"
+    },
+    "down": {
+     "uv": [
+      2,
+      0,
+      14,
+      1.5
+     ],
+     "texture": "#wood"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     6,
+     12.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    2.5,
+    5,
+    4.5
+   ],
+   "to": [
+    13.5,
+    7.5,
+    11.5
    ],
    "faces": {
     "north": {
      "uv": [
       0,
       0,
-      16,
-      2
+      11.0,
+      2.5
      ],
-     "texture": "#dish"
+     "texture": "#side"
     },
     "south": {
      "uv": [
       0,
       0,
-      16,
-      2
+      11.0,
+      2.5
      ],
-     "texture": "#dish"
+     "texture": "#side"
     },
     "east": {
      "uv": [
       0,
       0,
-      16,
-      2
+      7.0,
+      2.5
      ],
-     "texture": "#dish"
+     "texture": "#side"
     },
     "west": {
      "uv": [
       0,
       0,
-      16,
-      2
+      7.0,
+      2.5
      ],
-     "texture": "#dish"
+     "texture": "#side"
     },
     "up": {
      "uv": [
-      0,
-      0,
-      16,
-      16
+      2,
+      4,
+      13.0,
+      11.0
      ],
-     "texture": "#dish"
+     "texture": "#coins"
     },
     "down": {
      "uv": [
-      0,
-      0,
-      16,
-      16
+      2,
+      4,
+      13.0,
+      11.0
      ],
-     "texture": "#dish"
+     "texture": "#coins"
     }
    }
   },
   {
    "from": [
     4,
-    1,
-    5
-   ],
-   "to": [
-    9,
-    5,
-    10
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#body"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#body"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#body"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#body"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#body"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#body"
-    }
-   }
-  },
-  {
-   "from": [
-    8.5,
-    1,
-    4
-   ],
-   "to": [
-    12,
-    3.5,
-    8
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#body"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#body"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#body"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#body"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      2,
-      16
-     ],
-     "texture": "#body"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      2,
-      16
-     ],
-     "texture": "#body"
-    }
-   }
-  },
-  {
-   "from": [
-    7,
-    1,
-    8.5
-   ],
-   "to": [
-    12,
-    6,
-    12.5
-   ],
-   "faces": {
-    "north": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#body"
-    },
-    "south": {
-     "uv": [
-      0,
-      0,
-      16,
-      16
-     ],
-     "texture": "#body"
-    },
-    "east": {
-     "uv": [
-      0,
-      0,
-      2,
-      16
-     ],
-     "texture": "#body"
-    },
-    "west": {
-     "uv": [
-      0,
-      0,
-      2,
-      16
-     ],
-     "texture": "#body"
-    },
-    "up": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#body"
-    },
-    "down": {
-     "uv": [
-      0,
-      0,
-      16,
-      2
-     ],
-     "texture": "#body"
-    }
-   }
-  },
-  {
-   "from": [
-    4.5,
-    5,
+    7.5,
     5.5
    ],
    "to": [
-    8,
-    6.5,
-    9
+    12,
+    9,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3,
+      2,
+      11,
+      3.5
+     ],
+     "texture": "#side"
+    },
+    "south": {
+     "uv": [
+      3,
+      2,
+      11,
+      3.5
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      3,
+      2,
+      8.0,
+      3.5
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      3,
+      2,
+      8.0,
+      3.5
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      4,
+      5,
+      12,
+      10.0
+     ],
+     "texture": "#coins"
+    },
+    "down": {
+     "uv": [
+      4,
+      5,
+      12,
+      10.0
+     ],
+     "texture": "#coins"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    9,
+    6.5
+   ],
+   "to": [
+    10,
+    10,
+    9.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1,
+      6,
+      5,
+      7
+     ],
+     "texture": "#side"
+    },
+    "south": {
+     "uv": [
+      1,
+      6,
+      5,
+      7
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      1,
+      6,
+      4.0,
+      7
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      1,
+      6,
+      4.0,
+      7
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      2,
+      2,
+      6,
+      5.0
+     ],
+     "texture": "#coins"
+    },
+    "down": {
+     "uv": [
+      2,
+      2,
+      6,
+      5.0
+     ],
+     "texture": "#coins"
+    }
+   },
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   }
+  },
+  {
+   "from": [
+    9.5,
+    0,
+    0.75
+   ],
+   "to": [
+    12.5,
+    2,
+    3.75
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      4,
+      8.0,
+      6
+     ],
+     "texture": "#side"
+    },
+    "south": {
+     "uv": [
+      5,
+      4,
+      8.0,
+      6
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      5,
+      4,
+      8.0,
+      6
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      5,
+      4,
+      8.0,
+      6
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      8.5,
+      0.5,
+      11.5,
+      3.5
+     ],
+     "texture": "#coins"
+    },
+    "down": {
+     "uv": [
+      8.5,
+      0.5,
+      11.5,
+      3.5
+     ],
+     "texture": "#coins"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    0,
+    1
+   ],
+   "to": [
+    7,
+    0.75,
+    4
    ],
    "faces": {
     "north": {
      "uv": [
       0,
-      0,
-      16,
-      2
+      8,
+      3,
+      8.75
      ],
-     "texture": "#body"
+     "texture": "#side"
     },
     "south": {
      "uv": [
       0,
-      0,
-      16,
-      2
+      8,
+      3,
+      8.75
      ],
-     "texture": "#body"
+     "texture": "#side"
     },
     "east": {
      "uv": [
       0,
-      0,
-      16,
-      2
+      8,
+      3,
+      8.75
      ],
-     "texture": "#body"
+     "texture": "#side"
     },
     "west": {
      "uv": [
       0,
-      0,
-      16,
-      2
+      8,
+      3,
+      8.75
      ],
-     "texture": "#body"
+     "texture": "#side"
     },
     "up": {
      "uv": [
-      0,
-      0,
-      16,
-      16
+      0.5,
+      8.5,
+      3.5,
+      11.5
      ],
-     "texture": "#body"
+     "texture": "#coins"
     },
     "down": {
      "uv": [
-      0,
-      0,
-      16,
-      16
+      0.5,
+      8.5,
+      3.5,
+      11.5
      ],
-     "texture": "#body"
+     "texture": "#coins"
     }
    },
    "rotation": {
     "origin": [
-     6,
-     5,
-     7
+     5.5,
+     0,
+     2.5
     ],
     "axis": "y",
     "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    6.5,
+    0,
+    0.25
+   ],
+   "to": [
+    9.5,
+    0.75,
+    3.25
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      8,
+      3.0,
+      8.75
+     ],
+     "texture": "#side"
+    },
+    "south": {
+     "uv": [
+      0,
+      8,
+      3.0,
+      8.75
+     ],
+     "texture": "#side"
+    },
+    "east": {
+     "uv": [
+      0,
+      8,
+      3.0,
+      8.75
+     ],
+     "texture": "#side"
+    },
+    "west": {
+     "uv": [
+      0,
+      8,
+      3.0,
+      8.75
+     ],
+     "texture": "#side"
+    },
+    "up": {
+     "uv": [
+      8.5,
+      8.5,
+      11.5,
+      11.5
+     ],
+     "texture": "#coins"
+    },
+    "down": {
+     "uv": [
+      8.5,
+      8.5,
+      11.5,
+      11.5
+     ],
+     "texture": "#coins"
+    }
+   },
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     1.75
+    ],
+    "axis": "y",
+    "angle": -22.5
    }
   }
  ]

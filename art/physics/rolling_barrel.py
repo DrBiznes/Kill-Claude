@@ -1,4 +1,4 @@
-"""Builds the barrel that rolls: model and texture. Eight sides, in the push crate's orange and cream, so the two read as one family.
+"""Builds the barrel that rolls, and the powder keg: models and textures. Eight sides, in the push crate's orange and cream, so the two read as one family.
 
 Run from the repo root; needs Pillow. Edit here and re-run, never the output.
 
@@ -19,19 +19,21 @@ def shade(c, f):
     return tuple(max(0, min(255, int(v * f))) for v in c) + (255,)
 
 
-def texture():
-    """32 x 32. Top left: staves. Top right: hoop. Bottom left: lid."""
+def texture(name, wood, hoop, lid, line, mark=None):
+    """32 x 32. Top left: staves. Top right: hoop. Bottom left: lid, with a mark in its middle for the keg."""
     rng = random.Random(5)
     img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
     for y in range(16):
         for x in range(16):
             stave = 0.62 if x % 6 == 5 else (0.94, 1.0, 1.06)[x // 6 % 3]
-            img.putpixel((x, y), shade(WOOD, stave * rng.uniform(0.94, 1.05)))
-            img.putpixel((x + 16, y), shade(HOOP, (1.12, 1.0, 0.82)[min(2, y % 4)] * rng.uniform(0.97, 1.03)))
+            img.putpixel((x, y), shade(wood, stave * rng.uniform(0.94, 1.05)))
+            img.putpixel((x + 16, y), shade(hoop, (1.12, 1.0, 0.82)[min(2, y % 4)] * rng.uniform(0.97, 1.03)))
             r = math.hypot(x - 7.5, y - 7.5)
-            ring = shade(LINE, 1) if r > 6.4 else shade(HOOP, 0.95) if 2.2 < r < 3.6 else shade(LID, 0.86 if x % 4 == 3 else rng.uniform(0.97, 1.03))
+            ring = shade(line, 1) if r > 6.4 else shade(hoop, 0.95) if 2.2 < r < 3.6 else shade(lid, 0.86 if x % 4 == 3 else rng.uniform(0.97, 1.03))
+            if mark and r < 2.2:
+                ring = shade(mark, 1.2 if r < 1.2 else 0.9)
             img.putpixel((x, y + 16), ring)
-    path = ASSETS / "textures/block/rolling_barrel.png"
+    path = ASSETS / f"textures/block/{name}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
 
@@ -64,10 +66,15 @@ def write(path, data):
     path.write_text(json.dumps(data, indent=1) + "\n")
 
 
-texture()
-elements = prism(7, 0, 16, 0, True) + prism(7.45, 1, 4, 8, False) + prism(7.45, 12, 15, 8, False)
-write("models/block/rolling_barrel.json", {"credit": "art/physics/rolling_barrel.py", "parent": "block/block",
-      "textures": {"all": "killclaude:block/rolling_barrel", "particle": "killclaude:block/rolling_barrel"}, "elements": elements})
-write("models/item/rolling_barrel.json", {"parent": "killclaude:block/rolling_barrel"})
-model = "killclaude:block/rolling_barrel"
-write("blockstates/rolling_barrel.json", {"variants": {"axis=y": {"model": model}, "axis=z": {"model": model, "x": 90}, "axis=x": {"model": model, "x": 90, "y": 90}}})
+def barrel(name, *colours, **more):
+    texture(name, *colours, **more)
+    elements = prism(7, 0, 16, 0, True) + prism(7.45, 1, 4, 8, False) + prism(7.45, 12, 15, 8, False)
+    model = f"killclaude:block/{name}"
+    write(f"models/block/{name}.json", {"credit": "art/physics/rolling_barrel.py", "parent": "block/block", "textures": {"all": model, "particle": model}, "elements": elements})
+    write(f"models/item/{name}.json", {"parent": model})
+    write(f"blockstates/{name}.json", {"variants": {"axis=y": {"model": model}, "axis=z": {"model": model, "x": 90}, "axis=x": {"model": model, "x": 90, "y": 90}}})
+
+
+barrel("rolling_barrel", WOOD, HOOP, LID, LINE)
+# The powder keg of The Toy Boat's hold: the same barrel in red, with black hoops and a yellow dot on its lid.
+barrel("powder_keg", (176, 44, 36), (44, 42, 50), (236, 224, 196), (30, 28, 34), mark=(250, 204, 40))

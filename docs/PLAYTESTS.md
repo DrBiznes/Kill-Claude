@@ -41,6 +41,12 @@ Only the rows of the thread "Balance weapon tiers and upgrades". The other threa
 | "a few hidden branch variations for cold storage replacing the gemini ones [...] custom floating in the void" | Slippery Slope and Gradient Descent, behind the doors in place of The Rink and Thaw | **Waiting** |
 | "I also dont see us using our custom modded blocks" | The town's walls and roofs are our clapboard and shingles. The other layers follow in their detail pass | **Waiting** |
 | "in moving parts branch when the platforms reach the bottom they collide with the sides of the blocks at the bottom and lagg the game until they move up again" | What was left of removed platforms stuck to new ones as invisible blocks, so lifts slammed into their holes. That is cleared away now, and every platform on a path is a sixteenth of a block smaller for the physics, so it rests there quietly | **Waiting** |
+| "the chains we created powered by sable [...] arent attached to anything at the ends" | Every rope and chain end on a block or a body gets an iron plate with an eye (ROOM_KIT §4k) | **Waiting** |
+| "ziplines also need to be seriously improved in the sandbox and anywhere else we use them", and a new one "from the shrine of the mountain area down to the canyon moat hidden branch entrance" | One builder for all of them: you hang from a trolley, it speeds up downhill, sneak lets go (ROOM_KIT §4f). The new line starts at the rim beside the mountain shrine | **Waiting** |
+| Toy boat: "the ropes and the wheels arent modeled [...] or just arent clear that they are holding those blocks", "a more distinct block [...] our yellow paint", "a token enemy spawned in one of the earlier tilting platform rooms", "replace the barrels with tnt that you want to slide off" | A rope from each wheel to its trunk, goal marks, strays put back in the hold, powder kegs with long fuses (sandbox BRANCHES §2, ROOM_KIT §4m) | **Waiting** |
+| "the sandbox shrine weapon upgrade shrine needs a location adjustment or just a rotation to face the path" | Turned south, to the path between castle and bucket | **Waiting** |
+| "improve the coin stashes model in branches" | A strongbox with its lid thrown back, heaped with Tokens; empty once taken | **Waiting** |
+| Playhouse: "a custom block model instead of colored wool for the end of the chain pulleys" | Pull handles in the ropes' colours, in the foyer, on the stage and under it (ROOM_KIT §4m) | **Waiting** |
 
 ## Playtest of 0.1.0, 2026-12-27
 

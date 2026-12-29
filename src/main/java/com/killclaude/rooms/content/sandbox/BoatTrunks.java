@@ -2,6 +2,9 @@ package com.killclaude.rooms.content.sandbox;
 
 import com.killclaude.physics.SableBridge;
 import com.killclaude.physics.deck.TippingDeck;
+import com.killclaude.physics.rope.RopeEnd;
+import com.killclaude.physics.rope.RopeLook;
+import com.killclaude.physics.rope.Ropes;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sand.SandWheel;
@@ -26,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A room of The Toy Boat with trunks in lanes on a tipping deck (docs/layers/sandbox/BRANCHES.md §2). All of them have to lie on
- * their gold at once, but the deck sends them all the same way. A wheel over each lane ties its trunk to the deck, and there are
+ * their yellow marks at once, but the deck sends them all the same way. A wheel over each lane ties its trunk to the deck, and there are
  * fewer ropes than trunks: one more wheel lets go of the trunk that was tied first.
  */
 public final class BoatTrunks {
@@ -60,10 +63,12 @@ public final class BoatTrunks {
     private static final int MIDDLE = Sandbox.plot("wide_spot").z();
     /** A trunk that reaches the side lies this far out. */
     static final int SIDE = 5;
-    /** Ticks all have to lie still on their gold. */
+    /** Ticks all have to lie still on their marks. */
     private static final int RESTS = 10;
     /** Blocks a second a rope pulls at most, and how much of a trunk's drift is taken away in a tick. */
     private static final double PULL = 4, STEADY = 0.7, CALM = 0.3;
+    /** Blocks of rope between a wheel and a trunk it doesn't hold: enough to reach either side. */
+    private static final double SLACK = 7.5;
 
     private final LiveSite live;
     private final Room room;
@@ -71,6 +76,8 @@ public final class BoatTrunks {
     /** Where on the deck a tied trunk is held, south of the middle line. */
     private final double[] held;
     private final SandWheel[] wheels;
+    /** What is seen of each wheel's rope: slack down to its trunk while it holds nothing, tight once it does. */
+    private final UUID[] ropes;
     /** Wheels hit in this tick: a wide swing and a bullet that goes through find more than one, and only the one looked at counts. */
     private final Map<ServerPlayer, Integer> aimed = new HashMap<>();
     private final Set<Integer> home = new HashSet<>();
@@ -82,6 +89,7 @@ public final class BoatTrunks {
         this.room = room;
         held = new double[room.lanes.size()];
         wheels = new SandWheel[room.lanes.size()];
+        ropes = new UUID[room.lanes.size()];
     }
 
     /** After the deck it plays on. */
@@ -113,6 +121,23 @@ public final class BoatTrunks {
             wheels[i] = SandWheel.hang(live.level, at, Direction.WEST, player -> aimed.merge(player, lane, (a, b) -> off(player, a) < off(player, b) ? a : b));
             wheels[i].addTag(Site.RUN_TAG);
         }
+        for (int i = 0; i < ropes.length; i++) if (ropes[i] == null || !Ropes.exists(ropes[i])) rope(i);
+    }
+
+    /**
+     * From the wheel down to the trunk, so that it is plain which wheel holds which trunk and whether it does (james, playtest of
+     * 2026-12-28). Only to look at: what holds a tied trunk is {@link #steady}.
+     */
+    private void rope(int lane) {
+        if (ropes[lane] != null) Ropes.cut(live.level, ropes[lane]);
+        ropes[lane] = null;
+        Lane one = room.lanes.get(lane);
+        UUID id = live.bodyId(one.body);
+        Vec3 at = id == null ? null : SableBridge.position(live.level, id);
+        if (at == null) return;
+        Vec3 wheel = live.site.world(one.wheel()), knot = at.add(0, 1, 0);
+        boolean tight = solved || tied.contains(lane);
+        ropes[lane] = Ropes.show(live.level, "site/" + live.site.id + "/trunk_ropes_" + room.deck, RopeEnd.at(wheel), RopeEnd.on(id, knot), tight ? wheel.distanceTo(knot) : SLACK, RopeLook.ROPE);
     }
 
     /** How far beside a wheel somebody looks. */
@@ -133,12 +158,14 @@ public final class BoatTrunks {
         held[lane] = Math.abs(at - one.home) < one.slack() ? one.home : at;
         tied.add(lane);
         lamp(lane, true);
+        rope(lane);
         live.sound(one.lamp(), SoundEvents.CHAIN_PLACE, 1.4f, 0.7f);
         if (tied.size() > room.ropes) loose(tied.poll());
     }
 
     private void loose(int lane) {
         lamp(lane, false);
+        rope(lane);
         live.sound(room.lanes.get(lane).lamp(), SoundEvents.CHAIN_BREAK, 1.2f, 0.8f);
     }
 
@@ -174,6 +201,7 @@ public final class BoatTrunks {
         for (int i = 0; i < room.lanes.size(); i++) {
             held[i] = room.lanes.get(i).home;
             if (!tied.contains(i)) tied.add(i);
+            rope(i);
         }
     }
 

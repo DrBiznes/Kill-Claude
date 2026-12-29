@@ -1,6 +1,5 @@
 package com.killclaude.rooms.content.cache;
 
-import com.killclaude.physics.rope.RopeLook;
 import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
@@ -293,15 +292,9 @@ public final class PumpHouse {
         site.door("off_" + ID, cx - 5, BOSS_Y, z1 - 4, cx - 5, BOSS_Y + 3, z1 - 2, Blocks.WAXED_CUT_COPPER.defaultBlockState(), true);
 
         // Zip-line from the outside west landing down to flat sand at (76, 45, 8).
-        BlockPos post = new BlockPos(cx - 8, BOSS_Y + 1, z1 - 3);
-        s.set(post.getX(), BOSS_Y, post.getZ(), Blocks.DARK_OAK_FENCE);
-        s.set(post.getX(), BOSS_Y + 1, post.getZ(), Blocks.GOLD_BLOCK);
-        s.box(post.getX(), BOSS_Y + 2, post.getZ(), post.getX(), BOSS_Y + 4, post.getZ(), Blocks.DARK_OAK_FENCE);
+        BlockPos post = new BlockPos(cx - 8, BOSS_Y, z1 - 3);
         int ex = 76, ez = 8, ey = Cache.SAND + 1;
-        Vec3 to = new Vec3(ex + 0.5, ey, ez + 0.5);
-        s.box(ex - 1, ey, ez, ex - 1, ey + 4, ez, Blocks.DARK_OAK_LOG);
-        s.rope(new Vec3(post.getX() + 0.5, BOSS_Y + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0.6, RopeLook.CABLE);
-        site.zips.add(new Site.Zip(post, new Vec3(post.getX() + 0.5, BOSS_Y + 0.6, post.getZ() + 0.5), to));
+        com.killclaude.rooms.zip.ZipLine.build(site, s, post, new BlockPos(ex - 1, ey, ez), Blocks.DARK_OAK_LOG);
         site.route(post.getX() + 1, BOSS_Y, post.getZ(), ex, ey, ez);
     }
 }

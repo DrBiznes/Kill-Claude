@@ -250,9 +250,9 @@ public final class LevelChecks {
 
     /** Nobody may be pulled through rock: a head inside a solid block gets hurt. The two ends are the posts' own business. */
     private static void ride(List<String> out, Site site, Site.Zip zip) {
-        double far = zip.from().distanceTo(zip.to());
-        for (double d = 2; d < far - 2; d += 0.5) {
-            BlockPos head = BlockPos.containing(zip.from().lerp(zip.to(), d / far).add(0, 1.6, 0));
+        double far = zip.a().distanceTo(zip.b());
+        for (double d = zip.t0() * far + 1; d < zip.t1() * far - 1; d += 0.5) {
+            BlockPos head = BlockPos.containing(zip.feet(d / far).add(0, 1.6, 0));
             if (!site.volume.isFull(head.getX(), head.getY(), head.getZ()) || !site.authored(head).canOcclude()) continue;
             out.add("zip at " + zip.handle().toShortString() + " goes through " + site.authored(head).getBlock() + " at " + head.toShortString());
             return;

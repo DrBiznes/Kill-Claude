@@ -242,7 +242,28 @@ public final class Site {
 
     public record Launch(AABB pad, Vec3 velocity) {}
 
-    public record Zip(BlockPos handle, Vec3 from, Vec3 to) {}
+    /**
+     * A zipline, by {@code rooms/zip/ZipLine}.
+     *
+     * @param handle the yellow block in the upper post; the trolley that waits on the cable takes the click too
+     * @param a      the upper end of the cable, {@code b} the lower one, {@code sag} how far its middle hangs
+     * @param t0     where on the cable a ride starts, 0 to 1, and {@code t1} where it ends
+     */
+    public record Zip(BlockPos handle, Vec3 a, Vec3 b, double sag, double t0, double t1) {
+        /** Where the feet of somebody are who hangs at {@code t} of the cable. */
+        public Vec3 feet(double t) {
+            return com.killclaude.physics.rope.RopeCurve.at(a, b, sag, t).subtract(0, com.killclaude.rooms.zip.ZipTrolleyEntity.HANG, 0);
+        }
+
+        public Vec3 from() {
+            return feet(t0);
+        }
+
+        /** Where riders are put down. */
+        public Vec3 to() {
+            return feet(t1);
+        }
+    }
 
     public record Camera(String name, Vec3 eye, Vec3 look) {}
 

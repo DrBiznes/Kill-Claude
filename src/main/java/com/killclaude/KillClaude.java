@@ -39,6 +39,7 @@ public final class KillClaude {
         com.killclaude.physics.toys.ToysModule.init(modBus);
         com.killclaude.physics.slide.SlideModule.init(modBus);
         com.killclaude.physics.rope.RopeModule.init(modBus);
+        com.killclaude.rooms.zip.ZipModule.init(modBus);
         com.killclaude.physics.yacht.YachtModule.init();
         com.killclaude.physics.page.PageModule.init(modBus);
         ArenaModule.init(modBus);

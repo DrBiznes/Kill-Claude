@@ -72,7 +72,7 @@ public final class Sandbox {
             plot("door_north", Kind.BRANCH, 0, BEACH + 4, -108, 10, Direction.SOUTH, 0, 65, -96),
             plot("big_chest", Kind.CHEST, 20, BEACH + 4, -61, 5, Direction.SOUTH, 20, 65, -55),
             plot("mountain_shrine", Kind.SHRINE, -46, BEACH + 4, 22, 5, Direction.EAST, -40, 65, 20),
-            plot("reroll_shrine", Kind.SHRINE, 44, BEACH + 4, -8, 4, Direction.WEST, 39, 65, -8));
+            plot("reroll_shrine", Kind.SHRINE, 44, BEACH + 4, -8, 4, Direction.SOUTH, 48, 66, -3));
 
     /** Where a visit can start: at the way in, on the canyon's floor, before the castle's gate, in the dunes. */
     static final Map<String, Site.Arrival> VISITS = Map.of(

@@ -52,6 +52,11 @@ public final class RopeEntity extends Entity {
         return tag.hasUUID(body) ? SableBridge.onBody(level(), tag.getUUID(body), own, partial) : own;
     }
 
+    /** Whether its first end, or its other one, is tied to a physics body. */
+    public boolean onBody(boolean first) {
+        return entityData.get(TIED).hasUUID(first ? "bodyA" : "bodyB");
+    }
+
     /** Steep and nearly tight it is drawn straight: a weight that bobs on its rope would make it flap. */
     private static double sag(Vec3 a, Vec3 b, double length) {
         double far = a.distanceTo(b), flat = Math.hypot(b.x - a.x, b.z - a.z);

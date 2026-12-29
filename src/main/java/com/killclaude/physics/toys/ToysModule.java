@@ -27,6 +27,10 @@ public final class ToysModule {
     public static final DeferredBlock<BarrelBlock> BARREL = BLOCKS.registerBlock("rolling_barrel", BarrelBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f, 3.0f).sound(SoundType.WOOD).noOcclusion());
 
+    /** The same barrel with a fuse: what makes it go off is whoever put it there ({@code BoatKegs}). */
+    public static final DeferredBlock<BarrelBlock> POWDER_KEG = BLOCKS.registerBlock("powder_keg", BarrelBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0f, 3.0f).sound(SoundType.WOOD).noOcclusion());
+
     /** Lives in the swing's own block grid, so it goes where the swing goes on both sides (tag {@code sable:retain_in_sub_level}). */
     public static final DeferredHolder<EntityType<?>, EntityType<SwingSeatEntity>> SWING_SEAT = ENTITIES.register("swing_seat",
             () -> EntityType.Builder.<SwingSeatEntity>of(SwingSeatEntity::new, MobCategory.MISC)
@@ -34,6 +38,7 @@ public final class ToysModule {
 
     static {
         ITEMS.registerSimpleBlockItem(BARREL);
+        ITEMS.registerSimpleBlockItem(POWDER_KEG);
     }
 
     public static void init(IEventBus modBus) {
