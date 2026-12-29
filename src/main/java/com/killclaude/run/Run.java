@@ -1577,7 +1577,7 @@ public final class Run {
         return out;
     }
 
-    /** For the pause screen (HUD_AND_UI §6). */
+    /** For the pause screen (HUD_AND_UI §6) and the line under the minimap (§2o). */
     RunStatusPayload status(ServerPlayer player) {
         List<RunStatusPayload.Branch> branches = new ArrayList<>();
         for (String id : dealt.values()) {
@@ -1589,7 +1589,7 @@ public final class Run {
         return new RunStatusPayload(world().title(), stage() ? 0 : layer(), temperature().brief(), RunModifier.ids(progress.modifiers), progress.ticks, branches, Optional.ofNullable(next(player)).map(Component::translatable));
     }
 
-    /** What {@link #goals} says, in words, and one thing only. */
+    /** What {@link #goals} says, in words, and one thing only. The pause screen and the line under the minimap both show it. */
     private @Nullable String next(ServerPlayer player) {
         LiveSite site = siteOf(player);
         if (keeperWaits) return "killclaude.pause.next.keeper";
@@ -1597,8 +1597,11 @@ public final class Run {
         String next = "killclaude.pause.next.";
         if (site != hub) return next + (progress.isDone(site.site.id) ? "back" : "wool");
         if (!progress.held.isEmpty()) return next + "monument";
-        if (progress.placed.size() < WOOLS_NEEDED) return next + "branch";
-        return next + (hub.site.examBell == null ? "exam" : "bell");
+        // The first wool on the monument opens it, and nothing else says so.
+        if (!progress.placed.isEmpty() && !progress.bigChestOpen && hub.site.bigChest != null) return next + "chest";
+        if (progress.placed.size() < WOOLS_NEEDED) return next + (progress.placed.isEmpty() ? "branch" : "another");
+        // Enough for the last fight, and a branch is still to be had.
+        return next + (hub.site.examBell == null ? "exam" : "bell") + (progress.placed.size() < dealt.size() ? ".or_branch" : "");
     }
 
     /** The door to a teammate in another part of the layer: their branch's gate, or from inside a branch the nearest way out. Null when one of them is nowhere. */

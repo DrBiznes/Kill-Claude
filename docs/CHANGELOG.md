@@ -26,6 +26,14 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
 - **Chests keep to your starting set:** about four in five weapons are of its kind.
 - **Close Reading, Bullet Points, Spell Check:** new Common items. Each makes melee weapons, guns or wands likelier to find, and is the way to another kind than your set's.
+- **Inviting friends:** the invite link copies itself when you host, and Join a friend has its own screen that takes it from your clipboard.
+- **The weapon gamble:** three tries a layer at the usual price, then 100, 300, 900 Tokens.
+- **The gift shop:** each player buys two of its three things.
+- **First run:** a local stops Claude at the start of The Terraces and tells you where to go.
+- **What to do next** is written under the minimap.
+- **Seven new wands:** Callback, Bubble Sort, Extended Thinking, Spin Lock, Floating Point, Overclock, Cutting Edge.
+- **Between layers** the party goes up in beams of light and comes down on the other side.
+- **The hub** is a step faster to walk, and the ring's lever says what it is set to.
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
@@ -33,6 +41,14 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** Item descriptions name their buttons, and the card has more room.
 - **(fix)** The Heist: enemies under the train or on a roof are put back, a bend shows before the crates slide, and nothing pushes you.
 - **(fix)** Hats and hair on a skin move with the head.
+- **(fix)** Great hall: the cards over locked things no longer overlap, and there is a fifth row of barrels. The milestones are gone.
+- **(fix)** The Clock Tower: bells you may ring next glow green, and the floor says why it starts over.
+- **(fix)** Coins are your own: you see and collect only yours, and a friend's pickup no longer pays you.
+- **(fix)** A chest a friend opens stays shut for you.
+- **(fix)** Weapon shrine cards show the price from further off, and what the next gamble costs.
+- **(fix)** The Frontier's games: their hosts start them, hoops mark the Derby's line, and a showdown follows heat 3.
+- **(fix)** Claude in the hub no longer jumps a few blocks before he walks off.
+- **(fix)** Old Man Mythos and the Sonnet at the campfire sit on the ground, not in it.
 
 ## 0.2.0
 

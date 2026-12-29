@@ -39,9 +39,9 @@ public final class MainMenuScreen extends TitleScreen {
     private static final ResourceLocation LOGO_BEFORE = KcIds.id("textures/gui/title/logo_before.png");
     private static final ResourceLocation LOGO_AFTER = KcIds.id("textures/gui/title/logo_after.png");
     private static final int LOGO_W = 240, LOGO_H = 60;
-    private static final int SHEET_W = 228, SHEET_H = 180, LEFT = 8;
+    static final int SHEET_W = 228, SHEET_H = 180, LEFT = 8;
     /** From the sheet's corner to that of the first room. */
-    private static final int ROOMS_X = 6, ROOMS_Y = 4;
+    static final int ROOMS_X = 6, ROOMS_Y = 4;
     private static final int BUBBLE = 104;
     /** Seconds he keeps talking when nobody points at anything. */
     private static final float SAY = 4.5f;
@@ -134,7 +134,7 @@ public final class MainMenuScreen extends TitleScreen {
         showWidgets(awake && then == null);
     }
 
-    private int sheetY() {
+    int sheetY() {
         return top + LOGO_H - 4;
     }
 
@@ -268,14 +268,46 @@ public final class MainMenuScreen extends TitleScreen {
         else g.fill(0, 0, width, height, Math.round(255 * Mth.clamp((dive - 0.5f) / 0.4f, 0, 1)) << 24 | Ui.IVORY & 0xFFFFFF);
     }
 
-    private void front(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // Dark behind the plan, clear over the bench.
+    /**
+     * For a screen that lays another sheet where the plan lies ({@link JoinFriendScreen}): the bench goes on behind it, with the logo, the
+     * dark and what he says. It must pass on {@code resize}, or this is drawn for the window's old size.
+     */
+    void behind(GuiGraphics g, @Nullable Component line) {
+        long now = Util.getMillis();
+        float dt = Math.min(0.1f, (now - last) / 1000f);
+        last = now;
+        said = line;
+        workshop.talking(line != null);
+        workshop.step(dt);
+        g.flush();
+        workshop.draw((LEFT + SHEET_W + width) / 2f / width, (width - LEFT - SHEET_W) / (float) height);
+        RenderSystem.disableDepthTest();
+        RenderSystem.enableBlend();
+        dark(g);
+        if (finePrint(g)) {
+        } else if (sheetY() + SHEET_H + 22 <= height) legal(g, 6, 2);
+        else legal(g, LEFT + SHEET_W + 10, 3);
+        bubble(g);
+    }
+
+    /** Coming back from such a screen: he answers anew to whatever is pointed at. */
+    void front() {
+        pointed = null;
+        say(null);
+    }
+
+    /** Dark behind the plan, clear over the bench, and the logo. */
+    private void dark(GuiGraphics g) {
         int dark = Math.max(240, width * 55 / 100);
         for (int x = 0; x < dark; x += 4) g.fill(x, 0, x + 4, height, (int) (0xC0 * (1 - x / (float) dark)) << 24 | 0x0D0A10);
         g.fillGradient(0, height * 86 / 100, width, height, 0x000D0A10, 0xB00D0A10);
         RenderSystem.enableBlend();
         ResourceLocation logo = saved ? LOGO_AFTER : LOGO_BEFORE;
         g.blit(logo, LEFT + (saved ? 4 : 0), top - 3, LOGO_W, LOGO_H, 0, 0, 1, 1, 1, 1);
+    }
+
+    private void front(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        dark(g);
         if (!awake) {
             Component text = Component.translatable("killclaude.menu.wake");
             g.pose().pushPose();

@@ -1193,9 +1193,13 @@ public final class RunSelfTest {
         act(() -> party().forEach(p -> {
             for (int i = 18; i < 36; i++) p.getInventory().setItem(i, ItemStack.EMPTY);
         }));
+        int gifts = (int) run.hub().loot().offers().values().stream().filter(o -> o.goods().meal() == null && o.goods().shelf() == null).count();
+        int[] bought = {0};
         run.hub().loot().offers().forEach((pos, offer) -> {
-            // Of the locals' three things everyone gets one, and the first one it is.
-            boolean refused = offer.goods().shelf() != null && offer.goods().shelf() != run.hub().site.goods.stream().filter(g -> g.shelf() != null).findFirst().orElseThrow().shelf();
+            boolean gift = offer.goods().meal() == null && offer.goods().shelf() == null;
+            // Of the locals' three things everyone gets one, and the first one it is. Of the seed's, all but the last (Economy.shopMost).
+            boolean refused = gift ? bought[0]++ >= com.killclaude.director.Economy.shopMost(gifts)
+                    : offer.goods().shelf() != null && offer.goods().shelf() != run.hub().site.goods.stream().filter(g -> g.shelf() != null).findFirst().orElseThrow().shelf();
             boolean patch = offer.goods().meal() == com.killclaude.director.Meal.PATCH;
             act(() -> stand(run.hub(), inFront(run.hub(), pos)));
             waitTicks(20);

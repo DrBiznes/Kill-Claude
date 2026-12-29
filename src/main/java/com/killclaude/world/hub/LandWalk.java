@@ -53,6 +53,8 @@ final class LandWalk {
 
     /** Nobody gets below the sea floor or this far past the current by walking or swimming. */
     private static final int LOST = Homestead.SEA - 24;
+    /** Speed II: two steps of the beacon. One was "a little", and james asked for a bit more (2026-12-29). */
+    private static final int HUB_SPEED = 1;
     private static final double GONE = Homestead.CURRENT + 10;
     private static final long SLICE = 40_000_000;
     /** Ticks between two chunks of the version nobody stands in yet: while somebody is in the hub, and during a run. */
@@ -169,7 +171,7 @@ final class LandWalk {
                 player.displayClientMessage(Component.translatable("killclaude.hub.current"), true);
             }
             // The beacon's doing (docs/HUB.md §2).
-            if (server.getTickCount() % 20 == 0) player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, true, false, false));
+            if (server.getTickCount() % 20 == 0) player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, HUB_SPEED, true, false, false));
         }
     }
 

@@ -27,6 +27,8 @@ public final class HudLayout {
     public enum Part {
         /** The minimap. Diorama draws it, so it is moved through its settings ({@code Minimap}). */
         MAP,
+        /** What to do next, in a line ({@link GoalLine}). It stands between the map and Claude's face, and the face makes room for it. */
+        GOAL,
         /** Claude's face with the clock, what he says, and the run's rules beside it. */
         CLAUDE,
         /** Teammates' frames and the tiles of items that went off. */
@@ -71,6 +73,10 @@ public final class HudLayout {
         public int[] home(int w, int h) {
             return switch (this) {
                 case MAP -> new int[] {w - 82, 6, 76, 76, w - 6, 6};
+                case GOAL -> {
+                    int top = DifficultyFace.underMap();
+                    yield new int[] {w - 6 - GoalLine.WIDTH, top, GoalLine.WIDTH, 16, w - 6, top};
+                }
                 case CLAUDE -> {
                     int top = DifficultyFace.top();
                     yield new int[] {w - 6 - DifficultyFace.WIDTH, top, DifficultyFace.WIDTH, DifficultyFace.HEIGHT, w - 6, top};

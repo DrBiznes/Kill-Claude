@@ -296,6 +296,13 @@ public final class ClockTower {
                 site.interacts.add(new Site.Interact(plan.id() + "_" + i, plan.bell(i), (live, player) -> dial(live, plan.id()).ring(bell, player)));
             }
         }
+        site.hints(ID)
+                .step("hall", live -> !live.facts().has(ID, hall.id()))
+                .step("works", live -> !live.isCleared("clock_works"))
+                .step("strike", live -> !live.facts().has(ID, strike.id()))
+                .step("gallery", live -> !live.isCleared("clock_gallery"))
+                .step("boss", live -> !live.isCleared("clock_top"))
+                .step("wool", live -> true);
         fight("clock_works", 1, 8).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHOOTER)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHIELDED));
         fight("clock_gallery", 3, 10).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.GROUND, Tag.SHOOTER)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.HEAVY));
         site.supply("clock_strike", x + 5, feet(2), z + 6, Direction.NORTH);

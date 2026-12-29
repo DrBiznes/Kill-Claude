@@ -59,6 +59,13 @@ public final class Strikes {
         return all ? Rung.SOLVED : any ? Rung.ON : Rung.STUCK;
     }
 
+    Strikes copy() {
+        Strikes next = new Strikes(numbers);
+        System.arraycopy(out, 0, next.out, 0, out.length);
+        next.last = last;
+        return next;
+    }
+
     void reset() {
         java.util.Arrays.fill(out, false);
         last = -1;

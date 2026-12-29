@@ -76,8 +76,13 @@ final class DifficultyFace {
         return HudState.hud().difficulty() > 0;
     }
 
-    /** Under the minimap, or in the corner without one. */
+    /** Under the minimap and what there is to do next, or in the corner without them. */
     static int top() {
+        return underMap() + GoalLine.room();
+    }
+
+    /** The first free row under the minimap. */
+    static int underMap() {
         // A map the player has moved no longer says where this goes, and the layout screen hides the map while it is open.
         if (HudLayout.Part.MAP.changed() || Minecraft.getInstance().screen instanceof HudLayoutScreen) return UNDER_MAP;
         return Minimap.bottom(MARGIN);
