@@ -76,6 +76,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - Item notifications are small tiles in the upper left.
 
 **Fixes**
+- **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
 - **(fix)** Luck brings more chests from the second layer on, as its items say.
 - **(fix)** The Terraces always opens its tower or its house.
 - **(fix)** The Tutorial's fight has a song with a beat.

@@ -312,7 +312,9 @@ public final class ChestGameTests {
         }
         check(helper, worth.get(ChestKind.SMALL) + 0.3 < worth.get(ChestKind.WEAPON) && worth.get(ChestKind.LARGE) + 0.3 < worth.get(ChestKind.GOLDEN) && worth.get(ChestKind.SMALL) + 0.3 < worth.get(ChestKind.LARGE), "dearer is not better: " + worth);
 
-        double[] plain = kinds(player);
+        // Nobody in particular. Whoever never picked a set is handed the Blade, and finds as its owner does.
+        double[] plain = kinds(null);
+        check(helper, kinds(player)[StartingSet.BLADE.sort().ordinal()] > plain[StartingSet.BLADE.sort().ordinal()] * 1.3, "the Blade nobody picked doesn't count");
         for (StartingSet set : StartingSet.values()) {
             Loadouts.choose(player, set);
             // Whatever it put in the pack: only the choice is asked about here.
@@ -322,12 +324,21 @@ public final class ChestGameTests {
             KillClaude.LOGGER.info("[chests] {}: {}% of weapons are {}, {}% for someone without a set", set, Math.round(mine[kind]), set.sort(), Math.round(plain[kind]));
             check(helper, mine[kind] > plain[kind] * 1.3 && mine[kind] < 90, set + " finds " + mine[kind] + "% of its own sort, others " + plain[kind]);
         }
+        // The only Rare wand is no third of all Rare weapons, and what a chest held and they left comes back only when the tier has nothing else.
+        var random = net.minecraft.util.RandomSource.create(11);
+        int dark = 0, again = 0;
+        for (int i = 0; i < 4000; i++) if (WeaponLoot.pick(null, 3, random, WeaponLoot.WEAPONS).id().equals("dark_mode")) dark++;
+        com.killclaude.combat.loot.Offered.remember(player, "dark_mode");
+        for (int i = 0; i < 4000; i++) if (WeaponLoot.pick(player, 3, random, WeaponLoot.WEAPONS).id().equals("dark_mode")) again++;
+        com.killclaude.combat.loot.Offered.forget(player);
+        KillClaude.LOGGER.info("[chests] dark_mode: {} of 4000 golden weapons for anybody, {} once it was left in a chest", dark, again);
+        check(helper, dark > 0 && dark < 4000 * 0.67 * 0.25 && again == 0, "dark_mode came " + dark + " times, and " + again + " times again");
         leave(player);
         helper.succeed();
     }
 
     /** Percent of each sort among small chests' weapons. Someone with two weapons in hand, so that books count. */
-    private static double[] kinds(ServerPlayer player) {
+    private static double[] kinds(@org.jetbrains.annotations.Nullable ServerPlayer player) {
         double[] out = new double[WeaponLoot.Kind.values().length];
         var random = net.minecraft.util.RandomSource.create(7);
         for (int i = 0; i < 4000; i++) out[WeaponLoot.pick(player, 1, random, WeaponLoot.WEAPONS).kind().ordinal()] += 100 / 4000.0;

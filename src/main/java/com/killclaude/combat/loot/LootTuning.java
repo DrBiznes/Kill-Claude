@@ -17,6 +17,9 @@ public final class LootTuning {
     /** How much likelier the sort of weapon is that the director's note on a chest leans towards. */
     static final double LEAN = 4;
 
+    /** What a sort of weapon counts for in a tier where it has a single weapon to give: otherwise that one comes up as often as a whole sort does. */
+    static final double LONE = 0.5;
+
     /** Whoever picked a starting set gets that sort of weapon this often outright; the rest of the time it comes up as for anyone. The odds of a tier stay as they are. */
     static final double KIT_WEAPON = 0.5;
     /** How much likelier a passive of the same sort is, among those of its tier. */

@@ -92,14 +92,17 @@ You use them up, or everybody gets them. Their names are white and they are draw
 - **A dearer chest has a floor under it** (james after playtest four: rarity of item and chest "should be paired better and matter more"). A large chest gives nothing Common, a weapon chest no Common weapon, a golden
   one a Rare or better weapon **and** passive. What the roll had below the floor comes up at the floor. Best item in 1,500 of each: Rare or better in 9% of small chests, 49% of weapon, 57% of large and all golden ones.
 - **More of what you began with** (james, same day: "not guarenteed but more significantly more often"). Half of all weapons are of your starting set's sort outright, if their tier has one you don't carry; the other half
-  roll as for anyone. The tier is never touched. Guns 59% to 80% with the revolver, wands 33% to 57% with the wand. With the Blade: Pointer, Tab and Shift and Legacy Code, one for each tier below Legendary, and Reply All once it is unlocked.
+  roll as for anyone. The tier is never touched. Of a small chest's weapons: melee 14% to 56% with the Blade, guns 51% to 76% with the revolver, wands 34% to 66% with the wand.
+  **Whoever never picked a set counts as the Blade,** since that is what they are handed (b6: a friend with the Blade found Dark Mode three times).
   Passives with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop is the same for everyone.
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
   Seven Legendary passives are in the game, so the tier has its full share. A locked one counts too (UNLOCKS §1).
 - **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Passives share a tier equally.
+  **A kind with one weapon in the tier counts half** (`LootTuning.LONE`, **Claude's call**): Dark Mode is the only Rare wand and was a third of all Rare weapons. Now about a fifth.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
+- **Not again what you left in a chest.** A run remembers every weapon it rolled for you (`combat/loot/Offered`, kept by the save). One of those comes again only when its tier has nothing else you don't carry. The shop and the weapon shrine don't look.
 - **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
 - **Healing** from a chest is an Update for your Hotfix (4 in 10) or three Patches (6 in 10), and always Patches once it is version 5 (COMBAT §2.9).
 

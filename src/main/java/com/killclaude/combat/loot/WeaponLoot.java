@@ -197,7 +197,7 @@ public final class WeaponLoot {
     }
 
     private static Entry pick(@Nullable Player player, Tier rolled, RandomSource random, Set<Kind> kinds) {
-        Set<String> carried = carriedIds(player);
+        Set<String> carried = carriedIds(player), offered = Offered.of(player);
         boolean books = player == null || carried(player) > LootTuning.FEW_WEAPONS;
         Kind sort = favourite(player);
         boolean mine = sort != null && lean == null && random.nextDouble() < LootTuning.KIT_WEAPON;
@@ -208,12 +208,20 @@ public final class WeaponLoot {
         for (int t = rolled.ordinal() - 1; t >= 0; t--) order.add(tiers[t]);
         for (Tier tier : order) {
             Predicate<Entry> fits = e -> e.tier() == tier && kinds.contains(e.kind()) && (books || e.kind() != Kind.BOOK) && !carried.contains(e.id());
-            Entry entry = mine ? draw(random, fits.and(e -> e.kind() == sort)) : null;
-            if (entry == null) entry = draw(random, fits);
-            if (entry != null) return entry;
+            // What a chest held before and they left there comes again only when the tier has nothing else for them.
+            for (Predicate<Entry> now : List.of(fits.and(e -> !offered.contains(e.id())), fits)) {
+                Entry entry = mine ? draw(random, now.and(e -> e.kind() == sort)) : null;
+                if (entry == null) entry = draw(random, now);
+                if (entry != null) return offer(player, entry);
+            }
         }
         // Someone who owns everything: repeats are fine.
-        return java.util.Objects.requireNonNull(draw(random, e -> kinds.contains(e.kind())), "no weapon loot of kinds " + kinds);
+        return offer(player, java.util.Objects.requireNonNull(draw(random, e -> kinds.contains(e.kind())), "no weapon loot of kinds " + kinds));
+    }
+
+    private static Entry offer(@Nullable Player player, Entry entry) {
+        Offered.note(player, entry.id());
+        return entry;
     }
 
     private static Set<String> carriedIds(@Nullable Player player) {
@@ -226,9 +234,9 @@ public final class WeaponLoot {
         return carried;
     }
 
-    /** The sort of weapon this player began with, or null if they never picked one. */
+    /** The sort of weapon this player begins with: the Blade's for whoever never picked a set, since that is what they are handed. Null for nobody in particular. */
     private static @Nullable Kind favourite(@Nullable Player player) {
-        return player instanceof ServerPlayer p && Loadouts.hasChosen(p) ? Loadouts.get(p).sort() : null;
+        return player instanceof ServerPlayer p ? Loadouts.get(p).sort() : null;
     }
 
     /** What a passive with these tags counts for with this player: more if it goes with what they began with. */
@@ -249,24 +257,25 @@ public final class WeaponLoot {
         }
     }
 
-    private static double weight(Kind kind) {
-        return kind == lean ? kind.weight * LootTuning.LEAN : kind.weight;
+    /** @param items how many of the kind fit. A kind with one would hand out that one every time its turn comes. */
+    private static double weight(Kind kind, int items) {
+        return (kind == lean ? kind.weight * LootTuning.LEAN : kind.weight) * (items == 1 ? LootTuning.LONE : 1);
     }
 
     /** By kind weight first, then evenly within the kind. */
     private static @Nullable Entry draw(RandomSource random, Predicate<Entry> fits) {
         Map<Kind, List<Entry>> byKind = new EnumMap<>(Kind.class);
-        double total = 0;
         for (Entry e : all()) {
             if (!ItemPool.allows(e.id()) || !fits.test(e)) continue;
-            if (!byKind.containsKey(e.kind())) total += weight(e.kind());
             byKind.computeIfAbsent(e.kind(), k -> new ArrayList<>()).add(e);
         }
+        double total = 0;
+        for (Map.Entry<Kind, List<Entry>> e : byKind.entrySet()) total += weight(e.getKey(), e.getValue().size());
         double at = random.nextDouble() * total;
         List<Entry> pool = null;
         for (Map.Entry<Kind, List<Entry>> e : byKind.entrySet()) {
             pool = e.getValue();
-            at -= weight(e.getKey());
+            at -= weight(e.getKey(), pool.size());
             if (at < 0) break;
         }
         return pool == null ? null : pool.get(random.nextInt(pool.size()));
