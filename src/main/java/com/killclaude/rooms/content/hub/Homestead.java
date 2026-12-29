@@ -139,9 +139,10 @@ public final class Homestead {
         Wilds.undergrowth(s, land);
         Cracks.draw(s, land, before);
         HubLanding.build(site, before);
+        HubKits.build(site, before);
         HubGate.build(site, before);
         HubStorage.build(site, before);
-        HubKits.build(site, before);
+        HubPond.build(site);
         HubRange.build(site, before);
         HubArena.build(site, before);
         HubClaudeHouse.build(site, before);
@@ -188,7 +189,7 @@ public final class Homestead {
         place(site, "class_hall", Items.CHEST);
         place(site, "range", Items.TARGET);
         place(site, "spare_east", Items.SHIELD);
-        place(site, "storage", Items.IRON_SWORD);
+        site.place("kits", HubKits.MIDDLE.x, HubKits.MIDDLE.y, HubKits.MIDDLE.z, Items.IRON_SWORD);
         place(site, "museum", Items.SKELETON_SKULL);
         place(site, "ranch", Items.LEAD);
         place(site, "workshop", Items.LEVER);

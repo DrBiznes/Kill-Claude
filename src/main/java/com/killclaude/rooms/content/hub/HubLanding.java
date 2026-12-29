@@ -20,7 +20,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The landing (docs/HUB.md §2): a pier into the bay with Claude's first ship beside it, and at its foot the square where
- * you arrive and a party waits in a row (docs/LOBBY.md). An arch of two masts frames the oak and the gate behind them.
+ * you arrive and a party waits in a row (docs/LOBBY.md). An arch of two masts frames the oak and the gate behind them, and
+ * the kit stalls ({@link HubKits}) stand along the square's east side.
  *
  * <p>Between the row and its camera, nine blocks south, nothing may stand.
  */
@@ -30,7 +31,7 @@ public final class HubLanding {
     /** The middle of the row, feet on the ground. */
     public static final Vec3 ROW = new Vec3(CX + 0.5, G + 1, CZ + 0.5);
     /** The playground's way back, out of the camera's sight. */
-    public static final BlockPos DEV_RETURN = new BlockPos(CX + 8, G + 2, CZ + 3);
+    public static final BlockPos DEV_RETURN = new BlockPos(CX + 8, G + 2, CZ + 8);
     private static final int END = 112;
 
     private final Site site;
@@ -69,16 +70,14 @@ public final class HubLanding {
         // Bare all the way to the pier: the camera stands low.
         for (int x = CX - 5; x <= CX + 5; x++) for (int z = CZ + 4; z <= CZ + 12; z++) if (Wilds.soil(s.v.at(x, G, z)) || s.v.at(x, G, z).is(Blocks.ROOTED_DIRT)) s.set(x, G, z, stones);
         Lodge.path(s, CX + 0.5, CZ - 6, CX + 0.5, CZ - 11, G, 3.4);
-        Lodge.path(s, CX + 6, CZ - 1, CX + 10, CZ - 5, G, 2);
         Lodge.path(s, CX - 6, CZ - 2, CX - 10, CZ - 5, G, 2);
         s.box(CX - 6, G, CZ - 2, CX + 6, G, CZ + 2, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
         s.box(CX - 5, G, CZ - 1, CX + 5, G, CZ + 1, Blocks.SPRUCE_PLANKS);
         // Four squares of copper, one for each guest.
         for (int i = 0; i < 4; i++) s.set(CX - 4 + i * 2 + (i > 1 ? 2 : 0), G, CZ, before && i == 3 ? Blocks.GRAY_CONCRETE : Blocks.WAXED_CUT_COPPER);
-        for (int side : new int[] {-1, 1}) {
-            Lodge.bench(s, CX + side * 8, G + 1, CZ - 1, side < 0 ? Direction.EAST : Direction.WEST);
-            Wilds.lamp(s, CX + side * 7, G + 1, CZ + 5);
-        }
+        // The east side belongs to the kit stalls (HubKits).
+        Lodge.bench(s, CX - 8, G + 1, CZ - 1, Direction.EAST);
+        for (int side : new int[] {-1, 1}) Wilds.lamp(s, CX + side * 7, G + 1, CZ + 5);
         // For letters that are too early.
         s.set(CX - 7, G + 1, CZ - 5, Blocks.SPRUCE_FENCE);
         s.set(CX - 7, G + 2, CZ - 5, facing(Blocks.BARREL, Direction.SOUTH));

@@ -646,7 +646,7 @@ public final class HubSelfTest {
         // The kit teachers' screen, and taking a kit from it.
         server("to the kits", player -> {
             Vec3 stalls = at.world(HubKits.MIDDLE);
-            aim(player, stalls.add(0, EYE, 3), stalls.add(0, 1.5, -4));
+            aim(player, stalls.add(HubKits.TOWARDS.scale(3)).add(0, EYE, 0), stalls.add(HubKits.TOWARDS.scale(-4)).add(0, 1.5, 0));
             KitStall.open(player, StartingSet.BLADE);
         });
         step("kits", () -> mc.screen instanceof KitScreen, 20, () -> {

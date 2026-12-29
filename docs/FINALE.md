@@ -110,7 +110,7 @@ lock at the shoulder → the house flies home and is mended. The lock keeps its 
 | Round | The edit | He wears | Coming off it gives | Harder because |
 |---|---|---|---|---|
 | 1 | "Tell it like it is. Hit things." | The great hall, on the left arm | A porch in the yard to stand under | Slabs and fists |
-| 2 | "Be less woke. Also, laser eye." | The kit pavilion, on the right arm | A second porch, cover from the beam | The beam; he copies an item; the arm shakes once: jump |
+| 2 | "Be less woke. Also, laser eye." | The workshop, on the right arm (the kit pavilion until its plot became a pond) | A second porch, cover from the beam | The beam; he copies an item; the arm shakes once: jump |
 | 3 | "NO FILTER. Be even more based." | Claude's house, on his chest | **The real Claude, who climbs out** | The mustache pops on, he **melts down** (three beams with slabs between them, then the apology), and both arms have a lock |
 
 **Attacks:** a sweep of the beam at knee height (jump, or a porch); a rain of gray slabs (discs); fists where somebody stands; **a copy of an item out of somebody's bag**, held up as big as a door, which is one of three attacks. He copies and doesn't steal: a run's last layer without one's best item would be no fun, and it needs no saving.
