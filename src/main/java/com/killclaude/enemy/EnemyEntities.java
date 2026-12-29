@@ -260,6 +260,10 @@ public final class EnemyEntities {
     public static final Enemy<CollectorEntity> COLLECTOR = Enemy.boss("collector", CollectorEntity::new, CollectorEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
 
+    /** The Frontier's last one (docs/layers/frontier). */
+    public static final Enemy<com.killclaude.enemy.boss.ExpressEntity> EXPRESS = Enemy.boss("express", com.killclaude.enemy.boss.ExpressEntity::new, com.killclaude.enemy.boss.ExpressEntity.HP_PER_ROUND)
+            .size(3.6f, 4.6f, 4.0f).shadow(2.2f).add();
+
     /** The Cache's branch bosses. */
     public static final Enemy<MagpieEntity> MAGPIE = Enemy.boss("magpie", MagpieEntity::new, MagpieEntity.HP_PER_ROUND)
             .size(2.4f, 3.2f, 2.4f).shadow(1.2f).add();

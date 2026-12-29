@@ -195,6 +195,7 @@ final class Storyboards {
         // Out of the dark with its lamp first.
         add("angler", creep(), vertigo(), crash(0.75).weight(0.7), looming());
         // Eight arms: all the way round them.
+        add("express", crane(), orbit(150, 34, 0.45).weight(1.6), crash(0.6), looming());
         add("collector", crane(), orbit(150, 30, 0.45).weight(1.6), crash(0.6), looming());
 
         // The Fine Print.

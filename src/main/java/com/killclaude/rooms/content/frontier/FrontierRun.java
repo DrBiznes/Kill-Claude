@@ -4,6 +4,7 @@ import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
+import com.killclaude.enemy.boss.ExpressEntity;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -121,6 +122,15 @@ public final class FrontierRun {
                 if (Math.hypot(x, z) <= far && Math.max(Math.abs(x), Math.abs(z)) > wide && !site.volume.isAir(x, FEET, z)) o.set(x, FEET, z, Sculpt.AIR);
             }
         });
+        // The Express's levers: it stands them up itself, and whoever throws one turns the table to face it.
+        for (int i = 0; i < 4; i++) {
+            int track = i;
+            BlockPos lever = ExpressEntity.lever(track).offset(0, FEET, 0);
+            site.interacts.add(new Site.Interact("lever_" + track, lever, (live, player) -> {
+                Vec3 middle = live.site.world(new Vec3(0, FEET, 0));
+                for (ExpressEntity express : live.level.getEntitiesOfClass(ExpressEntity.class, new net.minecraft.world.phys.AABB(middle, middle).inflate(48))) express.throwLever(track);
+            }));
+        }
         site.onExamStart = live -> {
             live.clearMonument();
             live.stage("table_clear");

@@ -2,7 +2,9 @@ package com.killclaude.rooms.content.frontier;
 
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Wings.Wing;
-import com.killclaude.rooms.content.cache.HoardArena;
+import com.killclaude.KcIds;
+import com.killclaude.enemy.boss.ExpressEntity;
+import com.killclaude.layout.FinalBoss;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 
@@ -27,5 +29,8 @@ public final class FrontierLayer {
     public static final Wing HEIST = new Wing(Heist.ID, Heist::build, null, Blocks.GRAY_WOOL, 0x7D8590,
             "A train robbery: a plain fight forward along a train, car by car, inside the cars and on their roofs. Every twenty seconds a signal gantry sweeps the roofs of the passenger cars and hits whoever stands there without ducking. Whoever falls off is put back.");
 
-    public static final Layer LAYER = new Layer(Frontier.ID, List.of(), (map, buildings) -> Frontier.build(), List.of(DERBY, FEW_SHOT, LAST_CALL, SHORT_FUSE, HEIST), List.of(HoardArena.COLLECTOR));
+    /** The locomotive on the turntable. Its levers are the land's ({@link FrontierRun}). */
+    public static final FinalBoss EXPRESS = new FinalBoss(KcIds.id("express"), false, (boss, floor, branches) -> ((ExpressEntity) boss).setYard(floor.yard("express")));
+
+    public static final Layer LAYER = new Layer(Frontier.ID, List.of(), (map, buildings) -> Frontier.build(), List.of(DERBY, FEW_SHOT, LAST_CALL, SHORT_FUSE, HEIST), List.of(EXPRESS));
 }

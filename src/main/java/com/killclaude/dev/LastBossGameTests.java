@@ -201,6 +201,57 @@ public final class LastBossGameTests {
         });
     }
 
+    /**
+     * The Express goes where the table points. Down a track with no buffer it gains nothing and runs over whoever is on the rail;
+     * into the buffer it is open, in every round, also when the buffer is moved. It leaves the floor as it found it.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void expressRunsIntoTheBuffer(GameTestHelper helper) {
+        Stage s = stage(helper, -320, 206);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        com.killclaude.enemy.boss.ExpressEntity boss = enter(s, EnemyEntities.EXPRESS.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        int[] opened = new int[4], down = {0}, run = {0}, safe = {0};
+        boolean[] was = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING) return;
+            // First down a wrong track, with somebody on the rail. Then always at the buffer, from beside the rail and out of the steam.
+            boolean wrong = boss.sheds() == 0 && boss.buffered() == 0;
+            int to = wrong ? boss.buffer() + 1 : boss.buffer();
+            if (Math.floorMod(to, 4) != boss.heading()) boss.throwLever(to);
+            Vec3 along = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(com.killclaude.enemy.boss.ExpressEntity.yawOf(boss.heading()));
+            if (wrong && hurt) run[0]++;
+            if (!wrong && hurt && state == EnemyState.ATTACK && boss.sheds() == 1 && boss.getDeltaMovement().lengthSqr() >= 0) safe[0] += boss.position().subtract(floor.middle).horizontalDistance() > 2 ? 1 : 0;
+            stand(s, wrong ? floor.middle.add(along.scale(9)) : floor.middle.add(new Vec3(-along.z, 0, along.x).scale(12)).add(along.scale(-10)));
+            if (boss.isDown()) {
+                if (!was[0]) opened[boss.round()]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.check(boss.position().subtract(floor.middle).horizontalDistance() > 15, "it is open away from the buffer");
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + boss.round());
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt while shut");
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] express in round {}, {}, opened {}, sheds {}, buffered {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), boss.sheds(), boss.buffered()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed() && floor.done, "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + Arrays.toString(opened));
+            helper.assertTrue(boss.sheds() == 1 && run[0] > 0, "down the wrong track " + boss.sheds() + " times, ran over somebody " + run[0] + " times");
+            helper.assertTrue(safe[0] == 0, "run over beside the rail " + safe[0] + " times");
+            helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
     /** The head is out of reach until every hand is empty. In round 3 what it let go is fetched once, and not a second time. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
     public static void collectorComesUpWithEmptyHands(GameTestHelper helper) {
