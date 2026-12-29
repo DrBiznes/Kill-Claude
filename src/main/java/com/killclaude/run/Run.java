@@ -270,6 +270,16 @@ public final class Run {
         return saving.next();
     }
 
+    /** The party's luck when this layer began: its chests are dealt with it, the same ones whenever the layer is built again. */
+    public double luckThen() {
+        return progress.luck / 100.0;
+    }
+
+    /** For the next layer, which deals its chests before anybody is in it: the luck of whoever is here now. */
+    void noteLuck() {
+        progress.luckLeaving = (int) Math.round(com.killclaude.combat.Luck.party(party()) * 100);
+    }
+
     /** What everybody takes along into the next layer: all they have, and full health. Not the wools, which belong here. */
     Map<UUID, CompoundTag> packsForNext() {
         Map<UUID, CompoundTag> out = new LinkedHashMap<>();

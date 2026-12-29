@@ -2,7 +2,6 @@ package com.killclaude.client.menu;
 
 import com.killclaude.KcIds;
 import com.killclaude.client.hud.Ui;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.Util;
@@ -12,11 +11,15 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector2i;
+import org.joml.Vector2ic;
 
 /**
  * Claude's drawing of a house, for the main menu and the pause menu (docs/HUD_AND_UI.md §6): white lines on blue paper, every room a button,
@@ -28,6 +31,10 @@ final class FloorPlan {
     private static final int HATCH = 0xFFE0896C;
     /** A quarter circle of this radius is a door. */
     private static final int DOOR = 11;
+    /** Milliseconds of pointing at a room before its tooltip comes. */
+    private static final int TIP_AFTER = 1200;
+    /** A room less wide than this cannot hold its drawing, your head and its door side by side. */
+    private static final int NARROW = 62;
 
     private final List<Room> rooms = new ArrayList<>();
     private final int startX, startY;
@@ -71,7 +78,7 @@ final class FloorPlan {
         long now = Util.getMillis();
         float step = 1 - (float) Math.exp((moved - now) / 60.0);
         moved = now;
-        float x = to == null ? startX : to.getX() + (to.empty ? to.getWidth() - 10 : Math.min(to.getWidth() / 2 + 4, to.getWidth() - 36)), y = to == null ? startY : to.getY() + to.getHeight() - 15;
+        float x = to == null ? startX : to.getX() + to.headAt(), y = to == null ? startY : to.getY() + to.getHeight() - 15;
         // Where you last pointed is where it stays.
         if (to != null) {
             headX = Mth.lerp(step, headX, x);
@@ -99,6 +106,8 @@ final class FloorPlan {
         final String id;
         private final @Nullable ResourceLocation icon;
         private @Nullable Component under;
+        private @Nullable Component tip;
+        private long pointedSince;
         private boolean big, empty, iconRight;
 
         Room(String id, int x, int y, int w, int h, Component text, @Nullable String icon, OnPress press) {
@@ -131,11 +140,29 @@ final class FloorPlan {
             return this;
         }
 
-        /** Shown after a moment, so it isn't in the way of somebody who only passes. */
+        /** Shown after a moment, so it isn't in the way of somebody who only passes. Under the room, where it covers neither Claude nor what he says. */
         Room tip(Component text) {
-            setTooltip(Tooltip.create(text));
-            setTooltipDelay(Duration.ofMillis(1200));
+            tip = text;
             return this;
+        }
+
+        /** Where your head stands in this room, from its left wall: between the drawing and the door. */
+        private int headAt() {
+            if (empty) return width - 10;
+            // A narrow or a low room has no place between the two: there your head stands where the drawing was.
+            return iconRight ? width - 38 : width < NARROW ? 9 : Math.min(width / 2 + 4, width - 36);
+        }
+
+        /** The tooltip's place: under the room and no further right than it, or over it where the screen ends. */
+        private Vector2ic under(int screenWidth, int screenHeight, int mouseX, int mouseY, int w, int h) {
+            int at = getY() + height + 6;
+            return new Vector2i(Math.max(4, Math.min(getX() + 3, getX() + width - w - 1)), at + h + 4 <= screenHeight ? at : getY() - h - 4);
+        }
+
+        @Override
+        public void updateWidgetNarration(NarrationElementOutput out) {
+            super.updateWidgetNarration(out);
+            if (tip != null) out.add(NarratedElementType.HINT, tip);
         }
 
         private boolean lit() {
@@ -188,8 +215,14 @@ final class FloorPlan {
             if (under != null) g.drawString(font, Ui.fit(font, under.getString(), room), x + 6, row, soft, false);
             int iconX = iconRight ? x + width - 42 : x + 6, iconY = iconRight ? y + 5 : y + height - 20;
             // A narrow room has only its door, and a long name in another language needs the place more.
-            if (icon != null && width >= 48 && (iconRight ? iconX > x + 8 + font.width(getMessage()) : iconY >= row - 1)) drawIcon(g, icon, iconX, iconY, soft);
+            boolean head = lit && (iconRight || width < NARROW);
+            if (icon != null && !head && width >= 48 && (iconRight ? iconX > x + 8 + font.width(getMessage()) : iconY >= row - 1)) drawIcon(g, icon, iconX, iconY, soft);
             g.pose().popPose();
+
+            Minecraft mc = Minecraft.getInstance();
+            if (!lit || tip == null || mc.screen == null) pointedSince = 0;
+            else if (pointedSince == 0) pointedSince = Util.getMillis();
+            else if (Util.getMillis() - pointedSince > TIP_AFTER) mc.screen.setTooltipForNextRenderPass(Tooltip.splitTooltip(mc, tip), this::under, true);
         }
 
         /** Four walls with an opening, and the door that swings into the room. */
@@ -210,7 +243,7 @@ final class FloorPlan {
         }
     }
 
-    /** A small square button with a drawing, and its name over it when you point at it. */
+    /** A small square button with a drawing. The menu writes its name beside the row when you point at it. */
     static final class Tool extends Button {
         static final int SIZE = 22;
         private final ResourceLocation icon;
@@ -224,6 +257,11 @@ final class FloorPlan {
             return this;
         }
 
+        /** Pointed at: the menu then writes its name beside the row of them. */
+        boolean lit() {
+            return visible && (isHovered() || isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard());
+        }
+
         Tool(int x, int y, Component text, ResourceLocation icon, boolean coloured, OnPress press) {
             super(x, y, SIZE, SIZE, text, press, DEFAULT_NARRATION);
             this.icon = icon;
@@ -232,7 +270,7 @@ final class FloorPlan {
 
         @Override
         protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            boolean lit = isHovered() || isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard();
+            boolean lit = lit();
             int x = getX(), y = getY();
             g.fill(x, y, x + SIZE, y + SIZE, lit ? Ui.IVORY : LINE);
             g.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, lit ? Ui.CLAY : PAPER);
@@ -241,14 +279,6 @@ final class FloorPlan {
                 g.fill(x + SIZE - 5, y - 2, x + SIZE + 2, y + 5, PAPER);
                 g.fill(x + SIZE - 4, y - 1, x + SIZE + 1, y + 4, Ui.CLAY);
             }
-            if (!lit) return;
-            Font font = Minecraft.getInstance().font;
-            int wide = font.width(getMessage()), at = Math.max(4, x + SIZE / 2 - wide / 2);
-            g.pose().pushPose();
-            g.pose().translate(0, 0, 2);
-            g.fill(at - 3, y - 13, at + wide + 2, y - 2, Ui.SLATE);
-            g.drawString(font, getMessage(), at, y - 11, Ui.IVORY, false);
-            g.pose().popPose();
         }
     }
 }

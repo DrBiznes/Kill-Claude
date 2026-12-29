@@ -1109,6 +1109,57 @@ public final class SmallEnemyGameTests {
         });
     }
 
+    /** It stands still for 1.2 seconds and hits once for 4. Hit while it waits, it fires nothing and needs two seconds. */
+    @GameTest(template = "empty", batch = "enemy_deadlock", timeoutTicks = 800)
+    public static void deadlockDrawsAndFumbles(GameTestHelper helper) {
+        Stage s = new Stage(helper);
+        com.killclaude.enemy.DeadlockEntity deadlock = s.add(EnemyEntities.DEADLOCK.get(), 0, 0, 7);
+        s.begin();
+        int[] step = {0}, since = {0};
+        float[] health = {0};
+        double[] stood = {0, 0};
+        helper.onEachTick(() -> {
+            since[0]++;
+            EnemyState state = deadlock.getEnemyState();
+            switch (step[0]) {
+                case 0 -> {
+                    if (state != EnemyState.TELEGRAPH) return;
+                    stood[0] = deadlock.getX();
+                    stood[1] = deadlock.getZ();
+                    next(step, since);
+                }
+                case 1 -> {
+                    if (state == EnemyState.TELEGRAPH) {
+                        check(helper, s.player.getHealth() == s.player.getMaxHealth(), "it hurts before it has drawn");
+                        check(helper, Math.hypot(deadlock.getX() - stood[0], deadlock.getZ() - stood[1]) < 0.3, "it walks while it waits");
+                        return;
+                    }
+                    check(helper, since[0] >= EnemyTimings.DEADLOCK_DRAW_TELEGRAPH - 1, "it fired after " + since[0] + " ticks");
+                    next(step, since);
+                }
+                case 2 -> {
+                    if (since[0] < 12) return;
+                    check(helper, Math.abs(s.player.getMaxHealth() - com.killclaude.enemy.DeadlockEntity.SHOT_DAMAGE - s.player.getHealth()) < 0.01, "the player has " + s.player.getHealth());
+                    next(step, since);
+                }
+                case 3 -> {
+                    if (state != EnemyState.TELEGRAPH || since[0] < 5) return;
+                    health[0] = s.player.getHealth();
+                    cut(s, deadlock);
+                    check(helper, deadlock.getEnemyState() == EnemyState.RECOVER, "a hit doesn't make it fumble");
+                    next(step, since);
+                }
+                case 4 -> {
+                    if (state == EnemyState.RECOVER) return;
+                    check(helper, since[0] >= com.killclaude.enemy.DeadlockEntity.FUMBLE_TICKS, "it had itself together after " + since[0] + " ticks");
+                    check(helper, s.player.getHealth() == health[0], "it fired although it fumbled");
+                    s.done();
+                }
+                default -> { }
+            }
+        });
+    }
+
     /** Its circle closes after two and a half seconds and lifts what is inside, its friend too. A hit spoils the line, and so does stepping out. */
     @GameTest(template = "empty", batch = "enemy_outliner", timeoutTicks = 1200)
     public static void outlinerDrawsItsCircle(GameTestHelper helper) {

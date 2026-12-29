@@ -5,6 +5,7 @@
   "killclaude.miniature.cold_storage": "winter backup DO NOT THAW",
   "killclaude.miniature.cache": "temp (safe to delete)",
   "killclaude.miniature.fine_print": "story draft 12 (ending TBD)",
+  "killclaude.miniature.frontier": "western (train leaves soon)",
   "killclaude.miniature.unknown": "???",
   "killclaude.miniature.played": "%s played",
   "killclaude.miniature.last": "Last on %s",

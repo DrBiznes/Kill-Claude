@@ -1,3 +1,12 @@
 {
-  "killclaude.frontier.rival": " · %s %s"
+  "killclaude.frontier.rival": " · %s %s",
+  "killclaude.frontier.barker": "The Barker",
+  "killclaude.boss.odds_on.sub": "The starter always wins",
+  "killclaude.boss.barker.sub": "30 shots. No refunds.",
+  "killclaude.frontier.derby.gate": "He shut the gate!",
+  "killclaude.frontier.derby.gate.sub": "Up the hay cart beside it, or jump the fence",
+  "killclaude.frontier.record.ever": "Best ever: %s, %s",
+  "killclaude.frontier.pay.derby": "The Derby, for how you rode it",
+  "killclaude.frontier.pay.few_shot": "Few-Shot, for how you shot it",
+  "killclaude.frontier.purse": "%s wins it: a purse of %s"
 }

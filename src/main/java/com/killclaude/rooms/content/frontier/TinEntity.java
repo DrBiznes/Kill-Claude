@@ -21,7 +21,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * The game that owns it says where it is, which loop it plays and what it does once, and keeps the boxes that a shot can hit.
  * Nothing touches it, nothing saves it.
  */
-public class TinEntity extends Entity implements GeoEntity {
+public class TinEntity extends Entity implements GeoEntity, com.killclaude.camera.Filmed {
     private static final EntityDataAccessor<String> KIND = SynchedEntityData.defineId(TinEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> LOOP = SynchedEntityData.defineId(TinEntity.class, EntityDataSerializers.STRING);
 
@@ -30,6 +30,11 @@ public class TinEntity extends Entity implements GeoEntity {
             "hit_left_hand", "hit_right_hand", "cabinet_open", "attack_bale", "start", "hurt"};
     private static final String[] HELD = {"hit", "telegraph_hat", "telegraph_megaphone", "telegraph_left_hand", "telegraph_right_hand", "rocket", "telegraph_bale", "jump",
             "rocket_off"};
+
+    /** Not to be seen yet: its film still shows the place without it, or it belongs to something that is being filmed. */
+    private static final EntityDataAccessor<Boolean> WAITS = SynchedEntityData.defineId(TinEntity.class, EntityDataSerializers.BOOLEAN);
+    private int shownAt = -1, upTicks = 20;
+    private String rises = "";
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -43,6 +48,50 @@ public class TinEntity extends Entity implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(KIND, "target_can");
         builder.define(LOOP, "idle");
+        builder.define(WAITS, false);
+    }
+
+    /**
+     * It comes in with a film, as a boss does (README §5: the third round is against the branch's machine): out of sight for
+     * {@code lead} ticks, then there, doing {@code rises} once.
+     *
+     * @param rises what it does as it appears, or "" for nothing: must be one of the things it can do once
+     * @param up    how long that takes
+     */
+    public void comesIn(int lead, String rises, int up) {
+        entityData.set(WAITS, true);
+        shownAt = tickCount + lead;
+        this.rises = rises;
+        upTicks = up;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide || shownAt < 0 || tickCount < shownAt) return;
+        shownAt = -1;
+        entityData.set(WAITS, false);
+        if (!rises.isEmpty()) act(rises);
+    }
+
+    @Override
+    public String filmId() {
+        return kind();
+    }
+
+    @Override
+    public net.minecraft.network.chat.Component filmName() {
+        return net.minecraft.network.chat.Component.translatable("killclaude.frontier." + kind());
+    }
+
+    @Override
+    public boolean waits() {
+        return entityData.get(WAITS);
+    }
+
+    @Override
+    public int getUpTicks() {
+        return upTicks;
     }
 
     /** @param kind the name of its files, such as {@code target_duck}; {@code target_duck_gold} is the duck in another paint */

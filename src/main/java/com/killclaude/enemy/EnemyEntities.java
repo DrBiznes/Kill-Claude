@@ -170,6 +170,12 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(2).own("fine_print")
             .says("A pencil that runs round you and draws a circle on the floor. Closed, everything inside pops up, its friends too. Step out, or hit it while it draws.").add();
 
+    /** The Frontier's own. On the Cursor's model, in leather brown, until its own is drawn. */
+    public static final Enemy<DeadlockEntity> DEADLOCK = Enemy.of("deadlock", DeadlockEntity::new)
+            .size(0.7f, 1.9f, 1.5f).shadow(0.35f).health(DeadlockEntity.MAX_HP).speed(DeadlockEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.SHOOTER).cost(3).perWave(2).own("frontier")
+            .says("A gunslinger. Stands quite still with a white line to you, then fires once along it, fast. Hit it while it waits and it fumbles: no shot, and two seconds stunned.").add();
+
     // ---- Met on layer 3 first
 
     /** One of them on the list, two in the fight: it brings its twin, and the cost is for both. */

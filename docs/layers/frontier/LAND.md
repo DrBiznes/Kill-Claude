@@ -35,7 +35,7 @@ x is east, z is south, the turntable is at (0, 0). Ground is y 64, the yard and 
 - Every front has its name on a board on the false front and on a hanging sign over the walk. A hanging sign holds about ten letters to a line; a game test fails if a line is longer.
 - **Something to climb:** crates at six fronts, up onto the awnings.
 - **Lamps:** sixteen oil lamps along the street. They are dark until the first wool.
-- **Grok was here, a little:** *"WELCOM TO TO FRONTEIR"* at the stage stop, and five of the same cactus. Claude's own four stand opposite, to compare. Not built: the second, gray Main Street across the first.
+- **Grok was here, a little:** *"WELCOM TO TO FRONTEIR"* at the stage stop, and five of the same cactus. Claude's own four stand opposite, to compare. His second Main Street is there too: gray paving straight across the first one beside the bank, through the alley, and behind the bank six gray fronts with their doors, awnings and misspelt names all on the side that faces away.
 
 ## 3. Shrines and chests
 
@@ -87,12 +87,16 @@ Two for each move (ROOMS §2d). All six pass `SecretChecks`: out of reach for th
 - **Two fords** of stones, at (86, -58) and (135, -33), a block higher than the bed. They are there before the river is.
 - Not built: the one with the boat rowing off in it.
 
+## In real runs
+
+Since 0.2.0-b5 a run's second layer is The Sandbox or The Frontier, by the seed (`Layers.ROUTE`), and its model stands on the hub's sixth worktable (`MiniWorld.ALL`). The Derby and Few-Shot have no rooms and no enemies, so their wool pays a whole branch (`Economy.wool`). With that the layer pays for 81% of what it sells, as The Sandbox does for 82%.
+
 ## The Lint Trap and who you fight
 
 - **The Lint Trap** is a room behind its front on Main Street: a counter with the three shelves, Pocket Fluff behind it on a step, hats on pegs. It sells **Quick Draw** ([LOCALS.md](../../LOCALS.md) §4): your first hit after 3 seconds without one deals 60% more. **Claude's call:** Rare, not Uncommon as first proposed, because every shop special is Rare and costs the same; and it counts hits, not shots fired, so a miss costs you nothing.
-- **The cast** is the design's list (`Cast.LISTS`): Token, Cursor, Ping, Spinner, Speculator, Linter, Daemon, Legacy. No Kite, which lives only in The Sandbox. A run draws seven of the eight.
+- **The cast** is the design's list (`Cast.LISTS`): Token, Cursor, Ping, Spinner, Speculator, Linter, Daemon, Legacy. No Kite, which lives only in The Sandbox. 
 - **Nothing fights in the open land** outside the corral's combat shrine and the finale, as in every other world. The enemies come in the shrine, the branches and the Express.
-- Not built: **Quickdraw**, the layer's own enemy. It stays Proposed until the layer has been played once.
+- **Deadlock** is the layer's own enemy, the design's Quickdraw under another name, because the shop's item is Quick Draw ([ENEMIES.md](../../ENEMIES.md)). It stands still with a white line to you for 1.2 seconds and fires once; hit it first and it fumbles. With it a run draws eight of nine.
 - Playground: **Next wool** on The Frontier's page (in a run started with *Play it*) does what the next wool does: lamps, then the flood, then the whistle. The weather button brings a dust storm. **The Lint Trap** on the LOCALS page starts a run at the shop.
 
 ## 8. Sky and storms
