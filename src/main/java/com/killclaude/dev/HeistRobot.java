@@ -76,7 +76,9 @@ final class HeistRobot {
         int after = on(() -> Passing.bends);
         until("a bend", 700, () -> Passing.bends > after);
         Vec3 crateWas = on(() -> live.bodyId("flat_1") == null ? null : SableBridge.position(live.level, live.bodyId("flat_1")));
-        waitTicks(120);
+        waitTicks(80);
+        quick("heist_bend");
+        waitTicks(70);
         for (int i = 0; i < 6; i++) {
             String id = "flat_" + i;
             log("  heist: after the bend {} is at {}", id, on(() -> live.bodyId(id) == null ? null : SableBridge.position(live.level, live.bodyId(id))));
@@ -99,7 +101,7 @@ final class HeistRobot {
             check(on(() -> live.isCleared(fight.id())), "the fight " + fight.id() + " was not won");
             for (String door : fight.opens()) check(on(() -> live.level.getBlockState(live.site.world(live.site.doors.get(door).cells().getFirst())).isAir()), "the fight " + fight.id() + " is won and " + door + " is shut");
         }
-        log("  heist: four cars won, the way to the wool is open");
+        log("  heist: four cars won, the way to the wool is open; {} enemies were put back from under the train or off a roof", on(() -> Heist.herded));
         act(RunManager::quit);
         waitTicks(20);
     }
