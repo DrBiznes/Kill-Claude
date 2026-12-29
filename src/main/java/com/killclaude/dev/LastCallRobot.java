@@ -9,6 +9,11 @@ import static com.killclaude.dev.RunSelfTest.quick;
 import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
 
+import com.killclaude.physics.SableBridge;
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.Combat;
+import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.boss.PlayerPianoEntity;
 import com.killclaude.KcIds;
 import com.killclaude.items.tool.ToolServer;
 import com.killclaude.rooms.content.frontier.LastCall;
@@ -44,6 +49,7 @@ final class LastCallRobot {
         check(on(() -> ToolServer.has(me())), "the button did not lend Tool Use");
         check(!shut(live, "tool_out"), "the tool is taken and the way on is shut");
         for (Site.Fight fight : live.site.fights) {
+            if (fight.id().equals("piano")) piano(run, live);
             RunSelfTest.fights(run, live, f -> f == fight);
             waitTicks(40);
             quick("last_call_" + fight.id());
@@ -53,6 +59,50 @@ final class LastCallRobot {
         log("  last call: four rooms won, the way to the wool is open");
         act(RunManager::quit);
         waitTicks(20);
+    }
+
+    /**
+     * The Player Piano: the robot stands through a tune, then flings a real keg into its top and hits it while its roll is torn.
+     * The keg is driven there, not thrown by a hand.
+     */
+    private static void piano(Run run, LiveSite live) {
+        Vec3 stand = live.site.world(new Vec3(0.5, 1, 168.5));
+        act(() -> run.teleport(me(), stand, 0));
+        until("The Player Piano", 800, () -> {
+            if (RunSelfTest.ticks % 40 == 0) run.teleport(me(), stand, 0);
+            return RunSelfTest.enemies(live.level).stream().anyMatch(e -> e instanceof PlayerPianoEntity p && p.getEnemyState() != EnemyState.SPAWNING && !p.waits());
+        });
+        PlayerPianoEntity boss = on(() -> (PlayerPianoEntity) RunSelfTest.enemies(live.level).stream().filter(e -> e instanceof PlayerPianoEntity).findFirst().orElseThrow());
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        int began = RunSelfTest.ticks, keg = 0, flung = 0;
+        while (!on(boss::isFreed)) {
+            if (RunSelfTest.ticks - began > 6000) throw new RunSelfTest.Failed("the piano: stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState()) + " after " + flung + " kegs, torn " + on(boss::torn));
+            EnemyState state = on(boss::getEnemyState);
+            int round = on(boss::round);
+            if (state == EnemyState.STUNNED) {
+                if (shots.add("down" + round)) quick("last_call_piano_r" + round + "_torn");
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 30).noCrit().hitStop(0)));
+                waitTicks(8);
+                continue;
+            }
+            if (state == EnemyState.ATTACK && on(boss::into) > 50 && shots.add("plays" + round)) quick("last_call_piano_r" + round + "_plays");
+            if (state == EnemyState.RECOVER) {
+                java.util.UUID body = live.bodyId("piano_" + keg++ % 6);
+                if (body != null) {
+                    flung++;
+                    for (int i = 0; i < 30 && on(boss::getEnemyState) == EnemyState.RECOVER; i++) {
+                        act(() -> SableBridge.drive(live.level, body, null, boss.top(), 0, 0, 0, 0.05, 14, 3));
+                        waitTicks(1);
+                    }
+                }
+            }
+            waitTicks(2);
+        }
+        log("  last call: the piano's roll was torn {} times by {} kegs", on(boss::torn), flung);
+        check(on(boss::torn) >= 3 && flung > 0, "kegs did not tear its roll: torn " + on(boss::torn) + " by " + flung);
+        PlaygroundSelfTest.aimAt = null;
+        waitTicks(100);
     }
 
     private static boolean shut(LiveSite live, String door) {

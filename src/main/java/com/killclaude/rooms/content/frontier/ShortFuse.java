@@ -1,5 +1,8 @@
 package com.killclaude.rooms.content.frontier;
 
+import net.minecraft.network.chat.Component;
+import com.killclaude.enemy.boss.StampMillEntity;
+import com.killclaude.enemy.EnemyEntities;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
@@ -129,6 +132,8 @@ public final class ShortFuse {
 
     /** A stick went off here, in the level's own coordinates. */
     static void blasted(LiveSite live, Vec3 at) {
+        Vec3 world = live.site.world(at);
+        for (StampMillEntity mill : live.level.getEntitiesOfClass(StampMillEntity.class, new net.minecraft.world.phys.AABB(world, world).inflate(8))) mill.blast(world);
         for (Site.Door door : live.site.doors.values()) {
             if (!door.id().startsWith("rock_") || open(live, door.id())) continue;
             if (door.cells().stream().noneMatch(cell -> Vec3.atCenterOf(cell).distanceTo(at) <= Dynamite.REACH)) continue;
@@ -218,12 +223,35 @@ public final class ShortFuse {
         site.sensors.add(new Site.Sensor("sticks_porch", box(-8, F, 148, 8, F + 5, 160), true, 1e9, live -> live.run.party().forEach(Dynamite::fill), null));
     }
 
-    /** 4. Where The Stamp Mill will stand. Until it does: an ordinary fight with an elite. */
+    /** 4. The Stamp Mill, and sticks that never run out. */
     private static void lastRoom(Site site, Sculpt s) {
         int cz = 186;
         Space.build(s, Sdf.cylinder(0.5, cz + 0.5, 18.3, F, F + 14), null, F, Space.Bays.round(0.5, cz + 0.5, 12));
         site.fights.add(new Site.Fight("mill", box(-17, F, cz - 17, 17, F + 5, cz + 17), List.of("mill_in"), List.of("mill_out"),
                 List.of(ground(-14, F, cz), ground(14, F, cz), ground(0, F, cz + 14), ground(-9, F, cz + 9), ground(9, F, cz + 9), ground(-13, F, cz - 4), ground(13, F, cz + 4), Site.air(-7, F + 8, cz + 5),
                         Site.air(7, F + 8, cz + 5)), 24, 3, true, null, null));
+        Vec3 middle = new Vec3(0.5, F, cz + 0.5);
+        site.bosses.put("mill", new Site.Boss(EnemyEntities.STAMP_MILL.id(), middle.add(0, 0, 8), (live, boss) -> ((StampMillEntity) boss).setRoom(new StampMillEntity.Room() {
+            {
+                live.after(100, () -> sticks(live, (StampMillEntity) boss));
+            }
+
+            @Override
+            public Vec3 centre() {
+                return live.site.world(middle);
+            }
+
+            @Override
+            public double radius() {
+                return 17;
+            }
+        }), (live, round) -> live.run.say(Component.translatable("killclaude.boss.stamp_mill.round" + round)), Dynamite::fill));
+    }
+
+    /** Sticks never run out while it stands. */
+    private static void sticks(LiveSite live, StampMillEntity mill) {
+        if (mill.isRemoved() || mill.isFreed()) return;
+        live.playersHere().forEach(Dynamite::fill);
+        live.after(100, () -> sticks(live, mill));
     }
 }

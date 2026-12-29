@@ -9,6 +9,10 @@ import static com.killclaude.dev.RunSelfTest.quick;
 import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
 
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.Combat;
+import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.boss.MailHookEntity;
 import com.killclaude.KcIds;
 import com.killclaude.rooms.content.frontier.Heist;
 import com.killclaude.rooms.level.LiveSite;
@@ -68,6 +72,7 @@ final class HeistRobot {
         log("  heist: fell off, and stands at {} again", on(() -> me().position().subtract(Vec3.atLowerCornerOf(live.site.origin))));
 
         for (Site.Fight fight : live.site.fights) {
+            if (fight.id().equals("van")) hook(run, live);
             RunSelfTest.fights(run, live, f -> f == fight);
             waitTicks(40);
             quick("heist_" + fight.id());
@@ -77,5 +82,60 @@ final class HeistRobot {
         log("  heist: four cars won, the way to the wool is open");
         act(RunManager::quit);
         waitTicks(20);
+    }
+
+    /**
+     * The Mail Hook: the robot lets itself be held once, then fetches a sack from a post each round, stands where the claw comes
+     * down and hits the hook while its claw is full. It ducks for the gantry.
+     */
+    private static void hook(Run run, LiveSite live) {
+        Vec3 stand = live.site.world(new Vec3(0.5, 1, 170.5));
+        act(() -> run.teleport(me(), stand, 0));
+        until("The Mail Hook", 800, () -> {
+            if (RunSelfTest.ticks % 40 == 0) run.teleport(me(), stand, 0);
+            return RunSelfTest.enemies(live.level).stream().anyMatch(e -> e instanceof MailHookEntity m && m.getEnemyState() != EnemyState.SPAWNING && !m.waits());
+        });
+        MailHookEntity boss = on(() -> (MailHookEntity) RunSelfTest.enemies(live.level).stream().filter(e -> e instanceof MailHookEntity).findFirst().orElseThrow());
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        int began = RunSelfTest.ticks;
+        while (!on(boss::isFreed)) {
+            if (RunSelfTest.ticks - began > 8000) throw new RunSelfTest.Failed("the hook: stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState()) + ", fed " + on(boss::fed) + ", held " + on(boss::held));
+            EnemyState state = on(boss::getEnemyState);
+            int round = on(boss::round);
+            act(() -> me().setShiftKeyDown(boss.warnsOfGantry()));
+            if (state == EnemyState.STUNNED) {
+                if (shots.add("full" + round)) quick("heist_hook_r" + round + "_full");
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 30).noCrit().hitStop(0)));
+                waitTicks(8);
+                continue;
+            }
+            if (state == EnemyState.ATTACK && on(boss::held) == 1 && on(boss::fed) == 0 && shots.add("held")) {
+                waitTicks(20);
+                quick("heist_hook_held");
+            }
+            boolean carries = on(() -> boss.carries(me()));
+            // Once with empty hands, to be held. After that only with a sack.
+            if (!carries && on(boss::held) > 0 && state != EnemyState.ATTACK) {
+                List<Vec3> sacks = on(boss::sacksHanging);
+                if (!sacks.isEmpty()) {
+                    Vec3 post = sacks.get(0), in = stand.subtract(post).multiply(1, 0, 0).normalize();
+                    act(() -> run.teleport(me(), post.add(in.scale(1.2)), 0));
+                    waitTicks(4);
+                    if (shots.add("sack" + round)) quick("heist_hook_r" + round + "_sack");
+                    continue;
+                }
+                // None hangs yet: on the middle line, away from where the claw comes down.
+                if (on(boss::warnsOfGrab)) act(() -> run.teleport(me(), boss.grabsAt().z > stand.z + 4 ? stand.add(0, 0, -6) : stand.add(0, 0, 12), 0));
+            } else if (on(boss::warnsOfGrab)) {
+                act(() -> run.teleport(me(), boss.grabsAt(), 0));
+            }
+            waitTicks(2);
+        }
+        act(() -> me().setShiftKeyDown(false));
+        log("  heist: the hook held the robot {} times and took {} sacks", on(boss::held), on(boss::fed));
+        check(on(boss::fed) >= 3 && on(boss::held) >= 1, "sacks did not fill its claw: fed " + on(boss::fed) + ", held " + on(boss::held));
+        PlaygroundSelfTest.aimAt = null;
+        waitTicks(100);
     }
 }

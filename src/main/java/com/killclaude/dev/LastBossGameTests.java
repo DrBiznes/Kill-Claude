@@ -13,6 +13,7 @@ import com.killclaude.enemy.boss.CollectorEntity;
 import com.killclaude.enemy.boss.ExamYard;
 import com.killclaude.enemy.boss.GhostwriterEntity;
 import com.killclaude.enemy.boss.ThermostatEntity;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -248,6 +249,227 @@ public final class LastBossGameTests {
             helper.assertTrue(boss.sheds() == 1 && run[0] > 0, "down the wrong track " + boss.sheds() + " times, ran over somebody " + run[0] + " times");
             helper.assertTrue(safe[0] == 0, "run over beside the rail " + safe[0] + " times");
             helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * The Player Piano's notes hit whoever stands in their row and nobody who has learned the tune. Only something thrown into its
+     * top opens it. Round 3 plays the first tune backwards.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void playerPianoPlaysItAgain(GameTestHelper helper) {
+        Stage s = stage(helper, -420, 206);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        boolean[] thrown = {false}, was = {false};
+        com.killclaude.enemy.boss.PlayerPianoEntity boss = enter(s, EnemyEntities.PLAYER_PIANO.get().create(s.level), middle.add(0, 0, 12), 1);
+        boss.setRoom(new com.killclaude.enemy.boss.PlayerPianoEntity.Room() {
+            @Override
+            public Vec3 centre() {
+                return middle;
+            }
+
+            @Override
+            public double radius() {
+                return 16;
+            }
+
+            @Override
+            public boolean struck(Vec3 top) {
+                boolean now = thrown[0];
+                thrown[0] = false;
+                return now;
+            }
+        });
+        int[] opened = new int[4], down = {0}, caught = {0}, dodged = {0}, tunes = {0, 0};
+        List<String> played = new ArrayList<>();
+        helper.onEachTick(() -> {
+            s.tick();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int into = boss.into();
+            int[] rows = boss.phrase();
+            if (boss.isDown()) {
+                if (!was[0]) opened[boss.round()]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + boss.round());
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt while it plays");
+            if (boss.round() != tunes[1]) {
+                tunes[1] = boss.round();
+                tunes[0] = 0;
+            }
+            if (into == 1) {
+                tunes[0]++;
+                played.add(boss.round() + ":" + Arrays.toString(rows));
+            }
+            // The first tune of each round is stood through in the row of its fourth note, which hits once. Later ones are danced:
+            // in the last note's row until the first has sounded, then in the first one's, which is over.
+            boolean stays = tunes[0] <= 1;
+            if (hurt) (stays ? caught : dodged)[0]++;
+            int row = stays ? rows[3] : into >= 0 && into <= com.killclaude.enemy.boss.PlayerPianoEntity.sounds(0) + 3 ? rows[7] : rows[0];
+            stand(s, boss.inRow(row, 10));
+            // After three tunes of a round a keg goes in.
+            if (state == EnemyState.RECOVER && tunes[0] >= 3) thrown[0] = true;
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] player piano in round {}, {}, opened {}, caught {}, dodged {}, played {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), caught[0], dodged[0], played));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.torn() == 3, "opened " + Arrays.toString(opened));
+            helper.assertTrue(caught[0] == 3 && dodged[0] == 0, "caught standing still " + caught[0] + " times, dancing " + dodged[0] + " times");
+            String one = played.get(0).substring(2), back = played.stream().filter(p -> p.startsWith("3:")).findFirst().orElse("").substring(2);
+            int[] first = boss.phrase();
+            helper.assertTrue(played.stream().filter(p -> p.startsWith("1:")).allMatch(p -> p.substring(2).equals(one)), "round 1 played " + played);
+            helper.assertTrue(played.stream().filter(p -> p.startsWith("2:")).map(p -> p.substring(2)).distinct().count() == 2, "round 2 played " + played);
+            helper.assertTrue(!back.equals(one) && back.contains(one.substring(1, 2)) && first.length == 8, "round 3 began with " + back);
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * The Stamp Mill: a blast between two stamps only rocks it, one under a stamp that is coming down opens it, and in round 3
+     * only under the cracked one. Whoever stands under a stamp is hit.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void stampMillLetsABlastIn(GameTestHelper helper) {
+        Stage s = stage(helper, -520, 206);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        com.killclaude.enemy.boss.StampMillEntity boss = enter(s, EnemyEntities.STAMP_MILL.get().create(s.level), middle, 1);
+        int[] opened = new int[4], down = {0}, caught = {0}, wrong = {0}, uncracked = {0};
+        boolean[] was = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING) return;
+            int round = boss.round();
+            if (hurt) caught[0]++;
+            // Under the middle stamp until it has hit once, then well away, behind it.
+            Vec3 away = boss.position().subtract(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(7));
+            stand(s, caught[0] == 0 ? boss.under(2) : away);
+            if (boss.isDown()) {
+                if (!was[0]) opened[round]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt while it stamps");
+            if (caught[0] == 0) return;
+            int into = boss.into();
+            // Once a round between two stamps, which only rocks it.
+            if (wrong[0] < round && into >= 0 && !boss.lets()) {
+                s.check(!boss.blast(boss.under(2)) && !boss.isDown(), "a blast between two stamps went in");
+                wrong[0]++;
+                return;
+            }
+            // In round 3 an uncracked stamp is coming down while the cracked one is not: nothing.
+            if (round == 3 && into >= 0 && !boss.lets() && uncracked[0] == 0) {
+                for (int beat = 0; beat < 5; beat++) if (Math.abs(into - com.killclaude.enemy.boss.StampMillEntity.lands(beat)) <= 2) {
+                    s.check(!boss.blast(boss.under(2)), "a blast under an uncracked stamp went in");
+                    uncracked[0]++;
+                }
+            }
+            if (wrong[0] >= round && boss.lets() && (round < 3 || uncracked[0] > 0)) {
+                s.check(!boss.blast(boss.under(2).add(9, 0, 0)), "a blast far from it went in");
+                s.check(boss.blast(boss.under(2)) && boss.isDown(), "a blast under a falling stamp did not go in");
+            }
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] stamp mill in round {}, {}, opened {}, caught {}, rocked {}, burst {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), caught[0], boss.rocked(), boss.burst()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.burst() == 3, "opened " + Arrays.toString(opened));
+            helper.assertTrue(caught[0] == 1, "a stamp hit somebody under it " + caught[0] + " times");
+            helper.assertTrue(boss.rocked() >= 3 && uncracked[0] > 0, "rocked " + boss.rocked() + " times, tried an uncracked stamp " + uncracked[0] + " times");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * The Mail Hook holds whoever stands under its claw with empty hands, and puts them back hurt. Whoever carries a sack from a
+     * post loses the sack instead, and only then is it open. Its gantry hits whoever stands and nobody who ducks.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void mailHookTakesTheSack(GameTestHelper helper) {
+        Stage s = stage(helper, -620, 206);
+        Vec3 at = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        com.killclaude.enemy.boss.MailHookEntity boss = enter(s, EnemyEntities.MAIL_HOOK.get().create(s.level), at, 1);
+        int[] opened = new int[4], down = {0}, hurtHeld = {0}, hurtGantry = {0}, hurtElse = {0}, gantries = {0};
+        boolean[] was = {false}, gantry = {false};
+        Vec3[] stays = {null};
+        helper.onEachTick(() -> {
+            s.tick();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int round = boss.round();
+            Vec3 ahead = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(180), middle = at.add(ahead.scale(12));
+            boolean sweeping = boss.warnsOfGantry();
+            if (sweeping && !gantry[0]) gantries[0]++;
+            if (hurt) (gantry[0] ? hurtGantry : boss.held() > 0 && boss.fed() == 0 && round == 1 ? hurtHeld : hurtElse)[0]++;
+            gantry[0] = sweeping;
+            // The first gantry is stood through, every later one ducked.
+            s.player.setPose(sweeping && gantries[0] > 1 ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
+            if (boss.isDown()) {
+                if (!was[0]) opened[round]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt with an empty claw");
+            if (state == EnemyState.ATTACK && boss.held() > 0 && hurtHeld[0] == 0 && round == 1) return; // it hangs out over the side
+            if (boss.held() == 0) {
+                // With empty hands, and staying where its claw comes down: held.
+                if (stays[0] == null) stays[0] = middle;
+                stand(s, stays[0]);
+                return;
+            }
+            if (!boss.carries(s.player)) {
+                List<Vec3> sacks = boss.sacksHanging();
+                // No sack to be had yet: out of the claw's way, each time it warns.
+                if (sacks.isEmpty() || round == 2 && gantries[0] < 2) {
+                    // On the middle line, which is out of reach of every post, at the end that is further from the claw.
+                    Vec3 near = middle.add(ahead.scale(-6)), far = middle.add(ahead.scale(6));
+                    if (boss.warnsOfGrab()) stays[0] = boss.grabsAt().distanceTo(near) > boss.grabsAt().distanceTo(far) ? near : far;
+                    stand(s, stays[0]);
+                }
+                else stand(s, sacks.get(0).add(1, 0, 0));
+                return;
+            }
+            // With a sack: stay put, and it comes for whoever is nearest.
+            if (boss.warnsOfGrab()) stand(s, boss.grabsAt());
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] mail hook in round {}, {}, opened {}, held {}, fed {}, hurt held {} gantry {} else {}, gantries {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), boss.held(),
+                boss.fed(), hurtHeld[0], hurtGantry[0], hurtElse[0], gantries[0]));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.fed() == 3, "opened " + Arrays.toString(opened) + ", fed " + boss.fed());
+            helper.assertTrue(boss.held() == 1 && hurtHeld[0] == 1, "held somebody " + boss.held() + " times and hurt them " + hurtHeld[0] + " times");
+            helper.assertTrue(gantries[0] >= 2 && hurtGantry[0] == 1, gantries[0] + " gantries hit somebody " + hurtGantry[0] + " times: once standing, never ducking");
+            helper.assertTrue(hurtElse[0] == 0, "hurt " + hurtElse[0] + " times by something else");
+            helper.assertTrue(boss.sacksHanging().isEmpty(), "sacks are left hanging");
             leave(s, boss);
         });
     }

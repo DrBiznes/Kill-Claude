@@ -9,6 +9,10 @@ import static com.killclaude.dev.RunSelfTest.quick;
 import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
 
+import com.killclaude.combat.DamageEvent;
+import com.killclaude.combat.Combat;
+import com.killclaude.enemy.EnemyState;
+import com.killclaude.enemy.boss.StampMillEntity;
 import com.killclaude.KcIds;
 import com.killclaude.rooms.content.frontier.Dynamite;
 import com.killclaude.rooms.content.frontier.FrontierModule;
@@ -75,6 +79,7 @@ final class ShortFuseRobot {
 
         // Rooms 3 and 4.
         for (Site.Fight fight : live.site.fights) {
+            if (fight.id().equals("mill")) mill(run, live);
             RunSelfTest.fights(run, live, f -> f == fight);
             waitTicks(40);
             quick("short_fuse_" + fight.id());
@@ -105,5 +110,64 @@ final class ShortFuseRobot {
 
     private static boolean shut(LiveSite live, String door) {
         return on(() -> !live.level.getBlockState(live.site.world(live.site.doors.get(door).cells().getFirst())).isAir());
+    }
+
+    /**
+     * The Stamp Mill: the robot sets a real stick at its feet with a one-second fuse a second before a stamp lands, once on
+     * purpose at the wrong time, and hits it while it is open. It stands still to do it; nobody has had to run from the stamps.
+     */
+    private static void mill(Run run, LiveSite live) {
+        Vec3 stand = live.site.world(new Vec3(0.5, 1, 176.5));
+        act(() -> run.teleport(me(), stand, 0));
+        until("The Stamp Mill", 800, () -> {
+            if (RunSelfTest.ticks % 40 == 0) run.teleport(me(), stand, 0);
+            return RunSelfTest.enemies(live.level).stream().anyMatch(e -> e instanceof StampMillEntity m && m.getEnemyState() != EnemyState.SPAWNING && !m.waits());
+        });
+        StampMillEntity boss = on(() -> (StampMillEntity) RunSelfTest.enemies(live.level).stream().filter(e -> e instanceof StampMillEntity).findFirst().orElseThrow());
+        PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+        java.util.Set<String> shots = new java.util.HashSet<>();
+        int began = RunSelfTest.ticks, sticks = 0;
+        boolean wrong = false;
+        while (!on(boss::isFreed)) {
+            if (RunSelfTest.ticks - began > 8000) throw new RunSelfTest.Failed("the mill: stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState()) + " after " + sticks + " sticks, burst " + on(boss::burst));
+            EnemyState state = on(boss::getEnemyState);
+            int round = on(boss::round), into = on(boss::into);
+            // Seven blocks before it, wherever it has walked to.
+            act(() -> run.teleport(me(), boss.position().add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(7)), boss.getYRot() + 180));
+            if (state == EnemyState.STUNNED) {
+                if (shots.add("open" + round)) quick("short_fuse_mill_r" + round + "_open");
+                act(() -> Combat.api().damage(DamageEvent.of(me(), boss, KcIds.id("selftest"), DamageEvent.Kind.MELEE, 30).noCrit().hitStop(0)));
+                waitTicks(8);
+                continue;
+            }
+            if (state == EnemyState.ATTACK && into > 60 && shots.add("stamps" + round)) quick("short_fuse_mill_r" + round + "_stamps");
+            if (!wrong && state == EnemyState.RECOVER) {
+                // Between two rounds of the beat: it only rocks.
+                wrong = true;
+                act(() -> Dynamite.set(live.level, boss.under(2).add(0, 0.1, 0), 20, me()));
+                waitTicks(24);
+                check(on(boss::rocked) == 1 && !on(boss::isDown), "a stick between two beats did more than rock it: rocked " + on(boss::rocked));
+                continue;
+            }
+            // A second before a stamp that lets a blast in lands.
+            boolean now = wrong && into >= 0 && on(() -> {
+                for (int beat = 0; beat < StampMillEntity.STAMPS; beat++) {
+                    if (StampMillEntity.lands(beat) - into != 20) continue;
+                    for (int stamp : boss.stamps(beat)) if (boss.cracked() < 0 || boss.cracked() == stamp) return true;
+                }
+                return false;
+            });
+            if (now) {
+                sticks++;
+                act(() -> Dynamite.set(live.level, boss.under(2).add(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(1)).add(0, 0.1, 0), 20, me()));
+                waitTicks(23);
+                continue;
+            }
+            waitTicks(1);
+        }
+        log("  short fuse: the mill burst {} times from {} timed sticks, rocked {} times", on(boss::burst), sticks, on(boss::rocked));
+        check(on(boss::burst) >= 3, "timed sticks did not go off inside it: " + on(boss::burst) + " of " + sticks);
+        PlaygroundSelfTest.aimAt = null;
+        waitTicks(100);
     }
 }
