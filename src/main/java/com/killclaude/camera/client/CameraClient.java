@@ -238,6 +238,12 @@ public final class CameraClient {
             case GATE -> play(new GateFilm(eye.add(look.scale(22)).add(0, 3, 0), look.scale(-1), () -> false));
             case ARRIVAL -> play(new ArrivalFilm());
             case ROLL -> ShipRoll.INSTANCE.start(payload.amount(), payload.entity());
+            case VOTES -> {
+                if (Projector.playing() instanceof BossFilm film) film.votes(payload.entity(), payload.amount() / 100, payload.amount() % 100);
+            }
+            case SKIP -> {
+                if (Projector.playing() instanceof BossFilm film && film.shows(payload.entity())) Projector.cut();
+            }
         }
     }
 }
