@@ -861,16 +861,24 @@ public final class RunSelfTest {
             act(() -> friend().teleportTo(was.x, was.y, was.z));
         }
         // Walked into, one after the other. What has no room stays, and comes along at the crossing.
-        for (int i = 0; i < lying && on(() -> RunManager.current() == run && !rewards(hub, me()).isEmpty()); i++) {
+        for (var next : on(() -> rewards(hub, me()))) {
+            if (on(() -> RunManager.current() != run)) break;
             int before = on(() -> rewards(hub, me()).size());
-            act(() -> {
-                var next = rewards(hub, me()).get(0);
-                me().teleportTo(next.getX(), next.getY(), next.getZ());
-            });
-            waitTicks(30);
-            if (on(() -> RunManager.current() == run && rewards(hub, me()).size() == before)) log("  one stayed on the ground: no room for it");
+            // Walked into more than once: the game takes a moment to see the robot where it was put.
+            for (int tries = 0; tries < 4 && on(() -> RunManager.current() == run && next.isAlive()); tries++) {
+                act(() -> me().teleportTo(next.getX() + 1.5, next.getY(), next.getZ()));
+                waitTicks(6);
+                act(() -> me().teleportTo(next.getX(), next.getY(), next.getZ()));
+                waitTicks(24);
+                if (on(() -> !com.killclaude.items.PackRules.hasRoom(me().getInventory(), next.getItem()))) break;
+            }
+            if (on(() -> RunManager.current() == run && rewards(hub, me()).size() == before)) {
+                boolean room = on(() -> com.killclaude.items.PackRules.hasRoom(me().getInventory(), next.getItem()));
+                log("  {} stayed on the ground: {}", next.getItem().getHoverName().getString(), room ? "there is room for it" : "no room for it");
+                check(!room, "the host walked into " + next.getItem().getHoverName().getString() + " from the boss and it stayed, " + on(() -> next.position().distanceTo(me().position())) + " blocks away, delay " + on(next::hasPickUpDelay));
+            }
         }
-        if (on(() -> RunManager.current() == run)) check(on(() -> me().getInventory().countItem(container)) > 0, "the host has no Heart Container from the boss");
+        if (on(() -> RunManager.current() == run)) check(on(() -> me().getInventory().countItem(container) > 0 || !com.killclaude.items.PackRules.hasRoom(me().getInventory(), new net.minecraft.world.item.ItemStack(container))), "the host has no Heart Container from the boss");
         act(() -> server.tickRateManager().setTickRate(TICK_RATE));
     }
 
