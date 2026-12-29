@@ -235,14 +235,9 @@ public final class MeleeGameTests {
     public static void chainsKeepToTheirTier(GameTestHelper helper) {
         for (var item : MeleeModule.ALL) {
             MeleeItem weapon = item.get();
-            double should = switch (ItemTiers.byRarity(new ItemStack(weapon).getRarity())) {
-                case COMMON -> 40;
-                case UNCOMMON -> 44;
-                case LEGENDARY -> 56;
-                default -> 50;
-            };
+            double should = com.killclaude.combat.loot.TierPower.melee(ItemTiers.byRarity(new ItemStack(weapon).getRarity()));
             double is = weapon.chain.perSecond();
-            if (Math.abs(is - should) > should * 0.08) helper.fail(weapon + " does " + is + " a second, not about " + should);
+            if (!com.killclaude.combat.loot.TierPower.fits(is, should)) helper.fail(weapon + " does " + is + " a second, not about " + should);
         }
         helper.succeed();
     }

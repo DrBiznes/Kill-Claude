@@ -14,18 +14,18 @@ public final class SpellTuning {
 
     // Spark Wand (Shock)
     public static final int SPARK_COOLDOWN = 7;
-    public static final double SPARK_DAMAGE = 5;
+    public static final double SPARK_DAMAGE = 7;
     public static final double SPARK_SEEK_RANGE = 12;
     /** How hard a spark turns toward its target each tick (0..1). */
     public static final double SPARK_TURN = 0.22;
     public static final double SPARK_CHAIN_CHANCE = 0.15;
-    public static final double SPARK_CHAIN_DAMAGE = 3;
+    public static final double SPARK_CHAIN_DAMAGE = 4;
     public static final double SPARK_CHAIN_RANGE = 6;
 
     // Ember Wand (Ignite)
     public static final int EMBER_COOLDOWN = 16;
-    public static final double EMBER_DAMAGE = 9;
-    public static final double EMBER_SPLASH = 5;
+    public static final double EMBER_DAMAGE = 17;
+    public static final double EMBER_SPLASH = 7;
     public static final double EMBER_SPLASH_RADIUS = 2.5;
     public static final int EMBER_BURN_TICKS = 3;
     public static final double EMBER_BURN_DAMAGE = 1;
@@ -34,7 +34,7 @@ public final class SpellTuning {
     public static final int FROST_COOLDOWN = 18;
     public static final int FROST_SHARDS = 5;
     public static final double FROST_SPREAD_DEGREES = 28;
-    public static final double FROST_DAMAGE = 4;
+    public static final double FROST_DAMAGE = 5;
     public static final int FROST_SLOW_TICKS = 40;
     public static final int FROST_LIFE = 14;
 
@@ -47,10 +47,10 @@ public final class SpellTuning {
     public static final int STRIKE_RECHARGE = 120;
     public static final int STRIKE_DELAY = 7;
     public static final double STRIKE_RADIUS = 3.5;
-    public static final double STRIKE_DAMAGE = 18;
+    public static final double STRIKE_DAMAGE = 24;
     public static final int STRIKE_CHAINS = 5;
     public static final double STRIKE_CHAIN_RANGE = 9;
-    public static final double STRIKE_CHAIN_DAMAGE = 7;
+    public static final double STRIKE_CHAIN_DAMAGE = 9;
 
     // Meteor (Ember Wand)
     public static final int METEOR_RECHARGE = 200;
@@ -58,18 +58,18 @@ public final class SpellTuning {
     public static final double METEOR_HEIGHT = 22;
     public static final double METEOR_RADIUS = 5;
     /** At the middle; half as much at the edge. */
-    public static final double METEOR_DAMAGE = 28;
+    public static final double METEOR_DAMAGE = 38;
 
     // Ice Wave (Frost Wand)
     public static final int WAVE_RECHARGE = 150;
     public static final int WAVE_LENGTH = 16;
     public static final double WAVE_HALF_WIDTH = 1.9;
-    public static final double WAVE_DAMAGE = 11;
+    public static final double WAVE_DAMAGE = 15;
     public static final int WAVE_FREEZE = 35;
 
     // Heavy Load: rocks out of the floor
     public static final int ROCK_COOLDOWN = 14;
-    public static final double ROCK_DAMAGE = 14;
+    public static final double ROCK_DAMAGE = 19;
     /** How long one rises before it flies, and how fast. */
     public static final int ROCK_RISES = 6;
     public static final double ROCK_RISE = 0.24;
@@ -81,12 +81,12 @@ public final class SpellTuning {
     public static final int LOAD_FLY = 9;
     public static final double LOAD_HEIGHT = 3.8;
     public static final double LOAD_RADIUS = 4.5;
-    public static final double LOAD_DAMAGE = 34;
+    public static final double LOAD_DAMAGE = 44;
 
     // Dark Mode: splinters of night
     public static final int NIGHT_COOLDOWN = 15;
     public static final int NIGHT_SPLINTERS = 3;
-    public static final double NIGHT_DAMAGE = 7;
+    public static final double NIGHT_DAMAGE = 8;
     public static final double NIGHT_SPEED = 1.8;
     public static final double NIGHT_TURN = 0.14;
 
@@ -99,9 +99,41 @@ public final class SpellTuning {
     /** Whoever is this near its middle is hurt every so many ticks, and their shots are gone. */
     public static final double MOON_REACH = 3;
     public static final int MOON_EVERY = 8;
-    public static final double MOON_DAMAGE = 6;
+    public static final double MOON_DAMAGE = 7;
     public static final double MOON_BURST_RADIUS = 5;
-    public static final double MOON_BURST_DAMAGE = 34;
+    public static final double MOON_BURST_DAMAGE = 46;
+
+    // Prompt Wand: a plain straight bolt
+    public static final int PROMPT_COOLDOWN = 7;
+    public static final double PROMPT_DAMAGE = 8;
+    public static final double PROMPT_SPEED = 2.4;
+
+    // Its big spell, Completion: a lance through everyone on the line
+    public static final int LANCE_RECHARGE = 120;
+    public static final int LANCE_DELAY = 4;
+    public static final double LANCE_RANGE = 28;
+    public static final double LANCE_HALF_WIDTH = 0.7;
+    public static final double LANCE_DAMAGE = 30;
+
+    // Stack Overflow: every cast in a row sends one spark more
+    public static final int STACK_COOLDOWN = 10;
+    public static final double STACK_DAMAGE = 3.5;
+    public static final int STACK_MOST = 5;
+    /** The row ends when nothing was cast for this long. */
+    public static final int STACK_GAP = 30;
+    /** Degrees between two sparks of one cast. */
+    public static final double STACK_FAN = 7;
+    /** So many hits a second would set every item off at once: each spark counts for this much of a hit. */
+    public static final double STACK_PROC = 0.6;
+
+    // Its big spell, Overflow: lightning on everyone near
+    public static final int OVERFLOW_RECHARGE = 240;
+    public static final int OVERFLOW_DELAY = 7;
+    public static final double OVERFLOW_RADIUS = 16;
+    public static final int OVERFLOW_MOST = 8;
+    public static final double OVERFLOW_DAMAGE = 36;
+    /** With nobody near it comes down where you aim, on whoever stands this close. */
+    public static final double OVERFLOW_LONE_RADIUS = 3.5;
 
     // Echo Wand (Echo)
     public static final int ECHO_COOLDOWN = 30;

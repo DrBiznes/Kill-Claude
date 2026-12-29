@@ -80,7 +80,7 @@ public final class SpellItems {
 
     // --- Wands ----------------------------------------------------------------------------------
 
-    public enum Wand { SPARK, EMBER, FROST, HEAVY_LOAD, DARK_MODE, ECHO, STATIC }
+    public enum Wand { SPARK, EMBER, FROST, HEAVY_LOAD, DARK_MODE, ECHO, STATIC, PROMPT, STACK_OVERFLOW }
 
     /**
      * LMB is unlimited casts on a short cooldown, and holding it keeps casting. RMB is the wand's big
@@ -114,6 +114,8 @@ public final class SpellItems {
                 case HEAVY_LOAD -> { Spells.rock(player); attackCooldown(player, SpellTuning.ROCK_COOLDOWN); }
                 case DARK_MODE -> { Spells.night(player); attackCooldown(player, SpellTuning.NIGHT_COOLDOWN); }
                 case ECHO -> { Spells.echo(player); attackCooldown(player, SpellTuning.ECHO_COOLDOWN); }
+                case PROMPT -> { Spells.prompt(player); attackCooldown(player, SpellTuning.PROMPT_COOLDOWN); }
+                case STACK_OVERFLOW -> { Spells.stack(player); attackCooldown(player, SpellTuning.STACK_COOLDOWN); }
                 default -> { return; }
             }
             player.swing(InteractionHand.MAIN_HAND, true);
@@ -132,6 +134,8 @@ public final class SpellItems {
                 case FROST -> SpellTuning.WAVE_RECHARGE;
                 case HEAVY_LOAD -> SpellTuning.LOAD_RECHARGE;
                 case DARK_MODE -> SpellTuning.MOON_RECHARGE;
+                case PROMPT -> SpellTuning.LANCE_RECHARGE;
+                case STACK_OVERFLOW -> SpellTuning.OVERFLOW_RECHARGE;
                 default -> 0;
             };
         }
@@ -147,6 +151,8 @@ public final class SpellItems {
                 case FROST -> Spells.iceWave(player);
                 case HEAVY_LOAD -> Spells.heavyLoad(player);
                 case DARK_MODE -> Spells.moon(player);
+                case PROMPT -> Spells.lance(player);
+                case STACK_OVERFLOW -> Spells.overflow(player);
                 default -> { return; }
             }
             double rate = Math.max(0.1, Combat.api().stats(player).get(Stat.COOLDOWN_RATE));

@@ -31,8 +31,8 @@ public final class LootTuning {
 
     /** One for each layer. */
     public static final int VERSIONS = 4;
-    /** How much more each version hits for, of the first one's damage. About what a layer adds to the difficulty by itself. */
-    public static final double VERSION_DAMAGE = 0.15;
+    /** How much more each version hits for, of the first one's damage. More than a layer adds to enemy health by itself (director/Economy.LAYER_HEALTH), so an old weapon falls behind and a new one does not. */
+    public static final double VERSION_DAMAGE = 0.25;
 
     // --- Weapon shrine --------------------------------------------------------------------------------
 

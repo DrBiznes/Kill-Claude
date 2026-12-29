@@ -6,7 +6,7 @@ public final class OwnTuning {
 
     // --- Token Stream ---------------------------------------------------------------------------------
 
-    public static final double TOKEN_STREAM_DAMAGE = 3.5;
+    public static final double TOKEN_STREAM_DAMAGE = 3.0;
     /** Degrees. Wide on purpose: it is a close-range gun, whatever the size of the map. */
     public static final double TOKEN_STREAM_SPREAD = 4.0;
     public static final int TOKEN_STREAM_FIRE_DELAY = 2;
@@ -18,7 +18,7 @@ public final class OwnTuning {
     // --- Rubber Duck Launcher -------------------------------------------------------------------------
 
     /** Everybody within DUCK_RADIUS of the burst takes all of it. */
-    public static final double DUCK_DAMAGE = 13;
+    public static final double DUCK_DAMAGE = 18;
     public static final double DUCK_RADIUS = 2.5;
     public static final int DUCK_FIRE_DELAY = 10;
     public static final int DUCK_MAGAZINE = 6;
@@ -36,7 +36,7 @@ public final class OwnTuning {
 
     // --- Pop-Up Blocker -------------------------------------------------------------------------------
 
-    public static final double WINDOW_DAMAGE = 4;
+    public static final double WINDOW_DAMAGE = 5;
     /** The window that makes it this many closes them all: this many times a window's damage, to everybody within WINDOW_RADIUS. */
     public static final int WINDOWS = 5;
     public static final double WINDOW_BANG = 4;
@@ -55,7 +55,7 @@ public final class OwnTuning {
 
     // --- 404 ------------------------------------------------------------------------------------------
 
-    public static final double LOST_DAMAGE = 24;
+    public static final double LOST_DAMAGE = 35;
     public static final int LOST_FIRE_DELAY = 12;
     public static final int LOST_MAGAZINE = 8;
     public static final int LOST_RELOAD_TICKS = 30;

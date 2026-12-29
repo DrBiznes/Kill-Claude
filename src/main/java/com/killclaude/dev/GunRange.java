@@ -20,7 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.phys.Vec3;
 
-/** A player on a test floor facing +Z, who never crits, and a 100 HP target {@code distance} blocks ahead. */
+/** A player on a test floor facing +Z, who never crits, and a 1,000 HP target {@code distance} blocks ahead. */
 record GunRange(ServerLevel level, BlockPos base, ServerPlayer player, LivingEntity target, Vec3 spot) {
     /** Golems this run put beside a target, so clearing strays leaves them. */
     private static final Set<IronGolem> BYSTANDERS = new java.util.HashSet<>();
@@ -39,6 +39,9 @@ record GunRange(ServerLevel level, BlockPos base, ServerPlayer player, LivingEnt
     private static IronGolem golem(ServerLevel level, Vec3 spot) {
         IronGolem golem = EntityType.IRON_GOLEM.create(level);
         golem.setNoAi(true);
+        // More than any one shot does, so what it lost is what the shot did.
+        golem.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        golem.setHealth(golem.getMaxHealth());
         golem.moveTo(spot.x, spot.y, spot.z, 180f, 0f);
         level.addFreshEntity(golem);
         return golem;
@@ -75,6 +78,8 @@ record GunRange(ServerLevel level, BlockPos base, ServerPlayer player, LivingEnt
     static IronGolem golem(GunRange range, int dx, int dz) {
         IronGolem golem = EntityType.IRON_GOLEM.create(range.level());
         golem.setNoAi(true);
+        golem.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        golem.setHealth(golem.getMaxHealth());
         Vec3 at = Vec3.atBottomCenterOf(range.base().offset(dx, 1, dz));
         range.level().getEntitiesOfClass(IronGolem.class, net.minecraft.world.phys.AABB.ofSize(at, 2, 3, 2), g -> g != range.target()).forEach(IronGolem::discard);
         golem.moveTo(at.x, at.y, at.z, 180f, 0f);

@@ -172,6 +172,45 @@ public final class SpellGameTests {
         });
     }
 
+    /** The Prompt Wand's bolt and its lance through two in a row; Stack Overflow sends one spark more each cast, and its lightning finds everyone near. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "spells_newer", timeoutTicks = 200)
+    public static void promptAndStackWork(GameTestHelper helper) {
+        Stage s = new Stage(helper, NEW);
+        s.sheetNoCrit();
+        s.cannotDie();
+        LivingEntity target = standing(s, 0, 6), behind = standing(s, 0, 9);
+        double[] hp = new double[2];
+        Runnable aim = () -> {
+            s.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+            hp[0] = target.getHealth();
+            hp[1] = behind.getHealth();
+        };
+        helper.onEachTick(s::tick);
+        cast(helper, s, 5, SpellModule.PROMPT_WAND.get(), false, aim);
+        helper.runAtTickTime(20, () -> s.near(hp[0] - target.getHealth(), SpellTuning.PROMPT_DAMAGE, "a prompt"));
+        cast(helper, s, 25, SpellModule.PROMPT_WAND.get(), true, aim);
+        helper.runAtTickTime(25 + SpellTuning.LANCE_DELAY + 4, () -> {
+            s.near(hp[0] - target.getHealth(), SpellTuning.LANCE_DAMAGE, "the lance, on the first");
+            s.near(hp[1] - behind.getHealth(), SpellTuning.LANCE_DAMAGE, "the lance, on the one behind");
+        });
+        // Three casts in a row: one spark, two, three.
+        cast(helper, s, 50, SpellModule.STACK_OVERFLOW.get(), false, aim);
+        for (int i = 1; i < 3; i++) cast(helper, s, 50 + i * SpellTuning.STACK_COOLDOWN, SpellModule.STACK_OVERFLOW.get(), false, () -> {});
+        helper.runAtTickTime(100, () -> s.near(hp[0] + hp[1] - target.getHealth() - behind.getHealth(), 6 * SpellTuning.STACK_DAMAGE, "six sparks"));
+        // After a pause the row starts over.
+        cast(helper, s, 100 + SpellTuning.STACK_GAP + 5, SpellModule.STACK_OVERFLOW.get(), false, aim);
+        helper.runAtTickTime(160, () -> s.near(hp[0] + hp[1] - target.getHealth() - behind.getHealth(), SpellTuning.STACK_DAMAGE, "one spark after a pause"));
+        cast(helper, s, 165, SpellModule.STACK_OVERFLOW.get(), true, aim);
+        helper.runAtTickTime(165 + SpellTuning.OVERFLOW_DELAY + 4, () -> {
+            s.near(hp[0] - target.getHealth(), SpellTuning.OVERFLOW_DAMAGE, "the lightning, on the first");
+            s.near(hp[1] - behind.getHealth(), SpellTuning.OVERFLOW_DAMAGE, "the lightning, on the one behind");
+            target.discard();
+            behind.discard();
+            s.done();
+        });
+    }
+
     /** Undo goes back and heals but not through a wall that wasn't there, the firewall stops shots of any colour, and the shower rains. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "spells_scrolls", timeoutTicks = 300)

@@ -147,8 +147,12 @@ public final class Economy {
     // Difficulty, in the shape Risk of Rain 2 has it: what a run has done so far adds up, and every layer behind it multiplies the
     // sum. Where they count minutes, we count finished branches and the minutes in the main area. docs/LOOT.md compares the two.
     public static final double STEP_PER_BRANCH = 0.08, PER_MINUTE = 0.025, PER_LAYER = 1.15, MAX_DIFFICULTY = 2.5;
-    /** How much of the difficulty also goes into enemy health, a boss's health, and how hard they all hit. */
-    public static final double HEALTH_SHARE = 0.8, BOSS_HEALTH_SHARE = 0.4, HIT_SHARE = 0.4;
+    /**
+     * How much of the difficulty also goes into enemy health, a boss's health, and how hard they all hit. Health takes all of it
+     * since 2026-12-29: with a weapon's version worth 25% (combat/loot/LootTuning), one kept up to date stays about where it was,
+     * and one left at version 1 falls behind by a tenth more each layer (docs/TIERS.md §2a).
+     */
+    public static final double HEALTH_SHARE = 1.0, BOSS_HEALTH_SHARE = 0.4, HIT_SHARE = 0.4;
 
     /**
      * @param pace     how fast it rises, from the run's temperature
