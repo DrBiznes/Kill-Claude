@@ -141,6 +141,40 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
 
+## 3a. The whole game: what exists, and the order to build it
+
+The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
+
+| Part | What | How far |
+|---|---|---|
+| Layer 1 | The Terraces | **Built, in runs.** james has played it many times |
+| Layer 2 | The Sandbox | **Built, in runs.** james has played it |
+| Layer 2 | The Frontier | **Built, in runs** since PR 263. Robots only, as far as the docs say |
+| Layer 2, after 0.1.0 | Cold Storage | **Built, in runs as layer 3.** james played it on 2026-12-29: the land is good, all its branches need serious revisions. The move to layer 2 is planned, not done ([what it needs](layers/COLD_STORAGE_AS_LAYER_2.md)) |
+| Layer 3 | The Cache | **Built, in runs** |
+| Layer 3 | The Fine Print | **Built, in runs.** Robots only |
+| Layer 3 | Latent Space | **Designed** (PR 226). Nothing built |
+| Layer 4 | New World | **Designed** (PR 226, open). james has read it and changed it. Nothing built |
+| The ending | The Long Way Home, Mecha Grok | **Built.** A robot has won it. james hasn't played it yet |
+| The other way | The trial that unlocks a modifier | **Designed** on New World's page, §6. Greed can be switched on freely meanwhile |
+| Between layers | Talk to the freed Keeper to go on; Tokens reset | **Decided** on 2026-12-29, in work in other threads |
+| The loop | Layers 5 and 6, the taken-over look | **An idea with rules:** james's rules are decided, the rest is proposed (WHOLE_GAME §5) |
+| Loop-only worlds | The Benchmark | **A start:** a picture and a page (PR 226) |
+| Layer 7 | A new world, always the same | **An idea.** One suggestion in WHOLE_GAME §6 |
+| The new final boss | | **An idea.** The same |
+| Worlds for later | The High Seas, The Outpost | **Starts,** a page each (PR 226). Proposed, james hasn't read them |
+| Worlds for later | The Workshop, The Cookie Jar, The Server Farm, The Gallery | **A row each** in STORY §4 |
+
+**The order** (**Decided**, james, 2026-12-29: the main game first, looping after it, layer 7 and its boss last):
+
+1. **The main game.**
+   1. 0.1.0 as it stands, layers 1 to 3 and the ending, with what the playtest of 2026-12-29 asked for. james plays the ending.
+   2. Cold Storage moves to layer 2.
+   3. The layer 4 update: New World, the other ending with Greed's trial, then Latent Space. The route gets its fourth step and the ending follows layer 4. That is the first complete game.
+   All of it is built so that the loop needs no rebuilding: WHOLE_GAME §7.
+2. **The loop:** the choice at the Keep, layers 5 and 6, the taken-over look, one loop-only world, and until layer 7 exists the way home after layer 6.
+3. **Layer 7 and the new final boss,** and more loop-only worlds.
+
 ## 4. What agents may decide alone
 
 | Go ahead, and write it down | Ask james first |
@@ -163,6 +197,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **What stands out in The Workshop, and gets you around:** a giant seesaw that throws you? (**Proposed**, ROOM_KIT §4f) | Yes. Tried in the playground first |
 | **Which songs play where, and does the water and air sound right?** Listen in the playground, under MUSIC and WATER AND AIR (SOUND §3a, §4a), once PR 183 is in the build | Our first choice plays |
 | **Is the sand yacht fun now?** It is faster and drags crates out of the sand. In the playground under SAND YACHT, and in The Sandbox behind the castle | It stays as it is |
+| **The loop and layer 7:** five questions with a suggested answer each ([WHOLE_GAME.md](WHOLE_GAME.md) §8) | The suggestions. Nothing of it is built before the main game is done |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer

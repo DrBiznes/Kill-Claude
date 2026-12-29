@@ -110,6 +110,7 @@ Most are shared between some layers, few are on all of them, and each layer has 
 | **Legacy** | | ● | ● | ● | The only heavy one, and every layer from the second needs one |
 | **Crawler** | | ● | | | Layer 2's own |
 | **Kite**, **Digger**, **Bucket** | | ● | | | The Sandbox's own, see below |
+| **Deadlock** | | ● | | | The Frontier's own, see below |
 | **Captcha**, **Guardrail** | | | ● | | Layer 3's own |
 | **Outliner** | | | ● | | The Fine Print's own, see below |
 | **Race Condition**, **Broadcaster** | | | ● | ● | |
@@ -186,6 +187,7 @@ They share three, so the two feel different, and each has what a cast needs (§3
 | **Cold Start** (Cold Storage) | `GROUND` `NORMAL` `AMBUSHER` | 3 | 35 | Stands in a block of ice. Come within 5 or hit it and the ice cracks for 1.0 s. It jumps at where you stood, circle of 1.6, 3. Slow for its first 3 s, then it jumps again every few seconds. After 25 s it wakes by itself, so nobody has to look for the last one | Wake it when you want to. Or push it, block and all: 9 far, 18 on ice, 8 for each it meets |
 | **Evictor** (The Cache) | `GROUND` `FODDER` `SWARMER` `LOBBER` `LAUNCHABLE` | 2 | 16 | A hermit crab in a filing box. Takes the nearest loose thing within 12, a crate or barrel of mass 1 at most, an item, a dropped Token, and carries it over its head. Within 6.5 of you it throws it after 0.7 s: 3 with a drawer of its box, a crate by its weight (a push crate 1.5). With nothing to carry it pinches, 1.6 | Hit it and it drops the thing. Killed, it gives back a Token more than it took |
 
+- **Deadlock** (The Frontier): `GROUND` `NORMAL` `SHOOTER`, 3, 30 health. A gunslinger, first designed as Quickdraw and renamed because the shop there sells Quick Draw. Walks up to 14 or nearer, then stands quite still for 1.2 s with a white line to where you are, and fires once along it, 40 blocks a second. 4. **Hit it while it waits and it fumbles:** no shot, 2 s stunned. It never draws on somebody it can't see. Your answer: shoot first, step off the line, or step behind anything. On the Cursor's model in leather brown until it has its own (`telegraph_draw` 1.2, `attack_draw`). The Frontier's list is `Cast.LISTS`: Token, Cursor, Ping, Spinner, Speculator, Linter, Daemon, Legacy.
 - **Outliner** (The Fine Print): `GROUND` `NORMAL` `AMBUSHER`, 3, 30 health. A pencil that draws a circle of 3 round where you stand in 2.5 s; closed, what is inside pops up, 3, its friends too. All of it is in [layers/fine_print/README.md](layers/fine_print/README.md) §8.
 - **For levels:** `EvictorEntity.steal(holes, gone)` makes it the thief of Finders Keepers: it only takes items, never attacks while it carries one, and is gone with it at the nearest hole.
 - **On ice:** while a Drift slides or a Cold Start is frozen, `KcEnemy.slidesByItself` is true. Whatever else makes enemies slide has to leave them alone then, or both rules hit.

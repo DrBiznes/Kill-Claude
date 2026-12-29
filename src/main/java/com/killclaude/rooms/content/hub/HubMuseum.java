@@ -41,7 +41,7 @@ public final class HubMuseum {
     public static final List<Case> CASES = cases();
 
     /** How many of them are inside. Those have a cloth while they are free. */
-    public static final int HALL = CASES.size() - 4;
+    public static final int HALL = CASES.size() - 5;
 
     private static List<Case> cases() {
         List<Case> out = new ArrayList<>();
@@ -51,7 +51,7 @@ public final class HubMuseum {
         for (int z = Z0 + 3 + Math.floorMod(Z1 - Z0, 2); z < Z1 - 2; z += 2) out.add(new Case(new BlockPos(X1 - 1, F + 2, z), Direction.WEST));
         for (int x : new int[] {CX + 8, CX + 6, CX + 4}) out.add(new Case(new BlockPos(x, F + 2, Z1 - 1), Direction.NORTH));
         // When the hall is full, the next ones stand between the columns outside.
-        for (int x : new int[] {CX - 5, CX + 5, CX - 7, CX + 7}) out.add(new Case(new BlockPos(x, F + 2, Z1 + 1), Direction.SOUTH));
+        for (int x : new int[] {CX - 5, CX + 5, CX - 7, CX + 7, CX + 3}) out.add(new Case(new BlockPos(x, F + 2, Z1 + 1), Direction.SOUTH));
         return List.copyOf(out);
     }
 

@@ -1,6 +1,5 @@
 package com.killclaude.rooms.level;
 
-import com.killclaude.combat.Luck;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
@@ -168,14 +167,8 @@ public final class SiteLoot implements SavePart {
         chests.give(player, java.util.Objects.requireNonNull(chests.spot(RunChests.BIG)), loot);
     }
 
-    /** The party's when the layer began, in hundredths among the facts: whoever comes back to a saved run finds the same chests. */
-    private double luck() {
-        if (live.facts().mark("noted", "luck")) live.facts().set("noted", "luck_then", (int) Math.round(Luck.party(live.run.party()) * 100));
-        return live.facts().count("noted", "luck_then") / 100.0;
-    }
-
     void setup() {
-        dealt = ChestDeal.deal(live.site, live.run.seed(), luck());
+        dealt = ChestDeal.deal(live.site, live.run.seed(), live.run.luckThen());
         dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing(), spot.reach() != Site.Reach.HIDDEN));
         BlockPos big = live.site.bigChest;
         if (big != null) {
