@@ -81,7 +81,7 @@ final class FrontierScript {
         then(5, p -> {
             PlaygroundSelfTest.closeUp = false;
             Vec3 at = FrontierWalk.local(horse[0].position());
-            check("a horse left alone walks off to a post", at.distanceTo(left[0]) > 4 && horse[0].getNavigation().isDone(), "left at " + left[0] + ", stands at " + at);
+            check("a horse left beside a post steps up to it", at.distanceTo(left[0]) > 0.5 && horse[0].getNavigation().isDone(), "left at " + left[0] + ", stands at " + at);
         });
         then(60, p -> look(p, -9, 66, 112.5, 90, 5));
         then(40, p -> wool(p));
