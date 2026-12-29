@@ -35,7 +35,9 @@ public final class HudLayout {
         LOCATOR,
         TOKENS,
         /** What Claude offers, with the keys for yes and no. */
-        OFFER;
+        OFFER,
+        /** The chat, drawn by {@code client.chat}: it grows up from the bottom left and never reaches the offer box. */
+        CHAT;
 
         /** Moved by this share of the screen's width and height, so that a new window size or GUI scale keeps it where it was put. */
         private float x, y;
@@ -78,6 +80,10 @@ public final class HudLayout {
                 case LOCATOR -> new int[] {w / 2 - 91, h - 36, 182, 14, w / 2, h - 27};
                 case TOKENS -> new int[] {w / 2 - 95 - 45, h - 22, 45, 22, w / 2 - 95, h};
                 case OFFER -> new int[] {6, h / 2 - OfferHud.HEIGHT / 2, OfferHud.WIDTH, OfferHud.HEIGHT, 6, h / 2};
+                case CHAT -> {
+                    int top = Math.max(h / 2 + 37, h - 40 - 90), wide = Math.min(220, w - 12);
+                    yield new int[] {6, top, wide, h - 40 - top, 6, h - 40};
+                }
             };
         }
 
