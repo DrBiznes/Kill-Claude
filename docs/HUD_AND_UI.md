@@ -339,9 +339,9 @@ does is in GAME_DESIGN §2.1.
   - **The first time after starting the game** it is dark and says *Press any key*, which turns on the lamp. Singleplayer, Continue and Host Multiplayer fly into the little world.
   - **Before the win a gray block turns up** after a while, the lamp goes cold, and he says *"I didn't put that there."* He throws it out. It hints at Grok and never names him (STORY §2b).
   - It needs no world: boxes with our world models, players' skins and Minecraft's blocks, drawn with two shaders of its own (`shaders/core/workshop*`). It moves nothing when Minecraft's Panorama Scroll Speed is 0.
-  - In a small window the legal line has no room under or beside the plan and stands only on the dark screen.
+  - **The legal line stands under the plan,** as wide as it, on the dark and off the bench. Where the full size has no room it is written smaller, in whole screen pixels. Only a window with nothing left under the plan (854x480, 1280x720) keeps the old way: bottom right on the dark screen, and gone once the lamp is on.
   - **Nothing lies over anything else** (asked by james, 2026-12-29). Visitors stand in a row along the front edge of the lowest terrace, before the garden, so nobody is inside a tree whatever is planted.
-    A room's tooltip opens under the room, never over Claude or his bubble. The name of a small icon is written in the corner, in place of who drew it. Your head stands between a room's drawing and its door.
+    A room's tooltip opens under the room, never over Claude or his bubble. The name of a small icon is written in the corner, in place of who drew it. Your head stands between a room's drawing and its door; in a narrow room, and in the pause menu's low ones, it takes the drawing's place.
     Beside a plan that takes most of a narrow window (4:3, 5:4) the view steps back until the bench fits, and the bubble has shorter lines.
 - **Two looks** (**Decided**, STORY §2a), picked from the save by `Menus.saved()`:
   | | Before Claude is saved | After |

@@ -283,7 +283,7 @@ public final class MainMenuScreen extends TitleScreen {
             g.pose().scale(2, 2, 1);
             g.drawString(font, text, 0, 0, Ui.IVORY);
             g.pose().popPose();
-            legal(g, 6, 9);
+            if (!finePrint(g)) legal(g, 6, 9);
             return;
         }
 
@@ -299,11 +299,34 @@ public final class MainMenuScreen extends TitleScreen {
         if (tool == null) g.drawString(font, Component.translatable("killclaude.menu.drawn_by"), noteX + 5, noteY + 12, FloorPlan.SOFT, false);
         else g.drawString(font, Ui.fit(font, tool.getString(), LEFT + SHEET_W - 4 - noteX - 5), noteX + 5, noteY + 12, Ui.IVORY, false);
 
-        if (y + SHEET_H + 22 <= height) legal(g, 6, 2);
+        if (finePrint(g)) {
+        } else if (y + SHEET_H + 22 <= height) legal(g, 6, 2);
         else legal(g, LEFT + SHEET_W + 10, 3);
         bubble(g);
         renderables.forEach(r -> r.render(g, mouseX, mouseY, partialTick));
         plan.head(g);
+    }
+
+    /**
+     * The legal line under the plan and as wide as it, where it lies on the dark and not on the bench. Where the full size has no room it is
+     * written smaller, in whole screen pixels so that it stays sharp.
+     *
+     * @return false if there is no room under the plan even for the smallest
+     */
+    private boolean finePrint(GuiGraphics g) {
+        int scale = (int) minecraft.getWindow().getGuiScale(), under = sheetY() + SHEET_H + 6;
+        for (int pixels = scale; pixels >= 1; pixels--) {
+            float size = pixels / (float) scale;
+            List<FormattedCharSequence> lines = font.split(Component.translatable("killclaude.menu.legal"), (int) (SHEET_W / size));
+            if (under + lines.size() * 10 * size > height) continue;
+            g.pose().pushPose();
+            g.pose().translate(LEFT, under, 0);
+            g.pose().scale(size, size, 1);
+            for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), 0, i * 10, 0xFFA59C90);
+            g.pose().popPose();
+            return true;
+        }
+        return false;
     }
 
     /** At the bottom right. A small window has no room for it under or beside the plan, and shows it only before the lamp is on. */
