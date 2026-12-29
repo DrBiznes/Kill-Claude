@@ -15,7 +15,7 @@ Everything here is Claude's call unless marked.
 - A custom element of its own: **mail tubes first, the paper plane later** (§3).
 - Old Claude versions with their old, worse buildings, who talk. The newer ones gossip about them.
 - Both versions of the hub are alike. The first has "minor changes and griefing from grok like cracks showing but not obvious" (§5).
-- A little speed in the hub, because Claude built a beacon: "like you gathered all the resources for it in survival like its your survival world base you know?"
+- Speed in the hub, two steps of it (james, 2026-12-29: "a bit more"), because Claude built a beacon: "like you gathered all the resources for it in survival like its your survival world base you know?"
 - A training ground you can walk to, for trying weapons on dummies. The playground is not part of the hub: it stays our test world, on its own button in the main menu.
 - The minimap and the locator bar work here. Places are marked **on the bar only,** never with big markers in the world. (The easter eggs and the early Claudes' houses are not marked: Claude's call.)
 - The humor we have stays, and it is never mean to Claude: "you dont have to be mean to yourself the current humor is good".
@@ -78,7 +78,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 ### 2b. The buildings overhaul
 
 **Decided** (james, 2026-12-28): the storage hall is "much more important that people will actually use" and takes the class hall's larger place; the class hall shrinks to three kits or goes; the monument can become "the workshop with our worktables since we dont really need the traiditonal monument"; a PvP arena behind the range with the starting kits and "a small scoreboard"; the range's Claude gets a screen "for picking guns out and stuff for testing and to take over to the pvp arena", and all of it is "reset to just the kit inventory" when a run starts; the Keepers' corner "needs a big update"; fewer floating texts; screens "where it makes sense"; the Old Town stays. **No code for old saves:** the mod is not released, so a playtest world is deleted instead.
-Which building goes where and how each works is **Claude's call**, with james's answers still open on: a kit pavilion or no kit building, whether the arena may allow the test loadout, own unlocks or everything at the range, and whether the milestones stay.
+Which building goes where and how each works is **Claude's call**. **Decided** by james (2026-12-29): the kits and their teachers go to the landing, by the port and the boat, and the old storage plot holds a pond until a feature needs the plot; the arena may allow what you took at the range, by a lever beside it; the range hands out your own unlocks; the milestones are gone; the trophy plot waits for the place of the modifiers, in 0.3.0.
 
 | Plot | After the overhaul | Its thread |
 |---|---|---|
@@ -150,7 +150,7 @@ Which building goes where and how each works is **Claude's call**, with james's 
 A ring sunk two blocks into the meadow, a low fence on its rim, an arch with steps down in the south, the scoreboard under a small roof in the north and a bench in the east. In the first version the bench looks the wrong way.
 
 - **Walk down the steps and you are in.** You get your kit as it was handed out, full health and nothing else: what you took at the range goes back (`TestLoadout`). For two seconds nobody in the ring hits or is hit, and the same after every round.
-- **A lever on the arch** switches between *Kits only* and *Bring what you took at the range* (**Claude's call**, james's answer open). It starts on kits only whenever the game starts, and only an empty ring lets it move. With it on, walking in leaves what you hold alone, items from the range included, and a round gives back health but no ammunition. The board says which it is.
+- **A lever on the arch** switches between *Kits only* and *Bring what you took at the range* (**Decided,** james 2026-12-29: "behind levers but the levers should be next to the pvp arena and easy to use"). Over the lever a text says what it is set to. It starts on kits only whenever the game starts, and only an empty ring lets it move. With it on, walking in leaves what you hold alone, items from the range included, and a round gives back health but no ammunition. The board says which it is.
 - **Players can hurt each other only in the ring.** `KitTargeting.duel` is the one switch: every attack of ours asks it, and so do the guns (`ArtificeBridge`). Pets and Claude are not asked, so they neither hit nor are hit. The hub's healing leaves whoever is in the ring alone.
 - **Beaten,** you stand before the arch with full health. Nobody dies. Whoever beat you gets a round, and everybody still in the ring starts fresh. Stepping out within five seconds of being hit is being beaten by whoever hit you.
 - **First to five** wins: a title for everybody about, and the board starts again.
