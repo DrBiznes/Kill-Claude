@@ -12,7 +12,7 @@ import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.watch.Watchers;
 import com.killclaude.world.hub.Hub;
-import com.killclaude.world.hub.TrainingGround;
+import com.killclaude.world.hub.loadout.TestLoadout;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -244,7 +244,8 @@ public final class GateCall {
     private static void go(MinecraftServer server, List<ServerPlayer> party) {
         for (ServerPlayer player : party) {
             takeCard(player);
-            TrainingGround.giveBack(player);
+            // What was taken at the range stays in the hub: a run starts with the kit and nothing else.
+            TestLoadout.clear(player);
         }
         Set<UUID> all = new LinkedHashSet<>();
         party.forEach(p -> all.add(p.getUUID()));

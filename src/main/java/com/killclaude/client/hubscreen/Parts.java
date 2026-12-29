@@ -55,6 +55,8 @@ public final class Parts {
         g.pose().translate(sx + wide / 2f, sy + (tall - 26) / 2f, 150);
         g.pose().mulPose(Axis.YP.rotationDegrees(Util.getMillis() % 7200 / 20f));
         g.pose().scale(size, size, size);
+        // renderItem draws 150 forward. Without this the item would swing round the stage's middle at that distance, out of sight.
+        g.pose().translate(0, 0, -150);
         if (gray) g.setColor(0.12f, 0.12f, 0.12f, 1);
         g.renderItem(stack, -8, -8);
         g.flush();

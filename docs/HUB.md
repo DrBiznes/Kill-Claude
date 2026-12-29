@@ -41,7 +41,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
 | `hub_monument` | **The monument,** to become **the workshop** (§2b) | One slot for each branch in the game (GAME_DESIGN §2.3a). Later the worktables too, each with its world's branches behind it | | 17, 120, 31 | 11 |
 | `class_hall` | **The class hall,** to become **the great hall** (§2b) | Your **starting items:** a bay and a teacher for each class. The fourth bay was the Chakram's; now it is a **music corner** with note blocks and a bell you can play, until a new class needs it | The teachers | 50, 120, 14 | 16 |
-| `range` | **The training ground,** to become **the practice range** (§2b) | **Trying weapons** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27): racks with every weapon you have unlocked, to borrow while you are here, and dummies close by, far off, moving and in a group | Someone who keeps score | 90, 122, -18 | 18 |
+| `range` | **The practice range** (§2c) | **Trying weapons, items and kits** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27). Its Claude hands them out from a screen, and they come with you across the hub | Claude, keeping score | 90, 122, -18 | 18 |
 | `storage` | **The storage hall,** to become **the kit pavilion** (§2b) | **Unlocks,** built ([UNLOCKS.md](UNLOCKS.md) §4). Every base has one: walls of barrels with every item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27) | The storekeeper, who has a system | 44, 120, -24 | 11 |
 | `trophies` | **The trophy house,** to be taken down (§2b) | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
 | `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered | The curator | 66, 118, 59 | 12 |
@@ -94,7 +94,7 @@ Which building goes where and how each works is **Claude's call**, with james's 
 | `trophies` | Taken down once the ledger's milestones and the museum's gallery are in. Kept flat for the modifiers' place (ACHIEVEMENTS §1) | F |
 | `workshop` | Unchanged. In text it becomes **the tinkerer's shed,** since the workshop is now the place with the worlds | |
 
-**The test loadout.** What you take at the range is marked (`kc_borrowed`, as borrowed weapons are today) and comes with you across the hub. It is cleared, back to your kit and nothing else, when the gate starts a run, when you press *Clear*, when you leave the game and when you log in with any of it. It can't be dropped, handed to a pet or put in a chest. You see your own unlocks. Nothing done with it counts for unlocks, milestones, the bestiary or the log. A run you left and go on with gets its own inventory.
+**The test loadout** is in §2c.
 
 **Screens** are built from `client/hubscreen` ([HUD_AND_UI.md](HUD_AND_UI.md) §2n), so that the storekeeper, the range's Claude, the curator and the teachers look like the rancher's book.
 
@@ -104,6 +104,35 @@ Which building goes where and how each works is **Claude's call**, with james's 
 - A thread owns its place's class in `rooms/content/hub`, its package in `world/hub` and its text file in `src/main/lang/en_us`. The campfire, the monument and the beacon are a class each (`HubCampfire`, `HubMonument`, `HubBeacon`); the keepsakes' texts are `hub_museum.json`, `hub_milestones.json`, `hub_keepers.json` and `hub_lighthouse.json`.
 - Each applies the text rule of ROOM_KIT §4c to its own place: one thing at most floats there by itself.
 - Nobody here touches the ranch, the rancher's book or the Old Town.
+
+### 2c. The practice range and the test loadout
+
+**Built** (thread B, 2026-12-29). A robot has used it, no person has.
+
+**The place** (`HubRange`). An armory open to the road and to the field. South of the way in its Claude stands behind a counter, with six weapons on the wall behind him: the rarest the host has unlocked, only to look at. North of it are the stores. His board, two vanilla signs in the rail, holds the last count and the best since the game started, and he writes on it. Nothing floats here but his speech; the sign over the way in says *Armory*.
+
+**His screen** (`world/hub/client/RangeScreen`, built from `client/hubscreen`). Click him. A click picks a thing, a second click on it takes it.
+
+| Tab | What it does |
+|---|---|
+| Weapons | Everything **you** have unlocked, by kind and then tier. Taking a gun fills your test bullets up to 128. A second take puts it back |
+| Items | Every passive you have unlocked. Left click or **+** for one more copy, right click or **-** for one less |
+| Kits | The three starting kits. Trying one takes the place of everything you hold and does not change the kit you start runs with |
+| Dummies | Which of the four groups stand (close by, far off, on rails, a crowd) and whether they hit back, for everybody on the field. Your last count and the best today |
+| Clear | Back to your kit and nothing else |
+
+- **You see your own unlocks,** not the host's, so the great hall's gray shapes stay a surprise. In the playground and wherever a run would have every item, he has every item.
+- **Dummies that hit back** answer each hit with a small one (3 damage, from any distance), to try what you carry against being hit. They let you be below three hearts, and the hub waits five seconds after a hit before it makes you whole.
+
+**The test loadout** (`world/hub/loadout/TestLoadout`). A run always starts with exactly your kit.
+
+- Everything from the range carries the mark `kc_borrowed` on the item itself, so nothing is remembered about anybody. Its value says what it is: the weapon's or passive's id, `ammo` or `kit`.
+- **It comes with you across the hub,** so you can walk it to the arena. The arena asks `TestLoadout.holds(player)` and `TestLoadout.clear(player)`.
+- **It is cleared,** back to your kit and nothing else, when the gate starts a run (`GateCall.go`), on *Clear*, when you leave the game and when you log in with any of it. Whoever gets out of the hub any other way loses what is marked within half a second.
+- **It can't be left anywhere.** Thrown down, it is back in your pack. A Carry pet, an item frame and an armour stand don't take it. Nothing in the hub opens, and if something ever does, it shuts again while you hold any of it.
+- **Nothing done with it counts** for unlocks, milestones, the bestiary or the log: all of those only count in a run.
+- A run you left and go on with gets its own saved inventory, since the run puts it back after the gate has cleared you.
+- **Not tested by a robot:** throwing a test item down, the pet, and going on with a left run while holding a test loadout.
 
 ## 3. The mail tubes, and later the paper plane
 
@@ -317,7 +346,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The party's row** is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
 - **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubMonument.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
-- **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there: what the host has unlocked, Common first. The wall holds 18, and a button on either side of the way in turns it to the next ones, for everybody. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
+- **The practice range** is `world/hub/TrainingGround` with `world/hub/loadout` (§2c). `HubRange.group` says which dummies its screen puts up together.
 - **The weapons on the wall** are Minecraft's display entities as a type of ours that is never saved (`HubShows`). The gate's light is drawn by each player's own game (§8a).
 
 **What you can do there:**
@@ -351,10 +380,11 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
 - **Walking every path in pictures:** `levelViews -Plevel=homestead '-Pviews=walk_*'` puts a camera at eye height every twelve blocks along every road, looking up it. Look at them after any change to a road or to what stands beside one.
 - **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
+- **The practice range:** the board PRACTICE RANGE puts you at the counter, before or after.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
 - **The whole story:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win on foot, leaves and rejoins a run on the way, and photographs everybody (`client/dev/HubSelfTest`). It walks fixed points, which move with the places.
 - **The opening:** the button *The opening* on the board THE HUB shows the letter and the walk again. `runHubSelfTest -Pland=opening` (`=opening_ahead`: running past him) plays it as a new player, from the letter to the first words in The Terraces. The other robots leave it out (`killclaude.dev.noOpening`).
-- **One version:** `-Pland=before` (or `after`) photographs the places, picks a class, borrows a weapon, loses it by leaving, and starts a run at the gate. `-Pshots=range_` takes only the pictures whose names begin like that.
+- **One version:** `-Pland=before` (or `after`) photographs the places, picks a class, takes a weapon and two copies of an item from the range's Claude, carries them off the range, and starts a run at the gate with the kit only. `-Pshots=range_` takes only the pictures whose names begin like that.
 - **Starting a run:** the board THE HUB, **Start a run**, alone or with two made-up friends who ready up by themselves. Robots: `runHubSelfTest` (alone, going on with a left run, starting over) and the two of the lobby (`runLobbyHost` with `runLobbyGuest`: a friend on the landing readies up with the key, a run called off half built leaves nothing behind, and the friend drops out and comes back; a third, `runLobbyLate`, comes during the run and watches).
 - **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.
 
