@@ -61,6 +61,58 @@ final class FrontierScript {
         then(40, p -> {});
     }
 
+    /** In a run: a horse left in the street finds its post, then what each wool does, seen from where it shows. A step waits after it acts. */
+    static void wools(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "run");
+        FrontierHorse[] horse = new FrontierHorse[1];
+        // Ridden a moment and left: getting off is what starts its wait. Its rider's own game says where that is.
+        Vec3[] left = new Vec3[1];
+        then(30, p -> {
+            horse[0] = FrontierWalk.horse(p.serverLevel(), p);
+            Vec3 to = FrontierWalk.world(0.5, 65, 128.5);
+            horse[0].moveTo(to.x, to.y, to.z, 180, 0);
+            p.startRiding(horse[0], true);
+        });
+        then(300, p -> {
+            left[0] = FrontierWalk.local(horse[0].position());
+            look(p, left[0].x, 65, left[0].z + 24, 180, 5);
+            PlaygroundSelfTest.closeUp = true;
+        });
+        then(5, p -> {
+            PlaygroundSelfTest.closeUp = false;
+            Vec3 at = FrontierWalk.local(horse[0].position());
+            check("a horse left alone walks off to a post", at.distanceTo(left[0]) > 4 && horse[0].getNavigation().isDone(), "left at " + left[0] + ", stands at " + at);
+        });
+        then(60, p -> look(p, -9, 66, 112.5, 90, 5));
+        then(40, p -> wool(p));
+        then(60, p -> look(p, 0.5, 65, 150.5, 180, 0));
+        then(40, p -> {
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            look(p, 84, 76, -46, 138, 22);
+        });
+        then(190, p -> wool(p));
+        then(280, p -> PlaygroundSelfTest.closeUp = true);
+        then(40, p -> {
+            PlaygroundSelfTest.closeUp = false;
+            Vec3 bed = FrontierWalk.world(62, Frontier.FLOOR - 1, -72);
+            boolean wet = false;
+            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(bed).offset(-6, 0, -6), BlockPos.containing(bed).offset(6, 0, 6))) wet |= !p.serverLevel().getFluidState(pos).isEmpty();
+            check("the flood left a river", wet, "water round " + bed);
+        });
+        then(60, p -> look(p, 120, 72, -30, 100, 25));
+        then(60, p -> look(p, 0.5, 66, 30, 180, -10));
+        then(100, p -> wool(p));
+        then(20, p -> p.setGameMode(net.minecraft.world.level.GameType.ADVENTURE));
+    }
+
+    /** The playground menu's button, which works from inside a run as the menu itself does. */
+    private static void wool(ServerPlayer player) {
+        var result = com.killclaude.playground.menu.PlaygroundMenu.run(player, "frontier/next_wool");
+        check("Next wool", result.success(), result.says().getString());
+    }
+
     static void all(Map<String, PlacedButton> buttons) {
         land(buttons);
         for (int heat = 1; heat <= 3; heat++) race(heat);

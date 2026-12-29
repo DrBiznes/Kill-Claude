@@ -35,7 +35,7 @@ x is east, z is south, the turntable is at (0, 0). Ground is y 64, the yard and 
 - Every front has its name on a board on the false front and on a hanging sign over the walk. A hanging sign holds about ten letters to a line; a game test fails if a line is longer.
 - **Something to climb:** crates at six fronts, up onto the awnings.
 - **Lamps:** sixteen oil lamps along the street. They are dark until the first wool.
-- **Grok was here, a little:** *"WELCOM TO TO FRONTEIR"* at the stage stop, and five of the same cactus. Claude's own four stand opposite, to compare. Not built: the second, gray Main Street across the first.
+- **Grok was here, a little:** *"WELCOM TO TO FRONTEIR"* at the stage stop, and five of the same cactus. Claude's own four stand opposite, to compare. His second Main Street is there too: gray paving straight across the first one beside the bank, through the alley, and behind the bank six gray fronts with their doors, awnings and misspelt names all on the side that faces away.
 
 ## 3. Shrines and chests
 
