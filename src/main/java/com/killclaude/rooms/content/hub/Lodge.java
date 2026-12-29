@@ -249,14 +249,14 @@ final class Lodge {
         }
     }
 
-    /** A gravel way between two spots, {@code half} wide to each side, on whatever ground is at {@code y}. */
+    /** A gravel way between two spots, {@code half} wide to each side, on whatever ground is at {@code y}. Its border is the outermost block, and three blocks side by side stay free of it. */
     static void path(Sculpt s, double x0, double z0, double x1, double z1, int y, double half) {
         double far = Math.hypot(x1 - x0, z1 - z0);
         for (int x = (int) (Math.min(x0, x1) - half - 1); x <= Math.max(x0, x1) + half + 1; x++) {
             for (int z = (int) (Math.min(z0, z1) - half - 1); z <= Math.max(z0, z1) + half + 1; z++) {
                 double t = Math.max(0, Math.min(1, ((x + 0.5 - x0) * (x1 - x0) + (z + 0.5 - z0) * (z1 - z0)) / (far * far)));
                 double d = Math.hypot(x + 0.5 - x0 - (x1 - x0) * t, z + 0.5 - z0 - (z1 - z0) * t);
-                if (d <= half && s.v.isFull(x, y, z)) s.set(x, y, z, d > half - 1 ? Wilds.PATH_EDGE : Wilds.PATH);
+                if (d <= half && s.v.isFull(x, y, z)) s.set(x, y, z, d > Math.max(half - 0.8, com.killclaude.rooms.sculpt.Land.KERB) ? Wilds.PATH_EDGE : Wilds.PATH);
             }
         }
     }

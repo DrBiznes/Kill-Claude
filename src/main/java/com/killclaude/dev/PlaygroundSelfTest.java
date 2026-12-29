@@ -165,6 +165,8 @@ public final class PlaygroundSelfTest {
             Map.entry("motion", MotionScript::motion),
             // The same body for a clip: walking, jumping and stairs, a lever and a door, a gun, the Blade while walking, from behind and from the front.
             Map.entry("motion_film", MotionScript::film),
+            // Our moves over the pack's own: while standing, jumping, sneaking, running and riding, from the side and the front.
+            Map.entry("motion_mix", MotionScript::mix),
             // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.
             Map.entry("camera_use", CameraScript::use),
             // Its crosshair and its camera beside a physics object.
@@ -257,6 +259,7 @@ public final class PlaygroundSelfTest {
             Map.entry("frontier_gallery", FrontierScript::gallery),
             Map.entry("frontier_tin", FrontierScript::tin),
             Map.entry("frontier_breeds", FrontierScript::breeds),
+            Map.entry("frontier_heats", FrontierScript::heats),
             Map.entry("frontier_heat_1", b -> FrontierScript.heat(b, 1)),
             Map.entry("frontier_heat_2", b -> FrontierScript.heat(b, 2)),
             Map.entry("frontier_heat_3", b -> FrontierScript.heat(b, 3)),

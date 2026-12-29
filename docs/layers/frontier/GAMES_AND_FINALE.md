@@ -1,0 +1,49 @@
+# The Frontier: its two games and its last boss, as built
+
+The design is [README.md](README.md) §4 and §5. This page says where the build differs from it, why, and what was checked. Everything here is **Claude's call** unless it says james. Numbers are in `Derby`, `Course`, `FewShot` and `ExpressEntity`.
+
+## The Derby
+
+- **The horse is Minecraft's own** (**Decided**, james, 2026-12-28), drawn by the vanilla renderer. Odds-On keeps his clockwork horse.
+- **The steeplechase has four fences and the water, and none nearer than 16 blocks to the one before.** A horse at a gallop is in the air for about eleven blocks and needs half a second to gather for the next jump. The first build had two fences 9 apart and water 11 after a fence, and the robot ran into the second fence and waded the water on every lap: it lost by 11 seconds. Two fences stand in the infield for good. Two more go up across the track itself for heat 2 only (`Course.TRACK_FENCES`), where nobody can go round them.
+- **Odds-On hops fences slowly.** He used to glide through them at full pace. Now his horse gathers itself at every fence and at the water (`Derby.HOP`), about a third of a second lost at each, so a rider who jumps well gains on him there. This is the honest half of "he cheats where you can see it coming".
+- **A lost heat makes him 3% slower, down to 24%** (README: 12%). Eight lost heats, so that nobody is stuck at a wool for good.
+- **The carrots are in your hand at the line.** In a run your weapon is, and nobody should have to look for a carrot while the count runs.
+- **Everybody's place is on your own screen.** The line over the hotbar shows your place, the time, your gap to Odds-On, and in a party each other rider with the blocks they are ahead of you or behind (james: "track scores between players in coop to so they can compete"). The chalk board in the infield lists everybody in order as before.
+
+| Checked | How |
+|---|---|
+| A plain rider wins every heat | The robot holds forward and sprint, looks nine blocks up the line, eats a carrot every three seconds and jumps the fences. It uses none of the tricks (no pull from his rocket, no bale jumped, no second barn door). Inside a real run it was home after 36.9 s, 51.0 s and 51.5 s, where Odds-On needs about 41, 56 and 57. In the playground, on a slower client, it won by one to two seconds |
+| Not checked | No person has ridden it. Heat 3 is no harder than heat 1 for the robot: his gate, the hay cart and the overheating rocket of README §5b are not built, nor are the two Tokens in the Windows |
+
+## Few-Shot
+
+- **A round missed lowers its mark by 5%, down to half** (README: down to 75%). Worked out shot by shot: somebody who hits seven shots in ten passes the Barker's lowest mark of 2,250 only one try in three, and at six in ten almost never. A branch that can't be lost by dying must not be one you can't finish.
+- **The Barker's targets** are where the model draws them (measured in the game, `TinRenderer`), a little wider than the tin (0.75), and can be hit from a fifth of their second of warning.
+- **Nobody fires a thirty-first shot.**
+- **Everybody's score is on your own screen:** your score, the mark, your streak, your shots, and in a party each other shooter's score, the best first. The board on the far wall lists everybody as before.
+
+| Checked | How |
+|---|---|
+| Every mark can be reached | A sure shot makes 3,980 against 1,200, 5,540 against 2,000, and reaches 3,000 with 13 shots left. Inside a real run, with the real gun, the robot made 4,660, 6,040 and 4,080 |
+| Two shooters have a score each | Game test `twoShootersHaveAScoreEach`: the board lists both with the better first, and each screen names the other |
+| Not checked | No person has shot it. Two real clients have not been seen side by side |
+
+## The Express
+
+- **Health 110 a round, against 160 for the other last bosses,** because it only opens after a charge into the buffer, which is every third thing it does. Its damage (charge 6, steam 4, cinders 3) is the README's, and its charge is as fast as the Thermostat's run (26 blocks a second), with two seconds of warning.
+- **One Token between rounds, two for a party** (README §4). They go when it is freed.
+- **For a party, the coals are never thrown at whoever stands nearest the gold lever.** The README wanted the charge "aimed at whoever is furthest from a lever", but the charge can only go where the table points, which is the whole fight. So the thing that is aimed spares the lever instead: somebody is always free to throw it.
+- **Freed, it turns to whoever freed it,** and the Keeper climbs out on their side.
+- **It has a seat for the way home** (`Machine.EXPRESS`, and a button on the playground's BE A GUARDIAN plot).
+- **The block locomotive leaves the line when the fight starts** (the town's stage `engine_gone`).
+- **Its film is its own:** along the rail at it, up its plough to the stack, then dead ahead.
+
+| Not built | |
+|---|---|
+| Films for Odds-On and the Barker | They are tin, not bosses, and a boss's film needs a boss |
+| Pay by how well a game went, the winner's purse, records kept for good | README §5, "How a branch with a score works" |
+
+## A robot plays the games in a run
+
+`./gradlew runRunSelfTest -Pboss=branch/games` starts a real run in The Frontier, presses each game's button, rides all three heats with the real keys and shoots all three rounds with the real gun, plays again what it loses, and takes each wool from its case (2026-12-29: all six won at the first try, both wools taken). The ordinary run robot still only starts each game and is told it won, because six heats and rounds are eight more minutes.
