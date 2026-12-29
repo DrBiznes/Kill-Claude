@@ -331,6 +331,9 @@ does is in GAME_DESIGN §2.1.
   - **Before the win a gray block turns up** after a while, the lamp goes cold, and he says *"I didn't put that there."* He throws it out. It hints at Grok and never names him (STORY §2b).
   - It needs no world: boxes with our world models, players' skins and Minecraft's blocks, drawn with two shaders of its own (`shaders/core/workshop*`). It moves nothing when Minecraft's Panorama Scroll Speed is 0.
   - In a small window the legal line has no room under or beside the plan and stands only on the dark screen.
+  - **Nothing lies over anything else** (asked by james, 2026-12-29). Visitors stand in a row along the front edge of the lowest terrace, before the garden, so nobody is inside a tree whatever is planted.
+    A room's tooltip opens under the room, never over Claude or his bubble. The name of a small icon is written in the corner, in place of who drew it. Your head stands between a room's drawing and its door.
+    Beside a plan that takes most of a narrow window (4:3, 5:4) the view steps back until the bench fits, and the bubble has shorter lines.
 - **Two looks** (**Decided**, STORY §2a), picked from the save by `Menus.saved()`:
   | | Before Claude is saved | After |
   |---|---|---|
@@ -371,6 +374,7 @@ does is in GAME_DESIGN §2.1.
 - **Credits** stand in §6a, **What's new** in §6c.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots
   of both looks. `-Ponly=menu` looks only at the menu itself, in about a minute.
+  `-Ponly=photos` takes every state with every button pointed at, at twelve window sizes and GUI scales (`-Psizes=1920x1080@3,...` for others; without a screen `KC_SCREEN=3440x1440`). It checks nothing: look at the pictures after changing the menu.
 
 ### 6a. The credits
 
