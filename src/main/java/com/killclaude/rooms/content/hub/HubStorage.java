@@ -38,6 +38,8 @@ public final class HubStorage {
 
     public static final Vec3 MIDDLE = new Vec3(CX + 0.5, F + 1, CZ + 0.5);
     /** Just inside the door, looking in. */
+    /** Where the storekeeper keeps the ledger. His screen shuts when you walk off from here. */
+    public static final Vec3 DESK = new Vec3(CX + 5.5, F + 1, CZ + 4.5);
     public static final Vec3 ARRIVE = new Vec3(CX + 0.5, F + 1, CZ + 4.5);
     public static final float ARRIVE_YAW = 180;
     /** Over the way in, outside. */

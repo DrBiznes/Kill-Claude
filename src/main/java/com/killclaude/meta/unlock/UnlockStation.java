@@ -23,6 +23,10 @@ public final class UnlockStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.action("hall", "Storage hall", "look at them", StorageHall::visit),
+                StationButton.action("ledger", "The ledger", "his screen", player -> {
+                    StorageHall.visit(player);
+                    Ledger.open(player);
+                }),
                 StationButton.action("list", "Achievements", "the list", player -> KcNetwork.sendToPlayer(player, new ShowAchievementsPayload())),
                 // By doing what it asks for, as in a run.
                 StationButton.action("next", "Unlock one", "the next one", player -> locked(player).ifPresent(e -> Unlocked.count(player.getUUID(), e.getValue().deed(), e.getValue().times(), false))),

@@ -135,7 +135,7 @@ final class Collection {
     }
 
     /** What an item says about itself. Guns are all the same item, so theirs is under the build's name. */
-    private static List<Component> words(Shown shown) {
+    static List<Component> words(Shown shown) {
         List<Component> out = new ArrayList<>();
         for (String key : new String[] {"item.killclaude." + shown.id() + ".desc", "item.killclaude." + shown.id() + ".more", "item.killclaude." + shown.id() + ".big", "item.killclaude." + shown.id() + ".stack", "killclaude.gun." + shown.id() + ".desc", "killclaude.gun." + shown.id() + ".lore"}) {
             if (I18n.exists(key)) out.add(ItemText.line(key));
