@@ -28,7 +28,7 @@ public final class EmfBody extends EMFAnimationApi.EMFAnimationHook {
     private record Limb(PlayerAnimBone bone, String part, String layer) {}
 
     private static final Limb RIGHT_ARM = new Limb(new PlayerAnimBone("right_arm"), "right_arm", "right_sleeve"), LEFT_ARM = new Limb(new PlayerAnimBone("left_arm"), "left_arm", "left_sleeve");
-    private static final Limb HEAD = new Limb(new PlayerAnimBone("head"), "head", "headwear"), TORSO = new Limb(new PlayerAnimBone("torso"), "body", "jacket");
+    private static final Limb HEAD = new Limb(new PlayerAnimBone("head"), "head", "hat"), TORSO = new Limb(new PlayerAnimBone("torso"), "body", "jacket");
     /** The chest first: the head goes where it takes the neck. */
     private static final Limb[] UPPER = {TORSO, HEAD, RIGHT_ARM, LEFT_ARM};
     private static final Limb[] LEGS = {new Limb(new PlayerAnimBone("right_leg"), "right_leg", "right_pants"), new Limb(new PlayerAnimBone("left_leg"), "left_leg", "left_pants")};
@@ -123,6 +123,8 @@ public final class EmfBody extends EMFAnimationApi.EMFAnimationHook {
 
     private static void follow(Map<String, EMFModelPartVanilla> parts, Limb limb, ModelPart part) {
         ModelPart layer = parts.get(limb.layer);
+        // The skin's outer layer of the head is "hat" in Minecraft's own model and "headwear" in a pack's.
+        if (layer == null && limb == HEAD) layer = parts.get("headwear");
         if (layer != null) layer.copyFrom(part);
     }
 }
