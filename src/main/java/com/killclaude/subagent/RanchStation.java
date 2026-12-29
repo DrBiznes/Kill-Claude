@@ -42,6 +42,11 @@ public final class RanchStation extends BasicStation {
                     Herd.dressAll(player.getUUID());
                     OddPlaces.visit(player, "ranch", true);
                 }),
+                StationButton.action("lesson", "First visit", "Claude explains", player -> {
+                    fill(player, 3, false);
+                    RanchBook.again(player);
+                    OddPlaces.visit(player, "ranch", true);
+                }),
                 StationButton.action("before", "The first hub", "twenty", player -> {
                     fill(player, 20, true);
                     OddPlaces.visit(player, "ranch", false);
