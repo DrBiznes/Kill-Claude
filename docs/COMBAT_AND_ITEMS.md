@@ -676,12 +676,12 @@ food. The goal is still that regen tops you up between rooms, not mid-fight.
 **Food** drops from chests, some enemies and shops: vanilla food, plus a few of our own named foods
 (e.g. *Cold Brew*: food + 10 s of +10% move speed; *Leftover Pizza*: big saturation, slow to eat).
 
-**One healing item, the Hotfix** (built 2026-12-27, awaiting playtest). james after playtest four: "we dont need so many different types of healing items", better versions of one
+**One healing item, the Hotfix, and it is a drink** (built 2026-12-27; a drink since 2026-12-29). james after playtest four: "we dont need so many different types of healing items", better versions of one
 or items that improve it, "you decide". So it is both, and vanilla potions, golden apples and golden carrots never appear in runs.
 
 | Item | What it does | Where from |
 |---|---|---|
-| **Hotfix** | Hold either mouse button for 0.6 s, at full walking speed, and a charge heals you. It is never used up and can't be thrown away. Its icon shows the charges, red at 0 | Everyone starts with one |
+| **Hotfix** | Hold RMB and you drink, as from a vanilla potion: Minecraft's own drinking, in the hand and on the body, and its sound. After 1 s the drink heals you. It is never used up and can't be thrown away. Its icon shows the drinks left, red at 0 | Everyone starts with one |
 | **Patch** | One charge back. With all charges full and hurt, it heals at once instead. If you need neither, it stays on the ground for a friend | Enemies, supply crates, deliveries, chests, the canteen |
 | **Update** | The next version, and all charges | Chests only. Not offered at version 5 |
 
@@ -691,7 +691,9 @@ or items that improve it, "you decide". So it is both, and vanilla potions, gold
 | Charges | 3 | 3 | 4 | 4 | 5 |
 
 - **Everybody's Hotfix fills up** when a branch's wool is taken and when the finale begins. So a branch starts with a known amount of healing, and level design may count on it.
-- **Why hold, and why at full speed:** healing in a fight should cost a moment without shooting, not standing still. Letting go early costs nothing.
+- **Why a drink** (**Decided**, james, 2026-12-29: "there should be a time required to use it like in dark souls", a potion with "a short drinking time using the vanilla minecraft drinking animation"). The first Hotfix was held for 0.6 s with either button and only notes to show for it, and it read as pressing three times. A drink is something every Minecraft player has done. Letting go early or changing the slot costs nothing; being hit doesn't stop it. Minecraft shows a drink only in the drinker's own hand, so the move `drink` (MOTION) raises the flask for friends and for the view over the shoulder.
+- **You walk at 60% while you drink, and can't sprint** (**Claude's call**). Vanilla slows a drinker to 20%, which among bullets is standing still; full speed made the second it takes cost nothing. `ItemTuning.HOTFIX_DRINK_SPEED`, the time is `HOTFIX_USE_TICKS`.
+- **The game says "drinks"**, the code and this doc say charges: they are the same thing.
 - **Three passives make it better** (§3): *Backport* heals the friends near you as well, *Hot Reload* turns a heal into an attack, *Rollback* spends it on a hit that would have killed you.
 - **For the director:** `Hotfix.charges(player)` of `Hotfix.capacity(player)`. "No healing left" means 0. A delivery of healing is Patches, and someone with an empty Hotfix counts as in need.
 - **Saved** on the item itself, version and charges, so a run has nothing extra to remember. A run from an older build turns its Hotfixes into one and its Patches into charges.

@@ -26,7 +26,7 @@ public final class ItemText {
     /** A pattern group for each effect, in the order of {@link #COLOURS}; what is left is a number, with what it counts. */
     private static final Pattern MATTERS = Pattern.compile("\\b(?:(bleed(?:s|ing)?)|(on fire|wall of fire|fireballs?|burn(?:s|ing)?)"
             + "|(slow(?:s|ed)?|freez(?:e|es|ing)|frozen)|(crits?)|(luck)|(heals?|healing)|(golden hearts?)|(LMB|RMB))\\b"
-            + "|(?<![\\w.])[+-]?\\d+(?:\\.\\d+)?(?:%|st|nd|rd|th)?(?: (?:seconds?|hearts?|damage|chance|blocks?|charges?|copies)\\b)?");
+            + "|(?<![\\w.])[+-]?\\d+(?:\\.\\d+)?(?:%|st|nd|rd|th)?(?: (?:seconds?|hearts?|damage|chance|blocks?|charges?|drinks?|copies)\\b)?");
     private static final int[] COLOURS = {BLEED, FIRE, COLD, CRIT, LUCK, HEAL, GOLD, BUTTON};
 
     /** A line of the language file with what matters in it standing out. The rest keeps the colour of whatever it is drawn in. */
