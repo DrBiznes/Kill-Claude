@@ -47,6 +47,16 @@ public class RanchCarrotItem extends Item implements com.killclaude.items.ItemKi
         if (add > 0) player.getInventory().add(new ItemStack(FrontierModule.CARROT.get(), add));
     }
 
+    /** The carrots into the hand, if they are on the hotbar: a rider at the line should not have to look for them. */
+    public static void toHand(net.minecraft.server.level.ServerPlayer player) {
+        for (int slot = 0; slot < 9; slot++) {
+            if (!player.getInventory().getItem(slot).is(FrontierModule.CARROT.get())) continue;
+            player.getInventory().selected = slot;
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(slot));
+            return;
+        }
+    }
+
     public static void take(Player player, int fewer) {
         player.getInventory().clearOrCountMatchingItems(stack -> stack.is(FrontierModule.CARROT.get()), fewer, player.inventoryMenu.getCraftSlots());
     }

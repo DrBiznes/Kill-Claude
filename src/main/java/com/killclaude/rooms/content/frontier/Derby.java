@@ -39,10 +39,12 @@ public final class Derby {
 
     /** Blocks a second: a little faster than a gallop without carrots (about 11.9), no faster than that on a bend, and his rocket. */
     static final double PACE = 12.8, SLOW = 11.8, ROCKET = 16;
+    /** At a fence of the steeplechase he is this slow, from this far before it to as far behind: about a third of a second lost at each. */
+    static final double HOP = 7, HOP_NEAR = 2.5;
     /** His rocket burns this long on a stretch that allows it, then rests. He shows a white flash this long before. */
     static final int BURN = 36, REST = 70, WARN = 20;
-    /** Each lost heat makes him this much slower, down to the second. */
-    static final double EASIER = 0.03, EASIEST = 0.12;
+    /** Each lost heat makes him this much slower, down to the second: eight lost heats, so that nobody is stuck at a wool for good (the README said 12%). */
+    static final double EASIER = 0.03, EASIEST = 0.24;
     static final int COUNT = 80, AFTER = 100, TOO_LONG = 20 * 240;
     /** A bale every so often, shown a second before it lies there. */
     static final int BALE_EVERY = 50, BALE_WARN = 20;
@@ -160,6 +162,12 @@ public final class Derby {
             player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), -90, 0);
             player.startRiding(horse, true);
             RanchCarrotItem.give(player, RanchCarrotItem.MOST);
+            RanchCarrotItem.toHand(player);
+        }
+        // The steeplechase's two fences across the track, which the other heats gallop straight through.
+        if (heat == 2) for (int[] fence : Course.TRACK_FENCES) for (int k = -5; k <= 5; k++) {
+            BlockPos at = BlockPos.containing(FrontierWalk.world(fence[0], F + 1, fence[1] + k));
+            if (level.getBlockState(at).isAir()) put(level, at, Blocks.SPRUCE_FENCE.defaultBlockState());
         }
         rival(level);
         phase = Phase.COUNT;
@@ -297,6 +305,14 @@ public final class Derby {
         boolean warns = straight && burn == 0 && rest > 0 && rest <= WARN;
         rivalPlays(burn > 0 ? "boost" : warns ? "rocket" : "gallop", burn > 0 ? "boost" : warns ? "rocket" : "gallop");
         double pace = (burn > 0 ? ROCKET : kind == Course.Stretch.SLOW ? SLOW : PACE) * (1 - rivalSlower);
+        // Clockwork does not jump: at every fence and at the water his horse gathers itself and hops, and a rider who jumps well gains on him there.
+        if (heat == 2) {
+            double[] here = course.at(rivalAlong);
+            for (int[] jump : Course.JUMPS) {
+                double away = jump[2] == 1 ? Math.abs(here[1] - jump[1] - 0.5) : Math.abs(here[0] - jump[0] - 0.5), beside = jump[2] == 1 ? Math.abs(here[0] - jump[0]) : Math.abs(here[1] - jump[1]);
+                if (away < HOP_NEAR && beside < 8) pace = Math.min(pace, HOP * (1 - rivalSlower));
+            }
+        }
         rivalAlong += pace / 20;
         if (burn > 0) level.sendParticles(ParticleTypes.FLAME, rival.getX(), rival.getY() + 1, rival.getZ(), 3, 0.15, 0.15, 0.15, 0.01);
         if (kind == Course.Stretch.BALES && ++sinceBale >= BALE_EVERY) {
@@ -372,8 +388,21 @@ public final class Derby {
             place++;
         }
         double gap = rider.along - rivalAlong;
-        return Component.translatable("killclaude.frontier.derby.hud", place, order.size(), Boards.time(clock),
+        net.minecraft.network.chat.MutableComponent line = Component.translatable("killclaude.frontier.derby.hud", place, order.size(), Boards.time(clock),
                 Component.translatable(gap >= 0 ? "killclaude.frontier.derby.ahead" : "killclaude.frontier.derby.behind", (int) Math.abs(gap)).withStyle(gap >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
+        // In a party, every other rider too: how many blocks they are ahead of you, or behind.
+        for (Rider other : RIDERS.values()) {
+            if (other == rider) continue;
+            int lead = (int) Math.round(other.along - rider.along);
+            line.append(Component.translatable("killclaude.frontier.rival", other.name, (lead > 0 ? "+" : "") + lead).withStyle(lead > 0 ? ChatFormatting.RED : ChatFormatting.GREEN));
+        }
+        return line;
+    }
+
+    /** For a test: what somebody's own screen says, as plain words. */
+    static String hudOf(ServerPlayer player) {
+        Rider rider = RIDERS.get(player.getUUID());
+        return rider == null ? "" : hud(rider).getString();
     }
 
     /** The chalk board in the infield, written on both sides. */

@@ -177,6 +177,12 @@ final class FrontierScript {
         }
     }
 
+    /** All three heats, one after the other, without the pictures of the land. */
+    static void heats(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "ranch");
+        for (int heat = 1; heat <= 3; heat++) race(heat);
+    }
+
     static void heat(Map<String, PlacedButton> buttons, int heat) {
         arrive(buttons, "ranch");
         race(heat);
@@ -209,7 +215,7 @@ final class FrontierScript {
                 // Stopped at one all the same: a jump from standing, held for half a second and let go.
                 Vec3 here = FrontierWalk.local(p.position());
                 double nearest = 99;
-                for (int[] fence : Course.FENCES) {
+                for (int[] fence : heat == 2 ? Course.JUMPS : new int[0][]) {
                     double away = fence[2] == 1 ? Math.abs(here.z - fence[1] - 0.5) : Math.abs(here.x - fence[0] - 0.5), beside = fence[2] == 1 ? Math.abs(here.x - fence[0]) : Math.abs(here.z - fence[1]);
                     if (beside < 8) nearest = Math.min(nearest, away);
                 }
