@@ -70,6 +70,10 @@ public final class Facts {
         WEAPONS.put("duck_launcher", "launcher, rubber ducks that bounce twice and burst among a group");
         WEAPONS.put("popup_blocker", "automatic, windows stick to an enemy and the fifth closes them all with a bang");
         WEAPONS.put("not_found", "pistol whose bullets vanish and turn up behind the nearest enemy, even through walls");
+        WEAPONS.put("kernel_panic", "grenade launcher whose shell goes off twice, the second blast bigger; best on packs that stand together");
+        WEAPONS.put("beam_search", "beam gun that forks from whom it hits to three enemies near them; wants a pack");
+        WEAPONS.put("ship_it", "rocket launcher, two slow rockets with a huge blast and four small homing rockets after it");
+        WEAPONS.put("uplink", "marks a spot and a pillar of light comes down that follows the aim slowly; hurts everybody in it, weak against fast enemies");
         WEAPONS.put("blade", "a sword");
         WEAPONS.put("pointer", "a long spear, hits everyone in a line, can charge through a row");
         WEAPONS.put("tab_shift", "two quick swords, very close, can spin through a crowd");
