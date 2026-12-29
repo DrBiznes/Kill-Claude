@@ -3158,7 +3158,8 @@ public final class RunSelfTest {
                 check(!before.isAir(), site.site.id + ": supply " + supply.id() + " is missing");
                 party().forEach(p -> site.use(p, at));
                 if (supply.kind() == Site.SupplyKind.SUPPLY) {
-                    party().forEach(p -> emptied(site, "supply." + supply.id(), p));
+                    // A ghost gets nothing. In a branch without a boss one stays a ghost until the wool is taken.
+                    party().stream().filter(p -> !p.isSpectator()).forEach(p -> emptied(site, "supply." + supply.id(), p));
                     return;
                 }
                 // Once everyone had theirs, it is empty and looks different.
@@ -3223,6 +3224,8 @@ public final class RunSelfTest {
     private static void down(ServerPlayer who) {
         // Nothing hurts whoever is being shown a boss coming in.
         until("the end of the boss's entrance", 1200, () -> !com.killclaude.camera.Films.shielded(who));
+        // Nor whoever's game is still loading the world they were sent to, which a slow machine takes its time over.
+        until("their game to have loaded the world", 1200, () -> !who.isChangingDimension());
         act(() -> who.hurt(who.damageSources().genericKill(), 10_000));
         check(on(who::isSpectator), who.getGameProfile().getName() + " did not become a ghost");
     }

@@ -3,7 +3,11 @@
 One section per version, newest first, in words for somebody who plays. It becomes the patch notes. Whoever merges into the shared branch adds the line; a fix from
 a playtest is marked with **(fix)**. How a thing works is in the doc of its subject, and what james said about it in [PLAYTESTS.md](PLAYTESTS.md).
 
-## After 0.2.0-b3, being made
+## 0.2.0-b4, 2026-12-28
+
+- **The Frontier**, a western world, can be tried in the playground, from the stage stop to its last boss, The Express: a locomotive on a turntable that you steer into a buffer. You ride there on
+  Minecraft's own horse. The Derby is a race against Odds-On, Few-Shot is a shooting gallery, and Last Call, Short Fuse and The Heist are first versions without their bosses. No run goes there yet.
+- The licenses are inside the mod file.
 
 - **A boss's intro is skipped together:** jump skips it for the whole party once everybody has pressed it, and the screen says how many have. **(fix)**
 - The camera's way from picking a class into the hub can't be skipped any more. **(fix)**
