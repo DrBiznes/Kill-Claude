@@ -56,9 +56,6 @@ There is no mod that does this for NeoForge 1.21.1, only resource packs. The dis
 - **The licence on those pages covers the pack's own files, not the music.** The recordings belong to Mojang and the composers. A pack's author can't hand them on under MIT. That is the packs' matter as long as we only point at them.
 - **We don't pack them into our mod** and don't commit them: our repository is public, and our own rule is that we ship no audio but Grok's voice ([LICENSING.md](../LICENSING.md)). This also answers the fallback james named. It would be about 30 MB, not 200, and it would still be Mojang's recordings in our jar.
 
-**What is built** (SOUND §3d): a song can be marked as newer than our Minecraft, with the song that stands in for it. Whoever has a pack with its file hears it, everybody else hears the stand-in, and the game is whole without. The five by Amos Roddy are in, measured for loudness from the 14 MB pack. Nothing of theirs is in the repository.
+**What is built** (SOUND §3d): a song can be marked as newer than our Minecraft, with the song that stands in for it. Whoever has a pack with its file hears it, everybody else hears the stand-in, and the game is whole without. Twelve of the 13 are in, measured for loudness from the pack. Nothing of theirs is in the repository.
 
-**For james to decide:**
-
-1. Whether the playtest pack links one of these packs. **Done for now** with the 14 MB *1.21.6 Music Backport*, which has only what is missing: the coordinator's pick on 2026-12-28, easy to undo. The game turns it on by itself.
-2. Whether the other eight songs are wanted. They need the 185 MB or the 289 MB pack, and somebody to measure and place them.
+**Decided** (james, 2026-12-28): not bundled, and a linked pack is good. He wants the fingerspit songs and above all *Bounce*, which only *Music : Backported* has. So that one is linked, 289 MB, and the game takes only its song files, because its `sounds.json` is a whole newer Minecraft's (1,945 sounds, 328 of them naming files 1.21.1 doesn't have). All 13 were measured from it; the 79 older songs it repeats are as loud and as long as 1.21.1's own. Where the songs play is in SOUND §3d.
