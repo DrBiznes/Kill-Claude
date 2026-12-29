@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>A sack hangs on a post. Walk up to it and it is over your head. A small crane beside a white square comes down every four
  * seconds on whatever stands there. With a sack, it takes the sack, and the door to the mail van opens. Without one it closes on
- * you, lets go and says so. It is made of pictures of blocks, and it goes on working after the door is open.
+ * you, lets go and says so. The crane is made of pictures of blocks, and it goes on working after the door is open.
  */
 public final class MailCrane {
     private MailCrane() {}
@@ -95,7 +95,7 @@ public final class MailCrane {
         }
         // The sack on its post, back three seconds after somebody took it.
         if (crane.hangs == null && --crane.sackIn <= 0) {
-            crane.hangs = live.spawnDisplay(MailSack.tag(0.9f), "kc_show_mail_crane_sack", post.add(0, 2, 0));
+            crane.hangs = MailSack.hang(live.level, live.site.world(post.add(-0.8, 2.1, 0)), "idle", "kc_show_mail_crane_sack");
             live.label("mail_crane_sack", Component.translatable("killclaude.boss.mail_hook.sack"), MailSack.GOLD, post.add(0, 3.6, 0));
         }
         crane.worn.keySet().removeIf(id -> {
@@ -126,7 +126,7 @@ public final class MailCrane {
         if (phase == WARNS + 8) shut(live, crane, near, origin, square);
         if (phase == WARNS + 20) {
             move(crane.claw, at.add(0, 3.6, 0));
-            move(crane.inClaw, at.add(0, 2.4, 0));
+            move(crane.inClaw, at.add(0, 3.7 - MailSack.LOOP, 0));
         }
         if (phase == EVERY - STEP && crane.inClaw != null) {
             crane.inClaw.discard();
@@ -146,7 +146,7 @@ public final class MailCrane {
         }
         sack.discard();
         taken++;
-        crane.inClaw = live.spawnDisplay(MailSack.tag(0.8f), TAG, square.add(0, 1, 0));
+        crane.inClaw = MailSack.hang(live.level, live.site.world(square.add(0, 2.2, 0)), "held", TAG);
         live.sound(BlockPos.containing(square), SoundEvents.BUNDLE_INSERT, 2f, 0.6f);
         for (ServerPlayer player : near) player.displayClientMessage(Component.translatable("killclaude.text.heist.crane.fed"), true);
         if (live.facts().has("crane", "fed")) return;
