@@ -410,10 +410,10 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Throw Exception** (`throw_exception`): a javelin whose head is an exclamation mark, a long clay blade and a bead behind it. In flight: `JavelinRenderer`.
     - **Heavy Load** (`heavy_load`): a stick far too thin for the boulder that is tied to its top with cord. Two small glowing eyes or runes in the stone.
     - **Dark Mode** (`dark_mode`): a black rod that holds a dark ball in a thin silver crescent. Black and silver, no purple.
-    - **The seven wands of 2026-12-29** have stand-in models from `art/items/spell_models.py`, plain boxes. Better ones are welcome, same ids, about the size of Dark Mode: **Callback** (`callback`), an ivory rod that holds a ring of
-      light on edge; **Bubble Sort** (`bubble_sort`), a bubble pipe with a hoop and three bubbles leaving it; **Extended Thinking** (`extended_thinking`), a small brass bow across the rod with an arrow of light drawn on it;
+    - **The seven wands of 2026-12-29,** delivered that day as drawings in `art/items/spell_models.py` like Dark Mode's, same ids and poses: **Callback** (`callback`), an ivory rod that holds a ring of
+      light with a small brass ring inside it turned the other way; **Bubble Sort** (`bubble_sort`), a bubble pipe with a hoop and three bubbles leaving it; **Extended Thinking** (`extended_thinking`), a brass bow across the rod with an arrow of light drawn on it;
       **Spin Lock** (`spin_lock`), steel vanes wound round the head like a turbine; **Floating Point** (`floating_point`), a silver rod whose dark stone hangs free over the tip in a tilted ring; **Overclock** (`overclock`), a burnt
-      rod with a heat sink for a head and fire between the fins; **Cutting Edge** (`cutting_edge`), the hilt of a sword with a short blade of light, a Legendary.
+      rod with a heat sink for a head and fire between the fins; **Cutting Edge** (`cutting_edge`), the hilt of a sword with a short blade of light, a Legendary. Each has its own texture now, `textures/item/<id>.png`. Not yet seen in the game.
 
 19. **The Legendary melee weapons, huge** ([m1b/arsenal.md](m1b/arsenal.md) §4e, style §3a). james, 2026-12-29: "proper huge models and cool models for these legendaries". Two are new and have stand-ins in `melee_models.py`, two get a bigger second version. All four also appear in the sky eight or nine times their size (`BigFx.giant`, the `fixed` pose), so they must read from 30 blocks as a silhouette.
     A model can't be longer than 48 pixels, so size comes from the poses: third person up to 1.5, and the hand pose pulled back so that the blade still fills only the right third. Keep the ids, the grip heights and the edge to the north.
