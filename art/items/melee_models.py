@@ -82,35 +82,24 @@ cCCCCc
 
 
 def reply_all():
-    """A glaive with the reply-all icon for a blade: two arrowheads, and their tail wound down the pole."""
+    """A great glaive with the reply-all icon for a blade: two arrowheads a hand apart, and their tail run back to the pole."""
     w = Weapon("reply_all")
     head = []
-    for r in range(-7, 8):
+    for r in range(-10, 11):
         a = abs(r)
-        front = "wNWNn" if a < 6 else "wNNn." if a == 6 else "wNn.."
-        back = "tgGgb" if a < 6 else "tggb." if a == 6 else "tgb.."
-        head.append("." * a + front + back)
-    # The tail leaves the gold arrow in the middle.
-    head[6] = head[6].ljust(11, ".")[:11] + "bb"
-    head[7] = head[7].ljust(10, ".")[:10] + "GGG"
-    head[8] = head[8].ljust(11, ".")[:11] + "gg"
-    w.draw("\n".join(head), {"w": 0.6, "t": 0.8, "N": 1.6, "W": 1.6, "n": 1.6, "*": 2.2}, (8, 27, -6))
+        front = "wNWNn" if a < 9 else "wNNn." if a == 9 else "wNn.."
+        back = "tgGgb" if a < 9 else "tggb." if a == 9 else "tgb.."
+        head.append("." * a + front + "..." + back)
+    # The tail leaves the gold arrow in the middle and runs back to the pole.
+    for r, tail in ((9, "bbbbb"), (10, "GGGGGG"), (11, "ggggg")):
+        head[r] = head[r].ljust(13 if r == 10 else 14, ".")[:13 if r == 10 else 14] + tail
+    w.draw("\n".join(head), {"w": 0.6, "t": 0.8, "N": 1.6, "W": 1.6, "n": 1.6, "*": 2.2}, (8, 32, -11))
     # The pole, brass at its top, foot and around the leather.
-    pole = ["gG", "bg", "km", "km", "mh", "km"] + ["km", "mk", "km", "kk"] * 2 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk", "km", "kk"] * 2 + ["gG", "Gg", "bb"]
-    w.draw("\n".join(pole), {"g": 2.6, "G": 2.6, "b": 2.6, "*": 2}, (8, 28.03, 7.03))
-    # The tail's ribbon behind the pole, and the seal that holds it all.
-    w.draw("""
-gg.
-.Gg
-..G
-..g
-.gG
-.g.
-gb.
-b..
-""", {"*": 1.4}, (8, 21, 9))
-    w.draw(".CC.\nCOCc\nCCcc\n.cc.", {"*": 3.6}, (8, 21.5, 6))
-    w.write(held(in_hand((-36, 20, 20), 0.45, 2), ((-15, 0, 0), (0, 4.5, 0.5), 0.8), ((0, 70, -45), (-2.4, -2.4, 0), 0.54)))
+    pole = ["gG", "bg"] + ["km", "mk", "km", "kk"] * 5 + ["km", "mh", "gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk", "km", "kk"] * 2 + ["gG", "bb"]
+    w.draw("\n".join(pole), {"g": 2.6, "G": 2.6, "b": 2.6, "*": 2}, (8, 31.03, 7.03))
+    # The seal that holds tail and pole together.
+    w.draw(".CC.\nCOCc\nCCcc\n.cc.", {"*": 3.6}, (8, 23.5, 6))
+    w.write(held(in_hand((-36, 20, 20), 0.45, 0), ((-15, 0, 0), (0, 5.6, 0.5), 1.2), ((0, 70, -45), (-0.6, -0.6, 0), 0.34)))
 
 
 def pointer():
@@ -333,39 +322,18 @@ CCcccccCc
 
 
 def zero_latency():
-    """A katana with nothing on it that isn't needed: a long narrow blade, a line of light, a round guard, a cord of clay."""
+    """An odachi with nothing on it that isn't needed: a very long narrow blade that curves back, a line of light, a round guard, a cord of clay for two hands."""
     w = Weapon("zero_latency")
-    w.draw("""
-.....w
-....wh
-....wH
-...wkH
-...wkh
-...wkh
-..wkkh
-..wkh.
-..wkh.
-..wkh.
-.wkkh.
-.wkh..
-.wkh..
-.wkh..
-.wkh..
-wkkh..
-wkh...
-wkh...
-wkh...
-wkh...
-wkh...
-wkh...
-wkh...
-gGg...
-gGb...
-""", {"w": 0.5, "g": 1.7, "G": 1.7, "b": 1.7, "k": 0.8, "*": 1}, (8, 32, 6.6))
-    w.draw("..gg..\n.gkkg.\ngkbbkG\ngkbbkG\n.gkkG.\n..GG..", {"b": 1.1, "k": 0.8, "*": 1.2}, (5, 7.2, 5), plane="top")
-    w.draw("CC\nWC\nCW\nCC\nWC\nCW\nCC\nWC\nCW", {"W": 2.1, "*": 1.8}, (8, 7, 7))
-    w.draw("gG\nbb", {"*": 2.2}, (8, -2, 7))
-    w.write(held(in_hand((-38, 16, 12), 0.5, 1), ((-10, 0, 0), (0, 5.2, 0.5), 0.85), ((0, 70, -45), (-1.7, -1.7, 0), 0.58)))
+    rows = []
+    for i in range(32):
+        back = round(6 * ((31 - i) / 31) ** 1.6)
+        rows.append("." * back + ("w" if i == 0 else "wh" if i == 1 else "wkH" if i < 5 else "wkh"))
+    rows += ["gGg", "gGb"]
+    w.draw("\n".join(rows), {"w": 0.5, "g": 1.7, "G": 1.7, "b": 1.7, "k": 0.8, "*": 1}, (8, 32, 6.6))
+    w.draw("..gg..\n.gkkg.\ngkbbkG\ngkbbkG\n.gkkG.\n..GG..", {"b": 1.1, "k": 0.8, "*": 1.2}, (5, -1.8, 5), plane="top")
+    w.draw("\n".join(["CC", "WC", "CW"] * 4), {"W": 2.1, "*": 1.8}, (8, -2, 7))
+    w.draw("gG\nbb", {"*": 2.2}, (8, -14, 7))
+    w.write(held(in_hand((-38, 16, 12), 0.5, -6), ((-10, 0, 0), (0, 7.7, 0.5), 1.25), ((0, 70, -45), (-0.6, -0.6, 0), 0.34)))
 
 
 def cherry_picks():
@@ -436,51 +404,81 @@ tCCOCCt
     w.write(held(in_hand((-36, 18, 16), 0.45, -4), ((-12, 0, 0), (0, 5.6, 0.5), 0.8), ((0, 70, -45), (-1.4, -1.4, 0), 0.52)))
 
 
+def _grid(w, h):
+    return [["."] * w for _ in range(h)]
+
+
+def _text(g):
+    return "\n".join("".join(r) for r in g)
+
+
 def singularity():
-    """STAND-IN until the Blockbench queue's job 19: a sword as long as two people, night-dark with an edge of light, and a hole near the guard where the light bends."""
+    """A sword as long as two people. Night-dark and broad, both edges light; near the guard a round hole that the edges bend into, as if the light fell in."""
     w = Weapon("singularity")
-    rows = ["....w....", "...wtw...", "...tdt...", "..wtdtw.."]
-    for i in range(30):
-        hole = 21 <= i <= 25
-        mid = {21: "wtw", 22: "t.t", 23: "t.t", 24: "t.t", 25: "wtw"}.get(i, "dDf" if i % 5 else "DDd")
-        rows.append(".wt" + mid + "tw." if hole else ".wd" + mid + "dw." if i % 2 else ".td" + mid + "dt.")
-    w.draw("\n".join(rows), {"w": 0.6, "t": 0.8, "d": 1.8, "D": 2.4, "f": 1.8}, (8, 32, 3.5))
-    w.draw("G...........G\ngGbbgGGGgbbGg\n.bbbbgggbbbb.", {"*": 3.2}, (8, -1.97, 1.5))
+    g = _grid(13, 34)
+    hole = 25.5
+    for i in range(34):
+        pull = round(2.3 * math.exp(-((i + 0.5 - hole) / 2.6) ** 2))  # the blade draws in beside the hole
+        half = min(6, i // 2 + (1 if i > 1 else 0)) - (pull if i > 12 else 0)
+        for c in range(6 - half, 7 + half):
+            edge = min(c - (6 - half), 6 + half - c)
+            r = math.hypot(c - 6, i + 0.5 - hole)
+            swirl = (math.atan2(i + 0.5 - hole, c - 6) + r * 0.55) % math.pi
+            g[i][c] = ("w" if edge == 0 else "t" if edge == 1 and (i < 6 or i % 4 != 3) else "." if r < 1.6 else "w" if r < 2.6 else "t" if r < 3.5
+                       else "t" if r < 5.2 and swirl < 0.5 else "q" if r < 9.5 and swirl < 0.62 else "D" if c == 6 and r > 8 else "f" if (i + c) % 7 == 0 else "d")
+    w.draw(_text(g), {"w": 0.6, "t": 0.9, "q": 1.7, "D": 2.6, "*": 2}, (8, 32, 1.5))
+    # The guard: two dark horns that rise beside the blade, tipped with light, and a clay eye in brass.
+    w.draw("""
+t.................t
+dt...............td
+dDd.............dDd
+.dDDddddgGgddddDDd.
+..ddDDDdGCGdDDDdd..
+.....ddddgdddd.....
+""", {"t": 1.2, "C": 4.2, "g": 3.8, "G": 3.8, "*": 3.2}, (8, 1.03, -1.5))
     w.draw("\n".join(["Ll", "lL", "LL"] * 3), {"*": 2}, (8, -5, 7))
-    w.draw(".gG.\ncCOC\n.cc.", {"*": 3}, (8, -13, 6))
-    w.write(held(in_hand((-34, 22, 16), 0.5, -9), ((-10, 0, 0), (0, 9, 0.5), 1.45), ((0, 70, -45), (-0.6, -0.6, 0), 0.34)))
+    w.draw(".dd.\ndDDd\ndtCd\n.dd.", {"t": 3.4, "C": 3.4, "*": 3}, (8, -12, 6))
+    w.write(held(in_hand((-34, 22, 16), 0.45, -9), ((-10, 0, 0), (0, 9, 0.5), 1.45), ((0, 70, -45), (-0.6, -0.6, 0), 0.34)))
+
+
+NODE = ".gGg.\ngbkbg\nGkCkG\ngbkbg\n.gGg."
+POINT = ["..w..", "..w..", ".wtw.", ".wtw.", "wtqtw", "wtqtw", "wtqtw", ".wtw.", ".wtw."]
 
 
 def hard_fork():
-    """STAND-IN until the Blockbench queue's job 19: a great trident whose two arms each fork again, four points of light on a long dark pole."""
+    """A great trident whose head is a branch that forks and forks again: one shaft, two arms, four points of light, a round node at each joint."""
     w = Weapon("hard_fork")
-    w.draw("""
-w..w.....w..w
-t..t.....t..t
-t..t.....t..t
-A..A.....A..A
-A..A.....A..A
-aAAa.....aAAa
-.aA.......Aa.
-..A.......A..
-..AA.....AA..
-..aA.....Aa..
-...AA...AA...
-...aAA.AAa...
-....aAAAa....
-.....gGg.....
-.....bGb.....
-""", {"w": 0.5, "t": 0.6, "g": 2.6, "G": 2.6, "b": 2.6, "*": 1.4}, (8, 32, 1.5))
-    pole = ["km", "mk", "km", "kk"] * 4 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk"] + ["gG", "bb"]
-    w.draw("\n".join(pole), {"g": 2.4, "G": 2.4, "b": 2.4, "*": 1.7}, (8, 17.03, 7))
+    g = _grid(23, 29)
+
+    def arm(c0, r0, c1, r1):
+        for r in range(r0, r1 + 1):
+            c = round(c0 + (c1 - c0) * (r - r0) / max(1, r1 - r0))
+            for d, k in ((-1, "k"), (0, "m"), (1, "k")):
+                if g[r][c + d] == ".":
+                    g[r][c + d] = k
+            g[r][c] = "h" if r % 4 == 1 else "m"
+
+    for c, n in ((2, 5), (8, 5), (14, 17), (20, 17)):
+        arm(c, 9, c, 11)
+        arm(c, 11, n, 15)
+        for r, row in enumerate(POINT):
+            for d, k in enumerate(row):
+                if k != ".":
+                    g[r][c - 2 + d] = k
+    for n in (5, 17):
+        arm(n, 15, n, 19)
+        arm(n, 19, 11, 25)
+    arm(11, 25, 11, 28)
+    w.draw(_text(g), {"w": 0.6, "t": 0.9, "q": 1.6, "*": 2}, (8, 32, -3.5))
+    for y, z in ((18.53, -1), (18.53, 11), (8.53, 5)):
+        w.draw(NODE, {"C": 3.2, "k": 2.4, "b": 2.4, "*": 2.8}, (8, y, z + 0.03))
+    pole = ["km", "mh"] + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "gG", "Gg", "bb"]
+    w.draw("\n".join(pole), {"g": 2.6, "G": 2.6, "b": 2.6, "l": 2.1, "L": 2.1, "*": 1.8}, (8, 3.03, 7.03))
     w.write(held(in_hand((-36, 18, 16), 0.5, -4), ((-12, 0, 0), (0, 7, 0.5), 1.25), ((0, 70, -45), (-0.8, -0.8, 0), 0.36)))
 
 
-def _stand_in(name, head, deep, top, width, pole, hand, third=0.9, gui=0.5):
-    """A stand-in until the Blockbench queue's job 20: a head drawn once, on a handle."""
-    w = Weapon(name)
-    w.draw(head, deep, (8, top, 8 - width / 2))
-    w.draw("\n".join(pole), {"g": 2.4, "G": 2.4, "b": 2.4, "*": 1.7}, (8, top - head.strip().count("\n") - 0.97, 7))
+def _pose(w, hand, third=0.9, gui=0.5):
+    """The poses of the weapons that reuse an older one's swings."""
     w.write(held(in_hand((-36, 18, 14), 0.5, hand), ((-10, 0, 0), (0, 5.4, 0.5), third), ((0, 70, -45), (-1.2, -1.2, 0), gui)))
 
 
@@ -488,41 +486,146 @@ GRIP = ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"]
 
 
 def backslash():
-    """STAND-IN: a sabre whose blade leans like a backslash."""
-    rows = ["w....", "wh...", "wkh..", "wkh..", ".wkh.", ".wkh.", ".wkh.", "..wkh", "..wkh", "..wkh", "..wkh", ".wkh.", ".wkh.", ".wkh.", ".wkh.", ".wkh.", ".wkh.", ".wkh.", "gGGGg"]
-    _stand_in("backslash", "\n".join(rows), {"w": 0.5, "k": 0.9, "g": 2.4, "G": 2.4, "*": 1.1}, 30, 5, GRIP, 2)
+    """A sabre whose blade leans like the character it is named for, cut off square at the tip, with a knuckle guard of brass."""
+    w = Weapon("backslash")
+    rows = []
+    for i in range(21):
+        lean = round(6 * i / 20)
+        rows.append("." * lean + ("wkHh" if i < 2 else "wkkh" if i % 5 else "wkmh"))
+    w.draw("\n".join(rows), {"w": 0.5, "k": 0.9, "*": 1.2}, (8, 32, 0.5))
+    # The guard, and the bow that runs from it down to the pommel, in front of the fingers.
+    w.draw("""
+.gGGGGGg
+gG......
+g.......
+g.......
+g.......
+g.......
+g.......
+g.......
+g.......
+gb......
+.bg.....
+..bgGg..
+""", {"*": 1.6}, (8, 11, 3))
+    w.draw("\n".join(["Ll", "lL", "LL"] * 3), {"*": 2}, (8, 9, 7))
+    w.draw("gG\nbb", {"*": 2.4}, (8, 11.03, 7.03))
+    _pose(w, 2)
 
 
 def brute_force():
-    """STAND-IN: a club, thick at the top, with brass nails."""
-    rows = [".ssss.", "sSSSSs", "sSgSSs", "sSSSSr", "sSSgSr", "sSSSSr", "sgSSSr", ".sSSr.", ".sSSr.", "..Sr..", "..Sr..", "..Sr..", "..Sr.."]
-    _stand_in("brute_force", "\n".join(rows), {"g": 4.6, "*": 3.8}, 26, 6, GRIP, 2)
+    """A club, crude on purpose: a lump of wood with a keyboard's worth of keys hammered into its head as nails."""
+    w = Weapon("brute_force")
+    w.draw("""
+..lLLl..
+.lLLLLl.
+lLLlLLLl
+lLLLLLLl
+LLLLLlLl
+lLlLLLLl
+lLLLLLLl
+lLLLlLLl
+.lLLLLLl
+.lLLLLl.
+.lLLlLl.
+..lLLl..
+..lLLl..
+...Ll...
+...Ll...
+...lL...
+...Ll...
+""", {"*": 5}, (8, 28, 4))
+    # The keys: each a cream cap with a dark side, driven in at its own height, on both flanks and on the front.
+    for x in (5.2, 10.8):
+        w.draw("NW..\nnN..\n....\n..WN\n..Nn\n....\nWN..\nNn..\n....\n..NW\n..nN", {"*": 1.2}, (x, 26.5, 5.5))
+        w.draw("....\n..kk\n....\n....\nkk..\n....\n....\n..kk\n....", {"*": 0.9}, (x, 26.5 - 2, 5.5))
+    w.draw(".NW.\n.nN.\n....\nWN..\nNn..\n....\n..NW\n..nN", {"*": 1.2}, (10.5, 25.5, 3.7), plane="front")
+    w.draw("\n".join(["cC", "lL", "Cc", "Ll"] * 2 + ["cC"]), {"c": 2.4, "C": 2.4, "*": 2}, (8, 11, 7))
+    w.draw(".ll.\nlLLl\n.ll.", {"*": 3}, (8, 2.5, 6))
+    _pose(w, 2)
 
 
 def cron_job():
-    """STAND-IN: a scythe, its blade the hand of a clock."""
-    rows = ["..wwwwwwwt...", ".wtkkkkkkkkgG", "wtkk.....kkgG", "wt.........km", "w..........mk"]
-    _stand_in("cron_job", "\n".join(rows), {"w": 0.5, "t": 0.6, "g": 2.6, "G": 2.6, "*": 1.2}, 32, 13,
-              ["km", "mk", "km", "kk"] * 4 + GRIP + ["km", "mk"] * 2 + ["gG", "bb"], -4, 1.1, 0.4)
+    """A scythe that tells the time: a small clock face where blade meets shaft, and the blade is its long hand, a quarter to."""
+    w = Weapon("cron_job")
+    g = _grid(22, 12)
+    for x in range(22):
+        drop = round(8 * ((21 - x) / 21) ** 2.2)
+        tall = 1 if x < 2 else 2 if x < 6 else 3 if x < 14 else 4
+        for j in range(tall):
+            g[drop + j][x] = "w" if j == tall - 1 else "t" if j == tall - 2 and tall > 2 else "k" if j == 0 else "m"
+    w.draw(_text(g), {"w": 0.5, "t": 0.7, "*": 1.4}, (8, 31, -16))
+    # The counterweight of the hand behind the face, the face itself, and its short hand.
+    w.draw("kk.\nkmk\nkk.", {"*": 1.4}, (8, 31, 11))
+    w.draw("""
+..gGg..
+.gWWNg.
+gWWWNNg
+GWWkNNb
+gNNNNNb
+.gNNnb.
+..gbb..
+""", {"g": 3, "G": 3, "b": 3, "k": 3.6, "*": 2.4}, (8, 32, 4.53))
+    w.draw("C\nC", {"*": 3.4}, (8, 30.5, 7.5))
+    pole = ["km", "mk", "km", "kk"] * 5 + ["km", "mh"] + GRIP + ["km", "mk", "gG", "bb"]
+    w.draw("\n".join(pole), {"g": 2.4, "G": 2.4, "b": 2.4, "*": 1.7}, (8, 25.03, 7.03))
+    _pose(w, -4, 1.1, 0.4)
 
 
 def ping():
-    """STAND-IN: a rapier, a needle of light with a round guard."""
-    rows = [".w."] * 2 + [".t."] * 4 + [".A."] * 16 + ["gGg", "GbG", "gGg"]
-    _stand_in("ping", "\n".join(rows), {"w": 0.4, "t": 0.5, "A": 0.6, "g": 3.6, "G": 3.6, "b": 3.6}, 32, 3, GRIP[:9] + ["Gg", "bb"], 2)
+    """A rapier that is a needle of light. Its guard is a signal going out: three rings, the widest nearest the hand."""
+    w = Weapon("ping")
+    w.draw("\n".join(["w"] * 22 + ["t"] * 3 + ["A", "a"]), {"w": 0.4, "t": 0.6, "*": 1}, (8, 32, 7.5))
+    ring = lambda n: "\n".join("".join("t" if abs(math.hypot(x - (n - 1) / 2, y - (n - 1) / 2) - (n - 1) / 2) < 0.6 else "." for x in range(n)) for y in range(n))
+    for n, y in ((3, 9.6), (5, 7.8), (7, 6)):
+        w.draw(ring(n), {"*": 0.7}, (8 - n / 2, y, 8 - n / 2), plane="top")
+    w.draw("gG\nbb", {"*": 2.4}, (8, 6.03, 7))
+    w.draw("\n".join(["Ll", "lL", "LL"] * 2 + ["Ll"]), {"*": 1.8}, (8, 5, 7))
+    w.draw(".g.\ngGg\n.b.", {"*": 3}, (8, -1.5, 6.5))
+    _pose(w, 2)
 
 
 def force_quit():
-    """STAND-IN: a great axe, and the cross of a window to close cut through its blade."""
-    rows = [".wtkkk..", "wtkkkkk.", "wtk.k.kk", "wtkk.kkk", "wtk.k.kk", "wtkkkkk.", ".wtkkk.."]
-    _stand_in("force_quit", "\n".join(rows), {"w": 0.5, "t": 0.6, "*": 1.4}, 32, 4,
-              ["km", "mk", "km", "kk"] * 4 + GRIP + ["gG", "bb"], -2, 1.1, 0.42)
+    """A great axe whose blade is the corner of a window, title bar and all. The cross of its close button is cut clean through, and glows."""
+    w = Weapon("force_quit")
+    w.draw("""
+wwwwwwwwwwwwwww
+wHHHHHHHHHHHHHH
+wHw.wHHHhhhhhhh
+wHHwHHhhhhhhhhk
+wHw.wHkkkkkkkk.
+wHHHHHkkkkkkk..
+wkkkkkkmmmkk...
+wkmmmmmmmkk....
+wkmmmmmmkk.....
+wkmmmmmkk......
+wkmmmmkk.......
+wkmmmkk........
+.wkkkk.........
+..wkk..........
+""", {"w": 0.5, "H": 1.6, "*": 1.4}, (8, 32, -8))
+    w.draw("\n".join(["gGGg", "bggb"] + ["...."] * 4 + ["gGGg", "bggb"]), {"*": 3}, (8, 30.03, 6))
+    pole = ["km", "mk", "km", "kk"] * 5 + ["km", "mh", "km"] + GRIP + ["gG", "bb"]
+    w.draw("\n".join(pole), {"g": 2.4, "G": 2.4, "b": 2.4, "*": 1.7}, (8, 30.5, 7.03))
+    _pose(w, -2, 1.1, 0.42)
 
 
 def daisy_chain():
-    """STAND-IN: a blade in links, each hanging from the last."""
-    rows = [".w.", "wAw", "wAw", ".a.", ".g.", "wAw", "wAw", ".a.", ".g.", "wAw", "wAw", ".a.", ".g.", "wAw", "wAw", ".a.", ".g.", "wAw", "wAw", "gGg"]
-    _stand_in("daisy_chain", "\n".join(rows), {"w": 0.5, "A": 1, "a": 1.2, "g": 1.6, "G": 2.6}, 32, 3, GRIP, 1, 1.0)
+    """A blade in five links on a chain, each a small white daisy with a brass middle, the last one a point. It hangs a little crooked, as if it could go slack."""
+    w = Weapon("daisy_chain")
+    daisy = ".NW..\nwWNW.\nwNGNn\nwWNW.\n.Nn.."
+    point = "..w..\n..w..\n.wW..\n.wN..\nwWNW.\nwNGNn\nwWNW.\n.Nn.."
+    y = 32
+    for i, sway in enumerate((0, -1, 0, 1, 0)):
+        art = point if i == 0 else daisy
+        w.draw(art, {"w": 0.5, "G": 2.2, "*": 1.1}, (8 + (0.03 if i % 2 else 0), y, 5.5 + sway))
+        y -= art.count("\n") + 1
+        w.draw("a\nH", {"*": 0.8}, (8, y, 7.5 + sway * 0.5))
+        y -= 1 if i < 4 else 2
+    w.draw("gGGGGg\n.bggb.", {"*": 2.6}, (8, y + 0.03, 5))
+    w.draw("\n".join(["Ll", "lL", "LL"] * 3), {"*": 2}, (8, y - 2, 7))
+    w.draw("gG\nbb", {"*": 2.4}, (8, y - 11, 7))
+    _pose(w, y - 9, 0.95, 0.4)
 
 
 ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code, git_pull, ban_hammer, zero_latency, singularity, hard_fork, backslash, brute_force, cron_job, ping, force_quit, daisy_chain, cherry_picks, throw_exception)}

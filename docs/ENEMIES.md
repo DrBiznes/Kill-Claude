@@ -415,6 +415,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Hard Fork** (`hard_fork`): a great trident of about 3.5 blocks whose head is a branch that forks and forks again: one shaft, two arms, four points, a round node at each joint like Git Pull's. The points are light.
     - **Zero Latency** (`zero_latency`): keep its restraint, but make it an odachi: half as long again, a longer grip for two hands.
     - **Reply All** (`reply_all`): the two arrowheads bigger and farther apart, so that the reply-all icon reads from across a room. About 3 blocks.
+    - **Delivered 2026-12-29.** All four are 48 pixels long. For code: Zero Latency's grip is now at −2 to −14 (hand at −6, third person 1.25), Reply All's leather at 5 to −4 (hand at 0, third person 1.2); Singularity and Hard Fork keep the stand-ins' grips and third-person poses, and Singularity's first-person scale is 0.45. Seen in the playground's `held` run, in the hand, on the stands and as Hard Fork's giant in the sky. Not opened in Blockbench: these are plain item models from drawings.
 
 20. **Six more melee weapons** ([m1b/arsenal.md](m1b/arsenal.md) §4c, style §3a). james, 2026-12-29: "many more melee". All have stand-ins in `melee_models.py` (`_stand_in`); keep the ids, the grip heights and the edge to the north. After job 19.
     - **Backslash** (`backslash`, Common): a sabre of 1.8 blocks whose blade leans like the character, with a knuckle guard of brass.
@@ -423,6 +424,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Ping** (`ping`, Uncommon): a rapier of 2 blocks, a needle of light. The guard is rings of a signal going out, three of them, the widest nearest the hand.
     - **Force Quit** (`force_quit`, Rare): a great axe of 2.6 blocks. The blade is a window's corner with the cross of its close button cut clean through, glowing.
     - **Daisy Chain** (`daisy_chain`, Rare): a blade in five links on a chain, each link a small daisy-shaped plate with a brass middle, the last one a point. About 2.4 blocks held, and it should look as if it could go slack.
+    - **Delivered 2026-12-29,** the `_stand_in` helper is gone. Hand heights are the stand-ins' except Daisy Chain, whose leather is at −4 to −13 (hand at −11, third person 0.95), so that five links fit above it. Cron Job's blade is 22 pixels to the north and Force Quit's 16, the widest of the melee weapons. Not yet seen in the game's `held` run.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
