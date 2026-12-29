@@ -66,6 +66,37 @@ public final class ReplyAllGameTests {
         });
     }
 
+    /** RMB kept down keeps the shots that come near, from any side. Let go, and each goes back to its sender with its copy, and the glaive needs a rest. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "reply_hold", timeoutTicks = 120)
+    public static void heldShotsGoBackTogether(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        s.sheetNoCrit();
+        s.player.getInventory().setItem(0, new ItemStack(ReplyModule.REPLY_ALL.get()));
+        s.player.getInventory().selected = 0;
+        LivingEntity sender = sturdy(s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 10))), other = sturdy(s.enemy(KcIds.id("spinner"), new Vec3(5, 1, 10)));
+        EnemyProjectileEntity[] shots = new EnemyProjectileEntity[3];
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(5, () -> ActionServer.onInput(new ArsenalInputPayload(true, true), s.player));
+        helper.runAtTickTime(14, () -> {
+            Vec3[] where = {new Vec3(0, 2, 5), new Vec3(-5, 2, 0), new Vec3(0, 2, -5)};
+            for (int i = 0; i < 3; i++) (shots[i] = shot(s, sender, where[i])).setDeltaMovement(Vec3.ZERO);
+        });
+        helper.runAtTickTime(18, () -> {
+            for (EnemyProjectileEntity shot : shots) s.check(shot.isRemoved(), "a shot near the turning glaive was left in the air");
+            s.near(500 - sender.getHealth(), 0, "the sender while they are kept");
+            ActionServer.onInput(new ArsenalInputPayload(true, false), s.player);
+        });
+        helper.runAtTickTime(70, () -> {
+            s.near(500 - sender.getHealth(), 3 * ReplyTuning.REPLY_DAMAGE, "the sender of all three");
+            s.near(500 - other.getHealth(), 3 * ReplyTuning.COPY_DAMAGE, "the one who gets the copies");
+            s.check(s.player.getCooldowns().isOnCooldown(ReplyModule.REPLY_ALL.get()), "it is ready again at once");
+            sender.discard();
+            other.discard();
+            s.done();
+        });
+    }
+
     private static EnemyProjectileEntity shot(Stage s, LivingEntity owner, Vec3 offset) {
         return EnemyProjectiles.spawn(s.level, owner, Vec3.atLowerCornerOf(s.base).add(0.5, 0, 0.5).add(offset), new Vec3(0, 0, -1), 6, ProjectileColor.ORANGE, 2, KcIds.id("test"), 200);
     }

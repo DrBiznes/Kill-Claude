@@ -62,6 +62,47 @@ public final class PlaygroundSelfTestClient {
         mc.options.keySprint.setDown(keys.contains("g"));
     }
 
+    private static int chatted;
+
+    /** The chat, as the keys and the mouse would use it. */
+    private static void chat(Minecraft mc) {
+        int step = PlaygroundSelfTest.openChat;
+        if (step == chatted) return;
+        chatted = step;
+        if (step == 1 || step == 5) {
+            mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen("/killclaude "));
+            if (mc.screen != null) mc.screen.charTyped('p', 0);
+            com.killclaude.KillClaude.LOGGER.info("[selftest] {} chat/ours", mc.screen instanceof com.killclaude.client.chat.KcChatScreen ? "PASS" : "FAIL");
+        }
+        if (step == 2 && mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen screen) {
+            screen.keyPressed(259, 0, 0);
+            for (int i = 0; i < 11; i++) screen.keyPressed(259, 0, 0);
+            screen.mouseScrolled(20, screen.height - 60, 0, 1);
+        }
+        // Moved to the right and up, and made bigger: the typing row and the list of commands have to come along.
+        if (step == 4) {
+            var screen = new com.killclaude.client.hud.HudLayoutScreen(null);
+            mc.setScreen(screen);
+            int[] box = com.killclaude.client.hud.HudLayout.Part.CHAT.box(screen.width, screen.height);
+            double x = box[0] + 30, y = box[1] + 30;
+            screen.mouseClicked(x, y, 0);
+            screen.mouseDragged(x + 120, y - 80, 0, 120, -80);
+            screen.mouseReleased(x + 120, y - 80, 0);
+            for (int i = 0; i < 3; i++) screen.mouseScrolled(x + 120, y - 80, 0, 1);
+        }
+        if (step == 6) {
+            var screen = new com.killclaude.client.hud.HudLayoutScreen(null);
+            mc.setScreen(screen);
+            int[] box = com.killclaude.client.hud.HudLayout.Part.CHAT.box(screen.width, screen.height);
+            screen.mouseClicked(box[0] + 2, box[1] + box[3] - 2, 1);
+            screen.onClose();
+        }
+        if (step == 3 || step == 6) {
+            mc.setScreen(null);
+            if (step == 6) PlaygroundSelfTest.openChat = chatted = 0;
+        }
+    }
+
     private static int laidOut;
 
     /** The layout screen, as a mouse would use it. */
@@ -177,6 +218,7 @@ public final class PlaygroundSelfTestClient {
             mc.options.keyPlayerList.setDown(PlaygroundSelfTest.holdList);
             inventory(mc);
         layout(mc);
+            chat(mc);
             swap(mc);
             boolean rightDown = rightHeld && mc.options.keyUse.isDown();
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);

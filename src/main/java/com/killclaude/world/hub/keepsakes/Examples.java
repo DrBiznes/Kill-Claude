@@ -23,7 +23,6 @@ public final class Examples {
         int n = 0;
         for (Enemy<?> enemy : Keepsakes.exhibits()) Bestiary.beat(id, enemy.id().getPath(), 3 + 17 * n++ % 90);
         for (Enemy<?> boss : Keepsakes.bosses()) Bestiary.beat(id, boss.id().getPath(), 1 + n++ % 4);
-        for (Trophies.Trophy trophy : Trophies.ALL) trophy.deed().done(id, trophy.times());
         Layers.ALL.forEach(layer -> {
             Worlds.visit(id, layer.id(), UUID.randomUUID());
             Worlds.played(id, layer.id(), 20_000);

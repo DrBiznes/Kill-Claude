@@ -26,6 +26,14 @@ Only the rows of the thread "Balance weapon tiers and upgrades". The other threa
 | "should we implement more weapons with lower tiers and higher tiers and make them compatible with the upgrade system like guns?" | Every weapon already has versions. Only wands had empty tiers: Prompt Wand (Common) and Stack Overflow (Legendary) are new (MAGIC §2) | **Waiting** |
 | "there should also be a better transition between layers just a simple teleport disappear animation or something like ror2 does it after talking to the keeper and the loading is done" | The party is seen going, one after the other, into a beam, light closes over the screen, and they come down the same way in the next layer (CAMERA §4d) | **Waiting** |
 
+### The Hotfix
+
+The row of the thread "Turn healing into a drink".
+
+| james said | What was done | Now |
+|---|---|---|
+| "healing tooltip is confusing and how you use the heal having to rpess it three times is confusing but there should be a time required to use it like in dark souls maybe change it into a potion or something to drink that way we can have a short drinking time using the vanilla minecraft drinking animation" | The Hotfix is a drink: hold RMB for 1 second, with Minecraft's drinking, at 60% of walking speed. Its text says so, and counts drinks instead of charges (COMBAT §2.9) | **Waiting** |
+
 ## Second playtest of 0.1.0, 2026-12-28
 
 | james said | What was done | Now |

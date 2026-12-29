@@ -572,6 +572,12 @@ public final class HubSelfTest {
         server("and nothing from the range", player -> check(!TestLoadout.holds(player), "the test loadout came into the run"));
     }
 
+    /** The interface at another size; 0 is the size the window picks. */
+    private static void scale(int to) {
+        Minecraft.getInstance().options.guiScale().set(to);
+        Minecraft.getInstance().resizeDisplay();
+    }
+
     /** The great hall ({@code -Pland=unlocks}) before anything is unlocked, with one item earned by doing what it asks, and with everything. */
     private static void unlocks() {
         Minecraft mc = Minecraft.getInstance();
@@ -624,7 +630,7 @@ public final class HubSelfTest {
         });
         hanging("air_gapped", "unlock_half");
         hanging("cherry_pick", "unlock_earned");
-        // The storekeeper's ledger: a page of items, something that is not mine yet, and the milestones.
+        // The storekeeper's ledger: a page of items, and something that is not mine yet.
         server("to the desk", player -> {
             Vec3 desk = at.world(HubStorage.DESK);
             aim(player, desk.add(-2.5, EYE, -1), desk.add(0, 1.5, 0));
@@ -637,10 +643,16 @@ public final class HubSelfTest {
         });
         step("ledger gray", () -> mc.screen instanceof LedgerScreen, 5, () -> {
             shot("ledger_todo");
-            ((LedgerScreen) mc.screen).turn(LedgerScreen.Page.MILESTONES);
+            scale(1);
         });
-        step("milestones", () -> mc.screen instanceof LedgerScreen, 5, () -> {
-            shot("ledger_milestones");
+        // The ledger and a card on the wall are read at every size of the interface.
+        step("ledger small", () -> mc.screen instanceof LedgerScreen, 5, () -> {
+            shot("ledger_scale_1");
+            scale(4);
+        });
+        step("ledger large", () -> mc.screen instanceof LedgerScreen, 5, () -> {
+            shot("ledger_scale_4");
+            scale(0);
             mc.screen.onClose();
         });
         // The kit teachers' screen, and taking a kit from it.
