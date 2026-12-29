@@ -63,10 +63,35 @@ public final class MeleeTuning {
     public static final double KATANA_REACH = 3.6, KATANA_ARC = 120, KATANA_LAST_ARC = 90, KATANA_STEP = 0.25;
     public static final int KATANA_TICKS = 8, KATANA_LAST_TICKS = 12;
 
-    public static final double DRAW_DAMAGE = 70, DRAW_SHARP_DAMAGE = 110, DRAW_REACH = 8, DRAW_DOWN = 3, DRAW_UP = 5;
+    public static final double DRAW_DAMAGE = 70, DRAW_SHARP_DAMAGE = 110, DRAW_REACH = 10, DRAW_DOWN = 3, DRAW_UP = 5;
+    /** After a draw right at the glint the blade stays live: every cut throws a crescent of light this far, for whoever the cut itself didn't reach. */
+    public static final double WAVE_DAMAGE = 22, WAVE_REACH = 16, WAVE_WIDTH = 3, WAVE_SPEED = 2;
+    public static final int WAVE_TICKS = 160;
     /** How much slower you walk with the sword sheathed. */
     public static final double DRAW_SLOW = -0.45;
     /** Until the glint, how long after it still counts as right on it, how long one can hold it, and how late the cuts show. */
     public static final int DRAW_READY = 16, DRAW_SHARP = 6, DRAW_HOLD = 70, DRAW_LATE = 7;
     public static final int DRAW_RECHARGE = 160, DRAW_CALLED_OFF = 10;
+
+    // Singularity, a sword as long as two people: slow, and nothing gets away from it.
+    public static final double HEAVY_DAMAGE = 58, CRUSH_DAMAGE = 90;
+    public static final double HEAVY_REACH = 5.2, HEAVY_ARC = 160, CRUSH_REACH = 5.6, CRUSH_ARC = 80;
+    public static final int HEAVY_TICKS = 18, HEAVY_LANDS = 6, CRUSH_TICKS = 28, CRUSH_LANDS = 8;
+
+    /** The star over the blade draws in everyone within so far, light ones off their feet, and then the blade comes down. */
+    public static final double COLLAPSE_REACH = 14, COLLAPSE_PULL = 0.95, COLLAPSE_HEAVY_PULL = 0.18;
+    public static final double COLLAPSE_DAMAGE = 120, COLLAPSE_RADIUS = 6.5, COLLAPSE_LAUNCH = 0.9;
+    /** How much slower you walk with the blade up. */
+    public static final double COLLAPSE_SLOW = -0.6;
+    public static final int COLLAPSE_TICKS = 34, COLLAPSE_RECHARGE = 240;
+
+    // Hard Fork, a trident: long, and what it does once it does again, and again.
+    public static final double TINE_DAMAGE = 27, LONG_TINE_DAMAGE = 45;
+    public static final double TINE_REACH = 5.5, LONG_TINE_REACH = 6.5, TINE_WIDTH = 1.6;
+    public static final int TINE_TICKS = 9, LONG_TINE_TICKS = 13;
+
+    /** Thrown at the sky, it comes down as big as a tower where you look. From there the ground splits in two, and each crack in two again. */
+    public static final double FORK_AIM = 28, FORK_DAMAGE = 110, FORK_RADIUS = 5.5, FORK_LAUNCH = 0.8;
+    public static final double CRACK_DAMAGE = 55, CRACK_LENGTH = 10, CRACK_WIDTH = 2.2, CRACK_ANGLE = 28, CRACK_SPEED = 1.25;
+    public static final int FORK_FALLS = 16, FORK_RECHARGE = 240;
 }

@@ -79,6 +79,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - Item notifications are small tiles in the upper left.
 
 **Fixes**
+- **Legendary blades have great moves:** new **Singularity** and **Hard Fork**, and bigger RMBs on Zero Latency and Reply All.
 - **Chat** is our own now: it matches the HUD and can be moved and sized with the rest.
 - **The Hotfix is a drink:** hold right click for a second to heal.
 - **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
