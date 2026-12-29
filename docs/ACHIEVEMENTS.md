@@ -18,7 +18,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 
 | Where | What |
 |---|---|
-| **Toast** | Our dark box with an edge in the reward's tier colour: the star and the achievement's name, under it "Unlocked" and the item, beside its picture. Six seconds, with a sound. Several queue up |
+| **Toast** | Our dark box with an edge in the reward's tier colour: the star and the achievement's name, under it "Unlocked" and the item, beside its picture. Six seconds, with two soft notes (`ui.achievement`; the level-up sound was "annoying", james, 2026-12-28). Several queue up |
 | **Chat** | You: *Achievement [Name]! You unlocked Item.* Friends: *james earned [Name] and unlocked Item.* The name is clay; pointing at it in the chat says what it was for |
 | **Pause menu** | A room **Achievements** on the floor plan, in the hub and in a run. Its tip says how many you have |
 | **The list** (`client/AchievementsScreen`) | An ivory page, two columns, with a wheel, arrows or Page keys. An earned card is oat with the star and the item; an open one has the task and a clay line for how far you are. Point at a card for all of it, and for an earned one what the item does. **Show: all, to do, done** |

@@ -151,7 +151,7 @@ public final class Tracks {
                     Moment.boss("playhouse", "Prompter", RELIC, FAR),
                     Moment.boss("greenhouse", "Gardener", CAT, MELLOHI, FAR),
                     Moment.boss("firework_shed", "Firework bosses", STRAD, PIGSTEP, MALL)),
-            Moment.boss("tutorial", "The Tutorial", CREATOR, PRECIPICE, PIGSTEP), true),
+            Moment.boss("tutorial", "The Tutorial", PIGSTEP, PRECIPICE, CREATOR), true),
             new World("sandbox", Moment.of("sandbox", "The Sandbox", Choice.of(CRESCENT_DUNES, ECHO_IN_THE_WIND, A_FAMILIAR_ROOM, BROMELIAD),
                     Choice.of(STAND_TALL, LEFT_TO_BLOOM, ONE_MORE_DAY, WENDING)),
                     bosses(Moment.boss("hourglass", "Egg Timer", FAR, STAL),

@@ -11,7 +11,9 @@ import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
+import com.killclaude.sound.KcSounds;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -38,8 +40,16 @@ public final class UnlockClient {
     }
 
     /** The achievement by its name, and under it what it gave, now that they may know. */
+    /** The toast that has had its sound: a frame can come twice in its first moment. */
+    private static Object chimed;
+
     private record Earned(Component title, Component gave, Catalogue.Shown shown, ItemStack stack) implements Toast {
         private static final int LASTS = 6000, TEXT = 30;
+
+        private static void note(ToastComponent toasts, float pitch, int delay) {
+            toasts.getMinecraft().getSoundManager().play(new SimpleSoundInstance(KcSounds.ACHIEVEMENT.getId(), SoundSource.MASTER, 0.35f, pitch,
+                    SoundInstance.createUnseededRandom(), false, delay, SoundInstance.Attenuation.NONE, 0, 0, 0, true));
+        }
 
         @Override
         public int width() {
@@ -55,7 +65,12 @@ public final class UnlockClient {
             g.drawString(font, title, TEXT + 10, 7, Ui.IVORY, false);
             g.drawString(font, gave, TEXT, 18, Ui.OAT_DARK, false);
             g.renderFakeItem(stack, 8, 8);
-            if (age == 0) toasts.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.3f, 0.5f));
+            if (age == 0 && chimed != this) {
+                // Short and soft (james, 2026-12-28: the level-up sound was annoying): two notes, the second a fifth up, a tenth of a second apart.
+                chimed = this;
+                note(toasts, 1, 0);
+                note(toasts, 1.5f, 2);
+            }
             return age >= LASTS * toasts.getNotificationDisplayTimeMultiplier() ? Visibility.HIDE : Visibility.SHOW;
         }
     }

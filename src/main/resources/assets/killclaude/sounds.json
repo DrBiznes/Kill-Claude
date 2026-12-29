@@ -1866,5 +1866,14 @@
         "volume": 0.49
       }
     ]
+  },
+  "ui.achievement": {
+    "subtitle": "killclaude.subtitle.ui.achievement",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event"
+      }
+    ]
   }
 }
