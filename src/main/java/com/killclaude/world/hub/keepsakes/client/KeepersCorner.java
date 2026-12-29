@@ -43,7 +43,9 @@ final class KeepersCorner {
             "cold_storage", new Things(Blocks.SNOW_BLOCK, Blocks.LANTERN, Blocks.SPRUCE_PLANKS, Blocks.FLOWER_POT),
             "cache", new Things(Blocks.PRISMARINE_BRICKS, Blocks.SEA_PICKLE, Blocks.DARK_OAK_PLANKS, Blocks.GOLD_BLOCK),
             // A shelf of its own to sleep on, and the lamp left on.
-            "fine_print", new Things(Blocks.BOOKSHELF, Blocks.LANTERN, Blocks.BIRCH_PLANKS, Blocks.CANDLE));
+            "fine_print", new Things(Blocks.BOOKSHELF, Blocks.LANTERN, Blocks.BIRCH_PLANKS, Blocks.CANDLE),
+            // Red earth from beside the line, and a lamp for the night train.
+            "frontier", new Things(Blocks.RED_SAND, Blocks.DEAD_BUSH, Blocks.SPRUCE_PLANKS, Blocks.LANTERN));
     /** Still in boxes. */
     private static final Things OTHERS = new Things(Blocks.BARREL, Blocks.CANDLE, Blocks.CRAFTING_TABLE, Blocks.AIR);
 

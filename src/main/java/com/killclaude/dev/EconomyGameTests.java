@@ -34,8 +34,10 @@ public final class EconomyGameTests {
     private static double[] branch(ServerLevel level, Layer world, Wings.Wing wing, int party, Cast.Home home, double difficulty, long seed) {
         int layer = home.layer();
         // Where one spot has two buildings to choose from, each stands on a map of its own.
-        Site site = wing.building() ? world.maps().stream().map(map -> Levels.get(map).join()).filter(map -> map.buildings.containsKey(wing.id())).findFirst().orElseThrow() : wing.made() ? Layouts.get(wing.id()).join() : Levels.get(wing.id()).join();
+        Site site = wing.building() ? world.maps().stream().map(map -> Levels.get(map).join()).filter(map -> map.buildings.containsKey(wing.id())).findFirst().orElseGet(() -> Levels.get(world.maps().getFirst()).join()) : wing.made() ? Layouts.get(wing.id()).join() : Levels.get(wing.id()).join();
         Site.Building building = wing.building() ? site.buildings.get(wing.id()) : null;
+        // Won out on the land, with no door and no rooms (The Frontier's race and its shooting gallery): the wool alone.
+        if (wing.building() && building == null) return new double[] {0, Economy.wool(site, wing.id(), layer)};
         double coins = 0, paid = Economy.wool(site, wing.id(), layer);
         for (Site.Fight fight : site.fights) {
             if (building != null && fight.spawns().stream().noneMatch(s -> building.inside().stream().anyMatch(box -> box.contains(s.pos())))) continue;

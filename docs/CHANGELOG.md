@@ -22,7 +22,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 
 **Worlds**
 - **The Fine Print:** new layer 3 world, a pop-up storybook.
-- **The Frontier:** new western world. No run goes there yet *(playground)*.
+- **The Frontier:** new western world. A run's second layer is now The Sandbox or The Frontier.
 - **Cold Storage is rebuilt:** a harbor town under a mountain, with three new sled branches. The Rink and Thaw are out for now.
 - **The Cache:** a submarine elevator to a lost city, an iron whale, and torpedo tubes to ride.
 - **Second buildings:** The Clock Tower and The Playhouse on The Terraces, The Buried Pyramid in The Sandbox, each with a boss.
