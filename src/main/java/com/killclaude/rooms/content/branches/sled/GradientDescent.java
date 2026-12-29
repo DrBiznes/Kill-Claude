@@ -110,6 +110,7 @@ public final class GradientDescent {
 
         VoidCourse.lift(site, s, "start_back", -140, PEAK, -74, Direction.EAST);
         site.arrival("in", -133.5, PEAK, -75.5, 180);
+        s.text(-131, PEAK, -78, "killclaude.text.sled");
         site.supply("top", -124, PEAK, -78, Direction.WEST);
 
         end(site, s);

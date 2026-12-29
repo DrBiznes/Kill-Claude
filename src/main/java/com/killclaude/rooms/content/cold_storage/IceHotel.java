@@ -187,6 +187,8 @@ public final class IceHotel {
         thin(site, s, 1, WAY_DOWN, Blocks.IRON_BLOCK, Blocks.LIGHT_BLUE_STAINED_GLASS);
         grate(site, s, "hotel_grate_1", WAY_DOWN);
         for (BlockPos p : List.of(DECOY, WAY_DOWN)) winch(s, new BlockPos(-105, feet + 1, p.getZ() + 2), Direction.EAST);
+        // Said once, where you come out of the lift: nothing else in the hotel says how to get down.
+        s.text(-99, feet, -28, "killclaude.text.ice_hotel.chandelier");
 
         List<Site.Spawn> spawns = List.of(ground(-103, feet, -28), ground(-100, feet, -27), ground(-99, feet, -30), ground(-103, feet, -31));
         site.fights.add(new Site.Fight("hotel_corridor", box(-104, feet, -42, -98, feet + 3, -35), List.of("hotel_lift"), List.of("hotel_grate_1"), spawns, 6, 1, false, null, null)
@@ -211,6 +213,7 @@ public final class IceHotel {
         grate(site, s, "hotel_grate_2", RAIL.get(2));
         crank(s, RAIL_CRANK, Blocks.POLISHED_DEEPSLATE);
         site.interacts.add(new Site.Interact("hotel_rail", RAIL_CRANK, (live, player) -> of(live).turnRail()));
+        s.text(RAIL_CRANK.getX(), RAIL_CRANK.getY(), RAIL_CRANK.getZ(), "killclaude.text.ice_hotel.rail");
 
         List<Site.Spawn> spawns = List.of(ground(-108, feet, -41), ground(-95, feet, -42), ground(-105, feet, -34), ground(-97, feet, -34), ground(-102, feet, -31), ground(-98, feet, -29));
         site.fights.add(new Site.Fight("hotel_breakfast", box(WEST2, feet, NORTH2, EAST2, feet + 3, SOUTH2), List.of("hotel_lift"), List.of("hotel_grate_2"), spawns, 11, 2, false, null, null)
@@ -234,6 +237,7 @@ public final class IceHotel {
             for (Direction d : Direction.Plane.HORIZONTAL) s.set(c.getX() + d.getStepX(), feet - 1, c.getZ() + d.getStepZ(), colour);
             int turned = rail;
             site.interacts.add(new Site.Interact("hotel_crank_" + rail, c, (live, player) -> of(live).turnRing(turned)));
+            s.text(c.getX(), c.getY(), c.getZ(), "killclaude.text.ice_hotel.ring");
         }
         s.set(PLACES.get(2).getX(), feet + 8, PLACES.get(2).getZ(), Blocks.GOLD_BLOCK);
         for (int place = 0; place < HotelRings.PLACES; place++) {

@@ -1,4 +1,10 @@
 {
   "killclaude.wing.lighthouse": "The Lighthouse",
-  "killclaude.wing.lighthouse.sub": "One way up, one way down"
+  "killclaude.wing.lighthouse.sub": "One way up, one way down",
+  "killclaude.text.lighthouse.lever": "Pull: the hatch stays open for 3 seconds.\nThree barrels in the basket lift the hoist.",
+  "killclaude.text.lighthouse.hoist": "The hoist needs its counterweight:\nthree barrels in the basket downstairs.",
+  "killclaude.lighthouse.caught": "Barrels in the basket: %s of %s",
+  "killclaude.lighthouse.hoist": "The hoist is running",
+  "killclaude.lighthouse.hoist.sub": "Up the stairs and across the deck",
+  "killclaude.text.lighthouse.summit": "The only way down is the slide.\nWin the fight up here and the sleds come out.\nStep on one to ride. Left and right steer."
 }

@@ -22,5 +22,8 @@
   "killclaude.boss.concierge.hint3.plain": "It slides further than it wants to. Drop the chandelier a little early.",
   "killclaude.boss.concierge.round1": "There goes the lobby. It's looking up before it goes anywhere now.",
   "killclaude.boss.concierge.round2": "And the cellar. I didn't know there was anything under that.",
-  "killclaude.boss.concierge.free": "It says your room is ready. It also says it's sorry about the room."
+  "killclaude.boss.concierge.free": "It says your room is ready. It also says it's sorry about the room.",
+  "killclaude.text.ice_hotel.chandelier": "The way down is through the floor.\nHit a chandelier's winch on the wall and it falls.\nOver thin floor it goes through.",
+  "killclaude.text.ice_hotel.rail": "Turn: the chandelier moves\none place along its rail.",
+  "killclaude.text.ice_hotel.ring": "Turn: the chandeliers on this ring move one place.\nBring each over the floor of its own colour."
 }

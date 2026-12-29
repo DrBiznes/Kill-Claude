@@ -11,6 +11,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.Blocks;
@@ -76,6 +77,9 @@ public final class MusicBox {
         BlockPos key = middle.offset(2, 1, 0);
         lever(s, key, Direction.EAST);
         site.interacts.add(new Site.Interact("foot_key", key, (live, player) -> of(live).shake()));
+        s.text(key.getX(), key.getY(), key.getZ(), "killclaude.text.snow_globe.foot_key");
+        // What it is all for, read on the way in and again at the shut stair.
+        s.text(cx - 17, feet, cz + 3, "killclaude.text.snow_globe.foot");
 
         for (int i = 0; i < DRUMS.size(); i++) {
             Drum drum = DRUMS.get(i);
@@ -94,6 +98,7 @@ public final class MusicBox {
             BlockPos crank = crank(middle, drum);
             s.set(crank.getX(), feet, crank.getZ(), Blocks.GOLD_BLOCK);
             lever(s, crank, drum.way.getOpposite());
+            s.text(crank.getX(), crank.getY(), crank.getZ(), "killclaude.text.snow_globe.crank");
             int nth = i;
             site.interacts.add(new Site.Interact("foot_crank_" + i, crank, (live, player) -> of(live).wind(nth)));
         }
@@ -170,9 +175,17 @@ public final class MusicBox {
         until[nth] = live.level.getGameTime() + (long) DRUMS.get(nth).lamps * LAMP;
         live.sound(crank(middle, DRUMS.get(nth)), SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), 1.2f, 0.7f);
         if (!ran) play(nth);
+        int playing = 0;
+        for (int i = 0; i < DRUMS.size(); i++) if (plays(i)) playing++;
+        int now = playing;
+        live.playersHere().forEach(p -> p.displayClientMessage(Component.translatable("killclaude.snow_globe.playing", now, DRUMS.size()), true));
         for (int i = 0; i < DRUMS.size(); i++) if (!plays(i)) return;
         live.facts().mark("snow_globe", "foot");
         live.openDoor("globe_stair");
+        // Said, shown and heard: nobody in an alcove sees the stair's door.
+        live.sound(middle.west(16), SoundEvents.PLAYER_LEVELUP, 2, 1.2f);
+        live.sound(middle, SoundEvents.BELL_RESONATE, 2, 1);
+        for (ServerPlayer player : live.playersHere()) live.run.title(player, Component.translatable("killclaude.snow_globe.foot_done"), Component.translatable("killclaude.snow_globe.foot_done.sub"));
         for (int i = 0; i < DRUMS.size(); i++) until[i] = Math.max(until[i], live.level.getGameTime() + 100);
     }
 

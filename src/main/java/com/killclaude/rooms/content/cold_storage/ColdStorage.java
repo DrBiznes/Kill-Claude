@@ -104,6 +104,13 @@ public final class ColdStorage {
     }
 
     private static void cameras(Site site) {
+        // Every shop and shrine from where its customers come from, and from the side.
+        for (Plot p : PLOTS) {
+            if (p.kind() != Kind.SHOP && p.kind() != Kind.SHRINE) continue;
+            Direction f = p.faces(), side = f.getClockWise();
+            site.camera("place_" + p.id(), p.x() + f.getStepX() * 17 + side.getStepX() * 5, p.y() + 7, p.z() + f.getStepZ() * 17 + side.getStepZ() * 5, p.x(), p.y() + 2, p.z());
+            site.camera("place_" + p.id() + "_side", p.x() + f.getStepX() * 6 - side.getStepX() * 20, p.y() + 12, p.z() + f.getStepZ() * 6 - side.getStepZ() * 20, p.x(), p.y() + 1, p.z());
+        }
         site.camera("map_above", 0, 290, 115, 0, 60, 0);
         site.camera("map_corner", -215, 220, 230, 0, 60, 0);
         site.camera("arrive", 0.5, 79.5, 128.5, 0, 72, 0);
