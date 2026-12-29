@@ -118,7 +118,106 @@ final class FrontierScript {
         for (int heat = 1; heat <= 3; heat++) race(heat);
     }
 
-    /** Pictures from eye height, then a ride up Main Street: a trot, a gallop, a carrot. */
+    /**
+     * One step of a robot in the showdown with Odds-On. It holds forward all the time, and this says where it looks: out of his
+     * line to the side it is on already, or at him with a carrot when he is out of breath. A robot can't click, so it is put back
+     * on its horse when it is thrown.
+     *
+     * @return whether it was thrown since the last step
+     */
+    static boolean duelStep(ServerPlayer p) {
+        boolean thrown = !(p.getVehicle() instanceof FrontierHorse);
+        if (thrown && p.onGround()) p.startRiding(FrontierWalk.horse(p.serverLevel(), p), true);
+        double[] his = Derby.duelAt();
+        Vec3 me = FrontierWalk.local(p.position());
+        double tx, tz;
+        if (Derby.duel() == Derby.Duel.WINDED) {
+            tx = his[0];
+            tz = his[1];
+            if (Math.hypot(me.x - tx, me.z - tz) < 9) com.killclaude.rooms.content.frontier.RanchCarrotItem.spur(p);
+        } else {
+            double px = -his[3], pz = his[2], off = (me.x - his[0]) * px + (me.z - his[1]) * pz;
+            double side = Math.abs(off) > 0.5 ? Math.signum(off) : (Derby.MID_X - me.x) * px + (Derby.GATE_Z - me.z) * pz >= 0 ? 1 : -1;
+            tx = me.x + px * side * 10;
+            tz = me.z + pz * side * 10;
+            // At the fence: back to the middle, or along the fence if that is where his line is.
+            if (!Derby.inArena(tx, tz)) {
+                tx = Derby.MID_X;
+                tz = Derby.GATE_Z;
+            }
+        }
+        Vec3 to = FrontierWalk.world(tx, 0, tz);
+        p.connection.send(new ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor.EYES, to.x, p.getEyeY(), to.z));
+        return thrown;
+    }
+
+    /** He is the way in: one right click and he says what is next, a second and the count runs. */
+    static void host(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "ranch");
+        then(60, p -> {
+            check("nothing runs before he is asked", Derby.phase() == Derby.Phase.IDLE, Derby.phase().toString());
+            Derby.talkForTest(p);
+        });
+        then(50, p -> {
+            check("the first click only has him talk", Derby.phase() == Derby.Phase.IDLE, Derby.phase().toString());
+            Derby.talkForTest(p);
+        });
+        then(20, p -> check("the second click starts the heat", Derby.phase() == Derby.Phase.COUNT && p.getVehicle() instanceof FrontierHorse, Derby.phase() + ", riding " + p.getVehicle()));
+        then(40, p -> {});
+    }
+
+    /** The Barker is Few-Shot's way in, in the same two clicks. */
+    static void booth(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "gallery");
+        then(60, p -> {
+            look(p, 20.5, 66, 88.5, -90, 0);
+            check("no round before he is asked", FewShot.phase() == FewShot.Phase.IDLE, FewShot.phase().toString());
+        });
+        then(30, p -> FewShot.talkForTest(p));
+        then(50, p -> {
+            check("the first click only has him talk", FewShot.phase() == FewShot.Phase.IDLE, FewShot.phase().toString());
+            FewShot.talkForTest(p);
+        });
+        then(20, p -> check("the second click starts the round", FewShot.phase() == FewShot.Phase.COUNT && p.getMainHandItem().is(FrontierModule.PEA_SHOOTER.get()), FewShot.phase() + ", holding " + p.getMainHandItem()));
+        then(40, p -> {});
+    }
+
+    /** The showdown by itself: straight to it, and ridden until he is beaten. */
+    static void duel(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "ranch");
+        then(40, p -> Derby.duelForTest(p.serverLevel(), FrontierWalk.walkers(p.server)));
+        then(10, p -> check("the showdown begins", Derby.phase() == Derby.Phase.DUEL && p.getVehicle() instanceof FrontierHorse, Derby.phase() + ", riding " + p.getVehicle()));
+        fight();
+    }
+
+    /** Rides the showdown until he is beaten, if there is one going. */
+    private static void fight() {
+        boolean[] over = new boolean[1];
+        then(1, p -> over[0] = Derby.phase() != Derby.Phase.DUEL);
+        int[] thrown = new int[1];
+        for (int tick = 0; tick < 20 * 180; tick += 2) {
+            int now = tick;
+            then(2, p -> {
+                if (over[0]) return;
+                if (Derby.phase() != Derby.Phase.DUEL) {
+                    over[0] = true;
+                    PlaygroundSelfTest.walk = "";
+                    check("Odds-On was beaten", Derby.champion(), "after " + now / 20.0 + " s, thrown " + thrown[0] + " times, phase " + Derby.phase());
+                    return;
+                }
+                if (duelStep(p)) thrown[0]++;
+                PlaygroundSelfTest.walk = "w";
+                if (now % 40 == 0) KillClaude.LOGGER.info("[selftest] showdown: {} hits, he is {}, robot at {}, thrown {} steps", Derby.duelHits(), Derby.duel(), at(p), thrown[0]);
+            });
+        }
+        then(5, p -> {
+            PlaygroundSelfTest.walk = "";
+            check("the showdown ended", over[0], Derby.phase() + " " + Derby.duel());
+        });
+        then(60, p -> {});
+    }
+
+    /** Pictures from eye height, then a ride up Main Street: a gallop, a carrot. */
     static void land(Map<String, PlacedButton> buttons) {
         arrive(buttons, "in");
         then(60, p -> {});
@@ -139,17 +238,12 @@ final class FrontierScript {
             from[0] = at(p).z;
             PlaygroundSelfTest.walk = "w";
         });
-        then(40, p -> {
-            double trot = (from[0] - at(p).z) / 1.5;
-            check("a trot is quicker than feet", trot > 6.5 && trot < 10, trot + " blocks a second");
-            from[0] = at(p).z;
-            PlaygroundSelfTest.walk = "wg";
-        });
+        then(20, p -> from[0] = at(p).z);
         then(40, p -> {
             double gallop = (from[0] - at(p).z) / 2;
-            check("the sprint key is a gallop", gallop > 10.5 && gallop < 13.5, gallop + " blocks a second");
+            check("riding forward is a gallop", gallop > 10.5 && gallop < 13.5, gallop + " blocks a second");
             from[0] = at(p).z;
-            PlaygroundSelfTest.walk = "wgr";
+            check("the sprint key's carrot is eaten", com.killclaude.rooms.content.frontier.RanchCarrotItem.spur(p), "carrots " + com.killclaude.rooms.content.frontier.RanchCarrotItem.count(p));
         });
         then(40, p -> {
             double burst = (from[0] - at(p).z) / 2;
@@ -262,7 +356,7 @@ final class FrontierScript {
             int now = tick;
             then(2, p -> {
                 if (over[0]) return;
-                if (Derby.phase() == Derby.Phase.OVER || Derby.phase() == Derby.Phase.IDLE) {
+                if (Derby.phase() != Derby.Phase.COUNT && Derby.phase() != Derby.Phase.RUN) {
                     over[0] = true;
                     PlaygroundSelfTest.walk = "";
                     check("heat " + heat + " was ridden to the end", Derby.home(p) >= 0 || Derby.phase() == Derby.Phase.IDLE, "home after " + Derby.home(p) / 20.0 + " s, Odds-On after " + Derby.rivalHome() / 20.0 + " s");
@@ -291,10 +385,12 @@ final class FrontierScript {
                 }
                 boolean jump = nearest < was[0] - 0.01 ? nearest >= 3.5 && nearest <= 10 : nearest < 3.5 && Math.abs(nearest - was[0]) < 0.02 && now % 20 < 12;
                 was[0] = nearest;
-                PlaygroundSelfTest.walk = Derby.phase() == Derby.Phase.RUN ? "wg" + (jump ? "j" : "") + (now % 60 < 4 ? "r" : "") : "";
+                PlaygroundSelfTest.walk = Derby.phase() == Derby.Phase.RUN ? "w" + (jump ? "j" : "") : "";
+                if (Derby.phase() == Derby.Phase.RUN && now % 60 == 0) com.killclaude.rooms.content.frontier.RanchCarrotItem.spur(p);
                 if (now % 100 == 0) KillClaude.LOGGER.info("[selftest] heat {}: {} of {} blocks, Odds-On {}, at {}", heat, Math.round(along), Math.round(course.length()), Math.round(Derby.rivalAlong()), at(p));
             });
         }
+        if (heat == 3) fight();
         then(5, p -> {
             PlaygroundSelfTest.walk = "";
             check("heat " + heat + " ended", over[0], Derby.phase().toString());

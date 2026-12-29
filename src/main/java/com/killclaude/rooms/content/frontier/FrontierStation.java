@@ -37,6 +37,8 @@ public final class FrontierStation extends WorldStation {
             out.add(StationButton.action("heat_" + heat, "The Derby: heat " + heat, heat == 1 ? "twice round" : heat == 2 ? "the steeplechase" : "out and back",
                     player -> FrontierWalk.then(player, "ranch", p -> Derby.start(p.serverLevel(), which, FrontierWalk.walkers(p.server)))));
         }
+        out.add(StationButton.action("showdown", "The Derby: showdown", "Odds-On, after heat 3",
+                player -> FrontierWalk.then(player, "ranch", p -> Derby.duelForTest(p.serverLevel(), FrontierWalk.walkers(p.server)))));
         for (int round = 1; round <= 3; round++) {
             int which = round;
             out.add(StationButton.action("round_" + round, "Few-Shot: round " + round, round == 1 ? "cans and ducks" : round == 2 ? "the painted street" : "The Barker",
