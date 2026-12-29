@@ -128,6 +128,12 @@ public final class RunManager {
         // Before anything that treats a cancelled death as survival.
         bus.addListener(EventPriority.HIGH, RunManager::onDeath);
         bus.addListener(RunManager::onUse);
+        bus.addListener((PlayerInteractEvent.EntityInteract event) -> {
+            if (current == null || !(event.getEntity() instanceof ServerPlayer player) || !(event.getTarget() instanceof com.killclaude.enemy.boss.KeeperEntity keeper)) return;
+            if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || !current.askKeeper(player, keeper)) return;
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        });
         com.killclaude.net.KcNetwork.onClick = RunManager::onClick;
         // Last, so that what others turn away is not counted.
         bus.addListener(EventPriority.LOWEST, RunManager::onJoinLevel);

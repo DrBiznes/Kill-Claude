@@ -542,6 +542,15 @@ public final class RunSelfTest {
             Component refused = on(() -> RunManager.resume(server, party()));
             if (refused != null) throw new Failed("could not go on into the next layer: " + refused.getString());
         }
+        if (!leaving && !run.stage()) {
+            // Nothing takes them on by itself: the Keeper is asked, twice.
+            waitTicks(60);
+            check(on(() -> RunManager.current() == run && run.keeperWaits()), "the party was taken on before anybody talked to the Keeper");
+            until("the Keeper to take them on", 1200, () -> {
+                if (run.keeper() != null) run.askKeeper(me(), run.keeper());
+                return !run.keeperWaits();
+            });
+        }
         until("the next layer", 4000, () -> {
             if (!leaving && me().level().dimension() != KcIds.RUN) seenOutside.add(me().position());
             return RunManager.current() != null && RunManager.current() != run && me().level().dimension() == KcIds.RUN;
@@ -553,6 +562,7 @@ public final class RunSelfTest {
         check(seenOutside.isEmpty(), "the crossing led out of the run");
         if (run.lastLayer() && !leaving) check(run.claudeGone(), "Claude didn't go ahead through the portal home");
         check(next.id().equals(run.id()) && next.runSeed() == run.runSeed(), "the next layer is another run");
+        if (!run.stage()) for (ServerPlayer p : on(RunSelfTest::party)) check(on(() -> com.killclaude.items.Tokens.balance(p)) == 0, p.getGameProfile().getName() + " brought Tokens along into the next layer");
         check(next.seed() != run.seed(), "both layers are drawn alike");
         check(on(RunSelfTest::lockedItems).equals(locked), "the next layer gives other items: without " + on(RunSelfTest::lockedItems) + ", not " + locked);
         check(on(next::difficulty) >= hard * (next.stage() ? 1 : com.killclaude.director.Economy.PER_LAYER) - 0.001 || on(next::difficulty) == com.killclaude.director.Economy.MAX_DIFFICULTY,
@@ -1424,7 +1434,7 @@ public final class RunSelfTest {
                 click(site, stand);
             });
             check(on(() -> site.level.getBlockState(site.site.world(door)).isAir()), "taking the Hookshot opens no door");
-            check(on(() -> me().getInventory().countItem(com.killclaude.items.ItemModule.HOOKSHOT.get())) == 1, "the stand gave no Hookshot");
+            until("the Hookshot from its stand", 20, () -> me().getInventory().countItem(com.killclaude.items.ItemModule.HOOKSHOT.get()) == 1);
         }
         for (Site.Sensor sensor : site.site.sensors) {
             act(() -> {
@@ -1449,6 +1459,8 @@ public final class RunSelfTest {
             act(() -> run.teleport(me(), site.site.world(back.volume().getBottomCenter()), 0));
             until("the lift back from " + wing, 300, () -> run.siteOf(me()) == hub);
         }
+        toolsStay(run, "after " + wing);
+        if (!building && !site.site.tools.isEmpty()) inAgain(run, slot, site);
         check(on(run::building) == null, "still in " + wing + " with its wool taken");
         lentNow(wing, false);
         log("  {} done", wing);
@@ -1505,6 +1517,34 @@ public final class RunSelfTest {
             check(run.goals(me()).stream().allMatch(goal -> goal.kind() == Locator.Kind.GUARDIAN), "something else is marked than the enemies left");
         });
         picture("shut");
+    }
+
+    /** Everyone holds the tool of the branch they are in, once, and none of another. */
+    static void toolsStay(Run run, String when) {
+        waitTicks(25);
+        for (com.killclaude.items.tool.Tool tool : com.killclaude.items.tool.Tool.values()) {
+            for (ServerPlayer player : on(run::party)) {
+                int has = on(() -> player.getInventory().countItem(tool.item()));
+                int should = on(() -> {
+                    LiveSite site = run.siteOf(player);
+                    Site.Loan loan = site == null ? null : site.site.tools.get(run.placeOf(player));
+                    return loan != null && loan.tool() == tool && site.facts().has("progress", loan.fact()) ? 1 : 0;
+                });
+                check(has == should, player.getScoreboardName() + " has " + has + " of " + tool + " in " + on(() -> run.placeOf(player)) + " " + when + ", not " + should
+                        + (has < should ? "; hotbar " + on(() -> java.util.stream.IntStream.range(0, 9).mapToObj(i -> player.getInventory().getItem(i).getItem().toString()).toList()) : ""));
+            }
+        }
+    }
+
+    /** Back into a branch whose tool was handed back at the door: it is there again, and gone again outside. */
+    static void inAgain(Run run, String slot, LiveSite site) {
+        com.killclaude.items.tool.Tool tool = site.site.tools.get(site.site.id).tool();
+        act(() -> run.travel(run.hub(), "wing:" + slot, run.party()));
+        toolsStay(run, "back in " + site.site.id);
+        check(on(() -> me().getInventory().countItem(tool.item())) == 1, "going back in gave no " + tool);
+        act(() -> run.travel(site, "back", run.party()));
+        toolsStay(run, "out of " + site.site.id + " a second time");
+        log("  {} stayed in {}", tool, site.site.id);
     }
 
     static void holdHookshot() {
@@ -3294,10 +3334,10 @@ public final class RunSelfTest {
             return out;
         }
 
-        /** The wools stay in their layer. */
+        /** The wools stay in their layer, and so do the Tokens. */
         static Belongings withoutWools(ServerPlayer p) {
             Belongings all = of(p);
-            return new Belongings(all.items().stream().map(i -> i.contains("_wool") ? net.minecraft.world.item.ItemStack.EMPTY.toString() : i).toList(), all.tokens(), all.moves());
+            return new Belongings(all.items().stream().map(i -> i.contains("_wool") ? net.minecraft.world.item.ItemStack.EMPTY.toString() : i).toList(), 0, all.moves());
         }
     }
 
@@ -3773,6 +3813,7 @@ public final class RunSelfTest {
         waitTicks(60);
         check(back.id().equals(run.id()), "another run came back");
         until("a moment to save after coming back " + when, 600, back::saveNow);
+        toolsStay(back, "after coming back " + when);
         return back;
     }
 

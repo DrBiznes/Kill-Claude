@@ -4,6 +4,7 @@ import com.killclaude.combat.CombatZones;
 import com.killclaude.rooms.level.Site;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
+import net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 
 /**
@@ -27,6 +29,13 @@ public final class PackRules {
         gameBus.addListener((ItemTossEvent event) -> {
             ItemStack stack = event.getEntity().getItem();
             if (!(event.getPlayer() instanceof ServerPlayer player) || !apply(player)) return;
+            if (isWool(stack)) {
+                // A wool stays in the hand that carries it.
+                event.setCanceled(true);
+                if (player.getOffhandItem().isEmpty()) player.getInventory().setItem(Inventory.SLOT_OFFHAND, stack);
+                player.inventoryMenu.sendAllDataToRemote();
+                return;
+            }
             boolean personal = isPersonal(stack);
             if (!personal && !(stack.getItem() instanceof ItemKind.Bound)) return;
             if (!hasRoom(player.getInventory(), stack)) {
@@ -39,6 +48,10 @@ public final class PackRules {
             // More of it than its stack had room for.
             if (!stack.isEmpty()) give(player, stack);
             player.inventoryMenu.sendAllDataToRemote();
+        });
+        // The off hand is the wool's, so there is nothing to swap.
+        gameBus.addListener((LivingSwapItemsEvent.Hands event) -> {
+            if (event.getEntity() instanceof Player player && apply(player)) event.setCanceled(true);
         });
         // Thrown down in a run saved before items were personal.
         gameBus.addListener((ItemEntityPickupEvent.Pre event) -> {
@@ -120,19 +133,29 @@ public final class PackRules {
         return stack.isEmpty() || !apply(player) || fits(player.getInventory(), slot, stack);
     }
 
+    /**
+     * A branch's wool. It is carried in the off hand and nowhere else, and nothing else goes there (<b>Decided</b>, james, 2026-12-29),
+     * so a wool never needs room in the pack.
+     */
+    public static boolean isWool(ItemStack stack) {
+        return stack.is(ItemTags.WOOL);
+    }
+
     private static boolean fits(Inventory inventory, int slot, ItemStack stack) {
+        if (slot == Inventory.SLOT_OFFHAND || isWool(stack)) return slot == Inventory.SLOT_OFFHAND && isWool(stack);
         if (isHand(slot)) return ItemKind.of(stack).inHand;
         if (isRow(slot)) return ItemKind.of(stack) == ItemKind.PASSIVE && rowOpen(inventory);
         return isForAmmo(slot) ? ItemKind.of(stack) == ItemKind.AMMO : ItemKind.of(stack).inPack;
     }
 
     private static boolean isHand(int slot) {
-        return Inventory.isHotbarSlot(slot) || slot == Inventory.SLOT_OFFHAND;
+        return Inventory.isHotbarSlot(slot);
     }
 
     /** The first empty slot the item may go to: ammo in its own slots first, passives in the added row, what is used from the hand on the hotbar; -1 if there is none. Stands in for {@link Inventory#getFreeSlot}. */
     public static int freeSlot(Inventory inventory, ItemStack stack) {
         if (!apply(inventory.player)) return inventory.getFreeSlot();
+        if (isWool(stack)) return inventory.offhand.getFirst().isEmpty() ? Inventory.SLOT_OFFHAND : -1;
         if (ItemKind.of(stack) == ItemKind.PASSIVE && rowOpen(inventory)) {
             for (int i = ROW_FROM; i < ROW_FROM + ROW; i++) if (inventory.getItem(i).isEmpty()) return i;
         }

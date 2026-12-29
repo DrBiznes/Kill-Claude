@@ -109,8 +109,8 @@ The numbers below are Claude's call.
   In a party of four on layer 1 there can be more enemies than coins; then a branch pays up to 11% more.
 - **An enemy nobody planned,** such as one that a boss calls, pays 1 (`STRAY_PAY`). By health, the bosses paid for being slow: in james's last run Moving Parts paid 330 before its wool, over 140 of it during the boss fight.
 - **Luck** never touches prices or pay, only what is in a chest and how many there are ([TIERS.md](TIERS.md)).
-- **Tokens you carry into the next layer** buy a third less there: 60 left over are worth 40. That is a push to spend. It never costs you the big thing, because on every layer one branch pays for anything that is sold,
-  the golden chest too (`EconomyGameTests.oneBranchBuysAnything`).
+- **Tokens stay behind when you go on to the next layer** (**Decided**, james, 2026-12-29): everybody starts a layer with none. Spend them before you talk to the Keeper, who says so
+  when asked (GAME_DESIGN §2.3a). It never costs you the big thing, because on every layer one branch pays for anything that is sold, the golden chest too (`EconomyGameTests.oneBranchBuysAnything`).
 
 ### The sums
 

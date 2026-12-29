@@ -82,7 +82,10 @@ final class WatchRobot {
         act(() -> Watchers.choose(friend(), true));
         until("the friend to watch again", 200, WatchRobot::watching);
 
-        act(() -> run.examWon(run.hub()));
+        act(() -> {
+            run.examWon(run.hub());
+            run.goOn();
+        });
         until("the next layer", 8000, () -> RunManager.current() != null && RunManager.current() != run && me().level().dimension() == KcIds.RUN);
         waitTicks(40);
         Run next = RunManager.current();

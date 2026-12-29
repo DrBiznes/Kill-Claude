@@ -234,7 +234,7 @@ They got stuck at the bell. Whether they then played the last fight, they didn't
 | The Hookshot needs better usability and momentum, a 3D model with a real hook, a much better crosshair indicator | PR 11 | **Built**, no word on it since |
 | The starting revolver should not have endless ammo. A generous start, then the director supplies it | 128 bullets, then the Pacer (`c7346bb`) | **Built**, no word on it since |
 | The boss should use the Hookshot more, "three times and you win", as in Zelda. A boss of its own for every branch | Six branch bosses and The Tutorial (PR 14) | The High Striker, in the Drop Tower, **confirmed**. The rest **built** |
-| Take the Hookshot away after its branch? Later: "all tools stay in their branches" | Decided, COMBAT_AND_ITEMS §2.7 | **Open:** thread 7 |
+| Take the Hookshot away after its branch? Later: "all tools stay in their branches" | Decided, COMBAT_AND_ITEMS §2.7 | **Waiting**: tools are lent by their branch and handed back at the door, Tool Use too (0.2.0-b6) |
 | The branches are fun, "but they are a bit ugly" | A look for each (PR 20) | **Built**. On the details, see playtest two |
 | "the main areas are really not good right now" | One new map, land first: The Terraces (PR 16) | **Built**. In playtest two they liked the buildings, and said nothing about the land |
 | No big item chests in branches. Paid chests in the main area, a combat shrine for the first money, the mountain, rising difficulty | PR 13 and `567b039`, [LOOT.md](LOOT.md) | **Built**, no word on it since |

@@ -26,7 +26,7 @@ final class JackArena {
     static void build(Site site, String fight, String crates, Vec3 middle) {
         List<String> ids = site.bodies.keySet().stream().filter(id -> id.startsWith(crates)).toList();
         site.bosses.put(fight, new Site.Boss(EnemyEntities.JACK.id(), middle, (live, boss) -> ((JackEntity) boss).setArena(new Room(live, middle, ids)),
-                (live, round) -> live.run.say(Component.translatable("killclaude.boss.jack.round" + round)), ToyChest::ready));
+                (live, round) -> live.run.say(Component.translatable("killclaude.boss.jack.round" + round)), player -> {}));
     }
 
     private record Room(LiveSite live, Vec3 middle, List<String> ids) implements JackEntity.Arena {

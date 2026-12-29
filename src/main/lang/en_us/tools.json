@@ -5,5 +5,7 @@
   "item.killclaude.hookshot": "Hookshot",
   "item.killclaude.hookshot.desc": "Hold RMB to fire and reel in. Let go at speed to be thrown on.",
   "item.killclaude.hookshot.more": "You can jump off, too. Anchors and heavy things pull you over, light things come to you.",
-  "entity.killclaude.hook": "Hook"
+  "entity.killclaude.hook": "Hook",
+  "killclaude.tool.back": "%s stays here. You hand it back.",
+  "killclaude.tool.room": "%s made room for the %s. It lies at your feet and comes back to you when you leave."
 }

@@ -50,7 +50,7 @@ final class HookRobot {
             RunSelfTest.click(site, stand);
         });
         until("the door the Hookshot opens", 20, () -> free(door));
-        check(on(() -> me().getInventory().countItem(ItemModule.HOOKSHOT.get())) == 1, "the stand gave no Hookshot");
+        until("the Hookshot from its stand", 20, () -> me().getInventory().countItem(ItemModule.HOOKSHOT.get()) == 1);
         act(RunSelfTest::holdHookshot);
         if (id.equals("garbage_collection")) garbage();
         else drawers();
@@ -81,6 +81,8 @@ final class HookRobot {
         Site.Portal back = site.site.portals.stream().filter(p -> p.id().equals("end_back")).findFirst().orElseThrow();
         act(() -> run.teleport(me(), site.site.world(back.volume().getBottomCenter()), 0));
         until("the lift back", 300, () -> run.siteOf(me()) == run.hub());
+        RunSelfTest.toolsStay(run, "after " + id);
+        RunSelfTest.inAgain(run, on(() -> run.dealt().entrySet().stream().filter(e -> e.getValue().equals(id)).findFirst().orElseThrow().getKey()), site);
         log("  {} done", id);
         end();
     }

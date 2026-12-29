@@ -57,7 +57,10 @@ A won layer that isn't the last ends as `Outcome.NEXT`. Each layer is a `Run` of
 there loses nothing. The levels are built while the party is still in the arena, and nobody passes through the hub.
 
 - **`SavePart.carry()`** says what of a part goes along. Without it the part begins empty, which is right for everything that belongs to a level. The run's totals need one, or they start again at zero.
-- Packs, Tokens, results and the difficulty go along. Wools, facts, chests and the shop don't. Everybody arrives alive and healed.
+- Packs, results and the difficulty go along. Tokens, wools, facts, chests and the shop don't (`RunPack.broke`). Everybody arrives alive and healed.
+- **The party stays until it talks to the Keeper** (`Run.keeperWaits`, `askKeeper`). The save for the next layer is written at the win and again at the crossing, so what was bought in between
+  comes along unless the game is quit in between. While the Keeper waits the run ticks as before the fight: the clock runs, people can go down, and a wipe ends the run and deletes that save.
+  Nothing leads into a branch any more, because the next layer is being built and may need a branch's ground. Stages of the ending don't wait for anybody.
 - `progress.ticks` and the other results count over the whole run. `progress.placed` holds this layer's wools, `progress.woolsBefore` the number of all earlier ones.
 - What is drawn from `run.seed()` differs in every layer. `run.runSeed()` is the one players see.
 - `RunEvent.Over(NEXT)` is told at the crossing. If the party leaves before it, that is `Over(LEFT)`.

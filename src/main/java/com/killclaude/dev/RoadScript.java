@@ -119,6 +119,8 @@ final class RoadScript {
             if (site.run.outcome() == Run.Outcome.NEXT && !seen[4]) {
                 // Nobody fought here, so a Keeper is put where one climbs out.
                 seen[4] = true;
+                // Nobody is here to talk to them either.
+                site.run.goOn();
                 KeeperEntity keeper = EnemyEntities.KEEPER.get().create(p.serverLevel());
                 keeper.moveTo(site.site.world(site.site.examFloor.centre()));
                 keeper.addTag(Site.RUN_TAG);

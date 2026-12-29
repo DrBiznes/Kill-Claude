@@ -21,7 +21,10 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** The Keeper, out of The Tutorial (docs/BOSSES.md §16). Waves, and then walks to where it was going. Nothing hurts it. */
+/**
+ * A layer's Keeper, out of its last boss (docs/BOSSES.md §1a). Waves, walks to where it was going and waits there: talking to them
+ * takes the party on to the next layer ({@code Run.askKeeper}). Nothing hurts it.
+ */
 public class KeeperEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Component> SAYS = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.COMPONENT);
     private static final EntityDataAccessor<String> WORLD = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.STRING);

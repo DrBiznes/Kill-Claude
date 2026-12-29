@@ -4,7 +4,6 @@ import static com.killclaude.rooms.level.Site.box;
 
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.tool.Tool;
-import com.killclaude.items.tool.ToolServer;
 import com.killclaude.rooms.hook.HookParts;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -17,7 +16,6 @@ import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -45,20 +43,14 @@ final class HookBranch {
             live.show("hook", new ItemStack(ItemModule.HOOKSHOT.get()), new Vec3(-3.5, 3.1, 6.5));
         });
         site.interacts.add(new Site.Interact("hook", new BlockPos(-4, 2, 6), (live, player) -> take(live)));
-        // Someone who joined late, or lost it.
-        site.sensors.add(new Site.Sensor("hook_again", box(-6, 1, 20, 6, 5, 27), true, 1e9, HookBranch::take, null));
+        site.lendTool(Tool.HOOKSHOT, "hook");
     }
 
     private static void take(LiveSite live) {
-        for (ServerPlayer player : live.run.party()) ToolServer.grant(player, Tool.HOOKSHOT);
         if (!live.facts().mark("progress", "hook")) return;
         live.hide("hook");
         live.openDoor("hook_out");
         live.sound(new BlockPos(-4, 2, 6), SoundEvents.CHAIN_PLACE, 1.4f, 0.7f);
-    }
-
-    static void ready(ServerPlayer player) {
-        ToolServer.grant(player, Tool.HOOKSHOT);
     }
 
     /** Text in the air (ROOM_KIT §4c). Its key is {@code killclaude.text.<site>.<id>}. */

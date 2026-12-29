@@ -144,6 +144,43 @@ public final class PackGameTests {
         });
     }
 
+    /** A wool is carried in the off hand and nowhere else, and nothing else goes there. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "pack")
+    public static void woolKeepsTheOffHand(GameTestHelper helper) {
+        with(helper, player -> {
+            Inventory inv = player.getInventory();
+            inv.clearContent();
+            inv.add(new ItemStack(Items.RED_WOOL));
+            check(helper, inv.getItem(OFFHAND).is(Items.RED_WOOL) && inv.countItem(Items.RED_WOOL) == 1, "a wool did not go to the off hand");
+            ItemStack second = new ItemStack(Items.BLUE_WOOL);
+            check(helper, !inv.add(second) && second.getCount() == 1 && !PackRules.hasRoom(inv, second), "a second wool found room beside the first");
+            player.inventoryMenu.clicked(MENU_OFFHAND, 0, ClickType.PICKUP, player);
+            player.inventoryMenu.clicked(9, 0, ClickType.PICKUP, player);
+            player.inventoryMenu.clicked(MENU_HOTBAR + 2, 0, ClickType.PICKUP, player);
+            check(helper, inv.getItem(9).isEmpty() && inv.getItem(2).isEmpty(), "a click put a wool in the pack or on the hotbar");
+            player.inventoryMenu.clicked(MENU_OFFHAND, 0, ClickType.PICKUP, player);
+            check(helper, inv.getItem(OFFHAND).is(Items.RED_WOOL), "the wool did not go back to the off hand");
+            ItemStack wand = new ItemStack(SpellModule.SPARK_WAND.get());
+            inv.setItem(4, wand.copy());
+            player.inventoryMenu.clicked(MENU_HOTBAR + 4, OFFHAND, ClickType.SWAP, player);
+            player.inventoryMenu.clicked(10, OFFHAND, ClickType.SWAP, player);
+            check(helper, inv.getItem(4).is(wand.getItem()) && inv.getItem(10).isEmpty() && inv.getItem(OFFHAND).is(Items.RED_WOOL), "F over a slot took the wool out of the off hand");
+            inv.setItem(OFFHAND, ItemStack.EMPTY);
+            player.inventoryMenu.clicked(MENU_HOTBAR + 4, OFFHAND, ClickType.SWAP, player);
+            player.inventoryMenu.clicked(MENU_HOTBAR + 4, 0, ClickType.PICKUP, player);
+            player.inventoryMenu.clicked(MENU_OFFHAND, 0, ClickType.PICKUP, player);
+            check(helper, inv.getItem(OFFHAND).isEmpty(), "a wand went to the off hand");
+            player.inventoryMenu.setCarried(ItemStack.EMPTY);
+            // From before the rule: bread in the off hand, the wool in the pack.
+            inv.clearContent();
+            inv.setItem(OFFHAND, new ItemStack(Items.BREAD));
+            inv.setItem(9, new ItemStack(Items.RED_WOOL));
+            PackRules.tidy(player);
+            check(helper, inv.getItem(OFFHAND).is(Items.RED_WOOL) && inv.getItem(9).isEmpty() && inv.countItem(Items.BREAD) == 1 && hands(inv) == 2, "an old pack was not put right");
+        });
+    }
+
     /** The same out of a chest screen, whose slots count differently. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "pack")
