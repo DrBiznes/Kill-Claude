@@ -1,0 +1,208 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.mail_sack",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 2,
+				"visible_bounds_offset": [
+					0,
+					1,
+					0
+				]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [
+						0,
+						0,
+						0
+					]
+				},
+				{
+					"name": "swing",
+					"parent": "root",
+					"pivot": [
+						0,
+						24,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								2,
+								20,
+								-0.5
+							],
+							"size": [
+								1,
+								4,
+								1
+							],
+							"uv": [
+								17,
+								56
+							],
+							"inflate": 0.04
+						},
+						{
+							"origin": [
+								-3,
+								20,
+								-0.5
+							],
+							"size": [
+								1,
+								4,
+								1
+							],
+							"uv": [
+								22,
+								56
+							],
+							"inflate": 0.04
+						},
+						{
+							"origin": [
+								-3,
+								23,
+								-0.5
+							],
+							"size": [
+								6,
+								1,
+								1
+							],
+							"uv": [
+								27,
+								61
+							]
+						}
+					]
+				},
+				{
+					"name": "neck",
+					"parent": "swing",
+					"pivot": [
+						0,
+						16,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-3,
+								18,
+								-3
+							],
+							"size": [
+								6,
+								2,
+								6
+							],
+							"uv": [
+								37,
+								44
+							]
+						},
+						{
+							"origin": [
+								-2,
+								15,
+								-2
+							],
+							"size": [
+								4,
+								3,
+								4
+							],
+							"uv": [
+								0,
+								56
+							]
+						},
+						{
+							"origin": [
+								-3,
+								16,
+								-3
+							],
+							"size": [
+								6,
+								1,
+								6
+							],
+							"uv": [
+								37,
+								53
+							]
+						}
+					]
+				},
+				{
+					"name": "belly",
+					"parent": "swing",
+					"pivot": [
+						0,
+						13,
+						0
+					],
+					"cubes": [
+						{
+							"origin": [
+								-5,
+								12,
+								-4
+							],
+							"size": [
+								10,
+								3,
+								8
+							],
+							"uv": [
+								0,
+								44
+							]
+						},
+						{
+							"origin": [
+								-7,
+								0,
+								-5
+							],
+							"size": [
+								14,
+								12,
+								10
+							],
+							"uv": [
+								0,
+								0
+							]
+						},
+						{
+							"origin": [
+								-8,
+								2,
+								-6
+							],
+							"size": [
+								16,
+								8,
+								12
+							],
+							"uv": [
+								0,
+								23
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

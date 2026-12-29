@@ -36,12 +36,12 @@ def hook():
       Cube((-1.5,wy-13,wz-1.5),(3,10,3),'gilt',pl('gilt')),Cube((-1.5,wy-15,wz-6),(3,3,7),'gilt',pl('gilt')),Cube((-1.5,wy-13,wz-7),(3,5,2),'gilt',pl('gilt'))]),
      Bone('held','wrist',(0,wy-20,wz),[]),
      Bone('sack','wrist',(0,wy-15,wz),[Cube((-2,wy-21,wz-2),(4,7,4),'canvas'),Cube((-3,wy-22,wz-3),(6,2,6),'coal'),Cube((-7,wy-38,wz-6),(14,17,12),'canvas',{k:sackface for k in ALL}),Cube((-8.5,wy-36,wz-7.5),(17,11,15),'canvas',{k:sackface for k in ALL})]),
-     Bone('box_1','wrist',(0,wy-6,wz),[Cube((-7,wy-10,wz-7),(14,7,14),'plate',{**PANEL,'north':lambda im:lamp(im,6,3)}),Cube((-4.5,wy-3.4,wz-4.5),(9,3,9),'steel',STEEL)])]
+     Bone('box_1','wrist',(0,wy-6,wz),[Cube((-7,wy-10,wz-7),(14,7,14),'plate',{**PANEL,**{k:(lambda im:lamp(im,8,3)) for k in SIDES}}),Cube((-4.5,wy-3.4,wz-4.5),(9,3,9),'steel',STEEL)])]
     for i,(x,z,tx,tz) in enumerate(((0,-6,0,-1),(-6,3,-1,.5),(6,3,1,.5)),1):
         ax=abs(tx)>0; q=lambda k,w=4:(tx*k-w/2+x,wz+tz*k*0+z-w/2)
         a,b=q(3); a2,b2=q(7); a3,b3=q(5.4,3)
         if not ax: a,b,a2,b2,a3,b3=-2,wz-11,-2,wz-15,-1.5,wz-13
-        out.append(Bone(f'finger_{i}','box_1',(x,wy-9,wz+z),[Cube((a,wy-13,b),(4,5,4),'steel',STEEL),Cube((a2,wy-24,b2),(4,13,4),'steel',STEEL),Cube((a3,wy-29,b3),(3,6,3),'plate',P)]))
+        out.append(Bone(f'finger_{i}','box_1',(x,wy-9,wz+z),[Cube((a,wy-13,b),(4,5,4),'steel',STEEL),Cube((a2-.5,wy-28,b2-.5),(5,17,5),'steel',STEEL),Cube((a3-.5,wy-35,b3-.5),(4,8,4),'plate',{k:fill(COLD) for k in ALL})]))   # long fingers with lit tips: seen from across the car
     out+=[Bone('box_2','arm',(0,jy+6,jz),[Cube((-8,jy+5,jz-8),(16,11,18),'plate',{**PANEL,'north':lambda im:lamp(im,6,4),'south':lambda im:lamp(im,6,4)}),*[Cube((X(s,5,4),jy-6,jz-4),(4,12,9),'steel',STEEL) for s in s2]]),
      Bone('box_3','arm',(0,jy+5,jz-20),[Cube((-1.5,jy+4,jz-L1+4),(3,3,36),'coal'),*[Cube((-5,jy-5.4,z),(10,11,4),'steel',STEEL) for z in(jz-L1+12,jz-L1+28)]])]
     return out
