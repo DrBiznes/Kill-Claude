@@ -42,6 +42,10 @@ final class SpellScript {
         cast("heavy load", com.killclaude.combat.spell.SpellModule.HEAVY_LOAD.get(), true, 1, 44);
         cast("night", com.killclaude.combat.spell.SpellModule.DARK_MODE.get(), false, 24, 24);
         cast("moon", com.killclaude.combat.spell.SpellModule.DARK_MODE.get(), true, 1, 84);
+        cast("prompt", com.killclaude.combat.spell.SpellModule.PROMPT_WAND.get(), false, 20, 16);
+        cast("completion", com.killclaude.combat.spell.SpellModule.PROMPT_WAND.get(), true, 1, 24);
+        cast("stack", com.killclaude.combat.spell.SpellModule.STACK_OVERFLOW.get(), false, 40, 20);
+        cast("overflow", com.killclaude.combat.spell.SpellModule.STACK_OVERFLOW.get(), true, 1, 30);
         cast("meteor shower", com.killclaude.combat.spell.SpellModule.SCROLL_OF_METEOR_SHOWER.get(), false, 1, 84);
         cast("spark", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), false, 16, 20);
         cast("thunderstrike", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), true, 1, 28);

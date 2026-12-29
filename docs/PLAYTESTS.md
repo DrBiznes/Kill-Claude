@@ -14,6 +14,17 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-29, on 0.2.0
+
+Only the rows of the thread "Balance weapon tiers and upgrades". The other threads of that round add their own.
+
+| james said | What was done | Now |
+|---|---|---|
+| "i did blade and the new weapons are pretty powerful i got a legacy code and it was really strong through layer 3" | Melee was doing two to six times what guns and wands did. One number for each tier, melee and ranged, and every weapon set to it (TIERS §2a) | **Waiting** |
+| "make the legendary and rarer ones stronger and v2 upgrades for early game weapons required to make them keep up with later layers" | Legendary is 60% over Common, was 40%. A version is worth 25%, was 15%, and enemy health rises with it, so an old weapon falls a fifth behind each layer (TIERS §2a) | **Waiting** |
+| "try to get dps similar around tiers of wepaons for magic and melee and guns just generally so one starting kit doesnt feel overpowered" | Guns and wands do 70% of melee at each tier. The revolver went from 12 a second to 28, the Spark Wand from 18 to 24, the Blade stays at 42 | **Waiting** |
+| "should we implement more weapons with lower tiers and higher tiers and make them compatible with the upgrade system like guns?" | Every weapon already has versions. Only wands had empty tiers: Prompt Wand (Common) and Stack Overflow (Legendary) are new (MAGIC §2) | **Waiting** |
+
 ## Second playtest of 0.1.0, 2026-12-28
 
 | james said | What was done | Now |

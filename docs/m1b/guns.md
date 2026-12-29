@@ -91,6 +91,8 @@ stat and crits. Bullet damage also falls off with bullet speed.
 
 For comparison: Blade hits 12.
 
+**These are Iron's Arms' own numbers.** Since 2026-12-29 a bullet is multiplied on its way into our pipeline, so that guns do what their tier should: the table is in [arsenal.md](arsenal.md) §2d.
+
 ## Verified
 
 - `gradlew runGameTestServer` passes, with Iron's Arms loaded. `SmokeGameTests.combatSlice` now

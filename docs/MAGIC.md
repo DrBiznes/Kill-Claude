@@ -20,14 +20,19 @@ Written 2026-12-27. Checked by robots and screenshots only: how it feels and sou
 
 | Item | Rarity | LMB, hold to repeat | RMB, the big spell |
 |---|---|---|---|
-| **Spark Wand** (Wand set) | Common | Seeking spark, 5, every 7 ticks. 15% jumps on for 3 | **Thunderstrike**, 6 s. After 0.35 s, 18 in 3.5 blocks where you aim, then up to 5 jumps of 7 to enemies within 9 |
-| **Ember Wand** | Uncommon | Fireball, 9 + 5 in 2.5 blocks + burn, every 16 ticks | **Meteor**, 10 s. Lands after 0.8 s: 28 in the middle, 14 at the edge of 5 blocks, and burns. Starts under the ceiling indoors |
-| **Frost Wand** | Uncommon | Fan of 5 shards, 4 each, slows 2 s, every 18 ticks | **Ice Wave**, 7.5 s. Crystals run 16 blocks along the floor, up and down steps: 11, and frozen for 1.75 s |
+| **Spark Wand** (Wand set) | Common | Seeking spark, 7, every 7 ticks. 15% jumps on for 4 | **Thunderstrike**, 6 s. After 0.35 s, 24 in 3.5 blocks where you aim, then up to 5 jumps of 9 to enemies within 9 |
+| **Prompt Wand** | Common | A fast bolt straight where you look, 8, every 7 ticks. It doesn't seek | **Completion**, 6 s. After 0.2 s a lance along your look, 28 blocks or to the first wall: 30 to everyone on it |
+| **Ember Wand** | Uncommon | Fireball, 17 to whom it hits, 7 to the others within 2.5 blocks, and burn, every 16 ticks | **Meteor**, 10 s. Lands after 0.8 s: 38 in the middle, 19 at the edge of 5 blocks, and burns. Starts under the ceiling indoors |
+| **Frost Wand** | Uncommon | Fan of 5 shards, 5 each, slows 2 s, every 18 ticks | **Ice Wave**, 7.5 s. Crystals run 16 blocks along the floor, up and down steps: 15, and frozen for 1.75 s |
 
-| **Heavy Load** | Uncommon | A rock breaks out of the floor beside you, rises for 0.3 s and flies where you look by then, 14, every 14 ticks. Throws light ones back | **Heavy Load**, 9 s. A piece of the ground, made of the floor's own blocks, rises for 0.7 s and is thrown where you look by then: 34 in the middle, 17 at the edge of 4.5 blocks |
-| **Dark Mode** | Rare | 3 splinters of night over your shoulders, 7 each, one after the other, and they turn a little toward enemies. Every 15 ticks | **Dark moon**, 12 s. Drifts at 8 blocks a second to where you aimed, at most 29 blocks. Within 3 blocks: 6 every 0.4 s, slowed, and enemy shots are gone. Then it bursts, 34 in 5 blocks |
+| **Heavy Load** | Uncommon | A rock breaks out of the floor beside you, rises for 0.3 s and flies where you look by then, 19, every 14 ticks. Throws light ones back | **Heavy Load**, 9 s. A piece of the ground, made of the floor's own blocks, rises for 0.7 s and is thrown where you look by then: 44 in the middle, 22 at the edge of 4.5 blocks |
+| **Dark Mode** | Rare | 3 splinters of night over your shoulders, 8 each, one after the other, and they turn a little toward enemies. Every 15 ticks | **Dark moon**, 12 s. Drifts at 8 blocks a second to where you aimed, at most 29 blocks. Within 3 blocks: 7 every 0.4 s, slowed, and enemy shots are gone. Then it bursts, 46 in 5 blocks |
+| **Stack Overflow** | Legendary | A seeking spark, 3.5. Every cast in a row sends one more, up to 5 at once; 1.5 s without a cast and it starts over. Every 10 ticks. A spark counts as 0.6 of a hit for items | **Overflow**, 12 s. After 0.35 s, lightning on up to 8 enemies within 16 blocks that you can see, 36 each. With nobody near it comes down where you aim |
 
-Heavy Load and Dark Mode are of 2026-12-28, Claude's call, and wait for a playtest.
+Heavy Load and Dark Mode are of 2026-12-28, Prompt Wand and Stack Overflow of 2026-12-29; all four are Claude's call and wait for a playtest.
+
+**Damage was raised on 2026-12-29** so that a wand does what its tier should ([TIERS.md](TIERS.md) §2a): on one enemy, the big spell counted, Spark 24 a second, Prompt 28, Ember 26, Frost 30, Heavy Load 32, Dark Mode 36, Stack Overflow 38 at five sparks.
+**Why these two:** wands had no Common to find and no Legendary. The Prompt Wand is the plain one: no seeking, so it does a Common's full 28 and asks you to aim. Stack Overflow is the one to build a run round: ten small hits a second set off every item that goes by hits, and it rewards never letting go.
 
 | Book | Rarity | Charges | What it does |
 |---|---|---|---|
