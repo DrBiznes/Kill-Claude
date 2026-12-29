@@ -96,6 +96,7 @@ public final class Frontier {
         Gallery.build(site, s);
         Places.build(site, s, land);
         FrontierRun.build(site, s);
+        Drifters.build(site, land);
         plants(s, land);
         settle(s);
         fence(s, land);

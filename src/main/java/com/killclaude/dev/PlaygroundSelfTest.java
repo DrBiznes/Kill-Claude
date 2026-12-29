@@ -251,6 +251,7 @@ public final class PlaygroundSelfTest {
             // The Frontier: its land in pictures, a horse under real keys, and The Derby ridden. One heat by itself: frontier_heat_<n>.
             Map.entry("frontier", FrontierScript::all),
             Map.entry("frontier_land", FrontierScript::land),
+            Map.entry("frontier_locals", FrontierScript::locals),
             Map.entry("frontier_gallery", FrontierScript::gallery),
             Map.entry("frontier_tin", FrontierScript::tin),
             Map.entry("frontier_breeds", FrontierScript::breeds),

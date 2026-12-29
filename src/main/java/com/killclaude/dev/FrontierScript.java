@@ -48,6 +48,19 @@ final class FrontierScript {
         then(5, p -> check("in The Frontier", FrontierWalk.walks(p), "at " + at(p)));
     }
 
+    /** Everybody who lives there is there, a Drifter under one hat each, and the gang round their fire. */
+    static void locals(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "run");
+        then(60, p -> {
+            java.util.List<com.killclaude.world.locals.LocalEntity> all = p.serverLevel().getEntitiesOfClass(com.killclaude.world.locals.LocalEntity.class, p.getBoundingBox().inflate(400), l -> l.folk() == com.killclaude.world.locals.Folk.DRIFTER);
+            check("sixteen Drifters live here", all.size() == 16, all.size() + " of them");
+            check("six of them are the gang, in lint", all.stream().filter(l -> l.dress() >= 4).count() == 6, all.stream().map(l -> l.who() + " " + l.dress()).toList().toString());
+        });
+        double[][] views = {{-61.5, 66, 47.5, 125, 12}, {-65.5, 65, 45.5, 135, 5}, {0.5, 65, 52, 120, 5}, {0.5, 65, 100, 180, 2}, {0.5, 65, 118, -60, 5}, {0.5, 65, 150, -20, 5}, {-1, 65, 125, 65, 8}};
+        for (double[] v : views) then(60, p -> look(p, v[0], v[1], v[2], (float) v[3], (float) v[4]));
+        then(40, p -> {});
+    }
+
     static void all(Map<String, PlacedButton> buttons) {
         land(buttons);
         for (int heat = 1; heat <= 3; heat++) race(heat);

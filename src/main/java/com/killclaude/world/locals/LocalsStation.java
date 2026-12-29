@@ -24,8 +24,8 @@ import net.minecraft.world.phys.Vec3;
 @PlaygroundStation
 public final class LocalsStation extends BasicStation {
     private static final int EACH = 7, WIDTH = EACH * Folk.values().length + 1, DEPTH = 13;
-    private static final String[] KEEPERS = {"terraces.keeper", "sandbox.keeper", "cold_storage.keeper", "cache.keeper", "fine_print.keeper"};
-    private static final Act[][] WORK = {{Act.SWEEP, Act.WATER, Act.SIT}, {Act.DIG, Act.LOOK, Act.WALK}, {Act.SWEEP, Act.LOOK, Act.SIT}, {Act.DIG, Act.WATER, Act.WALK}, {Act.READ, Act.IRON, Act.WALK}};
+    private static final String[] KEEPERS = {"terraces.keeper", "sandbox.keeper", "cold_storage.keeper", "cache.keeper", "fine_print.keeper", "frontier.sheriff"};
+    private static final Act[][] WORK = {{Act.SWEEP, Act.WATER, Act.SIT}, {Act.DIG, Act.LOOK, Act.WALK}, {Act.SWEEP, Act.LOOK, Act.SIT}, {Act.DIG, Act.WATER, Act.WALK}, {Act.READ, Act.IRON, Act.WALK}, {Act.POLISH, Act.SWEEP, Act.WALK}};
 
     private static boolean scared;
 
