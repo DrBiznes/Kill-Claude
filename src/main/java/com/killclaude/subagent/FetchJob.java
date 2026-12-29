@@ -4,6 +4,7 @@ import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.items.ItemKind;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemTuning;
+import com.killclaude.items.Tokens;
 import com.killclaude.items.RefillItem;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -107,7 +108,7 @@ final class FetchJob implements Job {
     private static boolean wanted(ItemEntity item, ServerPlayer owner) {
         if (!item.isAlive() || item.getTags().contains(BROUGHT) || item.distanceTo(owner) > SubagentTuning.FETCH_RANGE) return false;
         ItemStack stack = item.getItem();
-        if (stack.is(ItemModule.TOKEN_COIN.get())) return item.tickCount >= ItemTuning.COIN_FREE_TICKS && !comesByItself(item, owner);
+        if (stack.is(ItemModule.TOKEN_COIN.get())) return item.tickCount >= ItemTuning.COIN_FREE_TICKS && Tokens.mine(item, owner) && !comesByItself(item, owner);
         if (ItemKind.of(stack) != ItemKind.AMMO && !stack.has(DataComponents.FOOD) && !(stack.getItem() instanceof RefillItem)) return false;
         // Not what somebody threw away, what is another player's, or what is only on show.
         return item.getOwner() == null && (item.getTarget() == null || item.getTarget().equals(owner.getUUID())) && !item.hasPickUpDelay()
