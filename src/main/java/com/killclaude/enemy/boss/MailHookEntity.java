@@ -19,6 +19,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -46,6 +47,8 @@ public class MailHookEntity extends BossEntity implements FloorMarks {
     private static final float GRAB_RADIUS = 2.1f, HELD_DAMAGE = 3, GANTRY_DAMAGE = 4;
     /** How near a post somebody has to come to take its sack. */
     public static final double TAKES = 1.9;
+    /** How far out its claw holds somebody. */
+    private static final double ARM = 4.5;
 
     enum Attack {
         GRAB("grab", 20), GANTRY("gantry", 30);
@@ -349,6 +352,10 @@ public class MailHookEntity extends BossEntity implements FloorMarks {
         }
         held++;
         holds = caught;
+        // It swings round to the side it hangs them out over, with its arm out.
+        Vec3 f = dirOfYaw(roofYaw()), side = new Vec3(-f.z, 0, f.x), rel = caught.position().subtract(roof().centre());
+        heldSide = rel.x * side.x + rel.z * side.z >= 0 ? 1 : -1;
+        triggerAnim("claw", "hold");
     }
 
     /** Whoever it holds hangs out over the side. */
@@ -358,12 +365,10 @@ public class MailHookEntity extends BossEntity implements FloorMarks {
             letGo(false);
             return;
         }
-        // Out over the side it was caught nearest to, level with where it stood along the roof.
-        Vec3 f = dirOfYaw(roofYaw()), side = new Vec3(-f.z, 0, f.x), middle = roof().centre();
-        Vec3 rel = holds.position().subtract(middle);
-        double along = Math.max(-roof().halfLong(), Math.min(roof().halfLong(), rel.x * f.x + rel.z * f.z));
-        if (heldSide == 0) heldSide = rel.x * side.x + rel.z * side.z >= 0 ? 1 : -1;
-        Vec3 out = middle.add(f.scale(along)).add(side.scale(heldSide * (roof().halfWide() + 2.5))).add(0, 3, 0);
+        // Out over the side they were caught nearest to, at the end of its arm.
+        Vec3 f = dirOfYaw(roofYaw()), side = new Vec3(-f.z, 0, f.x).scale(heldSide);
+        faceYaw(Mth.approachDegrees(getYRot(), yawOf(side.x, side.z), 18));
+        Vec3 out = position().add(dirOfYaw(getYRot()).scale(ARM)).add(0, 3, 0);
         holds.teleportTo(out.x, out.y, out.z);
         holds.setDeltaMovement(Vec3.ZERO);
         holds.fallDistance = 0;
@@ -376,9 +381,10 @@ public class MailHookEntity extends BossEntity implements FloorMarks {
         ServerPlayer was = holds;
         holds = null;
         heldSide = 0;
-        Vec3 f = dirOfYaw(roofYaw()), middle = roof().centre(), rel = was.position().subtract(middle);
-        Vec3 back = middle.add(f.scale(Math.max(-roof().halfLong() + 1, Math.min(roof().halfLong() - 4, rel.x * f.x + rel.z * f.z))));
-        was.teleportTo(back.x, back.y, back.z);
+        triggerAnim("claw", "throw");
+        // Down on the roof, a little way before it.
+        Vec3 back = position().add(dirOfYaw(roofYaw()).scale(6));
+        was.teleportTo(back.x, roof().centre().y, back.z);
         was.fallDistance = 0;
         if (hurts) Combat.api().damage(DamageEvent.of(this, was, KcIds.id("mail_hook_held"), DamageEvent.Kind.AREA, HELD_DAMAGE));
     }
@@ -441,6 +447,14 @@ public class MailHookEntity extends BossEntity implements FloorMarks {
         Vec3 f = dirOfYaw(yaw);
         Vec3 from = new Vec3(middle.x, y, middle.z).add(f.scale(size.z));
         return List.of(Mark.line(from, yaw + 180, size.z * 2, size.x + 0.5f, progress, flash, 0));
+    }
+
+    @Override
+    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
+        super.registerControllers(controllers);
+        controllers.add(new software.bernie.geckolib.animation.AnimationController<MailHookEntity>(this, "claw", 2, state -> software.bernie.geckolib.animation.PlayState.STOP)
+                .triggerableAnim("hold", software.bernie.geckolib.animation.RawAnimation.begin().thenPlay("carry").thenPlayXTimes("hold", 2))
+                .triggerableAnim("throw", software.bernie.geckolib.animation.RawAnimation.begin().thenPlay("throw")));
     }
 
     @Override

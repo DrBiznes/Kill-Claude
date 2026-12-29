@@ -9,6 +9,8 @@ import static com.killclaude.dev.RunSelfTest.quick;
 import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
 
+import com.killclaude.physics.PhysicsTuning;
+import com.killclaude.physics.GrabController;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.Combat;
@@ -66,7 +68,8 @@ final class LastCallRobot {
      * The keg is driven there, not thrown by a hand.
      */
     private static void piano(Run run, LiveSite live) {
-        Vec3 stand = live.site.world(new Vec3(0.5, 1, 168.5));
+        // Seven blocks before the piano, with two kegs in reach.
+        Vec3 stand = live.site.world(new Vec3(0.5, 1, 183.5));
         act(() -> run.teleport(me(), stand, 0));
         until("The Player Piano", 800, () -> {
             if (RunSelfTest.ticks % 40 == 0) run.teleport(me(), stand, 0);
@@ -75,7 +78,7 @@ final class LastCallRobot {
         PlayerPianoEntity boss = on(() -> (PlayerPianoEntity) RunSelfTest.enemies(live.level).stream().filter(e -> e instanceof PlayerPianoEntity).findFirst().orElseThrow());
         PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
         java.util.Set<String> shots = new java.util.HashSet<>();
-        int began = RunSelfTest.ticks, keg = 0, flung = 0;
+        int began = RunSelfTest.ticks, keg = 0, flung = 0, byHand = 0;
         while (!on(boss::isFreed)) {
             if (RunSelfTest.ticks - began > 6000) throw new RunSelfTest.Failed("the piano: stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState()) + " after " + flung + " kegs, torn " + on(boss::torn));
             EnemyState state = on(boss::getEnemyState);
@@ -88,7 +91,35 @@ final class LastCallRobot {
             }
             if (state == EnemyState.ATTACK && on(boss::into) > 50 && shots.add("plays" + round)) quick("last_call_piano_r" + round + "_plays");
             if (state == EnemyState.RECOVER) {
-                java.util.UUID body = live.bodyId("piano_" + keg++ % 6);
+                // By hand first: look at the nearest keg, grab it with Tool Use, look at the open top, throw.
+                Vec3 eye = on(() -> me().getEyePosition());
+                java.util.UUID near = null;
+                double best = PhysicsTuning.GRAB_RANGE - 1;
+                for (int i = 0; i < 6; i++) {
+                    java.util.UUID id = live.bodyId("piano_" + i);
+                    Vec3 at = id == null ? null : on(() -> SableBridge.position(live.level, id));
+                    if (at != null && at.distanceTo(eye) < best) {
+                        best = at.distanceTo(eye);
+                        near = id;
+                    }
+                }
+                int before = on(boss::torn);
+                if (near != null) {
+                    java.util.UUID keg0 = near;
+                    PlaygroundSelfTest.aimAt = () -> SableBridge.position(live.level, keg0);
+                    waitTicks(6);
+                    boolean grabbed = on(() -> GrabController.grab(me()));
+                    PlaygroundSelfTest.aimAt = () -> boss.top().add(0, 0.8, 0);
+                    waitTicks(14);
+                    if (grabbed && shots.add("holds")) quick("last_call_piano_holds_a_keg");
+                    if (grabbed) act(() -> GrabController.launch(me()));
+                    waitTicks(16);
+                    if (on(boss::torn) > before) byHand++;
+                    else log("  last call: a throw by hand missed (grabbed {}, the keg was {} away)", grabbed, best);
+                    PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
+                }
+                // If the hand missed, a keg is driven there, so that the fight goes on.
+                java.util.UUID body = on(boss::torn) > before || on(boss::getEnemyState) != EnemyState.RECOVER ? null : live.bodyId("piano_" + keg++ % 6);
                 if (body != null) {
                     flung++;
                     for (int i = 0; i < 30 && on(boss::getEnemyState) == EnemyState.RECOVER; i++) {
@@ -99,8 +130,9 @@ final class LastCallRobot {
             }
             waitTicks(2);
         }
-        log("  last call: the piano's roll was torn {} times by {} kegs", on(boss::torn), flung);
-        check(on(boss::torn) >= 3 && flung > 0, "kegs did not tear its roll: torn " + on(boss::torn) + " by " + flung);
+        log("  last call: the piano's roll was torn {} times: {} by kegs thrown by hand with Tool Use, {} driven there", on(boss::torn), byHand, flung);
+        check(on(boss::torn) >= 3, "kegs did not tear its roll: torn " + on(boss::torn));
+        check(byHand > 0, "no keg thrown by hand reached its top");
         PlaygroundSelfTest.aimAt = null;
         waitTicks(100);
     }
