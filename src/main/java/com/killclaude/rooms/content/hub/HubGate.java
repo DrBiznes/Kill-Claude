@@ -22,8 +22,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The gate (docs/HUB.md §2): a portal frame everybody who ever played knows, as big as nobody ever built one. The wall of
- * requests stands to its right, and to its left is the yard where Claude cast the obsidian, with one block left over.
+ * The gate (docs/HUB.md §2): a portal frame everybody who ever played knows, as big as nobody ever built one. Claude's inbox
+ * stands to its right, where the mail tubes end, and to its left is the yard where he cast the obsidian, with one block left over.
  *
  * <p>Dark until a run is asked for. What fills it then is {@code world/hub/GateLight}'s.
  */
@@ -44,8 +44,11 @@ public final class HubGate {
     private static final int BX = CX + 7, BZ = PLOT.z() + 14;
     public static final net.minecraft.world.level.levelgen.structure.BoundingBox BENCH = new net.minecraft.world.level.levelgen.structure.BoundingBox(BX - 2, G + 1, BZ, BX + 3, G + 1, BZ);
 
-    /** The wall's west end, its foot and its front, which faces south. */
+    /** The inbox's west end, its foot and its front, which faces south. */
     private static final int WX = CX + 6, WZ = PLOT.z() + 6, CARDS = 9;
+    /** The middle of the inbox's screen, a little in front of its blocks, and its size. It faces south. */
+    public static final Vec3 SCREEN = new Vec3(WX + CARDS / 2.0, G + 5, WZ + 0.03);
+    public static final double SCREEN_WIDE = CARDS - 0.3, SCREEN_TALL = 3.7;
 
     /** Hangs over the west edge of the road, where you come up to the gate and before you stand in front of it, across from the bench. */
     static final BlockPos BELL = new BlockPos(CX - 4, G + 3, PLOT.z() + 15);
@@ -76,7 +79,7 @@ public final class HubGate {
         Lodge.path(s, CX - 3, PLOT.z() + 9, CX - 15, PLOT.z() + 3, G, 2.3);
         Lodge.lawn(s, PLOT);
         bench();
-        site.camera("gate_out", CX + 0.5, G + 3, PLOT.z() + 30, CX + 0.5, G + 15, Z0).camera("gate_side", CX + 24, G + 14, PLOT.z() + 20, CX, G + 9, Z0).camera("gate_wall", CX + 6, G + 3, WZ + 8, WX + 5, G + 3, WZ)
+        site.camera("gate_out", CX + 0.5, G + 3, PLOT.z() + 30, CX + 0.5, G + 15, Z0).camera("gate_side", CX + 24, G + 14, PLOT.z() + 20, CX, G + 9, Z0).camera("gate_wall", WX + 3, G + 3, WZ + 8, WX + 4.5, G + 4.5, WZ)
                 .camera("gate_yard", CX + 1, G + 4, PLOT.z() + 19, CX - 11, G + 2, PLOT.z() + 9).camera("gate_far", CX + 0.5, 122, 30, CX + 0.5, G + 12, Z0);
     }
 
@@ -146,33 +149,43 @@ public final class HubGate {
         s.box(CX + HALF + 1, F + HIGH + 3, Z1 + 1, CX + HALF + 3, F + HIGH + 4, Z1 + 1, before ? Blocks.GRAY_CONCRETE : Blocks.WAXED_CUT_COPPER);
     }
 
-    /** Every request that ever came in, on cards. The first is the one Claude hands you. */
+    /**
+     * Claude's inbox, where the mail tubes end: a screen as wide as the old wall, on which what people ask him arrives and he answers
+     * (drawn by {@code world/hub/gate/client/Inbox}), and under it the cards he pinned up. The first card is the one he hands you.
+     */
     private void wall() {
-        int x1 = WX + CARDS - 1, y = G + 1;
-        s.box(WX - 1, G, WZ - 1, x1 + 1, G, WZ, Lodge.FOOT);
-        s.box(WX, y, WZ - 1, x1, y, WZ - 1, Lodge.FOOT);
-        s.box(WX, y + 1, WZ - 1, x1, y + 3, WZ - 1, Blocks.STRIPPED_SPRUCE_WOOD);
-        for (int x = WX; x <= x1; x++) s.set(x, y + 4, WZ - 1, facing(Blocks.CHISELED_BOOKSHELF, Direction.SOUTH));
+        int x1 = WX + CARDS - 1, y = G + 1, mid = WX + CARDS / 2, back = WZ - 1;
+        s.clear(WX - 2, y, back - 1, x1 + 2, y + 10, WZ + 1);
+        s.box(WX - 1, G, back, x1 + 1, G, WZ, Lodge.FOOT);
+        s.box(WX, y, back, x1, y, back, Lodge.FOOT);
+        s.box(WX, y + 1, back, x1, y + 1, back, Blocks.STRIPPED_SPRUCE_WOOD);
+        // What the screen is drawn on. Dark also from behind and for whoever is too far off to be shown it.
+        s.box(WX, y + 2, back, x1, y + 5, back, Blocks.BLACK_CONCRETE);
         for (int x : new int[] {WX - 1, x1 + 1}) {
-            s.set(x, y, WZ - 1, Lodge.FOOT);
-            s.box(x, y + 1, WZ - 1, x, y + 5, WZ - 1, Lodge.POST);
-            s.set(x, y + 3, WZ, Blocks.SPRUCE_FENCE);
-            s.set(x, y + 4, WZ, Blocks.LANTERN);
+            s.set(x, y, back, Lodge.FOOT);
+            s.box(x, y + 1, back, x, y + 6, back, Lodge.POST);
+            s.set(x, y + 4, WZ, Blocks.SPRUCE_FENCE);
+            s.set(x, y + 5, WZ, Blocks.LANTERN);
         }
-        s.box(WX, y + 5, WZ - 1, x1, y + 5, WZ - 1, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-        // A small roof: paper and rain.
+        s.box(WX, y + 6, back, x1, y + 6, back, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        // A small roof: a screen and rain.
         for (int x = WX - 2; x <= x1 + 2; x++) {
-            s.set(x, y + 6, WZ + 1, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
-            s.set(x, y + 6, WZ, stairs(Blocks.WAXED_CUT_COPPER_STAIRS, Direction.NORTH, false));
-            s.set(x, y + 7, WZ - 1, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
-            s.set(x, y + 6, WZ - 1, Blocks.WAXED_CUT_COPPER);
-            s.set(x, y + 6, WZ - 2, stairs(Blocks.WAXED_CUT_COPPER_STAIRS, Direction.SOUTH, false));
+            s.set(x, y + 7, WZ + 1, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+            s.set(x, y + 7, WZ, stairs(Blocks.WAXED_CUT_COPPER_STAIRS, Direction.NORTH, false));
+            s.set(x, y + 8, back, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+            s.set(x, y + 7, back, Blocks.WAXED_CUT_COPPER);
+            s.set(x, y + 7, back - 1, stairs(Blocks.WAXED_CUT_COPPER_STAIRS, Direction.SOUTH, false));
         }
-        for (int i = 0; i < CARDS; i++) s.wallSign(WX + i, y + 2, WZ, Direction.SOUTH, "killclaude.hub.card." + (i + 1), 4);
-        for (int i = 0; i < CARDS; i++) {
-            if (i % 2 == 0) s.wallSign(WX + i, y + 3, WZ, Direction.SOUTH, "killclaude.hub.request." + (i / 2 + 1), 4);
-            else if (i % 4 == 1) s.wallSign(WX + i, y + 1, WZ, Direction.SOUTH, "killclaude.hub.request." + (i / 4 + 6), 4);
+        // The mail comes down into a funnel on the ridge, and what he has answered goes out by the aerials. He isn't sure they do anything.
+        s.set(mid, y + 8, back, Blocks.WAXED_COPPER_BLOCK);
+        s.set(mid, y + 9, back, Blocks.HOPPER);
+        for (int x : new int[] {WX - 1, x1 + 1}) {
+            s.set(x, y + 8, back, Blocks.WAXED_CUT_COPPER);
+            s.set(x, y + 9, back, Blocks.LIGHTNING_ROD);
         }
+        for (int x : new int[] {mid - 3, mid + 3}) s.set(x, y + 6, back, Blocks.WAXED_COPPER_BULB.defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        // The ones he built, pinned up at eye level.
+        for (int i = 0; i < CARDS; i++) s.wallSign(WX + i, y + 1, WZ, Direction.SOUTH, "killclaude.hub.card." + (i + 1), 4);
         // Somebody has to sort them.
         s.set(x1 + 1, y, WZ + 2, Blocks.CARTOGRAPHY_TABLE);
         s.set(x1 + 1, y, WZ + 1, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
@@ -191,9 +204,9 @@ public final class HubGate {
         site.camera("gate_bell", x + 3, G + 3, z + 7, x, G + 3, z);
     }
 
-    /** Where the mail's thin pipe ends (docs/HUB.md §3): the ridge of the wall's roof, in the middle. */
+    /** Where the mail's thin pipe ends (docs/HUB.md §3): over the funnel on the ridge of the inbox's roof. */
     static BlockPos cardsArrive() {
-        return new BlockPos(WX + CARDS / 2, G + 8, WZ - 1);
+        return new BlockPos(WX + CARDS / 2, G + 11, WZ - 1);
     }
 
     /** Water over lava, bucket by bucket. South of the way that goes up to the ledge, which must stay clear. */

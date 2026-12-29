@@ -315,7 +315,7 @@ public final class HubSelfTest {
         step("he says hello", () -> heard.contains("killclaude.opening.landing.1"), 15, () -> shot("opening_landing"));
         if (ahead) {
             along(at, 0.5, 73, 0.5, 60, 0.5, 44, 0.5, 26, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
-            step("he is at the gate too", () -> heard.contains("killclaude.opening.gate.2"), 20, () -> shot("opening_ahead"));
+            step("he is at the gate too", () -> heard.contains("killclaude.opening.gate.4"), 20, () -> shot("opening_ahead"));
             step("that was it", () -> MyProfile.get(Seen.PART).walked(), 20, () -> KillClaude.LOGGER.info("[hubTest] heard {}", heard));
             return;
         }
@@ -328,7 +328,7 @@ public final class HubSelfTest {
         step("the yard", () -> heard.contains("killclaude.opening.yard.1"), 20, () -> shot("opening_yard"));
         lesson();
         along(at, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
-        step("the gate", () -> heard.contains("killclaude.opening.gate.2"), 20, () -> shot("opening_gate"));
+        step("the gate", () -> heard.contains("killclaude.opening.gate.4"), 20, () -> shot("opening_gate"));
         step("that was it", () -> MyProfile.get(Seen.PART).walked(), 40, () -> {});
         server("into a run", player -> {
             long hosts = java.util.stream.StreamSupport.stream(player.serverLevel().getAllEntities().spliterator(), false).filter(e -> e instanceof ClaudeEntity c && c.role().equals("host")).count();
