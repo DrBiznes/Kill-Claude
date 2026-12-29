@@ -178,7 +178,8 @@ public final class HubSelfTest {
             check(player.getFoodData().getFoodLevel() == 20 && player.getFoodData().getExhaustionLevel() == 0, "sprinting through the hub makes hungry");
         });
         step("picked", HubSelfTest::inWorld, 10, () -> shot("walk_class"));
-        along(at, 44.5, -8, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        fromKits(at);
+        along(at, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         java.util.UUID[] run = new java.util.UUID[1];
         noThanks();
         startRun("walk_gate");
@@ -280,7 +281,8 @@ public final class HubSelfTest {
         toKits(at);
         takeKit(pick, null);
         server("the class is mine", player -> check(Loadouts.get(player) == pick, "the teacher did not give me " + pick.id()));
-        along(at, 44.5, -8, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        fromKits(at);
+        along(at, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         noThanks();
         startRun("won_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> {});
@@ -416,8 +418,15 @@ public final class HubSelfTest {
     }
 
     private static void toKits(HubLayout at) {
-        // Up to the counter of the last stall, the wand's: a teacher is clicked from three blocks.
-        along(at, 0.5, 64, 1, 44, 0.5, 28, 0.5, -8, 44.5, -8, 48.5, -19.5, 48.5, -22.6);
+        // The stalls stand at the landing and look west. Up to the counter of the last one, the wand's: a teacher is clicked from three blocks.
+        Vec3 wand = HubKits.teacher(2);
+        along(at, wand.x - 8.5, wand.z, wand.x - 2.5, wand.z);
+    }
+
+    /** From the stalls down the path to the crossing before the yard. */
+    private static void fromKits(HubLayout at) {
+        Vec3 wand = HubKits.teacher(2);
+        along(at, wand.x - 8.5, wand.z, 0.5, 80, 0.5, 64, 1, 44, 0.5, 28, 0.5, -8);
     }
 
     /** Clicks the kit's teacher, and takes the kit from the screen that comes up. */
@@ -532,6 +541,7 @@ public final class HubSelfTest {
         toKits(at);
         takeKit(pick, null);
         server("the class is mine", player -> check(Loadouts.get(player) == pick && player.getInventory().contains(pick.startingItems().get(0)), "the teacher did not give me " + pick.id()));
+        fromKits(at);
         along(at, 44.5, -8, 60, -7, 71, -8, 73, -17.5, 78, -17.5);
         // The practice range: ask its Claude for a weapon and two copies of a passive, carry them out of the range, and lose them at the gate.
         walk(TrainingGround.before());
