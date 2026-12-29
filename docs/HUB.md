@@ -34,7 +34,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 
 | Plot | Place | What it does | Who is there | x, y, z | r |
 |---|---|---|---|---|---|
-| `landing` | **The landing** | You arrive. A party waits here in a row, in front of the fixed camera (LOBBY) | | 0, 114, 84 | 10 |
+| `landing` | **The landing** | You arrive. A party waits here in a row, in front of the fixed camera (LOBBY). Your **starting kit:** three stalls along the east side of the square (§2b) | | 0, 114, 84 | 10 |
 | `post_office` | **The post office** | **Inviting friends:** you send them an invitation by mail. Where all tubes meet | The postmaster | 28, 114, 84 | 9 |
 | `gate` | **The gate** | **Starting a run.** The biggest thing anybody ever built from obsidian, with the wall of request cards | Claude | 0, 138, -98 | 16 |
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
@@ -42,7 +42,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `world_workshop` | **The workshop.** Built (§2b, §4a) | **The miniature worlds:** a worktable for each world Claude is working on, and on the wall behind it the wool of that world's branches. The monument stood here | Claude, now and then | 17, 120, 31 | 11 |
 | `class_hall` | **The great hall.** Built (§2b) | **Unlocks:** Claude's storage, and the biggest thing he built at home ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it | The storekeeper, who has a system | 50, 120, 14 | 16 |
 | `range` | **The practice range** (§2c) | **Trying weapons, items and kits** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27). Its Claude hands them out from a screen, and they come with you across the hub | Claude, keeping score | 90, 122, -18 | 18 |
-| `storage` | **The kit pavilion.** Built (§2b) | Your **starting kit:** three open stalls under one roof, a teacher at each, and one screen with the three kits side by side | The teachers | 44, 120, -24 | 11 |
+| `storage` | **A small pond.** Built (§2b). It keeps the plot for whatever needs one next | | | 44, 120, -24 | 11 |
 | `trophies` | *Nothing.* The trophy house stood here (§2b). Kept flat for the modifiers' place (ACHIEVEMENTS §1) | | | 38, 119, 50 | 10 |
 | `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered. Upstairs, every boss you have beaten. Click the curator for all of it on one screen | The curator | 66, 118, 59 | 12 |
 | `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
@@ -83,7 +83,7 @@ Which building goes where and how each works is **Claude's call**. **Decided** b
 | Plot | After the overhaul | Its thread |
 |---|---|---|
 | `class_hall` | **The great hall.** Built, see below | A |
-| `storage` | **The kit pavilion.** Built, see below. The music corner stands behind a log at the campfire | A |
+| `storage` | **A small pond** (`HubPond`), see below. The kit stalls stand at the landing. The music corner stands behind a log at the campfire | A |
 | `world_workshop` (was `hub_monument`) | **The workshop. Built:** a hall open to the road with seven places along three walls, under a skylight. A place is a worktable for whoever has that world or can get there next, and a cluttered bench for everybody else. On the wall behind a table hangs that world's branch wool. **Keep it under y 132:** the tube from the post office to the yard passes over it at 136; its roof ends at 129 | D |
 | `table_1` to `table_7` | **Gone.** The climb to the gate is the land's again | D |
 | `range` | **The practice range:** the field stays, the rack wall goes. Its Claude has a screen: weapons, items to stack, kits, the dummies, and *Clear* | B |
@@ -93,7 +93,7 @@ Which building goes where and how each works is **Claude's call**. **Decided** b
 | `trophies` | **Taken down.** Its sixteen milestones are gone (**Decided**, james, 2026-12-29), its beaten bosses stand in the museum's gallery, its dead bush and cushion in the great hall. The plot is grass, held flat and reachable by the level check, for the modifiers' place (ACHIEVEMENTS §1) | F |
 | `workshop` | Unchanged. In text it is **the tinkerer's shed,** since the workshop is now the place with the worlds | |
 
-**The great hall** (`HubStorage`, built; a robot has photographed it, no person has walked it). A nave from the door in the west to a small east end, crossed by a wider hall, under copper and a lantern tower. The plot ids stay `class_hall` and `storage`, because the finale wears those houses (`LastTown.HOUSES`).
+**The great hall** (`HubStorage`, built; a robot has photographed it, no person has walked it). A nave from the door in the west to a small east end, crossed by a wider hall, under copper and a lantern tower. The plot ids stay `class_hall` and `storage`; the finale wears the great hall, the workshop and Claude's house (`LastTown.HOUSES`).
 
 - **Three aisles,** one at each end: weapons on your left as you come in, Common and Uncommon items on your right, Rare and Legendary items at the head, under a round window of yellow glass. Each has barrels five high on three walls. Everything hangs at full size today, and each aisle has room for at least twice what it holds before a game test fails (`HubStorage.Aisle`).
 - **The storekeeper** stands behind his lectern inside the door. Click him for the **ledger** (`meta/unlock/client/LedgerScreen`): a page for each aisle. Left, everything on the page, with *all*, *to do*, *done*. Middle, the one you picked, gray and nameless if it is not yours. Right, the achievement's name, what the item does, what it asks for and how far you are.
@@ -101,7 +101,9 @@ Which building goes where and how each works is **Claude's call**. **Decided** b
 - **A cat sits on every third chest** (§6a). There are six chests and two cats.
 - **Text** (ROOM_KIT §4c): the count over the door is gone, for a vanilla sign. An aisle's name and count hang over its end wall only for whoever stands in or before that aisle. Cards appear when you look at a thing, as before.
 
-**The kit pavilion** (`HubKits`, built; the same robot). Three stalls under one spruce roof, open to the path: the forge with its chimney, the shooting stall with straw, targets and a striped awning, and the library with a purple pane. Click any teacher for the screen (`world/hub/kits`): the three kits side by side, what each starts with, and *Take*. You carry the kit at once and start runs with it, as when a teacher was clicked before. The class hall is gone; nothing of it was kept in a save.
+**The kit stalls** (`HubKits`, built; a robot has photographed them and taken a kit, no person has walked them). **Decided** (james, 2026-12-29): the kits belong at the spawn area "by the port and boat", and the old plot "can stay empty", with "a small pond or something like that we can replace easily". Three stalls under one spruce roof along the east side of the landing's square, between the row and the post office, looking west at where you arrive: the forge with its chimney, the shooting stall with straw, targets and a striped awning, and the library with a purple pane. A paved strip joins them to the square. Click any teacher for the screen (`world/hub/kits`): the three kits side by side, what each starts with, and *Take*. You carry the kit at once and start runs with it. The map's *Starting kits* is here. They stand east of the party's row and out of the lobby camera's way; only the end of the roof shows at the right edge of its picture.
+
+**The pond** (`HubPond`, built; the same robot). Water two blocks deep with lily pads and reeds, a bench, and a sign that says the plot is kept for something. **To build here,** take its line out of `Homestead.build`, delete the class and the sign's four lines in `hub.json`. Nothing else knows it. The finale no longer uses this plot (FINALE §2: he wears the workshop instead).
 
 **The test loadout** is in §2c.
 
@@ -433,7 +435,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 **What you can do there:**
 
-- **Pick a starting kit** at the kit pavilion: click a teacher, and take one from the screen. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
+- **Pick a starting kit** at the kit stalls on the landing: click a teacher, and take one from the screen. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
 - **The first time, Claude meets you at the landing** and walks you to the gate: `world/hub/opening` (STORY §2c), led by `HubClaude.lead`. `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
 - **Start a run** by clicking Claude at the gate (§8a).
 - **Only watch** by clicking the bench beside the gate, and play again by clicking it once more ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)). `HubGate.BENCH` is where it stands. Its robot: `scripts/cloud-client.sh runHubSelfTest -Pland=watch`.

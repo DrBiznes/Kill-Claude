@@ -49,7 +49,7 @@ public final class LastTown {
     public static final Block CRATE = Blocks.STRIPPED_OAK_WOOD;
 
     /** The houses he wears: round by round, and the last one on his chest. */
-    static final List<String> HOUSES = List.of("class_hall", "storage", "claude_house");
+    static final List<String> HOUSES = List.of("class_hall", "world_workshop", "claude_house");
     /** How far the piece of town goes. */
     private static final double EDGE = 84;
 

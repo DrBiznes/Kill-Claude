@@ -23,7 +23,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
- * The kit pavilion's screen (docs/HUB.md §2b): click any of the three teachers, and one screen has the three starting kits side by
+ * The kit stalls' screen (docs/HUB.md §2b): click any of the three teachers, and one screen has the three starting kits side by
  * side with a button to take one. The teacher of the kit you take says their line. The screen is {@code client/KitScreen}. Server
  * thread only.
  */

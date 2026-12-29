@@ -19,7 +19,7 @@ public final class KeepsakesStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
-                StationButton.action("kits", "Kit pavilion", "the three kits", player -> OddPlaces.visit(player, "kits", true)),
+                StationButton.action("kits", "Kit stalls", "the three kits", player -> OddPlaces.visit(player, "kits", true)),
                 StationButton.action("workshop", "Workshop", "the options", player -> OddPlaces.visit(player, "workshop", true)),
                 StationButton.action("museum", "Museum", "who you met", player -> OddPlaces.visit(player, "museum", true)),
                 StationButton.action("gallery", "Museum", "the boss gallery", player -> OddPlaces.visit(player, "museum_gallery", true)),
