@@ -217,7 +217,8 @@ public final class Heist {
             @Override
             public void sack(int post, boolean there) {
                     live.hide("sack_" + post);
-                    if (there) live.spawnDisplay(com.killclaude.enemy.boss.MailSack.tag(0.9f), "kc_show_sack_" + post, new Vec3(POSTS[post][0] + 0.5, F + 2, POSTS[post][1] + 0.5));
+                    // Beside its post, on the roof's side of it, with its loop at the post's top.
+                    if (there) com.killclaude.enemy.boss.MailSack.hang(live.level, live.site.world(new Vec3(POSTS[post][0] + 0.5 - Math.signum(POSTS[post][0]) * 0.8, F + 2.1, POSTS[post][1] + 0.5)), "idle", "kc_show_sack_" + post);
                     if (there) live.label("sack_" + post, Component.translatable("killclaude.boss.mail_hook.sack"), 0xFFD27A, new Vec3(POSTS[post][0] + 0.5, F + 3.6, POSTS[post][1] + 0.5));
             }
         });
