@@ -172,7 +172,7 @@ final class MeleeFx {
     /** The star over the blade: dark, with a rim of light, and everything winds in on it. */
     static void star(ServerPlayer player, Vec3 star, double reach, double part) {
         ServerLevel level = player.serverLevel();
-        BigFx.ball(level, star, 0.5 + part * 1.3, BigFx.DARK, 40);
+        BigFx.ball(level, star, 0.4 + part * 1.1, BigFx.DARK, 14);
         BigFx.ring(level, star, 1 + part * 1.6, KitFx.TEAL_BIG, part * 9);
         BigFx.whirl(level, player.position().add(0, 0.2, 0), reach, part, BigFx.DARK_SMALL);
         BigFx.whirl(level, player.position().add(0, 0.25, 0), reach * 0.97, part + 0.04, KitFx.TEAL);
@@ -182,9 +182,9 @@ final class MeleeFx {
     static void collapsed(ServerPlayer player, Vec3 at, double radius, double reach) {
         ServerLevel level = player.serverLevel();
         BigFx.shockwave(level, at.add(0, 0.15, 0), 1, reach, 8, BigFx.TEAL_HUGE);
-        BigFx.shockwave(level, at.add(0, 0.4, 0), 0.5, radius, 5, BigFx.DARK);
+        BigFx.shockwave(level, at.add(0, 0.4, 0), 0.5, radius, 5, BigFx.DARK_SMALL);
         BigFx.pillar(level, at, 14, 0.8, BigFx.TEAL_HUGE);
-        BigFx.ball(level, at.add(0, 1, 0), radius * 0.6, BigFx.DARK, 120);
+        BigFx.ball(level, at.add(0, 1, 0), radius * 0.5, BigFx.DARK, 36);
         KitFx.particles(level, ParticleTypes.EXPLOSION_EMITTER, at.add(0, 0.5, 0), 1, 0, 0);
         KitFx.sound(level, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.4f, 0.5f);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.5f);

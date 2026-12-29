@@ -31,8 +31,8 @@ public final class BigFx {
     private BigFx() {}
 
     /** The dark of a weapon that swallows light. Players stay teal and black: the other colours are the enemies' (COMBAT §1). */
-    public static final DustParticleOptions DARK = new DustParticleOptions(new Vector3f(0.03f, 0.04f, 0.07f), 2.2f);
-    public static final DustParticleOptions DARK_SMALL = new DustParticleOptions(new Vector3f(0.03f, 0.04f, 0.07f), 1.1f);
+    public static final DustParticleOptions DARK = new DustParticleOptions(new Vector3f(0.03f, 0.04f, 0.07f), 1.3f);
+    public static final DustParticleOptions DARK_SMALL = new DustParticleOptions(new Vector3f(0.03f, 0.04f, 0.07f), 0.7f);
     public static final DustParticleOptions TEAL_HUGE = new DustParticleOptions(new Vector3f(0.20f, 1.00f, 0.90f), 3.2f);
 
     /** A flat ring, one mote about every half block. */

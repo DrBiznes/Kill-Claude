@@ -35,39 +35,40 @@ final class GreatMovesScript {
     private static final Vec3 STAND = new Vec3(0.5, Playground.STAND_Y, -14.5);
 
     static void greatMoves(Map<String, PlacedButton> buttons) {
+        // A number is the ticks a step stands before the next one.
         // Singularity: light ones all round, far off.
-        then(10, player -> {
+        then(40, player -> {
             stage(player, MeleeModule.SINGULARITY.get());
             for (int i = 0; i < 10; i++) enemy(player, EnemyEntities.TOKEN.get(), Math.cos(i * 0.628) * 10, Math.sin(i * 0.628) * 10, false);
         });
-        then(30, player -> input(player, true, true));
-        then(2, player -> input(player, true, false));
-        // Hard Fork: a group far ahead, and two where the cracks will run.
-        then(70, player -> {
+        then(2, player -> input(player, true, true));
+        then(70, player -> input(player, true, false));
+        // Hard Fork: a group far ahead.
+        then(40, player -> {
             stage(player, MeleeModule.HARD_FORK.get());
             for (int i = 0; i < 9; i++) enemy(player, EnemyEntities.TOKEN.get(), -2 + i % 3 * 2, 12 + i / 3 * 2.5, true);
             look(player, STAND.add(0, 0, 13));
         });
-        then(30, player -> input(player, true, true));
-        then(2, player -> input(player, true, false));
+        then(2, player -> input(player, true, true));
+        then(90, player -> input(player, true, false));
         // Zero Latency: surrounded, let go at the glint, then cuts with a live blade at a row ahead.
-        then(80, player -> {
+        then(40, player -> {
             stage(player, MeleeModule.ZERO_LATENCY.get());
             for (int i = 0; i < 8; i++) enemy(player, EnemyEntities.TOKEN.get(), Math.cos(i * 0.785) * 6, Math.sin(i * 0.785) * 6, true);
             for (int i = 0; i < 3; i++) enemy(player, EnemyEntities.TOKEN.get(), 0, 9 + i * 2.5, true);
         });
-        then(30, player -> input(player, true, true));
-        then(MeleeTuning.DRAW_READY + 3, player -> input(player, true, false));
-        then(25, player -> input(player, false, true));
-        then(40, player -> input(player, false, false));
+        then(MeleeTuning.DRAW_READY + 3, player -> input(player, true, true));
+        then(25, player -> input(player, true, false));
+        then(40, player -> input(player, false, true));
+        then(20, player -> input(player, false, false));
         // Reply All: Spinners that shoot, the glaive kept turning, and let go.
-        then(20, player -> {
+        then(50, player -> {
             stage(player, ReplyModule.REPLY_ALL.get());
             for (int i = 0; i < 6; i++) enemy(player, EnemyEntities.SPINNER.get(), -6 + i * 2.4, 8, false);
         });
-        then(50, player -> input(player, true, true));
-        then(58, player -> input(player, true, false));
-        then(50, player -> {
+        then(58, player -> input(player, true, true));
+        then(50, player -> input(player, true, false));
+        then(5, player -> {
             clear(player);
             player.getInventory().clearContent();
             closeUp = backCamera = false;
