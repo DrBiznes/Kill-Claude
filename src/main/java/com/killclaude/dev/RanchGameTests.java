@@ -109,6 +109,22 @@ public final class RanchGameTests {
         helper.succeed();
     }
 
+    /** Whoever was sent somewhere goes first and goes there, and nobody has more wins than runs. */
+    @GameTest(template = "empty")
+    public static void errandsAreSent(GameTestHelper helper) {
+        Herd.One sent = new Herd.One("scout", "clay", "", false, "", "", "", Errand.TRAVELLING.id(), 0, 0, 0);
+        List<Herd.One> all = List.of(new Herd.One(SubagentKind.FETCH, SubagentSkin.CLAY), sent, new Herd.One(SubagentKind.TORCH, SubagentSkin.CLAY), new Herd.One(SubagentKind.MEDIC, SubagentSkin.CLAY));
+        for (int seed = 0; seed < 40; seed++) {
+            Things.News news = new Herd(all, "", List.of(), 0, 0, Things.NONE).back(seed, 1).things().news().getFirst();
+            check(helper, news.key().equals(sent.key()) && news.from() == Errand.TRAVELLING, "with seed " + seed + " went " + news);
+        }
+        Things cards = new Things(List.of(), List.of(), Errand.TRAVELLING.brings(), List.of());
+        Things.News other = new Herd(all, "", List.of(), 0, 0, cards).back(3, 1).things().news().getFirst();
+        check(helper, other.from() != Errand.TRAVELLING, "it went where nothing is left: " + other);
+        check(helper, new Herd.One("fetch", "clay", "", false, "", "", "", "", 2, 9, -4).wins() == 2, "more wins than runs");
+        helper.succeed();
+    }
+
     /** Every find is new, kinds you miss come first, a super rare one is never far off, and a skin that lives elsewhere isn't found here. */
     @GameTest(template = "empty")
     public static void findsAreNew(GameTestHelper helper) {

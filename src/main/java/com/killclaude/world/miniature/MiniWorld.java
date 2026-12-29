@@ -18,7 +18,7 @@ public record MiniWorld(String id, String plot, int layer) {
     /** In the order they are played. The hub's tables remember a world by its place in here, so a new one goes at the end. */
     public static final List<MiniWorld> ALL = List.of(new MiniWorld("terraces", "table_1", 1), new MiniWorld("sandbox", "table_2", 2),
             new MiniWorld("cold_storage", "table_3", 3), new MiniWorld("cache", "table_4", 3),
-            new MiniWorld("fine_print", "table_5", 3));
+            new MiniWorld("fine_print", "table_5", 3), new MiniWorld("frontier", "table_6", 2));
 
     /** What a player gets to see on a table: something under a sheet, the model with a part missing, all of it. */
     public static final int COVERED = 0, UNFINISHED = 1, FINISHED = 2;

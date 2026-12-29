@@ -131,5 +131,18 @@
   "killclaude.ranch.book.says.no_hat": "No such hat yet. Those at home go shopping while you play: one errand for each branch you finish.",
   "killclaude.ranch.book.says.no_scarf": "No such scarf yet. Those at home go shopping while you play: one errand for each branch you finish.",
   "killclaude.ranch.book.says.paint": "Click to paint it. The skin it was found in stays underneath.",
-  "killclaude.ranch.book.says.wash": "Click again to wash it off."
+  "killclaude.ranch.book.says.wash": "Click again to wash it off.",
+  "killclaude.errand.shopping": "Shopping",
+  "killclaude.errand.digging": "Digging",
+  "killclaude.errand.travelling": "Travelling",
+  "killclaude.ranch.book.errand": "Errand",
+  "killclaude.ranch.book.errand.brought": "%s of %s brought home",
+  "killclaude.ranch.book.record.runs": "Runs with you: %s, won: %s",
+  "killclaude.ranch.book.record.errands": "Things brought home: %s",
+  "killclaude.ranch.book.says.record": "I write down what each one has been up to. They check my spelling.",
+  "killclaude.ranch.book.says.errand.shopping": "Send it shopping while you play. It brings hats and scarves, one for each branch you finish.",
+  "killclaude.ranch.book.says.errand.digging": "Send it digging while you play. It brings things for the meadow.",
+  "killclaude.ranch.book.says.errand.travelling": "Send it travelling while you play. It brings postcards from the worlds.",
+  "killclaude.ranch.book.says.errand.off": "That is where it goes. Click again and it goes where it likes.",
+  "killclaude.ranch.book.says.errand.done": "Everything from there is here already. It would go somewhere else."
 }

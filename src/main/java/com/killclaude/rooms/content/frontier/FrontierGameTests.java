@@ -160,4 +160,16 @@ public final class FrontierGameTests {
         FewShot.forget();
         helper.succeed();
     }
+
+    /** A record only gets better: a heat's time only shorter, a round's score only higher, and a file's nonsense is dropped. */
+    @GameTest(template = "empty", batch = "frontier")
+    public static void aRecordOnlyGetsBetter(GameTestHelper helper) {
+        String heat = GameRecords.heat(2), round = GameRecords.round(3);
+        GameRecords records = GameRecords.NONE.with(heat, 1100).with(heat, 1200).with(heat, 1000).with(round, 4000).with(round, 3000).with(round, 5000);
+        helper.assertTrue(records.best().get(heat) == 1000 && records.best().get(round) == 5000, "kept " + records);
+        helper.assertTrue(records.with(heat, 1000) == records, "the same time made a new record");
+        GameRecords read = new GameRecords(java.util.Map.of("Not An Id!", 5, heat, -7));
+        helper.assertTrue(read.best().size() == 1 && read.best().get(heat) == 0, "read from a file: " + read);
+        helper.succeed();
+    }
 }

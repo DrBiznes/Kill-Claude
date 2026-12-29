@@ -1,6 +1,6 @@
 package com.killclaude.camera.client;
 
-import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.camera.Filmed;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -15,7 +15,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 /** What a boss's film is shot around: where it comes in, how big it is, and where the player stood when it began. */
 final class Stage {
-    final BossEntity boss;
+    final Entity boss;
     /** Where it comes in, and the player's eyes when the film began. Neither moves with them, so the pictures stand still. */
     final Vec3 spot, stood;
     /** The floor the player stands on. */
@@ -33,7 +33,7 @@ final class Stage {
     /** 1 or -1: every shot is mirrored when a wall is in the way on its own side. */
     double hand = 1;
 
-    Stage(BossEntity boss, Entity player) {
+    Stage(Entity boss, Entity player) {
         this.boss = boss;
         this.spot = boss.position();
         this.stood = player.getEyePosition();
@@ -43,7 +43,7 @@ final class Stage {
         this.high = drawn[1];
         this.wide = drawn[2];
         this.size = Math.max(4.5, high * 1.45 + wide * 0.6);
-        Vec3 only = boss.filmedFrom(), to = only != null ? only.scale(40) : player.position().subtract(spot);
+        Vec3 only = boss instanceof Filmed filmed ? filmed.filmedFrom() : null, to = only != null ? only.scale(40) : player.position().subtract(spot);
         this.far = Math.sqrt(to.horizontalDistanceSqr());
         this.line = to.horizontalDistanceSqr() < 0.01 ? 0 : Math.atan2(to.z, to.x);
     }

@@ -87,7 +87,7 @@ second passive half the time. That comes to about 6. Weapon chests and golden ch
 | 3 | 2.5% | 12% | 33% | 72% | 9.7% | 33% |
 
 - **Your own luck** counts for the tier of whatever is rolled for you (chests, drops), for your crits, and for every item that says "chance".
-- **The party's luck,** its average, decides how many chests stand in a layer and how good they are (the chests own that rule: [CHESTS.md](CHESTS.md)).
+- **The party's luck,** its average, decides how many chests stand in a layer and how good they are (the chests own that rule: [CHESTS.md](CHESTS.md)). It is taken when the layer before is won, so it does nothing on layer 1.
 - **Never for money.** Prices, Tokens and the shop's shelves don't know about luck, so a lucky player isn't also a rich one.
 - **A seeded roll stays the same roll.** Luck takes no extra number from the random source, and the same seed with more luck never gives a lower tier.
 

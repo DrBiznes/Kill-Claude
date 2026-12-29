@@ -73,6 +73,7 @@ final class Street {
         // Oil lamps along the boardwalks, both sides. The first wool lights them (Wools).
         for (int[] at : LAMPS) lamp(s, at[0], F + 1, at[1], false);
         grok(s);
+        grayStreet(site, s);
     }
 
     /** Every street lamp: {x, z}. */
@@ -331,6 +332,35 @@ final class Street {
             s.box(x, F + 1, z, x, F + tall[i], z, Blocks.CACTUS);
         }
         s.sign(-12, F + 1, 172, Direction.SOUTH, "killclaude.sign.frontier.cactus", 3);
+    }
+
+    /**
+     * Grok was here: a second Main Street, gray, laid straight across the first one beside the bank. Its paving runs over the
+     * roadway and through the alley, and behind the bank it has six fronts of its own, every one with its door, its awning and
+     * its name on the side that faces away from the street.
+     */
+    private static void grayStreet(Site site, Sculpt s) {
+        int z0 = 111, z1 = 113, west = -37;
+        Block[] walls = {Blocks.LIGHT_GRAY_CONCRETE, Blocks.POLISHED_ANDESITE, Blocks.GRAY_CONCRETE, Blocks.STONE, Blocks.LIGHT_GRAY_CONCRETE, Blocks.SMOOTH_STONE};
+        for (int x = west - 1; x <= FACE; x++) for (int z = z0; z <= z1; z++) {
+            s.box(x, F - 2, z, x, F, z, Math.floorMod(x * 3 + z, 5) == 0 ? Blocks.STONE : Blocks.LIGHT_GRAY_CONCRETE);
+            if (x < -FACE - 12) s.clear(x, F + 1, z, x, F + 9, z);
+        }
+        for (int i = 0; i < 6; i++) {
+            boolean north = i % 2 == 1;
+            int x0 = -25 - (i / 2) * 6, x1 = x0 + 4, mid = x0 + 2, z = north ? z1 + 1 : z0 - 1, out = north ? 1 : -1, high = 6 + i % 3;
+            Direction faces = north ? Direction.SOUTH : Direction.NORTH;
+            s.box(x0, F - 2, z, x1, F, z, Blocks.STONE);
+            s.clear(x0, F + 1, z + out, x1, F + high, z + out);
+            s.box(x0, F + 1, z, x1, F + high, z, walls[i]);
+            // All of this on the wrong side.
+            Town.door(s, mid, F + 1, z, faces, Blocks.IRON_DOOR);
+            s.box(x0, F - 2, z + out, x1, F, z + out, Blocks.STONE);
+            s.box(x0, F + 4, z + out, x1, F + 4, z + out, Sculpt.slab(Blocks.SMOOTH_STONE_SLAB, false));
+            s.wallSign(mid + 1, F + 2, z + out, faces, "killclaude.sign.frontier.gray_" + (i + 1), 2);
+        }
+        s.wallSign(-23, F + 2, z1, Direction.NORTH, "killclaude.sign.frontier.gray_street", 3);
+        site.camera("gray_street", -9, F + 3, 112, -34, F + 2, 112).camera("gray_backs", -31, F + 4, 122, -31, F + 2, 114);
     }
 
     /** A ladder up a wall. */

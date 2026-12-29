@@ -31,6 +31,12 @@ final class TinRenderer extends GeoEntityRenderer<TinEntity> {
         if (glows) addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
+    /** Not there yet while its film shows the place without it. */
+    @Override
+    public boolean shouldRender(TinEntity tin, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return !tin.waits() && super.shouldRender(tin, frustum, x, y, z);
+    }
+
     /**
      * With KC_TIN_MEASURE set, writes down where the middle of each of The Barker's targets is drawn, in his own space and in
      * blocks: {across, up, back}. That is how the boxes in {@code FewShot.PARTS} were set (2026-12-28: they agree to 0.01).

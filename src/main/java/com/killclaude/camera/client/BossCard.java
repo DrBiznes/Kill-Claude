@@ -27,7 +27,7 @@ final class BossCard {
 
     /** With the picture. */
     static void show(Entity boss) {
-        name = boss.getType().getDescription();
+        name = name(boss);
         sub = sub(boss);
         since = System.nanoTime();
     }
@@ -58,12 +58,16 @@ final class BossCard {
         mc.gui.setTimes(8, 45, 15);
         Component under = sub(boss);
         mc.gui.setSubtitle(under == null ? Component.empty() : under);
-        mc.gui.setTitle(boss.getType().getDescription());
+        mc.gui.setTitle(name(boss));
+    }
+
+    private static Component name(Entity boss) {
+        return boss instanceof com.killclaude.camera.Filmed filmed ? filmed.filmName() : boss.getType().getDescription();
     }
 
     private static @Nullable Component sub(Entity boss) {
         ResourceLocation id = boss.getType().builtInRegistryHolder().key().location();
-        String key = id.getNamespace() + ".boss." + id.getPath() + ".sub";
+        String key = id.getNamespace() + ".boss." + (boss instanceof com.killclaude.camera.Filmed filmed ? filmed.filmId() : id.getPath()) + ".sub";
         return I18n.exists(key) ? Component.translatable(key) : null;
     }
 
