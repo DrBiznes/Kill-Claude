@@ -70,6 +70,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** The hub map no longer has a gray strip where sea should be.
 - **(fix)** The tinkerer's shed: the pipe is off the dial, and no door stands in the yard.
 - **(fix)** A Heart Container from the boss is used at once, so a full pack can't leave it behind.
+- **(fix)** Few Shot: the weapon in your hand is no longer lost when the Pea Shooter is lent with a full pack.
 
 ## 0.2.0
 
