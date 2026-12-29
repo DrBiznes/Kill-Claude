@@ -531,5 +531,26 @@ public final class LevelChecks {
         boolean fine = spawn.mode() == Site.Mode.AIR ? site.volume.isOpen(p.getX(), p.getY(), p.getZ()) && site.volume.isOpen(p.getX(), p.getY() + 1, p.getZ())
                 : reach.standable(p.getX(), p.getY(), p.getZ());
         if (!fine) out.add(what + ": nothing can spawn at " + p.toShortString() + " (" + spawn.mode() + ")");
+        else if (spawn.mode() != Site.Mode.AIR && !what.equals("exam") && room(site, p) < ROOM) out.add(what + ": whoever spawns at " + p.toShortString() + " (" + spawn.mode() + ") is walled in");
+    }
+
+    /**
+     * A spawn with less open space than this around it is a box: nobody gets out of it, and no shot or sword gets in.
+     * The last fight's are let off: its enemies wait behind gates that open (FinaleArena).
+     */
+    private static final int ROOM = 30;
+
+    /** How many cells a body's height open can be reached from here by going straight north, east, south or west, counted up to {@link #ROOM}. */
+    private static int room(Site site, BlockPos from) {
+        Set<Long> seen = new HashSet<>(List.of(from.asLong()));
+        ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(from));
+        while (!next.isEmpty() && seen.size() < ROOM) {
+            BlockPos at = next.poll();
+            for (Direction way : Direction.Plane.HORIZONTAL) {
+                BlockPos to = at.relative(way);
+                if (site.volume.isOpen(to.getX(), to.getY(), to.getZ()) && site.volume.isOpen(to.getX(), to.getY() + 1, to.getZ()) && seen.add(to.asLong())) next.add(to);
+            }
+        }
+        return seen.size();
     }
 }

@@ -244,8 +244,12 @@ final class Hourglass {
         List<Site.Spawn> spawns = new ArrayList<>();
         for (int[] d : new int[][] {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}}) {
             int bx = x + d[0] * 11, bz = z + d[1] * 11;
-            s.box(bx - 2, LOW_FULL - 1, bz - 2, bx + 2, LOW_FULL + 3, bz + 2, (px, y, pz, seed, depth) -> Math.hypot(px - x, pz - z) < 13.4 ? s.v.at(px, y, pz)
-                    : (y == LOW_FULL - 1 || y == LOW_FULL + 3 ? Blocks.DARK_OAK_PLANKS : Blocks.STRIPPED_DARK_OAK_WOOD).defaultBlockState());
+            // Walls only outside the glass: towards the middle a bay is open, or whoever spawns in it is shut in a box.
+            s.box(bx - 2, LOW_FULL - 1, bz - 2, bx + 2, LOW_FULL + 3, bz + 2, (px, y, pz, seed, depth) -> {
+                boolean slab = y == LOW_FULL - 1 || y == LOW_FULL + 3;
+                if (Math.hypot(px - x, pz - z) <= (slab ? 13.39 : inside(y))) return s.v.at(px, y, pz);
+                return (slab ? Blocks.DARK_OAK_PLANKS : Blocks.STRIPPED_DARK_OAK_WOOD).defaultBlockState();
+            });
             for (int px = bx - 1; px <= bx + 1; px++) for (int pz = bz - 1; pz <= bz + 1; pz++) {
                 if (Math.hypot(px - x, pz - z) >= 13.4) s.set(px, LOW_FULL - 1, pz, s.look.deck);
                 s.clear(px, LOW_FULL, pz, px, LOW_FULL + 2, pz);
