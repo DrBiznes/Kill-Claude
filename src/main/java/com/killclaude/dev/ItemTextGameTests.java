@@ -228,6 +228,18 @@ public final class ItemTextGameTests {
         item(w, "singularity.more", MeleeTuning.COLLAPSE_REACH, MeleeTuning.COLLAPSE_DAMAGE, MeleeTuning.COLLAPSE_RECHARGE / 20.0);
         item(w, "hard_fork.desc", 2, MeleeTuning.TINE_DAMAGE, MeleeTuning.LONG_TINE_DAMAGE);
         item(w, "hard_fork.more", MeleeTuning.FORK_DAMAGE, 2, 4, MeleeTuning.CRACK_DAMAGE, MeleeTuning.FORK_RECHARGE / 20.0);
+        item(w, "backslash.desc", 2, MeleeTuning.SABRE_DAMAGE, MeleeTuning.SABRE_LAST_DAMAGE);
+        item(w, "backslash.more", MeleeTuning.BACK_DAMAGE, MeleeTuning.BACK_RECHARGE / 20.0);
+        item(w, "brute_force.desc", MeleeTuning.CLUB_DAMAGE, MeleeTuning.CLUB_DOWN_DAMAGE);
+        item(w, "brute_force.more", MeleeTuning.BRUTE_LEAST, MeleeTuning.BRUTE_MOST, MeleeTuning.BRUTE_FULL / 20.0, MeleeTuning.BRUTE_RECHARGE / 20.0);
+        item(w, "cron_job.desc", 2, MeleeTuning.SCYTHE_DAMAGE, MeleeTuning.SCYTHE_ROUND_DAMAGE);
+        item(w, "cron_job.more", MeleeTuning.CRON_DAMAGE, MeleeTuning.CRON_RUNS, MeleeTuning.CRON_EVERY / 20.0, MeleeTuning.CRON_RECHARGE / 20.0);
+        item(w, "ping.desc", 3, MeleeTuning.RAPIER_DAMAGE, MeleeTuning.RAPIER_LONG_DAMAGE);
+        item(w, "ping.more", MeleeTuning.PING_REACH, MeleeTuning.PING_DAMAGE, MeleeTuning.PING_RECHARGE / 20.0);
+        item(w, "force_quit.desc", 2, MeleeTuning.AXE_DAMAGE, MeleeTuning.AXE_DOWN_DAMAGE);
+        item(w, "force_quit.more", MeleeTuning.QUIT_DAMAGE, MeleeTuning.QUIT_TIMES, MeleeTuning.QUIT_BELOW * 100, MeleeTuning.QUIT_RECHARGE / 20.0, MeleeTuning.QUIT_AGAIN / 20.0);
+        item(w, "daisy_chain.desc", 2, MeleeTuning.LINK_DAMAGE, MeleeTuning.LINK_LAST_DAMAGE);
+        item(w, "daisy_chain.more", MeleeTuning.LASH_REACH, MeleeTuning.LASH_DAMAGE, MeleeTuning.LASH_LINKS, MeleeTuning.LASH_RECHARGE / 20.0);
         item(w, "swap_space.desc", SWAP_DAMAGE * 100, PackRules.ROW);
         item(w, "wolf_whistle.desc", SummonTuning.WOLF_BITE_DAMAGE);
         item(w, "wolf_whistle.more", SummonTuning.CAP);

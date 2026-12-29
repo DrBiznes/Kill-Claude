@@ -416,6 +416,14 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Zero Latency** (`zero_latency`): keep its restraint, but make it an odachi: half as long again, a longer grip for two hands.
     - **Reply All** (`reply_all`): the two arrowheads bigger and farther apart, so that the reply-all icon reads from across a room. About 3 blocks.
 
+20. **Six more melee weapons** ([m1b/arsenal.md](m1b/arsenal.md) §4c, style §3a). james, 2026-12-29: "many more melee". All have stand-ins in `melee_models.py` (`_stand_in`); keep the ids, the grip heights and the edge to the north. After job 19.
+    - **Backslash** (`backslash`, Common): a sabre of 1.8 blocks whose blade leans like the character, with a knuckle guard of brass.
+    - **Brute Force** (`brute_force`, Common): a club of 1.6 blocks, a keyboard's worth of keys hammered into its head as nails. Crude on purpose.
+    - **Cron Job** (`cron_job`, Uncommon): a scythe of 2.6 blocks. Where blade meets shaft sits a small clock face, and the blade is its hand.
+    - **Ping** (`ping`, Uncommon): a rapier of 2 blocks, a needle of light. The guard is rings of a signal going out, three of them, the widest nearest the hand.
+    - **Force Quit** (`force_quit`, Rare): a great axe of 2.6 blocks. The blade is a window's corner with the cross of its close button cut clean through, glowing.
+    - **Daisy Chain** (`daisy_chain`, Rare): a blade in five links on a chain, each link a small daisy-shaped plate with a brass middle, the last one a point. About 2.4 blocks held, and it should look as if it could go slack.
+
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
 **Every delivery,** as the boss models do it: model and texture first, so code can go on, then the animations. `art/models/<name>.bbmodel`, geometry, animations, texture and
