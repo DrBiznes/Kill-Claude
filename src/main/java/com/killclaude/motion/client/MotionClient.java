@@ -110,7 +110,7 @@ public final class MotionClient {
 
         @Override
         public void tick(com.zigythebird.playeranimcore.animation.AnimationData data) {
-            String now = player.getVehicle() instanceof TubeRideEntity ? Motions.TUBE : player.getVehicle() instanceof ZipTrolleyEntity ? Motions.ZIP : "";
+            String now = player.getVehicle() instanceof TubeRideEntity ? Motions.TUBE : player.getVehicle() instanceof ZipTrolleyEntity ? Motions.ZIP : player.getVehicle() instanceof com.killclaude.world.plane.PaperPlaneEntity ? Motions.PLANE : "";
             if (!now.equals(playing)) {
                 playing = now;
                 Animation animation = now.isEmpty() ? null : PlayerAnimResources.getAnimation(KcIds.id(now));

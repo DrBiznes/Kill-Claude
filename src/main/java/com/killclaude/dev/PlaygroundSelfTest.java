@@ -128,6 +128,9 @@ public final class PlaygroundSelfTest {
             Map.entry("tubes", TubeScript::tubes),
             // The same on every line of the hub's new land.
             Map.entry("hub_tubes", TubeScript::hub),
+            // The paper plane: clicked and flown in the playground, and from the hub's ledge.
+            Map.entry("plane", PlaneScript::plane),
+            Map.entry("plane_hub", PlaneScript::hub),
             // All four shopkeepers at their counters, doing everything they do.
             Map.entry("shopkeepers", ShopScripts::shopkeepers),
             // The two shops on The Terraces.

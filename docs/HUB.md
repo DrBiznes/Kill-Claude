@@ -12,7 +12,7 @@ Everything here is Claude's call unless marked.
 - "at least as complex as the tutorial layer and just as cool with eastereggs and cool stuff".
 - Physical menus and people, as the shopkeepers are, for each part of the game: inviting players, starting the game, options, and later achievements, unlocks, bestiary and stats.
 - A side game with pets you earn and keep between runs, that help you. They are **subagents** (§4).
-- A custom element of its own: **mail tubes first, the paper plane later** (§3).
+- Custom elements of its own: **the mail tubes** (§3) and **the paper plane** from the ledge (§3a).
 - Old Claude versions with their old, worse buildings, who talk. The newer ones gossip about them.
 - Both versions of the hub are alike. The first has "minor changes and griefing from grok like cracks showing but not obvious" (§5).
 - A little speed in the hub, because Claude built a beacon: "like you gathered all the resources for it in survival like its your survival world base you know?"
@@ -53,7 +53,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `claude_site` | **Claude's building site** | He builds small things here, one after the other ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). The plan holds only bare ground, also for the finale's town | Claude, now and then | -13, 120, -11 | 4 |
 | `spare_east` | **The PvP arena.** Built (§2b) | A small ring to fight friends in, with the starting kits and a scoreboard | | 116, 125, -44 | 12 |
 | `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
-| `ledge` | **The ledge** | The last tube station, high on the mountain. The paper plane starts here later | | -74, 176, -91 | 7 |
+| `ledge` | **The ledge.** Built (§3a) | **The air mail:** the last tube station, high on the mountain, and in front of it a launch deck out over the cliff where a paper plane waits | | -74, 176, -91 | 7 |
 
 **The Old Town,** west of the river: a lane with the houses of the early Claudes, oldest first (§6). `claude_2`, `opus_3`, `sonnet_35`, `opus_35`, `sonnet_37`, `haiku`, `opus_4`.
 
@@ -158,7 +158,7 @@ A ring sunk two blocks into the meadow, a low fence on its rim, an arch with ste
 - **Nothing counts:** unlocks and the stats only look at runs.
 - The arena turns Minecraft's own PvP switch on when the server starts, because some servers have it off and then no hit between players lands. Outside the ring nothing of ours aims at a player.
 
-## 3. The mail tubes, and later the paper plane
+## 3. The mail tubes
 
 **Decided** (james, 2026-12-27): mail tubes first, plane later.
 **Decided** (james, 2026-12-28): a mailman Claude of their own, or the look of messages flying about Anthropic's servers on their way to Claude; real stations; a better way to pick where you go; no open end over the floor. That we do both looks at once, and everything below, is Claude's call.
@@ -176,7 +176,23 @@ A ring sunk two blocks into the meadow, a low fence on its rim, an arch with ste
 - **To try:** playground, The hub, MAIL TUBES: a short course with three stops, and a button that calls the mailman. Robots have ridden every line and clicked the map with a real mouse button. No person has.
 - **Tests:** `TubeGameTests` holds the course clear of everything built, checks that every place on every map can be clicked from inside the cabin, and sends a party of four of which one gets out and one drops out. `KC_SELFTEST_ONLY=hub_tubes` rides every line both ways, with pictures; `tubes` does the playground, the map and the mailman.
 - **In code,** `world/tube`: a `TubeNet` is the stops and lines, `TubePath` where a rider is at which tick, `TubeStation` the blocks, `TubeMap` where things lie on the map, `Mailman` his round. `rooms/content/hub/HubTubes` makes the network from the plots, so a station moves with its plot. Glass, cabin, door, map, lamps and messages are drawn by the client and cost no entity. What keeps you from walking through a cabin's glass are barriers. Textures come from `art/tube/tube_textures.py`.
-- **The paper plane** comes after them: a giant sheet of folded paper that glides from the ledge down to the bay. The ledge, the air in front of it and the bay stay clear for it.
+## 3a. The paper plane
+
+**Decided** (james, 2026-12-29): a paper plane you ride, or a glider, on the ledge, with the place up there and its tube station made one thing. That it is a plane you sit in and not a glider you hold, and everything below, is Claude's call.
+
+- **What.** A letter folded into a plane, big enough to sit in, with somebody's lines on its wings and a stamp. One waits at the end of the launch deck. Click it and you sit in its fold, it is thrown off the deck, and from then on **it goes where you look.**
+- **Why a plane and not a glider.** The hub is where requests arrive, and its custom travel is the mail: tubes up, a letter down. A glider you hold is an item for runs (COMBAT §2.5) and stays one.
+- **How it flies** (`world/plane/PlaneFlight`): it has no engine. Looking down makes it faster, looking up slower, and too slow it stops carrying until its nose goes down again. Held level it crosses the island in about half a minute; a dive to the yard takes four seconds. Nobody climbs away: every flight ends lower than it began. Past the coast the wind brings it round.
+- **Landing.** Where it touches ground, a wall, a roof or water it is paper again and you stand there, unhurt. Sneaking lets go in the air, and the sheet lets you down slowly. Whoever leaves the game in the air wakes up on the deck.
+- **A party** goes one after another: a new plane lies ready a second and a half after the last has left.
+- **The ledge** (`rooms/content/hub/HubLedge`): from the station's door a paved strip leads through a gate of the station's own stripped spruce and copper onto a spruce deck, thirteen blocks long, the last ten of them over the cliff on struts. A copper strip runs down its middle to an orange and white end. Beside it stand a windsock, a table of letters waiting to be folded, a sign and a bench for whoever only came for the view. In the first version one ring of the windsock has faded and the sign has a word wrong.
+- **Keep clear:** the air south of the deck for a hundred blocks, which `PlaneGameTests` holds free. The plane may land anywhere, so nothing else has to keep out of its way.
+- **Nothing depends on it.** The tubes take you up, the plane is the way down for whoever wants it.
+- **It moves on the rider's own client,** as a boat does, so that steering is not a tick behind. The server decides who sits in it and when the flight is over.
+- **The reference** james gave, [Gliders](https://github.com/Jeryn99/Gliders), is GPL-3.0-or-later and has a build for NeoForge 1.21.1. We neither depend on it nor took code from it: it is a glider you hold, needs two more libraries, and its license has no leave to link with Minecraft ([LICENSING.md](LICENSING.md)).
+- **To try:** playground, The hub, PAPER PLANE: **Take off** from a tower as high as the ledge, or **Do it yourself** and click the plane. In the hub, take the tube to The ledge.
+- **Tests:** `PlaneGameTests` has the sums of a flight, the deck's free air in both versions of the hub, and a flight from a click to the ground with somebody dropping out. `KC_SELFTEST_ONLY=plane` clicks and flies it with a real client in the playground, `plane_hub` from the ledge. No person has flown it.
+- **Open:** two real people in the air at once, and how it feels on a real PC: the cloud's renderer is too slow to judge that.
 
 ## 4. The subagents
 
@@ -387,7 +403,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - A message in a bottle on the outermost rock, written by Claude to himself. He has forgotten that he wrote it.
 - A minecart track in the mine that ends in a wall with a drawing of a tunnel on it.
 - Three pressure plates in the yard that play three notes. Together, in the right order, they are the first notes of the game's song.
-- A snow golem on the ledge with a view, and a deck chair beside it.
+- A snow golem on the ledge with a view, beside the bench that is there now.
 - A bench on the west shore that looks at nothing but the evening. If a whole party sits on it, somebody has put four mugs there the next time.
 - A door frame standing alone on the beach. It works. It leads to the other side of the door frame.
 - A tiny house for the bees, with a tiny mailbox, and a tiny pipe from the mail tubes to it.
@@ -404,7 +420,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 | **H2b** | **The places for what you keep** (§4c). Built and filled | `storage`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Done |
 | **H2c** | **The Old Town and the easter eggs.** Built, no person has walked it | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
-| **H4** | **The mail tubes,** later the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
+| **H4** | **The mail tubes** and the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
 | **H5** | **The subagents** | Package `subagent`. **Built:** the pets, the ranch, finding them in runs, errands and clothes | Its page to james first. Then beside weapons and enemies |
 | **H7** | **The miniature worlds** (§4a) | A package of its own and its script in `art/`, the places in `HubWorlds` | When visits and time are kept between runs (dev/BIG_ROUND, 21). The Terraces first, then The Sandbox |
 | **H6** | **Detail pass,** from the list in §6a, and a review by somebody who built none of it | What is left between the plots | Last but H1 |
