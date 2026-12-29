@@ -97,6 +97,7 @@ public final class Frontier {
         Places.build(site, s, land);
         FrontierRun.build(site, s);
         Drifters.build(site, land);
+        Posts.build(s, land);
         plants(s, land);
         settle(s);
         fence(s, land);
@@ -262,9 +263,16 @@ public final class Frontier {
         site.camera("bell", -2, 69, 42, -6, 68, 20);
         site.camera("baggage", Town.carEast(3) + 4, 70, 14, Town.carEast(3) - 5, 70, 2);
         site.camera("store", -8.5, 67, 127.5, -16, 66, 120);
-        site.camera("wagon", 6, 68, 172, 16, 66, 166);
-        site.camera("wanted", -32, 70, 70, -46, 66, 60);
-        site.camera("corral_shrine", -102, 69, 130, -112, 66, 124);
+        site.camera("cantina", 8.5, 67, 126.5, 16, 66, 132);
+        site.camera("cantina_front", -3, 67, 122, 7, 69, 130);
+        site.camera("wanted", -3, 67, 60.5, -14, 66, 60);
+        site.camera("sheriff", 3, 68, 66, -7, 68, 60);
+        site.camera("bank", 3, 68, 114, -8, 72, 105);
+        site.camera("church", -3, 68, 112, 8, 72, 105);
+        site.camera("stage_line", -3, 68, 140, 8, 71, 150);
+        site.camera("street_south", 0.5, 70, 44, 0, 68, 150);
+        site.camera("corral_shrine", -94, 70, 134, -112, 66, 124);
+        site.camera("boot_hill_top", -152, 99, -12, -152, 97, -26);
         site.camera("station", 0, 74, 46, 0, 76, -20);
         site.camera("sun_through_eye", 20, 70, 6, -112, 86, -5);
         site.camera("under_eye", -80, 68, -22, -112, 100, -5);
