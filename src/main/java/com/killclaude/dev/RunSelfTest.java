@@ -445,6 +445,8 @@ public final class RunSelfTest {
         }
         hits(run);
         moves(run);
+        // Luck to take along: the next layer has to deal its chests with it (docs/TIERS.md §3a).
+        if (LAYERS > 1) act(() -> com.killclaude.items.PackRules.give(me(), new ItemStack(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.CHERRY_PICK))));
         List<Run> won = new ArrayList<>();
         // With company the friend stands in the picture.
         boolean photos = number == 0 && !GUEST;
@@ -527,7 +529,7 @@ public final class RunSelfTest {
     private static Run cross(Run run, boolean leaving) {
         until("the layer to be won", 100, () -> run.outcome() == Run.Outcome.NEXT);
         waitTicks(20);
-        double hard = on(run::difficulty);
+        double hard = on(run::difficulty), luck = on(() -> com.killclaude.combat.Luck.party(run.party()));
         List<String> locked = on(RunSelfTest::lockedItems);
         List<Belongings> had = on(() -> party().stream().map(Belongings::withoutWools).toList());
         List<Vec3> seenOutside = new ArrayList<>();
@@ -563,6 +565,11 @@ public final class RunSelfTest {
             check(on(() -> next.siteOf(p) == next.hub() && p.position().distanceTo(next.entryOf(next.hub())) < 6), p.getGameProfile().getName() + " arrived at " + p.position());
         }
         check(next.woolsPlaced() == 0 && !next.bigChestOpen() && next.mountains() == 0, "something of the last layer is done already");
+        int chests = on(() -> next.hub().loot().dealt().size()), lucky = com.killclaude.rooms.level.ChestDeal.deal(next.hub().site, next.seed(), luck).size(),
+                plain = com.killclaude.rooms.level.ChestDeal.deal(next.hub().site, next.seed(), 0).size();
+        log("  luck {} came along: {} chests, {} without it", luck, chests, plain);
+        check(luck > 0 && Math.abs(next.luckThen() - luck) < 0.01, "the party's luck was " + luck + " and the next layer began with " + next.luckThen());
+        check(chests == lucky && (next.stage() || lucky > plain), "luck " + luck + " should bring " + lucky + " chests, and there are " + chests);
         // Leaving a won layer is no end of a run, and nobody comes back from errands.
         if (run.stage()) return next;
         if (!leaving) LostRobot.after(true);

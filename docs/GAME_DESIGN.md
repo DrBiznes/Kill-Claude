@@ -152,15 +152,15 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 
 ### 2.4 Run structure
 
-A run is four layers and a boss layer. Times are guesses.
+A run is four layers and an ending. The whole game, with the loop that comes after the first win, is in [WHOLE_GAME.md](WHOLE_GAME.md). Times are guesses.
 
 | Phase | What | Target time |
 |---|---|---|
 | Layer 1 | **Onboarding**, always | 12 to 15 min |
-| Layer 2 | **The Sandbox** (**Decided**, james, 2026-12-28) | 12 to 15 min |
-| Layer 3 | **Cold Storage, The Cache or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28) | 12 to 15 min |
-| Layer 4 | Another world with the **hijack pass** (§2.7) | 13 min |
-| Finale | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)) | 16 min |
+| Layer 2 | **The Sandbox or The Frontier,** drawn by the seed. Cold Storage joins them after 0.1.0 (**Decided**, james, 2026-12-28) | 12 to 15 min |
+| Layer 3 | **Cold Storage, The Cache or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). Latent Space takes Cold Storage's place with the layer 4 update | 12 to 15 min |
+| Layer 4 | **New World,** always (**Decided**, james, 2026-12-28). Not in 0.1.0 | 17 min |
+| Ending | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)). Or, from layer 4, a trial that unlocks a modifier | 16 min |
 
 About 80 minutes for new players. No world comes up twice in a run.
 
@@ -201,10 +201,11 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 - **The Rebalance** (**Decided**, james, 2026-12-27; no scene): as the last layer starts, each player loses one item or weapon, something their build leans on but can survive without. The boss uses them against you, and Claude gives them back in the last phase.
 - After its Guardian comes the finale: the road home, then the last fight in the ruined hub ([FINALE.md](FINALE.md)). There Claude is gone from the corner of the screen, and an orange light goes ahead instead.
 
-### 2.7 Layer 4, taken over
-*Not in 0.1.0, which goes from layer 3 to the finale (**Decided**, james, 2026-12-28). It stays the plan for later.*
-- An ordinary world with a corruption pass over it: sculk and blackstone, things at the wrong angle, most lights out (STORY §3). Any world can be
-  the one, so there are no separate worlds to build for it.
+### 2.7 Layer 4, and the taken-over look
+*Not in 0.1.0, which goes from layer 3 to the finale (**Decided**, james, 2026-12-28).*
+- **Layer 4 is always New World** (**Decided**, james, 2026-12-28; [WHOLE_GAME.md](WHOLE_GAME.md) §3), a world of its own and not an ordinary world with a pass over it.
+- **The taken-over look is kept for the loop** (**Proposed**, WHOLE_GAME §5): a corruption pass over an ordinary world, with sculk and blackstone, things at the wrong angle, most lights out (STORY §3). Any world can
+  carry it, so there are no separate worlds to build for it.
 - Same rules, meaner: Hallucination enemies, cursed deals, the Pacer's hostile profile (AI_DIRECTOR §2).
 - Tone: petty, smug, trying too hard to be funny. PG, and never cruel to the person playing.
 - The word "Grok" appears nowhere before the boss fight. Clues do.

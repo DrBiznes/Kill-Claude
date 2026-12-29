@@ -46,7 +46,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - Wands: **Heavy Load**, **Dark Mode**. Scrolls: **Undo**, **Firewall**, **Meteor Shower**.
 
 **Screens**
-- **Starting options:** fullscreen, field of view 75, clear chat background. Chat opens with Enter or slash, not T.
+- **Starting options:** fullscreen, field of view 75, clear chat background. Chat opens with Enter or slash, not T. Sprint is Shift, sneak is Ctrl.
 - **New main menu:** Claude's workshop. Continue says which layer your run is in.
 - **What's new:** this list, behind the page icon on the main menu.
 - The pause menu is a floor plan.
@@ -54,6 +54,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - Item notifications are small tiles in the upper left.
 
 **Fixes**
+- **(fix)** Luck brings more chests from the second layer on, as its items say.
+- **(fix)** The Terraces always opens its tower or its house.
 - **(fix)** You can sprint however hungry you are.
 - **(fix)** Main menu: the little players stand clear of the trees, and tooltips no longer cover Claude's speech.
 - **(fix)** The Terraces: the paths to The Firework Shed, the greenhouse and the garden station are clear.
