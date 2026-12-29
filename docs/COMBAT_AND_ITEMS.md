@@ -870,7 +870,7 @@ one or two that decide whether you take it (**Claude's call**, awaiting playtest
 | Key (`item.killclaude.<id>`) | What it holds | Where it shows |
 |---|---|---|
 | `.desc` | One sentence, at most 80 letters: what it does, and the number that matters | Above the hotbar while you look at it in a chest, and first on the card |
-| `.more` | The details: how long, how far, limits, cooldowns. Optional | The card |
+| `.more` | The details: how long, how far, limits, cooldowns. On a weapon, what RMB does. Optional | The card |
 | `.big` | A wand's RMB spell | The card |
 | `.stack` | What copies add. "Each copy: +10%." or "2 copies: 26%. Limit: 90%." | The card |
 
@@ -878,6 +878,9 @@ A gun's short line is `killclaude.gun.<build>.desc`.
 
 - **Plain text, with digits.** `items/ItemText` makes numbers bold white with what they count, and gives each effect its own colour everywhere: bleeding red, fire orange, cold blue, crits yellow, luck green,
   healing pink, golden hearts gold. A new effect gets its word and colour there. No formatting codes in the language files.
+- **A weapon names its buttons** (james, 2026-12-29, after b6: "the base weapon blade doesnt say anything about right mouse boutton"). The short line of anything you attack or cast with starts with `LMB` or says where it
+  comes in, and whatever has a second move says so under `RMB:` in `.more` or `.big`. `ItemText` gives both words their own clay colour, so the two moves are found at a glance. Guns don't: they all fire and aim the same way.
+- **A sentence stands alone.** No "the rest of it", "that" or "them" that needs the line before to make sense: the short line is read by itself above the hotbar.
 - **No number by hand alone.** `ItemTextGameTests` compares the numbers in the texts with the ones the code uses. Change a number in the code, and it names the text to change. A new item adds its lines there.
 
 ### 3c. A small item and the Legendary that makes it

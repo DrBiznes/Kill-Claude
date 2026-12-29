@@ -198,6 +198,7 @@ public final class ItemTextGameTests {
         item(w, "rate_limiter.desc", ThrownTuning.STASIS_TICKS / 20.0, (ThrownTuning.STASIS_SLOW_AMPLIFIER + 1) * 15);
         item(w, "rate_limiter.more", ThrownTuning.STASIS_RADIUS);
         item(w, "blade.desc", 3, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_CLEAVE_DAMAGE);
+        item(w, "blade.more", KitTuning.RISING_DAMAGE, KitTuning.RISING_COOLDOWN / 20.0);
         item(w, "pointer.desc", 3, MeleeTuning.THRUST_DAMAGE, MeleeTuning.LONG_THRUST_DAMAGE);
         item(w, "pointer.more", MeleeTuning.SKEWER_DAMAGE, MeleeTuning.SKEWER_RECHARGE / 20.0);
         item(w, "tab_shift.desc", 3, MeleeTuning.CUT_DAMAGE, MeleeTuning.CROSS_DAMAGE);

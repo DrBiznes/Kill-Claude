@@ -201,6 +201,8 @@ Silent, because they only change a number all the time: Headroom, Low Latency, S
   and one free slot while you carry something that fits there. The list gets wider, up to 9 columns, when it is long.
 - **Middle, you,** with what you wear.
 - **Right, one card** for the item you point at (`client/pack/ItemCard`): it stays in its place, so it never covers what you point at. Below it your stats; the part of a stat the item gives turns clay. A weapon with a lot to say takes the room of the stats.
+  The card is two fifths of the window wide, between 128 and 200, and gives way to the list and to you in the middle (james, 2026-12-29: "maybe give it more space"). A sentence of several lines stands a little apart from the next, so
+  what LMB does, what RMB does and what copies add can each be found; rows of numbers stay together.
 - **The hotbar and the offhand** are the HUD's own, at the same place, and work.
 - The party, the map and the difficulty hide while it is open (`HudClient.covered`).
 
@@ -227,7 +229,7 @@ Drawn over the live view of the party in the hub, so all of it is dark panels at
 - **Classes:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
   means "you can't press this", and it isn't solid clay, because that is the mouse.
 - **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
-  You can switch as often as you like. The mouse stays where it is.
+  You can switch as often as you like. The mouse stays where it is. A sentence too long for its four rows is drawn smaller before any of it is left out (`hubscreen/Parts.text`; b6 cut the Revolver's off).
 - **Play** is the one main action, so it is the tallest button, right of that panel.
 - **Address:** top right, with Copy under it. The star thinks while the address is on its way.
 
