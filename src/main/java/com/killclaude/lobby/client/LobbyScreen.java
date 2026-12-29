@@ -24,12 +24,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Over the lobby's camera: a card under each player, the classes with what you start with, and Play. The host also gets the
- * invite address. The world stays visible behind it, and so does the chat. Its look: docs/HUD_AND_UI.md §2h.
+ * invite link: a card that says it is copied and what to do with it while they wait alone, one line once somebody is there. The world stays visible behind it, and so does the chat. Its look: docs/HUD_AND_UI.md §2h.
  */
 final class LobbyScreen extends Screen {
     private static final int ITEMS_WIDTH = 96, INVITE_WIDTH = 90, GAP = 4, ROW = 20, MARGIN = 8;
     private static final int CARD_WIDTH = 92, CARD_HEIGHT = 26;
-    private static final int COPIED_TICKS = 30;
+    /** The host's card while nobody has come yet: at least this wide, and how long it shows that the link was just copied. */
+    private static final int LINK_WIDTH = 178, LINK_PAD = 6, COPIED_MILLIS = 1500, NEW_MILLIS = 2500;
     /** The panel under the classes: four lines of text high. */
     private static final int PANEL = 50, SLOT = 18, PAD = 6;
     static final int CHAT_LIFT = 44;
@@ -38,7 +39,6 @@ final class LobbyScreen extends Screen {
     private final Map<StartingSet, List<ItemStack>> items = new EnumMap<>(StartingSet.class);
 
     private Button go, invite;
-    private int copied;
 
     LobbyScreen() {
         super(Component.translatable("killclaude.lobby.title"));
@@ -67,7 +67,6 @@ final class LobbyScreen extends Screen {
 
     @Override
     public void tick() {
-        if (copied > 0) copied--;
         refresh();
     }
 
@@ -81,19 +80,53 @@ final class LobbyScreen extends Screen {
             case WATCH -> Component.translatable("killclaude.lobby.button.watch");
         });
         invite.visible = LobbyClient.inviting() && InviteLink.state() != InviteLink.State.OPENING;
+        boolean card = linkCard();
         invite.setMessage(Component.translatable("killclaude.lobby.invite." + switch (InviteLink.state()) {
-            case OPEN -> copied > 0 ? "copied" : "copy";
+            case OPEN -> InviteLink.copiedWithin(COPIED_MILLIS) ? "copied" : card ? "copy.again" : "copy";
             case FAILED -> "retry";
             default -> "open";
         }));
+        if (card) {
+            int w = linkWidth();
+            invite.setRectangle(w - 2 * LINK_PAD, ROW, width - MARGIN - w + LINK_PAD, MARGIN + linkHeight(w) - LINK_PAD - ROW);
+        } else invite.setRectangle(INVITE_WIDTH, ROW, width - MARGIN - INVITE_WIDTH, MARGIN + 20);
     }
 
     private void pressInvite() {
-        if (InviteLink.state() == InviteLink.State.OPEN) {
-            InviteLink.copyAddress();
-            copied = COPIED_TICKS;
-        } else {
-            InviteLink.open();
+        if (InviteLink.state() == InviteLink.State.OPEN) InviteLink.copyAddress();
+        else InviteLink.open();
+    }
+
+    /** A host with a link and nobody to play with yet is told what to do with it. Once a friend is here, they know. */
+    private boolean linkCard() {
+        return LobbyClient.inviting() && InviteLink.state() == InviteLink.State.OPEN && LobbyClient.members().size() <= 1;
+    }
+
+    private int linkWidth() {
+        int widest = Math.max(font.width(InviteLink.address()), font.width(Component.translatable("killclaude.lobby.invite.copied.title")) + 11);
+        return Mth.clamp(widest + 2 * LINK_PAD, LINK_WIDTH, Math.max(LINK_WIDTH, width - 2 * MARGIN));
+    }
+
+    private List<FormattedCharSequence> linkSteps(int w) {
+        return font.split(Component.translatable("killclaude.lobby.invite.send"), w - 2 * LINK_PAD);
+    }
+
+    private int linkHeight(int w) {
+        return LINK_PAD + 12 + 13 + linkSteps(w).size() * 10 + 4 + ROW + LINK_PAD;
+    }
+
+    /** Top right, clear of the row: that it is copied, the link itself, what to do with it, and the button to copy it again. */
+    private void link(GuiGraphics graphics) {
+        int w = linkWidth(), h = linkHeight(w), x = width - MARGIN - w, y = MARGIN, in = x + LINK_PAD;
+        // Ivory for a moment each time it is copied, so that pressing the button shows.
+        Ui.panel(graphics, x, y, w, h, InviteLink.copiedWithin(NEW_MILLIS) ? Ui.IVORY : Ui.EDGE);
+        Ui.star(graphics, in, y + LINK_PAD, 3, Ui.CLAY_LIGHT);
+        graphics.drawString(font, Component.translatable("killclaude.lobby.invite.copied.title"), in + 11, y + LINK_PAD, Ui.IVORY, false);
+        graphics.drawString(font, Ui.fit(font, InviteLink.address(), w - 2 * LINK_PAD), in, y + LINK_PAD + 12, Ui.CLAY_LIGHT, false);
+        int lineY = y + LINK_PAD + 25;
+        for (FormattedCharSequence line : linkSteps(w)) {
+            graphics.drawString(font, line, in, lineY, Ui.OAT_DARK, false);
+            lineY += 10;
         }
     }
 
@@ -109,10 +142,11 @@ final class LobbyScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Before the buttons: one of them lies on the link's card.
+        if (LobbyClient.inviting()) address(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         List<LobbyPayload.Member> members = LobbyClient.members();
         for (int i = 0; i < members.size(); i++) card(graphics, members.get(i), LobbyStage.spot(i, members.size()));
-        if (LobbyClient.inviting()) address(graphics);
         LobbyPayload.Member me = me();
         StartingSet mine = me == null ? null : StartingSet.byId(me.set());
         if (mine != null) details(graphics, mine, mouseX, mouseY);
@@ -151,6 +185,10 @@ final class LobbyScreen extends Screen {
     }
 
     private void address(GuiGraphics graphics) {
+        if (linkCard()) {
+            link(graphics);
+            return;
+        }
         InviteLink.State state = InviteLink.state();
         // No star when it failed: nothing is on its way.
         int star = state == InviteLink.State.OPENING || state == InviteLink.State.OPEN ? 11 : 0;
