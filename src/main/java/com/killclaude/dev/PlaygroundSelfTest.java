@@ -256,6 +256,8 @@ public final class PlaygroundSelfTest {
             Map.entry("frontier", FrontierScript::all),
             Map.entry("frontier_land", FrontierScript::land),
             Map.entry("frontier_locals", FrontierScript::locals),
+            // A horse left alone walks to a post, and the three wools: the lamps, the flash flood, the whistle.
+            Map.entry("frontier_wools", FrontierScript::wools),
             Map.entry("frontier_gallery", FrontierScript::gallery),
             Map.entry("frontier_tin", FrontierScript::tin),
             Map.entry("frontier_breeds", FrontierScript::breeds),
