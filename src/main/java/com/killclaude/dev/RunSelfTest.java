@@ -1284,7 +1284,7 @@ public final class RunSelfTest {
     }
 
     /** Asks Claude for a hint where the branch has some, and hears the one for its first step (docs/ROOMS_AND_PUZZLES.md §4b). */
-    private static void hint(Run run, String wing) {
+    static void hint(Run run, String wing) {
         com.killclaude.rooms.level.Hints hints = run.hub().site.hints.get(wing);
         Director director = Directors.last();
         if (hints == null || director == null || on(() -> !director.meant(me(), "hint"))) return;
