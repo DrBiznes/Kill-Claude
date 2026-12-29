@@ -63,8 +63,8 @@ public final class WorldTableRenderer implements BlockEntityRenderer<WorldTableB
     private static final double TOP = 12 / 16.0;
     /** What is off in the first version of the hub: the tables stand a little crooked. In degrees. */
     private static final float CROOKED = 6;
-    /** The wall is this far behind the middle of a table. A wool hangs on it as a cube this big, with this much from one to the next, at most so many in a row, the top row this high over the floor. */
-    private static final double WALL = 1.5, SWATCH = 0.4, STEP = 0.56, HIGHEST = 3.7;
+    /** The wall is this far behind the middle of a table. A wool hangs on it as a cube this big, with this much from one to the next, at most so many in a row, the top row this high over the floor, under the beam: the card hangs lower. */
+    private static final double WALL = 1.5, SWATCH = 0.44, STEP = 0.56, HIGHEST = 4.85;
     private static final int IN_A_ROW = 5;
     /** The peg of a branch that is not finished yet. */
     private static final double PEG = 0.12;
