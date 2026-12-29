@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Titles {
     private Titles() {}
 
-    private static final int WIDEST = 300, SLIDE = 10;
+    private static final int WIDEST = 440, SLIDE = 10;
 
     private static @Nullable Component head, sub;
     private static int colour;
