@@ -5,11 +5,14 @@ import com.killclaude.client.SpeechBubble;
 import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.HubShows;
+import com.killclaude.world.hub.kits.KitStall;
+import com.killclaude.world.hub.kits.client.KitScreen;
 import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.world.hub.TalkingClaude;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -31,6 +34,11 @@ public final class HubClient {
     public static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(MonumentWool::render);
         RangeScreen.wire();
+        KitStall.onOpen = (mine, teacher) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen instanceof KitScreen open) open.mine(mine);
+            else mc.setScreen(new KitScreen(mine, teacher));
+        };
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(Hub.CLAUDE.get(), ctx -> new Person<ClaudeEntity>(ctx) {
                 @Override

@@ -9,7 +9,7 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 ## 1. What an achievement is
 
 - **One for every locked item and weapon,** and nothing else. It has a **name**, the **task** (what [UNLOCKS.md](UNLOCKS.md) §2 asks for) and a **reward**, the item. There is no achievement that gives nothing, so every one changes what a run can hold.
-- **The name and the task are open from the start.** What it gives is hidden until you have it, as the gray shapes in the storage hall are: "Unlocks a weapon", "Unlocks an item".
+- **The name and the task are open from the start.** What it gives is hidden until you have it, as the gray shapes in the great hall are: "Unlocks a weapon", "Unlocks an item".
 - **A new locked item is a new achievement by itself.** It needs its line in `Unlocks` and a name, `killclaude.achievement.<item>`, in `lang/en_us/achievements.json`. A game test fails without the name, and when two share one.
 - **Names are software and AI jokes about the task,** short enough for a toast: two to four words.
 - **Still to come:** modifiers such as Greed are unlocked another way, by the other fight on the last layer, and get their own place when that is built. If they should show in this list too, `AchievementsScreen.Entry` is where a second kind goes.
@@ -22,9 +22,9 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | **Chat** | You: *Achievement [Name]! You unlocked Item.* Friends: *james earned [Name] and unlocked Item.* The name is clay; pointing at it in the chat says what it was for |
 | **Pause menu** | A room **Achievements** on the floor plan, in the hub and in a run. Its tip says how many you have |
 | **The list** (`client/AchievementsScreen`) | An ivory page, two columns, with a wheel, arrows or Page keys. An earned card is oat with the star and the item; an open one has the task and a clay line for how far you are. Point at a card for all of it, and for an earned one what the item does. **Show: all, to do, done** |
-| **Storage hall** | The card over a gray shape or an earned item now carries the achievement's name |
+| **Great hall** | The card over a gray shape or an earned item now carries the achievement's name |
 
-**No building of its own** (Claude, 2026-12-28). The storage hall already is the place: every reward hangs there, gray until earned, with its task. A second room would show the same things twice, and the hub is being rebuilt for the mail tubes. What was missing was one page with all of them and how far you are, which is the list.
+**No building of its own** (Claude, 2026-12-28). The great hall already is the place: every reward hangs there, gray until earned, with its task. A second room would show the same things twice, and the hub is being rebuilt for the mail tubes. What was missing was one page with all of them and how far you are, which is the list.
 
 ## 3. Minecraft's own never show
 
