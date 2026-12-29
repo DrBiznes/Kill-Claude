@@ -40,6 +40,11 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Heist:** a mail crane on the tender teaches the mail sack before the boss, and sacks have a gold outline.
 - **Maps:** the mail tubes show on the minimap and the map.
 - **Starting kits:** the three teachers moved to stalls at the landing, where you arrive.
+- **Shortcut, Turbo Button:** new Common items for movement speed, and for a little of movement and attack speed.
+- **Items show when they go off:** missiles, lightning and blast rings are bright and easy to see.
+- **The paper plane:** click it on the hub's ledge and fly down wherever you look. *(also in the playground)*
+- **Claude's inbox:** the wall by the gate is a live screen of what people ask him, fed by the mail tubes.
+- **The first walk** says what is going on and what to do.
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** The Hourglass: turrets in the lower glass are no longer shut inside wooden boxes.
