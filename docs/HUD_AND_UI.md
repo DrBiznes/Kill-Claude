@@ -57,7 +57,9 @@ the rule from the first playtest that everything must look vanilla.
 | Short messages | What vanilla writes above the hotbar | Same place | In our box (`ActionLineMixin`) |
 | Minimap | The ground around you, goals, teammates | Top right | §3 |
 | Prices | A paid chest's cost in Tokens | Floating above the chest | With the loot work |
-| Locator bar | Teammates and up to 2 objectives, by direction | The vanilla XP bar's slot | §2a |
+| Locator bar | Teammates and your next goals, by direction. The only waypoint there is | The vanilla XP bar's slot | §2a |
+| Claude's offer | What he offers, the time it has left, a key for yes and one for no | Left edge, middle | §2o |
+| Down, watching, run over | What you wait for; the verdict | Where the hotbar is; the whole screen | §2p |
 | Mobility strip | Double Jump, Wall Kick, Slam, Leap | Right of the hotbar | §2b |
 
 ## 2a. Locator bar (decided 2026-11-30)
@@ -83,8 +85,14 @@ locator answers "which way do I turn".
   places with `site.place(id, x, y, z, item)`, the most important first, and the name is `killclaude.hub.place.<id>` ([ROOM_KIT.md](ROOM_KIT.md) §7).
 - Nothing to show → the bar is hidden.
 
-**From far away.** A goal more than 14 blocks off also has a **sign over the place itself**, seen through hills: its icon, and
-for the one nearest the crosshair its name and distance. The hub's places have none. With a single goal the distance number shows whichever way you look.
+**Nothing stands in the world** (**Decided**, james, playtest of 28 Dec: "waypoint always visible on screen only in the tracker bar at the bottom"). The signs that stood over
+far goals are gone; the bar and the maps are the waypoints. With a single goal the distance number shows whichever way you look.
+
+**Shops are on the maps only** (**Decided**, james, same playtest). Each shop of the level is one stall icon on the minimap and the big map, never on the bar and never in the world. On the
+minimap it shows once it is on the map: it is not held at the edge like a goal. (`SiteLoot.marks`, `LocatorPayload.FLAG_MAP_ONLY`.)
+
+**A Site Map adds what you haven't opened** (item, COMBAT_AND_ITEMS §3): the six nearest chests you haven't opened and shrines nobody has used, hidden ones too, on your bar and your maps. Only yours.
+They never count as "the one goal" whose distance always shows, and the minimap shows them once they are on it (`FLAG_FIND`). Weapon shrines are not in it yet.
 
 **How to read it.**
 - The bar spans **90° either side** of where you look; the centre notch is straight ahead.
@@ -98,7 +106,7 @@ for the one nearest the crosshair its name and distance. The hub's places have n
   because that slot is narrow between the hearts and the food.
 
 **Nothing hops.** A mark that follows something is drawn at whole pixels of the *screen* (`Ui.snap`), never rounded to gui pixels, which are two to four of those: that was
-the jitter in playtest three. The signs and marks are ours; Diorama's own waypoints are off, because they can't follow a goal the server decides.
+the jitter in playtest three. The marks are ours; Diorama's own waypoints are off, because they can't follow a goal the server decides.
 
 **Data.** The server sends the list every 4 ticks while it isn't empty (`LocatorPayload`), then
 one empty update. Teammates the client has loaded are drawn at their smooth client position.
@@ -147,9 +155,15 @@ They are still vanilla boss bars. `run/HudFeed` only tells the client what each 
 ## 2e. Difficulty
 
 Claude's face and one word: **Hi!**, **Helpful**, **Eager**, **Keen**, **Clingy**, **Help.** One mood for each 0.25 of
-difficulty from 1.0 (GAME_DESIGN §3). Six small segments; the one that is filling is the **time to the next mood**. While the clock stands still (nobody in
-the main area) he naps and the segments go grey. He blinks and looks about, jumps when his mood changes, and from
-Clingy on he can't keep still. **Not built:** the hacking shows on this face too, more on every layer (STORY §2). The word and the segments stay readable through any glitch.
+difficulty from 1.0 (GAME_DESIGN §3). He blinks and looks about, jumps when his mood changes, and from Clingy on he can't keep still. While the clock stands still (nobody in
+the main area) he naps. **Not built:** the hacking shows on this face too, more on every layer (STORY §2). The word and the clock stay readable through any glitch.
+
+**The clock has to hurry you** (james, playtest of 28 Dec: "it doesnt really give a sense of urgency"; the design is **Claude's call**). Under the word:
+- **One bar for the mood he is in,** in the colour of the next. When it is full he is worse. Six small marks under it say how far the whole run has come.
+- **The next mood by name and the time until it,** counted down in minutes and seconds. The game only sends where the difficulty stands, so the HUD works the pace out from how fast it rises; a step all at once (a branch done, a new layer) doesn't count.
+- **The last ten seconds** tick out loud, the time and the box's edge blink red, and he shakes.
+- **When it turns,** a bell, and a banner across the upper screen for three seconds: *Claude is Eager*, *Everything just got harder. The clock keeps running.*
+- **Stopped:** grey, and it says *Clock stopped*. **At the last mood** the bar stays full and red: *It only gets worse*.
 
 **He speaks from here** (`client/hud/ClaudeBox`, 2026-12-28). A box opens under the word, the letters are typed with small beeps, his mouth moves, and he looks as he feels: smile, delighted, worried, smug, sad. A star
 turns while he thinks about an answer. A tip has a gold edge, the copy's words are gray. Three lines wait at most, and the effect icons move down for the box. Chat keeps every line.
@@ -244,7 +258,40 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 - **Right:** what it does, two buttons, then slots for hats, scarves, paint and the three errands. A piece it wears has an ivory edge and a star. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
 - **The steps of the first visit** are a HUD box at the left edge (`RanchLessonHud`), built like the inventory's lesson (§2g): a pulsing star for the next step, green for what is done.
 
-## 2n. A hub person's screen (`client/hubscreen`)
+## 2n. Moving and sizing the HUD (`client/hud/HudLayout`, `HudLayoutScreen`)
+
+**Decided** (james, playtest of 28 Dec: "scale with gui scale setting or maybe just let us adjust stuff independently like a drag and change size overlay menu"). Both.
+
+- **GUI Scale sizes all of it.** Every part is placed in gui pixels. The layout screen has Minecraft's own GUI Scale button, so it is one place.
+- **Seven parts move by themselves:** minimap, Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers. Hearts, food, hotbar and boss bars stay Minecraft's.
+- **The screen:** each part is a box. Drag it; scroll over it for 50% to 200% in steps of ten; right-click puts it back; *Reset all* puts everything back. In a world the real HUD shows under the boxes and follows at once, and the game goes on.
+- **Where it opens:** *HUD Layout...* in Minecraft's options, in the place of Telemetry Data, which this game has no use for (in a world and from the main menu); and the last lever on the dial bench in the hub's workshop (`Dial.HUD`).
+- **Kept** in `config/killclaude-hud.json`, as shares of the screen, so another window size or GUI scale keeps a part where it was put. Never off the screen.
+- **How:** a part's drawing stands between `Part.begin(g)` and `Part.end(g)`, which move and scale it about the corner or edge of the screen it belongs to. The minimap is Diorama's, so it is moved through its settings, and its sizes go in steps of 8.
+- Claude's box stands under the map while the map is where it always was. Once the map is moved, the box keeps its place and is moved by itself.
+- Not moved with their part: vanilla's effect icons (they stay under where Claude's box is by default) and the banner when he gets worse.
+
+## 2o. Claude's offers (`client/hud/OfferHud`, [AI_DIRECTOR.md](AI_DIRECTOR.md) §4)
+
+**Decided** (james, playtest of 28 Dec): the note that floats in the world stays, and the same offer also stands in the HUD "as a limited time reaction hotkey for accept or deny".
+
+- A gold-edged box at the left edge: his heading, the offer in up to three lines, a line that runs out with the note (red and blinking for the last ten seconds), then **Y Yes** and **N No**. For what everybody must agree to, how many have.
+- **The keys are ours** (`key.killclaude.offer.accept`, `.decline`, changeable in Controls). This is the one exception in a run to "no keybinds of our own" (COMBAT_AND_ITEMS §2), by james's ask. They only do something while an offer is open and no screen is.
+- A key is as good as using the note or typing yes or no: the server checks that something waits for this player's answer (`Director.answer`). A dare needs no answer and gets no box.
+- Only those it asks see it. It goes when the note goes.
+
+## 2p. Down, watching, and the end of a run (`client/hud/GhostHud`, `RunOver`, `ResultsScreen`)
+
+Asked for by james (playtest of 28 Dec): "improved ui for post game like dying and victory into credits screens. game over and ui for being dead temporarily and spectator mode". The design is **Claude's call**. These were vanilla titles and chat lines.
+
+- **Down:** the screen's top and bottom go grey, and a red-edged box where the hotbar was says *You're down*, what brings you back (the server's own reason: the boss, the finished branch, the quiet), how many teammates are still up, and that you can fly meanwhile. The party frames stay.
+- **Watching** (in a run you are not part of): the same box in oat, without the grey: *Watching*, and that the pause menu takes you back.
+- **The run is decided:** two dark bands close on the picture like the end of a film, with a line of the verdict's colour (gold for a win, red for a loss), the verdict four times the size between them, its second line under it, and a star that waits. It stays until the way out. Not for leaving, and not in the ending, which has its own.
+- **Back in the hub, the page:** verdict and layer as the heading, then everything the chat says about the run (time, wools, rooms, enemies, chests, your damage and Tokens, finds, the seed) and *Continue*. Only after a win or a loss. The chat still gets the lines. **After a win the credits wait** for this page to be closed (§6a): they never open over another screen.
+- One payload for all three moments (`RunScreenPayload`: DOWN, OVER, RESULTS).
+- **Not built:** following a teammate's view by a key; a page with every player's numbers side by side.
+
+## 2q. A hub person's screen (`client/hubscreen`)
 
 The rancher's book (§2m) was the first. The storekeeper, the range's Claude, the museum's curator and the kit teachers get the same build ([HUB.md](HUB.md) §2b), from one kit, so they stay alike.
 
@@ -330,7 +377,8 @@ so leave it alone unless it collides with three heart rows.
 | The skin (§1), everything in §2a to §2g | Minimap (§3) |
 | Token count, Hookshot aim | Pickup card |
 | Damage numbers, hit effects | Spell effects redrawn at 16 pixels a block, hard edges, few colours (they are too detailed next to this) |
-| Playground: the HUD console | Items redrawn where they look off beside it |
+| Playground: the HUD console, with *Claude's offer*, *Game over*, *Victory* and *Down* | Items redrawn where they look off beside it |
+| HUD layout (§2n), offers with keys (§2o), down, watching and end screens (§2p) | |
 | Main menu, join screen, pause menu, invite lobby screen ([LOBBY.md](LOBBY.md)) | An edge colour for each layer |
 
 `art/gui/ui_sprites.py` draws the skin, the faces and the Tokens; `art/gui/hud_sprites.py` the mobility and locator icons. Edit the scripts, not the PNGs.

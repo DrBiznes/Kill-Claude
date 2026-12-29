@@ -65,25 +65,37 @@ final class CombatHud {
         }
         wasActive = true;
         LocalPlayer player = mc.player;
-        LocatorBar.renderSigns(g, player, delta.getGameTimeDeltaPartialTick(false));
         // Somebody who is down still wants to see how the others do.
         boolean covered = HudClient.covered();
+        HudLayout.Part.PARTY.begin(g);
         int under = covered ? 0 : PartyHud.frames(g, mc);
-        if (!covered) DifficultyFace.render(g);
-        if (!covered) ClaudeBox.render(g, mc, DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT : DifficultyFace.top());
+        if (!covered && !player.isSpectator()) ProcHud.render(g, mc, under);
+        HudLayout.Part.PARTY.end(g);
+        if (!covered) {
+            HudLayout.Part.CLAUDE.begin(g);
+            DifficultyFace.render(g);
+            ClaudeBox.render(g, mc, DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT : DifficultyFace.top());
+            HudLayout.Part.CLAUDE.end(g);
+            DifficultyFace.banner(g);
+            HudLayout.Part.OFFER.begin(g);
+            if (!RunOver.shown()) OfferHud.render(g, mc);
+            HudLayout.Part.OFFER.end(g);
+            GhostHud.render(g, mc);
+        }
+        RunOver.render(g);
         if (player.isSpectator()) return;
-        int w = g.guiWidth();
-        int h = g.guiHeight();
-
-        MobilityHud.render(g, player, w, h);
-        if (!covered) ProcHud.render(g, mc, under);
+        HudLayout.Part.MOVES.begin(g);
+        MobilityHud.render(g, player, g.guiWidth(), g.guiHeight());
+        HudLayout.Part.MOVES.end(g);
     }
 
     /** XP bar slot (the vanilla XP bar and level are hidden in zones): the locator bar. */
     static void renderLocator(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!active(mc) || mc.player.isSpectator()) return;
+        HudLayout.Part.LOCATOR.begin(g);
         LocatorBar.render(g, mc.player, g.guiWidth(), g.guiHeight(), delta.getGameTimeDeltaPartialTick(false), Util.getMillis());
+        HudLayout.Part.LOCATOR.end(g);
     }
 
     /** Our party list in place of the vanilla one, which is hidden in zones. Works alone too, to look at your own build. */

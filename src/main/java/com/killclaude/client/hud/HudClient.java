@@ -26,6 +26,8 @@ import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
@@ -72,6 +74,13 @@ public final class HudClient {
         KcNetwork.onRunStatus = HudState::accept;
         KcNetwork.onProc = ProcHud::accept;
         KcNetwork.onSay = ClaudeBox::accept;
+        KcNetwork.onOffer = OfferHud::accept;
+        KcNetwork.onRunScreen = RunOver::accept;
+        HudLayout.load();
+        modBus.addListener((RegisterKeyMappingsEvent event) -> {
+            event.register(OfferHud.ACCEPT);
+            event.register(OfferHud.DECLINE);
+        });
 
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(RenderGuiLayerEvent.Pre.class, VanillaHudHider::onLayerPre);
@@ -93,7 +102,11 @@ public final class HudClient {
         bus.addListener(ClientChatReceivedEvent.System.class, HudClient::shortMessage);
         bus.addListener(ClientTickEvent.Pre.class, e -> ImpactFx.preTick());
         bus.addListener(ClientTickEvent.Post.class, e -> postTick());
-        bus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> clearAll());
+        bus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> {
+            clearAll();
+            RunOver.forget();
+        });
+        bus.addListener(InputEvent.Key.class, OfferHud::onKey);
     }
 
     private static void registerLayers(RegisterGuiLayersEvent event) {
@@ -151,6 +164,8 @@ public final class HudClient {
             clearAll();
         }
         ImpactFx.postTick();
+        // How the run went, once the hub is there and nothing else is open. The credits come after it.
+        if (RunOver.hasResults() && mc.player != null && mc.screen == null && mc.getOverlay() == null) mc.setScreen(new ResultsScreen(RunOver.results()));
         if (!mc.isPaused()) {
             DamageNumbers.tick();
             Crosshair.tick();
@@ -167,6 +182,9 @@ public final class HudClient {
         ProcHud.reset();
         DifficultyFace.reset();
         ClaudeBox.reset();
+        OfferHud.reset();
+        GhostHud.reset();
+        RunOver.left();
         VanillaHudHider.restoreIndicator();
     }
 }

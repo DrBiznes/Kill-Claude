@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The kit teachers' screen (docs/HUB.md §2b): the three starting kits side by side, what each holds, and a button to take one. The
- * face at the top is the teacher you clicked. Its look: docs/HUD_AND_UI.md §2n.
+ * face at the top is the teacher you clicked. Its look: docs/HUD_AND_UI.md §2q.
  */
 public final class KitScreen extends HubScreen {
     private static final int STAGE = 64, BUTTON = 16;

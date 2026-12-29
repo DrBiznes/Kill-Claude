@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/site_map",
+  "places": [
+    {"bone": "body", "at": [-1.4, -10.6, 2.3]}
+  ]
+}

@@ -31,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The curator's screen (docs/HUB.md §2b): the bestiary in one place. On the left everybody you have met, in the order you met them, and a
  * cloth for each case that is still free; in the middle the one you picked; on the right Claude's note, how many you beat and where it
- * stands. A second page has the bosses you have beaten, and says nothing of the others. Its build: docs/HUD_AND_UI.md §2n.
+ * stands. A second page has the bosses you have beaten, and says nothing of the others. Its build: docs/HUD_AND_UI.md §2q.
  */
 public final class BestiaryScreen extends HubScreen {
     private static final String KEY = "killclaude.museum.screen.";

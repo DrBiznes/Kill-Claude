@@ -42,7 +42,14 @@ public final class KcNetwork {
     /** Wired by world.hub.study.Study. */
     public static volatile BiConsumer<StudyAnswerPayload, ServerPlayer> onStudyAnswer = (payload, player) -> {};
 
+    /** Wired by ai.Directors: yes or no to what Claude offers. */
+    public static volatile BiConsumer<OfferAnswerPayload, ServerPlayer> onOfferAnswer = (payload, player) -> {};
+
     // Client-side hooks. Assigned only from client entry code.
+    /** Wired by client.hud.HudClient. */
+    public static volatile Consumer<OfferPayload> onOffer = payload -> {};
+    /** Wired by client.hud.HudClient. */
+    public static volatile Consumer<RunScreenPayload> onRunScreen = payload -> {};
     /** Wired by world.hub.study.client.StudyClient. */
     public static volatile Consumer<StudyPayload> onStudy = payload -> {};
     /** Wired by world.hub.study.client.StudyClient. */
@@ -166,6 +173,11 @@ public final class KcNetwork {
         registrar.playToClient(RunStatusPayload.TYPE, RunStatusPayload.CODEC, (payload, ctx) -> onRunStatus.accept(payload));
         registrar.playToClient(BuildsPayload.TYPE, BuildsPayload.CODEC, (payload, ctx) -> onBuilds.accept(payload));
         registrar.playToClient(SayPayload.TYPE, SayPayload.CODEC, (payload, ctx) -> onSay.accept(payload));
+        registrar.playToClient(OfferPayload.TYPE, OfferPayload.CODEC, (payload, ctx) -> onOffer.accept(payload));
+        registrar.playToServer(OfferAnswerPayload.TYPE, OfferAnswerPayload.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) onOfferAnswer.accept(payload, player);
+        });
+        registrar.playToClient(RunScreenPayload.TYPE, RunScreenPayload.CODEC, (payload, ctx) -> onRunScreen.accept(payload));
         registrar.playToClient(ProcPayload.TYPE, ProcPayload.CODEC, (payload, ctx) -> onProc.accept(payload));
         registrar.playToClient(HitFeedbackPayload.TYPE, HitFeedbackPayload.CODEC, (payload, ctx) -> onHitFeedback.accept(payload));
         registrar.playToClient(SpellFxPayload.TYPE, SpellFxPayload.CODEC, (payload, ctx) -> onSpellFx.accept(payload));

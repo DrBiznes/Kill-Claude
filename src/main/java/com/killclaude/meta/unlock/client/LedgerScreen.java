@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The storekeeper's ledger (docs/UNLOCKS.md §4): a page for each aisle of the great hall and one for the milestones. On the left
  * everything of that page, in the middle the one you picked, on the right what it does, what it asks for and how far you are. What
- * is not yours yet is a gray shape without a name, as on the walls. Its look: docs/HUD_AND_UI.md §2n.
+ * is not yours yet is a gray shape without a name, as on the walls. Its look: docs/HUD_AND_UI.md §2q.
  */
 public final class LedgerScreen extends HubScreen {
     /** The first three are the hall's aisles, in the order of {@link Section}. */

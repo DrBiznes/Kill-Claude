@@ -5,6 +5,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.frontCamera;
 import static com.killclaude.dev.PlaygroundSelfTest.holdList;
 import static com.killclaude.dev.PlaygroundSelfTest.holdUse;
 import static com.killclaude.dev.PlaygroundSelfTest.openInventory;
+import static com.killclaude.dev.PlaygroundSelfTest.openLayout;
 import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 import static com.killclaude.dev.PlaygroundSelfTest.view;
@@ -149,6 +150,20 @@ final class ItemScripts {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.finale.sure"), true);
         });
         then(60, player -> {});
+        press(buttons, "hud/clear", 10);
+        // What Claude offers, being down, and the end of a run. Clear takes the banner away before its page would open.
+        press(buttons, "hud/difficulty", 5);
+        press(buttons, "hud/offer", 60);
+        press(buttons, "hud/ghost", 60);
+        press(buttons, "hud/ghost", 10);
+        press(buttons, "hud/lost", 60);
+        press(buttons, "hud/clear", 10);
+        // The layout: open, move and size the party's box, put it back.
+        press(buttons, "hud/party", 5);
+        press(buttons, "hud/difficulty", 5);
+        then(40, player -> openLayout = 1);
+        then(40, player -> openLayout = 2);
+        then(20, player -> openLayout = 3);
         press(buttons, "hud/clear", 10);
         press(buttons, "items/reset", 5);
         press(buttons, "moves/none", 5);

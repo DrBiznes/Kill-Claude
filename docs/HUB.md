@@ -105,7 +105,7 @@ Which building goes where and how each works is **Claude's call**, with james's 
 
 **The test loadout** is in §2c.
 
-**Screens** are built from `client/hubscreen` ([HUD_AND_UI.md](HUD_AND_UI.md) §2n), so that the storekeeper, the range's Claude, the curator and the teachers look like the rancher's book.
+**Screens** are built from `client/hubscreen` ([HUD_AND_UI.md](HUD_AND_UI.md) §2q), so that the storekeeper, the range's Claude, the curator and the teachers look like the rancher's book.
 
 **Rules for these threads**
 

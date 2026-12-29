@@ -1,8 +1,11 @@
 package com.killclaude.run;
 
 import com.killclaude.combat.CombatZones;
+import com.killclaude.items.ItemServer;
+import com.killclaude.items.Passive;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.LocatorPayload;
+import com.killclaude.rooms.level.LiveSite;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -40,7 +43,10 @@ public final class Locator {
         /** A branch that is still to be done. */
         BRANCH,
         MONUMENT,
-        BELL
+        BELL,
+        SHOP,
+        /** A combat or mountain shrine nobody has used. */
+        SHRINE
     }
 
     /**
@@ -145,6 +151,9 @@ public final class Locator {
         Vec3 eye = viewer.position();
         objectives.sort((a, b) -> Double.compare(eye.distanceToSqr(a.x(), a.y(), a.z()), eye.distanceToSqr(b.x(), b.y(), b.z())));
         out.addAll(objectives.subList(0, Math.min(MAX_OBJECTIVES, objectives.size())));
+        // Not goals, so they don't take a goal's place: the shops for the maps, and what a Site Map finds.
+        LiveSite site = run == null ? null : run.siteOf(viewer);
+        if (site != null) out.addAll(site.loot().marks(viewer, ItemServer.count(viewer, Passive.SITE_MAP) > 0));
         return out;
     }
 }

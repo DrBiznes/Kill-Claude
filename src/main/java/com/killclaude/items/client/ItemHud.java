@@ -1,5 +1,6 @@
 package com.killclaude.items.client;
 
+import com.killclaude.client.hud.HudLayout;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.items.ItemModule;
@@ -49,9 +50,11 @@ public final class ItemHud {
         if (player.getMainArm() == HumanoidArm.RIGHT && (!player.getOffhandItem().isEmpty() || mc.screen instanceof InventoryScreen)) right -= OFFHAND_WIDTH;
         int y = g.guiHeight() - HEIGHT;
         int width = 27 + Math.max(12, mc.font.width(text));
+        HudLayout.Part.TOKENS.begin(g);
         Ui.panel(g, right - width, y, width, HEIGHT, Ui.EDGE);
         g.drawString(mc.font, text, right - 5 - mc.font.width(text), y + 7, Ui.IVORY, false);
         float hop = (Util.getMillis() - changed) / (float) HOP_MS;
         g.renderItem(icon, right - width + 3, y + 3 - (hop < 1 ? Math.round(Mth.sin(hop * Mth.PI) * 4) : 0));
+        HudLayout.Part.TOKENS.end(g);
     }
 }
