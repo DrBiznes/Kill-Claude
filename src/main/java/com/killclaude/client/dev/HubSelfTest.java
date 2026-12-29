@@ -308,12 +308,12 @@ public final class HubSelfTest {
         step("come on", () -> heard.contains("killclaude.opening.landing.2"), 60, () -> {});
         walk(at.world(new Vec3(0.5, 0, 73)));
         step("the sign", () -> heard.contains("killclaude.opening.sign.1"), 20, () -> shot("opening_sign"));
-        along(at, 0.5, 60, 0.5, 44, 0.5, 26);
+        along(at, 0.5, 60, 0.5, 44, 0.5, 36);
+        step("the tables", () -> heard.contains("killclaude.opening.tables.1"), 20, () -> shot("opening_tables"));
+        along(at, 0.5, 26);
         step("the yard", () -> heard.contains("killclaude.opening.yard.1"), 20, () -> shot("opening_yard"));
         lesson();
-        along(at, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -49);
-        step("the tables", () -> heard.contains("killclaude.opening.tables.1"), 20, () -> shot("opening_tables"));
-        along(at, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
+        along(at, 0.5, 13.5, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         step("the gate", () -> heard.contains("killclaude.opening.gate.2"), 20, () -> shot("opening_gate"));
         step("that was it", () -> MyProfile.get(Seen.PART).walked(), 40, () -> {});
         server("into a run", player -> {
@@ -487,14 +487,14 @@ public final class HubSelfTest {
         for (Site.Camera camera : site.cameras) {
             if (java.util.Arrays.stream(System.getProperty("killclaude.dev.hubShots").split(",")).anyMatch(camera.name()::startsWith)) picture("land_" + camera.name(), site, camera.eye(), camera.look());
         }
-        // Every second branch, so that the picture shows wool and empty niches.
+        // Every second branch, so that the picture shows wool and empty pegs.
         List<String> branches = Wings.all().stream().map(Wings.Wing::id).toList();
         server("finish some branches", player -> {
             for (int i = 0; i < branches.size(); i += 2) Branches.finish(player.getUUID(), branches.get(i));
         });
-        step("the monument knows", () -> inWorld() && MyProfile.get(Branches.PART).has(branches.getFirst()), 5, () -> {});
-        Site.Camera monument = site.cameras.stream().filter(c -> c.name().equals("mono_front")).findFirst().orElseThrow();
-        picture("land_wool", site, monument.eye().add(4, 0, -1), monument.look());
+        step("the workshop knows", () -> inWorld() && MyProfile.get(Branches.PART).has(branches.getFirst()), 5, () -> {});
+        Site.Camera monument = site.cameras.stream().filter(c -> c.name().equals("shop_in")).findFirst().orElseThrow();
+        picture("land_wool", site, monument.eye(), monument.look());
         server("count the dummies", player -> {
             Vec3 middle = at.world(HubRange.MIDDLE);
             player.teleportTo(middle.x, middle.y, middle.z);

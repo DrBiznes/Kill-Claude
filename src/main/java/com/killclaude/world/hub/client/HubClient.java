@@ -32,7 +32,6 @@ public final class HubClient {
     private HubClient() {}
 
     public static void init(IEventBus modBus) {
-        NeoForge.EVENT_BUS.addListener(MonumentWool::render);
         RangeScreen.wire();
         KitStall.onOpen = (mine, teacher) -> {
             Minecraft mc = Minecraft.getInstance();

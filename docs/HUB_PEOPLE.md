@@ -151,7 +151,7 @@ It speaks only vanilla's protocol and not our mods', would take a place in the p
 |---|---|
 | `sorting` | The request cards at the gate |
 | `building`, `admiring` | His own site west of the road, plot `claude_site`: a star, a mug, a smile, a birdhouse, block by block. He looks at each when it is done, takes it down the next time and begins another. How far he is stays with the save |
-| `tinkering` | The first worktable |
+| `tinkering` | The first worktable, in the workshop |
 | `mending` | Cracks beside the main road, only before the win. They open again when he has gone |
 | `fishing`, `gardening`, `feeding`, `reading`, `resting`, `training` | Jetty, fields, ranch, the great oak, campfire, training ground |
 | `watching` | Beside a player for up to a minute, with a notebook. At most every four minutes or so |

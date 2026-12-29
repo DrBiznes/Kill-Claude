@@ -241,7 +241,7 @@ neoForge {
             // -Pland=opening: a new player's letter and first walk with Claude (docs/STORY.md §2c). =opening_ahead: the same, running past him to the gate. The others leave it out.
             systemProperty 'killclaude.dev.noOpening', (!(project.findProperty('land') ?: '').toString().startsWith('opening')).toString()
             // -Pshots=range_,class_in: only cameras whose names begin like that.
-            systemProperty 'killclaude.dev.hubShots', (project.findProperty('shots') ?: 'landing,class_,range_,gate_,post_,house_,fire_,mono_,beacon_').toString()
+            systemProperty 'killclaude.dev.hubShots', (project.findProperty('shots') ?: 'landing,class_,range_,gate_,post_,house_,fire_,shop_,beacon_').toString()
         }
 
         // Dedicated server in playground mode, for co-op tests. Needs enable-command-block=true.

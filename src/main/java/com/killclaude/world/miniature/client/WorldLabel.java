@@ -23,13 +23,18 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.jetbrains.annotations.Nullable;
 
-/** What hangs over a worktable: an entry as in Minecraft's own list of worlds, with the picture, the name, and what the player at this computer has played. */
+/**
+ * What hangs over a worktable: an entry as in Minecraft's own list of worlds, with the picture, the name, and what the player at this computer has played.
+ * It shows to whoever stands within four blocks or looks at the table, and not by itself (docs/ROOM_KIT.md §4c).
+ */
 final class WorldLabel {
     /** Minecraft's picture for a world that has none. */
     private static final ResourceLocation NO_PICTURE = ResourceLocation.withDefaultNamespace("textures/misc/unknown_server.png");
     /** Over the highest model, in blocks above the ground. It grows upwards. */
     private static final double BOTTOM = 2.45;
-    private static final double FADE_FROM = 12, GONE = 15;
+    private static final double FADE_FROM = 4, GONE = 5.5;
+    /** Looked at: from this far, and this near the middle of the view. */
+    private static final double LOOKED_FROM = 18, AIM = 0.985, AIM_GONE = 0.96;
     private static final int PICTURE = 32, PAD = 4, GAP = 5, LINE = 11;
 
     private final Font font;
@@ -40,8 +45,12 @@ final class WorldLabel {
 
     /** @param played null for a world that is still covered */
     void draw(BlockEntity table, MiniWorld world, Worlds.@Nullable World played, PoseStack pose, MultiBufferSource buffers) {
-        double far = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(Vec3.atLowerCornerWithOffset(table.getBlockPos(), 0.5, BOTTOM, 0.5));
-        float alpha = FloatingBox.alpha(far, FADE_FROM, GONE);
+        net.minecraft.client.Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        double far = camera.getPosition().distanceTo(Vec3.atLowerCornerWithOffset(table.getBlockPos(), 0.5, BOTTOM, 0.5));
+        Vec3 way = Vec3.atLowerCornerWithOffset(table.getBlockPos(), 0.5, 1.5, 0.5).subtract(camera.getPosition());
+        double aim = way.normalize().dot(new Vec3(camera.getLookVector()));
+        float looked = far < LOOKED_FROM ? (float) Math.max(0, Math.min(1, (aim - AIM_GONE) / (AIM - AIM_GONE))) : 0;
+        float alpha = Math.max(FloatingBox.alpha(far, FADE_FROM, GONE), looked);
         if (alpha == 0) return;
         List<Component> lines = played == null ? List.of(Component.translatable("killclaude.miniature.unknown"))
                 : List.of(world.name(), Component.translatable("killclaude.miniature.played", time(played.seconds())), Component.translatable("killclaude.miniature.last", date(played.lastPlayed())));

@@ -19,8 +19,8 @@ public record Stop(String id, Vec3 at) {
     public static final List<Stop> ALL = List.of(
             new Stop("landing", new Vec3(2.5, 115, 78.5)),
             new Stop("sign", new Vec3(3.5, 115, 70.5)),
+            new Stop("tables", new Vec3(4.5, 121, 35.5)),
             new Stop("yard", new Vec3(2.5, 121, 20.5)),
-            new Stop("tables", new Vec3(2.5, 135, -52.5)),
             new Stop("gate", HubGate.HOST));
 
     public List<String> lines() {

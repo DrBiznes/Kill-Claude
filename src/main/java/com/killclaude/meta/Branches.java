@@ -9,7 +9,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 
 /**
- * The branches a player has ever finished, by id ({@code Wings}), for the hub's monument. Not how often: finishing one twice,
+ * The branches a player has ever finished, by id ({@code Wings}), for the wool in the hub's workshop. Not how often: finishing one twice,
  * or going on with a run where it is done, changes nothing. A branch of a build this one doesn't know stays in here.
  */
 public record Branches(Set<String> finished) {

@@ -3,7 +3,7 @@
 What the hub means in the story is in [STORY.md](STORY.md) §6. This doc is the plan of the place, who builds what, and how it works in code.
 Everything here is Claude's call unless marked.
 
-**Where it stands (2026-12-28).** It is the game's hub, in both versions, and the old one is gone. Every place in §2 is built except `spare_east` and the last three worktables. What it shows comes from real runs (§4c, dev/PROFILE): the monument, the worktables, the museum, the trophies, the log, the Keepers, the storage hall and the ranch. You can also walk it from the playground (§9).
+**Where it stands (2026-12-28).** It is the game's hub, in both versions, and the old one is gone. Every place in §2 is built except `spare_east`. What it shows comes from real runs (§4c, dev/PROFILE): the workshop's worktables and wool, the museum, the trophies, the log, the Keepers, the storage hall and the ranch. You can also walk it from the playground (§9).
 
 ## 1. What it is
 
@@ -39,18 +39,17 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `gate` | **The gate** | **Starting a run.** The biggest thing anybody ever built from obsidian, with the wall of request cards | Claude | 0, 138, -98 | 16 |
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
-| `hub_monument` | **The monument,** to become **the workshop** (§2b) | One slot for each branch in the game (GAME_DESIGN §2.3a). Later the worktables too, each with its world's branches behind it | | 17, 120, 31 | 11 |
+| `world_workshop` | **The workshop.** Built (§2b, §4a) | **The miniature worlds:** a worktable for each world Claude is working on, and on the wall behind it the wool of that world's branches. The monument stood here | Claude, now and then | 17, 120, 31 | 11 |
 | `class_hall` | **The great hall.** Built (§2b) | **Unlocks:** Claude's storage, and the biggest thing he built at home ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it, and the milestones | The storekeeper, who has a system | 50, 120, 14 | 16 |
 | `range` | **The practice range** (§2c) | **Trying weapons, items and kits** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27). Its Claude hands them out from a screen, and they come with you across the hub | Claude, keeping score | 90, 122, -18 | 18 |
 | `storage` | **The kit pavilion.** Built (§2b) | Your **starting kit:** three open stalls under one roof, a teacher at each, and one screen with the three kits side by side | The teachers | 44, 120, -24 | 11 |
 | `trophies` | *Nothing.* The trophy house stood here (§2b). Kept flat for the modifiers' place (ACHIEVEMENTS §1) | | | 38, 119, 50 | 10 |
 | `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered. Upstairs, every boss you have beaten. Click the curator for all of it on one screen | The curator | 66, 118, 59 | 12 |
 | `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
-| `workshop` | **The workshop** | **Options,** as levers and dials you turn. The biggest dial is the temperature, which is the **difficulty** | The tinkerer | -101, 122, -13 | 10 |
+| `workshop` | **The tinkerer's shed** | **Options,** as levers and dials you turn. The biggest dial is the temperature, which is the **difficulty** | The tinkerer | -101, 122, -13 | 10 |
 | `lighthouse` | **The lighthouse** | **Stats.** The keeper writes a log of every run, with an epitaph for those that ended badly | The lighthouse keeper | 101, 119, 121 | 10 |
 | `beacon` | **The beacon** | The pyramid that makes everybody a little faster. It stands high, so you see its beam from everywhere | | 70, 158, -66 | 9 |
 | `spare_yard` | **The Keepers' corner** | Every Keeper you free moves in here and sets up a corner of its world (STORY §6) | The Keepers | -20, 120, -24 | 10 |
-| `table_1` to `table_7` | **The worktables** | **The miniature worlds** (§4a), to both sides of the last climb to the gate | | see `PLOTS` | 2 |
 | `claude_site` | **Claude's building site** | He builds small things here, one after the other ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). The plan holds only bare ground, also for the finale's town | Claude, now and then | -13, 120, -11 | 4 |
 | `spare_east` | **The PvP arena.** Built (§2b) | A small ring to fight friends in, with the starting kits and a scoreboard | | 116, 125, -44 | 12 |
 | `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
@@ -85,14 +84,14 @@ Which building goes where and how each works is **Claude's call**, with james's 
 |---|---|---|
 | `class_hall` | **The great hall.** Built, see below | A |
 | `storage` | **The kit pavilion.** Built, see below. The music corner stands behind a log at the campfire | A |
-| `hub_monument` | **The workshop:** one worktable for each world, open to the road. Behind each table hangs that world's branch wool. Tables still appear only when a world is yours or can be next. **Keep it under y 132:** the tube from the post office to the yard passes over it at 136 | D |
-| `table_1` to `table_7` | Grass and the path. They stay until D has moved the tables | D |
+| `world_workshop` (was `hub_monument`) | **The workshop. Built:** a hall open to the road with seven places along three walls, under a skylight. A place is a worktable for whoever has that world or can get there next, and a cluttered bench for everybody else. On the wall behind a table hangs that world's branch wool. **Keep it under y 132:** the tube from the post office to the yard passes over it at 136; its roof ends at 129 | D |
+| `table_1` to `table_7` | **Gone.** The climb to the gate is the land's again | D |
 | `range` | **The practice range:** the field stays, the rack wall goes. Its Claude has a screen: weapons, items to stack, kits, the dummies, and *Clear* | B |
 | `spare_east` | **The PvP arena:** a sunk ring, an arch, a bench and a scoreboard on the back wall. Kits only unless a lever by the arch says otherwise. Nobody dies or loses anything, and nothing counts | C |
 | `spare_yard` | **The Keepers' corner,** larger: a bay for each Keeper in its world's own blocks, the Guardian that held them small and friendly beside them, one thing from home that each wears, and lines that know what you did | E |
 | `museum` | The museum, with a **gallery for every boss you have beaten** under the vault and the bestiary as the curator's screen. **Built** (§4c) | F |
 | `trophies` | **Taken down.** Its sixteen milestones are a page of the storekeeper's ledger, its beaten bosses stand in the museum's gallery, its dead bush and cushion in the great hall. The plot is grass, held flat and reachable by the level check, for the modifiers' place (ACHIEVEMENTS §1) | F |
-| `workshop` | Unchanged. In text it becomes **the tinkerer's shed,** since the workshop is now the place with the worlds | |
+| `workshop` | Unchanged. In text it is **the tinkerer's shed,** since the workshop is now the place with the worlds | |
 
 **The great hall** (`HubStorage`, built; a robot has photographed it, no person has walked it). A nave from the door in the west to a small east end, crossed by a wider hall, under copper and a lantern tower. The plot ids stay `class_hall` and `storage`, because the finale wears those houses (`LastTown.HOUSES`).
 
@@ -111,7 +110,7 @@ Which building goes where and how each works is **Claude's call**, with james's 
 **Rules for these threads**
 
 - A building comes down only in the pull request that puts what it showed somewhere else.
-- A thread owns its place's class in `rooms/content/hub`, its package in `world/hub` and its text file in `src/main/lang/en_us`. The campfire, the monument and the beacon are a class each (`HubCampfire`, `HubMonument`, `HubBeacon`); the keepsakes' texts are `hub_museum.json`, `hub_milestones.json`, `hub_keepers.json` and `hub_lighthouse.json`.
+- A thread owns its place's class in `rooms/content/hub`, its package in `world/hub` and its text file in `src/main/lang/en_us`. The campfire, the workshop and the beacon are a class each (`HubCampfire`, `HubWorlds`, `HubBeacon`); the keepsakes' texts are `hub_museum.json`, `hub_milestones.json`, `hub_keepers.json` and `hub_lighthouse.json`.
 - Each applies the text rule of ROOM_KIT §4c to its own place: one thing at most floats there by itself.
 - Nobody here touches the ranch, the rancher's book or the Old Town.
 
@@ -187,19 +186,21 @@ A ring sunk two blocks into the meadow, a low fence on its rim, an arch with ste
 
 **Decided** (james, 2026-12-27): custom 3D models of the worlds, which "unlock as you visit each layer", with "your world name and time played [...] like the minecraft singleplayer select screen has and icon". The rest is Claude's call.
 
-- **They are the survival worlds Claude is working on.** Each stands as a small model on a worktable beside the path to the gate. Over it hangs floating text (ROOM_KIT §4c) like an entry in Minecraft's list of worlds: a picture, the name he gave it, the time you have
-  played it, and when you were last there.
+- **They are the survival worlds Claude is working on.** Each stands as a small model on a worktable in the workshop, where the monument stood: a hall beside the road through the yard, open to it, so the models show from the path. Its card is like an entry in Minecraft's list of worlds: a picture, the name he gave it, the time you have
+  played it, and when you were last there. **The card shows only when you stand within four blocks or look at the table** (ROOM_KIT §4c). What floats there by itself is one chat by the way in.
+- **Behind each table hangs that world's branch wool,** on the wall: a small cube of wool for each branch you have finished, a peg for each you haven't. It is what the monument showed, by world. A new branch gets its peg by itself (`Layer.branches`).
 - **Before you have been there** the table holds something under a sheet, with its request card, and the text says "???". **The first visit** takes the sheet off: the model, unfinished. **Beating that world** finishes it, and small parts of it start to move.
 - **You see it happen.** The sheet comes off when you next walk past and look, not while you are away. A world beaten on the first visit is uncovered first and finished two and a half seconds later.
-- **Nobody can count them.** A table only appears when it is already yours or a run can take you there next. Layer 3 is one of three worlds, so all three of its tables appear, covered, after the first visit to layer 2. The other places are grass. There are more worlds than places in the plan so far, and H1 adds places when they are needed.
+- **Nobody can count them.** A place is a world's table only when that world is already yours or a run can take you there next. Layer 3 is one of three worlds, so all three of its tables appear, covered, after the first visit to layer 2. Every other place is a bench with things piled on it, the same bench a place has that no world needs yet. The hall has seven places and six worlds. When there are more worlds than places, the hall grows.
 - **The names are jokes** in the way people name their saves. They go past the story thread. The Terraces is "New World (4)", The Sandbox "castle FINAL final", Cold Storage "winter backup DO NOT THAW", The Cache "temp (safe to delete)", The Fine Print "story draft 12 (ending TBD)".
 - **In the first version** the tables stand a little crooked.
 - **Built:** the four worlds of 0.1.0 and The Fine Print. A world without a model yet stays under its sheet, also after a visit.
 
 **In code,** `world/miniature`:
 
-- **A new world** is a line at the end of `MiniWorld.ALL`, with the layer it can be, the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, a name in `miniatures.json`, and its plot in `Homestead.BUILT`.
-- **One block for each table,** in the middle of its plot, the same for everybody. Each player's own game draws what they have earned from `meta/Worlds`. Whoever has no table there yet walks through it.
+- **A new world** is a line at the end of `MiniWorld.ALL`, with the layer it can be, the place it takes (`HubWorlds.PLACES`, round the room from the north-west; a game test holds that no two share one), the model `world_<id>` with `idle` and `unfinished`, a picture of 64 × 64 in `textures/gui/world`, and a name in `miniatures.json`.
+- **One block for each place,** the same for everybody. Each player's own game draws what they have earned from `meta/Worlds`: the world, the sheet, the card and the wool (`client/WorldTableRenderer`), or the bench. The bench is in everybody's way; what stands on a table only in the way of whoever sees it.
+- **The building** is `rooms/content/hub/HubWorlds`. The wall is two blocks behind a table's block, and three blocks of it are boards for the wool.
 - **`Unveiled`** is a part of the profile: how much of each world a player has seen being uncovered. The server moves it on when they look (`WorldTables`).
 
 **The jukebox** (**Decided**, james, 2026-12-27) stands in Claude's house: a custom model two blocks tall. It plays the Minecraft tracks the game uses, and you unlock a layer's tracks by playing that layer. It only controls the music in the hub; a run has its own.
@@ -218,7 +219,7 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 
 **Rules** (Claude's call)
 
-- **Everybody sees their own,** as with the monument's wool. Nothing of it is a block or an entity on the server.
+- **Everybody sees their own,** as with the workshop's wool. Nothing of it is a block or an entity on the server.
 - **Everybody earns for themselves,** also in a friend's run. Practice doesn't count.
 - **An achievement is a number of deeds** (`meta/unlock/Deed`), so whoever has done enough has it at once, also for what they did before it existed. Items it could unlock stay in UNLOCKS.
 - **A run is in the log once it is over:** won, lost or given up. One that was left and can go on is not.
@@ -357,13 +358,13 @@ They are proud of their houses and live in them. **The joke is on the building o
 | # | Thread | Owns | Order |
 |---|---|---|---|
 | **H1** | **The land,** then integrator | `rooms/content/hub/Homestead`, `Cracks`, `Underground`, `rooms/style/Wilds`, this doc. Puts everything together, moves the game over (§8) | Land done. Then last |
-| **H2a** | **The places a game needs,** the training ground (`range`) with its racks and dummies among them | `landing`, `post_office`, `gate`, `class_hall`, `range`, `campfire`, `claude_house`, `hub_monument`, `beacon` | **First.** With these the game can move over |
+| **H2a** | **The places a game needs,** the training ground (`range`) with its racks and dummies among them | `landing`, `post_office`, `gate`, `class_hall`, `range`, `campfire`, `claude_house`, `world_workshop`, `beacon` | **First.** With these the game can move over |
 | **H2b** | **The places for what you keep** (§4c). Built and filled | `storage`, `museum`, `workshop`, `lighthouse`, `spare_yard` | Done |
 | **H2c** | **The Old Town and the easter eggs.** Built, no person has walked it | The seven houses, `vend`, both `red_bridge` plots and the strait between them, `lost_claude`, `fishing_spot` | Any time |
 | **H3** | **People and physical menus** | `world/hub`: everybody in §2 and §6, their lines, and the menus as things you use: mailing an invitation, options as levers and dials, difficulty | After H2a has its rooms |
 | **H4** | **The mail tubes,** later the plane | A package of its own and its script in `art/`, the `tube_*` plots and `ledge` | Playground first, any time. Best before H2a builds the post office |
 | **H5** | **The subagents** | Package `subagent`. **Built:** the pets, the ranch, finding them in runs, errands and clothes | Its page to james first. Then beside weapons and enemies |
-| **H7** | **The miniature worlds** (§4a) | A package of its own and its script in `art/`, the `table_*` plots | When visits and time are kept between runs (dev/BIG_ROUND, 21). The Terraces first, then The Sandbox |
+| **H7** | **The miniature worlds** (§4a) | A package of its own and its script in `art/`, the places in `HubWorlds` | When visits and time are kept between runs (dev/BIG_ROUND, 21). The Terraces first, then The Sandbox |
 | **H6** | **Detail pass,** from the list in §6a, and a review by somebody who built none of it | What is left between the plots | Last but H1 |
 
 **Rules for builders**
@@ -385,7 +386,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **`rooms/content/hub/HubLayout.LAND`** says where that life takes place: the teachers, the dummies, the gate with its middle and size, the way back to the playground, the party's row. Who else lives there goes into the level's `labels`, by role.
 - **The party's row** is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
-- **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubMonument.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
+- **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes.
 - **The practice range** is `world/hub/TrainingGround` with `world/hub/loadout` (§2c). `HubRange.group` says which dummies its screen puts up together.
 - **The weapons on the wall** are Minecraft's display entities as a type of ours that is never saved (`HubShows`). The gate's light is drawn by each player's own game (§8a).
 
@@ -419,7 +420,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **Playground:** GO TO, The hub, the board THE HUB. Before, The first win and After lead to it. A green button beside the arrival leads back.
 - **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
 - **Walking every path in pictures:** `levelViews -Plevel=homestead '-Pviews=walk_*'` puts a camera at eye height every twelve blocks along every road, looking up it. Look at them after any change to a road or to what stands beside one.
-- **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
+- **The miniature worlds:** the board MINIATURE WORLDS puts you at the workshop's way in as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
 - **The practice range:** the board PRACTICE RANGE puts you at the counter, before or after.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
 - **The whole story:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win on foot, leaves and rejoins a run on the way, and photographs everybody (`client/dev/HubSelfTest`). It walks fixed points, which move with the places.
