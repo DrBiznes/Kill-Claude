@@ -3,8 +3,10 @@ package com.killclaude.enemy.boss;
 import com.killclaude.KcIds;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.FloorMarks;
+import com.killclaude.enemy.KcEnemyEntity;
 import com.killclaude.sound.KcSounds;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -92,6 +94,8 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
     /** It has run into the buffer once: from then on nobody needs to be told. */
     private boolean told;
     private int buffered, sheds;
+    /** The Tokens that came between rounds: they go when it is free. */
+    private final List<KcEnemyEntity> crew = new ArrayList<>();
 
     public ExpressEntity(EntityType<? extends ExpressEntity> type, Level level) {
         super(type, level);
@@ -229,7 +233,30 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
             setLamp(-1);
         }
         if (round > 1) turnTable(buffer + 1);
+        if (round > 1 && begun) crew(foes().size() > 1 ? 2 : 1);
         next(40);
+    }
+
+    /** One Token between rounds, two for a party (README §4): they climb down from the cab's far side, by the track with no buffer. */
+    private void crew(int many) {
+        if (!(level() instanceof ServerLevel server)) return;
+        crew.removeIf(token -> !token.isAlive());
+        Direction out = way(buffer + 2), aside = out.getClockWise();
+        for (int i = 0; i < many; i++) {
+            KcEnemyEntity token = EnemyEntities.TOKEN.get().create(server);
+            if (token == null) continue;
+            Vec3 at = middle().add(out.getStepX() * 15 + aside.getStepX() * (i * 6 - 3), 0, out.getStepZ() * 15 + aside.getStepZ() * (i * 6 - 3));
+            token.moveTo(at.x, at.y, at.z, yawOf(buffer), 0);
+            getTags().forEach(token::addTag);
+            server.addFreshEntity(token);
+            crew.add(token);
+        }
+    }
+
+    /** For tests and the robot: Tokens of its own that are still about. */
+    public int crew() {
+        crew.removeIf(token -> !token.isAlive());
+        return crew.size();
     }
 
     @Override
@@ -340,8 +367,11 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
     private void begin(Attack attack) {
         entityData.set(DATA_ATTACK, (byte) attack.ordinal());
         if (attack == Attack.CINDERS) {
+            // In a party the coals are never for whoever stands nearest the gold lever, so somebody is always free to throw it.
             List<Vec3> at = new ArrayList<>();
-            for (Player foe : foes()) at.add(foe.position());
+            Vec3 gold = middle().add(lever(buffer).getX(), 0, lever(buffer).getZ());
+            Player spared = foes().size() < 2 ? null : foes().stream().min(java.util.Comparator.comparingDouble(foe -> foe.position().subtract(gold).horizontalDistanceSqr())).orElse(null);
+            for (Player foe : foes()) if (foe != spared) at.add(foe.position());
             float y = (float) middle().y;
             for (int i = 0; i < 3; i++) {
                 Vec3 spot = i < at.size() ? at.get(i) : (at.isEmpty() ? middle() : at.get(0)).add(dirOfYaw(random.nextFloat() * 360).scale(4.5 + i));
@@ -465,8 +495,14 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
             takeUp(stop);
             takeUp(rails);
             yard().done();
+            for (KcEnemyEntity token : crew) if (token.isAlive()) token.discard();
+            crew.clear();
         }
-        if (ticks > 1) home();
+        // Home, and then round to whoever freed it: the Keeper climbs out on their side.
+        if (ticks > 1 && home() && ticks < keeperOutAt()) {
+            Player near = level().getNearestPlayer(this, 64);
+            if (near != null) turnTo(yawOf(near.getX() - getX(), near.getZ() - getZ()), 9);
+        }
         super.tickFreed(ticks);
     }
 

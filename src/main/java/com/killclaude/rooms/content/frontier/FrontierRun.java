@@ -134,6 +134,8 @@ public final class FrontierRun {
         site.onExamStart = live -> {
             live.clearMonument();
             live.stage("table_clear");
+            // The block locomotive is the boss now, so it does not also stand on the line (the stage is the town's: Town.engine).
+            if (live.site.stages.containsKey("engine_gone")) live.stage("engine_gone");
             hold(live);
             live.after(20, () -> keepIn(live));
         };
