@@ -1,93 +1,62 @@
 package com.killclaude.rooms.level;
 
-import com.killclaude.run.Run;
+import com.killclaude.rooms.zip.ZipTrolleyEntity;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
-import java.util.UUID;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.phys.Vec3;
 
 /**
- * Players on the zip lines of a {@link LiveSite}. Server thread only.
+ * The zip lines of a {@link LiveSite}: keeps a trolley waiting at the top of each, and hangs up the next one when somebody has
+ * left with it. The ride itself is the trolley's ({@link ZipTrolleyEntity}). Server thread only.
  */
 final class ZipRides {
-    private static final double SPEED = 0.8;
-
-    private record Ride(UUID seat, Site.Zip zip, int start) {}
-
     private final LiveSite live;
     private final Site site;
-    private final Run run;
     private final ServerLevel level;
-    private final Map<UUID, Ride> rides = new HashMap<>();
+    private final Map<Site.Zip, ZipTrolleyEntity> waiting = new HashMap<>();
+    private final List<ZipTrolleyEntity> gone = new ArrayList<>();
 
     ZipRides(LiveSite live) {
         this.live = live;
         this.site = live.site;
-        this.run = live.run;
         this.level = live.level;
     }
 
+    /** From the block in the post. */
     void start(ServerPlayer player, Site.Zip zip) {
         if (player.isPassenger()) return;
-        ArmorStand seat = EntityType.ARMOR_STAND.create(level);
-        if (seat == null) return;
-        Vec3 at = site.world(zip.from());
-        seat.moveTo(at.x, at.y, at.z, player.getYRot(), 0);
-        seat.setInvisible(true);
-        seat.setNoGravity(true);
-        seat.setInvulnerable(true);
-        seat.addTag(Site.RUN_TAG);
-        CompoundTag tag = new CompoundTag();
-        seat.addAdditionalSaveData(tag);
-        tag.putBoolean("Marker", true);
-        seat.readAdditionalSaveData(tag);
-        level.addFreshEntity(seat);
-        player.startRiding(seat, true);
-        rides.put(player.getUUID(), new Ride(seat.getUUID(), zip, live.ticks()));
-        level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1f, 0.7f);
+        ZipTrolleyEntity trolley = waiting.get(zip);
+        if (trolley == null || trolley.isRemoved() || trolley.riding()) trolley = hang(zip);
+        trolley.ride(player);
+    }
+
+    private ZipTrolleyEntity hang(Site.Zip zip) {
+        ZipTrolleyEntity trolley = ZipTrolleyEntity.hang(level, site.world(zip.a()), site.world(zip.b()), zip.sag(), zip.t0(), zip.t1());
+        waiting.put(zip, trolley);
+        return trolley;
     }
 
     void tick() {
-        for (Iterator<Map.Entry<UUID, Ride>> it = rides.entrySet().iterator(); it.hasNext();) {
-            var entry = it.next();
-            Ride ride = entry.getValue();
-            ServerPlayer player = level.getServer().getPlayerList().getPlayer(entry.getKey());
-            // Asked from whoever sits on it first: the level doesn't know a seat whose chunk is still loading, and the ride would never end.
-            Entity under = player == null ? null : player.getVehicle();
-            Entity seat = under != null && under.getUUID().equals(ride.seat()) ? under : level.getEntity(ride.seat());
-            Vec3 from = site.world(ride.zip().from()), to = site.world(ride.zip().to());
-            double t = Math.min(1, (live.ticks() - ride.start()) * SPEED / from.distanceTo(to));
-            boolean off = seat == null || player == null || player.getVehicle() != seat;
-            if (!off) {
-                Vec3 at = from.lerp(to, t);
-                seat.setPos(at.x, at.y, at.z);
-                player.resetFallDistance();
-                if (live.ticks() % 8 == 0) level.playSound(null, player.blockPosition(), SoundEvents.CHAIN_STEP, SoundSource.PLAYERS, 0.5f, 1.4f);
-            }
-            if (!off && t < 1) continue;
-            it.remove();
-            if (player != null && !off) {
-                player.stopRiding();
-                run.teleport(player, to, player.getYRot());
-            }
-            if (seat != null) seat.discard();
+        if (site.zips.isEmpty() || live.ticks() % 10 != 0) return;
+        gone.removeIf(ZipTrolleyEntity::isRemoved);
+        for (Site.Zip zip : site.zips) {
+            ZipTrolleyEntity trolley = waiting.get(zip);
+            if (trolley != null && !trolley.isRemoved() && !trolley.riding()) continue;
+            if (trolley != null && !trolley.isRemoved()) gone.add(trolley);
+            // A trolley isn't saved with its chunk, so it is hung up again when that is back.
+            if (level.isPositionEntityTicking(BlockPos.containing(site.world(zip.a())))) hang(zip);
+            else waiting.remove(zip);
         }
     }
 
     void end() {
-        for (Ride ride : rides.values()) {
-            Entity seat = level.getEntity(ride.seat());
-            if (seat != null) seat.discard();
-        }
-        rides.clear();
+        waiting.values().forEach(ZipTrolleyEntity::discard);
+        gone.forEach(ZipTrolleyEntity::discard);
+        waiting.clear();
+        gone.clear();
     }
 }

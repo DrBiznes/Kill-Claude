@@ -1,34 +1,34 @@
 {
-  "variants": {
-    "facing=north,used=false": {
-      "model": "killclaude:block/token_stash"
-    },
-    "facing=north,used=true": {
-      "model": "killclaude:block/token_stash_empty"
-    },
-    "facing=east,used=false": {
-      "model": "killclaude:block/token_stash",
-      "y": 90
-    },
-    "facing=east,used=true": {
-      "model": "killclaude:block/token_stash_empty",
-      "y": 90
-    },
-    "facing=south,used=false": {
-      "model": "killclaude:block/token_stash",
-      "y": 180
-    },
-    "facing=south,used=true": {
-      "model": "killclaude:block/token_stash_empty",
-      "y": 180
-    },
-    "facing=west,used=false": {
-      "model": "killclaude:block/token_stash",
-      "y": 270
-    },
-    "facing=west,used=true": {
-      "model": "killclaude:block/token_stash_empty",
-      "y": 270
-    }
+ "variants": {
+  "facing=north,used=false": {
+   "model": "killclaude:block/token_stash"
+  },
+  "facing=north,used=true": {
+   "model": "killclaude:block/token_stash_empty"
+  },
+  "facing=east,used=false": {
+   "model": "killclaude:block/token_stash",
+   "y": 90
+  },
+  "facing=east,used=true": {
+   "model": "killclaude:block/token_stash_empty",
+   "y": 90
+  },
+  "facing=south,used=false": {
+   "model": "killclaude:block/token_stash",
+   "y": 180
+  },
+  "facing=south,used=true": {
+   "model": "killclaude:block/token_stash_empty",
+   "y": 180
+  },
+  "facing=west,used=false": {
+   "model": "killclaude:block/token_stash",
+   "y": 270
+  },
+  "facing=west,used=true": {
+   "model": "killclaude:block/token_stash_empty",
+   "y": 270
   }
+ }
 }

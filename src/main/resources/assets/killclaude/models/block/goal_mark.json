@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "killclaude:block/goal_mark_top",
+  "side": "killclaude:block/goal_mark_side",
+  "bottom": "killclaude:block/steel_plate"
+ }
+}

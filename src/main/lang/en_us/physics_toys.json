@@ -1,4 +1,6 @@
 {
   "block.killclaude.rolling_barrel": "Rolling Barrel",
-  "entity.killclaude.swing_seat": "Swing"
+  "entity.killclaude.swing_seat": "Swing",
+  "block.killclaude.powder_keg": "Powder Keg",
+  "entity.killclaude.zip_trolley": "Zipline"
 }

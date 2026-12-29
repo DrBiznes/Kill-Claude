@@ -7,6 +7,7 @@ import com.killclaude.rooms.sculpt.Sdf;
 import com.killclaude.rooms.style.Beach;
 import com.killclaude.rooms.style.Canteen;
 import com.killclaude.rooms.style.Halls;
+import com.killclaude.rooms.zip.ZipLine;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,18 @@ final class Places {
         mountain(site, s);
         reroll(site, s);
         bigChest(site, s);
+        shrineLine(site, s);
+    }
+
+    /**
+     * A zipline from the rim beside the mountain shrine down into the canyon, to the door in its west wall (james, playtest of
+     * 2026-12-28). It starts south of the little mountains and passes them, over the ledge half way down.
+     */
+    private static void shrineLine(Site site, Sculpt s) {
+        BlockPos from = new BlockPos(-39, s.top(-39, 30, 90, 40) + 1, 30), to = new BlockPos(-96, s.top(-96, 31, 60, 20) + 1, 31);
+        ZipLine.build(site, s, from, to, Blocks.STRIPPED_ACACIA_WOOD);
+        site.route(from.getX() + 1, from.getY(), from.getZ(), to.getX() + 1, to.getY(), to.getZ());
+        site.camera("shrine_line", -30, from.getY() + 5, 38, -60, 52, 30).camera("shrine_line_end", -86, 34, 40, -90, 34, 30);
     }
 
     /** A round of paving in the ground. */
@@ -148,7 +161,7 @@ final class Places {
         s.sign(note.getX(), note.getY(), note.getZ(), p.faces(), "killclaude.sign.shrine", 3);
         // Somebody's towel.
         p.each(-1, 0, -5, 2, 0, -4, (x, y, z, out, up, right) -> s.set(x, y, z, Math.floorMod(out, 2) == 0 ? Blocks.WHITE_CARPET : Blocks.YELLOW_CARPET));
-        Vec3 eye = p.mid(5, 6, 13);
+        Vec3 eye = p.mid(11, 6, -5);
         site.camera("reroll", eye.x, eye.y, eye.z, px, f + 4, pz);
     }
 

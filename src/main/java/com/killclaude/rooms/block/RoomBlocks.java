@@ -38,8 +38,19 @@ public final class RoomBlocks {
     public static final DeferredBlock<ValveBlock> VALVE = BLOCKS.registerBlock("valve", ValveBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE)
             .strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().forceSolidOn().sound(SoundType.COPPER).lightLevel(state -> state.getValue(ValveBlock.LOOK) == ValveBlock.Look.READY ? 9 : 0));
 
+    /**
+     * "Yellow paint": where something belongs, or what there is to use. One block for every puzzle, so that players learn it once:
+     * a goal a crate has to lie on, the grip of a zipline's post.
+     */
+    public static final DeferredBlock<Block> GOAL_MARK = BLOCKS.registerSimpleBlock("goal_mark",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.COPPER).lightLevel(state -> 7));
+
+    /** The end of a chain that can be pulled, in the colour of what it moves. */
+    public static final DeferredBlock<PullHandleBlock> PULL_HANDLE = BLOCKS.registerBlock("pull_handle", PullHandleBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().sound(SoundType.CHAIN).lightLevel(state -> 9));
+
     // What a run's money goes into and comes out of (docs/LOOT.md). The chests are in rooms/chest.
-    public static final DeferredBlock<LootBlock> TOKEN_STASH = loot("token_stash", MapColor.GOLD, 7, 3, 7);
+    public static final DeferredBlock<LootBlock> TOKEN_STASH = loot("token_stash", MapColor.GOLD, 7, 2, 10);
     public static final DeferredBlock<LootBlock> COMBAT_SHRINE = shrine("combat_shrine", MapColor.COLOR_RED, ShrineKind.COMBAT);
     public static final DeferredBlock<LootBlock> MOUNTAIN_SHRINE = shrine("mountain_shrine", MapColor.COLOR_LIGHT_BLUE, ShrineKind.MOUNTAIN);
 
@@ -61,6 +72,8 @@ public final class RoomBlocks {
     static {
         ITEMS.registerSimpleBlockItem(GRAPPLE_ANCHOR);
         ITEMS.registerSimpleBlockItem(PUSH_CRATE);
+        ITEMS.registerSimpleBlockItem(GOAL_MARK);
+        ITEMS.registerSimpleBlockItem(PULL_HANDLE);
         for (var block : java.util.List.of(TOKEN_STASH, COMBAT_SHRINE, MOUNTAIN_SHRINE)) ITEMS.registerSimpleBlockItem(block);
     }
 

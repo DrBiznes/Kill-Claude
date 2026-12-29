@@ -230,7 +230,7 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | Something to press | `interacts`, or a `Sensor` for stepping in or for a crate's weight. In a run any block works, whatever is in the hand. A block outside of one that listens for `RightClickBlock` has to be in the tag `clicked_in_a_fight` (buttons, levers, bells and the grindstone are), or melee weapons and spells swallow the click |
 | A moving or loose thing | `body(...)`, usually through `Halls` (§5a) |
 | A fall that puts you back | `pits` |
-| A launch pad, a zipline | `launches`, `zips` |
+| A launch pad, a zipline | `launches`; `ZipLine.build(site, s, from, to, post)` (§4f) |
 | A chairlift | `lift(...)` (§4e) |
 | A Hookshot crossing | `hook(id, from, land, anchors...)` |
 | An anchor that crumbles and falls, a sack that comes down | `weights` with a `Weight`, or `HookBranch.crumbling` and `sack`. `landed` says what happens where it hits (`rooms/hook/Weights`) |
@@ -349,6 +349,8 @@ So far one thing does both on every layer:
 
 - **A sand speeder** for a bigger, open desert, more like a mesa: a hover bike as in Star Wars, steered freely, no Sable.
 - **A zipline** as a layer's own ride. Short ones inside a branch stay as they are.
+
+**How every zipline is built** (james, playtest of 2026-12-28: "ziplines also need to be seriously improved in the sandbox and anywhere else we use them"): `ZipLine.build(site, s, from, to, post)` in `rooms/zip`, never by hand. It sets a post at either end (the upper one higher the steeper the line), a steel cable between their tops and a goal mark in the upper post. A trolley with a yellow bar waits on the cable; click it or the mark. You **hang** under the cable with both hands on the bar, start slowly, get faster the steeper it is (up to 30 blocks a second) and brake before the far post. Sneak lets go with the speed you had. Both sides work the ride out from the line, so it is smooth. `LevelChecks` fails a line that drags a head through rock. Try it: playground, ROPES, **Zipline**.
 - **A glider.**
 
 Later layers choose theirs in their brief.
@@ -475,10 +477,18 @@ Everything else is a rope of our own (`physics/rope`), between any two points:
 
 - **Looks** (`RopeLook`): `ROPE`, `CHAIN` (as thick as Minecraft's), `HEAVY_CHAIN` (a ship's, half a block wide), `CABLE` (dark wire, for what must look tight).
 - **`sag`** is how far the middle hangs below the straight line, in blocks. A tenth of the distance looks right; a line somebody slides down gets less. `RopeCurve.at` gives the points of the same curve.
-- **Ends go on the face** of the block that holds them, not into its middle.
+- **Ends go on the face** of the block that holds them, not into its middle. Every end that touches a block or a body gets an **iron plate with an eye** by itself (james, playtest of 2026-12-28: the chains "arent attached to anything at the ends"). An end in mid-air gets none, and shows that it is wrong.
 - A built rope needs one free cell on its way (air or water) and takes it when `connect()` runs, so what you build later in the same place doesn't matter. Don't let a rope pass through the box of a `Body`: the body would take that cell along.
 - A rope only knows its ends. It hangs through a wall if you hang it through one; a tied one lies on the ground.
 - Try them on the playground: **ROPES**.
+
+
+### 4m. Yellow paint, and what can be pulled
+
+**Decided** (james, playtest of 2026-12-28: "a new custom block we can use for goals everywhere our yellow paint"). Two blocks in `RoomBlocks`, for every layer:
+
+- **`GOAL_MARK`**: yellow with a black target on top. It means *this is where it goes* (the place a trunk, crate or weight has to lie on) or *this is what you use* (the block in a zipline's post). Don't use gold, brass or wool for either, and don't use the mark for decoration.
+- **`PULL_HANDLE`** (`PullHandleBlock.of(colour)`): a weight at the end of a chain, in the colour of what it moves, with arrows running down it. Every chain or rope that is pulled by a click ends in one. The click itself is still a `Site.Interact` on that block.
 
 ### 4l. Torpedo tubes
 

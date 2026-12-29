@@ -8,5 +8,7 @@
   "block.killclaude.sand_wheel": "Wheel",
   "block.killclaude.sink_sand": "Sand",
   "entity.killclaude.sand_wheel": "Wheel",
-  "block.killclaude.valve": "Valve"
+  "block.killclaude.valve": "Valve",
+  "block.killclaude.goal_mark": "Goal Mark",
+  "block.killclaude.pull_handle": "Pull Handle"
 }

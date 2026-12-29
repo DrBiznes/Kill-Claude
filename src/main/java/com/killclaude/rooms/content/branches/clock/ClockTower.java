@@ -9,7 +9,6 @@ import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.GrandfatherEntity;
 import com.killclaude.layout.Wings;
 import com.killclaude.rooms.building.BuildingBlocks;
-import com.killclaude.physics.rope.RopeLook;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -272,14 +271,9 @@ public final class ClockTower {
         s.box(x + 17, feet + 5, z - 6, x + 24, feet + 5, z + 6, Blocks.WAXED_OXIDIZED_CUT_COPPER);
         s.set(x + 20, feet + 5, z, s.look.light);
         WoolStand.build(site, s, ID, x + 20, feet, z - 2, Direction.SOUTH);
-        BlockPos post = new BlockPos(x + 21, feet + 1, z + 4);
-        s.set(post.getX(), feet, post.getZ(), Blocks.DARK_OAK_FENCE);
-        s.set(post.getX(), feet + 1, post.getZ(), Blocks.GOLD_BLOCK);
-        s.box(post.getX(), feet + 2, post.getZ(), post.getX(), feet + 4, post.getZ(), Blocks.DARK_OAK_FENCE);
+        BlockPos post = new BlockPos(x + 21, feet, z + 4);
         int ex = x + 21, ez = z + 36, ey = s.top(ex, ez, f + 14, f - 14) + 1;
-        Vec3 to = new Vec3(ex + 0.5, ey, ez + 0.5);
-        s.box(ex - 1, ey, ez, ex - 1, ey + 4, ez, Blocks.STRIPPED_DARK_OAK_WOOD);
-        s.rope(new Vec3(post.getX() + 0.5, feet + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0.8, RopeLook.ROPE);
+        com.killclaude.rooms.zip.ZipLine.build(site, s, post, new BlockPos(ex, ey, ez + 1), Blocks.STRIPPED_DARK_OAK_WOOD);
         // All three sides are one door. Last, because the line goes through it.
         List<BlockPos> shutters = new ArrayList<>();
         for (int h = 1; h <= 4; h++) {
@@ -289,7 +283,6 @@ public final class ClockTower {
         BlockState shut = Blocks.WAXED_OXIDIZED_COPPER_GRATE.defaultBlockState();
         shutters.forEach(p -> s.set(p.getX(), p.getY(), p.getZ(), shut));
         site.doors.put("clock_shutters", new Site.Door("clock_shutters", shutters, shut, true));
-        site.zips.add(new Site.Zip(post, new Vec3(post.getX() + 0.5, feet + 0.6, post.getZ() + 0.5), to));
         site.route(post.getX() - 1, feet, post.getZ(), ex, ey, ez);
     }
 

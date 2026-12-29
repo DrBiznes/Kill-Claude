@@ -33,6 +33,8 @@ public final class Stage {
     /** How far out the flats and the trapdoors are, and how high a flat hangs. */
     static final int FLAT = 5, TRAP = 9, HANGS = 8, TALL = 4;
     static final Block[] COLOURS = {Blocks.RED_WOOL, Blocks.YELLOW_WOOL, Blocks.BLUE_WOOL, Blocks.LIME_WOOL};
+    /** The handles at the ends of the four ropes, in the same colours. */
+    static final net.minecraft.world.item.DyeColor[] ROPES = {net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.YELLOW, net.minecraft.world.item.DyeColor.BLUE, net.minecraft.world.item.DyeColor.LIME};
     static final BlockState BOARD = Blocks.STRIPPED_BIRCH_WOOD.defaultBlockState(), WARNS = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
     /** What is painted on them in each act, from the bottom. The top row has the colour of the rope. */
     private static final Block[][] PAINT = {{Blocks.GREEN_CONCRETE, Blocks.LIME_CONCRETE, Blocks.LIGHT_BLUE_CONCRETE}, {Blocks.BLUE_CONCRETE, Blocks.CYAN_CONCRETE, Blocks.WHITE_CONCRETE},

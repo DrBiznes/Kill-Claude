@@ -1,5 +1,7 @@
 package com.killclaude.rooms.content.branches.playhouse;
 
+import com.killclaude.rooms.block.PullHandleBlock;
+import net.minecraft.world.item.DyeColor;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
@@ -50,6 +52,8 @@ public final class Playhouse {
     /** The hill on the strips, column by column. */
     private static final int[] HILL = {2, 2, 3, 3, 4, 4, 5, 5, 5, 4, 4, 3, 3, 2, 2};
     private static final Block[] DYES = {Blocks.RED_WOOL, Blocks.ORANGE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.LIGHT_BLUE_WOOL};
+    /** The same five, for the handles that hang at the ends of their chains. */
+    private static final DyeColor[] PULLS = {DyeColor.RED, DyeColor.ORANGE, DyeColor.YELLOW, DyeColor.LIME, DyeColor.LIGHT_BLUE};
 
     private static final Look HOUSE_LOOK = new Look() {
         {
@@ -192,7 +196,7 @@ public final class Playhouse {
             }
             for (BlockPos p : Stage.trapCells(X, FLOOR, Z, i)) s.set(p.getX(), p.getY(), p.getZ(), Stage.BOARD);
             BlockPos rope = Stage.rope(X, F, Z, i);
-            s.set(rope.getX(), rope.getY(), rope.getZ(), Stage.COLOURS[i]);
+            s.set(rope.getX(), rope.getY(), rope.getZ(), PullHandleBlock.of(Stage.ROPES[i]));
             s.box(rope.getX(), F + 2, rope.getZ(), rope.getX(), F + 13, rope.getZ(), Blocks.CHAIN);
             int side = i;
             site.interacts.add(new Site.Interact("play_rope_" + i, rope, (live, player) -> on(live).pull(side, player)));
@@ -242,10 +246,10 @@ public final class Playhouse {
         for (int i = 0; i < Strips.COUNT; i++) {
             strip(i, START[i], (p, state) -> s.set(p.getX(), p.getY(), p.getZ(), state));
             for (int w = 0; w < 3; w++) s.set(X - 1, U - 1, Z - 7 + i * 3 + w, DYES[i]);
-            // Above, the strip that goes up, below, the one that comes down.
+            // The handle has the colour of the strip that goes up, the floor under it that of the one that comes down.
             BlockPos rope = stripRope(i);
-            s.set(rope.getX(), U, rope.getZ(), DYES[Strips.down(i)]);
-            s.set(rope.getX(), U + 1, rope.getZ(), DYES[i]);
+            s.set(rope.getX(), U - 1, rope.getZ(), DYES[Strips.down(i)]);
+            s.set(rope.getX(), U + 1, rope.getZ(), PullHandleBlock.of(PULLS[i]));
             s.box(rope.getX(), U + 2, rope.getZ(), rope.getX(), U + 7, rope.getZ(), Blocks.CHAIN);
             int nth = i;
             site.interacts.add(new Site.Interact("play_strip_" + i, rope, (live, player) -> on(live).pullStrip(nth, player)));
@@ -304,7 +308,7 @@ public final class Playhouse {
         }));
         site.doors.put("play_tree", new Site.Door("play_tree", tree, leaves, true));
         BlockPos rope = new BlockPos(X - 23, F + 1, Z - 2);
-        s.set(rope.getX(), rope.getY(), rope.getZ(), Blocks.LIME_WOOL);
+        s.set(rope.getX(), rope.getY(), rope.getZ(), PullHandleBlock.of(DyeColor.LIME));
         s.box(rope.getX(), F + 2, rope.getZ(), rope.getX(), F + 4, rope.getZ(), Blocks.CHAIN);
         site.interacts.add(new Site.Interact("play_first", rope, (live, player) -> {
             if (live.facts().has(ID, "tree")) return;
