@@ -143,6 +143,7 @@ public final class BossBattle implements Encounter {
         entity.addTag(Site.RUN_TAG);
         entity.moveTo(at.x, at.y, at.z, 180, 0);
         entity.prepare(health * (1 + 0.6 * (party - 1)), round);
+        entity.setDepth(live.run.layer());
         if (boss == null) {
             live.run.say(Component.translatable("killclaude.boss." + spec.entity().getPath() + ".enter"));
             hintAt = ticks + entity.firstHintAfter();
@@ -150,6 +151,8 @@ public final class BossBattle implements Encounter {
         boolean first = boss == null;
         wired = entity;
         spec.onEnter().accept(live, entity);
+        // Before it is sent to anybody, so nobody sees it turn round.
+        entity.facePartyFor(live.playersHere());
         if (boss == null) live.level.playSound(null, BlockPos.containing(at), KcSounds.BOSS_ENTER.value(), SoundSource.HOSTILE, 3, 1);
         live.level.addFreshEntity(entity);
         if (first) Films.bossEnters(entity, live.playersHere());

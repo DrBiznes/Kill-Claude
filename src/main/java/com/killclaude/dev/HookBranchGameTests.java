@@ -91,6 +91,63 @@ public final class HookBranchGameTests {
         });
     }
 
+    /** It trots under a weight that cracks near it, and takes no notice of one across the floor. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 400)
+    public static void sweeperOnlyMindsWhatFallsNearIt(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 126, -10));
+        SweeperEntity boss = EnemyEntities.SWEEPER.get().create(s.level);
+        Vec3 centre = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        java.util.List<Vec3> down = new java.util.ArrayList<>();
+        boss.setArena(new SweeperEntity.Arena() {
+            @Override
+            public Vec3 centre() {
+                return centre;
+            }
+
+            @Override
+            public double radius(int round) {
+                return 12;
+            }
+
+            @Override
+            public java.util.List<Vec3> comingDown() {
+                return down;
+            }
+        });
+        boss.moveTo(centre.x, centre.y, centre.z, 0, 0);
+        boss.prepare(1, 1);
+        s.level.addFreshEntity(boss);
+        // The player stays where it is, so walking after them moves it nowhere.
+        s.player.teleportTo(centre.x, centre.y, centre.z + 2.5);
+        Vec3 far = centre.add(-11, 0, 0), near = centre.add(5, 0, 0);
+        int[] step = {0}, since = {0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            s.player.teleportTo(centre.x, centre.y, centre.z + 2.5);
+            if (boss.getEnemyState() != EnemyState.MOVE && step[0] == 0) return;
+            since[0]++;
+            if (step[0] == 0) {
+                down.add(far);
+                step[0] = 1;
+                since[0] = 0;
+            } else if (step[0] == 1 && since[0] == 30) {
+                s.check(boss.position().distanceTo(far) > 8, "it ran right across the floor to a weight");
+                down.clear();
+                down.add(near);
+                step[0] = 2;
+                since[0] = 0;
+            } else if (step[0] == 2 && boss.position().distanceTo(near) < 0.6) {
+                s.check(since[0] <= 90, "it took " + since[0] + " ticks to a weight five blocks off");
+                step[0] = 3;
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(step[0] == 3, "step " + step[0] + ", " + boss.getEnemyState() + " at " + boss.position().subtract(centre));
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
+    }
+
     /** One handle, one behind it, then two that have to be pulled in a row. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
     public static void stackerComesDownByItsHandles(GameTestHelper helper) {

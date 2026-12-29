@@ -104,6 +104,10 @@ public class EnemyProjectileEntity extends Entity implements KcEnemyProjectile {
         return this.entityData.get(DATA_GROUND_WAVE);
     }
 
+    public ResourceLocation sourceId() {
+        return this.sourceId;
+    }
+
     @Override
     public @Nullable LivingEntity owner() {
         if (this.owner != null && !this.owner.isRemoved()) return this.owner;

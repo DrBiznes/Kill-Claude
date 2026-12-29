@@ -67,6 +67,11 @@ public abstract class BossEntity extends KcEnemyEntity implements com.killclaude
     private int lead, hold;
     private boolean shown;
     private @Nullable RawAnimation pose;
+    /** Its bullet hell, if it has one (docs/BOSSES.md §1b). */
+    private @Nullable Barrage barrage;
+    private boolean barrageAsked;
+    /** Which layer of the run it is met in, from 1. Alone in a test world it is the second. */
+    private int depth = 2;
     /** Where it goes and stays once it is free. */
     protected @Nullable Vec3 perch;
 
@@ -128,6 +133,51 @@ public abstract class BossEntity extends KcEnemyEntity implements com.killclaude
         this.round = Mth.clamp(round, 1, ROUNDS);
         this.entityData.set(DATA_LOST, this.round - 1);
         setHealth(getMaxHealth() * (ROUNDS + 1 - this.round) / ROUNDS);
+    }
+
+    /** Which layer of the run this is, from 1. Deeper, its bullet hell is thicker. */
+    public void setDepth(int depth) {
+        this.depth = Math.max(1, depth);
+    }
+
+    /** What it fires between its own attacks. Null for none, as with every boss of the first layer. */
+    protected @Nullable Barrage.Kit barrageKit() {
+        return Barrage.kitOf(filmId());
+    }
+
+    /** Where those shots start and what is flat for them. */
+    protected Barrage.Frame barrageFrame() {
+        return () -> new Vec3(getX(), floorBelow(), getZ());
+    }
+
+    /** It stands and fights, so its bullet hell may run. Not while it is down, breaking, or still coming in. */
+    protected boolean barrageMayRun() {
+        return switch (getEnemyState()) {
+            case MOVE, AIM, TELEGRAPH, ATTACK, RECOVER -> true;
+            default -> false;
+        };
+    }
+
+    /** For tests and the playground: its next bullet hell begins now. */
+    public boolean barrageNow() {
+        if (this.barrage != null) this.barrage.hurry();
+        return this.barrage != null;
+    }
+
+    public boolean barrageRuns() {
+        return this.barrage != null && this.barrage.runs();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(level() instanceof ServerLevel server) || !isAlive()) return;
+        if (!this.barrageAsked) {
+            this.barrageAsked = true;
+            Barrage.Kit kit = barrageKit();
+            if (kit != null) this.barrage = new Barrage(this, kit, barrageFrame());
+        }
+        if (this.barrage != null) this.barrage.tick(server, barrageMayRun(), this.depth);
     }
 
     /** Health at which this round is lost. */
@@ -368,6 +418,26 @@ public abstract class BossEntity extends KcEnemyEntity implements com.killclaude
         this.lead = lead;
         this.hold = hold;
         this.entityData.set(DATA_WAITS, !this.watchers.isEmpty() && lead > 0);
+    }
+
+    /**
+     * It looks at the party it comes in before, as its film is shot from their side (docs/CAMERA.md §4a). A boss that is only
+     * looked at from one side keeps the way it was put down.
+     */
+    public void facePartyFor(Collection<? extends Entity> party) {
+        if (filmedFrom() != null || party.isEmpty()) return;
+        double x = 0, z = 0;
+        for (Entity member : party) {
+            x += member.getX() - getX();
+            z += member.getZ() - getZ();
+        }
+        if (x * x + z * z < 0.25) return;
+        faceFilm(yawOf(x, z));
+    }
+
+    /** Turned for its film. A boss that hangs on something goes round it. */
+    protected void faceFilm(float yaw) {
+        turnTo(yaw, 360);
     }
 
     /** This player doesn't watch its film any more: nobody waits for them, and their say isn't needed to skip it. */

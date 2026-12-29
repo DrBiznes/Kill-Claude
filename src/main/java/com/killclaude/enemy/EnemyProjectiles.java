@@ -50,7 +50,7 @@ public final class EnemyProjectiles {
                                                         ResourceLocation sourceId, int lifetimeTicks, boolean groundWave) {
         if (color == ProjectileColor.WHITE) throw new IllegalArgumentException("WHITE is the floor-telegraph colour, not a projectile colour");
         if (direction.lengthSqr() < 1.0e-8) return null;
-        if (liveCount(level) >= cap(level)) return null;
+        if (liveCount(level) >= cap(level) * dense) return null;
 
         double speed = Mth.clamp(blocksPerSecond / 20.0, MIN_SPEED, MAX_SPEED);
         EnemyProjectileEntity projectile = new EnemyProjectileEntity(EnemyEntities.ENEMY_PROJECTILE.get(), level);
@@ -64,6 +64,19 @@ public final class EnemyProjectiles {
 
     /** All there is to know about a shot, for a {@link com.killclaude.enemy.mod.Modifier} that wants more of them. */
     public record Shot(Vec3 center, Vec3 direction, double blocksPerSecond, ProjectileColor color, float damage, ResourceLocation sourceId, int lifetimeTicks, boolean groundWave) {}
+
+    /** How much more than the cap may be in the air, while a boss's barrage fires (docs/BOSSES.md §1b). */
+    private static double dense = 1;
+
+    /** Fires these shots under a cap that is {@code scale} times the usual one. Server thread only. */
+    public static void dense(double scale, Runnable shots) {
+        dense = scale;
+        try {
+            shots.run();
+        } finally {
+            dense = 1;
+        }
+    }
 
     /** Set while a shot is repeated, so that no modifier hears of its own shots. */
     private static boolean again;

@@ -57,8 +57,9 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
     private static final float ROCK_DAMAGE = 5, ANCHOR_DAMAGE = 4, BALL_DAMAGE = 3, SLIDE_DAMAGE = 3;
     private static final float ROCK_LENGTH = 6, ROCK_HALF = 1.6f, ANCHOR_RADIUS = 2.2f;
     private static final int ROCK_BEAT = 14, ANCHOR_LANDS = 8, ANCHOR_COMES_BACK = 14, LOOSE_FOR = 160;
-    private static final int[] ROCKS = {2, 2, 3}, BALLS = {3, 4, 4};
-    private static final int WAVE_BALLS = 3;
+    /** More of them since james asked for "seriously more intense bullet hell": the lanes between are what you read. */
+    private static final int[] ROCKS = {2, 2, 3}, BALLS = {4, 6, 7};
+    private static final int WAVE_BALLS = 5;
     private static final String ROCK_THRICE = "rock_thrice";
     private static final RawAnimation ANIM_SLIDE = RawAnimation.begin().thenLoop("slide");
 
@@ -591,6 +592,27 @@ public class SkipperEntity extends BossEntity implements FloorMarks {
             EnemyProjectiles.spawn(server, this, start, end.subtract(start), 10, ProjectileColor.ORANGE, BALL_DAMAGE, KcIds.id("skipper_ball"), 60);
         }
         playEnemySound(SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.3f);
+    }
+
+    /** Its bullet hell lies on the deck as it tips, like everything else of it. Not while it slides: that is the players' moment. */
+    @Override
+    protected Barrage.Frame barrageFrame() {
+        return new Barrage.Frame() {
+            @Override
+            public Vec3 from() {
+                return deck(along, across);
+            }
+
+            @Override
+            public Vec3 way(Vec3 flat) {
+                return deck(along + flat.x, across + flat.z).subtract(deck(along, across)).normalize();
+            }
+        };
+    }
+
+    @Override
+    protected boolean barrageMayRun() {
+        return super.barrageMayRun() && Math.abs(sliding) < 0.1;
     }
 
     // ---------------------------------------------------------------- what clients see

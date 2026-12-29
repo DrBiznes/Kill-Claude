@@ -2466,7 +2466,7 @@ public final class RunSelfTest {
                 tries = 0;
             }
             EnemyState state = on(boss::getEnemyState);
-            Friend helper = on(boss::helper);
+            Friend helper = on(boss::helping);
             FriendEntity friend = on(boss::friend);
             if (state != last && state == EnemyState.TELEGRAPH) attacks++;
             boolean fresh = state != last;
@@ -2594,7 +2594,7 @@ public final class RunSelfTest {
             } else if (helper == Friend.HIGH_STRIKER && ready && go) {
                 tries++;
                 fallOn(run, boss, friend, shots, round);
-            } else if (round == 3 && go) {
+            } else if (on(boss::lampsOut) < TutorialEntity.LAMPS && go) {
                 tries++;
                 lamp(run, boss, middle, shots);
             } else {
