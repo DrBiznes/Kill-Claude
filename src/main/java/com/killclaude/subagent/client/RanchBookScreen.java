@@ -4,6 +4,7 @@ import com.killclaude.KcIds;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.subagent.Clothes;
+import com.killclaude.subagent.Errand;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Postcard;
 import com.killclaude.subagent.Ranch;
@@ -48,6 +49,8 @@ public final class RanchBookScreen extends Screen {
     private static final ResourceLocation SKIN = KcIds.id("textures/entity/claude/rancher.png");
     private static final ItemStack BUNDLE = new ItemStack(Items.BUNDLE);
     private static final List<ItemStack> POTS = List.of(new ItemStack(Blocks.GOLD_BLOCK), new ItemStack(Blocks.ORANGE_WOOL), new ItemStack(Blocks.MAGMA_BLOCK));
+    /** What each errand's parcel is on the meadow, in the errands' order. */
+    private static final List<ItemStack> PARCELS = List.of(new ItemStack(Items.CHEST), new ItemStack(Items.BRUSH), new ItemStack(Items.PAPER));
     private static final int IDLE_LINES = 4;
 
     private int x, y;
@@ -262,6 +265,10 @@ public final class RanchBookScreen extends Screen {
             g.drawCenteredString(font, Ui.fit(font, what, MODEL - 8), mx + MODEL / 2, my + high - 12, Ui.OAT_DARK);
         }
         if (along(one)) Ui.star(g, mx + MODEL - 11, my + 4, 3, Ui.CLAY_LIGHT);
+        if (!one.wrapped() && in(mouseX, mouseY, mx, my, MODEL, high)) {
+            tip = List.of(Component.translatable("killclaude.ranch.book.record.runs", one.runs(), one.wins()).getVisualOrderText(), Component.translatable("killclaude.ranch.book.record.errands", one.errands()).getVisualOrderText());
+            about = says("record");
+        }
     }
 
     /** What it does, whether it comes along, and its hat, scarf and paint. */
@@ -305,6 +312,23 @@ public final class RanchBookScreen extends Screen {
             tip = List.of(paint.title().getVisualOrderText());
             about = has ? says(on ? "wash" : "paint") : Component.translatable("killclaude.ranch.paint.none." + paint.id());
         }
+        int ex = errandsX();
+        g.drawString(font, Component.translatable("killclaude.ranch.book.errand"), ex, sy, Ui.OAT_DARK, false);
+        for (Errand errand : Errand.values()) {
+            int sx = ex + errand.ordinal() * (SLOT + SLOT_GAP);
+            boolean open = things.open(errand), on = errand == one.sent(), over = in(mouseX, mouseY, sx, sy + 10, SLOT, SLOT);
+            slot(g, sx, sy + 10, true, on, over);
+            g.renderItem(PARCELS.get(errand.ordinal()), sx + 2, sy + 12);
+            if (!open) g.fill(sx + 1, sy + 11, sx + SLOT - 1, sy + 10 + SLOT - 1, 0xA0000000 | Ui.SLATE & 0xFFFFFF);
+            if (!over) continue;
+            tip = List.of(Component.translatable("killclaude.errand." + errand.id()).getVisualOrderText(),
+                    Component.translatable("killclaude.ranch.book.errand.brought", things.brought(errand), errand.brings().size()).withStyle(s -> s.withColor(Ui.OAT_DARK & 0xFFFFFF)).getVisualOrderText());
+            about = says(!open ? "errand.done" : on ? "errand.off" : "errand." + errand.id());
+        }
+    }
+
+    private int errandsX() {
+        return rightX() + Ranch.PAINTS.size() * (SLOT + SLOT_GAP) + 9;
     }
 
     private void slot(GuiGraphics g, int sx, int sy, boolean has, boolean on, boolean over) {
@@ -368,6 +392,12 @@ public final class RanchBookScreen extends Screen {
             for (int i = 0; i < Ranch.PAINTS.size(); i++) {
                 if (!in(mx, my, rx + i * (SLOT + SLOT_GAP), sy + 10, SLOT, SLOT) || !herd().hasPaint(Ranch.PAINTS.get(i))) continue;
                 send(Action.PAINT, one, Ranch.PAINTS.get(i).id());
+                click();
+                return true;
+            }
+            for (Errand errand : Errand.values()) {
+                if (!in(mx, my, errandsX() + errand.ordinal() * (SLOT + SLOT_GAP), sy + 10, SLOT, SLOT)) continue;
+                send(Action.PLAN, one, errand.id());
                 click();
                 return true;
             }

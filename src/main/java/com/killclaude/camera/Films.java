@@ -16,6 +16,7 @@ import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -69,8 +70,20 @@ public final class Films {
         return false;
     }
 
+    /**
+     * Something that is no boss comes in with a boss's film: a game's machine during its countdown. Nothing waits for the film,
+     * so nobody is shielded and everybody skips it for themselves.
+     */
+    public static void enters(Entity filmed, Collection<ServerPlayer> players) {
+        if (!(filmed instanceof Filmed film)) return;
+        FilmPayload payload = new FilmPayload(Kind.BOSS, filmed.getId(), Intro.of(film).ticks());
+        for (ServerPlayer player : players) if (!player.isSpectator() && player.connection != null && player.connection.hasChannel(payload)) KcNetwork.sendToPlayer(player, payload);
+    }
+
     private static void seen(ServerPlayer player, FilmSeenPayload payload) {
-        if (!(player.level().getEntity(payload.entity()) instanceof BossEntity boss)) return;
+        Entity filmed = player.level().getEntity(payload.entity());
+        if (payload.skip() && filmed instanceof Filmed && !(filmed instanceof BossEntity)) KcNetwork.sendToPlayer(player, new FilmPayload(Kind.SKIP, payload.entity(), 0));
+        if (!(filmed instanceof BossEntity boss)) return;
         if (payload.skip()) boss.votes(player.getUUID());
         else boss.seen(player.getUUID());
         // Everybody who still watches reads how many want it skipped. The boss ends it on its next tick if that is all of them.
