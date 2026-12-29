@@ -245,7 +245,7 @@ public final class WeaponLoot {
 
     /**
      * The sort this roll goes to outright, or null for one that comes up as for anyone. The starting set pulls, and so does each of the
-     * three items that say so ({@link Passive#pulls}); together as chances that don't depend on each other. Takes one number from
+     * three items that say so ({@link Passive#pulls}): the items first, the set from what they leave. Takes one number from
      * {@code random} for a player, whatever they carry. Not on a chest the director leans.
      *
      * @param set whether what they began with counts. Not at the weapon shrine, which is how one gets away from it
@@ -255,27 +255,32 @@ public final class WeaponLoot {
         double at = random.nextDouble();
         if (lean != null) return null;
         double[] pull = pulls(p, set);
-        double all = 0;
-        for (double one : pull) all += one;
         for (Kind kind : Kind.values()) {
-            // Two sorts that are both nearly sure share the roll.
-            at -= pull[kind.ordinal()] / Math.max(1, all);
+            at -= pull[kind.ordinal()];
             if (at < 0) return kind;
         }
         return null;
     }
 
-    /** How often a weapon is of each sort outright, by {@link Kind}'s ordinal. */
+    /**
+     * How often a weapon is of each sort outright, by {@link Kind}'s ordinal. The items go first, and share the roll if they ask for
+     * more than all of it. The starting set takes its part of what they leave: that is how an item for another sort gets one away from it.
+     */
     public static double[] pulls(ServerPlayer player, boolean set) {
         double[] out = new double[Kind.values().length];
-        Kind began = set ? favourite(player) : null;
+        double items = 0;
         for (Passive passive : Passive.values()) {
             Kind kind = passive.pulls();
             if (kind == null) continue;
-            double items = LootTuning.PULL * passive.strength(ItemServer.count(player, passive));
-            out[kind.ordinal()] = 1 - (1 - (kind == began ? LootTuning.KIT_WEAPON : 0)) * (1 - items);
+            out[kind.ordinal()] += LootTuning.PULL * passive.strength(ItemServer.count(player, passive));
+            items += out[kind.ordinal()];
         }
-        if (began != null && out[began.ordinal()] == 0) out[began.ordinal()] = LootTuning.KIT_WEAPON;
+        if (items > 1) {
+            for (int i = 0; i < out.length; i++) out[i] /= items;
+            items = 1;
+        }
+        Kind began = set ? favourite(player) : null;
+        if (began != null) out[began.ordinal()] += (1 - items) * LootTuning.KIT_WEAPON;
         return out;
     }
 
