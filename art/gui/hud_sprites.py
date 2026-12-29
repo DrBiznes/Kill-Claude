@@ -199,6 +199,32 @@ grid("locator/monument", [
     ".....k.....",
 ])
 
+# A market stall: striped awning over a counter. Only on the maps.
+grid("locator/shop", [
+    ".kkkkkkk.",
+    "kyWyWyWyk",
+    "kyWyWyWyk",
+    "kkkkkkkkk",
+    ".kc...ck.",
+    ".kc...ck.",
+    "kkkkkkkkk",
+    "kCCCCCCCk",
+    "kkkkkkkkk",
+])
+
+# A shrine nobody has used: a standing stone with a flame.
+grid("locator/shrine", [
+    "....k....",
+    "...kyk...",
+    "..kyWyk..",
+    "...kyk...",
+    "..kkkkk..",
+    "..kiiik..",
+    "..kiiik..",
+    ".kiiiiik.",
+    ".kkkkkkk.",
+])
+
 grid("locator/bell", [
     "...kkk...",
     "..kyyyk..",

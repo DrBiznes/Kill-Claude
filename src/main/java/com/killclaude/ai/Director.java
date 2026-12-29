@@ -504,7 +504,8 @@ public final class Director implements SavePart {
         if (money == null) return;
         ((ModelBrain) brain).tally().forEach((kind, tally) -> write("tokens", kind.name().toLowerCase(java.util.Locale.ROOT) + ": " + tally));
         write("cost", Money.text(money.run()) + ", " + missed + " of " + answers + " answers from the stand-in");
-        if (answers > 0) tellHost(Component.translatable("killclaude.director.cost", Money.text(money.run()), answers, missed));
+        // Once, when the run is over. Each layer is a run of its own in here, and the count goes on into the next one.
+        if (answers > 0 && run.outcome() != Run.Outcome.NEXT) tellHost(Component.translatable("killclaude.director.cost", Money.text(money.run()), answers, missed));
     }
 
     // ---- Asking ----------------------------------------------------------------------------------
@@ -790,6 +791,18 @@ public final class Director implements SavePart {
     /** How often a card has ended this way. */
     public int count(Happening.Kind kind) {
         return counts.getOrDefault(kind, 0);
+    }
+
+    /** The card that waits for this player's answer, for their HUD, or null. */
+    com.killclaude.net.@Nullable OfferPayload offer(ServerPlayer player) {
+        return run.outcome() != null ? null : table.offer(player);
+    }
+
+    /** The key for yes or for no, as good as using the note or walking away from it. */
+    void answer(ServerPlayer player, boolean yes) {
+        if (run.outcome() != null || table.note(player) == null) return;
+        if (yes) table.use(player);
+        else table.refuse(player);
     }
 
     /** What this player can click to say yes to a card, or null. */

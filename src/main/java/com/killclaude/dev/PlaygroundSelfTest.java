@@ -477,6 +477,8 @@ public final class PlaygroundSelfTest {
     public static volatile boolean holdList;
     /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on a passive, 3 on a slot for ammo, 4 clicks a passive with the right button, 5 on the weapon in hand. 6 is the pause screen, for two seconds: the script stands still with the game. */
     public static volatile int openInventory;
+    /** The HUD's layout screen: 1 opens it, 2 moves and sizes a part, 3 puts everything back and closes it. 0 when done. */
+    public static volatile int openLayout;
 
     /** The swap window: the inventory slot the mouse is on, or -1, and whether it is clicked there. */
     public static volatile int swapSlot = -1;

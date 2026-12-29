@@ -62,6 +62,30 @@ public final class PlaygroundSelfTestClient {
         mc.options.keySprint.setDown(keys.contains("g"));
     }
 
+    private static int laidOut;
+
+    /** The layout screen, as a mouse would use it. */
+    private static void layout(Minecraft mc) {
+        int step = PlaygroundSelfTest.openLayout;
+        if (step == laidOut) return;
+        laidOut = step;
+        if (step == 1) mc.setScreen(new com.killclaude.client.hud.HudLayoutScreen(null));
+        if (!(mc.screen instanceof com.killclaude.client.hud.HudLayoutScreen screen)) return;
+        int[] box = com.killclaude.client.hud.HudLayout.Part.PARTY.box(screen.width, screen.height);
+        double x = box[0] + 10, y = box[1] + 10;
+        if (step == 2) {
+            screen.mouseClicked(x, y, 0);
+            screen.mouseDragged(x + 60, y + 40, 0, 60, 40);
+            screen.mouseReleased(x + 60, y + 40, 0);
+            for (int i = 0; i < 5; i++) screen.mouseScrolled(x + 60, y + 40, 0, 1);
+        }
+        if (step == 3) {
+            screen.mouseClicked(x, y, 1);
+            screen.onClose();
+            PlaygroundSelfTest.openLayout = laidOut = 0;
+        }
+    }
+
     private static void inventory(Minecraft mc) {
         if (PlaygroundSelfTest.openInventory == 6) {
             if (mc.screen == null) mc.pauseGame(false);
@@ -152,6 +176,7 @@ public final class PlaygroundSelfTestClient {
             JumpRobot.tick(mc, PlaygroundSelfTest.jumping);
             mc.options.keyPlayerList.setDown(PlaygroundSelfTest.holdList);
             inventory(mc);
+        layout(mc);
             swap(mc);
             boolean rightDown = rightHeld && mc.options.keyUse.isDown();
             mc.options.keyUse.setDown(PlaygroundSelfTest.holdUse);

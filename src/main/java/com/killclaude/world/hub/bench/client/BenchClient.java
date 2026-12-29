@@ -1,6 +1,7 @@
 package com.killclaude.world.hub.bench.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.HudLayoutScreen;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.run.Temperature;
 import com.killclaude.world.hub.bench.Bench;
@@ -79,6 +80,11 @@ public final class BenchClient {
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult);
             return;
         }
+        if (dial == Dial.HUD) {
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.LEVER_CLICK, 1));
+            mc.setScreen(new HudLayoutScreen(null));
+            return;
+        }
         double before = share(dial);
         turn(mc.options, dial, mc.player.isShiftKeyDown() ? -1 : 1);
         double now = share(dial);
@@ -97,7 +103,7 @@ public final class BenchClient {
             case MOUSE -> step(options.sensitivity(), way, 20);
             case VIEW -> step(options.fov(), way, 5, 30, 110);
             case DISTANCE -> step(options.renderDistance(), way, 2, 2, farthest());
-            case TEMPERATURE -> {}
+            case TEMPERATURE, HUD -> {}
             case BOBBING, SUBTITLES, FULLSCREEN -> {
                 OptionInstance<Boolean> option = lever(options, dial);
                 option.set(!option.get());
@@ -141,6 +147,8 @@ public final class BenchClient {
             case MOUSE -> options.sensitivity().get();
             case VIEW -> Mth.inverseLerp(options.fov().get(), 30.0, 110.0);
             case DISTANCE -> Mth.inverseLerp(options.renderDistance().get(), 2.0, farthest());
+            // Up while the layout is open.
+            case HUD -> Minecraft.getInstance().screen instanceof HudLayoutScreen ? 1 : 0;
             case TEMPERATURE -> 0;
             default -> lever(options, dial).get() ? 1 : 0;
         };
@@ -157,6 +165,7 @@ public final class BenchClient {
             case BOBBING -> "options.viewBobbing";
             case SUBTITLES -> "options.showSubtitles";
             case FULLSCREEN -> "options.fullscreen";
+            case HUD -> "killclaude.hud.layout.title";
         });
     }
 
@@ -168,6 +177,7 @@ public final class BenchClient {
             case MOUSE -> percent(share(dial) * 2);
             case VIEW -> Component.literal(Integer.toString(options.fov().get()));
             case DISTANCE -> Component.translatable("options.chunks", options.renderDistance().get());
+            case HUD -> Component.translatable("killclaude.hud.layout.bench");
             default -> CommonComponents.optionStatus(lever(options, dial).get());
         };
     }

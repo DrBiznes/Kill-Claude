@@ -177,6 +177,10 @@ item("swap_space", [  # a pocket with two arrows that change places
     "................", ".kkkkkkkkkkkkkk.", ".kbbbbbbbbbbbBk.", ".kbkkkkkkkkkkBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.",
     ".kbbbbbbbttbbBk.", ".kbttttttTttbBk.", ".kbbbbbbbttbbBk.", ".kbbbaabbbbbbBk.", ".kbaaAaaaaaabBk.", ".kbbbaabbbbbbBk.",
     ".kbbbbbbbbbbbBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.", "................"])
+item("site_map", [  # a folded map with a chest marked on it and a dotted way there
+    "................", ".kkkk.kkkk.kkkk.", ".kwwwkWWWkwwwwk.", ".kwkwkWWWkwyywk.", ".kwwkkWkWkwyywk.", ".kwwwkkWWkwwwwk.",
+    ".kwwwkWkWkwkwwk.", ".kwwwkWWkkkwwwk.", ".kwwwkWWWkwwwwk.", ".kwaakWWWkwwwwk.", ".kwaakWWWkwwwwk.", ".kwwwkWWWkwwwwk.",
+    ".kwwwkWWWkwwwwk.", ".kkkk.kkkk.kkkk.", "................", "................"])
 
 # What keeps you alive.
 item("checksum_ring", [

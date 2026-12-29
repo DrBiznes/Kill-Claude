@@ -157,6 +157,9 @@ MODELS = {
     "swap_space": [
         box(-1, -1.5, -1.3, 1, 1.1, 0, "b"), box(-1.15, 0.4, -1.5, 1.15, 1.4, 0, "B"), box(-0.3, -0.1, -1.6, 0.3, 0.6, -1.4, "y"),
         box(-0.7, -0.75, -1.4, 0.7, -0.45, -1.3, "t"), box(-0.7, -1.2, -1.4, 0.7, -0.9, -1.3, "a")],
+    # A rolled map on the belt, on the other side of the buckle, with its ribbon.
+    "site_map": [
+        box(-0.7, -1.9, -1.4, 0.7, 1.9, 0, "w"), box(-0.5, -2.1, -1.2, 0.5, 2.1, -0.2, "W"), box(-0.8, -0.3, -1.5, 0.8, 0.3, 0, "a")],
     # A little table strapped to the thigh, with an arrow under it: this is going down.
     "drop_table": band(2.15, 2.15, -0.4, 0.3, 0.3, "k", z=2.3) + [
         box(-1.9, 0.6, -2.3, 1.9, 1.3, 0, "o"), box(-1.9, 1.3, -2.3, 1.9, 1.5, 0, "b"), box(-1.8, -1.9, -2.2, -1.2, 0.6, -1.6, "B"), box(1.2, -1.9, -2.2, 1.8, 0.6, -1.6, "B"),

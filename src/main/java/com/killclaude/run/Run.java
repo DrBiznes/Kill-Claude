@@ -14,6 +14,7 @@ import com.killclaude.layout.FinalBoss;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Wings;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.net.RunScreenPayload;
 import com.killclaude.net.RunStatusPayload;
 import com.killclaude.net.SayPayload;
 import com.killclaude.rooms.finale.FinalBosses;
@@ -1147,7 +1148,8 @@ public final class Run {
         player.setHealth(player.getMaxHealth());
         audience().forEach(p -> p.sendSystemMessage(Component.translatable(fellInMain.contains(player.getUUID()) ? "killclaude.run.downed.main" : stage() ? "killclaude.run.downed.stage" : "killclaude.run.downed", player.getDisplayName())));
         if (nobodyLeft()) finish(Outcome.WIPED);
-        else title(player, Component.translatable("killclaude.run.ghost"), Component.translatable(fellInMain.contains(player.getUUID()) ? "killclaude.run.ghost.main" : ghostWaits()));
+        else KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.DOWN, 0, Component.translatable("killclaude.run.ghost"),
+                List.of(Component.translatable(fellInMain.contains(player.getUUID()) ? "killclaude.run.ghost.main" : ghostWaits()))));
     }
 
     private String ghostWaits() {
@@ -1329,7 +1331,8 @@ public final class Run {
         if (how == Outcome.LEFT || stage() && (how == Outcome.WON || how == Outcome.NEXT)) return;
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
         for (ServerPlayer player : audience()) {
-            if (how != Outcome.QUIT) title(player, Component.translatable(key), Component.translatable(key + ".sub"));
+            // Their own banner (client/hud/RunOver), not a title: it stays until the way out.
+            if (how != Outcome.QUIT) KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, how.ordinal(), Component.translatable(key), List.of(Component.translatable(key + ".sub"))));
             level.playSound(null, player.blockPosition(), how == Outcome.WON || how == Outcome.NEXT ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.WITHER_DEATH,
                     SoundSource.PLAYERS, 0.5f, 1f);
         }
@@ -1623,18 +1626,22 @@ public final class Run {
             return;
         }
         int seconds = progress.ticks / 20;
+        Outcome shown = outcome == null || outcome == Outcome.NEXT ? Outcome.LEFT : outcome;
         for (ServerPlayer player : players) {
-            player.sendSystemMessage(Component.translatable("killclaude.results.title",
-                    Component.translatable("killclaude.results." + (outcome == null || outcome == Outcome.NEXT ? Outcome.LEFT : outcome).name().toLowerCase(java.util.Locale.ROOT)),
-                    world().title()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-            player.sendSystemMessage(Component.translatable("killclaude.results.line", String.format("%d:%02d", seconds / 60, seconds % 60), progress.woolsBefore + progress.placed.size(), progress.rooms, progress.kills, progress.chests));
-            com.killclaude.stats.Summary.lines(this, player).forEach(player::sendSystemMessage);
+            Component title = Component.translatable("killclaude.results.title", Component.translatable("killclaude.results." + shown.name().toLowerCase(java.util.Locale.ROOT)), world().title());
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable("killclaude.results.line", String.format("%d:%02d", seconds / 60, seconds % 60), progress.woolsBefore + progress.placed.size(), progress.rooms, progress.kills, progress.chests));
+            lines.addAll(com.killclaude.stats.Summary.lines(this, player));
             if (!progress.finds.isEmpty()) {
                 Component list = net.minecraft.network.chat.ComponentUtils.formatList(progress.finds, Component.literal(", "));
-                player.sendSystemMessage(Component.translatable("killclaude.results.finds", list).withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable("killclaude.results.finds", list).withStyle(ChatFormatting.GRAY));
             }
-            if (outcome == Outcome.LEFT) player.sendSystemMessage(Component.translatable("killclaude.run.left").withStyle(ChatFormatting.GRAY));
-            player.sendSystemMessage(Component.translatable("killclaude.results.seed", String.valueOf(runSeed())).withStyle(ChatFormatting.DARK_GRAY));
+            if (outcome == Outcome.LEFT) lines.add(Component.translatable("killclaude.run.left").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("killclaude.results.seed", String.valueOf(runSeed())).withStyle(ChatFormatting.DARK_GRAY));
+            // The chat keeps it, and whoever won or lost reads it as a page (client/menu/ResultsScreen).
+            player.sendSystemMessage(title.copy().withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            lines.forEach(player::sendSystemMessage);
+            if (shown == Outcome.WON || shown == Outcome.WIPED) KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.RESULTS, shown.ordinal(), title, lines));
         }
     }
 

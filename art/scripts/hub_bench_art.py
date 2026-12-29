@@ -136,9 +136,9 @@ model("dial_handle", {"textures": {"metal": "killclaude:block/dial_metal", "part
                       "elements": [around([7.3, 7.3, 3.4], [8.7, 8.7, 8.6], brass, brass), around([6.6, 6.6, 1.6], [9.4, 9.4, 4], red, red)]})
 turned = {"north": 0, "east": 90, "south": 180, "west": 270}
 states = {}
-for sets in ("volume", "music", "view", "mouse", "distance", "bobbing", "subtitles", "fullscreen"):
+for sets in ("volume", "music", "view", "mouse", "distance", "bobbing", "subtitles", "fullscreen", "hud"):
     for facing, y in turned.items():
-        states[f"facing={facing},sets={sets}"] = {"model": "killclaude:block/" + ("dial_lever" if sets in ("bobbing", "subtitles", "fullscreen") else "dial"), "y": y}
+        states[f"facing={facing},sets={sets}"] = {"model": "killclaude:block/" + ("dial_lever" if sets in ("bobbing", "subtitles", "fullscreen", "hud") else "dial"), "y": y}
 with open(os.path.join(ASSETS, "blockstates/dial.json"), "w") as f: json.dump({"variants": states}, f, indent=2); f.write("\n")
 with open(os.path.join(ASSETS, "blockstates/temperature_dial.json"), "w") as f:
     json.dump({"variants": {f"facing={facing},half={half}": {"model": "killclaude:block/temperature_dial" + ("_top" if half == "upper" else ""), "y": y}

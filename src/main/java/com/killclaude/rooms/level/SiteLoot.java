@@ -7,6 +7,8 @@ import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.ShopPlan;
+import com.killclaude.net.LocatorPayload;
+import com.killclaude.run.Locator;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.items.PackRules;
@@ -140,6 +142,34 @@ public final class SiteLoot implements SavePart {
 
     public Map<BlockPos, Offer> offers() {
         return offers;
+    }
+
+    /** How many chests and shrines a Site Map shows at once: the nearest. */
+    private static final int FINDS = 6;
+
+    /**
+     * For the locator bar and the maps (HUD_AND_UI §2a): every shop here as one mark that only the maps show, and for whoever carries a
+     * Site Map the nearest chests they haven't opened and shrines nobody has used.
+     */
+    public List<LocatorPayload.Entry> marks(ServerPlayer player, boolean finds) {
+        List<LocatorPayload.Entry> out = new ArrayList<>();
+        // One mark for a shop, however many shelves it has.
+        List<BlockPos> shops = new ArrayList<>();
+        for (BlockPos shelf : offers.keySet()) if (shops.stream().noneMatch(shop -> shop.closerThan(shelf, 16))) shops.add(shelf);
+        for (BlockPos shop : shops) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, shop, "killclaude.goal.shop"));
+        if (!finds) return out;
+        List<LocatorPayload.Entry> found = new ArrayList<>();
+        for (Site.ChestSpot chest : dealt.keySet()) if (!opened(chest, player)) found.add(mark(Locator.Kind.CHEST, LocatorPayload.FLAG_FIND, chest.pos(), "killclaude.goal.find.chest"));
+        for (Site.Shrine shrine : live.site.shrines) if (!live.facts().has(SHRINE, shrine.id())) found.add(mark(Locator.Kind.SHRINE, LocatorPayload.FLAG_FIND, shrine.pos(), "killclaude.goal.find.shrine"));
+        Vec3 from = player.position();
+        found.sort(java.util.Comparator.comparingDouble(e -> from.distanceToSqr(e.x(), e.y(), e.z())));
+        out.addAll(found.subList(0, Math.min(FINDS, found.size())));
+        return out;
+    }
+
+    private LocatorPayload.Entry mark(Locator.Kind kind, int flags, BlockPos local, String name) {
+        Vec3 at = Vec3.atCenterOf(live.site.world(local));
+        return new LocatorPayload.Entry(kind.ordinal(), flags, at.x, at.y, at.z, null, Component.translatable(name), 0xFFFFFF);
     }
 
     /** The chests in play this run. */

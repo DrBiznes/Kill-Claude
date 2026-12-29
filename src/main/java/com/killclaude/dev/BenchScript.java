@@ -29,8 +29,8 @@ final class BenchScript {
         // The first look at a far plot takes its time.
         press(buttons, "bench/stand", 100);
         for (Dial dial : Dial.values()) {
-            // Fullscreen changes the window the pictures are taken in.
-            if (dial == Dial.FULLSCREEN || dial == Dial.TEMPERATURE) continue;
+            // Fullscreen changes the window the pictures are taken in, and the last lever opens a menu.
+            if (dial == Dial.FULLSCREEN || dial == Dial.TEMPERATURE || dial == Dial.HUD) continue;
             Vec3 at = Vec3.atCenterOf(Bench.at(left, Direction.NORTH, dial));
             then(12, p -> {
                 p.teleportTo(at.x, p.getY(), at.z - 1.9);

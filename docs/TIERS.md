@@ -229,7 +229,7 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 |---|---|---|
 | Common | **Headroom**, **Low Latency**, **Stack Trace**, **Warm Cache**, **Lazy Loading**, **Retry**, **Backport**, **Memory Leak**, **High Confidence**, **Checksum Ring**, **Rate Limit Bracelet**, **Rounding Ring**, **Grace Period** | Bigger Context |
 | Uncommon | Moving: **Tail Call**, **Drop Table**, **Bounce Buffer**, **Skip Connection** (§7), **Air Gap**, **Gradient Descent**. The bands: **Warm Boot Band**, **Cold Boot Band**. The rest: **Fine-Tune**, **Autocomplete**, **Hot Reload**, **Chain of Thought**, **Lucky Seed**, **Positive Feedback**, **Burn Rate**, **Webhook**, **Bug Report**, **Heartbeat Pendant**, **Firewall Bracelet**, **Backoff Anklet** | Overfit, Fork, Ricochet Policy, Rubber Duck, Sandbox Bracelet, Warm Standby Locket |
-| Rare | **Zero-Shot**, **Attention Head**, **Backprop**, **Rollback**, **Swap Space**, **Segfault**, **Failover Necklace**, **Circuit Breaker** | Recursion, Last Token |
+| Rare | **Zero-Shot**, **Attention Head**, **Backprop**, **Rollback**, **Swap Space**, **Site Map**, **Segfault**, **Failover Necklace**, **Circuit Breaker** | Recursion, Last Token |
 | Legendary | **Cascading Failure**, **Orphan Process**, **Fan-Out**, **Broadcast Storm**, **Blast Radius**, **Critical Path**, **Cherry-Pick** | System Prompt, Bottomless Context, Second Opinion (needs a new effect) |
 
 **Only in the locals' shops** ([LOCALS.md](LOCALS.md) §4), all Rare: **Pretraining**, **Overfitting**, **Frozen Weights**, **Token Limit**, **Regularization**, **Quick Draw**. No chest and no odds count them.
@@ -251,7 +251,7 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 ## 6a. Whom an item suits
 
 Every weapon and passive has tags. They are a hint for whoever chooses between items, first of all Claude as the director ([AI_DIRECTOR.md](AI_DIRECTOR.md)): an item suits someone whose weapons share a tag with it. No weapon is Speed, Tanky or Healing: those go by how someone plays or how hurt they are.
-Swap Space has none, because it suits everyone alike. Chests use only the tag of your starting weapon (§3), shops none. Whether an item does anything at all for you is a separate question (`Passive.useful`, §3). **Claude's call.**
+Swap Space and Site Map have none, because they suit everyone alike. Chests use only the tag of your starting weapon (§3), shops none. Whether an item does anything at all for you is a separate question (`Passive.useful`, §3). **Claude's call.**
 
 | Tag | Means | Weapons | Passives |
 |---|---|---|---|

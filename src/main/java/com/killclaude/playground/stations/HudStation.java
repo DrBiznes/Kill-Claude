@@ -8,7 +8,9 @@ import com.killclaude.layout.Wings;
 import com.killclaude.net.BuildsPayload;
 import com.killclaude.net.HudPayload;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.net.OfferPayload;
 import com.killclaude.net.ProcPayload;
+import com.killclaude.net.RunScreenPayload;
 import com.killclaude.net.RunStatusPayload;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
@@ -17,6 +19,7 @@ import com.killclaude.playground.StationButton;
 import com.killclaude.rooms.text.FloatingTextEntity;
 import com.killclaude.rooms.text.TextModule;
 import com.killclaude.run.HudFeed;
+import com.killclaude.run.Run;
 import com.killclaude.run.Temperature;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -32,6 +35,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
@@ -103,6 +107,13 @@ public final class HudStation extends BasicStation {
                     flood = flood > 0 ? 0 : FLOOD_TICKS;
                     flooded = player.getUUID();
                 }),
+                StationButton.action("offer", "Claude's offer", "30 s, Y or N", player -> {
+                    offered = player.getUUID();
+                    offerLeft = OFFER_TICKS;
+                }),
+                StationButton.action("lost", "Game over", "then the page", player -> over(player, Run.Outcome.WIPED)),
+                StationButton.action("won", "Victory", "then the page", player -> over(player, Run.Outcome.WON)),
+                StationButton.toggle("ghost", "Down", () -> ghost != null ? "you are a ghost" : "as a ghost", HudStation::ghost),
                 StationButton.action("text", "Text in the air", "and two chats", HudStation::text),
                 StationButton.action("clear", "Clear", "all of it", player -> clear()));
     }
@@ -123,6 +134,42 @@ public final class HudStation extends BasicStation {
             TEXTS.add(at);
         }
         textLevel = player.serverLevel();
+    }
+
+    private static final int OFFER_TICKS = 600, PAGE_AFTER = 80;
+    private static @Nullable UUID offered, ended, ghost;
+    private static int offerLeft, endedFor;
+    private static boolean cleared;
+    private static Run.Outcome endedHow = Run.Outcome.WIPED;
+
+    /** The banner now and the page a few seconds later, as at the end of a run. */
+    private static void over(ServerPlayer player, Run.Outcome how) {
+        String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
+        KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, how.ordinal(), Component.translatable(key), List.of(Component.translatable(key + ".sub"))));
+        ended = player.getUUID();
+        endedFor = PAGE_AFTER;
+        endedHow = how;
+    }
+
+    private static void page(ServerPlayer player) {
+        Component title = Component.translatable("killclaude.results.title", Component.translatable("killclaude.results." + endedHow.name().toLowerCase(java.util.Locale.ROOT)), Component.translatable("killclaude.map.terraces"));
+        KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.RESULTS, endedHow.ordinal(), title, List.of(
+                Component.translatable("killclaude.results.line", "23:41", 2, 14, 187, 9), Component.translatable("killclaude.results.seed", "1234"))));
+    }
+
+    /** Into a ghost and back. In a run only going down does it. */
+    private static void ghost(ServerPlayer player) {
+        if (ghost != null) {
+            ghost = null;
+            player.setGameMode(GameType.CREATIVE);
+            HudFeed.EXTRA_PARTY.removeIf(member -> member.id().equals(player.getUUID()));
+            return;
+        }
+        ghost = player.getUUID();
+        if (HudFeed.EXTRA_PARTY.isEmpty()) members(false);
+        HudFeed.EXTRA_PARTY.add(new HudPayload.Member(player.getUUID(), player.getGameProfile().getName(), 0, 20, true));
+        player.setGameMode(GameType.SPECTATOR);
+        KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.DOWN, 0, Component.translatable("killclaude.run.ghost"), List.of(Component.translatable("killclaude.run.ghost.sub"))));
     }
 
     private static void clearTexts() {
@@ -176,6 +223,7 @@ public final class HudStation extends BasicStation {
         HudFeed.EXTRA_PARTY.add(new HudPayload.Member(FRIENDS[0], "mira", 16, 20, false));
         HudFeed.EXTRA_PARTY.add(new HudPayload.Member(FRIENDS[1], "tobes", Math.max(1, Math.round(health)), 24, false));
         HudFeed.EXTRA_PARTY.add(new HudPayload.Member(FRIENDS[2], "junowithalongname", down ? 0 : 20, 20, down));
+        if (ghost != null) HudFeed.EXTRA_PARTY.add(new HudPayload.Member(ghost, "you", 0, 20, true));
     }
 
     /** @param passives each followed by how many */
@@ -192,11 +240,29 @@ public final class HudStation extends BasicStation {
         boss = wave = null;
         flood = 0;
         flooded = null;
+        offerLeft = endedFor = 0;
+        // The banner goes with the next tick, and the ghost stands up.
+        cleared = true;
         HudFeed.clearExtras();
     }
 
     private static void tick(ServerTickEvent.Post event) {
         if (!HudFeed.EXTRA_PARTY.isEmpty() && ++partyAge % 5 == 0) members(thirdDown);
+        if (offerLeft > 0 && event.getServer().getPlayerList().getPlayer(offered) instanceof ServerPlayer player) {
+            offerLeft -= 1;
+            if (offerLeft % 10 == 0) KcNetwork.sendToPlayer(player, offerLeft == 0 ? OfferPayload.NONE : new OfferPayload(true, Component.translatable("killclaude.director.note.last_bet.head"),
+                    Component.translatable("killclaude.director.note.last_bet"), offerLeft, OFFER_TICKS, 1, 3));
+        }
+        if (cleared) {
+            cleared = false;
+            if (event.getServer().getPlayerList().getPlayer(ended) instanceof ServerPlayer player) {
+                KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.RESULTS, Run.Outcome.LEFT.ordinal(), Component.empty(), List.of()));
+                KcNetwork.sendToPlayer(player, OfferPayload.NONE);
+            }
+            if (ghost != null && event.getServer().getPlayerList().getPlayer(ghost) instanceof ServerPlayer player) ghost(player);
+            ended = null;
+        }
+        if (endedFor > 0 && --endedFor == 0 && event.getServer().getPlayerList().getPlayer(ended) instanceof ServerPlayer player) page(player);
         if (flood > 0) flood--;
         if (flood > 0 && event.getServer().getPlayerList().getPlayer(flooded) instanceof ServerPlayer player) {
             FLOOD.forEach((passive, every) -> {

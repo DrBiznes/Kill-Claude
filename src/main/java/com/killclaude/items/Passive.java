@@ -45,6 +45,8 @@ public enum Passive {
     BACKPROP("backprop", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE, BuildTag.AREA)),
     /** Opens a whole row of the pack, once: {@link PackRules}. */
     SWAP_SPACE("swap_space", Tier.RARE, Stacking.LINEAR, Set.of()),
+    /** Puts chests you haven't opened and shrines nobody has used on the locator bar and the maps: {@code SiteLoot.marks}. Once. */
+    SITE_MAP("site_map", Tier.RARE, Stacking.LINEAR, Set.of()),
     // What builds are made of: Procs
     /** Luck itself, and what it does to everything else, is {@link Luck}. */
     LUCKY_SEED("lucky_seed", Tier.UNCOMMON, Stacking.upTo(4), BuildTag.of(BuildTag.CHANCE, BuildTag.CRIT)),
@@ -142,7 +144,7 @@ public enum Passive {
             case FAN_OUT -> ItemServer.count(player, WEBHOOK) + ItemServer.count(player, AUTOCOMPLETE) + ItemServer.count(player, ORPHAN_PROCESS) > 0;
             case BUG_REPORT -> Procs.leavesEffects(player);
             // A second one opens nothing.
-            case SWAP_SPACE -> player.getInventory().countItem(ItemModule.item(this)) == 0;
+            case SWAP_SPACE, SITE_MAP -> player.getInventory().countItem(ItemModule.item(this)) == 0;
             default -> true;
         };
     }

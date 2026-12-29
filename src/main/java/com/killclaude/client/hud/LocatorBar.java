@@ -29,8 +29,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The locator bar (HUD_AND_UI §2a), in the vanilla XP bar's place: teammates' faces and
- * your next goals, placed by direction relative to where you look. A goal far off also has its sign standing over
- * the place itself, seen through anything: icon, and near the crosshair its name and distance. Off to the side → pinned to the
+ * your next goals, placed by direction relative to where you look. Nothing stands over the place itself: the bar is the only
+ * waypoint (james, playtest of 28 Dec). Off to the side → pinned to the
  * bar's end with a pointer; well above or below → an arrow. The marker you look straight at puts
  * its distance where the XP level number would be. Hidden when there is nothing to show.
  * Client thread only.
@@ -45,6 +45,8 @@ public final class LocatorBar {
     private static final ResourceLocation BRANCH = KcIds.id("hud/locator/branch");
     private static final ResourceLocation MONUMENT = KcIds.id("hud/locator/monument");
     private static final ResourceLocation BELL = KcIds.id("hud/locator/bell");
+    private static final ResourceLocation SHOP = KcIds.id("hud/locator/shop");
+    private static final ResourceLocation SHRINE = KcIds.id("hud/locator/shrine");
     private static final ResourceLocation ARROW_UP = KcIds.id("hud/locator/arrow_up");
     private static final ResourceLocation ARROW_DOWN = KcIds.id("hud/locator/arrow_down");
     private static final ResourceLocation EDGE_LEFT = KcIds.id("hud/locator/edge_left");
@@ -103,7 +105,7 @@ public final class LocatorBar {
     static void render(GuiGraphics g, LocalPlayer player, int w, int h, float partialTick, long now) {
         naming = false;
         List<MapViewPayload.Place> places = Minimap.places();
-        if (entries.isEmpty() && places.isEmpty()) return;
+        if (entries.stream().allMatch(LocatorPayload.Entry::mapOnly) && places.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         int cx = w / 2;
         int barY = h - HudTuning.LOCATOR_FROM_BOTTOM;
@@ -112,6 +114,8 @@ public final class LocatorBar {
         float yaw = player.getViewYRot(partialTick);
         List<Placed> placed = new ArrayList<>();
         for (LocatorPayload.Entry e : entries) {
+            // Only the maps have it.
+            if (e.mapOnly()) continue;
             Locator.Kind kind = kind(e);
             Vec3 target = new Vec3(e.x(), e.y(), e.z());
             // A teammate the client can see: use its smooth position rather than the last update.
@@ -149,7 +153,7 @@ public final class LocatorBar {
         for (int i = 0; i < placed.size(); i++) marker(g, mc, placed.get(i), barY, i * 100, now);
         if (focus == null) {
             // With one goal its distance always shows, whichever way you look.
-            List<Placed> goals = placed.stream().filter(p -> p.entry() != null && p.kind() != Locator.Kind.TEAMMATE).toList();
+            List<Placed> goals = placed.stream().filter(p -> p.entry() != null && p.kind() != Locator.Kind.TEAMMATE && !p.entry().find()).toList();
             if (goals.size() == 1) focus = goals.get(0);
         }
         if (focus == null) return;
@@ -178,41 +182,6 @@ public final class LocatorBar {
                 : pitch > HudTuning.LOCATOR_VERTICAL_DEGREES ? 1 : pitch < -HudTuning.LOCATOR_VERTICAL_DEGREES ? -1 : 0;
         return new Placed(e, place, kind, x, pinned, rel < 0 ? -1 : 1, vertical, Math.sqrt(flat * flat + dy * dy));
     }
-    /** The signs over far goals. Drawn before the rest of the HUD, so that nothing of it is covered. */
-    static void renderSigns(GuiGraphics g, LocalPlayer player, float partialTick) {
-        Font font = Minecraft.getInstance().font;
-        Vec3 eye = player.getEyePosition(partialTick);
-        LocatorPayload.Entry named = null;
-        float[] namedAt = null;
-        double nearest = HudTuning.SIGN_NAME_PX;
-        for (LocatorPayload.Entry e : entries) {
-            if (e.label() == null || kind(e) == Locator.Kind.TEAMMATE) continue;
-            Vec3 target = new Vec3(e.x(), e.y() + 1, e.z());
-            double distance = target.distanceTo(eye);
-            float alpha = Mth.clamp((float) (distance - HudTuning.SIGN_FROM_BLOCKS) / 6, 0, 1);
-            float[] at = alpha <= 0 ? null : ScreenPoint.of(g, target);
-            if (at == null) continue;
-            g.pose().pushPose();
-            g.pose().translate(Ui.snap(at[0] - 4.5), Ui.snap(at[1] - 4.5), 0);
-            icon(g, kind(e), e.colour(), 0, 0, 1, alpha);
-            g.pose().popPose();
-            double off = Math.hypot(at[0] - g.guiWidth() / 2f, at[1] - g.guiHeight() / 2f);
-            if (off < nearest) {
-                nearest = off;
-                named = e;
-                namedAt = at;
-            }
-        }
-        if (named == null) return;
-        String text = named.label().getString() + "  " + Math.round(new Vec3(named.x(), named.y(), named.z()).distanceTo(eye));
-        int w = font.width(text) + 9;
-        g.pose().pushPose();
-        g.pose().translate(Ui.snap(namedAt[0] - w / 2.0), Ui.snap(namedAt[1] + 8), 0);
-        Ui.panel(g, 0, 0, w, 15, 0xFF000000 | (named.colour() == 0xFFFFFF ? Ui.EDGE : named.colour()));
-        g.drawString(font, text, 5, 4, Ui.IVORY, false);
-        g.pose().popPose();
-    }
-
     /** A goal's icon in the 9 by 9 pixels from {@code x}, {@code y}. */
     public static void icon(GuiGraphics g, Locator.Kind kind, int colour, int x, int y, float shade, float alpha) {
         ResourceLocation icon = switch (kind) {
@@ -221,6 +190,8 @@ public final class LocatorBar {
             case BRANCH -> BRANCH;
             case MONUMENT -> MONUMENT;
             case BELL -> BELL;
+            case SHOP -> SHOP;
+            case SHRINE -> SHRINE;
             default -> EXIT;
         };
         RenderSystem.enableBlend();

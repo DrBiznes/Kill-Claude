@@ -7,6 +7,7 @@ import com.killclaude.director.FightRules;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.PassiveItem;
 import com.killclaude.items.Tokens;
+import com.killclaude.net.OfferPayload;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.show.CrateShow;
@@ -93,6 +94,9 @@ final class Table {
     private final List<Entity> note = new ArrayList<>();
     @NotSaved(NOTE)
     private Vec3 noteSpot = Vec3.ZERO;
+    /** What the note says, for the box in the HUD. */
+    @NotSaved(NOTE)
+    private Component head = Component.empty(), body = Component.empty();
     /** Who has said yes to what everybody has to say yes to. */
     @NotSaved(NOTE)
     private final Set<UUID> yes = new HashSet<>();
@@ -205,6 +209,8 @@ final class Table {
             case LAST_BET -> new ItemStack(Items.BELL);
             default -> new ItemStack(Items.PAPER);
         };
+        this.head = head;
+        this.body = body;
         Component how = Component.translatable(all && living().size() > 1 ? "killclaude.director.note.how_all" : "killclaude.director.note.how").withStyle(ChatFormatting.GRAY);
         CompoundTag text = new CompoundTag();
         text.putString("id", "minecraft:text_display");
@@ -267,6 +273,16 @@ final class Table {
     /** What this player can click to say yes, or null if nothing waits for their answer. */
     @Nullable Entity note(ServerPlayer player) {
         return card != null && card.card().asksEveryone() ? player.isSpectator() || yes.contains(player.getUUID()) ? null : box : who.equals(player.getUUID()) ? box : null;
+    }
+
+    /** The note as this player's HUD shows it, with the time it has left, or null if nothing waits for their answer. */
+    @Nullable OfferPayload offer(ServerPlayer player) {
+        if (card == null || noteAt == null || note(player) == null) return null;
+        boolean all = card.card().asksEveryone();
+        int total = all ? OFFER_ALL : OFFER;
+        List<ServerPlayer> living = living();
+        return new OfferPayload(true, head, body, Math.max(0, total - (run.ticks() - since)), total, all && living.size() > 1 ? (int) living.stream().filter(p -> yes.contains(p.getUUID())).count() : 0,
+                all && living.size() > 1 ? living.size() : 0);
     }
 
     private List<ServerPlayer> living() {

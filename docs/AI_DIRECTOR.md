@@ -250,7 +250,7 @@ The same settings also stand in the hub as things you use, with his usage as gra
 | Test | Asks him one question and shows his answer, or says in plain words what is wrong |
 | What he remembers | Comes with his memory (harness §8, D5): read it and delete it |
 
-After a run the host reads what it cost, and how many answers the stand-in had to give.
+After a run the host reads what it cost, and how many answers the stand-in had to give. Once, when the run is over: each layer is a run of its own in the code, and the line used to come at every crossing (playtest of 28 Dec).
 
 ### Whose key
 - **The host's own.** Friends who join need nothing and never see it. The game runs on the host's machine, so that is where the calls are made.

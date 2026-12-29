@@ -7,6 +7,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.enemy.KcEnemy;
 import com.killclaude.follower.WalkingClaude;
+import com.killclaude.net.KcNetwork;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunEvents;
 import com.killclaude.run.RunManager;
@@ -88,6 +89,9 @@ public final class Directors {
         RunEvents.listen((of, event) -> {
             if (of == run && director != null) director.told(event);
         });
+        KcNetwork.onOfferAnswer = (payload, player) -> {
+            if (director != null && run != null && run.has(player)) director.answer(player, payload.yes());
+        };
         Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
             if (director != null && ctx.owner() instanceof ServerPlayer) director.table.hit(ctx);
         });
@@ -112,6 +116,28 @@ public final class Directors {
             }
         }
         if (run != null && director != null) director.tick();
+        offers();
+    }
+
+    /** Who has his offer in their HUD right now. */
+    private static final java.util.Set<java.util.UUID> OFFERED = new java.util.HashSet<>();
+
+    /** Twice a second: the note that waits for a player's answer, for the box in their HUD. One last word when it is gone. */
+    private static void offers() {
+        if (run == null || director == null) {
+            OFFERED.clear();
+            return;
+        }
+        if (run.ticks() % 10 != 0) return;
+        for (ServerPlayer player : run.party()) {
+            var offer = director.offer(player);
+            if (offer != null) {
+                OFFERED.add(player.getUUID());
+                KcNetwork.sendToPlayer(player, offer);
+            } else if (OFFERED.remove(player.getUUID())) {
+                KcNetwork.sendToPlayer(player, com.killclaude.net.OfferPayload.NONE);
+            }
+        }
     }
 
     /** The next run is for trying out this card: he plays it as often as he can, with our lines. */

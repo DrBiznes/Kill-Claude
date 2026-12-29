@@ -46,8 +46,4 @@ public final class HudTuning {
     public static final double LOCATOR_FAR_BLOCKS = 48;
     public static final float LOCATOR_FAR_SHADE = 0.6f;
     public static final long LOCATOR_DOWNED_BLINK_MS = 250;
-    /** A goal further off than this has a sign over the place itself. */
-    public static final double SIGN_FROM_BLOCKS = 14;
-    /** The sign nearest the crosshair, within this many px of it, also says its name and distance. */
-    public static final double SIGN_NAME_PX = 48;
 }

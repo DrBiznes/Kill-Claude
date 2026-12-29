@@ -1,5 +1,6 @@
 package com.killclaude.client.map;
 
+import com.killclaude.client.hud.HudLayout;
 import com.killclaude.client.hud.LocatorBar;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.combat.CombatZones;
@@ -157,8 +158,7 @@ public final class Minimap {
         Settings s = Settings.get();
         s.minimapCorner = Settings.Corner.TOP_RIGHT;
         s.minimapCentered = false;
-        s.minimapOffsetX = s.minimapOffsetY = MARGIN + FRAME;
-        s.minimapSize = SIZE;
+        place(s);
         s.minimapShape = Settings.Shape.SQUARE;
         s.minimapFrame = Settings.Frame.NONE;
         s.minimapLockNorth = true;
@@ -185,6 +185,23 @@ public final class Minimap {
         settled = true;
     }
 
+    /** Where the player put it and how big ({@code HudLayout}). Diorama counts from the top right corner, and its sizes go in steps of 8. */
+    private static void place(Settings s) {
+        Minecraft mc = Minecraft.getInstance();
+        HudLayout.Part part = HudLayout.Part.MAP;
+        int size = Math.max(40, Math.round(SIZE * part.size() / 8) * 8);
+        s.minimapSize = size;
+        s.minimapOffsetX = Math.max(FRAME, MARGIN + FRAME - part.dx(mc.getWindow().getGuiScaledWidth()));
+        s.minimapOffsetY = Math.max(FRAME, MARGIN + FRAME + part.dy(mc.getWindow().getGuiScaledHeight()));
+    }
+
+    /** The layout changed. */
+    public static void laidOut() {
+        if (!settled) return;
+        place(Settings.get());
+        Settings.get().apply();
+    }
+
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (!settled) return;
@@ -199,6 +216,8 @@ public final class Minimap {
         Settings s = Settings.get();
         s.minimap = view != MapFeed.View.NONE;
         s.minimapPixelsPerBlock = inside() ? ZOOM_INSIDE : ZOOM_OPEN;
+        // The window or the GUI scale may have changed, and the offsets are shares of the screen.
+        place(s);
     }
 
     // ---- What we draw over it --------------------------------------------------------------------
@@ -232,6 +251,8 @@ public final class Minimap {
             if (!teammate && Math.hypot(dx, dy) < PIN) continue;
             // Off the map: held at its edge, in the right direction.
             double reach = size / 2.0 - PIN, over = Math.max(Math.abs(dx), Math.abs(dy)) / reach;
+            // A shop or a chest is no goal: it shows once it is on the map.
+            if (over > 1 && (entry.mapOnly() || entry.find())) continue;
             if (over > 1) {
                 dx /= over;
                 dy /= over;
