@@ -31,6 +31,14 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - Every world has its own sky, weather, songs and loading bar.
 - **Weather:** each world has its own, drawn by the mod Particle Rain. Snow in Cold Storage, dust storms in the deserts.
 - **The hub has day and night:** 7 minutes of day, 3 of night, and the lighthouse shines.
+- **The hub is rebuilt:** the storage is the great hall, with a ledger at the storekeeper. The starting kits have a pavilion, the worktables a workshop, each Keeper a bay. The monument and the trophy house are gone.
+- **The museum:** a gallery upstairs for every boss you have beaten, and the whole bestiary on the curator's screen.
+- **Practice range:** its Claude hands out weapons, items and kits to try in the hub.
+- **PvP arena:** a ring behind the range to fight friends in, kits only, with a scoreboard.
+- **Lost Subagents** walk with you once helped, and each world's has a task of its own.
+- **At the ranch:** sneak and click a Subagent to pet it. An errand board sends them all one way.
+- **Ziplines are rebuilt:** you hang under a trolley, speed up downhill, and sneak lets go.
+- **Toy Boat:** the hold's barrels are powder kegs.
 - **Twelve newer Minecraft songs.** The playtest pack brings them.
 - New models for all chests, the mystery box and the shrines.
 
@@ -39,6 +47,12 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Achievements:** one for each locked item and weapon. The list is in the pause menu.
 - **Modifiers:** rules for a whole run, set by the host at the gate. First one, **Greed:** a bought chest opens only for whoever pays first.
 - **Boss intros:** every boss has a short film. Jump skips it once everybody has pressed it.
+- **Bosses** fire bullet patterns between their attacks from the second layer on. The Tutorial's lights go first in every round.
+- **The Keeper takes you on:** after a layer's boss, talk to the freed Keeper to go to the next layer.
+- Tokens stay behind when you go on to the next layer.
+- Wool is carried in the off hand, and nothing else goes there.
+- You can walk back out of a branch through its door and start another.
+- A rolling barrel knocks you off your feet.
 - **Tokens:** every branch pays the same, 200 on layer 1. Later layers pay and charge more. Food costs about as much as a small chest.
 - New character animations.
 
@@ -56,6 +70,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **What's new:** this list, behind the page icon on the main menu.
 - The pause menu is a floor plan.
 - **The rancher's book:** click him to pick, dress, paint and name any Subagent you own.
+- **HUD layout:** move and size each part of the HUD, from Options.
+- **Claude's offers** also stand in the HUD: Y for yes, N for no.
+- **New screens** for being down, for watching, and for the end of a run.
 - Item notifications are small tiles in the upper left.
 
 **Fixes**
