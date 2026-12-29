@@ -4,6 +4,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.rooms.content.hub.HubTubes;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.world.hub.people.Lines;
 import com.killclaude.world.tube.MailmanEntity;
 import com.killclaude.world.tube.TubeMap;
@@ -27,6 +28,7 @@ import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -140,6 +142,30 @@ public final class TubeGameTests {
                     }
                 }
             }
+        }
+        helper.succeed();
+    }
+
+    /** No post of the hub's tubes stands on a road or at its edge: a party walks up from the landing without one in its way. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void noTubePostStandsOnARoad(GameTestHelper helper) {
+        Land land = HubTubes.land();
+        for (boolean before : new boolean[] {true, false}) {
+            Site site = Levels.get(before ? "homestead_before" : "homestead").join();
+            TubeNet net = HubTubes.net(before);
+            int posts = 0;
+            for (TubeNet.Line line : net.lines()) {
+                TubePath pipe = TubePath.pipe(net, line);
+                for (double at : TubeStation.posts(pipe)) {
+                    Vec3 p = pipe.at(at);
+                    int x = (int) Math.floor(p.x), z = (int) Math.floor(p.z);
+                    // A post is there if its copper cap is.
+                    if (!site.volume.at(x, TubeStation.postTop(p), z).is(Blocks.WAXED_CUT_COPPER)) continue;
+                    posts++;
+                    helper.assertTrue(!land.paved(x, z) && land.toRoad(x, z) > 4, site.id + ": a tube post stands on the road at " + x + ", " + z);
+                }
+            }
+            helper.assertTrue(posts > 10, site.id + ": only " + posts + " posts hold the tubes up");
         }
         helper.succeed();
     }
