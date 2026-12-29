@@ -31,6 +31,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The gift shop:** each player buys two of its three things.
 - **First run:** a local stops Claude at the start of The Terraces and tells you where to go.
 - **What to do next** is written under the minimap.
+- **Seven new wands:** Callback, Bubble Sort, Extended Thinking, Spin Lock, Floating Point, Overclock, Cutting Edge.
+- **Between layers** the party goes up in beams of light and comes down on the other side.
+- **The hub** is a step faster to walk, and the ring's lever says what it is set to.
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
@@ -44,6 +47,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** A chest a friend opens stays shut for you.
 - **(fix)** Weapon shrine cards show the price from further off, and what the next gamble costs.
 - **(fix)** The Frontier's games: their hosts start them, hoops mark the Derby's line, and a showdown follows heat 3.
+- **(fix)** Claude in the hub no longer jumps a few blocks before he walks off.
+- **(fix)** Old Man Mythos and the Sonnet at the campfire sit on the ground, not in it.
 
 ## 0.2.0
 
