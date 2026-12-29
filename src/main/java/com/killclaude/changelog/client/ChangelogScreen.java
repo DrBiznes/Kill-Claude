@@ -62,13 +62,15 @@ public final class ChangelogScreen extends Screen {
         this.from = from;
         notes = News.read();
         List<Version> all = notes.versions();
-        wipIsThis = !current.isEmpty() && all.stream().noneMatch(v -> !v.wip() && v.name().equals(current)) && all.stream().anyMatch(v -> v.wip() && !v.name().equals(current));
+        wipIsThis = !current.isEmpty() && all.stream().noneMatch(v -> !v.wip() && (v.name().equals(current) || current.startsWith(v.name() + "-"))) && all.stream().anyMatch(v -> v.wip() && !v.name().equals(current));
         for (int i = 0; i < all.size(); i++) if (isThis(all.get(i))) chosen = i;
         News.markRead();
     }
 
+    /** Every build of a version (0.2.0-b5) reads that version's one entry (0.2.0). */
     private boolean isThis(Version version) {
-        return version.wip() ? wipIsThis : version.name().equals(current);
+        if (version.wip()) return wipIsThis;
+        return version.name().equals(current) || current.startsWith(version.name() + "-");
     }
 
     private Component label(Version version) {
@@ -79,6 +81,7 @@ public final class ChangelogScreen extends Screen {
     /** Beside the version's name: its day, or that it is not out. */
     private Component when(Version version) {
         if (version.wip()) return wipIsThis ? Component.empty() : Component.translatable("killclaude.changelog.next.after", version.name());
+        if (version.date().isEmpty()) return Component.empty();
         try {
             return Component.literal(DAY.format(LocalDate.parse(version.date())));
         } catch (DateTimeParseException e) {

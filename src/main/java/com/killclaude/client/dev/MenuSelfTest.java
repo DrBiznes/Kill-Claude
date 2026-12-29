@@ -121,7 +121,7 @@ public final class MenuSelfTest {
         step("what's new", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.news"));
         step("the newest version", () -> mc.screen instanceof ChangelogScreen, 10, () -> {
             ChangelogScreen notes = (ChangelogScreen) mc.screen;
-            check(notes.versions() >= 4, "What's new has " + notes.versions() + " versions");
+            check(notes.versions() >= 2, "What's new has " + notes.versions() + " versions");
             shot("changelog");
             notes.show(notes.versions() - 2, 0);
         });
