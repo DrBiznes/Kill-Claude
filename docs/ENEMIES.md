@@ -408,6 +408,10 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Throw Exception** (`throw_exception`): a javelin whose head is an exclamation mark, a long clay blade and a bead behind it. In flight: `JavelinRenderer`.
     - **Heavy Load** (`heavy_load`): a stick far too thin for the boulder that is tied to its top with cord. Two small glowing eyes or runes in the stone.
     - **Dark Mode** (`dark_mode`): a black rod that holds a dark ball in a thin silver crescent. Black and silver, no purple.
+    - **The seven wands of 2026-12-29** have stand-in models from `art/items/spell_models.py`, plain boxes. Better ones are welcome, same ids, about the size of Dark Mode: **Callback** (`callback`), an ivory rod that holds a ring of
+      light on edge; **Bubble Sort** (`bubble_sort`), a bubble pipe with a hoop and three bubbles leaving it; **Extended Thinking** (`extended_thinking`), a small brass bow across the rod with an arrow of light drawn on it;
+      **Spin Lock** (`spin_lock`), steel vanes wound round the head like a turbine; **Floating Point** (`floating_point`), a silver rod whose dark stone hangs free over the tip in a tilted ring; **Overclock** (`overclock`), a burnt
+      rod with a heat sink for a head and fire between the fins; **Cutting Edge** (`cutting_edge`), the hilt of a sword with a short blade of light, a Legendary.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

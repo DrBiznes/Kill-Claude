@@ -394,6 +394,13 @@ To cast, you switch to a spell item and press a button. There are three kinds:
 | **Book of Full Attention** | Book, 1 | None | A huge beam that follows your look for three seconds |
 | **Heavy Load** | Wand | Earth | Rocks out of the floor. Big spell: a whole piece of the ground, thrown |
 | **Dark Mode** | Wand | Night | Splinters that find their target. Big spell: a dark moon that swallows shots and bursts |
+| **Callback** | Wand | Light | A ring that flies out and comes back through everyone. Big spell: three big rings |
+| **Bubble Sort** | Wand | Water | Slow bubbles that burst on what they touch. Big spell: a huge bubble that carries light enemies off and bursts |
+| **Extended Thinking** | Wand | Light | Hold to draw an arrow, stronger the longer. Big spell: three whole arrows at once |
+| **Spin Lock** | Wand | Wind | Blades of wind that shove. Big spell: a whirlwind that takes light enemies round with it |
+| **Floating Point** | Wand | Weight | Balls that throw enemies into the air. Big spell: everyone in a circle floats up and is thrown at the floor |
+| **Overclock** | Wand | Fire | A stream of fire. Big spell: rings of fire pillars round you |
+| **Cutting Edge** | Wand | Light | Crescents through everyone. Big spell: a sword of light ten blocks long, swung across the room |
 | **Scroll of Interrupt** | Scroll | None | Our "blank", §2.6 |
 | **Scrolls of Undo, Firewall, Meteor Shower** | Scroll | | Back three seconds; a wall against shots; ten meteors ([MAGIC.md](MAGIC.md) §2) |
 
