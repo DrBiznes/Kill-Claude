@@ -122,6 +122,28 @@ public final class ItemGameTests {
         });
     }
 
+    /** A full hotbar is no way to miss a branch's tool: the last thing on it makes room, and comes back when the tool goes. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void lentToolFindsRoom(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 102, -20));
+        Item tool = Tool.HOOKSHOT.item();
+        for (int i = 0; i < 8; i++) s.player.getInventory().setItem(i, new ItemStack(Items.BREAD, i + 1));
+        s.player.getInventory().setItem(8, new ItemStack(Items.APPLE, 2));
+        ToolServer.lend(s.player, Tool.HOOKSHOT);
+        s.check(s.player.getInventory().getItem(8).is(tool), "no tool on a full hotbar");
+        s.check(s.player.getInventory().countItem(Items.APPLE) == 0, "what made room is still carried");
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(20, () -> {
+            s.check(s.player.getInventory().countItem(Items.APPLE) == 0 && s.player.getInventory().countItem(tool) == 1, "it came back while the tool was there");
+            ToolServer.lend(s.player, null);
+        });
+        helper.runAtTickTime(60, () -> {
+            s.check(s.player.getInventory().countItem(tool) == 0 && s.player.getInventory().countItem(Items.APPLE) == 2, "what made room did not come back: " + s.player.getInventory().countItem(Items.APPLE));
+            s.done();
+        });
+    }
+
     /** Nobody hangs on a rope whose tool is back on its stand. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)

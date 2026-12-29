@@ -4,13 +4,16 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.items.PackRules;
+import com.killclaude.rooms.level.Site;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
@@ -71,6 +74,10 @@ public final class ToolServer {
         if (player.getInventory().clearOrCountMatchingItems(stack -> stack.is(tool.item()), -1, player.inventoryMenu.getCraftSlots()) == 0) return;
         // Off the rope before it goes.
         HookEntity.drop(player);
+        // What made room for it comes back: there is a slot for it now.
+        for (ItemEntity item : player.serverLevel().getEntities(EntityTypeTest.forClass(ItemEntity.class), e -> player.getUUID().equals(e.getTarget()) && e.getTags().contains(Site.RUN_TAG))) {
+            item.teleportTo(player.getX(), player.getY() + 0.5, player.getZ());
+        }
         player.containerMenu.broadcastChanges();
         player.inventoryMenu.slotsChanged(player.getInventory());
     }
@@ -101,9 +108,18 @@ public final class ToolServer {
         Inventory inv = player.getInventory();
         if (player.containerMenu.getCarried().is(tool.item()) || inv.contains(stack -> stack.is(tool.item()))) return;
         ItemStack stack = new ItemStack(tool.item());
-        // With no free slot, say so and wait: the next check tries again.
-        if (!PackRules.hasRoom(inv, stack)) player.displayClientMessage(PackRules.full(stack), true);
-        else if (inv.add(stack)) player.inventoryMenu.broadcastChanges();
+        if (PackRules.hasRoom(inv, stack)) {
+            if (inv.add(stack)) player.inventoryMenu.broadcastChanges();
+            return;
+        }
+        // A branch can't be played without its tool, so the last thing on the hotbar makes room. It lies at their feet, theirs alone,
+        // and comes after them when the tool is handed back.
+        int last = Inventory.getSelectionSize() - 1;
+        ItemStack out = inv.getItem(last);
+        inv.setItem(last, stack);
+        PackRules.give(player, out);
+        player.sendSystemMessage(Component.translatable("killclaude.tool.room", out.getHoverName(), stack.getHoverName()));
+        player.inventoryMenu.broadcastChanges();
     }
 
     private static void onToss(ItemTossEvent event) {

@@ -1506,7 +1506,8 @@ public final class RunSelfTest {
                     Site.Loan loan = site == null ? null : site.site.tools.get(run.placeOf(player));
                     return loan != null && loan.tool() == tool && site.facts().has("progress", loan.fact()) ? 1 : 0;
                 });
-                check(has == should, player.getScoreboardName() + " has " + has + " of " + tool + " in " + on(() -> run.placeOf(player)) + " " + when + ", not " + should);
+                check(has == should, player.getScoreboardName() + " has " + has + " of " + tool + " in " + on(() -> run.placeOf(player)) + " " + when + ", not " + should
+                        + (has < should ? "; hotbar " + on(() -> java.util.stream.IntStream.range(0, 9).mapToObj(i -> player.getInventory().getItem(i).getItem().toString()).toList()) : ""));
             }
         }
     }
