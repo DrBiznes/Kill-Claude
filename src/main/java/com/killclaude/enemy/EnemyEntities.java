@@ -271,6 +271,9 @@ public final class EnemyEntities {
     public static final Enemy<com.killclaude.enemy.boss.StampMillEntity> STAMP_MILL = Enemy.boss("stamp_mill", com.killclaude.enemy.boss.StampMillEntity::new, com.killclaude.enemy.boss.StampMillEntity.HP_PER_ROUND)
             .size(5.0f, 5.6f, 4.0f).shadow(2.4f).add();
 
+    public static final Enemy<com.killclaude.enemy.boss.MailHookEntity> MAIL_HOOK = Enemy.boss("mail_hook", com.killclaude.enemy.boss.MailHookEntity::new, com.killclaude.enemy.boss.MailHookEntity.HP_PER_ROUND)
+            .size(2.4f, 4.2f, 3.0f).shadow(1.4f).add();
+
     /** The Cache's branch bosses. */
     public static final Enemy<MagpieEntity> MAGPIE = Enemy.boss("magpie", MagpieEntity::new, MagpieEntity.HP_PER_ROUND)
             .size(2.4f, 3.2f, 2.4f).shadow(1.2f).add();

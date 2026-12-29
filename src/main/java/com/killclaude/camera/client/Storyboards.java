@@ -191,6 +191,7 @@ final class Storyboards {
         add("figurehead", knees(), pendulum(14, 1).weight(1.2), climb(), looming());
         add("siphon", over(), vertigo().weight(1.3), crooked(-12), hero());
         // It dives: down with it.
+        add("mail_hook", knees(), above(), crash(0.6).weight(0.7), beneath());
         add("stamp_mill", knees(), above(), crash(0.6).weight(0.7), beneath());
         add("player_piano", knees(), above(), crash(0.6).weight(0.7), beneath());
         add("magpie", knees(), above(), crash(0.6).weight(0.7), beneath());

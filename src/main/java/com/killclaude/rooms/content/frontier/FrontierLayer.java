@@ -26,7 +26,7 @@ public final class FrontierLayer {
     public static final Wing SHORT_FUSE = new Wing(ShortFuse.ID, ShortFuse::build, com.killclaude.enemy.EnemyEntities.STAMP_MILL.id(), Blocks.RED_WOOL, 0xC0392B,
             "A mine, and the world's puzzle. The party is lent dynamite: set a stick, cut its fuse to 1, 3 or 6 seconds. Blasts break gold-flecked rock, throw an ore cart along its trench and hurt enemies; timing them is the puzzle.");
 
-    public static final Wing HEIST = new Wing(Heist.ID, Heist::build, null, Blocks.GRAY_WOOL, 0x7D8590,
+    public static final Wing HEIST = new Wing(Heist.ID, Heist::build, com.killclaude.enemy.EnemyEntities.MAIL_HOOK.id(), Blocks.GRAY_WOOL, 0x7D8590,
             "A train robbery: a plain fight forward along a train, car by car, inside the cars and on their roofs. Every twenty seconds a signal gantry sweeps the roofs of the passenger cars and hits whoever stands there without ducking. Whoever falls off is put back.");
 
     /** The locomotive on the turntable. Its levers are the land's ({@link FrontierRun}). */

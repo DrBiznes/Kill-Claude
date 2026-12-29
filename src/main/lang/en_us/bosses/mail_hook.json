@@ -1,0 +1,16 @@
+{
+  "entity.killclaude.mail_hook": "The Mail Hook",
+  "killclaude.boss.mail_hook.sub": "Snatches the post",
+  "killclaude.boss.mail_hook.enter": "It took mail bags off posts as the train went by. That gray claw isn't mine. Now it takes whatever's on the roof!",
+  "killclaude.boss.mail_hook.carrying": "You carry a mail sack",
+  "killclaude.boss.mail_hook.hint1": "It can only hold one thing at a time.",
+  "killclaude.boss.mail_hook.hint1.plain": "Take a mail sack off a post, then stand where its claw comes down. It takes the sack instead.",
+  "killclaude.boss.mail_hook.hint2": "Posts on both sides now. And duck for the gantry.",
+  "killclaude.boss.mail_hook.hint2.plain": "Carry a sack into its claw. When the white bar crosses the roof, crouch.",
+  "killclaude.boss.mail_hook.hint3": "A tunnel. The posts are where the sparks are.",
+  "killclaude.boss.mail_hook.hint3.plain": "Find a sack by the sparks, and carry it into its claw.",
+  "killclaude.boss.mail_hook.round1": "Its claw was full! Posts on both sides now. Mind the gantry.",
+  "killclaude.boss.mail_hook.round2": "Tunnel! Follow the sparks to the posts.",
+  "killclaude.boss.mail_hook.free": "It says the post is late and it is sorry. Three sacks, undelivered.",
+  "killclaude.boss.mail_hook.cue": "Give it a mail sack!"
+}

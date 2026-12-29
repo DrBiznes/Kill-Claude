@@ -4,6 +4,8 @@ import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
+import com.killclaude.enemy.boss.MailHookEntity;
+import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.Asks;
 import com.killclaude.enemy.Tag;
 import com.killclaude.rooms.kit.Mix;
@@ -159,13 +161,50 @@ public final class Heist {
         s.box(-2, F, 148, 2, F + 1, 151, Blocks.COAL_BLOCK);
         site.supply("tender", -2, F, 141, Direction.EAST);
         site.arrival("boss", 0.5, F, 144.5, 0);
-        // 4. The mail van, a long flat roof. Until The Mail Hook hangs there: an ordinary fight with an elite.
+        // 4. The mail van, a long flat roof.
         s.box(-HALF, F - 1, 156, HALF, F - 1, 193, Blocks.DARK_OAK_PLANKS);
         for (int z = 160; z <= 190; z += 10) for (int x : new int[] {-HALF, HALF}) s.box(x, F, z, x, F + 2, z, Blocks.SPRUCE_FENCE);
         site.fights.add(new Site.Fight("van", box(-HALF, F, 157, HALF, F + 6, 193), List.of("van_in"), List.of("van_out"),
                 List.of(ground(0, F, 190), ground(0, F, 182), ground(0, F, 174), ground(-1, F, 186), ground(1, F, 178), air(-8, F + 3, 166), air(8, F + 3, 176), air(-8, F + 3, 186)),
                 24, 3, true, null, null));
+        // The Mail Hook at the far end, and three posts along each edge where a sack can hang.
+        for (int post = 0; post < POSTS.length; post++) s.box(POSTS[post][0], F, POSTS[post][1], POSTS[post][0], F + 1, POSTS[post][1], Blocks.DARK_OAK_FENCE);
+        Vec3 middle = new Vec3(0.5, F, 175);
+        site.bosses.put("van", new Site.Boss(EnemyEntities.MAIL_HOOK.id(), new Vec3(0.5, F, 190.5), (live, boss) -> ((MailHookEntity) boss).setRoof(new MailHookEntity.Roof() {
+            @Override
+            public Vec3 centre() {
+                return live.site.world(middle);
+            }
+
+            @Override
+            public double halfWide() {
+                return HALF + 0.5;
+            }
+
+            @Override
+            public double halfLong() {
+                return 18;
+            }
+
+            @Override
+            public int posts() {
+                return POSTS.length;
+            }
+
+            @Override
+            public Vec3 post(int post) {
+                return live.site.world(new Vec3(POSTS[post][0] + 0.5, F, POSTS[post][1] + 0.5));
+            }
+
+            @Override
+            public void sack(int post, boolean there) {
+                live.level.setBlockAndUpdate(live.site.world(new BlockPos(POSTS[post][0], F + 2, POSTS[post][1])), (there ? Blocks.BROWN_WOOL : Blocks.AIR).defaultBlockState());
+            }
+        }), (live, round) -> live.run.say(Component.translatable("killclaude.boss.mail_hook.round" + round)), player -> {}));
     }
+
+    /** Where a mail sack can hang: three posts on the west edge of the van, then three on the east. */
+    private static final int[][] POSTS = {{-HALF, 165}, {-HALF, 175}, {-HALF, 185}, {HALF, 165}, {HALF, 175}, {HALF, 185}};
 
     // ---- The gantry -------------------------------------------------------------------------------
 
