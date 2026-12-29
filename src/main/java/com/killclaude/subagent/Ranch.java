@@ -71,7 +71,10 @@ public final class Ranch {
             if (!(event instanceof RunEvent.Over over) || !run.counts()) return;
             if (over.outcome() == Run.Outcome.WON) won(run);
             // Whoever leaves a run comes back to it, and it isn't over.
-            if (over.outcome() != Run.Outcome.LEFT) errands(run);
+            if (over.outcome() != Run.Outcome.LEFT) {
+                errands(run);
+                for (UUID player : everyone(run)) Herd.ran(player, over.outcome() == Run.Outcome.WON);
+            }
         });
     }
 
