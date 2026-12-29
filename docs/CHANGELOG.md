@@ -39,6 +39,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Full Stop:** the big hit is the fourth hit in a row. A miss starts the count again.
 - **The Heist:** a mail crane on the tender teaches the mail sack before the boss, and sacks have a gold outline.
 - **Maps:** the mail tubes show on the minimap and the map.
+- **Starting kits:** the three teachers moved to stalls at the landing, where you arrive.
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
