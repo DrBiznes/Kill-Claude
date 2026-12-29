@@ -81,6 +81,9 @@ public final class SnowGlobe {
                 .camera("shop_shelves", -30, 14, 30, 10, 28, -45)
                 .camera("foot", 14, 7, 10, -8, 2, -6)
                 .camera("garden", 2, 13, 20, 0, 13, -14)
+                .camera("way_in", -44, 4, 0.5, -20, 3, 0.5)
+                .camera("stair_top", 4, 16, 6, -10, 9, 0)
+                .camera("foot_room", -15, 6, 9, 8, 2, -8)
                 .camera("pond", -3, 15, -5, 6, 10, 16)
                 .camera("house", 3, 12, -11, -4, 11, -16)
                 .camera("wool", -6, 15, -51, 2, 11, -60);
@@ -157,7 +160,8 @@ public final class SnowGlobe {
         // The stair's well, cut last: the snow and the pond's ice have just been laid over it, and that shut the way up.
         for (int step = 0; step < 9; step++) {
             int sx = cx - 14 + step;
-            s.box(sx, footFeet + step, cz - 2, sx, footFeet + step, cz + 2, Blocks.SPRUCE_PLANKS);
+            s.box(sx, footFeet + step, cz - 2, sx, footFeet + step, cz + 2, Sculpt.facing(Blocks.SPRUCE_STAIRS, Direction.EAST));
+            if (step > 0) s.box(sx, footFeet + step - 1, cz - 2, sx, footFeet + step - 1, cz + 2, Blocks.SPRUCE_PLANKS);
             s.clear(sx, footFeet + step + 1, cz - 2, sx, floorY + 5, cz + 2);
         }
         // Brass round the well, flush with the snow: where you came up is where you go back down.

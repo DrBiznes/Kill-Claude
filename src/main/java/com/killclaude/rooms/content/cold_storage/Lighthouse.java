@@ -85,6 +85,8 @@ public final class Lighthouse {
         site.mapInsides.add(box(X1 + 1, DECK - 1, Z0 - 2, HOIST_X + 4, TOP - 4, Z1 + 1));
         site.onSetup.add(live -> live.play(new Works(live)));
         site.camera("lh_hall", 84.5, 73, -16.5, 92, 67, -34);
+        site.camera("lh_foot", 83.5, 66.5, -10.5, 90, 66, -30);
+        site.camera("lh_stairs", 88.5, 76, -34.5, 84, 70, -16);
         site.camera("lh_ramps", 85.5, 83.5, -11, 92, 66, -32);
         site.camera("lh_boathouse", 60, 70, -5, 74, 65, -15);
         site.camera("lh_wool", 69.5, 66, -9.5, 78, 64, -17);
@@ -161,14 +163,17 @@ public final class Lighthouse {
             s.set(LANE0 - 1, y + 1, z, BuildingBlocks.CLEAR_GLASS.get());
         }
         // The way up is beside the lane and never in it: one flight north along the wall to a landing, one back south to the deck.
+        s.box(X0, DECK - 1, STAIR_Z, LANE0 - 2, DECK - 1, -14, PLANK);
         for (int i = 0; i < FLIGHT; i++) {
             s.box(X0, LOW, STAIR_Z - i, X0 + 2, LOW + i, STAIR_Z - i, i % 3 == 2 ? LOG : PLANK);
             s.box(X0 + 3, LANDING + i, STAIR_Z - FLIGHT + 1 + i, LANE0 - 2, LANDING + 1 + i, STAIR_Z - FLIGHT + 1 + i, PLANK);
+            // Real stairs, so nobody has to jump their way up.
+            s.box(X0, LOW + i, STAIR_Z - i, X0 + 2, LOW + i, STAIR_Z - i, Sculpt.facing(Blocks.SPRUCE_STAIRS, Direction.NORTH));
+            s.box(X0 + 3, LANDING + 1 + i, STAIR_Z - FLIGHT + 1 + i, LANE0 - 2, LANDING + 1 + i, STAIR_Z - FLIGHT + 1 + i, Sculpt.facing(Blocks.SPRUCE_STAIRS, Direction.SOUTH));
         }
         s.box(X0, LANDING, STAIR_Z - FLIGHT - 4, LANE0 - 2, LANDING, STAIR_Z - FLIGHT, PLANK);
         for (int z : new int[] {STAIR_Z - FLIGHT - 4, STAIR_Z - FLIGHT}) s.box(LANE0 - 2, LOW, z, LANE0 - 2, LANDING - 1, z, LOG);
         s.set(LANE0 - 2, LANDING + 1, STAIR_Z - FLIGHT - 4, LIGHT);
-        s.box(X0, DECK - 1, STAIR_Z, LANE0 - 2, DECK - 1, -14, PLANK);
         s.box(LANE0 - 2, LOW, STAIR_Z + 1, LANE0 - 2, DECK - 2, STAIR_Z + 1, LOG);
         for (int x = X0; x <= X0 + 2; x++) s.set(x, DECK, STAIR_Z, Blocks.SPRUCE_FENCE);
         // The deck, and the hole they come out of.
