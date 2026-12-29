@@ -15,7 +15,7 @@ public enum EnemyVoice {
             Map.entry("pop_up", SCREEN), Map.entry("captcha", SCREEN), Map.entry("broadcaster", SCREEN),
             Map.entry("spinner", METAL), Map.entry("scraper", METAL), Map.entry("linter", METAL), Map.entry("speculator", METAL), Map.entry("daemon", METAL),
             Map.entry("legacy", METAL), Map.entry("guardrail", METAL), Map.entry("drift", METAL),
-            Map.entry("uploader", WOOD), Map.entry("fork", WOOD), Map.entry("fork_half", WOOD), Map.entry("evictor", WOOD), Map.entry("outliner", WOOD),
+            Map.entry("uploader", WOOD), Map.entry("fork", WOOD), Map.entry("fork_half", WOOD), Map.entry("evictor", WOOD), Map.entry("outliner", WOOD), Map.entry("deadlock", WOOD),
             // Claude made it.
             Map.entry("keeper", WOOD), Map.entry("sprout", CLOTH),
             Map.entry("kite", CLOTH), Map.entry("crawler", CLOTH), Map.entry("digger", SAND), Map.entry("bucket", SAND), Map.entry("cold_start", ICE));

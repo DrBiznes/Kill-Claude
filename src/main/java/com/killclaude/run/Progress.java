@@ -1,6 +1,7 @@
 package com.killclaude.run;
 
 import com.killclaude.run.save.SavePart;
+import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.Saved;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -66,6 +67,14 @@ final class Progress implements SavePart {
     /** The rules that are switched on (docs/MODIFIERS.md). Picked before it starts and never changed in it. */
     @Saved("progress")
     final Set<RunModifier> modifiers = java.util.EnumSet.noneOf(RunModifier.class);
+    /**
+     * The party's luck when this layer began, in hundredths: what its chests were dealt with (docs/TIERS.md §3a). Nobody has any before the
+     * first layer. It is measured when a layer is left, of whoever is there then, and goes along into the next.
+     */
+    @Saved("progress")
+    int luck;
+    @NotSaved("measured when the layer is left")
+    int luckLeaving;
     /** How often the last fight was made harder at a mountain shrine. */
     @Saved("progress")
     int mountains;
@@ -119,6 +128,7 @@ final class Progress implements SavePart {
         tag.putInt("Branches", branches);
         tag.putInt("Clock", clock);
         tag.putInt("Mountains", mountains);
+        tag.putInt("Luck", luck);
         tag.putString("Temperature", temperature.id());
         tag.put("Modifiers", RunModifier.write(modifiers));
         tag.putInt("Kills", kills);
@@ -134,6 +144,7 @@ final class Progress implements SavePart {
         CompoundTag tag = save(registries);
         for (String key : List.of("Held", "Placed", "BigChest", "HadBigChest", "Entered", "Mountains")) tag.remove(key);
         tag.putInt("WoolsBefore", woolsBefore + placed.size());
+        tag.putInt("Luck", luckLeaving);
         return tag;
     }
 
@@ -165,6 +176,7 @@ final class Progress implements SavePart {
         branches = tag.getInt("Branches");
         clock = tag.getInt("Clock");
         mountains = tag.getInt("Mountains");
+        luck = tag.getInt("Luck");
         temperature = Temperature.byId(tag.getString("Temperature"));
         // A save from before there were any has none, whatever the world has chosen since.
         modifiers.clear();

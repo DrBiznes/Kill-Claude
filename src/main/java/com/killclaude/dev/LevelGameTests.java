@@ -121,6 +121,8 @@ public final class LevelGameTests {
                 Map<String, String> dealt = layer.deal(hub.slots, seed);
                 helper.assertTrue(dealt.size() == 3 && new HashSet<>(dealt.values()).size() == 3, map + " seed " + seed + " deals " + dealt);
                 seen.addAll(dealt.values());
+                // The promise of ROOMS §3b, wherever a map has buildings to choose from.
+                if (map.startsWith("terraces") || map.startsWith("sandbox")) helper.assertTrue(dealt.values().stream().anyMatch(wing -> Wings.get(wing).building()), map + " seed " + seed + " opens no building: " + dealt);
             }
             for (String wing : seen) {
                 Site home = Wings.get(wing).building() ? hub : Levels.get(wing).join();
