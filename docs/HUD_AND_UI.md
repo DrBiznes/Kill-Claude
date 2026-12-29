@@ -235,6 +235,15 @@ Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of t
 - **One click swaps.** Esc or the inventory key leaves the new thing where it is. The first quarter of a second takes no click, so a double click on a chest destroys nothing.
 - **It explains itself:** while you point at nothing, the place under the new thing says what a click does.
 
+## 2m. The rancher's book (`subagent/client/RanchBookScreen`, [SUBAGENTS.md](SUBAGENTS.md) §6a)
+
+One dark panel over the live view, the size and build of the start screen (§2j), because the meadow goes on behind it.
+- **Top:** the rancher's face and one line, never more than two rows. It is the help: it changes with what the mouse is on.
+- **Left:** a face for each Subagent, four to a row, scrolled by the wheel. Ivory edge for the one you picked, gold for a super rare kind, a star for the one that comes along, a pulsing green star for one with a parcel, a bundle for a new one.
+- **Middle:** the one you picked as it is in the world, turning its head to the mouse.
+- **Right:** what it does, two buttons, then slots for hats, scarves and paint. A piece it wears has an ivory edge and a star. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
+- **The steps of the first visit** are a HUD box at the left edge (`RanchLessonHud`), built like the inventory's lesson (§2g): a pulsing star for the next step, green for what is done.
+
 ## 2l. The crosshair (`client/hud/Crosshair`)
 
 **Decided** (james, 2026-12-28): not Minecraft's crosshair any more, and the marks for tools go with the new one. The design is Claude's.

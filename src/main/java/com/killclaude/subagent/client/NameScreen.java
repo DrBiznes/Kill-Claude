@@ -4,24 +4,30 @@ import com.killclaude.client.hud.Ui;
 import com.killclaude.net.NamePayload;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Outfit;
+import com.killclaude.subagent.RanchBook;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 /** What goes on the name tag of the Subagent that is with you. */
 final class NameScreen extends Screen {
     private static final int WIDE = 220, HIGH = 88, PAD = 12;
 
-    private final String now;
+    private final String now, key;
+    /** The book it was opened from, or null at the wardrobe's desk, which writes for the one that is along. */
+    private final @Nullable Screen back;
     private EditBox box;
 
-    NameScreen(Herd.One one) {
+    NameScreen(Herd.One one, @Nullable Screen back) {
         super(Component.translatable("killclaude.ranch.tag.title", one.isA().title()));
         now = one.name();
+        key = one.key();
+        this.back = back;
     }
 
     @Override
@@ -37,8 +43,15 @@ final class NameScreen extends Screen {
     }
 
     private void write() {
-        PacketDistributor.sendToServer(new NamePayload(Outfit.clean(box.getValue())));
+        String name = Outfit.clean(box.getValue());
+        if (back == null) PacketDistributor.sendToServer(new NamePayload(name));
+        else PacketDistributor.sendToServer(new RanchBook.Do(RanchBook.Action.NAME, key, name));
         onClose();
+    }
+
+    @Override
+    public void onClose() {
+        minecraft.setScreen(back);
     }
 
     @Override

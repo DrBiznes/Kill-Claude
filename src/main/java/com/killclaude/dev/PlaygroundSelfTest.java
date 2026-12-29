@@ -226,6 +226,8 @@ public final class PlaygroundSelfTest {
             Map.entry("ranch", RanchScript::ranch),
             // The ranch with everything they can bring, three back from errands, one dressed and named.
             Map.entry("errands", RanchScript::errands),
+            // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it.
+            Map.entry("book", RanchScript::book),
             // A lost Subagent in a run: each task with real clicks.
             Map.entry("lost", LostScript::lost),
             // Weapons used on the crates of the physics toys.

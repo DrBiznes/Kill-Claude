@@ -32,6 +32,7 @@ public final class SubagentModule {
         ENTITIES.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(SUBAGENT.get(), SubagentEntity.attributes().build()));
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(LOST.get(), SubagentEntity.attributes().build()));
+        modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) -> RanchBook.register(event.registrar(com.killclaude.net.KcNetwork.VERSION)));
         Fights.init();
         Subagents.init(NeoForge.EVENT_BUS);
         Ranch.init(NeoForge.EVENT_BUS);
