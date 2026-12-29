@@ -91,7 +91,7 @@ public final class HubTubes {
         TubeNet net = net(before);
         for (int i = 0; i < STOPS.size(); i++) TubeStation.build(site.sculpt, net, i);
         TubeStation.posts(site.sculpt, net, land::top, (x, z) -> land.top(x, z) != Land.NONE && offRoads(land, x, z) && !land.onPlot(x, z) && !land.nearWater(x, z, 1));
-        site.camera("tubes", 60, 158, 60, 10, 132, 0).camera("tube_station", 9, 124, -26, 16.5, 124, -16.5).camera("tube_gate", 6, 143, -66, 18, 143, -86)
+        site.camera("tubes", 60, 158, 60, 10, 132, 0).camera("tube_station", 10, 124.5, -5, 16.5, 123.5, -16.5).camera("tube_gate", 6, 143, -66, 18, 143, -86)
                 // From where a party arrives, up the road: no post may stand in it.
                 .camera("tube_spawn", 0.5, 116.7, 84.5, 0.5, 118, 60);
     }

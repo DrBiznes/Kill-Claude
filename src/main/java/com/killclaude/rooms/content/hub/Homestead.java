@@ -87,7 +87,7 @@ public final class Homestead {
             plot("sonnet_37", Kind.EASTER_EGG, -124, LANDING + 3, 63, 9, Direction.EAST),
             plot("haiku", Kind.EASTER_EGG, -104, LANDING + 4, 32, 4, Direction.WEST),
             plot("opus_4", Kind.EASTER_EGG, -130, LANDING + 4, 37, 8, Direction.EAST),
-            plot("tube_yard", Kind.TRAVEL, 16, YARD, -17, 3, Direction.NORTH),
+            plot("tube_yard", Kind.TRAVEL, 16, YARD, -17, 3, Direction.SOUTH),
             plot("tube_gate", Kind.TRAVEL, 21, GATE - 2, -80, 3, Direction.WEST),
             plot("tube_ranch", Kind.TRAVEL, 77, MEADOW - 1, 7, 3, Direction.WEST),
             plot("tube_old_town", Kind.TRAVEL, -94, LANDING + 4, 38, 3, Direction.NORTH),
