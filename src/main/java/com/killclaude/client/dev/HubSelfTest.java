@@ -36,7 +36,6 @@ import com.killclaude.rooms.content.hub.HubMuseum;
 import com.killclaude.rooms.content.hub.HubRange;
 import com.killclaude.rooms.content.hub.HubStorage;
 import com.killclaude.rooms.content.hub.HubStudy;
-import com.killclaude.rooms.content.hub.HubTrophies;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.RunManager;
@@ -648,7 +647,7 @@ public final class HubSelfTest {
         for (Site.Camera camera : site.cameras) if (camera.name().startsWith("hall_") && !camera.name().endsWith("t")) picture("all_" + camera.name(), site, camera.eye(), camera.look());
     }
 
-    /** The museum, the trophy house, the log and the Keepers ({@code -Pland=keepsakes}): for a new player, a few runs in, and with everything. */
+    /** The museum, the log and the Keepers ({@code -Pland=keepsakes}): for a new player, a few runs in, and with everything. */
     private static void keepsakes() {
         Minecraft mc = Minecraft.getInstance();
         HubLayout at = HubLayout.LAND;
@@ -668,17 +667,15 @@ public final class HubSelfTest {
         step("there", () -> inWorld() && mc.player.level().dimension() == at.dimension(true), 60, () -> check(MyProfile.get(Bestiary.PART).kinds().isEmpty(), "somebody was met already"));
         // Arriving puts everybody on their feet.
         server("fly", player -> player.setGameMode(GameType.SPECTATOR));
-        inside(site, "new_", "mus_west", "tro_in", "keep_in");
+        inside(site, "new_", "mus_west", "keep_in");
         server("a few runs", Examples::some);
         step("they know", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 4, 5, () -> {});
-        inside(site, "some_", "mus_west", "mus_gallery", "tro_in", "lh_in", "keep_in");
+        inside(site, "some_", "mus_west", "mus_gallery", "lh_in", "keep_in");
         HubMuseum.Case first = HubMuseum.CASES.get(3);
         look("look_case", Vec3.atCenterOf(first.feet()), Vec3.atLowerCornerOf(first.faces().getNormal()), 2.6);
-        shelf("look_trophy", 7);
-        shelf("look_open", 8);
         server("everything", Examples::fill);
         step("all of it", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 27, 5, () -> {});
-        inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "mus_up", "mus_gallery", "mus_north", "tro_in", "tro_back", "lh_in", "keep_in", "keep_under");
+        inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "mus_up", "mus_gallery", "mus_north", "lh_in", "keep_in", "keep_under");
         HubMuseum.Case boss = HubMuseum.GALLERY.get(12);
         look("look_boss", Vec3.atCenterOf(boss.feet()), Vec3.atLowerCornerOf(boss.faces().getNormal()), 1.4);
         // The curator's screen, as a click on him opens it.
@@ -756,11 +753,6 @@ public final class HubSelfTest {
             check(!mc.player.isSpectator() && !mc.player.getInventory().isEmpty(), "came home as a spectator or with nothing");
             check(mc.getSingleplayerServer().getPlayerCount() == 1, "the stand-in is still here");
         });
-    }
-
-    private static void shelf(String name, int i) {
-        Vec3 spot = Vec3.atCenterOf(HubTrophies.SHELVES.get(i));
-        look(name, spot, Vec3.atCenterOf(HubTrophies.MIDDLE).subtract(spot).multiply(1, 0.2, 1), 2.6);
     }
 
     private static void inside(Site site, String prefix, String... cameras) {

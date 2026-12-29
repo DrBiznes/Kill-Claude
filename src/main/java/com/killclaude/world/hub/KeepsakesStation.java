@@ -23,7 +23,6 @@ public final class KeepsakesStation extends BasicStation {
                 StationButton.action("workshop", "Workshop", "the options", player -> OddPlaces.visit(player, "workshop", true)),
                 StationButton.action("museum", "Museum", "who you met", player -> OddPlaces.visit(player, "museum", true)),
                 StationButton.action("gallery", "Museum", "the boss gallery", player -> OddPlaces.visit(player, "museum_gallery", true)),
-                StationButton.action("trophies", "Trophy house", "what you did", player -> OddPlaces.visit(player, "trophies", true)),
                 StationButton.action("lighthouse", "Lighthouse", "the log", player -> OddPlaces.visit(player, "lighthouse", true)),
                 StationButton.action("lighthouse_top", "Lighthouse", "the gallery", player -> OddPlaces.visit(player, "lighthouse_top", true)),
                 StationButton.action("keepers", "Keepers' corner", "who you freed", player -> OddPlaces.visit(player, "keepers", true)),

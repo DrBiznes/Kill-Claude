@@ -50,7 +50,6 @@ public final class KeepsakesClient {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         MuseumCases.render(h, buffers, camera, look, partial);
         BossGallery.render(h, buffers, camera, look, partial);
-        TrophyShelves.render(h, buffers, camera, look, partial);
         LogBook.renderShelves(h, buffers, camera);
         KeepersCorner.render(h, buffers, camera, partial);
         Lighting.setupLevel();

@@ -109,7 +109,7 @@ public final class Homestead {
             plot("table_7", Kind.LANDMARK, 9, 137, -73, 2, Direction.WEST));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "workshop", "museum", "trophies", "lighthouse", "spare_yard", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
+    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "workshop", "museum", "lighthouse", "spare_yard", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
             "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage", "table_1", "table_2", "table_3", "table_4", "table_5", "table_6",
             "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "vend", "red_bridge_north", "red_bridge_south", "fishing_spot", "ranch", "claude_site");
 
@@ -159,7 +159,6 @@ public final class Homestead {
         HubBeacon.build(site, before);
         HubWorkshop.build(site, before);
         HubMuseum.build(site, before);
-        HubTrophies.build(site, before);
         HubLighthouse.build(site, before);
         HubKeepers.build(site, before);
         HubOldTown.build(site, land);
@@ -197,7 +196,6 @@ public final class Homestead {
         place(site, "class_hall", Items.CHEST);
         place(site, "range", Items.TARGET);
         place(site, "storage", Items.IRON_SWORD);
-        place(site, "trophies", Items.GOLDEN_HELMET);
         place(site, "museum", Items.SKELETON_SKULL);
         place(site, "ranch", Items.LEAD);
         place(site, "workshop", Items.LEVER);
@@ -235,7 +233,7 @@ public final class Homestead {
             new Road(PATH, 5, new double[][] {{71, -8, MEADOW - 1}, {71, 20, MEADOW - 1}, {77, 36, MEADOW}}),
             // North of the tube station, which stood on its first blocks.
             new Road(TRAIL, 5, new double[][] {{73, -1, MEADOW - 1}, {90, 2, MEADOW}, {106, 5, MEADOW}, {118, -14, MEADOW + 1}, {116, -34, MEADOW + 2}}),
-            // South-east: trophies, museum, the strait and the light.
+            // South-east: the old trophy plot, museum, the strait and the light.
             new Road(PATH, 5, new double[][] {{0, 44, YARD - 1}, {27, 49, YARD - 1}}),
             new Road(PATH, 5, new double[][] {{0, 64, LANDING + 1}, {30, 68, LANDING + 2}, {52, 73, YARD - 3}, {68, 75, YARD - 2}, {82, 75, YARD}, {85, 80, YARD}, {93, 104, SEA + 6}, {98, 110, SEA + 7}}),
             new Road(TRAIL, 4, new double[][] {{93, 106, SEA + 6}, {107, 105, SEA + 5}}),
