@@ -24,6 +24,7 @@ Only the rows of the thread "Balance weapon tiers and upgrades". The other threa
 | "make the legendary and rarer ones stronger and v2 upgrades for early game weapons required to make them keep up with later layers" | Legendary is 60% over Common, was 40%. A version is worth 25%, was 15%, and enemy health rises with it, so an old weapon falls a fifth behind each layer (TIERS §2a) | **Waiting** |
 | "try to get dps similar around tiers of wepaons for magic and melee and guns just generally so one starting kit doesnt feel overpowered" | Guns and wands do 70% of melee at each tier. The revolver went from 12 a second to 28, the Spark Wand from 18 to 24, the Blade stays at 42 | **Waiting** |
 | "should we implement more weapons with lower tiers and higher tiers and make them compatible with the upgrade system like guns?" | Every weapon already has versions. Only wands had empty tiers: Prompt Wand (Common) and Stack Overflow (Legendary) are new (MAGIC §2) | **Waiting** |
+| "there should also be a better transition between layers just a simple teleport disappear animation or something like ror2 does it after talking to the keeper and the loading is done" | The party is seen going, one after the other, into a beam, light closes over the screen, and they come down the same way in the next layer (CAMERA §4d) | **Waiting** |
 
 ## Second playtest of 0.1.0, 2026-12-28
 
