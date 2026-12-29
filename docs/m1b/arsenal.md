@@ -49,13 +49,15 @@ From 2026-12-27 to then only six did, so there was nothing to choose between. Th
 | Token Stream | Common | **ours**, SMG | **Streaming**: each hit in a row adds 3% damage, up to +75% after 25; the pitch climbs with it. 25 ticks without a hit ends the row | |
 | Hot Path | Uncommon | Six Shooter | **Wildfire**: hits burn (1.5 every half second for 3 s). What dies burning flares: 8 damage within 4 blocks, and it lights its neighbours | Hair Trigger |
 | Breaking Change | Rare | Blunderbuss | **Kickback**: the blast throws you the other way, so aiming down in the air is a jump. It breaks a fall. Speed you already have is kept | Blackpowder Charge, Lead Core |
-| Full Stop | Rare | Arquebus | **Punctuation**: four shots, clicks count them down, the last does triple damage with a shockwave. A kill with the last one fills the magazine | Steel Core |
+| Full Stop | Rare | Arquebus | **Punctuation**: four hits on an enemy in a row, and the fourth does triple damage with a shockwave. A miss starts the count again. Clicks count the row, which goes on through a reload. A kill with the big one fills the magazine | Steel Core |
 | Edge Case | Legendary | Blackpowder Revolver | **Bank Shot**: every bounce adds 50% damage (up to +150%) and turns at the nearest enemy in sight | Trick Bullet ×2, Voltaic Core, Hair Trigger |
 | Long Context | Legendary | Musket | **Long Context**: one huge shot through everything in line, 40% stronger for each enemy it has been through (up to +200%) | Scope |
 
 - **Glow** (`combat/gun/client/GunGlowLayer`): every build on an Iron's Arms model is drawn again in a colour of its own
   over the bright parts of the texture, so two guns on one frame never look the same. The highlight map is
   made in memory from the installed texture; we still ship none of their files.
+- **Full Stop counts hits, not rounds** (**Decided**, james, 2026-12-29: "its every fourth hit of an enemy in a row you cant miss inbetween"). Until then the last round of the magazine was the big one, hit or miss.
+  A round that is gone without meeting an enemy is a miss, the big one at a wall too, and a low note says so. With every round on target it is the gun it was: about 40 a second.
 - **Kickback runs on the shooter's client**, which keeps the speed it has. The server only forgives the fall.
 - **Rarity is set by hand,** from how much a gun changes a fight (TIERS §2), not from its modifier count. So the four that were Legendary by count are Rare,
   and Random Seed is Uncommon: a Legendary needs a signature.
@@ -183,9 +185,32 @@ into our pipeline (`combat/gun/GunPower`, applied in `ArtificeBridge`), by a num
 - **The guns with a signature** change their frame's damage or speed themselves, so each has one number of its own in place of those two: Hot Path 1.0, Breaking Change 1.1, Full Stop 2.0, Edge Case 2.2, Long Context 1.9.
   That puts Full Stop at about 40 a second with its last round counted, Edge Case at 40 before any bounce, and Long Context at 85 a shot and 45 a second on the first enemy in line.
 - **Only the bullet is multiplied.** What a modifier adds, a blast or a chain, stays as Iron's Arms made it.
-- **Our own guns** (§2a, §2c) have their numbers in `OwnTuning` and are not in the table: Token Stream 28, Rubber Duck Launcher 22 (a blast), Pop-Up Blocker 32, 404 44.
+- **Our own guns** (§2a, §2c) have their numbers in `OwnTuning` and are not in the table: Token Stream 28, Rubber Duck Launcher 22 (a blast), Pop-Up Blocker 32, 404 44, and the four of §2e.
 - **The tooltip of Iron's Arms** still shows the frame's own damage.
 - **Checked** by `WeaponGameTests.rangedKeepsToItsTier`, which reads the frames' numbers from Iron's Arms, so an update of theirs that changes a frame fails the test.
+
+## 2e. The big ones (2026-12-29, Claude's call, awaiting playtest)
+
+**Decided** (james, 2026-12-29): "more cooler custom guns like a missle launcher just a few more highest two tiers for guns". Which four, and their numbers, are Claude's call.
+They are made like those of §2c: a shot of our own behind one baked modifier, and they take the basic bullet.
+
+| Gun | Rarity | Damage | Fire, magazine, reload | What it does |
+|---|---|---|---|---|
+| **Kernel Panic** (`kernel_panic`) | Rare | 14, then 22 | One a click, 0.7 s apart; 4; 2 s | A shell in an arc. Where it lands it goes off: 14 within 3 blocks, and they fly up. It lies there, a ring closes on it, and 0.6 s later it goes off again: 22 within 4.5 blocks |
+| **Beam Search** (`beam_search`) | Rare | 10 a pulse | Held, 5 pulses a second; 24; 1.6 s | A beam of 40 blocks that arrives at once. From whom it hits it forks to the 3 nearest others within 7 blocks, 5 each |
+| **Ship It** (`ship_it`) | Legendary | 57, and 4 times 5.7 | One a click, 1 s apart; 2; 2.5 s | A rocket that gets faster as it flies. 57 within 2 blocks of the blast, falling to half at 4.5. Out of the blast come 4 hotfixes: small rockets that go up and out, then each to an enemy within 14 blocks, a different one if there are enough |
+| **Uplink** (`uplink`) | Legendary | 12 a pulse | Held, 5 rounds a second; 20; 2 s | It only points. The first round marks the spot; half a second later a pillar of light comes down on it, a pulse to everybody within 2.5 blocks. Every round after that is another pulse and tells the pillar where you look: it walks there at 14 blocks a second. It goes when the rounds stop |
+
+- **A second on the one aimed at:** Kernel Panic 30, Ship It 36 and Uplink 36, which is what a blast of their tier should do (80% of 38 and of 45, [../TIERS.md](../TIERS.md) §2a); Beam Search 38. `rangedKeepsToItsTier` checks it.
+- **Why these tiers:** Kernel Panic and Beam Search decide where you aim, at the middle of a pack. With Ship It and Uplink you plan the fight round two rockets or round where the pillar stands, and the others see it from across the map.
+  COMBAT §2.2 had planned Beam Search as Uncommon; a beam that forks is more than that.
+- **What each is bad at:** Kernel Panic at whoever walks out between the blasts, Beam Search at one enemy alone, Ship It at whoever is still there after two rockets, Uplink at fast enemies, who outrun the pillar.
+- **One tap of Uplink** still brings the pillar down once. Held, the three rounds before it is down only point.
+- **A beam and a pillar are not things that fly.** One `BeamShot` or `PillarShot` stays in the world as long as its rounds come, and each round feeds it (`OwnShot.joins`). The beam is drawn on the client along its shooter's own eyes.
+- **What they look like:** a crashed computer with a fat barrel, a white rifle round a rod of light with a fork at the muzzle, a launch tube in a cardboard sleeve, and a handset with a dish. All from `art/scripts/own_guns.py`.
+  The big effects are `combat/weapon/BigFx`, which the Legendary melee weapons use too.
+- **Sounds** are the game's own and Iron's Arms', pitched. Nobody has heard them yet.
+- **Checked** (`dev/OwnShotGameTests`, and `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=own_guns KC_GUNS=kernel_panic,beam_search,ship_it,uplink scripts/cloud-client.sh`): both blasts, the fork, the rocket's blast and all four hotfixes, the pillar's coming down, its pulses and its going. **Not checked:** how they feel and sound, Uplink indoors under a low ceiling, two players' beams on one enemy.
 
 ## 3. Action items (our weapons, spells and grenades)
 

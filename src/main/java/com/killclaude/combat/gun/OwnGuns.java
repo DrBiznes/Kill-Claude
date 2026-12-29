@@ -17,6 +17,8 @@ import io.redspace.irons_artifice.gun.ArmPoseKind;
 import io.redspace.irons_artifice.gun.GunProfile;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.registry.IronsArtificeSounds;
+import net.minecraft.core.Holder;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -45,6 +47,12 @@ public final class OwnGuns {
     public static final DeferredItem<GunItem> DUCK_LAUNCHER = ITEMS.registerItem("duck_launcher", properties -> new GunItem(properties, duckLauncher()));
     public static final DeferredItem<GunItem> POPUP_BLOCKER = ITEMS.registerItem("popup_blocker", properties -> new GunItem(properties, popupBlocker()));
     public static final DeferredItem<GunItem> NOT_FOUND = ITEMS.registerItem("not_found", properties -> new GunItem(properties, notFound()));
+
+    /** The big ones (docs/m1b/arsenal.md §2e). */
+    public static final DeferredItem<GunItem> KERNEL_PANIC = ITEMS.registerItem("kernel_panic", properties -> new GunItem(properties, kernelPanic()));
+    public static final DeferredItem<GunItem> BEAM_SEARCH = ITEMS.registerItem("beam_search", properties -> new GunItem(properties, beamSearch()));
+    public static final DeferredItem<GunItem> SHIP_IT = ITEMS.registerItem("ship_it", properties -> new GunItem(properties, shipIt()));
+    public static final DeferredItem<GunItem> UPLINK = ITEMS.registerItem("uplink", properties -> new GunItem(properties, uplink()));
 
     static void init(IEventBus modBus) {
         ITEMS.register(modBus);
@@ -123,6 +131,55 @@ public final class OwnGuns {
                         new ReloadCue(0.3f, PlayableSound.of(IronsArtificeSounds.CLOCKWORK_RIFLE_EJECT_MAG, 1, 1.45f, 1.6f)),
                         new ReloadCue(1, PlayableSound.of(IronsArtificeSounds.CLOCKWORK_RIFLE_INSERT_MAG, 1, 1.45f, 1.6f))))
                 .equipSound(PlayableSound.of(IronsArtificeSounds.SIX_SHOOTER_EQUIP, 0.75f, 1.3f, 1.4f))
+                .build();
+    }
+
+    /** A shot of one of the big ones: its own sound from the game's, an echo, and our flash. */
+    private static ShotComponentTemplate.Builder big(double damage, double spread, int delay, float recoil, Holder<SoundEvent> sound, float pitch, float echo) {
+        return ShotComponentTemplate.builder(damage, spread, 0, delay, RecoilProfile.of(recoil, .5f, 1.2f, 4096))
+                .gunshotSound(GunShotSoundSettings.standardShot(sound, pitch), GunShotSoundSettings.standardEcho(IronsArtificeSounds.BULLET_ECHO_GENERIC_PISTOL, echo), PlayableSound.holder(SoundEvents.DISPENSER_FAIL))
+                .set(ShotComponents.MUZZLE_FLASH, OwnGuns::flash);
+    }
+
+    private static GunProfile kernelPanic() {
+        return GunProfile.builder(OwnTuning.PANIC_MAGAZINE, 1, OwnTuning.PANIC_RELOAD_TICKS, FireMode.SEMI, ArmPoseKind.RIFLE,
+                        big(OwnTuning.PANIC_DAMAGE, OwnTuning.PANIC_SPREAD, OwnTuning.PANIC_FIRE_DELAY, 8, IronsArtificeSounds.BLUNDERBUSS_SHOOT, 1.3f, 0.7f).build())
+                .reloadCues(ReloadCueStack.of(
+                        new ReloadCue(0.4f, PlayableSound.of(IronsArtificeSounds.BLUNDERBUSS_RELOAD_OPEN, 1, 0.9f, 1)),
+                        new ReloadCue(1.1f, PlayableSound.of(IronsArtificeSounds.BLUNDERBUSS_RELOAD_LOAD, 1, 0.9f, 1)),
+                        new ReloadCue(1.6f, PlayableSound.of(IronsArtificeSounds.BLUNDERBUSS_RELOAD_CLOSE, 1, 0.9f, 1))))
+                .equipSound(PlayableSound.of(IronsArtificeSounds.MUSKET_EQUIP, 0.75f, 0.9f, 1))
+                .build();
+    }
+
+    private static GunProfile beamSearch() {
+        return GunProfile.builder(OwnTuning.BEAM_MAGAZINE, 1, OwnTuning.BEAM_RELOAD_TICKS, FireMode.AUTO, ArmPoseKind.RIFLE,
+                        big(OwnTuning.BEAM_DAMAGE, 0, OwnTuning.BEAM_FIRE_DELAY, 0.8f, PlayableSound.holder(SoundEvents.AMETHYST_BLOCK_RESONATE), 1.7f, 1.8f).build())
+                .reloadCues(ReloadCueStack.of(
+                        new ReloadCue(0.3f, PlayableSound.of(IronsArtificeSounds.CLOCKWORK_RIFLE_EJECT_MAG, 1, 1.5f, 1.6f)),
+                        new ReloadCue(1.1f, PlayableSound.of(IronsArtificeSounds.CLOCKWORK_RIFLE_INSERT_MAG, 1, 1.5f, 1.6f))))
+                .equipSound(PlayableSound.of(IronsArtificeSounds.CLOCKWORK_RIFLE_EQUIP, 0.75f, 1.5f, 1.6f))
+                .build();
+    }
+
+    private static GunProfile shipIt() {
+        return GunProfile.builder(OwnTuning.SHIP_MAGAZINE, 1, OwnTuning.SHIP_RELOAD_TICKS, FireMode.SEMI, ArmPoseKind.RIFLE,
+                        big(OwnTuning.SHIP_DAMAGE, 0.5, OwnTuning.SHIP_FIRE_DELAY, 11, PlayableSound.holder(SoundEvents.FIREWORK_ROCKET_LAUNCH), 0.6f, 0.6f).build())
+                .reloadCues(ReloadCueStack.of(
+                        new ReloadCue(0.5f, PlayableSound.of(IronsArtificeSounds.BLUNDERBUSS_RELOAD_OPEN, 1, 0.7f, 0.8f)),
+                        new ReloadCue(1.4f, PlayableSound.of(IronsArtificeSounds.BLUNDERBUSS_RELOAD_LOAD, 1, 0.7f, 0.8f)),
+                        new ReloadCue(2.1f, PlayableSound.of(IronsArtificeSounds.BLUNDERBUSS_RELOAD_CLOSE, 1, 0.7f, 0.8f))))
+                .equipSound(PlayableSound.of(IronsArtificeSounds.MUSKET_EQUIP, 0.75f, 0.7f, 0.8f))
+                .build();
+    }
+
+    private static GunProfile uplink() {
+        return GunProfile.builder(OwnTuning.UPLINK_MAGAZINE, 1, OwnTuning.UPLINK_RELOAD_TICKS, FireMode.AUTO, ArmPoseKind.PISTOL,
+                        big(OwnTuning.UPLINK_DAMAGE, 0, OwnTuning.UPLINK_FIRE_DELAY, 0.5f, PlayableSound.holder(SoundEvents.AMETHYST_BLOCK_CHIME), 0.8f, 2f).build())
+                .reloadCues(ReloadCueStack.of(
+                        new ReloadCue(0.4f, PlayableSound.of(IronsArtificeSounds.CLOCKWORK_RIFLE_EJECT_MAG, 1, 1.7f, 1.8f)),
+                        new ReloadCue(1.4f, PlayableSound.of(IronsArtificeSounds.CLOCKWORK_RIFLE_INSERT_MAG, 1, 1.7f, 1.8f))))
+                .equipSound(PlayableSound.of(IronsArtificeSounds.SIX_SHOOTER_EQUIP, 0.75f, 1.6f, 1.7f))
                 .build();
     }
 }
