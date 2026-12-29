@@ -250,16 +250,19 @@ and the build-craft is which guns suit the passives you have.
 **Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 25% of the first one's damage, which is what a layer adds to enemy health, so a weapon you never touch
 falls behind, by about a fifth a layer, and a plain new one can beat your fancy old one (**Decided**, james, 2026-12-29: early weapons should need their updates to keep up. The table is in [TIERS](TIERS.md) §2a). The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
 
-**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a small card over it says what
-you would get and for how much. There is no menu.
+**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a card over it, readable from ten blocks, says what
+you would get and what it **costs**: in gold, red with what you have if you can't pay, and there before you hold anything it takes (james after b6, 2026-12-29: "it should be clear how much the cost is"). The gamble's card also says what the next try will cost. There is no menu.
+The combat and the mountain shrine say "Free" under their names.
 
 | | Update | Gamble |
 |---|---|---|
 | What you get | The same weapon at this layer's version, for certain | A random weapon of the same tier, or one tier higher, at this layer's version |
-| Price on layer 1's scale | 20 Tokens for each version it goes up | 15 Tokens, and 10 more for each use on that layer |
+| Price on layer 1's scale | 20 Tokens for each version it goes up | 15, 25, 35 Tokens for your first three on that layer. Then 100, 300, 900 |
 | Takes | Any weapon, books and starting ones too | Guns, melee weapons and wands. No books, and no starting weapon |
 
 - Prices rise by half on each further layer, like all others, and are per player.
+- **Three gambles a layer each, then it is too dear to go on** (**Decided**, james, 2026-12-29: "limited to like three or four tries per person max and then become super cost prohibitive"). The fourth costs half of what a branch pays, the fifth more than a layer does
+  (`Economy.REROLL_FAIR`, `REROLL_STEEP`, `REROLL_STEEPER`). Three and not four because every layer has a shrine: that is up to twelve in a run.
 - The gamble is a show for everyone near: the lid slams back, your weapon rises out of the box, others flicker past slower and slower, and light in the tier's colour gives it away just before it lands. About 4 seconds. The update
   is four blows of a hammer on your weapon.
 - Someone who gambles a melee weapon or a wand and gets a gun gets bullets with it.

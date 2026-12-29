@@ -211,7 +211,9 @@ public final class SiteLoot implements SavePart {
             place(shrine.pos(), combat ? RoomBlocks.COMBAT_SHRINE.get() : RoomBlocks.MOUNTAIN_SHRINE.get(), shrine.facing());
             ShrineModule.PART.get().around(combat ? ShrineKind.COMBAT : ShrineKind.MOUNTAIN, shrine.facing(), shrine.pos(), at -> live.level.getBlockState(live.site.world(at)).isAir(), live::set);
             shrines.put(shrine.pos(), shrine);
-            sign(shrine.pos(), Component.translatable(combat ? "killclaude.loot.combat" : "killclaude.loot.mountain"), combat ? 0xFF6A5C : 0x7FC8FF, SHRINE_SIGN);
+            // With what it costs, as everything else that is used here says its price: nothing.
+            sign(shrine.pos(), Component.translatable(combat ? "killclaude.loot.combat" : "killclaude.loot.mountain").append("\n")
+                    .append(Component.translatable(combat ? "killclaude.loot.combat.free" : "killclaude.loot.mountain.free").withStyle(s -> s.withColor(0xC9BFAE))), combat ? 0xFF6A5C : 0x7FC8FF, SHRINE_SIGN);
             if (live.facts().has(SHRINE, shrine.id())) use(shrine.pos());
         }
         for (Site.Supply supply : live.site.supplies) {

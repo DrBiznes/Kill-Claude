@@ -75,6 +75,18 @@ public final class Economy {
      * the same pay, and the spare Tokens would otherwise buy five or six gambles a layer instead of three or four.
      */
     public static final int REROLL_STEP_GREED = 20;
+    /**
+     * How many gambles a layer each player has at those prices (james, 2026-12-29: "three or four tries per person max and then
+     * become super cost prohibitive"). The next costs {@link #REROLL_STEEP}, and each one after it that many times as much again:
+     * 100, 300, 900 on layer 1, where a whole layer pays about 500.
+     */
+    public static final int REROLL_FAIR = 3, REROLL_STEEP = 100, REROLL_STEEPER = 3;
+
+    /** What a gamble costs somebody who has had {@code uses} of them on this layer. */
+    public static int gamblePrice(int layer, int uses, int step) {
+        if (uses < REROLL_FAIR) return price(REROLL_PRICE + step * uses, layer);
+        return price((int) Math.min(100_000, REROLL_STEEP * Math.pow(REROLL_STEEPER, Math.min(uses - REROLL_FAIR, 8))), layer);
+    }
 
     // The combat shrine: with what its enemies drop, about three small chests.
     public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 20;

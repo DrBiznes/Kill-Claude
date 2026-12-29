@@ -9,7 +9,7 @@ together. Raised after playtest six; james has not played these yet.
 2. **The main area is calm.** Nothing spawns there on its own. You choose the fights.
 3. **You start with a few items.** One combat shrine near the start pays for about three small chests before the first
    branch. It works once, so it is a start and not an income.
-4. **Nobody races for loot.** Every player pays for a chest and gets their own roll from it.
+4. **Nobody races for loot.** Every player pays for a chest and gets their own roll from it, and collects their own coins.
 
 ## Chests
 
@@ -74,7 +74,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 |---|---|
 | **Shrine of Combat** | Three waves (threat 14) around it. Clearing them pays everyone 20 Tokens, about 60 with what the enemies drop. Once per layer |
 | **Challenge of the Mountain** | The final fight gets harder and gives a second set of its reward. Once per layer, and only before that fight |
-| **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15 Tokens, and 10 more each time on the same layer (COMBAT §2.2a); 20 more in a party that plays with Greed ([MODIFIERS.md](MODIFIERS.md) §3) |
+| **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15, 25 and 35 Tokens for a player's first three on a layer, then 100, 300, 900 (COMBAT §2.2a). In a party that plays with Greed the first three are 15, 35 and 55 ([MODIFIERS.md](MODIFIERS.md) §3) |
 | **Trade-in machine** | A copy of the passive it shows for one of yours of the same tier, no Tokens (COMBAT §2.2b). Only in the playground so far |
 
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
@@ -105,8 +105,12 @@ The numbers below are Claude's call.
 | A smile, all five, the best catch | 3, 30 more, 8 |
 | Claude's bets and his rules for a fight | 10 to 30, and 12 |
 
-- **A fight's coins are fixed before it starts** and dealt out by health (`Battle.share`), at least one each. More enemies, from a party or the difficulty, share the same coins, and a coin pays everyone. A payday and a rival pay on top.
+- **A fight's coins are fixed before it starts** and dealt out by health (`Battle.share`), at least one each. More enemies, from a party or the difficulty, share the same coins. A payday and a rival pay on top.
   In a party of four on layer 1 there can be more enemies than coins; then a branch pays up to 11% more.
+- **Everyone has their own coins** (james after b6, 2026-12-29: "in multiplayer tokens shouldnt be shared they should be individual by default"). A kill drops its coins once for every player in the fight, and each sees and collects only
+  theirs (`items/CoinEntity`): nobody's counter moves because a friend walked over a coin. A player more than 32 blocks from the kill is paid their part at once, and so is one whose coins are left in a chunk that unloads.
+  Up to b6 there was one set of coins and a collected one paid the whole party, which read as a shared purse. **What a player earns is the same as before, so no price changed for it.** `ItemTuning.OWN_COINS = false` is the old way.
+  Rooms, wool, stashes, shrines and bets pay every player as they did. A coin that is nobody's, such as the one an Evictor adds, still pays everyone.
 - **An enemy nobody planned,** such as one that a boss calls, pays 1 (`STRAY_PAY`). By health, the bosses paid for being slow: in james's last run Moving Parts paid 330 before its wool, over 140 of it during the boss fight.
 - **Luck** never touches prices or pay, only what is in a chest and how many there are ([TIERS.md](TIERS.md)).
 - **Tokens stay behind when you go on to the next layer** (**Decided**, james, 2026-12-29): everybody starts a layer with none. Spend them before you talk to the Keeper, who says so
