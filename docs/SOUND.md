@@ -69,7 +69,7 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Prompter | *Relic* | *Far* |
 | Gardener | *Cat* | *Mellohi*, *Far* |
 | Firework bosses | *Strad* | *Pigstep*, *Mall* |
-| The Tutorial | *Creator* | *Precipice*, *Pigstep* |
+| The Tutorial | *Pigstep*. *Creator* was "very wrong, thats not the vibe" for the first boss fight (james, playtest of 2026-12-28): it wanders, and an opening boss wants a beat you can fight to | *Precipice*, *Creator* |
 
 **The Sandbox,** by Aaron Cherof:
 

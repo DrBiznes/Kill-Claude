@@ -33,6 +33,9 @@ public final class KcSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> BOSS_ENTER = sound("boss.enter"), BOSS_NAME = sound("boss.name"), BOSS_FREED = sound("boss.freed"), BOSS_FREED_ECHO = sound("boss.freed.echo");
 
+    /** An achievement's toast: two soft notes, the second a fifth up (docs/SOUND.md §4). Played twice, once for each note. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ACHIEVEMENT = sound("ui.achievement");
+
     /** What our own guns shoot ({@code combat/gun/shot}). */
     public static final DeferredHolder<SoundEvent, SoundEvent> DUCK_SHOOT = sound("gun.duck.shoot"), DUCK_QUACK = sound("gun.duck.quack"),
             WINDOW_SHOOT = sound("gun.window.shoot"), WINDOW_OPEN = sound("gun.window.open"), WINDOW_CLOSE = sound("gun.window.close"),

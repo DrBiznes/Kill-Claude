@@ -56,6 +56,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 **Fixes**
 - **(fix)** Luck brings more chests from the second layer on, as its items say.
 - **(fix)** The Terraces always opens its tower or its house.
+- **(fix)** The Tutorial's fight has a song with a beat.
+- **(fix)** An achievement sounds short and soft.
 - **(fix)** You can sprint however hungry you are.
 - **(fix)** Main menu: the little players stand clear of the trees, and tooltips no longer cover Claude's speech.
 - **(fix)** The Terraces: the paths to The Firework Shed, the greenhouse and the garden station are clear.
