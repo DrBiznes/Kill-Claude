@@ -76,7 +76,6 @@ final class CombatHud {
             DifficultyFace.render(g);
             ClaudeBox.render(g, mc, DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT : DifficultyFace.top());
             HudLayout.Part.CLAUDE.end(g);
-            DifficultyFace.banner(g);
             HudLayout.Part.OFFER.begin(g);
             if (!RunOver.shown()) OfferHud.render(g, mc);
             HudLayout.Part.OFFER.end(g);

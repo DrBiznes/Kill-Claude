@@ -14,17 +14,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * The mobility strip (HUD_AND_UI §2b): one hotbar-style slot per move, to the right of the hotbar,
+ * The mobility strip (HUD_AND_UI §2b): one icon per move, without a slot around it, to the right of the hotbar,
  * level with it. Double Jump always; Wall Kick, Slam and
  * Leap once owned, in that fixed order so a slot never moves. Each slot is spent (dark), idle, or
- * ready (bright, with a frame; nothing grows or moves, it happens with every jump) meaning "your input would do it now".
+ * ready (bright, with a line under it; nothing grows or moves, it happens with every jump) meaning "your input would do it now".
  * Client thread only.
  */
 final class MobilityHud {
     private MobilityHud() {}
 
-    private static final ResourceLocation FRAME = KcIds.id("hud/move/slot");
-    private static final ResourceLocation READY = KcIds.id("hud/move/frame_ready");
+    /** From one icon to the next. */
+    private static final int STEP = 19;
     private static final ResourceLocation JUMP = KcIds.id("hud/move/jump");
     private static final ResourceLocation WALL_KICK = KcIds.id("hud/move/wall_kick");
     private static final ResourceLocation SLAM = KcIds.id("hud/move/slam");
@@ -36,11 +36,11 @@ final class MobilityHud {
         int x = w / 2 + 91 + HudTuning.MOBILITY_GAP;
         // A left-handed player's offhand slot sits right of the hotbar; go past it.
         if (player.getMainArm() == HumanoidArm.LEFT && !player.getOffhandItem().isEmpty()) x += HudTuning.OFFHAND_SLOT_WIDTH;
-        int y = h - HudTuning.MOBILITY_FROM_BOTTOM;
-        int step = HudTuning.MOBILITY_SLOT + HudTuning.MOBILITY_SPACING;
+        // Only the icons, level with the hotbar's items: no slots (james, b6).
+        int y = h - 19;
+        int step = STEP;
         int mask = ClientCombatState.moveMask;
         boolean onGround = player.onGround();
-        // The slot's well is see-through, like the hotbar's.
         RenderSystem.enableBlend();
 
         // Double Jump: always there. Ready while airborne with jumps left; spent when they're gone.
@@ -65,28 +65,29 @@ final class MobilityHud {
             slot(g, LEAP, x, y, cooldown > 0 ? Look.SPENT : ClientCombatState.leapReady ? Look.READY : Look.IDLE);
             if (cooldown > 0) {
                 // Vanilla item-cooldown sweep: a white veil that shrinks downward.
-                int in = HudTuning.MOBILITY_ICON_INSET;
-                int top = y + in + Mth.floor(16 * (1f - cooldown));
-                g.fill(x + in, top, x + in + 16, y + in + 16, 0x7FFFFFFF);
+                int top = y + Mth.floor(16 * (1f - cooldown));
+                g.fill(x, top, x + 16, y + 16, 0x55FFFFFF);
             }
         }
         RenderSystem.disableBlend();
     }
 
+    /** One move: its icon with a shadow, dim when it can't be done, and a clay line under it when your input would do it now. */
     private static void slot(GuiGraphics g, ResourceLocation icon, int x, int y, Look look) {
-        boolean ready = look == Look.READY;
-
-        g.blitSprite(FRAME, x, y, HudTuning.MOBILITY_SLOT, HudTuning.MOBILITY_SLOT);
         float shade = switch (look) {
             case SPENT -> HudTuning.MOBILITY_SPENT_SHADE;
             case IDLE -> HudTuning.MOBILITY_IDLE_SHADE;
             case READY -> 1f;
         };
+        g.setColor(0, 0, 0, 0.55f);
+        g.blitSprite(icon, x + 1, y + 1, 16, 16);
         g.setColor(shade, shade, shade, 1f);
-        int inset = (HudTuning.MOBILITY_SLOT - 16) / 2;
-        g.blitSprite(icon, x + inset, y + inset, 16, 16);
+        g.blitSprite(icon, x, y, 16, 16);
         g.setColor(1f, 1f, 1f, 1f);
-        if (ready) g.blitSprite(READY, x, y, HudTuning.MOBILITY_SLOT, HudTuning.MOBILITY_SLOT);
+        if (look == Look.READY) {
+            g.fill(x + 2, y + 17, x + 15, y + 18, 0xFF000000);
+            g.fill(x + 1, y + 16, x + 15, y + 17, Ui.CLAY);
+        }
     }
 
     /** Stack-count style number in the slot's bottom-right corner. */
@@ -95,16 +96,15 @@ final class MobilityHud {
         String text = Integer.toString(Math.max(0, n));
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
-        int in = HudTuning.MOBILITY_ICON_INSET;
-        g.drawString(font, text, x + in + 17 - font.width(text), y + in + 9, n > 0 ? 0xFFFFFF : 0xFF5555, true);
+        g.drawString(font, text, x + 17 - font.width(text), y + 9, n > 0 ? 0xFFFFFF : 0xFF5555, true);
         g.pose().popPose();
     }
 
     /** Item-bar style bar along the slot's bottom: how far you'd fall, so how hard the Slam lands. */
     private static void heightBar(GuiGraphics g, int x, int y, double height) {
         float f = (float) Mth.clamp(height / Move.Tuning.SLAM_FULL_HEIGHT, 0, 1);
-        int bx = x + HudTuning.MOBILITY_ICON_INSET + 2;
-        int by = y + HudTuning.MOBILITY_ICON_INSET + 13;
+        int bx = x + 2;
+        int by = y + 13;
         g.fill(bx, by, bx + 13, by + 2, 0xFF000000);
         int fill = Math.round(13 * f);
         int colour = height >= Move.Tuning.SLAM_MIN_HEIGHT ? HudTuning.TEAL : 0xFF606060;

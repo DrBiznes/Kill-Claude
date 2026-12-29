@@ -91,6 +91,8 @@ public class MailHookEntity extends BossEntity implements FloorMarks {
     private int attackIn = 50, restFor, actions, sackIn = 40, nextPost, fed, held;
     private boolean[] hangs = new boolean[0];
     private final Set<UUID> carriers = new HashSet<>();
+    /** The sack over the head of whoever carries one: a picture of a block that rides them. */
+    private final java.util.Map<UUID, net.minecraft.world.entity.Entity> worn = new java.util.HashMap<>();
     private @Nullable ServerPlayer holds;
     private int heldSide;
 
@@ -167,6 +169,7 @@ public class MailHookEntity extends BossEntity implements FloorMarks {
                 hang(post, true);
                 nextPost = post + 1;
                 playEnemySound(SoundEvents.BUNDLE_DROP_CONTENTS, 2f, 0.8f);
+                for (ServerPlayer foe : foes()) if (!carriers.contains(foe.getUUID())) foe.displayClientMessage(Component.translatable("killclaude.boss.mail_hook.hangs"), true);
                 break;
             }
         }
@@ -180,11 +183,42 @@ public class MailHookEntity extends BossEntity implements FloorMarks {
                 if (!hangs[post] || roof().post(post).subtract(foe.position()).horizontalDistance() > TAKES) continue;
                 hang(post, false);
                 carriers.add(foe.getUUID());
+                wear(foe);
                 foe.displayClientMessage(Component.translatable("killclaude.boss.mail_hook.carrying"), true);
                 playEnemySound(SoundEvents.BUNDLE_INSERT, 2f, 1f);
                 break;
             }
         }
+    }
+
+    private void wear(ServerPlayer player) {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag(), shape = new net.minecraft.nbt.CompoundTag();
+        tag.putString("id", "minecraft:block_display");
+        tag.put("block_state", net.minecraft.nbt.NbtUtils.writeBlockState(net.minecraft.world.level.block.Blocks.BROWN_WOOL.defaultBlockState()));
+        shape.put("translation", floats(-0.35f, 0.25f, -0.35f));
+        shape.put("left_rotation", floats(0, 0, 0, 1));
+        shape.put("right_rotation", floats(0, 0, 0, 1));
+        shape.put("scale", floats(0.7f, 0.8f, 0.7f));
+        tag.put("transformation", shape);
+        net.minecraft.world.entity.Entity sack = EntityType.loadEntityRecursive(tag, level(), e -> e);
+        if (sack == null) return;
+        sack.moveTo(player.getX(), player.getY() + 2, player.getZ());
+        sack.addTag(com.killclaude.rooms.level.Site.RUN_TAG);
+        level().addFreshEntity(sack);
+        sack.startRiding(player, true);
+        unwear(player.getUUID());
+        worn.put(player.getUUID(), sack);
+    }
+
+    private void unwear(UUID player) {
+        net.minecraft.world.entity.Entity sack = worn.remove(player);
+        if (sack != null) sack.discard();
+    }
+
+    private static net.minecraft.nbt.ListTag floats(float... values) {
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (float value : values) list.add(net.minecraft.nbt.FloatTag.valueOf(value));
+        return list;
     }
 
     /** For tests and the robot. */
@@ -344,6 +378,8 @@ public class MailHookEntity extends BossEntity implements FloorMarks {
         if (caught == null) return;
         if (carriers.remove(caught.getUUID())) {
             // The sack instead: its claw is full.
+            unwear(caught.getUUID());
+            for (ServerPlayer foe : foes()) foe.displayClientMessage(Component.translatable("killclaude.boss.mail_hook.full"), true);
             fed++;
             playEnemySound(SoundEvents.BUNDLE_INSERT, 2.5f, 0.6f);
             playEnemySound(SoundEvents.IRON_GOLEM_DAMAGE, 2f, 0.7f);
@@ -411,12 +447,14 @@ public class MailHookEntity extends BossEntity implements FloorMarks {
             letGo(false);
             for (int post = 0; post < hangs.length; post++) hang(post, false);
             carriers.clear();
+            List.copyOf(worn.keySet()).forEach(this::unwear);
         }
         super.tickFreed(ticks);
     }
 
     @Override
     public void remove(RemovalReason reason) {
+        List.copyOf(worn.keySet()).forEach(this::unwear);
         if (!level().isClientSide && begun) {
             letGo(false);
             for (int post = 0; post < hangs.length; post++) hang(post, false);

@@ -21,6 +21,7 @@ import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -39,13 +40,14 @@ import org.jetbrains.annotations.Nullable;
 public final class KcInventoryScreen extends InventoryScreen {
     private static final int MARGIN = 6, PAD = 7, TOP = 8, HEAD = 19;
     private static final int FEWEST = 6, MOST = 9;
-    private static final int CARD = 128, STATS = 67;
+    /** The card: as narrow as this on a small window, and as wide as a sentence reads well on a big one. */
+    private static final int CARD_NARROW = 128, CARD_WIDE = 200, MIDDLE = 64, STATS = 67;
     /** Where slots nobody should see lie. */
     private static final int AWAY = -10_000;
 
     /** Laid out anew each frame, as items come and go. */
     private PackGrid items, rest;
-    private int listWidth, listHeight, cardX, statsY, ruleY;
+    private int listWidth, listHeight, card = CARD_NARROW, cardX, statsY, ruleY;
     /** Which inventory slot the card is about, and which one is red; -1 for none. */
     private int shown = -1, marked = -1;
     private ItemStack markedStack = ItemStack.EMPTY;
@@ -102,9 +104,10 @@ public final class KcInventoryScreen extends InventoryScreen {
         List<List<Integer>> below = List.of(ammo, other);
         // Not over the hearts and the food, which matter while the fight goes on around you.
         int columns = FEWEST, bottom;
+        int widest = Mth.clamp(width * 2 / 5, CARD_NARROW, CARD_WIDE);
         while (true) {
             listWidth = PackGrid.width(columns) + 2 * PAD;
-            bottom = height - (MARGIN + Math.max(listWidth, CARD) > width / 2 - 91 ? Math.max(39, Math.max(minecraft.gui.leftHeight, minecraft.gui.rightHeight)) + 3 : 32);
+            bottom = height - (MARGIN + Math.max(listWidth, widest) > width / 2 - 91 ? Math.max(39, Math.max(minecraft.gui.leftHeight, minecraft.gui.rightHeight)) + 3 : 32);
             listHeight = bottom - TOP;
             int needed = HEAD + PAD + PackGrid.height(tiers, columns) + 9 + PackGrid.height(below, columns);
             if (needed <= listHeight || columns == MOST) break;
@@ -113,7 +116,9 @@ public final class KcInventoryScreen extends InventoryScreen {
         items = new PackGrid(inventory, tiers, MARGIN + PAD, TOP + HEAD, columns);
         ruleY = TOP + HEAD + items.height + 4;
         rest = new PackGrid(inventory, below, MARGIN + PAD, ruleY + 5, columns);
-        cardX = width - MARGIN - CARD;
+        // The room the list and you in the middle leave, so text has lines long enough to read.
+        card = Mth.clamp(width - 2 * MARGIN - listWidth - 8 - MIDDLE, CARD_NARROW, widest);
+        cardX = width - MARGIN - card;
         statsY = bottom - STATS;
 
         for (Slot slot : menu.slots) {
@@ -147,7 +152,7 @@ public final class KcInventoryScreen extends InventoryScreen {
     }
 
     private boolean onPanel(double x, double y) {
-        return x >= MARGIN && x < MARGIN + listWidth && y >= TOP && y < TOP + listHeight || x >= cardX && x < cardX + CARD && y >= TOP && y < statsY + STATS
+        return x >= MARGIN && x < MARGIN + listWidth && y >= TOP && y < TOP + listHeight || x >= cardX && x < cardX + card && y >= TOP && y < statsY + STATS
                 || x >= width / 2 - 91 && x < width / 2 + 91 && y >= height - 22;
     }
 
@@ -231,15 +236,15 @@ public final class KcInventoryScreen extends InventoryScreen {
             boolean red = passive && shown == marked;
             int room = statsY - 4 - TOP - (red ? 22 : 0);
             // A weapon can have more to say than there is room for above the numbers, which it doesn't change anyway.
-            stats = passive || ItemCard.height(stack, CARD) <= room;
+            stats = passive || ItemCard.height(stack, card) <= room;
             int have = passive || stack.getCount() > 1 ? inventory().countItem(stack.getItem()) : 0;
             Component hint = red ? null : passive ? Component.translatable("killclaude.pack.destroy")
                     : Component.translatable("killclaude.pack.drop", minecraft.options.keyDrop.getTranslatedKeyMessage());
-            int y = TOP + ItemCard.draw(g, stack, have, hint, cardX, TOP, CARD, stats ? room : statsY + STATS - TOP) + 4;
+            int y = TOP + ItemCard.draw(g, stack, have, hint, cardX, TOP, card, stats ? room : statsY + STATS - TOP) + 4;
             if (red) {
-                Ui.panel(g, cardX, y, CARD, 18, Ui.RED);
+                Ui.panel(g, cardX, y, card, 18, Ui.RED);
                 Component again = Component.translatable("killclaude.pack.destroy.again");
-                g.drawString(font, again, cardX + (CARD - font.width(again)) / 2, y + 5, Ui.IVORY, false);
+                g.drawString(font, again, cardX + (card - font.width(again)) / 2, y + 5, Ui.IVORY, false);
             }
         }
         if (stats) stats(g, stack);
@@ -250,7 +255,7 @@ public final class KcInventoryScreen extends InventoryScreen {
     protected void renderTooltip(GuiGraphics g, int x, int y) {}
 
     private void stats(GuiGraphics g, ItemStack stack) {
-        Ui.panel(g, cardX, statsY, CARD, STATS, Ui.EDGE);
+        Ui.panel(g, cardX, statsY, card, STATS, Ui.EDGE);
         HudPayload.Stats s = HudState.stats();
         Passive passive = stack.getItem() instanceof PassiveItem item ? item.passive() : null;
         int count = passive == null ? 0 : inventory().countItem(ItemModule.item(passive));
@@ -267,7 +272,7 @@ public final class KcInventoryScreen extends InventoryScreen {
 
     /** @param from how much of the value the item on the card gives */
     private void stat(GuiGraphics g, int index, String name, double value, double from) {
-        int x = cardX + PAD + index % 2 * (CARD / 2 - 3), y = statsY + 5 + index / 2 * 20;
+        int x = cardX + PAD + index % 2 * (card / 2 - 3), y = statsY + 5 + index / 2 * 20;
         g.drawString(font, Component.translatable("killclaude.stat." + name), x, y, Ui.OAT_DARK, false);
         String text = Math.round(value * 100) + "%";
         g.drawString(font, text, x, y + 9, from > 0 ? Ui.CLAY_LIGHT : Ui.IVORY, false);

@@ -2,8 +2,6 @@ package com.killclaude.dev;
 
 import com.killclaude.KillClaude;
 import com.killclaude.combat.Stat;
-import com.killclaude.combat.arsenal.ActionServer;
-import com.killclaude.combat.arsenal.ArsenalInputPayload;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
@@ -49,11 +47,14 @@ public final class HotfixGameTests {
         return s;
     }
 
-    /** Holds the button for this many ticks and lets go. */
+    /** A little longer than a drink takes. */
+    private static final int DRINK = ItemTuning.HOTFIX_USE_TICKS + 5;
+
+    /** Holds the use button for this many ticks and lets go, as the game does it for a real player. */
     private static void hold(Stage s, int ticks) {
-        ActionServer.onInput(new ArsenalInputPayload(true, true), s.player);
+        s.player.gameMode.useItem(s.player, s.level, s.player.getMainHandItem(), InteractionHand.MAIN_HAND);
         for (int i = 0; i < ticks; i++) s.tick();
-        ActionServer.onInput(new ArsenalInputPayload(true, false), s.player);
+        s.player.releaseUsingItem();
         for (int i = 0; i < ItemTuning.HOTFIX_COOLDOWN + 1; i++) s.tick();
     }
 
@@ -72,21 +73,21 @@ public final class HotfixGameTests {
 
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
-    public static void holdToHeal(GameTestHelper helper) {
+    public static void drinkToHeal(GameTestHelper helper) {
         Stage s = stage(helper, new BlockPos(0, 70, -10));
         s.player.setHealth(5);
         hold(s, 6);
         charges(s, 3, "after letting go early");
         s.near(s.player.getHealth(), 5, "health after letting go early");
-        hold(s, 40);
-        charges(s, 2, "after one long press");
+        hold(s, DRINK);
+        charges(s, 2, "after one drink");
         s.near(s.player.getHealth(), 11, "health after one use");
         s.player.setHealth(20);
-        hold(s, 20);
+        hold(s, DRINK);
         charges(s, 2, "after a press at full health");
         for (int i = 0; i < 3; i++) {
             s.player.setHealth(2);
-            hold(s, 20);
+            hold(s, DRINK);
         }
         charges(s, 0, "when it is empty");
         s.near(s.player.getHealth(), 2, "health after pressing an empty one");
@@ -100,7 +101,7 @@ public final class HotfixGameTests {
     public static void patchesAndUpdates(GameTestHelper helper) {
         Stage s = stage(helper, new BlockPos(0, 78, -10));
         s.player.setHealth(5);
-        hold(s, 20);
+        hold(s, DRINK);
         give(s, new ItemStack(ItemModule.PATCH.get()));
         charges(s, 3, "after a Patch");
         s.near(s.player.getHealth(), 11, "health after a Patch that gave a charge");
@@ -122,7 +123,7 @@ public final class HotfixGameTests {
         s.check(Hotfix.version(s.player) == ItemTuning.HOTFIX_VERSIONS && lying(s).size() == 1, "an Update too many was used up");
         lying(s).forEach(ItemEntity::discard);
         s.player.setHealth(1);
-        hold(s, 20);
+        hold(s, DRINK);
         s.near(s.player.getHealth(), 15, "health after version 5");
 
         // Everything it knows survives leaving a run and coming back.
@@ -146,7 +147,7 @@ public final class HotfixGameTests {
     public static void patchFromTheGround(GameTestHelper helper) {
         Stage s = stage(helper, new BlockPos(0, 86, -10));
         s.player.setHealth(8);
-        hold(s, 20);
+        hold(s, DRINK);
         for (int i = 0; i < 36; i++) if (s.player.getInventory().getItem(i).isEmpty()) s.player.getInventory().setItem(i, new ItemStack(ItemModule.item(Passive.HEADROOM), 64));
         s.player.setHealth(s.player.getMaxHealth());
         ItemEntity patches = new ItemEntity(s.level, s.player.getX(), s.player.getY(), s.player.getZ(), new ItemStack(ItemModule.PATCH.get(), 2));
@@ -178,7 +179,7 @@ public final class HotfixGameTests {
             give(s, new ItemStack(ItemModule.item(Passive.BACKPORT), 2));
             s.player.setHealth(4);
             friend.setHealth(4);
-            hold(s, 13);
+            hold(s, DRINK);
             for (int i = 0; i < 90; i++) {
                 s.tick();
                 friend.doTick();
@@ -194,7 +195,7 @@ public final class HotfixGameTests {
             s.player.getCooldowns().addCooldown(SpellModule.EMBER_WAND.get(), 200);
             give(s, new ItemStack(ItemModule.item(Passive.HOT_RELOAD)));
             s.player.setHealth(4);
-            hold(s, 13);
+            hold(s, DRINK);
             ItemStack loaded = s.player.getInventory().getItem(3);
             s.check(ArtificeBridge.magazineCount(loaded) == GunKit.magazineCapacity(loaded), "the gun holds " + ArtificeBridge.magazineCount(loaded));
             s.check(!s.player.getCooldowns().isOnCooldown(SpellModule.EMBER_WAND.get()), "the wand is not ready");

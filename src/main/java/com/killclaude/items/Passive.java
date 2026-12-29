@@ -47,6 +47,10 @@ public enum Passive {
     SWAP_SPACE("swap_space", Tier.RARE, Stacking.LINEAR, Set.of()),
     /** Puts chests you haven't opened and shrines nobody has used on the locator bar and the maps: {@code SiteLoot.marks}. Once. */
     SITE_MAP("site_map", Tier.RARE, Stacking.LINEAR, Set.of()),
+    /** Each makes one sort of weapon likelier wherever one is rolled: {@code WeaponLoot.pulls}. */
+    CLOSE_READING("close_reading", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.MELEE)),
+    BULLET_POINTS("bullet_points", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.GUN)),
+    SPELL_CHECK("spell_check", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.WAND)),
     // What builds are made of: Procs
     /** Luck itself, and what it does to everything else, is {@link Luck}. */
     LUCKY_SEED("lucky_seed", Tier.UNCOMMON, Stacking.upTo(4), BuildTag.of(BuildTag.CHANCE, BuildTag.CRIT)),
@@ -115,6 +119,16 @@ public enum Passive {
             case DROP_TABLE -> Move.SLAM;
             case BOUNCE_BUFFER -> Move.WALL_KICK;
             case SKIP_CONNECTION -> Move.LEAP;
+            default -> null;
+        };
+    }
+
+    /** The sort of weapon it makes likelier, or null for every other item. */
+    public com.killclaude.combat.loot.WeaponLoot.@Nullable Kind pulls() {
+        return switch (this) {
+            case CLOSE_READING -> com.killclaude.combat.loot.WeaponLoot.Kind.MELEE_THROWN;
+            case BULLET_POINTS -> com.killclaude.combat.loot.WeaponLoot.Kind.GUN;
+            case SPELL_CHECK -> com.killclaude.combat.loot.WeaponLoot.Kind.WAND;
             default -> null;
         };
     }

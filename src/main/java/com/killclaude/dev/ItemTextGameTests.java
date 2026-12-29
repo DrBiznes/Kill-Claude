@@ -67,6 +67,10 @@ public final class ItemTextGameTests {
     @GameTest(template = "empty", timeoutTicks = 40)
     public static void itemTextsTellTheTruth(GameTestHelper helper) {
         List<String> w = new ArrayList<>();
+        for (Passive pull : List.of(Passive.CLOSE_READING, Passive.BULLET_POINTS, Passive.SPELL_CHECK)) {
+            item(w, pull.id + ".desc", com.killclaude.combat.loot.LootTuning.PULL * 100);
+            copies(w, pull, com.killclaude.combat.loot.LootTuning.PULL * 100);
+        }
         item(w, "headroom.desc", HEADROOM_HP / 2);
         item(w, "headroom.stack", HEADROOM_HP / 2);
         item(w, "low_latency.desc", LOW_LATENCY_SPEED * 100);
@@ -198,6 +202,7 @@ public final class ItemTextGameTests {
         item(w, "rate_limiter.desc", ThrownTuning.STASIS_TICKS / 20.0, (ThrownTuning.STASIS_SLOW_AMPLIFIER + 1) * 15);
         item(w, "rate_limiter.more", ThrownTuning.STASIS_RADIUS);
         item(w, "blade.desc", 3, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_CLEAVE_DAMAGE);
+        item(w, "blade.more", KitTuning.RISING_DAMAGE, KitTuning.RISING_COOLDOWN / 20.0);
         item(w, "pointer.desc", 3, MeleeTuning.THRUST_DAMAGE, MeleeTuning.LONG_THRUST_DAMAGE);
         item(w, "pointer.more", MeleeTuning.SKEWER_DAMAGE, MeleeTuning.SKEWER_RECHARGE / 20.0);
         item(w, "tab_shift.desc", 3, MeleeTuning.CUT_DAMAGE, MeleeTuning.CROSS_DAMAGE);
@@ -217,6 +222,12 @@ public final class ItemTextGameTests {
         item(w, "zero_latency.more", MeleeTuning.DRAW_DAMAGE, MeleeTuning.DRAW_REACH, MeleeTuning.DRAW_SHARP_DAMAGE, MeleeTuning.DRAW_RECHARGE / 20.0);
         item(w, "reply_all.desc", ReplyTuning.REPLY_DAMAGE, ReplyTuning.DAMAGE);
         item(w, "reply_all.more", ReplyTuning.COPIES, ReplyTuning.COPY_DAMAGE, ReplyTuning.ROUND_DAMAGE);
+        item(w, "reply_all.big", ReplyTuning.HOLD_TICKS / 20.0, ReplyTuning.HOLD_MOST, ReplyTuning.HOLD_RANGE, ReplyTuning.SEND_DAMAGE, ReplyTuning.SEND_EACH);
+        item(w, "zero_latency.big", MeleeTuning.WAVE_TICKS / 20.0, MeleeTuning.WAVE_REACH, MeleeTuning.WAVE_DAMAGE);
+        item(w, "singularity.desc", 2, MeleeTuning.HEAVY_DAMAGE, MeleeTuning.CRUSH_DAMAGE);
+        item(w, "singularity.more", MeleeTuning.COLLAPSE_REACH, MeleeTuning.COLLAPSE_DAMAGE, MeleeTuning.COLLAPSE_RECHARGE / 20.0);
+        item(w, "hard_fork.desc", 2, MeleeTuning.TINE_DAMAGE, MeleeTuning.LONG_TINE_DAMAGE);
+        item(w, "hard_fork.more", MeleeTuning.FORK_DAMAGE, 2, 4, MeleeTuning.CRACK_DAMAGE, MeleeTuning.FORK_RECHARGE / 20.0);
         item(w, "swap_space.desc", SWAP_DAMAGE * 100, PackRules.ROW);
         item(w, "wolf_whistle.desc", SummonTuning.WOLF_BITE_DAMAGE);
         item(w, "wolf_whistle.more", SummonTuning.CAP);

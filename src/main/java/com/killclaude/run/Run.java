@@ -242,7 +242,7 @@ public final class Run {
         this.ground = new Ground(level);
         com.killclaude.combat.loot.WeaponShrine.newLayer(layer(), seed);
         // Before the levels, which set themselves up from it.
-        for (SavePart part : List.of(facts, progress, ground, com.killclaude.combat.loot.WeaponShrine.uses(), com.killclaude.meta.unlock.ItemPool.begin(level.getServer()))) keep(part);
+        for (SavePart part : List.of(facts, progress, ground, com.killclaude.combat.loot.WeaponShrine.uses(), com.killclaude.combat.loot.Offered.begin(), com.killclaude.meta.unlock.ItemPool.begin(level.getServer()))) keep(part);
         this.quietSince = progress.ticks;
         this.hub = new LiveSite(hubSite, this, level);
         sites.put(hubSite.id, hub);
