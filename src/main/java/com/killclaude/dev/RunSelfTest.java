@@ -285,6 +285,10 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/page_turner")) PageTurnerRobot.branch(server);
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
+                    else if (BOSS.equals("branch/last_call")) LastCallRobot.branch(server);
+                    else if (BOSS.equals("branch/short_fuse")) ShortFuseRobot.branch(server);
+                    else if (BOSS.equals("branch/heist")) HeistRobot.branch(server);
+                    else if (BOSS.equals("final/express")) ExpressRobot.fight(server);
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);
@@ -430,6 +434,7 @@ public final class RunSelfTest {
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         Run run = RunManager.current();
         log("run {}: {} seed {} wings {}", number + 1, map, seed, run.dealt());
+        games = 0;
         waitTicks(20);
         check(on(() -> me().getInventory().countItem(Items.DIAMOND)) == 0, "outside items came along");
         if (GUEST) {
@@ -1357,6 +1362,10 @@ public final class RunSelfTest {
         String wing = run.dealt().get(slot);
         LiveSite hub = run.hub();
         boolean building = Wings.get(wing).building();
+        if (building && !hub.site.buildings.containsKey(wing)) {
+            game(run, hub, wing);
+            return;
+        }
         LiveSite site = building ? hub : run.sites().stream().filter(s -> s.site.id.equals(wing)).findFirst().orElseThrow();
         if (!building) {
             enter(run, slot, site);
@@ -1417,6 +1426,35 @@ public final class RunSelfTest {
         }
         check(on(run::building) == null, "still in " + wing + " with its wool taken");
         lentNow(wing, false);
+        log("  {} done", wing);
+    }
+
+    /** How many branches of the run were a game with no fight in it, which the director then sees no fight of. */
+    private static int games;
+
+    /** A wool won on the land itself, at a game that has no door: The Frontier's Derby and Few-Shot. The robot starts the game and is told it won. */
+    private static void game(Run run, LiveSite hub, String wing) {
+        games++;
+        BlockPos wool = hub.site.wools.get(wing), cage = hub.site.doors.get("cage_" + wing).cells().get(0);
+        check(on(() -> !hub.level.getBlockState(hub.site.world(cage)).isAir()), wing + ": its wool is free before the game is won");
+        Site.Interact start = hub.site.interacts.stream().filter(i -> i.id().equals(wing + "_start")).findFirst().orElseThrow();
+        act(() -> {
+            stand(hub, start.pos().offset(0, -1, 2));
+            start.action().accept(hub, me());
+        });
+        waitTicks(60);
+        check(on(() -> com.killclaude.rooms.content.frontier.FrontierRun.playing(wing)), wing + ": its button started nothing");
+        picture(wing);
+        act(() -> com.killclaude.rooms.content.frontier.FrontierRun.winForTest(hub.level, wing));
+        waitTicks(10);
+        check(on(() -> hub.level.getBlockState(hub.site.world(cage)).isAir()), wing + ": won, and its wool is still shut in");
+        act(() -> {
+            me().stopRiding();
+            check(!hub.level.getBlockState(hub.site.world(wool)).isAir(), wing + ": no wool to take");
+            stand(hub, wool);
+            click(hub, wool);
+        });
+        check(on(() -> hub.level.getBlockState(hub.site.world(wool)).isAir()), wing + ": the wool is still there");
         log("  {} done", wing);
     }
 
@@ -3532,7 +3570,7 @@ public final class RunSelfTest {
         check(saw.count(want == Run.Outcome.WON ? Kind.WON : Kind.WIPED) == 1, "the director missed how it ended");
         // A trial of the finale alone has no branches to fight through and opens no chests.
         boolean whole = FINALE.isEmpty();
-        if (whole) check(saw.count(Kind.FIGHT_WON) >= 2 && saw.count(Kind.FIGHT) >= saw.count(Kind.FIGHT_WON), "the director saw " + saw.count(Kind.FIGHT) + " fights and "
+        if (whole) check(saw.count(Kind.FIGHT_WON) >= Math.max(1, 2 - games) && saw.count(Kind.FIGHT) >= saw.count(Kind.FIGHT_WON), "the director saw " + saw.count(Kind.FIGHT) + " fights and "
                 + saw.count(Kind.FIGHT_WON) + " wins");
         if (want == Run.Outcome.WON) check(saw.count(Kind.FINALE) == 1 && (!whole || saw.count(Kind.CHEST) > 0), "the director missed the finale or the chests");
         check(CARD != null || director.played() <= Card.PLAYS, "the director played " + director.played() + " cards");

@@ -42,6 +42,7 @@ public final class KillClaudeClient {
         com.killclaude.client.map.Minimap.init(modBus);
         com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.content.cold_storage.client.ColdStorageClient.init(modBus);
+        com.killclaude.rooms.content.frontier.client.FrontierClient.init(modBus);
         com.killclaude.rooms.content.branches.wreck.client.WreckClient.init(modBus);
         com.killclaude.rooms.content.branches.clock.client.ClockClient.init(modBus);
         com.killclaude.rooms.chest.client.ChestClient.init(modBus);

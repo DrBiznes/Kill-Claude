@@ -16,7 +16,9 @@ import org.jetbrains.annotations.Nullable;
 public final class Layers {
     private Layers() {}
 
-    public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER, ColdStorageLayer.LAYER, CacheLayer.LAYER, FinePrintLayer.LAYER);
+    public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER, ColdStorageLayer.LAYER, CacheLayer.LAYER, FinePrintLayer.LAYER,
+            // Playground only: no route leads here until it has been played from start to end.
+            com.killclaude.rooms.content.frontier.FrontierLayer.LAYER);
 
     /**
      * Where a run goes: for each of its layers the worlds it can be, and the seed picks one. A world that isn't ready to be played is

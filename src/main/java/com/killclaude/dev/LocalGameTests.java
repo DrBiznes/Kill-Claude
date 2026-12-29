@@ -106,7 +106,7 @@ public final class LocalGameTests {
             helper.assertTrue(in != null, "the Dog-Ear has no moves");
             String moves = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             for (String move : List.of("move", "talk", "wave", "cheer", "hide")) helper.assertTrue(moves.contains("\"" + move + "\""), "the Dog-Ear can't " + move);
-            for (Act act : Act.values()) helper.assertTrue(moves.contains("\"" + act.animation() + "\""), "the Dog-Ear can't " + act.animation());
+            for (Act act : Act.values()) if (!act.drifters()) helper.assertTrue(moves.contains("\"" + act.animation() + "\""), "the Dog-Ear can't " + act.animation());
         } catch (java.io.IOException e) {
             helper.fail(e.toString());
         }

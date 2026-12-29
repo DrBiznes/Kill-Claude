@@ -119,7 +119,7 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
         this.post = at;
         this.postYaw = yaw;
         this.other = other;
-        entityData.set(LOOKS, folk.ordinal() | paint << 4 | act.ordinal() << 8 | (keeper ? 1 << 16 : 0));
+        entityData.set(LOOKS, folk.ordinal() | paint << 4 | act.ordinal() << 8 | (keeper ? 1 << 16 : 0) | folk.dress(who) << 20);
         setCustomName(Component.translatable(LocalLines.name(who)));
         setCustomNameVisible(true);
         moveTo(at.x, at.y, at.z, yaw, 0);
@@ -144,7 +144,12 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
     }
 
     public boolean keeper() {
-        return entityData.get(LOOKS) >> 16 != 0;
+        return (entityData.get(LOOKS) >> 16 & 1) != 0;
+    }
+
+    /** {@link Folk#dress}. */
+    public int dress() {
+        return entityData.get(LOOKS) >> 20 & 63;
     }
 
     public Mood mood() {

@@ -1,0 +1,473 @@
+package com.killclaude.rooms.content.frontier;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.horse.Variant;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The Derby (README §5b): a horse race you have to win, in three heats, against Odds-On, who cheats where you can see it coming.
+ * Everybody rides at once on horses that are all alike. A heat is passed when any one rider is home before him; a heat lost is
+ * run again, and he is a little slower each time.
+ *
+ * <p>Until his model comes he is a suit of tin on a dark horse.
+ */
+public final class Derby {
+    private Derby() {}
+
+    // ---- Numbers, all first guesses (README §10) -------------------------------------------------
+
+    /** Blocks a second: a little faster than a gallop without carrots (about 11.9), no faster than that on a bend, and his rocket. */
+    static final double PACE = 12.8, SLOW = 11.8, ROCKET = 16;
+    /** His rocket burns this long on a stretch that allows it, then rests. He shows a white flash this long before. */
+    static final int BURN = 36, REST = 70, WARN = 20;
+    /** Each lost heat makes him this much slower, down to the second. */
+    static final double EASIER = 0.03, EASIEST = 0.12;
+    static final int COUNT = 80, AFTER = 100, TOO_LONG = 20 * 240;
+    /** A bale every so often, shown a second before it lies there. */
+    static final int BALE_EVERY = 50, BALE_WARN = 20;
+    private static final int F = Frontier.FLOOR;
+
+    public enum Phase { IDLE, COUNT, RUN, OVER }
+
+    private static final class Rider {
+        final UUID id;
+        final String name;
+        double along;
+        /** Ticks into the heat when they crossed the line, or -1. */
+        int home = -1;
+        final Set<BlockPos> bales = new HashSet<>();
+        int slowed;
+
+        Rider(ServerPlayer player) {
+            id = player.getUUID();
+            name = player.getGameProfile().getName();
+        }
+    }
+
+    private static Phase phase = Phase.IDLE;
+    private static int heat, clock;
+    private static Course course;
+    private static final Map<UUID, Rider> RIDERS = new LinkedHashMap<>();
+    /** His clockwork horse, and Odds-On on its saddle. Both are tin: where they are is worked out here. */
+    private static TinEntity rival, jockey;
+    /** Where the top of the saddle is, above the horse's feet. */
+    private static final double SADDLE = 1.44;
+    private static double rivalAlong, rivalSlower;
+    private static int rivalHome, burn, rest, sinceBale;
+    private static boolean gateShut, lastWon;
+    /** Blocks a heat put into the world, and what was there. */
+    private static final Map<BlockPos, BlockState> PUT = new HashMap<>();
+    private static final Map<BlockPos, Integer> BALES_COMING = new HashMap<>();
+    private static final Set<BlockPos> BALES = new HashSet<>();
+
+    /** What the run remembers: the next heat to win, how often each was lost, who won what, and the best time for each heat. */
+    private static int open = 1;
+    private static boolean champion;
+    private static final int[] LOST = new int[4];
+    private static final Map<String, Integer> WINS = new HashMap<>();
+    private static final Map<Integer, Map<String, Integer>> BEST = new HashMap<>();
+
+    public static Phase phase() {
+        return phase;
+    }
+
+    /** Whether heat 3 has been won: the branch is done. */
+    public static boolean champion() {
+        return champion;
+    }
+
+    /** What a run that was saved and loaded had won already. */
+    static void restore(int heat, boolean won) {
+        open = Math.max(1, Math.min(3, heat));
+        champion = won;
+    }
+
+    static void wonForTest(ServerLevel level) {
+        if (phase != Phase.IDLE) end(level, false);
+        restore(3, true);
+    }
+
+    static int openHeat() {
+        return open;
+    }
+
+    static boolean holdsCarrots(ServerPlayer player) {
+        return phase == Phase.COUNT && RIDERS.containsKey(player.getUUID());
+    }
+
+    static void forget() {
+        phase = Phase.IDLE;
+        RIDERS.clear();
+        PUT.clear();
+        BALES.clear();
+        BALES_COMING.clear();
+        rival = null;
+        jockey = null;
+        open = 1;
+        champion = false;
+        java.util.Arrays.fill(LOST, 0);
+        WINS.clear();
+        BEST.clear();
+        Boards.forget();
+    }
+
+    /** Everybody who is in The Frontier rides, on their own horse, which is the same as every other. */
+    public static void start(ServerLevel level, int which, List<ServerPlayer> players) {
+        if (phase != Phase.IDLE) end(level, false);
+        if (players.isEmpty()) return;
+        heat = which;
+        course = Course.heat(heat);
+        clock = 0;
+        rivalAlong = 0;
+        rivalHome = -1;
+        burn = 0;
+        rest = 30;
+        sinceBale = 0;
+        gateShut = false;
+        rivalSlower = Math.min(EASIEST, EASIER * LOST[heat]);
+        RIDERS.clear();
+        int lane = 0;
+        for (ServerPlayer player : players) {
+            Rider rider = new Rider(player);
+            RIDERS.put(rider.id, rider);
+            FrontierHorse horse = FrontierWalk.horse(level, player);
+            Vec3 at = FrontierWalk.world(Ranch.LINE_X - 2.5, F + 1, Ranch.MID_Z + Ranch.BEND - 3 + lane++ % 4 * 2);
+            player.stopRiding();
+            horse.ejectPassengers();
+            horse.pace(0);
+            horse.moveTo(at.x, at.y, at.z, -90, 0);
+            player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), -90, 0);
+            player.startRiding(horse, true);
+            RanchCarrotItem.give(player, RanchCarrotItem.MOST);
+        }
+        rival(level);
+        phase = Phase.COUNT;
+        board(level);
+    }
+
+    private static void rival(ServerLevel level) {
+        if (rival != null) rival.discard();
+        if (jockey != null) jockey.discard();
+        rival = FrontierModule.TIN_MACHINE.get().create(level);
+        jockey = FrontierModule.TIN_MACHINE.get().create(level);
+        if (rival == null || jockey == null) return;
+        rival.kind("clockwork_horse");
+        jockey.kind("odds_on");
+        jockey.setCustomName(Component.translatable("killclaude.frontier.odds_on"));
+        jockey.setCustomNameVisible(true);
+        moveRival(level);
+        level.addFreshEntity(rival);
+        level.addFreshEntity(jockey);
+    }
+
+    /** The same loop on horse and rider, which are made to go together. */
+    private static void rivalPlays(String horse, String rider) {
+        if (rival != null) rival.loop(horse);
+        if (jockey != null) jockey.loop(rider);
+    }
+
+    private static void moveRival(ServerLevel level) {
+        double[] at = course.at(rivalAlong);
+        // Beside the riders at the start, then on the line.
+        double aside = Math.max(0, 1 - rivalAlong / 12) * 3.5;
+        Vec3 world = FrontierWalk.world(at[0] - at[3] * aside, 0, at[1] + at[2] * aside);
+        int x = (int) Math.floor(world.x), z = (int) Math.floor(world.z), y = Frontier.ORIGIN.getY() + F + 5;
+        while (y > Frontier.ORIGIN.getY() + F - 4 && level.getBlockState(new BlockPos(x, y - 1, z)).getCollisionShape(level, new BlockPos(x, y - 1, z)).isEmpty()) y--;
+        float yaw = (float) Math.toDegrees(Math.atan2(-at[2], at[3]));
+        rival.moveTo(world.x, y, world.z, yaw, 0);
+        jockey.moveTo(world.x, y + SADDLE, world.z, yaw, 0);
+    }
+
+    static void tick(ServerLevel level, List<ServerPlayer> here) {
+        if (phase == Phase.IDLE) return;
+        clock++;
+        Map<UUID, ServerPlayer> present = new HashMap<>();
+        for (ServerPlayer player : here) present.put(player.getUUID(), player);
+        RIDERS.keySet().removeIf(id -> !present.containsKey(id));
+        if (RIDERS.isEmpty()) {
+            end(level, false);
+            return;
+        }
+        switch (phase) {
+            case COUNT -> count(level, present);
+            case RUN -> run(level, present);
+            case OVER -> {
+                if (clock > AFTER) end(level, true);
+            }
+            default -> {}
+        }
+    }
+
+    private static void count(ServerLevel level, Map<UUID, ServerPlayer> present) {
+        int left = COUNT - clock;
+        // His pistol goes off at 0.8 of the 1.4 s it takes him to raise it.
+        if (left == 16 && jockey != null) jockey.act("start");
+        if (left % 20 == 0 && left > 0) {
+            for (Rider rider : RIDERS.values()) {
+                ServerPlayer player = present.get(rider.id);
+                Boards.title(player, Component.literal(String.valueOf(left / 20)).withStyle(ChatFormatting.WHITE), Component.translatable("killclaude.frontier.derby.heat." + heat), 18);
+                player.playNotifySound(SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 1, 1);
+            }
+        }
+        if (left > 0) return;
+        for (Rider rider : RIDERS.values()) {
+            ServerPlayer player = present.get(rider.id);
+            Boards.title(player, Component.translatable("killclaude.frontier.derby.go").withStyle(ChatFormatting.GOLD), Component.empty(), 14);
+            player.playNotifySound(SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 1, 1);
+            if (player.getVehicle() instanceof FrontierHorse horse) horse.pace(100);
+        }
+        // His starting pistol, which is all he ever wanted to fire.
+        level.sendParticles(ParticleTypes.POOF, rival.getX(), rival.getY() + 3, rival.getZ(), 8, 0.1, 0.2, 0.1, 0.02);
+        phase = Phase.RUN;
+        clock = 0;
+        rivalPlays("gallop", "gallop");
+    }
+
+    private static void run(ServerLevel level, Map<UUID, ServerPlayer> present) {
+        if (rivalHome < 0) rideRival(level, present);
+        bales(level);
+        boolean allHome = true;
+        for (Rider rider : RIDERS.values()) {
+            ServerPlayer player = present.get(rider.id);
+            if (rider.home >= 0) continue;
+            allHome = false;
+            Vec3 at = FrontierWalk.local(player.position());
+            rider.along = course.follow(rider.along, at.x, at.z);
+            if (player.getVehicle() instanceof FrontierHorse horse) {
+                over(level, player, horse, rider, at);
+                if (rider.slowed > 0 && --rider.slowed == 0) horse.pace(100);
+            }
+            if (rider.along >= course.length() - 0.6) {
+                rider.home = clock;
+                level.playSound(null, player.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2, 1);
+            }
+            if (clock % 4 == 0) player.displayClientMessage(hud(rider), true);
+        }
+        if (clock % 10 == 0) board(level);
+        boolean beaten = RIDERS.values().stream().anyMatch(rider -> rider.home >= 0 && (rivalHome < 0 || rider.home <= rivalHome));
+        // Over when everybody is home, or a while after he is, or when somebody beat him and he is home too.
+        if (allHome && (rivalHome >= 0 || beaten) || rivalHome >= 0 && clock > rivalHome + 20 * 20 || clock > TOO_LONG) finish(level, present, beaten);
+    }
+
+    private static void rideRival(ServerLevel level, Map<UUID, ServerPlayer> present) {
+        Course.Stretch kind = course.kind(rivalAlong);
+        boolean straight = kind == Course.Stretch.ROCKET;
+        if (burn > 0) burn--;
+        else if (rest > 0) rest--;
+        // The white flash, a second before it fires: sit behind him then and you are pulled along.
+        if (straight && burn == 0 && rest == WARN) {
+            level.sendParticles(ParticleTypes.FLASH, rival.getX(), rival.getY() + 1.2, rival.getZ(), 1, 0, 0, 0, 0);
+            level.playSound(null, rival.blockPosition(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.HOSTILE, 2, 0.7f);
+        }
+        if (straight && burn == 0 && rest == 0) {
+            burn = BURN;
+            rest = REST;
+            level.playSound(null, rival.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.HOSTILE, 2, 0.8f);
+            for (Rider rider : RIDERS.values()) {
+                ServerPlayer player = present.get(rider.id);
+                if (rider.home < 0 && rider.along < rivalAlong && rider.along > rivalAlong - 9 && player.getVehicle() instanceof FrontierHorse horse) {
+                    horse.burst();
+                    player.displayClientMessage(Component.translatable("killclaude.frontier.derby.pulled").withStyle(ChatFormatting.GOLD), true);
+                }
+            }
+        }
+        if (!straight) burn = 0;
+        // The second of warning is his `rocket`, which is as long; then the burn.
+        boolean warns = straight && burn == 0 && rest > 0 && rest <= WARN;
+        rivalPlays(burn > 0 ? "boost" : warns ? "rocket" : "gallop", burn > 0 ? "boost" : warns ? "rocket" : "gallop");
+        double pace = (burn > 0 ? ROCKET : kind == Course.Stretch.SLOW ? SLOW : PACE) * (1 - rivalSlower);
+        rivalAlong += pace / 20;
+        if (burn > 0) level.sendParticles(ParticleTypes.FLAME, rival.getX(), rival.getY() + 1, rival.getZ(), 3, 0.15, 0.15, 0.15, 0.01);
+        if (kind == Course.Stretch.BALES && ++sinceBale >= BALE_EVERY) {
+            sinceBale = 0;
+            if (jockey != null) jockey.act("attack_bale");
+            double[] behind = course.at(rivalAlong - 2.5);
+            BALES_COMING.put(BlockPos.containing(FrontierWalk.world(behind[0], F + 1, behind[1])), clock + BALE_WARN);
+        }
+        // Coming home ahead in the last heat, he shuts the gate behind him.
+        if (heat == 3 && !gateShut && rivalAlong > Course.gateBack(course)) {
+            gateShut = true;
+            for (int z = Ranch.MID_Z - 2; z <= Ranch.MID_Z + 2; z++) put(level, BlockPos.containing(FrontierWalk.world(Course.GATE_X - 1, F + 1, z)), Blocks.BIRCH_FENCE.defaultBlockState());
+            level.playSound(null, rival.blockPosition(), SoundEvents.FENCE_GATE_CLOSE, SoundSource.HOSTILE, 3, 0.8f);
+        }
+        if (rivalAlong >= course.length()) {
+            rivalAlong = course.length();
+            rivalHome = clock;
+        }
+        moveRival(level);
+    }
+
+    /** A white square, and a second later a bale lies on it. */
+    private static void bales(ServerLevel level) {
+        BALES_COMING.entrySet().removeIf(entry -> {
+            BlockPos at = entry.getKey();
+            if (clock < entry.getValue()) {
+                if (level.getBlockState(at).isAir()) put(level, at, Blocks.WHITE_CARPET.defaultBlockState());
+                return false;
+            }
+            level.setBlockAndUpdate(at, Blocks.HAY_BLOCK.defaultBlockState());
+            BALES.add(at);
+            return true;
+        });
+    }
+
+    /** Riding over a bale costs two carrots and your pace for a second. Jumping it gives one back. */
+    private static void over(ServerLevel level, ServerPlayer player, FrontierHorse horse, Rider rider, Vec3 local) {
+        for (BlockPos bale : BALES) {
+            if (rider.bales.contains(bale) || Math.abs(horse.getX() - bale.getX() - 0.5) > 1.1 || Math.abs(horse.getZ() - bale.getZ() - 0.5) > 1.1) continue;
+            rider.bales.add(bale);
+            if (horse.getY() > bale.getY() + 1.25) {
+                RanchCarrotItem.give(player, 1);
+                level.playSound(null, horse.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 1, 1.3f);
+            } else {
+                RanchCarrotItem.take(player, 2);
+                horse.pace(45);
+                rider.slowed = 20;
+                level.playSound(null, horse.blockPosition(), SoundEvents.GRASS_BREAK, SoundSource.PLAYERS, 1.5f, 0.7f);
+            }
+            return;
+        }
+    }
+
+    private static void put(ServerLevel level, BlockPos at, BlockState state) {
+        PUT.putIfAbsent(at.immutable(), level.getBlockState(at));
+        level.setBlockAndUpdate(at, state);
+    }
+
+    /** Where everybody is, first to last, Odds-On among them. */
+    private static List<Object[]> order() {
+        List<Object[]> out = new ArrayList<>();
+        for (Rider rider : RIDERS.values()) out.add(new Object[] {rider.name, rider.home >= 0 ? 1e9 - rider.home : rider.along, rider.home, false});
+        out.add(new Object[] {null, rivalHome >= 0 ? 1e9 - rivalHome - 0.5 : rivalAlong, rivalHome, true});
+        out.sort(Comparator.comparingDouble(row -> -(double) row[1]));
+        return out;
+    }
+
+    private static Component hud(Rider rider) {
+        List<Object[]> order = order();
+        int place = 1;
+        for (Object[] row : order) {
+            if (rider.name.equals(row[0])) break;
+            place++;
+        }
+        double gap = rider.along - rivalAlong;
+        return Component.translatable("killclaude.frontier.derby.hud", place, order.size(), Boards.time(clock),
+                Component.translatable(gap >= 0 ? "killclaude.frontier.derby.ahead" : "killclaude.frontier.derby.behind", (int) Math.abs(gap)).withStyle(gap >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
+    }
+
+    /** The chalk board in the infield, written on both sides. */
+    private static void board(ServerLevel level) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("killclaude.frontier.derby.heat." + heat).withStyle(ChatFormatting.BOLD));
+        int place = 1;
+        for (Object[] row : order()) {
+            Component name = (boolean) row[3] ? Component.translatable("killclaude.frontier.odds_on").withStyle(ChatFormatting.GRAY) : Component.literal((String) row[0]).withStyle(ChatFormatting.YELLOW);
+            int home = (int) row[2];
+            lines.add(Component.literal(place++ + ". ").append(name).append(home >= 0 ? "  " + Boards.time(home) : ""));
+        }
+        Integer best = BEST.getOrDefault(heat, Map.of()).values().stream().min(Integer::compare).orElse(null);
+        if (best != null) lines.add(Component.translatable("killclaude.frontier.record", Boards.time(best)).withStyle(ChatFormatting.AQUA));
+        Vec3 at = new Vec3(Ranch.BOARD_X + 0.5, F + 2.6, Ranch.BOARD_Z + 0.5);
+        Boards.write(level, "derby_south", at.add(0, 0, 0.56), 0, 1.5f, lines);
+        Boards.write(level, "derby_north", at.add(0, 0, -0.56), 180, 1.5f, lines);
+    }
+
+    private static void finish(ServerLevel level, Map<UUID, ServerPlayer> present, boolean beaten) {
+        phase = Phase.OVER;
+        clock = 0;
+        lastWon = beaten;
+        rivalPlays(beaten ? "idle" : "happy", beaten ? "beaten" : "happy");
+        Rider winner = RIDERS.values().stream().filter(rider -> rider.home >= 0).min(Comparator.comparingInt(rider -> rider.home)).orElse(null);
+        if (beaten) {
+            WINS.merge(winner.name, 1, Integer::sum);
+            open = Math.max(open, Math.min(3, heat + 1));
+            if (heat == 3) champion = true;
+            LOST[heat] = 0;
+        } else LOST[heat]++;
+        for (Rider rider : RIDERS.values()) {
+            if (rider.home >= 0) BEST.computeIfAbsent(heat, k -> new HashMap<>()).merge(rider.name, rider.home, Math::min);
+            ServerPlayer player = present.get(rider.id);
+            Component small = beaten ? Component.translatable("killclaude.frontier.derby.won_by", winner.name, Boards.time(winner.home))
+                    : Component.translatable("killclaude.frontier.derby.again", (int) Math.round(Math.min(EASIEST, EASIER * LOST[heat]) * 100));
+            Boards.title(player, Component.translatable(beaten ? "killclaude.frontier.derby.won" : "killclaude.frontier.derby.lost").withStyle(beaten ? ChatFormatting.GOLD : ChatFormatting.RED), small, 70);
+            for (Object[] row : order()) {
+                int home = (int) row[2];
+                Component name = (boolean) row[3] ? Component.translatable("killclaude.frontier.odds_on") : Component.literal((String) row[0]);
+                player.sendSystemMessage(Component.empty().append(name).append(": ").append(home >= 0 ? Component.literal(Boards.time(home)) : Component.translatable("killclaude.frontier.derby.not_home")));
+            }
+            if (player.getVehicle() instanceof FrontierHorse horse) horse.pace(100);
+        }
+        if (beaten && heat == 3) level.sendParticles(ParticleTypes.FIREWORK, rival.getX(), rival.getY() + 3, rival.getZ(), 60, 1, 1, 1, 0.2);
+        board(level);
+    }
+
+    /** Everything a heat put into the world goes again. */
+    private static void end(ServerLevel level, boolean ranOut) {
+        PUT.forEach(level::setBlockAndUpdate);
+        PUT.clear();
+        for (BlockPos bale : BALES) level.setBlockAndUpdate(bale, Blocks.AIR.defaultBlockState());
+        BALES.clear();
+        BALES_COMING.clear();
+        if (rival != null) rival.discard();
+        if (jockey != null) jockey.discard();
+        rival = null;
+        jockey = null;
+        for (UUID id : RIDERS.keySet()) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+            if (player != null && player.getVehicle() instanceof FrontierHorse horse) horse.pace(100);
+        }
+        RIDERS.clear();
+        phase = Phase.IDLE;
+    }
+
+    /** How far along the heat's line somebody is, and when they came home (-1 if not yet). */
+    public static double along(ServerPlayer player) {
+        Rider rider = RIDERS.get(player.getUUID());
+        return rider == null ? 0 : rider.along;
+    }
+
+    public static int home(ServerPlayer player) {
+        Rider rider = RIDERS.get(player.getUUID());
+        return rider == null ? -1 : rider.home;
+    }
+
+    /** Whether the last heat that ended was won. */
+    public static boolean lastWon() {
+        return lastWon;
+    }
+
+    // ---- For tests ------------------------------------------------------------------------------
+
+    public static double rivalAlong() {
+        return rivalAlong;
+    }
+
+    public static int rivalHome() {
+        return rivalHome;
+    }
+
+    public static Course course() {
+        return course;
+    }
+}
