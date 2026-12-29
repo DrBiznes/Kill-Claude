@@ -22,7 +22,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 
 **Worlds**
 - **The Fine Print:** new layer 3 world, a pop-up storybook.
-- **The Frontier:** new western world. No run goes there yet *(playground)*.
+- **The Frontier:** new western world. A run's second layer is now The Sandbox or The Frontier.
 - **Cold Storage is rebuilt:** a harbor town under a mountain, with three new sled branches. The Rink and Thaw are out for now.
 - **The Cache:** a submarine elevator to a lost city, an iron whale, and torpedo tubes to ride.
 - **Second buildings:** The Clock Tower and The Playhouse on The Terraces, The Buried Pyramid in The Sandbox, each with a boss.
@@ -55,6 +55,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 
 **Fixes**
 - **(fix)** You can sprint however hungry you are.
+- **(fix)** Main menu: the little players stand clear of the trees, and tooltips no longer cover Claude's speech.
 - **(fix)** The Terraces: the paths to The Firework Shed, the greenhouse and the garden station are clear.
 - **(fix)** Taking a branch's wool ends every fight still open in it.
 - **(fix)** A fight that keeps a way out shut says so and marks its enemies.

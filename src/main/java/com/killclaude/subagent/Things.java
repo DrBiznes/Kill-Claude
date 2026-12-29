@@ -86,11 +86,25 @@ public record Things(List<String> clothes, List<String> finds, List<String> card
         return errand.brings().stream().filter(what -> !of(errand).contains(what) && news.stream().noneMatch(one -> one.what().equals(what) && one.errand().equals(errand.id()))).toList();
     }
 
-    /** That one goes, and brings something nobody has brought before. Unchanged if there is nothing left, or enough of them wait already. */
-    Things sent(String key, Random random) {
-        List<Errand> open = List.of(Errand.values()).stream().filter(errand -> !left(errand).isEmpty()).toList();
+    /** Whether that errand still has something nobody has brought. */
+    public boolean open(Errand errand) {
+        return !left(errand).isEmpty();
+    }
+
+    /** How many things that errand has brought, with what waits to be handed over. */
+    public int brought(Errand errand) {
+        return errand.brings().size() - left(errand).size();
+    }
+
+    /**
+     * That one goes, and brings something nobody has brought before. Unchanged if there is nothing left, or enough of them wait already.
+     *
+     * @param where the errand it was sent on, or null for any that still has something
+     */
+    Things sent(String key, @Nullable Errand where, Random random) {
+        List<Errand> open = List.of(Errand.values()).stream().filter(this::open).toList();
         if (open.isEmpty() || news.size() >= MOST) return this;
-        Errand errand = open.get(random.nextInt(open.size()));
+        Errand errand = where != null && open.contains(where) ? where : open.get(random.nextInt(open.size()));
         List<String> left = left(errand);
         List<News> next = new ArrayList<>(news);
         next.add(new News(key, errand.id(), left.get(random.nextInt(left.size()))));

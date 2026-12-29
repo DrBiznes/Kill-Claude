@@ -136,6 +136,8 @@ public final class Economy {
 
     /** What taking the wool of this branch pays: whatever its rooms, stashes and enemies leave of {@link #BRANCH_PAY}, and never less than {@link #WOOL_PAY}. */
     public static int wool(Site site, String wing, int layer) {
+        // A branch won out on the land, as a race is, has no rooms and no enemies: its wool is all it pays.
+        if (main(site) && !site.buildings.containsKey(wing)) return (int) Math.round(more(BRANCH_PAY, layer));
         return (int) Math.round(more(Branch.of(site, main(site) ? site.buildings.get(wing) : null).wool(), layer));
     }
 

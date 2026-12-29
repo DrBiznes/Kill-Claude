@@ -87,6 +87,10 @@ Two for each move (ROOMS §2d). All six pass `SecretChecks`: out of reach for th
 - **Two fords** of stones, at (86, -58) and (135, -33), a block higher than the bed. They are there before the river is.
 - Not built: the one with the boat rowing off in it.
 
+## In real runs
+
+Since 0.2.0-b5 a run's second layer is The Sandbox or The Frontier, by the seed (`Layers.ROUTE`), and its model stands on the hub's sixth worktable (`MiniWorld.ALL`). The Derby and Few-Shot have no rooms and no enemies, so their wool pays a whole branch (`Economy.wool`). With that the layer pays for 81% of what it sells, as The Sandbox does for 82%.
+
 ## The Lint Trap and who you fight
 
 - **The Lint Trap** is a room behind its front on Main Street: a counter with the three shelves, Pocket Fluff behind it on a step, hats on pegs. It sells **Quick Draw** ([LOCALS.md](../../LOCALS.md) §4): your first hit after 3 seconds without one deals 60% more. **Claude's call:** Rare, not Uncommon as first proposed, because every shop special is Rare and costs the same; and it counts hits, not shots fired, so a miss costs you nothing.
