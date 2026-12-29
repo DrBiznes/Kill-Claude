@@ -204,6 +204,9 @@ public final class SmokeGameTests {
         int[] magazineBefore = {0};
         helper.runAtTickTime(702, () -> {
             dummy[0] = spawnToken(helper, player);
+            // Enough health that a crit does not kill it: a dead Token loses only what it had.
+            dummy[0].getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(100);
+            dummy[0].setHealth(100);
             float healthBefore = dummy[0].getHealth();
             int before = rangedHits.get();
             boolean vanillaLanded = ArtificeBridge.hurtAsBullet(player, dummy[0], 5f);
