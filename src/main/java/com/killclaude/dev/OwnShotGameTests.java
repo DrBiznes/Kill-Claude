@@ -6,9 +6,14 @@ import com.killclaude.KillClaude;
 import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.OwnTuning;
+import com.killclaude.combat.gun.shot.BeamShot;
 import com.killclaude.combat.gun.shot.DuckShot;
+import com.killclaude.combat.gun.shot.HotfixShot;
 import com.killclaude.combat.gun.shot.LostShot;
 import com.killclaude.combat.gun.shot.OwnShot;
+import com.killclaude.combat.gun.shot.PillarShot;
+import com.killclaude.combat.gun.shot.RocketShot;
+import com.killclaude.combat.gun.shot.ShellShot;
 import com.killclaude.combat.gun.shot.WindowShot;
 import com.killclaude.combat.loot.WeaponVersions;
 import java.util.List;
@@ -154,6 +159,111 @@ public final class OwnShotGameTests {
         });
         helper.runAtTickTime(20, () -> {
             check(helper, ArtificeBridge.magazineCount(range.player().getMainHandItem()) == OwnTuning.LOST_MAGAZINE, "the round is gone");
+            range.done(helper);
+        });
+    }
+
+    /** Kernel Panic: the shell goes off on whom it hits and again a moment later, harder, and the one beside them gets both. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 80)
+    public static void shellsGoOffTwice(GameTestHelper helper) {
+        GunRange range = GunRange.at(helper, new BlockPos(64, 100, -10), 5);
+        IronGolem beside = GunRange.golem(range, 2, 5);
+        hold(range, "kernel_panic");
+        float[] first = {0};
+        helper.runAtTickTime(5, () -> {
+            range.reset();
+            check(helper, range.fire(), "did not fire");
+        });
+        helper.runAtTickTime(5 + OwnTuning.PANIC_GAP - 2, () -> first[0] = range.dealt());
+        helper.runAtTickTime(40, () -> {
+            float both = (float) (OwnTuning.PANIC_DAMAGE * (1 + OwnTuning.PANIC_AGAIN));
+            check(helper, GunRange.near(first[0], (float) OwnTuning.PANIC_DAMAGE, 1), "the first blast dealt " + first[0]);
+            check(helper, GunRange.near(range.dealt(), both, 1), "both dealt " + range.dealt() + ", not " + both);
+            check(helper, GunRange.near(hurt(beside), both, 1), "beside it " + hurt(beside));
+            check(helper, flying(range, ShellShot.class).isEmpty(), "the shell is still there");
+            beside.discard();
+            range.done(helper);
+        });
+    }
+
+    /** Beam Search: every round is a pulse that arrives at once, the one beside gets half, and one light stays for all of them. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 80)
+    public static void beamsFork(GameTestHelper helper) {
+        GunRange range = GunRange.at(helper, new BlockPos(96, 100, -10), 5);
+        IronGolem beside = GunRange.golem(range, 2, 5);
+        hold(range, "beam_search");
+        for (int i = 0; i < 3; i++) {
+            int shot = i;
+            helper.runAtTickTime(5 + i * 5, () -> {
+                if (shot == 0) range.reset();
+                check(helper, range.fire(), "pulse " + shot);
+                check(helper, flying(range, BeamShot.class).size() == 1, "lights: " + flying(range, BeamShot.class).size());
+            });
+        }
+        helper.runAtTickTime(18, () -> {
+            check(helper, GunRange.near(range.dealt(), (float) (3 * OwnTuning.BEAM_DAMAGE), 1), "dealt " + range.dealt());
+            check(helper, GunRange.near(hurt(beside), (float) (3 * OwnTuning.BEAM_DAMAGE * OwnTuning.BEAM_FORK), 1), "the fork dealt " + hurt(beside));
+        });
+        helper.runAtTickTime(40, () -> {
+            check(helper, flying(range, BeamShot.class).isEmpty(), "the light stayed on");
+            beside.discard();
+            range.done(helper);
+        });
+    }
+
+    /** Ship It: the rocket takes the one beside too, for less, and all its hotfixes arrive at somebody. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
+    public static void rocketsShipHotfixes(GameTestHelper helper) {
+        GunRange range = GunRange.at(helper, new BlockPos(128, 100, -10), 8);
+        IronGolem beside = GunRange.golem(range, 3, 8);
+        hold(range, "ship_it");
+        helper.runAtTickTime(5, () -> {
+            range.reset();
+            check(helper, range.fire(), "did not fire");
+            check(helper, flying(range, RocketShot.class).size() == 1, "rockets: " + flying(range, RocketShot.class).size());
+        });
+        helper.runAtTickTime(90, () -> {
+            double fixes = OwnTuning.SHIP_HOTFIXES * OwnTuning.SHIP_HOTFIX * OwnTuning.SHIP_DAMAGE;
+            float both = range.dealt() + hurt(beside);
+            check(helper, range.dealt() >= OwnTuning.SHIP_DAMAGE - 1, "the rocket dealt " + range.dealt());
+            check(helper, hurt(beside) >= OwnTuning.SHIP_DAMAGE * OwnTuning.SHIP_EDGE - 1 && hurt(beside) < OwnTuning.SHIP_DAMAGE + fixes, "beside it " + hurt(beside));
+            // All four went to one of the two.
+            check(helper, both >= OwnTuning.SHIP_DAMAGE * (1 + OwnTuning.SHIP_EDGE) + fixes - 2, "rocket and hotfixes dealt " + both);
+            check(helper, range.level().getEntitiesOfClass(HotfixShot.class, range.player().getBoundingBox().inflate(40)).isEmpty(), "a hotfix is still out");
+            beside.discard();
+            range.done(helper);
+        });
+    }
+
+    /** Uplink: the first rounds only mark the spot, the pillar comes down with a pulse, then every round is one, and it goes when the rounds stop. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 120)
+    public static void pillarComesDown(GameTestHelper helper) {
+        GunRange range = GunRange.at(helper, new BlockPos(160, 100, -10), 6);
+        hold(range, "uplink");
+        int rounds = 8, every = OwnTuning.UPLINK_FIRE_DELAY + 2;
+        float[] early = {0};
+        for (int i = 0; i < rounds; i++) {
+            int shot = i;
+            helper.runAtTickTime(5 + i * every, () -> {
+                if (shot == 0) range.reset();
+                check(helper, range.fire(), "round " + shot);
+                check(helper, flying(range, PillarShot.class).size() == 1, "pillars: " + flying(range, PillarShot.class).size());
+            });
+        }
+        helper.runAtTickTime(5 + OwnTuning.UPLINK_LOCK - 3, () -> early[0] = range.dealt());
+        helper.runAtTickTime(5 + rounds * every + 2, () -> {
+            // Its coming down is a pulse. After that a round fired at tick t is one if the pillar, born with the first, is UPLINK_LOCK old by then.
+            int pulses = 1;
+            for (int i = 0; i < rounds; i++) if (i * every >= OwnTuning.UPLINK_LOCK) pulses++;
+            check(helper, early[0] == 0, "it hurt before it was down: " + early[0]);
+            check(helper, GunRange.near(range.dealt(), (float) (pulses * OwnTuning.UPLINK_DAMAGE), 1), "dealt " + range.dealt() + " in " + pulses + " pulses");
+        });
+        helper.runAtTickTime(5 + rounds * every + OwnTuning.UPLINK_LINGER + 6, () -> {
+            check(helper, flying(range, PillarShot.class).isEmpty(), "the pillar stayed");
             range.done(helper);
         });
     }

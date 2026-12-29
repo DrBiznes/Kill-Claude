@@ -74,6 +74,11 @@ public final class OwnModifiers {
     public static final DeferredItem<ModifierItem> WINDOWS = ownShot("windows", ShotModule.Kind.WINDOW, OwnTuning.WINDOWS, (int) Math.round(OwnTuning.WINDOW_DAMAGE * OwnTuning.WINDOW_BANG));
     public static final DeferredItem<ModifierItem> LOST = ownShot("lost", ShotModule.Kind.LOST, (int) OwnTuning.LOST_RANGE);
 
+    public static final DeferredItem<ModifierItem> SHELLS = ownShot("shells", ShotModule.Kind.SHELL, percent(OwnTuning.PANIC_AGAIN));
+    public static final DeferredItem<ModifierItem> BEAMS = ownShot("beams", ShotModule.Kind.BEAM, OwnTuning.BEAM_FORKS);
+    public static final DeferredItem<ModifierItem> ROCKETS = ownShot("rockets", ShotModule.Kind.ROCKET, OwnTuning.SHIP_HOTFIXES);
+    public static final DeferredItem<ModifierItem> UPLINK = ownShot("uplink", ShotModule.Kind.PILLAR, OwnTuning.UPLINK_LOCK / 20.0);
+
     private static DeferredItem<ModifierItem> ownShot(String id, ShotModule.Kind kind, Object... args) {
         return modifier(id, new OwnModifier(id, c -> c.set(ArtificeBridge.OWN_SHOT, kind), args));
     }

@@ -273,7 +273,10 @@ public final class ItemTextGameTests {
         says(w, "killclaude.gun.token_stream.desc", OwnTuning.STREAM_PER_HIT * OwnTuning.STREAM_MAX_HITS * 100);
         says(w, "killclaude.gun.popup_blocker.desc", OwnTuning.WINDOWS);
         says(w, "killclaude.gun.hot_path.desc", OwnTuning.FLARE_DAMAGE);
-        says(w, "killclaude.gun.full_stop.desc", OwnTuning.PUNCTUATION_LAST * 100);
+        says(w, "killclaude.gun.full_stop.desc", OwnTuning.PUNCTUATION_ROW, OwnTuning.PUNCTUATION_LAST * 100);
+        says(w, "killclaude.gun.kernel_panic.desc", OwnTuning.PANIC_AGAIN * 100);
+        says(w, "killclaude.gun.beam_search.desc", OwnTuning.BEAM_FORKS);
+        says(w, "killclaude.gun.ship_it.desc", OwnTuning.SHIP_HOTFIXES);
         says(w, "killclaude.gun.final_answer.desc", OwnTuning.STOP_SEQUENCE_MULTIPLIER * 100);
         says(w, "killclaude.gun.cold_start.desc", OwnTuning.FIRST_TOKEN_MULTIPLIER * 100);
         says(w, "killclaude.gun.keep_alive.desc", OwnTuning.CACHE_HIT_ROUNDS);

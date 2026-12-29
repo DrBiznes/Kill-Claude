@@ -34,6 +34,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Seven new wands:** Callback, Bubble Sort, Extended Thinking, Spin Lock, Floating Point, Overclock, Cutting Edge.
 - **Between layers** the party goes up in beams of light and comes down on the other side.
 - **The hub** is a step faster to walk, and the ring's lever says what it is set to.
+- **Four big guns:** Kernel Panic and Beam Search (Rare), Ship It and Uplink (Legendary).
+- **Full Stop:** the big hit is the fourth hit in a row. A miss starts the count again.
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
