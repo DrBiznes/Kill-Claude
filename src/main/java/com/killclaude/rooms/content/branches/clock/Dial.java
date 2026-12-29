@@ -24,6 +24,9 @@ public final class Dial {
     /** How far out the bells stand, and how long the hands are. */
     static final double BELLS = 8.6, HAND = 7.8;
     private static final Block LIT = Blocks.OCHRE_FROGLIGHT, DARK = Blocks.POLISHED_DEEPSLATE;
+    /** What a bell of a puzzle stands on: green while it may be rung, copper while a hand has yet to point at it, dark once it is out. */
+    private static final Block OPEN = Blocks.VERDANT_FROGLIGHT, WAITS = Blocks.WAXED_COPPER_BLOCK;
+    private static final int GREEN = 0x9BE86A, RED = 0xFF7A6A, WHITE = 0xFFFFFF;
     private static final int HOUR = 34, RESTS = 60;
     private static final double TICKS = 6, LEAPS = 10;
 
@@ -75,6 +78,7 @@ public final class Dial {
     static Dial puzzle(LiveSite live, Plan plan, boolean done, Runnable solved) {
         Dial out = new Dial(live, plan, new Strikes(plan.numbers), 2, () -> false, solved);
         if (done) out.finished();
+        else out.show("start", WHITE);
         return out;
     }
 
@@ -140,6 +144,13 @@ public final class Dial {
             readyAt[i] = 0;
             lamps(i, true);
         }
+        if (strikes != null && !done && strikes.last() >= 0 && now() % 8 == 0) {
+            // What a hand points at and may be rung next shows it.
+            for (int i = 0; i < plan.numbers.length; i++) if (strikes.open(i)) {
+                Vec3 at = live.site.world(Vec3.atCenterOf(plan.bell(i)));
+                live.level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x, at.y + 0.9, at.z, 2, 0.25, 0.3, 0.25, 0);
+            }
+        }
         if (!runs.getAsBoolean() || now() % HOUR != 0) return;
         // The second one goes the other way round.
         for (int i = 0; i < hands.size(); i++) hands.get(i).step(i == 0 ? 30 : -30, TICKS);
@@ -149,6 +160,32 @@ public final class Dial {
     private void lamps(int bell, boolean on) {
         BlockPos p = plan.foot(bell);
         for (int n = 0; n < plan.numbers[bell]; n++) live.set(p.above(3 + n), (on ? LIT : DARK).defaultBlockState());
+    }
+
+    /** The feet of the bells say which may be rung. */
+    private void marks() {
+        if (strikes == null) return;
+        for (int i = 0; i < plan.numbers.length; i++) {
+            boolean open = !done && strikes.open(i);
+            live.set(plan.foot(i), (done || !strikes.lit(i) ? DARK : open ? OPEN : WAITS).defaultBlockState());
+            // And a green lamp right over the bell, to be seen from across the floor.
+            live.set(plan.foot(i).above(2), (open ? OPEN : Blocks.AIR).defaultBlockState());
+        }
+    }
+
+    /** The rule over the middle of the dial, as far as they have got. */
+    private void show(String key, int colour) {
+        marks();
+        live.hide("bells_" + plan.id());
+        live.label("bells_" + plan.id(), net.minecraft.network.chat.Component.translatable("killclaude.clock.bells." + key), colour, plan.centre().add(0, 3.4, 0));
+    }
+
+    /** A puff over the bells the hands point at now. */
+    private void puff(net.minecraft.core.particles.ParticleOptions what) {
+        for (int way : new int[] {1, -1}) {
+            Vec3 at = live.site.world(Vec3.atCenterOf(plan.bell(strikes.from(strikes.last(), way))));
+            live.level.sendParticles(what, at.x, at.y + 0.8, at.z, 12, 0.3, 0.4, 0.3, 0.01);
+        }
     }
 
     void ring(int bell, ServerPlayer player) {
@@ -166,8 +203,10 @@ public final class Dial {
         }
         Strikes.Rung rung = strikes.ring(bell);
         if (rung == Strikes.Rung.NOTHING) {
-            // Neither hand points at it.
+            // Neither hand points at it, or it is out.
             live.sound(at, SoundEvents.CHAIN_HIT, 1f, 0.8f);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.clock.bells." + (strikes.lit(bell) ? "wrong" : "out")), true);
+            if (strikes.last() >= 0) puff(ParticleTypes.HAPPY_VILLAGER);
             return;
         }
         live.sound(at, SoundEvents.BELL_BLOCK, 2f, 1f);
@@ -177,6 +216,7 @@ public final class Dial {
             int way = i == 0 ? 1 : -1;
             hands.get(i).jump(plan.angle(bell), way * plan.numbers[bell] * 360.0 / plan.numbers.length, LEAPS, player);
         }
+        if (rung == Strikes.Rung.ON) show("on", GREEN);
         if (rung == Strikes.Rung.SOLVED) {
             finished();
             live.after(16, () -> {
@@ -186,10 +226,14 @@ public final class Dial {
                 solved.run();
             });
         } else if (rung == Strikes.Rung.STUCK) {
-            busyUntil = now() + 44;
-            live.after(34, () -> {
+            // Long enough to see where the hands ended up, and to read why.
+            busyUntil = now() + 96;
+            show("stuck", RED);
+            live.after(16, () -> puff(ParticleTypes.LARGE_SMOKE));
+            live.after(86, () -> {
                 strikes.reset();
                 for (int i = 0; i < plan.numbers.length; i++) lamps(i, true);
+                show("start", WHITE);
                 live.sound(BlockPos.containing(plan.centre()), SoundEvents.NOTE_BLOCK_BASS.value(), 2f, 0.6f);
             });
         }
@@ -198,5 +242,7 @@ public final class Dial {
     private void finished() {
         done = true;
         for (int i = 0; i < plan.numbers.length; i++) lamps(i, false);
+        marks();
+        live.hide("bells_" + plan.id());
     }
 }

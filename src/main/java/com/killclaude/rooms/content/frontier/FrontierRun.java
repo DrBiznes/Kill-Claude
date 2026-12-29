@@ -59,18 +59,24 @@ public final class FrontierRun {
         baggage(site, s);
         prize(site, s, DERBY, DERBY_WOOL, Direction.SOUTH);
         prize(site, s, FEW_SHOT, SHOT_WOOL, Direction.SOUTH);
-        button(site, s, "derby_start", DERBY_BUTTON, Direction.WEST, "killclaude.sign.frontier_derby", (live, player) -> {
-            if (!resting() || live.run.isDone(DERBY)) return;
-            if (live.run.building() == null) live.run.enterBuilding(DERBY);
-            Derby.start(live.level, Derby.openHeat(), FrontierWalk.walkers(live.level.getServer()));
-        });
-        button(site, s, "few_shot_start", SHOT_BUTTON, Direction.WEST, "killclaude.sign.frontier_few_shot", (live, player) -> {
-            if (!resting() || live.run.isDone(FEW_SHOT)) return;
-            if (live.run.building() == null) live.run.enterBuilding(FEW_SHOT);
-            FewShot.start(live.level, FewShot.openRound(), FrontierWalk.walkers(live.level.getServer()));
-        });
+        // The Derby has no button: Odds-On waits at the gate and is talked to (Derby.host). This is what taking him up on it does.
+        site.interacts.add(new Site.Interact("derby_start", DERBY_BUTTON, FrontierRun::startDerby));
+        // Nor has Few-Shot: The Barker keeps his booth behind the counter (FewShot.host).
+        site.interacts.add(new Site.Interact("few_shot_start", SHOT_BUTTON, FrontierRun::startFewShot));
         site.onSetup.add(FrontierRun::setup);
         s.look = before;
+    }
+
+    static void startDerby(LiveSite live, ServerPlayer player) {
+        if (!resting() || live.run.isDone(DERBY)) return;
+        if (live.run.building() == null) live.run.enterBuilding(DERBY);
+        Derby.start(live.level, Derby.openHeat(), FrontierWalk.walkers(live.level.getServer()));
+    }
+
+    static void startFewShot(LiveSite live, ServerPlayer player) {
+        if (!resting() || live.run.isDone(FEW_SHOT)) return;
+        if (live.run.building() == null) live.run.enterBuilding(FEW_SHOT);
+        FewShot.start(live.level, FewShot.openRound(), FrontierWalk.walkers(live.level.getServer()));
     }
 
     /** Whether the game beside this wool is being played now. */
@@ -251,7 +257,7 @@ public final class FrontierRun {
             }
         }
         // A heat or a round has its branch's song, from the count to the bell.
-        if (Derby.phase() == Derby.Phase.COUNT || Derby.phase() == Derby.Phase.RUN) com.killclaude.sound.Conductor.game(run, DERBY, here);
+        if (Derby.phase() == Derby.Phase.COUNT || Derby.phase() == Derby.Phase.RUN || Derby.phase() == Derby.Phase.DUEL) com.killclaude.sound.Conductor.game(run, DERBY, here);
         if (FewShot.phase() == FewShot.Phase.COUNT || FewShot.phase() == FewShot.Phase.ROUND) com.killclaude.sound.Conductor.game(run, FEW_SHOT, here);
         // A game that is over lets the party go again, back where they came from.
         String in = run.building();

@@ -27,6 +27,10 @@ public final class HostStation extends BasicStation {
         out.add(StationButton.action("mending", "He is mending", "before", player -> HubClaude.visit(player, Chore.MENDING, false)));
         out.add(StationButton.action("bell", "Ring for him", "at the gate", player -> HubClaude.visit(player, Chore.SORTING, true)));
         out.add(StationButton.action("along", "He comes along", "The Terraces", player -> along(player, "terraces")));
+        out.add(StationButton.action("first", "First time here", "Porch stops him", player -> {
+            player.server.getPlayerList().getPlayers().forEach(com.killclaude.world.hub.opening.Opening::showArrival);
+            along(player, "terraces");
+        }));
         out.add(StationButton.action("along_2", "He comes along", "The Sandbox", player -> along(player, "sandbox")));
         out.add(StationButton.action("won", "Back from a run", "won", player -> back(player, Run.Outcome.WON, true)));
         out.add(StationButton.action("lost", "Back from a run", "lost", player -> back(player, Run.Outcome.WIPED, false)));

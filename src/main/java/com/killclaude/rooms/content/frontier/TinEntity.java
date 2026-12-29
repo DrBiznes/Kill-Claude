@@ -34,6 +34,9 @@ public class TinEntity extends Entity implements GeoEntity, com.killclaude.camer
     /** Not to be seen yet: its film still shows the place without it, or it belongs to something that is being filmed. */
     private static final EntityDataAccessor<Boolean> WAITS = SynchedEntityData.defineId(TinEntity.class, EntityDataSerializers.BOOLEAN);
     private int shownAt = -1, upTicks = 20;
+    /** Somebody can right-click it, and what happens then, on the server. */
+    private static final EntityDataAccessor<Boolean> TALKS = SynchedEntityData.defineId(TinEntity.class, EntityDataSerializers.BOOLEAN);
+    private java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> used;
     private String rises = "";
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -49,6 +52,20 @@ public class TinEntity extends Entity implements GeoEntity, com.killclaude.camer
         builder.define(KIND, "target_can");
         builder.define(LOOP, "idle");
         builder.define(WAITS, false);
+        builder.define(TALKS, false);
+    }
+
+    /** From now on a right click on it does this. */
+    public void talks(java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> used) {
+        this.used = used;
+        entityData.set(TALKS, true);
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        if (!entityData.get(TALKS)) return net.minecraft.world.InteractionResult.PASS;
+        if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && player instanceof net.minecraft.server.level.ServerPlayer server && used != null) used.accept(server);
+        return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     /**
@@ -141,7 +158,7 @@ public class TinEntity extends Entity implements GeoEntity, com.killclaude.camer
 
     @Override
     public boolean isPickable() {
-        return false;
+        return entityData.get(TALKS);
     }
 
     @Override

@@ -87,6 +87,11 @@ final class CameraScript {
         film(Kind.ENTRANCE, 46);
         film(Kind.GATE, 68);
         film(Kind.ARRIVAL, 34);
+        // To the next layer: out of their eyes, the light, and back into them.
+        press(buttons, "camera/crossing", 20);
+        sees("film", "the crossing steps out");
+        then(110, player -> {});
+        sees("first_person", "and comes back");
         then(12, player -> Films.play(player, Kind.ENTRANCE));
         key("J");
         sees("film", "jump doesn't skip the entrance");

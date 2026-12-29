@@ -78,12 +78,12 @@ public final class ProcGameTests {
         // The three that pull a sort of weapon (docs/TIERS.md §3): alone, with the starting set, and at the weapon shrine, where the set doesn't count.
         var loot = com.killclaude.combat.loot.WeaponLoot.Kind.values();
         int melee = com.killclaude.combat.loot.WeaponLoot.Kind.MELEE_THROWN.ordinal(), wand = com.killclaude.combat.loot.WeaponLoot.Kind.WAND.ordinal();
-        s.near(com.killclaude.combat.loot.WeaponLoot.pulls(s.player, true)[melee], 0.5, "the Blade's own pull");
+        s.near(com.killclaude.combat.loot.WeaponLoot.pulls(s.player, true)[melee], 0.75, "the Blade's own pull");
         s.give(Passive.CLOSE_READING, 2);
         s.give(Passive.SPELL_CHECK, 1);
         s.tick();
         double two = 0.25 * Passive.CLOSE_READING.strength(2);
-        s.near(com.killclaude.combat.loot.WeaponLoot.pulls(s.player, true)[melee], 1 - 0.5 * (1 - two), "the Blade with two Close Readings");
+        s.near(com.killclaude.combat.loot.WeaponLoot.pulls(s.player, true)[melee], two + (1 - two - 0.25) * 0.75, "the Blade with two Close Readings");
         s.near(com.killclaude.combat.loot.WeaponLoot.pulls(s.player, false)[melee], two, "two Close Readings at the shrine");
         s.near(com.killclaude.combat.loot.WeaponLoot.pulls(s.player, true)[wand], 0.25, "a Spell Check");
         int[] found = new int[loot.length], gambled = new int[loot.length];

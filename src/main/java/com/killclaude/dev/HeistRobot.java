@@ -111,6 +111,26 @@ final class HeistRobot {
      * down and hits the hook while its claw is full. It ducks for the gantry.
      */
     private static void hook(Run run, LiveSite live) {
+        // The lesson on the tender first: the door to the van is shut until the mail crane has taken a sack.
+        net.minecraft.core.BlockPos door = live.site.world(new net.minecraft.core.BlockPos(0, 1, 152));
+        check(!on(() -> live.level.getBlockState(door).isAir()), "the door behind the mail crane is open before anybody fed it");
+        act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 151.5)), 180));
+        waitTicks(50);
+        quick("heist_crane");
+        int took = on(() -> com.killclaude.rooms.content.frontier.MailCrane.taken);
+        act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 146.5)), 0));
+        waitTicks(100);
+        check(on(() -> com.killclaude.rooms.content.frontier.MailCrane.taken) == took, "the mail crane took a sack from somebody who had none");
+        quick("heist_crane_empty");
+        act(() -> run.teleport(me(), live.site.world(new Vec3(2.5, 1, 142.5)), 0));
+        waitTicks(10);
+        quick("heist_crane_sack");
+        act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 146.5)), 0));
+        until("the mail crane to take the sack", 200, () -> com.killclaude.rooms.content.frontier.MailCrane.taken > took);
+        waitTicks(6);
+        quick("heist_crane_fed");
+        check(on(() -> live.level.getBlockState(door).isAir()), "the mail crane took a sack and the door to the van is shut");
+        log("  heist: the mail crane left the robot alone without a sack, took its sack, and the door to the van opened");
         Vec3 stand = live.site.world(new Vec3(0.5, 1, 170.5));
         act(() -> run.teleport(me(), stand, 0));
         until("The Mail Hook", 800, () -> {

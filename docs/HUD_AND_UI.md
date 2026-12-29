@@ -231,7 +231,8 @@ Drawn over the live view of the party in the hub, so all of it is dark panels at
 - **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
   You can switch as often as you like. The mouse stays where it is. A sentence too long for its four rows is drawn smaller before any of it is left out (`hubscreen/Parts.text`; b6 cut the Revolver's off).
 - **Play** is the one main action, so it is the tallest button, right of that panel.
-- **Address:** top right, with Copy under it. The star thinks while the address is on its way.
+- **Invite link:** top right. While the host waits alone it is a card: *Invite link copied!*, the link, what to do with it, and **Copy link again**; its edge turns ivory for a moment each time it is copied.
+  With a friend in the row it is one line with **Copy link** under it. The star thinks while the link is on its way.
 
 ## 2i. What an item in a chest does (`client/hud/ItemLine`)
 
@@ -266,7 +267,7 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 **Decided** (james, playtest of 28 Dec: "scale with gui scale setting or maybe just let us adjust stuff independently like a drag and change size overlay menu"). Both.
 
 - **GUI Scale sizes all of it.** Every part is placed in gui pixels. The layout screen has Minecraft's own GUI Scale button, so it is one place.
-- **Eight parts move by themselves:** minimap, Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers, the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
+- **Nine parts move by themselves:** minimap, what to do next (§2u), Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers, the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
 - **The screen:** each part is a box. Drag it; scroll over it for 50% to 200% in steps of ten; right-click puts it back; *Reset all* puts everything back. In a world the real HUD shows under the boxes and follows at once, and the game goes on.
 - **Where it opens:** *HUD Layout...* in Minecraft's options, in the place of Telemetry Data, which this game has no use for (in a world and from the main menu); and the last lever on the dial bench in the hub's workshop (`Dial.HUD`).
 - **Kept** in `config/killclaude-hud.json`, as shares of the screen, so another window size or GUI scale keeps a part where it was put. Never off the screen.
@@ -337,6 +338,16 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 - **Not there:** the coloured bar and icon Minecraft puts beside unsigned or changed messages. This game is played with friends.
 - **Playground:** HUD, **Chat** fills it with seven lines. `KC_SELFTEST_ONLY='chat'` does that, opens it, scrolls, moves and sizes it, about a minute.
 
+## 2u. What to do next (`client/hud/GoalLine`)
+
+**Decided** (james, 2026-12-29: "that small line below the minimap, a quest objective", after the first playtester asked what they were supposed to be doing).
+
+- **One line under the minimap,** with a clay star: *Find a branch*, *Get the wool in here*, *Bring the wool back*, *Put the wool in the monument*, *Open the big chest*, *Find another branch*, *Ring the bell, or do the last branch*, *Ring the bell*, *Talk to the Keeper*. Claude's face moves down to make room.
+- **One source.** The run writes it once (`Run.next`, sent in `RunStatusPayload.next`); this line and the pause screen's *Next:* (§6) both show it, so they can't disagree. A new step is a new `killclaude.pause.next.<id>` and a case there.
+- **Only one thing at a time,** and the order is the one a first run should take: wool in hand comes before everything, then the big chest that the first wool opens, then the next branch.
+- **It blinks ivory for two seconds when it changes.** Nothing while there is nothing to do: in a boss fight, in the ending, once the run is over.
+- **A part of the HUD** (`HudLayout.Part.GOAL`, §2n). Once it is moved, the face goes back up.
+
 ## 2l. The crosshair (`client/hud/Crosshair`)
 
 **Decided** (james, 2026-12-28): not Minecraft's crosshair any more, and the marks for tools go with the new one. The design is Claude's.
@@ -379,6 +390,9 @@ marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text o
 
   The map can't tell by itself: it goes by the light, and most of our roofs are glass. **Whoever builds a sealed level sets `site.mapInside = true`; a big
   building or a cave in an open level gets a box in `site.mapInsides`.** Small houses don't need one.
+- **The mail tubes show on both maps** (user, 2026-12-29), copper round glass with a ball over each station (`client/map/MapTubes`). Diorama draws blocks and the
+  tubes are none, so we draw them over its ground from the world's `TubeNet`: a new line or a moved station shows by itself. Not on the minimap under a roof.
+  On the big map a station's name shows while you point at its ball.
 - **Every run starts blank.** Levels stand in the same place each run, so the map is kept in memory only and dropped when a new run starts (`run/MapFeed`).
 - **Yours alone:** what a teammate has seen inside a branch does not show on your map.
 - **Cost:** pictures and times from `scripts/cloud-client.sh roomShots -Proom=map:<level>[/<spot>+<spot>]` (`client/dev/MapProbe`).
@@ -457,7 +471,9 @@ does is in GAME_DESIGN §2.1.
   instead of giving way to *Taswell*. The menu robot listens to the sound channels all the way through and fails on two.
 - **When it switches.** `Run` calls `Home.saveClaude` when a whole run is won, never in practice. Until the ending is
   in `Layers.ENDING`, that is the win of the last layer. The flag is in the host's save, so a guest's own menu does not change yet.
-- **Join a friend** (`JoinFriendScreen`). One address field.
+- **Join a friend** (`JoinFriendScreen`; asked by james, 2026-12-29: ours, not Minecraft's address screen). A second sheet of the blue paper lies where the plan lay, and the bench goes on behind it.
+  One line to write on, **Paste**, **Join** and **Back** as rooms. An invite link that is already in the clipboard is filled in and said so; what is pasted loses its `https://`, brackets and spaces.
+  Connecting and a failed connection are still Minecraft's screens. `gradlew runMenuSelfTest -Ponly=join` checks it at four window sizes.
 - **Continue** says which layer the run is in and how long it has taken, and leads straight back into it. With friends you go through Host Multiplayer and the hub's gate instead; its tip says so.
 - **Pause menu** (`KcPauseScreen`; **Decided**, james, 2026-12-28). Left, a small floor plan like the main menu's: Back to game, Items, Map, Settings, Mods, Achievements ([ACHIEVEMENTS.md](ACHIEVEMENTS.md)), Invite friends or Copy address, with friends Players, and Save and quit (a guest: Leave the party).
   Someone who watches has Back to the hub instead of Items. No advancements, statistics or Open to LAN.

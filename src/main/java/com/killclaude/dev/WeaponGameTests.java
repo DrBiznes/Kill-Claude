@@ -63,8 +63,8 @@ public final class WeaponGameTests {
                 range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(build));
                 check(helper, range.fire(), build.id() + " did not fire");
             });
-            // 404 takes its time to turn up.
-            helper.runAtTickTime(25 + i * step + 12, () -> {
+            // 404 takes its time to turn up, and Uplink's pillar to come down.
+            helper.runAtTickTime(25 + i * step + 13, () -> {
                 KillClaude.LOGGER.info("[weapons] {} ({}): {} damage", build.id(), build.tier(), range.dealt());
                 check(helper, range.dealt() > 0, build.id() + " did no damage");
             });
@@ -183,7 +183,7 @@ public final class WeaponGameTests {
 
     /** Guns still work for someone carrying a full slot of every item. */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = ALL_ITEMS, timeoutTicks = 1100)
+    @GameTest(template = "empty", batch = ALL_ITEMS, timeoutTicks = 1300)
     public static void gunsWorkWithEverything(GameTestHelper helper) {
         GunRange range = GunRange.at(helper, new BlockPos(16, 90, -10), 5);
         for (Passive passive : Passive.values()) range.player().getInventory().add(new ItemStack(ItemModule.item(passive), 64));
@@ -198,8 +198,8 @@ public final class WeaponGameTests {
                 range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(build));
                 check(helper, fresh[0].fire(), build.id() + " did not fire");
             });
-            // The 404's bullet is gone for a while before it hits (OwnTuning.LOST_*): 12 ticks cover it without help from an item.
-            helper.runAtTickTime(25 + i * 22 + 12, () -> check(helper, fresh[0].dealt() > 0, build.id() + " did no damage"));
+            // Uplink's pillar takes half a second to come down.
+            helper.runAtTickTime(25 + i * 22 + 13, () -> check(helper, fresh[0].dealt() > 0, build.id() + " did no damage"));
         }
         // Lazy Loading at its fastest: a reload still ends, with rounds in the gun.
         int end = 25 + pool.size() * 22;
@@ -234,12 +234,29 @@ public final class WeaponGameTests {
         tier(helper, "popup_blocker", magazine(windows, OwnTuning.WINDOW_MAGAZINE, OwnTuning.WINDOW_FIRE_DELAY, OwnTuning.WINDOW_RELOAD_TICKS), uncommon);
         tier(helper, "not_found", magazine(OwnTuning.LOST_MAGAZINE * OwnTuning.LOST_DAMAGE, OwnTuning.LOST_MAGAZINE, OwnTuning.LOST_FIRE_DELAY, OwnTuning.LOST_RELOAD_TICKS), legendary);
 
+        // The big ones. A blast counts for less on the one it was aimed at, as the duck's does.
+        tier(helper, "kernel_panic", magazine(OwnTuning.PANIC_MAGAZINE * OwnTuning.PANIC_DAMAGE * (1 + OwnTuning.PANIC_AGAIN), OwnTuning.PANIC_MAGAZINE, OwnTuning.PANIC_FIRE_DELAY, OwnTuning.PANIC_RELOAD_TICKS), rare * TierPower.AREA);
+        tier(helper, "beam_search", magazine(OwnTuning.BEAM_MAGAZINE * OwnTuning.BEAM_DAMAGE, OwnTuning.BEAM_MAGAZINE, OwnTuning.BEAM_FIRE_DELAY, OwnTuning.BEAM_RELOAD_TICKS), rare);
+        double rocket = OwnTuning.SHIP_DAMAGE * (1 + OwnTuning.SHIP_HOTFIXES * OwnTuning.SHIP_HOTFIX);
+        tier(helper, "ship_it", magazine(OwnTuning.SHIP_MAGAZINE * rocket, OwnTuning.SHIP_MAGAZINE, OwnTuning.SHIP_FIRE_DELAY, OwnTuning.SHIP_RELOAD_TICKS), legendary * TierPower.AREA);
+        // The rounds that are fired before the pillar is down only point; its coming down is a pulse.
+        int pulses = 1 + OwnTuning.UPLINK_MAGAZINE - (OwnTuning.UPLINK_LOCK + OwnTuning.UPLINK_FIRE_DELAY - 1) / OwnTuning.UPLINK_FIRE_DELAY;
+        tier(helper, "uplink", magazine(pulses * OwnTuning.UPLINK_DAMAGE, OwnTuning.UPLINK_MAGAZINE, OwnTuning.UPLINK_FIRE_DELAY, OwnTuning.UPLINK_RELOAD_TICKS), legendary * TierPower.AREA);
+
         tier(helper, "spark_wand", wand(SpellTuning.SPARK_DAMAGE, SpellTuning.SPARK_COOLDOWN, SpellTuning.STRIKE_DAMAGE, SpellTuning.STRIKE_RECHARGE), common * TierPower.SEEKING);
         tier(helper, "ember_wand", wand(SpellTuning.EMBER_DAMAGE, SpellTuning.EMBER_COOLDOWN, SpellTuning.METEOR_DAMAGE, SpellTuning.METEOR_RECHARGE) + SpellTuning.EMBER_BURN_DAMAGE, uncommon * TierPower.AREA);
         tier(helper, "frost_wand", wand(SpellTuning.FROST_SHARDS * SpellTuning.FROST_DAMAGE, SpellTuning.FROST_COOLDOWN, SpellTuning.WAVE_DAMAGE, SpellTuning.WAVE_RECHARGE), uncommon);
         tier(helper, "heavy_load", wand(SpellTuning.ROCK_DAMAGE, SpellTuning.ROCK_COOLDOWN, SpellTuning.LOAD_DAMAGE, SpellTuning.LOAD_RECHARGE), uncommon);
         tier(helper, "dark_mode", wand(SpellTuning.NIGHT_SPLINTERS * SpellTuning.NIGHT_DAMAGE, SpellTuning.NIGHT_COOLDOWN, SpellTuning.MOON_BURST_DAMAGE, SpellTuning.MOON_RECHARGE), rare);
         tier(helper, "prompt_wand", wand(SpellTuning.PROMPT_DAMAGE, SpellTuning.PROMPT_COOLDOWN, SpellTuning.LANCE_DAMAGE, SpellTuning.LANCE_RECHARGE), common);
+        tier(helper, "callback", wand(2 * SpellTuning.DISC_DAMAGE, SpellTuning.DISC_COOLDOWN, 2 * SpellTuning.PROMISE_DAMAGE, SpellTuning.PROMISE_RECHARGE), common);
+        tier(helper, "bubble_sort", wand(SpellTuning.BUBBLE_DAMAGE, SpellTuning.BUBBLE_COOLDOWN, SpellTuning.BIGO_DAMAGE, SpellTuning.BIGO_RECHARGE), uncommon * TierPower.AREA);
+        // Extended Thinking: one whole arrow after the other, and one of the three of its big spell.
+        tier(helper, "extended_thinking", wand(SpellTuning.THINK_DAMAGE, SpellTuning.THINK_FULL + SpellTuning.THINK_COOLDOWN, SpellTuning.CONCLUSION_DAMAGE, SpellTuning.CONCLUSION_RECHARGE), uncommon);
+        tier(helper, "spin_lock", wand(SpellTuning.GUST_DAMAGE, SpellTuning.GUST_COOLDOWN, SpellTuning.CYCLONE_DAMAGE * (SpellTuning.CYCLONE_TICKS / SpellTuning.CYCLONE_EVERY), SpellTuning.CYCLONE_RECHARGE), rare);
+        tier(helper, "floating_point", wand(SpellTuning.FLOAT_DAMAGE, SpellTuning.FLOAT_COOLDOWN, SpellTuning.ROUND_DAMAGE, SpellTuning.ROUND_RECHARGE), rare);
+        tier(helper, "overclock", wand(SpellTuning.BREATH_DAMAGE, SpellTuning.BREATH_COOLDOWN, SpellTuning.RUNAWAY_DAMAGE, SpellTuning.RUNAWAY_RECHARGE), rare * TierPower.AREA);
+        tier(helper, "cutting_edge", wand(SpellTuning.CRESCENT_DAMAGE, SpellTuning.CRESCENT_COOLDOWN, SpellTuning.SWORD_DAMAGE, SpellTuning.SWORD_RECHARGE), legendary);
         tier(helper, "stack_overflow", wand(SpellTuning.STACK_MOST * SpellTuning.STACK_DAMAGE, SpellTuning.STACK_COOLDOWN, SpellTuning.OVERFLOW_DAMAGE, SpellTuning.OVERFLOW_RECHARGE), legendary * TierPower.SEEKING);
 
         tier(helper, "cherry_picks", ThrownTuning.PICK_DAMAGE * 20 / ThrownTuning.PICK_COOLDOWN, common);

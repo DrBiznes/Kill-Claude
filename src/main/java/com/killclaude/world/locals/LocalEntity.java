@@ -60,6 +60,8 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
     /** How long somebody who walks stays at each end. */
     private static final int REST = 50;
     private static final double PACE = 0.35;
+    /** Called over, they hurry, and stop this far from where they were called to. */
+    private static final double RUN = 0.62, COMES = 2.6;
 
     private static final RawAnimation MOVE = RawAnimation.begin().thenLoop("move"), TALK = RawAnimation.begin().thenLoop("talk"), CHEER = RawAnimation.begin().thenLoop("cheer"),
             HIDE = RawAnimation.begin().thenPlayAndHold("hide"), WAVE = RawAnimation.begin().thenPlay("wave");
@@ -81,6 +83,12 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
     private @Nullable Vec3 face;
     /** Client side: when the line began. */
     private int saysSince;
+    /** Somebody has called them over for a talk: where to, and how long they have got nowhere. */
+    private @Nullable Vec3 called;
+    private int stuck;
+    private Vec3 was = Vec3.ZERO;
+    /** Until when they may take their time walking home. */
+    private int homeBy;
 
     public LocalEntity(EntityType<? extends LocalEntity> type, Level level) {
         super(type, level);
@@ -189,6 +197,10 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (tickCount >= quietAt && talking()) hush();
+        if (called != null) {
+            come();
+            return;
+        }
         if (mood() != Mood.HIDING && tickCount % 5 == 0) greet();
         if (position().distanceToSqr(post) > 32 * 32 || getY() < post.y - 8) {
             getNavigation().stop();
@@ -201,9 +213,89 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
             if (face != null && tickCount < faceUntil) turn((float) (Mth.atan2(face.z - getZ(), face.x - getX()) * Mth.RAD_TO_DEG) - 90);
         } else if (other != null) {
             walk();
+        } else if (position().subtract(post).horizontalDistanceSqr() > 0.6) {
+            goHome();
         } else {
             turn(postYaw);
         }
+    }
+
+    // ---- Called over (the first arrival, world/hub/opening) -------------------------------------
+
+    /**
+     * Come here for a talk, at a run. They stay until {@link #release}, greet nobody and say only what {@link #say(Component, int)}
+     * gives them. A way they can't walk they take in a puff, like the Claude who comes along.
+     */
+    public void call(Vec3 to) {
+        if (called == null) stuck = 0;
+        called = to;
+    }
+
+    /** Whether they have been called, and are as near as they come. */
+    public boolean there() {
+        return called != null && position().subtract(called).horizontalDistanceSqr() < COMES * COMES && Math.abs(getY() - called.y) < 3;
+    }
+
+    /** Look there while they are called. */
+    public void attend(Vec3 at) {
+        face = at;
+    }
+
+    /** One line of a talk somebody else leads. */
+    public void say(Component line, int ticks) {
+        entityData.set(SAYS, line, true);
+        quietAt = tickCount + ticks;
+        playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 1.6f);
+    }
+
+    /** Back to their post and their one thing. Whoever stands by has been greeted. */
+    public void release() {
+        if (called == null) return;
+        called = null;
+        face = null;
+        hush();
+        homeBy = tickCount + 20 * 20;
+        restUntil = tickCount + 15;
+        for (ServerPlayer player : ((ServerLevel) level()).players()) if (player.distanceTo(this) < OUT) near.put(player.getUUID(), true);
+    }
+
+    private void come() {
+        if (mood() == Mood.HIDING) return;
+        if (there()) {
+            if (!getNavigation().isDone()) getNavigation().stop();
+            if (face != null) turn((float) (Mth.atan2(face.z - getZ(), face.x - getX()) * Mth.RAD_TO_DEG) - 90);
+            stuck = 0;
+            return;
+        }
+        if (tickCount % 5 == 0) getNavigation().moveTo(called.x, called.y, called.z, RUN);
+        stuck = position().distanceToSqr(was) < 0.0025 ? stuck + 1 : Math.max(0, stuck - 1);
+        was = position();
+        if (stuck > 30) {
+            // Two steps short of it, on whatever side they came from.
+            Vec3 from = position().subtract(called).multiply(1, 0, 1);
+            Vec3 at = from.lengthSqr() < 0.01 ? called : called.add(from.normalize().scale(COMES - 0.6));
+            puffTo(level().noCollision(getDimensions(getPose()).makeBoundingBox(at)) ? at : called);
+            stuck = 0;
+        }
+    }
+
+    private void goHome() {
+        if (tickCount > homeBy) {
+            puffTo(post);
+            setYRot(postYaw);
+            setYHeadRot(postYaw);
+        } else if (tickCount >= restUntil && getNavigation().isDone()) {
+            getNavigation().moveTo(post.x, post.y, post.z, PACE * 1.3);
+            restUntil = tickCount + 20;
+        }
+    }
+
+    private void puffTo(Vec3 at) {
+        ServerLevel level = (ServerLevel) level();
+        level.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.6, getZ(), 8, 0.3, 0.3, 0.3, 0);
+        getNavigation().stop();
+        teleportTo(at.x, at.y, at.z);
+        level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.6, at.z, 8, 0.3, 0.3, 0.3, 0);
     }
 
     private void walk() {
@@ -254,7 +346,7 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         // Not while the last line is still being written.
-        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer && mood() != Mood.HIDING && tickCount > quietAt - 50) {
+        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer && called == null && mood() != Mood.HIDING && tickCount > quietAt - 50) {
             face(player);
             say(glad ? LocalLines.GLAD : LocalLines.WORRIED);
         }
@@ -299,7 +391,7 @@ public class LocalEntity extends PathfinderMob implements GeoEntity, PlayerAlly,
         playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 1.6f);
     }
 
-    private void hush() {
+    public void hush() {
         quietAt = tickCount;
         entityData.set(SAYS, Component.empty());
     }

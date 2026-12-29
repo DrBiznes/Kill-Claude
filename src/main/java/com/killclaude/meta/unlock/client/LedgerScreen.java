@@ -12,8 +12,6 @@ import com.killclaude.meta.unlock.Ledger;
 import com.killclaude.meta.unlock.Unlocked;
 import com.killclaude.meta.unlock.Unlocks;
 import com.killclaude.world.hub.client.HubClient;
-import com.killclaude.world.hub.keepsakes.Trophies;
-import com.killclaude.world.hub.keepsakes.Trophies.Trophy;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,13 +25,13 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The storekeeper's ledger (docs/UNLOCKS.md §4): a page for each aisle of the great hall and one for the milestones. On the left
+ * The storekeeper's ledger (docs/UNLOCKS.md §4): a page for each aisle of the great hall. On the left
  * everything of that page, in the middle the one you picked, on the right what it does, what it asks for and how far you are. What
  * is not yours yet is a gray shape without a name, as on the walls. Its look: docs/HUD_AND_UI.md §2q.
  */
 public final class LedgerScreen extends HubScreen {
-    /** The first three are the hall's aisles, in the order of {@link Section}. */
-    public enum Page { WEAPONS, ITEMS, RARE_ITEMS, MILESTONES }
+    /** The hall's aisles, in the order of {@link Section}. */
+    public enum Page { WEAPONS, ITEMS, RARE_ITEMS }
 
     private enum Show { ALL, TODO, DONE }
 
@@ -91,7 +89,7 @@ public final class LedgerScreen extends HubScreen {
     @Override
     protected Component foot() {
         Unlocked mine = MyProfile.get(Unlocked.PART);
-        return words("foot", Catalogue.count(mine), Catalogue.all().size(), Trophies.ALL.stream().filter(t -> t.earned(mine)).count(), Trophies.ALL.size());
+        return words("foot", Catalogue.count(mine), Catalogue.all().size());
     }
 
     @Override
@@ -110,15 +108,7 @@ public final class LedgerScreen extends HubScreen {
                 goal == null ? 0 : Math.min(goal.times(), mine.count(goal.deed())), goal == null ? 0 : goal.times());
     }
 
-    private static Row row(Trophy trophy, Unlocked mine) {
-        boolean have = trophy.earned(mine);
-        return new Row(trophy.id(), STACKS.computeIfAbsent("milestone." + trophy.id(), id -> trophy.looks().get()), Ui.CLAY, have,
-                have ? trophy.title() : Component.translatable("killclaude.unlock.hidden"), words("milestone"), null, have ? List.of(trophy.card()) : List.of(), trophy.hint(),
-                Math.min(trophy.times(), mine.count(trophy.deed().id())), trophy.times());
-    }
-
     private static List<Row> all(Page page, Unlocked mine) {
-        if (page == Page.MILESTONES) return Trophies.ALL.stream().map(trophy -> row(trophy, mine)).toList();
         return Catalogue.of(Section.values()[page.ordinal()]).stream().map(shown -> row(shown, mine)).toList();
     }
 
@@ -185,7 +175,13 @@ public final class LedgerScreen extends HubScreen {
 
         int rx = sx + STAGE + GAP + 2, rw = x + WIDE - PAD - rx, ty = sy + 1;
         if (one.title() != null) ty = Parts.text(g, font, one.title(), rx, ty, rw, 2, Ui.CLAY_LIGHT) + 3;
-        for (Component words : one.words()) ty = Parts.text(g, font, words, rx, ty, rw, 5, Ui.IVORY) + 3;
+        // What it says of itself gets the room that the task below it doesn't need, and no more: it never runs into the foot.
+        int keep = one.task() == null ? 14 : 13 + font.split(one.task(), rw).size() * 10 + 16;
+        for (Component words : one.words()) {
+            int rows = Math.min(5, (sy + tall - keep - ty) / 10);
+            if (rows <= 0) break;
+            ty = Parts.text(g, font, words, rx, ty, rw, rows, Ui.IVORY) + 3;
+        }
         if (one.task() != null) {
             Parts.heading(g, font, words(one.have() ? "task.done" : "task"), rx, ty + 2);
             ty = Parts.text(g, font, one.task(), rx, ty + 13, rw, 3, one.have() ? Ui.PLATE : Ui.IVORY) + 3;

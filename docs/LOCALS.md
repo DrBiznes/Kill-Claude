@@ -31,7 +31,7 @@ None of them is a Claude, so none can be taken for the shopkeepers of [SHOPKEEPE
 They call their Keeper **"our Opus"** or "Opus". They are worried about *him*, never about the player.
 
 1. **At most 60 characters.** One thought, plain words.
-2. **They know only what they saw:** he forgot a birthday, painted something gray, stopped saying good morning. Nobody knows he is locked up, nobody guesses who did it, and nobody hints that a Claude could be false (STORY §2b, §2c).
+2. **They know only what they saw:** he forgot a birthday, painted something gray, stopped saying good morning. Nobody knows he is locked up, nobody guesses who did it, and nobody hints that a Claude could be false (STORY §2b, §2c). **One exception** (james, 2026-12-29): Porch, by the way into The Terraces, saw it happen, and tells Claude so the first time a player arrives (STORY §2c). Her everyday lines keep to this rule.
 3. **Each has one thing of their own** they talk about, and Opus comes up in it.
 4. **Two sets of lines:** `worried`, and `glad` once he is free.
 5. No name that STORY §2b forbids.
@@ -104,5 +104,6 @@ Everything about a layer's locals is in one class in the layer's own package, ca
 | `LocalStall.build(site, s, x, feet, z, faces, shop, folk, paint, look)` | The hut with its three shelves and its keeper, whose id is `keeper`. Flat ground five blocks round. The four shops are in `LocalShop`, the layer brings the `Look` |
 
 - **Lines** are in `src/main/lang/en_us/locals.json`, as `killclaude.local.<site>.<id>.<worried|glad|buy|poor|had>.<n>`. To add one, add the next number. The shop's sign is `killclaude.sign.local.<shop>.<1 to 4>`.
+- **To call one over for a scene:** `local.call(to)`, `there()`, `attend(at)`, `say(line, ticks)`, and `release()` sends them home. Called, they greet nobody. `Opening.Welcome` is the one use so far.
 - **`LevelChecks`** makes sure that everybody stands on ground a player can reach. `LocalGameTests` asks for their lines.
 - **To see them:** the board **LOCALS** in the playground, or `KC_SELFTEST_ONLY=locals` for the robot's pictures.

@@ -18,6 +18,7 @@ import com.killclaude.world.Playground;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.host.HostEntity;
 import com.killclaude.world.hub.host.HubClaude;
+import com.killclaude.world.locals.LocalEntity;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -75,6 +76,9 @@ public final class Opening {
     private static final Set<UUID> SHOWN = new HashSet<>();
     /** Who has just come into their first world, and for how long. */
     private static final Map<UUID, Integer> ARRIVED = new HashMap<>();
+    /** Who asked in the playground to be greeted there once more. */
+    private static final Set<UUID> FIRST_TIME = new HashSet<>();
+    private static @Nullable Welcome welcome;
 
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> {
@@ -91,6 +95,7 @@ public final class Opening {
             FREE.remove(event.getEntity().getUUID());
             SHOWN.remove(event.getEntity().getUUID());
             ARRIVED.remove(event.getEntity().getUUID());
+            FIRST_TIME.remove(event.getEntity().getUUID());
             Lesson.left(event.getEntity().getUUID());
         });
         bus.addListener((ServerStoppedEvent event) -> {
@@ -98,6 +103,8 @@ public final class Opening {
             FREE.clear();
             SHOWN.clear();
             ARRIVED.clear();
+            FIRST_TIME.clear();
+            welcome = null;
             Lesson.clear();
         });
     }
@@ -245,32 +252,155 @@ public final class Opening {
     // ---- The first world ------------------------------------------------------------------------
 
     private static void told(Run run, RunEvent event) {
-        if (!(event instanceof RunEvent.Arrived arrived) || arrived.back() || arrived.ghost() || !run.counts() || run.layer() != 1 || OFF) return;
+        if (!(event instanceof RunEvent.Arrived arrived) || arrived.back() || arrived.ghost() || run.layer() != 1 || OFF) return;
         if (!Layers.ROUTE.getFirst().contains(run.world().id())) return;
         ServerPlayer player = run.party().stream().filter(p -> p.getUUID().equals(arrived.player())).findFirst().orElse(null);
-        if (player != null && !Playground.owns(player.server) && Profiles.ready(player) && !Profiles.get(player, Seen.PART).arrived()) ARRIVED.put(arrived.player(), 0);
+        if (player == null || !Profiles.ready(player)) return;
+        // The playground's button shows it in a run that doesn't count.
+        boolean shown = FIRST_TIME.remove(player.getUUID());
+        if (!shown && (!run.counts() || Playground.owns(player.server) || Profiles.get(player, Seen.PART).arrived())) return;
+        ARRIVED.put(arrived.player(), 0);
+        if (welcome == null || welcome.run != run) welcome = new Welcome(run);
+    }
+
+    /** From the playground: the next run this player starts on the first layer greets them as it does a new player. */
+    public static void showArrival(ServerPlayer player) {
+        FIRST_TIME.add(player.getUUID());
     }
 
     private static void arrivals(MinecraftServer server) {
-        ARRIVED.entrySet().removeIf(entry -> {
-            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-            Run run = RunManager.current();
-            if (player == null || run == null || run.layer() != 1) return true;
-            int now = entry.getValue() + 1 - FIRST_WORDS;
-            entry.setValue(now + FIRST_WORDS);
-            List<String> lines = Stop.lines(run.world().id());
-            int each = 110;
-            if (now < 0 || now % each != 0) return false;
-            if (now / each < lines.size()) {
-                Component line = Component.translatable(lines.get(now / each));
-                // He has come along, so it is over his head too. In the chat it is there for whoever looks the other way.
-                WalkingClaude claude = WalkingClaude.of(run);
-                if (claude != null) claude.say(line);
-                player.sendSystemMessage(Says.chat(line, false));
+        if (welcome == null) return;
+        ARRIVED.replaceAll((id, ticks) -> ticks + 1);
+        List<ServerPlayer> due = welcome.run != RunManager.current() || welcome.run.layer() != 1 || welcome.run.outcome() != null ? List.of()
+                : welcome.run.party().stream().filter(p -> ARRIVED.containsKey(p.getUUID()) && p.isAlive() && !p.isSpectator()).toList();
+        if (!due.isEmpty() && welcome.tick(due)) return;
+        welcome.end();
+        // Whoever walked away has had it: it never comes twice.
+        if (welcome.begun) due.forEach(p -> Profiles.change(p, Seen.PART, Seen::withArrived));
+        welcome = null;
+        ARRIVED.clear();
+    }
+
+    /**
+     * The first arrival in the first world (docs/STORY.md §2c): the local by the way in runs up to Claude, says what they saw, and
+     * sends the party to the branches. Lines are {@code killclaude.opening.<world>.talk.<n>.<local|claude>}, n from 1. Walking
+     * away ends it, and so does a fight. Without a local, or without Claude, he says {@code killclaude.opening.<world>.<n>} alone.
+     */
+    private static final class Welcome {
+        /** The title of the world has the first seconds. The local sets off before anybody speaks. */
+        private static final int SETS_OFF = 30, GIVES_UP = 20 * 12;
+        /** Somebody this near the local when it sets off is who it runs to; all of them further than {@link #LEAVES} have walked away. */
+        private static final double CALLS = 40, LEAVES = 13;
+        private static final int NAME = 0xE8D5A8;
+
+        final Run run;
+        private int age, line, quiet;
+        private @Nullable LocalEntity local;
+        /** Whether anybody has been told anything, so that it counts as seen. */
+        boolean begun;
+        private boolean alone;
+
+        Welcome(Run run) {
+            this.run = run;
+        }
+
+        /** @return false once it is over */
+        boolean tick(List<ServerPlayer> due) {
+            if (++age < SETS_OFF) return true;
+            WalkingClaude claude = WalkingClaude.of(run);
+            if (due.stream().anyMatch(com.killclaude.subagent.Fights::on)) return !begun && age < GIVES_UP;
+            if (alone) return monologue(due, claude);
+            if (claude == null || claude.body() == null) {
+                // He has not appeared yet: they are still in the air.
+                alone = age > GIVES_UP;
+                return true;
+            }
+            if (local == null) {
+                ServerPlayer first = due.getFirst();
+                local = first.level().getEntitiesOfClass(LocalEntity.class, first.getBoundingBox().inflate(CALLS), l -> !l.keeper() && l.mood() == LocalEntity.Mood.USUAL).stream()
+                        .min(Comparator.<LocalEntity, Boolean>comparing(l -> !l.who().endsWith(".greeter")).thenComparingDouble(l -> l.distanceToSqr(first))).orElse(null);
+                if (local == null || lines(run.world().id()).isEmpty()) {
+                    alone = true;
+                    return true;
+                }
+            }
+            if (!local.isAlive()) return false;
+            String who = run.world().id();
+            List<Line> lines = lines(who);
+            if (!begun) {
+                // To him, wherever his player takes him meanwhile.
+                if (age % 10 == 0) local.call(claude.body().position());
+                local.attend(claude.body().position());
+                claude.attend(local, 20);
+                if (age > GIVES_UP) return false;
+                if (!local.there() || age < FIRST_WORDS - 30) return true;
+                begun = true;
+                local.call(local.position());
+            } else if (due.stream().noneMatch(p -> p.distanceTo(local) < LEAVES)) {
                 return false;
             }
-            Profiles.change(player, Seen.PART, Seen::withArrived);
+            if (quiet-- > 0) return true;
+            if (line >= lines.size()) return false;
+            Line now = lines.get(line++);
+            Component said = Component.translatable(now.key());
+            quiet = 34 + said.getString().length();
+            boolean last = line == lines.size();
+            ServerPlayer listener = due.stream().min(Comparator.comparingDouble(p -> p.distanceToSqr(local))).orElseThrow();
+            Component chat;
+            if (now.claude()) {
+                local.hush();
+                // His last word is for whoever came with him.
+                if (last) {
+                    claude.attend(listener, quiet);
+                    claude.gesture(WalkingClaude.Gesture.POINT);
+                } else {
+                    claude.attend(local, quiet);
+                }
+                claude.say(said);
+                chat = Says.chat(said, false);
+            } else {
+                claude.hush();
+                claude.attend(local, quiet);
+                // What to do is said to the one who will do it.
+                local.attend(now.key().endsWith(".you") ? listener.position() : claude.body().position());
+                local.say(said, quiet + 10);
+                chat = Component.translatable("killclaude.claude.says", Objects.requireNonNull(local.getCustomName()).copy().withColor(NAME), said);
+            }
+            due.forEach(p -> p.sendSystemMessage(chat));
             return true;
-        });
+        }
+
+        /** As it was before there was anybody to talk to. */
+        private boolean monologue(List<ServerPlayer> due, @Nullable WalkingClaude claude) {
+            if (quiet-- > 0) return true;
+            List<String> lines = Stop.lines(run.world().id());
+            if (line >= lines.size()) return false;
+            Component said = Component.translatable(lines.get(line++));
+            quiet = 110;
+            begun = true;
+            if (claude != null) claude.say(said);
+            due.forEach(p -> p.sendSystemMessage(Says.chat(said, false)));
+            return true;
+        }
+
+        void end() {
+            if (local != null) local.release();
+            WalkingClaude claude = WalkingClaude.of(run);
+            // His last line may stand; one he was cut off in may not.
+            if (claude != null && local != null && begun && line < lines(run.world().id()).size()) claude.hush();
+        }
+
+        /** @param claude who says it: he, or the local. A local's line that ends in {@code .you} is said to the player */
+        private record Line(String key, boolean claude) {}
+
+        private static List<Line> lines(String world) {
+            List<Line> out = new java.util.ArrayList<>();
+            for (int n = 1; ; n++) {
+                String base = Stop.BASE + world + ".talk." + n;
+                String key = java.util.stream.Stream.of(base + ".local", base + ".local.you", base + ".claude").filter(net.minecraft.locale.Language.getInstance()::has).findFirst().orElse(null);
+                if (key == null) return out;
+                out.add(new Line(key, key.endsWith(".claude")));
+            }
+        }
     }
 }

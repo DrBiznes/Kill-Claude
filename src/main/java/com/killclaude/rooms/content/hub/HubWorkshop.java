@@ -109,9 +109,9 @@ public final class HubWorkshop {
             // The gutter where one tooth ends and the next begins rests on a beam.
             if (step(x) == 0 && x > X0) for (int z = Z0 + 1; z < Z1; z++) s.set(x, EAVE - 1, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
         }
-        // A pipe up through the first tooth.
-        s.box(X0 + 2, F + 1, Z0 + 1, X0 + 2, EAVE + 7, Z0 + 1, Lodge.BRICK);
-        s.set(X0 + 2, EAVE + 8, Z0 + 1, Blocks.CAMPFIRE);
+        // The furnace's pipe, up through the first tooth. In the corner: the bench has grown to fill the rest of the wall, and the pipe stood on a dial.
+        s.box(X0 + 1, F + 2, Z0 + 1, X0 + 1, EAVE + 7, Z0 + 1, Lodge.BRICK);
+        s.set(X0 + 1, EAVE + 8, Z0 + 1, Blocks.CAMPFIRE);
     }
 
     /** Wide enough to push something out that has got too big. */
@@ -185,12 +185,6 @@ public final class HubWorkshop {
         BlockState log = Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), oak = Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         s.box(CX - 7, F + 1, CZ + 6, CX - 5, F + 1, CZ + 7, log);
         s.box(CX - 7, F + 2, CZ + 6, CX - 5, F + 2, CZ + 6, oak);
-        // A door he built to see whether it opens. It does.
-        s.set(CX + 5, F, CZ + 7, Blocks.STONE_BRICKS);
-        for (int dx : new int[] {4, 6}) s.box(CX + dx, F + 1, CZ + 7, CX + dx, F + 3, CZ + 7, Blocks.STRIPPED_OAK_LOG);
-        s.set(CX + 5, F + 3, CZ + 7, Blocks.STRIPPED_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-        s.set(CX + 5, F + 1, CZ + 7, facing(Blocks.OAK_DOOR, Direction.SOUTH));
-        s.set(CX + 5, F + 2, CZ + 7, facing(Blocks.OAK_DOOR, Direction.SOUTH).setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
     }
 
     /** Small enough that you need a second look. */

@@ -55,6 +55,8 @@ public abstract class ActionItem extends Item implements ItemKind.Kinded {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         ItemText.describe(stack, lines);
+        // A Legendary's great move, if it has one beside what RMB does at a tap.
+        ItemText.add(lines, stack.getDescriptionId() + ".big");
     }
 
     // --- helpers --------------------------------------------------------------------------------

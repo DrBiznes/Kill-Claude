@@ -222,7 +222,7 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 
 | You want | Use |
 |---|---|
-| Where players arrive | `arrival("in", ...)`; every site needs `in` |
+| Where players arrive | `arrival("in", ...)`; every site needs `in`. A party stands two blocks apart beside and behind it (`ArrivalSpots`), so leave level ground there: a layer's map needs room for four, and a game test checks it |
 | A way to somewhere else | `portals` with a `Portal`: party ones wait for everyone. `to` is an arrival, `wing:<slot>` or `back` |
 | A fight | `fights` with a `Fight`: trigger box, doors to shut and open, spawns (`ground`, `air`, `turret`), threat budget, waves, elite |
 | A door | `door(id, box, closed, startsShut)`, or `Halls.gate` |
@@ -459,6 +459,7 @@ deck.still(true);                                    // it has done its job
 - **Room:** a deck of half width *w* dips by *w* / 5 at its edge at 12 degrees. The level check swings it all the way and names what is in its way. Give a small deck's gutter a pit that ends below its low edge.
 - **On its planks feet slide** from 5 degrees on, slower than a walk; sneaking holds on. Loose blocks go from 2 degrees, so they show the way. `BossEntity` weighs nothing.
 - **What is in the box of its blocks is fixed to it.** Loose bodies stand above the box and come after it in the level.
+- **Flowers and grass in the bottom of the box that grow on the ground under it stay on the ground** (`SableBridge`). Taken along they broke and left their drops, as at layer 1's carousel. What grows on a block of the body goes with it.
 - **Enemies walk on any body** (`physics/BodyNavigation`): straight at their goal and round what they bump into, because the path finder doesn't see a body's blocks. Not over gaps.
 - **Who falls off is put back** by a pit, and the level has to say where to: `live.safeAt`, since a body is no ground it remembers. `BoatDecks` does both.
 
@@ -479,7 +480,8 @@ Everything else is a rope of our own (`physics/rope`), between any two points:
 
 - **Looks** (`RopeLook`): `ROPE`, `CHAIN` (as thick as Minecraft's), `HEAVY_CHAIN` (a ship's, half a block wide), `CABLE` (dark wire, for what must look tight).
 - **`sag`** is how far the middle hangs below the straight line, in blocks. A tenth of the distance looks right; a line somebody slides down gets less. `RopeCurve.at` gives the points of the same curve.
-- **Ends go on the face** of the block that holds them, not into its middle. Every end that touches a block or a body gets an **iron plate with an eye** by itself (james, playtest of 2026-12-28: the chains "arent attached to anything at the ends"). An end in mid-air gets none, and shows that it is wrong.
+- **Every end needs a block within 1.3 blocks of it,** on a face you can see. The game finds that block (`physics/rope/RopeAnchor`) and draws a **bolted iron plate with a staple** there, as wide as the rope asks, and one across the rope where it is tied to a body. An end written into the air is moved onto the nearest block when the level is built, and one that would go through a ceiling stops at it; the level check `ropeEnds` fails for any end still loose. Only the lower end of a rope that hangs straight down may be free. (james, 2026-12-28: the chains "arent attached to anything at the ends"; 12-29: still nothing, because the first plate was 4 pixels thick and only drawn within 0.3 of a block, which the hub gate's chains were not.)
+- **Look at every end:** `roomShots -Proom=level:<id>/ropes` takes a close picture of both ends of every rope and chain in a level.
 - A built rope needs one free cell on its way (air or water) and takes it when `connect()` runs, so what you build later in the same place doesn't matter. Don't let a rope pass through the box of a `Body`: the body would take that cell along.
 - A rope only knows its ends. It hangs through a wall if you hang it through one; a tied one lies on the ground.
 - Try them on the playground: **ROPES**.

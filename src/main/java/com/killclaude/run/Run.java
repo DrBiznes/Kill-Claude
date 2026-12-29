@@ -22,6 +22,7 @@ import com.killclaude.net.RunScreenPayload;
 import com.killclaude.net.RunStatusPayload;
 import com.killclaude.net.SayPayload;
 import com.killclaude.rooms.finale.FinalBosses;
+import com.killclaude.rooms.level.ArrivalSpots;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.lift.Lift;
@@ -808,7 +809,8 @@ public final class Run {
 
     boolean join(ServerPlayer player, List<ItemStack> kit) {
         Site.Arrival in = hub.site.arrivals.get("in");
-        Vec3 at = hub.site.world(in.pos());
+        // Each a place of their own, so a party does not start inside one another.
+        Vec3 at = hub.site.world(ArrivalSpots.of(hub.site, in, party.size()));
         if (ArenaSession.enter(player, kit, level, at, in.yaw()) != ArenaSession.EnterResult.ENTERED) return false;
         RunItems.reset(player);
         party.add(player.getUUID());
@@ -826,7 +828,8 @@ public final class Run {
         ServerPlayer standing = party().stream().filter(p -> !p.isSpectator()).findFirst().orElse(null);
         if (!join(player, kit)) return false;
         if (progress.bigChestOpen) bigChestFor(player);
-        if (standing != null) {
+        // While the others are still at the way in, the place they were given there is beside them already.
+        if (standing != null && (where.get(standing.getUUID()) != hub || standing.position().distanceTo(entryOf(hub)) > 8)) {
             LiveSite site = where.get(standing.getUUID());
             Vec3 spot = footing(site, standing);
             puts(player, site);
@@ -968,12 +971,10 @@ public final class Run {
     public void arrive(LiveSite site, String arrival, List<ServerPlayer> players) {
         Site.Arrival at = site.site.arrivals.get(arrival);
         if (at == null) throw new IllegalStateException(site.site.id + " has no arrival " + arrival);
-        Vec3 world = site.site.world(at.pos());
         int i = 0;
         for (ServerPlayer player : players) {
-            // Side by side, so a party does not arrive inside one another.
-            Vec3 spot = world.add((i % 2) * 0.8, 0, (i / 2) * 0.8);
-            i++;
+            // Two blocks apart where there is room, so a party does not arrive inside one another.
+            Vec3 spot = site.site.world(ArrivalSpots.of(site.site, at, i++));
             level.playSound(null, player.blockPosition(), SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.8f, 0.6f);
             puts(player, site);
             site.forgetGround(player, spot);
@@ -1576,7 +1577,7 @@ public final class Run {
         return out;
     }
 
-    /** For the pause screen (HUD_AND_UI §6). */
+    /** For the pause screen (HUD_AND_UI §6) and the line under the minimap (§2o). */
     RunStatusPayload status(ServerPlayer player) {
         List<RunStatusPayload.Branch> branches = new ArrayList<>();
         for (String id : dealt.values()) {
@@ -1588,7 +1589,7 @@ public final class Run {
         return new RunStatusPayload(world().title(), stage() ? 0 : layer(), temperature().brief(), RunModifier.ids(progress.modifiers), progress.ticks, branches, Optional.ofNullable(next(player)).map(Component::translatable));
     }
 
-    /** What {@link #goals} says, in words, and one thing only. */
+    /** What {@link #goals} says, in words, and one thing only. The pause screen and the line under the minimap both show it. */
     private @Nullable String next(ServerPlayer player) {
         LiveSite site = siteOf(player);
         if (keeperWaits) return "killclaude.pause.next.keeper";
@@ -1596,8 +1597,11 @@ public final class Run {
         String next = "killclaude.pause.next.";
         if (site != hub) return next + (progress.isDone(site.site.id) ? "back" : "wool");
         if (!progress.held.isEmpty()) return next + "monument";
-        if (progress.placed.size() < WOOLS_NEEDED) return next + "branch";
-        return next + (hub.site.examBell == null ? "exam" : "bell");
+        // The first wool on the monument opens it, and nothing else says so.
+        if (!progress.placed.isEmpty() && !progress.bigChestOpen && hub.site.bigChest != null) return next + "chest";
+        if (progress.placed.size() < WOOLS_NEEDED) return next + (progress.placed.isEmpty() ? "branch" : "another");
+        // Enough for the last fight, and a branch is still to be had.
+        return next + (hub.site.examBell == null ? "exam" : "bell") + (progress.placed.size() < dealt.size() ? ".or_branch" : "");
     }
 
     /** The door to a teammate in another part of the layer: their branch's gate, or from inside a branch the nearest way out. Null when one of them is nowhere. */
@@ -1674,6 +1678,11 @@ public final class Run {
         ServerPlayer standing = party().stream().filter(p -> !p.isSpectator()).findFirst().orElse(null);
         LiveSite site = standing == null ? had.site() : where.get(standing.getUUID());
         Vec3 spot = standing == null ? had.spot() : footing(site, standing);
+        if (arriving) {
+            // A new layer: everyone at its way in, each on a place of their own.
+            site = hub;
+            spot = hub.site.world(ArrivalSpots.of(hub.site, hub.site.arrivals.get("in"), party.size()));
+        }
         float yaw = arriving ? hub.site.arrivals.get("in").yaw() : player.getYRot();
         switch (ArenaSession.enter(player, List.of(), level, spot, yaw)) {
             case ENTERED -> {}

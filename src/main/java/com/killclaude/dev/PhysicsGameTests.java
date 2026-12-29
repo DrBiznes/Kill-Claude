@@ -95,6 +95,42 @@ public final class PhysicsGameTests {
         });
     }
 
+    /**
+     * A ride that starts on the lawn, as the carousel of layer 1 does: the flowers and grass that grow in its box stay where
+     * they are. Taken along they had nothing under them, broke, and lay about as items at every visit.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = SABLE, timeoutTicks = 200)
+    public static void sableLeavesTheFlowersOnTheLawn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos lawn = helper.absolutePos(BlockPos.ZERO).above(6);
+        for (BlockPos p : BlockPos.betweenClosed(lawn.offset(-2, 0, -2), lawn.offset(2, 0, 2))) level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+        BlockPos tulip = lawn.offset(-2, 1, -2), grass = lawn.offset(2, 1, 2), lilac = lawn.offset(-2, 1, 2), potted = lawn.offset(0, 3, 0);
+        level.setBlock(tulip, Blocks.WHITE_TULIP.defaultBlockState(), 3);
+        level.setBlock(grass, Blocks.SHORT_GRASS.defaultBlockState(), 3);
+        net.minecraft.world.level.block.DoublePlantBlock.placeAt(level, Blocks.LILAC.defaultBlockState(), lilac, 3);
+        // The ride: a post, and a flower that grows on it and goes with it.
+        level.setBlock(lawn.above(), Blocks.OAK_PLANKS.defaultBlockState(), 3);
+        level.setBlock(lawn.above(2), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
+        level.setBlock(potted, Blocks.DANDELION.defaultBlockState(), 3);
+        AABB around = new AABB(lawn).inflate(8);
+        level.getEntitiesOfClass(ItemEntity.class, around).forEach(Entity::discard);
+        UUID body = SableBridge.assemble(level, lawn.offset(-2, 1, -2), lawn.offset(2, 4, 2), lawn.above(), "kc_smoke_lawn");
+        check(helper, body != null, "Sable assembled nothing");
+        KinematicMover.start(level, body, KinematicMover.turntable(Vec3.ZERO, 0.22));
+        helper.runAtTickTime(40, () -> {
+            int items = level.getEntitiesOfClass(ItemEntity.class, around).size();
+            KillClaude.LOGGER.info("[smoke] lawn under a ride: tulip {}, grass {}, lilac {} and {}, {} items lying about", level.getBlockState(tulip).getBlock(), level.getBlockState(grass).getBlock(),
+                    level.getBlockState(lilac).getBlock(), level.getBlockState(lilac.above()).getBlock(), items);
+            check(helper, level.getBlockState(tulip).is(Blocks.WHITE_TULIP) && level.getBlockState(grass).is(Blocks.SHORT_GRASS), "the ride took the flowers of the lawn with it");
+            check(helper, level.getBlockState(lilac).is(Blocks.LILAC) && level.getBlockState(lilac.above()).is(Blocks.LILAC), "the ride took the lilac, or half of it");
+            check(helper, level.getBlockState(lawn.above()).isAir() && level.getBlockState(potted).isAir(), "the ride left its own blocks behind");
+            check(helper, items == 0, items + " items lie where the ride was built");
+            SableBridge.removeNamed(level, "kc_smoke_lawn");
+            helper.succeed();
+        });
+    }
+
     private static final BlockPos SABLE_SEAT = new BlockPos(72, 100, 72);
 
     /**

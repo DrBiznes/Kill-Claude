@@ -9,7 +9,7 @@ together. Raised after playtest six; james has not played these yet.
 2. **The main area is calm.** Nothing spawns there on its own. You choose the fights.
 3. **You start with a few items.** One combat shrine near the start pays for about three small chests before the first
    branch. It works once, so it is a start and not an income.
-4. **Nobody races for loot.** Every player pays for a chest and gets their own roll from it.
+4. **Nobody races for loot.** Every player pays for a chest and gets their own roll from it, and collects their own coins.
 
 ## Chests
 
@@ -43,9 +43,10 @@ The **big chest** is something else: free, opened by the first wool. Each player
 
 Three things float over their stands with name and price, so here you choose what you pay for: a passive, a weapon
 (with ammo if it is a gun) and a second passive, never the same one, at grade 2. The price follows the tier: a weapon 20, 35, 55 or 100, a passive 15, 20, 40 or 80, and more on later layers as chests do ([TIERS.md](TIERS.md) §4). The seed picks them, they
-are the same for everyone, and each player can buy each of them once. A stand empties when the whole party has bought.
+are the same for everyone, and **each player can buy two of the three** (**Decided**, james, 2026-12-29, as the locals' shop sells one; `Economy.shopMost`). Every stand says so under its price: "Buy 2 of these 3". Prices don't rise.
+A stand empties when nobody in the party can buy it any more.
 **The locals of each world run a second shop** with three set shelves, one purchase each: [LOCALS.md](LOCALS.md) §4. In the sums below it counts as one purchase of the average price.
-Who stands behind the counter, the shelf put aside and the theme of the shelves: [SHOPKEEPERS.md](SHOPKEEPERS.md). It opens with the run. The sign on the counter: *Gift shop. One of each per new hire. No returns.*
+Who stands behind the counter, the shelf put aside and the theme of the shelves: [SHOPKEEPERS.md](SHOPKEEPERS.md). It opens with the run. The sign on the counter: *Gift shop. Pick two. No returns.*
 
 Later (M3): more goods, ammo refills, a Heart Container.
 
@@ -74,7 +75,7 @@ its own `Look`; the game test `everyMapSellsFood` fails for a map without one.
 |---|---|
 | **Shrine of Combat** | Three waves (threat 14) around it. Clearing them pays everyone 20 Tokens, about 60 with what the enemies drop. Once per layer |
 | **Challenge of the Mountain** | The final fight gets harder and gives a second set of its reward. Once per layer, and only before that fight |
-| **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15 Tokens, and 10 more each time on the same layer (COMBAT §2.2a); 20 more in a party that plays with Greed ([MODIFIERS.md](MODIFIERS.md) §3) |
+| **Weapon shrine** | Your weapon at this layer's version for 20 Tokens a version, or a random one for it: 15, 25 and 35 Tokens for a player's first three on a layer, then 100, 300, 900 (COMBAT §2.2a). In a party that plays with Greed the first three are 15, 35 and 55 ([MODIFIERS.md](MODIFIERS.md) §3) |
 | **Trade-in machine** | A copy of the passive it shows for one of yours of the same tier, no Tokens (COMBAT §2.2b). Only in the playground so far |
 
 What a used mountain shrine does to the stand-in exam: enemies as for one more player, and another elite in every wave.
@@ -105,8 +106,12 @@ The numbers below are Claude's call.
 | A smile, all five, the best catch | 3, 30 more, 8 |
 | Claude's bets and his rules for a fight | 10 to 30, and 12 |
 
-- **A fight's coins are fixed before it starts** and dealt out by health (`Battle.share`), at least one each. More enemies, from a party or the difficulty, share the same coins, and a coin pays everyone. A payday and a rival pay on top.
+- **A fight's coins are fixed before it starts** and dealt out by health (`Battle.share`), at least one each. More enemies, from a party or the difficulty, share the same coins. A payday and a rival pay on top.
   In a party of four on layer 1 there can be more enemies than coins; then a branch pays up to 11% more.
+- **Everyone has their own coins** (james after b6, 2026-12-29: "in multiplayer tokens shouldnt be shared they should be individual by default"). A kill drops its coins once for every player in the fight, and each sees and collects only
+  theirs (`items/CoinEntity`): nobody's counter moves because a friend walked over a coin. A player more than 32 blocks from the kill is paid their part at once, and so is one whose coins are left in a chunk that unloads.
+  Up to b6 there was one set of coins and a collected one paid the whole party, which read as a shared purse. **What a player earns is the same as before, so no price changed for it.** `ItemTuning.OWN_COINS = false` is the old way.
+  Rooms, wool, stashes, shrines and bets pay every player as they did. A coin that is nobody's, such as the one an Evictor adds, still pays everyone.
 - **An enemy nobody planned,** such as one that a boss calls, pays 1 (`STRAY_PAY`). By health, the bosses paid for being slow: in james's last run Moving Parts paid 330 before its wool, over 140 of it during the boss fight.
 - **Luck** never touches prices or pay, only what is in a chest and how many there are ([TIERS.md](TIERS.md)).
 - **Tokens stay behind when you go on to the next layer** (**Decided**, james, 2026-12-29): everybody starts a layer with none. Spend them before you talk to the Keeper, who says so
@@ -121,9 +126,11 @@ players. It fails if a branch pays less than 95% or more than 115% of its 200, o
 |---|---|---|---|---|
 | Combat shrine | 76 | 114 | 171 | 171 |
 | One branch | 200 | 301 | 450 | 450 |
-| **Earned,** with two branches | **506** | **738** | **1105** | **1071** |
-| All chests, and the shop | 355 + 156 | 656 + 246 | 949 + 370 | 953 + 374 |
-| So it pays for | 99% | 82% | 84% | 81% |
+| **Earned,** with two branches | **506** | **738** | **1139** | **1071** |
+| All chests, and the shop | 355 + 123 | 656 + 199 | 949 + 298 | 953 + 301 |
+| So it pays for | 106% | 86% | 91% | 85% |
+
+The shop counts as the two of its three things that a player may buy, at the average price, and the locals' as one. Until 2026-12-29 it counted all three: 156, 246, 370 and 374.
 
 The later worlds sell more, not dearer: their secrets hold two chests on top of the ten in the open, and The Terraces has no secrets. Before the equation a branch paid 195, 254, 532 and 419.
 It counts every coin as picked up and leaves out food (two helpings are 30 Tokens on layer 1), the weapon shrine, a third branch and what you bring along.

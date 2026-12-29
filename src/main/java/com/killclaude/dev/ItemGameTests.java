@@ -306,6 +306,36 @@ public final class ItemGameTests {
         });
     }
 
+    /** Two near a kill: each gets the whole of it in coins of their own, which the other neither sees nor collects (docs/LOOT.md §4). */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH + "_own_coins", timeoutTicks = 200)
+    public static void everyoneCollectsTheirOwnCoins(GameTestHelper helper) {
+        BlockPos base = new BlockPos(0, 86, -10);
+        Stage s = new Stage(helper, base), friend = new Stage(helper, base);
+        // Out of reach of the coins, and near enough to be left some.
+        friend.player.teleportTo(base.getX() + 0.5, base.getY() + 1, base.getZ() + 14.5);
+        LivingEntity cursor = s.enemy(KcIds.CURSOR, new Vec3(0, 1, 3));
+        int worth = Tokens.worth(cursor);
+        s.check(s.hit(cursor, 500).killed(), "the Cursor survived");
+        helper.onEachTick(() -> {
+            s.tick();
+            friend.tick();
+        });
+        helper.runAtTickTime(70, () -> {
+            List<net.minecraft.world.entity.item.ItemEntity> left = s.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(base).inflate(20),
+                    e -> e.isAlive() && e.getItem().is(ItemModule.TOKEN_COIN.get()));
+            s.check(Tokens.balance(s.player) == worth && Tokens.balance(friend.player) == 0, "the one near has " + Tokens.balance(s.player) + ", the one far off " + Tokens.balance(friend.player));
+            s.check(left.stream().mapToInt(e -> e.getItem().getCount()).sum() == worth, "what is left for the friend: " + left);
+            s.check(left.stream().allMatch(e -> !Tokens.mine(e, s.player) && !e.broadcastToPlayer(s.player) && e.broadcastToPlayer(friend.player)), "the friend's coins are also somebody else's");
+            friend.player.teleportTo(base.getX() + 0.5, base.getY() + 1, base.getZ() + 2.5);
+        });
+        helper.runAtTickTime(130, () -> {
+            s.check(Tokens.balance(s.player) == worth && Tokens.balance(friend.player) == worth, "in the end " + Tokens.balance(s.player) + " and " + Tokens.balance(friend.player));
+            friend.player.discard();
+            s.done();
+        });
+    }
+
     /** A kill cools the wands and drops Tokens that reach the purse, not the inventory. Alone: a coin another test's player picks up is paid to everyone. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH + "_purse", timeoutTicks = 100)

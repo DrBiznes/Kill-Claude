@@ -72,14 +72,18 @@ public final class HubClient {
         @Override
         public void render(T entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
             model.rightArmPose = entity.getMainHandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.ITEM;
+            // Here and not in scale(): from there whoever sat went down about twice as far, into the ground (james, 2026-12-29). From here a robot's picture shows them on it.
+            boolean sits = entity instanceof ClaudeEntity claude && claude.sits();
+            pose.pushPose();
+            if (sits) pose.translate(0, -SEAT, 0);
             super.render(entity, yaw, partialTick, pose, buffers, light);
+            pose.popPose();
         }
 
         @Override
         protected void scale(T entity, PoseStack pose, float partialTick) {
             // A player's size.
             pose.scale(0.9375f, 0.9375f, 0.9375f);
-            if (entity instanceof ClaudeEntity claude && claude.sits()) pose.translate(0, SEAT / 0.9375, 0);
         }
     }
 
