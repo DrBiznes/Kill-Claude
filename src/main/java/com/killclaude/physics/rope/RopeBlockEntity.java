@@ -40,6 +40,12 @@ public final class RopeBlockEntity extends BlockEntity {
         return new Vec3(tag.getDouble(key + "x"), tag.getDouble(key + "y"), tag.getDouble(key + "z"));
     }
 
+    /** Both ends of a rope a level holds, in the level's own blocks: {@code cell} is its block and {@code data} what {@link #data} made. */
+    public static Vec3[] ends(BlockPos cell, CompoundTag data) {
+        Vec3 corner = Vec3.atLowerCornerOf(cell);
+        return new Vec3[] {read(data, "a").add(corner), read(data, "b").add(corner)};
+    }
+
     /** Null until its data has come. */
     public @Nullable RopeSway sway() {
         if (sway == null && data.contains("sag")) {

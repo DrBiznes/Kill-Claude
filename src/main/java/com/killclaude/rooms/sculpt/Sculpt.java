@@ -1,5 +1,6 @@
 package com.killclaude.rooms.sculpt;
 
+import com.killclaude.physics.rope.RopeAnchor;
 import com.killclaude.physics.rope.RopeBlockEntity;
 import com.killclaude.physics.rope.RopeCurve;
 import com.killclaude.physics.rope.RopeLook;
@@ -252,7 +253,8 @@ public class Sculpt {
 
     /** Last of all, when it is known which cells are free: the rope needs one of those it goes through. */
     private void hangRopes() {
-        for (Hung rope : ropes) {
+        for (Hung hung : ropes) {
+            Hung rope = new Hung(held(hung, true), held(hung, false), hung.sag, hung.look);
             BlockPos cell = null;
             for (int i = 0; i <= 200 && cell == null; i++) {
                 BlockPos at = BlockPos.containing(RopeCurve.at(rope.a, rope.b, rope.sag, i / 200.0));
@@ -264,6 +266,49 @@ public class Sculpt {
             v.blockEntity(cell.getX(), cell.getY(), cell.getZ(), RopeBlockEntity.data(cell, rope.a, rope.b, rope.sag, rope.look));
         }
         ropes.clear();
+    }
+
+    /** Whether a rope's bracket can sit on this block ({@link RopeAnchor}). */
+    public static boolean holds(Volume v, BlockPos p) {
+        BlockState state = v.at(p.getX(), p.getY(), p.getZ());
+        return !state.isAir() && !state.liquid() && !state.is(RopeModule.BLOCK.get()) && !state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, p).isEmpty();
+    }
+
+    /** A rope that hangs straight down may end in the air: its lower end is loose, and nothing is missing there. */
+    public static boolean dangles(Vec3 end, Vec3 other) {
+        return end.y < other.y - 1 && Math.hypot(end.x - other.x, end.z - other.z) < 0.5;
+    }
+
+    /**
+     * An end as the level wrote it, or moved onto the nearest block when it was written into the air: the game draws a bracket on
+     * the block an end holds on to, and an end beside nothing would get none. Levels aim at masts and beams that were shaped by
+     * formulas, and miss by a block.
+     */
+    private Vec3 held(Hung rope, boolean first) {
+        Vec3 end = first ? rope.a : rope.b, other = first ? rope.b : rope.a;
+        Vec3 away = RopeCurve.at(rope.a, rope.b, rope.sag, first ? 0.02 : 0.98).subtract(end).normalize();
+        if (dangles(end, other) || RopeAnchor.find(p -> holds(v, p), end, away) != null) return end;
+        // Through a ceiling or a wall on its way: it ends where it goes in, on the side you see it from.
+        boolean open = false;
+        for (int i = 100; i <= 200; i++) {
+            Vec3 at = RopeCurve.at(rope.a, rope.b, rope.sag, first ? 1 - i / 200.0 : i / 200.0);
+            boolean solid = holds(v, BlockPos.containing(at));
+            if (open && solid) return at;
+            open |= !solid;
+        }
+        BlockPos cell = BlockPos.containing(end);
+        Vec3 best = end;
+        double least = 5 * 5;
+        for (BlockPos at : BlockPos.betweenClosed(cell.offset(-5, -5, -5), cell.offset(5, 5, 5))) {
+            if (!holds(v, at)) continue;
+            Vec3 on = new Vec3(Math.clamp(end.x, at.getX(), at.getX() + 1.0), Math.clamp(end.y, at.getY(), at.getY() + 1.0), Math.clamp(end.z, at.getZ(), at.getZ() + 1.0));
+            // Only a side the rope can come away from.
+            Vec3 out = end.subtract(Vec3.atCenterOf(at));
+            if (holds(v, at.relative(net.minecraft.core.Direction.getNearest(out.x, out.y, out.z))) || on.distanceToSqr(end) >= least) continue;
+            least = on.distanceToSqr(end);
+            best = on;
+        }
+        return best;
     }
 
     /** A line of blocks between two points, hanging {@code sag} blocks in the middle. Not for chains and ropes: {@link #rope}. */
