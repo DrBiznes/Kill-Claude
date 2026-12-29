@@ -158,6 +158,9 @@ final class ItemScripts {
         press(buttons, "hud/ghost", 10);
         press(buttons, "hud/lost", 60);
         press(buttons, "hud/clear", 10);
+        // Titles: a layer passed, and one of Minecraft's own with a line too long for the screen.
+        press(buttons, "hud/passed", 50);
+        press(buttons, "hud/title", 50);
         // The layout: open, move and size the party's box, put it back.
         press(buttons, "hud/party", 5);
         press(buttons, "hud/difficulty", 5);

@@ -113,6 +113,14 @@ public final class HudStation extends BasicStation {
                 }),
                 StationButton.action("lost", "Game over", "then the page", player -> over(player, Run.Outcome.WIPED)),
                 StationButton.action("won", "Victory", "then the page", player -> over(player, Run.Outcome.WON)),
+                StationButton.action("passed", "Layer passed", "a 3 s title", player -> KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, Run.Outcome.NEXT.ordinal(),
+                        Component.translatable("killclaude.run.end.next"), List.of(Component.translatable("killclaude.run.end.next.sub"))))),
+                StationButton.action("title", "Any title", "as the game sends them", player -> {
+                    // Minecraft's own title packets: ours takes them over on the client (client/hud/Titles).
+                    player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(10, 60, 10));
+                    player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(Component.translatable("killclaude.gate.top.waiting", "james, and somebody with a very long name indeed")));
+                    player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(Component.translatable("killclaude.gate.top.leaving")));
+                }),
                 StationButton.toggle("ghost", "Down", () -> ghost != null ? "you are a ghost" : "as a ghost", HudStation::ghost),
                 StationButton.action("text", "Text in the air", "and two chats", HudStation::text),
                 StationButton.action("clear", "Clear", "all of it", player -> clear()));
