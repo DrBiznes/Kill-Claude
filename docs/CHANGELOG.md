@@ -13,10 +13,12 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Merge instead of adding.** If the version already has a line on the same thing, change that line. A new world or feature is one line: no list of its branches, bosses or parts.
 - **A fix is listed only for something an earlier version had.** Mending what this same version added is not news: at most, correct that thing's line.
 - More than about eight lines in a version: group them under bold headings, as 0.2.0 does. Put a new line under the heading that fits, newest first.
-- **One entry per version, not per build** (james, 2026-12-28). 0.2.0-b5, -b6 and so on all write into `## 0.2.0`, under the heading that fits. No section for a build, and none for
-  "what is being made". The menu button's dot still comes back with every build.
+- **Version numbers** (james, 2026-12-29): a minor version, 0.2.1, 0.2.2 and on, is fixes and what a playtest asked for, new content included. A version like 0.3.0 is a big
+  content update with one subject. Each has its own entry here. There are no `-b` builds any more; the last was 0.2.0-b6, and all of them are in `## 0.2.0`.
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
+
+## 0.2.1
 
 ## 0.2.0
 
@@ -63,6 +65,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Weapon damage:** guns and wands hit much harder. Rarer weapons hit harder than common ones.
 - **Versions:** each adds 25% damage, and later enemies have more health. Update old weapons at the shrine.
 - Wands: **Prompt Wand**, **Heavy Load**, **Dark Mode**, **Stack Overflow**. Scrolls: **Undo**, **Firewall**, **Meteor Shower**.
+- **Close Reading, Bullet Points, Spell Check:** new Common items. Each makes melee weapons, guns or wands likelier to find, on top of your starting set.
 
 **Screens**
 - **Starting options:** fullscreen, field of view 75, clear chat background. Chat opens with Enter or slash, not T. Sprint is Shift, sneak is Ctrl.
@@ -76,6 +79,14 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - Item notifications are small tiles in the upper left.
 
 **Fixes**
+- **Chat** is our own now: it matches the HUD and can be moved and sized with the rest.
+- **The Hotfix is a drink:** hold right click for a second to heal.
+- **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
+- **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
+- **(fix)** HUD text fits small windows and large GUI scales.
+- **(fix)** Item descriptions name their buttons, and the card has more room.
+- **(fix)** The Heist: enemies under the train or on a roof are put back, a bend shows before the crates slide, and nothing pushes you.
+- **(fix)** Hats and hair on a skin move with the head.
 - **(fix)** Luck brings more chests from the second layer on, as its items say.
 - **(fix)** The Terraces always opens its tower or its house.
 - **(fix)** The Tutorial's fight has a song with a beat.

@@ -157,6 +157,12 @@ MODELS = {
     "swap_space": [
         box(-1, -1.5, -1.3, 1, 1.1, 0, "b"), box(-1.15, 0.4, -1.5, 1.15, 1.4, 0, "B"), box(-0.3, -0.1, -1.6, 0.3, 0.6, -1.4, "y"),
         box(-0.7, -0.75, -1.4, 0.7, -0.45, -1.3, "t"), box(-0.7, -1.2, -1.4, 0.7, -0.9, -1.3, "a")],
+    # A small magnifying glass on the thigh.
+    "close_reading": [box(-0.9, -0.2, -0.5, 0.9, 1.6, 0, "k"), box(-0.6, 0.1, -0.6, 0.6, 1.3, -0.5, "C"), box(-0.2, -1.8, -0.4, 0.2, -0.2, 0, "b")],
+    # Three bullets in loops on the back of the thigh.
+    "bullet_points": [box(-1.6, -0.3, -0.3, 1.6, 0.3, 0, "B")] + [box(x - 0.3, -0.8, -0.8, x + 0.3, 0.9, -0.2, "y") for x in (-1, 0, 1)],
+    # A ticked box on the back of the other thigh.
+    "spell_check": [box(-1, -1, -0.3, 1, 1, 0, "w"), box(-1.1, -1.1, -0.2, 1.1, 1.1, -0.1, "k")] + pixels(["...v", "v.v.", ".v.."], 0.4, -0.45, -0.3),
     # A rolled map on the belt, on the other side of the buckle, with its ribbon.
     "site_map": [
         box(-0.7, -1.9, -1.4, 0.7, 1.9, 0, "w"), box(-0.5, -2.1, -1.2, 0.5, 2.1, -0.2, "W"), box(-0.8, -0.3, -1.5, 0.8, 0.3, 0, "a")],

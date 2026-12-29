@@ -426,6 +426,8 @@ public final class MenuSelfTest {
                     RunManager.current().examWon(RunManager.current().hub());
                     RunManager.current().goOn();
                 }));
+        // How the run went opens once it is over.
+        step("how it went", () -> mc.player != null && !RunManager.busy() && mc.screen instanceof com.killclaude.client.hud.ResultsScreen, 20, () -> mc.screen.onClose());
         step("back from the run", () -> inWorld() && !RunManager.busy(), 20, () -> {});
     }
 

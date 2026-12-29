@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/spell_check",
+  "places": [
+    {"bone": "left_leg", "at": [0, -7.5, 2.3], "turn": [0, 180, 0]}
+  ]
+}

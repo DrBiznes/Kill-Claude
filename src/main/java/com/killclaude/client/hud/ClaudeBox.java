@@ -91,7 +91,7 @@ final class ClaudeBox {
     }
 
     private static List<String> rows(Minecraft mc) {
-        return mc.font.getSplitter().splitLines(FormattedText.of(text), WIDTH - 10, Style.EMPTY).stream().map(FormattedText::getString).toList();
+        return mc.font.getSplitter().splitLines(FormattedText.of(text), Math.min(WIDTH, mc.getWindow().getGuiScaledWidth() / 2 - 12) - 10, Style.EMPTY).stream().map(FormattedText::getString).toList();
     }
 
     /** How much room it takes under the face now. */

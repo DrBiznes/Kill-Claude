@@ -67,6 +67,10 @@ public final class ItemTextGameTests {
     @GameTest(template = "empty", timeoutTicks = 40)
     public static void itemTextsTellTheTruth(GameTestHelper helper) {
         List<String> w = new ArrayList<>();
+        for (Passive pull : List.of(Passive.CLOSE_READING, Passive.BULLET_POINTS, Passive.SPELL_CHECK)) {
+            item(w, pull.id + ".desc", com.killclaude.combat.loot.LootTuning.PULL * 100);
+            copies(w, pull, com.killclaude.combat.loot.LootTuning.PULL * 100);
+        }
         item(w, "headroom.desc", HEADROOM_HP / 2);
         item(w, "headroom.stack", HEADROOM_HP / 2);
         item(w, "low_latency.desc", LOW_LATENCY_SPEED * 100);
@@ -198,6 +202,7 @@ public final class ItemTextGameTests {
         item(w, "rate_limiter.desc", ThrownTuning.STASIS_TICKS / 20.0, (ThrownTuning.STASIS_SLOW_AMPLIFIER + 1) * 15);
         item(w, "rate_limiter.more", ThrownTuning.STASIS_RADIUS);
         item(w, "blade.desc", 3, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_CLEAVE_DAMAGE);
+        item(w, "blade.more", KitTuning.RISING_DAMAGE, KitTuning.RISING_COOLDOWN / 20.0);
         item(w, "pointer.desc", 3, MeleeTuning.THRUST_DAMAGE, MeleeTuning.LONG_THRUST_DAMAGE);
         item(w, "pointer.more", MeleeTuning.SKEWER_DAMAGE, MeleeTuning.SKEWER_RECHARGE / 20.0);
         item(w, "tab_shift.desc", 3, MeleeTuning.CUT_DAMAGE, MeleeTuning.CROSS_DAMAGE);
