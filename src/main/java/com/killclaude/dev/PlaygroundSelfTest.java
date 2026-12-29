@@ -185,6 +185,8 @@ public final class PlaygroundSelfTest {
             Map.entry("firstlot", FirstLotScript::firstLot),
             // The look of every melee and thrown weapon: in hand, from outside, swung, in the slots and on the ground.
             Map.entry("held", HeldScript::held),
+            // The great moves of the four Legendary melee weapons, each once among enemies, from behind.
+            Map.entry("great_moves", GreatMovesScript::greatMoves),
             // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
             Map.entry("reply_all", FirstLotScript::replyAll),
             Map.entry("chains", FirstLotScript::chains),

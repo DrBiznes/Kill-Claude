@@ -81,6 +81,8 @@ public final class WeaponLoot {
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(MeleeModule.GIT_PULL.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(MeleeModule.BAN_HAMMER.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(MeleeModule.ZERO_LATENCY.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(MeleeModule.SINGULARITY.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(MeleeModule.HARD_FORK.get()));
 
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(ThrownModule.CHERRY_PICKS.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(ThrownModule.THROW_EXCEPTION.get()));

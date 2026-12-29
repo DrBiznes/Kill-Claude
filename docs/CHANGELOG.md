@@ -59,6 +59,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 **Weapons**
 - Guns: **Rubber Duck Launcher**, **Pop-Up Blocker**, **404**.
 - Blades: **Git Pull**, **Ban Hammer**, **Zero Latency**.
+- **Legendary blades have great moves:** new **Singularity** and **Hard Fork**, and bigger RMBs on Zero Latency and Reply All.
 - Thrown: **Cherry Picks**, **Throw Exception**, **Zip Bomb**.
 - **Weapon damage:** guns and wands hit much harder. Rarer weapons hit harder than common ones.
 - **Versions:** each adds 25% damage, and later enemies have more health. Update old weapons at the shrine.

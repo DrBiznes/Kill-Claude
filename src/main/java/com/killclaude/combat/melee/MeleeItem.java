@@ -99,10 +99,12 @@ public class MeleeItem extends ActionItem {
 
     static void forget(ServerPlayer player) {
         STATES.remove(player.getUUID());
+        Quickdraw.forget(player);
     }
 
     static void clear() {
         STATES.clear();
+        Quickdraw.clear();
     }
 
     // --- the chain ------------------------------------------------------------------------------
@@ -144,6 +146,7 @@ public class MeleeItem extends ActionItem {
         LooseHits.swing(player, hit.reach, thrust ? 24 : hit.width, chain.loose());
         MeleeFx.hit(player, hit, chain.pitch(), full);
         for (LivingEntity target : targets) strike(player, target, DamageEvent.Kind.MELEE, damage, hit.push, hit.lift, hit.hitStop);
+        special.landed(player, this, hit, targets);
         if (!targets.isEmpty()) KitFx.sound(player, hit.hitStop > 3 ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_STRONG, 0.8f, chain.pitch());
     }
 

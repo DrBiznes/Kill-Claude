@@ -436,7 +436,47 @@ tCCOCCt
     w.write(held(in_hand((-36, 18, 16), 0.45, -4), ((-12, 0, 0), (0, 5.6, 0.5), 0.8), ((0, 70, -45), (-1.4, -1.4, 0), 0.52)))
 
 
-ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code, git_pull, ban_hammer, zero_latency, cherry_picks, throw_exception)}
+def singularity():
+    """STAND-IN until the Blockbench queue's job 19: a sword as long as two people, night-dark with an edge of light, and a hole near the guard where the light bends."""
+    w = Weapon("singularity")
+    rows = ["....w....", "...wtw...", "...tdt...", "..wtdtw.."]
+    for i in range(30):
+        hole = 21 <= i <= 25
+        mid = {21: "wtw", 22: "t.t", 23: "t.t", 24: "t.t", 25: "wtw"}.get(i, "dDf" if i % 5 else "DDd")
+        rows.append(".wt" + mid + "tw." if hole else ".wd" + mid + "dw." if i % 2 else ".td" + mid + "dt.")
+    w.draw("\n".join(rows), {"w": 0.6, "t": 0.8, "d": 1.8, "D": 2.4, "f": 1.8}, (8, 32, 3.5))
+    w.draw("G...........G\ngGbbgGGGgbbGg\n.bbbbgggbbbb.", {"*": 3.2}, (8, -1.97, 1.5))
+    w.draw("\n".join(["Ll", "lL", "LL"] * 3), {"*": 2}, (8, -5, 7))
+    w.draw(".gG.\ncCOC\n.cc.", {"*": 3}, (8, -13, 6))
+    w.write(held(in_hand((-34, 22, 16), 0.5, -9), ((-10, 0, 0), (0, 9, 0.5), 1.45), ((0, 70, -45), (-0.6, -0.6, 0), 0.34)))
+
+
+def hard_fork():
+    """STAND-IN until the Blockbench queue's job 19: a great trident whose two arms each fork again, four points of light on a long dark pole."""
+    w = Weapon("hard_fork")
+    w.draw("""
+w..w.....w..w
+t..t.....t..t
+t..t.....t..t
+A..A.....A..A
+A..A.....A..A
+aAAa.....aAAa
+.aA.......Aa.
+..A.......A..
+..AA.....AA..
+..aA.....Aa..
+...AA...AA...
+...aAA.AAa...
+....aAAAa....
+.....gGg.....
+.....bGb.....
+""", {"w": 0.5, "t": 0.6, "g": 2.6, "G": 2.6, "b": 2.6, "*": 1.4}, (8, 32, 1.5))
+    pole = ["km", "mk", "km", "kk"] * 4 + ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"] + ["km", "mk"] + ["gG", "bb"]
+    w.draw("\n".join(pole), {"g": 2.4, "G": 2.4, "b": 2.4, "*": 1.7}, (8, 17.03, 7))
+    w.write(held(in_hand((-36, 18, 16), 0.5, -4), ((-12, 0, 0), (0, 7, 0.5), 1.25), ((0, 70, -45), (-0.8, -0.8, 0), 0.36)))
+
+
+ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code, git_pull, ban_hammer, zero_latency, singularity, hard_fork, cherry_picks, throw_exception)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         ALL[name]()

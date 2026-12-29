@@ -259,6 +259,7 @@ Code `combat/reply`, numbers in `ReplyTuning`, model from `art/items/melee_model
 - **Every enemy shot the swing meets** is gone. The first five go back: 18 damage to whoever fired, and a copy for 9 to each of the four others nearest, within 24 blocks. A sender who is dead or unknown is replaced by the nearest enemy.
 - A swing catches shots in its first 5 ticks, so half of the time it doesn't: when you swing still counts. It reaches 0.8 blocks farther for shots than for enemies.
 - **RMB:** once all the way round, 4.4 blocks, 30 damage, up to ten shots. Then 24 ticks before the next swing.
+- **RMB kept down** (2026-12-29, §4e), for up to 3 s: the glaive goes on turning overhead, and every shot that comes within 6 blocks, from any side, is kept: up to 24, which go round with it. Let go, and they go back one a tick, each to its sender with its copies, with a burst of 30 and 6 more for each shot to everyone within 7 blocks. Then 6 s of rest, only if it kept something. Change weapons and they are lost.
 - **Any colour** goes back, parcels and sand too. Waves along the floor too, if they are shots by code (`KcEnemyProjectile`). Beams, blows and blasts don't.
 - A reply always arrives, through walls too. It can set items off, at half their chance, as a hit that an item made.
 - **The danger in it:** you have to stand in front of what shoots. What charges at you, and beams, still hurt.
@@ -279,11 +280,13 @@ Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, 
 | **Legacy Code,** a slab of old stone (Rare) | Two swings of 160° and 4.4 blocks for 48, 0.3 s after they begin. The third comes down in front, 5 blocks, 76. Held back for up to a second it does up to 120 | 54, held back 51 | A leap. Where you land the ground breaks, 66 within 4.5 blocks, light enemies fly up. 8 s |
 | **Git Pull,** a halberd with a hook (Uncommon) | Right, left: 4.2 blocks and 150° for 28 each. Then all the way round for 38 | 46 | The hook flies 16 blocks, 26. Light ones land in front of you and stand still a moment; to heavy ones you fly yourself. 6 s, 1.5 s after a miss |
 | **Ban Hammer** (Rare) | A wide blow for 49, 0.3 s after it begins, and one straight down for 75 | 54 | From below, 0.35 s after the press: 76, and light ones fly. Whoever meets a wall on the way takes 40 more. 8 s |
-| **Zero Latency,** a katana (Legendary) | Two quick cuts for 25 and one from above for 40 | 64 | Held: into the sheath, and you walk slower. After 0.8 s it glints. Let go, and everyone within 8 blocks is cut 0.35 s later for 70, or 110 within 0.3 s of the glint. 8 s, 0.5 s if you let go too soon |
+| **Zero Latency,** a katana (Legendary) | Two quick cuts for 25 and one from above for 40 | 64 | Held: into the sheath, and you walk slower. After 0.8 s it glints. Let go, and everyone within 10 blocks is cut 0.35 s later for 70, or 110 within 0.3 s of the glint. Then the blade is live for 8 s: every cut throws a crescent of light 16 blocks, 22 to whoever the cut didn't reach. 8 s, 0.5 s if you let go too soon |
+| **Singularity,** a sword as long as two people (Legendary) | Two swings of 160° and 5.2 blocks for 58, 0.3 s after they begin. The third comes down in front for 90 | 64 | The blade goes up and a dark star lights over it. For 1.7 s everyone within 14 blocks is dragged to your feet, light ones off theirs, heavy ones a step at a time, and you walk slowly. Then it falls: 120 within 6.5 blocks. 12 s |
+| **Hard Fork,** a great trident (Legendary) | Two thrusts of 5.5 blocks for 27, then one of 6.5 for 45, at everyone on the line | 64 | Thrown at the sky. 0.8 s later it lands where you look, up to 28 blocks away, as big as a tower: 110 within 5.5 blocks. From there two cracks run out for 10 blocks and each splits in two for 10 more. 55 to whoever a crack runs under, once. 12 s |
 
 - **For balance:** a Common does about 40 a second on one enemy, an Uncommon 46, a Rare 54, a Legendary 64 ([../TIERS.md](../TIERS.md) §2a; `chainsKeepToTheirTier` checks it). Until 2026-12-29 it was 40, 44, 50 and 56.
-- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air, the halberd at nothing much, which is why it isn't stronger, the hammer when it misses, the katana while its sword is in the sheath.
-- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together, the hook what keeps its distance, the hammer small ones near walls and edges, the katana being surrounded.
+- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air, the halberd at nothing much, which is why it isn't stronger, the hammer when it misses, the katana while its sword is in the sheath, Singularity while its blade is up (anything that shoots has 1.7 s), Hard Fork at whoever has walked on by the time it lands.
+- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together, the hook what keeps its distance, the hammer small ones near walls and edges, the katana being surrounded, Singularity crowds of light ones spread over a room, Hard Fork groups far off and rows.
 - **Tab and Shift is one item and two swords.** The second is drawn in the other hand as long as that is empty.
 - **Who counts as light:** whatever `isLaunchable` says, the same as for the slab.
 - **A leap** lands when you do, however deep that is, and never hurts you. The player's own client moves them (`MeleePayload`), so it is smooth, and the server hits where it sees them.
@@ -292,6 +295,19 @@ Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, 
 An id must not contain `_and_` or `_for_`: the director's trades are written with them.
 
 **The models** come from `art/items/melee_models.py`. The second sword is a model of its own, `shift`. The brief they were made from: [../ENEMIES.md](../ENEMIES.md) §8, job 16. Git Pull, Ban Hammer, Zero Latency and the two of §4d were job 18.
+
+## 4e. The great moves of the Legendaries (2026-12-29, Claude's call, awaiting playtest)
+
+**Decided** (james, 2026-12-29): the Legendary melee weapons had weak abilities. They should have the coolness of Elden Ring's great weapons, "like rahdans thing where he pulls everyone in and giant magic stuff tied to the weapon and proper huge models".
+We take the feeling and nothing else: the moves, names and models are ours.
+
+- **A Legendary's RMB is seen across an arena.** Friends should turn round. Each of the four has one thing no other weapon does: Singularity moves the whole room, Hard Fork strikes far away and spreads, Zero Latency's blade stays live, Reply All keeps a storm and lets it go.
+- **The weapon itself appears, as big as a tower,** for Singularity and Hard Fork: the item's own model, nine and eight times its size, lit from within, falling from the sky. So a better model makes the move better by itself.
+- **The numbers of TIERS §2a are untouched.** Every chain still does 64 a second on one enemy. The great moves are for crowds, come every 12 s (the katana's every 8), and the katana's waves never reach the one the cut already hit.
+- **Players stay teal,** with black for Singularity (COMBAT §1). Lightning is only seen.
+- **The effects are shared** with the wands: `combat/weapon/BigFx` has rings that run out, whirls, pillars, crescents, lightning that hurts nobody, and `giant` for an item of any size in the air. They are light and noise only, never saved, and end by themselves; whoever calls them does the damage.
+- **Models:** both new weapons have stand-ins from `melee_models.py`. The real ones, and bigger ones for the other two, are job 19 of the Blockbench queue ([../ENEMIES.md](../ENEMIES.md) §8).
+- **Not checked by a person.** Tests cover who is hit, for how much and when. How it looks was seen once, in pictures a robot took.
 
 ## 4d. Weapons one throws (2026-12-28, Claude's call, awaiting playtest)
 
