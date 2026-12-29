@@ -50,7 +50,7 @@ public final class Derby {
     static final int BALE_EVERY = 50, BALE_WARN = 20;
     private static final int F = Frontier.FLOOR;
 
-    public enum Phase { IDLE, COUNT, RUN, OVER }
+    public enum Phase { IDLE, COUNT, RUN, DUEL, OVER }
 
     private static final class Rider {
         final UUID id;
@@ -132,6 +132,7 @@ public final class Derby {
     }
 
     static void forget() {
+        Hoops.clear();
         phase = Phase.IDLE;
         RIDERS.clear();
         PUT.clear();
@@ -141,6 +142,7 @@ public final class Derby {
         jockey = null;
         open = 1;
         champion = false;
+        owed = false;
         met = false;
         java.util.Arrays.fill(QUALITY, 0);
         PURSES.clear();
@@ -178,7 +180,6 @@ public final class Derby {
             player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), -90, 0);
             player.startRiding(horse, true);
             RanchCarrotItem.give(player, RanchCarrotItem.MOST);
-            RanchCarrotItem.toHand(player);
         }
         if (heat == 3) cart(level);
         // The steeplechase's two fences across the track, which the other heats gallop straight through.
@@ -187,6 +188,16 @@ public final class Derby {
             if (level.getBlockState(at).isAir()) put(level, at, Blocks.SPRUCE_FENCE.defaultBlockState());
         }
         rival(level);
+        // Heat 3 is won already and only he is left to settle with.
+        if (heat == 3 && owed) {
+            counts = COUNT;
+            for (Rider rider : RIDERS.values()) rider.home = 0;
+            Map<UUID, ServerPlayer> present = new HashMap<>();
+            for (ServerPlayer player : players) present.put(player.getUUID(), player);
+            startDuel(level, present);
+            return;
+        }
+        Hoops.raise(level, course);
         // The first time a party meets him he comes in with a film, as a boss does, while the count runs.
         counts = COUNT;
         if (!met && rival != null && jockey != null) {
@@ -226,7 +237,14 @@ public final class Derby {
         double[] at = course.at(rivalAlong);
         // Beside the riders at the start, then on the line.
         double aside = Math.max(0, 1 - rivalAlong / 12) * 3.5;
-        Vec3 world = FrontierWalk.world(at[0] - at[3] * aside, 0, at[1] + at[2] * aside);
+        place(level, at[0] - at[3] * aside, at[1] + at[2] * aside, at[2], at[3]);
+    }
+
+    /** Him and his horse at this place in the land, going this way. */
+    private static void place(ServerLevel level, double lx, double lz, double hx, double hz) {
+        if (rival == null || jockey == null) return;
+        double[] at = {lx, lz, hx, hz};
+        Vec3 world = FrontierWalk.world(lx, 0, lz);
         int x = (int) Math.floor(world.x), z = (int) Math.floor(world.z), y = Frontier.ORIGIN.getY() + F + 5;
         while (y > Frontier.ORIGIN.getY() + F - 4 && level.getBlockState(new BlockPos(x, y - 1, z)).getCollisionShape(level, new BlockPos(x, y - 1, z)).isEmpty()) y--;
         float yaw = (float) Math.toDegrees(Math.atan2(-at[2], at[3]));
@@ -247,6 +265,7 @@ public final class Derby {
         switch (phase) {
             case COUNT -> count(level, present);
             case RUN -> run(level, present);
+            case DUEL -> duel(level, present);
             case OVER -> {
                 if (clock > AFTER) end(level, true);
             }
@@ -288,7 +307,9 @@ public final class Derby {
             if (rider.home >= 0) continue;
             allHome = false;
             Vec3 at = FrontierWalk.local(player.position());
+            double was = rider.along;
             rider.along = course.follow(rider.along, at.x, at.z);
+            Hoops.show(level, player, was, rider.along, clock);
             if (player.getVehicle() instanceof FrontierHorse horse) {
                 over(level, player, horse, rider, at);
                 if (rider.slowed > 0 && --rider.slowed == 0) horse.pace(100);
@@ -501,7 +522,6 @@ public final class Derby {
             if (RIDERS.size() > 1) PURSES.add(winner.id);
             WINS.merge(winner.name, 1, Integer::sum);
             open = Math.max(open, Math.min(3, heat + 1));
-            if (heat == 3) champion = true;
             LOST[heat] = 0;
         } else LOST[heat]++;
         for (Rider rider : RIDERS.values()) {
@@ -518,14 +538,276 @@ public final class Derby {
             }
             if (player.getVehicle() instanceof FrontierHorse horse) horse.pace(100);
         }
-        if (beaten && heat == 3) level.sendParticles(ParticleTypes.FIREWORK, rival.getX(), rival.getY() + 3, rival.getZ(), 60, 1, 1, 1, 0.2);
         board(level);
+        // He does not take the last heat well.
+        if (beaten && heat == 3) startDuel(level, present);
+    }
+
+    // ---- The showdown: he is a sore loser (james, 2026-12-29) ---------------------------------------
+
+    /** What he is doing in it. He can only be hit while {@code WINDED}. */
+    public enum Duel { ANGRY, TURN, AIM, CHARGE, WINDED }
+
+    /** Inside the track's outer fence, with the rails of the infield down: the room he has. */
+    static final double ARENA = Ranch.BEND + Ranch.HALF_WIDE - 1.5;
+    /** Blocks a second of his charge, how near it has to pass to throw somebody, how near a spurred horse has to come to hit him. */
+    static final double CHARGE = 22, BUMP = 1.9, RAM = 2.8;
+    static final float BUMP_HURTS = 4;
+    /** Ticks: angry, turning to somebody, the warning before a charge, how long before it ends his line is fixed, and out of breath. */
+    static final int ANGRY = 60, TURN = 26, AIM = 30, LOCK = 7, WINDED = 70;
+
+    private static Duel duel = Duel.ANGRY;
+    private static int duelClock, duelHits, duelNeeds, charges, marks;
+    /** Heat 3 is won in this run and he is not beaten yet: its button goes straight to him. */
+    private static boolean owed;
+    private static double hisX, hisZ, dirX = 1, dirZ, gone, goes;
+    private static final Set<UUID> BUMPED = new HashSet<>();
+
+    /** The middle of the ranch, and whether a place in the land is inside the room he has. */
+    public static final double MID_X = (Ranch.WEST + Ranch.EAST) / 2.0;
+
+    public static boolean inArena(double x, double z) {
+        return Ranch.ring(x, z) < ARENA;
+    }
+
+    public static Duel duel() {
+        return duel;
+    }
+
+    /** {x, z} of him in the land, and the way he faces or charges. */
+    public static double[] duelAt() {
+        return new double[] {hisX, hisZ, dirX, dirZ};
+    }
+
+    public static int duelHits() {
+        return duelHits;
+    }
+
+    /** For a robot and the playground: straight to the showdown, as if the last heat had just been won. */
+    public static void duelForTest(ServerLevel level, List<ServerPlayer> players) {
+        if (phase != Phase.IDLE) end(level, false);
+        owed = true;
+        open = 3;
+        start(level, 3, players);
+    }
+
+    private static void startDuel(ServerLevel level, Map<UUID, ServerPlayer> present) {
+        phase = Phase.DUEL;
+        owed = true;
+        duel = Duel.ANGRY;
+        duelClock = 0;
+        duelHits = 0;
+        marks = 0;
+        charges = 1;
+        duelNeeds = Math.min(6, 3 + RIDERS.size());
+        double[] at = course.at(rivalAlong);
+        hisX = at[0];
+        hisZ = at[1];
+        dirX = at[2];
+        dirZ = at[3];
+        // He may be far out on the land when the heat is won: then he comes in through the smoke.
+        if (Ranch.ring(hisX, hisZ) > ARENA - 2) {
+            hisX = Ranch.EAST - 6;
+            hisZ = Ranch.MID_Z;
+            Vec3 in = FrontierWalk.world(hisX, F + 2, hisZ);
+            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, in.x, in.y, in.z, 40, 0.8, 1, 0.8, 0.02);
+        }
+        Hoops.clear();
+        // Nobody rides away from this, and nothing stands in its way: the gate is shut, the rails and the bales are down.
+        if (!gateShut) shutGate(level, Map.of());
+        for (BlockPos bale : BALES) level.setBlockAndUpdate(bale, Blocks.AIR.defaultBlockState());
+        BALES.clear();
+        BALES_COMING.clear();
+        for (int x = Ranch.WEST - 36; x <= Ranch.EAST + 36; x++) for (int z = Ranch.MID_Z - 36; z <= Ranch.MID_Z + 36; z++) {
+            if (Ranch.ring(x + 0.5, z + 0.5) > Ranch.BEND + Ranch.HALF_WIDE) continue;
+            for (int y = F + 1; y <= F + 2; y++) {
+                BlockPos pos = BlockPos.containing(FrontierWalk.world(x, y, z));
+                if (level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.FenceBlock) put(level, pos, Blocks.AIR.defaultBlockState());
+            }
+        }
+        level.playSound(null, BlockPos.containing(FrontierWalk.world(hisX, F + 2, hisZ)), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 3, 1.3f);
+        if (jockey != null) jockey.act("hurt");
+        rivalPlays("overheat", "overheat");
+        for (Rider rider : RIDERS.values()) {
+            ServerPlayer player = present.get(rider.id);
+            if (player == null) continue;
+            Boards.title(player, Component.translatable("killclaude.frontier.duel").withStyle(ChatFormatting.RED), Component.translatable("killclaude.frontier.duel.sub", Component.keybind("key.sprint")), 70);
+            RanchCarrotItem.give(player, RanchCarrotItem.MOST);
+            if (player.getVehicle() instanceof FrontierHorse horse) horse.pace(100);
+        }
+    }
+
+    private static void duel(ServerLevel level, Map<UUID, ServerPlayer> present) {
+        duelClock++;
+        List<ServerPlayer> foes = new ArrayList<>();
+        for (Rider rider : RIDERS.values()) if (present.get(rider.id) != null && present.get(rider.id).isAlive()) foes.add(present.get(rider.id));
+        if (foes.isEmpty()) {
+            end(level, false);
+            return;
+        }
+        ServerPlayer mark = foes.get(Math.floorMod(marks, foes.size()));
+        Vec3 to = FrontierWalk.local(mark.position());
+        switch (duel) {
+            case ANGRY -> {
+                face(to, 1);
+                if (duelClock >= ANGRY) turn();
+            }
+            case TURN -> {
+                face(to, 0.25);
+                if (duelClock >= (charges > 1 ? TURN / 2 : TURN)) {
+                    duel = Duel.AIM;
+                    duelClock = 0;
+                    rivalPlays("rocket", "rocket");
+                    level.playSound(null, rival.blockPosition(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.HOSTILE, 3, 0.7f);
+                    level.sendParticles(ParticleTypes.FLASH, rival.getX(), rival.getY() + 1.2, rival.getZ(), 1, 0, 0, 0, 0);
+                }
+            }
+            case AIM -> {
+                int aim = Math.max(18, AIM - 4 * duelHits);
+                if (duelClock <= aim - LOCK) face(to, 1);
+                // His line on the ground, red, as far as he will go.
+                if (duelClock % 2 == 0) for (double d = 2; d < 40; d += 1.5) {
+                    if (Ranch.ring(hisX + dirX * d, hisZ + dirZ * d) > ARENA) break;
+                    Vec3 dot = FrontierWalk.world(hisX + dirX * d, 0, hisZ + dirZ * d);
+                    level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 0.15f, 0.1f), 1.6f), dot.x, rival.getY() + 0.3, dot.z, 1, 0, 0, 0, 0);
+                }
+                if (duelClock >= aim) {
+                    duel = Duel.CHARGE;
+                    duelClock = 0;
+                    gone = 0;
+                    goes = Math.max(18, Math.hypot(to.x - hisX, to.z - hisZ) + 10);
+                    BUMPED.clear();
+                    rivalPlays("boost", "boost");
+                    level.playSound(null, rival.blockPosition(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.HOSTILE, 3, 0.8f);
+                }
+            }
+            case CHARGE -> {
+                double step = (CHARGE + 2 * duelHits) / 20;
+                if (gone >= goes || Ranch.ring(hisX + dirX * step, hisZ + dirZ * step) > ARENA) {
+                    marks++;
+                    if (--charges > 0) turn();
+                    else {
+                        duel = Duel.WINDED;
+                        duelClock = 0;
+                        rivalPlays("overheat", "overheat");
+                        level.playSound(null, rival.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 3, 0.8f);
+                        // Nobody is left without a carrot for it.
+                        for (ServerPlayer foe : foes) if (RanchCarrotItem.count(foe) == 0) RanchCarrotItem.give(foe, 1);
+                    }
+                    break;
+                }
+                hisX += dirX * step;
+                hisZ += dirZ * step;
+                gone += step;
+                level.sendParticles(ParticleTypes.FLAME, rival.getX(), rival.getY() + 1, rival.getZ(), 4, 0.2, 0.2, 0.2, 0.01);
+                for (ServerPlayer foe : foes) {
+                    Vec3 at = FrontierWalk.local(foe.position());
+                    if (BUMPED.contains(foe.getUUID()) || Math.hypot(at.x - hisX, at.z - hisZ) > BUMP || Math.abs(foe.getY() - rival.getY()) > 3) continue;
+                    BUMPED.add(foe.getUUID());
+                    bump(level, foe);
+                }
+            }
+            case WINDED -> {
+                if (duelClock % 3 == 0) level.sendParticles(ParticleTypes.LARGE_SMOKE, rival.getX(), rival.getY() + 2.2, rival.getZ(), 2, 0.3, 0.3, 0.3, 0.01);
+                for (ServerPlayer foe : foes) {
+                    Vec3 at = FrontierWalk.local(foe.position());
+                    if (!(foe.getVehicle() instanceof FrontierHorse horse) || !horse.bursting() || Math.hypot(at.x - hisX, at.z - hisZ) > RAM) continue;
+                    rammed(level, foe, present);
+                    return;
+                }
+                if (duelClock >= WINDED) {
+                    charges = duelHits >= 2 ? 2 : 1;
+                    turn();
+                }
+            }
+            default -> {}
+        }
+        place(level, hisX, hisZ, dirX, dirZ);
+        if (duelClock % 4 == 0) for (ServerPlayer foe : foes) foe.displayClientMessage(duelHud(foe), true);
+    }
+
+    private static void turn() {
+        duel = Duel.TURN;
+        duelClock = 0;
+        rivalPlays("idle", "idle");
+    }
+
+    /** Towards somebody, all the way or a part of it. */
+    private static void face(Vec3 to, double much) {
+        double dx = to.x - hisX, dz = to.z - hisZ, far = Math.hypot(dx, dz);
+        if (far < 0.5) return;
+        double x = dirX + (dx / far - dirX) * much, z = dirZ + (dz / far - dirZ) * much, len = Math.hypot(x, z);
+        if (len < 0.01) return;
+        dirX = x / len;
+        dirZ = z / len;
+    }
+
+    /** His charge met somebody: off the horse, a little hurt, thrown aside. */
+    private static void bump(ServerLevel level, ServerPlayer foe) {
+        foe.stopRiding();
+        foe.hurt(level.damageSources().generic(), BUMP_HURTS);
+        Vec3 at = FrontierWalk.local(foe.position());
+        // To the side of his line that they are on already.
+        double side = (at.x - hisX) * -dirZ + (at.z - hisZ) * dirX >= 0 ? 1 : -1;
+        foe.setDeltaMovement(-dirZ * side * 0.9 + dirX * 0.4, 0.55, dirX * side * 0.9 + dirZ * 0.4);
+        foe.hurtMarked = true;
+        level.playSound(null, foe.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 2, 0.7f);
+        Boards.title(foe, Component.empty(), Component.translatable("killclaude.frontier.duel.bumped").withStyle(ChatFormatting.RED), 40);
+    }
+
+    /** A spurred horse met him while he was out of breath. */
+    private static void rammed(ServerLevel level, ServerPlayer by, Map<UUID, ServerPlayer> present) {
+        duelHits++;
+        if (jockey != null) jockey.act("hurt");
+        level.playSound(null, rival.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 2, 1.2f);
+        level.sendParticles(ParticleTypes.CRIT, rival.getX(), rival.getY() + 2, rival.getZ(), 40, 0.6, 0.8, 0.6, 0.5);
+        level.sendParticles(ParticleTypes.EXPLOSION, rival.getX(), rival.getY() + 2, rival.getZ(), 1, 0, 0, 0, 0);
+        // Knocked on the way the horse was going, as far as the fence lets him.
+        Vec3 look = by.getLookAngle().multiply(1, 0, 1);
+        if (look.lengthSqr() > 0.01) {
+            look = look.normalize().scale(4);
+            if (Ranch.ring(hisX + look.x, hisZ + look.z) < ARENA) {
+                hisX += look.x;
+                hisZ += look.z;
+            }
+        }
+        if (duelHits < duelNeeds) {
+            charges = duelHits >= 2 ? 2 : 1;
+            turn();
+            place(level, hisX, hisZ, dirX, dirZ);
+            return;
+        }
+        // Beaten: now the branch is won.
+        owed = false;
+        champion = true;
+        phase = Phase.OVER;
+        clock = 0;
+        rivalPlays("idle", "beaten");
+        place(level, hisX, hisZ, dirX, dirZ);
+        level.sendParticles(ParticleTypes.FIREWORK, rival.getX(), rival.getY() + 3, rival.getZ(), 60, 1, 1, 1, 0.2);
+        level.playSound(null, rival.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 3, 0.8f);
+        for (Rider rider : RIDERS.values()) {
+            ServerPlayer player = present.get(rider.id);
+            if (player != null) Boards.title(player, Component.translatable("killclaude.frontier.duel.won").withStyle(ChatFormatting.GOLD), Component.translatable("killclaude.frontier.duel.won.sub", by.getGameProfile().getName()), 70);
+        }
+    }
+
+    private static Component duelHud(ServerPlayer foe) {
+        StringBuilder pips = new StringBuilder();
+        for (int i = 0; i < duelNeeds; i++) pips.append(i < duelNeeds - duelHits ? "◆" : "◇");
+        Component says = switch (duel) {
+            case WINDED -> Component.translatable(foe.getVehicle() instanceof FrontierHorse ? "killclaude.frontier.duel.ram" : "killclaude.frontier.duel.mount", Component.keybind("key.sprint")).withStyle(ChatFormatting.GOLD);
+            case AIM, CHARGE -> Component.translatable("killclaude.frontier.duel.dodge").withStyle(ChatFormatting.RED);
+            default -> Component.translatable(foe.getVehicle() instanceof FrontierHorse ? "killclaude.frontier.duel.wait" : "killclaude.frontier.duel.mount", Component.keybind("key.sprint"));
+        };
+        return Component.translatable("killclaude.frontier.odds_on").append(" " + pips + " · ").append(says);
     }
 
     /** Everything a heat put into the world goes again. */
     private static void end(ServerLevel level, boolean ranOut) {
         PUT.forEach(level::setBlockAndUpdate);
         PUT.clear();
+        Hoops.clear();
         for (BlockPos bale : BALES) level.setBlockAndUpdate(bale, Blocks.AIR.defaultBlockState());
         BALES.clear();
         BALES_COMING.clear();

@@ -8,5 +8,14 @@
   "killclaude.frontier.record.ever": "Best ever: %s, %s",
   "killclaude.frontier.pay.derby": "The Derby, for how you rode it",
   "killclaude.frontier.pay.few_shot": "Few-Shot, for how you shot it",
-  "killclaude.frontier.purse": "%s wins it: a purse of %s"
+  "killclaude.frontier.purse": "%s wins it: a purse of %s",
+  "killclaude.frontier.duel": "He's a sore loser!",
+  "killclaude.frontier.duel.sub": "Dodge his charge. When he smokes, press %s and ride into him",
+  "killclaude.frontier.duel.dodge": "Out of his line!",
+  "killclaude.frontier.duel.ram": "He's out of breath: press %s and ride into him",
+  "killclaude.frontier.duel.wait": "Keep moving",
+  "killclaude.frontier.duel.mount": "Get back on your horse",
+  "killclaude.frontier.duel.bumped": "Thrown! Get back on your horse",
+  "killclaude.frontier.duel.won": "Odds-On is beaten",
+  "killclaude.frontier.duel.won.sub": "%s knocked the wind out of him"
 }

@@ -251,7 +251,7 @@ public final class FrontierRun {
             }
         }
         // A heat or a round has its branch's song, from the count to the bell.
-        if (Derby.phase() == Derby.Phase.COUNT || Derby.phase() == Derby.Phase.RUN) com.killclaude.sound.Conductor.game(run, DERBY, here);
+        if (Derby.phase() == Derby.Phase.COUNT || Derby.phase() == Derby.Phase.RUN || Derby.phase() == Derby.Phase.DUEL) com.killclaude.sound.Conductor.game(run, DERBY, here);
         if (FewShot.phase() == FewShot.Phase.COUNT || FewShot.phase() == FewShot.Phase.ROUND) com.killclaude.sound.Conductor.game(run, FEW_SHOT, here);
         // A game that is over lets the party go again, back where they came from.
         String in = run.building();

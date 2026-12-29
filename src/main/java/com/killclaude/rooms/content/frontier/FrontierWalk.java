@@ -143,7 +143,6 @@ public final class FrontierWalk {
         for (ServerPlayer player : here) {
             Vec3 at = local(player.position());
             if (run == null && site().pits.stream().anyMatch(pit -> pit.contains(at.x, at.y, at.z))) place(player, Frontier.VISITS.get("in"));
-            if (ticks % RanchCarrotItem.REGROW_TICKS == 0 && !Derby.holdsCarrots(player)) RanchCarrotItem.give(player, 1);
         }
         // A horse whose rider has gone home goes too.
         HORSES.entrySet().removeIf(entry -> {
@@ -187,7 +186,7 @@ public final class FrontierWalk {
             if (player == null) return;
             Site.Arrival to = Frontier.VISITS.get(visit);
             if (walks(player)) place(player, to);
-            else ArenaSession.enter(player, List.of(new ItemStack(FrontierModule.CARROT.get(), RanchCarrotItem.MOST)), level, site().world(to.pos()), to.yaw());
+            else ArenaSession.enter(player, List.of(), level, site().world(to.pos()), to.yaw());
             // At the stage stop it is tied to the rail. Anywhere else it came with you.
             Vec3 beside = visit.equals("in") ? new Vec3(-7.5, Frontier.FLOOR + 1, 156.5) : to.pos().add(2.5, 0, 0);
             horse(level, player).moveTo(site().world(beside).x, site().world(beside).y, site().world(beside).z, to.yaw(), 0);
