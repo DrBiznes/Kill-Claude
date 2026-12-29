@@ -106,7 +106,7 @@ public final class Hub {
         LandWalk.init(bus);
         StorageHall.init(bus);
         HubShows.init(modBus);
-        TrainingGround.init(bus);
+        TrainingGround.init(modBus, bus);
         Study.init(bus);
         GateCall.init(bus);
         OddPlaces.init(bus);
@@ -233,7 +233,7 @@ public final class Hub {
         player.getFoodData().setSaturation(5);
         player.getFoodData().setExhaustion(0);
         if (now % 20 == 0) {
-            if (player.getHealth() < player.getMaxHealth() && !com.killclaude.world.hub.arena.Arena.fights(player)) player.setHealth(player.getMaxHealth());
+            if (player.getHealth() < player.getMaxHealth() && !TrainingGround.sore(player) && !com.killclaude.world.hub.arena.Arena.fights(player)) player.setHealth(player.getMaxHealth());
         }
     }
 
@@ -263,7 +263,7 @@ public final class Hub {
         for (HubLayout.Dummy post : layout.dummies()) {
             Vec3 at = layout.world(post.at()), to = layout.world(post.to());
             // Each on its own: the edge of what is loaded can run between them.
-            if (!level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at)) || dummies.stream().anyMatch(d -> d.standsFor(at))) continue;
+            if (!TrainingGround.stands(post) || !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at)) || dummies.stream().anyMatch(d -> d.standsFor(at))) continue;
             PracticeDummy dummy = DUMMY.get().create(level);
             if (dummy == null) return;
             dummy.post(at, to, post.seconds(), post.yaw());

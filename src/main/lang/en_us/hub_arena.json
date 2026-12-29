@@ -1,8 +1,8 @@
 {
   "killclaude.hub.sign.arena.1": "THE RING",
-  "killclaude.hub.sign.arena.2": "Your kit only.",
-  "killclaude.hub.sign.arena.3": "First to five.",
-  "killclaude.hub.sign.arena.4": "Be nice after.",
+  "killclaude.hub.sign.arena.2": "The lever says",
+  "killclaude.hub.sign.arena.3": "what you fight with.",
+  "killclaude.hub.sign.arena.4": "First to five.",
   "killclaude.hub.arena.in": "You're in the ring. Your kit only, first to %s.",
   "killclaude.hub.arena.out": "Out of the ring.",
   "killclaude.hub.arena.beat": "%s beat %s. That's %s of %s.",
@@ -10,8 +10,14 @@
   "killclaude.hub.arena.won": "%s wins",
   "killclaude.hub.arena.won.sub": "First to %s",
   "killclaude.hub.arena.board": "THE RING",
-  "killclaude.hub.arena.board.empty": "Walk in. Your kit only.",
+  "killclaude.hub.arena.board.empty": "Walk in",
   "killclaude.hub.arena.board.first": "First to %s",
   "killclaude.hub.arena.board.won": "%s won the last one",
-  "killclaude.hub.arena.board.hits": "%s hits"
+  "killclaude.hub.arena.board.hits": "%s hits",
+  "killclaude.hub.arena.in.bring": "You're in the ring with what you hold. First to %s.",
+  "killclaude.hub.arena.lever.busy": "The lever only moves while the ring is empty.",
+  "killclaude.hub.arena.lever.bring": "The ring: bring what you took at the range.",
+  "killclaude.hub.arena.lever.kits": "The ring: kits only.",
+  "killclaude.hub.arena.board.kits": "kits only",
+  "killclaude.hub.arena.board.bring": "range weapons too"
 }

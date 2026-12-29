@@ -6,6 +6,7 @@ import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -39,6 +40,8 @@ public final class HubArena {
     /** Where whoever was beaten stands again: before the arch, looking in. */
     public static final Vec3 ARCH = new Vec3(CX + 0.5, F, CZ + 10.5);
     public static final float ARCH_YAW = 180;
+    /** On the arch's left post: kits only, or what you took at the range too. */
+    public static final BlockPos LEVER = new BlockPos(CX - 2, F + 1, CZ + 10);
     /** The foot of the board's writing, in the middle. It faces south. */
     public static final Vec3 BOARD = new Vec3(CX + 0.5, F + 1.5, WALL_Z + 1.05);
 
@@ -112,6 +115,7 @@ public final class HubArena {
         for (int side : new int[] {-1, 1}) s.set(CX + side, F + 5, CZ + 9, side < 0 ? Blocks.ORANGE_WOOL : Blocks.WHITE_WOOL);
         s.set(CX, F + 5, CZ + 9, Blocks.SPRUCE_SLAB);
         Lodge.hang(s, CX, F + 3, CZ + 9, 0);
+        s.set(LEVER.getX(), LEVER.getY(), LEVER.getZ(), Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
         s.wallSign(CX + 2, F + 1, CZ + 10, Direction.SOUTH, "killclaude.hub.sign.arena", 4);
     }
 

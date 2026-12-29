@@ -30,7 +30,7 @@ public record Resident(String id, String label, float yaw, int roam, boolean sit
             new Resident("haiku45", "fire_3", -135, 1, false, true, false, true, () -> new ItemStack(Items.STICK)),
             new Resident(POSTMASTER, "postmaster", -90, 0, false, false, false, true, () -> ItemStack.EMPTY),
             new Resident("greeter", "greeter", 0, 0, false, false, false, true, () -> new ItemStack(Items.SPYGLASS)),
-            new Resident("scorekeeper", "scorekeeper", 90, 0, false, false, false, true, () -> new ItemStack(Items.WRITABLE_BOOK)),
+            new Resident("scorekeeper", "scorekeeper", -90, 0, false, false, false, true, () -> new ItemStack(Items.WRITABLE_BOOK)),
             // At Claude's house and round it.
             new Resident("baker", "baker", 180, 4, false, true, false, true, () -> new ItemStack(Items.BREAD)),
             new Resident("gardener", "gardener", 0, 5, false, false, false, true, () -> new ItemStack(Items.POPPY)),

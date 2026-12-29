@@ -91,6 +91,8 @@ public final class Arena {
     /** What each hub's board says now. */
     private static final Map<ResourceKey<Level>, String> WRITTEN = new HashMap<>();
     private static @Nullable String lastWinner;
+    /** The lever on the arch: what was taken at the range may come in too. Kits only whenever the game starts. */
+    private static boolean bring;
 
     public static void init(IEventBus bus) {
         KitTargeting.duel = Arena::mayHit;
@@ -98,6 +100,8 @@ public final class Arena {
         // Before the hub's own rule, which would put them on the landing.
         bus.addListener(EventPriority.HIGH, Arena::onDeath);
         bus.addListener(Arena::onHit);
+        // Before the hub's rule that nothing there can be used.
+        bus.addListener(EventPriority.HIGH, Arena::onUseBlock);
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
             ROWS.remove(event.getEntity().getUUID());
             EXPECTED.remove(event.getEntity().getUUID());
@@ -113,6 +117,7 @@ public final class Arena {
         EXPECTED.clear();
         WRITTEN.clear();
         lastWinner = null;
+        bring = false;
         standIn = null;
     }
 
@@ -192,13 +197,13 @@ public final class Arena {
         row.since = now;
         row.struckBy = null;
         ready(player);
-        player.displayClientMessage(Component.translatable("killclaude.hub.arena.in", ROUNDS), true);
+        player.displayClientMessage(Component.translatable(bring ? "killclaude.hub.arena.in.bring" : "killclaude.hub.arena.in", ROUNDS), true);
         sound(player, SoundEvents.ARMOR_EQUIP_IRON.value(), 1);
     }
 
-    /** Full health and the kit as it was handed out, and nothing else. */
+    /** Full health and the kit as it was handed out, and nothing else. With the lever on, what they hold is left alone. */
     private static void ready(ServerPlayer player) {
-        ArenaSession.rekit(player, Loadouts.get(player).startingItems());
+        if (!bring) ArenaSession.rekit(player, Loadouts.get(player).startingItems());
         player.removeAllEffects();
         player.clearFire();
         player.setHealth(player.getMaxHealth());
@@ -219,6 +224,37 @@ public final class Arena {
         player.setDeltaMovement(Vec3.ZERO);
         player.hurtMarked = true;
         player.resetFallDistance();
+    }
+
+    // ---- The lever ------------------------------------------------------------------------------
+
+    private static void onUseBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !here(player.level()) || !event.getPos().equals(net.minecraft.core.BlockPos.containing(world(player.level(), Vec3.atCenterOf(HubArena.LEVER))))) return;
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) pull(player);
+    }
+
+    /** Switches between kits only and what was taken at the range. Only an empty ring lets it move. */
+    public static void pull(ServerPlayer player) {
+        if (ROWS.values().stream().anyMatch(row -> row.in)) {
+            player.displayClientMessage(Component.translatable("killclaude.hub.arena.lever.busy"), true);
+            return;
+        }
+        bring = !bring;
+        net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(world(player.level(), Vec3.atCenterOf(HubArena.LEVER)));
+        net.minecraft.world.level.block.state.BlockState lever = player.level().getBlockState(at);
+        if (lever.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) {
+            player.level().setBlock(at, lever.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, bring), 2);
+        }
+        Component line = Component.translatable(bring ? "killclaude.hub.arena.lever.bring" : "killclaude.hub.arena.lever.kits");
+        for (ServerPlayer p : player.serverLevel().players()) if (near(p)) p.displayClientMessage(line, true);
+        player.level().playSound(null, at, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6f, bring ? 0.6f : 0.5f);
+    }
+
+    /** Whether what was taken at the range may come into the ring. */
+    public static boolean bringsRange() {
+        return bring;
     }
 
     // ---- Rounds ---------------------------------------------------------------------------------
@@ -320,6 +356,7 @@ public final class Arena {
         MutableComponent text = Component.translatable("killclaude.hub.arena.board").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
         Component under = ROWS.isEmpty() ? Component.translatable("killclaude.hub.arena.board.empty")
                 : lastWinner != null ? Component.translatable("killclaude.hub.arena.board.won", lastWinner) : Component.translatable("killclaude.hub.arena.board.first", ROUNDS);
+        under = Component.empty().append(under).append(Component.literal("  ·  ")).append(Component.translatable(bring ? "killclaude.hub.arena.board.bring" : "killclaude.hub.arena.board.kits"));
         text.append(Component.literal("\n").append(under).withStyle(style -> style.withBold(false).withColor(ChatFormatting.GRAY)));
         List<Row> rows = new ArrayList<>(ROWS.values());
         rows.sort(Comparator.comparingInt((Row row) -> -row.rounds).thenComparingInt(row -> -row.hits));

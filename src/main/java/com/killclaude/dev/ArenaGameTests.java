@@ -30,7 +30,7 @@ public final class ArenaGameTests {
      * are counted, the hub leaves a hurt fighter hurt, and a beaten one stands at the arch alive, with a round for the other.
      */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", timeoutTicks = 200)
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "arena_ring")
     public static void ringCountsRoundsAndNobodyDies(GameTestHelper helper) {
         // The test server has no hub: the same ring, in the test arena.
         ServerLevel hub = TestKit.arena(helper);
@@ -82,5 +82,43 @@ public final class ArenaGameTests {
             if (wrong != null) helper.fail(wrong);
             else helper.succeed();
         });
+    }
+
+    /** With the lever on, what somebody holds comes into the ring with them, and the lever stays where it is while anybody is in. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", timeoutTicks = 100, batch = "arena_lever")
+    public static void ringLeverLetsRangeWeaponsIn(GameTestHelper helper) {
+        ServerLevel hub = TestKit.arena(helper);
+        Vec3 middle = TestKit.floor(helper, new net.minecraft.core.BlockPos(60, 78, -40)).getCenter().add(0, 0.5, 0);
+        Arena.standIn(hub, middle);
+        ServerPlayer a = fakePlayer(helper.getLevel());
+        a.teleportTo(hub, middle.x, middle.y + 6, middle.z + 30, java.util.Set.of(), 0, 0);
+        a.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+        if (Arena.bringsRange()) Arena.pull(a);
+        Arena.pull(a);
+        boolean on = Arena.bringsRange();
+        a.getInventory().add(new ItemStack(Items.DIAMOND_SWORD));
+        a.teleportTo(hub, middle.x, middle.y, middle.z, java.util.Set.of(), 0, 0);
+        helper.runAtTickTime(5, () -> {
+            boolean in = Arena.fights(a), kept = a.getInventory().countItem(Items.DIAMOND_SWORD) == 1;
+            Arena.pull(a);
+            boolean held = Arena.bringsRange();
+            TestKit.leave(a);
+            if (Arena.bringsRange()) Arena.pull(fake(helper));
+            Arena.standIn(null, Vec3.ZERO);
+            if (!on) helper.fail("the lever did not move with the ring empty");
+            else if (!in) helper.fail("walking in did not put them in the ring");
+            else if (!kept) helper.fail("what they held was taken away");
+            else if (!held) helper.fail("the lever moved with somebody in the ring");
+            else helper.succeed();
+        });
+    }
+
+    /** Somebody to put the lever back, who leaves at once. */
+    private static ServerPlayer fake(GameTestHelper helper) {
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        player.teleportTo(TestKit.arena(helper), 0, 200, 0, java.util.Set.of(), 0, 0);
+        helper.runAfterDelay(1, () -> TestKit.leave(player));
+        return player;
     }
 }
