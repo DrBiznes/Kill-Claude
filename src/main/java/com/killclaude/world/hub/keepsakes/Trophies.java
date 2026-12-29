@@ -11,7 +11,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * The achievements on the lower shelves of the trophy house. Nothing of them is stored: whoever has done the deed often enough has the
- * trophy, also for what they did before there was one. A new one is a line here and its two texts in {@code hub_keepsakes.json}.
+ * trophy, also for what they did before there was one. A new one is a line here and its two texts in {@code hub_milestones.json}.
  */
 public final class Trophies {
     private Trophies() {}

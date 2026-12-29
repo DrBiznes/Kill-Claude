@@ -68,7 +68,7 @@ public final class Homestead {
             plot("gate", Kind.LANDMARK, 0, GATE, -98, 16, Direction.SOUTH),
             plot("claude_house", Kind.LANDMARK, -66, YARD + 1, -2, 16, Direction.EAST),
             plot("campfire", Kind.LANDMARK, -14, YARD - 1, 44, 6, Direction.EAST),
-            plot("hub_monument", Kind.LANDMARK, 17, YARD, 31, 7, Direction.WEST),
+            plot("hub_monument", Kind.LANDMARK, 17, YARD, 31, 11, Direction.WEST),
             plot("class_hall", Kind.LANDMARK, 50, YARD, 14, 16, Direction.WEST),
             plot("range", Kind.LANDMARK, 90, MEADOW - 1, -18, 18, Direction.WEST),
             plot("storage", Kind.LANDMARK, 44, YARD, -24, 11, Direction.SOUTH),
@@ -95,10 +95,10 @@ public final class Homestead {
             plot("ledge", Kind.TRAVEL, -74, LEDGE, -91, 7, Direction.SOUTH),
             plot("mine_yard", Kind.EASTER_EGG, 34, GATE, -103, 6, Direction.WEST),
             plot("fishing_spot", Kind.EASTER_EGG, -62, UPLAND, -70, 3, Direction.EAST),
-            plot("spare_yard", Kind.LANDMARK, -20, YARD, -24, 8, Direction.EAST),
+            plot("spare_yard", Kind.LANDMARK, -20, YARD, -24, 10, Direction.EAST),
             // Claude's building site. The plan leaves it bare: what stands there he puts down himself.
             plot("claude_site", Kind.LANDMARK, -13, YARD, -11, 4, Direction.EAST),
-            plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 9, Direction.SOUTH),
+            plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 12, Direction.SOUTH),
             // Along the last climb: a worktable each, with a model of a world on it. In no order, and not as many as there are worlds.
             plot("table_1", Kind.LANDMARK, 9, 126, -38, 2, Direction.WEST),
             plot("table_2", Kind.LANDMARK, -10, 128, -42, 2, Direction.EAST),
@@ -153,7 +153,9 @@ public final class Homestead {
         HubClaudeHouse.build(site, before);
         HubStudy.build(site, before);
         HubPostOffice.build(site, before);
-        HubCorners.build(site, before);
+        HubCampfire.build(site, before);
+        HubMonument.build(site, before);
+        HubBeacon.build(site, before);
         HubWorkshop.build(site, before);
         HubMuseum.build(site, before);
         HubTrophies.build(site, before);

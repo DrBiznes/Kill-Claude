@@ -264,6 +264,8 @@ Every such line is a promise nobody checks, so try it in the game.
 
 If the place explains itself, write nothing.
 
+**In the hub** (**Decided**, james, 2026-12-28: "too many floating text messages in the hub only keep the most funny and best ones"): at most one thing floats over a building by itself. Everything else, drawn text included, appears when you look at it or stand within four blocks: a card over a worktable, a note at a case. One resident speaks at a time within earshot, and none while a screen is open. A speech bubble never shows through a wall (`client/SpeechBubble`).
+
 ```java
 s.text(x, feet, z, "killclaude.sign.<level>.valve", 3);   // the game explains: our dark box
 s.chat(x, feet, z, "killclaude.sign.<level>.turtle");     // the keys .ask and .reply
