@@ -8,8 +8,11 @@ public final class ItemTuning {
     public static final int HOTFIX_CHARGES = 3;
     public static final int HOTFIX_HEARTS = 3;
     public static final int HOTFIX_VERSIONS = 5;
-    public static final int HOTFIX_USE_TICKS = 12;
+    /** How long a drink takes. The Hotfix's text says it in seconds. */
+    public static final int HOTFIX_USE_TICKS = 20;
     public static final int HOTFIX_COOLDOWN = 10;
+    /** Of your walking speed while you drink. Vanilla has 0.2 for anything you eat or drink. */
+    public static final float HOTFIX_DRINK_SPEED = 0.6f;
     public static final int SUPPLY_STACK = 16;
 
     // Hearts (COMBAT §2.10)
