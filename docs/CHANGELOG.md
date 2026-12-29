@@ -23,7 +23,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Chat** is our own now: it matches the HUD and can be moved and sized with the rest.
 - **The Hotfix is a drink:** hold right click for a second to heal.
 - **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
-- **Close Reading, Bullet Points, Spell Check:** new Common items. Each makes melee weapons, guns or wands likelier to find, on top of your starting set.
+- **Chests keep to your starting set:** about four in five weapons are of its kind.
+- **Close Reading, Bullet Points, Spell Check:** new Common items. Each makes melee weapons, guns or wands likelier to find, and is the way to another kind than your set's.
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
@@ -77,8 +78,6 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Weapon damage:** guns and wands hit much harder. Rarer weapons hit harder than common ones.
 - **Versions:** each adds 25% damage, and later enemies have more health. Update old weapons at the shrine.
 - Wands: **Prompt Wand**, **Heavy Load**, **Dark Mode**, **Stack Overflow**. Scrolls: **Undo**, **Firewall**, **Meteor Shower**.
-- **Chests keep to your starting set:** about four in five weapons are of its kind.
-- **Close Reading, Bullet Points, Spell Check:** new Common items. Each makes melee weapons, guns or wands likelier to find, and is the way to another kind than your set's.
 
 **Screens**
 - **Starting options:** fullscreen, field of view 75, clear chat background. Chat opens with Enter or slash, not T. Sprint is Shift, sneak is Ctrl.
