@@ -100,6 +100,8 @@ public final class PlaygroundSelfTest {
     private static final Map<String, Consumer<Map<String, PlacedButton>>> SCRIPTS = new TreeMap<>(Map.ofEntries(
             // Frame time with three other players and twelve enemies on screen.
             Map.entry("crowd", CrowdScript::crowd),
+            // Items going off on six enemies that stand still: missiles, lightning, blasts, kills, and a hit taken.
+            Map.entry("procs", ProcScript::procs),
             // Every place on the map, the weapon range and the enemy lab. For new ground.
             Map.entry("boards", buttons -> {
                 boards();

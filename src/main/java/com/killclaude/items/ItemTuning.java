@@ -38,8 +38,14 @@ public final class ItemTuning {
 
     // Passives: what one copy does. What more of them add is each item's Stacking, in Passive.
     public static final int PASSIVE_STACK = 64;
+    /** Health that your items took off a hit before you see a piece of shield for it: a quarter heart. */
+    public static final double GUARD_SHOWS = 0.5;
     public static final double HEADROOM_HP = 2;
     public static final double LOW_LATENCY_SPEED = 0.10;
+    /** Movement speed. Its limit is 36%, and with the Turbo Button's 21% a sprint still can't jump what the levels keep out of reach (ROOMS §2d). */
+    public static final double SHORTCUT_SPEED = 0.12;
+    /** Attack speed, fire rate and movement speed alike. */
+    public static final double TURBO_SPEED = 0.06;
     public static final int AUTOCOMPLETE_EVERY = 4;
     public static final double AUTOCOMPLETE_DAMAGE = 4;
     public static final double AUTOCOMPLETE_RANGE = 12;
@@ -172,6 +178,8 @@ public final class ItemTuning {
     // Blast Radius
     public static final double BLAST_SHARE = 0.4;
     public static final double BLAST_RADIUS = 3;
+    /** Ticks between two of its rings (its small flames come with every hit). */
+    public static final int BLAST_RING_EVERY = 5;
     /** Two tries at every chance (combat/Luck). */
     public static final double CHERRY_LUCK = 2;
     public static final double CRITICAL_DAMAGE = 1;

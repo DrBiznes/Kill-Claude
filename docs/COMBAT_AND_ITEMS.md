@@ -800,6 +800,8 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 |---|---|---|
 | Common | Headroom (was Extra Tokens; Tokens are the currency now) | +1 heart (2 max HP) |
 | Common | Low Latency | +10% attack speed |
+| Common | Shortcut | **Built.** +12% movement speed, up to 36% |
+| Common | Turbo Button | **Built.** +6% movement speed, attack speed and fire rate, up to 21% |
 | Common | Memory Leak | **Built.** 15% chance that a hit makes the enemy bleed: 8 damage over 4 s, and bleeds add up |
 | Common | High Confidence | **Built.** +10% crit chance |
 | Common | Close Reading, Bullet Points, Spell Check | **Built.** 25% of the weapons you find are melee weapons, guns or wands for sure, on top of your starting set ([TIERS](TIERS.md) §3) |
@@ -923,6 +925,46 @@ A gun's short line is `killclaude.gun.<build>.desc`.
 - **The hint of a locked Legendary names its partner** where it can (UNLOCKS §2): carry two Webhooks and Fan-Out is yours. So whoever has it has already played the small one.
 - **A Legendary that does nothing alone is not offered alone.** That is only Fan-Out.
 - **What Legendaries do can't start itself:** explosions start nothing at all, lightning starts other items at less than a third of their chance.
+
+### 3d. The plain speed items, and what you see when an item goes off
+
+**Three Commons for speed** (james, 2026-12-29: "a basic separate movement speed and attack speed common items like the soldiers syringe and hoof and then a combined like
+mocha"). Low Latency was the one for attack speed already. New in 0.2.1, awaiting playtest:
+
+| Item | Does | Limit | In Risk of Rain 2 |
+|---|---|---|---|
+| Low Latency | +10% attack speed and fire rate | 200% | Soldier's Syringe |
+| **Shortcut** | +12% movement speed | 36% | Paul's Goat Hoof |
+| **Turbo Button** | +6% movement speed, attack speed and fire rate | 21% | Mocha |
+
+- **Movement speed has a low limit** (**Claude's call**). The Hoof has none, but our levels are built on how far you can jump: with both items at their limit a sprint is 57% faster, and what a
+  secret keeps out of reach stays there (ROOMS §2d). It is vanilla's own attribute, so sprinting, the moves and the Tail Call all build on it. Nothing shows when they work: you feel them.
+- **Low Latency keeps its 10%.** The Turbo Button is a little more than half of each of the other two, as the Mocha is.
+
+**What you see** (james, 2026-12-29: "we should see the missiles firing and the increased explosions ... they dont all need custom cool visuals but just particles ... to see visually
+what procs are happening"). Until 0.2.1 every item drew with vanilla's dust, which takes the light of the place it is in: in a cave or at night it was nearly black.
+
+- **Four particles of our own, teal and drawn at full light** (`items/ProcFx`, `items/client/ProcParticle`, `art/items/proc_particles.py`): a point of light, a link of lightning, a spark, and a flat ring.
+  Teal is the player's colour (§1), so none of it can be taken for an attack.
+- **They fade out close to your own eyes,** from three blocks to one. A missile leaving your back or your own storm's lightning would otherwise fill the screen.
+- **A ring on the ground means "this far".** Everything of yours that hits an area draws one at its real radius: Blast Radius, Backprop, Cascading Failure, Burn Rate, Segfault, the Warm Boot Band, Gradient Descent,
+  Circuit Breaker. Fire keeps vanilla's flames on top.
+- **What flies has a bright head and a trail.** Webhook's and Orphan Process's bolts are missiles now: you see them leave your back, turn, and strike.
+- **Lightning is a stroke of light** between the two it joins, with a flash on whoever it hits: Chain of Thought, Broadcast Storm, Autocomplete, the Attention Head at full focus.
+- **Who sees what.** What hits an enemy is sent to everyone near. What only tells you that your own item worked is sent to you alone, or four players' small signs would hide the fight:
+
+| Item | Sign, for you alone |
+|---|---|
+| Anything that made a hit on you smaller (the rings, bracelets, Grace Period, Backoff Anklet) | One piece of shield on the side the hit came from, for all of them together, larger the more they took. From a quarter heart |
+| Positive Feedback | Sparks rise in front of you, more with every step |
+| Warm Cache | A stroke of light from the enemy that fell to your hands |
+| Fine-Tune | Sparks on the enemy once, as it reaches full strength |
+| Bug Report, Heartbeat Pendant | A few sparks |
+
+- **Everyone sees** Zero-Shot's and Quick Draw's hit (a flash and sparks, and for Zero-Shot a small ring and a sound), and a ring over an enemy as Stack Trace marks it.
+- **Blast Radius draws its ring at most four times a second** (`BLAST_RING_EVERY`); its small flames still come with every bullet.
+- **Nothing is new for** items that only change a number, and for those that had a clear sign already (bleeding, burning, the cold band, Rollback, Failover's golden hearts).
+- **Not done:** a sign for Retry (the free shot is Iron's Arms'), and sounds are as they were. Judge at playtest whether a full party late in a run is still readable; the knobs are the counts in `ProcFx`.
 
 ## 4. Enemies
 

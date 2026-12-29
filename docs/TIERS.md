@@ -200,6 +200,8 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Skip Connection, until the next Leap | Up to 2 | 1.5 s | 1.15 s | 0.9 s | 0.85 s | 0.75 s |
 | Bounce Buffer, damage for 3 s after a kick | Linear | +15% | +30% | +75% | +150% | no limit |
 | Low Latency | Up to 20 | +10% | +19% | +42% | +69% | +200% |
+| Shortcut, movement speed | Up to 3 | +12% | +18% | +26% | +30% | +36% |
+| Turbo Button, movement speed, attack speed and fire rate alike | Up to 3.5 | +6% | +9% | +14% | +17% | +21% |
 | Lazy Loading | Up to 20 | +30% | +57% | +125% | +207% | +600% |
 | Warm Cache, per kill | Up to 6 | 0.5 s | 0.9 s | 1.5 s | 2.0 s | 3 s |
 | Retry | Up to 5 | 15% | 25% | 42% | 54% | 75% |
@@ -273,7 +275,7 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 
 | Tier | In the game | Planned |
 |---|---|---|
-| Common | **Headroom**, **Low Latency**, **Stack Trace**, **Warm Cache**, **Lazy Loading**, **Retry**, **Backport**, **Memory Leak**, **High Confidence**, **Checksum Ring**, **Rate Limit Bracelet**, **Rounding Ring**, **Grace Period**, **Close Reading**, **Bullet Points**, **Spell Check** | Bigger Context |
+| Common | **Headroom**, **Low Latency**, **Shortcut**, **Turbo Button**, **Stack Trace**, **Warm Cache**, **Lazy Loading**, **Retry**, **Backport**, **Memory Leak**, **High Confidence**, **Checksum Ring**, **Rate Limit Bracelet**, **Rounding Ring**, **Grace Period**, **Close Reading**, **Bullet Points**, **Spell Check** | Bigger Context |
 | Uncommon | Moving: **Tail Call**, **Drop Table**, **Bounce Buffer**, **Skip Connection** (§7), **Air Gap**, **Gradient Descent**. The bands: **Warm Boot Band**, **Cold Boot Band**. The rest: **Fine-Tune**, **Autocomplete**, **Hot Reload**, **Chain of Thought**, **Lucky Seed**, **Positive Feedback**, **Burn Rate**, **Webhook**, **Bug Report**, **Heartbeat Pendant**, **Firewall Bracelet**, **Backoff Anklet** | Overfit, Fork, Ricochet Policy, Rubber Duck, Sandbox Bracelet, Warm Standby Locket |
 | Rare | **Zero-Shot**, **Attention Head**, **Backprop**, **Rollback**, **Swap Space**, **Site Map**, **Segfault**, **Failover Necklace**, **Circuit Breaker** | Recursion, Last Token |
 | Legendary | **Cascading Failure**, **Orphan Process**, **Fan-Out**, **Broadcast Storm**, **Blast Radius**, **Critical Path**, **Cherry-Pick** | System Prompt, Bottomless Context, Second Opinion (needs a new effect) |
@@ -305,14 +307,14 @@ Swap Space and Site Map have none, because they suit everyone alike. Chests use 
 | Wand | A wand, or helps one | Spark Wand, Prompt Wand, Callback, Ember Wand, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge | Warm Cache, Hot Reload, Spell Check |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
 | Melee | Blades and other close weapons | Blade, Pointer, Tab and Shift, Legacy Code, Reply All | Low Latency, Backprop, Backoff Anklet, Broadcast Storm, Close Reading |
-| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Pointer, Tab and Shift, Reply All, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |
+| Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Pointer, Tab and Shift, Reply All, Spark Wand, Book of Full Attention | Low Latency, Turbo Button, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |
 | Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Legacy Code, Ember Wand | Zero-Shot, Attention Head, Pretraining, Overfitting, Frozen Weights, Warm Boot Band, Cold Boot Band, Critical Path |
 | Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Tab and Shift, Legacy Code, Reply All, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process, Warm Boot Band, Broadcast Storm, Blast Radius |
 | Crit | Better with crits | Full Stop | Zero-Shot, High Confidence, Positive Feedback, Segfault, Lucky Seed, Token Limit, Critical Path, Cherry-Pick |
 | Chance | Goes off by chance: better with many hits, and with luck |  | Lucky Seed, Memory Leak, High Confidence, Chain of Thought, Webhook, Orphan Process, Retry, Token Limit, Fan-Out, Cherry-Pick |
 | Effect | Leaves something on enemies, or makes use of it |  | Memory Leak, Burn Rate, Bug Report, Segfault, Stack Trace, Warm Boot Band, Cold Boot Band |
 | Air | For fighting in the air | Breaking Change | Air Gap, Gradient Descent, Tail Call, Drop Table, Bounce Buffer |
-| Speed | For moving fast |  | Tail Call, Attention Head, Bounce Buffer, Skip Connection, Grace Period |
+| Speed | For moving fast |  | Shortcut, Turbo Button, Tail Call, Attention Head, Bounce Buffer, Skip Connection, Grace Period |
 | Tanky | More health, less damage taken |  | Headroom, Air Gap, Attention Head, Backprop, Rollback, Checksum Ring, Rate Limit Bracelet, Heartbeat Pendant, Rounding Ring, Grace Period, Firewall Bracelet, Backoff Anklet, Circuit Breaker, Failover Necklace, Frozen Weights |
 | Healing | Gives health back |  | Backport, Hot Reload, Rollback, Heartbeat Pendant |
 

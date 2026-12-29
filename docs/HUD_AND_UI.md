@@ -180,7 +180,7 @@ james, 28 Dec: much smaller, upper left). The tiles stand under the party frames
 - They are hidden behind our inventory and pause screen.
 
 **Which items show one:** every item with a moment you could miss. `ProcFeed.show` is called each time and sends the same item at most 4
-times a second, so what goes off with every bullet (Blast Radius, Critical Path) can call it too. Some have a rule of their own:
+times a second, so what goes off with every bullet (Blast Radius, Critical Path) can call it too. What shows in the world itself, at the enemy or in front of you, is COMBAT §3d. Some have a rule of their own:
 
 | Item | Shows |
 |---|---|
@@ -191,7 +191,7 @@ times a second, so what goes off with every bullet (Blast Radius, Critical Path)
 | Retry | When a shot cost nothing. Iron's Arms' own line above the hotbar for that is left out while you carry one |
 | Tail Call | When a jump kept your landing speed. The only one the client shows by itself |
 
-Silent, because they only change a number all the time: Headroom, Low Latency, Swap Space, Pretraining, Overfitting, Frozen Weights.
+Silent, because they only change a number all the time: Headroom, Low Latency, Shortcut, Turbo Button, Swap Space, Pretraining, Overfitting, Frozen Weights.
 
 ## 2g. Inventory (`client/hud/KcInventoryScreen`)
 

@@ -76,6 +76,8 @@ inventory become a container.
 |---|---|---|
 | Headroom | Common | +1 heart |
 | Low Latency | Common | +10% attack speed and gun fire rate |
+| Shortcut | Common | +12% movement speed |
+| Turbo Button | Common | +6% movement speed, attack speed and gun fire rate |
 | Autocomplete | Uncommon | Every 4th hit fires a 4-damage bolt at the nearest enemy within 12 blocks |
 | Stack Trace | Common | Enemies you hit take +10% from everyone for 5 s |
 | Warm Cache | Common | A kill takes 0.5 s off every wand cooldown |
@@ -169,11 +171,11 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye. Critical Path: a red lens over the left. Fan-Out: three rockets spread behind it |
 | Beside the head | Attention Head, floating on the right; Cascading Failure, a warning sign floating on the left. Chain of Thought, three thoughts rising behind. Lucky Seed, a clover behind the right ear; Bug Report, a beetle on the back of the head. Rounding Ring in the left ear, Cherry-Pick over it. Broadcast Storm, a coil floating by the left hip |
 | Shoulders | Air Gap right, Autocomplete left |
-| Arms | Retry right, Backprop left |
+| Arms | Retry right with the Turbo Button on the front under it, Backprop left |
 | Chest, belt, back | Heartbeat Pendant, Grace Period as a pin on the right, Failover Necklace at the collar, Hot Reload as a badge, Blast Radius as a round bomb, High Confidence as a small gauge, Burn Rate as two exhausts on the lower back, Orphan Process as three bolts floating behind, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
 | Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
 | Hips | Backport, Rollback |
-| Thighs | Stack Trace and Drop Table right, Lazy Loading, Memory Leak and, at the back, Webhook left |
+| Thighs | Stack Trace and Drop Table right, Lazy Loading, Memory Leak and, at the back, Webhook left. Shortcut on the outside of the left, under Lazy Loading |
 | Knees and shins | Bounce Buffer, a spring on each knee. Warm Boot Band round the right leg under it, Cold Boot Band round the left. Positive Feedback on the right shin, Segfault on the left |
 | Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes, Skip Connection as wings on the heels |
 

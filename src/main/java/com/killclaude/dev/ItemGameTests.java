@@ -242,6 +242,28 @@ public final class ItemGameTests {
         s.done();
     }
 
+    /** The two for speed: the Shortcut moves you, the Turbo Button does a little of that and of Low Latency, and both leave with the item. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void speedItemsMoveYou(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(0, 74, -14));
+        var legs = s.player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        double base = legs.getValue();
+        s.give(Passive.SHORTCUT, 2);
+        s.give(Passive.TURBO_BUTTON, 1);
+        s.tick();
+        s.near(s.stat(Stat.MOVE_SPEED), 1 + 0.12 * 1.5 + 0.06, "movement speed");
+        s.near(legs.getValue() / base, 1 + 0.12 * 1.5 + 0.06, "vanilla's movement speed");
+        s.near(s.stat(Stat.ATTACK_SPEED), 1.06, "attack speed");
+        s.near(s.gun("fire_rate"), 0.06, "gun fire rate");
+        s.player.getInventory().clearContent();
+        s.tick();
+        s.near(s.stat(Stat.MOVE_SPEED), 1, "movement speed after");
+        s.near(legs.getValue() / base, 1, "vanilla's movement speed after");
+        s.near(s.stat(Stat.ATTACK_SPEED), 1, "attack speed after");
+        s.done();
+    }
+
     /** Zero-Shot, Stack Trace and Fine-Tune on known numbers; Autocomplete fires on the fourth hit. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)

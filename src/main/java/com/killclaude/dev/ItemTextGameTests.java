@@ -75,6 +75,10 @@ public final class ItemTextGameTests {
         item(w, "headroom.stack", HEADROOM_HP / 2);
         item(w, "low_latency.desc", LOW_LATENCY_SPEED * 100);
         copies(w, Passive.LOW_LATENCY, LOW_LATENCY_SPEED * 100);
+        item(w, "shortcut.desc", SHORTCUT_SPEED * 100);
+        copies(w, Passive.SHORTCUT, SHORTCUT_SPEED * 100);
+        item(w, "turbo_button.desc", TURBO_SPEED * 100);
+        copies(w, Passive.TURBO_BUTTON, TURBO_SPEED * 100);
         item(w, "autocomplete.desc", AUTOCOMPLETE_EVERY, AUTOCOMPLETE_DAMAGE);
         item(w, "autocomplete.more", AUTOCOMPLETE_RANGE);
         item(w, "autocomplete.stack", AUTOCOMPLETE_DAMAGE);

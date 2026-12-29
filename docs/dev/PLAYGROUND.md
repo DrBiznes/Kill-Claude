@@ -128,7 +128,7 @@ Stand at the yellow line. Take a weapon from the menu and shoot east.
 | **... BRANCHES** (Worlds) | One line for each branch of that world: **from its door** on the left, **the boss** on the right. Everyone comes along. They read the layer's list, so a new branch is there by itself |
 | **PLAYER** | Heal, Can't be hurt, Clear inventory, Creative, Fight mode (adventure), Spectator, Rebuild |
 | **ITEMS** | Common, Uncommon, Rare, Legendary (one of each), **10 of each** (to feel how copies add up): all also show on your body, press F5 or open the inventory to see them. **Hotfix** (a new one), Patch, Update, **Lucky Seed** (press again for more), **Hurt me** (down to one heart), Heart container, Heart pieces (4), Tokens (+25), Reset (hearts, Tokens and items) |
-| **BUILDS** | Whole builds to try with any weapon: **Bleed**, **Crit**, **Chain**. And a small item with the Legendary that makes it: **Missiles**, **Lightning**, **Big crits**, and **Both bands** ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §3a, §3c) |
+| **BUILDS** | Whole builds to try with any weapon: **Bleed**, **Crit**, **Chain**. **Speed** is three each of Shortcut, Turbo Button and Low Latency. And a small item with the Legendary that makes it: **Missiles**, **Lightning**, **Big crits**, and **Both bands** ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §3a, §3c) |
 | **ONE ITEM**, **RARE ITEM** | Every Common and Uncommon passive, and every Rare and Legendary one, on a button of its own. They fill themselves |
 | **CHEST ROLLS** | A whole chest, or what a chest of grade 1, 2 or 3 gives ([../TIERS.md](../TIERS.md) §3): one weapon, passive and supply each. |
 | **WEAPON SHRINE** | Takes you to the shrine beside ITEMS with 200 Tokens, and with a gun, the Blade or a wand from layer 1. **Layer 1** to **4** set which layer it thinks it is on: what it gives, what an update brings, the prices, and the version of what the other pages roll ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §2.2a) |
@@ -429,6 +429,8 @@ crate, hold it, throw it and shove a second one, each logged as `[selftest] PASS
 **Reply All only.** `KC_SELFTEST_ONLY='reply_all'` swings it in front of five Spinners that shoot, out of its own reach, and checks that they are hurt. 20 seconds.
 
 **Melee chains only.** `KC_SELFTEST_ONLY='chains'` holds each weapon of `combat/melee` on six Spinners, then its special, from your eyes and from the front, and logs how far it carried its holder. About 50 seconds.
+
+**What items look like when they go off.** `KC_SELFTEST_ONLY=procs` hits six still enemies with one set of items after another, five pictures a second ([../COMBAT_AND_ITEMS.md](../COMBAT_AND_ITEMS.md) §3d).
 
 **Items only.** `KC_SELFTEST_ONLY='items'` presses the ITEMS page, checks the results and rides the
 Hookshot to an anchor with the real client. About 20 seconds. `KC_SELFTEST_ONLY='hookshot'` swings its whole range
