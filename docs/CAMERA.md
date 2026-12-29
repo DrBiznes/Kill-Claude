@@ -69,6 +69,10 @@ A film starts wherever the camera is and ends in the player's own view, so there
 
 **Asked for** (james, 2026-12-28): the intros were "very weak", and the camera can do more than they used. He watches them with friends and on every run, so they stay short and can be skipped. How each is shot is Claude's call.
 
+**The boss looks at the party.** Every picture is shot from the players' side of it, so when it comes in it is turned to where they stand (`BossEntity.facePartyFor`, from `Films.bossEnters` and before `BossBattle` adds it to the world). Until
+2026-12-29 a level always put its boss down looking north, and whoever came from the north saw its back in every picture (james: "facing away from the camera when clearly they should be looking at the camera"). One that hangs on something goes
+round it (`faceFilm`), and one that is only seen from one side stays as it was put.
+
 **Three parts, and a cut between them.** A film still begins in the player's eyes and ends there without a cut. The cuts are inside it.
 
 | Part | How long | What |

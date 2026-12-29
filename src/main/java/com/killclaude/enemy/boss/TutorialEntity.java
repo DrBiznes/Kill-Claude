@@ -116,6 +116,8 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
     /** Its own mark back in its face: this long it stands there, seeing stars. */
     private static final int DIZZY_TICKS = 60;
     private static final int HELLO = 110;
+    /** The lights on its head. */
+    public static final int LAMPS = 3;
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_LAMPS_OUT = SynchedEntityData.defineId(TutorialEntity.class, EntityDataSerializers.BYTE);
@@ -202,6 +204,14 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
         return round() >= ROUNDS ? null : this.friends.get(round() - 1);
     }
 
+    /**
+     * Who helps right now. Nobody while a light on its head still burns: in every round those go first, and only then does it turn
+     * to what the branches taught (james, playtest of 2026-12-28).
+     */
+    public @Nullable Friend helping() {
+        return lampsOut() < LAMPS ? null : helper();
+    }
+
     /** The helper itself, once it is there. */
     public @Nullable FriendEntity friend() {
         return this.friend;
@@ -214,15 +224,15 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
 
     @Override
     public String hint() {
-        Friend helper = helper();
-        return helper == null ? "lamps" : "friend." + helper.key();
+        Friend helper = helping();
+        return helper != null ? "friend." + helper.key() : round() >= ROUNDS ? "lamps" : "lamps_first";
     }
 
     /** Has the right one beside it, and its things on the floor, whichever way the fight got where it is. */
     private void tickFriends() {
         Friend want = switch (getEnemyState()) {
             case SPAWNING, IDLE, BREAKING, FREED, DYING -> null;
-            default -> helper();
+            default -> helping();
         };
         if (this.friend != null && (this.friend.isRemoved() || this.friend.who() != want)) {
             if (isFreed()) return;
@@ -275,7 +285,7 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
     /** Only while the Party Popper helps: any other keg does nothing to it. */
     @Override
     public boolean drawsKegs() {
-        return canFall() && helper() == Friend.PARTY_POPPER;
+        return canFall() && helping() == Friend.PARTY_POPPER;
     }
 
     @Override
@@ -363,7 +373,7 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
 
     @Override
     protected void tickFight(EnemyState state, int ticks) {
-        if (canFall() && helper() == Friend.HIGH_STRIKER && watchHead()) return;
+        if (canFall() && helping() == Friend.HIGH_STRIKER && watchHead()) return;
         switch (state) {
             case IDLE -> {
                 if (this.target != null) startRound(round());
@@ -395,7 +405,8 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
             }
             case STUNNED -> {
                 if (ticks < STUN_TICKS) return;
-                this.entityData.set(DATA_LAMPS_OUT, (byte) 0);
+                // Alone with it, they are all there is, so they come back on. With a friend they stay out for the round.
+                if (round() >= ROUNDS) this.entityData.set(DATA_LAMPS_OUT, (byte) 0);
                 next(REST[round() - 1]);
             }
             default -> enter(EnemyState.IDLE);
@@ -423,6 +434,12 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
     }
 
     private void choose(Player player) {
+        // While its lights burn there is always a Space on the floor to get up to them from.
+        if (lampsOut() < LAMPS && this.shows > 0 && !spaceIsDown()) {
+            this.turns++;
+            begin(Attack.KEYS, player);
+            return;
+        }
         if (this.turns++ % 3 < 2) {
             begin(signature(this.shows++), player);
             return;
@@ -430,7 +447,7 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
         double away = Math.hypot(player.getX() - getX(), player.getZ() - getZ());
         boolean above = player.getY() > arena().centre().y + 3;
         // The Hall Monitor stands there with its sign up for a reason.
-        if (helper() == Friend.HALL_MONITOR) begin(Attack.CHARGE, player);
+        if (helping() == Friend.HALL_MONITOR) begin(Attack.CHARGE, player);
         else if (away < STAMP_REACH && !above && this.random.nextInt(4) > 0) begin(Attack.STAMP, player);
         else if (above || this.random.nextBoolean()) begin(Attack.QUESTIONS, player);
         else begin(Attack.POINTER, player);
@@ -668,6 +685,10 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
         this.keys.add(key);
     }
 
+    private boolean spaceIsDown() {
+        return this.keys.stream().anyMatch(key -> !key.isRemoved() && key.legend().equals("SPACE"));
+    }
+
     /** Not on what a friend needs, not in a pier, and not on another key. */
     private boolean roomForKey(Vec3 at) {
         Vec3 centre = arena().centre();
@@ -833,14 +854,23 @@ public class TutorialEntity extends FinalBossEntity implements KegTarget {
     @Override
     protected boolean knockedOpen(DamageSource source) {
         if (!(source.getEntity() instanceof Player player)) return false;
-        if (round() < ROUNDS || !canFall() || !wasAirborne(player)) return false;
+        if (lampsOut() >= LAMPS || !canFall() || !wasAirborne(player)) return false;
         if (tickCount < this.lampAt) return true;
         this.lampAt = tickCount + 12;
         int out = lampsOut() + 1;
         this.entityData.set(DATA_LAMPS_OUT, (byte) out);
         playEnemySound(SoundEvents.GLASS_BREAK, 1.8f, 0.8f + out * 0.15f);
         if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 5, getZ(), 30, 1, 0.3, 1, 0.3);
-        if (out >= 3) topple();
+        if (out < LAMPS) return true;
+        if (round() >= ROUNDS) {
+            topple();
+            return true;
+        }
+        // Blind for a moment, and that is when a friend dares to come in.
+        playEnemySound(SoundEvents.BEACON_DEACTIVATE, 2f, 0.7f);
+        enter(EnemyState.RECOVER);
+        this.dizzy = DIZZY_TICKS;
+        this.explainAt = tickCount + 20;
         return true;
     }
 

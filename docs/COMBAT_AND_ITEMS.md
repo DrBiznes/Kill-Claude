@@ -13,7 +13,7 @@ and builds that feel different in the hands, not just in the numbers.
    - **Purple** — can be reflected or parried.
    - **White outline on floor** — area about to be hit.
    - Your own spells may be fire, ice or lightning, but never look like these four (MAGIC §4).
-4. Max ~40 live enemy projectiles per player on screen. The spawner enforces this.
+4. Max ~40 live enemy projectiles per player on screen. The spawner enforces this. The one exception is a boss's bullet hell (BOSSES §1b), which may fill the floor: up to 90.
 5. Damage numbers, hit-stop (2 ticks) and knockback on every player hit. Kills must feel good.
 6. No dodge roll, no i-frames. Safety comes from position, jump height, movement moves (§2.5), spells
    Interrupt scrolls (§2.6) and, for some builds, an offhand shield (§2.3). Gungeon's dodge roll is

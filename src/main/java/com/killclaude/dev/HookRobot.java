@@ -315,6 +315,10 @@ final class HookRobot {
         if (!flying) teleport(new Vec3(weight.getX() * 0.55 + 0.5, 1, 276.5 + (weight.getZ() - 276) * 0.55));
         until("it to be done with its attack", 200, () -> boss.isDown() || boss.getEnemyState() == EnemyState.MOVE || boss.getEnemyState() == EnemyState.RECOVER);
         if (on(boss::isDown)) return;
+        // It only minds what comes down near it, so it is brought to the mark first.
+        Vec3 mark = on(() -> site.site.world(new Vec3(weight.getX() + 0.5, 1, weight.getZ() + 0.5)));
+        until("it to come near the mark", 400, () -> boss.isDown() || boss.position().subtract(mark).horizontalDistance() < 6);
+        if (on(boss::isDown)) return;
         hang(weight);
         quick("garbage_collection_boss_r" + on(boss::round) + "_hanging");
         letGo();

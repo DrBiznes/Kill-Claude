@@ -141,6 +141,12 @@ public class StationmasterEntity extends BossEntity implements KitTargeting.Weak
         return arena().foot().y + stops[Math.min(this.stop, stops.length - 1)];
     }
 
+    /** Round its pole, not on the spot. */
+    @Override
+    protected void faceFilm(float yaw) {
+        hang(getY(), yaw);
+    }
+
     /** On the pole at this height, facing that way. */
     private void hang(double y, float yaw) {
         Vec3 at = arena().foot().add(dirOfYaw(yaw).scale(POLE));

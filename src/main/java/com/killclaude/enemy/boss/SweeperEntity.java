@@ -25,8 +25,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Sweeper, boss of Garbage Collection (docs/BOSSES.md). It can't leave anything lying about, so it is under whatever is about
- * to fall. Only a weight on its lid opens it: one in round 1, two soon after each other in round 2, three in round 3.
+ * The Sweeper, boss of Garbage Collection (docs/BOSSES.md). It can't leave anything lying about, so it trots under whatever is about
+ * to fall near it. Only a weight on its lid opens it: one in round 1, two soon after each other in round 2, three in round 3.
  */
 public class SweeperEntity extends BossEntity implements WeightTarget {
     public static final double HP_PER_ROUND = 140;
@@ -39,8 +39,11 @@ public class SweeperEntity extends BossEntity implements WeightTarget {
     private static final float SWEEP_HALF_ANGLE = 80;
     private static final int CONTACT = 3;
     private static final double[] WALK = {0.12, 0.14, 0.16};
-    /** To where something is coming down: from one side of the floor to the other before it lands. */
-    private static final double TIDY_SPEED = 0.62;
+    /**
+     * It only minds what comes down near it, and it trots there: a weight dropped while it is on the other side of the floor lands
+     * on nothing (james, playtest of 2026-12-28: "it snaps to it so it doesn't feel like you actually accomplished it").
+     */
+    private static final double TIDY_NEAR = 7, TIDY_SPEED = 0.3;
 
     /** With the same names as its animations. */
     private enum Attack {
@@ -179,7 +182,7 @@ public class SweeperEntity extends BossEntity implements WeightTarget {
     protected void tickFight(EnemyState state, int ticks) {
         switch (state) {
             case MOVE -> {
-                Vec3 mess = arena().comingDown().stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+                Vec3 mess = arena().comingDown().stream().filter(m -> Math.hypot(m.x - getX(), m.z - getZ()) <= TIDY_NEAR).min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
                 if (mess != null) {
                     tidy(mess);
                     return;

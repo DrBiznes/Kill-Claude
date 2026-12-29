@@ -295,7 +295,7 @@ public class ExpressEntity extends FinalBossEntity implements FloorMarks {
         burn();
         EnemyState state = getEnemyState();
         boolean running = state == EnemyState.ATTACK && attackKind() == Attack.CHARGE;
-        if (!running && state != EnemyState.STUNNED && state != EnemyState.BREAKING) turnTo(yawOf(heading), 9);
+        if (!running && !entering() && state != EnemyState.STUNNED && state != EnemyState.BREAKING) turnTo(yawOf(heading), 9);
         if (state == EnemyState.TELEGRAPH && attackKind() == Attack.CHARGE) lockTelegraph(yawOf(heading), (float) GONE, middle().y);
     }
 

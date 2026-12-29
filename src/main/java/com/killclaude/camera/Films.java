@@ -45,6 +45,8 @@ public final class Films {
      */
     public static void bossEnters(BossEntity boss, Collection<ServerPlayer> players) {
         Intro intro = Intro.of(boss);
+        // The pictures are shot from the players' side, so that is the way it looks.
+        boss.facePartyFor(players.stream().filter(p -> !p.isSpectator() && p.position().closerThan(boss.position(), BOSS_RANGE)).toList());
         List<UUID> watchers = new ArrayList<>();
         for (ServerPlayer player : players) {
             FilmPayload film = new FilmPayload(Kind.BOSS, boss.getId(), intro.ticks());
