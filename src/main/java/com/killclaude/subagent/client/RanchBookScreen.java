@@ -51,7 +51,7 @@ public final class RanchBookScreen extends Screen {
     private static final List<ItemStack> POTS = List.of(new ItemStack(Blocks.GOLD_BLOCK), new ItemStack(Blocks.ORANGE_WOOL), new ItemStack(Blocks.MAGMA_BLOCK));
     /** What each errand's parcel is on the meadow, in the errands' order. */
     private static final List<ItemStack> PARCELS = List.of(new ItemStack(Items.CHEST), new ItemStack(Items.BRUSH), new ItemStack(Items.PAPER));
-    private static final int IDLE_LINES = 4;
+    private static final int IDLE_LINES = 5;
 
     private int x, y;
     private String picked = "";
@@ -266,7 +266,8 @@ public final class RanchBookScreen extends Screen {
         }
         if (along(one)) Ui.star(g, mx + MODEL - 11, my + 4, 3, Ui.CLAY_LIGHT);
         if (!one.wrapped() && in(mouseX, mouseY, mx, my, MODEL, high)) {
-            tip = List.of(Component.translatable("killclaude.ranch.book.record.runs", one.runs(), one.wins()).getVisualOrderText(), Component.translatable("killclaude.ranch.book.record.errands", one.errands()).getVisualOrderText());
+            tip = List.of(Component.translatable("killclaude.ranch.book.record.runs", one.runs(), one.wins()).getVisualOrderText(), Component.translatable("killclaude.ranch.book.record.errands", one.errands()).getVisualOrderText(),
+                    Component.translatable("killclaude.ranch.book.record.trick." + (one.trick() == null ? "none" : one.trick())).withStyle(s -> s.withColor(Ui.OAT_DARK & 0xFFFFFF)).getVisualOrderText());
             about = says("record");
         }
     }
@@ -377,6 +378,11 @@ public final class RanchBookScreen extends Screen {
             return true;
         }
         Herd.One one = one();
+        // A click on the one in the middle, and it shows what it can.
+        if (shown != null && one != null && in(mx, my, x + PAD + LIST + GAP + 2, y + TOP, MODEL, ROWS * (CELL_H + CELL_GAP) - CELL_GAP)) {
+            shown.showOff();
+            return true;
+        }
         if (one != null && !one.wrapped()) {
             int rx = rightX(), sy = y + TOP + 24 + ROW + 7;
             for (boolean hats : new boolean[] {true, false}) {

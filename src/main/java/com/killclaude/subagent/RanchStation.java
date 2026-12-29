@@ -36,10 +36,11 @@ public final class RanchStation extends BasicStation {
                     Herd.errandsOfEachKind(player.getUUID(), player.getRandom().nextLong());
                     OddPlaces.visit(player, "ranch", true);
                 }),
-                StationButton.action("everything", "Everything", "and dressed", player -> {
+                StationButton.action("everything", "Everything", "dressed, with tricks", player -> {
                     fill(player, 20, true);
                     Herd.everything(player.getUUID());
                     Herd.dressAll(player.getUUID());
+                    Herd.seasoned(player.getUUID());
                     OddPlaces.visit(player, "ranch", true);
                 }),
                 StationButton.action("lesson", "First visit", "Claude explains", player -> {

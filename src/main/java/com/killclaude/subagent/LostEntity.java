@@ -18,6 +18,9 @@ import net.minecraft.world.level.Level;
 public final class LostEntity extends SubagentEntity {
     private static final EntityDataAccessor<Component> SAYS = SynchedEntityData.defineId(LostEntity.class, EntityDataSerializers.COMPONENT);
 
+    /** Helped, it walks with the party, and no crosshair or blade stops at it. */
+    private static final EntityDataAccessor<Boolean> HELPED = SynchedEntityData.defineId(LostEntity.class, EntityDataSerializers.BOOLEAN);
+
     private int quietAt;
     /** Client side: when the line began. */
     private int saysSince;
@@ -31,6 +34,11 @@ public final class LostEntity extends SubagentEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SAYS, Component.empty());
+        builder.define(HELPED, false);
+    }
+
+    void helped() {
+        if (!entityData.get(HELPED)) entityData.set(HELPED, true);
     }
 
     void say(Component line) {
@@ -62,7 +70,7 @@ public final class LostEntity extends SubagentEntity {
 
     @Override
     public boolean isPickable() {
-        return true;
+        return !entityData.get(HELPED);
     }
 
     @Override

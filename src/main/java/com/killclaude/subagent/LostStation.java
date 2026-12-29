@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
-/** A lost Subagent with each of its tasks, in both worlds. What you find goes to the playground's copy of the ranch. */
+/** A lost Subagent with the task of each world, in that world. What you find goes to the playground's copy of the ranch. */
 @PlaygroundStation
 public final class LostStation extends BasicStation {
     public LostStation() {
@@ -22,11 +22,11 @@ public final class LostStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.action("count", "Flowers", "The Terraces", player -> go(player, "terraces", Lost.Task.COUNT)),
-                StationButton.action("letter", "A letter", "The Terraces", player -> go(player, "terraces", Lost.Task.LETTER)),
-                StationButton.action("wait", "Waiting", "The Terraces", player -> go(player, "terraces", Lost.Task.WAIT)),
-                StationButton.action("sand_count", "Flowers", "The Sandbox", player -> go(player, "sandbox", Lost.Task.COUNT)),
-                StationButton.action("sand_letter", "A letter", "The Sandbox", player -> go(player, "sandbox", Lost.Task.LETTER)),
-                StationButton.action("sand_wait", "Waiting", "The Sandbox", player -> go(player, "sandbox", Lost.Task.WAIT)));
+                StationButton.action("castle", "A sandcastle", "The Sandbox", player -> go(player, "sandbox", Lost.Task.CASTLE)),
+                StationButton.action("letter", "A letter", "The Frontier", player -> go(player, "frontier", Lost.Task.LETTER)),
+                StationButton.action("fires", "Five fires", "Cold Storage", player -> go(player, "cold_storage", Lost.Task.FIRES)),
+                StationButton.action("echo", "A tune", "The Cache", player -> go(player, "cache", Lost.Task.ECHO)),
+                StationButton.action("wait", "Waiting", "Fine Print", player -> go(player, "fine_print", Lost.Task.WAIT)));
     }
 
     private static void go(ServerPlayer player, String layer, Lost.Task task) {

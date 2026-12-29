@@ -69,6 +69,9 @@ public final class RanchLife {
     /** What is going on, for the robot, which asks from the server's thread. */
     public record Seen(int all, int naps, int playing, List<Vec3> awake, List<Vec3> news) {}
 
+    /** For robots: how often one was petted. */
+    public static volatile int petted;
+
     public static volatile Seen seen = new Seen(0, 0, 0, List.of(), List.of());
 
     private static Seen look() {
@@ -253,7 +256,10 @@ public final class RanchLife {
                 else {
                     pet.stop();
                     pet.turn(player.position(), 20);
-                    if (far < 5 && ticks > talkAt) speak(pet, event(pet, "report"), random);
+                    if (far < 5 && ticks > talkAt) {
+                        speak(pet, event(pet, "report"), random);
+                        pet.showOff();
+                    }
                     else if (pet.onGround() && random.nextInt(30) == 0) pet.hop(0.3);
                 }
                 if (--pet.rest <= 0) {

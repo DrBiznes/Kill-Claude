@@ -32,7 +32,7 @@ public final class RanchBook {
     private static final double HEARD = 16;
 
     /** What the book can do to one of yours. */
-    public enum Action { TAKE, HOME, WEAR, PAINT, NAME, PLAN }
+    public enum Action { TAKE, HOME, WEAR, PAINT, NAME, PLAN, PET }
 
     /** What a player has had of the ranch's lesson. The first two are his, the others the player's. */
     public enum Step { WELCOMED, FIRST, BOOK, TAKE, NAME }
@@ -143,6 +143,12 @@ public final class RanchBook {
             case PLAN -> {
                 Errand errand = Errand.byId(payload.what());
                 if (errand != null) Herd.plan(player, one.key(), errand);
+            }
+            case PET -> {
+                // Those at home are petted in their owner's game alone. The one that is along is real, so everybody sees it.
+                SubagentEntity body = Subagents.body(player);
+                if (body == null || !one.key().equals(herd.with()) || !Ranch.at(body)) return;
+                body.petted(one.trick());
             }
             case HOME -> {}
         }
