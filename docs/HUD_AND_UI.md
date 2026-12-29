@@ -322,6 +322,19 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 - **A line that must stay one line** is drawn with `Ui.fitted`: whole if it fits, shrunk down to 75% if that makes it fit, else cut with three dots. Anything longer than a label is wrapped instead.
 - Used by titles, the party frames, the offer, down and watching, the end-of-run page, the layout screen. New HUD text uses them too; so do the chat and the item cards.
 
+## 2t. Chat (`client/chat`)
+
+Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the minecraft chat that works with our ui and game so stuff doesnt overlap all the time with the out of place vanilla chat". How it looks is **Claude's call**.
+
+- **Minecraft still receives, keeps and sends every message.** Only what is drawn is ours. So commands with their suggestions, the history on the arrow keys, links, other mods' lines (e4mc's invite), typing to Claude and his lines all work as before. Enter opens it, slash opens it on a command (§6d).
+- **The lines** stand bottom left, above the hotbar's row and under Claude's offers: 220 wide, at most 90 high (ten lines), less on a small window. Ivory with a shadow, nothing behind them (Minecraft's *text background opacity* still puts a dark bar there for whoever wants one, and *chat opacity* and *chat: hidden* still count). A line stays ten seconds and fades in the last one.
+- **Open,** the lines get one of our dark boxes, which grows upward to twenty lines or the top of the screen, and the typing row sits under it with a clay edge and the star. The wheel scrolls three lines (one with Shift), Page Up and Page Down a page; a clay mark on the right edge says how far up you are. Being a screen, the open chat may stand over the offer box and anything else.
+- **Names:** a player's line reads `Name: words` with the name in teal, the way Claude's reads with his in clay (`Says.chat`). Minecraft's `<Name>` is gone.
+- **It is a part of the HUD** (`HudLayout.Part.CHAT`, §2n): moved and sized in the layout screen, and the typing row and the list of commands come along. Minecraft's own chat width, height and scale settings do nothing any more.
+- **Hidden** under our inventory and the pause menu, like the rest of the HUD. In the lobby it stays, lifted above the buttons as before (`CustomizeGuiOverlayEvent.Chat` is still asked, so whoever moved Minecraft's chat moves ours).
+- **Not there:** the coloured bar and icon Minecraft puts beside unsigned or changed messages. This game is played with friends.
+- **Playground:** HUD, **Chat** fills it with seven lines. `KC_SELFTEST_ONLY='chat'` does that, opens it, scrolls, moves and sizes it, about a minute.
+
 ## 2l. The crosshair (`client/hud/Crosshair`)
 
 **Decided** (james, 2026-12-28): not Minecraft's crosshair any more, and the marks for tools go with the new one. The design is Claude's.
