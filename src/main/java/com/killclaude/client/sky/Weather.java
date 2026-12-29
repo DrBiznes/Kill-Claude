@@ -10,7 +10,9 @@ enum Weather {
     /** Wind with sand in it. */
     SAND(1300, 0.46, 0.76, 0.12),
     /** It always snows, and now and then it blows. */
-    SNOW(1500, 0.42, 0.74, 0.3);
+    SNOW(1500, 0.42, 0.74, 0.3),
+    /** The Frontier's dust storms: seldom, short and thick. */
+    DUST(2400, 0.6, 0.68, 0);
 
     /** Natural, but for photo mode's {@code -Pweather}. */
     static final WeatherPayload.Mode START = WeatherPayload.Mode.byName(System.getProperty("killclaude.dev.weather", ""));

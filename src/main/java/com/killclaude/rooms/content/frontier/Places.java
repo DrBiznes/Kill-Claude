@@ -27,7 +27,7 @@ final class Places {
             // Behind the street, both sides.
             {-30, 150, 3, 0}, {28, 150, 1, 0}, {-30, 104, 3, 0}, {30, 112, 1, 0}, {-28, 70, 3, 0}, {26, 66, 1, 0}, {-12, 40, 0, 0}, {12, 36, 0, 0},
             // Round the station, along the line, by the camp and the corral.
-            {-30, -28, 0, 0}, {40, -14, 1, 0}, {-40, 14, 3, 0}, {-60, 12, 0, 1}, {-120, -12, 0, 1}, {-170, 14, 0, 1}, {-78, 48, 3, 0}, {-104, 134, 3, 0}, {-60, 120, 0, 0},
+            {-30, -28, 0, 0}, {40, -14, 1, 0}, {-40, 14, 3, 0}, {-60, 12, 0, 1}, {-120, -12, 0, 1}, {-170, 14, 0, 1}, {-78, 48, 3, 0}, {-128, 140, 3, 0}, {-60, 120, 0, 0},
             // Boot Hill, the mine, the tall spot, the Long Hall and the Squeeze.
             {-140, 58, 3, 1}, {-112, -98, 0, 1}, {-48, -58, 0, 1}, {4, -100, 0, 1}, {34, -134, 1, 1}, {36, -122, 0, 2}, {48, -190, 0, 2},
             // Down the riverbed and out east and south.
@@ -61,8 +61,11 @@ final class Places {
         // The combat shrine is the corral: a round pen of split rails on packed earth, with a gate at each end.
         int x = -112, z = 124, g = pad(s, land, x, z, 13);
         for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
-            double d = Math.hypot(dx, dz);
-            if (d > 10.5 && d <= 11.5 && Math.abs(dz) > 1) s.set(x + dx, g + 1, z + dz, Blocks.SPRUCE_FENCE);
+            if (Math.hypot(dx, dz) > 11.5 || Math.abs(dz) <= 1) continue;
+            // The outermost cells of the disc, corners too, so that every rail has a neighbour to join.
+            boolean rim = false;
+            for (int ax = -1; ax <= 1; ax++) for (int az = -1; az <= 1; az++) rim |= Math.hypot(dx + ax, dz + az) > 11.5;
+            if (rim) s.set(x + dx, g + 1, z + dz, Blocks.SPRUCE_FENCE);
         }
         for (int side = -1; side <= 1; side += 2) for (int dz : new int[] {-2, 2}) s.box(x + side * 11, g + 1, z + dz, x + side * 11, g + 3, z + dz, Blocks.STRIPPED_SPRUCE_LOG);
         List<Site.Spawn> spawns = new ArrayList<>();

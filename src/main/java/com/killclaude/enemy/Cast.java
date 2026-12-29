@@ -40,13 +40,15 @@ public final class Cast {
     }
 
     /** Every world there is, or that is being built. */
-    public static final List<Home> HOMES = List.of(new Home(1, "terraces"), new Home(2, "sandbox"), new Home(3, "cold_storage"), new Home(3, "cache"), new Home(3, "fine_print"));
+    public static final List<Home> HOMES = List.of(new Home(1, "terraces"), new Home(2, "sandbox"), new Home(3, "cold_storage"), new Home(3, "cache"), new Home(3, "fine_print"), new Home(2, "frontier"));
 
     /** Worlds that pick from everybody, whatever layer they are at home on (docs/ENEMIES.md §4). Their own come on top. */
     private static final Map<String, Set<String>> LISTS = Map.of(
             "cold_storage", Set.of("token", "ping", "cursor", "scraper", "race_condition", "guardrail", "daemon", "legacy"),
             "cache", Set.of("token", "pop_up", "speculator", "broadcaster", "crawler", "captcha", "daemon", "legacy"),
-            "fine_print", Set.of("token", "pop_up", "cursor", "linter", "daemon", "legacy", "broadcaster", "captcha"));
+            "fine_print", Set.of("token", "pop_up", "cursor", "linter", "daemon", "legacy", "broadcaster", "captcha"),
+            // docs/layers/frontier/README.md §6d: no Uploader, Fork, Crawler, Digger or Bucket, so that it and The Sandbox don't feel alike.
+            "frontier", Set.of("token", "cursor", "ping", "spinner", "speculator", "linter", "daemon", "legacy"));
 
     /** A run's cast is needed by fights in several levels. It isn't saved: after a break, meeting an enemy gently once more does no harm. */
     private static final Map<Object, Cast> OF_RUN = new WeakHashMap<>();

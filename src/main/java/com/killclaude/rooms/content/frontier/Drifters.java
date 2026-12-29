@@ -8,7 +8,7 @@ import com.killclaude.world.locals.Folk;
 /**
  * Who lives on The Frontier and where they stand: ten Drifters along Main Street, and the six of the Van der Lint gang round the fire
  * at their camp, who are always one job away from Tahiti. A Drifter's hat is the end of its id ({@link Folk#dress}); the gang's hats
- * make them lint. Their lines are in locals.json. The Lint Trap, their shop, is not built yet: it wants an item of its own.
+ * make them lint. Their lines are in locals.json. One more keeps the Lint Trap, their shop ({@link Street}).
  */
 final class Drifters {
     private Drifters() {}

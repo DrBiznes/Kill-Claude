@@ -53,6 +53,9 @@ public final class ItemServer {
         int fineTarget = -1;
         int fineHits;
         int fineTick;
+        /** Quick Draw: when they last hit something themselves, and whether that tick's hits are the quick one. */
+        int drawTick = Integer.MIN_VALUE / 2;
+        boolean drawn;
         // Attention Head: whom it has been looking at, how many shots in a row, when last, and ticks until it looks again.
         int gazeTarget = -1;
         int gazeShots;

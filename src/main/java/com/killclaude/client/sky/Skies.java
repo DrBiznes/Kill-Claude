@@ -29,7 +29,7 @@ import org.joml.Matrix4f;
 public final class Skies {
     private Skies() {}
 
-    private static final List<Scene> SCENES = List.of(new TerracesScene(), new SandboxScene(), new ColdScene(), new CacheScene(), new PaperScene(),
+    private static final List<Scene> SCENES = List.of(new TerracesScene(), new SandboxScene(), new ColdScene(), new CacheScene(), new PaperScene(), new FrontierScene(),
             new VoidScene(SlipperySlope.ID, SlipperySlope.ORIGIN, new Vec3(0.09, 0.13, 0.24)), new VoidScene(GradientDescent.ID, GradientDescent.ORIGIN, new Vec3(0.13, 0.08, 0.24)),
             HomewardScene.road(LongWay.ORIGIN.north(470)), HomewardScene.town(LastTown.ORIGIN));
     private static final Scene ELSEWHERE = new OpenScene();
@@ -37,6 +37,7 @@ public final class Skies {
     public static void init(IEventBus modBus) {
         RunSky.init(modBus);
         KcNetwork.onWeather = payload -> Weather.mode = payload.mode();
+        KcNetwork.onStormHold = payload -> FrontierScene.held = payload.held();
         // Another world starts with the weather as it comes.
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> Weather.mode = Weather.START);
         // Before anything else that is drawn behind the world, such as the island at the end of the road.

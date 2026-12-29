@@ -50,7 +50,12 @@ public final class FewShot {
     public static final int LOADS = 6, RELOAD_TICKS = 16, BETWEEN_TICKS = 4;
     public static final double RANGE = 64;
     static final int[] MARK = {0, 1200, 2000, 3000}, LASTS = {0, 20 * 60, 20 * 60, 20 * 100};
-    static final double EASIER = 0.05, EASIEST = 0.25;
+    /**
+     * A round missed lowers its mark by this much, down to half. The README said down to 75%, but worked out shot by shot somebody
+     * who hits seven in ten passes the Barker's 2,250 only one try in three, and at six in ten almost never: nobody may be stuck
+     * at a wool for good, so it goes on down.
+     */
+    static final double EASIER = 0.05, EASIEST = 0.5;
     static final int CAN = 10, CAN_IN_AIR = 30, GOLD = 150, BANDIT = 40, BANDIT_BEHIND = 80, BOTTLE = 60, TOWNSFOLK = -100, PART = 60, CABINET = 300;
     static final int[] DUCK = {20, 30, 50};
     /** A cork: what it costs to let the Barker's target stand. */
@@ -278,7 +283,7 @@ public final class FewShot {
     /** One shot, along a line. Returns where it rang tin, in the world, or null for a miss. */
     static Vec3 shot(ServerLevel level, ServerPlayer player, Vec3 from, Vec3 way) {
         Shooter shooter = SHOOTERS.get(player.getUUID());
-        if (shooter == null || phase != Phase.ROUND) return null;
+        if (shooter == null || phase != Phase.ROUND || shooter.shots <= 0) return null;
         shooter.shots--;
         Vec3 to = from.add(way.scale(RANGE));
         Target struck = null;
@@ -438,12 +443,35 @@ public final class FewShot {
                     shooter.loading = 0;
                 }
             } else shooter.loading = 0;
-            if (show && clock % 4 == 0) present.get(shooter.id).displayClientMessage(Component.translatable("killclaude.frontier.few_shot.hud", shooter.score, mark, times(shooter.streak + 1), shooter.shots), true);
+            if (show && clock % 4 == 0) present.get(shooter.id).displayClientMessage(hud(shooter), true);
         }
         if (clock % 10 == 0) board(level);
         boolean spent = SHOOTERS.values().stream().allMatch(shooter -> shooter.shots <= 0);
         // The bell rings when the shots are gone or the time is up, and in the last round as soon as the Barker has had enough.
         if (spent || clock >= LASTS[round] || round == 3 && score() >= mark) finish(level, present);
+    }
+
+    /** Your own score, the mark, your streak and your shots, and in a party everybody else's score beside it, the best first. */
+    static Component hud(Shooter shooter) {
+        net.minecraft.network.chat.MutableComponent line = Component.translatable("killclaude.frontier.few_shot.hud", shooter.score, mark, times(shooter.streak + 1), shooter.shots);
+        List<Shooter> order = new ArrayList<>(SHOOTERS.values());
+        order.sort(Comparator.comparingInt(other -> -other.score));
+        for (Shooter other : order) {
+            if (other == shooter) continue;
+            line.append(Component.translatable("killclaude.frontier.rival", other.name, other.score).withStyle(other.score > shooter.score ? ChatFormatting.RED : ChatFormatting.GREEN));
+        }
+        return line;
+    }
+
+    /** For a test: what somebody's own screen says, as plain words. */
+    static String hudOf(ServerPlayer player) {
+        Shooter shooter = SHOOTERS.get(player.getUUID());
+        return shooter == null ? "" : hud(shooter).getString();
+    }
+
+    /** For a test: the board's lines, as plain words. */
+    static List<String> boardLines() {
+        return lines().stream().map(Component::getString).toList();
     }
 
     /** @param kind the tin it is made of, or null for a box with nothing of its own to see, such as a part of the Barker */
@@ -608,7 +636,7 @@ public final class FewShot {
         moveBarker();
         if (barker != null) barker.loop(best >= 1000 ? "move" : "idle");
         for (Target target : TARGETS) {
-            if (target.kind == Kind.PART) target.at = part(target.row);
+            if (target.kind == Kind.PART) target.at = part(target.row).add(0, -0.075, 0);
             if (target.kind == Kind.CABINET) target.at = new Vec3(BARKER_X - 0.78, F + 2.06, barkerZ);
         }
         // A cork from every target that was left standing for its second.
@@ -633,9 +661,10 @@ public final class FewShot {
         for (int i = 0; i < many; i++) {
             int part = sheet.nextInt(PARTS.length);
             if (TARGETS.stream().anyMatch(target -> target.kind == Kind.PART && !target.down && target.row == part)) continue;
-            Target target = add(level, new Target(Kind.PART, PART, 0.6, 0.6, part(part)), null);
+            // A little wider than the tin, and up from a fifth of its second of warning: it rolls while you aim.
+            Target target = add(level, new Target(Kind.PART, PART, 0.75, 0.75, part(part).add(0, -0.075, 0)), null);
             target.row = part;
-            target.wait = 6;
+            target.wait = 4;
             target.left = 20;
             if (barker != null) barker.act("telegraph_" + PART_NAMES[part]);
             AIMED.put(target, who.get((clock / 7 + i) % who.size()).id);
@@ -680,7 +709,10 @@ public final class FewShot {
 
     /** The board over the far wall, as big as the wall: the mark, the time, and everybody's score in order. */
     private static void board(ServerLevel level) {
-        if (!show) return;
+        if (show) Boards.write(level, "few_shot", new Vec3(Gallery.X1 - 1.1, F + Gallery.HIGH - 3.2, 88.5), 90, 4f, lines());
+    }
+
+    private static List<Component> lines() {
         List<Component> lines = new ArrayList<>();
         int left = phase == Phase.ROUND ? Math.max(0, LASTS[round] - clock) : LASTS[round];
         lines.add(Component.translatable("killclaude.frontier.few_shot.board", round, mark, Boards.time(left)).withStyle(ChatFormatting.BOLD));
@@ -692,7 +724,7 @@ public final class FewShot {
         }
         Integer best = BEST.getOrDefault(round, Map.of()).values().stream().max(Integer::compare).orElse(null);
         if (best != null) lines.add(Component.translatable("killclaude.frontier.record", best).withStyle(ChatFormatting.AQUA));
-        Boards.write(level, "few_shot", new Vec3(Gallery.X1 - 1.1, F + Gallery.HIGH - 3.2, 88.5), 90, 4f, lines);
+        return lines;
     }
 
     private static void finish(ServerLevel level, Map<UUID, ServerPlayer> present) {

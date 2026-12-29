@@ -19,7 +19,9 @@ public enum LocalShop {
     LOST_AND_WARM(Passive.FROZEN_WEIGHTS, 5, List.of(Passive.HEADROOM, Passive.CHECKSUM_RING, Passive.ROUNDING_RING), List.of(Passive.HEARTBEAT_PENDANT, Passive.FIREWALL_BRACELET, Passive.AIR_GAP)),
     FINEST_FINDINGS(Passive.TOKEN_LIMIT, 5, List.of(Passive.HIGH_CONFIDENCE, Passive.LOW_LATENCY, Passive.MEMORY_LEAK), List.of(Passive.LUCKY_SEED, Passive.POSITIVE_FEEDBACK, Passive.WEBHOOK)),
     /** The Fine Print's (docs/layers/fine_print/README.md §6): for somebody who has a bit of everything. */
-    FOOTNOTE(Passive.REGULARIZATION, 5, List.of(Passive.HEADROOM, Passive.HIGH_CONFIDENCE, Passive.STACK_TRACE), List.of(Passive.FINE_TUNE, Passive.GRADIENT_DESCENT, Passive.HEARTBEAT_PENDANT));
+    FOOTNOTE(Passive.REGULARIZATION, 5, List.of(Passive.HEADROOM, Passive.HIGH_CONFIDENCE, Passive.STACK_TRACE), List.of(Passive.FINE_TUNE, Passive.GRADIENT_DESCENT, Passive.HEARTBEAT_PENDANT)),
+    /** The Frontier's (docs/layers/frontier/LAND.md): for somebody who makes one shot count. */
+    LINT_TRAP(Passive.QUICK_DRAW, 3, List.of(Passive.HIGH_CONFIDENCE, Passive.STACK_TRACE, Passive.LOW_LATENCY), List.of(Passive.FINE_TUNE, Passive.LUCKY_SEED, Passive.AIR_GAP));
 
     /** What is on each of the three shelves, from left to right. */
     public enum Shelf {

@@ -31,10 +31,10 @@ import net.minecraft.world.phys.Vec3;
  * The Heist, a hidden branch of The Frontier (README §5e): through the baggage car's door, and inside is the same train on the day
  * it ran. A simple fight, car by car, forward to the mail van. No tool.
  *
- * <p>A first cut. The train stands in the open and nothing goes past it yet, but the signal gantry does come: every twenty
- * seconds a bar sweeps the roofs of the passenger cars, and whoever stands up there and does not duck is hit for 4. Fall off and
- * you are back on the train. Bends, the tunnel, the canyon going by and The Mail Hook are still to come; its last car is an
- * ordinary fight with an elite.
+ * <p>The train stands still and the canyon goes past it ({@link Passing}): the ground, poles, rocks and the walls. Every twenty
+ * seconds a signal gantry sweeps the roofs of the passenger cars, and whoever stands up there and does not duck is hit for 4.
+ * Every thirty a bend comes, and the crates on the flat cars slide to the outside, as does whoever is in the air. Fall off and
+ * you are back on the train. The Mail Hook's last round is in a tunnel, which is built over the van when the round starts.
  */
 public final class Heist {
     private Heist() {}
@@ -95,8 +95,20 @@ public final class Heist {
         Halls.gate(site, s, "van_out", 0, F, 199, Direction.SOUTH, true);
         rooms(site, s);
         // Nobody is left behind: whoever falls is put back.
-        site.pits.add(box(-200, -80, -60, 200, F - 6, 300));
+        site.pits.add(box(-200, -80, -60, 200, F - 3, 300));
         site.onSetup.add(live -> live.after(GANTRY_EVERY, () -> gantry(live)));
+        site.onSetup.add(live -> Passing.start(live, F, FIRST, 193, List.of("flat_0", "flat_1", "flat_2", "flat_3", "flat_4", "flat_5")));
+        // The line under the train: ballast and two rails, which look the same standing as running.
+        s.box(-3, F - 5, -8, 3, F - 5, 230, Blocks.GRAVEL);
+        s.box(-4, F - 6, -8, 4, F - 6, 230, Blocks.COARSE_DIRT);
+        for (int x : new int[] {-2, 2}) s.box(x, F - 4, -8, x, F - 4, 230, Blocks.IRON_BARS);
+        // The tunnel of the hook's last round: rock over the van from end to end, and a lamp at every post.
+        site.stage("tunnel", o -> {
+            for (int x : new int[] {-7, 7}) o.box(x, F - 4, 150, x, F + 9, 198, Blocks.DEEPSLATE);
+            o.box(-7, F + 10, 150, 7, F + 10, 198, Blocks.DEEPSLATE);
+            for (int z : new int[] {150, 198}) o.box(-7, F + 5, z, 7, F + 10, z, Blocks.DEEPSLATE);
+            for (int[] post : POSTS) o.set(post[0] < 0 ? -6 : 6, F + 4, post[1], Blocks.SOUL_LANTERN);
+        });
         site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("cars", -14, 10, 16, 0, 3, 44).camera("inside", 0, 3, 22, 0, 2, 36).camera("flats", -14, 9, 60, 0, 2, 90)
                 .camera("dining", 0, 4, 106, 0, 2, 132).camera("van", -14, 10, 150, 0, 2, 180).camera("wool", 6, 5, 206, -2, 2, 215);
         return site;
@@ -170,7 +182,9 @@ public final class Heist {
         // The Mail Hook at the far end, and three posts along each edge where a sack can hang.
         for (int post = 0; post < POSTS.length; post++) s.box(POSTS[post][0], F, POSTS[post][1], POSTS[post][0], F + 1, POSTS[post][1], Blocks.DARK_OAK_FENCE);
         Vec3 middle = new Vec3(0.5, F, 175);
-        site.bosses.put("van", new Site.Boss(EnemyEntities.MAIL_HOOK.id(), new Vec3(0.5, F, 190.5), (live, boss) -> ((MailHookEntity) boss).setRoof(new MailHookEntity.Roof() {
+        site.bosses.put("van", new Site.Boss(EnemyEntities.MAIL_HOOK.id(), new Vec3(0.5, F, 190.5), (live, boss) -> {
+            live.unstage("tunnel");
+            ((MailHookEntity) boss).setRoof(new MailHookEntity.Roof() {
             @Override
             public Vec3 centre() {
                 return live.site.world(middle);
@@ -200,7 +214,14 @@ public final class Heist {
             public void sack(int post, boolean there) {
                 live.level.setBlockAndUpdate(live.site.world(new BlockPos(POSTS[post][0], F + 2, POSTS[post][1])), (there ? Blocks.BROWN_WOOL : Blocks.AIR).defaultBlockState());
             }
-        }), (live, round) -> live.run.say(Component.translatable("killclaude.boss.mail_hook.round" + round)), player -> {}));
+        });
+        }, (live, round) -> {
+            live.run.say(Component.translatable("killclaude.boss.mail_hook.round" + round));
+            if (round == 2) {
+                live.stage("tunnel");
+                live.sound(new BlockPos(0, F, 175), SoundEvents.PORTAL_TRAVEL, 0.4f, 0.5f);
+            }
+        }, player -> {}));
     }
 
     /** Where a mail sack can hang: three posts on the west edge of the van, then three on the east. */

@@ -121,11 +121,19 @@ public final class Course {
 
     /** Where the steeplechase leaves the track for the infield, and the infield for the gate. */
     static final int INFIELD_X = 138, GATE_X = 86, BARN_Z = 110;
-    /** Its fences, each across the way: {x, z, 1 if it runs east to west}. And the water. */
-    public static final int[][] FENCES = {{INFIELD_X, 45, 1}, {INFIELD_X, 54, 1}, {127, (int) MID, 0}, {103, (int) MID, 0}};
-    static final int WATER_X = 114;
+    /**
+     * Its fences, each across the way: {x, z, 1 if it runs east to west}. A horse at a gallop is in the air for about eleven blocks
+     * and needs half a second to gather itself for the next jump, so nothing stands nearer than 16 to the thing before it (the robot
+     * rode two that were 9 apart and ran into the second every time). Two stand in the infield for good. Two more go up across the
+     * track itself for this heat only, where nobody can go round them.
+     */
+    public static final int[][] FENCES = {{INFIELD_X, 48, 1}, {122, (int) MID, 0}};
+    static final int[][] TRACK_FENCES = {{152, (int) SOUTH, 0}, {150, (int) NORTH, 0}};
+    static final int WATER_X = 103;
+    /** Everything the steeplechase has to be jumped over, in the order it comes, the water last: {x, z, 1 if it lies east to west}. */
+    public static final int[][] JUMPS = {TRACK_FENCES[0], TRACK_FENCES[1], FENCES[0], FENCES[1], {WATER_X, (int) MID, 0}};
 
-    /** The oval's first half, then through the infield over four fences and the water, out of the gate, through the barn and home. Twice. */
+    /** The oval's first half, then through the infield over four fences and the water (two on the track, two in the infield), out of the gate, through the barn and home. Twice. */
     static Course steeplechase() {
         Course c = new Course();
         for (int lap = 0; lap < 2; lap++) {

@@ -134,6 +134,8 @@ public final class FrontierRun {
         site.onExamStart = live -> {
             live.clearMonument();
             live.stage("table_clear");
+            // The block locomotive is the boss now, so it does not also stand on the line (the stage is the town's: Town.engine).
+            if (live.site.stages.containsKey("engine_gone")) live.stage("engine_gone");
             hold(live);
             live.after(20, () -> keepIn(live));
         };
@@ -248,6 +250,9 @@ public final class FrontierRun {
                 horse.moveTo(beside.x, player.getY() + 0.2, beside.z, player.getYRot(), 0);
             }
         }
+        // A heat or a round has its branch's song, from the count to the bell.
+        if (Derby.phase() == Derby.Phase.COUNT || Derby.phase() == Derby.Phase.RUN) com.killclaude.sound.Conductor.game(run, DERBY, here);
+        if (FewShot.phase() == FewShot.Phase.COUNT || FewShot.phase() == FewShot.Phase.ROUND) com.killclaude.sound.Conductor.game(run, FEW_SHOT, here);
         // A game that is over lets the party go again, back where they came from.
         String in = run.building();
         if (DERBY.equals(in) && (Derby.phase() == Derby.Phase.IDLE || Derby.phase() == Derby.Phase.OVER)

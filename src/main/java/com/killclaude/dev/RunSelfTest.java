@@ -289,6 +289,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/short_fuse")) ShortFuseRobot.branch(server);
                     else if (BOSS.equals("branch/heist")) HeistRobot.branch(server);
                     else if (BOSS.equals("final/express")) ExpressRobot.fight(server);
+                    else if (BOSS.equals("branch/games")) FrontierRobot.games(server);
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);

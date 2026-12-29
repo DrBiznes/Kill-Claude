@@ -18,6 +18,8 @@
   "killclaude.wing.heist": "The Heist",
   "killclaude.wing.heist.sub": "Mind your head",
   "killclaude.frontier.gantry": "Gantry! Duck!",
+  "killclaude.frontier.bend.east": "A bend! Everything slides left.",
+  "killclaude.frontier.bend.west": "A bend! Everything slides right.",
   "killclaude.wing.derby": "The Derby",
   "killclaude.wing.derby.sub": "Three heats against Odds-On",
   "killclaude.wing.few_shot": "Few-Shot",
@@ -127,5 +129,7 @@
   "killclaude.sign.frontier.grave_hollow.2": "hollow.",
   "killclaude.sign.frontier.closed.1": "CLOSED.",
   "killclaude.sign.frontier.closed.2": "gone to lunch",
-  "killclaude.sign.frontier.closed.3": "(1887)"
+  "killclaude.sign.frontier.closed.3": "(1887)",
+  "killclaude.frontier.flood": "The ground is shaking. Something is coming down the canyon.",
+  "killclaude.frontier.whistle": "The train blew its whistle. Nobody knew it could."
 }

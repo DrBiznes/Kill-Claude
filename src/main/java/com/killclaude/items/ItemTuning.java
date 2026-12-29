@@ -68,6 +68,9 @@ public final class ItemTuning {
     public static final double LIMIT_MOST = 0.40;
     /** Regularization: for every different passive or accessory carried, and the most all copies give together. */
     public static final double REGULARIZATION_DAMAGE = 0.03, REGULARIZATION_MOST = 0.45;
+    /** Quick Draw: what the first hit gains after this long without one. Hits of the same tick are one shot. */
+    public static final double QUICK_DRAW_DAMAGE = 0.6;
+    public static final int QUICK_DRAW_TICKS = 60;
 
     // Attention Head: a shot this often, from the first damage to the full one over so many shots at the same enemy.
     public static final int ATTENTION_INTERVAL = 10;
