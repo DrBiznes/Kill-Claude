@@ -36,6 +36,9 @@ interface Special {
     /** Every tick from the press on. @return whether it goes on */
     boolean tick(ServerPlayer player, MeleeItem weapon, Use use, boolean held);
 
+    /** A hit of the chain has landed on these. For a special that leaves something behind in the blade. */
+    default void landed(ServerPlayer player, MeleeItem weapon, Hit hit, java.util.List<LivingEntity> targets) {}
+
     /** It is over, or the weapon has left the hand: whatever it did to the player goes. */
     default void end(ServerPlayer player) {}
 }

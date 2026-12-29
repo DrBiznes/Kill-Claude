@@ -33,8 +33,8 @@ final class HotfixScript {
         for (int left = 2; left >= 0; left--) {
             int charges = left;
             press(buttons, "items/hurt", 5);
-            // Longer than one use, and let go before a second one.
-            then(15, player -> holdUse = true);
+            // Longer than one drink, and let go before a second one.
+            then(27, player -> holdUse = true);
             then(20, player -> holdUse = false);
             then(5, player -> check("hotfix: " + charges + " charges after a use", Hotfix.charges(player) == charges && player.getHealth() >= 8,
                     Hotfix.charges(player) + " charges, health " + player.getHealth()));
@@ -50,7 +50,11 @@ final class HotfixScript {
                 "version " + Hotfix.version(player) + ", " + Hotfix.charges(player) + " charges"));
         press(buttons, "kinds/healing", 20);
         press(buttons, "items/hurt", 5);
-        then(15, player -> holdUse = true);
+        // Seen from the front, so the pictures show the drinking as a friend sees it.
+        then(27, player -> {
+            holdUse = true;
+            frontCamera = true;
+        });
         then(60, player -> {
             holdUse = false;
             frontCamera = true;

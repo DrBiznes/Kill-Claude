@@ -177,6 +177,19 @@ item("swap_space", [  # a pocket with two arrows that change places
     "................", ".kkkkkkkkkkkkkk.", ".kbbbbbbbbbbbBk.", ".kbkkkkkkkkkkBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.",
     ".kbbbbbbbttbbBk.", ".kbttttttTttbBk.", ".kbbbbbbbttbbBk.", ".kbbbaabbbbbbBk.", ".kbaaAaaaaaabBk.", ".kbbbaabbbbbbBk.",
     ".kbbbbbbbbbbbBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.", "................"])
+# One for each sort of weapon: finds lean that way.
+item("close_reading", [  # a magnifying glass over a blade
+    "................", "....kkkkk.......", "...kCCCCCk......", "..kCkgGkCCk.....", "..kCkgGkCCk.....", "..kCkgGkCCk.....",
+    "..kCCkgkCCk.....", "...kCCkCCk......", "....kkkkkbk.....", ".........kbk....", "..........kbk...", "...........kbk..",
+    "............kbk.", ".............kk.", "................", "................"])
+item("bullet_points", [  # three bullets, each beside its line
+    "................", ".kkk............", "kyYYk.kkkkkkkk..", "kyyok.kwwwwwwk..", ".kkk..kkkkkkkk..", "................",
+    ".kkk............", "kyYYk.kkkkkkkk..", "kyyok.kwwwwwwk..", ".kkk..kkkkkkkk..", "................", ".kkk............",
+    "kyYYk.kkkkkk....", "kyyok.kwwwwk....", ".kkk..kkkkkk....", "................"])
+item("spell_check", [  # a wand that ticks a box
+    "................", "............kk..", "...........kVVk.", "..........kVvk..", ".kkkkkkkkkuvk...", ".kwwwwwwkuvkk...",
+    ".kwwwwwkuvkwk...", ".kwlwwkuvkwwk...", ".kwllkuvkwwwk...", ".kwwllukwwwwk...", ".kwwwlwwwwwwk...", ".kwwwwwwwwwwk...",
+    ".kkkkkkkkkkkk...", "................", "................", "................"])
 item("site_map", [  # a folded map with a chest marked on it and a dotted way there
     "................", ".kkkk.kkkk.kkkk.", ".kwwwkWWWkwwwwk.", ".kwkwkWWWkwyywk.", ".kwwkkWkWkwyywk.", ".kwwwkkWWkwwwwk.",
     ".kwwwkWkWkwkwwk.", ".kwwwkWWkkkwwwk.", ".kwwwkWWWkwwwwk.", ".kwaakWWWkwwwwk.", ".kwaakWWWkwwwwk.", ".kwwwkWWWkwwwwk.",

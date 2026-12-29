@@ -92,15 +92,24 @@ You use them up, or everybody gets them. Their names are white and they are draw
 
 - **A dearer chest has a floor under it** (james after playtest four: rarity of item and chest "should be paired better and matter more"). A large chest gives nothing Common, a weapon chest no Common weapon, a golden
   one a Rare or better weapon **and** passive. What the roll had below the floor comes up at the floor. Best item in 1,500 of each: Rare or better in 9% of small chests, 49% of weapon, 57% of large and all golden ones.
-- **More of what you began with** (james, same day: "not guarenteed but more significantly more often"). Half of all weapons are of your starting set's sort outright, if their tier has one you don't carry; the other half
-  roll as for anyone. The tier is never touched. Guns 59% to 80% with the revolver, wands 33% to 57% with the wand. With the Blade: Pointer, Tab and Shift and Legacy Code, one for each tier below Legendary, and Reply All once it is unlocked.
+- **More of what you began with** (james, same day: "not guarenteed but more significantly more often"; after b6: a weapon of another sort "should be the exception"). Three in four weapons are of your starting set's sort outright (`LootTuning.KIT_WEAPON`), if their tier has one you don't carry; the rest
+  roll as for anyone. The tier is never touched. Of a small chest's weapons: melee 14% to 77% with the Blade, guns 51% to 88% with the revolver, wands 34% to 82% with the wand.
+  **Whoever never picked a set counts as the Blade,** since that is what they are handed (b6: a friend with the Blade found Dark Mode three times).
   Passives with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop is the same for everyone.
+- **Three Commons pull a sort the same way** (james, b6: "like the default chance that's applied when picking a kit but you can stack it with items to really just go for melee or magic or guns").
+  **Close Reading** for melee, **Bullet Points** for guns, **Spell Check** for wands (not books). One makes 25% of your weapons its sort outright (`LootTuning.PULL`), more add less (§5), never past 90%.
+  **The items roll first, and the starting set takes its three quarters of what they leave.** So an item of your own sort adds little (75% outright, 81% with one, 85% with two, never past 97.5%),
+  and an item of another sort is the way out of your set: with the Blade, guns are 13% of your weapons, 35% with one Bullet Points, 47% with two, 64% with five. Items that ask for more than every roll share it in proportion.
+  They count in chests and at the weapon shrine. **The starting set doesn't count at the shrine, the items do** (**Claude's call:** the shrine is where you go to change sort). A chest the director leans is left alone.
+  Blade, two Close Readings and a Spell Check, 4,000 weapons: 68% melee, 26% wands, 5% guns from chests; 45%, 36% and 19% at the shrine.
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
   Seven Legendary passives are in the game, so the tier has its full share. A locked one counts too (UNLOCKS §1).
 - **Kinds within a tier:** guns 45, wands 30, books 13, melee and thrown 12. Passives share a tier equally.
+  **A kind with one weapon in the tier counts half** (`LootTuning.LONE`, **Claude's call**): Dark Mode is the only Rare wand and was a third of all Rare weapons. Now about a fifth.
 - **Only what you can use.** An item that needs a gun or a wand is offered only to someone who carries one: Lazy Loading, Retry, Last Token, Warm Cache. The shop shows the same goods to everyone, so there it doesn't apply.
 - **Never a weapon you carry,** and no book while you have one weapon or fewer. If you carry all of a tier, you get the tier above.
+- **Not again what you left in a chest.** A run remembers every weapon it rolled for you (`combat/loot/Offered`, kept by the save). One of those comes again only when its tier has nothing else you don't carry. The shop and the weapon shrine don't look.
 - **Supplies** by weight, and a better grade gives a bigger stack, not a rarer one: Hard Reset 40, Rate Limiter 30, Scroll of Interrupt 30.
 - **Healing** from a chest is an Update for your Hotfix (4 in 10) or three Patches (6 in 10), and always Patches once it is version 5 (COMBAT §2.9).
 
@@ -196,6 +205,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Retry | Up to 5 | 15% | 25% | 42% | 54% | 75% |
 | Tail Call, top speed in blocks a tick | Up to 2 | 0.650 | 0.667 | 0.683 | 0.691 | 0.7 |
 | Checksum Ring | Up to 4 | 6% | 10% | 15% | 18% | 24% |
+| Close Reading, Bullet Points, Spell Check: weapons of their sort for sure (§3) | Up to 3.6 | 25% | 39% | 59% | 71% | 90% |
 | Rate Limit Bracelet, cut past 3 hearts a second | Up to 1.8 | 50% | 64% | 78% | 83% | 90% |
 | Attention Head, damage a shot at full focus | Linear | 8 | 16 | 40 | 80 | no limit |
 | Backprop, times what you took, and the most it stores | Linear | ×10, 60 | ×20, 120 | ×50, 300 | ×100, 600 | no limit |
@@ -250,7 +260,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
 | Guns | **Token Stream**, **Rubber Duck Launcher**, Hot Take | **Hot Path**, **Pop-Up Blocker**, Cold Start, Beam Search | **Breaking Change**, **Full Stop**, Kernel Panic, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, **404** |
-| Melee | **Blade**, **Pointer**, Gauntlets | **Tab and Shift**, **Git Pull** | **Legacy Code**, **Ban Hammer** | **Reply All**, **Zero Latency** |
+| Melee | **Blade**, **Pointer**, Gauntlets | **Tab and Shift**, **Git Pull** | **Legacy Code**, **Ban Hammer** | **Reply All**, **Zero Latency**, **Singularity**, **Hard Fork** |
 | Thrown | **Cherry Picks** | **Throw Exception** | | |
 | Wands | **Spark Wand**, **Prompt Wand**, **Callback** | **Ember Wand**, **Frost Wand**, **Heavy Load**, **Bubble Sort**, **Extended Thinking**, *Echo Wand* | **Dark Mode**, **Floating Point**, **Overclock**, **Spin Lock**, *Static Wand* | **Stack Overflow**, **Cutting Edge** |
 | Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |
@@ -263,7 +273,7 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 
 | Tier | In the game | Planned |
 |---|---|---|
-| Common | **Headroom**, **Low Latency**, **Stack Trace**, **Warm Cache**, **Lazy Loading**, **Retry**, **Backport**, **Memory Leak**, **High Confidence**, **Checksum Ring**, **Rate Limit Bracelet**, **Rounding Ring**, **Grace Period** | Bigger Context |
+| Common | **Headroom**, **Low Latency**, **Stack Trace**, **Warm Cache**, **Lazy Loading**, **Retry**, **Backport**, **Memory Leak**, **High Confidence**, **Checksum Ring**, **Rate Limit Bracelet**, **Rounding Ring**, **Grace Period**, **Close Reading**, **Bullet Points**, **Spell Check** | Bigger Context |
 | Uncommon | Moving: **Tail Call**, **Drop Table**, **Bounce Buffer**, **Skip Connection** (§7), **Air Gap**, **Gradient Descent**. The bands: **Warm Boot Band**, **Cold Boot Band**. The rest: **Fine-Tune**, **Autocomplete**, **Hot Reload**, **Chain of Thought**, **Lucky Seed**, **Positive Feedback**, **Burn Rate**, **Webhook**, **Bug Report**, **Heartbeat Pendant**, **Firewall Bracelet**, **Backoff Anklet** | Overfit, Fork, Ricochet Policy, Rubber Duck, Sandbox Bracelet, Warm Standby Locket |
 | Rare | **Zero-Shot**, **Attention Head**, **Backprop**, **Rollback**, **Swap Space**, **Site Map**, **Segfault**, **Failover Necklace**, **Circuit Breaker** | Recursion, Last Token |
 | Legendary | **Cascading Failure**, **Orphan Process**, **Fan-Out**, **Broadcast Storm**, **Blast Radius**, **Critical Path**, **Cherry-Pick** | System Prompt, Bottomless Context, Second Opinion (needs a new effect) |
@@ -291,10 +301,10 @@ Swap Space and Site Map have none, because they suit everyone alike. Chests use 
 
 | Tag | Means | Weapons | Passives |
 |---|---|---|---|
-| Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload |
-| Wand | A wand, or helps one | Spark Wand, Prompt Wand, Callback, Ember Wand, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge | Warm Cache, Hot Reload |
+| Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload, Bullet Points |
+| Wand | A wand, or helps one | Spark Wand, Prompt Wand, Callback, Ember Wand, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge | Warm Cache, Hot Reload, Spell Check |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
-| Melee | Blades and other close weapons | Blade, Pointer, Tab and Shift, Legacy Code, Reply All | Low Latency, Backprop, Backoff Anklet, Broadcast Storm |
+| Melee | Blades and other close weapons | Blade, Pointer, Tab and Shift, Legacy Code, Reply All | Low Latency, Backprop, Backoff Anklet, Broadcast Storm, Close Reading |
 | Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Pointer, Tab and Shift, Reply All, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |
 | Heavy | Few hits, each a big one | Breaking Change, Full Stop, Long Context, Legacy Code, Ember Wand | Zero-Shot, Attention Head, Pretraining, Overfitting, Frozen Weights, Warm Boot Band, Cold Boot Band, Critical Path |
 | Area | Hits several at once | Hot Path, Breaking Change, Edge Case, Long Context, Tab and Shift, Legacy Code, Reply All, Ember Wand, Frost Wand, Book of Garbage Collection, Book of Full Attention | Stack Trace, Warm Cache, Gradient Descent, Backprop, Cascading Failure, Circuit Breaker, Drop Table, Skip Connection, Burn Rate, Chain of Thought, Segfault, Orphan Process, Warm Boot Band, Broadcast Storm, Blast Radius |

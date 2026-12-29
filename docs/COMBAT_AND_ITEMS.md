@@ -314,7 +314,7 @@ What exists today is the *base* weapon of each class. Later passes add many more
 tiers within each class (e.g. Blade variants, gun lines). How hard each tier hits, for melee and for ranged weapons, is in [TIERS](TIERS.md) §2a:
 the three starting weapons are Common, and the revolver and the wand do 70% of the Blade's damage for being used from afar.
 
-**Five melee weapons,** one or two of each tier. All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
+**Melee weapons,** two of each tier and four Legendaries. A Legendary's RMB is a great move, seen across an arena (arsenal §4e). All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
 
 | Weapon | Kind | Notes |
 |---|---|---|
@@ -322,10 +322,12 @@ the three starting weapons are Common, and the revolver and the wand do 70% of t
 | **Pointer** | Melee | Common, built 2026-12-28. A spear: four long thrusts at everyone in line. RMB: a charge |
 | **Tab and Shift** | Melee | Uncommon, built 2026-12-28. Two curved swords: four quick cuts that carry you ahead. RMB: a spin you steer |
 | **Legacy Code** | Melee | Rare, built 2026-12-28. A slab of stone: two slow wide swings and a smash you can hold back. RMB: a leap that breaks the ground |
-| **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round (arsenal §4b) |
+| **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round; kept down, it keeps every shot that comes near and sends them all back at once (arsenal §4b) |
 | **Git Pull** | Melee | Uncommon, built 2026-12-28. A halberd with wide sweeps. RMB: a hook that brings light ones to you, and you to heavy ones |
 | **Ban Hammer** | Melee | Rare, built 2026-12-28. Two heavy blows. RMB: light ones fly, and a wall hurts them |
-| **Zero Latency** | Melee | Legendary, built 2026-12-28. A katana. RMB: sheathe it, wait for the glint, and everyone around is cut |
+| **Zero Latency** | Melee | Legendary, built 2026-12-28. A katana. RMB: sheathe it, wait for the glint, and everyone around is cut. Right at the glint the blade stays live, and every cut throws a wave of light |
+| **Singularity** | Melee | Legendary, built 2026-12-29. A sword as long as two people. RMB: a dark star drags everyone within 14 blocks to your feet, and the blade falls on them |
+| **Hard Fork** | Melee | Legendary, built 2026-12-29. A great trident. RMB: thrown at the sky, it lands as big as a tower where you look, and the ground splits in two, then in four |
 | **Cherry Picks** | Thrown | Common, built 2026-12-28. Small picks that stay where they hit. RMB: all of them back through whoever stands in between (arsenal §4d) |
 | **Throw Exception** | Thrown | Uncommon, built 2026-12-28. A javelin, through a whole row when aimed. RMB: a leap back and three in a fan |
 | **Hard Reset / Rate Limiter / Zip Bomb** | Grenades | One to kill a crowd, one to hold it, one to pack it together: a bouncy frag, a stasis charge that slows enemies and freezes their projectiles, and one that drags light enemies in and bursts (arsenal §4) |
@@ -683,12 +685,12 @@ food. The goal is still that regen tops you up between rooms, not mid-fight.
 **Food** drops from chests, some enemies and shops: vanilla food, plus a few of our own named foods
 (e.g. *Cold Brew*: food + 10 s of +10% move speed; *Leftover Pizza*: big saturation, slow to eat).
 
-**One healing item, the Hotfix** (built 2026-12-27, awaiting playtest). james after playtest four: "we dont need so many different types of healing items", better versions of one
+**One healing item, the Hotfix, and it is a drink** (built 2026-12-27; a drink since 2026-12-29). james after playtest four: "we dont need so many different types of healing items", better versions of one
 or items that improve it, "you decide". So it is both, and vanilla potions, golden apples and golden carrots never appear in runs.
 
 | Item | What it does | Where from |
 |---|---|---|
-| **Hotfix** | Hold either mouse button for 0.6 s, at full walking speed, and a charge heals you. It is never used up and can't be thrown away. Its icon shows the charges, red at 0 | Everyone starts with one |
+| **Hotfix** | Hold RMB and you drink, as from a vanilla potion: Minecraft's own drinking, in the hand and on the body, and its sound. After 1 s the drink heals you. It is never used up and can't be thrown away. Its icon shows the drinks left, red at 0 | Everyone starts with one |
 | **Patch** | One charge back. With all charges full and hurt, it heals at once instead. If you need neither, it stays on the ground for a friend | Enemies, supply crates, deliveries, chests, the canteen |
 | **Update** | The next version, and all charges | Chests only. Not offered at version 5 |
 
@@ -698,7 +700,9 @@ or items that improve it, "you decide". So it is both, and vanilla potions, gold
 | Charges | 3 | 3 | 4 | 4 | 5 |
 
 - **Everybody's Hotfix fills up** when a branch's wool is taken and when the finale begins. So a branch starts with a known amount of healing, and level design may count on it.
-- **Why hold, and why at full speed:** healing in a fight should cost a moment without shooting, not standing still. Letting go early costs nothing.
+- **Why a drink** (**Decided**, james, 2026-12-29: "there should be a time required to use it like in dark souls", a potion with "a short drinking time using the vanilla minecraft drinking animation"). The first Hotfix was held for 0.6 s with either button and only notes to show for it, and it read as pressing three times. A drink is something every Minecraft player has done. Letting go early or changing the slot costs nothing; being hit doesn't stop it. Minecraft shows a drink only in the drinker's own hand, so the move `drink` (MOTION) raises the flask for friends and for the view over the shoulder.
+- **You walk at 60% while you drink, and can't sprint** (**Claude's call**). Vanilla slows a drinker to 20%, which among bullets is standing still; full speed made the second it takes cost nothing. `ItemTuning.HOTFIX_DRINK_SPEED`, the time is `HOTFIX_USE_TICKS`.
+- **The game says "drinks"**, the code and this doc say charges: they are the same thing.
 - **Three passives make it better** (§3): *Backport* heals the friends near you as well, *Hot Reload* turns a heal into an attack, *Rollback* spends it on a hit that would have killed you.
 - **For the director:** `Hotfix.charges(player)` of `Hotfix.capacity(player)`. "No healing left" means 0. A delivery of healing is Patches, and someone with an empty Hotfix counts as in need.
 - **Saved** on the item itself, version and charges, so a run has nothing extra to remember. A run from an older build turns its Hotfixes into one and its Patches into charges.
@@ -787,6 +791,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Common | Low Latency | +10% attack speed |
 | Common | Memory Leak | **Built.** 15% chance that a hit makes the enemy bleed: 8 damage over 4 s, and bleeds add up |
 | Common | High Confidence | **Built.** +10% crit chance |
+| Common | Close Reading, Bullet Points, Spell Check | **Built.** 25% of the weapons you find are melee weapons, guns or wands for sure, on top of your starting set ([TIERS](TIERS.md) §3) |
 | Uncommon | Lucky Seed | **Built.** +1 luck ([TIERS](TIERS.md) §3a): better finds, and every chance happens more often |
 | Uncommon | Positive Feedback | **Built.** A crit gives 10% attack speed for 3 s, up to three times over |
 | Uncommon | Burn Rate | **Built.** Enemies you defeat set everyone near them on fire |
@@ -877,7 +882,7 @@ one or two that decide whether you take it (**Claude's call**, awaiting playtest
 | Key (`item.killclaude.<id>`) | What it holds | Where it shows |
 |---|---|---|
 | `.desc` | One sentence, at most 80 letters: what it does, and the number that matters | Above the hotbar while you look at it in a chest, and first on the card |
-| `.more` | The details: how long, how far, limits, cooldowns. Optional | The card |
+| `.more` | The details: how long, how far, limits, cooldowns. On a weapon, what RMB does. Optional | The card |
 | `.big` | A wand's RMB spell | The card |
 | `.stack` | What copies add. "Each copy: +10%." or "2 copies: 26%. Limit: 90%." | The card |
 
@@ -885,6 +890,9 @@ A gun's short line is `killclaude.gun.<build>.desc`.
 
 - **Plain text, with digits.** `items/ItemText` makes numbers bold white with what they count, and gives each effect its own colour everywhere: bleeding red, fire orange, cold blue, crits yellow, luck green,
   healing pink, golden hearts gold. A new effect gets its word and colour there. No formatting codes in the language files.
+- **A weapon names its buttons** (james, 2026-12-29, after b6: "the base weapon blade doesnt say anything about right mouse boutton"). The short line of anything you attack or cast with starts with `LMB` or says where it
+  comes in, and whatever has a second move says so under `RMB:` in `.more` or `.big`. `ItemText` gives both words their own clay colour, so the two moves are found at a glance. Guns don't: they all fire and aim the same way.
+- **A sentence stands alone.** No "the rest of it", "that" or "them" that needs the line before to make sense: the short line is read by itself above the hotbar.
 - **No number by hand alone.** `ItemTextGameTests` compares the numbers in the texts with the ones the code uses. Change a number in the code, and it names the text to change. A new item adds its lines there.
 
 ### 3c. A small item and the Legendary that makes it

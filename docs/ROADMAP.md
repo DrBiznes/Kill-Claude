@@ -5,6 +5,8 @@ something, updates it in the same pull request.
 
 ## 1. Where we are
 
+**Versions** (**Decided**, james, 2026-12-29): minor versions (0.2.1, 0.2.2, perhaps up to 0.2.20) are fixes and playtest feedback, even when that adds content. A version like **0.3.0** is a big, focused content update: layer 4, the modifiers and the other ending. The `-b` builds ended with 0.2.0-b6.
+
 **The big round is open** (2026-12-27). Playtests four and five are done and their feedback is in the plan. **james plays playtest six** (`ef094060`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, and a run can cross into a second layer:
 
 | | What | james plays |

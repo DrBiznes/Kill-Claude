@@ -24,14 +24,14 @@ public final class HudLayoutScreen extends Screen {
 
     @Override
     protected void init() {
-        int y = height / 2 + 24, x = width / 2 - 100;
+        int wide = Math.min(200, width - 16), y = height / 2 + 24, x = width / 2 - wide / 2, half = (wide - 4) / 2;
         // Minecraft's own: it sizes everything at once, ours and its.
-        addRenderableWidget(minecraft.options.guiScale().createButton(minecraft.options, x, y, 200));
+        addRenderableWidget(minecraft.options.guiScale().createButton(minecraft.options, x, y, wide));
         addRenderableWidget(Button.builder(Component.translatable("killclaude.hud.layout.reset"), b -> {
             for (HudLayout.Part part : HudLayout.Part.values()) part.reset();
             Minimap.laidOut();
-        }).bounds(x, y + 24, 98, 20).build());
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(x + 102, y + 24, 98, 20).build());
+        }).bounds(x, y + 24, half, 20).build());
+        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).bounds(x + wide - half, y + 24, half, 20).build());
     }
 
     private HudLayout.@Nullable Part at(double mouseX, double mouseY) {
@@ -127,8 +127,9 @@ public final class HudLayoutScreen extends Screen {
         Component[] help = {title, Component.translatable("killclaude.hud.layout.help.1"), Component.translatable("killclaude.hud.layout.help.2")};
         int wide = 0;
         for (Component line : help) wide = Math.max(wide, font.width(line));
+        wide = Math.min(wide, width - 28);
         Ui.panel(g, width / 2 - wide / 2 - 8, y - 6, wide + 16, 44, Ui.EDGE);
-        for (int i = 0; i < help.length; i++) g.drawCenteredString(font, help[i], width / 2, y + i * 12, i == 0 ? Ui.CLAY_LIGHT : Ui.IVORY);
+        for (int i = 0; i < help.length; i++) Ui.fitted(g, font, help[i], width / 2, y + i * 12, wide, 1, i == 0 ? Ui.CLAY_LIGHT : Ui.IVORY, true);
     }
 
     @Override

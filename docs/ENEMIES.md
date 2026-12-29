@@ -413,6 +413,13 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
       **Spin Lock** (`spin_lock`), steel vanes wound round the head like a turbine; **Floating Point** (`floating_point`), a silver rod whose dark stone hangs free over the tip in a tilted ring; **Overclock** (`overclock`), a burnt
       rod with a heat sink for a head and fire between the fins; **Cutting Edge** (`cutting_edge`), the hilt of a sword with a short blade of light, a Legendary.
 
+19. **The Legendary melee weapons, huge** ([m1b/arsenal.md](m1b/arsenal.md) §4e, style §3a). james, 2026-12-29: "proper huge models and cool models for these legendaries". Two are new and have stand-ins in `melee_models.py`, two get a bigger second version. All four also appear in the sky eight or nine times their size (`BigFx.giant`, the `fixed` pose), so they must read from 30 blocks as a silhouette.
+    A model can't be longer than 48 pixels, so size comes from the poses: third person up to 1.5, and the hand pose pulled back so that the blade still fills only the right third. Keep the ids, the grip heights and the edge to the north.
+    - **Singularity** (`singularity`): a sword as long as two people, about 4 blocks in the hand. Night-dark and broad, both edges light. Near the guard the blade has a round hole, and the light of the edges bends in around it as if it fell in. It should look as if it drinks light.
+    - **Hard Fork** (`hard_fork`): a great trident of about 3.5 blocks whose head is a branch that forks and forks again: one shaft, two arms, four points, a round node at each joint like Git Pull's. The points are light.
+    - **Zero Latency** (`zero_latency`): keep its restraint, but make it an odachi: half as long again, a longer grip for two hands.
+    - **Reply All** (`reply_all`): the two arrowheads bigger and farther apart, so that the reply-all icon reads from across a room. About 3 blocks.
+
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
 **Every delivery,** as the boss models do it: model and texture first, so code can go on, then the animations. `art/models/<name>.bbmodel`, geometry, animations, texture and

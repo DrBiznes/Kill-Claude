@@ -1,6 +1,7 @@
 package com.killclaude.combat.melee;
 
 import com.killclaude.combat.arsenal.DelayedHits;
+import com.killclaude.combat.weapon.BigFx;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import java.util.List;
@@ -148,6 +149,46 @@ final class MeleeFx {
         }
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 2);
         KitFx.sound(player, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.6f, 1.9f);
+    }
+
+    /** Cuts as long as the whole ring, one after another until the hits show: nobody saw the sword move. */
+    static void storm(ServerPlayer player, double reach, int ticks, boolean sharp) {
+        ServerLevel level = player.serverLevel();
+        Vec3 middle = player.position();
+        int cuts = sharp ? 3 : 2;
+        DelayedHits.repeat(1, ticks, t -> {
+            for (int c = 0; c < cuts; c++) {
+                double a = player.getRandom().nextDouble() * Math.PI * 2, b = a + Math.PI + player.getRandom().nextGaussian() * 0.5;
+                Vec3 from = middle.add(Math.cos(a) * reach, 0.4 + player.getRandom().nextDouble() * 2.6, Math.sin(a) * reach);
+                Vec3 to = middle.add(Math.cos(b) * reach, 0.4 + player.getRandom().nextDouble() * 2.6, Math.sin(b) * reach);
+                BigFx.line(level, from, to, sharp ? KitFx.TEAL_BIG : KitFx.TEAL, 0.35);
+            }
+            KitFx.sound(level, middle, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5f, 1.6f + t * 0.05f);
+            return true;
+        });
+        if (sharp) BigFx.shockwave(level, middle.add(0, 0.15, 0), 1, reach, ticks, KitFx.TEAL_BIG);
+    }
+
+    /** The star over the blade: dark, with a rim of light, and everything winds in on it. */
+    static void star(ServerPlayer player, Vec3 star, double reach, double part) {
+        ServerLevel level = player.serverLevel();
+        BigFx.ball(level, star, 0.4 + part * 1.1, BigFx.DARK, 14);
+        BigFx.ring(level, star, 1 + part * 1.6, KitFx.TEAL_BIG, part * 9);
+        BigFx.whirl(level, player.position().add(0, 0.2, 0), reach, part, BigFx.DARK_SMALL);
+        BigFx.whirl(level, player.position().add(0, 0.25, 0), reach * 0.97, part + 0.04, KitFx.TEAL);
+    }
+
+    /** The blade is down and the star with it. */
+    static void collapsed(ServerPlayer player, Vec3 at, double radius, double reach) {
+        ServerLevel level = player.serverLevel();
+        BigFx.shockwave(level, at.add(0, 0.15, 0), 1, reach, 8, BigFx.TEAL_HUGE);
+        BigFx.shockwave(level, at.add(0, 0.4, 0), 0.5, radius, 5, BigFx.DARK_SMALL);
+        BigFx.pillar(level, at, 14, 0.8, BigFx.TEAL_HUGE);
+        BigFx.ball(level, at.add(0, 1, 0), radius * 0.5, BigFx.DARK, 36);
+        KitFx.particles(level, ParticleTypes.EXPLOSION_EMITTER, at.add(0, 0.5, 0), 1, 0, 0);
+        KitFx.sound(level, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.4f, 0.5f);
+        KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.5f);
+        KitFx.sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 0.9f, 0.6f);
     }
 
     /** Crumbs of whatever the floor is there. */

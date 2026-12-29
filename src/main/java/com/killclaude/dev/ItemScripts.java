@@ -105,6 +105,19 @@ final class ItemScripts {
         press(buttons, "player/clear_inv", 10);
     }
 
+    static void chat(Map<String, PlacedButton> buttons) {
+        view(30, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
+        press(buttons, "player/fight", 5);
+        press(buttons, "hud/chat", 50);
+        then(5, player -> PlaygroundSelfTest.openChat = 1);
+        then(50, player -> PlaygroundSelfTest.openChat = 2);
+        then(40, player -> PlaygroundSelfTest.openChat = 3);
+        then(10, player -> PlaygroundSelfTest.openChat = 4);
+        then(40, player -> PlaygroundSelfTest.openChat = 5);
+        then(50, player -> PlaygroundSelfTest.openChat = 6);
+        then(20, player -> {});
+    }
+
     static void hud(Map<String, PlacedButton> buttons) {
         view(30, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
         press(buttons, "player/fight", 5);
@@ -158,6 +171,9 @@ final class ItemScripts {
         press(buttons, "hud/ghost", 10);
         press(buttons, "hud/lost", 60);
         press(buttons, "hud/clear", 10);
+        // Titles: a layer passed, and one of Minecraft's own with a line too long for the screen.
+        press(buttons, "hud/passed", 50);
+        press(buttons, "hud/title", 50);
         // The layout: open, move and size the party's box, put it back.
         press(buttons, "hud/party", 5);
         press(buttons, "hud/difficulty", 5);

@@ -81,12 +81,14 @@ public final class OfferHud {
             return;
         }
         Font font = mc.font;
+        // Never past the middle: that is the fight's.
+        final int WIDTH = Math.min(OfferHud.WIDTH, g.guiWidth() / 2 - 12);
         int x = 6, y = g.guiHeight() / 2 - HEIGHT / 2;
         float left = Math.max(0, offer.left() - (now - heard) / 50f), share = offer.total() <= 0 ? 0 : left / offer.total();
         boolean hurry = left < 200;
         Ui.panel(g, x, y, WIDTH, HEIGHT, hurry && now / 250 % 2 == 0 ? Ui.RED : GOLD);
         Ui.star(g, x + 5, y + 5, 3, GOLD);
-        g.drawString(font, Ui.fit(font, offer.head().getString(), WIDTH - 22), x + 16, y + 5, GOLD, false);
+        Ui.fitted(g, font, offer.head(), x + 16, y + 5, WIDTH - 22, 1, GOLD, false);
         List<FormattedCharSequence> rows = font.split(offer.body(), WIDTH - 10);
         for (int i = 0; i < Math.min(3, rows.size()); i++) g.drawString(font, rows.get(i), x + 5, y + 17 + i * 9, Ui.IVORY, false);
         Ui.line(g, x + 5, y + HEIGHT - 20, WIDTH - 10, 2, share, hurry ? Ui.RED : GOLD, Ui.SLATE_3);
