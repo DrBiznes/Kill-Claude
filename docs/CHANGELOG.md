@@ -3,6 +3,10 @@
 One section per version, newest first, in words for somebody who plays. It becomes the patch notes. Whoever merges into the shared branch adds the line; a fix from
 a playtest is marked with **(fix)**. How a thing works is in the doc of its subject, and what james said about it in [PLAYTESTS.md](PLAYTESTS.md).
 
+## After 0.2.0-b4, being made
+
+- The Frontier's three hidden branches have bosses, in the playground: **The Player Piano** in Last Call, **The Stamp Mill** in Short Fuse and **The Mail Hook** in The Heist.
+
 ## 0.2.0-b4, 2026-12-28
 
 - **The Frontier**, a western world, can be tried in the playground, from the stage stop to its last boss, The Express: a locomotive on a turntable that you steer into a buffer. You ride there on
