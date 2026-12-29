@@ -219,6 +219,6 @@ public final class Directors {
                 new Legal(Card.SWAP, "warm_cache_for_stack_trace", "P2", true, 0, "One Warm Cache for Stack Trace, both common."));
         return new Situation(layer, voice, "terraces", seed, 700, 1.3, 1, false, List.of("drop_tower", "load_test"), List.of("greenhouse"), List.of(one, two),
                 List.of("P2 went down in greenhouse", "the fight was won (the boss) in greenhouse", "the wool was taken in greenhouse"),
-                List.of(Card.DARE, Card.SWAP, Card.DELIVERY), 3, "", legal, "", List.of("you: P2, the Greenhouse bites back.", "P2: i noticed"), List.of());
+                List.of(Card.DARE, Card.SWAP, Card.DELIVERY), 3, "", legal, "", List.of("you: P2, the Greenhouse bites back.", "P2: i noticed"), List.of(), null);
     }
 }

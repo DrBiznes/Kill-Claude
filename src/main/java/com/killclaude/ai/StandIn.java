@@ -45,6 +45,22 @@ public final class StandIn implements Brain {
     private static final Pattern HELP = words("help|stuck|hint|tip|what (do|should|now)|how (do|to|does|can)|where|which way|lost|explain|what does|what is|what.?s (this|that|the)"),
             SHORT = words("heal|healing|health|food|hungry|ammo|bullets|help");
 
+    /**
+     * Somebody who is fed up with a puzzle, or asks for a hint without saying whom. In a puzzle that is meant for him, name or no name:
+     * it is answered with our own hint, and nothing of it is sent anywhere.
+     */
+    private static final Pattern GRUMBLE = words("hints?|help|stuck|(too|so|this is|way too) (hard|difficult|confusing)|confus\\w+|(don.?t|dont|do not|can.?t|cant) (get|understand|figure|solve)\\w*"
+            + "|no (idea|clue)|what (do|am|are) (i|we) (do|doing|supposed|meant)\\w*|what now|how (do|does|am|are) (i|we|this|that|it)|impossible|makes? no sense|wtf|give up|what is this puzzle");
+
+    /** Whether this asks for help, in so many words or by complaining. */
+    static boolean wantsHelp(String said) {
+        return HELP.matcher(said).find() || GRUMBLE.matcher(said).find();
+    }
+
+    static boolean grumbles(String said) {
+        return GRUMBLE.matcher(said).find();
+    }
+
     private static void want(String key, String words) {
         WANTS.put(key, words(words));
     }
@@ -101,9 +117,12 @@ public final class StandIn implements Brain {
             if (line != null) plays = List.of(new Decision.Play(Opening.NOW, Card.DELIVERY, help.option(), help.who(), line));
         }
         String text = null, key = "talk";
-        if (HELP.matcher(said).find() && !WANTS.get("fight").matcher(said).find()) {
-            // About something they named, or else where they are.
+        if (wantsHelp(said) && !WANTS.get("fight").matcher(said).find()) {
+            // About something they named, or else where they are: the puzzle's hint first, unless a fight has a tip of its own.
             List<String> facts = Facts.about(said);
+            Situation.Hint hint = s.hint();
+            boolean boss = !s.help().isEmpty() && s.help().getFirst().startsWith("The boss they fight now: ");
+            if (hint != null && !boss && (facts.isEmpty() || facts.getFirst().equals(Facts.branch(hint.place())))) facts = List.of(hint.text());
             if (facts.isEmpty()) facts = s.help();
             // Whoever speaks: what he says about the game is right.
             text = facts.isEmpty() ? null : Referee.line(whole(facts.getFirst().replaceFirst("^The boss they fight now: ", "")));

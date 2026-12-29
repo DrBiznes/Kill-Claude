@@ -376,6 +376,13 @@ public final class Playhouse {
             });
         }, (live, round) -> live.run.say(Component.translatable("killclaude.boss.prompter.round" + round)), player -> {}));
 
+        site.hints(ID)
+                .step("tree", live -> !live.facts().has(ID, "tree"))
+                .step("act_one", live -> !live.isCleared("play_one"))
+                .step("strips", live -> !live.facts().has(ID, "strips"), Playhouse::nextRope)
+                .step("act_two", live -> !live.isCleared("play_two"))
+                .step("boss", live -> !live.isCleared("play_three"))
+                .step("wool", live -> true);
         site.onSetup.add(live -> {
             boolean strips = live.facts().has(ID, "strips");
             if (live.facts().has(ID, "tree")) live.openDoor("play_tree");
@@ -388,6 +395,15 @@ public final class Playhouse {
                 .camera("play_stage", X - 15, F + 3, Z + 6, X + 4, F + 2, Z - 2).camera("play_house", X - 20, F + 8, Z - 10, X + 4, F + 3, Z + 4).camera("play_up", X - 13, F + 2, Z + 2, X, F + 12, Z)
                 .camera("play_under", X - 11, U + 4, Z + 4, X, U + 2, Z - 1).camera("play_stairs", X + 7, U + 2, Z + 10, X + 3, U + 3, Z + 18).camera("play_top", X - 13, F + 4, Z + 13, X - 2, F, Z + 17)
                 .camera("play_box", X + 6, F + 3, Z + 2, X + 20, F + 2, Z).camera("play_wool", X + 16, F + 3, Z + 2, X + 21, F + 1, Z);
+    }
+
+    private static final String[] DYE_NAMES = {"red", "orange", "yellow", "lime", "light_blue"};
+
+    /** The colours on the rope that is pulled next on the shortest way: its top, then its bottom. */
+    private static Object[] nextRope(LiveSite live) {
+        List<Integer> way = on(live) == null ? null : on(live).strips.solution();
+        int rope = way == null || way.isEmpty() ? 0 : way.getFirst();
+        return new Object[] {Component.translatable("color.minecraft." + DYE_NAMES[rope]), Component.translatable("color.minecraft." + DYE_NAMES[Strips.down(rope)])};
     }
 
     /** On the front benches, all round but the way in, the stairs and the box. */

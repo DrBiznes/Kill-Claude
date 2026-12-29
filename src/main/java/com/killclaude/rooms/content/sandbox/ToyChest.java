@@ -51,6 +51,15 @@ public final class ToyChest {
         Sculpt s = site.sculpt;
         s.look = SandboxLook.TOYBOX;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, null);
+        site.hints(site.id)
+                .step("tool", live -> !live.facts().has("progress", "tool"))
+                .step("reach", live -> !live.facts().has("plate", "reach"))
+                .step("shelves", live -> !CUBBIES.stream().allMatch(id -> live.facts().has("cubby", id)))
+                .step("scales", live -> !live.facts().has("progress", "scales"))
+                .step("umbrella", live -> !live.facts().has("plate", "umbrella"))
+                .step("playroom", live -> !live.isCleared("playroom"))
+                .step("boss", live -> !live.isCleared("chest"))
+                .step("wool", live -> true);
         pedestal(site, s);
         reach(site, s);
         shelves(site, s);

@@ -71,6 +71,7 @@ final class PlayRobot {
         Stage stage = on(() -> Playhouse.on(live));
         put(live, -23, F, 0.5);
         look(live, new Vec3(-20, F + 1.5, 0), pictures, "0_foyer");
+        RunSelfTest.hint(run, Playhouse.ID);
         pull(live, "play_first");
         waitTicks(4);
         walk(live, -14, 0, () -> true);

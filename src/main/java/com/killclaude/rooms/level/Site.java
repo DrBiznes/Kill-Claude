@@ -349,6 +349,8 @@ public final class Site {
     public final List<Portal> portals = new ArrayList<>();
     public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
     public final List<Interact> interacts = new ArrayList<>();
+    /** What Claude tells somebody who is stuck here, by the branch's id: this site's own, or a building's ({@link #hints(String)}). */
+    public final Map<String, Hints> hints = new LinkedHashMap<>();
     public final List<Sensor> sensors = new ArrayList<>();
     public final Map<String, Body> bodies = new LinkedHashMap<>();
     /** Paths a body is sent on during the run, for the level checks. */
@@ -445,6 +447,11 @@ public final class Site {
     }
 
     // ---- Shorthands for authors ----------------------------------------------------------------
+
+    /** The hints of a branch, to add its steps to in the order they are done ({@link Hints}). */
+    public Hints hints(String branch) {
+        return hints.computeIfAbsent(branch, Hints::new);
+    }
 
     /** The trigger of a fight that only code starts. */
     public static final AABB NEVER = box(-999, 0, -999, -998, 1, -998);

@@ -5,6 +5,7 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.items.ItemTiers;
+import com.killclaude.rooms.level.Hints;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
@@ -37,6 +38,13 @@ public final class Watcher {
     private static final int FEW_ROUNDS = 32, HUNGRY = 8;
     /** So many kills within so many ticks are worth a word, as are so many crouches. */
     private static final int CROWD = 5, CROWD_TICKS = 3 * 20, BOWS = 5, BOW_TICKS = 4 * 20;
+    /** Who spoke to him last, by tag. */
+    @NotSaved(BRIEF)
+    private @Nullable String asker;
+    /** How often a hint was asked for, by place and step. A run that is opened again starts with the nudge. */
+    @NotSaved("a hint twice does no harm")
+    private final Map<String, Integer> hinted = new LinkedHashMap<>();
+
     /** This long in one branch without anything happening there. */
     private static final int STUCK = 3 * 60 * 20;
 
@@ -410,6 +418,33 @@ public final class Watcher {
         return out;
     }
 
+    /** The step of a puzzle this player stands in, or null. */
+    Hints.@Nullable Now puzzle(ServerPlayer player) {
+        LiveSite live = run.siteOf(player);
+        return live == null || player.isSpectator() ? null : Hints.at(live, player);
+    }
+
+    /**
+     * Somebody asks for help: from now on the page holds the hint for where they are.
+     *
+     * @param wants whether they asked for one, so that the next time it is a plainer one
+     */
+    void asks(String tag, boolean wants) {
+        asker = tag;
+        ServerPlayer player = player(tag);
+        Hints.Now now = player == null ? null : puzzle(player);
+        if (now != null && wants) hinted.merge(now.place() + "/" + now.step(), 1, Integer::sum);
+    }
+
+    private Situation.@Nullable Hint hint() {
+        ServerPlayer player = asker == null ? null : player(asker);
+        Hints.Now now = player == null ? null : puzzle(player);
+        if (now == null) return null;
+        int asked = hinted.getOrDefault(now.place() + "/" + now.step(), 0);
+        String text = now.line(Math.max(1, asked));
+        return text == null ? null : new Situation.Hint(now.place(), now.step(), asked, text, asked >= now.lines());
+    }
+
     /** Where this player is, in the words of the page. */
     String where(String tag) {
         return players.values().stream().filter(s -> s.tag.equals(tag)).map(s -> s.site).findFirst().orElse(MAIN_AREA);
@@ -426,7 +461,7 @@ public final class Watcher {
         for (String wing : run.dealt().values()) (run.woolTaken(wing) ? done : open).add(wing);
         List<String> lately = lately();
         return new Situation(layer, voice, run.map(), run.seed(), run.ticks() / 20, run.difficulty(), run.woolsPlaced(), bellReady(), List.copyOf(open), List.copyOf(done),
-                List.copyOf(people), lately, purse.hand, purse.left(), purse.inPlay(), List.copyOf(legal), note, List.copyOf(talk), List.copyOf(help()));
+                List.copyOf(people), lately, purse.hand, purse.left(), purse.inPlay(), List.copyOf(legal), note, List.copyOf(talk), List.copyOf(help()), hint());
     }
 
     /** The last few, with the same thing several times in a row told once. */

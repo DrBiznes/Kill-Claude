@@ -452,11 +452,20 @@ public final class Director implements SavePart {
      * Whether this is for him: his name is in it, nobody else is here, or he has just asked this player something. Nothing else that is
      * said in the chat is looked at or kept.
      */
-    boolean meant(ServerPlayer player, String text) {
+    public boolean meant(ServerPlayer player, String text) {
         String who = watcher.tag(player);
         if (brain == null || who == null || run.stage() || run.claudeGone()) return false;
         return text.toLowerCase(java.util.Locale.ROOT).contains("claude") || run.party().size() == 1 || run.ticks() - listens.getOrDefault(who, -LISTENS) < LISTENS
-                || table.note(player) != null && brief(text) && (YES.matcher(text).find() || NO.matcher(text).find());
+                || table.note(player) != null && brief(text) && (YES.matcher(text).find() || NO.matcher(text).find()) || grumble(player, text);
+    }
+
+    /** Whether they are fed up with the puzzle they stand in, or ask for a hint there. He hears that without his name. */
+    private boolean grumble(ServerPlayer player, String text) {
+        return StandIn.grumbles(text) && watcher.puzzle(player) != null;
+    }
+
+    private boolean named(String who, String text) {
+        return text.toLowerCase(java.util.Locale.ROOT).contains("claude") || run.party().size() == 1 || run.ticks() - listens.getOrDefault(who, -LISTENS) < LISTENS;
     }
 
     private static boolean brief(String text) {
@@ -479,9 +488,17 @@ public final class Director implements SavePart {
         }
         if (talking != null || now - spoke.getOrDefault(who, -TALK_GAP) < TALK_GAP) return;
         spoke.put(who, now);
+        // Only what is said to him is sent or kept. A grumble that didn't name him gets our own hint, and the page never holds it.
+        boolean unnamed = !named(who, text);
         listens.remove(who);
         Ask ask = new Ask(who, Referee.plain(text, Referee.SAID));
         if (ask.said().isEmpty()) return;
+        watcher.asks(who, StandIn.wantsHelp(ask.said()));
+        if (unnamed) {
+            talking = ask(ask, standIn);
+            remember(who + ": asked for a hint");
+            return;
+        }
         if (talks++ < TALKS) {
             talking = ask(ask);
             if (!talking.fallback) {

@@ -366,6 +366,12 @@ public final class Pyramid {
         site.buildings.put(ID, new Site.Building(ID, List.of(box(56, U - 12, Z - 33, X + 27, F + 34, Z + 27)), box(55, F, Z - 2, 56, F + 2, Z + 2)));
     }
 
+    private static int keysFound(LiveSite live) {
+        int found = 0;
+        for (int i = 0; i < STANDS.size(); i++) if (live.facts().has(ID, "key_" + i)) found++;
+        return found;
+    }
+
     private static void dig(LiveSite live) {
         if (live.facts().has(ID, "dug")) return;
         live.facts().mark(ID, "dug");
@@ -375,6 +381,11 @@ public final class Pyramid {
     // ---- What happens ---------------------------------------------------------------------------------------
 
     private void rules() {
+        site.hints(ID)
+                .step("keys", live -> keysFound(live) < STANDS.size() && !live.facts().has(ID, "great"), live -> new Object[] {String.valueOf(keysFound(live))})
+                .step("great", live -> !live.facts().has(ID, "great"))
+                .step("boss", live -> !live.isCleared("pyr_chamber"))
+                .step("wool", live -> true);
         List<Site.Spawn> niches = new ArrayList<>();
         for (int x : new int[] {60, 62, 77, 79}) for (int z : new int[] {-34, -31}) niches.add(ground(x, U, z));
         site.fights.add(new Site.Fight("pyr_gallery", box(60, U, -47, 80, U + 3, -40), List.of("pyr_gallery_in"), List.of("pyr_gallery_out"), niches, 14, 2, false, null, null).without(Tag.FLYING)

@@ -35,6 +35,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - New models for all chests, the mystery box and the shrines.
 
 **Runs**
+- **Puzzle hints:** stuck in a puzzle branch? Say so in chat, or type *hint*. Claude answers, plainer each time.
 - **Achievements:** one for each locked item and weapon. The list is in the pause menu.
 - **Modifiers:** rules for a whole run, set by the host at the gate. First one, **Greed:** a bought chest opens only for whoever pays first.
 - **Boss intros:** every boss has a short film. Jump skips it once everybody has pressed it.

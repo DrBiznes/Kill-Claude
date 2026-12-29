@@ -18,5 +18,14 @@
   "killclaude.boss.sphinx.hint3.plain": "Open both ends of one tunnel. Shut both while it is in between.",
   "killclaude.boss.sphinx.round1": "That was its tail! It'll look twice before it goes in again.",
   "killclaude.boss.sphinx.round2": "Now it only trusts tunnels with two ends. We have three keys.",
-  "killclaude.boss.sphinx.free": "Look at it stretch. You can scratch it behind the ears."
+  "killclaude.boss.sphinx.free": "Look at it stretch. You can scratch it behind the ears.",
+  "killclaude.hint.pyramid.keys.1": "A key only works while it sits in its lock. Take it out and it's yours again, and the gate goes back to how it was.",
+  "killclaude.hint.pyramid.keys.2": "You have found %s of 3 keys. Use one to reach the next, then go back for it. A few gates open when their key comes out.",
+  "killclaude.hint.pyramid.keys.3": "Keys are shared by the party, and the count is on your screen. If you are locked in, ring the bell: all keys come back.",
+  "killclaude.hint.pyramid.great.1": "The great gate has three locks, and it won't settle for less.",
+  "killclaude.hint.pyramid.great.2": "Take your keys back out of the small gates, then put all three into the great gate. It opens for good and returns them.",
+  "killclaude.hint.pyramid.boss.1": "The Sphinx lives in the tunnels. A tunnel is only a gate lying down.",
+  "killclaude.hint.pyramid.boss.2": "Open a tunnel with a key. Take the key out while the Sphinx is inside.",
+  "killclaude.hint.pyramid.wool.1": "The riddle is answered. The prize is in the chamber.",
+  "killclaude.hint.pyramid.wool.2": "The door at the back of the Sphinx's chamber is open. The wool stands behind it. Take it to the monument."
 }
