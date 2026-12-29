@@ -163,10 +163,13 @@ public final class LedgerScreen extends HubScreen {
         int index = one == null ? -1 : rows.indexOf(one);
         int under = grid.draw(g, mouseX, mouseY, rows.size(), index, i -> rows.get(i).have() ? rows.get(i).colour() : Ui.SLATE_3, (gg, i, cx, cy, over) -> {
             Row row = rows.get(i);
-            if (!row.have()) gg.setColor(0.1f, 0.1f, 0.1f, 1);
+            // A long gun stays in its own cell.
+            gg.enableScissor(cx + 1, cy + 1, cx + grid.cellWide() - 1, cy + grid.cellTall() - 1);
+            if (!row.have()) gg.setColor(0.3f, 0.3f, 0.3f, 1);
             gg.renderFakeItem(row.stack(), cx + 2, cy + 2);
             gg.flush();
             gg.setColor(1, 1, 1, 1);
+            gg.disableScissor();
         });
         if (under >= 0) {
             Row row = rows.get(under);

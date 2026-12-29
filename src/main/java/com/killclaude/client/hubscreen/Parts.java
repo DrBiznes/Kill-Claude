@@ -1,9 +1,7 @@
 package com.killclaude.client.hubscreen;
 
 import com.killclaude.client.hud.Ui;
-import com.mojang.math.Axis;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -45,18 +43,19 @@ public final class Parts {
     }
 
     /**
-     * An item on the stage, large and slowly turning.
+     * An item on the stage, large, as it lies in the inventory. It doesn't turn: guns and wands draw themselves, and turned they
+     * were not there at all.
      *
      * @param gray a shape only, for what is not yours yet
      */
     public static void item(GuiGraphics g, int sx, int sy, int wide, int tall, ItemStack stack, boolean gray) {
-        float size = Math.min(wide, tall - 26) * 0.55f / 16;
+        float size = Math.min(wide, tall - 26) * 0.6f / 16;
         g.pose().pushPose();
-        g.pose().translate(sx + wide / 2f, sy + (tall - 26) / 2f, 150);
-        g.pose().mulPose(Axis.YP.rotationDegrees(Util.getMillis() % 7200 / 20f));
-        g.pose().scale(size, size, size);
-        if (gray) g.setColor(0.12f, 0.12f, 0.12f, 1);
-        g.renderItem(stack, -8, -8);
+        g.pose().translate(sx + wide / 2f, sy + (tall - 26) / 2f, 0);
+        g.pose().scale(size, size, 1);
+        // Dark, but lighter than the stage behind it.
+        if (gray) g.setColor(0.3f, 0.3f, 0.3f, 1);
+        g.renderFakeItem(stack, -8, -8);
         g.flush();
         g.setColor(1, 1, 1, 1);
         g.pose().popPose();

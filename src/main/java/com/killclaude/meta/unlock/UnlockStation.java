@@ -22,7 +22,7 @@ public final class UnlockStation extends BasicStation {
     @Override
     public List<StationButton> buttons() {
         return List.of(
-                StationButton.action("hall", "Storage hall", "look at them", StorageHall::visit),
+                StationButton.action("hall", "Great hall", "look at them", StorageHall::visit),
                 StationButton.action("ledger", "The ledger", "his screen", player -> {
                     StorageHall.visit(player);
                     Ledger.open(player);

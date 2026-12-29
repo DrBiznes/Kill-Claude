@@ -148,7 +148,8 @@ public final class Homestead {
         Cracks.draw(s, land, before);
         HubLanding.build(site, before);
         HubGate.build(site, before);
-        HubClassHall.build(site, before);
+        HubStorage.build(site, before);
+        HubKits.build(site, before);
         HubRange.build(site, before);
         HubClaudeHouse.build(site, before);
         HubStudy.build(site, before);
@@ -166,7 +167,6 @@ public final class Homestead {
         HubRedBridge.build(site, land, before);
         HubOddments.build(site, before);
         HubTubes.build(site, land, before);
-        HubStorage.build(site, before);
         HubTables.build(site);
         HubLives.build(site, before);
         HubPeople.build(site);
@@ -194,9 +194,9 @@ public final class Homestead {
         place(site, "claude_house", Items.RED_BED);
         place(site, "campfire", Items.CAMPFIRE);
         place(site, "hub_monument", Items.ORANGE_WOOL);
-        place(site, "class_hall", Items.IRON_SWORD);
+        place(site, "class_hall", Items.CHEST);
         place(site, "range", Items.TARGET);
-        place(site, "storage", Items.CHEST);
+        place(site, "storage", Items.IRON_SWORD);
         place(site, "trophies", Items.GOLDEN_HELMET);
         place(site, "museum", Items.SKELETON_SKULL);
         place(site, "ranch", Items.LEAD);

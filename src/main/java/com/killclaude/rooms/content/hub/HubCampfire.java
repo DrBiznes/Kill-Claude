@@ -7,6 +7,8 @@ import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -51,11 +53,28 @@ public final class HubCampfire {
         s.set(x - 4, f + 1, z, Lodge.HANGING);
         s.set(x + 3, f, z + 4, Blocks.BARREL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
         s.set(x + 3, f + 1, z + 4, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        music(s, x - 2, f, z - 5);
         Lodge.lawn(s, p, (px, pz) -> Math.hypot(px - x, pz - z) < 4.6);
         // Where whoever is here for the gossip sits.
         site.labels.put("fire_1", Site.mid(x, f, z - 4));
         site.labels.put("fire_2", Site.mid(x + 3, f, z + 3));
         site.labels.put("fire_3", Site.mid(x - 3, f, z + 3));
         site.camera("fire_out", x + 9, f + 5, z + 7, x - 1, f + 1, z).camera("fire_in", x + 4.5, f + 1.8, z + 1, x - 5, f + 1, z);
+    }
+
+    /**
+     * The music corner, which was a bay of the class hall: three note blocks behind a log, each with a sound of its own from what it
+     * stands on, and a bell. They can be played; nothing else in the hub can be used.
+     */
+    private static void music(Sculpt s, int x, int f, int z) {
+        Block[] under = {Blocks.CLAY, Blocks.GOLD_BLOCK, Blocks.PACKED_ICE};
+        NoteBlockInstrument[] sounds = {NoteBlockInstrument.FLUTE, NoteBlockInstrument.BELL, NoteBlockInstrument.CHIME};
+        for (int i = 0; i < 3; i++) {
+            s.set(x + i, f - 1, z, under[i]);
+            s.set(x + i, f, z, Blocks.NOTE_BLOCK.defaultBlockState().setValue(BlockStateProperties.NOTEBLOCK_INSTRUMENT, sounds[i]).setValue(BlockStateProperties.NOTE, 4 * i));
+        }
+        s.set(x + 3, f, z, Blocks.SPRUCE_FENCE);
+        s.set(x + 3, f + 1, z, Blocks.BELL);
+        s.sign(x - 1, f, z, Direction.SOUTH, "killclaude.hub.music.sign", 4);
     }
 }

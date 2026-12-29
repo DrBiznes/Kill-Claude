@@ -250,8 +250,9 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 
 - **`HubScreen`** is the frame: the panel of 400 by 212, the person's face and one line, the gray foot, no pause, and it shuts when you walk off (`here()`). A screen draws its columns in `draw` and calls `about(...)` for whatever the mouse is on. **That line is the only help,** so everything that can be clicked says something.
 - **`Grid`** is the left column: cells to pick from, the wheel, an ivory edge for the picked one, clay under the mouse, and a colour of your own for something rare.
-- **`Parts`** has the rest: the `stage` in the middle with a `figure` that turns its head to the mouse or an `item` that turns (gray for what is not yours), its `captions`, `slot` with a question mark for what you don't own, rows of `text`, a `heading` and a `progress` bar for a task.
-- **Not seen on a screen yet:** it compiles, and its numbers are the book's. The first screen built with it is its test. The book itself moves over when the ranch thread has a quiet moment.
+- **`Parts`** has the rest: the `stage` in the middle with a `figure` that turns its head to the mouse or an `item`, large and still (a gray shape for what is not yours; guns and wands draw themselves, and turned they were not there at all), its `captions`, `slot` with a question mark for what you don't own, rows of `text`, a `heading` and a `progress` bar for a task.
+- **Built with it:** the storekeeper's ledger (`meta/unlock/client/LedgerScreen`: pages as a row of tabs over the grid, a switch for *all*, *to do*, *done*, an item on the stage, the task and its bar on the right) and the kit teachers' screen (`world/hub/kits/client/KitScreen`: no grid, three stages side by side with a row of slots and a button under each). A robot has photographed both. The book itself moves over when the ranch thread has a quiet moment.
+- **Tabs and buttons of ours** are a box of `SLATE_2` with the same edges as a cell: ivory for the one that is on, clay under the mouse. Both screens draw their own for now; a third one is the moment to move them into `Parts`.
 
 ## 2l. The crosshair (`client/hud/Crosshair`)
 
