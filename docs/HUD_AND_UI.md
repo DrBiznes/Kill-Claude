@@ -411,3 +411,23 @@ does is in GAME_DESIGN §2.1.
   Wheel, a bar to drag, arrows, Page keys, Home and End scroll; left and right change the version. Fixes begin with a green *Fixed:*.
 - **"After ..., being made"** is shown under this build's own version when no section has that name yet, so a build made before the heading is renamed reads right. Otherwise it is *Coming next*.
 - **Test:** `gradlew runMenuSelfTest -Ponly=menu` opens it and takes `changelog*.png`.
+
+### 6d. Starting options (`client/FirstOptions`, james, 2026-12-28)
+
+Four of Minecraft's settings start differently in our game:
+
+| Setting | Minecraft | Ours | Why |
+|---|---|---|---|
+| Fullscreen | Off | On | |
+| Field of view | 70 | 75 | |
+| Chat: text background opacity | 50% | 0% | No dark bars behind chat lines |
+| Open chat | T | Enter | T sits beside the reload key and got pressed by accident. Slash still opens chat with a `/` |
+
+- **Set once per game folder,** on the first start, before the main menu. A file in `config/` (`killclaude-first-options.txt`) remembers it. Delete it and they are set again.
+- **Only a setting that still has Minecraft's value is changed.** So a folder from an earlier playtest gets them once too, and whatever its player had changed stays.
+  The one thing this can't tell apart is a player who chose Minecraft's value on purpose: they set it back once, and it stays.
+- **After that the game never touches them.** The player's own changes hold.
+- **"Reset" in the controls screen gives Enter** for chat, not T (`KeyDefaultAccess`).
+- **A dev client and the robots stay in their window** (`-Dkillclaude.dev.fullscreen=true` to try it). The other three are set there too.
+- None of our own keys is on Enter or slash. Screens that take Enter (a name, an address, the playground's search) are open at the time, so chat's key doesn't reach them.
+  The lobby screen opens chat on both keys itself.

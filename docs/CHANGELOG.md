@@ -23,6 +23,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Boss music:** the song starts when the boss appears in its intro, and is loudest on its name.
 - **The Frontier and The Fine Print:** songs and background sound of their own.
 - **Five newer Minecraft songs** in those two worlds. The playtest pack brings them.
+- **Starting options:** fullscreen, field of view 75, clear chat background. Chat opens with Enter or slash, not T.
 
 ## 0.2.0-b4, 2026-12-28
 

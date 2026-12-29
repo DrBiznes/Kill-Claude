@@ -27,6 +27,7 @@
     "client.ItemDisplayLightMixin",
     "client.KeepMenuMusicMixin",
     "client.KeepMenuMusicOnMoveMixin",
+    "client.KeyDefaultAccess",
     "client.SlotAccess",
     "client.SongChannelAccess",
     "client.SoundEngineAccess",

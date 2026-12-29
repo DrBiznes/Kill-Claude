@@ -215,6 +215,10 @@ final class LobbyScreen extends Screen {
             minecraft.setScreen(new ChatScreen(""));
             return true;
         }
+        if (minecraft.options.keyCommand.matches(key, scan)) {
+            minecraft.setScreen(new ChatScreen("/"));
+            return true;
+        }
         return super.keyPressed(key, scan, modifiers);
     }
 
