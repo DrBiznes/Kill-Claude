@@ -485,6 +485,8 @@ public final class RunSelfTest {
         waitTicks(20);
         Run now = RunManager.current();
         moves(now);
+        // Luck to take along, as a run of two layers gets it: every crossing is checked with it, and what the chests give is not sure to hold any.
+        act(() -> com.killclaude.items.PackRules.give(me(), new ItemStack(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.CHERRY_PICK))));
         // Every other run is left on each way, and gone on with.
         boolean leaving = number % 2 == 1;
         for (int layer = 1; layer <= worlds.size(); layer++) {
@@ -1250,7 +1252,7 @@ public final class RunSelfTest {
         for (int i = who.getInventory().getContainerSize() - 1; i >= 0 && offer != 0; i--) {
             ItemStack old = who.getInventory().getItem(i);
             // Not the luck it was given to take along: the crossing is checked with it.
-            if (old.is(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.CHERRY_PICK))) continue;
+            if (carriesLuck(old)) continue;
             String went = old.getHoverName().getString();
             if (!old.isEmpty() && com.killclaude.items.swap.Swaps.choose(who, offer, i, old.getItem())) {
                 log("  {} let {} go to make room", who.getGameProfile().getName(), went);
@@ -1258,6 +1260,10 @@ public final class RunSelfTest {
             }
         }
         check(offer == 0, "nothing could go for what is for sale");
+    }
+
+    private static boolean carriesLuck(ItemStack stack) {
+        return stack.is(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.CHERRY_PICK)) || stack.is(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.LUCKY_SEED));
     }
 
     /** Whether none of these fits into their pack any more. */
@@ -1286,7 +1292,8 @@ public final class RunSelfTest {
         shopPhoto(run, "shop");
         // The chests may have filled the pack, and what finds no room lies on the ground. Slots 27 on may be closed or only for ammo.
         act(() -> party().forEach(p -> {
-            for (int i = 18; i < 36; i++) p.getInventory().setItem(i, ItemStack.EMPTY);
+            // Not their luck: the crossing is checked with it, and the game never takes a passive away by itself.
+            for (int i = 18; i < 36; i++) if (!carriesLuck(p.getInventory().getItem(i))) p.getInventory().setItem(i, ItemStack.EMPTY);
         }));
         int gifts = (int) run.hub().loot().offers().values().stream().filter(o -> o.goods().meal() == null && o.goods().shelf() == null).count();
         int[] bought = {0};
