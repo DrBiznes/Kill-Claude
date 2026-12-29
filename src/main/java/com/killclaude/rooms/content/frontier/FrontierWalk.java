@@ -5,6 +5,8 @@ import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.level.SiteStamper;
 import com.killclaude.run.LoadingBar;
+import com.killclaude.layout.Layer;
+import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.ArenaSession;
 import java.util.HashMap;
@@ -98,7 +100,16 @@ public final class FrontierWalk {
     }
 
     public static boolean walks(ServerPlayer player) {
-        return stands && player.level().dimension() == KcIds.RUN && !RunManager.busy() && Levels.at(KcIds.RUN, player.position()) == site();
+        if (player.level().dimension() != KcIds.RUN) return false;
+        Run run = run();
+        if (run != null) return !player.isSpectator() && run.siteOf(player) == run.hub();
+        return stands && !RunManager.busy() && Levels.at(KcIds.RUN, player.position()) == site();
+    }
+
+    /** The run that is on this land now, or null. Then its party are the ones who walk here. */
+    static Run run() {
+        Run run = RunManager.current();
+        return run != null && run.hub() != null && Layer.of(run.map()).equals(Frontier.ID) ? run : null;
     }
 
     /** Everybody who is in The Frontier now. */
@@ -108,7 +119,8 @@ public final class FrontierWalk {
 
     /** Null until somebody has asked for it. */
     static Site site() {
-        return stands ? Levels.get(Frontier.ID).join() : null;
+        Run run = run();
+        return run != null ? run.hub().site : stands ? Levels.get(Frontier.ID).join() : null;
     }
 
     /** A place in the land, in the world. */
@@ -123,13 +135,14 @@ public final class FrontierWalk {
 
     private static void tick(MinecraftServer server) {
         if (!WAITING.isEmpty()) build(server);
-        if (!stands) return;
+        Run run = run();
+        if (!stands && run == null) return;
         ticks++;
         ServerLevel level = server.getLevel(KcIds.RUN);
         List<ServerPlayer> here = walkers(server);
         for (ServerPlayer player : here) {
             Vec3 at = local(player.position());
-            if (site().pits.stream().anyMatch(pit -> pit.contains(at.x, at.y, at.z))) place(player, Frontier.VISITS.get("in"));
+            if (run == null && site().pits.stream().anyMatch(pit -> pit.contains(at.x, at.y, at.z))) place(player, Frontier.VISITS.get("in"));
             if (ticks % RanchCarrotItem.REGROW_TICKS == 0 && !Derby.holdsCarrots(player)) RanchCarrotItem.give(player, 1);
         }
         // A horse whose rider has gone home goes too.
@@ -141,6 +154,7 @@ public final class FrontierWalk {
         });
         if (level != null) Derby.tick(level, here);
         if (level != null) FewShot.tick(level, here);
+        if (run != null) FrontierRun.tick(run, here);
     }
 
     /** A slice of the land each tick, so that the game does not stand still for it. */

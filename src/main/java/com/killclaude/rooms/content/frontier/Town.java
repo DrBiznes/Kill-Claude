@@ -157,6 +157,11 @@ final class Town {
     // ---- The station ---------------------------------------------------------------------------
 
     /** The yard and its turntable: flat, planks and ballast, open above. Promised to every final boss. */
+    /** The boards of the turntable at this place. */
+    static Mix table(int x, int z) {
+        return Math.abs(z) <= 2 ? Mesa.PLANKS : Math.floorMod((int) Math.floor(Math.atan2(z, x) * 16 / Math.PI), 2) == 0 ? Mix.of(Blocks.SPRUCE_PLANKS) : Mix.of(Blocks.STRIPPED_SPRUCE_WOOD);
+    }
+
     private static void yard(Sculpt s) {
         for (int x = -34; x <= 34; x++) for (int z = -34; z <= 34; z++) {
             double d = Math.hypot(x, z);

@@ -1,18 +1,17 @@
 package com.killclaude.rooms.content.frontier;
 
-import com.killclaude.playground.BasicStation;
-import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
+import com.killclaude.playground.stations.WorldStation;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 
-/** The Frontier, while it is not a layer: ride its land from the playground, and play its two games. */
+/** The Frontier: a run on it, and its land and its two games without one. */
 @PlaygroundStation
-public final class FrontierStation extends BasicStation {
+public final class FrontierStation extends WorldStation {
     public FrontierStation() {
-        super(Frontier.ID, "THE FRONTIER", District.WORLDS, 300, Blocks.RED_TERRACOTTA);
+        super(FrontierLayer.LAYER, Blocks.RED_TERRACOTTA);
     }
 
     @Override
@@ -21,7 +20,7 @@ public final class FrontierStation extends BasicStation {
     }
 
     @Override
-    public List<StationButton> buttons() {
+    protected List<StationButton> more() {
         List<StationButton> out = new ArrayList<>(List.of(
                 StationButton.action("in", "Ride it", "the stage stop", player -> FrontierWalk.enter(player, "in")),
                 StationButton.action("station", "Ride it", "the station", player -> FrontierWalk.enter(player, "station")),
@@ -44,7 +43,6 @@ public final class FrontierStation extends BasicStation {
                         if (Derby.phase() == Derby.Phase.IDLE || Derby.phase() == Derby.Phase.OVER) FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server));
                     })));
         }
-        out.add(StationButton.command("last_call", "Last Call", "the saloon brawl", "killclaude run branch " + LastCall.ID));
         return out;
     }
 }

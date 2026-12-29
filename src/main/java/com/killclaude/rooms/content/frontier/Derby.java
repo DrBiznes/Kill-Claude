@@ -83,12 +83,29 @@ public final class Derby {
 
     /** What the run remembers: the next heat to win, how often each was lost, who won what, and the best time for each heat. */
     private static int open = 1;
+    private static boolean champion;
     private static final int[] LOST = new int[4];
     private static final Map<String, Integer> WINS = new HashMap<>();
     private static final Map<Integer, Map<String, Integer>> BEST = new HashMap<>();
 
     public static Phase phase() {
         return phase;
+    }
+
+    /** Whether heat 3 has been won: the branch is done. */
+    public static boolean champion() {
+        return champion;
+    }
+
+    /** What a run that was saved and loaded had won already. */
+    static void restore(int heat, boolean won) {
+        open = Math.max(1, Math.min(3, heat));
+        champion = won;
+    }
+
+    static void wonForTest(ServerLevel level) {
+        if (phase != Phase.IDLE) end(level, false);
+        restore(3, true);
     }
 
     static int openHeat() {
@@ -108,6 +125,7 @@ public final class Derby {
         rival = null;
         jockey = null;
         open = 1;
+        champion = false;
         java.util.Arrays.fill(LOST, 0);
         WINS.clear();
         BEST.clear();
@@ -384,6 +402,7 @@ public final class Derby {
         if (beaten) {
             WINS.merge(winner.name, 1, Integer::sum);
             open = Math.max(open, Math.min(3, heat + 1));
+            if (heat == 3) champion = true;
             LOST[heat] = 0;
         } else LOST[heat]++;
         for (Rider rider : RIDERS.values()) {

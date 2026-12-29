@@ -47,13 +47,8 @@ public final class Wings {
      */
     public record Guest(Wing wing, String host, String world) {}
 
-    /** The Frontier's saloon brawl. Its world has no layer yet, so it stands on another's map (docs/layers/frontier). */
-    private static final Wing LAST_CALL = new Wing(com.killclaude.rooms.content.frontier.LastCall.ID, () -> Levels.get(com.killclaude.rooms.content.frontier.LastCall.ID).join(), null, Blocks.BROWN_WOOL, 0x8A5A2B,
-            "A bar-room brawl in a saloon. Weapons count for little: the party fights with Tool Use, which grabs and throws the kegs.");
-
     private static final List<Guest> GUESTS = List.of(
-            new Guest(SAND_WORKS, "sandbox", "sandbox"),
-            new Guest(LAST_CALL, "sandbox", "frontier"));
+            new Guest(SAND_WORKS, "sandbox", "sandbox"));
 
     public static List<Guest> guests() {
         return GUESTS;

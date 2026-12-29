@@ -94,6 +94,8 @@ public final class Frontier {
         Town.build(site, s, land);
         Ranch.build(site, s);
         Gallery.build(site, s);
+        Places.build(site, s, land);
+        FrontierRun.build(site, s);
         plants(s, land);
         settle(s);
         fence(s, land);
@@ -253,6 +255,14 @@ public final class Frontier {
         site.camera("arrive", 0.5, 67, 175, 0, 84, 0);
         site.camera("eye_from_stop", 0.5, 67, 172, -112, 96, -5);
         site.camera("street", 0.5, 67, 150, 0, 70, 60);
+        site.camera("saloon_door", 4, 67, 94, -8, 67, 87);
+        site.camera("derby_prize", 80, 69, 70, 70, 66, 52);
+        site.camera("few_shot_prize", 19, 68, 90, 13, 66, 80);
+        site.camera("bell", -2, 69, 42, -6, 68, 20);
+        site.camera("store", -8.5, 67, 127.5, -16, 66, 120);
+        site.camera("wagon", 6, 68, 172, 16, 66, 166);
+        site.camera("wanted", -32, 70, 70, -46, 66, 60);
+        site.camera("corral_shrine", -102, 69, 130, -112, 66, 124);
         site.camera("station", 0, 74, 46, 0, 76, -20);
         site.camera("sun_through_eye", 20, 70, 6, -112, 86, -5);
         site.camera("under_eye", -80, 68, -22, -112, 100, -5);

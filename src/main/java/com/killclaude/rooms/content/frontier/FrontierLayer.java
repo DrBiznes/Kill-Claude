@@ -1,0 +1,25 @@
+package com.killclaude.rooms.content.frontier;
+
+import com.killclaude.layout.Layer;
+import com.killclaude.layout.Wings.Wing;
+import com.killclaude.rooms.content.cache.HoardArena;
+import java.util.List;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * The Frontier (docs/layers/frontier/README.md), started from the playground only until it has been played: no run's route leads here.
+ * The Derby and Few-Shot are won on the land, Last Call is through the saloon's doors, and until The Express is built another
+ * world's last boss waits on the turntable.
+ */
+public final class FrontierLayer {
+    private FrontierLayer() {}
+
+    public static final Wing DERBY = new Wing(FrontierRun.DERBY, null, null, Blocks.ORANGE_WOOL, 0xE08A3C,
+            "A horse race round the ranch against Odds-On on his clockwork horse, three heats, each harder. Carrots are the sprint. No fighting: the wool is won by winning heat three.");
+    public static final Wing FEW_SHOT = new Wing(FrontierRun.FEW_SHOT, null, null, Blocks.YELLOW_WOOL, 0xE8C63A,
+            "A shooting gallery with a lent pea shooter: three rounds of tin targets, each with a score to beat and thirty shots. No fighting: the wool is won by passing round three.");
+    public static final Wing LAST_CALL = new Wing(LastCall.ID, LastCall::build, null, Blocks.BROWN_WOOL, 0x8A5A2B,
+            "A bar-room brawl in a saloon. Weapons count for little: the party fights with Tool Use, which grabs and throws the kegs.");
+
+    public static final Layer LAYER = new Layer(Frontier.ID, List.of(), (map, buildings) -> Frontier.build(), List.of(DERBY, FEW_SHOT, LAST_CALL), List.of(HoardArena.COLLECTOR));
+}

@@ -28,7 +28,7 @@ final class LastCallRobot {
 
     static void branch(MinecraftServer server) {
         act(() -> server.tickRateManager().setTickRate(20));
-        Component refused = on(() -> RunManager.start(server, List.of(me()), "sandbox", RunSelfTest.SEED, StartingSet.BLADE, "branch/" + LastCall.ID));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "frontier", RunSelfTest.SEED, StartingSet.BLADE, "branch/" + LastCall.ID));
         if (refused != null) throw new RunSelfTest.Failed("start refused: " + refused.getString());
         until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
         waitTicks(60);

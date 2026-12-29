@@ -160,7 +160,13 @@ public final class Tracks {
                     bosses(Moment.boss("paper_dragon", "Paper Dragon", RELIC, FIREBUGS),
                             Moment.boss("magic_lantern", "Tall Tale", MUSIC_BOX, STAL),
                             Moment.boss("page_turner", "Stapler", CHIRP, POKOPOKO)),
-                    Moment.boss("fine_print_finale", "Ghostwriter", LABYRINTHINE, STRAD), true));
+                    Moment.boss("fine_print_finale", "Ghostwriter", LABYRINTHINE, STRAD), true),
+            // Stand-ins until The Frontier has songs of its own picked (docs/SOUND.md).
+            new World("frontier", Moment.of("frontier", "The Frontier", Choice.of(CRESCENT_DUNES, ECHO_IN_THE_WIND, BROMELIAD), Choice.of(STAND_TALL, WENDING, ONE_MORE_DAY)),
+                    bosses(Moment.boss("derby", "Odds-On", FAR, MALL),
+                            Moment.boss("few_shot", "Barker", MUSIC_BOX, CHIRP),
+                            Moment.boss("last_call", "Player Piano", CAT, BLOCKS)),
+                    Moment.boss("frontier_finale", "Express", PRECIPICE, STRAD), true));
 
     /** Bosses that have no song of their own yet share these out by the name of their branch. */
     private static final List<Track> SPARE = List.of(WATCHER, FEATHERFALL, ELD_UNKNOWN);

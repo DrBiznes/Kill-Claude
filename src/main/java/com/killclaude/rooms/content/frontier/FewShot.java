@@ -128,7 +128,7 @@ public final class FewShot {
     private static final int[] MISSED = new int[4];
     private static final Map<String, Integer> WINS = new HashMap<>();
     private static final Map<Integer, Map<String, Integer>> BEST = new HashMap<>();
-    private static boolean lastPassed;
+    private static boolean lastPassed, champion;
 
     public static Phase phase() {
         return phase;
@@ -166,6 +166,26 @@ public final class FewShot {
         return TARGETS.stream().noneMatch(target -> target.points < 0 && !target.down && target.box().clip(from, to).isPresent());
     }
 
+    /** Whether round 3 has been passed: the branch is done. */
+    public static boolean champion() {
+        return champion;
+    }
+
+    static void wonForTest(ServerLevel level) {
+        if (phase != Phase.IDLE) end(level);
+        restore(3, true);
+    }
+
+    static int openRound() {
+        return open;
+    }
+
+    /** What a run that was saved and loaded had passed already. */
+    static void restore(int next, boolean won) {
+        open = Math.max(1, Math.min(3, next));
+        champion = won;
+    }
+
     static void forget() {
         phase = Phase.IDLE;
         SHOOTERS.clear();
@@ -174,6 +194,7 @@ public final class FewShot {
         FOLDED.clear();
         AIMED.clear();
         open = 1;
+        champion = false;
         java.util.Arrays.fill(MISSED, 0);
         WINS.clear();
         BEST.clear();
@@ -681,6 +702,7 @@ public final class FewShot {
         phase = Phase.OVER;
         clock = 0;
         if (passed) {
+            if (round == 3) champion = true;
             WINS.merge(winner.name, 1, Integer::sum);
             open = Math.max(open, Math.min(3, round + 1));
             MISSED[round] = 0;
