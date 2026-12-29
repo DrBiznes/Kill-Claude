@@ -274,7 +274,7 @@ public final class Frontier {
         site.camera("church", -3, 68, 112, 8, 72, 105);
         site.camera("stage_line", -3, 68, 140, 8, 71, 150);
         site.camera("street_south", 0.5, 70, 44, 0, 68, 150);
-        site.camera("corral_shrine", -94, 70, 134, -112, 66, 124);
+        site.camera("corral_shrine", -92, 82, 144, -112, 66, 124);
         site.camera("boot_hill_top", -152, 99, -12, -152, 97, -26);
         site.camera("station", 0, 74, 46, 0, 76, -20);
         site.camera("sun_through_eye", 20, 70, 6, -112, 86, -5);
