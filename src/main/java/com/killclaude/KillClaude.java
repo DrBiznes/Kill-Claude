@@ -52,6 +52,7 @@ public final class KillClaude {
         com.killclaude.world.hub.host.HubClaude.init(modBus);
         com.killclaude.follower.WalkingClaude.init(modBus);
         com.killclaude.world.hub.bench.Bench.init(modBus);
+        com.killclaude.world.hub.arena.Arena.init(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.sound.SoundModule.init(modBus);
         com.killclaude.credits.Credits.init(modBus);
         com.killclaude.world.shop.Shopkeepers.init(modBus);

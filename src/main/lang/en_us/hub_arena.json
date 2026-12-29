@@ -1,0 +1,17 @@
+{
+  "killclaude.hub.sign.arena.1": "THE RING",
+  "killclaude.hub.sign.arena.2": "Your kit only.",
+  "killclaude.hub.sign.arena.3": "First to five.",
+  "killclaude.hub.sign.arena.4": "Be nice after.",
+  "killclaude.hub.arena.in": "You're in the ring. Your kit only, first to %s.",
+  "killclaude.hub.arena.out": "Out of the ring.",
+  "killclaude.hub.arena.beat": "%s beat %s. That's %s of %s.",
+  "killclaude.hub.arena.fled": "%2$s left the ring. A round for %1$s: %3$s of %4$s.",
+  "killclaude.hub.arena.won": "%s wins",
+  "killclaude.hub.arena.won.sub": "First to %s",
+  "killclaude.hub.arena.board": "THE RING",
+  "killclaude.hub.arena.board.empty": "Walk in. Your kit only.",
+  "killclaude.hub.arena.board.first": "First to %s",
+  "killclaude.hub.arena.board.won": "%s won the last one",
+  "killclaude.hub.arena.board.hits": "%s hits"
+}

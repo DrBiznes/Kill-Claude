@@ -138,6 +138,8 @@ public final class PlaygroundSelfTest {
             Map.entry("stats", StatsCheck::buttons),
             // The buttons that lead to both hubs, and the one that leads back.
             Map.entry("hub", HubScript::hub),
+            // The hub's PvP arena: the board with a made-up score, into the ring and out.
+            Map.entry("arena", ArenaScript::arena),
             // The worktables on the hub's path, as a player finds them at each point, and the sheet coming off.
             Map.entry("miniatures", MiniatureScript::miniatures),
             // The new hub's campfire and post office in both versions: everybody is there and talks, and a letter with a made-up address.
@@ -438,8 +440,8 @@ public final class PlaygroundSelfTest {
             // Their buttons lead elsewhere, and each has a part of its own: worlds, next_worlds, last_fight.
             if (board.station() instanceof com.killclaude.playground.stations.WorldStation || Set.of("rink", "last_fight").contains(board.station().id())) continue;
             for (PlacedButton b : board.buttons()) {
-                // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the miniature worlds (miniatures), the way home (road), the Old Town (old_town_board) and the room sets (sets).
-                if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("road/") || b.key().startsWith("miniatures/") || b.key().startsWith("old_town/") || b.key().startsWith("room_sets/") || b.key().startsWith("sand_works/")) continue;
+                // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the miniature worlds (miniatures), the way home (road), the Old Town (old_town_board), the PvP arena (arena) and the room sets (sets).
+                if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("road/") || b.key().startsWith("miniatures/") || b.key().startsWith("old_town/") || b.key().startsWith("hub_arena/") || b.key().startsWith("room_sets/") || b.key().startsWith("sand_works/")) continue;
                 then(20, player -> PlaygroundBuilder.toBoard(player, board.station().id()));
                 press(buttons, b.key(), 40);
                 // Some start a run or lead to the hub, and the next button is here.

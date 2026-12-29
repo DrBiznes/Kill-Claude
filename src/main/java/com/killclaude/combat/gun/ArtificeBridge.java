@@ -136,8 +136,8 @@ public final class ArtificeBridge {
         if (!source.is(GunTuning.CONVERTED_DAMAGE)) return;
         // The original hit never lands in a zone; the pipeline hit below replaces it.
         event.setCanceled(true);
-        // Player-caused only, and no friendly fire. Enemy gunmen would need their own rule (none in M1b).
-        if (!(source.getEntity() instanceof Player shooter) || target instanceof Player) return;
+        // Player-caused only, and no friendly fire outside the hub's arena. Enemy gunmen would need their own rule (none in M1b).
+        if (!(source.getEntity() instanceof Player shooter) || target instanceof Player other && !com.killclaude.combat.weapon.KitTargeting.duel.test(shooter, other)) return;
 
         Entity direct = source.getDirectEntity();
         boolean bullet = source.is(DamageSources.BULLET_DAMAGE_TYPE);
