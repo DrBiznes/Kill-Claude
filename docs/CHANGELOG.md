@@ -50,6 +50,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **New main menu:** Claude's workshop. Continue says which layer your run is in.
 - **What's new:** this list, behind the page icon on the main menu.
 - The pause menu is a floor plan.
+- **The rancher's book:** click him to pick, dress, paint and name any Subagent you own.
 - Item notifications are small tiles in the upper left.
 
 **Fixes**
