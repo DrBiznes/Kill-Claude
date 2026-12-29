@@ -266,6 +266,9 @@ public final class SnowGlobe {
                 player -> {}));
 
         site.arrival("boss", hx + 0.5, floorFeet + 4, hz + 5.5, 0);
+        site.hints(ID).step("foot", live -> !live.facts().has(ID, "foot")).step("garden", live -> !live.isCleared("globe_garden"))
+                .step("shelf", live -> !live.facts().has(ID, "shelf")).step("whiteout", live -> !live.isCleared("globe_whiteout"))
+                .step("boss", live -> !live.isCleared("globe_boss")).step("wool", live -> true);
     }
 
     /** Panels between brass ribs with the town's band over them, the same inside and out, and rings of darker wood in the floor. */

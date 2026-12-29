@@ -105,6 +105,8 @@ public final class IceHotel {
         site.buildings.put(ID, new Site.Building(ID, List.of(box(-118, CAVE - 4, -66, -82, 134, -14)), box(-79, LOBBY, -36, -78, LOBBY + 2, -32)));
         site.mapInsides.add(box(-118, CAVE - 4, -66, -82, 134, -14));
         site.onSetup.add(live -> live.memory().put(ID, new Rooms(live)));
+        site.hints(ID).step("corridor", live -> !live.facts().has(ID, "floor_1")).step("breakfast", live -> !live.facts().has(ID, "floor_2"))
+                .step("ballroom", live -> !live.facts().has(ID, "floor_3")).step("boss", live -> !live.isCleared("hotel_boss")).step("wool", live -> true);
     }
 
     public static Rooms of(LiveSite live) {

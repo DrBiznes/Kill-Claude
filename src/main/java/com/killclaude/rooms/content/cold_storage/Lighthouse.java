@@ -84,6 +84,8 @@ public final class Lighthouse {
         site.mapInsides.add(box(X0 - 1, LOW - 4, Z0 - 1, X1 + 1, LOW + 26, Z1 + 1));
         site.mapInsides.add(box(X1 + 1, DECK - 1, Z0 - 2, HOIST_X + 4, TOP - 4, Z1 + 1));
         site.onSetup.add(live -> live.play(new Works(live)));
+        site.hints(ID).step("hall", live -> !live.isCleared("lh_hall")).step("barrels", live -> !live.facts().has("progress", "lh_hoist"))
+                .step("summit", live -> !live.isCleared("lh_lamp")).step("slide", live -> !live.facts().has("progress", "lh_down")).step("wool", live -> true);
         site.camera("lh_hall", 84.5, 73, -16.5, 92, 67, -34);
         site.camera("lh_foot", 83.5, 66.5, -10.5, 90, 66, -30);
         site.camera("lh_stairs", 88.5, 76, -34.5, 84, 70, -16);
