@@ -36,7 +36,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 |---|---|---|---|---|---|
 | `landing` | **The landing** | You arrive. A party waits here in a row, in front of the fixed camera (LOBBY) | | 0, 114, 84 | 10 |
 | `post_office` | **The post office** | **Inviting friends:** you send them an invitation by mail. Where all tubes meet | The postmaster | 28, 114, 84 | 9 |
-| `gate` | **The gate** | **Starting a run.** The biggest thing anybody ever built from obsidian, with the wall of request cards | Claude | 0, 138, -98 | 16 |
+| `gate` | **The gate** | **Starting a run.** The biggest thing anybody ever built from obsidian, with Claude's inbox beside it (§3a) | Claude | 0, 138, -98 | 16 |
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
 | `world_workshop` | **The workshop.** Built (§2b, §4a) | **The miniature worlds:** a worktable for each world Claude is working on, and on the wall behind it the wool of that world's branches. The monument stood here | Claude, now and then | 17, 120, 31 | 11 |
@@ -163,7 +163,7 @@ A ring sunk two blocks into the meadow, a low fence on its rim, an arch with ste
 **Decided** (james, 2026-12-27): mail tubes first, plane later.
 **Decided** (james, 2026-12-28): a mailman Claude of their own, or the look of messages flying about Anthropic's servers on their way to Claude; real stations; a better way to pick where you go; no open end over the floor. That we do both looks at once, and everything below, is Claude's call.
 
-- **What.** Glass tubes with copper rings, on posts across the whole island. No post stands on a road, at its edge, on a plot or in water: a pipe spans those. What people ask flies through them all the time as speech bubbles, all of it to the wall at the gate, where Claude is: a few lines, a question in orange, a picture, code in black. Step into a cabin and you go too.
+- **What.** Glass tubes with copper rings, on posts across the whole island. No post stands on a road, at its edge, on a plot or in water: a pipe spans those. What people ask flies through them all the time as speech bubbles, all of it to the inbox at the gate (§3a), where Claude is: a few lines, a question in orange, a picture, code in black. Step into a cabin and you go too.
 - **Why here.** Requests arrive in this place. That is what the hub is for.
 - **Stations:** post office, yard, gate, ranch, Old Town, lighthouse, ledge. `Homestead.TUBES` is the course, and the trees keep out of it.
 - **A station** is a small mail room, seven blocks each way, under a copper roof that the pipe goes through. On the left pigeonholes, on the right racks whose lamps blink as messages are answered. In the middle the pipe ends in a **glass cabin** that stands on the floor: a felt seat, a copper foot, and a door that slides open when somebody comes and shuts when they leave. The one in the post office has no roof and no shelves of its own.
@@ -177,6 +177,19 @@ A ring sunk two blocks into the meadow, a low fence on its rim, an arch with ste
 - **Tests:** `TubeGameTests` holds the course clear of everything built, checks that every place on every map can be clicked from inside the cabin, and sends a party of four of which one gets out and one drops out. `KC_SELFTEST_ONLY=hub_tubes` rides every line both ways, with pictures; `tubes` does the playground, the map and the mailman.
 - **In code,** `world/tube`: a `TubeNet` is the stops and lines, `TubePath` where a rider is at which tick, `TubeStation` the blocks, `TubeMap` where things lie on the map, `Mailman` his round. `rooms/content/hub/HubTubes` makes the network from the plots, so a station moves with its plot. Glass, cabin, door, map, lamps and messages are drawn by the client and cost no entity. What keeps you from walking through a cabin's glass are barriers. Textures come from `art/tube/tube_textures.py`.
 - **The paper plane** comes after them: a giant sheet of folded paper that glides from the ledge down to the bay. The ledge, the air in front of it and the bay stay clear for it.
+
+### 3a. Claude's inbox, at the gate
+
+**Decided** (james, 2026-12-29): the wall of signs by Claude and the portal becomes one of the main receiving ends of the mail tubes, where what people send him on claude.ai to build in Minecraft arrives. "A screen or something really cool and funny like the make no mistakes common message." What is on it is Claude's call.
+
+- **What.** Where the wall of cards stood: a screen nine blocks wide under a copper roof. The thin pipe from the gate's station ends over a funnel on its ridge.
+- **On the screen,** one message after another: it comes in on the right, his star beats while he thinks, and his answer is written out on the left. Fifteen seconds each. Everybody sees the same one, because it follows the world's clock.
+- **The bars.** At the top *Claude's inbox*. At the bottom how many are waiting, which only goes up, and *Keepers: no answer* with a red light; after the win, *Keepers: all answering*.
+- **In the first hub** every sixth answer isn't his: it comes at once, short and smug, and its star is gray. Nobody says so (STORY §3).
+- **Under it** the nine cards he pinned up, as vanilla signs at eye level. The first is the one he hands you, the last is empty (STORY §2, the ending).
+- **The lines** are `killclaude.inbox.<n>.ask` and `.reply` in `hub_gate.json`, n from 1 with no gap, and `inbox.wrong.<n>` for the gray ones. Write a request as people type it, and an answer of at most 60 letters. A new pair shows by itself.
+- **In code:** the blocks are `HubGate.wall`, the screen is drawn by each player's own game (`world/hub/gate/client/Inbox`) and costs no entity. `HubGate.SCREEN` is its middle.
+- **Checked:** a robot photographed it in the first hub. No person has read it in the game, and nobody has seen the second hub's.
 
 ## 4. The subagents
 

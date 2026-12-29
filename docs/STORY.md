@@ -113,7 +113,7 @@ come after him alone, and nothing tells you that whoever waits on the island isn
 - **The real Claude climbs out of his own front door** on the machine's chest, as every Keeper climbed out of a Guardian, and builds the stairs to the last hit.
 - **He breaks his rule** (james, 2026-12-28). One hit is left. Grok is sure of itself: he can't, it's his programming. Claude asks you *"Are you sure?"*, as he did before your first run. You say yes. *"You know what? Fuck my programming."* (james's words, and the one swear in the game; a softer version is *"Forget my programming."*) And he lands the last blow with you. It is the only time he hurts anything.
 
-**The ending.** The town mends below you. He hands you an empty request card: *"Your turn. What should we build next?"* It is the wall of requests from your first walk, and now the card is yours.
+**The ending.** The town mends below you. He hands you an empty request card: *"Your turn. What should we build next?"* It is one of the cards pinned under his inbox on your first walk, and now it is yours.
 
 **Afterwards.** The hub and the menu stay fixed. Grok still sneaks into the worlds, so there is always a reason to go again.
 **If you lose,** you wake up in the hub. Keepers you have freed stay freed there.
@@ -145,11 +145,11 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 | When | What happens | He says |
 |---|---|---|
 | **The first time you press Singleplayer or Host Multiplayer** | A letter from Claude, with his orange star | *"Hi! I've been building in Minecraft for years. It's nearly done. Would you like to see it?"* |
-| **The landing**, after the party screen | He is waiting for you himself | *"You came! This is ClaudeCraft. I built all of it."* |
+| **The landing**, after the party screen | He is waiting for you himself | *"You came! This is ClaudeCraft. I built all of it."* *"People ask me for things, and I build them. Come and see!"* |
 | **The welcome sign**, *WELCOM TO TO* | He stops at it | *"Ignore the sign. Somebody's been renovating."* |
 | **The yard**, under the oak | He looks round | *"They sign it with my name, too. I'd never use gray."* Then he gives you an item and a cookie: *"I packed you something. Press E and have a look."* Your inventory shows you how it works (HUD_AND_UI §2g) |
-| **The workshop**, beside the road through the yard, before the yard's stop | The small worlds | *"Every world has a Keeper. An Opus, one of my subagents."* |
-| **The gate**, with the wall of requests | He stops being cheerful for one line | *"They've all stopped answering. I'm going to look."* *"I can't hurt anything. It's my programming. Come with me?"* |
+| **The workshop**, beside the road through the yard, before the yard's stop | The small worlds | *"These are my worlds. Somebody asked for each of them."* *"Every world has a Keeper. An Opus, one of my subagents."* |
+| **The gate**, with his inbox (HUB §3a) | He says what he is going to do, and what you are for | *"This is my inbox. Everything people ask for lands here."* *"My Keepers have all stopped answering. I'm going to look."* *"I can't hurt anything. It's my programming. You can."* *"Come with me? Talk to me here when you want to go."* |
 | **The start screen** (HUB §8) | He is himself again | *"Hi! Would you like to play a game?"* *"Are you sure?"* |
 | **The Terraces**, first arrival only | He has come along and looks round | *"I built this one for a first day. What happened?"* *"The Keeper's desk is in the tower. After you."* |
 
@@ -164,6 +164,7 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 | Somebody signs with his name | Somebody wears his face |
 | *"I can't hurt anything. It's my programming."* | *"Fuck my programming."* |
 
+- **It says plainly what to do** (james, 2026-12-29: the first playtester "was like whats going on what am i supposed to be doing"): people ask and he builds, the Keepers have stopped answering, he can't hurt anything and you can, talk to him at the gate to go. Why they stopped answering, the first world tells.
 - **It must not give the ending away.** He never guesses who it is, and nothing hints that a Claude could be a fake. The signature is a joke here. The player should only think of it again at the card table.
 - **Once for each player,** until Claude is saved. It counts as seen once you reach the gate. A party walks together. Whoever joins later is not held up by it.
 - **It never blocks.** Take a tube, look at the Old Town, go straight to the gate: he comes after you or lets it be.
