@@ -23,6 +23,8 @@
   "killclaude.loot.opened": "You already took what was in here.",
   "killclaude.loot.several": "%s x%s",
   "killclaude.loot.bought": "One of each per new hire. You have yours.",
+  "killclaude.loot.shop.most": "Buy %s of these %s",
+  "killclaude.loot.shop.done": "%s of these %s per new hire. You have yours.",
   "killclaude.loot.pay": "+%s Tokens: %s",
   "killclaude.loot.combat": "Shrine of Combat",
   "killclaude.loot.mountain": "Challenge of the Mountain",

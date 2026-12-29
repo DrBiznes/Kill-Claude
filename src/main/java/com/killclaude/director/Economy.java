@@ -53,6 +53,14 @@ public final class Economy {
     // By tier, Common first.
     private static final int[] SHOP_WEAPON = {20, 35, 55, 100}, SHOP_ITEM = {15, 20, 40, 80};
 
+    /**
+     * Of the things the seed puts in a shop, each player may buy this many (james, 2026-12-29: "you should only be able to buy two of
+     * the three"): all but one, and never more than two. Prices stay as they are.
+     */
+    public static int shopMost(int stands) {
+        return Math.max(1, Math.min(2, stands - 1));
+    }
+
     public static int shopPrice(LootRolls.Kind kind, @Nullable Tier tier, int layer) {
         int[] prices = switch (kind) {
             case WEAPON -> SHOP_WEAPON;

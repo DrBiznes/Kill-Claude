@@ -86,9 +86,11 @@ public final class EconomyGameTests {
         double chests = 0, shop = 0;
         for (long seed = 0; seed < SEEDS; seed++) {
             for (var kind : ChestDeal.deal(hub, seed, 0).values()) chests += Economy.chestPrice(kind, number) / (double) SEEDS;
-            for (var offer : SiteLoot.stock(hub, seed, number).values()) {
-                // Of what the locals sell each player may have one.
-                if (offer.goods().meal() == null) shop += offer.price() / (double) SEEDS / (offer.goods().shelf() == null ? 1 : LocalShop.Shelf.values().length);
+            var stock = SiteLoot.stock(hub, seed, number).values();
+            int gifts = (int) stock.stream().filter(o -> o.goods().meal() == null && o.goods().shelf() == null).count();
+            for (var offer : stock) {
+                // Of what the locals sell each player may have one, and of the seed's things all but one (Economy.shopMost): the average of those.
+                if (offer.goods().meal() == null) shop += offer.price() / (double) SEEDS * (offer.goods().shelf() == null ? Economy.shopMost(gifts) / (double) gifts : 1.0 / LocalShop.Shelf.values().length);
             }
         }
         // Halfway through the layer, at the usual pace.

@@ -43,9 +43,10 @@ The **big chest** is something else: free, opened by the first wool. Each player
 
 Three things float over their stands with name and price, so here you choose what you pay for: a passive, a weapon
 (with ammo if it is a gun) and a second passive, never the same one, at grade 2. The price follows the tier: a weapon 20, 35, 55 or 100, a passive 15, 20, 40 or 80, and more on later layers as chests do ([TIERS.md](TIERS.md) §4). The seed picks them, they
-are the same for everyone, and each player can buy each of them once. A stand empties when the whole party has bought.
+are the same for everyone, and **each player can buy two of the three** (**Decided**, james, 2026-12-29, as the locals' shop sells one; `Economy.shopMost`). Every stand says so under its price: "Buy 2 of these 3". Prices don't rise.
+A stand empties when nobody in the party can buy it any more.
 **The locals of each world run a second shop** with three set shelves, one purchase each: [LOCALS.md](LOCALS.md) §4. In the sums below it counts as one purchase of the average price.
-Who stands behind the counter, the shelf put aside and the theme of the shelves: [SHOPKEEPERS.md](SHOPKEEPERS.md). It opens with the run. The sign on the counter: *Gift shop. One of each per new hire. No returns.*
+Who stands behind the counter, the shelf put aside and the theme of the shelves: [SHOPKEEPERS.md](SHOPKEEPERS.md). It opens with the run. The sign on the counter: *Gift shop. Pick two. No returns.*
 
 Later (M3): more goods, ammo refills, a Heart Container.
 
@@ -125,9 +126,11 @@ players. It fails if a branch pays less than 95% or more than 115% of its 200, o
 |---|---|---|---|---|
 | Combat shrine | 76 | 114 | 171 | 171 |
 | One branch | 200 | 301 | 450 | 450 |
-| **Earned,** with two branches | **506** | **738** | **1105** | **1071** |
-| All chests, and the shop | 355 + 156 | 656 + 246 | 949 + 370 | 953 + 374 |
-| So it pays for | 99% | 82% | 84% | 81% |
+| **Earned,** with two branches | **506** | **738** | **1139** | **1071** |
+| All chests, and the shop | 355 + 123 | 656 + 199 | 949 + 298 | 953 + 301 |
+| So it pays for | 106% | 86% | 91% | 85% |
+
+The shop counts as the two of its three things that a player may buy, at the average price, and the locals' as one. Until 2026-12-29 it counted all three: 156, 246, 370 and 374.
 
 The later worlds sell more, not dearer: their secrets hold two chests on top of the ten in the open, and The Terraces has no secrets. Before the equation a branch paid 195, 254, 532 and 419.
 It counts every coin as picked up and leaves out food (two helpings are 30 Tokens on layer 1), the weapon shrine, a third branch and what you bring along.

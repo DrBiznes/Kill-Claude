@@ -275,6 +275,8 @@ public final class SiteLoot implements SavePart {
         Component name = count == 1 ? tier == null ? offer.stack().getHoverName() : offer.stack().getHoverName().copy().withColor(tier.color) : Component.translatable("killclaude.loot.several", offer.stack().getHoverName(), count);
         var text = Component.empty().append(name).append("\n").append(Component.translatable("killclaude.loot.price", offer.price()));
         if (whose != null) text.append("\n").append(Component.translatable("killclaude.loot.aside", whose));
+        // On every stand, so that it is read before the first is bought (james, 2026-12-29).
+        if (gift(offer.goods()) && Economy.shopMost(gifts()) < gifts()) text.append("\n").append(Component.translatable("killclaude.loot.shop.most", Economy.shopMost(gifts()), gifts()).withStyle(s -> s.withColor(0xC9BFAE)));
         sign(pos, text, 0xFFD98A);
     }
 
@@ -322,10 +324,25 @@ public final class SiteLoot implements SavePart {
         return locals;
     }
 
-    /** Whether this player can't buy this any more: they have it, or in the locals' shop something else from there. */
+    /** Whether this player can't buy this any more: they have it, or as many from that shop as it sells to one player. */
     public boolean had(Offer offer, ServerPlayer player) {
-        if (offer.goods().shelf() == null) return live.facts().has(GOODS, offer.goods().id(), player);
-        return live.site.goods.stream().anyMatch(g -> g.shelf() != null && live.facts().has(GOODS, g.id(), player));
+        if (offer.goods().meal() != null) return false;
+        if (offer.goods().shelf() != null) return live.site.goods.stream().anyMatch(g -> g.shelf() != null && live.facts().has(GOODS, g.id(), player));
+        return live.facts().has(GOODS, offer.goods().id(), player) || bought(player) >= Economy.shopMost(gifts());
+    }
+
+    /** The stands of the shop that the seed fills: no helping of food, no shelf of the locals. */
+    private static boolean gift(Site.Goods goods) {
+        return goods.meal() == null && goods.shelf() == null;
+    }
+
+    private int gifts() {
+        return (int) offers.values().stream().filter(o -> gift(o.goods())).count();
+    }
+
+    /** How many of the seed's things this player has bought here. */
+    private int bought(ServerPlayer player) {
+        return (int) offers.values().stream().filter(o -> gift(o.goods()) && live.facts().has(GOODS, o.goods().id(), player)).count();
     }
 
     private void chest(String id, ChestKind kind, BlockPos pos, Direction facing, boolean shines) {
@@ -395,7 +412,9 @@ public final class SiteLoot implements SavePart {
         boolean theirs = offer.goods().shelf() != null;
         Vendor keeper = theirs ? locals.keeper() : staff.of(offer.goods());
         if (had(offer, player)) {
-            refuse(player, Component.translatable(theirs ? "killclaude.local.one" : "killclaude.loot.bought"));
+            boolean thisOne = live.facts().has(GOODS, offer.goods().id(), player);
+            refuse(player, theirs ? Component.translatable("killclaude.local.one") : thisOne ? Component.translatable("killclaude.loot.bought")
+                    : Component.translatable("killclaude.loot.shop.done", Economy.shopMost(gifts()), gifts()));
             if (keeper != null) keeper.alreadyHad();
             return;
         }
@@ -513,7 +532,8 @@ public final class SiteLoot implements SavePart {
 
     private void finishIfAllHad(Offer offer) {
         if (!live.run.party().stream().allMatch(p -> had(offer, p))) return;
-        if (offer.goods().shelf() == null) use(offer.goods().pos());
+        // With the last one a player may buy, every other stand is done for them as well.
+        if (offer.goods().shelf() == null) offers.values().stream().filter(o -> gift(o.goods()) && live.run.party().stream().allMatch(p -> had(o, p))).forEach(o -> use(o.goods().pos()));
         else offers.values().stream().filter(o -> o.goods().shelf() != null).forEach(o -> use(o.goods().pos()));
     }
 
