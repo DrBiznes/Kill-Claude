@@ -12,6 +12,7 @@ public final class FrontierClient {
         // The horse is Minecraft's own (james, 2026-12-28).
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(FrontierModule.HORSE.get(), HorseRenderer::new);
+            event.registerEntityRenderer(FrontierModule.FUSE_STICK.get(), StickRenderer::new);
             event.registerEntityRenderer(FrontierModule.TIN.get(), context -> new TinRenderer(context, false));
             event.registerEntityRenderer(FrontierModule.TIN_MACHINE.get(), context -> new TinRenderer(context, true));
         });

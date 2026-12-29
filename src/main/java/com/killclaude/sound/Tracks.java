@@ -165,7 +165,8 @@ public final class Tracks {
             new World("frontier", Moment.of("frontier", "The Frontier", Choice.of(CRESCENT_DUNES, ECHO_IN_THE_WIND, BROMELIAD), Choice.of(STAND_TALL, WENDING, ONE_MORE_DAY)),
                     bosses(Moment.boss("derby", "Odds-On", FAR, MALL),
                             Moment.boss("few_shot", "Barker", MUSIC_BOX, CHIRP),
-                            Moment.boss("last_call", "Player Piano", CAT, BLOCKS)),
+                            Moment.boss("last_call", "Player Piano", CAT, BLOCKS),
+                            Moment.boss("short_fuse", "Stamp Mill", MELLOHI, RELIC)),
                     Moment.boss("frontier_finale", "Express", PRECIPICE, STRAD), true));
 
     /** Bosses that have no song of their own yet share these out by the name of their branch. */

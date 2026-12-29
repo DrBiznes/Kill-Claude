@@ -1,0 +1,109 @@
+package com.killclaude.dev;
+
+import static com.killclaude.dev.RunSelfTest.act;
+import static com.killclaude.dev.RunSelfTest.check;
+import static com.killclaude.dev.RunSelfTest.log;
+import static com.killclaude.dev.RunSelfTest.me;
+import static com.killclaude.dev.RunSelfTest.on;
+import static com.killclaude.dev.RunSelfTest.quick;
+import static com.killclaude.dev.RunSelfTest.until;
+import static com.killclaude.dev.RunSelfTest.waitTicks;
+
+import com.killclaude.KcIds;
+import com.killclaude.rooms.content.frontier.Dynamite;
+import com.killclaude.rooms.content.frontier.FrontierModule;
+import com.killclaude.rooms.content.frontier.ShortFuse;
+import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.rooms.level.Site;
+import com.killclaude.run.Run;
+import com.killclaude.run.RunManager;
+import com.killclaude.run.kits.StartingSet;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.phys.Vec3;
+
+/** A robot solves Short Fuse with real sticks and wins its fights: gradlew runRunSelfTest -Pboss=branch/short_fuse. */
+final class ShortFuseRobot {
+    private ShortFuseRobot() {}
+
+    static void branch(MinecraftServer server) {
+        act(() -> server.tickRateManager().setTickRate(20));
+        Component refused = on(() -> RunManager.start(server, List.of(me()), "frontier", RunSelfTest.SEED, StartingSet.BLADE, "branch/" + ShortFuse.ID));
+        if (refused != null) throw new RunSelfTest.Failed("start refused: " + refused.getString());
+        until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+        waitTicks(60);
+        Run run = RunManager.current();
+        LiveSite live = on(() -> run.sites().stream().filter(s -> s.site.id.equals(ShortFuse.ID)).findFirst().orElseThrow());
+        check(shut(live, "fuse_out"), "the way on is open before the sticks are taken");
+        Site.Interact rack = live.site.interacts.stream().filter(i -> i.id().equals("rack")).findFirst().orElseThrow();
+        act(() -> rack.action().accept(live, me()));
+        waitTicks(10);
+        check(on(() -> me().getInventory().countItem(FrontierModule.DYNAMITE.get())) == Dynamite.MOST, "the rack gave no five sticks");
+        check(!shut(live, "fuse_out"), "the sticks are taken and the way on is shut");
+
+        // Room 1. One rock alone falls shut again; both within a second stay broken.
+        put(run, live, 0.5, 2, 28.5);
+        waitTicks(20);
+        stick(live, -8.5, 1.2, 35.5, 20);
+        waitTicks(30);
+        check(!shut(live, "rock_a"), "a stick at the rock did not break it");
+        quick("short_fuse_one_rock");
+        waitTicks(50);
+        check(shut(live, "rock_a") && shut(live, "walls_out"), "one rock alone stayed broken");
+        stick(live, -8.5, 1.2, 35.5, 60);
+        waitTicks(20);
+        stick(live, 9.5, 1.2, 35.5, 60);
+        waitTicks(90);
+        check(!shut(live, "rock_a") && !shut(live, "rock_b") && !shut(live, "walls_out"), "both rocks a second apart, and the way on is shut");
+        quick("short_fuse_walls");
+
+        // Room 2. Sticks behind the cart until it is on the plate.
+        put(run, live, 6.5, 2, 70.5);
+        waitTicks(40);
+        int sticks = 0;
+        for (; sticks < 12 && shut(live, "cart_out"); sticks++) {
+            Vec3 cart = cart(live);
+            log("  short fuse: the cart is at {}", cart);
+            if (cart == null) break;
+            stick(live, cart.x, cart.y - 0.3, cart.z - 1.6, 20);
+            waitTicks(70);
+            if (sticks == 0) quick("short_fuse_cart");
+        }
+        check(!shut(live, "cart_out"), "after " + sticks + " sticks the cart is not on the plate");
+        log("  short fuse: {} sticks sent the cart to the plate", sticks);
+
+        // Rooms 3 and 4.
+        for (Site.Fight fight : live.site.fights) {
+            RunSelfTest.fights(run, live, f -> f == fight);
+            waitTicks(40);
+            quick("short_fuse_" + fight.id());
+            check(on(() -> live.isCleared(fight.id())), "the fight " + fight.id() + " was not won");
+            for (String door : fight.opens()) check(!shut(live, door), "the fight " + fight.id() + " is won and " + door + " is shut");
+        }
+        log("  short fuse: both puzzles solved with sticks, both fights won");
+        act(RunManager::quit);
+        waitTicks(20);
+    }
+
+    private static void put(Run run, LiveSite live, double x, double y, double z) {
+        act(() -> run.teleport(me(), live.site.world(new Vec3(x, y, z)), 0));
+    }
+
+    private static void stick(LiveSite live, double x, double y, double z, int fuse) {
+        act(() -> Dynamite.set(live.level, live.site.world(new Vec3(x, y, z)), fuse, me()));
+    }
+
+    /** Where the cart is, in the level. */
+    private static Vec3 cart(LiveSite live) {
+        return on(() -> {
+            java.util.UUID id = live.bodyId("cart");
+            var info = id == null ? null : com.killclaude.physics.SableBridge.info(live.level, id);
+            return info == null ? null : info.position().subtract(Vec3.atLowerCornerOf(live.site.origin));
+        });
+    }
+
+    private static boolean shut(LiveSite live, String door) {
+        return on(() -> !live.level.getBlockState(live.site.world(live.site.doors.get(door).cells().getFirst())).isAir());
+    }
+}

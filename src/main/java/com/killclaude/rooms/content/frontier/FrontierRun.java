@@ -54,6 +54,7 @@ public final class FrontierRun {
         site.arrival("in_" + DERBY, Ranch.LINE_X - 2.5, F + 1, Ranch.MID_Z + Ranch.BEND - 1, -90);
         site.arrival("in_" + FEW_SHOT, Gallery.COUNTER - 1.5, F + 1, 88.5, -90);
         saloon(site, s);
+        mine(site, s);
         prize(site, s, DERBY, DERBY_WOOL, Direction.SOUTH);
         prize(site, s, FEW_SHOT, SHOT_WOOL, Direction.SOUTH);
         button(site, s, "derby_start", DERBY_BUTTON, Direction.WEST, "killclaude.sign.frontier_derby", (live, player) -> {
@@ -159,6 +160,14 @@ public final class FrontierRun {
         site.door("gate_" + LastCall.ID, -7, F + 1, 86, -7, F + 3, 88, Blocks.MANGROVE_PLANKS.defaultBlockState(), true);
         site.portals.add(new Site.Portal("gate_" + LastCall.ID, box(-20, F + 1, 82, -11, F + 3, 92), true, "wing:" + LastCall.ID));
         for (int z = 81; z <= 93; z += 4) s.set(-22, F + 4, z, Blocks.OCHRE_FROGLIGHT);
+    }
+
+    /** Short Fuse is down the mine in the foot of the Rim. */
+    private static void mine(Site site, Sculpt s) {
+        int x = -122, f = F + 7;
+        way(site, ShortFuse.ID, new Vec3(x + 0.5, f, -119.5), 0, new Vec3(x + 0.5, f + 5.5, -119.5));
+        site.door("gate_" + ShortFuse.ID, x - 2, f, -122, x + 2, f + 3, -122, Blocks.DARK_OAK_PLANKS.defaultBlockState(), true);
+        site.portals.add(new Site.Portal("gate_" + ShortFuse.ID, box(x - 2, f, -127, x + 2, f + 2, -124), true, "wing:" + ShortFuse.ID));
     }
 
     // ---- The wools won on the land ----------------------------------------------------------------

@@ -284,6 +284,7 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/hourglass")) SandboxRobot.hourglass(server);
             else if (BOSS.equals("branch/toy_boat")) SandboxRobot.toyBoat(server);
                     else if (BOSS.equals("branch/last_call")) LastCallRobot.branch(server);
+                    else if (BOSS.equals("branch/short_fuse")) ShortFuseRobot.branch(server);
                     else stargazer();
                 } catch (RuntimeException e) {
                     problem("the boss: " + e);

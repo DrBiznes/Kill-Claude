@@ -30,6 +30,11 @@ public final class FrontierModule {
     public static final DeferredHolder<EntityType<?>, EntityType<TinEntity>> TIN_MACHINE = ENTITIES.register("tin_machine",
             () -> EntityType.Builder.<TinEntity>of(TinEntity::new, MobCategory.MISC).sized(1.2f, 2f).clientTrackingRange(12).updateInterval(1).noSave().build("tin_machine"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<FuseStick>> FUSE_STICK = ENTITIES.register("fuse_stick",
+            () -> EntityType.Builder.<FuseStick>of(FuseStick::new, MobCategory.MISC).sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(2).noSave().build("fuse_stick"));
+
+    public static final DeferredItem<Dynamite> DYNAMITE = ITEMS.register("dynamite", () -> new Dynamite(new Item.Properties().stacksTo(Dynamite.MOST)));
+
     public static final DeferredItem<RanchCarrotItem> CARROT = ITEMS.register("ranch_carrot", () -> new RanchCarrotItem(new Item.Properties().stacksTo(RanchCarrotItem.MOST)));
 
     /**

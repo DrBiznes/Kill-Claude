@@ -21,5 +21,8 @@ public final class FrontierLayer {
     public static final Wing LAST_CALL = new Wing(LastCall.ID, LastCall::build, null, Blocks.BROWN_WOOL, 0x8A5A2B,
             "A bar-room brawl in a saloon. Weapons count for little: the party fights with Tool Use, which grabs and throws the kegs.");
 
-    public static final Layer LAYER = new Layer(Frontier.ID, List.of(), (map, buildings) -> Frontier.build(), List.of(DERBY, FEW_SHOT, LAST_CALL), List.of(HoardArena.COLLECTOR));
+    public static final Wing SHORT_FUSE = new Wing(ShortFuse.ID, ShortFuse::build, null, Blocks.RED_WOOL, 0xC0392B,
+            "A mine, and the world's puzzle. The party is lent dynamite: set a stick, cut its fuse to 1, 3 or 6 seconds. Blasts break gold-flecked rock, throw an ore cart along its trench and hurt enemies; timing them is the puzzle.");
+
+    public static final Layer LAYER = new Layer(Frontier.ID, List.of(), (map, buildings) -> Frontier.build(), List.of(DERBY, FEW_SHOT, LAST_CALL, SHORT_FUSE), List.of(HoardArena.COLLECTOR));
 }
