@@ -81,6 +81,9 @@ public final class Facts {
         WEAPONS.put("dark_mode", "wand, splinters of night, and a slow dark moon that eats shots and bursts");
         WEAPONS.put("prompt_wand", "wand, plain straight bolts, and a lance through everyone in a line");
         WEAPONS.put("stack_overflow", "wand, each cast in a row sends one more seeking spark up to five, and lightning on everyone near");
+        WEAPONS.put("floating_point", "wand, heavy balls that throw enemies into the air, and a circle where everyone floats up and is thrown at the floor");
+        WEAPONS.put("overclock", "wand, a stream of fire at close range, and rings of fire pillars that break out round its owner");
+        WEAPONS.put("cutting_edge", "wand, wide crescents of light that go through everyone, and a sword of light ten blocks long swung across the room");
         WEAPONS.put("cherry_picks", "small throwing picks, they stick in enemies and walls and all fly back at once");
         WEAPONS.put("throw_exception", "a javelin, aimed long it goes through a whole row, can leap back and throw three");
     }

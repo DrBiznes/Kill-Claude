@@ -46,6 +46,12 @@ final class SpellScript {
         cast("completion", com.killclaude.combat.spell.SpellModule.PROMPT_WAND.get(), true, 1, 24);
         cast("stack", com.killclaude.combat.spell.SpellModule.STACK_OVERFLOW.get(), false, 40, 20);
         cast("overflow", com.killclaude.combat.spell.SpellModule.STACK_OVERFLOW.get(), true, 1, 30);
+        cast("weight", com.killclaude.combat.spell.SpellModule.FLOATING_POINT.get(), false, 20, 20);
+        cast("rounding error", com.killclaude.combat.spell.SpellModule.FLOATING_POINT.get(), true, 1, 44);
+        cast("fire stream", com.killclaude.combat.spell.SpellModule.OVERCLOCK.get(), false, 30, 10);
+        cast("thermal runaway", com.killclaude.combat.spell.SpellModule.OVERCLOCK.get(), true, 1, 40);
+        cast("crescent", com.killclaude.combat.spell.SpellModule.CUTTING_EDGE.get(), false, 24, 20);
+        cast("bleeding edge", com.killclaude.combat.spell.SpellModule.CUTTING_EDGE.get(), true, 1, 30);
         cast("meteor shower", com.killclaude.combat.spell.SpellModule.SCROLL_OF_METEOR_SHOWER.get(), false, 1, 84);
         cast("spark", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), false, 16, 20);
         cast("thunderstrike", com.killclaude.combat.spell.SpellModule.SPARK_WAND.get(), true, 1, 28);

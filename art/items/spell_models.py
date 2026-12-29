@@ -132,6 +132,27 @@ def wands():
         e.append(box(8 + dx * 2.2, 13 + tall / 2, 8 + dz * 2.2, 1.3, tall, 1.3, "frost", (axis, -22.5 * s if axis == "z" else 22.5 * s)))
     save("frost_wand", e, WAND)
 
+    # Floating Point: a silver rod whose head has let go of it. A dark stone hangs over the tip in a tilted ring, and crumbs hang round it.
+    e = shaft("silver", "steel", 12)
+    e += [box(8, 12.6, 8, 3.2, 1.2, 3.2, "steel"), box(8, 13.6, 8, 2.2, 0.8, 2.2, "void")]
+    e += [box(8, 19.4, 8, 8.4, 0.8, 1.4, "void", ("z", 22.5)), box(8, 19.4, 8, 1.4, 0.8, 8.4, "void", ("x", -22.5))]
+    e += gem(19.4, 3.0, "ink") + [box(8, 19.4, 8, 1.5, 1.5, 3.4, "void"), box(8, 19.4, 8, 3.4, 1.5, 1.5, "void")]
+    e += [box(3.6, 24.2, 8, 1.2, 1.2, 1.2, "steel", ("z", 45)), box(12.2, 25.6, 7, 0.9, 0.9, 0.9, "silver", ("x", 45)), box(9.4, 16, 10.4, 0.8, 0.8, 0.8, "steel", ("y", 45))]
+    save("floating_point", e, WAND)
+
+    # Overclock: a burnt rod with a heat sink for a head. The fins can't keep up: there is fire between them and out of the top.
+    e = shaft("char", "steel", 12)
+    e += [box(8, 12.6, 8, 4.4, 1.2, 4.4, "steel"), box(8, 18.2, 8, 1.8, 10, 1.8, "fire")]
+    e += [box(8, 14.4 + i * 1.9, 8, 6.4 - (i % 2) * 0.8, 0.8, 6.4 - (i % 2) * 0.8, "steel") for i in range(5)]
+    e += [box(8, 23.6, 8, 3.2, 1, 3.2, "char"), box(8, 25.4, 8, 1.6, 2.6, 1.6, "fire", ("y", 45)), box(6.9, 24.8, 8.8, 0.8, 1.6, 0.8, "fire"), box(9.2, 24.6, 7.1, 0.7, 1.2, 0.7, "fire")]
+    save("overclock", e, WAND)
+
+    # Cutting Edge: the hilt of a sword, with a short blade of light where the steel should be. The rest of it comes when called.
+    e = shaft("ivory", "brass", 11)
+    e += [box(8, 11.8, 8, 9.6, 1.4, 2.2, "brass"), box(3.0, 12.6, 8, 1.4, 2.6, 1.8, "brass"), box(13.0, 12.6, 8, 1.4, 2.6, 1.8, "brass"), box(8, 11.8, 8, 2.4, 2.4, 2.8, "light", ("z", 45))]
+    e += [box(8, 19.4, 8, 3.0, 13.6, 0.7, "light"), box(8, 19.4, 8, 1.2, 14.4, 1.3, "light"), box(8, 26.4, 8, 2.1, 2.1, 0.7, "light", ("z", 45))]
+    save("cutting_edge", e, WAND)
+
 
 def heavy_load():
     """A stick far too thin for the boulder that is tied to its top. The stone looks at whoever carries it."""

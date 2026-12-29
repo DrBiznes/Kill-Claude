@@ -239,6 +239,9 @@ public final class WeaponGameTests {
         tier(helper, "heavy_load", wand(SpellTuning.ROCK_DAMAGE, SpellTuning.ROCK_COOLDOWN, SpellTuning.LOAD_DAMAGE, SpellTuning.LOAD_RECHARGE), uncommon);
         tier(helper, "dark_mode", wand(SpellTuning.NIGHT_SPLINTERS * SpellTuning.NIGHT_DAMAGE, SpellTuning.NIGHT_COOLDOWN, SpellTuning.MOON_BURST_DAMAGE, SpellTuning.MOON_RECHARGE), rare);
         tier(helper, "prompt_wand", wand(SpellTuning.PROMPT_DAMAGE, SpellTuning.PROMPT_COOLDOWN, SpellTuning.LANCE_DAMAGE, SpellTuning.LANCE_RECHARGE), common);
+        tier(helper, "floating_point", wand(SpellTuning.FLOAT_DAMAGE, SpellTuning.FLOAT_COOLDOWN, SpellTuning.ROUND_DAMAGE, SpellTuning.ROUND_RECHARGE), rare);
+        tier(helper, "overclock", wand(SpellTuning.BREATH_DAMAGE, SpellTuning.BREATH_COOLDOWN, SpellTuning.RUNAWAY_DAMAGE, SpellTuning.RUNAWAY_RECHARGE), rare * TierPower.AREA);
+        tier(helper, "cutting_edge", wand(SpellTuning.CRESCENT_DAMAGE, SpellTuning.CRESCENT_COOLDOWN, SpellTuning.SWORD_DAMAGE, SpellTuning.SWORD_RECHARGE), legendary);
         tier(helper, "stack_overflow", wand(SpellTuning.STACK_MOST * SpellTuning.STACK_DAMAGE, SpellTuning.STACK_COOLDOWN, SpellTuning.OVERFLOW_DAMAGE, SpellTuning.OVERFLOW_RECHARGE), legendary * TierPower.SEEKING);
 
         tier(helper, "cherry_picks", ThrownTuning.PICK_DAMAGE * 20 / ThrownTuning.PICK_COOLDOWN, common);

@@ -80,7 +80,7 @@ public final class SpellItems {
 
     // --- Wands ----------------------------------------------------------------------------------
 
-    public enum Wand { SPARK, EMBER, FROST, HEAVY_LOAD, DARK_MODE, ECHO, STATIC, PROMPT, STACK_OVERFLOW }
+    public enum Wand { SPARK, EMBER, FROST, HEAVY_LOAD, DARK_MODE, ECHO, STATIC, PROMPT, STACK_OVERFLOW, FLOATING_POINT, OVERCLOCK, CUTTING_EDGE }
 
     /**
      * LMB is unlimited casts on a short cooldown, and holding it keeps casting. RMB is the wand's big
@@ -116,6 +116,14 @@ public final class SpellItems {
                 case ECHO -> { Spells.echo(player); attackCooldown(player, SpellTuning.ECHO_COOLDOWN); }
                 case PROMPT -> { Spells.prompt(player); attackCooldown(player, SpellTuning.PROMPT_COOLDOWN); }
                 case STACK_OVERFLOW -> { Spells.stack(player); attackCooldown(player, SpellTuning.STACK_COOLDOWN); }
+                case FLOATING_POINT -> { Spells.weight(player); attackCooldown(player, SpellTuning.FLOAT_COOLDOWN); }
+                case CUTTING_EDGE -> { Spells.crescent(player); attackCooldown(player, SpellTuning.CRESCENT_COOLDOWN); }
+                case OVERCLOCK -> {
+                    Spells.breath(player);
+                    attackCooldown(player, SpellTuning.BREATH_COOLDOWN);
+                    // A stream, not casts: the arm stays up, and it counts as a cast three times a second.
+                    if (player.level().getGameTime() % 12 >= SpellTuning.BREATH_COOLDOWN) return;
+                }
                 default -> { return; }
             }
             player.swing(InteractionHand.MAIN_HAND, true);
@@ -136,6 +144,9 @@ public final class SpellItems {
                 case DARK_MODE -> SpellTuning.MOON_RECHARGE;
                 case PROMPT -> SpellTuning.LANCE_RECHARGE;
                 case STACK_OVERFLOW -> SpellTuning.OVERFLOW_RECHARGE;
+                case FLOATING_POINT -> SpellTuning.ROUND_RECHARGE;
+                case OVERCLOCK -> SpellTuning.RUNAWAY_RECHARGE;
+                case CUTTING_EDGE -> SpellTuning.SWORD_RECHARGE;
                 default -> 0;
             };
         }
@@ -153,6 +164,9 @@ public final class SpellItems {
                 case DARK_MODE -> Spells.moon(player);
                 case PROMPT -> Spells.lance(player);
                 case STACK_OVERFLOW -> Spells.overflow(player);
+                case FLOATING_POINT -> Spells.roundingError(player);
+                case OVERCLOCK -> Spells.runaway(player);
+                case CUTTING_EDGE -> Spells.greatsword(player);
                 default -> { return; }
             }
             double rate = Math.max(0.1, Combat.api().stats(player).get(Stat.COOLDOWN_RATE));

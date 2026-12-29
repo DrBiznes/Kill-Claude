@@ -135,6 +135,58 @@ public final class SpellTuning {
     /** With nobody near it comes down where you aim, on whoever stands this close. */
     public static final double OVERFLOW_LONE_RADIUS = 3.5;
 
+    // Floating Point (Rare): a ball of weight that throws whom it hits into the air
+    public static final int FLOAT_COOLDOWN = 10;
+    public static final double FLOAT_DAMAGE = 16;
+    public static final double FLOAT_SPEED = 1.5;
+    /** Blocks per tick upward for whoever it hits, unless they are heavy. */
+    public static final double FLOAT_TOSS = 0.45;
+
+    // Its big spell, Rounding Error: everyone in a circle floats up, and is thrown at the floor
+    public static final int ROUND_RECHARGE = 200;
+    public static final int ROUND_HOLD = 24;
+    public static final double ROUND_RADIUS = 6;
+    /** How high they are held over the floor. */
+    public static final double ROUND_HEIGHT = 3;
+    public static final double ROUND_DAMAGE = 60;
+
+    // Overclock (Rare): a stream of fire for as long as you hold it
+    public static final int BREATH_COOLDOWN = 4;
+    public static final double BREATH_DAMAGE = 5;
+    public static final double BREATH_RANGE = 7.5;
+    /** Half the stream's width at your hand, and how much wider it gets with every block. */
+    public static final double BREATH_NARROW = 0.6, BREATH_WIDENS = 0.3;
+    /** Five hits a second: each counts for this much of a hit for items. */
+    public static final double BREATH_PROC = 0.5;
+
+    // Its big spell, Thermal Runaway: rings of fire pillars round you, each further out than the last
+    public static final int RUNAWAY_RECHARGE = 200;
+    public static final int RUNAWAY_WINDUP = 6;
+    public static final int RUNAWAY_RINGS = 3;
+    /** Blocks from one ring to the next, and ticks. */
+    public static final double RUNAWAY_STEP = 2.6;
+    public static final int RUNAWAY_EVERY = 5;
+    public static final double RUNAWAY_HEIGHT = 5;
+    public static final double RUNAWAY_DAMAGE = 44;
+
+    // Cutting Edge (Legendary): a wide crescent of light that goes through everyone
+    public static final int CRESCENT_COOLDOWN = 12;
+    public static final double CRESCENT_DAMAGE = 22;
+    public static final double CRESCENT_SPEED = 1.6;
+    public static final int CRESCENT_LIFE = 16;
+    public static final double CRESCENT_HALF_WIDTH = 1.3;
+
+    // Its big spell, Bleeding Edge: a sword of light as long as a room, swung from right to left
+    public static final int SWORD_RECHARGE = 200;
+    public static final int SWORD_WINDUP = 8;
+    public static final int SWORD_SWING = 6;
+    public static final double SWORD_LENGTH = 10;
+    /** Degrees, half to either side of where you look. */
+    public static final double SWORD_ARC = 160;
+    /** Whoever is no further above or below you than this is in its way. */
+    public static final double SWORD_TALL = 3;
+    public static final double SWORD_DAMAGE = 80;
+
     // Echo Wand (Echo)
     public static final int ECHO_COOLDOWN = 30;
     public static final double ECHO_DAMAGE = 7;

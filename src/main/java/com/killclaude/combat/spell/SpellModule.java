@@ -51,6 +51,9 @@ public final class SpellModule {
     public static final DeferredItem<WandItem> DARK_MODE = wand("dark_mode", Wand.DARK_MODE, Tier.RARE);
     public static final DeferredItem<WandItem> PROMPT_WAND = wand("prompt_wand", Wand.PROMPT, Tier.COMMON);
     public static final DeferredItem<WandItem> STACK_OVERFLOW = wand("stack_overflow", Wand.STACK_OVERFLOW, Tier.LEGENDARY);
+    public static final DeferredItem<WandItem> FLOATING_POINT = wand("floating_point", Wand.FLOATING_POINT, Tier.RARE);
+    public static final DeferredItem<WandItem> OVERCLOCK = wand("overclock", Wand.OVERCLOCK, Tier.RARE);
+    public static final DeferredItem<WandItem> CUTTING_EDGE = wand("cutting_edge", Wand.CUTTING_EDGE, Tier.LEGENDARY);
     public static final DeferredItem<WandItem> ECHO_WAND = wand("echo_wand", Wand.ECHO, Tier.UNCOMMON);
     public static final DeferredItem<WandItem> STATIC_WAND = wand("static_wand", Wand.STATIC, Tier.RARE);
 
@@ -121,7 +124,7 @@ public final class SpellModule {
     /** The pool (docs/MAGIC.md §2): the wands, two books and the scrolls. For the playground. */
     public static List<ItemStack> allSpellItems() {
         List<ItemStack> out = new ArrayList<>();
-        for (DeferredItem<?> wand : List.of(SPARK_WAND, PROMPT_WAND, EMBER_WAND, FROST_WAND, HEAVY_LOAD, DARK_MODE, STACK_OVERFLOW)) out.add(new ItemStack(wand.get()));
+        for (DeferredItem<?> wand : List.of(SPARK_WAND, PROMPT_WAND, EMBER_WAND, FROST_WAND, HEAVY_LOAD, DARK_MODE, FLOATING_POINT, OVERCLOCK, STACK_OVERFLOW, CUTTING_EDGE)) out.add(new ItemStack(wand.get()));
         for (DeferredItem<?> book : List.of(BOOK_OF_GARBAGE_COLLECTION, BOOK_OF_FULL_ATTENTION)) out.add(new ItemStack(book.get()));
         for (DeferredItem<?> scroll : List.of(SCROLL_OF_INTERRUPT, SCROLL_OF_UNDO, SCROLL_OF_FIREWALL, SCROLL_OF_METEOR_SHOWER)) out.add(new ItemStack(scroll.get(), 4));
         return out;

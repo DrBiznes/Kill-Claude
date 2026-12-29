@@ -211,6 +211,61 @@ public final class SpellGameTests {
         });
     }
 
+    /**
+     * Floating Point's ball and its circle, which lifts a light enemy and throws everyone down; Overclock's stream and its rings; Cutting
+     * Edge's crescent and the sword, which also cuts the one beside.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "spells_rare", timeoutTicks = 240)
+    public static void weightFireAndSwordWork(GameTestHelper helper) {
+        Stage s = new Stage(helper, NEW);
+        s.sheetNoCrit();
+        s.cannotDie();
+        LivingEntity target = standing(s, 0, 7), beside = standing(s, 2.4, 7);
+        LivingEntity light = s.enemy(KcIds.id("spinner"), new Vec3(-2.5, 1, 7));
+        ((Mob) light).setNoAi(false);
+        double[] hp = new double[3];
+        Runnable aim = () -> {
+            s.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+            hp[0] = target.getHealth();
+            hp[1] = beside.getHealth();
+        };
+        helper.onEachTick(s::tick);
+        cast(helper, s, 5, SpellModule.FLOATING_POINT.get(), false, aim);
+        helper.runAtTickTime(25, () -> s.near(hp[0] - target.getHealth(), SpellTuning.FLOAT_DAMAGE, "a ball of weight"));
+        cast(helper, s, 30, SpellModule.FLOATING_POINT.get(), true, () -> {
+            aim.run();
+            light.teleportTo(target.getX() - 2.5, target.getY(), target.getZ());
+            hp[2] = light.getY();
+        });
+        helper.runAtTickTime(30 + SpellTuning.ROUND_HOLD - 4, () -> s.check(!light.isAlive() || light.getY() > hp[2] + 1, "the light one did not float: " + (light.getY() - hp[2])));
+        helper.runAtTickTime(30 + SpellTuning.ROUND_HOLD + 4, () -> {
+            s.near(hp[0] - target.getHealth(), SpellTuning.ROUND_DAMAGE, "thrown at the floor");
+            s.near(hp[1] - beside.getHealth(), SpellTuning.ROUND_DAMAGE, "thrown at the floor, the one beside");
+            s.check(light.getHealth() <= light.getMaxHealth() - SpellTuning.ROUND_DAMAGE, "the light one was not thrown down: " + light.getHealth());
+            light.discard();
+        });
+        cast(helper, s, 70, SpellModule.OVERCLOCK.get(), false, aim);
+        helper.runAtTickTime(73, () -> s.check(hp[0] - target.getHealth() >= SpellTuning.BREATH_DAMAGE, "the stream of fire did " + (hp[0] - target.getHealth())));
+        cast(helper, s, 80, SpellModule.OVERCLOCK.get(), true, aim);
+        helper.runAtTickTime(80 + SpellTuning.RUNAWAY_WINDUP + SpellTuning.RUNAWAY_RINGS * SpellTuning.RUNAWAY_EVERY + 3, () -> {
+            s.check(hp[0] - target.getHealth() >= SpellTuning.RUNAWAY_DAMAGE && hp[0] - target.getHealth() < 2 * SpellTuning.RUNAWAY_DAMAGE, "the rings did " + (hp[0] - target.getHealth()) + ", not once");
+            s.check(hp[1] - beside.getHealth() >= SpellTuning.RUNAWAY_DAMAGE, "the rings missed the one beside");
+            target.clearFire();
+            beside.clearFire();
+        });
+        cast(helper, s, 135, SpellModule.CUTTING_EDGE.get(), false, aim);
+        helper.runAtTickTime(150, () -> s.near(hp[0] - target.getHealth(), SpellTuning.CRESCENT_DAMAGE, "a crescent"));
+        cast(helper, s, 155, SpellModule.CUTTING_EDGE.get(), true, aim);
+        helper.runAtTickTime(155 + SpellTuning.SWORD_WINDUP + SpellTuning.SWORD_SWING + 3, () -> {
+            s.near(hp[0] - target.getHealth(), SpellTuning.SWORD_DAMAGE, "the sword");
+            s.near(hp[1] - beside.getHealth(), SpellTuning.SWORD_DAMAGE, "the sword, on the one beside");
+            target.discard();
+            beside.discard();
+            s.done();
+        });
+    }
+
     /** Undo goes back and heals but not through a wall that wasn't there, the firewall stops shots of any colour, and the shower rains. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "spells_scrolls", timeoutTicks = 300)

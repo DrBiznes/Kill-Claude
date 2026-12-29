@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * Never saved.
  */
 public class SpellBoltEntity extends Entity {
-    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON, PROMPT, STACK }
+    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON, PROMPT, STACK, FLOAT, CRESCENT }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SpellBoltEntity.class, EntityDataSerializers.BYTE);
 
@@ -43,6 +43,8 @@ public class SpellBoltEntity extends Entity {
     /** Ticks it still hangs in the air before it flies where its caster looks then. */
     private int waits;
     private double speed;
+    /** Whom a crescent has gone through already. */
+    private final java.util.Set<Integer> cut = new java.util.HashSet<>();
 
     public SpellBoltEntity(EntityType<? extends SpellBoltEntity> type, Level level) {
         super(type, level);
@@ -85,6 +87,8 @@ public class SpellBoltEntity extends Entity {
             case NIGHT -> SpellTuning.NIGHT_DAMAGE;
             case PROMPT -> SpellTuning.PROMPT_DAMAGE;
             case STACK -> SpellTuning.STACK_DAMAGE;
+            case FLOAT -> SpellTuning.FLOAT_DAMAGE;
+            case CRESCENT -> SpellTuning.CRESCENT_DAMAGE;
             case FORK, MOON -> 0;
         };
     }
@@ -133,6 +137,22 @@ public class SpellBoltEntity extends Entity {
             if (block.getType() == HitResult.Type.MISS) return;
             LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.METEOR, owner);
             Spells.moonBursts(owner, end.subtract(vel.normalize().scale(0.3)));
+            discard();
+            return;
+        }
+
+        if (kind() == Kind.CRESCENT) {
+            // Wide, and it goes through everybody once. Only a wall stops it.
+            AABB wide = getBoundingBox().expandTowards(end.subtract(from)).inflate(SpellTuning.CRESCENT_HALF_WIDTH, 0.5, SpellTuning.CRESCENT_HALF_WIDTH);
+            for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, wide, e -> KitTargeting.isValidTarget(owner, e))) {
+                if (cut.add(e.getId())) Spells.boltHit(owner, this, e);
+            }
+            KitTargeting.SpotHit weak = KitTargeting.spotOnTheWay(owner, level(), from, end, SpellTuning.CRESCENT_HALF_WIDTH);
+            if (weak != null && cut.add(weak.target().getId())) Spells.boltHit(owner, this, weak.target());
+            setPos(end);
+            if (block.getType() == HitResult.Type.MISS) return;
+            LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.byDamage(damage()), owner);
+            Spells.boltHitBlock(owner, this, end);
             discard();
             return;
         }

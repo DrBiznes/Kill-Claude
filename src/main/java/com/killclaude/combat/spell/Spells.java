@@ -193,6 +193,19 @@ public final class Spells {
                 KitFx.sound(level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 0.6f);
             }
             case MOON -> {}
+            case FLOAT -> {
+                // Light ones are thrown into the air, where the next ball finds them helpless.
+                Vec3 toss = heavy(target) ? push : new Vec3(push.x, SpellTuning.FLOAT_TOSS, push.z);
+                hit(owner, target, SpellModule.FLOATING_POINT.getId(), DamageEvent.Kind.RANGED, SpellTuning.FLOAT_DAMAGE, bolt, toss, true, 2);
+                target.fallDistance = 0;
+                fx(level, Shape.HIT, School.VOID, owner, at, bolt.getDeltaMovement().normalize(), 0.9, 0);
+                KitFx.sound(level, at, SoundEvents.SHULKER_BULLET_HIT, 0.8f, 0.7f);
+            }
+            case CRESCENT -> {
+                hit(owner, target, SpellModule.CUTTING_EDGE.getId(), DamageEvent.Kind.RANGED, SpellTuning.CRESCENT_DAMAGE, bolt, push.scale(1.5), true, 2);
+                fx(level, Shape.HIT, School.LIGHT, owner, center(target), bolt.getDeltaMovement().normalize(), 0.9, 0);
+                KitFx.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.5f);
+            }
             case PROMPT -> {
                 hit(owner, target, SpellModule.PROMPT_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.PROMPT_DAMAGE, bolt, push, true, 1);
                 fx(level, Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
@@ -216,6 +229,11 @@ public final class Spells {
             case ROCK -> rockBreaks(owner.serverLevel(), at, bolt.getDeltaMovement());
             case NIGHT -> fx(owner.serverLevel(), Shape.HIT, School.NIGHT, owner, at, bolt.getDeltaMovement().normalize(), 0.5, 0);
             case MOON -> {}
+            case FLOAT -> fx(owner.serverLevel(), Shape.HIT, School.VOID, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
+            case CRESCENT -> {
+                fx(owner.serverLevel(), Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 1.1, 0);
+                KitFx.sound(owner.serverLevel(), at, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.7f, 1.3f);
+            }
             case PROMPT -> fx(owner.serverLevel(), Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
             case STACK -> fx(owner.serverLevel(), Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.35, 0);
             case ECHO -> fx(owner.serverLevel(), Shape.HIT, School.VOID, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
@@ -599,6 +617,191 @@ public final class Spells {
             }
             return true;
         });
+    }
+
+    // --- the wands of 2026-12-29: weight, fire and the sword ---------------------------------------
+
+    /** Floating Point: a small, heavy ball. Whom it hits loses their footing. */
+    static void weight(ServerPlayer p) {
+        SpellBoltEntity.fire(p, SpellBoltEntity.Kind.FLOAT, p.getLookAngle(), SpellTuning.FLOAT_SPEED, SpellTuning.WAND_BOLT_LIFE);
+        fx(p.serverLevel(), Shape.HIT, School.VOID, p, HAND, p.getLookAngle(), 0.3, 0);
+        KitFx.sound(p, SoundEvents.SHULKER_SHOOT, 0.5f, 0.6f);
+    }
+
+    /** Everyone who stands over a circle on the floor, however high. */
+    private static List<LivingEntity> over(ServerPlayer p, Vec3 floor, double radius, double tall) {
+        List<LivingEntity> out = new ArrayList<>();
+        for (LivingEntity e : p.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(floor, floor).inflate(radius + 1, 0, radius + 1).expandTowards(0, tall, 0).expandTowards(0, -1.5, 0),
+                e -> KitTargeting.isValidTarget(p, e))) {
+            if (e.position().subtract(floor).horizontalDistance() <= radius + e.getBbWidth() / 2) out.add(e);
+        }
+        return out;
+    }
+
+    /**
+     * Rounding Error: where you aim, nothing weighs anything. Enemies and loose things float up and hang there, and
+     * then all of it is thrown at the floor. Bosses stay down, and are hurt all the same.
+     */
+    static void roundingError(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        Vec3 floor = floorUnder(level, p, aim(p, SpellTuning.AIM_RANGE));
+        Vec3 held = floor.add(0, SpellTuning.ROUND_HEIGHT, 0);
+        double tall = SpellTuning.ROUND_HEIGHT + 4;
+        ResourceLocation source = SpellModule.FLOATING_POINT.getId();
+        fx(level, Shape.CAST, School.VOID, p, p.position(), Vec3.ZERO, 1.4, SpellTuning.ROUND_HOLD);
+        fx(level, Shape.FLOAT, School.VOID, p, floor, Vec3.ZERO, SpellTuning.ROUND_RADIUS, SpellTuning.ROUND_HOLD);
+        dig(level, floor, 40);
+        KitFx.sound(level, floor, SoundEvents.WARDEN_SONIC_CHARGE, 1.2f, 0.6f);
+        KitFx.sound(level, floor, SoundEvents.BEACON_ACTIVATE, 1.2f, 0.5f);
+        DelayedHits.repeat(1, SpellTuning.ROUND_HOLD, i -> {
+            if (gone(p, level)) return false;
+            LooseHits.pull(level, held, SpellTuning.ROUND_RADIUS, LooseHits.BLACK_HOLE, p);
+            List<LivingEntity> caught = over(p, floor, SpellTuning.ROUND_RADIUS, tall);
+            if (i < SpellTuning.ROUND_HOLD - 1) {
+                for (LivingEntity e : caught) {
+                    if (heavy(e)) {
+                        slow(e, 10);
+                        continue;
+                    }
+                    // Up to where they hang, and a little toward the middle, turning.
+                    Vec3 in = floor.subtract(e.position()).multiply(1, 0, 1);
+                    Vec3 round = new Vec3(-in.z, 0, in.x).scale(0.03).add(in.scale(0.02));
+                    e.setDeltaMovement(round.x, Mth.clamp((held.y - 0.5 * e.getBbHeight() - e.getY()) * 0.3, -0.15, 0.5), round.z);
+                    e.fallDistance = 0;
+                    e.hurtMarked = true;
+                }
+                if (i % 8 == 4) KitFx.sound(level, held, SoundEvents.BEACON_AMBIENT, 1.2f, 0.5f + 0.02f * i);
+                return true;
+            }
+            fx(level, Shape.BLAST, School.VOID, p, floor.add(0, 0.6, 0), Vec3.ZERO, SpellTuning.ROUND_RADIUS, 0);
+            fx(level, Shape.RING, School.VOID, p, floor.add(0, 0.1, 0), Vec3.ZERO, SpellTuning.ROUND_RADIUS * 1.4, 0);
+            dig(level, floor, 60);
+            KitFx.sound(level, floor, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.8f, 0.5f);
+            KitFx.sound(level, floor, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 0.7f);
+            Push.blast(level, floor.add(0, 1, 0), SpellTuning.ROUND_RADIUS, LooseHits.METEOR, p);
+            for (LivingEntity e : caught) {
+                e.fallDistance = 0;
+                areaHit(p, e, source, SpellTuning.ROUND_DAMAGE, new Vec3(0, heavy(e) ? 0 : -1.4, 0), 5, 0.6);
+            }
+            return false;
+        });
+    }
+
+    /** Overclock: one puff of a stream of fire. Everyone in it is hurt, however many. */
+    static void breath(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        Vec3 eye = p.getEyePosition(), look = p.getLookAngle();
+        fx(level, Shape.BREATH, School.FIRE, p, eye, look, SpellTuning.BREATH_RANGE, SpellTuning.BREATH_COOLDOWN + 1);
+        long now = level.getGameTime();
+        if (now % 8 < SpellTuning.BREATH_COOLDOWN) KitFx.sound(p, SoundEvents.BLAZE_SHOOT, 0.35f, 0.6f + p.getRandom().nextFloat() * 0.2f);
+        if (now % 16 < SpellTuning.BREATH_COOLDOWN) KitFx.sound(p, SoundEvents.FIRE_AMBIENT, 1.2f, 0.8f);
+        double half = SpellTuning.BREATH_RANGE / 2;
+        for (LivingEntity e : enemiesNear(p, eye.add(look.scale(half)), half + 2)) {
+            Vec3 to = center(e).subtract(eye);
+            double along = to.dot(look), beside = to.subtract(look.scale(along)).length(), body = e.getBbWidth() / 2;
+            if (along < -0.5 || along > SpellTuning.BREATH_RANGE + body) continue;
+            if (beside > SpellTuning.BREATH_NARROW + Math.max(0, along) * SpellTuning.BREATH_WIDENS + body) continue;
+            if (!clear(level, p, eye, center(e))) continue;
+            if (!e.isAlive()) continue;
+            Combat.api().damage(DamageEvent.of(p, e, SpellModule.OVERCLOCK.getId(), DamageEvent.Kind.RANGED, SpellTuning.BREATH_DAMAGE)
+                    .direct(p).knockback(look.scale(0.04)).hitStop(0).proc(SpellTuning.BREATH_PROC, 0));
+            e.igniteForTicks(30);
+        }
+    }
+
+    /** Where the pillars of one ring of Thermal Runaway stand. The client works out the same places. */
+    public static int runawayPillars(int ring) {
+        return 6 + 4 * ring;
+    }
+
+    /**
+     * Thermal Runaway: fire breaks out of the floor in rings round you, each further out than the last. You stand in
+     * the eye of it. Everyone is hit once, by the ring that reaches them.
+     */
+    static void runaway(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        Vec3 c = floorUnder(level, p, p.position().add(0, 0.5, 0));
+        double reach = SpellTuning.RUNAWAY_STEP * (SpellTuning.RUNAWAY_RINGS + 0.5);
+        ResourceLocation source = SpellModule.OVERCLOCK.getId();
+        fx(level, Shape.CAST, School.FIRE, p, p.position(), Vec3.ZERO, 1.5, SpellTuning.RUNAWAY_WINDUP + SpellTuning.RUNAWAY_RINGS * SpellTuning.RUNAWAY_EVERY);
+        fx(level, Shape.MARK, School.FIRE, p, c, Vec3.ZERO, reach, SpellTuning.RUNAWAY_WINDUP + SpellTuning.RUNAWAY_EVERY);
+        KitFx.sound(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.8f, 0.9f);
+        KitFx.sound(p, SoundEvents.BLAZE_AMBIENT, 0.8f, 0.6f);
+        Set<LivingEntity> burnt = new HashSet<>();
+        DelayedHits.later(Math.max(1, SpellTuning.RUNAWAY_WINDUP - SpellTuning.RUNAWAY_EVERY), () -> DelayedHits.repeat(SpellTuning.RUNAWAY_EVERY, SpellTuning.RUNAWAY_RINGS, i -> {
+            if (gone(p, level)) return false;
+            double r = SpellTuning.RUNAWAY_STEP * (i + 1), halfStep = SpellTuning.RUNAWAY_STEP / 2;
+            fx(level, Shape.PILLARS, School.FIRE, p, c, new Vec3(runawayPillars(i), i * 0.5, SpellTuning.RUNAWAY_HEIGHT), r, 16);
+            KitFx.sound(level, c, SoundEvents.FIRECHARGE_USE, 1.5f, 0.5f + 0.1f * i);
+            KitFx.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.0f + 0.3f * i, 1.1f - 0.15f * i);
+            Vec3 middle = c.add(0, 1.2, 0);
+            Push.blast(level, middle, r + halfStep, LooseHits.STRIKE, p);
+            for (LivingEntity e : over(p, c, r + halfStep, SpellTuning.RUNAWAY_HEIGHT)) {
+                // The first ring also burns whoever stands right beside you.
+                if (i > 0 && e.position().subtract(c).horizontalDistance() < r - halfStep - e.getBbWidth() / 2) continue;
+                if (!clear(level, p, middle, center(e)) || !burnt.add(e)) continue;
+                areaHit(p, e, source, SpellTuning.RUNAWAY_DAMAGE, away(c, e, 0.3, 0.55), 3, 0.6);
+                burn(p, e, source);
+            }
+            return true;
+        }));
+    }
+
+    /** Cutting Edge: a crescent of light as wide as a doorway, through everyone in its way ({@link SpellBoltEntity}). */
+    static void crescent(ServerPlayer p) {
+        SpellBoltEntity.fire(p, SpellBoltEntity.Kind.CRESCENT, p.getLookAngle(), SpellTuning.CRESCENT_SPEED, SpellTuning.CRESCENT_LIFE);
+        fx(p.serverLevel(), Shape.HIT, School.LIGHT, p, HAND, p.getLookAngle(), 0.35, 0);
+        KitFx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.3f);
+        KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6f, 1.6f);
+    }
+
+    /**
+     * Bleeding Edge: a sword of light, far too big, gathers over your shoulder and is swung from right to left at the
+     * height of your chest. It cuts everyone it passes, once, and the shots it passes are gone.
+     */
+    static void greatsword(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        ResourceLocation source = SpellModule.CUTTING_EDGE.getId();
+        fx(level, Shape.CAST, School.LIGHT, p, p.position(), Vec3.ZERO, 1.6, SpellTuning.SWORD_WINDUP + SpellTuning.SWORD_SWING);
+        fx(level, Shape.SWEEP, School.LIGHT, p, p.position(), KitTargeting.horizontalLook(p), SpellTuning.SWORD_LENGTH, SpellTuning.SWORD_WINDUP + SpellTuning.SWORD_SWING);
+        KitFx.sound(p, SoundEvents.BEACON_POWER_SELECT, 1.0f, 0.7f);
+        KitFx.sound(p, SoundEvents.WARDEN_SONIC_CHARGE, 0.8f, 1.6f);
+        DelayedHits.later(SpellTuning.SWORD_WINDUP, () -> {
+            if (gone(p, level)) return;
+            Vec3 dir = KitTargeting.horizontalLook(p), left = new Vec3(dir.z, 0, -dir.x);
+            KitFx.sound(p, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.2f, 0.6f);
+            KitFx.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.5f);
+            Set<LivingEntity> cut = new HashSet<>();
+            DelayedHits.repeat(1, SpellTuning.SWORD_SWING, i -> {
+                if (gone(p, level)) return false;
+                Vec3 c = p.position().add(0, 1.0, 0);
+                // It started on the right. Whoever stands this far round by now, it has passed.
+                double half = SpellTuning.SWORD_ARC / 2, passed = half - SpellTuning.SWORD_ARC * (i + 1) / SpellTuning.SWORD_SWING;
+                for (Entity shot : enemyProjectiles(level, c, SpellTuning.SWORD_LENGTH)) {
+                    if (Math.abs(shot.getY() - c.y) > SpellTuning.SWORD_TALL || !swept(dir, shot.position().subtract(c), half, passed)) continue;
+                    fx(level, Shape.HIT, School.LIGHT, p, shot.position(), left, 0.5, 0);
+                    shot.discard();
+                }
+                for (LivingEntity e : enemiesNear(p, c, SpellTuning.SWORD_LENGTH)) {
+                    Vec3 to = center(e).subtract(c);
+                    if (Math.abs(to.y) > SpellTuning.SWORD_TALL + e.getBbHeight() / 2 || !swept(dir, to, half, passed)) continue;
+                    if (!clear(level, p, c, center(e)) || !cut.add(e)) continue;
+                    fx(level, Shape.HIT, School.LIGHT, p, center(e), left, 1.4, 0);
+                    KitFx.sound(level, center(e), SoundEvents.TRIDENT_HIT, 1.0f, 0.6f);
+                    areaHit(p, e, source, SpellTuning.SWORD_DAMAGE, left.scale(0.7).add(0, 0.3, 0), 5, 0.6);
+                }
+                if (i == SpellTuning.SWORD_SWING / 2) Push.blast(level, c.add(dir.scale(SpellTuning.SWORD_LENGTH / 2)), SpellTuning.SWORD_LENGTH / 2, LooseHits.METEOR, p);
+                return true;
+            });
+        });
+    }
+
+    /** Whether the sword has passed something by now: {@code to} is where it is from the caster, positive angles are to the right. */
+    private static boolean swept(Vec3 dir, Vec3 to, double half, double passed) {
+        Vec3 flat = to.multiply(1, 0, 1);
+        if (flat.lengthSqr() < 1.5 * 1.5) return true; // right beside you
+        double angle = Math.toDegrees(Math.atan2(dir.x * flat.z - dir.z * flat.x, dir.dot(flat)));
+        return angle <= half + 6 && angle >= passed - 6;
     }
 
     private static Vec3 away(Vec3 from, Entity e, double out, double up) {

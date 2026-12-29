@@ -46,7 +46,15 @@ public record SpellFxPayload(Shape shape, School school, int caster, Vec3 a, Vec
         /** The pieces that this caster lifted last fly from a to b in {@code ticks}. */
         HURL,
         /** An upright wall along the floor from a to b, size tall, for {@code ticks}. */
-        WALL
+        WALL,
+        /** Weight is gone in a circle on the floor at a, radius size: pieces of the floor float up for {@code ticks}, then drop. */
+        FLOAT,
+        /** A stream of fire from the caster's hand along their look, size blocks long, for {@code ticks}. */
+        BREATH,
+        /** A ring of fire pillars round a, radius size: b.x is how many, b.y the angle of the first, b.z how tall. */
+        PILLARS,
+        /** A sword of light, size blocks long, in the caster's hand: raised for {@code ticks} less the swing, then swung from right to left. */
+        SWEEP
     }
 
     public static final Type<SpellFxPayload> TYPE = new Type<>(KcIds.id("spell_fx"));
