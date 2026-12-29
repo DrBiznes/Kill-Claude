@@ -20,7 +20,7 @@ public final class FrontierLayer {
             "A horse race round the ranch against Odds-On on his clockwork horse, three heats, each harder. Carrots are the sprint. No fighting: the wool is won by winning heat three.");
     public static final Wing FEW_SHOT = new Wing(FrontierRun.FEW_SHOT, null, null, Blocks.YELLOW_WOOL, 0xE8C63A,
             "A shooting gallery with a lent pea shooter: three rounds of tin targets, each with a score to beat and thirty shots. No fighting: the wool is won by passing round three.");
-    public static final Wing LAST_CALL = new Wing(LastCall.ID, LastCall::build, null, Blocks.BROWN_WOOL, 0x8A5A2B,
+    public static final Wing LAST_CALL = new Wing(LastCall.ID, LastCall::build, com.killclaude.enemy.EnemyEntities.PLAYER_PIANO.id(), Blocks.BROWN_WOOL, 0x8A5A2B,
             "A bar-room brawl in a saloon. Weapons count for little: the party fights with Tool Use, which grabs and throws the kegs.");
 
     public static final Wing SHORT_FUSE = new Wing(ShortFuse.ID, ShortFuse::build, null, Blocks.RED_WOOL, 0xC0392B,

@@ -13,6 +13,7 @@ import com.killclaude.enemy.boss.CollectorEntity;
 import com.killclaude.enemy.boss.ExamYard;
 import com.killclaude.enemy.boss.GhostwriterEntity;
 import com.killclaude.enemy.boss.ThermostatEntity;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -248,6 +249,88 @@ public final class LastBossGameTests {
             helper.assertTrue(boss.sheds() == 1 && run[0] > 0, "down the wrong track " + boss.sheds() + " times, ran over somebody " + run[0] + " times");
             helper.assertTrue(safe[0] == 0, "run over beside the rail " + safe[0] + " times");
             helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * The Player Piano's notes hit whoever stands in their row and nobody who has learned the tune. Only something thrown into its
+     * top opens it. Round 3 plays the first tune backwards.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void playerPianoPlaysItAgain(GameTestHelper helper) {
+        Stage s = stage(helper, -420, 206);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        boolean[] thrown = {false}, was = {false};
+        com.killclaude.enemy.boss.PlayerPianoEntity boss = enter(s, EnemyEntities.PLAYER_PIANO.get().create(s.level), middle.add(0, 0, 12), 1);
+        boss.setRoom(new com.killclaude.enemy.boss.PlayerPianoEntity.Room() {
+            @Override
+            public Vec3 centre() {
+                return middle;
+            }
+
+            @Override
+            public double radius() {
+                return 16;
+            }
+
+            @Override
+            public boolean struck(Vec3 top) {
+                boolean now = thrown[0];
+                thrown[0] = false;
+                return now;
+            }
+        });
+        int[] opened = new int[4], down = {0}, caught = {0}, dodged = {0}, tunes = {0, 0};
+        List<String> played = new ArrayList<>();
+        helper.onEachTick(() -> {
+            s.tick();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int into = boss.into();
+            int[] rows = boss.phrase();
+            if (boss.isDown()) {
+                if (!was[0]) opened[boss.round()]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + boss.round());
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt while it plays");
+            if (boss.round() != tunes[1]) {
+                tunes[1] = boss.round();
+                tunes[0] = 0;
+            }
+            if (into == 1) {
+                tunes[0]++;
+                played.add(boss.round() + ":" + Arrays.toString(rows));
+            }
+            // The first tune of each round is stood through in the row of its fourth note, which hits once. Later ones are danced:
+            // in the last note's row until the first has sounded, then in the first one's, which is over.
+            boolean stays = tunes[0] <= 1;
+            if (hurt) (stays ? caught : dodged)[0]++;
+            int row = stays ? rows[3] : into >= 0 && into <= com.killclaude.enemy.boss.PlayerPianoEntity.sounds(0) + 3 ? rows[7] : rows[0];
+            stand(s, boss.inRow(row, 10));
+            // After three tunes of a round a keg goes in.
+            if (state == EnemyState.RECOVER && tunes[0] >= 3) thrown[0] = true;
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] player piano in round {}, {}, opened {}, caught {}, dodged {}, played {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), caught[0], dodged[0], played));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.torn() == 3, "opened " + Arrays.toString(opened));
+            helper.assertTrue(caught[0] == 3 && dodged[0] == 0, "caught standing still " + caught[0] + " times, dancing " + dodged[0] + " times");
+            String one = played.get(0).substring(2), back = played.stream().filter(p -> p.startsWith("3:")).findFirst().orElse("").substring(2);
+            int[] first = boss.phrase();
+            helper.assertTrue(played.stream().filter(p -> p.startsWith("1:")).allMatch(p -> p.substring(2).equals(one)), "round 1 played " + played);
+            helper.assertTrue(played.stream().filter(p -> p.startsWith("2:")).map(p -> p.substring(2)).distinct().count() == 2, "round 2 played " + played);
+            helper.assertTrue(!back.equals(one) && back.contains(one.substring(1, 2)) && first.length == 8, "round 3 began with " + back);
             leave(s, boss);
         });
     }

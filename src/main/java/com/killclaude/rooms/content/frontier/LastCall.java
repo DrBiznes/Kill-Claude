@@ -1,5 +1,8 @@
 package com.killclaude.rooms.content.frontier;
 
+import com.killclaude.physics.SableBridge;
+import com.killclaude.enemy.boss.PlayerPianoEntity;
+import com.killclaude.enemy.EnemyEntities;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
@@ -220,7 +223,7 @@ public final class LastCall {
         site.arrival("boss", 0.5, F, 147.5, 0);
     }
 
-    /** 4. Where The Player Piano will stand. Until it does: an ordinary fight with an elite. */
+    /** 4. The Player Piano on its stage, and six kegs to throw into its top. */
     private static void lastRoom(Site site, Sculpt s) {
         int cz = 178;
         Space.build(s, Sdf.cylinder(0.5, cz + 0.5, 18.3, F, F + 14), null, F, Space.Bays.round(0.5, cz + 0.5, 12));
@@ -234,5 +237,29 @@ public final class LastCall {
                 List.of(ground(-14, F, cz), ground(14, F, cz), ground(0, F, cz + 14), ground(-5, F, cz + 12), ground(5, F, cz + 12), ground(-13, F, cz - 4), ground(13, F, cz + 4), Site.air(-7, F + 8, cz + 5),
                         Site.air(7, F + 8, cz + 5)), 24, 3, true, null, null));
         Halls.reset(site, s, "piano_", 5, F + 1, cz - 17, Direction.SOUTH);
+        Vec3 middle = new Vec3(0.5, F, cz + 0.5);
+        site.bosses.put("piano", new Site.Boss(EnemyEntities.PLAYER_PIANO.id(), middle.add(0, 0, 12), (live, boss) -> ((PlayerPianoEntity) boss).setRoom(new PlayerPianoEntity.Room() {
+            @Override
+            public Vec3 centre() {
+                return live.site.world(middle);
+            }
+
+            @Override
+            public double radius() {
+                return 16;
+            }
+
+            /** A keg that still flies. One that was rolled against its foot does nothing. */
+            @Override
+            public boolean struck(Vec3 top) {
+                for (int i = 0; i < 6; i++) {
+                    java.util.UUID keg = live.bodyId("piano_" + i);
+                    if (keg == null) continue;
+                    Vec3 at = SableBridge.position(live.level, keg), speed = SableBridge.velocity(live.level, keg);
+                    if (at != null && speed != null && at.distanceTo(top) < PlayerPianoEntity.REACH && speed.length() > 2.5) return true;
+                }
+                return false;
+            }
+        }), (live, round) -> live.run.say(Component.translatable("killclaude.boss.player_piano.round" + round)), player -> {}));
     }
 }
