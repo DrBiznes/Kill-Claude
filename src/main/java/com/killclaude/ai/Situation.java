@@ -4,6 +4,7 @@ import com.google.gson.JsonPrimitive;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One moment of a run, as he sees it. Holds nothing that can change or that belongs to the server thread.
@@ -17,9 +18,18 @@ import java.util.Locale;
  * @param note   what he wrote to himself last time
  * @param talk   the last things said, by him ("you") and to him, oldest first
  * @param help   what the game itself would tell somebody who is stuck here
+ * @param hint   the puzzle the speaker stands in, and what to tell them about it now; null if there is none
  */
 public record Situation(int layer, Act.Voice voice, String map, long seed, int seconds, double difficulty, int wools, boolean bell, List<String> open, List<String> done,
-        List<Person> people, List<String> lately, List<Card> hand, int playsLeft, String inPlay, List<Legal> legal, String note, List<String> talk, List<String> help) {
+        List<Person> people, List<String> lately, List<Card> hand, int playsLeft, String inPlay, List<Legal> legal, String note, List<String> talk, List<String> help, @Nullable Hint hint) {
+
+    /**
+     * @param asked how often they have asked about this step, this time included; 0 if they never have
+     * @param text  the line for that, ours, so it is true
+     * @param last  whether there is nothing plainer to come
+     */
+    public record Hint(String place, String step, int asked, String text, boolean last) {}
+
 
     /**
      * @param gear  weapons and items by name, with a count
@@ -87,6 +97,7 @@ public record Situation(int layer, Act.Voice voice, String map, long seed, int s
         List<String> now = new ArrayList<>(help);
         now.addAll(Facts.about(ask.said()));
         for (String fact : now) out.add("TRUE " + fact);
+        if (hint != null) out.add("HINT for the puzzle in " + hint.place() + (hint.asked() > 1 ? ", asked " + hint.asked() + " times" : "") + (hint.last() ? ", the whole answer" : "") + ": " + quote(hint.text()));
         // Cards he can't play this second would only tempt him.
         if (playsLeft > 0 && inPlay.isEmpty()) legal(out, legal.stream().filter(l -> l.now() && !l.card().asksEveryone()).toList());
         for (String line : last(talk, TALKED)) out.add("BEFORE " + tagged(line));

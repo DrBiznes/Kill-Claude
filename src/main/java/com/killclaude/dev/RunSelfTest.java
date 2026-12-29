@@ -1283,6 +1283,22 @@ public final class RunSelfTest {
         log("  the host's countdown waits, stops and takes everyone along");
     }
 
+    /** Asks Claude for a hint where the branch has some, and hears the one for its first step (docs/ROOMS_AND_PUZZLES.md §4b). */
+    private static void hint(Run run, String wing) {
+        com.killclaude.rooms.level.Hints hints = run.hub().site.hints.get(wing);
+        Director director = Directors.last();
+        if (hints == null || director == null || on(() -> !director.meant(me(), "hint"))) return;
+        com.killclaude.rooms.level.Hints.Now now = on(() -> com.killclaude.rooms.level.Hints.at(run.hub(), me()));
+        check(now != null, wing + ": no hint for somebody who stands in it");
+        if (now == null) return;
+        String nudge = now.line(1);
+        act(() -> net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.ServerChatEvent(me(), "hint", net.minecraft.network.chat.Component.literal("hint"))));
+        int waited = 0;
+        while (waited++ < 100 && on(() -> director.lastPage().stream().noneMatch(line -> line.contains(nudge)))) waitTicks(2);
+        if (on(() -> director.lastPage().stream().anyMatch(line -> line.contains(nudge)))) log("  " + wing + ": asked for a hint and heard \"" + nudge + "\"");
+        else problem(wing + ": asked for a hint at " + now.step() + " and didn't hear it: " + on(director::lastPage));
+    }
+
     /** Through the door of a branch that stands on the map, out again and back in. */
     private static void enterBuilding(Run run, String wing) {
         LiveSite hub = run.hub();
@@ -1292,6 +1308,7 @@ public final class RunSelfTest {
         if (GUEST && !doorTried) countdown(run, door, () -> run.building() == null);
         else act(() -> run.teleport(me(), door, 0));
         until("the way into " + wing, 200, () -> wing.equals(run.building()));
+        hint(run, wing);
         // The first fight may already wait right behind the door, so out and in again is a race, and the other tests have it.
         if (SAVE) return;
         act(() -> run.teleport(me(), hub.site.world(hub.site.arrivals.get("gate_" + wing).pos()), 0));

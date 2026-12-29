@@ -51,6 +51,12 @@ public final class GarbageCollection {
         // No deeper than this, or rock and moss come through the walls, and sand has neither.
         s.depth = 0.2f;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, null);
+        site.hints(site.id)
+                .step("plate", live -> !live.facts().has("progress", "plate"))
+                .step("lid", live -> !live.facts().has("progress", "lid"))
+                .step("sorting", live -> !live.isCleared("sorting"))
+                .step("boss", live -> !live.isCleared("exam"))
+                .step("wool", live -> true);
         first(site, s);
         chain(site, s);
         drop(site, s);

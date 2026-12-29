@@ -7,5 +7,21 @@
   "killclaude.text.toy_chest.shelves": "One toy in every hole.\nThrowing counts as tidying.",
   "killclaude.text.toy_chest.scales": "Fill the bin.\nStand on the scales.",
   "killclaude.text.toy_chest.umbrella": "Marbles.\nHold something over your head.",
-  "killclaude.text.toy_chest.playroom": "They won't tidy up either.\nThrow something."
+  "killclaude.text.toy_chest.playroom": "They won't tidy up either.\nThrow something.",
+  "killclaude.hint.toy_chest.tool.1": "The toys are too high up for hands. I left you something to borrow.",
+  "killclaude.hint.toy_chest.tool.2": "Press the button under the floating tool in the first room. Everyone gets Tool Use, and the door opens.",
+  "killclaude.hint.toy_chest.reach.1": "The plate wants something heavy, and the only heavy thing is up on the shelf.",
+  "killclaude.hint.toy_chest.reach.2": "Aim Tool Use at the crate on the shelf, pull it down, and set it on the copper plate.",
+  "killclaude.hint.toy_chest.shelves.1": "One toy in every hole in the wall. The marks at the back show which are filled. How it gets there is up to you.",
+  "killclaude.hint.toy_chest.shelves.2": "Put a crate into each of the three holes. Throw one into the highest, or stack crates and climb. The button brings them back.",
+  "killclaude.hint.toy_chest.scales.1": "The bin and the floor you need are two ends of one pair of scales.",
+  "killclaude.hint.toy_chest.scales.2": "Fill the bin with crates, also the one on the pole and the one on the shelf. Then stand on the scales and ride up.",
+  "killclaude.hint.toy_chest.umbrella.1": "It rains marbles in there. Something held over your head is a roof.",
+  "killclaude.hint.toy_chest.umbrella.2": "Carry a crate above you through the marbles, then set it on the copper plate at the far end.",
+  "killclaude.hint.toy_chest.playroom.1": "They won't tidy up either. The room is full of things to throw.",
+  "killclaude.hint.toy_chest.playroom.2": "Step in to start the fight. Grab crates with Tool Use and throw them at the enemies. It hits hard.",
+  "killclaude.hint.toy_chest.boss.1": "Jack throws his toys about. He doesn't like getting them back.",
+  "killclaude.hint.toy_chest.boss.2": "Go on to the round room. Pick up a crate with Tool Use and throw it at Jack to knock him over, then hit him.",
+  "killclaude.hint.toy_chest.wool.1": "The box is tidy. Something soft is waiting behind it.",
+  "killclaude.hint.toy_chest.wool.2": "Go through the door behind Jack's room. The wool stands there. Take it back to the monument."
 }
