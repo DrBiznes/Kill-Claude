@@ -235,6 +235,17 @@ final class FrontierScript {
         for (int heat = 1; heat <= 3; heat++) race(heat);
     }
 
+    /** Whether the robot of heat 3 finds the gate shut and goes over the hay cart. */
+    private static boolean shut;
+
+    /** The last heat with the gate shut once the robot is out on the land: the robot has to come home over the hay cart. */
+    static void gate(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "ranch");
+        shut = true;
+        race(3);
+        then(1, p -> shut = false);
+    }
+
     static void heat(Map<String, PlacedButton> buttons, int heat) {
         arrive(buttons, "ranch");
         race(heat);
@@ -261,6 +272,13 @@ final class FrontierScript {
                 Course course = Derby.course();
                 double along = Derby.along(p);
                 double[] ahead = course.at(along + 9);
+                if (shut && heat == 3) {
+                    // He goes out through the gate himself, so it is shut once the robot is well outside.
+                    if (along > course.length() / 2) Derby.shutGateForTest(p.serverLevel());
+                    // Coming back to the gate from outside: to the west of the cart first, since the fence bends, then straight east over it and the fence.
+                    Vec3 me = FrontierWalk.local(p.position());
+                    if (along > course.length() / 2 && me.x < Derby.GATE_X + 3 && Math.abs(me.z - Derby.GATE_Z) < 14) ahead = new double[] {Math.abs(me.z - Derby.CART_Z - 0.5) > 0.7 ? Derby.GATE_X - 7.5 : Derby.GATE_X + 8, Derby.CART_Z + 0.5};
+                }
                 Vec3 to = FrontierWalk.world(ahead[0], 0, ahead[1]);
                 p.connection.send(new ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor.EYES, to.x, p.getEyeY(), to.z));
                 // A fence: hold the jump while it comes nearer, from ten blocks out, and let go at three and a half.

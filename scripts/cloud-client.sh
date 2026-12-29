@@ -28,4 +28,4 @@ for dir in "${dirs[@]}"; do
 done
 
 export ALSOFT_DRIVERS=null  # no sound card
-exec xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew "${@:-runPlayground}" --console=plain
+exec xvfb-run -a -s "-screen 0 ${KC_SCREEN:-1280x720}x24" ./gradlew "${@:-runPlayground}" --console=plain

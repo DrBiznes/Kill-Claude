@@ -55,6 +55,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 
 **Fixes**
 - **(fix)** You can sprint however hungry you are.
+- **(fix)** Main menu: the little players stand clear of the trees, and tooltips no longer cover Claude's speech.
 - **(fix)** The Terraces: the paths to The Firework Shed, the greenhouse and the garden station are clear.
 - **(fix)** Taking a branch's wool ends every fight still open in it.
 - **(fix)** A fight that keeps a way out shut says so and marks its enemies.

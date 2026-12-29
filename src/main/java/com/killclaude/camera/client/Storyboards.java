@@ -26,8 +26,8 @@ final class Storyboards {
     private static final Map<String, Storyboard> ALL = new HashMap<>();
     private static final Storyboard PLAIN = board(over(), rise(), hero());
 
-    static Storyboard of(Entity boss) {
-        return ALL.getOrDefault(boss.getType().builtInRegistryHolder().key().location().getPath(), PLAIN);
+    static Storyboard of(String id) {
+        return ALL.getOrDefault(id, PLAIN);
     }
 
     private static Storyboard board(Shot... shots) {
@@ -203,6 +203,10 @@ final class Storyboards {
         // The Frontier.
         // A showdown down the rail: at it along the track, up its plough to the stack, and then it looks straight back.
         add("express", over(), charge().weight(1.3), rise(), facing());
+        // He is on a horse: round the pair of them, then the pistol goes up.
+        add("odds_on", over(), orbit(-70, 20, 0.3).weight(1.2), crash(0.8).weight(0.7), hero());
+        // A showman rolls out: the hall from the counter, a swing like a fairground ride, and his megaphone in your face.
+        add("barker", over(), pendulum(10, 1.5), crash(0.75).weight(0.7), facing());
 
         // The Fine Print.
         // Nothing but its own back, and then a head comes over it: along the neck, and into its mouth.

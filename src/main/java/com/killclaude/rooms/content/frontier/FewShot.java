@@ -134,6 +134,18 @@ public final class FewShot {
     private static final Map<String, Integer> WINS = new HashMap<>();
     private static final Map<Integer, Map<String, Integer>> BEST = new HashMap<>();
     private static boolean lastPassed, champion;
+    /** How well each passed round went, 1 to 1.5, and whose purse is still to be paid. */
+    private static final double[] QUALITY = new double[4];
+    static final List<UUID> PURSES = new ArrayList<>();
+
+    /** 0 for a branch passed at the bare marks, 1 for one passed half as well again or better: the three rounds together. */
+    static double quality() {
+        return Math.max(0, Math.min(1, ((QUALITY[1] + QUALITY[2] + QUALITY[3]) / 3 - 1) / 0.5));
+    }
+    /** The Barker has come in with his film once this run. */
+    private static boolean met;
+    /** How long this round's count is: longer by his film when it plays. */
+    private static int counts = COUNT;
 
     public static Phase phase() {
         return phase;
@@ -200,6 +212,9 @@ public final class FewShot {
         AIMED.clear();
         open = 1;
         champion = false;
+        met = false;
+        java.util.Arrays.fill(QUALITY, 0);
+        PURSES.clear();
         java.util.Arrays.fill(MISSED, 0);
         WINS.clear();
         BEST.clear();
@@ -231,7 +246,25 @@ public final class FewShot {
             lend(player);
         }
         phase = Phase.COUNT;
+        counts = COUNT;
+        // The Barker rolls out while the count runs, the first time with a film, as a boss does.
+        if (round == 3 && show) {
+            rollOut(level);
+            if (!met && barker != null) {
+                met = true;
+                counts = COUNT + Derby.FILM;
+                barker.comesIn(com.killclaude.camera.Intro.of(barker).lead(), "spawn", 32);
+                com.killclaude.camera.Films.enters(barker, players);
+            }
+        }
         board(level);
+    }
+
+    private static void rollOut(ServerLevel level) {
+        barkerZ = 88.5;
+        barker = tin(level, "barker", new Vec3(BARKER_X, F + 1, barkerZ), FrontierModule.TIN_MACHINE.get());
+        if (barker != null && met) barker.act("spawn");
+        moveBarker();
     }
 
     /** The gun is lent, into the hand. */
@@ -412,8 +445,8 @@ public final class FewShot {
             return;
         }
         if (phase == Phase.COUNT) {
-            int left = COUNT - clock;
-            if (show && left % 20 == 0 && left > 0) for (Shooter shooter : SHOOTERS.values()) {
+            int left = counts - clock;
+            if (show && left % 20 == 0 && left > 0 && left <= 60) for (Shooter shooter : SHOOTERS.values()) {
                 Boards.title(present.get(shooter.id), Component.literal(String.valueOf(left / 20)), Component.translatable("killclaude.frontier.few_shot.round." + round, mark), 18);
                 present.get(shooter.id).playNotifySound(SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 1, 1);
             }
@@ -494,7 +527,11 @@ public final class FewShot {
 
     /** Everything that stands for the whole round. */
     private static void setUp(ServerLevel level) {
+        // The Barker rolled out during the count, and stays.
+        TinEntity out = round == 3 ? barker : null;
+        if (out != null) barker = null;
         clear();
+        barker = out;
         if (round == 1) {
             cans(level);
             for (int row = 0; row < 3; row++) for (int k = 0; k < 4; k++) {
@@ -507,9 +544,7 @@ public final class FewShot {
             barkerWay = 1;
             sinceCabinet = 0;
             nextAttack = 30;
-            barker = tin(level, "barker", new Vec3(BARKER_X, F + 1, barkerZ), FrontierModule.TIN_MACHINE.get());
-            if (barker != null) barker.act("spawn");
-            moveBarker();
+            if (barker == null) rollOut(level);
         }
     }
 
@@ -709,7 +744,13 @@ public final class FewShot {
 
     /** The board over the far wall, as big as the wall: the mark, the time, and everybody's score in order. */
     private static void board(ServerLevel level) {
-        if (show) Boards.write(level, "few_shot", new Vec3(Gallery.X1 - 1.1, F + Gallery.HIGH - 3.2, 88.5), 90, 4f, lines());
+        if (!show) return;
+        List<Component> lines = new ArrayList<>(lines());
+        // The best anybody here has ever shot it, from their profile.
+        List<ServerPlayer> here = SHOOTERS.keySet().stream().map(id -> level.getServer().getPlayerList().getPlayer(id)).filter(java.util.Objects::nonNull).toList();
+        Object[] ever = GameRecords.bestOf(here, GameRecords.round(round));
+        if (ever != null) lines.add(Component.translatable("killclaude.frontier.record.ever", ever[0], ever[1]).withStyle(ChatFormatting.LIGHT_PURPLE));
+        Boards.write(level, "few_shot", new Vec3(Gallery.X1 - 1.1, F + Gallery.HIGH - 3.2, 88.5), 90, 4f, lines);
     }
 
     private static List<Component> lines() {
@@ -734,6 +775,9 @@ public final class FewShot {
         phase = Phase.OVER;
         clock = 0;
         if (passed) {
+            // How well it went, for the pay (README §5): 1 at the round's own mark, 1.5 at half as much again.
+            QUALITY[round] = Math.max(1, Math.min(1.5, winner.score / (double) MARK[round]));
+            if (SHOOTERS.size() > 1) PURSES.add(winner.id);
             if (round == 3) champion = true;
             WINS.merge(winner.name, 1, Integer::sum);
             open = Math.max(open, Math.min(3, round + 1));
@@ -744,6 +788,7 @@ public final class FewShot {
         for (Shooter shooter : SHOOTERS.values()) {
             BEST.computeIfAbsent(round, k -> new HashMap<>()).merge(shooter.name, shooter.score, Math::max);
             ServerPlayer player = present.get(shooter.id);
+            if (show && shooter.score > 0) GameRecords.made(player, GameRecords.round(round), shooter.score);
             int next = (int) Math.round(MARK[round] * (1 - Math.min(EASIEST, EASIER * MISSED[round])) / 10) * 10;
             Component small = passed ? Component.translatable("killclaude.frontier.few_shot.won_by", winner.name, winner.score) : Component.translatable("killclaude.frontier.few_shot.again", next);
             if (!show) continue;

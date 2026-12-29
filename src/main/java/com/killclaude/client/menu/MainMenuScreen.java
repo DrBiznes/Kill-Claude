@@ -261,8 +261,7 @@ public final class MainMenuScreen extends TitleScreen {
 
         g.flush();
         // The bench belongs in the middle of what the plan leaves free.
-        float free = (LEFT + SHEET_W + width) / 2f / width;
-        workshop.draw(Math.max(-0.2f, (free - 0.752f) * 2));
+        workshop.draw((LEFT + SHEET_W + width) / 2f / width, (width - LEFT - SHEET_W) / (float) height);
         RenderSystem.disableDepthTest();
         RenderSystem.enableBlend();
         if (then == null) front(g, mouseX, mouseY, partialTick);
@@ -294,7 +293,11 @@ public final class MainMenuScreen extends TitleScreen {
         String version = "Kill Claude " + News.version();
         g.fill(noteX - 1, noteY - 4, noteX, noteY + 23, FloorPlan.SOFT);
         g.drawString(font, version, noteX + 5, noteY, FloorPlan.LINE, false);
-        g.drawString(font, Component.translatable("killclaude.menu.drawn_by"), noteX + 5, noteY + 12, FloorPlan.SOFT, false);
+        // The name of the small button you point at is written here, where it covers no room.
+        Component tool = null;
+        for (GuiEventListener one : children()) if (one instanceof FloorPlan.Tool button && button.lit()) tool = button.getMessage();
+        if (tool == null) g.drawString(font, Component.translatable("killclaude.menu.drawn_by"), noteX + 5, noteY + 12, FloorPlan.SOFT, false);
+        else g.drawString(font, Ui.fit(font, tool.getString(), LEFT + SHEET_W - 4 - noteX - 5), noteX + 5, noteY + 12, Ui.IVORY, false);
 
         if (y + SHEET_H + 22 <= height) legal(g, 6, 2);
         else legal(g, LEFT + SHEET_W + 10, 3);
@@ -315,10 +318,12 @@ public final class MainMenuScreen extends TitleScreen {
 
     private void bubble(GuiGraphics g) {
         if (said == null) return;
-        List<FormattedCharSequence> lines = font.split(said, BUBBLE);
+        // Never over the plan: in a narrow window it has more and shorter lines.
+        int from = LEFT + SHEET_W + 6;
+        List<FormattedCharSequence> lines = font.split(said, Mth.clamp(width - 4 - from - 9, 40, BUBBLE));
         int w = lines.stream().mapToInt(font::width).max().orElse(0) + 9, h = lines.size() * 10 + 7;
         float[] mouth = workshop.mouth();
-        int x = Mth.clamp(Math.round(mouth[0] * width - w / 2f), LEFT + SHEET_W + 6, width - 4 - w), y = Math.max(FMLEnvironment.production ? 4 : 50, Math.round(mouth[1] * height) - h);
+        int x = Math.max(from, Math.min(Math.round(mouth[0] * width - w / 2f), width - 4 - w)), y = Math.max(FMLEnvironment.production ? 4 : 50, Math.round(mouth[1] * height) - h);
         g.fill(x, y, x + w, y + h, Ui.CLAY);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, Ui.SLATE);
         for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), x + 5, y + 5 + i * 10, Ui.IVORY, false);

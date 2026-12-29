@@ -41,6 +41,10 @@ public final class Workshop {
     private static final ResourceLocation VIEW = KcIds.id("textures/gui/title/window.png"), GLOW = KcIds.id("textures/gui/title/glow.png"), SHADOW = KcIds.id("textures/gui/title/shadow.png");
     /** Where the back wall stands. */
     private static final float WALL = 56;
+    /** Where visitors stand on the little world: its lowest terrace reaches from -11 to -3, and the garden's first leaves are at -10.5. */
+    private static final float FRONT = -10.3f;
+    /** Half of what must fit beside the plan, as the tangent of the angle it is seen under: the little world and Claude. */
+    private static final float NEEDS = 0.2f;
     private static final Matrix4f HERE = new Matrix4f();
     private static final Vector3f AMBIENT_NIGHT = new Vector3f(0.165f, 0.176f, 0.298f), AMBIENT_DAY = new Vector3f(0.49f, 0.455f, 0.502f);
     private static final Vector3f OUTSIDE_NIGHT = new Vector3f(0.29f, 0.353f, 0.627f), OUTSIDE_DAY = new Vector3f(1, 0.878f, 0.69f);
@@ -124,13 +128,14 @@ public final class Workshop {
 
         Minecraft mc = Minecraft.getInstance();
         PlayerSkin me = mc.getSkinManager().getInsecureSkin(mc.getGameProfile());
-        float[][] spots = {{7, -9}, {2.4f, -9.4f}, {-2.4f, -9}, {-9.6f, -8.4f}};
+        // Along the front edge of the lowest terrace, before the garden: nobody stands in a tree, whatever Claude has planted so far.
+        float[][] spots = {{4.2f, FRONT}, {0.9f, FRONT}, {-2.4f, FRONT}, {-5.7f, FRONT}};
         for (int i = 0; i < 4; i++) {
             ResourceLocation skin = i == 0 ? me.texture() : ResourceLocation.withDefaultNamespace("textures/entity/player/wide/" + List.of("", "alex", "zuri", "kai").get(i) + ".png");
             guests.add(visitor(skin, i == 0 && me.model() == PlayerSkin.Model.SLIM, spots[i][0], spots[i][1]));
         }
-        dummies.add(visitor(KcIds.id("textures/entity/claude/dummy.png"), false, 4.6f, -9));
-        dummies.add(visitor(KcIds.id("textures/entity/claude/dummy.png"), false, -0.4f, -9.4f));
+        dummies.add(visitor(KcIds.id("textures/entity/claude/dummy.png"), false, 2.6f, FRONT));
+        dummies.add(visitor(KcIds.id("textures/entity/claude/dummy.png"), false, -1.4f, FRONT));
 
         gray = room.add(Part.solid("gray_concrete", -6, 16, -6, 7, 4, 5).tint(1.9f, 1.95f, 2));
         gray.shown = false;
@@ -432,15 +437,20 @@ public final class Workshop {
     /**
      * Fills the screen with it.
      *
-     * @param aside how far the middle of the picture is moved to the right, as a share of half the screen, so the plan doesn't cover the bench
+     * @param middle where the bench belongs, as a share of the screen's width from the left, so the plan doesn't cover it
+     * @param free how wide the part beside the plan is, in screen heights
      */
-    public void draw(float aside) {
+    public void draw(float middle, float free) {
         if (shader == null || windowShader == null) return;
         Minecraft mc = Minecraft.getInstance();
         float aspect = (float) mc.getWindow().getWidth() / Math.max(1, mc.getWindow().getHeight());
         // On a very wide screen it comes nearer instead of showing where the room ends.
-        float tall = 2 * (float) Math.atan(Math.tan(Math.toRadians(16)) * Math.min(1, 2.4f / aspect));
-        projection.setPerspective(tall, aspect, 1, 900).m20(-aside);
+        float usual = (float) Math.tan(Math.toRadians(16)) * Math.min(1, 2.4f / aspect);
+        // In a narrow window it steps back, so that the bench still fits beside the plan.
+        float half = Math.min(Math.max(usual, NEEDS / Math.max(0.01f, free)), (float) Math.tan(Math.toRadians(27)));
+        // Unmoved, the bench is at 0.752 of the width; from further back it is nearer the middle.
+        float aside = Math.max(-0.2f, middle * 2 - 1 - 0.504f * usual / half);
+        projection.setPerspective(2 * (float) Math.atan(half), aspect, 1, 900).m20(-aside);
         float k = Math.min(1, dive), in = k * k * (3 - 2 * k), drift = calm ? 0 : Mth.sin(time * 0.12f) * 7;
         Vector3f eye = new Vector3f(13 + drift, 50, -104).lerp(new Vector3f(6, 24, -30), in), to = new Vector3f(19, 31.5f, 0).lerp(new Vector3f(3, 22, 6), in);
         view.setLookAt(eye.x, eye.y, eye.z, to.x, to.y, to.z, 0, 1, 0);

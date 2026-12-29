@@ -133,8 +133,16 @@ public final class Menus {
                 mc.screen);
     }
 
+    private static boolean pretendLeft;
+
+    /** For pictures: the menu as it is with a run to go on with. */
+    public static void pretendLeft(boolean left) {
+        pretendLeft = left;
+    }
+
     /** The run that waits in the save, as one line: the layer and how long it has taken. Null if there is none. */
     static @Nullable Component leftRun() {
+        if (pretendLeft) return Component.translatable("killclaude.menu.continue.left", Layers.ALL.getFirst().title(), 23);
         SaveFile.Left left = SaveFile.left(Minecraft.getInstance().getLevelSource().getLevelPath(Home.SAVE_ID).resolve(SaveFile.NAME));
         if (left == null) return null;
         Layer layer = Layers.ofMap(left.map());
