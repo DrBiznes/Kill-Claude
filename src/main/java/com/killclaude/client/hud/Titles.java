@@ -27,6 +27,13 @@ public final class Titles {
     private static @Nullable Component head, sub;
     private static int colour;
     private static long since, lasts;
+    private static long heldAt;
+
+    /**
+     * True while something covers the whole screen and a title must wait: it is not drawn, and the time of one of ours does not run.
+     * Minecraft's own title keeps its clock in {@code Gui}; whoever holds restarts that one.
+     */
+    public static java.util.function.BooleanSupplier hold = () -> false;
 
     /** Our own announcement. It goes before whatever the server's title says, for as long as it lasts. */
     public static void show(Component heading, @Nullable Component under, int edge, long ms) {
@@ -60,6 +67,12 @@ public final class Titles {
 
     private static void render(GuiGraphics g, Minecraft mc, float partialTick) {
         long now = Util.getMillis();
+        if (hold.getAsBoolean()) {
+            if (head != null) since += now - (heldAt == 0 ? now : heldAt);
+            heldAt = now;
+            return;
+        }
+        heldAt = 0;
         if (head != null && now - since >= lasts) head = null;
         if (head != null) {
             long age = now - since;
