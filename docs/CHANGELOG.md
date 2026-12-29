@@ -26,6 +26,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
 - **Chests keep to your starting set:** about four in five weapons are of its kind.
 - **Close Reading, Bullet Points, Spell Check:** new Common items. Each makes melee weapons, guns or wands likelier to find, and is the way to another kind than your set's.
+- **A layer's last boss throws out its reward:** your weapon, item and Heart Container burst out of the boss and land around it, glowing, for you to pick up.
 - **Inviting friends:** the invite link copies itself when you host, and Join a friend has its own screen that takes it from your clipboard.
 - **The weapon gamble:** three tries a layer at the usual price, then 100, 300, 900 Tokens.
 - **The gift shop:** each player buys two of its three things.

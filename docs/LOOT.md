@@ -39,6 +39,21 @@ From the first playtest (2026-12-27): "I didn't get any cool weapons".
 
 The **big chest** is something else: free, opened by the first wool. Each player chooses **one of three** from it: a movement item they lack, a Rare or Legendary weapon with its ammo, or a Rare or Legendary passive (COMBAT §2.5).
 
+## The last boss
+
+**Decided** (james, 2026-12-29): "the rewards from the layer final bosses should be better presented like in ror2 when you beat the layer boss it pops out of the
+teleporter". Playtesters did not notice that the boss gave them anything, because it went straight into the pack. Only the final boss of a layer; a branch's boss gives the wool.
+
+- **What:** for each player a weapon, a passive item and a Heart Container, at the better grade (`LootRolls.Source.EXAM`), once more for every Challenge of the Mountain.
+- **How it comes** (`rooms/level/show/RewardShow`): three seconds after the win, when the title "Passed" has gone, it bursts out of the freed boss, one thing every 9 ticks, flies a high arc and lands on a ring
+  5 blocks around it. One player's share lands toward them, a party's on a side each.
+- **How it lies:** glowing, with a big picture of it turning over it, its name in its tier's colour (with the owner's name in a party), under a shaft of light of that
+  colour. It can't be picked up for its first two seconds, so nobody takes it without seeing it. Only its owner can pick it
+  up, by walking into it. It never despawns. Chat names what the boss left, and the locator bar shows "Your reward" before it shows the Keeper.
+- **Nobody loses it.** The Keeper tells whoever asks to go on that theirs still lies there, and at the crossing whatever is left goes into its owner's pack. The same
+  when the run is saved to come back to, when a player loses the connection, and before the ending, where no Keeper is asked.
+- **Not done:** if the server stops between the win and the next save, what was not picked up is not in that save.
+
 ## The shop
 
 Three things float over their stands with name and price, so here you choose what you pay for: a passive, a weapon
