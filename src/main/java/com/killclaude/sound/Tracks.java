@@ -166,7 +166,8 @@ public final class Tracks {
                     bosses(Moment.boss("derby", "Odds-On", FAR, MALL),
                             Moment.boss("few_shot", "Barker", MUSIC_BOX, CHIRP),
                             Moment.boss("last_call", "Player Piano", CAT, BLOCKS),
-                            Moment.boss("short_fuse", "Stamp Mill", MELLOHI, RELIC)),
+                            Moment.boss("short_fuse", "Stamp Mill", MELLOHI, RELIC),
+                            Moment.boss("heist", "Mail Hook", STAL, CHIRP)),
                     Moment.boss("frontier_finale", "Express", PRECIPICE, STRAD), true));
 
     /** Bosses that have no song of their own yet share these out by the name of their branch. */

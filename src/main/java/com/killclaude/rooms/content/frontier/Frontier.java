@@ -259,6 +259,7 @@ public final class Frontier {
         site.camera("derby_prize", 80, 69, 70, 70, 66, 52);
         site.camera("few_shot_prize", 19, 68, 90, 13, 66, 80);
         site.camera("bell", -2, 69, 42, -6, 68, 20);
+        site.camera("baggage", Town.carEast(3) + 4, 70, 14, Town.carEast(3) - 5, 70, 2);
         site.camera("store", -8.5, 67, 127.5, -16, 66, 120);
         site.camera("wagon", 6, 68, 172, 16, 66, 166);
         site.camera("wanted", -32, 70, 70, -46, 66, 60);

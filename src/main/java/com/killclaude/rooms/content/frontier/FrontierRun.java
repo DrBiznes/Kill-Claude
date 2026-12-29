@@ -55,6 +55,7 @@ public final class FrontierRun {
         site.arrival("in_" + FEW_SHOT, Gallery.COUNTER - 1.5, F + 1, 88.5, -90);
         saloon(site, s);
         mine(site, s);
+        baggage(site, s);
         prize(site, s, DERBY, DERBY_WOOL, Direction.SOUTH);
         prize(site, s, FEW_SHOT, SHOT_WOOL, Direction.SOUTH);
         button(site, s, "derby_start", DERBY_BUTTON, Direction.WEST, "killclaude.sign.frontier_derby", (live, player) -> {
@@ -168,6 +169,17 @@ public final class FrontierRun {
         way(site, ShortFuse.ID, new Vec3(x + 0.5, f, -119.5), 0, new Vec3(x + 0.5, f + 5.5, -119.5));
         site.door("gate_" + ShortFuse.ID, x - 2, f, -122, x + 2, f + 3, -122, Blocks.DARK_OAK_PLANKS.defaultBlockState(), true);
         site.portals.add(new Site.Portal("gate_" + ShortFuse.ID, box(x - 2, f, -127, x + 2, f + 2, -124), true, "wing:" + ShortFuse.ID));
+    }
+
+    /** The Heist is through the baggage car's side door, up three steps from the yard. */
+    private static void baggage(Site site, Sculpt s) {
+        int y = Frontier.YARD, x1 = Town.carEast(3), x0 = x1 - Town.CAR + 1;
+        for (int k = 0; k < 3; k++) s.box(x0 + 3, y + 1, 3 + k, x0 + 6, y + 3 - k, 3 + k, Blocks.SPRUCE_PLANKS);
+        s.clear(x0 + 3, y + 4, 3, x0 + 6, y + 7, 7);
+        way(site, Heist.ID, new Vec3(x0 + 5, y + 1, 8.5), 0, new Vec3(x0 + 5, y + 9.5, 3.5));
+        s.clear(x0 + 3, y + 4, 2, x0 + 6, y + 6, 2);
+        site.door("gate_" + Heist.ID, x0 + 3, y + 4, 2, x0 + 6, y + 6, 2, Blocks.OAK_PLANKS.defaultBlockState(), true);
+        site.portals.add(new Site.Portal("gate_" + Heist.ID, box(x0 + 2, y + 4, -1, x1 - 2, y + 6, 1), true, "wing:" + Heist.ID));
     }
 
     // ---- The wools won on the land ----------------------------------------------------------------
