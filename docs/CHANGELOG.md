@@ -19,9 +19,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.1
-
 **Weapons and items**
-
 - **Legendary blades have great moves:** new **Singularity** and **Hard Fork**, and bigger RMBs on Zero Latency and Reply All.
 - **Six more blades:** Backslash, Brute Force, Cron Job, Ping, Force Quit, Daisy Chain.
 - **Seven new wands:** Callback, Bubble Sort, Extended Thinking, Spin Lock, Floating Point, Overclock, Cutting Edge.
@@ -32,9 +30,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Shortcut, Turbo Button:** new Common items for movement speed, and for a little of movement and attack speed.
 - **Items show when they go off:** missiles, lightning and blast rings are bright and easy to see.
 - **Chests keep to your starting set:** about four in five weapons are of its kind.
-
 **Runs**
-
 - **First run:** a local stops Claude at the start of The Terraces and tells you where to go.
 - **What to do next** is written under the minimap.
 - **Between layers** the party goes up in beams of light and comes down on the other side.
@@ -42,24 +38,18 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The weapon gamble:** three tries a layer at the usual price, then 100, 300, 900 Tokens.
 - **The gift shop:** each player buys two of its three things.
 - **The Heist:** a mail crane on the tender teaches the mail sack before the boss, and sacks have a gold outline.
-
 **The hub**
-
 - **Starting kits:** the three teachers moved to stalls at the landing, where you arrive.
 - **The paper plane:** click it on the hub's ledge and fly down wherever you look. *(also in the playground)*
 - **Claude's inbox:** the wall by the gate is a live screen of what people ask him, fed by the mail tubes.
 - **The first walk** says what is going on and what to do.
 - **The hub** is a step faster to walk, and the ring's lever says what it is set to.
-
 **Screens**
-
 - **Chat** is our own now: it matches the HUD and can be moved and sized with the rest.
 - **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
 - **Inviting friends:** the invite link copies itself when you host, and Join a friend has its own screen that takes it from your clipboard.
 - **Maps:** the mail tubes show on the minimap and the map.
-
 **Fixes**
-
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** The Hourglass: turrets in the lower glass are no longer shut inside wooden boxes.
@@ -79,6 +69,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** Every rope and chain ends in a bracket you can see.
 - **(fix)** The hub map no longer has a gray strip where sea should be.
 - **(fix)** The tinkerer's shed: the pipe is off the dial, and no door stands in the yard.
+- **(fix)** A Heart Container from the boss is used at once, so a full pack can't leave it behind.
 
 ## 0.2.0
 
