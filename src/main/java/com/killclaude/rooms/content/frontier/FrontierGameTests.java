@@ -172,4 +172,29 @@ public final class FrontierGameTests {
         helper.assertTrue(read.best().size() == 1 && read.best().get(heat) == 0, "read from a file: " + read);
         helper.succeed();
     }
+
+    /** With every slot full the Pea Shooter still takes nothing away: what was in the hand is back in its slot afterwards, twice over. */
+    @GameTest(template = "empty", batch = "frontier")
+    public static void theLentGunCostsNoWeapon(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer cal = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("cal".getBytes()), "Cal"));
+        var bag = cal.getInventory();
+        bag.clearContent();
+        for (int slot = 0; slot < 36; slot++) bag.setItem(slot, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK, 64));
+        bag.selected = 4;
+        bag.setItem(4, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+        for (int time = 1; time <= 2; time++) {
+            FewShot.lend(cal);
+            helper.assertTrue(cal.getMainHandItem().is(FrontierModule.PEA_SHOOTER.get()), "time " + time + ": the gun is not in the hand but " + cal.getMainHandItem());
+            helper.assertTrue(bag.countItem(net.minecraft.world.item.Items.DIAMOND_SWORD) == 0, "time " + time + ": the sword is still in the bag while the gun is lent");
+            // A round that is started again before the last was handed back, as a restart does.
+            if (time == 2) FewShot.lend(cal);
+            FewShot.handBack(cal);
+            helper.assertTrue(bag.getItem(4).is(net.minecraft.world.item.Items.DIAMOND_SWORD), "time " + time + ": slot 4 holds " + bag.getItem(4) + ", not the sword");
+            helper.assertTrue(bag.countItem(FrontierModule.PEA_SHOOTER.get()) == 0 && bag.countItem(net.minecraft.world.item.Items.STICK) == 35 * 64, "time " + time + ": the bag changed: " + bag.countItem(net.minecraft.world.item.Items.STICK) + " sticks");
+        }
+        FewShot.handBack(cal);
+        helper.assertTrue(bag.countItem(net.minecraft.world.item.Items.DIAMOND_SWORD) == 1, "handing back twice made " + bag.countItem(net.minecraft.world.item.Items.DIAMOND_SWORD) + " swords");
+        bag.clearContent();
+        helper.succeed();
+    }
 }

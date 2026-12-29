@@ -340,21 +340,56 @@ public final class FewShot {
     }
 
     /** The gun is lent, into the hand. */
-    private static void lend(ServerPlayer player) {
+    /** Where what somebody held is kept while the Pea Shooter is in its place: with the player, so that it is saved with them. */
+    private static final String KEPT = "killclaude_few_shot_kept";
+
+    /**
+     * The Pea Shooter into the hand, and what was there put by. It used to go to the first free slot, and with a full hotbar
+     * and bag there was none: the weapon was gone (found by a robot, 0.2.1). Now it is kept with the player and comes back to
+     * the same slot, whichever way the round ends for them: {@link #handBack}.
+     */
+    static void lend(ServerPlayer player) {
         handBack(player);
         ItemStack gun = new ItemStack(FrontierModule.PEA_SHOOTER.get());
         GunItem.setMagazine(gun, GunItem.getMagazine(gun).with(LOADS));
         ItemStack held = player.getMainHandItem();
+        if (!held.isEmpty()) {
+            CompoundTag kept = new CompoundTag();
+            kept.putInt("slot", player.getInventory().selected);
+            kept.put("item", held.save(player.registryAccess()));
+            player.getPersistentData().put(KEPT, kept);
+        }
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, gun);
-        if (!held.isEmpty()) player.getInventory().add(held);
     }
 
-    private static void handBack(ServerPlayer player) {
+    /** The gun goes, and what it stood in for is back where it was. Harmless for somebody who was lent nothing. */
+    static void handBack(ServerPlayer player) {
         player.getInventory().clearOrCountMatchingItems(stack -> stack.is(FrontierModule.PEA_SHOOTER.get()), -1, player.inventoryMenu.getCraftSlots());
+        CompoundTag data = player.getPersistentData();
+        if (!data.contains(KEPT)) return;
+        CompoundTag kept = data.getCompound(KEPT);
+        data.remove(KEPT);
+        ItemStack own = ItemStack.parse(player.registryAccess(), kept.getCompound("item")).orElse(ItemStack.EMPTY);
+        if (own.isEmpty()) return;
+        int slot = kept.getInt("slot");
+        var bag = player.getInventory();
+        if (slot >= 0 && slot < 9 && bag.getItem(slot).isEmpty()) bag.setItem(slot, own);
+        else if (!bag.add(own)) player.drop(own, false);
     }
 
     /** Hears the Pea Shooter: when it may fire, where its shot went, and that loading it costs nothing. */
     static void init() {
+        // Whoever goes while the gun is lent has their own back first: before they are saved, and before what they carry falls.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) handBack(player);
+        });
+        // And whoever comes back after a game that stopped under them.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player && !SHOOTERS.containsKey(player.getUUID())) handBack(player);
+        });
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, (net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) handBack(player);
+        });
         NeoForge.EVENT_BUS.addListener((GunAboutToShootEvent event) -> {
             if (peaShooter(event.getShotProfile().itemStack()) && event.getEntity() instanceof ServerPlayer player && !mayFire(player)) event.setCanceled(true);
         });
@@ -511,10 +546,21 @@ public final class FewShot {
         clock++;
         Map<UUID, ServerPlayer> present = new HashMap<>();
         for (ServerPlayer player : here) present.put(player.getUUID(), player);
-        SHOOTERS.keySet().removeIf(id -> !present.containsKey(id));
+        SHOOTERS.keySet().removeIf(id -> {
+            if (present.containsKey(id)) return false;
+            // Gone from the land but still in the game: the gun stays here.
+            ServerPlayer gone = level.getServer().getPlayerList().getPlayer(id);
+            if (gone != null && show) handBack(gone);
+            return true;
+        });
         if (SHOOTERS.isEmpty()) {
             end(level);
             return;
+        }
+        // Whoever is still shooting and has no gun gets one again: a death that the run undid took it, or they dropped it.
+        if (show && phase != Phase.OVER && clock % 20 == 0) for (Shooter shooter : SHOOTERS.values()) {
+            ServerPlayer player = present.get(shooter.id);
+            if (player.isAlive() && player.getInventory().countItem(FrontierModule.PEA_SHOOTER.get()) == 0) lend(player);
         }
         if (phase == Phase.COUNT) {
             int left = counts - clock;

@@ -34,6 +34,8 @@ The design is [README.md](README.md) §4 and §5. This page says where the build
 | Two shooters have a score each | Game test `twoShootersHaveAScoreEach`: the board lists both with the better first, and each screen names the other |
 | Not checked | No person has shot it. Two real clients have not been seen side by side |
 
+- **The Pea Shooter takes nothing away.** What you hold when a round starts is kept with you (in the player's own saved data) while the gun is in its place, and comes back to the same slot when the round ends, when you leave the land, die or disconnect, and at your next login if the game stopped under you. Until 0.2.1 it was moved to the first free slot, and with every slot full the weapon was lost. `theLentGunCostsNoWeapon` holds it.
+
 ## The Express
 
 - **Health 110 a round, against 160 for the other last bosses,** because it only opens after a charge into the buffer, which is every third thing it does. Its damage (charge 6, steam 4, cinders 3) is the README's, and its charge is as fast as the Thermostat's run (26 blocks a second), with two seconds of warning.
