@@ -257,6 +257,8 @@ public final class FrontierRun {
         String in = run.building();
         if (DERBY.equals(in) && (Derby.phase() == Derby.Phase.IDLE || Derby.phase() == Derby.Phase.OVER)
                 || FEW_SHOT.equals(in) && (FewShot.phase() == FewShot.Phase.IDLE || FewShot.phase() == FewShot.Phase.OVER)) run.leaveBuilding();
+        purses(live, Derby.PURSES);
+        purses(live, FewShot.PURSES);
         var facts = live.facts();
         for (int heat = 2; heat <= Derby.openHeat(); heat++) facts.mark("progress", "derby_heat_" + heat);
         for (int round = 2; round <= FewShot.openRound(); round++) facts.mark("progress", "few_shot_round_" + round);
@@ -264,7 +266,38 @@ public final class FrontierRun {
         if (FewShot.champion() && facts.mark("progress", FEW_SHOT)) won(live, FEW_SHOT, SHOT_WOOL);
     }
 
+    /** What a game pays at the bare marks and at its best, as shares of a branch's pay, and the purse of whoever wins a heat or a round in a party. */
+    static final double LEAST = 1, MOST = 1.2;
+    static final int PURSE = 10;
+
+    /**
+     * A game pays like a branch and a little more for playing it well (README §5): its wool pays a whole branch's pay, as the
+     * wool of a branch without fights does, and winning the last heat or round adds up to a fifth of that. Never less than a
+     * branch, because {@code Economy.BRANCH_PAY} is what every finished branch pays. A saved run that had won it already pays nothing again.
+     */
+    private static void pay(LiveSite live, String wing) {
+        double quality = wing.equals(DERBY) ? Derby.quality() : FewShot.quality();
+        int layer = live.run.layer();
+        int whole = (int) Math.round(com.killclaude.director.Economy.pay(com.killclaude.director.Economy.BRANCH_PAY, layer) * (LEAST + (MOST - LEAST) * quality));
+        int more = whole - com.killclaude.director.Economy.wool(live.site, wing, layer);
+        com.killclaude.KillClaude.LOGGER.info("[frontier] {} won at {} of its best: {} Tokens with its wool, {} of them now", wing, String.format("%.2f", quality), whole, Math.max(0, more));
+        if (more > 0) live.run.pay(com.killclaude.run.RunEvent.Pay.BRANCH, more, net.minecraft.network.chat.Component.translatable("killclaude.frontier.pay." + wing));
+    }
+
+    /** Whoever won a heat or a round against the others has a small purse, their own. */
+    private static void purses(LiveSite live, List<java.util.UUID> owed) {
+        for (java.util.UUID id : owed) {
+            ServerPlayer winner = live.level.getServer().getPlayerList().getPlayer(id);
+            if (winner == null) continue;
+            int purse = com.killclaude.director.Economy.pay(PURSE, live.run.layer());
+            com.killclaude.items.Tokens.add(winner, purse);
+            for (ServerPlayer player : live.run.party()) player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("killclaude.frontier.purse", winner.getGameProfile().getName(), purse).withStyle(net.minecraft.ChatFormatting.GOLD));
+        }
+        owed.clear();
+    }
+
     private static void won(LiveSite live, String wing, BlockPos at) {
+        pay(live, wing);
         uncage(live, wing);
         live.sound(at, SoundEvents.BELL_BLOCK, 3, 1.2f);
     }

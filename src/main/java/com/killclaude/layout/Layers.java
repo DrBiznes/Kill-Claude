@@ -17,7 +17,6 @@ public final class Layers {
     private Layers() {}
 
     public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER, ColdStorageLayer.LAYER, CacheLayer.LAYER, FinePrintLayer.LAYER,
-            // Playground only: no route leads here until it has been played from start to end.
             com.killclaude.rooms.content.frontier.FrontierLayer.LAYER);
 
     /**
@@ -26,7 +25,7 @@ public final class Layers {
      */
     public static final List<List<String>> ROUTE = List.of(
             List.of(Onboarding.LAYER.id()),
-            List.of(SandboxLayer.LAYER.id()),
+            List.of(SandboxLayer.LAYER.id(), com.killclaude.rooms.content.frontier.FrontierLayer.LAYER.id()),
             List.of(ColdStorageLayer.LAYER.id(), CacheLayer.LAYER.id(), FinePrintLayer.LAYER.id()));
 
     /**
