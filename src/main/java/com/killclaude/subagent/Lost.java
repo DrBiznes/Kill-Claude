@@ -41,8 +41,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The lost Subagent of a layer (docs/SUBAGENTS.md §4). It sits in a quiet corner over a task nobody remembers giving it. Helped, it waits
- * at the monument, and once the last fight is won everybody in the party has one of their own at the ranch.
+ * The lost Subagent of a layer (docs/SUBAGENTS.md §4). It sits in a quiet corner over a task nobody remembers giving it. Helped, it walks
+ * with the party through the main area, and once the last fight is won everybody in the party has one of their own at the ranch.
  */
 public final class Lost {
     private Lost() {}
@@ -67,7 +67,9 @@ public final class Lost {
     /** How near somebody has to be for it to be there at all, and to go away again. */
     private static final double THERE = 60, GONE = 80;
     private static final double TALKS = 9, HEARD = 30, BESIDE = 3.5;
-    private static final int WAIT_TICKS = 160, LEAVES = 90;
+    private static final int WAIT_TICKS = 160, LEAVES = 50;
+    /** Helped, it keeps this near to somebody, and pops to their side from further than that. */
+    private static final double FOLLOWS = 3.5, POPS = 20;
 
     private static @Nullable Here now;
     /** From the playground: the next run has one with this task, and begins beside it. */
@@ -232,13 +234,14 @@ public final class Lost {
             if (spot == null || atEnd || run.finaleBegan()) return;
             boolean helped = helped();
             if (body != null && body.isRemoved()) body = null;
-            if (leaving > 0) {
-                if (body != null) body.walkTo(live().site.world(Vec3.atBottomCenterOf(live().site.monument.get(1))), 1.2);
-                if (--leaving == 0) away();
+            // It says that it is done before it sets off.
+            if (leaving > 0 && --leaving > 0) return;
+            List<ServerPlayer> here = live().playersHere().stream().filter(player -> !player.isSpectator()).toList();
+            if (helped) {
+                follow(here);
                 return;
             }
-            Vec3 home = live().site.world(helped ? atMonument() : Vec3.atBottomCenterOf(spot.feet()));
-            List<ServerPlayer> here = live().playersHere().stream().filter(player -> !player.isSpectator()).toList();
+            Vec3 home = live().site.world(Vec3.atBottomCenterOf(spot.feet()));
             double near = here.stream().mapToDouble(player -> player.position().distanceTo(home)).min().orElse(Double.MAX_VALUE);
             if (body == null) {
                 if (near > THERE) return;
@@ -252,22 +255,48 @@ public final class Lost {
             ServerPlayer closest = here.stream().min(java.util.Comparator.comparingDouble(player -> player.distanceToSqr(body))).orElse(null);
             if (closest == null) return;
             if (near < TALKS) body.face(closest.position());
-            if (!helped && task == Task.WAIT && began) waiting(here);
-            if (!helped && task == Task.LETTER && began && run.ticks() % 10 == 0) {
+            if (task == Task.WAIT && began) waiting(here);
+            if (task == Task.LETTER && began && run.ticks() % 10 == 0) {
                 Vec3 box = live().site.world(Vec3.atBottomCenterOf(spot.letterbox())).add(0, 2.4, 0);
                 live().level.sendParticles(ParticleTypes.END_ROD, box.x, box.y, box.z, 2, 0.15, 0.3, 0.15, 0.01);
             }
             if (run.ticks() < talkAt || body.talking() || near > HEARD) return;
             talkAt = run.ticks() + 200;
-            if (near < TALKS) body.say(line(helped ? "home" : "mumble." + task.id(), 1 + body.getRandom().nextInt(3)));
+            if (near < TALKS) body.say(line("mumble." + task.id(), 1 + body.getRandom().nextInt(3)));
             // Heard before it is seen.
-            else if (!helped) KitFx.sound(body, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 1.6f, 1.3f);
+            else KitFx.sound(body, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 1.6f, 1.3f);
         }
 
-        private Vec3 atMonument() {
-            BlockPos middle = live().site.monument.get(1);
-            BlockPos at = live().site.standNear(Vec3.atBottomCenterOf(middle.offset(5, 0, 5)));
-            return Vec3.atBottomCenterOf(at == null ? middle.above() : at);
+        /**
+         * Helped, it walks with whoever of the party is nearest, bundle on its back, for as long as somebody is in the main area. It
+         * goes into no branch: it waits out of sight and is back beside the first who returns.
+         */
+        private void follow(List<ServerPlayer> here) {
+            if (here.isEmpty()) {
+                away();
+                return;
+            }
+            if (body == null) arrive(SubagentEntity.beside(here.getFirst()));
+            body.helped();
+            ServerPlayer with = here.stream().min(java.util.Comparator.comparingDouble(player -> player.distanceToSqr(body))).orElseThrow();
+            double far = body.distanceTo(with);
+            if (far > POPS) {
+                // Only to somebody who stands, swims or hovers somewhere: not after them while they fall.
+                if (!with.onGround() && !with.isInWater() && !with.getAbilities().flying) return;
+                body.puff(4);
+                body.stand();
+                body.setPos(SubagentEntity.beside(with));
+                body.puff(4);
+            } else if (far > FOLLOWS) {
+                body.walkTo(with.position(), far > 8 ? 1.5 : 1.15);
+            } else {
+                body.stand();
+                body.face(with.position());
+                if (run.ticks() >= talkAt && !body.talking() && !Fights.on(with)) {
+                    talkAt = run.ticks() + 900 + body.getRandom().nextInt(600);
+                    body.say(line("home", 1 + body.getRandom().nextInt(3)));
+                }
+            }
         }
 
         private void arrive(Vec3 at) {
@@ -370,7 +399,8 @@ public final class Lost {
                 for (UUID player : everybody()) Herd.find(player, run.seed() ^ player.getLeastSignificantBits(), layer);
                 run.say(Component.translatable("killclaude.lost.yours"));
                 run.party().stream().filter(player -> !player.isSpectator()).findFirst().ifPresent(player -> {
-                    arrive(SubagentEntity.beside(player));
+                    if (body == null || body.isRemoved()) arrive(SubagentEntity.beside(player));
+                    body.stand();
                     body.face(player.position());
                     body.say(Component.translatable("killclaude.lost.won"));
                     body.hearts();

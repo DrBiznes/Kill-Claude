@@ -48,7 +48,7 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 
 ## 4. Finding one
 
-- It sits in a quiet corner of the main area, mumbling over a task nobody remembers giving it: counting flowers, delivering a letter, waiting because it was told to wait. Helping takes less than a minute and needs no movement item. Then it walks to the monument and waits.
+- It sits in a quiet corner of the main area, mumbling over a task nobody remembers giving it: counting flowers, delivering a letter, waiting because it was told to wait. Helping takes less than a minute and needs no movement item. Then it walks with the party, bundle on its back, until the last boss.
 - **Beat the layer's final boss and it is yours,** even if the run is lost later. It unpacks its bundle at the ranch, and only then you see kind and skin.
 - **How often:** the first run always has one on layer 1. After that about one layer in three, and never more than three in a row without.
 - **Super rare:** one find in ten, and certain after twelve without. Missing kinds come first, and never the same kind in the same skin twice.
@@ -59,6 +59,7 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 - **Three tasks,** drawn by seed. *Flowers:* click each of five pots, and it counts along. *A letter:* it gives you the letter, and its letterbox glitters within sight. *Waiting:* stay beside it for eight seconds.
 - **It is heard before it is seen,** from 30 blocks. It isn't on the map or the locator bar.
 - **Corners are authored:** `site.lost(id, feet, letterbox)`. The run fills one or none and mows the grass round it. A new layer needs three or more, away from fights, paths and the monument. `LevelChecks` tests that everything about them can be reached. A layer without any counts for nobody.
+- **Helped, it comes along** (2026-12-29, §9; `Lost.Here#follow`). It keeps within a few blocks of whoever in the main area is nearest and pops to their side from further than 20. It goes into no branch: it is gone while nobody is in the main area and back beside the first who returns. Nothing can hurt it, and no crosshair or blade stops at it. What becomes of it is as before: yours when the layer's last boss is beaten, owed if the run ends first.
 - **Who decides:** one corner for the whole party. If anybody in it is owed one (`Herd.without`), there is one, otherwise the seed says one in three. A new player starts with one owed. A layer that had one nobody helped doesn't count as one without.
 - **Missing kinds come first within their group,** so all three plain kinds are found before the second of any, and the same with the five super rare ones.
 - **At the ranch** a new one carries a bundle, first in line on the meadow. Click it, and it unpacks: only then its name, its gear and its skin show, and the album has it.
@@ -137,7 +138,7 @@ What Monster Hunter's buddies have at home, and what we make of each (**Claude's
 | Sending buddies out for materials | **Errands you send** (§5): in the book you tell each one whether it shops, digs or travels. Those without orders go as before, so nobody has to | **Built** |
 | The plaza where they live | **Time with them.** Each keeps a small record in the book: runs together, wins, what it brought home (**Built**, §5). Petting one and throwing the ball for it are still to build | Partly **built** |
 | The dojo | **Tricks, not strength.** One at home learns a wave, a spin or a salute while you play, and shows it when it greets you or a boss falls. On the models as they are, a wave and a spin first | **Claude's call**, after errands |
-| Scouting new buddies | **Finding them** (§4): tasks of each world's own instead of the same three everywhere, and the one you helped walks with the party in its bundle until the last boss, in place of waiting at the monument. A run that ends early keeps today's rules | **Claude's call** |
+| Scouting new buddies | **Finding them** (§4): tasks of each world's own instead of the same three everywhere, still to build. The one you helped walks with the party in its bundle until the last boss, in place of waiting at the monument (**Built**, §4) | Partly **built** |
 
 **The ranch itself** gets a place for each of these: the rancher's desk with the book on it, a board for errands, a corner to play in. It waited for the hub's paths and borders, which are merged (PR 259). The yard's tube station belongs to the mail tube thread and the other buildings to the hub buildings plan: only the ranch and what is round it is ours.
 

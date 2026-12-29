@@ -31,7 +31,7 @@ final class LostRobot {
         return on(() -> Profiles.get(me(), Herd.PART));
     }
 
-    /** @param picture taken of it at its task, and at the monument */
+    /** @param picture taken of it at its task, and when it has followed to the monument */
     static void help(Run run, java.util.function.Consumer<String> picture) {
         until("whether there is a lost one", 400, () -> Lost.state() != null);
         // Somebody has to be at home for the errands (after).
@@ -69,7 +69,7 @@ final class LostRobot {
         waitTicks(100);
         act(() -> stand(hub, hub.site.monument.get(1).offset(0, -1, 5)));
         Vec3 monument = hub.site.world(Vec3.atCenterOf(hub.site.monument.get(1)));
-        until("the lost one at the monument", 200, () -> Lost.state().body() != null && Lost.state().body().position().distanceTo(monument) < 12);
+        until("the lost one to follow to the monument", 200, () -> Lost.state().body() != null && Lost.state().body().position().distanceTo(monument) < 12 && !Lost.state().body().isPickable());
         picture.accept("lost_monument");
         log("  helped the lost one at {} with {}", lost.spot().id(), lost.task());
     }

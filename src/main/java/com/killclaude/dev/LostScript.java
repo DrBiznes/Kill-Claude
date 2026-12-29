@@ -73,11 +73,11 @@ final class LostScript {
         work.run();
         then(20, p -> check(id + " is done", there() && Lost.state().helped(), String.valueOf(Lost.state())));
         then(60, p -> {});
-        // On its way home, at the monument.
+        // It follows whoever helped it, also to the monument.
         then(10, p -> {
             if (there()) p.teleportTo(p.serverLevel(), world(BlockPos.ZERO).getX() + 6.5, world(RunManager.current().hub().site.monument.get(1)).getY(), world(BlockPos.ZERO).getZ() + 11.5, Set.of(), 180, 20);
         });
-        then(80, p -> check(id + " waits at the monument", there() && Lost.state().body() != null && Lost.state().body().distanceTo(p) < 12, String.valueOf(Lost.state())));
+        then(80, p -> check(id + " follows to the monument", there() && Lost.state().body() != null && Lost.state().body().distanceTo(p) < 12, String.valueOf(Lost.state())));
         then(5, p -> RunManager.quit());
         then(300, p -> {});
     }
