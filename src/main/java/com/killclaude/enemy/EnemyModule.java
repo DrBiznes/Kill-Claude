@@ -17,5 +17,6 @@ public final class EnemyModule {
         ColdStartEntity.init();
         DaemonEntity.init();
         OutlinerEntity.init();
+        DeadlockEntity.init();
     }
 }

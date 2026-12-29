@@ -94,9 +94,9 @@ Since 0.2.0-b5 a run's second layer is The Sandbox or The Frontier, by the seed 
 ## The Lint Trap and who you fight
 
 - **The Lint Trap** is a room behind its front on Main Street: a counter with the three shelves, Pocket Fluff behind it on a step, hats on pegs. It sells **Quick Draw** ([LOCALS.md](../../LOCALS.md) §4): your first hit after 3 seconds without one deals 60% more. **Claude's call:** Rare, not Uncommon as first proposed, because every shop special is Rare and costs the same; and it counts hits, not shots fired, so a miss costs you nothing.
-- **The cast** is the design's list (`Cast.LISTS`): Token, Cursor, Ping, Spinner, Speculator, Linter, Daemon, Legacy. No Kite, which lives only in The Sandbox. A run draws seven of the eight.
+- **The cast** is the design's list (`Cast.LISTS`): Token, Cursor, Ping, Spinner, Speculator, Linter, Daemon, Legacy. No Kite, which lives only in The Sandbox. 
 - **Nothing fights in the open land** outside the corral's combat shrine and the finale, as in every other world. The enemies come in the shrine, the branches and the Express.
-- Not built: **Quickdraw**, the layer's own enemy. It stays Proposed until the layer has been played once.
+- **Deadlock** is the layer's own enemy, the design's Quickdraw under another name, because the shop's item is Quick Draw ([ENEMIES.md](../../ENEMIES.md)). It stands still with a white line to you for 1.2 seconds and fires once; hit it first and it fumbles. With it a run draws eight of nine.
 - Playground: **Next wool** on The Frontier's page (in a run started with *Play it*) does what the next wool does: lamps, then the flood, then the whistle. The weather button brings a dust storm. **The Lint Trap** on the LOCALS page starts a run at the shop.
 
 ## 8. Sky and storms
