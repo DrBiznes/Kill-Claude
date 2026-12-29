@@ -801,6 +801,7 @@ public final class RunSelfTest {
         if (GUEST) down(friend());
         slay("the exam", run, hub, () -> run.outcome() != null);
         if (GUEST) check(on(() -> !friend().isSpectator()), "the win did not bring the ghost back");
+        reward(run, hub, photos);
         if (photos) {
             act(() -> server.tickRateManager().setTickRate(20));
             lookNorth();
@@ -808,6 +809,69 @@ public final class RunSelfTest {
             if (on(() -> RunManager.current() == run)) picture("exam_" + run.map() + "_won");
             act(() -> server.tickRateManager().setTickRate(TICK_RATE));
         }
+    }
+
+    private static List<net.minecraft.world.entity.item.ItemEntity> rewards(LiveSite hub, ServerPlayer whose) {
+        return hub.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, net.minecraft.world.phys.AABB.ofSize(me().position(), 200, 200, 200),
+                e -> e.isAlive() && e.getTags().contains(com.killclaude.rooms.level.show.RewardShow.TAG) && whose.getUUID().equals(e.getTarget()));
+    }
+
+    private static void faceRewards(LiveSite hub) {
+        act(() -> {
+            List<net.minecraft.world.entity.item.ItemEntity> mine = rewards(hub, me());
+            if (mine.isEmpty()) return;
+            Vec3 to = mine.get(mine.size() / 2).position().subtract(me().getEyePosition());
+            me().connection.teleport(me().getX(), me().getY(), me().getZ(), (float) Math.toDegrees(Math.atan2(-to.x, to.z)), (float) -Math.toDegrees(Math.atan2(to.y + 1.5, Math.hypot(to.x, to.z))));
+        });
+    }
+
+    /** What the last boss leaves comes out of it and lies there, each player's own, until they walk into it. */
+    private static void reward(Run run, LiveSite hub, boolean photos) {
+        act(() -> server.tickRateManager().setTickRate(20));
+        if (photos) {
+            // From the side of the floor, with the boss ahead. In the air: the first is out when the title has gone.
+            if (hub.site.examFloor != null) act(() -> {
+                run.teleport(me(), hub.site.world(hub.site.examFloor.centre().add(0.5, 0, Math.min(10.5, hub.site.examFloor.radius() - 2))), 180);
+                me().connection.teleport(me().getX(), me().getY(), me().getZ(), 180, -12);
+            });
+            waitTicks(84);
+            if (on(() -> RunManager.current() == run)) picture("exam_" + run.map() + "_reward_flying");
+        }
+        var container = com.killclaude.items.ItemModule.HEART_CONTAINER.get();
+        java.util.function.Predicate<ServerPlayer> got = p -> p.getInventory().countItem(container) > 0 || rewards(hub, p).stream().anyMatch(e -> e.getItem().is(container));
+        until("what the boss left", 300, () -> RunManager.current() != run || party().stream().allMatch(got));
+        if (on(() -> RunManager.current() != run)) {
+            act(() -> server.tickRateManager().setTickRate(TICK_RATE));
+            return;
+        }
+        int lying = on(() -> rewards(hub, me()).size());
+        log("  the boss left {} things for the host: {}", lying, on(() -> rewards(hub, me()).stream().map(e -> e.getItem().getHoverName().getString()).toList()));
+        if (photos) {
+            faceRewards(hub);
+            waitTicks(25);
+            picture("exam_" + run.map() + "_reward");
+        }
+        // Nobody else's: a friend who stands in it leaves it there.
+        if (GUEST && lying > 0) {
+            Vec3 at = on(() -> rewards(hub, me()).get(0).position());
+            Vec3 was = on(() -> friend().position());
+            act(() -> friend().teleportTo(at.x, at.y, at.z));
+            waitTicks(30);
+            check(on(() -> rewards(hub, me()).size()) == lying, "a friend picked up what the boss left for the host");
+            act(() -> friend().teleportTo(was.x, was.y, was.z));
+        }
+        // Walked into, one after the other. What has no room stays, and comes along at the crossing.
+        for (int i = 0; i < lying && on(() -> RunManager.current() == run && !rewards(hub, me()).isEmpty()); i++) {
+            int before = on(() -> rewards(hub, me()).size());
+            act(() -> {
+                var next = rewards(hub, me()).get(0);
+                me().teleportTo(next.getX(), next.getY(), next.getZ());
+            });
+            waitTicks(30);
+            if (on(() -> RunManager.current() == run && rewards(hub, me()).size() == before)) log("  one stayed on the ground: no room for it");
+        }
+        if (on(() -> RunManager.current() == run)) check(on(() -> me().getInventory().countItem(container)) > 0, "the host has no Heart Container from the boss");
+        act(() -> server.tickRateManager().setTickRate(TICK_RATE));
     }
 
     /** Up over the north wall, where a map's landmark looks on. */

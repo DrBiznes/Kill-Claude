@@ -924,7 +924,7 @@ Every branch ends in a boss of its own: three rounds, opened with what the branc
 
 Every layer has one of its own, in time several with one picked per run, all in the same arena (**Decided**, james, 2026-12-27; BOSSES §1a).
 
-The party starts the fight at the monument, once two wools are in (GAME_DESIGN §2.3a). Each drops a Heart Container. Inside each is that world's Keeper
+The party starts the fight at the monument, once two wools are in (GAME_DESIGN §2.3a). Each throws out a weapon, an item and a Heart Container for every player ([LOOT.md](LOOT.md), "The last boss"). Inside each is that world's Keeper
 (STORY §2).
 
 | World | Guardian | Idea |

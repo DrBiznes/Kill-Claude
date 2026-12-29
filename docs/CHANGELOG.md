@@ -25,6 +25,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
 - **Chests keep to your starting set:** about four in five weapons are of its kind.
 - **Close Reading, Bullet Points, Spell Check:** new Common items. Each makes melee weapons, guns or wands likelier to find, and is the way to another kind than your set's.
+- **A layer's last boss throws out its reward:** your weapon, item and Heart Container burst out of the boss and land around it, glowing, for you to pick up.
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
