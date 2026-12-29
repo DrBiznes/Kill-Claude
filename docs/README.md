@@ -12,7 +12,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 |---|---|
 | What we work on now, what is next, what is undecided | [ROADMAP.md](ROADMAP.md) |
 | What is open source and what is reserved. Read it before copying in anything made by others: the repository is public | [LICENSING.md](LICENSING.md) |
-| What changed for players in each version | [CHANGELOG.md](CHANGELOG.md) |
+| What changed for players in each version, shown in the game, and how to write a line of it | [CHANGELOG.md](CHANGELOG.md) |
 | What james said in each playtest, what was done, what is open | [PLAYTESTS.md](PLAYTESTS.md) |
 | What the game is: the player's journey, how a run is built, core systems | [GAME_DESIGN.md](GAME_DESIGN.md) |
 | Our direction: what we take from Zelda, Risk of Rain 2 and the others, and what to match | [GAME_DESIGN.md](GAME_DESIGN.md) §1a, physics as a way to play in §1b |
@@ -65,7 +65,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 Plans mentioned in them may be old.
 
 **Research** on outside mods is in `research/`: [Iron's mods](research/IRONS_MODS.md), [Sable](research/SABLE.md), [Diorama](research/DIORAMA.md),
-[Perspective API](research/PERSPECTIVE_API.md), [Minecraft Cursor](research/MINECRAFT_CURSOR.md), [CTM maps](research/CTM_MAPS.md), [Nucleation](research/NUCLEATION.md) (not adopted).
+[Perspective API](research/PERSPECTIVE_API.md), [sound mods and newer music](research/SOUND_MODS.md), [Minecraft Cursor](research/MINECRAFT_CURSOR.md), [CTM maps](research/CTM_MAPS.md), [Nucleation](research/NUCLEATION.md) (not adopted).
 
 **[archive/](archive/README.md) is history.** Never build from it.
 

@@ -19,6 +19,12 @@ public enum Air {
     /** A cavern under the sea: it drips, and something big is far away. */
     CACHE("The Cache", false, new Loop("air.deep", 0.8f, 0.9f), new Now("air.drip", 40, 160, 0.5f, 0.8f, 1.2f, 14), new Now("air.bubbles", 200, 500, 0.8f, 0.9f, 1.1f, 0),
             new Now("air.whale", 1200, 2600, 0.7f, 0.8f, 1, 0)),
+    /** Paper and birch: hardly any wind, a page turns somewhere, a small bell. */
+    FINE_PRINT("The Fine Print", true, new Loop("air.wind", 0.07f, 1.15f), new Now("air.pages", 160, 420, 0.5f, 0.8f, 1.2f, 12), new Now("air.birds", 240, 600, 0.25f, 1.3f, 1.7f, 22),
+            new Now("air.chimes", 900, 1900, 0.35f, 0.6f, 0.9f, 20)),
+    /** The last reel of a western: wind over the mesa, a sign that creaks, and a piano somewhere, a note or two at a time. */
+    FRONTIER("The Frontier", true, new Loop("air.wind", 0.19f, 0.72f), new Now("air.gust", 200, 520, 1, 0.7f, 0.95f, 0), new Now("air.creak", 600, 1300, 0.22f, 0.9f, 1.2f, 22),
+            new Now("air.piano", 500, 1200, 0.3f, 0.5f, 1.0f, 40)),
     ROAD("The road home", false, new Loop("air.hollow", 0.8f, 0.8f), new Now("air.gust", 300, 700, 1, 0.7f, 0.9f, 0), new Now("air.creak", 400, 900, 0.3f, 0.5f, 0.7f, 26)),
     /** Anything that hangs in the open without a biome of its own, such as the piece of town. Rooms have no sky, so there it is silent. */
     HEIGHT("Up high", true, new Loop("air.wind", 0.16f, 0.75f), new Now("air.gust", 260, 600, 1, 0.75f, 0.95f, 0)),
@@ -59,6 +65,8 @@ public enum Air {
                 case "ice_spikes" -> COLD_STORAGE;
                 case "warm_ocean" -> CACHE;
                 case "windswept_hills" -> ROAD;
+                case "birch_forest" -> FINE_PRINT;
+                case "badlands" -> FRONTIER;
                 default -> HEIGHT;
             };
             default -> null;

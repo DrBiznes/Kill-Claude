@@ -35,6 +35,19 @@ public final class GameMusic {
     private static int heard;
     private static int wait;
 
+    /**
+     * Where a boss's film is (docs/SOUND.md §3c): the fight's song waits while the film shows the place without the boss, begins under
+     * the picture on the cut to it, and is at full strength when its name comes down.
+     */
+    public enum Entrance { NONE, PLACE, RISES }
+
+    /** How loud the fight's song is while the boss gets up. */
+    private static final float UNDER = 0.5f;
+    /** Ticks. No film is longer, so a film that never says it ended can't keep a fight silent. */
+    private static final int LONGEST_FILM = 200;
+    private static Entrance entrance = Entrance.NONE;
+    private static int entranceLeft;
+
     static void init() {
         SoundModule.onMusic = payload -> {
             asked = payload;
@@ -66,6 +79,23 @@ public final class GameMusic {
         return now != null && !now.paused() && Minecraft.getInstance().getSoundManager().isActive(now) ? now.track.id() + (now.step() > 0 ? "+" + now.step() : "") : "";
     }
 
+    /** Told by the film of a boss that comes in. {@link Entrance#NONE} when its name is up, or when the film is over or skipped. */
+    public static void entrance(Entrance now) {
+        if (now == Entrance.NONE && entrance != Entrance.NONE && song != null) song.swell();
+        entrance = now;
+        entranceLeft = now == Entrance.NONE ? 0 : LONGEST_FILM;
+    }
+
+    /** For the robots: where the film has the fight's song. */
+    public static Entrance entrance() {
+        return entrance;
+    }
+
+    /** A fight's song that rounds lift is a boss's. A ride's and a part of the ending's keep their own time. */
+    private static boolean boss() {
+        return want.loop() && want.step() >= 0;
+    }
+
     /** The song of the menu once Claude is saved, for as long as the credits roll in a world. */
     public static void credits(boolean on) {
         if (on == rolling) return;
@@ -76,6 +106,7 @@ public final class GameMusic {
     private static void forget() {
         rolling = false;
         asked = want = MusicPayload.SILENCE;
+        entrance = Entrance.NONE;
         silence();
         Pulse.stop();
         Victory.stop();
@@ -105,6 +136,12 @@ public final class GameMusic {
             return;
         }
         Victory.tick();
+        if (entranceLeft > 0 && --entranceLeft == 0) entrance(Entrance.NONE);
+        float share = !boss() ? 1 : switch (entrance) {
+            case NONE -> 1;
+            case PLACE -> 0;
+            case RISES -> UNDER;
+        };
         // Whatever begins meanwhile waits for its last chord.
         Pulse.tick(Victory.on() ? -1 : want.pulse());
         if (song != null && (song.isStopped() || !mc.getSoundManager().isActive(song))) {
@@ -119,15 +156,16 @@ public final class GameMusic {
                 else song.leave(want.loop() || Victory.on() ? LEAVE_FOR_BOSS : LEAVE);
             } else {
                 song.hold(want.pulse() >= 0);
-                song.loudness(mc.player.isSpectator() ? OUT : 1);
+                song.loudness((mc.player.isSpectator() ? OUT : 1) * share);
                 if (want.loop() && want.step() >= 0) song.step(Math.min(MOST_STEPS, Math.max(want.step(), HudState.bossRound() - 1)));
             }
         }
         if (wait > 0) wait--;
-        else if (song == null && !Victory.on() && want.serial() != heard && want.pulse() < 0) {
-            Track track = Tracks.get(want.track());
+        else if (song == null && !Victory.on() && want.serial() != heard && want.pulse() < 0 && share > 0) {
+            Track track = Extras.real(Tracks.get(want.track()));
             if (track == null) return;
             song = new Song(want.serial(), track, want.loop());
+            if (share < 1) song.from(share);
             mc.getSoundManager().play(song);
         }
     }

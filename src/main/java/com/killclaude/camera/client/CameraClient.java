@@ -234,7 +234,11 @@ public final class CameraClient {
         Vec3 look = Vec3.directionFromRotation(new Vec2(0, player.getYRot())), eye = player.getEyePosition();
         switch (FilmPayload.Kind.values()[payload.kind()]) {
             case BOSS -> {
-                if (CameraOptions.bosses() && !player.isSpectator()) play(new BossFilm(payload.entity()));
+                if (CameraOptions.bosses() && !player.isSpectator()) {
+                    play(new BossFilm(payload.entity()));
+                    // After play, which ends any film before it: the fight's song waits for the cut to the boss (docs/SOUND.md §3c).
+                    com.killclaude.sound.client.GameMusic.entrance(com.killclaude.sound.client.GameMusic.Entrance.PLACE);
+                }
                 else BossFilm.without(payload.entity());
             }
             case SHAKE -> shake(payload.amount() / 100.0);

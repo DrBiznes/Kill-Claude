@@ -28,6 +28,8 @@ public final class SoundModule {
 
     /** What really sounds on this computer: a track's id, with +1, +2 for each round it has climbed, or empty. For the robots; assigned by {@code client/SoundClient}. */
     public static volatile Supplier<String> sounding = () -> "";
+    /** Where a boss's film has the fight's song on this computer: NONE, PLACE or RISES (docs/SOUND.md §3c). For the robots. */
+    public static volatile Supplier<String> entrance = () -> "NONE";
 
     public static void init(IEventBus modBus) {
         KcSounds.init(modBus);

@@ -29,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
@@ -160,6 +161,8 @@ public final class LastCall {
         s.box(-13, F + 4, 31, -13, F + 5, 39, Blocks.GLASS);
         int[][] kegs = {{-6, 23}, {-5, 30}, {-6, 38}, {-5, 46}, {2, 26}, {7, 32}, {3, 40}, {9, 44}, {10, 24}, {-11, 23}};
         for (int i = 0; i < kegs.length; i++) Halls.crate(site, s, "bar_" + i, kegs[i][0], F, kegs[i][1]);
+        // Stools along the counter, chairs at the tables, and the spittoon.
+        furniture(site, s, "bar", F, new int[][] {{-7, 27, 3}, {-7, 34, 3}, {-7, 42, 3}, {2, 29, 3}, {8, 29, 1}, {3, 42, 3}, {9, 42, 1}, {-7, 48, -1}});
         // Two round tables to fight round.
         for (int[] at : new int[][] {{5, 29}, {6, 42}}) table(s, at[0], at[1]);
         site.fights.add(new Site.Fight("bar", box(-14, F, 21, 14, F + 5, 50), List.of("bar_in"), List.of("bar_out"),
@@ -211,6 +214,7 @@ public final class LastCall {
         }
         int[][] kegs = {{0, 106}, {-11, 117}, {11, 117}, {0, 117}, {-3, 128}, {3, 128}, {-11, 105}, {11, 105}};
         for (int i = 0; i < kegs.length; i++) Halls.crate(site, s, "cards_" + i, kegs[i][0], F, kegs[i][1]);
+        furniture(site, s, "cards", F, new int[][] {{-10, 110, 3}, {-4, 110, 1}, {4, 110, 3}, {10, 110, 1}, {-10, 124, 3}, {-4, 124, 1}, {4, 124, 3}, {10, 124, 1}});
         site.fights.add(new Site.Fight("cards", box(-14, F, 103, 14, F + 5, 132), List.of("cards_in"), List.of("cards_out"),
                 List.of(ground(-7, F, 113), ground(7, F, 113), ground(-7, F, 127), ground(7, F, 127), ground(-12, F, 130), ground(12, F, 130), ground(0, F, 130), ground(0, F, 121)),
                 20, 3, false, null, null).wave(Asks.some(4, Tag.GROUND, Tag.NORMAL)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.two(Tag.GROUND, Tag.NORMAL)));
@@ -221,6 +225,24 @@ public final class LastCall {
         Space.build(s, Sdf.slabRound(-8, F, 140, 8, F + 7, 152, 2), null, F, Space.Bays.STRAIGHT);
         site.supply("porch", -7, F, 146, Direction.EAST);
         site.arrival("boss", 0.5, F, 147.5, 0);
+    }
+
+    /**
+     * Something lighter than a keg that Tool Use can grab and throw: a chair, a stool, a spittoon. It hurts less than a keg and
+     * flies as far. Its id begins like the room's kegs, so the room's button puts it back with them.
+     */
+    private static void loose(Site site, Sculpt s, String id, int x, int y, int z, BlockState what) {
+        s.set(x, y, z, what);
+        site.body(new Site.Body(id, new BlockPos(x, y, z), new BlockPos(x, y, z), 0.3, null, null, null));
+    }
+
+    /** Chairs and stools round a room: {x, z, which way a chair's back is}. */
+    private static void furniture(Site site, Sculpt s, String room, int y, int[][] at) {
+        Direction[] backs = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        for (int i = 0; i < at.length; i++) {
+            BlockState what = at[i][2] < 0 ? Blocks.CAULDRON.defaultBlockState() : Sculpt.facing(i % 2 == 0 ? Blocks.SPRUCE_STAIRS : Blocks.DARK_OAK_STAIRS, backs[at[i][2]]);
+            loose(site, s, room + "_chair_" + i, at[i][0], y, at[i][1], what);
+        }
     }
 
     /** 4. The Player Piano on its stage, and six kegs to throw into its top. */
