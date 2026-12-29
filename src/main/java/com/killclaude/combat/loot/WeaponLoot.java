@@ -13,7 +13,9 @@ import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.director.LootOdds;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.BuildTag;
+import com.killclaude.items.ItemServer;
 import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Passive;
 import com.killclaude.items.Tier;
 import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.run.kits.Loadouts;
@@ -199,8 +201,8 @@ public final class WeaponLoot {
     private static Entry pick(@Nullable Player player, Tier rolled, RandomSource random, Set<Kind> kinds) {
         Set<String> carried = carriedIds(player), offered = Offered.of(player);
         boolean books = player == null || carried(player) > LootTuning.FEW_WEAPONS;
-        Kind sort = favourite(player);
-        boolean mine = sort != null && lean == null && random.nextDouble() < LootTuning.KIT_WEAPON;
+        Kind sort = pulled(player, random, true);
+        boolean mine = sort != null;
         // Someone who has all of a tier gets the one above, or else one below: finding much should never punish a roll.
         Tier[] tiers = Tier.values();
         List<Tier> order = new ArrayList<>();
@@ -237,6 +239,42 @@ public final class WeaponLoot {
     /** The sort of weapon this player begins with: the Blade's for whoever never picked a set, since that is what they are handed. Null for nobody in particular. */
     private static @Nullable Kind favourite(@Nullable Player player) {
         return player instanceof ServerPlayer p ? Loadouts.get(p).sort() : null;
+    }
+
+    /**
+     * The sort this roll goes to outright, or null for one that comes up as for anyone. The starting set pulls, and so does each of the
+     * three items that say so ({@link Passive#pulls}); together as chances that don't depend on each other. Takes one number from
+     * {@code random} for a player, whatever they carry. Not on a chest the director leans.
+     *
+     * @param set whether what they began with counts. Not at the weapon shrine, which is how one gets away from it
+     */
+    private static @Nullable Kind pulled(@Nullable Player player, RandomSource random, boolean set) {
+        if (!(player instanceof ServerPlayer p)) return null;
+        double at = random.nextDouble();
+        if (lean != null) return null;
+        double[] pull = pulls(p, set);
+        double all = 0;
+        for (double one : pull) all += one;
+        for (Kind kind : Kind.values()) {
+            // Two sorts that are both nearly sure share the roll.
+            at -= pull[kind.ordinal()] / Math.max(1, all);
+            if (at < 0) return kind;
+        }
+        return null;
+    }
+
+    /** How often a weapon is of each sort outright, by {@link Kind}'s ordinal. */
+    public static double[] pulls(ServerPlayer player, boolean set) {
+        double[] out = new double[Kind.values().length];
+        Kind began = set ? favourite(player) : null;
+        for (Passive passive : Passive.values()) {
+            Kind kind = passive.pulls();
+            if (kind == null) continue;
+            double items = LootTuning.PULL * passive.strength(ItemServer.count(player, passive));
+            out[kind.ordinal()] = 1 - (1 - (kind == began ? LootTuning.KIT_WEAPON : 0)) * (1 - items);
+        }
+        if (began != null && out[began.ordinal()] == 0) out[began.ordinal()] = LootTuning.KIT_WEAPON;
+        return out;
     }
 
     /** What a passive with these tags counts for with this player: more if it goes with what they began with. */
@@ -307,11 +345,13 @@ public final class WeaponLoot {
         }
         String old = idOf(offered);
         Set<String> carried = carriedIds(player);
+        Kind sort = pulled(player, random, false);
         // The only weapon of its tier goes one up instead.
         for (int t = tier.ordinal(); t < tiers.length; t++) {
             Tier at = tiers[t];
             Predicate<Entry> fits = e -> e.tier() == at && GAMBLED.contains(e.kind()) && !e.id().equals(old);
-            Entry entry = draw(random, fits.and(e -> !carried.contains(e.id())));
+            Entry entry = sort == null ? null : draw(random, fits.and(e -> !carried.contains(e.id()) && e.kind() == sort));
+            if (entry == null) entry = draw(random, fits.and(e -> !carried.contains(e.id())));
             if (entry == null) entry = draw(random, fits);
             if (entry != null) return entry;
         }

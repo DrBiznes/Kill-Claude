@@ -67,6 +67,10 @@ public final class ItemTextGameTests {
     @GameTest(template = "empty", timeoutTicks = 40)
     public static void itemTextsTellTheTruth(GameTestHelper helper) {
         List<String> w = new ArrayList<>();
+        for (Passive pull : List.of(Passive.CLOSE_READING, Passive.BULLET_POINTS, Passive.SPELL_CHECK)) {
+            item(w, pull.id + ".desc", com.killclaude.combat.loot.LootTuning.PULL * 100);
+            copies(w, pull, com.killclaude.combat.loot.LootTuning.PULL * 100);
+        }
         item(w, "headroom.desc", HEADROOM_HP / 2);
         item(w, "headroom.stack", HEADROOM_HP / 2);
         item(w, "low_latency.desc", LOW_LATENCY_SPEED * 100);

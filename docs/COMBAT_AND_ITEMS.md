@@ -780,6 +780,7 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Common | Low Latency | +10% attack speed |
 | Common | Memory Leak | **Built.** 15% chance that a hit makes the enemy bleed: 8 damage over 4 s, and bleeds add up |
 | Common | High Confidence | **Built.** +10% crit chance |
+| Common | Close Reading, Bullet Points, Spell Check | **Built.** 25% of the weapons you find are melee weapons, guns or wands for sure, on top of your starting set ([TIERS](TIERS.md) §3) |
 | Uncommon | Lucky Seed | **Built.** +1 luck ([TIERS](TIERS.md) §3a): better finds, and every chance happens more often |
 | Uncommon | Positive Feedback | **Built.** A crit gives 10% attack speed for 3 s, up to three times over |
 | Uncommon | Burn Rate | **Built.** Enemies you defeat set everyone near them on fire |

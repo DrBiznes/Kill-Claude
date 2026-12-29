@@ -22,6 +22,8 @@ public final class LootTuning {
 
     /** Whoever picked a starting set gets that sort of weapon this often outright; the rest of the time it comes up as for anyone. The odds of a tier stay as they are. */
     static final double KIT_WEAPON = 0.5;
+    /** Close Reading, Bullet Points and Spell Check: how often one copy makes a weapon of its sort outright, on top of the starting set's pull. */
+    public static final double PULL = 0.25;
     /** How much likelier a passive of the same sort is, among those of its tier. */
     public static final double KIT_PASSIVE = 2.5;
 
