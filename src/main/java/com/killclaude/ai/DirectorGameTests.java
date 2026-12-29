@@ -136,6 +136,51 @@ public final class DirectorGameTests {
         helper.succeed();
     }
 
+    /** Every step of every puzzle has its hints, short enough to be said whole, and the stand-in gives them plainer each time. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void directorHintsAreWritten(GameTestHelper helper) {
+        Set<String> sites = new java.util.LinkedHashSet<>(com.killclaude.layout.Layers.maps());
+        int steps = 0;
+        for (String id : sites) steps += hints(helper, com.killclaude.rooms.level.Levels.get(id).join());
+        for (com.killclaude.layout.Wings.Wing wing : com.killclaude.layout.Wings.all()) if (wing.level() != null && !wing.made()) steps += hints(helper, wing.level().get());
+        helper.assertTrue(steps >= 6, "no puzzle has hints: " + steps);
+
+        Situation plain = Directors.example(3, 1, Act.Voice.CLAUDE);
+        for (int asked = 1; asked <= 2; asked++) {
+            Situation.Hint hint = new Situation.Hint("playhouse", "strips", asked, "Hint number " + asked + ".", asked == 2);
+            Situation s = new Situation(plain.layer(), plain.voice(), plain.map(), plain.seed(), plain.seconds(), plain.difficulty(), plain.wools(), plain.bell(), plain.open(), plain.done(),
+                    plain.people(), plain.lately(), plain.hand(), plain.playsLeft(), plain.inPlay(), plain.legal(), plain.note(), plain.talk(), plain.help(), hint);
+            for (String said : new String[] {"wtf this puzzle is too hard claude", "hint", "i dont get it", "claude how does the playhouse work", "what do we do"}) {
+                Decision d = new StandIn().decide(s, new Ask("P1", said)).join();
+                helper.assertTrue(d.reply() != null && d.reply().text().equals(hint.text()), "no hint for \"" + said + "\": " + d.reply());
+            }
+            helper.assertTrue(s.lines(new Ask("P1", "hint")).stream().anyMatch(l -> l.startsWith("HINT ") && l.contains(hint.text())), "the page has no hint");
+            Decision item = new StandIn().decide(s, new Ask("P1", "claude what does Air Gap do")).join();
+            helper.assertTrue(item.reply().text().startsWith("Air Gap: "), "a hint instead of the item: " + item);
+        }
+        for (String said : new String[] {"nice shot", "brb", "lol", "on my way", "who has tokens"}) helper.assertTrue(!StandIn.grumbles(said), "taken for a grumble: " + said);
+        helper.succeed();
+    }
+
+    private static int hints(GameTestHelper helper, com.killclaude.rooms.level.Site site) {
+        int steps = 0;
+        for (com.killclaude.rooms.level.Hints hints : site.hints.values()) {
+            Set<String> ids = new HashSet<>();
+            for (com.killclaude.rooms.level.Hints.Step step : hints.steps()) {
+                steps++;
+                String at = hints.place + "." + step.id();
+                helper.assertTrue(ids.add(step.id()), "twice: " + at);
+                int lines = com.killclaude.rooms.level.Hints.lines(hints.place, step.id());
+                helper.assertTrue(lines >= 2, at + " needs a nudge and a plain answer, has " + lines);
+                for (int n = 1; n <= lines; n++) {
+                    String text = net.minecraft.network.chat.Component.translatable(com.killclaude.rooms.level.Hints.key(hints.place, step.id(), n), "light blue", "light blue").getString();
+                    helper.assertTrue(text.equals(Referee.line(text)) && StandIn.whole(text).equals(text), at + "." + n + " can't be said whole (" + text.length() + "): " + text);
+                }
+            }
+        }
+        return steps;
+    }
+
     /** The nudges and the plain answers in a boss fight, and nothing anywhere that gives the end away. The Tutorial's tips are james's favourites and stay long. */
     @GameTest(template = "empty", batch = BATCH)
     public static void directorTipsAreShort(GameTestHelper helper) {

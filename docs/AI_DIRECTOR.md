@@ -155,6 +155,7 @@ while you play. The details below are Claude's call.
 - **How often:** 28 seconds after his last word for an ordinary moment, 13 for a good one, 3 for the big ones. In a boss fight only good ones, 24 seconds apart. After 95 quiet seconds he says something about the world. At most 70 a layer.
 - **When you mean him:** his name, or you are alone, or he asked you something. Then he answers, whatever he said a moment ago. *"Yes"* and *"no"* in chat also answer the note that floats before you.
 - **Help:** ask him what to do and he knows the goal, the branch you are in and the boss's tip. Ask what an item does and he has read its card.
+- **Puzzle hints:** in a puzzle branch he knows which step the party is at, and gives a hint for it: a nudge first, plainer each time somebody asks again. There a grumble counts without his name (*"i don't get this"*), and is answered from the written lines without being sent. How a branch brings its hints: [ROOMS_AND_PUZZLES.md](ROOMS_AND_PUZZLES.md) §4b.
 - Up to 140 characters. **One Claude on screen:** the box under the difficulty's face (HUD_AND_UI §2e). Chat keeps the line.
 - **Gestures:** a cheer (fireworks), a cookie at your feet, a trail to the nearest chest you can pay, a knock. Code does them, each with a rest. None changes a fight.
 - **He never promises what he can't do.** A line that offers something is only shown together with the card.
