@@ -63,6 +63,7 @@ there loses nothing. The levels are built while the party is still in the arena,
   Nothing leads into a branch any more, because the next layer is being built and may need a branch's ground. Stages of the ending don't wait for anybody.
 - `progress.ticks` and the other results count over the whole run. `progress.placed` holds this layer's wools, `progress.woolsBefore` the number of all earlier ones.
 - What is drawn from `run.seed()` differs in every layer. `run.runSeed()` is the one players see.
+- The crossing waits for the party to be seen going (`Films.leave`, about 2 to 3 s; CAMERA §4d). The run ticks on meanwhile, and nothing is handed over before those ticks are up.
 - `RunEvent.Over(NEXT)` is told at the crossing. If the party leaves before it, that is `Over(LEFT)`.
 
 `runRunSelfTest -Players=2` plays two layers in each run, and leaves on the way in every second one. `-Pwhole` plays a run as the hub starts it, through all of `Layers.ROUTE` and the ending, and checks what the profile keeps.

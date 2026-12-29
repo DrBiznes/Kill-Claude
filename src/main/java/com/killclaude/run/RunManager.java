@@ -2,6 +2,7 @@ package com.killclaude.run;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
+import com.killclaude.camera.Films;
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
 import com.killclaude.enemy.KcEnemy;
@@ -98,6 +99,8 @@ public final class RunManager {
         final List<UUID> players = new ArrayList<>();
         final Map<String, CompletableFuture<Site>> sites = new LinkedHashMap<>();
         final LoadingBar bar;
+        /** For a crossing: the ticks until the party is gone from the layer before, or -1 while they have not begun to go. */
+        int leaving = -1;
         @Nullable Deque<SiteStamper> stampers;
         int count;
 
@@ -450,6 +453,12 @@ public final class RunManager {
             run.party().forEach(p.bar::show);
             return;
         }
+        // Not a cut: they are seen to go, and to come (docs/GAME_DESIGN.md §2.3a).
+        if (p.leaving < 0) {
+            p.bar.hide();
+            p.leaving = Films.leave(run.party());
+        }
+        if (p.leaving-- > 0) return;
         // What listens may still add to what it carries over.
         run.tell(new RunEvent.Over(Run.Outcome.NEXT));
         // Not before now: they may have picked something up since the win.
@@ -459,6 +468,7 @@ public final class RunManager {
         current = null;
         KillClaude.LOGGER.info("[run] layer {} is done after {} ticks", run.layer(), run.ticks());
         begin(server, run.level(), p);
+        if (current != null) Films.land(current.party());
     }
 
     private static void prepare(MinecraftServer server, Preparing p) {

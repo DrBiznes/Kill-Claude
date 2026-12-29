@@ -20,6 +20,7 @@ import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** The server's side of the camera: it only says what happens, each client films it (docs/CAMERA.md §4). */
 public final class Films {
@@ -31,12 +32,76 @@ public final class Films {
     /** Who was shown a boss coming in, and which. Nothing hurts them until it is up. */
     private static final Map<UUID, BossEntity> WATCHING = new ConcurrentHashMap<>();
 
+    /** Between two layers: the first of a party is gone after this many ticks, the others one by one after them, and then the screen closes. */
+    private static final int LEAVE_TICKS = 30, APART_TICKS = 4, CLOSE_TICKS = 14;
+    /** Nothing hurts them from the first spark until they have looked around on the other side. */
+    private static final int LANDING_TICKS = 60;
+
+    /** Who is between two layers, and until which tick of the server. */
+    private static final Map<UUID, Integer> CROSSING = new ConcurrentHashMap<>();
+    /** The playground's crossings that have not landed yet, and when they do. */
+    private static final Map<UUID, Integer> TRYOUTS = new ConcurrentHashMap<>();
+
     public static void init() {
         KcNetwork.onFilmSeen = (payload, player) -> seen(player, payload);
         NeoForge.EVENT_BUS.addListener((LivingIncomingDamageEvent event) -> {
-            if (event.getEntity() instanceof ServerPlayer player && shielded(player)) event.setCanceled(true);
+            if (event.getEntity() instanceof ServerPlayer player && (shielded(player) || crossing(player))) event.setCanceled(true);
         });
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> WATCHING.remove(event.getEntity().getUUID()));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
+            WATCHING.remove(event.getEntity().getUUID());
+            CROSSING.remove(event.getEntity().getUUID());
+            TRYOUTS.remove(event.getEntity().getUUID());
+        });
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
+            if (TRYOUTS.isEmpty()) return;
+            for (UUID id : List.copyOf(TRYOUTS.keySet())) {
+                if (TRYOUTS.get(id) > event.getServer().getTickCount()) continue;
+                TRYOUTS.remove(id);
+                ServerPlayer player = event.getServer().getPlayerList().getPlayer(id);
+                if (player != null) land(List.of(player));
+            }
+        });
+    }
+
+    /**
+     * The party leaves a layer for the next (docs/CAMERA.md §4d): one after the other they are drawn thin into a beam and are gone, and their
+     * screens close with light. Take them away when the ticks this returns are over, and call {@link #land} once they stand somewhere else.
+     */
+    public static int leave(Collection<ServerPlayer> party) {
+        List<ServerPlayer> players = List.copyOf(party);
+        int all = LEAVE_TICKS + APART_TICKS * Math.max(0, players.size() - 1) + CLOSE_TICKS;
+        for (int i = 0; i < players.size(); i++) {
+            ServerPlayer goes = players.get(i);
+            CROSSING.put(goes.getUUID(), goes.server.getTickCount() + all + LANDING_TICKS);
+            FilmPayload payload = new FilmPayload(Kind.LEAVE, goes.getId(), (LEAVE_TICKS + APART_TICKS * i) * 1000 + all);
+            for (ServerPlayer sees : players) if (sees.connection != null && sees.connection.hasChannel(payload)) KcNetwork.sendToPlayer(sees, payload);
+        }
+        return all;
+    }
+
+    /** They stand in the next layer: the screens open, and one after the other they come down the way they went. */
+    public static void land(Collection<ServerPlayer> party) {
+        List<ServerPlayer> players = List.copyOf(party);
+        for (int i = 0; i < players.size(); i++) {
+            ServerPlayer comes = players.get(i);
+            CROSSING.put(comes.getUUID(), comes.server.getTickCount() + LANDING_TICKS);
+            FilmPayload payload = new FilmPayload(Kind.LAND, comes.getId(), i);
+            for (ServerPlayer sees : players) if (sees.connection != null && sees.connection.hasChannel(payload)) KcNetwork.sendToPlayer(sees, payload);
+        }
+    }
+
+    /** Whether this player is on the way from one layer to the next. Nothing may hurt them: they can't move, and then can't see. */
+    public static boolean crossing(ServerPlayer player) {
+        Integer until = CROSSING.get(player.getUUID());
+        if (until == null) return false;
+        if (player.server.getTickCount() <= until) return true;
+        CROSSING.remove(player.getUUID());
+        return false;
+    }
+
+    /** For the playground: away and back where they stand. */
+    public static void cross(ServerPlayer player) {
+        TRYOUTS.put(player.getUUID(), player.server.getTickCount() + leave(List.of(player)));
     }
 
     /**
