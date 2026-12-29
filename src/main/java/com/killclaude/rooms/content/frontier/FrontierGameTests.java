@@ -47,7 +47,8 @@ public final class FrontierGameTests {
                 last = y;
             }
             KillClaude.LOGGER.info("[frontier] heat {}: {} blocks, {} fences on the line, about {} s at a gallop", heat, Math.round(course.length()), fences, Math.round(course.length() / 11.9));
-            int want = heat == 2 ? 8 : 0;
+            // Two in the infield each lap. The two across the track go up with the heat (Course.TRACK_FENCES).
+            int want = heat == 2 ? 4 : 0;
             if (fences != want) wrong.add("heat " + heat + " has " + fences + " fences on its line, not " + want);
         }
         helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
@@ -126,6 +127,37 @@ public final class FrontierGameTests {
         FewShot.forget();
         helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
         helper.assertTrue(FewShot.times(2) == 1 && FewShot.times(3) == 2 && FewShot.times(6) == 3 && FewShot.times(10) == 4, "the streak's steps");
+        helper.succeed();
+    }
+
+    /**
+     * Two shoot at once (james: "track scores between players in coop to so they can compete"): each has a score of their own,
+     * the board lists both with the better first, and each screen names the other.
+     */
+    @GameTest(template = "empty", batch = "frontier")
+    public static void twoShootersHaveAScoreEach(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer ann = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("ann".getBytes()), "Ann"));
+        net.minecraft.server.level.ServerPlayer bob = net.neoforged.neoforge.common.util.FakePlayerFactory.get(helper.getLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("bob".getBytes()), "Bob"));
+        List<net.minecraft.server.level.ServerPlayer> both = List.of(ann, bob);
+        FewShot.forget();
+        FewShot.start(helper.getLevel(), 1, both, false);
+        net.minecraft.world.phys.Vec3 from = FrontierWalk.world(Gallery.COUNTER - 1.5, Frontier.FLOOR + 2.6, 88.5);
+        for (int tick = 0; tick < 20 * 30; tick++) {
+            FewShot.tick(helper.getLevel(), both);
+            net.minecraft.world.phys.Vec3 to = FewShot.best(from);
+            if (to == null || tick % 8 != 0 || FewShot.phase() != FewShot.Phase.ROUND) continue;
+            // Ann shoots every time, Bob every third time, at whatever is best once she has shot.
+            FewShot.shot(helper.getLevel(), ann, from, to.subtract(from).normalize());
+            net.minecraft.world.phys.Vec3 next = FewShot.best(from);
+            if (tick % 24 == 0 && next != null) FewShot.shot(helper.getLevel(), bob, from, next.subtract(from).normalize());
+        }
+        int a = FewShot.score(ann), b = FewShot.score(bob);
+        List<String> board = FewShot.boardLines();
+        KillClaude.LOGGER.info("[frontier] two shooters: Ann {}, Bob {}; board {}; Bob's screen \"{}\"", a, b, board, FewShot.hudOf(bob));
+        helper.assertTrue(a > b && b > 0, "Ann shot three times as often and has " + a + " against Bob's " + b);
+        helper.assertTrue(board.size() >= 3 && board.get(1).startsWith("Ann") && board.get(2).startsWith("Bob"), "the board does not list both, the better first: " + board);
+        helper.assertTrue(FewShot.hudOf(bob).contains("Ann " + a) && FewShot.hudOf(ann).contains("Bob " + b), "a screen does not show the other's score: " + FewShot.hudOf(bob) + " / " + FewShot.hudOf(ann));
+        FewShot.forget();
         helper.succeed();
     }
 }
