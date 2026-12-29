@@ -120,8 +120,20 @@ final class ColdPlaces {
 
         // Snowy pitched roof & brick chimney
         for (int step = 0; step <= 5; step++) {
-            s.box(cx - 7, feet + 5 + step, cz - 6 + step, cx + 7, feet + 5 + step, cz + 6 - step, Blocks.SNOW_BLOCK);
+            s.box(cx - 7, feet + 5 + step, cz - 6 + step, cx + 7, feet + 5 + step, cz + 6 - step,
+                    step < 5 ? com.killclaude.rooms.building.BuildingBlocks.SHINGLES_SNOWY.block().get() : Blocks.SNOW_BLOCK);
+            // The gable ends are boards, not roof.
+            if (step > 0 && step < 5) for (int x : new int[] {cx - 6, cx + 6}) s.box(x, feet + 4 + step, cz - 5 + step, x, feet + 4 + step, cz + 5 - step, Frost.TIMBER);
         }
+        for (int x : new int[] {cx - 6, cx + 6}) for (int z : new int[] {cz - 5, cz + 5}) s.box(x, feet, z, x, feet + 4, z, Blocks.STRIPPED_SPRUCE_LOG);
+        // A striped awning over the door, a walk of boards out onto the ice, and the day's barrels beside it: a shop is seen from across the harbor.
+        for (int z = cz - 3; z <= cz + 3; z++) s.box(cx + 7, feet + 4, z, cx + 8, feet + 4, z, Math.floorMod(z, 2) == 0 ? Blocks.RED_WOOL : Blocks.WHITE_WOOL);
+        for (int z : new int[] {cz - 3, cz + 3}) s.box(cx + 8, feet, z, cx + 8, feet + 3, z, Blocks.SPRUCE_FENCE);
+        s.box(cx + 7, cy, cz - 2, cx + 15, cy, cz + 2, Frost.DECK);
+        s.box(cx + 9, feet, cz + 5, cx + 10, feet, cz + 5, Blocks.BARREL);
+        s.set(cx + 9, feet + 1, cz + 5, Blocks.BARREL);
+        s.set(cx + 9, feet, cz - 5, Blocks.BARREL);
+        for (int z : new int[] {cz - 3, cz + 3}) Frost.lamp(s, cx + 15, feet, z);
         s.box(cx - 5, feet + 5, cz - 4, cx - 4, feet + 11, cz - 3, Blocks.RED_TERRACOTTA);
 
         // Warm hanging lanterns inside
@@ -180,13 +192,8 @@ final class ColdPlaces {
         int cx = p.x(), cy = p.y(), cz = p.z();
         int feet = cy + 1;
 
-        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.8, cy, cy), Frost.SNOW);
         s.clear(cx - 4, feet, cz - 4, cx + 4, feet + 5, cz + 4);
-        // Ice cairn backdrop to the east (behind the shrine, away from west approach)
-        s.box(cx + 2, feet, cz - 1, cx + 3, feet + 2, cz + 1, Blocks.PACKED_ICE);
-        s.set(cx + 3, feet + 3, cz, Blocks.SNOW_BLOCK);
-        s.set(cx + 2, feet + 3, cz - 1, Blocks.LANTERN);
-        s.set(cx + 2, feet + 3, cz + 1, Blocks.LANTERN);
+        pavilion(s, cx, cy, cz, p.faces());
         site.mountainShrine("mountain", cx, feet, cz, p.faces());
     }
 
@@ -196,12 +203,34 @@ final class ColdPlaces {
         int cx = p.x(), cy = p.y(), cz = p.z();
         int feet = cy + 1;
 
-        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.2, cy, cy), Frost.SNOW);
         s.clear(cx - 3, feet, cz - 3, cx + 3, feet + 5, cz + 3);
+        pavilion(s, cx, cy, cz, p.faces());
         Halls.weaponShrine(site, s, cx, feet, cz, p.faces(), Blocks.SMOOTH_QUARTZ);
-        Frost.lamp(s, cx - 2, feet, cz - 2);
-        Frost.lamp(s, cx - 2, feet, cz + 2);
-        s.sign(cx + 2, feet, cz + 2, Direction.EAST, "killclaude.sign.shrine", 3);
+        s.sign(cx + p.faces().getStepX() * 5 + 2, feet, cz + p.faces().getStepZ() * 5 + 2, p.faces(), "killclaude.sign.shrine", 3);
+    }
+
+    /**
+     * A shrine on the ice gets what the harbor gives everything that stands on it: a deck of boards, four posts, a snowy roof
+     * with lanterns under it, and a walk of boards out to where people come from. Seen from the shore it is a place, not a thing left on the ice.
+     */
+    private static void pavilion(Sculpt s, int cx, int cy, int cz, Direction faces) {
+        int feet = cy + 1;
+        s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, 4.8, cy, cy), Frost.DECK);
+        for (int x : new int[] {cx - 3, cx + 3}) for (int z : new int[] {cz - 3, cz + 3}) {
+            s.box(x, feet, z, x, feet + 4, z, Blocks.STRIPPED_SPRUCE_LOG);
+            s.set(x - Integer.signum(x - cx), feet + 4, z - Integer.signum(z - cz), HANGING_LANTERN);
+        }
+        for (int step = 0; step <= 2; step++) {
+            s.box(cx - 4 + step, feet + 5 + step, cz - 4 + step, cx + 4 - step, feet + 5 + step, cz + 4 - step,
+                    step < 2 ? com.killclaude.rooms.building.BuildingBlocks.SHINGLES_SNOWY.block().get() : Blocks.SNOW_BLOCK);
+        }
+        // The walk out, three wide, with a lamp on each side of its end.
+        Direction side = faces.getClockWise();
+        for (int out = 5; out <= 10; out++) for (int w = -1; w <= 1; w++) {
+            s.box(cx + faces.getStepX() * out + side.getStepX() * w, cy, cz + faces.getStepZ() * out + side.getStepZ() * w,
+                    cx + faces.getStepX() * out + side.getStepX() * w, cy, cz + faces.getStepZ() * out + side.getStepZ() * w, Frost.DECK);
+        }
+        for (int w : new int[] {-2, 2}) Frost.lamp(s, cx + faces.getStepX() * 10 + side.getStepX() * w, feet, cz + faces.getStepZ() * 10 + side.getStepZ() * w);
     }
 
     /** Big chest unlocked once the first wool is placed, standing on snow between the arena and the icebreaker. */

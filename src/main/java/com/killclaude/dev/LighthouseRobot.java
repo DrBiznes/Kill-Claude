@@ -48,9 +48,9 @@ final class LighthouseRobot {
         look(live, new Vec3(92, 66, -16), pictures, "1_cooperage");
         RunSelfTest.fights(run, live, fight -> fight.id().equals("lh_hall"));
 
-        // From beside the lever the barrels are seen coming down the lower ramp.
-        put(live, new Vec3(87.5, 77, -21.7));
-        look(live, new Vec3(92, 63, -13), pictures, "2_lever");
+        // From beside the lever the barrels are seen coming down the lower ramp, through its rail.
+        put(live, new Vec3(87.5, 63, -16.5));
+        look(live, new Vec3(92, 65, -22), pictures, "2_lever");
         long began = on(() -> live.level.getGameTime());
         int seen = 0, pulls = 0;
         for (int i = 0; i < 1200 && on(works::caught) < 3; i++) {
@@ -65,7 +65,7 @@ final class LighthouseRobot {
             }
             if (kegs.stream().anyMatch(at -> at.y < 69 && at.z > -26 && at.z < -20)) {
                 pulls++;
-                act(() -> RunSelfTest.click(live, new BlockPos(88, 78, -22)));
+                act(() -> RunSelfTest.click(live, Lighthouse.LEVER));
                 waitTicks(30);
             }
         }

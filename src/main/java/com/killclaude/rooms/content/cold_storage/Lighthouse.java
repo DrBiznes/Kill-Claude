@@ -30,6 +30,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
@@ -62,7 +63,11 @@ public final class Lighthouse {
     /** The hoist's middle. */
     private static final int HOIST_X = 112, HOIST_Z = -34;
     private static final AABB COUNTERWEIGHT = box(LANE0, LOW - 3, -13, LANE1, LOW - 2, -10);
-    private static final BlockPos LEVER = new BlockPos(88, 78, -22);
+    /** The first stair starts here and climbs north, and the landing between the two flights. */
+    private static final int STAIR_Z = -18, FLIGHT = 9, LANDING = LOW + FLIGHT - 1;
+    /** At the foot of the lower ramp, beside the shutter it opens. */
+    public static final BlockPos LEVER = new BlockPos(88, LOW + 1, -15);
+    private static final BlockPos HOIST_TEXT = new BlockPos(HOIST_X, DECK + 1, HOIST_Z + 4);
     private static final List<BlockPos> TILES = List.of(new BlockPos(90, 69, Z1 + 1), new BlockPos(92, 69, Z1 + 1), new BlockPos(94, 69, Z1 + 1));
     /** Where a ride is over: the end of the ice, on the shore. */
     private static final AABB LANDED = box(58, 60, -36, 70, 66, -23);
@@ -79,7 +84,11 @@ public final class Lighthouse {
         site.mapInsides.add(box(X0 - 1, LOW - 4, Z0 - 1, X1 + 1, LOW + 26, Z1 + 1));
         site.mapInsides.add(box(X1 + 1, DECK - 1, Z0 - 2, HOIST_X + 4, TOP - 4, Z1 + 1));
         site.onSetup.add(live -> live.play(new Works(live)));
+        site.hints(ID).step("hall", live -> !live.isCleared("lh_hall")).step("barrels", live -> !live.facts().has("progress", "lh_hoist"))
+                .step("summit", live -> !live.isCleared("lh_lamp")).step("slide", live -> !live.facts().has("progress", "lh_down")).step("wool", live -> true);
         site.camera("lh_hall", 84.5, 73, -16.5, 92, 67, -34);
+        site.camera("lh_foot", 83.5, 66.5, -10.5, 90, 66, -30);
+        site.camera("lh_stairs", 88.5, 76, -34.5, 84, 70, -16);
         site.camera("lh_ramps", 85.5, 83.5, -11, 92, 66, -32);
         site.camera("lh_boathouse", 60, 70, -5, 74, 65, -15);
         site.camera("lh_wool", 69.5, 66, -9.5, 78, 64, -17);
@@ -148,18 +157,29 @@ public final class Lighthouse {
             int under = Mth.floor(lerp(z, -32, -13, 76, DECK - 0.5)) - 1;
             for (int y = LOW; y < under; y++) if (s.v.isAir(x, y, z)) s.set(x, y, z, LOG);
         }
-        // Where the barrels turn round, the way goes on beside them.
-        s.box(X0, 67, Z0, LANE0 - 2, 68, -33, PLANK);
-        s.box(LANE0 - 1, 67, Z0, LANE0 - 1, 69, -33, LOG);
-        for (int i = 0; i < 8; i++) {
-            s.box(85, 69 + i, -32 + i, 88, 69 + i, -32 + i, PLANK);
-            if (i > 0) s.box(85, 69, -32 + i, 88, 68 + i, -32 + i, i % 3 == 0 ? LOG : PLANK);
+        // Where the barrels turn round, a pier keeps them in the lane.
+        s.box(LANE0 - 1, LOW, Z0, LANE0 - 1, 69, -33, LOG);
+        // From the floor the lower ramp is seen through its rail, so a barrel is seen coming.
+        for (int z = -32; z <= -14; z++) {
+            int halves = (int) Math.round(lerp(z, -32, -14, 69, LOW + 0.5) * 2), y = Math.floorDiv(halves - 1, 2);
+            s.set(LANE0 - 1, y + 1, z, BuildingBlocks.CLEAR_GLASS.get());
         }
-        s.box(85, 76, -24, LANE0 - 2, 76, -21, PLANK);
-        s.box(85, 77, -21, 88, 77, -21, Blocks.SPRUCE_FENCE);
+        // The way up is beside the lane and never in it: one flight north along the wall to a landing, one back south to the deck.
+        s.box(X0, DECK - 1, STAIR_Z, LANE0 - 2, DECK - 1, -14, PLANK);
+        for (int i = 0; i < FLIGHT; i++) {
+            s.box(X0, LOW, STAIR_Z - i, X0 + 2, LOW + i, STAIR_Z - i, i % 3 == 2 ? LOG : PLANK);
+            s.box(X0 + 3, LANDING + i, STAIR_Z - FLIGHT + 1 + i, LANE0 - 2, LANDING + 1 + i, STAIR_Z - FLIGHT + 1 + i, PLANK);
+            // Real stairs, so nobody has to jump their way up.
+            s.box(X0, LOW + i, STAIR_Z - i, X0 + 2, LOW + i, STAIR_Z - i, Sculpt.facing(Blocks.SPRUCE_STAIRS, Direction.NORTH));
+            s.box(X0 + 3, LANDING + 1 + i, STAIR_Z - FLIGHT + 1 + i, LANE0 - 2, LANDING + 1 + i, STAIR_Z - FLIGHT + 1 + i, Sculpt.facing(Blocks.SPRUCE_STAIRS, Direction.SOUTH));
+        }
+        s.box(X0, LANDING, STAIR_Z - FLIGHT - 4, LANE0 - 2, LANDING, STAIR_Z - FLIGHT, PLANK);
+        for (int z : new int[] {STAIR_Z - FLIGHT - 4, STAIR_Z - FLIGHT}) s.box(LANE0 - 2, LOW, z, LANE0 - 2, LANDING - 1, z, LOG);
+        s.set(LANE0 - 2, LANDING + 1, STAIR_Z - FLIGHT - 4, LIGHT);
+        s.box(LANE0 - 2, LOW, STAIR_Z + 1, LANE0 - 2, DECK - 2, STAIR_Z + 1, LOG);
+        for (int x = X0; x <= X0 + 2; x++) s.set(x, DECK, STAIR_Z, Blocks.SPRUCE_FENCE);
         // The deck, and the hole they come out of.
         s.box(X0, DECK - 1, -12, X1, DECK - 1, Z1, PLANK);
-        for (int x = X0; x < LANE0; x++) s.set(x, DECK, -13, Blocks.SPRUCE_FENCE);
         s.box(X0, DECK - 1, -13, LANE0 - 1, DECK - 1, -13, PLANK);
         s.box(LANE0, DECK, Z1 + 1, LANE1, DECK + 3, Z1 + 1, LOG);
         s.box(LANE0 + 1, DECK, Z1 + 1, LANE1 - 1, DECK + 2, Z1 + 1, Blocks.BLACK_CONCRETE);
@@ -167,22 +187,25 @@ public final class Lighthouse {
         // The counterweight: a basket in the floor at the foot of the lower ramp, under a shutter.
         s.box(LANE0 - 1, LOW - 4, -14, LANE1 + 1, LOW - 1, Z1, LOG);
         s.clear(LANE0, LOW - 3, -13, LANE1, LOW - 1, -10);
-        s.box(LANE0, LOW - 3, -13, LANE0, LOW - 3, -10, Blocks.SPRUCE_SLAB);
+        // Whoever stands on the shutter when it opens climbs out again.
+        for (int y = LOW - 3; y <= LOW - 2; y++) s.set(LANE0, y, -13, Blocks.LADDER.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
         site.door("lh_shutter", LANE0, LOW - 1, -13, LANE1, LOW - 1, -10, Blocks.WAXED_COPPER_GRATE.defaultBlockState(), true);
         for (BlockPos tile : TILES) s.set(tile.getX(), tile.getY(), tile.getZ(), BuildingBlocks.PUZZLE_TILE.get().showing(PuzzleTile.Mark.OFF));
         s.set(LEVER.getX(), LEVER.getY() - 1, LEVER.getZ(), Blocks.WAXED_CHISELED_COPPER);
         s.set(LEVER.getX(), LEVER.getY(), LEVER.getZ(), Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        s.text(LEVER.getX(), LEVER.getY(), LEVER.getZ(), "killclaude.text.lighthouse.lever");
         site.interacts.add(new Site.Interact("lh_shutter", LEVER, (live, player) -> {
             if (Works.of(live) != null) Works.of(live).lift();
         }));
 
-        s.box(84, LOW, -30, 84, LOW + 1, -29, Blocks.BARREL);
-        s.box(84, LOW, -21, 85, LOW, -20, Blocks.BARREL);
-        s.set(84, LOW + 1, -20, Blocks.BARREL);
+        s.box(87, LOW, -35, 88, LOW + 1, -35, Blocks.BARREL);
+        s.set(86, LOW, -35, Blocks.BARREL);
+        s.box(84, LANDING + 1, STAIR_Z - FLIGHT - 4, 85, LANDING + 1, STAIR_Z - FLIGHT - 4, Blocks.BARREL);
         site.supply("lh_hall", 84, LOW, -33, Direction.EAST, SupplyKind.SUPPLY);
         site.supply("lh_deck", 84, DECK, -11, Direction.EAST, SupplyKind.SUPPLY);
-        site.fights.add(new Site.Fight("lh_hall", box(X0, LOW, -34, LANE0 - 2, LOW + 3, -15), List.of("lh_in"), List.of(),
-                List.of(ground(86, LOW, -31), ground(87, LOW, -18), ground(87, 69, -34), ground(87, 77, -23), ground(86, DECK, -11)), 7, 1, false, null, null).without(Tag.FLYING));
+        // It starts with the first step into the hall.
+        site.fights.add(new Site.Fight("lh_hall", box(X0, LOW, -34, LANE0 - 2, LOW + 3, Z1), List.of("lh_in"), List.of(),
+                List.of(ground(87, LOW, -31), ground(87, LOW, -22), ground(86, LOW, -28), ground(86, LANDING + 1, STAIR_Z - FLIGHT - 2), ground(86, DECK, -11)), 7, 1, false, null, null).without(Tag.FLYING));
     }
 
     private static double lerp(int z, int za, int zb, double ya, double yb) {
@@ -227,6 +250,7 @@ public final class Lighthouse {
             for (int x : new int[] {HOIST_X - 3, HOIST_X + 3}) for (int z : new int[] {HOIST_Z - 3, HOIST_Z + 3}) s.box(x, y - 4, z, x, y + 3, z, LOG);
         }
         for (int y = DECK; y < TOP; y++) for (int side : new int[] {-2, 2}) s.set(HOIST_X + side, y, HOIST_Z - 2, Blocks.CHAIN);
+        s.text(HOIST_TEXT.getX(), HOIST_TEXT.getY() - 1, HOIST_TEXT.getZ(), "killclaude.text.lighthouse.hoist");
         Halls.deck(site, s, "lh_cage", HOIST_X - 1, HOIST_Z - 1, HOIST_X + 1, HOIST_Z + 1, DECK, KinematicMover.hold());
         site.laterPaths.put("lh_cage", up());
         site.link(HOIST_X, DECK, HOIST_Z, HOIST_X, TOP, HOIST_Z);
@@ -246,6 +270,7 @@ public final class Lighthouse {
         for (int step = 0; step <= 4; step++) s.box(HOIST_X - 4 + step, TOP + 5 + step, HOIST_Z - 4, HOIST_X + 4 - step, TOP + 5 + step, HOIST_Z + 4, step < 4 ? Blocks.DEEPSLATE_TILES : Blocks.SNOW_BLOCK);
         s.set(HOIST_X, TOP + 4, HOIST_Z, LIGHT);
         site.supply("lh_top", HOIST_X - 6, TOP, HOIST_Z - 1, Direction.NORTH, SupplyKind.MONEY);
+        s.text(HOIST_X, TOP, HOIST_Z - 3, "killclaude.text.lighthouse.summit");
         site.fights.add(new Site.Fight("lh_lamp", box(98, TOP, -66, 124, TOP + 5, -40), List.of(), List.of(),
                 List.of(ground(100, TOP, -46), ground(104, TOP, -40), ground(121, TOP, -50), ground(102, TOP, -52), ground(120, TOP, -56)), 10, 2, true, null, null));
         site.arrival("boss_" + ID, HOIST_X - 5.5, TOP, HOIST_Z - 4.5, 160);
@@ -375,8 +400,10 @@ public final class Lighthouse {
             site.set(lies, Blocks.BARREL.defaultBlockState());
             site.set(TILES.get(caught - 1), BuildingBlocks.PUZZLE_TILE.get().showing(PuzzleTile.Mark.ON));
             site.sound(TILES.get(1), SoundEvents.NOTE_BLOCK_XYLOPHONE.value(), 2, 0.7f + 0.25f * caught);
+            site.playersHere().forEach(p -> p.displayClientMessage(Component.translatable("killclaude.lighthouse.caught", caught, TILES.size()), true));
             if (caught < TILES.size()) return;
             won = true;
+            site.playersHere().forEach(p -> site.run.title(p, Component.translatable("killclaude.lighthouse.hoist"), Component.translatable("killclaude.lighthouse.hoist.sub")));
             site.facts().mark("progress", "lh_hoist");
             kegs.keySet().stream().toList().forEach(keg -> {
                 SableBridge.Body body = SableBridge.info(site.level, keg);
@@ -387,6 +414,7 @@ public final class Lighthouse {
 
         private void hoisted() {
             site.shutDoor("lh_shutter");
+            site.set(HOIST_TEXT, Blocks.AIR.defaultBlockState());
             for (BlockPos tile : TILES) site.set(tile, BuildingBlocks.PUZZLE_TILE.get().showing(PuzzleTile.Mark.DONE));
             site.drive("lh_cage", up());
             site.sound(new BlockPos(HOIST_X, DECK, HOIST_Z), SoundEvents.CHAIN_PLACE, 3, 0.5f);

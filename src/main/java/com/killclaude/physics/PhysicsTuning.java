@@ -50,6 +50,8 @@ public final class PhysicsTuning {
     /** The player who launched a body is safe from it for this long, so a throw never hits its thrower on the way out. */
     public static final int LAUNCHER_SAFE_TICKS = 10;
     public static final double DAMAGE_KNOCKBACK = 0.5;
+    /** A rolling barrel throws whoever it hits: this much along its way, more for each block a second it has, up to the most, and this much up. Blocks a tick. */
+    public static final double ROLL_KNOCKBACK = 0.6, ROLL_KNOCKBACK_PER_SPEED = 0.08, ROLL_KNOCKBACK_MOST = 1.4, ROLL_KNOCKUP = 0.42;
 
     // ---- Being hit (Push) -----------------------------------------------------------------------
     /** Hits never drive a body faster than this along their own direction. */
