@@ -3,6 +3,11 @@
 One section per version, newest first, in words for somebody who plays. It becomes the patch notes. Whoever merges into the shared branch adds the line; a fix from
 a playtest is marked with **(fix)**. How a thing works is in the doc of its subject, and what james said about it in [PLAYTESTS.md](PLAYTESTS.md).
 
+## After 0.2.0-b3, being made
+
+- **A boss's intro is skipped together:** jump skips it for the whole party once everybody has pressed it, and the screen says how many have. **(fix)**
+- The camera's way from picking a class into the hub can't be skipped any more. **(fix)**
+
 ## 0.2.0-b3, 2026-12-28
 
 - **The Fine Print**, a giant pop-up storybook, is a new world for layer 3: The Paper Dragon, The Magic Lantern, The Page Turner, and The Ghostwriter at the end, a printing press that turns the page
@@ -17,7 +22,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - **Achievements of our own:** each locked item and weapon is one, with a name, a toast and a line in the chat. The pause menu has a room with the whole list. Minecraft's own no longer show.
 - **Modifiers:** rules for a whole run that the host switches on at the gate, in the sockets of the start screen. The first is **Greed:** a bought chest opens once, for whoever pays first, and is
   empty for everyone else. Supply chests and the big chest still open for all.
-- **Every boss has its own intro:** a short film of the place, the boss getting up, and its name. Jump skips it once everybody in the party has pressed it, and the screen says how many have. Nothing hurts you while it plays.
+- **Every boss has its own intro:** a short film of the place, the boss getting up, and its name. Jump skips it, and nothing hurts you while it plays.
 - A real sandstorm comes over The Sandbox now and then, and pieces of every layer hang on the horizon of the way home and the last fight.
 - The playground has two storybook branches to try, on the page FINE PRINT BRANCHES: **The Paper Dragon** and **The Magic Lantern**, which you play from the side.
 
@@ -42,8 +47,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - Every world shows a bar with its name while it loads.
 
 **Bosses**
-- Every boss comes in with a film of its own: the room first, then the boss in a few shots, then its name. About four seconds. Jump skips it for the whole party once everybody has pressed it. Nothing can hurt you meanwhile.
-- The camera's way from picking a class into the hub can't be skipped any more.
+- Every boss comes in with a film of its own: the room first, then the boss in a few shots, then its name. About four seconds. Jump skips it, and when everybody has skipped the boss doesn't wait. Nothing can hurt you meanwhile.
 
 **Moving**
 - You can sprint however hungry you are. **(fix)**

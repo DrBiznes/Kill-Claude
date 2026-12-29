@@ -218,6 +218,11 @@ public final class CameraClient {
         return kind.isInstance(Projector.playing());
     }
 
+    /** For the robots: what stands in the corner about skipping, or null without a film. */
+    public static @org.jetbrains.annotations.Nullable String skipHint() {
+        return Projector.playing() == null ? null : Projector.playing().hint(Minecraft.getInstance()).getString();
+    }
+
     /** @param strength 0 to 1 */
     public static void shake(double strength) {
         Shake.add(strength);
