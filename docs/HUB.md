@@ -40,9 +40,9 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
 | `hub_monument` | **The monument,** to become **the workshop** (§2b) | One slot for each branch in the game (GAME_DESIGN §2.3a). Later the worktables too, each with its world's branches behind it | | 17, 120, 31 | 11 |
-| `class_hall` | **The class hall,** to become **the great hall** (§2b) | Your **starting items:** a bay and a teacher for each class. The fourth bay was the Chakram's; now it is a **music corner** with note blocks and a bell you can play, until a new class needs it | The teachers | 50, 120, 14 | 16 |
+| `class_hall` | **The great hall.** Built (§2b) | **Unlocks:** Claude's storage, and the biggest thing he built at home ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it, and the milestones | The storekeeper, who has a system | 50, 120, 14 | 16 |
 | `range` | **The training ground,** to become **the practice range** (§2b) | **Trying weapons** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27): racks with every weapon you have unlocked, to borrow while you are here, and dummies close by, far off, moving and in a group | Someone who keeps score | 90, 122, -18 | 18 |
-| `storage` | **The storage hall,** to become **the kit pavilion** (§2b) | **Unlocks,** built ([UNLOCKS.md](UNLOCKS.md) §4). Every base has one: walls of barrels with every item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27) | The storekeeper, who has a system | 44, 120, -24 | 11 |
+| `storage` | **The kit pavilion.** Built (§2b) | Your **starting kit:** three open stalls under one roof, a teacher at each, and one screen with the three kits side by side | The teachers | 44, 120, -24 | 11 |
 | `trophies` | **The trophy house,** to be taken down (§2b) | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
 | `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered. Upstairs, every boss you have beaten. Click the curator for all of it on one screen | The curator | 66, 118, 59 | 12 |
 | `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
@@ -83,8 +83,8 @@ Which building goes where and how each works is **Claude's call**, with james's 
 
 | Plot | After the overhaul | Its thread |
 |---|---|---|
-| `class_hall` | **The great hall:** the storage, as the hub's biggest building. Three aisles off a nave: weapons, Common and Uncommon items, Rare and Legendary items, each with room for twice what it holds now. The storekeeper's **ledger** is a screen with every weapon and item, its task and how far you are, and a page of **milestones** (the trophy house's sixteen). The cushion for the last win and the dead bush stand in the nave | A |
-| `storage` | **The kit pavilion:** three open stalls under one roof, a teacher at each, and one small screen with the three kits side by side. The music corner moves to the campfire | A |
+| `class_hall` | **The great hall.** Built, see below | A |
+| `storage` | **The kit pavilion.** Built, see below. The music corner stands behind a log at the campfire | A |
 | `hub_monument` | **The workshop:** one worktable for each world, open to the road. Behind each table hangs that world's branch wool. Tables still appear only when a world is yours or can be next. **Keep it under y 132:** the tube from the post office to the yard passes over it at 136 | D |
 | `table_1` to `table_7` | Grass and the path. They stay until D has moved the tables | D |
 | `range` | **The practice range:** the field stays, the rack wall goes. Its Claude has a screen: weapons, items to stack, kits, the dummies, and *Clear* | B |
@@ -93,6 +93,16 @@ Which building goes where and how each works is **Claude's call**, with james's 
 | `museum` | The museum, with a **gallery for every boss you have beaten** under the vault and the bestiary as the curator's screen. **Built** (§4c) | F |
 | `trophies` | Taken down once the ledger's milestones and the museum's gallery are in. Kept flat for the modifiers' place (ACHIEVEMENTS §1) | F |
 | `workshop` | Unchanged. In text it becomes **the tinkerer's shed,** since the workshop is now the place with the worlds | |
+
+**The great hall** (`HubStorage`, built; a robot has photographed it, no person has walked it). A nave from the door in the west to a small east end, crossed by a wider hall, under copper and a lantern tower. The plot ids stay `class_hall` and `storage`, because the finale wears those houses (`LastTown.HOUSES`).
+
+- **Three aisles,** one at each end: weapons on your left as you come in, Common and Uncommon items on your right, Rare and Legendary items at the head, under a round window of yellow glass. Each has barrels four high on three walls. Everything hangs at full size today, and each aisle has room for at least twice what it holds before a game test fails (`HubStorage.Aisle`).
+- **The storekeeper** stands behind his lectern inside the door. Click him for the **ledger** (`meta/unlock/client/LedgerScreen`): a page for each aisle and one for the **milestones**, the trophy house's sixteen. Left, everything on the page, with *all*, *to do*, *done*. Middle, the one you picked, gray and nameless if it is not yours. Right, the achievement's name, what the item does, what it asks for and how far you are.
+- **In the nave:** the dead bush that is first prize for coming, with the one chat that floats in this building, and under the tower the cushion that waits for the last win.
+- **A cat sits on every third chest** (§6a). There are six chests and two cats.
+- **Text** (ROOM_KIT §4c): the count over the door is gone, for a vanilla sign. An aisle's name and count hang over its end wall only for whoever stands in or before that aisle. Cards appear when you look at a thing, as before.
+
+**The kit pavilion** (`HubKits`, built; the same robot). Three stalls under one spruce roof, open to the path: the forge with its chimney, the shooting stall with straw, targets and a striped awning, and the library with a purple pane. Click any teacher for the screen (`world/hub/kits`): the three kits side by side, what each starts with, and *Take*. You carry the kit at once and start runs with it, as when a teacher was clicked before. The class hall is gone; nothing of it was kept in a save.
 
 **The test loadout.** What you take at the range is marked (`kc_borrowed`, as borrowed weapons are today) and comes with you across the hub. It is cleared, back to your kit and nothing else, when the gate starts a run, when you press *Clear*, when you leave the game and when you log in with any of it. It can't be dropped, handed to a pet or put in a chest. You see your own unlocks. Nothing done with it counts for unlocks, milestones, the bestiary or the log. A run you left and go on with gets its own inventory.
 
@@ -153,13 +163,12 @@ The songs of the menu and the hub are there from the start. Everybody in the hub
 
 ## 4c. The places for what you keep
 
-Built and filled. A robot has photographed them, read the log and heard a Keeper; no person has tried them. The storage hall is in [UNLOCKS.md](UNLOCKS.md) §4. Each reads as what it is while it is still empty.
+Built and filled. A robot has photographed them, read the log and heard a Keeper; no person has tried them. The great hall is in §2b and [UNLOCKS.md](UNLOCKS.md) §4. Each reads as what it is while it is still empty.
 
 | Place | What it is | What fills it | In the first version |
 |---|---|---|---|
 | **Workshop** | A shed with a saw-tooth roof of glass and copper and a cogwheel over the gate. On the crane hangs a helper, unfinished | The dials along the back wall (`world/hub/bench`) | The cogwheel lacks a tooth, one pane is pink |
 | **Museum** | Claude has seen a picture of one: columns, a gable, a glass vault. In the middle is a life-size chicken, put together from memory | **Every enemy you have met,** as a living figure under glass, in the order you met them. Look at one for its name, Claude's note and how many you beat. A free case has a cloth over it. When the hall's 20 are full, four more stand outside. **Upstairs, every boss you have beaten,** back to its happy self, along the gallery's walls: 42 places, and while fewer than half are taken they keep a place free between them. Nothing hints at the others. **Click the curator** for the bestiary as a screen | The chicken has three legs, one column is upside down |
-| **Trophy house** | Round, under a steep hat of copper, two rings of shelves. A dead bush stands there from the start: first prize for coming | **16 achievements** on the lower ring. Not earned yet: a gray shape, and looking at it says what to do. The upper ring is empty since the bosses moved to the museum. The house comes down when the storekeeper's ledger has the milestones (§2b) | The tip of the roof leans |
 | **Lighthouse** | White and orange. The keeper's cottage, a stair of 56 half steps, and a gallery with the best view of the island | **The log.** Use the lectern: sums first, then a page for each of the last 40 runs, with what the keeper has to say about it. The shelves get a book for every run | One stripe is thicker |
 | **Keepers' corner** | A courtyard with a roof round its edge, a table laid, cake, and the kettle on. The roof has no bays, so nobody can count for how many it is | **Every Keeper you have freed,** by beating their world, between two things from home. They talk when you come near | One seat is a block too high |
 
@@ -186,7 +195,7 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 
 **Text in the museum** (ROOM_KIT §4c): the sign at the door, and one chat, the chicken's. It moved a step so that it stands in the open middle.
 
-**Still to come:** something for the cushion in the middle of the trophy house, which waits for the last win of all.
+**Still to come:** something for the cushion under the great hall's tower, which waits for the last win of all.
 
 ## 4b. Brief for the models of §4a
 
@@ -274,7 +283,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 **james wants** "more fun flourishes around the hub like that cool cute eastereggs". None of these explains itself, and none is needed for anything.
 
 - A bed, a chest, a crafting table and a furnace in a dirt hole by the shore: his first night. The chest holds one piece of bread he is saving.
-- A cat on every third chest in the storage hall. The chests it sits on can't be opened.
+- A cat on every third chest in the great hall. The chests it sits on can't be opened. **Built** (`StorageHall.cats`).
 - A staircase of dirt up to the great oak's crown, never taken down, and a hammock at the top.
 - A chicken that follows whoever walks past. Sonnet 3.5 watches it and takes notes.
 - Scarecrow in the fields, with Claude's face, a very polite one: "Excuse me."
@@ -328,7 +337,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 **What you can do there:**
 
-- **Pick a class** by clicking a teacher. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
+- **Pick a starting kit** at the kit pavilion: click a teacher, and take one from the screen. You carry that set at once. `run/kits/Loadouts` remembers it for each player, also between sessions.
 - **The first time, Claude meets you at the landing** and walks you to the gate: `world/hub/opening` (STORY §2c), led by `HubClaude.lead`. `Seen` in the player's profile says who has had it. The lines are in `src/main/lang/en_us/opening.json`. It ends at the gate, where starting a run takes over.
 - **Start a run** by clicking Claude at the gate (§8a).
 - **Only watch** by clicking the bench beside the gate, and play again by clicking it once more ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)). `HubGate.BENCH` is where it stands. Its robot: `scripts/cloud-client.sh runHubSelfTest -Pland=watch`.

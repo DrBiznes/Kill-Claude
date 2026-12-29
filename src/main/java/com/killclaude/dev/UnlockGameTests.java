@@ -66,17 +66,19 @@ public final class UnlockGameTests {
         }
         for (Section section : Section.values()) {
             int n = Catalogue.of(section).size();
-            HubStorage.Wall wall = HubStorage.Wall.values()[section.ordinal()];
-            List<Vec3> slots = wall.slots(n);
-            check(helper, slots.size() == n && new HashSet<>(slots).size() == n, "the " + wall + " wall has " + slots.size() + " places for " + n + " items");
+            HubStorage.Aisle aisle = HubStorage.Aisle.values()[section.ordinal()];
+            check(helper, aisle.name().equals(section.name()), "the aisle " + aisle + " holds the " + section);
+            // Room for twice what there is, and all of it at full size today (docs/HUB.md §2b).
+            check(helper, aisle.room() >= 2 * n, "the aisle " + aisle + " has room for " + aisle.room() + ", and there are " + n + " things");
+            check(helper, aisle.cell(n) == 1, "the " + n + " things of the aisle " + aisle + " no longer fit at full size");
         }
-        for (HubStorage.Wall wall : HubStorage.Wall.values()) {
-            for (int n = 1; n <= wall.room(); n++) {
-                List<Vec3> slots = wall.slots(n);
-                check(helper, new HashSet<>(slots).size() == n, n + " things share places on the " + wall + " wall");
-                for (Vec3 at : slots) {
-                    Vec3 off = at.subtract(wall.middle);
-                    check(helper, Math.abs(off.x) + Math.abs(off.z) <= wall.wide / 2.0 + 1e-6 && off.y >= 0 && off.y <= 2, n + " things hang past the " + wall + " wall");
+        for (HubStorage.Aisle aisle : HubStorage.Aisle.values()) {
+            for (int n = 1; n <= aisle.room(); n++) {
+                List<HubStorage.Slot> slots = aisle.slots(n);
+                check(helper, slots.size() == n && new HashSet<>(slots.stream().map(HubStorage.Slot::at).toList()).size() == n, n + " things share places in the aisle " + aisle);
+                for (HubStorage.Slot slot : slots) {
+                    Vec3 off = slot.at().subtract(slot.face().middle());
+                    check(helper, Math.abs(off.x) + Math.abs(off.z) <= slot.face().wide() / 2.0 + 1e-6 && off.y >= -1e-6 && off.y <= HubStorage.ROWS - 1 + 1e-6, n + " things hang past a wall of the aisle " + aisle);
                 }
             }
         }

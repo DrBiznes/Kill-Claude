@@ -65,6 +65,7 @@ final class Saving {
 
     /** The run as it will be at the start of its next layer. */
     RunSave next() {
+        run.noteLuck();
         return new RunSave(Build.NAME, run.choices().next(), RunSave.carry(parts, registries), run.packsForNext());
     }
 

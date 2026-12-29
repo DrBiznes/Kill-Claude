@@ -61,6 +61,58 @@ final class FrontierScript {
         then(40, p -> {});
     }
 
+    /** In a run: a horse left in the street finds its post, then what each wool does, seen from where it shows. A step waits after it acts. */
+    static void wools(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "run");
+        FrontierHorse[] horse = new FrontierHorse[1];
+        // Ridden a moment and left: getting off is what starts its wait. Its rider's own game says where that is.
+        Vec3[] left = new Vec3[1];
+        then(30, p -> {
+            horse[0] = FrontierWalk.horse(p.serverLevel(), p);
+            Vec3 to = FrontierWalk.world(0.5, 65, 128.5);
+            horse[0].moveTo(to.x, to.y, to.z, 180, 0);
+            p.startRiding(horse[0], true);
+        });
+        then(300, p -> {
+            left[0] = FrontierWalk.local(horse[0].position());
+            look(p, left[0].x, 65, left[0].z + 24, 180, 5);
+            PlaygroundSelfTest.closeUp = true;
+        });
+        then(5, p -> {
+            PlaygroundSelfTest.closeUp = false;
+            Vec3 at = FrontierWalk.local(horse[0].position());
+            check("a horse left beside a post steps up to it", at.distanceTo(left[0]) > 0.5 && horse[0].getNavigation().isDone(), "left at " + left[0] + ", stands at " + at);
+        });
+        then(60, p -> look(p, -9, 66, 112.5, 90, 5));
+        then(40, p -> wool(p));
+        then(60, p -> look(p, 0.5, 65, 150.5, 180, 0));
+        then(40, p -> {
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            look(p, 84, 76, -46, 138, 22);
+        });
+        then(190, p -> wool(p));
+        then(280, p -> PlaygroundSelfTest.closeUp = true);
+        then(40, p -> {
+            PlaygroundSelfTest.closeUp = false;
+            Vec3 bed = FrontierWalk.world(62, Frontier.FLOOR - 1, -72);
+            boolean wet = false;
+            for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(bed).offset(-6, 0, -6), BlockPos.containing(bed).offset(6, 0, 6))) wet |= !p.serverLevel().getFluidState(pos).isEmpty();
+            check("the flood left a river", wet, "water round " + bed);
+        });
+        then(60, p -> look(p, 120, 72, -30, 100, 25));
+        then(60, p -> look(p, 0.5, 66, 30, 180, -10));
+        then(100, p -> wool(p));
+        then(20, p -> p.setGameMode(net.minecraft.world.level.GameType.ADVENTURE));
+    }
+
+    /** The playground menu's button, which works from inside a run as the menu itself does. */
+    private static void wool(ServerPlayer player) {
+        var result = com.killclaude.playground.menu.PlaygroundMenu.run(player, "frontier/next_wool");
+        check("Next wool", result.success(), result.says().getString());
+    }
+
     static void all(Map<String, PlacedButton> buttons) {
         land(buttons);
         for (int heat = 1; heat <= 3; heat++) race(heat);
@@ -183,6 +235,17 @@ final class FrontierScript {
         for (int heat = 1; heat <= 3; heat++) race(heat);
     }
 
+    /** Whether the robot of heat 3 finds the gate shut and goes over the hay cart. */
+    private static boolean shut;
+
+    /** The last heat with the gate shut once the robot is out on the land: the robot has to come home over the hay cart. */
+    static void gate(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "ranch");
+        shut = true;
+        race(3);
+        then(1, p -> shut = false);
+    }
+
     static void heat(Map<String, PlacedButton> buttons, int heat) {
         arrive(buttons, "ranch");
         race(heat);
@@ -209,6 +272,13 @@ final class FrontierScript {
                 Course course = Derby.course();
                 double along = Derby.along(p);
                 double[] ahead = course.at(along + 9);
+                if (shut && heat == 3) {
+                    // He goes out through the gate himself, so it is shut once the robot is well outside.
+                    if (along > course.length() / 2) Derby.shutGateForTest(p.serverLevel());
+                    // Coming back to the gate from outside: to the west of the cart first, since the fence bends, then straight east over it and the fence.
+                    Vec3 me = FrontierWalk.local(p.position());
+                    if (along > course.length() / 2 && me.x < Derby.GATE_X + 3 && Math.abs(me.z - Derby.GATE_Z) < 14) ahead = new double[] {Math.abs(me.z - Derby.CART_Z - 0.5) > 0.7 ? Derby.GATE_X - 7.5 : Derby.GATE_X + 8, Derby.CART_Z + 0.5};
+                }
                 Vec3 to = FrontierWalk.world(ahead[0], 0, ahead[1]);
                 p.connection.send(new ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor.EYES, to.x, p.getEyeY(), to.z));
                 // A fence: hold the jump while it comes nearer, from ten blocks out, and let go at three and a half.

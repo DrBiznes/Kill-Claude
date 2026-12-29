@@ -26,7 +26,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Training ground | The scorekeeper | Counts your hits |
 | Claude's house, beacon | Baker, librarian, gardener, stargazer | Bread, books, flowers, stars. In the first hub only the baker and the gardener are home, as before: somebody should be missing there |
 | The study, the cellar under Claude's house | Nobody of ours | The settings of the live Claude: key, model, spending. Another thread's (`world/hub/study`, `hub_study.json`), with Claude's lines about it at the gate. One line of the librarian upstairs points down the stairs |
-| Class hall | The teachers | Their jobs don't change |
+| Kit pavilion | The teachers | Their jobs don't change |
 | The gate, and everywhere | Claude himself | Starts runs, and walks about (§7) |
 | Old Town | Claude 2, Opus 3, Sonnet 3.5, Opus 3.5, Sonnet 3.7, Haiku, Opus 4 | At home. Opus 3.5 is under his sheet: a voice in front of it, which can be clicked, and nobody to see |
 | Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
@@ -34,7 +34,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Ranch | The rancher | Knows all of them, has lost count of none |
 | Workshop | The tinkerer | Says what the dials do (§5) |
 | Museum, lighthouse | The curator, the lighthouse keeper | The curator is proud of the chicken and takes a cloth off a case when you met something new. The keeper writes everything down. Their lines stay true however full cases and book are, because that differs for each player |
-| Storage hall | The storekeeper | Proud of every item, and knows what the gray shapes are |
+| Great hall | The storekeeper | Proud of every item, and knows what the gray shapes are |
 | Trophies | Nobody yet | Lines are written when their places are, so that they fit what is there |
 
 **Who is at the campfire changes** later: the three above are there for now, and once the Old Town stands one of them swaps with a visitor from it now and then.

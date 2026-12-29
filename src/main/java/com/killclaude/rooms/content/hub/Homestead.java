@@ -110,7 +110,7 @@ public final class Homestead {
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
     private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "workshop", "museum", "trophies", "lighthouse", "spare_yard", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
-            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage", "table_1", "table_2", "table_3", "table_4", "table_5",
+            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage", "table_1", "table_2", "table_3", "table_4", "table_5", "table_6",
             "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "vend", "red_bridge_north", "red_bridge_south", "fishing_spot", "ranch", "claude_site");
 
     public static Plot plot(String id) {
@@ -148,7 +148,8 @@ public final class Homestead {
         Cracks.draw(s, land, before);
         HubLanding.build(site, before);
         HubGate.build(site, before);
-        HubClassHall.build(site, before);
+        HubStorage.build(site, before);
+        HubKits.build(site, before);
         HubRange.build(site, before);
         HubClaudeHouse.build(site, before);
         HubStudy.build(site, before);
@@ -166,7 +167,6 @@ public final class Homestead {
         HubRedBridge.build(site, land, before);
         HubOddments.build(site, before);
         HubTubes.build(site, land, before);
-        HubStorage.build(site, before);
         HubTables.build(site);
         HubLives.build(site, before);
         HubPeople.build(site);
@@ -194,9 +194,9 @@ public final class Homestead {
         place(site, "claude_house", Items.RED_BED);
         place(site, "campfire", Items.CAMPFIRE);
         place(site, "hub_monument", Items.ORANGE_WOOL);
-        place(site, "class_hall", Items.IRON_SWORD);
+        place(site, "class_hall", Items.CHEST);
         place(site, "range", Items.TARGET);
-        place(site, "storage", Items.CHEST);
+        place(site, "storage", Items.IRON_SWORD);
         place(site, "trophies", Items.GOLDEN_HELMET);
         place(site, "museum", Items.SKELETON_SKULL);
         place(site, "ranch", Items.LEAD);

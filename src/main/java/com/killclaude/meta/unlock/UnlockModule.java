@@ -26,7 +26,9 @@ public final class UnlockModule {
     public static void init(IEventBus modBus) {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1")
                 .playToClient(UnlockedPayload.TYPE, UnlockedPayload.CODEC, (payload, ctx) -> onUnlocked.accept(payload))
-                .playToClient(ShowAchievementsPayload.TYPE, ShowAchievementsPayload.CODEC, (payload, ctx) -> onShow.run()));
+                .playToClient(ShowAchievementsPayload.TYPE, ShowAchievementsPayload.CODEC, (payload, ctx) -> onShow.run())
+                .playToClient(Ledger.Open.TYPE, Ledger.Open.CODEC, (payload, ctx) -> Ledger.onOpen.run()));
+        Ledger.init();
         // Ours are the only achievements anybody reads of: in every save, also an old one and a server's.
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> event.getServer().getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(false, event.getServer()));
         RunEvents.listen(DeedWatch::told);

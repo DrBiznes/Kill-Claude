@@ -2,6 +2,7 @@ package com.killclaude.meta.unlock.client;
 
 import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.unlock.Catalogue;
+import com.killclaude.meta.unlock.Ledger;
 import com.killclaude.meta.unlock.UnlockModule;
 import com.killclaude.meta.unlock.Unlocks;
 import net.minecraft.client.Minecraft;
@@ -24,6 +25,7 @@ public final class UnlockClient {
             if (shown != null) Minecraft.getInstance().getToasts().addToast(new Earned(Unlocks.title(shown.id()), Component.translatable("killclaude.achievement.toast", shown.name()), shown, shown.stack().get()));
         };
         UnlockModule.onShow = () -> showAchievements(Minecraft.getInstance().screen);
+        Ledger.onOpen = () -> Minecraft.getInstance().setScreen(new LedgerScreen());
         NeoForge.EVENT_BUS.addListener(Collection::render);
     }
 

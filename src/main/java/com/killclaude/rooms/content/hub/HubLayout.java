@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
  * @param before   level id of the version before the first win
  * @param after    level id of the version after it
  * @param origin   where (0, 0, 0) stands in the world, the same in both versions
- * @param teachers where each class is taught, in the order of {@code StartingSet}
+ * @param teachers where the teacher of each kit stands, in the order of {@code StartingSet}
  * @param gate     the opening that the light of the next run fills
  * @param wide     the opening's width, for the light in it
  * @param back     the playground's button home
@@ -40,7 +40,7 @@ public record HubLayout(String before, String after, BlockPos origin, List<Spot>
         }
     }
 
-    public static final HubLayout LAND = new HubLayout("homestead_before", "homestead", Homestead.ORIGIN, IntStream.range(0, HubClassHall.CLASSES).mapToObj(i -> new Spot(HubClassHall.teacher(i), HubClassHall.teacherYaw(i))).toList(),
+    public static final HubLayout LAND = new HubLayout("homestead_before", "homestead", Homestead.ORIGIN, IntStream.range(0, HubKits.STALLS).mapToObj(i -> new Spot(HubKits.teacher(i), HubKits.teacherYaw(i))).toList(),
             HubRange.DUMMIES, HubGate.THROUGH, HubGate.MIDDLE, HubGate.WIDE, HubGate.TALL, HubLanding.DEV_RETURN, HubLanding.ROW);
 
     /** The world it stands in. */
