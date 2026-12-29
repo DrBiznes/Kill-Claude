@@ -70,7 +70,20 @@ public final class Films {
     }
 
     private static void seen(ServerPlayer player, FilmSeenPayload payload) {
-        if (player.level().getEntity(payload.entity()) instanceof BossEntity boss) boss.seen(player.getUUID());
+        if (!(player.level().getEntity(payload.entity()) instanceof BossEntity boss)) return;
+        if (payload.skip()) boss.votes(player.getUUID());
+        else boss.seen(player.getUUID());
+        // Everybody who still watches reads how many want it skipped. The boss ends it on its next tick if that is all of them.
+        tell(boss, new FilmPayload(Kind.VOTES, boss.getId(), boss.votes() * 100 + boss.watchers().size()));
+    }
+
+    /** Everybody who watches this boss come in wants it skipped: it is, for all of them at once (docs/CAMERA.md §4a). */
+    public static void skip(BossEntity boss) {
+        tell(boss, new FilmPayload(Kind.SKIP, boss.getId(), 0));
+    }
+
+    private static void tell(BossEntity boss, FilmPayload payload) {
+        for (UUID id : boss.watchers()) if (boss.level().getPlayerByUUID(id) instanceof ServerPlayer watcher) KcNetwork.sendToPlayer(watcher, payload);
     }
 
     /** @param strength 0 to 1. Big hits of bosses shake by themselves, from their sound ({@code camera.client.Shake}) */

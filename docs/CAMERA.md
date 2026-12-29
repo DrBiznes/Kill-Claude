@@ -52,11 +52,11 @@ Some places are a picture you walk about in: a strip three blocks deep in front 
 
 ## 4. Films
 
-A film starts wherever the camera is and ends in the player's own view, so there is never a cut. Meanwhile the HUD is gone, bars close in, and the controls rest. Jump skips it.
+A film starts wherever the camera is and ends in the player's own view, so there is never a cut. Meanwhile the HUD is gone, bars close in, and the controls rest. Only a boss's film can be skipped (§4a).
 
 | Film | When | What |
 |---|---|---|
-| `EntranceFilm`, 2.3 s | Going on from picking a class (LOBBY §1) | From in front of the party up over your shoulder and into your eyes, while you turn round to the hub |
+| `EntranceFilm`, 2.3 s | Going on from picking a class (LOBBY §1) | From in front of the party up over your shoulder and into your eyes, while you turn round to the hub. Can't be skipped: it is the way from the lobby's picture into your eyes |
 | `GateFilm`, 3.4 s | The gate takes the party (HUB §8a) | Steps out of you, shows you before the light, then flies into it as it closes over the screen. If something is in the way, or the gate is far off, it only rises and looks. Can't be skipped |
 | `ArrivalFilm`, 1.7 s | The light opens on the other side | From above and behind into your eyes. You can walk already. Left out under a low ceiling |
 | `BossFilm`, about 4 s (6 s for The Tutorial) | A boss comes in for the first time | Three parts with cuts between them, different for every boss (§4a) |
@@ -81,7 +81,7 @@ A film starts wherever the camera is and ends in the player's own view, so there
 - **The shots** use what the camera can do beyond standing somewhere: a crash zoom, a zoom against the camera's own move (the room closes in behind the boss), a crooked picture that comes straight, one that turns right over, a swing, a rush along the floor, a turn down from above.
 - **A shot is two `Key`s** and how the camera gets from one to the other. Places are given in the boss's own sizes, measured on its model and not its hit box, so one shot fits a small boss and a tall one. Round the boss the camera goes in an arc.
 - **Walls.** Every shot is checked from the boss to the camera. All of a film is mirrored if the other side is freer, and a shot that still doesn't fit is pulled in, but never into the boss.
-- **Jump really skips.** The boss waits out of sight, and afterwards with its name, only for as long as somebody still watches (`BossEntity.film`, `FilmSeenPayload`). A party that all skip, or that has boss intros off, has it up after its two seconds, as before.
+- **A party skips together** (james, 2026-12-29: "it should wait for everyone to skip"). Jump is a say, not a skip. The corner reads how many of those watching have pressed it, and the film ends for all of them at once when that is everybody (`BossEntity.votes`, `Films.skip`). Alone, that is at once. Whoever has left, has died, has boss intros off or has seen it to its end isn't asked. Until then the boss waits out of sight, and afterwards with its name, only for as long as somebody still watches. This is the rule for any film a party watches together and can skip. The boss's is the only one so far.
 - **The name** was one of Minecraft's titles before the boss was there. Now it belongs to the film (`BossCard`). Whoever skips before it, has intros off, is too far off or only watches gets the title as before.
 - **A pose for the name.** In the last part the boss holds the wind-up of the attack it is known for (`Intro.pose`: its first attack, or the one named there). A boss that gets an animation made for this moment only needs its name in that list.
 - **The name has a sound** (`NameSound`, [SOUND.md](SOUND.md) §4): a heavy blow and metal that rings on. Nobody has heard it yet.

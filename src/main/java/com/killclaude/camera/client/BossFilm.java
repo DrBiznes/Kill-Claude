@@ -6,6 +6,7 @@ import com.killclaude.net.FilmSeenPayload;
 import com.killclaude.sound.client.NameSound;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -27,7 +28,8 @@ final class BossFilm extends Film {
     private double lead, up, hold, length;
     private boolean there;
     private double[] fits;
-    private boolean named;
+    private boolean named, asked;
+    private int votes, watching;
 
     BossFilm(int id) {
         this.id = id;
@@ -35,7 +37,7 @@ final class BossFilm extends Film {
 
     /** Somebody who doesn't watch: the boss needn't wait for them, and its name comes the plain way. */
     static void without(int id) {
-        PacketDistributor.sendToServer(new FilmSeenPayload(id));
+        PacketDistributor.sendToServer(new FilmSeenPayload(id, false));
         BossCard.plain(id);
     }
 
@@ -112,10 +114,36 @@ final class BossFilm extends Film {
         return shot.lerp(live, View.ease((t - (length - OUT)) / OUT));
     }
 
+    /** Jump is a say, not a skip: the film ends for everybody who watches once they all want it to. Alone, that is at once. */
+    @Override
+    boolean skip(Minecraft mc) {
+        if (!asked && mc.getConnection() != null) PacketDistributor.sendToServer(new FilmSeenPayload(id, true));
+        asked = true;
+        return false;
+    }
+
+    @Override
+    Component hint(Minecraft mc) {
+        if (asked && watching > 1) return Component.translatable("killclaude.camera.skip.waiting", votes, watching);
+        if (votes > 0 && !asked) return Component.translatable("killclaude.camera.skip.join", mc.options.keyJump.getTranslatedKeyMessage(), votes, watching);
+        return super.hint(mc);
+    }
+
+    /** From the server: how many of those who watch want it skipped. */
+    void votes(int boss, int votes, int watching) {
+        if (boss != id) return;
+        this.votes = votes;
+        this.watching = watching;
+    }
+
+    boolean shows(int boss) {
+        return boss == id;
+    }
+
     @Override
     void ended(Minecraft mc) {
         if (mc.getConnection() == null) return;
-        PacketDistributor.sendToServer(new FilmSeenPayload(id));
+        PacketDistributor.sendToServer(new FilmSeenPayload(id, false));
         if (!named) BossCard.plain(id);
     }
 }

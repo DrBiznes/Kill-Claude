@@ -84,7 +84,13 @@ final class Projector implements PerspectiveBehavior {
     }
 
     static void skip() {
-        if (playing == null || !playing.skippable() || time < SKIP_FROM) return;
+        if (playing == null || !playing.skippable() || time < SKIP_FROM || !playing.skip(Minecraft.getInstance())) return;
+        cut();
+    }
+
+    /** Ends it at once and lets the view find its way back. */
+    static void cut() {
+        if (playing == null) return;
         stop();
         skipped = true;
     }
@@ -134,7 +140,7 @@ final class Projector implements PerspectiveBehavior {
         g.fill(0, g.guiHeight() - high, g.guiWidth(), g.guiHeight(), 0xFF000000);
         BossCard.draw(g);
         if (!film.skippable() || in < 1) return;
-        Component skip = Component.translatable("killclaude.camera.skip", mc.options.keyJump.getTranslatedKeyMessage());
+        Component skip = film.hint(mc);
         g.drawString(mc.font, skip, g.guiWidth() - mc.font.width(skip) - 8, g.guiHeight() - high / 2 - 4, 0xFF8C8880, false);
     }
 }

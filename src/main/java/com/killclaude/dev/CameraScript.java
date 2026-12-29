@@ -89,7 +89,9 @@ final class CameraScript {
         film(Kind.ARRIVAL, 34);
         then(12, player -> Films.play(player, Kind.ENTRANCE));
         key("J");
-        sees("first_person", "jump skips");
+        sees("film", "jump doesn't skip the entrance");
+        then(46, player -> {});
+        sees("first_person", "and it ends by itself");
         press(buttons, "camera/boss", 20);
         boolean[] seen = new boolean[2];
         for (int i = 0; i < 190; i++) then(4, player -> {
