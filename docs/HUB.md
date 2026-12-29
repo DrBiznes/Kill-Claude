@@ -216,13 +216,23 @@ Both come from one plan with a flag, `Homestead.build(before)`. **Change a thing
 
 | | Before the first win | After it |
 |---|---|---|
-| Light | Late afternoon that stands still, a touch gray | Morning, warm |
+| Light | Late afternoon that stands still, a touch gray | Days and nights (§5b) |
 | The land | Thin cracks along chunk borders. One chunk sits three blocks too high. Some of the path is patched with gray concrete. One tree, five times | The cracks are filled with moss and petals, the path is mended with copper |
 | Buildings | One small thing off in each: a window that doesn't line up, a sign with a letter too many. **Nothing in ruins, and never in the way** | Put right, so that you can see it was mended |
 | People | The same people. Misspelled names, a line repeated, a short freeze | Themselves |
 | The early Claudes | **Untouched, in both.** Grok didn't think they were worth improving | The same |
 
 **The word Grok appears nowhere here before the final boss is beaten.** Claude calls it "the renovations". Claude himself is always right: his skin, his lines and what he does.
+
+## 5b. Day and night
+
+**Only the hub has days** (james, 2026-12-29): seven minutes of day, three of night, over and over. Every world of a run keeps its own hour. By night the lighthouse's beam goes round over the island; it comes on
+as the sun sets and fades with the morning.
+
+- `world/hub/HubDay` turns the world's clock into where the sun is, so everybody on the island sees the same. Only what is seen changes: to the server it is always day, and nothing spawns or sleeps by it.
+- The beam is light only (`client/sky/HubNight`, from `HubLighthouse.LAMP`). It is no block and touches no building.
+- **The version before the first win has no days.** Its late afternoon stands still, which is one of the things wrong with it.
+- Not done: lamps and windows that come on at night, and people who go home.
 
 ## 5a. The sea, and why nobody leaves
 

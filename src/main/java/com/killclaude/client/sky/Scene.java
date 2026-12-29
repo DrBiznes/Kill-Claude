@@ -50,6 +50,19 @@ abstract class Scene {
         return true;
     }
 
+    /**
+     * How hard the game's own weather comes down here, 0 to 1: rain, or what the biome has instead of it. 0 is clear. What falls is drawn by the game and
+     * Particle Rain, never by us ({@link Skies}).
+     */
+    float rain() {
+        return 0;
+    }
+
+    /** How much of a storm it is, 0 to 1. Only with {@link #rain} near 1. */
+    float thunder() {
+        return 0;
+    }
+
     /** @param skyLight how much daylight the game has put into {@code colors} */
     void light(Vec3 eye, float skyLight, int block, Vector3f colors) {}
 }

@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BulletMixin",
+    "CalmWeatherMixin",
     "DisplayAccess",
     "GameTestServerAccess",
     "InventoryMenuMixin",
@@ -32,6 +33,8 @@
     "client.SongChannelAccess",
     "client.SoundEngineAccess",
     "client.StoppedSongMixin",
+    "client.WeatherHazeMixin",
+    "client.WeatherLightMixin",
     "client.WindowTitleMixin",
     "client.WorldTimeMixin",
     "client.map.DioramaClientMixin",
