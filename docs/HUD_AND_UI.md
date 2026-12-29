@@ -267,7 +267,7 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 **Decided** (james, playtest of 28 Dec: "scale with gui scale setting or maybe just let us adjust stuff independently like a drag and change size overlay menu"). Both.
 
 - **GUI Scale sizes all of it.** Every part is placed in gui pixels. The layout screen has Minecraft's own GUI Scale button, so it is one place.
-- **Eight parts move by themselves:** minimap, Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers, the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
+- **Nine parts move by themselves:** minimap, what to do next (§2u), Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers, the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
 - **The screen:** each part is a box. Drag it; scroll over it for 50% to 200% in steps of ten; right-click puts it back; *Reset all* puts everything back. In a world the real HUD shows under the boxes and follows at once, and the game goes on.
 - **Where it opens:** *HUD Layout...* in Minecraft's options, in the place of Telemetry Data, which this game has no use for (in a world and from the main menu); and the last lever on the dial bench in the hub's workshop (`Dial.HUD`).
 - **Kept** in `config/killclaude-hud.json`, as shares of the screen, so another window size or GUI scale keeps a part where it was put. Never off the screen.
@@ -337,6 +337,16 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 - **Hidden** under our inventory and the pause menu, like the rest of the HUD. In the lobby it stays, lifted above the buttons as before (`CustomizeGuiOverlayEvent.Chat` is still asked, so whoever moved Minecraft's chat moves ours).
 - **Not there:** the coloured bar and icon Minecraft puts beside unsigned or changed messages. This game is played with friends.
 - **Playground:** HUD, **Chat** fills it with seven lines. `KC_SELFTEST_ONLY='chat'` does that, opens it, scrolls, moves and sizes it, about a minute.
+
+## 2u. What to do next (`client/hud/GoalLine`)
+
+**Decided** (james, 2026-12-29: "that small line below the minimap, a quest objective", after the first playtester asked what they were supposed to be doing).
+
+- **One line under the minimap,** with a clay star: *Find a branch*, *Get the wool in here*, *Bring the wool back*, *Put the wool in the monument*, *Open the big chest*, *Find another branch*, *Ring the bell, or do the last branch*, *Ring the bell*, *Talk to the Keeper*. Claude's face moves down to make room.
+- **One source.** The run writes it once (`Run.next`, sent in `RunStatusPayload.next`); this line and the pause screen's *Next:* (§6) both show it, so they can't disagree. A new step is a new `killclaude.pause.next.<id>` and a case there.
+- **Only one thing at a time,** and the order is the one a first run should take: wool in hand comes before everything, then the big chest that the first wool opens, then the next branch.
+- **It blinks ivory for two seconds when it changes.** Nothing while there is nothing to do: in a boss fight, in the ending, once the run is over.
+- **A part of the HUD** (`HudLayout.Part.GOAL`, §2n). Once it is moved, the face goes back up.
 
 ## 2l. The crosshair (`client/hud/Crosshair`)
 

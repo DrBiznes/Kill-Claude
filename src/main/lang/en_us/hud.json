@@ -24,6 +24,7 @@
   "killclaude.hud.layout.help.1": "Drag a box to move it. Scroll over it to resize it.",
   "killclaude.hud.layout.help.2": "Right-click puts one back. GUI Scale sizes everything at once.",
   "killclaude.hud.layout.part.map": "Minimap",
+  "killclaude.hud.layout.part.goal": "What to do next",
   "killclaude.hud.layout.part.claude": "Claude and the clock",
   "killclaude.hud.layout.part.party": "Party and items",
   "killclaude.hud.layout.part.moves": "Moves",
