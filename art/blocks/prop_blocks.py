@@ -226,17 +226,22 @@ def token_stash():
 # ---- What ropes end in, and what rides a zipline -------------------------------------------------------------
 
 def fitting():
-    """16 x 16 for RopeDrawer: the left half is a plate with four bolts, the right half the bar of the eye."""
+    """16 x 16 for RopeDrawer. Top left a plate with four bolts, bottom left a foot of the staple, the right half its bar.
+    Lighter than the trolley's iron: it has to show on obsidian as well as on sandstone."""
     rng = random.Random(2)
+    plate = (122, 126, 138)
     img = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
-            if x < 8:
-                edge = min(x, y % 8, 7 - x, 7 - y % 8)
-                bolt = (x in (1, 6)) and (y % 8 in (1, 6))
-                c = shade(IRON, 1.7 if bolt else 0.7 if edge == 0 else rng.uniform(1.0, 1.12))
+            if x < 8 and y < 8:
+                edge = min(x, y, 7 - x, 7 - y)
+                bolt = x in (1, 6) and y in (1, 6)
+                c = shade(INK, 1.0) if edge == 0 else shade(plate, 1.55) if bolt else shade(plate, 0.82 if edge == 1 and (x == 6 or y == 6) else rng.uniform(0.96, 1.08))
+            elif x < 8:
+                edge = min(x, y - 8, 7 - x, 15 - y)
+                c = shade(INK, 1.0) if edge == 0 else shade(plate, 1.25)
             else:
-                c = shade(IRON, (1.5, 1.15, 0.9, 0.7)[y % 4] * rng.uniform(0.97, 1.03))
+                c = shade(plate, (1.35, 1.1, 0.85, 0.5)[y % 4] * rng.uniform(0.97, 1.03))
             img.putpixel((x, y), c)
     save(img, "textures/entity/rope/fitting.png")
 

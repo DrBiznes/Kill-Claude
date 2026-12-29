@@ -33,6 +33,11 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
+import com.killclaude.physics.rope.RopeAnchor;
+import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.physics.rope.RopeBlockEntity;
+import com.killclaude.physics.rope.RopeCurve;
+import com.killclaude.physics.rope.RopeModule;
 
 /** What must hold for a level before anyone plays it: everything can be reached, and nowhere is a dead end. */
 public final class LevelChecks {
@@ -111,6 +116,7 @@ public final class LevelChecks {
         }
 
         chains(out, site.volume);
+        ropeEnds(out, site.volume);
         // Over the hub's void the hub itself catches people, and nobody builds or breaks there.
         if (site.dimension == KcIds.RUN) {
             loose(out, site);
@@ -205,6 +211,25 @@ public final class LevelChecks {
             }
         });
         if (!bad.isEmpty()) out.add(bad.size() + " chain blocks hold on to nothing, such as at " + bad.getFirst().toShortString() + ": a slanted chain is built with Sculpt.rope");
+    }
+
+    /**
+     * Every end of a rope or chain needs a block to hold it: the game draws its bracket there, and none where there is no block
+     * ({@link RopeAnchor}).
+     */
+    static void ropeEnds(List<String> out, Volume v) {
+        List<String> bad = new ArrayList<>();
+        for (var entry : v.blockEntities().long2ObjectEntrySet()) {
+            BlockPos cell = BlockPos.of(entry.getLongKey());
+            if (!v.at(cell.getX(), cell.getY(), cell.getZ()).is(RopeModule.BLOCK.get())) continue;
+            Vec3[] ends = RopeBlockEntity.ends(cell, entry.getValue());
+            double sag = entry.getValue().getDouble("sag");
+            for (int e = 0; e < 2; e++) {
+                Vec3 away = RopeCurve.at(ends[0], ends[1], sag, e == 0 ? 0.02 : 0.98).subtract(ends[e]).normalize();
+                if (!Sculpt.dangles(ends[e], ends[1 - e]) && RopeAnchor.find(p -> Sculpt.holds(v, p), ends[e], away) == null) bad.add(String.format("%.1f, %.1f, %.1f", ends[e].x, ends[e].y, ends[e].z));
+            }
+        }
+        if (!bad.isEmpty()) out.add(bad.size() + " rope or chain ends have no block within " + RopeAnchor.REACH + " to hold them, so they get no bracket: at " + String.join("; ", bad));
     }
 
     private static boolean held(Volume v, BlockPos at, Direction.Axis axis, int way) {
