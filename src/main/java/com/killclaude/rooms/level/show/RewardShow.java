@@ -1,6 +1,9 @@
 package com.killclaude.rooms.level.show;
 
+import com.killclaude.items.Hearts;
+import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemTiers;
+import com.killclaude.items.PackRules;
 import com.killclaude.items.Tier;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
@@ -10,6 +13,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -147,6 +151,13 @@ public final class RewardShow extends Show {
             lie(flight, colour);
         }
         for (Lying one : List.copyOf(lying)) {
+            ItemEntity item = one.item();
+            // A full pack is no obstacle to the one thing every boss gives: walked into, it is used there and then.
+            if (item.isAlive() && !item.hasPickUpDelay() && item.getTarget() != null
+                    && site.level.getServer().getPlayerList().getPlayer(item.getTarget()) instanceof ServerPlayer owner && owner.level() == site.level
+                    && !owner.isSpectator() && owner.getBoundingBox().inflate(1, 0.5, 1).intersects(item.getBoundingBox()) && usedAtOnce(owner, item.getItem())) {
+                item.discard();
+            }
             if (one.item().isAlive()) continue;
             if (one.picture() != null) one.picture().discard();
             lying.remove(one);
@@ -186,6 +197,19 @@ public final class RewardShow extends Show {
         site.sound(BlockPos.containing(local), SoundEvents.AMETHYST_BLOCK_CHIME, 2f, 0.8f);
         site.sound(BlockPos.containing(local), SoundEvents.PLAYER_LEVELUP, 0.5f, 1.4f);
         burst(local.add(0, OVER, 0), new FireworkExplosion(FireworkExplosion.Shape.BURST, it.unimi.dsi.fastutil.ints.IntList.of(colour), it.unimi.dsi.fastutil.ints.IntList.of(0xFFF6DC), false, true));
+    }
+
+    /**
+     * A Heart Container for a player whose pack has no slot for it: they get its hearts now, so that it is never the thing that is
+     * left behind. Anything else that finds no room is theirs to make room for.
+     *
+     * @return whether it was used, and so is gone
+     */
+    public static boolean usedAtOnce(ServerPlayer owner, ItemStack stack) {
+        if (!stack.is(ItemModule.HEART_CONTAINER.get()) || PackRules.hasRoom(owner.getInventory(), stack)) return false;
+        for (int i = 0; i < stack.getCount(); i++) Hearts.addContainer(owner);
+        owner.sendSystemMessage(Component.translatable("killclaude.reward.heart").withColor(PLAIN));
+        return true;
     }
 
     /** A column of its colour over it, so it is seen across the arena. */

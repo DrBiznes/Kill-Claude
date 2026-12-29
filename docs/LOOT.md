@@ -50,6 +50,8 @@ teleporter". Playtesters did not notice that the boss gave them anything, becaus
 - **How it lies:** glowing, with a big picture of it turning over it, its name in its tier's colour (with the owner's name in a party), under a shaft of light of that
   colour. It can't be picked up for its first two seconds, so nobody takes it without seeing it. Only its owner can pick it
   up, by walking into it. It never despawns. Chat names what the boss left, and the locator bar shows "Your reward" before it shows the Keeper.
+- **A Heart Container never waits for room.** Walked into with a full pack, or brought along with one, it is used at once (`RewardShow.usedAtOnce`). Anything else
+  without room lies there until its owner makes room, by a swap or by using something up.
 - **Nobody loses it.** The Keeper tells whoever asks to go on that theirs still lies there, and at the crossing whatever is left goes into its owner's pack. The same
   when the run is saved to come back to, when a player loses the connection, and before the ending, where no Keeper is asked.
 - **Not done:** if the server stops between the win and the next save, what was not picked up is not in that save.

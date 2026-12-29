@@ -529,6 +529,8 @@ public final class RunSelfTest {
     private static Run cross(Run run, boolean leaving) {
         until("the layer to be won", 100, () -> run.outcome() == Run.Outcome.NEXT);
         waitTicks(20);
+        // What the boss left and nobody picked up comes into its owner's pack before they go, as it does whenever the won layer is saved. Luck may be among it.
+        act(() -> run.saveNow());
         double hard = on(run::difficulty), luck = on(() -> com.killclaude.combat.Luck.party(run.party()));
         List<String> locked = on(RunSelfTest::lockedItems);
         List<Belongings> had = on(() -> party().stream().map(Belongings::withoutWools).toList());
@@ -844,6 +846,13 @@ public final class RunSelfTest {
             act(() -> server.tickRateManager().setTickRate(TICK_RATE));
             return;
         }
+        // All of it: after a Challenge of the Mountain there is as much again, and it comes out one thing at a time.
+        for (int still = 0, last = -1; still < 3 && on(() -> RunManager.current() == run); ) {
+            waitTicks(15);
+            int now = on(() -> rewards(hub, me()).size());
+            still = now == last ? still + 1 : 0;
+            last = now;
+        }
         int lying = on(() -> rewards(hub, me()).size());
         log("  the boss left {} things for the host: {}", lying, on(() -> rewards(hub, me()).stream().map(e -> e.getItem().getHoverName().getString()).toList()));
         if (photos) {
@@ -851,19 +860,25 @@ public final class RunSelfTest {
             waitTicks(25);
             picture("exam_" + run.map() + "_reward");
         }
-        // Nobody else's: a friend who stands in it leaves it there.
+        // Nobody else's: a friend who stands in it gets nothing of it. The host may take it meanwhile, and that is fine.
         if (GUEST && lying > 0) {
             Vec3 at = on(() -> rewards(hub, me()).get(0).position());
             Vec3 was = on(() -> friend().position());
+            java.util.function.Supplier<Integer> carries = () -> on(() -> {
+                int n = 0;
+                for (int i = 0; i < friend().getInventory().getContainerSize(); i++) n += friend().getInventory().getItem(i).getCount();
+                return n;
+            });
+            // Their own are out of reach while they stand there.
+            int friends = on(() -> rewards(hub, friend()).size()), before = carries.get();
             act(() -> friend().teleportTo(at.x, at.y, at.z));
             waitTicks(30);
-            check(on(() -> rewards(hub, me()).size()) == lying, "a friend picked up what the boss left for the host");
+            check(on(() -> rewards(hub, friend()).size()) < friends || carries.get() == before, "a friend picked up what the boss left for the host");
             act(() -> friend().teleportTo(was.x, was.y, was.z));
         }
-        // Walked into, one after the other. What has no room stays, and comes along at the crossing.
+        // Walked into, one after the other. One may be taken along with its neighbour. What has no room stays, and comes along at the crossing.
         for (var next : on(() -> rewards(hub, me()))) {
             if (on(() -> RunManager.current() != run)) break;
-            int before = on(() -> rewards(hub, me()).size());
             // Walked into more than once: the game takes a moment to see the robot where it was put.
             for (int tries = 0; tries < 4 && on(() -> RunManager.current() == run && next.isAlive()); tries++) {
                 act(() -> me().teleportTo(next.getX() + 1.5, next.getY(), next.getZ()));
@@ -872,13 +887,14 @@ public final class RunSelfTest {
                 waitTicks(24);
                 if (on(() -> !com.killclaude.items.PackRules.hasRoom(me().getInventory(), next.getItem()))) break;
             }
-            if (on(() -> RunManager.current() == run && rewards(hub, me()).size() == before)) {
+            if (on(() -> RunManager.current() == run && next.isAlive())) {
                 boolean room = on(() -> com.killclaude.items.PackRules.hasRoom(me().getInventory(), next.getItem()));
                 log("  {} stayed on the ground: {}", next.getItem().getHoverName().getString(), room ? "there is room for it" : "no room for it");
                 check(!room, "the host walked into " + next.getItem().getHoverName().getString() + " from the boss and it stayed, " + on(() -> next.position().distanceTo(me().position())) + " blocks away, delay " + on(next::hasPickUpDelay));
+                check(!next.getItem().is(container), "a Heart Container stayed on the ground, and a full pack should use it at once");
             }
         }
-        if (on(() -> RunManager.current() == run)) check(on(() -> me().getInventory().countItem(container) > 0 || !com.killclaude.items.PackRules.hasRoom(me().getInventory(), new net.minecraft.world.item.ItemStack(container))), "the host has no Heart Container from the boss");
+        if (on(() -> RunManager.current() == run)) check(on(() -> rewards(hub, me()).stream().noneMatch(e -> e.getItem().is(container))), "the host's Heart Container from the boss still lies there");
         act(() -> server.tickRateManager().setTickRate(TICK_RATE));
     }
 

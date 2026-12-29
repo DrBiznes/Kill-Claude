@@ -45,7 +45,8 @@ final class FollowerCheck {
 
     private static void sample(Run run, Seen seen) {
         List<ServerPlayer> up = run.party().stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        if (up.isEmpty()) return;
+        // After the last layer's boss he goes ahead through the portal home, and the party may stay as long as it likes.
+        if (up.isEmpty() || run.claudeGone()) return;
         seen.ticks++;
         WalkingClaude claude = WalkingClaude.of(run);
         FollowerEntity body = claude == null ? null : claude.body();

@@ -9,6 +9,7 @@
   "killclaude.reward.whose": "%2$s (%1$s)",
   "killclaude.reward.left": "Your reward from the boss still lies where it fell.",
   "killclaude.reward.brought": "%s came along with you.",
+  "killclaude.reward.heart": "Your pack is full, so the Heart Container was used at once: +2 hearts.",
   "killclaude.goal.reward": "Your reward",
   "killclaude.goal.keeper": "Talk to the Keeper",
   "killclaude.pause.next.keeper": "talk to the Keeper",

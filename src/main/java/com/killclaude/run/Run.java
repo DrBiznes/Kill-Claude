@@ -1440,6 +1440,7 @@ public final class Run {
             if (owner == null || owner.level() != level || only != null && owner != only) continue;
             ItemStack stack = item.getItem().copy();
             item.discard();
+            if (RewardShow.usedAtOnce(owner, stack)) continue;
             owner.sendSystemMessage(Component.translatable("killclaude.reward.brought", stack.getDisplayName()).withStyle(net.minecraft.ChatFormatting.GRAY));
             com.killclaude.items.PackRules.give(owner, stack);
         }
