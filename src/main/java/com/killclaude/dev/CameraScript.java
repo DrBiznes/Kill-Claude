@@ -123,8 +123,18 @@ final class CameraScript {
             then(1, player -> KillClaude.LOGGER.info("[selftest] film {} at {}", key, System.currentTimeMillis()));
             sees("film", key);
             then(4, player -> check(key + ": nothing hurts whoever watches", Films.shielded(player), "shielded"));
-            then(150, player -> {});
+            // Its song goes with its film (docs/SOUND.md §3c): held back at first, and there at full strength once the name is up.
+            net.minecraft.resources.ResourceLocation boss = com.killclaude.KcIds.id(key.substring("intros/".length()));
+            com.killclaude.sound.Tracks.Moment song = com.killclaude.sound.Tracks.of(boss, net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(boss).getDescription().getString());
+            then(2, player -> check(key + ": the film holds its song back", !com.killclaude.sound.SoundModule.entrance.get().equals("NONE"), com.killclaude.sound.SoundModule.entrance.get()));
+            then(148, player -> {});
             sees("first_person", key + " is over");
+            then(2, player -> {
+                String hears = com.killclaude.sound.SoundModule.sounding.get();
+                KillClaude.LOGGER.info("[selftest] {} is up and plays \"{}\"", key, hears);
+                check(key + ": the song is free again", com.killclaude.sound.SoundModule.entrance.get().equals("NONE"), com.killclaude.sound.SoundModule.entrance.get());
+                if (song != null) check(key + ": its song plays", hears.equals(song.first().id()) || hears.equals(song.first().orElse()), "hears \"" + hears + "\"");
+            });
         }
         if (keys.isEmpty()) return;
         press(buttons, keys.getLast(), 16);

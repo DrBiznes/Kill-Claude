@@ -27,6 +27,12 @@ public final class Tracks {
         return track;
     }
 
+    private static Track extra(String id, String composer, int seconds, int colour, Track orElse) {
+        Track track = new Track(id, composer, seconds, colour, orElse.id());
+        ALL.put(id, track);
+        return track;
+    }
+
     // Home is C418's: the menu, the hub, the playground.
     private static final Track WARD = track("ward", "c418", 252, 0x2F7D4F), WAIT = track("wait", "c418", 238, 0x5AA0D8), TASWELL = track("taswell", "c418", 516, 0x8A6FC0);
     private static final Track SWEDEN = track("sweden", "c418", 230, 0x4C8C4A), MICE_ON_VENUS = track("mice_on_venus", "c418", 281, 0xD9A441),
@@ -58,6 +64,18 @@ public final class Tracks {
     private static final Track AXOLOTL = track("axolotl", "c418", 303, 0xE79AB8), DRAGON_FISH = track("dragon_fish", "c418", 372, 0x3F8FA0), SHUNIJI = track("shuniji", "c418", 244, 0x5FB3B3);
     private static final Track PUZZLEBOX = track("puzzlebox", "cherof", 300, 0xC08A4A), WATCHER = track("watcher", "cherof", 332, 0x7A8A99), FEATHERFALL = track("featherfall", "cherof", 344, 0xDDE3C2);
     private static final Track POKOPOKO = track("pokopoko", "tanioka", 305, 0xE8B84C);
+    // What 1.21.1 has and no other world uses: C418's oldest, and the menu's.
+    private static final Track CLARK = track("clark", "c418", 202, 0xC9A66B), DANNY = track("danny", "c418", 255, 0xB8794A), DRY_HANDS = track("dry_hands", "c418", 68, 0xD8C8A0);
+    private static final Track YAKUSOKU = track("yakusoku", "tanioka", 271, 0xF0E6D2), FLOATING_TREES = track("floating_trees", "c418", 245, 0x9CC6A0),
+            BEGINNING_2 = track("beginning_2", "c418", 183, 0xB7B0D8), MUTATION = track("mutation", "c418", 195, 0x8C8FB0);
+    private static final Track BALLAD_OF_THE_CATS = track("ballad_of_the_cats", "c418", 280, 0x7A4B3A), DEAD_VOXEL = track("dead_voxel", "c418", 304, 0x5A3A3A);
+    /**
+     * From Minecraft 1.21.6, by Amos Roddy. 1.21.1 doesn't have their files and we ship no audio, so they only play for somebody
+     * whose resource packs bring them, under Minecraft's own file names. Everybody else hears the song named last (docs/SOUND.md §3d).
+     */
+    private static final Track LILYPAD = extra("lilypad", "roddy", 236, 0x7FB77E, YAKUSOKU), FIREFLIES = extra("fireflies", "roddy", 156, 0xE6D36A, FLOATING_TREES),
+            OS_PIANO = extra("os_piano", "roddy", 275, 0xE8E0D0, BALLAD_OF_THE_CATS), BROKEN_CLOCKS = extra("broken_clocks", "roddy", 214, 0xB08D57, PRECIPICE),
+            BELOW_AND_ABOVE = extra("below_and_above", "roddy", 212, 0x6C9BD1, STRAD);
     /** Songs you know, played too slowly: something is only pretending to be home. */
     private static final Track SWEDEN_WRONG = track("sweden_wrong", "c418", 320, 0x4A4A4A), CAT_WRONG = track("cat_wrong", "c418", 238, 0x4A4A4A);
 
@@ -156,19 +174,20 @@ public final class Tracks {
                             Moment.boss("sonar", "Angler", DEEPER, ELD_UNKNOWN),
                             Moment.boss("wreck", "Figurehead", STAL, RELIC)),
                     Moment.boss("cache_finale", "Collector", CHRYSOPOEIA, ELD_UNKNOWN), true),
-            new World("fine_print", Moment.of("fine_print", "The Fine Print", Choice.of(A_FAMILIAR_ROOM, SHUNIJI, BROMELIAD), Choice.of(LEFT_TO_BLOOM, WENDING, AERIE)),
+            new World("fine_print", Moment.of("fine_print", "The Fine Print", Choice.of(YAKUSOKU, FLOATING_TREES, BEGINNING_2, MUTATION, LILYPAD, FIREFLIES),
+                    Choice.of(A_FAMILIAR_ROOM, SHUNIJI, BROMELIAD), Choice.of(LEFT_TO_BLOOM, WENDING, AERIE)),
                     bosses(Moment.boss("paper_dragon", "Paper Dragon", RELIC, FIREBUGS),
                             Moment.boss("magic_lantern", "Tall Tale", MUSIC_BOX, STAL),
                             Moment.boss("page_turner", "Stapler", CHIRP, POKOPOKO)),
                     Moment.boss("fine_print_finale", "Ghostwriter", LABYRINTHINE, STRAD), true),
-            // Stand-ins until The Frontier has songs of its own picked (docs/SOUND.md).
-            new World("frontier", Moment.of("frontier", "The Frontier", Choice.of(CRESCENT_DUNES, ECHO_IN_THE_WIND, BROMELIAD), Choice.of(STAND_TALL, WENDING, ONE_MORE_DAY)),
-                    bosses(Moment.boss("derby", "Odds-On", FAR, MALL),
-                            Moment.boss("few_shot", "Barker", MUSIC_BOX, CHIRP),
-                            Moment.boss("last_call", "Player Piano", CAT, BLOCKS),
-                            Moment.boss("short_fuse", "Stamp Mill", MELLOHI, RELIC),
-                            Moment.boss("heist", "Mail Hook", STAL, CHIRP)),
-                    Moment.boss("frontier_finale", "Express", PRECIPICE, STRAD), true));
+            // A piano somewhere: C418's oldest pieces, which no other world has.
+            new World("frontier", Moment.of("frontier", "The Frontier", Choice.of(CLARK, DANNY, DRY_HANDS), Choice.of(CRESCENT_DUNES, ECHO_IN_THE_WIND, BROMELIAD)),
+                    bosses(Moment.boss("derby", "Odds-On", CHIRP, FAR, MALL),
+                            Moment.boss("few_shot", "Barker", MUSIC_BOX, CAT),
+                            Moment.boss("last_call", "Player Piano", OS_PIANO, BALLAD_OF_THE_CATS, CAT),
+                            Moment.boss("short_fuse", "Stamp Mill", MELLOHI, DEAD_VOXEL, RELIC),
+                            Moment.boss("heist", "Mail Hook", STAL, BLOCKS)),
+                    Moment.boss("frontier_finale", "Express", BROKEN_CLOCKS, PRECIPICE, BELOW_AND_ABOVE, STRAD), true));
 
     /** Bosses that have no song of their own yet share these out by the name of their branch. */
     private static final List<Track> SPARE = List.of(WATCHER, FEATHERFALL, ELD_UNKNOWN);
@@ -227,6 +246,16 @@ public final class Tracks {
         return SPARE.get(Math.floorMod(place.hashCode(), SPARE.size()));
     }
 
+    /** The music of this boss's fight wherever it is fought, or null if it has none of its own. For the playground, which has no run. */
+    public static @Nullable Moment of(net.minecraft.resources.ResourceLocation boss, String name) {
+        for (Wings.Wing wing : Wings.all()) {
+            if (!boss.equals(wing.boss())) continue;
+            for (World world : WORLDS) if (world.bosses().containsKey(wing.id())) return world.bosses().get(wing.id());
+        }
+        for (World world : WORLDS) if (world.finale().label().equals(name) || world.finale().label().equals("The " + name)) return world.finale();
+        return null;
+    }
+
     // ---- The jukebox ----------------------------------------------------------------------------
 
     /** What opens a song. */
@@ -263,5 +292,7 @@ public final class Tracks {
 
     private static void add(List<Entry> out, Set<Track> had, Track track, Needs needs, String of) {
         if (had.add(track)) out.add(new Entry(track, needs, of));
+        // Whoever doesn't have a newer song's file gets the record of the one that stands in for it.
+        if (track.extra() && ALL.containsKey(track.orElse())) add(out, had, ALL.get(track.orElse()), needs, of);
     }
 }

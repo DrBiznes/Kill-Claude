@@ -3,6 +3,7 @@ package com.killclaude.camera.client;
 import com.killclaude.camera.Intro;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.net.FilmSeenPayload;
+import com.killclaude.sound.client.GameMusic;
 import com.killclaude.sound.client.NameSound;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -91,6 +92,8 @@ final class BossFilm extends Film {
                 return t < IN ? from.lerp(shot, View.ease(t / IN)) : shot;
             }
             there = true;
+            // Its song begins on the cut to it, under the picture (docs/SOUND.md §3c).
+            GameMusic.entrance(GameMusic.Entrance.RISES);
             lead = t;
             length = lead + up + hold;
         }
@@ -109,6 +112,7 @@ final class BossFilm extends Film {
             BossCard.show(stage.boss);
             Shake.add(0.4);
             NameSound.play();
+            GameMusic.entrance(GameMusic.Entrance.NONE);
         }
         View shot = shots.get(last).at((t - turn) / (length - turn), stage, fits[last], partialTick);
         return shot.lerp(live, View.ease((t - (length - OUT)) / OUT));
@@ -142,6 +146,7 @@ final class BossFilm extends Film {
 
     @Override
     void ended(Minecraft mc) {
+        GameMusic.entrance(GameMusic.Entrance.NONE);
         if (mc.getConnection() == null) return;
         PacketDistributor.sendToServer(new FilmSeenPayload(id, false));
         if (!named) BossCard.plain(id);

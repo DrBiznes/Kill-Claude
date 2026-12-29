@@ -1651,5 +1651,157 @@
     "sounds": [
       "killclaude:voice/grok/tower_chat_6"
     ]
+  },
+  "music.clark": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/clark",
+        "stream": true,
+        "volume": 0.86
+      }
+    ]
+  },
+  "music.danny": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/danny",
+        "stream": true
+      }
+    ]
+  },
+  "music.dry_hands": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/dry_hands",
+        "stream": true
+      }
+    ]
+  },
+  "music.yakusoku": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/yakusoku",
+        "stream": true,
+        "volume": 0.44
+      }
+    ]
+  },
+  "music.floating_trees": {
+    "sounds": [
+      {
+        "name": "minecraft:music/menu/floating_trees",
+        "stream": true,
+        "volume": 0.6
+      }
+    ]
+  },
+  "music.beginning_2": {
+    "sounds": [
+      {
+        "name": "minecraft:music/menu/beginning_2",
+        "stream": true,
+        "volume": 0.81
+      }
+    ]
+  },
+  "music.mutation": {
+    "sounds": [
+      {
+        "name": "minecraft:music/menu/mutation",
+        "stream": true,
+        "volume": 0.95
+      }
+    ]
+  },
+  "music.ballad_of_the_cats": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/nether/ballad_of_the_cats",
+        "stream": true
+      }
+    ]
+  },
+  "music.dead_voxel": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/nether/dead_voxel",
+        "stream": true
+      }
+    ]
+  },
+  "music.lilypad": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/lilypad",
+        "stream": true,
+        "volume": 0.27
+      }
+    ]
+  },
+  "music.fireflies": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/fireflies",
+        "stream": true,
+        "volume": 0.31
+      }
+    ]
+  },
+  "music.os_piano": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/os_piano",
+        "stream": true,
+        "volume": 0.73
+      }
+    ]
+  },
+  "music.broken_clocks": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/broken_clocks",
+        "stream": true,
+        "volume": 0.62
+      }
+    ]
+  },
+  "music.below_and_above": {
+    "sounds": [
+      {
+        "name": "minecraft:music/game/below_and_above",
+        "stream": true,
+        "volume": 0.84
+      }
+    ]
+  },
+  "air.piano": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.harp",
+        "type": "event",
+        "volume": 0.6,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "air.pages": {
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "volume": 0.8,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "air.chimes": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "volume": 0.5,
+        "attenuation_distance": 32
+      }
+    ]
   }
 }

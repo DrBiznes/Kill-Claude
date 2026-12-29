@@ -5,6 +5,9 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 
 ## After 0.2.0-b4, being made
 
+- **A boss's song goes with its intro:** it waits while the camera shows the empty room, begins on the cut to the boss and is at full strength when the name comes down.
+- The Frontier and The Fine Print have songs and air of their own instead of other worlds'. On the playground, BOSS INTROS plays each boss's song with its film.
+- Five newer Minecraft songs play in those two worlds for whoever has a resource pack that brings them. Without one, other songs take their place.
 - The Frontier's three hidden branches have bosses, in the playground: **The Player Piano** in Last Call, **The Stamp Mill** in Short Fuse and **The Mail Hook** in The Heist.
 
 ## 0.2.0-b4, 2026-12-28
