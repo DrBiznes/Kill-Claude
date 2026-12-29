@@ -20,13 +20,14 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /**
- * The Frontier's horse (README §3): Minecraft's own riding with every horse alike, a gallop on the sprint key and a burst from
- * a carrot. It can't be hurt, needs no taming, and horses pass through each other, so four fit through one gate.
+ * The Frontier's horse (README §3): Minecraft's own riding with every horse alike. It gallops whenever it is ridden, and the
+ * sprint key feeds it a carrot for a burst (james, 2026-12-29: the carrot was an item in a slot, and in the way). It carries
+ * six carrots and one grows back every five seconds. It can't be hurt, needs no taming, and horses pass through each other, so four fit through one gate.
  *
  * <p>The rider's own game moves it, as with every horse, so the numbers here are read on both sides.
  */
 public class FrontierHorse extends Horse {
-    /** Blocks a second are about 43 times these. A trot is quicker than feet, a gallop three times a walk. */
+    /** Blocks a second are about 43 times these. The two together are its gallop, three times a walk. */
     public static final double TROT = 0.2, GALLOP = 0.075, BURST = 0.1;
     /** How long one carrot lasts, in ticks. */
     public static final int BURST_TICKS = 30;
@@ -36,6 +37,10 @@ public class FrontierHorse extends Horse {
     private static final EntityDataAccessor<Integer> BURSTING = SynchedEntityData.defineId(FrontierHorse.class, EntityDataSerializers.INT);
     /** 100 is its own pace. A countdown holds it at 0, and something it ran into slows it. */
     private static final EntityDataAccessor<Integer> PACE = SynchedEntityData.defineId(FrontierHorse.class, EntityDataSerializers.INT);
+
+    /** How many carrots it has left, of {@link #MOST_CARROTS}. */
+    private static final EntityDataAccessor<Integer> CARROTS = SynchedEntityData.defineId(FrontierHorse.class, EntityDataSerializers.INT);
+    public static final int MOST_CARROTS = 6, REGROW_TICKS = 100;
 
     /** Ticks since somebody got off ({@link Posts}). */
     int alone;
@@ -57,6 +62,26 @@ public class FrontierHorse extends Horse {
         super.defineSynchedData(builder);
         builder.define(BURSTING, 0);
         builder.define(PACE, 100);
+        builder.define(CARROTS, MOST_CARROTS);
+    }
+
+    public int carrots() {
+        return entityData.get(CARROTS);
+    }
+
+    /** @param more or fewer, between none and {@link #MOST_CARROTS} */
+    public void carrots(int more) {
+        entityData.set(CARROTS, Math.max(0, Math.min(MOST_CARROTS, carrots() + more)));
+    }
+
+    /** The rider's sprint key: a carrot, if there is one and the last is eaten. On the server. */
+    public boolean spur() {
+        if (level().isClientSide || bursting() || carrots() <= 0 || entityData.get(PACE) == 0) return false;
+        carrots(-1);
+        burst();
+        level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.HORSE_EAT, net.minecraft.sounds.SoundSource.NEUTRAL, 1, 1.2f);
+        level().playSound(null, blockPosition(), net.minecraft.sounds.SoundEvents.HORSE_GALLOP, net.minecraft.sounds.SoundSource.NEUTRAL, 1, 1.4f);
+        return true;
     }
 
     /** Every horse is the same horse. */
@@ -86,6 +111,8 @@ public class FrontierHorse extends Horse {
         super.tick();
         int left = entityData.get(BURSTING);
         if (left > 0 && !level().isClientSide) entityData.set(BURSTING, left - 1);
+        // None grows at a start line, where the count holds the horse.
+        if (!level().isClientSide && tickCount % REGROW_TICKS == 0 && entityData.get(PACE) > 0) carrots(1);
     }
 
     @Override
@@ -95,7 +122,7 @@ public class FrontierHorse extends Horse {
 
     @Override
     protected float getRiddenSpeed(Player rider) {
-        double speed = TROT + (rider.isSprinting() ? GALLOP : 0) + (bursting() ? BURST : 0);
+        double speed = TROT + GALLOP + (bursting() ? BURST : 0);
         return (float) (speed * entityData.get(PACE) / 100.0);
     }
 

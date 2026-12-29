@@ -37,11 +37,11 @@ public final class HubStorage {
     /** The block you walk on, and the middle of the crossing. */
     private static final int F = PLOT.y(), CX = PLOT.x(), CZ = PLOT.z();
     /** The nave, along x. */
-    private static final int X0 = CX - 14, X1 = CX + 14, NZ0 = CZ - 4, NZ1 = CZ + 4, NAVE_EAVE = F + 12;
+    private static final int X0 = CX - 14, X1 = CX + 14, NZ0 = CZ - 4, NZ1 = CZ + 4, NAVE_EAVE = F + 13;
     /** The hall across it, along z. Both ridges are equally high. */
-    private static final int TX0 = CX - 7, TX1 = CX + 7, Z0 = CZ - 13, Z1 = CZ + 13, EAVE = F + 9;
+    private static final int TX0 = CX - 7, TX1 = CX + 7, Z0 = CZ - 13, Z1 = CZ + 13, EAVE = F + 10;
     /** Rows of barrels, from the floor. */
-    public static final int ROWS = 4;
+    public static final int ROWS = 5;
     /**
      * How big a thing on a wall may be, in blocks, and how many of those lie from one to the next: the first pair that has room for all
      * of them. So a wall is loose while it can be, then full, and only then do things get smaller.
@@ -204,16 +204,16 @@ public final class HubStorage {
                 // Only the outer walls, and of those only what stands between two posts.
                 if (!s.v.at(x, F + 4, z).is(Blocks.GLASS_PANE)) continue;
                 boolean nave = z == NZ0 || z == NZ1 || x == X1;
-                if (shelved(x, z)) for (int y = F + 2; y <= F + 5; y++) s.set(x, y, z, Lodge.FILL);
-                for (int y = F + 6; y <= (nave ? NAVE_EAVE : EAVE) - 2; y++) s.set(x, y, z, Blocks.GLASS_PANE);
+                if (shelved(x, z)) for (int y = F + 2; y <= F + ROWS + 1; y++) s.set(x, y, z, Lodge.FILL);
+                for (int y = F + (shelved(x, z) ? ROWS + 2 : 7); y <= (nave ? NAVE_EAVE : EAVE) - 2; y++) s.set(x, y, z, Blocks.GLASS_PANE);
             }
         }
     }
 
     /** A lantern over the crossing: glass on all four sides, so the cushion below stands in daylight. */
     private static void tower(Sculpt s) {
-        int y0 = F + 15, y1 = F + 22;
-        s.clear(CX - 1, F + 13, CZ - 1, CX + 1, y1, CZ + 1);
+        int y0 = F + 16, y1 = F + 23;
+        s.clear(CX - 1, F + 14, CZ - 1, CX + 1, y1, CZ + 1);
         for (int x = CX - 2; x <= CX + 2; x++) {
             for (int z = CZ - 2; z <= CZ + 2; z++) {
                 boolean ex = Math.abs(x - CX) == 2, ez = Math.abs(z - CZ) == 2;
@@ -251,7 +251,7 @@ public final class HubStorage {
     private static void front(Sculpt s) {
         for (int z = NZ0 + 1; z < NZ1; z++) {
             int high = NAVE_EAVE + 4 - Math.abs(z - CZ);
-            for (int y = F + 10; y <= high; y++) s.set(X0, y, z, z == CZ || y == F + 13 ? Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState() : Blocks.GLASS_PANE.defaultBlockState());
+            for (int y = F + 10; y <= high; y++) s.set(X0, y, z, z == CZ || y == F + 14 ? Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState() : Blocks.GLASS_PANE.defaultBlockState());
         }
         s.set(X0 - 1, F + 5, CZ, Lodge.HANGING);
         s.wallSign(X0 - 3, F + 3, CZ - 3, Direction.WEST, "killclaude.hub.great_hall.sign", 4);
@@ -266,8 +266,8 @@ public final class HubStorage {
             }
         }
         for (int z = NZ0 + 1; z < NZ1; z++) {
-            for (int y = F + 7; y <= F + 13; y++) {
-                double d = Math.hypot(z - CZ, y - F - 10);
+            for (int y = F + 8; y <= F + 14; y++) {
+                double d = Math.hypot(z - CZ, y - F - 11);
                 if (d < 2.6) s.set(X1, y, z, d < 1 ? Blocks.YELLOW_STAINED_GLASS : Math.floorMod(z + y, 2) == 0 ? Blocks.ORANGE_STAINED_GLASS : Blocks.YELLOW_STAINED_GLASS);
                 else if (d < 3.5) s.set(X1, y, z, Blocks.STRIPPED_SPRUCE_WOOD);
             }

@@ -53,6 +53,14 @@ public final class Economy {
     // By tier, Common first.
     private static final int[] SHOP_WEAPON = {20, 35, 55, 100}, SHOP_ITEM = {15, 20, 40, 80};
 
+    /**
+     * Of the things the seed puts in a shop, each player may buy this many (james, 2026-12-29: "you should only be able to buy two of
+     * the three"): all but one, and never more than two. Prices stay as they are.
+     */
+    public static int shopMost(int stands) {
+        return Math.max(1, Math.min(2, stands - 1));
+    }
+
     public static int shopPrice(LootRolls.Kind kind, @Nullable Tier tier, int layer) {
         int[] prices = switch (kind) {
             case WEAPON -> SHOP_WEAPON;
@@ -75,6 +83,18 @@ public final class Economy {
      * the same pay, and the spare Tokens would otherwise buy five or six gambles a layer instead of three or four.
      */
     public static final int REROLL_STEP_GREED = 20;
+    /**
+     * How many gambles a layer each player has at those prices (james, 2026-12-29: "three or four tries per person max and then
+     * become super cost prohibitive"). The next costs {@link #REROLL_STEEP}, and each one after it that many times as much again:
+     * 100, 300, 900 on layer 1, where a whole layer pays about 500.
+     */
+    public static final int REROLL_FAIR = 3, REROLL_STEEP = 100, REROLL_STEEPER = 3;
+
+    /** What a gamble costs somebody who has had {@code uses} of them on this layer. */
+    public static int gamblePrice(int layer, int uses, int step) {
+        if (uses < REROLL_FAIR) return price(REROLL_PRICE + step * uses, layer);
+        return price((int) Math.min(100_000, REROLL_STEEP * Math.pow(REROLL_STEEPER, Math.min(uses - REROLL_FAIR, 8))), layer);
+    }
 
     // The combat shrine: with what its enemies drop, about three small chests.
     public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 20;

@@ -5,6 +5,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.LooseHits;
 import com.killclaude.combat.arsenal.DelayedHits;
+import com.killclaude.combat.weapon.BigFx;
 import com.killclaude.combat.weapon.KitFx;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.KcEnemyProjectile;
@@ -60,6 +61,54 @@ public final class ReplyAll {
             KitFx.sound(player.serverLevel(), at, SoundEvents.SHIELD_BLOCK, 0.5f, 1.7f);
             if (left[0]-- > 0) reply(player, at, sender);
         }
+    }
+
+    /** The glaive turns overhead: shots that come near are kept, and go round with it for everyone to see. */
+    static void keep(ServerPlayer player, List<LivingEntity> senders, int age) {
+        ServerLevel level = player.serverLevel();
+        Vec3 middle = player.position().add(0, 2.3, 0);
+        for (Entity shot : level.getEntities(player, player.getBoundingBox().inflate(ReplyTuning.HOLD_RANGE), e -> e instanceof KcEnemyProjectile && e.isAlive())) {
+            if (shot.distanceToSqr(player) > ReplyTuning.HOLD_RANGE * ReplyTuning.HOLD_RANGE) continue;
+            Vec3 at = shot.getBoundingBox().getCenter();
+            LivingEntity sender = ((KcEnemyProjectile) shot).owner();
+            shot.discard();
+            KitFx.sound(level, at, SoundEvents.SHIELD_BLOCK, 0.5f, 1.7f);
+            if (senders.size() >= ReplyTuning.HOLD_MOST) {
+                KitFx.particles(level, KitFx.TEAL_BIG, at, 4, 0.1, 0.1);
+                continue;
+            }
+            senders.add(sender);
+            BigFx.line(level, at, middle, KitFx.TEAL, 0.4);
+            KitFx.sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.6f, 0.6f + senders.size() * 0.05f);
+        }
+        BigFx.ring(level, player.position().add(0, 0.15, 0), ReplyTuning.HOLD_RANGE, KitFx.TEAL_SMALL, age * 0.12);
+        BigFx.ring(level, middle, 2.4, KitFx.TEAL, age * 0.4);
+        for (int i = 0; i < senders.size(); i++) {
+            double a = age * 0.4 + i * Math.PI * 2 / senders.size();
+            KitFx.particles(level, BigFx.TEAL_HUGE, middle.add(Math.cos(a) * 1.6, 0.3 * Math.sin(a * 2), Math.sin(a) * 1.6), 1, 0, 0);
+        }
+        if (age % 8 == 0) KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.5f, 0.7f + senders.size() * 0.04f);
+    }
+
+    /** All of them go back, one a tick, each with its copies, and a burst that is bigger for every one of them. */
+    static void send(ServerPlayer player, List<LivingEntity> senders) {
+        ServerLevel level = player.serverLevel();
+        Vec3 middle = player.position().add(0, 2.3, 0);
+        int count = senders.size();
+        BigFx.shockwave(level, player.position().add(0, 0.15, 0), 1, ReplyTuning.SEND_RADIUS, 5, BigFx.TEAL_HUGE);
+        BigFx.pillar(level, player.position(), 4 + count * 0.4, 1.2, KitFx.TEAL_BIG);
+        KitFx.sound(player, SoundEvents.TRIDENT_THUNDER.value(), 0.8f, 1.5f);
+        KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.5f);
+        LooseHits.swing(player, ReplyTuning.SEND_RADIUS, 180, LooseHits.BLADE_SPIN);
+        for (LivingEntity target : KitTargeting.cylinder(player, ReplyTuning.SEND_RADIUS, 3, 5)) {
+            Combat.api().damage(DamageEvent.of(player, target, ID, DamageEvent.Kind.AREA, ReplyTuning.SEND_DAMAGE + ReplyTuning.SEND_EACH * count)
+                    .knockback(KitTargeting.away(player, target).scale(0.9).add(0, 0.3, 0)).hitStop(5));
+        }
+        DelayedHits.repeat(1, count, i -> {
+            if (!player.isAlive() || player.level() != level) return false;
+            reply(player, middle, senders.get(i));
+            return true;
+        });
     }
 
     /** One to whoever sent it, or else the nearest, and copies to the others round about. */

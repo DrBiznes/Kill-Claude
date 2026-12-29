@@ -13,6 +13,11 @@ public final class ShotClient {
             event.registerEntityRenderer(ShotModule.DUCK.get(), DuckRenderer::new);
             event.registerEntityRenderer(ShotModule.WINDOW.get(), WindowRenderer::new);
             event.registerEntityRenderer(ShotModule.LOST.get(), LostRenderer::new);
+            event.registerEntityRenderer(ShotModule.SHELL.get(), ShellRenderer::new);
+            event.registerEntityRenderer(ShotModule.ROCKET.get(), context -> new RocketRenderer<>(context, 1));
+            event.registerEntityRenderer(ShotModule.HOTFIX.get(), context -> new RocketRenderer<>(context, 0.45f));
+            event.registerEntityRenderer(ShotModule.BEAM.get(), BeamRenderer::new);
+            event.registerEntityRenderer(ShotModule.PILLAR.get(), PillarRenderer::new);
             event.registerEntityRenderer(ShotModule.PICK.get(), PickRenderer::new);
             event.registerEntityRenderer(ShotModule.JAVELIN.get(), JavelinRenderer::new);
         });

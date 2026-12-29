@@ -18,11 +18,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Tokens, the run's only currency. Each player has a purse (a saved attachment, cleared by
- * {@link RunItems#reset}). Enemies drop coins that fly to whoever is near; a collected coin pays
- * every player in the zone, so nobody races a teammate for them. A coin stack taken from a chest
+ * {@link RunItems#reset}). An enemy drops its coins once for every player, and each of them sees and collects only
+ * their own ({@link CoinEntity}), so nobody races a teammate for them and nobody's purse moves because a friend
+ * walked over a coin. Until 2026-12-29 there was one set of coins and a collected one paid everybody; a coin that
+ * is nobody's still does, and {@link ItemTuning#OWN_COINS} switches all of it back. A coin stack taken from a chest
  * goes into that player's purse. Server thread only.
  */
 public final class Tokens {
@@ -83,7 +86,7 @@ public final class Tokens {
         to.getPersistentData().putInt(COINS, given);
     }
 
-    /** Everyone a collected coin pays. */
+    /** Everyone a kill pays, and a collected coin that is nobody's. */
     private static List<ServerPlayer> paid(ServerLevel level) {
         return level.players().stream().filter(p -> CombatZones.isCombatZone(p) && !p.isSpectator()).toList();
     }
@@ -91,17 +94,33 @@ public final class Tokens {
     static void dropFrom(LivingEntity enemy) {
         if (!(enemy instanceof KcEnemy) || !(enemy.level() instanceof ServerLevel level)) return;
         int worth = worth(enemy);
+        List<ServerPlayer> paid = ItemTuning.OWN_COINS ? paid(level) : List.of();
+        // With nobody to pay, they lie there for whoever comes.
+        if (paid.isEmpty()) drop(level, enemy, worth, null);
+        for (ServerPlayer member : paid) {
+            // Too far off to ever find them: their part comes as it is.
+            if (member.distanceToSqr(enemy) > ItemTuning.COIN_OWN_RANGE * ItemTuning.COIN_OWN_RANGE) add(member, worth, "coins");
+            else drop(level, enemy, worth, member);
+        }
+    }
+
+    /** @param whose the only one who sees and collects them, or null for coins that pay everybody */
+    private static void drop(ServerLevel level, LivingEntity enemy, int worth, @Nullable ServerPlayer whose) {
         int coins = Math.min(worth, ItemTuning.MAX_COINS_PER_KILL);
         RandomSource random = enemy.getRandom();
         for (int i = 0; i < coins; i++) {
-            int value = worth / coins + (i < worth % coins ? 1 : 0);
-            ItemEntity coin = new ItemEntity(level, enemy.getX(), enemy.getY() + enemy.getBbHeight() * 0.5, enemy.getZ(),
-                    new ItemStack(ItemModule.TOKEN_COIN.get(), value),
-                    (random.nextDouble() - 0.5) * 0.3, 0.25, (random.nextDouble() - 0.5) * 0.3);
+            ItemStack stack = new ItemStack(ItemModule.TOKEN_COIN.get(), worth / coins + (i < worth % coins ? 1 : 0));
+            double x = enemy.getX(), y = enemy.getY() + enemy.getBbHeight() * 0.5, z = enemy.getZ(), dx = (random.nextDouble() - 0.5) * 0.3, dz = (random.nextDouble() - 0.5) * 0.3;
+            ItemEntity coin = whose == null ? new ItemEntity(level, x, y, z, stack, dx, 0.25, dz) : new CoinEntity(level, x, y, z, stack, dx, 0.25, dz, whose.getUUID());
             // Collected by collectNear, never into the inventory.
             coin.setNeverPickUp();
             level.addFreshEntity(coin);
         }
+    }
+
+    /** Whether this player can have this coin: it is theirs, or nobody's. */
+    public static boolean mine(ItemEntity coin, ServerPlayer player) {
+        return !(coin instanceof CoinEntity own) || own.whose.equals(player.getUUID());
     }
 
     /** Pulls coins toward this player and banks the ones that arrive. */
@@ -109,14 +128,15 @@ public final class Tokens {
         ServerLevel level = player.serverLevel();
         Vec3 chest = player.position().add(0, 0.8, 0);
         for (ItemEntity coin : level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(ItemTuning.COIN_MAGNET_RANGE),
-                e -> e.isAlive() && e.getItem().is(ItemModule.TOKEN_COIN.get()) && e.tickCount >= ItemTuning.COIN_FREE_TICKS)) {
+                e -> e.isAlive() && e.getItem().is(ItemModule.TOKEN_COIN.get()) && e.tickCount >= ItemTuning.COIN_FREE_TICKS && mine(e, player))) {
             Vec3 to = chest.subtract(coin.position());
             double distance = to.length();
             if (distance > ItemTuning.COIN_MAGNET_RANGE) continue;
             if (distance <= ItemTuning.COIN_COLLECT_RANGE) {
                 int value = coin.getItem().getCount();
                 coin.discard();
-                for (ServerPlayer member : paid(level)) add(member, value, "coins");
+                if (coin instanceof CoinEntity) add(player, value, "coins");
+                else for (ServerPlayer member : paid(level)) add(member, value, "coins");
                 KitFx.sound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.3f, 1.5f + player.getRandom().nextFloat() * 0.3f);
                 continue;
             }

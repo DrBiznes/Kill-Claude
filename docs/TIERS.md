@@ -69,6 +69,7 @@ So a weapon kept up to date at the shrine stays where it was, and an old favouri
 **The gaps the numbers showed,** and what filled them: every kind had a weapon in every tier except wands, with no Common but the starting one and no Legendary. Someone who starts with the wand gets half
 their weapons as wands (§3), so in those two tiers they never did. **Prompt Wand** (Common) and **Stack Overflow** (Legendary) are new ([MAGIC.md](MAGIC.md) §2). Thrown weapons still have no Rare or Legendary;
 nobody starts with one, so that waits.
+**Rare had one wand,** Dark Mode, so whoever started with the wand saw it again and again (james, 2026-12-29). Seven more wands came that day, three of them Rare: [MAGIC.md](MAGIC.md) §2.
 
 **Without a tier:** Tokens, food, ammo, healing, scrolls, grenades, Heart Pieces and Containers, and branch tools. Slam, Wall Kick and Leap are Uncommon passives (COMBAT §2.5).
 You use them up, or everybody gets them. Their names are white and they are drawn by weight (§3).
@@ -91,15 +92,16 @@ You use them up, or everybody gets them. Their names are white and they are draw
 
 - **A dearer chest has a floor under it** (james after playtest four: rarity of item and chest "should be paired better and matter more"). A large chest gives nothing Common, a weapon chest no Common weapon, a golden
   one a Rare or better weapon **and** passive. What the roll had below the floor comes up at the floor. Best item in 1,500 of each: Rare or better in 9% of small chests, 49% of weapon, 57% of large and all golden ones.
-- **More of what you began with** (james, same day: "not guarenteed but more significantly more often"). Half of all weapons are of your starting set's sort outright, if their tier has one you don't carry; the other half
-  roll as for anyone. The tier is never touched. Of a small chest's weapons: melee 14% to 56% with the Blade, guns 51% to 76% with the revolver, wands 34% to 66% with the wand.
+- **More of what you began with** (james, same day: "not guarenteed but more significantly more often"; after b6: a weapon of another sort "should be the exception"). Three in four weapons are of your starting set's sort outright (`LootTuning.KIT_WEAPON`), if their tier has one you don't carry; the rest
+  roll as for anyone. The tier is never touched. Of a small chest's weapons: melee 14% to 77% with the Blade, guns 51% to 88% with the revolver, wands 34% to 82% with the wand.
   **Whoever never picked a set counts as the Blade,** since that is what they are handed (b6: a friend with the Blade found Dark Mode three times).
   Passives with your sort's tag (§6a) come up 2.5 times as often within their tier. The shop is the same for everyone.
 - **Three Commons pull a sort the same way** (james, b6: "like the default chance that's applied when picking a kit but you can stack it with items to really just go for melee or magic or guns").
   **Close Reading** for melee, **Bullet Points** for guns, **Spell Check** for wands (not books). One makes 25% of your weapons its sort outright (`LootTuning.PULL`), more add less (§5), never past 90%.
-  It adds to the starting set as chances do: with the set's 50%, one item gives 62.5%, two 70%, five 80%, never past 95%. Two sorts pulled at once share the roll in proportion. The rest roll as for anyone.
+  **The items roll first, and the starting set takes its three quarters of what they leave.** So an item of your own sort adds little (75% outright, 81% with one, 85% with two, never past 97.5%),
+  and an item of another sort is the way out of your set: with the Blade, guns are 13% of your weapons, 35% with one Bullet Points, 47% with two, 64% with five. Items that ask for more than every roll share it in proportion.
   They count in chests and at the weapon shrine. **The starting set doesn't count at the shrine, the items do** (**Claude's call:** the shrine is where you go to change sort). A chest the director leans is left alone.
-  Blade, two Close Readings and a Spell Check, 4,000 weapons: 71% melee, 26% wands, 3% guns from chests; 45%, 36% and 19% at the shrine.
+  Blade, two Close Readings and a Spell Check, 4,000 weapons: 68% melee, 26% wands, 5% guns from chests; 45%, 36% and 19% at the shrine.
 - **Why weapons have better odds:** you hold one at a time and want an exciting one early. Passives add up, so their Rares have to stay rare.
 - **A thin tier waits its turn.** A tier counts in full once it holds 4 passives or 3 weapons. With fewer it gets that fraction of its share, and the rest goes to the tier below.
   Seven Legendary passives are in the game, so the tier has its full share. A locked one counts too (UNLOCKS §1).
@@ -257,10 +259,10 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 
 | | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
-| Guns | **Token Stream**, **Rubber Duck Launcher**, Hot Take | **Hot Path**, **Pop-Up Blocker**, Cold Start, Beam Search | **Breaking Change**, **Full Stop**, Kernel Panic, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, **404** |
-| Melee | **Blade**, **Pointer**, Gauntlets | **Tab and Shift**, **Git Pull** | **Legacy Code**, **Ban Hammer** | **Reply All**, **Zero Latency** |
+| Guns | **Token Stream**, **Rubber Duck Launcher**, Hot Take | **Hot Path**, **Pop-Up Blocker**, Cold Start | **Breaking Change**, **Full Stop**, **Kernel Panic**, **Beam Search**, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, **404**, **Ship It**, **Uplink** |
+| Melee | **Blade**, **Pointer**, **Backslash**, **Brute Force**, Gauntlets | **Tab and Shift**, **Git Pull**, **Cron Job**, **Ping** | **Legacy Code**, **Ban Hammer**, **Force Quit**, **Daisy Chain** | **Reply All**, **Zero Latency**, **Singularity**, **Hard Fork** |
 | Thrown | **Cherry Picks** | **Throw Exception** | | |
-| Wands | **Spark Wand**, **Prompt Wand** | **Ember Wand**, **Frost Wand**, **Heavy Load**, *Echo Wand* | **Dark Mode**, *Static Wand* | **Stack Overflow** |
+| Wands | **Spark Wand**, **Prompt Wand**, **Callback** | **Ember Wand**, **Frost Wand**, **Heavy Load**, **Bubble Sort**, **Extended Thinking**, *Echo Wand* | **Dark Mode**, **Floating Point**, **Overclock**, **Spin Lock**, *Static Wand* | **Stack Overflow**, **Cutting Edge** |
 | Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |
 | Summoner | *Tagging Whip* | *Wolf Whistle* | | |
 | Offhand | | Glider | Content Filter, Moderation Layer | Refusal |
@@ -300,7 +302,7 @@ Swap Space and Site Map have none, because they suit everyone alike. Chests use 
 | Tag | Means | Weapons | Passives |
 |---|---|---|---|
 | Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload, Bullet Points |
-| Wand | A wand, or helps one | Spark Wand, Prompt Wand, Ember Wand, Frost Wand, Heavy Load, Dark Mode, Stack Overflow | Warm Cache, Hot Reload, Spell Check |
+| Wand | A wand, or helps one | Spark Wand, Prompt Wand, Callback, Ember Wand, Frost Wand, Heavy Load, Bubble Sort, Extended Thinking, Dark Mode, Floating Point, Overclock, Spin Lock, Stack Overflow, Cutting Edge | Warm Cache, Hot Reload, Spell Check |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
 | Melee | Blades and other close weapons | Blade, Pointer, Tab and Shift, Legacy Code, Reply All | Low Latency, Backprop, Backoff Anklet, Broadcast Storm, Close Reading |
 | Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Pointer, Tab and Shift, Reply All, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |

@@ -1,5 +1,6 @@
 {
   "killclaude.big_map.title": "Map",
+  "killclaude.big_map.tube": "Mail tube: %s",
   "killclaude.big_map.help_hub": "Point at an icon for its name, click to go there, %s to close",
   "killclaude.big_map.away": "%s, in %s",
   "killclaude.big_map.help": "Drag to move, scroll to zoom, %s to close",
@@ -24,6 +25,7 @@
   "killclaude.hud.layout.help.1": "Drag a box to move it. Scroll over it to resize it.",
   "killclaude.hud.layout.help.2": "Right-click puts one back. GUI Scale sizes everything at once.",
   "killclaude.hud.layout.part.map": "Minimap",
+  "killclaude.hud.layout.part.goal": "What to do next",
   "killclaude.hud.layout.part.claude": "Claude and the clock",
   "killclaude.hud.layout.part.party": "Party and items",
   "killclaude.hud.layout.part.moves": "Moves",

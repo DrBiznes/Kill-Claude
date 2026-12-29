@@ -143,7 +143,6 @@ public final class FrontierWalk {
         for (ServerPlayer player : here) {
             Vec3 at = local(player.position());
             if (run == null && site().pits.stream().anyMatch(pit -> pit.contains(at.x, at.y, at.z))) place(player, Frontier.VISITS.get("in"));
-            if (ticks % RanchCarrotItem.REGROW_TICKS == 0 && !Derby.holdsCarrots(player)) RanchCarrotItem.give(player, 1);
         }
         // A horse whose rider has gone home goes too.
         HORSES.entrySet().removeIf(entry -> {
@@ -155,7 +154,16 @@ public final class FrontierWalk {
         if (level != null) Posts.tick(level, here);
         Storms.tick(run, here);
         if (level != null) Derby.tick(level, here);
+        Run now = run;
+        if (level != null) Derby.host(level, here, now == null || !Derby.champion() && !now.isDone(FrontierRun.DERBY), player -> {
+            if (now != null) FrontierRun.startDerby(now.hub(), player);
+            else if (FewShot.phase() == FewShot.Phase.IDLE || FewShot.phase() == FewShot.Phase.OVER) Derby.start(level, Derby.openHeat(), walkers(server));
+        });
         if (level != null) FewShot.tick(level, here);
+        if (level != null) FewShot.host(level, here, now == null || !FewShot.champion() && !now.isDone(FrontierRun.FEW_SHOT), player -> {
+            if (now != null) FrontierRun.startFewShot(now.hub(), player);
+            else if (Derby.phase() == Derby.Phase.IDLE || Derby.phase() == Derby.Phase.OVER) FewShot.start(level, FewShot.openRound(), walkers(server));
+        });
         if (run != null) FrontierRun.tick(run, here);
     }
 
@@ -187,7 +195,7 @@ public final class FrontierWalk {
             if (player == null) return;
             Site.Arrival to = Frontier.VISITS.get(visit);
             if (walks(player)) place(player, to);
-            else ArenaSession.enter(player, List.of(new ItemStack(FrontierModule.CARROT.get(), RanchCarrotItem.MOST)), level, site().world(to.pos()), to.yaw());
+            else ArenaSession.enter(player, List.of(), level, site().world(to.pos()), to.yaw());
             // At the stage stop it is tied to the rail. Anywhere else it came with you.
             Vec3 beside = visit.equals("in") ? new Vec3(-7.5, Frontier.FLOOR + 1, 156.5) : to.pos().add(2.5, 0, 0);
             horse(level, player).moveTo(site().world(beside).x, site().world(beside).y, site().world(beside).z, to.yaw(), 0);

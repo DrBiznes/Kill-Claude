@@ -22,6 +22,7 @@ james's idea (2026-12-28): the Claude from the hub follows you through every lay
 | Him, in this run | `WalkingClaude.of(run)`. Null in the ending and once he is taken away; `body()` is null until he has appeared |
 | Him to look, move his hands, or be the one who speaks | `lookAt`, `gesture(CHEER, COOKIE, POINT, KNOCK)`, `talking(ticks, face)`, `say` |
 | Better words than his set lines | `WalkingClaude.listen((run, event) -> ...)`: true if you said something |
+| Him to listen to somebody, and not wander off to a work order | `attend(who, ticks)`; `hush()` cuts his line off |
 | Him gone, for a scene | `takeAway()` tells where he stood, and he stays away for that layer |
 | Him to stop at something in your level that isn't a work order | `site.sights.put("<id>", at)` in the plan, on the ground in front of it |
 

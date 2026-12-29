@@ -147,7 +147,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   real choice: the third branch pays, and it makes everything harder (§3).
 - **Beating the Guardian frees the Keeper, and the Keeper takes you on** (**Decided**, james, 2026-12-29). They climb out, walk to their spot and wait, with a mark on
   the bar at the bottom. Nobody is moved by itself: the party stays as long as it likes, to open chests and use shrines and shops, while the clock runs and
-  everything gets harder. You can still die there. Talk to the Keeper twice, as with the bell, and everyone goes. Only the ways into branches are shut once the
+  everything gets harder. You can still die there. Talk to the Keeper twice, as with the bell, and everyone goes: sparks, a beam, light over the screen, and the same way down in the next layer ([CAMERA.md](CAMERA.md) §4d). Only the ways into branches are shut once the
   Guardian is down (`Run.askKeeper`, [BOSSES.md](BOSSES.md) §1a).
 - **Tokens stay in the layer they were won in** (**Decided**, james, 2026-12-29: "reset tokens between layers like ror2"). Everything else comes along.
 - **Hub monument:** a slot per branch in the game, filled over many runs.
@@ -252,7 +252,7 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
   top: he holds a few cards and plays them face up, talks, and picks which branches open. [AI_DIRECTOR.md](AI_DIRECTOR.md).
 - **Death.** A downed player becomes a ghost who can fly and look, and comes back at half health when the branch's boss fight starts or the branch is cleared,
   not after each room (**Decided**, james, 2026-12-27: "thats too easy"). Everyone down ends the run. Alone, your first death is forgiven (**Second Draft**).
-- **Loot never causes a fight.** A collected coin pays everyone. Each player opens a chest with their own Tokens and gets their own
+- **Loot never causes a fight.** A kill drops its coins once for each player, and you see and collect only your own (james, 2026-12-29: Tokens are each player's own, [LOOT.md](LOOT.md) §4). Each player opens a chest with their own Tokens and gets their own
   loot. Items may be handed over.
 - **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, there is no armour, passive items work
   from anywhere in the inventory (COMBAT §2.9).

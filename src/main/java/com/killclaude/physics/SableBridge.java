@@ -109,6 +109,7 @@ public final class SableBridge {
         List<BlockPos> blocks = BlockPos.betweenClosedStream(box).map(BlockPos::immutable)
                 // The room bake's invisible lights are not part of anything (ROOM_KIT §5a).
                 .filter(pos -> !level.getBlockState(pos).isAir() && !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.LIGHT)).toList();
+        blocks = withoutWhatGrowsBelow(level, box, blocks);
         if (blocks.isEmpty()) return null;
         // One block of margin, as Sable's own area assembly does: entities resting on the blocks ride along.
         BoundingBox3i bounds = new BoundingBox3i(box);
@@ -116,6 +117,22 @@ public final class SableBridge {
         ServerSubLevel body = SubLevelAssemblyHelper.assembleBlocks(level, anchor, blocks, bounds);
         if (name != null) body.setName(name);
         return body;
+    }
+
+    /**
+     * Flowers, grass and saplings in the bottom of the box that stand on the ground under it are not part of the body: they
+     * stay. Taken along they have nothing under them, break, and leave their drops lying about (the carousel of layer 1 did).
+     * What grows on a block of the body goes with it.
+     */
+    private static List<BlockPos> withoutWhatGrowsBelow(ServerLevel level, BoundingBox box, List<BlockPos> blocks) {
+        java.util.Set<BlockPos> stays = new java.util.HashSet<>();
+        for (BlockPos pos : blocks) {
+            if (pos.getY() != box.minY() || !(level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.BushBlock)) continue;
+            stays.add(pos);
+            // The top half of a tall one.
+            for (BlockPos up = pos.above(); box.isInside(up) && level.getBlockState(up).getBlock() instanceof net.minecraft.world.level.block.DoublePlantBlock; up = up.above()) stays.add(up);
+        }
+        return stays.isEmpty() ? blocks : blocks.stream().filter(pos -> !stays.contains(pos)).toList();
     }
 
     /** Removes every body in the level, ours or not. Prefer {@link PhysicsRegistry}, which removes only what an owner made. */
