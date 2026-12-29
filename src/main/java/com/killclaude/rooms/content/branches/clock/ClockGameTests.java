@@ -34,10 +34,26 @@ public final class ClockGameTests {
         int easy = Strikes.solutions(3, 2, 2, 1, 1, 2).size(), hard = Strikes.solutions(1, 3, 4, 3, 1, 2, 4, 2).size();
         helper.assertTrue(easy >= 2, "the hall has " + easy + " ways");
         helper.assertTrue(hard >= 1 && hard <= 3, "the strike room has " + hard + " ways");
+        // What Claude's last hint says: whoever rings by these lamps, taking any bell that fits, gets through.
+        helper.assertTrue(byLamps(new Strikes(3, 2, 2, 1, 1, 2), 0, 3, 1, 2, 1, 2, 2), "the hall's hint is wrong");
+        helper.assertTrue(byLamps(new Strikes(1, 3, 4, 3, 1, 2, 4, 2), 0, 1, 2, 3, 1, 2, 3, 4, 4), "the strike room's hint is wrong");
         Strikes bells = new Strikes(1, 1, 1, 1);
         helper.assertTrue(bells.ring(0) == Strikes.Rung.ON && bells.ring(2) == Strikes.Rung.NOTHING, "a bell no hand points at was rung");
         bells.reset();
         helper.assertTrue(bells.last() == -1 && bells.open(2), "after a reset not every bell may be the first");
         helper.succeed();
+    }
+
+    private static boolean byLamps(Strikes at, int step, int... lamps) {
+        if (step == lamps.length) return java.util.stream.IntStream.range(0, at.size()).noneMatch(at::lit);
+        boolean any = false;
+        for (int bell = 0; bell < at.size(); bell++) {
+            if (!at.open(bell) || at.number(bell) != lamps[step]) continue;
+            any = true;
+            Strikes next = at.copy();
+            next.ring(bell);
+            if (!byLamps(next, step + 1, lamps)) return false;
+        }
+        return any;
     }
 }

@@ -34,6 +34,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** Hats and hair on a skin move with the head.
 - **(fix)** Great hall: the cards over locked things no longer overlap, and there is a fifth row of barrels. The milestones are gone.
 
+- **(fix)** The Clock Tower: bells you may ring next glow green, and the floor says why it starts over.
+
 ## 0.2.0
 
 **Worlds**
