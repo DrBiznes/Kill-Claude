@@ -195,7 +195,15 @@ PANIC = {
         ("bore", [-2, 2, -17.2], [4, 4, 1], INK, 0.1),
         *disc("ring", 4, 3, -9, 1, GREY, 0.25),
         ("sight", [-0.5, 7.4, -15], [1, 1, 1], TEAL, -0.2),
+        # Ribs that the barrel needs by now, a disk left in the drive for a rear sight, and the light that says it is still on.
+        *disc("rib_1", 4, 3, -13, 1, GREY, 0.3), *disc("rib_2", 4, 3, -11, 1, GREY, 0.3),
+        ("drive", [-1.5, 7, -3], [3, 1, 3], DARK, -0.1),
+        ("disk", [-1, 7, -2.6], [2, 3, 1], drawn(BLUE, L, south=("UG", "WW", "WW"), north=("GU", "WW", "WW")), -0.15),
+        ("power", [-2.3, 5.6, -7.4], [1, 1, 1], RED, -0.3),
         ("cable", [1.6, 5, -1], [1, 1, 4], DARK, -0.2),
+        # The mouse still hangs from it by its cable.
+        ("mouse_cable", [0.9, -1.4, 3], [1, 3, 1], DARK, -0.36),
+        ("mouse", [0.4, -3, 2], [2, 2, 3], drawn(PLASTIC, L, down=("pp", "..", ".."), south=("..", "pp")), -0.25),
         ("stock", [-0.5, 3, 1], [1, 1, 6], DARK, 0),
         ("stock_low", [-0.5, 1, 1], [1, 1, 6], GREY, 0),
         ("butt", [-1, 0, 7], [2, 5, 1], drawn(PUTTY, L, south=("..", "UU", "UU", "..", "..")), 0.05),
@@ -216,12 +224,17 @@ SEARCH = {
         ("rod", [-0.5, 3, -21], [1, 1, 14], TEAL, 0.1),
         ("rail_top", [-0.5, 5, -19], [1, 1, 13], WHITE, 0),
         ("rail_low", [-0.5, 1.6, -19], [1, 1, 12], GREY, 0),
-        *[("brace_%d" % i, [-1, 1.6, z], [2, 5, 1], DARK, -0.1) for i, z in enumerate((-10, -14, -18))],
-        ("prong_mid", [-0.5, 3, -24], [1, 1, 3], WHITE, -0.1),
-        ("prong_left", [-2.6, 3, -23], [1, 1, 3], WHITE, -0.1),
-        ("prong_right", [1.6, 3, -23], [1, 1, 3], WHITE, -0.1),
+        *[c for i, z in enumerate((-10, -13, -16, -19)) for c in disc("coil_%d" % i, 3.5, 2, z, 1, DARK if i % 2 == 0 else GREY, 0.25)],
+        ("glow", [-1, 3, -18], [2, 1, 9], TEAL, -0.3),
+        # The fork: three prongs that open like the search does, each ending in light.
+        ("prong_mid", [-0.5, 3, -25], [1, 1, 4], WHITE, -0.1),
+        ("prong_left", [-2.6, 3, -23], [1, 1, 2], WHITE, -0.1), ("prong_left_out", [-3.6, 3, -25], [1, 1, 3], WHITE, -0.1),
+        ("prong_right", [1.6, 3, -23], [1, 1, 2], WHITE, -0.1), ("prong_right_out", [2.6, 3, -25], [1, 1, 3], WHITE, -0.1),
         ("prong_bar", [-2.5, 3, -21], [5, 1, 1], DARK, -0.05),
-        ("tip_mid", [-0.5, 3, -25], [1, 1, 1], TEAL, 0.05), ("tip_left", [-2.6, 3, -24], [1, 1, 1], TEAL, 0.05), ("tip_right", [1.6, 3, -24], [1, 1, 1], TEAL, 0.05),
+        ("prong_up", [-0.5, 4.6, -23], [1, 1, 2], GREY, -0.2), ("prong_down", [-0.5, 1.4, -23], [1, 1, 2], GREY, -0.2),
+        ("tip_mid", [-0.5, 3, -26], [1, 1, 1], TEAL, 0.05), ("tip_left", [-3.6, 3, -26], [1, 1, 1], TEAL, 0.05), ("tip_right", [2.6, 3, -26], [1, 1, 1], TEAL, 0.05),
+        ("lens", [-0.5, 6.1, -5.4], [1, 1, 1], TEAL, 0.1),
+        ("cheek", [-1.5, 4.2, 3], [3, 1, 3], GREY, -0.1),
         ("scope", [-1, 5.6, -5], [2, 2, 5], drawn(DARK, L, south=("TT", "TT"), north=("TT", "TT")), 0),
         ("stock", [-1, 2.4, 2], [2, 2, 5], WHITE, 0),
         ("stock_core", [-0.5, 1, 2], [1, 2, 4], TEAL, -0.2),
@@ -284,15 +297,24 @@ UPLINK = {
         ("lens", [-0.5, 3, -9.6], [1, 1, 1], TEAL, 0.15),
         ("screen", [-1.5, 5, -1], [3, 2, 1], drawn(DARK, L, south=("sTs", "sss")), 0),
         ("mast", [-0.5, 5, -5], [1, 3, 1], GREY, 0),
-        ("dish_low", [-2, DISH, -7], [4, 1, 4], WHITE, 0),
-        ("dish_rim_front", [-3, DISH + 1, -8], [6, 1, 1], WHITE, 0), ("dish_rim_back", [-3, DISH + 1, -3], [6, 1, 1], WHITE, 0),
-        ("dish_rim_left", [-3, DISH + 1, -7], [1, 1, 4], WHITE, 0), ("dish_rim_right", [2, DISH + 1, -7], [1, 1, 4], WHITE, 0),
-        ("feed", [-0.5, DISH + 1, -5.5], [1, 2, 1], DARK, -0.2),
-        ("feed_light", [-0.5, DISH + 3, -5.5], [1, 1, 1], TEAL, 0),
+        ("mast_foot", [-1, 5, -5.5], [2, 1, 2], DARK, 0.05),
+        # The keys of a telephone on its side, and a strap ring.
+        ("keys", [-2.3, 2.5, -6], [1, 2, 3], drawn(DARK, L, west=("G.G", "G.G"), east=("G.G", "G.G")), -0.3),
+        ("keys_right", [1.3, 2.5, -6], [1, 2, 3], drawn(DARK, L, west=("G.G", "G.G"), east=("T.G", "G.G")), -0.3),
         ("aerial", [1, 5, 0], [1, 6, 1], GREY, -0.3),
         ("aerial_light", [1, 11, 0], [1, 1, 1], TEAL, -0.1),
         ("guard", [-0.5, 0.5, -4], [1, 1, 3], DARK, -0.2),
         ("trigger", [-0.5, 0.6, -2], [1, 2, 1], TEAL, -0.25),
+    ]),
+    "dish": ("gun", [0, DISH, -5], [-24, 0, 0], [
+        ("dish_hub", [-1, DISH, -6], [2, 1, 2], GREY, 0),
+        ("dish_low", [-2, DISH + 0.6, -7], [4, 1, 4], WHITE, 0),
+        ("dish_wide", [-3, DISH + 1.2, -7], [6, 1, 4], WHITE, -0.02), ("dish_long", [-2, DISH + 1.2, -8], [4, 1, 6], WHITE, -0.04),
+        ("dish_rim_front", [-2, DISH + 2, -9], [4, 1, 1], drawn(WHITE, L, up=("TTTT",)), 0), ("dish_rim_back", [-2, DISH + 2, -2], [4, 1, 1], drawn(WHITE, L, up=("TTTT",)), 0),
+        ("dish_rim_left", [-4, DISH + 2, -7], [1, 1, 4], drawn(WHITE, L, up=("T",) * 4), 0), ("dish_rim_right", [3, DISH + 2, -7], [1, 1, 4], drawn(WHITE, L, up=("T",) * 4), 0),
+        *[("dish_corner_%d" % i, [x, DISH + 1.8, z], [1, 1, 1], WHITE, 0.02) for i, (x, z) in enumerate([(-3, -8), (2, -8), (-3, -3), (2, -3)])],
+        ("feed", [-0.5, DISH + 1.6, -5.5], [1, 3, 1], DARK, -0.2),
+        ("feed_light", [-0.5, DISH + 4.4, -5.5], [1, 1, 1], TEAL, 0.05),
     ]),
     "grip": ("gun", [0, 2, 0], [15, 0, 0], [
         ("handle", [-1, -2.5, -0.5], [2, 5, 3], DARK, 0),
@@ -352,6 +374,7 @@ HANG = {"rotation": keys({0: [-4, 0, 3], 1: [4, 0, -3], 2: [-4, 0, 3]})}
 
 # The rocket is gone the moment one fires, and the next slides up. The light ones hum.
 LAUNCH = {"position": keys({0: [0, 0, 0], 0.04: [0, 0, -40], 0.3: [0, 0, 14], 0.7: [0, 0, 0]}), "scale": keys({0: [1, 1, 1], 0.05: [0, 0, 0], 0.3: [1, 1, 1]})}
+TURN = {"rotation": keys({0: [0, 0, 0], 1: [0, 180, 0], 2: [0, 360, 0]}, "linear")}
 HUM = {"position": keys({0: [0, 0, 0], 1: [0, 0.12, 0], 2: [0, 0, 0]})}
 
 GUNS = {
@@ -362,7 +385,7 @@ GUNS = {
     "kernel_panic": (PANIC, sockets(4, -17.5, 8), animations(LEFT, lambda a: fire(a, 0.5, 11, 3.5), 2.0, [0, -12, 3])),
     "beam_search": (SEARCH, sockets(3.5, -25, 8), animations(LEFT, lambda a: fire(a, 0.2, 0.8, 0.4), 1.6, [0, -12, 3], {"gun": HUM})),
     "ship_it": (SHIP, sockets(5, -20.5, 12), animations(LEFT, lambda a: fire(a, 0.7, 16, 5, magazine=LAUNCH), 2.5, [0, 0, -14])),
-    "uplink": (UPLINK, sockets(3.5, -10, 12), animations(AWAY, lambda a: fire(a, 0.2, 1, 0.3), 2.0, [0, -12, 3], {"gun": HUM})),
+    "uplink": (UPLINK, sockets(3.5, -10, 12), animations(AWAY, lambda a: fire(a, 0.2, 1, 0.3), 2.0, [0, -12, 3], {"gun": HUM, "dish": TURN})),
 }
 
 if __name__ == "__main__":
