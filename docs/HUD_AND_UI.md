@@ -339,9 +339,9 @@ does is in GAME_DESIGN §2.1.
   - **The first time after starting the game** it is dark and says *Press any key*, which turns on the lamp. Singleplayer, Continue and Host Multiplayer fly into the little world.
   - **Before the win a gray block turns up** after a while, the lamp goes cold, and he says *"I didn't put that there."* He throws it out. It hints at Grok and never names him (STORY §2b).
   - It needs no world: boxes with our world models, players' skins and Minecraft's blocks, drawn with two shaders of its own (`shaders/core/workshop*`). It moves nothing when Minecraft's Panorama Scroll Speed is 0.
-  - In a small window the legal line has no room under or beside the plan and stands only on the dark screen.
+  - **The legal line stands under the plan,** as wide as it, on the dark and off the bench. Where the full size has no room it is written smaller, in whole screen pixels. Only a window with nothing left under the plan (854x480, 1280x720) keeps the old way: bottom right on the dark screen, and gone once the lamp is on.
   - **Nothing lies over anything else** (asked by james, 2026-12-29). Visitors stand in a row along the front edge of the lowest terrace, before the garden, so nobody is inside a tree whatever is planted.
-    A room's tooltip opens under the room, never over Claude or his bubble. The name of a small icon is written in the corner, in place of who drew it. Your head stands between a room's drawing and its door.
+    A room's tooltip opens under the room, never over Claude or his bubble. The name of a small icon is written in the corner, in place of who drew it. Your head stands between a room's drawing and its door; in a narrow room, and in the pause menu's low ones, it takes the drawing's place.
     Beside a plan that takes most of a narrow window (4:3, 5:4) the view steps back until the bench fits, and the bubble has shorter lines.
 - **Two looks** (**Decided**, STORY §2a), picked from the save by `Menus.saved()`:
   | | Before Claude is saved | After |
@@ -427,7 +427,7 @@ does is in GAME_DESIGN §2.1.
 
 ### 6d. Starting options (`client/FirstOptions`, james, 2026-12-28)
 
-Four of Minecraft's settings start differently in our game:
+Six of Minecraft's settings start differently in our game:
 
 | Setting | Minecraft | Ours | Why |
 |---|---|---|---|
@@ -435,12 +435,17 @@ Four of Minecraft's settings start differently in our game:
 | Field of view | 70 | 75 | |
 | Chat: text background opacity | 50% | 0% | No dark bars behind chat lines |
 | Open chat | T | Enter | T sits beside the reload key and got pressed by accident. Slash still opens chat with a `/` |
+| Sprint | Left Ctrl | Left Shift | As in most action games (james, 2026-12-28) |
+| Sneak | Left Shift | Left Ctrl | The two swap, and only if both are still where Minecraft has them |
 
 - **Set once per game folder,** on the first start, before the main menu. A file in `config/` (`killclaude-first-options.txt`) remembers it. Delete it and they are set again.
 - **Only a setting that still has Minecraft's value is changed.** So a folder from an earlier playtest gets them once too, and whatever its player had changed stays.
   The one thing this can't tell apart is a player who chose Minecraft's value on purpose: they set it back once, and it stays.
 - **After that the game never touches them.** The player's own changes hold.
-- **"Reset" in the controls screen gives Enter** for chat, not T (`KeyDefaultAccess`).
-- **A dev client and the robots stay in their window** (`-Dkillclaude.dev.fullscreen=true` to try it). The other three are set there too.
+- **"Reset" in the controls screen gives our keys,** not Minecraft's (`KeyDefaultAccess`).
+- **A dev client and the robots stay in their window** (`-Dkillclaude.dev.fullscreen=true` to try it). The others are set there too.
 - None of our own keys is on Enter or slash. Screens that take Enter (a name, an address, the playground's search) are open at the time, so chat's key doesn't reach them.
   The lobby screen opens chat on both keys itself.
+- Nothing of ours reads Shift or Ctrl by themselves: hints say "sneak" or show the key that is set, and the game asks whether the player sneaks. Shift-click in a screen is Minecraft's and stays on Shift.
+  The playground's Q doesn't open the menu while Ctrl is held, so not while sneaking.
+- **The file counts the sets it has had** (`sets:2`). A later set of starting options reaches a folder that had the earlier ones without setting those again.

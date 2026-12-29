@@ -17,7 +17,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * The settings our game starts with where Minecraft's own don't suit it (docs/HUD_AND_UI.md §8): fullscreen, a field of view of 75, no dark
- * bars behind chat, and chat on Enter, because T sits beside the reload key.
+ * bars behind chat, chat on Enter, because T sits beside the reload key, and sprint on Shift with sneak on Ctrl.
  *
  * <p>They are set once per game folder, on its first start with this in the mod, and only where a setting still has Minecraft's value: what a
  * player chose stays, in an old folder as later. {@link #DONE} remembers that it happened.
@@ -30,7 +30,12 @@ public final class FirstOptions {
     private static final double MINECRAFT_CHAT_BACKGROUND = 0.5;
     private static final InputConstants.Key CHAT = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_ENTER);
     private static final InputConstants.Key MINECRAFT_CHAT = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_T);
+    private static final InputConstants.Key SHIFT = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_SHIFT);
+    private static final InputConstants.Key CONTROL = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_CONTROL);
     private static final String DONE = "killclaude-first-options.txt";
+    /** How many sets there are. A folder that has had the earlier ones gets only the later. */
+    private static final int SETS = 2;
+    private static final String SET_LINE = "sets:";
 
     private static boolean looked;
 
@@ -40,32 +45,56 @@ public final class FirstOptions {
             if (looked) return;
             looked = true;
             Options options = Minecraft.getInstance().options;
-            // Every start, or "Reset" in the controls would put chat back on T.
+            // Every start, or "Reset" in the controls would give Minecraft's keys back.
             ((KeyDefaultAccess) options.keyChat).killclaude$setDefaultKey(CHAT);
+            ((KeyDefaultAccess) options.keySprint).killclaude$setDefaultKey(SHIFT);
+            ((KeyDefaultAccess) options.keyShift).killclaude$setDefaultKey(CONTROL);
             Path done = FMLPaths.CONFIGDIR.get().resolve(DONE);
-            if (Files.exists(done)) return;
+            int had = had(done);
+            if (had >= SETS) return;
             // A dev client and the robots stay in their window, unless asked.
-            set(options, FMLEnvironment.production || Boolean.getBoolean("killclaude.dev.fullscreen"));
+            if (had < 1) first(options, FMLEnvironment.production || Boolean.getBoolean("killclaude.dev.fullscreen"));
+            if (had < 2) sprintOnShift(options);
+            KeyMapping.resetMapping();
+            options.save();
+            KillClaude.LOGGER.info("Starting options set: fov {}, chat background {}, fullscreen {}, chat on {}, sprint on {}, sneak on {}", options.fov().get(),
+                    options.textBackgroundOpacity().get(), options.fullscreen().get(), options.keyChat.getKey().getName(),
+                    options.keySprint.getKey().getName(), options.keyShift.getKey().getName());
             try {
                 Files.createDirectories(done.getParent());
-                Files.writeString(done, "Kill Claude set its starting options in this folder (fullscreen, field of view, chat). Delete this file to have it do so again.\n");
+                Files.writeString(done, "Kill Claude set its starting options in this folder (fullscreen, field of view, chat, sprint and sneak keys). Delete this file to have it do so again.\n"
+                        + SET_LINE + SETS + "\n");
             } catch (IOException e) {
                 KillClaude.LOGGER.error("Can't write {}: the starting options will be set again next time", done, e);
             }
         });
     }
 
-    private static void set(Options options, boolean fullscreen) {
+    /** How many sets this folder has had. The first build wrote the file without a number. */
+    private static int had(Path done) {
+        if (!Files.exists(done)) return 0;
+        try {
+            for (String line : Files.readAllLines(done)) {
+                if (line.startsWith(SET_LINE)) return Integer.parseInt(line.substring(SET_LINE.length()).trim());
+            }
+        } catch (IOException | NumberFormatException e) {
+            KillClaude.LOGGER.warn("Can't read {}", done, e);
+        }
+        return 1;
+    }
+
+    private static void first(Options options, boolean fullscreen) {
         if (options.fov().get() == MINECRAFT_FOV) options.fov().set(FOV);
         if (options.textBackgroundOpacity().get() == MINECRAFT_CHAT_BACKGROUND) options.textBackgroundOpacity().set(0.0);
         // Setting it switches the window over.
         if (fullscreen && !options.fullscreen().get()) options.fullscreen().set(true);
-        if (options.keyChat.getKey().equals(MINECRAFT_CHAT)) {
-            options.keyChat.setKey(CHAT);
-            KeyMapping.resetMapping();
-        }
-        options.save();
-        KillClaude.LOGGER.info("Starting options set: fov {}, chat background {}, fullscreen {}, chat on {}", options.fov().get(),
-                options.textBackgroundOpacity().get(), options.fullscreen().get(), options.keyChat.getKey().getName());
+        if (options.keyChat.getKey().equals(MINECRAFT_CHAT)) options.keyChat.setKey(CHAT);
+    }
+
+    /** Only if both are where Minecraft has them: with one of them moved, a swap could put two things on one key. */
+    private static void sprintOnShift(Options options) {
+        if (!options.keyShift.getKey().equals(SHIFT) || !options.keySprint.getKey().equals(CONTROL)) return;
+        options.keySprint.setKey(SHIFT);
+        options.keyShift.setKey(CONTROL);
     }
 }

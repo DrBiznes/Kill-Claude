@@ -149,8 +149,8 @@ final class FloorPlan {
         /** Where your head stands in this room, from its left wall: between the drawing and the door. */
         private int headAt() {
             if (empty) return width - 10;
-            // A narrow room has no place between the two: there your head stands where the drawing was.
-            return width < NARROW ? 9 : Math.min(width / 2 + 4, width - 36);
+            // A narrow or a low room has no place between the two: there your head stands where the drawing was.
+            return iconRight ? width - 38 : width < NARROW ? 9 : Math.min(width / 2 + 4, width - 36);
         }
 
         /** The tooltip's place: under the room and no further right than it, or over it where the screen ends. */
@@ -215,7 +215,7 @@ final class FloorPlan {
             if (under != null) g.drawString(font, Ui.fit(font, under.getString(), room), x + 6, row, soft, false);
             int iconX = iconRight ? x + width - 42 : x + 6, iconY = iconRight ? y + 5 : y + height - 20;
             // A narrow room has only its door, and a long name in another language needs the place more.
-            boolean head = lit && !iconRight && width < NARROW;
+            boolean head = lit && (iconRight || width < NARROW);
             if (icon != null && !head && width >= 48 && (iconRight ? iconX > x + 8 + font.width(getMessage()) : iconY >= row - 1)) drawIcon(g, icon, iconX, iconY, soft);
             g.pose().popPose();
 
