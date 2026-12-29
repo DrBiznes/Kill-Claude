@@ -26,6 +26,7 @@ public final class SoundClient {
         Ambience.init();
         Jukebox.onNow = GameMusic::record;
         SoundModule.sounding = GameMusic::playing;
+        SoundModule.entrance = () -> GameMusic.entrance().name();
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(Jukebox.ENTITY.get(), context -> new JukeboxRenderer()));
         // Before the weapons, which would swing or shoot instead.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, SoundClient::onClick);
