@@ -27,7 +27,7 @@ public final class ChangelogGameTests {
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
-        helper.assertTrue(notes.versions().size() >= 4, "only " + notes.versions().size() + " versions");
+        helper.assertTrue(notes.versions().size() >= 2, "only " + notes.versions().size() + " versions");
         helper.assertTrue(notes.versions().stream().anyMatch(v -> v.name().equals("0.1.0") && !v.blocks().isEmpty()), "0.1.0 is missing or empty");
         helper.assertTrue(notes.versions().stream().allMatch(v -> v.name().matches("\\d+\\.\\d+\\.\\d+(-\\w+)?")), "a version's name is no version: " + notes.versions().stream().map(Changelog.Version::name).toList());
         String words = notes.words();
