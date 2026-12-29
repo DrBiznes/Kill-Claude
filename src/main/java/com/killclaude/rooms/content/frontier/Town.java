@@ -29,111 +29,29 @@ final class Town {
     /** The turntable, which is the arena. */
     static final double TABLE = 26;
 
-    /** What a front is made of: wall, trim, the false front above the roof. */
-    private record Wood(Block wall, Block trim, Block face, Block stair, Block slab, Block door, Block fence) {}
-
-    private static final Wood SPRUCE = new Wood(Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_STAIRS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_DOOR, Blocks.SPRUCE_FENCE);
-    private static final Wood DARK = new Wood(Blocks.DARK_OAK_PLANKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_DOOR, Blocks.DARK_OAK_FENCE);
-    private static final Wood WHITE = new Wood(Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_BIRCH_LOG, Blocks.BIRCH_PLANKS, Blocks.BIRCH_STAIRS, Blocks.BIRCH_SLAB, Blocks.SPRUCE_DOOR, Blocks.SPRUCE_FENCE);
-    private static final Wood RED = new Wood(Blocks.SPRUCE_PLANKS, Blocks.STRIPPED_SPRUCE_LOG, Blocks.MANGROVE_PLANKS, Blocks.MANGROVE_STAIRS, Blocks.MANGROVE_SLAB, Blocks.SPRUCE_DOOR, Blocks.SPRUCE_FENCE);
-    private static final Wood OAK = new Wood(Blocks.OAK_PLANKS, Blocks.STRIPPED_OAK_LOG, Blocks.OAK_PLANKS, Blocks.OAK_STAIRS, Blocks.OAK_SLAB, Blocks.OAK_DOOR, Blocks.OAK_FENCE);
-    private static final Wood[] WOODS = {SPRUCE, WHITE, DARK, RED, OAK, SPRUCE, RED, WHITE, DARK, OAK, WHITE, SPRUCE};
-
     /** Whether plants and loose rocks stay away from here. */
     static boolean near(int x, int z) {
         return Math.abs(x) < 26 && z > STREET_NORTH - 6 && z < 186 || Math.hypot(x, z) < 44 || Math.abs(z) < 7 && x < 0 && x > -190;
     }
 
     static void build(Site site, Sculpt s, Land land) {
-        street(s);
+        Street.build(site, s);
         stageStop(s);
         yard(s);
         station(s);
         railway(s, land);
         train(s);
+        // For the last fight: the locomotive leaves the line, because it is the one on the turntable now. The tender and the cars stay.
+        site.stage("engine_gone", o -> o.clear(ENGINE_FRONT - ENGINE + 1, Y + 2, -3, ENGINE_FRONT + 3, Y + 12, 3));
         mast(s);
         mine(s);
         tunnel(s, land);
-    }
-
-    // ---- Main Street -----------------------------------------------------------------------------
-
-    private static void street(Sculpt s) {
-        for (int side = -1; side <= 1; side += 2) {
-            for (int lot = 0; lot < 12; lot++) {
-                int z1 = STREET_SOUTH - lot * LOT - 1, z0 = z1 - LOT + 2;
-                Wood wood = WOODS[(lot * 5 + (side > 0 ? 3 : 0)) % WOODS.length];
-                int high = 5 + (lot * 7 + side + 1) % 3, crown = 3 + (lot * 3 + (side > 0 ? 1 : 0)) % 3;
-                if (side < 0) {
-                    // West: the stage stop's rail (the Eye is seen over it), the road to the corral, the general store, the saloon, the road to the camp, the sheriff.
-                    if (lot == 0 || lot == 1 || lot == 8) continue;
-                    if (lot == 3) front(s, side, 115, 129, 12, 6, 4, WHITE, 2);
-                    else if (lot == 4) continue;
-                    else if (lot == 6) front(s, side, 78, 96, 16, 8, 4, RED, 1);
-                    else if (lot == 7) continue;
-                    else if (lot == 9) front(s, side, 55, 65, 10, 5, 3, DARK, 0);
-                    else if (lot == 10) continue;
-                    else front(s, side, z0, z1, 10, high, crown, wood, lot % 3);
-                } else {
-                    // East: the cantina, Few-Shot's hall (built by Gallery), the road to the ranch, the Lint Trap.
-                    if (lot >= 6 && lot <= 9) continue;
-                    if (lot == 2) front(s, side, 124, 136, 11, 6, 3, OAK, 1);
-                    else if (lot == 3) continue;
-                    else if (lot == 10) front(s, side, 44, 56, 10, 5, 4, WHITE, 2);
-                    else if (lot == 11) continue;
-                    else front(s, side, z0, z1, 10, high, crown, wood, lot % 3);
-                }
-            }
-        }
-        // Oil lamps along the boardwalks, both sides.
-        for (int z = STREET_NORTH + 5; z <= STREET_SOUTH; z += 15) for (int side = -1; side <= 1; side += 2) lamp(s, side * 5, F + 1, z);
-    }
-
-    /**
-     * A building with a false front on the street: a boarded walk under an awning, a door, two windows, and a square face taller
-     * than the roof behind it.
-     *
-     * @param side   -1 west of the street, 1 east
-     * @param deep   how far it goes back from the street
-     * @param crown  how much higher than the roof the false front is
-     * @param shape  0 a flat top, 1 stepped, 2 with a raised middle
-     */
-    static void front(Sculpt s, int side, int z0, int z1, int deep, int high, int crown, Wood wood, int shape) {
-        int face = side * 7, back = side * (7 + deep), mid = (z0 + z1) / 2;
-        int x0 = Math.min(face, back), x1 = Math.max(face, back);
-        s.box(x0, F, z0, x1, F, z1, Mesa.PLANKS);
-        s.box(x0, F + 1, z0, x1, F + high, z1, wood.wall());
-        s.clear(x0 + 1, F + 1, z0 + 1, x1 - 1, F + high - 1, z1 - 1);
-        for (int x : new int[] {x0, x1}) for (int z : new int[] {z0, z1}) s.box(x, F + 1, z, x, F + high, z, wood.trim());
-        // The false front, a block proud of the wall.
-        for (int z = z0; z <= z1; z++) {
-            int edge = Math.min(z - z0, z1 - z), top = F + high + crown - (shape == 1 && edge < 2 ? 2 - edge : 0) + (shape == 2 && edge >= (z1 - z0) / 2 - 1 ? 1 : 0);
-            s.box(face, F + 1, z, face, top, z, edge == 0 ? wood.trim() : wood.face());
-            s.set(face - side, top, z, Sculpt.stairs(wood.stair(), side > 0 ? Direction.EAST : Direction.WEST, true));
-        }
-        // Door and windows.
-        Direction out = side > 0 ? Direction.WEST : Direction.EAST;
-        door(s, face, F + 1, mid, out, wood.door());
-        for (int z : new int[] {mid - 3, mid + 3}) if (z > z0 + 1 && z < z1 - 1) s.box(face, F + 2, z - 1 + (z > mid ? 0 : 1), face, F + 3, z + (z > mid ? 0 : 1), Blocks.GLASS_PANE);
-        if (high >= 7) for (int z = z0 + 2; z <= z1 - 2; z += 3) s.box(face, F + 5, z, face, F + 6, z, Blocks.GLASS_PANE);
-        // The walk and its awning.
-        int walk = side * 5, post = side * 5;
-        s.box(Math.min(walk, face - side), F, z0, Math.max(walk, face - side), F, z1, Mesa.PLANKS);
-        s.box(Math.min(walk, face - side), F + 4, z0, Math.max(walk, face - side), F + 4, z1, Sculpt.slab(wood.slab(), false));
-        for (int z = z0; z <= z1; z += Math.max(3, (z1 - z0) / 2)) s.box(post, F + 1, z, post, F + 3, z, wood.fence());
-        s.box(post, F + 1, z1, post, F + 3, z1, wood.fence());
-        s.set(side * 6, F + 3, mid + 1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
     }
 
     static void door(Sculpt s, int x, int y, int z, Direction faces, Block door) {
         BlockState state = door.defaultBlockState().setValue(DoorBlock.FACING, faces);
         s.set(x, y, z, state.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
         s.set(x, y + 1, z, state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
-    }
-
-    static void lamp(Sculpt s, int x, int y, int z) {
-        s.box(x, y, z, x, y + 3, z, Blocks.SPRUCE_FENCE);
-        s.set(x, y + 4, z, Blocks.LANTERN);
     }
 
     /** Where you climb down: a coach with no horses in the shafts, and a rail with one tied up for each of you. */

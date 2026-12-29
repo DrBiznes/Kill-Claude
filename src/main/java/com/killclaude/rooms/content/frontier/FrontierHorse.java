@@ -37,6 +37,9 @@ public class FrontierHorse extends Horse {
     /** 100 is its own pace. A countdown holds it at 0, and something it ran into slows it. */
     private static final EntityDataAccessor<Integer> PACE = SynchedEntityData.defineId(FrontierHorse.class, EntityDataSerializers.INT);
 
+    /** Ticks since somebody got off ({@link Posts}). */
+    int alone;
+
     public FrontierHorse(EntityType<? extends Horse> type, Level level) {
         super(type, level);
         setTamed(true);

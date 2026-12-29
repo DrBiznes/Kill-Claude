@@ -3,6 +3,8 @@ package com.killclaude.client.dev;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.ai.Pretend;
+import com.killclaude.changelog.client.ChangelogScreen;
+import com.killclaude.changelog.client.News;
 import com.killclaude.ai.model.Money;
 import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
@@ -116,6 +118,26 @@ public final class MenuSelfTest {
             ((MainMenuScreen) mc.screen).workshop().prankNow();
         });
         step("a gray block", () -> atMenu() && ((MainMenuScreen) mc.screen).workshop().pranked(), 1, () -> shot("menu_gray"));
+        step("what's new", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.news"));
+        step("the newest version", () -> mc.screen instanceof ChangelogScreen, 10, () -> {
+            ChangelogScreen notes = (ChangelogScreen) mc.screen;
+            check(notes.versions() >= 2, "What's new has " + notes.versions() + " versions");
+            shot("changelog");
+            notes.show(notes.versions() - 2, 0);
+        });
+        step("a long version", () -> mc.screen instanceof ChangelogScreen, 10, () -> {
+            check(((ChangelogScreen) mc.screen).scrolls(), "the long version has nothing to scroll");
+            shot("changelog_long");
+            ((ChangelogScreen) mc.screen).show(((ChangelogScreen) mc.screen).versions() - 2, 0.6);
+        });
+        step("further down", () -> mc.screen instanceof ChangelogScreen, 10, () -> {
+            shot("changelog_scrolled");
+            mc.screen.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
+        });
+        step("its dot is gone", MenuSelfTest::atMenu, 20, () -> {
+            check(!News.unread(), "the notes were opened and still count as new");
+            shot("menu_before_read");
+        });
         if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("menu")) {
             step("the other look", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.dev_flip"));
             step("look at it", MenuSelfTest::atMenu, 80, () -> shot("menu_after"));

@@ -85,6 +85,7 @@ A film starts wherever the camera is and ends in the player's own view, so there
 - **The name** was one of Minecraft's titles before the boss was there. Now it belongs to the film (`BossCard`). Whoever skips before it, has intros off, is too far off or only watches gets the title as before.
 - **A pose for the name.** In the last part the boss holds the wind-up of the attack it is known for (`Intro.pose`: its first attack, or the one named there). A boss that gets an animation made for this moment only needs its name in that list.
 - **The name has a sound** (`NameSound`, [SOUND.md](SOUND.md) §4): a heavy blow and metal that rings on. Nobody has heard it yet.
+- **The fight's song follows the film** ([SOUND.md](SOUND.md) §3c): silent for the place, it begins on the cut to the boss and is at full strength when the name comes down.
 - **Checked in the real rooms** with `KC_SELFTEST_ONLY=intro_arenas`: a robot starts a run at every boss and walks in, or rings the bell. Five it can't start that way yet: the Drop Tower, The Snow Globe, The Ice Hotel, The Pump House and The Collector. Their films were only seen on the playground.
 
 ## 5. Options

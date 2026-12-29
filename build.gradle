@@ -333,6 +333,8 @@ dependencies {
     compileOnly "maven.modrinth:entitytexturefeatures:${etf_version}"
     playerPacks "maven.modrinth:fresh-animations:${fresh_animations_file}@zip"
     playerPacks "maven.modrinth:fa-player-extension:${fresh_animations_player_file}@zip"
+    // Newer Minecraft songs, for whoever has them (docs/SOUND.md §3d). -PplainSound leaves it out, to hear the stand-ins.
+    if (!project.hasProperty('plainSound')) playerPacks "maven.modrinth:music-backported:${music_backport_file}@zip"
     // Minecraft Cursor: shows our mouse cursors (docs/HUD_AND_UI.md §6b). Client only, and no code of ours calls it.
     runtimeOnly "maven.modrinth:minecraft-cursor:${minecraft_cursor_file}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
@@ -403,6 +405,23 @@ var gameText = tasks.register('gameText') {
     }
 }
 sourceSets.main.resources.srcDir gameText
+
+// What's new, for the main menu (docs/HUD_AND_UI.md §6c): docs/CHANGELOG.md from its first version on. What stands above that is for us.
+var changelogText = tasks.register('changelogText') {
+    var notes = file('docs/CHANGELOG.md')
+    var out = layout.buildDirectory.dir('generated/sources/changelogText')
+    inputs.file(notes)
+    outputs.dir(out)
+    doLast {
+        var lines = notes.readLines('UTF-8')
+        var first = lines.findIndexOf { it.startsWith('## ') }
+        if (first < 0) throw new GradleException("${notes} has no version: a version is a line that begins with '## '")
+        var file = out.get().file('assets/killclaude/texts/changelog.md').asFile
+        file.parentFile.mkdirs()
+        file.setText(lines.drop(first).join('\n') + '\n', 'UTF-8')
+    }
+}
+sourceSets.main.resources.srcDir changelogText
 
 // Which build a run was played on, for its stats (docs/dev/PLAYTEST_STATS.md). "-edited": it had uncommitted changes.
 var buildName = tasks.register('buildName') {

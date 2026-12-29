@@ -35,7 +35,7 @@ It adds echo, and muffles what is behind a wall. Checked 2026-12-27:
 | Main area, exploring | **As in Minecraft: one calm track, then minutes of nothing but the place itself.** Each world has three to five tracks of its own |
 | Going into a branch | Whatever plays fades out. Quiet at first, so that the branch has a sound of its own |
 | Waves | No song for a small fight. A pulse made of built-in sounds that thickens with the Pacer's intensity, and stops on the last kill |
-| **Boss, finale** | A track, always. It starts with the entrance, and each round changes something you hear. It ends on the last hit, not on a fade |
+| **Boss, finale** | A track, always. It starts with the boss's film (§3c), and each round changes something you hear. It ends on the last hit, not on a fade |
 | **A wool on the monument** | A victory piece of our own, five seconds (§3b) |
 | After a win | A short quiet, then the calm track comes back |
 | The ending | A song for each part of the road and of the last fight. At first one you know, wrong: too slow |
@@ -97,11 +97,32 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Goalkeeper | *pokopoko* | *otherside* |
 | Boiler | *Firebugs* | *So Below* |
 | Thermostat | *Rubedo* | *Labyrinthine* |
-| The Cache, exploring | *Axolotl*, *Dragon Fish*, *Shuniji* | *Aerie*, *Ancestry*, *Infinite Amethyst* |
+| The Cache, exploring | *Axolotl*, *Dragon Fish*, *Shuniji*, and *Ebb* and *Shores* for whoever has them (§3d) | *Aerie*, *Ancestry*, *Infinite Amethyst* |
 | Siphon | *Labyrinthine* | *Mellohi* |
 | Magpie | *So Below* | *Cat* |
 | Angler | *Deeper* | *Eld Unknown* |
 | Collector | *Chrysopoeia*, which means making gold | *Eld Unknown* |
+
+**The Fine Print** has what is left of 1.21.1's quiet songs that no other world uses: Kumi Tanioka's *yakusoku*, which means a promise, and three that C418 wrote for the menu. **The Frontier** has C418's oldest pieces, mostly piano, for "a piano somewhere". Both were stand-ins from other worlds until 2026-12-28. A song in **bold** is newer than our Minecraft (§3d): without its file, the next one in the row plays.
+
+| Where | Plays | To choose from |
+|---|---|---|
+| The Fine Print, exploring | *yakusoku*, *Floating Trees*, *Beginning 2*, *Mutation*, **Lilypad**, **Fireflies** | *A Familiar Room*, *Shuniji*, *Bromeliad*; *Left to Bloom*, *Wending*, *Aerie* |
+| Paper Dragon | *Relic* | *Firebugs* |
+| Tall Tale | *Creator (Music Box)* | *Stal* |
+| Stapler | *Chirp* | *pokopoko* |
+| Ghostwriter | *Labyrinthine* | *Strad* |
+| The Frontier, exploring | *Clark*, *Danny*, *Dry Hands*, **Memories**, **Nightly** | *Crescent Dunes*, *Echo in the Wind*, *Bromeliad* |
+| The Derby (Odds-On) | *Chirp* | *Far*, *Mall* |
+| Few-Shot (Barker) | *Creator (Music Box)* | *Cat* |
+| Player Piano | **O's Piano** | *Ballad of the Cats*, *Cat* |
+| Stamp Mill | *Mellohi* | *Dead Voxel*, *Relic* |
+| Mail Hook | *Stal* | *Blocks* |
+| The Express | **Broken Clocks** | *Precipice*, **Below and Above**, *Strad* |
+
+- **Three old songs are too quiet to use:** *Key*, *Oxygène* and *Boss* (the dragon's) are 16 to 20 dB under the others, and a file can only be turned down. So The Express doesn't get *Boss*.
+- *Ballad of the Cats* can't reach a boss's loudness either: it is at full and still about 9 dB under the records. For james's ears.
+- **A game with a clock and no boss,** such as The Derby's heats and Few-Shot's rounds, asks for its branch's song on every tick from the countdown to the bell: `Conductor.game(run, branch, crew)`. It leaves a second after the calls stop.
 
 **A ride has a song like a boss fight,** from the first push until 6 seconds after it, the same for everybody on the way: `Conductor.riding`.
 
@@ -112,10 +133,10 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | The road, two versions at once | *Sweden*, too slow | *Ancestry* |
 | The road falls away | *Labyrinthine* | *otherside* |
 | In the machines | *Precipice* | *Stal* |
-| The shore, and the way down after the win | *Sweden*, as in the hub | |
+| The shore, and the way down after the win | *Sweden*, as in the hub | *Home* (§3d) |
 | "Claude" at the table | *Cat*, too slow | *Mellohi* |
-| MechaGrok | *Pigstep* | *Eld Unknown* |
-| The tower | *Endless* | *otherside* |
+| MechaGrok | *Bounce* for whoever has it (§3d), else *Pigstep* | *Eld Unknown* |
+| The tower | *Endless* | *Tears* (§3d), *otherside* |
 | "Are you sure?" | The music breaks off | |
 
 A boss whose branch has no song yet gets one of three spare ones, and a game test says which line is missing. The jukebox doesn't have the ending's songs.
@@ -128,6 +149,52 @@ A boss whose branch has no song yet gets one of three spare ones, and a game tes
 - **In code** (package `sound`): `Tracks` is the one list, for the music and the jukebox. `Conductor` decides on the server what each player should hear, `Quiet` is the clock of the calm songs, and `client/GameMusic` makes it sound. A new world is one entry in `Tracks`; a new song also needs a line in `sounds.json` and one in `lang/en_us/music.json`. A game test finds what is missing.
 - **A part of the way with a song of its own,** as in the ending, asks for it: `Conductor.cue(run, moment, focus)`. It comes before all other music until the next cue or the end of the run.
 - **When james has picked,** the choice goes first in `Tracks` and the others are deleted.
+
+### 3c. A boss's song and its film
+
+**Asked for** by james, 2026-12-28: the boss music should go with the boss's film ([CAMERA.md](CAMERA.md) §4a). How is **Claude's call**, and nobody has listened to it yet.
+
+Before, the song began at full strength the moment the fight did, so it played over the empty room for a second and a half and the boss's name came down in the middle of a bar. Now it follows the film's three parts:
+
+| Part of the film | Music |
+|---|---|
+| The place, without the boss | None. Whatever played leaves within 0.6 s, and only the entrance sound is there |
+| It gets up | **The song begins on the cut to the boss,** at half strength, under the picture |
+| Its name | Full strength within a third of a second, together with the blow and the shake |
+
+- **Skipped,** the song is at full strength at once, wherever the film was. So is it for whoever has boss intros off, is too far off or only watches: they never get a film, and the song starts with the fight as before.
+- Only a boss's song does this. A ride's and the ending's keep their own time.
+- **In code** it is the client's: the film tells `GameMusic.entrance` where it is, and the server sends what it always sent. A film that never says it ended can't keep a fight silent: after ten seconds the song plays anyway.
+- **Trying it:** the board BOSS INTROS now plays the boss's song with its film, for eight seconds after the name.
+
+### 3d. Songs newer than our Minecraft
+
+**Proposed** (2026-12-28, [research](research/SOUND_MODS.md) §2): 1.21.1 has no file for the songs Minecraft got later, and we ship no audio. A song can be marked as such in `Tracks` (`extra`), with the song that stands in for it.
+
+- **Whoever has a resource pack that brings the file hears it.** Everybody else hears the stand-in. Any backport pack works, because they all use Minecraft's own file names.
+- A party can be mixed: each player hears what their own computer has.
+- The jukebox only shows a newer record to somebody who has its file. The stand-in's record opens with it.
+- **james** (2026-12-28): not bundled, linked so that the launcher downloads it. The fingerspit songs "would be very good for our layers and bosses", *Bounce* "is the best one", not all of them have to be used now, and where they go is Claude's call.
+- **Where they are** (Proposed, nobody has listened):
+
+| Song | By, from | Where | Otherwise |
+|---|---|---|---|
+| *Lilypad*, *Fireflies* | Amos Roddy, 1.21.6 | The Fine Print, exploring | *yakusoku*, *Floating Trees* |
+| *O's Piano* | | The Player Piano | *Ballad of the Cats* |
+| *Broken Clocks* | | The Express | *Precipice* |
+| *Below and Above* | | To choose from, for The Express | *Strad* |
+| *Tears* (record) | | To choose from, for the tower in the last fight | *otherside* |
+| *Ebb*, *Shores* | fingerspit, 26.2 | The Cache, exploring: it had only three songs | *Axolotl*, *Dragon Fish* |
+| *Memories*, *Nightly* | | The Frontier, exploring, at sundown | *Clark*, *Danny* |
+| *Home* | | To choose from, for the shore at the end of the road. *Sweden* stays first there: it is the hub's, and that is the point | *Sweden* |
+| **Bounce** (record) | | **MechaGrok** | *Pigstep* |
+
+- *Lava Chicken* is left out: it is a film's joke with singing.
+- **Layer 4 and whatever comes after have none yet,** on purpose. When they get music, these are the first to look at again.
+- **The playtest pack links one** (james, 2026-12-28): *Music : Backported*, 289 MB, the only one with all 13, pinned in `gradle.properties`. The game turns it on by itself, like the packs that move the body, and a dev client has it too. `-PplainSound` leaves it out.
+- **Only its song files are taken** (`motion/client/PlayerPacks`). It also carries a newer Minecraft's whole `sounds.json`, which would add to every Minecraft sound ours are made of and name hundreds of files 1.21.1 lacks. The older songs it packs again are the same as 1.21.1's, measured.
+- Without a pack Minecraft writes one line per missing file into the log when it loads. That is all.
+- In code: `Track.orElse`, and `client/Extras`, which asks Minecraft whether the sound has a file.
 
 ### 3b. The victory piece
 
@@ -159,6 +226,7 @@ A boss whose branch has no song yet gets one of three spare ones, and a game tes
 - **Water is found, not placed.** The client looks at the blocks round the player, a little each tick: falling water is a waterfall, a long narrow surface is a stream, a wide one has a shore. So a new level needs nothing, and it stays right when a tide rises
   or a pool freezes. At most three falls, two streams and one shore sound at once. A big fall is louder and deeper, and carries 40 blocks.
 - **Air:** every world has one quiet loop and a few things that come now and then (`sound/Air`). The Terraces: light wind, birds. The Sandbox: dry gusts, a creaking toy. Cold Storage: the loudest wind, cracking ice, the ship. The Cache: drips, bubbles, a whale far away.
+  The Fine Print: hardly any wind, pages that turn, a small bell. The Frontier: wind over the mesa, a sign that creaks, and one or two notes of a piano from somewhere. Its dust storm is the land's to build.
   The road: hollow. The hub: birds, or the hollow wind before Claude is saved. It goes by the level's biome, and is almost gone indoors. A sealed branch without sky has none.
 - **Focus.** Exploring you hear all of it. In a branch half of the water and a quarter of the air is left. In a fight nearly nothing: it goes in half a second and takes about six to come back. The music does its part already: calm songs fade out in a branch, and pause in a small fight.
 - **The Ambient/Environment slider rules it.** It has no subtitles, because they would never leave the screen.

@@ -23,7 +23,8 @@ final class JukeboxScreen extends Screen {
     private static final int WIDE = 300, PAD = 12, ROW = 18, ROWS = 9, PAGE = 2 * ROWS, TOP = 26, BOTTOM = 40, DISC = 14;
 
     private final BlockPos at;
-    private final List<Tracks.Entry> all = Tracks.jukebox();
+    /** Without the records this computer has no file for (docs/SOUND.md §3d). */
+    private final List<Tracks.Entry> all = Tracks.jukebox().stream().filter(entry -> Extras.has(entry.track())).toList();
     private final int open = (int) all.stream().filter(JukeboxScreen::isOpen).count();
     private int page, left, top;
     private Button stop;
@@ -75,7 +76,7 @@ final class JukeboxScreen extends Screen {
         g.drawString(font, title, left + PAD, top + PAD, Ui.SLATE, false);
         String count = open + " / " + all.size();
         g.drawString(font, count, left + WIDE - PAD - font.width(count), top + PAD, Ui.SLATE_3, false);
-        Track on = GameMusic.record();
+        Track on = Extras.real(GameMusic.record());
         Component line = on != null ? Component.translatable("killclaude.jukebox.now", on.title(), on.by())
                 : Component.translatable(open < all.size() ? "killclaude.jukebox.hint" : "killclaude.jukebox.all");
         g.drawString(font, Ui.fit(font, line.getString(), WIDE - 2 * PAD - (all.size() > PAGE ? 78 : 56)), left + PAD, top + tall() - PAD - 11, Ui.SLATE_3, false);

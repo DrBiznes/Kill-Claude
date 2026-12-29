@@ -216,6 +216,13 @@ final class FloorPlan {
         private final ResourceLocation icon;
         /** Minecraft's own icons have colours already. */
         private final boolean coloured;
+        private boolean dot;
+
+        /** A clay dot on its corner: something here is new. */
+        Tool dot(boolean show) {
+            dot = show;
+            return this;
+        }
 
         Tool(int x, int y, Component text, ResourceLocation icon, boolean coloured, OnPress press) {
             super(x, y, SIZE, SIZE, text, press, DEFAULT_NARRATION);
@@ -230,6 +237,10 @@ final class FloorPlan {
             g.fill(x, y, x + SIZE, y + SIZE, lit ? Ui.IVORY : LINE);
             g.fill(x + 1, y + 1, x + SIZE - 1, y + SIZE - 1, lit ? Ui.CLAY : PAPER);
             drawIcon(g, icon, x + 4, y + 4, coloured ? 0xFFFFFF : lit ? Ui.SLATE : Ui.IVORY);
+            if (dot) {
+                g.fill(x + SIZE - 5, y - 2, x + SIZE + 2, y + 5, PAPER);
+                g.fill(x + SIZE - 4, y - 1, x + SIZE + 1, y + 4, Ui.CLAY);
+            }
             if (!lit) return;
             Font font = Minecraft.getInstance().font;
             int wide = font.width(getMessage()), at = Math.max(4, x + SIZE / 2 - wide / 2);

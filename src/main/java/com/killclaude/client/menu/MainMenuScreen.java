@@ -1,7 +1,8 @@
 package com.killclaude.client.menu;
 
 import com.killclaude.KcIds;
-import com.killclaude.KillClaude;
+import com.killclaude.changelog.client.ChangelogScreen;
+import com.killclaude.changelog.client.News;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.client.menu.workshop.Workshop;
 import com.killclaude.credits.client.CreditsScreen;
@@ -25,7 +26,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 import org.jetbrains.annotations.Nullable;
@@ -116,9 +116,11 @@ public final class MainMenuScreen extends TitleScreen {
         int toolY = y + 147;
         tool(x + 4, toolY, Component.translatable("options.language.title"), ResourceLocation.withDefaultNamespace("icon/language"), true,
                 b -> minecraft.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager())));
-        tool(x + 32, toolY, Component.translatable("options.accessibility.title"), ResourceLocation.withDefaultNamespace("icon/accessibility"), true,
+        tool(x + 27, toolY, Component.translatable("options.accessibility.title"), ResourceLocation.withDefaultNamespace("icon/accessibility"), true,
                 b -> minecraft.setScreen(new AccessibilityOptionsScreen(this, minecraft.options)));
-        tool(x + 60, toolY, Component.translatable("fml.menu.mods"), FloorPlan.icon("mods"), false, b -> minecraft.setScreen(new ModListScreen(this)));
+        tool(x + 50, toolY, Component.translatable("fml.menu.mods"), FloorPlan.icon("mods"), false, b -> minecraft.setScreen(new ModListScreen(this)));
+        // Beside the version it tells about. Its dot stays until this version's notes have been opened.
+        tool(x + 73, toolY, Component.translatable("killclaude.menu.news"), FloorPlan.icon("news"), false, b -> minecraft.setScreen(new ChangelogScreen(this))).dot(News.unread());
 
         if (!FMLEnvironment.production) {
             addRenderableWidget(Button.builder(Component.translatable("killclaude.menu.dev_worlds"), b -> minecraft.setScreen(new SelectWorldScreen(this)))
@@ -142,8 +144,8 @@ public final class MainMenuScreen extends TitleScreen {
         })));
     }
 
-    private void tool(int x, int y, Component text, ResourceLocation icon, boolean coloured, Button.OnPress press) {
-        addRenderableWidget(new FloorPlan.Tool(x, y, text, icon, coloured, press));
+    private FloorPlan.Tool tool(int x, int y, Component text, ResourceLocation icon, boolean coloured, Button.OnPress press) {
+        return addRenderableWidget(new FloorPlan.Tool(x, y, text, icon, coloured, press));
     }
 
     private void showWidgets(boolean show) {
@@ -288,8 +290,8 @@ public final class MainMenuScreen extends TitleScreen {
 
         int y = sheetY();
         FloorPlan.sheet(g, LEFT, y, SHEET_W, SHEET_H);
-        int noteX = LEFT + ROOMS_X + 97, noteY = y + ROOMS_Y + 152;
-        String version = "Kill Claude " + ModList.get().getModContainerById(KillClaude.MODID).map(m -> m.getModInfo().getVersion().toString()).orElse("");
+        int noteX = LEFT + ROOMS_X + 101, noteY = y + ROOMS_Y + 152;
+        String version = "Kill Claude " + News.version();
         g.fill(noteX - 1, noteY - 4, noteX, noteY + 23, FloorPlan.SOFT);
         g.drawString(font, version, noteX + 5, noteY, FloorPlan.LINE, false);
         g.drawString(font, Component.translatable("killclaude.menu.drawn_by"), noteX + 5, noteY + 12, FloorPlan.SOFT, false);
