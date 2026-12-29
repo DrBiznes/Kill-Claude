@@ -236,7 +236,8 @@ final class BoltFx {
                 g.quad(Layer.ALPHA, Cell.WHITE, mid[i].add(a0.scale(0.45)), mid[i + 1].add(a1.scale(0.45)), mid[i + 1].add(a1), mid[i].add(a0), c.core(), alpha, c.core(), alpha);
             }
         }
-        g.light(at, 0.9 * Math.min(1, wide), c, 0.6f * alpha);
+        // Not in the caster's own face.
+        g.light(at, 0.9 * Math.min(1, wide), c, 0.6f * alpha * (float) Mth.clamp(at.distanceTo(g.eye) / 6 - 0.3, 0, 1));
     }
 
     /** Across a crescent, and the way its flat side faces: it leans a little, to one side or the other by turns. */
