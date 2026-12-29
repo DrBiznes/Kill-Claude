@@ -1,5 +1,5 @@
 # Builds the mod and runs the game tests on every pull request, whatever branch it goes into.
-# One job, no draft or docs-only runs, and a new push stops the old run: a private repository has a monthly allowance of minutes.
+# One job, no draft or docs-only runs, and a new push stops the old run.
 name: Tests
 
 on:

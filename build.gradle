@@ -470,6 +470,11 @@ if ((findProperty('land') ?: '').toString().startsWith('opening')) tasks.matchin
     doFirst { saves.deleteDir(); players.deleteDir() }
 }
 
+// The licenses travel with the mod (docs/LICENSING.md).
+tasks.named('jar') {
+    from('LICENSE', 'LICENSE-EXCEPTION.md', 'ASSETS-LICENSE.md')
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
