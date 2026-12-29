@@ -52,5 +52,5 @@ What a move doesn't name goes on as the pack has it. A held gun keeps the arms I
 
 - The frame rate with §4 on a real PC, and two real people with it.
 - Slam, Leap, Wall Kick, the wands, eating and the Hookshot have no moves of their own yet.
-- The glider and paper plane are poses only. There is no plane to sit in yet ([HUB.md](HUB.md) §3).
+- The glider is a pose only. The paper plane's is played while you sit in one ([HUB.md](HUB.md) §3a).
 - Two robots saw each other's moves (2026-12-28). No two people have.

@@ -161,6 +161,7 @@ public final class Homestead {
         HubRedBridge.build(site, land, before);
         HubOddments.build(site, before);
         HubTubes.build(site, land, before);
+        HubLedge.build(site, land, before);
         HubLives.build(site, before);
         HubPeople.build(site);
         HubHost.build(site);
