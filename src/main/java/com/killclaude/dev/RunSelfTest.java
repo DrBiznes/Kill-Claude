@@ -580,6 +580,7 @@ public final class RunSelfTest {
         int chests = on(() -> next.hub().loot().dealt().size()), lucky = com.killclaude.rooms.level.ChestDeal.deal(next.hub().site, next.seed(), luck).size(),
                 plain = com.killclaude.rooms.level.ChestDeal.deal(next.hub().site, next.seed(), 0).size();
         log("  luck {} came along: {} chests, {} without it", luck, chests, plain);
+        if (luck <= 0) log("  no luck to take along: the host carries {} Cherry Picks", on(() -> me().getInventory().countItem(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.CHERRY_PICK))));
         check(luck > 0 && Math.abs(next.luckThen() - luck) < 0.01, "the party's luck was " + luck + " and the next layer began with " + next.luckThen());
         check(chests == lucky && (next.stage() || lucky > plain), "luck " + luck + " should bring " + lucky + " chests, and there are " + chests);
         // Leaving a won layer is no end of a run, and nobody comes back from errands.
@@ -1248,7 +1249,13 @@ public final class RunSelfTest {
         int offer = com.killclaude.items.swap.Swaps.current(who);
         for (int i = who.getInventory().getContainerSize() - 1; i >= 0 && offer != 0; i--) {
             ItemStack old = who.getInventory().getItem(i);
-            if (!old.isEmpty() && com.killclaude.items.swap.Swaps.choose(who, offer, i, old.getItem())) return;
+            // Not the luck it was given to take along: the crossing is checked with it.
+            if (old.is(com.killclaude.items.ItemModule.item(com.killclaude.items.Passive.CHERRY_PICK))) continue;
+            String went = old.getHoverName().getString();
+            if (!old.isEmpty() && com.killclaude.items.swap.Swaps.choose(who, offer, i, old.getItem())) {
+                log("  {} let {} go to make room", who.getGameProfile().getName(), went);
+                return;
+            }
         }
         check(offer == 0, "nothing could go for what is for sale");
     }
