@@ -7,4 +7,5 @@
 - **Levels are reserved although they are Java** (`rooms/content`). The tools that build them are open.
 - **GPL code from others has no such exception.** Before copying any in, check that its author allows linking with Minecraft. MIT, BSD and Apache-2.0 code is fine with its notice in `META-INF/licenses/`.
 - **No outside pull requests for now.** The code then has one owner, who can still change the license later.
+- **Still to do on the working branch:** put the three license files into the jar, change `mod_license`, and link this page from CLAUDE.md. Those lines differ too much from `main` to change here.
 - **New third-party files** go into the table in ASSETS-LICENSE.md in the same change.
