@@ -23,7 +23,7 @@ public final class FrontierLayer {
     public static final Wing LAST_CALL = new Wing(LastCall.ID, LastCall::build, com.killclaude.enemy.EnemyEntities.PLAYER_PIANO.id(), Blocks.BROWN_WOOL, 0x8A5A2B,
             "A bar-room brawl in a saloon. Weapons count for little: the party fights with Tool Use, which grabs and throws the kegs.");
 
-    public static final Wing SHORT_FUSE = new Wing(ShortFuse.ID, ShortFuse::build, null, Blocks.RED_WOOL, 0xC0392B,
+    public static final Wing SHORT_FUSE = new Wing(ShortFuse.ID, ShortFuse::build, com.killclaude.enemy.EnemyEntities.STAMP_MILL.id(), Blocks.RED_WOOL, 0xC0392B,
             "A mine, and the world's puzzle. The party is lent dynamite: set a stick, cut its fuse to 1, 3 or 6 seconds. Blasts break gold-flecked rock, throw an ore cart along its trench and hurt enemies; timing them is the puzzle.");
 
     public static final Wing HEIST = new Wing(Heist.ID, Heist::build, null, Blocks.GRAY_WOOL, 0x7D8590,

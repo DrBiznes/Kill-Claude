@@ -335,6 +335,71 @@ public final class LastBossGameTests {
         });
     }
 
+    /**
+     * The Stamp Mill: a blast between two stamps only rocks it, one under a stamp that is coming down opens it, and in round 3
+     * only under the cracked one. Whoever stands under a stamp is hit.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void stampMillLetsABlastIn(GameTestHelper helper) {
+        Stage s = stage(helper, -520, 206);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        com.killclaude.enemy.boss.StampMillEntity boss = enter(s, EnemyEntities.STAMP_MILL.get().create(s.level), middle, 1);
+        int[] opened = new int[4], down = {0}, caught = {0}, wrong = {0}, uncracked = {0};
+        boolean[] was = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING) return;
+            int round = boss.round();
+            if (hurt) caught[0]++;
+            // Under the middle stamp until it has hit once, then well away, behind it.
+            Vec3 away = boss.position().subtract(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(7));
+            stand(s, caught[0] == 0 ? boss.under(2) : away);
+            if (boss.isDown()) {
+                if (!was[0]) opened[round]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt while it stamps");
+            if (caught[0] == 0) return;
+            int into = boss.into();
+            // Once a round between two stamps, which only rocks it.
+            if (wrong[0] < round && into >= 0 && !boss.lets()) {
+                s.check(!boss.blast(boss.under(2)) && !boss.isDown(), "a blast between two stamps went in");
+                wrong[0]++;
+                return;
+            }
+            // In round 3 an uncracked stamp is coming down while the cracked one is not: nothing.
+            if (round == 3 && into >= 0 && !boss.lets() && uncracked[0] == 0) {
+                for (int beat = 0; beat < 5; beat++) if (Math.abs(into - com.killclaude.enemy.boss.StampMillEntity.lands(beat)) <= 2) {
+                    s.check(!boss.blast(boss.under(2)), "a blast under an uncracked stamp went in");
+                    uncracked[0]++;
+                }
+            }
+            if (wrong[0] >= round && boss.lets() && (round < 3 || uncracked[0] > 0)) {
+                s.check(!boss.blast(boss.under(2).add(9, 0, 0)), "a blast far from it went in");
+                s.check(boss.blast(boss.under(2)) && boss.isDown(), "a blast under a falling stamp did not go in");
+            }
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] stamp mill in round {}, {}, opened {}, caught {}, rocked {}, burst {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), caught[0], boss.rocked(), boss.burst()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.burst() == 3, "opened " + Arrays.toString(opened));
+            helper.assertTrue(caught[0] == 1, "a stamp hit somebody under it " + caught[0] + " times");
+            helper.assertTrue(boss.rocked() >= 3 && uncracked[0] > 0, "rocked " + boss.rocked() + " times, tried an uncracked stamp " + uncracked[0] + " times");
+            leave(s, boss);
+        });
+    }
+
     /** The head is out of reach until every hand is empty. In round 3 what it let go is fetched once, and not a second time. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
     public static void collectorComesUpWithEmptyHands(GameTestHelper helper) {

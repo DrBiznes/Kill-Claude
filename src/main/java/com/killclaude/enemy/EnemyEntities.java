@@ -268,6 +268,9 @@ public final class EnemyEntities {
     public static final Enemy<com.killclaude.enemy.boss.PlayerPianoEntity> PLAYER_PIANO = Enemy.boss("player_piano", com.killclaude.enemy.boss.PlayerPianoEntity::new, com.killclaude.enemy.boss.PlayerPianoEntity.HP_PER_ROUND)
             .size(3.4f, 3.6f, 2.6f).shadow(1.6f).add();
 
+    public static final Enemy<com.killclaude.enemy.boss.StampMillEntity> STAMP_MILL = Enemy.boss("stamp_mill", com.killclaude.enemy.boss.StampMillEntity::new, com.killclaude.enemy.boss.StampMillEntity.HP_PER_ROUND)
+            .size(5.0f, 5.6f, 4.0f).shadow(2.4f).add();
+
     /** The Cache's branch bosses. */
     public static final Enemy<MagpieEntity> MAGPIE = Enemy.boss("magpie", MagpieEntity::new, MagpieEntity.HP_PER_ROUND)
             .size(2.4f, 3.2f, 2.4f).shadow(1.2f).add();
