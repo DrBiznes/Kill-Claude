@@ -88,4 +88,9 @@ public final class KcIds {
     public static final ResourceLocation ATK_TUTORIAL_ORDER = id("tutorial_order");
     public static final ResourceLocation ATK_TUTORIAL_KEY = id("tutorial_key");
     public static final ResourceLocation ATK_TUTORIAL_MARK = id("tutorial_mark");
+
+    /** Whether a level is one of ours: the hub, a run, the arena, the playground. */
+    public static boolean ours(net.minecraft.world.level.Level level) {
+        return level.dimension().location().getNamespace().equals(KillClaude.MODID);
+    }
 }

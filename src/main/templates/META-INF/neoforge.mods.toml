@@ -81,6 +81,14 @@ A co-op roguelite run by an AI director who is also the villain.
     ordering="AFTER"
     side="CLIENT"
 
+# Client only: it draws what falls from each world's sky (docs/SKIES.md §1a).
+[[dependencies.${mod_id}]]
+    modId="particlerain"
+    type="required"
+    versionRange="${particle_rain_version_range}"
+    ordering="AFTER"
+    side="CLIENT"
+
 # Client only: the minimap (docs/HUD_AND_UI.md §3). We mix into it, so only the version we tested.
 [[dependencies.${mod_id}]]
     modId="diorama"

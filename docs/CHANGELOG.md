@@ -29,6 +29,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Sand yacht** in The Sandbox: faster, and at full sail it digs up loot crates.
 - The hub's mail tubes have stations with a map.
 - Every world has its own sky, weather, songs and loading bar.
+- **Weather:** each world has its own, drawn by the mod Particle Rain. Snow in Cold Storage, dust storms in the deserts.
+- **The hub has day and night:** 7 minutes of day, 3 of night, and the lighthouse shines.
 - **Twelve newer Minecraft songs.** The playtest pack brings them.
 - New models for all chests, the mystery box and the shrines.
 
@@ -54,6 +56,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - Item notifications are small tiles in the upper left.
 
 **Fixes**
+- **(fix)** It never rains on The Terraces.
+- **(fix)** Cold Storage: the snowstorm and the lighthouse beam stay where they are when you look round.
 - **(fix)** You can sprint however hungry you are.
 - **(fix)** Main menu: the little players stand clear of the trees, and tooltips no longer cover Claude's speech.
 - **(fix)** The Terraces: the paths to The Firework Shed, the greenhouse and the garden station are clear.

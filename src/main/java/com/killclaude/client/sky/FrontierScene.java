@@ -25,7 +25,7 @@ final class FrontierScene extends Scene {
     static volatile boolean held;
 
     private static final Vec3 LOW_WEST = new Vec3(1.0, 0.63, 0.30), LOW_EAST = new Vec3(0.84, 0.56, 0.50), HIGH = new Vec3(0.36, 0.31, 0.60), CLOUD = new Vec3(1.0, 0.74, 0.58);
-    private static final Vec3 HAZE = new Vec3(0.94, 0.68, 0.48), DUSTY = new Vec3(0.80, 0.52, 0.36), GRAINS = new Vec3(0.93, 0.70, 0.52);
+    private static final Vec3 HAZE = new Vec3(0.94, 0.68, 0.48), DUSTY = new Vec3(0.80, 0.52, 0.36);
     /** From the middle of the yard to the middle of the Eye's opening. */
     private static final Vec3 SUN = new Vec3(-112, 20, -35).normalize();
     private static final int SIDES = 32, RINGS = 10;
@@ -33,7 +33,6 @@ final class FrontierScene extends Scene {
 
     private final FarLevel level = new FarLevel(Frontier.ID, new Vector3f(1, 0.9f, 0.8f));
     private final HighClouds clouds = new HighClouds(0xF407, 420, 0.3f, 0.05f);
-    private final Flakes sand = new Flakes(new Flakes.Kind(26, 0.045f, 0.32f, 0, true), 3600, 0xF408L);
     private final Dust dust = new Dust(0xF409L);
     /** How far a held storm has died down, 0 to 1, and when that was last worked out. */
     private double calm, last = Double.NaN;
@@ -48,6 +47,12 @@ final class FrontierScene extends Scene {
         last = now;
         calm = Mth.clamp(calm + (held ? passed : -passed) / 60, 0, 1);
         return Skies.strength(Weather.DUST) * (1 - calm);
+    }
+
+    /** The grains that fly are the game's weather for the badlands. */
+    @Override
+    float rain() {
+        return (float) gust();
     }
 
     @Override
@@ -137,7 +142,6 @@ final class FrontierScene extends Scene {
         // Out of the west, with the sun behind it.
         Vec3 wind = new Vec3(0.3 + 0.5 * gust, -0.02, 0.12 + 0.1 * gust);
         dust.draw(frame, gust, wind, DUSTY);
-        sand.draw(frame, 0.02 + 0.98 * gust, wind, GRAINS, (float) (0.35 + 0.5 * gust));
     }
 
     /** Evening light on everything the sky reaches: less blue, a little less green. */

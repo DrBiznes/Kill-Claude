@@ -2,19 +2,11 @@ package com.killclaude.client.sky;
 
 import com.killclaude.rooms.content.cold_storage.ColdStorage;
 import com.killclaude.rooms.sculpt.Noise;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
@@ -26,9 +18,9 @@ final class ColdScene extends Scene {
     private static final Vector3f MOONLIGHT = new Vector3f(0.20f, 0.28f, 0.48f);
     /** The lighthouse's lamp, in the site. Its beam turns from there. */
     private static final Vec3 LAMP = new Vec3(114.5, 182.5, -43.5);
-    private static final double BEAM = 170, TURN = 0.012;
+    private static final double BEAM = 170;
 
-    private static final Vec3 HAZE = new Vec3(0.21, 0.24, 0.3), CLOUD = new Vec3(0.17, 0.2, 0.27), SNOW = new Vec3(0.8, 0.87, 1);
+    private static final Vec3 HAZE = new Vec3(0.21, 0.24, 0.3), CLOUD = new Vec3(0.17, 0.2, 0.27);
     /** From this far out the storm is all round whoever goes there. */
     private static final double EDGE = 150, IN_IT = 215;
     /** A flash inside the storm: at most one in this many ticks, and how long it glows. */
@@ -37,7 +29,6 @@ final class ColdScene extends Scene {
     private final NightSky sky = new NightSky();
     private final HighClouds clouds = new HighClouds(0xC01D, 330, 0.44f, 0.12f);
     private final StormWall storm = new StormWall();
-    private final Flakes snow = new Flakes(new Flakes.Kind(26, 0.11f, 0, 0.5f, true), 4200, 0x5E0L);
     private final FarLevel level = new FarLevel("cold_storage", new Vector3f(MOONLIGHT).mul(1.35f));
     private @Nullable VertexBuffer figures;
 
@@ -87,9 +78,19 @@ final class ColdScene extends Scene {
         // The storm stands behind the mountain and the ship, also where they are only drawn from afar.
         level.depth(frame, reach(frame.eye(), 0));
         storm.draw(frame, origin, figures, haze(frame.eye()), strength, flash, (float) (Noise.at(0xF1A6, beat * 3, 0, 0) * Mth.TWO_PI * 2));
-        beam(frame, origin.add(LAMP));
-        // The wind comes from the sea in the north.
-        snow.draw(frame, 0.22 + 0.78 * strength, new Vec3(-0.03 - 0.16 * strength, -0.07 - 0.05 * strength, 0.02 + 0.13 * strength), SNOW, 0.85f);
+        Beam.draw(frame, origin.add(LAMP), BEAM, 1);
+    }
+
+    /** It always snows: the game's weather for a cold biome. */
+    @Override
+    float rain() {
+        return 1;
+    }
+
+    /** Now and then it blows up into a storm, and the snow comes thick. */
+    @Override
+    float thunder() {
+        return (float) Weather.SNOW.gust(Skies.time());
     }
 
     /** Two headlands in the sea, and ships that wait for the storm to end. */
@@ -118,31 +119,6 @@ final class ColdScene extends Scene {
             double y = 56 + Math.round(high * Math.sqrt(1 - d) * (0.7 + 0.6 * Noise.at(seed, x / 14, 0, z / 14)) / 4) * 4;
             out.box(cx + x, 30, cz + z, cx + x + 6, y, cz + z + 6, 0xFFFFFF);
         }
-    }
-
-    /** Two beams, opposite each other, going round. */
-    private static void beam(Frame frame, Vec3 lamp) {
-        Paint.start(true);
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        Matrix4f pose = frame.turned();
-        BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        Vec3 from = lamp.subtract(frame.eye());
-        for (int which = 0; which < 2; which++) {
-            double a = frame.time() * TURN % Mth.TWO_PI + which * Math.PI;
-            Vec3 way = new Vec3(Math.cos(a), -0.05, Math.sin(a)), to = from.add(way.scale(BEAM)), across = way.cross(from.add(to).scale(0.5)).normalize();
-            for (int side = -1; side <= 1; side += 2) {
-                corner(out, pose, from, 0.3f);
-                corner(out, pose, to, 0);
-                corner(out, pose, to.add(across.scale(side * 13)), 0);
-                corner(out, pose, from.add(across.scale(side * 1.2)), 0);
-            }
-        }
-        BufferUploader.drawWithShader(out.buildOrThrow());
-        Paint.end();
-    }
-
-    private static void corner(BufferBuilder out, Matrix4f pose, Vec3 at, float alpha) {
-        out.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(1, 0.9f, 0.65f, alpha);
     }
 
     @Override

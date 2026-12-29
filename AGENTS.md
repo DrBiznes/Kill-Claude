@@ -1,7 +1,7 @@
 # Kill Claude
 
 Co-op roguelite built on Minecraft. A **total conversion**: its own main menu and save, no survival worlds, not made to share an install with other content mods.
-NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), Perspective API (camera), Player Animation Library, EMF, Minecraft Cursor, e4mc (invites), client only. Mod id `killclaude`,
+NeoForge 1.21.1, Java 21, GeckoLib 4.9.x, Iron's Arms 'n Artifice (guns), Sable (physics; no Create), Perspective API (camera), Player Animation Library, EMF, Minecraft Cursor, Particle Rain (weather), e4mc (invites), client only. Mod id `killclaude`,
 base package `com.killclaude`.
 
 **This is the start page for every agent.** Claude reads it through `CLAUDE.md`. Change it here, never in a copy. Keep it under 12,000 characters.

@@ -2,37 +2,24 @@ package com.killclaude.client.sky;
 
 import com.killclaude.rooms.content.onboarding.Terraces;
 import com.killclaude.rooms.sculpt.Noise;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
  * Round The Terraces (docs/SKIES.md §2): the sea of clouds, and out of it other garden mountains on every side, with trees, falls and a house or
- * two. A balloon goes round. Now and then a light shower passes, and leaves a rainbow.
+ * two. A balloon goes round. It never rains here.
  */
 final class TerracesScene extends Scene {
     private static final int CELL = 7;
     private static final int GRASS = 0x7FAE4E, MOSS = 0x5F8F43, BLOSSOM = 0xF0A9CB, LEAVES = 0x3F6E36, TRUNK = 0x4A3130, WALL = 0xF1E7D3, ROOF = 0xB3553C, FALL = 0x9ED8EE;
     /** The mountains: x and z in the site, how wide, how high over the clouds. */
     private static final double[][] PEAKS = {{-430, -250, 95, 120}, {-560, 60, 120, 78}, {-380, 330, 70, 52}, {-60, 520, 110, 70}, {330, 400, 80, 96}, {540, 120, 105, 62}, {450, -230, 85, 150}, {150, -520, 130, 175}, {-230, -540, 90, 98}};
-    /** The sky's arc: opposite the sun, as real ones are. Colours from outside to inside. */
-    private static final int[] BOW = {0xF26B5E, 0xF5A256, 0xF6E27A, 0x8FD67E, 0x6FB5EE, 0x9A83DC};
-    private static final float BOW_FAR = 90, BOW_WIDE = 0.74f, BOW_BAND = 0.016f;
 
     private final FarLevel level = new FarLevel("terraces", new Vector3f(1, 1, 1));
     private final CloudSea sea = new CloudSea();
     private final HighClouds clouds = new HighClouds(0x7E44, 300, 0.3f, 0.05f);
-    private final Flakes rain = new Flakes(new Flakes.Kind(20, 0.025f, 0.75f, 0, true), 1500, 0x4A1L);
     private final Flakes petals = new Flakes(new Flakes.Kind(24, 0.12f, 0, 0.9f, true), 160, 0x9E7L);
     private @Nullable VertexBuffer peaks, balloon;
 
@@ -60,8 +47,6 @@ final class TerracesScene extends Scene {
         drop.haze(200, 1250).draw(balloon, origin.x + Math.cos(way) * 330, CloudSea.LEVEL + 118 + 8 * Math.sin(frame.time() * 0.008), origin.z + Math.sin(way) * 330);
         sea.behind(drop, frame, white);
         drop.done();
-        double wet = Skies.strength(Weather.SHOWER), was = Skies.strengthAt(Weather.SHOWER, frame.time() - 700);
-        bow(frame, (float) Math.min(1, Math.max(wet * 0.6, was)) * 0.42f);
         level.draw(frame, reach(frame.eye(), 0));
     }
 
@@ -72,32 +57,7 @@ final class TerracesScene extends Scene {
 
     @Override
     void veil(Frame frame) {
-        double wet = Skies.strength(Weather.SHOWER);
-        rain.draw(frame, wet, new Vec3(-0.1, -0.95, 0.04), new Vec3(0.82, 0.92, 1), 0.42f);
-        petals.draw(frame, 1 - wet * 0.7, new Vec3(-0.045, -0.028, 0.02), new Vec3(1, 0.76, 0.87), 0.9f);
-    }
-
-    private void bow(Frame frame, float alpha) {
-        if (alpha < 0.01f) return;
-        double turn = frame.level().getTimeOfDay(0) * Mth.TWO_PI;
-        // The sun's way is east to west. Its foot points stand a little under the horizon, behind the clouds.
-        Vec3 away = new Vec3(Math.sin(turn), 0, 0.25).normalize(), side = new Vec3(-away.z, 0, away.x);
-        // Laid over the sky, not added to it: added to a bright sky, every colour turns white.
-        Paint.start(false);
-        RenderSystem.disableDepthTest();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        Matrix4f pose = frame.turned();
-        BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        int steps = 48;
-        for (int band = 0; band < BOW.length; band++) for (int i = 0; i < steps; i++) for (int c = 0; c < 4; c++) {
-            float a = Mth.PI * (i + (c == 1 || c == 2 ? 1 : 0)) / steps, r = BOW_WIDE - (band + (c >= 2 ? 1 : 0)) * BOW_BAND;
-            Vec3 at = away.scale(Mth.cos(r)).add(side.scale(Mth.sin(r) * Mth.cos(a))).add(0, Mth.sin(r) * Mth.sin(a), 0).scale(BOW_FAR);
-            float up = Mth.clamp(Mth.sin(a) * 2.2f - 0.1f, 0, 1);
-            out.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor((BOW[band] >> 16 & 255) / 255f, (BOW[band] >> 8 & 255) / 255f, (BOW[band] & 255) / 255f, alpha * up);
-        }
-        BufferUploader.drawWithShader(out.buildOrThrow());
-        Paint.end();
-        RenderSystem.enableDepthTest();
+        petals.draw(frame, 1, new Vec3(-0.045, -0.028, 0.02), new Vec3(1, 0.76, 0.87), 0.9f);
     }
 
     /** Height over the clouds of one mountain at a place, or 0: steep sides, and a few wide terraces at heights of their own. */
