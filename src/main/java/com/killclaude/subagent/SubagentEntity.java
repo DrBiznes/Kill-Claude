@@ -486,6 +486,14 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     // ---- Show ------------------------------------------------------------------------------------------
 
+    /** Hearts, and a wave or its trick. */
+    void petted(@Nullable String trick) {
+        if (!(level() instanceof ServerLevel server)) return;
+        KitFx.particles(server, ParticleTypes.HEART, position().add(0, 0.9, 0), 5, 0.3, 0);
+        KitFx.sound(this, SoundEvents.ALLAY_AMBIENT_WITH_ITEM, 0.6f, 1.3f + random.nextFloat() * 0.3f);
+        play(trick != null && random.nextInt(3) == 0 ? trick : "wave");
+    }
+
     void chirp(float pitch) {
         KitFx.sound(this, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 0.5f, pitch);
     }

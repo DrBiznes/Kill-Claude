@@ -96,6 +96,21 @@ final class RanchPet extends SubagentEntity {
                 : Component.translatable("killclaude.ranch.named", now.name(), now.isA().title(), now.look().title())).withStyle(now.isA().rare() ? ChatFormatting.GOLD : ChatFormatting.WHITE));
     }
 
+    /** Somebody is nice to it. Only its owner's game has it, so nothing is sent. */
+    void petted(net.minecraft.world.entity.player.Player by) {
+        if (one.wrapped()) return;
+        RanchLife.petted++;
+        stop();
+        turn(by.position(), 180);
+        hop(0.3);
+        for (int i = 0; i < 5; i++) level().addParticle(ParticleTypes.HEART, getRandomX(0.7), getY() + 0.7 + random.nextDouble() * 0.4, getRandomZ(0.7), 0, 0.02, 0);
+        level().playLocalSound(getX(), getY(), getZ(), net.minecraft.sounds.SoundEvents.ALLAY_AMBIENT_WITH_ITEM, net.minecraft.sounds.SoundSource.NEUTRAL, 0.6f, 1.3f + random.nextFloat() * 0.3f, false);
+        // Its trick now and then, if it knows one.
+        if (one.trick() != null && random.nextInt(3) == 0) play(one.trick());
+        else play("wave");
+        say(Component.translatable("killclaude.ranch.petted." + (1 + random.nextInt(6))));
+    }
+
     /** Its trick, if it knows one. Only its owner's game has it, so nothing is sent. */
     void showOff() {
         if (one.trick() != null && !one.wrapped()) play(one.trick());

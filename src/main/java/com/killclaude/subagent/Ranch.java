@@ -143,11 +143,13 @@ public final class Ranch {
         int pot = potAt(event.getLevel(), event.getPos());
         Clothes piece = clothesAt(event.getLevel(), event.getPos());
         boolean tag = tagAt(event.getLevel(), event.getPos()), book = bookAt(event.getLevel(), event.getPos());
-        if (pot < 0 && piece == null && !tag && !book) return;
+        Errand errand = errandAt(event.getLevel(), event.getPos());
+        if (pot < 0 && piece == null && !tag && !book && errand == null) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player)) return;
         if (book) RanchBook.open(player);
+        else if (errand != null) sendAll(player, errand);
         else if (pot >= 0) paint(player, PAINTS.get(pot));
         else if (piece != null) dress(player, piece);
         else if (along(player) == null) tell(player, Component.translatable("killclaude.ranch.tag.nobody"));
@@ -190,6 +192,26 @@ public final class Ranch {
     /** On both sides: whether name tags are written there. */
     public static boolean tagAt(Level level, BlockPos at) {
         return HubLayout.of(level) == HubLayout.LAND && at.equals(HubLayout.LAND.world(HubRanch.TAG));
+    }
+
+    /** On both sides: the errand whose column of the board that is, or null. */
+    public static @Nullable Errand errandAt(Level level, BlockPos at) {
+        if (HubLayout.of(level) != HubLayout.LAND) return null;
+        int column = HubRanch.errandAt(at.subtract(HubLayout.LAND.world(BlockPos.ZERO)));
+        return column < 0 || column >= Errand.values().length ? null : Errand.values()[column];
+    }
+
+    /** A click on the board: everybody goes there from now on, or chooses again if that is where all of them go already. */
+    static void sendAll(ServerPlayer player, Errand errand) {
+        if (!Profiles.ready(player)) return;
+        Herd herd = Profiles.get(player, Herd.PART);
+        if (herd.all().stream().noneMatch(one -> one.isA() != null && !one.wrapped())) {
+            tell(player, Component.translatable("killclaude.ranch.board.nobody"));
+            return;
+        }
+        boolean off = Herd.planAll(player, errand);
+        tell(player, off ? Component.translatable("killclaude.ranch.board.off") : Component.translatable(herd.things().open(errand) ? "killclaude.ranch.board.sent" : "killclaude.ranch.board.sent.done", Component.translatable("killclaude.errand." + errand.id())));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, off ? 0.8f : 1.2f);
     }
 
     /** On both sides: whether the rancher's book lies there. */

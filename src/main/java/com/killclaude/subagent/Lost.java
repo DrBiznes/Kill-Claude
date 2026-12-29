@@ -32,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -54,7 +55,38 @@ public final class Lost {
         /** A letter for the box that stands in sight. */
         LETTER,
         /** It was told to wait. It is easier with somebody. */
-        WAIT;
+        WAIT,
+        /** A sandcastle, and five buckets of sand it cannot reach. */
+        CASTLE,
+        /** Five fires that the wind blows out again. All have to burn at once. */
+        FIRES,
+        /** A tune of four notes it has forgotten. It sings it, and somebody plays it back. */
+        ECHO;
+
+        /** Each world has a task of its own (docs/SUBAGENTS.md §4). A world nobody wrote down here gets one of the first three. */
+        static Task of(String world, Random random) {
+            Task any = values()[random.nextInt(3)];
+            return switch (world) {
+                case "terraces" -> COUNT;
+                case "sandbox" -> CASTLE;
+                case "frontier" -> LETTER;
+                case "cold_storage" -> FIRES;
+                case "cache" -> ECHO;
+                case "fine_print" -> WAIT;
+                default -> any;
+            };
+        }
+
+        /** What stands on each of the five places round it, or null for nothing. */
+        @Nullable BlockState thing() {
+            return switch (this) {
+                case COUNT -> Blocks.POTTED_CORNFLOWER.defaultBlockState();
+                case CASTLE -> Blocks.FLOWER_POT.defaultBlockState();
+                case FIRES -> Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false);
+                case ECHO -> Blocks.NOTE_BLOCK.defaultBlockState();
+                default -> null;
+            };
+        }
 
         String id() {
             return name().toLowerCase(Locale.ROOT);
@@ -68,6 +100,11 @@ public final class Lost {
     private static final double THERE = 60, GONE = 80;
     private static final double TALKS = 9, HEARD = 30, BESIDE = 3.5;
     private static final int WAIT_TICKS = 160, LEAVES = 50;
+    /** How long a fire burns before the wind has it, how many notes its tune has, and the ticks between two of them. */
+    private static final int BURNS = 240, NOTES = 4, BEAT = 14;
+    /** The castle, from the ground up. One bucket is one block. */
+    private static final List<BlockState> CASTLE = List.of(Blocks.SANDSTONE.defaultBlockState(), Blocks.CUT_SANDSTONE.defaultBlockState(),
+            Blocks.CHISELED_SANDSTONE.defaultBlockState(), Blocks.SANDSTONE_WALL.defaultBlockState(), Blocks.END_ROD.defaultBlockState());
     /** Helped, it keeps this near to somebody, and pops to their side from further than that. */
     private static final double FOLLOWS = 3.5, POPS = 20;
 
@@ -124,7 +161,9 @@ public final class Lost {
     public static boolean isThing(Level level, BlockPos at) {
         if (level.dimension() != KcIds.RUN) return false;
         BlockState state = level.getBlockState(at);
-        return state.is(Blocks.POTTED_CORNFLOWER) && !level.getEntitiesOfClass(LostEntity.class, new AABB(at).inflate(6)).isEmpty()
+        boolean round = state.is(Blocks.POTTED_CORNFLOWER) || state.is(Blocks.FLOWER_POT) || state.is(Blocks.CAMPFIRE) || state.is(Blocks.NOTE_BLOCK);
+        // Only while it still sits there: one that walks with the party makes nothing of what it passes.
+        return round && !level.getEntitiesOfClass(LostEntity.class, new AABB(at).inflate(6), LostEntity::isPickable).isEmpty()
                 || state.is(Blocks.BARREL) && level.getBlockState(at.below()).is(Blocks.BIRCH_FENCE);
     }
 
@@ -141,6 +180,20 @@ public final class Lost {
         return now == null || !now.decided ? null : new State(now.spot, now.task, now.helped(), now.body);
     }
 
+    /** For tests: the task a run with this seed would have in that world. */
+    public static Task taskOf(String world, long seed) {
+        return Task.of(world, new Random(seed));
+    }
+
+    /** The tune of {@link Task#ECHO}, as numbers of the places round it, and whether it is being sung just now. */
+    public static List<Integer> tune() {
+        return now == null ? List.of() : List.copyOf(now.tune);
+    }
+
+    public static boolean singing() {
+        return now != null && now.run.ticks() < now.sungAt;
+    }
+
     // ---- The one of this layer -------------------------------------------------------------------------
 
     private static final class Here implements SavePart {
@@ -154,6 +207,10 @@ public final class Lost {
         // Only for the moment. Whoever comes back to the run starts its task again.
         private @Nullable LostEntity body;
         private final Set<Integer> counted = new HashSet<>();
+        /** Which fires burn, and until when. */
+        private final java.util.Map<Integer, Integer> lit = new java.util.HashMap<>();
+        private final List<Integer> tune = new java.util.ArrayList<>();
+        private int heard, sungAt;
         private boolean began, settled, atEnd;
         private int waited, leaving, talkAt;
 
@@ -182,7 +239,7 @@ public final class Lost {
             Random random = new Random(HashCommon.mix(run.seed() ^ 0x105DL));
             boolean here = random.nextInt(ONE_IN) == 0 || wanted != null || party.stream().anyMatch(player -> Profiles.get(player, Herd.PART).without() >= Herd.CERTAIN);
             Site.Lost at = spots.get(random.nextInt(spots.size()));
-            Task any = Task.values()[random.nextInt(Task.values().length)];
+            Task any = Task.of(run.world().id(), random);
             if (!here) return;
             spot = at;
             task = wanted != null ? wanted : any;
@@ -202,12 +259,22 @@ public final class Lost {
         private void put() {
             if (spot == null) return;
             mow(spot.feet(), 4);
-            if (task == Task.COUNT) {
-                List<BlockPos> flowers = spot.round();
-                for (int i = 0; i < flowers.size(); i++) {
+            BlockState thing = task.thing();
+            if (thing != null) {
+                List<BlockPos> round = spot.round();
+                for (int i = 0; i < round.size(); i++) {
                     int number = i;
-                    live().set(flowers.get(i), Blocks.POTTED_CORNFLOWER.defaultBlockState());
-                    live().onClick(flowers.get(i), player -> count(player, number));
+                    live().set(round.get(i), thing);
+                    live().onClick(round.get(i), player -> touched(player, number));
+                }
+                if (task == Task.ECHO) {
+                    Random random = new Random(HashCommon.mix(run.seed() ^ 0xEC40L));
+                    tune.clear();
+                    // Never the same twice in a row: that is hard to hear.
+                    while (tune.size() < NOTES) {
+                        int note = random.nextInt(round.size());
+                        if (tune.isEmpty() || tune.getLast() != note) tune.add(note);
+                    }
                 }
             } else if (task == Task.LETTER) {
                 BlockPos box = spot.letterbox();
@@ -256,6 +323,7 @@ public final class Lost {
             if (closest == null) return;
             if (near < TALKS) body.face(closest.position());
             if (task == Task.WAIT && began) waiting(here);
+            if (task == Task.FIRES) wind();
             if (task == Task.LETTER && began && run.ticks() % 10 == 0) {
                 Vec3 box = live().site.world(Vec3.atBottomCenterOf(spot.letterbox())).add(0, 2.4, 0);
                 live().level.sendParticles(ParticleTypes.END_ROD, box.x, box.y, box.z, 2, 0.15, 0.3, 0.15, 0.01);
@@ -334,6 +402,97 @@ public final class Lost {
                 player.displayClientMessage(Component.translatable("killclaude.lost.letter.have"), true);
             }
             body.say(Component.translatable("killclaude.lost.ask." + task.id()));
+            if (task == Task.ECHO && run.ticks() >= sungAt) sing(30);
+        }
+
+        private void touched(ServerPlayer player, int number) {
+            if (helped() || body == null || leaving > 0) return;
+            switch (task) {
+                case CASTLE -> bucket(player, number);
+                case FIRES -> light(player, number);
+                case ECHO -> note(player, number);
+                default -> count(player, number);
+            }
+        }
+
+        /** One bucket is one more block on its castle. */
+        private void bucket(ServerPlayer player, int number) {
+            if (!counted.add(number)) return;
+            BlockPos at = spot.round().get(number);
+            Vec3 from = live().site.world(Vec3.atBottomCenterOf(at));
+            live().set(at, Blocks.AIR.defaultBlockState());
+            live().level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, Blocks.SAND.defaultBlockState()), from.x, from.y + 0.3, from.z, 12, 0.2, 0.2, 0.2, 0);
+            // Two steps off, where it is in nobody's way to a bucket.
+            BlockPos castle = spot.feet().offset(2, counted.size() - 1, -2);
+            live().set(castle, CASTLE.get(counted.size() - 1));
+            live().sound(castle, SoundEvents.SAND_PLACE, 1, 0.8f + counted.size() * 0.1f);
+            body.face(live().site.world(Vec3.atBottomCenterOf(castle)));
+            if (counted.size() == spot.round().size()) done(player);
+            else body.say(line("castle", counted.size()));
+        }
+
+        private void light(ServerPlayer player, int number) {
+            boolean burnt = lit.put(number, run.ticks() + BURNS) != null;
+            if (burnt) return;
+            fire(number, true);
+            live().sound(spot.round().get(number), SoundEvents.FLINTANDSTEEL_USE, 1, 1);
+            if (lit.size() == spot.round().size()) done(player);
+            else if (!body.talking()) body.say(line("fires", lit.size()));
+        }
+
+        private void fire(int number, boolean burns) {
+            live().set(spot.round().get(number), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, burns));
+        }
+
+        /** The wind has every fire in the end, unless all five burn. */
+        private void wind() {
+            if (lit.isEmpty() || helped()) return;
+            for (var fire = lit.entrySet().iterator(); fire.hasNext(); ) {
+                var one = fire.next();
+                if (run.ticks() < one.getValue()) continue;
+                fire.remove();
+                fire(one.getKey(), false);
+                live().sound(spot.round().get(one.getKey()), SoundEvents.FIRE_EXTINGUISH, 0.6f, 1.2f);
+                if (body != null && !body.talking()) body.say(Component.translatable("killclaude.lost.fires.out"));
+            }
+        }
+
+        /** It sings its tune: each note sounds where it belongs. */
+        private void sing(int after) {
+            heard = 0;
+            sungAt = run.ticks() + after + tune.size() * BEAT;
+            for (int i = 0; i < tune.size(); i++) {
+                int number = tune.get(i);
+                live().after(after + i * BEAT, () -> {
+                    if (body == null || helped()) return;
+                    sound(number);
+                    body.face(live().site.world(Vec3.atBottomCenterOf(spot.round().get(number))));
+                });
+            }
+        }
+
+        private void sound(int number) {
+            Vec3 at = live().site.world(Vec3.atBottomCenterOf(spot.round().get(number)));
+            live().sound(spot.round().get(number), SoundEvents.NOTE_BLOCK_BELL.value(), 1.5f, (float) Math.pow(2, (number * 3 - 6) / 12.0));
+            live().level.sendParticles(ParticleTypes.NOTE, at.x, at.y + 1.3, at.z, 0, number / 5.0, 0, 0, 1);
+            live().level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 1.1, at.z, 6, 0.2, 0.2, 0.2, 0.01);
+        }
+
+        private void note(ServerPlayer player, int number) {
+            if (!began) {
+                asked(player);
+                return;
+            }
+            if (run.ticks() < sungAt) return;
+            sound(number);
+            if (tune.get(heard) != number) {
+                body.say(Component.translatable("killclaude.lost.echo.wrong"));
+                sing(50);
+                return;
+            }
+            heard++;
+            if (heard == tune.size()) done(player);
+            else body.say(line("echo", heard));
         }
 
         private void count(ServerPlayer player, int number) {

@@ -5,6 +5,7 @@ import com.killclaude.client.hud.Ui;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
+import com.killclaude.subagent.Errand;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Postcard;
 import com.killclaude.subagent.Ranch;
@@ -59,6 +60,15 @@ final class RanchBoard {
             pose.popPose();
             buffers.endBatch();
         }
+        at = RanchLife.world(HubRanch.ERRANDS);
+        if (camera.closerThan(at, SEEN_FROM) && camera.z > at.z) {
+            pose.pushPose();
+            pose.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+            pose.scale(1, -1, 1);
+            errands(pose, buffers, herd, LevelRenderer.getLightColor(level, BlockPos.containing(at.add(HubRanch.ERRANDS_WIDE / 2, -1.5, 0.5))));
+            pose.popPose();
+            buffers.endBatch();
+        }
         at = RanchLife.world(HubRanch.CARDS);
         if (camera.closerThan(at, SEEN_FROM) && camera.z < at.z) {
             pose.pushPose();
@@ -99,6 +109,34 @@ final class RanchBoard {
                 boolean own = herd.knows(kinds[y], SKINS.get(x));
                 quad(buffers.getBuffer(own ? RenderType.entityCutoutNoCull(SubagentRenderer.texture(SKINS.get(x))) : RenderType.entityCutoutNoCull(WHITE)), pose, left, top, faceWide, faceHigh, own ? -1 : EMPTY, own, light);
                 if (!own) text(pose, buffers, font, Component.literal("?"), left + faceWide / 2, top + faceHigh / 2 - 0.07f, LETTER * 1.6f, UNKNOWN, light, true);
+            }
+        }
+    }
+
+    /** A column for each errand: what it has brought, and the faces of those who are sent there. */
+    private static void errands(PoseStack pose, MultiBufferSource buffers, Herd herd, int light) {
+        Font font = Minecraft.getInstance().font;
+        float all = (float) HubRanch.ERRANDS_WIDE, wide = HubRanch.ERRAND_WIDE;
+        text(pose, buffers, font, Component.translatable("killclaude.ranch.board"), all / 2, 0.14f, LETTER * 2, Ui.IVORY, light, true);
+        text(pose, buffers, font, Component.translatable("killclaude.ranch.board.how"), all / 2, 0.42f, LETTER * 1.1f, Ui.OAT, light, true);
+        long waiting = herd.things().news().size();
+        Component foot = waiting > 0 ? Component.translatable("killclaude.ranch.board.waiting", waiting) : Component.translatable("killclaude.ranch.board.click");
+        text(pose, buffers, font, foot, all / 2, (float) HubRanch.ERRANDS_HIGH - 0.24f, LETTER * 1.1f, waiting > 0 ? 0xFFF2B632 : Ui.OAT, light, true);
+        Errand[] errands = Errand.values();
+        float faceWide = 0.4f, faceHigh = faceWide * 7 / 10;
+        for (int i = 0; i < errands.length; i++) {
+            Errand errand = errands[i];
+            float mid = wide * (i + 0.5f);
+            boolean open = herd.things().open(errand);
+            text(pose, buffers, font, Component.translatable("killclaude.errand." + errand.id()), mid, 0.78f, LETTER * 1.7f, open ? Ui.IVORY : UNKNOWN, light, true);
+            text(pose, buffers, font, Component.translatable(open ? "killclaude.ranch.board.brought" : "killclaude.ranch.board.all", herd.things().brought(errand), errand.brings().size()), mid, 1.06f, LETTER * 1.1f, open ? Ui.OAT : 0xFF8FB573, light, true);
+            List<Herd.One> sent = herd.all().stream().filter(one -> !one.wrapped() && one.isA() != null && one.plan().equals(errand.id())).toList();
+            if (sent.isEmpty()) text(pose, buffers, font, Component.translatable("killclaude.ranch.board.none"), mid, 1.62f, LETTER * 1.1f, UNKNOWN, light, true);
+            // Four in a row, three rows: more than twelve have no room, and the last place says how many.
+            for (int n = 0; n < Math.min(sent.size(), 12); n++) {
+                float left = mid - 2 * (faceWide + 0.05f) + (n % 4) * (faceWide + 0.05f) + 0.025f, top = 1.34f + (n / 4) * (faceHigh + 0.07f);
+                if (n == 11 && sent.size() > 12) text(pose, buffers, font, Component.literal("+" + (sent.size() - 11)), left + faceWide / 2, top + 0.05f, LETTER * 1.3f, Ui.OAT, light, true);
+                else quad(buffers.getBuffer(RenderType.entityCutoutNoCull(SubagentRenderer.texture(sent.get(n).look()))), pose, left, top, faceWide, faceHigh, -1, true, light);
             }
         }
     }

@@ -51,7 +51,7 @@ public final class RanchBookScreen extends Screen {
     private static final List<ItemStack> POTS = List.of(new ItemStack(Blocks.GOLD_BLOCK), new ItemStack(Blocks.ORANGE_WOOL), new ItemStack(Blocks.MAGMA_BLOCK));
     /** What each errand's parcel is on the meadow, in the errands' order. */
     private static final List<ItemStack> PARCELS = List.of(new ItemStack(Items.CHEST), new ItemStack(Items.BRUSH), new ItemStack(Items.PAPER));
-    private static final int IDLE_LINES = 4;
+    private static final int IDLE_LINES = 5;
 
     private int x, y;
     private String picked = "";

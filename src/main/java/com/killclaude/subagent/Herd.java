@@ -340,6 +340,13 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
         Profiles.change(player, PART, herd -> herd.each(key, one -> one.planned(errand)));
     }
 
+    /** All of them go there from now on. @return true if that is where all went already, and now they choose again */
+    static boolean planAll(ServerPlayer player, Errand errand) {
+        boolean off = Profiles.get(player, PART).all.stream().filter(one -> !one.wrapped()).allMatch(one -> one.plan().equals(errand.id()));
+        Profiles.change(player, PART, herd -> herd.with(herd.all.stream().map(one -> one.wrapped() || one.plan().equals(errand.id()) != off ? one : one.planned(errand)).toList()));
+        return off;
+    }
+
     /** A run is over, and the one that was along was there for it. */
     static void ran(UUID player, boolean won) {
         Profiles.change(player, PART, herd -> herd.each(herd.with, one -> one.ran(won)));

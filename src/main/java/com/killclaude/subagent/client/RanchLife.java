@@ -69,6 +69,9 @@ public final class RanchLife {
     /** What is going on, for the robot, which asks from the server's thread. */
     public record Seen(int all, int naps, int playing, List<Vec3> awake, List<Vec3> news) {}
 
+    /** For robots: how often one was petted. */
+    public static volatile int petted;
+
     public static volatile Seen seen = new Seen(0, 0, 0, List.of(), List.of());
 
     private static Seen look() {

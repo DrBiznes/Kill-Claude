@@ -54,10 +54,17 @@ final class LostRobot {
         waitTicks(20);
         picture.accept("lost_" + lost.task().name().toLowerCase(java.util.Locale.ROOT));
         switch (lost.task()) {
-            case COUNT -> lost.spot().round().forEach(flower -> {
+            case COUNT, CASTLE, FIRES -> lost.spot().round().forEach(flower -> {
                 act(() -> click(hub, flower));
                 waitTicks(5);
             });
+            case ECHO -> {
+                until("the lost one to have sung", 200, () -> !Lost.singing());
+                on(Lost::tune).forEach(note -> {
+                    act(() -> click(hub, lost.spot().round().get(note)));
+                    waitTicks(5);
+                });
+            }
             case LETTER -> act(() -> {
                 stand(hub, lost.spot().letterbox().offset(1, 0, 0));
                 click(hub, lost.spot().letterbox().above());

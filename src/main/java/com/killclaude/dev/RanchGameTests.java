@@ -125,6 +125,24 @@ public final class RanchGameTests {
         helper.succeed();
     }
 
+    /** Each world has a finding task of its own, and the board has a column for each errand and nothing beside them. */
+    @GameTest(template = "empty")
+    public static void worldsHaveTheirTask(GameTestHelper helper) {
+        java.util.Set<com.killclaude.subagent.Lost.Task> seen = new java.util.HashSet<>();
+        for (com.killclaude.layout.Layer layer : com.killclaude.layout.Layers.ALL) {
+            com.killclaude.subagent.Lost.Task first = com.killclaude.subagent.Lost.taskOf(layer.id(), 1);
+            for (long seed = 2; seed < 20; seed++) check(helper, com.killclaude.subagent.Lost.taskOf(layer.id(), seed) == first, layer.id() + " has more than one task");
+            check(helper, seen.add(first), layer.id() + " has the task of another world: " + first);
+        }
+        check(helper, seen.size() == com.killclaude.subagent.Lost.Task.values().length, "a task no world has: " + seen);
+        net.minecraft.core.BlockPos corner = net.minecraft.core.BlockPos.containing(com.killclaude.rooms.content.hub.HubRanch.ERRANDS).offset(0, -1, -1);
+        for (int i = 0; i < Errand.values().length * com.killclaude.rooms.content.hub.HubRanch.ERRAND_WIDE; i++) {
+            check(helper, com.killclaude.rooms.content.hub.HubRanch.errandAt(corner.offset(i, 0, 0)) == i / com.killclaude.rooms.content.hub.HubRanch.ERRAND_WIDE, "column " + i + " of the errand board");
+        }
+        check(helper, com.killclaude.rooms.content.hub.HubRanch.errandAt(corner.offset(-1, 0, 0)) < 0 && com.killclaude.rooms.content.hub.HubRanch.errandAt(corner.offset(6, 0, 0)) < 0 && com.killclaude.rooms.content.hub.HubRanch.errandAt(corner.offset(0, -3, 0)) < 0, "the board's posts or foot take a click");
+        helper.succeed();
+    }
+
     /** Every find is new, kinds you miss come first, a super rare one is never far off, and a skin that lives elsewhere isn't found here. */
     @GameTest(template = "empty")
     public static void findsAreNew(GameTestHelper helper) {

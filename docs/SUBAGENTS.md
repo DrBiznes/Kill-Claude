@@ -56,7 +56,14 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 
 **Built** (`subagent/Lost`, one for each layer of a run):
 
-- **Three tasks,** drawn by seed. *Flowers:* click each of five pots, and it counts along. *A letter:* it gives you the letter, and its letterbox glitters within sight. *Waiting:* stay beside it for eight seconds.
+- **Each world has a task of its own** (2026-12-29, §9; `Lost.Task#of`), so the second find is not the first again. All use the corner as it is authored: its feet, five places round it and the letterbox. None is in a branch.
+  - *The Terraces, flowers:* click each of five pots, and it counts along.
+  - *The Sandbox, a sandcastle:* click each of five buckets, and each is one more block on its tower.
+  - *The Frontier, a letter:* it gives you the letter, and its letterbox glitters within sight.
+  - *Cold Storage, five fires:* light all five. The wind has each again after twelve seconds, so they have to burn at once.
+  - *The Cache, a tune:* it sings four notes on five note blocks, and you play them back. A wrong one, and it sings again. Click it to hear it once more.
+  - *Fine Print, waiting:* stay beside it for eight seconds.
+  - A world nobody wrote down there gets flowers, a letter or waiting by seed. A new world should get a task of its own.
 - **It is heard before it is seen,** from 30 blocks. It isn't on the map or the locator bar.
 - **Corners are authored:** `site.lost(id, feet, letterbox)`. The run fills one or none and mows the grass round it. A new layer needs three or more, away from fights, paths and the monument. `LevelChecks` tests that everything about them can be reached. A layer without any counts for nobody.
 - **Helped, it comes along** (2026-12-29, §9; `Lost.Here#follow`). It keeps within a few blocks of whoever in the main area is nearest and pops to their side from further than 20. It goes into no branch: it is gone while nobody is in the main area and back beside the first who returns. Nothing can hurt it, and no crosshair or blade stops at it. What becomes of it is as before: yours when the layer's last boss is beaten, owed if the run ends first.
@@ -79,6 +86,8 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 
 **Errands you send** (**Built**, 2026-12-29, §9). In the book each of yours has three errand slots. Click one, and that is where it goes while you play; the same again lets it choose. Whoever was sent somewhere goes before the others, as long as that place still has something. Nobody has to: with no orders it is as it was.
 
+**The errand board** (**Built**, 2026-12-29, §9; `HubRanch#errands`, `client/RanchBoard`). Right of the rancher's desk, each player's own: a column for each errand with how much of it is brought home and the faces of those sent there, and under it how many wait on the meadow. Click a column and all of yours go there; the same again and they choose.
+
 **Tricks** (**Built**, 2026-12-29, §9; `Herd.One#trick`). One that has been along for a whole run waves, and one that has won a run with you spins. It shows its best trick when you take it along, when a fight is won, when it greets you at the ranch, and when you click it in the book. Tricks are for show and change nothing in a fight. The spin is the animation `spin` in `art/scripts/subagents.py`.
 
 **Its record.** The book writes down for each one how many runs it was along for to their end, how many of those were won, and how many things it brought home. It is only to read (`Herd.One#runs`, `wins`, `errands`). Runs before this was built are not counted.
@@ -86,7 +95,7 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 ## 6. The ranch
 
 On the main island (**Decided**, james), HUB §2a's plot `ranch`. Up to twelve run around in their clothes, the rest nap in the barn. There are a ball, a barrel and a seesaw for them (GAME_DESIGN §1b).
-They greet you with a report. Click one to take it along or send it home, without a menu. The rancher is a Claude. Everybody sees their own at the ranch, and the ones that follow the others.
+They greet you with a report. Click one to take it along or send it home, without a menu. **Sneak and click one to pet it** (**Built**, 2026-12-29): hearts, a line, a wave or its trick, and nothing else. Nothing is counted. Those at home are petted in your own game; the one that is along is real, so the others see it. The rancher is a Claude. Everybody sees their own at the ranch, and the ones that follow the others.
 
 - **Those at home exist only in their owner's game** (`client/RanchLife`), and so do the toys, the album and the paint. The server learns of a click and makes the one that comes along.
 - **Toys:** walk into the ball to kick it. Two ride the seesaw, and whoever sits at the other end flies when you step on it. One runs on top of the rolling barrel. Nothing of it can be broken or pushed out.
@@ -138,10 +147,10 @@ What Monster Hunter's buddies have at home, and what we make of each (**Claude's
 |---|---|---|
 | A board to pick your buddy and its gear | The rancher's book (§6a) | **Built** |
 | Sending buddies out for materials | **Errands you send** (§5): in the book you tell each one whether it shops, digs or travels. Those without orders go as before, so nobody has to | **Built** |
-| The plaza where they live | **Time with them.** Each keeps a small record in the book: runs together, wins, what it brought home (**Built**, §5). Petting one and throwing the ball for it are still to build | Partly **built** |
+| The plaza where they live | **Time with them.** Each keeps a small record in the book: runs together, wins, what it brought home (**Built**, §5). Petting one is **built** (§6). Throwing the ball for it is not, and nobody asked for it yet | **Built** |
 | The dojo | **Tricks, not strength** (§5): a wave after its first whole run with you, a spin after the first win. More tricks need more animations | **Built** |
-| Scouting new buddies | **Finding them** (§4): tasks of each world's own instead of the same three everywhere, still to build. The one you helped walks with the party in its bundle until the last boss, in place of waiting at the monument (**Built**, §4) | Partly **built** |
+| Scouting new buddies | **Finding them** (§4): a task of each world's own instead of the same three everywhere (**Built**). The one you helped walks with the party in its bundle until the last boss, in place of waiting at the monument (**Built**, §4) | **Built** |
 
-**The ranch itself:** the rancher has a desk left of the way in, with his book open on it (`HubRanch#desk`, **built**); a click on the book is a click on him. A board for errands and more to play with are still to build. It waited for the hub's paths and borders, which are merged (PR 259). The yard's tube station belongs to the mail tube thread and the other buildings to the hub buildings plan: only the ranch and what is round it is ours.
+**The ranch itself:** the rancher has a desk left of the way in, with his book open on it (`HubRanch#desk`, **built**); a click on the book is a click on him. The errand board stands right of it (**built**, §5). It waited for the hub's paths and borders, which are merged (PR 259). The yard's tube station belongs to the mail tube thread and the other buildings to the hub buildings plan: only the ranch and what is round it is ours.
 
 **Order:** the book, then errands you send and time with them, then finding, then the ranch's blocks when the hub is free. Each is a pull request of its own that works alone.

@@ -190,6 +190,29 @@ final class RanchScript {
         then(40, p -> check("dressed and painted from the book", body(p) != null && body(p).hat() == Clothes.CROWN && body(p).skin() == SubagentSkin.GOLD, herd(p).all().getFirst() + ""));
         then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.HOME, "", "")));
         then(30, p -> check("sent home from the book", body(p) == null && herd(p).with().isEmpty(), herd(p).with()));
+        // The errand board beside the desk: a click on its first column sends everybody shopping.
+        then(5, p -> net.minecraft.client.Minecraft.getInstance().execute(() -> net.minecraft.client.Minecraft.getInstance().setScreen(null)));
+        then(10, p -> {
+            Vec3 board = HubLayout.LAND.world(HubRanch.ERRANDS);
+            p.teleportTo(p.serverLevel(), board.x + 1.5, Math.floor(board.y) - 4, board.z + 2.8, Set.of(), 180, -8);
+        });
+        then(60, p -> {});
+        click(p -> HubLayout.LAND.world(HubRanch.ERRANDS).add(1, -1.5, -0.05));
+        then(30, p -> check("the board sends everybody shopping", herd(p).all().stream().allMatch(one -> one.plan().equals(com.killclaude.subagent.Errand.SHOPPING.id())), herd(p).all().getFirst() + ""));
+        then(40, p -> {});
+        // A pat: sneaking, a click takes nobody along.
+        // They don't stand still, so a miss gets another go.
+        for (int go = 0; go < 4; go++) {
+            then(5, p -> {
+                Vec3 pet = RanchLife.seen.awake().stream().min(java.util.Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
+                if (pet != null && RanchLife.petted == 0) p.teleportTo(p.serverLevel(), pet.x, pet.y, pet.z + 1.8, Set.of(), 180, 30);
+                PlaygroundSelfTest.holdSneak = true;
+            });
+            then(6, p -> {});
+            click(p -> RanchLife.petted > 0 ? null : RanchLife.seen.awake().stream().min(java.util.Comparator.comparingDouble(p::distanceToSqr)).map(at -> at.add(0, 0.35, 0)).orElse(null));
+        }
+        then(30, p -> check("a pat takes nobody along", body(p) == null && herd(p).with().isEmpty() && RanchLife.petted > 0, herd(p).with() + ", petted " + RanchLife.petted));
+        then(5, p -> PlaygroundSelfTest.holdSneak = false);
         leave();
     }
 
