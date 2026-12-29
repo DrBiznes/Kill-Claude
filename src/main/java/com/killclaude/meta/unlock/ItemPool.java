@@ -42,6 +42,12 @@ public final class ItemPool {
         return lockedFor(host == null ? Unlocked.NONE : Profiles.get(host, Unlocked.PART));
     }
 
+    /** What this player lacks themselves, for the hub's practice range. Nothing where a run would have everything. */
+    public static Set<String> lockedFor(ServerPlayer player) {
+        if (player.server instanceof GameTestServer || everything && Playground.owns(player.server)) return Set.of();
+        return lockedFor(Profiles.ready(player) ? Profiles.get(player, Unlocked.PART) : Unlocked.NONE);
+    }
+
     public static Set<String> lockedFor(Unlocked unlocked) {
         Set<String> out = new HashSet<>();
         for (String item : Unlocks.all().keySet()) if (!unlocked.has(item)) out.add(item);

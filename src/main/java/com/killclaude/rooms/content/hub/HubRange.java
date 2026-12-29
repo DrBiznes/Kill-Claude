@@ -20,32 +20,50 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The training ground (docs/HUB.md §2): an open shed with every weapon on its wall, a field of trodden earth with dummies
+ * The practice range (docs/HUB.md §2c): an armory with its Claude behind the counter, a field of trodden earth with dummies
  * near, far, moving and in a crowd, and over it all the first dummy Claude ever made, which came out a little big.
  *
- * <p>What hangs on the racks and that you may borrow it is {@code world/hub/TrainingGround}'s.
+ * <p>What he hands out, which dummies stand and what he writes on his board is {@code world/hub/TrainingGround}'s.
  */
 public final class HubRange {
     private static final Plot PLOT = Homestead.plot("range");
     private static final int G = PLOT.y(), F = G + 1, CX = PLOT.x(), CZ = PLOT.z();
-    /** The shed: its open sides look at the road and at the field. */
+    /** The armory: its open sides look at the road and at the field. */
     private static final int SX0 = CX - 14, SX1 = CX - 10, SZ0 = CZ - 9, SZ1 = CZ + 9;
 
     /** Whoever is further out than this from the middle has left. */
     public static final Vec3 MIDDLE = new Vec3(CX + 0.5, F, CZ + 0.5);
     public static final double REACH = PLOT.radius() + 3;
 
-    /** The wall blocks weapons hang on, facing east, best seen first. If there are more weapons, the buttons {@link #BACK} and {@link #ON} turn to the others. */
+    /** Where its Claude stands, behind the counter with his back to the racks. */
+    public static final Vec3 KEEPER = new Vec3(SX0 + 1.5, F, CZ + 5.5);
+
+    /** The wall blocks behind him that weapons hang on, facing east. Only to look at: what you take, you take from him. */
     public static final List<BlockPos> RACKS = racks();
 
-    /** On the posts beside the way in, left and right as you look at the wall. */
-    public static final BlockPos BACK = new BlockPos(SX0 + 1, F + 1, CZ + 2), ON = new BlockPos(SX0 + 1, F + 1, CZ - 2);
+    /** His board: two signs at the rail, for the last count and the best. */
+    public static final BlockPos BOARD_LAST = new BlockPos(SX1 - 1, F + 1, CZ - 7), BOARD_BEST = new BlockPos(SX1 - 1, F + 1, CZ - 6);
 
     private static List<BlockPos> racks() {
         List<BlockPos> out = new ArrayList<>();
         // Guns are two blocks long.
-        for (int row : new int[] {1, 2, 0}) for (int side : new int[] {-1, 1}) for (int i = 3; i <= 7; i += 2) out.add(new BlockPos(SX0, F + row, CZ + side * i));
+        for (int row : new int[] {2, 1}) for (int i = 3; i <= 7; i += 2) out.add(new BlockPos(SX0, F + row, CZ + i));
         return List.copyOf(out);
+    }
+
+    /** The dummies his screen puts up and takes away together. */
+    public enum Group {
+        NEAR, FAR, MOVING, CROWD;
+
+        public String id() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /** Which group a dummy of {@link #DUMMIES} is in, or null if it is none of them. */
+    public static Group group(Dummy post) {
+        int i = DUMMIES.indexOf(post);
+        return i < 0 ? null : i < 3 ? Group.NEAR : i < 5 ? Group.FAR : i < 7 ? Group.MOVING : Group.CROWD;
     }
 
     /** In code, so that the robot and the tests can find each kind. All look at the shed. */
@@ -84,7 +102,8 @@ public final class HubRange {
         giant(CX + 13, CZ);
         Lodge.path(s, CX - 18, CZ + 0.5, SX0, CZ + 0.5, G, 2.4);
         Lodge.lawn(s, PLOT, (x, z) -> x >= SX1 && Math.hypot(x - CX, z - CZ) <= 16.2);
-        site.camera("range_out", CX - 26, F + 11, CZ + 18, CX + 4, F + 2, CZ - 1).camera("range_racks", CX - 6, F + 2.6, CZ, SX0, F + 1.6, CZ - 1).camera("range_field", SX1 - 1, F + 2.2, CZ, CX + 10, F + 3, CZ)
+        site.camera("range_out", CX - 26, F + 11, CZ + 18, CX + 4, F + 2, CZ - 1).camera("range_racks", CX - 10.5, F + 1.8, CZ + 0.5, SX0, F + 1.2, CZ + 6).camera("range_stores", CX - 10.5, F + 1.8, CZ + 0.5, SX0, F + 0.8, CZ - 6)
+                .camera("range_front", CX - 22, F + 3, CZ + 3, SX0, F + 2, CZ).camera("range_field", SX1 - 1, F + 2.2, CZ, CX + 10, F + 3, CZ)
                 .camera("range_back", CX + 10, F + 12, CZ - 24, CX - 4, F, CZ + 2);
     }
 
@@ -132,13 +151,38 @@ public final class HubRange {
             // A rail to lean on while you aim, with gaps to walk out.
             else if (z < CZ - 2 || z > CZ + 5) s.set(SX1, F, z, Blocks.SPRUCE_FENCE);
         }
-        for (BlockPos p : List.of(BACK, ON)) {
-            s.set(p.getX(), p.getY(), p.getZ(), facing(Blocks.SPRUCE_BUTTON, Direction.EAST).setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL));
-        }
         for (int d : new int[] {-6, 0, 6}) Lodge.hang(s, SX0 + 2, F + 5, CZ + d, 1);
+        counter();
+        stores();
+        // His board stands in the rail, where whoever shoots from the armory has it beside them.
+        s.box(SX1, F, CZ - 7, SX1, F + 2, CZ - 6, Blocks.SPRUCE_PLANKS);
+        s.wallSign(BOARD_LAST.getX(), BOARD_LAST.getY(), BOARD_LAST.getZ(), Direction.WEST, "killclaude.hub.sign.range_last", 2);
+        s.wallSign(BOARD_BEST.getX(), BOARD_BEST.getY(), BOARD_BEST.getZ(), Direction.WEST, "killclaude.hub.sign.range_best", 2);
+    }
+
+    /** South of the way in: he stands between the racks and a counter, and you ask across it. */
+    private void counter() {
+        int x = SX0 + 2;
+        for (int z = CZ + 3; z <= CZ + 8; z++) s.set(x, F, z, z == CZ + 3 || z == CZ + 8 ? Mix.of(facing(Blocks.BARREL, Direction.UP)) : Mix.of(slab(Blocks.SPRUCE_SLAB, true)));
+        s.set(SX0 + 1, F, CZ + 2, facing(Blocks.SPRUCE_FENCE_GATE, Direction.NORTH));
+        s.set(x, F, CZ + 2, Lodge.POST);
+        s.set(x, F + 1, CZ + 2, Blocks.LANTERN);
+        s.set(x, F + 1, CZ + 8, before ? Blocks.FLOWER_POT : Blocks.POTTED_DANDELION);
         Lodge.clutter(s, SX0 + 1, F, SZ1 - 1, Direction.NORTH);
+    }
+
+    /** North of it: what an armory keeps. Crates of bullets, a stone to sharpen on, and a chest nobody may open but him. */
+    private void stores() {
+        int x = SX0 + 1;
+        for (int z = SZ0 + 1; z <= CZ - 3; z++) {
+            int high = z == SZ0 + 1 || z == CZ - 5 ? 2 : z == CZ - 3 ? 0 : 1;
+            for (int y = 0; y < high; y++) s.set(x, F + y, z, facing(Blocks.BARREL, y == high - 1 && Math.floorMod(z, 2) == 0 ? Direction.UP : Direction.EAST));
+        }
+        s.set(x, F, CZ - 3, facing(Blocks.CHEST, Direction.EAST));
+        s.set(x + 1, F, SZ0 + 1, Blocks.SMITHING_TABLE);
         s.set(SX0 + 3, F, SZ0 + 1, Blocks.GRINDSTONE.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
-        s.sign(SX0 + 3, F, CZ + 2, Direction.WEST, "killclaude.hub.sign.racks", 4);
+        s.set(x, F + 1, CZ - 4, Blocks.TARGET);
+        s.hangingSign(SX0 - 1, F + 3, CZ, Direction.WEST, "killclaude.hub.sign.armory", 1);
     }
 
     /** Twice as tall as a house, straw to the fingertips, with a scarf because it gets cold out here. */

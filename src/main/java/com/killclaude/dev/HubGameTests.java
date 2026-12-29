@@ -12,7 +12,10 @@ import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRange;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
+import com.killclaude.run.kits.Loadouts;
+import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.hub.Hub;
+import com.killclaude.world.hub.loadout.TestLoadout;
 import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.world.hub.TrainingGround;
 import net.minecraft.core.BlockPos;
@@ -83,28 +86,54 @@ public final class HubGameTests {
         });
     }
 
-    /** Borrowing gives the weapon, asking again takes it back, and leaving takes everything. */
+    /** The test loadout (docs/HUB.md §2c): taking and putting back, stacking, trying a kit, and Clear leaves the kit and nothing else. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty")
-    public static void borrowedWeaponsGoBack(GameTestHelper helper) {
+    public static void theTestLoadoutClearsToTheKit(GameTestHelper helper) {
+        ServerLevel level = TestKit.arena(helper);
         ServerPlayer player = fakePlayer(helper.getLevel());
+        BlockPos base = floor(helper, new BlockPos(44, 78, -10));
+        player.teleportTo(level, base.getX() + 0.5, base.getY() + 1, base.getZ() + 0.5, java.util.Set.of(), 0, 0);
         var inv = player.getInventory();
-        inv.clearContent();
-        var bread = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 4);
-        inv.setItem(8, bread);
-        int racks = TrainingGround.weapons(player.server).size();
-        if (racks <= WeaponLoot.all().size()) helper.fail("a weapon has no place on the racks");
-        if (TrainingGround.pages(player.server) * com.killclaude.rooms.content.hub.HubRange.RACKS.size() < racks) helper.fail("the buttons don't reach every weapon");
-        for (int i = 0; i < racks; i++) {
-            TrainingGround.use(player, i);
-            if (count(inv) < 2) helper.fail("nothing borrowed from rack " + i);
-            TrainingGround.use(player, i);
-            if (count(inv) != 1) helper.fail("rack " + i + " left something behind");
+        StartingSet mine = StartingSet.REVOLVER;
+        Loadouts.choose(player, mine);
+        int kit = count(inv);
+        try {
+            if (TestLoadout.holds(player)) helper.fail("a kit counts as taken at the range");
+            for (WeaponLoot.Entry entry : WeaponLoot.all()) {
+                if (TestLoadout.weapon(player, entry.id()) == null || TestLoadout.count(player, entry.id()) != 1) helper.fail("nothing taken of " + entry.id());
+                TestLoadout.weapon(player, entry.id());
+                if (count(inv) != kit || TestLoadout.holds(player)) helper.fail(entry.id() + " left something behind");
+            }
+            String passive = com.killclaude.items.Passive.values()[0].id;
+            for (int i = 0; i < 3; i++) TestLoadout.item(player, passive, true);
+            TestLoadout.item(player, passive, false);
+            if (TestLoadout.count(player, passive) != 2) helper.fail("three copies and one back are " + TestLoadout.count(player, passive));
+            TestLoadout.weapon(player, WeaponLoot.all().getFirst().id());
+            if (TestLoadout.weapon(player, "no_such_weapon") != null) helper.fail("it hands out what does not exist");
+            TestLoadout.kit(player, StartingSet.WAND);
+            if (Loadouts.get(player) != mine) helper.fail("trying a kit changed the one runs start with");
+            if (inv.countItem(StartingSet.WAND.startingItems().getFirst().getItem()) == 0 || TestLoadout.count(player, passive) != 0) helper.fail("a kit to try did not take the place of everything");
+            if (!TestLoadout.clear(player) || TestLoadout.holds(player)) helper.fail("Clear left something from the range");
+            if (count(inv) != kit || !inv.contains(mine.startingItems().getFirst())) helper.fail("after Clear they don't hold their kit and nothing else");
+            if (TestLoadout.clear(player)) helper.fail("Clear found something twice");
+        } finally {
+            TestKit.leave(player);
         }
-        for (int i = 0; i < 4; i++) TrainingGround.use(player, i);
-        TrainingGround.giveBack(player);
-        if (count(inv) != 1 || inv.getItem(8).getCount() != 4) helper.fail("not everything went back, or too much");
-        TestKit.leave(player);
+        helper.succeed();
+    }
+
+    /** His screen puts groups of dummies up and away, and only those. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty")
+    public static void everyDummyIsInAGroup(GameTestHelper helper) {
+        java.util.Set<HubRange.Group> seen = java.util.EnumSet.noneOf(HubRange.Group.class);
+        for (HubLayout.Dummy post : HubLayout.LAND.dummies()) {
+            HubRange.Group group = HubRange.group(post);
+            if (group == null) helper.fail("a dummy his screen can't put away at " + post.at());
+            else seen.add(group);
+        }
+        if (seen.size() != HubRange.Group.values().length) helper.fail("a group without dummies: " + seen);
         helper.succeed();
     }
 
@@ -123,7 +152,7 @@ public final class HubGameTests {
         land.teachers().forEach(t -> spots.add(t.at()));
         for (HubLayout.Dummy d : land.dummies()) for (int i = 0; i <= 12; i++) spots.add(d.at().lerp(d.to(), i / 12.0));
         for (int i = 0; i < 4; i++) spots.add(land.row().add((i - 1.5) * 2.3, 0, 0));
-        for (int i = 0; i < HubRange.RACKS.size(); i++) spots.add(TrainingGround.before(i).subtract(land.origin().getX(), 0, land.origin().getZ()));
+        spots.add(TrainingGround.before().subtract(land.origin().getX(), 0, land.origin().getZ()));
         for (boolean after : new boolean[] {false, true}) {
             Site site = Levels.get(land.id(after)).join();
             java.util.List<Vec3> all = new java.util.ArrayList<>(spots);

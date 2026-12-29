@@ -98,7 +98,7 @@ On the new land, plot `storage` ([HUB.md](HUB.md) §2). `HubStorage` builds it; 
 - **An unlocked item** shows itself with an edge in its tier's colour. Look at it to read its name, tier and what it does.
 - **A locked one** is a gray shape. Look at it for the hint and how far you are.
 - Over the door stands how many you have.
-- **The training ground** beside it has the weapons the host has unlocked.
+- **The practice range** beside it hands out what **you** have unlocked, to try in the hub ([HUB.md](HUB.md) §2c).
 
 ## 5. Trying and testing it
 

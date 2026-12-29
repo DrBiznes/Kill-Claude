@@ -39,10 +39,13 @@ import com.killclaude.run.RunManager;
 import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.Home;
+import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.PracticeDummy;
+import com.killclaude.world.hub.RangePayloads;
 import com.killclaude.world.hub.TrainingGround;
+import com.killclaude.world.hub.loadout.TestLoadout;
 import com.killclaude.world.hub.gate.client.GateClient;
 import com.killclaude.world.hub.gate.client.GateScreen;
 import com.killclaude.world.hub.host.HubClaude;
@@ -503,44 +506,43 @@ public final class HubSelfTest {
         talk(pick.id());
         server("the class is mine", player -> check(Loadouts.get(player) == pick && player.getInventory().contains(pick.startingItems().get(0)), "the teacher did not give me " + pick.id()));
         along(at, 47, 18.5, 54, 18.5, 60, 14.5, 70, 14.5, 71, -8, 73, -17.5, 78, -17.5);
-        int rack = 2;
-        Vec3 stand = TrainingGround.before(rack);
-        walk(stand);
-        BlockPos on = at.world(HubRange.ON);
-        walk(new Vec3(on.getX() + 2.5, stand.y, on.getZ() - 0.5));
-        for (int turn = 0; turn < 3; turn++) {
-            int page = turn;
-            step("the racks " + turn, HubSelfTest::inWorld, 25, () -> {
-                mc.player.setYRot(110);
-                mc.player.setXRot(5);
-            });
-            step("seen", HubSelfTest::inWorld, 25, () -> {
-                shot("walk_racks_" + page);
-                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(on), net.minecraft.core.Direction.EAST, on, false));
-            });
-        }
-        server("round to the first again", player -> check(TrainingGround.pages(player.server) == 3 && TrainingGround.shows(player.serverLevel(), 0), "three presses did not turn the racks once round"));
-        walk(stand);
-        step("take one", HubSelfTest::inWorld, 10, () -> {
-            var pos = at.world(HubRange.RACKS.get(rack));
-            Vec3 eye = mc.player.getEyePosition(), d = Vec3.atCenterOf(pos).subtract(eye);
-            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-d.x, d.z)));
-            mc.player.setXRot((float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
-            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), net.minecraft.core.Direction.EAST, pos, false));
+        // The practice range: ask its Claude for a weapon and two copies of a passive, carry them out of the range, and lose them at the gate.
+        walk(TrainingGround.before());
+        step("at the counter", HubSelfTest::inWorld, 25, () -> {
+            mc.player.setYRot(90);
+            mc.player.setXRot(5);
         });
-        int[] had = {0};
-        server("borrowed", player -> {
-            had[0] = player.getInventory().countItem(TrainingGround.weapons(player.server).get(rack).get().getItem());
-            check(had[0] > 0, "nothing came off the rack");
+        step("seen", HubSelfTest::inWorld, 10, () -> shot("range_counter"));
+        step("ask him", HubSelfTest::inWorld, 10, () -> {
+            ClaudeEntity keeper = null;
+            for (var entity : mc.level.entitiesForRendering()) if (entity instanceof ClaudeEntity claude && claude.skin().startsWith(TrainingGround.KEEPER)) keeper = claude;
+            check(keeper != null, "nobody keeps the range");
+            if (keeper != null) mc.gameMode.interact(mc.player, keeper, InteractionHand.MAIN_HAND);
         });
-        step("in hand", HubSelfTest::inWorld, 15, () -> shot("walk_borrowed"));
+        step("his screen", () -> mc.screen instanceof com.killclaude.client.hubscreen.HubScreen, 15, () -> shot("range_screen_weapons"));
+        String weapon = WeaponLoot.all().getFirst().id(), passive = com.killclaude.items.Passive.values()[0].id;
+        step("take", () -> mc.screen instanceof com.killclaude.client.hubscreen.HubScreen, 5, () -> {
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new RangePayloads.Do(RangePayloads.Action.WEAPON, weapon));
+            for (int i = 0; i < 2; i++) net.neoforged.neoforge.network.PacketDistributor.sendToServer(new RangePayloads.Do(RangePayloads.Action.MORE, passive));
+            // The second tab, by its place on the screen.
+            mc.screen.mouseClicked((mc.screen.width - 400) / 2 + 8 + 64 + 10, Math.max(2, (mc.screen.height - 212) / 2) + 38 + 5, 0);
+        });
+        step("taken", () -> mc.screen instanceof com.killclaude.client.hubscreen.HubScreen, 15, () -> shot("range_screen_items"));
+        step("the dummies", () -> mc.screen instanceof com.killclaude.client.hubscreen.HubScreen, 5, () -> mc.screen.mouseClicked((mc.screen.width - 400) / 2 + 8 + 3 * 64 + 10, Math.max(2, (mc.screen.height - 212) / 2) + 38 + 5, 0));
+        step("seen", () -> mc.screen instanceof com.killclaude.client.hubscreen.HubScreen, 10, () -> {
+            shot("range_screen_dummies");
+            mc.screen.onClose();
+        });
+        server("it is mine to try", player -> check(TestLoadout.count(player, weapon) == 1 && TestLoadout.count(player, passive) == 2, "his screen did not hand out a weapon and two copies"));
+        step("in hand", HubSelfTest::inWorld, 15, () -> shot("range_in_hand"));
         along(at, 78, -17.5, 73, -17.5, 71, -8, 40, -7.5);
-        server("given back", player -> check(player.getInventory().countItem(TrainingGround.weapons(player.server).get(rack).get().getItem()) < had[0] && !TrainingGround.giveBack(player), "a borrowed weapon left the training ground"));
+        server("it came along", player -> check(TestLoadout.count(player, weapon) == 1, "what was taken at the range did not leave it with me"));
         along(at, 0.5, -8, 0.5, -31, 0.5, -54, 0.5, -70, 0.5, -84, 3.5, -87);
         noThanks();
         startRun("walk_gate");
         step("in a run", () -> inWorld() && RunManager.current() != null && mc.player.level().dimension() == KcIds.RUN, 60, () -> shot("walk_run"));
         server("with that class", player -> check(player.getInventory().contains(pick.startingItems().get(0)), "the run did not start with " + pick.id()));
+        server("and nothing from the range", player -> check(!TestLoadout.holds(player), "the test loadout came into the run"));
     }
 
     /** The storage hall ({@code -Pland=unlocks}) before anything is unlocked, with one item earned by doing what it asks, and with everything. */
