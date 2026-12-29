@@ -8,7 +8,7 @@ a playtest is marked with **(fix)**. How a thing works is in the doc of its subj
 - **The Frontier**, a western world, can be tried in the playground, from the stage stop to its last boss, The Express: a locomotive on a turntable that you steer into a buffer. You ride there on
   Minecraft's own horse. The Derby is a race against Odds-On, Few-Shot is a shooting gallery, and Last Call, Short Fuse and The Heist are first versions without their bosses. No run goes there yet.
 - The licenses are inside the mod file.
-
+- Claude no longer talks about a lake in worlds that have none, once both wools are placed. **(fix)**
 - **A boss's intro is skipped together:** jump skips it for the whole party once everybody has pressed it, and the screen says how many have. **(fix)**
 - The camera's way from picking a class into the hub can't be skipped any more. **(fix)**
 
