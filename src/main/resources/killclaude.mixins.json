@@ -22,7 +22,9 @@
   ],
   "client": [
     "client.ActionLineMixin",
+    "client.ChatComponentAccess",
     "client.ChatComponentMixin",
+    "client.ChatScreenAccess",
     "client.GuiAccess",
     "client.HungrySprintMixin",
     "client.ItemDisplayLightMixin",

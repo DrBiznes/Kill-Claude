@@ -8,8 +8,11 @@ public final class ItemTuning {
     public static final int HOTFIX_CHARGES = 3;
     public static final int HOTFIX_HEARTS = 3;
     public static final int HOTFIX_VERSIONS = 5;
-    public static final int HOTFIX_USE_TICKS = 12;
+    /** How long a drink takes. The Hotfix's text says it in seconds. */
+    public static final int HOTFIX_USE_TICKS = 20;
     public static final int HOTFIX_COOLDOWN = 10;
+    /** Of your walking speed while you drink. Vanilla has 0.2 for anything you eat or drink. */
+    public static final float HOTFIX_DRINK_SPEED = 0.6f;
     public static final int SUPPLY_STACK = 16;
 
     // Hearts (COMBAT §2.10)
@@ -18,6 +21,13 @@ public final class ItemTuning {
 
     // Tokens. What an enemy is worth is in director/Economy.
     public static final int MAX_COINS_PER_KILL = 8;
+    /**
+     * Whether a kill drops coins for each player, which only they see and collect. False is how it was until b7: one set of coins,
+     * and a collected one pays the whole party. What a player earns is the same either way (docs/LOOT.md §4).
+     */
+    public static final boolean OWN_COINS = true;
+    /** A player further from a kill than this, in blocks, is paid their part at once: they would never find the coins. */
+    public static final double COIN_OWN_RANGE = 32;
     public static final double COIN_MAGNET_RANGE = 6;
     public static final double COIN_COLLECT_RANGE = 1.3;
     /** Coins pop out and are visible for a moment before they fly to anyone. */

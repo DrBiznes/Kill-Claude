@@ -49,7 +49,20 @@ public final class MeleeModule {
             Hit.sweep(KATANA_REACH, KATANA_ARC, KATANA_DAMAGE, KATANA_TICKS, Move.DRAW_LEFT).way(Hit.Way.FROM_LEFT).push(0.2, 0.05).step(KATANA_STEP),
             Hit.sweep(KATANA_REACH, KATANA_LAST_ARC, KATANA_LAST_DAMAGE, KATANA_LAST_TICKS, Move.DRAW_DOWN).way(Hit.Way.BOTH).push(0.5, 0.2).step(0.35).hitStop(3)), new Quickdraw());
 
-    public static final List<DeferredItem<MeleeItem>> ALL = List.of(POINTER, TAB_AND_SHIFT, LEGACY_CODE, GIT_PULL, BAN_HAMMER, ZERO_LATENCY);
+    public static final DeferredItem<MeleeItem> SINGULARITY = weapon("singularity", Tier.LEGENDARY, Chain.of(LooseHits.SLAB, 0.5,
+            Hit.sweep(HEAVY_REACH, HEAVY_ARC, HEAVY_DAMAGE, HEAVY_TICKS, Move.SLAB_RIGHT).way(Hit.Way.FROM_RIGHT).lands(HEAVY_LANDS).push(1, 0.25).hitStop(5),
+            Hit.sweep(HEAVY_REACH, HEAVY_ARC, HEAVY_DAMAGE, HEAVY_TICKS, Move.SLAB_LEFT).way(Hit.Way.FROM_LEFT).lands(HEAVY_LANDS).push(1, 0.25).hitStop(5),
+            Hit.sweep(CRUSH_REACH, CRUSH_ARC, CRUSH_DAMAGE, CRUSH_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(CRUSH_LANDS).push(0.7, 0.4).step(0.2).hitStop(6).landing(Move.SLAB_DOWN)), new Collapse());
+
+    public static final DeferredItem<MeleeItem> HARD_FORK = weapon("hard_fork", Tier.LEGENDARY, Chain.of(LooseHits.THRUST, 1.1,
+            tine(), tine(),
+            Hit.thrust(LONG_TINE_REACH, TINE_WIDTH, LONG_TINE_DAMAGE, LONG_TINE_TICKS, Move.LONG_THRUST).push(0.9, 0.2).step(0.25).hitStop(4)), new Fork());
+
+    public static final List<DeferredItem<MeleeItem>> ALL = List.of(POINTER, TAB_AND_SHIFT, LEGACY_CODE, GIT_PULL, BAN_HAMMER, ZERO_LATENCY, SINGULARITY, HARD_FORK);
+
+    private static Hit tine() {
+        return Hit.thrust(TINE_REACH, TINE_WIDTH, TINE_DAMAGE, TINE_TICKS, Move.THRUST).push(0.35, 0.05).hitStop(3);
+    }
 
     private static Hit thrust() {
         return Hit.thrust(THRUST_REACH, THRUST_WIDTH, THRUST_DAMAGE, THRUST_TICKS, Move.THRUST).push(0.3, 0.05);

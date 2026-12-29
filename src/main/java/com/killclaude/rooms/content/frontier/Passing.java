@@ -31,9 +31,11 @@ public final class Passing {
     /** Blocks a tick: sixteen a second. */
     static final double SPEED = 0.8;
     static final int PIECE = 40, STEP = 5, NEAR = 100;
-    static final int BEND_EVERY = 600, BEND_WARNS = 30, BEND_LASTS = 60;
-    /** What a bend adds to a loose thing, in blocks a second every other tick, and to a player in the air, in blocks a tick. */
-    static final double BEND_PUSH = 1.5, BEND_PLAYER = 0.07;
+    static final int BEND_EVERY = 600, BEND_WARNS = 60, BEND_LASTS = 60;
+    /** How far the land a hundred blocks up the line stands to the inside in a bend. */
+    static final double CURVE = 30;
+    /** What a bend adds to a loose thing, in blocks a second every other tick. Players are never pushed (PLAYTESTS, b6). */
+    static final double BEND_PUSH = 1.5;
     private static final String TAG = "kc_passing";
     private static final Block[] GROUND = {Blocks.RED_SAND, Blocks.TERRACOTTA, Blocks.SMOOTH_RED_SANDSTONE, Blocks.ORANGE_TERRACOTTA};
     private static final Block[] ROCK = {Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.SMOOTH_RED_SANDSTONE};
@@ -44,14 +46,15 @@ public final class Passing {
 
     static void start(LiveSite live, int floor, int from, int to, List<String> loose) {
         Map<Integer, List<Part>> pieces = new HashMap<>();
-        live.after(STEP, () -> step(live, floor, pieces, 0));
-        live.after(BEND_EVERY / 2, () -> bend(live, floor, from, to, loose, 1));
+        double[] curve = {0};
+        live.after(STEP, () -> step(live, floor, pieces, curve, 0));
+        live.after(BEND_EVERY / 2, () -> bend(live, floor, from, to, loose, curve, 1));
     }
 
     // ---- The land -------------------------------------------------------------------------------
 
-    private static void step(LiveSite live, int floor, Map<Integer, List<Part>> pieces, long ticks) {
-        live.after(STEP, () -> step(live, floor, pieces, ticks + STEP));
+    private static void step(LiveSite live, int floor, Map<Integer, List<Part>> pieces, double[] curve, long ticks) {
+        live.after(STEP, () -> step(live, floor, pieces, curve, ticks + STEP));
         List<ServerPlayer> here = live.playersHere();
         if (here.isEmpty()) {
             pieces.values().forEach(piece -> piece.forEach(part -> part.entity().discard()));
@@ -76,7 +79,9 @@ public final class Passing {
             List<Part> piece = pieces.get(index);
             if (piece == null) pieces.put(index, piece(live, floor, index, z));
             else for (Part part : piece) {
-                Vec3 to = live.site.world(new Vec3(part.x(), part.y(), z + part.z()));
+                // In a bend the line curls to the inside, ahead and behind: the further off, the more.
+                double along = z + part.z() - (low + high) / 2;
+                Vec3 to = live.site.world(new Vec3(part.x() - curve[0] * CURVE * along * along / 10000, part.y(), z + part.z()));
                 part.entity().setPos(to);
                 part.entity().hasImpulse = true;
             }
@@ -125,9 +130,9 @@ public final class Passing {
 
     // ---- The bends ------------------------------------------------------------------------------
 
-    /** A warning, then three seconds in which everything loose slides to the outside, and so does whoever is in the air. */
-    private static void bend(LiveSite live, int floor, int from, int to, List<String> loose, int side) {
-        live.after(BEND_EVERY, () -> bend(live, floor, from, to, loose, -side));
+    /** A warning, then three seconds in which everything loose slides to the outside. */
+    private static void bend(LiveSite live, int floor, int from, int to, List<String> loose, double[] curve, int side) {
+        live.after(BEND_EVERY, () -> bend(live, floor, from, to, loose, curve, -side));
         List<ServerPlayer> here = live.playersHere();
         if (here.isEmpty()) return;
         for (ServerPlayer player : here) {
@@ -135,17 +140,30 @@ public final class Passing {
             live.level.playSound(null, player.blockPosition(), SoundEvents.GRINDSTONE_USE, net.minecraft.sounds.SoundSource.BLOCKS, 1.5f, 0.5f);
         }
         bends++;
+        if (!live.facts().has("said", "bend")) {
+            live.facts().mark("said", "bend");
+            live.run.say(Component.translatable("killclaude.frontier.bend.why"));
+        }
+        // The land shows it first: the line curls away over the warning, stays so, and straightens after.
+        int whole = BEND_WARNS + BEND_LASTS;
+        for (int tick = 0; tick <= whole + 40; tick += STEP) {
+            double much = tick < BEND_WARNS ? tick / (double) BEND_WARNS : tick <= whole ? 1 : 1 - (tick - whole) / 40.0;
+            live.after(tick, () -> curve[0] = side * much);
+        }
+        // And the floor: dust blown across the open cars, the way things will go.
+        for (int tick = 0; tick < whole; tick += 4) live.after(tick, () -> {
+            for (ServerPlayer player : live.playersHere()) {
+                if (!onTrain(live, player, floor, from, to)) continue;
+                live.level.sendParticles(player, net.minecraft.core.particles.ParticleTypes.CLOUD, false, player.getX() - side * 2, player.getY() + 0.2, player.getZ() + 3, 0, side, 0, 0, 0.5);
+                live.level.sendParticles(player, net.minecraft.core.particles.ParticleTypes.CLOUD, false, player.getX() - side * 2, player.getY() + 0.2, player.getZ() - 2, 0, side, 0, 0, 0.5);
+            }
+        });
         for (int tick = BEND_WARNS; tick < BEND_WARNS + BEND_LASTS; tick += 2) live.after(tick, () -> {
             for (String id : loose) {
                 UUID body = live.bodyId(id);
                 Vec3 at = body == null ? null : SableBridge.position(live.level, body);
                 // Up to the car's edge and no further: what goes over it is pushed by somebody, not by the bend.
                 if (at != null && side * (at.x - live.site.origin.getX() - 0.5) < 1.6) SableBridge.addVelocity(live.level, body, new Vec3(side * BEND_PUSH, 0, 0));
-            }
-            for (ServerPlayer player : live.playersHere()) {
-                if (player.onGround() || player.isSpectator() || !onTrain(live, player, floor, from, to)) continue;
-                player.setDeltaMovement(player.getDeltaMovement().add(side * BEND_PLAYER * 2, 0, 0));
-                player.hurtMarked = true;
             }
         });
     }

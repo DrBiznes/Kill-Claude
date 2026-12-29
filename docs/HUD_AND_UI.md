@@ -163,7 +163,7 @@ the main area) he naps. **Not built:** the hacking shows on this face too, more 
 - **One bar for the mood he is in,** in the colour of the next. When it is full he is worse. Six small marks under it say how far the whole run has come.
 - **The next mood by name and the time until it,** counted down in minutes and seconds. The game only sends where the difficulty stands, so the HUD works the pace out from how fast it rises; a step all at once (a branch done, a new layer) doesn't count.
 - **The last ten seconds** tick out loud, the time and the box's edge blink red, and he shakes.
-- **When it turns,** a bell, and a title (§2t) for three seconds: *Claude is Eager*, *Everything just got harder. The clock keeps running.*
+- **When it turns,** a bell, and a title (§2v) for three seconds: *Claude is Eager*, *Everything just got harder. The clock keeps running.*
 - **Stopped:** grey, and it says *Clock stopped*. **At the last mood** the bar stays full and red: *It only gets worse*.
 
 **He speaks from here** (`client/hud/ClaudeBox`, 2026-12-28). A box opens under the word, the letters are typed with small beeps, his mouth moves, and he looks as he feels: smile, delighted, worried, smug, sad. A star
@@ -201,6 +201,8 @@ Silent, because they only change a number all the time: Headroom, Low Latency, S
   and one free slot while you carry something that fits there. The list gets wider, up to 9 columns, when it is long.
 - **Middle, you,** with what you wear.
 - **Right, one card** for the item you point at (`client/pack/ItemCard`): it stays in its place, so it never covers what you point at. Below it your stats; the part of a stat the item gives turns clay. A weapon with a lot to say takes the room of the stats.
+  The card is two fifths of the window wide, between 128 and 200, and gives way to the list and to you in the middle (james, 2026-12-29: "maybe give it more space"). A sentence of several lines stands a little apart from the next, so
+  what LMB does, what RMB does and what copies add can each be found; rows of numbers stay together.
 - **The hotbar and the offhand** are the HUD's own, at the same place, and work.
 - The party, the map and the difficulty hide while it is open (`HudClient.covered`).
 
@@ -227,9 +229,10 @@ Drawn over the live view of the party in the hub, so all of it is dark panels at
 - **Classes:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
   means "you can't press this", and it isn't solid clay, because that is the mouse.
 - **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
-  You can switch as often as you like. The mouse stays where it is.
+  You can switch as often as you like. The mouse stays where it is. A sentence too long for its four rows is drawn smaller before any of it is left out (`hubscreen/Parts.text`; b6 cut the Revolver's off).
 - **Play** is the one main action, so it is the tallest button, right of that panel.
-- **Address:** top right, with Copy under it. The star thinks while the address is on its way.
+- **Invite link:** top right. While the host waits alone it is a card: *Invite link copied!*, the link, what to do with it, and **Copy link again**; its edge turns ivory for a moment each time it is copied.
+  With a friend in the row it is one line with **Copy link** under it. The star thinks while the link is on its way.
 
 ## 2i. What an item in a chest does (`client/hud/ItemLine`)
 
@@ -270,7 +273,7 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 - **Kept** in `config/killclaude-hud.json`, as shares of the screen, so another window size or GUI scale keeps a part where it was put. Never off the screen.
 - **How:** a part's drawing stands between `Part.begin(g)` and `Part.end(g)`, which move and scale it about the corner or edge of the screen it belongs to. The minimap is Diorama's, so it is moved through its settings, and its sizes go in steps of 8.
 - Claude's box stands under the map while the map is where it always was. Once the map is moved, the box keeps its place and is moved by itself.
-- Not moved with their part: vanilla's effect icons (they stay under where Claude's box is by default). Titles (§2t) don't move.
+- Not moved with their part: vanilla's effect icons (they stay under where Claude's box is by default). Titles (§2v) don't move.
 
 ## 2o. Claude's offers (`client/hud/OfferHud`, [AI_DIRECTOR.md](AI_DIRECTOR.md) §4)
 
@@ -287,7 +290,7 @@ Asked for by james (playtest of 28 Dec): "improved ui for post game like dying a
 
 - **Down:** the screen's top and bottom go grey, and a red-edged box where the hotbar was says *You're down*, what brings you back (the server's own reason: the boss, the finished branch, the quiet), how many teammates are still up, and that you can fly meanwhile. The party frames stay.
 - **Watching** (in a run you are not part of): the same box in oat, without the grey: *Watching*, and that the pause menu takes you back.
-- **A layer is passed:** only a title (§2t) for three seconds, *Passed*. The bands stayed far too long for something that is not an end (james, b6).
+- **A layer is passed:** only a title (§2v) for three seconds, *Passed*. The bands stayed far too long for something that is not an end (james, b6).
 - **The run is decided:** two dark bands close on the picture like the end of a film, with a line of the verdict's colour (gold for a win, red for a loss), the verdict four times the size between them, its second line under it, and a star that waits. It stays until the way out, eight seconds at most. Not for leaving, and not in the ending, which has its own.
 - **Back in the hub, the page:** verdict and layer as the heading, then everything the chat says about the run (time, wools, rooms, enemies, chests, your damage and Tokens, finds, the seed) and *Continue*. Only after a win or a loss. The chat still gets the lines. **After a win the credits wait** for this page to be closed (§6a): they never open over another screen.
 - One payload for all three moments (`RunScreenPayload`: DOWN, OVER, RESULTS).
@@ -304,7 +307,7 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 - **Built with it:** the storekeeper's ledger (`meta/unlock/client/LedgerScreen`: pages as a row of tabs over the grid, a switch for *all*, *to do*, *done*, an item on the stage, the task and its bar on the right) the kit teachers' screen (`world/hub/kits/client/KitScreen`: no grid, three stages side by side with a row of slots and a button under each) and the curator's bestiary (`world/hub/keepsakes/client/BestiaryScreen`: two pages as tabs, a figure in every cell and a cloth for who is still unknown). A robot has photographed all three. The book itself moves over when the ranch thread has a quiet moment.
 - **Tabs and buttons of ours** are a box of `SLATE_2` with the same edges as a cell: ivory for the one that is on, clay under the mouse. The ledger and the bestiary each draw their own for now; the next one is the moment to move them into `Parts`.
 
-## 2t. Titles (`client/hud/Titles`)
+## 2v. Titles (`client/hud/Titles`)
 
 **Decided** (james, playtest of b6: "one unified title presentation system"; Minecraft's titles clashed with our look, and the difficulty banner was drawn under other things).
 
@@ -314,13 +317,26 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 - **On top of everything:** above every other HUD layer, and over an open screen (inventory, map, chat).
 - A newer title replaces the one showing.
 
-## 2u. Text has to fit
+## 2w. Text has to fit
 
 **Decided** (james, b6: "text not resizing to fit the window on different gui scales or just at all"). At GUI scale 4 in a small window the screen is 320 gui pixels wide, and a box made for 854 runs off it.
 
 - **A box is never wider than the room it has:** `Ui.room(g, wanted, margin)`. Boxes at the left edge (Claude's offer, what he says) stop before the middle of the screen.
 - **A line that must stay one line** is drawn with `Ui.fitted`: whole if it fits, shrunk down to 75% if that makes it fit, else cut with three dots. Anything longer than a label is wrapped instead.
 - Used by titles, the party frames, the offer, down and watching, the end-of-run page, the layout screen. New HUD text uses them too; so do the chat and the item cards.
+
+## 2t. Chat (`client/chat`)
+
+Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the minecraft chat that works with our ui and game so stuff doesnt overlap all the time with the out of place vanilla chat". How it looks is **Claude's call**.
+
+- **Minecraft still receives, keeps and sends every message.** Only what is drawn is ours. So commands with their suggestions, the history on the arrow keys, links, other mods' lines (e4mc's invite), typing to Claude and his lines all work as before. Enter opens it, slash opens it on a command (§6d).
+- **The lines** stand bottom left, above the hotbar's row and under Claude's offers: 220 wide, at most 90 high (ten lines), less on a small window. Ivory with a shadow, nothing behind them (Minecraft's *text background opacity* still puts a dark bar there for whoever wants one, and *chat opacity* and *chat: hidden* still count). A line stays ten seconds and fades in the last one.
+- **Open,** the lines get one of our dark boxes, which grows upward to twenty lines or the top of the screen, and the typing row sits under it with a clay edge and the star. The wheel scrolls three lines (one with Shift), Page Up and Page Down a page; a clay mark on the right edge says how far up you are. Being a screen, the open chat may stand over the offer box and anything else.
+- **Names:** a player's line reads `Name: words` with the name in teal, the way Claude's reads with his in clay (`Says.chat`). Minecraft's `<Name>` is gone.
+- **It is a part of the HUD** (`HudLayout.Part.CHAT`, §2n): moved and sized in the layout screen, and the typing row and the list of commands come along. Minecraft's own chat width, height and scale settings do nothing any more.
+- **Hidden** under our inventory and the pause menu, like the rest of the HUD. In the lobby it stays, lifted above the buttons as before (`CustomizeGuiOverlayEvent.Chat` is still asked, so whoever moved Minecraft's chat moves ours).
+- **Not there:** the coloured bar and icon Minecraft puts beside unsigned or changed messages. This game is played with friends.
+- **Playground:** HUD, **Chat** fills it with seven lines. `KC_SELFTEST_ONLY='chat'` does that, opens it, scrolls, moves and sizes it, about a minute.
 
 ## 2l. The crosshair (`client/hud/Crosshair`)
 
@@ -442,7 +458,9 @@ does is in GAME_DESIGN §2.1.
   instead of giving way to *Taswell*. The menu robot listens to the sound channels all the way through and fails on two.
 - **When it switches.** `Run` calls `Home.saveClaude` when a whole run is won, never in practice. Until the ending is
   in `Layers.ENDING`, that is the win of the last layer. The flag is in the host's save, so a guest's own menu does not change yet.
-- **Join a friend** (`JoinFriendScreen`). One address field.
+- **Join a friend** (`JoinFriendScreen`; asked by james, 2026-12-29: ours, not Minecraft's address screen). A second sheet of the blue paper lies where the plan lay, and the bench goes on behind it.
+  One line to write on, **Paste**, **Join** and **Back** as rooms. An invite link that is already in the clipboard is filled in and said so; what is pasted loses its `https://`, brackets and spaces.
+  Connecting and a failed connection are still Minecraft's screens. `gradlew runMenuSelfTest -Ponly=join` checks it at four window sizes.
 - **Continue** says which layer the run is in and how long it has taken, and leads straight back into it. With friends you go through Host Multiplayer and the hub's gate instead; its tip says so.
 - **Pause menu** (`KcPauseScreen`; **Decided**, james, 2026-12-28). Left, a small floor plan like the main menu's: Back to game, Items, Map, Settings, Mods, Achievements ([ACHIEVEMENTS.md](ACHIEVEMENTS.md)), Invite friends or Copy address, with friends Players, and Save and quit (a guest: Leave the party).
   Someone who watches has Back to the hub instead of Items. No advancements, statistics or Open to LAN.
@@ -501,7 +519,7 @@ does is in GAME_DESIGN §2.1.
 - **The screen** (`changelog/client/ChangelogScreen`) is an ivory page (§1): versions down the left, newest first, with a star on the one you have; the chosen one on the right.
   It opens on yours. A version with several headings lists them under its name, a click scrolls there, and the one you are reading is marked.
   Wheel, a bar to drag, arrows, Page keys, Home and End scroll; left and right change the version. Fixes begin with a green *Fixed:*.
-- **One entry per version** (james, 2026-12-28): 0.2.0-b5 and every other build of 0.2.0 read the entry `0.2.0`, which has the star. The dot goes by the whole build name, so each build lights it again. The old `After ..., being made` heading is still understood.
+- **One entry per version.** The star is on the entry of the version you have, and the dot comes back with every new one. A build named `0.2.0-b5` still reads the entry `0.2.0`; from 0.2.1 on there are no such builds ([CHANGELOG.md](CHANGELOG.md)).
 - **Test:** `gradlew runMenuSelfTest -Ponly=menu` opens it and takes `changelog*.png`.
 
 ### 6d. Starting options (`client/FirstOptions`, james, 2026-12-28)

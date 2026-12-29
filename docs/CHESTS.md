@@ -54,7 +54,8 @@ A gun always brings ammo on top. Supply chests stand in branches, the big one op
 - **They don't land on the ground** as in Risk of Rain 2 (**Claude's call**, james left it open). What is in the chest is yours alone and you take what you want of it, so it stays where your eyes already are, and nothing rolls off an edge.
 - **Never in the way.** The first item comes within a second (golden 1.2), everything is up within 2.6 s (the big chest takes 3.3, it opens once). Supply chests skip the straining, because they are opened in a fight. No fixed camera, no screen, and you can walk off at any time.
 - **The press that opens it doesn't count as holding,** or whoever lets go late never sees what was in it.
-- **Only you see your items.** Friends see the chest open for about three seconds with the glow of its rarity. Then it is shut again for them, with its price.
+- **Only you see your chest open, and your items.** For your friends it stays shut, with its price (james after b6, 2026-12-29: a chest somebody else opened looked like one you had opened yourself). Before, they saw it open for about three seconds with the glow of its rarity.
+  With Greed they still do, because then it is empty for them too. A Legendary is still told in the chat.
 - **It works with a weapon in hand.** A click on a chest, a shrine or a shop shelf never swings or shoots.
 - **Nothing gets lost:** the server rolls and pays once, on use, and writes it down before anything is shown. A disconnect, a death or leaving the run can't lose or double an item.
 
