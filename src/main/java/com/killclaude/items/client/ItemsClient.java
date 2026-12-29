@@ -38,6 +38,7 @@ public final class ItemsClient {
         PackSlots.init();
         SwapClient.init(modBus);
         TierLook.init(modBus);
+        modBus.addListener(ProcParticle::register);
         TokensPayload.onReceive = ItemHud::set;
         KcNetwork.onHookLoose = payload -> HookLoose.told(payload.bodies());
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->

@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -26,6 +27,9 @@ public enum Passive {
     // Passives
     HEADROOM("headroom", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY)),
     LOW_LATENCY("low_latency", Tier.COMMON, Stacking.upTo(20), BuildTag.of(BuildTag.RAPID, BuildTag.GUN, BuildTag.MELEE)),
+    /** The plain ones for speed (docs/COMBAT_AND_ITEMS.md §3): legs, and a little of legs and hands both. Low Latency is the one for hands. */
+    SHORTCUT("shortcut", Tier.COMMON, Stacking.upTo(3), BuildTag.of(BuildTag.SPEED)),
+    TURBO_BUTTON("turbo_button", Tier.COMMON, Stacking.upTo(3.5), BuildTag.of(BuildTag.SPEED, BuildTag.RAPID)),
     AUTOCOMPLETE("autocomplete", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID)),
     STACK_TRACE("stack_trace", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT)),
     WARM_CACHE("warm_cache", Tier.COMMON, Stacking.upTo(6), BuildTag.of(BuildTag.WAND, BuildTag.AREA)),
@@ -178,6 +182,12 @@ public enum Passive {
                 stat(sheet, Stat.ATTACK_SPEED, Op.ADD, n * ItemTuning.LOW_LATENCY_SPEED, n);
                 gun(player, "fire_rate", n * ItemTuning.LOW_LATENCY_SPEED);
             }
+            case SHORTCUT -> legs(player, sheet, n * ItemTuning.SHORTCUT_SPEED);
+            case TURBO_BUTTON -> {
+                stat(sheet, Stat.ATTACK_SPEED, Op.ADD, n * ItemTuning.TURBO_SPEED, n);
+                gun(player, "fire_rate", n * ItemTuning.TURBO_SPEED);
+                legs(player, sheet, n * ItemTuning.TURBO_SPEED);
+            }
             case LAZY_LOADING -> gun(player, "reload_speed_multiplier", n * ItemTuning.LAZY_LOADING_SPEED);
             // Luck helps here too, but ammo never gets freer than the item's own limit.
             case RETRY -> gun(player, "ammo_consume_chance", -Math.min(stacking.limit() * ItemTuning.RETRY_CHANCE, Luck.chance(n * ItemTuning.RETRY_CHANCE, Luck.of(player))));
@@ -226,6 +236,19 @@ public enum Passive {
     private void stat(StatSheet sheet, Stat stat, Op op, double value, double n) {
         if (n > 0) sheet.setModifier(source, stat, op, value);
         else sheet.removeModifiers(source);
+    }
+
+    /**
+     * Movement speed, as a share of what they have. The sheet has it for the inventory's numbers; what moves the player is
+     * vanilla's attribute, which their own client reads. Sprinting multiplies what this leaves.
+     */
+    private void legs(ServerPlayer player, StatSheet sheet, double amount) {
+        if (amount > 0) sheet.setModifier(source, Stat.MOVE_SPEED, Op.ADD, amount);
+        else sheet.removeModifiers(source);
+        AttributeInstance instance = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (instance == null) return;
+        if (amount > 0) instance.addOrUpdateTransientModifier(new AttributeModifier(source, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        else instance.removeModifier(source);
     }
 
     /**

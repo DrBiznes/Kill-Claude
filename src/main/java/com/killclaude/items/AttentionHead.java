@@ -44,6 +44,11 @@ final class AttentionHead {
         for (int i = 1; i <= points; i++) {
             KitFx.particles(player.serverLevel(), focus >= 1 ? KitFx.TEAL : KitFx.TEAL_SMALL, from.add(path.scale(i / (double) points)), 1, 0, 0);
         }
+        // At full focus the shot is a stroke of light, and it shows where it lands.
+        if (focus >= 1) {
+            ProcFx.arcFrom(player.serverLevel(), from, from.add(path));
+            ProcFx.strike(player.serverLevel(), from.add(path), 3);
+        }
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_HIT, 0.35f, 1.1f + 0.9f * focus);
         Combat.api().damage(DamageEvent.of(player, target, Passive.ATTENTION_HEAD.source, DamageEvent.Kind.RANGED, damage).hitStop(0).proc(0.5, 1));
     }

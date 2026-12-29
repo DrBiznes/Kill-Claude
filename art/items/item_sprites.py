@@ -98,6 +98,13 @@ item("low_latency", [  # a lightning bolt
     "....kYYyyk......", "....kYyyykkkk...", "...kYYyyyyyyk...", "...kkkkkYyyk....",
     "......kYyyk.....", ".....kYyyk......", ".....kYyk.......", "....kYyk........",
     "....kyk.........", "....kk..........", "................", "................"])
+item("shortcut", [  # a key with the arrow that a shortcut's icon has
+    "................", ".kkkkkkkkkkkkkk.", ".kwwwwwwwwwwwWk.", ".kwwwwwddddddWk.", ".kwwwwwwwwtddWk.", ".kwwwwwwwtdwdWk.",
+    ".kwwwwwwtdwwdWk.", ".kwwwwwtdwwwdWk.", ".kwwwwtdwwwwwWk.", ".kwwwtdwwwwwwWk.", ".kwwwdwwwwwwwWk.", ".kwwwwwwwwwwwWk.",
+    ".kWWWWWWWWWWWWk.", ".kggggggggggggk.", ".kkkkkkkkkkkkkk.", "................"])
+item("turbo_button", [  # the button old computers had on the front, pressed in and lit
+    "................", ".kkkkkkk", ".kGGGGGG", ".kGggggg", ".kGggkkk", ".kGgkaAA", ".kGkaAAa", ".kGkaAaa",
+    ".kGkaaaa", ".kGkqaaa", ".kGgkqqq", ".kGggkkk", ".kGgyYyg", ".kGggggg", ".kkkkkkk", "................"])
 item("autocomplete", [  # a tab key with an arrow
     "................", "................", "kkkkkkkk", "kwwwwwww", "kwWWWWWW",
     "kwWWWWWWWkWkWWWk", "kwWWWWWWWkkWkWWk", "kwWkkkkkkkkkkkWk", "kwWWWWWWWkkWkWWk", "kwWWWWWWWkWkWWWk",

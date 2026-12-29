@@ -95,6 +95,10 @@ MODELS = {
         box(-0.9, 3.7, -1.2, 0.9, 4.7, -1.1, "c"), box(-0.4, 4.1, -1.25, 0.4, 4.6, -1.2, "C")],
     # A lightning bolt for the outside of each boot.
     "low_latency": pixels(["...YY", "..Yy.", ".Yyy.", "Yyyyy", "..yy.", ".yy..", ".y...", "o...."], 0.8, -0.9, 0),
+    # A shortcut's arrow on the outside of the left thigh.
+    "shortcut": pixels(["..ttt", "...tt", "..t.t", ".t...", "t...."], 0.5, -0.35, 0),
+    # A lit button on the front of the right arm.
+    "turbo_button": [box(-1.1, -1.1, -0.4, 1.1, 1.1, 0, "g"), box(-0.65, -0.65, -0.95, 0.65, 0.65, -0.4, "a"), box(-0.6, -1, -0.5, 0.6, -0.8, -0.4, "y")],
     # The Tab key, as a shoulder pad.
     "autocomplete": [
         box(-2.6, 0, -2.6, 2.6, 0.9, 2.6, "k"), box(-2.35, 0.9, -2.35, 2.35, 1.9, 2.35, "g"), box(-2, 1.9, -2, 2, 2.3, 2, "w"),

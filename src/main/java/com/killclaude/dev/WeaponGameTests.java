@@ -198,7 +198,8 @@ public final class WeaponGameTests {
                 range.player().setItemInHand(InteractionHand.MAIN_HAND, GunBuilds.create(build));
                 check(helper, fresh[0].fire(), build.id() + " did not fire");
             });
-            helper.runAtTickTime(25 + i * 22 + 6, () -> check(helper, fresh[0].dealt() > 0, build.id() + " did no damage"));
+            // The 404's bullet is gone for a while before it hits (OwnTuning.LOST_*): 12 ticks cover it without help from an item.
+            helper.runAtTickTime(25 + i * 22 + 12, () -> check(helper, fresh[0].dealt() > 0, build.id() + " did no damage"));
         }
         // Lazy Loading at its fastest: a reload still ends, with rounds in the gun.
         int end = 25 + pool.size() * 22;

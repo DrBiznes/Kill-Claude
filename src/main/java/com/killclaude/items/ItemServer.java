@@ -73,6 +73,8 @@ public final class ItemServer {
         int coldReadyAt = Integer.MIN_VALUE;
         int stormUntil = Integer.MIN_VALUE;
         int stormRestsUntil = Integer.MIN_VALUE;
+        /** Blast Radius: when its ring may be drawn again. */
+        int blastRingAt = Integer.MIN_VALUE;
         final ArrayDeque<Hurt> recentHurt = new ArrayDeque<>();
     }
 

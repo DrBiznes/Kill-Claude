@@ -136,6 +136,7 @@ final class Defences {
     }
 
     private static void ring(ServerPlayer player, double radius) {
+        ProcFx.ring(player.serverLevel(), player.position().add(0, 0.4, 0), radius);
         for (int i = 0; i < 32; i++) {
             double a = i * Math.PI / 16;
             KitFx.particles(player.serverLevel(), KitFx.TEAL, player.position().add(Math.cos(a) * radius, 0.4, Math.sin(a) * radius), 1, 0, 0);

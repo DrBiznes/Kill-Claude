@@ -57,6 +57,8 @@ public final class PlaygroundItems {
                 .then(give("build_bleed", () -> stacks(3, Passive.MEMORY_LEAK, Passive.STACK_TRACE, Passive.LOW_LATENCY, Passive.SEGFAULT, Passive.BUG_REPORT, Passive.LUCKY_SEED)))
                 .then(give("build_crit", () -> stacks(3, Passive.HIGH_CONFIDENCE, Passive.POSITIVE_FEEDBACK, Passive.SEGFAULT, Passive.ZERO_SHOT, Passive.LUCKY_SEED)))
                 .then(give("build_chain", () -> stacks(2, Passive.BURN_RATE, Passive.CASCADING_FAILURE, Passive.ORPHAN_PROCESS, Passive.CHAIN_OF_THOUGHT, Passive.WEBHOOK, Passive.LUCKY_SEED)))
+                // The three plain ones for speed (§3d).
+                .then(give("build_speed", () -> stacks(3, Passive.SHORTCUT, Passive.TURBO_BUTTON, Passive.LOW_LATENCY)))
                 // A smaller item and the Legendary that makes it (§3c).
                 .then(give("pair_missiles", () -> pair(Passive.WEBHOOK, Passive.FAN_OUT, 5)))
                 .then(give("pair_lightning", () -> pair(Passive.CHAIN_OF_THOUGHT, Passive.BROADCAST_STORM, 5)))
