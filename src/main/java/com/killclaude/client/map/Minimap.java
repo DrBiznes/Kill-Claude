@@ -230,6 +230,15 @@ public final class Minimap {
         g.renderOutline(x - 1, y - 1, size + 2, size + 2, Ui.SLATE);
         Ui.edge(g, x - FRAME, y - FRAME, size + 2 * FRAME, size + 2 * FRAME, Ui.EDGE);
 
+        Vec3 centre = mc.player.getPosition(partialTick);
+        double zoom = Settings.get().zoom();
+        // Not under a roof: there the map shows one floor, and the pipes hang over the house.
+        if (!inside()) {
+            g.enableScissor(x, y, x + size, y + size);
+            MapTubes.draw(g, mc.level, x + size / 2.0 - Projection.u(centre.x, centre.z) * zoom, y + size / 2.0 - Projection.v(centre.x, centre.y, centre.z) * zoom, zoom, x, y, x + size, y + size);
+            g.disableScissor();
+        }
+
         if (!places.isEmpty() && !DioramaClient.OPEN_MAP.isUnbound()) {
             // Where there is time to learn it: in the hub.
             Component key = DioramaClient.OPEN_MAP.getTranslatedKeyMessage();
@@ -238,8 +247,6 @@ public final class Minimap {
             g.drawString(mc.font, key, x + size - w + 4, y + size - 10, Ui.IVORY, false);
         }
 
-        Vec3 centre = mc.player.getPosition(partialTick);
-        double zoom = Settings.get().zoom();
         for (LocatorPayload.Entry entry : LocatorBar.entries()) {
             Locator.Kind kind = LocatorBar.kind(entry);
             Vec3 target = new Vec3(entry.x(), entry.y(), entry.z());

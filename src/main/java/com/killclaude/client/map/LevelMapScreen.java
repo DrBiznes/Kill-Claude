@@ -6,6 +6,7 @@ import com.killclaude.net.LocatorPayload;
 import com.killclaude.net.MapViewPayload;
 import com.killclaude.net.TravelPayload;
 import com.killclaude.run.Locator;
+import com.killclaude.world.tube.TubeNet;
 import dev.diorama.DioramaClient;
 import dev.diorama.MapSession;
 import dev.diorama.Projection;
@@ -106,6 +107,9 @@ final class LevelMapScreen extends Screen {
         if (x1 <= x0 || y1 <= y0) return;
         viewport.draw(g, session.map(), new MapViewport.View(x0, y0, x1 - x0, y1 - y0, centreU + ((x0 + x1) / 2.0 - width / 2.0) / zoom,
                 centreV + ((y0 + y1) / 2.0 - height / 2.0) / zoom, zoom, session.autoLayer(minecraft.player)));
+        g.enableScissor(x0, y0, x1, y1);
+        MapTubes.draw(g, minecraft.level, width / 2.0 - centreU * zoom, height / 2.0 - centreV * zoom, zoom, x0, y0, x1, y1);
+        g.disableScissor();
         Ui.edge(g, x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4, Ui.EDGE);
 
         float smooth = minecraft.getTimer().getGameTimeDeltaPartialTick(true);
@@ -134,6 +138,10 @@ final class LevelMapScreen extends Screen {
         for (int i = places.size() - 1; i >= 0; i--) {
             MapViewPayload.Place place = places.get(i);
             marks.add(mark(place.pos(), place.name(), Ui.PLATE, i, () -> Ui.place(g, new ItemStack(place.icon()), Ui.PLATE)));
+        }
+        // A station's name, for whoever points at the ball over it. Under everything else: most stand at a place that has a name.
+        for (TubeNet.Stop stop : MapTubes.stops(minecraft.level)) {
+            marks.add(0, mark(stop.junction(), Component.translatable("killclaude.big_map.tube", Component.translatable("killclaude.tube.to." + stop.id() + ".1")), MapTubes.COPPER, -1, () -> {}));
         }
         List<Mark> friends = new ArrayList<>();
         for (LocatorPayload.Entry entry : LocatorBar.entries()) {
