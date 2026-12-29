@@ -1,5 +1,7 @@
 package com.killclaude.dev;
 
+import com.killclaude.physics.SableBridge;
+import com.killclaude.rooms.content.frontier.Passing;
 import static com.killclaude.dev.RunSelfTest.act;
 import static com.killclaude.dev.RunSelfTest.check;
 import static com.killclaude.dev.RunSelfTest.log;
@@ -64,6 +66,24 @@ final class HeistRobot {
         }
         check(on(() -> Heist.gantryHits) == ducking, "the gantry hit somebody who ducked");
         act(() -> me().setShiftKeyDown(false));
+        // The land goes past, and a bend slides the crates on the flat cars.
+        int shown = on(() -> Passing.shown);
+        long parts = on(() -> java.util.stream.StreamSupport.stream(live.level.getAllEntities().spliterator(), false).filter(e -> e != null && e.getTags().contains("kc_passing")).count());
+        check(shown >= 4 && parts >= shown * 5, "the land does not go past: " + shown + " pieces, " + parts + " parts");
+        // From the end of the second roof, close enough to the flat cars that their crates are there.
+        act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 6, 57.5)), 0));
+        waitTicks(60);
+        int after = on(() -> Passing.bends);
+        until("a bend", 700, () -> Passing.bends > after);
+        Vec3 crateWas = on(() -> live.bodyId("flat_1") == null ? null : SableBridge.position(live.level, live.bodyId("flat_1")));
+        waitTicks(120);
+        for (int i = 0; i < 6; i++) {
+            String id = "flat_" + i;
+            log("  heist: after the bend {} is at {}", id, on(() -> live.bodyId(id) == null ? null : SableBridge.position(live.level, live.bodyId(id))));
+        }
+        Vec3 crateIs = on(() -> live.bodyId("flat_1") == null ? null : SableBridge.position(live.level, live.bodyId("flat_1")));
+        check(crateWas != null && crateIs != null && Math.abs(crateIs.x - crateWas.x) > 0.5, "a bend did not slide the crate: " + crateWas + " to " + crateIs);
+        log("  heist: {} pieces of land in {} parts go past, and a bend slid a crate from {} to {}", shown, parts, crateWas, crateIs);
 
         // Off the side, and back on the train.
         act(() -> run.teleport(me(), live.site.world(new Vec3(12.5, 2, 70.5)), 0));
@@ -103,6 +123,11 @@ final class HeistRobot {
             if (RunSelfTest.ticks - began > 8000) throw new RunSelfTest.Failed("the hook: stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState()) + ", fed " + on(boss::fed) + ", held " + on(boss::held));
             EnemyState state = on(boss::getEnemyState);
             int round = on(boss::round);
+            if (round == 3 && shots.add("tunnel")) {
+                check(on(() -> live.level.getBlockState(live.site.world(new net.minecraft.core.BlockPos(7, 6, 175))).is(net.minecraft.world.level.block.Blocks.DEEPSLATE)), "round 3 and no tunnel over the van");
+                waitTicks(10);
+                quick("heist_hook_tunnel");
+            }
             act(() -> me().setShiftKeyDown(boss.warnsOfGantry()));
             if (state == EnemyState.STUNNED) {
                 if (shots.add("full" + round)) quick("heist_hook_r" + round + "_full");
