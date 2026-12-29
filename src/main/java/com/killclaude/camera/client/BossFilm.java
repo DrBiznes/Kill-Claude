@@ -1,7 +1,7 @@
 package com.killclaude.camera.client;
 
 import com.killclaude.camera.Intro;
-import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.camera.Filmed;
 import com.killclaude.net.FilmSeenPayload;
 import com.killclaude.sound.client.GameMusic;
 import com.killclaude.sound.client.NameSound;
@@ -49,13 +49,14 @@ final class BossFilm extends Film {
 
     @Override
     boolean ready(Minecraft mc) {
-        if (!(mc.level.getEntity(id) instanceof BossEntity boss)) return false;
-        Intro intro = Intro.of(boss);
+        Entity boss = mc.level.getEntity(id);
+        if (!(boss instanceof Filmed filmed)) return false;
+        Intro intro = Intro.of(filmed);
         lead = intro.lead() / 20.0;
         up = intro.up() / 20.0;
         hold = intro.hold() / 20.0;
         length = intro.ticks() / 20.0;
-        board = Storyboards.of(boss);
+        board = Storyboards.of(filmed.filmId());
         stage = new Stage(boss, mc.player);
         // On the side where more of it can be shot as meant.
         double[] right = fits(), left;
@@ -87,7 +88,7 @@ final class BossFilm extends Film {
         int last = shots.size() - 1;
         if (!there) {
             // The cut is the moment it appears, whatever the two clocks say: the server's, and this one's on a slow frame.
-            if (stage.boss.waits() && t < lead + LATE || t < IN) {
+            if (((Filmed) stage.boss).waits() && t < lead + LATE || t < IN) {
                 View shot = shots.getFirst().at(t / lead, stage, fits[0], partialTick);
                 return t < IN ? from.lerp(shot, View.ease(t / IN)) : shot;
             }

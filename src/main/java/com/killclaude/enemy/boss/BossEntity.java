@@ -36,7 +36,7 @@ import software.bernie.geckolib.animation.RawAnimation;
  * round it is in has left, so no build skips one. At the end it is {@link EnemyState#FREED}, not dead.
  * Bosses move themselves: they have no gravity, no collision and no knockback.
  */
-public abstract class BossEntity extends KcEnemyEntity {
+public abstract class BossEntity extends KcEnemyEntity implements com.killclaude.camera.Filmed {
     public static final int ROUNDS = 3;
     protected static final int BREAK_TICKS = 30;
     /** Into {@code break}, when the piece bursts off. */
@@ -206,7 +206,18 @@ public abstract class BossEntity extends KcEnemyEntity {
         }
     }
 
+    @Override
+    public String filmId() {
+        return getType().builtInRegistryHolder().key().location().getPath();
+    }
+
+    @Override
+    public net.minecraft.network.chat.Component filmName() {
+        return getType().getDescription();
+    }
+
     /** The way from it to where its film is shot from, if it can only be looked at from one side. */
+    @Override
     public @Nullable Vec3 filmedFrom() {
         return null;
     }
@@ -341,6 +352,7 @@ public abstract class BossEntity extends KcEnemyEntity {
     }
 
     /** How long its {@code spawn} animation is. */
+    @Override
     public int getUpTicks() {
         return 40;
     }
@@ -389,6 +401,7 @@ public abstract class BossEntity extends KcEnemyEntity {
     }
 
     /** Whether its film still shows the place without it. On both sides. */
+    @Override
     public boolean waits() {
         return this.entityData.get(DATA_WAITS);
     }

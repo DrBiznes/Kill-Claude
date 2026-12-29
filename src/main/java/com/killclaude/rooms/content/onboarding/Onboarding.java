@@ -10,6 +10,7 @@ import com.killclaude.rooms.content.branches.clock.ClockTower;
 import com.killclaude.rooms.content.branches.playhouse.Playhouse;
 import com.killclaude.rooms.content.sets.firework.FireworkShed;
 import com.killclaude.rooms.level.Levels;
+import java.util.Collection;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 
@@ -37,5 +38,11 @@ public final class Onboarding {
                     Playhouse.WING,
                     // Made from a set's rooms, anew for every run (Layouts).
                     new Wing(FireworkShed.SET.id(), () -> Levels.get(FireworkShed.SET.id()).join(), KcIds.id("party_popper"), Blocks.ORANGE_WOOL, 0xF2913D, FireworkShed.SET.says())),
-            List.of(new FinalBoss(KcIds.TUTORIAL, true, (boss, floor, branches) -> TutorialArena.enter((TutorialEntity) boss, floor, branches))));
+            List.of(new FinalBoss(KcIds.TUTORIAL, true, (boss, floor, branches) -> TutorialArena.enter((TutorialEntity) boss, floor, branches))),
+            Onboarding::mixed);
+
+    /** At least one of the buildings on the map: the tower or the house (docs/ROOMS_AND_PUZZLES.md §3b). */
+    private static boolean mixed(Collection<String> dealt) {
+        return LAYER.spots().stream().anyMatch(spot -> spot.buildings().stream().anyMatch(dealt::contains));
+    }
 }

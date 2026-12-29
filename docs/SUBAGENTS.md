@@ -76,6 +76,10 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 
 26 things in all, so about ten runs until everything is there (**Claude's call**).
 
+**Errands you send** (**Built**, 2026-12-29, §9). In the book each of yours has three errand slots. Click one, and that is where it goes while you play; the same again lets it choose. Whoever was sent somewhere goes before the others, as long as that place still has something. Nobody has to: with no orders it is as it was.
+
+**Its record.** The book writes down for each one how many runs it was along for to their end, how many of those were won, and how many things it brought home. It is only to read (`Herd.One#runs`, `wins`, `errands`). Runs before this was built are not counted.
+
 ## 6. The ranch
 
 On the main island (**Decided**, james), HUB §2a's plot `ranch`. Up to twelve run around in their clothes, the rest nap in the barn. There are a ball, a barrel and a seesaw for them (GAME_DESIGN §1b).
@@ -130,11 +134,11 @@ What Monster Hunter's buddies have at home, and what we make of each (**Claude's
 | There | Here | State |
 |---|---|---|
 | A board to pick your buddy and its gear | The rancher's book (§6a) | **Built** |
-| Sending buddies out for materials | **Errands you send.** A page in the book with three places: you pick who goes and whether it shops, digs or travels. Empty places fill themselves as now, so nobody has to | **Proposed** |
-| The plaza where they live | **Time with them.** Pet one, throw the ball for it, and each keeps a small record in the book: runs together, branches, times knocked out, what it brought home | **Proposed** |
-| The dojo | **Tricks, not strength.** One at home learns a wave, a spin or a salute while you play, and shows it when it greets you or a boss falls. Needs animations from the Blockbench thread | **Proposed** |
-| Scouting new buddies | **Finding them** (§4): tasks of each world's own instead of the same three everywhere, and the one you helped walks with the party in its bundle until the last boss, in place of waiting at the monument | **Proposed** |
+| Sending buddies out for materials | **Errands you send** (§5): in the book you tell each one whether it shops, digs or travels. Those without orders go as before, so nobody has to | **Built** |
+| The plaza where they live | **Time with them.** Each keeps a small record in the book: runs together, wins, what it brought home (**Built**, §5). Petting one and throwing the ball for it are still to build | Partly **built** |
+| The dojo | **Tricks, not strength.** One at home learns a wave, a spin or a salute while you play, and shows it when it greets you or a boss falls. On the models as they are, a wave and a spin first | **Claude's call**, after errands |
+| Scouting new buddies | **Finding them** (§4): tasks of each world's own instead of the same three everywhere, and the one you helped walks with the party in its bundle until the last boss, in place of waiting at the monument. A run that ends early keeps today's rules | **Claude's call** |
 
-**The ranch itself** gets a place for each of these: the rancher's desk with the book on it, a board for errands, a corner to play in. It waits until the hub's paths and borders are done, as does every other change to hub blocks (james).
+**The ranch itself** gets a place for each of these: the rancher's desk with the book on it, a board for errands, a corner to play in. It waited for the hub's paths and borders, which are merged (PR 259). The yard's tube station belongs to the mail tube thread and the other buildings to the hub buildings plan: only the ranch and what is round it is ours.
 
 **Order:** the book, then errands you send and time with them, then finding, then the ranch's blocks when the hub is free. Each is a pull request of its own that works alone.

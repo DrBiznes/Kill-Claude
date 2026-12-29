@@ -227,6 +227,8 @@ neoForge {
             systemProperty 'killclaude.dev.menuSelfTest', 'true'
             // -Ponly=claude: just the Claude page in the options. -Ponly=menu: just the main menu and its pictures.
             systemProperty 'killclaude.dev.menuSelfTest.only', (project.findProperty('only') ?: '').toString()
+            // -Ponly=photos -Psizes=1920x1080@3,...: the menu in every state at those window sizes and GUI scales.
+            systemProperty 'killclaude.dev.menuSelfTest.sizes', (project.findProperty('sizes') ?: '').toString()
         }
 
         // A robot lives through both hubs, from Play to a first win, and photographs them: gradlew runHubSelfTest (client/dev/HubSelfTest)

@@ -32,7 +32,7 @@ public final class RanchBook {
     private static final double HEARD = 16;
 
     /** What the book can do to one of yours. */
-    public enum Action { TAKE, HOME, WEAR, PAINT, NAME }
+    public enum Action { TAKE, HOME, WEAR, PAINT, NAME, PLAN }
 
     /** What a player has had of the ranch's lesson. The first two are his, the others the player's. */
     public enum Step { WELCOMED, FIRST, BOOK, TAKE, NAME }
@@ -140,6 +140,10 @@ public final class RanchBook {
                 if (paint != null && paint.earned()) Ranch.paint(player, one, paint);
             }
             case NAME -> Ranch.name(player, one, payload.what());
+            case PLAN -> {
+                Errand errand = Errand.byId(payload.what());
+                if (errand != null) Herd.plan(player, one.key(), errand);
+            }
             case HOME -> {}
         }
     }

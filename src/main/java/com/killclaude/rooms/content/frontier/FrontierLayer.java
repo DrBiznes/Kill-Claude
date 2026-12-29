@@ -9,7 +9,7 @@ import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * The Frontier (docs/layers/frontier/README.md), started from the playground only until it has been played: no run's route leads here.
+ * The Frontier (docs/layers/frontier/README.md), one of the two worlds a run's second layer can be ({@code Layers.ROUTE}).
  * The Derby and Few-Shot are won on the land, Last Call is through the saloon's doors, and until The Express is built another
  * world's last boss waits on the turntable.
  */

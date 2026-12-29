@@ -27,7 +27,7 @@ They cost Tokens, show their price, and stand at spots the level lists. Everyone
 Risk of Rain 2 lets prices climb with its clock instead. Here you save up for one chest across a branch, so its price must still be the same when you come back.
 
 **Ten chests stand in the open, at different spots each run** (james, 2026-12-27: "like in ror2 just have predetermined spots and they only spawn in a few spots each time"). A level lists at least three times as many spots, and the seed picks (`ChestDeal`).
-- **Luck brings more:** one more chest for each point of the party's luck ([TIERS.md](TIERS.md) §3a), up to four, and a golden one in the open is likelier. What counts is the luck you have when the layer begins.
+- **Luck brings more:** one more chest for each point of the party's luck ([TIERS.md](TIERS.md) §3a), up to four, and a golden one in the open is likelier. What counts is the luck of whoever is there when the layer before is won: it goes along in the save (`Progress.luck`), so the layer deals the same chests whenever it is built again. Layer 1 has none.
 - They stand at least 34 blocks apart as long as there are spots for it.
 - Three of the five open spots nearest the combat shrine always hold small chests, and one of the three nearest the final fight a medical one.
 - Of all chests one in six is large, one in five a weapon chest, about one in eight medical. Large ones get the harder spots first.
