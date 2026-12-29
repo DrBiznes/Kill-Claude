@@ -72,11 +72,13 @@ final class CombatHud {
         if (!covered && !player.isSpectator()) ProcHud.render(g, mc, under);
         HudLayout.Part.PARTY.end(g);
         if (!covered) {
+            HudLayout.Part.GOAL.begin(g);
+            GoalLine.render(g, DifficultyFace.underMap());
+            HudLayout.Part.GOAL.end(g);
             HudLayout.Part.CLAUDE.begin(g);
             DifficultyFace.render(g);
             ClaudeBox.render(g, mc, DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT : DifficultyFace.top());
             HudLayout.Part.CLAUDE.end(g);
-            DifficultyFace.banner(g);
             HudLayout.Part.OFFER.begin(g);
             if (!RunOver.shown()) OfferHud.render(g, mc);
             HudLayout.Part.OFFER.end(g);

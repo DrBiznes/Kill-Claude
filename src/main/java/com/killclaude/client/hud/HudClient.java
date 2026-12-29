@@ -33,6 +33,7 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ToastAddEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -107,6 +108,8 @@ public final class HudClient {
             RunOver.forget();
         });
         bus.addListener(InputEvent.Key.class, OfferHud::onKey);
+        bus.addListener(RenderGuiLayerEvent.Pre.class, Titles::onLayer);
+        bus.addListener(ScreenEvent.Render.Post.class, Titles::overScreen);
     }
 
     private static void registerLayers(RegisterGuiLayersEvent event) {
@@ -115,6 +118,7 @@ public final class HudClient {
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, KcIds.id("combat_hud"), CombatHud::renderHud);
         event.registerAbove(VanillaGuiLayers.EXPERIENCE_LEVEL, KcIds.id("locator_bar"), CombatHud::renderLocator);
         event.registerAbove(VanillaGuiLayers.TAB_LIST, KcIds.id("party_list"), CombatHud::renderPartyList);
+        event.registerAboveAll(KcIds.id("titles"), Titles::layer);
     }
 
     /** Vanilla's effect icons start in the corner the map and the difficulty stand in: they go under both. The item you pick is named over the name of a place. */
@@ -131,7 +135,7 @@ public final class HudClient {
         if (!event.getName().equals(VanillaGuiLayers.EFFECTS)) return;
         event.getGuiGraphics().pose().pushPose();
         if (!CombatHud.active(Minecraft.getInstance())) return;
-        int down = DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT + 1 : Minimap.bottom(0);
+        int down = DifficultyFace.shown() ? DifficultyFace.top() + DifficultyFace.HEIGHT + 1 : Minimap.bottom(0) + GoalLine.room();
         event.getGuiGraphics().pose().translate(0, down + ClaudeBox.height(), 0);
     }
 
@@ -182,7 +186,9 @@ public final class HudClient {
         ProcHud.reset();
         DifficultyFace.reset();
         ClaudeBox.reset();
+        GoalLine.reset();
         OfferHud.reset();
+        Titles.reset();
         GhostHud.reset();
         RunOver.left();
         VanillaHudHider.restoreIndicator();

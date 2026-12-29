@@ -20,7 +20,14 @@ import org.jetbrains.annotations.Nullable;
 public final class ItemCard {
     private ItemCard() {}
 
-    private static final int PAD = 6, ROW = 10, HEAD = 34;
+    private static final int PAD = 6, ROW = 10, HEAD = 34, BREAK = 4;
+
+    /** A line of the card. A sentence that takes several lines stands a little apart from its neighbours, so each can be found. */
+    private record Row(FormattedCharSequence text, boolean apart) {
+        int tall() {
+            return ROW + (apart ? BREAK : 0);
+        }
+    }
 
     /**
      * @param count how many of it you have; 0 leaves the line out
@@ -30,11 +37,12 @@ public final class ItemCard {
      */
     public static int draw(GuiGraphics g, ItemStack stack, int count, @Nullable Component hint, int x, int y, int width, int most) {
         Font font = Minecraft.getInstance().font;
-        List<FormattedCharSequence> text = text(stack, width);
+        List<Row> text = text(stack, width);
         int foot = hint == null ? 0 : ROW + 4;
-        int fit = Math.max(0, (most - HEAD - PAD - foot) / ROW);
-        if (text.size() > fit) text = text.subList(0, fit);
-        int height = HEAD + PAD + text.size() * ROW + foot;
+        int fit = 0, tall = 0;
+        while (fit < text.size() && HEAD + PAD + tall + text.get(fit).tall() + foot <= most) tall += text.get(fit++).tall();
+        text = text.subList(0, fit);
+        int height = HEAD + PAD + tall + foot;
 
         Tier tier = ItemTiers.of(stack);
         int colour = Ui.rarity(stack);
@@ -60,8 +68,9 @@ public final class ItemCard {
             if (have != null) g.drawString(font, have, left, row + ROW, Ui.OAT_DARK, false);
         }
         row = y + HEAD + 2;
-        for (FormattedCharSequence line : text) {
-            g.drawString(font, line, x + PAD, row, Ui.OAT, false);
+        for (Row line : text) {
+            if (line.apart()) row += BREAK;
+            g.drawString(font, line.text(), x + PAD, row, Ui.OAT, false);
             row += ROW;
         }
         if (hint != null) g.drawString(font, hint, x + PAD, y + height - ROW - 3, Ui.PLATE, false);
@@ -70,13 +79,22 @@ public final class ItemCard {
 
     /** What {@link #draw} would take with a hint, if there were room for all of it. */
     public static int height(ItemStack stack, int width) {
-        return HEAD + PAD + text(stack, width).size() * ROW + ROW + 4;
+        int tall = 0;
+        for (Row row : text(stack, width)) tall += row.tall();
+        return HEAD + PAD + tall + ROW + 4;
     }
 
-    private static List<FormattedCharSequence> text(ItemStack stack, int width) {
+    private static List<Row> text(ItemStack stack, int width) {
         Minecraft mc = Minecraft.getInstance();
-        List<FormattedCharSequence> text = new ArrayList<>();
-        for (Component line : lines(mc, stack)) text.addAll(mc.font.split(line, width - 2 * PAD));
+        List<Row> text = new ArrayList<>();
+        boolean wrapped = false;
+        for (Component line : lines(mc, stack)) {
+            List<FormattedCharSequence> split = mc.font.split(line, width - 2 * PAD);
+            // Rows of numbers, one line each, stay together.
+            boolean apart = !text.isEmpty() && (wrapped || split.size() > 1);
+            for (int i = 0; i < split.size(); i++) text.add(new Row(split.get(i), apart && i == 0));
+            wrapped = split.size() > 1;
+        }
         return text;
     }
 

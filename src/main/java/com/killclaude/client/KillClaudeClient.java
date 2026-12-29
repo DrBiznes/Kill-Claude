@@ -77,6 +77,7 @@ public final class KillClaudeClient {
         com.killclaude.lobby.client.LobbyClient.init();
         com.killclaude.client.menu.Menus.init(modBus);
         Cursors.init(modBus);
+        com.killclaude.client.chat.KcChat.init(modBus);
         FirstOptions.init();
         com.killclaude.sound.client.SoundClient.init(modBus);
         com.killclaude.credits.client.CreditsClient.init();

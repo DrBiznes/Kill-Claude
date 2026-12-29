@@ -222,7 +222,7 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 
 | You want | Use |
 |---|---|
-| Where players arrive | `arrival("in", ...)`; every site needs `in` |
+| Where players arrive | `arrival("in", ...)`; every site needs `in`. A party stands two blocks apart beside and behind it (`ArrivalSpots`), so leave level ground there: a layer's map needs room for four, and a game test checks it |
 | A way to somewhere else | `portals` with a `Portal`: party ones wait for everyone. `to` is an arrival, `wing:<slot>` or `back` |
 | A fight | `fights` with a `Fight`: trigger box, doors to shut and open, spawns (`ground`, `air`, `turret`), threat budget, waves, elite |
 | A door | `door(id, box, closed, startsShut)`, or `Halls.gate` |
@@ -459,6 +459,7 @@ deck.still(true);                                    // it has done its job
 - **Room:** a deck of half width *w* dips by *w* / 5 at its edge at 12 degrees. The level check swings it all the way and names what is in its way. Give a small deck's gutter a pit that ends below its low edge.
 - **On its planks feet slide** from 5 degrees on, slower than a walk; sneaking holds on. Loose blocks go from 2 degrees, so they show the way. `BossEntity` weighs nothing.
 - **What is in the box of its blocks is fixed to it.** Loose bodies stand above the box and come after it in the level.
+- **Flowers and grass in the bottom of the box that grow on the ground under it stay on the ground** (`SableBridge`). Taken along they broke and left their drops, as at layer 1's carousel. What grows on a block of the body goes with it.
 - **Enemies walk on any body** (`physics/BodyNavigation`): straight at their goal and round what they bump into, because the path finder doesn't see a body's blocks. Not over gaps.
 - **Who falls off is put back** by a pit, and the level has to say where to: `live.safeAt`, since a body is no ground it remembers. `BoatDecks` does both.
 

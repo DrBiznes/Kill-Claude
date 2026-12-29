@@ -21,7 +21,7 @@ public final class RunOver {
     private RunOver() {}
 
     /** A banner the server never took back is not left on the screen for good. */
-    private static final long LONGEST_MS = 20_000;
+    private static final long LONGEST_MS = 8_000, PASSED_MS = 3_000;
 
     private static @Nullable RunScreenPayload over;
     private static long since;
@@ -31,6 +31,11 @@ public final class RunOver {
         switch (payload.kind()) {
             case DOWN -> GhostHud.down(payload);
             case OVER -> {
+                // A layer passed is good news and no ending: an announcement like any other, and the game goes on under it.
+                if (payload.outcome() == Run.Outcome.NEXT.ordinal()) {
+                    Titles.show(payload.title(), payload.lines().isEmpty() ? null : payload.lines().getFirst(), colour(payload), PASSED_MS);
+                    return;
+                }
                 over = payload;
                 since = Util.getMillis();
             }
@@ -101,11 +106,10 @@ public final class RunOver {
             float pop = Mth.clamp((age - 350) / 200f, 0, 1), size = 4 + (1 - pop) * 1.5f;
             g.pose().pushPose();
             g.pose().translate(w / 2f, h / 2f - 22, 0);
-            g.pose().scale(size, size, 1);
-            g.drawString(font, over.title(), -font.width(over.title()) / 2, 0, colour, true);
+            Ui.fitted(g, font, over.title(), 0, 0, w - 16, size, colour, true);
             g.pose().popPose();
             List<Component> lines = over.lines();
-            for (int i = 0; i < lines.size(); i++) g.drawCenteredString(font, lines.get(i), w / 2, h / 2 + 18 + i * 11, Ui.IVORY);
+            for (int i = 0; i < lines.size(); i++) Ui.fitted(g, font, lines.get(i), w / 2, h / 2 + 18 + i * 11, w - 16, 1, Ui.IVORY, true);
             Ui.thinking(g, w / 2 - 3, h - band + 8, colour);
         }
         g.pose().popPose();

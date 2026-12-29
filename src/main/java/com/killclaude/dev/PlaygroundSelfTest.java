@@ -154,6 +154,8 @@ public final class PlaygroundSelfTest {
             Map.entry("host_people", HubHostScript::people),
             // And coming along into a run.
             Map.entry("follower", FollowerScript::along),
+            // The first arrival in a run: the local by the way in runs up to him and says what to do.
+            Map.entry("welcome", FollowerScript::welcome),
             Map.entry("host_chat", HubHostScript::chat),
             // The board OLD TOWN: each button leads to its own place in the hub.
             Map.entry("old_town_board", OldTownScript::oldTown),
@@ -185,6 +187,9 @@ public final class PlaygroundSelfTest {
             Map.entry("firstlot", FirstLotScript::firstLot),
             // The look of every melee and thrown weapon: in hand, from outside, swung, in the slots and on the ground.
             Map.entry("held", HeldScript::held),
+            // The great moves of the four Legendary melee weapons, each once among enemies, from behind.
+            Map.entry("great_moves", GreatMovesScript::greatMoves),
+            Map.entry("more_melee", GreatMovesScript::moreMelee),
             // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
             Map.entry("reply_all", FirstLotScript::replyAll),
             Map.entry("chains", FirstLotScript::chains),
@@ -212,6 +217,8 @@ public final class PlaygroundSelfTest {
             Map.entry("healing", HotfixScript::healing),
             // Every part of the HUD, the inventory and the party list, for the screenshots.
             Map.entry("hud", ItemScripts::hud),
+            // Our chat: lines coming in, open with a command half typed, scrolled, and in the layout screen.
+            Map.entry("chat", ItemScripts::chat),
             // Just the room shots, for looking at a kit change in a minute.
             Map.entry("rooms", RoomScripts::rooms),
             // Just Tool Use, with a real client player holding the item.
@@ -264,7 +271,7 @@ public final class PlaygroundSelfTest {
             Map.entry("frontier_tin", FrontierScript::tin),
             Map.entry("frontier_breeds", FrontierScript::breeds),
             Map.entry("frontier_heats", FrontierScript::heats),
-            Map.entry("frontier_gate", FrontierScript::gate),
+            Map.entry("frontier_gate", FrontierScript::gate), Map.entry("frontier_duel", FrontierScript::duel), Map.entry("frontier_host", FrontierScript::host), Map.entry("frontier_booth", FrontierScript::booth),
             Map.entry("frontier_heat_1", b -> FrontierScript.heat(b, 1)),
             Map.entry("frontier_heat_2", b -> FrontierScript.heat(b, 2)),
             Map.entry("frontier_heat_3", b -> FrontierScript.heat(b, 3)),
@@ -483,6 +490,8 @@ public final class PlaygroundSelfTest {
     public static volatile int openInventory;
     /** The HUD's layout screen: 1 opens it, 2 moves and sizes a part, 3 puts everything back and closes it. 0 when done. */
     public static volatile int openLayout;
+    /** The chat: 1 opens it on a command and types a letter, 2 empties the row and scrolls up, 3 closes it, 4 moves and sizes it in the layout screen, 5 opens it there, 6 puts it back. 0 when done. */
+    public static volatile int openChat;
 
     /** The swap window: the inventory slot the mouse is on, or -1, and whether it is clicked there. */
     public static volatile int swapSlot = -1;

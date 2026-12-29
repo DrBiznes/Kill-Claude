@@ -44,6 +44,27 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    /** A party of four gets four places at the way in of every level, apart from each other and on ground they can stand on. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void aPartyArrivesSpreadOut(GameTestHelper helper) {
+        List<String> crowded = TestKit.inEveryLevel(site -> {
+            List<String> out = new ArrayList<>();
+            List<net.minecraft.world.phys.Vec3> spots = com.killclaude.rooms.level.ArrivalSpots.of(site, site.arrivals.get("in"));
+            if (spots.size() < 4) out.add("only " + spots.size() + " places at its way in");
+            for (int i = 0; i < spots.size(); i++) {
+                for (int j = 0; j < i; j++) if (spots.get(i).distanceTo(spots.get(j)) < com.killclaude.rooms.level.ArrivalSpots.APART) out.add("places " + j + " and " + i + " are on top of each other");
+                BlockPos at = BlockPos.containing(spots.get(i).add(0, 0.1, 0));
+                if (!site.volume.isOpen(at.getX(), at.getY(), at.getZ()) || !site.volume.isOpen(at.getX(), at.getY() + 1, at.getZ())) out.add("place " + i + " is in a block");
+            }
+            return out;
+        });
+        crowded.forEach(p -> KillClaude.LOGGER.info("[levels] {}", p));
+        // A branch may start in a doorway. A layer's own map may not.
+        List<String> maps = crowded.stream().filter(p -> Layers.maps().stream().anyMatch(map -> p.startsWith(map + ": "))).toList();
+        helper.assertTrue(maps.isEmpty(), "no room for a party: " + maps);
+        helper.succeed();
+    }
+
     /** Speed alone never gets anyone to a wool that is meant to need rides or the Hookshot. Smaller skips are only logged. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void speedSkipsNoWing(GameTestHelper helper) {

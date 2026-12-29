@@ -76,8 +76,13 @@ final class DifficultyFace {
         return HudState.hud().difficulty() > 0;
     }
 
-    /** Under the minimap, or in the corner without one. */
+    /** Under the minimap and what there is to do next, or in the corner without them. */
     static int top() {
+        return underMap() + GoalLine.room();
+    }
+
+    /** The first free row under the minimap. */
+    static int underMap() {
         // A map the player has moved no longer says where this goes, and the layout screen hides the map while it is open.
         if (HudLayout.Part.MAP.changed() || Minecraft.getInstance().screen instanceof HudLayoutScreen) return UNDER_MAP;
         return Minimap.bottom(MARGIN);
@@ -107,7 +112,10 @@ final class DifficultyFace {
         if (current != mood) {
             since = mood < 0 ? 0 : now;
             // Nobody should miss that it just got harder.
-            if (mood >= 0 && current > mood) mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BELL_BLOCK, 0.6f, 0.9f));
+            if (mood >= 0 && current > mood) {
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BELL_BLOCK, 0.6f, 0.9f));
+                Titles.show(Component.translatable("killclaude.hud.harder", Component.translatable("killclaude.hud.mood." + current)), Component.translatable("killclaude.hud.harder.sub"), COLOURS[current], BANNER_MS);
+            }
             mood = current;
             ticked = -1;
         }
@@ -169,25 +177,5 @@ final class DifficultyFace {
             RunModifierIcon.draw(g, modifier, at, y + 3, 11, true);
             at -= 13;
         }
-    }
-
-    /** For a few seconds after he got worse, up where the boss bars are: his new mood, and that it is harder now. Not part of the box, so it stays put when that is moved. */
-    static void banner(GuiGraphics g) {
-        long age = Util.getMillis() - since;
-        if (mood <= 0 || since == 0 || age > BANNER_MS) return;
-        Font font = Minecraft.getInstance().font;
-        Component head = Component.translatable("killclaude.hud.harder", Component.translatable("killclaude.hud.mood." + mood)), sub = Component.translatable("killclaude.hud.harder.sub");
-        int w = Math.max(font.width(head) * 2, font.width(sub)) + 24, x = (g.guiWidth() - w) / 2, y = g.guiHeight() / 5;
-        float in = Mth.clamp(age / 150f, 0, 1), out = Mth.clamp((BANNER_MS - age) / 300f, 0, 1);
-        g.pose().pushPose();
-        g.pose().translate(0, -Math.round((1 - Math.min(in, out)) * 12), 0);
-        Ui.panel(g, x, y, w, 36, age / 120 % 2 == 0 && age < 900 ? Ui.IVORY : COLOURS[mood]);
-        g.pose().pushPose();
-        g.pose().translate(g.guiWidth() / 2f, y + 5, 0);
-        g.pose().scale(2, 2, 1);
-        g.drawString(font, head, -font.width(head) / 2, 0, COLOURS[mood], false);
-        g.pose().popPose();
-        g.drawString(font, sub, (g.guiWidth() - font.width(sub)) / 2, y + 24, Ui.IVORY, false);
-        g.pose().popPose();
     }
 }

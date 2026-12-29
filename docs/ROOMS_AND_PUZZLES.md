@@ -263,7 +263,7 @@ site.hints(ID)                                                    // the branch'
 - Hints of a building count inside its box, all others in the whole level. Nothing is said for a branch whose wool is taken.
 - The game test `directorHintsAreWritten` reads every step of every level and fails on a missing or overlong line.
 
-**Have them:** The Playhouse, The Buried Pyramid, Garbage Collection, The Toy Chest, The Lighthouse, The Snow Globe, The Ice Hotel. **Still to write:** every other puzzle branch. Without a list he falls back on the branch's one sentence, as before.
+**Have them:** The Clock Tower, The Playhouse, The Buried Pyramid, Garbage Collection, The Toy Chest, The Lighthouse, The Snow Globe, The Ice Hotel. **Still to write:** every other puzzle branch. Without a list he falls back on the branch's one sentence, as before.
 
 ## 4a. Zelda progression (the core puzzle philosophy)
 

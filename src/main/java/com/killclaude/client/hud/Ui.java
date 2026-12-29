@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.item.ItemStack;
@@ -105,6 +106,37 @@ public final class Ui {
         g.pose().scale(0.5f, 0.5f, 0.5f);
         g.renderItem(icon, 0, 0);
         g.pose().popPose();
+    }
+
+    /** The smallest a line is drawn before it is cut instead. Below this the font stops being readable at GUI scale 2. */
+    public static final float SMALLEST_TEXT = 0.75f;
+
+    /**
+     * One line that never leaves its room, whatever the window and the GUI scale: at {@code size} if it fits, smaller down to
+     * {@link #SMALLEST_TEXT} of that if it doesn't, and beyond that cut with "...". For every heading and label whose words we don't control:
+     * names, translations, what Claude says.
+     *
+     * @param x      the left end, or the middle when {@code centred}
+     * @param size   1 for the font's own size, 2 for a heading
+     * @return the height it took, in gui pixels
+     */
+    public static int fitted(GuiGraphics g, Font font, Component text, int x, int y, int width, float size, int colour, boolean centred) {
+        int wide = font.width(text);
+        float scale = wide * size <= width ? size : Math.max(size * SMALLEST_TEXT, width / (float) Math.max(1, wide));
+        net.minecraft.util.FormattedCharSequence line = wide * scale <= width ? text.getVisualOrderText()
+                : net.minecraft.locale.Language.getInstance().getVisualOrder(net.minecraft.network.chat.FormattedText.composite(
+                        font.substrByWidth(text, Math.max(0, (int) (width / scale) - font.width("..."))), net.minecraft.network.chat.FormattedText.of("...")));
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, line, centred ? -font.width(line) / 2 : 0, 0, colour, false);
+        g.pose().popPose();
+        return Math.round(9 * scale);
+    }
+
+    /** How wide a box may be on this screen: what it wants, less whatever the window can't give, with {@code margin} kept free on both sides. */
+    public static int room(GuiGraphics g, int wanted, int margin) {
+        return Math.max(40, Math.min(wanted, g.guiWidth() - 2 * margin));
     }
 
     /** As much of the text as fits. */

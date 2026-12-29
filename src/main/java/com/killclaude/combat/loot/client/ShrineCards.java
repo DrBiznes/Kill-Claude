@@ -2,6 +2,7 @@ package com.killclaude.combat.loot.client;
 
 import com.killclaude.client.hud.Ui;
 import com.killclaude.combat.loot.ShrinePayload;
+import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.combat.loot.ShrinePlate;
 import com.killclaude.combat.loot.WeaponLootModule;
 import com.killclaude.combat.loot.WeaponShrine;
@@ -28,11 +29,12 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /** A small card over each machine of the weapon shrine: what it would do with the weapon in your hand, and for how much. */
 public final class ShrineCards extends ShrineRenderer<ShrinePlate.Card> {
-    private static final double FROM = 6, GONE = 8;
-    private static final float SMALLER = 0.7f;
+    /** From as far off as a chest shows its price, so that nobody has to walk up and try. */
+    private static final double FROM = 10, GONE = 13;
+    private static final float SMALLER = 0.8f;
     /** Over the machine, in blocks, and out to its side, so that the box and what it shows stay in view. */
     private static final double UP = 2.65, ASIDE = 0.25;
-    private static final int LINE = 10, PAD = 5, WIDE = 104, SHORT = 0xFFFF7A6B;
+    private static final int LINE = 10, PAD = 5, WIDE = 112, SHORT = 0xFFFF7A6B, GOLD = 0xFFFFD98A;
 
     private final Font font;
 
@@ -76,8 +78,12 @@ public final class ShrineCards extends ShrineRenderer<ShrinePlate.Card> {
         List<Line> out = new ArrayList<>();
         out.add(new Line(Component.translatable(update ? "killclaude.shrine.card.update" : "killclaude.shrine.card.gamble").getString(), Ui.IVORY));
         String no = update ? WeaponShrine.noUpdate(held, shrine.layer()) : WeaponShrine.noGamble(held);
+        int gamble = WeaponShrine.gamblePrice(shrine.layer(), shrine.gambles(), shrine.step());
         if (no != null) {
             wrap(out, Component.translatable(no), Ui.OAT_DARK);
+            // What it would cost is there to read before they fetch a weapon for it. Nothing is newer than the newest.
+            if (!update) wrap(out, Component.translatable("killclaude.shrine.card.costs", gamble), GOLD);
+            else if (!WeaponLoot.isWeapon(held)) wrap(out, Component.translatable("killclaude.shrine.card.each", WeaponShrine.updatePrice(shrine.layer(), WeaponVersions.ofLayer(shrine.layer()) - 1)), GOLD);
             return out;
         }
         Tier tier = ItemTiers.of(held);
@@ -88,9 +94,13 @@ public final class ShrineCards extends ShrineRenderer<ShrinePlate.Card> {
             price = WeaponShrine.updatePrice(shrine.layer(), WeaponVersions.of(held));
         } else {
             wrap(out, Component.translatable("killclaude.shrine.card.another", (tier == null ? Tier.COMMON : tier).label()), color);
-            price = WeaponShrine.gamblePrice(shrine.layer(), shrine.gambles(), shrine.step());
+            price = gamble;
         }
-        wrap(out, Component.translatable("killclaude.shrine.card.price", price), ItemHud.tokens() < price ? SHORT : Ui.OAT_DARK);
+        boolean poor = ItemHud.tokens() < price;
+        wrap(out, Component.translatable("killclaude.shrine.card.costs", price), poor ? SHORT : GOLD);
+        if (poor) wrap(out, Component.translatable("killclaude.shrine.card.have", ItemHud.tokens()), SHORT);
+        // So that the jump after the last cheap one is no surprise.
+        if (!update) wrap(out, Component.translatable("killclaude.shrine.card.next", WeaponShrine.gamblePrice(shrine.layer(), shrine.gambles() + 1, shrine.step())), Ui.OAT_DARK);
         return out;
     }
 

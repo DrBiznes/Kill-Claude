@@ -31,6 +31,16 @@ final class TinRenderer extends GeoEntityRenderer<TinEntity> {
         if (glows) addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
+    /**
+     * GeckoLib turns only what lives, and tin does not: everything of tin faced south whatever way it was put. That is how the
+     * games' machines were placed, so they stay; Odds-On and his horse turn the way they ride (james, 2026-12-29: he slid sideways).
+     */
+    @Override
+    protected void applyRotations(TinEntity tin, com.mojang.blaze3d.vertex.PoseStack pose, float age, float yaw, float partialTick, float scale) {
+        boolean turns = tin.kind().equals("odds_on") || tin.kind().equals("clockwork_horse");
+        super.applyRotations(tin, pose, age, turns ? net.minecraft.util.Mth.rotLerp(partialTick, tin.yRotO, tin.getYRot()) : yaw, partialTick, scale);
+    }
+
     /** Not there yet while its film shows the place without it. */
     @Override
     public boolean shouldRender(TinEntity tin, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {

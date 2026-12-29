@@ -409,6 +409,21 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Heavy Load** (`heavy_load`): a stick far too thin for the boulder that is tied to its top with cord. Two small glowing eyes or runes in the stone.
     - **Dark Mode** (`dark_mode`): a black rod that holds a dark ball in a thin silver crescent. Black and silver, no purple.
 
+19. **The Legendary melee weapons, huge** ([m1b/arsenal.md](m1b/arsenal.md) §4e, style §3a). james, 2026-12-29: "proper huge models and cool models for these legendaries". Two are new and have stand-ins in `melee_models.py`, two get a bigger second version. All four also appear in the sky eight or nine times their size (`BigFx.giant`, the `fixed` pose), so they must read from 30 blocks as a silhouette.
+    A model can't be longer than 48 pixels, so size comes from the poses: third person up to 1.5, and the hand pose pulled back so that the blade still fills only the right third. Keep the ids, the grip heights and the edge to the north.
+    - **Singularity** (`singularity`): a sword as long as two people, about 4 blocks in the hand. Night-dark and broad, both edges light. Near the guard the blade has a round hole, and the light of the edges bends in around it as if it fell in. It should look as if it drinks light.
+    - **Hard Fork** (`hard_fork`): a great trident of about 3.5 blocks whose head is a branch that forks and forks again: one shaft, two arms, four points, a round node at each joint like Git Pull's. The points are light.
+    - **Zero Latency** (`zero_latency`): keep its restraint, but make it an odachi: half as long again, a longer grip for two hands.
+    - **Reply All** (`reply_all`): the two arrowheads bigger and farther apart, so that the reply-all icon reads from across a room. About 3 blocks.
+
+20. **Six more melee weapons** ([m1b/arsenal.md](m1b/arsenal.md) §4c, style §3a). james, 2026-12-29: "many more melee". All have stand-ins in `melee_models.py` (`_stand_in`); keep the ids, the grip heights and the edge to the north. After job 19.
+    - **Backslash** (`backslash`, Common): a sabre of 1.8 blocks whose blade leans like the character, with a knuckle guard of brass.
+    - **Brute Force** (`brute_force`, Common): a club of 1.6 blocks, a keyboard's worth of keys hammered into its head as nails. Crude on purpose.
+    - **Cron Job** (`cron_job`, Uncommon): a scythe of 2.6 blocks. Where blade meets shaft sits a small clock face, and the blade is its hand.
+    - **Ping** (`ping`, Uncommon): a rapier of 2 blocks, a needle of light. The guard is rings of a signal going out, three of them, the widest nearest the hand.
+    - **Force Quit** (`force_quit`, Rare): a great axe of 2.6 blocks. The blade is a window's corner with the cross of its close button cut clean through, glowing.
+    - **Daisy Chain** (`daisy_chain`, Rare): a blade in five links on a chain, each link a small daisy-shaped plate with a brass middle, the last one a point. About 2.4 blocks held, and it should look as if it could go slack.
+
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 
 **Every delivery,** as the boss models do it: model and texture first, so code can go on, then the animations. `art/models/<name>.bbmodel`, geometry, animations, texture and

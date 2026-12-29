@@ -49,7 +49,7 @@ final class GhostHud {
         Component line = watching ? Component.translatable("killclaude.ghost.watching.sub") : why != null ? why : Component.translatable("killclaude.run.ghost.sub");
         Component team = others == 0 ? Component.empty() : Component.translatable(up == 1 ? "killclaude.ghost.up.one" : "killclaude.ghost.up", up, others);
         Component hint = Component.translatable("killclaude.ghost.fly");
-        int w = Math.max(Math.max(font.width(head) * 2, font.width(line)), Math.max(font.width(team), font.width(hint))) + 20, h = others == 0 ? 49 : 59;
+        int w = Math.min(Ui.room(g, 400, 6), Math.max(Math.max(font.width(head) * 2, font.width(line)), Math.max(font.width(team), font.width(hint))) + 20), h = others == 0 ? 49 : 59;
         int x = (g.guiWidth() - w) / 2, y = g.guiHeight() - h - 8;
         if (!watching) {
             // Grey at the edges: this is not your body any more. It comes in with the fall.
@@ -59,18 +59,14 @@ final class GhostHud {
         }
         int colour = watching ? Ui.OAT : Ui.RED;
         Ui.panel(g, x, y, w, h, !watching && now - since < 1200 && now / 150 % 2 == 0 ? Ui.IVORY : colour);
-        g.pose().pushPose();
-        g.pose().translate(g.guiWidth() / 2f, y + 6, 0);
-        g.pose().scale(2, 2, 1);
-        g.drawString(font, head, -font.width(head) / 2, 0, colour, false);
-        g.pose().popPose();
-        int at = y + 26;
-        g.drawCenteredString(font, line, g.guiWidth() / 2, at, Ui.IVORY);
+        int mid = g.guiWidth() / 2, at = y + 26;
+        Ui.fitted(g, font, head, mid, y + 6, w - 16, 2, colour, true);
+        Ui.fitted(g, font, line, mid, at, w - 12, 1, Ui.IVORY, true);
         at += 10;
         if (others > 0) {
-            g.drawCenteredString(font, team, g.guiWidth() / 2, at, up == 0 ? Ui.RED : Ui.HEALTH);
+            Ui.fitted(g, font, team, mid, at, w - 12, 1, up == 0 ? Ui.RED : Ui.HEALTH, true);
             at += 10;
         }
-        g.drawCenteredString(font, hint, g.guiWidth() / 2, at, 0xFF8A877E);
+        Ui.fitted(g, font, hint, mid, at, w - 12, 1, 0xFF8A877E, true);
     }
 }

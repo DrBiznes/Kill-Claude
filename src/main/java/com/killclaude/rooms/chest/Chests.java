@@ -295,8 +295,9 @@ public final class Chests implements SavePart {
         host.opened(player, spot, loot);
         tell(player, spot, ChestPayload.What.OPENS);
         int best = best(box);
-        // The big one opens for everybody at once.
-        if (spot.kind() != ChestKind.BIG) showFriends(player, spot, best);
+        // The big one opens for everybody at once. Any other is shut for the rest, who would take a lid they saw go up for one they
+        // had opened themselves (james, 2026-12-29). Only with Greed do they see it, because then it is gone for them too.
+        if (spot.kind() != ChestKind.BIG && host.forOne(spot)) showFriends(player, spot, best);
         if (host.forOne(spot)) takenFromTheRest(player, spot);
         // What is only there to choose from is nobody's find yet.
         if (best < Tier.LEGENDARY.ordinal() || spot.kind().chooseOne()) return;

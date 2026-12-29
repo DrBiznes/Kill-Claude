@@ -27,6 +27,8 @@ public final class HudLayout {
     public enum Part {
         /** The minimap. Diorama draws it, so it is moved through its settings ({@code Minimap}). */
         MAP,
+        /** What to do next, in a line ({@link GoalLine}). It stands between the map and Claude's face, and the face makes room for it. */
+        GOAL,
         /** Claude's face with the clock, what he says, and the run's rules beside it. */
         CLAUDE,
         /** Teammates' frames and the tiles of items that went off. */
@@ -35,7 +37,9 @@ public final class HudLayout {
         LOCATOR,
         TOKENS,
         /** What Claude offers, with the keys for yes and no. */
-        OFFER;
+        OFFER,
+        /** The chat, drawn by {@code client.chat}: it grows up from the bottom left and never reaches the offer box. */
+        CHAT;
 
         /** Moved by this share of the screen's width and height, so that a new window size or GUI scale keeps it where it was put. */
         private float x, y;
@@ -69,15 +73,23 @@ public final class HudLayout {
         public int[] home(int w, int h) {
             return switch (this) {
                 case MAP -> new int[] {w - 82, 6, 76, 76, w - 6, 6};
+                case GOAL -> {
+                    int top = DifficultyFace.underMap();
+                    yield new int[] {w - 6 - GoalLine.WIDTH, top, GoalLine.WIDTH, 16, w - 6, top};
+                }
                 case CLAUDE -> {
                     int top = DifficultyFace.top();
                     yield new int[] {w - 6 - DifficultyFace.WIDTH, top, DifficultyFace.WIDTH, DifficultyFace.HEIGHT, w - 6, top};
                 }
-                case PARTY -> new int[] {6, 6, 88, 54, 6, 6};
-                case MOVES -> new int[] {w / 2 + 95, h - 22, 94, 22, w / 2 + 95, h};
+                case PARTY -> new int[] {6, 6, 104, 69, 6, 6};
+                case MOVES -> new int[] {w / 2 + 95, h - 20, 76, 20, w / 2 + 95, h};
                 case LOCATOR -> new int[] {w / 2 - 91, h - 36, 182, 14, w / 2, h - 27};
-                case TOKENS -> new int[] {w / 2 - 95 - 45, h - 22, 45, 22, w / 2 - 95, h};
-                case OFFER -> new int[] {6, h / 2 - OfferHud.HEIGHT / 2, OfferHud.WIDTH, OfferHud.HEIGHT, 6, h / 2};
+                case TOKENS -> new int[] {w / 2 - 95 - 34, h - 16, 34, 14, w / 2 - 95, h};
+                case OFFER -> new int[] {6, h / 2 - OfferHud.HEIGHT / 2, Math.min(OfferHud.WIDTH, w / 2 - 12), OfferHud.HEIGHT, 6, h / 2};
+                case CHAT -> {
+                    int top = Math.max(h / 2 + 37, h - 40 - 90), wide = Math.min(220, w - 12);
+                    yield new int[] {6, top, wide, h - 40 - top, 6, h - 40};
+                }
             };
         }
 

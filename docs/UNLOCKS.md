@@ -94,12 +94,12 @@ The id is the passive's, the gun build's, or otherwise the item's. The hint, the
 
 On the hub's biggest plot, `class_hall` ([HUB.md](HUB.md) §2b). `HubStorage` builds it; `meta/unlock/client/Collection` draws what hangs in it on each player's own screen.
 
-- **Three aisles:** weapons on the left as you come in, Common and Uncommon items on the right, Rare and Legendary items at the head, common first from the left. Each has barrels four high on three walls (`HubStorage.Aisle`).
-- **Room for twice what there is.** Things hang with a barrel between them while they can, then side by side, and only then closer and smaller. A game test fails when an aisle has room for less than twice its things, or when they no longer fit at full size. Today that is 61 weapons of 180, 33 items of 180 and 21 rare items of 99.
+- **Three aisles:** weapons on the left as you come in, Common and Uncommon items on the right, Rare and Legendary items at the head, common first from the left. Each has barrels five high on three walls (`HubStorage.Aisle`).
+- **Room for twice what there is.** Things hang with a barrel between them while they can, then side by side, and only then closer and smaller. A game test fails when an aisle has room for less than twice its things, or when they no longer fit at full size. Today that is 61 weapons and 33 items in aisles that hold 125 at full size and 423 at their smallest, and 21 rare items in one that holds 75 and 243. So an aisle fails its test at 125 or 75 things, and the answer then is to let them hang closer, which is one line of the test.
 - **An unlocked item** shows itself with an edge in its tier's colour. Look at it to read its name, tier and what it does.
 - **A locked one** is a gray shape. Look at it for the hint and how far you are.
 - **An aisle's name and count** hang over its end wall for whoever stands in it. Nothing floats over the door.
-- **The storekeeper's ledger** is the same as a list: click him. A page for each aisle, with *all*, *to do* and *done*, and a page of **milestones**: sixteen things you did that unlock nothing, which stood in the trophy house (`world/hub/keepsakes/Trophies`). It reads the same data as the pause menu's Achievements.
+- **The storekeeper's ledger** is the same as a list: click him. A page for each aisle, with *all*, *to do* and *done*. It reads the same data as the pause menu's Achievements.
 - **The practice range** beside it hands out what **you** have unlocked, to try in the hub ([HUB.md](HUB.md) §2c).
 
 ## 5. Trying and testing it

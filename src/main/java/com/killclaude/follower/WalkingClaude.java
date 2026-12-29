@@ -217,6 +217,23 @@ public final class WalkingClaude {
         }
     }
 
+    /**
+     * Somebody talks with him, for so many ticks: he looks at them, goes to look at nothing else, and says only what {@link #say}
+     * gives him. He still walks with his player, so whoever leaves takes him along.
+     */
+    public void attend(Entity who, int ticks) {
+        if (body() == null) return;
+        drop();
+        busy = Math.max(busy, now + ticks);
+        nextErrand = Math.max(nextErrand, now + ticks + 20 * 3);
+        body.face(who.getEyePosition(), ticks);
+    }
+
+    /** Stops in the middle of a line. */
+    public void hush() {
+        if (body() != null) body.hush();
+    }
+
     /** The Keeper he runs to, from when they are out, or null. They answer him in a bubble of their own ({@link KeeperEntity#say}). */
     public @Nullable KeeperEntity keeper() {
         return keeper;
