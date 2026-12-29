@@ -79,7 +79,14 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - Item notifications are small tiles in the upper left.
 
 **Fixes**
+- **Chat** is our own now: it matches the HUD and can be moved and sized with the rest.
+- **The Hotfix is a drink:** hold right click for a second to heal.
+- **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
 - **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
+- **(fix)** HUD text fits small windows and large GUI scales.
+- **(fix)** Item descriptions name their buttons, and the card has more room.
+- **(fix)** The Heist: enemies under the train or on a roof are put back, a bend shows before the crates slide, and nothing pushes you.
+- **(fix)** Hats and hair on a skin move with the head.
 - **(fix)** Luck brings more chests from the second layer on, as its items say.
 - **(fix)** The Terraces always opens its tower or its house.
 - **(fix)** The Tutorial's fight has a song with a beat.
