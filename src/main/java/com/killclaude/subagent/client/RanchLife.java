@@ -253,7 +253,10 @@ public final class RanchLife {
                 else {
                     pet.stop();
                     pet.turn(player.position(), 20);
-                    if (far < 5 && ticks > talkAt) speak(pet, event(pet, "report"), random);
+                    if (far < 5 && ticks > talkAt) {
+                        speak(pet, event(pet, "report"), random);
+                        pet.showOff();
+                    }
                     else if (pet.onGround() && random.nextInt(30) == 0) pet.hop(0.3);
                 }
                 if (--pet.rest <= 0) {

@@ -47,7 +47,7 @@ public final class SubagentClient {
         SubagentEntity pet = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof SubagentEntity aimed && (aimed instanceof RanchPet || aimed instanceof LostEntity || aimed.owner() == game.player) ? aimed : null;
         BlockHitResult pot = game.hitResult instanceof BlockHitResult hit && Ranch.potAt(game.level, hit.getBlockPos()) >= 0 ? hit : null;
         BlockPos thing = game.hitResult instanceof BlockHitResult hit && Lost.isThing(game.level, hit.getBlockPos()) ? hit.getBlockPos() : null;
-        BlockHitResult rack = game.hitResult instanceof BlockHitResult hit && (Ranch.clothesAt(game.level, hit.getBlockPos()) != null || Ranch.tagAt(game.level, hit.getBlockPos())) ? hit : null;
+        BlockHitResult rack = game.hitResult instanceof BlockHitResult hit && (Ranch.clothesAt(game.level, hit.getBlockPos()) != null || Ranch.tagAt(game.level, hit.getBlockPos()) || Ranch.bookAt(game.level, hit.getBlockPos())) ? hit : null;
         // The rancher too: whoever holds a weapon would otherwise never get his book.
         ResidentEntity rancher = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof ResidentEntity one && one.skin().startsWith(RanchBook.RANCHER) ? one : null;
         if (pet == null && pot == null && thing == null && rack == null && rancher == null) return;

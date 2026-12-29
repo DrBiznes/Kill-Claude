@@ -79,6 +79,8 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
 
 **Errands you send** (**Built**, 2026-12-29, §9). In the book each of yours has three errand slots. Click one, and that is where it goes while you play; the same again lets it choose. Whoever was sent somewhere goes before the others, as long as that place still has something. Nobody has to: with no orders it is as it was.
 
+**Tricks** (**Built**, 2026-12-29, §9; `Herd.One#trick`). One that has been along for a whole run waves, and one that has won a run with you spins. It shows its best trick when you take it along, when a fight is won, when it greets you at the ranch, and when you click it in the book. Tricks are for show and change nothing in a fight. The spin is the animation `spin` in `art/scripts/subagents.py`.
+
 **Its record.** The book writes down for each one how many runs it was along for to their end, how many of those were won, and how many things it brought home. It is only to read (`Herd.One#runs`, `wins`, `errands`). Runs before this was built are not counted.
 
 ## 6. The ranch
@@ -137,9 +139,9 @@ What Monster Hunter's buddies have at home, and what we make of each (**Claude's
 | A board to pick your buddy and its gear | The rancher's book (§6a) | **Built** |
 | Sending buddies out for materials | **Errands you send** (§5): in the book you tell each one whether it shops, digs or travels. Those without orders go as before, so nobody has to | **Built** |
 | The plaza where they live | **Time with them.** Each keeps a small record in the book: runs together, wins, what it brought home (**Built**, §5). Petting one and throwing the ball for it are still to build | Partly **built** |
-| The dojo | **Tricks, not strength.** One at home learns a wave, a spin or a salute while you play, and shows it when it greets you or a boss falls. On the models as they are, a wave and a spin first | **Claude's call**, after errands |
+| The dojo | **Tricks, not strength** (§5): a wave after its first whole run with you, a spin after the first win. More tricks need more animations | **Built** |
 | Scouting new buddies | **Finding them** (§4): tasks of each world's own instead of the same three everywhere, still to build. The one you helped walks with the party in its bundle until the last boss, in place of waiting at the monument (**Built**, §4) | Partly **built** |
 
-**The ranch itself** gets a place for each of these: the rancher's desk with the book on it, a board for errands, a corner to play in. It waited for the hub's paths and borders, which are merged (PR 259). The yard's tube station belongs to the mail tube thread and the other buildings to the hub buildings plan: only the ranch and what is round it is ours.
+**The ranch itself:** the rancher has a desk left of the way in, with his book open on it (`HubRanch#desk`, **built**); a click on the book is a click on him. A board for errands and more to play with are still to build. It waited for the hub's paths and borders, which are merged (PR 259). The yard's tube station belongs to the mail tube thread and the other buildings to the hub buildings plan: only the ranch and what is round it is ours.
 
 **Order:** the book, then errands you send and time with them, then finding, then the ranch's blocks when the hub is free. Each is a pull request of its own that works alone.

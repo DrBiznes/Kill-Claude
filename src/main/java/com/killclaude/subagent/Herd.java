@@ -141,6 +141,14 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
             return new One(kind, skin, paint, wrapped, hat, scarf, name, plan, runs, wins, errands + 1);
         }
 
+        /**
+         * The best trick it knows, or null: it waves once it has been along for a whole run, and spins once one of those was won
+         * (docs/SUBAGENTS.md §5a). Tricks are for show.
+         */
+        public @Nullable String trick() {
+            return wins > 0 ? "spin" : runs > 0 ? "wave" : null;
+        }
+
         /** Where its owner sends it, or null for wherever it likes. */
         public @Nullable Errand sent() {
             return Errand.byId(plan);
@@ -355,6 +363,15 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
         Profiles.change(player, PART, herd -> {
             List<One> next = new ArrayList<>();
             for (One one : herd.all) next.add(one.dressed(hats[next.size() % hats.length]).dressed(scarves[(next.size() * 5 + next.size() / scarves.length) % scarves.length]));
+            return herd.with(next);
+        });
+    }
+
+    /** For the playground: all have been along for a run, and every other one has won it, so that both tricks are there to see. */
+    static void seasoned(UUID player) {
+        Profiles.change(player, PART, herd -> {
+            List<One> next = new ArrayList<>();
+            for (One one : herd.all) next.add(one.ran(next.size() % 2 == 0));
             return herd.with(next);
         });
     }

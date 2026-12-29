@@ -494,7 +494,8 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         if (level() instanceof ServerLevel server) KitFx.particles(server, ParticleTypes.POOF, position().add(0, 0.35, 0), count, 0.2, 0.02);
     }
 
-    void play(String animation) {
+    /** Also on the screen of its owner, for one that is only there. */
+    protected void play(String animation) {
         triggerAnim("action", animation);
     }
 
@@ -517,7 +518,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
             case WALK -> state.isMoving() ? MOVE : IDLE;
         })));
         AnimationController<SubagentEntity> action = new AnimationController<>(this, "action", 1, state -> PlayState.STOP);
-        for (String name : new String[] {"wave", "shoot", "launch", "cast", "give", "up", "hurt"}) action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
+        for (String name : new String[] {"wave", "spin", "shoot", "launch", "cast", "give", "up", "hurt"}) action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
         controllers.add(action);
     }
 

@@ -96,6 +96,11 @@ final class RanchPet extends SubagentEntity {
                 : Component.translatable("killclaude.ranch.named", now.name(), now.isA().title(), now.look().title())).withStyle(now.isA().rare() ? ChatFormatting.GOLD : ChatFormatting.WHITE));
     }
 
+    /** Its trick, if it knows one. Only its owner's game has it, so nothing is sent. */
+    void showOff() {
+        if (one.trick() != null && !one.wrapped()) play(one.trick());
+    }
+
     @Override
     public boolean wrapped() {
         return one.wrapped();

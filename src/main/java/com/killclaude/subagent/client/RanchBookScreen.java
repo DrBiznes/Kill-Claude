@@ -266,7 +266,8 @@ public final class RanchBookScreen extends Screen {
         }
         if (along(one)) Ui.star(g, mx + MODEL - 11, my + 4, 3, Ui.CLAY_LIGHT);
         if (!one.wrapped() && in(mouseX, mouseY, mx, my, MODEL, high)) {
-            tip = List.of(Component.translatable("killclaude.ranch.book.record.runs", one.runs(), one.wins()).getVisualOrderText(), Component.translatable("killclaude.ranch.book.record.errands", one.errands()).getVisualOrderText());
+            tip = List.of(Component.translatable("killclaude.ranch.book.record.runs", one.runs(), one.wins()).getVisualOrderText(), Component.translatable("killclaude.ranch.book.record.errands", one.errands()).getVisualOrderText(),
+                    Component.translatable("killclaude.ranch.book.record.trick." + (one.trick() == null ? "none" : one.trick())).withStyle(s -> s.withColor(Ui.OAT_DARK & 0xFFFFFF)).getVisualOrderText());
             about = says("record");
         }
     }
@@ -377,6 +378,11 @@ public final class RanchBookScreen extends Screen {
             return true;
         }
         Herd.One one = one();
+        // A click on the one in the middle, and it shows what it can.
+        if (shown != null && one != null && in(mx, my, x + PAD + LIST + GAP + 2, y + TOP, MODEL, ROWS * (CELL_H + CELL_GAP) - CELL_GAP)) {
+            shown.showOff();
+            return true;
+        }
         if (one != null && !one.wrapped()) {
             int rx = rightX(), sy = y + TOP + 24 + ROW + 7;
             for (boolean hats : new boolean[] {true, false}) {

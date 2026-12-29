@@ -104,7 +104,10 @@ public final class Ranch {
     public static void back(ServerPlayer player) {
         Herd herd = Profiles.get(player, Herd.PART);
         Herd.One one = herd.get(herd.with());
-        if (one != null && one.isA() != null && Subagents.of(player) == null) Subagents.call(player, one.isA(), one.look(), one.outfit(), null);
+        if (one != null && one.isA() != null && Subagents.of(player) == null) {
+            Subagents.call(player, one.isA(), one.look(), one.outfit(), null);
+            Subagents.trick(player, one.trick());
+        }
     }
 
     // ---- Paint ----------------------------------------------------------------------------------------
@@ -139,12 +142,13 @@ public final class Ranch {
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         int pot = potAt(event.getLevel(), event.getPos());
         Clothes piece = clothesAt(event.getLevel(), event.getPos());
-        boolean tag = tagAt(event.getLevel(), event.getPos());
-        if (pot < 0 && piece == null && !tag) return;
+        boolean tag = tagAt(event.getLevel(), event.getPos()), book = bookAt(event.getLevel(), event.getPos());
+        if (pot < 0 && piece == null && !tag && !book) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player)) return;
-        if (pot >= 0) paint(player, PAINTS.get(pot));
+        if (book) RanchBook.open(player);
+        else if (pot >= 0) paint(player, PAINTS.get(pot));
         else if (piece != null) dress(player, piece);
         else if (along(player) == null) tell(player, Component.translatable("killclaude.ranch.tag.nobody"));
     }
@@ -186,6 +190,11 @@ public final class Ranch {
     /** On both sides: whether name tags are written there. */
     public static boolean tagAt(Level level, BlockPos at) {
         return HubLayout.of(level) == HubLayout.LAND && at.equals(HubLayout.LAND.world(HubRanch.TAG));
+    }
+
+    /** On both sides: whether the rancher's book lies there. */
+    public static boolean bookAt(Level level, BlockPos at) {
+        return HubLayout.of(level) == HubLayout.LAND && at.equals(HubLayout.LAND.world(HubRanch.BOOK));
     }
 
     /** The one of their own that is with the player. */
@@ -294,6 +303,7 @@ public final class Ranch {
         boolean near = from != null && at(player.level(), from) && from.closerThan(player.position(), REACH)
                 && player.level().noCollision(SubagentModule.SUBAGENT.get().getDimensions().makeBoundingBox(from.add(0, 0.05, 0)));
         Subagents.call(player, one.isA(), one.look(), one.outfit(), near ? from : null);
+        Subagents.trick(player, one.trick());
         RanchBook.learned(player, RanchBook.Step.TAKE);
     }
 
