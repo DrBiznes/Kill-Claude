@@ -67,6 +67,15 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 
 **The great oak** in the yard (-20, 17) and Claude's fields (-70, 38) are part of the land and stay. In the first version one oak in the east forest has been planted five times.
 
+### 2a. The paths
+
+**Claude's call, 2026-12-29,** after james found the borders taking up the paths. A path is gravel with a border of cobblestone, and the middle belongs to feet:
+
+- **The border is one block, at the very outside,** and never nearer the middle than a block and a half. So three blocks side by side are always free, and a narrow trail has only a stone here and there. Before, the border was the outer block or two of the path's own width: a trail was nearly all border.
+- **A half step lies only at the foot of a block the path climbs,** as one row across it. Before, cobblestone slabs covered every stretch of ground that was nearer the next block up, in patches and in strips along the sides that read as a raised border.
+- **Nothing is built on a road.** The west road leaves the main one north of the landing's arch, and the trail to the ranch passes north of the tube station: a mast and the station stood on their first blocks.
+- **In code:** `Land.kerbs()` turns both rules on, and only the hub calls it. Every other layer keeps the roads it had, since those have been played. `Lodge.path`, the short ways from a road to a door, follows the same border rule.
+
 ## 3. The mail tubes, and later the paper plane
 
 **Decided** (james, 2026-12-27): mail tubes first, plane later.
@@ -311,6 +320,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 
 - **Playground:** GO TO, The hub, the board THE HUB. Before, The first win and After lead to it. A green button beside the arrival leads back.
 - **Pictures without a game:** `levelViews -Plevel=homestead` and `-Plevel=homestead_before`. It checks every plot and every path too. The camera `map` shows it all from above.
+- **Walking every path in pictures:** `levelViews -Plevel=homestead '-Pviews=walk_*'` puts a camera at eye height every twelve blocks along every road, looking up it. Look at them after any change to a road or to what stands beside one.
 - **The miniature worlds:** the board MINIATURE WORLDS puts you on the path between the tables as a new player, after a visit, after a win, or with two worlds won. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=miniatures scripts/cloud-client.sh`. What two players with different progress see and bump into: `dev/MiniatureGameTests`.
 - **The board's buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=hub scripts/cloud-client.sh`.
 - **The whole story:** `scripts/cloud-client.sh runHubSelfTest` plays from the main menu to a first win on foot, leaves and rejoins a run on the way, and photographs everybody (`client/dev/HubSelfTest`). It walks fixed points, which move with the places.

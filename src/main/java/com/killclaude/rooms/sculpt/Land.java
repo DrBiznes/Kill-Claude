@@ -256,6 +256,40 @@ public final class Land {
         return this;
     }
 
+    private boolean kerbed;
+
+    /**
+     * Roads keep their middle free: the border is one block at the very outside, and never nearer the middle than {@link #KERB},
+     * so a narrow trail has next to none. A half step lies only at the foot of a block the road climbs, as one row across it.
+     * Without this the border is the outer block or two of a road's own width, and half steps cover whatever ground is nearer the next block up.
+     */
+    public Land kerbs() {
+        kerbed = true;
+        return this;
+    }
+
+    /** With {@link #kerbs}, how far from the middle of a road its border starts at the nearest: three blocks side by side stay free. */
+    public static final double KERB = 1.5;
+
+    /** The outside of a road, where grass begins. Not where it runs onto a plot or a bridge. */
+    private boolean kerb(int x, int z) {
+        if (road[index(x, z)] <= KERB) return false;
+        boolean out = false;
+        for (int k = 0; k < 4; k++) {
+            int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), nz = z + (k == 2 ? 1 : k == 3 ? -1 : 0);
+            if (!inside(nx, nz) || paved(nx, nz)) continue;
+            if (onPlot(nx, nz) || water(nx, nz) != NONE) return false;
+            out = true;
+        }
+        return out;
+    }
+
+    /** The road is one block higher right next to here. */
+    private boolean riser(int x, int z) {
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (paved(x + dx, z + dz) && top(x + dx, z + dz) == top(x, z) + 1) return true;
+        return false;
+    }
+
     /** Levels a round place to build on, exactly. */
     public void plot(double cx, double cz, double r, int y, double shoulder) {
         each(cx - r - shoulder, cz - r - shoulder, cx + r + shoulder, cz + r + shoulder, (x, z, i) -> {
@@ -530,11 +564,11 @@ public final class Land {
             }
             int i = index(x, z);
             if (paved[i]) {
-                s.set(x, y, z, edge[i] ? skin.pathEdge : skin.path);
+                s.set(x, y, z, (kerbed ? kerb(x, z) : edge[i]) ? skin.pathEdge : skin.path);
                 s.set(x, y - 1, z, skin.soil);
                 // Half steps, so a road is walked and not hopped.
                 double part = raw[i] + 0.5 - Math.floor(raw[i] + 0.5);
-                if (part >= 0.5 && relief(x, z, 2) > 0) s.set(x, y + 1, z, skin.step);
+                if (kerbed ? riser(x, z) : part >= 0.5 && relief(x, z, 2) > 0) s.set(x, y + 1, z, skin.step);
                 continue;
             }
             boolean shore = !plot[i] && nearWater(x, z, 1) && Noise.at(seed + 712, x / 5.0, 0, z / 5.0) < 0.55;
