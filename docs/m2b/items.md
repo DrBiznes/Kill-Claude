@@ -56,7 +56,7 @@ widens a little with speed, less with the FOV Effects setting turned down.
 
 It is a **tool**: granted by a wing, never dropped, given back within a second if lost. Kept for the run today; it is to stay in its branch (COMBAT §2.7).
 
-**Healing.** One item, the Hotfix, with charges and a version: COMBAT §2.9. `items/Hotfix` holds its state (`killclaude:hotfix` on the stack) and is the only
+**Healing.** One item, the Hotfix, with charges and a version: COMBAT §2.9. `HotfixItem` is a vanilla drink (`UseAnim.DRINK`), not an action item, so the client needs no code for it but the walking speed in `ItemsClient`. `items/Hotfix` holds its state (`killclaude:hotfix` on the stack) and is the only
 place that changes it. `RefillItem` is a Patch or an Update; both go into the Hotfix as they are picked up. Every heal goes through `CombatApi.heal`.
 You see the effect of a heal at your feet and friends see hearts over your head: hearts at eye level hid the enemy.
 
@@ -243,7 +243,7 @@ Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py
   Tokens; healing; hearts; loot.
 - **Real client**, `KC_SELFTEST_ONLY=items`: every button of the Items console, a Hookshot ride to an
   anchor, the rope, the Token count, reset.
-- **Real client**, `KC_SELFTEST_ONLY=healing`: the Hotfix held down with the real key until it is empty, then a Patch, an Update and Backport.
+- **Real client**, `KC_SELFTEST_ONLY=healing`: the Hotfix drunk with the real key until it is empty, then a Patch, an Update and Backport, the last seen from the front.
   Its other rules are in `dev/HotfixGameTests`. **Not checked:** how it feels in a fight, its sounds, two players.
 - **Real client**, `KC_SELFTEST_ONLY=hookshot`: an off-aim shot, the throw, the brake, the whole range at speed,
   and screenshots of the marks and the model. `runRunSelfTest -Pwing=line_of_sight` crosses every gap of the

@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 final class HeldScript {
     private HeldScript() {}
 
-    private static final String[] WEAPONS = {"blade", "reply_all", "pointer", "tab_shift", "legacy_code", "git_pull", "ban_hammer", "zero_latency", "cherry_picks", "throw_exception"};
+    private static final String[] WEAPONS = {"blade", "reply_all", "pointer", "tab_shift", "legacy_code", "git_pull", "ban_hammer", "zero_latency", "singularity", "hard_fork", "cherry_picks", "throw_exception"};
 
     /** Only these, by id and with commas in between, when there is no time for all of them. */
     private static final String ONLY = System.getenv("KC_HELD");

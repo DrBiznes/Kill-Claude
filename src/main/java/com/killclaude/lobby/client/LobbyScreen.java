@@ -1,5 +1,6 @@
 package com.killclaude.lobby.client;
 
+import com.killclaude.client.hubscreen.Parts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.lobby.LobbyStage;
 import com.killclaude.net.LobbyActionPayload;
@@ -16,7 +17,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -159,12 +159,7 @@ final class LobbyScreen extends Screen {
         List<ItemStack> stacks = items(set);
         Component title = Component.translatable("killclaude.lobby.items");
         int slotsX = x + w - PAD - Math.max(stacks.size() * SLOT, font.width(title)), slotsY = y + 22;
-        int lineY = y + PAD + 1;
-        for (FormattedCharSequence line : font.split(set.describe(), slotsX - 2 * PAD - x)) {
-            if (lineY + 9 > y + PANEL) break;
-            graphics.drawString(font, line, x + PAD, lineY, Ui.IVORY, false);
-            lineY += 10;
-        }
+        Parts.text(graphics, font, set.describe(), x + PAD, y + PAD + 1, slotsX - 2 * PAD - x, 4, Ui.IVORY);
         graphics.drawString(font, title, slotsX, y + PAD + 1, Ui.OAT_DARK, false);
         ItemStack under = ItemStack.EMPTY;
         for (int i = 0; i < stacks.size(); i++) {

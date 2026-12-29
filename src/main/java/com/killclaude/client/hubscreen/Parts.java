@@ -72,14 +72,26 @@ public final class Parts {
     }
 
     /**
-     * Text in rows, as on the right of a screen.
+     * Text in rows, as on the right of a screen. If it has more rows than there is room for, it is drawn smaller before any of it is left out.
      *
      * @return the height of the next free row
      */
     public static int text(GuiGraphics g, Font font, Component text, int tx, int ty, int wide, int rows, int colour) {
         List<FormattedCharSequence> lines = font.split(text, wide);
-        for (int i = 0; i < Math.min(rows, lines.size()); i++) g.drawString(font, lines.get(i), tx, ty + i * 10, colour, false);
-        return ty + Math.min(rows, lines.size()) * 10;
+        if (lines.size() <= rows) {
+            for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), tx, ty + i * 10, colour, false);
+            return ty + lines.size() * 10;
+        }
+        // Too long for its place at this window and GUI scale: smaller letters, in the same height, before a sentence is cut off.
+        float small = Ui.SMALLEST_TEXT;
+        lines = font.split(text, (int) (wide / small));
+        int fit = Math.min(lines.size(), rows * 10 / 8);
+        g.pose().pushPose();
+        g.pose().translate(tx, ty, 0);
+        g.pose().scale(small, small, 1);
+        for (int i = 0; i < fit; i++) g.drawString(font, lines.get(i), 0, Math.round(i * 8 / small), colour, false);
+        g.pose().popPose();
+        return ty + fit * 8;
     }
 
     /** A small heading over a row of slots. */

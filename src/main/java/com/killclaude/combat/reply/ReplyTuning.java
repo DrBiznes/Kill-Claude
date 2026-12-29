@@ -35,4 +35,13 @@ public final class ReplyTuning {
     public static final double REPLY_RANGE = 24;
     public static final double REPLY_SPEED = 1.3;
     public static final int REPLY_TICKS = 40;
+
+    // RMB kept down: the glaive goes on turning overhead, and every shot that comes near is kept. Let go, and all of them go back.
+    /** From how far shots are taken, how many it keeps, and for how long at most. */
+    public static final double HOLD_RANGE = 6;
+    public static final int HOLD_MOST = 24, HOLD_TICKS = 60;
+    /** The burst when it lets go: to everyone this near, and more for every shot it kept. */
+    public static final double SEND_DAMAGE = 30, SEND_EACH = 6, SEND_RADIUS = 7;
+    /** Only after it kept something. */
+    public static final int SEND_RECHARGE = 120;
 }
