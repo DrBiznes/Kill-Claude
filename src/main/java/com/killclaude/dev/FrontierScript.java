@@ -166,6 +166,22 @@ final class FrontierScript {
         then(40, p -> {});
     }
 
+    /** The Barker is Few-Shot's way in, in the same two clicks. */
+    static void booth(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "gallery");
+        then(60, p -> {
+            look(p, 20.5, 66, 88.5, -90, 0);
+            check("no round before he is asked", FewShot.phase() == FewShot.Phase.IDLE, FewShot.phase().toString());
+        });
+        then(30, p -> FewShot.talkForTest(p));
+        then(50, p -> {
+            check("the first click only has him talk", FewShot.phase() == FewShot.Phase.IDLE, FewShot.phase().toString());
+            FewShot.talkForTest(p);
+        });
+        then(20, p -> check("the second click starts the round", FewShot.phase() == FewShot.Phase.COUNT && p.getMainHandItem().is(FrontierModule.PEA_SHOOTER.get()), FewShot.phase() + ", holding " + p.getMainHandItem()));
+        then(40, p -> {});
+    }
+
     /** The showdown by itself: straight to it, and ridden until he is beaten. */
     static void duel(Map<String, PlacedButton> buttons) {
         arrive(buttons, "ranch");

@@ -160,6 +160,10 @@ public final class FrontierWalk {
             else if (FewShot.phase() == FewShot.Phase.IDLE || FewShot.phase() == FewShot.Phase.OVER) Derby.start(level, Derby.openHeat(), walkers(server));
         });
         if (level != null) FewShot.tick(level, here);
+        if (level != null) FewShot.host(level, here, now == null || !FewShot.champion() && !now.isDone(FrontierRun.FEW_SHOT), player -> {
+            if (now != null) FrontierRun.startFewShot(now.hub(), player);
+            else if (Derby.phase() == Derby.Phase.IDLE || Derby.phase() == Derby.Phase.OVER) FewShot.start(level, FewShot.openRound(), walkers(server));
+        });
         if (run != null) FrontierRun.tick(run, here);
     }
 
