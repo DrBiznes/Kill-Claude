@@ -38,13 +38,14 @@ public final class KeepsakesGameTests {
             Site site = Levels.get(HubLayout.LAND.id(after)).join();
             Reachable reach = new Reachable(site).flood(BlockPos.containing(site.arrivals.get("in").pos()));
             String version = after ? " after" : " before";
-            for (String door : List.of("workshop", "museum", "trophies", "lighthouse", "lighthouse_top", "keepers")) {
+            for (String door : List.of("workshop", "museum", "museum_gallery", "trophies", "lighthouse", "lighthouse_top", "keepers")) {
                 if (!reach.reached(BlockPos.containing(site.arrivals.get(door).pos()))) problems.add("nobody gets to " + door + version);
             }
             for (String person : List.of("tinkerer", "curator", "lighthouse_keeper")) {
                 if (!reach.canTouch(BlockPos.containing(site.labels.get(person)))) problems.add("nobody gets to the " + person + version);
             }
             for (HubMuseum.Case c : HubMuseum.CASES) if (!reach.canTouch(c.feet())) problems.add("nobody gets to the case at " + c.feet() + version);
+            for (HubMuseum.Case c : HubMuseum.GALLERY) if (!reach.canTouch(c.feet())) problems.add("nobody gets to the gallery's place at " + c.feet() + version);
             // The upper ring and the board under the roof are looked at from below (TrophyShelves reads from 7 blocks away).
             for (BlockPos shelf : HubTrophies.SHELVES) if (!reach.canTouch(shelf) && !reach.canTouch(shelf.below(2)) && !reach.canTouch(shelf.below(4))) problems.add("nobody gets to the shelf at " + shelf + version);
             for (BlockPos spot : HubKeepers.SPOTS) if (!reach.canTouch(spot)) problems.add("nobody gets to the Keeper at " + spot + version);
@@ -62,8 +63,8 @@ public final class KeepsakesGameTests {
         List<String> problems = new ArrayList<>();
         Language words = Language.getInstance();
         if (Keepsakes.exhibits().size() > HubMuseum.CASES.size()) problems.add(Keepsakes.exhibits().size() + " enemies and " + HubMuseum.CASES.size() + " cases in the museum (HubMuseum.CASES)");
-        int ring = HubTrophies.RING, upper = HubTrophies.SHELVES.size() - ring;
-        if (Keepsakes.bosses().size() > upper) problems.add(Keepsakes.bosses().size() + " bosses on a shelf for " + upper);
+        int ring = HubTrophies.RING;
+        if (Keepsakes.bosses().size() > HubMuseum.GALLERY.size()) problems.add(Keepsakes.bosses().size() + " bosses and " + HubMuseum.GALLERY.size() + " places on the museum's gallery (HubMuseum.GALLERY)");
         if (Trophies.ALL.size() > ring - 1) problems.add(Trophies.ALL.size() + " achievements on a shelf for " + (ring - 1));
         if (Layers.ALL.size() > HubKeepers.SPOTS.size()) problems.add("more worlds than places for Keepers");
         List<String> keys = new ArrayList<>();

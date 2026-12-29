@@ -1,13 +1,10 @@
 package com.killclaude.world.hub.keepsakes.client;
 
-import com.killclaude.enemy.Enemy;
 import com.killclaude.meta.client.MyProfile;
 import com.killclaude.meta.unlock.Unlocked;
 import com.killclaude.meta.unlock.client.Shadow;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubTrophies;
-import com.killclaude.world.hub.keepsakes.Bestiary;
-import com.killclaude.world.hub.keepsakes.Keepsakes;
 import com.killclaude.world.hub.keepsakes.Trophies;
 import com.killclaude.world.hub.keepsakes.Trophies.Trophy;
 import com.killclaude.world.hub.study.client.Holo;
@@ -21,14 +18,13 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * The trophy house. Below, every achievement: earned as itself, the rest as a gray shape with what to do for it, like the storage hall.
- * Above, the bosses this player has beaten, in the order they met them. Of the others nothing is said.
+ * The beaten bosses that stood above have moved to the museum's gallery ({@link BossGallery}).
  */
 final class TrophyShelves {
     private TrophyShelves() {}
@@ -42,8 +38,7 @@ final class TrophyShelves {
         if (mc.level.isEmptyBlock(HubLayout.LAND.world(HubTrophies.SHELVES.getFirst()).below())) return;
         if (shadow == null) shadow = new Shadow();
         Unlocked deeds = MyProfile.get(Unlocked.PART);
-        Bestiary met = MyProfile.get(Bestiary.PART);
-        int ring = HubTrophies.RING, upper = HubTrophies.SHELVES.size() - ring;
+        int ring = HubTrophies.RING;
         Card card = null;
         Vec3 over = null;
         double best = 0.5;
@@ -71,21 +66,6 @@ final class TrophyShelves {
         h.flush();
         shadow.endBatch();
         Lighting.setupLevel();
-        List<Enemy<?>> beaten = met.inOrder().stream().filter(id -> met.beaten(id) > 0)
-                .<Enemy<?>>flatMap(id -> Keepsakes.bosses().stream().filter(e -> e.id().getPath().equals(id))).limit(upper).toList();
-        int step = beaten.size() <= upper / 2 ? 2 : 1;
-        for (int i = 0; i < beaten.size(); i++) {
-            Enemy<?> boss = beaten.get(i);
-            BlockPos place = HubTrophies.SHELVES.get(ring + i * step), block = HubLayout.LAND.world(place);
-            Vec3 at = Vec3.atBottomCenterOf(block);
-            Mob figure = KeepsakesClient.FIGURES.of(boss.id().getPath(), boss);
-            if (figure != null) Figures.draw(figure, at, yaw(place), Figures.fit(boss, 1, 0.95f), partial, h.pose, buffers, camera, KeepsakesClient.light(block));
-            double beside = KeepsakesClient.beside(camera, look, at.add(0, 0.4, 0), READ_FROM);
-            if (beside >= best) continue;
-            best = beside;
-            over = at.add(inwards(place).scale(0.9)).add(0, 0.95, 0);
-            card = new Card(boss.get().getDescription(), Component.translatable("killclaude.trophy.boss." + boss.id().getPath()), Component.translatable("killclaude.museum.beaten", met.beaten(boss.id().getPath())));
-        }
         h.flush();
         if (card != null) card.draw(h, over);
     }

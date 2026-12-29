@@ -251,7 +251,7 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 - **`HubScreen`** is the frame: the panel of 400 by 212, the person's face and one line, the gray foot, no pause, and it shuts when you walk off (`here()`). A screen draws its columns in `draw` and calls `about(...)` for whatever the mouse is on. **That line is the only help,** so everything that can be clicked says something.
 - **`Grid`** is the left column: cells to pick from, the wheel, an ivory edge for the picked one, clay under the mouse, and a colour of your own for something rare.
 - **`Parts`** has the rest: the `stage` in the middle with a `figure` that turns its head to the mouse or an `item` that turns (gray for what is not yours), its `captions`, `slot` with a question mark for what you don't own, rows of `text`, a `heading` and a `progress` bar for a task.
-- **Not seen on a screen yet:** it compiles, and its numbers are the book's. The first screen built with it is its test. The book itself moves over when the ranch thread has a quiet moment.
+- **Seen on one screen,** the curator's bestiary (`world/hub/keepsakes/client/BestiaryScreen`), by a robot at 854 by 480; no person has used it. It needed no change. What the kit doesn't have yet is **tabs**: the bestiary draws its two pages' tabs itself, 13 high over the grid, which then has five rows. Keep a tab's label short: half the grid is 63 wide. Whoever needs tabs next should move them into `Parts`. The book itself moves over when the ranch thread has a quiet moment.
 
 ## 2l. The crosshair (`client/hud/Crosshair`)
 

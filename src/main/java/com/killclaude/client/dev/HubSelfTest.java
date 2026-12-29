@@ -622,15 +622,32 @@ public final class HubSelfTest {
         inside(site, "new_", "mus_west", "tro_in", "keep_in");
         server("a few runs", Examples::some);
         step("they know", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 4, 5, () -> {});
-        inside(site, "some_", "mus_west", "tro_in", "lh_in", "keep_in");
+        inside(site, "some_", "mus_west", "mus_gallery", "tro_in", "lh_in", "keep_in");
         HubMuseum.Case first = HubMuseum.CASES.get(3);
         look("look_case", Vec3.atCenterOf(first.feet()), Vec3.atLowerCornerOf(first.faces().getNormal()), 2.6);
         shelf("look_trophy", 7);
         shelf("look_open", 8);
         server("everything", Examples::fill);
         step("all of it", () -> inWorld() && MyProfile.get(RunLog.PART).total() == 27, 5, () -> {});
-        inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "tro_in", "tro_back", "lh_in", "keep_in", "keep_under");
-        shelf("look_boss", HubTrophies.RING + 6);
+        inside(site, "all_", "mus_front", "mus_in", "mus_west", "mus_east", "mus_up", "mus_gallery", "mus_north", "tro_in", "tro_back", "lh_in", "keep_in", "keep_under");
+        HubMuseum.Case boss = HubMuseum.GALLERY.get(12);
+        look("look_boss", Vec3.atCenterOf(boss.feet()), Vec3.atLowerCornerOf(boss.faces().getNormal()), 1.4);
+        // The curator's screen, as a click on him opens it.
+        server("to the curator", player -> {
+            player.setGameMode(GameType.ADVENTURE);
+            Vec3 desk = Vec3.atBottomCenterOf(at.world(HubMuseum.DESK));
+            aim(player, desk.add(-2, 0, 0), desk.add(0, EYE, 0));
+            check(com.killclaude.world.hub.keepsakes.Curator.open(player), "the curator has nothing to show");
+        });
+        step("the bestiary", () -> mc.screen instanceof com.killclaude.world.hub.keepsakes.client.BestiaryScreen, 15, () -> shot("screen_met"));
+        step("its bosses", () -> mc.screen instanceof com.killclaude.world.hub.keepsakes.client.BestiaryScreen, 15, () -> {
+            ((com.killclaude.world.hub.keepsakes.client.BestiaryScreen) mc.screen).page(true);
+        });
+        step("its bosses seen", () -> mc.screen != null, 15, () -> {
+            shot("screen_bosses");
+            mc.screen.onClose();
+        });
+        server("fly again", player -> player.setGameMode(GameType.SPECTATOR));
         server("on foot to the log", player -> {
             player.setGameMode(GameType.ADVENTURE);
             Vec3 log = Vec3.atCenterOf(at.world(HubLighthouse.LOG));

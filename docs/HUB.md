@@ -44,7 +44,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `range` | **The training ground,** to become **the practice range** (§2b) | **Trying weapons** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27): racks with every weapon you have unlocked, to borrow while you are here, and dummies close by, far off, moving and in a group | Someone who keeps score | 90, 122, -18 | 18 |
 | `storage` | **The storage hall,** to become **the kit pavilion** (§2b) | **Unlocks,** built ([UNLOCKS.md](UNLOCKS.md) §4). Every base has one: walls of barrels with every item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27) | The storekeeper, who has a system | 44, 120, -24 | 11 |
 | `trophies` | **The trophy house,** to be taken down (§2b) | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
-| `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered | The curator | 66, 118, 59 | 12 |
+| `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered. Upstairs, every boss you have beaten. Click the curator for all of it on one screen | The curator | 66, 118, 59 | 12 |
 | `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
 | `workshop` | **The workshop** | **Options,** as levers and dials you turn. The biggest dial is the temperature, which is the **difficulty** | The tinkerer | -101, 122, -13 | 10 |
 | `lighthouse` | **The lighthouse** | **Stats.** The keeper writes a log of every run, with an epitaph for those that ended badly | The lighthouse keeper | 101, 119, 121 | 10 |
@@ -90,7 +90,7 @@ Which building goes where and how each works is **Claude's call**, with james's 
 | `range` | **The practice range:** the field stays, the rack wall goes. Its Claude has a screen: weapons, items to stack, kits, the dummies, and *Clear* | B |
 | `spare_east` | **The PvP arena:** a sunk ring, an arch, a bench and a scoreboard on the back wall. Kits only unless a lever by the arch says otherwise. Nobody dies or loses anything, and nothing counts | C |
 | `spare_yard` | **The Keepers' corner,** larger: a bay for each Keeper in its world's own blocks, the Guardian that held them small and friendly beside them, one thing from home that each wears, and lines that know what you did | E |
-| `museum` | The museum, with a **gallery for every boss you have beaten** under the vault and the bestiary as the curator's screen | F |
+| `museum` | The museum, with a **gallery for every boss you have beaten** under the vault and the bestiary as the curator's screen. **Built** (§4c) | F |
 | `trophies` | Taken down once the ledger's milestones and the museum's gallery are in. Kept flat for the modifiers' place (ACHIEVEMENTS §1) | F |
 | `workshop` | Unchanged. In text it becomes **the tinkerer's shed,** since the workshop is now the place with the worlds | |
 
@@ -158,8 +158,8 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 | Place | What it is | What fills it | In the first version |
 |---|---|---|---|
 | **Workshop** | A shed with a saw-tooth roof of glass and copper and a cogwheel over the gate. On the crane hangs a helper, unfinished | The dials along the back wall (`world/hub/bench`) | The cogwheel lacks a tooth, one pane is pink |
-| **Museum** | Claude has seen a picture of one: columns, a gable, a glass vault. In the middle is a life-size chicken, put together from memory | **Every enemy you have met,** as a living figure under glass, in the order you met them. Look at one for its name, Claude's note and how many you beat. A free case has a cloth over it. When the hall's 20 are full, four more stand outside | The chicken has three legs, one column is upside down |
-| **Trophy house** | Round, under a steep hat of copper, two rings of shelves. A dead bush stands there from the start: first prize for coming | **Below, 16 achievements.** Not earned yet: a gray shape, and looking at it says what to do. **Above, every boss you have beaten,** back to its happy self. Nothing hints at the others | The tip of the roof leans |
+| **Museum** | Claude has seen a picture of one: columns, a gable, a glass vault. In the middle is a life-size chicken, put together from memory | **Every enemy you have met,** as a living figure under glass, in the order you met them. Look at one for its name, Claude's note and how many you beat. A free case has a cloth over it. When the hall's 20 are full, four more stand outside. **Upstairs, every boss you have beaten,** back to its happy self, along the gallery's walls: 42 places, and while fewer than half are taken they keep a place free between them. Nothing hints at the others. **Click the curator** for the bestiary as a screen | The chicken has three legs, one column is upside down |
+| **Trophy house** | Round, under a steep hat of copper, two rings of shelves. A dead bush stands there from the start: first prize for coming | **16 achievements** on the lower ring. Not earned yet: a gray shape, and looking at it says what to do. The upper ring is empty since the bosses moved to the museum. The house comes down when the storekeeper's ledger has the milestones (§2b) | The tip of the roof leans |
 | **Lighthouse** | White and orange. The keeper's cottage, a stair of 56 half steps, and a gallery with the best view of the island | **The log.** Use the lectern: sums first, then a page for each of the last 40 runs, with what the keeper has to say about it. The shelves get a book for every run | One stripe is thicker |
 | **Keepers' corner** | A courtyard with a roof round its edge, a table laid, cake, and the kettle on. The roof has no bays, so nobody can count for how many it is | **Every Keeper you have freed,** by beating their world, between two things from home. They talk when you come near | One seat is a block too high |
 
@@ -170,7 +170,7 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 - **An achievement is a number of deeds** (`meta/unlock/Deed`), so whoever has done enough has it at once, also for what they did before it existed. Items it could unlock stay in UNLOCKS.
 - **A run is in the log once it is over:** won, lost or given up. One that was left and can go on is not.
 
-**In code,** `world/hub/keepsakes`: `Bestiary` and `RunLog` are parts of the profile ([dev/PROFILE.md](dev/PROFILE.md)), `KeepsakeWatch` notes them during a run, `client` draws. The places are `HubMuseum.CASES`, `HubTrophies.SHELVES`, `HubLighthouse.LOG` and `BOOKS`, `HubKeepers.SPOTS`.
+**In code,** `world/hub/keepsakes`: `Bestiary` and `RunLog` are parts of the profile ([dev/PROFILE.md](dev/PROFILE.md)), `KeepsakeWatch` notes them during a run, `client` draws. The curator's click is `Curator` and opens `client/BestiaryScreen`. The places are `HubMuseum.CASES` and `GALLERY`, `HubTrophies.SHELVES`, `HubLighthouse.LOG` and `BOOKS`, `HubKeepers.SPOTS`.
 
 | To add | Do |
 |---|---|
@@ -179,6 +179,12 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 | A world's Keeper | Its things in `KeepersCorner.THINGS` and lines `killclaude.keeper.<world>.<n>`, 60 characters at most. Without them they are still unpacking |
 
 **Trying it:** playground, board HUB BUILDINGS: *Half full*, *Fill them* and *Empty them*, all on the copy. **The robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=keepsakes`, about three minutes. `runRunSelfTest -Psave` checks that real runs are noted.
+
+**The museum's gallery** (Claude's call, 2026-12-29). A floor two blocks wide runs round the hall four blocks up, as round the big skeleton in a museum of natural history: the bosses stand at the wall with the windows behind them, and over the door with their backs to the stairs. A stair goes up to each side of the door, and two cases stand under each. The rail is an iron trapdoor on the edge, which takes no room and can't be folded down by hand. From the door the gallery hides the chicken's head for three steps; no person has judged yet whether that is a good reveal or a loss.
+
+**The curator's screen** is the first built from `client/hubscreen`. Two pages: *Met* has a face for everybody you met in the order of meeting and a cloth for every case still free; *Bosses* has only the beaten ones, and so says nothing of the rest. In the middle the one you picked, turning its head to the mouse; on the right Claude's note, where it stands and which number it was. Nothing on it can be changed, so the server only says "open". The cards you get by looking at a case stay.
+
+**Text in the museum** (ROOM_KIT §4c): the sign at the door, and one chat, the chicken's. It moved a step so that it stands in the open middle.
 
 **Still to come:** something for the cushion in the middle of the trophy house, which waits for the last win of all.
 

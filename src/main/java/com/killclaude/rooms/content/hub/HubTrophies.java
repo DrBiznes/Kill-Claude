@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * The trophy house (docs/HUB.md §2): achievements and challenges, as things on shelves. A round room under a hat of
- * copper, with two rings of shelves: achievements on the lower one, beaten bosses on the upper. What stands there is drawn by each player's
+ * The trophy house (docs/HUB.md §2), to be taken down (§2b): achievements and challenges, as things on shelves. A round room under a hat of
+ * copper, with two rings of shelves: achievements on the lower one. The upper one is empty since the bosses moved to the museum. What stands there is drawn by each player's
  * own game ({@code world/hub/keepsakes/client}). One thing is there from the start: it is for coming here.
  *
  * <p>In the wrong version the tip of the roof leans.

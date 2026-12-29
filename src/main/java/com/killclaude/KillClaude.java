@@ -46,7 +46,7 @@ public final class KillClaude {
         com.killclaude.meta.MetaModule.init(modBus);
         com.killclaude.meta.unlock.UnlockModule.init(modBus);
         com.killclaude.world.hub.Hub.init(modBus);
-        com.killclaude.world.hub.keepsakes.Keepsakes.init();
+        com.killclaude.world.hub.keepsakes.Keepsakes.init(modBus);
         com.killclaude.world.hub.people.People.init(modBus);
         com.killclaude.world.hub.opening.Opening.init(modBus);
         com.killclaude.world.hub.host.HubClaude.init(modBus);

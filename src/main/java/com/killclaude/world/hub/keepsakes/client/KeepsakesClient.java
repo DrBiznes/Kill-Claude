@@ -2,6 +2,7 @@ package com.killclaude.world.hub.keepsakes.client;
 
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubLighthouse;
+import com.killclaude.world.hub.keepsakes.Curator;
 import com.killclaude.world.hub.study.client.Holo;
 import com.mojang.blaze3d.platform.Lighting;
 import net.minecraft.client.Minecraft;
@@ -31,8 +32,10 @@ public final class KeepsakesClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             if (Minecraft.getInstance().isPaused()) return;
             FIGURES.tick();
+            BestiaryScreen.FIGURES.tick();
             KeepersCorner.tick();
         });
+        Curator.onOpen = () -> Minecraft.getInstance().setScreen(new BestiaryScreen());
         // Before the weapons, which take a click for themselves.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, KeepsakesClient::onClick);
     }
@@ -46,6 +49,7 @@ public final class KeepsakesClient {
         Vec3 look = new Vec3(event.getCamera().getLookVector());
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         MuseumCases.render(h, buffers, camera, look, partial);
+        BossGallery.render(h, buffers, camera, look, partial);
         TrophyShelves.render(h, buffers, camera, look, partial);
         LogBook.renderShelves(h, buffers, camera);
         KeepersCorner.render(h, buffers, camera, partial);
