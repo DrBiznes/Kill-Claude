@@ -30,7 +30,8 @@ public final class FrontierStation extends WorldStation {
                 StationButton.action("ranch", "Ride it", "the ranch", player -> FrontierWalk.enter(player, "ranch")),
                 StationButton.action("gallery", "Ride it", "the shooting gallery", player -> FrontierWalk.enter(player, "gallery")),
                 StationButton.action("horse", "My horse", "bring it here", FrontierWalk::callHorse),
-                StationButton.action("carrots", "Carrots", "six again", FrontierWalk::carrots)));
+                StationButton.action("carrots", "Carrots", "six again", FrontierWalk::carrots),
+                StationButton.action("next_wool", "Next wool", "lamps, flood, whistle", Wools::next)));
         for (int heat = 1; heat <= 3; heat++) {
             int which = heat;
             out.add(StationButton.action("heat_" + heat, "The Derby: heat " + heat, heat == 1 ? "twice round" : heat == 2 ? "the steeplechase" : "out and back",

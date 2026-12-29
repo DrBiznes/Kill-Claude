@@ -228,6 +228,28 @@ public final class ItemGameTests {
         });
     }
 
+    /** Quick Draw pays for the first hit and for every hit of that tick, then for nothing until three seconds have gone by without one. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 160)
+    public static void quickDrawWaits(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-16, 110, -10));
+        LivingEntity spinner = s.enemy(KcIds.SPINNER, new Vec3(0, 1, 5));
+        s.sheetNoCrit();
+        s.cannotDie();
+        s.give(Passive.QUICK_DRAW, 1);
+        s.tick();
+        s.near(s.hit(spinner, 1).amount(), 1 + ItemTuning.QUICK_DRAW_DAMAGE, "the first hit");
+        s.near(s.hit(spinner, 1).amount(), 1 + ItemTuning.QUICK_DRAW_DAMAGE, "a second pellet of the same shot");
+        helper.runAtTickTime(10, () -> s.near(s.hit(spinner, 1).amount(), 1, "a hit half a second later"));
+        helper.runAtTickTime(10 + ItemTuning.QUICK_DRAW_TICKS - 5, () -> s.near(s.hit(spinner, 1).amount(), 1, "a hit too soon"));
+        helper.runAtTickTime(10 + 2 * ItemTuning.QUICK_DRAW_TICKS, () -> {
+            s.near(s.hit(spinner, 1).amount(), 1 + ItemTuning.QUICK_DRAW_DAMAGE, "a hit after waiting");
+            s.check(Passive.QUICK_DRAW.shopOnly(), "it is found outside the Lint Trap");
+            spinner.discard();
+            s.done();
+        });
+    }
+
     /** Regularization pays for every different item, itself among them, however many of each, and never more than its limit. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 80)

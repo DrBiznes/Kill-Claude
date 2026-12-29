@@ -84,6 +84,14 @@ final class PassiveTriggers {
         if (hit.procDepth > 0 || hit.kind == DamageEvent.Kind.STATUS) return;
         int now = ItemServer.now(player);
 
+        int quickDraw = s.counts[Passive.QUICK_DRAW.ordinal()];
+        if (now != s.drawTick) s.drawn = quickDraw > 0 && now - s.drawTick >= ItemTuning.QUICK_DRAW_TICKS;
+        s.drawTick = now;
+        if (s.drawn && quickDraw > 0) {
+            hit.amount *= 1 + Passive.QUICK_DRAW.strength(quickDraw) * ItemTuning.QUICK_DRAW_DAMAGE;
+            ProcFeed.show(player, Passive.QUICK_DRAW);
+        }
+
         int fineTune = s.counts[Passive.FINE_TUNE.ordinal()];
         if (fineTune > 0) {
             if (s.fineTarget != target.getId() || now - s.fineTick > ItemTuning.FINE_TUNE_MEMORY_TICKS) s.fineHits = 0;

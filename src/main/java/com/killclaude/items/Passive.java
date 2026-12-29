@@ -77,6 +77,8 @@ public enum Passive {
     FROZEN_WEIGHTS("frozen_weights", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.HEAVY)),
     TOKEN_LIMIT("token_limit", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.CHANCE)),
     REGULARIZATION("regularization", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.RAPID)),
+    /** The Frontier's, and not one of Specials': it waits for a hit (PassiveTriggers). */
+    QUICK_DRAW("quick_draw", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.GUN)),
     // Staying alive
     CHECKSUM_RING("checksum_ring", Tier.COMMON, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
     RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
@@ -118,7 +120,7 @@ public enum Passive {
     /** Sold in one world's own shop and found nowhere else: not in chests, trades or crates. */
     public boolean shopOnly() {
         return switch (this) {
-            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, REGULARIZATION -> true;
+            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, REGULARIZATION, QUICK_DRAW -> true;
             default -> false;
         };
     }

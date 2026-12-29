@@ -1,5 +1,9 @@
 package com.killclaude.rooms.content.frontier;
 
+import net.minecraft.core.BlockPos;
+import com.killclaude.world.locals.Folk;
+import com.killclaude.world.locals.Act;
+import com.killclaude.rooms.level.LocalShop;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.Meal;
 import com.killclaude.rooms.level.Site;
@@ -62,6 +66,7 @@ final class Street {
 
         store(site, s);
         cantina(site, s);
+        lintTrap(site, s);
         sheriff(site, s);
         bank(s);
         climbs(s);
@@ -75,7 +80,7 @@ final class Street {
 
     private static int[][] lamps() {
         java.util.List<int[]> out = new java.util.ArrayList<>();
-        for (int z = 45; z <= 160; z += 15) for (int side = -1; side <= 1; side += 2) out.add(new int[] {side * 4, z});
+        for (int z = 42; z <= 160; z += 15) for (int side = -1; side <= 1; side += 2) out.add(new int[] {side * 4, z});
         return out.toArray(int[][]::new);
     }
 
@@ -204,6 +209,34 @@ final class Street {
     }
 
     /** The cantina: food over a long bar, two tables, and somebody behind it who has never been asked for anything but beans. */
+    /**
+     * The Lint Trap, the Drifters' own shop: a counter across the room with their three things on it, one of them behind it on a step,
+     * and on the back wall what a Drifter thinks a shop should have, which is mostly hats.
+     */
+    private static void lintTrap(Site site, Sculpt s) {
+        int f = F + 1, mid = 50, counter = 12;
+        s.clear(FACE, f, mid, FACE, f + 1, mid);
+        for (int z = mid - 4; z <= mid + 4; z++) {
+            s.set(counter, f, z, Math.abs(z - mid) == 4 ? Blocks.STRIPPED_BIRCH_LOG.defaultBlockState() : (z - mid) % 3 == 0 ? Blocks.BIRCH_PLANKS.defaultBlockState() : Sculpt.slab(Blocks.BIRCH_SLAB, true));
+            s.set(counter + 1, f, z, Blocks.SPRUCE_PLANKS);
+        }
+        for (LocalShop.Shelf shelf : LocalShop.Shelf.values()) site.localGoods(LocalShop.LINT_TRAP, shelf, counter, f + 1, mid + 3 * (shelf.ordinal() - 1));
+        site.locals.add(new Site.Local("keeper", Folk.DRIFTER, 2, new BlockPos(counter + 1, f + 1, mid + 1), Direction.WEST.toYRot(), Act.IDLE, null, true));
+        s.wallSign(counter - 1, f, mid, Direction.WEST, "killclaude.sign.local." + LocalShop.LINT_TRAP.id(), 4);
+        // The back wall: pegs with hats on them (a carpet on a fence post), a barrel of lint, and a lamp at each end.
+        Block[] hats = {Blocks.BROWN_CARPET, Blocks.BLACK_CARPET, Blocks.WHITE_CARPET, Blocks.GRAY_CARPET};
+        for (int z = 46; z <= 54; z++) {
+            if (z % 2 == 0) {
+                s.box(16, f, z, 16, f + 1, z, Blocks.SPRUCE_FENCE);
+                s.set(16, f + 2, z, hats[Math.floorMod(z / 2, hats.length)]);
+            } else s.set(16, f, z, z == 49 || z == 51 ? Blocks.WHITE_WOOL.defaultBlockState() : Sculpt.facing(Blocks.BARREL, Direction.UP));
+        }
+        s.set(counter, f + 1, mid - 4, Blocks.LANTERN);
+        s.set(counter, f + 1, mid + 4, Blocks.LANTERN);
+        for (int z : new int[] {47, 53}) for (int x : new int[] {10, 15}) s.set(x, F + 6, z, Blocks.OCHRE_FROGLIGHT);
+        site.camera("lint_trap", 8.5, f + 2.2, 46.5, 14, f + 1.2, 51.5);
+    }
+
     private static void cantina(Site site, Sculpt s) {
         int f = F + 1, bar = 14;
         s.clear(FACE, f, 129, FACE, f + 2, 131);

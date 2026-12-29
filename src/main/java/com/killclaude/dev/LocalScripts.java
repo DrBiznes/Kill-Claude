@@ -59,6 +59,7 @@ final class LocalScripts {
         world(buttons, "lost_and_warm");
         world(buttons, "finest_findings");
         if (buttons.containsKey("locals/footnote")) world(buttons, "footnote");
+        if (buttons.containsKey("locals/lint_trap")) world(buttons, "lint_trap");
     }
 
     private static void world(Map<String, PlacedButton> buttons, String shop) {

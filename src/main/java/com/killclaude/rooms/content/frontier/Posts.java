@@ -17,7 +17,7 @@ final class Posts {
     private Posts() {}
 
     /** {x, z, 0 if the rail runs along z and 1 if along x}. The first is the stage stop's, which {@link Town} builds. */
-    static final int[][] ALL = {{-9, 156, 0}, {-4, 131, 0}, {4, 139, 0}, {4, 96, 0}, {-4, 99, 0}, {-4, 66, 0}, {4, 54, 0}, {9, 40, 1}, {74, 56, 0}, {-96, 118, 1}, {-144, 56, 1},
+    static final int[][] ALL = {{-9, 156, 0}, {-4, 112, 0}, {4, 139, 0}, {4, 96, 0}, {-4, 99, 0}, {-4, 66, 0}, {4, 54, 0}, {9, 40, 1}, {74, 56, 0}, {-96, 118, 1}, {-144, 56, 1},
             {-116, -100, 1}, {-86, 18, 1}, {-60, 48, 1}, {12, -88, 1}, {26, -164, 0}, {92, 160, 0}, {104, 122, 1}, {160, -40, 1}};
     /** A horse left alone this long goes to a post, if one is this near. */
     private static final int PATIENCE = 100;

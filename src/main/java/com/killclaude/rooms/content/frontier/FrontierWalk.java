@@ -153,6 +153,7 @@ public final class FrontierWalk {
             return true;
         });
         if (level != null) Posts.tick(level, here);
+        Storms.tick(run, here);
         if (level != null) Derby.tick(level, here);
         if (level != null) FewShot.tick(level, here);
         if (run != null) FrontierRun.tick(run, here);

@@ -127,5 +127,7 @@
   "killclaude.sign.frontier.grave_hollow.2": "hollow.",
   "killclaude.sign.frontier.closed.1": "CLOSED.",
   "killclaude.sign.frontier.closed.2": "gone to lunch",
-  "killclaude.sign.frontier.closed.3": "(1887)"
+  "killclaude.sign.frontier.closed.3": "(1887)",
+  "killclaude.frontier.flood": "The ground is shaking. Something is coming down the canyon.",
+  "killclaude.frontier.whistle": "The train blew its whistle. Nobody knew it could."
 }

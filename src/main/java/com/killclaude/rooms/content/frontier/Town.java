@@ -129,11 +129,18 @@ final class Town {
         int x = 14, z = 28;
         s.box(x - 1, Y + 1, z - 1, x + 1, Y + 1, z + 1, Blocks.STONE_BRICKS);
         s.box(x, Y + 2, z, x, Y + 17, z, Blocks.STRIPPED_SPRUCE_LOG);
-        for (int k = 0; k < 3; k++) {
-            int y = Y + 8 + k * 4;
-            for (int a = 1; a <= 4; a++) s.set(x - a, y - (a > 1 ? 1 : 0) - (a > 3 ? 1 : 0), z, a == 4 ? Blocks.WHITE_CONCRETE : Blocks.RED_CONCRETE);
-            s.set(x + 1, y, z, Blocks.LANTERN);
+        for (int k = 0; k < 3; k++) arm(s, k, false);
+    }
+
+    /** One of the mast's three arms, hanging or raised. */
+    static void arm(Sculpt s, int k, boolean up) {
+        int x = 14, z = 28, y = Y + 8 + k * 4;
+        for (int a = 1; a <= 4; a++) {
+            s.set(x - a, y - (a > 1 ? 1 : 0) - (a > 3 ? 1 : 0), z, Sculpt.AIR);
+            s.set(x - a, y + (a > 1 ? 1 : 0), z, Sculpt.AIR);
         }
+        for (int a = 1; a <= 4; a++) s.set(x - a, up ? y + (a > 1 ? 1 : 0) : y - (a > 1 ? 1 : 0) - (a > 3 ? 1 : 0), z, a == 4 ? Blocks.WHITE_CONCRETE : up ? Blocks.LIME_CONCRETE : Blocks.RED_CONCRETE);
+        s.set(x + 1, y, z, up ? Blocks.LANTERN : Blocks.SOUL_LANTERN);
     }
 
     // ---- The line and the train ------------------------------------------------------------------
