@@ -563,7 +563,7 @@ In a cloud session, start everything but the game tests through the script: `scr
 
 ### 9b. What the checker covers
 
-`LevelChecks` and `Reachable`: every arrival, chest, wool, button, portal, fight and spawn can be reached; no place nobody can leave; bodies aren't empty and don't run into walls;
+`LevelChecks` and `Reachable`: every arrival, chest, wool, button, portal, fight and spawn can be reached; no ground or turret spawn of a fight is walled in (fewer than 30 open cells round it); no place nobody can leave; bodies aren't empty and don't run into walls;
 each Hookshot anchor is in range and in sight. **It does not know** whether a jump is fair, a fight is fun, or a place is ugly. The robot teleports between places, so
 it doesn't know either.
 

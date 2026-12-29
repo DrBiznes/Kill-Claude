@@ -38,6 +38,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Full Stop:** the big hit is the fourth hit in a row. A miss starts the count again.
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
+- **(fix)** The Hourglass: turrets in the lower glass are no longer shut inside wooden boxes.
 - **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
 - **(fix)** HUD text fits small windows and large GUI scales.
 - **(fix)** Item descriptions name their buttons, and the card has more room.
