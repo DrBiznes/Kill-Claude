@@ -235,6 +235,15 @@ Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of t
 - **One click swaps.** Esc or the inventory key leaves the new thing where it is. The first quarter of a second takes no click, so a double click on a chest destroys nothing.
 - **It explains itself:** while you point at nothing, the place under the new thing says what a click does.
 
+## 2m. The rancher's book (`subagent/client/RanchBookScreen`, [SUBAGENTS.md](SUBAGENTS.md) §6a)
+
+One dark panel over the live view, the size and build of the start screen (§2j), because the meadow goes on behind it.
+- **Top:** the rancher's face and one line, never more than two rows. It is the help: it changes with what the mouse is on.
+- **Left:** a face for each Subagent, four to a row, scrolled by the wheel. Ivory edge for the one you picked, gold for a super rare kind, a star for the one that comes along, a pulsing green star for one with a parcel, a bundle for a new one.
+- **Middle:** the one you picked as it is in the world, turning its head to the mouse.
+- **Right:** what it does, two buttons, then slots for hats, scarves and paint. A piece it wears has an ivory edge and a star. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
+- **The steps of the first visit** are a HUD box at the left edge (`RanchLessonHud`), built like the inventory's lesson (§2g): a pulsing star for the next step, green for what is done.
+
 ## 2l. The crosshair (`client/hud/Crosshair`)
 
 **Decided** (james, 2026-12-28): not Minecraft's crosshair any more, and the marks for tools go with the new one. The design is Claude's.
@@ -411,3 +420,23 @@ does is in GAME_DESIGN §2.1.
   Wheel, a bar to drag, arrows, Page keys, Home and End scroll; left and right change the version. Fixes begin with a green *Fixed:*.
 - **One entry per version** (james, 2026-12-28): 0.2.0-b5 and every other build of 0.2.0 read the entry `0.2.0`, which has the star. The dot goes by the whole build name, so each build lights it again. The old `After ..., being made` heading is still understood.
 - **Test:** `gradlew runMenuSelfTest -Ponly=menu` opens it and takes `changelog*.png`.
+
+### 6d. Starting options (`client/FirstOptions`, james, 2026-12-28)
+
+Four of Minecraft's settings start differently in our game:
+
+| Setting | Minecraft | Ours | Why |
+|---|---|---|---|
+| Fullscreen | Off | On | |
+| Field of view | 70 | 75 | |
+| Chat: text background opacity | 50% | 0% | No dark bars behind chat lines |
+| Open chat | T | Enter | T sits beside the reload key and got pressed by accident. Slash still opens chat with a `/` |
+
+- **Set once per game folder,** on the first start, before the main menu. A file in `config/` (`killclaude-first-options.txt`) remembers it. Delete it and they are set again.
+- **Only a setting that still has Minecraft's value is changed.** So a folder from an earlier playtest gets them once too, and whatever its player had changed stays.
+  The one thing this can't tell apart is a player who chose Minecraft's value on purpose: they set it back once, and it stays.
+- **After that the game never touches them.** The player's own changes hold.
+- **"Reset" in the controls screen gives Enter** for chat, not T (`KeyDefaultAccess`).
+- **A dev client and the robots stay in their window** (`-Dkillclaude.dev.fullscreen=true` to try it). The other three are set there too.
+- None of our own keys is on Enter or slash. Screens that take Enter (a name, an address, the playground's search) are open at the time, so chat's key doesn't reach them.
+  The lobby screen opens chat on both keys itself.

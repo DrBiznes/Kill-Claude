@@ -55,9 +55,14 @@ public final class HubTubes {
         return World.of(before);
     }
 
+    /** The shape of the island, worked out anew: it takes a moment. In the level's own coordinates. */
+    public static Land land() {
+        return Homestead.shape();
+    }
+
     /** The island for the map at every station, by places in the world. */
     public static TubeNets.Ground ground() {
-        Land land = Homestead.shape();
+        Land land = land();
         return (x, z) -> {
             int lx = (int) Math.floor(x) - Homestead.ORIGIN.getX(), lz = (int) Math.floor(z) - Homestead.ORIGIN.getZ();
             return land.top(lx, lz) != Land.NONE && land.water(lx, lz) == Land.NONE;
@@ -73,11 +78,21 @@ public final class HubTubes {
         }
     }
 
+    /** The widest road is this far from its middle to its edge, and a post leaves room beside it. */
+    private static final double ROADSIDE = 4;
+
+    /** No post stands on a road or at its edge, where people walk: a pipe spans a road without one. */
+    private static boolean offRoads(Land land, int x, int z) {
+        return !land.paved(x, z) && land.toRoad(x, z) > ROADSIDE;
+    }
+
     /** Stations and posts. After whatever stands round them, so that a floor may run straight through. */
     static void build(Site site, Land land, boolean before) {
         TubeNet net = net(before);
         for (int i = 0; i < STOPS.size(); i++) TubeStation.build(site.sculpt, net, i);
-        TubeStation.posts(site.sculpt, net, land::top, (x, z) -> land.top(x, z) != Land.NONE && land.toRoad(x, z) > 1.5 && !land.onPlot(x, z) && !land.nearWater(x, z, 1));
-        site.camera("tubes", 60, 158, 60, 10, 132, 0).camera("tube_station", 9, 124, -26, 16.5, 124, -16.5).camera("tube_gate", 6, 143, -66, 18, 143, -86);
+        TubeStation.posts(site.sculpt, net, land::top, (x, z) -> land.top(x, z) != Land.NONE && offRoads(land, x, z) && !land.onPlot(x, z) && !land.nearWater(x, z, 1));
+        site.camera("tubes", 60, 158, 60, 10, 132, 0).camera("tube_station", 10, 124.5, -5, 16.5, 123.5, -16.5).camera("tube_gate", 6, 143, -66, 18, 143, -86)
+                // From where a party arrives, up the road: no post may stand in it.
+                .camera("tube_spawn", 0.5, 116.7, 84.5, 0.5, 118, 60);
     }
 }

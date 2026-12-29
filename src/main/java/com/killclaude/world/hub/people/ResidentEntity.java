@@ -91,7 +91,10 @@ public class ResidentEntity extends TalkingClaude {
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server && who != null && tickCount > quietAt - 50) {
             Campfire.interrupt(this);
             face(player.getEyePosition(), 80);
-            if (!who.id().equals(Resident.POSTMASTER) || !Postmaster.talk(server, this)) {
+            java.util.function.Predicate<ServerPlayer> desk = People.DESKS.get(who.id());
+            if (desk != null && desk.test(server)) {
+                hush();
+            } else if (!who.id().equals(Resident.POSTMASTER) || !Postmaster.talk(server, this)) {
                 if (!introduce(server)) chat(server);
             }
         }

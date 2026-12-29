@@ -57,6 +57,7 @@ final class ExpressRobot {
             if (RunSelfTest.ticks - began > 9000) throw new RunSelfTest.Failed("stuck in round " + on(() -> boss.round() + " " + boss.getEnemyState() + ", heading " + boss.heading() + ", buffer " + boss.buffer()));
             EnemyState state = on(boss::getEnemyState);
             int round = on(boss::round), buffer = on(boss::buffer), heading = on(boss::heading);
+            if (round > 1 && shots.add("crew" + round)) check(on(boss::crew) > 0, "no Token came with round " + round);
             BlockPos lever = BlockPos.containing(middle).offset(ExpressEntity.lever(buffer));
             Vec3 beside = Vec3.atBottomCenterOf(lever).add(Vec3.atLowerCornerOf(ExpressEntity.lever(buffer)).multiply(1, 0, 1).normalize().scale(1.6)).add(0, -1, 0);
             if (state == EnemyState.STUNNED) {
@@ -96,6 +97,7 @@ final class ExpressRobot {
         check(turned > 0, "no click on a lever turned the table");
         waitTicks(125);
         quick("express_4_freed");
+        check(on(boss::crew) == 0, on(boss::crew) + " of its Tokens are still about after it was freed");
         long left = on(() -> BlockPos.betweenClosedStream(BlockPos.containing(middle).offset(-28, -1, -28), BlockPos.containing(middle).offset(28, 4, 28))
                 .filter(at -> site.level.getBlockState(at).is(Blocks.LEVER) || site.level.getBlockState(at).is(Blocks.YELLOW_CONCRETE) || site.level.getBlockState(at).is(Blocks.GOLD_BLOCK) || site.level.getBlockState(at).is(Blocks.POLISHED_DEEPSLATE)).count());
         check(left == 0, left + " blocks of its rails, buffer or levers are left on the table");

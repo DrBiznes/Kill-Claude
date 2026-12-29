@@ -47,6 +47,12 @@ public final class People {
 
     private static final String CHICKEN = "killclaude.museum_chicken";
 
+    /**
+     * Who has more than talk for a click: their id, and what the click does. It answers false if there is nothing to do just now, and
+     * then they chat. The feature that owns the desk puts itself in here.
+     */
+    public static final Map<String, java.util.function.Predicate<ServerPlayer>> DESKS = new HashMap<>();
+
     /** From the playground: who is on the way to which spot of the land. */
     private static final Map<UUID, String> GOING = new HashMap<>();
 
