@@ -32,6 +32,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** Item descriptions name their buttons, and the card has more room.
 - **(fix)** The Heist: enemies under the train or on a roof are put back, a bend shows before the crates slide, and nothing pushes you.
 - **(fix)** Hats and hair on a skin move with the head.
+- **(fix)** Great hall: the cards over locked things no longer overlap, and there is a fifth row of barrels. The milestones are gone.
 
 ## 0.2.0
 
