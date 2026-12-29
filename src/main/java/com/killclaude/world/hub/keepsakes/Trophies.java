@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * The achievements on the lower shelves of the trophy house. Nothing of them is stored: whoever has done the deed often enough has the
+ * The milestones on a page of the storekeeper's ledger ({@code meta/unlock/client/LedgerScreen}). They stood in the trophy house once. Nothing of them is stored: whoever has done the deed often enough has the
  * trophy, also for what they did before there was one. A new one is a line here and its two texts in {@code hub_milestones.json}.
  */
 public final class Trophies {

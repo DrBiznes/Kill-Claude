@@ -2,7 +2,7 @@
 
 For whoever adds something that outlives a run: unlocked music, subagents, unlocks, achievements, the bestiary, records. The code is `meta`. Why it is one profile, and not one store for each feature: [TECH_ARCHITECTURE](../TECH_ARCHITECTURE.md) §8b.
 
-**Status:** built. Its parts are worlds, finished branches, unlocked items ([UNLOCKS.md](../UNLOCKS.md)), Subagents ([SUBAGENTS.md](../SUBAGENTS.md)), which miniature worlds in the hub have been uncovered (HUB §4a), and the enemies met and the log of runs for the museum, the trophy house and the lighthouse ([HUB](../HUB.md) §4c). Real runs count.
+**Status:** built. Its parts are worlds, finished branches, unlocked items ([UNLOCKS.md](../UNLOCKS.md)), Subagents ([SUBAGENTS.md](../SUBAGENTS.md)), which miniature worlds in the hub have been uncovered (HUB §4a), and the enemies met and the log of runs for the museum and the lighthouse ([HUB](../HUB.md) §4c). Real runs count.
 
 ## Add your part
 

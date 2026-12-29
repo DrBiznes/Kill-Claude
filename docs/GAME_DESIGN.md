@@ -127,7 +127,6 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   | Training ground | Borrow any weapon you have unlocked and try it on dummies (**Decided**, james, 2026-12-27). What you borrow stays there |
   | Workshop | **Options,** as levers and dials. The temperature dial is the **difficulty:** 0.2 Chilled, 0.7 Toasty, 1.0 Meltdown |
   | Storage hall | **Unlocks:** every item in a frame, the ones you don't have yet empty |
-  | Trophy house | **Achievements** and the challenges that unlock items, weapons, classes, branches |
   | Museum | **Bestiary:** every enemy you have met, the rest covered |
   | Lighthouse | **Stats:** a log of every run, with an epitaph for those that ended badly |
   | Hub monument | One slot per branch in the game, filled the first time you finish it (§2.3a) |

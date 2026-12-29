@@ -168,4 +168,4 @@ He likes places near players best. **Greeting, mumbling and answering** are set 
 ## 8. Still to come
 
 1. A person's try: a real invitation at the post office with a friend, a guest at the temperature dial, the fullscreen lever.
-2. Somebody for the trophy house and the ranch, when those have something to show.
+2. Somebody for the ranch, when it has something to show.
