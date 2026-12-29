@@ -29,7 +29,7 @@ final class Places {
             // Round the station, along the line, by the camp and the corral.
             {-30, -28, 0, 0}, {40, -14, 1, 0}, {-40, 14, 3, 0}, {-60, 12, 0, 1}, {-120, -12, 0, 1}, {-170, 14, 0, 1}, {-78, 48, 3, 0}, {-104, 134, 3, 0}, {-60, 120, 0, 0},
             // Boot Hill, the mine, the tall spot, the Long Hall and the Squeeze.
-            {-140, 58, 3, 1}, {-112, -98, 0, 1}, {-48, -58, 0, 1}, {4, -100, 0, 1}, {36, -122, 0, 2}, {48, -190, 0, 2},
+            {-140, 58, 3, 1}, {-112, -98, 0, 1}, {-48, -58, 0, 1}, {4, -100, 0, 1}, {34, -134, 1, 1}, {36, -122, 0, 2}, {48, -190, 0, 2},
             // Down the riverbed and out east and south.
             {70, -62, 0, 1}, {120, -42, 0, 1}, {170, -18, 1, 2}, {60, 20, 0, 0}, {100, 152, 1, 1}, {150, 150, 1, 2}, {40, 172, 1, 0}, {-50, 172, 3, 0}, {-150, 150, 3, 2},
             {-190, 80, 3, 2}, {190, -60, 1, 2}};
@@ -74,7 +74,7 @@ final class Places {
         s.box(x - 1, g + 1, z - 3, x + 1, g + 1, z - 3, Blocks.HAY_BLOCK);
         site.combatShrine("combat", x, g + 1, z, Direction.EAST, spawns);
         // The mountain shrine is on Boot Hill, among crooked crosses with jokes on them. The way up is the fin's own back.
-        int hx = -152, hz = -24, hg = pad(s, land, hx, hz, 5);
+        int hx = -152, hz = -24, hg = pad(s, land, hx, hz, 7);
         // The back of the fin, made sure of: bare rock four wide, never a step of more than one.
         double[][] back = Frontier.BOOT_HILL;
         for (int i = 0; i + 1 < back.length; i++) for (int bz = (int) back[i][1]; bz >= (int) back[i + 1][1]; bz--) {

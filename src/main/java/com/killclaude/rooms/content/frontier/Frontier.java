@@ -95,6 +95,8 @@ public final class Frontier {
         Ranch.build(site, s);
         Gallery.build(site, s);
         Places.build(site, s, land);
+        Canyon.build(site, s);
+        Hideaways.build(site, s, land);
         FrontierRun.build(site, s);
         Drifters.build(site, land);
         Posts.build(s, land);
@@ -235,7 +237,7 @@ public final class Frontier {
     private static void plants(Sculpt s, Land land) {
         for (int x = -EDGE; x <= EDGE; x++) for (int z = -EDGE; z <= EDGE; z++) {
             int y = land.top(x, z);
-            if (y == Land.NONE || y > FLOOR + 3 || land.kept(x, z) > 0 || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1 || Ranch.near(x, z) || Town.near(x, z)) continue;
+            if (y == Land.NONE || y > FLOOR + 3 || land.kept(x, z) > 0 || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1 || Ranch.near(x, z) || Town.near(x, z) || Canyon.near(x, z) || Hideaways.near(x, z)) continue;
             BlockState on = s.v.at(x, y, z);
             if (!on.is(Blocks.RED_SAND) && !on.is(Blocks.COARSE_DIRT)) continue;
             double roll = s.roll(x, y, z, 41), spiny = Noise.step(0.58, 0.78, Noise.at(0xF21, x / 23.0, 0, z / 23.0)), dry = Noise.step(0.5, 0.72, Noise.at(0xF22, x / 17.0, 0, z / 17.0));
