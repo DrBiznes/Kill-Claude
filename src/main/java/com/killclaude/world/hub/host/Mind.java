@@ -255,6 +255,9 @@ final class Mind {
         Vec3 goal = place(HubHost.CHORES.get(to.id()).getFirst().at());
         Vec3 from = where().subtract(site.world(Vec3.ZERO)), local = goal.subtract(site.world(Vec3.ZERO));
         way = ways.way(from, local).stream().map(site::world).toList();
+        // The road's nearest point can lie behind him. He doesn't walk back to it when the one after it is nearer to him than to that point.
+        while (way.size() > 1 && where().distanceTo(way.get(1)) < way.get(0).distanceTo(way.get(1))) way = way.subList(1, way.size());
+        lastSeen = where();
         if (body() != null) {
             body.begin(Chore.WALKING);
             body.getNavigation().stop();
@@ -340,7 +343,9 @@ final class Mind {
             arrive();
             return;
         }
-        if (now % 10 == 0 || body.getNavigation().isDone()) steer(way.get(Math.min(at + 1, way.size() - 1)), hurry ? HURRY : lead != null ? BRISK : WALK);
+        // To the first point he has not passed. He used to head for the one after it, and when he cut a corner by more than those 2.2 blocks he
+        // never passed it at all: he stood at the next one until the check below took him back to it. That was the jump at the start of a walk.
+        if (now % 10 == 0 || body.getNavigation().isDone()) steer(way.get(at), hurry ? HURRY : lead != null ? BRISK : WALK);
         if (now % 20 != 0) return;
         if (flat(here, lastSeen) > 0.6) stuck = 0;
         else if (++stuck >= 2) {
