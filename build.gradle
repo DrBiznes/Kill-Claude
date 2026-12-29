@@ -404,6 +404,23 @@ var gameText = tasks.register('gameText') {
 }
 sourceSets.main.resources.srcDir gameText
 
+// What's new, for the main menu (docs/HUD_AND_UI.md §6c): docs/CHANGELOG.md from its first version on. What stands above that is for us.
+var changelogText = tasks.register('changelogText') {
+    var notes = file('docs/CHANGELOG.md')
+    var out = layout.buildDirectory.dir('generated/sources/changelogText')
+    inputs.file(notes)
+    outputs.dir(out)
+    doLast {
+        var lines = notes.readLines('UTF-8')
+        var first = lines.findIndexOf { it.startsWith('## ') }
+        if (first < 0) throw new GradleException("${notes} has no version: a version is a line that begins with '## '")
+        var file = out.get().file('assets/killclaude/texts/changelog.md').asFile
+        file.parentFile.mkdirs()
+        file.setText(lines.drop(first).join('\n') + '\n', 'UTF-8')
+    }
+}
+sourceSets.main.resources.srcDir changelogText
+
 // Which build a run was played on, for its stats (docs/dev/PLAYTEST_STATS.md). "-edited": it had uncommitted changes.
 var buildName = tasks.register('buildName') {
     var commit = providers.exec {

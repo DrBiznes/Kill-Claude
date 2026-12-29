@@ -322,7 +322,7 @@ Minecraft's own menus are replaced (`client/menu`). What each button
 does is in GAME_DESIGN §2.1.
 
 - **Main menu** (`MainMenuScreen`; **Decided**, james, 2026-12-28, out of four styles): **the floor plan.** Claude's drawing of a house lies on the left, white lines on
-  blue paper, and every room is a button (`FloorPlan`). The room you point at turns clay and your own head walks into it. Language, accessibility and mods are three icons on the sheet's edge, and in the corner
+  blue paper, and every room is a button (`FloorPlan`). The room you point at turns clay and your own head walks into it. Language, accessibility, mods and What's new (§6c) are four icons on the sheet's edge, and in the corner
   stands who drew it. Only the main menu and the pause menu look like this; the screens behind them keep §1's buttons.
   - With a run to go on with, **Continue** takes the big room and Singleplayer moves to a smaller one. After the win there is one more, not built yet: *What should we build next?*
 - **Behind it, Claude at his workbench** (`client/menu/workshop`), live: he builds the Terraces' garden block by block under a lamp and starts over when it is full.
@@ -368,7 +368,7 @@ does is in GAME_DESIGN §2.1.
   Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. Mojang's loading screen stays.
 - **Dev builds** have two small buttons, top right: "Dev: worlds" opens other saves, and "Dev: flip look" shows the
   other version of the menu, music included, without winning.
-- **Credits** stand in §6a.
+- **Credits** stand in §6a, **What's new** in §6c.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots
   of both looks. `-Ponly=menu` looks only at the menu itself, in about a minute.
 
@@ -394,3 +394,20 @@ does is in GAME_DESIGN §2.1.
 - **The pack** is `src/main/resources/resourcepacks/cursors`, put in by `client/Cursors`. It is always on. A player's own cursor pack goes on top of it, and size and single
   shapes are in **Controls > Mouse Settings**, which the mod adds to.
 - **Art:** `art/gui/cursors.py`; edit the script, not the PNGs.
+
+### 6c. What's new
+
+**Asked for** by james, 2026-12-28: a changelog in the game, behind a button on the main menu, as a screen and not a place in the hub. The rest is Claude's call.
+
+- **The text is `docs/CHANGELOG.md`,** written by hand in words for players, and never a second time: the build (`changelogText` in `build.gradle`) puts it in the jar as
+  `assets/killclaude/texts/changelog.md`, from its first version on. Not made from commit messages, which are written for us and would read badly. No network is needed.
+  How to write a line stands at the top of that file.
+- **`changelog/Changelog`** reads the Markdown: versions, headings (a line that is all bold), changes, changes under a change, sentences over several lines, bold, and the `**(fix)**` mark.
+  It drops commit ids, brackets around them, and links into our docs. `ChangelogGameTests` holds it to that with the real file.
+- **The button** is the fourth icon on the plan's edge, a page, beside the version it tells about. It has a clay dot until this version's notes have been opened once
+  (`config/killclaude_notes_read.txt`).
+- **The screen** (`changelog/client/ChangelogScreen`) is an ivory page (§1): versions down the left, newest first, with a star on the one you have; the chosen one on the right.
+  It opens on yours. A version with several headings lists them under its name, a click scrolls there, and the one you are reading is marked.
+  Wheel, a bar to drag, arrows, Page keys, Home and End scroll; left and right change the version. Fixes begin with a green *Fixed:*.
+- **"After ..., being made"** is shown under this build's own version when no section has that name yet, so a build made before the heading is renamed reads right. Otherwise it is *Coming next*.
+- **Test:** `gradlew runMenuSelfTest -Ponly=menu` opens it and takes `changelog*.png`.
