@@ -114,11 +114,26 @@ public final class HudStation extends BasicStation {
                 StationButton.action("lost", "Game over", "then the page", player -> over(player, Run.Outcome.WIPED)),
                 StationButton.action("won", "Victory", "then the page", player -> over(player, Run.Outcome.WON)),
                 StationButton.toggle("ghost", "Down", () -> ghost != null ? "you are a ghost" : "as a ghost", HudStation::ghost),
+                StationButton.action("chat", "Chat", "seven lines", HudStation::chat),
                 StationButton.action("text", "Text in the air", "and two chats", HudStation::text),
                 StationButton.action("clear", "Clear", "all of it", player -> clear()));
     }
 
     /** One of each kind a few steps ahead: an answer Claude never wrote, what the game explains, and one of his own. */
+    /** What the chat has to show: a friend's line through the real way in, Claude's, a tip, the copy, one that wraps and one to click. */
+    private static void chat(ServerPlayer player) {
+        var friend = net.minecraft.network.chat.PlayerChatMessage.unsigned(player.getUUID(), "anyone got a spare Hotfix? I'm at half a heart");
+        player.server.getPlayerList().broadcastChatMessage(friend, player, net.minecraft.network.chat.ChatType.bind(net.minecraft.network.chat.ChatType.CHAT, player));
+        player.sendSystemMessage(com.killclaude.run.Says.chat(Component.literal("I heard that. The chest behind the carousel is not a trap. Probably."), false));
+        player.sendSystemMessage(com.killclaude.run.Says.chat(Component.literal("Stand on the plate to open the gate."), false).copy().withColor(0xFFC83D));
+        player.sendSystemMessage(com.killclaude.run.Says.chat(Component.literal("He is lying to you."), true));
+        player.sendSystemMessage(Component.literal("A long line, to see where it breaks: the run took 14 minutes and 32 seconds, three wools, eleven rooms, 212 enemies and four chests, and nobody went down."));
+        player.sendSystemMessage(Component.literal("Something to click: ").append(Component.literal("the invite link").withStyle(style -> style.withUnderlined(true).withColor(0xF0A283)
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.COPY_TO_CLIPBOARD, "killclaude.example"))
+                .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy"))))));
+        player.sendSystemMessage(Component.literal("Press Enter to type, / for a command. The wheel scrolls.").withStyle(net.minecraft.ChatFormatting.GRAY));
+    }
+
     private static void text(ServerPlayer player) {
         clearTexts();
         Direction ahead = player.getDirection(), right = ahead.getClockWise();

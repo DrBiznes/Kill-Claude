@@ -212,6 +212,8 @@ public final class PlaygroundSelfTest {
             Map.entry("healing", HotfixScript::healing),
             // Every part of the HUD, the inventory and the party list, for the screenshots.
             Map.entry("hud", ItemScripts::hud),
+            // Our chat: lines coming in, open with a command half typed, scrolled, and in the layout screen.
+            Map.entry("chat", ItemScripts::chat),
             // Just the room shots, for looking at a kit change in a minute.
             Map.entry("rooms", RoomScripts::rooms),
             // Just Tool Use, with a real client player holding the item.
@@ -483,6 +485,8 @@ public final class PlaygroundSelfTest {
     public static volatile int openInventory;
     /** The HUD's layout screen: 1 opens it, 2 moves and sizes a part, 3 puts everything back and closes it. 0 when done. */
     public static volatile int openLayout;
+    /** The chat: 1 opens it on a command and types a letter, 2 empties the row and scrolls up, 3 closes it, 4 moves and sizes it in the layout screen, 5 opens it there, 6 puts it back. 0 when done. */
+    public static volatile int openChat;
 
     /** The swap window: the inventory slot the mouse is on, or -1, and whether it is clicked there. */
     public static volatile int swapSlot = -1;
