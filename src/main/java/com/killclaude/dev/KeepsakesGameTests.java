@@ -70,7 +70,7 @@ public final class KeepsakesGameTests {
         for (Enemy<?> enemy : Keepsakes.exhibits()) keys.add("killclaude.museum." + enemy.id().getPath());
         for (Enemy<?> boss : Keepsakes.bosses()) keys.add("killclaude.trophy.boss." + boss.id().getPath());
         for (Trophies.Trophy trophy : Trophies.ALL) keys.addAll(List.of("killclaude.trophy." + trophy.id(), "killclaude.trophy." + trophy.id() + ".card"));
-        for (String key : keys) if (!words.has(key)) problems.add("no text " + key + " (hub_keepsakes.json)");
+        for (String key : keys) if (!words.has(key)) problems.add("no text " + key + " (hub_museum.json, hub_milestones.json)");
         if (problems.isEmpty()) helper.succeed();
         else helper.fail(String.join("; ", problems));
     }

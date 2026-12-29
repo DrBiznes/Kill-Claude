@@ -39,20 +39,20 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `gate` | **The gate** | **Starting a run.** The biggest thing anybody ever built from obsidian, with the wall of request cards | Claude | 0, 138, -98 | 16 |
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
-| `hub_monument` | **The monument** | One slot for each branch in the game (GAME_DESIGN §2.3a) | | 17, 120, 31 | 7 |
-| `class_hall` | **The class hall** | Your **starting items:** a bay and a teacher for each class. The fourth bay was the Chakram's; now it is a **music corner** with note blocks and a bell you can play, until a new class needs it | The teachers | 50, 120, 14 | 16 |
-| `range` | **The training ground** | **Trying weapons** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27): racks with every weapon you have unlocked, to borrow while you are here, and dummies close by, far off, moving and in a group | Someone who keeps score | 90, 122, -18 | 18 |
-| `storage` | **The storage hall** | **Unlocks,** built ([UNLOCKS.md](UNLOCKS.md) §4). Every base has one: walls of barrels with every item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27) | The storekeeper, who has a system | 44, 120, -24 | 11 |
-| `trophies` | **The trophy house** | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
+| `hub_monument` | **The monument,** to become **the workshop** (§2b) | One slot for each branch in the game (GAME_DESIGN §2.3a). Later the worktables too, each with its world's branches behind it | | 17, 120, 31 | 11 |
+| `class_hall` | **The class hall,** to become **the great hall** (§2b) | Your **starting items:** a bay and a teacher for each class. The fourth bay was the Chakram's; now it is a **music corner** with note blocks and a bell you can play, until a new class needs it | The teachers | 50, 120, 14 | 16 |
+| `range` | **The training ground,** to become **the practice range** (§2b) | **Trying weapons** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27): racks with every weapon you have unlocked, to borrow while you are here, and dummies close by, far off, moving and in a group | Someone who keeps score | 90, 122, -18 | 18 |
+| `storage` | **The storage hall,** to become **the kit pavilion** (§2b) | **Unlocks,** built ([UNLOCKS.md](UNLOCKS.md) §4). Every base has one: walls of barrels with every item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27) | The storekeeper, who has a system | 44, 120, -24 | 11 |
+| `trophies` | **The trophy house,** to be taken down (§2b) | **Achievements** and challenges, as things on shelves | | 38, 119, 50 | 10 |
 | `museum` | **The museum** | **Bestiary.** Every enemy you have met, as a figure under glass. The rest are covered | The curator | 66, 118, 59 | 12 |
 | `ranch` | **The ranch.** Built | **The subagents** live here (§4) | The rancher | 103, 123, 36 | 24 |
 | `workshop` | **The workshop** | **Options,** as levers and dials you turn. The biggest dial is the temperature, which is the **difficulty** | The tinkerer | -101, 122, -13 | 10 |
 | `lighthouse` | **The lighthouse** | **Stats.** The keeper writes a log of every run, with an epitaph for those that ended badly | The lighthouse keeper | 101, 119, 121 | 10 |
 | `beacon` | **The beacon** | The pyramid that makes everybody a little faster. It stands high, so you see its beam from everywhere | | 70, 158, -66 | 9 |
-| `spare_yard` | **The Keepers' corner** | Every Keeper you free moves in here and sets up a corner of its world (STORY §6) | The Keepers | -20, 120, -24 | 8 |
+| `spare_yard` | **The Keepers' corner** | Every Keeper you free moves in here and sets up a corner of its world (STORY §6) | The Keepers | -20, 120, -24 | 10 |
 | `table_1` to `table_7` | **The worktables** | **The miniature worlds** (§4a), to both sides of the last climb to the gate | | see `PLOTS` | 2 |
 | `claude_site` | **Claude's building site** | He builds small things here, one after the other ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). The plan holds only bare ground, also for the finale's town | Claude, now and then | -13, 120, -11 | 4 |
-| `spare_east` | *Nothing yet* | Room for an idea we haven't had | | 116, 125, -44 | 9 |
+| `spare_east` | *Nothing yet.* **The PvP arena** (§2b) | A small ring to fight friends in, with the starting kits and a scoreboard | | 116, 125, -44 | 12 |
 | `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
 | `ledge` | **The ledge** | The last tube station, high on the mountain. The paper plane starts here later | | -74, 176, -91 | 7 |
 
@@ -75,6 +75,35 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 - **A half step lies only at the foot of a block the path climbs,** as one row across it. Before, cobblestone slabs covered every stretch of ground that was nearer the next block up, in patches and in strips along the sides that read as a raised border.
 - **Nothing is built on a road.** The west road leaves the main one north of the landing's arch, and the trail to the ranch passes north of the tube station: a mast and the station stood on their first blocks.
 - **In code:** `Land.kerbs()` turns both rules on, and only the hub calls it. Every other layer keeps the roads it had, since those have been played. `Lodge.path`, the short ways from a road to a door, follows the same border rule.
+
+### 2b. The buildings overhaul
+
+**Decided** (james, 2026-12-28): the storage hall is "much more important that people will actually use" and takes the class hall's larger place; the class hall shrinks to three kits or goes; the monument can become "the workshop with our worktables since we dont really need the traiditonal monument"; a PvP arena behind the range with the starting kits and "a small scoreboard"; the range's Claude gets a screen "for picking guns out and stuff for testing and to take over to the pvp arena", and all of it is "reset to just the kit inventory" when a run starts; the Keepers' corner "needs a big update"; fewer floating texts; screens "where it makes sense"; the Old Town stays. **No code for old saves:** the mod is not released, so a playtest world is deleted instead.
+Which building goes where and how each works is **Claude's call**, with james's answers still open on: a kit pavilion or no kit building, whether the arena may allow the test loadout, own unlocks or everything at the range, and whether the milestones stay.
+
+| Plot | After the overhaul | Its thread |
+|---|---|---|
+| `class_hall` | **The great hall:** the storage, as the hub's biggest building. Three aisles off a nave: weapons, Common and Uncommon items, Rare and Legendary items, each with room for twice what it holds now. The storekeeper's **ledger** is a screen with every weapon and item, its task and how far you are, and a page of **milestones** (the trophy house's sixteen). The cushion for the last win and the dead bush stand in the nave | A |
+| `storage` | **The kit pavilion:** three open stalls under one roof, a teacher at each, and one small screen with the three kits side by side. The music corner moves to the campfire | A |
+| `hub_monument` | **The workshop:** one worktable for each world, open to the road. Behind each table hangs that world's branch wool. Tables still appear only when a world is yours or can be next. **Keep it under y 132:** the tube from the post office to the yard passes over it at 136 | D |
+| `table_1` to `table_7` | Grass and the path. They stay until D has moved the tables | D |
+| `range` | **The practice range:** the field stays, the rack wall goes. Its Claude has a screen: weapons, items to stack, kits, the dummies, and *Clear* | B |
+| `spare_east` | **The PvP arena:** a sunk ring, an arch, a bench and a scoreboard on the back wall. Kits only unless a lever by the arch says otherwise. Nobody dies or loses anything, and nothing counts | C |
+| `spare_yard` | **The Keepers' corner,** larger: a bay for each Keeper in its world's own blocks, the Guardian that held them small and friendly beside them, one thing from home that each wears, and lines that know what you did | E |
+| `museum` | The museum, with a **gallery for every boss you have beaten** under the vault and the bestiary as the curator's screen | F |
+| `trophies` | Taken down once the ledger's milestones and the museum's gallery are in. Kept flat for the modifiers' place (ACHIEVEMENTS §1) | F |
+| `workshop` | Unchanged. In text it becomes **the tinkerer's shed,** since the workshop is now the place with the worlds | |
+
+**The test loadout.** What you take at the range is marked (`kc_borrowed`, as borrowed weapons are today) and comes with you across the hub. It is cleared, back to your kit and nothing else, when the gate starts a run, when you press *Clear*, when you leave the game and when you log in with any of it. It can't be dropped, handed to a pet or put in a chest. You see your own unlocks. Nothing done with it counts for unlocks, milestones, the bestiary or the log. A run you left and go on with gets its own inventory.
+
+**Screens** are built from `client/hubscreen` ([HUD_AND_UI.md](HUD_AND_UI.md) §2n), so that the storekeeper, the range's Claude, the curator and the teachers look like the rancher's book.
+
+**Rules for these threads**
+
+- A building comes down only in the pull request that puts what it showed somewhere else.
+- A thread owns its place's class in `rooms/content/hub`, its package in `world/hub` and its text file in `src/main/lang/en_us`. The campfire, the monument and the beacon are a class each (`HubCampfire`, `HubMonument`, `HubBeacon`); the keepsakes' texts are `hub_museum.json`, `hub_milestones.json`, `hub_keepers.json` and `hub_lighthouse.json`.
+- Each applies the text rule of ROOM_KIT §4c to its own place: one thing at most floats there by itself.
+- Nobody here touches the ranch, the rancher's book or the Old Town.
 
 ## 3. The mail tubes, and later the paper plane
 
@@ -145,7 +174,7 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 
 | To add | Do |
 |---|---|
-| An enemy or a boss | Its note in `hub_keepsakes.json`, `killclaude.museum.<id>` or `killclaude.trophy.boss.<id>`. A game test asks for it |
+| An enemy or a boss | Its note in `hub_museum.json`, `killclaude.museum.<id>` or `killclaude.trophy.boss.<id>`. A game test asks for it |
 | An achievement | A line in `Trophies.ALL` and its two texts |
 | A world's Keeper | Its things in `KeepersCorner.THINGS` and lines `killclaude.keeper.<world>.<n>`, 60 characters at most. Without them they are still unpacking |
 
@@ -287,7 +316,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **`rooms/content/hub/HubLayout.LAND`** says where that life takes place: the teachers, the dummies, the gate with its middle and size, the way back to the playground, the party's row. Who else lives there goes into the level's `labels`, by role.
 - **The party's row** is on the landing, and the camera stands nine blocks south of it. Keep what lies between them clear.
 - **Buildings** are put together from `Lodge`: stone foot, spruce frame, planks, steep roof. A house is a list of wings, and the roofs join by themselves.
-- **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubCorners.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
+- **Spots left for others,** as labels of the level: `jukebox` in Claude's house (one wide, two high, front to the south), `postmaster` behind the post office's counter, `fire_1` to `fire_3` round the campfire. The post office's round hole and the circle of radius 3 under it belong to the mail tubes. `HubMonument.SLOTS` are the monument's niches in the order of `Wings.all()`; a new branch opens the next one by itself. `world/hub/client/MonumentWool` draws the wool on each player's own screen.
 - **The training ground** is `world/hub/TrainingGround`. `weapons()` is the one place that decides what hangs there: what the host has unlocked, Common first. The wall holds 18, and a button on either side of the way in turns it to the next ones, for everybody. A borrowed weapon is marked on the item itself and goes back when you leave the place, throw it down or start a run.
 - **The weapons on the wall** are Minecraft's display entities as a type of ours that is never saved (`HubShows`). The gate's light is drawn by each player's own game (§8a).
 

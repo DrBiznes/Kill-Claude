@@ -3,7 +3,7 @@ package com.killclaude.world.hub.client;
 import com.killclaude.layout.Wings;
 import com.killclaude.meta.Branches;
 import com.killclaude.meta.client.MyProfile;
-import com.killclaude.rooms.content.hub.HubCorners;
+import com.killclaude.rooms.content.hub.HubMonument;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
@@ -35,13 +35,13 @@ final class MonumentWool {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || level == null) return;
         if (HubLayout.of(level) != HubLayout.LAND) return;
         Vec3 camera = event.getCamera().getPosition();
-        if (!HubLayout.LAND.world(HubCorners.SLOTS.getFirst()).closerToCenterThan(camera, SEEN_FROM)) return;
+        if (!HubLayout.LAND.world(HubMonument.SLOTS.getFirst()).closerToCenterThan(camera, SEEN_FROM)) return;
         Branches mine = MyProfile.get(Branches.PART);
         List<Wings.Wing> wings = Wings.all();
         PoseStack pose = event.getPoseStack();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        for (int i = 0; i < Math.min(wings.size(), HubCorners.SLOTS.size()); i++) {
-            BlockPos at = HubLayout.LAND.world(HubCorners.SLOTS.get(i));
+        for (int i = 0; i < Math.min(wings.size(), HubMonument.SLOTS.size()); i++) {
+            BlockPos at = HubLayout.LAND.world(HubMonument.SLOTS.get(i));
             // Not over a hole in the air while the land is still being put down.
             if (!mine.has(wings.get(i).id()) || level.isEmptyBlock(at.below()) || !event.getFrustum().isVisible(new AABB(at))) continue;
             pose.pushPose();

@@ -3,5 +3,9 @@
   "block.killclaude.temperature_dial": "Temperature",
   "killclaude.bench.percent": "%s%%",
   "killclaude.bench.dial": "Click: up. Sneak: down.",
-  "killclaude.bench.lever": "Click to pull"
+  "killclaude.bench.lever": "Click to pull",
+  "killclaude.hub.workshop.sign.1": "The workshop",
+  "killclaude.hub.workshop.sign.2": "Everything here",
+  "killclaude.hub.workshop.sign.3": "can be adjusted.",
+  "killclaude.hub.workshop.sign.4": "Mostly by design."
 }
