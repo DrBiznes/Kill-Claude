@@ -59,11 +59,8 @@ public final class FrontierRun {
         baggage(site, s);
         prize(site, s, DERBY, DERBY_WOOL, Direction.SOUTH);
         prize(site, s, FEW_SHOT, SHOT_WOOL, Direction.SOUTH);
-        button(site, s, "derby_start", DERBY_BUTTON, Direction.WEST, "killclaude.sign.frontier_derby", (live, player) -> {
-            if (!resting() || live.run.isDone(DERBY)) return;
-            if (live.run.building() == null) live.run.enterBuilding(DERBY);
-            Derby.start(live.level, Derby.openHeat(), FrontierWalk.walkers(live.level.getServer()));
-        });
+        // The Derby has no button: Odds-On waits at the gate and is talked to (Derby.host). This is what taking him up on it does.
+        site.interacts.add(new Site.Interact("derby_start", DERBY_BUTTON, FrontierRun::startDerby));
         button(site, s, "few_shot_start", SHOT_BUTTON, Direction.WEST, "killclaude.sign.frontier_few_shot", (live, player) -> {
             if (!resting() || live.run.isDone(FEW_SHOT)) return;
             if (live.run.building() == null) live.run.enterBuilding(FEW_SHOT);
@@ -71,6 +68,12 @@ public final class FrontierRun {
         });
         site.onSetup.add(FrontierRun::setup);
         s.look = before;
+    }
+
+    static void startDerby(LiveSite live, ServerPlayer player) {
+        if (!resting() || live.run.isDone(DERBY)) return;
+        if (live.run.building() == null) live.run.enterBuilding(DERBY);
+        Derby.start(live.level, Derby.openHeat(), FrontierWalk.walkers(live.level.getServer()));
     }
 
     /** Whether the game beside this wool is being played now. */

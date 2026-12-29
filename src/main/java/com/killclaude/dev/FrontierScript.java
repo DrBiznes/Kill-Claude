@@ -151,6 +151,21 @@ final class FrontierScript {
         return thrown;
     }
 
+    /** He is the way in: one right click and he says what is next, a second and the count runs. */
+    static void host(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "ranch");
+        then(60, p -> {
+            check("nothing runs before he is asked", Derby.phase() == Derby.Phase.IDLE, Derby.phase().toString());
+            Derby.talkForTest(p);
+        });
+        then(50, p -> {
+            check("the first click only has him talk", Derby.phase() == Derby.Phase.IDLE, Derby.phase().toString());
+            Derby.talkForTest(p);
+        });
+        then(20, p -> check("the second click starts the heat", Derby.phase() == Derby.Phase.COUNT && p.getVehicle() instanceof FrontierHorse, Derby.phase() + ", riding " + p.getVehicle()));
+        then(40, p -> {});
+    }
+
     /** The showdown by itself: straight to it, and ridden until he is beaten. */
     static void duel(Map<String, PlacedButton> buttons) {
         arrive(buttons, "ranch");

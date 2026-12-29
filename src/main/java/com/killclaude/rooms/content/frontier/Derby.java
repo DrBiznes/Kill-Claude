@@ -143,6 +143,7 @@ public final class Derby {
         open = 1;
         champion = false;
         owed = false;
+        OFFERED.clear();
         met = false;
         java.util.Arrays.fill(QUALITY, 0);
         PURSES.clear();
@@ -156,6 +157,8 @@ public final class Derby {
     public static void start(ServerLevel level, int which, List<ServerPlayer> players) {
         if (phase != Phase.IDLE) end(level, false);
         if (players.isEmpty()) return;
+        Boards.wipe("odds_on_says");
+        saidAt = -1;
         heat = which;
         course = Course.heat(heat);
         clock = 0;
@@ -212,6 +215,76 @@ public final class Derby {
         board(level);
     }
 
+    // ---- He is the way in (james, 2026-12-29: "starting by using a button is also lame") ----------
+
+    /** Where he waits between heats: in front of the gate, facing whoever comes up to it. */
+    static final double HOST_X = 84, HOST_Z = Ranch.MID_Z + 0.5;
+    /** How long his offer stands after the first right click, in ticks. */
+    static final int OFFER = 240;
+    private static boolean hosts;
+    private static int hostClock, saidAt = -1;
+    private static final Map<UUID, Integer> OFFERED = new HashMap<>();
+
+    /**
+     * Between heats he waits at the gate on his horse, and a right click on either talks to him: the first has him say what is
+     * next, the second takes him up on it.
+     *
+     * @param wanted whether there is anything left to ride
+     * @param start  what taking him up on it does
+     */
+    static void host(ServerLevel level, List<ServerPlayer> here, boolean wanted, java.util.function.Consumer<ServerPlayer> start) {
+        if (phase != Phase.IDLE) return;
+        hostClock++;
+        boolean there = rival != null && rival.isAlive() && jockey != null && jockey.isAlive() && rival.level() == level;
+        if (!wanted || here.isEmpty()) {
+            if (there) {
+                rival.discard();
+                jockey.discard();
+            }
+            return;
+        }
+        if (!there) {
+            hosts = true;
+            rival(level);
+            hosts = false;
+            if (rival == null || jockey == null) return;
+            rivalPlays("idle", "idle");
+            java.util.function.Consumer<ServerPlayer> used = player -> talk(player, start);
+            rival.talks(used);
+            jockey.talks(used);
+        }
+        if (hostClock % 20 == 0) for (ServerPlayer player : here) {
+            Vec3 at = FrontierWalk.local(player.position());
+            if (Math.hypot(at.x - HOST_X, at.z - HOST_Z) < 8 && !OFFERED.containsKey(player.getUUID())) player.displayClientMessage(Component.translatable("killclaude.frontier.host.hint", Component.keybind("key.use")), true);
+        }
+        OFFERED.values().removeIf(since -> hostClock - since > OFFER);
+        if (saidAt >= 0 && hostClock - saidAt > OFFER) {
+            Boards.wipe("odds_on_says");
+            saidAt = -1;
+        }
+    }
+
+    private static void talk(ServerPlayer player, java.util.function.Consumer<ServerPlayer> start) {
+        if (phase != Phase.IDLE) return;
+        String what = owed ? "duel" : String.valueOf(open);
+        if (OFFERED.remove(player.getUUID()) != null) {
+            start.accept(player);
+            return;
+        }
+        OFFERED.put(player.getUUID(), hostClock);
+        if (jockey != null) jockey.act("start");
+        player.playNotifySound(SoundEvents.VILLAGER_TRADE, SoundSource.NEUTRAL, 1, 0.7f);
+        // What he says stands over his head, where everybody reads it.
+        Boards.write(player.serverLevel(), "odds_on_says", new Vec3(HOST_X - 0.8, F + 3.1, HOST_Z - 1.8), 90, 0.75f, List.of(Component.translatable("killclaude.frontier.host." + what).withStyle(ChatFormatting.YELLOW)), true);
+        saidAt = hostClock;
+        player.displayClientMessage(Component.translatable("killclaude.frontier.host.again." + (owed ? "duel" : "heat"), Component.keybind("key.use"), open).withStyle(ChatFormatting.GOLD), true);
+    }
+
+    /** For a robot: a right click on him. */
+    public static void talkForTest(ServerPlayer player) {
+        if (jockey != null) jockey.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+    }
+
     private static void rival(ServerLevel level) {
         if (rival != null) rival.discard();
         if (jockey != null) jockey.discard();
@@ -222,7 +295,8 @@ public final class Derby {
         jockey.kind("odds_on");
         jockey.setCustomName(Component.translatable("killclaude.frontier.odds_on"));
         jockey.setCustomNameVisible(true);
-        moveRival(level);
+        if (hosts) place(level, HOST_X, HOST_Z, -1, 0);
+        else moveRival(level);
         level.addFreshEntity(rival);
         level.addFreshEntity(jockey);
     }

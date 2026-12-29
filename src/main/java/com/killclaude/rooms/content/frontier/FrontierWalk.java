@@ -154,6 +154,11 @@ public final class FrontierWalk {
         if (level != null) Posts.tick(level, here);
         Storms.tick(run, here);
         if (level != null) Derby.tick(level, here);
+        Run now = run;
+        if (level != null) Derby.host(level, here, now == null || !Derby.champion() && !now.isDone(FrontierRun.DERBY), player -> {
+            if (now != null) FrontierRun.startDerby(now.hub(), player);
+            else if (FewShot.phase() == FewShot.Phase.IDLE || FewShot.phase() == FewShot.Phase.OVER) Derby.start(level, Derby.openHeat(), walkers(server));
+        });
         if (level != null) FewShot.tick(level, here);
         if (run != null) FrontierRun.tick(run, here);
     }

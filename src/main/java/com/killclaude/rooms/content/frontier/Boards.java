@@ -33,6 +33,11 @@ final class Boards {
      * @param size 1 is a name tag's
      */
     static void write(ServerLevel level, String id, Vec3 at, float yaw, float size, List<Component> lines) {
+        write(level, id, at, yaw, size, lines, false);
+    }
+
+    /** @param turns whether it turns to whoever reads it, as something said does, with a dark ground and a narrow line */
+    static void write(ServerLevel level, String id, Vec3 at, float yaw, float size, List<Component> lines, boolean turns) {
         Display.TextDisplay board = LIVE.get(id);
         if (board == null || !board.isAlive() || board.level() != level) {
             board = EntityType.TEXT_DISPLAY.create(level);
@@ -46,9 +51,9 @@ final class Boards {
         for (int i = 0; i < lines.size(); i++) text.append(i == 0 ? Component.empty() : Component.literal("\n")).append(lines.get(i));
         CompoundTag tag = board.saveWithoutId(new CompoundTag());
         tag.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
-        tag.putString("billboard", "fixed");
-        tag.putInt("background", 0);
-        tag.putInt("line_width", 400);
+        tag.putString("billboard", turns ? "center" : "fixed");
+        tag.putInt("background", turns ? 0xB0000000 : 0);
+        tag.putInt("line_width", turns ? 150 : 400);
         tag.putFloat("view_range", 2.5f);
         CompoundTag shape = new CompoundTag();
         shape.put("translation", floats(0, 0, 0));

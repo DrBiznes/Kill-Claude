@@ -17,5 +17,12 @@
   "killclaude.frontier.duel.mount": "Get back on your horse",
   "killclaude.frontier.duel.bumped": "Thrown! Get back on your horse",
   "killclaude.frontier.duel.won": "Odds-On is beaten",
-  "killclaude.frontier.duel.won.sub": "%s knocked the wind out of him"
+  "killclaude.frontier.duel.won.sub": "%s knocked the wind out of him",
+  "killclaude.frontier.host.hint": "%s on Odds-On to talk to him",
+  "killclaude.frontier.host.1": "Three heats. Beat me in all three and the wool is yours. Nobody has.",
+  "killclaude.frontier.host.2": "Beginner's luck. Next is the steeplechase: fences, and water.",
+  "killclaude.frontier.host.3": "Out to the Windows and back. I'll leave the gate open for you. Maybe.",
+  "killclaude.frontier.host.duel": "You. We are not finished.",
+  "killclaude.frontier.host.again.heat": "%s on him again to ride heat %s",
+  "killclaude.frontier.host.again.duel": "%s on him again to settle it"
 }
