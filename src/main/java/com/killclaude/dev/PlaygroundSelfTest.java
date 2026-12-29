@@ -165,6 +165,8 @@ public final class PlaygroundSelfTest {
             Map.entry("motion", MotionScript::motion),
             // The same body for a clip: walking, jumping and stairs, a lever and a door, a gun, the Blade while walking, from behind and from the front.
             Map.entry("motion_film", MotionScript::film),
+            // Our moves over the pack's own: while standing, jumping, sneaking, running and riding, from the side and the front.
+            Map.entry("motion_mix", MotionScript::mix),
             // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.
             Map.entry("camera_use", CameraScript::use),
             // Its crosshair and its camera beside a physics object.
@@ -226,6 +228,8 @@ public final class PlaygroundSelfTest {
             Map.entry("ranch", RanchScript::ranch),
             // The ranch with everything they can bring, three back from errands, one dressed and named.
             Map.entry("errands", RanchScript::errands),
+            // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it.
+            Map.entry("book", RanchScript::book),
             // A lost Subagent in a run: each task with real clicks.
             Map.entry("lost", LostScript::lost),
             // Weapons used on the crates of the physics toys.

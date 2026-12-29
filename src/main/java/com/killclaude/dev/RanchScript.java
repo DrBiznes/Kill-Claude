@@ -13,6 +13,7 @@ import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubRanch;
 import com.killclaude.subagent.Clothes;
 import com.killclaude.subagent.Herd;
+import com.killclaude.subagent.RanchBook;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentSkin;
 import com.killclaude.subagent.Subagents;
@@ -156,6 +157,55 @@ final class RanchScript {
         click(p -> Vec3.atCenterOf(tag).add(0, 0.2, 0.3));
         then(30, p -> {});
         leave();
+    }
+
+    /** The rancher's book: a first visit with its three steps, then everything there is to wear. */
+    static void book(Map<String, PlacedButton> buttons) {
+        BlockPos front = buttons.get("ranch/lesson").buttonPos();
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "ranch/lesson", 440);
+        then(200, p -> check("nothing learned yet", Profiles.get(p, RanchBook.LESSON) == 0 || rancher(p) != null, Profiles.get(p, RanchBook.LESSON) + ""));
+        then(0, p -> PlaygroundSelfTest.closeUp = true);
+        toRancher();
+        then(60, p -> check("he says hello", RanchBook.has(Profiles.get(p, RanchBook.LESSON), RanchBook.Step.WELCOMED) && rancher(p) != null, Profiles.get(p, RanchBook.LESSON) + ""));
+        click(p -> rancher(p) == null || RanchBook.has(Profiles.get(p, RanchBook.LESSON), RanchBook.Step.BOOK) ? null : rancher(p).position().add(0, 1.2, 0));
+        then(40, p -> check("a click opens his book", RanchBook.has(Profiles.get(p, RanchBook.LESSON), RanchBook.Step.BOOK), Profiles.get(p, RanchBook.LESSON) + ""));
+        then(20, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.TAKE, herd(p).all().get(1).key(), "")));
+        then(30, p -> check("taken along from the book", body(p) != null && herd(p).with().equals(herd(p).all().get(1).key()), herd(p).with()));
+        then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.NAME, herd(p).all().get(2).key(), "Biscuit")));
+        then(40, p -> check("one at home is named, and the lesson is over", herd(p).all().get(2).name().equals("Biscuit") && RanchBook.SHOWN.stream().allMatch(step -> RanchBook.has(Profiles.get(p, RanchBook.LESSON), step)), herd(p).all().get(2) + ""));
+        then(40, Playground::enter);
+        PlaygroundSelfTest.view(20, front.getX() + 0.5, Playground.STAND_Y, front.getZ() - 4.5, 0, -10, false);
+        press(buttons, "ranch/everything", 440);
+        then(200, p -> {});
+        toRancher();
+        then(20, p -> {});
+        click(p -> rancher(p) == null ? null : rancher(p).position().add(0, 1.2, 0));
+        then(40, p -> {
+            Herd.One one = herd(p).all().getFirst();
+            RanchBook.did(p, new RanchBook.Do(RanchBook.Action.TAKE, one.key(), ""));
+            if (!one.hat().equals(Clothes.CROWN.id())) RanchBook.did(p, new RanchBook.Do(RanchBook.Action.WEAR, one.key(), Clothes.CROWN.id()));
+            if (!one.paint().equals(SubagentSkin.GOLD.id())) RanchBook.did(p, new RanchBook.Do(RanchBook.Action.PAINT, one.key(), SubagentSkin.GOLD.id()));
+        });
+        then(40, p -> check("dressed and painted from the book", body(p) != null && body(p).hat() == Clothes.CROWN && body(p).skin() == SubagentSkin.GOLD, herd(p).all().getFirst() + ""));
+        then(5, p -> RanchBook.did(p, new RanchBook.Do(RanchBook.Action.HOME, "", "")));
+        then(30, p -> check("sent home from the book", body(p) == null && herd(p).with().isEmpty(), herd(p).with()));
+        leave();
+    }
+
+    private static com.killclaude.world.hub.people.ResidentEntity rancher(ServerPlayer p) {
+        return RanchBook.rancher(p.serverLevel());
+    }
+
+    /** In front of him, close enough to click. */
+    private static void toRancher() {
+        for (int i = 0; i < 3; i++) {
+            then(20, p -> {
+                p.setGameMode(GameType.ADVENTURE);
+                var rancher = rancher(p);
+                if (rancher != null && rancher.distanceTo(p) > 3) p.teleportTo(p.serverLevel(), rancher.getX() + 1.6, rancher.getY(), rancher.getZ() + 1.6, Set.of(), 135, 5);
+            });
+        }
     }
 
     private static BlockPos hook(ServerPlayer p) {

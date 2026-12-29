@@ -1,0 +1,173 @@
+package com.killclaude.subagent;
+
+import com.killclaude.KcIds;
+import com.killclaude.meta.ProfilePart;
+import com.killclaude.meta.Profiles;
+import com.killclaude.net.KcNetwork;
+import com.killclaude.world.hub.people.People;
+import com.killclaude.world.hub.people.ResidentEntity;
+import com.mojang.serialization.Codec;
+import java.util.List;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * The rancher's book (docs/SUBAGENTS.md §6a): click him, and one screen has all of yours, who comes along, and what each wears. He also
+ * says once what the ranch is for, and three steps stay on the screen until each was done. The screen is {@code client/RanchBookScreen}.
+ * Server thread only.
+ */
+public final class RanchBook {
+    private RanchBook() {}
+
+    /** Who answers a click with the book. */
+    public static final String RANCHER = "rancher";
+    /** He speaks up when somebody new is this near. A bubble can be read from 20. */
+    private static final double HEARD = 16;
+
+    /** What the book can do to one of yours. */
+    public enum Action { TAKE, HOME, WEAR, PAINT, NAME, PLAN }
+
+    /** What a player has had of the ranch's lesson. The first two are his, the others the player's. */
+    public enum Step { WELCOMED, FIRST, BOOK, TAKE, NAME }
+
+    private static final int ALL = (1 << Step.values().length) - 1;
+    /** The steps that stay on the screen until they are done. */
+    public static final List<Step> SHOWN = List.of(Step.BOOK, Step.TAKE, Step.NAME);
+
+    /** A bit for each {@link Step}; none comes twice. */
+    public static final ProfilePart<Integer> LESSON = new ProfilePart<>("ranch_lesson", 1, Codec.intRange(0, ALL), 0);
+
+    /**
+     * C2S: something done in the book.
+     *
+     * @param key  {@link Herd.One#key} of the one it is done to
+     * @param what the piece of clothing, the paint or the name; putting on what it has on takes it off
+     */
+    public record Do(Action action, String key, String what) implements CustomPacketPayload {
+        private static final int MAX = 64;
+
+        public static final Type<Do> TYPE = new Type<>(KcIds.id("ranch_book"));
+        public static final StreamCodec<FriendlyByteBuf, Do> CODEC = StreamCodec.ofMember((payload, buf) -> {
+            buf.writeEnum(payload.action);
+            buf.writeUtf(payload.key, MAX);
+            buf.writeUtf(payload.what, MAX);
+        }, buf -> new Do(buf.readEnum(Action.class), buf.readUtf(MAX), buf.readUtf(MAX)));
+
+        @Override
+        public Type<Do> type() {
+            return TYPE;
+        }
+    }
+
+    /** S2C: he opens it for you. */
+    public record Open() implements CustomPacketPayload {
+        public static final Type<Open> TYPE = new Type<>(KcIds.id("ranch_book_open"));
+        public static final StreamCodec<FriendlyByteBuf, Open> CODEC = StreamCodec.unit(new Open());
+
+        @Override
+        public Type<Open> type() {
+            return TYPE;
+        }
+    }
+
+    /** Wired by {@code client/SubagentClient}. */
+    public static volatile Runnable onOpen = () -> {};
+
+    static void register(PayloadRegistrar registrar) {
+        registrar.playToClient(Open.TYPE, Open.CODEC, (payload, ctx) -> onOpen.run());
+        registrar.playToServer(Do.TYPE, Do.CODEC, (payload, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) did(player, payload);
+        });
+    }
+
+    static void init() {
+        People.DESKS.put(RANCHER, RanchBook::open);
+    }
+
+    public static boolean has(int done, Step step) {
+        return (done & 1 << step.ordinal()) != 0;
+    }
+
+    static void learned(ServerPlayer player, Step... steps) {
+        int bits = 0;
+        for (Step step : steps) bits |= 1 << step.ordinal();
+        int more = bits;
+        if (Profiles.ready(player) && (Profiles.get(player, LESSON) & more) != more) Profiles.change(player, LESSON, done -> done | more);
+    }
+
+    /** For the playground: all of it once more. */
+    static void again(ServerPlayer player) {
+        Profiles.change(player, LESSON, done -> 0);
+    }
+
+    /** A click on the rancher. @return false if they have to talk instead */
+    public static boolean open(ServerPlayer player) {
+        if (!Profiles.ready(player)) return false;
+        learned(player, Step.WELCOMED, Step.BOOK);
+        KcNetwork.sendToPlayer(player, new Open());
+        return true;
+    }
+
+    /** What the screen sends, also for the robot. */
+    public static void did(ServerPlayer player, Do payload) {
+        if (!Ranch.at(player) || !player.isAlive() || !Profiles.ready(player)) return;
+        if (payload.action() == Action.HOME) {
+            Ranch.home(player);
+            return;
+        }
+        Herd herd = Profiles.get(player, Herd.PART);
+        Herd.One one = herd.get(payload.key());
+        // A new one opens its bundle on the meadow, where everybody sees it.
+        if (one == null || one.isA() == null || one.wrapped()) return;
+        switch (payload.action()) {
+            case TAKE -> {
+                // What it brought from an errand is handed over on the meadow.
+                if (herd.things().from(one.key()) == null) Ranch.take(player, one, null);
+            }
+            case WEAR -> {
+                Clothes piece = Clothes.byId(payload.what());
+                if (piece != null) Ranch.dress(player, one, piece);
+            }
+            case PAINT -> {
+                SubagentSkin paint = SubagentSkin.byId(payload.what());
+                if (paint != null && paint.earned()) Ranch.paint(player, one, paint);
+            }
+            case NAME -> Ranch.name(player, one, payload.what());
+            case PLAN -> {
+                Errand errand = Errand.byId(payload.what());
+                if (errand != null) Herd.plan(player, one.key(), errand);
+            }
+            case HOME -> {}
+        }
+    }
+
+    // ---- What he says to somebody new ------------------------------------------------------------------
+
+    static void tick(MinecraftServer server) {
+        if (server.getTickCount() % 10 != 0) return;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.isSpectator() || !player.isAlive() || !Profiles.ready(player) || !Ranch.at(player)) continue;
+            int done = Profiles.get(player, LESSON);
+            boolean any = !Profiles.get(player, Herd.PART).all().isEmpty();
+            if (has(done, Step.WELCOMED) && (!any || has(done, Step.FIRST))) continue;
+            ResidentEntity rancher = rancher(player.serverLevel());
+            if (rancher == null || rancher.distanceTo(player) > HEARD) continue;
+            rancher.face(player.getEyePosition(), 100);
+            rancher.speak(Component.translatable("killclaude.ranch.welcome." + (!any ? "none" : has(done, Step.WELCOMED) ? "first" : "some")));
+            if (any) learned(player, Step.WELCOMED, Step.FIRST);
+            else learned(player, Step.WELCOMED);
+        }
+    }
+
+    public static @Nullable ResidentEntity rancher(ServerLevel level) {
+        for (ResidentEntity one : level.getEntities(People.RESIDENT.get(), r -> r.isAlive() && r.role().equals(RANCHER))) return one;
+        return null;
+    }
+}

@@ -235,6 +235,15 @@ Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of t
 - **One click swaps.** Esc or the inventory key leaves the new thing where it is. The first quarter of a second takes no click, so a double click on a chest destroys nothing.
 - **It explains itself:** while you point at nothing, the place under the new thing says what a click does.
 
+## 2m. The rancher's book (`subagent/client/RanchBookScreen`, [SUBAGENTS.md](SUBAGENTS.md) §6a)
+
+One dark panel over the live view, the size and build of the start screen (§2j), because the meadow goes on behind it.
+- **Top:** the rancher's face and one line, never more than two rows. It is the help: it changes with what the mouse is on.
+- **Left:** a face for each Subagent, four to a row, scrolled by the wheel. Ivory edge for the one you picked, gold for a super rare kind, a star for the one that comes along, a pulsing green star for one with a parcel, a bundle for a new one.
+- **Middle:** the one you picked as it is in the world, turning its head to the mouse. The mouse on it shows its record.
+- **Right:** what it does, two buttons, then slots for hats, scarves, paint and the three errands. A piece it wears has an ivory edge and a star. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
+- **The steps of the first visit** are a HUD box at the left edge (`RanchLessonHud`), built like the inventory's lesson (§2g): a pulsing star for the next step, green for what is done.
+
 ## 2l. The crosshair (`client/hud/Crosshair`)
 
 **Decided** (james, 2026-12-28): not Minecraft's crosshair any more, and the marks for tools go with the new one. The design is Claude's.
@@ -331,6 +340,9 @@ does is in GAME_DESIGN §2.1.
   - **Before the win a gray block turns up** after a while, the lamp goes cold, and he says *"I didn't put that there."* He throws it out. It hints at Grok and never names him (STORY §2b).
   - It needs no world: boxes with our world models, players' skins and Minecraft's blocks, drawn with two shaders of its own (`shaders/core/workshop*`). It moves nothing when Minecraft's Panorama Scroll Speed is 0.
   - In a small window the legal line has no room under or beside the plan and stands only on the dark screen.
+  - **Nothing lies over anything else** (asked by james, 2026-12-29). Visitors stand in a row along the front edge of the lowest terrace, before the garden, so nobody is inside a tree whatever is planted.
+    A room's tooltip opens under the room, never over Claude or his bubble. The name of a small icon is written in the corner, in place of who drew it. Your head stands between a room's drawing and its door.
+    Beside a plan that takes most of a narrow window (4:3, 5:4) the view steps back until the bench fits, and the bubble has shorter lines.
 - **Two looks** (**Decided**, STORY §2a), picked from the save by `Menus.saved()`:
   | | Before Claude is saved | After |
   |---|---|---|
@@ -371,6 +383,7 @@ does is in GAME_DESIGN §2.1.
 - **Credits** stand in §6a, **What's new** in §6c.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots
   of both looks. `-Ponly=menu` looks only at the menu itself, in about a minute.
+  `-Ponly=photos` takes every state with every button pointed at, at twelve window sizes and GUI scales (`-Psizes=1920x1080@3,...` for others; without a screen `KC_SCREEN=3440x1440`). It checks nothing: look at the pictures after changing the menu.
 
 ### 6a. The credits
 
