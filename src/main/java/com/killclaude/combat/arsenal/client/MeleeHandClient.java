@@ -240,7 +240,10 @@ public final class MeleeHandClient {
         else if (held.is(MeleeModule.POINTER.get())) start(Swing.THRUST);
         else if (held.is(MeleeModule.TAB_AND_SHIFT.get())) start(Swing.CUT);
         else if (held.is(MeleeModule.LEGACY_CODE.get()) || held.is(MeleeModule.BAN_HAMMER.get()) || held.is(MeleeModule.SINGULARITY.get())) start(Swing.SLAB);
-        else if (held.is(MeleeModule.HARD_FORK.get())) start(Swing.THRUST);
+        else if (held.is(MeleeModule.HARD_FORK.get()) || held.is(MeleeModule.PING.get())) start(Swing.THRUST);
+        else if (held.is(MeleeModule.BRUTE_FORCE.get()) || held.is(MeleeModule.FORCE_QUIT.get())) start(Swing.SLAB);
+        else if (held.is(MeleeModule.CRON_JOB.get()) || held.is(MeleeModule.DAISY_CHAIN.get())) start(Swing.POLE);
+        else if (held.is(MeleeModule.BACKSLASH.get())) start(Swing.KATANA);
         else if (held.is(MeleeModule.GIT_PULL.get())) start(Swing.POLE);
         else if (held.is(MeleeModule.ZERO_LATENCY.get())) start(Swing.KATANA);
         else if (held.is(ThrownModule.CHERRY_PICKS.get())) start(Swing.PICK);

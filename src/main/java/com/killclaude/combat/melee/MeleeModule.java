@@ -58,7 +58,40 @@ public final class MeleeModule {
             tine(), tine(),
             Hit.thrust(LONG_TINE_REACH, TINE_WIDTH, LONG_TINE_DAMAGE, LONG_TINE_TICKS, Move.LONG_THRUST).push(0.9, 0.2).step(0.25).hitStop(4)), new Fork());
 
-    public static final List<DeferredItem<MeleeItem>> ALL = List.of(POINTER, TAB_AND_SHIFT, LEGACY_CODE, GIT_PULL, BAN_HAMMER, ZERO_LATENCY, SINGULARITY, HARD_FORK);
+    public static final DeferredItem<MeleeItem> BACKSLASH = weapon("backslash", Tier.COMMON, Chain.of(LooseHits.CUT, 1.45,
+            Hit.sweep(SABRE_REACH, SABRE_ARC, SABRE_DAMAGE, SABRE_TICKS, Move.DRAW_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.2, 0.05).step(0.2),
+            Hit.sweep(SABRE_REACH, SABRE_ARC, SABRE_DAMAGE, SABRE_TICKS, Move.DRAW_LEFT).way(Hit.Way.FROM_LEFT).push(0.2, 0.05).step(0.2),
+            Hit.sweep(SABRE_REACH, SABRE_ARC, SABRE_LAST_DAMAGE, SABRE_LAST_TICKS, Move.DRAW_DOWN).way(Hit.Way.BOTH).push(0.5, 0.15).step(0.3).hitStop(3)), new Backstep());
+
+    public static final DeferredItem<MeleeItem> BRUTE_FORCE = weapon("brute_force", Tier.COMMON, Chain.of(LooseHits.HAMMER, 0.75,
+            Hit.sweep(CLUB_REACH, CLUB_ARC, CLUB_DAMAGE, CLUB_TICKS, Move.SLAB_RIGHT).lands(CLUB_LANDS).push(0.9, 0.2).hitStop(4),
+            Hit.sweep(CLUB_REACH, CLUB_DOWN_ARC, CLUB_DOWN_DAMAGE, CLUB_DOWN_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(CLUB_DOWN_LANDS).push(0.5, 0.5).hitStop(5).landing(Move.SLAB_DOWN)), new Charge());
+
+    public static final DeferredItem<MeleeItem> CRON_JOB = weapon("cron_job", Tier.UNCOMMON, Chain.of(LooseHits.POLE, 0.9,
+            Hit.sweep(SCYTHE_REACH, SCYTHE_ARC, SCYTHE_DAMAGE, SCYTHE_TICKS, Move.POLE_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.35, 0.1).hitStop(3),
+            Hit.sweep(SCYTHE_REACH, SCYTHE_ARC, SCYTHE_DAMAGE, SCYTHE_TICKS, Move.POLE_LEFT).way(Hit.Way.FROM_LEFT).push(0.35, 0.1).hitStop(3),
+            Hit.sweep(SCYTHE_REACH, ROUND_ARC, SCYTHE_ROUND_DAMAGE, SCYTHE_ROUND_TICKS, Move.POLE_ROUND).push(0.7, 0.2).hitStop(3)), new Schedule());
+
+    public static final DeferredItem<MeleeItem> PING = weapon("ping", Tier.UNCOMMON, Chain.of(LooseHits.THRUST, 1.7,
+            rapier(), rapier(), rapier(),
+            Hit.thrust(RAPIER_LONG_REACH, RAPIER_WIDTH, RAPIER_LONG_DAMAGE, RAPIER_LONG_TICKS, Move.LONG_THRUST).push(0.6, 0.1).step(0.3).hitStop(3)), new Echo());
+
+    public static final DeferredItem<MeleeItem> FORCE_QUIT = weapon("force_quit", Tier.RARE, Chain.of(LooseHits.HAMMER, 0.7,
+            Hit.sweep(AXE_REACH, AXE_ARC, AXE_DAMAGE, AXE_TICKS, Move.SLAB_RIGHT).way(Hit.Way.FROM_RIGHT).lands(AXE_LANDS).push(0.9, 0.2).hitStop(5),
+            Hit.sweep(AXE_REACH, AXE_ARC, AXE_DAMAGE, AXE_TICKS, Move.SLAB_LEFT).way(Hit.Way.FROM_LEFT).lands(AXE_LANDS).push(0.9, 0.2).hitStop(5),
+            Hit.sweep(AXE_REACH, AXE_DOWN_ARC, AXE_DOWN_DAMAGE, AXE_DOWN_TICKS, Move.SLAB_RAISE).way(Hit.Way.DOWN).lands(AXE_DOWN_LANDS).push(0.5, 0.5).hitStop(6).landing(Move.SLAB_DOWN)), new Quit());
+
+    public static final DeferredItem<MeleeItem> DAISY_CHAIN = weapon("daisy_chain", Tier.RARE, Chain.of(LooseHits.POLE, 1.25,
+            Hit.sweep(LINK_REACH, LINK_ARC, LINK_DAMAGE, LINK_TICKS, Move.POLE_RIGHT).way(Hit.Way.FROM_RIGHT).push(0.3, 0.1).hitStop(3),
+            Hit.sweep(LINK_REACH, LINK_ARC, LINK_DAMAGE, LINK_TICKS, Move.POLE_LEFT).way(Hit.Way.FROM_LEFT).push(0.3, 0.1).hitStop(3),
+            Hit.sweep(LINK_REACH, LINK_LAST_ARC, LINK_LAST_DAMAGE, LINK_LAST_TICKS, Move.POLE_ROUND).way(Hit.Way.BOTH).push(0.6, 0.2).hitStop(4)), new Lash());
+
+    public static final List<DeferredItem<MeleeItem>> ALL = List.of(POINTER, TAB_AND_SHIFT, LEGACY_CODE, GIT_PULL, BAN_HAMMER, ZERO_LATENCY, SINGULARITY, HARD_FORK,
+            BACKSLASH, BRUTE_FORCE, CRON_JOB, PING, FORCE_QUIT, DAISY_CHAIN);
+
+    private static Hit rapier() {
+        return Hit.thrust(RAPIER_REACH, RAPIER_WIDTH, RAPIER_DAMAGE, RAPIER_TICKS, Move.THRUST).push(0.2, 0.05);
+    }
 
     private static Hit tine() {
         return Hit.thrust(TINE_REACH, TINE_WIDTH, TINE_DAMAGE, TINE_TICKS, Move.THRUST).push(0.35, 0.05).hitStop(3);

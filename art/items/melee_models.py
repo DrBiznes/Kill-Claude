@@ -476,7 +476,56 @@ aAAa.....aAAa
     w.write(held(in_hand((-36, 18, 16), 0.5, -4), ((-12, 0, 0), (0, 7, 0.5), 1.25), ((0, 70, -45), (-0.8, -0.8, 0), 0.36)))
 
 
-ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code, git_pull, ban_hammer, zero_latency, singularity, hard_fork, cherry_picks, throw_exception)}
+def _stand_in(name, head, deep, top, width, pole, hand, third=0.9, gui=0.5):
+    """A stand-in until the Blockbench queue's job 20: a head drawn once, on a handle."""
+    w = Weapon(name)
+    w.draw(head, deep, (8, top, 8 - width / 2))
+    w.draw("\n".join(pole), {"g": 2.4, "G": 2.4, "b": 2.4, "*": 1.7}, (8, top - head.strip().count("\n") - 0.97, 7))
+    w.write(held(in_hand((-36, 18, 14), 0.5, hand), ((-10, 0, 0), (0, 5.4, 0.5), third), ((0, 70, -45), (-1.2, -1.2, 0), gui)))
+
+
+GRIP = ["gG", "bb"] + ["Ll", "lL", "LL"] * 3 + ["Gg", "bb"]
+
+
+def backslash():
+    """STAND-IN: a sabre whose blade leans like a backslash."""
+    rows = ["w....", "wh...", "wkh..", "wkh..", ".wkh.", ".wkh.", ".wkh.", "..wkh", "..wkh", "..wkh", "..wkh", ".wkh.", ".wkh.", ".wkh.", ".wkh.", ".wkh.", ".wkh.", ".wkh.", "gGGGg"]
+    _stand_in("backslash", "\n".join(rows), {"w": 0.5, "k": 0.9, "g": 2.4, "G": 2.4, "*": 1.1}, 30, 5, GRIP, 2)
+
+
+def brute_force():
+    """STAND-IN: a club, thick at the top, with brass nails."""
+    rows = [".ssss.", "sSSSSs", "sSgSSs", "sSSSSr", "sSSgSr", "sSSSSr", "sgSSSr", ".sSSr.", ".sSSr.", "..Sr..", "..Sr..", "..Sr..", "..Sr.."]
+    _stand_in("brute_force", "\n".join(rows), {"g": 4.6, "*": 3.8}, 26, 6, GRIP, 2)
+
+
+def cron_job():
+    """STAND-IN: a scythe, its blade the hand of a clock."""
+    rows = ["..wwwwwwwt...", ".wtkkkkkkkkgG", "wtkk.....kkgG", "wt.........km", "w..........mk"]
+    _stand_in("cron_job", "\n".join(rows), {"w": 0.5, "t": 0.6, "g": 2.6, "G": 2.6, "*": 1.2}, 32, 13,
+              ["km", "mk", "km", "kk"] * 4 + GRIP + ["km", "mk"] * 2 + ["gG", "bb"], -4, 1.1, 0.4)
+
+
+def ping():
+    """STAND-IN: a rapier, a needle of light with a round guard."""
+    rows = [".w."] * 2 + [".t."] * 4 + [".A."] * 16 + ["gGg", "GbG", "gGg"]
+    _stand_in("ping", "\n".join(rows), {"w": 0.4, "t": 0.5, "A": 0.6, "g": 3.6, "G": 3.6, "b": 3.6}, 32, 3, GRIP[:9] + ["Gg", "bb"], 2)
+
+
+def force_quit():
+    """STAND-IN: a great axe, and the cross of a window to close cut through its blade."""
+    rows = [".wtkkk..", "wtkkkkk.", "wtk.k.kk", "wtkk.kkk", "wtk.k.kk", "wtkkkkk.", ".wtkkk.."]
+    _stand_in("force_quit", "\n".join(rows), {"w": 0.5, "t": 0.6, "*": 1.4}, 32, 4,
+              ["km", "mk", "km", "kk"] * 4 + GRIP + ["gG", "bb"], -2, 1.1, 0.42)
+
+
+def daisy_chain():
+    """STAND-IN: a blade in links, each hanging from the last."""
+    rows = [".w.", "wAw", "wAw", ".a.", ".g.", "wAw", "wAw", ".a.", ".g.", "wAw", "wAw", ".a.", ".g.", "wAw", "wAw", ".a.", ".g.", "wAw", "wAw", "gGg"]
+    _stand_in("daisy_chain", "\n".join(rows), {"w": 0.5, "A": 1, "a": 1.2, "g": 1.6, "G": 2.6}, 32, 3, GRIP, 1, 1.0)
+
+
+ALL = {f.__name__: f for f in (blade, reply_all, pointer, tab_shift, shift, legacy_code, git_pull, ban_hammer, zero_latency, singularity, hard_fork, backslash, brute_force, cron_job, ping, force_quit, daisy_chain, cherry_picks, throw_exception)}
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:
         ALL[name]()
