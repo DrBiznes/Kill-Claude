@@ -162,10 +162,11 @@ public final class TubeGameTests {
                     // A post is there if its copper cap is.
                     if (!site.volume.at(x, TubeStation.postTop(p), z).is(Blocks.WAXED_CUT_COPPER)) continue;
                     posts++;
-                    helper.assertTrue(!land.paved(x, z) && land.toRoad(x, z) > 4, site.id + ": a tube post stands on the road at " + x + ", " + z);
+                    helper.assertTrue(!land.paved(x, z) && land.toRoad(x, z) > 3.5, site.id + ": a tube post stands on the road at " + x + ", " + z);
                 }
             }
-            helper.assertTrue(posts > 10, site.id + ": only " + posts + " posts hold the tubes up");
+            KillClaude.LOGGER.info("[levels] {}: {} posts hold the tubes up", site.id, posts);
+            helper.assertTrue(posts >= 14, site.id + ": only " + posts + " posts hold the tubes up");
         }
         helper.succeed();
     }

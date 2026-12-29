@@ -78,8 +78,8 @@ public final class HubTubes {
         }
     }
 
-    /** The widest road is this far from its middle to its edge, and a post leaves a block of room beside it. */
-    private static final double ROADSIDE = 4.5;
+    /** The widest road is this far from its middle to its edge, and a post leaves room beside it. */
+    private static final double ROADSIDE = 4;
 
     /** No post stands on a road or at its edge, where people walk: a pipe spans a road without one. */
     private static boolean offRoads(Land land, int x, int z) {
