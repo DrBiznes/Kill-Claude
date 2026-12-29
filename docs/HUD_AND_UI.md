@@ -163,7 +163,7 @@ the main area) he naps. **Not built:** the hacking shows on this face too, more 
 - **One bar for the mood he is in,** in the colour of the next. When it is full he is worse. Six small marks under it say how far the whole run has come.
 - **The next mood by name and the time until it,** counted down in minutes and seconds. The game only sends where the difficulty stands, so the HUD works the pace out from how fast it rises; a step all at once (a branch done, a new layer) doesn't count.
 - **The last ten seconds** tick out loud, the time and the box's edge blink red, and he shakes.
-- **When it turns,** a bell, and a title (§2r) for three seconds: *Claude is Eager*, *Everything just got harder. The clock keeps running.*
+- **When it turns,** a bell, and a title (§2v) for three seconds: *Claude is Eager*, *Everything just got harder. The clock keeps running.*
 - **Stopped:** grey, and it says *Clock stopped*. **At the last mood** the bar stays full and red: *It only gets worse*.
 
 **He speaks from here** (`client/hud/ClaudeBox`, 2026-12-28). A box opens under the word, the letters are typed with small beeps, his mouth moves, and he looks as he feels: smile, delighted, worried, smug, sad. A star
@@ -273,7 +273,7 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 - **Kept** in `config/killclaude-hud.json`, as shares of the screen, so another window size or GUI scale keeps a part where it was put. Never off the screen.
 - **How:** a part's drawing stands between `Part.begin(g)` and `Part.end(g)`, which move and scale it about the corner or edge of the screen it belongs to. The minimap is Diorama's, so it is moved through its settings, and its sizes go in steps of 8.
 - Claude's box stands under the map while the map is where it always was. Once the map is moved, the box keeps its place and is moved by itself.
-- Not moved with their part: vanilla's effect icons (they stay under where Claude's box is by default). Titles (§2r) don't move.
+- Not moved with their part: vanilla's effect icons (they stay under where Claude's box is by default). Titles (§2v) don't move.
 
 ## 2o. Claude's offers (`client/hud/OfferHud`, [AI_DIRECTOR.md](AI_DIRECTOR.md) §4)
 
@@ -290,7 +290,7 @@ Asked for by james (playtest of 28 Dec): "improved ui for post game like dying a
 
 - **Down:** the screen's top and bottom go grey, and a red-edged box where the hotbar was says *You're down*, what brings you back (the server's own reason: the boss, the finished branch, the quiet), how many teammates are still up, and that you can fly meanwhile. The party frames stay.
 - **Watching** (in a run you are not part of): the same box in oat, without the grey: *Watching*, and that the pause menu takes you back.
-- **A layer is passed:** only a title (§2r) for three seconds, *Passed*. The bands stayed far too long for something that is not an end (james, b6).
+- **A layer is passed:** only a title (§2v) for three seconds, *Passed*. The bands stayed far too long for something that is not an end (james, b6).
 - **The run is decided:** two dark bands close on the picture like the end of a film, with a line of the verdict's colour (gold for a win, red for a loss), the verdict four times the size between them, its second line under it, and a star that waits. It stays until the way out, eight seconds at most. Not for leaving, and not in the ending, which has its own.
 - **Back in the hub, the page:** verdict and layer as the heading, then everything the chat says about the run (time, wools, rooms, enemies, chests, your damage and Tokens, finds, the seed) and *Continue*. Only after a win or a loss. The chat still gets the lines. **After a win the credits wait** for this page to be closed (§6a): they never open over another screen.
 - One payload for all three moments (`RunScreenPayload`: DOWN, OVER, RESULTS).
@@ -307,7 +307,7 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 - **Built with it:** the storekeeper's ledger (`meta/unlock/client/LedgerScreen`: pages as a row of tabs over the grid, a switch for *all*, *to do*, *done*, an item on the stage, the task and its bar on the right) the kit teachers' screen (`world/hub/kits/client/KitScreen`: no grid, three stages side by side with a row of slots and a button under each) and the curator's bestiary (`world/hub/keepsakes/client/BestiaryScreen`: two pages as tabs, a figure in every cell and a cloth for who is still unknown). A robot has photographed all three. The book itself moves over when the ranch thread has a quiet moment.
 - **Tabs and buttons of ours** are a box of `SLATE_2` with the same edges as a cell: ivory for the one that is on, clay under the mouse. The ledger and the bestiary each draw their own for now; the next one is the moment to move them into `Parts`.
 
-## 2r. Titles (`client/hud/Titles`)
+## 2v. Titles (`client/hud/Titles`)
 
 **Decided** (james, playtest of b6: "one unified title presentation system"; Minecraft's titles clashed with our look, and the difficulty banner was drawn under other things).
 
@@ -317,7 +317,7 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 - **On top of everything:** above every other HUD layer, and over an open screen (inventory, map, chat).
 - A newer title replaces the one showing.
 
-## 2s. Text has to fit
+## 2w. Text has to fit
 
 **Decided** (james, b6: "text not resizing to fit the window on different gui scales or just at all"). At GUI scale 4 in a small window the screen is 320 gui pixels wide, and a box made for 854 runs off it.
 
