@@ -53,7 +53,7 @@ For each map id: visits, times beaten, seconds played, when last played, and the
 
 ## Branches
 
-The ids of the branches a player has ever finished, for the hub's monument. `Branches.finish` adds one, and a second time changes nothing. The monument asks on each player's own screen: `MyProfile.get(Branches.PART).has(id)`.
+The ids of the branches a player has ever finished, for the wool in the hub's workshop. `Branches.finish` adds one, and a second time changes nothing. The worktables ask on each player's own screen: `MyProfile.get(Branches.PART).has(id)`.
 
 - **Finished** means that its wool was taken, for everyone in the party then and those whose connection had dropped. It stays finished when the run is lost.
 

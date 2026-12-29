@@ -29,7 +29,6 @@ public final class HubClient {
     private HubClient() {}
 
     public static void init(IEventBus modBus) {
-        NeoForge.EVENT_BUS.addListener(MonumentWool::render);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(Hub.CLAUDE.get(), ctx -> new Person<ClaudeEntity>(ctx) {
                 @Override

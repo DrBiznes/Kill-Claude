@@ -20,19 +20,21 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * A worktable two blocks wide, in the middle of the block it stands on. What is on it is drawn on each player's own screen, and whoever
- * doesn't see the table yet walks through it. It can't be pointed at: there is nothing to do with it.
+ * A worktable two blocks wide, in the middle of the block it stands on. What is on it is drawn on each player's own screen: a world
+ * for whoever has it, and clutter for everybody else. It can't be pointed at: there is nothing to do with it.
  */
 public final class WorldTableBlock extends BaseEntityBlock {
     private static final MapCodec<WorldTableBlock> CODEC = simpleCodec(WorldTableBlock::new);
 
     /** Index in {@link MiniWorld#ALL}. */
     public static final IntegerProperty WORLD = IntegerProperty.create("world", 0, 15);
+    /** A place no world has yet: a bench for everybody. */
+    public static final int NO_WORLD = 15;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     /** The table's top, in pixels, and the solid part over it: the models are 24 wide and up to 24 high, mostly air at the top. */
     static final int TOP = 12;
-    private static final VoxelShape SOLID = Shapes.or(Block.box(-8, 0, -8, 24, TOP, 24), Block.box(-4, TOP, -4, 20, TOP + 16, 20));
+    private static final VoxelShape BENCH = Block.box(-8, 0, -8, 24, TOP, 24), SOLID = Shapes.or(BENCH, Block.box(-4, TOP, -4, 20, TOP + 16, 20));
 
     WorldTableBlock(Properties properties) {
         super(properties);
@@ -68,7 +70,7 @@ public final class WorldTableBlock extends BaseEntityBlock {
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int world = state.getValue(WORLD);
         boolean there = context instanceof EntityCollisionContext who && who.getEntity() instanceof Player player ? MiniWorld.stands(world, WorldTables.of(player)) : world == 0;
-        return there ? SOLID : Shapes.empty();
+        return there ? SOLID : BENCH;
     }
 
     @Override

@@ -68,7 +68,7 @@ public final class Homestead {
             plot("gate", Kind.LANDMARK, 0, GATE, -98, 16, Direction.SOUTH),
             plot("claude_house", Kind.LANDMARK, -66, YARD + 1, -2, 16, Direction.EAST),
             plot("campfire", Kind.LANDMARK, -14, YARD - 1, 44, 6, Direction.EAST),
-            plot("hub_monument", Kind.LANDMARK, 17, YARD, 31, 11, Direction.WEST),
+            plot("world_workshop", Kind.LANDMARK, 17, YARD, 31, 11, Direction.WEST),
             plot("class_hall", Kind.LANDMARK, 50, YARD, 14, 16, Direction.WEST),
             plot("range", Kind.LANDMARK, 90, MEADOW - 1, -18, 18, Direction.WEST),
             plot("storage", Kind.LANDMARK, 44, YARD, -24, 11, Direction.SOUTH),
@@ -98,19 +98,11 @@ public final class Homestead {
             plot("spare_yard", Kind.LANDMARK, -20, YARD, -24, 10, Direction.EAST),
             // Claude's building site. The plan leaves it bare: what stands there he puts down himself.
             plot("claude_site", Kind.LANDMARK, -13, YARD, -11, 4, Direction.EAST),
-            plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 12, Direction.SOUTH),
-            // Along the last climb: a worktable each, with a model of a world on it. In no order, and not as many as there are worlds.
-            plot("table_1", Kind.LANDMARK, 9, 126, -38, 2, Direction.WEST),
-            plot("table_2", Kind.LANDMARK, -10, 128, -42, 2, Direction.EAST),
-            plot("table_3", Kind.LANDMARK, 9, 131, -48, 2, Direction.WEST),
-            plot("table_4", Kind.LANDMARK, -9, 135, -62, 2, Direction.EAST),
-            plot("table_5", Kind.LANDMARK, 9, 135, -65, 2, Direction.WEST),
-            plot("table_6", Kind.LANDMARK, -9, 136, -70, 2, Direction.EAST),
-            plot("table_7", Kind.LANDMARK, 9, 137, -73, 2, Direction.WEST));
+            plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 12, Direction.SOUTH));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "workshop", "museum", "trophies", "lighthouse", "spare_yard", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
-            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage", "table_1", "table_2", "table_3", "table_4", "table_5", "table_6",
+    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "workshop", "museum", "trophies", "lighthouse", "spare_yard", "claude_house", "post_office", "campfire", "world_workshop", "beacon",
+            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage",
             "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "vend", "red_bridge_north", "red_bridge_south", "fishing_spot", "ranch", "claude_site");
 
     public static Plot plot(String id) {
@@ -154,7 +146,7 @@ public final class Homestead {
         HubStudy.build(site, before);
         HubPostOffice.build(site, before);
         HubCampfire.build(site, before);
-        HubMonument.build(site, before);
+        HubWorlds.build(site, before);
         HubBeacon.build(site, before);
         HubWorkshop.build(site, before);
         HubMuseum.build(site, before);
@@ -167,7 +159,6 @@ public final class Homestead {
         HubOddments.build(site, before);
         HubTubes.build(site, land, before);
         HubStorage.build(site, before);
-        HubTables.build(site);
         HubLives.build(site, before);
         HubPeople.build(site);
         HubHost.build(site);
@@ -193,7 +184,7 @@ public final class Homestead {
         place(site, "post_office", Items.WRITABLE_BOOK);
         place(site, "claude_house", Items.RED_BED);
         place(site, "campfire", Items.CAMPFIRE);
-        place(site, "hub_monument", Items.ORANGE_WOOL);
+        place(site, "world_workshop", Items.CRAFTING_TABLE);
         place(site, "class_hall", Items.IRON_SWORD);
         place(site, "range", Items.TARGET);
         place(site, "storage", Items.CHEST);
@@ -204,8 +195,6 @@ public final class Homestead {
         place(site, "lighthouse", Items.LANTERN);
         place(site, "beacon", Items.BEACON);
         place(site, "spare_yard", Items.BELL);
-        // One for all the worktables, on the path between them: how many there are is nobody's business.
-        site.place("worlds", 0.5, 130, -44, Items.CRAFTING_TABLE);
         // One for the whole lane, in the middle of it.
         site.place("old_town", -94, LANDING + 5, 38, Items.COBBLESTONE);
     }
@@ -446,7 +435,7 @@ public final class Homestead {
                 .camera("beacon", 84, 163, -58, -30, 118, 40).camera("ledge", -72, 179, -84, 20, 112, 70).camera("fall", -24, 122, -20, -39, 128, -48).camera("lake", -10, 141, -56, -52, 140, -100)
                 .camera("old_town", -58, 118, 73, -104, 120, 66).camera("old_town_end", -112, 122, 20, -110, 116, 64).camera("fields", -52, 128, 24, -78, 118, 44).camera("ranch", 74, 128, 30, 112, 124, 40)
                 .camera("strait", 76, 124, 72, 100, 118, 116).camera("light", 108, 126, 132, 40, 112, 70).camera("coast_east", 200, 132, 60, 120, 118, 40).camera("coast_south", 30, 122, 200, 0, 124, 60).camera("coast_north", 80, 150, -270, 20, 140, -140).camera("coast_west", -205, 128, 40, -120, 122, 20)
-                .camera("out_south", 0, 131, 40, 6, 122, 200).camera("out_beach", -30, 116, 104, -60, 116, 260).camera("out_beacon", 78, 162, -60, 200, 128, 30).camera("tables", 1.5, 126, -24, 2, 133, -56)
+                .camera("out_south", 0, 131, 40, 6, 122, 200).camera("out_beach", -30, 116, 104, -60, 116, 260).camera("out_beacon", 78, 162, -60, 200, 128, 30)
                 .camera("mine_in", 32, 141, -100, 34, 137, -124).camera("mine_hall", 35.5, 134.5, -125, 24, 128, -136).camera("mine_out", 43.5, 121, -160, 43.5, 116, -190).camera("horizon", -20, 119, 96, 40, 104, 240).camera("geode", 43.5, 121.4, -151, 51, 120.5, -146);
     }
 }
