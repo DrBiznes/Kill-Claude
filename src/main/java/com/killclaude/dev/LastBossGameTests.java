@@ -96,6 +96,8 @@ public final class LastBossGameTests {
     private static <T extends BossEntity> T enter(Stage s, T boss, Vec3 at, int round) {
         boss.moveTo(at.x, at.y, at.z, 180, 0);
         boss.prepare(1, round);
+        // These count every hit of the boss's own. Its bullet hell has a test of its own in BossGameTests.
+        boss.withoutBarrage();
         s.level.addFreshEntity(boss);
         return boss;
     }

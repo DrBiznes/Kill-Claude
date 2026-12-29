@@ -3,7 +3,7 @@
   "killclaude.boss.sweeper.sub": "It can't leave anything lying about",
   "killclaude.boss.sweeper.enter": "The Sweeper. I asked it to tidy up. Once.",
   "killclaude.boss.sweeper.hint1": "It can't leave a mess alone. But it only sees the mess that's close to it.",
-  "killclaude.boss.sweeper.hint1.plain": "Get the Sweeper near a mark on the floor, then hook the anchor over it and hang on. From far off it won't come.",
+  "killclaude.boss.sweeper.hint1.plain": "Bring the Sweeper near a floor mark, then hang on the anchor above it. It ignores far ones.",
   "killclaude.boss.sweeper.hint2": "One only dents the lid now.",
   "killclaude.boss.sweeper.hint2.plain": "Drop one on it, then a second one before the dent pops out.",
   "killclaude.boss.sweeper.hint3": "Three in a row. You'll want to keep moving.",

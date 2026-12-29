@@ -158,6 +158,12 @@ public abstract class BossEntity extends KcEnemyEntity implements com.killclaude
         };
     }
 
+    /** For tests of a boss's own rules, which count every hit: it has no bullet hell. Before it first ticks. */
+    public void withoutBarrage() {
+        this.barrageAsked = true;
+        this.barrage = null;
+    }
+
     /** For tests and the playground: its next bullet hell begins now. */
     public boolean barrageNow() {
         if (this.barrage != null) this.barrage.hurry();
