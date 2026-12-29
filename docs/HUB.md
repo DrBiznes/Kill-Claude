@@ -40,7 +40,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `claude_house` | **Claude's house** | Where he lives. Kitchen, books, a bed he made too neatly. **His study is under it (§10)** | A resident | -66, 121, -2 | 16 |
 | `campfire` | **The campfire** | Gossip. Whoever is new sits here first | Two or three, changing | -14, 119, 44 | 6 |
 | `world_workshop` | **The workshop.** Built (§2b, §4a) | **The miniature worlds:** a worktable for each world Claude is working on, and on the wall behind it the wool of that world's branches. The monument stood here | Claude, now and then | 17, 120, 31 | 11 |
-| `class_hall` | **The great hall.** Built (§2b) | **Unlocks:** Claude's storage, and the biggest thing he built at home ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it, and the milestones | The storekeeper, who has a system | 50, 120, 14 | 16 |
+| `class_hall` | **The great hall.** Built (§2b) | **Unlocks:** Claude's storage, and the biggest thing he built at home ([UNLOCKS.md](UNLOCKS.md) §4). Three aisles of barrels with every weapon and item in front of them. What you have not unlocked is a gray shape with a hint (**Decided**, james, 2026-12-27). The storekeeper's ledger lists all of it | The storekeeper, who has a system | 50, 120, 14 | 16 |
 | `range` | **The practice range** (§2c) | **Trying weapons, items and kits** on dummies, as in Monster Hunter's training area (**Decided**, james, 2026-12-27). Its Claude hands them out from a screen, and they come with you across the hub | Claude, keeping score | 90, 122, -18 | 18 |
 | `storage` | **The kit pavilion.** Built (§2b) | Your **starting kit:** three open stalls under one roof, a teacher at each, and one screen with the three kits side by side | The teachers | 44, 120, -24 | 11 |
 | `trophies` | *Nothing.* The trophy house stood here (§2b). Kept flat for the modifiers' place (ACHIEVEMENTS §1) | | | 38, 119, 50 | 10 |
@@ -90,13 +90,13 @@ Which building goes where and how each works is **Claude's call**, with james's 
 | `spare_east` | **The PvP arena:** a sunk ring, an arch, a bench and a scoreboard on the back wall. Kits only unless a lever by the arch says otherwise. Nobody dies or loses anything, and nothing counts | C |
 | `spare_yard` | **The Keepers' corner,** larger: a bay for each Keeper in its world's own blocks, the Guardian that held them small and friendly beside them, one thing from home that each wears, and lines that know what you did. **Built:** §4d | E |
 | `museum` | The museum, with a **gallery for every boss you have beaten** under the vault and the bestiary as the curator's screen. **Built** (§4c) | F |
-| `trophies` | **Taken down.** Its sixteen milestones are a page of the storekeeper's ledger, its beaten bosses stand in the museum's gallery, its dead bush and cushion in the great hall. The plot is grass, held flat and reachable by the level check, for the modifiers' place (ACHIEVEMENTS §1) | F |
+| `trophies` | **Taken down.** Its sixteen milestones are gone (**Decided**, james, 2026-12-29), its beaten bosses stand in the museum's gallery, its dead bush and cushion in the great hall. The plot is grass, held flat and reachable by the level check, for the modifiers' place (ACHIEVEMENTS §1) | F |
 | `workshop` | Unchanged. In text it is **the tinkerer's shed,** since the workshop is now the place with the worlds | |
 
 **The great hall** (`HubStorage`, built; a robot has photographed it, no person has walked it). A nave from the door in the west to a small east end, crossed by a wider hall, under copper and a lantern tower. The plot ids stay `class_hall` and `storage`, because the finale wears those houses (`LastTown.HOUSES`).
 
-- **Three aisles,** one at each end: weapons on your left as you come in, Common and Uncommon items on your right, Rare and Legendary items at the head, under a round window of yellow glass. Each has barrels four high on three walls. Everything hangs at full size today, and each aisle has room for at least twice what it holds before a game test fails (`HubStorage.Aisle`).
-- **The storekeeper** stands behind his lectern inside the door. Click him for the **ledger** (`meta/unlock/client/LedgerScreen`): a page for each aisle and one for the **milestones**, the trophy house's sixteen. Left, everything on the page, with *all*, *to do*, *done*. Middle, the one you picked, gray and nameless if it is not yours. Right, the achievement's name, what the item does, what it asks for and how far you are.
+- **Three aisles,** one at each end: weapons on your left as you come in, Common and Uncommon items on your right, Rare and Legendary items at the head, under a round window of yellow glass. Each has barrels five high on three walls. Everything hangs at full size today, and each aisle has room for at least twice what it holds before a game test fails (`HubStorage.Aisle`).
+- **The storekeeper** stands behind his lectern inside the door. Click him for the **ledger** (`meta/unlock/client/LedgerScreen`): a page for each aisle. Left, everything on the page, with *all*, *to do*, *done*. Middle, the one you picked, gray and nameless if it is not yours. Right, the achievement's name, what the item does, what it asks for and how far you are.
 - **In the nave:** the dead bush that is first prize for coming, with the one chat that floats in this building, and under the tower the cushion that waits for the last win.
 - **A cat sits on every third chest** (§6a). There are six chests and two cats.
 - **Text** (ROOM_KIT §4c): the count over the door is gone, for a vanilla sign. An aisle's name and count hang over its end wall only for whoever stands in or before that aisle. Cards appear when you look at a thing, as before.
@@ -110,7 +110,7 @@ Which building goes where and how each works is **Claude's call**, with james's 
 **Rules for these threads**
 
 - A building comes down only in the pull request that puts what it showed somewhere else.
-- A thread owns its place's class in `rooms/content/hub`, its package in `world/hub` and its text file in `src/main/lang/en_us`. The campfire, the workshop and the beacon are a class each (`HubCampfire`, `HubWorlds`, `HubBeacon`); the keepsakes' texts are `hub_museum.json`, `hub_milestones.json`, `hub_keepers.json` and `hub_lighthouse.json`.
+- A thread owns its place's class in `rooms/content/hub`, its package in `world/hub` and its text file in `src/main/lang/en_us`. The campfire, the workshop and the beacon are a class each (`HubCampfire`, `HubWorlds`, `HubBeacon`); the keepsakes' texts are `hub_museum.json`, `hub_keepers.json` and `hub_lighthouse.json`.
 - Each applies the text rule of ROOM_KIT §4c to its own place: one thing at most floats there by itself.
 - Nobody here touches the ranch, the rancher's book or the Old Town.
 
@@ -139,7 +139,7 @@ Which building goes where and how each works is **Claude's call**, with james's 
 - **It comes with you across the hub,** so you can walk it to the arena. The arena asks `TestLoadout.holds(player)` and `TestLoadout.clear(player)`.
 - **It is cleared,** back to your kit and nothing else, when the gate starts a run (`GateCall.go`), on *Clear*, when you leave the game and when you log in with any of it. Whoever gets out of the hub any other way loses what is marked within half a second.
 - **It can't be left anywhere.** Thrown down, it is back in your pack. A Carry pet, an item frame and an armour stand don't take it. Nothing in the hub opens, and if something ever does, it shuts again while you hold any of it.
-- **Nothing done with it counts** for unlocks, milestones, the bestiary or the log: all of those only count in a run.
+- **Nothing done with it counts** for unlocks, the bestiary or the log: all of those only count in a run.
 - A run you left and go on with gets its own saved inventory, since the run puts it back after the gate has cleared you.
 - **Not tested by a robot:** throwing a test item down, the pet, and going on with a left run while holding a test loadout.
 
@@ -229,7 +229,6 @@ Built and filled. A robot has photographed them, read the log and heard a Keeper
 | To add | Do |
 |---|---|
 | An enemy or a boss | Its note in `hub_museum.json`, `killclaude.museum.<id>` or `killclaude.trophy.boss.<id>`. A game test asks for it |
-| A milestone | A line in `Trophies.ALL` and its two texts in `hub_milestones.json`. The storekeeper's ledger shows it |
 | A world's Keeper | §4d has the list. Without it they stand by the hearth and are still unpacking |
 
 **Trying it:** playground, board HUB BUILDINGS: *Half full*, *Fill them* and *Empty them*, all on the copy. **The robot:** `scripts/cloud-client.sh runHubSelfTest -Pland=keepsakes`, about three minutes; the Keepers alone are `-Pland=keepers` (§4d). `runRunSelfTest -Psave` checks that real runs are noted.

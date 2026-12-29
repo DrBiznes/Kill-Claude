@@ -13,7 +13,6 @@ import com.killclaude.layout.Layers;
 import com.killclaude.world.hub.keepsakes.Bestiary;
 import com.killclaude.world.hub.keepsakes.Keepsakes;
 import com.killclaude.world.hub.keepsakes.RunLog;
-import com.killclaude.world.hub.keepsakes.Trophies;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -82,8 +81,7 @@ public final class KeepsakesGameTests {
         List<String> keys = new ArrayList<>();
         for (Enemy<?> enemy : Keepsakes.exhibits()) keys.add("killclaude.museum." + enemy.id().getPath());
         for (Enemy<?> boss : Keepsakes.bosses()) keys.add("killclaude.trophy.boss." + boss.id().getPath());
-        for (Trophies.Trophy trophy : Trophies.ALL) keys.addAll(List.of("killclaude.trophy." + trophy.id(), "killclaude.trophy." + trophy.id() + ".card"));
-        for (String key : keys) if (!words.has(key)) problems.add("no text " + key + " (hub_museum.json, hub_milestones.json)");
+        for (String key : keys) if (!words.has(key)) problems.add("no text " + key + " (hub_museum.json)");
         if (problems.isEmpty()) helper.succeed();
         else helper.fail(String.join("; ", problems));
     }

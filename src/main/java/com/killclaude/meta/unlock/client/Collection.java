@@ -156,7 +156,8 @@ final class Collection {
         boolean counts = !have && goal != null && goal.times() > 1;
         // What it was earned by, or is to be: the same name as in the list of achievements.
         boolean named = goal != null;
-        double high = 0.44 + lines.size() * (line + 0.035) + (counts ? 0.24 : 0) + (named ? 0.15 : 0);
+        // Every row has a height of its own, and the card is their sum: nothing is placed by eye, so nothing can lie on another row.
+        double high = 2 * PAD + HEAD + (have ? SMALL : 0) + (named ? SMALL : 0) + (lines.isEmpty() ? 0 : 0.05 + lines.size() * (line + 0.035)) + (counts ? SMALL + BAR : 0);
         Vec3 out = Vec3.atLowerCornerOf(spot.wall().faces().getNormal());
         double floor = HubLayout.LAND.world(HubStorage.MIDDLE).y;
         double base = spot.at().y - floor > 2 ? -0.55 - high : 0.55;
@@ -169,25 +170,41 @@ final class Collection {
         h.sheet(-wide / 2, 0, wide / 2, high, -0.004, 0xB41F1E1D);
         h.panel(-wide / 2, 0, wide / 2, high, 0, have ? 0xFF000000 | shown.tier().color : GRAY);
         h.flush();
-        double y = high - 0.16;
-        h.text(head, 0, y, 0.01, 0.19, have ? Ui.IVORY : GRAY);
-        y -= 0.17;
-        if (have) h.text(Component.translatable("killclaude.tier." + shown.tier().name().toLowerCase(Locale.ROOT)), 0, y, 0.01, 0.1, Ui.OAT_DARK);
-        y -= have ? 0.15 : 0.06;
-        if (named) {
-            h.text(Unlocks.title(shown.id()), 0, y - (have ? 0.02 : 0.08), 0.01, 0.1, Ui.CLAY_LIGHT);
-            y -= 0.15;
+        // From the top down. A row's text stands in the middle of its height.
+        double y = high - PAD;
+        y -= HEAD;
+        fitted(h, head, y + HEAD / 2, 0.19, wide, have ? Ui.IVORY : GRAY);
+        if (have) {
+            y -= SMALL;
+            fitted(h, Component.translatable("killclaude.tier." + shown.tier().name().toLowerCase(Locale.ROOT)), y + SMALL / 2, 0.1, wide, Ui.OAT_DARK);
         }
+        if (named) {
+            y -= SMALL;
+            fitted(h, Unlocks.title(shown.id()), y + SMALL / 2, 0.1, wide, Ui.CLAY_LIGHT);
+        }
+        if (!lines.isEmpty()) y -= 0.05;
         for (var words : lines) {
-            h.line(words, y, 0.01, line, Ui.IVORY);
             y -= line + 0.035;
+            h.line(words, y + (line + 0.035) / 2, 0.01, line, Ui.IVORY);
         }
         if (counts) {
             int done = Math.min(goal.times(), mine.count(goal.deed()));
-            h.sheet(-0.8, y - 0.09, 0.8, y - 0.05, 0.01, Ui.SLATE_3);
-            if (done > 0) h.sheet(-0.8, y - 0.09, -0.8 + 1.6 * done / goal.times(), y - 0.05, 0.012, Ui.CLAY);
-            h.text(Component.translatable("killclaude.unlock.progress", done, goal.times()), 0, y + 0.02, 0.01, 0.1, Ui.CLAY_LIGHT);
+            y -= SMALL;
+            h.text(Component.translatable("killclaude.unlock.progress", done, goal.times()), 0, y + SMALL / 2, 0.01, 0.1, Ui.CLAY_LIGHT);
+            y -= BAR;
+            h.sheet(-0.8, y + 0.03, 0.8, y + 0.07, 0.01, Ui.SLATE_3);
+            if (done > 0) h.sheet(-0.8, y + 0.03, -0.8 + 1.6 * done / goal.times(), y + 0.07, 0.012, Ui.CLAY);
         }
         h.end();
+    }
+
+    /** The heights of a card's rows, in blocks: its edge, the name, a small row, and the bar. */
+    private static final double PAD = 0.09, HEAD = 0.26, SMALL = 0.15, BAR = 0.1;
+
+    /** One row of a card, in its middle, and smaller if it is longer than the card is wide. */
+    private static void fitted(Holo h, Component text, double middle, double size, double wide, int colour) {
+        double fits = Math.min(size, size * (wide - 0.2) / Math.max(1e-6, h.width(text, size)));
+        // A row's glyphs reach from 0.55 of their size under the given height to 0.45 over it.
+        h.text(text, 0, middle + fits * 0.05, 0.01, fits, colour);
     }
 }
