@@ -125,6 +125,7 @@ public final class SpellFx {
             case BREATH -> new Breath(p);
             case PILLARS -> new Pillars(p);
             case SWEEP -> new Sweep(p);
+            case TORNADO -> new Twister(p);
         });
     }
 
@@ -903,6 +904,78 @@ public final class SpellFx {
                 g.floor(Layer.ADD, Cell.WAVE, base.add(0, 0.06, 0), 1.6 * wave, 0, c.body(), (1 - wave) * 1.5f);
                 g.light(base.add(0, 0.5, 0), 1.3, c, fade * 0.8f);
             }
+        }
+    }
+
+    // --- wind -----------------------------------------------------------------------------------
+
+    /** Cyclone: a funnel of rings, narrow at the floor and wide at the top, that leans as it walks. Arms of wind wind up it. */
+    private static final class Twister extends Effect {
+        private static final int LAYERS = 11;
+        private final Vec3 step;
+        private Vec3 at, before;
+
+        Twister(SpellFxPayload p) {
+            super(p, p.ticks() + 6);
+            step = p.b().multiply(1, 0, 1);
+            at = before = p.a();
+            shake(p.a(), 1.2f, 18, 6);
+        }
+
+        private double wide(double h) {
+            return 0.5 + h * h * p.size() * 0.85;
+        }
+
+        /** The middle of the funnel at a height, 0 to 1: the top lags behind and wanders. */
+        private Vec3 middle(Vec3 foot, double h, float time) {
+            return foot.add(Math.cos(time * 0.23 + h * 4) * h * 0.9, h * SpellTuning.CYCLONE_TALL, Math.sin(time * 0.19 + h * 4) * h * 0.9).subtract(step.scale(h * 5));
+        }
+
+        @Override
+        void tick() {
+            before = at;
+            if (age >= p.ticks()) return;
+            if (age <= p.b().y) at = com.killclaude.combat.spell.Spells.cycloneStep(level, at, step);
+            for (int i = 0; i < 5; i++) {
+                double h = FxSparks.RANDOM.nextDouble(), turn = FxSparks.range(0, Math.PI * 2), r = wide(h);
+                Vec3 from = middle(at, h, age).add(Math.cos(turn) * r, 0, Math.sin(turn) * r);
+                Vec3 round = new Vec3(-Math.sin(turn), 0.25, Math.cos(turn)).scale(0.25 + 0.3 * h);
+                if (i < 2) FxSparks.add(Layer.ALPHA, Cell.ROCK, from, round, FxSparks.range(0.06, 0.16), 14, 0xC9BFAE, 0x6E655A).drag(0.97);
+                else FxSparks.add(Layer.ALPHA, Cell.SMOKE, from, round.scale(0.6), 0.35, 12 + i, 0xF2FBFF, 0xA8B8C8).grow(2).alpha(0.3f);
+            }
+            BlockState floor = level.getBlockState(BlockPos.containing(at.x, at.y - 0.3, at.z));
+            if (!floor.isAir() && age % 2 == 0) {
+                level.addParticle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, floor), at.x, at.y + 0.2, at.z, 0, 0.3, 0);
+            }
+        }
+
+        @Override
+        void draw(FxCanvas g, float partial) {
+            float time = age + partial;
+            float in = easeOut(time / 8f), out = Mth.clamp((life + 1 - time) / 6f, 0, 1), a = in * out;
+            Vec3 foot = before.lerp(at, partial);
+            Vec3[][] arms = new Vec3[3][LAYERS];
+            for (int k = 0; k < LAYERS; k++) {
+                double h = k / (LAYERS - 1.0), r = wide(h) * in;
+                Vec3 c0 = middle(foot, h, time);
+                // Rings: every other one bright, the rest only an outline against the sky.
+                g.floor(Layer.ALPHA, Cell.WAVE, c0, r * 1.03, 0, c.edge(), a * (0.35f + 0.25f * (float) h));
+                if (k % 2 == 0) g.floor(Layer.ADD, Cell.WAVE, c0.add(0, 0.01, 0), r, 0, c.body(), a * 0.7f);
+                for (int arm = 0; arm < 3; arm++) {
+                    double turn = time * 0.55 + arm * Math.PI * 2 / 3 - h * 5.5;
+                    arms[arm][k] = c0.add(Math.cos(turn) * r, 0, Math.sin(turn) * r);
+                }
+            }
+            for (Vec3[] arm : arms) {
+                for (int k = 0; k + 1 < LAYERS; k++) {
+                    double w = 0.05 + 0.16 * k / LAYERS;
+                    g.strip(Layer.ALPHA, Cell.WHITE, arm[k], arm[k + 1], w * 1.6, w * 1.8, c.edge(), a * 0.5f, c.edge(), a * 0.5f);
+                    g.strip(Layer.ALPHA, Cell.WHITE, arm[k], arm[k + 1], w, w * 1.1, c.core(), a * 0.9f, c.core(), a * 0.9f);
+                }
+            }
+            g.floor(Layer.ALPHA, c.rune(), foot.add(0, 0.05, 0), p.size() * 0.6 * in, -time * 0.3, c.edge(), a * 0.9f);
+            g.floor(Layer.ADD, c.rune(), foot.add(0, 0.06, 0), p.size() * 0.58 * in, -time * 0.3, c.body(), a);
+            g.light(foot.add(0, 1, 0), 1.6, c, a * 0.6f);
         }
     }
 

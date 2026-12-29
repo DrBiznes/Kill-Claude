@@ -187,6 +187,66 @@ public final class SpellTuning {
     public static final double SWORD_TALL = 3;
     public static final double SWORD_DAMAGE = 80;
 
+    // Callback (Common): a ring of light that flies out and comes back, through everyone, both ways
+    public static final int DISC_COOLDOWN = 14;
+    public static final double DISC_DAMAGE = 8;
+    public static final double DISC_SPEED = 1.3;
+    /** Ticks before it turns round; a wall turns it sooner. */
+    public static final int DISC_OUT = 12;
+    public static final double DISC_HALF_WIDTH = 0.6;
+
+    // Its big spell, Promise: three big rings in a fan, and each comes back
+    public static final int PROMISE_RECHARGE = 120;
+    public static final double PROMISE_DAMAGE = 14;
+    public static final double PROMISE_FAN = 14;
+    public static final double PROMISE_HALF_WIDTH = 1.1;
+
+    // Bubble Sort (Uncommon): slow bubbles that burst on whatever they touch
+    public static final int BUBBLE_COOLDOWN = 8;
+    public static final double BUBBLE_DAMAGE = 9;
+    public static final double BUBBLE_SPEED = 0.6;
+    public static final int BUBBLE_LIFE = 45;
+    public static final double BUBBLE_RADIUS = 2.2;
+
+    // Its big spell, Big O: one huge bubble that takes light enemies along and bursts where you aimed
+    public static final int BIGO_RECHARGE = 240;
+    public static final int BIGO_LIFE = 70;
+    public static final double BIGO_SPEED = 0.35;
+    public static final double BIGO_SIZE = 1.8;
+    public static final double BIGO_REACH = 3.5;
+    public static final double BIGO_RADIUS = 5;
+    public static final double BIGO_DAMAGE = 50;
+
+    // Extended Thinking (Uncommon): hold to draw an arrow of light, let go to loose it
+    /** Ticks to a full draw. A full one goes through everyone. */
+    public static final int THINK_FULL = 30;
+    public static final int THINK_COOLDOWN = 6;
+    public static final double THINK_LEAST = 8;
+    public static final double THINK_DAMAGE = 54;
+    public static final double THINK_SPEED = 2.6;
+    public static final double THINK_HALF_WIDTH = 0.5;
+
+    // Its big spell, Conclusion: three full arrows at once, without the wait
+    public static final int CONCLUSION_RECHARGE = 200;
+    public static final double CONCLUSION_DAMAGE = 30;
+    public static final double CONCLUSION_FAN = 12;
+
+    // Spin Lock (Rare): blades of wind at short range that shove
+    public static final int GUST_COOLDOWN = 8;
+    public static final double GUST_DAMAGE = 13;
+    public static final double GUST_SPEED = 1.5;
+    public static final int GUST_LIFE = 5;
+    public static final double GUST_PUSH = 0.45;
+
+    // Its big spell, Cyclone: a whirlwind that walks ahead of you and takes light enemies round with it
+    public static final int CYCLONE_RECHARGE = 200;
+    public static final int CYCLONE_TICKS = 60;
+    public static final double CYCLONE_SPEED = 0.3;
+    public static final double CYCLONE_RADIUS = 4.5;
+    public static final double CYCLONE_TALL = 7;
+    public static final int CYCLONE_EVERY = 6;
+    public static final double CYCLONE_DAMAGE = 5;
+
     // Echo Wand (Echo)
     public static final int ECHO_COOLDOWN = 30;
     public static final double ECHO_DAMAGE = 7;

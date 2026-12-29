@@ -239,6 +239,11 @@ public final class WeaponGameTests {
         tier(helper, "heavy_load", wand(SpellTuning.ROCK_DAMAGE, SpellTuning.ROCK_COOLDOWN, SpellTuning.LOAD_DAMAGE, SpellTuning.LOAD_RECHARGE), uncommon);
         tier(helper, "dark_mode", wand(SpellTuning.NIGHT_SPLINTERS * SpellTuning.NIGHT_DAMAGE, SpellTuning.NIGHT_COOLDOWN, SpellTuning.MOON_BURST_DAMAGE, SpellTuning.MOON_RECHARGE), rare);
         tier(helper, "prompt_wand", wand(SpellTuning.PROMPT_DAMAGE, SpellTuning.PROMPT_COOLDOWN, SpellTuning.LANCE_DAMAGE, SpellTuning.LANCE_RECHARGE), common);
+        tier(helper, "callback", wand(2 * SpellTuning.DISC_DAMAGE, SpellTuning.DISC_COOLDOWN, 2 * SpellTuning.PROMISE_DAMAGE, SpellTuning.PROMISE_RECHARGE), common);
+        tier(helper, "bubble_sort", wand(SpellTuning.BUBBLE_DAMAGE, SpellTuning.BUBBLE_COOLDOWN, SpellTuning.BIGO_DAMAGE, SpellTuning.BIGO_RECHARGE), uncommon * TierPower.AREA);
+        // Extended Thinking: one whole arrow after the other, and one of the three of its big spell.
+        tier(helper, "extended_thinking", wand(SpellTuning.THINK_DAMAGE, SpellTuning.THINK_FULL + SpellTuning.THINK_COOLDOWN, SpellTuning.CONCLUSION_DAMAGE, SpellTuning.CONCLUSION_RECHARGE), uncommon);
+        tier(helper, "spin_lock", wand(SpellTuning.GUST_DAMAGE, SpellTuning.GUST_COOLDOWN, SpellTuning.CYCLONE_DAMAGE * (SpellTuning.CYCLONE_TICKS / SpellTuning.CYCLONE_EVERY), SpellTuning.CYCLONE_RECHARGE), rare);
         tier(helper, "floating_point", wand(SpellTuning.FLOAT_DAMAGE, SpellTuning.FLOAT_COOLDOWN, SpellTuning.ROUND_DAMAGE, SpellTuning.ROUND_RECHARGE), rare);
         tier(helper, "overclock", wand(SpellTuning.BREATH_DAMAGE, SpellTuning.BREATH_COOLDOWN, SpellTuning.RUNAWAY_DAMAGE, SpellTuning.RUNAWAY_RECHARGE), rare * TierPower.AREA);
         tier(helper, "cutting_edge", wand(SpellTuning.CRESCENT_DAMAGE, SpellTuning.CRESCENT_COOLDOWN, SpellTuning.SWORD_DAMAGE, SpellTuning.SWORD_RECHARGE), legendary);

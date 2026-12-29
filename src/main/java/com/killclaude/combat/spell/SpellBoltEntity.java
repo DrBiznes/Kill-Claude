@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * Never saved.
  */
 public class SpellBoltEntity extends Entity {
-    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON, PROMPT, STACK, FLOAT, CRESCENT }
+    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON, PROMPT, STACK, FLOAT, CRESCENT, DISC, BIG_DISC, BUBBLE, BIG_BUBBLE, ARROW, GREAT_ARROW, GUST }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SpellBoltEntity.class, EntityDataSerializers.BYTE);
 
@@ -45,6 +45,29 @@ public class SpellBoltEntity extends Entity {
     private double speed;
     /** Whom a crescent has gone through already. */
     private final java.util.Set<Integer> cut = new java.util.HashSet<>();
+    /** A ring on its way back to its caster. */
+    private boolean returning;
+    /** What an arrow does, which depends on how long it was drawn. */
+    private double power;
+
+    void power(double damage) {
+        power = damage;
+    }
+
+    double power() {
+        return power;
+    }
+
+    /** Half the width of the kinds that go through everybody, or 0 for the others. */
+    private double goesThrough() {
+        return switch (kind()) {
+            case CRESCENT, GUST -> SpellTuning.CRESCENT_HALF_WIDTH;
+            case DISC -> SpellTuning.DISC_HALF_WIDTH;
+            case BIG_DISC -> SpellTuning.PROMISE_HALF_WIDTH;
+            case GREAT_ARROW -> SpellTuning.THINK_HALF_WIDTH;
+            default -> 0;
+        };
+    }
 
     public SpellBoltEntity(EntityType<? extends SpellBoltEntity> type, Level level) {
         super(type, level);
@@ -89,7 +112,12 @@ public class SpellBoltEntity extends Entity {
             case STACK -> SpellTuning.STACK_DAMAGE;
             case FLOAT -> SpellTuning.FLOAT_DAMAGE;
             case CRESCENT -> SpellTuning.CRESCENT_DAMAGE;
-            case FORK, MOON -> 0;
+            case DISC -> SpellTuning.DISC_DAMAGE;
+            case BIG_DISC -> SpellTuning.PROMISE_DAMAGE;
+            case BUBBLE -> SpellTuning.BUBBLE_DAMAGE;
+            case ARROW, GREAT_ARROW -> power;
+            case GUST -> SpellTuning.GUST_DAMAGE;
+            case FORK, MOON, BIG_BUBBLE -> 0;
         };
     }
 
@@ -110,6 +138,8 @@ public class SpellBoltEntity extends Entity {
         if (owner == null || owner.level() != level() || ++age > life) {
             if (owner != null && kind() == Kind.FORK) Spells.forkBomb(owner, position());
             if (owner != null && owner.level() == level() && kind() == Kind.MOON) Spells.moonBursts(owner, position());
+            if (owner != null && owner.level() == level() && kind() == Kind.BIG_BUBBLE) Spells.bubbleBursts(owner, position());
+            if (owner != null && owner.level() == level() && kind() == Kind.BUBBLE) Spells.bubblePops(owner, position());
             discard();
             return;
         }
@@ -123,6 +153,18 @@ public class SpellBoltEntity extends Entity {
         Vec3 vel = getDeltaMovement();
         if (kind() == Kind.SPARK || kind() == Kind.STACK) vel = seek(owner, vel, SpellTuning.SPARK_TURN);
         if (kind() == Kind.NIGHT) vel = seek(owner, vel, SpellTuning.NIGHT_TURN);
+        boolean ring = kind() == Kind.DISC || kind() == Kind.BIG_DISC;
+        if (ring) {
+            if (!returning && age >= SpellTuning.DISC_OUT) turnBack();
+            if (returning) {
+                Vec3 home = owner.getEyePosition().subtract(0, 0.4, 0).subtract(position());
+                if (home.length() < 1.6) {
+                    discard();
+                    return;
+                }
+                vel = home.normalize().scale(SpellTuning.DISC_SPEED);
+            }
+        }
         setDeltaMovement(vel);
 
         Vec3 from = position();
@@ -130,29 +172,43 @@ public class SpellBoltEntity extends Entity {
         BlockHitResult block = level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
         Vec3 end = block.getType() == HitResult.Type.MISS ? to : SableBridge.toWorld(level(), block.getLocation());
 
-        if (kind() == Kind.MOON) {
+        if (kind() == Kind.MOON || kind() == Kind.BIG_BUBBLE) {
             // It goes through everybody, and only a wall stops it.
             setPos(end);
-            Spells.moonPasses(owner, end, age);
+            if (kind() == Kind.MOON) Spells.moonPasses(owner, end, age);
+            else Spells.bubblePasses(owner, end);
             if (block.getType() == HitResult.Type.MISS) return;
             LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.METEOR, owner);
-            Spells.moonBursts(owner, end.subtract(vel.normalize().scale(0.3)));
+            if (kind() == Kind.MOON) Spells.moonBursts(owner, end.subtract(vel.normalize().scale(0.3)));
+            else Spells.bubbleBursts(owner, end.subtract(vel.normalize().scale(0.3)));
             discard();
             return;
         }
 
-        if (kind() == Kind.CRESCENT) {
-            // Wide, and it goes through everybody once. Only a wall stops it.
-            AABB wide = getBoundingBox().expandTowards(end.subtract(from)).inflate(SpellTuning.CRESCENT_HALF_WIDTH, 0.5, SpellTuning.CRESCENT_HALF_WIDTH);
+        double through = goesThrough();
+        if (through > 0) {
+            // It goes through everybody once. Only a wall stops it, and a ring on its way home not even that.
+            if (ring && returning) end = to;
+            AABB wide = getBoundingBox().expandTowards(end.subtract(from)).inflate(through, 0.5, through);
             for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, wide, e -> KitTargeting.isValidTarget(owner, e))) {
                 if (cut.add(e.getId())) Spells.boltHit(owner, this, e);
             }
-            KitTargeting.SpotHit weak = KitTargeting.spotOnTheWay(owner, level(), from, end, SpellTuning.CRESCENT_HALF_WIDTH);
+            KitTargeting.SpotHit weak = KitTargeting.spotOnTheWay(owner, level(), from, end, through);
             if (weak != null && cut.add(weak.target().getId())) Spells.boltHit(owner, this, weak.target());
+            if (isRemoved()) return;
+            if (ring && returning) {
+                setPos(to);
+                return;
+            }
             setPos(end);
             if (block.getType() == HitResult.Type.MISS) return;
             LooseHits.shot(owner.serverLevel(), block, vel, LooseHits.byDamage(damage()), owner);
             Spells.boltHitBlock(owner, this, end);
+            if (ring) {
+                setPos(end.subtract(vel.normalize().scale(0.4)));
+                turnBack();
+                return;
+            }
             discard();
             return;
         }
@@ -174,6 +230,11 @@ public class SpellBoltEntity extends Entity {
             return;
         }
         setPos(to.x, to.y, to.z);
+    }
+
+    private void turnBack() {
+        returning = true;
+        cut.clear();
     }
 
     /** Turn a little toward the nearest enemy ahead. */

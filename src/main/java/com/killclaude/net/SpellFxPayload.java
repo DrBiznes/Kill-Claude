@@ -54,7 +54,9 @@ public record SpellFxPayload(Shape shape, School school, int caster, Vec3 a, Vec
         /** A ring of fire pillars round a, radius size: b.x is how many, b.y the angle of the first, b.z how tall. */
         PILLARS,
         /** A sword of light, size blocks long, in the caster's hand: raised for {@code ticks} less the swing, then swung from right to left. */
-        SWEEP
+        SWEEP,
+        /** A whirlwind at a for {@code ticks}, radius size at the top. It walks b.x and b.z a tick along the floor, for b.y ticks. */
+        TORNADO
     }
 
     public static final Type<SpellFxPayload> TYPE = new Type<>(KcIds.id("spell_fx"));

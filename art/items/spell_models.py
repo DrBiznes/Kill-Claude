@@ -153,6 +153,34 @@ def wands():
     e += [box(8, 19.4, 8, 3.0, 13.6, 0.7, "light"), box(8, 19.4, 8, 1.2, 14.4, 1.3, "light"), box(8, 26.4, 8, 2.1, 2.1, 0.7, "light", ("z", 45))]
     save("cutting_edge", e, WAND)
 
+    # Callback: an ivory rod that holds a ring of light on edge, with a second, smaller one inside it turned the other way.
+    e = shaft("ivory", "brass", 12)
+    e += [box(8, 12.8, 8, 3, 1.4, 2.4, "brass")]
+    e += [box(8, 24.6, 8, 8.6, 1.3, 1.5, "light"), box(8, 14.6, 8, 8.6, 1.3, 1.5, "light"), box(3.4, 19.6, 8, 1.3, 9, 1.5, "light"), box(12.6, 19.6, 8, 1.3, 9, 1.5, "light")]
+    e += [box(8, 19.6, 8, 4.6, 4.6, 0.8, "brass", ("z", 45)), box(8, 19.6, 8, 2.6, 2.6, 1.6, "light", ("z", 45))]
+    save("callback", e, WAND)
+
+    # Bubble Sort: a pipe with a hoop, and three bubbles on their way out, small to big.
+    e = shaft("silver", "brass", 12)
+    e += [box(8, 12.8, 8, 3.4, 1.2, 3.4, "brass"), box(8, 15.4, 8, 6.4, 0.9, 1.2, "brass"), box(8, 20.6, 8, 6.4, 0.9, 1.2, "brass"), box(5.2, 18, 8, 0.9, 6, 1.2, "brass"), box(10.8, 18, 8, 0.9, 6, 1.2, "brass")]
+    e += gem(18, 2.4, "frost")
+    e += [box(12.6, 23.4, 8, 1.6, 1.6, 1.6, "frost", ("z", 45)), box(4.4, 25.6, 8, 2.3, 2.3, 2.3, "frost", ("z", 45)), box(9.6, 27.4, 6.4, 1.1, 1.1, 1.1, "light", ("x", 45))]
+    save("bubble_sort", e, WAND)
+
+    # Extended Thinking: a short bow of brass across the rod, and an arrow of light drawn on it, longer than the wand is wide.
+    e = shaft("wood", "brass", 13)
+    e += [box(8, 14, 8, 2.6, 1.6, 2.6, "brass"), box(8, 14.6, 8, 12.4, 1.1, 1.3, "brass")]
+    e += [box(2.4, 16.2, 8, 1.1, 3.6, 1.3, "brass", ("z", -22.5)), box(13.6, 16.2, 8, 1.1, 3.6, 1.3, "brass", ("z", 22.5))]
+    e += [box(8, 20.6, 8, 1.0, 12.6, 1.0, "light"), box(8, 27.2, 8, 2.6, 2.6, 1.0, "light", ("z", 45)), box(8, 17.8, 8, 12, 0.4, 0.4, "ivory")]
+    save("extended_thinking", e, WAND)
+
+    # Spin Lock: a steel rod with vanes round its head, each turned a little further than the one below, and a pale stone at the top.
+    e = shaft("steel", "silver", 12)
+    e += [box(8, 12.8, 8, 3, 1.2, 3, "silver")]
+    for i, angle in enumerate((-45, -22.5, 0, 22.5, 45)):
+        e += [box(8, 14.6 + i * 2, 8, 9 - i * 1.2, 0.8, 1.6, "silver", ("y", angle)), box(8, 14.6 + i * 2, 8, 1.6, 0.8, 9 - i * 1.2, "steel", ("y", angle))]
+    save("spin_lock", e + gem(25.6, 2.2, "frost"), WAND)
+
 
 def heavy_load():
     """A stick far too thin for the boulder that is tied to its top. The stone looks at whoever carries it."""
