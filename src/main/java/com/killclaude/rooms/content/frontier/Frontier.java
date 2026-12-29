@@ -97,6 +97,7 @@ public final class Frontier {
         Places.build(site, s, land);
         Canyon.build(site, s);
         Hideaways.build(site, s, land);
+        Wools.build(site, s, land);
         FrontierRun.build(site, s);
         Drifters.build(site, land);
         Posts.build(s, land);

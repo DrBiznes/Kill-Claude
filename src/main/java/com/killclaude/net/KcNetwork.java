@@ -92,6 +92,7 @@ public final class KcNetwork {
 
     /** Wired by client.sky.Skies. */
     public static volatile Consumer<WeatherPayload> onWeather = payload -> {};
+    public static volatile Consumer<StormHoldPayload> onStormHold = payload -> {};
 
     /** Wired by ClickClient. */
     public static volatile Consumer<FireworkPayload> onFirework = payload -> {};
@@ -154,6 +155,7 @@ public final class KcNetwork {
         registrar.playToClient(SideViewPayload.TYPE, SideViewPayload.CODEC, (payload, ctx) -> onSideView.accept(payload));
         registrar.playToClient(FireworkPayload.TYPE, FireworkPayload.CODEC, (payload, ctx) -> onFirework.accept(payload));
         registrar.playToClient(WeatherPayload.TYPE, WeatherPayload.CODEC, (payload, ctx) -> onWeather.accept(payload));
+        registrar.playToClient(StormHoldPayload.TYPE, StormHoldPayload.CODEC, (payload, ctx) -> onStormHold.accept(payload));
         registrar.playToClient(MovesPayload.TYPE, MovesPayload.CODEC, (payload, ctx) -> onMoves.accept(payload));
         registrar.playToClient(HookLoosePayload.TYPE, HookLoosePayload.CODEC, (payload, ctx) -> onHookLoose.accept(payload));
         registrar.playToClient(LocatorPayload.TYPE, LocatorPayload.CODEC, (payload, ctx) -> onLocator.accept(payload));

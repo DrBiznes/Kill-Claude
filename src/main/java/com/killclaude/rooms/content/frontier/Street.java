@@ -75,7 +75,7 @@ final class Street {
 
     private static int[][] lamps() {
         java.util.List<int[]> out = new java.util.ArrayList<>();
-        for (int z = 45; z <= 160; z += 15) for (int side = -1; side <= 1; side += 2) out.add(new int[] {side * 4, z});
+        for (int z = 42; z <= 160; z += 15) for (int side = -1; side <= 1; side += 2) out.add(new int[] {side * 4, z});
         return out.toArray(int[][]::new);
     }
 
