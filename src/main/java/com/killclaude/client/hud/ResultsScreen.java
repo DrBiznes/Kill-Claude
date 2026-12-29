@@ -13,7 +13,7 @@ import net.minecraft.util.FormattedCharSequence;
  * How the run went, as a page, for whoever won or lost it (HUD_AND_UI §2p). It opens back in the hub and the game goes on behind it.
  * After a win the credits wait until it is closed: they never open over another screen.
  */
-final class ResultsScreen extends Screen {
+public final class ResultsScreen extends Screen {
     private static final int WIDTH = 270;
     private final RunScreenPayload results;
     private final List<FormattedCharSequence> rows = new ArrayList<>();

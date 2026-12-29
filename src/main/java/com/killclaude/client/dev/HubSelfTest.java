@@ -238,7 +238,12 @@ public final class HubSelfTest {
             step("through " + stage.id(), () -> inWorld() && RunManager.current() != null && RunManager.current().world() == stage && mc.player.level().dimension() == KcIds.RUN, 100,
                     () -> mc.getSingleplayerServer().execute(() -> RunManager.current().finishStage(40)));
         }
-        step("the second hub", () -> inWorld() && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(true), 45, () -> shot("welcome"));
+        // How the run went opens over the second hub, and the credits wait behind it.
+        step("how it went", () -> mc.player != null && !RunManager.busy() && mc.player.level().dimension() == HubLayout.LAND.dimension(true) && mc.screen instanceof com.killclaude.client.hud.ResultsScreen, 45, () -> {
+            shot("results");
+            mc.screen.onClose();
+        });
+        step("the second hub", () -> mc.player != null && !(mc.screen instanceof com.killclaude.client.hud.ResultsScreen), 10, () -> shot("welcome"));
         step("the credits", () -> mc.screen instanceof CreditsScreen, 5, () -> mc.screen.onClose());
         overTheMiddle(at);
         people(at.dimension(true), 8);
@@ -411,7 +416,8 @@ public final class HubSelfTest {
     }
 
     private static void toKits(HubLayout at) {
-        along(at, 0.5, 64, 1, 44, 0.5, 28, 0.5, -8, 44.5, -8, 46.5, -18.5);
+        // Up to the counter of the last stall, the wand's: a teacher is clicked from three blocks.
+        along(at, 0.5, 64, 1, 44, 0.5, 28, 0.5, -8, 44.5, -8, 48.5, -19.5, 48.5, -22.6);
     }
 
     /** Clicks the kit's teacher, and takes the kit from the screen that comes up. */
