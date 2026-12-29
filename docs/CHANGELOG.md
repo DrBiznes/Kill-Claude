@@ -36,6 +36,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The hub** is a step faster to walk, and the ring's lever says what it is set to.
 - **Four big guns:** Kernel Panic and Beam Search (Rare), Ship It and Uplink (Legendary).
 - **Full Stop:** the big hit is the fourth hit in a row. A miss starts the count again.
+- **The Heist:** a mail crane on the tender teaches the mail sack before the boss, and sacks have a gold outline.
+- **Maps:** the mail tubes show on the minimap and the map.
 - **(fix)** A party arrives two blocks apart, not inside each other.
 - **(fix)** The carousel leaves the flowers around it alone.
 - **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
@@ -51,6 +53,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** The Frontier's games: their hosts start them, hoops mark the Derby's line, and a showdown follows heat 3.
 - **(fix)** Claude in the hub no longer jumps a few blocks before he walks off.
 - **(fix)** Old Man Mythos and the Sonnet at the campfire sit on the ground, not in it.
+- **(fix)** Every rope and chain ends in a bracket you can see.
+- **(fix)** The hub map no longer has a gray strip where sea should be.
+- **(fix)** The tinkerer's shed: the pipe is off the dial, and no door stands in the yard.
 
 ## 0.2.0
 
