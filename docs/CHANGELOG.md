@@ -49,6 +49,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **New main menu:** Claude's workshop. Continue says which layer your run is in.
 - **What's new:** this list, behind the page icon on the main menu.
 - The pause menu is a floor plan.
+- **Starting options:** fullscreen, field of view 75, clear chat background. Chat opens with Enter or slash, not T.
 - Item notifications are small tiles in the upper left.
 
 **Fixes**

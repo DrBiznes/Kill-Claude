@@ -27,7 +27,7 @@ Decisions:
 - **Up to four players**, because the levels are. A fifth can come in and watch.
 - **Nobody walks around in the hub before the host does** (**Decided**, james, 2026-12-28).
 - **The row is always centred,** so a host waiting alone is in the middle of the shot.
-- **Chat stays usable** (T), and Escape opens the pause menu.
+- **Chat stays usable** (Enter, or slash for a command: [HUD_AND_UI.md](HUD_AND_UI.md) §6d), and Escape opens the pause menu.
 - **Singleplayer goes through the same screen** (**Decided**, james, 2026-12-27): you pick your starting items and press Play, but nothing opens to others and no address shows (`Home.Door.SOLO`).
 - **Someone who came in by Singleplayer** can still invite: the pause menu has **Invite friends**.
 
