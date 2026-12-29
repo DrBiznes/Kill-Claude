@@ -19,7 +19,8 @@ final class BoltFx {
 
     private static Palette palette(SpellBoltEntity bolt) {
         return Palette.of(switch (bolt.kind()) {
-            case SPARK -> School.SHOCK;
+            case SPARK, STACK -> School.SHOCK;
+            case PROMPT -> School.LIGHT;
             case EMBER -> School.FIRE;
             case FROST -> School.FROST;
             case ROCK -> School.EARTH;
@@ -43,7 +44,8 @@ final class BoltFx {
         Vec3 at = at(bolt, 1);
         Vec3 back = bolt.getDeltaMovement().scale(-0.12);
         switch (bolt.kind()) {
-            case SPARK -> FxSparks.add(Layer.ADD, Cell.STAR, at, FxSparks.any().scale(0.05), 0.12, 8, c.core(), c.body());
+            case SPARK, STACK -> FxSparks.add(Layer.ADD, Cell.STAR, at, FxSparks.any().scale(0.05), 0.12, 8, c.core(), c.body());
+            case PROMPT -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.02), 0.1, 6, c.core(), c.body());
             case EMBER -> {
                 for (int i = 0; i < 3; i++) {
                     Vec3 from = at.add(FxSparks.any().scale(0.12)).add(bolt.getDeltaMovement().scale(-i / 3.0));
@@ -75,7 +77,12 @@ final class BoltFx {
         float age = bolt.tickCount + partial;
         double tail = Math.min(age, 3) * bolt.getDeltaMovement().length() * 0.55 * k * k;
         switch (bolt.kind()) {
-            case SPARK -> {
+            case PROMPT -> {
+                // A bright dash, like the cursor of a prompt.
+                if (dir.lengthSqr() > 0) g.strip(Layer.ADD, Cell.BEAM, at.add(dir.scale(0.3 * k)), at.subtract(dir.scale(tail + 0.5 * k)), 0.12 * k, 0.05 * k, c.core(), 0.95f, c.body(), 0);
+                g.sprite(Layer.ADD, Cell.GLOW, at, 0.45 * k, 0, c.body(), 0.8f);
+            }
+            case SPARK, STACK -> {
                 Vec3 end = at.subtract(dir.scale(tail + 0.2 * k));
                 g.lightning(end, at, 0.055 * k, bolt.getId() * 31L + bolt.tickCount, 2, c, 1);
                 g.strip(Layer.ADD, Cell.BEAM, at, end, 0.16 * k, 0.02 * k, c.body(), 0.8f, c.body(), 0);

@@ -79,6 +79,8 @@ public final class Facts {
         WEAPONS.put("zero_latency", "a katana, quick cuts, can sheathe it and cut everyone within eight blocks at once");
         WEAPONS.put("heavy_load", "wand, throws rocks out of the floor and now and then a whole piece of the ground");
         WEAPONS.put("dark_mode", "wand, splinters of night, and a slow dark moon that eats shots and bursts");
+        WEAPONS.put("prompt_wand", "wand, plain straight bolts, and a lance through everyone in a line");
+        WEAPONS.put("stack_overflow", "wand, each cast in a row sends one more seeking spark up to five, and lightning on everyone near");
         WEAPONS.put("cherry_picks", "small throwing picks, they stick in enemies and walls and all fly back at once");
         WEAPONS.put("throw_exception", "a javelin, aimed long it goes through a whole row, can leap back and throw three");
     }

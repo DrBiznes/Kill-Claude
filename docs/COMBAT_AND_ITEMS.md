@@ -242,8 +242,8 @@ and the build-craft is which guns suit the passives you have.
 
 **Decided** (james, 2026-12-28): weapons from later layers are stronger, you can upgrade a favourite, and the shrine that used to reroll guns is where that happens.
 
-**Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 15% of the first one's damage, about what a layer adds to the difficulty by itself, so a weapon you never touch slowly
-falls behind and a plain new one can beat your fancy old one. The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
+**Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 25% of the first one's damage, which is what a layer adds to enemy health, so a weapon you never touch
+falls behind, by about a fifth a layer, and a plain new one can beat your fancy old one (**Decided**, james, 2026-12-29: early weapons should need their updates to keep up. The table is in [TIERS](TIERS.md) §2a). The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
 
 **The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a small card over it says what
 you would get and for how much. There is no menu.
@@ -306,8 +306,8 @@ Code: `items/swap/Swaps`. Whoever hands something out calls `Swaps.needed`, then
 guns, blades (melee), utility (grenades, scrolls, books, shields) and summoner
 (bows were cut, §2.3a, and so were the Chakram and Force Push: **Decided**, james, 2026-12-28).
 What exists today is the *base* weapon of each class. Later passes add many more, unique weapons and
-tiers within each class (e.g. Blade variants, gun lines). Starting weapons are balanced against each
-other by DPS: comparable, none clearly best.
+tiers within each class (e.g. Blade variants, gun lines). How hard each tier hits, for melee and for ranged weapons, is in [TIERS](TIERS.md) §2a:
+the three starting weapons are Common, and the revolver and the wand do 70% of the Blade's damage for being used from afar.
 
 **Five melee weapons,** one or two of each tier. All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
 

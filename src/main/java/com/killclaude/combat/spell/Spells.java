@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -192,6 +193,17 @@ public final class Spells {
                 KitFx.sound(level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 0.6f);
             }
             case MOON -> {}
+            case PROMPT -> {
+                hit(owner, target, SpellModule.PROMPT_WAND.getId(), DamageEvent.Kind.RANGED, SpellTuning.PROMPT_DAMAGE, bolt, push, true, 1);
+                fx(level, Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 0.6, 0);
+                KitFx.sound(level, at, SoundEvents.NOTE_BLOCK_BIT.value(), 0.5f, 1.6f);
+            }
+            case STACK -> {
+                fx(level, Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.5, 0);
+                KitFx.sound(level, at, SoundEvents.FIREWORK_ROCKET_TWINKLE, 0.35f, 2.0f);
+                if (target.isAlive()) Combat.api().damage(DamageEvent.of(owner, target, SpellModule.STACK_OVERFLOW.getId(), DamageEvent.Kind.RANGED, SpellTuning.STACK_DAMAGE)
+                        .direct(bolt).knockback(push.scale(0.5)).hitStop(0).proc(SpellTuning.STACK_PROC, 0));
+            }
         }
     }
 
@@ -204,6 +216,8 @@ public final class Spells {
             case ROCK -> rockBreaks(owner.serverLevel(), at, bolt.getDeltaMovement());
             case NIGHT -> fx(owner.serverLevel(), Shape.HIT, School.NIGHT, owner, at, bolt.getDeltaMovement().normalize(), 0.5, 0);
             case MOON -> {}
+            case PROMPT -> fx(owner.serverLevel(), Shape.HIT, School.LIGHT, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
+            case STACK -> fx(owner.serverLevel(), Shape.HIT, School.SHOCK, owner, at, bolt.getDeltaMovement().normalize(), 0.35, 0);
             case ECHO -> fx(owner.serverLevel(), Shape.HIT, School.VOID, owner, at, bolt.getDeltaMovement().normalize(), 0.45, 0);
         }
     }
@@ -237,6 +251,90 @@ public final class Spells {
         fx(p.serverLevel(), Shape.HIT, School.SHOCK, p, HAND, p.getLookAngle(), 0.25, 0);
         KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_HIT, 0.8f, 1.8f);
         KitFx.sound(p, SoundEvents.FIREWORK_ROCKET_BLAST_FAR, 0.35f, 1.9f);
+    }
+
+    /** Prompt Wand: one bolt, straight where you look. */
+    static void prompt(ServerPlayer p) {
+        SpellBoltEntity.fire(p, SpellBoltEntity.Kind.PROMPT, p.getLookAngle(), SpellTuning.PROMPT_SPEED, SpellTuning.WAND_BOLT_LIFE);
+        fx(p.serverLevel(), Shape.HIT, School.LIGHT, p, HAND, p.getLookAngle(), 0.25, 0);
+        KitFx.sound(p, SoundEvents.NOTE_BLOCK_BIT.value(), 0.5f, 1.2f);
+    }
+
+    /** Completion: after a breath, a lance along your look through everyone on it, as far as the first wall. */
+    static void lance(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        fx(level, Shape.CAST, School.LIGHT, p, p.position(), Vec3.ZERO, 1.0, SpellTuning.LANCE_DELAY + 4);
+        KitFx.sound(p, SoundEvents.BEACON_POWER_SELECT, 0.6f, 1.9f);
+        DelayedHits.later(SpellTuning.LANCE_DELAY, () -> {
+            if (gone(p, level)) return;
+            Vec3 eye = p.getEyePosition(), look = p.getLookAngle(), far = eye.add(look.scale(SpellTuning.LANCE_RANGE));
+            BlockHitResult wall = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+            Vec3 end = wall.getType() == HitResult.Type.MISS ? far : SableBridge.toWorld(level, wall.getLocation());
+            Vec3 from = eye.add(look.scale(0.8)).subtract(0, 0.2, 0);
+            fx(level, Shape.STREAK, School.LIGHT, p, from, end, 1.0, 10);
+            fx(level, Shape.ARC, School.LIGHT, null, from, end, 1.2, 8);
+            fx(level, Shape.HIT, School.LIGHT, p, end, look, 1.2, 0);
+            KitFx.sound(p, SoundEvents.TRIDENT_RIPTIDE_3.value(), 0.7f, 1.7f);
+            if (wall.getType() != HitResult.Type.MISS) LooseHits.shot(level, wall, look, LooseHits.STRIKE, p);
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(SpellTuning.LANCE_HALF_WIDTH + 1), e -> KitTargeting.isValidTarget(p, e))) {
+                if (e.getBoundingBox().inflate(SpellTuning.LANCE_HALF_WIDTH).clip(eye, end).isEmpty()) continue;
+                fx(level, Shape.HIT, School.LIGHT, p, center(e), look, 0.9, 0);
+                areaHit(p, e, SpellModule.PROMPT_WAND.getId(), SpellTuning.LANCE_DAMAGE, look.scale(0.4).add(0, 0.15, 0), 3, 0.6);
+            }
+        });
+    }
+
+    /** When each caster last cast Stack Overflow, and how many sparks that was. */
+    private static final Map<ServerPlayer, long[]> STACKS = new java.util.WeakHashMap<>();
+
+    /** Stack Overflow: one spark, and one more for every cast that follows soon enough, up to five. */
+    static void stack(ServerPlayer p) {
+        long now = p.level().getGameTime();
+        long[] row = STACKS.computeIfAbsent(p, who -> new long[2]);
+        int n = now - row[0] > SpellTuning.STACK_GAP ? 1 : (int) Math.min(SpellTuning.STACK_MOST, row[1] + 1);
+        row[0] = now;
+        row[1] = n;
+        Vec3 look = p.getLookAngle();
+        for (int i = 0; i < n; i++) {
+            double yaw = Math.toRadians(SpellTuning.STACK_FAN * (i - (n - 1) / 2.0));
+            SpellBoltEntity.fire(p, SpellBoltEntity.Kind.STACK, look.yRot((float) yaw), SpellTuning.WAND_BOLT_SPEED, SpellTuning.WAND_BOLT_LIFE);
+        }
+        fx(p.serverLevel(), Shape.HIT, School.SHOCK, p, HAND, look, 0.2 + 0.06 * n, 0);
+        KitFx.sound(p, SoundEvents.AMETHYST_BLOCK_HIT, 0.8f, 1.2f + 0.18f * n);
+        if (n == SpellTuning.STACK_MOST) KitFx.sound(p, SoundEvents.FIREWORK_ROCKET_BLAST_FAR, 0.35f, 1.9f);
+    }
+
+    /** Overflow: lightning on everyone near you that you could see, or where you aim if nobody is. */
+    static void overflow(ServerPlayer p) {
+        ServerLevel level = p.serverLevel();
+        Vec3 eye = p.getEyePosition();
+        List<LivingEntity> near = enemiesNear(p, eye, SpellTuning.OVERFLOW_RADIUS).stream().filter(e -> clear(level, p, eye, center(e)))
+                .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(p))).limit(SpellTuning.OVERFLOW_MOST).toList();
+        Vec3 lone = near.isEmpty() ? floorUnder(level, p, aim(p, SpellTuning.AIM_RANGE)) : null;
+        fx(level, Shape.CAST, School.SHOCK, p, p.position(), Vec3.ZERO, 1.6, SpellTuning.OVERFLOW_DELAY + 5);
+        KitFx.sound(p, SoundEvents.EVOKER_PREPARE_ATTACK, 0.8f, 1.6f);
+        if (lone != null) fx(level, Shape.MARK, School.SHOCK, p, lone, Vec3.ZERO, SpellTuning.OVERFLOW_LONE_RADIUS, SpellTuning.OVERFLOW_DELAY);
+        for (LivingEntity e : near) fx(level, Shape.MARK, School.SHOCK, p, floorUnder(level, p, e.position()), Vec3.ZERO, 1.2, SpellTuning.OVERFLOW_DELAY);
+        DelayedHits.later(SpellTuning.OVERFLOW_DELAY, () -> {
+            if (gone(p, level)) return;
+            ResourceLocation source = SpellModule.STACK_OVERFLOW.getId();
+            if (lone != null) {
+                overflowBolt(p, level, lone);
+                for (LivingEntity e : enemiesNear(p, lone.add(0, 1, 0), SpellTuning.OVERFLOW_LONE_RADIUS)) areaHit(p, e, source, SpellTuning.OVERFLOW_DAMAGE, away(lone, e, 0.35, 0.35), 4, 0.6);
+                return;
+            }
+            for (LivingEntity e : near) {
+                if (!e.isAlive()) continue;
+                overflowBolt(p, level, e.position());
+                areaHit(p, e, source, SpellTuning.OVERFLOW_DAMAGE, new Vec3(0, 0.3, 0), 4, 0.6);
+            }
+        });
+    }
+
+    private static void overflowBolt(ServerPlayer p, ServerLevel level, Vec3 floor) {
+        fx(level, Shape.STRIKE, School.SHOCK, p, above(level, p, floor, new Vec3(0, 28, 0)), floor, 1.6, 12);
+        KitFx.sound(level, floor, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.2f, 1.4f);
+        Push.blast(level, floor.add(0, 1, 0), 2, LooseHits.STRIKE, p);
     }
 
     static void ember(ServerPlayer p) {

@@ -153,7 +153,7 @@ Branches and minutes count over the whole run. A branch is finished when its woo
 
 **What it does:**
 - Fights get that many times the enemies.
-- 80% of the rise goes into enemy health, 40% into boss health, so that a boss stays about as long as it is fun.
+- All of the rise goes into enemy health (80% until 2026-12-29: a weapon's version is worth 25% now, and health has to keep up with it, [TIERS](TIERS.md) §2a). 40% goes into boss health, so that a boss stays about as long as it is fun.
 - 40% goes into how hard enemies and bosses hit, times the level's own factor. It is applied in one place (`RunManager`, `ON_HIT`).
 - Attack warnings never get faster.
 
@@ -162,10 +162,10 @@ Branches and minutes count over the whole run. A branch is finished when its woo
 | At the end of | Chilled: number, health, hits | Toasty | Meltdown |
 |---|---|---|---|
 | The start | 1.00, 1.00, 0.65 | 1.00, 1.00, 1.00 | 1.00, 1.00, 1.25 |
-| Layer 1, 10 min | 1.13, 1.10, 0.68 | 1.26, 1.21, 1.10 | 1.39, 1.31, 1.45 |
-| Layer 2, 20 min | 1.45, 1.36, 0.77 | 1.75, 1.60, 1.30 | 2.05, 1.84, 1.77 |
-| Layer 3, 30 min | 1.84, 1.67, 0.87 | 2.35, 2.08, 1.54 | **2.50,** 2.20, 2.00 |
-| Layer 4, 40 min | 2.31, 2.05, 0.99 | **2.50,** 2.20, 1.60 | 2.50, 2.20, 2.00 |
+| Layer 1, 10 min | 1.13, 1.13, 0.68 | 1.26, 1.26, 1.10 | 1.39, 1.39, 1.45 |
+| Layer 2, 20 min | 1.45, 1.45, 0.77 | 1.75, 1.75, 1.30 | 2.05, 2.05, 1.77 |
+| Layer 3, 30 min | 1.84, 1.84, 0.87 | 2.35, 2.35, 1.54 | **2.50,** 2.50, 2.00 |
+| Layer 4, 40 min | 2.31, 2.31, 0.99 | **2.50,** 2.50, 1.60 | 2.50, 2.50, 2.00 |
 
 **Risk of Rain 2, for comparison.** Alone: `(1 + 0.0506 x level x minutes) x 1.15 ^ stages`, with the level 1, 2 or 3 for Drizzle, Rainstorm and Monsoon. An enemy's level is
 `1 + (that - 1) / 0.33`, and each level adds 30% health and 20% damage. Worked out for an hour with a stage every 12 minutes:

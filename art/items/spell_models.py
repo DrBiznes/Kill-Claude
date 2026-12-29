@@ -99,6 +99,21 @@ def wands():
         e += [box(8 + s * 3.1, 17, 8, 1.1, 7, 1.5, "steel"), box(8 + s * 2.7, 20.8, 8, 1.5, 1.1, 1.3, "brass"), box(8 + s * 2.0, 17.6, 8, 0.9, 0.5, 0.5, "shock")]
     save("spark_wand", e + gem(17.6, 2.3, "shock"), WAND)
 
+    # Prompt: an ivory rod with the cursor of a prompt for a head: an angle bracket of brass and a bar of light after it.
+    e = shaft("ivory", "brass", 13)
+    e += [box(8, 13.4, 8, 3, 1, 2, "brass")]
+    e += [box(5.6, 18.6, 8, 1.2, 3.6, 1.4, "brass", ("z", -45)), box(5.6, 16.2, 8, 1.2, 3.6, 1.4, "brass", ("z", 45))]
+    e += [box(9.8, 15.4, 8, 3.6, 1.1, 1.4, "light"), box(9.8, 15.4, 8, 3.0, 0.7, 1.9, "light")]
+    save("prompt_wand", e, WAND)
+
+    # Stack Overflow: plates stacked on a steel rod, each wider than the one below, and the top ones sliding off.
+    e = shaft("steel", "brass", 12)
+    for i in range(5):
+        e += [box(8 + (0, 0, 0.3, 1.0, 2.2)[i], 13 + i * 2.1, 8, 3 + i * 1.1, 1.3, 3 + i * 1.1, "shock" if i % 2 == 0 else "steel", ("z", -22.5) if i == 4 else None)]
+        e += [box(8 + (0, 0, 0.3, 1.0, 2.2)[i], 13.9 + i * 2.1, 8, 2 + i * 0.8, 0.5, 2 + i * 0.8, "brass")]
+    e += [box(12.4, 23.6, 8, 1.2, 1.2, 1.2, "shock", ("z", 45)), box(13.8, 25.8, 8, 0.8, 0.8, 0.8, "shock", ("z", 45))]
+    save("stack_overflow", e, WAND)
+
     # Ember: charred wood split open at the top round a live coal.
     e = shaft("char", "brass", 13)
     e += [box(8.6, 6.4, 8.55, 0.4, 5, 0.5, "fire"), box(7.4, 9.4, 7.45, 0.4, 4, 0.5, "fire")]

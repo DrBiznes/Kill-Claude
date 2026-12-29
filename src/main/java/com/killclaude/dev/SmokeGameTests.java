@@ -211,8 +211,10 @@ public final class SmokeGameTests {
             KillClaude.LOGGER.info("[smoke] synthetic bullet: vanilla hurt {}, token lost {}", vanillaLanded, lost);
             check(helper, !vanillaLanded, "the raw irons_artifice:bullet hit landed instead of being converted");
             check(helper, rangedHits.get() == before + 1, "bullet hit did not fire ON_HIT through the pipeline");
-            check(helper, Math.abs(lost - 5f) < 0.01f || Math.abs(lost - 10f) < 0.01f,
-                    "bullet for 5 took " + lost + " HP (expected 5, or 10 on a crit)");
+            // A bullet is multiplied by what the gun in the hand asks for (combat/gun/GunPower).
+            float plain = 5f * (float) com.killclaude.combat.gun.GunPower.of(player.getMainHandItem());
+            check(helper, Math.abs(lost - plain) < 0.01f || Math.abs(lost - 2 * plain) < 0.01f,
+                    "bullet for 5 took " + lost + " HP (expected " + plain + ", or twice that on a crit)");
         });
         helper.runAtTickTime(706, () -> {
             // Real shot: the held starter revolver, aimed at the Token's middle.

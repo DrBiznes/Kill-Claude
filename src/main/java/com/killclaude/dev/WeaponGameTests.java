@@ -14,10 +14,14 @@ import com.killclaude.combat.gun.ArtificeBridge;
 import com.killclaude.combat.gun.GunBuilds.GunBuild;
 import com.killclaude.combat.gun.GunBuilds;
 import com.killclaude.combat.gun.GunKit;
+import com.killclaude.combat.gun.GunPower;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.gun.OwnModifiers;
 import com.killclaude.combat.gun.OwnTuning;
+import com.killclaude.combat.loot.TierPower;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.combat.spell.SpellTuning;
+import com.killclaude.combat.thrown.ThrownTuning;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemServer;
 import com.killclaude.items.Passive;
@@ -120,7 +124,7 @@ public final class WeaponGameTests {
             check(helper, range.fire(), "remote_call did not fire");
         });
         helper.runAtTickTime(25, () -> {
-            double expected = 1 + OwnModifiers.farLookupBonus(17);
+            double expected = (1 + OwnModifiers.farLookupBonus(17)) * GunPower.of(GunBuilds.create("remote_call")) / GunPower.of(GunKit.gun(GunTuning.MUSKET));
             KillClaude.LOGGER.info("[weapons] musket {} vs remote_call {} at 17 blocks (expected x{})", plain[0], range.dealt(), expected);
             check(helper, plain[0] > 0 && GunRange.near(range.dealt(), plain[0], expected), "far lookup: " + plain[0] + " -> " + range.dealt());
             range.done(helper);
@@ -208,6 +212,52 @@ public final class WeaponGameTests {
             check(helper, ArtificeBridge.magazineCount(range.player().getMainHandItem()) > 0, "the fastest reload loaded nothing");
             fresh[0].done(helper);
         });
+    }
+
+    /**
+     * Every ranged weapon does what its tier should to one enemy in a second (docs/TIERS.md §2a), worked out from its numbers: a
+     * magazine emptied and reloaded, a big spell cast as often as it comes back. Melee has its own in MeleeGameTests.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
+    public static void rangedKeepsToItsTier(GameTestHelper helper) {
+        double common = TierPower.ranged(Tier.COMMON), uncommon = TierPower.ranged(Tier.UNCOMMON), rare = TierPower.ranged(Tier.RARE), legendary = TierPower.ranged(Tier.LEGENDARY);
+        for (var frame : GunTuning.ARTIFICE_GUNS) tier(helper, frame.getPath(), ArtificeBridge.perSecond(GunKit.gun(frame)), common);
+
+        // Token Stream: each hit in a row adds to the next, and the reload ends the row.
+        double stream = 0;
+        for (int i = 0; i < OwnTuning.TOKEN_STREAM_MAGAZINE; i++) stream += OwnTuning.TOKEN_STREAM_DAMAGE * (1 + OwnTuning.STREAM_PER_HIT * Math.min(i, OwnTuning.STREAM_MAX_HITS));
+        tier(helper, "token_stream", magazine(stream, OwnTuning.TOKEN_STREAM_MAGAZINE, OwnTuning.TOKEN_STREAM_FIRE_DELAY, OwnTuning.TOKEN_STREAM_RELOAD_TICKS), common);
+        tier(helper, "duck_launcher", magazine(OwnTuning.DUCK_MAGAZINE * OwnTuning.DUCK_DAMAGE, OwnTuning.DUCK_MAGAZINE, OwnTuning.DUCK_FIRE_DELAY, OwnTuning.DUCK_RELOAD_TICKS), common * TierPower.AREA);
+        double windows = OwnTuning.WINDOW_MAGAZINE * OwnTuning.WINDOW_DAMAGE * (1 + OwnTuning.WINDOW_BANG / OwnTuning.WINDOWS);
+        tier(helper, "popup_blocker", magazine(windows, OwnTuning.WINDOW_MAGAZINE, OwnTuning.WINDOW_FIRE_DELAY, OwnTuning.WINDOW_RELOAD_TICKS), uncommon);
+        tier(helper, "not_found", magazine(OwnTuning.LOST_MAGAZINE * OwnTuning.LOST_DAMAGE, OwnTuning.LOST_MAGAZINE, OwnTuning.LOST_FIRE_DELAY, OwnTuning.LOST_RELOAD_TICKS), legendary);
+
+        tier(helper, "spark_wand", wand(SpellTuning.SPARK_DAMAGE, SpellTuning.SPARK_COOLDOWN, SpellTuning.STRIKE_DAMAGE, SpellTuning.STRIKE_RECHARGE), common * TierPower.SEEKING);
+        tier(helper, "ember_wand", wand(SpellTuning.EMBER_DAMAGE, SpellTuning.EMBER_COOLDOWN, SpellTuning.METEOR_DAMAGE, SpellTuning.METEOR_RECHARGE) + SpellTuning.EMBER_BURN_DAMAGE, uncommon * TierPower.AREA);
+        tier(helper, "frost_wand", wand(SpellTuning.FROST_SHARDS * SpellTuning.FROST_DAMAGE, SpellTuning.FROST_COOLDOWN, SpellTuning.WAVE_DAMAGE, SpellTuning.WAVE_RECHARGE), uncommon);
+        tier(helper, "heavy_load", wand(SpellTuning.ROCK_DAMAGE, SpellTuning.ROCK_COOLDOWN, SpellTuning.LOAD_DAMAGE, SpellTuning.LOAD_RECHARGE), uncommon);
+        tier(helper, "dark_mode", wand(SpellTuning.NIGHT_SPLINTERS * SpellTuning.NIGHT_DAMAGE, SpellTuning.NIGHT_COOLDOWN, SpellTuning.MOON_BURST_DAMAGE, SpellTuning.MOON_RECHARGE), rare);
+        tier(helper, "prompt_wand", wand(SpellTuning.PROMPT_DAMAGE, SpellTuning.PROMPT_COOLDOWN, SpellTuning.LANCE_DAMAGE, SpellTuning.LANCE_RECHARGE), common);
+        tier(helper, "stack_overflow", wand(SpellTuning.STACK_MOST * SpellTuning.STACK_DAMAGE, SpellTuning.STACK_COOLDOWN, SpellTuning.OVERFLOW_DAMAGE, SpellTuning.OVERFLOW_RECHARGE), legendary * TierPower.SEEKING);
+
+        tier(helper, "cherry_picks", ThrownTuning.PICK_DAMAGE * 20 / ThrownTuning.PICK_COOLDOWN, common);
+        tier(helper, "throw_exception", ThrownTuning.JAVELIN_DAMAGE * 20 / ThrownTuning.JAVELIN_COOLDOWN, uncommon);
+        tier(helper, "throw_exception, aimed", ThrownTuning.JAVELIN_FULL_DAMAGE * 20 / (ThrownTuning.JAVELIN_AIM + ThrownTuning.JAVELIN_COOLDOWN), uncommon);
+        helper.succeed();
+    }
+
+    private static double magazine(double damage, int rounds, int delay, int reload) {
+        return damage * 20 / (rounds * delay + reload);
+    }
+
+    private static double wand(double damage, int cooldown, double big, int recharge) {
+        return damage * 20 / cooldown + big * 20 / recharge;
+    }
+
+    private static void tier(GameTestHelper helper, String weapon, double is, double should) {
+        KillClaude.LOGGER.info("[weapons] {} does {} a second, its tier asks for {}", weapon, Math.round(is * 10) / 10.0, Math.round(should * 10) / 10.0);
+        check(helper, TierPower.fits(is, should), weapon + " does " + is + " a second, not about " + should);
     }
 
     /** The plain Token Stream: magazine, tier, and the bullets it drops with. */

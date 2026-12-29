@@ -45,7 +45,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - Guns: **Rubber Duck Launcher**, **Pop-Up Blocker**, **404**.
 - Blades: **Git Pull**, **Ban Hammer**, **Zero Latency**.
 - Thrown: **Cherry Picks**, **Throw Exception**, **Zip Bomb**.
-- Wands: **Heavy Load**, **Dark Mode**. Scrolls: **Undo**, **Firewall**, **Meteor Shower**.
+- **Weapon damage:** guns and wands hit much harder. Rarer weapons hit harder than common ones.
+- **Versions:** each adds 25% damage, and later enemies have more health. Update old weapons at the shrine.
+- Wands: **Prompt Wand**, **Heavy Load**, **Dark Mode**, **Stack Overflow**. Scrolls: **Undo**, **Firewall**, **Meteor Shower**.
 
 **Screens**
 - **Starting options:** fullscreen, field of view 75, clear chat background. Chat opens with Enter or slash, not T. Sprint is Shift, sneak is Ctrl.

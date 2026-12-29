@@ -4,7 +4,7 @@ One system for weapons, spells and passives. Jewellery is a passive like any oth
 Prices are in [LOOT.md](LOOT.md), chests in [CHESTS.md](CHESTS.md), what an item does in [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md).
 
 james left the setup to us (2026-12-27: "you decide how we set that up and sort weapons and items and all that stuff"), so all of it is Claude's call unless marked.
-**Nothing here changes what an item does or how hard it hits** (**Decided**: weapon damage waits for more enemies, more layers and a multiplayer test).
+§2a says how hard a weapon of each tier hits, and what its versions do to that.
 §8 says where it lives in code and what isn't built.
 
 ## 1. Two words
@@ -18,7 +18,7 @@ Older notes say "loot tier 1 to 3" for grade.
 
 ## 2. What a tier means
 
-A tier says **how much an item changes the way you play**. It is not a damage multiplier.
+A tier says **how much an item changes the way you play**. For a weapon it also sets how hard it hits (§2a), by less than its trick is worth.
 
 | Tier | Colour | A passive | A weapon or spell | In a run |
 |---|---|---|---|---|
@@ -34,6 +34,41 @@ A tier says **how much an item changes the way you play**. It is not a damage mu
 - **The tier is written on the card as a word,** too, for anyone who can't tell the colours apart.
 - **Why not Minecraft's colours:** its yellow and light purple sit close to our orange and purple, and those mean danger (COMBAT §1).
 - **Starting weapons are Common,** all three. None is a better start than another.
+
+## 2a. How hard a tier hits
+
+**Decided** (james, 2026-12-29, after a run with the Blade and a Legacy Code that carried it through layer 3): rarer weapons hit harder, an early weapon needs its updates to keep up, and melee, magic and guns
+of one tier do about the same, "so one starting kit doesnt feel overpowered". The numbers are **Claude's call**, worked out from the code and not from fights.
+
+**The measure:** damage a second on one enemy when everything lands, a magazine emptied and reloaded over and over, a big spell cast as often as it comes back. Version 1, no items.
+
+| Tier | Melee | Ranged: guns, wands, thrown |
+|---|---|---|
+| Common | 40 | 28 |
+| Uncommon | 46 | 32 |
+| Rare | 54 | 38 |
+| Legendary | 64 | 45 |
+
+- **Ranged does 70% of melee.** It is paid for in safety: a blade has to stand where the shots are. Before this the guns did 6 to 27 a second and the wands about 18, against 40 to 56 for melee, which is why the Blade set felt so strong.
+- **A wand whose shots find their own way does 85% of that** (Spark Wand, Stack Overflow). **A weapon whose every hit is a blast does 80%** on the one it was aimed at (Rubber Duck Launcher, Ember Wand).
+- **A step is about 15%,** and Legendary is 60% over Common. Before, Legendary melee was 40% over Common.
+- **Everything is within a tenth of its number,** and tests fail if it isn't (`MeleeGameTests.chainsKeepToTheirTier`, `WeaponGameTests.rangedKeepsToItsTier`). The numbers are in `combat/loot/TierPower`.
+- **Guns on Iron's Arms' frames** are multiplied up to it (`combat/gun/GunPower`, table in [m1b/arsenal.md](m1b/arsenal.md) §2d). A plain frame does 28, and a build's modifiers add to that, so pool guns sit at or above their tier's number.
+- **Not measured this way:** books (charges, not a rate), Reply All (44 by itself, and 18 more for every shot sent back), and what a weapon does to a crowd. Area and reach are what the tricks are for.
+
+**Versions** (COMBAT §2.2a). Each one adds **25%** of the first one's damage, and enemy health follows the difficulty in full (LOOT, "Difficulty"). Together:
+
+| On layer | A weapon of that layer | One left at v1 | Before this change, v1 |
+|---|---|---|---|
+| 2 | as strong against its enemies as on layer 1 | about 20% behind | about 13% behind |
+| 3 | the same | about 33% behind | about 23% behind |
+| 4 | a little ahead | about 43% behind | about 31% behind |
+
+So a weapon kept up to date at the shrine stays where it was, and an old favourite has to be updated or replaced. A v3 Common does more than a v1 Rare.
+
+**The gaps the numbers showed,** and what filled them: every kind had a weapon in every tier except wands, with no Common but the starting one and no Legendary. Someone who starts with the wand gets half
+their weapons as wands (§3), so in those two tiers they never did. **Prompt Wand** (Common) and **Stack Overflow** (Legendary) are new ([MAGIC.md](MAGIC.md) §2). Thrown weapons still have no Rare or Legendary;
+nobody starts with one, so that waits.
 
 **Without a tier:** Tokens, food, ammo, healing, scrolls, grenades, Heart Pieces and Containers, and branch tools. Slam, Wall Kick and Leap are Uncommon passives (COMBAT §2.5).
 You use them up, or everybody gets them. Their names are white and they are drawn by weight (§3).
@@ -216,7 +251,7 @@ There are two, as there ([its item stacking](https://riskofrain2.wiki.gg/wiki/It
 | Guns | **Token Stream**, **Rubber Duck Launcher**, Hot Take | **Hot Path**, **Pop-Up Blocker**, Cold Start, Beam Search | **Breaking Change**, **Full Stop**, Kernel Panic, Stochastic Parrot, Prompt Injector | **Edge Case**, **Long Context**, **404** |
 | Melee | **Blade**, **Pointer**, Gauntlets | **Tab and Shift**, **Git Pull** | **Legacy Code**, **Ban Hammer** | **Reply All**, **Zero Latency** |
 | Thrown | **Cherry Picks** | **Throw Exception** | | |
-| Wands | **Spark Wand** | **Ember Wand**, **Frost Wand**, **Heavy Load**, *Echo Wand* | **Dark Mode**, *Static Wand* | |
+| Wands | **Spark Wand**, **Prompt Wand** | **Ember Wand**, **Frost Wand**, **Heavy Load**, *Echo Wand* | **Dark Mode**, *Static Wand* | **Stack Overflow** |
 | Books | | *Fork Bomb*, *Firewall* | **Garbage Collection**, *Cold Storage* | **Full Attention** |
 | Summoner | *Tagging Whip* | *Wolf Whistle* | | |
 | Offhand | | Glider | Content Filter, Moderation Layer | Refusal |
@@ -246,7 +281,7 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 - **Cut the Redundancy Ring** (planned): it is Headroom again, only worse.
 - **Glider** goes with the offhand items. It never opens a secret (COMBAT §2.5).
 
-**Gaps** the next items should fill, in this order: more Common passives, a Rare and a Legendary weapon to throw, a Common and a Legendary wand, and what COMBAT §3a lists as missing from the builds.
+**Gaps** the next items should fill, in this order: more Common passives, a Rare and a Legendary weapon to throw, and what COMBAT §3a lists as missing from the builds.
 
 ## 6a. Whom an item suits
 
@@ -256,7 +291,7 @@ Swap Space and Site Map have none, because they suit everyone alike. Chests use 
 | Tag | Means | Weapons | Passives |
 |---|---|---|---|
 | Gun | A gun, or helps one | Token Stream, Hot Path, Breaking Change, Full Stop, Edge Case, Long Context | Low Latency, Lazy Loading, Retry, Hot Reload |
-| Wand | A wand, or helps one | Spark Wand, Ember Wand, Frost Wand | Warm Cache, Hot Reload |
+| Wand | A wand, or helps one | Spark Wand, Prompt Wand, Ember Wand, Frost Wand, Heavy Load, Dark Mode, Stack Overflow | Warm Cache, Hot Reload |
 | Book | A spellbook | Book of Garbage Collection, Book of Full Attention |  |
 | Melee | Blades and other close weapons | Blade, Pointer, Tab and Shift, Legacy Code, Reply All | Low Latency, Backprop, Backoff Anklet, Broadcast Storm |
 | Rapid | Many hits in a short time | Token Stream, Hot Path, Edge Case, Blade, Pointer, Tab and Shift, Reply All, Spark Wand, Book of Full Attention | Low Latency, Autocomplete, Stack Trace, Fine-Tune, Retry, Memory Leak, Positive Feedback, Chain of Thought, Webhook, Pretraining, Overfitting, Fan-Out, Blast Radius |

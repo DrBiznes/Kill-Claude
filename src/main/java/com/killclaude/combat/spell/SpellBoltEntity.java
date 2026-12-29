@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * Never saved.
  */
 public class SpellBoltEntity extends Entity {
-    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON }
+    public enum Kind { SPARK, EMBER, FROST, ECHO, FORK, ROCK, NIGHT, MOON, PROMPT, STACK }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SpellBoltEntity.class, EntityDataSerializers.BYTE);
 
@@ -83,6 +83,8 @@ public class SpellBoltEntity extends Entity {
             case ECHO -> SpellTuning.ECHO_DAMAGE;
             case ROCK -> SpellTuning.ROCK_DAMAGE;
             case NIGHT -> SpellTuning.NIGHT_DAMAGE;
+            case PROMPT -> SpellTuning.PROMPT_DAMAGE;
+            case STACK -> SpellTuning.STACK_DAMAGE;
             case FORK, MOON -> 0;
         };
     }
@@ -115,7 +117,7 @@ public class SpellBoltEntity extends Entity {
             setDeltaMovement((way.dot(owner.getLookAngle()) > 0.5 ? way.normalize() : owner.getLookAngle()).scale(speed));
         }
         Vec3 vel = getDeltaMovement();
-        if (kind() == Kind.SPARK) vel = seek(owner, vel, SpellTuning.SPARK_TURN);
+        if (kind() == Kind.SPARK || kind() == Kind.STACK) vel = seek(owner, vel, SpellTuning.SPARK_TURN);
         if (kind() == Kind.NIGHT) vel = seek(owner, vel, SpellTuning.NIGHT_TURN);
         setDeltaMovement(vel);
 
