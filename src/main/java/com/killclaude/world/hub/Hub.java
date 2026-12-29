@@ -233,7 +233,7 @@ public final class Hub {
         player.getFoodData().setSaturation(5);
         player.getFoodData().setExhaustion(0);
         if (now % 20 == 0) {
-            if (player.getHealth() < player.getMaxHealth() && !TrainingGround.sore(player)) player.setHealth(player.getMaxHealth());
+            if (player.getHealth() < player.getMaxHealth() && !TrainingGround.sore(player) && !com.killclaude.world.hub.arena.Arena.fights(player)) player.setHealth(player.getMaxHealth());
         }
     }
 

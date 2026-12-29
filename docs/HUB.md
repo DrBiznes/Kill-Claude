@@ -52,7 +52,7 @@ A *plot* is flat, empty and reachable, and a game test holds it to that. Coordin
 | `spare_yard` | **The Keepers' corner** | Every Keeper you free moves in here and sets up a corner of its world (STORY §6) | The Keepers | -20, 120, -24 | 10 |
 | `table_1` to `table_7` | **The worktables** | **The miniature worlds** (§4a), to both sides of the last climb to the gate | | see `PLOTS` | 2 |
 | `claude_site` | **Claude's building site** | He builds small things here, one after the other ([HUB_PEOPLE.md](HUB_PEOPLE.md) §7). The plan holds only bare ground, also for the finale's town | Claude, now and then | -13, 120, -11 | 4 |
-| `spare_east` | *Nothing yet.* **The PvP arena** (§2b) | A small ring to fight friends in, with the starting kits and a scoreboard | | 116, 125, -44 | 12 |
+| `spare_east` | **The PvP arena.** Built (§2b) | A small ring to fight friends in, with the starting kits and a scoreboard | | 116, 125, -44 | 12 |
 | `tube_yard`, `tube_gate`, `tube_ranch`, `tube_old_town`, `tube_lighthouse` | **Tube stations** | §3 | | see `PLOTS` | 3 |
 | `ledge` | **The ledge** | The last tube station, high on the mountain. The paper plane starts here later | | -74, 176, -91 | 7 |
 
@@ -133,6 +133,21 @@ Which building goes where and how each works is **Claude's call**, with james's 
 - **Nothing done with it counts** for unlocks, milestones, the bestiary or the log: all of those only count in a run.
 - A run you left and go on with gets its own saved inventory, since the run puts it back after the gate has cleared you.
 - **Not tested by a robot:** throwing a test item down, the pet, and going on with a left run while holding a test loadout.
+
+### 2d. The PvP arena (`HubArena`, `world/hub/arena`)
+
+**Decided** (james, 2026-12-28): "a small area to fight using the starting kits with a small scoreboard", behind the range. The rules are **Claude's call**.
+
+A ring sunk two blocks into the meadow, a low fence on its rim, an arch with steps down in the south, the scoreboard under a small roof in the north and a bench in the east. In the first version the bench looks the wrong way.
+
+- **Walk down the steps and you are in.** You get your kit as it was handed out, full health and nothing else: what you took at the range goes back (`TestLoadout`). For two seconds nobody in the ring hits or is hit, and the same after every round.
+- **A lever on the arch** switches between *Kits only* and *Bring what you took at the range* (**Claude's call**, james's answer open). It starts on kits only whenever the game starts, and only an empty ring lets it move. With it on, walking in leaves what you hold alone, items from the range included, and a round gives back health but no ammunition. The board says which it is.
+- **Players can hurt each other only in the ring.** `KitTargeting.duel` is the one switch: every attack of ours asks it, and so do the guns (`ArtificeBridge`). Pets and Claude are not asked, so they neither hit nor are hit. The hub's healing leaves whoever is in the ring alone.
+- **Beaten,** you stand before the arch with full health. Nobody dies. Whoever beat you gets a round, and everybody still in the ring starts fresh. Stepping out within five seconds of being hit is being beaten by whoever hit you.
+- **First to five** wins: a title for everybody about, and the board starts again.
+- **The scoreboard** has a row for each player, best first: rounds as five dots, and hits landed. A row stays while its player is within 18 blocks, so a duel keeps both scores between rounds. When nobody with a row is left, it is clean.
+- **Nothing counts:** unlocks and the stats only look at runs.
+- The arena turns Minecraft's own PvP switch on when the server starts, because some servers have it off and then no hit between players lands. Outside the ring nothing of ours aims at a player.
 
 ## 3. The mail tubes, and later the paper plane
 
@@ -396,6 +411,7 @@ They are proud of their houses and live in them. **The joke is on the building o
 - **The opening:** the button *The opening* on the board THE HUB shows the letter and the walk again. `runHubSelfTest -Pland=opening` (`=opening_ahead`: running past him) plays it as a new player, from the letter to the first words in The Terraces. The other robots leave it out (`killclaude.dev.noOpening`).
 - **One version:** `-Pland=before` (or `after`) photographs the places, picks a class, takes a weapon and two copies of an item from the range's Claude, carries them off the range, and starts a run at the gate with the kit only. `-Pshots=range_` takes only the pictures whose names begin like that.
 - **Starting a run:** the board THE HUB, **Start a run**, alone or with two made-up friends who ready up by themselves. Robots: `runHubSelfTest` (alone, going on with a left run, starting over) and the two of the lobby (`runLobbyHost` with `runLobbyGuest`: a friend on the landing readies up with the key, a run called off half built leaves nothing behind, and the friend drops out and comes back; a third, `runLobbyLate`, comes during the run and watches).
+- **The PvP arena:** the board PVP ARENA. *The ring* leads to the arch; fighting takes a friend. *The ring, made-up score* shows the board alone. Its robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=arena scripts/cloud-client.sh`. Rounds, hits and that nobody dies: `dev/ArenaGameTests`.
 - **Skins:** `python3 art/scripts/claude_skins.py` paints them all, with `skinkit.py`.
 
 ## 10. Claude's study: his settings as a place

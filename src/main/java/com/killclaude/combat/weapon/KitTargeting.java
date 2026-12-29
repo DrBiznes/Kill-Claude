@@ -39,10 +39,14 @@ public final class KitTargeting {
     private static final double SPOT_FROM_MIDDLE = 4;
     private static final double LANE_HALF_HEIGHT = 1.1;
 
-    /** Any living non-player thing in the attacker's level that isn't on the players' side. No PvP. */
+    /** Where one player's attack may land on another. Nowhere, until the hub's arena says so ({@code world/hub/arena}). */
+    public static java.util.function.BiPredicate<Entity, Player> duel = (attacker, target) -> false;
+
+    /** Any living thing in the attacker's level that isn't on the players' side. A player only where {@link #duel} allows it. */
     public static boolean isValidTarget(@Nullable Entity attacker, Entity candidate) {
         if (!(candidate instanceof LivingEntity living)) return false;
-        if (candidate == attacker || candidate instanceof Player || candidate instanceof ArmorStand) return false;
+        if (candidate == attacker || candidate instanceof ArmorStand) return false;
+        if (candidate instanceof Player player && !duel.test(attacker, player)) return false;
         if (candidate instanceof com.killclaude.combat.PlayerAlly ally && !ally.wantsHit()) return false;
         if (candidate instanceof com.killclaude.enemy.KcEnemy enemy && enemy.isSpent()) return false;
         if (!living.isAlive() || living.isRemoved() || living.isSpectator()) return false;
