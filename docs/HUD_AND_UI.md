@@ -231,7 +231,8 @@ Drawn over the live view of the party in the hub, so all of it is dark panels at
 - **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
   You can switch as often as you like. The mouse stays where it is. A sentence too long for its four rows is drawn smaller before any of it is left out (`hubscreen/Parts.text`; b6 cut the Revolver's off).
 - **Play** is the one main action, so it is the tallest button, right of that panel.
-- **Address:** top right, with Copy under it. The star thinks while the address is on its way.
+- **Invite link:** top right. While the host waits alone it is a card: *Invite link copied!*, the link, what to do with it, and **Copy link again**; its edge turns ivory for a moment each time it is copied.
+  With a friend in the row it is one line with **Copy link** under it. The star thinks while the link is on its way.
 
 ## 2i. What an item in a chest does (`client/hud/ItemLine`)
 
@@ -457,7 +458,9 @@ does is in GAME_DESIGN §2.1.
   instead of giving way to *Taswell*. The menu robot listens to the sound channels all the way through and fails on two.
 - **When it switches.** `Run` calls `Home.saveClaude` when a whole run is won, never in practice. Until the ending is
   in `Layers.ENDING`, that is the win of the last layer. The flag is in the host's save, so a guest's own menu does not change yet.
-- **Join a friend** (`JoinFriendScreen`). One address field.
+- **Join a friend** (`JoinFriendScreen`; asked by james, 2026-12-29: ours, not Minecraft's address screen). A second sheet of the blue paper lies where the plan lay, and the bench goes on behind it.
+  One line to write on, **Paste**, **Join** and **Back** as rooms. An invite link that is already in the clipboard is filled in and said so; what is pasted loses its `https://`, brackets and spaces.
+  Connecting and a failed connection are still Minecraft's screens. `gradlew runMenuSelfTest -Ponly=join` checks it at four window sizes.
 - **Continue** says which layer the run is in and how long it has taken, and leads straight back into it. With friends you go through Host Multiplayer and the hub's gate instead; its tip says so.
 - **Pause menu** (`KcPauseScreen`; **Decided**, james, 2026-12-28). Left, a small floor plan like the main menu's: Back to game, Items, Map, Settings, Mods, Achievements ([ACHIEVEMENTS.md](ACHIEVEMENTS.md)), Invite friends or Copy address, with friends Players, and Save and quit (a guest: Leave the party).
   Someone who watches has Back to the hub instead of Items. No advancements, statistics or Open to LAN.

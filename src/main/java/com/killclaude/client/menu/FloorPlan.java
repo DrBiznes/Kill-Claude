@@ -95,7 +95,7 @@ final class FloorPlan {
         return KcIds.id("menu/plan/" + name);
     }
 
-    private static void drawIcon(GuiGraphics g, ResourceLocation icon, int x, int y, int colour) {
+    static void drawIcon(GuiGraphics g, ResourceLocation icon, int x, int y, int colour) {
         g.setColor((colour >> 16 & 255) / 255f, (colour >> 8 & 255) / 255f, (colour & 255) / 255f, 1);
         g.blitSprite(icon, x, y, 15, 15);
         g.setColor(1, 1, 1, 1);
