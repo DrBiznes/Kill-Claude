@@ -152,6 +152,7 @@ public final class FrontierWalk {
             entry.getValue().discard();
             return true;
         });
+        if (level != null) Posts.tick(level, here);
         if (level != null) Derby.tick(level, here);
         if (level != null) FewShot.tick(level, here);
         if (run != null) FrontierRun.tick(run, here);
@@ -210,6 +211,12 @@ public final class FrontierWalk {
         level.addFreshEntity(horse);
         HORSES.put(player.getUUID(), horse);
         return horse;
+    }
+
+    /** The horse somebody has here already, or null. */
+    static FrontierHorse horseOrNull(ServerPlayer player) {
+        FrontierHorse horse = HORSES.get(player.getUUID());
+        return horse != null && horse.isAlive() ? horse : null;
     }
 
     static void callHorse(ServerPlayer player) {
