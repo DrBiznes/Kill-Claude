@@ -58,7 +58,7 @@ public final class FewShot {
     /** The Pea Shooter: six in it, 0.8 s to load, and a fifth of a second between two shots. */
     public static final int LOADS = 6, RELOAD_TICKS = 16, BETWEEN_TICKS = 4;
     public static final double RANGE = 64;
-    static final int[] MARK = {0, 1200, 2000, 3000}, LASTS = {0, 20 * 60, 20 * 60, 20 * 100};
+    static final int[] MARK = {0, 1600, 3200, 3000}, LASTS = {0, 20 * 60, 20 * 60, 20 * 100};
     /**
      * A round missed lowers its mark by this much, down to half. The README said down to 75%, but worked out shot by shot somebody
      * who hits seven in ten passes the Barker's 2,250 only one try in three, and at six in ten almost never: nobody may be stuck
@@ -97,6 +97,8 @@ public final class FewShot {
         /** What is seen of it: tin, or a block or a cutout shown as it is. And how far over the box's foot that stands. */
         Entity look;
         double lookY;
+        /** The bar of colour under somebody behind a rock: red to shoot, white to spare. */
+        Entity strip;
         /** Which car of the train it rides, or -1. */
         int car = -1;
         /** Ticks before it can be hit: a target of the Barker's stands from 0.3 of its warning. */
@@ -216,7 +218,7 @@ public final class FewShot {
     public static List<Vec3> sightsForTest(int which) {
         List<Vec3> sights = new ArrayList<>();
         if (which == 1) {
-            for (int shelf = 0; shelf < 3; shelf++) for (double z : BOTTLES[shelf]) sights.add(new Vec3(Sets.SHELF + 0.5, F + 3.45 + shelf * 2, z));
+            for (int shelf = 0; shelf < 3; shelf++) for (double z : BOTTLES[shelf]) sights.add(new Vec3(Sets.SHELF + 0.5, F + 3.1 + shelf * 2, z));
             for (double z = FROM + 1; z <= FROM + SPAN - 1; z += 2) sights.add(new Vec3(Sets.BAR + 0.5, F + 2.9, z));
         } else if (which == 2) {
             // Somebody's chest behind each boulder, a rider's and a car on the train, and the tumbleweed at the top of a bounce.
@@ -227,7 +229,7 @@ public final class FewShot {
                 sights.add(new Vec3(Sets.ROCKS - 1.5, F + 2.6, z));
             }
         } else {
-            for (int k = 0; k < 6; k++) sights.add(new Vec3(Sets.ROPE + 0.5, Sets.ROPE_Y - 0.5, 80.5 + k * 3.2));
+            for (int k = 0; k < 6; k++) sights.add(new Vec3(Sets.ROPE + 0.5, Sets.ROPE_Y - 0.6, 80.5 + k * 3.2));
             for (double z = FROM + 2; z <= FROM + SPAN - 2; z += 2) for (double[] part : PARTS) sights.add(new Vec3(BARKER_X - part[2], F + 1.3 + part[0], z + part[1]));
         }
         return sights;
@@ -341,6 +343,9 @@ public final class FewShot {
         if (host != null) host.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND);
     }
 
+    /** Where shooters stand along the counter, the first in the middle of the stage. */
+    public static final double[] STANDS = {88.5, 85.5, 91.5, 82.5};
+
     /** Everybody who is in The Frontier shoots, from behind the counter. */
     public static void start(ServerLevel level, int which, List<ServerPlayer> players) {
         start(level, which, players, true);
@@ -367,7 +372,7 @@ public final class FewShot {
             Shooter shooter = new Shooter(player);
             SHOOTERS.put(shooter.id, shooter);
             if (!show) continue;
-            Vec3 at = FrontierWalk.world(Gallery.COUNTER - 1.5, F + 1, Gallery.Z0 + 4.5 + place++ % 4 * 4.5);
+            Vec3 at = FrontierWalk.world(Gallery.COUNTER - 1.5, F + 1, STANDS[place++ % STANDS.length]);
             player.stopRiding();
             player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), -90, 0);
             lend(player);
@@ -586,6 +591,7 @@ public final class FewShot {
     /** Down it goes, and it lies there for half a second. */
     private static void fold(Target target) {
         target.down = true;
+        unstrip(target);
         if (target.look instanceof TinEntity tin) {
             tin.act("hit");
             FOLDED.put(tin, 10);
@@ -596,6 +602,7 @@ public final class FewShot {
     /** Gone at once, unhit: its time was up. */
     private static void away(Target target) {
         target.down = true;
+        unstrip(target);
         if (target.look != null) target.look.discard();
         target.look = null;
     }
@@ -711,6 +718,26 @@ public final class FewShot {
         return target;
     }
 
+    /** Somebody behind a rock, with the bar of their colour under their feet. */
+    private static Target standing(ServerLevel level, Target target) {
+        Display strip = show ? EntityType.BLOCK_DISPLAY.create(level) : null;
+        if (strip == null) return target;
+        Vec3 world = FrontierWalk.world(target.at.x - 0.2, target.at.y - 0.05, target.at.z);
+        strip.moveTo(world.x, world.y, world.z, 0, 0);
+        CompoundTag tag = strip.saveWithoutId(new CompoundTag());
+        tag.put("block_state", NbtUtils.writeBlockState((target.kind == Kind.BANDIT ? Blocks.RED_CONCRETE : Blocks.WHITE_CONCRETE).defaultBlockState()));
+        shape(tag, floats(-0.1f, 0, -0.7f), floats(0.2f, 0.3f, 1.4f));
+        strip.load(tag);
+        level.addFreshEntity(strip);
+        target.strip = strip;
+        return target;
+    }
+
+    private static void unstrip(Target target) {
+        if (target.strip != null) target.strip.discard();
+        target.strip = null;
+    }
+
     /** A target that is shown as a block or a cutout. */
     private static Target add(Target target, Entity prop) {
         target.look = prop;
@@ -793,9 +820,9 @@ public final class FewShot {
             if (barker == null) rollOut(level);
             // Six lanterns on the camp's rope: small, worth little, and they keep a streak alive between his targets.
             for (int k = 0; k < 6; k++) {
-                Vec3 at = new Vec3(Sets.ROPE + 0.5, Sets.ROPE_Y - 0.95, 80.5 + k * 3.2);
-                Target lantern = add(new Target(Kind.LANTERN, LANTERN, 0.7, 0.9, at),
-                        block(level, at, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING, true), 1.4f));
+                Vec3 at = new Vec3(Sets.ROPE + 0.5, Sets.ROPE_Y - 1.2, 80.5 + k * 3.2);
+                Target lantern = add(new Target(Kind.LANTERN, LANTERN, 0.9, 1.2, at),
+                        block(level, at, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HANGING, true), 2f));
                 lantern.row = k;
                 lantern.along = at.z;
             }
@@ -819,7 +846,7 @@ public final class FewShot {
             return true;
         });
         for (int shelf = 0; shelf < 3; shelf++) for (double z : BOTTLES[shelf]) {
-            add(level, new Target(Kind.SHELF, SHELF[shelf], 0.65, 1.3, new Vec3(Sets.SHELF + 0.5, F + 3 + shelf * 2, z)), "target_bottle").row = shelf;
+            add(level, new Target(Kind.SHELF, SHELF[shelf], 0.65, 1.3, new Vec3(Sets.SHELF + 0.5, F + 2.5 + shelf * 2, z)), "target_bottle").row = shelf;
         }
     }
 
@@ -872,7 +899,7 @@ public final class FewShot {
     private static final List<Car> TRAIN = new ArrayList<>();
     private static double trainHead;
     private static int trainWay, trains;
-    static final double TRAIN_SPEED = 0.15, CAR = 2.4, RAIL_Y = F + 4.1;
+    static final double TRAIN_SPEED = 0.15, CAR = 2.4, RAIL_Y = F + 6.1;
     /** The rails run wall to wall, and a car is there from one wall to the other. */
     private static final double RAIL_FROM = Gallery.Z0 + 1.6, RAIL_TO = Gallery.Z1 - 0.6;
     /** A place on each rock, and how long it is taken. */
@@ -889,15 +916,15 @@ public final class FewShot {
             if (BUSY[slot] == 0) {
                 Vec3 at = new Vec3(Sets.ROCKS + 1.0, F + 3, Sets.ROCK_Z[slot] + 1.0);
                 if (roll < 0.6) {
-                    add(level, new Target(Kind.BANDIT, BANDIT, 1.2, 1.9, at), "target_bandit").left = 26;
+                    standing(level, add(level, new Target(Kind.BANDIT, BANDIT, 1.2, 1.9, at), "target_bandit")).left = 26;
                     BUSY[slot] = 32;
                 } else if (roll < 0.8) {
-                    add(level, new Target(Kind.TOWNSFOLK, TOWNSFOLK, 1.25, 1.8, at), "target_townsfolk").left = 26;
+                    standing(level, add(level, new Target(Kind.TOWNSFOLK, TOWNSFOLK, 1.25, 1.8, at), "target_townsfolk")).left = 26;
                     BUSY[slot] = 32;
                 } else {
                     // One of the townsfolk, and a bandit behind who stays when they go: 80, if you wait.
-                    add(level, new Target(Kind.TOWNSFOLK, TOWNSFOLK, 1.25, 1.8, at.add(-0.4, 0, 0)), "target_townsfolk").left = 24;
-                    add(level, new Target(Kind.BANDIT, BANDIT_BEHIND, 1.2, 1.9, at), "target_bandit").left = 42;
+                    standing(level, add(level, new Target(Kind.TOWNSFOLK, TOWNSFOLK, 1.25, 1.8, at.add(-0.4, 0, 0)), "target_townsfolk")).left = 24;
+                    standing(level, add(level, new Target(Kind.BANDIT, BANDIT_BEHIND, 1.2, 1.9, at), "target_bandit")).left = 42;
                     BUSY[slot] = 48;
                 }
             }
@@ -940,7 +967,8 @@ public final class FewShot {
             piece(level, car, z, -trainWay * 0.6, 1.1, 0.7f, 0.7f, 0.8f, Blocks.RED_TERRACOTTA);
         } else if (car.rides == Kind.DYNAMITE) piece(level, car, z, 0, 0.3, 0.7f, 1.05f, 1.8f, Blocks.TNT);
         else if (car.rides == Kind.STRONGBOX) piece(level, car, z, 0, 0.3, 0.7f, 0.95f, 1.5f, Blocks.GOLD_BLOCK);
-        else piece(level, car, z, 0, 0.3, 0.6f, 0.75f, 2.1f, place % 2 == 0 ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.MANGROVE_PLANKS);
+        // Red for a car with a bandit in it, white for one of the townsfolk: who to shoot is read from the car.
+        else piece(level, car, z, 0, 0.3, 0.6f, 0.75f, 2.1f, car.rides == Kind.TOWNSFOLK ? Blocks.WHITE_CONCRETE : Blocks.RED_CONCRETE);
     }
 
     /** One block of a car, stretched: {@code along} from the car's middle, {@code up} from the rail. */
@@ -973,7 +1001,7 @@ public final class FewShot {
                 boolean itself = car.rides == Kind.DYNAMITE || car.rides == Kind.STRONGBOX;
                 build(level, car, i);
                 if (itself) {
-                    car.target = new Target(car.rides, car.rides == Kind.STRONGBOX ? STRONGBOX : 0, 1.5, 1.3, new Vec3(Sets.TRESTLE + 0.35, RAIL_Y, z));
+                    car.target = new Target(car.rides, car.rides == Kind.STRONGBOX ? STRONGBOX : 0, 1.5, 1.3, new Vec3(Sets.TRESTLE + 0.35, RAIL_Y + 0.2, z));
                     TARGETS.add(car.target);
                 } else if (car.rides != null) {
                     boolean bandit = car.rides == Kind.BANDIT;
@@ -1005,7 +1033,7 @@ public final class FewShot {
 
     // ---- Round 3: the Barker --------------------------------------------------------------------------
 
-    static final double BARKER_X = 40.5;
+    static final double BARKER_X = 34.5;
     /**
      * Hat, megaphone, left hand, right hand. Each is warned of for a second, stands from 0.3 of it, and a cork flies at its end.
      * Measured in the game where the model draws them while they stand (TinRenderer, KC_TIN_MEASURE): {foot of the target above his feet, across, towards the counter}.
@@ -1167,7 +1195,10 @@ public final class FewShot {
     }
 
     private static void clear() {
-        for (Target target : TARGETS) if (target.look != null) target.look.discard();
+        for (Target target : TARGETS) {
+            if (target.look != null) target.look.discard();
+            unstrip(target);
+        }
         TARGETS.clear();
         if (barker != null) barker.discard();
         barker = null;
