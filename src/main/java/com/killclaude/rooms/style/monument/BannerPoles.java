@@ -11,12 +11,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * The Fine Print's: the castle's three banner poles, cut from card and stood up in the court like the castle behind them,
- * one sheet deep. Their banners are blank paper. A wool at the foot of a pole paints its banner, and the second one gilds
+ * one sheet deep. Their banners are
+ * printed paper with no colour on it. A wool at the foot of a pole paints its banner, and the second one gilds
  * the tops.
  */
 public final class BannerPoles implements Monument.Design {
     /** Where a pole's socket is, and the row of its crossbar. */
-    private static final int[][] POLES = {{-6, 6}, {-1, 8}, {4, 6}};
+    private static final int[][] POLES = {{-7, 7}, {-1, 8}, {5, 7}};
 
     @Override
     public String id() {
@@ -25,7 +26,7 @@ public final class BannerPoles implements Monument.Design {
 
     @Override
     public void build(Monument.Plan p) {
-        BlockState pale = PaperBlocks.CARD_PALE.get().defaultBlockState(), page = PaperBlocks.PAGE.get().defaultBlockState();
+        BlockState pale = PaperBlocks.CARD_PALE.get().defaultBlockState();
         // A pale line round it in the floor, as round the court, with the hours as dots of ink.
         for (int dx = -9; dx < 9; dx++) for (int dz = -9; dz < 9; dz++) if (r(dx, dz) > 8 && r(dx, dz) <= 9) p.set(dx, -1, dz, pale);
         for (int i = 0; i < 12; i++) {
@@ -36,17 +37,19 @@ public final class BannerPoles implements Monument.Design {
             int x = pole[0], bar = pole[1];
             for (int dx = 0; dx <= 1; dx++) {
                 for (int h = 0; h < bar; h++) p.set(x + dx, h, 0, PaperBlocks.cane(Direction.Axis.Y));
-                p.wake(x + dx, bar + 1, 0, PaperBlocks.CARD_BLACK.get().defaultBlockState(), Blocks.GOLD_BLOCK.defaultBlockState());
+                p.wake(x + dx, bar + 1, 0, Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), Blocks.GOLD_BLOCK.defaultBlockState());
                 // The tab it is glued down by, as on every sheet that stands in this book.
                 p.set(x + dx, 0, -1, slab(PaperBlocks.CARD_SLAB.get(), false));
+                // And a block of card before it, so the wool is at a hand's height.
                 for (int dz = 1; dz <= 2; dz++) p.set(x + dx, 0, dz, pale);
             }
-            for (int dx = -1; dx <= 2; dx++) p.set(x + dx, bar, 0, PaperBlocks.cane(Direction.Axis.X));
+            // The crossbar sticks out past the cloth on both sides.
+            for (int dx = -2; dx <= 3; dx++) p.set(x + dx, bar, 0, PaperBlocks.cane(Direction.Axis.X));
             int socket = p.socket(x, 1, 1);
-            // Three rows and a swallowtail.
+            // Three rows and a swallowtail, in printed paper that nobody has to read.
             for (int dx = -1; dx <= 2; dx++) for (int row = 1; row <= 4; row++) {
                 if (row == 4 && dx >= 0 && dx <= 1) continue;
-                p.bed(socket, x + dx, bar - row, 0, page, "concrete");
+                p.bed(socket, x + dx, bar - row, 0, PaperBlocks.PRINT.get().defaultBlockState(), "concrete");
             }
         }
     }

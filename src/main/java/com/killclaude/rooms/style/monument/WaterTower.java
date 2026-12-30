@@ -11,7 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * The Frontier's: the station's water tower, on four legs astride the line where it crosses the turntable. The wools go on
+ * The Frontier's: the station's water tower, on four legs astride the line where it crosses the turntable, with a tank of
+ * pale staves, three iron hoops, a rusty tin roof and a spout over the rails. The wools go on
  * three lots of barrels before it. A wool paints one hoop of the tank, in the clay colours of the mesa behind it, and the
  * second one lights the lamps under the deck. The table's own planks and rails stay as they are.
  */
@@ -32,24 +33,29 @@ public final class WaterTower implements Monument.Design {
             sockets[k] = p.socket(SOCKETS[k], 1, 3);
         }
 
-        // The tower: legs clear of the rails, a deck, the tank in three hoops and a lid.
-        for (int x : new int[] {-3, 2}) for (int z : new int[] {-3, 2}) for (int h = 0; h <= 3; h++) p.set(x, h, z, Blocks.STRIPPED_SPRUCE_LOG);
+        // The tower: four legs clear of the rails, a deck, a tank of pale staves bound by three iron hoops, a tin roof.
+        BlockState log = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
+        for (int x : new int[] {-3, 2}) for (int z : new int[] {-3, 2}) for (int h = 0; h <= 2; h++) p.set(x, h, z, log);
+        for (int dx = -3; dx <= 2; dx++) for (int dz = -3; dz <= 2; dz++) p.set(dx, 3, dz, slab(Blocks.DARK_OAK_SLAB, true));
         for (int dx = -4; dx <= 3; dx++) for (int dz = -4; dz <= 3; dz++) {
             double r = r(dx, dz);
-            if (dx >= -3 && dx <= 2 && dz >= -3 && dz <= 2) p.set(dx, 4, dz, slab(Blocks.SPRUCE_SLAB, true));
             if (r <= 3.2) {
-                for (int h = 5; h <= 7; h++) {
-                    if (r > 2.2) p.bed(sockets[h - 5], dx, h, dz, (h == 6 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS).defaultBlockState(), "terracotta");
-                    else p.set(dx, h, dz, Blocks.SPRUCE_PLANKS);
+                for (int h = 4; h <= 8; h++) {
+                    if (r > 2.2 && h % 2 == 0) p.bed(sockets[(h - 4) / 2], dx, h, dz, Blocks.GRAY_TERRACOTTA.defaultBlockState(), "terracotta");
+                    else p.set(dx, h, dz, Blocks.STRIPPED_OAK_WOOD);
                 }
             }
-            if (r <= 3.9) p.set(dx, 8, dz, r <= 1.5 ? Blocks.DARK_OAK_PLANKS.defaultBlockState() : slab(Blocks.DARK_OAK_SLAB, false));
-            if (r <= 1.5) p.set(dx, 9, dz, slab(Blocks.DARK_OAK_SLAB, false));
+            // The roof comes out past the tank and steps in once.
+            if (r <= 3.9) p.set(dx, 9, dz, r <= 2.2 ? Blocks.CUT_COPPER.defaultBlockState() : slab(Blocks.CUT_COPPER_SLAB, false));
         }
-        // A rail between the legs on the two sides the line does not go through.
-        for (int dx = -2; dx <= 1; dx++) for (int z : new int[] {-3, 2}) p.set(dx, 2, z, Blocks.SPRUCE_FENCE);
+        // A rail between the legs on the two sides the line does not go through, and a ladder up the west side.
+        for (int dx = -2; dx <= 1; dx++) for (int z : new int[] {-3, 2}) p.set(dx, 1, z, Blocks.SPRUCE_FENCE);
+        // The spout: a pipe out to the east, over the line, with its chain.
+        for (int dx = 3; dx <= 6; dx++) p.set(dx, 5, -1, Blocks.DARK_OAK_FENCE);
+        p.set(6, 4, -1, Blocks.CHAIN);
+        p.set(6, 3, -1, Blocks.CHAIN);
         for (int x : new int[] {-2, 1}) for (int z : new int[] {-3, 2}) {
-            p.wake(x, 3, z, Blocks.CHAIN.defaultBlockState(), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+            p.wake(x, 2, z, Blocks.CHAIN.defaultBlockState(), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         }
 
         // The hours are knots in the table's planks.
