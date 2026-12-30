@@ -144,9 +144,11 @@ The locomotive. The Keeper is in the cab, behind the firebox door, where the fir
 
 | Round | What is new | What you see |
 |---|---|---|
-| 1 | The table stands still unless you turn it | One buffer, with the hazard stripe |
-| 2 | **It turns the table itself** a quarter after every attack, and whistles | The table's motor has been ticking since the start |
-| 3 | **The buffer is on a truck** that the yard's little shunter pushes from track to track. You turn the table to where it will be | The shunter's lamp shows its next track |
+| 1 | The table stands still unless you turn it. **The buffer goes to another track each time the engine has run into it** | Gold under the lever of the buffer's track. The shunter's lamp where it goes next |
+| 2 | **It turns the table itself** a quarter after every attack, and whistles. The buffer rolls a track on between every two charges | The table's motor has been ticking since the start |
+| 3 | **One buffer only dents it:** it goes through, the spare stands at the lamp at once, and it comes straight back. The second crash opens it | The lamp is always lit, and the engine smokes while it is dented |
+
+As built, with the numbers and what was checked: [GAMES_AND_FINALE.md](GAMES_AND_FINALE.md), "The Express".
 
 - **Clear without a word of chat** (NEW_WORLD §3): its first charge, before anybody has touched a lever, happens to point at the buffer, and it dents its plough and rocks. The lever that faces the buffer glows gold. The words over it are "Point it at the buffer!" until it worked once.
 - **Alone** it works as described. **For a party** the charge is aimed at whoever is furthest from a lever, so somebody is always free to throw one.

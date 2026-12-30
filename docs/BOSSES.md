@@ -37,7 +37,7 @@ hell sections". How it is done is **Claude's call:**
 - **Six patterns, each with a way through that is seen, not guessed:** a spiral that turns back halfway, two spirals against each other, rings by turns fast and slow with every third one blue along the floor, a wall with one gate that goes round,
   petals, and fans at every player that come by turns with and without a shot in the middle. Orange and blue mean what they always mean.
 - **A boss has three or four of them** (the table in `Barrage`). Round 1 knows the first, round 2 the first two, round 3 all. From round 2 every other one is two at once, always fans with something else, never two that both pin you down.
-- **Rests between them:** 9 s, 7 s, 5 s by round. A fifth shorter and one step thicker in the run's third layer and later (`BossEntity.setDepth`). The Skipper rests 0.6 of that, final bosses 0.8.
+- **Rests between them:** 9 s, 7 s, 5 s by round. A fifth shorter and one step thicker in the run's third layer and later (`BossEntity.setDepth`). The Skipper rests 0.6 of that, final bosses 0.8, The Express 0.75.
 - **3 damage a shot.** Up to 90 shots a player in the air, against 40 anywhere else (COMBAT_AND_ITEMS §1 rule 4).
 - **Layer 4's bosses** get kits of their own when they are built: a line each in the table, and `pace` below 0.6.
 - **Not played by a person yet.** A game test sees one fire and stop. The numbers are first guesses.
@@ -65,6 +65,7 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 | **The Terraces** | **The Tutorial** (§15). Built, with attacks of its own, and the bosses you freed come to help | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
 | **The Sandbox** | **The King of the Castle** (§30). Built. Whoever stands highest is king: climb its towers, and it jumps after you | One line in `SandboxLayer`, its class and its model | |
 | **Cold Storage** (layer 3) | **The Thermostat** (§40). A dial that swings between two tempers, and the floor with it: knock its needle back | | |
+| **The Frontier** | **The Express** ([layers/frontier/GAMES_AND_FINALE.md](layers/frontier/GAMES_AND_FINALE.md), "The Express"). Built. A locomotive on a turntable that is yours: throw the levers so that it runs into the buffer, and the buffer moves in a different way in each round | | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
 last as long as it deserves?

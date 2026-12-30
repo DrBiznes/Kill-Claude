@@ -88,7 +88,15 @@ public final class LastBossGameTests {
     }
 
     private static Stage stage(GameTestHelper helper, int x, int y) {
-        Stage s = new Stage(helper, new BlockPos(x, y, -10));
+        return stage(helper, x, y, -10);
+    }
+
+    /**
+     * A second row. Only two chunks round where a stage begins tick, and the Express runs 36 blocks out from its middle: its
+     * stages begin where x is 8 into a chunk and z is 0, so that the middle of the floor is the middle of a chunk.
+     */
+    private static Stage stage(GameTestHelper helper, int x, int y, int z) {
+        Stage s = new Stage(helper, new BlockPos(x, y, z));
         s.cannotDie();
         return s;
     }
@@ -250,6 +258,124 @@ public final class LastBossGameTests {
             helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + Arrays.toString(opened));
             helper.assertTrue(boss.sheds() == 1 && run[0] > 0, "down the wrong track " + boss.sheds() + " times, ran over somebody " + run[0] + " times");
             helper.assertTrue(safe[0] == 0, "run over beside the rail " + safe[0] + " times");
+            helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
+    /** Round 1: the buffer stays where it is through a run down another track, and goes to the lamp once the engine is up from a crash. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1600)
+    public static void expressBufferMovesAfterACrash(GameTestHelper helper) {
+        Stage s = stage(helper, -328, 206, -128);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        com.killclaude.enemy.boss.ExpressEntity boss = enter(s, EnemyEntities.EXPRESS.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        // [the buffer at the crash][the lamp while it was down][the buffer once it was up]
+        int[] seen = {-1, -1, -1};
+        helper.onEachTick(() -> {
+            s.tick();
+            stand(s, floor.middle.add(15, 0, 15));
+            if (boss.getEnemyState() == EnemyState.SPAWNING) return;
+            if (boss.buffered() == 0) s.check(boss.lamp() < 0, "the lamp is lit before anything ran into the buffer");
+            else if (boss.isDown()) {
+                if (seen[0] < 0) seen[0] = boss.buffer();
+                seen[1] = boss.lamp();
+                s.check(boss.buffer() == seen[0], "the buffer left while it lay there");
+                s.check(seen[1] >= 0 && seen[1] != seen[0], "no lamp at another track while it is down");
+            } else if (seen[2] < 0) seen[2] = boss.buffer();
+            else s.check(boss.buffer() == seen[2] && boss.lamp() < 0, "the buffer went on without a crash");
+        });
+        helper.succeedWhen(() -> {
+            // Its first charge happens to find the buffer. The next goes down the same track, where the buffer no longer is.
+            helper.assertTrue(boss.buffered() == 1 && boss.sheds() >= 1 && boss.getEnemyState() == EnemyState.MOVE, boss.buffered() + " crashes, " + boss.sheds() + " runs into a shed");
+            helper.assertTrue(seen[2] == seen[1], "the buffer went to " + seen[2] + ", the lamp stood at " + seen[1]);
+            boss.discard();
+            helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * Rounds 2 and 3 with nobody at a lever: it never finds the buffer by itself, and the buffer only goes where the lamp stood:
+     * a track on with the clock in round 2, a quarter to either side in round 3.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2600)
+    public static void expressLeftAloneNeverFindsTheBuffer(GameTestHelper helper) {
+        Stage s = stage(helper, -424, 206, -128);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        com.killclaude.enemy.boss.ExpressEntity boss = enter(s, EnemyEntities.EXPRESS.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        boss.openAt(2);
+        int[] moves = new int[4], last = {-1, -1, 0}, ticks = {0};
+        helper.onEachTick(() -> {
+            s.tick();
+            stand(s, floor.middle.add(15, 0, 15));
+            if (boss.getEnemyState() == EnemyState.SPAWNING) return;
+            if (++ticks[0] == 1000) boss.openAt(3);
+            int buffer = boss.buffer(), round = boss.round();
+            if (round == last[2] && buffer != last[0]) {
+                moves[round]++;
+                s.check(buffer == last[1], "round " + round + ": the buffer went to " + buffer + ", the lamp stood at " + last[1]);
+                int on = Math.floorMod(buffer - last[0], 4);
+                s.check(round == 2 ? on == 1 : on != 2, "round " + round + ": the buffer went " + on + " tracks on");
+            }
+            if (round == 3 && last[2] == 3) s.check(boss.lamp() >= 0 || boss.getEnemyState() == EnemyState.BREAKING, "round 3 without a lamp");
+            last[0] = buffer;
+            last[1] = boss.lamp();
+            last[2] = round;
+        });
+        helper.runAtTickTime(2590, () -> KillClaude.LOGGER.error("[bosses] express left alone: {} ticks, round {}, {}, moved {}, sheds {}, heading {}, buffer {}, lamp {}, removed {} at {} age {}", ticks[0], boss.round(), boss.getEnemyState(), Arrays.toString(moves), boss.sheds(), boss.heading(), boss.buffer(), boss.lamp(), boss.getRemovalReason(), boss.position(), boss.tickCount)); // an age that stands still: it left the chunks that tick
+        helper.succeedWhen(() -> {
+            helper.assertTrue(ticks[0] >= 2000, "only " + ticks[0] + " ticks in");
+            helper.assertTrue(boss.buffered() == 0, "it found the buffer by itself " + boss.buffered() + " times");
+            helper.assertTrue(moves[2] >= 2 && moves[3] >= 2, "the buffer moved " + moves[2] + " times in round 2 and " + moves[3] + " in round 3");
+            boss.discard();
+            helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * Round 3: the first buffer does not open it. The spare stands where the lamp was at once, it is back for a second charge
+     * with time to cross a quarter of the yard, and that crash opens it. A Deadlock came with its Tokens, and all go when it is free.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2400)
+    public static void expressTakesTwoBuffersInRoundThree(GameTestHelper helper) {
+        Stage s = stage(helper, -520, 206, -128);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        com.killclaude.enemy.boss.ExpressEntity boss = enter(s, EnemyEntities.EXPRESS.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        boss.openAt(3);
+        // [ticks][the first crash][the second charge leaves][the lamp before][crashes before][its own at the start of the round]
+        int[] at = {0, -1, -1, -1, 0, -1};
+        helper.onEachTick(() -> {
+            s.tick();
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING) return;
+            at[0]++;
+            if (boss.round() < 3) return;
+            if (at[5] < 0) at[5] = boss.crew();
+            if (boss.buffered() == 1 && at[4] == 0) {
+                at[1] = at[0];
+                s.check(!boss.isDown() && boss.dents() == 1, "one buffer opened it");
+                s.check(boss.buffer() == at[3], "the spare stands at " + boss.buffer() + ", the lamp stood at " + at[3]);
+            }
+            if (at[1] >= 0 && at[2] < 0 && state == EnemyState.ATTACK && boss.position().subtract(floor.middle).horizontalDistance() > 2) at[2] = at[0];
+            at[3] = boss.lamp();
+            at[4] = boss.buffered();
+            if (boss.buffer() != boss.heading()) boss.throwLever(boss.buffer());
+            Vec3 along = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(com.killclaude.enemy.boss.ExpressEntity.yawOf(boss.heading()));
+            stand(s, floor.middle.add(new Vec3(-along.z, 0, along.x).scale(12)).add(along.scale(-10)));
+            if (boss.isDown() && boss.buffered() >= 2) s.hit(boss, 1000);
+        });
+        helper.runAtTickTime(2390, () -> KillClaude.LOGGER.error("[bosses] express two buffers: {}, {}, crashes {}, dents {}", Arrays.toString(at), boss.getEnemyState(), boss.buffered(), boss.dents()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed() && floor.done, "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(boss.buffered() == 2 && boss.sheds() == 0, boss.buffered() + " crashes, " + boss.sheds() + " runs into a shed");
+            int between = at[2] - at[1], least = com.killclaude.enemy.boss.ExpressEntity.REEL + com.killclaude.enemy.boss.ExpressEntity.AGAIN_IN + 40;
+            helper.assertTrue(between >= least - 2, "its second charge left " + between + " ticks after the first crash, not " + least);
+            helper.assertTrue(at[5] == 3, at[5] + " came with round 3, not two Tokens and a Deadlock");
+            helper.assertTrue(boss.crew() == 0, boss.crew() + " of its own are still about");
             helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
             leave(s, boss);
         });
