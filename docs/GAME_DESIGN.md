@@ -161,7 +161,7 @@ A run is four layers and an ending. The whole game, with the loop that comes aft
 |---|---|---|
 | Layer 1 | **Onboarding**, always | 12 to 15 min |
 | Layer 2 | **The Sandbox or The Frontier,** drawn by the seed. Cold Storage joins them after 0.1.0 (**Decided**, james, 2026-12-28) | 12 to 15 min |
-| Layer 3 | **Cold Storage, The Cache or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). Latent Space takes Cold Storage's place with the layer 4 update | 12 to 15 min |
+| Layer 3 | **Cold Storage or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). Latent Space takes Cold Storage's place with the layer 4 update | 12 to 15 min |
 | Layer 4 | **New World,** always (**Decided**, james, 2026-12-28). Not in 0.1.0 | 17 min |
 | Ending | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)). Or, from layer 4, a trial that unlocks a modifier | 16 min |
 

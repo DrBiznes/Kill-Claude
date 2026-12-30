@@ -5,9 +5,9 @@ For james to paste. The rules live in the pages, not in the prompts, so that the
 | Prompt | State |
 |---|---|
 | **A. The Rink,** a trial | Done: PR 107. Two good rooms, inside its own folder. james hasn't played them yet |
-| **B. Cold Storage, C. The Cache** | Ready. Start both at the same time, each in a conversation of its own |
+| **B. Cold Storage** | Used. Claude has taken the world over since. The Cache's prompt went with that world in 0.2.2 |
 
-The pages are still drafts where [NEW_WORLD](../layers/NEW_WORLD.md) §3 says so: james hasn't played The Sandbox whole. That is why both prompts stop after the first look at the land.
+The pages are still drafts where [NEW_WORLD](../layers/NEW_WORLD.md) §3 says so: james hasn't played The Sandbox whole. That is why the prompt stops after the first look at the land.
 
 **Before the first one**
 
@@ -43,7 +43,6 @@ For another job, change the number and name in step 3 and the branch name.
 You are the lead agent for Cold Storage, a world in Kill Claude, a co-op roguelite mod for Minecraft 1.21.1
 (NeoForge, Java 21). Repository: https://github.com/DrBiznes/Kill-Claude
 Start from the branch main. Open pull requests into it.
-Another chat builds The Cache at the same time. Never touch its files or branches.
 
 FIRST, YOU ALONE
 1. List the rule files you have loaded. If AGENTS.md is not among them, read it now.
@@ -70,42 +69,6 @@ THE WORK
 One part, one draft pull request, with pictures and the results of the checks.
 
 Work on branches called gemini/cold_storage-<part>. Don't merge pull requests.
-Models, enemies and final bosses come from Claude. Ask for them as OTHER_AGENTS §4 says and build on a stand-in.
-```
-
-## C. The Cache
-
-```
-You are the lead agent for The Cache, a world in Kill Claude, a co-op roguelite mod for Minecraft 1.21.1
-(NeoForge, Java 21). Repository: https://github.com/DrBiznes/Kill-Claude
-Start from the branch main. Open pull requests into it.
-Another chat builds Cold Storage at the same time. Never touch its files or branches.
-
-FIRST, YOU ALONE
-1. List the rule files you have loaded. If AGENTS.md is not among them, read it now.
-2. Read docs/dev/OTHER_AGENTS.md (§8 is about leading helpers), docs/layers/NEW_WORLD.md,
-   and your brief: docs/layers/cache/README.md.
-3. Look at the world that came before yours, The Sandbox: docs/layers/sandbox/ and rooms/content/sandbox.
-   Yours is built the same way, on the game's own level and run code. Don't write a second copy of it.
-4. Run ./gradlew build and ./gradlew runGameTestServer. If they fail, tell me why and stop.
-5. Answer in fifteen lines: the world's one idea, what you copy from The Sandbox, what is unclear,
-   and your split: each helper, its files, and what it hands back. Then go on without waiting for me.
-
-THEN LEAD HELPERS
-6. Start subagents with invoke_subagent, each in its own worktree (workspace "branch"), at most three at once.
-   They don't see this chat: give each one the text from OTHER_AGENTS §8, filled in.
-7. You alone write the shared files, merge the helpers' work, run the full checks and open pull requests.
-8. Before each pull request, a fresh helper that built nothing compares the pictures and the code
-   with the brief and lists what is wrong. Fix that first.
-
-THE WORK
-9. Do step 1 of the brief's "Order of work". Two pull requests: the tide, and Finders Keepers' first two rooms.
-   A good split: the tide with its timing test / the two rooms / the playground board.
-10. Then do step 2, the land, as a third pull request, so that I can look at all of it at once.
-   Then go on in the brief's order (NEW_WORLD §0).
-One part, one draft pull request, with pictures and the results of the checks.
-
-Work on branches called gemini/cache-<part>. Don't merge pull requests.
 Models, enemies and final bosses come from Claude. Ask for them as OTHER_AGENTS §4 says and build on a stand-in.
 ```
 

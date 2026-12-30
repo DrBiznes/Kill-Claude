@@ -14,7 +14,6 @@ Each Keeper built their own out of what the world is made of, so each world has 
 | **The Sandbox** | **Ninepins** | A painted wooden skittle with two bright bands | A toy nobody had left behind yet. There are nine, and they can never find the ninth | Falls over, stiff |
 | **Cold Storage** | **Flurries** | A snowman the wrong way up, the biggest ball on top, a long scarf | He had only ever had snowmen described to him | The big ball drops over the rest |
 | **The Fine Print** | **Dog-Ears** | A sheet of paper that walks, one corner folded over. Ruled, squared or letter paper | He couldn't bear folded corners, so he gave the corners somebody to belong to | Lies down flat |
-| **The Cache** | **Bottlings** | A green glass bottle with a cork for a hat, a tag round the neck and a note inside. None of them can reach the note | Everything here gets a tag | Cork down, rolls on its side |
 
 None of them is a Claude, so none can be taken for the shopkeepers of [SHOPKEEPERS.md](SHOPKEEPERS.md), who are false.
 
@@ -55,16 +54,14 @@ The random shop sells what the seed likes. **This one always has the same kind o
 | **Cold Storage** | **Lost and Warm.** Things that keep you alive | **Frozen Weights** | 5 of Headroom, Checksum Ring, Rounding Ring | Heartbeat Pendant, Firewall Bracelet, Air Gap |
 | **The Fine Print** | **The Footnote.** A bit of everything | **Regularization** | 5 of Headroom, High Confidence, Stack Trace | Fine-Tune, Gradient Descent, Heartbeat Pendant |
 | **The Frontier** | **The Lint Trap.** One shot that counts | **Quick Draw** | 3 of High Confidence, Stack Trace, Low Latency | Fine-Tune, Lucky Seed, Air Gap |
-| **The Cache** | **Finest Findings.** Luck and treasure | **Token Limit** | 5 of High Confidence, Low Latency, Memory Leak | Lucky Seed, Positive Feedback, Webhook |
 
-**The six specials.** Each asks a question about the rest of your build.
+**The five specials.** Each asks a question about the rest of your build. **Token Limit** was The Cache's; since that world left it is an ordinary Rare, found in chests (**Claude's call**, [TIERS](TIERS.md) §4).
 
 | Item | Tier | What it does | Copies |
 |---|---|---|---|
 | **Pretraining** | Rare | +6% damage for every branch finished in this run | Linear |
 | **Overfitting** | Rare | +5% damage for every copy in your biggest stack of one passive, 15 at most. The specials don't count | Linear |
 | **Frozen Weights** | Rare | +2% damage for every heart you can have | Linear |
-| **Token Limit** | Rare | +1% crit chance for every 10 Tokens you carry | Linear, but 40% in all at most |
 | **Regularization** | Rare | +3% damage for every different passive or accessory you carry, itself among them | Linear, but 45% in all at most |
 | **Quick Draw** | Rare | Your first hit after 3 seconds without one deals 60% more. Every pellet of that shot counts; burns and other items' hits don't reset it | Linear. **Claude's call:** the design proposed Uncommon, but every shop special is Rare and costs the same |
 
@@ -76,9 +73,9 @@ The random shop sells what the seed likes. **This one always has the same kind o
 
 ## 5. Models
 
-Five models, made by `art/scripts/townsfolk.py`: `cottager`, `ninepin`, `flurry`, `bottling`, `dog_ear`. Boxes only, box UV, 16 px a block, texture 128 × 64, about 18 px high, front −Z. No glow. The Bottlings are glass with holes in the texture, so they are drawn as cutout.
+Four models, made by `art/scripts/townsfolk.py`: `cottager`, `ninepin`, `flurry`, `dog_ear`. Boxes only, box UV, 16 px a block, texture 128 × 64, about 18 px high, front −Z. No glow. They are drawn as cutout, so a people can have holes in its texture.
 
-- **Three paints each,** `textures/entity/<name>_1.png` to `_3.png`. Cottagers: roof terracotta, moss, slate blue. Ninepins: red, blue, yellow bands. Flurries: three scarves. Bottlings: green, brown, clear. Dog-Ears: ruled, squared, letter paper.
+- **Three paints each,** `textures/entity/<name>_1.png` to `_3.png`. Cottagers: roof terracotta, moss, slate blue. Ninepins: red, blue, yellow bands. Flurries: three scarves. Dog-Ears: ruled, squared, letter paper.
 - **Bones:** `root`, `body`, `arm_left`, `arm_right`, `leg_left`, `leg_right`, and what §1 names (`roof`, `head`, `cork`). Things in the hand and on the shopkeeper are bones that code shows one of: `hold_broom`, `hold_can` (a watering can), `hold_spade`, `hold_glass` (a spyglass), and `apron`.
 
 | Animation | Length | |
@@ -95,7 +92,7 @@ Five models, made by `art/scripts/townsfolk.py`: `cottager`, `ninepin`, `flurry`
 
 ## 6. For a new layer
 
-Everything about a layer's locals is in one class in the layer's own package, called when all else is built: `Cottagers` in The Terraces, `Ninepins` in The Sandbox, `Flurries` in Cold Storage, `Bottlings` in The Cache, `DogEars` in The Fine Print.
+Everything about a layer's locals is in one class in the layer's own package, called when all else is built: `Cottagers` in The Terraces, `Ninepins` in The Sandbox, `Flurries` in Cold Storage, `DogEars` in The Fine Print.
 
 | Call | |
 |---|---|

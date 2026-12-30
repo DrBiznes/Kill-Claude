@@ -30,7 +30,7 @@ A small fix james asked for needs no brief: read the code, fix it, test it (§4)
   ```
 
 - **Anywhere else,** a clone of your own. Without a screen: [CLOUD.md](CLOUD.md).
-- **Branch names:** `<agent>/<what>`, for example `claude/hub-sitters`, `gemini/cache-tide`, `codex/shop-prices`. Push to your own branch only. Never force-push over anybody's work.
+- **Branch names:** `<agent>/<what>`, for example `claude/hub-sitters`, `gemini/cold_storage-lake`, `codex/shop-prices`. Push to your own branch only. Never force-push over anybody's work.
 - **Gradle on james's PC** can fail at once with `Unable to establish loopback connection`. The cure is at the end of [CLAUDE.md](../../CLAUDE.md), and works for any agent.
 - **Blockbench** is one program for everyone. Use it only when james gave this chat a model to make ([ENEMIES.md](../ENEMIES.md) §8). Otherwise build on a stand-in and write the brief.
 - **Not Claude?** [OTHER_AGENTS.md](OTHER_AGENTS.md) §2 says which code is yours to change, and §4 how to ask for the rest.

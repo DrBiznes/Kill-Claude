@@ -264,8 +264,6 @@ public final class PlaygroundSelfTest {
             Map.entry("yacht_armed", YachtScript::armed),
             // The torpedo tubes: there, back, and letting go on the way.
             Map.entry("torpedo", TorpedoScript::torpedo),
-            // The five golden things of Finders Keepers, near, from 15 blocks, and in a thief's claws.
-            Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
             Map.entry("sandbox", SandboxScript::walk),
             // The Frontier: its land in pictures, a horse under real keys, and The Derby ridden. One heat by itself: frontier_heat_<n>.
@@ -288,13 +286,12 @@ public final class PlaygroundSelfTest {
             Map.entry("world_terraces", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("terraces"))),
             Map.entry("world_sandbox", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("sandbox"))),
             Map.entry("world_cold_storage", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("cold_storage"))),
-            Map.entry("world_cache", b -> WorldsScript.world(b, com.killclaude.layout.Layers.get("cache"))),
             // Every button along one street, the way everything() does it.
             Map.entry("street_worlds", b -> plots(b, com.killclaude.playground.District.WORLDS)),
             Map.entry("street_hub", b -> plots(b, com.killclaude.playground.District.HUB)),
             Map.entry("street_ending", b -> plots(b, com.killclaude.playground.District.ENDING)),
             Map.entry("street_plots", b -> plots(b, com.killclaude.playground.District.PLOTS)),
-            // Walking the worlds on foot from their boards: Cold Storage, The Cache and its tide.
+            // Walking Cold Storage on foot from its board.
             Map.entry("next_worlds", NextWorldsScript::visit),
             // The end of the game: a Guardian driven through walls, and the big arm run up.
             Map.entry("ending", EndingScript::ending),

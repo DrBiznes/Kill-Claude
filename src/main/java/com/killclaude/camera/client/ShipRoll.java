@@ -11,7 +11,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3d;
 
 /**
- * The Wreck going over (docs/CAMERA.md §3a). The server has just put the player into a copy of the ship that lies on another side. Turned back by as
+ * A room going over (docs/CAMERA.md §3a), as The Wreck's ship did. The server has just put the player into a copy of the room that lies on another side. Turned back by as
  * much, the picture is the one from before, and then it is let go: nothing jumps, and the ship seems to roll round the player.
  */
 final class ShipRoll implements PerspectiveModifier {

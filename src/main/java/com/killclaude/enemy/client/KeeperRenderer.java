@@ -21,7 +21,7 @@ import software.bernie.geckolib.util.Color;
 public class KeeperRenderer extends GeoEntityRenderer<KeeperEntity> {
     /** For a world without a model of its own yet. */
     private static final Map<String, Integer> STAND_IN = Map.of(
-            "terraces", 0xFFD9F2C4, "sandbox", 0xFFFFE08A, "cold_storage", 0xFFBFE3FF, "cache", 0xFF9FE0D0, "fine_print", 0xFFF2DDB8, "frontier", 0xFFF0A070);
+            "terraces", 0xFFD9F2C4, "sandbox", 0xFFFFE08A, "cold_storage", 0xFFBFE3FF, "fine_print", 0xFFF2DDB8, "frontier", 0xFFF0A070);
 
     public KeeperRenderer(EntityRendererProvider.Context context, ResourceLocation id) {
         super(context, new Dressed(id));

@@ -185,18 +185,10 @@ final class Storyboards {
         // Two tempers: one side, then the other.
         add("thermostat", crane(), crooked(18), crooked(-18), crash(0.6).weight(0.8), facing());
 
-        // The Cache.
-        add("figurehead", knees(), pendulum(14, 1).weight(1.2), climb(), looming());
-        add("siphon", over(), vertigo().weight(1.3), crooked(-12), hero());
         // It dives: down with it.
         add("mail_hook", knees(), above(), crash(0.6).weight(0.7), beneath());
         add("stamp_mill", knees(), above(), crash(0.6).weight(0.7), beneath());
         add("player_piano", knees(), above(), crash(0.6).weight(0.7), beneath());
-        add("magpie", knees(), above(), crash(0.6).weight(0.7), beneath());
-        // Out of the dark with its lamp first.
-        add("angler", creep(), vertigo(), crash(0.75).weight(0.7), looming());
-        // Eight arms: all the way round them.
-        add("collector", crane(), orbit(150, 30, 0.45).weight(1.6), crash(0.6), looming());
 
         // The Frontier.
         // A showdown down the rail: at it along the track, up its plough to the stack, and then it looks straight back.

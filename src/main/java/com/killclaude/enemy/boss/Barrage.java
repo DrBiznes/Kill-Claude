@@ -81,13 +81,7 @@ final class Barrage {
             // Cold Storage.
             Map.entry("skater", Kit.of(Pattern.SPIRAL, Pattern.WEAVE, Pattern.FLOWER)),
             Map.entry("concierge", Kit.of(Pattern.FANS, Pattern.GATES, Pattern.RINGS)),
-            Map.entry("thermostat", Kit.of(Pattern.WEAVE, Pattern.GATES, Pattern.FLOWER, Pattern.SPIRAL).pace(0.8)),
-            // The Cache.
-            Map.entry("figurehead", Kit.of(Pattern.RINGS, Pattern.WEAVE, Pattern.GATES)),
-            Map.entry("siphon", Kit.of(Pattern.SPIRAL, Pattern.FLOWER, Pattern.RINGS)),
-            Map.entry("angler", Kit.of(Pattern.FLOWER, Pattern.FANS, Pattern.WEAVE)),
-            Map.entry("magpie", Kit.of(Pattern.FANS, Pattern.SPIRAL, Pattern.GATES)),
-            Map.entry("collector", Kit.of(Pattern.GATES, Pattern.WEAVE, Pattern.RINGS, Pattern.FLOWER).pace(0.8)));
+            Map.entry("thermostat", Kit.of(Pattern.WEAVE, Pattern.GATES, Pattern.FLOWER, Pattern.SPIRAL).pace(0.8)));
 
     /** A boss that has no line above gets three by its name, so a new one is never without. */
     static @Nullable Kit kitOf(String id) {

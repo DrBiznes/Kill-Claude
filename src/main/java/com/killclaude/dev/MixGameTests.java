@@ -47,7 +47,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * about how hard a fight is for a person.
  *
  * <p>Each run of the tests plays one short fight for each world, to see that they end. {@code KC_MIX_FIGHTS=20} plays that many
- * long ones with each weapon and writes a table to the log: look for {@code [mix]}. {@code KC_MIX_ONLY=cache-BLADE} plays only those:
+ * long ones with each weapon and writes a table to the log: look for {@code [mix]}. {@code KC_MIX_ONLY=sandbox-BLADE} plays only those:
  * two copies of the project side by side are done in half the time.
  */
 @GameTestHolder(KillClaude.MODID)
@@ -210,7 +210,7 @@ public final class MixGameTests {
         void begin(ServerLevel world, ServerPlayer player) {
             TAKEN.clear();
             var ground = switch (home.world()) {
-                case "sandbox", "cache" -> Blocks.SANDSTONE;
+                case "sandbox" -> Blocks.SANDSTONE;
                 case "cold_storage" -> Blocks.PACKED_ICE;
                 default -> Blocks.STONE;
             };

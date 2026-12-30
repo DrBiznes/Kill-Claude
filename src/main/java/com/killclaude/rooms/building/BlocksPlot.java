@@ -43,7 +43,7 @@ public final class BlocksPlot extends BasicStation {
                 StationButton.action("terraces", "The Terraces", "its colours", player -> stand(player, BAY / 2.0, 7)),
                 StationButton.action("sandbox", "The Sandbox", "its colours", player -> stand(player, SANDBOX_X + BAY / 2.0, 7)),
                 StationButton.action("cold", "Cold Storage", "its colours", player -> stand(player, COLD_X + BAY / 2.0, 7)),
-                StationButton.action("cache", "The Cache", "its colours", player -> stand(player, CACHE_X + BAY / 2.0, 7)),
+                StationButton.action("cache", "Iron and brass", "the deep's colours", player -> stand(player, CACHE_X + BAY / 2.0, 7)),
                 StationButton.action("moving", "What moves", "black + yellow", player -> stand(player, 18, WALL_Z + 3)),
                 StationButton.action("puzzle", "Puzzle tiles", "off, on, done", this::nextMark));
     }

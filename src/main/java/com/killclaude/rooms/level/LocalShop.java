@@ -17,7 +17,6 @@ public enum LocalShop {
     GARDEN_SHED(Passive.PRETRAINING, 3, List.of(Passive.MEMORY_LEAK, Passive.HIGH_CONFIDENCE, Passive.STACK_TRACE), List.of(Passive.FINE_TUNE, Passive.AUTOCOMPLETE, Passive.BURN_RATE)),
     BY_THE_BUCKET(Passive.OVERFITTING, 5, List.of(Passive.LOW_LATENCY, Passive.STACK_TRACE, Passive.MEMORY_LEAK), List.of(Passive.CHAIN_OF_THOUGHT, Passive.WEBHOOK, Passive.GRADIENT_DESCENT)),
     LOST_AND_WARM(Passive.FROZEN_WEIGHTS, 5, List.of(Passive.HEADROOM, Passive.CHECKSUM_RING, Passive.ROUNDING_RING), List.of(Passive.HEARTBEAT_PENDANT, Passive.FIREWALL_BRACELET, Passive.AIR_GAP)),
-    FINEST_FINDINGS(Passive.TOKEN_LIMIT, 5, List.of(Passive.HIGH_CONFIDENCE, Passive.LOW_LATENCY, Passive.MEMORY_LEAK), List.of(Passive.LUCKY_SEED, Passive.POSITIVE_FEEDBACK, Passive.WEBHOOK)),
     /** The Fine Print's (docs/layers/fine_print/README.md §6): for somebody who has a bit of everything. */
     FOOTNOTE(Passive.REGULARIZATION, 5, List.of(Passive.HEADROOM, Passive.HIGH_CONFIDENCE, Passive.STACK_TRACE), List.of(Passive.FINE_TUNE, Passive.GRADIENT_DESCENT, Passive.HEARTBEAT_PENDANT)),
     /** The Frontier's (docs/layers/frontier/LAND.md): for somebody who makes one shot count. */

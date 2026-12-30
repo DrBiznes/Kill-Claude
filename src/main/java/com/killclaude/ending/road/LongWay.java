@@ -20,7 +20,7 @@ public final class LongWay {
 
     public static final String ID = "long_way";
     public static final Layer STAGE = Layer.stage(ID, LongWay::build);
-    /** North of The Cache, with nothing round it. */
+    /** Far to the north, with nothing round it. */
     public static final BlockPos ORIGIN = new BlockPos(0, 48, -4096);
 
     /** Floor of the rooms with the seam, and of the dead end and the boulevard behind it. */

@@ -780,7 +780,7 @@ public final class HubSelfTest {
         server("everything", Examples::fill);
         step("all of it", () -> inWorld() && Layers.ALL.stream().allMatch(layer -> MyProfile.get(Worlds.PART).hasBeaten(layer.id())), 5, () -> {});
         inside(site, "all_", "keep_out", "keep_in", "keep_north", "keep_south", "keep_top");
-        check(HubKeepers.BAYS.size() == 6, "six bays");
+        check(HubKeepers.BAYS.size() == 5, "five bays");
         for (int bay : new int[] {0, 3, 4}) {
             HubKeepers.Bay b = HubKeepers.BAYS.get(bay);
             look("keeper_" + b.world(), b.point(2.5, 1, 2.5), b.point(2.5, 1, 6).subtract(b.point(2.5, 1, 2.5)), 2.6);

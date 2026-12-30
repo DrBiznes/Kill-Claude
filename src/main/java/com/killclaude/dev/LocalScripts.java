@@ -57,7 +57,6 @@ final class LocalScripts {
         world(buttons, "garden_shed");
         world(buttons, "by_the_bucket");
         world(buttons, "lost_and_warm");
-        world(buttons, "finest_findings");
         if (buttons.containsKey("locals/footnote")) world(buttons, "footnote");
         if (buttons.containsKey("locals/lint_trap")) world(buttons, "lint_trap");
     }

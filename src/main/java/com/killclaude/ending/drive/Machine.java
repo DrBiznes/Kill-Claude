@@ -8,7 +8,6 @@ public enum Machine {
     TUTORIAL("tutorial", "stunned"),
     CASTLE_KING("castle_king", "stunned"),
     THERMOSTAT("thermostat", "stunned"),
-    COLLECTOR("collector", "stunned"),
     EXPRESS("express", "stunned"),
     /** What the real Claude made out of scaffolding, for whoever has no freed boss to sit in. */
     ROUGH_DRAFT("rough_draft", "collapse");

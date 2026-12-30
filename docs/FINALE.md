@@ -43,7 +43,7 @@ A glowing **seam** cuts the road lengthwise or across. On one side stands Claude
 
 ### 1b. Everything at once (2 min)
 
-The seam bursts. Pieces of worlds crash into one another and each lasts 15 to 25 seconds: down a slope of Cold Storage's ice, under The Sandbox's falling sand, along The Cache with the tide behind you, past worlds nobody has played yet. **No new rule,** only ones the
+The seam bursts. Pieces of worlds crash into one another and each lasts 15 to 25 seconds: down a slope of Cold Storage's ice, under The Sandbox's falling sand, through a drowned hall with the tide behind you, past worlds nobody has played yet. **No new rule,** only ones the
 player has met or sees at once. The road falls away behind the last player, slowly enough for the slowest.
 
 ### 1c. You become the boss (2 min)

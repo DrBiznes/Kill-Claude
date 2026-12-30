@@ -5,7 +5,7 @@ It is the world with small round worlds as in *Mario Galaxy*, which james had sa
 
 **The two rules for a layer** (james, 2026-12-28): getting around is fun here because of the wings (§5), and the thing that stands out is the orrery itself, with its lamp, which you can turn by hand (§3).
 
-**Which layer:** written here for layer 3, beside The Cache and The Fine Print. Its pull and its wings ask more of a player than a second layer should.
+**Which layer:** written here for layer 3, beside The Fine Print. Its pull and its wings ask more of a player than a second layer should.
 
 ![Concept picture](pictures/concept.jpg)
 

@@ -172,7 +172,7 @@ public final class Workshop {
         blocks("bookshelf", -128, 32, WALL - 20, 2, 3, 1);
 
         room(Part.model("table", Set.of()));
-        small(won ? "cache" : "sheet", -88, 32, 46, 0.6f, 0.1f);
+        small(won ? "fine_print" : "sheet", -88, 32, 46, 0.6f, 0.1f);
         small(won ? "sandbox" : "sheet", -46, 20, WALL - 10, 0.5f, 0.15f);
         room.add(Part.solid(beam, -46, 16.5f, WALL - 10, 36, 3, 16));
 

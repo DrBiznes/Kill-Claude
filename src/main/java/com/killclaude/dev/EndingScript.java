@@ -105,10 +105,10 @@ final class EndingScript {
         });
     }
 
-    /** Each of layer 3's two final bosses down the same street: a punch, a charge, a jump, and out. */
+    /** Cold Storage's final boss down the street: a punch, a charge, a jump, and out. */
     static void machines(Map<String, PlacedButton> buttons) {
         BlockPos street = board("drive").plot().origin();
-        for (String machine : new String[] {"thermostat", "collector"}) {
+        for (String machine : new String[] {"thermostat"}) {
             then(0, p -> PlaygroundSelfTest.closeUp = false);
             visit("drive");
             press(buttons, "drive/" + machine, 20);

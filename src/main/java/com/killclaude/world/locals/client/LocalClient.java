@@ -83,7 +83,7 @@ public final class LocalClient {
             shadowRadius = 0.4f;
         }
 
-        /** The Bottlings are glass with holes in it. */
+        /** Cut out, so that a people can have holes in it. */
         @Override
         public RenderType getRenderType(LocalEntity local, ResourceLocation texture, @Nullable MultiBufferSource buffers, float partialTick) {
             return RenderType.entityCutoutNoCull(texture);

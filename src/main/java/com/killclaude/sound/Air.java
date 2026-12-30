@@ -16,8 +16,8 @@ public enum Air {
     /** The loudest wind of all, and the ship in the ice. */
     COLD_STORAGE("Cold Storage", true, new Loop("air.wind", 0.22f, 0.65f), new Now("air.gust", 160, 420, 1, 0.65f, 0.9f, 0), new Now("air.ice", 500, 1200, 1, 0.8f, 1.1f, 0),
             new Now("air.creak", 700, 1500, 0.25f, 0.6f, 0.75f, 30)),
-    /** A cavern under the sea: it drips, and something big is far away. */
-    CACHE("The Cache", false, new Loop("air.deep", 0.8f, 0.9f), new Now("air.drip", 40, 160, 0.5f, 0.8f, 1.2f, 14), new Now("air.bubbles", 200, 500, 0.8f, 0.9f, 1.1f, 0),
+    /** Under the sea, in the parked deep ({@code rooms/content/parked/kraken}): it drips, and something big is far away. */
+    DEEP("The deep", false, new Loop("air.deep", 0.8f, 0.9f), new Now("air.drip", 40, 160, 0.5f, 0.8f, 1.2f, 14), new Now("air.bubbles", 200, 500, 0.8f, 0.9f, 1.1f, 0),
             new Now("air.whale", 1200, 2600, 0.7f, 0.8f, 1, 0)),
     /** Paper and birch: hardly any wind, a page turns somewhere, a small bell. */
     FINE_PRINT("The Fine Print", true, new Loop("air.wind", 0.07f, 1.15f), new Now("air.pages", 160, 420, 0.5f, 0.8f, 1.2f, 12), new Now("air.birds", 240, 600, 0.25f, 1.3f, 1.7f, 22),
@@ -63,7 +63,7 @@ public enum Air {
                 case "terraces" -> TERRACES;
                 case "desert" -> SANDBOX;
                 case "ice_spikes" -> COLD_STORAGE;
-                case "warm_ocean" -> CACHE;
+                case "warm_ocean" -> DEEP;
                 case "windswept_hills" -> ROAD;
                 case "birch_forest" -> FINE_PRINT;
                 case "badlands" -> FRONTIER;

@@ -245,7 +245,7 @@ still playing in.
 
 **A nod is fond, small and ours:** our own characters and lines, nothing copied, no name or face taken (GAME_DESIGN §2.9 in spirit).
 
-**Themes we have,** and the worlds that carry them: a first-day garden (The Terraces), a beach and its sandcastle (The Sandbox), a snowed-in harbor town (Cold Storage), sunken treasure (The Cache), a storybook (The Fine Print), small planets (Latent Space), a western (The Frontier), and Minecraft itself (New World). **Themes james has named for later:** a pirate sea with a ship for the party ([The High Seas](layers/high_seas/README.md)), and science fiction with the speeder ([The Outpost](layers/outpost/README.md)).
+**Themes we have,** and the worlds that carry them: a first-day garden (The Terraces), a beach and its sandcastle (The Sandbox), a snowed-in harbor town (Cold Storage), a storybook (The Fine Print), small planets (Latent Space), a western (The Frontier), and Minecraft itself (New World). **Themes james has named for later:** a pirate sea with a ship for the party ([The High Seas](layers/high_seas/README.md)), and science fiction with the speeder ([The Outpost](layers/outpost/README.md)).
 
 **The worlds in the pool that are still only a row** (The Workshop, The Cookie Jar, The Server Farm, The Gallery) each get this table before anything else is designed for them.
 
@@ -262,7 +262,7 @@ still playing in.
 
 ### The pool
 
-Thirteen worlds. Layer 1 is designed below; the others are starting points. **Layer 4 is not drawn from it:** it is one world that is always the same. The plan for it is [New World](layers/new_world/README.md), and that plan may change after playtests (ROADMAP §3, point 6). **Layer 2 is The Sandbox, and layer 3 is Cold Storage, The Cache or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). After 0.1.0 Cold Storage moves to layer 2 beside The Sandbox, and The Fine Print joins The Cache on layer 3 (**Decided**, james, 2026-12-28). The Workshop is the plan for the world after them, the others stay free for later layers.
+Twelve worlds. Layer 1 is designed below; the others are starting points. **Layer 4 is not drawn from it:** it is one world that is always the same. The plan for it is [New World](layers/new_world/README.md), and that plan may change after playtests (ROADMAP §3, point 6). **Layer 2 is The Sandbox or The Frontier, and layer 3 is Cold Storage or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). Cold Storage is to move to layer 2 beside The Sandbox (**Decided**, james, 2026-12-28). The Cache, sunken treasure in a drowned cavern, left the game in 0.2.2 (**Decided**, james, 2026-12-30); what is kept of it is in ROADMAP §3c. The Workshop is the plan for the world after them, the others stay free for later layers.
 
 | World | The request | Terrain and sky | Main blocks | Its "water" | Toy |
 |---|---|---|---|---|---|
@@ -271,13 +271,12 @@ Thirteen worlds. Layer 1 is designed below; the others are starting points. **La
 | **The Workshop** | *"a forge in a volcano, but cosy"* | Inside a crater, stacked ledges, night lit from below | Basalt, copper, dark oak | Lava | A giant bellows that works the lava |
 | **The Cookie Jar** | *"a house made of cake. no, a town"* | Soft round hills and layer-cake cliffs, pink sunset | Pink and white concrete, brown terracotta, mushroom stem | A chocolate river | A jar with an *Accept cookies* sign. You can't decline |
 | **Cold Storage** | *"snow day. forever"* | A snowed-in harbor town on the old east coast, night with an aurora | Clapboard, shingles, snow, spruce | The frozen harbor | A mountain with a lighthouse and a slide |
-| **The Cache** | *"sunken treasure but i can breathe"* | A drowned cavern with a hole in its roof, one shaft of sun | Prismarine, dark oak, coral | The sea | A chest too big to open alone |
 | **The Fine Print** | *"my bedtime story, but real"* | An open pop-up book on a desk, early evening by lamplight. Built: [layers/fine_print](layers/fine_print/README.md) | Smooth sandstone, birch, brown terracotta | Ink | A leaf of the land you can turn |
 | **The Server Farm** | *"a farm but for servers. you know what i mean"* | Wide flat fields in rows, golden late afternoon | Iron, hay, wheat | Irrigation ditches of coolant | A combine that harvests racks |
 | **The Gallery** | *"a museum where you can go in the paintings"* | Formal gardens that change style at every frame, grey and still outside the frames | Smooth stone, amethyst, cherry | Paint | A frame you walk through |
 | **Latent Space** | None. His own note: *"ideas. sort later."* | Small round worlds on the arms of an orrery, each with its own pull, in a violet sky with no time of day. Designed, a future plan: [layers/latent_space](layers/latent_space/README.md). For layer 3, with the layer 4 update | End stone, purpur, obsidian | Air | The orrery's dial, which turns the worlds |
 | **The Frontier** | *"cowboy town. somewhere with a view"* | A sheer wall of rock with a canyon cut into it, stone arches and fins, one street of false fronts, the hour before sundown, with dust storms. Built, for layer 2: [layers/frontier](layers/frontier/README.md) | Red sand, banded terracotta, spruce | Dust | A horse for each player |
-| **The High Seas** | *"pirates. real ones. with a ship"* | Five small islands in a warm shallow sea, noon with tall clouds. A start: [layers/high_seas](layers/high_seas/README.md). **Proposed** | Sand, dark oak, mossy cobblestone | The sea, bright and open (The Cache has the dark one: open) | A sloop the whole party sails |
+| **The High Seas** | *"pirates. real ones. with a ship"* | Five small islands in a warm shallow sea, noon with tall clouds. A start: [layers/high_seas](layers/high_seas/README.md). **Proposed** | Sand, dark oak, mossy cobblestone | The sea, bright and open | A sloop the whole party sails |
 | **The Outpost** | *"space adventure. the kind with the bikes"* | A forest of tower-high trees on a moon, a ringed planet in the sky, just after rain. A start: [layers/outpost](layers/outpost/README.md). **Proposed** | Podzol, dark oak, moss | Glowing bog water | A walking machine as tall as the trees |
 
 ## 5. Layer 1: Onboarding

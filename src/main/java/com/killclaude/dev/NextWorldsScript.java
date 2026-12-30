@@ -7,7 +7,6 @@ import static com.killclaude.dev.PlaygroundSelfTest.view;
 
 import com.killclaude.KcIds;
 import com.killclaude.playground.BoardLayout.PlacedButton;
-import com.killclaude.rooms.content.cache.Cache;
 import com.killclaude.rooms.content.cold_storage.ColdStorage;
 import com.killclaude.run.RunManager;
 import com.killclaude.world.Playground;
@@ -18,16 +17,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Walking the worlds of layer 3 from their boards, for {@link PlaygroundSelfTest}: into each place, does the ground hold, and back with the green button. */
+/** Walking Cold Storage from its board, for {@link PlaygroundSelfTest}: into each place, does the ground hold, and back with the green button. */
 final class NextWorldsScript {
     private NextWorldsScript() {}
 
     static void visit(Map<String, PlacedButton> buttons) {
-        BlockPos cold = new BlockPos(3, 68, 132), cache = new BlockPos(4, Cache.ENTRY + 2, 128);
+        BlockPos cold = new BlockPos(3, 68, 132);
         for (String place : new String[] {"in", "lake", "ship", "peak"}) there(buttons, "cold_storage/" + place, ColdStorage.ORIGIN, ColdStorage.VISITS.get(place).pos(), cold);
-        for (String place : new String[] {"in", "lagoon", "shelf", "grotto"}) there(buttons, "cache/" + place, Cache.ORIGIN, null, cache);
-        before(buttons, "cache_tide/high");
-        for (String level : new String[] {"high", "low", "toggle", "reset"}) press(buttons, "cache_tide/" + level, 200);
     }
 
     /** Far from the board its command block sleeps. */

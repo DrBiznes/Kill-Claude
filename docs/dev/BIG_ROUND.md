@@ -71,7 +71,7 @@ Packages are under `src/main/java/com/killclaude/`.
 
 - **Keep it to about eight at once,** the hub's threads counted in. More would wait on the trunk keeper. 5 and 19 are short and make room for the next. What is running ends soon, but for 4 and 15. 13 works in lots behind the others, so it can pause.
 - **If something has to wait,** it is 18, then the second final boss, then 13. A run through two plain layers comes before a second version of anything.
-- **Cold Storage and The Cache are not in this round.** Another agent builds them afterwards (§6).
+- **Cold Storage and The Cache are not in this round.** Another agent builds them afterwards (§6). The Cache left the game in 0.2.2 (ROADMAP §3c).
 - **Everyone designs for the director** (ORCHESTRATION §3a). A brief without that part isn't finished.
 
 ## 3. How james balances

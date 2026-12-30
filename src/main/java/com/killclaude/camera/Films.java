@@ -171,7 +171,7 @@ public final class Films {
         KcNetwork.sendToPlayer(player, new FilmPayload(Kind.SHAKE, 0, Math.round(strength * 100)));
     }
 
-    /** The ship they are in has gone over by so much ({@code rooms.content.branches.wreck}). Send it right before the teleport. */
+    /** The room they are in has gone over by so much: send it right before a teleport into a copy of it that lies on another side. Built for The Wreck, which left with The Cache; no branch uses it now. */
     public static void roll(ServerPlayer player, int degrees, int ticks) {
         KcNetwork.sendToPlayer(player, new FilmPayload(Kind.ROLL, ticks, degrees));
     }

@@ -2,7 +2,7 @@
 
 For Gemini in Antigravity first, and for anyone after it. How any single chat starts, works and hands over is in [ONE_CHAT.md](ONE_CHAT.md); this page adds what is yours and how to ask. You can't see the chats in which this game was planned. **You don't need them:** what counts is in the repo. Something is missing or two pages disagree? Write it under "Questions" in your pull request, pick the reading that is easiest to undo, and go on.
 
-**The arrangement** (**Decided**, james, 2026-12-27): Claude stays the game's director, and keeps Blockbench, enemies and bosses' models. You build **areas:** the two worlds of layer 3, Cold Storage and The Cache, with their land and their branches. And **combat branches** as jobs of their own, handmade ones and room sets. The Sandbox is the second layer to copy from. james wants both worlds in version 0.1.0, so you don't stop after the land any more: NEW_WORLD §0.
+**The arrangement** (**Decided**, james, 2026-12-27): Claude stays the game's director, and keeps Blockbench, enemies and bosses' models. You build **areas:** a world with its land and its branches. The first two were Cold Storage, which Claude has taken over since, and The Cache, which left the game in 0.2.2 (ROADMAP §3c). And **combat branches** as jobs of their own, handmade ones and room sets. The Sandbox is the second layer to copy from. james wants both worlds in version 0.1.0, so you don't stop after the land any more: NEW_WORLD §0.
 
 ## 1. Your job, and what to read
 
@@ -54,8 +54,6 @@ Add a row here in your own pull request, and point to it in the description. Cla
 | # | World | What, in one sentence | Size and how it moves or fights | Used where, and what stands there now | Answer |
 |---|---|---|---|---|---|
 | CS1 | Cold Storage | Clear night sky with stars and a slow-moving green aurora in `client/RunSky` (per `cold_storage/README.md` §1 & `NEW_WORLD.md` §2). | Skybox/lightmap override while the player is inside `cold_storage` (never gets light). | Whole `cold_storage` map; today's default sky stands in. | Built: `client/NightSky` |
-| CA1 | The Cache | Evictor — a hermit crab in a filing box that steals loose items and carries them overhead | ~0.8×0.8×0.8; walks to plinth/loose items, carries overhead without attacking, drops on any hit, throws if cornered (cache README §8) | Finders Keepers (Rooms 1 & 2, later Room 4 & boss); `TokenEntity` tagged `kc_fk_thief` stands in | Built: `EvictorEntity.steal(holes, gone)`. Use it now (cache README §12a) |
-| CA2 | The Cache | Five golden lost-property treasures: spoon, duck, crown, trophy, teapot (clearly distinct from dull brass) | ~0.5×0.5×0.5 static prop/display items; sit on plinth, float over a thief's head, or bob on the floor when dropped (cache README §9) | Finders Keepers (Rooms 1 & 2, later Room 4 & Magpie vault); scaled `gold_block` `block_display` + floating label stands in | Made: items, laid down with `GoldenThings.put(level, item, at)`. How to use them: cache README §12a |
 
 A good request says what the player reads from it: *"The baker's oven, 3 by 3 by 3, its door opens 1.5 s before it spits. In the third room of The Bakery; a furnace block stands in."*
 
@@ -110,12 +108,12 @@ Hand back: the commit, what you checked with its result, what you didn't, what y
 
 | Shared thing | Rule |
 |---|---|
-| Branches | `gemini/cold_storage-*` and `gemini/cache-*`. The same name in front of your helpers' branches |
-| Folders | Only your world's: `rooms/content/<world>`, `rooms/style/<World>`, `docs/layers/<world>/`, `lang/en_us/layers/<world>/`. And your branch job's folders (BRANCH_JOBS): The Rink belongs to Cold Storage, Finders Keepers to The Cache |
+| Branches | `gemini/<world>-*`. The same name in front of your helpers' branches |
+| Folders | Only your world's: `rooms/content/<world>`, `rooms/style/<World>`, `docs/layers/<world>/`, `lang/en_us/layers/<world>/`. And your branch job's folders (BRANCH_JOBS) |
 | `Levels.ALL`, `Layers.ALL`, `EnemyEntities`, `KillClaude` | Only the lead writes there, one line for the whole world (in `EnemyEntities` one for each new boss), at the end of its list. In `KillClaude`: one `init()` that calls all your others |
 | A conflict in one of those | Both lines stay. Take the trunk in, keep the other one's line, build again |
 | Places in the run world | NEW_WORLD §1 has reserved them. Never take one from the other world's row |
 | Playground pages | A station class in your own package, with your world's name in its id. Run the game tests after taking the trunk in: they find two pages with one id |
-| Requests (§4) | Number them `CS1`, `CS2` for Cold Storage and `CA1`, `CA2` for The Cache |
+| Requests (§4) | Number them by world: `CS1`, `CS2` for Cold Storage |
 | A rule that acts on the whole game (a listener for every hit, every block) | Limit it to your own levels, so that it can't change a fight in the other world |
 | Shared code you both need | Neither writes it. Ask (§4) and work around it |

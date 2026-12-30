@@ -65,7 +65,9 @@ public final class LogBook {
         MutableComponent page = Component.translatable(KEY + "run", number).withStyle(ChatFormatting.BOLD);
         page.append(plain("\n" + DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(Instant.ofEpochMilli(run.finished()).atZone(ZoneId.systemDefault())) + "\n"));
         // What is no world of its own is where the last of it happens.
-        Component where = Layers.find(run.world()) == null ? Component.translatable(KEY + "home") : Layers.find(run.world()).title();
+        // A world that has left the game since (The Cache) keeps its name in the lang files, so an old page still says where.
+        String gone = "killclaude.map." + run.world();
+        Component where = Layers.find(run.world()) != null ? Layers.find(run.world()).title() : Component.translatable(net.minecraft.client.resources.language.I18n.exists(gone) ? gone : KEY + "home");
         page.append(Component.translatable(KEY + "end." + run.end().name().toLowerCase(Locale.ROOT), where).withStyle(s -> s.withBold(false).withColor(run.end() == End.WON ? ChatFormatting.DARK_GREEN : ChatFormatting.DARK_RED)));
         page.append(plain("\n\n"));
         line(page, "layer", run.layer());

@@ -92,8 +92,7 @@ class RunSky extends DimensionSpecialEffects {
     @Override
     public void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float flicker, float skyLight, int block, int sky, Vector3f colors) {
         Scene scene = Skies.here();
-        if (SonarDark.here()) SonarDark.light(block, colors);
-        else if (scene != null) scene.light(eye(), skyLight, block, colors);
+        if (scene != null) scene.light(eye(), skyLight, block, colors);
     }
 
     @Override

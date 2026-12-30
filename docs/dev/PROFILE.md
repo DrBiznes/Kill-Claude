@@ -38,6 +38,7 @@ public static final ProfilePart<Tracks> PART = new ProfilePart<>("tracks", 1, Tr
 - **On joining,** the player's game sends every part to the host. The host decides all changes, and each goes back at once.
 - **A lost connection loses nothing.** Every change has a number. The host remembers it until the player's game says it has it, and makes it again when they are back. The number is stored with the part, so none is made twice. What is still owed is forgotten when the host closes the game.
 - **An older build** neither reads nor writes a part or a file from a newer one. What is earned then counts for that visit only.
+- **What has left the game** stays in the file under its id and is shown nowhere: no table, no bay, no trophy. The Cache, its branches and its bosses are the first (0.2.2). The lighthouse's log still names such a world, from the lang key `killclaude.map.<id>`, which stays. `aWorldThatLeftTheGameIsKept` checks that such a profile loads. A saved run needs nothing: it is dropped with its build ([SAVING](SAVING.md)).
 - **What the host checks:** the number and size of parts, ids, how deep the data nests. The numbers inside are the part's own job (rule 2).
 - **What nobody checks:** whether a player has earned what their file says. It is their own game and there is nobody to beat.
 - **In the playground everything is a copy** and gone on leaving. Only there `Profiles.clearCopy` works.

@@ -184,7 +184,7 @@ public enum Passive {
     /** Sold in one world's own shop and found nowhere else: not in chests, trades or crates. */
     public boolean shopOnly() {
         return switch (this) {
-            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, REGULARIZATION, QUICK_DRAW -> true;
+            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, REGULARIZATION, QUICK_DRAW -> true;
             default -> false;
         };
     }

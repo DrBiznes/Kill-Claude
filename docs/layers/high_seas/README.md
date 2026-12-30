@@ -25,7 +25,7 @@ Warm shallow water the colour of a swimming pool, 420 across, noon with tall whi
 
 - **Blocks:** sand, dark oak, mossy cobblestone. Accent: gold. Plant: palm. Light: ship's lanterns.
 - **Edge:** open sea and a fog bank. Sail into it and the wind turns you round.
-- **Not The Cache,** the other world with a sea: that one is under water, dark and enclosed, and this is on top of it, bright and open. STORY §4 rule 3 says no two worlds share a "water", so james has to say whether this is different enough.
+- **The only world with a sea** since The Cache left in 0.2.2 (STORY §4 rule 3: no two worlds share a "water"). That one was under water, dark and enclosed; this is on top of it, bright and open.
 
 ## The ship (getting around is fun)
 
@@ -63,4 +63,4 @@ It is apart from the ship, as New World's dragon is apart from the minecarts.
 
 ## What is not known
 
-Which layer. Whether the sea is too like The Cache's. Whether a ship for four can be built at all, and whether sailing is fun for the two who aren't steering. Whether a map that is mostly water has enough to do.
+Which layer. Whether a ship for four can be built at all, and whether sailing is fun for the two who aren't steering. Whether a map that is mostly water has enough to do.

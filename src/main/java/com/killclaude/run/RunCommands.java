@@ -72,9 +72,8 @@ final class RunCommands {
         }
         // The Sandbox's last: two of its branches done, before the bell.
         bosses.then(Commands.literal("finale_king").executes(ctx -> start(ctx, "sandbox", null, Run.FINALE + "hourglass/toy_boat/castle_king")));
-        // Layer 3's two, each in its own arena.
+        // Cold Storage's, in its own arena.
         bosses.then(Commands.literal("finale_thermostat").executes(ctx -> start(ctx, "cold_storage", null, Run.FINALE + "snow_globe/ice_hotel/thermostat")));
-        bosses.then(Commands.literal("finale_collector").executes(ctx -> start(ctx, "cache", null, Run.FINALE + "finders_keepers/sonar/collector")));
         // Any world's last boss, with two of its branches done.
         LiteralArgumentBuilder<CommandSourceStack> finals = Commands.literal("final");
         // As if this world's last boss were beaten: the way out of it, and into the next one.

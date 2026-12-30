@@ -25,7 +25,7 @@ public final class LostStation extends BasicStation {
                 StationButton.action("castle", "A sandcastle", "The Sandbox", player -> go(player, "sandbox", Lost.Task.CASTLE)),
                 StationButton.action("letter", "A letter", "The Frontier", player -> go(player, "frontier", Lost.Task.LETTER)),
                 StationButton.action("fires", "Five fires", "Cold Storage", player -> go(player, "cold_storage", Lost.Task.FIRES)),
-                StationButton.action("echo", "A tune", "The Cache", player -> go(player, "cache", Lost.Task.ECHO)),
+                StationButton.action("echo", "A tune", "no world's yet", player -> go(player, "cold_storage", Lost.Task.ECHO)),
                 StationButton.action("wait", "Waiting", "Fine Print", player -> go(player, "fine_print", Lost.Task.WAIT)));
     }
 

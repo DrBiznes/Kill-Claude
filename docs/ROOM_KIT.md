@@ -93,11 +93,11 @@ All in `rooms/building/BuildingBlocks`. See them in the playground: **BLOCKS**, 
 |---|---|---|
 | **Hazard stripe,** black and yellow diagonals | `HAZARD_STRIPE`, `HAZARD_STRIPE_SLAB`, `HAZARD_STRIP` | **It means "this part moves".** Lift edges, sliding walls, the rim of a floor that drops |
 | **Edge strip** | `EDGE_STRIP_LIGHT`, `EDGE_STRIP_DARK` | The border of a platform or a path, in place of a row of slabs |
-| **Panel** with a frame | `PANEL_LIGHT`, `PANEL_DARK`, `PANEL_SAND`, `PANEL_SLATE` (Cold Storage), `PANEL_BRASS` and `PANEL_VERDIGRIS` with rivets (The Cache) | Neighbours of one kind join into one large panel. Machine walls, puzzle boards |
+| **Panel** with a frame | `PANEL_LIGHT`, `PANEL_DARK`, `PANEL_SAND`, `PANEL_SLATE` (Cold Storage), `PANEL_BRASS` and `PANEL_VERDIGRIS` with rivets (free: made for The Cache) | Neighbours of one kind join into one large panel. Machine walls, puzzle boards |
 | **Trim with a pattern** | `TERRACES` (flowers), `SANDBOX` (battlements), `COLD_STORAGE` (compass stars), `CACHE` (waves), each a band and a corner block | Door frames, the foot and top of pillars, a border let into a floor |
 | **Clapboard** | `CLAPBOARD_WHITE`, `_RED`, `_OCHRE`, `_SLATE`, `_GRAY` | House walls in Cold Storage. The boards run on round corners |
 | **Shingles** | `SHINGLES`, `SHINGLES_SNOWY`, each `.block()`, `.stairs()`, `.slab()` | Roofs in Cold Storage, bare or with snow |
-| **Hull plate** and **sea glass** | `HULL_PLATE`, `SEA_GLASS` (joins like a panel) | Ship's iron and windows in The Cache. `SeaView.window` and `.skylight` build a round window with a lit piece of sea behind it. Beside a drop it has to be `flush`, or its sill is a way round |
+| **Hull plate** and **sea glass** | `HULL_PLATE`, `SEA_GLASS` (joins like a panel) | Ship's iron and windows, free since The Cache left. `SeaView.window` and `.skylight` build a round window with a lit piece of sea behind it. Beside a drop it has to be `flush`, or its sill is a way round |
 | **Clear glass** | `CLEAR_GLASS` (joins like a panel) | Glass that is big and should hardly be seen: a globe, a shop window |
 | **Inset light,** neutral white | `INSET_LIGHT` (joins like a panel), `LIGHT_STRIP` | Light in a floor or a wall without a lamp |
 | **Puzzle tile** | `PUZZLE_TILE.get().showing(Mark.OFF / ON / DONE)` | Line puzzles and plates (ROOMS §5), so that all puzzles speak one language. Each state has its own mark, not only its own colour |
@@ -140,7 +140,7 @@ No two worlds share one, or a fog mod can't tell them apart.
 | The Workshop | `basalt_deltas` | Brings drifting white ash and a gray haze |
 | The Cookie Jar | `mushroom_fields` | |
 | Cold Storage | `ice_spikes` | Open water freezes, see below |
-| The Cache | `warm_ocean` | The clearest water |
+| The parked deep (ROADMAP §3c) | `warm_ocean` | The clearest water. Free for a world under the sea |
 | The Fine Print | `birch_forest` | Our own evening sky, no rain |
 | The Server Farm | `sunflower_plains` | |
 | The Gallery | `flower_forest` | |
@@ -343,7 +343,6 @@ So far one thing does both on every layer:
 | **The Terraces** | Lift | The chairlift, up and down | Built, §4e. Nothing is added to it (james, 2026-12-28) |
 | **The Sandbox** | Creature | **The sand turtle** (**Decided**, james, 2026-12-29). A hill behind the castle that gets up after the first wool and crawls round the whole north of the sandbox, with the big chest on its back. It carries you up to the corner seat, which nothing else reaches | Built, all blocks: `physics/turtle` and [its brief](layers/sandbox/TURTLE.md). It took the place of the sand yacht, which james found weak. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | Catapult | **The seesaw** (**Proposed**). A plank as long as a house over a log. Stand on the low end, somebody drops the anvil on the high one, and up you go. Alone, a rope lets the anvil go | A real body that tips and throws. Takes the place of the bellows, which was a launch pad with a picture on it |
-| **The Cache** | Cannon | **The torpedo tubes** (**Decided**, james, 2026-12-28). Climb in, and you fly across the cave on a torpedo, which goes on without you and blows up. The elevator, a little submarine, stays as the lift it is | Built, §4l and [its README](layers/cache/README.md) §5d |
 | **Cold Storage** | Slide | **The ice slide** down the mountain. Up by hoist, then 600 blocks down on a loose sled, over the harbor, round the mountain and through it | Built, §4j and [its README](layers/cold_storage/README.md) §4a |
 | **The hub** | Tube | **The mail tubes** (**Decided**, james, 2026-12-27; the paper plane later). Glass and copper tubes across the island, with request cards rushing through. Step in at a station and ride along | [HUB.md](HUB.md) §3 |
 
@@ -512,7 +511,7 @@ Tubes tubes = new Tubes(List.of(tube), owner, torpedo -> torpedo.addTag(Site.RUN
 
 - **How it goes:** walk into the back, a second and a half of pings, then off at up to 50 blocks a second. Sneak before the shot to get out; sneak in the air to jump off with the speed you have. One person a shot, the next one 3 seconds later.
 - **At the end** you get off and the torpedo goes on by itself, as a loose Sable body: it skids, knocks over what is in its way and bursts after 2 seconds or at the first enemy. The burst does 24 to enemies, throws loose things about and never hurts a player.
-- **For the land:** about 17 by 7 level blocks for the tube, 12 behind the landing for the torpedo. `tube.inTheWay(level)` must be empty; `VolumeView` reads a sculpted level. `CacheTubes` is the example.
+- **For the land:** about 17 by 7 level blocks for the tube, 12 behind the landing for the torpedo. `tube.inTheWay(level)` must be empty; `VolumeView` reads a sculpted level. `TorpedoPlot`, the playground's, is the example: no world has tubes since The Cache left.
 - **How it looks:** riveted iron, brass hoops and a copper head with two lamps, from `art/physics/torpedo.py`. It is four pieces of one block (`TorpedoBlock`), the same in the air and as a loose body. The screw turns in the air only.
 - **Not there yet:** enemies that answer to being shot over.
 - Try them on the playground: **TORPEDO TUBES**.

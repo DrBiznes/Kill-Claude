@@ -128,7 +128,7 @@ The numbers below are Claude's call.
 - **Everyone has their own coins** (james after b6, 2026-12-29: "in multiplayer tokens shouldnt be shared they should be individual by default"). A kill drops its coins once for every player in the fight, and each sees and collects only
   theirs (`items/CoinEntity`): nobody's counter moves because a friend walked over a coin. A player more than 32 blocks from the kill is paid their part at once, and so is one whose coins are left in a chunk that unloads.
   Up to b6 there was one set of coins and a collected one paid the whole party, which read as a shared purse. **What a player earns is the same as before, so no price changed for it.** `ItemTuning.OWN_COINS = false` is the old way.
-  Rooms, wool, stashes, shrines and bets pay every player as they did. A coin that is nobody's, such as the one an Evictor adds, still pays everyone.
+  Rooms, wool, stashes, shrines and bets pay every player as they did. A coin that is nobody's still pays everyone.
 - **An enemy nobody planned,** such as one that a boss calls, pays 1 (`STRAY_PAY`). By health, the bosses paid for being slow: in james's last run Moving Parts paid 330 before its wool, over 140 of it during the boss fight.
 - **Luck** never touches prices or pay, only what is in a chest and how many there are ([TIERS.md](TIERS.md)).
 - **Tokens stay behind when you go on to the next layer** (**Decided**, james, 2026-12-29): everybody starts a layer with none. Spend them before you talk to the Keeper, who says so
@@ -139,17 +139,17 @@ The numbers below are Claude's call.
 Two branches and the combat shrine should buy most of what a layer sells, and never everything. `EconomyGameTests.aLayerPaysForMostOfIt` works it out from the fights as they are bought, over 40 seeds, for one, two and four
 players. It fails if a branch pays less than 95% or more than 115% of its 200, or a layer less than 70% or more than 110% of what it sells. It writes each branch to the log: look for `[economy]`. Run it after changing a price, a pay or the number of chests.
 
-| Alone, at the usual pace | The Terraces | The Sandbox | Cold Storage | The Cache |
-|---|---|---|---|---|
-| Combat shrine | 76 | 114 | 171 | 171 |
-| One branch | 200 | 301 | 450 | 450 |
-| **Earned,** with two branches | **506** | **738** | **1139** | **1071** |
-| All chests, and the shop | 355 + 123 | 656 + 199 | 949 + 298 | 953 + 301 |
-| So it pays for | 106% | 86% | 91% | 85% |
+| Alone, at the usual pace | The Terraces | The Sandbox | Cold Storage |
+|---|---|---|---|
+| Combat shrine | 76 | 114 | 171 |
+| One branch | 200 | 301 | 450 |
+| **Earned,** with two branches | **506** | **738** | **1139** |
+| All chests, and the shop | 355 + 123 | 656 + 199 | 949 + 298 |
+| So it pays for | 106% | 86% | 91% |
 
-The shop counts as the two of its three things that a player may buy, at the average price, and the locals' as one. Until 2026-12-29 it counted all three: 156, 246, 370 and 374.
+The shop counts as the two of its three things that a player may buy, at the average price, and the locals' as one. Until 2026-12-29 it counted all three: 156, 246 and 370.
 
-The later worlds sell more, not dearer: their secrets hold two chests on top of the ten in the open, and The Terraces has no secrets. Before the equation a branch paid 195, 254, 532 and 419.
+The later worlds sell more, not dearer: their secrets hold two chests on top of the ten in the open, and The Terraces has no secrets. Before the equation a branch paid 195, 254 and 532.
 It counts every coin as picked up and leaves out food (two helpings are 30 Tokens on layer 1), the weapon shrine, a third branch and what you bring along.
 
 **Supply chests** in a branch give each player two Patches, plus ammo if they carry a gun or food if they don't.

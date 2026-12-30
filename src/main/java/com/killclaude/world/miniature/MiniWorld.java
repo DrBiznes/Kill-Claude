@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 public record MiniWorld(String id, int place, int layer) {
     /** In the order they are played. The hub's tables remember a world by its place in here, so a new one goes at the end. */
     public static final List<MiniWorld> ALL = List.of(new MiniWorld("terraces", 3, 1), new MiniWorld("sandbox", 2, 2),
-            new MiniWorld("cold_storage", 1, 3), new MiniWorld("cache", 5, 3),
+            new MiniWorld("cold_storage", 1, 3),
             new MiniWorld("fine_print", 6, 3), new MiniWorld("frontier", 4, 2));
 
     /** What a player gets to see on a table: something under a sheet, the model with a part missing, all of it. */

@@ -4,7 +4,7 @@ import java.util.Locale;
 
 /** The peoples, one to a world. The name in small letters is the name of the model. */
 public enum Folk {
-    COTTAGER, NINEPIN, FLURRY, BOTTLING, DOG_EAR, DRIFTER;
+    COTTAGER, NINEPIN, FLURRY, DOG_EAR, DRIFTER;
 
     /**
      * The Drifters' hats, by which you know one from another: the model has a bone {@code hat_<name>} for each and shows one. The

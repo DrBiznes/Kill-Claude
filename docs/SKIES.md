@@ -31,7 +31,7 @@ rain when in the desert occasionally or storm in the cold harbor occasionally on
 | The Sandbox | Clear, and now and then a sandstorm (`Weather.SAND`) |
 | The Frontier | Clear, and every few minutes a short thick dust storm (`Weather.DUST`). It waits while a fight, a race or a round is on |
 | Cold Storage | It always snows. Now and then it blows up into a storm with thick snow (`Weather.SNOW`) |
-| The Cache, The Fine Print, branches, the way home, the hub | Always clear |
+| The Fine Print, branches, the way home, the hub | Always clear |
 
 When a storm comes follows from the world's clock, so a whole party has the same and nothing is sent. **Our own `assets/particlerain/particles.json` can change Particle Rain's rules** (it merges every pack's file): none is needed so far.
 
@@ -58,9 +58,9 @@ clears the game's matrix round everything a `Scene` draws. Whoever draws at a re
 
 **Its two sled courses** (`VoidScene`) have nothing round them: stars on every side, below as well, and the aurora.
 
-## 5. The Cache, and the rest
+## 5. The rest
 
-- **The Cache** has no sky and no weather. Shafts of light wander under the hole in the ceiling, always inside its radius, and motes drift. Under the grotto the haze turns deep blue and close, for the deep.
+- **The parked deep** (`client/sky/DeepScene`, ROADMAP §3c) has no sky and no weather: motes drift, and below the landing the haze turns deep blue and close. It is what is left of The Cache's sky.
 - **The way home and the last fight** (`HomewardScene`) have the sea of clouds and long clouds above, both in evening light. Far out float pieces of the worlds the run went through: a garden mountain, a sandbox
   with a castle, a glacier with the harbor's lighthouse, a sea floor with a copper bell. The way ahead stays empty for Claude's island. **A new layer gets a piece here too.**
 - **Closed branches** have the plain sea of clouds outside.

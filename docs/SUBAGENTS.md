@@ -61,7 +61,7 @@ Little clay creatures, knee high, two dots for eyes and a line for a mouth. Very
   - *The Sandbox, a sandcastle:* click each of five buckets, and each is one more block on its tower.
   - *The Frontier, a letter:* it gives you the letter, and its letterbox glitters within sight.
   - *Cold Storage, five fires:* light all five. The wind has each again after twelve seconds, so they have to burn at once.
-  - *The Cache, a tune:* it sings four notes on five note blocks, and you play them back. A wrong one, and it sings again. Click it to hear it once more.
+  - *A tune* (no world's since The Cache left; the playground has it): it sings four notes on five note blocks, and you play them back. A wrong one, and it sings again. Click it to hear it once more.
   - *Fine Print, waiting:* stay beside it for eight seconds.
   - A world nobody wrote down there gets flowers, a letter or waiting by seed. A new world should get a task of its own.
 - **It is heard before it is seen,** from 30 blocks. It isn't on the map or the locator bar.

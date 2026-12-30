@@ -78,7 +78,6 @@ public final class KillClaude {
         com.killclaude.world.tube.TubeModule.init(modBus);
         com.killclaude.world.plane.PlaneModule.init(modBus);
         com.killclaude.physics.torpedo.TorpedoModule.init(modBus);
-        com.killclaude.rooms.content.branches.finders_keepers.GoldenThings.init(modBus);
         com.killclaude.world.miniature.WorldTables.init(modBus);
         com.killclaude.ending.EndingModule.init(modBus);
         com.killclaude.director.LootRolls.registerFallbacks();
@@ -92,7 +91,6 @@ public final class KillClaude {
         com.killclaude.rooms.level.Lids.init();
         com.killclaude.rooms.content.cold_storage.IceSliding.init();
         com.killclaude.rooms.content.cold_storage.ColdStorageModule.init(modBus);
-        com.killclaude.rooms.content.branches.wreck.WreckModule.init(modBus);
         com.killclaude.rooms.content.branches.clock.ClockModule.init(modBus);
         com.killclaude.ai.Directors.init();
         com.killclaude.stats.StatsRecorder.init();
@@ -101,9 +99,7 @@ public final class KillClaude {
         com.killclaude.dev.GameTestLog.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.dev.RoomShots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
-        com.killclaude.rooms.content.cache.CacheModule.init(modBus);
         com.killclaude.rooms.content.frontier.FrontierModule.init(modBus);
-        com.killclaude.rooms.content.branches.finders_keepers.TreasureHeist.init();
         LOGGER.info("Kill Claude loaded");
     }
 }

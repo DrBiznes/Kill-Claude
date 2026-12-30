@@ -90,7 +90,7 @@ final class RoadScript {
     }
 
     static void road(Map<String, PlacedButton> buttons) {
-        for (String world : new String[] {"sandbox", "cold_storage", "cache"}) if (ONLY.isEmpty() || ONLY.equals("portal") || ONLY.equals("portal_" + world)) portal(world);
+        for (String world : new String[] {"sandbox", "cold_storage"}) if (ONLY.isEmpty() || ONLY.equals("portal") || ONLY.equals("portal_" + world)) portal(world);
         start("versions", null, RoadScript::versions);
         start("rooms", null, RoadScript::rooms);
         start("crash", RoadStation.CRASH, RoadScript::crash);

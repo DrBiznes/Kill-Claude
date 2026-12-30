@@ -2,13 +2,10 @@ package com.killclaude.enemy;
 
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
-import com.killclaude.enemy.boss.AnglerEntity;
 import com.killclaude.enemy.boss.BitBucketEntity;
 import com.killclaude.enemy.boss.BrainFreezeEntity;
 import com.killclaude.enemy.boss.CastleKingEntity;
 import com.killclaude.enemy.boss.CatherineWheelEntity;
-import com.killclaude.enemy.boss.CollectorArmEntity;
-import com.killclaude.enemy.boss.CollectorEntity;
 import com.killclaude.enemy.boss.CoreDumperEntity;
 import com.killclaude.enemy.boss.DockhandEntity;
 import com.killclaude.enemy.boss.EggTimerEntity;
@@ -19,10 +16,8 @@ import com.killclaude.enemy.boss.HighStrikerEntity;
 import com.killclaude.enemy.boss.JackEntity;
 import com.killclaude.enemy.boss.KeeperEntity;
 import com.killclaude.enemy.boss.KeyCapEntity;
-import com.killclaude.enemy.boss.MagpieEntity;
 import com.killclaude.enemy.boss.MarkEntity;
 import com.killclaude.enemy.boss.PartyPopperEntity;
-import com.killclaude.enemy.boss.SiphonEntity;
 import com.killclaude.enemy.boss.SkipperAnchorEntity;
 import com.killclaude.enemy.boss.SkipperEntity;
 import com.killclaude.enemy.boss.SproutEntity;
@@ -147,7 +142,7 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.LOBBER, Tag.SHIELDED).cost(4).perWave(2).layers(2).own("sandbox")
             .says("A crab under a bucket. Nothing hurts it until it lifts that to throw wet sand, or a blast knocks it off.").add();
 
-    // ---- Cold Storage's own, and The Cache's
+    // ---- Cold Storage's own
 
     public static final Enemy<DriftEntity> DRIFT = Enemy.of("drift", DriftEntity::new)
             .size(0.7f, 0.9f, 0.6f).shadow(0.4f).health(DriftEntity.MAX_HP).speed(DriftEntity.MOVE_SPEED)
@@ -164,11 +159,6 @@ public final class EnemyEntities {
             .size(2.2f, 3.4f, 2.9f).shadow(1.3f).health(YetiEntity.MAX_HP).speed(YetiEntity.MOVE_SPEED).immovable()
             .tags(Tag.GROUND, Tag.HEAVY, Tag.CHARGER, Tag.NO_MODIFIER).own("cold_storage")
             .says("A miniboss. Pounds the snow up close, gallops along a line and is winded after, and throws a huge snowball from afar.").add();
-
-    public static final Enemy<EvictorEntity> EVICTOR = Enemy.of("evictor", EvictorEntity::new)
-            .size(0.8f, 0.8f, 0.4f).shadow(0.45f).health(EvictorEntity.MAX_HP).speed(EvictorEntity.MOVE_SPEED)
-            .tags(Tag.GROUND, Tag.FODDER, Tag.SWARMER, Tag.LOBBER, Tag.LAUNCHABLE).cost(2).perWave(4).own("cache")
-            .says("Picks up what lies about, crates and lost Tokens, and throws it at whoever comes near. Hit, it drops it.").add();
 
     /** The Fine Print's own. On the Cursor's model, in a pencil's yellow, until its own is drawn. */
     public static final Enemy<OutlinerEntity> OUTLINER = Enemy.of("outliner", OutlinerEntity::new)
@@ -266,10 +256,8 @@ public final class EnemyEntities {
     public static final Enemy<StackerEntity> STACKER = Enemy.boss("stacker", StackerEntity::new, StackerEntity.HP_PER_ROUND)
             .size(3.0f, 4.0f, 1.8f).shadow(1.4f).standIn("high_striker").add();
 
-    /** The last ones of the two worlds of layer 3 (docs/BOSSES.md §40 to §43). */
+    /** Cold Storage's last one (docs/BOSSES.md §40 and §41). */
     public static final Enemy<ThermostatEntity> THERMOSTAT = Enemy.boss("thermostat", ThermostatEntity::new, ThermostatEntity.HP_PER_ROUND)
-            .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
-    public static final Enemy<CollectorEntity> COLLECTOR = Enemy.boss("collector", CollectorEntity::new, CollectorEntity.HP_PER_ROUND)
             .size(3.4f, 5.0f, 4.2f).shadow(1.7f).add();
 
     /** The Frontier's last one (docs/layers/frontier). */
@@ -286,13 +274,6 @@ public final class EnemyEntities {
     public static final Enemy<com.killclaude.enemy.boss.MailHookEntity> MAIL_HOOK = Enemy.boss("mail_hook", com.killclaude.enemy.boss.MailHookEntity::new, com.killclaude.enemy.boss.MailHookEntity.HP_PER_ROUND)
             .size(2.4f, 4.2f, 3.0f).shadow(1.4f).add();
 
-    /** The Cache's branch bosses. */
-    public static final Enemy<MagpieEntity> MAGPIE = Enemy.boss("magpie", MagpieEntity::new, MagpieEntity.HP_PER_ROUND)
-            .size(2.4f, 3.2f, 2.4f).shadow(1.2f).add();
-    public static final Enemy<SiphonEntity> SIPHON = Enemy.boss("siphon", SiphonEntity::new, SiphonEntity.HP_PER_ROUND)
-            .size(2.8f, 3.6f, 2.4f).shadow(1.4f).add();
-    public static final Enemy<AnglerEntity> ANGLER = Enemy.boss("angler", AnglerEntity::new, AnglerEntity.HP_PER_ROUND)
-            .size(2.4f, 3.4f, 2.4f).shadow(1.2f).add();
     /** Cold Storage's branch bosses. */
     public static final Enemy<com.killclaude.enemy.boss.SkaterEntity> SKATER = Enemy.boss("skater",
             com.killclaude.enemy.boss.SkaterEntity::new, com.killclaude.enemy.boss.SkaterEntity.HP_PER_ROUND)
@@ -300,9 +281,6 @@ public final class EnemyEntities {
     public static final Enemy<com.killclaude.enemy.boss.ConciergeEntity> CONCIERGE = Enemy.boss("concierge",
             com.killclaude.enemy.boss.ConciergeEntity::new, com.killclaude.enemy.boss.ConciergeEntity.HP_PER_ROUND)
             .size(2.4f, 3.6f, 2.6f).shadow(1.3f).add();
-    public static final Enemy<com.killclaude.enemy.boss.FigureheadEntity> FIGUREHEAD = Enemy.boss("figurehead",
-            com.killclaude.enemy.boss.FigureheadEntity::new, com.killclaude.enemy.boss.FigureheadEntity.HP_PER_ROUND)
-            .size(2.4f, 4.4f, 3f).shadow(1.3f).add();
     public static final Enemy<com.killclaude.enemy.boss.GrandfatherEntity> GRANDFATHER = Enemy.boss("grandfather",
             com.killclaude.enemy.boss.GrandfatherEntity::new, com.killclaude.enemy.boss.GrandfatherEntity.HP_PER_ROUND)
             .size(1.8f, 4f, 2.8f).shadow(1f).add();
@@ -381,11 +359,6 @@ public final class EnemyEntities {
             () -> EntityType.Builder.<SkipperAnchorEntity>of(SkipperAnchorEntity::new, MobCategory.MISC).sized(2.2f, 2f)
                     .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.id("skipper_anchor").toString()));
 
-    /** One arm of The Collector. */
-    public static final DeferredHolder<EntityType<?>, EntityType<CollectorArmEntity>> COLLECTOR_ARM = ENTITY_TYPES.register("collector_arm",
-            () -> EntityType.Builder.<CollectorArmEntity>of(CollectorArmEntity::new, MobCategory.MISC).sized(1.6f, 4.4f).eyeHeight(2.2f)
-                    .fireImmune().noSave().noSummon().clientTrackingRange(8).updateInterval(1).build(KcIds.id("collector_arm").toString()));
-
     /** A boss that was freed and helps against The Tutorial. */
     public static final DeferredHolder<EntityType<?>, EntityType<FriendEntity>> TUTORIAL_FRIEND = ENTITY_TYPES.register("tutorial_friend",
             () -> EntityType.Builder.<FriendEntity>of(FriendEntity::new, MobCategory.MISC).sized(2.6f, 3.2f)
@@ -413,7 +386,6 @@ public final class EnemyEntities {
         for (Enemy<?> enemy : ALL.values()) event.put(enemy.get(), enemy.attributes());
         event.put(TUTORIAL_MARK.get(), Mob.createMobAttributes().build());
         event.put(SKIPPER_ANCHOR.get(), Mob.createMobAttributes().build());
-        event.put(COLLECTOR_ARM.get(), Mob.createMobAttributes().add(Attributes.KNOCKBACK_RESISTANCE, 1).build());
         event.put(TUTORIAL_FRIEND.get(), Mob.createMobAttributes().build());
     }
 }

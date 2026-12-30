@@ -76,12 +76,6 @@ final class KeeperBays {
                 .stack(1, clapboard, clapboard, Blocks.SPRUCE_SLAB)
                 .stack(2, clapboard, Blocks.LANTERN, Blocks.SPRUCE_SLAB)
                 .stack(3, clapboard, clapboard, Blocks.SPRUCE_SLAB));
-        // The chest, open, between two bits of reef.
-        SCENES.put("cache", new Scene(Blocks.DARK_PRISMARINE)
-                .stack(0, Blocks.PRISMARINE_BRICKS, Blocks.TUBE_CORAL_BLOCK, Blocks.TUBE_CORAL)
-                .stack(1, Blocks.DARK_OAK_PLANKS, up(Blocks.BARREL).setValue(BlockStateProperties.OPEN, true))
-                .stack(2, Blocks.DARK_OAK_PLANKS, Blocks.GOLD_BLOCK)
-                .stack(3, Blocks.PRISMARINE_BRICKS, Blocks.SEA_PICKLE.defaultBlockState().setValue(BlockStateProperties.PICKLES, 3).setValue(BlockStateProperties.WATERLOGGED, false)));
         // A desk with the book open on it, the lamp left on, and a shelf to sleep on.
         SCENES.put("fine_print", new Scene(Blocks.SMOOTH_SANDSTONE)
                 .stack(0, Blocks.BOOKSHELF, Blocks.BOOKSHELF, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true))

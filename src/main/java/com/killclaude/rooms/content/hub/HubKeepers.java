@@ -67,8 +67,8 @@ public final class HubKeepers {
     }
 
     /** From the way in to the hearth, in the order of the game: whoever was freed first sits nearest the door. */
-    public static final List<Bay> BAYS = List.of(new Bay("terraces", 4, true), new Bay("sandbox", 4, false), new Bay("cold_storage", -1, true), new Bay("cache", -1, false),
-            new Bay("fine_print", -6, true), new Bay("frontier", -6, false));
+    public static final List<Bay> BAYS = List.of(new Bay("terraces", 4, true), new Bay("sandbox", 4, false), new Bay("cold_storage", -1, true), new Bay("fine_print", -1, false),
+            new Bay("frontier", -6, true));
 
     /** By the hearth, for the Keeper of a world that has no bay yet. They are still unpacking. */
     public static final List<BlockPos> SPARE = List.of(new BlockPos(CX - 6, F + 1, CZ - 1), new BlockPos(CX - 6, F + 1, CZ + 1));

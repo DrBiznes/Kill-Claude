@@ -24,8 +24,8 @@ import net.minecraft.world.phys.Vec3;
 @PlaygroundStation
 public final class LocalsStation extends BasicStation {
     private static final int EACH = 7, WIDTH = EACH * Folk.values().length + 1, DEPTH = 13;
-    private static final String[] KEEPERS = {"terraces.keeper", "sandbox.keeper", "cold_storage.keeper", "cache.keeper", "fine_print.keeper", "frontier.sheriff"};
-    private static final Act[][] WORK = {{Act.SWEEP, Act.WATER, Act.SIT}, {Act.DIG, Act.LOOK, Act.WALK}, {Act.SWEEP, Act.LOOK, Act.SIT}, {Act.DIG, Act.WATER, Act.WALK}, {Act.READ, Act.IRON, Act.WALK}, {Act.POLISH, Act.SWEEP, Act.WALK}};
+    private static final String[] KEEPERS = {"terraces.keeper", "sandbox.keeper", "cold_storage.keeper", "fine_print.keeper", "frontier.sheriff"};
+    private static final Act[][] WORK = {{Act.SWEEP, Act.WATER, Act.SIT}, {Act.DIG, Act.LOOK, Act.WALK}, {Act.SWEEP, Act.LOOK, Act.SIT}, {Act.READ, Act.IRON, Act.WALK}, {Act.POLISH, Act.SWEEP, Act.WALK}};
 
     private static boolean scared;
 
@@ -39,7 +39,6 @@ public final class LocalsStation extends BasicStation {
                 StationButton.asPlayer("garden_shed", "Garden Shed", "starts a run", "killclaude run trial locals terraces"),
                 StationButton.asPlayer("by_the_bucket", "By the Bucket", "starts a run", "killclaude run trial locals sandbox"),
                 StationButton.asPlayer("lost_and_warm", "Lost and Warm", "starts a run", "killclaude run trial locals cold_storage"),
-                StationButton.asPlayer("finest_findings", "Finest Findings", "starts a run", "killclaude run trial locals cache"),
                 // The Fine Print's, once its land is among the maps.
                 Levels.mainAreas().contains("fine_print") ? StationButton.asPlayer("footnote", "The Footnote", "starts a run", "killclaude run trial locals fine_print") : null,
                 Levels.mainAreas().contains("frontier") ? StationButton.asPlayer("lint_trap", "The Lint Trap", "starts a run", "killclaude run trial locals frontier") : null,
@@ -67,7 +66,6 @@ public final class LocalsStation extends BasicStation {
                 case 0 -> Blocks.MOSS_BLOCK;
                 case 1 -> Blocks.SMOOTH_SANDSTONE;
                 case 2 -> Blocks.SNOW_BLOCK;
-                case 3 -> Blocks.CUT_SANDSTONE;
                 default -> Blocks.STRIPPED_BIRCH_WOOD;
             }).defaultBlockState());
         }

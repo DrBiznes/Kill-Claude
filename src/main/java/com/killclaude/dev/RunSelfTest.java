@@ -266,7 +266,6 @@ public final class RunSelfTest {
                     else if (LastBossRobot.knows(BOSS)) LastBossRobot.fight(BOSS);
                     else if (BOSS.startsWith("finale/")) tutorial();
                     else if (BOSS.startsWith("place/turtle")) TurtleRunRobot.ride();
-                    else if (BOSS.equals("place/tube")) TorpedoRobot.round();
                     else if (BOSS.equals("branch/snow_globe")) GlobeRobot.branch(server);
                     else if (BOSS.equals("branch/slippery_slope") || BOSS.equals("branch/gradient_descent")) CourseRobot.branch(server, BOSS.substring(7));
                     else if (BOSS.equals("branch/lighthouse")) LighthouseRobot.branch(server);
@@ -274,10 +273,6 @@ public final class RunSelfTest {
                     else if (BOSS.equals("branch/clock_tower")) ClockRobot.branch(server);
                     else if (BOSS.equals("branch/pyramid")) PyramidRobot.branch(server);
                     else if (BOSS.equals("branch/playhouse")) PlayRobot.branch(server);
-                    else if (BOSS.equals("branch/wreck")) WreckRobot.branch(server);
-                    else if (BOSS.equals("branch/pump_house")) PumpRobot.branch(server);
-                    else if (BOSS.equals("branch/finders_keepers")) FindersRobot.branch(server);
-                    else if (BOSS.equals("branch/sonar")) SonarRobot.branch(server);
                     else if (BOSS.equals("branch/paper_dragon")) DragonRobot.branch(server);
                     else if (BOSS.equals("branch/magic_lantern")) LanternRobot.branch(server);
                     else if (BOSS.equals("branch/page_turner")) PageTurnerRobot.branch(server);
@@ -307,8 +302,7 @@ public final class RunSelfTest {
             if (SHOW) wools();
             if (PLACES) {
                 try {
-                    if (MAP.equals("cache")) CacheRobot.places();
-                    else places();
+                    places();
                 } catch (RuntimeException e) {
                     problem("the places: " + e);
                     KillClaude.LOGGER.error("[runtest]", e);
@@ -603,8 +597,6 @@ public final class RunSelfTest {
         LostRobot.help(run, name -> {
             if (photos) picture(name);
         });
-        // The tide stays high until the run leaves: nothing of it may be left behind.
-        run.hub().site.interacts.stream().filter(i -> i.id().equals("tide_wheel")).findFirst().ifPresent(wheel -> act(() -> wheel.action().accept(run.hub(), me())));
         ColdRobot.curling(run, name -> {
             if (photos) picture(name);
         });
@@ -1520,15 +1512,11 @@ public final class RunSelfTest {
         lentNow(wing, true);
         if (wing.equals("load_test")) crate(site);
         if (wing.equals("slippery_slope") || wing.equals("gradient_descent")) CourseRobot.play(run, site, false);
-        if (wing.equals("pump_house")) PumpRobot.climb(run, site, false);
-        if (wing.equals("finders_keepers")) FindersRobot.puzzles(site, false);
-        if (wing.equals("sonar")) SonarRobot.puzzles(run, site, false);
         if (wing.equals("snow_globe")) GlobeRobot.puzzles(run, site, false);
         if (wing.equals("ice_hotel")) HotelRobot.puzzles(run, site, false);
         if (wing.equals("clock_tower")) ClockRobot.puzzles(run, site, false);
         if (wing.equals("pyramid")) PyramidRobot.puzzles(run, site, false);
         if (wing.equals("playhouse")) PlayRobot.puzzles(run, site, false);
-        if (wing.equals("wreck")) WreckRobot.puzzles(run, site, false);
         if (wing.equals("line_of_sight")) {
             BlockPos stand = site.site.interacts.get(0).pos(), door = site.site.doors.get("hook_out").cells().get(0);
             check(on(() -> !site.level.getBlockState(site.site.world(door)).isAir()), "the door is open before anyone took the Hookshot");

@@ -54,9 +54,9 @@ Until 0.2.2 the camera looked the same way the player did, from 0.75 blocks besi
 - **When the server turns the player** (put down facing a door, a robot's aim), the camera turns so that the crosshair is on what the player was turned to (`ServerTurnMixin`). The same when the view comes back from a scope or from the player's eyes.
 - **What isn't aimed at the plain way says where the look should go** (`CameraClient.pull`). The Hookshot takes the anchor or enemy nearest the crosshair inside a small cone, not only one right under it: seen from behind, that cone is measured from the camera's line, and the look is turned onto what it catches (`HookAim.lookFor`), so the server, which knows only the look, takes the same one. A chest's offered items, an item on the ground there is no room for and the map of the mail tubes float where nothing stops a shot: the look goes onto the one the crosshair is on. **A new thing in the world that is clicked and neither stops a shot nor is somebody needs a line like theirs,** or from behind the click lands beside it.
 
-## 3a. The ship that rolls
+## 3a. A room that rolls
 
-In The Wreck ([Cache](layers/cache/README.md) §7a) a roll puts you into a copy of the ship that lies on another side. `ShipRoll` turns the view back by as much in the same moment, so the first picture is the one from before, and lets it go within 0.9 s: the ship seems to roll round you. The server starts it with `Films.roll`. Whoever has movement tilt at 0 gets a cut instead.
+**No branch uses it today:** it was built for The Wreck, a ship that went over, which left with The Cache. A roll puts you into a copy of the room that lies on another side. `ShipRoll` turns the view back by as much in the same moment, so the first picture is the one from before, and lets it go within 0.9 s: the ship seems to roll round you. The server starts it with `Films.roll`. Whoever has movement tilt at 0 gets a cut instead.
 
 ## 3b. From the side
 
@@ -109,7 +109,7 @@ round it (`faceFilm`), and one that is only seen from one side stays as it was p
 - **A pose for the name.** In the last part the boss holds the wind-up of the attack it is known for (`Intro.pose`: its first attack, or the one named there). A boss that gets an animation made for this moment only needs its name in that list.
 - **The name has a sound** (`NameSound`, [SOUND.md](SOUND.md) §4): a heavy blow and metal that rings on. Nobody has heard it yet.
 - **The fight's song follows the film** ([SOUND.md](SOUND.md) §3c): silent for the place, it begins on the cut to the boss and is at full strength when the name comes down.
-- **Checked in the real rooms** with `KC_SELFTEST_ONLY=intro_arenas`: a robot starts a run at every boss and walks in, or rings the bell. Five it can't start that way yet: the Drop Tower, The Snow Globe, The Ice Hotel, The Pump House and The Collector. Their films were only seen on the playground.
+- **Checked in the real rooms** with `KC_SELFTEST_ONLY=intro_arenas`: a robot starts a run at every boss and walks in, or rings the bell. Three it can't start that way yet: the Drop Tower, The Snow Globe and The Ice Hotel. Their films were only seen on the playground.
 
 ## 4d. From one layer to the next
 

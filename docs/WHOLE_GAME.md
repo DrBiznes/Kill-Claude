@@ -49,11 +49,11 @@ The Terraces --> one of a few  -->  one of a few  -->  New World
 |---|---|---|
 | **1** | The Terraces (Onboarding) | Always |
 | **2** | The Sandbox, The Frontier, Cold Storage | The seed picks one |
-| **3** | The Cache, The Fine Print, Latent Space | The seed picks one |
+| **3** | The Fine Print, Latent Space | The seed picks one |
 | **4** | New World | Always (**Decided**, james, 2026-12-28) |
 
 - **Three worlds for each of layers 2 and 3** is how we read "a few" (**Claude's call**). More can join a layer at any time: the draw for one layer doesn't change when another gets a world.
-- **Which world belongs to which layer** follows what james has said so far: The Frontier for layer 2, Cold Storage to layer 2 after 0.1.0, The Fine Print beside The Cache on layer 3, Latent Space for "layer 2 or 3". Latent Space on layer 3 is **Claude's call:** its pull and its wings ask more of a player than a second layer should.
+- **Which world belongs to which layer** follows what james has said so far: The Frontier for layer 2, Cold Storage to layer 2 after 0.1.0, The Fine Print on layer 3, Latent Space for "layer 2 or 3". Latent Space on layer 3 is **Claude's call:** its pull and its wings ask more of a player than a second layer should.
 - **No world comes up twice in a run,** and that holds through a loop (§5).
 - **Every layer is built the same way** (GAME_DESIGN §2.4): a main area, three branches open, two wools make the finale ready, a Guardian with a Keeper in it.
 

@@ -71,7 +71,6 @@ public final class Lost {
                 case "sandbox" -> CASTLE;
                 case "frontier" -> LETTER;
                 case "cold_storage" -> FIRES;
-                case "cache" -> ECHO;
                 case "fine_print" -> WAIT;
                 default -> any;
             };

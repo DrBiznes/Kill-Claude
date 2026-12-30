@@ -49,7 +49,7 @@ public final class BuildingBlocks {
 
     /** Painted wood for Cold Storage's town. */
     public static final DeferredBlock<JoinedBlock> PANEL_SLATE = block("panel_slate", JoinedBlock::new, solid(MapColor.TERRACOTTA_CYAN, SoundType.WOOD));
-    /** Riveted plates for The Cache: new brass, and old copper gone green. */
+    /** Riveted plates, made for The Cache and kept for a world under the sea: new brass, and old copper gone green. */
     public static final DeferredBlock<JoinedBlock> PANEL_BRASS = block("panel_brass", JoinedBlock::new, solid(MapColor.GOLD, SoundType.COPPER));
     public static final DeferredBlock<JoinedBlock> PANEL_VERDIGRIS = block("panel_verdigris", JoinedBlock::new, solid(MapColor.WARPED_STEM, SoundType.COPPER));
 

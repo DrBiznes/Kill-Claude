@@ -3,7 +3,7 @@
 **Built, and one of the worlds a run can draw for layer 3** (`Layers.ROUTE`). The playground's page THE FINE PRINT starts it directly. Its branches: [The Paper Dragon](PAPER_DRAGON.md), [The Magic Lantern](MAGIC_LANTERN.md) and [The Page Turner](PAGE_TURNER.md). Its last boss: [The Ghostwriter](GHOSTWRITER.md). Robots have won it; no person has walked it. What is still missing: §13.
 james picked the world from a picture and three sentences (**Decided**, 2026-12-28). Everything else on this page is **Claude's call**. How a world gets into the game: [NEW_WORLD](../NEW_WORLD.md).
 
-**The plan it belongs to** (james): layer 1 is The Terraces, layer 2 is The Sandbox or Cold Storage, layer 3 is The Cache or this one. What Cold Storage needs for that: [COLD_STORAGE_AS_LAYER_2](../COLD_STORAGE_AS_LAYER_2.md).
+**The plan it belongs to** (james): layer 1 is The Terraces, layer 2 is The Sandbox or Cold Storage, layer 3 is this one. What Cold Storage needs for that: [COLD_STORAGE_AS_LAYER_2](../COLD_STORAGE_AS_LAYER_2.md).
 
 **The request:** *"my bedtime story, but real."* Claude took it at its word: a pop-up book the size of a valley, open on a desk, with the lamp still on. You are about as tall as a comma.
 
@@ -363,7 +363,7 @@ Freed, it takes the rings off like a belt after dinner, and hands you the wool o
 
 - **Wide spot, second building: The Bookbinder's.** Puzzle. A press makes you flat, and flat you fit through a slit, are blown about by any wind, and can't push a thing.
 - **Tall spot, second building: The Tower of Drafts.** Movement. Each floor is the same room in another draft, and you change drafts in mid-jump.
-- **The Hookshot branch: Load Balancing,** the first of ROOMS §2c's ideas, as a hanging mobile of card animals. If Cold Storage or The Cache has taken it by then, **Man in the Middle** with paper birds. A brief of its own.
+- **The Hookshot branch: Load Balancing,** the first of ROOMS §2c's ideas, as a hanging mobile of card animals. If Cold Storage has taken it by then, **Man in the Middle** with paper birds. A brief of its own.
 
 ## 5. The world's feature: the Loose Leaf
 
@@ -436,7 +436,7 @@ Eight from the list, one of its own (ENEMIES §4). The cast's name is `fine_prin
 | Linter | Its wave shows well on brown card. It corrects you |
 | Daemon | A target to find |
 | Legacy | The heavy one |
-| **Broadcaster, Captcha** | **Met here first.** The same two as in The Cache, which a run never has together with this world. And they stay new when Cold Storage was layer 2, because that brings the other two |
+| **Broadcaster, Captcha** | **Met here first.** And they stay new when Cold Storage was layer 2, because that brings the other two |
 
 **Left out:** Speculator (it is a typewriter, §3), Spinner (never with the Broadcaster), Crawler, Scraper, Race Condition, Guardrail, and what layer 3 hasn't got.
 

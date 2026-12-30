@@ -39,7 +39,6 @@ public final class DrivePlot extends BasicStation {
                 StationButton.action("king", "The Castle King", "sneak: get out", player -> drive(player, Machine.CASTLE_KING)),
                 StationButton.action("tutorial", "The Tutorial", "sneak: get out", player -> drive(player, Machine.TUTORIAL)),
                 StationButton.action("thermostat", "The Thermostat", "sneak: get out", player -> drive(player, Machine.THERMOSTAT)),
-                StationButton.action("collector", "The Collector", "sneak: get out", player -> drive(player, Machine.COLLECTOR)),
                 StationButton.action("express", "The Express", "sneak: get out", player -> drive(player, Machine.EXPRESS)),
                 StationButton.action("draft", "The Rough Draft", "sneak: get out", player -> drive(player, Machine.ROUGH_DRAFT)),
                 StationButton.action("again", "Build the", "walls again", player -> {

@@ -87,7 +87,7 @@ public static final Enemy<ScraperEntity> SCRAPER = Enemy.of("scraper", ScraperEn
 | Alive at once | 14 in a wave, and at most a quarter of the last one beside them. To be measured |
 | Later layers | More of them and more health, through the difficulty steps (GAME_DESIGN §3), never faster telegraphs |
 
-Everything a run plays today is layer 1. The playground's **Mixed fight** is shopped for like a level's, and **Its enemies** beside it says whose: The Terraces, The Sandbox, Cold Storage or The Cache, with everyone at home there instead of a drawn cast.
+Everything a run plays today is layer 1. The playground's **Mixed fight** is shopped for like a level's, and **Its enemies** beside it says whose: The Terraces, The Sandbox or Cold Storage, with everyone at home there instead of a drawn cast.
 
 ## 4. The list
 
@@ -171,13 +171,12 @@ The rest of the cast appears here in the taken-over look, a darker texture on th
 
 In code an enemy names its world with `own("sandbox")`: a world's own are always in its cast. No person has played the three yet.
 
-**Layer 3's two worlds** (**Decided**, james, 2026-12-28: a run draws one of them after The Sandbox). A world's list goes before the layer's, so the Ping and the Crawler are at home there although layer 3 has neither. Two of each list are met there for the first time (**Claude's call**). The lists are in `Cast.LISTS`, by the world's id (`cold_storage`, `cache`):
+**Layer 3's two worlds** (**Decided**, james, 2026-12-28: a run draws one of them after The Sandbox). A world's list goes before the layer's, so the Ping and the Crawler are at home there although layer 3 has neither. Two of each list are met there for the first time (**Claude's call**). The lists are in `Cast.LISTS`, by the world's id (`cold_storage`, `fine_print`):
 
 | World | From the shared list |
 |---|---|
 | **Cold Storage** | Token, Ping, Cursor, Scraper, Daemon, Legacy. New: Race Condition, Guardrail |
-| **The Cache** | Token, Pop-up, Speculator, Crawler, Daemon, Legacy. New: Broadcaster, Captcha |
-| **The Fine Print** (`fine_print`, not in runs yet) | Token, Pop-up, Cursor, Linter, Daemon, Legacy. New: Broadcaster, Captcha, as in The Cache, which a run never has with it |
+| **The Fine Print** (`fine_print`, not in runs yet) | Token, Pop-up, Cursor, Linter, Daemon, Legacy. New: Broadcaster, Captcha |
 
 They share three, so the two feel different, and each has what a cast needs (§3). Their own are built, with models of their own (§8):
 
@@ -185,11 +184,9 @@ They share three, so the two feel different, and each has what a cast needs (§3
 |---|---|---|---|---|---|
 | **Drift** (Cold Storage) | `GROUND` `FODDER` `CHARGER` `LAUNCHABLE` | 2 | 14 | A tin penguin. Locks a line for 0.8 s, drops on its belly and slides 12, off a wall once. Then it lies there for 1.5 s. 2.4 | Step aside. Hit it while it slides and it goes the other way, faster, and takes 8 from each friend it meets. Then it hurts no player |
 | **Cold Start** (Cold Storage) | `GROUND` `NORMAL` `AMBUSHER` | 3 | 35 | Stands in a block of ice. Come within 5 or hit it and the ice cracks for 1.0 s. It jumps at where you stood, circle of 1.6, 3. Slow for its first 3 s, then it jumps again every few seconds. After 25 s it wakes by itself, so nobody has to look for the last one | Wake it when you want to. Or push it, block and all: 9 far, 18 on ice, 8 for each it meets |
-| **Evictor** (The Cache) | `GROUND` `FODDER` `SWARMER` `LOBBER` `LAUNCHABLE` | 2 | 16 | A hermit crab in a filing box. Takes the nearest loose thing within 12, a crate or barrel of mass 1 at most, an item, a dropped Token, and carries it over its head. Within 6.5 of you it throws it after 0.7 s: 3 with a drawer of its box, a crate by its weight (a push crate 1.5). With nothing to carry it pinches, 1.6 | Hit it and it drops the thing. Killed, it gives back a Token more than it took |
 
 - **Deadlock** (The Frontier): `GROUND` `NORMAL` `SHOOTER`, 3, 30 health. A gunslinger, first designed as Quickdraw and renamed because the shop there sells Quick Draw. Walks up to 14 or nearer, then stands quite still for 1.2 s with a white line to where you are, and fires once along it, 40 blocks a second. 4. **Hit it while it waits and it fumbles:** no shot, 2 s stunned. It never draws on somebody it can't see. Your answer: shoot first, step off the line, or step behind anything. On the Cursor's model in leather brown until it has its own (`telegraph_draw` 1.2, `attack_draw`). The Frontier's list is `Cast.LISTS`: Token, Cursor, Ping, Spinner, Speculator, Linter, Daemon, Legacy.
 - **Outliner** (The Fine Print): `GROUND` `NORMAL` `AMBUSHER`, 3, 30 health. A pencil that draws a circle of 3 round where you stand in 2.5 s; closed, what is inside pops up, 3, its friends too. All of it is in [layers/fine_print/README.md](layers/fine_print/README.md) §8.
-- **For levels:** `EvictorEntity.steal(holes, gone)` makes it the thief of Finders Keepers: it only takes items, never attacks while it carries one, and is gone with it at the nearest hole.
 - **The Yeti** (Cold Storage, `YetiEntity`) is a miniboss: no fight buys it, a fight is ended with it (`Site.Fight.endsWith("yeti")`), and it comes 3 s after that fight's last wave. Its moves are in [Cold Storage's README](layers/cold_storage/README.md) §7. Winded, it plays no `hurt`, as a boss that is down.
 - **On ice:** while a Drift slides or a Cold Start is frozen, `KcEnemy.slidesByItself` is true. Whatever else makes enemies slide has to leave them alone then, or both rules hit.
 - **Tried:** a robot fought five mixed fights in each (`KC_MIX_FIGHTS`, `MixGameTests`), all of them ended. The three did it no damage there: it never stands still. No person has played them, and the numbers are a first guess.
@@ -279,27 +276,25 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `sandbox_crew.py` | Kite, Digger, Bucket |
 | `yeti.py` | The Yeti, Cold Storage's miniboss (james asked for it in the thread "Cold Storage changes", 2026-12-29) |
 | `castle_king.py`, `egg_timer.py`, `skipper.py`, `brain_freeze.py`, `jack.py` | The Sandbox's five bosses (BOSSES §27 to §39) |
-| `cold_crew.py` | Drift, Cold Start, Evictor |
-| `art/items/golden_things.py` | The five golden things of Finders Keepers. Item models, so not through Blockbench: the script writes the finished files |
+| `cold_crew.py` | Drift, Cold Start. It also makes the Evictor, whose runtime files left with The Cache |
 | `art/items/melee_models.py` | The Blade and Reply All, and stand-ins for the weapons of arsenal §4c, item models too. The style every later melee weapon follows: [m1b/arsenal.md](m1b/arsenal.md) §3a |
-| `townsfolk.py` | The four locals: cottager, ninepin, flurry, bottling (LOCALS §5) |
+| `townsfolk.py` | The locals: cottager, ninepin, flurry (LOCALS §5). It also makes the bottling, The Cache's, which is not in the game |
 | `boss_kit.py` | Nothing by itself: surfaces, faces and animations written as poses, for the bosses and the cold crew above and whatever comes next. It writes the geometry and animations too |
 | `chest_models.py` | The seven chests ([CHESTS.md](CHESTS.md) §5) |
 | `townsfolk.py` | The locals of the four layers ([LOCALS.md](LOCALS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
-| `hub_worlds.py` | The miniature Cold Storage and Cache. Writes the geometry and animations too |
+| `hub_worlds.py` | The miniature Cold Storage. Writes the geometry and animations too. It still makes The Cache's, whose files are not in the game: don't add them back |
 | `hub_worlds_two.py` | The miniature Fine Print and Frontier |
 | `keeper_looks.py` | Six Keepers that can be told apart: the Keeper with one worn thing for each world (HUB §4d). Reads `keeper.bbmodel`, adds the bone `worn` |
 | `skater.py` | Cold Storage's branch boss (its README §4) |
 | `concierge.py` | The Concierge and the suitcase it throws (Cold Storage §4b) |
-| `figurehead.py` | The Figurehead and the deck cannon (The Cache §7a) |
 | `grandfather.py` | The Grandfather (The Clock Tower, The Terraces) |
 | `prompter.py` | The Prompter (The Playhouse, The Terraces) |
 | `sphinx.py` | The Sphinx (The Buried Pyramid, The Sandbox) |
 | `weathercock.py` | The Weathercock (The Windmill, The Sandbox) |
-| `magpie.py`, `angler.py`, `siphon.py` | The Cache's branch bosses (its README §7) |
 | `branch_kit.py` | Nothing by itself: lifts a model wherever a pose would push it into the floor, and the usual `hurt` and `death` |
-| `thermostat.py`, `collector_arm.py`, `collector.py` | Layer 3's final bosses (BOSSES §41 and §43) |
+| `thermostat.py` | Cold Storage's final boss (BOSSES §41) |
+| `collector_arm.py`, `collector.py`, `figurehead.py`, `magpie.py`, `angler.py`, `siphon.py` | **Not in the game:** The Cache's bosses. Sources kept for a world with a sea (ROADMAP §3c, BOSSES §43) |
 | `mecha_grok_arm.py`, `mecha_grok.py`, `false_claude.py`, `grok_core.py`, `rough_draft.py` | The finale's models ([FINALE.md](FINALE.md) §6) |
 | `tutorial_drive.py` | The Tutorial's five `drive_*` moves, added to the model that exists. The King's are in `castle_king.py` |
 | `mecha_kit.py` | Nothing by itself: house walls, roofs and slabs, a tighter texture layout, delivery for models of 8 px a block, and `unflicker`, which grows a box by a hair where two faces would share a plane |
@@ -350,7 +345,6 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **Bucket:** open from 0.3 s of `telegraph_throw` until 0.35 s of `attack_throw` (0.5 s); the ball leaves the claw at 0.1 s and the model hides its own from 0.15 s. Launched off: code hides the bone `bucket`, there is a whole crab under it.
 - **Drift:** `attack_slide` (0.4 s, loop) and `lying` (1.5 s, loop) are flat on its belly, nose first. Code turns nothing.
 - **Cold Start:** `idle` is the frozen pose, arms round itself. `attack_jump` is 0.8 s and lands at 0.45 s; code moves it.
-- **Evictor:** the claws come forward at 0.1 s of `attack_throw`, and shut at 0.05 s of `attack_pinch` (both 0.4 s).
 - **King of the Castle:** code hides the bone `crown` while its rings are out. **Skipper:** code hides `anchor` while that is in the deck, and plays `slide`. **Jack:** `pop`, `duck` and `hidden` go with his lid, code shows `wheels` in round 3.
 - **Mecha Grok, his arm, the false Claude:** drawn at 8 px a block, so shown at scale 2.
 - **Mecha Grok:** the arms' origins go at (-8.75, 12, 0) and (8.75, 12, 0) blocks. `break_1` drops the bone `house_left`, `break_2` `house_right`, `break_3` `claude_house`: hide each once its break has played. `collapse` lets the core out at 0.6 s: hide `core`. The bone `mustache` is hidden until the last round; `mustache_on` (0.6 s, holds) moves nothing else, so it runs on a second controller. In `attack_beam` (2.4 s) the head goes from his left to his right, 0 to 2.0 s.
@@ -358,24 +352,19 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **The false Claude:** hide `mask_1` to show the second mask, then `mask_2` for the third. `deal` lays the card down at 0.6 s, `attack_slam` hits at 0.1 and 0.45 s, `crack` splits at 1.6 s of 3.0.
 - **The core:** its middle is 12 px above its origin. `attack_delete` fires at 0.05 s, `burst` comes apart at 0.55 s.
 - **Thermostat:** the bone `needle` is code's alone, no animation keys it. `spawn` hides the skis until 1.45 s.
-- **The Collector's arm:** code shows one `hold_` or one `drop_`. The drops lie 20 px in front of it; swap them at 0.1 s of `let_go`. `finger_1` to `finger_3` are keyed only in `let_go` and `reach`. `attack_anchor` hits at 0.15 s, its end 13 blocks ahead.
-- **The Collector:** `attack_mine` hits at 0.1 s; its short arms reach over the floor while it is sunk by 30 px. In `drive_charge` it rolls about its own middle, 0.4 s a turn, window shut.
-- **Driven machines** (Rough Draft, The Tutorial, King of the Castle, Thermostat, Collector): `drive_punch` lands at 0.15 s with the right arm, `drive_jump` is 1.0 s and lands at 0.75, `drive_charge` loops for as long as it charges. The Rough Draft's bone `seat` has its pivot where the driver sits.
+- **Driven machines** (Rough Draft, The Tutorial, King of the Castle, Thermostat): `drive_punch` lands at 0.15 s with the right arm, `drive_jump` is 1.0 s and lands at 0.75, `drive_charge` loops for as long as it charges. The Rough Draft's bone `seat` has its pivot where the driver sits.
 - **Race Condition:** cut open on its own left. Code mirrors it for the other half. The cut lands at 0.15 s of `attack_slash` (0.5 s).
 
-- **The locals:** code shows one `hold_` bone or none, and none in `sit`; all of them and `apron` are visible in the file. Three paints each, `<name>_1.png` to `_3.png`. In `hide` the cottager sinks 7 px into the floor, the ninepin and the bottling lie down and need a block of room.
+- **The locals:** code shows one `hold_` bone or none, and none in `sit`; all of them and `apron` are visible in the file. Three paints each, `<name>_1.png` to `_3.png`. In `hide` the cottager sinks 7 px into the floor, the ninepin lies down and needs a block of room.
 
 - **The Skater:** `attack_jump` is the 1.3 s in the air and the landing; `attack_hop` (0.5 s) is round three's false one. `attack_eight` leans into the curves, so code turns it along its path.
-- **The Magpie, the Siphon:** `ice_1` to `ice_4` and `barrel` show only in `stunned` and `break`, by their animations. The Magpie's `gold_1` to `gold_3` are shown by `MagpieRenderer`, as many as it holds.
 - **The Concierge:** the cases on its trolley leave at 0.1 s of `attack_luggage` and are back at 0.5 s. It rings at 0.05 s of `attack_service`. `attack_express` is a loop of 0.4 s; `telegraph_express` ends leaning into it.
 - **The suitcase** (`suitcase`, 0.9 × 0.65 × 0.4): lies flat, handle and tag to the front. `idle`, `slide` (0.4 s, loop), `stop` (0.4 s, once, holds).
-- **The Figurehead:** the anchor is out of the floor from 0.35 s of `telegraph_swing` to 0.45 s of `attack_swing`; it goes round from her right to her left between 0.05 and 0.2 s. `hang`: her right hand holds the point 5 blocks over her origin and the rest swings under it, so put her 5 under the mast. `box_1`, `box_2` are the flukes, `box_3` the shank, `box_3a` the chain, `box_3b` the belt.
 - **The Grandfather:** the pendulum's weight is at its right side at 0.05 s of `attack_pendulum` and at its left at 0.2 s, 6 blocks from its middle in front and half a block over the floor, where it passes at 0.1 to 0.15 s. In `hop` the feet are 1.3 blocks up at 0.3 s. The cuckoo's hatch is 4.4 blocks up. `box_1` is the plate over the eyes, `box_2` the one under them, `box_3` the frame.
 - **The Prompter:** `sink` ends 66 px down, all of it below the floor, and holds there; `rise` starts from that pose. `yanked` is played once (0.8 s) and ends in the pose `stunned` starts from. In `attack_lines` the three pages (`page_1` to `page_3`) leave at 0.1 s and are gone by 0.15 s, so that is where the shots begin: 1.8 blocks up, 2.7 ahead, 0.8 to its left. `telegraph_stamp` ends a block up on its hands. Its face lights up by itself in `freed` and `happy` (`shine`).
 - **The Sphinx:** `idle` sits, and is 3.5 blocks high with its ears; everything it fights with starts and ends standing, 3 high. `crawl` is 2.5 high and 2.6 wide, tail behind it included. `yanked` ends in the pose `stunned` starts from; in both the tail lies straight back along the floor, its tip 5 blocks behind the origin at most. `attack_swipe` goes from its right to its left with the right paw. The body stays over the origin in `attack_pounce`: it leaves the floor from 0.1 to 0.45 s and code does the rest.
 - **The Weathercock:** 3.6 high, 3.8 long and 2 wide with its wings shut, ball included; the origin is under the ball. `attack_feathers` throws forward, both wings swept in front. The key stands steeper than the tail and higher than its feathers, in a gap in the middle of the fan, so it is seen from the floor behind. `key` turns half a turn in `wound` and ends there, which looks the same as where it began. Its plates come off as `box_3a` and `box_3b`, one on each wing. `yanked` ends lying on its right side, as `stunned` and `rise` start.
 - **The deck cannon** (`deck_cannon`): `idle`, and `roll` (0.4 s, loop, one turn of the wheels). It rolls muzzle first.
-- **The Angler:** the shutter is open from the end of `telegraph_look` to 1.0 s of `attack_look`, with a kick for each shot at 0.2, 0.55 and 0.9 s.
 
 **Order.** A boss blocks a branch, an enemy with a stand-in blocks nothing. So:
 
@@ -387,13 +376,12 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 6. The Terraces' second final boss, and the bosses of its two new buildings (BOSSES §1a, ROOMS §3b).
 7. The first branch set's two bosses, the Catherine Wheel and the Party Popper: done.
 8. The second set's two bosses, the Core Dumper and the Bit Bucket (BOSSES §33 and §35). Only once james has played them and likes them.
-9. The golden things of Finders Keepers: done. Code has `GoldenThings.ALL` and `GoldenThings.put`; the playground's board GOLDEN THINGS shows them with two thieves.
 10. **The finale's models,** F1 to F6 ([FINALE.md](FINALE.md) §6): done, with seats in layer 3's two final bosses as well.
-11. The miniature Cold Storage and Cache for the hub: done.
+11. The miniature Cold Storage for the hub: done.
 12. The melee and thrown weapons in 3D, Reply All among them: done.
-13. Layer 3's final bosses, the Thermostat and the Collector with its arm (BOSSES §41 and §43): done.
+13. Layer 3's final boss, the Thermostat (BOSSES §41): done. The Collector with its arm (§43) was done too and left with The Cache.
 14. The four locals of the layers (LOCALS §5): done.
-15. The six branch bosses of Cold Storage and The Cache: done. If a branch is reworked, its thread says here what its boss needs.
+15. The branch bosses of Cold Storage: done. The Cache's three left with it. If a branch is reworked, its thread says here what its boss needs.
 16. **The melee weapons with chains** ([m1b/arsenal.md](m1b/arsenal.md) §4c, style §3a). **Done** (2026-12-28): made in `art/items/melee_models.py`, seen in the game by a robot. No animation: the code swings them.
     - **Pointer** (`pointer`): a spear of about 2.9 blocks. The head is the mouse pointer, cream with a dark outline and an edge of teal light, its notch where the pole goes in. Leather in the middle, a clay foot.
     - **Tab and Shift** (`tab_shift`, and `shift` for the left hand): two curved swords of 1.6 blocks. The guard is a key of a keyboard, a wide one with Tab's arrows and a wider one with Shift's. The blades curve back like a shamshir.
@@ -484,13 +472,12 @@ glowmask in their fixed places, preview pictures, and a line of notes on anythin
 | D2 | **Digger** | 0.8 × 1.4 | A toy spade standing on its blade with a face on it. Only the handle shows while it digs | `blade`, `handle`, `face` | `rise` 0.8 s: only the handle, turning → bursts up at 0.1 s |
 | D3 | **Bucket** | 1.1 × 1.0 | An upturned bucket with six crab legs and two eyes in the gap. A real crab underneath when it comes off | `bucket`, `claw_left`, `claw_right`, `leg_1`–`6`, `eyes` | `throw` 0.8 s: bucket lifts, claw back → throws, bucket down again |
 
-**Batch E: Cold Storage and The Cache. Done.**
+**Batch E: Cold Storage. Done.**
 
 | # | Model | Box (blocks) | Silhouette | Parts that move | Telegraph → attack |
 |---|---|---|---|---|---|
 | E1 | **Drift** | 0.7 × 0.9 | A tin penguin with a wind-up key | `body`, `flipper_left`, `flipper_right`, `feet`, `key` | `slide` 0.8 s: leans back, key turning → flat on its belly (loop). `lying` 1.5 s (loop): on its belly, feet kicking |
 | E2 | **Cold Start** | 0.9 × 1.7 | A tall crew machine with its arms round itself, shivering. The block of ice is drawn by code (`ColdStartRenderer`), 1.15 × 2.0 | `body`, `arm_left`, `arm_right`, `legs` | `jump` 1.0 s: shakes, crouches → in the air for 0.45 s, lands. `idle` is the frozen pose |
-| E3 | **Evictor** | 0.8 × 0.8 | A hermit crab in a filing box with a drawer | `box`, `drawer`, `claw_left`, `claw_right`, `leg_1`–`6` | `throw` 0.7 s: claws back → throws. `pinch` 0.5 s: claws open → snap. What it carries hangs 0.55 over it, by code |
 
 Seventeen models. The three we had took a page of notes each; the briefs above are meant to be enough to start, and the thread doing the work decides the rest.
 

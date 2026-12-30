@@ -25,7 +25,7 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 |---|---|
 | The Sandbox: land, briefs 9 to 12, its enemies and songs, the way in from The Terraces now that a run can cross layers, the two Hookshot branches (PR 92) | Layer 1 revisions (7), the second combat set (The Sand Works), new items |
 | Small fixes from playtests, now the class screen and the maps | The hub's remaining people, errands and clothes for the pets |
-| Cold Storage and The Cache brought up to the first two layers, taken over from Gemini | Splitting the robot that plays runs |
+| Cold Storage brought up to the first two layers, taken over from Gemini | Splitting the robot that plays runs |
 
 **First in line when there is usage again** (james, playtest six):
 
@@ -133,8 +133,9 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
 
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
 4. **One big playtest with The Sandbox finished,** and what james says about it worked in.
-5. **Two worlds for layer 3, Cold Storage and The Cache.** A run draws one of them, after The Terraces and The Sandbox (**Decided**, james, 2026-12-28, for version 0.1.0). **Both are in real runs,** with their final bosses and the ending after them. No person has played them yet, their branches are thin, and the branch bosses stand on stand-in models. Cold Storage is rebuilt as a harbor town with three sled rides and waits for james ([its README](layers/cold_storage/README.md) §13 says what to ask). Claude has taken both over from Gemini to bring them up to the first two layers: Cold Storage's land, The Cache, and the branches each have a thread. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
-   **After 0.1.0** Cold Storage goes to layer 2 beside The Sandbox ([what that needs](layers/COLD_STORAGE_AS_LAYER_2.md)), and a new world, [The Fine Print](layers/fine_print/README.md), joins The Cache on layer 3 (**Decided**, james, 2026-12-28). **The Fine Print is in real runs,** as a third world for layer 3 until Cold Storage has moved: its land, three branches, the Dog-Ears and The Ghostwriter are built. Robots have won it, no person has played it. Next there: what james says, then the Loose Leaf and a fourth branch ([its README](layers/fine_print/README.md) §13).
+5. **Two worlds for layer 3, Cold Storage and The Fine Print.** A run draws one of them, after The Terraces and its layer 2 (**Decided**, james, 2026-12-28, for version 0.1.0, with The Cache where The Fine Print is now). **Both are in real runs,** with their final bosses and the ending after them. Cold Storage is rebuilt as a harbor town with three sled rides; james played it on 2026-12-29 ([its README](layers/cold_storage/README.md) §13). Claude took it over from Gemini to bring it up to the first two layers. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
+   **The Cache is out of the game** since 0.2.2 (**Decided**, james, 2026-12-30): its land and branches were Gemini's and not good enough, and nothing replaces it. Its elevator and the kraken that takes hold of it are kept for a later world (§3c).
+   **After 0.1.0** Cold Storage goes to layer 2 beside The Sandbox ([what that needs](layers/COLD_STORAGE_AS_LAYER_2.md)), and [The Fine Print](layers/fine_print/README.md) has layer 3 to itself until another world joins it (**Decided**, james, 2026-12-28). **The Fine Print is in real runs,** beside Cold Storage until that has moved: its land, three branches, the Dog-Ears and The Ghostwriter are built. Robots have won it, no person has played it. Next there: what james says, then the Loose Leaf and a fourth branch ([its README](layers/fine_print/README.md) §13).
 6. **Then** layer 4 and the boss layer. That is the first complete run. Two things here are firm and one is not (james, 2026-12-29):
    - **The structure stays:** layer 4 is one world that is always the same, "a big sprawling final layer" like the Great Plateau, and the ending follows it. james: "we wont want to change the game structure I think".
    - **The other ending stays:** a trial that unlocks a modifier, in place of the fight with Grok ([New World](layers/new_world/README.md) §6).
@@ -155,7 +156,6 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
 | Layer 2 | The Sandbox | **Built, in runs.** james has played it |
 | Layer 2 | The Frontier | **Built, in runs** since PR 263. Robots only, as far as the docs say |
 | Layer 2, after 0.1.0 | Cold Storage | **Built, in runs as layer 3.** james played it on 2026-12-29: the land is good, all its branches need serious revisions. The move to layer 2 is planned, not done ([what it needs](layers/COLD_STORAGE_AS_LAYER_2.md)) |
-| Layer 3 | The Cache | **Built, in runs** |
 | Layer 3 | The Fine Print | **Built, in runs.** Robots only |
 | Layer 3 | Latent Space | **Designed,** a future plan. Nothing built |
 | Layer 4 | New World | **Designed,** a future plan that may change after playtests. james has read it and changed it. Nothing built |
@@ -192,7 +192,6 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
 | The Sandbox | 2 spots, 3 buildings | 4, behind 4 plain doors | | The Sand Works: built, playground only until james has played it |
 | The Frontier | 2 on the land, no spots | 3 | | |
 | Cold Storage | 2 spots, 1 building each | 3 | | The Rink and Thaw, out of the draw |
-| The Cache | 1 spot, 1 building | 3 | | |
 | The Fine Print | 2 on the land, no spots | 1 | | A fourth branch is planned in its README |
 
 **The work,** in this order (**Claude's call**):
@@ -208,10 +207,9 @@ The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
    | The Sandbox | The Sand Works | A plain door | **Built.** Goes into the draw when james has played it |
    | The Frontier | **Proposed:** The Stockyard | A barn door | Gates that swing shut and pens that open: a fight you fence in |
    | Cold Storage | **Proposed:** The Cannery | A harbor shed | Conveyor floors, with crates riding them |
-   | The Cache | **Proposed:** The Bilge | A hatch | Water that rises and falls through the fight |
 
-   The three proposed ones are a start; whoever builds one picks its door first and may find a better idea. The Fine Print gets hand-built branches first.
-5. **More hidden branches by hand,** until every world has two more than it has doors. First where a run sees everything today: The Fine Print, then The Cache, Cold Storage and The Frontier.
+   The two proposed ones are a start; whoever builds one picks its door first and may find a better idea. The Fine Print gets hand-built branches first.
+5. **More hidden branches by hand,** until every world has two more than it has doors. First where a run sees everything today: The Fine Print, then Cold Storage and The Frontier.
 6. **Second buildings** for the spots that have one, as before (ROOMS §3b).
 
 Cold Storage's branches need their revisions first (§3a), and The Rink and Thaw may come back as variations once the sled rides are judged.
@@ -240,7 +238,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **The sand turtle in The Sandbox:** is the long way round worth riding, the seat in the corner worth the trip, and should The Challenge of the Mountain be up there? (**Claude's call,** [layers/sandbox/TURTLE.md](layers/sandbox/TURTLE.md) §2, §3). THE SANDBOX page: **Turtle asleep**, **Turtle wakes** | Yes to all three |
 | **The loop and layer 7:** five questions with a suggested answer each ([WHOLE_GAME.md](WHOLE_GAME.md) §8) | The suggestions. Nothing of it is built before the main game is done |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
-| **The next three sets:** The Stockyard, The Cannery, The Bilge? And the files sorted by world, then built in or hidden? (**Proposed**, §3b, ROOMS §3d) | Yes to both |
+| **The next two sets:** The Stockyard, The Cannery? And the files sorted by world, then built in or hidden? (**Proposed**, §3b, ROOMS §3d) | Yes to both |
 
 ## 6. Open, for a playtest to answer
 

@@ -85,7 +85,7 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Stacker | *Pigstep* | *otherside* |
 | Castle King | *Precipice* | *Creator* |
 
-**Layer 3.** Cold Storage is Lena Raine's. The Cache has the three songs C418 wrote for Minecraft's sea. The records run out here, so most bosses get a loud game song.
+**Layer 3.** Cold Storage is Lena Raine's. The records run out here, so most bosses get a loud game song. The three songs C418 wrote for Minecraft's sea, *Axolotl*, *Dragon Fish* and *Shuniji*, are free again since The Cache left: keep them for a world with a sea.
 
 | Where | Plays | To choose from |
 |---|---|---|
@@ -95,11 +95,6 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | Slippery Slope | *otherside* | *Chirp* |
 | Gradient Descent | *Pigstep* | *otherside* |
 | Thermostat | *Rubedo* | *Labyrinthine* |
-| The Cache, exploring | *Axolotl*, *Dragon Fish*, *Shuniji*, and *Ebb* and *Shores* for whoever has them (§3d) | *Aerie*, *Ancestry*, *Infinite Amethyst* |
-| Siphon | *Labyrinthine* | *Mellohi* |
-| Magpie | *So Below* | *Cat* |
-| Angler | *Deeper* | *Eld Unknown* |
-| Collector | *Chrysopoeia*, which means making gold | *Eld Unknown* |
 
 **The Fine Print** has what is left of 1.21.1's quiet songs that no other world uses: Kumi Tanioka's *yakusoku*, which means a promise, and three that C418 wrote for the menu. **The Frontier** has C418's oldest pieces, mostly piano, for "a piano somewhere". Both were stand-ins from other worlds until 2026-12-28. A song in **bold** is newer than our Minecraft (§3d): without its file, the next one in the row plays.
 
@@ -182,7 +177,7 @@ Before, the song began at full strength the moment the fight did, so it played o
 | *Broken Clocks* | | The Express | *Precipice* |
 | *Below and Above* | | To choose from, for The Express | *Strad* |
 | *Tears* (record) | | To choose from, for the tower in the last fight | *otherside* |
-| *Ebb*, *Shores* | fingerspit, 26.2 | The Cache, exploring: it had only three songs | *Axolotl*, *Dragon Fish* |
+| *Ebb*, *Shores* | fingerspit, 26.2 | Free: they were The Cache's | *Axolotl*, *Dragon Fish* |
 | *Memories*, *Nightly* | | The Frontier, exploring, at sundown | *Clark*, *Danny* |
 | *Home* | | To choose from, for the shore at the end of the road. *Sweden* stays first there: it is the hub's, and that is the point | *Sweden* |
 | **Bounce** (record) | | **MechaGrok** | *Pigstep* |
@@ -223,7 +218,7 @@ Before, the song began at full strength the moment the fight did, so it played o
 
 - **Water is found, not placed.** The client looks at the blocks round the player, a little each tick: falling water is a waterfall, a long narrow surface is a stream, a wide one has a shore. So a new level needs nothing, and it stays right when a tide rises
   or a pool freezes. At most three falls, two streams and one shore sound at once. A big fall is louder and deeper, and carries 40 blocks.
-- **Air:** every world has one quiet loop and a few things that come now and then (`sound/Air`). The Terraces: light wind, birds. The Sandbox: dry gusts, a creaking toy. Cold Storage: the loudest wind, cracking ice, the ship. The Cache: drips, bubbles, a whale far away.
+- **Air:** every world has one quiet loop and a few things that come now and then (`sound/Air`). The Terraces: light wind, birds. The Sandbox: dry gusts, a creaking toy. Cold Storage: the loudest wind, cracking ice, the ship. Under the sea (`DEEP`, only the parked deep today): drips, bubbles, a whale far away.
   The Fine Print: hardly any wind, pages that turn, a small bell. The Frontier: wind over the mesa, a sign that creaks, and one or two notes of a piano from somewhere. Its dust storm is the land's to build.
   The road: hollow. The hub: birds, or the hollow wind before Claude is saved. It goes by the level's biome, and is almost gone indoors. A sealed branch without sky has none.
 - **Focus.** Exploring you hear all of it. In a branch half of the water and a quarter of the air is left. In a fight nearly nothing: it goes in half a second and takes about six to come back. The music does its part already: calm songs fade out in a branch, and pause in a small fight.

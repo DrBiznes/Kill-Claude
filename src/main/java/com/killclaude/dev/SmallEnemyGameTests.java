@@ -17,7 +17,6 @@ import com.killclaude.enemy.DiggerEntity;
 import com.killclaude.enemy.EnemyTimings;
 import com.killclaude.enemy.OutlinerEntity;
 import com.killclaude.enemy.DriftEntity;
-import com.killclaude.enemy.EvictorEntity;
 import com.killclaude.enemy.Enemy;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.EnemyProjectiles;
@@ -1029,83 +1028,6 @@ public final class SmallEnemyGameTests {
         helper.runAtTickTime(175, () -> {
             check(helper, !cold.isFrozen() || cold.getEnemyState() == EnemyState.TELEGRAPH, "it sleeps on");
             s.done();
-        });
-    }
-
-    /** It takes what lies about and throws it at you. A hit makes it drop the thing, and dead it gives back more than it took. */
-    @GameTest(template = "empty", batch = "enemy_evictor", timeoutTicks = 700)
-    public static void evictorCarriesAndThrows(GameTestHelper helper) {
-        Stage s = new Stage(helper);
-        s.stand(0, -3);
-        ItemEntity coin = new ItemEntity(s.world, s.at(0, 0, 8).x, s.at(0, 0, 8).y, s.at(0, 0, 8).z, new ItemStack(ItemModule.TOKEN_COIN.get(), 3), 0, 0, 0);
-        coin.setNeverPickUp();
-        s.world.addFreshEntity(coin);
-        EvictorEntity crab = s.add(EnemyEntities.EVICTOR.get(), 0, 0, 5);
-        s.begin();
-        int[] step = {0};
-        helper.onEachTick(() -> {
-            if (step[0] == 0 && crab.isCarrying()) {
-                step[0] = 1;
-                helper.runAfterDelay(3, () -> check(helper, coin.isAlive() && coin.getY() > crab.getY() + 1, "it isn't over its head: " + coin.isAlive() + " " + coin.position().subtract(crab.position()) + " " + crab.isCarrying() + " " + crab.getEnemyState() + ", player " + s.player.position().subtract(crab.position())));
-            }
-            if (step[0] == 1 && s.player.getHealth() < s.player.getMaxHealth()) {
-                check(helper, Math.abs(s.player.getMaxHealth() - 3 - s.player.getHealth()) < 0.01, "the player has " + s.player.getHealth());
-                step[0] = 2;
-                s.stand(0, -5.5);
-            }
-            if (step[0] != 2 && step[0] != 3) return;
-            if (step[0] == 2 && coin.isAlive()) {
-                // Back to where only the crab can have it.
-                coin.setPos(crab.position().add(0, 0.2, 1));
-                coin.setDeltaMovement(Vec3.ZERO);
-                step[0] = 3;
-            }
-            if (step[0] == 3 && crab.isCarrying()) {
-                step[0] = 4;
-                strike(s.player, crab, 1, Vec3.ZERO);
-                check(helper, !crab.isCarrying() && coin.isAlive(), "hit, it holds on to it");
-                strike(s.player, crab, 500, Vec3.ZERO);
-                int all = s.world.getEntitiesOfClass(ItemEntity.class, crab.getBoundingBox().inflate(4), i -> i.getItem().is(ItemModule.TOKEN_COIN.get())).stream().mapToInt(i -> i.getItem().getCount()).sum();
-                check(helper, all >= 4, "of three Tokens it gave back " + all);
-                s.world.getEntitiesOfClass(ItemEntity.class, new AABB(s.base).inflate(24)).forEach(Entity::discard);
-                s.done();
-            }
-        });
-    }
-
-    /** A loose crate flies at you as well. A thief doesn't attack, and is gone with its loot. */
-    @GameTest(template = "empty", batch = "enemy_evictor_crate", timeoutTicks = 900)
-    public static void evictorThrowsCratesAndSteals(GameTestHelper helper) {
-        Stage s = new Stage(helper);
-        s.stand(0, -3);
-        BlockPos crateAt = BlockPos.containing(s.at(0, 0, 8));
-        com.killclaude.physics.PhysicsProps.CRATE.spawn(s.world, crateAt, crateAt, "test_evictor");
-        EvictorEntity crab = s.add(EnemyEntities.EVICTOR.get(), 0, 0, 5);
-        s.begin();
-        int[] step = {0};
-        helper.onEachTick(() -> {
-            if (step[0] == 0 && crab.isCarrying()) step[0] = 1;
-            if (step[0] == 1 && s.player.getHealth() < s.player.getMaxHealth()) {
-                float lost = s.player.getMaxHealth() - s.player.getHealth();
-                KillClaude.LOGGER.info("[test] an Evictor's crate took {}", lost);
-                check(helper, lost > 1 && lost <= 5, "a crate took " + lost);
-                com.killclaude.physics.PhysicsRegistry.remove(s.world, "test_evictor");
-                crab.discard();
-                step[0] = 2;
-                s.stand(0, -5.5);
-                ItemEntity gold = new ItemEntity(s.world, s.at(0, 0, 8).x, s.at(0, 0, 8).y, s.at(0, 0, 8).z, new ItemStack(net.minecraft.world.item.Items.GOLD_INGOT), 0, 0, 0);
-                s.world.addFreshEntity(gold);
-                float health = s.player.getHealth();
-                EvictorEntity thief = s.add(EnemyEntities.EVICTOR.get(), 0, 0, 5);
-                thief.setNoAi(false);
-                thief.steal(List.of(s.at(5, 0, 0), s.at(5, 0, 12)), thing -> {
-                    check(helper, thing == gold && s.player.getHealth() >= health, "it stole something else, or attacked");
-                    helper.runAfterDelay(2, () -> {
-                        check(helper, thief.isRemoved() && gold.isRemoved(), "it is still there");
-                        s.done();
-                    });
-                });
-            }
         });
     }
 

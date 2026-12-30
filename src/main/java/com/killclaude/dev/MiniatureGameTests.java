@@ -56,6 +56,23 @@ public final class MiniatureGameTests {
         helper.succeed();
     }
 
+    /** A profile from before 0.2.2 knows The Cache, which is no world any more: it loads, keeps it, and nothing stands for it. */
+    @GameTest(template = "empty", batch = "profile")
+    public static void aWorldThatLeftTheGameIsKept(GameTestHelper helper) {
+        ServerPlayer player = TestKit.fakePlayer(helper.getLevel());
+        Worlds.visit(player.getUUID(), "cache", UUID.randomUUID());
+        Worlds.beaten(player.getUUID(), "cache");
+        com.killclaude.meta.Branches.finish(player.getUUID(), "finders_keepers");
+        Worlds mine = Profiles.get(player, Worlds.PART);
+        TestKit.check(helper, mine.hasBeaten("cache") && Profiles.get(player, com.killclaude.meta.Branches.PART).has("finders_keepers"), "the profile forgot a world this build doesn't have");
+        TestKit.check(helper, com.killclaude.layout.Layers.find("cache") == null && MiniWorld.ALL.stream().noneMatch(world -> world.id().equals("cache"))
+                && com.killclaude.rooms.content.hub.HubKeepers.BAYS.stream().noneMatch(bay -> bay.world().equals("cache")), "The Cache still has a place");
+        for (int i = 0; i < MiniWorld.ALL.size(); i++) TestKit.check(helper, MiniWorld.stands(i, mine) == (MiniWorld.ALL.get(i).layer() <= 1), "a visit to a world that is gone opened the table of " + MiniWorld.ALL.get(i).id());
+        TestKit.check(helper, com.killclaude.sound.Tracks.world("cache") != null, "nothing plays where a world is gone");
+        TestKit.leave(player);
+        helper.succeed();
+    }
+
     /** Beaten on the first visit: first the sheet, then the rest, and then nothing more. */
     @GameTest(template = "empty", batch = "profile")
     public static void aWorldIsUncoveredStepByStep(GameTestHelper helper) {

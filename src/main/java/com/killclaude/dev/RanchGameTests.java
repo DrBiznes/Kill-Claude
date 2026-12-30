@@ -134,7 +134,8 @@ public final class RanchGameTests {
             for (long seed = 2; seed < 20; seed++) check(helper, com.killclaude.subagent.Lost.taskOf(layer.id(), seed) == first, layer.id() + " has more than one task");
             check(helper, seen.add(first), layer.id() + " has the task of another world: " + first);
         }
-        check(helper, seen.size() == com.killclaude.subagent.Lost.Task.values().length, "a task no world has: " + seen);
+        // A tune (ECHO) was The Cache's and is no world's now: the playground still has it.
+        check(helper, seen.size() == com.killclaude.subagent.Lost.Task.values().length - 1 && !seen.contains(com.killclaude.subagent.Lost.Task.ECHO), "a task no world has: " + seen);
         net.minecraft.core.BlockPos corner = net.minecraft.core.BlockPos.containing(com.killclaude.rooms.content.hub.HubRanch.ERRANDS).offset(0, -1, -1);
         for (int i = 0; i < Errand.values().length * com.killclaude.rooms.content.hub.HubRanch.ERRAND_WIDE; i++) {
             check(helper, com.killclaude.rooms.content.hub.HubRanch.errandAt(corner.offset(i, 0, 0)) == i / com.killclaude.rooms.content.hub.HubRanch.ERRAND_WIDE, "column " + i + " of the errand board");

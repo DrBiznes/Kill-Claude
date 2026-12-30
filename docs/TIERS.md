@@ -280,7 +280,7 @@ The table names only the guns with a trick of their own. The other 35 builds tha
 | Rare | **Zero-Shot**, **Attention Head**, **Backprop**, **Rollback**, **Swap Space**, **Site Map**, **Segfault**, **Failover Necklace**, **Circuit Breaker** | Recursion, Last Token |
 | Legendary | **Cascading Failure**, **Orphan Process**, **Fan-Out**, **Broadcast Storm**, **Blast Radius**, **Critical Path**, **Cherry-Pick** | System Prompt, Bottomless Context, Second Opinion (needs a new effect) |
 
-**Only in the locals' shops** ([LOCALS.md](LOCALS.md) §4), all Rare: **Pretraining**, **Overfitting**, **Frozen Weights**, **Token Limit**, **Regularization**, **Quick Draw**. No chest and no odds count them.
+**Only in the locals' shops** ([LOCALS.md](LOCALS.md) §4), all Rare: **Pretraining**, **Overfitting**, **Frozen Weights**, **Regularization**, **Quick Draw**. No chest and no odds count them. **Token Limit** was the sixth, sold in The Cache; it is in the chests' Rare pool since that world left (**Claude's call**, 2026-12-30).
 
 **Every item that moves you is Uncommon** (**Decided**, james, 2026-12-28), Tail Call too.
 

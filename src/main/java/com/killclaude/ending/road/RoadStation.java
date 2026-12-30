@@ -31,7 +31,6 @@ public final class RoadStation extends BasicStation {
     public List<StationButton> buttons() {
         return List.of(
                 StationButton.action("portal", "Portal home", "Claude goes in", player -> portal(player, "cold_storage")),
-                StationButton.action("portal_cache", "Portal home", "in The Cache", player -> portal(player, "cache")),
                 StationButton.action("all", "Play it", "from the start", player -> play(player, null)),
                 StationButton.action("crash", "Everything", "at once", player -> play(player, CRASH)),
                 StationButton.action("boss", "You become", "the boss", player -> play(player, BOSS)),

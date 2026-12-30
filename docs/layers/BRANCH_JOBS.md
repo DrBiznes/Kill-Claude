@@ -1,6 +1,6 @@
 # Branch jobs
 
-**J1's first two rooms are built** (PR 107). J1 goes on with Cold Storage, J2 goes with The Cache: whoever leads that world builds it. **J3 and J4 are drafts** and wait until james has played The Sandbox whole. james: "i think we could also have gemini work on combat branches unique and procedural system too" (2026-12-27).
+**J1's first two rooms are built** (PR 107). J1 went on with Cold Storage and was deleted there. **J2, Finders Keepers, left the game with The Cache in 0.2.2. J3 and J4 are drafts** and wait until james has played The Sandbox whole. james: "i think we could also have gemini work on combat branches unique and procedural system too" (2026-12-27).
 Which jobs there are and what is in them is **Claude's call**.
 
 Each row is a job for one agent, without the rest of its world. It is finished when it can be played from the playground. Its door in a world comes later, once james likes it. Rules, checks and pull requests: [../dev/OTHER_AGENTS.md](../dev/OTHER_AGENTS.md).
@@ -8,7 +8,6 @@ Each row is a job for one agent, without the rest of its world. It is finished w
 | # | Job | Kind | Where its design is | Its code | Size |
 |---|---|---|---|---|---|
 | **J1** | **The Rink** (deleted 2026-12-29, with Thaw: the sled courses took their doors) | Handmade combat branch | [Cold Storage](cold_storage/README.md) §4c, with §1 (three rules) and §7 | `rooms/content/branches/rink` | Six rooms, one boss |
-| **J2** | **Finders Keepers** | Handmade combat branch | [The Cache](cache/README.md) §7c, with §1 (three rules) and §8 | `rooms/content/branches/finders_keepers` | Six rooms, one boss |
 | **J3** | **The Cold Store** | Room set | §2 below | `rooms/content/sets/cold_store` | Ten rooms, two bosses |
 | **J4** | **The Engine Room** | Room set | §3 below | `rooms/content/sets/engine_room` | Ten rooms, two bosses |
 
@@ -58,7 +57,7 @@ Freed: the Forklift lifts the wool down from the top shelf. The Compressor blows
 
 ## 3. J4: The Engine Room
 
-Below the wreck, with everything still under steam: copper pipes, gauges, gratings, plank floors. Belongs to The Cache.
+Below decks, with everything still under steam: copper pipes, gauges, gratings, plank floors. It was drawn for The Cache; it is free for a world with a ship.
 
 **The twist: steam.** Valves with a wheel, at walls and on posts. Hit one, with any weapon: the pipe shakes for 0.8 s, a white field shows on the floor or wall, and a jet comes out for 2 s. It throws enemies 7 far or 6 up and does 10. A player it only pushes, for 1. After 6 s the valve is ready again and glows softly.
 
@@ -80,4 +79,4 @@ Freed: the Kettle makes tea and keeps the wool warm under its lid. The Gauge poi
 
 ## 4. Models for these
 
-The Goalkeeper and The Magpie are in their worlds' lists. For the sets: The Forklift, The Compressor, The Kettle, The Pressure Gauge, and a valve with a wheel if the Greenhouse's doesn't fit. They go into the queue (ENEMIES §8) when their job goes out, not before.
+For the sets: The Forklift, The Compressor, The Kettle, The Pressure Gauge, and a valve with a wheel if the Greenhouse's doesn't fit. They go into the queue (ENEMIES §8) when their job goes out, not before.

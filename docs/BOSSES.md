@@ -63,7 +63,6 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 | **The Terraces** | **The Tutorial** (§15). Built, with attacks of its own, and the bosses you freed come to help | **The Welcome Party** (**Proposed**): three party machines, and the Keeper is in one of them. Each round they mix themselves up like cups on a table. Hit the wrong one and it bursts into a fight; the right one opens. One against many, where The Tutorial is one big machine | More when both are fun |
 | **The Sandbox** | **The King of the Castle** (§30). Built. Whoever stands highest is king: climb its towers, and it jumps after you | One line in `SandboxLayer`, its class and its model | |
 | **Cold Storage** (layer 3) | **The Thermostat** (§40). A dial that swings between two tempers, and the floor with it: knock its needle back | | |
-| **The Cache** (layer 3) | **The Collector** (§42). Eight arms, each with something it took: make them let go | | |
 
 **Is it good enough to end a layer?** Ask of each: do you see it from far off before the fight? Does the arena change each round? Is there one moment you would tell a friend about? Does it look and sound bigger than any branch boss? Does the ending
 last as long as it deserves?
@@ -1555,7 +1554,9 @@ Hitbox 3.4 × 5.0. The dial about 76 px across and 20 deep. **Its two halves and
 
 ## 42. The Collector
 
-The Cache's first final boss (`CollectorEntity`, its floor `rooms/content/cache/HoardArena`, its arms `CollectorArmEntity`). It used to find what people had lost at sea and give it back. Then it stopped giving back. **Claude's call.** Built. A robot wins all three rounds with the blade in 2½ minutes; no person has played it. In its own arena (`CacheChest`) it reads well in the pictures. To try it: The Collector on The Cache's board, or `/killclaude run boss finale_collector`.
+**Not in the game.** It was The Cache's final boss and left with that world in 0.2.2 (ROADMAP §3c). The design below stays for a world with a sea, **Proposed**. Its models' sources are still in `art/models/collector.bbmodel` and `collector_arm.bbmodel`, with `art/scripts/collector.py` and `collector_arm.py`; its code (`CollectorEntity`, `CollectorArmEntity`, `HoardArena`) is in the history, last at commit `c4b69a66`. A robot won all three rounds there with the blade in 2½ minutes; no person played it.
+
+It used to find what people had lost at sea and give it back. Then it stopped giving back.
 
 An octopus of copper with a diving helmet for a head, sunk in the middle of the chest up to its window, and the Keeper looks out of that. Shut, nothing gets through the copper.
 

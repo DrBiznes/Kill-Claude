@@ -1,6 +1,5 @@
 package com.killclaude.layout;
 
-import com.killclaude.rooms.content.cache.CacheLayer;
 import com.killclaude.rooms.content.cold_storage.ColdStorageLayer;
 import com.killclaude.rooms.content.fine_print.FinePrintLayer;
 import com.killclaude.rooms.content.onboarding.Onboarding;
@@ -16,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Layers {
     private Layers() {}
 
-    public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER, ColdStorageLayer.LAYER, CacheLayer.LAYER, FinePrintLayer.LAYER,
+    public static final List<Layer> ALL = List.of(Onboarding.LAYER, SandboxLayer.LAYER, ColdStorageLayer.LAYER, FinePrintLayer.LAYER,
             com.killclaude.rooms.content.frontier.FrontierLayer.LAYER);
 
     /**
@@ -26,7 +25,7 @@ public final class Layers {
     public static final List<List<String>> ROUTE = List.of(
             List.of(Onboarding.LAYER.id()),
             List.of(SandboxLayer.LAYER.id(), com.killclaude.rooms.content.frontier.FrontierLayer.LAYER.id()),
-            List.of(ColdStorageLayer.LAYER.id(), CacheLayer.LAYER.id(), FinePrintLayer.LAYER.id()));
+            List.of(ColdStorageLayer.LAYER.id(), FinePrintLayer.LAYER.id()));
 
     /**
      * What comes after the last layer, in this order (docs/FINALE.md): long_way, then last_town. Each is a {@link Layer#stage}.
@@ -38,6 +37,12 @@ public final class Layers {
      * no run goes there, and nothing that counts the worlds of the game sees it.
      */
     public static final List<Layer> COURTS = List.of(com.killclaude.rooms.content.fine_print.LastPage.COURT);
+
+    /**
+     * A scene kept for a world that doesn't exist yet, on the least stage it needs. A {@link Layer#stage} that only the playground starts:
+     * no run goes there, and nothing that counts the worlds of the game or the stages of the ending sees it.
+     */
+    public static final List<Layer> PARKED = List.of(com.killclaude.rooms.content.parked.kraken.KrakenDeep.STAGE);
 
     /** The layers and stages this seed's run crosses, by id. */
     public static List<String> route(long seed) {
@@ -59,7 +64,7 @@ public final class Layers {
 
     /** A layer or a stage of the ending, or null. */
     public static @Nullable Layer find(String id) {
-        return Stream.of(ALL, ENDING, COURTS).flatMap(List::stream).filter(layer -> layer.id().equals(id)).findFirst().orElse(null);
+        return Stream.of(ALL, ENDING, COURTS, PARKED).flatMap(List::stream).filter(layer -> layer.id().equals(id)).findFirst().orElse(null);
     }
 
     public static Layer get(String id) {
@@ -70,7 +75,7 @@ public final class Layers {
 
     /** The layer a map belongs to, or null. */
     public static @Nullable Layer ofMap(String map) {
-        return Stream.concat(ALL.stream(), COURTS.stream()).filter(layer -> layer.maps().contains(map)).findFirst().orElse(null);
+        return Stream.of(ALL, COURTS, PARKED).flatMap(List::stream).filter(layer -> layer.maps().contains(map)).findFirst().orElse(null);
     }
 
     /** The maps of all of them. A stage of the ending is none. */
