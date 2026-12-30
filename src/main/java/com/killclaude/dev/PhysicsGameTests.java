@@ -67,6 +67,7 @@ public final class PhysicsGameTests {
     private static final BlockPos SABLE_WALKWAY = new BlockPos(-6, 90, -1);
     /** In the arena dimension, clear of the arena and of the walkway. */
     private static final BlockPos SABLE_TOOLS = new BlockPos(40, 110, 40);
+    private static final BlockPos SABLE_PUSH = new BlockPos(40, 110, 72);
 
     /**
      * M1c spike, first question: does Sable run next to our mod at all? A block handed to the bridge
@@ -649,6 +650,85 @@ public final class PhysicsGameTests {
                     moved, slid, let[1], SableBridge.mass(level, pushed[0]), stand[0].x - min.getX());
             check(helper, moved > 0.3, "walking into a crate moved it only " + moved);
             check(helper, slid < 1.0, "the crate slid on for " + slid + " blocks after the player stopped");
+            PhysicsRegistry.remove(level, owner);
+            server.getPlayerList().remove(player);
+            keepLoaded(level, min, false);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Walking into a crate (GAME_DESIGN §1b): it goes at about the walker's pace, evenly, straight away from the side they are at, without
+     * turning or tipping, and stays where they stop. Then at a slant: it still goes straight, and not along its side.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = SABLE, timeoutTicks = 300)
+    public static void sablePlayerPush(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        ServerLevel level = server.getLevel(KcIds.ARENA);
+        check(helper, level != null, "arena dimension missing");
+        String owner = "test/player_push";
+        PhysicsRegistry.remove(level, owner);
+        BlockPos min = SABLE_PUSH;
+        keepLoaded(level, min, true);
+        for (BlockPos pos : BlockPos.betweenClosed(min.offset(-3, -2, -3), min.offset(26, 6, 7))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        for (BlockPos pos : BlockPos.betweenClosed(min.offset(-1, -1, 0), min.offset(24, -1, 4))) level.setBlock(pos, Blocks.STONE.defaultBlockState(), 3);
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        Vec3[] stand = {new Vec3(min.getX() + 1.5, min.getY(), min.getZ() + 2.5)}, step = {Vec3.ZERO};
+        player.teleportTo(level, stand[0].x, stand[0].y, stand[0].z, Set.of(), -90f, 0f);
+        player.hasChangedDimension();
+        UUID crate = block(level, min.offset(6, 0, 2), com.killclaude.rooms.block.RoomBlocks.PUSH_CRATE.get(), owner);
+        check(helper, crate != null, "Sable assembled no crate");
+        java.util.List<Double> speeds = new java.util.ArrayList<>();
+        int[] tick = {0};
+        helper.onEachTick(() -> {
+            if (player.hasDisconnected() || player.isRemoved()) return;
+            tick[0]++;
+            stand[0] = stand[0].add(step[0]);
+            player.doTick();
+            player.setPos(stand[0]);
+            player.setDeltaMovement(Vec3.ZERO);
+            Vec3 speed = SableBridge.velocity(level, crate);
+            if (speed != null && tick[0] >= 54 && tick[0] <= 62) speeds.add(speed.x);
+        });
+        // A walk: 0.18 blocks a tick is 3.6 a second. The crate's side is 4.2 blocks ahead of the player's front. This player goes through
+        // a crate, as none with a client does, so it is a little slower than a crate may go and the crate can get out of its way.
+        helper.runAtTickTime(20, () -> step[0] = new Vec3(0.18, 0, 0));
+        double[] let = new double[2];
+        helper.runAtTickTime(62, () -> {
+            step[0] = Vec3.ZERO;
+            let[0] = SableBridge.position(level, crate).x;
+            double least = speeds.stream().mapToDouble(d -> d).min().orElse(0), most = speeds.stream().mapToDouble(d -> d).max().orElse(0);
+            double ahead = let[0] - 0.5 - (stand[0].x + 0.3), aside = Math.abs(SableBridge.position(level, crate).z - (min.getZ() + 2.5));
+            KillClaude.LOGGER.info("[smoke] player push: speeds {} ahead {} aside {} yaw {} tilt {} pushing {}", speeds, ahead, aside,
+                    SableBridge.yaw(level, crate), SableBridge.tilt(level, crate), com.killclaude.physics.PlayerPush.pushing(player));
+            check(helper, least > 3.2 && most < 4.2, "a pushed crate should go at about the walker's 3.6 blocks a second: between " + least + " and " + most);
+            check(helper, most - least < 0.6, "a pushed crate goes unevenly: between " + least + " and " + most + " blocks a second");
+            check(helper, ahead > -0.1 && ahead < 1.0, "the crate is " + ahead + " in front of its pusher");
+            check(helper, aside < 0.1, "pushed straight, the crate went " + aside + " to the side");
+            check(helper, Math.abs(SableBridge.yaw(level, crate)) < 0.1 && SableBridge.tilt(level, crate) < 0.1, "the pushed crate turned or tipped");
+            check(helper, com.killclaude.physics.PlayerPush.pushing(player), "the server does not say the player pushes");
+        });
+        helper.runAtTickTime(85, () -> {
+            double slid = SableBridge.position(level, crate).x - let[0], speed = SableBridge.velocity(level, crate).horizontalDistance();
+            KillClaude.LOGGER.info("[smoke] player push: slid {} after the stop, then {} blocks/s", slid, speed);
+            check(helper, slid < 0.35, "the crate slid on for " + slid + " blocks after the player stopped");
+            check(helper, speed < 0.1, "the crate still moves a second after the player stopped: " + speed);
+            check(helper, !com.killclaude.physics.PlayerPush.pushing(player), "the server says the player still pushes");
+            // Behind it again, a little to one side, and at it at a slant of 30 degrees.
+            Vec3 at = SableBridge.position(level, crate);
+            let[0] = at.x;
+            let[1] = at.z;
+            stand[0] = new Vec3(at.x - 1.6, min.getY(), at.z - 0.45);
+        });
+        helper.runAtTickTime(90, () -> step[0] = new Vec3(0.17, 0, 0.1));
+        helper.runAtTickTime(98, () -> step[0] = Vec3.ZERO);
+        helper.runAtTickTime(120, () -> {
+            Vec3 at = SableBridge.position(level, crate);
+            KillClaude.LOGGER.info("[smoke] player push at a slant: the crate went {} on and {} aside, yaw {}", at.x - let[0], at.z - let[1], SableBridge.yaw(level, crate));
+            check(helper, at.x - let[0] > 0.4, "pushed at a slant the crate went on only " + (at.x - let[0]));
+            check(helper, Math.abs(at.z - let[1]) < 0.15, "pushed at a slant the crate went " + (at.z - let[1]) + " along its side");
+            check(helper, Math.abs(SableBridge.yaw(level, crate)) < 0.15, "pushed at a slant the crate turned");
             PhysicsRegistry.remove(level, owner);
             server.getPlayerList().remove(player);
             keepLoaded(level, min, false);

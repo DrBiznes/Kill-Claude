@@ -228,6 +228,8 @@ public final class PlaygroundSelfTest {
             Map.entry("rooms", RoomScripts::rooms),
             // Just Tool Use, with a real client player holding the item.
             Map.entry("physics", PhysicsScripts::toolUse),
+            // A crate walked along by a real client, and the pose for it.
+            Map.entry("push", PushScript::push),
             // Just the weapon loot console, the shrine and Token Stream in hand.
             Map.entry("weapons", ItemScripts::weapons),
             // Layouts of The Firework Shed played from door to wool, KC_LAYOUTS of them.

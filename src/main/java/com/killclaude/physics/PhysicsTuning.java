@@ -57,14 +57,32 @@ public final class PhysicsTuning {
     /** Hits never drive a body faster than this along their own direction. */
     public static final double HIT_MAX_SPEED = 12.0;
 
-    // ---- Walking into things --------------------------------------------------------------------
-    /** Impulse per game tick (mass x blocks per second) a walking player puts into a body in the way. */
-    public static final double PUSH_IMPULSE = 1.2;
-    /** A pushed body is never pushed past this speed. */
-    public static final double PUSH_MAX_SPEED = 4.0;
-    /** Share of its speed a body loses each game tick once nobody pushes it any more, and for how long. 0 lets it slide on. */
-    public static final double PUSH_BRAKE = 0.12;
+    // ---- Walking into things (PlayerPush) -------------------------------------------------------
+    /** A pushed body goes at this share of its pusher's own pace, so they stay against it, and never faster than the most. */
+    public static final double PUSH_PACE = 0.95, PUSH_MAX_SPEED = 4.5;
+    /** Up to this mass a body goes at full pace. A heavier one goes slower by as much as it is heavier; over the most it ignores a walking player. */
+    public static final double PUSH_EASY_MASS = 1.0, PUSH_MAX_MASS = 3.0;
+    /** How fast a pushed body gains speed, and how fast it loses it when the pusher slows or lets go. Blocks per second, per second. */
+    public static final double PUSH_START = 20.0, PUSH_STOP = 30.0;
+    /** How far in front of a player a body may be to be taken by its side, in blocks. */
+    public static final double PUSH_REACH = 0.4;
+    /** Seconds a client may be behind: what a player does shows this late, so a body in hand is kept over a gap of twice this times its speed. */
+    public static final double PUSH_LAG = 0.2;
+    /** A body goes at most this much faster than its pusher comes after it, and only while they are within the lead (plus the lag) behind it. */
+    public static final double PUSH_AHEAD = 1.5, PUSH_LEAD = 0.15;
+    /** Share of a game tick's movement taken into the pusher's smoothed speed. */
+    public static final double PUSH_FOLLOW = 0.5;
+    /** Walking at a side less squarely than this (the cosine: 0.35 is 70 degrees off) is walking past it. */
+    public static final double PUSH_SQUARE = 0.35;
+    /** A pusher who stands still keeps a body that runs faster than this for so many game ticks, and a slower one, which has not started for them yet, for so many. */
+    public static final double PUSH_RUNNING = 1.5;
+    public static final int PUSH_KEPT_TICKS = 2, PUSH_START_KEPT_TICKS = 6;
+    /** While pushed, a body loses its spin and its speed to the side at these rates, per second: it slides and does not tumble. */
+    public static final double PUSH_CALM = 12.0, PUSH_STRAIGHT = 10.0;
+    /** Rising or falling faster than this, a body is not pushed or braked. */
+    public static final double PUSH_FALLING = 1.5;
+    /** For how long after the last push a body is braked. */
     public static final int PUSH_BRAKE_TICKS = 12;
-    /** Bodies heavier than this ignore a walking player. */
-    public static final double PUSH_MAX_MASS = 3.0;
+    /** Game ticks of pushing before the pose shows, and without before it goes. */
+    public static final int PUSH_POSE_IN_TICKS = 2, PUSH_POSE_OUT_TICKS = 4;
 }
