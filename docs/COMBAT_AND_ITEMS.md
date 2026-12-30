@@ -861,15 +861,15 @@ together, and four are a way to play. So every new item has to answer "what does
 
 | Build | Starters | Multipliers | Payoff | Weapons that suit it | Still missing |
 |---|---|---|---|---|---|
-| **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads. Cherry-Pick: nearly twice as many | Token Stream, Hot Path, Blade, Spark Wand | A way to heal from bleeding enemies |
+| **Bleed** | Memory Leak | Low Latency, Lucky Seed, Bug Report with Stack Trace | Segfault: it spreads. Cherry-Pick: nearly twice as many | Token Stream, Hot Path, Blade, Spark Wand | Garbage Collector fills it (§3f) |
 | **Crit** | High Confidence | Lucky Seed, Positive Feedback | **Critical Path:** every crit three times the hit. Segfault, Zero-Shot | Full Stop, Edge Case, Token Stream | A melee weapon that is about crits |
-| **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All: the storm reaches 8 blocks | A Rare, and a gun for close up |
-| **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | A Rare |
-| **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Wand, Hot Path, Breaking Change | A Common that starts it |
-| **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | A Common |
-| **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change | A Rare, a Legendary, and a second weapon |
-| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Reply All | A blow when you are low |
-| **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | A second item that counts them |
+| **Chain** (lightning, close to them) | Chain of Thought | Low Latency, Lucky Seed, Cherry-Pick | **Broadcast Storm:** one more enemy for every Chain of Thought | Blade, Reply All: the storm reaches 8 blocks | A gun for close up. Load Balancer is its Rare (§3f) |
+| **Missiles** | Webhook, Autocomplete | Lucky Seed, Low Latency, Retry | **Fan-Out:** three for every one. Orphan Process | Token Stream and Spark Wand for many, Long Context for huge ones | Callback is its Rare (§3f) |
+| **Burnout** (kills that go on) | Burn Rate, Warm Boot Band | Ember Wand, Hot Path, Bug Report | Cascading Failure, Orphan Process, **Blast Radius** | Ember Wand, Hot Path, Breaking Change | Overheat is its Common, Payload its multiplier (§3f) |
+| **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | First Impression is its Common (§3f) |
+| **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change | A second weapon. Jump Table, Hang Time and Terminal Velocity fill the rest (§3f) |
+| **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Reply All | Exception Handler fills it (§3f) |
+| **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | Package Manager, in the second wave (§3f) |
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 
 **What this asks of the weapons**
@@ -1000,9 +1000,71 @@ A pilot of six is built; no person has seen them yet.
 
 - **An item says what its hit is.** Besides melee, ranged, area and status, a hit carries tags: item, explosion, lightning, bolt, fire, cold, bleed, over time (`combat/HitTag`; which item makes what: `Passive.hitTags`). A new item asks for a tag, "your explosions are a block wider", and never for another item's name. What shows a hit hangs on the same tags.
 - **A hit remembers what led to it** (`DamageEvent.chain`), which is how nothing is set off twice. Kills are the exception on purpose: Cascading Failure and Orphan Process start a new chain with every enemy that falls, or a room would not clear itself.
-- **Statuses are one list** (`combat/status/Status`): bleed, burn, cold, mark. `Statuses` puts them on, counts them, and tells whoever listens. A new one, shock for the Chain build, is one more line there, and Bug Report counts it without being told.
+- **Statuses are one list** (`combat/status/Status`): bleed, burn, cold, mark, shock. `Statuses` puts them on, counts them, and tells whoever listens. A new one is one more line there, and Bug Report counts it without being told: shock and frost came that way (§3f).
 - **A weaker fire on a stronger one burns as the stronger.** Before, the first fire kept its strength whatever came after.
 - **Every weapon can have its own proc coefficient.** Spells and melee moves had one; guns now do too (`GunTuning.PROC_COEFFICIENTS`, by build). All guns are still at 1, so nothing plays differently yet: which gun gets less is a question for the item design.
+
+### 3f. Items 2.0: the new items
+
+**Decided** by james, 2026-12-29: both waves below are what we add, the first wave first. The numbers are **Claude's call**, first guesses for playtest. An item is "built" only where the last column says so; status is in ROADMAP.
+
+Every one answers the question of §3a, "what does it do for something I already carry?", and asks for a sort of hit or a status (§3e), never for another item by name. The pool goes from 60 to 86.
+
+**Two new statuses** (`combat/status/Status`). Bug Report counts both.
+
+| Status | What it does | Limits |
+|---|---|---|
+| **Shock** | A shocked enemy passes 25% of every hit it takes to the nearest other enemy within 6 blocks, as lightning. That lightning starts other items at a quarter of their chance, and never passes on from a second shocked enemy | Lasts 4 seconds. Bleeding and fire are not passed on |
+| **Frost** | Each chill slows by 15% for 4 seconds. The fifth freezes the enemy solid for 2 seconds: it neither moves nor attacks | A boss, or anything too heavy to throw, is slowed and never frozen. After a freeze no chill takes for 6 seconds |
+
+**The first wave: fourteen that fill the holes of the builds table.**
+
+| Item | Tier | One copy | More copies | For | Trigger or tag |
+|---|---|---|---|---|---|
+| **Overheat** | Common | 10% chance that a hit sets the enemy on fire: 3 damage a second for 3 seconds | Chance, up to 60% | Burnout | On hit, by chance |
+| **First Impression** | Common | +50% damage to an enemy above 90% health | +50% each | Sniper | Modify hit |
+| **Static Charge** | Common | Every 5th hit of your own shocks the enemy | Shock lasts 2 seconds longer each | Chain, Rapid | On hit, counted |
+| **Freeze Frame** | Common | 15% chance that a hit adds a chill | Chance, up to 60% | Frost | On hit, by chance |
+| **Cache Hit** | Common | A kill gives half a golden heart, up to 2 hearts. They fade 10 seconds after the last kill | +1 heart to the limit each | Brawler, melee | On kill |
+| **Checkpoint** | Common | Clearing a room heals 2 hearts | +2 hearts each | Everyone | On room clear |
+| **Unit Test** | Uncommon | A crit heals half a heart, once a second | Half a heart more each | Crit, Bleed | On crit |
+| **Garbage Collector** | Uncommon | An enemy that falls while bleeding heals 1 heart | +1 heart each | Bleed | On kill, asks for bleed |
+| **Payload** | Uncommon | Your explosions reach 1 block further and hit 20% harder | +20% damage each; half a block each, up to 2.5 | Burnout, grenades | Asks for the explosion tag |
+| **Jump Table** | Uncommon | A double jump sends out a ring: 6 damage within 3 blocks, and a push | +6 damage each | Sky | On jump |
+| **Callback** | Rare | A bolt that defeats its enemy flies on to the next one | One more enemy each | Missiles | Asks for the bolt tag |
+| **Load Balancer** | Rare | Lightning jumps to 2 more enemies, and each jump hits 15% harder than the one before | +2 jumps each | Chain | Asks for the lightning tag |
+| **Exception Handler** | Rare | Below 30% health: +40% damage and attack speed | +20% each | Brawler | Every tick |
+| **Hang Time** | Rare | In the air: +25% attack speed and fire rate. A kill in the air gives the double jump back | +15% each | Sky | Every tick, on kill |
+
+Notes on the first wave:
+- **Load Balancer is not what was first said.** "Lightning loses nothing as it jumps" meant nothing: Chain of Thought never lost any. So it grows as it goes.
+- **Payload reaches everything tagged an explosion:** Blast Radius, Cascading Failure, Backprop, Circuit Breaker, Gradient Descent, Jump Table's ring, and grenades. A new explosive item gets it without a line of code.
+- **Healing is small and capped by time or by kills** (Unit Test once a second, Checkpoint once a room). The Medic build stays the one that heals a party.
+- **Golden hearts of Cache Hit and the Failover Necklace add up** and are one bar.
+
+**The second wave: twelve, the big ones and the triggers nothing uses yet.** Not built.
+
+| Item | Tier | One copy | For | Trigger or tag |
+|---|---|---|---|---|
+| **Last Token** | Rare | The last shot of a magazine does triple damage | Guns, Sniper | On empty |
+| **Recursion** | Rare | 15% chance that a spell casts again | Wands | On cast |
+| **Flush** | Uncommon | Finishing a reload blasts everyone within 3 blocks | Guns up close, Payload | On reload, explosion |
+| **Follow-Through** | Uncommon | Every third swing sends a wave ahead of the blade | Melee | On swing |
+| **Thermal Throttle** | Uncommon | Chilled enemies hit 20% softer and take 15% more | Frost | On weakness, asks for cold |
+| **Root Access** | Uncommon | +20% damage to bosses and elites | Sniper | Modify hit |
+| **Stress Test** | Uncommon | +5% damage for each enemy within 6 blocks, up to 30% | Brawler | Every tick |
+| **Package Manager** | Rare | Every fifth different item you pick up brings a free copy of a Common you carry | Collector | On pickup |
+| **Deep Freeze** | Legendary | A hit of 25 or more shatters a frozen enemy: 20% of its health, and an ice blast round it | Frost, the bands, Sniper | On hit, asks for frozen |
+| **Power Surge** | Legendary | A shocked enemy that falls leaves a storm for 3 seconds | Chain | On kill, asks for shock |
+| **Terminal Velocity** | Legendary | Landing hits three times as hard and twice as wide; a kill with it launches you again | Sky | On land |
+| **Race Condition** | Legendary | 10% of your hits land twice, and the second sets everything off again | Every proc build | On hit |
+
+- **Race Condition is the one to watch.** It multiplies every other item. Its second hit is in the chain of the first, so it can't start itself, and it never doubles a hit an item made.
+- **Each wave-two Legendary needs an effect of its own** (the shatter, the storm, the second landing) before it is worth building.
+
+**Left out, on purpose.** Cursed items (Rate Limit, Temperature 2.0, Hallucination) come only from Claude's deals and belong to the director work. No item that is used with a key (vanilla-native controls). New weapons are the weapons list's.
+
+**Looks.** Every new item gets an icon, a worn model and, where it does something in the world, an effect, in the style james approved on 2026-12-29 (`docs/m2b/items.md`, "Worn on the body"). Sonnet agents make them; none may overlap another item by more than a cubic pixel (`art/items/worn_overlaps.py`).
 
 ## 4. Enemies
 
