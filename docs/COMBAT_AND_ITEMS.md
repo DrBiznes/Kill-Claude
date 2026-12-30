@@ -583,7 +583,8 @@ it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
 - Never platforms, never fixed or kinematic parts, never players or enemies. One exception: an enemy that sits in the ground to be pulled out
   (`GrabTarget`, the Stub, ENEMIES §4). A grab on it pulls it out and holds nothing.
 - The held object floats 2.5 blocks in front of you, pulled there by a spring force rather than
-  teleported. It still collides, so it can't pass through walls and can be knocked out of your grip.
+  teleported. It still collides, so it can't pass through walls and can be knocked out of your grip. Carried
+  low against a step of one block it goes up over it by itself (`PhysicsTuning.HOLD_STEP`).
 - Mass limit: up to 1.0 cube-mass lifts freely, up to 3.0 drags along the floor, anything heavier
   won't move.
 - Two players grabbing the same object add their pull. Heavy co-op lifts are possible, and a solo
@@ -597,7 +598,8 @@ it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
   camera"). The throw goes from where the object floats to the point your look ends on, and is aimed above that by what the object falls on
   the way. So you aim at the enemy or the hole in the wall, not over it. All of the drop is allowed for up to 14 blocks, less and less up to 24,
   none beyond, and none with the look on nothing: a far throw is straight and falls short. An enemy is aimed at its middle, a small one high
-  enough that the crate doesn't meet the floor first.
+  enough that the crate doesn't meet the floor first. A big one with one place to hit
+  (`ThrowTarget`, the Player Piano's open top) takes every throw there that is aimed at it or just over it, from any distance.
 - **Seen from behind, the crosshair looks through what you hold** (`CameraClient.through`, CAMERA §3). Until 0.2.3 its line ended on the crate
   in front of you, the look was turned onto that, and throws left about 17° to one side of the crosshair.
 - **A square hit on a small enemy counts.** The crate shoved it along before the damage was worked out, and the two seemed to travel together.

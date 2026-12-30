@@ -83,6 +83,7 @@ final class LastCallRobot {
             LiveSite live = on(() -> run.sites().stream().filter(s -> s.site.id.equals(LastCall.ID)).findFirst().orElseThrow());
             waitTicks(60);
             check(on(() -> ToolServer.has(me())), "button " + wave + " starts without Tool Use");
+            check(on(() -> live.isCleared("bar")), "button " + wave + " asks for the fight in the bar");
             if (wave == 0) {
                 Vec3 at = on(() -> me().position().subtract(origin(live)));
                 check(at.z > 140 && at.z < 166, "the stockroom's button leads to " + at);
@@ -106,52 +107,61 @@ final class LastCallRobot {
     }
 
     /**
-     * The stockroom: one keg is carried onto its brass plate with Tool Use, by hand; the other is set there. The shutter goes up,
-     * and stays up once the robot is through.
+     * The stockroom, all by hand with Tool Use: the first keg onto the locker's plate, the second out of the locker and onto a plate
+     * before the shutter, and the first one moved to the other. The shutter goes up, and stays up once the robot is through.
      */
     private static void stock(Run run, LiveSite live) {
-        act(() -> run.teleport(me(), live.site.world(new Vec3(-0.5, 1, 143.5)), 0));
-        until("the stockroom's kegs", 400, () -> live.bodyId("stock_0") != null && live.bodyId("stock_4") != null);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(0.5, 2, 167.5));
+        act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 141.5)), 0));
+        until("the stockroom's kegs", 400, () -> live.bodyId("stock_0") != null && live.bodyId("stock_1") != null);
         waitTicks(20);
         quick("last_call_stock");
-        act(() -> run.teleport(me(), live.site.world(new Vec3(-3.5, 1, 150.5)), 0));
-        check(shut(live, "stock_out"), "the stockroom's shutter is up before a keg was moved");
-        // The keg on the floor, brought near, then up onto the stand with Tool Use: look at it, grab, look over the plate, let go.
-        check(on(() -> live.putBody("stock_0", live.site.world(new net.minecraft.core.BlockPos(-3, 1, 153)))), "no room for a keg by the stand");
-        waitTicks(10);
-        java.util.UUID keg = live.bodyId("stock_0");
-        PlaygroundSelfTest.aimAt = () -> SableBridge.position(live.level, keg);
-        waitTicks(8);
-        boolean grabbed = on(() -> GrabController.grab(me()));
-        // Lifted clear of the step by looking up, over it, then up after it, as a player hops up, and down onto the plate.
-        Vec3 high = live.site.world(new Vec3(-6.5, 5.5, 154.5)), over = live.site.world(new Vec3(-6.5, 2.8, 154.5));
-        PlaygroundSelfTest.aimAt = () -> high;
-        waitTicks(20);
-        act(() -> run.teleport(me(), live.site.world(new Vec3(-3.7, 1, 154.5)), 90));
-        waitTicks(20);
-        act(() -> run.teleport(me(), live.site.world(new Vec3(-4.5, 2, 154.5)), 90));
-        waitTicks(10);
-        PlaygroundSelfTest.aimAt = () -> over;
-        waitTicks(20);
-        if (grabbed) quick("last_call_stock_holds_a_keg");
-        Vec3 held = on(() -> SableBridge.position(live.level, keg).subtract(origin(live)));
-        act(() -> GrabController.release(me()));
-        waitTicks(30);
-        log("  last call: the keg was held at {} and lies at {}, its plate is at (-6.5, 2, 154.5)", held, on(() -> SableBridge.position(live.level, keg).subtract(origin(live))));
-        boolean byHand = on(() -> HeldPlates.down(live, "treadle_0"));
-        log("  last call: the stockroom's first keg was {} (grabbed {})", byHand ? "set on its plate by hand with Tool Use" : "NOT set by hand, so it is put there", grabbed);
-        if (!byHand) act(() -> live.putBody("stock_0", live.site.world(new net.minecraft.core.BlockPos(-7, 2, 154))));
+        check(shut(live, "stock_out") && shut(live, "locker"), "a shutter in the stockroom is up before a keg was moved");
+        carry(run, live, "stock_0", "locker_plate", new Vec3(-5.5, 2.4, 147.5), new Vec3(0.5, 1, 148), new Vec3(-2.5, 1, 147.5));
+        until("the locker to open", 100, () -> !shutNow(live, "locker"));
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(9.5, 1.5, 147.5));
+        act(() -> run.teleport(me(), live.site.world(new Vec3(2.5, 1, 145.5)), -90));
+        waitTicks(12);
+        quick("last_call_stock_locker");
+        carry(run, live, "stock_1", "treadle_1", new Vec3(6.5, 2.4, 158.5), new Vec3(5.5, 1, 147.5), new Vec3(6.5, 1, 151.5), new Vec3(6.5, 1, 155.5));
         check(shut(live, "stock_out"), "one keg of two lifted the shutter");
-        act(() -> live.putBody("stock_1", live.site.world(new net.minecraft.core.BlockPos(7, 2, 154))));
+        carry(run, live, "stock_0", "treadle_0", new Vec3(-5.5, 2.4, 158.5), new Vec3(-2.5, 1, 147.5), new Vec3(-2.5, 1, 151.5), new Vec3(-5.5, 1, 155.5));
         until("the shutter to go up", 200, () -> !shutNow(live, "stock_out"));
+        check(shut(live, "locker"), "the locker stands open without its keg");
         PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(0.5, 2, 167.5));
-        act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 158.5)), 0));
-        waitTicks(10);
+        act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 151.5)), 0));
+        waitTicks(12);
         quick("last_call_stock_open");
         act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 168.5)), 0));
         until("the shutter to stay up", 200, () -> live.facts().has(HeldPlates.FACT, "treadle_0"));
         PlaygroundSelfTest.aimAt = null;
-        check(byHand, "no keg was set on a brass plate by hand");
+    }
+
+    /** Takes hold of a keg from the first of these spots, walks along the others looking at the plate, and lets go. No keg is put anywhere for the robot. */
+    private static void carry(Run run, LiveSite live, String keg, String plate, Vec3 onto, Vec3... way) {
+        java.util.UUID id = live.bodyId(keg);
+        PlaygroundSelfTest.aimAt = () -> SableBridge.position(live.level, id);
+        act(() -> run.teleport(me(), live.site.world(way[0]), 0));
+        waitTicks(12);
+        check(on(() -> GrabController.grab(me())), "no grip on " + keg);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(onto);
+        waitTicks(12);
+        for (int leg = 1; leg < way.length; leg++) {
+            Vec3 from = way[leg - 1], to = way[leg];
+            int hops = (int) Math.ceil(from.distanceTo(to) / 0.4);
+            for (int hop = 1; hop <= hops; hop++) {
+                Vec3 spot = from.lerp(to, hop / (double) hops);
+                act(() -> run.teleport(me(), live.site.world(spot), me().getYRot()));
+                waitTicks(2);
+            }
+        }
+        waitTicks(20);
+        quick("last_call_stock_" + plate);
+        act(() -> GrabController.release(me()));
+        waitTicks(20);
+        Vec3 lies = on(() -> SableBridge.position(live.level, id).subtract(origin(live)));
+        log("  last call: {} let go over {} lies at {}", keg, plate, lies);
+        check(on(() -> HeldPlates.down(live, plate)), keg + " was carried to " + plate + " by hand and doesn't hold it down: it lies at " + lies);
     }
 
     /**
@@ -185,7 +195,8 @@ final class LastCallRobot {
             if (round == 3 && on(() -> LastCall.lidShut(live))) {
                 if (shots.add("shutter")) {
                     PlaygroundSelfTest.aimAt = () -> boss.top();
-                    waitTicks(6);
+                    act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 208.5)), 0));
+                    waitTicks(12);
                     quick("last_call_piano_r3_shutter");
                 }
                 // Kegs 4 and 5 are the pedals' own. Whichever pedal is bare gets its keg again.
@@ -196,7 +207,11 @@ final class LastCallRobot {
                     pedals++;
                 }
                 until("the piano's shutter to go up", 200, () -> !LastCall.lidShut(live) || boss.isFreed());
-                if (shots.add("lifted")) quick("last_call_piano_r3_lifted");
+                if (shots.add("lifted")) {
+                    waitTicks(12);
+                    quick("last_call_piano_r3_lifted");
+                    act(() -> run.teleport(me(), stand, 0));
+                }
                 PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
             }
             if (state == EnemyState.RECOVER) {

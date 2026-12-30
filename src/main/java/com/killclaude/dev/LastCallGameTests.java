@@ -169,6 +169,9 @@ public final class LastCallGameTests {
                     stand(0.5, 1, 143.5);
                     if (!all("stock_", 2) || live.bodyId("stock_chair_0") == null || ticks < 20) return;
                     check(helper, !open("stock_out") && !open("locker"), "a shutter is up before anybody touched a keg");
+                    stand(5.5, 1, 147.5);
+                    look(SableBridge.position(level, live.bodyId("stock_1")));
+                    check(helper, !GrabController.grab(ann), "Tool Use takes the keg through the locker's bars");
                     put("stock_chair_0", LOCKER);
                     next();
                 }

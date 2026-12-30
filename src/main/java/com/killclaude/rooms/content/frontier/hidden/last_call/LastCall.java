@@ -57,6 +57,8 @@ public final class LastCall {
     private static final int[][] TREADLES = {{-6, 158}, {6, 158}};
     /** The locker's plate, across the room from it: {x, z}. */
     private static final int[] LOCKER = {-6, 147};
+    /** The locker's front: seen through from the door, and nothing is grabbed through it. */
+    private static final BlockState BARS = Blocks.IRON_BARS.defaultBlockState().setValue(BlockStateProperties.NORTH, true).setValue(BlockStateProperties.SOUTH, true);
     /** The brass that joins a plate to what it works. */
     private static final BlockState BRASS = Blocks.GOLD_BLOCK.defaultBlockState();
     /** What the bar is shut with, here and over the piano. */
@@ -262,8 +264,8 @@ public final class LastCall {
 
     /**
      * 4. The stockroom, and nobody to fight: last call, and the bar's shutter is down across the way on. Two brass plates before it
-     * hold it up for as long as a keg stands on each, and there is one keg. The other is in a locker with a shutter of its own, which
-     * a third plate holds up. So the first keg opens the locker, and the turn is to see that it needn't stay there: once the second
+     * hold it up for as long as a keg stands on each, and there is one keg. The other is in a locker behind bars, which
+     * a third plate opens. So the first keg opens the locker, and the turn is to see that it needn't stay there: once the second
      * is out, it is free. The plates are a block up, so that no keg is pushed onto one.
      */
     private static void stockroom(Site site, Sculpt s) {
@@ -278,7 +280,7 @@ public final class LastCall {
             lamp(s, x, z, F + 6, F + 9);
         }
         Halls.heldDoor(site, "stock_out", Direction.SOUTH, plates);
-        // The locker on the right with its plate across from it, and the brass between them right in front of whoever comes in.
+        // The locker on the left as you come in, with its plate across from it, and the brass between them right in front of whoever comes in.
         int lz = LOCKER[1];
         brass(site, s, "locker_plate", LOCKER[0], lz, new int[][] {{LOCKER[0] + 3, lz, 7, lz}});
         lamp(s, LOCKER[0], lz, F + 6, F + 9);
@@ -287,7 +289,7 @@ public final class LastCall {
         s.set(12, F + 2, lz, s.look.light);
         s.box(9, F - 1, lz - 1, 11, F - 1, lz + 1, s.look.light);
         s.box(8, F + 4, lz - 2, 12, F + 4, lz + 2, Sculpt.slab(Blocks.DARK_OAK_SLAB, false));
-        site.door("locker", 8, F, lz - 1, 8, F + 2, lz + 1, SHUTTER, true);
+        site.door("locker", 8, F, lz - 1, 8, F + 2, lz + 1, BARS, true);
         Halls.heldGate(site, "locker", Direction.EAST, 4, "locker_plate");
         Halls.crate(site, s, "stock_0", 0, F, 151);
         Halls.crate(site, s, "stock_1", 10, F, lz);
