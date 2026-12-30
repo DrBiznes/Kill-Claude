@@ -45,6 +45,10 @@ public final class RoomBlocks {
     public static final DeferredBlock<Block> GOAL_MARK = BLOCKS.registerSimpleBlock("goal_mark",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.COPPER).lightLevel(state -> 7));
 
+    /** The wood of The Frontier's water tower, with its hoops. */
+    public static final DeferredBlock<TankStaveBlock> TANK_STAVE = BLOCKS.registerBlock("tank_stave", TankStaveBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0f, 3600000.0f).noLootTable().sound(SoundType.WOOD));
+
     /** The end of a chain that can be pulled, in the colour of what it moves. */
     public static final DeferredBlock<PullHandleBlock> PULL_HANDLE = BLOCKS.registerBlock("pull_handle", PullHandleBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().sound(SoundType.CHAIN).lightLevel(state -> 9));

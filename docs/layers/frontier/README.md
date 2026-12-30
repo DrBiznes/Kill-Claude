@@ -72,7 +72,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Door: Last Call** | (−24, 86), 10 | 64 | The saloon's swing doors. §5c |
 | **Wanted board: Reroll Shrine** | (−14, 60), 5 | 64 | Outside the sheriff's office |
 | **The Lint Trap** | (20, 52), 6 | 64 | The locals' shop, §6a |
-| **The Station: arena, monument** | (0, 0), 34 | 66 | A turntable in a yard, §4. The monument is the station's water tower over the line: each wool paints one hoop of its tank ([MONUMENT.md](../onboarding/MONUMENT.md)) |
+| **The Station: arena, monument** | (0, 0), 34 | 66 | A turntable in a yard, §4. The monument is the station's water tower beside the line: each wool paints one hoop of its tank ([MONUMENT.md](../onboarding/MONUMENT.md)) |
 | **The Derby: the ranch** | (138, 62), 58 | 64 | A branch on the map, and it needs the room: an oval track 104 by 68, a barn, a paddock. §5b |
 | **Combat shrine: the corral** | (−112, 124), 14 | 64 | A round pen of split rails on packed earth |
 | **Boot Hill: mountain shrine** | (−152, −22), 7 | 96 | On top of a fin, among crooked crosses with jokes on them. The way up is the fin's own back: a ramp of bare rock 4 wide, and a horse will take it |
