@@ -39,6 +39,8 @@ public final class LevelGameTests {
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void levelsAreSound(GameTestHelper helper) {
         List<String> problems = TestKit.inEveryLevel(LevelChecks::run);
+        // Which platforms go up and down, and what keeps things from under them (ROOM_KIT §5a).
+        TestKit.inEveryLevel(com.killclaude.rooms.level.Guards::describe).forEach(line -> KillClaude.LOGGER.info("[levels] lift {}", line));
         problems.forEach(p -> KillClaude.LOGGER.error("[levels] {}", p));
         helper.assertTrue(problems.isEmpty(), problems.size() + " problems in the levels, first: " + (problems.isEmpty() ? "" : problems.get(0)));
         helper.succeed();

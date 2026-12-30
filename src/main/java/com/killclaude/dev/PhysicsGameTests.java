@@ -16,6 +16,7 @@ import com.killclaude.items.tool.Tool;
 import com.killclaude.physics.GrabController;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.PhysicsRegistry;
+import com.killclaude.physics.PlatformGuard;
 import com.killclaude.physics.PhysicsTuning;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.level.Levels;
@@ -192,6 +193,7 @@ public final class PhysicsGameTests {
         // Only here: every finished test has a humming beacon.
         AABB near = new AABB(-16, 80, 0, 17, 125, 33);
         int[] sounds = {0};
+        List<UUID> lifts = new java.util.ArrayList<>();
         Consumer<PlayLevelSoundEvent.AtPosition> count = event -> { if (event.getLevel() == level && near.contains(event.getPosition())) sounds[0]++; };
         helper.runAtTickTime(5, () -> {
             for (int i = 0; i < 3; i++) {
@@ -207,8 +209,12 @@ public final class PhysicsGameTests {
                 UUID lift = PhysicsRegistry.track(level, owner, SableBridge.assemble(level, from, to, from, null));
                 SableBridge.setMass(level, lift, body.mass());
                 KinematicMover.start(level, lift, body.path());
+                // As in a level: what stands under them while they are up must never be in their way down.
+                PlatformGuard.watch(level, lift, from, to, 0.05, 9);
+                lifts.add(lift);
             }
         });
+        helper.runAtTickTime(120, () -> check(helper, PlatformGuard.standing(level, lifts.get(0)) > 0, "the lift of Moving Parts that leaves a hole in the floor has no guard under it"));
         // Four times up and down.
         helper.runAtTickTime(850, () -> {
             NeoForge.EVENT_BUS.unregister(count);
@@ -216,6 +222,77 @@ public final class PhysicsGameTests {
             PhysicsRegistry.remove(level, owner);
             keepLoaded(level, SABLE_MASS, false);
             check(helper, sounds[0] < 20, "the lifts of Moving Parts knock against the level: " + sounds[0] + " sounds");
+            helper.succeed();
+        });
+    }
+
+    private static final BlockPos SABLE_GUARD = new BlockPos(72, 100, 136);
+
+    /**
+     * A lift in a hole in the floor, and a crate that is pushed at the hole for as long as the lift is away: it must never
+     * get into the hole or under the deck, and the lift must come back down to where it started, twice. Without the
+     * guard the crate lies in the hole after one round and the lift rests on it, most of a block too high.
+     */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = SABLE, timeoutTicks = 500)
+    public static void sableNothingGetsUnderALift(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        String owner = "test/guard";
+        PhysicsRegistry.remove(level, owner);
+        BlockPos min = SABLE_GUARD, max = min.offset(2, 0, 2);
+        keepLoaded(level, min, true);
+        for (BlockPos p : BlockPos.betweenClosed(min.offset(-5, -1, -5), max.offset(5, 8, 5))) level.setBlock(p, (p.getY() <= min.getY() ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 3);
+        UUID[] made = new UUID[2];
+        Vec3[] start = new Vec3[1];
+        // What an earlier run that failed left here comes out of storage with the chunks, a few ticks on.
+        helper.runAtTickTime(5, () -> {
+            SableBridge.removeInside(level, new AABB(min.offset(-6, -2, -6).getCenter(), max.offset(6, 9, 6).getCenter()));
+            for (BlockPos p : BlockPos.betweenClosed(min, max)) level.setBlock(p, Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+            made[0] = PhysicsRegistry.track(level, owner, SableBridge.assemble(level, min, max, min, "kc_smoke_guarded"));
+            check(helper, made[0] != null, "Sable assembled no deck");
+            SableBridge.setMass(level, made[0], 100.0);
+            start[0] = SableBridge.position(level, made[0]);
+            // 2 s wait, 2.5 s up, 2 s wait, 2.5 s down: 179 ticks a round.
+            KinematicMover.start(level, made[0], KinematicMover.shuttle(new Vec3(0, 0.05, 0), new Vec3(0, 5, 0), 2.0, 2.0));
+            PlatformGuard.watch(level, made[0], min, max, 0.05, 5);
+            made[1] = block(level, min.offset(-2, 1, 1), com.killclaude.rooms.block.RoomBlocks.PUSH_CRATE.get(), owner);
+            SableBridge.setMass(level, made[1], 0.5);
+        });
+        int[] t = {0};
+        double[] furthest = {-1e9}, lowest = {1e9};
+        helper.onEachTick(() -> {
+            if (++t[0] < 50 || t[0] > 405) return;
+            Vec3 lift = SableBridge.position(level, made[0]), at = SableBridge.position(level, made[1]);
+            if (lift == null || at == null) return;
+            // Only while the lift is away: once it is down again, a crate that is pushed goes on board, as it should.
+            if (lift.y > start[0].y + 1.2) SableBridge.steer(level, made[1], new Vec3(3, 0, 0), 0.5, false, 0);
+            furthest[0] = Math.max(furthest[0], at.x);
+            lowest[0] = Math.min(lowest[0], at.y);
+        });
+        helper.runAtTickTime(93, () -> {
+            KillClaude.LOGGER.info("[smoke] guarded lift at the top: deck {} crate {} guard blocks {}", SableBridge.position(level, made[0]), SableBridge.position(level, made[1]), PlatformGuard.standing(level, made[0]));
+            check(helper, PlatformGuard.standing(level, made[0]) >= 9 * 3, "only " + PlatformGuard.standing(level, made[0]) + " guard blocks under a lift that is up");
+            check(helper, level.getBlockState(min).is(com.killclaude.rooms.block.RoomBlocks.PLATFORM_GUARD.get()), "the hole the lift left is open");
+        });
+        for (int round = 1; round <= 2; round++) {
+            int at = round * 179 + 25;
+            helper.runAtTickTime(at, () -> {
+                Vec3 now = SableBridge.position(level, made[0]);
+                KillClaude.LOGGER.info("[smoke] guarded lift down again after {} ticks: deck {} crate {} furthest in {} lowest {}", at, now, SableBridge.position(level, made[1]), furthest[0], lowest[0]);
+                check(helper, now != null && Math.abs(now.y - start[0].y - 0.05) < 0.1, "the lift did not come back down: " + now + ", started at " + start[0]);
+                check(helper, PlatformGuard.standing(level, made[0]) == 0, PlatformGuard.standing(level, made[0]) + " guard blocks under a lift that is down");
+            });
+        }
+        helper.runAtTickTime(410, () -> {
+            Vec3 at = SableBridge.position(level, made[1]);
+            check(helper, at != null && lowest[0] > min.getY() + 1.2, "the crate got into the lift's hole: as low as " + lowest[0]);
+            // Half a block in, for the moment the deck is over an open cell, and out again.
+            check(helper, furthest[0] < min.getX() + 0.6 && at.x < min.getX() - 0.4, "the crate got under the lift: as far as " + furthest[0] + ", and is at " + at);
+            PhysicsRegistry.remove(level, owner);
+        });
+        helper.runAtTickTime(415, () -> {
+            for (BlockPos p : BlockPos.betweenClosed(min, max.above(6))) check(helper, !level.getBlockState(p).is(com.killclaude.rooms.block.RoomBlocks.PLATFORM_GUARD.get()), "a guard block is left at " + p);
+            keepLoaded(level, min, false);
             helper.succeed();
         });
     }

@@ -49,6 +49,11 @@ public final class RoomBlocks {
     public static final DeferredBlock<PullHandleBlock> PULL_HANDLE = BLOCKS.registerBlock("pull_handle", PullHandleBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().sound(SoundType.CHAIN).lightLevel(state -> 9));
 
+    /** What stands under a platform while it is up (ROOM_KIT §5a). {@code physics/PlatformGuard} puts it there and takes it away. */
+    public static final DeferredBlock<GuardBlock> PLATFORM_GUARD = BLOCKS.registerBlock("platform_guard", GuardBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.NONE)
+            .strength(-1.0f, 3600000.0f).noLootTable().noOcclusion().noTerrainParticles().isValidSpawn((state, level, pos, type) -> false)
+            .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
     // What a run's money goes into and comes out of (docs/LOOT.md). The chests are in rooms/chest.
     public static final DeferredBlock<LootBlock> TOKEN_STASH = loot("token_stash", MapColor.GOLD, 7, 2, 10);
     public static final DeferredBlock<LootBlock> COMBAT_SHRINE = shrine("combat_shrine", MapColor.COLOR_RED, ShrineKind.COMBAT);
