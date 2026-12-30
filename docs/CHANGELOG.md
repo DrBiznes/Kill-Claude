@@ -31,6 +31,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **(fix)** Minecraft's own loading screen no longer flashes while a world loads or you join a friend.
 - **The Clock Tower's third floor is a fight,** the tower's biggest, in place of the second bell puzzle.
 - **Clock hands that hurt are black and red.** The puzzle's stay oak and brass.
+- **(fix)** Item descriptions say what every number means: "take 15% more damage from you", not "15% more from you".
+- **Chests and shops** show how many of an item you already carry.
 
 ## 0.2.2
 **Money, chests and rarity**

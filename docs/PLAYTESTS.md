@@ -20,6 +20,12 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 |---|---|---|
 | "the second hand room with the combat in it the hands should be a different color it should be clear its not a puzzle and just a combat room" | Hands that sweep and hurt are black with red heads, on the fight floors and the boss's. The puzzle's stay dark oak and brass (CLOCK_TOWER §1) | **Waiting** |
 | "we also dont need two of the same puzzle in the clocktower i think the top room should be reworked to a bigger combat with the spinning hands room instead" | Floor 3, the second bell puzzle, is the tower's biggest fight: two hands, eight bells, three waves. Read as the upper puzzle room, not The Grandfather's floor | **Waiting** |
+## Notes of 2026-12-30, on what items say
+
+| james said | What was done | Now |
+|---|---|---|
+| "a lot of the items descriptions arent clear. like thermal throttle says 'and take 15% more from you' 15% more what thats confusing?" | The short line had to fit 80 letters, and a test enforced it, so words like "damage" were cut. It may have 110 now, and all 86 items' texts are rewritten: every number says what it counts and who does it to whom (COMBAT §3b). The test still compares every number with the code. Nobody has read them in the game | **Waiting** |
+| "maybe update shops and our tooltip display in shops to go with this" | The box over a chest or a shop's goods is wider, so the longer lines are still two lines, and it says **You have 2** when you carry the item already. Not seen on a screen yet | **Waiting** |
 
 ## Notes of 2026-12-30, on money, chests and rarity
 

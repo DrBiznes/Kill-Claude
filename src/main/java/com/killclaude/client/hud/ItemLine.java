@@ -2,6 +2,7 @@ package com.killclaude.client.hud;
 
 import com.killclaude.items.ItemText;
 import com.killclaude.items.ItemTiers;
+import com.killclaude.items.PassiveItem;
 import com.killclaude.items.Tier;
 import com.killclaude.mixin.client.GuiAccess;
 import java.util.ArrayList;
@@ -19,7 +20,8 @@ import net.minecraft.world.item.ItemStack;
 public final class ItemLine {
     private ItemLine() {}
 
-    private static final int WIDEST = 280, ROW = 10, PAD = 5;
+    /** Two lines of this hold the longest short line there may be (COMBAT §3b: 110 letters). */
+    private static final int WIDEST = 320, ROW = 10, PAD = 5;
 
     /**
      * @param count how many there are of it
@@ -32,6 +34,9 @@ public final class ItemLine {
         // White says Common here too: our own edge is too close to the red of a Legendary.
         Tier tier = ItemTiers.of(stack);
         if (tier != null) name = Component.empty().append(name).append("  ").append(tier.label());
+        // Whether it is a first copy or one more decides what it is worth.
+        int have = stack.getItem() instanceof PassiveItem && mc.player != null ? mc.player.getInventory().countItem(stack.getItem()) : 0;
+        if (have > 0) name = Component.empty().append(name).append("  ").append(Component.translatable("killclaude.pack.have", have).withColor(Ui.OAT_DARK & 0xFFFFFF));
         Component brief = ItemText.brief(stack);
         List<FormattedCharSequence> lines = brief == null ? List.of() : split(font, brief.copy().withColor(Ui.OAT_DARK & 0xFFFFFF), Math.min(WIDEST, g.guiWidth() - 40));
 
