@@ -34,6 +34,8 @@ player stops, `PlayerPush` brakes them (`PhysicsTuning.PUSH_BRAKE`; 0 is the old
 
 **The ferry in Load Test** has a pier on each side with a Cursor on it, sent when someone boards. It locks nothing.
 
+**The plates in Load Test** are held plates (ROOM_KIT §5a): a door is open only while a crate stays on its plate, and the last room wants all three at once. Whatever knocks a crate off in a fight shuts the door again, so a plate has to be looked after. A door that somebody has gone through stays open.
+
 ## 2. Looks: what a place is made of
 
 `rooms/style/Look` is a set of materials and two or three rules. `rooms/style/Looks` holds the six. An author sets

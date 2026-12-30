@@ -526,7 +526,13 @@ Anything that moves is a **Sable body**: platforms, bridges, crates, swinging th
 Background: [research/SABLE.md](research/SABLE.md), and TECH §5b for the classes.
 
 - A body is the blocks in its box, taken out of the world when the site wakes. Give it a mass; the material doesn't matter. A driven body follows a `KinematicMover.Path`.
-- Ready-made: `Halls.lift`, `shuttle`, `turntable`, `deck`, `crate`, `plate`, and `reset` for the button that puts them back.
+- Ready-made: `Halls.lift`, `shuttle`, `turntable`, `deck`, `crate`, `plate`, `heldPlate` with `heldDoor`, and `reset` for the button that puts them back.
+- **Two kinds of plate.** `Halls.plate` stays down once a crate has touched it (Toy Chest). `Halls.heldPlate` is down only while a crate rests on it, and `Halls.heldDoor(site, door, onward, plates...)` is open only while all of its plates are down (Load Test; james, 2026-12-30: a crate that falls off "doesnt count"). The rules of a held plate, in `rooms/style/HeldPlates`, tests in `HeldPlateGameTests`:
+  - **Only a crate holds it:** a loose body of a crate's mass or more with its middle over the copper. A corner on the edge is not enough. Players and enemies are too light, as on every plate, so no puzzle is solved by standing there.
+  - **It comes up half a second after the crate has left** (`HeldPlates.RELEASE`, 10 ticks), so a crate that is knocked about doesn't make a door flicker. Then its light goes out and its door shuts. The reset button takes a crate off like anything else.
+  - **Once somebody has gone through the door it stays open** for the rest of the run, and its plates stay lit: nobody is shut in behind it when a fight knocks the crate off or the crates are put to sleep behind the party (bodies exist only near players). That is the only part that is saved, as the fact `plate/<plate id>` for each of the door's plates. A run that is opened again before anyone went through has its crates where they started and the door shut.
+  - **The door never comes down on anyone.** Whoever is in the doorway when it would shut has gone through. It waits while a crate is in the doorway.
+  - Don't give a held door to a fight to lock as well.
 - `Halls.crate` uses its own block, `killclaude:push_crate`, from PR 20 on. Nothing else may look like it. `PhysicsTuning.PUSH_BRAKE` sets how soon a pushed crate stops.
 - **Keep the space it sweeps empty.** The checker fails a platform that runs into the level.
 - Something that can hurt needs a warning at least half a second before.
