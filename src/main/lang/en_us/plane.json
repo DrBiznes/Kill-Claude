@@ -2,11 +2,11 @@
   "entity.killclaude.paper_plane": "Paper plane",
   "killclaude.plane.keys": "It goes where you look. %s lets go.",
   "killclaude.hub.before.sign.ledge.1": "AIR MALE",
-  "killclaude.hub.before.sign.ledge.2": "Sit in the plane.",
+  "killclaude.hub.before.sign.ledge.2": "Grab the plane.",
   "killclaude.hub.before.sign.ledge.3": "It goes where",
   "killclaude.hub.before.sign.ledge.4": "you look. Mostly.",
   "killclaude.hub.after.sign.ledge.1": "Air mail",
-  "killclaude.hub.after.sign.ledge.2": "Sit in the plane.",
+  "killclaude.hub.after.sign.ledge.2": "Grab the plane.",
   "killclaude.hub.after.sign.ledge.3": "It goes where",
   "killclaude.hub.after.sign.ledge.4": "you look."
 }

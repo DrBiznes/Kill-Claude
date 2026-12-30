@@ -27,18 +27,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * A paper plane with room for one. It waits on its pad until somebody clicks it, is thrown straight off the deck, and then goes
- * where its rider looks ({@link PlaneFlight}). It moves on the rider's own client, as a boat does, so that steering is not a
+ * A paper plane that carries one. It waits on its pad until somebody clicks it. They lift it over their head and hang from its fold,
+ * it is thrown straight off the deck, and then it goes where its rider looks ({@link PlaneFlight}). In the air its place is its rider's
+ * feet, and it is as tall as the two of them, so that the rider's legs meet the ground and not only the paper. It moves on the rider's own client, as a boat does, so that steering is not a
  * tick behind. Where it touches anything it is paper again and its rider stands there. Nothing can hurt it.
  */
 public final class PaperPlaneEntity extends Entity {
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(PaperPlaneEntity.class, EntityDataSerializers.BOOLEAN);
-    /** From the plane's feet up to where its rider sits, in the fold. */
-    public static final float SEAT = 0.55f;
+    /** From its rider's feet up to the plane, which they hold over their head. */
+    public static final float HANG = 1.78f;
+    private static final EntityDimensions CARRYING = EntityDimensions.scalable(1.3f, HANG + 0.6f);
     /** Ticks after the throw in which touching the deck ends nothing, and in which it goes straight whatever its rider looks at. */
     private static final int GRACE = 12, STRAIGHT = 16, STILL = 8;
     /** While it waits it is as wide as it looks, so that a click on a wing counts. */
@@ -54,6 +57,8 @@ public final class PaperPlaneEntity extends Entity {
     private float toYaw, toPitch;
     /** Client: how far it leans into a turn, now and a tick ago. */
     public float roll, rollO;
+    /** Client: how far it has been lifted over its rider's head, now and a tick ago. */
+    public float lift, liftO;
     /** Where it waited. Whoever leaves the game in the air wakes up there. */
     private @Nullable Vec3 from;
     private boolean over;
@@ -113,6 +118,7 @@ public final class PaperPlaneEntity extends Entity {
     public void tick() {
         super.tick();
         rollO = roll;
+        liftO = lift;
         if (isFlying() && getFirstPassenger() instanceof Player rider && isControlledByLocalInstance()) {
             steps = 0;
             syncPacketPositionCodec(getX(), getY(), getZ());
@@ -125,6 +131,7 @@ public final class PaperPlaneEntity extends Entity {
         }
         if (level().isClientSide) {
             roll += (Mth.clamp(Mth.wrapDegrees(getYRot() - yRotO) * 8, -38, 38) - roll) * 0.2f;
+            lift = isFlying() ? Math.min(HANG, lift + HANG / 4) : 0;
             return;
         }
         if (!isFlying()) return;
@@ -183,7 +190,7 @@ public final class PaperPlaneEntity extends Entity {
     /** Paper again. */
     private void crumple() {
         if (level() instanceof ServerLevel level) {
-            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.PAPER)), getX(), getY() + 0.4, getZ(), 24, 0.7, 0.3, 0.7, 0.08);
+            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.PAPER)), getX(), getY() + (isFlying() ? HANG : 0) + 0.4, getZ(), 24, 0.7, 0.3, 0.7, 0.08);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.2f, 0.7f);
         }
         discard();
@@ -199,7 +206,7 @@ public final class PaperPlaneEntity extends Entity {
         discard();
     }
 
-    /** Letting go in the air: the sheet they held on to lets them down slowly. */
+    /** Letting go in the air: they come down slowly, as if they still held a sheet of it. */
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
@@ -208,7 +215,8 @@ public final class PaperPlaneEntity extends Entity {
 
     @Override
     protected void positionRider(Entity passenger, MoveFunction callback) {
-        super.positionRider(passenger, callback);
+        // Feet where its own are: they hang under it by their hands.
+        callback.accept(passenger, getX(), getY(), getZ());
         if (passenger instanceof LivingEntity rider) rider.setYBodyRot(getYRot());
     }
 
@@ -229,13 +237,19 @@ public final class PaperPlaneEntity extends Entity {
 
     @Override
     public EntityDimensions getDimensions(Pose pose) {
-        return isFlying() ? super.getDimensions(pose) : WAITING;
+        return isFlying() ? CARRYING : WAITING;
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (FLYING.equals(key)) refreshDimensions();
+    }
+
+    /** The wings reach further out than what it can bump into. */
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(1.6, 0.4, 1.6);
     }
 
     @Override

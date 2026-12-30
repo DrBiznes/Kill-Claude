@@ -1,35 +1,35 @@
 {
   "variants": {
     "facing=north,half=lower": {
-      "model": "killclaude:block/temperature_dial",
+      "model": "killclaude:block/hud_dial",
       "y": 0
     },
     "facing=north,half=upper": {
-      "model": "killclaude:block/temperature_dial_top",
+      "model": "killclaude:block/hud_dial_top",
       "y": 0
     },
     "facing=east,half=lower": {
-      "model": "killclaude:block/temperature_dial",
+      "model": "killclaude:block/hud_dial",
       "y": 90
     },
     "facing=east,half=upper": {
-      "model": "killclaude:block/temperature_dial_top",
+      "model": "killclaude:block/hud_dial_top",
       "y": 90
     },
     "facing=south,half=lower": {
-      "model": "killclaude:block/temperature_dial",
+      "model": "killclaude:block/hud_dial",
       "y": 180
     },
     "facing=south,half=upper": {
-      "model": "killclaude:block/temperature_dial_top",
+      "model": "killclaude:block/hud_dial_top",
       "y": 180
     },
     "facing=west,half=lower": {
-      "model": "killclaude:block/temperature_dial",
+      "model": "killclaude:block/hud_dial",
       "y": 270
     },
     "facing=west,half=upper": {
-      "model": "killclaude:block/temperature_dial_top",
+      "model": "killclaude:block/hud_dial_top",
       "y": 270
     }
   }

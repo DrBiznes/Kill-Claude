@@ -269,7 +269,7 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 - **GUI Scale sizes all of it.** Every part is placed in gui pixels. The layout screen has Minecraft's own GUI Scale button, so it is one place.
 - **Nine parts move by themselves:** minimap, what to do next (§2u), Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers, the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
 - **The screen:** each part is a box. Drag it; scroll over it for 50% to 200% in steps of ten; right-click puts it back; *Reset all* puts everything back. In a world the real HUD shows under the boxes and follows at once, and the game goes on.
-- **Where it opens:** *HUD Layout...* in Minecraft's options, in the place of Telemetry Data, which this game has no use for (in a world and from the main menu); and the last lever on the dial bench in the hub's workshop (`Dial.HUD`).
+- **Where it opens:** *HUD Layout...* in Minecraft's options, in the place of Telemetry Data, which this game has no use for (in a world and from the main menu); and the big one in the middle of the dial bench in the tinkerer's shed (`Dial.HUD`).
 - **Kept** in `config/killclaude-hud.json`, as shares of the screen, so another window size or GUI scale keeps a part where it was put. Never off the screen.
 - **How:** a part's drawing stands between `Part.begin(g)` and `Part.end(g)`, which move and scale it about the corner or edge of the screen it belongs to. The minimap is Diorama's, so it is moved through its settings, and its sizes go in steps of 8.
 - Claude's box stands under the map while the map is where it always was. Once the map is moved, the box keeps its place and is moved by itself.
@@ -550,12 +550,13 @@ does is in GAME_DESIGN §2.1.
 
 ### 6d. Starting options (`client/FirstOptions`, james, 2026-12-28)
 
-Six of Minecraft's settings start differently in our game:
+Seven of Minecraft's settings start differently in our game:
 
 | Setting | Minecraft | Ours | Why |
 |---|---|---|---|
 | Fullscreen | Off | On | |
 | Field of view | 70 | 75 | |
+| Render distance | 12 chunks | 18 | What the worlds are built to be seen at (james, 2026-12-30) |
 | Chat: text background opacity | 50% | 0% | No dark bars behind chat lines |
 | Open chat | T | Enter | T sits beside the reload key and got pressed by accident. Slash still opens chat with a `/` |
 | Sprint | Left Ctrl | Left Shift | As in most action games (james, 2026-12-28) |
@@ -565,6 +566,8 @@ Six of Minecraft's settings start differently in our game:
 - **Only a setting that still has Minecraft's value is changed.** So a folder from an earlier playtest gets them once too, and whatever its player had changed stays.
   The one thing this can't tell apart is a player who chose Minecraft's value on purpose: they set it back once, and it stays.
 - **After that the game never touches them.** The player's own changes hold.
+- **A folder that had the earlier ones gets only what is new:** the file counts the sets. Render distance is the third.
+- **The last lever in the tinkerer's shed** sets the bench's options to these again, whatever they are ([HUB_PEOPLE.md](HUB_PEOPLE.md) §5).
 - **"Reset" in the controls screen gives our keys,** not Minecraft's (`KeyDefaultAccess`).
 - **A dev client and the robots stay in their window** (`-Dkillclaude.dev.fullscreen=true` to try it). The others are set there too.
 - None of our own keys is on Enter or slash. Screens that take Enter (a name, an address, the playground's search) are open at the time, so chat's key doesn't reach them.

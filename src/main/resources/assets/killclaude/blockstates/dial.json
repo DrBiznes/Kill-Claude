@@ -128,19 +128,19 @@
       "model": "killclaude:block/dial_lever",
       "y": 270
     },
-    "facing=north,sets=hud": {
+    "facing=north,sets=reset": {
       "model": "killclaude:block/dial_lever",
       "y": 0
     },
-    "facing=east,sets=hud": {
+    "facing=east,sets=reset": {
       "model": "killclaude:block/dial_lever",
       "y": 90
     },
-    "facing=south,sets=hud": {
+    "facing=south,sets=reset": {
       "model": "killclaude:block/dial_lever",
       "y": 180
     },
-    "facing=west,sets=hud": {
+    "facing=west,sets=reset": {
       "model": "killclaude:block/dial_lever",
       "y": 270
     }

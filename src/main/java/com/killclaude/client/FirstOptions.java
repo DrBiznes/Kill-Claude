@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.sounds.SoundSource;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -17,7 +18,8 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * The settings our game starts with where Minecraft's own don't suit it (docs/HUD_AND_UI.md §8): fullscreen, a field of view of 75, no dark
- * bars behind chat, chat on Enter, because T sits beside the reload key, and sprint on Shift with sneak on Ctrl.
+ * bars behind chat, chat on Enter, because T sits beside the reload key, sprint on Shift with sneak on Ctrl, and a render distance of 18
+ * chunks, which is what the worlds are built to be seen at.
  *
  * <p>They are set once per game folder, on its first start with this in the mod, and only where a setting still has Minecraft's value: what a
  * player chose stays, in an old folder as later. {@link #DONE} remembers that it happened.
@@ -27,6 +29,9 @@ public final class FirstOptions {
 
     public static final int FOV = 75;
     private static final int MINECRAFT_FOV = 70;
+    public static final int DISTANCE = 18;
+    /** Minecraft's own, and what its first builds of ours left. */
+    private static final int MINECRAFT_DISTANCE = 12;
     private static final double MINECRAFT_CHAT_BACKGROUND = 0.5;
     private static final InputConstants.Key CHAT = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_ENTER);
     private static final InputConstants.Key MINECRAFT_CHAT = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_T);
@@ -34,7 +39,7 @@ public final class FirstOptions {
     private static final InputConstants.Key CONTROL = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_LEFT_CONTROL);
     private static final String DONE = "killclaude-first-options.txt";
     /** How many sets there are. A folder that has had the earlier ones gets only the later. */
-    private static final int SETS = 2;
+    private static final int SETS = 3;
     private static final String SET_LINE = "sets:";
 
     private static boolean looked;
@@ -55,19 +60,33 @@ public final class FirstOptions {
             // A dev client and the robots stay in their window, unless asked.
             if (had < 1) first(options, FMLEnvironment.production || Boolean.getBoolean("killclaude.dev.fullscreen"));
             if (had < 2) sprintOnShift(options);
+            if (had < 3 && options.renderDistance().get() == MINECRAFT_DISTANCE) options.renderDistance().set(DISTANCE);
             KeyMapping.resetMapping();
             options.save();
-            KillClaude.LOGGER.info("Starting options set: fov {}, chat background {}, fullscreen {}, chat on {}, sprint on {}, sneak on {}", options.fov().get(),
+            KillClaude.LOGGER.info("Starting options set: fov {}, render distance {}, chat background {}, fullscreen {}, chat on {}, sprint on {}, sneak on {}", options.fov().get(), options.renderDistance().get(),
                     options.textBackgroundOpacity().get(), options.fullscreen().get(), options.keyChat.getKey().getName(),
                     options.keySprint.getKey().getName(), options.keyShift.getKey().getName());
             try {
                 Files.createDirectories(done.getParent());
-                Files.writeString(done, "Kill Claude set its starting options in this folder (fullscreen, field of view, chat, sprint and sneak keys). Delete this file to have it do so again.\n"
+                Files.writeString(done, "Kill Claude set its starting options in this folder (fullscreen, field of view, render distance, chat, sprint and sneak keys). Delete this file to have it do so again.\n"
                         + SET_LINE + SETS + "\n");
             } catch (IOException e) {
                 KillClaude.LOGGER.error("Can't write {}: the starting options will be set again next time", done, e);
             }
         });
+    }
+
+    /** What the workbench in the hub sets, as a new game folder has it, whatever it is now. For its last lever. */
+    public static void again(Options options) {
+        options.getSoundSourceOptionInstance(SoundSource.MASTER).set(1.0);
+        options.getSoundSourceOptionInstance(SoundSource.MUSIC).set(1.0);
+        options.fov().set(FOV);
+        options.sensitivity().set(0.5);
+        options.renderDistance().set(DISTANCE);
+        options.bobView().set(true);
+        options.showSubtitles().set(false);
+        boolean fullscreen = FMLEnvironment.production || Boolean.getBoolean("killclaude.dev.fullscreen");
+        if (options.fullscreen().get() != fullscreen) options.fullscreen().set(fullscreen);
     }
 
     /** How many sets this folder has had. The first build wrote the file without a number. */

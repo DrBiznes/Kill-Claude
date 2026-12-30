@@ -62,6 +62,8 @@ public final class PlaneClient {
         @Override
         public void render(PaperPlaneEntity plane, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
             pose.pushPose();
+            // Over its rider's head, and it turns about their hands.
+            pose.translate(0, Mth.lerp(partial, plane.liftO, plane.lift), 0);
             pose.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, plane.yRotO, plane.getYRot())));
             pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(partial, plane.xRotO, plane.getXRot())));
             pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partial, plane.rollO, plane.roll)));
