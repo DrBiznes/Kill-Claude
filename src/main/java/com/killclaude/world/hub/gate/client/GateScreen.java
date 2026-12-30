@@ -224,8 +224,7 @@ public final class GateScreen extends Screen {
     /** His face and what he says: the question, "are you sure", or how far it is. */
     private void says(GuiGraphics g) {
         int fx = x + PAD, fy = y + PAD, tx = fx + FACE + 6;
-        g.blit(SKIN, fx, fy, FACE, FACE, 8, 8, 8, 8, 64, 64);
-        g.blit(SKIN, fx, fy, FACE, FACE, 40, 8, 8, 8, 64, 64);
+        Ui.claudeFace(g, SKIN, fx, fy, FACE);
         List<FormattedCharSequence> lines = font.split(line(), inner - FACE - 6);
         int ty = fy + (lines.size() == 1 ? 7 : 2);
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.drawString(font, lines.get(i), tx, ty + i * 10, Ui.IVORY, false);
