@@ -515,7 +515,7 @@ does is in GAME_DESIGN §2.1.
     Microsoft Studios and Mojang are the logos the Xbox 360 Edition's trailer opens with, on white, each taken from a frame of it and made small (james, 2026-12-29: the real ones, and Mojang's old one, not the one in the game).
   - `mixin/client/StartupOverlayMixin` swaps the overlay as it is set; NeoForge's first window is closed at the end, as NeoForge would.
   - The menu robot keeps `startup_*.png` of each part.
-- **A world that loads** (`client/loading/Loading`; asked by james, 2026-12-29: no vanilla loading screen after Play). Minecraft's three screens between Play and the hub, reading the save, starting the world and waiting for the land,
+- **A world that loads** (`client/loading/Loading`; asked by james, 2026-12-29: no vanilla loading screen after Play). Minecraft's four screens between Play and the hub, reading the save, leaving the world before (one frame, which `disconnect()` shows even from the menu and before connecting to a friend), starting the world and waiting for the land,
   are the inside of the gate (`Swirl`, the same picture as §2j) without a break: it starts bright and settles, and shows no words, chunk map or percent. After 2.5 seconds the star that means *wait* stands at the bottom.
   When the land around the player stands, or 1.5 seconds after the ground under them does, the light opens from the middle onto the place, as the gate does on a run.
   Saving and quitting has it with its words, and so has any change of world the gate or a crossing does not cover. `Loading` swaps only the exact vanilla classes and extends them.

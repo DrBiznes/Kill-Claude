@@ -28,6 +28,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The seat in the corner:** the turtle climbs a dune to it. The Challenge of the Mountain is up there.
 - **The Lighthouse and the sled rides pay most of their Tokens at the wool.** The branch pays what every branch does.
 - **The sand turtle** pushes you aside only from right in front of its head: get on from any side.
+- **(fix)** Minecraft's own loading screen no longer flashes while a world loads or you join a friend.
 
 ## 0.2.2
 **Money, chests and rarity**

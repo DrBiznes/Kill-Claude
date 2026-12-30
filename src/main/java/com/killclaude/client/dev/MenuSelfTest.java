@@ -93,7 +93,8 @@ public final class MenuSelfTest {
             Screen screen = event.getScreen();
             String name = screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen ? "landing"
                     : screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen ? "starting"
-                    : screen instanceof net.minecraft.client.gui.screens.GenericMessageScreen ? "reading" : null;
+                    : screen instanceof net.minecraft.client.gui.screens.GenericMessageScreen ? "reading"
+                    : screen instanceof net.minecraft.client.gui.screens.ProgressScreen ? "leaving" : null;
             if (name == null) return;
             if (name.equals("landing")) landing = net.minecraft.Util.getMillis();
             if (!LOADING.add(screen.getClass().getName())) return;
