@@ -72,7 +72,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Door: Last Call** | (−24, 86), 10 | 64 | The saloon's swing doors. §5c |
 | **Wanted board: Reroll Shrine** | (−14, 60), 5 | 64 | Outside the sheriff's office |
 | **The Lint Trap** | (20, 52), 6 | 64 | The locals' shop, §6a |
-| **The Station: arena, monument** | (0, 0), 34 | 66 | A turntable in a yard, §4. The monument is three signal arms on a mast: each wool raises one |
+| **The Station: arena, monument** | (0, 0), 34 | 66 | A turntable in a yard, §4. The monument is the station's water tower over the line: each wool paints one hoop of its tank ([MONUMENT.md](../onboarding/MONUMENT.md)) |
 | **The Derby: the ranch** | (138, 62), 58 | 64 | A branch on the map, and it needs the room: an oval track 104 by 68, a barn, a paddock. §5b |
 | **Combat shrine: the corral** | (−112, 124), 14 | 64 | A round pen of split rails on packed earth |
 | **Boot Hill: mountain shrine** | (−152, −22), 7 | 96 | On top of a fin, among crooked crosses with jokes on them. The way up is the fin's own back: a ramp of bare rock 4 wide, and a horse will take it |
@@ -120,10 +120,10 @@ It is a place people go to in order to win something: from the stage stop you ca
 
 ## 4. The finale: the train comes in
 
-With two wools in, two signal arms are up, and the lever at the foot of the mast can be thrown. The locomotive that has never moved lets go of its cars, blows steam over half the town, and rolls the last 40 blocks onto the turntable.
+With two wools in, two hoops of the tank are painted and the lamps under it are lit, and the bell can be rung. The locomotive that has never moved lets go of its cars, blows steam over half the town, and rolls the last 40 blocks onto the turntable.
 
 - **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 66, flat, planks and ballast, no piers, open above. It is the yard's **turntable.** The Keeper walks off down Main Street.
-- **The mast goes first** (`live.clearMonument()`).
+- **The water tower goes first** (`live.clearMonument()`).
 - **The cars stay where they are,** under the Eye. The yard's own sheds and a fence of sleepers are the walls, about 3,000 blocks, under the 15,000 of NEW_WORLD §3.
 - **Afterwards** the locomotive is itself again, backs up to its cars, and leaves at last: out through the Eye, into the tunnel, and across the trestle, with the Keeper driving and waving. It is the only time anybody sees it run. The way home opens on the turntable with his house in it (`PortalHome`).
 

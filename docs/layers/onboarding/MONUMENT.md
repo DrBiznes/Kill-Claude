@@ -1,23 +1,35 @@
 # The monument and the wool stands
 
 Built 2026-12-27 from the user's ask: *"really improve the monument itself"*, cool wool pedestals with an
-animation and fireworks, and a sign that says to left-click the wool. The look follows
-the layer 1 design language (a garden sundial with the colour gone out of it).
+animation and fireworks, and a sign that says to left-click the wool. Since 0.2.4 every layer has a monument of its
+own: *"the monument in the frontier looks so out of place"*. Layer 1 keeps the garden sundial.
 
-## The monument (`rooms/style/Monument`)
+## The monument: what it does (`rooms/style/Monument`)
 
-`Monument.build(site, s, cx, feet, cz)` builds all of it: a disc of radius 9 and up to 9 blocks high, facing
-south. Its middle is the **corner** of block (cx, cz), so roads four wide (from -2 to 1) meet it evenly on all four sides.
+`Monument.build(site, s, cx, feet, cz, design)` builds it: inside a disc of radius 9 and up to 9 blocks high, facing
+south. Its middle is the **corner** of block (cx, cz), so roads four wide (from -2 to 1) meet it evenly. A design is a
+class in `style/monument`; it draws on a `Monument.Plan` and says which blocks do what. The work is the same everywhere:
 
 | Part | Empty | What a wool does |
 |---|---|---|
-| Three sockets, 2x2x2 each | Clear blocks with a stitched outline | Fills with a giant wool, seen from across the map, with the wing's name on it |
-| Flower beds round it | Gray soil and dead coral | Bloom outwards from the socket in the wool's colour |
-| Twelve hour marks in the rim | Dark | Four light up per wool, with a rising chord |
-| The sun in its ring | Black and gray | **Second wool:** turns gold and lights up |
+| Three sockets, 2x2x2 each | Clear blocks with a stitched outline, the south open | Fills with a giant wool, seen from across the map, with the wing's name on it |
+| A bed and a band for each | Something of the design with no colour | Takes the wool's colour, outwards from the socket |
+| Twelve hours | Dark or dull | Four light up per wool, with a rising chord |
+| The middle | Asleep | **Second wool:** wakes |
 
-Which bed belongs to which socket: left is the south-west, right the south-east. The middle one has
-both northern beds and the edge of the dial.
+So a player always knows where the wools go: three big clear cubes in a row, the same sign, the same show. Nothing a
+design builds may wait in a colour some wool turns it into (`MonumentGameTests` catches it), and everything that changes
+stays within what a last fight clears.
+
+## Each layer's (`rooms/style/monument`)
+
+| Layer | Design | What it is | What takes the colour | What wakes |
+|---|---|---|---|---|
+| The Terraces | `Sundial` | A garden sundial with the colour gone out of it, unchanged | Its flower beds bloom | The sun in its ring |
+| The Sandbox | `SandMoulds` | Three red sand pies turned out of a bucket, paper flags, a pinwheel on a lolly stick, pale lines raked round them. Unseen lamps in the roofed hall | The raked lines, the flags, the top of each pie | The pinwheel's four colours |
+| Cold Storage | `FrozenFountain` | The harbour's fountain, frozen as it ran: a snowed rim, a bowl on a column, three jets of ice falling onto the sockets | Each jet, as stained ice | The crown on the column |
+| The Fine Print | `BannerPoles` | The castle's three banner poles in cane and card, glued down by their tabs, with printed banners | Each banner | The finials turn gold |
+| The Frontier | `WaterTower` | The station's water tower astride the line: legs, a deck, a tank of pale staves in three iron hoops, a tin roof, a spout. Barrels for the sockets | One hoop each, in clay colours | Four lanterns under the deck |
 
 ## A wool stand (`rooms/style/WoolStand`)
 
@@ -48,6 +60,9 @@ in adventure mode vanilla never tells the server about a left click on a block.
 
 ## Trying it
 
+- Every world's board in the playground has **Its monument**: a run of that layer that puts you before its monument with
+  all three wools won: one is in your hand, and the next comes to it as you place one (`/killclaude run trial monument <map>`).
+- `gradlew levelViews -Plevel=<id> -Pviews=monument*` draws it from a player's eyes, from the side and from across the court.
 - Playground (`/killclaude run trial wool terraces` behind it), **Play a run** console, **Wool show**: starts a run in front of a wool with the other two already in your
   inventory. Take it, ride the lift behind it back, and place all three.
 - `gradlew runRunSelfTest -Pshow=true` does the same with real clicks and saves pictures of each moment in

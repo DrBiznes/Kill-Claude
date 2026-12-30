@@ -53,7 +53,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south and look 
 | **Entry** | (0, 118), 9, floor 64 | You come sliding down the red bookmark. Castle, lantern house and dragon are all in view. The request floats in the air |
 | **Combat shrine** | (38, 98), 11 | A chess board drawn in the margin. First plain chests round it |
 | **Tea and a biscuit** | (−30, 98), 6 | The food. A cup as tall as a house on a saucer, and somebody serves from behind the biscuit |
-| **Arena and monument** | (0, 0), 34 with its edge, floor 62 | The castle's court, §3. The monument is the castle's three empty banner poles: each wool goes up one |
+| **Arena and monument** | (0, 0), 34 with its edge, floor 62 | The castle's court, §3. The monument is the castle's three banner poles: a wool at the foot of one paints its printed banner ([MONUMENT.md](../onboarding/MONUMENT.md)) |
 | **Shop** | (−42, 58), 8 | A library desk under a card arch. The shopkeeper stamps what you buy. Being layer 3's, it is more machine than Claude (SHOPKEEPERS) |
 | **The Footnote** | (24, 72), 6 | The Dog-Ears' own shop, §6 |
 | **Wide spot** | (94, 4), 30, floor 66 | 60 above, 10 below free |

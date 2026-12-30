@@ -40,7 +40,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south, on a hil
 | **Entry** | (0, 130), 76 | The whole harbor lies in front of you |
 | **Combat shrine** | (40, 112), 71 | On the high street, plain chests around it |
 | **Cocoa hut** | (−32, 108), 69 | The food |
-| **Arena and monument** | (0, 0), 60 | Middle of the harbor, §3. A frozen fountain: three jets of ice, each takes one wool |
+| **Arena and monument** | (0, 0), 60 | Middle of the harbor, §3. A frozen fountain: a bowl on a column and three jets of ice, each falling onto one wool ([MONUMENT.md](../onboarding/MONUMENT.md)) |
 | **Whaler** | x −44 to 44, z −74 to −46 | Three masts with shrouds and furled sails, moored to two posts. Bow to the west. Deck and hold can be walked. No branch in it |
 | **Shop** | (−56, 40), 60 | A fishing hut on the ice, with a striped awning and a walk of boards out from its door |
 | **Lost and Warm** | (−19, 94), 64 | The Flurries' own shop ([LOCALS](../../LOCALS.md)) |
@@ -59,7 +59,7 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south, on a hil
 With two wools in you ring the ship's bell. The horn answers, long. The cracks open, and a ring of ice round you, 26 to 34 from the middle, breaks into floes that tip and sink in black water. You stand on one round floe under the ship's searchlights.
 
 - **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 60, packed ice under snow, no piers, open sky. The Keeper walks off to the ship, over a gangway that comes down in the north. Another one comes down in the south for the party.
-- **The fountain sinks as the first stage,** before the boss comes: `live.clearMonument()`, as `rooms/content/sandbox/Court` does, then its basin and its jets, and packed ice where it stood. The boss starts on an empty floor.
+- **The fountain sinks as the first stage,** before the boss comes: `live.clearMonument()`, as `rooms/content/sandbox/Court` does, then its rim and its jets, and packed ice where it stood. The boss starts on an empty floor.
 - **The ship doesn't move.** Moving 20,000 blocks isn't worth it, and the ice breaking is what you feel. Its lights, horn, smoke and a shudder in the ground do the rest.
 - **In stages,** one ring a time, about 6 seconds. Nobody is dropped: whoever stands on the ring is put on the floe first. The ring is about 1,500 blocks. Nineteen pieces of it stay, tipped, half out of the water. Nobody gets onto them.
 - **Falling in** costs a heart and a half and puts you back on the floe. Nobody has to swim.
