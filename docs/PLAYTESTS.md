@@ -14,6 +14,13 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on what items say
+
+| james said | What was done | Now |
+|---|---|---|
+| "a lot of the items descriptions arent clear. like thermal throttle says 'and take 15% more from you' 15% more what thats confusing?" | The short line had to fit 80 letters, and a test enforced it, so words like "damage" were cut. It may have 110 now, and all 86 items' texts are rewritten: every number says what it counts and who does it to whom (COMBAT §3b). The test still compares every number with the code. Nobody has read them in the game | **Waiting** |
+| "maybe update shops and our tooltip display in shops to go with this" | The box over a chest or a shop's goods is wider, so the longer lines are still two lines, and it says **You have 2** when you carry the item already. Not seen on a screen yet | **Waiting** |
+
 ## Notes of 2026-12-30, on money, chests and rarity
 
 All of it is worked out and tested by robots; nobody has played it. The model is in [LOOT.md](LOOT.md), "The sums", and [TIERS.md](TIERS.md) §3b.

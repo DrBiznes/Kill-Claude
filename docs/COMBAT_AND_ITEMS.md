@@ -895,10 +895,10 @@ one or two that decide whether you take it (**Claude's call**, awaiting playtest
 
 | Key (`item.killclaude.<id>`) | What it holds | Where it shows |
 |---|---|---|
-| `.desc` | One sentence, at most 80 letters: what it does, and the number that matters | Above the hotbar while you look at it in a chest, and first on the card |
+| `.desc` | What it does and the number that matters, in whole sentences: at most 110 letters, which is two lines of the box | Above the hotbar while you look at it in a chest, and first on the card |
 | `.more` | The details: how long, how far, limits, cooldowns. On a weapon, what RMB does. Optional | The card |
 | `.big` | A wand's RMB spell | The card |
-| `.stack` | What copies add. "Each copy: +10%." or "2 copies: 26%. Limit: 90%." | The card |
+| `.stack` | What copies add, and of what. "Each copy: +4 bolt damage." or "2 copies: 26% chance. Limit: 90%." | The card |
 
 A gun's short line is `killclaude.gun.<build>.desc`.
 
@@ -906,6 +906,9 @@ A gun's short line is `killclaude.gun.<build>.desc`.
   healing pink, golden hearts gold. A new effect gets its word and colour there. No formatting codes in the language files.
 - **A weapon names its buttons** (james, 2026-12-29, after b6: "the base weapon blade doesnt say anything about right mouse boutton"). The short line of anything you attack or cast with starts with `LMB` or says where it
   comes in, and whatever has a second move says so under `RMB:` in `.more` or `.big`. `ItemText` gives both words their own clay colour, so the two moves are found at a glance. Guns don't: they all fire and aim the same way.
+- **Who does what to whom** (james, 2026-12-30, on Thermal Throttle's "take 15% more from you": "15% more what thats confusing?"). Every number names what it counts:
+  "you deal 20% more damage", "you take 15% less damage", "attack 10% faster". Never a bare "more", "less", "harder" or "softer". A chance is "Each hit has a 15% chance to". Enemies are killed and die;
+  cooldowns are "Ready again after". An item that needs another says which. The limit was 80 letters until 0.2.3, and that is what squeezed these words out: if a sentence doesn't fit, move a detail to `.more`, not a word out of it.
 - **A sentence stands alone.** No "the rest of it", "that" or "them" that needs the line before to make sense: the short line is read by itself above the hotbar.
 - **No number by hand alone.** `ItemTextGameTests` compares the numbers in the texts with the ones the code uses. Change a number in the code, and it names the text to change. A new item adds its lines there.
 
@@ -1113,7 +1116,7 @@ Notes on the first wave:
 | **Recursion** | Rare | 15% chance that a spell lands a second time: every hit of it, a moment later | Chance, up to 60% | Wands | On cast |
 | **Flush** | Uncommon | Finishing a reload blasts everyone within 3 blocks for 8 | +8 each | Guns up close, Payload | On reload, explosion |
 | **Follow-Through** | Uncommon | Every third swing sends a wave 6 blocks ahead of the blade: 6 damage | +6 each | Melee | On swing |
-| **Thermal Throttle** | Uncommon | Chilled enemies hit you 20% softer and take 15% more from you | +15% taken each; softer up to 50% | Frost | On weakness, asks for cold |
+| **Thermal Throttle** | Uncommon | Slowed and chilled enemies deal 20% less damage to you and take 15% more damage from you | +15% damage taken each; they deal up to 50% less | Frost | On weakness, asks for cold |
 | **Root Access** | Uncommon | +20% damage to bosses | +20% each | Sniper | Modify hit |
 | **Under Load** | Uncommon | +5% damage for each enemy within 6 blocks, up to 6 of them | +5% for each | Brawler | Every tick |
 | **Package Manager** | Rare | Every fifth different item you get brings a free copy of a Common you carry | One more free item each | Collector | Counted as items arrive |

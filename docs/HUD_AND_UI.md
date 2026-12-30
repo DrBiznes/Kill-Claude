@@ -237,7 +237,7 @@ Drawn over the live view of the party in the hub, so all of it is dark panels at
 
 ## 2i. What an item in a chest does (`client/hud/ItemLine`)
 
-Look at an item over an open chest, and a box where the short messages stand has its name in its tier's colour, its short line (COMBAT §3b) and what the buttons do. A short message pushes it up.
+Look at an item over an open chest, and a box where the short messages stand has its name in its tier's colour, **You have 2** if you carry it already, its short line (COMBAT §3b) and what the buttons do. The box is at most 320 wide, so the longest short line is two lines of it. A short message pushes it up.
 The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for the whole card beside the crosshair. If many hearts push the box up to the crosshair, it leaves the buttons out.
 
 ## 2j. Starting a run (`world/hub/gate/client`, [HUB.md](HUB.md) §8a)
