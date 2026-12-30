@@ -43,6 +43,12 @@ public final class Containment {
         Sculpt s = site.sculpt;
         s.look = Looks.PLAYGROUND;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.containment");
+        site.hints(site.id)
+                .step("pit", live -> !live.isCleared("pit"))
+                .step("pillars", live -> !live.isCleared("pillars"))
+                .step("floors", live -> !live.isCleared("floors"))
+                .step("boss", live -> !live.isCleared("chamber"))
+                .step("wool", live -> true);
         pit(site, s);
         pillars(site, s);
         floors(site, s);

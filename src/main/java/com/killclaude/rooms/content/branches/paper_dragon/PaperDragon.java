@@ -114,6 +114,12 @@ public final class PaperDragon {
         Breath.author(site, lanes, FEET);
         lastRib(site, s);
         court(site, s);
+        site.hints(ID)
+                .step("ribs", live -> !live.isCleared("ribs"))
+                .step("heart", live -> pumped(live) < 3, live -> new Object[] {String.valueOf(pumped(live))})
+                .step("belly", live -> !live.isCleared("belly"))
+                .step("boss", live -> !live.isCleared("boss"))
+                .step("wool", live -> true);
 
         site.arrival("boss", -27.5, FEET, 28.5, -135);
         site.camera("far", -70, 46, 70, 0, 4, 0)

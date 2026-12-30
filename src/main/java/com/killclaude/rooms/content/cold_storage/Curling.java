@@ -1,7 +1,6 @@
 package com.killclaude.rooms.content.cold_storage;
 
 import com.killclaude.physics.SableBridge;
-import com.killclaude.rooms.content.branches.rink.RinkTuning;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
@@ -54,8 +53,8 @@ final class Curling {
 
         for (int i = 0; i < 3; i++) {
             BlockPos at = new BlockPos(X - 3 + 3 * i, FEET, 0);
-            s.set(at.getX(), FEET, at.getZ(), RinkTuning.STONE_BLOCK);
-            site.body(new Site.Body(STONE + i, at, at, RinkTuning.STONE_MASS, null, null, null));
+            s.set(at.getX(), FEET, at.getZ(), IceTuning.STONE_BLOCK);
+            site.body(new Site.Body(STONE + i, at, at, IceTuning.STONE_MASS, null, null, null));
         }
         s.box(BELL.getX(), ICE, BELL.getZ(), BELL.getX(), FEET, BELL.getZ(), Frost.TIMBER);
         s.set(BELL.getX(), BELL.getY(), BELL.getZ(), Blocks.BELL);

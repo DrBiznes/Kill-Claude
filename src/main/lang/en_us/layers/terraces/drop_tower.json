@@ -6,5 +6,18 @@
   "killclaude.sign.order_drop.ask": "is it safe",
   "killclaude.sign.order_drop.reply": "Made it taller.",
   "killclaude.wing.drop_tower": "Drop Tower",
-  "killclaude.wing.drop_tower.sub": "Up first, then down"
+  "killclaude.wing.drop_tower.sub": "Up first, then down",
+  "killclaude.hint.drop_tower.base.goal": "win the fight at the tower's foot",
+  "killclaude.hint.drop_tower.base.1": "Somebody is queueing in the booth under my tower, and they don't have tickets.",
+  "killclaude.hint.drop_tower.base.2": "Go in between the four legs and beat everything in the booth.",
+  "killclaude.hint.drop_tower.mid.goal": "win the fight halfway up",
+  "killclaude.hint.drop_tower.mid.1": "Up you go! I did say it was the scary one. There's company on the first landing.",
+  "killclaude.hint.drop_tower.mid.2": "Climb the plates round the striped mast to the wide landing, and beat the flyers that circle it.",
+  "killclaude.hint.drop_tower.boss.goal": "beat The High Striker",
+  "killclaude.hint.drop_tower.boss.1": "The High Striker wants a proper hit. From higher up.",
+  "killclaude.hint.drop_tower.boss.2": "Keep climbing to the deck at the top. There, get on the stand that's lit, above its head.",
+  "killclaude.hint.drop_tower.boss.3": "Climb to the lit stand, wait until it is still below you, and jump down onto its pad.",
+  "killclaude.hint.drop_tower.wool.goal": "take the wool on the deck",
+  "killclaude.hint.drop_tower.wool.1": "You rang the bell. The cage at the side of the deck has opened.",
+  "killclaude.hint.drop_tower.wool.2": "Walk to the wool stand at the east side of the top deck and take the wool."
 }

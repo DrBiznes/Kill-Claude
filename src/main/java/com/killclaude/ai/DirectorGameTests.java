@@ -136,7 +136,7 @@ public final class DirectorGameTests {
         helper.succeed();
     }
 
-    /** Every step of every puzzle has its hints, short enough to be said whole, and the stand-in gives them plainer each time. */
+    /** Every step of every puzzle has its goal for the HUD and its hints, short enough to be said whole, and the stand-in gives them plainer each time. */
     @GameTest(template = "empty", batch = BATCH)
     public static void directorHintsAreWritten(GameTestHelper helper) {
         Set<String> sites = new java.util.LinkedHashSet<>(com.killclaude.layout.Layers.maps());
@@ -165,11 +165,17 @@ public final class DirectorGameTests {
     private static int hints(GameTestHelper helper, com.killclaude.rooms.level.Site site) {
         int steps = 0;
         for (com.killclaude.rooms.level.Hints hints : site.hints.values()) {
-            Set<String> ids = new HashSet<>();
+            Set<String> ids = new HashSet<>(), goals = new HashSet<>();
             for (com.killclaude.rooms.level.Hints.Step step : hints.steps()) {
                 steps++;
                 String at = hints.place + "." + step.id();
                 helper.assertTrue(ids.add(step.id()), "twice: " + at);
+                String goalKey = com.killclaude.rooms.level.Hints.goalKey(hints.place, step.id());
+                helper.assertTrue(net.minecraft.locale.Language.getInstance().has(goalKey), at + " has no goal for the line under the minimap: " + goalKey);
+                String goal = net.minecraft.network.chat.Component.translatable(goalKey, "2", "2").getString();
+                helper.assertTrue(!goal.isBlank() && goal.length() <= com.killclaude.rooms.level.Hints.GOAL_LENGTH && !goal.endsWith(".") && !goal.contains("%"),
+                        at + ".goal is not a short goal (" + goal.length() + "): " + goal);
+                helper.assertTrue(goals.add(hints.place + ":" + goal), "two steps of " + hints.place + " have the same goal, so the line wouldn't change: " + goal);
                 int lines = com.killclaude.rooms.level.Hints.lines(hints.place, step.id());
                 helper.assertTrue(lines >= 2, at + " needs a nudge and a plain answer, has " + lines);
                 for (int n = 1; n <= lines; n++) {

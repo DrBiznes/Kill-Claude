@@ -27,5 +27,6 @@
   "killclaude.pause.next.bell.or_branch": "ring the bell, or do the last branch",
   "killclaude.pause.next.exam.or_branch": "the last fight, or the last branch",
   "killclaude.pause.next.back": "bring the wool back",
-  "killclaude.pause.next.wool": "get the wool in here"
+  "killclaude.pause.next.wool": "get the wool in here",
+  "killclaude.pause.next.wool.in": "get the wool in %s"
 }

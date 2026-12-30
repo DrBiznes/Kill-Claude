@@ -92,6 +92,13 @@ public final class PageTurner {
         Halls.woolRoom(site, s, ID, 34, -83, FEET, Direction.WEST);
         Halls.corridor(s, WALL + 2, -83, 26, -83, FEET);
         site.onSetup.add(live -> new Books(live).start());
+        site.hints(ID)
+                .step("one_leaf", live -> !live.facts().has("page", ONE.id()))
+                .step("marginal", live -> !live.isCleared("marginal"))
+                .step("long_way", live -> !live.facts().has("page", LONG.id()))
+                .step("two_parcels", live -> !live.facts().has("page", TWO.id()))
+                .step("boss", live -> !live.isCleared("boss"))
+                .step("wool", live -> true);
 
         site.arrival("boss", WEST_1 - 2.5, FEET, BOSS.z1() - 4.5, -90);
         site.camera("far", 90, 60, 60, 0, 10, -45)

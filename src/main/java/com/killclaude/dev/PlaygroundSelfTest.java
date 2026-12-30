@@ -292,7 +292,7 @@ public final class PlaygroundSelfTest {
             Map.entry("street_hub", b -> plots(b, com.killclaude.playground.District.HUB)),
             Map.entry("street_ending", b -> plots(b, com.killclaude.playground.District.ENDING)),
             Map.entry("street_plots", b -> plots(b, com.killclaude.playground.District.PLOTS)),
-            // Walking the worlds on foot from their boards: Cold Storage, The Cache and its tide, The Rink.
+            // Walking the worlds on foot from their boards: Cold Storage, The Cache and its tide.
             Map.entry("next_worlds", NextWorldsScript::visit),
             // The end of the game: a Guardian driven through walls, and the big arm run up.
             Map.entry("ending", EndingScript::ending),
@@ -453,7 +453,7 @@ public final class PlaygroundSelfTest {
         for (Board board : PlaygroundBuilder.layout().boards()) {
             if (board.station().district() != street) continue;
             // Their buttons lead elsewhere, and each has a part of its own: worlds, next_worlds, last_fight.
-            if (board.station() instanceof com.killclaude.playground.stations.WorldStation || Set.of("rink", "last_fight").contains(board.station().id())) continue;
+            if (board.station() instanceof com.killclaude.playground.stations.WorldStation || "last_fight".equals(board.station().id())) continue;
             for (PlacedButton b : board.buttons()) {
                 // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the miniature worlds (miniatures), the way home (road), the Old Town (old_town_board), the PvP arena (arena) and the room sets (sets).
                 if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("road/") || b.key().startsWith("miniatures/") || b.key().startsWith("old_town/") || b.key().startsWith("hub_arena/") || b.key().startsWith("room_sets/") || b.key().startsWith("sand_works/")) continue;

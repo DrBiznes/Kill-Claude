@@ -108,6 +108,13 @@ public final class LastCall {
         site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("bar", -12, 8, 22, 6, 2, 44).camera("bar_back", 11, 7, 48, -6, 2, 26).camera("balcony", -12, 9, 62, 6, 5, 88)
                 .camera("gallery", 10, 11, 90, -4, 3, 68).camera("cards", -12, 8, 104, 6, 2, 126).camera("porch", -6, 5, 141, 2, 2, 150).camera("piano", -8, 10, 166, 4, 2, 186)
                 .camera("wool", 6, 5, 207, -2, 2, 216);
+        site.hints(ID)
+                .step("tool", live -> !live.facts().has("progress", "tool"))
+                .step("bar", live -> !live.isCleared("bar"))
+                .step("balcony", live -> !live.isCleared("balcony"))
+                .step("cards", live -> !live.isCleared("cards"))
+                .step("boss", live -> !live.isCleared("piano"))
+                .step("wool", live -> true);
         return site;
     }
 

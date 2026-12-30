@@ -7,12 +7,14 @@ import java.util.function.Predicate;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * What a branch would tell somebody who is stuck in it, step by step (docs/ROOMS_AND_PUZZLES.md §4b). The branch lists its steps in the order
- * they are done, each with a check that it is still to do; the first such step is where the party is. Claude says the hint when he is asked.
+ * they are done, each with a check that it is still to do; the first such step is where the party is. Its goal is on everybody's screen, under
+ * the minimap (docs/HUD_AND_UI.md §2u). Claude says the hint when he is asked.
  *
  * <pre>{@code
  * site.hints(ID)
@@ -21,7 +23,10 @@ import org.jetbrains.annotations.Nullable;
  * }</pre>
  *
  * <p>The words are {@code killclaude.hint.<place>.<step>.1}, {@code .2} and so on: first a nudge, then plainer, the last one the answer.
- * Somebody who asks again gets the next. At least two, 140 characters at most, {@code %s} for what the step hands over. A game test reads them all.
+ * Somebody who asks again gets the next. At least two, 140 characters at most, {@code %s} for what the step hands over.
+ *
+ * <p>The goal is {@code killclaude.hint.<place>.<step>.goal}: what to do, never how. One for every step, {@link #GOAL_LENGTH} characters at most, without
+ * a capital or a full stop, as the pause screen says it after "Next:". It gets the same {@code %s}. A game test reads them all.
  */
 public final class Hints {
     /**
@@ -45,12 +50,22 @@ public final class Hints {
             int lines = lines();
             return lines == 0 ? null : Component.translatable(key(place, step, Math.clamp(asked, 1, lines)), with).getString();
         }
+
+        /** What this step asks for, for the line under the minimap. Null if nobody wrote it. */
+        public @Nullable Component goal() {
+            String key = goalKey(place, step);
+            return Language.getInstance().has(key) ? Component.translatable(key, with) : null;
+        }
     }
+
+    /** A goal has two rows under the minimap at most. */
+    public static final int GOAL_LENGTH = 34;
 
     private static final Object[] NOTHING = {};
 
     public final String place;
     private final List<Step> steps = new ArrayList<>();
+    private final List<AABB> within = new ArrayList<>();
 
     Hints(String place) {
         this.place = place;
@@ -63,6 +78,15 @@ public final class Hints {
 
     public Hints step(String id, Predicate<LiveSite> todo, Function<LiveSite, Object[]> with) {
         steps.add(new Step(id, todo, with));
+        return this;
+    }
+
+    /**
+     * For a branch that is played on the open land and is no {@link Site.Building}: its steps count in these boxes only, in the level's own
+     * coordinates, and while the party plays it ({@code Run.building}).
+     */
+    public Hints within(AABB... boxes) {
+        within.addAll(List.of(boxes));
         return this;
     }
 
@@ -82,6 +106,10 @@ public final class Hints {
         return "killclaude.hint." + place + "." + step + "." + nth;
     }
 
+    public static String goalKey(String place, String step) {
+        return "killclaude.hint." + place + "." + step + ".goal";
+    }
+
     public static int lines(String place, String step) {
         int n = 0;
         while (Language.getInstance().has(key(place, step, n + 1))) n++;
@@ -89,7 +117,8 @@ public final class Hints {
     }
 
     /**
-     * The step of the puzzle this player stands in, or null. Hints for a building count inside it, all others in the whole level.
+     * The step of the puzzle this player stands in, or null. Hints for a building count inside it, those with boxes of their own
+     * ({@link #within}) in them, all others in the whole level.
      * Nothing for a branch whose wool is taken.
      */
     public static @Nullable Now at(LiveSite live, ServerPlayer player) {
@@ -97,6 +126,7 @@ public final class Hints {
         for (Hints hints : live.site.hints.values()) {
             Site.Building building = live.site.buildings.get(hints.place);
             if (building != null && building.inside().stream().noneMatch(box -> box.contains(local))) continue;
+            if (!hints.within.isEmpty() && !hints.place.equals(live.run.building()) && hints.within.stream().noneMatch(box -> box.contains(local))) continue;
             if (live.run.woolTaken(hints.place)) continue;
             Now now = hints.now(live);
             if (now != null) return now;

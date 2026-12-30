@@ -64,7 +64,25 @@ public final class FrontierRun {
         // Nor has Few-Shot: The Barker keeps his booth behind the counter (FewShot.host).
         site.interacts.add(new Site.Interact("few_shot_start", SHOT_BUTTON, FrontierRun::startFewShot));
         site.onSetup.add(FrontierRun::setup);
+        steps(site);
         s.look = before;
+    }
+
+    /**
+     * What the two games ask for, heat by heat and round by round (ROOMS_AND_PUZZLES §4b). They are no buildings, so each has a box of
+     * its own to count in: the Derby's is the ranch with its gate and its wool, Few-Shot's the gallery with the booth and its wool.
+     */
+    private static void steps(Site site) {
+        site.hints(DERBY).within(box(64, F - 6, 26, Ranch.EAST + 10, F + 40, 98))
+                .step("heat_1", live -> !live.facts().has("progress", "derby_heat_2") && !live.facts().has("progress", DERBY))
+                .step("heat_2", live -> !live.facts().has("progress", "derby_heat_3") && !live.facts().has("progress", DERBY))
+                .step("heat_3", live -> !live.facts().has("progress", DERBY))
+                .step("wool", live -> true);
+        site.hints(FEW_SHOT).within(box(0, F - 4, Gallery.Z0 - 4, Gallery.X1 + 1, F + 30, Gallery.Z1 + 4))
+                .step("round_1", live -> !live.facts().has("progress", "few_shot_round_2") && !live.facts().has("progress", FEW_SHOT))
+                .step("round_2", live -> !live.facts().has("progress", "few_shot_round_3") && !live.facts().has("progress", FEW_SHOT))
+                .step("round_3", live -> !live.facts().has("progress", FEW_SHOT))
+                .step("wool", live -> true);
     }
 
     static void startDerby(LiveSite live, ServerPlayer player) {

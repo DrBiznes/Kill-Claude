@@ -5,5 +5,14 @@
   "killclaude.sign.descent_pins.1": "Seven pins",
   "killclaude.sign.descent_pins.2": "or more",
   "killclaude.sign.descent_pins.3": "with one",
-  "killclaude.sign.descent_pins.4": "sled"
+  "killclaude.sign.descent_pins.4": "sled",
+  "killclaude.hint.gradient_descent.dip.goal": "ride down and win in the dip",
+  "killclaude.hint.gradient_descent.dip.1": "Downhill from red to violet. A sled is the thing, and the first slide stops somewhere that only looks low.",
+  "killclaude.hint.gradient_descent.dip.2": "Ride the first slide into the bowl and win the fight there. Then the second slide will take you on.",
+  "killclaude.hint.gradient_descent.bottom.goal": "ride the second slide to the end",
+  "killclaude.hint.gradient_descent.bottom.1": "That wasn't the lowest point after all. There's another slide off the bowl's rim.",
+  "killclaude.hint.gradient_descent.bottom.2": "Get on a sled for the second slide and ride it all the way down to the ten pins.",
+  "killclaude.hint.gradient_descent.wool.goal": "take the wool at the bottom",
+  "killclaude.hint.gradient_descent.wool.1": "As low as it goes, and it looks lovely from here.",
+  "killclaude.hint.gradient_descent.wool.2": "Your ride opened the glass cage by the landing. Walk in and take the wool."
 }

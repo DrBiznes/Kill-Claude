@@ -72,6 +72,11 @@ public final class PullRequest {
         HookBranch.mouths(s, new int[][] {{1, 20, 0}, {1, 58, 1}, {1, 68, 0}, {FEET, 118, 1}, {FEET, 128, 0}, {FEET, 178, 1}});
         HookBranch.pedestal(site, s);
         HookBranch.asked(site);
+        site.hints(site.id)
+                .step("hook", live -> !live.facts().has("progress", "hook"))
+                .step("sorting", live -> !live.isCleared("sorting"))
+                .step("boss", live -> !live.isCleared("exam"))
+                .step("wool", live -> true);
         site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("bridge", -7, 7, 21, 1, 0, 46).camera("steps", 12, 9, 71, -6, 3, 96).camera("steps_end", -12, 14, 74, 4, 6, 110)
                 .camera("tray", 9, 14, 129, -4, 14, 160).camera("fight", 13, 18, 200, -5, 10, 214).camera("exam", -13, 19, 244, 2, 13, 260).camera("wool", 6, 13, 293, -2, 10, 303);
         return site;

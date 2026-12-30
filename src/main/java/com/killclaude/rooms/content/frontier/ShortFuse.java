@@ -105,6 +105,13 @@ public final class ShortFuse {
         site.onSetup.add(ShortFuse::setup);
         site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("walls", 0, 8, 23, 0, 2, 44).camera("cart", -10, 8, 62, 4, 0, 84).camera("cave_in", 0, 6, 104, 0, 2, 136)
                 .camera("porch", -6, 5, 149, 2, 2, 158).camera("mill", -8, 10, 174, 4, 2, 194).camera("wool", 6, 5, 215, -2, 2, 224);
+        site.hints(ID)
+                .step("sticks", live -> !live.facts().has("progress", "sticks"))
+                .step("walls", live -> !live.facts().has("progress", "walls"))
+                .step("cart", live -> !live.facts().has("plate", "cart"))
+                .step("tunnel", live -> !live.isCleared("cave_in"))
+                .step("boss", live -> !live.isCleared("mill"))
+                .step("wool", live -> true);
         return site;
     }
 

@@ -20,6 +20,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 
 ## 0.2.2
 - **Third person:** the game starts in a view from behind, with the crosshair on what you hit. V changes to first person; hold V and scroll for the camera's distance.
+- **Cold Storage:** The Rink and Thaw are gone; the two sled courses have their doors.
+- **What to do next:** inside a branch the line under the minimap names the step you are at.
 - **Legendary weapons are earned:** only Edge Case, Zero Latency and Stack Overflow drop from the start.
 - **Paper plane:** you hang under it by your hands.
 - **Tinkerer's shed:** the big dial opens the HUD layout; the last lever resets all options, on a second pull.

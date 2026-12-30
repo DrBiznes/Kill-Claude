@@ -16,6 +16,9 @@ import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
+import com.killclaude.rooms.level.Hints;
+import com.killclaude.rooms.level.Levels;
+import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.text.FloatingTextEntity;
 import com.killclaude.rooms.text.TextModule;
 import com.killclaude.run.HudFeed;
@@ -29,6 +32,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -59,6 +63,9 @@ public final class HudStation extends BasicStation {
     private static final List<BlockPos> TEXTS = new ArrayList<>();
     private static @Nullable ServerLevel textLevel;
     private static int bossAge, waveAge, partyAge;
+    /** The goal lines of all branches, and which of them the line under the minimap shows; -1 for none. */
+    private static final List<Component> GOALS = new ArrayList<>();
+    private static int goalAt = -1;
     /** What a full build sets off in a fight: ticks left of it, who sees it, and every how many ticks each goes off. */
     private static final int FLOOD_TICKS = 15 * 20;
     private static int flood;
@@ -99,6 +106,10 @@ public final class HudStation extends BasicStation {
                     HudFeed.extraClock = !HudFeed.extraClock;
                 }),
                 StationButton.toggle("pause", "Pause screen", () -> HudFeed.extraStatus == null ? "no run" : "in a run", player -> HudFeed.extraStatus = HudFeed.extraStatus == null ? status() : null),
+                StationButton.toggle("goals", "Goal lines", () -> goalAt < 0 ? "every branch step" : (goalAt + 1) + " of " + goals().size() + ", again for the next", player -> {
+                    goalAt = (goalAt + 1) % goals().size();
+                    HudFeed.extraStatus = status(goals().get(goalAt));
+                }),
                 StationButton.action("procs", "Item procs", "3 of them", player -> {
                     for (Passive passive : List.of(Passive.AUTOCOMPLETE, Passive.GRADIENT_DESCENT, Passive.ZERO_SHOT)) proc(player, passive);
                     proc(player, Passive.AUTOCOMPLETE);
@@ -213,11 +224,34 @@ public final class HudStation extends BasicStation {
 
     /** Press Escape to see it. With the button Party it is the one for friends. */
     private static RunStatusPayload status() {
+        goalAt = -1;
+        return status(Component.translatable("killclaude.pause.next.monument"));
+    }
+
+    /**
+     * Every goal a branch has written for its steps, in the order they are played (docs/HUD_AND_UI.md §2u). Building the levels to read
+     * their steps takes a moment the first time.
+     */
+    private static List<Component> goals() {
+        if (GOALS.isEmpty()) {
+            List<Site> sites = new ArrayList<>();
+            for (String id : Layers.maps()) sites.add(Levels.get(id).join());
+            for (Wings.Wing wing : Wings.all()) if (wing.level() != null && !wing.made()) sites.add(wing.level().get());
+            for (Site site : sites) for (Hints hints : site.hints.values()) for (Hints.Step step : hints.steps()) {
+                String key = Hints.goalKey(hints.place, step.id());
+                if (Language.getInstance().has(key)) GOALS.add(Component.translatable(key, "2"));
+            }
+            if (GOALS.isEmpty()) GOALS.add(Component.translatable("killclaude.pause.next.wool"));
+        }
+        return GOALS;
+    }
+
+    private static RunStatusPayload status(Component next) {
         RunStatusPayload.Wool[] wools = {RunStatusPayload.Wool.PLACED, RunStatusPayload.Wool.YOURS, RunStatusPayload.Wool.THERE};
         List<Wings.Wing> wings = Layers.get("terraces").branches();
         List<RunStatusPayload.Branch> branches = new ArrayList<>();
         for (int i = 0; i < wools.length; i++) branches.add(new RunStatusPayload.Branch(wings.get(i).title(), wools[i]));
-        return new RunStatusPayload(Layers.get("terraces").title(), 1, Temperature.WARM.brief(), List.of(com.killclaude.run.RunModifier.GREED.id()), 14 * 60 * 20, branches, Optional.of(Component.translatable("killclaude.pause.next.monument")));
+        return new RunStatusPayload(Layers.get("terraces").title(), 1, Temperature.WARM.brief(), List.of(com.killclaude.run.RunModifier.GREED.id()), 14 * 60 * 20, branches, Optional.of(next));
     }
 
     private static void drop(@Nullable ServerBossEvent bar) {
@@ -263,6 +297,7 @@ public final class HudStation extends BasicStation {
         boss = wave = null;
         flood = 0;
         flooded = null;
+        goalAt = -1;
         offerLeft = endedFor = 0;
         // The banner goes with the next tick, and the ghost stands up.
         cleared = true;

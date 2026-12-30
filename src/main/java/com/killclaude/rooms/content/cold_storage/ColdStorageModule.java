@@ -22,7 +22,6 @@ public final class ColdStorageModule {
                     .sized(4.6f, 2.2f).clientTrackingRange(8).updateInterval(1).noSave().fireImmune().build("chandelier"));
 
     public static void init(IEventBus modBus) {
-        PoolBlocks.init(modBus);
         ColdStorageWalk.init();
         ENTITIES.register(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(CHANDELIER.get(), LivingEntity.createLivingAttributes().build()));

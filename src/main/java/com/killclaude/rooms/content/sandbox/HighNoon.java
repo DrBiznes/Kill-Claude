@@ -74,6 +74,13 @@ public final class HighNoon {
         gate(site, s, "yard_out", 245, true);
         HookBranch.mouths(s, new int[][] {{1, 18, 0}, {1, 48, 1}, {1, 58, 0}, {1, 88, 1}, {1, 138, 0}, {1, 170, 1}, {1, 183, 0}, {1, 195, 1}});
         HookBranch.asked(site);
+        site.hints(site.id)
+                .step("pen", live -> !live.isCleared("pen"))
+                .step("shutters", live -> !live.isCleared("shutters"))
+                .step("mirrors", live -> !live.isCleared("mirrors"))
+                .step("ice", live -> !live.facts().has("melted", "west") || !live.facts().has("melted", "east"))
+                .step("boss", live -> !live.isCleared("yard"))
+                .step("wool", live -> true);
         site.camera("lobby", -6, 5, -4, 2, 2, 8).camera("lesson", -8, 9, 19, 1, 1, 36).camera("lesson_pen", -7, 6, 37, 6, 2, 45).camera("shutters", -13, 10, 59, 3, 1, 76)
                 .camera("shutters_low", -5, 3, 60, 5, 2, 80).camera("parasol", -10, 8, 103, 3, 2, 118).camera("parasol_low", 0, 3, 100, 2, 6, 116).camera("mirrors", -13, 10, 139, 3, 1, 158)
                 .camera("mirrors_low", 0, 3, 140, 2, 2, 165).camera("porch", -6, 5, 184, 2, 2, 194).camera("yard", -13, 11, 209, 3, 1, 226).camera("yard_low", 0, 3, 205, 0, 4, 228).camera("wool", 6, 5, 251, -2, 2, 261);

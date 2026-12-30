@@ -373,6 +373,12 @@ final class ToyBoat {
     }
 
     private void rules() {
+        site.hints(ID)
+                .step("stowage", live -> !live.facts().has("progress", STOWAGE.door()))
+                .step("hold", live -> !live.isCleared(HOLD))
+                .step("lashing", live -> !live.facts().has("progress", LASHING.door()))
+                .step("boss", live -> !live.isCleared(DECK))
+                .step("wool", live -> true);
         site.mapInsides.add(box(STERN + 1, BEACH, z - 9, STEM - 1, ABOVE - 6, z + 9));
         BoatDecks.add(site, new AABB(STERN - 2, BEACH - 2, z - 26, STEM + 2, ABOVE + 40, z + 26));
         site.camera("boat_outside", 40, 84, -14, 84, 78, -50).camera("boat_side", 82, 84, -8, 82, 80, -50).camera("boat_door", 40, 69, -44, 56, 71, -50)

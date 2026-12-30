@@ -58,6 +58,12 @@ final class DropTower {
         tower.carousel();
         tower.climb();
         tower.deck();
+        // The two lower fights shut no doors, so a higher one that has begun puts them behind.
+        site.hints("drop_tower")
+                .step("base", live -> !live.isCleared("drop_base") && !live.isCleared("drop_mid") && !live.fighting("drop_mid") && !live.isCleared("drop_top") && !live.fighting("drop_top"))
+                .step("mid", live -> !live.isCleared("drop_mid") && !live.isCleared("drop_top") && !live.fighting("drop_top"))
+                .step("boss", live -> !live.isCleared("drop_top"))
+                .step("wool", live -> true);
         s.look = before;
         s.depth = depth;
     }

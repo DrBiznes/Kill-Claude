@@ -7,7 +7,6 @@ import static com.killclaude.dev.PlaygroundSelfTest.view;
 
 import com.killclaude.KcIds;
 import com.killclaude.playground.BoardLayout.PlacedButton;
-import com.killclaude.rooms.content.branches.rink.RinkTuning;
 import com.killclaude.rooms.content.cache.Cache;
 import com.killclaude.rooms.content.cold_storage.ColdStorage;
 import com.killclaude.run.RunManager;
@@ -27,7 +26,6 @@ final class NextWorldsScript {
         BlockPos cold = new BlockPos(3, 68, 132), cache = new BlockPos(4, Cache.ENTRY + 2, 128);
         for (String place : new String[] {"in", "lake", "ship", "peak"}) there(buttons, "cold_storage/" + place, ColdStorage.ORIGIN, ColdStorage.VISITS.get(place).pos(), cold);
         for (String place : new String[] {"in", "lagoon", "shelf", "grotto"}) there(buttons, "cache/" + place, Cache.ORIGIN, null, cache);
-        for (String place : new String[] {"both", "hire", "practice"}) there(buttons, "rink/" + place, RinkTuning.ORIGIN, null, new BlockPos(-6, 1, 20));
         before(buttons, "cache_tide/high");
         for (String level : new String[] {"high", "low", "toggle", "reset"}) press(buttons, "cache_tide/" + level, 200);
     }

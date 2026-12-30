@@ -182,8 +182,6 @@ final class Storyboards {
         // Cold Storage.
         add("skater", over(), orbit(80, -40, 0.3).weight(1.5), crooked(-14), hero());
         add("concierge", over(), rise(), crash(0.8).weight(0.7), facing());
-        add("goalkeeper", creep(), charge(), vertigo().weight(0.8), facing());
-        add("boiler", over(), crooked(18), vertigo(), looming());
         // Two tempers: one side, then the other.
         add("thermostat", crane(), crooked(18), crooked(-18), crash(0.6).weight(0.8), facing());
 

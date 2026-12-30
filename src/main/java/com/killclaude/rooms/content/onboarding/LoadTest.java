@@ -18,6 +18,7 @@ import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
 import com.killclaude.rooms.style.Space;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
@@ -38,6 +39,12 @@ public final class LoadTest {
         Sculpt s = site.sculpt;
         s.look = Looks.WAREHOUSE;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.load_test");
+        site.hints(site.id)
+                .step("plate", live -> !live.facts().has("plate", "plate"))
+                .step("ferry", live -> !live.facts().has("plate", "ferry_plate"))
+                .step("exam", live -> !Stream.of("plate_floor", "plate_low", "plate_high").allMatch(id -> live.facts().has("plate", id)))
+                .step("boss", live -> !live.isCleared("yard"))
+                .step("wool", live -> true);
         plate(site, s);
         step(site, s);
         ferry(site, s);

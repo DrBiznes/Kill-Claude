@@ -4,7 +4,6 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layer.Spot;
 import com.killclaude.layout.Wings.Wing;
-import com.killclaude.rooms.content.branches.rink.Rink;
 import com.killclaude.rooms.content.branches.sled.GradientDescent;
 import com.killclaude.rooms.content.branches.sled.SlipperySlope;
 import java.util.List;
@@ -14,8 +13,7 @@ import net.minecraft.world.level.block.Blocks;
  * Layer 3: Cold Storage (docs/layers/cold_storage/README.md).
  *
  * <p>Five branches: The Lighthouse (on {@code wide_spot}), The Ice Hotel (on {@code tall_spot}), and behind the doors The Snow Globe
- * and two sled courses in the void, Slippery Slope and Gradient Descent, with {@link FloeArena#THERMOSTAT} as its final boss. The Rink and Thaw are out of
- * the draw; their code stays until the sled courses have been played.
+ * and two sled courses in the void, Slippery Slope and Gradient Descent, with {@link FloeArena#THERMOSTAT} as its final boss.
  */
 public final class ColdStorageLayer {
     private ColdStorageLayer() {}
@@ -43,22 +41,6 @@ public final class ColdStorageLayer {
             Blocks.RED_WOOL,
             0xC4433A,
             "A tall hotel of ice. The lift only goes to the top floor and reception is at the bottom, so the party goes down by dropping chandeliers: they crush whoever stands under them and break thin floor. In the breakfast room the chandelier runs on a rail, and in the ballroom three of them hang on two rails that cross and each has to be cranked over the rim of its colour. Boss: The Concierge, a bell on a luggage trolley, opened by a chandelier on its head. After each round the floor goes, and the fight goes on one floor lower.");
-
-    public static final Wing RINK = new Wing(
-            "rink",
-            Rink::build,
-            EnemyEntities.GOALKEEPER.id(),
-            Blocks.LIGHT_BLUE_WOOL,
-            0x6EC6E6,
-            "An ice hall. Everything you hit keeps sliding until it hits a board or another enemy, and curling stones bowl through rows. Boss: The Goalkeeper, opened by scoring a stone past it into the goal.");
-
-    public static final Wing THAW = new Wing(
-            Thaw.ID,
-            Thaw::build,
-            EnemyEntities.BOILER.id(),
-            Blocks.CYAN_WOOL,
-            0x3E9DB5,
-            "The lake's pump station. One lever in each room freezes or thaws its water. On ice, barrels and weights slide until something stops them; in water the one floats and the other sinks, onto plates. A falling stream turns a shaft that has to be frozen in line. Boss: The Boiler, opened by freezing its feet while it wades in the pool.");
 
     public static final Wing SLIPPERY_SLOPE = new Wing(
             SlipperySlope.ID,

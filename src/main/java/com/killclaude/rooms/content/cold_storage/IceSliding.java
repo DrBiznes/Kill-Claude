@@ -1,4 +1,4 @@
-package com.killclaude.rooms.content.branches.rink;
+package com.killclaude.rooms.content.cold_storage;
 
 import com.killclaude.combat.Combat;
 import com.killclaude.combat.CombatApi.TriggerType;
@@ -40,14 +40,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Rink's sliding rules (docs/layers/cold_storage/README.md §1, §4c):
+ * How things slide on Cold Storage's ice (docs/layers/cold_storage/README.md §1), wherever there is some: the lake and its curling sheet (§6).
  * <ul>
  *   <li>Clear ice ({@code ice}, {@code packed_ice}, {@code blue_ice} without a snow layer on top) is slippery;
  *       snow and other blocks have grip.</li>
- *   <li>Curling stones (loose bodies made of {@link RinkTuning#STONE_BLOCK}) glide ~25 blocks on clear ice,
- *       deal {@link RinkTuning#STONE_DAMAGE} to enemies, and launch them sliding; players take no sliding damage.</li>
- *   <li>Hard-hit, shoved, or killed enemies on clear ice glide on until hitting a board ({@link RinkTuning#WALL_DAMAGE}),
- *       another enemy ({@link RinkTuning#ENEMY_DAMAGE} to both, passing speed on), or snow.</li>
+ *   <li>Curling stones (loose bodies made of {@link IceTuning#STONE_BLOCK}) glide ~25 blocks on clear ice,
+ *       deal {@link IceTuning#STONE_DAMAGE} to enemies, and launch them sliding; players take no sliding damage.</li>
+ *   <li>Hard-hit, shoved, or killed enemies on clear ice glide on until hitting a board ({@link IceTuning#WALL_DAMAGE}),
+ *       another enemy ({@link IceTuning#ENEMY_DAMAGE} to both, passing speed on), or snow.</li>
  * </ul>
  * Server thread only.
  */
@@ -92,7 +92,7 @@ public final class IceSliding {
     private static final Map<UUID, StoneState> STONES = new HashMap<>();
     private static final Map<UUID, EnemySlide> SLIDES = new HashMap<>();
 
-    static void init() {
+    public static void init() {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
             for (ServerLevel level : event.getServer().getAllLevels()) tickStones(level);
             tickEnemies();
@@ -107,15 +107,15 @@ public final class IceSliding {
                 return;
             }
             if (!(ctx.owner() instanceof KcEnemy) || ctx.owner() instanceof BossEntity) return;
-            if (RinkTuning.SLIDE_SOURCE.equals(event.sourceId) || RinkTuning.STONE_SOURCE.equals(event.sourceId)) return;
+            if (IceTuning.SLIDE_SOURCE.equals(event.sourceId) || IceTuning.STONE_SOURCE.equals(event.sourceId)) return;
             if (!isOnClearIce(ctx.owner())) return;
             double kb = event.knockback == null ? 0.0 : event.knockback.horizontalDistance();
-            boolean hard = kb >= RinkTuning.HARD_HIT_KB || event.amount >= RinkTuning.HARD_HIT_DAMAGE || event.crit;
+            boolean hard = kb >= IceTuning.HARD_HIT_KB || event.amount >= IceTuning.HARD_HIT_DAMAGE || event.crit;
             if (!hard) return;
             Vec3 dir = slideDirection(ctx.owner(), event.attacker, event.direct, event.knockback);
             if (dir == null) return;
             double speed = launchSpeed(ctx.owner(), kb);
-            if (speed >= RinkTuning.ENEMY_STOP_SPEED) {
+            if (speed >= IceTuning.ENEMY_STOP_SPEED) {
                 startEnemySlide(level, ctx.owner(), event.attacker instanceof ServerPlayer p ? p.getUUID() : null, dir, speed, 0, new HashSet<>());
             }
         });
@@ -124,14 +124,14 @@ public final class IceSliding {
             LivingEntity victim = ctx.other();
             if (event == null || victim == null || !(victim.level() instanceof ServerLevel level)) return;
             if (!(victim instanceof KcEnemy) || victim instanceof BossEntity) return;
-            if (RinkTuning.SLIDE_SOURCE.equals(event.sourceId)) return;
+            if (IceTuning.SLIDE_SOURCE.equals(event.sourceId)) return;
             if (!isOnClearIce(victim)) return;
             // Even a light finishing shot sends a killed enemy sliding across the ice into whoever stands behind it.
             if (SLIDES.containsKey(victim.getUUID())) return;
             Vec3 dir = slideDirection(victim, event.attacker, event.direct, event.knockback);
             if (dir == null) return;
             double kb = event.knockback == null ? 0.0 : event.knockback.horizontalDistance();
-            double speed = Math.max(RinkTuning.ENEMY_MIN_LAUNCH, launchSpeed(victim, kb));
+            double speed = Math.max(IceTuning.ENEMY_MIN_LAUNCH, launchSpeed(victim, kb));
             startEnemySlide(level, victim, event.attacker instanceof ServerPlayer p ? p.getUUID() : null, dir, speed, 0, new HashSet<>());
         });
     }
@@ -165,7 +165,7 @@ public final class IceSliding {
     /** True if this Sable body is a curling stone. */
     public static boolean isCurlingStone(ServerLevel level, UUID bodyId) {
         BlockState block = SableBridge.block(level, bodyId);
-        return block != null && block.is(RinkTuning.STONE_BLOCK);
+        return block != null && block.is(IceTuning.STONE_BLOCK);
     }
 
     private static boolean isNearCurlingStone(ServerLevel level, LivingEntity entity) {
@@ -199,9 +199,9 @@ public final class IceSliding {
         StoneState state = STONES.get(body.id());
 
         if (state == null) {
-            if (speed < RinkTuning.STONE_TRIGGER_SPEED) return;
+            if (speed < IceTuning.STONE_TRIGGER_SPEED) return;
             Vec3 dir = flat.scale(1.0 / speed);
-            double launch = onIce ? Math.min(RinkTuning.STONE_MAX_SPEED, speed >= 2.5 ? Math.max(speed, RinkTuning.STONE_LAUNCH_SPEED) : RinkTuning.STONE_PUSH_SPEED) : speed;
+            double launch = onIce ? Math.min(IceTuning.STONE_MAX_SPEED, speed >= 2.5 ? Math.max(speed, IceTuning.STONE_LAUNCH_SPEED) : IceTuning.STONE_PUSH_SPEED) : speed;
             state = new StoneState(dir, launch, onIce);
             STONES.put(body.id(), state);
             if (onIce && launch > speed) {
@@ -213,12 +213,12 @@ public final class IceSliding {
 
         // Did a fresh push or hit send a resting/slow stone off again?
         if (!state.gliding) {
-            if (speed < RinkTuning.STONE_TRIGGER_SPEED) {
+            if (speed < IceTuning.STONE_TRIGGER_SPEED) {
                 if (speed < 0.2) STONES.remove(body.id());
                 return;
             }
             state.dir = flat.scale(1.0 / speed);
-            state.speed = onIce ? Math.min(RinkTuning.STONE_MAX_SPEED, speed >= 2.5 ? Math.max(speed, RinkTuning.STONE_LAUNCH_SPEED) : RinkTuning.STONE_PUSH_SPEED) : speed;
+            state.speed = onIce ? Math.min(IceTuning.STONE_MAX_SPEED, speed >= 2.5 ? Math.max(speed, IceTuning.STONE_LAUNCH_SPEED) : IceTuning.STONE_PUSH_SPEED) : speed;
             state.gliding = onIce;
             if (onIce && state.speed > speed) {
                 SableBridge.roll(level, body.id(), state.dir.scale(state.speed - speed), Vec3.ZERO);
@@ -228,13 +228,13 @@ public final class IceSliding {
         // Did a player hit an already-gliding stone in a new direction?
         if (speed > state.speed + 1.2) {
             state.dir = flat.scale(1.0 / speed);
-            state.speed = Math.min(RinkTuning.STONE_MAX_SPEED, Math.max(speed, RinkTuning.STONE_LAUNCH_SPEED));
+            state.speed = Math.min(IceTuning.STONE_MAX_SPEED, Math.max(speed, IceTuning.STONE_LAUNCH_SPEED));
             state.gliding = onIce;
         }
 
         // Wall / board collision check: sudden velocity drop or reversal while gliding.
         double along = flat.dot(state.dir);
-        if (state.gliding && (speed < state.speed * RinkTuning.STONE_KNOCKED || along < state.speed * 0.2)) {
+        if (state.gliding && (speed < state.speed * IceTuning.STONE_KNOCKED || along < state.speed * 0.2)) {
             if (speed > 1.5 && onIce) {
                 // Rebounded off a board or another stone: follow the new direction.
                 state.dir = flat.scale(1.0 / speed);
@@ -248,12 +248,12 @@ public final class IceSliding {
             level.sendParticles(ParticleTypes.SNOWFLAKE, p.x, p.y, p.z, 6, 0.25, 0.15, 0.25, 0.04);
         }
 
-        double keep = onIce ? RinkTuning.STONE_ICE_KEEP : RinkTuning.STONE_GRIP_KEEP;
+        double keep = onIce ? IceTuning.STONE_ICE_KEEP : IceTuning.STONE_GRIP_KEEP;
         double want = state.speed * keep;
         if (!onIce) state.gliding = false;
 
-        if (want < RinkTuning.STONE_STOP_SPEED) {
-            if (speed < RinkTuning.STONE_STOP_SPEED) STONES.remove(body.id());
+        if (want < IceTuning.STONE_STOP_SPEED) {
+            if (speed < IceTuning.STONE_STOP_SPEED) STONES.remove(body.id());
             else state.speed = speed;
             return;
         }
@@ -275,7 +275,7 @@ public final class IceSliding {
             state.speed = speed;
         }
 
-        if (CombatZones.isCombatZone(level) && state.speed >= RinkTuning.STONE_HIT_SPEED) {
+        if (CombatZones.isCombatZone(level) && state.speed >= IceTuning.STONE_HIT_SPEED) {
             hitEnemiesWithStone(level, body, state, now);
         }
     }
@@ -287,12 +287,12 @@ public final class IceSliding {
             if (!(target instanceof KcEnemy) || target instanceof Player) continue;
             Long again = state.rehit.get(target.getUUID());
             if (again != null && now < again) continue;
-            state.rehit.put(target.getUUID(), now + RinkTuning.STONE_REHIT_TICKS);
+            state.rehit.put(target.getUUID(), now + IceTuning.STONE_REHIT_TICKS);
 
             Vec3 impactDir = target.position().subtract(body.position()).multiply(1, 0, 1);
             Vec3 pushDir = impactDir.lengthSqr() > 0.04 ? state.dir.scale(0.65).add(impactDir.normalize().scale(0.35)).normalize() : state.dir;
             Vec3 kb = pushDir.scale(0.65).add(0, 0.18, 0);
-            Combat.api().damage(DamageEvent.of(attacker, target, RinkTuning.STONE_SOURCE, DamageEvent.Kind.PHYSICS, RinkTuning.STONE_DAMAGE * damageScale())
+            Combat.api().damage(DamageEvent.of(attacker, target, IceTuning.STONE_SOURCE, DamageEvent.Kind.PHYSICS, IceTuning.STONE_DAMAGE * damageScale())
                     .noCrit().knockback(kb).hitStop(2));
 
             Vec3 at = target.getBoundingBox().getCenter();
@@ -300,11 +300,11 @@ public final class IceSliding {
             level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 10, 0.3, 0.3, 0.3, 0.12);
 
             if (!(target instanceof BossEntity) && isOnClearIce(target)) {
-                double slideSpeed = Math.clamp(state.speed / 20.0 * 1.35, RinkTuning.ENEMY_MIN_LAUNCH, RinkTuning.ENEMY_MAX_SPEED);
+                double slideSpeed = Math.clamp(state.speed / 20.0 * 1.35, IceTuning.ENEMY_MIN_LAUNCH, IceTuning.ENEMY_MAX_SPEED);
                 startEnemySlide(level, target, attacker == null ? null : attacker.getUUID(), pushDir, slideSpeed, 0, new HashSet<>());
             }
             // Plowing through an enemy slows the stone slightly so it can still bowl through a pin row.
-            state.speed *= RinkTuning.STONE_THROUGH_KEEP;
+            state.speed *= IceTuning.STONE_THROUGH_KEEP;
         }
     }
 
@@ -317,7 +317,7 @@ public final class IceSliding {
         Vec3 flat = new Vec3(dir.x, 0.0, dir.z);
         if (flat.lengthSqr() < 1e-6) return;
         Vec3 unit = flat.normalize();
-        double clamped = Math.min(RinkTuning.ENEMY_MAX_SPEED, speed);
+        double clamped = Math.min(IceTuning.ENEMY_MAX_SPEED, speed);
         SLIDES.put(entity.getUUID(), new EnemySlide(level, entity.getUUID(), attackerId, unit, clamped, passes, crashed));
         entity.setDeltaMovement(unit.x * clamped, Math.max(entity.getDeltaMovement().y, 0.04), unit.z * clamped);
         entity.hurtMarked = true;
@@ -336,19 +336,19 @@ public final class IceSliding {
         Entity found = slide.level.getEntity(slide.entityId);
         if (!(found instanceof LivingEntity entity) || entity.isRemoved()) return false;
         boolean alive = entity.isAlive();
-        if (!alive && ++slide.corpseTicks > RinkTuning.CORPSE_SLIDE_TICKS) return false;
-        if (++slide.ticks > RinkTuning.ENEMY_SLIDE_MAX_TICKS) return false;
+        if (!alive && ++slide.corpseTicks > IceTuning.CORPSE_SLIDE_TICKS) return false;
+        if (++slide.ticks > IceTuning.ENEMY_SLIDE_MAX_TICKS) return false;
         if (Combat.api().isHitStopped(entity)) return true;
 
         boolean onIce = isOnClearIce(entity);
-        double keep = onIce ? RinkTuning.ENEMY_ICE_KEEP : RinkTuning.ENEMY_GRIP_KEEP;
+        double keep = onIce ? IceTuning.ENEMY_ICE_KEEP : IceTuning.ENEMY_GRIP_KEEP;
         slide.speed *= keep;
-        if (slide.speed < RinkTuning.ENEMY_STOP_SPEED) return false;
+        if (slide.speed < IceTuning.ENEMY_STOP_SPEED) return false;
 
         ServerPlayer attacker = slide.attackerId == null ? null : slide.level.getServer().getPlayerList().getPlayer(slide.attackerId);
 
         // 1. Check collision with another enemy first (billiards pass-on).
-        if (slide.speed >= RinkTuning.ENEMY_CRASH_MIN_SPEED) {
+        if (slide.speed >= IceTuning.ENEMY_CRASH_MIN_SPEED) {
             AABB sweep = entity.getBoundingBox().inflate(0.2).expandTowards(slide.dir.x * slide.speed, 0, slide.dir.z * slide.speed);
             for (LivingEntity other : slide.level.getEntitiesOfClass(LivingEntity.class, sweep, LivingEntity::isAlive)) {
                 if (other == entity || other instanceof Player || !(other instanceof KcEnemy)) continue;
@@ -360,7 +360,7 @@ public final class IceSliding {
         }
 
         // 2. Check collision with a board / wall.
-        if (slide.ticks >= 2 && slide.speed >= RinkTuning.ENEMY_CRASH_MIN_SPEED && hitBoard(entity, slide.dir, slide.speed)) {
+        if (slide.ticks >= 2 && slide.speed >= IceTuning.ENEMY_CRASH_MIN_SPEED && hitBoard(entity, slide.dir, slide.speed)) {
             crashIntoWall(slide, entity, attacker, alive);
             return false;
         }
@@ -390,7 +390,7 @@ public final class IceSliding {
         slide.level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 10, 0.3, 0.3, 0.3, 0.08);
         slide.level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 6, 0.25, 0.25, 0.25, 0.08);
         if (alive) {
-            Combat.api().damage(DamageEvent.of(attacker, entity, RinkTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, RinkTuning.WALL_DAMAGE * damageScale())
+            Combat.api().damage(DamageEvent.of(attacker, entity, IceTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, IceTuning.WALL_DAMAGE * damageScale())
                     .noCrit().knockback(slide.dir.scale(-0.2).add(0, 0.15, 0)).hitStop(2).proc(0.5, 1));
         }
     }
@@ -405,20 +405,20 @@ public final class IceSliding {
 
         Vec3 away = other.position().subtract(slider.position()).multiply(1, 0, 1);
         Vec3 passDir = away.lengthSqr() > 0.04 ? slide.dir.scale(0.6).add(away.normalize().scale(0.4)).normalize() : slide.dir;
-        double passedSpeed = slide.speed * RinkTuning.ENEMY_PASS_ON;
+        double passedSpeed = slide.speed * IceTuning.ENEMY_PASS_ON;
 
         // Hurt both for 8 * difficulty health scale (Cold Storage §4c, NEW_WORLD §0).
-        double dmg = RinkTuning.ENEMY_DAMAGE * damageScale();
-        Combat.api().damage(DamageEvent.of(attacker, other, RinkTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, dmg)
+        double dmg = IceTuning.ENEMY_DAMAGE * damageScale();
+        Combat.api().damage(DamageEvent.of(attacker, other, IceTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, dmg)
                 .noCrit().knockback(passDir.scale(0.35).add(0, 0.12, 0)).hitStop(2).proc(0.5, 1));
         if (sliderAlive && slider.isAlive()) {
-            Combat.api().damage(DamageEvent.of(attacker, slider, RinkTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, dmg)
+            Combat.api().damage(DamageEvent.of(attacker, slider, IceTuning.SLIDE_SOURCE, DamageEvent.Kind.PHYSICS, dmg)
                     .noCrit().knockback(Vec3.ZERO).hitStop(2).proc(0.5, 1));
             slider.setDeltaMovement(slider.getDeltaMovement().multiply(0.25, 1.0, 0.25));
             slider.hurtMarked = true;
         }
         // Pass the speed on to the struck enemy (even if killed by the 8 damage, it bowls onward!).
-        if (slide.passes < RinkTuning.MAX_PASSES && !(other instanceof BossEntity) && passedSpeed >= RinkTuning.ENEMY_STOP_SPEED && isOnClearIce(other)) {
+        if (slide.passes < IceTuning.MAX_PASSES && !(other instanceof BossEntity) && passedSpeed >= IceTuning.ENEMY_STOP_SPEED && isOnClearIce(other)) {
             startEnemySlide(slide.level, other, slide.attackerId, passDir, passedSpeed, slide.passes + 1, slide.crashed);
         }
     }
@@ -441,8 +441,8 @@ public final class IceSliding {
         double resist = target.getAttributes().hasAttribute(Attributes.KNOCKBACK_RESISTANCE)
                 ? Math.min(0.85, target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE))
                 : 0.0;
-        double base = Math.max(RinkTuning.ENEMY_MIN_LAUNCH, kb * RinkTuning.ENEMY_KB_BOOST);
-        return Math.min(RinkTuning.ENEMY_MAX_SPEED, base * (1.0 - resist));
+        double base = Math.max(IceTuning.ENEMY_MIN_LAUNCH, kb * IceTuning.ENEMY_KB_BOOST);
+        return Math.min(IceTuning.ENEMY_MAX_SPEED, base * (1.0 - resist));
     }
 
     /** Multiplies authored room damage by Economy.health(run.difficulty()) during a run, or 1 outside one (NEW_WORLD §0). */

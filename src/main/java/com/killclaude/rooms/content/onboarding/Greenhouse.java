@@ -56,6 +56,14 @@ final class Greenhouse {
         house.garden();
         house.flower();
         house.rim();
+        site.hints("greenhouse")
+                .step("flower_one", live -> live.facts().count("progress", "garden") < 1)
+                .step("fight_one", live -> !live.isCleared("greenhouse"))
+                .step("flower_two", live -> live.facts().count("progress", "garden") < 2)
+                .step("fight_two", live -> !live.isCleared("greenhouse_2"))
+                .step("flower_three", live -> live.facts().count("progress", "garden") < 3)
+                .step("boss", live -> !live.isCleared("greenhouse_crown"))
+                .step("wool", live -> true);
         s.look = before;
         s.depth = depth;
     }

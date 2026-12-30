@@ -8,5 +8,22 @@
   "killclaude.sign.lashing.2": "One of these belongs in the middle.",
   "killclaude.sign.lashing.3": "It has never stayed there.",
   "killclaude.sign.powder.1": "Powder kegs. Long fuses.",
-  "killclaude.sign.powder.2": "Tip them over the side."
+  "killclaude.sign.powder.2": "Tip them over the side.",
+  "killclaude.hint.toy_boat.stowage.goal": "get all three trunks onto yellow",
+  "killclaude.hint.toy_boat.stowage.1": "The floor tips to wherever you stand, and the trunks slide with it.",
+  "killclaude.hint.toy_boat.stowage.2": "A wheel ties down the trunk under it, but there's one rope. One trunk belongs north and two belong south.",
+  "killclaude.hint.toy_boat.stowage.3": "Stand north, tie the trunk whose mark is north once it's on yellow, then stand south for the other two.",
+  "killclaude.hint.toy_boat.hold.goal": "win the fight in the hold",
+  "killclaude.hint.toy_boat.hold.1": "Everything rolls down here, my guests included.",
+  "killclaude.hint.toy_boat.hold.2": "Stand to one side to tip the deck. Enemies that slide off the edge count as beaten, and watch the powder kegs.",
+  "killclaude.hint.toy_boat.lashing.goal": "put three more trunks on yellow",
+  "killclaude.hint.toy_boat.lashing.1": "Three trunks, two ropes. One of them belongs where nothing ever stays.",
+  "killclaude.hint.toy_boat.lashing.2": "A trunk at the side stops on its mark by itself. The middle one has to be caught with its wheel as it passes.",
+  "killclaude.hint.toy_boat.lashing.3": "Tie the north trunk on its mark, tie the middle one as it crosses the middle, then stand south for the last.",
+  "killclaude.hint.toy_boat.boss.goal": "beat The Skipper",
+  "killclaude.hint.toy_boat.boss.1": "It can't fall over. It does slide, though, and the deck tips to where you stand.",
+  "killclaude.hint.toy_boat.boss.2": "Put the mast between you and it so it slides into the mast, then hit it while it lies there.",
+  "killclaude.hint.toy_boat.wool.goal": "take the wool in the stern cabin",
+  "killclaude.hint.toy_boat.wool.1": "Calm seas at last. The wool is in the glass cabin at the back.",
+  "killclaude.hint.toy_boat.wool.2": "Walk to the stern, take the wool in the glass cabin and ride the line off the back toward the monument."
 }

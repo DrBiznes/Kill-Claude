@@ -15,6 +15,7 @@ import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
 import com.killclaude.rooms.style.Space;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
@@ -36,6 +37,13 @@ public final class MovingParts {
         Sculpt s = site.sculpt;
         s.look = Looks.RAILWAY;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.moving_parts");
+        // The fights on the way shut no doors, so a later one that has begun puts an earlier one behind them.
+        site.hints(site.id)
+                .step("disc", live -> Stream.of("disc", "lifts", "shaft", "shed").noneMatch(id -> live.isCleared(id) || !id.equals("disc") && live.fighting(id)))
+                .step("lifts", live -> Stream.of("lifts", "shaft", "shed").noneMatch(id -> live.isCleared(id) || !id.equals("lifts") && live.fighting(id)))
+                .step("shaft", live -> !live.isCleared("shaft") && !live.isCleared("shed") && !live.fighting("shed"))
+                .step("boss", live -> !live.isCleared("shed"))
+                .step("wool", live -> true);
         gap(site, s);
         disc(site, s);
         lifts(site, s);

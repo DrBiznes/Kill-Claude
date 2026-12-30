@@ -119,6 +119,10 @@ public final class GradientDescent {
         site.link(-128, RIM, 6, 38, LOWEST, -82);
         List<VoidCourse.Leg> legs = legs();
         site.onSetup.add(live -> live.play(new Descent(live, legs)));
+        site.hints(ID)
+                .step("dip", live -> !live.isCleared("local_minimum"))
+                .step("bottom", live -> !live.facts().has("progress", "down"))
+                .step("wool", live -> true);
         site.camera("top", -146, PEAK + 7, -78, -100, PEAK - 8, -88)
                 .camera("all", 20, 210, 170, -20, 90, -10)
                 .camera("side", -190, 130, 90, -20, 90, -20)

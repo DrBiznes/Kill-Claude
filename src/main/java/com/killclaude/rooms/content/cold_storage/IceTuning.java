@@ -1,21 +1,16 @@
-package com.killclaude.rooms.content.branches.rink;
+package com.killclaude.rooms.content.cold_storage;
 
 import com.killclaude.KcIds;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * Every tuning number for The Rink in one place (docs/layers/BRANCH_JOBS.md §1, docs/layers/cold_storage/README.md §4c).
+ * Every tuning number for sliding on ice and for curling stones in one place (docs/layers/cold_storage/README.md §1, §6).
  * Distances are in blocks, stone speeds in blocks per second, enemy speeds in blocks per tick, times in ticks.
  */
-public final class RinkTuning {
-    private RinkTuning() {}
-
-    public static final String LEVEL_ID = "rink";
-    /** Cold Storage's first sealed-branch plot (docs/layers/NEW_WORLD.md §1). */
-    public static final BlockPos ORIGIN = new BlockPos(-1024, 112, -384);
+public final class IceTuning {
+    private IceTuning() {}
 
     /** Stand-in block for a curling stone: dark stone with a ring motif so it reads sharply on pale ice. */
     public static final Block STONE_BLOCK = Blocks.CHISELED_POLISHED_BLACKSTONE;

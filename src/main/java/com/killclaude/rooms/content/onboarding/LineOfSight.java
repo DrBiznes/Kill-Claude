@@ -41,6 +41,12 @@ public final class LineOfSight {
         Sculpt s = site.sculpt;
         s.look = Looks.OBSERVATORY;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.line_of_sight");
+        site.hints(site.id)
+                .step("hook", live -> !live.facts().has("progress", "hook"))
+                // This fight shuts no doors: whoever has got to the boss is past it.
+                .step("moving", live -> !live.isCleared("moving") && !live.isCleared("exam") && !live.fighting("exam"))
+                .step("boss", live -> !live.isCleared("exam"))
+                .step("wool", live -> true);
         gap(site, s);
         swing(site, s);
         moving(site, s);

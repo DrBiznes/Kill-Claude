@@ -288,12 +288,6 @@ public final class EnemyEntities {
     public static final Enemy<AnglerEntity> ANGLER = Enemy.boss("angler", AnglerEntity::new, AnglerEntity.HP_PER_ROUND)
             .size(2.4f, 3.4f, 2.4f).shadow(1.2f).add();
     /** Cold Storage's branch bosses. */
-    public static final Enemy<com.killclaude.enemy.boss.GoalkeeperEntity> GOALKEEPER = Enemy.boss("goalkeeper",
-            com.killclaude.enemy.boss.GoalkeeperEntity::new, com.killclaude.enemy.boss.GoalkeeperEntity.HP_PER_ROUND)
-            .size(3.0f, 3.0f, 2.2f).shadow(1.5f).add();
-    public static final Enemy<com.killclaude.enemy.boss.BoilerEntity> BOILER = Enemy.boss("boiler",
-            com.killclaude.enemy.boss.BoilerEntity::new, com.killclaude.enemy.boss.BoilerEntity.HP_PER_ROUND)
-            .size(2.8f, 3.2f, 2.4f).shadow(1.4f).add();
     public static final Enemy<com.killclaude.enemy.boss.SkaterEntity> SKATER = Enemy.boss("skater",
             com.killclaude.enemy.boss.SkaterEntity::new, com.killclaude.enemy.boss.SkaterEntity.HP_PER_ROUND)
             .size(2.4f, 3.2f, 1.8f).shadow(1.2f).add();

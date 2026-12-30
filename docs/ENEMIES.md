@@ -288,7 +288,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `hub_worlds.py` | The miniature Cold Storage and Cache. Writes the geometry and animations too |
 | `hub_worlds_two.py` | The miniature Fine Print and Frontier |
 | `keeper_looks.py` | Six Keepers that can be told apart: the Keeper with one worn thing for each world (HUB §4d). Reads `keeper.bbmodel`, adds the bone `worn` |
-| `skater.py`, `goalkeeper.py`, `boiler.py` | Cold Storage's branch bosses (its README §4) |
+| `skater.py` | Cold Storage's branch boss (its README §4) |
 | `concierge.py` | The Concierge and the suitcase it throws (Cold Storage §4b) |
 | `figurehead.py` | The Figurehead and the deck cannon (The Cache §7a) |
 | `grandfather.py` | The Grandfather (The Clock Tower, The Terraces) |
@@ -364,7 +364,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 - **The locals:** code shows one `hold_` bone or none, and none in `sit`; all of them and `apron` are visible in the file. Three paints each, `<name>_1.png` to `_3.png`. In `hide` the cottager sinks 7 px into the floor, the ninepin and the bottling lie down and need a block of room.
 
 - **The Skater:** `attack_jump` is the 1.3 s in the air and the landing; `attack_hop` (0.5 s) is round three's false one. `attack_eight` leans into the curves, so code turns it along its path.
-- **The Boiler, the Magpie, the Siphon:** `ice_1` to `ice_4` and `barrel` show only in `stunned` and `break`, by their animations. The Magpie's `gold_1` to `gold_3` are shown by `MagpieRenderer`, as many as it holds.
+- **The Magpie, the Siphon:** `ice_1` to `ice_4` and `barrel` show only in `stunned` and `break`, by their animations. The Magpie's `gold_1` to `gold_3` are shown by `MagpieRenderer`, as many as it holds.
 - **The Concierge:** the cases on its trolley leave at 0.1 s of `attack_luggage` and are back at 0.5 s. It rings at 0.05 s of `attack_service`. `attack_express` is a loop of 0.4 s; `telegraph_express` ends leaning into it.
 - **The suitcase** (`suitcase`, 0.9 × 0.65 × 0.4): lies flat, handle and tag to the front. `idle`, `slide` (0.4 s, loop), `stop` (0.4 s, once, holds).
 - **The Figurehead:** the anchor is out of the floor from 0.35 s of `telegraph_swing` to 0.45 s of `attack_swing`; it goes round from her right to her left between 0.05 and 0.2 s. `hang`: her right hand holds the point 5 blocks over her origin and the rest swings under it, so put her 5 under the mast. `box_1`, `box_2` are the flukes, `box_3` the shank, `box_3a` the chain, `box_3b` the belt.
