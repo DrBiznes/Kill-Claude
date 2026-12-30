@@ -1,6 +1,6 @@
 # The Frontier: a world for layer 2
 
-**Design only. Nothing here is built** (james, 2026-12-28: "We are still in design doc development no creating stuff yet"). It goes out with the layer 4 update, after [New World](../new_world/README.md), with [Latent Space](../latent_space/README.md).
+**This is the first design, from 2026-12-28. The world has been built since** and is in runs on layer 2 (ROADMAP §3a). Where this page and the built world differ, [LAND.md](LAND.md), [GAMES_AND_FINALE.md](GAMES_AND_FINALE.md) and the code are right.
 
 **What james asked for** (2026-12-28):
 

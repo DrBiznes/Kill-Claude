@@ -1,12 +1,13 @@
 package com.killclaude.rooms.level;
 
-import com.killclaude.combat.Luck;
 import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
 import com.killclaude.director.LootRolls;
 import com.killclaude.director.ShopPlan;
+import com.killclaude.net.LocatorPayload;
+import com.killclaude.run.Locator;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.items.PackRules;
@@ -142,6 +143,34 @@ public final class SiteLoot implements SavePart {
         return offers;
     }
 
+    /** How many chests and shrines a Site Map shows at once: the nearest. */
+    private static final int FINDS = 6;
+
+    /**
+     * For the locator bar and the maps (HUD_AND_UI §2a): every shop here as one mark that only the maps show, and for whoever carries a
+     * Site Map the nearest chests they haven't opened and shrines nobody has used.
+     */
+    public List<LocatorPayload.Entry> marks(ServerPlayer player, boolean finds) {
+        List<LocatorPayload.Entry> out = new ArrayList<>();
+        // One mark for a shop, however many shelves it has.
+        List<BlockPos> shops = new ArrayList<>();
+        for (BlockPos shelf : offers.keySet()) if (shops.stream().noneMatch(shop -> shop.closerThan(shelf, 16))) shops.add(shelf);
+        for (BlockPos shop : shops) out.add(mark(Locator.Kind.SHOP, LocatorPayload.FLAG_MAP_ONLY, shop, "killclaude.goal.shop"));
+        if (!finds) return out;
+        List<LocatorPayload.Entry> found = new ArrayList<>();
+        for (Site.ChestSpot chest : dealt.keySet()) if (!opened(chest, player)) found.add(mark(Locator.Kind.CHEST, LocatorPayload.FLAG_FIND, chest.pos(), "killclaude.goal.find.chest"));
+        for (Site.Shrine shrine : live.site.shrines) if (!live.facts().has(SHRINE, shrine.id())) found.add(mark(Locator.Kind.SHRINE, LocatorPayload.FLAG_FIND, shrine.pos(), "killclaude.goal.find.shrine"));
+        Vec3 from = player.position();
+        found.sort(java.util.Comparator.comparingDouble(e -> from.distanceToSqr(e.x(), e.y(), e.z())));
+        out.addAll(found.subList(0, Math.min(FINDS, found.size())));
+        return out;
+    }
+
+    private LocatorPayload.Entry mark(Locator.Kind kind, int flags, BlockPos local, String name) {
+        Vec3 at = Vec3.atCenterOf(live.site.world(local));
+        return new LocatorPayload.Entry(kind.ordinal(), flags, at.x, at.y, at.z, null, Component.translatable(name), 0xFFFFFF);
+    }
+
     /** The chests in play this run. */
     public Map<Site.ChestSpot, ChestKind> dealt() {
         return dealt;
@@ -168,14 +197,8 @@ public final class SiteLoot implements SavePart {
         chests.give(player, java.util.Objects.requireNonNull(chests.spot(RunChests.BIG)), loot);
     }
 
-    /** The party's when the layer began, in hundredths among the facts: whoever comes back to a saved run finds the same chests. */
-    private double luck() {
-        if (live.facts().mark("noted", "luck")) live.facts().set("noted", "luck_then", (int) Math.round(Luck.party(live.run.party()) * 100));
-        return live.facts().count("noted", "luck_then") / 100.0;
-    }
-
     void setup() {
-        dealt = ChestDeal.deal(live.site, live.run.seed(), luck());
+        dealt = ChestDeal.deal(live.site, live.run.seed(), live.run.luckThen());
         dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing(), spot.reach() != Site.Reach.HIDDEN));
         BlockPos big = live.site.bigChest;
         if (big != null) {
@@ -188,7 +211,9 @@ public final class SiteLoot implements SavePart {
             place(shrine.pos(), combat ? RoomBlocks.COMBAT_SHRINE.get() : RoomBlocks.MOUNTAIN_SHRINE.get(), shrine.facing());
             ShrineModule.PART.get().around(combat ? ShrineKind.COMBAT : ShrineKind.MOUNTAIN, shrine.facing(), shrine.pos(), at -> live.level.getBlockState(live.site.world(at)).isAir(), live::set);
             shrines.put(shrine.pos(), shrine);
-            sign(shrine.pos(), Component.translatable(combat ? "killclaude.loot.combat" : "killclaude.loot.mountain"), combat ? 0xFF6A5C : 0x7FC8FF, SHRINE_SIGN);
+            // With what it costs, as everything else that is used here says its price: nothing.
+            sign(shrine.pos(), Component.translatable(combat ? "killclaude.loot.combat" : "killclaude.loot.mountain").append("\n")
+                    .append(Component.translatable(combat ? "killclaude.loot.combat.free" : "killclaude.loot.mountain.free").withStyle(s -> s.withColor(0xC9BFAE))), combat ? 0xFF6A5C : 0x7FC8FF, SHRINE_SIGN);
             if (live.facts().has(SHRINE, shrine.id())) use(shrine.pos());
         }
         for (Site.Supply supply : live.site.supplies) {
@@ -250,6 +275,8 @@ public final class SiteLoot implements SavePart {
         Component name = count == 1 ? tier == null ? offer.stack().getHoverName() : offer.stack().getHoverName().copy().withColor(tier.color) : Component.translatable("killclaude.loot.several", offer.stack().getHoverName(), count);
         var text = Component.empty().append(name).append("\n").append(Component.translatable("killclaude.loot.price", offer.price()));
         if (whose != null) text.append("\n").append(Component.translatable("killclaude.loot.aside", whose));
+        // On every stand, so that it is read before the first is bought (james, 2026-12-29).
+        if (gift(offer.goods()) && Economy.shopMost(gifts()) < gifts()) text.append("\n").append(Component.translatable("killclaude.loot.shop.most", Economy.shopMost(gifts()), gifts()).withStyle(s -> s.withColor(0xC9BFAE)));
         sign(pos, text, 0xFFD98A);
     }
 
@@ -297,10 +324,25 @@ public final class SiteLoot implements SavePart {
         return locals;
     }
 
-    /** Whether this player can't buy this any more: they have it, or in the locals' shop something else from there. */
+    /** Whether this player can't buy this any more: they have it, or as many from that shop as it sells to one player. */
     public boolean had(Offer offer, ServerPlayer player) {
-        if (offer.goods().shelf() == null) return live.facts().has(GOODS, offer.goods().id(), player);
-        return live.site.goods.stream().anyMatch(g -> g.shelf() != null && live.facts().has(GOODS, g.id(), player));
+        if (offer.goods().meal() != null) return false;
+        if (offer.goods().shelf() != null) return live.site.goods.stream().anyMatch(g -> g.shelf() != null && live.facts().has(GOODS, g.id(), player));
+        return live.facts().has(GOODS, offer.goods().id(), player) || bought(player) >= Economy.shopMost(gifts());
+    }
+
+    /** The stands of the shop that the seed fills: no helping of food, no shelf of the locals. */
+    private static boolean gift(Site.Goods goods) {
+        return goods.meal() == null && goods.shelf() == null;
+    }
+
+    private int gifts() {
+        return (int) offers.values().stream().filter(o -> gift(o.goods())).count();
+    }
+
+    /** How many of the seed's things this player has bought here. */
+    private int bought(ServerPlayer player) {
+        return (int) offers.values().stream().filter(o -> gift(o.goods()) && live.facts().has(GOODS, o.goods().id(), player)).count();
     }
 
     private void chest(String id, ChestKind kind, BlockPos pos, Direction facing, boolean shines) {
@@ -370,7 +412,9 @@ public final class SiteLoot implements SavePart {
         boolean theirs = offer.goods().shelf() != null;
         Vendor keeper = theirs ? locals.keeper() : staff.of(offer.goods());
         if (had(offer, player)) {
-            refuse(player, Component.translatable(theirs ? "killclaude.local.one" : "killclaude.loot.bought"));
+            boolean thisOne = live.facts().has(GOODS, offer.goods().id(), player);
+            refuse(player, theirs ? Component.translatable("killclaude.local.one") : thisOne ? Component.translatable("killclaude.loot.bought")
+                    : Component.translatable("killclaude.loot.shop.done", Economy.shopMost(gifts()), gifts()));
             if (keeper != null) keeper.alreadyHad();
             return;
         }
@@ -488,7 +532,8 @@ public final class SiteLoot implements SavePart {
 
     private void finishIfAllHad(Offer offer) {
         if (!live.run.party().stream().allMatch(p -> had(offer, p))) return;
-        if (offer.goods().shelf() == null) use(offer.goods().pos());
+        // With the last one a player may buy, every other stand is done for them as well.
+        if (offer.goods().shelf() == null) offers.values().stream().filter(o -> gift(o.goods()) && live.run.party().stream().allMatch(p -> had(o, p))).forEach(o -> use(o.goods().pos()));
         else offers.values().stream().filter(o -> o.goods().shelf() != null).forEach(o -> use(o.goods().pos()));
     }
 

@@ -47,6 +47,8 @@ public final class Subagents {
         /** What it had when the run began. Nothing comes into a run, and nothing out of it. */
         private ItemStack outside = ItemStack.EMPTY;
         private boolean inRun;
+        /** What it shows off with, or null. */
+        @Nullable String trick;
         @Nullable SubagentEntity body;
 
         Pet(SubagentKind kind, SubagentSkin skin) {
@@ -86,6 +88,12 @@ public final class Subagents {
                 run.keep(new InTheBox());
             } else if (event instanceof RunEvent.Over) {
                 WAITING.clear();
+            } else if (event instanceof RunEvent.FightOver fight && fight.won()) {
+                // Whoever knows a trick shows it when a fight is won.
+                for (ServerPlayer player : run.party()) {
+                    Pet pet = of(player);
+                    if (pet != null) showOff(pet);
+                }
             }
         });
     }
@@ -131,6 +139,18 @@ public final class Subagents {
         if (pet == null || pet.body == null) return;
         pet.health = SubagentTuning.HIT;
         pet.body.wound();
+    }
+
+    /** What it does when there is something to be glad about, from now on. It does it once to show. */
+    static void trick(ServerPlayer player, @Nullable String trick) {
+        Pet pet = of(player);
+        if (pet == null) return;
+        pet.trick = trick;
+        showOff(pet);
+    }
+
+    private static void showOff(Pet pet) {
+        if (pet.trick != null && !pet.down && pet.body != null && !pet.body.isRemoved() && pet.body.mode() == SubagentEntity.Mode.WALK) pet.body.play(pet.trick);
     }
 
     static void paint(ServerPlayer player, SubagentSkin skin) {

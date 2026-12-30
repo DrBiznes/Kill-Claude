@@ -115,7 +115,7 @@ public final class ArtificeBridge {
         ShotModule.Kind kind = profile == null || !profile.components().has(OWN_SHOT) ? null : profile.peek(OWN_SHOT);
         if (kind == null || !CombatZones.isCombatZone(shooter)) return;
         event.setCanceled(true);
-        kind.shoot(shooter, profile.itemStack(), bullet.resolveDamage(), bullet.position(), bullet.getDeltaMovement());
+        kind.shoot(shooter, profile.itemStack(), bullet.resolveDamage() * GunPower.of(profile.itemStack()), bullet.position(), bullet.getDeltaMovement());
     }
 
     /** Puts rounds back into the gun that shot, if it is still in the hand and not being reloaded. */
@@ -136,14 +136,16 @@ public final class ArtificeBridge {
         if (!source.is(GunTuning.CONVERTED_DAMAGE)) return;
         // The original hit never lands in a zone; the pipeline hit below replaces it.
         event.setCanceled(true);
-        // Player-caused only, and no friendly fire. Enemy gunmen would need their own rule (none in M1b).
-        if (!(source.getEntity() instanceof Player shooter) || target instanceof Player) return;
+        // Player-caused only, and no friendly fire outside the hub's arena. Enemy gunmen would need their own rule (none in M1b).
+        if (!(source.getEntity() instanceof Player shooter) || target instanceof Player other && !com.killclaude.combat.weapon.KitTargeting.duel.test(shooter, other)) return;
 
         Entity direct = source.getDirectEntity();
         boolean bullet = source.is(DamageSources.BULLET_DAMAGE_TYPE);
+        ItemStack gun = direct instanceof Bullet b && !b.getProfile().itemStack().isEmpty() ? b.getProfile().itemStack() : GunKit.heldGun(shooter);
+        // Only what the bullet itself does: a modifier's blast or chain stays as Iron's Arms made it.
         DamageEvent hit = DamageEvent.of(shooter, target, attackId(source, direct),
-                        bullet ? DamageEvent.Kind.RANGED : DamageEvent.Kind.AREA, event.getAmount())
-                .direct(direct).weapon(direct instanceof Bullet b && !b.getProfile().itemStack().isEmpty() ? b.getProfile().itemStack() : GunKit.heldGun(shooter));
+                        bullet ? DamageEvent.Kind.RANGED : DamageEvent.Kind.AREA, event.getAmount() * (bullet ? GunPower.of(gun) : 1))
+                .direct(direct).weapon(gun);
         if (bullet) {
             hit.hitStop(direct instanceof Bullet b ? hitStopFor(b.getProfile().fireDelayTicks()) : GunTuning.SLOW_HIT_STOP_TICKS);
         } else {
@@ -343,6 +345,20 @@ public final class ArtificeBridge {
 
     static void fill(ItemStack gun) {
         if (gun.getItem() instanceof GunItem item) GunItem.setMagazine(gun, GunItem.getMagazine(gun).with(item.magazineCapacity()));
+    }
+
+    /**
+     * What a gun's plain frame does to one enemy in a second when every bullet lands, emptied and reloaded over and over, with
+     * {@link GunPower} counted in and its modifiers left out. 0 for anything that isn't a gun.
+     */
+    public static double perSecond(ItemStack gun) {
+        if (!(gun.getItem() instanceof GunItem item)) return 0;
+        var frame = item.getGun();
+        var shot = frame.baseProfile();
+        double damage = shot.getOrDefault(io.redspace.irons_artifice.data.ShotComponents.DAMAGE).compute();
+        double delay = shot.getOrDefault(io.redspace.irons_artifice.data.ShotComponents.FIRE_DELAY).compute();
+        int rounds = frame.magazineCapacity();
+        return rounds * damage * GunPower.of(gun) * 20 / (rounds * delay + frame.reloadTimeTicks());
     }
 
     public static int magazineCapacity(ItemStack gun) {

@@ -1,9 +1,11 @@
 # Roadmap
 
-The one place that says what is happening. Last rewritten 2026-12-27, after playtest four. The coordinator, or the thread that lands
-something, updates it in the same pull request.
+The one place that says what is happening. Last rewritten 2026-12-27, after playtest four. Whoever lands something updates it in the same
+pull request. Thread names in the tables are chats of one Claude project: a chat working alone can't reach them, and picks the work up from the doc its row names ([dev/ONE_CHAT.md](dev/ONE_CHAT.md)).
 
 ## 1. Where we are
+
+**Versions** (**Decided**, james, 2026-12-29): minor versions (0.2.1, 0.2.2, perhaps up to 0.2.20) are fixes and playtest feedback, even when that adds content. A version like **0.3.0** is a big, focused content update: layer 4, the modifiers and the other ending. The `-b` builds ended with 0.2.0-b6.
 
 **The big round is open** (2026-12-27). Playtests four and five are done and their feedback is in the plan. **james plays playtest six** (`ef094060`; what is new in it: [PLAYTESTS.md](PLAYTESTS.md)). Run saving is in, and a run can cross into a second layer:
 
@@ -50,7 +52,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 ## 2. Now: finish what is open
 
-**Everything is combined in PR 16,** branch `claude/project-thread-d92x34`. It is a whole run on The Terraces, from the starting sets to the finale ([the brief](layers/onboarding/README.md)).
+**PR 16 is in `main`** (2026-12-29), and **`main` is the trunk:** every branch starts from it and every pull request goes into it. PR 16 brought a whole run on The Terraces, from the starting sets to the finale ([the brief](layers/onboarding/README.md)).
 
 | In the build | |
 |---|---|
@@ -64,7 +66,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 **Watching runs, and only the same build gets in** (james, 2026-12-28, for the playtest of 0.1.0 with friends): built. Robots watched whole runs and were turned away; no person has tried it ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md), [LOBBY.md](LOBBY.md) §1a).
 
-**What still runs** and ends in PR 16. The round's first wave starts beside it, because it touches none of these files.
+**What still runs:**
 
 | Work | Thread |
 |---|---|
@@ -80,20 +82,13 @@ that the ai director actually does some cool stuff so consider that in the branc
 
 Finished means a person has tried it: the hub alone, the lobby and playing together with two.
 
-**Until it is merged, PR 16's branch is the trunk.** Start new layer 1 work from it and send fixes to it, not to the older branches.
-
-### Getting it into `main`
+### Into `main`
 
 Only on james's word.
 
-1. **Bring PR 16 up to date.** Playtest fixes go into its branch, then what the older branches still hold: the last commits of 12 (docs only, aimed at PR 16's branch).
-2. Build, game tests and one robot run on PR 16.
-3. **Merge PR 16 alone, with "Create a merge commit".** Never "Squash" or "Rebase": those make new commits, and every other branch would then clash with `main`.
-4. The PRs it fully contains should then show as merged by themselves. **Check, don't assume:** one that stays open still holds something. Look at what, then merge it or close it.
-   Don't merge the others one by one first; it is the same work fourteen times over.
-5. New branches start from `main` again.
-
-Nothing has touched `main` so far, so the parts can still be merged one at a time.
+1. One slice, one pull request into `main`, with build and game tests green ([dev/ONE_CHAT.md](dev/ONE_CHAT.md) §5).
+2. **Merge with "Create a merge commit".** Never "Squash" or "Rebase": those make new commits, and every open branch that holds the same work would then clash with `main`.
+3. A branch that is merged is deleted, here and on GitHub. Nothing is left open on 2026-12-29: PR 330 (models, second pass) and PR 226 (layer 4's design, as future plans) are merged, and PR 157 (The Cache's finale, a stale draft) is closed unmerged.
 
 ## 3. Next: the big round
 
@@ -135,11 +130,50 @@ thread, and Blockbench one on their PC. **Who builds what, what it waits for and
    Leaving a layer, arriving in the next, carrying a build and a rising difficulty are untested. They matter more than a third world, so the first multiplayer playtest of both layers comes as soon as a robot can cross them, before the detail.
 4. **One big playtest with The Sandbox finished,** and what james says about it worked in.
 5. **Two worlds for layer 3, Cold Storage and The Cache.** A run draws one of them, after The Terraces and The Sandbox (**Decided**, james, 2026-12-28, for version 0.1.0). **Both are in real runs,** with their final bosses and the ending after them. No person has played them yet, their branches are thin, and the branch bosses stand on stand-in models. Cold Storage is rebuilt as a harbor town with three sled rides and waits for james ([its README](layers/cold_storage/README.md) §13 says what to ask). Claude has taken both over from Gemini to bring them up to the first two layers: Cold Storage's land, The Cache, and the branches each have a thread. Order and hand-over: [dev/BIG_ROUND.md](dev/BIG_ROUND.md) §6.
-   **After 0.1.0** Cold Storage goes to layer 2 beside The Sandbox ([what that needs](layers/COLD_STORAGE_AS_LAYER_2.md)), and a new world, [The Fine Print](layers/fine_print/README.md), joins The Cache on layer 3 (**Decided**, james, 2026-12-28). It is designed. Of the land nothing is built; the turning page and the first three rooms of The Page Turner stand in the playground. Two of its branches, [The Paper Dragon](layers/fine_print/PAPER_DRAGON.md) and [The Magic Lantern](layers/fine_print/MAGIC_LANTERN.md), stand whole in the playground with their bosses (page FINE PRINT BRANCHES, PR 233): robots have been through, no person has.
-6. **Then** layer 4 and the boss layer. That is the first complete run. james wants layer 4 to be one world that is always the same, "a big sprawling final layer" like the Great Plateau, and layer 5 the lead-up and the last fight (2026-12-28). A design is written, and nothing of it is built: [New World](layers/new_world/README.md). It also has the run's other ending, the trial that unlocks a modifier in place of the fight with Grok. Two more worlds for layers 2 and 3 go out with it and are built after it (**Decided**, james): [Latent Space](layers/latent_space/README.md), designed, and [The Frontier](layers/frontier/README.md), a cowboy town for layer 2 with james's horse race and shooting gallery, designed too. james has read New World ("pretty cool") and changed it: the dragon flies free and is the final boss, a minecart line is the way round, three branches a run. Worlds are designed theme first from now on (STORY §4), and two more are started: [The High Seas](layers/high_seas/README.md) and [The Outpost](layers/outpost/README.md). **Still design only** in this thread (james); The Frontier is being built in a thread of its own. **Waits for james:** the two endings, and the two new starts.
+   **After 0.1.0** Cold Storage goes to layer 2 beside The Sandbox ([what that needs](layers/COLD_STORAGE_AS_LAYER_2.md)), and a new world, [The Fine Print](layers/fine_print/README.md), joins The Cache on layer 3 (**Decided**, james, 2026-12-28). **The Fine Print is in real runs,** as a third world for layer 3 until Cold Storage has moved: its land, three branches, the Dog-Ears and The Ghostwriter are built. Robots have won it, no person has played it. Next there: what james says, then the Loose Leaf and a fourth branch ([its README](layers/fine_print/README.md) §13).
+6. **Then** layer 4 and the boss layer. That is the first complete run. Two things here are firm and one is not (james, 2026-12-29):
+   - **The structure stays:** layer 4 is one world that is always the same, "a big sprawling final layer" like the Great Plateau, and the ending follows it. james: "we wont want to change the game structure I think".
+   - **The other ending stays:** a trial that unlocks a modifier, in place of the fight with Grok ([New World](layers/new_world/README.md) §6).
+   - **Which world layer 4 is, is a future plan that may change.** [New World](layers/new_world/README.md) is written, james has read it, changed it and calls it "a good idea". Nothing of it is built. After a lot of play on 0.2.0 "we might want to change the layer 4 plan entirely". Until then it is the plan, and nobody builds from it without asking james.
+
+   Kept beside it as future plans, so that they aren't forgotten: [Latent Space](layers/latent_space/README.md), designed, for layer 3; two starts, [The High Seas](layers/high_seas/README.md) and [The Outpost](layers/outpost/README.md), which james hasn't read; and [The Benchmark](layers/benchmark/README.md), a page and a picture. [The Frontier](layers/frontier/README.md)'s design page came in with them, and that world is built. Worlds are designed theme first (STORY §4).
 7. **Unlocks:** items and their collection are built ([UNLOCKS.md](UNLOCKS.md)). Still to come, on top of the profile that thread 21 of the round builds: memorial wall. The hub shows the rest: monument, log, achievements, bestiary and the Keepers ([HUB.md](HUB.md) §4c). Any time after the weapons.
 
 Waiting for its moment: the Tool Use branch, the shop's stock, grenades and weapons beyond the current set. The old milestone names M0 to M6 are retired; what they covered is in [archive/MILESTONES_M0-M2.md](archive/MILESTONES_M0-M2.md).
+
+## 3a. The whole game: what exists, and the order to build it
+
+The design is [WHOLE_GAME.md](WHOLE_GAME.md). As of 2026-12-29:
+
+| Part | What | How far |
+|---|---|---|
+| Layer 1 | The Terraces | **Built, in runs.** james has played it many times |
+| Layer 2 | The Sandbox | **Built, in runs.** james has played it |
+| Layer 2 | The Frontier | **Built, in runs** since PR 263. Robots only, as far as the docs say |
+| Layer 2, after 0.1.0 | Cold Storage | **Built, in runs as layer 3.** james played it on 2026-12-29: the land is good, all its branches need serious revisions. The move to layer 2 is planned, not done ([what it needs](layers/COLD_STORAGE_AS_LAYER_2.md)) |
+| Layer 3 | The Cache | **Built, in runs** |
+| Layer 3 | The Fine Print | **Built, in runs.** Robots only |
+| Layer 3 | Latent Space | **Designed,** a future plan. Nothing built |
+| Layer 4 | New World | **Designed,** a future plan that may change after playtests. james has read it and changed it. Nothing built |
+| The ending | The Long Way Home, Mecha Grok | **Built.** A robot has won it. james hasn't played it yet |
+| The other way | The trial that unlocks a modifier | **Designed** on New World's page, §6. Greed can be switched on freely meanwhile |
+| Between layers | Talk to the freed Keeper to go on; Tokens reset | **Decided** on 2026-12-29, in work in other threads |
+| The loop | Layers 5 and 6, the taken-over look | **An idea with rules:** james's rules are decided, the rest is proposed (WHOLE_GAME §5) |
+| Loop-only worlds | The Benchmark | **A start:** a picture and a page |
+| Layer 7 | A new world, always the same | **An idea.** One suggestion in WHOLE_GAME §6 |
+| The new final boss | | **An idea.** The same |
+| Worlds for later | The High Seas, The Outpost | **Starts,** a page each. Proposed, james hasn't read them |
+| Worlds for later | The Workshop, The Cookie Jar, The Server Farm, The Gallery | **A row each** in STORY §4 |
+
+**The order** (**Decided**, james, 2026-12-29: the main game first, looping after it, layer 7 and its boss last):
+
+1. **The main game.**
+   1. 0.1.0 as it stands, layers 1 to 3 and the ending, with what the playtest of 2026-12-29 asked for. james plays the ending.
+   2. Cold Storage moves to layer 2.
+   3. The layer 4 update: New World, the other ending with Greed's trial, then Latent Space. The route gets its fourth step and the ending follows layer 4. That is the first complete game.
+   All of it is built so that the loop needs no rebuilding: WHOLE_GAME §7.
+2. **The loop:** the choice at the Keep, layers 5 and 6, the taken-over look, one loop-only world, and until layer 7 exists the way home after layer 6.
+3. **Layer 7 and the new final boss,** and more loop-only worlds.
 
 ## 4. What agents may decide alone
 
@@ -163,6 +197,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 | **What stands out in The Workshop, and gets you around:** a giant seesaw that throws you? (**Proposed**, ROOM_KIT §4f) | Yes. Tried in the playground first |
 | **Which songs play where, and does the water and air sound right?** Listen in the playground, under MUSIC and WATER AND AIR (SOUND §3a, §4a), once PR 183 is in the build | Our first choice plays |
 | **Is the sand yacht fun now?** It is faster and drags crates out of the sand. In the playground under SAND YACHT, and in The Sandbox behind the castle | It stays as it is |
+| **The loop and layer 7:** five questions with a suggested answer each ([WHOLE_GAME.md](WHOLE_GAME.md) §8) | The suggestions. Nothing of it is built before the main game is done |
 | May a branch have a secret with a chest? (ROOMS §2d) | One at most, from the second world on |
 
 ## 6. Open, for a playtest to answer

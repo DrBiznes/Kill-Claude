@@ -13,6 +13,8 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** What somebody says, over their head: the shopkeepers and the hub's people. In the look of our HUD (HUD_AND_UI §1): near-black, one pixel of clay round it, ivory letters that come one after another. */
@@ -26,6 +28,8 @@ public final class SpeechBubble {
     /** How far towards the camera the bubble hangs, so that no price tag or gun on the counter covers it. */
     private static final float CLOSER = 0.45f;
     private static final double SEEN = 20;
+    /** How far in front of a wall it stops. */
+    private static final double WALL = 0.3;
 
     /**
      * Call it from the entity's renderer, after the entity itself.
@@ -40,8 +44,10 @@ public final class SpeechBubble {
         int w = rows.stream().mapToInt(font::width).max().orElse(0) + 8, h = rows.size() * 10 + 6;
         pose.pushPose();
         Vec3 over = entity.getPosition(partialTick).add(0, top + 0.22, 0);
-        Vec3 to = dispatcher.camera.getPosition().subtract(over), at = to.scale(CLOSER);
-        float pixel = PIXEL * (1 - CLOSER) * Mth.clamp((float) to.length(), NEAR, FAR);
+        Vec3 to = dispatcher.camera.getPosition().subtract(over);
+        float closer = closer(entity, over, to);
+        Vec3 at = to.scale(closer);
+        float pixel = PIXEL * (1 - closer) * Mth.clamp((float) to.length(), NEAR, FAR);
         pose.translate(at.x, top + 0.22 + at.y, at.z);
         pose.mulPose(dispatcher.cameraOrientation());
         pose.scale(pixel, -pixel, pixel);
@@ -58,6 +64,19 @@ public final class SpeechBubble {
             y += 10;
         }
         pose.popPose();
+    }
+
+    /**
+     * How far towards the camera the bubble may hang. A wall between the speaker and whoever looks stops it on the speaker's
+     * side, where the wall then covers it: before, it hung in front of the wall and was read from outside the house.
+     */
+    private static float closer(Entity entity, Vec3 over, Vec3 to) {
+        if (to.length() < 1.0e-3) return CLOSER;
+        // From the head, not from over it: under a low ceiling the spot over the head is inside a block already.
+        Vec3 head = over.add(0, -0.5, 0), want = over.add(to.scale(CLOSER));
+        HitResult hit = entity.level().clip(new ClipContext(head, want, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, entity));
+        if (hit.getType() == HitResult.Type.MISS) return CLOSER;
+        return (float) (CLOSER * Mth.clamp((hit.getLocation().distanceTo(head) - WALL) / head.distanceTo(want), 0, 1));
     }
 
     private static void rect(VertexConsumer box, PoseStack pose, float x0, float y0, float x1, float y1, float z, int colour) {

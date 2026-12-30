@@ -114,7 +114,7 @@ public final class RoomShots {
      * {@code level:<id>[/<camera>]}: a whole sculpted level from its own cameras, saved under {@code levels/<id>/}. {@code level:<id>/texts} looks
      * at everything that hangs in the air to be read, and {@code level:<id>/signs} at every sign, as somebody does who stands before it.
      * {@code level:<id>/borders} looks out over all four edges, once from near each edge and once from high over the middle (docs/SKIES.md).
-     * One more part keeps those with one of these in their key: {@code level:terraces/signs/shop,desk}.
+     * {@code level:<id>/ropes} looks closely at both ends of every rope and chain. One more part keeps those with one of these in their key: {@code level:terraces/signs/shop,desk}.
      */
     private static void levelScript(MinecraftServer server, String target) {
         String[] parts = target.split("/");
@@ -134,9 +134,10 @@ public final class RoomShots {
             ServerLevel level = server.getLevel(site.dimension);
             Vec3 last = null;
             boolean texts = parts.length > 1 && parts[1].equals("texts"), signs = parts.length > 1 && parts[1].equals("signs"), borders = parts.length > 1 && parts[1].equals("borders");
-            for (Site.Camera camera : borders ? borders(site) : texts || signs ? readers(site, signs) : site.cameras) {
+            boolean ropes = parts.length > 1 && parts[1].equals("ropes");
+            for (Site.Camera camera : ropes ? ropeEnds(site) : borders ? borders(site) : texts || signs ? readers(site, signs) : site.cameras) {
                 if (parts.length > 2 && java.util.Arrays.stream(parts[2].split(",")).noneMatch(camera.name()::contains)) continue;
-                if (!texts && !signs && !borders && parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
+                if (!texts && !signs && !borders && !ropes && parts.length > 1 && !List.of(parts[1].split(",")).contains(camera.name())) continue;
                 // Far from the last one, the client has a whole view of chunks to receive and build.
                 int settle = last == null || last.distanceTo(camera.eye()) > 48 ? 260 : 60;
                 last = camera.eye();
@@ -158,6 +159,34 @@ public final class RoomShots {
             while (y < 250 && !(site.volume.isOpen((int) x, (int) y - 1, (int) z) && site.volume.isOpen((int) x, (int) y, (int) z) && site.volume.isOpen((int) x, (int) y + 2, (int) z))) y++;
             Vec3 eye = new Vec3(x, y + 1, z);
             out.add(new Site.Camera((high == 1 ? "high_" : "edge_") + way.getName(), eye, eye.add(way.getStepX() * 40, high == 1 ? -14 : 1, way.getStepZ() * 40)));
+        }
+        return out;
+    }
+
+    /** Close to both ends of every rope and chain the level hangs, from the side with the most room: what holds each end. */
+    private static List<Site.Camera> ropeEnds(Site site) {
+        List<Site.Camera> out = new ArrayList<>();
+        for (var entry : site.volume.blockEntities().long2ObjectEntrySet()) {
+            BlockPos at = BlockPos.of(entry.getLongKey());
+            if (!site.authored(at).is(com.killclaude.physics.rope.RopeModule.BLOCK.get())) continue;
+            Vec3[] ends = com.killclaude.physics.rope.RopeBlockEntity.ends(at, entry.getValue());
+            for (int e = 0; e < 2; e++) {
+                Vec3 end = ends[e], along = ends[1 - e].subtract(end).normalize(), best = null;
+                double most = -1;
+                for (int i = 0; i < 16; i++) for (int tilt = -1; tilt <= 1; tilt++) {
+                    Vec3 way = Vec3.directionFromRotation(tilt * 25, i * 22.5f).add(along.scale(0.6)).normalize();
+                    double room = 0;
+                    while (room < 3.5) {
+                        BlockPos p = BlockPos.containing(end.add(way.scale(room + 0.9)));
+                        if (!site.volume.isOpen(p.getX(), p.getY(), p.getZ())) break;
+                        room += 0.25;
+                    }
+                    if (room <= most) continue;
+                    most = room;
+                    best = end.add(way.scale(Math.max(room + 0.4, 1.3)));
+                }
+                if (best != null) out.add(new Site.Camera("rope_" + at.getX() + "_" + at.getY() + "_" + at.getZ() + (e == 0 ? "_a" : "_b"), best, end));
+            }
         }
         return out;
     }

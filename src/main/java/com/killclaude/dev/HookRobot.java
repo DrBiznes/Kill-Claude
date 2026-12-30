@@ -50,7 +50,7 @@ final class HookRobot {
             RunSelfTest.click(site, stand);
         });
         until("the door the Hookshot opens", 20, () -> free(door));
-        check(on(() -> me().getInventory().countItem(ItemModule.HOOKSHOT.get())) == 1, "the stand gave no Hookshot");
+        until("the Hookshot from its stand", 20, () -> me().getInventory().countItem(ItemModule.HOOKSHOT.get()) == 1);
         act(RunSelfTest::holdHookshot);
         if (id.equals("garbage_collection")) garbage();
         else drawers();
@@ -81,6 +81,8 @@ final class HookRobot {
         Site.Portal back = site.site.portals.stream().filter(p -> p.id().equals("end_back")).findFirst().orElseThrow();
         act(() -> run.teleport(me(), site.site.world(back.volume().getBottomCenter()), 0));
         until("the lift back", 300, () -> run.siteOf(me()) == run.hub());
+        RunSelfTest.toolsStay(run, "after " + id);
+        RunSelfTest.inAgain(run, on(() -> run.dealt().entrySet().stream().filter(e -> e.getValue().equals(id)).findFirst().orElseThrow().getKey()), site);
         log("  {} done", id);
         end();
     }
@@ -314,6 +316,10 @@ final class HookRobot {
         boolean flying = on(() -> local(me().position()).y > 3);
         if (!flying) teleport(new Vec3(weight.getX() * 0.55 + 0.5, 1, 276.5 + (weight.getZ() - 276) * 0.55));
         until("it to be done with its attack", 200, () -> boss.isDown() || boss.getEnemyState() == EnemyState.MOVE || boss.getEnemyState() == EnemyState.RECOVER);
+        if (on(boss::isDown)) return;
+        // It only minds what comes down near it, so it is brought to the mark first.
+        Vec3 mark = on(() -> site.site.world(new Vec3(weight.getX() + 0.5, 1, weight.getZ() + 0.5)));
+        until("it to come near the mark", 400, () -> boss.isDown() || boss.position().subtract(mark).horizontalDistance() < 6);
         if (on(boss::isDown)) return;
         hang(weight);
         quick("garbage_collection_boss_r" + on(boss::round) + "_hanging");

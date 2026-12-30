@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "killclaude:block/powder_keg"
+  },
+  "axis=z": {
+   "model": "killclaude:block/powder_keg",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "killclaude:block/powder_keg",
+   "x": 90,
+   "y": 90
+  }
+ }
+}

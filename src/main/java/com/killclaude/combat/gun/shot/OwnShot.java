@@ -50,7 +50,12 @@ public abstract class OwnShot extends Entity {
         this.damage = damage;
         setPos(from);
         setDeltaMovement(way.normalize().scale(speed() * faster));
-        owner.level().addFreshEntity(this);
+        if (joins(owner)) owner.level().addFreshEntity(this);
+    }
+
+    /** Called with its place and way set, before it enters the world. False for a shot that only feeds one that is already there, as each pulse of a beam does. */
+    protected boolean joins(ServerPlayer owner) {
+        return true;
     }
 
     /** Blocks a tick as it leaves the gun. */

@@ -47,6 +47,7 @@ public final class LocalClient {
 
     private static final class Model extends GeoModel<LocalEntity> {
         private static final ResourceLocation[] SHAPES = new ResourceLocation[Folk.values().length], MOVES = new ResourceLocation[SHAPES.length];
+        private static final ResourceLocation LINT = KcIds.id("textures/entity/drifter_4.png");
         private static final ResourceLocation[][] PAINTS = new ResourceLocation[SHAPES.length][Folk.PAINTS];
 
         static {
@@ -65,6 +66,8 @@ public final class LocalClient {
 
         @Override
         public ResourceLocation getTextureResource(LocalEntity local) {
+            // The gang are made of lint.
+            if (local.folk() == Folk.DRIFTER && local.dress() >= 4) return LINT;
             return PAINTS[local.folk().ordinal()][(local.paint() - 1) % Folk.PAINTS];
         }
 
@@ -92,9 +95,16 @@ public final class LocalClient {
             super.preRender(pose, local, model, buffers, buffer, isReRender, partialTick, light, overlay, colour);
             // The model is shared, so every bone is set for every one of them.
             for (Act act : Act.values()) {
-                if (!act.holds.isEmpty()) model.getBone(act.holds).ifPresent(bone -> bone.setHidden(act != local.act() || local.mood() != LocalEntity.Mood.USUAL));
+                boolean hidden = act != local.act() || local.mood() != LocalEntity.Mood.USUAL;
+                if (!act.holds.isEmpty()) for (String held : act.holds.split(",")) model.getBone(held).ifPresent(bone -> bone.setHidden(hidden));
             }
             model.getBone("apron").ifPresent(bone -> bone.setHidden(!local.keeper()));
+            // A Dog-Ear reads what it is made of. A Drifter needs the book.
+            model.getBone("hold_book").ifPresent(bone -> bone.setHidden(local.act() != Act.READ || local.mood() != LocalEntity.Mood.USUAL));
+            if (local.folk() == Folk.DRIFTER) for (int hat = 0; hat < Folk.HATS.size(); hat++) {
+                boolean worn = hat == local.dress();
+                model.getBone("hat_" + Folk.HATS.get(hat)).ifPresent(bone -> bone.setHidden(!worn));
+            }
         }
 
         /** The bubble takes the name tag's place while they talk, and nobody calls out while they hide. */

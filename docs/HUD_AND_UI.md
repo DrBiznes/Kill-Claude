@@ -47,7 +47,7 @@ the rule from the first playtest that everything must look vanilla.
 | Addition | Shows | Where | Look |
 |---|---|---|---|
 | Ammo | Iron's Arms `ammo_hud` | Its default. With more heart rows it may collide, so check at 3 rows | Iron's Arms |
-| Tokens | Currency | Left of the hotbar, past the offhand slot | Box with a letter block that hops when you gain some. **Tokens are bits of text**, so a Token is a printer's block with a letter on it; dropped ones show a, e, &, ? or ! |
+| Tokens | Currency | Left of the hotbar, past the offhand slot | Only the letter block, small, and the number beside it, no box (james, b6); the block hops when you gain some. **Tokens are bits of text**, so a Token is a printer's block with a letter on it; dropped ones show a, e, &, ? or ! |
 | Hookshot aim | Whether the hook would catch, and what | On the target itself, only while holding the Hookshot | §2l, [m2b/items.md](m2b/items.md) |
 | Pickup card | Name + one-line flavour, "Synergy!" | Top centre, ~2 s | Toast-style panel (the advancement toast frame) |
 | Difficulty | How hard the run has become | Top right | §2e |
@@ -57,7 +57,9 @@ the rule from the first playtest that everything must look vanilla.
 | Short messages | What vanilla writes above the hotbar | Same place | In our box (`ActionLineMixin`) |
 | Minimap | The ground around you, goals, teammates | Top right | §3 |
 | Prices | A paid chest's cost in Tokens | Floating above the chest | With the loot work |
-| Locator bar | Teammates and up to 2 objectives, by direction | The vanilla XP bar's slot | §2a |
+| Locator bar | Teammates and your next goals, by direction. The only waypoint there is | The vanilla XP bar's slot | §2a |
+| Claude's offer | What he offers, the time it has left, a key for yes and one for no | Left edge, middle | §2o |
+| Down, watching, run over | What you wait for; the verdict | Where the hotbar is; the whole screen | §2p |
 | Mobility strip | Double Jump, Wall Kick, Slam, Leap | Right of the hotbar | §2b |
 
 ## 2a. Locator bar (decided 2026-11-30)
@@ -83,8 +85,14 @@ locator answers "which way do I turn".
   places with `site.place(id, x, y, z, item)`, the most important first, and the name is `killclaude.hub.place.<id>` ([ROOM_KIT.md](ROOM_KIT.md) §7).
 - Nothing to show → the bar is hidden.
 
-**From far away.** A goal more than 14 blocks off also has a **sign over the place itself**, seen through hills: its icon, and
-for the one nearest the crosshair its name and distance. The hub's places have none. With a single goal the distance number shows whichever way you look.
+**Nothing stands in the world** (**Decided**, james, playtest of 28 Dec: "waypoint always visible on screen only in the tracker bar at the bottom"). The signs that stood over
+far goals are gone; the bar and the maps are the waypoints. With a single goal the distance number shows whichever way you look.
+
+**Shops are on the maps only** (**Decided**, james, same playtest). Each shop of the level is one stall icon on the minimap and the big map, never on the bar and never in the world. On the
+minimap it shows once it is on the map: it is not held at the edge like a goal. (`SiteLoot.marks`, `LocatorPayload.FLAG_MAP_ONLY`.)
+
+**A Site Map adds what you haven't opened** (item, COMBAT_AND_ITEMS §3): the six nearest chests you haven't opened and shrines nobody has used, hidden ones too, on your bar and your maps. Only yours.
+They never count as "the one goal" whose distance always shows, and the minimap shows them once they are on it (`FLAG_FIND`). Weapon shrines are not in it yet.
 
 **How to read it.**
 - The bar spans **90° either side** of where you look; the centre notch is straight ahead.
@@ -98,15 +106,15 @@ for the one nearest the crosshair its name and distance. The hub's places have n
   because that slot is narrow between the hearts and the food.
 
 **Nothing hops.** A mark that follows something is drawn at whole pixels of the *screen* (`Ui.snap`), never rounded to gui pixels, which are two to four of those: that was
-the jitter in playtest three. The signs and marks are ours; Diorama's own waypoints are off, because they can't follow a goal the server decides.
+the jitter in playtest three. The marks are ours; Diorama's own waypoints are off, because they can't follow a goal the server decides.
 
 **Data.** The server sends the list every 4 ticks while it isn't empty (`LocatorPayload`), then
 one empty update. Teammates the client has loaded are drawn at their smooth client position.
 
 ## 2b. Mobility strip (decided 2026-11-30)
 
-Movement state sits beside the items, not at the crosshair (user call): a row of 22×22 slots level with the hotbar and
-4 px to its right, in our box. For a left-handed player holding an offhand item, the strip
+Movement state sits beside the items, not at the crosshair (user call): a row of icons level with the hotbar's items and
+4 px to its right. **No slots or box around them** (james, b6: "out of big border boxed things... more minimalist"): an icon, its shadow, and a clay line under it when it is ready. For a left-handed player holding an offhand item, the strip
 moves past the offhand slot.
 
 **Slots, fixed order** so nothing shifts: Double Jump (always), then Wall Kick, Slam and Leap while
@@ -114,7 +122,7 @@ you carry their item or a branch lends them. Each slot has three looks:
 
 | Look | Meaning |
 |---|---|
-| **Ready**: bright icon, ivory frame. **Nothing swells or moves** (james, playtest four: it did with every jump, "annoying") | Your input would do it *right now* |
+| **Ready**: bright icon, a clay line under it. **Nothing swells or moves** (james, playtest four: it did with every jump, "annoying") | Your input would do it *right now* |
 | **Idle**: icon at 75% | Owned, not possible this instant |
 | **Spent**: icon at 30% | Used up (air jumps gone) or on cooldown |
 
@@ -140,16 +148,23 @@ They are still vanilla boss bars. `run/HudFeed` only tells the client what each 
 
 ## 2d. Party
 
-- **Frames:** head, name, a thin health line, red under 30%. A downed friend's frame turns red. There is no
+- **Frames** (top left, one for each friend; james, playtest of b6: "should be improved"; the design is **Claude's call**): the face, the name, the weapon they hold as a small icon, a health bar and the number beside it.
+  A name too long for the frame shrinks, then is cut. When a friend is in another part of the layer, its name follows theirs in grey. Under 30% the bar is red and the edge blinks. Down: the face goes dark, the frame red, *Down* in place of the number. There is no
   timer: they come back at the boss fight and when the branch is cleared (PLAYING_TOGETHER).
 - **Party list** (hold the player list key): everyone's health, Tokens, weapons and tools, and every passive with its count. Works alone too.
 
 ## 2e. Difficulty
 
 Claude's face and one word: **Hi!**, **Helpful**, **Eager**, **Keen**, **Clingy**, **Help.** One mood for each 0.25 of
-difficulty from 1.0 (GAME_DESIGN §3). Six small segments; the one that is filling is the **time to the next mood**. While the clock stands still (nobody in
-the main area) he naps and the segments go grey. He blinks and looks about, jumps when his mood changes, and from
-Clingy on he can't keep still. **Not built:** the hacking shows on this face too, more on every layer (STORY §2). The word and the segments stay readable through any glitch.
+difficulty from 1.0 (GAME_DESIGN §3). He blinks and looks about, jumps when his mood changes, and from Clingy on he can't keep still. While the clock stands still (nobody in
+the main area) he naps. **Not built:** the hacking shows on this face too, more on every layer (STORY §2). The word and the clock stay readable through any glitch.
+
+**The clock has to hurry you** (james, playtest of 28 Dec: "it doesnt really give a sense of urgency"; the design is **Claude's call**). Under the word:
+- **One bar for the mood he is in,** in the colour of the next. When it is full he is worse. Six small marks under it say how far the whole run has come.
+- **The next mood by name and the time until it,** counted down in minutes and seconds. The game only sends where the difficulty stands, so the HUD works the pace out from how fast it rises; a step all at once (a branch done, a new layer) doesn't count.
+- **The last ten seconds** tick out loud, the time and the box's edge blink red, and he shakes.
+- **When it turns,** a bell, and a title (§2v) for three seconds: *Claude is Eager*, *Everything just got harder. The clock keeps running.*
+- **Stopped:** grey, and it says *Clock stopped*. **At the last mood** the bar stays full and red: *It only gets worse*.
 
 **He speaks from here** (`client/hud/ClaudeBox`, 2026-12-28). A box opens under the word, the letters are typed with small beeps, his mouth moves, and he looks as he feels: smile, delighted, worried, smug, sad. A star
 turns while he thinks about an answer. A tip has a gold edge, the copy's words are gray. Three lines wait at most, and the effect icons move down for the box. Chat keeps every line.
@@ -165,7 +180,7 @@ james, 28 Dec: much smaller, upper left). The tiles stand under the party frames
 - They are hidden behind our inventory and pause screen.
 
 **Which items show one:** every item with a moment you could miss. `ProcFeed.show` is called each time and sends the same item at most 4
-times a second, so what goes off with every bullet (Blast Radius, Critical Path) can call it too. Some have a rule of their own:
+times a second, so what goes off with every bullet (Blast Radius, Critical Path) can call it too. What shows in the world itself, at the enemy or in front of you, is COMBAT §3d. Some have a rule of their own:
 
 | Item | Shows |
 |---|---|
@@ -176,7 +191,7 @@ times a second, so what goes off with every bullet (Blast Radius, Critical Path)
 | Retry | When a shot cost nothing. Iron's Arms' own line above the hotbar for that is left out while you carry one |
 | Tail Call | When a jump kept your landing speed. The only one the client shows by itself |
 
-Silent, because they only change a number all the time: Headroom, Low Latency, Swap Space, Pretraining, Overfitting, Frozen Weights.
+Silent, because they only change a number all the time: Headroom, Low Latency, Shortcut, Turbo Button, Swap Space, Pretraining, Overfitting, Frozen Weights.
 
 ## 2g. Inventory (`client/hud/KcInventoryScreen`)
 
@@ -186,6 +201,8 @@ Silent, because they only change a number all the time: Headroom, Low Latency, S
   and one free slot while you carry something that fits there. The list gets wider, up to 9 columns, when it is long.
 - **Middle, you,** with what you wear.
 - **Right, one card** for the item you point at (`client/pack/ItemCard`): it stays in its place, so it never covers what you point at. Below it your stats; the part of a stat the item gives turns clay. A weapon with a lot to say takes the room of the stats.
+  The card is two fifths of the window wide, between 128 and 200, and gives way to the list and to you in the middle (james, 2026-12-29: "maybe give it more space"). A sentence of several lines stands a little apart from the next, so
+  what LMB does, what RMB does and what copies add can each be found; rows of numbers stay together.
 - **The hotbar and the offhand** are the HUD's own, at the same place, and work.
 - The party, the map and the difficulty hide while it is open (`HudClient.covered`).
 
@@ -212,9 +229,10 @@ Drawn over the live view of the party in the hub, so all of it is dark panels at
 - **Classes:** ordinary buttons with the item's icon left of its name. The one you have gets an ivory edge and a star. It isn't grey, because grey
   means "you can't press this", and it isn't solid clay, because that is the mouse.
 - **What a class is:** the panel under the buttons shows the one you have: how it plays in a sentence, and every item it starts with. Each item has its own tooltip.
-  You can switch as often as you like. The mouse stays where it is.
+  You can switch as often as you like. The mouse stays where it is. A sentence too long for its four rows is drawn smaller before any of it is left out (`hubscreen/Parts.text`; b6 cut the Revolver's off).
 - **Play** is the one main action, so it is the tallest button, right of that panel.
-- **Address:** top right, with Copy under it. The star thinks while the address is on its way.
+- **Invite link:** top right. While the host waits alone it is a card: *Invite link copied!*, the link, what to do with it, and **Copy link again**; its edge turns ivory for a moment each time it is copied.
+  With a friend in the row it is one line with **Copy link** under it. The star thinks while the link is on its way.
 
 ## 2i. What an item in a chest does (`client/hud/ItemLine`)
 
@@ -234,6 +252,101 @@ Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of t
 - **Near the middle, not at the edges** like the inventory, because the mouse starts there. Nothing is dimmed and the game goes on.
 - **One click swaps.** Esc or the inventory key leaves the new thing where it is. The first quarter of a second takes no click, so a double click on a chest destroys nothing.
 - **It explains itself:** while you point at nothing, the place under the new thing says what a click does.
+
+## 2m. The rancher's book (`subagent/client/RanchBookScreen`, [SUBAGENTS.md](SUBAGENTS.md) §6a)
+
+One dark panel over the live view, the size and build of the start screen (§2j), because the meadow goes on behind it.
+- **Top:** the rancher's face and one line, never more than two rows. It is the help: it changes with what the mouse is on.
+- **Left:** a face for each Subagent, four to a row, scrolled by the wheel. Ivory edge for the one you picked, gold for a super rare kind, a star for the one that comes along, a pulsing green star for one with a parcel, a bundle for a new one.
+- **Middle:** the one you picked as it is in the world, turning its head to the mouse. The mouse on it shows its record.
+- **Right:** what it does, two buttons, then slots for hats, scarves, paint and the three errands. A piece it wears has an ivory edge and a star. Hats and scarves are drawn from their blocks, so a new piece needs no icon.
+- **The steps of the first visit** are a HUD box at the left edge (`RanchLessonHud`), built like the inventory's lesson (§2g): a pulsing star for the next step, green for what is done.
+
+## 2n. Moving and sizing the HUD (`client/hud/HudLayout`, `HudLayoutScreen`)
+
+**Decided** (james, playtest of 28 Dec: "scale with gui scale setting or maybe just let us adjust stuff independently like a drag and change size overlay menu"). Both.
+
+- **GUI Scale sizes all of it.** Every part is placed in gui pixels. The layout screen has Minecraft's own GUI Scale button, so it is one place.
+- **Nine parts move by themselves:** minimap, what to do next (§2u), Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers, the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
+- **The screen:** each part is a box. Drag it; scroll over it for 50% to 200% in steps of ten; right-click puts it back; *Reset all* puts everything back. In a world the real HUD shows under the boxes and follows at once, and the game goes on.
+- **Where it opens:** *HUD Layout...* in Minecraft's options, in the place of Telemetry Data, which this game has no use for (in a world and from the main menu); and the last lever on the dial bench in the hub's workshop (`Dial.HUD`).
+- **Kept** in `config/killclaude-hud.json`, as shares of the screen, so another window size or GUI scale keeps a part where it was put. Never off the screen.
+- **How:** a part's drawing stands between `Part.begin(g)` and `Part.end(g)`, which move and scale it about the corner or edge of the screen it belongs to. The minimap is Diorama's, so it is moved through its settings, and its sizes go in steps of 8.
+- Claude's box stands under the map while the map is where it always was. Once the map is moved, the box keeps its place and is moved by itself.
+- Not moved with their part: vanilla's effect icons (they stay under where Claude's box is by default). Titles (§2v) don't move.
+
+## 2o. Claude's offers (`client/hud/OfferHud`, [AI_DIRECTOR.md](AI_DIRECTOR.md) §4)
+
+**Decided** (james, playtest of 28 Dec): the note that floats in the world stays, and the same offer also stands in the HUD "as a limited time reaction hotkey for accept or deny".
+
+- A gold-edged box at the left edge: his heading, the offer in up to three lines, a line that runs out with the note (red and blinking for the last ten seconds), then **Y Yes** and **N No**. For what everybody must agree to, how many have.
+- **The keys are ours** (`key.killclaude.offer.accept`, `.decline`, changeable in Controls). This is the one exception in a run to "no keybinds of our own" (COMBAT_AND_ITEMS §2), by james's ask. They only do something while an offer is open and no screen is.
+- A key is as good as using the note or typing yes or no: the server checks that something waits for this player's answer (`Director.answer`). A dare needs no answer and gets no box.
+- Only those it asks see it. It goes when the note goes.
+
+## 2p. Down, watching, and the end of a run (`client/hud/GhostHud`, `RunOver`, `ResultsScreen`)
+
+Asked for by james (playtest of 28 Dec): "improved ui for post game like dying and victory into credits screens. game over and ui for being dead temporarily and spectator mode". The design is **Claude's call**. These were vanilla titles and chat lines.
+
+- **Down:** the screen's top and bottom go grey, and a red-edged box where the hotbar was says *You're down*, what brings you back (the server's own reason: the boss, the finished branch, the quiet), how many teammates are still up, and that you can fly meanwhile. The party frames stay.
+- **Watching** (in a run you are not part of): the same box in oat, without the grey: *Watching*, and that the pause menu takes you back.
+- **A layer is passed:** only a title (§2v) for three seconds, *Passed*. The bands stayed far too long for something that is not an end (james, b6).
+- **The run is decided:** two dark bands close on the picture like the end of a film, with a line of the verdict's colour (gold for a win, red for a loss), the verdict four times the size between them, its second line under it, and a star that waits. It stays until the way out, eight seconds at most. Not for leaving, and not in the ending, which has its own.
+- **Back in the hub, the page:** verdict and layer as the heading, then everything the chat says about the run (time, wools, rooms, enemies, chests, your damage and Tokens, finds, the seed) and *Continue*. Only after a win or a loss. The chat still gets the lines. **After a win the credits wait** for this page to be closed (§6a): they never open over another screen.
+- One payload for all three moments (`RunScreenPayload`: DOWN, OVER, RESULTS).
+- **Not built:** following a teammate's view by a key; a page with every player's numbers side by side.
+
+## 2q. A hub person's screen (`client/hubscreen`)
+
+The rancher's book (§2m) was the first. The storekeeper, the range's Claude, the museum's curator and the kit teachers get the same build ([HUB.md](HUB.md) §2b), from one kit, so they stay alike.
+
+- **`HubScreen`** is the frame: the panel of 400 by 212, the person's face and one line, the gray foot, no pause, and it shuts when you walk off (`here()`). A screen draws its columns in `draw` and calls `about(...)` for whatever the mouse is on. **That line is the only help,** so everything that can be clicked says something.
+- **`Grid`** is the left column: cells to pick from, the wheel, an ivory edge for the picked one, clay under the mouse, and a colour of your own for something rare.
+- **`Parts`** has the rest: the `stage` in the middle with a `figure` that turns its head to the mouse or an `item` that turns (gray for what is not yours), its `captions`, `slot` with a question mark for what you don't own, rows of `text`, a `heading` and a `progress` bar for a task.
+- **First seen on the practice range's screen** (HUB §2c). `Parts.item` had the item swinging out of sight and was fixed there. The figure, `slot` with a question mark and `progress` are still unseen. The book itself moves over when the ranch thread has a quiet moment.
+- **Built with it:** the storekeeper's ledger (`meta/unlock/client/LedgerScreen`: pages as a row of tabs over the grid, a switch for *all*, *to do*, *done*, an item on the stage, the task and its bar on the right) the kit teachers' screen (`world/hub/kits/client/KitScreen`: no grid, three stages side by side with a row of slots and a button under each) and the curator's bestiary (`world/hub/keepsakes/client/BestiaryScreen`: two pages as tabs, a figure in every cell and a cloth for who is still unknown). A robot has photographed all three. The book itself moves over when the ranch thread has a quiet moment.
+- **Tabs and buttons of ours** are a box of `SLATE_2` with the same edges as a cell: ivory for the one that is on, clay under the mouse. The ledger and the bestiary each draw their own for now; the next one is the moment to move them into `Parts`.
+
+## 2v. Titles (`client/hud/Titles`)
+
+**Decided** (james, playtest of b6: "one unified title presentation system"; Minecraft's titles clashed with our look, and the difficulty banner was drawn under other things).
+
+- **One look for every big message:** a dark band a fifth of the way down the screen, an edge in the message's colour, the heading at twice the size, one line under it. It slides in and out.
+- **Everything that was a Minecraft title is one of these,** without the sender changing: leaving a layer, waiting for the party, countdowns, the hub, the arena. The client stops Minecraft's title layer and draws what it was given, for as long as it was given.
+- **Ours call it directly** (`Titles.show`): Claude getting worse, a layer passed.
+- **On top of everything:** above every other HUD layer, and over an open screen (inventory, map, chat).
+- A newer title replaces the one showing.
+
+## 2w. Text has to fit
+
+**Decided** (james, b6: "text not resizing to fit the window on different gui scales or just at all"). At GUI scale 4 in a small window the screen is 320 gui pixels wide, and a box made for 854 runs off it.
+
+- **A box is never wider than the room it has:** `Ui.room(g, wanted, margin)`. Boxes at the left edge (Claude's offer, what he says) stop before the middle of the screen.
+- **A line that must stay one line** is drawn with `Ui.fitted`: whole if it fits, shrunk down to 75% if that makes it fit, else cut with three dots. Anything longer than a label is wrapped instead.
+- Used by titles, the party frames, the offer, down and watching, the end-of-run page, the layout screen. New HUD text uses them too; so do the chat and the item cards.
+
+## 2t. Chat (`client/chat`)
+
+Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the minecraft chat that works with our ui and game so stuff doesnt overlap all the time with the out of place vanilla chat". How it looks is **Claude's call**.
+
+- **Minecraft still receives, keeps and sends every message.** Only what is drawn is ours. So commands with their suggestions, the history on the arrow keys, links, other mods' lines (e4mc's invite), typing to Claude and his lines all work as before. Enter opens it, slash opens it on a command (§6d).
+- **The lines** stand bottom left, above the hotbar's row and under Claude's offers: 220 wide, at most 90 high (ten lines), less on a small window. Ivory with a shadow, nothing behind them (Minecraft's *text background opacity* still puts a dark bar there for whoever wants one, and *chat opacity* and *chat: hidden* still count). A line stays ten seconds and fades in the last one.
+- **Open,** the lines get one of our dark boxes, which grows upward to twenty lines or the top of the screen, and the typing row sits under it with a clay edge and the star. The wheel scrolls three lines (one with Shift), Page Up and Page Down a page; a clay mark on the right edge says how far up you are. Being a screen, the open chat may stand over the offer box and anything else.
+- **Names:** a player's line reads `Name: words` with the name in teal, the way Claude's reads with his in clay (`Says.chat`). Minecraft's `<Name>` is gone.
+- **It is a part of the HUD** (`HudLayout.Part.CHAT`, §2n): moved and sized in the layout screen, and the typing row and the list of commands come along. Minecraft's own chat width, height and scale settings do nothing any more.
+- **Hidden** under our inventory and the pause menu, like the rest of the HUD. In the lobby it stays, lifted above the buttons as before (`CustomizeGuiOverlayEvent.Chat` is still asked, so whoever moved Minecraft's chat moves ours).
+- **Not there:** the coloured bar and icon Minecraft puts beside unsigned or changed messages. This game is played with friends.
+- **Playground:** HUD, **Chat** fills it with seven lines. `KC_SELFTEST_ONLY='chat'` does that, opens it, scrolls, moves and sizes it, about a minute.
+
+## 2u. What to do next (`client/hud/GoalLine`)
+
+**Decided** (james, 2026-12-29: "that small line below the minimap, a quest objective", after the first playtester asked what they were supposed to be doing).
+
+- **One line under the minimap,** with a clay star: *Find a branch*, *Get the wool in here*, *Bring the wool back*, *Put the wool in the monument*, *Open the big chest*, *Find another branch*, *Ring the bell, or do the last branch*, *Ring the bell*, *Talk to the Keeper*. Claude's face moves down to make room.
+- **One source.** The run writes it once (`Run.next`, sent in `RunStatusPayload.next`); this line and the pause screen's *Next:* (§6) both show it, so they can't disagree. A new step is a new `killclaude.pause.next.<id>` and a case there.
+- **Only one thing at a time,** and the order is the one a first run should take: wool in hand comes before everything, then the big chest that the first wool opens, then the next branch.
+- **It blinks ivory for two seconds when it changes.** Nothing while there is nothing to do: in a boss fight, in the ending, once the run is over.
+- **A part of the HUD** (`HudLayout.Part.GOAL`, §2n). Once it is moved, the face goes back up.
 
 ## 2l. The crosshair (`client/hud/Crosshair`)
 
@@ -277,6 +390,9 @@ marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text o
 
   The map can't tell by itself: it goes by the light, and most of our roofs are glass. **Whoever builds a sealed level sets `site.mapInside = true`; a big
   building or a cave in an open level gets a box in `site.mapInsides`.** Small houses don't need one.
+- **The mail tubes show on both maps** (user, 2026-12-29), copper round glass with a ball over each station (`client/map/MapTubes`). Diorama draws blocks and the
+  tubes are none, so we draw them over its ground from the world's `TubeNet`: a new line or a moved station shows by itself. Not on the minimap under a roof.
+  On the big map a station's name shows while you point at its ball.
 - **Every run starts blank.** Levels stand in the same place each run, so the map is kept in memory only and dropped when a new run starts (`run/MapFeed`).
 - **Yours alone:** what a teammate has seen inside a branch does not show on your map.
 - **Cost:** pictures and times from `scripts/cloud-client.sh roomShots -Proom=map:<level>[/<spot>+<spot>]` (`client/dev/MapProbe`).
@@ -310,7 +426,8 @@ so leave it alone unless it collides with three heart rows.
 | The skin (§1), everything in §2a to §2g | Minimap (§3) |
 | Token count, Hookshot aim | Pickup card |
 | Damage numbers, hit effects | Spell effects redrawn at 16 pixels a block, hard edges, few colours (they are too detailed next to this) |
-| Playground: the HUD console | Items redrawn where they look off beside it |
+| Playground: the HUD console, with *Claude's offer*, *Game over*, *Victory* and *Down* | Items redrawn where they look off beside it |
+| HUD layout (§2n), offers with keys (§2o), down, watching and end screens (§2p) | |
 | Main menu, join screen, pause menu, invite lobby screen ([LOBBY.md](LOBBY.md)) | An edge colour for each layer |
 
 `art/gui/ui_sprites.py` draws the skin, the faces and the Tokens; `art/gui/hud_sprites.py` the mobility and locator icons. Edit the scripts, not the PNGs.
@@ -322,7 +439,7 @@ Minecraft's own menus are replaced (`client/menu`). What each button
 does is in GAME_DESIGN §2.1.
 
 - **Main menu** (`MainMenuScreen`; **Decided**, james, 2026-12-28, out of four styles): **the floor plan.** Claude's drawing of a house lies on the left, white lines on
-  blue paper, and every room is a button (`FloorPlan`). The room you point at turns clay and your own head walks into it. Language, accessibility and mods are three icons on the sheet's edge, and in the corner
+  blue paper, and every room is a button (`FloorPlan`). The room you point at turns clay and your own head walks into it. Language, accessibility, mods and What's new (§6c) are four icons on the sheet's edge, and in the corner
   stands who drew it. Only the main menu and the pause menu look like this; the screens behind them keep §1's buttons.
   - With a run to go on with, **Continue** takes the big room and Singleplayer moves to a smaller one. After the win there is one more, not built yet: *What should we build next?*
 - **Behind it, Claude at his workbench** (`client/menu/workshop`), live: he builds the Terraces' garden block by block under a lamp and starts over when it is full.
@@ -330,7 +447,10 @@ does is in GAME_DESIGN §2.1.
   - **The first time after starting the game** it is dark and says *Press any key*, which turns on the lamp. Singleplayer, Continue and Host Multiplayer fly into the little world.
   - **Before the win a gray block turns up** after a while, the lamp goes cold, and he says *"I didn't put that there."* He throws it out. It hints at Grok and never names him (STORY §2b).
   - It needs no world: boxes with our world models, players' skins and Minecraft's blocks, drawn with two shaders of its own (`shaders/core/workshop*`). It moves nothing when Minecraft's Panorama Scroll Speed is 0.
-  - In a small window the legal line has no room under or beside the plan and stands only on the dark screen.
+  - **The legal line stands under the plan,** as wide as it, on the dark and off the bench. Where the full size has no room it is written smaller, in whole screen pixels. Only a window with nothing left under the plan (854x480, 1280x720) keeps the old way: bottom right on the dark screen, and gone once the lamp is on.
+  - **Nothing lies over anything else** (asked by james, 2026-12-29). Visitors stand in a row along the front edge of the lowest terrace, before the garden, so nobody is inside a tree whatever is planted.
+    A room's tooltip opens under the room, never over Claude or his bubble. The name of a small icon is written in the corner, in place of who drew it. Your head stands between a room's drawing and its door; in a narrow room, and in the pause menu's low ones, it takes the drawing's place.
+    Beside a plan that takes most of a narrow window (4:3, 5:4) the view steps back until the bench fits, and the bubble has shorter lines.
 - **Two looks** (**Decided**, STORY §2a), picked from the save by `Menus.saved()`:
   | | Before Claude is saved | After |
   |---|---|---|
@@ -351,7 +471,9 @@ does is in GAME_DESIGN §2.1.
   instead of giving way to *Taswell*. The menu robot listens to the sound channels all the way through and fails on two.
 - **When it switches.** `Run` calls `Home.saveClaude` when a whole run is won, never in practice. Until the ending is
   in `Layers.ENDING`, that is the win of the last layer. The flag is in the host's save, so a guest's own menu does not change yet.
-- **Join a friend** (`JoinFriendScreen`). One address field.
+- **Join a friend** (`JoinFriendScreen`; asked by james, 2026-12-29: ours, not Minecraft's address screen). A second sheet of the blue paper lies where the plan lay, and the bench goes on behind it.
+  One line to write on, **Paste**, **Join** and **Back** as rooms. An invite link that is already in the clipboard is filled in and said so; what is pasted loses its `https://`, brackets and spaces.
+  Connecting is the inside of the gate with how far it is and Cancel (`mixin/client/ConnectScreenMixin`); a failed connection is still Minecraft's screen. `gradlew runMenuSelfTest -Ponly=join` checks it at four window sizes.
 - **Continue** says which layer the run is in and how long it has taken, and leads straight back into it. With friends you go through Host Multiplayer and the hub's gate instead; its tip says so.
 - **Pause menu** (`KcPauseScreen`; **Decided**, james, 2026-12-28). Left, a small floor plan like the main menu's: Back to game, Items, Map, Settings, Mods, Achievements ([ACHIEVEMENTS.md](ACHIEVEMENTS.md)), Invite friends or Copy address, with friends Players, and Save and quit (a guest: Leave the party).
   Someone who watches has Back to the hub instead of Items. No advancements, statistics or Open to LAN.
@@ -365,12 +487,26 @@ does is in GAME_DESIGN §2.1.
   `gradlew roomShots -Proom=level:terraces/shore -Ppanorama`. Take them again when the lake or the tower changes.
 - The window is titled Kill Claude (`mixin/client/WindowTitleMixin`) and has our icon, the tower's face.
 - **What else showed Minecraft** (`Leftovers`): tutorial, recipe and advancement pop-ups and the advancements screen never open, and advancements are never announced in the chat. Our own achievements: [ACHIEVEMENTS.md](ACHIEVEMENTS.md).
-  Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. Mojang's loading screen stays.
+  Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. What NeoForge shows first, its own small window with the fox, stays: it is up before any mod runs.
+- **While the game starts** (`client/loading/Startup`; asked by james, 2026-12-29). In place of Mojang's red screen, three logos go by as on the console editions, each out of black and back into it:
+  Mojang's old red one for 0.9 seconds, **Microsoft Studios** for 1.1, then the studio that made this, **You're Absolutely Right! Games**, "a wholly owned subagent", for 2.4.
+  Then the inside of the gate with a loading bar, for as long as something is left to load, and it opens from the middle onto the main menu. The loading goes on behind the logos, so they cost no time on a slow machine.
+  A later load (new resource packs, F3+T) has only the gate and the bar. Nothing on these screens may use the font, a sprite or a translation: those are what is loading.
+  - **The logos are pixel art** (james, 2026-12-29). Ours is in a 5 by 7 alphabet of our own, from `art/gui/loading_logos.py`. The game draws them at whole multiples of their size.
+    Microsoft Studios and Mojang are the logos the Xbox 360 Edition's trailer opens with, on white, each taken from a frame of it and made small (james, 2026-12-29: the real ones, and Mojang's old one, not the one in the game).
+  - `mixin/client/StartupOverlayMixin` swaps the overlay as it is set; NeoForge's first window is closed at the end, as NeoForge would.
+  - The menu robot keeps `startup_*.png` of each part.
+- **A world that loads** (`client/loading/Loading`; asked by james, 2026-12-29: no vanilla loading screen after Play). Minecraft's three screens between Play and the hub, reading the save, starting the world and waiting for the land,
+  are the inside of the gate (`Swirl`, the same picture as §2j) without a break: it starts bright and settles, and shows no words, chunk map or percent. After 2.5 seconds the star that means *wait* stands at the bottom.
+  When the land around the player stands, or 1.5 seconds after the ground under them does, the light opens from the middle onto the place, as the gate does on a run.
+  Saving and quitting has it with its words, and so has any change of world the gate or a crossing does not cover. `Loading` swaps only the exact vanilla classes and extends them.
+  The menu robot takes `loading_*.png` of each and fails if one of Minecraft's own shows.
 - **Dev builds** have two small buttons, top right: "Dev: worlds" opens other saves, and "Dev: flip look" shows the
   other version of the menu, music included, without winning.
-- **Credits** stand in §6a.
+- **Credits** stand in §6a, **What's new** in §6c.
 - **Test:** `gradlew runMenuSelfTest` presses the buttons, opens the save both ways and takes screenshots
   of both looks. `-Ponly=menu` looks only at the menu itself, in about a minute.
+  `-Ponly=photos` takes every state with every button pointed at, at twelve window sizes and GUI scales (`-Psizes=1920x1080@3,...` for others; without a screen `KC_SCREEN=3440x1440`). It checks nothing: look at the pictures after changing the menu.
 
 ### 6a. The credits
 
@@ -394,3 +530,45 @@ does is in GAME_DESIGN §2.1.
 - **The pack** is `src/main/resources/resourcepacks/cursors`, put in by `client/Cursors`. It is always on. A player's own cursor pack goes on top of it, and size and single
   shapes are in **Controls > Mouse Settings**, which the mod adds to.
 - **Art:** `art/gui/cursors.py`; edit the script, not the PNGs.
+
+### 6c. What's new
+
+**Asked for** by james, 2026-12-28: a changelog in the game, behind a button on the main menu, as a screen and not a place in the hub. The rest is Claude's call.
+
+- **The text is `docs/CHANGELOG.md`,** written by hand in words for players, and never a second time: the build (`changelogText` in `build.gradle`) puts it in the jar as
+  `assets/killclaude/texts/changelog.md`, from its first version on. Not made from commit messages, which are written for us and would read badly. No network is needed.
+  How to write a line stands at the top of that file.
+- **`changelog/Changelog`** reads the Markdown: versions, headings (a line that is all bold), changes, changes under a change, sentences over several lines, bold, and the `**(fix)**` mark.
+  It drops commit ids, brackets around them, and links into our docs. `ChangelogGameTests` holds it to that with the real file.
+- **The button** is the fourth icon on the plan's edge, a page, beside the version it tells about. It has a clay dot until this version's notes have been opened once
+  (`config/killclaude_notes_read.txt`).
+- **The screen** (`changelog/client/ChangelogScreen`) is an ivory page (§1): versions down the left, newest first, with a star on the one you have; the chosen one on the right.
+  It opens on yours. A version with several headings lists them under its name, a click scrolls there, and the one you are reading is marked.
+  Wheel, a bar to drag, arrows, Page keys, Home and End scroll; left and right change the version. Fixes begin with a green *Fixed:*.
+- **One entry per version.** The star is on the entry of the version you have, and the dot comes back with every new one. A build named `0.2.0-b5` still reads the entry `0.2.0`; from 0.2.1 on there are no such builds ([CHANGELOG.md](CHANGELOG.md)).
+- **Test:** `gradlew runMenuSelfTest -Ponly=menu` opens it and takes `changelog*.png`.
+
+### 6d. Starting options (`client/FirstOptions`, james, 2026-12-28)
+
+Six of Minecraft's settings start differently in our game:
+
+| Setting | Minecraft | Ours | Why |
+|---|---|---|---|
+| Fullscreen | Off | On | |
+| Field of view | 70 | 75 | |
+| Chat: text background opacity | 50% | 0% | No dark bars behind chat lines |
+| Open chat | T | Enter | T sits beside the reload key and got pressed by accident. Slash still opens chat with a `/` |
+| Sprint | Left Ctrl | Left Shift | As in most action games (james, 2026-12-28) |
+| Sneak | Left Shift | Left Ctrl | The two swap, and only if both are still where Minecraft has them |
+
+- **Set once per game folder,** on the first start, before the main menu. A file in `config/` (`killclaude-first-options.txt`) remembers it. Delete it and they are set again.
+- **Only a setting that still has Minecraft's value is changed.** So a folder from an earlier playtest gets them once too, and whatever its player had changed stays.
+  The one thing this can't tell apart is a player who chose Minecraft's value on purpose: they set it back once, and it stays.
+- **After that the game never touches them.** The player's own changes hold.
+- **"Reset" in the controls screen gives our keys,** not Minecraft's (`KeyDefaultAccess`).
+- **A dev client and the robots stay in their window** (`-Dkillclaude.dev.fullscreen=true` to try it). The others are set there too.
+- None of our own keys is on Enter or slash. Screens that take Enter (a name, an address, the playground's search) are open at the time, so chat's key doesn't reach them.
+  The lobby screen opens chat on both keys itself.
+- Nothing of ours reads Shift or Ctrl by themselves: hints say "sneak" or show the key that is set, and the game asks whether the player sneaks. Shift-click in a screen is Minecraft's and stays on Shift.
+  The playground's Q doesn't open the menu while Ctrl is held, so not while sneaking.
+- **The file counts the sets it has had** (`sets:2`). A later set of starting options reaches a folder that had the earlier ones without setting those again.

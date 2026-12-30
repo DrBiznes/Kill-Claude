@@ -5,11 +5,14 @@ import com.killclaude.client.SpeechBubble;
 import com.killclaude.world.hub.ClaudeEntity;
 import com.killclaude.world.hub.Hub;
 import com.killclaude.world.hub.HubShows;
+import com.killclaude.world.hub.kits.KitStall;
+import com.killclaude.world.hub.kits.client.KitScreen;
 import com.killclaude.world.hub.PracticeDummy;
 import com.killclaude.world.hub.TalkingClaude;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -29,7 +32,12 @@ public final class HubClient {
     private HubClient() {}
 
     public static void init(IEventBus modBus) {
-        NeoForge.EVENT_BUS.addListener(MonumentWool::render);
+        RangeScreen.wire();
+        KitStall.onOpen = (mine, teacher) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen instanceof KitScreen open) open.mine(mine);
+            else mc.setScreen(new KitScreen(mine, teacher));
+        };
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerEntityRenderer(Hub.CLAUDE.get(), ctx -> new Person<ClaudeEntity>(ctx) {
                 @Override
@@ -64,14 +72,18 @@ public final class HubClient {
         @Override
         public void render(T entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
             model.rightArmPose = entity.getMainHandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.ITEM;
+            // Here and not in scale(): from there whoever sat went down about twice as far, into the ground (james, 2026-12-29). From here a robot's picture shows them on it.
+            boolean sits = entity instanceof ClaudeEntity claude && claude.sits();
+            pose.pushPose();
+            if (sits) pose.translate(0, -SEAT, 0);
             super.render(entity, yaw, partialTick, pose, buffers, light);
+            pose.popPose();
         }
 
         @Override
         protected void scale(T entity, PoseStack pose, float partialTick) {
             // A player's size.
             pose.scale(0.9375f, 0.9375f, 0.9375f);
-            if (entity instanceof ClaudeEntity claude && claude.sits()) pose.translate(0, SEAT / 0.9375, 0);
         }
     }
 

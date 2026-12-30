@@ -777,6 +777,15 @@ public final class BossGameTests {
                 return;
             }
             if (state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED || state == EnemyState.IDLE) return;
+            // Its lights go first in every round, and until then nobody comes.
+            if (round < 3 && boss.lampsOut() < TutorialEntity.LAMPS) {
+                s.check(boss.friend() == null || !boss.friend().isReady(), "a friend helps while its lights burn in round " + round);
+                Vec3 beside = boss.position().add(KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(2.9));
+                s.player.teleportTo(beside.x, middle.y + 2, beside.z);
+                s.player.setOnGround(false);
+                if (boss.tickCount % 15 == 0) s.hit(boss, 50);
+                return;
+            }
             FriendEntity friend = boss.friend();
             s.check(round == 3 || friend == null || friend.who() == friends.get(round - 1), "the wrong friend in round " + round);
             if (round < 3 && (friend == null || !friend.isReady())) {
@@ -889,5 +898,57 @@ public final class BossGameTests {
             helper.assertTrue(met, each.id() + " never comes");
         }
         helper.succeed();
+    }
+
+    /**
+     * Every boss looks at the party it comes in before, wherever they stand, because its film is shot from their side. And only
+     * a boss past the first layer has a bullet hell, which fires on its warning and is gone the moment it is down.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 400)
+    public static void bossesFaceThePartyAndTheDeepOnesFire(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 110, -10));
+        Vec3 at = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        // Put down looking north, as a level does it, with the party to the south-east.
+        s.player.teleportTo(at.x + 5, at.y, at.z + 5);
+        int seen = 0;
+        for (var type : BuiltInRegistries.ENTITY_TYPE) {
+            if (!BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals(KillClaude.MODID)) continue;
+            if (!(type.create(s.level) instanceof com.killclaude.enemy.boss.BossEntity boss)) continue;
+            boss.moveTo(at.x, at.y, at.z, 180, 0);
+            boss.facePartyFor(List.of(s.player));
+            float off = net.minecraft.util.Mth.degreesDifferenceAbs(boss.getYRot(), KcEnemyEntity.yawOf(s.player.getX() - boss.getX(), s.player.getZ() - boss.getZ()));
+            // One on a neck turns as far as its neck lets it, and one that is only seen from one side stays.
+            boolean bound = boss.filmedFrom() != null || boss instanceof com.killclaude.enemy.boss.PaperDragonEntity;
+            helper.assertTrue(bound || off < 25, boss.filmId() + " looks " + off + " degrees past the party");
+            boss.discard();
+            seen++;
+        }
+        helper.assertTrue(seen > 30, "only " + seen + " bosses");
+        helper.assertTrue(!EnemyEntities.HALL_MONITOR.get().create(s.level).barrageNow(), "a boss of the first layer should have no kit before it ticks");
+        com.killclaude.enemy.boss.SweeperEntity boss = EnemyEntities.SWEEPER.get().create(s.level);
+        boss.moveTo(at.x, at.y, at.z, 180, 0);
+        boss.prepare(1, 1);
+        boss.addTag("barrage_test");
+        s.level.addFreshEntity(boss);
+        int[] step = {0}, fired = {0};
+        helper.onEachTick(() -> {
+            s.player.setHealth(s.player.getMaxHealth());
+            s.player.teleportTo(at.x + 6, at.y + 6, at.z + 6);
+            long mine = s.level.getEntitiesOfClass(com.killclaude.enemy.EnemyProjectileEntity.class, boss.getBoundingBox().inflate(40), p -> p.owner() == boss && p.sourceId().getPath().endsWith("_barrage")).size();
+            if (step[0] == 0 && boss.getEnemyState() == EnemyState.MOVE && boss.barrageNow()) step[0] = 1;
+            else if (step[0] == 1 && boss.barrageRuns()) step[0] = 2;
+            else if (step[0] == 2) {
+                fired[0] = (int) Math.max(fired[0], mine);
+                if (fired[0] >= 6) {
+                    boss.forceDown();
+                    step[0] = 3;
+                }
+            } else if (step[0] == 3 && boss.isDown() && mine == 0 && !boss.barrageRuns()) step[0] = 4;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(step[0] == 4, "its bullet hell got to step " + step[0] + " with " + fired[0] + " shots, " + boss.getEnemyState());
+            boss.discard();
+            s.player.getServer().getPlayerList().remove(s.player);
+        });
     }
 }

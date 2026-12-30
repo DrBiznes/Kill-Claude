@@ -110,7 +110,9 @@ Most are shared between some layers, few are on all of them, and each layer has 
 | **Legacy** | | ● | ● | ● | The only heavy one, and every layer from the second needs one |
 | **Crawler** | | ● | | | Layer 2's own |
 | **Kite**, **Digger**, **Bucket** | | ● | | | The Sandbox's own, see below |
+| **Deadlock** | | ● | | | The Frontier's own, see below |
 | **Captcha**, **Guardrail** | | | ● | | Layer 3's own |
+| **Outliner** | | | ● | | The Fine Print's own, see below |
 | **Race Condition**, **Broadcaster** | | | ● | ● | |
 | **Hallucination** (not built) | | | | ● | Layer 4's own |
 
@@ -175,6 +177,7 @@ In code an enemy names its world with `own("sandbox")`: a world's own are always
 |---|---|
 | **Cold Storage** | Token, Ping, Cursor, Scraper, Daemon, Legacy. New: Race Condition, Guardrail |
 | **The Cache** | Token, Pop-up, Speculator, Crawler, Daemon, Legacy. New: Broadcaster, Captcha |
+| **The Fine Print** (`fine_print`, not in runs yet) | Token, Pop-up, Cursor, Linter, Daemon, Legacy. New: Broadcaster, Captcha, as in The Cache, which a run never has with it |
 
 They share three, so the two feel different, and each has what a cast needs (§3). Their own are built, with models of their own (§8):
 
@@ -184,6 +187,8 @@ They share three, so the two feel different, and each has what a cast needs (§3
 | **Cold Start** (Cold Storage) | `GROUND` `NORMAL` `AMBUSHER` | 3 | 35 | Stands in a block of ice. Come within 5 or hit it and the ice cracks for 1.0 s. It jumps at where you stood, circle of 1.6, 3. Slow for its first 3 s, then it jumps again every few seconds. After 25 s it wakes by itself, so nobody has to look for the last one | Wake it when you want to. Or push it, block and all: 9 far, 18 on ice, 8 for each it meets |
 | **Evictor** (The Cache) | `GROUND` `FODDER` `SWARMER` `LOBBER` `LAUNCHABLE` | 2 | 16 | A hermit crab in a filing box. Takes the nearest loose thing within 12, a crate or barrel of mass 1 at most, an item, a dropped Token, and carries it over its head. Within 6.5 of you it throws it after 0.7 s: 3 with a drawer of its box, a crate by its weight (a push crate 1.5). With nothing to carry it pinches, 1.6 | Hit it and it drops the thing. Killed, it gives back a Token more than it took |
 
+- **Deadlock** (The Frontier): `GROUND` `NORMAL` `SHOOTER`, 3, 30 health. A gunslinger, first designed as Quickdraw and renamed because the shop there sells Quick Draw. Walks up to 14 or nearer, then stands quite still for 1.2 s with a white line to where you are, and fires once along it, 40 blocks a second. 4. **Hit it while it waits and it fumbles:** no shot, 2 s stunned. It never draws on somebody it can't see. Your answer: shoot first, step off the line, or step behind anything. On the Cursor's model in leather brown until it has its own (`telegraph_draw` 1.2, `attack_draw`). The Frontier's list is `Cast.LISTS`: Token, Cursor, Ping, Spinner, Speculator, Linter, Daemon, Legacy.
+- **Outliner** (The Fine Print): `GROUND` `NORMAL` `AMBUSHER`, 3, 30 health. A pencil that draws a circle of 3 round where you stand in 2.5 s; closed, what is inside pops up, 3, its friends too. All of it is in [layers/fine_print/README.md](layers/fine_print/README.md) §8.
 - **For levels:** `EvictorEntity.steal(holes, gone)` makes it the thief of Finders Keepers: it only takes items, never attacks while it carries one, and is gone with it at the nearest hole.
 - **On ice:** while a Drift slides or a Cold Start is frozen, `KcEnemy.slidesByItself` is true. Whatever else makes enemies slide has to leave them alone then, or both rules hit.
 - **Tried:** a robot fought five mixed fights in each (`KC_MIX_FIGHTS`, `MixGameTests`), all of them ended. The three did it no damage there: it never stands still. No person has played them, and the numbers are a first guess.
@@ -281,6 +286,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `townsfolk.py` | The locals of the four layers ([LOCALS.md](LOCALS.md) §5) |
 | `hub_models.py` | The hub's jukebox, worktable, sheet, and the miniature Terraces and Sandbox (HUB §4b) |
 | `hub_worlds.py` | The miniature Cold Storage and Cache. Writes the geometry and animations too |
+| `hub_worlds_two.py` | The miniature Fine Print and Frontier |
+| `keeper_looks.py` | Six Keepers that can be told apart: the Keeper with one worn thing for each world (HUB §4d). Reads `keeper.bbmodel`, adds the bone `worn` |
 | `skater.py`, `goalkeeper.py`, `boiler.py` | Cold Storage's branch bosses (its README §4) |
 | `concierge.py` | The Concierge and the suitcase it throws (Cold Storage §4b) |
 | `figurehead.py` | The Figurehead and the deck cannon (The Cache §7a) |
@@ -295,8 +302,36 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `tutorial_drive.py` | The Tutorial's five `drive_*` moves, added to the model that exists. The King's are in `castle_king.py` |
 | `mecha_kit.py` | Nothing by itself: house walls, roofs and slabs, a tighter texture layout, delivery for models of 8 px a block, and `unflicker`, which grows a box by a hair where two faces would share a plane |
 | `tutorial_props.py`, `tutorial_moves.py` | The Tutorial's keys and marks; its ten moves for them, added to the model that exists |
+| `paper_dragon.py`, `tall_tale.py`, `stapler.py`, `ghostwriter.py`, `outliner.py` | The Fine Print's three bosses, its final boss and its enemy ([its README](layers/fine_print/README.md) §9) |
+| `horse.py`, `clockwork_horse.py`, `odds_on.py` | The Frontier's horse with its four blankets, and the race's cheat on his ([its README](layers/frontier/README.md) §8) |
+| `express.py`, `quickdraw.py` | The Frontier's first final boss and its enemy |
+| `tin_targets.py`, `barker.py` | Few-Shot's five tin targets and The Barker |
+| `player_piano.py`, `stamp_mill.py`, `mail_hook.py` | The bosses of Last Call, Short Fuse and The Heist |
+| `mail_sack.py` | The Heist's mail sack |
+| `drifter.py` | The Drifters, The Frontier's locals, and their ten hats |
+| `own_guns.py pea_shooter` | The Pea Shooter, a gun like the others of that script |
+| `paper_kit.py` | Nothing by itself: surfaces painted with the game's own block pictures, and `twin`, by which boxes that look the same share one place in the texture |
 
 **What code has to know**
+
+- **The Paper Dragon** (`paper_dragon.py`, 4.6 × 4.2): the whole head, in the paper of its building. Its neck is fourteen hoops, `neck_1` to `neck_14`. In a fight `PaperDragonRenderer` lays them along a curve from the head to `neckBase`; without a neck base they lie as the animation has them. In round 3 the head goes round the court, and `neck` follows.
+- **Tall Tale** (`tall_tale.py`): flat, drawn at twice its size on the screen, with its paw and its jaws as two pictures of their own (`tall_tale_paw.png`, `tall_tale_jaws.png`) where the attack lands. `TallTaleRenderer` does both.
+- **The Stapler** (`stapler.py`, 2.6 × 2.2): `telegraph_bite` 1.0, `attack_leap` 0.6 (lands at 0.3), `stuck` (loop, jaw in the floor), `telegraph_strip` 0.8, `telegraph_clack` 1.0 (hits at 0.1 and 0.4), `telegraph_tab` 2.0 (its foot on the red). `stunned` is on its back.
+- **The Ghostwriter** (`ghostwriter.py`, 4.0 × 6.0): `telegraph_capital` 1.2, `_roller` 1.1, `_stops` 1.0, `_page` 2.0. The `roller` is gone from 0.15 to 0.55 s of `attack_roller`, while the real one crosses the court. Its hood is `box_1` to `box_3`. The letters are blocks.
+- **The Frontier's horse** (`horse.py`, 1.4 × 1.6, a vanilla horse's seat): `idle` 4.0, `walk` 1.0, `gallop` 0.5, `burst` 0.4, `graze` 5.0 and `swim` 1.0 are loops, `jump` is 0.9. Textures `horse` (red), `horse_teal`, `horse_gold`, `horse_plum`. Nothing on it glows: no glow layer. The bones and gaits are shared with `clockwork_horse.py`.
+- **The clockwork horse** (`clockwork_horse.py`): `idle`, `gallop`, `rocket` 1.0 (the warning, while it runs), `boost` (loop, as long as it burns), `overheat` (loop), `jump` 0.9, `rocket_off` 1.6, `happy` (loop, without the rocket).
+- **The tin targets** (`tin_targets.py`: `target_can`, `target_bottle`, `target_duck`, `target_bandit`, `target_townsfolk`): `idle`, `hit` 0.3 (holds: flat ones fold down backwards, the can is dented, the bottle is in pieces), `up` 0.25 (not the bottle). The gold duck is the texture `target_duck_gold`. No glow layer.
+- **The Express** (`express.py`, 4.6 × 6.2, 11 long): `telegraph_charge` 2.0, then `attack_charge`, a loop for as long as it runs; `yanked` 0.6 is the crash into the buffer, and in `stunned` the plough is folded up and `firebox` hangs open behind. `telegraph_steam` 1.1, `telegraph_cinders` 1.0 (coals at 0.05, 0.25, 0.45 of the attack), `telegraph_whistle` 1.5 (0.1 to 0.7 of the attack). Its wheels go round once in `move`, which is 6.7 blocks. The Keeper stays in the cab and waves.
+- **Quickdraw** (`quickdraw.py`, 0.8 × 1.9): `telegraph_draw` 1.2, `attack_draw` 0.6 (the shot at 0.05), `stunned` is a loop of 1.0. In the clear it holds nothing: `gun` shows only while it shoots, `loose` only while it fumbles.
+- **The Barker** (`barker.py`, 2.8 × 4.2): for each of `hat`, `megaphone`, `left_hand`, `right_hand` a `telegraph_` of 1.0 (its target stands from 0.3), an `attack_` of 0.5 (the cork leaves at 0.05) and a `hit_` of 0.5, for a target hit in time. `cabinet_open` 3.0: he turns round, the doors are open from 0.55 to 2.55. `break` 2.0, `freed` 4.0, `happy`.
+- **Odds-On** (`odds_on.py`): his origin is the top of the saddle and his legs hang below it, so he rides without an offset of his own. `idle`, `gallop`, `boost`, `overheat`, `beaten` and `happy` are loops that go with the horse's. `rocket` 1.0, `telegraph_bale` 1.0 then `attack_bale` 0.4 (the bale is gone at 0.1), `start` 1.4 (the pistol goes off at 0.8), `freed` 4.0 (at 2.5 and 3.0).
+- **The Player Piano** (`player_piano.py`, 4.6 × 6): `telegraph_phrase` 1.0, then `attack_phrase`, a loop of 4.0 with a note every 0.5 s from 0 on (`key_1` to `key_8`, left to right for whoever faces it); `attack_reverse` is the same backwards. For another tempo play `attack_note` 0.4 for each note. `yanked` 0.6 is the hit into its open top, `stunned` the silence, `recover` 0.8 a new roll. The amplifier `box_1` is where shots come from.
+- **The Stamp Mill** (`stamp_mill.py`, 5.6 × 7.4): `drop_1` to `drop_5`, 1.0 each, move one stamp and nothing else, so they need a controller of their own: it hangs and trembles, and is down at 0.8. `attack_stamp` 0.3 is the rest of the body, for that moment. A stick that goes off inside: `burst_1` to `burst_5`, with `yanked`, `stunned` and `recover` as above. Leave the second controller empty in those. **Code hides `crack_1` to `crack_5`** and shows the one that counts: no animation does it. `telegraph_beat` 1.0 before a new order; `move` 1.2 is two steps.
+- **The Mail Hook** (`mail_hook.py`, 3 × 4.6): turn the whole model to its prey. `telegraph_grab` 1.0, `attack_grab` 0.4 (shut at 0.15, 4 to 5 blocks ahead of its middle). With a player: `carry` 0.6, `hold` (loop), `throw` 0.7 (lets go at 0.4); ride on the bone `held`. It hangs over its own left side. With a sack: `yanked` 0.7, `stunned`, `recover` 0.8. Its claw has long fingers with lit tips and a lamp on every side, so it is seen from across the car (james, 2026-12-29: nobody saw the hook).
+- **The mail sack** (`mail_sack.py`, 1 × 1.25, 1.5 with its loop): `swing` turns about the top of the rope loop, 24 pixels above the model's origin, so put that point on the post, the claw or the carrier's hands. `idle` 2.4 (loop, on a post), `carried` 0.6 (loop, over a head), `held` 1.6 (loop, in the claw). MAIL is on front and back in a red that glows, against the dark train.
+- **The Drifters** (`drifter.py`): the townsfolk's bones and moves, and `roll` 0.8, a loop to follow `hide` with while they get away (one turn is 2.6 blocks). **Code shows one `hat_` bone and hides the rest:** `sheriff`, `bonnet`, `bowler`, `ten_gallon`, and the gang's `boss`, `battered`, `flat_cap`, `straw`, `narrow`, `fisher`. Paints `drifter_1` straw, `_2` brown, `_3` sage, `_4` lint. Loops of their own, with what they hold: `polish` (`hold_star`, `hold_rag`), `measure` (`hold_tape`), `read` (`hold_book`), `write` (`hold_book`, `hold_pencil`), `sleep`, `wait` (`hold_case`), `whittle` (`hold_knife`).
+- **The six Keepers** (`keeper_looks.py`): `keeper_terraces` (sun hat with a tulip), `keeper_sandbox` (bucket), `keeper_cold_storage` (scarf), `keeper_cache` (diving mask and snorkel), `keeper_fine_print` (nightcap), `keeper_frontier` (cowboy hat). Geometry and texture each, 64 × 64, **no glow mask**, as the Keeper has none that glows. Every bone of the Keeper is there unchanged, and `keeper.animation.json` drives them all. The new bone is `worn`, under `body`; the scarf's end is `worn_end` and the nightcap's tail `worn_tail`, if code ever wants to swing them.
+- **The Outliner** (`outliner.py`, 0.7 × 1.9): `telegraph_draw` 2.5 runs on the spot with its point on the floor; the code moves it, either way round. `sharpen` is a loop of 2 s.
 
 - **Legacy:** `attack_slam` is 2.0 s: down at 0.15 s, fists stuck until 1.65 s. Its fists reach 3.5 blocks wide in all.
 - **Linter:** the pencil hits the floor at 0.1 s of `attack_wave` (0.6 s).
@@ -375,6 +410,27 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
     - **Throw Exception** (`throw_exception`): a javelin whose head is an exclamation mark, a long clay blade and a bead behind it. In flight: `JavelinRenderer`.
     - **Heavy Load** (`heavy_load`): a stick far too thin for the boulder that is tied to its top with cord. Two small glowing eyes or runes in the stone.
     - **Dark Mode** (`dark_mode`): a black rod that holds a dark ball in a thin silver crescent. Black and silver, no purple.
+    - **The seven wands of 2026-12-29,** delivered that day as drawings in `art/items/spell_models.py` like Dark Mode's, same ids and poses: **Callback** (`callback`), an ivory rod that holds a ring of
+      light with a small brass ring inside it turned the other way; **Bubble Sort** (`bubble_sort`), a bubble pipe with a hoop and three bubbles leaving it; **Extended Thinking** (`extended_thinking`), a brass bow across the rod with an arrow of light drawn on it;
+      **Spin Lock** (`spin_lock`), steel vanes wound round the head like a turbine; **Floating Point** (`floating_point`), a silver rod whose dark stone hangs free over the tip in a tilted ring; **Overclock** (`overclock`), a burnt
+      rod with a heat sink for a head and fire between the fins; **Cutting Edge** (`cutting_edge`), the hilt of a sword with a short blade of light, a Legendary. Each has its own texture now, `textures/item/<id>.png`. Not yet seen in the game.
+
+19. **The Legendary melee weapons, huge** ([m1b/arsenal.md](m1b/arsenal.md) §4e, style §3a). james, 2026-12-29: "proper huge models and cool models for these legendaries". Two are new and have stand-ins in `melee_models.py`, two get a bigger second version. All four also appear in the sky eight or nine times their size (`BigFx.giant`, the `fixed` pose), so they must read from 30 blocks as a silhouette.
+    A model can't be longer than 48 pixels, so size comes from the poses: third person up to 1.5, and the hand pose pulled back so that the blade still fills only the right third. Keep the ids, the grip heights and the edge to the north.
+    - **Singularity** (`singularity`): a sword as long as two people, about 4 blocks in the hand. Night-dark and broad, both edges light. Near the guard the blade has a round hole, and the light of the edges bends in around it as if it fell in. It should look as if it drinks light.
+    - **Hard Fork** (`hard_fork`): a great trident of about 3.5 blocks whose head is a branch that forks and forks again: one shaft, two arms, four points, a round node at each joint like Git Pull's. The points are light.
+    - **Zero Latency** (`zero_latency`): keep its restraint, but make it an odachi: half as long again, a longer grip for two hands.
+    - **Reply All** (`reply_all`): the two arrowheads bigger and farther apart, so that the reply-all icon reads from across a room. About 3 blocks.
+    - **Delivered 2026-12-29.** All four are 48 pixels long. For code: Zero Latency's grip is now at −2 to −14 (hand at −6, third person 1.25), Reply All's leather at 5 to −4 (hand at 0, third person 1.2); Singularity and Hard Fork keep the stand-ins' grips and third-person poses, and Singularity's first-person scale is 0.45. Seen in the playground's `held` run, in the hand, on the stands and as Hard Fork's giant in the sky. Opened in Blockbench the same evening: third-person heights now put the hand on the grip (the middle number of `translation` is −2.5 − (grip − 8) × scale), and what flickered or floated on the ten weapons, the wands and the guns is fixed.
+
+20. **Six more melee weapons** ([m1b/arsenal.md](m1b/arsenal.md) §4c, style §3a). james, 2026-12-29: "many more melee". All have stand-ins in `melee_models.py` (`_stand_in`); keep the ids, the grip heights and the edge to the north. After job 19.
+    - **Backslash** (`backslash`, Common): a sabre of 1.8 blocks whose blade leans like the character, with a knuckle guard of brass.
+    - **Brute Force** (`brute_force`, Common): a club of 1.6 blocks, a keyboard's worth of keys hammered into its head as nails. Crude on purpose.
+    - **Cron Job** (`cron_job`, Uncommon): a scythe of 2.6 blocks. Where blade meets shaft sits a small clock face, and the blade is its hand.
+    - **Ping** (`ping`, Uncommon): a rapier of 2 blocks, a needle of light. The guard is rings of a signal going out, three of them, the widest nearest the hand.
+    - **Force Quit** (`force_quit`, Rare): a great axe of 2.6 blocks. The blade is a window's corner with the cross of its close button cut clean through, glowing.
+    - **Daisy Chain** (`daisy_chain`, Rare): a blade in five links on a chain, each link a small daisy-shaped plate with a brass middle, the last one a point. About 2.4 blocks held, and it should look as if it could go slack.
+    - **Delivered 2026-12-29,** the `_stand_in` helper is gone. Hand heights are the stand-ins' except Daisy Chain, whose leather is at −4 to −13 (hand at −11, third person 0.95), so that five links fit above it. Cron Job's blade is 22 pixels to the north and Force Quit's 16, the widest of the melee weapons. Not yet seen in the game's `held` run.
 
 Bosses of any later world go before the enemies still waiting. **Hand in a job** as a brief of the kind below, in the doc that owns the design; the queue's order is changed here and nowhere else.
 

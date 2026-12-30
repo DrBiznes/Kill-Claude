@@ -27,7 +27,8 @@ public final class MiniatureGameTests {
 
     private static boolean solid(GameTestHelper helper, int world, ServerPlayer player) {
         BlockState table = WorldTables.BLOCK.get().defaultBlockState().setValue(WorldTableBlock.WORLD, world);
-        return !table.getCollisionShape(helper.getLevel(), helper.absolutePos(BlockPos.ZERO), CollisionContext.of(player)).isEmpty();
+        // A bench is in everybody's way. What stands on it only in the way of whoever sees it.
+        return table.getCollisionShape(helper.getLevel(), helper.absolutePos(BlockPos.ZERO), CollisionContext.of(player)).max(net.minecraft.core.Direction.Axis.Y) > 1;
     }
 
     /** Two players in one hub: the second table is there for the one who has been to the first world, and not in the other's way. */
@@ -40,8 +41,10 @@ public final class MiniatureGameTests {
         TestKit.check(helper, first.earned(mine) == MiniWorld.UNFINISHED && first.earned(Worlds.NONE) == MiniWorld.COVERED, "a visit uncovers the world for whoever made it");
         TestKit.check(helper, solid(helper, 0, been) && solid(helper, 0, fresh), "the first table stands for everybody");
         TestKit.check(helper, solid(helper, 1, been), "the next table is there after a visit");
-        TestKit.check(helper, !solid(helper, 1, fresh), "somebody bumps into a table they can't see");
-        TestKit.check(helper, !MiniWorld.stands(MiniWorld.ALL.size(), mine), "a table without a world");
+        TestKit.check(helper, !solid(helper, 1, fresh), "somebody bumps into a world they can't see");
+        TestKit.check(helper, !MiniWorld.stands(MiniWorld.ALL.size(), mine) && !MiniWorld.stands(WorldTableBlock.NO_WORLD, mine), "a table without a world");
+        TestKit.check(helper, MiniWorld.ALL.stream().map(MiniWorld::place).distinct().count() == MiniWorld.ALL.size()
+                && MiniWorld.ALL.stream().allMatch(world -> world.place() >= 0 && world.place() < com.killclaude.rooms.content.hub.HubWorlds.PLACES.size()), "two worlds on one place, or one on none");
         // Layer 3 is one of two worlds: both are there once somebody has been to layer 2.
         Worlds.visit(been.getUUID(), "sandbox", UUID.randomUUID());
         Worlds two = Profiles.get(been, Worlds.PART);

@@ -99,7 +99,7 @@ public final class PhysicsDamage {
                 UUID by = credit != null ? credit.player : GrabController.holder(body.id());
                 ServerPlayer attacker = by == null ? null : level.getServer().getPlayerList().getPlayer(by);
                 if (target instanceof BodyTarget struck && attacker != null) struck.struckBy(body.id(), attacker);
-                Vec3 push = body.velocity().normalize().scale(PhysicsTuning.DAMAGE_KNOCKBACK);
+                Vec3 push = ROLLING.contains(body.id()) ? bowled(body) : body.velocity().normalize().scale(PhysicsTuning.DAMAGE_KNOCKBACK);
                 // The cap is the rule that a stray crate never one-shots anyone, so no crit on top of it.
                 Combat.api().damage(DamageEvent.of(attacker, target, SOURCE, DamageEvent.Kind.PHYSICS, amount).noCrit().knockback(push));
             }
@@ -120,6 +120,15 @@ public final class PhysicsDamage {
         if (speed <= least || relative.dot(towards) <= 0.0) return 0.0;
         double raw = body.mass() * (speed - least) * (ROLLING.contains(body.id()) ? PhysicsTuning.ROLL_PER_MASS_SPEED : PhysicsTuning.DAMAGE_PER_MASS_SPEED);
         return Math.min(raw, cap(target));
+    }
+
+    /** A rolling barrel bowls over whoever is in its way: off their feet, and further the faster it came. Never down into the slope it rolls on. */
+    static Vec3 bowled(SableBridge.Body body) {
+        Vec3 flat = body.velocity().multiply(1, 0, 1);
+        double speed = flat.length();
+        if (speed < 1.0e-3) return new Vec3(0, PhysicsTuning.ROLL_KNOCKUP, 0);
+        double along = Math.min(PhysicsTuning.ROLL_KNOCKBACK_MOST, PhysicsTuning.ROLL_KNOCKBACK + speed * PhysicsTuning.ROLL_KNOCKBACK_PER_SPEED);
+        return flat.scale(along / speed).add(0, PhysicsTuning.ROLL_KNOCKUP, 0);
     }
 
     private static double minSpeed(SableBridge.Body body) {

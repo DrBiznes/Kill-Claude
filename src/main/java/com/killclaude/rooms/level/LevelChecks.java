@@ -33,6 +33,11 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
+import com.killclaude.physics.rope.RopeAnchor;
+import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.physics.rope.RopeBlockEntity;
+import com.killclaude.physics.rope.RopeCurve;
+import com.killclaude.physics.rope.RopeModule;
 
 /** What must hold for a level before anyone plays it: everything can be reached, and nowhere is a dead end. */
 public final class LevelChecks {
@@ -49,6 +54,13 @@ public final class LevelChecks {
         reach.flood(start);
 
         for (Site.Arrival a : site.arrivals.values()) stand(out, reach, "arrival " + a.id(), BlockPos.containing(a.pos()));
+        // Whoever arrives at a building's door must not stand where the door takes them straight back.
+        for (Site.Building b : site.buildings.values()) {
+            var leaning = LivePortals.leaning(site, b.id());
+            Site.Arrival outside = site.arrivals.get("gate_" + b.id()), inside = site.arrivals.get("in_" + b.id());
+            if (outside != null && (leaning.contains(outside.pos().add(0, 0.1, 0)) || b.door().contains(outside.pos().add(0, 0.1, 0)))) out.add("arrival gate_" + b.id() + " is at the door, which takes them in again");
+            if (inside != null && leaning.contains(inside.pos().add(0, 0.1, 0))) out.add("arrival in_" + b.id() + " leans on the door, which takes them out again");
+        }
         for (Site.Chest c : site.chests) touch(out, reach, "chest " + c.id(), c.pos());
         for (Site.ChestSpot c : site.chestSpots) {
             loot(out, site, reach, "chest spot " + c.id(), c.pos());
@@ -104,6 +116,7 @@ public final class LevelChecks {
         }
 
         chains(out, site.volume);
+        ropeEnds(out, site.volume);
         // Over the hub's void the hub itself catches people, and nobody builds or breaks there.
         if (site.dimension == KcIds.RUN) {
             loose(out, site);
@@ -200,6 +213,25 @@ public final class LevelChecks {
         if (!bad.isEmpty()) out.add(bad.size() + " chain blocks hold on to nothing, such as at " + bad.getFirst().toShortString() + ": a slanted chain is built with Sculpt.rope");
     }
 
+    /**
+     * Every end of a rope or chain needs a block to hold it: the game draws its bracket there, and none where there is no block
+     * ({@link RopeAnchor}).
+     */
+    static void ropeEnds(List<String> out, Volume v) {
+        List<String> bad = new ArrayList<>();
+        for (var entry : v.blockEntities().long2ObjectEntrySet()) {
+            BlockPos cell = BlockPos.of(entry.getLongKey());
+            if (!v.at(cell.getX(), cell.getY(), cell.getZ()).is(RopeModule.BLOCK.get())) continue;
+            Vec3[] ends = RopeBlockEntity.ends(cell, entry.getValue());
+            double sag = entry.getValue().getDouble("sag");
+            for (int e = 0; e < 2; e++) {
+                Vec3 away = RopeCurve.at(ends[0], ends[1], sag, e == 0 ? 0.02 : 0.98).subtract(ends[e]).normalize();
+                if (!Sculpt.dangles(ends[e], ends[1 - e]) && RopeAnchor.find(p -> Sculpt.holds(v, p), ends[e], away) == null) bad.add(String.format("%.1f, %.1f, %.1f", ends[e].x, ends[e].y, ends[e].z));
+            }
+        }
+        if (!bad.isEmpty()) out.add(bad.size() + " rope or chain ends have no block within " + RopeAnchor.REACH + " to hold them, so they get no bracket: at " + String.join("; ", bad));
+    }
+
     private static boolean held(Volume v, BlockPos at, Direction.Axis axis, int way) {
         BlockPos.MutableBlockPos next = at.mutable();
         BlockState state;
@@ -250,9 +282,9 @@ public final class LevelChecks {
 
     /** Nobody may be pulled through rock: a head inside a solid block gets hurt. The two ends are the posts' own business. */
     private static void ride(List<String> out, Site site, Site.Zip zip) {
-        double far = zip.from().distanceTo(zip.to());
-        for (double d = 2; d < far - 2; d += 0.5) {
-            BlockPos head = BlockPos.containing(zip.from().lerp(zip.to(), d / far).add(0, 1.6, 0));
+        double far = zip.a().distanceTo(zip.b());
+        for (double d = zip.t0() * far + 1; d < zip.t1() * far - 1; d += 0.5) {
+            BlockPos head = BlockPos.containing(zip.feet(d / far).add(0, 1.6, 0));
             if (!site.volume.isFull(head.getX(), head.getY(), head.getZ()) || !site.authored(head).canOcclude()) continue;
             out.add("zip at " + zip.handle().toShortString() + " goes through " + site.authored(head).getBlock() + " at " + head.toShortString());
             return;
@@ -499,5 +531,26 @@ public final class LevelChecks {
         boolean fine = spawn.mode() == Site.Mode.AIR ? site.volume.isOpen(p.getX(), p.getY(), p.getZ()) && site.volume.isOpen(p.getX(), p.getY() + 1, p.getZ())
                 : reach.standable(p.getX(), p.getY(), p.getZ());
         if (!fine) out.add(what + ": nothing can spawn at " + p.toShortString() + " (" + spawn.mode() + ")");
+        else if (spawn.mode() != Site.Mode.AIR && !what.equals("exam") && room(site, p) < ROOM) out.add(what + ": whoever spawns at " + p.toShortString() + " (" + spawn.mode() + ") is walled in");
+    }
+
+    /**
+     * A spawn with less open space than this around it is a box: nobody gets out of it, and no shot or sword gets in.
+     * The last fight's are let off: its enemies wait behind gates that open (FinaleArena).
+     */
+    private static final int ROOM = 30;
+
+    /** How many cells a body's height open can be reached from here by going straight north, east, south or west, counted up to {@link #ROOM}. */
+    private static int room(Site site, BlockPos from) {
+        Set<Long> seen = new HashSet<>(List.of(from.asLong()));
+        ArrayDeque<BlockPos> next = new ArrayDeque<>(List.of(from));
+        while (!next.isEmpty() && seen.size() < ROOM) {
+            BlockPos at = next.poll();
+            for (Direction way : Direction.Plane.HORIZONTAL) {
+                BlockPos to = at.relative(way);
+                if (site.volume.isOpen(to.getX(), to.getY(), to.getZ()) && site.volume.isOpen(to.getX(), to.getY() + 1, to.getZ()) && seen.add(to.asLong())) next.add(to);
+            }
+        }
+        return seen.size();
     }
 }

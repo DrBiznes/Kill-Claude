@@ -1,6 +1,5 @@
 package com.killclaude.rooms.content.sandbox;
 
-import com.killclaude.physics.rope.RopeLook;
 import static com.killclaude.rooms.level.Site.air;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
@@ -12,6 +11,7 @@ import com.killclaude.physics.deck.DeckPlanksBlock;
 import com.killclaude.physics.deck.TippingDeck;
 import com.killclaude.physics.toys.Toys;
 import com.killclaude.physics.toys.ToysModule;
+import com.killclaude.rooms.block.RoomBlocks;
 import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
@@ -23,6 +23,7 @@ import com.killclaude.rooms.style.Look;
 import com.killclaude.rooms.style.Onb;
 import com.killclaude.rooms.style.Props;
 import com.killclaude.rooms.style.WoolStand;
+import com.killclaude.rooms.zip.ZipLine;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -203,12 +204,12 @@ final class ToyBoat {
         }
     }
 
-    /** A hatch in the lid that a barrel comes out of, again and again. */
+    /** A hatch in the lid that a powder keg comes out of, again and again ({@link BoatKegs}). */
     private void barrel(String id, int x) {
         s.box(x - 1, BELOW + 5, z - 1, x + 1, BELOW + 9, z + 1, Blocks.STRIPPED_SPRUCE_WOOD);
         s.clear(x, BELOW + 4, z, x, BELOW + 8, z);
         BlockPos at = new BlockPos(x, BELOW + 5, z);
-        s.set(at.getX(), at.getY(), at.getZ(), ToysModule.BARREL.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+        s.set(at.getX(), at.getY(), at.getZ(), ToysModule.POWDER_KEG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
         site.body(new Site.Body(id, at, at, Toys.BARREL_MASS, null, null, null));
     }
 
@@ -240,14 +241,14 @@ final class ToyBoat {
     }
 
     /**
-     * The trunks of a room, the gold in the floor that each belongs on, and the wheel over its lane.
+     * The trunks of a room, the yellow marks in the floor that each belongs on, and the wheel over its lane.
      *
      * @param start how far south of the middle they stand at first
      */
     private void trunks(BoatTrunks.Room room, int start) {
         for (BoatTrunks.Lane lane : room.lanes()) {
             for (int d = -1; d <= 1; d++) {
-                s.set(lane.x(), BELOW - 1, z + lane.home() + d, BuildingBlocks.PANEL_BRASS.get());
+                s.set(lane.x(), BELOW - 1, z + lane.home() + d, RoomBlocks.GOAL_MARK.get());
                 for (int y = BELOW; y <= BELOW + 1; y++) s.set(lane.x(), y, z + start + d, d == 0 ? BuildingBlocks.PANEL_BRASS.get() : Blocks.STRIPPED_DARK_OAK_WOOD);
             }
             BlockPos lamp = lane.lamp();
@@ -264,7 +265,8 @@ final class ToyBoat {
         below(CARGO, 70, 84, true, 12);
         landing(85, 87);
         int k = 0;
-        for (int x : new int[] {73, 78, 83}) barrel("boat_barrel_" + k++, x);
+        for (int x : BoatKegs.HATCHES) barrel(BoatKegs.BODY + k++, x);
+        s.text(69, BELOW, z - 4, "killclaude.sign.powder", 2);
         for (int side : new int[] {-1, 1}) for (int x : new int[] {70, 75, 80, 84}) s.set(x, BELOW + 8, z + side * 6, s.look.light);
         bulkhead("boat_hold_out", 86, BELOW, Direction.WEST, true);
         List<Site.Spawn> spawns = new ArrayList<>();
@@ -364,14 +366,9 @@ final class ToyBoat {
         s.box(STERN - 3, ABOVE - 1, z + 3, STERN, ABOVE - 1, z + 7, Blocks.STRIPPED_SPRUCE_WOOD);
         s.clear(STERN - 3, ABOVE, z + 4, STERN, ABOVE + 3, z + 6);
         site.door("off_" + ID, STERN, ABOVE, z + 4, STERN, ABOVE + 3, z + 6, Onb.DOOR, true);
-        BlockPos post = new BlockPos(STERN - 3, ABOVE + 1, z + 5);
-        s.box(post.getX(), ABOVE, post.getZ(), post.getX(), ABOVE + 4, post.getZ(), Blocks.SPRUCE_FENCE);
-        s.set(post.getX(), post.getY(), post.getZ(), Blocks.GOLD_BLOCK);
+        BlockPos post = new BlockPos(STERN - 3, ABOVE, z + 5);
         int ex = 34, ez = -34, ey = s.top(ex, ez, 80, 40) + 1;
-        Vec3 to = new Vec3(ex + 0.5, ey, ez + 0.5);
-        s.box(ex - 1, ey, ez, ex - 1, ey + 4, ez, Blocks.STRIPPED_SPRUCE_WOOD);
-        s.rope(new Vec3(post.getX() + 0.5, ABOVE + 4.5, post.getZ() + 0.5), to.add(0, 4.3, 0), 0.8, RopeLook.ROPE);
-        site.zips.add(new Site.Zip(post, new Vec3(post.getX() + 0.5, ABOVE + 0.6, post.getZ() + 0.5), to));
+        ZipLine.build(site, s, post, new BlockPos(ex - 1, ey, ez), Blocks.STRIPPED_SPRUCE_WOOD);
         site.route(post.getX() + 1, ABOVE, post.getZ(), ex, ey, ez);
     }
 

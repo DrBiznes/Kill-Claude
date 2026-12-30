@@ -11,7 +11,9 @@ import com.killclaude.enemy.boss.CollectorArmEntity.Phase;
 import com.killclaude.enemy.boss.CollectorArmEntity.Thing;
 import com.killclaude.enemy.boss.CollectorEntity;
 import com.killclaude.enemy.boss.ExamYard;
+import com.killclaude.enemy.boss.GhostwriterEntity;
 import com.killclaude.enemy.boss.ThermostatEntity;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -26,7 +28,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.jetbrains.annotations.Nullable;
 
-/** The last bosses of the two worlds of layer 3 (docs/BOSSES.md §40 to §43), without their arenas: a floor that only exists on paper. */
+/** The last bosses of the worlds of layer 3 (docs/BOSSES.md §40 to §43, docs/layers/fine_print/GHOSTWRITER.md), without their arenas: a floor that only exists on paper. */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
 public final class LastBossGameTests {
@@ -94,6 +96,8 @@ public final class LastBossGameTests {
     private static <T extends BossEntity> T enter(Stage s, T boss, Vec3 at, int round) {
         boss.moveTo(at.x, at.y, at.z, 180, 0);
         boss.prepare(1, round);
+        // These count every hit of the boss's own. Its bullet hell has a test of its own in BossGameTests.
+        boss.withoutBarrage();
         s.level.addFreshEntity(boss);
         return boss;
     }
@@ -200,6 +204,278 @@ public final class LastBossGameTests {
         });
     }
 
+    /**
+     * The Express goes where the table points. Down a track with no buffer it gains nothing and runs over whoever is on the rail;
+     * into the buffer it is open, in every round, also when the buffer is moved. It leaves the floor as it found it.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void expressRunsIntoTheBuffer(GameTestHelper helper) {
+        Stage s = stage(helper, -320, 206);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        com.killclaude.enemy.boss.ExpressEntity boss = enter(s, EnemyEntities.EXPRESS.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        int[] opened = new int[4], down = {0}, run = {0}, safe = {0};
+        boolean[] was = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING) return;
+            // First down a wrong track, with somebody on the rail. Then always at the buffer, from beside the rail and out of the steam.
+            boolean wrong = boss.sheds() == 0 && boss.buffered() == 0;
+            int to = wrong ? boss.buffer() + 1 : boss.buffer();
+            if (Math.floorMod(to, 4) != boss.heading()) boss.throwLever(to);
+            Vec3 along = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(com.killclaude.enemy.boss.ExpressEntity.yawOf(boss.heading()));
+            if (wrong && hurt) run[0]++;
+            if (!wrong && hurt && state == EnemyState.ATTACK && boss.sheds() == 1 && boss.getDeltaMovement().lengthSqr() >= 0) safe[0] += boss.position().subtract(floor.middle).horizontalDistance() > 2 ? 1 : 0;
+            stand(s, wrong ? floor.middle.add(along.scale(9)) : floor.middle.add(new Vec3(-along.z, 0, along.x).scale(12)).add(along.scale(-10)));
+            if (boss.isDown()) {
+                if (!was[0]) opened[boss.round()]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.check(boss.position().subtract(floor.middle).horizontalDistance() > 15, "it is open away from the buffer");
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + boss.round());
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt while shut");
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] express in round {}, {}, opened {}, sheds {}, buffered {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), boss.sheds(), boss.buffered()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed() && floor.done, "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + Arrays.toString(opened));
+            helper.assertTrue(boss.sheds() == 1 && run[0] > 0, "down the wrong track " + boss.sheds() + " times, ran over somebody " + run[0] + " times");
+            helper.assertTrue(safe[0] == 0, "run over beside the rail " + safe[0] + " times");
+            helper.assertTrue(floor.altered() == 0, "it left " + floor.altered() + " blocks");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * The Player Piano's notes hit whoever stands in their row and nobody who has learned the tune. Only something thrown into its
+     * top opens it. Round 3 plays the first tune backwards.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void playerPianoPlaysItAgain(GameTestHelper helper) {
+        Stage s = stage(helper, -420, 206);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        boolean[] thrown = {false}, was = {false};
+        com.killclaude.enemy.boss.PlayerPianoEntity boss = enter(s, EnemyEntities.PLAYER_PIANO.get().create(s.level), middle.add(0, 0, 12), 1);
+        boss.setRoom(new com.killclaude.enemy.boss.PlayerPianoEntity.Room() {
+            @Override
+            public Vec3 centre() {
+                return middle;
+            }
+
+            @Override
+            public double radius() {
+                return 16;
+            }
+
+            @Override
+            public boolean struck(Vec3 top) {
+                boolean now = thrown[0];
+                thrown[0] = false;
+                return now;
+            }
+        });
+        int[] opened = new int[4], down = {0}, caught = {0}, dodged = {0}, tunes = {0, 0};
+        List<String> played = new ArrayList<>();
+        helper.onEachTick(() -> {
+            s.tick();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int into = boss.into();
+            int[] rows = boss.phrase();
+            if (boss.isDown()) {
+                if (!was[0]) opened[boss.round()]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + boss.round());
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt while it plays");
+            if (boss.round() != tunes[1]) {
+                tunes[1] = boss.round();
+                tunes[0] = 0;
+            }
+            if (into == 1) {
+                tunes[0]++;
+                played.add(boss.round() + ":" + Arrays.toString(rows));
+            }
+            // The first tune of each round is stood through in the row of its fourth note, which hits once. Later ones are danced:
+            // in the last note's row until the first has sounded, then in the first one's, which is over.
+            boolean stays = tunes[0] <= 1;
+            if (hurt) (stays ? caught : dodged)[0]++;
+            int row = stays ? rows[3] : into >= 0 && into <= com.killclaude.enemy.boss.PlayerPianoEntity.sounds(0) + 3 ? rows[7] : rows[0];
+            stand(s, boss.inRow(row, 10));
+            // After three tunes of a round a keg goes in.
+            if (state == EnemyState.RECOVER && tunes[0] >= 3) thrown[0] = true;
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] player piano in round {}, {}, opened {}, caught {}, dodged {}, played {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), caught[0], dodged[0], played));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.torn() == 3, "opened " + Arrays.toString(opened));
+            helper.assertTrue(caught[0] == 3 && dodged[0] == 0, "caught standing still " + caught[0] + " times, dancing " + dodged[0] + " times");
+            String one = played.get(0).substring(2), back = played.stream().filter(p -> p.startsWith("3:")).findFirst().orElse("").substring(2);
+            int[] first = boss.phrase();
+            helper.assertTrue(played.stream().filter(p -> p.startsWith("1:")).allMatch(p -> p.substring(2).equals(one)), "round 1 played " + played);
+            helper.assertTrue(played.stream().filter(p -> p.startsWith("2:")).map(p -> p.substring(2)).distinct().count() == 2, "round 2 played " + played);
+            helper.assertTrue(!back.equals(one) && back.contains(one.substring(1, 2)) && first.length == 8, "round 3 began with " + back);
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * The Stamp Mill: a blast between two stamps only rocks it, one under a stamp that is coming down opens it, and in round 3
+     * only under the cracked one. Whoever stands under a stamp is hit.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void stampMillLetsABlastIn(GameTestHelper helper) {
+        Stage s = stage(helper, -520, 206);
+        Vec3 middle = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        com.killclaude.enemy.boss.StampMillEntity boss = enter(s, EnemyEntities.STAMP_MILL.get().create(s.level), middle, 1);
+        int[] opened = new int[4], down = {0}, caught = {0}, wrong = {0}, uncracked = {0};
+        boolean[] was = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING) return;
+            int round = boss.round();
+            if (hurt) caught[0]++;
+            // Under the middle stamp until it has hit once, then well away, behind it.
+            Vec3 away = boss.position().subtract(com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(7));
+            stand(s, caught[0] == 0 ? boss.under(2) : away);
+            if (boss.isDown()) {
+                if (!was[0]) opened[round]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt while it stamps");
+            if (caught[0] == 0) return;
+            int into = boss.into();
+            // Once a round between two stamps, which only rocks it.
+            if (wrong[0] < round && into >= 0 && !boss.lets()) {
+                s.check(!boss.blast(boss.under(2)) && !boss.isDown(), "a blast between two stamps went in");
+                wrong[0]++;
+                return;
+            }
+            // In round 3 an uncracked stamp is coming down while the cracked one is not: nothing.
+            if (round == 3 && into >= 0 && !boss.lets() && uncracked[0] == 0) {
+                for (int beat = 0; beat < 5; beat++) if (Math.abs(into - com.killclaude.enemy.boss.StampMillEntity.lands(beat)) <= 2) {
+                    s.check(!boss.blast(boss.under(2)), "a blast under an uncracked stamp went in");
+                    uncracked[0]++;
+                }
+            }
+            if (wrong[0] >= round && boss.lets() && (round < 3 || uncracked[0] > 0)) {
+                s.check(!boss.blast(boss.under(2).add(9, 0, 0)), "a blast far from it went in");
+                s.check(boss.blast(boss.under(2)) && boss.isDown(), "a blast under a falling stamp did not go in");
+            }
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] stamp mill in round {}, {}, opened {}, caught {}, rocked {}, burst {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), caught[0], boss.rocked(), boss.burst()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.burst() == 3, "opened " + Arrays.toString(opened));
+            helper.assertTrue(caught[0] == 1, "a stamp hit somebody under it " + caught[0] + " times");
+            helper.assertTrue(boss.rocked() >= 3 && uncracked[0] > 0, "rocked " + boss.rocked() + " times, tried an uncracked stamp " + uncracked[0] + " times");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * The Mail Hook holds whoever stands under its claw with empty hands, and puts them back hurt. Whoever carries a sack from a
+     * post loses the sack instead, and only then is it open. Its gantry hits whoever stands and nobody who ducks.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
+    public static void mailHookTakesTheSack(GameTestHelper helper) {
+        Stage s = stage(helper, -620, 206);
+        Vec3 at = Vec3.atBottomCenterOf(s.base.offset(0, 1, 6));
+        com.killclaude.enemy.boss.MailHookEntity boss = enter(s, EnemyEntities.MAIL_HOOK.get().create(s.level), at, 1);
+        int[] opened = new int[4], down = {0}, hurtHeld = {0}, hurtGantry = {0}, hurtElse = {0}, gantries = {0};
+        boolean[] was = {false}, gantry = {false};
+        Vec3[] stays = {null};
+        helper.onEachTick(() -> {
+            s.tick();
+            boolean hurt = s.player.getHealth() < s.player.getMaxHealth();
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int round = boss.round();
+            Vec3 ahead = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(180), middle = at.add(ahead.scale(12));
+            boolean sweeping = boss.warnsOfGantry();
+            if (sweeping && !gantry[0]) gantries[0]++;
+            if (hurt) (gantry[0] ? hurtGantry : boss.held() > 0 && boss.fed() == 0 && round == 1 ? hurtHeld : hurtElse)[0]++;
+            gantry[0] = sweeping;
+            // The first gantry is stood through, every later one ducked.
+            s.player.setPose(sweeping && gantries[0] > 1 ? net.minecraft.world.entity.Pose.CROUCHING : net.minecraft.world.entity.Pose.STANDING);
+            if (boss.isDown()) {
+                if (!was[0]) opened[round]++;
+                was[0] = true;
+                if (++down[0] < 10) return;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
+                return;
+            }
+            was[0] = false;
+            down[0] = 0;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health && boss.getEnemyState() == state, "hurt with an empty claw");
+            if (state == EnemyState.ATTACK && boss.held() > 0 && hurtHeld[0] == 0 && round == 1) return; // it hangs out over the side
+            if (boss.held() == 0) {
+                // With empty hands, and staying where its claw comes down: held.
+                if (stays[0] == null) stays[0] = middle;
+                stand(s, stays[0]);
+                return;
+            }
+            if (!boss.carries(s.player)) {
+                List<Vec3> sacks = boss.sacksHanging();
+                // No sack to be had yet: out of the claw's way, each time it warns.
+                if (sacks.isEmpty() || round == 2 && gantries[0] < 2) {
+                    // On the middle line, which is out of reach of every post, at the end that is further from the claw.
+                    Vec3 near = middle.add(ahead.scale(-6)), far = middle.add(ahead.scale(6));
+                    if (boss.warnsOfGrab()) stays[0] = boss.grabsAt().distanceTo(near) > boss.grabsAt().distanceTo(far) ? near : far;
+                    stand(s, stays[0]);
+                }
+                else stand(s, sacks.get(0).add(1, 0, 0));
+                return;
+            }
+            // With a sack: stay put, and it comes for whoever is nearest.
+            if (boss.warnsOfGrab()) stand(s, boss.grabsAt());
+        });
+        helper.runAtTickTime(5990, () -> KillClaude.LOGGER.error("[bosses] mail hook in round {}, {}, opened {}, held {}, fed {}, hurt held {} gantry {} else {}, gantries {}", boss.round(), boss.getEnemyState(), Arrays.toString(opened), boss.held(),
+                boss.fed(), hurtHeld[0], hurtGantry[0], hurtElse[0], gantries[0]));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed(), "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1 && boss.fed() == 3, "opened " + Arrays.toString(opened) + ", fed " + boss.fed());
+            helper.assertTrue(boss.held() == 1 && hurtHeld[0] == 1, "held somebody " + boss.held() + " times and hurt them " + hurtHeld[0] + " times");
+            helper.assertTrue(gantries[0] >= 2 && hurtGantry[0] == 1, gantries[0] + " gantries hit somebody " + hurtGantry[0] + " times: once standing, never ducking");
+            helper.assertTrue(hurtElse[0] == 0, "hurt " + hurtElse[0] + " times by something else");
+            helper.assertTrue(boss.sacksHanging().isEmpty(), "sacks are left hanging");
+            leave(s, boss);
+        });
+    }
+
     /** The head is out of reach until every hand is empty. In round 3 what it let go is fetched once, and not a second time. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 6000)
     public static void collectorComesUpWithEmptyHands(GameTestHelper helper) {
@@ -289,6 +565,116 @@ public final class LastBossGameTests {
             helper.assertTrue(turn[0] == turns.size(), "at turn " + turn[0] + ", hits " + Arrays.toString(hits));
             for (int i = 0; i < 4; i++) s.check(hits[i] > 0, turns.get(i) + " struck nobody");
             s.check(hits[4] == 0, "the ring hit somebody in the air");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * A letter stamped where the press would land opens it at the next page, once a round. The first page only shows how. Shut it
+     * takes nothing, and at the end every block is as it was.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 8000)
+    public static void ghostwriterIsOpenedByItsOwnLetter(GameTestHelper helper) {
+        Stage s = stage(helper, -120, 206);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        GhostwriterEntity boss = enter(s, EnemyEntities.GHOSTWRITER.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        int[] opened = new int[4], quarters = new int[4], most = {0};
+        boolean[] was = {false}, shownFirst = {false};
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setOnGround(true);
+            EnemyState state = boss.getEnemyState();
+            if (boss.isFreed() || state == EnemyState.SPAWNING || state == EnemyState.BREAKING || state == EnemyState.YANKED) return;
+            int round = boss.round();
+            most[0] = Math.max(most[0], boss.letters().size());
+            quarters[round] |= 1 << boss.quarter();
+            s.check(floor.get(5, -1, 5).is(Blocks.SEA_LANTERN) || boss.letters().isEmpty() && state == EnemyState.IDLE, "it took a lamp out of the floor for good");
+            if (boss.isDown()) {
+                if (!was[0]) {
+                    opened[round]++;
+                    if (round == 1) shownFirst[0] = boss.hasShown();
+                }
+                was[0] = true;
+                s.hit(boss, 1000);
+                s.check(boss.getEnemyState() == EnemyState.BREAKING, "a big hit did not end round " + round);
+                return;
+            }
+            was[0] = false;
+            float health = boss.getHealth();
+            s.hit(boss, 50);
+            s.check(boss.getHealth() == health, "hurt while shut");
+            // On the place that lands on it, until the page is about to turn. Then well off it.
+            boolean page = boss.attack() == GhostwriterEntity.Attack.PAGE && (state == EnemyState.TELEGRAPH || state == EnemyState.ATTACK);
+            stand(s, page ? floor.middle.add(boss.along().scale(-15)).subtract(boss.across().scale(3)) : boss.landsOnIt());
+        });
+        helper.runAtTickTime(7990, () -> KillClaude.LOGGER.error("[bosses] ghostwriter in round {}, {}, {}, opened {}, letters {}", boss.round(), boss.getEnemyState(), boss.attack(), Arrays.toString(opened), boss.letters()));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(boss.isFreed() && floor.done, "round " + boss.round() + ", " + boss.getEnemyState());
+            helper.assertTrue(opened[1] == 1 && opened[2] == 1 && opened[3] == 1, "opened " + Arrays.toString(opened));
+            helper.assertTrue(shownFirst[0], "the letter that shows how opened it");
+            helper.assertTrue(quarters[1] == 1 && quarters[2] == 1 && (quarters[3] & 2) != 0, "the crease lay " + Arrays.toString(quarters));
+            helper.assertTrue(most[0] > 0 && most[0] <= GhostwriterEntity.MOST, most[0] + " letters at once");
+            helper.assertTrue(floor.altered() == 0, floor.altered() + " blocks are not as they were");
+            leave(s, boss);
+        });
+    }
+
+    /**
+     * Stamped anywhere else, a letter only changes sides with each page and opens nothing. Whoever stands on the floor goes over with
+     * it, whoever is in the air stays, and never are there more letters than it can keep.
+     */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void ghostwriterTurnsThePage(GameTestHelper helper) {
+        Stage s = stage(helper, -220, 206);
+        Paper floor = new Paper(Vec3.atBottomCenterOf(s.base.offset(0, 1, 6)));
+        GhostwriterEntity boss = enter(s, EnemyEntities.GHOSTWRITER.get().create(s.level), floor.middle, 1);
+        boss.setYard(floor);
+        boss.attackOnly(GhostwriterEntity.Attack.CAPITAL);
+        int[] pages = {0}, rode = {0}, stayed = {0}, wrong = {0};
+        boolean[] flying = {false};
+        double[] side = {0};
+        java.util.List<java.util.List<GhostwriterEntity.Letter>> lay = new java.util.ArrayList<>();
+        helper.onEachTick(() -> {
+            s.tick();
+            s.player.setHealth(s.player.getMaxHealth());
+            EnemyState state = boss.getEnemyState();
+            if (state == EnemyState.SPAWNING) return;
+            s.check(!boss.isDown() && boss.round() == 1, "it opened");
+            // Every other page from the air.
+            boolean jumps = pages[0] % 2 == 1;
+            s.player.setOnGround(!jumps);
+            boolean page = boss.attack() == GhostwriterEntity.Attack.PAGE && state == EnemyState.ATTACK;
+            if (!page && !flying[0]) {
+                // Far along the crease from where the press would land, on its far side.
+                stand(s, floor.middle.subtract(boss.across().scale(7)).add(boss.along().scale(-13)));
+                side[0] = s.player.position().subtract(floor.middle).dot(boss.across());
+                lay.clear();
+                lay.add(boss.letters());
+            }
+            if (flying[0] && !page) {
+                pages[0]++;
+                double now = s.player.position().subtract(floor.middle).dot(boss.across());
+                if (jumps && now * side[0] > 0) stayed[0]++;
+                if (!jumps && now * side[0] < 0) rode[0]++;
+                java.util.List<GhostwriterEntity.Letter> before = lay.getFirst();
+                s.check(boss.letters().size() == before.size(), "letters were lost in the turn: " + before.size() + " to " + boss.letters().size());
+                for (GhostwriterEntity.Letter letter : before) {
+                    GhostwriterEntity.Letter to = boss.mirrored(letter);
+                    if (!boss.letters().contains(to) || floor.get(to.x(), 0, to.z()).isAir() || floor.get(to.x() + 3, 1, to.z() + 3).isAir()) wrong[0]++;
+                    if (!to.equals(letter) && !boss.letters().contains(letter) && !floor.get(letter.x(), 0, letter.z()).isAir()
+                            && boss.letters().stream().noneMatch(o -> Math.abs(o.x() - letter.x()) < 4 && Math.abs(o.z() - letter.z()) < 4)) wrong[0]++;
+                }
+            }
+            flying[0] = page;
+            s.check(boss.letters().size() <= GhostwriterEntity.MOST, boss.letters().size() + " letters");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(pages[0] >= 6, "page " + pages[0]);
+            helper.assertTrue(rode[0] == 3 && stayed[0] == 3, "rode " + rode[0] + ", stayed " + stayed[0]);
+            helper.assertTrue(wrong[0] == 0, wrong[0] + " letters did not land mirrored");
+            boss.discard();
+            helper.assertTrue(floor.altered() == 0, "ended early, it left " + floor.altered() + " blocks");
             leave(s, boss);
         });
     }

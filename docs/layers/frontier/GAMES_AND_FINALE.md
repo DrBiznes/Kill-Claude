@@ -1,0 +1,61 @@
+# The Frontier: its two games and its last boss, as built
+
+The design is [README.md](README.md) §4 and §5. This page says where the build differs from it, why, and what was checked. Everything here is **Claude's call** unless it says james. Numbers are in `Derby`, `Course`, `FewShot` and `ExpressEntity`.
+
+## The Derby
+
+- **The horse is Minecraft's own** (**Decided**, james, 2026-12-28), drawn by the vanilla renderer. Odds-On keeps his clockwork horse.
+- **The steeplechase has four fences and the water, and none nearer than 16 blocks to the one before.** A horse at a gallop is in the air for about eleven blocks and needs half a second to gather for the next jump. The first build had two fences 9 apart and water 11 after a fence, and the robot ran into the second fence and waded the water on every lap: it lost by 11 seconds. Two fences stand in the infield for good. Two more go up across the track itself for heat 2 only (`Course.TRACK_FENCES`), where nobody can go round them.
+- **Odds-On hops fences slowly.** He used to glide through them at full pace. Now his horse gathers itself at every fence and at the water (`Derby.HOP`), about a third of a second lost at each, so a rider who jumps well gains on him there. This is the honest half of "he cheats where you can see it coming".
+- **A lost heat makes him 3% slower, down to 24%** (README: 12%). Eight lost heats, so that nobody is stuck at a wool for good.
+- **He is the way in** (**Decided**, james, 2026-12-29: "just starting by using a button is also lame it should be through a local or through odds on himself"). The Derby's button and sign are gone. Between heats Odds-On waits on his horse in front of the ranch gate (`Derby.host`). A right click on him or his horse and he says what is next, in words that stand beside him; a second right click within twelve seconds takes him up on it and the count runs. Once heat 3 is won and he is not beaten, he offers the showdown instead. Few-Shot has the same in The Barker, who keeps a booth just behind the counter between rounds (`FewShot.host`) and goes to his stage for round 3.
+- **The carrot is the sprint key** (**Decided**, james, 2026-12-29: a slot kept free for carrots "is kinda annoying", "built into a movement key"). The horse carries the six carrots (`FrontierHorse.carrots`), one grows back every five seconds, and the count and the key's name stand over the hotbar while you ride. So the sprint key no longer means gallop: a ridden horse always gallops, as Epona does. The same horse and the same key everywhere in The Frontier, not only in the race. The carrot item is left as the picture.
+- **Hoops show the way** (**Decided**, james, 2026-12-29: "hoops like in gta that show you where to go"). A ring of gold stands across the line every 42 blocks (`Hoops`), glowing so that the next is seen through a rock. Your own next hoop sparkles green for you alone and chimes as you ride through. Nothing depends on them: the line is what counts, so a hoop missed costs nothing.
+- **Odds-On faces the way he rides.** GeckoLib turns only what lives, and tin does not, so he slid sideways round every bend. `TinRenderer` now turns him and his horse; the gallery's machines stay as they were placed.
+- **He is a sore loser: the showdown** (james, 2026-12-29: "he bumps you off your horse after mad you won and you fight him, or fight him while riding your horses"). **Claude's call:** on horseback, because it works alike with every weapon and uses what the race taught. Winning heat 3 no longer wins the branch. He shuts the gate, the infield's rails and the bales go down, and he charges: a second of warning with his line drawn red on the ground, fixed a third of a second before he goes. Whoever is in it is thrown off their horse and loses two hearts. After a charge he is out of breath and smokes for three and a half seconds, and a horse that is fed a carrot and ridden into him then is a hit. Three hits and one more for each rider, six at most. Each hit shortens his warning, and from the second on he charges twice before he smokes. Beaten, the branch is won. If the party leaves or dies, heat 3's button goes straight back to him (`Derby.owed`). He is tin and not a boss of docs/BOSSES.md: no three rounds, no health bar, no weapon touches him. A real boss needs a model with a boss's animations, which is a brief for the Blockbench thread if james wants more of him.
+- **Everybody's place is on your own screen.** The line over the hotbar shows your place, the time, your gap to Odds-On, and in a party each other rider with the blocks they are ahead of you or behind (james: "track scores between players in coop to so they can compete"). The chalk board in the infield lists everybody in order as before.
+
+| Checked | How |
+|---|---|
+| A plain rider wins every heat | The robot holds forward, looks nine blocks up the line, eats a carrot every three seconds and jumps the fences. It uses none of the tricks (no pull from his rocket, no bale jumped, no second barn door). Inside a real run it was home after 36.9 s, 51.0 s and 51.5 s, where Odds-On needs about 41, 56 and 57. In the playground, on a slower client, it won by one to two seconds |
+| The showdown can be won | 2026-12-29: the playground robot rode out of his line each time and beat him without being thrown. It knows where his line is from the game itself, so this says the fight ends, not how hard it is |
+| Not checked | No person has ridden the hoops, the sprint-key carrot or the showdown, and nobody has fought him in a party. His numbers (`Derby.CHARGE` and beside it) are first guesses. The overheating rocket of README §5b is not built, nor are the two Tokens in the Windows |
+
+## Few-Shot
+
+- **A round missed lowers its mark by 5%, down to half** (README: down to 75%). Worked out shot by shot: somebody who hits seven shots in ten passes the Barker's lowest mark of 2,250 only one try in three, and at six in ten almost never. A branch that can't be lost by dying must not be one you can't finish.
+- **The Barker's targets** are where the model draws them (measured in the game, `TinRenderer`), a little wider than the tin (0.75), and can be hit from a fifth of their second of warning.
+- **Nobody fires a thirty-first shot.**
+- **Everybody's score is on your own screen:** your score, the mark, your streak, your shots, and in a party each other shooter's score, the best first. The board on the far wall lists everybody as before.
+
+| Checked | How |
+|---|---|
+| Every mark can be reached | A sure shot makes 3,980 against 1,200, 5,540 against 2,000, and reaches 3,000 with 13 shots left. Inside a real run, with the real gun, the robot made 4,660, 6,040 and 4,080 |
+| Two shooters have a score each | Game test `twoShootersHaveAScoreEach`: the board lists both with the better first, and each screen names the other |
+| Not checked | No person has shot it. Two real clients have not been seen side by side |
+
+- **The Pea Shooter takes nothing away.** What you hold when a round starts is kept with you (in the player's own saved data) while the gun is in its place, and comes back to the same slot when the round ends, when you leave the land, die or disconnect, and at your next login if the game stopped under you. Until 0.2.1 it was moved to the first free slot, and with every slot full the weapon was lost. `theLentGunCostsNoWeapon` holds it.
+
+## The Express
+
+- **Health 110 a round, against 160 for the other last bosses,** because it only opens after a charge into the buffer, which is every third thing it does. Its damage (charge 6, steam 4, cinders 3) is the README's, and its charge is as fast as the Thermostat's run (26 blocks a second), with two seconds of warning.
+- **One Token between rounds, two for a party** (README §4). They go when it is freed.
+- **For a party, the coals are never thrown at whoever stands nearest the gold lever.** The README wanted the charge "aimed at whoever is furthest from a lever", but the charge can only go where the table points, which is the whole fight. So the thing that is aimed spares the lever instead: somebody is always free to throw it.
+- **Freed, it turns to whoever freed it,** and the Keeper climbs out on their side.
+- **It has a seat for the way home** (`Machine.EXPRESS`, and a button on the playground's BE A GUARDIAN plot).
+- **The block locomotive leaves the line when the fight starts** (the town's stage `engine_gone`).
+- **Its film is its own:** along the rail at it, up its plough to the stack, then dead ahead.
+
+## What both games share
+
+| | |
+|---|---|
+| **Their starters come in with a film** | Odds-On at a run's first heat and the Barker at its first round 3 have a boss's intro and name card, though they are tin and not bosses. Anything that implements `camera/Filmed` can have one: `Films.enters(entity, players)`, a storyboard in `Storyboards` under its `filmId()`, a line `killclaude.boss.<id>.sub`. The count runs 110 ticks longer that once, so the card is gone before "3". Space skips it for yourself. |
+| **Heat 3's shut gate** | When Odds-On is home first he shuts the gate (`Derby.shutGate`). A hay cart stands against the outside of the fence five blocks south of it from the start of the heat (`Derby.cart`), and a horse walks up it and over. A title says so. |
+| **Pay by how well it went** | The wool pays a whole branch's pay, as any branch without fights does, and winning the last heat or round adds up to a fifth of that on top (`FrontierRun.pay`). Nothing on top is every part won at its bare mark: a dead heat with Odds-On, a round's own mark. The whole fifth is every part half as good again: a tenth faster than he is, one and a half times the mark. The three parts are averaged. README §5 asked for 80% to 120%; it is 100% to 120% because `Economy.BRANCH_PAY` is what every finished branch pays and its test holds every branch to that. |
+| **The winner's purse** | In a party, whoever wins a heat or a round has 10 Tokens of their own (`FrontierRun.PURSE`, raised with the layer like all pay). |
+| **Records kept for good** | Each player's best time in each heat and best score in each round is in their profile (`GameRecords`, part `frontier_records`), and the board shows the best of those present as "Best ever". |
+
+## A robot plays the games in a run
+
+`./gradlew runRunSelfTest -Pboss=branch/games` starts a real run in The Frontier, presses each game's button, rides all three heats with the real keys and shoots all three rounds with the real gun, plays again what it loses, and takes each wool from its case (2026-12-29: all six won at the first try, both wools taken). The ordinary run robot still only starts each game and is told it won, because six heats and rounds are eight more minutes.

@@ -100,6 +100,8 @@ public final class PlaygroundSelfTest {
     private static final Map<String, Consumer<Map<String, PlacedButton>>> SCRIPTS = new TreeMap<>(Map.ofEntries(
             // Frame time with three other players and twelve enemies on screen.
             Map.entry("crowd", CrowdScript::crowd),
+            // Items going off on six enemies that stand still: missiles, lightning, blasts, kills, and a hit taken.
+            Map.entry("procs", ProcScript::procs),
             // Every place on the map, the weapon range and the enemy lab. For new ground.
             Map.entry("boards", buttons -> {
                 boards();
@@ -128,6 +130,9 @@ public final class PlaygroundSelfTest {
             Map.entry("tubes", TubeScript::tubes),
             // The same on every line of the hub's new land.
             Map.entry("hub_tubes", TubeScript::hub),
+            // The paper plane: clicked and flown in the playground, and from the hub's ledge.
+            Map.entry("plane", PlaneScript::plane),
+            Map.entry("plane_hub", PlaneScript::hub),
             // All four shopkeepers at their counters, doing everything they do.
             Map.entry("shopkeepers", ShopScripts::shopkeepers),
             // The two shops on The Terraces.
@@ -138,6 +143,8 @@ public final class PlaygroundSelfTest {
             Map.entry("stats", StatsCheck::buttons),
             // The buttons that lead to both hubs, and the one that leads back.
             Map.entry("hub", HubScript::hub),
+            // The hub's PvP arena: the board with a made-up score, into the ring and out.
+            Map.entry("arena", ArenaScript::arena),
             // The worktables on the hub's path, as a player finds them at each point, and the sheet coming off.
             Map.entry("miniatures", MiniatureScript::miniatures),
             // The new hub's campfire and post office in both versions: everybody is there and talks, and a letter with a made-up address.
@@ -152,6 +159,8 @@ public final class PlaygroundSelfTest {
             Map.entry("host_people", HubHostScript::people),
             // And coming along into a run.
             Map.entry("follower", FollowerScript::along),
+            // The first arrival in a run: the local by the way in runs up to him and says what to do.
+            Map.entry("welcome", FollowerScript::welcome),
             Map.entry("host_chat", HubHostScript::chat),
             // The board OLD TOWN: each button leads to its own place in the hub.
             Map.entry("old_town_board", OldTownScript::oldTown),
@@ -165,6 +174,8 @@ public final class PlaygroundSelfTest {
             Map.entry("motion", MotionScript::motion),
             // The same body for a clip: walking, jumping and stairs, a lever and a door, a gun, the Blade while walking, from behind and from the front.
             Map.entry("motion_film", MotionScript::film),
+            // Our moves over the pack's own: while standing, jumping, sneaking, running and riding, from the side and the front.
+            Map.entry("motion_mix", MotionScript::mix),
             // Guns, a wand, a scope, the chairlift and a Guardian with the view over the shoulder on.
             Map.entry("camera_use", CameraScript::use),
             // Its crosshair and its camera beside a physics object.
@@ -181,6 +192,9 @@ public final class PlaygroundSelfTest {
             Map.entry("firstlot", FirstLotScript::firstLot),
             // The look of every melee and thrown weapon: in hand, from outside, swung, in the slots and on the ground.
             Map.entry("held", HeldScript::held),
+            // The great moves of the four Legendary melee weapons, each once among enemies, from behind.
+            Map.entry("great_moves", GreatMovesScript::greatMoves),
+            Map.entry("more_melee", GreatMovesScript::moreMelee),
             // Reply All in front of Spinners that shoot, from your eyes and from the front, then all the way round.
             Map.entry("reply_all", FirstLotScript::replyAll),
             Map.entry("chains", FirstLotScript::chains),
@@ -208,6 +222,8 @@ public final class PlaygroundSelfTest {
             Map.entry("healing", HotfixScript::healing),
             // Every part of the HUD, the inventory and the party list, for the screenshots.
             Map.entry("hud", ItemScripts::hud),
+            // Our chat: lines coming in, open with a command half typed, scrolled, and in the layout screen.
+            Map.entry("chat", ItemScripts::chat),
             // Just the room shots, for looking at a kit change in a minute.
             Map.entry("rooms", RoomScripts::rooms),
             // Just Tool Use, with a real client player holding the item.
@@ -226,6 +242,8 @@ public final class PlaygroundSelfTest {
             Map.entry("ranch", RanchScript::ranch),
             // The ranch with everything they can bring, three back from errands, one dressed and named.
             Map.entry("errands", RanchScript::errands),
+            // The rancher's book: what he says to somebody new, and one taken along, named, dressed and painted from it.
+            Map.entry("book", RanchScript::book),
             // A lost Subagent in a run: each task with real clicks.
             Map.entry("lost", LostScript::lost),
             // Weapons used on the crates of the physics toys.
@@ -248,6 +266,20 @@ public final class PlaygroundSelfTest {
             Map.entry("golden_things", GoldenThingsScript::things),
             // From the board into The Sandbox, on foot from the way in to the castle, and back.
             Map.entry("sandbox", SandboxScript::walk),
+            // The Frontier: its land in pictures, a horse under real keys, and The Derby ridden. One heat by itself: frontier_heat_<n>.
+            Map.entry("frontier", FrontierScript::all),
+            Map.entry("frontier_land", FrontierScript::land),
+            Map.entry("frontier_locals", FrontierScript::locals),
+            // A horse left alone walks to a post, and the three wools: the lamps, the flash flood, the whistle.
+            Map.entry("frontier_wools", FrontierScript::wools),
+            Map.entry("frontier_gallery", FrontierScript::gallery),
+            Map.entry("frontier_tin", FrontierScript::tin),
+            Map.entry("frontier_breeds", FrontierScript::breeds),
+            Map.entry("frontier_heats", FrontierScript::heats),
+            Map.entry("frontier_gate", FrontierScript::gate), Map.entry("frontier_duel", FrontierScript::duel), Map.entry("frontier_host", FrontierScript::host), Map.entry("frontier_booth", FrontierScript::booth),
+            Map.entry("frontier_heat_1", b -> FrontierScript.heat(b, 1)),
+            Map.entry("frontier_heat_2", b -> FrontierScript.heat(b, 2)),
+            Map.entry("frontier_heat_3", b -> FrontierScript.heat(b, 3)),
             // Every branch and boss button of every world, there and back. One world by itself: world_<id>.
             Map.entry("worlds", b -> com.killclaude.layout.Layers.ALL.forEach(layer -> WorldsScript.world(b, layer))),
             Map.entry("worlds_on", b -> com.killclaude.layout.Layers.ALL.forEach(layer -> WorldsScript.on(b, layer))),
@@ -423,8 +455,8 @@ public final class PlaygroundSelfTest {
             // Their buttons lead elsewhere, and each has a part of its own: worlds, next_worlds, last_fight.
             if (board.station() instanceof com.killclaude.playground.stations.WorldStation || Set.of("rink", "last_fight").contains(board.station().id())) continue;
             for (PlacedButton b : board.buttons()) {
-                // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the miniature worlds (miniatures), the way home (road), the Old Town (old_town_board) and the room sets (sets).
-                if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("road/") || b.key().startsWith("miniatures/") || b.key().startsWith("old_town/") || b.key().startsWith("room_sets/") || b.key().startsWith("sand_works/")) continue;
+                // These leave the playground. The hub's board has a robot of its own (KC_SELFTEST_ONLY=hub), and so have the miniature worlds (miniatures), the way home (road), the Old Town (old_town_board), the PvP arena (arena) and the room sets (sets).
+                if (b.command().contains("killclaude run ") || List.of("claude/paid", "claude/run", "claude/dare", "claude/swap", "claude/delivery", "claude/rival", "claude/house").contains(b.key()) || b.key().startsWith("hub/") || b.key().startsWith("road/") || b.key().startsWith("miniatures/") || b.key().startsWith("old_town/") || b.key().startsWith("hub_arena/") || b.key().startsWith("room_sets/") || b.key().startsWith("sand_works/")) continue;
                 then(20, player -> PlaygroundBuilder.toBoard(player, board.station().id()));
                 press(buttons, b.key(), 40);
                 // Some start a run or lead to the hub, and the next button is here.
@@ -461,6 +493,10 @@ public final class PlaygroundSelfTest {
     public static volatile boolean holdList;
     /** The client shows the inventory: 0 not, 1 with the mouse away, 2 with it on a passive, 3 on a slot for ammo, 4 clicks a passive with the right button, 5 on the weapon in hand. 6 is the pause screen, for two seconds: the script stands still with the game. */
     public static volatile int openInventory;
+    /** The HUD's layout screen: 1 opens it, 2 moves and sizes a part, 3 puts everything back and closes it. 0 when done. */
+    public static volatile int openLayout;
+    /** The chat: 1 opens it on a command and types a letter, 2 empties the row and scrolls up, 3 closes it, 4 moves and sizes it in the layout screen, 5 opens it there, 6 puts it back. 0 when done. */
+    public static volatile int openChat;
 
     /** The swap window: the inventory slot the mouse is on, or -1, and whether it is clicked there. */
     public static volatile int swapSlot = -1;
@@ -468,7 +504,7 @@ public final class PlaygroundSelfTest {
 
     /** Read by the self-test client, which presses the real use key while it is set. */
     public static volatile boolean holdUse;
-    /** The movement keys a script holds down for the real client: any of w, a, s, d, j for jump, u for a right click and f for a left one, held, r for a right click as the mouse gives it. Pressed once: 1, k (the use key), v (our view), 5 (F5) and J (jump). */
+    /** The movement keys a script holds down for the real client: any of w, a, s, d, g for sprint, j for jump, u for a right click and f for a left one, held, r for a right click as the mouse gives it. Pressed once: 1, k (the use key), v (our view), 5 (F5) and J (jump). */
     public static volatile String walk = "";
     /** What the client looks through: "shoulder", "film" or Minecraft's camera type. */
     public static volatile String viewNow = "";

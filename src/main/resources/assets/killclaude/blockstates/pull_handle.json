@@ -1,0 +1,52 @@
+{
+ "variants": {
+  "color=white": {
+   "model": "killclaude:block/pull_handle_white"
+  },
+  "color=orange": {
+   "model": "killclaude:block/pull_handle_orange"
+  },
+  "color=magenta": {
+   "model": "killclaude:block/pull_handle_magenta"
+  },
+  "color=light_blue": {
+   "model": "killclaude:block/pull_handle_light_blue"
+  },
+  "color=yellow": {
+   "model": "killclaude:block/pull_handle_yellow"
+  },
+  "color=lime": {
+   "model": "killclaude:block/pull_handle_lime"
+  },
+  "color=pink": {
+   "model": "killclaude:block/pull_handle_pink"
+  },
+  "color=gray": {
+   "model": "killclaude:block/pull_handle_gray"
+  },
+  "color=light_gray": {
+   "model": "killclaude:block/pull_handle_light_gray"
+  },
+  "color=cyan": {
+   "model": "killclaude:block/pull_handle_cyan"
+  },
+  "color=purple": {
+   "model": "killclaude:block/pull_handle_purple"
+  },
+  "color=blue": {
+   "model": "killclaude:block/pull_handle_blue"
+  },
+  "color=brown": {
+   "model": "killclaude:block/pull_handle_brown"
+  },
+  "color=green": {
+   "model": "killclaude:block/pull_handle_green"
+  },
+  "color=red": {
+   "model": "killclaude:block/pull_handle_red"
+  },
+  "color=black": {
+   "model": "killclaude:block/pull_handle_black"
+  }
+ }
+}

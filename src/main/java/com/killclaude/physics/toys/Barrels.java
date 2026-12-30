@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Keeps barrels rolling. Their shape is made of boxes and our slopes are made of steps, so left to the solver alone every edge
  * eats speed and a barrel stops half way down. Here it keeps most of what it had, and gains what it drops. Any one-block body
- * made of the barrel block counts, whoever built it.
+ * made of a barrel block counts, whoever built it.
  */
 final class Barrels {
     private Barrels() {}
@@ -53,7 +53,7 @@ final class Barrels {
             double speed = flat.length();
             if (speed < 0.2 && !ROLLS.containsKey(body.id()) || body.pinned()) continue;
             BlockState block = SableBridge.block(level, body.id());
-            if (block == null || !block.is(ToysModule.BARREL.get())) continue;
+            if (block == null || !(block.getBlock() instanceof BarrelBlock)) continue;
             Roll last = ROLLS.get(body.id());
             Vec3 way = speed < 1.0e-3 ? Vec3.ZERO : flat.scale(1 / speed);
             Direction.Axis lying = block.getValue(RotatedPillarBlock.AXIS);

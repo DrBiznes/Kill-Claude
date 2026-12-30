@@ -11,18 +11,19 @@ import net.minecraft.resources.ResourceLocation;
  * animations {@code idle} (finished) and {@code unfinished}, a picture and a name.
  *
  * @param id   the map's id, as in {@link Worlds}
- * @param plot  the hub's plot its table stands on
+ * @param place which of the workshop's places its table stands on ({@code HubWorlds.PLACES}). The first world has the middle of the back wall
  * @param layer which layer of a run it can be, from 1. Several worlds can be the same one
  */
-public record MiniWorld(String id, String plot, int layer) {
+public record MiniWorld(String id, int place, int layer) {
     /** In the order they are played. The hub's tables remember a world by its place in here, so a new one goes at the end. */
-    public static final List<MiniWorld> ALL = List.of(new MiniWorld("terraces", "table_1", 1), new MiniWorld("sandbox", "table_2", 2),
-            new MiniWorld("cold_storage", "table_3", 3), new MiniWorld("cache", "table_4", 3));
+    public static final List<MiniWorld> ALL = List.of(new MiniWorld("terraces", 3, 1), new MiniWorld("sandbox", 2, 2),
+            new MiniWorld("cold_storage", 1, 3), new MiniWorld("cache", 5, 3),
+            new MiniWorld("fine_print", 6, 3), new MiniWorld("frontier", 4, 2));
 
     /** What a player gets to see on a table: something under a sheet, the model with a part missing, all of it. */
     public static final int COVERED = 0, UNFINISHED = 1, FINISHED = 2;
 
-    /** Whether a player finds this table at all: it is theirs already, or a run can take them there next. Nobody can count what is still to come. */
+    /** Whether a player finds this table: it is theirs already, or a run can take them there next. Otherwise its place is a cluttered bench, so nobody can count what is still to come. */
     public static boolean stands(int world, Worlds mine) {
         if (world < 0 || world >= ALL.size()) return false;
         MiniWorld it = ALL.get(world);

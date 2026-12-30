@@ -80,7 +80,7 @@ public final class SpellItems {
 
     // --- Wands ----------------------------------------------------------------------------------
 
-    public enum Wand { SPARK, EMBER, FROST, HEAVY_LOAD, DARK_MODE, ECHO, STATIC }
+    public enum Wand { SPARK, EMBER, FROST, HEAVY_LOAD, DARK_MODE, ECHO, STATIC, PROMPT, STACK_OVERFLOW, FLOATING_POINT, OVERCLOCK, CUTTING_EDGE, CALLBACK, BUBBLE_SORT, EXTENDED_THINKING, SPIN_LOCK }
 
     /**
      * LMB is unlimited casts on a short cooldown, and holding it keeps casting. RMB is the wand's big
@@ -106,7 +106,8 @@ public final class SpellItems {
                 pressBig(player, stack);
                 return;
             }
-            if (wand == Wand.STATIC || !ready(player)) return;
+            // Extended Thinking looses on letting go, not on the press.
+            if (wand == Wand.STATIC || wand == Wand.EXTENDED_THINKING || !ready(player)) return;
             switch (wand) {
                 case SPARK -> { Spells.spark(player); attackCooldown(player, SpellTuning.SPARK_COOLDOWN); }
                 case EMBER -> { Spells.ember(player); attackCooldown(player, SpellTuning.EMBER_COOLDOWN); }
@@ -114,6 +115,19 @@ public final class SpellItems {
                 case HEAVY_LOAD -> { Spells.rock(player); attackCooldown(player, SpellTuning.ROCK_COOLDOWN); }
                 case DARK_MODE -> { Spells.night(player); attackCooldown(player, SpellTuning.NIGHT_COOLDOWN); }
                 case ECHO -> { Spells.echo(player); attackCooldown(player, SpellTuning.ECHO_COOLDOWN); }
+                case PROMPT -> { Spells.prompt(player); attackCooldown(player, SpellTuning.PROMPT_COOLDOWN); }
+                case STACK_OVERFLOW -> { Spells.stack(player); attackCooldown(player, SpellTuning.STACK_COOLDOWN); }
+                case CALLBACK -> { Spells.disc(player); attackCooldown(player, SpellTuning.DISC_COOLDOWN); }
+                case BUBBLE_SORT -> { Spells.bubble(player); attackCooldown(player, SpellTuning.BUBBLE_COOLDOWN); }
+                case SPIN_LOCK -> { Spells.gust(player); attackCooldown(player, SpellTuning.GUST_COOLDOWN); }
+                case FLOATING_POINT -> { Spells.weight(player); attackCooldown(player, SpellTuning.FLOAT_COOLDOWN); }
+                case CUTTING_EDGE -> { Spells.crescent(player); attackCooldown(player, SpellTuning.CRESCENT_COOLDOWN); }
+                case OVERCLOCK -> {
+                    Spells.breath(player);
+                    attackCooldown(player, SpellTuning.BREATH_COOLDOWN);
+                    // A stream, not casts: the arm stays up, and it counts as a cast three times a second.
+                    if (player.level().getGameTime() % 12 >= SpellTuning.BREATH_COOLDOWN) return;
+                }
                 default -> { return; }
             }
             player.swing(InteractionHand.MAIN_HAND, true);
@@ -132,6 +146,15 @@ public final class SpellItems {
                 case FROST -> SpellTuning.WAVE_RECHARGE;
                 case HEAVY_LOAD -> SpellTuning.LOAD_RECHARGE;
                 case DARK_MODE -> SpellTuning.MOON_RECHARGE;
+                case PROMPT -> SpellTuning.LANCE_RECHARGE;
+                case STACK_OVERFLOW -> SpellTuning.OVERFLOW_RECHARGE;
+                case CALLBACK -> SpellTuning.PROMISE_RECHARGE;
+                case BUBBLE_SORT -> SpellTuning.BIGO_RECHARGE;
+                case EXTENDED_THINKING -> SpellTuning.CONCLUSION_RECHARGE;
+                case SPIN_LOCK -> SpellTuning.CYCLONE_RECHARGE;
+                case FLOATING_POINT -> SpellTuning.ROUND_RECHARGE;
+                case OVERCLOCK -> SpellTuning.RUNAWAY_RECHARGE;
+                case CUTTING_EDGE -> SpellTuning.SWORD_RECHARGE;
                 default -> 0;
             };
         }
@@ -147,6 +170,15 @@ public final class SpellItems {
                 case FROST -> Spells.iceWave(player);
                 case HEAVY_LOAD -> Spells.heavyLoad(player);
                 case DARK_MODE -> Spells.moon(player);
+                case PROMPT -> Spells.lance(player);
+                case STACK_OVERFLOW -> Spells.overflow(player);
+                case CALLBACK -> Spells.promise(player);
+                case BUBBLE_SORT -> Spells.bigO(player);
+                case EXTENDED_THINKING -> Spells.conclusion(player);
+                case SPIN_LOCK -> Spells.cyclone(player);
+                case FLOATING_POINT -> Spells.roundingError(player);
+                case OVERCLOCK -> Spells.runaway(player);
+                case CUTTING_EDGE -> Spells.greatsword(player);
                 default -> { return; }
             }
             double rate = Math.max(0.1, Combat.api().stats(player).get(Stat.COOLDOWN_RATE));
@@ -189,6 +221,10 @@ public final class SpellItems {
 
         @Override
         public void heldTick(ServerPlayer player, ItemStack stack, int primaryTicks, int secondaryTicks) {
+            if (wand == Wand.EXTENDED_THINKING) {
+                if (primaryTicks > 0 && ready(player)) Spells.thinking(player, primaryTicks);
+                return;
+            }
             if (wand != Wand.STATIC && primaryTicks > 1) {
                 // Wands are spell "guns": holding LMB keeps casting.
                 if (ready(player)) press(player, stack, false);
@@ -209,6 +245,12 @@ public final class SpellItems {
         @Override
         public void release(ServerPlayer player, ItemStack stack, boolean secondary, int heldTicks) {
             if (wand == Wand.STATIC) freeCaster(player);
+            if (wand == Wand.EXTENDED_THINKING && !secondary && heldTicks > 0 && ready(player)) {
+                Spells.loose(player, heldTicks);
+                attackCooldown(player, SpellTuning.THINK_COOLDOWN);
+                player.swing(InteractionHand.MAIN_HAND, true);
+                Spells.cast(player);
+            }
         }
 
         @Override

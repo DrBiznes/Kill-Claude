@@ -51,6 +51,12 @@ public final class GarbageCollection {
         // No deeper than this, or rock and moss come through the walls, and sand has neither.
         s.depth = 0.2f;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, null);
+        site.hints(site.id)
+                .step("plate", live -> !live.facts().has("progress", "plate"))
+                .step("lid", live -> !live.facts().has("progress", "lid"))
+                .step("sorting", live -> !live.isCleared("sorting"))
+                .step("boss", live -> !live.isCleared("exam"))
+                .step("wool", live -> true);
         first(site, s);
         chain(site, s);
         drop(site, s);
@@ -230,7 +236,7 @@ public final class GarbageCollection {
         site.arrival("boss", 0.5, 1, 260.5, 0);
         site.fights.add(new Site.Fight("exam", box(-17, 1, 262, 17, 5, 293), List.of("exam_in"), List.of("exam_out"),
                 List.of(ground(-12, 1, 276), ground(12, 1, 276), ground(0, 1, 288), ground(-3, 1, 266), ground(3, 1, 266)), 0, BossEntity.ROUNDS, false, null, GarbageCollection::free));
-        site.bosses.put("exam", new Site.Boss(EnemyEntities.SWEEPER.id(), new Vec3(0.5, 1, 281.5), GarbageCollection::enter, GarbageCollection::roundLost, HookBranch::ready));
+        site.bosses.put("exam", new Site.Boss(EnemyEntities.SWEEPER.id(), new Vec3(0.5, 1, 281.5), GarbageCollection::enter, GarbageCollection::roundLost, player -> {}));
         HookBranch.words(site, "exam", 0.5, 4.4, 259.5);
     }
 

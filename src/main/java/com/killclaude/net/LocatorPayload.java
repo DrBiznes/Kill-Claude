@@ -21,6 +21,10 @@ public record LocatorPayload(List<Entry> entries) implements CustomPacketPayload
     public static final int FLAG_DOWNED = 1;
     /** A teammate in another part of the layer. The position is the way there, and the label says where they are. */
     public static final int FLAG_AWAY = 2;
+    /** On the minimap and the big map, never on the bar: a shop. */
+    public static final int FLAG_MAP_ONLY = 4;
+    /** Something to pick up on the way rather than a goal: the minimap shows it only once it is on the map, and the bar never says how far it is unasked. */
+    public static final int FLAG_FIND = 8;
 
     /**
      * @param kind    {@code Locator.Kind.ordinal()}
@@ -35,6 +39,14 @@ public record LocatorPayload(List<Entry> entries) implements CustomPacketPayload
 
         public boolean away() {
             return (flags & FLAG_AWAY) != 0;
+        }
+
+        public boolean mapOnly() {
+            return (flags & FLAG_MAP_ONLY) != 0;
+        }
+
+        public boolean find() {
+            return (flags & FLAG_FIND) != 0;
         }
     }
 

@@ -7,6 +7,7 @@ import com.killclaude.director.Meal;
 import com.killclaude.enemy.Asks;
 import com.killclaude.enemy.Tag;
 import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.items.tool.Tool;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.lift.Lift;
 import com.killclaude.rooms.lift.LiftPath;
@@ -97,6 +98,9 @@ public final class Site {
             this(entity, at, onEnter, onRound, ready, List.of());
         }
     }
+
+    /** @param fact what is marked under {@code progress} once the tool was taken from its stand */
+    public record Loan(Tool tool, String fact) {}
 
     /** Cells that fill with {@code closed} when shut and empty when open. */
     public record Door(String id, List<BlockPos> cells, BlockState closed, boolean startsShut) {}
@@ -242,7 +246,28 @@ public final class Site {
 
     public record Launch(AABB pad, Vec3 velocity) {}
 
-    public record Zip(BlockPos handle, Vec3 from, Vec3 to) {}
+    /**
+     * A zipline, by {@code rooms/zip/ZipLine}.
+     *
+     * @param handle the yellow block in the upper post; the trolley that waits on the cable takes the click too
+     * @param a      the upper end of the cable, {@code b} the lower one, {@code sag} how far its middle hangs
+     * @param t0     where on the cable a ride starts, 0 to 1, and {@code t1} where it ends
+     */
+    public record Zip(BlockPos handle, Vec3 a, Vec3 b, double sag, double t0, double t1) {
+        /** Where the feet of somebody are who hangs at {@code t} of the cable. */
+        public Vec3 feet(double t) {
+            return com.killclaude.physics.rope.RopeCurve.at(a, b, sag, t).subtract(0, com.killclaude.rooms.zip.ZipTrolleyEntity.HANG, 0);
+        }
+
+        public Vec3 from() {
+            return feet(t0);
+        }
+
+        /** Where riders are put down. */
+        public Vec3 to() {
+            return feet(t1);
+        }
+    }
 
     public record Camera(String name, Vec3 eye, Vec3 look) {}
 
@@ -349,6 +374,8 @@ public final class Site {
     public final List<Portal> portals = new ArrayList<>();
     public final Map<String, Arrival> arrivals = new LinkedHashMap<>();
     public final List<Interact> interacts = new ArrayList<>();
+    /** What Claude tells somebody who is stuck here, by the branch's id: this site's own, or a building's ({@link #hints(String)}). */
+    public final Map<String, Hints> hints = new LinkedHashMap<>();
     public final List<Sensor> sensors = new ArrayList<>();
     public final Map<String, Body> bodies = new LinkedHashMap<>();
     /** Paths a body is sent on during the run, for the level checks. */
@@ -397,6 +424,8 @@ public final class Site {
     public final Map<String, Building> buildings = new LinkedHashMap<>();
     /** Moves everyone has while they are in there, by the branch's id: this site's own, or a building's. */
     public final Map<String, Set<Move>> lends = new HashMap<>();
+    /** Tools that belong to a branch, by its id: this site's own, or a building's. */
+    public final Map<String, Loan> tools = new HashMap<>();
     /** What changes for good when a wool is placed, with how many are in now. Called again for each when a run is opened that was left. */
     public @Nullable BiConsumer<LiveSite, Integer> onWool;
     /** Called when the exam starts and when it is won. */
@@ -446,6 +475,11 @@ public final class Site {
 
     // ---- Shorthands for authors ----------------------------------------------------------------
 
+    /** The hints of a branch, to add its steps to in the order they are done ({@link Hints}). */
+    public Hints hints(String branch) {
+        return hints.computeIfAbsent(branch, Hints::new);
+    }
+
     /** The trigger of a fight that only code starts. */
     public static final AABB NEVER = box(-999, 0, -999, -998, 1, -998);
 
@@ -477,6 +511,20 @@ public final class Site {
     /** The same for a branch that stands in this level, by its {@link Building}'s id. */
     public Site lend(String branch, Move move) {
         lends.computeIfAbsent(branch, k -> EnumSet.noneOf(Move.class)).add(move);
+        return this;
+    }
+
+    /**
+     * This branch's tool. Everyone has it for as long as they are in here, from the moment its stand was used, and hands it back at
+     * the door (COMBAT_AND_ITEMS §2.7). The stand only marks {@code fact} under {@code progress}.
+     */
+    public Site lendTool(Tool tool, String fact) {
+        return lendTool(id, tool, fact);
+    }
+
+    /** The same for a branch that stands in this level, by its {@link Building}'s id. */
+    public Site lendTool(String branch, Tool tool, String fact) {
+        tools.put(branch, new Loan(tool, fact));
         return this;
     }
 

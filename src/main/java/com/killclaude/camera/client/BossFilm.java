@@ -1,11 +1,13 @@
 package com.killclaude.camera.client;
 
 import com.killclaude.camera.Intro;
-import com.killclaude.enemy.boss.BossEntity;
+import com.killclaude.camera.Filmed;
 import com.killclaude.net.FilmSeenPayload;
+import com.killclaude.sound.client.GameMusic;
 import com.killclaude.sound.client.NameSound;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -27,7 +29,8 @@ final class BossFilm extends Film {
     private double lead, up, hold, length;
     private boolean there;
     private double[] fits;
-    private boolean named;
+    private boolean named, asked;
+    private int votes, watching;
 
     BossFilm(int id) {
         this.id = id;
@@ -35,7 +38,7 @@ final class BossFilm extends Film {
 
     /** Somebody who doesn't watch: the boss needn't wait for them, and its name comes the plain way. */
     static void without(int id) {
-        PacketDistributor.sendToServer(new FilmSeenPayload(id));
+        PacketDistributor.sendToServer(new FilmSeenPayload(id, false));
         BossCard.plain(id);
     }
 
@@ -46,13 +49,14 @@ final class BossFilm extends Film {
 
     @Override
     boolean ready(Minecraft mc) {
-        if (!(mc.level.getEntity(id) instanceof BossEntity boss)) return false;
-        Intro intro = Intro.of(boss);
+        Entity boss = mc.level.getEntity(id);
+        if (!(boss instanceof Filmed filmed)) return false;
+        Intro intro = Intro.of(filmed);
         lead = intro.lead() / 20.0;
         up = intro.up() / 20.0;
         hold = intro.hold() / 20.0;
         length = intro.ticks() / 20.0;
-        board = Storyboards.of(boss);
+        board = Storyboards.of(filmed.filmId());
         stage = new Stage(boss, mc.player);
         // On the side where more of it can be shot as meant.
         double[] right = fits(), left;
@@ -84,11 +88,13 @@ final class BossFilm extends Film {
         int last = shots.size() - 1;
         if (!there) {
             // The cut is the moment it appears, whatever the two clocks say: the server's, and this one's on a slow frame.
-            if (stage.boss.waits() && t < lead + LATE || t < IN) {
+            if (((Filmed) stage.boss).waits() && t < lead + LATE || t < IN) {
                 View shot = shots.getFirst().at(t / lead, stage, fits[0], partialTick);
                 return t < IN ? from.lerp(shot, View.ease(t / IN)) : shot;
             }
             there = true;
+            // Its song begins on the cut to it, under the picture (docs/SOUND.md §3c).
+            GameMusic.entrance(GameMusic.Entrance.RISES);
             lead = t;
             length = lead + up + hold;
         }
@@ -107,15 +113,43 @@ final class BossFilm extends Film {
             BossCard.show(stage.boss);
             Shake.add(0.4);
             NameSound.play();
+            GameMusic.entrance(GameMusic.Entrance.NONE);
         }
         View shot = shots.get(last).at((t - turn) / (length - turn), stage, fits[last], partialTick);
         return shot.lerp(live, View.ease((t - (length - OUT)) / OUT));
     }
 
+    /** Jump is a say, not a skip: the film ends for everybody who watches once they all want it to. Alone, that is at once. */
+    @Override
+    boolean skip(Minecraft mc) {
+        if (!asked && mc.getConnection() != null) PacketDistributor.sendToServer(new FilmSeenPayload(id, true));
+        asked = true;
+        return false;
+    }
+
+    @Override
+    Component hint(Minecraft mc) {
+        if (asked && watching > 1) return Component.translatable("killclaude.camera.skip.waiting", votes, watching);
+        if (votes > 0 && !asked) return Component.translatable("killclaude.camera.skip.join", mc.options.keyJump.getTranslatedKeyMessage(), votes, watching);
+        return super.hint(mc);
+    }
+
+    /** From the server: how many of those who watch want it skipped. */
+    void votes(int boss, int votes, int watching) {
+        if (boss != id) return;
+        this.votes = votes;
+        this.watching = watching;
+    }
+
+    boolean shows(int boss) {
+        return boss == id;
+    }
+
     @Override
     void ended(Minecraft mc) {
+        GameMusic.entrance(GameMusic.Entrance.NONE);
         if (mc.getConnection() == null) return;
-        PacketDistributor.sendToServer(new FilmSeenPayload(id));
+        PacketDistributor.sendToServer(new FilmSeenPayload(id, false));
         if (!named) BossCard.plain(id);
     }
 }

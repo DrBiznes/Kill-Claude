@@ -226,7 +226,7 @@ public final class PullRequest {
                 List.of(ground(-13, FEET, 258), ground(13, FEET, 258), ground(0, FEET, 271), ground(-9, FEET, 268), ground(9, FEET, 268)), 0, BossEntity.ROUNDS, false, null,
                 live -> live.run.say(Component.translatable("killclaude.boss.stacker.free"))));
         site.bosses.put("exam", new Site.Boss(EnemyEntities.STACKER.id(), new Vec3(0.5, FEET + 9, CZ + 0.5), PullRequest::enter,
-                (live, round) -> live.run.say(Component.translatable("killclaude.boss.stacker.round" + round)), HookBranch::ready));
+                (live, round) -> live.run.say(Component.translatable("killclaude.boss.stacker.round" + round)), player -> {}));
         HookBranch.words(site, "exam", 0.5, FEET + 3.4, 242.5);
     }
 

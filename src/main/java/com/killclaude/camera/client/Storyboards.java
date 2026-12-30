@@ -26,8 +26,8 @@ final class Storyboards {
     private static final Map<String, Storyboard> ALL = new HashMap<>();
     private static final Storyboard PLAIN = board(over(), rise(), hero());
 
-    static Storyboard of(Entity boss) {
-        return ALL.getOrDefault(boss.getType().builtInRegistryHolder().key().location().getPath(), PLAIN);
+    static Storyboard of(String id) {
+        return ALL.getOrDefault(id, PLAIN);
     }
 
     private static Storyboard board(Shot... shots) {
@@ -191,10 +191,27 @@ final class Storyboards {
         add("figurehead", knees(), pendulum(14, 1).weight(1.2), climb(), looming());
         add("siphon", over(), vertigo().weight(1.3), crooked(-12), hero());
         // It dives: down with it.
+        add("mail_hook", knees(), above(), crash(0.6).weight(0.7), beneath());
+        add("stamp_mill", knees(), above(), crash(0.6).weight(0.7), beneath());
+        add("player_piano", knees(), above(), crash(0.6).weight(0.7), beneath());
         add("magpie", knees(), above(), crash(0.6).weight(0.7), beneath());
         // Out of the dark with its lamp first.
         add("angler", creep(), vertigo(), crash(0.75).weight(0.7), looming());
         // Eight arms: all the way round them.
         add("collector", crane(), orbit(150, 30, 0.45).weight(1.6), crash(0.6), looming());
+
+        // The Frontier.
+        // A showdown down the rail: at it along the track, up its plough to the stack, and then it looks straight back.
+        add("express", over(), charge().weight(1.3), rise(), facing());
+        // He is on a horse: round the pair of them, then the pistol goes up.
+        add("odds_on", over(), orbit(-70, 20, 0.3).weight(1.2), crash(0.8).weight(0.7), hero());
+        // A showman rolls out: the hall from the counter, a swing like a fairground ride, and his megaphone in your face.
+        add("barker", over(), pendulum(10, 1.5), crash(0.75).weight(0.7), facing());
+
+        // The Fine Print.
+        // Nothing but its own back, and then a head comes over it: along the neck, and into its mouth.
+        add("paper_dragon", creep(), orbit(75, 25, 0.7).weight(1.3), crash(0.45), facing());
+        // A shadow has no other side: only ever from the seats.
+        add("tall_tale", facing(), crash(0.75).weight(0.8), pendulum(5, 1.5));
     }
 }

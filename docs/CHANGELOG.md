@@ -1,78 +1,157 @@
 # What changed for players
 
-One section per version, newest first, in words for somebody who plays. It becomes the patch notes. Whoever merges into the shared branch adds the line; a fix from
-a playtest is marked with **(fix)**. How a thing works is in the doc of its subject, and what james said about it in [PLAYTESTS.md](PLAYTESTS.md).
+One section per version, newest first. The game shows this file as it is: the main menu's **What's new** is built from it ([HUD_AND_UI.md](HUD_AND_UI.md) §6c). Whoever merges
+into the shared branch adds the line. What james said about a version is in [PLAYTESTS.md](PLAYTESTS.md).
 
-## 0.2.0, 2026-12-28
+**How to write a line** (james, 2026-12-28: utilitarian and brief, to save room in the menu and here):
 
-**New in its second build, 0.2.0-b2** (the first one is `7f25afa2`)
-- **Achievements of our own:** each locked item and weapon is one, with a name, a toast and a line in the chat. The pause menu has a room with the whole list. Minecraft's own no longer show.
-- **Modifiers:** rules for a whole run that the host switches on at the gate, in the sockets of the start screen. The first is **Greed:** a bought chest opens once, for whoever pays first, and is
-  empty for everyone else. Supply chests and the big chest still open for all.
-- **Every boss has its own intro:** a short film of the place, the boss getting up, and its name. Jump skips it, and nothing hurts you while it plays.
-- A real sandstorm comes over The Sandbox now and then, and pieces of every layer hang on the horizon of the way home and the last fight.
-- The playground has two storybook branches to try, on the page FINE PRINT BRANCHES: **The Paper Dragon** and **The Magic Lantern**, which you play from the side.
+- **One change, one line, about 15 words at most.** No second sentence unless a player needs it to use the thing.
+- **Say what is new or different, as a player meets it.** Not how it works, why, or what it looks like. No scene-setting.
+- **Name first, in bold,** when the change has one: `- **The Clock Tower:** new building on The Terraces, with a boss.`
+- **A fix from a playtest starts with `**(fix)**`** and says what is right now: `- **(fix)** You can sprint when hungry.`
+- **Leave out** what only we see (refactors, tests, docs), and what the playground alone has unless a tester should try it: then end the line with *(playground)*.
+- **Merge instead of adding.** If the version already has a line on the same thing, change that line. A new world or feature is one line: no list of its branches, bosses or parts.
+- **A fix is listed only for something an earlier version had.** Mending what this same version added is not news: at most, correct that thing's line.
+- More than about eight lines in a version: group them under bold headings, as 0.2.0 does. Put a new line under the heading that fits, newest first.
+- **Version numbers** (james, 2026-12-29): a minor version, 0.2.1, 0.2.2 and on, is fixes and what a playtest asked for, new content included. A version like 0.3.0 is a big
+  content update with one subject. Each has its own entry here. There are no `-b` builds any more; the last was 0.2.0-b6, and all of them are in `## 0.2.0`.
+- **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
+  two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
-**The worlds**
-- The Terraces has a second building for the tower spot: **The Clock Tower**, with a boss of its own, The Grandfather. A run has either it or the Drop Tower.
-- The Terraces and The Sandbox each have another second building: **The Playhouse** with The Prompter, and **The Buried Pyramid** with The Sphinx.
-- The branches of The Cache look like the inside of the Nautilus, and The Snow Globe stands in a giant curio shop.
-- Torpedo tubes in The Cache: walk into the back of one and ride a torpedo across the cavern. Sneak to jump off early.
-- The hub's mail tubes have real stations with a map to pick where you go, and a mailman Claude who rides them.
+## 0.2.2
+- **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.
+- **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.
+- **Old Man Mythos and Sonnet 5 sit on the ground,** not in it.
 
-- In The Sandbox a sand yacht waits behind the castle. It sails faster than before, and at full sail it tears crates with loot out of the dunes.
-- **Cold Storage is a new place:** a snowed-in harbor town with a whaler, warehouses and a church, and a mountain with a lighthouse on it.
-  - A new branch, **The Lighthouse**. Catch rolling barrels to get the hoist going, and ride a sled down 600 blocks of ice: over the harbor, round the mountain and through it.
-  - Two new branches behind the doors, sled courses in empty space: **Slippery Slope**, down a giant snowman, and **Gradient Descent**, which ends in ten pins. The Rink and Thaw rest for now.
-  - The sled on a rope is gone.
-- The Cache is closer to 20,000 Leagues Under the Sea: the elevator is a riveted submarine that rides on down past wrecks and a squid to a lost city, and an iron whale lies on
-  the west sand to walk into. Both hold a loot chest.
-- Every world has its own sky, horizon and weather: a sea of clouds and showers over The Terraces, a giant garden round The Sandbox, snowstorms and northern lights in Cold Storage,
-  shafts of light in The Cache.
-- All chests have new models. The mystery box and the shrines are big machines that move.
-- Ropes and chains hang and swing, and slanted chains no longer look broken.
-- Every world shows a bar with its name while it loads.
+## 0.2.1
+**Weapons and items**
+- **Legendary blades have great moves:** new **Singularity** and **Hard Fork**, and bigger RMBs on Zero Latency and Reply All.
+- **Six more blades:** Backslash, Brute Force, Cron Job, Ping, Force Quit, Daisy Chain.
+- **Seven new wands:** Callback, Bubble Sort, Extended Thinking, Spin Lock, Floating Point, Overclock, Cutting Edge.
+- **Four big guns:** Kernel Panic and Beam Search (Rare), Ship It and Uplink (Legendary).
+- **Full Stop:** the big hit is the fourth hit in a row. A miss starts the count again.
+- **The Hotfix is a drink:** hold right click for a second to heal.
+- **Close Reading, Bullet Points, Spell Check:** new Common items. Each makes melee weapons, guns or wands likelier to find, and is the way to another kind than your set's.
+- **Shortcut, Turbo Button:** new Common items for movement speed, and for a little of movement and attack speed.
+- **Items show when they go off:** missiles, lightning and blast rings are bright and easy to see.
+- **Chests keep to your starting set:** about four in five weapons are of its kind.
+**Runs**
+- **First run:** a local stops Claude at the start of The Terraces and tells you where to go.
+- **What to do next** is written under the minimap.
+- **Between layers** the party goes up in beams of light and comes down on the other side.
+- **A layer's last boss throws out its reward:** your weapon, item and Heart Container burst out of the boss and land around it, glowing, for you to pick up.
+- **The weapon gamble:** three tries a layer at the usual price, then 100, 300, 900 Tokens.
+- **The gift shop:** each player buys two of its three things.
+- **The Heist:** a mail crane on the tender teaches the mail sack before the boss, and sacks have a gold outline.
+**The hub**
+- **Starting kits:** the three teachers moved to stalls at the landing, where you arrive.
+- **The paper plane:** click it on the hub's ledge and fly down wherever you look. *(also in the playground)*
+- **Claude's inbox:** the wall by the gate is a live screen of what people ask him, fed by the mail tubes.
+- **The first walk** says what is going on and what to do.
+- **The hub** is a step faster to walk, and the ring's lever says what it is set to.
+**Screens**
+- **Chat** is our own now: it matches the HUD and can be moved and sized with the rest.
+- **HUD:** one look for every title, party frames, a bare Token counter and moves strip.
+- **Inviting friends:** the invite link copies itself when you host, and Join a friend has its own screen that takes it from your clipboard.
+- **Maps:** the mail tubes show on the minimap and the map.
+**Fixes**
+- **(fix)** A party arrives two blocks apart, not inside each other.
+- **(fix)** The carousel leaves the flowers around it alone.
+- **(fix)** The Hourglass: turrets in the lower glass are no longer shut inside wooden boxes.
+- **(fix)** Chests favour your starting weapon even if you never picked one, and rarely repeat a weapon you left behind.
+- **(fix)** HUD text fits small windows and large GUI scales.
+- **(fix)** Item descriptions name their buttons, and the card has more room.
+- **(fix)** The Heist: enemies under the train or on a roof are put back, a bend shows before the crates slide, and nothing pushes you.
+- **(fix)** Hats and hair on a skin move with the head.
+- **(fix)** Great hall: the cards over locked things no longer overlap, and there is a fifth row of barrels. The milestones are gone.
+- **(fix)** The Clock Tower: bells you may ring next glow green, and the floor says why it starts over.
+- **(fix)** Coins are your own: you see and collect only yours, and a friend's pickup no longer pays you.
+- **(fix)** A chest a friend opens stays shut for you.
+- **(fix)** Weapon shrine cards show the price from further off, and what the next gamble costs.
+- **(fix)** The Frontier's games: their hosts start them, hoops mark the Derby's line, and a showdown follows heat 3.
+- **(fix)** Claude in the hub no longer jumps a few blocks before he walks off.
+- **(fix)** Old Man Mythos and the Sonnet at the campfire sit on the ground, not in it.
+- **(fix)** Every rope and chain ends in a bracket you can see.
+- **(fix)** The hub map no longer has a gray strip where sea should be.
+- **(fix)** The tinkerer's shed: the pipe is off the dial, and no door stands in the yard.
+- **(fix)** A Heart Container from the boss is used at once, so a full pack can't leave it behind.
+- **(fix)** Few Shot: the weapon in your hand is no longer lost when the Pea Shooter is lent with a full pack.
 
-**Bosses**
-- Every boss comes in with a film of its own: the room first, then the boss in a few shots, then its name. About four seconds. Jump skips it, and when everybody has skipped the boss doesn't wait. Nothing can hurt you meanwhile.
+## 0.2.0
 
-**Moving**
-- You can sprint however hungry you are. **(fix)**
-- Your character moves more naturally: walking, swimming, feet on stairs, and a hand that reaches for the lever. Sword swings and gliding go on top.
+**Worlds**
+- **The Fine Print:** new layer 3 world, a pop-up storybook.
+- **The Frontier:** new western world. A run's second layer is now The Sandbox or The Frontier.
+- **Cold Storage is rebuilt:** a harbor town under a mountain, with three new sled branches. The Rink and Thaw are out for now.
+- **The Cache:** a submarine elevator to a lost city, an iron whale, and torpedo tubes to ride.
+- **Second buildings:** The Clock Tower and The Playhouse on The Terraces, The Buried Pyramid in The Sandbox, each with a boss.
+- **Sand yacht** in The Sandbox: faster, and at full sail it digs up loot crates.
+- The hub's mail tubes have stations with a map.
+- Every world has its own sky, weather, songs and loading bar.
+- **Weather:** each world has its own, drawn by the mod Particle Rain. Snow in Cold Storage, dust storms in the deserts.
+- **The hub has day and night:** 7 minutes of day, 3 of night, and the lighthouse shines.
+- **The hub is rebuilt:** the storage is the great hall, with a ledger at the storekeeper. The starting kits have a pavilion, the worktables a workshop, each Keeper a bay. The monument and the trophy house are gone.
+- **The museum:** a gallery upstairs for every boss you have beaten, and the whole bestiary on the curator's screen.
+- **Practice range:** its Claude hands out weapons, items and kits to try in the hub.
+- **PvP arena:** a ring behind the range to fight friends in, kits only, with a scoreboard.
+- **Lost Subagents** walk with you once helped, and each world's has a task of its own.
+- **At the ranch:** sneak and click a Subagent to pet it. An errand board sends them all one way.
+- **Ziplines are rebuilt:** you hang under a trolley, speed up downhill, and sneak lets go.
+- **Toy Boat:** the hold's barrels are powder kegs.
+- **Twelve newer Minecraft songs.** The playtest pack brings them.
+- New models for all chests, the mystery box and the shrines.
 
-**Tokens**
-- Food costs about as much as a small chest, so it is a choice now. **(fix)**
-- Enemies that a boss calls for help pay almost nothing.
-- Every branch pays the same, whether it is full of fights or of puzzles: 200 Tokens on layer 1. The wool pays whatever its rooms and enemies didn't.
-- Later layers pay more and charge more in step. What you carry over from the layer before buys a little less there.
+**Runs**
+- **Puzzle hints:** stuck in a puzzle branch? Say so in chat, or type *hint*. Claude answers, plainer each time.
+- **Achievements:** one for each locked item and weapon. The list is in the pause menu.
+- **Modifiers:** rules for a whole run, set by the host at the gate. First one, **Greed:** a bought chest opens only for whoever pays first.
+- **Boss intros:** every boss has a short film. Jump skips it once everybody has pressed it.
+- **Bosses** fire bullet patterns between their attacks from the second layer on. The Tutorial's lights go first in every round.
+- **The Keeper takes you on:** after a layer's boss, talk to the freed Keeper to go to the next layer.
+- Tokens stay behind when you go on to the next layer.
+- Wool is carried in the off hand, and nothing else goes there.
+- You can walk back out of a branch through its door and start another.
+- A rolling barrel knocks you off your feet.
+- **Tokens:** every branch pays the same, 200 on layer 1. Later layers pay and charge more. Food costs about as much as a small chest.
+- New character animations.
 
 **Weapons**
-- Three guns that shoot something of their own: the **Rubber Duck Launcher**, the **Pop-Up Blocker** and the **404**.
-- Three blades: **Git Pull** hooks an enemy to you, the **Ban Hammer** sends them into the wall, **Zero Latency** is sheathed and drawn.
-- Things to throw: **Cherry Picks** that come back on right click, the **Throw Exception** javelin, and the **Zip Bomb**, which pulls enemies in.
-- Two wands, **Heavy Load** and **Dark Mode**, and three scrolls: **Undo**, **Firewall** and **Meteor Shower**.
+- Guns: **Rubber Duck Launcher**, **Pop-Up Blocker**, **404**.
+- Blades: **Git Pull**, **Ban Hammer**, **Zero Latency**.
+- Thrown: **Cherry Picks**, **Throw Exception**, **Zip Bomb**.
+- **Weapon damage:** guns and wands hit much harder. Rarer weapons hit harder than common ones.
+- **Versions:** each adds 25% damage, and later enemies have more health. Update old weapons at the shrine.
+- Wands: **Prompt Wand**, **Heavy Load**, **Dark Mode**, **Stack Overflow**. Scrolls: **Undo**, **Firewall**, **Meteor Shower**.
 
 **Screens**
-- A new main menu: Claude's workshop, where he builds The Terraces while you look on. It changes after the first win. "Multiplayer" is now "Host Multiplayer", and Continue
-  says which layer your run is in and for how long.
-- The pause menu's buttons are the rooms of a floor plan.
-- Item notifications are small tiles in the upper left and stay in their place. 16 more items show one.
+- **Starting options:** fullscreen, field of view 75, clear chat background. Chat opens with Enter or slash, not T. Sprint is Shift, sneak is Ctrl.
+- **New main menu:** Claude's workshop. Continue says which layer your run is in.
+- **What's new:** this list, behind the page icon on the main menu.
+- The pause menu is a floor plan.
+- **The rancher's book:** click him to pick, dress, paint and name any Subagent you own.
+- **HUD layout:** move and size each part of the HUD, from Options.
+- **Claude's offers** also stand in the HUD: Y for yes, N for no.
+- **New screens** for being down, for watching, and for the end of a run.
+- Item notifications are small tiles in the upper left.
 
-**The rest**
-- **(fix)** On The Terraces the paths to The Firework Shed, the greenhouse and the garden station are clear: no hedge, tree, flower bed or cliff stands across them anymore.
-- **(fix)** Taking a branch's wool ends every fight still open in it, so an enemy left in an earlier room no longer keeps you in.
-- **(fix)** When a fight keeps a way out shut, the game says so and how many enemies are left, and marks them. The wave display stays while a fight you left is still open.
-- **(fix)** Placing a wool has a victory piece of its own, and no calm song plays over it.
-- **(fix)** Buttons, levers, bells, zip lines, wheels, shop goods and everything else you click work with a blade or a spell in hand.
-- **(fix)** Shots hit the train boss's buckle, the Gardener's bloom and the Siphon's hose when you aim at them.
-- **(fix)** Lifts and moving platforms no longer lag, bang and throw up dust when a room is played again.
-- **(fix)** The view over the shoulder (V) aims right at things that move, and no longer passes through them.
-- **(fix)** Enemy shots, lines and beams, parcels and the pet's rocket stop where they hit a crate or anything else that moves.
-- The playground has a slide with a loose sled, a page of ropes, Minecraft's inventory on E with tabs for our things, and the menu on Q.
-- The chairlift's leg rest is attached to its seat.
-- The playground has the first piece of a storybook world, The Fine Print: a book whose pages turn into rooms.
-- The playground plays six songs instead of one.
+**Fixes**
+- **(fix)** Luck brings more chests from the second layer on, as its items say.
+- **(fix)** The Terraces always opens its tower or its house.
+- **(fix)** The Tutorial's fight has a song with a beat.
+- **(fix)** An achievement sounds short and soft.
+- **(fix)** It never rains on The Terraces.
+- **(fix)** Cold Storage: the snowstorm and the lighthouse beam stay where they are when you look round.
+- **(fix)** You can sprint however hungry you are.
+- **(fix)** Main menu: the little players stand clear of the trees, and tooltips no longer cover Claude's speech.
+- **(fix)** The Terraces: the paths to The Firework Shed, the greenhouse and the garden station are clear.
+- **(fix)** Taking a branch's wool ends every fight still open in it.
+- **(fix)** A fight that keeps a way out shut says so and marks its enemies.
+- **(fix)** Everything you click works with a blade or a spell in hand.
+- **(fix)** Shots hit the train boss's buckle, the Gardener's bloom and the Siphon's hose.
+- **(fix)** Lifts and moving platforms no longer lag or bang when a room is played again.
+- **(fix)** The shoulder view (V) aims right at moving things.
+- **(fix)** Enemy shots and beams stop at crates and other moving things.
 
-## 0.1.0, 2026-12-28 (`2586b395`)
+## 0.1.0, 2026-12-28
 
 The first version with a whole run: The Terraces, The Sandbox, then Cold Storage or The Cache, the drive home and the last fight.

@@ -10,9 +10,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The ways between the levels of a run: portals, gates on offer, and the doors of branches that stand on the map. Server thread only.
@@ -26,6 +28,7 @@ final class LivePortals {
     private final Map<UUID, Integer> inPortal = new HashMap<>();
     /** Just arrived by portal: no portal takes them until they have stepped off every pad. */
     private final Set<UUID> arrived = new HashSet<>();
+    private final Map<String, AABB> gates = new HashMap<>();
 
     LivePortals(LiveSite live) {
         this.live = live;
@@ -55,7 +58,7 @@ final class LivePortals {
         Set<UUID> onAny = new HashSet<>();
         for (Site.Portal portal : site.portals) {
             // A gate that is not on offer this run is scenery.
-            if (portal.to().startsWith("wing:") && !openGates.contains(portal.to().substring(5))) continue;
+            if (portal.to().startsWith("wing:") && (!openGates.contains(portal.to().substring(5)) || run.outcome() != null)) continue;
             AABB box = site.world(portal.volume());
             List<ServerPlayer> inside = here.stream().filter(p -> box.contains(p.position().add(0, 0.1, 0))).toList();
             inside.forEach(p -> onAny.add(p.getUUID()));
@@ -88,12 +91,18 @@ final class LivePortals {
         inPortal.keySet().removeIf(id -> !onAny.contains(id));
     }
 
-    /** The door of a branch that stands here: in together, and out together once the host has walked out. */
+    /**
+     * The door of a branch that stands here: in together, and out together once the host stands at it from inside or has walked out.
+     * Whoever leans on the shut door stands at it too, on either side: the box before it is only where one waits.
+     */
     private void tickBuildings() {
         for (Site.Building building : site.buildings.values()) {
             String id = building.id(), in = "door/" + id + "/in", out = "door/" + id + "/out";
-            if (!openGates.contains(id) || run.isDone(id)) continue;
-            Predicate<ServerPlayer> atDoor = p -> run.siteOf(p) == live && site.world(building.door()).contains(p.position().add(0, 0.1, 0));
+            // Once the layer is won nothing leads into a branch any more: the next layer may need its ground.
+            if (!openGates.contains(id) || run.isDone(id) || run.outcome() != null && run.building() == null) continue;
+            AABB door = site.world(building.door()), gate = gates.computeIfAbsent(id, this::gate);
+            Predicate<Vec3> inside = feet -> building.inside().stream().anyMatch(box -> site.world(box).contains(feet));
+            Predicate<ServerPlayer> atDoor = p -> run.siteOf(p) == live && (door.contains(feet(p)) || gate.contains(feet(p)) && !inside.test(feet(p)));
             if (run.building() == null) {
                 if (run.countdowns().tick(in, Gather.Kind.DOOR, atDoor, Wings.get(id).title(), true) != null) {
                     run.enterBuilding(id);
@@ -106,16 +115,33 @@ final class LivePortals {
             for (ServerPlayer player : live.playersHere()) {
                 if (!player.isSpectator() && atDoor.test(player)) run.arrive(live, "in_" + id, List.of(player));
             }
-            Predicate<ServerPlayer> left = p -> run.siteOf(p) == live && building.inside().stream().noneMatch(box -> site.world(box).contains(p.position().add(0, 0.1, 0)));
+            Predicate<ServerPlayer> left = p -> run.siteOf(p) == live && (!inside.test(feet(p)) || gate.contains(feet(p)) && !door.contains(feet(p)));
             if (live.fightingIn(building.inside())) {
                 run.countdowns().forget(out);
                 live.playersHere().stream().filter(p -> !p.isSpectator() && left.test(p)).forEach(live::tellShut);
                 continue;
             }
-            if (run.countdowns().tick(out, Gather.Kind.DOOR, left, Component.translatable("killclaude.together.main"), false) != null) {
+            if (run.countdowns().tick(out, Gather.Kind.DOOR, left, Component.translatable("killclaude.together.main"), true) != null) {
                 run.leaveBuilding();
                 return;
             }
         }
+    }
+
+    private static Vec3 feet(ServerPlayer player) {
+        return player.position().add(0, 0.1, 0);
+    }
+
+    private AABB gate(String id) {
+        return site.world(leaning(site, id));
+    }
+
+    /** Where somebody stands who leans on a building's shut door, from either side, in the level's own coordinates. Nowhere if it has none. */
+    static AABB leaning(Site site, String id) {
+        Site.Door door = site.doors.get("gate_" + id);
+        if (door == null) return new AABB(0, 0, 0, 0, 0, 0);
+        AABB box = new AABB(door.cells().getFirst());
+        for (BlockPos cell : door.cells()) box = box.minmax(new AABB(cell));
+        return box.inflate(0.8, 0, 0.8);
     }
 }

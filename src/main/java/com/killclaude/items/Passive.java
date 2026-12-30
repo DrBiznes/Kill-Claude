@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -26,6 +27,9 @@ public enum Passive {
     // Passives
     HEADROOM("headroom", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY)),
     LOW_LATENCY("low_latency", Tier.COMMON, Stacking.upTo(20), BuildTag.of(BuildTag.RAPID, BuildTag.GUN, BuildTag.MELEE)),
+    /** The plain ones for speed (docs/COMBAT_AND_ITEMS.md §3): legs, and a little of legs and hands both. Low Latency is the one for hands. */
+    SHORTCUT("shortcut", Tier.COMMON, Stacking.upTo(3), BuildTag.of(BuildTag.SPEED)),
+    TURBO_BUTTON("turbo_button", Tier.COMMON, Stacking.upTo(3.5), BuildTag.of(BuildTag.SPEED, BuildTag.RAPID)),
     AUTOCOMPLETE("autocomplete", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID)),
     STACK_TRACE("stack_trace", Tier.COMMON, Stacking.LINEAR, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT)),
     WARM_CACHE("warm_cache", Tier.COMMON, Stacking.upTo(6), BuildTag.of(BuildTag.WAND, BuildTag.AREA)),
@@ -45,6 +49,12 @@ public enum Passive {
     BACKPROP("backprop", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE, BuildTag.AREA)),
     /** Opens a whole row of the pack, once: {@link PackRules}. */
     SWAP_SPACE("swap_space", Tier.RARE, Stacking.LINEAR, Set.of()),
+    /** Puts chests you haven't opened and shrines nobody has used on the locator bar and the maps: {@code SiteLoot.marks}. Once. */
+    SITE_MAP("site_map", Tier.RARE, Stacking.LINEAR, Set.of()),
+    /** Each makes one sort of weapon likelier wherever one is rolled: {@code WeaponLoot.pulls}. */
+    CLOSE_READING("close_reading", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.MELEE)),
+    BULLET_POINTS("bullet_points", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.GUN)),
+    SPELL_CHECK("spell_check", Tier.COMMON, Stacking.upTo(3.6), BuildTag.of(BuildTag.WAND)),
     // What builds are made of: Procs
     /** Luck itself, and what it does to everything else, is {@link Luck}. */
     LUCKY_SEED("lucky_seed", Tier.UNCOMMON, Stacking.upTo(4), BuildTag.of(BuildTag.CHANCE, BuildTag.CRIT)),
@@ -76,6 +86,9 @@ public enum Passive {
     OVERFITTING("overfitting", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.RAPID)),
     FROZEN_WEIGHTS("frozen_weights", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.HEAVY)),
     TOKEN_LIMIT("token_limit", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.CRIT, BuildTag.CHANCE)),
+    REGULARIZATION("regularization", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.RAPID)),
+    /** The Frontier's, and not one of Specials': it waits for a hit (PassiveTriggers). */
+    QUICK_DRAW("quick_draw", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.GUN)),
     // Staying alive
     CHECKSUM_RING("checksum_ring", Tier.COMMON, Stacking.upTo(4), BuildTag.of(BuildTag.TANKY)),
     RATE_LIMIT_BRACELET("rate_limit_bracelet", Tier.COMMON, Stacking.upTo(1.8), BuildTag.of(BuildTag.TANKY)),
@@ -114,10 +127,20 @@ public enum Passive {
         };
     }
 
+    /** The sort of weapon it makes likelier, or null for every other item. */
+    public com.killclaude.combat.loot.WeaponLoot.@Nullable Kind pulls() {
+        return switch (this) {
+            case CLOSE_READING -> com.killclaude.combat.loot.WeaponLoot.Kind.MELEE_THROWN;
+            case BULLET_POINTS -> com.killclaude.combat.loot.WeaponLoot.Kind.GUN;
+            case SPELL_CHECK -> com.killclaude.combat.loot.WeaponLoot.Kind.WAND;
+            default -> null;
+        };
+    }
+
     /** Sold in one world's own shop and found nowhere else: not in chests, trades or crates. */
     public boolean shopOnly() {
         return switch (this) {
-            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT -> true;
+            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, REGULARIZATION, QUICK_DRAW -> true;
             default -> false;
         };
     }
@@ -139,7 +162,7 @@ public enum Passive {
             case FAN_OUT -> ItemServer.count(player, WEBHOOK) + ItemServer.count(player, AUTOCOMPLETE) + ItemServer.count(player, ORPHAN_PROCESS) > 0;
             case BUG_REPORT -> Procs.leavesEffects(player);
             // A second one opens nothing.
-            case SWAP_SPACE -> player.getInventory().countItem(ItemModule.item(this)) == 0;
+            case SWAP_SPACE, SITE_MAP -> player.getInventory().countItem(ItemModule.item(this)) == 0;
             default -> true;
         };
     }
@@ -158,6 +181,12 @@ public enum Passive {
             case LOW_LATENCY -> {
                 stat(sheet, Stat.ATTACK_SPEED, Op.ADD, n * ItemTuning.LOW_LATENCY_SPEED, n);
                 gun(player, "fire_rate", n * ItemTuning.LOW_LATENCY_SPEED);
+            }
+            case SHORTCUT -> legs(player, sheet, n * ItemTuning.SHORTCUT_SPEED);
+            case TURBO_BUTTON -> {
+                stat(sheet, Stat.ATTACK_SPEED, Op.ADD, n * ItemTuning.TURBO_SPEED, n);
+                gun(player, "fire_rate", n * ItemTuning.TURBO_SPEED);
+                legs(player, sheet, n * ItemTuning.TURBO_SPEED);
             }
             case LAZY_LOADING -> gun(player, "reload_speed_multiplier", n * ItemTuning.LAZY_LOADING_SPEED);
             // Luck helps here too, but ammo never gets freer than the item's own limit.
@@ -179,7 +208,7 @@ public enum Passive {
                 if (n == 0) Defences.shield(player, 0);
             }
             // They look at the rest of the build, so Specials works them out again all the time.
-            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, SWAP_SPACE -> Specials.apply(player, this, n);
+            case PRETRAINING, OVERFITTING, FROZEN_WEIGHTS, TOKEN_LIMIT, REGULARIZATION, SWAP_SPACE -> Specials.apply(player, this, n);
             default -> {}
         }
     }
@@ -207,6 +236,19 @@ public enum Passive {
     private void stat(StatSheet sheet, Stat stat, Op op, double value, double n) {
         if (n > 0) sheet.setModifier(source, stat, op, value);
         else sheet.removeModifiers(source);
+    }
+
+    /**
+     * Movement speed, as a share of what they have. The sheet has it for the inventory's numbers; what moves the player is
+     * vanilla's attribute, which their own client reads. Sprinting multiplies what this leaves.
+     */
+    private void legs(ServerPlayer player, StatSheet sheet, double amount) {
+        if (amount > 0) sheet.setModifier(source, Stat.MOVE_SPEED, Op.ADD, amount);
+        else sheet.removeModifiers(source);
+        AttributeInstance instance = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (instance == null) return;
+        if (amount > 0) instance.addOrUpdateTransientModifier(new AttributeModifier(source, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        else instance.removeModifier(source);
     }
 
     /**

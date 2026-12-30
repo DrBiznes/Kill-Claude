@@ -5,7 +5,6 @@ import com.killclaude.rooms.content.hub.HubKeepers;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubLighthouse;
 import com.killclaude.rooms.content.hub.HubMuseum;
-import com.killclaude.rooms.content.hub.HubTrophies;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Reachable;
 import com.killclaude.rooms.level.Site;
@@ -14,7 +13,6 @@ import com.killclaude.layout.Layers;
 import com.killclaude.world.hub.keepsakes.Bestiary;
 import com.killclaude.world.hub.keepsakes.Keepsakes;
 import com.killclaude.world.hub.keepsakes.RunLog;
-import com.killclaude.world.hub.keepsakes.Trophies;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -38,15 +36,14 @@ public final class KeepsakesGameTests {
             Site site = Levels.get(HubLayout.LAND.id(after)).join();
             Reachable reach = new Reachable(site).flood(BlockPos.containing(site.arrivals.get("in").pos()));
             String version = after ? " after" : " before";
-            for (String door : List.of("workshop", "museum", "trophies", "lighthouse", "lighthouse_top", "keepers")) {
+            for (String door : List.of("workshop", "museum", "museum_gallery", "lighthouse", "lighthouse_top", "keepers")) {
                 if (!reach.reached(BlockPos.containing(site.arrivals.get(door).pos()))) problems.add("nobody gets to " + door + version);
             }
             for (String person : List.of("tinkerer", "curator", "lighthouse_keeper")) {
                 if (!reach.canTouch(BlockPos.containing(site.labels.get(person)))) problems.add("nobody gets to the " + person + version);
             }
             for (HubMuseum.Case c : HubMuseum.CASES) if (!reach.canTouch(c.feet())) problems.add("nobody gets to the case at " + c.feet() + version);
-            // The upper ring is looked at from below.
-            for (BlockPos shelf : HubTrophies.SHELVES) if (!reach.canTouch(shelf) && !reach.canTouch(shelf.below(2))) problems.add("nobody gets to the shelf at " + shelf + version);
+            for (HubMuseum.Case c : HubMuseum.GALLERY) if (!reach.canTouch(c.feet())) problems.add("nobody gets to the gallery's place at " + c.feet() + version);
             for (BlockPos spot : HubKeepers.SPOTS) if (!reach.canTouch(spot)) problems.add("nobody gets to the Keeper at " + spot + version);
             for (BlockPos book : HubLighthouse.BOOKS) if (!reach.canTouch(book)) problems.add("nobody gets to the book at " + book + version);
             if (!reach.canTouch(HubLighthouse.LOG)) problems.add("nobody gets to the log" + version);
@@ -62,15 +59,29 @@ public final class KeepsakesGameTests {
         List<String> problems = new ArrayList<>();
         Language words = Language.getInstance();
         if (Keepsakes.exhibits().size() > HubMuseum.CASES.size()) problems.add(Keepsakes.exhibits().size() + " enemies and " + HubMuseum.CASES.size() + " cases in the museum (HubMuseum.CASES)");
-        int ring = HubTrophies.RING, upper = HubTrophies.SHELVES.size() - ring;
-        if (Keepsakes.bosses().size() > upper) problems.add(Keepsakes.bosses().size() + " bosses on a shelf for " + upper);
-        if (Trophies.ALL.size() > ring - 1) problems.add(Trophies.ALL.size() + " achievements on a shelf for " + (ring - 1));
-        if (Layers.ALL.size() > HubKeepers.SPOTS.size()) problems.add("more worlds than places for Keepers");
+        if (Keepsakes.bosses().size() > HubMuseum.GALLERY.size()) problems.add(Keepsakes.bosses().size() + " bosses and " + HubMuseum.GALLERY.size() + " places on the museum's gallery (HubMuseum.GALLERY)");
+        // A Keeper has a bay and things to say, or a place by the hearth while they unpack.
+        long unpacking = Layers.ALL.stream().filter(layer -> HubKeepers.BAYS.stream().noneMatch(bay -> bay.world().equals(layer.id()))).count();
+        if (unpacking > HubKeepers.SPARE.size()) problems.add(unpacking + " worlds without a bay and " + HubKeepers.SPARE.size() + " places by the hearth (HubKeepers.BAYS)");
+        List<String> said = new ArrayList<>(List.of("killclaude.keeper.any.1", "killclaude.keeper.any.lost", "killclaude.keeper.any.lost_once", "killclaude.keeper.any.party", "killclaude.keeper.any.again", "killclaude.keeper.any.every_branch"));
+        for (HubKeepers.Bay bay : HubKeepers.BAYS) {
+            com.killclaude.layout.Layer layer = Layers.find(bay.world());
+            if (layer == null) {
+                problems.add("a bay for " + bay.world() + ", which is no world");
+                continue;
+            }
+            said.add("killclaude.keeper." + bay.world() + ".1");
+            layer.branches().forEach(branch -> said.add("killclaude.keeper.branch." + branch.id()));
+            for (HubKeepers.Bay other : HubKeepers.BAYS) if (words.has("killclaude.keeper.talk." + bay.world() + "." + other.world() + ".1")) said.add("killclaude.keeper.talk." + bay.world() + "." + other.world() + ".2");
+        }
+        for (String key : said) {
+            if (!words.has(key)) problems.add("no text " + key + " (hub_keepers.json)");
+            else if (words.getOrDefault(key).length() > 60) problems.add(key + " is longer than a bubble holds");
+        }
         List<String> keys = new ArrayList<>();
         for (Enemy<?> enemy : Keepsakes.exhibits()) keys.add("killclaude.museum." + enemy.id().getPath());
         for (Enemy<?> boss : Keepsakes.bosses()) keys.add("killclaude.trophy.boss." + boss.id().getPath());
-        for (Trophies.Trophy trophy : Trophies.ALL) keys.addAll(List.of("killclaude.trophy." + trophy.id(), "killclaude.trophy." + trophy.id() + ".card"));
-        for (String key : keys) if (!words.has(key)) problems.add("no text " + key + " (hub_keepsakes.json)");
+        for (String key : keys) if (!words.has(key)) problems.add("no text " + key + " (hub_museum.json)");
         if (problems.isEmpty()) helper.succeed();
         else helper.fail(String.join("; ", problems));
     }

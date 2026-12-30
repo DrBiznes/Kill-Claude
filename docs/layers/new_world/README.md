@@ -1,6 +1,8 @@
 # Layer 4: New World
 
-**Design only. Nothing here is built, and nothing gets built yet** (james, 2026-12-28: "We are still in design doc development no creating stuff yet").
+**A future plan. Nothing here is built, and nothing gets built without asking james** (2026-12-28: "We are still in design doc development no creating stuff yet").
+
+**How firm it is** (james, 2026-12-29): New World "is a good idea", kept so that it isn't forgotten, and "plans can change": after a lot of play on 0.2.0 "we might want to change the layer 4 plan entirely". Two things he does not expect to change: the structure of the game, with one layer 4 that is always the same before the boss layer, and the other ending in §6.
 
 **What james asked for** (2026-12-28):
 

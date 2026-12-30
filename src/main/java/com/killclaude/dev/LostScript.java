@@ -27,14 +27,36 @@ final class LostScript {
 
     static void lost(Map<String, PlacedButton> buttons) {
         task(buttons, "count", () -> {
-            for (int i = 0; i < 5; i++) {
+            round(-0.2);
+        });
+        task(buttons, "castle", () -> round(-0.2));
+        task(buttons, "fires", () -> round(-0.2));
+        task(buttons, "echo", () -> {
+            then(100, p -> {});
+            for (int i = 0; i < 4; i++) {
                 int n = i;
-                click(() -> Vec3.atCenterOf(world(Lost.state().spot().round().get(n))).add(0, -0.2, 0), 2);
+                click(() -> Vec3.atCenterOf(world(Lost.state().spot().round().get(Lost.tune().get(n)))), 2);
             }
         });
-        task(buttons, "sand_letter", () -> click(() -> Vec3.atCenterOf(world(Lost.state().spot().letterbox().above())), 2.2));
-        task(buttons, "wait", () -> then(190, p -> {}));
         unpack(buttons);
+    }
+
+    /** Each of the five things round it, from the side it sits on: that is the ground somebody mowed. */
+    private static void round(double up) {
+        for (int i = 0; i < 5; i++) {
+            int n = i;
+            Supplier<Vec3> at = () -> Vec3.atCenterOf(world(Lost.state().spot().round().get(n))).add(0, up, 0);
+            then(5, p -> {
+                if (!there()) return;
+                Vec3 to = at.get(), feet = Vec3.atBottomCenterOf(world(Lost.state().spot().feet()));
+                Vec3 from = to.add(feet.subtract(to).multiply(1, 0, 1).normalize().scale(1.7));
+                p.teleportTo(p.serverLevel(), from.x, feet.y, from.z, Set.of(), 0, 30);
+            });
+            for (int j = 0; j < 5; j++) then(1, p -> aim(p, q -> at.get(), q -> there()));
+            then(1, p -> PlaygroundSelfTest.holdUse = aim(p, q -> at.get(), q -> there()));
+            then(2, p -> PlaygroundSelfTest.holdUse = false);
+            then(12, p -> {});
+        }
     }
 
     /** Three bundles at the ranch, and one of them opened. */
@@ -73,11 +95,11 @@ final class LostScript {
         work.run();
         then(20, p -> check(id + " is done", there() && Lost.state().helped(), String.valueOf(Lost.state())));
         then(60, p -> {});
-        // On its way home, at the monument.
+        // It follows whoever helped it, also to the monument.
         then(10, p -> {
             if (there()) p.teleportTo(p.serverLevel(), world(BlockPos.ZERO).getX() + 6.5, world(RunManager.current().hub().site.monument.get(1)).getY(), world(BlockPos.ZERO).getZ() + 11.5, Set.of(), 180, 20);
         });
-        then(80, p -> check(id + " waits at the monument", there() && Lost.state().body() != null && Lost.state().body().distanceTo(p) < 12, String.valueOf(Lost.state())));
+        then(80, p -> check(id + " follows to the monument", there() && Lost.state().body() != null && Lost.state().body().distanceTo(p) < 12, String.valueOf(Lost.state())));
         then(5, p -> RunManager.quit());
         then(300, p -> {});
     }

@@ -81,6 +81,9 @@ public final class SnowGlobe {
                 .camera("shop_shelves", -30, 14, 30, 10, 28, -45)
                 .camera("foot", 14, 7, 10, -8, 2, -6)
                 .camera("garden", 2, 13, 20, 0, 13, -14)
+                .camera("way_in", -44, 4, 0.5, -20, 3, 0.5)
+                .camera("stair_top", 4, 16, 6, -10, 9, 0)
+                .camera("foot_room", -15, 6, 9, 8, 2, -8)
                 .camera("pond", -3, 15, -5, 6, 10, 16)
                 .camera("house", 3, 12, -11, -4, 11, -16)
                 .camera("wool", -6, 15, -51, 2, 11, -60);
@@ -112,10 +115,19 @@ public final class SnowGlobe {
         }
 
         // West entrance arch facing approach (61, 63, -14)
+        int kx = cx, kz = cz - 6;
         int doorX = cx - 23; // 69
         s.clear(doorX - 3, footFeet, cz - 2, doorX + 6, footFeet + 4, cz + 2);
         s.box(doorX - 3, cy, cz - 3, doorX + 6, cy, cz + 3, Blocks.SPRUCE_PLANKS);
         s.set(doorX, footFeet + 5, cz, Blocks.OCHRE_FROGLIGHT);
+        // A runner from the shop's door straight to the arch, two lamps at it, and its name over it: the way in is under the globe.
+        s.box(-CurioShop.HALF + 1, cy, cz - 1, doorX - 3, cy, cz + 1, Blocks.RED_WOOL);
+        for (int x = -CurioShop.HALF + 4; x < doorX - 3; x += 5) for (int side : new int[] {-2, 2}) s.set(x, cy, cz + side, BuildingBlocks.PANEL_BRASS.get());
+        for (int side : new int[] {-4, 4}) {
+            s.box(doorX - 4, footFeet, cz + side, doorX - 4, footFeet + 2, cz + side, BuildingBlocks.PANEL_BRASS.get());
+            s.set(doorX - 4, footFeet + 3, cz + side, Blocks.OCHRE_FROGLIGHT);
+        }
+        s.text(doorX - 6, footFeet + 2, cz, "killclaude.text.snow_globe.in");
 
         // Room 1 music-box crank + wide stair rising from the foot (y=63) up to the globe floor (y=72)
         for (int step = 0; step < 9; step++) {
@@ -138,12 +150,6 @@ public final class SnowGlobe {
 
         // 3. Flat snowy globe floor + central ice pond (never blue ice!) + warm flush lights
         s.fill(Sdf.cylinder(cx + 0.5, cz + 0.5, r - 1.5, floorY, floorY), Frost.SNOW);
-        // Re-carve headroom above every stair step (cx - 14..cx - 6) while keeping each step solid!
-        for (int step = 0; step < 9; step++) {
-            int sx = cx - 14 + step;
-            s.box(sx, footFeet + step, cz - 2, sx, footFeet + step, cz + 2, Blocks.SPRUCE_PLANKS);
-            s.clear(sx, footFeet + step + 1, cz - 2, sx, floorY + 5, cz + 2);
-        }
         for (int x = cx - 12; x <= cx + 12; x++) {
             for (int z = cz - 4; z <= cz + 12; z++) {
                 if (Math.hypot(x - cx, z - (cz + 4)) <= 10.0) {
@@ -151,6 +157,17 @@ public final class SnowGlobe {
                 }
             }
         }
+        // The stair's well, cut last: the snow and the pond's ice have just been laid over it, and that shut the way up.
+        for (int step = 0; step < 9; step++) {
+            int sx = cx - 14 + step;
+            s.box(sx, footFeet + step, cz - 2, sx, footFeet + step, cz + 2, Sculpt.facing(Blocks.SPRUCE_STAIRS, Direction.EAST));
+            if (step > 0) s.box(sx, footFeet + step - 1, cz - 2, sx, footFeet + step - 1, cz + 2, Blocks.SPRUCE_PLANKS);
+            s.clear(sx, footFeet + step + 1, cz - 2, sx, floorY + 5, cz + 2);
+        }
+        // Brass round the well, flush with the snow: where you came up is where you go back down.
+        for (int x = cx - 15; x <= cx - 5; x++) for (int z : new int[] {cz - 3, cz + 3}) s.set(x, floorY, z, BuildingBlocks.PANEL_BRASS.get());
+        for (int z = cz - 2; z <= cz + 2; z++) s.set(cx - 15, floorY, z, BuildingBlocks.PANEL_BRASS.get());
+        s.text(kx + 2, floorFeet, kz, "killclaude.text.snow_globe.key");
         for (int a = 0; a < 12; a++) {
             double ang = a * Math.PI * 2.0 / 12.0;
             s.set(cx + (int) Math.round(Math.cos(ang) * 16), floorY, cz + (int) Math.round(Math.sin(ang) * 16), Blocks.OCHRE_FROGLIGHT);
@@ -172,7 +189,6 @@ public final class SnowGlobe {
         });
 
         // 5. Central brass shake key at (cx, floorFeet, cz - 6) (in easy reach of the whole pond!)
-        int kx = cx, kz = cz - 6;
         s.set(kx, floorFeet, kz, Blocks.GOLD_BLOCK);
         s.set(kx, floorFeet + 1, kz, Blocks.LEVER.defaultBlockState()
                 .setValue(BlockStateProperties.ATTACH_FACE, AttachFace.FLOOR)
@@ -250,6 +266,9 @@ public final class SnowGlobe {
                 player -> {}));
 
         site.arrival("boss", hx + 0.5, floorFeet + 4, hz + 5.5, 0);
+        site.hints(ID).step("foot", live -> !live.facts().has(ID, "foot")).step("garden", live -> !live.isCleared("globe_garden"))
+                .step("shelf", live -> !live.facts().has(ID, "shelf")).step("whiteout", live -> !live.isCleared("globe_whiteout"))
+                .step("boss", live -> !live.isCleared("globe_boss")).step("wool", live -> true);
     }
 
     /** Panels between brass ribs with the town's band over them, the same inside and out, and rings of darker wood in the floor. */
@@ -344,6 +363,7 @@ public final class SnowGlobe {
         s.clear(hx + 3, feet + 3, hz, hx + 4, feet + 3, hz + 3);
         for (int step = 0; step < 3; step++) s.box(hx + 3, feet, hz + 2 - step, hx + 4, feet + step, hz + 2 - step, Blocks.BOOKSHELF);
         site.supply("globe_attic", hx - 3, feet + 4, hz - 2, Direction.EAST, SupplyKind.SUPPLY);
+        s.text(hx + 1, feet, hz, "killclaude.text.snow_globe.shelf");
 
         // The lookout.
         s.box(hx - 5, feet + 3, hz + 5, hx + 5, feet + 3, hz + 7, Blocks.SPRUCE_PLANKS);

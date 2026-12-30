@@ -3,6 +3,7 @@ package com.killclaude.items.client;
 import com.killclaude.KcIds;
 import com.killclaude.items.Hotfix;
 import com.killclaude.items.ItemModule;
+import com.killclaude.items.ItemTuning;
 import com.killclaude.items.tool.HookLoose;
 import com.killclaude.net.KcNetwork;
 import java.util.Set;
@@ -19,6 +20,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
@@ -36,6 +38,7 @@ public final class ItemsClient {
         PackSlots.init();
         SwapClient.init(modBus);
         TierLook.init(modBus);
+        modBus.addListener(ProcParticle::register);
         TokensPayload.onReceive = ItemHud::set;
         KcNetwork.onHookLoose = payload -> HookLoose.told(payload.bodies());
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
@@ -53,6 +56,12 @@ public final class ItemsClient {
             ItemProperties.register(ItemModule.TOKEN_COIN.get(), KcIds.id("letter"),
                     (stack, level, holder, seed) -> Math.floorMod(seed, TOKEN_LETTERS) / (float) TOKEN_LETTERS);
         }));
+        // Drinking slows you less than vanilla does: the game takes a fifth of the keys right after this, so they go in larger.
+        NeoForge.EVENT_BUS.addListener((MovementInputUpdateEvent event) -> {
+            if (!event.getEntity().isUsingItem() || !event.getEntity().getUseItem().is(ItemModule.HOTFIX.get()) || event.getEntity().isPassenger()) return;
+            event.getInput().forwardImpulse *= ItemTuning.HOTFIX_DRINK_SPEED / 0.2f;
+            event.getInput().leftImpulse *= ItemTuning.HOTFIX_DRINK_SPEED / 0.2f;
+        });
         NeoForge.EVENT_BUS.addListener(HookClient::fov);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> HookClient.preTick());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> HookClient.updateAim());
@@ -63,7 +72,7 @@ public final class ItemsClient {
         });
     }
 
-    /** Its charges, where a stack has its count. Red when there are none. */
+    /** Its drinks, where a stack has its count. Red when there are none. */
     private static boolean charges(GuiGraphics g, Font font, ItemStack stack, int x, int y) {
         int charges = Hotfix.of(stack).charges();
         String text = Integer.toString(charges);

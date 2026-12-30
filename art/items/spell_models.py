@@ -99,6 +99,21 @@ def wands():
         e += [box(8 + s * 3.1, 17, 8, 1.1, 7, 1.5, "steel"), box(8 + s * 2.7, 20.8, 8, 1.5, 1.1, 1.3, "brass"), box(8 + s * 2.0, 17.6, 8, 0.9, 0.5, 0.5, "shock")]
     save("spark_wand", e + gem(17.6, 2.3, "shock"), WAND)
 
+    # Prompt: an ivory rod with the cursor of a prompt for a head: an angle bracket of brass and a bar of light after it.
+    e = shaft("ivory", "brass", 13)
+    e += [box(8, 13.4, 8, 3, 1, 2, "brass")]
+    e += [box(5.6, 18.6, 8, 1.2, 3.6, 1.4, "brass", ("z", -45)), box(5.6, 16.2, 8, 1.2, 3.6, 1.4, "brass", ("z", 45))]
+    e += [box(9.8, 15.4, 8, 3.6, 1.1, 1.4, "light"), box(9.8, 15.4, 8, 3.0, 0.7, 1.9, "light")]
+    save("prompt_wand", e, WAND)
+
+    # Stack Overflow: plates stacked on a steel rod, each wider than the one below, and the top ones sliding off.
+    e = shaft("steel", "brass", 12)
+    for i in range(5):
+        e += [box(8 + (0, 0, 0.3, 1.0, 2.2)[i], 13 + i * 2.1, 8, 3 + i * 1.1, 1.3, 3 + i * 1.1, "shock" if i % 2 == 0 else "steel", ("z", -22.5) if i == 4 else None)]
+        e += [box(8 + (0, 0, 0.3, 1.0, 2.2)[i], 13.9 + i * 2.1, 8, 2 + i * 0.8, 0.5, 2 + i * 0.8, "brass")]
+    e += [box(12.4, 23.6, 8, 1.2, 1.2, 1.2, "shock", ("z", 45)), box(13.8, 25.8, 8, 0.8, 0.8, 0.8, "shock", ("z", 45))]
+    save("stack_overflow", e, WAND)
+
     # Ember: charred wood split open at the top round a live coal.
     e = shaft("char", "brass", 13)
     e += [box(8.6, 6.4, 8.55, 0.4, 5, 0.5, "fire"), box(7.4, 9.4, 7.45, 0.4, 4, 0.5, "fire")]
@@ -179,6 +194,129 @@ def dark_mode():
     w.write(WAND, credit="art/items/spell_models.py")
 
 
+def _rod(w, body, trim, grip="lL"):
+    """The shared handle: 19 pixels from y 12 down, a wrapped grip, three bands of `trim`. body, trim, grip: two letters each, dark then light."""
+    a, b = body
+    rows = [a + b, a + a, b + a, trim, a + a, a + b, b + a, trim] + [grip, grip[::-1], grip[1] * 2] * 2 + [grip, trim, a + a, a + b, trim]
+    w.draw("\n".join(rows), {trim[0]: 2.2, trim[1]: 2.2, "*": 1.6}, (8, 12, 7), glows=())
+
+
+def _head(w, art, thick, top, glows=frozenset("tw"), turn=None, x=8, z=8):
+    """A drawing that faces the holder, its middle on the rod."""
+    n = max(map(len, art.strip("\n").split("\n")))
+    w.draw(art, thick, (x + n / 2, top, z), "front", turn, glows)
+
+
+def _ring(n, edge, core=None, hole=None):
+    """A round ring n pixels across."""
+    rows, m = [], (n - 1) / 2
+    for y in range(n):
+        row = ""
+        for x in range(n):
+            r = math.hypot(x - m, y - m)
+            row += "." if r > m + 0.35 or (hole is not None and r < hole) else edge if r > m - 0.75 or core is None else core
+        rows.append(row)
+    return "\n".join(rows)
+
+
+def callback():
+    """An ivory rod that holds a ring of light on edge, and a smaller ring of brass inside it turned the other way: what you send comes back."""
+    w = Weapon("callback")
+    _rod(w, "nN", "gG")
+    _head(w, "gGGGg\n.gGg.", {"*": 2.6}, 14)
+    _head(w, _ring(11, "w", "t", 3.6), {"w": 0.8, "t": 1.2}, 25)
+    w.draw(_ring(5, "G", "g", 1.2), {"*": 0.9}, (8, 22, 5.5), glows=())
+    w.draw("w", {"*": 1.4}, (8, 20, 7.5))
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
+def bubble_sort():
+    """A bubble pipe of silver with a brass hoop, one bubble still in it and three on their way out, small to big."""
+    w = Weapon("bubble_sort")
+    _rod(w, "vV", "gG")
+    _head(w, "gGGGg\n.gGg.", {"*": 2.4}, 13.5)
+    _head(w, _ring(7, "g", "G", 2.4), {"*": 1.1}, 20.5, glows=())
+    bubble = lambda n: _ring(n, "A", "M")
+    for n, x, y, z in ((4, 8, 19, 8), (2, 10.5, 22.5, 8), (3, 5.5, 25.5, 7), (5, 9, 30, 8.5)):
+        _head(w, bubble(n) if n > 2 else "MA\nAA", {"*": max(1, n - 1)}, y, {"M"}, x=x, z=z)
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
+def extended_thinking():
+    """A short bow of brass across a wooden rod, and an arrow of light drawn on it, longer than the wand is wide."""
+    w = Weapon("extended_thinking")
+    _rod(w, "lL", "gG", "cC")
+    _head(w, """
+G...........G
+g...........g
+bg.........gb
+.bgG.....Ggb.
+...gGGGGGg...
+.....bgb.....
+""", {"*": 1.5}, 18, glows=())
+    _head(w, "N" * 11, {"*": 0.4}, 17, glows=(), z=8.9)
+    _head(w, "..w..\n.wtw.\nwwtww\n..t..\n" + "..t..\n" * 9 + ".ttt.\n.t.t.", {"w": 0.8, "t": 1}, 29, z=8.8)
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
+def spin_lock():
+    """A steel rod with vanes wound round its head like a turbine, each turned a little further than the one below, and a stone of light on top."""
+    w = Weapon("spin_lock")
+    _rod(w, "aA", "vV")
+    _head(w, "vVMVv\n.vVv.", {"*": 2.6}, 14, glows=())
+    for i, angle in enumerate((-45, -22.5, 0, 22.5, 45)):
+        n, y = 11 - 2 * i if i < 4 else 3, 15.5 + i * 2
+        vane = "\n".join("".join("A" if (x + y_) % 3 else "a" for x in range(n)) for y_ in range(n))
+        cross = "\n".join("".join(c if abs(x - n // 2) < 1 or abs(y_ - n // 2) < 1 else "." for x, c in enumerate(r)) for y_, r in enumerate(vane.split("\n")))
+        w.draw(cross, {"*": 0.8}, (8 - n / 2, y, 8 - n / 2), "top", ("y", angle, (8, y, 8)), glows=())
+    w.draw("\n".join(["Aa"] * 10), {"*": 1.4}, (8, 24, 7), glows=())
+    w.ball((8, 26.5, 8), ("wwt\nwtt\nttq", "wwt\nwtt\nttq", "www\nwwt\nwtt"))
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
+def floating_point():
+    """A silver rod whose head has let go of it: a dark stone hangs free over the tip in a tilted ring of light, and crumbs hang round it."""
+    w = Weapon("floating_point")
+    _rod(w, "vV", "aA")
+    _head(w, "V...V\nvVMVv\n.vVv.", {"*": 2.8}, 15, glows=())
+    w.ball((8, 21, 8), ("dDDd\nDddf\ndddf\ndfff", "DDdd\nDddf\nddff\ndfff", "DDDd\nDDdd\nDddd\ndddf"))
+    w.draw(_ring(13, "M", None, 0), {"*": 0.7}, (1.5, 21, 1.5), "top", ("z", 22.5, (8, 21, 8)), glows={"M"})
+    for x, y, z in ((3, 27, 8), (12.5, 28.5, 6.5), (10, 16.5, 11), (5, 17.5, 5)):
+        _head(w, "V", {"*": 1}, y, glows=(), x=x, z=z)
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
+def overclock():
+    """A burnt rod with a heat sink for a head. The fins can't keep up: there is fire between them and out of the top."""
+    w = Weapon("overclock")
+    _rod(w, "fd", "aA", "dD")
+    fire = set("OGC")
+    _head(w, "aAAAa\n.aAa.", {"*": 2.8}, 14, glows=())
+    w.draw("\n".join(["OG", "GO", "CO", "OC", "GO", "OG"] * 2), {"*": 2}, (8, 26, 7), glows=fire)
+    for i in range(6):
+        n = 7 if i % 2 == 0 else 6
+        fin = "\n".join("".join("A" if x in (0, n - 1) or y in (0, n - 1) else "a" for x in range(n)) for y in range(n))
+        w.draw(fin, {"*": 0.8}, (8 - n / 2, 14 + i * 2, 8 - n / 2), "top", glows=())
+    _head(w, "..G..\n.GO..\n.OGO.\nOGCGO\n.OCO.", {"O": 1.4, "*": 1.8}, 31, fire)
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
+def cutting_edge():
+    """A Legendary: the hilt of a sword, with a short blade of light where the steel should be. The rest of it comes when called."""
+    w = Weapon("cutting_edge")
+    _rod(w, "nN", "gG", "cC")
+    _head(w, """
+G.........G
+gG.......Gg
+bgGGGtGGGgb
+..bggwggb..
+....bgb....
+""", {"t": 3.4, "w": 3.4, "*": 2.4}, 16)
+    blade = ["..w..", ".wtw.", ".wtw."] + ["wtqtw" if i % 4 else "wtttw" for i in range(11)] + [".wtw."]
+    _head(w, "\n".join(blade), {"w": 0.6, "t": 1, "q": 1.4}, 31.5, frozenset("twq"))
+    w.write(WAND, credit="art/items/spell_models.py")
+
+
 def book(name, cover, trim, emblem):
     e = [box(8, 8, 9.9, 11, 14, 0.8, cover), box(8, 8, 6.1, 11, 14, 0.8, cover), box(2.7, 8, 8, 0.9, 14, 4.6, cover), box(8.1, 8, 8, 10, 12.8, 3.1, "page")]
     e += [box(2.6, y, 8, 1.3, 0.9, 4.9, trim) for y in (3.5, 8, 12.5)]
@@ -229,6 +367,8 @@ texture()
 wands()
 heavy_load()
 dark_mode()
+for wand in (callback, bubble_sort, extended_thinking, spin_lock, floating_point, overclock, cutting_edge):
+    wand()
 books()
 for name, (glyph, ink, bright) in GLYPHS.items():
     scroll(name, glyph, ink, bright)

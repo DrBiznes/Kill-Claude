@@ -56,7 +56,7 @@ widens a little with speed, less with the FOV Effects setting turned down.
 
 It is a **tool**: granted by a wing, never dropped, given back within a second if lost. Kept for the run today; it is to stay in its branch (COMBAT §2.7).
 
-**Healing.** One item, the Hotfix, with charges and a version: COMBAT §2.9. `items/Hotfix` holds its state (`killclaude:hotfix` on the stack) and is the only
+**Healing.** One item, the Hotfix, with charges and a version: COMBAT §2.9. `HotfixItem` is a vanilla drink (`UseAnim.DRINK`), not an action item, so the client needs no code for it but the walking speed in `ItemsClient`. `items/Hotfix` holds its state (`killclaude:hotfix` on the stack) and is the only
 place that changes it. `RefillItem` is a Patch or an Update; both go into the Hotfix as they are picked up. Every heal goes through `CombatApi.heal`.
 You see the effect of a heal at your feet and friends see hearts over your head: hearts at eye level hid the enemy.
 
@@ -76,6 +76,8 @@ inventory become a container.
 |---|---|---|
 | Headroom | Common | +1 heart |
 | Low Latency | Common | +10% attack speed and gun fire rate |
+| Shortcut | Common | +12% movement speed |
+| Turbo Button | Common | +6% movement speed, attack speed and gun fire rate |
 | Autocomplete | Uncommon | Every 4th hit fires a 4-damage bolt at the nearest enemy within 12 blocks |
 | Stack Trace | Common | Enemies you hit take +10% from everyone for 5 s |
 | Warm Cache | Common | A kill takes 0.5 s off every wand cooldown |
@@ -88,7 +90,7 @@ inventory become a container.
 | Bounce Buffer | Uncommon | Wall Kick: jump at a wall in the air. After a kick +15% damage for 3 s |
 | Skip Connection | Uncommon | Leap: jump while sprinting |
 | Retry | Common | 15% chance a shot uses no ammo |
-| Pretraining, Overfitting, Frozen Weights, Token Limit | Rare | Only in the locals' shops: `items/Specials`, numbers in [../LOCALS.md](../LOCALS.md) §4 |
+| Pretraining, Overfitting, Frozen Weights, Token Limit, Regularization | Rare | Only in the locals' shops: `items/Specials`, numbers in [../LOCALS.md](../LOCALS.md) §4 |
 | Zero-Shot | Rare | Your first hit on a full-health enemy crits |
 | Tail Call | Uncommon | Jump as you land and you keep your speed; double jumps push harder. COMBAT §2.5. Runs on the client: `MovesPayload` carries the count |
 | Attention Head | Rare | An orb over your right shoulder shoots the enemy you look at, twice a second, within 24 blocks. 3 damage, rising to 8 over six shots at the same enemy. Looking away for up to a second keeps it |
@@ -169,11 +171,11 @@ gets is Claude's call. Built 2026-12-27, awaiting playtest.
 | Head | Headroom: a monitor on top. Zero-Shot: a crosshair over the right eye. Critical Path: a red lens over the left. Fan-Out: three rockets spread behind it |
 | Beside the head | Attention Head, floating on the right; Cascading Failure, a warning sign floating on the left. Chain of Thought, three thoughts rising behind. Lucky Seed, a clover behind the right ear; Bug Report, a beetle on the back of the head. Rounding Ring in the left ear, Cherry-Pick over it. Broadcast Storm, a coil floating by the left hip |
 | Shoulders | Air Gap right, Autocomplete left |
-| Arms | Retry right, Backprop left |
+| Arms | Retry right with the Turbo Button on the front under it, Backprop left |
 | Chest, belt, back | Heartbeat Pendant, Grace Period as a pin on the right, Failover Necklace at the collar, Hot Reload as a badge, Blast Radius as a round bomb, High Confidence as a small gauge, Burn Rate as two exhausts on the lower back, Orphan Process as three bolts floating behind, Fine-Tune as the buckle, Swap Space as a pocket beside it, Warm Cache as a backpack, Tail Call as a tail |
 | Hands and wrists | Checksum Ring on the left hand, Rate Limit Bracelet on the right wrist. A second copy goes on the other side. Above them Firewall Bracelet right, Circuit Breaker left |
 | Hips | Backport, Rollback |
-| Thighs | Stack Trace and Drop Table right, Lazy Loading, Memory Leak and, at the back, Webhook left |
+| Thighs | Stack Trace and Drop Table right, Lazy Loading, Memory Leak and, at the back, Webhook left. Shortcut on the outside of the left, under Lazy Loading |
 | Knees and shins | Bounce Buffer, a spring on each knee. Warm Boot Band round the right leg under it, Cold Boot Band round the left. Positive Feedback on the right shin, Segfault on the left |
 | Feet | Backoff Anklet on the left ankle, Low Latency on the outside of both, Gradient Descent on both toes, Skip Connection as wings on the heels |
 
@@ -243,7 +245,7 @@ Icons and the Hookshot's marks are pixel art drawn by `art/items/item_sprites.py
   Tokens; healing; hearts; loot.
 - **Real client**, `KC_SELFTEST_ONLY=items`: every button of the Items console, a Hookshot ride to an
   anchor, the rope, the Token count, reset.
-- **Real client**, `KC_SELFTEST_ONLY=healing`: the Hotfix held down with the real key until it is empty, then a Patch, an Update and Backport.
+- **Real client**, `KC_SELFTEST_ONLY=healing`: the Hotfix drunk with the real key until it is empty, then a Patch, an Update and Backport, the last seen from the front.
   Its other rules are in `dev/HotfixGameTests`. **Not checked:** how it feels in a fight, its sounds, two players.
 - **Real client**, `KC_SELFTEST_ONLY=hookshot`: an off-aim shot, the throw, the brake, the whole range at speed,
   and screenshots of the marks and the model. `runRunSelfTest -Pwing=line_of_sight` crosses every gap of the

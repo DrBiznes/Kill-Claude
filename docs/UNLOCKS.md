@@ -90,20 +90,22 @@ The id is the passive's, the gun build's, or otherwise the item's. The hint, the
 
 **A new way to give items** asks `ItemPool.allows(id)`. Leave the tier's odds alone.
 
-## 4. The storage hall
+## 4. The great hall
 
-On the new land, plot `storage` ([HUB.md](HUB.md) §2). `HubStorage` builds it; `meta/unlock/client/Collection` draws what hangs in it on each player's own screen.
+On the hub's biggest plot, `class_hall` ([HUB.md](HUB.md) §2b). `HubStorage` builds it; `meta/unlock/client/Collection` draws what hangs in it on each player's own screen.
 
-- **Weapons** on the left, **Common and Uncommon items** ahead, **Rare and Legendary items** on the right, common first. Once a wall has more things than barrels they hang closer and smaller (`HubStorage.Wall.cell`), so there is room for 85, 125 and 85. A game test fails when a wall is full.
+- **Three aisles:** weapons on the left as you come in, Common and Uncommon items on the right, Rare and Legendary items at the head, common first from the left. Each has barrels five high on three walls (`HubStorage.Aisle`).
+- **Room for twice what there is.** Things hang with a barrel between them while they can, then side by side, and only then closer and smaller. A game test fails when an aisle has room for less than twice its things, or when they no longer fit at full size. Today that is 61 weapons and 33 items in aisles that hold 125 at full size and 423 at their smallest, and 21 rare items in one that holds 75 and 243. So an aisle fails its test at 125 or 75 things, and the answer then is to let them hang closer, which is one line of the test.
 - **An unlocked item** shows itself with an edge in its tier's colour. Look at it to read its name, tier and what it does.
 - **A locked one** is a gray shape. Look at it for the hint and how far you are.
-- Over the door stands how many you have.
-- **The training ground** beside it has the weapons the host has unlocked.
+- **An aisle's name and count** hang over its end wall for whoever stands in it. Nothing floats over the door.
+- **The storekeeper's ledger** is the same as a list: click him. A page for each aisle, with *all*, *to do* and *done*. It reads the same data as the pause menu's Achievements.
+- **The practice range** beside it hands out what **you** have unlocked, to try in the hub ([HUB.md](HUB.md) §2c).
 
 ## 5. Trying and testing it
 
-- **Playground:** The hub, ITEM UNLOCKS. Everything there is on a copy.
+- **Playground:** The hub, ITEM UNLOCKS: *Great hall* and *The ledger* lead there. Everything there is on a copy.
 - **Its buttons:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=unlocks scripts/cloud-client.sh`.
-- **The hall in the game:** `scripts/cloud-client.sh runHubSelfTest -Pland=unlocks` photographs it with nothing unlocked, earns one item and then all.
+- **The hall in the game:** `scripts/cloud-client.sh runHubSelfTest -Pland=unlocks` photographs it with nothing unlocked, earns one item and then all, and opens the ledger and the kit teachers' screen.
 - **Game tests:** `UnlockGameTests`. 21,000 rolls never give a locked item and give every other one.
 - **Not tried:** two real players with different unlocks in one run.

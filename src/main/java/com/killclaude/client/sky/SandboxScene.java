@@ -19,11 +19,10 @@ final class SandboxScene extends Scene {
     private static final double LAWN = 60, BOARDS = Sandbox.FRAME + 6, FENCE = 430, END = 900;
     private static final int GRASS = 0x6DA13F, GRASS2 = 0x7BB04A, EARTH = 0x6B4A2F, PLANK = 0xF3EFE4, BARK = 0x6E4A2C, LEAVES = 0x4C8A36, LEAVES2 = 0x5B9A3E, BRICK = 0xC8694B, WALL = 0xF2DDB0, ROOF = 0x9C4433, GLASS = 0x9CC9E8, FRAME = 0xFBF8EE, FUR = 0x4A4A52;
     private static final Vec3 CAT = new Vec3(170, LAWN + 84, -FENCE);
-    private static final Vec3 DUSTY = new Vec3(0.88, 0.75, 0.53), GRAINS = new Vec3(0.97, 0.88, 0.68);
+    private static final Vec3 DUSTY = new Vec3(0.88, 0.75, 0.53);
 
     private final FarLevel level = new FarLevel("sandbox", new Vector3f(1, 1, 1));
     private final HighClouds clouds = new HighClouds(0x5A2D, 420, 0.34f, 0.06f);
-    private final Flakes sand = new Flakes(new Flakes.Kind(26, 0.045f, 0.32f, 0, true), 3600, 0x5A4DL);
     private final Dust dust = new Dust(0xD15L);
     private @Nullable VertexBuffer garden, tail;
 
@@ -67,12 +66,17 @@ final class SandboxScene extends Scene {
         double gust = gust();
         Vec3 wind = new Vec3(0.28 + 0.4 * gust, -0.02, 0.1 + 0.16 * gust);
         dust.draw(frame, gust, wind, DUSTY);
-        sand.draw(frame, 0.03 + 0.97 * gust, wind, GRAINS, (float) (0.4 + 0.45 * gust));
     }
 
     /** 0 while it is calm, 1 in a sandstorm. */
     private static double gust() {
-        return Mth.clamp((Skies.strength(Weather.SAND) - Weather.SAND.least) / (1 - Weather.SAND.least), 0, 1);
+        return Weather.SAND.gust(Skies.time());
+    }
+
+    /** The grains that fly are the game's weather for a desert. */
+    @Override
+    float rain() {
+        return (float) gust();
     }
 
     private static VertexBuffer garden() {

@@ -98,6 +98,13 @@ item("low_latency", [  # a lightning bolt
     "....kYYyyk......", "....kYyyykkkk...", "...kYYyyyyyyk...", "...kkkkkYyyk....",
     "......kYyyk.....", ".....kYyyk......", ".....kYyk.......", "....kYyk........",
     "....kyk.........", "....kk..........", "................", "................"])
+item("shortcut", [  # a key with the arrow that a shortcut's icon has
+    "................", ".kkkkkkkkkkkkkk.", ".kwwwwwwwwwwwWk.", ".kwwwwwddddddWk.", ".kwwwwwwwwtddWk.", ".kwwwwwwwtdwdWk.",
+    ".kwwwwwwtdwwdWk.", ".kwwwwwtdwwwdWk.", ".kwwwwtdwwwwwWk.", ".kwwwtdwwwwwwWk.", ".kwwwdwwwwwwwWk.", ".kwwwwwwwwwwwWk.",
+    ".kWWWWWWWWWWWWk.", ".kggggggggggggk.", ".kkkkkkkkkkkkkk.", "................"])
+item("turbo_button", [  # the button old computers had on the front, pressed in and lit
+    "................", ".kkkkkkk", ".kGGGGGG", ".kGggggg", ".kGggkkk", ".kGgkaAA", ".kGkaAAa", ".kGkaAaa",
+    ".kGkaaaa", ".kGkqaaa", ".kGgkqqq", ".kGggkkk", ".kGgyYyg", ".kGggggg", ".kkkkkkk", "................"])
 item("autocomplete", [  # a tab key with an arrow
     "................", "................", "kkkkkkkk", "kwwwwwww", "kwWWWWWW",
     "kwWWWWWWWkWkWWWk", "kwWWWWWWWkkWkWWk", "kwWkkkkkkkkkkkWk", "kwWWWWWWWkkWkWWk", "kwWWWWWWWkWkWWWk",
@@ -177,6 +184,23 @@ item("swap_space", [  # a pocket with two arrows that change places
     "................", ".kkkkkkkkkkkkkk.", ".kbbbbbbbbbbbBk.", ".kbkkkkkkkkkkBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.",
     ".kbbbbbbbttbbBk.", ".kbttttttTttbBk.", ".kbbbbbbbttbbBk.", ".kbbbaabbbbbbBk.", ".kbaaAaaaaaabBk.", ".kbbbaabbbbbbBk.",
     ".kbbbbbbbbbbbBk.", ".kBBBBBBBBBBBBk.", ".kkkkkkkkkkkkkk.", "................"])
+# One for each sort of weapon: finds lean that way.
+item("close_reading", [  # a magnifying glass over a blade
+    "................", "....kkkkk.......", "...kCCCCCk......", "..kCkgGkCCk.....", "..kCkgGkCCk.....", "..kCkgGkCCk.....",
+    "..kCCkgkCCk.....", "...kCCkCCk......", "....kkkkkbk.....", ".........kbk....", "..........kbk...", "...........kbk..",
+    "............kbk.", ".............kk.", "................", "................"])
+item("bullet_points", [  # three bullets, each beside its line
+    "................", ".kkk............", "kyYYk.kkkkkkkk..", "kyyok.kwwwwwwk..", ".kkk..kkkkkkkk..", "................",
+    ".kkk............", "kyYYk.kkkkkkkk..", "kyyok.kwwwwwwk..", ".kkk..kkkkkkkk..", "................", ".kkk............",
+    "kyYYk.kkkkkk....", "kyyok.kwwwwk....", ".kkk..kkkkkk....", "................"])
+item("spell_check", [  # a wand that ticks a box
+    "................", "............kk..", "...........kVVk.", "..........kVvk..", ".kkkkkkkkkuvk...", ".kwwwwwwkuvkk...",
+    ".kwwwwwkuvkwk...", ".kwlwwkuvkwwk...", ".kwllkuvkwwwk...", ".kwwllukwwwwk...", ".kwwwlwwwwwwk...", ".kwwwwwwwwwwk...",
+    ".kkkkkkkkkkkk...", "................", "................", "................"])
+item("site_map", [  # a folded map with a chest marked on it and a dotted way there
+    "................", ".kkkk.kkkk.kkkk.", ".kwwwkWWWkwwwwk.", ".kwkwkWWWkwyywk.", ".kwwkkWkWkwyywk.", ".kwwwkkWWkwwwwk.",
+    ".kwwwkWkWkwkwwk.", ".kwwwkWWkkkwwwk.", ".kwwwkWWWkwwwwk.", ".kwaakWWWkwwwwk.", ".kwaakWWWkwwwwk.", ".kwwwkWWWkwwwwk.",
+    ".kwwwkWWWkwwwwk.", ".kkkk.kkkk.kkkk.", "................", "................"])
 
 # What keeps you alive.
 item("checksum_ring", [
@@ -282,3 +306,6 @@ item("frozen_weights", [  # a dumbbell in a block of ice
 item("token_limit", [  # a jar of coins, full to the line
     "....kkkkkkkk....", "....kbbbbbBk....", "....kkkkkkkk....", "...kwC....Cwk...", "..kwC......Ck...", "..krrrrrrrrrk...", "..kCYyoYyoYck...", "..kCyyoyyoyck...",
     "..kCoYyoYyock...", "..kCoyyoyyock...", "..kCYyoYyoYck...", "..kCyyoyyoyck...", "..kCoYyoYyock...", "...kCyyoyyck....", "....kkkkkkk.....", "................"])
+item("regularization", [  # a sheet with one of everything on it, each ticked off, and its corner folded
+    "................", "..kkkkkkkkk.....", "..kwwwwwwwWk....", "..kwrwwkwwWWk...", "..kwwwkwwkkkkk..", "..kwwwwwwwwwWk..", "..kwcwwkwwwwWk..", "..kwwwkwwwwwWk..",
+    "..kwwwwwwwwwWk..", "..kwlwwkwwwwWk..", "..kwwwkwwwwwWk..", "..kwwwwwwwwwWk..", "..kwywwkwwwwWk..", "..kwwwkwwWWWWk..", "..kkkkkkkkkkkk..", "................"])

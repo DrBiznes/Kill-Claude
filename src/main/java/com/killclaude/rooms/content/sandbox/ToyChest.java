@@ -6,7 +6,6 @@ import static com.killclaude.rooms.level.Site.ground;
 import com.killclaude.enemy.Asks;
 import com.killclaude.enemy.Tag;
 import com.killclaude.items.tool.Tool;
-import com.killclaude.items.tool.ToolServer;
 import com.killclaude.physics.PhysicsModule;
 import com.killclaude.rooms.building.BuildingBlocks;
 import com.killclaude.rooms.building.PuzzleTile;
@@ -23,7 +22,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biomes;
@@ -51,6 +49,15 @@ public final class ToyChest {
         Sculpt s = site.sculpt;
         s.look = SandboxLook.TOYBOX;
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, null);
+        site.hints(site.id)
+                .step("tool", live -> !live.facts().has("progress", "tool"))
+                .step("reach", live -> !live.facts().has("plate", "reach"))
+                .step("shelves", live -> !CUBBIES.stream().allMatch(id -> live.facts().has("cubby", id)))
+                .step("scales", live -> !live.facts().has("progress", "scales"))
+                .step("umbrella", live -> !live.facts().has("plate", "umbrella"))
+                .step("playroom", live -> !live.isCleared("playroom"))
+                .step("boss", live -> !live.isCleared("chest"))
+                .step("wool", live -> true);
         pedestal(site, s);
         reach(site, s);
         shelves(site, s);
@@ -103,19 +110,15 @@ public final class ToyChest {
         site.interacts.add(new Site.Interact("tool", BUTTON, (live, player) -> take(live)));
         // Someone who joined late, and whoever starts at the last room.
         site.sensors.add(new Site.Sensor("tool_again", box(-6, 1, 20, 6, 5, 25), true, 1e9, ToyChest::take, null));
-        site.sensors.add(new Site.Sensor("tool_porch", box(-8, HIGH, 218, 8, HIGH + 5, 230), true, 1e9, live -> live.run.party().forEach(ToyChest::ready), null));
+        site.sensors.add(new Site.Sensor("tool_porch", box(-8, HIGH, 218, 8, HIGH + 5, 230), true, 1e9, ToyChest::take, null));
+        site.lendTool(Tool.TOOL_USE, "tool");
     }
 
     private static void take(LiveSite live) {
-        for (ServerPlayer player : live.run.party()) ready(player);
         if (!live.facts().mark("progress", "tool")) return;
         live.hide("tool");
         live.openDoor("tool_out");
         live.sound(BUTTON, SoundEvents.BEACON_ACTIVATE, 1.4f, 1.4f);
-    }
-
-    static void ready(ServerPlayer player) {
-        ToolServer.grant(player, Tool.TOOL_USE);
     }
 
     // ---- The rooms ------------------------------------------------------------------------------

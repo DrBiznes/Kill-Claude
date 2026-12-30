@@ -13,7 +13,7 @@ and builds that feel different in the hands, not just in the numbers.
    - **Purple** — can be reflected or parried.
    - **White outline on floor** — area about to be hit.
    - Your own spells may be fire, ice or lightning, but never look like these four (MAGIC §4).
-4. Max ~40 live enemy projectiles per player on screen. The spawner enforces this.
+4. Max ~40 live enemy projectiles per player on screen. The spawner enforces this. The one exception is a boss's bullet hell (BOSSES §1b), which may fill the floor: up to 90.
 5. Damage numbers, hit-stop (2 ticks) and knockback on every player hit. Kills must feel good.
 6. No dodge roll, no i-frames. Safety comes from position, jump height, movement moves (§2.5), spells
    Interrupt scrolls (§2.6) and, for some builds, an offhand shield (§2.3). Gungeon's dodge roll is
@@ -39,7 +39,7 @@ and builds that feel different in the hands, not just in the numbers.
 - Background: [research/IRONS_MODS.md](research/IRONS_MODS.md).
 
 Everything you fight with, and every tool, is an **item**. Switch with number keys or the scroll
-wheel, the way Minecraft players already do. **We add no keybinds of our own for playing (decided 2026-11-16).**
+wheel, the way Minecraft players already do. **We add no keybinds of our own for playing (decided 2026-11-16).** One exception since: yes and no to Claude's offer (HUD_AND_UI §2o).
 Movement is vanilla controls plus input combos (§2.5). Weapon cooldowns show as the vanilla item
 cooldown sweep on the hotbar.
 
@@ -56,18 +56,18 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 |---|---|
 | LMB | Use the held item: attack, fire, cast |
 | RMB | The held item's secondary, if it has one (Blade rising slash, wand alt-cast, Hookshot fire). Otherwise an offhand item works by vanilla rules (shield raises) |
-| F | Vanilla swap with offhand |
+| F | Nothing in a run: the off hand is the wool's (§2) |
 | R | Reload the held gun (Iron's Arms binding) |
 | Space in air | Double Jump; against a wall, Wall Kick once found (§2.5) |
 | Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |
 
 **Carrying (vanilla rules).**
-- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack) and offhand. No armour slots (§2.9). It is
+- In a run you have the vanilla inventory: hotbar, 27 main slots (the pack) and the off hand, which is for a wool only. No armour slots (§2.9). It is
   a fresh run inventory; what you had in the hub is put back afterwards (TECH §4).
 - **What an item is decides where it goes** (**Decided**, james, 2026-12-27 and 28: what you use sits in the hotbar only, "and then the inventory is for the ror2 style items and ammo"). Every item has one kind (`items/ItemKind`), and `items/PackRules` is
   the only place with slot rules:
 
-  | Kind | What | Hotbar and offhand | Pack |
+  | Kind | What | Hotbar | Pack |
   |---|---|---|---|
   | Weapon | What you fight with all the time: blades, guns, wands, thrown, summoning | yes | **no** |
   | Consumable | Used up, or refilled by finding more: healing, food, scrolls, grenades, Heart Containers | yes | **no** |
@@ -75,7 +75,12 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
   | Tool | Opens the way: Hookshot, Tool Use | yes | **no** |
   | Ammo | Bullets | **no** | yes |
   | Passive | Works by being carried: passives, Heart Pieces, gun modifiers | **no** | yes |
-  | Other | Wool, the hub's cards | yes | yes |
+  | Other | The hub's cards | yes | yes |
+  | Wool | A branch's wool | **no** | **no** |
+
+  **A wool is carried in the off hand and nowhere else, and nothing else goes there** (**Decided**, james, 2026-12-29), so it never needs room in the pack. Whoever takes it gets it there. F does
+  nothing in a run. If that hand already holds a wool, the next one goes to a friend's, and with no free hand it waits and shows up when one is placed: what counts is that
+  the party took it (`Run.handOver`). The monument takes it from either hand. This ends the offhand shield and Mirror Plate as written below until they get another slot.
 
   It holds for every way in: picking up, being given, clicking, dragging, shift-click, number keys, F. An item with no slot left stays on the
   ground, and a line says which part is full. A branch's tool waits until there is a slot, and says so too. A pack saved before the rule is put right by itself, and nothing is dropped for it.
@@ -157,7 +162,7 @@ We ship none of its files. Players install it, and we only reference its registr
   the same data the screen writes. Details: [m1b/arsenal.md](m1b/arsenal.md).
 
 **The pool: all 44 builds** (**Decided**, james, 2026-12-28; for a day only six dropped, and that left nothing to choose between). Six have a trick no other gun has: Token Stream
-(Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Three shoot something of our own: Rubber Duck Launcher (Common), Pop-Up Blocker (Uncommon), 404 (Legendary). The other 35 are a frame with one to five locked modifiers:
+(Common), Hot Path (Uncommon), Breaking Change and Full Stop (Rare), Edge Case and Long Context (Legendary). Seven shoot something of our own: Rubber Duck Launcher (Common), Pop-Up Blocker (Uncommon), Kernel Panic and Beam Search (Rare), 404, Ship It and Uplink (Legendary; arsenal §2e). The other 35 are a frame with one to five locked modifiers:
 the everyday finds. The list is in [m1b/arsenal.md](m1b/arsenal.md) §2. Beside them: Blade, Pointer, Tab and Shift, Legacy Code, Git Pull, Ban Hammer, Zero Latency, Reply All, Cherry Picks, Throw Exception, the magic pool, the grenades and the scrolls.
 
 **Base frames** (Iron's Arms' seven guns; the plain versions are the low tiers. Rarities are our
@@ -197,12 +202,14 @@ our name and lore. Only guns we register ourselves need our own art.
 | **Rubber Duck Launcher** | Common | Iron's Arms SEMI | Bouncing ducks that burst after 2 bounces. **Built 2026-12-28** |
 | **Pop-Up Blocker** | Uncommon | Iron's Arms AUTO | Windows that stick to an enemy; the fifth closes them all with a bang. **Built 2026-12-28** |
 | **Cold Start** | Uncommon | Iron's Arms SEMI | Frost rounds. First shot after a reload freezes |
-| **Kernel Panic** | Rare | Iron's Arms SEMI | Grenade that explodes twice (Echo) |
+| **Kernel Panic** | Rare | Iron's Arms SEMI | A shell that goes off twice, the second blast wider and stronger. **Built 2026-12-29** (arsenal §2e) |
 | **Stochastic Parrot** | Rare | Iron's Arms AUTO | Each shot copies a random other gun you carry |
 | **Prompt Injector** | Rare | Iron's Arms SEMI | Dart. The tagged enemy fights for you for 4 s (not Guardians) |
 | **404** | Legendary | Iron's Arms SEMI | Bullets vanish, then reappear right behind the nearest enemy. **Built 2026-12-28** |
 | **Long Context** | Legendary | Musket build | One huge shot through everything in line, stronger for each enemy. **Built 2026-12-27** |
-| **Beam Search** | Uncommon | *own code* (beam) | Beam that forks into 3 weaker beams on first hit (Shock) |
+| **Beam Search** | Rare | Iron's Arms AUTO | Beam that forks to 3 enemies near the one it hits. **Built 2026-12-29** as a Rare (arsenal §2e) |
+| **Ship It** | Legendary | Iron's Arms SEMI | Rocket with a huge blast, then 4 homing hotfixes. **Built 2026-12-29** |
+| **Uplink** | Legendary | Iron's Arms AUTO | Marks a spot; a pillar of light comes down and follows the aim. **Built 2026-12-29** |
 
 **Guns and passives.** A gun is fixed: what it does is decided when it drops. Passive items are the
 whole-run build and apply to every gun you pick up. So swapping guns never costs you your build,
@@ -242,19 +249,22 @@ and the build-craft is which guns suit the passives you have.
 
 **Decided** (james, 2026-12-28): weapons from later layers are stronger, you can upgrade a favourite, and the shrine that used to reroll guns is where that happens.
 
-**Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 15% of the first one's damage, about what a layer adds to the difficulty by itself, so a weapon you never touch slowly
-falls behind and a plain new one can beat your fancy old one. The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
+**Versions.** A weapon found on layer 2 is v2, on layer 4 v4. Each version adds 25% of the first one's damage, which is what a layer adds to enemy health, so a weapon you never touch
+falls behind, by about a fifth a layer, and a plain new one can beat your fancy old one (**Decided**, james, 2026-12-29: early weapons should need their updates to keep up. The table is in [TIERS](TIERS.md) §2a). The version is part of its name, and its tooltip says what it adds. The first has no mark. Books and starting weapons have versions too.
 
-**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a small card over it says what
-you would get and for how much. There is no menu.
+**The weapon shrine.** One per layer, in its main area (ROOMS §2a): a big mystery box with a hammer on one side and three reels on the other (the models: CHESTS §5a). You use one with the weapon in your hand, and a card over it, readable from ten blocks, says what
+you would get and what it **costs**: in gold, red with what you have if you can't pay, and there before you hold anything it takes (james after b6, 2026-12-29: "it should be clear how much the cost is"). The gamble's card also says what the next try will cost. There is no menu.
+The combat and the mountain shrine say "Free" under their names.
 
 | | Update | Gamble |
 |---|---|---|
 | What you get | The same weapon at this layer's version, for certain | A random weapon of the same tier, or one tier higher, at this layer's version |
-| Price on layer 1's scale | 20 Tokens for each version it goes up | 15 Tokens, and 10 more for each use on that layer |
+| Price on layer 1's scale | 20 Tokens for each version it goes up | 15, 25, 35 Tokens for your first three on that layer. Then 100, 300, 900 |
 | Takes | Any weapon, books and starting ones too | Guns, melee weapons and wands. No books, and no starting weapon |
 
 - Prices rise by half on each further layer, like all others, and are per player.
+- **Three gambles a layer each, then it is too dear to go on** (**Decided**, james, 2026-12-29: "limited to like three or four tries per person max and then become super cost prohibitive"). The fourth costs half of what a branch pays, the fifth more than a layer does
+  (`Economy.REROLL_FAIR`, `REROLL_STEEP`, `REROLL_STEEPER`). Three and not four because every layer has a shrine: that is up to twelve in a run.
 - The gamble is a show for everyone near: the lid slams back, your weapon rises out of the box, others flicker past slower and slower, and light in the tier's colour gives it away just before it lands. About 4 seconds. The update
   is four blows of a hammer on your weapon.
 - Someone who gambles a melee weapon or a wand and gets a gun gets bullets with it.
@@ -306,10 +316,10 @@ Code: `items/swap/Swaps`. Whoever hands something out calls `Swaps.needed`, then
 guns, blades (melee), utility (grenades, scrolls, books, shields) and summoner
 (bows were cut, §2.3a, and so were the Chakram and Force Push: **Decided**, james, 2026-12-28).
 What exists today is the *base* weapon of each class. Later passes add many more, unique weapons and
-tiers within each class (e.g. Blade variants, gun lines). Starting weapons are balanced against each
-other by DPS: comparable, none clearly best.
+tiers within each class (e.g. Blade variants, gun lines). How hard each tier hits, for melee and for ranged weapons, is in [TIERS](TIERS.md) §2a:
+the three starting weapons are Common, and the revolver and the wand do 70% of the Blade's damage for being used from afar.
 
-**Five melee weapons,** one or two of each tier. All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
+**Melee weapons,** four of each tier. A Legendary's RMB is a great move, seen across an arena (arsenal §4e). All but the Blade and Reply All go through a chain of three or four hits that is data, and have a special on RMB (arsenal §4c); more follow the same way.
 
 | Weapon | Kind | Notes |
 |---|---|---|
@@ -317,10 +327,18 @@ other by DPS: comparable, none clearly best.
 | **Pointer** | Melee | Common, built 2026-12-28. A spear: four long thrusts at everyone in line. RMB: a charge |
 | **Tab and Shift** | Melee | Uncommon, built 2026-12-28. Two curved swords: four quick cuts that carry you ahead. RMB: a spin you steer |
 | **Legacy Code** | Melee | Rare, built 2026-12-28. A slab of stone: two slow wide swings and a smash you can hold back. RMB: a leap that breaks the ground |
-| **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round (arsenal §4b) |
+| **Reply All** | Melee | Legendary, built 2026-12-28. A glaive that sends every enemy shot it meets back to its sender, with a copy to everyone around. RMB: all the way round; kept down, it keeps every shot that comes near and sends them all back at once (arsenal §4b) |
 | **Git Pull** | Melee | Uncommon, built 2026-12-28. A halberd with wide sweeps. RMB: a hook that brings light ones to you, and you to heavy ones |
 | **Ban Hammer** | Melee | Rare, built 2026-12-28. Two heavy blows. RMB: light ones fly, and a wall hurts them |
-| **Zero Latency** | Melee | Legendary, built 2026-12-28. A katana. RMB: sheathe it, wait for the glint, and everyone around is cut |
+| **Zero Latency** | Melee | Legendary, built 2026-12-28. A katana. RMB: sheathe it, wait for the glint, and everyone around is cut. Right at the glint the blade stays live, and every cut throws a wave of light |
+| **Singularity** | Melee | Legendary, built 2026-12-29. A sword as long as two people. RMB: a dark star drags everyone within 14 blocks to your feet, and the blade falls on them |
+| **Hard Fork** | Melee | Legendary, built 2026-12-29. A great trident. RMB: thrown at the sky, it lands as big as a tower where you look, and the ground splits in two, then in four |
+| **Backslash** | Melee | Common, built 2026-12-29. A sabre: three quick cuts. RMB: a wide cut and a leap back |
+| **Brute Force** | Melee | Common, built 2026-12-29. A club: two slow blows. RMB held: a blow that grows from 40 to 100 |
+| **Cron Job** | Melee | Uncommon, built 2026-12-29. A scythe with wide sweeps. RMB: a sweep that repeats four times at the same place |
+| **Ping** | Melee | Uncommon, built 2026-12-29. A rapier: fast thin thrusts. RMB: to a far enemy, one hit, and back |
+| **Force Quit** | Melee | Rare, built 2026-12-29. A great axe. RMB: triple to whoever has 35% health or less, and ready again after a kill |
+| **Daisy Chain** | Melee | Rare, built 2026-12-29. A blade on a chain, long and narrow. RMB: a lash that jumps from enemy to enemy |
 | **Cherry Picks** | Thrown | Common, built 2026-12-28. Small picks that stay where they hit. RMB: all of them back through whoever stands in between (arsenal §4d) |
 | **Throw Exception** | Thrown | Uncommon, built 2026-12-28. A javelin, through a whole row when aimed. RMB: a leap back and three in a fan |
 | **Hard Reset / Rate Limiter / Zip Bomb** | Grenades | One to kill a crowd, one to hold it, one to pack it together: a bouncy frag, a stasis charge that slows enemies and freezes their projectiles, and one that drags light enemies in and bursts (arsenal §4) |
@@ -389,6 +407,13 @@ To cast, you switch to a spell item and press a button. There are three kinds:
 | **Book of Full Attention** | Book, 1 | None | A huge beam that follows your look for three seconds |
 | **Heavy Load** | Wand | Earth | Rocks out of the floor. Big spell: a whole piece of the ground, thrown |
 | **Dark Mode** | Wand | Night | Splinters that find their target. Big spell: a dark moon that swallows shots and bursts |
+| **Callback** | Wand | Light | A ring that flies out and comes back through everyone. Big spell: three big rings |
+| **Bubble Sort** | Wand | Water | Slow bubbles that burst on what they touch. Big spell: a huge bubble that carries light enemies off and bursts |
+| **Extended Thinking** | Wand | Light | Hold to draw an arrow, stronger the longer. Big spell: three whole arrows at once |
+| **Spin Lock** | Wand | Wind | Blades of wind that shove. Big spell: a whirlwind that takes light enemies round with it |
+| **Floating Point** | Wand | Weight | Balls that throw enemies into the air. Big spell: everyone in a circle floats up and is thrown at the floor |
+| **Overclock** | Wand | Fire | A stream of fire. Big spell: rings of fire pillars round you |
+| **Cutting Edge** | Wand | Light | Crescents through everyone. Big spell: a sword of light ten blocks long, swung across the room |
 | **Scroll of Interrupt** | Scroll | None | Our "blank", §2.6 |
 | **Scrolls of Undo, Firewall, Meteor Shower** | Scroll | | Back three seconds; a wall against shots; ten meteors ([MAGIC.md](MAGIC.md) §2) |
 
@@ -512,12 +537,10 @@ What a run keeps is its moves (§2.5): those open the secrets of the main areas 
   is a list of ideas, not a set to complete. A small one is as welcome: a snow shovel that digs the floor out from under enemies, say.
 - **Two branches may share a tool,** but each teaches it from the start. No branch may count on another one having been played.
 
-**What the change takes** (**paused 2026-12-27**, nearly done; until it is in, the Hookshot is kept for the run).
-Pick it up from `hookshot/tools-stay-in-branch.patch` in the project's files (it applies to the trunk of that day). A branch says
-`site.lendTool(Tool.HOOKSHOT, "hook")`, and the run looks up every tick which tool the place a player is in lends, so no way out can be missed. All game
-tests passed with it, and the robot handed the Hookshot back in Line of Sight and Garbage Collection and got it again on going back in. Left: a robot run
-each for Pull Request, for leaving and continuing (`-Psave -Pwing=line_of_sight`) and with two players, then the docs (this table, m2b/items.md,
-`layers/sandbox/HOOK_BRANCHES.md` §1).
+**How it is built** (in since 0.2.0-b6). A branch says `site.lendTool(Tool.HOOKSHOT, "hook")`, with the fact its stand marks, and the run looks up every tick which tool the
+place a player is in lends (`ToolServer.lend`), so no way out can be missed: the exit, walking out, a ghost brought out, the finale, a disconnect. Going back in gives it
+again. The Hookshot branches, The Toy Chest and Last Call do so. A robot handed the Hookshot back in Line of Sight and Garbage Collection on 2026-12-27; Tool Use has only been
+through the game tests.
 
 | Where | What changes |
 |---|---|
@@ -673,12 +696,12 @@ food. The goal is still that regen tops you up between rooms, not mid-fight.
 **Food** drops from chests, some enemies and shops: vanilla food, plus a few of our own named foods
 (e.g. *Cold Brew*: food + 10 s of +10% move speed; *Leftover Pizza*: big saturation, slow to eat).
 
-**One healing item, the Hotfix** (built 2026-12-27, awaiting playtest). james after playtest four: "we dont need so many different types of healing items", better versions of one
+**One healing item, the Hotfix, and it is a drink** (built 2026-12-27; a drink since 2026-12-29). james after playtest four: "we dont need so many different types of healing items", better versions of one
 or items that improve it, "you decide". So it is both, and vanilla potions, golden apples and golden carrots never appear in runs.
 
 | Item | What it does | Where from |
 |---|---|---|
-| **Hotfix** | Hold either mouse button for 0.6 s, at full walking speed, and a charge heals you. It is never used up and can't be thrown away. Its icon shows the charges, red at 0 | Everyone starts with one |
+| **Hotfix** | Hold RMB and you drink, as from a vanilla potion: Minecraft's own drinking, in the hand and on the body, and its sound. After 1 s the drink heals you. It is never used up and can't be thrown away. Its icon shows the drinks left, red at 0 | Everyone starts with one |
 | **Patch** | One charge back. With all charges full and hurt, it heals at once instead. If you need neither, it stays on the ground for a friend | Enemies, supply crates, deliveries, chests, the canteen |
 | **Update** | The next version, and all charges | Chests only. Not offered at version 5 |
 
@@ -688,7 +711,9 @@ or items that improve it, "you decide". So it is both, and vanilla potions, gold
 | Charges | 3 | 3 | 4 | 4 | 5 |
 
 - **Everybody's Hotfix fills up** when a branch's wool is taken and when the finale begins. So a branch starts with a known amount of healing, and level design may count on it.
-- **Why hold, and why at full speed:** healing in a fight should cost a moment without shooting, not standing still. Letting go early costs nothing.
+- **Why a drink** (**Decided**, james, 2026-12-29: "there should be a time required to use it like in dark souls", a potion with "a short drinking time using the vanilla minecraft drinking animation"). The first Hotfix was held for 0.6 s with either button and only notes to show for it, and it read as pressing three times. A drink is something every Minecraft player has done. Letting go early or changing the slot costs nothing; being hit doesn't stop it. Minecraft shows a drink only in the drinker's own hand, so the move `drink` (MOTION) raises the flask for friends and for the view over the shoulder.
+- **You walk at 60% while you drink, and can't sprint** (**Claude's call**). Vanilla slows a drinker to 20%, which among bullets is standing still; full speed made the second it takes cost nothing. `ItemTuning.HOTFIX_DRINK_SPEED`, the time is `HOTFIX_USE_TICKS`.
+- **The game says "drinks"**, the code and this doc say charges: they are the same thing.
 - **Three passives make it better** (§3): *Backport* heals the friends near you as well, *Hot Reload* turns a heal into an attack, *Rollback* spends it on a hit that would have killed you.
 - **For the director:** `Hotfix.charges(player)` of `Hotfix.capacity(player)`. "No healing left" means 0. A delivery of healing is Patches, and someone with an empty Hotfix counts as in need.
 - **Saved** on the item itself, version and charges, so a run has nothing extra to remember. A run from an older build turns its Hotfixes into one and its Patches into charges.
@@ -775,14 +800,18 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 |---|---|---|
 | Common | Headroom (was Extra Tokens; Tokens are the currency now) | +1 heart (2 max HP) |
 | Common | Low Latency | +10% attack speed |
+| Common | Shortcut | **Built.** +12% movement speed, up to 36% |
+| Common | Turbo Button | **Built.** +6% movement speed, attack speed and fire rate, up to 21% |
 | Common | Memory Leak | **Built.** 15% chance that a hit makes the enemy bleed: 8 damage over 4 s, and bleeds add up |
 | Common | High Confidence | **Built.** +10% crit chance |
+| Common | Close Reading, Bullet Points, Spell Check | **Built.** 25% of the weapons you find are melee weapons, guns or wands for sure, on top of your starting set ([TIERS](TIERS.md) §3) |
 | Uncommon | Lucky Seed | **Built.** +1 luck ([TIERS](TIERS.md) §3a): better finds, and every chance happens more often |
 | Uncommon | Positive Feedback | **Built.** A crit gives 10% attack speed for 3 s, up to three times over |
 | Uncommon | Burn Rate | **Built.** Enemies you defeat set everyone near them on fire |
 | Uncommon | Webhook | **Built.** 10% chance that a hit calls a homing bolt for 300% of its damage |
 | Uncommon | Bug Report | **Built.** +25% damage to enemies with two different effects on them |
 | Rare | Swap Space | **Built.** +2% damage for every different item you carry, and a row of 9 more pack slots. Once (§2) |
+| Rare | Site Map | **Built.** Chests you haven't opened and shrines nobody has used show on your locator bar and maps: the nearest six, hidden ones too. Only yours. Once (**Claude's call** on tier and name, after james asked for a "new high tier item": Rare, because it finds loot and wins no fight) |
 | Rare | Segfault | **Built.** Crits make enemies bleed; whoever falls bleeding passes it on to everyone near |
 | Legendary | Orphan Process | **Built.** Every enemy you defeat leaves three homing bolts behind |
 | Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
@@ -844,7 +873,7 @@ together, and four are a way to play. So every new item has to answer "what does
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 
 **What this asks of the weapons**
-- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the last shot of Full Stop (50), Ember Wand's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
+- **The bands need one hit of 25 or more,** crit included, before what the enemy takes off. By the numbers in the code: every shot of Long Context (45), the fourth hit in a row of Full Stop (50), Ember Wand's meteor (28) and a Hard Reset grenade (45) do. The Blade's cleave (20), Reply All (18 to 24), the Spark Wand's big spell (18) and Full Stop's other shots (17) need a crit or a damage item. Token Stream (3.5), Hot Path (8) and Edge Case (10 before bounces) don't get there early.
 - **Blast Radius, Memory Leak, Webhook and Chain of Thought live from the number of hits.** Token Stream does ten a second. Blast Radius pays by damage and not by hits, so it is no worse with a slow gun.
 - **Broadcast Storm asks you to stand within 8 blocks.** Melee and Breaking Change do. No other gun rewards it.
 - **Playing through all your weapons in turn has no item of its own.** Lazy Loading, Warm Cache and Hot Reload are what helps someone who carries several.
@@ -866,7 +895,7 @@ one or two that decide whether you take it (**Claude's call**, awaiting playtest
 | Key (`item.killclaude.<id>`) | What it holds | Where it shows |
 |---|---|---|
 | `.desc` | One sentence, at most 80 letters: what it does, and the number that matters | Above the hotbar while you look at it in a chest, and first on the card |
-| `.more` | The details: how long, how far, limits, cooldowns. Optional | The card |
+| `.more` | The details: how long, how far, limits, cooldowns. On a weapon, what RMB does. Optional | The card |
 | `.big` | A wand's RMB spell | The card |
 | `.stack` | What copies add. "Each copy: +10%." or "2 copies: 26%. Limit: 90%." | The card |
 
@@ -874,6 +903,9 @@ A gun's short line is `killclaude.gun.<build>.desc`.
 
 - **Plain text, with digits.** `items/ItemText` makes numbers bold white with what they count, and gives each effect its own colour everywhere: bleeding red, fire orange, cold blue, crits yellow, luck green,
   healing pink, golden hearts gold. A new effect gets its word and colour there. No formatting codes in the language files.
+- **A weapon names its buttons** (james, 2026-12-29, after b6: "the base weapon blade doesnt say anything about right mouse boutton"). The short line of anything you attack or cast with starts with `LMB` or says where it
+  comes in, and whatever has a second move says so under `RMB:` in `.more` or `.big`. `ItemText` gives both words their own clay colour, so the two moves are found at a glance. Guns don't: they all fire and aim the same way.
+- **A sentence stands alone.** No "the rest of it", "that" or "them" that needs the line before to make sense: the short line is read by itself above the hotbar.
 - **No number by hand alone.** `ItemTextGameTests` compares the numbers in the texts with the ones the code uses. Change a number in the code, and it names the text to change. A new item adds its lines there.
 
 ### 3c. A small item and the Legendary that makes it
@@ -894,6 +926,46 @@ A gun's short line is `killclaude.gun.<build>.desc`.
 - **A Legendary that does nothing alone is not offered alone.** That is only Fan-Out.
 - **What Legendaries do can't start itself:** explosions start nothing at all, lightning starts other items at less than a third of their chance.
 
+### 3d. The plain speed items, and what you see when an item goes off
+
+**Three Commons for speed** (james, 2026-12-29: "a basic separate movement speed and attack speed common items like the soldiers syringe and hoof and then a combined like
+mocha"). Low Latency was the one for attack speed already. New in 0.2.1, awaiting playtest:
+
+| Item | Does | Limit | In Risk of Rain 2 |
+|---|---|---|---|
+| Low Latency | +10% attack speed and fire rate | 200% | Soldier's Syringe |
+| **Shortcut** | +12% movement speed | 36% | Paul's Goat Hoof |
+| **Turbo Button** | +6% movement speed, attack speed and fire rate | 21% | Mocha |
+
+- **Movement speed has a low limit** (**Claude's call**). The Hoof has none, but our levels are built on how far you can jump: with both items at their limit a sprint is 57% faster, and what a
+  secret keeps out of reach stays there (ROOMS §2d). It is vanilla's own attribute, so sprinting, the moves and the Tail Call all build on it. Nothing shows when they work: you feel them.
+- **Low Latency keeps its 10%.** The Turbo Button is a little more than half of each of the other two, as the Mocha is.
+
+**What you see** (james, 2026-12-29: "we should see the missiles firing and the increased explosions ... they dont all need custom cool visuals but just particles ... to see visually
+what procs are happening"). Until 0.2.1 every item drew with vanilla's dust, which takes the light of the place it is in: in a cave or at night it was nearly black.
+
+- **Four particles of our own, teal and drawn at full light** (`items/ProcFx`, `items/client/ProcParticle`, `art/items/proc_particles.py`): a point of light, a link of lightning, a spark, and a flat ring.
+  Teal is the player's colour (§1), so none of it can be taken for an attack.
+- **They fade out close to your own eyes,** from three blocks to one. A missile leaving your back or your own storm's lightning would otherwise fill the screen.
+- **A ring on the ground means "this far".** Everything of yours that hits an area draws one at its real radius: Blast Radius, Backprop, Cascading Failure, Burn Rate, Segfault, the Warm Boot Band, Gradient Descent,
+  Circuit Breaker. Fire keeps vanilla's flames on top.
+- **What flies has a bright head and a trail.** Webhook's and Orphan Process's bolts are missiles now: you see them leave your back, turn, and strike.
+- **Lightning is a stroke of light** between the two it joins, with a flash on whoever it hits: Chain of Thought, Broadcast Storm, Autocomplete, the Attention Head at full focus.
+- **Who sees what.** What hits an enemy is sent to everyone near. What only tells you that your own item worked is sent to you alone, or four players' small signs would hide the fight:
+
+| Item | Sign, for you alone |
+|---|---|
+| Anything that made a hit on you smaller (the rings, bracelets, Grace Period, Backoff Anklet) | One piece of shield on the side the hit came from, for all of them together, larger the more they took. From a quarter heart |
+| Positive Feedback | Sparks rise in front of you, more with every step |
+| Warm Cache | A stroke of light from the enemy that fell to your hands |
+| Fine-Tune | Sparks on the enemy once, as it reaches full strength |
+| Bug Report, Heartbeat Pendant | A few sparks |
+
+- **Everyone sees** Zero-Shot's and Quick Draw's hit (a flash and sparks, and for Zero-Shot a small ring and a sound), and a ring over an enemy as Stack Trace marks it.
+- **Blast Radius draws its ring at most four times a second** (`BLAST_RING_EVERY`); its small flames still come with every bullet.
+- **Nothing is new for** items that only change a number, and for those that had a clear sign already (bleeding, burning, the cold band, Rollback, Failover's golden hearts).
+- **Not done:** a sign for Retry (the free shot is Iron's Arms'), and sounds are as they were. Judge at playtest whether a full party late in a run is still readable; the knobs are the counts in `ProcFx`.
+
 ## 4. Enemies
 
 The whole plan, with spawn tags, first layers, modifiers and the full list: [ENEMIES.md](ENEMIES.md). Built today: the **Token** (small walkers that bite), the
@@ -912,7 +984,7 @@ Every branch ends in a boss of its own: three rounds, opened with what the branc
 
 Every layer has one of its own, in time several with one picked per run, all in the same arena (**Decided**, james, 2026-12-27; BOSSES §1a).
 
-The party starts the fight at the monument, once two wools are in (GAME_DESIGN §2.3a). Each drops a Heart Container. Inside each is that world's Keeper
+The party starts the fight at the monument, once two wools are in (GAME_DESIGN §2.3a). Each throws out a weapon, an item and a Heart Container for every player ([LOOT.md](LOOT.md), "The last boss"). Inside each is that world's Keeper
 (STORY §2).
 
 | World | Guardian | Idea |

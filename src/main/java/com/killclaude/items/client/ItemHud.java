@@ -1,5 +1,6 @@
 package com.killclaude.items.client;
 
+import com.killclaude.client.hud.HudLayout;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.items.ItemModule;
@@ -47,11 +48,17 @@ public final class ItemHud {
         String text = Integer.toString(tokens);
         int right = g.guiWidth() / 2 - 91 - 4;
         if (player.getMainArm() == HumanoidArm.RIGHT && (!player.getOffhandItem().isEmpty() || mc.screen instanceof InventoryScreen)) right -= OFFHAND_WIDTH;
-        int y = g.guiHeight() - HEIGHT;
-        int width = 27 + Math.max(12, mc.font.width(text));
-        Ui.panel(g, right - width, y, width, HEIGHT, Ui.EDGE);
-        g.drawString(mc.font, text, right - 5 - mc.font.width(text), y + 7, Ui.IVORY, false);
+        // Only the Token and how many: no box (james, b6). An outline keeps the number readable on any ground.
+        int y = g.guiHeight() - 14, x = right - mc.font.width(text);
+        HudLayout.Part.TOKENS.begin(g);
+        for (int[] off : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) g.drawString(mc.font, text, x + off[0], y + 3 + off[1], 0xFF000000, false);
+        g.drawString(mc.font, text, x, y + 3, Ui.IVORY, false);
         float hop = (Util.getMillis() - changed) / (float) HOP_MS;
-        g.renderItem(icon, right - width + 3, y + 3 - (hop < 1 ? Math.round(Mth.sin(hop * Mth.PI) * 4) : 0));
+        g.pose().pushPose();
+        g.pose().translate(x - 14, y - (hop < 1 ? Math.round(Mth.sin(hop * Mth.PI) * 3) : 0), 0);
+        g.pose().scale(0.75f, 0.75f, 1);
+        g.renderItem(icon, 0, 0);
+        g.pose().popPose();
+        HudLayout.Part.TOKENS.end(g);
     }
 }

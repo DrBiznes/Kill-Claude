@@ -141,6 +141,7 @@ No two worlds share one, or a fog mod can't tell them apart.
 | The Cookie Jar | `mushroom_fields` | |
 | Cold Storage | `ice_spikes` | Open water freezes, see below |
 | The Cache | `warm_ocean` | The clearest water |
+| The Fine Print | `birch_forest` | Our own evening sky, no rain |
 | The Server Farm | `sunflower_plains` | |
 | The Gallery | `flower_forest` | |
 | The finale: the road, the ruined hub | `windswept_hills`, as the hub before the win | |
@@ -221,7 +222,7 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 
 | You want | Use |
 |---|---|
-| Where players arrive | `arrival("in", ...)`; every site needs `in` |
+| Where players arrive | `arrival("in", ...)`; every site needs `in`. A party stands two blocks apart beside and behind it (`ArrivalSpots`), so leave level ground there: a layer's map needs room for four, and a game test checks it |
 | A way to somewhere else | `portals` with a `Portal`: party ones wait for everyone. `to` is an arrival, `wing:<slot>` or `back` |
 | A fight | `fights` with a `Fight`: trigger box, doors to shut and open, spawns (`ground`, `air`, `turret`), threat budget, waves, elite |
 | A door | `door(id, box, closed, startsShut)`, or `Halls.gate` |
@@ -229,7 +230,7 @@ Everything is a line on the `Site`. `rooms/level/Site.java` documents each one; 
 | Something to press | `interacts`, or a `Sensor` for stepping in or for a crate's weight. In a run any block works, whatever is in the hand. A block outside of one that listens for `RightClickBlock` has to be in the tag `clicked_in_a_fight` (buttons, levers, bells and the grindstone are), or melee weapons and spells swallow the click |
 | A moving or loose thing | `body(...)`, usually through `Halls` (§5a) |
 | A fall that puts you back | `pits` |
-| A launch pad, a zipline | `launches`, `zips` |
+| A launch pad, a zipline | `launches`; `ZipLine.build(site, s, from, to, post)` (§4f) |
 | A chairlift | `lift(...)` (§4e) |
 | A Hookshot crossing | `hook(id, from, land, anchors...)` |
 | An anchor that crumbles and falls, a sack that comes down | `weights` with a `Weight`, or `HookBranch.crumbling` and `sack`. `landed` says what happens where it hits (`rooms/hook/Weights`) |
@@ -262,6 +263,8 @@ Every such line is a promise nobody checks, so try it in the game.
 | **Floating text** | What the game itself must explain and nothing else shows, one in a place | `s.text`: our dark box |
 
 If the place explains itself, write nothing.
+
+**In the hub** (**Decided**, james, 2026-12-28: "too many floating text messages in the hub only keep the most funny and best ones"): at most one thing floats over a building by itself. Everything else, drawn text included, appears when you look at it or stand within four blocks: a card over a worktable, a note at a case. One resident speaks at a time within earshot, and none while a screen is open. A speech bubble never shows through a wall (`client/SpeechBubble`).
 
 ```java
 s.text(x, feet, z, "killclaude.sign.<level>.valve", 3);   // the game explains: our dark box
@@ -348,6 +351,8 @@ So far one thing does both on every layer:
 
 - **A sand speeder** for a bigger, open desert, more like a mesa: a hover bike as in Star Wars, steered freely, no Sable.
 - **A zipline** as a layer's own ride. Short ones inside a branch stay as they are.
+
+**How every zipline is built** (james, playtest of 2026-12-28: "ziplines also need to be seriously improved in the sandbox and anywhere else we use them"): `ZipLine.build(site, s, from, to, post)` in `rooms/zip`, never by hand. It sets a post at either end (the upper one higher the steeper the line), a steel cable between their tops and a goal mark in the upper post. A trolley with a yellow bar waits on the cable; click it or the mark. You **hang** under the cable with both hands on the bar, start slowly, get faster the steeper it is (up to 30 blocks a second) and brake before the far post. Sneak lets go with the speed you had. Both sides work the ride out from the line, so it is smooth. `LevelChecks` fails a line that drags a head through rock. Try it: playground, ROPES, **Zipline**.
 - **A glider.**
 
 Later layers choose theirs in their brief.
@@ -454,6 +459,7 @@ deck.still(true);                                    // it has done its job
 - **Room:** a deck of half width *w* dips by *w* / 5 at its edge at 12 degrees. The level check swings it all the way and names what is in its way. Give a small deck's gutter a pit that ends below its low edge.
 - **On its planks feet slide** from 5 degrees on, slower than a walk; sneaking holds on. Loose blocks go from 2 degrees, so they show the way. `BossEntity` weighs nothing.
 - **What is in the box of its blocks is fixed to it.** Loose bodies stand above the box and come after it in the level.
+- **Flowers and grass in the bottom of the box that grow on the ground under it stay on the ground** (`SableBridge`). Taken along they broke and left their drops, as at layer 1's carousel. What grows on a block of the body goes with it.
 - **Enemies walk on any body** (`physics/BodyNavigation`): straight at their goal and round what they bump into, because the path finder doesn't see a body's blocks. Not over gaps.
 - **Who falls off is put back** by a pit, and the level has to say where to: `live.safeAt`, since a body is no ground it remembers. `BoatDecks` does both.
 
@@ -474,10 +480,19 @@ Everything else is a rope of our own (`physics/rope`), between any two points:
 
 - **Looks** (`RopeLook`): `ROPE`, `CHAIN` (as thick as Minecraft's), `HEAVY_CHAIN` (a ship's, half a block wide), `CABLE` (dark wire, for what must look tight).
 - **`sag`** is how far the middle hangs below the straight line, in blocks. A tenth of the distance looks right; a line somebody slides down gets less. `RopeCurve.at` gives the points of the same curve.
-- **Ends go on the face** of the block that holds them, not into its middle.
+- **Every end needs a block within 1.3 blocks of it,** on a face you can see. The game finds that block (`physics/rope/RopeAnchor`) and draws a **bolted iron plate with a staple** there, as wide as the rope asks, and one across the rope where it is tied to a body. An end written into the air is moved onto the nearest block when the level is built, and one that would go through a ceiling stops at it; the level check `ropeEnds` fails for any end still loose. Only the lower end of a rope that hangs straight down may be free. (james, 2026-12-28: the chains "arent attached to anything at the ends"; 12-29: still nothing, because the first plate was 4 pixels thick and only drawn within 0.3 of a block, which the hub gate's chains were not.)
+- **Look at every end:** `roomShots -Proom=level:<id>/ropes` takes a close picture of both ends of every rope and chain in a level.
 - A built rope needs one free cell on its way (air or water) and takes it when `connect()` runs, so what you build later in the same place doesn't matter. Don't let a rope pass through the box of a `Body`: the body would take that cell along.
 - A rope only knows its ends. It hangs through a wall if you hang it through one; a tied one lies on the ground.
 - Try them on the playground: **ROPES**.
+
+
+### 4m. Yellow paint, and what can be pulled
+
+**Decided** (james, playtest of 2026-12-28: "a new custom block we can use for goals everywhere our yellow paint"). Two blocks in `RoomBlocks`, for every layer:
+
+- **`GOAL_MARK`**: yellow with a black target on top. It means *this is where it goes* (the place a trunk, crate or weight has to lie on) or *this is what you use* (the block in a zipline's post). Don't use gold, brass or wool for either, and don't use the mark for decoration.
+- **`PULL_HANDLE`** (`PullHandleBlock.of(colour)`): a weight at the end of a chain, in the colour of what it moves, with arrows running down it. Every chain or rope that is pulled by a click ends in one. The click itself is still a `Site.Interact` on that block.
 
 ### 4l. Torpedo tubes
 
@@ -549,7 +564,7 @@ In a cloud session, start everything but the game tests through the script: `scr
 
 ### 9b. What the checker covers
 
-`LevelChecks` and `Reachable`: every arrival, chest, wool, button, portal, fight and spawn can be reached; no place nobody can leave; bodies aren't empty and don't run into walls;
+`LevelChecks` and `Reachable`: every arrival, chest, wool, button, portal, fight and spawn can be reached; no ground or turret spawn of a fight is walled in (fewer than 30 open cells round it); no place nobody can leave; bodies aren't empty and don't run into walls;
 each Hookshot anchor is in range and in sight. **It does not know** whether a jump is fair, a fight is fun, or a place is ugly. The robot teleports between places, so
 it doesn't know either.
 

@@ -6,9 +6,14 @@ import com.killclaude.net.RanchPayload;
 import com.killclaude.subagent.Herd;
 import com.killclaude.subagent.Lost;
 import com.killclaude.subagent.LostEntity;
+import com.killclaude.KcIds;
 import com.killclaude.subagent.Ranch;
+import com.killclaude.subagent.RanchBook;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import com.killclaude.subagent.SubagentEntity;
 import com.killclaude.subagent.SubagentModule;
+import com.killclaude.world.hub.people.ResidentEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -31,6 +36,8 @@ public final class SubagentClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerEntityRenderer(SubagentModule.ROCKET.get(), RocketRenderer::new));
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, SubagentClient::onClick);
         RanchLife.init(NeoForge.EVENT_BUS);
+        RanchBook.onOpen = () -> Minecraft.getInstance().setScreen(new RanchBookScreen());
+        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, KcIds.id("ranch_lesson"), (g, delta) -> RanchLessonHud.render(g)));
     }
 
     /** Our weapons take the right click for themselves, and one of them in the hand is just when a Carry is of use. */
@@ -40,8 +47,10 @@ public final class SubagentClient {
         SubagentEntity pet = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof SubagentEntity aimed && (aimed instanceof RanchPet || aimed instanceof LostEntity || aimed.owner() == game.player) ? aimed : null;
         BlockHitResult pot = game.hitResult instanceof BlockHitResult hit && Ranch.potAt(game.level, hit.getBlockPos()) >= 0 ? hit : null;
         BlockPos thing = game.hitResult instanceof BlockHitResult hit && Lost.isThing(game.level, hit.getBlockPos()) ? hit.getBlockPos() : null;
-        BlockHitResult rack = game.hitResult instanceof BlockHitResult hit && (Ranch.clothesAt(game.level, hit.getBlockPos()) != null || Ranch.tagAt(game.level, hit.getBlockPos())) ? hit : null;
-        if (pet == null && pot == null && thing == null && rack == null) return;
+        BlockHitResult rack = game.hitResult instanceof BlockHitResult hit && (Ranch.clothesAt(game.level, hit.getBlockPos()) != null || Ranch.tagAt(game.level, hit.getBlockPos()) || Ranch.bookAt(game.level, hit.getBlockPos()) || Ranch.errandAt(game.level, hit.getBlockPos()) != null) ? hit : null;
+        // The rancher too: whoever holds a weapon would otherwise never get his book.
+        ResidentEntity rancher = game.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof ResidentEntity one && one.skin().startsWith(RanchBook.RANCHER) ? one : null;
+        if (pet == null && pot == null && thing == null && rack == null && rancher == null) return;
         event.setCanceled(true);
         event.setSwingHand(false);
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
@@ -51,6 +60,10 @@ public final class SubagentClient {
         if (thing != null) PacketDistributor.sendToServer(new ClickPayload(thing));
         else if (pot != null) game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, pot);
         else if (rack != null) rack(game, rack);
+        else if (rancher != null) game.gameMode.interact(game.player, rancher, InteractionHand.MAIN_HAND);
+        // Sneaking, a click is a pat on the head and nothing else.
+        else if (pet instanceof RanchPet home && game.player.isShiftKeyDown()) home.petted(game.player);
+        else if (pet != null && !(pet instanceof LostEntity) && Ranch.at(pet) && game.player.isShiftKeyDown()) PacketDistributor.sendToServer(new RanchBook.Do(RanchBook.Action.PET, MyProfile.get(Herd.PART).with(), ""));
         else if (pet instanceof RanchPet home) PacketDistributor.sendToServer(new RanchPayload(home.key(), home.position()));
         else if (Ranch.at(pet)) PacketDistributor.sendToServer(new RanchPayload("", pet.position()));
         else game.gameMode.interact(game.player, pet, InteractionHand.MAIN_HAND);
@@ -60,7 +73,7 @@ public final class SubagentClient {
     private static void rack(Minecraft game, BlockHitResult hit) {
         Herd herd = MyProfile.get(Herd.PART);
         Herd.One one = herd.get(herd.with());
-        if (one != null && one.isA() != null && Ranch.tagAt(game.level, hit.getBlockPos())) game.setScreen(new NameScreen(one));
+        if (one != null && one.isA() != null && Ranch.tagAt(game.level, hit.getBlockPos())) game.setScreen(new NameScreen(one, null));
         else game.gameMode.useItemOn(game.player, InteractionHand.MAIN_HAND, hit);
     }
 }

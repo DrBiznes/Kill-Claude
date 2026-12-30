@@ -14,6 +14,26 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-29, on 0.2.0
+
+Only the rows of the thread "Balance weapon tiers and upgrades". The other threads of that round add their own.
+
+| james said | What was done | Now |
+|---|---|---|
+| "i did blade and the new weapons are pretty powerful i got a legacy code and it was really strong through layer 3" | Melee was doing two to six times what guns and wands did. One number for each tier, melee and ranged, and every weapon set to it (TIERS §2a) | **Waiting** |
+| "make the legendary and rarer ones stronger and v2 upgrades for early game weapons required to make them keep up with later layers" | Legendary is 60% over Common, was 40%. A version is worth 25%, was 15%, and enemy health rises with it, so an old weapon falls a fifth behind each layer (TIERS §2a) | **Waiting** |
+| "try to get dps similar around tiers of wepaons for magic and melee and guns just generally so one starting kit doesnt feel overpowered" | Guns and wands do 70% of melee at each tier. The revolver went from 12 a second to 28, the Spark Wand from 18 to 24, the Blade stays at 42 | **Waiting** |
+| "should we implement more weapons with lower tiers and higher tiers and make them compatible with the upgrade system like guns?" | Every weapon already has versions. Only wands had empty tiers: Prompt Wand (Common) and Stack Overflow (Legendary) are new (MAGIC §2) | **Waiting** |
+| "there should also be a better transition between layers just a simple teleport disappear animation or something like ror2 does it after talking to the keeper and the loading is done" | The party is seen going, one after the other, into a beam, light closes over the screen, and they come down the same way in the next layer (CAMERA §4d) | **Waiting** |
+
+### The Hotfix
+
+The row of the thread "Turn healing into a drink".
+
+| james said | What was done | Now |
+|---|---|---|
+| "healing tooltip is confusing and how you use the heal having to rpess it three times is confusing but there should be a time required to use it like in dark souls maybe change it into a potion or something to drink that way we can have a short drinking time using the vanilla minecraft drinking animation" | The Hotfix is a drink: hold RMB for 1 second, with Minecraft's drinking, at 60% of walking speed. Its text says so, and counts drinks instead of charges (COMBAT §2.9) | **Waiting** |
+
 ## Second playtest of 0.1.0, 2026-12-28
 
 | james said | What was done | Now |
@@ -25,11 +45,22 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "food shops should cost more i dont really have to think about the tradeoff after doing one branch" | A helping costs what a small chest does (LOOT, "The canteen") | **Waiting** |
 | "maybe we just have it scale with an equation so we just fake the higher number and only balance for the first layer?" | One equation for everything earned and sold, and every branch pays the same (LOOT, "Income") | **Waiting** |
 | The new train fight is good, "its intense". "still a little bit of issues using the basic revolver starting gun to hit the buckle when i used the shotgun i had it always worked" | One bullet flew through the buckle into the pole behind it; the shotgun's spread went round. Any shot aimed at it counts now, and the same for the Gardener's bloom and the Siphon's hose (BOSSES §7) | **Waiting** |
+| The Lighthouse "is very strange and seems broken [...] the barrels are a cool idea but the design of the ramps and parkour is a little strange and the copper lever is strange too [...] the waves didnt activate right when I enetered [...] the elevator [...] doesnt seem to come down" | The hall is rebuilt: stairs beside the barrels, the lever at the foot of the ramp beside the hatch it opens, the fight starts at the door, and a title when the hoist runs (cold_storage/README §4a) | **Waiting** |
+| The Snow Globe: "i didnt know to go under the snow globe", "no descriptions of whats happening", "no notification that i did it right", "the lip is too high around the stairs" | A runner to the way in, text at every lever, a title when the stair opens. The stair was shut by the pond's ice and is open (cold_storage/README §4e) | **Waiting** |
+| "coldfront all branches need serious revisions to make them playable" | The Ice Hotel and the sled rides say how they work, and Claude has hints for the Lighthouse, the globe and the hotel | **Waiting** |
+| Cold Storage "needs another round of review on shop placement and shrine detailing and placement looks off but the terrain looks great" | The two shrines on the ice stand under pavilions with a walk out to them, the fishing-hut shop has a roof, an awning and a boardwalk. Nothing moved, the terrain is untouched | **Waiting** |
+| "the knockback from barrels should also be improved just being hit by a barrel" | A rolling barrel throws you along its way and off your feet, further the faster it came | **Waiting** |
 | "do another pass on chess placement and location now that they are two wide" | Every chest and shrine has free room in front, and the level checks ask for it. Cold Storage has new places in its new town | **Waiting** |
 | "the main terrain of cold storage needs a complete redesign [...] old east coast really early america snowy harbor town", "we can also get rid of the sled system", "a real sable sled down a hill [...] like the mario 64 penguin sliding levels" | A harbor town, and a mountain with a lighthouse and a slide of 600 blocks as a branch of its own. The rope sled is gone (cold_storage/README) | **Waiting** |
 | "a few hidden branch variations for cold storage replacing the gemini ones [...] custom floating in the void" | Slippery Slope and Gradient Descent, behind the doors in place of The Rink and Thaw | **Waiting** |
 | "I also dont see us using our custom modded blocks" | The town's walls and roofs are our clapboard and shingles. The other layers follow in their detail pass | **Waiting** |
 | "in moving parts branch when the platforms reach the bottom they collide with the sides of the blocks at the bottom and lagg the game until they move up again" | What was left of removed platforms stuck to new ones as invisible blocks, so lifts slammed into their holes. That is cleared away now, and every platform on a path is a sixteenth of a block smaller for the physics, so it rests there quietly | **Waiting** |
+| "the chains we created powered by sable [...] arent attached to anything at the ends", and on 12-29, playing 0.2.0-b6: "still dont have anchor points or any sort of hook block" | b6 drew a plate only within 0.3 of a block and 4 pixels thick: the hub gate's chains had none, the rest could not be seen. Now every end finds its block within 1.3, gets a bolted plate with a staple sized to the rope, and a level check fails for a loose end (ROOM_KIT §4k) | **Waiting**, for 0.2.1 |
+| "ziplines also need to be seriously improved in the sandbox and anywhere else we use them", and a new one "from the shrine of the mountain area down to the canyon moat hidden branch entrance" | One builder for all of them: you hang from a trolley, it speeds up downhill, sneak lets go (ROOM_KIT §4f). The new line starts at the rim beside the mountain shrine | **Waiting** |
+| Toy boat: "the ropes and the wheels arent modeled [...] or just arent clear that they are holding those blocks", "a more distinct block [...] our yellow paint", "a token enemy spawned in one of the earlier tilting platform rooms", "replace the barrels with tnt that you want to slide off" | A rope from each wheel to its trunk, goal marks, strays put back in the hold, powder kegs with long fuses (sandbox BRANCHES §2, ROOM_KIT §4m) | **Waiting** |
+| "the sandbox shrine weapon upgrade shrine needs a location adjustment or just a rotation to face the path" | Turned south, to the path between castle and bucket | **Waiting** |
+| "improve the coin stashes model in branches" | A strongbox with its lid thrown back, heaped with Tokens; empty once taken | **Waiting** |
+| Playhouse: "a custom block model instead of colored wool for the end of the chain pulleys" | Pull handles in the ropes' colours, in the foyer, on the stage and under it (ROOM_KIT §4m) | **Waiting** |
 
 ## Playtest of 0.1.0, 2026-12-27
 
@@ -217,7 +248,7 @@ They got stuck at the bell. Whether they then played the last fight, they didn't
 | The Hookshot needs better usability and momentum, a 3D model with a real hook, a much better crosshair indicator | PR 11 | **Built**, no word on it since |
 | The starting revolver should not have endless ammo. A generous start, then the director supplies it | 128 bullets, then the Pacer (`c7346bb`) | **Built**, no word on it since |
 | The boss should use the Hookshot more, "three times and you win", as in Zelda. A boss of its own for every branch | Six branch bosses and The Tutorial (PR 14) | The High Striker, in the Drop Tower, **confirmed**. The rest **built** |
-| Take the Hookshot away after its branch? Later: "all tools stay in their branches" | Decided, COMBAT_AND_ITEMS §2.7 | **Open:** thread 7 |
+| Take the Hookshot away after its branch? Later: "all tools stay in their branches" | Decided, COMBAT_AND_ITEMS §2.7 | **Waiting**: tools are lent by their branch and handed back at the door, Tool Use too (0.2.0-b6) |
 | The branches are fun, "but they are a bit ugly" | A look for each (PR 20) | **Built**. On the details, see playtest two |
 | "the main areas are really not good right now" | One new map, land first: The Terraces (PR 16) | **Built**. In playtest two they liked the buildings, and said nothing about the land |
 | No big item chests in branches. Paid chests in the main area, a combat shrine for the first money, the mountain, rising difficulty | PR 13 and `567b039`, [LOOT.md](LOOT.md) | **Built**, no word on it since |

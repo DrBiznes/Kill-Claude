@@ -1,7 +1,8 @@
 package com.killclaude.client.menu;
 
 import com.killclaude.KcIds;
-import com.killclaude.KillClaude;
+import com.killclaude.changelog.client.ChangelogScreen;
+import com.killclaude.changelog.client.News;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.client.menu.workshop.Workshop;
 import com.killclaude.credits.client.CreditsScreen;
@@ -25,7 +26,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.gui.ModListScreen;
 import org.jetbrains.annotations.Nullable;
@@ -39,9 +39,9 @@ public final class MainMenuScreen extends TitleScreen {
     private static final ResourceLocation LOGO_BEFORE = KcIds.id("textures/gui/title/logo_before.png");
     private static final ResourceLocation LOGO_AFTER = KcIds.id("textures/gui/title/logo_after.png");
     private static final int LOGO_W = 240, LOGO_H = 60;
-    private static final int SHEET_W = 228, SHEET_H = 180, LEFT = 8;
+    static final int SHEET_W = 228, SHEET_H = 180, LEFT = 8;
     /** From the sheet's corner to that of the first room. */
-    private static final int ROOMS_X = 6, ROOMS_Y = 4;
+    static final int ROOMS_X = 6, ROOMS_Y = 4;
     private static final int BUBBLE = 104;
     /** Seconds he keeps talking when nobody points at anything. */
     private static final float SAY = 4.5f;
@@ -116,9 +116,11 @@ public final class MainMenuScreen extends TitleScreen {
         int toolY = y + 147;
         tool(x + 4, toolY, Component.translatable("options.language.title"), ResourceLocation.withDefaultNamespace("icon/language"), true,
                 b -> minecraft.setScreen(new LanguageSelectScreen(this, minecraft.options, minecraft.getLanguageManager())));
-        tool(x + 32, toolY, Component.translatable("options.accessibility.title"), ResourceLocation.withDefaultNamespace("icon/accessibility"), true,
+        tool(x + 27, toolY, Component.translatable("options.accessibility.title"), ResourceLocation.withDefaultNamespace("icon/accessibility"), true,
                 b -> minecraft.setScreen(new AccessibilityOptionsScreen(this, minecraft.options)));
-        tool(x + 60, toolY, Component.translatable("fml.menu.mods"), FloorPlan.icon("mods"), false, b -> minecraft.setScreen(new ModListScreen(this)));
+        tool(x + 50, toolY, Component.translatable("fml.menu.mods"), FloorPlan.icon("mods"), false, b -> minecraft.setScreen(new ModListScreen(this)));
+        // Beside the version it tells about. Its dot stays until this version's notes have been opened.
+        tool(x + 73, toolY, Component.translatable("killclaude.menu.news"), FloorPlan.icon("news"), false, b -> minecraft.setScreen(new ChangelogScreen(this))).dot(News.unread());
 
         if (!FMLEnvironment.production) {
             addRenderableWidget(Button.builder(Component.translatable("killclaude.menu.dev_worlds"), b -> minecraft.setScreen(new SelectWorldScreen(this)))
@@ -132,7 +134,7 @@ public final class MainMenuScreen extends TitleScreen {
         showWidgets(awake && then == null);
     }
 
-    private int sheetY() {
+    int sheetY() {
         return top + LOGO_H - 4;
     }
 
@@ -142,8 +144,8 @@ public final class MainMenuScreen extends TitleScreen {
         })));
     }
 
-    private void tool(int x, int y, Component text, ResourceLocation icon, boolean coloured, Button.OnPress press) {
-        addRenderableWidget(new FloorPlan.Tool(x, y, text, icon, coloured, press));
+    private FloorPlan.Tool tool(int x, int y, Component text, ResourceLocation icon, boolean coloured, Button.OnPress press) {
+        return addRenderableWidget(new FloorPlan.Tool(x, y, text, icon, coloured, press));
     }
 
     private void showWidgets(boolean show) {
@@ -259,22 +261,53 @@ public final class MainMenuScreen extends TitleScreen {
 
         g.flush();
         // The bench belongs in the middle of what the plan leaves free.
-        float free = (LEFT + SHEET_W + width) / 2f / width;
-        workshop.draw(Math.max(-0.2f, (free - 0.752f) * 2));
+        workshop.draw((LEFT + SHEET_W + width) / 2f / width, (width - LEFT - SHEET_W) / (float) height);
         RenderSystem.disableDepthTest();
         RenderSystem.enableBlend();
         if (then == null) front(g, mouseX, mouseY, partialTick);
         else g.fill(0, 0, width, height, Math.round(255 * Mth.clamp((dive - 0.5f) / 0.4f, 0, 1)) << 24 | Ui.IVORY & 0xFFFFFF);
     }
 
-    private void front(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // Dark behind the plan, clear over the bench.
+    /**
+     * For a screen that lays another sheet where the plan lies ({@link JoinFriendScreen}): the bench goes on behind it, with the logo, the
+     * dark and what he says. It must pass on {@code resize}, or this is drawn for the window's old size.
+     */
+    void behind(GuiGraphics g, @Nullable Component line) {
+        long now = Util.getMillis();
+        float dt = Math.min(0.1f, (now - last) / 1000f);
+        last = now;
+        said = line;
+        workshop.talking(line != null);
+        workshop.step(dt);
+        g.flush();
+        workshop.draw((LEFT + SHEET_W + width) / 2f / width, (width - LEFT - SHEET_W) / (float) height);
+        RenderSystem.disableDepthTest();
+        RenderSystem.enableBlend();
+        dark(g);
+        if (finePrint(g)) {
+        } else if (sheetY() + SHEET_H + 22 <= height) legal(g, 6, 2);
+        else legal(g, LEFT + SHEET_W + 10, 3);
+        bubble(g);
+    }
+
+    /** Coming back from such a screen: he answers anew to whatever is pointed at. */
+    void front() {
+        pointed = null;
+        say(null);
+    }
+
+    /** Dark behind the plan, clear over the bench, and the logo. */
+    private void dark(GuiGraphics g) {
         int dark = Math.max(240, width * 55 / 100);
         for (int x = 0; x < dark; x += 4) g.fill(x, 0, x + 4, height, (int) (0xC0 * (1 - x / (float) dark)) << 24 | 0x0D0A10);
         g.fillGradient(0, height * 86 / 100, width, height, 0x000D0A10, 0xB00D0A10);
         RenderSystem.enableBlend();
         ResourceLocation logo = saved ? LOGO_AFTER : LOGO_BEFORE;
         g.blit(logo, LEFT + (saved ? 4 : 0), top - 3, LOGO_W, LOGO_H, 0, 0, 1, 1, 1, 1);
+    }
+
+    private void front(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        dark(g);
         if (!awake) {
             Component text = Component.translatable("killclaude.menu.wake");
             g.pose().pushPose();
@@ -282,23 +315,50 @@ public final class MainMenuScreen extends TitleScreen {
             g.pose().scale(2, 2, 1);
             g.drawString(font, text, 0, 0, Ui.IVORY);
             g.pose().popPose();
-            legal(g, 6, 9);
+            if (!finePrint(g)) legal(g, 6, 9);
             return;
         }
 
         int y = sheetY();
         FloorPlan.sheet(g, LEFT, y, SHEET_W, SHEET_H);
-        int noteX = LEFT + ROOMS_X + 97, noteY = y + ROOMS_Y + 152;
-        String version = "Kill Claude " + ModList.get().getModContainerById(KillClaude.MODID).map(m -> m.getModInfo().getVersion().toString()).orElse("");
+        int noteX = LEFT + ROOMS_X + 101, noteY = y + ROOMS_Y + 152;
+        String version = "Kill Claude " + News.version();
         g.fill(noteX - 1, noteY - 4, noteX, noteY + 23, FloorPlan.SOFT);
         g.drawString(font, version, noteX + 5, noteY, FloorPlan.LINE, false);
-        g.drawString(font, Component.translatable("killclaude.menu.drawn_by"), noteX + 5, noteY + 12, FloorPlan.SOFT, false);
+        // The name of the small button you point at is written here, where it covers no room.
+        Component tool = null;
+        for (GuiEventListener one : children()) if (one instanceof FloorPlan.Tool button && button.lit()) tool = button.getMessage();
+        if (tool == null) g.drawString(font, Component.translatable("killclaude.menu.drawn_by"), noteX + 5, noteY + 12, FloorPlan.SOFT, false);
+        else g.drawString(font, Ui.fit(font, tool.getString(), LEFT + SHEET_W - 4 - noteX - 5), noteX + 5, noteY + 12, Ui.IVORY, false);
 
-        if (y + SHEET_H + 22 <= height) legal(g, 6, 2);
+        if (finePrint(g)) {
+        } else if (y + SHEET_H + 22 <= height) legal(g, 6, 2);
         else legal(g, LEFT + SHEET_W + 10, 3);
         bubble(g);
         renderables.forEach(r -> r.render(g, mouseX, mouseY, partialTick));
         plan.head(g);
+    }
+
+    /**
+     * The legal line under the plan and as wide as it, where it lies on the dark and not on the bench. Where the full size has no room it is
+     * written smaller, in whole screen pixels so that it stays sharp.
+     *
+     * @return false if there is no room under the plan even for the smallest
+     */
+    private boolean finePrint(GuiGraphics g) {
+        int scale = (int) minecraft.getWindow().getGuiScale(), under = sheetY() + SHEET_H + 6;
+        for (int pixels = scale; pixels >= 1; pixels--) {
+            float size = pixels / (float) scale;
+            List<FormattedCharSequence> lines = font.split(Component.translatable("killclaude.menu.legal"), (int) (SHEET_W / size));
+            if (under + lines.size() * 10 * size > height) continue;
+            g.pose().pushPose();
+            g.pose().translate(LEFT, under, 0);
+            g.pose().scale(size, size, 1);
+            for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), 0, i * 10, 0xFFA59C90);
+            g.pose().popPose();
+            return true;
+        }
+        return false;
     }
 
     /** At the bottom right. A small window has no room for it under or beside the plan, and shows it only before the lamp is on. */
@@ -313,10 +373,12 @@ public final class MainMenuScreen extends TitleScreen {
 
     private void bubble(GuiGraphics g) {
         if (said == null) return;
-        List<FormattedCharSequence> lines = font.split(said, BUBBLE);
+        // Never over the plan: in a narrow window it has more and shorter lines.
+        int from = LEFT + SHEET_W + 6;
+        List<FormattedCharSequence> lines = font.split(said, Mth.clamp(width - 4 - from - 9, 40, BUBBLE));
         int w = lines.stream().mapToInt(font::width).max().orElse(0) + 9, h = lines.size() * 10 + 7;
         float[] mouth = workshop.mouth();
-        int x = Mth.clamp(Math.round(mouth[0] * width - w / 2f), LEFT + SHEET_W + 6, width - 4 - w), y = Math.max(FMLEnvironment.production ? 4 : 50, Math.round(mouth[1] * height) - h);
+        int x = Math.max(from, Math.min(Math.round(mouth[0] * width - w / 2f), width - 4 - w)), y = Math.max(FMLEnvironment.production ? 4 : 50, Math.round(mouth[1] * height) - h);
         g.fill(x, y, x + w, y + h, Ui.CLAY);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, Ui.SLATE);
         for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), x + 5, y + 5 + i * 10, Ui.IVORY, false);

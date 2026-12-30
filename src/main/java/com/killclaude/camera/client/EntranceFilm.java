@@ -17,6 +17,12 @@ public final class EntranceFilm extends Film {
         return SECONDS;
     }
 
+    /** It is the way from the lobby's picture into your own eyes: cut short, the view would jump. */
+    @Override
+    boolean skippable() {
+        return false;
+    }
+
     @Override
     View shoot(double t, View from, View live, float partialTick) {
         double s = t / SECONDS, go = View.ease(s);

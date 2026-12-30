@@ -1,7 +1,7 @@
 # Layer 3: The Fine Print
 
-**Design only. Nothing here is built, and nothing gets built before the 0.1.0 playtest** (james, 2026-12-28: "we can hold this for after playtest 0.1.0 though"). james picked the world from a picture and three sentences (**Decided**, 2026-12-28).
-Everything else on this page is **Claude's call**, and james hasn't seen it. How a world gets into the game: [NEW_WORLD](../NEW_WORLD.md).
+**Built, and one of the worlds a run can draw for layer 3** (`Layers.ROUTE`). The playground's page THE FINE PRINT starts it directly. Its branches: [The Paper Dragon](PAPER_DRAGON.md), [The Magic Lantern](MAGIC_LANTERN.md) and [The Page Turner](PAGE_TURNER.md). Its last boss: [The Ghostwriter](GHOSTWRITER.md). Robots have won it; no person has walked it. What is still missing: §13.
+james picked the world from a picture and three sentences (**Decided**, 2026-12-28). Everything else on this page is **Claude's call**. How a world gets into the game: [NEW_WORLD](../NEW_WORLD.md).
 
 **The plan it belongs to** (james): layer 1 is The Terraces, layer 2 is The Sandbox or Cold Storage, layer 3 is The Cache or this one. What Cold Storage needs for that: [COLD_STORAGE_AS_LAYER_2](../COLD_STORAGE_AS_LAYER_2.md).
 
@@ -38,6 +38,8 @@ The picture shows the feeling and the outlines. For positions, §2 is right.
 x is east, z is south, the arena is at (0, 0). You arrive in the south and look north. The pages reach from x −140 to 140 and from z −112 to 126.
 
 ![Plan](pictures/plan.png)
+
+![The land in the game, from the bookmark](pictures/land.jpg)
 
 | Height | What |
 |---|---|
@@ -86,6 +88,8 @@ With two wools in you ring the castle's bell. It answers from far too high up, l
 ### The first final boss: The Ghostwriter
 
 Claude builds this one, model and code.
+
+**Built, in the playground:** [GHOSTWRITER.md](GHOSTWRITER.md) says how it stands and where it left this design. In short: it fights on a bare court, you stay on your side of a page by being in the air, and what shows that a letter is on course is teal.
 
 An old hand press as tall as a house: two oak posts, a big screw between them, and a heavy plate that comes down. Drawers of type are its arms. The Keeper sits behind the little window where the paper should be. It used to print a new bedtime story every evening. Then somebody set it to *The end* and locked it, and it prints that, on everything.
 
@@ -297,7 +301,7 @@ Room 4's small one is in the file as `two_leaves`, and two more of the size of 3
 **Boss: The Stapler.** Long jaw, flat feet, very eager. It used to keep books together. Bolted on: a gray steel hood, clamped over its back, *"safety cover"*. From above nothing gets through.
 
 - **How it opens: turn the page while it is stapled to it.** Its bite drives a staple through the paper, and for 3 s it is stuck to the leaf. Pull the tab, and it goes over with the page and lands on its back, hood under it, for 6 s. Not stuck, it hops off and grins.
-- **Not settled since red is everywhere:** pull while you stand on the page and you go over with it. Whether that is the fun of it or too easy, the first trial says. The red is ready again after 5 s.
+- **As built,** with what is different: [PAGE_TURNER](PAGE_TURNER.md).
 - **Alone:** let it bite near the rim. **Together:** one is the bait.
 
 | Attack | Warning | What to do |
@@ -383,15 +387,30 @@ One leaf of the land itself, 40 by 30, hinged on the fold north of the castle. O
 
 ## 6. The locals: Dog-Ears, and The Footnote
 
+**Built, for the playground:** the model in its three papers, all nine with names and lines, The Footnote's shelves and Regularization. They stand on the board **LOCALS**; `DogEars.build` puts them into the land when that calls it. A robot met them there, no person has.
+
 Small sheets of paper that walk upright, one corner folded over like an ear. Three papers: ruled, squared, letter paper with a faint border. **The Keeper's idea:** he couldn't bear it when people folded corners, so he gave the corners somebody to belong to. When a fight is near they lie down flat.
 
-Eight, each with one loop: one reads itself, one looks for its other half, one irons, one stands at the torn edge and looks. Their lines follow LOCALS §3. First drafts, `worried`: *"Opus used to do the voices."* · *"It ends the same way every night now."* · *"He forgot who the dragon was."* `Glad`: *"He did the dragon voice!"* · *"There's a new one tonight. I'm in it."*
+Eight, each with one loop, and a ninth keeps the shop:
+
+| Who | Where | Does |
+|---|---|---|
+| **Preface** | By the entry | Greets |
+| **Crumb** | Tea and a biscuit | Sits, keeping his place warm |
+| **Margin** | By the library desk | Reads itself (`read`) |
+| **Rubber** | The chess board | Sweeps up what he rubbed out |
+| **Verso** | The fold south of the court | Walks to and fro, looking for Recto, its other half |
+| **Crease** | In sight of the inkwell | Irons itself flat (`iron`) |
+| **Blot** | The first stack in the north | Waters card trees, because he said to |
+| **Flyleaf** | The torn edge | Looks, and changes the subject |
+| **Asterisk** | The Footnote | Keeps the shop. Everything it says has a footnote |
+ Their lines follow LOCALS §3. First drafts, `worried`: *"Opus used to do the voices."* · *"It ends the same way every night now."* · *"He forgot who the dragon was."* `Glad`: *"He did the dragon voice!"* · *"There's a new one tonight. I'm in it."*
 
 **The Footnote.** Things that suit somebody who has a bit of everything.
 
 | Shelf | What |
 |---|---|
-| **The special: Regularization** (Rare, shop only) | +3% damage for every **different** passive or accessory you carry, 45% at most. The mirror image of Overfitting, which pays for one big stack |
+| **The special: Regularization** (Rare, shop only) | +3% damage for every **different** passive or accessory you carry, itself among them, 45% at most from all copies together. The mirror image of Overfitting, which pays for one big stack |
 | **The bundle,** one of | 5 of Headroom, High Confidence, Stack Trace |
 | **The pair,** one of | Fine-Tune, Gradient Descent, Heartbeat Pendant |
 
@@ -423,16 +442,19 @@ Eight from the list, one of its own (ENEMIES §4). The cast's name is `fine_prin
 
 | Its own (**Proposed**) | Tags | Cost | Health | What it does | Your answer |
 |---|---|---|---|---|---|
-| **Outliner** | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A pencil on two thin legs. Runs round you and draws a white line on the floor, a circle of radius 3, closed after 2.5 s. **Closed, what is inside pops up** 5 high, 3. Then it sharpens itself for 2 s | Step over the line before it is closed. **Or stay by the edge and leave last: whoever else is inside goes up,** its friends too. Hit it while it draws and the line is gone |
+| **Outliner** (**built**) | `GROUND` `NORMAL` `AMBUSHER` | 3 | 30 | A pencil on two thin legs. Runs round you and draws a white line on the floor, a circle of radius 3, closed after 2.5 s. **Closed, what is inside pops up** 5 high, 3. Then it sharpens itself for 2 s | Step over the line before it is closed. **Or stay by the edge and leave last: whoever else is inside goes up,** its friends too. Hit it while it draws and the line is gone |
+
+- **As built:** it starts when you are within 7 blocks, and the circle stays where you stood. The whole circle shows faintly from the start, so nobody has to guess its size. A wall holds up the pencil, never the line. Bosses and whatever flies or is bolted down are hurt but not lifted. A hit while it draws costs it 2 s before it tries again. Two in a wave at most.
+- **Tried:** a game test plays all three answers, and a robot stood in a circle in the enemy lab. No person has, and 2.5 s may be generous.
 
 ## 9. Models Claude makes
 
 | Model | For | Until then |
 |---|---|---|
-| The Paper Dragon's head, Tall Tale, The Stapler, The Bookworm | Branch bosses | The boss frame's stand-in |
-| The Ghostwriter, with its letters | Final boss, with `drive_*` and seat | A stand-in. Any world's finished final boss can be fought in this arena before |
-| Outliner | §8 | A Cursor in another colour |
-| Dog-Ear, three papers | §6 | Cottagers |
+| The Paper Dragon's head, Tall Tale, The Stapler | Branch bosses | **Made** (ENEMIES §8) |
+| The Ghostwriter. Its letters are blocks | Final boss, with `drive_*` and seat | **Made** |
+| Outliner | §8 | **Made** |
+| Dog-Ear, three papers | §6 | **Made,** by `art/scripts/townsfolk.py` as the other peoples are |
 | The tab | Leaf, rooms, doors. 2 high, shows when it is ready | A lever |
 | A hole's rim | 4d | Particles |
 
@@ -474,16 +496,16 @@ After 0.1.0, and after james has seen this page. One part, one pull request, eac
 2. **The Page Turner's rooms 1, 3 and 5,** with a game test each that plays the solver's steps. james plays them before the boss is made.
 3. **Speed through a hole:** one room with an in, an out and three stains. The camera is the question here. If it makes people sick, Wormholes keeps its holes for things and enemies, and players come out standing.
 4. **The lantern's room 1,** as solved. Is it fun to be lifted by a shadow, and is a second long enough?
-5. The land, with all places of §2 as `Plot`s and stand-ins. `levelViews`, a robot crosses it.
-6. The main area, the `Layer`, with another world's final boss. Then the castle's fold (§3).
-7. The Page Turner whole, then The Paper Dragon, then the other two. **After three of them it can be let into runs.**
-8. The Ghostwriter, the Loose Leaf in the land, Dog-Ears, secrets, the detail pass, and a review by somebody who built none of it.
+5. **Built:** the land (`rooms/content/fine_print`, the place list is `FinePrint.PLOTS`), its shops, shrines, 36 chest spots, six secrets, its sky and the castle's fold, the Dog-Ears and The Footnote, three branches and The Ghostwriter. The doors west, north and high are drawn on but shut, since there are no more branches yet.
+6. **Next:** james plays it, and what comes out of that goes first.
+7. The Loose Leaf in the land (§5), Wormholes, the detail pass, and a review by somebody who built none of it.
 
-**Its numbers in a run:** `aLayerPaysForMostOfIt` wants 70 to 110%. Two of the four branches are light on fights, so The Paper Dragon and Wormholes have to pay more, or The Page Turner's puzzles get a wave each. Cold Storage fell short for this very reason.
+**Its numbers in a run:** `aLayerPaysForMostOfIt` wants 70 to 110%. The test passes with the three branches there are.
 
 ## 14. What is known and what isn't
 
 - **Checked:** the page rooms and the lantern rooms, each with two solvers written separately. That says they can be done and in how many steps, not that they are fun. The places of §2 don't overlap, by their radii.
 - **Ideas only:** the rooms of Wormholes. They have no drawings yet.
-- **Not tried at all:** everything in the game. The leaf as a moved deck, folds that rise under players, the flight through a hole, whether the brown court shows white telegraphs well under warm light, and every number on this page.
+- **Tried by a robot only:** the land, the fold of the castle, the three branches and the last fight. Whether the ways are clear to a person, nobody knows.
+- **Not tried at all:** the flight through a hole, whether the brown court shows white telegraphs well under warm light, and most numbers on this page.
 - **One conflict looked for and avoided:** the paper plane is kept for the hub.

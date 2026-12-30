@@ -170,6 +170,11 @@ final class TelegraphRenderer {
             annulus(buffer, pose, x, y + 0.020f, z, 0, r, 120, 40, 8, (int) (190 * strength));
             annulus(buffer, pose, x, y + 0.025f, z, 0, r * 0.75f * beat, 255, 138, 30, (int) (220 * strength));
             annulus(buffer, pose, x, y + 0.030f, z, 0, r * 0.35f * beat, 255, 220, 140, (int) (235 * strength));
+        } else if (patch.kind() == PatchEntity.Kind.INK) {
+            // A blot with a wet shine, and a pale rim so that it shows on black type too.
+            annulus(buffer, pose, x, y + 0.020f, z, 0, r, 14, 12, 26, (int) (235 * strength));
+            annulus(buffer, pose, x, y + 0.025f, z, r - 0.1f, r, 150, 150, 190, (int) (150 * strength));
+            annulus(buffer, pose, x - r * 0.3f, y + 0.030f, z - r * 0.3f, 0, r * 0.18f, 90, 90, 140, (int) (160 * strength));
         }
     }
 

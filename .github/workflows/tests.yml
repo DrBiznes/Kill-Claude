@@ -1,5 +1,5 @@
 # Builds the mod and runs the game tests on every pull request, whatever branch it goes into.
-# One job, no draft or docs-only runs, and a new push stops the old run: a private repository has a monthly allowance of minutes.
+# One job, no draft or docs-only runs, and a new push stops the old run.
 name: Tests
 
 on:
@@ -11,7 +11,7 @@ on:
       - "art/**"
   # Only to fill the download cache below, when what is downloaded changes. A pull request can read the cache of the branch it goes into, never another one's.
   push:
-    branches: [main, claude/project-thread-d92x34]
+    branches: [main]
     paths:
       - "build.gradle"
       - "settings.gradle"
@@ -48,8 +48,17 @@ jobs:
           # Minecraft, NeoForge and the libraries, made ready once and not on every run. By itself it only saves on main.
           cache-read-only: ${{ github.event_name == 'pull_request' }}
 
+      # A library's server sometimes doesn't answer. Only that is tried again, never a build that fails.
       - name: Build
-        run: ./gradlew build --console=plain
+        shell: bash
+        run: |
+          set -o pipefail
+          for try in 1 2 3 4; do
+            ./gradlew build --console=plain 2>&1 | tee build.log && exit 0
+            grep -q "Could not resolve" build.log || exit 1
+            sleep 60
+          done
+          exit 1
 
       - name: Game tests
         shell: bash

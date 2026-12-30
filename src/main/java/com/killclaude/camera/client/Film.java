@@ -1,6 +1,7 @@
 package com.killclaude.camera.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 
 /** A few seconds in which the camera is ours. It starts wherever the camera was and ends in the player's own view, so there is never a cut. */
 public abstract class Film {
@@ -29,6 +30,16 @@ public abstract class Film {
 
     boolean skippable() {
         return true;
+    }
+
+    /** Jump was pressed. False if the film goes on: one that a party watches ends only when all of them say so. */
+    boolean skip(Minecraft mc) {
+        return true;
+    }
+
+    /** What stands in the corner about skipping. */
+    Component hint(Minecraft mc) {
+        return Component.translatable("killclaude.camera.skip", mc.options.keyJump.getTranslatedKeyMessage());
     }
 
     /** It is over, to its end or not. */

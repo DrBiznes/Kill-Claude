@@ -95,6 +95,10 @@ MODELS = {
         box(-0.9, 3.7, -1.2, 0.9, 4.7, -1.1, "c"), box(-0.4, 4.1, -1.25, 0.4, 4.6, -1.2, "C")],
     # A lightning bolt for the outside of each boot.
     "low_latency": pixels(["...YY", "..Yy.", ".Yyy.", "Yyyyy", "..yy.", ".yy..", ".y...", "o...."], 0.8, -0.9, 0),
+    # A shortcut's arrow on the outside of the left thigh.
+    "shortcut": pixels(["..ttt", "...tt", "..t.t", ".t...", "t...."], 0.5, -0.35, 0),
+    # A lit button on the front of the right arm.
+    "turbo_button": [box(-1.1, -1.1, -0.4, 1.1, 1.1, 0, "g"), box(-0.65, -0.65, -0.95, 0.65, 0.65, -0.4, "a"), box(-0.6, -1, -0.5, 0.6, -0.8, -0.4, "y")],
     # The Tab key, as a shoulder pad.
     "autocomplete": [
         box(-2.6, 0, -2.6, 2.6, 0.9, 2.6, "k"), box(-2.35, 0.9, -2.35, 2.35, 1.9, 2.35, "g"), box(-2, 1.9, -2, 2, 2.3, 2, "w"),
@@ -157,6 +161,15 @@ MODELS = {
     "swap_space": [
         box(-1, -1.5, -1.3, 1, 1.1, 0, "b"), box(-1.15, 0.4, -1.5, 1.15, 1.4, 0, "B"), box(-0.3, -0.1, -1.6, 0.3, 0.6, -1.4, "y"),
         box(-0.7, -0.75, -1.4, 0.7, -0.45, -1.3, "t"), box(-0.7, -1.2, -1.4, 0.7, -0.9, -1.3, "a")],
+    # A small magnifying glass on the thigh.
+    "close_reading": [box(-0.9, -0.2, -0.5, 0.9, 1.6, 0, "k"), box(-0.6, 0.1, -0.6, 0.6, 1.3, -0.5, "C"), box(-0.2, -1.8, -0.4, 0.2, -0.2, 0, "b")],
+    # Three bullets in loops on the back of the thigh.
+    "bullet_points": [box(-1.6, -0.3, -0.3, 1.6, 0.3, 0, "B")] + [box(x - 0.3, -0.8, -0.8, x + 0.3, 0.9, -0.2, "y") for x in (-1, 0, 1)],
+    # A ticked box on the back of the other thigh.
+    "spell_check": [box(-1, -1, -0.3, 1, 1, 0, "w"), box(-1.1, -1.1, -0.2, 1.1, 1.1, -0.1, "k")] + pixels(["...v", "v.v.", ".v.."], 0.4, -0.45, -0.3),
+    # A rolled map on the belt, on the other side of the buckle, with its ribbon.
+    "site_map": [
+        box(-0.7, -1.9, -1.4, 0.7, 1.9, 0, "w"), box(-0.5, -2.1, -1.2, 0.5, 2.1, -0.2, "W"), box(-0.8, -0.3, -1.5, 0.8, 0.3, 0, "a")],
     # A little table strapped to the thigh, with an arrow under it: this is going down.
     "drop_table": band(2.15, 2.15, -0.4, 0.3, 0.3, "k", z=2.3) + [
         box(-1.9, 0.6, -2.3, 1.9, 1.3, 0, "o"), box(-1.9, 1.3, -2.3, 1.9, 1.5, 0, "b"), box(-1.8, -1.9, -2.2, -1.2, 0.6, -1.6, "B"), box(1.2, -1.9, -2.2, 1.8, 0.6, -1.6, "B"),
@@ -246,6 +259,9 @@ MODELS = {
     "overfitting": [box(-1.2, -1.6, -2.4, 1.2, 0.8, 0, "c"), box(-1.5, 0.8, -2.7, 1.5, 1.3, 0.3, "n"), box(-1, 1.3, -2.2, 1, 2.1, -0.2, "y"), box(-0.5, 2.1, -1.7, 0.5, 2.7, -0.7, "Y")],
     # A dumbbell across the small of the back. Out behind is +z.
     "frozen_weights": [box(-2.6, -0.3, 0.7, 2.6, 0.3, 1.3, "g"), box(-3.4, -1.3, 0, -1.8, 1.3, 2, "C"), box(1.8, -1.3, 0, 3.4, 1.3, 2, "C")],
+    # A folded sheet tucked in at the hip, four colours ticked on it.
+    "regularization": [box(-1.5, -1.8, -0.4, 1.5, 1.8, 0, "w"), box(0.7, 1, -0.6, 1.5, 1.8, -0.4, "W")]
+        + [box(-1.1, y, -0.5, -0.5, y + 0.5, -0.4, m) for y, m in ((1, "r"), (0.1, "c"), (-0.8, "l"), (-1.7, "y"))],
     # A jar of coins on the hip.
     "token_limit": [box(-1.1, -1.6, -2.2, 1.1, 0.6, 0, "y"), box(-1.2, 0.6, -2.3, 1.2, 0.8, 0.1, "r"), box(-1.1, 0.8, -2.2, 1.1, 1.4, 0, "C"), box(-0.8, 1.4, -1.9, 0.8, 2, -0.3, "b")],
     # Three bolts that wait behind the back.

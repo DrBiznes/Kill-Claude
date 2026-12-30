@@ -42,12 +42,12 @@ x is east, z is south, the arena is at (0, 0). You arrive in the south, on a hil
 | **Cocoa hut** | (−32, 108), 69 | The food |
 | **Arena and monument** | (0, 0), 60 | Middle of the harbor, §3. A frozen fountain: three jets of ice, each takes one wool |
 | **Whaler** | x −44 to 44, z −74 to −46 | Three masts with shrouds and furled sails, moored to two posts. Bow to the west. Deck and hold can be walked. No branch in it |
-| **Shop** | (−56, 40), 60 | A fishing hut on the ice |
+| **Shop** | (−56, 40), 60 | A fishing hut on the ice, with a striped awning and a walk of boards out from its door |
 | **Lost and Warm** | (−19, 94), 64 | The Flurries' own shop ([LOCALS](../../LOCALS.md)) |
 | **The Lighthouse** (`wide_spot`) | Its boathouse at (74, −14), 63 | In at the foot of the mountain, out at the end of the slide, §4a |
 | **The Ice Hotel** (`tall_spot`) | (−100, −34), 66 | White boards and lit windows outside, ice inside, §4b |
 | **Door west, door east** | (−104, 56) and (104, 66), 66 | At the ends of the high street. Behind them is one of the sealed branches |
-| **Mountain shrine, weapon shrine** | (42, 38) and (−26, 60), 60 | On the ice |
+| **Mountain shrine, weapon shrine** | (42, 38) and (−26, 60), 60 | On the ice, each under a small roofed pavilion on a deck of boards with a walk out to it (`ColdPlaces.pavilion`) |
 
 - **The main path needs basic movement only,** and no sliding.
 - **A door** is a cold room's thick insulated door with a big lever and a lamp over it. A sign shows today's branch. A shut one is iced over.
@@ -88,17 +88,19 @@ Two on the map and three that take turns behind the two doors. A run opens three
 
 The Rink and Thaw are out of the draw (§4f). james, 2026-12-28: "a few hidden branch variations for cold storage replacing the gemini ones". Their code stays until the courses have been played.
 
-**What every ride shares.** The sled is a free body on springs, for two, and nothing guides it (ROOM_KIT §4j). Step on and you sit. Four of them wait at the top, so four can race. Whoever falls off gets a sled where they left the ice. Every ride has its branch's song from the first push on. Nobody has to be good at it: being quick or exact opens a chest, getting down opens the wool.
+**What every ride shares.** Floating text at the start says how to ride. The sled is a free body on springs, for two, and nothing guides it (ROOM_KIT §4j). Step on and you sit. Four of them wait at the top, so four can race. Whoever falls off gets a sled where they left the ice. Every ride has its branch's song from the first push on. Nobody has to be good at it: being quick or exact opens a chest, getting down opens the wool.
 
 ### 4a. The Lighthouse
 
 | # | Room | What happens |
 |---|---|---|
 | 1 | **The boathouse** | The way in. The wool stands behind glass from the first minute |
-| 2 | **The cooperage** | A hall in the hill. Barrels roll down two ramps, one over the other, at whoever climbs up beside them. A small fight |
-| 3 | **The counterweight** | The lever on the ramp opens a shutter at the bottom for 3 s. A barrel that rolls over it just then falls into the basket. Three barrels, three lamps, and the hoist goes. The lever is far from the shutter, so you aim with time |
-| 4 | **The summit** | The hoist brings you to the foot of the lamp. Two waves in the snow |
+| 2 | **The cooperage** | A hall in the hill. Barrels roll down two ramps, one over the other, in a lane of their own. The fight starts with the first step in. The way up is two flights of stairs beside the lane, and nobody walks in it |
+| 3 | **The counterweight** | The lever stands at the foot of the lower ramp, beside the shutter, and opens it for 3 s. The ramp's rail is glass there, so the barrel is seen coming. A barrel that rolls over the open shutter falls into the basket. Three barrels, three lamps, and the hoist goes: a title says so. Floating text at the lever and at the hoist says what each is for |
+| 4 | **The summit** | Across the deck, through the barrels as they come out of the chute, to the hoist. It brings you to the foot of the lamp. Two waves in the snow |
 | 5 | **The slide** | From the top over a jump of 30 blocks, on trestles over the ship and the sea, a second jump, round the back of the mountain, through a gully, and out beside the boathouse. The cage opens |
+
+**Why it changed** (james, 2026-12-29: "the ramps and parkour is a little strange and the copper lever is strange too [...] the waves didnt activate right when I entered [...] the elevator doesnt seem to come down"). The first hall had its lever two floors up, out of sight of the shutter, the way up led through the barrels' lane and over its rails, and no walkable way reached the deck. A rolling barrel now throws whoever it hits (`PhysicsTuning.ROLL_KNOCKBACK`).
 
 No boss: the mountain is it. `Lighthouse`, `Slide`. Moving the points in `Slide` changes the ride; `sledRidesTheMountain` rides it and fails when it can't be done. Robot: `-Pboss=branch/lighthouse`.
 
@@ -136,6 +138,8 @@ No boss: the mountain is it. `Lighthouse`, `Slide`. Moving the points in `Slide`
 
 Freed, it takes your luggage: the wool is in the luggage room behind the cave.
 
+Floating text says the rule once at the lift (hit a winch, and over thin floor the chandelier is the way down) and what each crank turns.
+
 Code: `HotelShell` (outside), `IceHotel` (rooms and what they do), `Chandeliers`, `HotelRings` (the ballroom's rails as numbers, tested), `ConciergeEntity`. A robot checks out from the lift to the wool (`-Pboss=branch/ice_hotel`). No person has.
 
 ### 4c. Slippery Slope
@@ -171,6 +175,8 @@ The three plans are stages. Players inside a drift that rises are lifted onto it
 | 4 | **Whiteout** | That same shake brings the whole globe down on you, two waves, a shooter in the second. It opens the attic's door |
 | 5 | **The lookout** | Supplies in the attic, then a glass front over the pond. The party gathers here, The Skater comes out on the ice, the glass goes, and you jump down |
 | 6 | **Boss** | The pond in front of the house, 40 across |
+
+**What the globe tells you** (james, 2026-12-29: "i didnt know to go under the snow globe", "no descriptions of whats happening", "no notification that i did it right"). A red runner leads from the shop's door to the arch in the foot, with its name over it. Floating text stands at the key, at each crank, at the shut stair, at the key in the garden and at the shelf. Each wind shows how many drums play, and the third gives a title and a bell. The stair was shut at its top by the pond's ice until 2026-12-29: whatever is laid on the globe's floor has to be laid before the stair's well is cut.
 
 The hatch to the foot is shut during every fight. The foot is `MusicBox`, the rest `SnowGlobe`. A drum's lamp burns for 3.45 s: a robot alone needs 7.4 s from the middle drum to the last and has 10.4.
 

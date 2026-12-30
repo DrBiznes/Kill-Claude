@@ -20,6 +20,7 @@ public final class BuildsStation extends BasicStation {
                 StationButton.asPlayer("build_bleed", "Bleed build", "a whole one", "killclaude playground items build_bleed"),
                 StationButton.asPlayer("build_crit", "Crit build", "a whole one", "killclaude playground items build_crit"),
                 StationButton.asPlayer("build_chain", "Chain build", "a whole one", "killclaude playground items build_chain"),
+                StationButton.asPlayer("build_speed", "Speed", "3 of each", "killclaude playground items build_speed"),
                 StationButton.asPlayer("pair_missiles", "Missiles", "with Fan-Out", "killclaude playground items pair_missiles"),
                 StationButton.asPlayer("pair_lightning", "Lightning", "Thought + Storm", "killclaude playground items pair_lightning"),
                 StationButton.asPlayer("pair_crits", "Big crits", "+ Critical Path", "killclaude playground items pair_crits"),

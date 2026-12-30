@@ -42,8 +42,13 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
      * @param wrapped still sits on its bundle at the ranch, and nobody has seen yet what it is
      * @param hat   what it wears, or empty, and so the scarf
      * @param name  what is on its tag, or empty
+     * @param plan  the {@link Errand} its owner sends it on, or empty for wherever it likes
+     * @param runs  how many runs it was along for to their end, and so how many of them were won
+     * @param errands how many things it has brought home
      */
-    public record One(String kind, String skin, String paint, boolean wrapped, String hat, String scarf, String name) {
+    public record One(String kind, String skin, String paint, boolean wrapped, String hat, String scarf, String name, String plan, int runs, int wins, int errands) {
+        private static final int MOST = 9999;
+
         static final Codec<One> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("kind").forGetter(One::kind),
                 Codec.STRING.fieldOf("skin").forGetter(One::skin),
@@ -51,10 +56,21 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
                 Codec.BOOL.optionalFieldOf("wrapped", false).forGetter(One::wrapped),
                 Codec.STRING.optionalFieldOf("hat", "").forGetter(One::hat),
                 Codec.STRING.optionalFieldOf("scarf", "").forGetter(One::scarf),
-                Codec.STRING.optionalFieldOf("name", "").forGetter(One::name)).apply(i, One::new));
+                Codec.STRING.optionalFieldOf("name", "").forGetter(One::name),
+                Codec.STRING.optionalFieldOf("plan", "").forGetter(One::plan),
+                Codec.INT.optionalFieldOf("runs", 0).forGetter(One::runs),
+                Codec.INT.optionalFieldOf("wins", 0).forGetter(One::wins),
+                Codec.INT.optionalFieldOf("errands", 0).forGetter(One::errands)).apply(i, One::new));
 
         public One {
             name = Outfit.clean(name);
+            runs = Math.clamp(runs, 0, MOST);
+            wins = Math.clamp(wins, 0, runs);
+            errands = Math.clamp(errands, 0, MOST);
+        }
+
+        public One(String kind, String skin, String paint, boolean wrapped, String hat, String scarf, String name) {
+            this(kind, skin, paint, wrapped, hat, scarf, name, "", 0, 0, 0);
         }
 
         public One(String kind, String skin, String paint) {
@@ -70,7 +86,7 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
         }
 
         private boolean fine() {
-            return ProfilePart.isId(kind) && ProfilePart.isId(skin) && Stream.of(paint, hat, scarf).allMatch(id -> id.isEmpty() || ProfilePart.isId(id));
+            return ProfilePart.isId(kind) && ProfilePart.isId(skin) && Stream.of(paint, hat, scarf, plan).allMatch(id -> id.isEmpty() || ProfilePart.isId(id));
         }
 
         /** Null for a kind this build doesn't have. */
@@ -95,21 +111,47 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
         }
 
         private One painted(String with) {
-            return new One(kind, skin, with, wrapped, hat, scarf, name);
+            return new One(kind, skin, with, wrapped, hat, scarf, name, plan, runs, wins, errands);
         }
 
         private One opened() {
-            return new One(kind, skin, paint, false, hat, scarf, name);
+            return new One(kind, skin, paint, false, hat, scarf, name, plan, runs, wins, errands);
         }
 
         /** With this piece on, or off again if it has it on. */
         private One dressed(Clothes piece) {
             String now = piece.hat() ? hat : scarf, next = now.equals(piece.id()) ? "" : piece.id();
-            return new One(kind, skin, paint, wrapped, piece.hat() ? next : hat, piece.hat() ? scarf : next, name);
+            return new One(kind, skin, paint, wrapped, piece.hat() ? next : hat, piece.hat() ? scarf : next, name, plan, runs, wins, errands);
         }
 
         private One named(String tag) {
-            return new One(kind, skin, paint, wrapped, hat, scarf, tag);
+            return new One(kind, skin, paint, wrapped, hat, scarf, tag, plan, runs, wins, errands);
+        }
+
+        /** Sent there from now on, or wherever it likes again if that is where it goes already. */
+        private One planned(Errand errand) {
+            return new One(kind, skin, paint, wrapped, hat, scarf, name, plan.equals(errand.id()) ? "" : errand.id(), runs, wins, errands);
+        }
+
+        private One ran(boolean won) {
+            return new One(kind, skin, paint, wrapped, hat, scarf, name, plan, runs + 1, wins + (won ? 1 : 0), errands);
+        }
+
+        private One brought() {
+            return new One(kind, skin, paint, wrapped, hat, scarf, name, plan, runs, wins, errands + 1);
+        }
+
+        /**
+         * The best trick it knows, or null: it waves once it has been along for a whole run, and spins once one of those was won
+         * (docs/SUBAGENTS.md §5a). Tricks are for show.
+         */
+        public @Nullable String trick() {
+            return wins > 0 ? "spin" : runs > 0 ? "wave" : null;
+        }
+
+        /** Where its owner sends it, or null for wherever it likes. */
+        public @Nullable Errand sent() {
+            return Errand.byId(plan);
         }
     }
 
@@ -221,7 +263,11 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
         for (int i = 0; i < count; i++) {
             List<One> free = now.free();
             if (free.isEmpty()) break;
-            now = now.with(now.things.sent(free.get(random.nextInt(free.size())).key(), random));
+            // Whoever was sent somewhere that still has something goes before those who please themselves.
+            Things has = now.things;
+            List<One> sent = free.stream().filter(one -> one.sent() != null && has.open(one.sent())).toList();
+            One goes = (sent.isEmpty() ? free : sent).get(random.nextInt((sent.isEmpty() ? free : sent).size()));
+            now = now.with(now.things.sent(goes.key(), sent.isEmpty() ? null : goes.sent(), random));
         }
         return now;
     }
@@ -286,7 +332,24 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
     }
 
     static void handOver(ServerPlayer player, String key) {
-        Profiles.change(player, PART, herd -> herd.with(herd.things.taken(key)));
+        Profiles.change(player, PART, herd -> herd.with(herd.things.taken(key)).each(key, One::brought));
+    }
+
+    /** Where this one goes while its owner plays; the same again lets it choose. */
+    static void plan(ServerPlayer player, String key, Errand errand) {
+        Profiles.change(player, PART, herd -> herd.each(key, one -> one.planned(errand)));
+    }
+
+    /** All of them go there from now on. @return true if that is where all went already, and now they choose again */
+    static boolean planAll(ServerPlayer player, Errand errand) {
+        boolean off = Profiles.get(player, PART).all.stream().filter(one -> !one.wrapped()).allMatch(one -> one.plan().equals(errand.id()));
+        Profiles.change(player, PART, herd -> herd.with(herd.all.stream().map(one -> one.wrapped() || one.plan().equals(errand.id()) != off ? one : one.planned(errand)).toList()));
+        return off;
+    }
+
+    /** A run is over, and the one that was along was there for it. */
+    static void ran(UUID player, boolean won) {
+        Profiles.change(player, PART, herd -> herd.each(herd.with, one -> one.ran(won)));
     }
 
     /** For the playground: three are back, one from each errand. */
@@ -307,6 +370,15 @@ public record Herd(List<One> all, String with, List<String> paints, int without,
         Profiles.change(player, PART, herd -> {
             List<One> next = new ArrayList<>();
             for (One one : herd.all) next.add(one.dressed(hats[next.size() % hats.length]).dressed(scarves[(next.size() * 5 + next.size() / scarves.length) % scarves.length]));
+            return herd.with(next);
+        });
+    }
+
+    /** For the playground: all have been along for a run, and every other one has won it, so that both tricks are there to see. */
+    static void seasoned(UUID player) {
+        Profiles.change(player, PART, herd -> {
+            List<One> next = new ArrayList<>();
+            for (One one : herd.all) next.add(one.ran(next.size() % 2 == 0));
             return herd.with(next);
         });
     }

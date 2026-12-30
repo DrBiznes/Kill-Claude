@@ -19,12 +19,15 @@ final class BoltFx {
 
     private static Palette palette(SpellBoltEntity bolt) {
         return Palette.of(switch (bolt.kind()) {
-            case SPARK -> School.SHOCK;
+            case SPARK, STACK -> School.SHOCK;
+            case PROMPT -> School.LIGHT;
             case EMBER -> School.FIRE;
             case FROST -> School.FROST;
             case ROCK -> School.EARTH;
             case NIGHT, MOON -> School.NIGHT;
-            case ECHO, FORK -> School.VOID;
+            case ECHO, FORK, FLOAT -> School.VOID;
+            case CRESCENT, DISC, BIG_DISC, ARROW, GREAT_ARROW -> School.LIGHT;
+            case BUBBLE, BIG_BUBBLE, GUST -> School.FROST;
         });
     }
 
@@ -33,7 +36,8 @@ final class BoltFx {
         Vec3 at = new Vec3(Mth.lerp(partial, bolt.xo, bolt.getX()), Mth.lerp(partial, bolt.yo, bolt.getY()), Mth.lerp(partial, bolt.zo, bolt.getZ()));
         float age = bolt.tickCount + partial;
         // These don't come out of the hand.
-        if (age >= FROM_HAND || bolt.kind() == SpellBoltEntity.Kind.ROCK || bolt.kind() == SpellBoltEntity.Kind.NIGHT || bolt.kind() == SpellBoltEntity.Kind.MOON) return at;
+        if (age >= FROM_HAND || bolt.kind() == SpellBoltEntity.Kind.ROCK || bolt.kind() == SpellBoltEntity.Kind.NIGHT || bolt.kind() == SpellBoltEntity.Kind.MOON || bolt.kind() == SpellBoltEntity.Kind.CRESCENT
+                || bolt.kind() == SpellBoltEntity.Kind.GUST || bolt.kind() == SpellBoltEntity.Kind.BIG_BUBBLE) return at;
         Vec3 hand = SpellFx.hand(bolt.casterId(), partial);
         return hand == null ? at : hand.lerp(at, age / FROM_HAND);
     }
@@ -43,7 +47,8 @@ final class BoltFx {
         Vec3 at = at(bolt, 1);
         Vec3 back = bolt.getDeltaMovement().scale(-0.12);
         switch (bolt.kind()) {
-            case SPARK -> FxSparks.add(Layer.ADD, Cell.STAR, at, FxSparks.any().scale(0.05), 0.12, 8, c.core(), c.body());
+            case SPARK, STACK -> FxSparks.add(Layer.ADD, Cell.STAR, at, FxSparks.any().scale(0.05), 0.12, 8, c.core(), c.body());
+            case PROMPT -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.02), 0.1, 6, c.core(), c.body());
             case EMBER -> {
                 for (int i = 0; i < 3; i++) {
                     Vec3 from = at.add(FxSparks.any().scale(0.12)).add(bolt.getDeltaMovement().scale(-i / 3.0));
@@ -63,6 +68,25 @@ final class BoltFx {
                 }
             }
             case ECHO, FORK -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.03), 0.2, 10, c.core(), c.body());
+            // Dust that rises instead of falling.
+            case FLOAT -> FxSparks.add(Layer.ADD, Cell.GLOW, at.add(FxSparks.any().scale(0.25)), new Vec3(0, 0.06, 0), 0.07, 12, c.core(), c.body()).gravity(-0.01);
+            case DISC, BIG_DISC -> FxSparks.add(Layer.ADD, Cell.STAR, at.add(FxSparks.any().scale(0.3)), FxSparks.any().scale(0.03), 0.1, 8, c.core(), c.body());
+            case BUBBLE -> {}
+            case BIG_BUBBLE -> {
+                for (int i = 0; i < 3; i++) FxSparks.add(Layer.ADD, Cell.WAVE, at.add(FxSparks.any().scale(SpellTuning.BIGO_SIZE * 1.2)), new Vec3(0, 0.04, 0), 0.12, 16, 0xFFFFFF, c.body()).drag(1);
+            }
+            case ARROW -> FxSparks.add(Layer.ADD, Cell.GLOW, at, FxSparks.any().scale(0.02), 0.1, 6, c.core(), c.body());
+            case GREAT_ARROW -> {
+                for (int i = 0; i < 3; i++) FxSparks.add(Layer.ADD, Cell.STAR, at.add(bolt.getDeltaMovement().scale(-i / 3.0)), FxSparks.any().scale(0.06), 0.14, 10, c.core(), c.body());
+            }
+            case GUST -> FxSparks.add(Layer.ALPHA, Cell.SMOKE, at.add(FxSparks.any().scale(0.8)), back.scale(0.5), 0.2, 8, 0xF2FBFF, 0xA8D8F5).grow(1.8).alpha(0.35f);
+            case CRESCENT -> {
+                Vec3[] axes = crescentAxes(bolt);
+                for (int i = -1; i <= 1; i += 2) {
+                    Vec3 end = at.add(axes[0].scale(i * SpellTuning.CRESCENT_HALF_WIDTH)).add(back.scale(5));
+                    FxSparks.add(Layer.ADD, Cell.STAR, end, FxSparks.any().scale(0.03), 0.12, 9, c.core(), c.body());
+                }
+            }
         }
     }
 
@@ -75,7 +99,12 @@ final class BoltFx {
         float age = bolt.tickCount + partial;
         double tail = Math.min(age, 3) * bolt.getDeltaMovement().length() * 0.55 * k * k;
         switch (bolt.kind()) {
-            case SPARK -> {
+            case PROMPT -> {
+                // A bright dash, like the cursor of a prompt.
+                if (dir.lengthSqr() > 0) g.strip(Layer.ADD, Cell.BEAM, at.add(dir.scale(0.3 * k)), at.subtract(dir.scale(tail + 0.5 * k)), 0.12 * k, 0.05 * k, c.core(), 0.95f, c.body(), 0);
+                g.sprite(Layer.ADD, Cell.GLOW, at, 0.45 * k, 0, c.body(), 0.8f);
+            }
+            case SPARK, STACK -> {
                 Vec3 end = at.subtract(dir.scale(tail + 0.2 * k));
                 g.lightning(end, at, 0.055 * k, bolt.getId() * 31L + bolt.tickCount, 2, c, 1);
                 g.strip(Layer.ADD, Cell.BEAM, at, end, 0.16 * k, 0.02 * k, c.body(), 0.8f, c.body(), 0);
@@ -124,10 +153,99 @@ final class BoltFx {
                 g.sprite(Layer.ADD, Cell.WAVE, at.add(g.left.scale(r * 0.08)).add(g.up.scale(r * 0.08)), r * 1.36, 0, c.body(), 1);
                 g.sprite(Layer.ADD, Cell.WAVE, at, SpellTuning.MOON_REACH * (0.6 + 0.4 * (age / 16 % 1)), 0, c.body(), 0.5f * (1 - age / 16 % 1));
             }
+            case FLOAT -> {
+                // A small dark ball with a ring round it, like something very heavy seen from far off.
+                double r = 0.2 * k, turn = age * 0.5;
+                Vec3 x = new Vec3(Math.cos(turn), 0, Math.sin(turn)), y = new Vec3(-Math.sin(turn) * 0.35, 0.94, Math.cos(turn) * 0.35);
+                g.sprite(Layer.ALPHA, Cell.GLOW, at, r * 3.4, 0, c.edge(), 0.7f);
+                g.plane(Layer.ALPHA, Cell.WAVE, at, x, y, r * 2.7, 0, c.edge(), 0.9f);
+                g.plane(Layer.ADD, Cell.WAVE, at, x, y, r * 2.5, 0, c.body(), 1);
+                g.ball(at, r, 0x14020C);
+                g.sprite(Layer.ADD, Cell.WAVE, at, r * 1.45, 0, c.core(), 0.9f);
+                if (dir.lengthSqr() > 0) g.strip(Layer.ADD, Cell.BEAM, at, at.subtract(dir.scale(tail)), 0.14 * k, 0.02 * k, c.body(), 0.6f, c.body(), 0);
+            }
+            case CRESCENT -> crescent(g, bolt, at, dir, c, SpellTuning.CRESCENT_HALF_WIDTH * Mth.clamp(age / 3, 0.25, 1), 0.3 * Math.max(k, 0.35), 1);
+            // Wind: the same shape, pale, and it thins out as it goes.
+            case GUST -> crescent(g, bolt, at, dir, c, SpellTuning.CRESCENT_HALF_WIDTH * Mth.clamp(age / 2, 0.3, 1), 0.2 * Math.max(k, 0.35), Mth.clamp(1.15f - age / (SpellTuning.GUST_LIFE + 1f), 0, 1));
+            case DISC, BIG_DISC -> {
+                double r = (bolt.kind() == SpellBoltEntity.Kind.DISC ? 0.55 : 1.05) * Math.max(k, 0.3), turn = age * 0.9;
+                // Flat like a thrown plate, tipped a little so that it shows from behind, and a ring that always faces you.
+                Vec3 x = new Vec3(Math.cos(turn), 0.2 * Math.sin(turn), Math.sin(turn)).normalize(), y = new Vec3(-Math.sin(turn), 0.2 * Math.cos(turn), Math.cos(turn)).normalize();
+                g.plane(Layer.ALPHA, Cell.WAVE, at, x, y, r * 1.08, 0, c.edge(), 0.9f);
+                g.plane(Layer.ADD, Cell.WAVE, at, x, y, r, 0, c.body(), 1);
+                g.plane(Layer.ADD, Cell.RUNE_LIGHT, at, x, y, r * 0.8, 0, c.core(), 0.8f);
+                g.sprite(Layer.ALPHA, Cell.WAVE, at, r * 0.62, 0, c.edge(), 0.7f);
+                g.sprite(Layer.ADD, Cell.WAVE, at, r * 0.6, 0, c.core(), 1);
+                g.light(at, r * 0.8, c, 0.6f);
+            }
+            case BUBBLE, BIG_BUBBLE -> {
+                boolean big = bolt.kind() == SpellBoltEntity.Kind.BIG_BUBBLE;
+                double r = big ? SpellTuning.BIGO_SIZE * Math.min(1, age / 8) : 0.34 * Math.max(k, 0.3) * (1 + 0.08 * Math.sin(age * 0.7 + bolt.getId()));
+                // Soap: the rim is teal on one, rose on the next, pale on the third.
+                int rim = new int[] {0x7DFFEA, 0xFF9CC8, 0xDDF4FF}[Math.floorMod(bolt.getId(), 3)];
+                g.sprite(Layer.ALPHA, Cell.GLOW, at, r * 1.25, 0, c.body(), big ? 0.22f : 0.3f);
+                g.sprite(Layer.ALPHA, Cell.WAVE, at, r * 1.04, 0, c.edge(), 0.8f);
+                g.sprite(Layer.ADD, Cell.WAVE, at, r, 0, rim, 1);
+                Vec3 shine = at.add(g.left.scale(r * 0.42)).add(g.up.scale(r * 0.42));
+                g.sprite(Layer.ALPHA, Cell.WHITE, shine, Math.max(0.03, r * 0.11), 0, 0xFFFFFF, 0.95f);
+                if (big) {
+                    g.sprite(Layer.ADD, Cell.WAVE, at, r * (0.86 + 0.04 * Math.sin(age * 0.4)), 0, 0xFF9CC8, 0.5f);
+                    g.sprite(Layer.ADD, Cell.WAVE, at, SpellTuning.BIGO_REACH * (1 - 0.4 * (age / 14 % 1)), 0, c.body(), 0.45f * (age / 14 % 1));
+                    g.sprite(Layer.ALPHA, Cell.WHITE, shine.add(g.left.scale(-r * 0.2)).add(g.up.scale(r * 0.14)), r * 0.05, 0, 0xFFFFFF, 0.9f);
+                }
+            }
+            case ARROW, GREAT_ARROW -> {
+                boolean great = bolt.kind() == SpellBoltEntity.Kind.GREAT_ARROW;
+                double longer = (great ? 3.2 : 1.3) * Math.max(k, 0.25), wide = (great ? 0.2 : 0.1) * k;
+                Vec3 nock = at.subtract(dir.scale(longer + tail));
+                if (great) g.strip(Layer.ALPHA, Cell.BEAM, at.add(dir.scale(0.5 * k)), nock, wide * 2.2, wide * 0.6, c.edge(), 0.85f, c.edge(), 0);
+                g.strip(Layer.ADD, Cell.BEAM, at.add(dir.scale(0.4 * k)), nock, wide * 1.4, wide * 0.4, c.body(), 0.95f, c.body(), 0);
+                g.strip(Layer.ALPHA, Cell.WHITE, at.add(dir.scale(0.4 * k)), at.subtract(dir.scale(longer * 0.7)), wide * 0.4, wide * 0.25, c.core(), 1, c.core(), 0.6f);
+                g.sprite(Layer.ADD, Cell.STAR, at, (great ? 0.75 : 0.35) * k, age * 0.6, c.core(), 1);
+                if (great) {
+                    Vec3 x = dir.cross(Math.abs(dir.y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), y = dir.cross(x);
+                    for (int i = 1; i <= 3; i++) g.plane(Layer.ADD, Cell.WAVE, at.subtract(dir.scale(i * 0.8 * k)), x, y, (0.75 - i * 0.14) * k, 0, c.body(), 0.8f);
+                    g.lightning(nock, at, 0.04 * k, bolt.getId() * 31L + bolt.tickCount, 0, c, 0.8f);
+                    g.light(at, 0.9 * k, c, 1);
+                }
+            }
             case ECHO, FORK -> {
                 g.light(at, 0.75, c, 1);
                 g.sprite(Layer.ADD, Cell.WAVE, at, 0.42 + 0.08 * Math.sin(age * 0.8), 0, c.core(), 0.9f);
             }
         }
+    }
+
+    /** Two ribbons crossed and bent back at the ends, so that the shape shows from behind and from the side. It opens as it leaves. */
+    private static void crescent(FxCanvas g, SpellBoltEntity bolt, Vec3 at, Vec3 dir, Palette c, double wide, double thick, float alpha) {
+        Vec3[] axes = crescentAxes(bolt);
+        Vec3 side = axes[0], normal = axes[1];
+        int n = 10;
+        Vec3[] mid = new Vec3[n + 1];
+        double[] half = new double[n + 1];
+        for (int i = 0; i <= n; i++) {
+            double u = i * 2.0 / n - 1;
+            mid[i] = at.add(side.scale(u * wide)).subtract(dir.scale(u * u * wide * 0.6));
+            half[i] = thick * (1 - u * u) + 0.03;
+        }
+        for (int i = 0; i < n; i++) {
+            for (Vec3 across : new Vec3[] {normal, dir}) {
+                Vec3 a0 = across.scale(half[i]), a1 = across.scale(half[i + 1]);
+                g.quad(Layer.ALPHA, Cell.WHITE, mid[i].subtract(a0.scale(1.7)), mid[i + 1].subtract(a1.scale(1.7)), mid[i + 1].add(a1.scale(1.2)), mid[i].add(a0.scale(1.2)), c.edge(), 0, c.edge(), 0.75f * alpha);
+                g.quad(Layer.ADD, Cell.WHITE, mid[i].subtract(a0.scale(1.2)), mid[i + 1].subtract(a1.scale(1.2)), mid[i + 1].add(a1), mid[i].add(a0), c.body(), 0.15f * alpha, c.body(), alpha);
+                g.quad(Layer.ALPHA, Cell.WHITE, mid[i].add(a0.scale(0.45)), mid[i + 1].add(a1.scale(0.45)), mid[i + 1].add(a1), mid[i].add(a0), c.core(), alpha, c.core(), alpha);
+            }
+        }
+        // Not in the caster's own face.
+        g.light(at, 0.9 * Math.min(1, wide), c, 0.6f * alpha * (float) Mth.clamp(at.distanceTo(g.eye) / 6 - 0.3, 0, 1));
+    }
+
+    /** Across a crescent, and the way its flat side faces: it leans a little, to one side or the other by turns. */
+    private static Vec3[] crescentAxes(SpellBoltEntity bolt) {
+        Vec3 dir = bolt.getDeltaMovement().normalize();
+        Vec3 flat = dir.cross(Math.abs(dir.y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize(), up = flat.cross(dir);
+        double lean = (bolt.getId() & 1) == 0 ? 0.4 : -0.4;
+        Vec3 side = flat.scale(Math.cos(lean)).add(up.scale(Math.sin(lean)));
+        return new Vec3[] {side, side.cross(dir)};
     }
 }

@@ -1,5 +1,6 @@
 package com.killclaude.enemy.boss;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -20,9 +21,13 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** The Keeper, out of The Tutorial (docs/BOSSES.md §16). Waves, and then walks to where it was going. Nothing hurts it. */
+/**
+ * A layer's Keeper, out of its last boss (docs/BOSSES.md §1a). Waves, walks to where it was going and waits there: talking to them
+ * takes the party on to the next layer ({@code Run.askKeeper}). Nothing hurts it.
+ */
 public class KeeperEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Component> SAYS = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.COMPONENT);
+    private static final EntityDataAccessor<String> WORLD = SynchedEntityData.defineId(KeeperEntity.class, EntityDataSerializers.STRING);
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), MOVE = RawAnimation.begin().thenLoop("move");
     /** Waves first, and again this often while it has nowhere to go. */
     private static final int SETS_OFF = 40, WAVES_EVERY = 100;
@@ -34,6 +39,31 @@ public class KeeperEntity extends PathfinderMob implements GeoEntity {
     public KeeperEntity(EntityType<? extends KeeperEntity> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+    }
+
+    /**
+     * Whose Keeper this is: the id of its world ({@code Layers}). Each wears one thing from home (docs/HUB.md §4d), and one of no
+     * world is the plain one.
+     */
+    public void world(String world) {
+        this.entityData.set(WORLD, world);
+    }
+
+    /** Empty for the plain one. */
+    public String world() {
+        return this.entityData.get(WORLD);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (!world().isEmpty()) tag.putString("world", world());
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        world(tag.getString("world"));
     }
 
     /** In a bubble, for as long as it takes to read. */
@@ -56,6 +86,7 @@ public class KeeperEntity extends PathfinderMob implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SAYS, Component.empty());
+        builder.define(WORLD, "");
     }
 
     @Override

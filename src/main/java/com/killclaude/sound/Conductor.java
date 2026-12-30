@@ -122,6 +122,19 @@ public final class Conductor {
         for (ServerPlayer player : crew) s.rides.put(player.getUUID(), new Ride(branch, hears, until));
     }
 
+    /** How long a game's song goes on after its bell. */
+    private static final int AFTER_GAME = SECOND;
+
+    /**
+     * A game with a clock and no boss, such as a race or a shooting gallery. Tell it on every tick from the countdown to the bell:
+     * the branch's song plays for those who are in it, and leaves when the calls stop.
+     */
+    public static void game(Run run, String branch, List<ServerPlayer> crew) {
+        riding(run, branch, crew);
+        long until = crew.isEmpty() ? 0 : crew.getFirst().serverLevel().getGameTime() + AFTER_GAME;
+        for (ServerPlayer player : crew) of(run).rides.computeIfPresent(player.getUUID(), (id, ride) -> new Ride(ride.branch, ride.hears, until));
+    }
+
     private static void heard(Run run, RunEvent event) {
         switch (event) {
             case RunEvent.FightBegan f -> of(run).fights.add(new Fight(f.place(), f.fight(), serial(), f.boss() ? Tracks.boss(run.map(), f.place(), f.fight()) : null));
@@ -252,6 +265,18 @@ public final class Conductor {
             KillClaude.LOGGER.debug("[music] {} hears {}", player.getScoreboardName(), now);
             KcNetwork.sendToPlayer(player, now);
         }
+    }
+
+    /** On the playground a boss comes in without a fight: its song plays to its film all the same. False if it has none. */
+    public static boolean demoFight(net.minecraft.resources.ResourceLocation boss, String name) {
+        Tracks.Moment moment = Tracks.of(boss, name);
+        if (moment != null) Demo.play(moment, moment.first(), true);
+        return moment != null;
+    }
+
+    /** The end of {@link #demoFight}. */
+    public static void demoOver() {
+        Demo.off();
     }
 
     /** What the playground's board plays to everybody there, instead of its own song. */

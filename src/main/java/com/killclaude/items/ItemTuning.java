@@ -8,8 +8,11 @@ public final class ItemTuning {
     public static final int HOTFIX_CHARGES = 3;
     public static final int HOTFIX_HEARTS = 3;
     public static final int HOTFIX_VERSIONS = 5;
-    public static final int HOTFIX_USE_TICKS = 12;
+    /** How long a drink takes. The Hotfix's text says it in seconds. */
+    public static final int HOTFIX_USE_TICKS = 20;
     public static final int HOTFIX_COOLDOWN = 10;
+    /** Of your walking speed while you drink. Vanilla has 0.2 for anything you eat or drink. */
+    public static final float HOTFIX_DRINK_SPEED = 0.6f;
     public static final int SUPPLY_STACK = 16;
 
     // Hearts (COMBAT §2.10)
@@ -18,6 +21,13 @@ public final class ItemTuning {
 
     // Tokens. What an enemy is worth is in director/Economy.
     public static final int MAX_COINS_PER_KILL = 8;
+    /**
+     * Whether a kill drops coins for each player, which only they see and collect. False is how it was until b7: one set of coins,
+     * and a collected one pays the whole party. What a player earns is the same either way (docs/LOOT.md §4).
+     */
+    public static final boolean OWN_COINS = true;
+    /** A player further from a kill than this, in blocks, is paid their part at once: they would never find the coins. */
+    public static final double COIN_OWN_RANGE = 32;
     public static final double COIN_MAGNET_RANGE = 6;
     public static final double COIN_COLLECT_RANGE = 1.3;
     /** Coins pop out and are visible for a moment before they fly to anyone. */
@@ -28,8 +38,14 @@ public final class ItemTuning {
 
     // Passives: what one copy does. What more of them add is each item's Stacking, in Passive.
     public static final int PASSIVE_STACK = 64;
+    /** Health that your items took off a hit before you see a piece of shield for it: a quarter heart. */
+    public static final double GUARD_SHOWS = 0.5;
     public static final double HEADROOM_HP = 2;
     public static final double LOW_LATENCY_SPEED = 0.10;
+    /** Movement speed. Its limit is 36%, and with the Turbo Button's 21% a sprint still can't jump what the levels keep out of reach (ROOMS §2d). */
+    public static final double SHORTCUT_SPEED = 0.12;
+    /** Attack speed, fire rate and movement speed alike. */
+    public static final double TURBO_SPEED = 0.06;
     public static final int AUTOCOMPLETE_EVERY = 4;
     public static final double AUTOCOMPLETE_DAMAGE = 4;
     public static final double AUTOCOMPLETE_RANGE = 12;
@@ -66,6 +82,11 @@ public final class ItemTuning {
     public static final int LIMIT_TOKENS = 10;
     /** In all, however many copies. */
     public static final double LIMIT_MOST = 0.40;
+    /** Regularization: for every different passive or accessory carried, and the most all copies give together. */
+    public static final double REGULARIZATION_DAMAGE = 0.03, REGULARIZATION_MOST = 0.45;
+    /** Quick Draw: what the first hit gains after this long without one. Hits of the same tick are one shot. */
+    public static final double QUICK_DRAW_DAMAGE = 0.6;
+    public static final int QUICK_DRAW_TICKS = 60;
 
     // Attention Head: a shot this often, from the first damage to the full one over so many shots at the same enemy.
     public static final int ATTENTION_INTERVAL = 10;
@@ -157,6 +178,8 @@ public final class ItemTuning {
     // Blast Radius
     public static final double BLAST_SHARE = 0.4;
     public static final double BLAST_RADIUS = 3;
+    /** Ticks between two of its rings (its small flames come with every hit). */
+    public static final int BLAST_RING_EVERY = 5;
     /** Two tries at every chance (combat/Luck). */
     public static final double CHERRY_LUCK = 2;
     public static final double CRITICAL_DAMAGE = 1;

@@ -127,7 +127,6 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   | Training ground | Borrow any weapon you have unlocked and try it on dummies (**Decided**, james, 2026-12-27). What you borrow stays there |
   | Workshop | **Options,** as levers and dials. The temperature dial is the **difficulty:** 0.2 Chilled, 0.7 Toasty, 1.0 Meltdown |
   | Storage hall | **Unlocks:** every item in a frame, the ones you don't have yet empty |
-  | Trophy house | **Achievements** and the challenges that unlock items, weapons, classes, branches |
   | Museum | **Bestiary:** every enemy you have met, the rest covered |
   | Lighthouse | **Stats:** a log of every run, with an epitaph for those that ended badly |
   | Hub monument | One slot per branch in the game, filled the first time you finish it (§2.3a) |
@@ -146,21 +145,25 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
 - **The first wool** opens the big chest. Everyone chooses one of three things from it, one of them a movement item (COMBAT §2.5).
 - **The second wool** makes the monument ready. **The party starts the finale there when it chooses.** So "one more branch, or go now?" is a
   real choice: the third branch pays, and it makes everything harder (§3).
-- Beating the Guardian opens the way to the next layer.
+- **Beating the Guardian frees the Keeper, and the Keeper takes you on** (**Decided**, james, 2026-12-29). They climb out, walk to their spot and wait, with a mark on
+  the bar at the bottom. Nobody is moved by itself: the party stays as long as it likes, to open chests and use shrines and shops, while the clock runs and
+  everything gets harder. You can still die there. Talk to the Keeper twice, as with the bell, and everyone goes: sparks, a beam, light over the screen, and the same way down in the next layer ([CAMERA.md](CAMERA.md) §4d). Only the ways into branches are shut once the
+  Guardian is down (`Run.askKeeper`, [BOSSES.md](BOSSES.md) §1a).
+- **Tokens stay in the layer they were won in** (**Decided**, james, 2026-12-29: "reset tokens between layers like ror2"). Everything else comes along.
 - **Hub monument:** a slot per branch in the game, filled over many runs.
 - **Bonus objectives:** one or two hidden per layer. They never gate the win; they unlock things.
 
 ### 2.4 Run structure
 
-A run is four layers and a boss layer. Times are guesses.
+A run is four layers and an ending. The whole game, with the loop that comes after the first win, is in [WHOLE_GAME.md](WHOLE_GAME.md). Times are guesses.
 
 | Phase | What | Target time |
 |---|---|---|
 | Layer 1 | **Onboarding**, always | 12 to 15 min |
-| Layer 2 | **The Sandbox** (**Decided**, james, 2026-12-28) | 12 to 15 min |
-| Layer 3 | **Cold Storage or The Cache,** drawn by the seed (**Decided**, james, 2026-12-28) | 12 to 15 min |
-| Layer 4 | Another world with the **hijack pass** (§2.7) | 13 min |
-| Finale | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)) | 16 min |
+| Layer 2 | **The Sandbox or The Frontier,** drawn by the seed. Cold Storage joins them after 0.1.0 (**Decided**, james, 2026-12-28) | 12 to 15 min |
+| Layer 3 | **Cold Storage, The Cache or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). Latent Space takes Cold Storage's place with the layer 4 update | 12 to 15 min |
+| Layer 4 | **New World,** always (**Decided**, james, 2026-12-28). Not in 0.1.0 | 17 min |
+| Ending | **The Long Way Home, then the last fight in the hub** (**Decided**, james, 2026-12-28; [FINALE.md](FINALE.md)). Or, from layer 4, a trial that unlocks a modifier | 16 min |
 
 About 80 minutes for new players. No world comes up twice in a run.
 
@@ -201,10 +204,11 @@ How it is told, and the rules for writers, are in STORY §2. What it asks of the
 - **The Rebalance** (**Decided**, james, 2026-12-27; no scene): as the last layer starts, each player loses one item or weapon, something their build leans on but can survive without. The boss uses them against you, and Claude gives them back in the last phase.
 - After its Guardian comes the finale: the road home, then the last fight in the ruined hub ([FINALE.md](FINALE.md)). There Claude is gone from the corner of the screen, and an orange light goes ahead instead.
 
-### 2.7 Layer 4, taken over
-*Not in 0.1.0, which goes from layer 3 to the finale (**Decided**, james, 2026-12-28). It stays the plan for later.*
-- An ordinary world with a corruption pass over it: sculk and blackstone, things at the wrong angle, most lights out (STORY §3). Any world can be
-  the one, so there are no separate worlds to build for it.
+### 2.7 Layer 4, and the taken-over look
+*Not in 0.1.0, which goes from layer 3 to the finale (**Decided**, james, 2026-12-28).*
+- **Layer 4 is always New World** (**Decided**, james, 2026-12-28; [WHOLE_GAME.md](WHOLE_GAME.md) §3), a world of its own and not an ordinary world with a pass over it.
+- **The taken-over look is kept for the loop** (**Proposed**, WHOLE_GAME §5): a corruption pass over an ordinary world, with sculk and blackstone, things at the wrong angle, most lights out (STORY §3). Any world can
+  carry it, so there are no separate worlds to build for it.
 - Same rules, meaner: Hallucination enemies, cursed deals, the Pacer's hostile profile (AI_DIRECTOR §2).
 - Tone: petty, smug, trying too hard to be funny. PG, and never cruel to the person playing.
 - The word "Grok" appears nowhere before the boss fight. Clues do.
@@ -248,7 +252,7 @@ Numbers for money, chests and difficulty are in [LOOT.md](LOOT.md).
   top: he holds a few cards and plays them face up, talks, and picks which branches open. [AI_DIRECTOR.md](AI_DIRECTOR.md).
 - **Death.** A downed player becomes a ghost who can fly and look, and comes back at half health when the branch's boss fight starts or the branch is cleared,
   not after each room (**Decided**, james, 2026-12-27: "thats too easy"). Everyone down ends the run. Alone, your first death is forgiven (**Second Draft**).
-- **Loot never causes a fight.** A collected coin pays everyone. Each player opens a chest with their own Tokens and gets their own
+- **Loot never causes a fight.** A kill drops its coins once for each player, and you see and collect only your own (james, 2026-12-29: Tokens are each player's own, [LOOT.md](LOOT.md) §4). Each player opens a chest with their own Tokens and gets their own
   loot. Items may be handed over.
 - **Survival layer:** vanilla hunger is on, one refillable healing item replaces potions, there is no armour, passive items work
   from anywhere in the inventory (COMBAT §2.9).

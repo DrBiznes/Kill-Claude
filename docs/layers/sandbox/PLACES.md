@@ -35,8 +35,8 @@ When the second wool tips it further (README §2), the shop moves with it. That 
 | **By the Bucket** | The locals' shop, across the road from the lemonade: a hut with a red pail as its measure ([../../LOCALS.md](../../LOCALS.md)) |
 | **Lemonade stand** | The canteen with every meal. Behind it a glass of lemonade as tall as a house |
 | **Combat shrine** | A ring in the sand with small castles round it. The fight is inside the ring |
-| **Mountain shrine** | Three mountains, made with both hands |
-| **Weapon shrine** | Under a beach umbrella |
+| **Mountain shrine** | Three mountains, made with both hands. From the rim ten blocks south-east of it a **zipline** goes down into the canyon, to the door in its west wall (`Places.shrineLine`) |
+| **Weapon shrine** | Under a beach umbrella. It faces south, to the path between the castle and the bucket (james, playtest of 2026-12-28: it faced a dune) |
 | **Big chest** | On a red X behind the castle, plot `big_chest` |
 
 ## 4. Secrets

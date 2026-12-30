@@ -20,6 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * The museum (docs/HUB.md §2): the bestiary. Claude has seen a picture of a museum: columns, a gable, a glass vault. Round
  * the hall stand the cases, under a cloth until somebody has met what belongs there, and in the middle his greatest find, a chicken, put together from memory.
+ * A stair to each side of the door leads up to the gallery that runs round the hall under the vault: every boss a player has beaten stands
+ * there, as it was before.
  *
  * <p>In the wrong version the chicken has a leg too many and one column is upside down.
  */
@@ -27,6 +29,8 @@ public final class HubMuseum {
     private static final Plot PLOT = Homestead.plot("museum");
     private static final int F = PLOT.y(), CX = PLOT.x(), CZ = PLOT.z();
     private static final int X0 = CX - 9, X1 = CX + 9, Z0 = CZ - 7, Z1 = CZ + 4, WALL = F + 8;
+    /** The gallery's floor. Whoever is up there stands a block higher. */
+    private static final int G = F + 4;
     private static final Mix STONE = Mix.patches(Blocks.STONE_BRICKS, 8, Blocks.CRACKED_STONE_BRICKS, 1, Blocks.STONE_BRICKS, 4);
 
     /**
@@ -41,17 +45,36 @@ public final class HubMuseum {
     public static final List<Case> CASES = cases();
 
     /** How many of them are inside. Those have a cloth while they are free. */
-    public static final int HALL = CASES.size() - 4;
+    public static final int HALL = CASES.size() - 5;
+
+    /**
+     * Where the beaten bosses stand, up on the gallery, in the order they fill: from the west stair along the walls, then the side over the
+     * door. Which boss stands where is each player's own, and a free place shows nothing.
+     */
+    public static final List<Case> GALLERY = gallery();
+
+    /** Where the curator stands, and the screen with the bestiary is his. */
+    public static final BlockPos DESK = new BlockPos(CX + 2, F + 1, Z1 - 2);
+
+    private static List<Case> gallery() {
+        List<Case> out = new ArrayList<>();
+        for (int z = Z1 - 4; z >= Z0 + 2; z--) out.add(new Case(new BlockPos(X0 + 1, G + 1, z), Direction.EAST));
+        for (int x = X0 + 1; x <= X1 - 1; x++) out.add(new Case(new BlockPos(x, G + 1, Z0 + 1), Direction.SOUTH));
+        for (int z = Z0 + 2; z <= Z1 - 4; z++) out.add(new Case(new BlockPos(X1 - 1, G + 1, z), Direction.WEST));
+        for (int x = CX + 6; x >= CX - 6; x--) out.add(new Case(new BlockPos(x, G + 1, Z1 - 2), Direction.NORTH));
+        return List.copyOf(out);
+    }
 
     private static List<Case> cases() {
         List<Case> out = new ArrayList<>();
-        for (int x : new int[] {CX - 4, CX - 6, CX - 8}) out.add(new Case(new BlockPos(x, F + 2, Z1 - 1), Direction.NORTH));
-        for (int z = Z1 - 3; z > Z0 + 2; z -= 2) out.add(new Case(new BlockPos(X0 + 1, F + 2, z), Direction.EAST));
+        // Beside the door the stairs go up. Two cases each stand under them.
+        for (int x : new int[] {CX - 6, CX - 8}) out.add(new Case(new BlockPos(x, F + 2, Z1 - 1), Direction.NORTH));
+        for (int z = Z1 - 3; z >= Z0 + 2; z -= 2) out.add(new Case(new BlockPos(X0 + 1, F + 2, z), Direction.EAST));
         for (int x = CX - 7; x <= CX + 7; x += 2) out.add(new Case(new BlockPos(x, F + 2, Z0 + 1), Direction.SOUTH));
-        for (int z = Z0 + 3 + Math.floorMod(Z1 - Z0, 2); z < Z1 - 2; z += 2) out.add(new Case(new BlockPos(X1 - 1, F + 2, z), Direction.WEST));
-        for (int x : new int[] {CX + 8, CX + 6, CX + 4}) out.add(new Case(new BlockPos(x, F + 2, Z1 - 1), Direction.NORTH));
+        for (int z = Z0 + 2; z <= Z1 - 3; z += 2) out.add(new Case(new BlockPos(X1 - 1, F + 2, z), Direction.WEST));
+        for (int x : new int[] {CX + 8, CX + 6}) out.add(new Case(new BlockPos(x, F + 2, Z1 - 1), Direction.NORTH));
         // When the hall is full, the next ones stand between the columns outside.
-        for (int x : new int[] {CX - 5, CX + 5, CX - 7, CX + 7}) out.add(new Case(new BlockPos(x, F + 2, Z1 + 1), Direction.SOUTH));
+        for (int x : new int[] {CX - 5, CX + 5, CX - 7, CX + 7, CX + 3}) out.add(new Case(new BlockPos(x, F + 2, Z1 + 1), Direction.SOUTH));
         return List.copyOf(out);
     }
 
@@ -73,6 +96,7 @@ public final class HubMuseum {
         shell();
         vault();
         portico();
+        gallery(s);
         plinths();
         chicken();
         Lodge.path(s, CX + 0.5, CZ + 10.5, CX + 0.5, CZ + PLOT.radius() + 3, F, 2.8);
@@ -81,8 +105,11 @@ public final class HubMuseum {
             Lodge.bench(s, CX + side * 7, F + 1, CZ + 9, Direction.SOUTH);
             s.box(CX + side * 9, F + 1, Z1 + 2, CX + side * 9, F + 2, Z1 + 2, Blocks.FLOWERING_AZALEA_LEAVES);
         }
-        site.labels.put("curator", Site.mid(CX + 2, F + 1, Z1 - 2));
+        site.labels.put("curator", Site.mid(DESK.getX(), DESK.getY(), DESK.getZ()));
         site.arrival("museum", CX + 0.5, F + 1, CZ + 11.5, 180);
+        site.arrival("museum_gallery", CX + 7.5, G + 1, Z1 - 1.5, 150);
+        site.camera("mus_gallery", CX + 7.5, G + 2.7, Z1 - 2.5, CX - 6, G + 1.5, Z0 + 1).camera("mus_up", CX + 0.5, F + 2.7, Z1 - 0.3, CX - 3, G + 3, Z0 + 1)
+                .camera("mus_north", CX - 6.5, G + 2.7, Z0 + 2.5, CX + 6, G + 1.5, Z1 - 2);
         site.camera("mus_out", CX + 13, F + 7, CZ + 21, CX, F + 6, CZ).camera("mus_front", CX, F + 3, CZ + 22, CX, F + 7, CZ).camera("mus_in", CX + 1, F + 2.7, Z1 + 3, CX - 1, F + 5, Z0)
                 .camera("mus_west", CX + 7.5, F + 3.5, Z1 - 2, CX - 5, F + 5, Z0 + 4).camera("mus_east", CX - 7, F + 4, Z1 - 2, CX + 7, F + 3, Z0 + 3).camera("mus_roof", CX + 18, F + 22, CZ + 12, CX, F + 7, CZ);
     }
@@ -173,12 +200,53 @@ public final class HubMuseum {
         s.wallSign(CX - 3, F + 3, Z1 + 1, Direction.SOUTH, "killclaude.hub.museum.sign", 4);
     }
 
+    private static boolean floor(int x, int z) {
+        if (x <= X0 || x >= X1 || z <= Z0 || z >= Z1) return false;
+        if (z == Z1 - 1) return Math.abs(x - CX) >= 7;
+        return x <= X0 + 2 || x >= X1 - 2 || z <= Z0 + 2 || z >= Z1 - 3;
+    }
+
+    /**
+     * Two blocks wide along three walls and over the way in: the bosses stand at the wall, with the windows behind them, and over the door
+     * with their backs to the stairs. The rail is a trapdoor of iron on the edge, so that it takes no room and nobody can fold it down.
+     */
+    private void gallery(Sculpt s) {
+        for (int x = X0 + 1; x < X1; x++) for (int z = Z0 + 1; z < Z1; z++) {
+            if (!floor(x, z)) continue;
+            boolean wall = x == X0 + 1 || x == X1 - 1 || z == Z0 + 1 || z >= Z1 - 2;
+            s.set(x, G, z, wall ? Blocks.SMOOTH_STONE : Blocks.POLISHED_ANDESITE);
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                int nx = x + d.getStepX(), nz = z + d.getStepZ();
+                boolean inside = nx > X0 && nx < X1 && nz > Z0 && nz < Z1;
+                // Not where the stair comes up.
+                if (inside && !floor(nx, nz) && !(nz == Z1 - 1 && Math.abs(nx - CX) == 6 && z == Z1 - 1)) s.set(x, G + 1, z, rail(d));
+            }
+        }
+        for (int side : new int[] {-1, 1}) {
+            for (int i = 0; i < 4; i++) {
+                int x = CX + side * (3 + i);
+                s.set(x, F + 1 + i, Z1 - 1, stairs(Blocks.STONE_BRICK_STAIRS, side > 0 ? Direction.EAST : Direction.WEST, false));
+                // The last step is free underneath, for a case.
+                if (i < 3) for (int y = F + 1; y <= F + i; y++) s.set(x, y, Z1 - 1, STONE);
+            }
+            // Light under it, where the cases are.
+            Lodge.hang(s, CX + side * 7, G - 1, CZ - 2, 0);
+            Lodge.hang(s, CX + side * 4, G - 1, Z0 + 2, 0);
+            Lodge.hang(s, CX + side * 5, G - 1, Z1 - 3, 0);
+        }
+        Lodge.hang(s, CX, G - 1, Z1 - 3, 0);
+    }
+
+    private static BlockState rail(Direction edge) {
+        return facing(Blocks.IRON_TRAPDOOR, edge.getOpposite()).setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN, true);
+    }
+
     /** The figure or the cloth on it is drawn by each player's own game ({@code world/hub/keepsakes/client}). */
     private void plinths() {
         for (int i = 0; i < HALL; i++) s.set(CASES.get(i).feet().getX(), F + 1, CASES.get(i).feet().getZ(), Blocks.CHISELED_STONE_BRICKS);
         // Outside nobody knows yet what they are for.
         for (int i = HALL; i < CASES.size(); i++) s.set(CASES.get(i).feet().getX(), F + 1, CASES.get(i).feet().getZ(), Blocks.POLISHED_ANDESITE);
-        for (int dx : new int[] {-6, 6}) for (int dz : new int[] {-4, 1}) {
+        for (int dx : new int[] {-6, 6}) for (int dz : new int[] {-4, 0}) {
             int top = vaultTop(CZ + dz) - 1;
             Lodge.hang(s, CX + dx, top, CZ + dz, Math.max(1, top - F - 6));
         }
@@ -206,7 +274,8 @@ public final class HubMuseum {
         for (int side : new int[] {-1, 1}) s.set(CX - 4, f + 9, z + side, Blocks.BLACK_CONCRETE);
         s.box(CX - 6, f + 8, z, CX - 6, f + 8, z, Blocks.YELLOW_TERRACOTTA);
         s.set(CX - 4, f + 10, z, Blocks.RED_TERRACOTTA);
-        s.chat(CX - 3, f, z + 4, "killclaude.hub.museum.chicken");
+        // In the open middle, not under the gallery.
+        s.chat(CX - 3, f, z + 2, "killclaude.hub.museum.chicken");
     }
 
     private void leg(int x, int z, BlockState up, BlockState along) {

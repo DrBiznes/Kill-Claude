@@ -174,7 +174,9 @@ final class HubPeopleScript {
             if (who == null) return;
             who.interact(player, InteractionHand.MAIN_HAND);
             look(player, who.position().add(0, 1.4, 0));
-            check(who.talking(), id + " says \"" + who.says().getString() + "\"");
+            // Whoever has a desk may open it in place of talking: the scorekeeper does once he has met you.
+            boolean desk = !who.talking() && com.killclaude.world.hub.people.People.DESKS.containsKey(id);
+            check(who.talking() || desk, desk ? id + " opens a desk" : id + " says \"" + who.says().getString() + "\"");
         });
     }
 

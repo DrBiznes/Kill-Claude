@@ -24,6 +24,7 @@ import com.killclaude.items.tool.HookMotion;
 import com.killclaude.items.tool.Tool;
 import com.killclaude.items.tool.ToolServer;
 import com.killclaude.world.ArenaLayout;
+import com.killclaude.run.RunPack;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -40,7 +41,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -74,6 +77,88 @@ public final class ItemGameTests {
         });
     }
 
+    /** A lent tool is taken back wherever it is carried, also from a pack that was put away with it, and comes again with its place. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void lentToolIsTakenBack(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(16, 102, 20));
+        Item tool = Tool.HOOKSHOT.item();
+        ItemStack bread = new ItemStack(Items.BREAD, 3);
+        s.player.getInventory().add(bread.copy());
+        ToolServer.lend(s.player, Tool.HOOKSHOT);
+        ToolServer.lend(s.player, Tool.HOOKSHOT);
+        s.check(s.player.getInventory().countItem(tool) == 1, "lent " + s.player.getInventory().countItem(tool));
+        RunPack pack = RunPack.of(s.player);
+
+        s.player.getInventory().clearContent();
+        s.player.getInventory().add(bread.copy());
+        s.player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(tool));
+        s.player.inventoryMenu.setCarried(new ItemStack(tool));
+        s.player.inventoryMenu.getCraftSlots().setItem(0, new ItemStack(tool));
+        ToolServer.lend(s.player, null);
+        s.check(!ToolServer.has(s.player), "still owned outside its place");
+        s.check(s.player.getOffhandItem().isEmpty(), "left in the other hand");
+        s.check(s.player.inventoryMenu.getCarried().isEmpty(), "left on the cursor");
+        s.check(s.player.inventoryMenu.getCraftSlots().isEmpty(), "left in the crafting grid");
+        s.check(s.player.getInventory().countItem(Items.BREAD) == 3, "took more than the tool");
+
+        // Whoever loses the connection inside comes back with their pack, and maybe outside.
+        pack.giveTo(s.player);
+        s.check(s.player.getInventory().countItem(tool) == 1, "not in the pack they come back with");
+        ToolServer.lend(s.player, null);
+        s.check(s.player.getInventory().countItem(tool) == 0, "kept through a lost connection");
+
+        // One out of a chest.
+        s.player.getInventory().add(new ItemStack(tool));
+        helper.onEachTick(() -> {
+            s.tick();
+            ToolServer.lend(s.player, null);
+        });
+        helper.runAtTickTime(50, () -> {
+            s.check(s.player.getInventory().countItem(tool) == 0, "a stray one stays");
+            ToolServer.lend(s.player, Tool.HOOKSHOT);
+            s.check(s.player.getInventory().countItem(tool) == 1, "not lent again");
+            s.done();
+        });
+    }
+
+    /** A full hotbar is no way to miss a branch's tool: the last thing on it makes room, and comes back when the tool goes. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void lentToolFindsRoom(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 102, -20));
+        Item tool = Tool.HOOKSHOT.item();
+        for (int i = 0; i < 8; i++) s.player.getInventory().setItem(i, new ItemStack(Items.BREAD, i + 1));
+        s.player.getInventory().setItem(8, new ItemStack(Items.APPLE, 2));
+        ToolServer.lend(s.player, Tool.HOOKSHOT);
+        s.check(s.player.getInventory().getItem(8).is(tool), "no tool on a full hotbar");
+        s.check(s.player.getInventory().countItem(Items.APPLE) == 0, "what made room is still carried");
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(20, () -> {
+            s.check(s.player.getInventory().countItem(Items.APPLE) == 0 && s.player.getInventory().countItem(tool) == 1, "it came back while the tool was there");
+            ToolServer.lend(s.player, null);
+        });
+        helper.runAtTickTime(60, () -> {
+            s.check(s.player.getInventory().countItem(tool) == 0 && s.player.getInventory().countItem(Items.APPLE) == 2, "what made room did not come back: " + s.player.getInventory().countItem(Items.APPLE));
+            s.done();
+        });
+    }
+
+    /** Nobody hangs on a rope whose tool is back on its stand. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
+    public static void takingBackLetsGo(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-20, 102, 20));
+        s.level.setBlock(s.base.offset(0, 6, 12), com.killclaude.rooms.style.Halls.anchorBlock(), 3);
+        ToolServer.lend(s.player, Tool.HOOKSHOT);
+        s.fire(Vec3.atCenterOf(s.base.offset(0, 6, 12)));
+        s.check(HookEntity.live(s.player) != null, "nothing fired");
+        ToolServer.lend(s.player, null);
+        s.check(HookEntity.live(s.player) == null, "still on the rope");
+        s.check(s.player.getInventory().countItem(Tool.HOOKSHOT.item()) == 0, "kept the tool");
+        s.done();
+    }
+
     /** Two finds of the same thing share a slot, whatever they came from. Only weapons take one each. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
@@ -94,7 +179,7 @@ public final class ItemGameTests {
             }
         }
         for (ItemStack stack : found.values()) {
-            if (stack.is(ItemModule.item(Passive.SWAP_SPACE))) continue; // suits everyone alike
+            if (stack.is(ItemModule.item(Passive.SWAP_SPACE)) || stack.is(ItemModule.item(Passive.SITE_MAP))) continue; // suit everyone alike
             boolean tagged = !com.killclaude.items.BuildTag.of(stack).isEmpty();
             s.check(tagged == (stack.getItem() instanceof com.killclaude.items.PassiveItem), stack + (tagged ? " has tags" : " has no tags"));
         }
@@ -157,6 +242,28 @@ public final class ItemGameTests {
         s.done();
     }
 
+    /** The two for speed: the Shortcut moves you, the Turbo Button does a little of that and of Low Latency, and both leave with the item. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 40)
+    public static void speedItemsMoveYou(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(0, 74, -14));
+        var legs = s.player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        double base = legs.getValue();
+        s.give(Passive.SHORTCUT, 2);
+        s.give(Passive.TURBO_BUTTON, 1);
+        s.tick();
+        s.near(s.stat(Stat.MOVE_SPEED), 1 + 0.12 * 1.5 + 0.06, "movement speed");
+        s.near(legs.getValue() / base, 1 + 0.12 * 1.5 + 0.06, "vanilla's movement speed");
+        s.near(s.stat(Stat.ATTACK_SPEED), 1.06, "attack speed");
+        s.near(s.gun("fire_rate"), 0.06, "gun fire rate");
+        s.player.getInventory().clearContent();
+        s.tick();
+        s.near(s.stat(Stat.MOVE_SPEED), 1, "movement speed after");
+        s.near(legs.getValue() / base, 1, "vanilla's movement speed after");
+        s.near(s.stat(Stat.ATTACK_SPEED), 1, "attack speed after");
+        s.done();
+    }
+
     /** Zero-Shot, Stack Trace and Fine-Tune on known numbers; Autocomplete fires on the fourth hit. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 60)
@@ -199,6 +306,36 @@ public final class ItemGameTests {
         });
     }
 
+    /** Two near a kill: each gets the whole of it in coins of their own, which the other neither sees nor collects (docs/LOOT.md §4). */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH + "_own_coins", timeoutTicks = 200)
+    public static void everyoneCollectsTheirOwnCoins(GameTestHelper helper) {
+        BlockPos base = new BlockPos(0, 86, -10);
+        Stage s = new Stage(helper, base), friend = new Stage(helper, base);
+        // Out of reach of the coins, and near enough to be left some.
+        friend.player.teleportTo(base.getX() + 0.5, base.getY() + 1, base.getZ() + 14.5);
+        LivingEntity cursor = s.enemy(KcIds.CURSOR, new Vec3(0, 1, 3));
+        int worth = Tokens.worth(cursor);
+        s.check(s.hit(cursor, 500).killed(), "the Cursor survived");
+        helper.onEachTick(() -> {
+            s.tick();
+            friend.tick();
+        });
+        helper.runAtTickTime(70, () -> {
+            List<net.minecraft.world.entity.item.ItemEntity> left = s.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(base).inflate(20),
+                    e -> e.isAlive() && e.getItem().is(ItemModule.TOKEN_COIN.get()));
+            s.check(Tokens.balance(s.player) == worth && Tokens.balance(friend.player) == 0, "the one near has " + Tokens.balance(s.player) + ", the one far off " + Tokens.balance(friend.player));
+            s.check(left.stream().mapToInt(e -> e.getItem().getCount()).sum() == worth, "what is left for the friend: " + left);
+            s.check(left.stream().allMatch(e -> !Tokens.mine(e, s.player) && !e.broadcastToPlayer(s.player) && e.broadcastToPlayer(friend.player)), "the friend's coins are also somebody else's");
+            friend.player.teleportTo(base.getX() + 0.5, base.getY() + 1, base.getZ() + 2.5);
+        });
+        helper.runAtTickTime(130, () -> {
+            s.check(Tokens.balance(s.player) == worth && Tokens.balance(friend.player) == worth, "in the end " + Tokens.balance(s.player) + " and " + Tokens.balance(friend.player));
+            friend.player.discard();
+            s.done();
+        });
+    }
+
     /** A kill cools the wands and drops Tokens that reach the purse, not the inventory. Alone: a coin another test's player picks up is paid to everyone. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH + "_purse", timeoutTicks = 100)
@@ -226,6 +363,48 @@ public final class ItemGameTests {
             s.check(Tokens.balance(s.player) == 7, "a chest's coins were not banked");
             s.done();
         });
+    }
+
+    /** Quick Draw pays for the first hit and for every hit of that tick, then for nothing until three seconds have gone by without one. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 160)
+    public static void quickDrawWaits(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-16, 110, -10));
+        LivingEntity spinner = s.enemy(KcIds.SPINNER, new Vec3(0, 1, 5));
+        s.sheetNoCrit();
+        s.cannotDie();
+        s.give(Passive.QUICK_DRAW, 1);
+        s.tick();
+        s.near(s.hit(spinner, 1).amount(), 1 + ItemTuning.QUICK_DRAW_DAMAGE, "the first hit");
+        s.near(s.hit(spinner, 1).amount(), 1 + ItemTuning.QUICK_DRAW_DAMAGE, "a second pellet of the same shot");
+        helper.runAtTickTime(10, () -> s.near(s.hit(spinner, 1).amount(), 1, "a hit half a second later"));
+        helper.runAtTickTime(10 + ItemTuning.QUICK_DRAW_TICKS - 5, () -> s.near(s.hit(spinner, 1).amount(), 1, "a hit too soon"));
+        helper.runAtTickTime(10 + 2 * ItemTuning.QUICK_DRAW_TICKS, () -> {
+            s.near(s.hit(spinner, 1).amount(), 1 + ItemTuning.QUICK_DRAW_DAMAGE, "a hit after waiting");
+            s.check(Passive.QUICK_DRAW.shopOnly(), "it is found outside the Lint Trap");
+            spinner.discard();
+            s.done();
+        });
+    }
+
+    /** Regularization pays for every different item, itself among them, however many of each, and never more than its limit. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 80)
+    public static void regularizationCountsKinds(GameTestHelper helper) {
+        Stage s = new Stage(helper, new BlockPos(-16, 102, -10));
+        s.give(Passive.REGULARIZATION, 1);
+        s.give(Passive.HEADROOM, 5);
+        s.give(Passive.CHECKSUM_RING, 1);
+        s.tick();
+        s.near(s.stat(Stat.DAMAGE), 1 + 3 * ItemTuning.REGULARIZATION_DAMAGE, "damage with three kinds");
+        s.give(Passive.REGULARIZATION, 1);
+        s.tick();
+        s.near(s.stat(Stat.DAMAGE), 1 + 2 * 3 * ItemTuning.REGULARIZATION_DAMAGE, "damage with two copies and three kinds");
+        s.give(Passive.REGULARIZATION, 6);
+        s.tick();
+        s.near(s.stat(Stat.DAMAGE), 1 + ItemTuning.REGULARIZATION_MOST, "damage at its limit");
+        s.check(Passive.REGULARIZATION.shopOnly(), "it is found outside The Footnote");
+        s.done();
     }
 
     /** Air Gap is on only in the air, and Gradient Descent hurts on a real landing. */

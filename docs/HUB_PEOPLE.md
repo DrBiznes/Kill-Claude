@@ -26,7 +26,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Training ground | The scorekeeper | Counts your hits |
 | Claude's house, beacon | Baker, librarian, gardener, stargazer | Bread, books, flowers, stars. In the first hub only the baker and the gardener are home, as before: somebody should be missing there |
 | The study, the cellar under Claude's house | Nobody of ours | The settings of the live Claude: key, model, spending. Another thread's (`world/hub/study`, `hub_study.json`), with Claude's lines about it at the gate. One line of the librarian upstairs points down the stairs |
-| Class hall | The teachers | Their jobs don't change |
+| Kit stalls, at the landing | The teachers | Their jobs don't change |
 | The gate, and everywhere | Claude himself | Starts runs, and walks about (§7) |
 | Old Town | Claude 2, Opus 3, Sonnet 3.5, Opus 3.5, Sonnet 3.7, Haiku, Opus 4 | At home. Opus 3.5 is under his sheet: a voice in front of it, which can be clicked, and nobody to see |
 | Shore, red bridge, mine | Claudius, the Bridge, the lost Claude | The same |
@@ -34,7 +34,7 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 | Ranch | The rancher | Knows all of them, has lost count of none |
 | Workshop | The tinkerer | Says what the dials do (§5) |
 | Museum, lighthouse | The curator, the lighthouse keeper | The curator is proud of the chicken and takes a cloth off a case when you met something new. The keeper writes everything down. Their lines stay true however full cases and book are, because that differs for each player |
-| Storage hall | The storekeeper | Proud of every item, and knows what the gray shapes are |
+| Great hall | The storekeeper | Proud of every item, and knows what the gray shapes are |
 | Trophies | Nobody yet | Lines are written when their places are, so that they fit what is there |
 
 **Who is at the campfire changes** later: the three above are there for now, and once the Old Town stands one of them swaps with a visitor from it now and then.
@@ -71,8 +71,13 @@ Claude's call unless marked. **Decided** (james, playtest three): "physical menu
 - **A bubble over the head,** the same one the shopkeepers have, instead of a line in the chat. Everyone near sees it.
 - **The first time** a player meets somebody, they introduce themselves. It is kept in the player's profile (`Known`). After the win only those who weren't home before still do.
 - **A freed Keeper is news:** until the win it is what everybody says first, for as long as they have a line about it. It counts for the player who clicks.
-- **Coming near** gets you a greeting, once a visit. **A right click** gets you a line, never the same twice in a row. What is new since the win comes first.
-- **By themselves:** with a player within 10 blocks and nobody clicking, the campfire plays a short scene of three lines every 25 to 45 seconds. A click interrupts it.
+- **A right click** gets you a line, never the same twice in a row. What is new since the win comes first. Whoever else was talking within earshot stops.
+- **What nobody asked for is rare** (**Decided**, james, 2026-12-28: "too many floating text messages in the hub only keep the most funny and best ones"; how is Claude's call, `Quiet`):
+  - **One of them at a time within earshot,** 16 blocks. A bubble of Claude himself or of a pet counts, so nobody talks into it.
+  - **Coming near** gets you a greeting only if you were away from them for ten minutes, and from everybody together one greeting in 20 seconds. A greeting that had to wait is dropped, not kept. The introduction is the exception: it comes once in a life, so it waits for quiet only.
+  - **The campfire** plays a scene of three lines every 60 to 120 seconds with a player within 10 blocks, and walking past twice doesn't get two. A click interrupts it.
+  - **None to somebody with a screen open,** whichever screen: the player's own game tells the server.
+  - **Names** show within 6 blocks or when you look at them, not across a square.
 - **Gossip** about an early Claude is said only by somebody newer than them.
 
 **The lines** are in `src/main/lang/en_us/hub_people.json`: `killclaude.people.<who>.<any|before|freed|after>.<event>.<n>`, n from 1 without gaps. `any` counts in both versions, `before` and `after` are added to it, `freed` is for before the win once a Keeper is free. `first.greet` is the introduction, and everybody needs one.
@@ -119,6 +124,7 @@ Package `world/hub/people`, with its own `client` part.
 | `Resident` | The list of people: id, level label, how they look about, what they hold. Somebody appears where the level has their label, so a new house brings its Claude by placing one |
 | `ResidentEntity` | Greets, talks when clicked, picks the next line. Everything is said once before anything is said twice, and gossip is shared: what one has told, the next doesn't |
 | `Campfire` | The scenes and who says which line |
+| `Quiet` | When somebody may say what nobody asked for: earshot, the 20 seconds, the ten minutes, the open screen |
 | `Postmaster`, `Post`, `LetterPayloads` | The counter: bell, envelopes, the letter, the heads. Clicks are taken before `Hub.onUseBlock`, only at those two blocks |
 | `client/Letters` | The host's own game: opens the world through `InviteLink`, draws and copies the address |
 | `rooms/content/hub/HubPeople` | Places: labels and what lies on the counter |
@@ -130,7 +136,7 @@ Package `world/hub/people`, with its own `client` part.
 
 - **The workbench** is a package of its own, `world/hub/bench`: `Dial` (what there is to set), `Bench` (the block and the bench), `client/BenchClient` (turns, reads and draws). A new dial is one name in `Dial`, its option in `BenchClient` and one line in the art script.
 - **Art:** `python3 art/scripts/hub_people_art.py` paints skins, letter and envelopes, `hub_bench_art.py` the dials and their models.
-- **Tests:** `HubPeopleGameTests` holds every line to its length, its numbering and the forbidden name, and everybody to a place and lines in both versions.
+- **Tests:** `HubPeopleGameTests` holds every line to its length, its numbering and the forbidden name, everybody to a place and lines in both versions, and what nobody asked for to `Quiet`.
 - **Trying it:** playground, board HUB PEOPLE: the campfire, the post office, Claude's house and Mythos, before and after. Board OLD TOWN leads to the early Claudes and the small finds (robot: `KC_SELFTEST_ONLY=old_town`). Board HUB BUILDINGS leads to the workshop, the museum and the lighthouse (robot for the four who look after things there and in the storage hall: `KC_SELFTEST_ONLY=indoors`). Board WORKBENCH: the dials (robot: `KC_SELFTEST_ONLY=bench`). The robot: `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=people scripts/cloud-client.sh`, about three minutes.
 - **For a run's save and the live director:** nothing. Nobody here is saved, a letter is taken away when you leave the hub, and he doesn't play here.
 
@@ -151,7 +157,7 @@ It speaks only vanilla's protocol and not our mods', would take a place in the p
 |---|---|
 | `sorting` | The request cards at the gate |
 | `building`, `admiring` | His own site west of the road, plot `claude_site`: a star, a mug, a smile, a birdhouse, block by block. He looks at each when it is done, takes it down the next time and begins another. How far he is stays with the save |
-| `tinkering` | The first worktable |
+| `tinkering` | The first worktable, in the workshop |
 | `mending` | Cracks beside the main road, only before the win. They open again when he has gone |
 | `fishing`, `gardening`, `feeding`, `reading`, `resting`, `training` | Jetty, fields, ranch, the great oak, campfire, training ground |
 | `watching` | Beside a player for up to a minute, with a notebook. At most every four minutes or so |
@@ -168,4 +174,4 @@ He likes places near players best. **Greeting, mumbling and answering** are set 
 ## 8. Still to come
 
 1. A person's try: a real invitation at the post office with a friend, a guest at the temperature dial, the fullscreen lever.
-2. Somebody for the trophy house and the ranch, when those have something to show.
+2. Somebody for the ranch, when it has something to show.

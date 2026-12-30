@@ -27,6 +27,8 @@ package com.killclaude.enemy;
  *   drift:   telegraph_slide,  attack_slide (looping while it slides), and lying (looping)
  *   cold_start: telegraph_jump, attack_jump
  *   evictor: telegraph_throw,  attack_throw, telegraph_pinch, attack_pinch
+ *   deadlock: telegraph_draw (it stands still meanwhile), attack_draw
+ *   outliner: telegraph_draw (it runs round the circle meanwhile), attack_draw, and sharpen (looping) while it rests
  *   legacy:  telegraph_slam,   attack_slam (its fists stay stuck for most of it)
  */
 public final class EnemyTimings {
@@ -57,6 +59,8 @@ public final class EnemyTimings {
     public static final int COLD_START_FLIGHT = 9;          // 0.45 s
     public static final int EVICTOR_THROW_TELEGRAPH = 14;   // 0.7 s
     public static final int EVICTOR_PINCH_TELEGRAPH = 10;   // 0.5 s
+    public static final int OUTLINER_DRAW_TELEGRAPH = 50;   // 2.5 s: once round you
+    public static final int DEADLOCK_DRAW_TELEGRAPH = 24;   // 1.2 s: time to shoot first
     public static final int SPAWN_ANIMATION = 16;           // 0.8 s, enemy is harmless and untargetable-by-AI while spawning
     public static final int DEATH_ANIMATION = 12;           // 0.6 s
 

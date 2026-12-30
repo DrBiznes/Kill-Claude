@@ -1,6 +1,7 @@
 package com.killclaude.playground.lab;
 
 import com.killclaude.camera.Films;
+import com.killclaude.sound.Conductor;
 import com.killclaude.camera.Intro;
 import com.killclaude.enemy.boss.BossEntity;
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ public final class IntroLab {
     private IntroLab() {}
 
     /** How long it stays after its film, in ticks. */
-    private static final int STAYS = 50;
+    private static final int STAYS = 160;
 
     private record Shown(BossEntity boss, int until) {}
 
@@ -28,6 +29,7 @@ public final class IntroLab {
         gameBus.addListener((ServerTickEvent.Post event) -> SHOWN.removeIf(shown -> {
             if (!shown.boss.isRemoved() && shown.boss.tickCount < shown.until) return false;
             shown.boss.discard();
+            Conductor.demoOver();
             return true;
         }));
         gameBus.addListener((ServerStoppedEvent event) -> SHOWN.clear());
@@ -42,6 +44,8 @@ public final class IntroLab {
         boss.onShow();
         player.serverLevel().addFreshEntity(boss);
         Films.bossEnters(boss, List.of(player));
+        // Its song too, so that the two can be heard together (docs/SOUND.md §3c).
+        Conductor.demoFight(id, boss.getType().getDescription().getString());
         SHOWN.add(new Shown(boss, Intro.of(boss).ticks() + STAYS));
     }
 }

@@ -49,6 +49,6 @@ public final class HubPeople {
         site.sculpt.set(x + 1, y, z, Blocks.BOOKSHELF);
         site.sculpt.set(x + 1, y + 1, z, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.LIT, true));
         site.labels.put("greeter", Site.mid(LANDING.x() + 4, LANDING.y() + 1, LANDING.z() - 6));
-        site.labels.put("scorekeeper", Site.mid(RANGE.x() - 11, RANGE.y() + 1, RANGE.z() + 3));
+        site.labels.put("scorekeeper", HubRange.KEEPER);
     }
 }

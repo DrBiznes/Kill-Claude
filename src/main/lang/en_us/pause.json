@@ -22,6 +22,10 @@
   "killclaude.pause.next.bell": "ring the bell",
   "killclaude.pause.next.exam": "the last fight",
   "killclaude.pause.next.branch": "find a branch",
+  "killclaude.pause.next.another": "find another branch",
+  "killclaude.pause.next.chest": "open the big chest",
+  "killclaude.pause.next.bell.or_branch": "ring the bell, or do the last branch",
+  "killclaude.pause.next.exam.or_branch": "the last fight, or the last branch",
   "killclaude.pause.next.back": "bring the wool back",
   "killclaude.pause.next.wool": "get the wool in here"
 }

@@ -49,13 +49,15 @@ From 2026-12-27 to then only six did, so there was nothing to choose between. Th
 | Token Stream | Common | **ours**, SMG | **Streaming**: each hit in a row adds 3% damage, up to +75% after 25; the pitch climbs with it. 25 ticks without a hit ends the row | |
 | Hot Path | Uncommon | Six Shooter | **Wildfire**: hits burn (1.5 every half second for 3 s). What dies burning flares: 8 damage within 4 blocks, and it lights its neighbours | Hair Trigger |
 | Breaking Change | Rare | Blunderbuss | **Kickback**: the blast throws you the other way, so aiming down in the air is a jump. It breaks a fall. Speed you already have is kept | Blackpowder Charge, Lead Core |
-| Full Stop | Rare | Arquebus | **Punctuation**: four shots, clicks count them down, the last does triple damage with a shockwave. A kill with the last one fills the magazine | Steel Core |
+| Full Stop | Rare | Arquebus | **Punctuation**: four hits on an enemy in a row, and the fourth does triple damage with a shockwave. A miss starts the count again. Clicks count the row, which goes on through a reload. A kill with the big one fills the magazine | Steel Core |
 | Edge Case | Legendary | Blackpowder Revolver | **Bank Shot**: every bounce adds 50% damage (up to +150%) and turns at the nearest enemy in sight | Trick Bullet ×2, Voltaic Core, Hair Trigger |
 | Long Context | Legendary | Musket | **Long Context**: one huge shot through everything in line, 40% stronger for each enemy it has been through (up to +200%) | Scope |
 
 - **Glow** (`combat/gun/client/GunGlowLayer`): every build on an Iron's Arms model is drawn again in a colour of its own
   over the bright parts of the texture, so two guns on one frame never look the same. The highlight map is
   made in memory from the installed texture; we still ship none of their files.
+- **Full Stop counts hits, not rounds** (**Decided**, james, 2026-12-29: "its every fourth hit of an enemy in a row you cant miss inbetween"). Until then the last round of the magazine was the big one, hit or miss.
+  A round that is gone without meeting an enemy is a miss, the big one at a wall too, and a low note says so. With every round on target it is the gun it was: about 40 a second.
 - **Kickback runs on the shooter's client**, which keeps the speed it has. The server only forgives the fall.
 - **Rarity is set by hand,** from how much a gun changes a fight (TIERS §2), not from its modifier count. So the four that were Legendary by count are Rare,
   and Random Seed is Uncommon: a Legendary needs a signature.
@@ -117,8 +119,8 @@ in `OwnTuning`. Weak, fast and wide.
 
 | | |
 |---|---|
-| Damage | 3.5 a bullet (a Token has 12 HP: 4 bullets) |
-| Fire delay | 2 ticks, automatic: 35 damage a second while everything hits |
+| Damage | 3 a bullet (a Token has 12 HP: 4 bullets) |
+| Fire delay | 2 ticks, automatic: 30 damage a second while everything hits, 43 with Streaming full, 28 with the reload counted |
 | Spread | 4°, so it is a close-range gun on any map |
 | Magazine, reload | 30 rounds (3 s of fire), 1.5 s |
 | Modifier slots | 6, for our builds only |
@@ -151,9 +153,9 @@ The numbers and rules are **Claude's call**, and nobody has played them yet.
 
 | Gun | Rarity | Damage | Fire, magazine, reload | What flies |
 |---|---|---|---|---|
-| **Rubber Duck Launcher** (`duck_launcher`) | Common | 13 to everybody within 2.5 blocks | One a click, 0.5 s apart; 6; 1.8 s | A duck in an arc. It bounces twice with a quack and bursts on the third touch, or on the first enemy |
-| **Pop-Up Blocker** (`popup_blocker`) | Uncommon | 4 a window | Automatic, 0.2 s apart; 20; 1.7 s | A window that sticks to whom it hits for 6 s. The fifth closes them all: 16 to everybody within 3 blocks. **Windows of several players count together** |
-| **404** (`not_found`) | Legendary | 24 | One a click, 0.6 s apart; 8; 1.5 s | A 404. It is gone after 2 ticks or at a wall, turns up behind the nearest enemy within 24 blocks, walls or not, and hits. With nobody there the round goes back into the magazine |
+| **Rubber Duck Launcher** (`duck_launcher`) | Common | 18 to everybody within 2.5 blocks | One a click, 0.5 s apart; 6; 1.8 s | A duck in an arc. It bounces twice with a quack and bursts on the third touch, or on the first enemy |
+| **Pop-Up Blocker** (`popup_blocker`) | Uncommon | 5 a window | Automatic, 0.2 s apart; 20; 1.7 s | A window that sticks to whom it hits for 6 s. The fifth closes them all: 20 to everybody within 3 blocks. **Windows of several players count together** |
+| **404** (`not_found`) | Legendary | 35 | One a click, 0.6 s apart; 8; 1.5 s | A 404. It is gone after 2 ticks or at a wall, turns up behind the nearest enemy within 24 blocks, walls or not, and hits. With nobody there the round goes back into the magazine |
 
 - **How it works:** Iron's Arms does everything up to the shot, so spread, damage, versions, passives and ammo work as on any gun. One baked modifier says what flies (`ArtificeBridge.OWN_SHOT`). When the
   bullet would enter the world, `ArtificeBridge` leaves it out and puts our own shot there, with the same place, way and damage.
@@ -163,6 +165,52 @@ The numbers and rules are **Claude's call**, and nobody has played them yet.
 - **Models:** `art/scripts/own_guns.py`, on `gun_kit.py`, which `token_stream.py` uses as well. `drawn` in the kit puts pixel drawings on the faces of a box.
 - **Checked** (`dev/OwnShotGameTests`, and `KC_SELFTEST_ONLY=own_guns` in a real client): bounces, the burst, five windows, the 404 behind a wall, the round that comes back, and pictures of each in the hand
   and in flight. **Not checked:** how they feel, how they sound, two real players' windows on one enemy.
+
+## 2d. What a gun's bullets are multiplied by (2026-12-29)
+
+Iron's Arms' frames are built for another game. Emptied and reloaded over and over they do 6 to 27 damage a second, where our melee weapons do 40 and more. So a bullet's damage is multiplied on its way
+into our pipeline (`combat/gun/GunPower`, applied in `ArtificeBridge`), by a number that brings the plain frame to what a Common ranged weapon should do: 28 a second ([../TIERS.md](../TIERS.md) §2a). Claude's call.
+
+| Frame | Theirs: damage, rounds, between shots, reload | A second, as theirs | Times | A shot now | A second now |
+|---|---|---|---|---|---|
+| Blackpowder Revolver | 10, 6, 0.5 s, 2 s | 12 | 2.3 | 23 | 28 |
+| Six Shooter | 8, 6, 0.15 s, 1 s | 25 | 1.1 | 8.8 | 28 |
+| Flintlock | 20, 1, 2 s | 10 | 2.8 | 56 | 27 |
+| Musket | 18, 1, 3 s | 6 | 4.6 | 83 | 27 |
+| Blunderbuss | 22 in 8 pellets, 2, 1.5 s | 27 | 1.0 | 22 | 27 |
+| Arquebus | 12, 4, 1 s, 2.5 s | 7 | 3.8 | 46 | 28 |
+| Clockwork Rifle | 7, 10, 0.2 s, 1.5 s | 20 | 1.4 | 9.8 | 28 |
+
+- **A build of a higher tier** gets a little more on top: Uncommon 1.1, Rare 1.2. The steps are small because its modifiers are most of what makes it better.
+- **The guns with a signature** change their frame's damage or speed themselves, so each has one number of its own in place of those two: Hot Path 1.0, Breaking Change 1.1, Full Stop 2.0, Edge Case 2.2, Long Context 1.9.
+  That puts Full Stop at about 40 a second with its last round counted, Edge Case at 40 before any bounce, and Long Context at 85 a shot and 45 a second on the first enemy in line.
+- **Only the bullet is multiplied.** What a modifier adds, a blast or a chain, stays as Iron's Arms made it.
+- **Our own guns** (§2a, §2c) have their numbers in `OwnTuning` and are not in the table: Token Stream 28, Rubber Duck Launcher 22 (a blast), Pop-Up Blocker 32, 404 44, and the four of §2e.
+- **The tooltip of Iron's Arms** still shows the frame's own damage.
+- **Checked** by `WeaponGameTests.rangedKeepsToItsTier`, which reads the frames' numbers from Iron's Arms, so an update of theirs that changes a frame fails the test.
+
+## 2e. The big ones (2026-12-29, Claude's call, awaiting playtest)
+
+**Decided** (james, 2026-12-29): "more cooler custom guns like a missle launcher just a few more highest two tiers for guns". Which four, and their numbers, are Claude's call.
+They are made like those of §2c: a shot of our own behind one baked modifier, and they take the basic bullet.
+
+| Gun | Rarity | Damage | Fire, magazine, reload | What it does |
+|---|---|---|---|---|
+| **Kernel Panic** (`kernel_panic`) | Rare | 14, then 22 | One a click, 0.7 s apart; 4; 2 s | A shell in an arc. Where it lands it goes off: 14 within 3 blocks, and they fly up. It lies there, a ring closes on it, and 0.6 s later it goes off again: 22 within 4.5 blocks |
+| **Beam Search** (`beam_search`) | Rare | 10 a pulse | Held, 5 pulses a second; 24; 1.6 s | A beam of 40 blocks that arrives at once. From whom it hits it forks to the 3 nearest others within 7 blocks, 5 each |
+| **Ship It** (`ship_it`) | Legendary | 57, and 4 times 5.7 | One a click, 1 s apart; 2; 2.5 s | A rocket that gets faster as it flies. 57 within 2 blocks of the blast, falling to half at 4.5. Out of the blast come 4 hotfixes: small rockets that go up and out, then each to an enemy within 14 blocks, a different one if there are enough |
+| **Uplink** (`uplink`) | Legendary | 12 a pulse | Held, 5 rounds a second; 20; 2 s | It only points. The first round marks the spot; half a second later a pillar of light comes down on it, a pulse to everybody within 2.5 blocks. Every round after that is another pulse and tells the pillar where you look: it walks there at 14 blocks a second. It goes when the rounds stop |
+
+- **A second on the one aimed at:** Kernel Panic 30, Ship It 36 and Uplink 36, which is what a blast of their tier should do (80% of 38 and of 45, [../TIERS.md](../TIERS.md) §2a); Beam Search 38. `rangedKeepsToItsTier` checks it.
+- **Why these tiers:** Kernel Panic and Beam Search decide where you aim, at the middle of a pack. With Ship It and Uplink you plan the fight round two rockets or round where the pillar stands, and the others see it from across the map.
+  COMBAT §2.2 had planned Beam Search as Uncommon; a beam that forks is more than that.
+- **What each is bad at:** Kernel Panic at whoever walks out between the blasts, Beam Search at one enemy alone, Ship It at whoever is still there after two rockets, Uplink at fast enemies, who outrun the pillar.
+- **One tap of Uplink** still brings the pillar down once. Held, the three rounds before it is down only point.
+- **A beam and a pillar are not things that fly.** One `BeamShot` or `PillarShot` stays in the world as long as its rounds come, and each round feeds it (`OwnShot.joins`). The beam is drawn on the client along its shooter's own eyes.
+- **What they look like:** a crashed computer with a fat barrel, a white rifle round a rod of light with a fork at the muzzle, a launch tube in a cardboard sleeve, and a handset with a dish. All from `art/scripts/own_guns.py`.
+  The big effects are `combat/weapon/BigFx`, which the Legendary melee weapons use too.
+- **Sounds** are the game's own and Iron's Arms', pitched. Nobody has heard them yet.
+- **Checked** (`dev/OwnShotGameTests`, and `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=own_guns KC_GUNS=kernel_panic,beam_search,ship_it,uplink scripts/cloud-client.sh`): both blasts, the fork, the rocket's blast and all four hotfixes, the pillar's coming down, its pulses and its going. **Not checked:** how they feel and sound, Uplink indoors under a low ceiling, two players' beams on one enemy.
 
 ## 3. Action items (our weapons, spells and grenades)
 
@@ -232,10 +280,11 @@ Player things stay teal. Grenade telegraphs (fuse ring) are teal too, never whit
 The Legendary melee weapon: a glaive with the two arrowheads of a reply-all button for a blade. **The rule it changes: enemy shots are your ammunition.** Every other weapon wants you out of the line of fire, this one wants you in it.
 Code `combat/reply`, numbers in `ReplyTuning`, model from `art/items/melee_models.py` (§3a).
 
-- **LMB,** held to repeat every 10 ticks: 3.8 blocks, 150°, 18 damage. That is 36 a second, a little under the Blade, when nobody shoots at you.
-- **Every enemy shot the swing meets** is gone. The first five go back: 14 damage to whoever fired, and a copy for 7 to each of the four others nearest, within 24 blocks. A sender who is dead or unknown is replaced by the nearest enemy.
+- **LMB,** held to repeat every 10 ticks: 3.8 blocks, 150°, 22 damage. That is 44 a second, about the Blade, when nobody shoots at you. A Legendary's 64 takes one shot sent back a second.
+- **Every enemy shot the swing meets** is gone. The first five go back: 18 damage to whoever fired, and a copy for 9 to each of the four others nearest, within 24 blocks. A sender who is dead or unknown is replaced by the nearest enemy.
 - A swing catches shots in its first 5 ticks, so half of the time it doesn't: when you swing still counts. It reaches 0.8 blocks farther for shots than for enemies.
-- **RMB:** once all the way round, 4.4 blocks, 24 damage, up to ten shots. Then 24 ticks before the next swing.
+- **RMB:** once all the way round, 4.4 blocks, 30 damage, up to ten shots. Then 24 ticks before the next swing.
+- **RMB kept down** (2026-12-29, §4e), for up to 3 s: the glaive goes on turning overhead, and every shot that comes within 6 blocks, from any side, is kept: up to 24, which go round with it. Let go, and they go back one a tick, each to its sender with its copies, with a burst of 30 and 6 more for each shot to everyone within 7 blocks. Then 6 s of rest, only if it kept something. Change weapons and they are lost.
 - **Any colour** goes back, parcels and sand too. Waves along the floor too, if they are shots by code (`KcEnemyProjectile`). Beams, blows and blasts don't.
 - A reply always arrives, through walls too. It can set items off, at half their chance, as a hit that an item made.
 - **The danger in it:** you have to stand in front of what shoots. What charges at you, and beams, still hurt.
@@ -252,15 +301,23 @@ Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, 
 | | LMB | On one enemy | RMB |
 |---|---|---|---|
 | **Pointer,** a spear (Common) | 4 thrusts at whoever stands on the line you look along: 5 blocks, 17 each, the last 6 blocks and 28 | 40 a second | A charge of about 8 blocks. Everyone in line once, 34. 5 s |
-| **Tab and Shift,** two curved swords (Uncommon) | Right, left, right, both: 3 blocks, 11 each, 19 for both. Each carries you a little ahead | 43 | Held, up to 2.5 s: you spin, walk a third faster and go where you like. 9 every 4 ticks to all within 3.2. 5 s |
-| **Legacy Code,** a slab of old stone (Rare) | Two swings of 160° and 4.4 blocks for 45, 0.3 s after they begin. The third comes down in front, 5 blocks, 70. Held back for up to a second it does up to 110 | 50, held back 48 | A leap. Where you land the ground breaks, 60 within 4.5 blocks, light enemies fly up. 8 s |
-| **Git Pull,** a halberd with a hook (Uncommon) | Right, left: 4.2 blocks and 150° for 27 each. Then all the way round for 36 | 44 | The hook flies 16 blocks, 24. Light ones land in front of you and stand still a moment; to heavy ones you fly yourself. 6 s, 1.5 s after a miss |
-| **Ban Hammer** (Rare) | A wide blow for 45, 0.3 s after it begins, and one straight down for 70 | 50 | From below, 0.35 s after the press: 70, and light ones fly. Whoever meets a wall on the way takes 40 more. 8 s |
-| **Zero Latency,** a katana (Legendary) | Two quick cuts for 22 and one from above for 34 | 56 | Held: into the sheath, and you walk slower. After 0.8 s it glints. Let go, and everyone within 8 blocks is cut 0.35 s later for 60, or 95 within 0.3 s of the glint. 8 s, 0.5 s if you let go too soon |
+| **Tab and Shift,** two curved swords (Uncommon) | Right, left, right, both: 3 blocks, 12 each, 19 for both. Each carries you a little ahead | 46 | Held, up to 2.5 s: you spin, walk a third faster and go where you like. 10 every 4 ticks to all within 3.2. 5 s |
+| **Legacy Code,** a slab of old stone (Rare) | Two swings of 160° and 4.4 blocks for 48, 0.3 s after they begin. The third comes down in front, 5 blocks, 76. Held back for up to a second it does up to 120 | 54, held back 51 | A leap. Where you land the ground breaks, 66 within 4.5 blocks, light enemies fly up. 8 s |
+| **Git Pull,** a halberd with a hook (Uncommon) | Right, left: 4.2 blocks and 150° for 28 each. Then all the way round for 38 | 46 | The hook flies 16 blocks, 26. Light ones land in front of you and stand still a moment; to heavy ones you fly yourself. 6 s, 1.5 s after a miss |
+| **Ban Hammer** (Rare) | A wide blow for 49, 0.3 s after it begins, and one straight down for 75 | 54 | From below, 0.35 s after the press: 76, and light ones fly. Whoever meets a wall on the way takes 40 more. 8 s |
+| **Zero Latency,** a katana (Legendary) | Two quick cuts for 25 and one from above for 40 | 64 | Held: into the sheath, and you walk slower. After 0.8 s it glints. Let go, and everyone within 10 blocks is cut 0.35 s later for 70, or 110 within 0.3 s of the glint. Then the blade is live for 8 s: every cut throws a crescent of light 16 blocks, 22 to whoever the cut didn't reach. 8 s, 0.5 s if you let go too soon |
+| **Singularity,** a sword as long as two people (Legendary) | Two swings of 160° and 5.2 blocks for 58, 0.3 s after they begin. The third comes down in front for 90 | 64 | The blade goes up and a dark star lights over it. For 1.7 s everyone within 14 blocks is dragged to your feet, light ones off theirs, heavy ones a step at a time, and you walk slowly. Then it falls: 120 within 6.5 blocks. 12 s |
+| **Hard Fork,** a great trident (Legendary) | Two thrusts of 5.5 blocks for 27, then one of 6.5 for 45, at everyone on the line | 64 | Thrown at the sky. 0.8 s later it lands where you look, up to 28 blocks away, as big as a tower: 110 within 5.5 blocks. From there two cracks run out for 10 blocks and each splits in two for 10 more. 55 to whoever a crack runs under, once. 12 s |
+| **Backslash,** a sabre (Common) | Two cuts of 3.4 blocks for 14 and a third for 20 | 40 | A cut of 180° and 4 blocks for 26, and a leap back of about 6 blocks. 4 s |
+| **Brute Force,** a club (Common) | A swing for 36, 0.3 s after it begins, and one straight down for 54 | 40 | Held: you walk slower, and after 1.5 s it chimes. Let go: 40 at a tap, up to 100 at the chime, and then the floor jumps and light ones fly. 6 s |
+| **Cron Job,** a scythe (Uncommon) | Right, left: 4.6 blocks and 170° for 28 each. Then all the way round for 38 | 46 | All the way round for 30 within 5 blocks, and the same place is swept four more times, every 1.5 s, wherever you are by then. A hand on the floor shows when. 14 s |
+| **Ping,** a rapier (Uncommon) | Three thrusts of 4.5 blocks for 13, 0.3 s each, then one of 5.2 for 22 | 46 | To the nearest enemy on the line you look along, up to 14 blocks: 40, and back to where you stood. 5 s, 1 s after a miss |
+| **Force Quit,** a great axe (Rare) | Two swings for 46 and one from above for 70 | 54 | From above, 0.4 s after the press: 80 in a narrow arc, or three times that to whoever has 35% of their health or less. If it ends someone, 1.5 s instead of 10 s |
+| **Daisy Chain,** a blade on a chain (Rare) | Two sweeps of 6.5 blocks and only 70° for 36, then one of 100° for 52 | 54 | The lash: 50 to the first on the line, up to 12 blocks, and on to the nearest within 6 blocks of them, five times. 8 s, 1.5 s after a miss |
 
-- **For balance:** a Common does about 40 a second on one enemy, an Uncommon 44, a Rare 50, a Legendary 56 (`chainsKeepToTheirTier` checks it).
-- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air, the halberd at nothing much, which is why it isn't stronger, the hammer when it misses, the katana while its sword is in the sheath.
-- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together, the hook what keeps its distance, the hammer small ones near walls and edges, the katana being surrounded.
+- **For balance:** a Common does about 40 a second on one enemy, an Uncommon 46, a Rare 54, a Legendary 64 ([../TIERS.md](../TIERS.md) §2a; `chainsKeepToTheirTier` checks it). Until 2026-12-29 it was 40, 44, 50 and 56.
+- **What each is bad at:** the spear at whatever comes from the side, the swords at anything out of arm's reach, the slab at whatever moves while it is still in the air, the halberd at nothing much, which is why it isn't stronger, the hammer when it misses, the katana while its sword is in the sheath, Singularity while its blade is up (anything that shoots has 1.7 s), Hard Fork at whoever has walked on by the time it lands. The sabre is short and its leap can end in a pit, the club is slow, the scythe's job stays where it was set, the rapier hits one at a time, the axe is plain against the healthy, the chain's arc is narrow.
+- **For the director:** the spear likes rows and corridors, the swords crowds of small ones, the slab slow heavy ones and packs that stand together, the hook what keeps its distance, the hammer small ones near walls and edges, the katana being surrounded, Singularity crowds of light ones spread over a room, Hard Fork groups far off and rows; the sabre whatever hits back, the club single heavy ones, the scythe a doorway that enemies keep coming through, the rapier shooters that stand far apart, the axe a crowd already hurt, the chain loose groups at a distance.
 - **Tab and Shift is one item and two swords.** The second is drawn in the other hand as long as that is empty.
 - **Who counts as light:** whatever `isLaunchable` says, the same as for the slab.
 - **A leap** lands when you do, however deep that is, and never hurts you. The player's own client moves them (`MeleePayload`), so it is smooth, and the server hits where it sees them.
@@ -268,7 +325,20 @@ Code `combat/melee`, numbers in `MeleeTuning`. LMB held goes through the chain, 
 **To make a new one:** a `Chain` (each hit: reach, arc or width, damage, time, wind-up, push, step), a `Special`, one line in `MeleeModule`, one in `WeaponLoot` with its tags, one in `Facts`, its texts, its swings in `MeleeHandClient` (your own hand) and in `art/motion/player_motions.py` (what others see, [../MOTION.md](../MOTION.md)). The playground, chests, shrine and statistics find it by themselves.
 An id must not contain `_and_` or `_for_`: the director's trades are written with them.
 
-**The models** come from `art/items/melee_models.py`. The second sword is a model of its own, `shift`. The brief they were made from: [../ENEMIES.md](../ENEMIES.md) §8, job 16. Git Pull, Ban Hammer, Zero Latency and the two of §4d were job 18.
+**The models** come from `art/items/melee_models.py`. The second sword is a model of its own, `shift`. The brief they were made from: [../ENEMIES.md](../ENEMIES.md) §8, job 16. Git Pull, Ban Hammer, Zero Latency and the two of §4d were job 18. The six of 2026-12-29 (james: "many more melee") have stand-ins; they are job 20.
+
+## 4e. The great moves of the Legendaries (2026-12-29, Claude's call, awaiting playtest)
+
+**Decided** (james, 2026-12-29): the Legendary melee weapons had weak abilities. They should have the coolness of Elden Ring's great weapons, "like rahdans thing where he pulls everyone in and giant magic stuff tied to the weapon and proper huge models".
+We take the feeling and nothing else: the moves, names and models are ours.
+
+- **A Legendary's RMB is seen across an arena.** Friends should turn round. Each of the four has one thing no other weapon does: Singularity moves the whole room, Hard Fork strikes far away and spreads, Zero Latency's blade stays live, Reply All keeps a storm and lets it go.
+- **The weapon itself appears, as big as a tower,** for Singularity and Hard Fork: the item's own model, nine and eight times its size, lit from within, falling from the sky. So a better model makes the move better by itself.
+- **The numbers of TIERS §2a are untouched.** Every chain still does 64 a second on one enemy. The great moves are for crowds, come every 12 s (the katana's every 8), and the katana's waves never reach the one the cut already hit.
+- **Players stay teal,** with black for Singularity (COMBAT §1). Lightning is only seen.
+- **The effects are shared** with the wands: `combat/weapon/BigFx` has rings that run out, whirls, pillars, crescents, lightning that hurts nobody, and `giant` for an item of any size in the air. They are light and noise only, never saved, and end by themselves; whoever calls them does the damage.
+- **Models:** both new weapons have stand-ins from `melee_models.py`. The real ones, and bigger ones for the other two, are job 19 of the Blockbench queue ([../ENEMIES.md](../ENEMIES.md) §8).
+- **Not checked by a person.** Tests cover who is hit, for how much and when. How it looks was seen once, in pictures a robot took.
 
 ## 4d. Weapons one throws (2026-12-28, Claude's call, awaiting playtest)
 
@@ -277,8 +347,9 @@ An id must not contain `_and_` or `_for_`: the director's trades are written wit
 | | LMB | On one enemy | RMB |
 |---|---|---|---|
 | **Cherry Picks** (Common) | Held: a small pick every 0.3 s, 9. It stays in the wall or the enemy it hits. Up to 12 are out, for 20 s at most | 30 a second, about 40 with calling them back | All of them fly back to your hand at once, through walls and everyone in between: 5 for each pick that passes |
-| **Throw Exception,** a javelin (Uncommon) | Tapped: 26, stops at the first. Aimed for a second, until it chimes: 72, farther, through everyone in line | 43, aimed 45 | A leap up and back, and three of them in a fan from up there, 26 each. 8 s |
+| **Throw Exception,** a javelin (Uncommon) | Tapped: 20, stops at the first. Aimed for a second, until it chimes: 54, farther, through everyone in line | 33, aimed 34 | A leap up and back, and three of them in a fan from up there, 20 each. 8 s |
 
+- **The javelin was lowered** on 2026-12-29, from 26 and 72: it did 43 a second from afar, a third over what an Uncommon ranged weapon should ([../TIERS.md](../TIERS.md) §2a).
 - **The idea of the picks:** where you stand when you call them is the attack. Put twelve into the far wall and the crowd is between you and them.
 - **For the director:** the picks like crowds with a wall behind them, the javelin rows, and whoever runs at you.
 
@@ -370,6 +441,7 @@ The odds, what happens when you carry a lot, and which supplies come up are in [
 
 **Versions** (COMBAT §2.2a), code `WeaponVersions`:
 - The component `killclaude:weapon_version`, missing on v1. `LootRolls` stamps every weapon it gives with the layer's version (`WeaponVersions.found`); a new way to hand out weapons has to call it too.
+- Each version adds 25% of the first one's damage (`LootTuning.VERSION_DAMAGE`; 15% until 2026-12-29, [../TIERS.md](../TIERS.md) §2a).
 - `CombatCore` multiplies a hit by the version of the weapon behind it, before crits and triggers. A gun's hit carries its stack (`DamageEvent.weapon`). For the rest the version is found by the hit's
   source id: the weapon in the hand, or else the best one carried, because a spell can land after you have switched. **A new weapon whose hits have another id than its item needs a line in `behind`.**
 

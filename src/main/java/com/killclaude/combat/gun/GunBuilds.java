@@ -80,6 +80,10 @@ public final class GunBuilds {
     private static final ResourceLocation RUBBER_DUCKS = own("rubber_ducks");
     private static final ResourceLocation WINDOWS = own("windows");
     private static final ResourceLocation LOST = own("lost");
+    private static final ResourceLocation SHELLS = own("shells");
+    private static final ResourceLocation BEAMS = own("beams");
+    private static final ResourceLocation ROCKETS = own("rockets");
+    private static final ResourceLocation UPLINK = own("uplink");
 
     private static ResourceLocation own(String name) {
         return KcIds.id(name + "_modifier");
@@ -113,6 +117,11 @@ public final class GunBuilds {
         pool("duck_launcher", Tier.COMMON, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), GunTuning.DUCK_LAUNCHER, RUBBER_DUCKS);
         pool("popup_blocker", Tier.UNCOMMON, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), GunTuning.POPUP_BLOCKER, WINDOWS);
         pool("not_found", Tier.LEGENDARY, BuildTag.of(BuildTag.HEAVY), GunTuning.NOT_FOUND, LOST);
+        // The big ones (arsenal §2e).
+        pool("kernel_panic", Tier.RARE, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), GunTuning.KERNEL_PANIC, SHELLS);
+        pool("beam_search", Tier.RARE, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), GunTuning.BEAM_SEARCH, BEAMS);
+        pool("ship_it", Tier.LEGENDARY, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), GunTuning.SHIP_IT, ROCKETS);
+        pool("uplink", Tier.LEGENDARY, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), GunTuning.UPLINK, UPLINK);
 
         // Iron's Arms' own modifiers and ours, put together. First Token and Stop Sequence never go on a one-shot frame, where
         // every shot would be the first and the last.

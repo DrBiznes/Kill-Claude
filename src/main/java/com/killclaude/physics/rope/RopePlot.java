@@ -9,7 +9,15 @@ import com.killclaude.playground.PlaygroundBuilder;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.Plot;
 import com.killclaude.playground.StationButton;
+import com.killclaude.physics.toys.ToysModule;
+import com.killclaude.rooms.block.LootBlock;
+import com.killclaude.rooms.block.PullHandleBlock;
+import com.killclaude.rooms.block.RoomBlocks;
+import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.zip.ZipLine;
+import com.killclaude.rooms.zip.ZipTrolleyEntity;
+import net.minecraft.world.item.DyeColor;
 import com.killclaude.rooms.sculpt.Volume;
 import java.util.List;
 import java.util.UUID;
@@ -25,7 +33,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** The four kinds of rope to walk through, weights that hang on real ones, and two crates tied together. */
+/** The four kinds of rope to walk through, weights that hang on real ones, two crates tied together, a zipline, and the small props a level is read by. */
 @PlaygroundStation
 public final class RopePlot extends BasicStation {
     private static final int WIDTH = 25, HEIGHT = 14, DEPTH = 32, BEAM = 9, BEAM_Z = 17;
@@ -35,6 +43,10 @@ public final class RopePlot extends BasicStation {
     private static final double WAKE = 48, SLEEP = 64;
 
     private static int made, readyFor;
+    /** Feet on the zipline's tower. */
+    private static final int TOWER = 8;
+    private static Site.Zip zip;
+    private static ZipTrolleyEntity waiting;
 
     public RopePlot() {
         super("ropes", "ROPES", District.PLOTS, 12, Blocks.BROWN_CONCRETE);
@@ -50,15 +62,35 @@ public final class RopePlot extends BasicStation {
                     at(p, 12.5, 22.5);
                     p.getInventory().add(new ItemStack(PhysicsModule.TOOL_USE.get()));
                 }),
+                StationButton.action("zip", "Zipline", "click the bar", p -> at(p, 2.5, 30.5, TOWER)),
+                StationButton.action("zip_ride", "Ride it", "hands on the bar", p -> {
+                    at(p, 2.5, 30.5, TOWER);
+                    Plot plot = PlaygroundBuilder.plot(this);
+                    if (plot != null) trolley(p.serverLevel(), plot).ride(p);
+                }),
+                StationButton.action("props", "New props", "marks, handles, stash", p -> at(p, 16.5, 4.5)),
                 StationButton.action("reset", "Reset", "all back", p -> reset(p.serverLevel())));
     }
 
     private void at(ServerPlayer player, double x, double z) {
+        at(player, x, z, 0);
+    }
+
+    private void at(ServerPlayer player, double x, double z, int y) {
         Plot plot = PlaygroundBuilder.plot(this);
         if (plot == null) return;
         player.getAbilities().flying = false;
         player.onUpdateAbilities();
-        plot.put(player, x, 0, z, 0);
+        plot.put(player, x, y, z, y == 0 ? 0 : -90);
+    }
+
+    /** The trolley that waits at the top of the plot's zipline: a new one when the last has left. */
+    private static ZipTrolleyEntity trolley(ServerLevel level, Plot plot) {
+        if (waiting == null || waiting.isRemoved() || waiting.riding() || waiting.level() != level) {
+            Vec3 corner = Vec3.atLowerCornerOf(plot.origin());
+            waiting = ZipTrolleyEntity.hang(level, zip.a().add(corner), zip.b().add(corner), zip.sag(), zip.t0(), zip.t1());
+        }
+        return waiting;
     }
 
     @Override
@@ -79,6 +111,21 @@ public final class RopePlot extends BasicStation {
         s.rope(new Vec3(14, 6.4, 11.5), new Vec3(22, 1.4, 11.5), 1.4, RopeLook.HEAVY_CHAIN);
         for (int x : new int[] {2, 22}) s.box(x, 0, BEAM_Z, x, BEAM, BEAM_Z, Blocks.STRIPPED_SPRUCE_LOG);
         s.box(3, BEAM, BEAM_Z, 21, BEAM, BEAM_Z, Blocks.SPRUCE_PLANKS);
+        // A zipline from a tower along the far side.
+        s.box(1, 0, 29, 3, TOWER - 1, 31, Blocks.SPRUCE_PLANKS);
+        zip = ZipLine.plan(s, new BlockPos(3, TOWER, 30), new BlockPos(23, 0, 30), Blocks.STRIPPED_SPRUCE_LOG);
+        // What a level is read by: where things go, what can be pulled, what pays, what goes off.
+        s.box(13, 3, 1, 21, 3, 1, Blocks.SPRUCE_PLANKS);
+        for (int x : new int[] {13, 21}) s.box(x, 0, 1, x, 2, 1, Blocks.STRIPPED_SPRUCE_LOG);
+        DyeColor[] pulls = {DyeColor.RED, DyeColor.ORANGE, DyeColor.YELLOW, DyeColor.LIME, DyeColor.LIGHT_BLUE, DyeColor.BLUE};
+        for (int i = 0; i < pulls.length; i++) {
+            s.set(14 + i, 2, 1, Blocks.CHAIN);
+            s.set(14 + i, 1, 1, PullHandleBlock.of(pulls[i]));
+        }
+        s.box(14, 0, 3, 16, 0, 3, RoomBlocks.GOAL_MARK.get());
+        s.set(18, 0, 3, RoomBlocks.TOKEN_STASH.get().defaultBlockState().setValue(LootBlock.FACING, net.minecraft.core.Direction.SOUTH));
+        s.set(19, 0, 3, RoomBlocks.TOKEN_STASH.get().defaultBlockState().setValue(LootBlock.FACING, net.minecraft.core.Direction.SOUTH).setValue(LootBlock.USED, true));
+        s.set(20, 0, 3, ToysModule.POWDER_KEG.get());
         s.connect();
         volume.forEachSection((key, states) -> {
             for (int i = 0; i < states.length; i++) {
@@ -156,5 +203,6 @@ public final class RopePlot extends BasicStation {
         } else if (near < WAKE && (here.isEmpty() || here.size() < made) && ++readyFor >= 3) {
             reset(level);
         }
+        if (near < WAKE && zip != null && level.isPositionEntityTicking(plot.at(3, TOWER, 30))) trolley(level, plot);
     }
 }

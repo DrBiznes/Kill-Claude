@@ -40,6 +40,20 @@ final class RopeScript {
         look(board, 1, 22, 4, 8, 40, 2);
         look(board, 30, 12, 5, 21, 0, 40);
         press(buttons, "ropes/pair", 20);
+        // The plates the ropes end in, close up, then the new props and the zipline.
+        look(board, 20, 4, 4, 8, 120, 15);
+        look(board, 30, 20, 9, 15, 150, -60);
+        press(buttons, "ropes/props", 20);
+        look(board, 30, 17, 2, 6, 180, 20);
+        look(board, 30, 8, 10, 26, -60, 15);
+        then(1, p -> p.setGameMode(net.minecraft.world.level.GameType.ADVENTURE));
+        press(buttons, "ropes/zip", 30);
+        then(1, p -> PlaygroundSelfTest.backCamera = true);
+        press(buttons, "ropes/zip_ride", 12);
+        then(8, p -> KillClaude.LOGGER.info("[selftest] {} ropes: on the zipline {}", p.isPassenger() ? "ok" : "FAIL", p.position()));
+        then(14, p -> {});
+        then(60, p -> KillClaude.LOGGER.info("[selftest] {} ropes: off the zipline at {}", !p.isPassenger() ? "ok" : "FAIL", p.position()));
+        then(1, p -> PlaygroundSelfTest.backCamera = false);
         press(buttons, "ropes/reset", 30);
     }
 }

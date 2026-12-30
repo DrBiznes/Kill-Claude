@@ -57,7 +57,11 @@ public final class Ranch {
 
     static void init(IEventBus bus) {
         KcNetwork.onRanch = Ranch::clicked;
-        KcNetwork.onName = (payload, player) -> name(player, payload.name());
+        KcNetwork.onName = (payload, player) -> {
+            Herd.One one = along(player);
+            if (one != null) name(player, one, payload.name());
+        };
+        RanchBook.init();
         bus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> NEW.add(event.getEntity().getUUID()));
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> NEW.remove(event.getEntity().getUUID()));
         bus.addListener((ServerStoppedEvent event) -> NEW.clear());
@@ -67,7 +71,10 @@ public final class Ranch {
             if (!(event instanceof RunEvent.Over over) || !run.counts()) return;
             if (over.outcome() == Run.Outcome.WON) won(run);
             // Whoever leaves a run comes back to it, and it isn't over.
-            if (over.outcome() != Run.Outcome.LEFT) errands(run);
+            if (over.outcome() != Run.Outcome.LEFT) {
+                errands(run);
+                for (UUID player : everyone(run)) Herd.ran(player, over.outcome() == Run.Outcome.WON);
+            }
         });
     }
 
@@ -90,13 +97,17 @@ public final class Ranch {
             return true;
         });
         if (server.getTickCount() % 100 == 0) server.getPlayerList().getPlayers().forEach(Ranch::wool);
+        RanchBook.tick(server);
     }
 
     /** The one this player had along last time, and still has if only the connection was lost. */
     public static void back(ServerPlayer player) {
         Herd herd = Profiles.get(player, Herd.PART);
         Herd.One one = herd.get(herd.with());
-        if (one != null && one.isA() != null && Subagents.of(player) == null) Subagents.call(player, one.isA(), one.look(), one.outfit(), null);
+        if (one != null && one.isA() != null && Subagents.of(player) == null) {
+            Subagents.call(player, one.isA(), one.look(), one.outfit(), null);
+            Subagents.trick(player, one.trick());
+        }
     }
 
     // ---- Paint ----------------------------------------------------------------------------------------
@@ -131,28 +142,35 @@ public final class Ranch {
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         int pot = potAt(event.getLevel(), event.getPos());
         Clothes piece = clothesAt(event.getLevel(), event.getPos());
-        boolean tag = tagAt(event.getLevel(), event.getPos());
-        if (pot < 0 && piece == null && !tag) return;
+        boolean tag = tagAt(event.getLevel(), event.getPos()), book = bookAt(event.getLevel(), event.getPos());
+        Errand errand = errandAt(event.getLevel(), event.getPos());
+        if (pot < 0 && piece == null && !tag && !book && errand == null) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player)) return;
-        if (pot >= 0) paint(player, PAINTS.get(pot));
+        if (book) RanchBook.open(player);
+        else if (errand != null) sendAll(player, errand);
+        else if (pot >= 0) paint(player, PAINTS.get(pot));
         else if (piece != null) dress(player, piece);
         else if (along(player) == null) tell(player, Component.translatable("killclaude.ranch.tag.nobody"));
     }
 
     /** The one that is with the player goes in, or comes out clean. */
     public static void paint(ServerPlayer player, SubagentSkin paint) {
+        paint(player, along(player), paint);
+    }
+
+    /** @param one any of theirs, from the book; null if the pot was clicked with nobody along */
+    static void paint(ServerPlayer player, Herd.@Nullable One one, SubagentSkin paint) {
         Herd herd = Profiles.get(player, Herd.PART);
-        Herd.One one = herd.get(herd.with());
         if (!herd.hasPaint(paint)) {
             tell(player, Component.translatable("killclaude.ranch.paint.none." + paint.id()));
-        } else if (one == null || one.isA() == null) {
+        } else if (one == null) {
             tell(player, Component.translatable("killclaude.ranch.paint.nobody"));
         } else {
             boolean off = one.paint().equals(paint.id());
             Herd.paint(player, one.key(), off ? null : paint);
-            Subagents.paint(player, Profiles.get(player, Herd.PART).get(one.key()).look());
+            if (one.key().equals(herd.with())) Subagents.paint(player, Profiles.get(player, Herd.PART).get(one.key()).look());
             tell(player, Component.translatable(off ? "killclaude.ranch.paint.off" : "killclaude.ranch.paint.on", one.isA().title(), paint.title()));
             player.level().playSound(null, player.blockPosition(), off ? SoundEvents.GENERIC_SPLASH : SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 0.6f, 1.3f);
         }
@@ -176,6 +194,31 @@ public final class Ranch {
         return HubLayout.of(level) == HubLayout.LAND && at.equals(HubLayout.LAND.world(HubRanch.TAG));
     }
 
+    /** On both sides: the errand whose column of the board that is, or null. */
+    public static @Nullable Errand errandAt(Level level, BlockPos at) {
+        if (HubLayout.of(level) != HubLayout.LAND) return null;
+        int column = HubRanch.errandAt(at.subtract(HubLayout.LAND.world(BlockPos.ZERO)));
+        return column < 0 || column >= Errand.values().length ? null : Errand.values()[column];
+    }
+
+    /** A click on the board: everybody goes there from now on, or chooses again if that is where all of them go already. */
+    static void sendAll(ServerPlayer player, Errand errand) {
+        if (!Profiles.ready(player)) return;
+        Herd herd = Profiles.get(player, Herd.PART);
+        if (herd.all().stream().noneMatch(one -> one.isA() != null && !one.wrapped())) {
+            tell(player, Component.translatable("killclaude.ranch.board.nobody"));
+            return;
+        }
+        boolean off = Herd.planAll(player, errand);
+        tell(player, off ? Component.translatable("killclaude.ranch.board.off") : Component.translatable(herd.things().open(errand) ? "killclaude.ranch.board.sent" : "killclaude.ranch.board.sent.done", Component.translatable("killclaude.errand." + errand.id())));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, off ? 0.8f : 1.2f);
+    }
+
+    /** On both sides: whether the rancher's book lies there. */
+    public static boolean bookAt(Level level, BlockPos at) {
+        return HubLayout.of(level) == HubLayout.LAND && at.equals(HubLayout.LAND.world(HubRanch.BOOK));
+    }
+
     /** The one of their own that is with the player. */
     private static @Nullable Herd.One along(ServerPlayer player) {
         Herd herd = Profiles.get(player, Herd.PART);
@@ -185,27 +228,32 @@ public final class Ranch {
 
     /** The one that is with the player puts it on, or takes it off again. */
     public static void dress(ServerPlayer player, Clothes piece) {
-        Herd.One one = along(player);
-        if (!Profiles.get(player, Herd.PART).things().has(piece)) {
+        dress(player, along(player), piece);
+    }
+
+    /** @param one any of theirs, from the book; null if the wardrobe was clicked with nobody along */
+    static void dress(ServerPlayer player, Herd.@Nullable One one, Clothes piece) {
+        Herd herd = Profiles.get(player, Herd.PART);
+        if (!herd.things().has(piece)) {
             tell(player, Component.translatable(piece.hat() ? "killclaude.ranch.clothes.none.hat" : "killclaude.ranch.clothes.none.scarf"));
         } else if (one == null) {
             tell(player, Component.translatable("killclaude.ranch.clothes.nobody"));
         } else {
             Herd.dress(player, one.key(), piece);
             Outfit now = Profiles.get(player, Herd.PART).get(one.key()).outfit();
-            Subagents.dress(player, now);
+            if (one.key().equals(herd.with())) Subagents.dress(player, now);
             boolean on = (piece.hat() ? now.hat() : now.scarf()) == piece;
             tell(player, Component.translatable(on ? "killclaude.ranch.clothes.on" : "killclaude.ranch.clothes.off", called(one), piece.title()));
             player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.8f, on ? 1.3f : 0.9f);
         }
     }
 
-    private static void name(ServerPlayer player, String typed) {
-        Herd.One one = along(player);
-        if (!at(player) || one == null) return;
+    static void name(ServerPlayer player, Herd.One one, String typed) {
+        if (!at(player)) return;
         String name = Outfit.clean(typed);
         Herd.name(player, one.key(), name);
-        Subagents.dress(player, Profiles.get(player, Herd.PART).get(one.key()).outfit());
+        if (one.key().equals(Profiles.get(player, Herd.PART).with())) Subagents.dress(player, Profiles.get(player, Herd.PART).get(one.key()).outfit());
+        if (!name.isEmpty()) RanchBook.learned(player, RanchBook.Step.NAME);
         tell(player, name.isEmpty() ? Component.translatable("killclaude.ranch.tag.off", one.isA().title()) : Component.translatable("killclaude.ranch.tag.on", one.isA().title(), name));
         player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.PLAYERS, 0.7f, 1.2f);
     }
@@ -266,11 +314,19 @@ public final class Ranch {
             handOver(player, one, news, payload.at());
             return;
         }
+        take(player, one, payload.at());
+    }
+
+    /** This one comes along from now on. @param from where it stood on the meadow, or null if it was picked in the book */
+    static void take(ServerPlayer player, Herd.One one, @Nullable Vec3 from) {
+        if (one.key().equals(Profiles.get(player, Herd.PART).with()) && Subagents.of(player) != null) return;
         Herd.take(player, one.key());
         // Where it stood, if that is a place it can stand on.
-        Vec3 from = payload.at();
-        boolean near = at(player.level(), from) && from.closerThan(player.position(), REACH) && player.level().noCollision(SubagentModule.SUBAGENT.get().getDimensions().makeBoundingBox(from.add(0, 0.05, 0)));
+        boolean near = from != null && at(player.level(), from) && from.closerThan(player.position(), REACH)
+                && player.level().noCollision(SubagentModule.SUBAGENT.get().getDimensions().makeBoundingBox(from.add(0, 0.05, 0)));
         Subagents.call(player, one.isA(), one.look(), one.outfit(), near ? from : null);
+        Subagents.trick(player, one.trick());
+        RanchBook.learned(player, RanchBook.Step.TAKE);
     }
 
     /** A new one opens its bundle, and only now anybody sees what it is. A super rare one is news for everybody. */

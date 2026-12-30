@@ -2,15 +2,19 @@ package com.killclaude.client.sky;
 
 import com.killclaude.net.WeatherPayload;
 import com.killclaude.rooms.sculpt.Noise;
+import net.minecraft.util.Mth;
 
-/** How strong a world's weather is. It follows from the world's clock, so everybody in a party has the same without a word from the server. */
+/**
+ * A world's weather, one for each world that has any (docs/SKIES.md §1a). How strong it is follows from the world's clock, so everybody in a party has the
+ * same without a word from the server. A world without one is always clear.
+ */
 enum Weather {
-    /** A shower now and then, over The Terraces. */
-    SHOWER(3000, 0.6, 0.74, 0),
     /** Wind with sand in it. */
     SAND(1300, 0.46, 0.76, 0.12),
     /** It always snows, and now and then it blows. */
-    SNOW(1500, 0.42, 0.74, 0.3);
+    SNOW(1500, 0.42, 0.74, 0.3),
+    /** The Frontier's dust storms: seldom, short and thick. */
+    DUST(2400, 0.6, 0.68, 0);
 
     /** Natural, but for photo mode's {@code -Pweather}. */
     static final WeatherPayload.Mode START = WeatherPayload.Mode.byName(System.getProperty("killclaude.dev.weather", ""));
@@ -40,5 +44,10 @@ enum Weather {
             case FULL -> 1;
             case NATURAL -> least + (1 - least) * Noise.step(from, to, Noise.at(0x3EA7 + ordinal(), time / wave, 0.5, 0.5));
         };
+    }
+
+    /** From 0 while it is as calm as it gets here, to 1. */
+    double gust(double time) {
+        return Mth.clamp((strength(time) - least) / (1 - least), 0, 1);
     }
 }

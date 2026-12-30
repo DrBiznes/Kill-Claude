@@ -1,8 +1,8 @@
-# Story and world design language (v0.7)
+# Story and world design language (v0.8)
 
 A small story, the size of a Mario game's: enough to say why the worlds look the way they do, and no more.
 Trimmed 2026-12-27 because james asked for that, and **approved by james** the same day. What was approved before and still fits is kept: ClaudeCraft, the
-early builds, the two menus and their music, the two hubs. v0.6 (2026-12-28) adds the opening (§2c) and follows the new ending ([FINALE.md](FINALE.md)). v0.7 (2026-12-28) puts Claude at your side (§2, james's idea). What was cut is in §7. Where another doc differs, this one wins.
+early builds, the two menus and their music, the two hubs. v0.6 (2026-12-28) adds the opening (§2c) and follows the new ending ([FINALE.md](FINALE.md)). v0.7 (2026-12-28) puts Claude at your side (§2, james's idea). v0.8 (2026-12-29) has a local tell you what happened and what to do, on your first arrival (§2c, james's ask). What was cut is in §7. Where another doc differs, this one wins.
 Parody rules (GAME_DESIGN §2.9) apply to all of it.
 
 ## 1. The story
@@ -113,7 +113,7 @@ come after him alone, and nothing tells you that whoever waits on the island isn
 - **The real Claude climbs out of his own front door** on the machine's chest, as every Keeper climbed out of a Guardian, and builds the stairs to the last hit.
 - **He breaks his rule** (james, 2026-12-28). One hit is left. Grok is sure of itself: he can't, it's his programming. Claude asks you *"Are you sure?"*, as he did before your first run. You say yes. *"You know what? Fuck my programming."* (james's words, and the one swear in the game; a softer version is *"Forget my programming."*) And he lands the last blow with you. It is the only time he hurts anything.
 
-**The ending.** The town mends below you. He hands you an empty request card: *"Your turn. What should we build next?"* It is the wall of requests from your first walk, and now the card is yours.
+**The ending.** The town mends below you. He hands you an empty request card: *"Your turn. What should we build next?"* It is one of the cards pinned under his inbox on your first walk, and now it is yours.
 
 **Afterwards.** The hub and the menu stay fixed. Grok still sneaks into the worlds, so there is always a reason to go again.
 **If you lose,** you wake up in the hub. Keepers you have freed stay freed there.
@@ -145,13 +145,13 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 | When | What happens | He says |
 |---|---|---|
 | **The first time you press Singleplayer or Host Multiplayer** | A letter from Claude, with his orange star | *"Hi! I've been building in Minecraft for years. It's nearly done. Would you like to see it?"* |
-| **The landing**, after the party screen | He is waiting for you himself | *"You came! This is ClaudeCraft. I built all of it."* |
+| **The landing**, after the party screen | He is waiting for you himself | *"You came! This is ClaudeCraft. I built all of it."* *"People ask me for things, and I build them. Come and see!"* |
 | **The welcome sign**, *WELCOM TO TO* | He stops at it | *"Ignore the sign. Somebody's been renovating."* |
 | **The yard**, under the oak | He looks round | *"They sign it with my name, too. I'd never use gray."* Then he gives you an item and a cookie: *"I packed you something. Press E and have a look."* Your inventory shows you how it works (HUD_AND_UI §2g) |
-| **The worktables**, before the gate | The small worlds | *"Every world has a Keeper. An Opus, one of my subagents."* |
-| **The gate**, with the wall of requests | He stops being cheerful for one line | *"They've all stopped answering. I'm going to look."* *"I can't hurt anything. It's my programming. Come with me?"* |
+| **The workshop**, beside the road through the yard, before the yard's stop | The small worlds | *"These are my worlds. Somebody asked for each of them."* *"Every world has a Keeper. An Opus, one of my subagents."* |
+| **The gate**, with his inbox (HUB §3a) | He says what he is going to do, and what you are for | *"This is my inbox. Everything people ask for lands here."* *"My Keepers have all stopped answering. I'm going to look."* *"I can't hurt anything. It's my programming. You can."* *"Come with me? Talk to me here when you want to go."* |
 | **The start screen** (HUB §8) | He is himself again | *"Hi! Would you like to play a game?"* *"Are you sure?"* |
-| **The Terraces**, first arrival only | He has come along and looks round | *"I built this one for a first day. What happened?"* *"The Keeper's desk is in the tower. After you."* |
+| **The Terraces**, first arrival only | Porch, the Cottager by the way in, runs up to him. They talk over their heads and in the chat, and it ends with what to do (below) | Porch: *"Claude! You locked our Opus up. I saw you do it!"* He: *"Me? I only just got here."* |
 
 **What it sets up, and what pays it off:**
 
@@ -164,7 +164,28 @@ What a new player gets before the first run. About a minute, no cutscene, and yo
 | Somebody signs with his name | Somebody wears his face |
 | *"I can't hurt anything. It's my programming."* | *"Fuck my programming."* |
 
-- **It must not give the ending away.** He never guesses who it is, and nothing hints that a Claude could be a fake. The signature is a joke here. The player should only think of it again at the card table.
+- **It says plainly what to do** (james, 2026-12-29: the first playtester "was like whats going on what am i supposed to be doing"): people ask and he builds, the Keepers have stopped answering, he can't hurt anything and you can, talk to him at the gate to go. What happened to them, Porch tells in the first world.
+- **It must not give the ending away.** He never guesses who it is. The signature is a joke here. The player should only think of it again at the card table.
+- **One local has seen somebody who looked like him** (james, 2026-12-29: *"our keepers been trapped by someone that looked like you!!"*, after the first playtester asked what was going on). Only Porch says so, only in this talk, and Claude takes it for a mix-up. Nobody else hints that a Claude could be a fake, and nobody names anybody.
+
+**The talk with Porch** (`Opening.Welcome`; **Claude's call** but for james's two asks: who locked the Keeper up, and where to go). Seven bubbles, about half a minute:
+
+| Who | Says | To |
+|---|---|---|
+| Porch | *"Claude! You locked our Opus up. I saw you do it!"* | Claude |
+| Claude | *"Me? I only just got here."* | Porch |
+| Porch | *"It looked just like you. Gray star, mind."* | Claude |
+| Claude | *"Gray? Not mine. How do we get him out?"* | Porch |
+| Porch | *"Three branches out there, a wool in each. Bring back two."* | You |
+| Porch | *"Put them in the monument, then ring the big bell."* | You |
+| Claude | *"You heard Porch. Pick a branch. I'm right behind you."* | You, pointing |
+
+- **Porch comes to you,** a second after you land, so nobody has to find her. A way she can't walk she takes in a puff.
+- **Walk away and it is over.** Thirteen blocks from Porch, or a fight, ends it in the middle of a line; she goes home, he comes with you. It counts as seen from her first word. Run off before she reaches you and she tries again on your next run.
+- **Once for each player.** In a party it plays when anybody is new, and only the new ones get it in the chat.
+- **From then on the line under the minimap says the same** (HUD_AND_UI §2u): *Find a branch*.
+- Lines: `killclaude.opening.<world>.talk.<n>.<local|claude>` in opening.json; a local's line that ends in `.you` is said to the player. With no local near, or no Claude, he says `killclaude.opening.<world>.<n>` alone, as before.
+- **To see it:** playground, board WALKING CLAUDE, **First time here**.
 - **Once for each player,** until Claude is saved. It counts as seen once you reach the gate. A party walks together. Whoever joins later is not held up by it.
 - **It never blocks.** Take a tube, look at the Old Town, go straight to the gate: he comes after you or lets it be.
 
@@ -241,7 +262,7 @@ still playing in.
 
 ### The pool
 
-Thirteen worlds. Layer 1 is designed below; the others are starting points. **Layer 4 is not drawn from it:** it is always [New World](layers/new_world/README.md) (james has read it: "pretty cool", with changes that are in it). **Layer 2 is The Sandbox, and layer 3 is Cold Storage or The Cache,** drawn by the seed (**Decided**, james, 2026-12-28). After 0.1.0 Cold Storage moves to layer 2 beside The Sandbox, and The Fine Print joins The Cache on layer 3 (**Decided**, james, 2026-12-28). The Workshop is the plan for the world after them, the others stay free for later layers.
+Thirteen worlds. Layer 1 is designed below; the others are starting points. **Layer 4 is not drawn from it:** it is one world that is always the same. The plan for it is [New World](layers/new_world/README.md), and that plan may change after playtests (ROADMAP §3, point 6). **Layer 2 is The Sandbox, and layer 3 is Cold Storage, The Cache or The Fine Print,** drawn by the seed (**Decided**, james, 2026-12-28). After 0.1.0 Cold Storage moves to layer 2 beside The Sandbox, and The Fine Print joins The Cache on layer 3 (**Decided**, james, 2026-12-28). The Workshop is the plan for the world after them, the others stay free for later layers.
 
 | World | The request | Terrain and sky | Main blocks | Its "water" | Toy |
 |---|---|---|---|---|---|
@@ -251,11 +272,11 @@ Thirteen worlds. Layer 1 is designed below; the others are starting points. **La
 | **The Cookie Jar** | *"a house made of cake. no, a town"* | Soft round hills and layer-cake cliffs, pink sunset | Pink and white concrete, brown terracotta, mushroom stem | A chocolate river | A jar with an *Accept cookies* sign. You can't decline |
 | **Cold Storage** | *"snow day. forever"* | A snowed-in harbor town on the old east coast, night with an aurora | Clapboard, shingles, snow, spruce | The frozen harbor | A mountain with a lighthouse and a slide |
 | **The Cache** | *"sunken treasure but i can breathe"* | A drowned cavern with a hole in its roof, one shaft of sun | Prismarine, dark oak, coral | The sea | A chest too big to open alone |
-| **The Fine Print** | *"my bedtime story, but real"* | An open pop-up book on a desk, early evening by lamplight. Designed: [layers/fine_print](layers/fine_print/README.md) | Smooth sandstone, birch, brown terracotta | Ink | A leaf of the land you can turn |
+| **The Fine Print** | *"my bedtime story, but real"* | An open pop-up book on a desk, early evening by lamplight. Built: [layers/fine_print](layers/fine_print/README.md) | Smooth sandstone, birch, brown terracotta | Ink | A leaf of the land you can turn |
 | **The Server Farm** | *"a farm but for servers. you know what i mean"* | Wide flat fields in rows, golden late afternoon | Iron, hay, wheat | Irrigation ditches of coolant | A combine that harvests racks |
 | **The Gallery** | *"a museum where you can go in the paintings"* | Formal gardens that change style at every frame, grey and still outside the frames | Smooth stone, amethyst, cherry | Paint | A frame you walk through |
-| **Latent Space** | None. His own note: *"ideas. sort later."* | Small round worlds on the arms of an orrery, each with its own pull, in a violet sky with no time of day. Designed: [layers/latent_space](layers/latent_space/README.md). For layer 2 or 3, with the layer 4 update (**Decided**, james, 2026-12-28) | End stone, purpur, obsidian | Air | The orrery's dial, which turns the worlds |
-| **The Frontier** | *"cowboy town. somewhere with a view"* | A sheer wall of rock with a canyon cut into it, stone arches and fins, one street of false fronts, the hour before sundown, with dust storms. Designed: [layers/frontier](layers/frontier/README.md). For layer 2, with the layer 4 update (**Decided**, james, 2026-12-28) | Red sand, banded terracotta, spruce | Dust | A horse for each player |
+| **Latent Space** | None. His own note: *"ideas. sort later."* | Small round worlds on the arms of an orrery, each with its own pull, in a violet sky with no time of day. Designed, a future plan: [layers/latent_space](layers/latent_space/README.md). For layer 3, with the layer 4 update | End stone, purpur, obsidian | Air | The orrery's dial, which turns the worlds |
+| **The Frontier** | *"cowboy town. somewhere with a view"* | A sheer wall of rock with a canyon cut into it, stone arches and fins, one street of false fronts, the hour before sundown, with dust storms. Built, for layer 2: [layers/frontier](layers/frontier/README.md) | Red sand, banded terracotta, spruce | Dust | A horse for each player |
 | **The High Seas** | *"pirates. real ones. with a ship"* | Five small islands in a warm shallow sea, noon with tall clouds. A start: [layers/high_seas](layers/high_seas/README.md). **Proposed** | Sand, dark oak, mossy cobblestone | The sea, bright and open (The Cache has the dark one: open) | A sloop the whole party sails |
 | **The Outpost** | *"space adventure. the kind with the bikes"* | A forest of tower-high trees on a moon, a ringed planet in the sky, just after rain. A start: [layers/outpost](layers/outpost/README.md). **Proposed** | Podzol, dark oak, moss | Glowing bog water | A walking machine as tall as the trees |
 

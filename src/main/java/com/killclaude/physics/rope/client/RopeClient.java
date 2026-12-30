@@ -32,7 +32,7 @@ public final class RopeClient {
         @Override
         public void render(RopeBlockEntity rope, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
             RopeSway sway = rope.sway();
-            if (sway != null && rope.getLevel() != null) RopeDrawer.draw(rope.getLevel(), sway, Vec3.atLowerCornerOf(rope.getBlockPos()), partial, pose, buffers);
+            if (sway != null && rope.getLevel() != null) RopeDrawer.draw(rope.getLevel(), sway, Vec3.atLowerCornerOf(rope.getBlockPos()), partial, pose, buffers, false, false);
         }
 
         @Override
@@ -63,7 +63,7 @@ public final class RopeClient {
             RopeSway sway = rope.hang(partial);
             if (sway == null) return;
             Vec3 at = new Vec3(Mth.lerp(partial, rope.xOld, rope.getX()), Mth.lerp(partial, rope.yOld, rope.getY()), Mth.lerp(partial, rope.zOld, rope.getZ()));
-            RopeDrawer.draw(rope.level(), sway, at, partial, pose, buffers);
+            RopeDrawer.draw(rope.level(), sway, at, partial, pose, buffers, rope.onBody(true), rope.onBody(false));
         }
 
         @Override

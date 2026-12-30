@@ -8,17 +8,14 @@ import com.killclaude.client.hud.Ui;
 import com.killclaude.net.GatePayload.Phase;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.world.hub.gate.GateCall;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.function.BooleanSupplier;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 
 /**
  * Going through: the light closes over the screen from its edges, stays while the game changes worlds, where Minecraft would show its loading
@@ -29,8 +26,6 @@ final class Veil {
 
     private enum State { NONE, CLOSING, SHUT, OPENING }
 
-    /** Squares of the screen's height. */
-    private static final int ROWS = 34;
     private static final long CLOSE_MILLIS = (GateCall.LEAVE_TICKS - 6) * 50L, OPEN_MILLIS = 1100;
     /** The camera steps out of the player first, and nothing covers that. */
     private static final long BEFORE_MILLIS = 1300;
@@ -106,28 +101,8 @@ final class Veil {
 
     static void render(GuiGraphics g) {
         if (state == State.NONE || shut() <= 0) return;
-        double shut = shut(), time = Util.getMillis() % 1_000_000 / 1000.0;
-        int w = g.guiWidth(), h = g.guiHeight(), columns = (int) Math.ceil((double) ROWS * w / h);
-        // Beyond this from the middle it is covered; 1 is a corner.
-        double hole = (1 - shut) * 1.15 - 0.08, power = state == State.CLOSING ? shut * 0.25 : state == State.OPENING ? 0.25 : 0.1;
-        VertexConsumer quads = g.bufferSource().getBuffer(RenderType.gui());
-        Matrix4f matrix = g.pose().last().pose();
-        double aspect = (double) w / h, corner = Math.sqrt(aspect * aspect + 1);
-        for (int i = 0; i < columns; i++) {
-            for (int k = 0; k < ROWS; k++) {
-                double x = ((i + 0.5) / columns * 2 - 1) * aspect / corner, y = ((k + 0.5) / ROWS * 2 - 1) / corner, d = Math.sqrt(x * x + y * y);
-                int cell = i * 131 + k;
-                double edge = hole + 0.05 * Swirl.noise(cell, (int) (time * 8));
-                if (d < edge) continue;
-                int rgb = shut < 1 && d < edge + 0.06 ? Swirl.rim(cell, time) : Swirl.colour(x * 1.3, y * 1.3, cell, time, power);
-                float x0 = (float) i * w / columns, x1 = (float) (i + 1) * w / columns, y0 = (float) k * h / ROWS, y1 = (float) (k + 1) * h / ROWS;
-                quads.addVertex(matrix, x0, y0, 0).setColor(0xFF000000 | rgb);
-                quads.addVertex(matrix, x0, y1, 0).setColor(0xFF000000 | rgb);
-                quads.addVertex(matrix, x1, y1, 0).setColor(0xFF000000 | rgb);
-                quads.addVertex(matrix, x1, y0, 0).setColor(0xFF000000 | rgb);
-            }
-        }
-        g.flush();
+        double shut = shut();
+        Swirl.cover(g, shut, state == State.CLOSING ? shut * 0.25 : state == State.OPENING ? 0.25 : 0.1);
     }
 
     /** In place of Minecraft's loading screen, if the gate brought us. */

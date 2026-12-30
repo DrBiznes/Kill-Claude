@@ -229,20 +229,207 @@ public final class MeleeGameTests {
         });
     }
 
+    /** Right at the glint the blade stays live: the next cut reaches someone far ahead with a wave, and the one it cut itself only once. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_wave", timeoutTicks = 120)
+    public static void zeroLatencyStaysLive(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.ZERO_LATENCY.get());
+        LivingEntity near = target(s, 0, 3), far = target(s, 0, 12.5);
+        helper.onEachTick(() -> {
+            still(near, far);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> input(s, false, true));
+        helper.runAtTickTime(8, () -> input(s, false, false));
+        helper.runAtTickTime(22, () -> {
+            lost(s, far, 0, "a cut before the draw, far ahead");
+            lost(s, near, MeleeTuning.KATANA_DAMAGE, "a cut before the draw");
+            input(s, true, true);
+        });
+        int glint = 22 + MeleeTuning.DRAW_READY + 3, cut = glint + MeleeTuning.DRAW_LATE + 6;
+        helper.runAtTickTime(glint, () -> input(s, true, false));
+        helper.runAtTickTime(cut, () -> {
+            lost(s, far, 0, "the draw, out of its reach");
+            input(s, false, true);
+        });
+        helper.runAtTickTime(cut + 3, () -> input(s, false, false));
+        helper.runAtTickTime(cut + 16, () -> {
+            lost(s, far, MeleeTuning.WAVE_DAMAGE, "the wave, far ahead");
+            lost(s, near, 2 * MeleeTuning.KATANA_DAMAGE + MeleeTuning.DRAW_SHARP_DAMAGE, "the one the cut reached");
+            done(s, near, far);
+        });
+    }
+
+    /** Someone light far off is dragged to the blade and crushed there. Someone out of reach is left alone, and the walk is as fast as before. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_singularity", timeoutTicks = 120)
+    public static void singularityDragsThemIn(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.SINGULARITY.get());
+        LivingEntity dragged = light(s, 2, 9), away = target(s, 0, -17);
+        double walk = s.player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(5, () -> tap(s, true));
+        helper.runAtTickTime(12, () -> {
+            s.check(s.player.getAttributeValue(Attributes.MOVEMENT_SPEED) < walk * 0.6, "as fast as ever with the blade up");
+            lost(s, dragged, 0, "before the blade is down");
+        });
+        helper.runAtTickTime(5 + MeleeTuning.COLLAPSE_TICKS - 2, () -> s.check(dragged.distanceTo(s.player) < 4, "the light one is still " + dragged.distanceTo(s.player) + " blocks off"));
+        helper.runAtTickTime(5 + MeleeTuning.COLLAPSE_TICKS + 4, () -> {
+            lost(s, dragged, MeleeTuning.COLLAPSE_DAMAGE, "the one it dragged in");
+            lost(s, away, 0, "the one out of reach");
+            s.near(s.player.getAttributeValue(Attributes.MOVEMENT_SPEED), walk, "the speed after it");
+            s.check(s.player.getCooldowns().isOnCooldown(MeleeModule.SINGULARITY.get()), "it is ready again at once");
+            done(s, dragged, away);
+        });
+    }
+
+    /** It lands where one looks. Whoever stands there gets the blow and a crack, whoever stands where a crack runs gets that, and nobody behind gets anything. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_fork", timeoutTicks = 120)
+    public static void hardForkSplitsTheGround(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.HARD_FORK.get());
+        // Eyes 1.62 up, looking 20 degrees down: the floor 4.45 blocks ahead.
+        s.player.setXRot(20);
+        double at = 1.62 / Math.tan(Math.toRadians(20)), side = Math.sin(Math.toRadians(MeleeTuning.CRACK_ANGLE)), along = Math.cos(Math.toRadians(MeleeTuning.CRACK_ANGLE));
+        LivingEntity under = target(s, 0, at), left = target(s, 8 * side, at + 8 * along), right = target(s, -8 * side, at + 8 * along), behind = target(s, 0, -4);
+        helper.onEachTick(() -> {
+            still(under, left, right, behind);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> tap(s, true));
+        helper.runAtTickTime(20, () -> lost(s, under, 0, "while it is still in the sky"));
+        helper.runAtTickTime(50, () -> {
+            lost(s, under, MeleeTuning.FORK_DAMAGE + MeleeTuning.CRACK_DAMAGE, "the one it landed on");
+            lost(s, left, MeleeTuning.CRACK_DAMAGE, "on one crack");
+            lost(s, right, MeleeTuning.CRACK_DAMAGE, "on the other crack");
+            lost(s, behind, 0, "the one behind");
+            done(s, under, left, right, behind);
+        });
+    }
+
+    /** The six of 2026-12-29, each one's RMB once: who it reaches, for how much, and who it leaves alone. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_backslash", timeoutTicks = 60)
+    public static void backslashCutsWide(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.BACKSLASH.get());
+        LivingEntity front = target(s, 0, 2.5), side = target(s, 2.6, 0.6), behind = target(s, 0, -2.5);
+        helper.onEachTick(s::tick);
+        helper.runAtTickTime(5, () -> tap(s, true));
+        helper.runAtTickTime(10, () -> {
+            lost(s, front, MeleeTuning.BACK_DAMAGE, "the one in front");
+            lost(s, side, MeleeTuning.BACK_DAMAGE, "the one at the side");
+            lost(s, behind, 0, "the one behind");
+            done(s, front, side, behind);
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_brute", timeoutTicks = 100)
+    public static void bruteForceWindsUp(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.BRUTE_FORCE.get());
+        LivingEntity front = target(s, 0, 2.5);
+        double walk = s.player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        helper.onEachTick(() -> {
+            still(front);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> tap(s, true));
+        helper.runAtTickTime(10, () -> {
+            s.check(1000 - front.getHealth() < MeleeTuning.BRUTE_LEAST + 5, "a tap did " + (1000 - front.getHealth()));
+            front.setHealth(1000);
+            s.player.getCooldowns().removeCooldown(MeleeModule.BRUTE_FORCE.get());
+            input(s, true, true);
+        });
+        helper.runAtTickTime(10 + MeleeTuning.BRUTE_FULL + 3, () -> input(s, true, false));
+        helper.runAtTickTime(10 + MeleeTuning.BRUTE_FULL + 7, () -> {
+            lost(s, front, MeleeTuning.BRUTE_MOST, "wound all the way up");
+            s.near(s.player.getAttributeValue(Attributes.MOVEMENT_SPEED), walk, "the speed after it");
+            done(s, front);
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_cron", timeoutTicks = 200)
+    public static void cronJobRunsOnTime(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.CRON_JOB.get());
+        LivingEntity near = target(s, 3, 3), far = target(s, 0, 8);
+        helper.onEachTick(() -> {
+            still(near, far);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> tap(s, true));
+        helper.runAtTickTime(10, () -> lost(s, near, MeleeTuning.CRON_DAMAGE, "the first sweep"));
+        helper.runAtTickTime(5 + MeleeTuning.CRON_EVERY + 5, () -> lost(s, near, 2 * MeleeTuning.CRON_DAMAGE, "the second, on time"));
+        helper.runAtTickTime(5 + MeleeTuning.CRON_EVERY * MeleeTuning.CRON_RUNS + 20, () -> {
+            lost(s, near, (1 + MeleeTuning.CRON_RUNS) * MeleeTuning.CRON_DAMAGE, "all of them");
+            lost(s, far, 0, "the one out of reach");
+            done(s, near, far);
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_ping", timeoutTicks = 80)
+    public static void pingReachesFar(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.PING.get());
+        LivingEntity far = target(s, 0, 10), beside = target(s, 4, 10);
+        helper.onEachTick(() -> {
+            still(far, beside);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> tap(s, true));
+        helper.runAtTickTime(5 + MeleeTuning.PING_TICKS + 5, () -> {
+            lost(s, far, MeleeTuning.PING_DAMAGE, "the one it went to");
+            lost(s, beside, 0, "the one beside");
+            done(s, far, beside);
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_quit", timeoutTicks = 80)
+    public static void forceQuitEndsTheWeak(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.FORCE_QUIT.get());
+        LivingEntity well = target(s, -0.8, 3), weak = target(s, 0.8, 3);
+        weak.setHealth(300);
+        helper.onEachTick(() -> {
+            still(well, weak);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> tap(s, true));
+        helper.runAtTickTime(5 + MeleeTuning.QUIT_LANDS + 4, () -> {
+            lost(s, well, MeleeTuning.QUIT_DAMAGE, "the one in good health");
+            lost(s, weak, 700 + MeleeTuning.QUIT_DAMAGE * MeleeTuning.QUIT_TIMES, "the one at less than a third");
+            done(s, well, weak);
+        });
+    }
+
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "melee_lash", timeoutTicks = 80)
+    public static void daisyChainJumpsOn(GameTestHelper helper) {
+        Stage s = stage(helper, MeleeModule.DAISY_CHAIN.get());
+        LivingEntity first = target(s, 0, 8), second = target(s, 3, 10), third = target(s, 6, 11), away = target(s, -10, 0);
+        helper.onEachTick(() -> {
+            still(first, second, third, away);
+            s.tick();
+        });
+        helper.runAtTickTime(5, () -> tap(s, true));
+        helper.runAtTickTime(25, () -> {
+            lost(s, first, MeleeTuning.LASH_DAMAGE, "the one it was aimed at");
+            lost(s, second, MeleeTuning.LASH_DAMAGE, "the next");
+            lost(s, third, MeleeTuning.LASH_DAMAGE, "the one after");
+            lost(s, away, 0, "the one too far for a link");
+            done(s, first, second, third, away);
+        });
+    }
+
     /** What a tier does a second on one enemy. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "melee_numbers")
     public static void chainsKeepToTheirTier(GameTestHelper helper) {
         for (var item : MeleeModule.ALL) {
             MeleeItem weapon = item.get();
-            double should = switch (ItemTiers.byRarity(new ItemStack(weapon).getRarity())) {
-                case COMMON -> 40;
-                case UNCOMMON -> 44;
-                case LEGENDARY -> 56;
-                default -> 50;
-            };
+            double should = com.killclaude.combat.loot.TierPower.melee(ItemTiers.byRarity(new ItemStack(weapon).getRarity()));
             double is = weapon.chain.perSecond();
-            if (Math.abs(is - should) > should * 0.08) helper.fail(weapon + " does " + is + " a second, not about " + should);
+            if (!com.killclaude.combat.loot.TierPower.fits(is, should)) helper.fail(weapon + " does " + is + " a second, not about " + should);
         }
         helper.succeed();
     }

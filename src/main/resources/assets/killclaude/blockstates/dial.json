@@ -127,6 +127,22 @@
     "facing=west,sets=fullscreen": {
       "model": "killclaude:block/dial_lever",
       "y": 270
+    },
+    "facing=north,sets=hud": {
+      "model": "killclaude:block/dial_lever",
+      "y": 0
+    },
+    "facing=east,sets=hud": {
+      "model": "killclaude:block/dial_lever",
+      "y": 90
+    },
+    "facing=south,sets=hud": {
+      "model": "killclaude:block/dial_lever",
+      "y": 180
+    },
+    "facing=west,sets=hud": {
+      "model": "killclaude:block/dial_lever",
+      "y": 270
     }
   }
 }

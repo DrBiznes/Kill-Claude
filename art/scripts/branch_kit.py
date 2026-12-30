@@ -6,12 +6,13 @@ def _turn(r):
     return [[cz*cy,cz*sy*sx-sz*cx,cz*sy*cx+sz*sx],[sz*cy,sz*sy*sx+cz*cx,sz*sy*cx-cz*sx],[-sy,cy*sx,cy*cx]]
 def _mul(a,b): return [[sum(a[i][k]*b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
 def _app(a,v): return [sum(a[i][k]*v[k] for k in range(3)) for i in range(3)]
+EASED={'easeInOutSine':lambda k:(1-math.cos(math.pi*k))/2,'easeOutCubic':lambda k:1-(1-k)**3,'easeInQuad':lambda k:k*k,'easeOutQuad':lambda k:1-(1-k)**2,'easeOutBack':lambda k:1+2*(k-1)**3+(k-1)**2}
 def _at(tracks,bone,channel,t,rest):
     ks=tracks.get(bone,{}).get(channel)
     if not ks: return rest
     if t<=ks[0][0]: return ks[0][1]
     for a,b in zip(ks,ks[1:]):
-        if t<=b[0]: k=(t-a[0])/(b[0]-a[0]) if b[0]>a[0] else 1; return tuple(p+(q-p)*k for p,q in zip(a[1],b[1]))
+        if t<=b[0]: k=(t-a[0])/(b[0]-a[0]) if b[0]>a[0] else 1; k=EASED[b[2]](k) if len(b)>2 and b[2] in EASED else k; return tuple(p+(q-p)*k for p,q in zip(a[1],b[1]))
     return ks[-1][1]
 def lowest(bones,tracks,t,skip=()):
     """The lowest corner of the model at that moment, in pixels. Bones that are shrunk away don't count."""
@@ -26,14 +27,14 @@ def lowest(bones,tracks,t,skip=()):
             for n in range(8): low=min(low,_app(B,[c.o[i]+(c.sz[i] if n>>i&1 else 0) for i in range(3)])[1]+off[1])
     return low
 def plant(bones,out,leave=('spawn','death','hurt'),skip=(),root='root',floor=0):
-    """Lifts the whole model wherever a key would push some part of it into the floor, and half way between two keys."""
+    """Lifts the whole model wherever a key would push some part of it into the floor, and at every tick between two keys."""
     for name,(length,loop,tracks) in out.items():
         if name in leave: continue
-        times=sorted({k[0] for tr in tracks.values() for ks in tr.values() for k in ks}|{0,length})
+        times=sorted({k[0] for tr in tracks.values() for ks in tr.values() for k in ks}|{0,length}|{round(.05*i,2) for i in range(int(length*20)+1)})
         up_={t:max(0,floor-lowest(bones,tracks,t,skip)) for t in times}
         if not any(v>.05 for v in up_.values()): continue
-        old=tracks.setdefault(root,{}).get('position') or [(0,Z),(length,Z)]; ease={k[0]:k[2:] for k in old}
-        tracks[root]['position']=[(t,(lambda p:(p[0],round(p[1]+up_[t],2),p[2]))(_at({root:{'position':old}},root,'position',t,Z)),*ease.get(t,())) for t in times]
+        old=tracks.setdefault(root,{}).get('position') or [(0,Z),(length,Z)]
+        tracks[root]['position']=[(t,(lambda p:(p[0],round(p[1]+up_[t],2),p[2]))(_at({root:{'position':old}},root,'position',t,Z))) for t in times]
     return out
 def whole(bones):
     """Box UV wants whole sizes: rounds them round the same middle."""

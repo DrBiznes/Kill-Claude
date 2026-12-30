@@ -10,7 +10,8 @@ import com.killclaude.meta.unlock.Unlocked;
 import com.killclaude.meta.unlock.Unlocks;
 import com.killclaude.rooms.content.hub.HubLayout;
 import com.killclaude.rooms.content.hub.HubStorage;
-import com.killclaude.rooms.content.hub.HubStorage.Wall;
+import com.killclaude.rooms.content.hub.HubStorage.Aisle;
+import com.killclaude.rooms.content.hub.HubStorage.Face;
 import com.killclaude.world.hub.study.client.Holo;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.math.Axis;
@@ -29,27 +30,23 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What hangs in the storage hall (docs/UNLOCKS.md): every item of the game, for each player their own. What they have shows itself, and what
+ * What hangs in the great hall (docs/UNLOCKS.md): every item of the game, for each player their own. What they have shows itself, and what
  * it does when they look at it. Of the rest there is only a gray shape, and what to do for it.
  */
 final class Collection {
     private Collection() {}
 
-    private static final double SEEN_FROM = 26, READ_FROM = 8;
+    private static final double SEEN_FROM = 40, READ_FROM = 8;
     private static final int GRAY = 0xFF8A8883;
 
     /** One item where it hangs. {@code cell} is how much of a block it may fill. */
-    private record Spot(Shown shown, ItemStack stack, Wall wall, Vec3 at, double cell) {}
+    private record Spot(Shown shown, ItemStack stack, Face wall, Vec3 at, double cell) {}
 
     private static @Nullable List<Spot> spots;
     private static @Nullable Shadow shadow;
 
-    private static Wall wall(Section section) {
-        return switch (section) {
-            case WEAPONS -> Wall.WEST;
-            case ITEMS -> Wall.NORTH;
-            case RARE_ITEMS -> Wall.EAST;
-        };
+    private static Aisle aisle(Section section) {
+        return Aisle.values()[section.ordinal()];
     }
 
     private static List<Spot> spots() {
@@ -57,8 +54,8 @@ final class Collection {
         List<Spot> out = new ArrayList<>();
         for (Section section : Section.values()) {
             List<Shown> all = Catalogue.of(section);
-            List<Vec3> where = wall(section).slots(all.size());
-            for (int i = 0; i < all.size(); i++) out.add(new Spot(all.get(i), all.get(i).stack().get(), wall(section), HubLayout.LAND.world(where.get(i)), wall(section).cell(all.size())));
+            List<HubStorage.Slot> where = aisle(section).slots(all.size());
+            for (int i = 0; i < all.size(); i++) out.add(new Spot(all.get(i), all.get(i).stack().get(), where.get(i).face(), HubLayout.LAND.world(where.get(i).at()), aisle(section).cell(all.size())));
         }
         return spots = out;
     }
@@ -77,12 +74,15 @@ final class Collection {
         shadow.endBatch();
         // A gun leaves the light of the inventory behind.
         Lighting.setupLevel();
-        title(h, HubLayout.LAND.world(HubStorage.NAME), 0, Component.translatable("killclaude.unlock.title"), Catalogue.count(mine), spots().size());
+        // An aisle's name and count hang over its end wall, for whoever stands in it (ROOM_KIT §4c).
+        Vec3 feet = mc.player == null ? camera : mc.player.position();
         for (Section section : Section.values()) {
+            Aisle aisle = aisle(section);
+            if (!aisle.near(feet.subtract(Vec3.atLowerCornerOf(HubLayout.LAND.origin())))) continue;
             List<Shown> all = Catalogue.of(section);
-            Wall wall = wall(section);
-            Vec3 over = HubLayout.LAND.world(wall.middle).add(wall.faces.getStepX() * 0.15, 3.55, wall.faces.getStepZ() * 0.15);
-            title(h, over, wall.faces.toYRot(), Component.translatable("killclaude.unlock.section." + section.name().toLowerCase(Locale.ROOT)),
+            Face end = aisle.end();
+            Vec3 over = HubLayout.LAND.world(end.middle()).add(end.faces().getStepX() * 0.15, HubStorage.ROWS + 0.75, end.faces().getStepZ() * 0.15);
+            title(h, over, end.faces().toYRot(), Component.translatable("killclaude.unlock.section." + section.name().toLowerCase(Locale.ROOT)),
                     (int) all.stream().filter(shown -> mine.has(shown.id())).count(), all.size());
         }
         h.flush();
@@ -97,7 +97,7 @@ final class Collection {
         Spot best = null;
         double near = READ_FROM;
         for (Spot spot : spots()) {
-            Vec3 out = Vec3.atLowerCornerOf(spot.wall().faces.getNormal());
+            Vec3 out = Vec3.atLowerCornerOf(spot.wall().faces().getNormal());
             double toward = look.dot(out);
             if (toward > -0.05) continue;
             double t = spot.at().subtract(camera).dot(out) / toward;
@@ -113,7 +113,7 @@ final class Collection {
         Minecraft mc = Minecraft.getInstance();
         int edge = mine ? 0xFF000000 | spot.shown().tier().color : aimed ? GRAY : 0xFF4D4C48;
         h.still(spot.at());
-        h.pose.mulPose(Axis.YP.rotationDegrees(-spot.wall().faces.toYRot()));
+        h.pose.mulPose(Axis.YP.rotationDegrees(-spot.wall().faces().toYRot()));
         float cell = (float) spot.cell();
         h.pose.scale(cell, cell, cell);
         h.panel(-0.42, -0.42, 0.42, 0.42, 0.02, edge);
@@ -135,7 +135,7 @@ final class Collection {
     }
 
     /** What an item says about itself. Guns are all the same item, so theirs is under the build's name. */
-    private static List<Component> words(Shown shown) {
+    static List<Component> words(Shown shown) {
         List<Component> out = new ArrayList<>();
         for (String key : new String[] {"item.killclaude." + shown.id() + ".desc", "item.killclaude." + shown.id() + ".more", "item.killclaude." + shown.id() + ".big", "item.killclaude." + shown.id() + ".stack", "killclaude.gun." + shown.id() + ".desc", "killclaude.gun." + shown.id() + ".lore"}) {
             if (I18n.exists(key)) out.add(ItemText.line(key));
@@ -156,38 +156,55 @@ final class Collection {
         boolean counts = !have && goal != null && goal.times() > 1;
         // What it was earned by, or is to be: the same name as in the list of achievements.
         boolean named = goal != null;
-        double high = 0.44 + lines.size() * (line + 0.035) + (counts ? 0.24 : 0) + (named ? 0.15 : 0);
-        Vec3 out = Vec3.atLowerCornerOf(spot.wall().faces.getNormal());
+        // Every row has a height of its own, and the card is their sum: nothing is placed by eye, so nothing can lie on another row.
+        double high = 2 * PAD + HEAD + (have ? SMALL : 0) + (named ? SMALL : 0) + (lines.isEmpty() ? 0 : 0.05 + lines.size() * (line + 0.035)) + (counts ? SMALL + BAR : 0);
+        Vec3 out = Vec3.atLowerCornerOf(spot.wall().faces().getNormal());
         double floor = HubLayout.LAND.world(HubStorage.MIDDLE).y;
         double base = spot.at().y - floor > 2 ? -0.55 - high : 0.55;
         // Beside a corner it moves towards the middle, or the other wall cuts it off.
-        Vec3 off = spot.at().subtract(HubLayout.LAND.world(spot.wall().middle));
-        double most = Math.max(0, spot.wall().wide / 2.0 - wide / 2 - 0.1);
+        Vec3 off = spot.at().subtract(HubLayout.LAND.world(spot.wall().middle()));
+        double most = Math.max(0, spot.wall().wide() / 2.0 - wide / 2 - 0.1);
         off = new Vec3(Math.clamp(off.x, -most, most) - off.x, base, Math.clamp(off.z, -most, most) - off.z);
         h.facing(spot.at().add(out.scale(0.55)).add(off));
         // Twice as dark as other boxes: there are more items right behind it.
         h.sheet(-wide / 2, 0, wide / 2, high, -0.004, 0xB41F1E1D);
         h.panel(-wide / 2, 0, wide / 2, high, 0, have ? 0xFF000000 | shown.tier().color : GRAY);
         h.flush();
-        double y = high - 0.16;
-        h.text(head, 0, y, 0.01, 0.19, have ? Ui.IVORY : GRAY);
-        y -= 0.17;
-        if (have) h.text(Component.translatable("killclaude.tier." + shown.tier().name().toLowerCase(Locale.ROOT)), 0, y, 0.01, 0.1, Ui.OAT_DARK);
-        y -= have ? 0.15 : 0.06;
-        if (named) {
-            h.text(Unlocks.title(shown.id()), 0, y - (have ? 0.02 : 0.08), 0.01, 0.1, Ui.CLAY_LIGHT);
-            y -= 0.15;
+        // From the top down. A row's text stands in the middle of its height.
+        double y = high - PAD;
+        y -= HEAD;
+        fitted(h, head, y + HEAD / 2, 0.19, wide, have ? Ui.IVORY : GRAY);
+        if (have) {
+            y -= SMALL;
+            fitted(h, Component.translatable("killclaude.tier." + shown.tier().name().toLowerCase(Locale.ROOT)), y + SMALL / 2, 0.1, wide, Ui.OAT_DARK);
         }
+        if (named) {
+            y -= SMALL;
+            fitted(h, Unlocks.title(shown.id()), y + SMALL / 2, 0.1, wide, Ui.CLAY_LIGHT);
+        }
+        if (!lines.isEmpty()) y -= 0.05;
         for (var words : lines) {
-            h.line(words, y, 0.01, line, Ui.IVORY);
             y -= line + 0.035;
+            h.line(words, y + (line + 0.035) / 2, 0.01, line, Ui.IVORY);
         }
         if (counts) {
             int done = Math.min(goal.times(), mine.count(goal.deed()));
-            h.sheet(-0.8, y - 0.09, 0.8, y - 0.05, 0.01, Ui.SLATE_3);
-            if (done > 0) h.sheet(-0.8, y - 0.09, -0.8 + 1.6 * done / goal.times(), y - 0.05, 0.012, Ui.CLAY);
-            h.text(Component.translatable("killclaude.unlock.progress", done, goal.times()), 0, y + 0.02, 0.01, 0.1, Ui.CLAY_LIGHT);
+            y -= SMALL;
+            h.text(Component.translatable("killclaude.unlock.progress", done, goal.times()), 0, y + SMALL / 2, 0.01, 0.1, Ui.CLAY_LIGHT);
+            y -= BAR;
+            h.sheet(-0.8, y + 0.03, 0.8, y + 0.07, 0.01, Ui.SLATE_3);
+            if (done > 0) h.sheet(-0.8, y + 0.03, -0.8 + 1.6 * done / goal.times(), y + 0.07, 0.012, Ui.CLAY);
         }
         h.end();
+    }
+
+    /** The heights of a card's rows, in blocks: its edge, the name, a small row, and the bar. */
+    private static final double PAD = 0.09, HEAD = 0.26, SMALL = 0.15, BAR = 0.1;
+
+    /** One row of a card, in its middle, and smaller if it is longer than the card is wide. */
+    private static void fitted(Holo h, Component text, double middle, double size, double wide, int colour) {
+        double fits = Math.min(size, size * (wide - 0.2) / Math.max(1e-6, h.width(text, size)));
+        // A row's glyphs reach from 0.55 of their size under the given height to 0.45 over it.
+        h.text(text, 0, middle + fits * 0.05, 0.01, fits, colour);
     }
 }

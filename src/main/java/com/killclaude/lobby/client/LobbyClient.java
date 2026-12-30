@@ -70,7 +70,7 @@ public final class LobbyClient {
         });
         bus.addListener((RenderGuiLayerEvent.Pre event) -> {
             // A run may take them straight out of here, and then its light closes over this too.
-            if (camera != null && !event.getName().equals(VanillaGuiLayers.CHAT) && !event.getName().equals(GateClient.VEIL)) event.setCanceled(true);
+            if (camera != null && !event.getName().equals(com.killclaude.client.chat.KcChat.LAYER) && !event.getName().equals(GateClient.VEIL)) event.setCanceled(true);
         });
         // Above our buttons, or they hide its last line.
         bus.addListener((CustomizeGuiOverlayEvent.Chat event) -> {

@@ -51,6 +51,16 @@ final class Song extends AbstractTickableSoundInstance {
         wants = share;
     }
 
+    /** It begins this loud instead of at full strength. Before it is played. */
+    void from(float share) {
+        loud = wants = share;
+    }
+
+    /** Whatever it is on its way to, it gets there in a few ticks: a boss's name has come down. */
+    void swell() {
+        if (!leaving) perTick = 1 / 6f;
+    }
+
     /** How many rounds of the fight are behind you: each lifts it by half a tone. */
     void step(int rounds) {
         if (rounds == step) return;

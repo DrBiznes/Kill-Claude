@@ -299,6 +299,18 @@ MOTIONS = {
         left_arm=((-184, 0, 24), (3, 0, 0), 0),
         right_leg=((22, 0, 3), (9, 0, 0), 0.25),
         left_leg=((30, 0, -3), (-9, 0, 0), 0.25)),
+    # On a zipline: both hands on the bar overhead, legs trailing.
+    # The Hotfix: the hand at the mouth, tipping the flask, for as long as the drink lasts (HotfixItem). The head stays theirs.
+    "drink": sway(8,
+        right_arm=((-112, -34, 0), (5, 0, 0), 0),
+        right_item=((38, 0, 0), (6, 0, 0), 0)),
+    "zip_hang": sway(30,
+        body=((-10, 0, 0), (3, 0, 3), 0),
+        head=((8, 0, 0), (2, 0, 0), 0.25),
+        right_arm=((-178, 0, -9), (2, 0, 1), 0),
+        left_arm=((-178, 0, 9), (2, 0, 1), 0),
+        right_leg=((-16, 0, 2), (7, 0, 0), 0.25),
+        left_leg=((-26, 0, -2), (-7, 0, 0), 0.25)),
     # Sitting in the fold of the paper plane, a hand on each wing.
     "plane": sway(40,
         body=((-8, 0, 0), (4, 0, 5), 0),

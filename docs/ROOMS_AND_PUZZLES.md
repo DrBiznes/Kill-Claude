@@ -234,9 +234,36 @@ How, **Claude's call:**
 2. The room resets cleanly: a reset button is always reachable, and no state can be made unsolvable.
    Reset also removes blocks players placed with the Build Kit and restores the room's buildable blocks.
 3. Every puzzle has a **combat pressure variant** for the hijacked layer (same puzzle, enemies trickling in).
-4. Hints only come when a player asks Claude in chat. Each room has two authored hint tiers (a nudge, then a clearer pointer); Claude rephrases them in character. No hint ever states the solution, and nothing prompts players to ask.
+4. Hints come from Claude, when a player asks him or grumbles about the puzzle in chat (§4b). Every step of a puzzle branch has at least two written ones: a nudge, then a plainer pointer. Only the last one may give the answer away.
 5. Ghost players see extra information, so death still contributes.
 6. Co-op puzzles must be solvable solo (Weight Cube or a timer stands in for the second player).
+
+## 4b. Hints
+
+**Decided** (james, 2026-12-29: The Playhouse's bottom floor "needs a sign or better yet a hint in chat claude can give if you ask for it"). How it is built and worded is Claude's call.
+
+- **Asking:** say anything to Claude that asks for help or complains, such as *"claude wtf this puzzle is too hard"*. Inside a puzzle branch his name isn't needed: *"hint"*, *"i'm stuck"* or *"i don't get it"* is enough.
+- **The answer fits where the party is.** A branch lists its steps in order, and the first one still to do is the hint he gives. A step may hand him something live: under The Playhouse's stage he names the rope to pull next.
+- **Asking again gets a plainer one.** First the nudge, then the pointer, then (if the step has a third) the answer. The count is per step and for the whole party.
+- **With a key** the real Claude gets the written hint on his page and says it in his own words, with the order not to give away more. **Without one** the stand-in says the written line. A grumble that doesn't name him is always answered with the written line, and nothing of it is sent anywhere.
+- In a boss fight the boss's own tip comes first (BOSSES).
+
+**Adding hints to a branch** takes a list and its lines, and nothing in the director's code:
+
+```java
+site.hints(ID)                                                    // the branch's id: this site's own, or a building's
+        .step("tree", live -> !live.facts().has(ID, "tree"))      // true while this step is still to do
+        .step("strips", live -> !live.facts().has(ID, "strips"), live -> new Object[] {nextRope(live)})   // what %s stands for
+        .step("boss", live -> !live.isCleared("play_three"))
+        .step("wool", live -> true);
+```
+
+- Steps stand in the order they are done. A check is only asked once every step before it is done, so it needn't repeat them. Read from `live.facts()` and `live.isCleared`, which a run that is opened again still has.
+- The lines are `killclaude.hint.<branch>.<step>.1`, `.2` and optionally more, in the branch's own lang file. At least two, 140 characters at most, whole sentences, in Claude's voice: he built the place and is fond of it.
+- Hints of a building count inside its box, all others in the whole level. Nothing is said for a branch whose wool is taken.
+- The game test `directorHintsAreWritten` reads every step of every level and fails on a missing or overlong line.
+
+**Have them:** The Clock Tower, The Playhouse, The Buried Pyramid, Garbage Collection, The Toy Chest, The Lighthouse, The Snow Globe, The Ice Hotel. **Still to write:** every other puzzle branch. Without a list he falls back on the branch's one sentence, as before.
 
 ## 4a. Zelda progression (the core puzzle philosophy)
 

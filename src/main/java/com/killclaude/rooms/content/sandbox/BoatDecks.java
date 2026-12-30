@@ -17,10 +17,12 @@ import net.minecraft.world.phys.Vec3;
 public final class BoatDecks {
     private final LiveSite live;
     private final AABB around;
+    private final BoatKegs kegs;
 
     private BoatDecks(LiveSite live, AABB around) {
         this.live = live;
         this.around = around;
+        this.kegs = new BoatKegs(live);
     }
 
     /** After the decks themselves. */
@@ -49,6 +51,8 @@ public final class BoatDecks {
         if (here.isEmpty()) return;
         for (ServerPlayer player : here) safe(player);
         overboard();
+        strays();
+        kegs.tick();
         for (String deck : new String[] {ToyBoat.STEERAGE, ToyBoat.TRUNK}) BoatTrunks.of(live, deck).tick();
     }
 
@@ -74,6 +78,21 @@ public final class BoatDecks {
             live.level.sendParticles(ParticleTypes.SPLASH, mob.getX(), mob.getY() + 0.5, mob.getZ(), 40, 0.5, 0.2, 0.5, 0.2);
             live.level.playSound(null, mob.blockPosition(), SoundEvents.GENERIC_SPLASH, mob.getSoundSource(), 0.8f, 1.2f);
             mob.kill();
+        }
+    }
+
+    /**
+     * The hold's fight stays in the hold. A Token turned up in the room before it while the waves ran (james, playtest of
+     * 2026-12-28): a deck that tips or a barrel that rolls can push one through the wall between them.
+     */
+    private void strays() {
+        if (!live.fighting(ToyBoat.HOLD)) return;
+        for (Mob mob : live.level.getEntitiesOfClass(Mob.class, live.site.world(around), m -> m.isAlive() && m instanceof KcEnemy && !(m instanceof BossEntity))) {
+            Vec3 at = mob.position().subtract(Vec3.atLowerCornerOf(live.site.origin));
+            if (at.y > ToyBoat.ABOVE - 5 || at.x > 69.5 && at.x < 85.5) continue;
+            Vec3 back = live.site.world(new Vec3(77.5, ToyBoat.BELOW + 1.2, Sandbox.plot("wide_spot").z() + 0.5));
+            mob.teleportTo(back.x, back.y, back.z);
+            live.level.sendParticles(ParticleTypes.POOF, back.x, back.y + 0.5, back.z, 12, 0.3, 0.3, 0.3, 0.02);
         }
     }
 

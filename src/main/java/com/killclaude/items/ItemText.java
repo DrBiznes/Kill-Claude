@@ -20,12 +20,14 @@ public final class ItemText {
     private ItemText() {}
 
     public static final int BLEED = 0xF0525A, FIRE = 0xFF9A3D, COLD = 0x7FD0FF, CRIT = 0xFFD23A, LUCK = 0x9BE15D, HEAL = 0xFF9EB5, GOLD = 0xFFC83D;
+    /** The mouse button a line is about: the first thing to find on a weapon. */
+    public static final int BUTTON = 0xF0A283;
 
     /** A pattern group for each effect, in the order of {@link #COLOURS}; what is left is a number, with what it counts. */
     private static final Pattern MATTERS = Pattern.compile("\\b(?:(bleed(?:s|ing)?)|(on fire|wall of fire|fireballs?|burn(?:s|ing)?)"
-            + "|(slow(?:s|ed)?|freez(?:e|es|ing)|frozen)|(crits?)|(luck)|(heals?|healing)|(golden hearts?))\\b"
-            + "|(?<![\\w.])[+-]?\\d+(?:\\.\\d+)?(?:%|st|nd|rd|th)?(?: (?:seconds?|hearts?|damage|chance|blocks?|charges?|copies)\\b)?");
-    private static final int[] COLOURS = {BLEED, FIRE, COLD, CRIT, LUCK, HEAL, GOLD};
+            + "|(slow(?:s|ed)?|freez(?:e|es|ing)|frozen)|(crits?)|(luck)|(heals?|healing)|(golden hearts?)|(LMB|RMB))\\b"
+            + "|(?<![\\w.])[+-]?\\d+(?:\\.\\d+)?(?:%|st|nd|rd|th)?(?: (?:seconds?|hearts?|damage|chance|blocks?|charges?|drinks?|copies)\\b)?");
+    private static final int[] COLOURS = {BLEED, FIRE, COLD, CRIT, LUCK, HEAL, GOLD, BUTTON};
 
     /** A line of the language file with what matters in it standing out. The rest keeps the colour of whatever it is drawn in. */
     public static MutableComponent line(String key, Object... args) {

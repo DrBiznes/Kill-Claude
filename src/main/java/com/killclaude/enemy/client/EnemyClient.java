@@ -29,8 +29,12 @@ public final class EnemyClient {
         event.registerEntityRenderer(EnemyEntities.EGG_TIMER.get(), ctx -> new EggTimerRenderer(ctx, EnemyEntities.EGG_TIMER.model(), EnemyEntities.EGG_TIMER.shadow()));
         event.registerEntityRenderer(EnemyEntities.CASTLE_KING.get(), ctx -> new CastleKingRenderer(ctx, EnemyEntities.CASTLE_KING.model(), EnemyEntities.CASTLE_KING.shadow()));
         event.registerEntityRenderer(EnemyEntities.THERMOSTAT.get(), ctx -> new ThermostatRenderer(ctx, EnemyEntities.THERMOSTAT.model(), EnemyEntities.THERMOSTAT.shadow()));
+        event.registerEntityRenderer(EnemyEntities.STAMP_MILL.get(), ctx -> new StampMillRenderer(ctx, EnemyEntities.STAMP_MILL.model(), EnemyEntities.STAMP_MILL.shadow()));
         event.registerEntityRenderer(EnemyEntities.COLLECTOR.get(), ctx -> new CollectorRenderer(ctx, EnemyEntities.COLLECTOR.model(), EnemyEntities.COLLECTOR.shadow()));
+        event.registerEntityRenderer(EnemyEntities.PAPER_DRAGON.get(), ctx -> new PaperDragonRenderer(ctx, EnemyEntities.PAPER_DRAGON.model(), EnemyEntities.PAPER_DRAGON.shadow()));
+        event.registerEntityRenderer(EnemyEntities.TALL_TALE.get(), ctx -> new TallTaleRenderer(ctx, EnemyEntities.TALL_TALE.model(), EnemyEntities.TALL_TALE.shadow()));
         event.registerEntityRenderer(EnemyEntities.COLLECTOR_ARM.get(), CollectorArmRenderer::new);
+        event.registerEntityRenderer(EnemyEntities.GHOSTWRITER.get(), ctx -> new GhostwriterRenderer(ctx, EnemyEntities.GHOSTWRITER.model(), EnemyEntities.GHOSTWRITER.shadow()));
         event.registerEntityRenderer(EnemyEntities.SKIPPER.get(), ctx -> new SkipperRenderer(ctx, EnemyEntities.SKIPPER.model(), EnemyEntities.SKIPPER.shadow()));
         event.registerEntityRenderer(EnemyEntities.SKIPPER_ANCHOR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(EnemyEntities.BRAIN_FREEZE.get(), ctx -> new BrainFreezeRenderer(ctx, EnemyEntities.BRAIN_FREEZE.model(), EnemyEntities.BRAIN_FREEZE.shadow()));

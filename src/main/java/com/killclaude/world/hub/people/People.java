@@ -47,6 +47,12 @@ public final class People {
 
     private static final String CHICKEN = "killclaude.museum_chicken";
 
+    /**
+     * Who has more than talk for a click: their id, and what the click does. It answers false if there is nothing to do just now, and
+     * then they chat. The feature that owns the desk puts itself in here.
+     */
+    public static final Map<String, java.util.function.Predicate<ServerPlayer>> DESKS = new HashMap<>();
+
     /** From the playground: who is on the way to which spot of the land. */
     private static final Map<UUID, String> GOING = new HashMap<>();
 
@@ -55,6 +61,7 @@ public final class People {
         Post.init(modBus);
         modBus.addListener((EntityAttributeCreationEvent event) -> event.put(RESIDENT.get(), Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.32).build()));
         modBus.addListener((RegisterPayloadHandlersEvent event) -> LetterPayloads.register(event.registrar(KcNetwork.VERSION)));
+        modBus.addListener((RegisterPayloadHandlersEvent event) -> Quiet.register(event.registrar(KcNetwork.VERSION)));
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         bus.addListener((ServerStoppedEvent event) -> {
@@ -62,7 +69,9 @@ public final class People {
             Campfire.forget();
             ResidentEntity.forget();
             Postmaster.forget();
+            Quiet.forget();
         });
+        bus.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) -> Quiet.left(event.getEntity()));
         Postmaster.init(bus);
     }
 
@@ -120,10 +129,6 @@ public final class People {
         one.setInvulnerable(true);
         one.setPersistenceRequired();
         level.addFreshEntity(one);
-    }
-
-    static boolean somebodyTalks(ResidentEntity but, double within) {
-        return !but.level().getEntitiesOfClass(ResidentEntity.class, but.getBoundingBox().inflate(within), r -> r != but && r.talking()).isEmpty();
     }
 
     /** Somebody of this id near a place, or null. */

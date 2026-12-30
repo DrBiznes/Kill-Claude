@@ -24,12 +24,20 @@ public final class ShotModule {
     public static final DeferredHolder<EntityType<?>, EntityType<WindowShot>> WINDOW = shot("window_shot", WindowShot::new);
     public static final DeferredHolder<EntityType<?>, EntityType<LostShot>> LOST = shot("lost_shot", LostShot::new);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<ShellShot>> SHELL = shot("shell_shot", ShellShot::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<RocketShot>> ROCKET = shot("rocket_shot", RocketShot::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<HotfixShot>> HOTFIX = shot("hotfix_shot", HotfixShot::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<BeamShot>> BEAM = shot("beam_shot", BeamShot::new);
+    public static final DeferredHolder<EntityType<?>, EntityType<PillarShot>> PILLAR = shot("pillar_shot", PillarShot::new);
+
     public static final DeferredHolder<EntityType<?>, EntityType<PickShot>> PICK = shot("pick_shot", PickShot::new);
     public static final DeferredHolder<EntityType<?>, EntityType<JavelinShot>> JAVELIN = shot("javelin_shot", JavelinShot::new);
 
     /** What a gun shoots in place of a bullet, or a hand throws. */
     public enum Kind {
         DUCK(() -> ShotModule.DUCK.get()), WINDOW(() -> ShotModule.WINDOW.get()), LOST(() -> ShotModule.LOST.get()),
+        SHELL(() -> ShotModule.SHELL.get()), ROCKET(() -> ShotModule.ROCKET.get()), HOTFIX(() -> ShotModule.HOTFIX.get()),
+        BEAM(() -> ShotModule.BEAM.get()), PILLAR(() -> ShotModule.PILLAR.get()),
         PICK(() -> ShotModule.PICK.get()), JAVELIN(() -> ShotModule.JAVELIN.get());
 
         private final Supplier<EntityType<? extends OwnShot>> type;
@@ -38,14 +46,15 @@ public final class ShotModule {
             this.type = type;
         }
 
-        public void shoot(ServerPlayer owner, ItemStack gun, double damage, Vec3 from, Vec3 way) {
-            shoot(owner, gun, damage, from, way, 1);
+        public @org.jetbrains.annotations.Nullable OwnShot shoot(ServerPlayer owner, ItemStack gun, double damage, Vec3 from, Vec3 way) {
+            return shoot(owner, gun, damage, from, way, 1);
         }
 
         /** @param faster how many times its own speed */
-        public void shoot(ServerPlayer owner, ItemStack gun, double damage, Vec3 from, Vec3 way, double faster) {
+        public @org.jetbrains.annotations.Nullable OwnShot shoot(ServerPlayer owner, ItemStack gun, double damage, Vec3 from, Vec3 way, double faster) {
             OwnShot shot = type.get().create(owner.level());
             if (shot != null) shot.shoot(owner, gun.copy(), damage, from, way, faster);
+            return shot;
         }
     }
 

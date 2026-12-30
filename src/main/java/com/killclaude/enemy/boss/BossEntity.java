@@ -1,5 +1,6 @@
 package com.killclaude.enemy.boss;
 
+import com.killclaude.camera.Films;
 import com.killclaude.camera.Intro;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.KcEnemyEntity;
@@ -8,6 +9,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -34,7 +36,7 @@ import software.bernie.geckolib.animation.RawAnimation;
  * round it is in has left, so no build skips one. At the end it is {@link EnemyState#FREED}, not dead.
  * Bosses move themselves: they have no gravity, no collision and no knockback.
  */
-public abstract class BossEntity extends KcEnemyEntity {
+public abstract class BossEntity extends KcEnemyEntity implements com.killclaude.camera.Filmed {
     public static final int ROUNDS = 3;
     protected static final int BREAK_TICKS = 30;
     /** Into {@code break}, when the piece bursts off. */
@@ -58,9 +60,18 @@ public abstract class BossEntity extends KcEnemyEntity {
     private int sinceOpened;
     /** Who is still watching its film, and how long it waits for them before it gets up and after. */
     private final Set<UUID> watchers = new HashSet<>();
+    /** Those of them who want it skipped. It is, once that is all of them. */
+    private final Set<UUID> voters = new HashSet<>();
+    /** Whether a watcher is still there to watch. */
+    private Predicate<UUID> here = id -> level().getPlayerByUUID(id) instanceof Player player && player.isAlive();
     private int lead, hold;
     private boolean shown;
     private @Nullable RawAnimation pose;
+    /** Its bullet hell, if it has one (docs/BOSSES.md §1b). */
+    private @Nullable Barrage barrage;
+    private boolean barrageAsked;
+    /** Which layer of the run it is met in, from 1. Alone in a test world it is the second. */
+    private int depth = 2;
     /** Where it goes and stays once it is free. */
     protected @Nullable Vec3 perch;
 
@@ -122,6 +133,57 @@ public abstract class BossEntity extends KcEnemyEntity {
         this.round = Mth.clamp(round, 1, ROUNDS);
         this.entityData.set(DATA_LOST, this.round - 1);
         setHealth(getMaxHealth() * (ROUNDS + 1 - this.round) / ROUNDS);
+    }
+
+    /** Which layer of the run this is, from 1. Deeper, its bullet hell is thicker. */
+    public void setDepth(int depth) {
+        this.depth = Math.max(1, depth);
+    }
+
+    /** What it fires between its own attacks. Null for none, as with every boss of the first layer. */
+    protected @Nullable Barrage.Kit barrageKit() {
+        return Barrage.kitOf(filmId());
+    }
+
+    /** Where those shots start and what is flat for them. */
+    protected Barrage.Frame barrageFrame() {
+        return () -> new Vec3(getX(), floorBelow(), getZ());
+    }
+
+    /** It stands and fights, so its bullet hell may run. Not while it is down, breaking, or still coming in. */
+    protected boolean barrageMayRun() {
+        return switch (getEnemyState()) {
+            case MOVE, AIM, TELEGRAPH, ATTACK, RECOVER -> true;
+            default -> false;
+        };
+    }
+
+    /** For tests of a boss's own rules, which count every hit: it has no bullet hell. Before it first ticks. */
+    public void withoutBarrage() {
+        this.barrageAsked = true;
+        this.barrage = null;
+    }
+
+    /** For tests and the playground: its next bullet hell begins now. */
+    public boolean barrageNow() {
+        if (this.barrage != null) this.barrage.hurry();
+        return this.barrage != null;
+    }
+
+    public boolean barrageRuns() {
+        return this.barrage != null && this.barrage.runs();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(level() instanceof ServerLevel server) || !isAlive()) return;
+        if (!this.barrageAsked) {
+            this.barrageAsked = true;
+            Barrage.Kit kit = barrageKit();
+            if (kit != null) this.barrage = new Barrage(this, kit, barrageFrame());
+        }
+        if (this.barrage != null) this.barrage.tick(server, barrageMayRun(), this.depth);
     }
 
     /** Health at which this round is lost. */
@@ -198,6 +260,22 @@ public abstract class BossEntity extends KcEnemyEntity {
             case FREED -> tickFreed(ticks);
             default -> tickFight(state, ticks);
         }
+    }
+
+    @Override
+    public String filmId() {
+        return getType().builtInRegistryHolder().key().location().getPath();
+    }
+
+    @Override
+    public net.minecraft.network.chat.Component filmName() {
+        return getType().getDescription();
+    }
+
+    /** The way from it to where its film is shot from, if it can only be looked at from one side. */
+    @Override
+    public @Nullable Vec3 filmedFrom() {
+        return null;
     }
 
     /** Off to its perch, looking at whoever is near. */
@@ -330,6 +408,7 @@ public abstract class BossEntity extends KcEnemyEntity {
     }
 
     /** How long its {@code spawn} animation is. */
+    @Override
     public int getUpTicks() {
         return 40;
     }
@@ -340,15 +419,56 @@ public abstract class BossEntity extends KcEnemyEntity {
      */
     public void film(int lead, int hold, Collection<UUID> watchers) {
         this.watchers.clear();
+        this.voters.clear();
         this.watchers.addAll(watchers);
         this.lead = lead;
         this.hold = hold;
         this.entityData.set(DATA_WAITS, !this.watchers.isEmpty() && lead > 0);
     }
 
-    /** This player has seen enough of its film. */
+    /**
+     * It looks at the party it comes in before, as its film is shot from their side (docs/CAMERA.md §4a). A boss that is only
+     * looked at from one side keeps the way it was put down.
+     */
+    public void facePartyFor(Collection<? extends Entity> party) {
+        if (filmedFrom() != null || party.isEmpty()) return;
+        double x = 0, z = 0;
+        for (Entity member : party) {
+            x += member.getX() - getX();
+            z += member.getZ() - getZ();
+        }
+        if (x * x + z * z < 0.25) return;
+        faceFilm(yawOf(x, z));
+    }
+
+    /** Turned for its film. A boss that hangs on something goes round it. */
+    protected void faceFilm(float yaw) {
+        turnTo(yaw, 360);
+    }
+
+    /** This player doesn't watch its film any more: nobody waits for them, and their say isn't needed to skip it. */
     public void seen(UUID player) {
         this.watchers.remove(player);
+        this.voters.remove(player);
+    }
+
+    /** For tests, which have no players that are really in the world. */
+    public void watchersAreHere(Predicate<UUID> here) {
+        this.here = here;
+    }
+
+    /** This player wants its film skipped. */
+    public void votes(UUID player) {
+        if (this.watchers.contains(player)) this.voters.add(player);
+    }
+
+    /** Who still watches its film, and how many of them want it skipped. */
+    public Set<UUID> watchers() {
+        return Set.copyOf(this.watchers);
+    }
+
+    public int votes() {
+        return this.voters.size();
     }
 
     /** For the playground: it comes in and then only stands there. */
@@ -357,6 +477,7 @@ public abstract class BossEntity extends KcEnemyEntity {
     }
 
     /** Whether its film still shows the place without it. On both sides. */
+    @Override
     public boolean waits() {
         return this.entityData.get(DATA_WAITS);
     }
@@ -372,7 +493,14 @@ public abstract class BossEntity extends KcEnemyEntity {
     }
 
     private boolean watched() {
-        this.watchers.removeIf(id -> !(level().getPlayerByUUID(id) instanceof Player player) || !player.isAlive());
+        // Whoever has left can't hold up the others, in watching or in skipping.
+        this.watchers.removeIf(id -> !this.here.test(id));
+        this.voters.retainAll(this.watchers);
+        if (!this.watchers.isEmpty() && this.voters.size() == this.watchers.size()) {
+            Films.skip(this);
+            this.watchers.clear();
+            this.voters.clear();
+        }
         return !this.watchers.isEmpty();
     }
 

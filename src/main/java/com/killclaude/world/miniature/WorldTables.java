@@ -4,7 +4,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.meta.Profiles;
 import com.killclaude.meta.Worlds;
 import com.killclaude.rooms.content.hub.HubLayout;
-import com.killclaude.rooms.content.hub.HubTables;
+import com.killclaude.rooms.content.hub.HubWorlds;
 import com.killclaude.world.hub.Hub;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -29,7 +29,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The worktables in the hub, on the server: takes the sheet off when a player who has earned it looks, and finishes the model the same way. */
+/** The worktables in the hub's workshop, on the server: takes the sheet off when a player who has earned it looks, and finishes the model the same way. */
 public final class WorldTables {
     private WorldTables() {}
 
@@ -41,8 +41,8 @@ public final class WorldTables {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WorldTableBlock.Table>> ENTITY = ENTITIES.register("world_table",
             () -> BlockEntityType.Builder.of(WorldTableBlock.Table::new, BLOCK.get()).build(null));
 
-    /** From the middle of the path a table is nine blocks away. */
-    private static final double SEEN_FROM = 12;
+    /** From the way in, the farthest table is fifteen blocks away. */
+    private static final double SEEN_FROM = 16;
     /** Between one step and the next, for somebody who has earned both. In ticks. */
     private static final int REST = 50;
     private static final int EVERY = 10;
@@ -72,17 +72,17 @@ public final class WorldTables {
     private static void look(ServerPlayer player) {
         if (HubLayout.of(player.level()) != HubLayout.LAND) return;
         if (EXPECTED.remove(player.getUUID())) {
-            Vec3 at = HubLayout.LAND.world(HubTables.BEFORE_THEM);
+            Vec3 at = HubLayout.LAND.world(HubWorlds.BEFORE_THEM);
             // Nobody has been near, so the chunk may not be there yet, and one that isn't has no ground.
             player.level().getChunkAt(BlockPos.containing(at));
             BlockPos ground = player.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
-            player.teleportTo(player.serverLevel(), at.x, ground.getY(), at.z, 180, 0);
+            player.teleportTo(player.serverLevel(), at.x, ground.getY(), at.z, -90, 0);
             return;
         }
         int now = player.server.getTickCount();
         if (!Profiles.ready(player) || now - LAST.getOrDefault(player.getUUID(), now - REST) < REST) return;
         for (int i = 0; i < MiniWorld.ALL.size(); i++) {
-            if (!inView(player, HubLayout.LAND.world(HubTables.at(i)))) continue;
+            if (!inView(player, HubLayout.LAND.world(HubWorlds.at(i)))) continue;
             int next = next(MiniWorld.ALL.get(i), Profiles.get(player, Worlds.PART), Profiles.get(player, Unveiled.PART));
             if (next < 0) continue;
             String id = MiniWorld.ALL.get(i).id();
@@ -103,7 +103,7 @@ public final class WorldTables {
         return way.length() < SEEN_FROM && way.normalize().dot(player.getLookAngle()) > 0.6;
     }
 
-    /** From the playground: to the path between the tables. */
+    /** From the playground: to the workshop's way in. */
     static void visit(ServerPlayer player, boolean after) {
         EXPECTED.add(player.getUUID());
         Hub.toLand(player, after);

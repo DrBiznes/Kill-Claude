@@ -610,6 +610,8 @@ public final class StatsRecorder {
             if (outcome != Run.Outcome.LEFT) leftBehind(player);
         }
         now.file.write(look(now.run.party()));
+        // Tokens stay in the layer they were won in: the next one begins with none.
+        if (outcome == Run.Outcome.NEXT) for (ServerPlayer player : now.run.party()) now.at(player).add(Measure.SPENT, "left_behind", Tokens.balance(player));
         now.totals();
         JsonObject line = now.line(ended ? "over" : outcome == Run.Outcome.LEFT ? "left" : "onward");
         line.addProperty("outcome", how);

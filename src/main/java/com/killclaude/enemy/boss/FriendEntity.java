@@ -47,7 +47,7 @@ public class FriendEntity extends Mob implements GeoEntity, PlayerAlly {
     public static final int TURNS = 5;
     public static final double LIGHT = 3.3;
 
-    private static final int COMES = 40, FIRST_REST = 90, REST = 70, TURN_GAP = 7, UNWINDS = 70, LIGHT_STAYS = 320, DAZZLED = 8;
+    private static final int COMES = 40, FIRST_REST = 40, REST = 70, TURN_GAP = 7, UNWINDS = 70, LIGHT_STAYS = 320, DAZZLED = 8;
     private static final double RAILS = 13, TRAIN_SPEED = 0.95, CRATE_SPEED = 0.95, WAVE_SPEED = 0.45, WAVE_FAR = 26;
     /** A crate hit within this many degrees of The Tutorial finds it. */
     private static final double AIM = 40;

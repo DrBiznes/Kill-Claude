@@ -1,7 +1,7 @@
 # The docs: what each one settles
 
 Start here if you are an agent picking up work. Read [ROADMAP.md](ROADMAP.md) for what is happening now, then only
-the docs your task touches.
+the docs your task touches. In a chat of your own, with no other threads: [dev/ONE_CHAT.md](dev/ONE_CHAT.md).
 
 ## Which doc wins
 
@@ -11,9 +11,11 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | Subject | Doc |
 |---|---|
 | What we work on now, what is next, what is undecided | [ROADMAP.md](ROADMAP.md) |
-| What changed for players in each version | [CHANGELOG.md](CHANGELOG.md) |
+| What is open source and what is reserved. Read it before copying in anything made by others: the repository is public | [LICENSING.md](LICENSING.md) |
+| What changed for players in each version, shown in the game, and how to write a line of it | [CHANGELOG.md](CHANGELOG.md) |
 | What james said in each playtest, what was done, what is open | [PLAYTESTS.md](PLAYTESTS.md) |
 | What the game is: the player's journey, how a run is built, core systems | [GAME_DESIGN.md](GAME_DESIGN.md) |
+| The whole run from layer 1 to the end: which worlds on which layer, both endings, the loop, layer 7 | [WHOLE_GAME.md](WHOLE_GAME.md) |
 | Our direction: what we take from Zelda, Risk of Rain 2 and the others, and what to match | [GAME_DESIGN.md](GAME_DESIGN.md) §1a, physics as a way to play in §1b |
 | The story, each world's look, Grok's look, both hubs | [STORY.md](STORY.md) |
 | Fighting, weapons, spells, movement, tools, items, enemies | [COMBAT_AND_ITEMS.md](COMBAT_AND_ITEMS.md) |
@@ -31,17 +33,19 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 | A themed set of combat rooms: its rooms, how it is laid out and checked | [sets/README.md](sets/README.md) for making one, [sets/FIREWORK_SHED.md](sets/FIREWORK_SHED.md) for the first, [sets/SAND_WORKS.md](sets/SAND_WORKS.md) for the second (paused) |
 | Playing as a party: doors, dying, dropping out, what each branch must have for it | [PLAYING_TOGETHER.md](PLAYING_TOGETHER.md) |
 | How to build a level in code, and how it is checked | [ROOM_KIT.md](ROOM_KIT.md) |
+| How one chat works alone: where it starts, where it works, how it hands over | [dev/ONE_CHAT.md](dev/ONE_CHAT.md) |
 | Who builds what when several agents make one layer, and what past rounds taught us (§9) | [dev/ORCHESTRATION.md](dev/ORCHESTRATION.md) |
 | How an agent who isn't Claude works here, and asks for what it needs | [dev/OTHER_AGENTS.md](dev/OTHER_AGENTS.md) |
 | Combat branches and room sets that can be built as a job of their own | [layers/BRANCH_JOBS.md](layers/BRANCH_JOBS.md) |
 | The prompts james gives to agents from elsewhere | [dev/HANDOFF_PROMPTS.md](dev/HANDOFF_PROMPTS.md) |
-| The threads of the next big round, what each owns, who merges | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
-| The brief of each thread in that round, ready to send | [dev/BRIEFS.md](dev/BRIEFS.md) |
+| The threads of the big round (chats in one Claude project), what each owned, who merged | [dev/BIG_ROUND.md](dev/BIG_ROUND.md) |
+| The brief of each thread in that round. Still the fullest description of each job | [dev/BRIEFS.md](dev/BRIEFS.md) |
 | Everything particular to one layer | `layers/<layer>/`, now [layers/onboarding/](layers/onboarding/README.md) |
-| The permanent layer 4, and the run's other ending, which unlocks a modifier (james has read it; his changes are in it) | [layers/new_world/](layers/new_world/README.md) |
-| Worlds for layers 2 and 3 that go out with layer 4 | [layers/latent_space/](layers/latent_space/README.md), [layers/frontier/](layers/frontier/README.md); and an idea kept for later, [layers/benchmark/](layers/benchmark/README.md) |
+| **Future plans.** The permanent layer 4, and the run's other ending, which unlocks a modifier. james has read it and his changes are in it; the world may change after playtests, the structure and the other ending are meant to stay (ROADMAP §3, point 6) | [layers/new_world/](layers/new_world/README.md) |
+| **Future plans.** A world for layer 3 that goes out with layer 4, and an idea kept for later | [layers/latent_space/](layers/latent_space/README.md), [layers/benchmark/](layers/benchmark/README.md) |
+| The Frontier's design, a world that is built | [layers/frontier/](layers/frontier/README.md), with LAND.md and GAMES_AND_FINALE.md beside it |
 | What a world's theme has to give it | [STORY.md](STORY.md) §4, *Theme first* |
-| Worlds that are only a start: a pirate sea, science fiction with the speeder | [layers/high_seas/](layers/high_seas/README.md), [layers/outpost/](layers/outpost/README.md) |
+| **Future plans.** Worlds that are only a start: a pirate sea, science fiction with the speeder | [layers/high_seas/](layers/high_seas/README.md), [layers/outpost/](layers/outpost/README.md) |
 | The Pacer (code) and Claude (model) as directors | [AI_DIRECTOR.md](AI_DIRECTOR.md) |
 | How the live director is built, tested, and what builders bring for it | [dev/DIRECTOR_HARNESS.md](dev/DIRECTOR_HARNESS.md) |
 | Which items a run can give, how the rest are unlocked, the collection | [UNLOCKS.md](UNLOCKS.md) |
@@ -68,7 +72,7 @@ If a doc and the code disagree on a **number**, the code is right. If they disag
 Plans mentioned in them may be old.
 
 **Research** on outside mods is in `research/`: [Iron's mods](research/IRONS_MODS.md), [Sable](research/SABLE.md), [Diorama](research/DIORAMA.md),
-[Perspective API](research/PERSPECTIVE_API.md), [Minecraft Cursor](research/MINECRAFT_CURSOR.md), [CTM maps](research/CTM_MAPS.md), [Nucleation](research/NUCLEATION.md) (not adopted).
+[Perspective API](research/PERSPECTIVE_API.md), [sound mods and newer music](research/SOUND_MODS.md), [Minecraft Cursor](research/MINECRAFT_CURSOR.md), [CTM maps](research/CTM_MAPS.md), [Nucleation](research/NUCLEATION.md) (not adopted).
 
 **[archive/](archive/README.md) is history.** Never build from it.
 

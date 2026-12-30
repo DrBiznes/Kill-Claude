@@ -39,6 +39,7 @@ public final class KillClaude {
         com.killclaude.physics.toys.ToysModule.init(modBus);
         com.killclaude.physics.slide.SlideModule.init(modBus);
         com.killclaude.physics.rope.RopeModule.init(modBus);
+        com.killclaude.rooms.zip.ZipModule.init(modBus);
         com.killclaude.physics.yacht.YachtModule.init();
         com.killclaude.physics.page.PageModule.init(modBus);
         ArenaModule.init(modBus);
@@ -46,12 +47,13 @@ public final class KillClaude {
         com.killclaude.meta.MetaModule.init(modBus);
         com.killclaude.meta.unlock.UnlockModule.init(modBus);
         com.killclaude.world.hub.Hub.init(modBus);
-        com.killclaude.world.hub.keepsakes.Keepsakes.init();
+        com.killclaude.world.hub.keepsakes.Keepsakes.init(modBus);
         com.killclaude.world.hub.people.People.init(modBus);
         com.killclaude.world.hub.opening.Opening.init(modBus);
         com.killclaude.world.hub.host.HubClaude.init(modBus);
         com.killclaude.follower.WalkingClaude.init(modBus);
         com.killclaude.world.hub.bench.Bench.init(modBus);
+        com.killclaude.world.hub.arena.Arena.init(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.sound.SoundModule.init(modBus);
         com.killclaude.credits.Credits.init(modBus);
         com.killclaude.world.shop.Shopkeepers.init(modBus);
@@ -72,6 +74,7 @@ public final class KillClaude {
         com.killclaude.rooms.sand.SandModule.init(modBus);
         com.killclaude.physics.deck.DeckModule.init(modBus);
         com.killclaude.world.tube.TubeModule.init(modBus);
+        com.killclaude.world.plane.PlaneModule.init(modBus);
         com.killclaude.physics.torpedo.TorpedoModule.init(modBus);
         com.killclaude.rooms.content.branches.finders_keepers.GoldenThings.init(modBus);
         com.killclaude.world.miniature.WorldTables.init(modBus);
@@ -97,6 +100,7 @@ public final class KillClaude {
         PlaygroundSelfTest.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.dev.RoomShots.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         com.killclaude.rooms.content.cache.CacheModule.init(modBus);
+        com.killclaude.rooms.content.frontier.FrontierModule.init(modBus);
         com.killclaude.rooms.content.branches.finders_keepers.TreasureHeist.init();
         LOGGER.info("Kill Claude loaded");
     }

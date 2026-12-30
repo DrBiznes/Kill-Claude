@@ -43,12 +43,12 @@ final class UnlockScript {
         push(buttons, "all", mine -> mine.items().size() == all);
         press(buttons, "unlocks/hall", 1200);
         then(1, player -> check(() -> HubLayout.of(player.level()) == HubLayout.LAND && player.position().distanceTo(HubLayout.LAND.world(HubStorage.ARRIVE)) < 1, "not in the hall but at " + player.position()));
-        // The fullest wall, from the middle of the room, and one thing on it from close by.
+        // The weapons' end wall, from the middle of its aisle, and one thing on it from close by.
         for (double far : new double[] {5.5, 1.8}) {
             then(40, player -> {
-                HubStorage.Wall wall = HubStorage.Wall.WEST;
-                Vec3 stand = HubLayout.LAND.world(wall.middle).add(wall.faces.getStepX() * far, 0, wall.faces.getStepZ() * far);
-                player.teleportTo(player.serverLevel(), stand.x, HubLayout.LAND.world(HubStorage.ARRIVE).y, stand.z, Set.of(), wall.faces.getOpposite().toYRot(), 0);
+                HubStorage.Face wall = HubStorage.Aisle.WEAPONS.end();
+                Vec3 stand = HubLayout.LAND.world(wall.middle()).add(wall.faces().getStepX() * far, 0, wall.faces().getStepZ() * far);
+                player.teleportTo(player.serverLevel(), stand.x, HubLayout.LAND.world(HubStorage.ARRIVE).y, stand.z, Set.of(), wall.faces().getOpposite().toYRot(), 0);
             });
         }
     }

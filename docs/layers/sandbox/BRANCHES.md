@@ -20,7 +20,7 @@ The buildings on the map: The Hourglass on the tall spot, The Toy Boat on the wi
 | Room | What happens |
 |---|---|
 | **The well** | Nothing to fight. You stand on sand, hit a wheel and go down with it. At the bottom a second wheel fills the well, and the sand carries you up through the ceiling |
-| **The lower glass** | Three waves. The sand comes, stays four seconds and runs out over 17. Low wheels fill it, high ones empty it. Turrets sit in bays you reach while it is high |
+| **The lower glass** | Three waves. The sand comes, stays four seconds and runs out over 17. Low wheels fill it, high ones empty it. Turrets sit in bays you reach while it is high. A bay is open to the middle: wood only outside the glass (0.2.1: they were shut boxes) |
 | **The figure** | The fight is won and a stone figure falls on the ring over the neck. Turn a high wheel: the sand goes, the figure sticks in the neck, and that opens the way out. **This is what opens the boss** |
 | **The stair** | Outside, round the waist, with flyers and a view of the whole layer. A supply halfway. A fall puts you back on it |
 | **The upper glass** | The last fight, on sand ten blocks deep, with two wheels |
@@ -30,14 +30,16 @@ The buildings on the map: The Hourglass on the tall spot, The Toy Boat on the wi
 
 | Room | What happens |
 |---|---|
-| **Steerage** | Nothing to fight. **Three trunks, one rope.** The floor sends all three to the side you stand on, and two belong on gold in the south, one in the north. A wheel over each lane ties its trunk to the floor: tie the odd one in the north, then walk south. All three on gold opens the door |
-| **The hold** | Three waves. Barrels fall out of three hatches on the line the floor turns about, and roll to the low side. Whoever slides into the gutter is out |
+| **Steerage** | Nothing to fight. **Three trunks, one rope.** The floor sends all three to the side you stand on, and two belong on the yellow marks in the south, one in the north. A wheel over each lane ties its trunk to the floor: tie the odd one in the north, then walk south. All three on gold opens the door |
+| **The hold** | Three waves. **Powder kegs** fall out of three hatches on the line the floor turns about, fuses lit, and roll to the low side. A fuse burns 8 to 11 seconds, twice TNT's: tip the keg into the gutter, where it does nothing, or under the Tokens, whom it hurts more (at least 24, or two fifths of their health; you lose 3 hearts within 3.5 blocks). It ticks faster as it runs out and a red ring shows its reach for the last second and a half. One that went off or overboard drops again. Fuses burn only during the fight. Whoever slides into the gutter is out |
 | **The lashing** | **Three trunks, two ropes, and a floor that rocks by itself.** One belongs in the north, one in the south, and one in the middle, where nothing stops it: turn its wheel as it slides by. A third rope lets go of the first. **This is what opens the boss** |
 | **The bow** | A stair up, and a cabin with a supply and windows on the deck. Safe until you step out |
 | **The main deck** | The last fight: 37 by 21, open edges, one mast. A Token that goes overboard counts as beaten, a player is put back on the deck and loses 3 |
 | **The wool** | On the stern, behind the glass. The deck lies still once it is won. A line takes you down |
 
 **Decided** (james, playtest of 2026-12-27): no room only to teach that the floor tips, harder rooms before the boss, and fewer tips in the chat. The boat says nothing in the chat before its boss now; each room with trunks has one sign.
+
+**Decided** (james, playtest of 2026-12-28): the trunks' places are **goal marks** (ROOM_KIT §4m), not brass. A **rope hangs from each wheel to its trunk**, slack while the wheel holds nothing and tight once it does. The hold got powder kegs for its plain barrels ("tnt that you want to slide off [...] with a higher explosion timer", `BoatKegs`). An enemy of the hold's fight that turns up in another room below deck is put back in the hold.
 
 **The numbers** are in `ToyBoat.STOWAGE` and `LASHING`: which side each trunk belongs on, how many ropes, how far the floor rocks. What the trunks do is `BoatTrunks`. A trunk for the middle counts if its wheel is turned while it is within 1.1 blocks. Any weapon turns a wheel from any distance, and the wheel turns again after a second. A robot needed one try for each; how long people puzzle over them is not known.
 

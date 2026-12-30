@@ -31,7 +31,7 @@ final class LostRobot {
         return on(() -> Profiles.get(me(), Herd.PART));
     }
 
-    /** @param picture taken of it at its task, and at the monument */
+    /** @param picture taken of it at its task, and when it has followed to the monument */
     static void help(Run run, java.util.function.Consumer<String> picture) {
         until("whether there is a lost one", 400, () -> Lost.state() != null);
         // Somebody has to be at home for the errands (after).
@@ -54,10 +54,17 @@ final class LostRobot {
         waitTicks(20);
         picture.accept("lost_" + lost.task().name().toLowerCase(java.util.Locale.ROOT));
         switch (lost.task()) {
-            case COUNT -> lost.spot().round().forEach(flower -> {
+            case COUNT, CASTLE, FIRES -> lost.spot().round().forEach(flower -> {
                 act(() -> click(hub, flower));
                 waitTicks(5);
             });
+            case ECHO -> {
+                until("the lost one to have sung", 200, () -> !Lost.singing());
+                on(Lost::tune).forEach(note -> {
+                    act(() -> click(hub, lost.spot().round().get(note)));
+                    waitTicks(5);
+                });
+            }
             case LETTER -> act(() -> {
                 stand(hub, lost.spot().letterbox().offset(1, 0, 0));
                 click(hub, lost.spot().letterbox().above());
@@ -69,7 +76,7 @@ final class LostRobot {
         waitTicks(100);
         act(() -> stand(hub, hub.site.monument.get(1).offset(0, -1, 5)));
         Vec3 monument = hub.site.world(Vec3.atCenterOf(hub.site.monument.get(1)));
-        until("the lost one at the monument", 200, () -> Lost.state().body() != null && Lost.state().body().position().distanceTo(monument) < 12);
+        until("the lost one to follow to the monument", 200, () -> Lost.state().body() != null && Lost.state().body().position().distanceTo(monument) < 12 && !Lost.state().body().isPickable());
         picture.accept("lost_monument");
         log("  helped the lost one at {} with {}", lost.spot().id(), lost.task());
     }

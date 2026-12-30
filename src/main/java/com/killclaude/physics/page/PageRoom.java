@@ -33,9 +33,11 @@ public final class PageRoom {
     /** Blocks along the hinge, and how far out the rim and the wall behind it are. */
     public static final int LENGTH = Puzzle.SIZE * 2, RIM = (int) Turning.OUTER, WALL = RIM + 2;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-    private static final int SLIDE = 8, HIGH = 5, OVER_IT = 4, DOOR_ALONG = 5;
+    private static final int SLIDE = 8, HIGH = 5, OVER_IT = 4;
+    /** Where the doors begin, from the north end. They are two wide and three high. */
+    public static final int DOOR_ALONG = 5;
     /** A red ribbon down the middle of every page, so that some red is in reach from wherever you stand. */
-    static final int RIBBON = 8;
+    public static final int RIBBON = 8;
     private static final double MASS = 40;
 
     private static final List<PageRoom> ALL = new ArrayList<>();
@@ -72,8 +74,16 @@ public final class PageRoom {
         }
     }
 
+    /** What stands round a book that is not in the playground: its door, and who leaves by it. */
+    public interface Frame {
+        void door(boolean open);
+
+        default void left(ServerPlayer player) {}
+    }
+
     private final ServerLevel level;
     private final BlockPos corner;
+    private final @Nullable Frame frame;
     private final Puzzle puzzle;
     private final Page page;
     private final Runnable again;
@@ -83,7 +93,8 @@ public final class PageRoom {
     private boolean open;
     private int turns, shoves;
 
-    private PageRoom(ServerLevel level, BlockPos corner, Puzzle puzzle, Page page, Runnable again) {
+    private PageRoom(ServerLevel level, BlockPos corner, Puzzle puzzle, Page page, Runnable again, @Nullable Frame frame) {
+        this.frame = frame;
         this.level = level;
         this.corner = corner;
         this.puzzle = puzzle;
@@ -99,6 +110,11 @@ public final class PageRoom {
      * @param again  what a click on the blue block does
      */
     public static @Nullable PageRoom lay(ServerLevel level, String owner, BlockPos corner, Puzzle puzzle, Runnable again) {
+        return lay(level, owner, corner, puzzle, again, null);
+    }
+
+    /** The same inside walls somebody else built, with a door of their own at the same place. */
+    public static @Nullable PageRoom lay(ServerLevel level, String owner, BlockPos corner, Puzzle puzzle, Runnable again, @Nullable Frame frame) {
         for (int out = 2; out < RIM; out++) {
             for (int along = 0; along < LENGTH; along++) {
                 level.setBlock(corner.offset(out, -1, along), paint(puzzle, Puzzle.EAST, out, along), FLAGS);
@@ -109,7 +125,7 @@ public final class PageRoom {
         Page page = Page.lay(level, owner, corner, LENGTH, front, back, stands(puzzle, Puzzle.FRONT), stands(puzzle, Puzzle.BACK), stands(puzzle, Puzzle.EAST), stands(puzzle, Puzzle.WEST));
         if (page == null) return null;
         page.fold(fold());
-        PageRoom room = new PageRoom(level, corner, puzzle, page, again);
+        PageRoom room = new PageRoom(level, corner, puzzle, page, again, frame);
         page.rules(room.new Rules());
         for (Spot spot : puzzle.parcels()) {
             Parcel parcel = room.new Parcel(spot);
@@ -278,6 +294,16 @@ public final class PageRoom {
         return most;
     }
 
+    /** Where they are and where they should be, in words, for robots. */
+    public String where() {
+        StringBuilder out = new StringBuilder();
+        for (Parcel parcel : parcels) {
+            UUID body = page.body(parcel);
+            out.append(parcel.spot).append(" should be at ").append(middle(parcel.spot)).append(", is at ").append(body == null ? "nowhere, pressed" : SableBridge.position(level, body)).append("; ");
+        }
+        return out.toString();
+    }
+
     /** A parcel's body, for robots. */
     public @Nullable UUID body(Spot spot) {
         for (Parcel parcel : parcels) if (parcel.spot.equals(spot)) return page.body(parcel);
@@ -302,7 +328,12 @@ public final class PageRoom {
                 Spot now = spot(one.position());
                 boolean onLeaf = now.side() == Puzzle.FRONT || now.side() == Puzzle.BACK;
                 Spot to = new Spot(onLeaf ? Puzzle.turned(now).side() : Puzzle.up(after.over(), off > 0), Math.min(now.out(), Puzzle.SIZE - 1), now.along());
-                if (puzzle.walls().contains(to)) {
+                boolean stops = puzzle.walls().contains(to) || !onLeaf && after.parcels().contains(to);
+                if (stops && !(one instanceof ServerPlayer)) {
+                    // Claude, or somebody's pet: they make way.
+                    Vec3 rim = feet(new Spot(now.side(), Puzzle.SIZE, now.along()));
+                    one.teleportTo(rim.x, rim.y, rim.z);
+                } else if (puzzle.walls().contains(to)) {
                     blink(to);
                     wall = true;
                 } else if (!onLeaf && after.parcels().contains(to)) {
@@ -362,6 +393,14 @@ public final class PageRoom {
         return false;
     }
 
+    /** As a click on the parcel in this cell would, for robots. */
+    public void shove(ServerPlayer player, Spot spot) {
+        for (Parcel parcel : parcels) if (parcel.spot.equals(spot)) {
+            shove(player, parcel);
+            return;
+        }
+    }
+
     private void shove(ServerPlayer player, Parcel parcel) {
         if (!still()) return;
         Vec3 middle = middle(parcel.spot), off = player.position().subtract(middle);
@@ -390,12 +429,14 @@ public final class PageRoom {
     }
 
     static boolean startOver(ServerPlayer player, BlockPos pos) {
-        for (PageRoom room : List.copyOf(ALL)) {
+        PageRoom nearest = null;
+        for (PageRoom room : ALL) {
             if (room.level != player.level() || pos.distSqr(room.corner) > 32 * 32) continue;
-            room.again.run();
-            return true;
+            if (nearest == null || pos.distSqr(room.corner) < pos.distSqr(nearest.corner)) nearest = room;
         }
-        return false;
+        if (nearest == null) return false;
+        nearest.again.run();
+        return true;
     }
 
     static void physics(ServerLevel level, double seconds) {
@@ -427,6 +468,7 @@ public final class PageRoom {
         AABB behind = AABB.encapsulatingFullBlocks(doorAt(0, 0).offset(puzzle.eastDoor() ? 1 : -1, 0, 0), doorAt(2, 1).offset(puzzle.eastDoor() ? 3 : -3, 0, 0));
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, behind)) {
             if (!out.add(player.getUUID())) continue;
+            if (frame != null) frame.left(player);
             player.displayClientMessage(Component.translatable("killclaude.page.steps", turns, shoves), false);
             Page.play(level, player.position(), SoundEvents.PLAYER_LEVELUP, 1, 1);
         }
@@ -438,6 +480,10 @@ public final class PageRoom {
 
     private void door(boolean open) {
         this.open = open;
+        if (frame != null) {
+            frame.door(open);
+            return;
+        }
         for (int way : new int[] {1, -1}) {
             boolean ours = way > 0 == puzzle.eastDoor();
             for (int up = 0; up < 3; up++) {

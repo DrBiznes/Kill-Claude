@@ -5,6 +5,7 @@ import static com.killclaude.dev.PlaygroundSelfTest.frontCamera;
 import static com.killclaude.dev.PlaygroundSelfTest.holdList;
 import static com.killclaude.dev.PlaygroundSelfTest.holdUse;
 import static com.killclaude.dev.PlaygroundSelfTest.openInventory;
+import static com.killclaude.dev.PlaygroundSelfTest.openLayout;
 import static com.killclaude.dev.PlaygroundSelfTest.press;
 import static com.killclaude.dev.PlaygroundSelfTest.then;
 import static com.killclaude.dev.PlaygroundSelfTest.view;
@@ -104,6 +105,19 @@ final class ItemScripts {
         press(buttons, "player/clear_inv", 10);
     }
 
+    static void chat(Map<String, PlacedButton> buttons) {
+        view(30, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
+        press(buttons, "player/fight", 5);
+        press(buttons, "hud/chat", 50);
+        then(5, player -> PlaygroundSelfTest.openChat = 1);
+        then(50, player -> PlaygroundSelfTest.openChat = 2);
+        then(40, player -> PlaygroundSelfTest.openChat = 3);
+        then(10, player -> PlaygroundSelfTest.openChat = 4);
+        then(40, player -> PlaygroundSelfTest.openChat = 5);
+        then(50, player -> PlaygroundSelfTest.openChat = 6);
+        then(20, player -> {});
+    }
+
     static void hud(Map<String, PlacedButton> buttons) {
         view(30, 0.0, Playground.STAND_Y, -46.0, 0, 25, false);
         press(buttons, "player/fight", 5);
@@ -149,6 +163,23 @@ final class ItemScripts {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("killclaude.finale.sure"), true);
         });
         then(60, player -> {});
+        press(buttons, "hud/clear", 10);
+        // What Claude offers, being down, and the end of a run. Clear takes the banner away before its page would open.
+        press(buttons, "hud/difficulty", 5);
+        press(buttons, "hud/offer", 60);
+        press(buttons, "hud/ghost", 60);
+        press(buttons, "hud/ghost", 10);
+        press(buttons, "hud/lost", 60);
+        press(buttons, "hud/clear", 10);
+        // Titles: a layer passed, and one of Minecraft's own with a line too long for the screen.
+        press(buttons, "hud/passed", 50);
+        press(buttons, "hud/title", 50);
+        // The layout: open, move and size the party's box, put it back.
+        press(buttons, "hud/party", 5);
+        press(buttons, "hud/difficulty", 5);
+        then(40, player -> openLayout = 1);
+        then(40, player -> openLayout = 2);
+        then(20, player -> openLayout = 3);
         press(buttons, "hud/clear", 10);
         press(buttons, "items/reset", 5);
         press(buttons, "moves/none", 5);

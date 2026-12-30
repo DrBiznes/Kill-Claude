@@ -1,6 +1,7 @@
 package com.killclaude.client.menu;
 
 import com.killclaude.KillClaude;
+import com.killclaude.client.hud.HudLayoutScreen;
 import com.killclaude.client.hud.KcInventoryScreen;
 import com.killclaude.client.menu.workshop.Workshop;
 import com.killclaude.layout.Layer;
@@ -13,8 +14,12 @@ import com.killclaude.world.hub.opening.client.OpeningClient;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -42,6 +47,7 @@ public final class Menus {
     public static void init(IEventBus modBus) {
         NeoForge.EVENT_BUS.addListener(Menus::onOpening);
         NeoForge.EVENT_BUS.addListener(ClaudeScreen::onOptions);
+        NeoForge.EVENT_BUS.addListener(Menus::onOptions);
         Leftovers.init();
         Workshop.init(modBus);
     }
@@ -79,6 +85,18 @@ public final class Menus {
         } else if (next.getClass() == JoinMultiplayerScreen.class) {
             // Vanilla goes to the server list after leaving a friend's game. We have none.
             event.setNewScreen(new MainMenuScreen());
+        }
+    }
+
+    /** In Minecraft's options, in a world and on the main menu: the way to the HUD's layout stands where Telemetry Data stood, which this game has no use for. */
+    private static void onOptions(ScreenEvent.Init.Post event) {
+        if (event.getScreen().getClass() != OptionsScreen.class) return;
+        for (var listener : List.copyOf(event.getListenersList())) {
+            if (!(listener instanceof Button old) || !(old.getMessage().getContents() instanceof TranslatableContents text) || !text.getKey().equals("options.telemetry")) continue;
+            event.removeListener(old);
+            event.addListener(Button.builder(Component.translatable("killclaude.hud.layout.open"), b -> Minecraft.getInstance().setScreen(new HudLayoutScreen(event.getScreen())))
+                    .bounds(old.getX(), old.getY(), old.getWidth(), old.getHeight()).build());
+            return;
         }
     }
 
@@ -133,8 +151,16 @@ public final class Menus {
                 mc.screen);
     }
 
+    private static boolean pretendLeft;
+
+    /** For pictures: the menu as it is with a run to go on with. */
+    public static void pretendLeft(boolean left) {
+        pretendLeft = left;
+    }
+
     /** The run that waits in the save, as one line: the layer and how long it has taken. Null if there is none. */
     static @Nullable Component leftRun() {
+        if (pretendLeft) return Component.translatable("killclaude.menu.continue.left", Layers.ALL.getFirst().title(), 23);
         SaveFile.Left left = SaveFile.left(Minecraft.getInstance().getLevelSource().getLevelPath(Home.SAVE_ID).resolve(SaveFile.NAME));
         if (left == null) return null;
         Layer layer = Layers.ofMap(left.map());

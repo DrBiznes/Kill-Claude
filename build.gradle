@@ -142,7 +142,7 @@ neoForge {
             systemProperty 'killclaude.dev.runSelfTest.seed', (project.findProperty('seed') ?: '100').toString()
             systemProperty 'killclaude.dev.playground', 'true'
             systemProperty 'killclaude.dev.runSelfTest', (project.findProperty('runs') ?: '4').toString()
-            // -Pguest: waits for runRunGuest and plays every run with it. -Pguest=drops: only the guest's bad connection. =greed: the two share a run's chests with the Greed modifier. =last: only its end, where a run hangs on one player.
+            // -Pguest: waits for runRunGuest and plays every run with it. -Pguest=drops: only the guest's bad connection. =greed: the two share a run's chests with the Greed modifier. =film: they vote on skipping a boss's film. =last: only its end, where a run hangs on one player.
             systemProperty 'killclaude.dev.runSelfTest.guest', (project.hasProperty('guest') ? project.property('guest') ?: 'all' : '').toString()
             systemProperty 'killclaude.dev.noOpening', 'true'
             systemProperty 'killclaude.bake.review', file('build/room-review').getAbsolutePath()
@@ -227,6 +227,8 @@ neoForge {
             systemProperty 'killclaude.dev.menuSelfTest', 'true'
             // -Ponly=claude: just the Claude page in the options. -Ponly=menu: just the main menu and its pictures.
             systemProperty 'killclaude.dev.menuSelfTest.only', (project.findProperty('only') ?: '').toString()
+            // -Ponly=photos -Psizes=1920x1080@3,...: the menu in every state at those window sizes and GUI scales.
+            systemProperty 'killclaude.dev.menuSelfTest.sizes', (project.findProperty('sizes') ?: '').toString()
         }
 
         // A robot lives through both hubs, from Play to a first win, and photographs them: gradlew runHubSelfTest (client/dev/HubSelfTest)
@@ -234,12 +236,12 @@ neoForge {
             client()
             gameDirectory = project.file('build/selftest/hub')
             systemProperty 'killclaude.dev.hubSelfTest', 'true'
-            // -Pland=before or after: only the new land (docs/HUB.md §9). =won: a save that has a win already, which you put in build/selftest/hub/saves. -Pland=study: only Claude's study. -Pland=unlocks: only the storage hall.
+            // -Pland=keepers: only the Keepers' corner. -Pland=before or after: only the new land (docs/HUB.md §9). =won: a save that has a win already, which you put in build/selftest/hub/saves. -Pland=study: only Claude's study. -Pland=unlocks: only the storage hall.
             systemProperty 'killclaude.dev.hubLand', (project.findProperty('land') ?: '').toString()
             // -Pland=opening: a new player's letter and first walk with Claude (docs/STORY.md §2c). =opening_ahead: the same, running past him to the gate. The others leave it out.
             systemProperty 'killclaude.dev.noOpening', (!(project.findProperty('land') ?: '').toString().startsWith('opening')).toString()
             // -Pshots=range_,class_in: only cameras whose names begin like that.
-            systemProperty 'killclaude.dev.hubShots', (project.findProperty('shots') ?: 'landing,class_,range_,gate_,post_,house_,fire_,mono_,beacon_').toString()
+            systemProperty 'killclaude.dev.hubShots', (project.findProperty('shots') ?: 'landing,class_,range_,gate_,post_,house_,fire_,shop_,beacon_').toString()
         }
 
         // Dedicated server in playground mode, for co-op tests. Needs enable-command-block=true.
@@ -333,8 +335,12 @@ dependencies {
     compileOnly "maven.modrinth:entitytexturefeatures:${etf_version}"
     playerPacks "maven.modrinth:fresh-animations:${fresh_animations_file}@zip"
     playerPacks "maven.modrinth:fa-player-extension:${fresh_animations_player_file}@zip"
+    // Newer Minecraft songs, for whoever has them (docs/SOUND.md §3d). -PplainSound leaves it out, to hear the stand-ins.
+    if (!project.hasProperty('plainSound')) playerPacks "maven.modrinth:music-backported:${music_backport_file}@zip"
     // Minecraft Cursor: shows our mouse cursors (docs/HUD_AND_UI.md §6b). Client only, and no code of ours calls it.
     runtimeOnly "maven.modrinth:minecraft-cursor:${minecraft_cursor_file}"
+    // Particle Rain: draws each world's weather (docs/SKIES.md §1a). Client only, and no code of ours calls it.
+    runtimeOnly "maven.modrinth:particle-rain:${particle_rain_file}"
     // e4mc: invites (docs/LOBBY.md). Not in the server runs: it would put a dedicated server on the internet as soon as it starts.
     compileOnly "maven.modrinth:e4mc:${e4mc_version}-neoforge"
     if (!gradle.startParameter.taskNames.any { it.endsWith('Server') }) {
@@ -363,6 +369,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             perspective_api_version_range : perspective_api_version_range,
             player_animation_version_range: player_animation_version_range,
             minecraft_cursor_version_range: minecraft_cursor_version_range,
+            particle_rain_version_range: particle_rain_version_range,
             emf_version_range      : emf_version_range,
             etf_version_range      : etf_version_range,
             mod_id                 : mod_id,
@@ -403,6 +410,23 @@ var gameText = tasks.register('gameText') {
     }
 }
 sourceSets.main.resources.srcDir gameText
+
+// What's new, for the main menu (docs/HUD_AND_UI.md §6c): docs/CHANGELOG.md from its first version on. What stands above that is for us.
+var changelogText = tasks.register('changelogText') {
+    var notes = file('docs/CHANGELOG.md')
+    var out = layout.buildDirectory.dir('generated/sources/changelogText')
+    inputs.file(notes)
+    outputs.dir(out)
+    doLast {
+        var lines = notes.readLines('UTF-8')
+        var first = lines.findIndexOf { it.startsWith('## ') }
+        if (first < 0) throw new GradleException("${notes} has no version: a version is a line that begins with '## '")
+        var file = out.get().file('assets/killclaude/texts/changelog.md').asFile
+        file.parentFile.mkdirs()
+        file.setText(lines.drop(first).join('\n') + '\n', 'UTF-8')
+    }
+}
+sourceSets.main.resources.srcDir changelogText
 
 // Which build a run was played on, for its stats (docs/dev/PLAYTEST_STATS.md). "-edited": it had uncommitted changes.
 var buildName = tasks.register('buildName') {
@@ -459,6 +483,23 @@ tasks.register('playtestReport', JavaExec) {
 
 apply from: 'gradle/playtest-pack.gradle'  // gradlew playtestPack
 
+// The three things james does, by themselves in a group near the top of an editor's Gradle list (VS Code: the elephant in the sidebar, Tasks, game).
+tasks.register('play') {
+    group = 'game'
+    description = 'Starts the game on its main menu.'
+    dependsOn 'runClient'
+}
+tasks.register('playground') {
+    group = 'game'
+    description = 'Starts the game in the playground test world.'
+    dependsOn 'runPlayground'
+}
+tasks.register('pack') {
+    group = 'game'
+    description = 'Makes the .mrpack for a friend -> build/playtest/killclaude-playtest-<version>-<commit>.mrpack'
+    dependsOn 'playtestPack'
+}
+
 // The menu robot tests a first launch, so it starts without saves.
 tasks.matching { it.name == 'runMenuSelfTest' }.configureEach {
     def saves = file('build/selftest/menu/saves'), players = file('build/selftest/home-menuSelfTest/players')
@@ -468,6 +509,11 @@ tasks.matching { it.name == 'runMenuSelfTest' }.configureEach {
 if ((findProperty('land') ?: '').toString().startsWith('opening')) tasks.matching { it.name == 'runHubSelfTest' }.configureEach {
     def saves = file('build/selftest/hub/saves'), players = file('build/selftest/home-hubSelfTest/players')
     doFirst { saves.deleteDir(); players.deleteDir() }
+}
+
+// The licenses travel with the mod (docs/LICENSING.md).
+tasks.named('jar') {
+    from('LICENSE', 'LICENSE-EXCEPTION.md', 'ASSETS-LICENSE.md')
 }
 
 tasks.withType(JavaCompile).configureEach {

@@ -10,7 +10,9 @@ import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
 import com.killclaude.rooms.content.onboarding.Onboarding;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.world.level.block.Blocks;
 
 /** A run that starts at a boss, for every boss of the game (docs/BOSSES.md). Fills itself from the layers. */
@@ -35,6 +37,9 @@ public final class BossStation extends BasicStation {
         out.add(StationButton.command("finale_b", "The Tutorial 2", "rails, crate", "killclaude run boss finale_b"));
         out.add(StationButton.command("finale_c", "The Tutorial 3", "plate, wheel", "killclaude run boss finale_c"));
         out.add(StationButton.command("finale_d", "The Tutorial 4", "kegs, sign", "killclaude run boss finale_d"));
+        // Two worlds may share one while either has none of its own yet.
+        Set<String> had = new HashSet<>();
+        out.removeIf(button -> !had.add(button.id()));
         return out;
     }
 }

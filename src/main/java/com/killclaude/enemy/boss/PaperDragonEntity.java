@@ -19,10 +19,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 /**
- * The Paper Dragon's own head, boss of the branch of that name (docs/layers/fine_print/PAPER_DRAGON.md §4). The head is built of blocks
- * and lies at one side of its court; this is its face, and what gets hit.
+ * The Paper Dragon's own head, boss of the branch of that name (docs/layers/fine_print/PAPER_DRAGON.md §4). It comes out of the dragon's
+ * back at one side of its court, on a neck of paper hoops that the renderer lays from the head to {@link #neckBase}.
  *
  * <p>It opens to its own breath. Before it breathes, creases in the court floor show white and then stand up. A fold that stands on the
  * line of its breath, close to its nose, sends the breath back: the plates come off and it lies open for 6 s. Any other fold only
@@ -67,8 +68,8 @@ public class PaperDragonEntity extends BossEntity implements FloorMarks {
         /** Where its nose is, on the floor, with the head at this quarter: 0 north, then clockwise. */
         Vec3 nose(int quarter);
 
-        /** Lays the head at this quarter, with its plates on or off. */
-        void head(int quarter, boolean open);
+        /** Where its neck leaves the body, with the head at this quarter. */
+        Vec3 neck(int quarter);
 
         /** Shows white the creases that will rise for a breath from this quarter. */
         void warn(int quarter, int round, int breath);
@@ -87,7 +88,15 @@ public class PaperDragonEntity extends BossEntity implements FloorMarks {
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK = SynchedEntityData.defineId(PaperDragonEntity.class, EntityDataSerializers.BYTE);
 
+    private static final EntityDataAccessor<Vector3f> DATA_NECK = SynchedEntityData.defineId(PaperDragonEntity.class, EntityDataSerializers.VECTOR3);
+    /** How far round the court it goes in a tick, in degrees. */
+    private static final float ROUND_COURT = 3;
+
     private @Nullable Arena arena;
+    /** How far it still has to go to its quarter. */
+    private float behind;
+    /** The client's, for the pictures between two ticks. */
+    private @Nullable Vec3 neckNow, neckBefore;
     private int attackIn = 50, restFor, actions, breaths, quarter, lowerIn = -1;
     private boolean turnedBack;
 
@@ -115,7 +124,9 @@ public class PaperDragonEntity extends BossEntity implements FloorMarks {
                 }
 
                 @Override
-                public void head(int quarter, boolean open) {}
+                public Vec3 neck(int quarter) {
+                    return here.add(0, -1.5, -11);
+                }
 
                 @Override
                 public void warn(int quarter, int round, int breath) {}
@@ -154,13 +165,13 @@ public class PaperDragonEntity extends BossEntity implements FloorMarks {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_ATTACK, (byte) 0);
+        builder.define(DATA_NECK, new Vector3f());
     }
 
     @Override
     protected void startRound(int round) {
         actions = 0;
         arena().lower();
-        arena().head(quarter, false);
         next(ROUND_PAUSE);
     }
 
@@ -171,7 +182,6 @@ public class PaperDragonEntity extends BossEntity implements FloorMarks {
     }
 
     private void open() {
-        arena().head(quarter, true);
         lowerIn = 24;
         playEnemySound(SoundEvents.ANVIL_LAND, 1.4f, 0.7f);
         playEnemySound(SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 1.2f, 0.6f);
@@ -207,17 +217,46 @@ public class PaperDragonEntity extends BossEntity implements FloorMarks {
     @Override
     public void tick() {
         super.tick();
+        if (level().isClientSide) {
+            neckBefore = neckNow;
+            neckNow = new Vec3(entityData.get(DATA_NECK));
+        }
         if (!(level() instanceof ServerLevel) || !isAlive()) return;
+        behind = Math.max(0, behind - ROUND_COURT);
+        entityData.set(DATA_NECK, onTheWay(arena().neck(quarter)).toVector3f());
         if (lowerIn >= 0 && lowerIn-- == 0) arena().lower();
         if (isFreed()) return;
         EnemyState state = getEnemyState();
         // The face goes where the head lies; a snap takes it forward for a moment.
         if (state != EnemyState.ATTACK || attackKind() != Attack.SNAP) {
-            Vec3 at = nose();
+            Vec3 at = onTheWay(nose());
             Vec3 left = at.subtract(position());
-            double step = Math.min(left.length(), 0.6);
+            double step = Math.min(left.length(), 1.0);
             if (left.length() > 1.0e-3) setPos(position().add(left.scale(step / left.length())));
         }
+    }
+
+    /** This place, as far back round the court as the head still is. */
+    private Vec3 onTheWay(Vec3 at) {
+        if (behind <= 0) return at;
+        Vec3 centre = arena().centre();
+        return centre.add(at.subtract(centre).yRot(behind * Mth.DEG_TO_RAD));
+    }
+
+    /** Where the neck ends in the body, for whoever draws it. Null until the server has said. */
+    public @Nullable Vec3 neckBase(float partialTick) {
+        if (neckNow == null || neckNow.lengthSqr() == 0) return null;
+        return neckBefore == null || neckBefore.lengthSqr() == 0 ? neckNow : neckBefore.lerp(neckNow, partialTick);
+    }
+
+    /** Its neck holds it: free, it stays where it is. */
+    @Override
+    public void setPerch(Vec3 perch) {}
+
+    /** Never further round than a head on a neck can. */
+    @Override
+    protected void turnTo(float yaw, float degrees) {
+        super.turnTo(inward() + Mth.clamp(Mth.wrapDegrees(yaw - inward()), -70, 70), degrees);
     }
 
     @Override
@@ -270,18 +309,16 @@ public class PaperDragonEntity extends BossEntity implements FloorMarks {
             }
             case STUNNED -> {
                 if (ticks < STUN_TICKS) return;
-                arena().head(quarter, false);
                 next(35);
             }
             default -> enter(EnemyState.IDLE);
         }
     }
 
-    /** Turns its face to a player, but never further than a head on a neck can. */
+    /** Turns its face to a player. */
     private void follow(Player player, float degrees) {
         Vec3 to = player.position().subtract(nose());
-        float wanted = inward() + Mth.clamp(Mth.wrapDegrees(yawOf(to.x, to.z) - inward()), -70, 70);
-        turnTo(wanted, degrees);
+        turnTo(yawOf(to.x, to.z), degrees);
     }
 
     private Attack choose(Player player) {
@@ -306,7 +343,7 @@ public class PaperDragonEntity extends BossEntity implements FloorMarks {
             // In the last round it goes somewhere else to breathe, and says where at once.
             if (round() == ROUNDS) {
                 quarter = (quarter + 1) % 4;
-                arena().head(quarter, false);
+                behind = 90;
                 playEnemySound(SoundEvents.BUNDLE_DROP_CONTENTS, 2f, 0.5f);
             }
             arena().warn(quarter, round(), breaths);

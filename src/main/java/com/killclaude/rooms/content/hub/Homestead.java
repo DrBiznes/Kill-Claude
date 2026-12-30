@@ -68,7 +68,7 @@ public final class Homestead {
             plot("gate", Kind.LANDMARK, 0, GATE, -98, 16, Direction.SOUTH),
             plot("claude_house", Kind.LANDMARK, -66, YARD + 1, -2, 16, Direction.EAST),
             plot("campfire", Kind.LANDMARK, -14, YARD - 1, 44, 6, Direction.EAST),
-            plot("hub_monument", Kind.LANDMARK, 17, YARD, 31, 7, Direction.WEST),
+            plot("world_workshop", Kind.LANDMARK, 17, YARD, 31, 11, Direction.WEST),
             plot("class_hall", Kind.LANDMARK, 50, YARD, 14, 16, Direction.WEST),
             plot("range", Kind.LANDMARK, 90, MEADOW - 1, -18, 18, Direction.WEST),
             plot("storage", Kind.LANDMARK, 44, YARD, -24, 11, Direction.SOUTH),
@@ -87,7 +87,7 @@ public final class Homestead {
             plot("sonnet_37", Kind.EASTER_EGG, -124, LANDING + 3, 63, 9, Direction.EAST),
             plot("haiku", Kind.EASTER_EGG, -104, LANDING + 4, 32, 4, Direction.WEST),
             plot("opus_4", Kind.EASTER_EGG, -130, LANDING + 4, 37, 8, Direction.EAST),
-            plot("tube_yard", Kind.TRAVEL, 16, YARD, -17, 3, Direction.NORTH),
+            plot("tube_yard", Kind.TRAVEL, 16, YARD, -17, 3, Direction.SOUTH),
             plot("tube_gate", Kind.TRAVEL, 21, GATE - 2, -80, 3, Direction.WEST),
             plot("tube_ranch", Kind.TRAVEL, 77, MEADOW - 1, 7, 3, Direction.WEST),
             plot("tube_old_town", Kind.TRAVEL, -94, LANDING + 4, 38, 3, Direction.NORTH),
@@ -95,23 +95,15 @@ public final class Homestead {
             plot("ledge", Kind.TRAVEL, -74, LEDGE, -91, 7, Direction.SOUTH),
             plot("mine_yard", Kind.EASTER_EGG, 34, GATE, -103, 6, Direction.WEST),
             plot("fishing_spot", Kind.EASTER_EGG, -62, UPLAND, -70, 3, Direction.EAST),
-            plot("spare_yard", Kind.LANDMARK, -20, YARD, -24, 8, Direction.EAST),
+            plot("spare_yard", Kind.LANDMARK, -20, YARD, -24, 10, Direction.EAST),
             // Claude's building site. The plan leaves it bare: what stands there he puts down himself.
             plot("claude_site", Kind.LANDMARK, -13, YARD, -11, 4, Direction.EAST),
-            plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 9, Direction.SOUTH),
-            // Along the last climb: a worktable each, with a model of a world on it. In no order, and not as many as there are worlds.
-            plot("table_1", Kind.LANDMARK, 9, 126, -38, 2, Direction.WEST),
-            plot("table_2", Kind.LANDMARK, -10, 128, -42, 2, Direction.EAST),
-            plot("table_3", Kind.LANDMARK, 9, 131, -48, 2, Direction.WEST),
-            plot("table_4", Kind.LANDMARK, -9, 135, -62, 2, Direction.EAST),
-            plot("table_5", Kind.LANDMARK, 9, 135, -65, 2, Direction.WEST),
-            plot("table_6", Kind.LANDMARK, -9, 136, -70, 2, Direction.EAST),
-            plot("table_7", Kind.LANDMARK, 9, 137, -73, 2, Direction.WEST));
+            plot("spare_east", Kind.LANDMARK, 116, MEADOW + 2, -44, 12, Direction.SOUTH));
 
     /** Plots with something on them. Add yours here when you build it: the level check then stops holding it free. */
-    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "workshop", "museum", "trophies", "lighthouse", "spare_yard", "claude_house", "post_office", "campfire", "hub_monument", "beacon",
-            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage", "table_1", "table_2", "table_3", "table_4",
-            "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "vend", "red_bridge_north", "red_bridge_south", "fishing_spot", "ranch", "claude_site");
+    private static final java.util.Set<String> BUILT = java.util.Set.of("landing", "gate", "class_hall", "range", "workshop", "museum", "lighthouse", "spare_yard", "claude_house", "post_office", "campfire", "world_workshop", "beacon",
+            "tube_yard", "tube_gate", "tube_ranch", "tube_old_town", "tube_lighthouse", "ledge", "storage", 
+            "claude_2", "opus_3", "sonnet_35", "opus_35", "sonnet_37", "haiku", "opus_4", "vend", "red_bridge_north", "red_bridge_south", "fishing_spot", "ranch", "claude_site", "spare_east");
 
     public static Plot plot(String id) {
         return PLOTS.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("No plot " + id));
@@ -135,6 +127,7 @@ public final class Homestead {
         Sculpt s = site.sculpt;
         Land land = shape();
         land.build(s, Wilds.SKIN);
+        rim(s);
         beaches(s, land);
         Underground.mine(site, s);
         plots(s);
@@ -147,16 +140,20 @@ public final class Homestead {
         Wilds.undergrowth(s, land);
         Cracks.draw(s, land, before);
         HubLanding.build(site, before);
+        HubKits.build(site, before);
         HubGate.build(site, before);
-        HubClassHall.build(site, before);
+        HubStorage.build(site, before);
+        HubPond.build(site);
         HubRange.build(site, before);
+        HubArena.build(site, before);
         HubClaudeHouse.build(site, before);
         HubStudy.build(site, before);
         HubPostOffice.build(site, before);
-        HubCorners.build(site, before);
+        HubCampfire.build(site, before);
+        HubWorlds.build(site, before);
+        HubBeacon.build(site, before);
         HubWorkshop.build(site, before);
         HubMuseum.build(site, before);
-        HubTrophies.build(site, before);
         HubLighthouse.build(site, before);
         HubKeepers.build(site, before);
         HubOldTown.build(site, land);
@@ -164,11 +161,11 @@ public final class Homestead {
         HubRedBridge.build(site, land, before);
         HubOddments.build(site, before);
         HubTubes.build(site, land, before);
-        HubStorage.build(site, before);
-        HubTables.build(site);
+        HubLedge.build(site, land, before);
         HubLives.build(site, before);
         HubPeople.build(site);
         HubHost.build(site);
+        walks(site, land);
         PLOTS.stream().filter(p -> !BUILT.contains(p.id())).forEach(site.plots::add);
         Plot in = plot("landing");
         site.arrival("in", in.x() + 0.5, in.y() + 1, in.z() + 0.5, 180);
@@ -190,19 +187,17 @@ public final class Homestead {
         place(site, "post_office", Items.WRITABLE_BOOK);
         place(site, "claude_house", Items.RED_BED);
         place(site, "campfire", Items.CAMPFIRE);
-        place(site, "hub_monument", Items.ORANGE_WOOL);
-        place(site, "class_hall", Items.IRON_SWORD);
+        place(site, "world_workshop", Items.CRAFTING_TABLE);
+        place(site, "class_hall", Items.CHEST);
         place(site, "range", Items.TARGET);
-        place(site, "storage", Items.CHEST);
-        place(site, "trophies", Items.GOLDEN_HELMET);
+        place(site, "spare_east", Items.SHIELD);
+        site.place("kits", HubKits.MIDDLE.x, HubKits.MIDDLE.y, HubKits.MIDDLE.z, Items.IRON_SWORD);
         place(site, "museum", Items.SKELETON_SKULL);
         place(site, "ranch", Items.LEAD);
         place(site, "workshop", Items.LEVER);
         place(site, "lighthouse", Items.LANTERN);
         place(site, "beacon", Items.BEACON);
         place(site, "spare_yard", Items.BELL);
-        // One for all the worktables, on the path between them: how many there are is nobody's business.
-        site.place("worlds", 0.5, 130, -44, Items.CRAFTING_TABLE);
         // One for the whole lane, in the middle of it.
         site.place("old_town", -94, LANDING + 5, 38, Items.COBBLESTONE);
     }
@@ -222,15 +217,17 @@ public final class Homestead {
             // From the landing up through the yard to the gate.
             new Road(BROAD, 6, new double[][] {{0, 76, LANDING}, {0, 66, LANDING + 1}, {1, 44, YARD - 1}, {0, 28, YARD}, {0, -16, YARD}, {0, -31, YARD + 2}, {0, -54, UPLAND}, {0, -70, UPLAND + 2}, {0, -84, GATE}}),
             // West along the shore through the old town, up to the workshop, and home round the fields.
-            new Road(PATH, 5, new double[][] {{-2, 74, LANDING}, {-28, 77, LANDING + 1}, {-52, 74, LANDING + 1}, {-68, 71, LANDING + 1}, {-86, 63, LANDING + 2}, {-108, 50, LANDING + 3}, {-116, 32, LANDING + 4}, {-112, 12, YARD + 1}, {-101, 0, YARD + 2}}),
+            // It leaves the main road north of the landing's arch: a mast of it stood on this one.
+            new Road(PATH, 5, new double[][] {{-2, 70, LANDING + 1}, {-14, 73, LANDING + 1}, {-28, 77, LANDING + 1}, {-52, 74, LANDING + 1}, {-68, 71, LANDING + 1}, {-86, 63, LANDING + 2}, {-108, 50, LANDING + 3}, {-116, 32, LANDING + 4}, {-112, 12, YARD + 1}, {-101, 0, YARD + 2}}),
             new Road(PATH, 5, new double[][] {{-101, 0, YARD + 2}, {-88, 17, YARD + 1}, {-66, 19, YARD + 1}, {-50, 14, YARD + 1}, {-46, -1, YARD + 1}}),
             new Road(PATH, 5, new double[][] {{0, -4, YARD}, {-24, -3, YARD}, {-46, -1, YARD + 1}}),
             // East: classes, storage, the range and the ranch.
             new Road(PATH, 5, new double[][] {{0, 13, YARD}, {33, 14, YARD}}),
             new Road(PATH, 5, new double[][] {{0, -8, YARD}, {30, -8, YARD}, {60, -7, YARD}, {74, -10, MEADOW - 1}}),
             new Road(PATH, 5, new double[][] {{71, -8, MEADOW - 1}, {71, 20, MEADOW - 1}, {77, 36, MEADOW}}),
-            new Road(TRAIL, 5, new double[][] {{74, 5, MEADOW - 1}, {106, 5, MEADOW}, {118, -14, MEADOW + 1}, {116, -34, MEADOW + 2}}),
-            // South-east: trophies, museum, the strait and the light.
+            // North of the tube station, which stood on its first blocks.
+            new Road(TRAIL, 5, new double[][] {{73, -1, MEADOW - 1}, {90, 2, MEADOW}, {106, 5, MEADOW}, {118, -14, MEADOW + 1}, {116, -34, MEADOW + 2}}),
+            // South-east: the old trophy plot, museum, the strait and the light.
             new Road(PATH, 5, new double[][] {{0, 44, YARD - 1}, {27, 49, YARD - 1}}),
             new Road(PATH, 5, new double[][] {{0, 64, LANDING + 1}, {30, 68, LANDING + 2}, {52, 73, YARD - 3}, {68, 75, YARD - 2}, {82, 75, YARD}, {85, 80, YARD}, {93, 104, SEA + 6}, {98, 110, SEA + 7}}),
             new Road(TRAIL, 4, new double[][] {{93, 106, SEA + 6}, {107, 105, SEA + 5}}),
@@ -259,7 +256,7 @@ public final class Homestead {
                 new double[] {46, -142, 180}, new double[] {92, -138, 158}, new double[] {132, -116, 164}, new double[] {152, -70, 142});
         land.swells(29, 7, 0.4);
 
-        land.roads();
+        land.roads().kerbs();
         for (Road road : ROADS) land.road(road.wide(), road.shoulder(), road.points());
 
         for (Plot p : PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 5 ? 3 : 6);
@@ -283,6 +280,24 @@ public final class Homestead {
     private static final double[][] ROCKS = {{-150, 146, 9, 7}, {-128, 164, 5, 4}, {52, 172, 6, 5}, {172, 70, 8, 9}, {164, 92, 4, 3}, {176, -128, 7, 14}, {-176, -40, 7, 8}, {-168, -58, 4, 4}, {-20, -190, 6, 12}};
 
     // ---- Ground ----------------------------------------------------------------------------------
+
+    /**
+     * The sea out to the edge of the last chunks. The land is an odd number of blocks across, so its last row in the east and in the
+     * south is the first of a new chunk, and a level is put into the world in whole chunks: the other fifteen rows were air down to
+     * the stone, a dry trench in the sea, and gray on the map. They get what the last row has.
+     */
+    private static void rim(Sculpt s) {
+        int end = (HALF | 15) + 1;
+        for (int a = HALF + 1; a < end; a++) {
+            for (int b = -HALF; b < end; b++) {
+                for (int y = 0; y <= SEA; y++) {
+                    BlockState east = s.v.get(HALF, y, Math.min(b, HALF)), south = s.v.get(Math.min(b, HALF), y, HALF);
+                    if (east != null) s.v.set(a, y, b, east);
+                    if (south != null) s.v.set(b, y, a, south);
+                }
+            }
+        }
+    }
 
     /** Sand from the water up to the first grass. */
     private static void beaches(Sculpt s, Land land) {
@@ -411,6 +426,29 @@ public final class Homestead {
         }
     }
 
+    /** A camera every dozen blocks along every road, at eye height, looking up the road. Only when asked for: {@code levelViews -Plevel=homestead '-Pviews=walk_*'} walks them all. */
+    private static void walks(Site site, Land land) {
+        if (!System.getProperty("killclaude.views.only", "").contains("walk")) return;
+        for (int r = 0; r < ROADS.size(); r++) {
+            double[][] points = ROADS.get(r).points();
+            int shot = 0;
+            double since = 12;
+            for (int p = 0; p + 1 < points.length; p++) {
+                double[] a = points[p], b = points[p + 1];
+                double length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+                for (double step = 0; step < length; step++, since++) {
+                    if (since < 12) continue;
+                    since = 0;
+                    double x = a[0] + (b[0] - a[0]) * step / length, z = a[1] + (b[1] - a[1]) * step / length, ahead = Math.min(length, step + 9) / length;
+                    double lx = a[0] + (b[0] - a[0]) * ahead, lz = a[1] + (b[1] - a[1]) * ahead;
+                    int y = land.top((int) Math.floor(x), (int) Math.floor(z)), ly = land.top((int) Math.floor(lx), (int) Math.floor(lz));
+                    if (y == Land.NONE || ly == Land.NONE) continue;
+                    site.camera("walk_" + r + "_" + shot++, x, y + 3.2, z, lx, ly + 1, lz);
+                }
+            }
+        }
+    }
+
     private static void cameras(Site site) {
         site.camera("seam", 21, 122.5, 66, 15.5, 116, 54).camera("seam_road", -35, 125, -9, -31, 119, 4);
         site.camera("arrival", 0.5, 116.7, 84.5, 0, 131, -60).camera("meet", 0.5, 116, 93.5, 0.5, 115.2, 84).camera("hero", 150, 200, 190, -6, 126, -14).camera("hero_west", -190, 190, 150, -10, 126, -20)
@@ -418,7 +456,7 @@ public final class Homestead {
                 .camera("beacon", 84, 163, -58, -30, 118, 40).camera("ledge", -72, 179, -84, 20, 112, 70).camera("fall", -24, 122, -20, -39, 128, -48).camera("lake", -10, 141, -56, -52, 140, -100)
                 .camera("old_town", -58, 118, 73, -104, 120, 66).camera("old_town_end", -112, 122, 20, -110, 116, 64).camera("fields", -52, 128, 24, -78, 118, 44).camera("ranch", 74, 128, 30, 112, 124, 40)
                 .camera("strait", 76, 124, 72, 100, 118, 116).camera("light", 108, 126, 132, 40, 112, 70).camera("coast_east", 200, 132, 60, 120, 118, 40).camera("coast_south", 30, 122, 200, 0, 124, 60).camera("coast_north", 80, 150, -270, 20, 140, -140).camera("coast_west", -205, 128, 40, -120, 122, 20)
-                .camera("out_south", 0, 131, 40, 6, 122, 200).camera("out_beach", -30, 116, 104, -60, 116, 260).camera("out_beacon", 78, 162, -60, 200, 128, 30).camera("tables", 1.5, 126, -24, 2, 133, -56)
+                .camera("out_south", 0, 131, 40, 6, 122, 200).camera("out_beach", -30, 116, 104, -60, 116, 260).camera("out_beacon", 78, 162, -60, 200, 128, 30)
                 .camera("mine_in", 32, 141, -100, 34, 137, -124).camera("mine_hall", 35.5, 134.5, -125, 24, 128, -136).camera("mine_out", 43.5, 121, -160, 43.5, 116, -190).camera("horizon", -20, 119, 96, 40, 104, 240).camera("geode", 43.5, 121.4, -151, 51, 120.5, -146);
     }
 }

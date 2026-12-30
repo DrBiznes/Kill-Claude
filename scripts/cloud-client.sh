@@ -27,5 +27,10 @@ for dir in "${dirs[@]}"; do
         renderDistance:8 graphicsMode:0 pauseOnLostFocus:false tutorialStep:none > "$dir/options.txt"
 done
 
+# Some cloud processors report AVX-512 VNNI without the plain AVX form of it. Mesa's software renderer then writes an instruction
+# the processor doesn't have, and the client dies with SIGILL on the first frame of a world. Plain AVX avoids it.
+if grep -qm1 avx512_vnni /proc/cpuinfo 2>/dev/null && ! grep -qm1 '\bavx_vnni\b' /proc/cpuinfo; then
+    export GALLIUM_OVERRIDE_CPU_CAPS="${GALLIUM_OVERRIDE_CPU_CAPS:-avx}"
+fi
 export ALSOFT_DRIVERS=null  # no sound card
-exec xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew "${@:-runPlayground}" --console=plain
+exec xvfb-run -a -s "-screen 0 ${KC_SCREEN:-1280x720}x24" ./gradlew "${@:-runPlayground}" --console=plain

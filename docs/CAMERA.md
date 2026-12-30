@@ -52,13 +52,14 @@ Some places are a picture you walk about in: a strip three blocks deep in front 
 
 ## 4. Films
 
-A film starts wherever the camera is and ends in the player's own view, so there is never a cut. Meanwhile the HUD is gone, bars close in, and the controls rest. Jump skips it.
+A film starts wherever the camera is and ends in the player's own view, so there is never a cut. Meanwhile the HUD is gone, bars close in, and the controls rest. Only a boss's film can be skipped (§4a).
 
 | Film | When | What |
 |---|---|---|
-| `EntranceFilm`, 2.3 s | Going on from picking a class (LOBBY §1) | From in front of the party up over your shoulder and into your eyes, while you turn round to the hub |
+| `EntranceFilm`, 2.3 s | Going on from picking a class (LOBBY §1) | From in front of the party up over your shoulder and into your eyes, while you turn round to the hub. Can't be skipped: it is the way from the lobby's picture into your eyes |
 | `GateFilm`, 3.4 s | The gate takes the party (HUB §8a) | Steps out of you, shows you before the light, then flies into it as it closes over the screen. If something is in the way, or the gate is far off, it only rises and looks. Can't be skipped |
 | `ArrivalFilm`, 1.7 s | The light opens on the other side | From above and behind into your eyes. You can walk already. Left out under a low ceiling |
+| `LeaveFilm`, 0.9 s and then as long as the light is shut | The party goes on to the next layer (§4d) | Steps out of you, up and behind, so you see yourself go. `ArrivalFilm` brings it back on the other side. Can't be skipped |
 | `BossFilm`, about 4 s (6 s for The Tutorial) | A boss comes in for the first time | Three parts with cuts between them, different for every boss (§4a) |
 
 - **Nobody pays for a boss's film.** The boss does nothing and can't be hurt until it is up, and nothing at all hurts whoever was shown the film until then (`Films.shielded`). Only players within 64 blocks who aren't watching get it.
@@ -68,6 +69,10 @@ A film starts wherever the camera is and ends in the player's own view, so there
 ## 4a. A boss comes in
 
 **Asked for** (james, 2026-12-28): the intros were "very weak", and the camera can do more than they used. He watches them with friends and on every run, so they stay short and can be skipped. How each is shot is Claude's call.
+
+**The boss looks at the party.** Every picture is shot from the players' side of it, so when it comes in it is turned to where they stand (`BossEntity.facePartyFor`, from `Films.bossEnters` and before `BossBattle` adds it to the world). Until
+2026-12-29 a level always put its boss down looking north, and whoever came from the north saw its back in every picture (james: "facing away from the camera when clearly they should be looking at the camera"). One that hangs on something goes
+round it (`faceFilm`), and one that is only seen from one side stays as it was put.
 
 **Three parts, and a cut between them.** A film still begins in the player's eyes and ends there without a cut. The cuts are inside it.
 
@@ -81,11 +86,26 @@ A film starts wherever the camera is and ends in the player's own view, so there
 - **The shots** use what the camera can do beyond standing somewhere: a crash zoom, a zoom against the camera's own move (the room closes in behind the boss), a crooked picture that comes straight, one that turns right over, a swing, a rush along the floor, a turn down from above.
 - **A shot is two `Key`s** and how the camera gets from one to the other. Places are given in the boss's own sizes, measured on its model and not its hit box, so one shot fits a small boss and a tall one. Round the boss the camera goes in an arc.
 - **Walls.** Every shot is checked from the boss to the camera. All of a film is mirrored if the other side is freer, and a shot that still doesn't fit is pulled in, but never into the boss.
-- **Jump really skips.** The boss waits out of sight, and afterwards with its name, only for as long as somebody still watches (`BossEntity.film`, `FilmSeenPayload`). A party that all skip, or that has boss intros off, has it up after its two seconds, as before.
+- **A party skips together** (james, 2026-12-29: "it should wait for everyone to skip"). Jump is a say, not a skip. The corner reads how many of those watching have pressed it, and the film ends for all of them at once when that is everybody (`BossEntity.votes`, `Films.skip`). Alone, that is at once. Whoever has left, has died, has boss intros off or has seen it to its end isn't asked. Until then the boss waits out of sight, and afterwards with its name, only for as long as somebody still watches. This is the rule for any film a party watches together and can skip. The boss's is the only one so far. Two real games try it: `runRunSelfTest -Pguest=film` with `runRunGuest`.
 - **The name** was one of Minecraft's titles before the boss was there. Now it belongs to the film (`BossCard`). Whoever skips before it, has intros off, is too far off or only watches gets the title as before.
 - **A pose for the name.** In the last part the boss holds the wind-up of the attack it is known for (`Intro.pose`: its first attack, or the one named there). A boss that gets an animation made for this moment only needs its name in that list.
 - **The name has a sound** (`NameSound`, [SOUND.md](SOUND.md) §4): a heavy blow and metal that rings on. Nobody has heard it yet.
+- **The fight's song follows the film** ([SOUND.md](SOUND.md) §3c): silent for the place, it begins on the cut to the boss and is at full strength when the name comes down.
 - **Checked in the real rooms** with `KC_SELFTEST_ONLY=intro_arenas`: a robot starts a run at every boss and walks in, or rings the bell. Five it can't start that way yet: the Drop Tower, The Snow Globe, The Ice Hotel, The Pump House and The Collector. Their films were only seen on the playground.
+
+## 4d. From one layer to the next
+
+**Decided** (james, 2026-12-29: "a simple teleport disappear animation or something like ror2 does it after talking to the keeper and the loading is done"). How it looks is Claude's call.
+
+Once the Keeper was asked and the next layer stands, nobody is cut from one place to the other:
+
+1. **Sparks gather** round each of the party for 1.5 s while the camera steps out of you (`LeaveFilm`). Nobody can move, and nothing hurts them from here until 3 s after they land (`Films.crossing`).
+2. **One after the other they go,** 0.2 s apart: drawn thin and tall for a moment, then a flash and a beam upwards, and they are not there any more. Everybody sees everybody go.
+3. **Light closes over your screen** from the moment you are gone, shut 0.7 s after the last of the party. Then the server moves the party (`RunManager.cross`).
+4. **On the other side** the light waits until the land around is drawn, 1.5 s at most, and opens in 0.9 s while `ArrivalFilm` comes back into your eyes. One after the other the party comes down the way it went: beam, flash, thin and tall, there. You can walk at once.
+5. **The layer's name** is sent when the party is moved, as before. It isn't drawn while the light covers the screen, and its time starts when the light opens. Whatever else writes over the whole screen should ask `CameraClient.crossing()` and wait too.
+
+The server only says who goes and when (`Films.leave`, which returns the ticks to wait, and `Films.land`; `FilmPayload` `LEAVE` and `LAND`). Everything seen and heard is made on each client in `camera/client/Crossing`: the particles, the sounds, the players not being drawn, the light. A party of one waits 2.2 s before it is moved, a party of four 2.8 s. If the next layer never takes them, the light opens again after 8 s, and a change of dimension forgets all of it.
 
 ## 5. Options
 
@@ -93,5 +113,5 @@ A film starts wherever the camera is and ends in the player's own view, so there
 
 ## 6. Trying it
 
-The playground's **CAMERA** board (Moves) has every shake and film on a button, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arenas` plays each where the boss really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, walks, stands
+The playground's **CAMERA** board (Moves) has every shake and film on a button, with **To the next layer** for §4d where you stand, and **BOSS INTROS** (Worlds and bosses) has every boss's: it comes in where you look, with no fight. `KC_SELFTEST_ONLY=intros` plays them all and skips one (`KC_INTRO=<boss>` for a single one), `intro_arenas` plays each where the boss really comes in. `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=camera` presses V and F5, walks, stands
 at a wall, plays and skips the films, and lets a boss come in. `KC_SELFTEST_ONLY=camera_use` plays with V on: guns and a wand that must hit, a scope, the chairlift, a Guardian. `camera_bodies` puts it beside a physics object. The entrance and the gate as they really are: `runHubSelfTest`.

@@ -14,6 +14,7 @@ import com.killclaude.run.kits.Loadouts;
 import com.killclaude.run.kits.StartingSet;
 import com.killclaude.world.ArenaSession;
 import com.killclaude.world.hub.host.HubClaude;
+import com.killclaude.world.hub.kits.KitStall;
 import com.killclaude.world.Home;
 import com.killclaude.world.Playground;
 import com.killclaude.world.hub.gate.GateCall;
@@ -105,8 +106,9 @@ public final class Hub {
         bus.addListener((ServerTickEvent.Post event) -> tick(event.getServer()));
         LandWalk.init(bus);
         StorageHall.init(bus);
+        KitStall.init(modBus);
         HubShows.init(modBus);
-        TrainingGround.init(bus);
+        TrainingGround.init(modBus, bus);
         Study.init(bus);
         GateCall.init(bus);
         OddPlaces.init(bus);
@@ -210,6 +212,7 @@ public final class Hub {
             if (level.players().isEmpty() || !LandWalk.stands(after)) continue;
             if (now % 20 == 0) people(level, HubLayout.LAND, after);
             if (now % 20 == 0) TrainingGround.stock(level);
+            if (now % 20 == 0) StorageHall.cats(level);
         }
     }
 
@@ -233,7 +236,7 @@ public final class Hub {
         player.getFoodData().setSaturation(5);
         player.getFoodData().setExhaustion(0);
         if (now % 20 == 0) {
-            if (player.getHealth() < player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+            if (player.getHealth() < player.getMaxHealth() && !TrainingGround.sore(player) && !com.killclaude.world.hub.arena.Arena.fights(player)) player.setHealth(player.getMaxHealth());
         }
     }
 
@@ -263,7 +266,7 @@ public final class Hub {
         for (HubLayout.Dummy post : layout.dummies()) {
             Vec3 at = layout.world(post.at()), to = layout.world(post.to());
             // Each on its own: the edge of what is loaded can run between them.
-            if (!level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at)) || dummies.stream().anyMatch(d -> d.standsFor(at))) continue;
+            if (!TrainingGround.stands(post) || !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(at)) || dummies.stream().anyMatch(d -> d.standsFor(at))) continue;
             PracticeDummy dummy = DUMMY.get().create(level);
             if (dummy == null) return;
             dummy.post(at, to, post.seconds(), post.yaw());
@@ -300,7 +303,7 @@ public final class Hub {
         claude.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 1.2f);
         StartingSet set = StartingSet.byId(role);
         if (set != null) {
-            teach(player, claude, set);
+            KitStall.open(player, set);
             return;
         }
         if (role.equals(HOST)) ask(player, claude);
@@ -313,15 +316,6 @@ public final class Hub {
 
     private static void say(ServerPlayer player, Component line) {
         player.sendSystemMessage(Says.chat(line, false));
-    }
-
-    private static void teach(ServerPlayer player, ClaudeEntity claude, StartingSet set) {
-        boolean same = Loadouts.hasChosen(player) && Loadouts.get(player) == set;
-        Loadouts.choose(player, set);
-        claude.swing(InteractionHand.MAIN_HAND, true);
-        speak(player, claude, Component.translatable("killclaude.hub.teach." + set.id() + (same ? ".again" : "")));
-        player.sendSystemMessage(Component.translatable("killclaude.hub.class", set.displayName()).withStyle(ChatFormatting.GRAY));
-        ((ServerLevel) player.level()).sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1, player.getZ(), 12, 0.4, 0.6, 0.4, 0);
     }
 
     /** His start screen ({@link GateCall}). */

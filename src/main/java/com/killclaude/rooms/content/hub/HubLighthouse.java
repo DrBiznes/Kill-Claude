@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The lighthouse (docs/HUB.md §2): stats. The keeper lives in the cottage at its foot and writes a log of every run; the
@@ -30,6 +31,8 @@ public final class HubLighthouse {
     private static final int TX = CX + 3, TZ = CZ, TOP = F + 28;
     private static final int X0 = CX - 8, X1 = CX - 1, Z0 = CZ - 3, Z1 = CZ + 3;
 
+    /** The middle of the lamp. At night its beam goes round from here ({@code client/sky/HubNight}). */
+    public static final Vec3 LAMP = new Vec3(TX + 0.5, TOP + 8, TZ + 0.5);
     /** The open book. Whoever uses it reads the log of their own runs ({@code world/hub/keepsakes/client/LogBook}). */
     public static final BlockPos LOG = new BlockPos(X0 + 2, F + 1, Z1 - 2);
     /** The shelves, one row over the other. Each player sees a book in them for every run they finished. */

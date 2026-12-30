@@ -1,0 +1,15 @@
+{
+  "entity.killclaude.stamp_mill": "The Stamp Mill",
+  "killclaude.boss.stamp_mill.sub": "One, two, three, four, five",
+  "killclaude.boss.stamp_mill.enter": "It crushed ore to a steady beat, all day. Somebody bolted a flywheel on. It isn't meant to walk!",
+  "killclaude.boss.stamp_mill.hint1": "Count its beat. Then cut the fuse to it.",
+  "killclaude.boss.stamp_mill.hint1.plain": "Set a stick at its feet so that it goes off just as a stamp comes down.",
+  "killclaude.boss.stamp_mill.hint2": "It walks now. Lay the stick where it's going.",
+  "killclaude.boss.stamp_mill.hint2.plain": "Set a stick ahead of it, timed to go off as a stamp comes down over it.",
+  "killclaude.boss.stamp_mill.hint3": "Two at a time now. One of them glows.",
+  "killclaude.boss.stamp_mill.hint3.plain": "Only the cracked stamp lets a blast in. Time the stick to when that one comes down.",
+  "killclaude.boss.stamp_mill.round1": "Right inside it! Now it's walking, and the beat runs both ways.",
+  "killclaude.boss.stamp_mill.round2": "Two stamps at once. Only the cracked one's weak!",
+  "killclaude.boss.stamp_mill.free": "It would like some ore, please. It has missed the beat.",
+  "killclaude.boss.stamp_mill.cue": "A stick under a falling stamp!"
+}

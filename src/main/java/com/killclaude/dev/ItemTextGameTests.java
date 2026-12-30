@@ -67,10 +67,18 @@ public final class ItemTextGameTests {
     @GameTest(template = "empty", timeoutTicks = 40)
     public static void itemTextsTellTheTruth(GameTestHelper helper) {
         List<String> w = new ArrayList<>();
+        for (Passive pull : List.of(Passive.CLOSE_READING, Passive.BULLET_POINTS, Passive.SPELL_CHECK)) {
+            item(w, pull.id + ".desc", com.killclaude.combat.loot.LootTuning.PULL * 100);
+            copies(w, pull, com.killclaude.combat.loot.LootTuning.PULL * 100);
+        }
         item(w, "headroom.desc", HEADROOM_HP / 2);
         item(w, "headroom.stack", HEADROOM_HP / 2);
         item(w, "low_latency.desc", LOW_LATENCY_SPEED * 100);
         copies(w, Passive.LOW_LATENCY, LOW_LATENCY_SPEED * 100);
+        item(w, "shortcut.desc", SHORTCUT_SPEED * 100);
+        copies(w, Passive.SHORTCUT, SHORTCUT_SPEED * 100);
+        item(w, "turbo_button.desc", TURBO_SPEED * 100);
+        copies(w, Passive.TURBO_BUTTON, TURBO_SPEED * 100);
         item(w, "autocomplete.desc", AUTOCOMPLETE_EVERY, AUTOCOMPLETE_DAMAGE);
         item(w, "autocomplete.more", AUTOCOMPLETE_RANGE);
         item(w, "autocomplete.stack", AUTOCOMPLETE_DAMAGE);
@@ -163,6 +171,11 @@ public final class ItemTextGameTests {
         item(w, "token_limit.desc", LIMIT_CRIT * 100, LIMIT_TOKENS);
         item(w, "token_limit.more", LIMIT_MOST * 100);
         item(w, "token_limit.stack", LIMIT_CRIT * 100, LIMIT_MOST * 100);
+        item(w, "regularization.desc", REGULARIZATION_DAMAGE * 100);
+        item(w, "regularization.more", REGULARIZATION_MOST * 100);
+        item(w, "regularization.stack", REGULARIZATION_DAMAGE * 100, REGULARIZATION_MOST * 100);
+        item(w, "quick_draw.desc", QUICK_DRAW_TICKS / 20.0, QUICK_DRAW_DAMAGE * 100);
+        item(w, "quick_draw.stack", QUICK_DRAW_DAMAGE * 100);
         item(w, "checksum_ring.desc", CHECKSUM_REDUCTION * 100);
         copies(w, Passive.CHECKSUM_RING, CHECKSUM_REDUCTION * 100);
         item(w, "rate_limit_bracelet.desc", RATE_LIMIT_DAMAGE / 2, RATE_LIMIT_WINDOW / 20.0, RATE_LIMIT_CUT * 100);
@@ -193,6 +206,7 @@ public final class ItemTextGameTests {
         item(w, "rate_limiter.desc", ThrownTuning.STASIS_TICKS / 20.0, (ThrownTuning.STASIS_SLOW_AMPLIFIER + 1) * 15);
         item(w, "rate_limiter.more", ThrownTuning.STASIS_RADIUS);
         item(w, "blade.desc", 3, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_LIGHT_DAMAGE, KitTuning.BLADE_CLEAVE_DAMAGE);
+        item(w, "blade.more", KitTuning.RISING_DAMAGE, KitTuning.RISING_COOLDOWN / 20.0);
         item(w, "pointer.desc", 3, MeleeTuning.THRUST_DAMAGE, MeleeTuning.LONG_THRUST_DAMAGE);
         item(w, "pointer.more", MeleeTuning.SKEWER_DAMAGE, MeleeTuning.SKEWER_RECHARGE / 20.0);
         item(w, "tab_shift.desc", 3, MeleeTuning.CUT_DAMAGE, MeleeTuning.CROSS_DAMAGE);
@@ -212,6 +226,24 @@ public final class ItemTextGameTests {
         item(w, "zero_latency.more", MeleeTuning.DRAW_DAMAGE, MeleeTuning.DRAW_REACH, MeleeTuning.DRAW_SHARP_DAMAGE, MeleeTuning.DRAW_RECHARGE / 20.0);
         item(w, "reply_all.desc", ReplyTuning.REPLY_DAMAGE, ReplyTuning.DAMAGE);
         item(w, "reply_all.more", ReplyTuning.COPIES, ReplyTuning.COPY_DAMAGE, ReplyTuning.ROUND_DAMAGE);
+        item(w, "reply_all.big", ReplyTuning.HOLD_TICKS / 20.0, ReplyTuning.HOLD_MOST, ReplyTuning.HOLD_RANGE, ReplyTuning.SEND_DAMAGE, ReplyTuning.SEND_EACH);
+        item(w, "zero_latency.big", MeleeTuning.WAVE_TICKS / 20.0, MeleeTuning.WAVE_REACH, MeleeTuning.WAVE_DAMAGE);
+        item(w, "singularity.desc", 2, MeleeTuning.HEAVY_DAMAGE, MeleeTuning.CRUSH_DAMAGE);
+        item(w, "singularity.more", MeleeTuning.COLLAPSE_REACH, MeleeTuning.COLLAPSE_DAMAGE, MeleeTuning.COLLAPSE_RECHARGE / 20.0);
+        item(w, "hard_fork.desc", 2, MeleeTuning.TINE_DAMAGE, MeleeTuning.LONG_TINE_DAMAGE);
+        item(w, "hard_fork.more", MeleeTuning.FORK_DAMAGE, 2, 4, MeleeTuning.CRACK_DAMAGE, MeleeTuning.FORK_RECHARGE / 20.0);
+        item(w, "backslash.desc", 2, MeleeTuning.SABRE_DAMAGE, MeleeTuning.SABRE_LAST_DAMAGE);
+        item(w, "backslash.more", MeleeTuning.BACK_DAMAGE, MeleeTuning.BACK_RECHARGE / 20.0);
+        item(w, "brute_force.desc", MeleeTuning.CLUB_DAMAGE, MeleeTuning.CLUB_DOWN_DAMAGE);
+        item(w, "brute_force.more", MeleeTuning.BRUTE_LEAST, MeleeTuning.BRUTE_MOST, MeleeTuning.BRUTE_FULL / 20.0, MeleeTuning.BRUTE_RECHARGE / 20.0);
+        item(w, "cron_job.desc", 2, MeleeTuning.SCYTHE_DAMAGE, MeleeTuning.SCYTHE_ROUND_DAMAGE);
+        item(w, "cron_job.more", MeleeTuning.CRON_DAMAGE, MeleeTuning.CRON_RUNS, MeleeTuning.CRON_EVERY / 20.0, MeleeTuning.CRON_RECHARGE / 20.0);
+        item(w, "ping.desc", 3, MeleeTuning.RAPIER_DAMAGE, MeleeTuning.RAPIER_LONG_DAMAGE);
+        item(w, "ping.more", MeleeTuning.PING_REACH, MeleeTuning.PING_DAMAGE, MeleeTuning.PING_RECHARGE / 20.0);
+        item(w, "force_quit.desc", 2, MeleeTuning.AXE_DAMAGE, MeleeTuning.AXE_DOWN_DAMAGE);
+        item(w, "force_quit.more", MeleeTuning.QUIT_DAMAGE, MeleeTuning.QUIT_TIMES, MeleeTuning.QUIT_BELOW * 100, MeleeTuning.QUIT_RECHARGE / 20.0, MeleeTuning.QUIT_AGAIN / 20.0);
+        item(w, "daisy_chain.desc", 2, MeleeTuning.LINK_DAMAGE, MeleeTuning.LINK_LAST_DAMAGE);
+        item(w, "daisy_chain.more", MeleeTuning.LASH_REACH, MeleeTuning.LASH_DAMAGE, MeleeTuning.LASH_LINKS, MeleeTuning.LASH_RECHARGE / 20.0);
         item(w, "swap_space.desc", SWAP_DAMAGE * 100, PackRules.ROW);
         item(w, "wolf_whistle.desc", SummonTuning.WOLF_BITE_DAMAGE);
         item(w, "wolf_whistle.more", SummonTuning.CAP);
@@ -245,7 +277,10 @@ public final class ItemTextGameTests {
         says(w, "killclaude.gun.token_stream.desc", OwnTuning.STREAM_PER_HIT * OwnTuning.STREAM_MAX_HITS * 100);
         says(w, "killclaude.gun.popup_blocker.desc", OwnTuning.WINDOWS);
         says(w, "killclaude.gun.hot_path.desc", OwnTuning.FLARE_DAMAGE);
-        says(w, "killclaude.gun.full_stop.desc", OwnTuning.PUNCTUATION_LAST * 100);
+        says(w, "killclaude.gun.full_stop.desc", OwnTuning.PUNCTUATION_ROW, OwnTuning.PUNCTUATION_LAST * 100);
+        says(w, "killclaude.gun.kernel_panic.desc", OwnTuning.PANIC_AGAIN * 100);
+        says(w, "killclaude.gun.beam_search.desc", OwnTuning.BEAM_FORKS);
+        says(w, "killclaude.gun.ship_it.desc", OwnTuning.SHIP_HOTFIXES);
         says(w, "killclaude.gun.final_answer.desc", OwnTuning.STOP_SEQUENCE_MULTIPLIER * 100);
         says(w, "killclaude.gun.cold_start.desc", OwnTuning.FIRST_TOKEN_MULTIPLIER * 100);
         says(w, "killclaude.gun.keep_alive.desc", OwnTuning.CACHE_HIT_ROUNDS);

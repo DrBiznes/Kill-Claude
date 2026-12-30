@@ -21,7 +21,7 @@ A bone that a move doesn't name keeps doing what it did, so legs go on running u
 3. Look at it: `KC_MOTION_SHOTS=1 scripts/cloud-client.sh` saves each move moment by moment as `run/screenshots/motion_*.png`.
 
 - **A blow is through within 3 or 4 ticks.** The server hits at once, so a long wind-up would come after the hit. Legacy Code's is real: its blow lands at tick 6.
-- **Bend the waist 30 degrees at most.** The head stays where it is, and past that one sees between it and the chest.
+- **Bend the waist 30 degrees at most.** The head goes along with the neck but doesn't tip, so past that it looks broken.
 - **What we draw in a hand ourselves,** as the second sword of Tab and Shift, asks `MotionClient.tipItem` for its angle.
 - **Its moments are those of the first-person swing,** so both views tell the same.
 
@@ -40,14 +40,19 @@ The lobby's two robots ([LOBBY.md](LOBBY.md) §5) show them to each other: the g
 Such a pack runs through Entity Model Features (EMF) and moves every part of the body after our library has, so our moves were lost. `motion/client/emf/EmfBody` hooks into EMF's public API and lays them over the pack's pose once more.
 What a move doesn't name goes on as the pack has it. A held gun keeps the arms Iron's Arms gave it. Only `motion/client/emf` imports EMF.
 
-- **Seen with** EMF 3.3.17, ETF 7.2.11, Fresh Animations 1.11.3, Player Extension 1.1, EMF Compat Core 2.4.0, Touch'n Motion 1.0.5 and Sodium 0.8.13: moves, guns, scope, chairlift, all enemies, the hub's people, first person, and a second robot's screen (that one without Sodium).
-- **The same mods without the bridge:** no swing, no hands on the glider, and the gun hangs down.
-- **Cost:** in the cloud's slow software renderer, drawing one player took about 0.6 ms without the pack, 0.85 with it and 1.6 with Touch'n Motion. `[bodycost]` lines in the log (`client/dev/BodyCost`). Not measured on a real PC.
-- **To look at it:** `KC_SELFTEST_ONLY=motion_film` takes a picture every 2 ticks: stairs, a lever, the Blade, glider and a gun, from behind and in front.
+**Anybody of ours drawn with the player's model gets the pack's pose too.** The hub's Claudes who sit ride nothing, so the pack stood them up and their legs were in the ground; `EmfSitters` puts the legs out again after the pack. A pose set in a model's `setupAnim` is lost the same way: lay it over in a hook there.
+
+- **Head, chest and arms are moved on the chest as the pack has it.** Our library puts whatever hangs on the waist back where it is on a standing body. The pack lowers and leans the chest for a jump or a crouch, and the head with it, so a swing used to
+  pull the chest out from under the head (james, 2026-12-29: "the head can phase through your body if you jump while attacking"). Now those parts are taken into the chest's own frame, moved there, and put back. The head also goes along with the neck when a move leans the chest. Legs stay as before. Each part takes the skin's outer layer along; the head's is `hat` in EMF's list of parts, not `headwear` as packs call it (james, 0.2.0-b6: hats and hair stayed behind).
+- **EMF Compat's own way was tried beside it** (2026-12-29), through its Core as its Better Combat add-on uses it: it hands over the arms alone and lets them follow the chest. The head stays on, but the turn and lean of the chest in our swings are gone. Drawing a player cost the same in both, so ours stayed. Its code has no permission to link with Minecraft, which [LICENSING.md](LICENSING.md) asks for before copying, so none was copied.
+- **Sneaking:** the pack tells a crouch by three numbers on the model that our library overwrites. EMF Compat Core, which comes with Touch'n Motion, puts them back before the pack reads them.
+- **Seen with** EMF 3.3.17, ETF 7.2.11, Fresh Animations 1.11.3, Player Extension 1.1, EMF Compat Core 2.4.0 and Touch'n Motion 1.0.5: swings while standing, jumping, sneaking, running and riding, from the side and the front; and stairs, a lever, guns and the tube ride. A second robot saw them on its own screen too. Sodium, the scope, the chairlift, enemies and the hub's people were seen with the bridge as it was on 2026-12-28.
+- **Cost:** in the cloud's slow software renderer, drawing one player takes about 1.1 to 2 ms with the pack and Touch'n Motion, of which our part is under 0.04 ms. Without the pack it was 0.6. `[bodycost]` lines in the log (`client/dev/BodyCost`). Not measured on a real PC.
+- **To look at it:** `KC_SELFTEST_ONLY=motion_mix` swings while standing, jumping, sneaking, running and riding, with the camera at the side and then in front, a picture every 2 ticks. `motion_film` has stairs, a lever, the Blade, glider and a gun, from behind and in front.
 
 ## 5. Open
 
 - The frame rate with §4 on a real PC, and two real people with it.
 - Slam, Leap, Wall Kick, the wands, eating and the Hookshot have no moves of their own yet.
-- The glider and paper plane are poses only. There is no plane to sit in yet ([HUB.md](HUB.md) §3).
+- The glider is a pose only. The paper plane's is played while you sit in one ([HUB.md](HUB.md) §3a).
 - Two robots saw each other's moves (2026-12-28). No two people have.

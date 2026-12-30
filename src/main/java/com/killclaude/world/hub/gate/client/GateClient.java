@@ -56,6 +56,7 @@ public final class GateClient {
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener((ClientTickEvent.Post event) -> tick());
         bus.addListener(GateLight::render);
+        bus.addListener(Inbox::render);
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             now = GatePayload.NONE;
             GateLight.reset();

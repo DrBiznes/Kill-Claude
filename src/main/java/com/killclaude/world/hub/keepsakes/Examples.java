@@ -23,13 +23,17 @@ public final class Examples {
         int n = 0;
         for (Enemy<?> enemy : Keepsakes.exhibits()) Bestiary.beat(id, enemy.id().getPath(), 3 + 17 * n++ % 90);
         for (Enemy<?> boss : Keepsakes.bosses()) Bestiary.beat(id, boss.id().getPath(), 1 + n++ % 4);
-        for (Trophies.Trophy trophy : Trophies.ALL) trophy.deed().done(id, trophy.times());
         Layers.ALL.forEach(layer -> {
             Worlds.visit(id, layer.id(), UUID.randomUUID());
             Worlds.played(id, layer.id(), 20_000);
             Worlds.beaten(id, layer.id());
+            // Every second branch, and a Guardian that won twice first, for the Keepers to talk about.
+            for (int i = 0; i < layer.branches().size(); i += 2) com.killclaude.meta.Branches.finish(id, layer.branches().get(i).id());
         });
-        runs(id, 23);
+        runs(id, 21);
+        Layers.ALL.get(2).finals().stream().findFirst().ifPresent(boss -> {
+            for (int i = 0; i < 2; i++) RunLog.write(id, new Entry(Layers.ALL.get(2).id(), 3, End.LOST, 1500, 140, 2, boss.id(), 2, System.currentTimeMillis()));
+        });
     }
 
     /** A few runs in: some of everything, and most of it still free. */
@@ -49,6 +53,7 @@ public final class Examples {
         Worlds.visit(id, world, UUID.randomUUID());
         Worlds.played(id, world, 5400);
         Worlds.beaten(id, world);
+        Layers.find(world).branches().stream().limit(2).forEach(branch -> com.killclaude.meta.Branches.finish(id, branch.id()));
         runs(id, 4);
     }
 

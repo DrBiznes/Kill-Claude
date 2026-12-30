@@ -23,6 +23,23 @@ part off in three rounds and it is itself again. **You never kill one.** Names a
 7. **Falling costs a heart and a half and a few seconds**, not the fight. Losing is losing to the boss.
 8. 90 seconds to 2½ minutes for one player. Health +60% per extra player.
 
+## 1b. Bullet hell, from the second layer on
+
+**Asked for** (james, playtest of 2026-12-28): "more complex and difficult bullet hell segments for our layer 2 3 and especial when we build it layer 4 bosses", and of the Skipper: "almost perfect it just needs some seriously more intense bullet
+hell sections". How it is done is **Claude's call:**
+
+- **Every boss outside The Terraces has one** (`Barrage`), branch boss or final. The Terraces' bosses teach, and keep their own few shots. A boss seen only from the side (Tall Tale) has none.
+- **It is a part of the fight, not an attack.** Every few seconds while the boss is up, 4 seconds of shots in a pattern come from it, on top of whatever else it does. One second of warning that is the same everywhere: a bell, an orange ring that
+  closes on it, a flash. So the opening is still found the boss's own way, now with the floor against you.
+- **It stops and its shots are gone the moment the boss is down.** Whoever opened it gets to hit it.
+- **Six patterns, each with a way through that is seen, not guessed:** a spiral that turns back halfway, two spirals against each other, rings by turns fast and slow with every third one blue along the floor, a wall with one gate that goes round,
+  petals, and fans at every player that come by turns with and without a shot in the middle. Orange and blue mean what they always mean.
+- **A boss has three or four of them** (the table in `Barrage`). Round 1 knows the first, round 2 the first two, round 3 all. From round 2 every other one is two at once, always fans with something else, never two that both pin you down.
+- **Rests between them:** 9 s, 7 s, 5 s by round. A fifth shorter and one step thicker in the run's third layer and later (`BossEntity.setDepth`). The Skipper rests 0.6 of that, final bosses 0.8.
+- **3 damage a shot.** Up to 90 shots a player in the air, against 40 anywhere else (COMBAT_AND_ITEMS §1 rule 4).
+- **Layer 4's bosses** get kits of their own when they are built: a line each in the table, and `pace` below 0.6.
+- **Not played by a person yet.** A game test sees one fire and stop. The numbers are first guesses.
+
 ## 1a. Final bosses: several for every layer
 
 **Decided** (james, 2026-12-27): every layer has a custom final boss, and in time "multiple different final bosses for each layer", like the buildings at the landmark spots. "they dont need unique arenas or anything." So one is picked per run, and all
@@ -31,7 +48,7 @@ of a layer's share its finale arena. The rest is **Claude's call:**
 - **Who picks:** the seed, from the layer's own list (`Layer.finals`). The run keeps it, so one that is left and picked up again has the same one. Once a layer has two: not the one you had last time. That part isn't built yet.
 - **The arena is a plain promise:** a middle, a radius, whether it has piers, and where the Keeper goes afterwards (`Site.examFloor`). A boss uses nothing else of the map. What it needs, it sets through `FinaleFloor` and takes away again, piers
   too if it asks for them. Then any final boss can fight in any layer's arena, and adding one touches no terrain.
-- **The same for all of them:** three rounds. The Keeper is inside and you can see them, and the last hit lets them out (`FinalBossEntity`). The Challenge of the Mountain makes it tougher and hit harder (`FinalBosses.fight`).
+- **The same for all of them:** three rounds. The Keeper is inside and you can see them, and the last hit lets them out (`FinalBossEntity`). They walk to `examFloor.keeperGoes` and wait there: talking to them takes the party to the next layer, and nothing else does (GAME_DESIGN §2.3a). So that spot has to be somewhere a player can walk to and stand at. The Challenge of the Mountain makes it tougher and hit harder (`FinalBosses.fight`).
 - **How it is beaten is its own.** It gets the list of finished branches and may use it or not. Whatever it asks for, everybody surely has: their weapons, the double jump, and what the fight itself puts on the floor. Never a branch's tool, because
   tools stay in their branches. The Tutorial uses the list for the bosses you freed (§15), and that is its unique thing, so no other one copies it.
 - **Adding one:** its class on `FinalBossEntity`, its model, its texts (`entity.killclaude.<id>`, `killclaude.boss.<id>.enter`, `.round1`, `.round2`), one line in its layer's `finals`, and a button. `finale/<branch>/<branch>/<id>` in `RunCommands` starts
@@ -591,10 +608,15 @@ The world's own greeter, who told every new arrival what to press. Now the Keepe
 ride the island down, and it drops in when the gates open. The fight needs only a middle, a radius and the piers, so any final exam will do for it.
 It takes the slot of the four waves.
 
-**The bosses you freed come and help.** (james, 2026-12-27, after playtest four: tools stay in their branches and the Greenhouse is being remade, so the
-Tutorial no longer repeats what a branch taught. **Decided** out of three ideas.) In rounds 1 and 2 one of the bosses from the first two branches you finished comes in, without its gray box, and sets
-something up. You do the rest, and The Tutorial goes over. **Round 3 is yours alone.** Nobody needs a tool, a movement item or something remembered from a branch: each friend says what to do in teal words over it,
-and Claude explains it once.
+**Its three lights go first, in every round.** (james, playtest of 2026-12-28: parts of the fight were confusing, and "you should have to destroy the three lanterns on its head first with the space jump thing each time before it starts
+its special branch related attack".) Three lights sit round its head, out of reach from the floor: big, orange-white and beating, with a thin beam straight up and "JUMP AND HIT THE LIGHTS" over it while any burns (drawn by `TutorialRenderer` round
+the old lamp bones; a model of their own is asked for in §16). Any hit from the air puts one out, off the Space key or from a double jump, and what was fired or thrown up there still counts when it lands up to 12 ticks later. While one burns, no friend
+comes and it does not run at you. Until all are out there is always a Space key on the floor: it drops keys again whenever the last Space is gone.
+
+**Then the bosses you freed come and help.** (james, 2026-12-27, after playtest four: tools stay in their branches and the Greenhouse is being remade, so the
+Tutorial no longer repeats what a branch taught. **Decided** out of three ideas.) In rounds 1 and 2, when the third light is out it stands dizzy for 3 s and one of the bosses from the first two branches you finished comes in, without its gray box, and
+sets something up. You do the rest, and The Tutorial goes over. The lights stay out for that round, however often it gets up again. **Round 3 is yours alone:** the third light brings it down, and they come back on each time it is up. Nobody needs a
+tool, a movement item or something remembered from a branch: each friend says what to do in teal words over it, and Claude explains it once.
 
 | Friend | What it sets up | What you do |
 |---|---|---|
@@ -605,9 +627,9 @@ and Claude explains it once.
 | **High Striker** | Its plate, which throws you up, most of the way to The Tutorial | Come down on its bell. It stands still while you are in the air |
 | **Gardener** | A big hand wheel | Turn it five times. Left alone it creeps back, one turn in 3.5 s. Then a wave goes over the whole floor and takes its feet away. It does nothing to players |
 | **Party Popper** | Lobs three powder kegs onto the floor, a teal ring round each, and three more once they are gone | Hit one roughly at The Tutorial, with any weapon. It flies there and bursts after a second. A keg also works when The Tutorial just stands next to it. The burst also breaks the giant keys near it. Players lose 3 in it, as with any keg |
-| Round 3, nobody | Three lamps round its head, out of reach from the floor | Put them out with double jump attacks. What is fired or thrown up there still counts when it lands up to 12 ticks later |
+| Round 3, nobody | Nothing: the lights are all there is | Put them out again. The third brings it down |
 
-- **They come late on purpose:** 6 s into a round, so that The Tutorial shows its own attacks first. After a try that missed, or once it is up again, a friend rests 3.5 s and most of them move.
+- **They come once the lights are out,** and are ready 4 s later. The lights are what gives The Tutorial time to show its own attacks first. After a try that missed, or once it is up again, a friend rests 3.5 s and most of them move.
 - **Its own attacks help you with it:** it stands dizzy for 3 s after an order that everybody got right or a mark hit back, which is the moment for the train, the crate or the wheel.
 - **Nothing hurts a friend,** and weapons only aim at one that wants to be hit just now.
 - **Only one branch freed:** that friend comes twice. At the end everybody who helped stands there and cheers.
@@ -646,6 +668,9 @@ for the fight. Practice:
 ## 16. Model brief: The Tutorial
 
 GeckoLib Animated Model, object id `tutorial`. Everything technical, and the renovation's look, as in §4 and §6.
+
+**Asked of the Blockbench thread** (2026-12-29): `lamp_1` to `lamp_3` are what you hit, in every round now (§15), and james found the gray cabinet lamps too easy to miss. Make each a hit point that reads from 20 blocks: a fat round
+bulb in a cage, about 12 px, orange-white and all of it in the glowmask, on a short stalk so it stands clear of the head. Keep the bone names and roughly their places; code draws the glow, the beam and the words round the first cube of each bone.
 
 **Look.**
 - *The helper:* a big friendly greeter, like a round wooden wardrobe that learned to stand. A cream egg-shaped body with terracotta trim on two short
@@ -882,7 +907,8 @@ A little street sweeper from Garbage Collection. Claude asked it to tidy up once
 **The room:** round, radius 19. Six crumbling anchors in a ring, 10 above the floor, each with a weight of sand and a mark on the floor. After round 2 the outer ring of the floor, which is only sand, goes, and 14 blocks
 round the middle are left. All six marks are on that part.
 
-**Shut:** it walks after you. **When a weight cracks anywhere, it drops what it does and runs under it,** in time and every time. That is its nature and your way in.
+**Shut:** it walks after you. **When a weight cracks within 7 blocks of it, it drops what it does and trots under it.** That is its nature and your way in. Further off it doesn't notice, and the weight lands on nothing: you bring it
+near a mark first, and that is the timing (james, playtest of 2026-12-28: from across the room "it will snap to it so it doesn't feel like you actually accomplished it"). It used to cross the whole floor in time, every time.
 
 | Attack | Telegraph | What it does | Answer |
 |---|---|---|---|
@@ -1089,7 +1115,8 @@ The Toy Boat's boss (`SkipperEntity`). A roly-poly sailor with a weighted bottom
 |---|---|---|---|
 | **Rock** | 0.9 s, then 0.7 s, white line of 6 | Slams down in front, swings back and slams down behind. In round 3 in front once more | Beside it. Getting behind it is wrong |
 | **Anchor** (round 2, whenever it has it) | 1.1 s, white disc of 2.2 | Lands there and sticks. The boss gets no further than 6 from it | Off the disc, then hit it |
-| **Cannonballs** | 1.2 s, white lines | 3 or 4 roll across the deck, from the high side to the low one. A wave brings 3 | Between the lanes |
+| **Cannonballs** | 1.2 s, white lines | 4, 6 or 7 by round roll across the deck, from the high side to the low one. A wave brings 5 | Between the lanes |
+| **Bullet hell** (§1b) | 1 s, a bell and a closing orange ring | The busiest in the game so far: the gate, the spiral, the weave and fans, lying on the deck as it tips. Not while it slides | Each pattern's own way through |
 
 - **Sliding, it knocks you aside** for 3. Behind the mast you are safe, which is where you should be.
 - **Few words:** "Slide it into the mast!" over it when it would work now, "Knock it loose!" over an anchor nobody has touched for 3 s. Claude says one line when it comes in, one after each round, and a hint only after a minute without an opening.

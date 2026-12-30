@@ -35,6 +35,11 @@ public record RunPack(ListTag inventory, int selected, RunItems.Kept items, Set<
         return new RunPack(inventory, selected, items, oldMoves, 1e6f);
     }
 
+    /** The same without Tokens: they stay in the layer they were won in (GAME_DESIGN §2a). */
+    RunPack broke() {
+        return new RunPack(inventory, selected, items.paid(-items.tokens()), oldMoves, health);
+    }
+
     /** Replaces what the player has. They must be in the run's dimension already, or tools don't take. */
     public void giveTo(ServerPlayer player) {
         RunItems.reset(player);

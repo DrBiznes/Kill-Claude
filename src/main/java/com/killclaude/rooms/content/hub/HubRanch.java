@@ -63,6 +63,24 @@ public final class HubRanch {
     public static final List<BlockPos> HATS = IntStream.range(0, 6).mapToObj(i -> new BlockPos(WX + i, F, WZ)).toList();
     public static final BlockPos TAG = new BlockPos(WX + 6, F, WZ);
 
+    /** The rancher's desk, left of the way in: his book lies open on it, and he stands beside it. A click on the book is a click on him. */
+    private static final int DX = CX - 12, DZ = CZ - 5;
+    public static final BlockPos BOOK = new BlockPos(DX, F, DZ);
+
+    /**
+     * The errand board, right of the desk: its upper left corner as you read it, looking north, and its size. It has a column for each
+     * errand, {@link #ERRAND_WIDE} wide, in the order of {@code Errand}. What is on it is each player's own.
+     */
+    private static final int EX = CX - 8, EZ = DZ, EW = 6, EH = 3;
+    public static final Vec3 ERRANDS = new Vec3(EX, F + 1 + EH, EZ + 1.02);
+    public static final double ERRANDS_WIDE = EW, ERRANDS_HIGH = EH;
+    public static final int ERRAND_WIDE = 2;
+
+    /** Which errand's column this block of the board is, or -1. */
+    public static int errandAt(BlockPos at) {
+        return at.getZ() == EZ && at.getY() > F && at.getY() <= F + EH && at.getX() >= EX && at.getX() < EX + EW ? (at.getX() - EX) / ERRAND_WIDE : -1;
+    }
+
     /** The postcards: the board's upper left corner as you read it, looking south, and its size. The pictures are drawn just in front of it. */
     private static final int PX = CX + 10, PZ = CZ + 17, PW = 7, PH = 3;
     public static final Vec3 CARDS = new Vec3(PX + 1, F + 1 + PH, PZ - 0.02);
@@ -81,7 +99,9 @@ public final class HubRanch {
             new AABB(AX - 2, F, AZ - 2, AX + AW + 5, F + 6, AZ + 4),
             new AABB(CX - 15, F, CZ + 13, CX - 5, F + 4, CZ + 18),
             new AABB(WX - 1, F, WZ - 2, WX + 8, F + 4, WZ + 3),
-            new AABB(PX - PW, F, PZ - 3, PX + 2, F + 6, PZ + 2));
+            new AABB(PX - PW, F, PZ - 3, PX + 2, F + 6, PZ + 2),
+            new AABB(DX - 2, F, DZ - 1, DX + 3, F + 4, DZ + 2),
+            new AABB(EX - 1, F, EZ - 1, EX + EW + 1, F + 5, EZ + 3));
 
     /** Beds of hay in the barn for whoever is having a nap. */
     public static final List<Vec3> BEDS = beds();
@@ -102,6 +122,8 @@ public final class HubRanch {
         wardrobe(s);
         cards(s);
         toys(s);
+        desk(s);
+        errands(s);
         Lodge.path(s, CX - 25, CZ + 0.5, CX - 17, CZ + 0.5, G, 2.4);
         Lodge.path(s, CX - 17, CZ + 0.5, BX0 - 1, CZ + 0.5, G, 2);
         // Trodden where they play.
@@ -114,11 +136,11 @@ public final class HubRanch {
             if (s.roll(x, F, z, 1421) > 0.12 || TAKEN.stream().anyMatch(box -> box.inflate(1).contains(px + 0.5, F + 0.5, pz + 0.5))) s.set(x, F, z, Sculpt.AIR);
         }
         s.sign(CX - 18, F, CZ + 4, Direction.WEST, "killclaude.ranch.sign", 4);
-        site.labels.put("rancher", Site.mid(CX - 14, F, CZ - 9));
+        site.labels.put("rancher", Site.mid(DX + 2, F, DZ + 1));
         site.arrival("ranch", CX - 19.5, F, CZ + 0.5, -90);
         site.camera("ranch_out", CX - 27, F + 10, CZ + 15, CX + 3, F + 1, CZ).camera("ranch_in", CX - 18, F + 2, CZ + 1, CX + 9, F + 3, CZ).camera("ranch_barn", BX0 + 0.5, F + 1.7, CZ, BX1, F + 1, CZ - 3)
                 .camera("ranch_album", AX + 4.5, F + 2.4, AZ + 10, AX + 4.5, F + 3, AZ).camera("ranch_paint", CX - 11, F + 2, CZ + 9, CX - 11, F + 1, CZ + 16)
-                .camera("ranch_wardrobe", WX + 3, F + 2, WZ + 7, WX + 3.5, F + 1, WZ).camera("ranch_cards", PX - 2.5, F + 2.4, PZ - 7, PX - 2.5, F + 2.4, PZ);
+                .camera("ranch_wardrobe", WX + 3, F + 2, WZ + 7, WX + 3.5, F + 1, WZ).camera("ranch_errands", EX + 3, F + 2.2, EZ + 6, EX + 3, F + 2.4, EZ).camera("ranch_cards", PX - 2.5, F + 2.4, PZ - 7, PX - 2.5, F + 2.4, PZ);
     }
 
     private static void fence(Sculpt s, boolean before) {
@@ -220,6 +242,29 @@ public final class HubRanch {
         for (int x = x0 - 1; x <= PX + 1; x++) {
             s.set(x, F + PH + 1, PZ, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
             s.set(x, F + PH + 1, PZ - 1, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+        }
+    }
+
+    /** A counter under a little roof, like the wardrobe's, with the book on it and room beside it for whoever keeps it. */
+    private static void desk(Sculpt s) {
+        s.set(DX - 1, F, DZ, Blocks.BARREL);
+        s.set(DX - 1, F + 1, DZ, Blocks.LANTERN);
+        s.set(DX, F, DZ, facing(Blocks.LECTERN, Direction.SOUTH).setValue(BlockStateProperties.HAS_BOOK, true));
+        s.set(DX + 1, F, DZ, Blocks.STRIPPED_SPRUCE_WOOD);
+        s.set(DX + 1, F + 1, DZ, Blocks.FLOWER_POT);
+        for (int x : new int[] {DX - 2, DX + 2}) s.box(x, F, DZ, x, F + 2, DZ, Blocks.SPRUCE_FENCE);
+        for (int x = DX - 2; x <= DX + 2; x++) s.set(x, F + 3, DZ, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+        s.set(DX + 2, F, DZ - 1, Blocks.HAY_BLOCK);
+    }
+
+    /** A board on two posts under the same little roof. */
+    private static void errands(Sculpt s) {
+        s.box(EX, F + 1, EZ, EX + EW - 1, F + EH, EZ, Blocks.DARK_OAK_PLANKS);
+        for (int x : new int[] {EX - 1, EX + EW}) s.box(x, F, EZ, x, F + EH, EZ, Lodge.POST);
+        s.box(EX, F, EZ, EX + EW - 1, F, EZ, Lodge.FOOT);
+        for (int x = EX - 1; x <= EX + EW; x++) {
+            s.set(x, F + EH + 1, EZ, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
+            s.set(x, F + EH + 1, EZ + 1, slab(Blocks.WAXED_CUT_COPPER_SLAB, false));
         }
     }
 

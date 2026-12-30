@@ -3,6 +3,8 @@ package com.killclaude.client.dev;
 import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.ai.Pretend;
+import com.killclaude.changelog.client.ChangelogScreen;
+import com.killclaude.changelog.client.News;
 import com.killclaude.ai.model.Money;
 import com.killclaude.ai.model.PretendServer;
 import com.killclaude.ai.model.Setup;
@@ -76,12 +78,43 @@ public final class MenuSelfTest {
     public static void init() {
         if (!Boolean.getBoolean("killclaude.dev.menuSelfTest")) return;
         MusicCheck.init();
+        watchLoading();
         script();
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> tick());
     }
 
+    private static final java.util.Set<String> LOADING = new java.util.HashSet<>();
+    /** When the screen that waits for the land was last drawn. */
+    private static long landing;
+
+    /** A picture of each wait between the menu and a world, and of the light opening onto the land. None of them may be Minecraft's own screen. */
+    private static void watchLoading() {
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Post event) -> {
+            Screen screen = event.getScreen();
+            String name = screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen ? "landing"
+                    : screen instanceof net.minecraft.client.gui.screens.LevelLoadingScreen ? "starting"
+                    : screen instanceof net.minecraft.client.gui.screens.GenericMessageScreen ? "reading" : null;
+            if (name == null) return;
+            if (name.equals("landing")) landing = net.minecraft.Util.getMillis();
+            if (!LOADING.add(screen.getClass().getName())) return;
+            check(!screen.getClass().getName().startsWith("net.minecraft."), "Minecraft's own loading screen showed: " + screen.getClass().getSimpleName());
+            if (LOADING.add(name)) shot("loading_" + name);
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) -> {
+            if (landing != 0 && Minecraft.getInstance().screen == null && net.minecraft.Util.getMillis() - landing > 400 && LOADING.add("opening")) shot("loading_opening");
+        });
+    }
+
     private static void script() {
         Minecraft mc = Minecraft.getInstance();
+        if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("photos")) {
+            photos();
+            return;
+        }
+        if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("join")) {
+            join();
+            return;
+        }
         step("the lamp is off", MenuSelfTest::atMenu, 40, () -> {
             shot("menu_dark");
             check(widgets().noneMatch(w -> w.visible), "buttons in the dark");
@@ -116,6 +149,26 @@ public final class MenuSelfTest {
             ((MainMenuScreen) mc.screen).workshop().prankNow();
         });
         step("a gray block", () -> atMenu() && ((MainMenuScreen) mc.screen).workshop().pranked(), 1, () -> shot("menu_gray"));
+        step("what's new", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.news"));
+        step("the newest version", () -> mc.screen instanceof ChangelogScreen, 10, () -> {
+            ChangelogScreen notes = (ChangelogScreen) mc.screen;
+            check(notes.versions() >= 2, "What's new has " + notes.versions() + " versions");
+            shot("changelog");
+            notes.show(notes.versions() - 2, 0);
+        });
+        step("a long version", () -> mc.screen instanceof ChangelogScreen, 10, () -> {
+            check(((ChangelogScreen) mc.screen).scrolls(), "the long version has nothing to scroll");
+            shot("changelog_long");
+            ((ChangelogScreen) mc.screen).show(((ChangelogScreen) mc.screen).versions() - 2, 0.6);
+        });
+        step("further down", () -> mc.screen instanceof ChangelogScreen, 10, () -> {
+            shot("changelog_scrolled");
+            mc.screen.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
+        });
+        step("its dot is gone", MenuSelfTest::atMenu, 20, () -> {
+            check(!News.unread(), "the notes were opened and still count as new");
+            shot("menu_before_read");
+        });
         if (System.getProperty("killclaude.dev.menuSelfTest.only", "").equals("menu")) {
             step("the other look", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.dev_flip"));
             step("look at it", MenuSelfTest::atMenu, 80, () -> shot("menu_after"));
@@ -258,6 +311,116 @@ public final class MenuSelfTest {
         step("back at the menu", MenuSelfTest::atMenu, 20, () -> {});
     }
 
+    /**
+     * {@code -Ponly=photos}: the main menu in every state, at many window sizes, with each button pointed at. Nothing is checked: the pictures
+     * are for looking at. {@code -Psizes=1920x1080@3,...} picks the windows, as width x height @ GUI scale, 0 for automatic. The display
+     * must be as large as the largest ({@code KC_SCREEN} for scripts/cloud-client.sh).
+     */
+    private static void photos() {
+        Minecraft mc = Minecraft.getInstance();
+        String sizes = System.getProperty("killclaude.dev.menuSelfTest.sizes", "");
+        if (sizes.isEmpty()) sizes = "854x480@0,1024x768@0,1280x720@0,1280x1024@0,1366x768@0,1920x1080@0,1920x1200@0,1920x1080@3,1920x1080@2,2560x1080@0,2560x1440@0,3440x1440@0";
+        String[] rooms = {"play", "multiplayer", "join", "playground", "settings", "credits", "quit"};
+        String[] tools = {"options.language.title", "options.accessibility.title", "fml.menu.mods", "killclaude.menu.news"};
+        boolean first = true;
+        for (String size : sizes.split(",")) {
+            int w = Integer.parseInt(size.substring(0, size.indexOf('x'))), h = Integer.parseInt(size.substring(size.indexOf('x') + 1, size.indexOf('@')));
+            int scale = Integer.parseInt(size.substring(size.indexOf('@') + 1));
+            String at = w + "x" + h + "_s" + scale + "_";
+            step("window " + size, MenuSelfTest::atMenu, 5, () -> {
+                org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), w, h);
+                mc.options.guiScale().set(scale);
+            });
+            step("resized", () -> atMenu() && mc.getWindow().getWidth() == w && mc.getWindow().getHeight() == h, 10, mc::resizeDisplay);
+            if (first) {
+                step("the lamp is off", MenuSelfTest::atMenu, 20, () -> {
+                    shot(at + "dark");
+                    mc.screen.keyPressed(InputConstants.KEY_SPACE, 0, 0);
+                });
+                first = false;
+            }
+            for (String look : new String[] {"before", "after"}) {
+                String name = at + look + "_";
+                step("idle", MenuSelfTest::atMenu, 5, () -> pointAt(mc.getWindow().getWidth() - 20, mc.getWindow().getHeight() / 2.0));
+                // Long enough for him to greet you and start building.
+                step("look at it", MenuSelfTest::atMenu, 50, () -> shot(name + "0_idle"));
+                for (String id : rooms) hover(name + "1_" + id, "killclaude.menu." + id, true);
+                if (look.equals("after")) hover(name + "1_ask", "killclaude.menu.ask", false);
+                for (String key : tools) hover(name + "2_" + key.substring(key.lastIndexOf('.') + 1), key, false);
+                step("a run to go on with", MenuSelfTest::atMenu, 5, () -> {
+                    com.killclaude.client.menu.Menus.pretendLeft(true);
+                    mc.resizeDisplay();
+                });
+                for (String id : new String[] {"continue", "play", "join"}) hover(name + "3_left_" + id, "killclaude.menu." + id, id.equals("continue"));
+                step("no run", MenuSelfTest::atMenu, 5, () -> {
+                    com.killclaude.client.menu.Menus.pretendLeft(false);
+                    mc.resizeDisplay();
+                });
+                step("the other look", MenuSelfTest::atMenu, 5, () -> press("killclaude.menu.dev_flip"));
+            }
+        }
+        step("done", MenuSelfTest::atMenu, 5, () -> {});
+    }
+
+    /**
+     * {@code -Ponly=join}: Join a friend at several window sizes ({@code -Psizes} as for photos), first with an invite link in the clipboard,
+     * then with something that is none. It checks what the screen makes of each.
+     */
+    private static void join() {
+        Minecraft mc = Minecraft.getInstance();
+        String sizes = System.getProperty("killclaude.dev.menuSelfTest.sizes", "");
+        if (sizes.isEmpty()) sizes = "854x480@0,1280x720@0,1920x1080@0,1920x1080@2";
+        step("the lamp is off", MenuSelfTest::atMenu, 40, () -> mc.screen.keyPressed(InputConstants.KEY_SPACE, 0, 0));
+        for (String size : sizes.split(",")) {
+            int w = Integer.parseInt(size.substring(0, size.indexOf('x'))), h = Integer.parseInt(size.substring(size.indexOf('x') + 1, size.indexOf('@')));
+            int scale = Integer.parseInt(size.substring(size.indexOf('@') + 1));
+            String at = "join_" + w + "x" + h + "_s" + scale;
+            step("window " + size, MenuSelfTest::atMenu, 5, () -> {
+                org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), w, h);
+                mc.options.guiScale().set(scale);
+            });
+            step("resized", () -> atMenu() && mc.getWindow().getWidth() == w && mc.getWindow().getHeight() == h, 10, () -> {
+                mc.resizeDisplay();
+                mc.keyboardHandler.setClipboard("  <https://brave-fox.sg.e4mc.link/>  ");
+                press("killclaude.menu.join");
+            });
+            step("a link in the clipboard", () -> mc.screen != null && !atMenu(), 30, () -> {
+                shot(at);
+                check(field().getValue().equals("brave-fox.sg.e4mc.link"), "the link in the clipboard became '" + field().getValue() + "'");
+                check(active("killclaude.menu.join.go"), "Join is off with a link in the field");
+                field().setValue("not a link");
+            });
+            step("not a link", () -> mc.screen != null && !atMenu(), 10, () -> {
+                shot(at + "_wrong");
+                check(!active("killclaude.menu.join.go"), "Join is on for something that is no address");
+                mc.keyboardHandler.setClipboard("192.168.1.20:25565");
+                press("killclaude.menu.join.paste");
+            });
+            step("pasted", () -> mc.screen != null && !atMenu(), 10, () -> {
+                check(field().getValue().equals("192.168.1.20:25565"), "Paste put in '" + field().getValue() + "'");
+                check(active("killclaude.menu.join.go"), "Join is off for a pasted address");
+                press("killclaude.menu.join.back");
+            });
+        }
+        step("done", MenuSelfTest::atMenu, 5, () -> {});
+    }
+
+    private static EditBox field() {
+        for (GuiEventListener one : Minecraft.getInstance().screen.children()) if (one instanceof EditBox box) return box;
+        throw new IllegalStateException("no field to write in");
+    }
+
+    private static boolean active(String key) {
+        return widgets().anyMatch(w -> w.active && w.getMessage().getContents() instanceof TranslatableContents t && t.getKey().equals(key));
+    }
+
+    /** Points at a button and looks: at once, and after its tooltip has come. */
+    private static void hover(String name, String key, boolean tip) {
+        step("point at " + key, MenuSelfTest::atMenu, 5, () -> pointAt(key));
+        step("look at it", MenuSelfTest::atMenu, 18, () -> shot(name));
+        if (tip) step("its tooltip", MenuSelfTest::atMenu, 16, () -> shot(name + "_tip"));
+    }
+
     /** They are looked at in five places, then left. */
     private static void credits(String where, Runnable leave) {
         Minecraft mc = Minecraft.getInstance();
@@ -338,7 +501,12 @@ public final class MenuSelfTest {
             check(problem == null, "the run did not start: " + problem);
         }));
         step("win it", () -> inWorld() && RunManager.current() != null, 40,
-                () -> mc.getSingleplayerServer().execute(() -> RunManager.current().examWon(RunManager.current().hub())));
+                () -> mc.getSingleplayerServer().execute(() -> {
+                    RunManager.current().examWon(RunManager.current().hub());
+                    RunManager.current().goOn();
+                }));
+        // How the run went opens once it is over.
+        step("how it went", () -> mc.player != null && !RunManager.busy() && mc.screen instanceof com.killclaude.client.hud.ResultsScreen, 20, () -> mc.screen.onClose());
         step("back from the run", () -> inWorld() && !RunManager.busy(), 20, () -> {});
     }
 
@@ -381,6 +549,10 @@ public final class MenuSelfTest {
             else mc.pauseGame(false);
         });
         step("paused", () -> mc.screen instanceof PauseScreen, 10, () -> shot("pause_" + name));
+        step("point at the achievements", () -> mc.screen instanceof PauseScreen, 5, () -> pointAt("killclaude.achievement.title"));
+        step("their tooltip", () -> mc.screen instanceof PauseScreen, 34, () -> shot("pause_" + name + "_tip"));
+        step("point at the settings", () -> mc.screen instanceof PauseScreen, 5, () -> pointAt("killclaude.menu.settings"));
+        step("your head in a small room", () -> mc.screen instanceof PauseScreen, 10, () -> shot("pause_" + name + "_settings"));
         step("quit to menu", () -> mc.screen instanceof PauseScreen, 5, () -> press("menu.returnToMenu"));
     }
 

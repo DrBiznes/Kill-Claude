@@ -1,0 +1,17 @@
+{
+  "entity.killclaude.ghostwriter": "The Ghostwriter",
+  "killclaude.boss.ghostwriter.sub": "The end. The end. The end.",
+  "killclaude.boss.ghostwriter.enter": "It printed a new bedtime story every evening. Then somebody set it to \"The end\" and locked it. The Keeper's behind the little window!",
+  "killclaude.boss.ghostwriter.hint1": "Its letters stay where it puts them. Then the page turns, and they don't.",
+  "killclaude.boss.ghostwriter.hint1.plain": "Stand straight across the red line from it. Let it stamp a letter there, then step off.",
+  "killclaude.boss.ghostwriter.hint2": "It has a rail now. The lamp on the rail knows where it's going.",
+  "killclaude.boss.ghostwriter.hint2.plain": "It turns the page at the lit lamp. Get a letter stamped straight across from that lamp.",
+  "killclaude.boss.ghostwriter.hint3": "The fold moves now. Old letters still count, they just land somewhere new.",
+  "killclaude.boss.ghostwriter.hint3.plain": "Wait for the red line to turn. Then get a letter stamped straight across from the lit lamp.",
+  "killclaude.boss.ghostwriter.round1": "That's it! It's off its blocks now, it rolls. Watch the lamp on its rail.",
+  "killclaude.boss.ghostwriter.round2": "It's turning the whole fold! Left and right are front and back now. Same trick.",
+  "killclaude.boss.ghostwriter.free": "It says it has one more page in it. A proper one.",
+  "killclaude.boss.ghostwriter.cue": "Turn it on itself!",
+  "killclaude.map.last_page": "The Last Page",
+  "killclaude.map.last_page.sub": "A court alone, for The Ghostwriter"
+}

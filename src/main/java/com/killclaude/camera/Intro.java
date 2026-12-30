@@ -12,6 +12,11 @@ import java.util.Map;
  * @param hold it stands there, with its name
  */
 public record Intro(int lead, int up, int hold) {
+    /** Anything else that is filmed gets a branch boss's times. */
+    public static Intro of(Filmed filmed) {
+        return filmed instanceof BossEntity boss ? of(boss) : new Intro(26, filmed.getUpTicks(), 18);
+    }
+
     public static Intro of(BossEntity boss) {
         return boss instanceof FinalBossEntity ? new Intro(36, boss.getUpTicks(), 24) : new Intro(26, boss.getUpTicks(), 18);
     }

@@ -89,6 +89,7 @@ public final class ItemModule {
         COMPONENTS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);
+        ProcFx.init(modBus);
         Worn.register(ATTACHMENTS);
         ATTACHMENTS.register(modBus);
         modBus.addListener(ItemModule::registerPayloads);
@@ -97,7 +98,7 @@ public final class ItemModule {
         ItemLoot.register();
         PassiveTriggers.register();
         Hotfix.register(NeoForge.EVENT_BUS);
-        com.killclaude.combat.loot.WeaponShrine.setWallet(Tokens::spend);
+        com.killclaude.combat.loot.WeaponShrine.setWallet(Tokens::spend, Tokens::balance);
         ToolServer.register(NeoForge.EVENT_BUS);
         PackRules.init(NeoForge.EVENT_BUS);
         Swaps.init(modBus, NeoForge.EVENT_BUS);

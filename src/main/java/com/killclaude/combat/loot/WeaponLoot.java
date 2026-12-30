@@ -13,7 +13,9 @@ import com.killclaude.combat.weapon.KitRegistry;
 import com.killclaude.director.LootOdds;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.BuildTag;
+import com.killclaude.items.ItemServer;
 import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Passive;
 import com.killclaude.items.Tier;
 import com.killclaude.meta.unlock.ItemPool;
 import com.killclaude.run.kits.Loadouts;
@@ -81,6 +83,14 @@ public final class WeaponLoot {
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(MeleeModule.GIT_PULL.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(MeleeModule.BAN_HAMMER.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(MeleeModule.ZERO_LATENCY.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(MeleeModule.SINGULARITY.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(MeleeModule.HARD_FORK.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(MeleeModule.BACKSLASH.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(MeleeModule.BRUTE_FORCE.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(MeleeModule.CRON_JOB.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(MeleeModule.PING.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(MeleeModule.FORCE_QUIT.get()));
+        add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.AREA), () -> new ItemStack(MeleeModule.DAISY_CHAIN.get()));
 
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(ThrownModule.CHERRY_PICKS.get()));
         add(out, Kind.MELEE_THROWN, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(ThrownModule.THROW_EXCEPTION.get()));
@@ -90,6 +100,15 @@ public final class WeaponLoot {
         add(out, Kind.WAND, BuildTag.of(BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.FROST_WAND.get()));
         add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(SpellModule.HEAVY_LOAD.get()));
         add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.DARK_MODE.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID), () -> new ItemStack(SpellModule.PROMPT_WAND.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.CHANCE), () -> new ItemStack(SpellModule.STACK_OVERFLOW.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(SpellModule.CALLBACK.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA), () -> new ItemStack(SpellModule.BUBBLE_SORT.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY), () -> new ItemStack(SpellModule.EXTENDED_THINKING.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.SPIN_LOCK.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.FLOATING_POINT.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.RAPID, BuildTag.AREA, BuildTag.EFFECT), () -> new ItemStack(SpellModule.OVERCLOCK.get()));
+        add(out, Kind.WAND, BuildTag.of(BuildTag.HEAVY, BuildTag.AREA), () -> new ItemStack(SpellModule.CUTTING_EDGE.get()));
 
         // Benched for playtest two (2026-12-27): Wolf Whistle and Tagging Whip (Kind.SUMMON).
 
@@ -195,10 +214,10 @@ public final class WeaponLoot {
     }
 
     private static Entry pick(@Nullable Player player, Tier rolled, RandomSource random, Set<Kind> kinds) {
-        Set<String> carried = carriedIds(player);
+        Set<String> carried = carriedIds(player), offered = Offered.of(player);
         boolean books = player == null || carried(player) > LootTuning.FEW_WEAPONS;
-        Kind sort = favourite(player);
-        boolean mine = sort != null && lean == null && random.nextDouble() < LootTuning.KIT_WEAPON;
+        Kind sort = pulled(player, random, true);
+        boolean mine = sort != null;
         // Someone who has all of a tier gets the one above, or else one below: finding much should never punish a roll.
         Tier[] tiers = Tier.values();
         List<Tier> order = new ArrayList<>();
@@ -206,12 +225,20 @@ public final class WeaponLoot {
         for (int t = rolled.ordinal() - 1; t >= 0; t--) order.add(tiers[t]);
         for (Tier tier : order) {
             Predicate<Entry> fits = e -> e.tier() == tier && kinds.contains(e.kind()) && (books || e.kind() != Kind.BOOK) && !carried.contains(e.id());
-            Entry entry = mine ? draw(random, fits.and(e -> e.kind() == sort)) : null;
-            if (entry == null) entry = draw(random, fits);
-            if (entry != null) return entry;
+            // What a chest held before and they left there comes again only when the tier has nothing else for them.
+            for (Predicate<Entry> now : List.of(fits.and(e -> !offered.contains(e.id())), fits)) {
+                Entry entry = mine ? draw(random, now.and(e -> e.kind() == sort)) : null;
+                if (entry == null) entry = draw(random, now);
+                if (entry != null) return offer(player, entry);
+            }
         }
         // Someone who owns everything: repeats are fine.
-        return java.util.Objects.requireNonNull(draw(random, e -> kinds.contains(e.kind())), "no weapon loot of kinds " + kinds);
+        return offer(player, java.util.Objects.requireNonNull(draw(random, e -> kinds.contains(e.kind())), "no weapon loot of kinds " + kinds));
+    }
+
+    private static Entry offer(@Nullable Player player, Entry entry) {
+        Offered.note(player, entry.id());
+        return entry;
     }
 
     private static Set<String> carriedIds(@Nullable Player player) {
@@ -224,9 +251,50 @@ public final class WeaponLoot {
         return carried;
     }
 
-    /** The sort of weapon this player began with, or null if they never picked one. */
+    /** The sort of weapon this player begins with: the Blade's for whoever never picked a set, since that is what they are handed. Null for nobody in particular. */
     private static @Nullable Kind favourite(@Nullable Player player) {
-        return player instanceof ServerPlayer p && Loadouts.hasChosen(p) ? Loadouts.get(p).sort() : null;
+        return player instanceof ServerPlayer p ? Loadouts.get(p).sort() : null;
+    }
+
+    /**
+     * The sort this roll goes to outright, or null for one that comes up as for anyone. The starting set pulls, and so does each of the
+     * three items that say so ({@link Passive#pulls}): the items first, the set from what they leave. Takes one number from
+     * {@code random} for a player, whatever they carry. Not on a chest the director leans.
+     *
+     * @param set whether what they began with counts. Not at the weapon shrine, which is how one gets away from it
+     */
+    private static @Nullable Kind pulled(@Nullable Player player, RandomSource random, boolean set) {
+        if (!(player instanceof ServerPlayer p)) return null;
+        double at = random.nextDouble();
+        if (lean != null) return null;
+        double[] pull = pulls(p, set);
+        for (Kind kind : Kind.values()) {
+            at -= pull[kind.ordinal()];
+            if (at < 0) return kind;
+        }
+        return null;
+    }
+
+    /**
+     * How often a weapon is of each sort outright, by {@link Kind}'s ordinal. The items go first, and share the roll if they ask for
+     * more than all of it. The starting set takes its part of what they leave: that is how an item for another sort gets one away from it.
+     */
+    public static double[] pulls(ServerPlayer player, boolean set) {
+        double[] out = new double[Kind.values().length];
+        double items = 0;
+        for (Passive passive : Passive.values()) {
+            Kind kind = passive.pulls();
+            if (kind == null) continue;
+            out[kind.ordinal()] += LootTuning.PULL * passive.strength(ItemServer.count(player, passive));
+            items += out[kind.ordinal()];
+        }
+        if (items > 1) {
+            for (int i = 0; i < out.length; i++) out[i] /= items;
+            items = 1;
+        }
+        Kind began = set ? favourite(player) : null;
+        if (began != null) out[began.ordinal()] += (1 - items) * LootTuning.KIT_WEAPON;
+        return out;
     }
 
     /** What a passive with these tags counts for with this player: more if it goes with what they began with. */
@@ -247,24 +315,25 @@ public final class WeaponLoot {
         }
     }
 
-    private static double weight(Kind kind) {
-        return kind == lean ? kind.weight * LootTuning.LEAN : kind.weight;
+    /** @param items how many of the kind fit. A kind with one would hand out that one every time its turn comes. */
+    private static double weight(Kind kind, int items) {
+        return (kind == lean ? kind.weight * LootTuning.LEAN : kind.weight) * (items == 1 ? LootTuning.LONE : 1);
     }
 
     /** By kind weight first, then evenly within the kind. */
     private static @Nullable Entry draw(RandomSource random, Predicate<Entry> fits) {
         Map<Kind, List<Entry>> byKind = new EnumMap<>(Kind.class);
-        double total = 0;
         for (Entry e : all()) {
             if (!ItemPool.allows(e.id()) || !fits.test(e)) continue;
-            if (!byKind.containsKey(e.kind())) total += weight(e.kind());
             byKind.computeIfAbsent(e.kind(), k -> new ArrayList<>()).add(e);
         }
+        double total = 0;
+        for (Map.Entry<Kind, List<Entry>> e : byKind.entrySet()) total += weight(e.getKey(), e.getValue().size());
         double at = random.nextDouble() * total;
         List<Entry> pool = null;
         for (Map.Entry<Kind, List<Entry>> e : byKind.entrySet()) {
             pool = e.getValue();
-            at -= weight(e.getKey());
+            at -= weight(e.getKey(), pool.size());
             if (at < 0) break;
         }
         return pool == null ? null : pool.get(random.nextInt(pool.size()));
@@ -296,11 +365,13 @@ public final class WeaponLoot {
         }
         String old = idOf(offered);
         Set<String> carried = carriedIds(player);
+        Kind sort = pulled(player, random, false);
         // The only weapon of its tier goes one up instead.
         for (int t = tier.ordinal(); t < tiers.length; t++) {
             Tier at = tiers[t];
             Predicate<Entry> fits = e -> e.tier() == at && GAMBLED.contains(e.kind()) && !e.id().equals(old);
-            Entry entry = draw(random, fits.and(e -> !carried.contains(e.id())));
+            Entry entry = sort == null ? null : draw(random, fits.and(e -> !carried.contains(e.id()) && e.kind() == sort));
+            if (entry == null) entry = draw(random, fits.and(e -> !carried.contains(e.id())));
             if (entry == null) entry = draw(random, fits);
             if (entry != null) return entry;
         }

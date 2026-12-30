@@ -33,11 +33,12 @@ public final class Campfire {
 
     private static final double NEAR = 10;
     /** From one scene to the next, in ticks, and from the last thing anybody said to a scene. */
-    private static final int LEAST = 20 * 25, MOST = 20 * 45, FIRST = 20 * 8;
+    public static final int LEAST = 20 * 60, MOST = 20 * 120, FIRST = 20 * 8;
 
     /** One fire, in one version of the hub. */
     private static final class Fire {
         int next = -1, line, nextLine;
+        boolean met;
         @Nullable Scene scene;
         final List<Scene> left = new ArrayList<>();
     }
@@ -63,16 +64,19 @@ public final class Campfire {
     static void tick(ServerLevel level, boolean after, Map<String, ResidentEntity> here, int now) {
         Fire fire = FIRES.computeIfAbsent(after, k -> new Fire());
         List<ResidentEntity> round = here.values().stream().filter(r -> on(r.role())).toList();
-        boolean company = !round.isEmpty() && level.players().stream().anyMatch(p -> !p.isSpectator() && p.distanceTo(round.getFirst()) < NEAR);
+        boolean company = !round.isEmpty() && level.players().stream().anyMatch(p -> !p.isSpectator() && !Quiet.reading(p) && p.distanceTo(round.getFirst()) < NEAR);
         if (!company) {
+            // The wait for the next scene goes on: walking past twice doesn't get two.
             fire.scene = null;
-            fire.next = -1;
+            fire.met = false;
             return;
         }
         RandomSource random = level.getRandom();
-        if (fire.next < 0) fire.next = now + FIRST;
+        if (!fire.met) fire.next = Math.max(fire.next, now + FIRST);
+        fire.met = true;
         if (fire.scene == null) {
-            if (now < fire.next || round.stream().anyMatch(ResidentEntity::talking)) return;
+            // Not into anybody else's line, Claude's and a pet's included.
+            if (now < fire.next || round.stream().anyMatch(r -> r.talking() || Quiet.somebodyTalks(r))) return;
             if (fire.left.isEmpty()) SCENES.stream().filter(s -> s.fits(after)).forEach(fire.left::add);
             fire.scene = fire.left.remove(random.nextInt(fire.left.size()));
             fire.line = 0;

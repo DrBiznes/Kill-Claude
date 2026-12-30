@@ -14,7 +14,9 @@ public final class HubHost {
     private HubHost() {}
 
     private static final Plot SITE = Homestead.plot("claude_site"), LANDING = Homestead.plot("landing"), RANCH = Homestead.plot("ranch"), RANGE = Homestead.plot("range"), JETTY = Homestead.plot("fishing_spot"),
-            FIRE = Homestead.plot("campfire"), TABLE = Homestead.plot(MiniWorld.ALL.getFirst().plot());
+            FIRE = Homestead.plot("campfire");
+    /** The first world's table, which faces west. */
+    private static final net.minecraft.core.BlockPos TABLE = HubWorlds.at(0);
 
     /** @param look what he looks at from there */
     public record Stand(Vec3 at, Vec3 look) {}
@@ -35,7 +37,7 @@ public final class HubHost {
             Map.entry("sorting", List.of(new Stand(HubGate.HOST, HubGate.HOST.add(1, 1.8, -3)), new Stand(HubGate.HOST.add(4, 0, 0), HubGate.HOST.add(4, 1.4, -3)), new Stand(HubGate.HOST.add(7, 0, 0), HubGate.HOST.add(7, 2.4, -3)))),
             Map.entry("building", List.of(around(4, 0), around(0, 4), around(3, -3), around(0, -4))),
             Map.entry("admiring", List.of(around(6, 2))),
-            Map.entry("tinkering", List.of(stand(TABLE.x() - 2, TABLE.y() + 1, TABLE.z(), TABLE.x(), TABLE.y() + 2, TABLE.z()), stand(TABLE.x() - 1, TABLE.y() + 1, TABLE.z() + 2, TABLE.x(), TABLE.y() + 2, TABLE.z()))),
+            Map.entry("tinkering", List.of(stand(TABLE.getX() - 2, TABLE.getY(), TABLE.getZ(), TABLE.getX(), TABLE.getY() + 1, TABLE.getZ()), stand(TABLE.getX() - 2, TABLE.getY(), TABLE.getZ() + 1, TABLE.getX(), TABLE.getY() + 1, TABLE.getZ()))),
             // Beside a crack that crosses the grass near the main road.
             Map.entry("mending", List.of(stand(14, 120, 60, 16, 118, 60))),
             Map.entry("fishing", List.of(stand(JETTY.x() + 20, Homestead.UPLAND, JETTY.z() - 2, JETTY.x() + 21, Homestead.UPLAND - 2, JETTY.z() - 8))),

@@ -37,7 +37,7 @@ final class KeepsakeWatch {
     /** The layer whose last boss is in the books already. */
     private static @Nullable Run counted;
 
-    /** What the museum has a place for: everything a fight buys. Bosses are in the trophy house. */
+    /** What the museum has a place for: everything a fight buys. Bosses are on its gallery. */
     static boolean isShown(Enemy<?> enemy) {
         return enemy.isBoss() || enemy.cost() > 0;
     }

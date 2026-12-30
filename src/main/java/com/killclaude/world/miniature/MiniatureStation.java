@@ -11,7 +11,7 @@ import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
-/** The worktables on the hub's path as a player finds them at each point. On the playground's copy, which every button starts anew. */
+/** The worktables in the hub's workshop as a player finds them at each point. On the playground's copy, which every button starts anew. */
 @PlaygroundStation
 public final class MiniatureStation extends BasicStation {
     public MiniatureStation() {
