@@ -86,6 +86,10 @@ neoForge {
             if (providers.environmentVariable('KC_WORN_SHOTS').isPresent()) {
                 systemProperty 'killclaude.dev.wornShots', 'true'
             }
+            // KC_FACE_SHOTS=<skin>,<skin>,...: the faces of the hub's people with those skins, moment by moment, then close (client/dev/FaceShots).
+            if (providers.environmentVariable('KC_FACE_SHOTS').isPresent()) {
+                systemProperty 'killclaude.dev.faceShots', providers.environmentVariable('KC_FACE_SHOTS').get()
+            }
             // KC_MOTION_SHOTS=1: each of the player's animations moment by moment, then close (client/dev/MotionShots).
             if (providers.environmentVariable('KC_MOTION_SHOTS').isPresent()) {
                 systemProperty 'killclaude.dev.motionShots', providers.environmentVariable('KC_MOTION_SHOTS').get()
@@ -335,6 +339,7 @@ dependencies {
     compileOnly "maven.modrinth:entitytexturefeatures:${etf_version}"
     playerPacks "maven.modrinth:fresh-animations:${fresh_animations_file}@zip"
     playerPacks "maven.modrinth:fa-player-extension:${fresh_animations_player_file}@zip"
+    playerPacks "maven.modrinth:just-expressions:${just_expressions_file}@zip"
     // Newer Minecraft songs, for whoever has them (docs/SOUND.md §3d). -PplainSound leaves it out, to hear the stand-ins.
     if (!project.hasProperty('plainSound')) playerPacks "maven.modrinth:music-backported:${music_backport_file}@zip"
     // Minecraft Cursor: shows our mouse cursors (docs/HUD_AND_UI.md §6b). Client only, and no code of ours calls it.

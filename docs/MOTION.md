@@ -35,7 +35,7 @@ The lobby's two robots ([LOBBY.md](LOBBY.md) §5) show them to each other: the g
 **Decided** (james, 2026-12-28), part of 0.2.0: Fresh Animations and Touch'n Motion do the everyday moves (walking, stairs, a hand on a lever), and ours go on top. So draw only what is ours: weapons, tools, rides.
 
 - **The mods** come with Gradle, and with the playtest pack. EMF and ETF are required on the client. Touch'n Motion is a file in `libs/touch-n-motion`, because it has no Modrinth page yet.
-- **The two resource packs** may not be in our jar. The playtest pack downloads them into `resourcepacks`, and `PlayerPacks` turns them on, always. If they are missing, a line in the log says so and the body moves as in plain Minecraft.
+- **The resource packs** (Fresh Animations, its Player Extension, Just Expressions) may not be in our jar. The playtest pack downloads them into `resourcepacks`, and `PlayerPacks` turns them on, always. If they are missing, a line in the log says so and the body moves as in plain Minecraft.
 
 Such a pack runs through Entity Model Features (EMF) and moves every part of the body after our library has, so our moves were lost. `motion/client/emf/EmfBody` hooks into EMF's public API and lays them over the pack's pose once more.
 What a move doesn't name goes on as the pack has it. A held gun keeps the arms Iron's Arms gave it. Only `motion/client/emf` imports EMF.
@@ -49,6 +49,15 @@ What a move doesn't name goes on as the pack has it. A held gun keeps the arms I
 - **Seen with** EMF 3.3.17, ETF 7.2.11, Fresh Animations 1.11.3, Player Extension 1.1, EMF Compat Core 2.4.0 and Touch'n Motion 1.0.5: swings while standing, jumping, sneaking, running and riding, from the side and the front; and stairs, a lever, guns and the tube ride. A second robot saw them on its own screen too. Sodium, the scope, the chairlift, enemies and the hub's people were seen with the bridge as it was on 2026-12-28.
 - **Cost:** in the cloud's slow software renderer, drawing one player takes about 1.1 to 2 ms with the pack and Touch'n Motion, of which our part is under 0.04 ms. Without the pack it was 0.6. `[bodycost]` lines in the log (`client/dev/BodyCost`). Not measured on a real PC.
 - **To look at it:** `KC_SELFTEST_ONLY=motion_mix` swings while standing, jumping, sneaking, running and riding, with the camera at the side and then in front, a picture every 2 ticks. `motion_film` has stairs, a lever, the Blade, glider and a gun, from behind and in front.
+
+### 4a. Eyes that blink and look: Just Expressions
+
+**Decided** (james, 2026-12-30), part of 0.2.2: [Just Expressions](https://modrinth.com/resourcepack/just-expressions) 1.2.1 is a required pack like the two above. The Player Extension's body already asks for its face (`player_face.jpm`), so it lies under that one in `PlayerPacks`.
+
+- **A face is switched on by painting a skin's unused corners.** The pack draws small boxes over the face and takes their colours from pixels vanilla never shows (x 0 to 7, 24 to 39 and 56 to 63 of the top 8 rows). A transparent pixel is a part that isn't there, so a skin without them looks as before. Which pixel is which part: read the boxes in the pack's `player_face.jpm`; its wiki shows only pictures.
+- **It works on anybody of ours drawn with the player's model,** the hub's Claudes included. Seen in a cloud session, by `KC_FACE_SHOTS=host,gardener scripts/cloud-client.sh` (`client/dev/FaceShots`): pictures of faces moment by moment while the head turns, in `run/screenshots/face_*.png`.
+- **A player's own skin** needs ETF's "Allow skin transparency: All skins", or the corners come out black. Not set by us yet.
+- **Which eyes our Claudes get** waits for james, who has pictures of four kinds (2026-12-30). Nearly all of them have the same face, painted by `art/scripts/skinkit.py`, so one change there gives it to them.
 
 ## 5. Open
 

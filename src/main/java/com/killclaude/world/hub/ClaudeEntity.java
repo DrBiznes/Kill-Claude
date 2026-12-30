@@ -107,6 +107,11 @@ public class ClaudeEntity extends PathfinderMob implements PlayerAlly {
         return role;
     }
 
+    /** For a picture of somebody who is in no world (client/dev/FaceShots). */
+    public void wear(String skin) {
+        entityData.set(SKIN, skin);
+    }
+
     public String skin() {
         return entityData.get(SKIN);
     }

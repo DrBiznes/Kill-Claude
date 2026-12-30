@@ -101,6 +101,7 @@ public final class KillClaudeClient {
         com.killclaude.client.dev.PlaygroundPartyTest.init();
         com.killclaude.client.dev.HubSelfTest.init();
         com.killclaude.client.dev.WornShots.init();
+        com.killclaude.client.dev.FaceShots.init();
         KillClaude.LOGGER.info("Kill Claude client loaded");
     }
 }
