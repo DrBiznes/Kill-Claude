@@ -52,7 +52,7 @@ public final class FrontierStation extends WorldStation {
                 player -> FrontierWalk.then(player, "ranch", p -> Derby.duelForTest(p.serverLevel(), FrontierWalk.walkers(p.server)))));
         for (int round = 1; round <= 3; round++) {
             int which = round;
-            out.add(StationButton.action("round_" + round, "Few-Shot: round " + round, round == 1 ? "cans and ducks" : round == 2 ? "the painted street" : "The Barker",
+            out.add(StationButton.action("round_" + round, "Few-Shot: round " + round, round == 1 ? "the back bar" : round == 2 ? "the rail line" : "camp, The Barker",
                     player -> FrontierWalk.then(player, "gallery", p -> {
                         if (Derby.phase() == Derby.Phase.IDLE || Derby.phase() == Derby.Phase.OVER) FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server));
                     })));

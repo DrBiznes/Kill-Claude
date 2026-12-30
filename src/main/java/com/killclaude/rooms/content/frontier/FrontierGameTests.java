@@ -7,6 +7,7 @@ import com.killclaude.rooms.content.frontier.built.derby.Derby;
 import com.killclaude.rooms.content.frontier.built.derby.Ranch;
 import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
 import com.killclaude.rooms.content.frontier.built.few_shot.Gallery;
+import net.minecraft.server.level.ServerPlayer;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
@@ -219,6 +220,92 @@ public final class FrontierGameTests {
         helper.assertTrue(FewShot.hudOf(bob).contains("Ann " + a) && FewShot.hudOf(ann).contains("Bob " + b), "a screen does not show the other's score: " + FewShot.hudOf(bob) + " / " + FewShot.hudOf(ann));
         FewShot.forget();
         helper.succeed();
+    }
+
+    /**
+     * Few-Shot's three sets: each writes the whole stage, so that nothing of one is left in the next, and in none of them does
+     * anything built stand between somebody at the counter and a place where a target comes up.
+     */
+    @GameTest(template = "empty", batch = "frontier", timeoutTicks = 1200)
+    public static void everySetShowsItsTargets(GameTestHelper helper) {
+        com.killclaude.rooms.level.Site site = com.killclaude.rooms.level.Levels.get(Frontier.ID).join();
+        List<String> wrong = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.core.BlockPos> first = null;
+        for (int round = 1; round <= 3; round++) {
+            var stage = site.stages.get("few_shot_set_" + round).blocks();
+            if (first == null) first = stage.keySet();
+            else if (!first.equals(stage.keySet())) wrong.add("set " + round + " does not write the same places as set 1");
+            int hidden = 0;
+            String where = "";
+            for (net.minecraft.world.phys.Vec3 to : FewShot.sightsForTest(round)) {
+                for (int place = 0; place < 4; place++) {
+                    net.minecraft.world.phys.Vec3 eye = new net.minecraft.world.phys.Vec3(Gallery.COUNTER - 1.5, Frontier.FLOOR + 2.62, Gallery.Z0 + 4.5 + place * 4.5);
+                    net.minecraft.core.BlockPos last = null;
+                    for (double t = 0; t < 1; t += 0.002) {
+                        net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(eye.lerp(to, t));
+                        if (at.equals(last)) continue;
+                        last = at;
+                        var state = stage.containsKey(at) ? stage.get(at) : site.authored(at);
+                        if (state == null || state.isAir()) continue;
+                        var shape = state.getShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, at);
+                        if (shape.isEmpty() || shape.clip(eye, to, at) == null) continue;
+                        hidden++;
+                        where = String.format("%.1f %.1f %.1f from place %d behind %s at %s", to.x, to.y, to.z, place, state.getBlock().getDescriptionId(), at.toShortString());
+                        break;
+                    }
+                }
+            }
+            int lines = FewShot.sightsForTest(round).size() * 4;
+            KillClaude.LOGGER.info("[frontier] set {}: {} of {} sight lines are blocked {}", round, hidden, lines, where);
+            // A post or a rope may cross a line or two; a shooter a step along sees past it.
+            if (hidden > lines / 20) wrong.add("set " + round + ": " + hidden + " of " + lines + " sight lines blocked, such as " + where);
+        }
+        helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
+        helper.succeed();
+    }
+
+    /** What each round's own targets do: a can is worth three in the air, the dynamite takes whoever rides, the camp has its lanterns. */
+    @GameTest(template = "empty", batch = "frontier", timeoutTicks = 1200)
+    public static void eachRoundHasItsOwnTargets(GameTestHelper helper) {
+        ServerPlayer player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(helper.getLevel());
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        try {
+            FewShot.forget();
+            FewShot.start(level, 1, List.of(player), false);
+            until(level, player, () -> FewShot.whereForTest("CAN") != null);
+            helper.assertTrue(FewShot.countForTest("SHELF") == 17, "bottles on the shelves: " + FewShot.countForTest("SHELF"));
+            int before = FewShot.score(player);
+            hit(level, player, "CAN");
+            helper.assertTrue(FewShot.score(player) - before == 10, "a can on the bar made " + (FewShot.score(player) - before));
+            before = FewShot.score(player);
+            hit(level, player, "CAN");
+            helper.assertTrue(FewShot.score(player) - before == 30, "a can in the air made " + (FewShot.score(player) - before));
+            until(level, player, () -> FewShot.whereForTest("GOLD") != null);
+
+            FewShot.start(level, 2, List.of(player), false);
+            until(level, player, () -> FewShot.whereForTest("DYNAMITE") != null && FewShot.ridersForTest() > 0);
+            int riders = FewShot.ridersForTest();
+            before = FewShot.score(player);
+            hit(level, player, "DYNAMITE");
+            helper.assertTrue(FewShot.score(player) - before == riders && FewShot.ridersForTest() == 0, "the dynamite made " + (FewShot.score(player) - before) + " of " + riders);
+
+            FewShot.start(level, 3, List.of(player), false);
+            until(level, player, () -> FewShot.phase() == FewShot.Phase.ROUND && FewShot.countForTest("LANTERN") > 0);
+            helper.assertTrue(FewShot.countForTest("LANTERN") == 6, "lanterns: " + FewShot.countForTest("LANTERN"));
+        } finally {
+            FewShot.forget();
+        }
+        helper.succeed();
+    }
+
+    private static void until(net.minecraft.server.level.ServerLevel level, ServerPlayer player, java.util.function.BooleanSupplier done) {
+        for (int tick = 0; tick < 20 * 60 && !done.getAsBoolean(); tick++) FewShot.tick(level, List.of(player));
+        if (!done.getAsBoolean()) throw new IllegalStateException("never came");
+    }
+
+    /** From just in front of it, so that nothing else is in the way. */
+    private static void hit(net.minecraft.server.level.ServerLevel level, ServerPlayer player, String kind) {
+        FewShot.shot(level, player, FewShot.whereForTest(kind).add(-0.6, 0, 0), new net.minecraft.world.phys.Vec3(1, 0, 0));
     }
 
     /** A record only gets better: a heat's time only shorter, a round's score only higher, and a file's nonsense is dropped. */

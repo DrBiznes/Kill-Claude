@@ -206,11 +206,13 @@ A long hall behind a front on Main Street, painted in fairground colours: *"FEW-
 
 **Scoring.** Every target shows its points when hit. Hits in a row build a **streak:** ×2 from the third, ×3 from the sixth, ×4 from the tenth. A miss ends it. Tin people in bonnets are the townsfolk: −100 and the streak.
 
-| Round | The stage | What you shoot | Mark | What it asks |
-|---|---|---|---|---|
-| **1. Cans and ducks** | A fence, and three rows of ducks going opposite ways | Cans 10 (they fly off, and a can in the air is 30). Ducks 20, 30, 50 by row. One gold duck, 150 | **1,200** | Hold a streak. The back row is worth it only if you don't miss |
-| **2. The street** | A painted Main Street with twelve windows and four doors | Bandits pop up for 1.2 s: 40. Bottles thrown across: 60. Townsfolk: −100. A bandit behind a townsperson: 80, if you wait | **2,000** | Look before you shoot. Thirty shots is fewer than there are targets |
-| **3. The Barker** | The gallery's own machine rolls out on a rail | Its targets, below | **3,000** | Everything from 1 and 2, while it shoots back |
+Each round has a set of its own behind a curtain, and its own targets. What each set holds and how its targets behave is in [GAMES_AND_FINALE.md](GAMES_AND_FINALE.md), "Few-Shot".
+
+| Round | The set | Mark | What it asks |
+|---|---|---|---|
+| **1. The back bar** | A saloon: bottles on shelves, cans sliding, a golden bottle | **1,200** | Hold a streak. The top shelf is worth it only if you don't miss |
+| **2. The rail line** | The desert at noon: a train, boulders, tumbleweed, dynamite | **2,000** | Look before you shoot. Thirty shots is fewer than there are targets |
+| **3. The Barker** | A camp at night: the gallery's own machine rolls out on a rail | **3,000** | Everything from 1 and 2, while it shoots back |
 
 **The Barker.** A tin showman on a rail with a megaphone, who called the scores. The bolted-on part is a gray cabinet on his back that rigs the game: targets that fold away a moment too soon.
 **Its unique thing: your score is its health, and it only shows a target when it is about to shoot.** Its hat, its megaphone and its two hands are targets, each up for the 1.0 s of warning before a cork flies from that part (a white line; 3). Hit the target and the cork doesn't come. So the bold way is the high-scoring way.
@@ -221,7 +223,7 @@ A long hall behind a front on Main Street, painted in fairground colours: *"FEW-
 | To 2,000 | Two at once, and it rolls along the rail |
 | To 3,000 | The cabinet on its back opens for 3 s after every fourth hit: 300, and it is the only way to the mark in thirty shots |
 
-- **Clear without a word of chat:** the board shows the mark, your score and your shots left, as big as the wall. A target you could have hit glows for a moment after it folds.
+- **Clear without a word of chat:** the board over the arch shows the mark, your score and your shots left. A target you could have hit glows for a moment after it folds.
 - **For a party** everybody shoots at once, each on their own lane's score, at the same targets. A target hit is hit for whoever was first. In round 3 the Barker has a target more for each player after the first.
 - **Alone** it is as described.
 - **Out of shots below the mark?** The round runs again, with the mark 5% lower.

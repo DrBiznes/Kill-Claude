@@ -312,14 +312,25 @@ final class FrontierScript {
     /** Few-Shot's tin from close by, which no shooter sees: each round for a few seconds, from past the counter. Only pictures. */
     static void tin(Map<String, PlacedButton> buttons) {
         arrive(buttons, "gallery");
-        double[][] stands = {{29, 66, 88.5, -90, -8}, {52, 66, 88.5, -90, -12}, {33.5, 66, 91.5, -113, -12}};
-        int[] waits = {160, 200, 420};
+        double[][] stands = {{29, 67, 88.5, -90, -6}, {29, 67, 88.5, -90, -6}, {29, 67, 88.5, -90, -8}};
+        int[] waits = {320, 420, 420};
         for (int round = 1; round <= 3; round++) {
             int which = round;
             then(70, p -> FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server)));
             double[] v = stands[round - 1];
             then(0, p -> look(p, v[0], v[1], v[2], (float) v[3], (float) v[4]));
             for (int tick = 0; tick < waits[round - 1]; tick += 2) then(2, p -> FewShot.markForTest(p.serverLevel()));
+        }
+    }
+
+    /** Few-Shot's three sets from a shooter's place, each while its round runs, and the curtain between them. Only pictures. */
+    static void sets(Map<String, PlacedButton> buttons) {
+        arrive(buttons, "gallery");
+        for (int round = 1; round <= 3; round++) {
+            int which = round;
+            then(40, p -> FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server)));
+            then(0, p -> look(p, 21.5, 65, 88.5, -90, -8));
+            for (int tick = 0; tick < 20 * 16; tick += 20) then(20, p -> {});
         }
     }
 
