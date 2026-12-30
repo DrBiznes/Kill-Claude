@@ -96,7 +96,11 @@ public record ItemFxPayload(Kind kind, Vec3 a, Vec3 b, float size, float strengt
         /** And reaches entity {@code id}, from a to b. */
         BLOOD_LINK,
         /** The sign of {@code item}, one of those from before 2.0; what the numbers mean is the sign's own (client/Signs). */
-        SIGN
+        SIGN,
+        /** Player {@code id}'s Attention Head is on entity {@code other} with {@code strength} of its focus, for {@code size} ticks unless told again. */
+        GAZE,
+        /** The playground's stand-in runs from a to b, for whoever asked. */
+        STAND_IN
     }
 
     public static final Type<ItemFxPayload> TYPE = new Type<>(KcIds.id("item_fx"));

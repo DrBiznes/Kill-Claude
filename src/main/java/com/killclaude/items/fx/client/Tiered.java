@@ -513,37 +513,6 @@ final class Tiered {
         }
     }
 
-    /**
-     * A small sign over somebody that says an item of yours changed a hit: cold chevrons pointing down for Thermal Throttle,
-     * a gold one pointing up for Root Access.
-     */
-    static final class Chevron extends Effect {
-        private final Vec3 from;
-        private final int target;
-        private final boolean down;
-
-        Chevron(Vec3 at, int target, boolean down) {
-            super(Ladder.of(Tier.UNCOMMON).ticks());
-            this.from = at;
-            this.target = target;
-            this.down = down;
-        }
-
-        @Override
-        void draw(FxCanvas g, Vec3 eye, float partial) {
-            float t = time(partial), a = fade(t, life, 6);
-            Vec3 at = Effects.Bolt.end(target, from, partial).add(0, 1.15, 0), side = at.subtract(eye).cross(UP).normalize();
-            Palette c = down ? ICE : GOLD;
-            int way = down ? -1 : 1;
-            for (int i = 0; i < 2; i++) {
-                Vec3 tip = at.add(0, way * (0.3 * easeOut(t / 6) + i * 0.2), 0);
-                for (int s = -1; s <= 1; s += 2) {
-                    g.strip(Layer.ALPHA, Cell.WHITE, tip.add(side.scale(s * 0.25)).add(0, -way * 0.18, 0), tip, 0.04, 0.04, c.body(), a * near(eye, at), c.core(), a * near(eye, at));
-                }
-            }
-        }
-    }
-
     /** Under Load: a ring at the feet with a pip for each enemy that counts. Once, as the count rises. */
     static final class Load extends Effect {
         private final int owner, pips;
@@ -656,33 +625,35 @@ final class Tiered {
 
         @Override
         void tick() {
-            WornSpot.At spot = WornSpot.of(wearer, item, 1);
-            if (spot == null) return;
-            Vec3 at = spot.pos(), out = spot.out();
-            if (age == 1) {
-                // The leaking chip flicks a little red and nothing else.
-                if (item == Passive.MEMORY_LEAK) {
-                    for (int i = 0; i < 4; i++) spawn(FxParticles.DROP, at, out.x * 0.1 + jitter(0.06), 0.05 + jitter(0.06), out.z * 0.1 + jitter(0.06), 0.8f);
-                    return;
-                }
-                int n = heavy ? 8 : 4;
-                for (int i = 0; i < n; i++) {
-                    spawn(FxParticles.SPARK, at, out.x * 0.12 + jitter(0.1), 0.04 + jitter(0.1), out.z * 0.12 + jitter(0.1), 0.6f);
-                }
-                // A launcher coughs: smoke back out of it.
-                if (item == Passive.WEBHOOK || item == Passive.FAN_OUT) {
-                    for (int i = 0; i < (heavy ? 5 : 2); i++) spawn(FxParticles.SMOKE, at, out.x * 0.07 + jitter(0.03), 0.02, out.z * 0.07 + jitter(0.03), 0.6f);
-                }
-                if (item == Passive.JUMP_TABLE || item == Passive.TERMINAL_VELOCITY) {
-                    for (int i = 0; i < 6; i++) spawn(FxParticles.CLOUD, at, jitter(0.06), -0.2, jitter(0.06), 0.5f);
-                }
+            if (age != 1) return;
+            for (WornSpot.At spot : WornSpot.all(wearer, item, 1)) cough(spot.pos(), spot.out());
+        }
+
+        private void cough(Vec3 at, Vec3 out) {
+            // The leaking chip flicks a little red and nothing else.
+            if (item == Passive.MEMORY_LEAK) {
+                for (int i = 0; i < 4; i++) spawn(FxParticles.DROP, at, out.x * 0.1 + jitter(0.06), 0.05 + jitter(0.06), out.z * 0.1 + jitter(0.06), 0.8f);
+                return;
+            }
+            int n = heavy ? 8 : 4;
+            for (int i = 0; i < n; i++) {
+                spawn(FxParticles.SPARK, at, out.x * 0.12 + jitter(0.1), 0.04 + jitter(0.1), out.z * 0.12 + jitter(0.1), 0.6f);
+            }
+            // A launcher coughs: smoke back out of it.
+            if (item == Passive.WEBHOOK || item == Passive.FAN_OUT) {
+                for (int i = 0; i < (heavy ? 5 : 2); i++) spawn(FxParticles.SMOKE, at, out.x * 0.07 + jitter(0.03), 0.02, out.z * 0.07 + jitter(0.03), 0.6f);
+            }
+            if (item == Passive.JUMP_TABLE || item == Passive.TERMINAL_VELOCITY) {
+                for (int i = 0; i < 6; i++) spawn(FxParticles.CLOUD, at, jitter(0.06), -0.2, jitter(0.06), 0.5f);
             }
         }
 
         @Override
         void draw(FxCanvas g, Vec3 eye, float partial) {
-            WornSpot.At spot = WornSpot.of(wearer, item, partial);
-            if (spot == null) return;
+            for (WornSpot.At spot : WornSpot.all(wearer, item, partial)) draw(g, spot, partial);
+        }
+
+        private void draw(FxCanvas g, WornSpot.At spot, float partial) {
             float t = time(partial), a = fade(t, life, 2);
             Palette c = palette(item);
             Vec3 at = spot.pos().add(spot.out().scale(0.1));

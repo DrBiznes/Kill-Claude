@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -23,6 +24,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import org.joml.Matrix4f;
 
 /** Loads the {@link WornSpec} files and their models, and puts {@link WornLayer} on both player models. */
 public final class WornClient {
@@ -37,6 +39,19 @@ public final class WornClient {
 
     /** By {@link Passive#ordinal()}. {@link Item#NOTHING} for an item without a file, which is simply not shown. */
     static List<Item> worn = List.of();
+
+    /** Told of every piece as the worn layer draws it, with the pose it is drawn by. */
+    @FunctionalInterface
+    public interface Drawn {
+        void piece(AbstractClientPlayer player, int passive, int piece, Matrix4f pose, float partialTick);
+    }
+
+    static Drawn drawn = (player, passive, piece, pose, partialTick) -> {};
+
+    /** For what starts at a worn model: it must be where the model really is, in any pose. */
+    public static void watch(Drawn watcher) {
+        drawn = watcher;
+    }
 
     /** Where an item is worn and as what, for what comes out of it; empty for one that isn't shown. */
     public static List<Piece> pieces(Passive passive) {

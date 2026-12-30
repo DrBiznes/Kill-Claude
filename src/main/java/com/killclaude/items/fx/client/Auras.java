@@ -175,8 +175,7 @@ final class Auras {
             if ((aura.flags & HANG) != 0) hang(g, at, time);
             // While they are low the handle on them glows with the same beat.
             if ((aura.flags & LOW) != 0 && e instanceof Player wearer) {
-                WornSpot.At spot = WornSpot.of(wearer, Passive.EXCEPTION_HANDLER, partial);
-                if (spot != null) g.light(spot.pos().add(spot.out().scale(0.1)), 0.3, RED, 0.4f + 0.6f * (1 - (time % 10) / 10));
+                for (WornSpot.At spot : WornSpot.all(wearer, Passive.EXCEPTION_HANDLER, partial)) g.light(spot.pos().add(spot.out().scale(0.1)), 0.3, RED, 0.4f + 0.6f * (1 - (time % 10) / 10));
             }
         }
     }

@@ -21,8 +21,9 @@ import com.killclaude.items.fx.ItemFxPayload;
 import com.killclaude.items.fx.Ladder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,8 +70,7 @@ final class Signs {
                 for (int i = 0; i < 5; i++) spawn(FxParticles.SPARK, p.a(), jitter(0.2), jitter(0.2), jitter(0.2), 0.7f);
                 yield new Sign(item, p, ticks, ground, Signs::stamp);
             }
-            case ATTENTION_HEAD -> new Sign(item, p, 5, ground, Signs::gaze);
-            case STACK_TRACE -> new Sign(item, p, 12, ground, Signs::trace);
+            case STACK_TRACE -> HeadMarks.trace(p.a(), p.id());
             case ZERO_SHOT -> new Sign(item, p, ticks, ground, Signs::reticle) {
                 @Override
                 void tick() {
@@ -85,7 +85,7 @@ final class Signs {
                 yield new Sign(item, p, 12, ground, Signs::draw);
             }
             case WARM_CACHE -> new Sign(item, p, 8, ground, Signs::mote);
-            case BUG_REPORT -> new Sign(item, p, ticks, ground, Signs::bug);
+            case BUG_REPORT -> HeadMarks.bug(p.a(), p.id());
             case POSITIVE_FEEDBACK -> new Sign(item, p, ticks, ground, Signs::feedback);
             case FINE_TUNE -> new Sign(item, p, ticks, ground, Signs::tuned);
             case HOT_RELOAD -> new Sign(item, p, ticks, ground, Signs::reload);
@@ -267,19 +267,6 @@ final class Signs {
         if (t < 6) g.light(middle, 1.0, GOLD, (1 - t / 6) * Effect.near(eye, middle));
     }
 
-    /** Attention Head: its beam, from the eye on them to whom it watches. {@code strength} its focus, {@code id} the enemy. */
-    private static void gaze(Sign s, FxCanvas g, Vec3 eye, float t, float partial) {
-        Vec3 to = on(s.p, partial), from = model(s, Passive.ATTENTION_HEAD, partial, s.p.b());
-        float focus = s.p.strength(), a = s.fade(t, 1);
-        boolean full = focus >= 1;
-        g.strip(Layer.ADD, Cell.BEAM, from, to, 0.015 + 0.03 * focus, 0.02 + 0.09 * focus, TEAL.body(), a * (0.4f + 0.4f * focus), TEAL.core(), a * Effect.near(eye, to));
-        if (full) {
-            g.strip(Layer.ADD, Cell.WHITE, from, to, 0.012, 0.02, 0xFFFFFF, a, 0xFFFFFF, a * Effect.near(eye, to));
-            polygon(g, to, facing(eye, to), 0.3 + 0.12 * t, 16, 0, 0.025, TEAL.core(), a * Effect.near(eye, to));
-        }
-        g.light(to, 0.3 + 0.6 * focus, TEAL, a * Effect.near(eye, to));
-    }
-
     // ---- Uncommon ----------------------------------------------------------------------------
 
     /** Gradient Descent: arrows driving down into a ring at its reach. */
@@ -305,19 +292,6 @@ final class Signs {
         for (int i = 0; i < 12; i++) {
             Vec3 foot = round(s.ground, i * Math.PI / 6 + 0.2, r);
             g.strip(Layer.ADD, Cell.BEAM, foot, foot.add(0, 0.35 + 0.25 * Math.sin(i * 2.6 + t), 0), 0.1, 0.01, FIRE.body(), a * Effect.near(eye, foot), FIRE.edge(), 0);
-        }
-    }
-
-    /** Bug Report: a circled cross over the enemy it counts against. */
-    private static void bug(Sign s, FxCanvas g, Vec3 eye, float t, float partial) {
-        Vec3 at = on(s.p, partial).add(0, 0.95, 0);
-        Vec3[] axes = facing(eye, at);
-        float a = s.fade(t, 6) * Effect.near(eye, at);
-        double r = 0.24 + 0.1 * Math.max(0, 1 - t / 3);
-        polygon(g, at, axes, r, 14, 0, 0.022, BLOOD.body(), a);
-        for (int side = -1; side <= 1; side += 2) {
-            Vec3 way = axes[0].add(axes[1].scale(side)).normalize().scale(r * 0.75);
-            line(g, at.subtract(way), at.add(way), 0.028, 0xFFFFFF, a);
         }
     }
 
@@ -368,24 +342,21 @@ final class Signs {
         polygon(g, front, axes, r * 0.5, 4, 0, 0.03, TEAL.body(), a);
     }
 
-    /** Stack Trace: three red error lines over whoever is marked, the lower ones indented. */
-    private static void trace(Sign s, FxCanvas g, Vec3 eye, float t, float partial) {
-        Vec3 at = on(s.p, partial).add(0, 1.1, 0);
-        Vec3 x = facing(eye, at)[0];
-        float a = s.fade(t, 6) * Effect.near(eye, at);
-        for (int i = 0; i < 3; i++) {
-            if (t < i * 1.5f) continue;
-            Vec3 from = at.add(x.scale(-0.3 + i * 0.09)).add(0, -i * 0.11, 0);
-            line(g, from, from.add(x.scale(0.5 - i * 0.09)), 0.025, BLOOD.body(), a);
-        }
-    }
-
     /** Warm Cache: one warm mote from the fallen to their hands. {@code b} the hands. */
     private static void mote(Sign s, FxCanvas g, Vec3 eye, float t, float partial) {
         float k = Math.min(1, t / s.life);
         Vec3 at = s.p.a().lerp(s.p.b(), k * k).add(0, Math.sin(Math.PI * k) * 0.5, 0);
         float a = (float) Mth.clamp((eye.distanceTo(at) - 0.4) / 0.8, 0, 1);
         g.sprite(Layer.ADD, Cell.GLOW, at, 0.1, 0, FIRE.body(), a);
+    }
+
+    /** {@code far} from {@code from} the level way {@code way}, or a little before the block that is in that way. */
+    private static Vec3 clearOf(Vec3 from, Vec3 way, double far) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return from.add(way.scale(far));
+        HitResult hit = mc.level.clip(new ClipContext(from, from.add(way.scale(far + 0.15)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+        double room = hit.getType() == HitResult.Type.MISS ? far : Math.max(0, hit.getLocation().distanceTo(from) - 0.15);
+        return from.add(way.scale(Math.min(far, room)));
     }
 
     /**
@@ -396,19 +367,20 @@ final class Signs {
         Vec3 middle = s.p.a().add(0, 1.0, 0), way = s.p.b().subtract(middle).multiply(1, 0, 1);
         if (way.lengthSqr() < 1.0e-4) way = new Vec3(0, 0, 1);
         way = way.normalize();
-        Vec3 side = new Vec3(-way.z, 0, way.x), front = middle.add(way.scale(2.2)).add(0, -0.15, 0);
+        // Close to them, on that side, and short of any wall that is closer still.
+        Vec3 side = new Vec3(-way.z, 0, way.x), front = clearOf(middle, way, 0.8).add(0, -0.15, 0);
         float a = s.fade(t, 3) * (0.55f + 0.45f * s.p.strength());
         if (Ladder.of(s.item.tier).light() <= 0) {
             Vec3 last = null;
             for (int i = -4; i <= 4; i++) {
-                Vec3 at = front.add(side.scale(i * (0.07 + 0.05 * s.p.strength()))).add(way.scale(-0.012 * i * i)).add(0, -0.015 * i * i, 0);
+                Vec3 at = front.add(side.scale(i * (0.05 + 0.03 * s.p.strength()))).add(way.scale(-0.012 * i * i)).add(0, -0.012 * i * i, 0);
                 if (last != null) line(g, last, at, 0.018, TEAL.core(), a);
                 last = at;
             }
             return;
         }
         Vec3[] axes = {side, UP};
-        double r = 0.2 + 0.12 * s.p.strength();
+        double r = 0.16 + 0.09 * s.p.strength();
         polygon(g, front, axes, r * 1.5, 6, 0, 0.02, TEAL.body(), a);
         polygon(g, front, axes, r, 6, 0, 0.015, TEAL.core(), a * 0.7f);
         g.light(front, r, TEAL, a * 0.6f);

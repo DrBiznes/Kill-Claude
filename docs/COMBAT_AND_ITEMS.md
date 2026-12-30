@@ -978,7 +978,7 @@ A radius the game itself has (a blast's reach) is drawn as it is, whatever the t
 |---|---|---|
 | **Fold back** | Gold streaks are drawn in to the struck enemy, then a gold and a teal wave go out to the reach | Rare: Backprop |
 | **Fence** | A ten-sided fence of current snaps out to the reach, and a second ring follows | Rare: Circuit Breaker |
-| **Beam** | A beam from the eye on you to whom you watch, thicker as it focuses; at full focus a white core and a ring on them | Rare: Attention Head |
+| **Beam** | One beam from the eye on you to whom you watch, on for as long as the focus holds: it slides over to a new target, thickens as it focuses (a white core and a star at full) and fades when the focus is lost | Rare: Attention Head |
 | **Crosshair** | A red reticle closes on the enemy, then flashes | Rare: Zero-Shot |
 | **Tracer** | A gold line from the revolver on you, and a gold diamond where it lands | Rare: Quick Draw |
 | **Backwards spiral** | A spiral runs down over you and closes in a ring | Rare: Rollback |
@@ -1003,7 +1003,7 @@ A radius the game itself has (a blast's reach) is drawn as it is, whatever the t
 | **Arrows down**, **ring of tongues** | Chevrons driving into a ring at the reach; a thin ring of flame | Uncommon: Gradient Descent, Burn Rate |
 | **Circled cross**, **rising arrows**, **hexagon** | Over the enemy the Bug Report counts against; one arrow by your hands for each step; a hexagon tightening on a fully tuned target | Uncommon: Bug Report, Positive Feedback, Fine-Tune (for you alone) |
 | **Chasing arrows** | Two gold arcs circle you | Uncommon: Hot Reload |
-| **Guard** | A thin arc on the side the hit came from; a pane of hexagons if a bracelet or the anklet helped | For you alone: the items that make a hit on you smaller |
+| **Guard** | A thin arc close to you on the side the hit came from, never inside a block; a pane of hexagons if a bracelet or the anklet helped. In first person, a short teal flash on that edge of the screen | For you alone: the items that make a hit on you smaller |
 | **Stamp**, **error lines**, **mote** | One small mark on the enemy; three red lines over a marked one; an orange mote to your hands | Common: First Impression, Stack Trace, Warm Cache |
 | **Ignition** | A few flames up the body, once as it catches | Common: Overheat |
 | **Crackle**, **passed-on lightning** | Arcs over a shocked body; one thin white strand to the next | Shock |
@@ -1015,8 +1015,10 @@ A radius the game itself has (a blast's reach) is drawn as it is, whatever the t
   leaves a trail on the ground that lasts five seconds, denser and bigger the more wounds it has.
 - **Effects come out of the worn model** (james, 2026-12-29: "missiles should come out of the missile launcher ... but not too much"). Single missiles and Autocomplete's shots leave the Webhook's launcher, a salvo Fan-Out's pod; Memory Leak's chip flicks red as it opens a wound;
   Chain of Thought's and Broadcast Storm's lightning start at their units; and a short flash shows on the bands, the bomb, the lens, the heat sink, the jar, the coil, the jump and landing models, the older items' own (the eye, the weight, the flame, the switch, the crosshair, the revolver, the red line, the bullet) and,
-  while you are low, the handle. Never a standing glow otherwise. The place is read from the item's `worn/` file as it runs (`items/fx/client/WornSpot`): the body's turn, the head's and crouching are
-  followed, a swinging arm or leg is not. Your own in first person come from just off the edge of the screen on the item's side.
+  while you are low, the handle. Never a standing glow otherwise. They start where the model is drawn, in any pose, on every place the item is worn (`items/fx/client/WornSpot` is told by the worn layer;
+  for somebody not drawn just then it works from the `worn/` file with the limbs at rest). Your own in first person come from just off the edge of the screen on the item's side.
+- **Marks over an enemy's head never overlap** (`items/fx/client/HeadMarks`): the error lines, the circled cross and both kinds of chevrons each take a place in a shallow arc over the head, higher tier to the left, a
+  quarter smaller when there are more than three. A new mark over an enemy goes through the same place.
 - **What lasts is told, not guessed** (`items/fx/AuraWatch`): the server watches whoever gets shock, a chill or a wound (and a player who is low or hanging) and tells everyone near their wounds, chills, freeze and shock as one
   number, when it changes and every half second while it stays. The client forgets it by itself if nothing more comes. Round your own head no crackle or ice is drawn.
 - **A new item gets its hit for free** by having the tag (§3e). One target shows one sort at most every fifth of a second.

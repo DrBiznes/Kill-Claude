@@ -164,6 +164,20 @@ public final class ItemFx {
         sign(wearer.serverLevel(), item, centre(to), centre(wearer), 0, strength, to.getId(), wearer.getId());
     }
 
+    /** The Attention Head's beam, which stays on while this is said again in time. */
+    public static void gaze(ServerPlayer owner, LivingEntity on, double focus) {
+        send(owner.serverLevel(), null, Kind.GAZE, owner.position(), centre(on), GAZE_HOLD, focus, owner.getId(), on.getId(), -1);
+    }
+
+    /** How often the beam is said again, and how long a client keeps it without. */
+    public static final int GAZE_AGAIN = 3;
+    private static final int GAZE_HOLD = GAZE_AGAIN + 3;
+
+    /** A figure that only this player's client knows runs between the two points, carrying what has a flash. */
+    public static void standIn(ServerPlayer viewer, Vec3 from, Vec3 to) {
+        KcNetwork.sendToPlayer(viewer, new ItemFxPayload(Kind.STAND_IN, from, to, 0, 0, -1, -1, -1));
+    }
+
     /** Load Balancer's lightning: the {@code jump}th, from 0, thicker than the one before. */
     public static void balancedBolt(ServerLevel level, LivingEntity from, LivingEntity to, int jump) {
         send(level, null, Kind.BOLT, centre(from), centre(to), jump + 1, 0, from.getId(), to.getId(), Passive.LOAD_BALANCER.ordinal());

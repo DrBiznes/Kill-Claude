@@ -121,7 +121,12 @@ public final class ItemFxStation extends BasicStation {
                 StationButton.action("hot", "Hot Reload", "arrows chase", p -> ItemFx.sign(Passive.HOT_RELOAD, dummy(p, 4, 0, 30))),
                 StationButton.action("rollback", "Rollback", "runs backwards", p -> sign(p, Passive.ROLLBACK, 6, 0, 0)),
                 StationButton.action("failover", "Failover Necklace", "a dome", p -> ItemFx.sign(Passive.FAILOVER_NECKLACE, dummy(p, 5, 0, 40))),
-                StationButton.action("feeder", "Chain of Thought", "feeder, then chain", ItemFxStation::feeder));
+                StationButton.action("feeder", "Chain of Thought", "feeder, then chain", ItemFxStation::feeder),
+                StationButton.action("marks", "All head marks", "on one enemy", ItemFxStation::marks),
+                StationButton.action("stand_in", "Running stand-in", "flashes while it moves", p -> {
+                    Vec3 middle = ahead(p, 5, 0), side = Vec3.directionFromRotation(0, p.getYRot() + 90).scale(4);
+                    ItemFx.standIn(p, middle.subtract(side), middle.add(side));
+                }));
     }
 
     private static void sign(ServerPlayer player, Passive item, double far, double up, double size) {
@@ -140,10 +145,26 @@ public final class ItemFxStation extends BasicStation {
         ItemFx.blast(player.serverLevel(), middle.add(side.scale(8)), ItemTuning.BLAST_RADIUS, 0.6);
     }
 
+    /** On one, then over to another, focusing as it goes; then let go. */
     private static void gaze(ServerPlayer player) {
-        ArmorStand stand = dummy(player, 9, 0, 70);
-        DelayedHits.repeat(5, 10, i -> {
-            ItemFx.signFrom(player, Passive.ATTENTION_HEAD, stand, Math.min(1, i / 6.0));
+        Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90);
+        ArmorStand first = dummy(player, 9, 0, 110), second = dummy(player, 9, 0, 110);
+        first.teleportTo(first.getX() - side.x * 2.5, first.getY(), first.getZ() - side.z * 2.5);
+        second.teleportTo(second.getX() + side.x * 2.5, second.getY(), second.getZ() + side.z * 2.5);
+        DelayedHits.repeat(ItemFx.GAZE_AGAIN, 30, i -> {
+            ItemFx.gaze(player, i < 15 ? first : second, Math.min(1, (i % 15) / 10.0));
+            return true;
+        });
+    }
+
+    /** Every mark that goes over a head, on one, for a few seconds. */
+    private static void marks(ServerPlayer player) {
+        ArmorStand stand = dummy(player, 4, 0, 100);
+        DelayedHits.repeat(8, 10, i -> {
+            ItemFx.sign(Passive.STACK_TRACE, stand);
+            ItemFx.ownSign(player, Passive.BUG_REPORT, stand.position(), stand.position(), 1, stand.getId(), 0);
+            ItemFx.throttle(stand);
+            ItemFx.root(stand);
             return true;
         });
     }

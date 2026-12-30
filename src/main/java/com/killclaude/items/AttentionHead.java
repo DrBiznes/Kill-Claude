@@ -21,8 +21,19 @@ import org.jetbrains.annotations.Nullable;
 final class AttentionHead {
     private AttentionHead() {}
 
+    /** Its beam, from the eye they wear, for as long as its focus holds: looked at only, nothing is changed. */
+    private static void show(ServerPlayer player, State s) {
+        if (ItemServer.now(player) - s.gazeTick > ItemTuning.ATTENTION_MEMORY_TICKS || !(player.level().getEntity(s.gazeTarget) instanceof LivingEntity on)
+                || !on.isAlive() || !player.hasLineOfSight(on)) {
+            return;
+        }
+        ItemFx.gaze(player, on, Math.min(1, Math.max(0, s.gazeShots - 1) / (double) ItemTuning.ATTENTION_FULL_SHOTS));
+    }
+
     static void tick(ServerPlayer player, State s, int copies) {
-        if (copies == 0 || player.isSpectator() || --s.gazeWait > 0) return;
+        if (copies == 0 || player.isSpectator()) return;
+        if (ItemServer.now(player) % ItemFx.GAZE_AGAIN == 0) show(player, s);
+        if (--s.gazeWait > 0) return;
         LivingEntity target = lookedAt(player);
         if (target == null) {
             s.gazeWait = ItemTuning.ATTENTION_LOOK_EVERY;
@@ -40,8 +51,6 @@ final class AttentionHead {
         float focus = Math.min(1, s.gazeShots / (float) ItemTuning.ATTENTION_FULL_SHOTS);
         if (++s.gazeShots >= ItemTuning.ATTENTION_FULL_SHOTS) ProcFeed.show(player, Passive.ATTENTION_HEAD);
 
-        // Its beam, from the eye they wear: stronger as it focuses, and at full focus it shows where it lands.
-        ItemFx.signFrom(player, Passive.ATTENTION_HEAD, target, focus);
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_HIT, 0.35f, 1.1f + 0.9f * focus);
         Combat.api().damage(Procs.hit(player, target, Passive.ATTENTION_HEAD, DamageEvent.Kind.RANGED, damage).hitStop(0).proc(0.5, 1));
     }

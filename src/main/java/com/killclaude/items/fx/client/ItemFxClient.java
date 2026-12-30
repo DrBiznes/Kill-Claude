@@ -53,6 +53,8 @@ public final class ItemFxClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(FxParticle::register);
         ItemFx.onReceive = ItemFxClient::receive;
+        WornSpot.init();
+        EdgeFlash.init();
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> clear());
         NeoForge.EVENT_BUS.addListener(ItemFxClient::render);
@@ -66,6 +68,9 @@ public final class ItemFxClient {
         Auras.clear();
         Blood.clear();
         WornSpot.clear();
+        Beams.clear();
+        EdgeFlash.clear();
+        StandIn.clear();
     }
 
     private static void tick() {
@@ -83,18 +88,22 @@ public final class ItemFxClient {
         MISSILES.values().removeIf(Effects.Missile::tick);
         Auras.tick(level);
         Blood.tick();
+        Beams.tick(level);
+        StandIn.tick(level);
         if (IMPACTS.size() > 256) IMPACTS.clear();
         if (SPOTS.size() > 256) SPOTS.clear();
     }
 
     private static void render(RenderLevelStageEvent event) {
         // After the clouds, as the spells are drawn.
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || level == null || LIVE.isEmpty() && MISSILES.isEmpty() && Auras.none() && Blood.none()) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || level == null || LIVE.isEmpty() && MISSILES.isEmpty() && Auras.none() && Blood.none() && Beams.none()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (canvas == null) canvas = new FxCanvas();
         canvas.begin(event.getCamera());
         Vec3 eye = event.getCamera().getPosition();
+        HeadMarks.arrange(LIVE);
         for (Effect e : LIVE) e.draw(canvas, eye, partial);
+        Beams.draw(canvas, level, eye, partial);
         for (Effects.Missile m : MISSILES.values()) m.draw(canvas, eye, partial);
         Blood.draw(canvas, eye);
         Auras.draw(canvas, level, eye, partial);
@@ -141,10 +150,10 @@ public final class ItemFxClient {
             case FLUSH -> add(new Tiered.Flush(p.a(), p.size()));
             case CRESCENT -> add(new Tiered.Crescent(p.a(), p.b(), p.size()));
             case THROTTLE -> {
-                if (once(p.id(), 1001, 10)) add(new Tiered.Chevron(p.a(), p.id(), true));
+                if (once(p.id(), 1001, 10)) add(HeadMarks.chevron(p.a(), p.id(), true));
             }
             case ROOT -> {
-                if (once(p.id(), 1002, 10)) add(new Tiered.Chevron(p.a(), p.id(), false));
+                if (once(p.id(), 1002, 10)) add(HeadMarks.chevron(p.a(), p.id(), false));
             }
             case LOAD -> add(new Tiered.Load(p.a(), p.id(), p.other()));
             case PARCEL -> add(new Tiered.Parcel(p.a(), p.id()));
@@ -157,6 +166,8 @@ public final class ItemFxClient {
             case BLOOD_BURST -> add(new Blood.Burst(p.a(), floor(p.a(), 3), p.size()));
             case BLOOD_LINK -> add(new Blood.Link(p.a(), p.b(), p.id()));
             case SIGN -> sign(p);
+            case GAZE -> Beams.told(p.id(), p.other(), p.strength(), (int) p.size());
+            case STAND_IN -> StandIn.start(p.a(), p.b());
         }
     }
 
@@ -190,6 +201,11 @@ public final class ItemFxClient {
             default -> 0;
         };
         if (every > 0 && !once(p.id(), 2000 + item.ordinal(), every)) return;
+        // Your own guard is out of your own sight: the edge of the screen says where it came from.
+        if ((item == Passive.CHECKSUM_RING || item == Passive.FIREWALL_BRACELET) && own(p.id())) {
+            EdgeFlash.from(p.b().subtract(p.a()), p.strength());
+            return;
+        }
         // Most of what reaches out over the ground is drawn on it.
         boolean feet = item == Passive.GRADIENT_DESCENT;
         Effect made = Signs.of(item, p, floor(feet ? p.a().add(0, 0.3, 0) : p.a(), 3));
@@ -211,7 +227,9 @@ public final class ItemFxClient {
         return spot == null ? Vec3.ZERO : spot.pos().subtract(p.a());
     }
 
-    private static void add(Effect effect) {
+    static void add(Effect effect) {
+        // One mark of a sort over a head at a time: a new one takes the old one's place.
+        if (effect instanceof HeadMarks.Mark mark) mark.replace(LIVE);
         if (LIVE.size() >= MAX) LIVE.remove(0);
         LIVE.add(effect);
     }
