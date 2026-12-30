@@ -445,7 +445,12 @@ public abstract class KcEnemyEntity extends Mob implements KcEnemy, GeoEntity {
 
     private void onDamaged() {
         this.lastKnownHealth = getHealth();
-        if (isAlive()) triggerAnim(CTRL_HURT, "hurt");
+        if (isAlive() && flinches()) triggerAnim(CTRL_HURT, "hurt");
+    }
+
+    /** Whether a hit plays {@code hurt} now. That animation moves the whole body, so it is left out where a state holds a pose. */
+    protected boolean flinches() {
+        return true;
     }
 
     @Override

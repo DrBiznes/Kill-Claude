@@ -28,6 +28,7 @@ public final class Snowballs {
     private static final int RADIUS = 2;
     private static final double REACH = 2.5, MASS = 4, AHEAD = 42, HIGH = 9, ROLLS = 9.5, BRAKES = 0.6;
     private static final int LIVES = 320, REST = 200;
+    private static final net.minecraft.core.particles.DustParticleOptions DANGER = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 0.12f, 0.1f), 2.2f);
 
     private final ServerLevel level;
     private final SledRun run;
@@ -117,6 +118,11 @@ public final class Snowballs {
         SableBridge.roll(level, ball.id, more, new Vec3(0, 1, 0).cross(wanted).scale(1 / REACH));
         if (t % 4 == 0) {
             level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y - 1.5, at.z, 6, 1, 0.3, 1, 0.05);
+            // Red is for what hurts on a ride: a ring of it goes along under the ball, on the ice where it will be.
+            for (int i = 0; i < 12; i++) {
+                double a = i * Math.PI / 6 + t * 0.2;
+                level.sendParticles(DANGER, at.x + Math.cos(a) * 2.4, at.y - 2.1, at.z + Math.sin(a) * 2.4, 1, 0, 0, 0, 0);
+            }
             level.playSound(null, BlockPos.containing(at), SoundEvents.SNOW_STEP, SoundSource.BLOCKS, 2.5f, 0.5f);
         }
         return false;

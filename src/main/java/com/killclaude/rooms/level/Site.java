@@ -78,6 +78,11 @@ public final class Site {
             return with(asks.just(enemies));
         }
 
+        /** The last wave ends with this one, by id: a miniboss that no fight buys. */
+        public Fight endsWith(String enemy) {
+            return with(asks.endingWith(enemy));
+        }
+
         private Fight with(Asks asks) {
             return new Fight(id, trigger, locks, opens, spawns, budget, waves, elite, poi, onClear, asks);
         }

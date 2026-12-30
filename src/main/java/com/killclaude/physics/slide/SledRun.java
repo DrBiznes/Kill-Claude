@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Sleds on one chute. They wait at the top, side by side. Who goes over the edge is put back on the ice a little before that place, and
+ * Sleds on one chute. They wait at the top, side by side in one row. Who goes over the edge is put back on the ice a little before that place, and
  * a sled that is left lying goes back to the top by itself. Everything loose that stands about on the ice comes back with it.
  */
 public final class SledRun {
@@ -30,6 +30,8 @@ public final class SledRun {
     private static final TicketType<ChunkPos> UNDER_WAY = TicketType.create("kc_free_sled", Comparator.comparingLong(ChunkPos::toLong), 40);
     /** So far under the ice counts as fallen, and so far aside of it. */
     private static final double FALLEN = 7, ASIDE = 9;
+    /** From the middle of one waiting sled to the next. */
+    private static final double ABREAST = 2.2;
     private static final int LEFT_LYING = 200, NO_WAY_ON = 80, BACK_AFTER = 40;
 
     private static final List<SledRun> ALL = new ArrayList<>();
@@ -79,7 +81,8 @@ public final class SledRun {
         close(level, owner);
         SledRun run = new SledRun(level, chute, owner, loose);
         for (int i = 0; i < count; i++) {
-            double home = 5 + 6.5 * (i / 2), side = count == 1 ? 0 : i % 2 == 0 ? -1.9 : 1.9;
+            // In one row: a sled that waits is held where it stands, so one behind another could never leave.
+            double home = 5, side = (i - (count - 1) / 2.0) * ABREAST;
             FreeSled made = run.launch(home, side, i);
             if (made != null) run.riders.add(new Rider(made, home, side));
         }

@@ -1,49 +1,7 @@
 {
  "variants": {
-  "x=0,z=0": {
-   "model": "killclaude:block/sled_0_0"
-  },
-  "x=0,z=1": {
-   "model": "killclaude:block/sled_0_1"
-  },
-  "x=0,z=2": {
-   "model": "killclaude:block/sled_0_2"
-  },
-  "x=0,z=3": {
-   "model": "killclaude:block/sled_0_3"
-  },
-  "x=0,z=4": {
-   "model": "killclaude:block/sled_0_4"
-  },
-  "x=1,z=0": {
-   "model": "killclaude:block/sled_1_0"
-  },
-  "x=1,z=1": {
-   "model": "killclaude:block/sled_1_1"
-  },
-  "x=1,z=2": {
-   "model": "killclaude:block/sled_1_2"
-  },
-  "x=1,z=3": {
-   "model": "killclaude:block/sled_1_3"
-  },
-  "x=1,z=4": {
-   "model": "killclaude:block/sled_1_4"
-  },
-  "x=2,z=0": {
-   "model": "killclaude:block/sled_2_0"
-  },
-  "x=2,z=1": {
-   "model": "killclaude:block/sled_2_1"
-  },
-  "x=2,z=2": {
-   "model": "killclaude:block/sled_2_2"
-  },
-  "x=2,z=3": {
-   "model": "killclaude:block/sled_2_3"
-  },
-  "x=2,z=4": {
-   "model": "killclaude:block/sled_2_4"
+  "": {
+   "model": "killclaude:block/sled"
   }
  }
 }

@@ -76,10 +76,18 @@ final class LighthouseRobot {
             Vec3 at = SableBridge.position(live.level, live.bodyId("lh_cage"));
             return at != null && at.y - live.site.origin.getY() < 81.2;
         });
+        // It waits: nothing moves until the lever is pulled.
+        waitTicks(100);
+        check(on(() -> SableBridge.position(live.level, live.bodyId("lh_cage")).y - live.site.origin.getY()) < 81.2, "the hoist left without its lever");
         put(live, new Vec3(112.5, 81.1, -33.5));
         look(live, new Vec3(112, 90, -30), pictures, "4_hoist");
+        act(() -> RunSelfTest.click(live, Lighthouse.HOIST_LEVER));
         until("the top", 800, () -> me().getY() - live.site.origin.getY() > 158.9);
         put(live, new Vec3(106.5, 159, -42));
+        until("the hoist back at the bottom by itself", 600, () -> {
+            Vec3 at = SableBridge.position(live.level, live.bodyId("lh_cage"));
+            return at != null && at.y - live.site.origin.getY() < 81.2;
+        });
         look(live, new Vec3(114, 170, -46), pictures, "5_summit");
         RunSelfTest.fights(run, live, fight -> fight.id().equals("lh_lamp"));
         until("the sleds", 100, () -> works.sleds() != null && !works.sleds().sleds().isEmpty());

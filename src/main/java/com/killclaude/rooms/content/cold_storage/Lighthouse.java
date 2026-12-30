@@ -68,6 +68,11 @@ public final class Lighthouse {
     /** At the foot of the lower ramp, beside the shutter it opens. */
     public static final BlockPos LEVER = new BlockPos(88, LOW + 1, -15);
     private static final BlockPos HOIST_TEXT = new BlockPos(HOIST_X, DECK + 1, HOIST_Z + 4);
+    /** On the shaft's wall beside the cage, in reach from on it and from in front of it. */
+    public static final BlockPos HOIST_LEVER = new BlockPos(HOIST_X + 2, DECK + 1, HOIST_Z + 2);
+    /** How fast the hoist goes, blocks a second, and how long it stands empty at the top before it comes back. */
+    private static final double HOIST_SPEED = 7;
+    private static final int HOIST_WAITS = 60;
     private static final List<BlockPos> TILES = List.of(new BlockPos(90, 69, Z1 + 1), new BlockPos(92, 69, Z1 + 1), new BlockPos(94, 69, Z1 + 1));
     /** Where a ride is over: the end of the ice, on the shore. */
     private static final AABB LANDED = box(58, 60, -36, 70, 66, -23);
@@ -252,12 +257,36 @@ public final class Lighthouse {
         for (int y = DECK; y < TOP; y++) for (int side : new int[] {-2, 2}) s.set(HOIST_X + side, y, HOIST_Z - 2, Blocks.CHAIN);
         s.text(HOIST_TEXT.getX(), HOIST_TEXT.getY() - 1, HOIST_TEXT.getZ(), "killclaude.text.lighthouse.hoist");
         Halls.deck(site, s, "lh_cage", HOIST_X - 1, HOIST_Z - 1, HOIST_X + 1, HOIST_Z + 1, DECK, KinematicMover.hold());
-        site.laterPaths.put("lh_cage", up());
+        // Only for the level's checks: everything the cage passes through on its way.
+        site.laterPaths.put("lh_cage", KinematicMover.shuttle(new Vec3(0, 0.05, 0), new Vec3(0, TOP - DECK, 0), HOIST_SPEED, 4));
         site.link(HOIST_X, DECK, HOIST_Z, HOIST_X, TOP, HOIST_Z);
+        // It waits at the bottom and goes when somebody pulls (james, 2026-12-29: "only after you pull a minecraft lever").
+        s.set(HOIST_LEVER.getX(), HOIST_LEVER.getY(), HOIST_LEVER.getZ(), hoistLever(false));
+        s.text(HOIST_LEVER.getX() - 1, HOIST_LEVER.getY() + 1, HOIST_LEVER.getZ() + 1, "killclaude.text.lighthouse.hoist_lever");
+        site.interacts.add(new Site.Interact("lh_hoist", HOIST_LEVER, (live, player) -> {
+            if (Works.of(live) != null) Works.of(live).hoist(player);
+        }));
     }
 
-    private static KinematicMover.Path up() {
-        return KinematicMover.shuttle(new Vec3(0, 0.05, 0), new Vec3(0, TOP - DECK, 0), 7, 4);
+    private static BlockState hoistLever(boolean pulled) {
+        return Blocks.LEVER.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, AttachFace.WALL).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)
+                .setValue(BlockStateProperties.POWERED, pulled);
+    }
+
+    /** From wherever the cage is by this much, once, and it stays there. */
+    private static KinematicMover.Path leg(double travel) {
+        double seconds = Math.max(0.5, Math.abs(travel) / HOIST_SPEED);
+        return new KinematicMover.Path() {
+            @Override
+            public Vec3 offset(double at) {
+                return new Vec3(0, travel * (0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, at / seconds))), 0);
+            }
+
+            @Override
+            public double topSpeed() {
+                return HOIST_SPEED * Math.PI / 2;
+            }
+        };
     }
 
     // ---- Under the lamp
@@ -272,7 +301,7 @@ public final class Lighthouse {
         site.supply("lh_top", HOIST_X - 6, TOP, HOIST_Z - 1, Direction.NORTH, SupplyKind.MONEY);
         s.text(HOIST_X, TOP, HOIST_Z - 3, "killclaude.text.lighthouse.summit");
         site.fights.add(new Site.Fight("lh_lamp", box(98, TOP, -66, 124, TOP + 5, -40), List.of(), List.of(),
-                List.of(ground(100, TOP, -46), ground(104, TOP, -40), ground(121, TOP, -50), ground(102, TOP, -52), ground(120, TOP, -56)), 10, 2, true, null, null));
+                List.of(ground(100, TOP, -46), ground(104, TOP, -40), ground(121, TOP, -50), ground(102, TOP, -52), ground(120, TOP, -56)), 10, 2, false, null, null).endsWith("yeti"));
         site.arrival("boss_" + ID, HOIST_X - 5.5, TOP, HOIST_Z - 4.5, 160);
     }
 
@@ -286,6 +315,9 @@ public final class Lighthouse {
         /** To the tick each last moved in. */
         private final Map<UUID, Integer> kegs = new HashMap<>();
         private int caught, shutAt, sinceKeg;
+        /** Where the hoist is going, 0 for the bottom and 1 for the top, whether it is on its way, and for how long nobody has stood on it up there. */
+        private int hoistTo, hoistEmpty;
+        private boolean hoistMoves;
         private boolean won, down, sleds;
 
         Works(LiveSite live) {
@@ -294,7 +326,10 @@ public final class Lighthouse {
             won = live.facts().has("progress", "lh_hoist");
             down = live.facts().has("progress", "lh_down");
             if (won) hoisted();
-            if (down) live.openDoor("cage_" + ID);
+            if (down) {
+                live.openDoor("cage_" + ID);
+                live.openDoor("gate_" + ID);
+            }
         }
 
         public static Works of(LiveSite live) {
@@ -329,6 +364,7 @@ public final class Lighthouse {
             if (shutAt > 0 && t >= shutAt && !won) shut();
             if (!won) barrels();
             if (sleds) Conductor.riding(site.run, ID, sleds().underWay());
+            if (won) hoistTick();
             if (t % 5 == 0 && won) {
                 ride();
                 if (!down && site.playersHere().stream().anyMatch(p -> site.site.world(LANDED).contains(p.position()))) landed();
@@ -416,8 +452,58 @@ public final class Lighthouse {
             site.shutDoor("lh_shutter");
             site.set(HOIST_TEXT, Blocks.AIR.defaultBlockState());
             for (BlockPos tile : TILES) site.set(tile, BuildingBlocks.PUZZLE_TILE.get().showing(PuzzleTile.Mark.DONE));
-            site.drive("lh_cage", up());
             site.sound(new BlockPos(HOIST_X, DECK, HOIST_Z), SoundEvents.CHAIN_PLACE, 3, 0.5f);
+        }
+
+        /** The hoist's lever: up from the bottom, and back down from the top for whoever was left behind. */
+        public void hoist(net.minecraft.server.level.ServerPlayer player) {
+            if (!won) {
+                player.displayClientMessage(Component.translatable("killclaude.lighthouse.hoist.locked"), true);
+                site.sound(HOIST_LEVER, SoundEvents.CHAIN_HIT, 1, 0.6f);
+                return;
+            }
+            if (!hoistMoves) send(1 - hoistTo);
+        }
+
+        /** Whether the hoist stands at the top. */
+        public boolean hoistUp() {
+            return hoistTo == 1 && !hoistMoves;
+        }
+
+        private double cageY() {
+            UUID cage = site.bodyId("lh_cage");
+            Vec3 at = cage == null ? null : SableBridge.position(site.level, cage);
+            return at == null ? Double.NaN : at.y - site.site.origin.getY();
+        }
+
+        /** Where the cage's middle is at the bottom, a hair above the floor it left, and at the top. */
+        private static double cageAt(int end) {
+            return DECK - 0.5 + (end == 0 ? 0.05 : TOP - DECK);
+        }
+
+        private void send(int end) {
+            double y = cageY();
+            if (Double.isNaN(y)) return;
+            hoistTo = end;
+            hoistMoves = true;
+            hoistEmpty = 0;
+            site.drive("lh_cage", leg(cageAt(end) - y));
+            site.set(HOIST_LEVER, hoistLever(end == 1));
+            site.sound(HOIST_LEVER, SoundEvents.LEVER_CLICK, 1, end == 1 ? 0.8f : 0.6f);
+            site.sound(new BlockPos(HOIST_X, DECK, HOIST_Z), SoundEvents.CHAIN_PLACE, 3, 0.5f);
+        }
+
+        private void hoistTick() {
+            if (hoistMoves) {
+                if (!(Math.abs(cageY() - cageAt(hoistTo)) < 0.08)) return;
+                hoistMoves = false;
+                site.sound(new BlockPos(HOIST_X, hoistTo == 1 ? TOP : DECK, HOIST_Z), SoundEvents.CHAIN_BREAK, 2, 0.6f);
+            } else if (hoistTo == 1) {
+                // Nobody waits for it: empty at the top, it comes back by itself.
+                AABB on = site.site.world(box(HOIST_X - 1, TOP - 1, HOIST_Z - 1, HOIST_X + 1, TOP + 2, HOIST_Z + 1));
+                hoistEmpty = site.playersHere().stream().anyMatch(p -> on.intersects(p.getBoundingBox())) ? 0 : hoistEmpty + 1;
+                if (hoistEmpty >= HOIST_WAITS) send(0);
+            }
         }
 
         /** Four sleds at the top, from the end of the fight there on. */
@@ -433,6 +519,10 @@ public final class Lighthouse {
             down = true;
             site.facts().mark("progress", "lh_down");
             site.openDoor("cage_" + ID);
+            // The ride ends outside, in front of a shut door with the wool behind it (james, 2026-12-29: "this is confusing"). The
+            // branch is done but for picking it up, so its door stands open from here on, as every branch's does once it is done.
+            site.openDoor("gate_" + ID);
+            site.playersHere().forEach(p -> site.run.title(p, Component.translatable("killclaude.lighthouse.down"), Component.translatable("killclaude.lighthouse.down.sub")));
             site.sound(new BlockPos(73, LOW, -17), SoundEvents.BELL_BLOCK, 3, 1);
         }
 

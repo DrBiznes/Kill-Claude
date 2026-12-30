@@ -190,6 +190,7 @@ They share three, so the two feel different, and each has what a cast needs (§3
 - **Deadlock** (The Frontier): `GROUND` `NORMAL` `SHOOTER`, 3, 30 health. A gunslinger, first designed as Quickdraw and renamed because the shop there sells Quick Draw. Walks up to 14 or nearer, then stands quite still for 1.2 s with a white line to where you are, and fires once along it, 40 blocks a second. 4. **Hit it while it waits and it fumbles:** no shot, 2 s stunned. It never draws on somebody it can't see. Your answer: shoot first, step off the line, or step behind anything. On the Cursor's model in leather brown until it has its own (`telegraph_draw` 1.2, `attack_draw`). The Frontier's list is `Cast.LISTS`: Token, Cursor, Ping, Spinner, Speculator, Linter, Daemon, Legacy.
 - **Outliner** (The Fine Print): `GROUND` `NORMAL` `AMBUSHER`, 3, 30 health. A pencil that draws a circle of 3 round where you stand in 2.5 s; closed, what is inside pops up, 3, its friends too. All of it is in [layers/fine_print/README.md](layers/fine_print/README.md) §8.
 - **For levels:** `EvictorEntity.steal(holes, gone)` makes it the thief of Finders Keepers: it only takes items, never attacks while it carries one, and is gone with it at the nearest hole.
+- **The Yeti** (Cold Storage, `YetiEntity`) is a miniboss: no fight buys it, a fight is ended with it (`Site.Fight.endsWith("yeti")`), and it comes 3 s after that fight's last wave. Its moves are in [Cold Storage's README](layers/cold_storage/README.md) §7. Winded, it plays no `hurt`, as a boss that is down.
 - **On ice:** while a Drift slides or a Cold Start is frozen, `KcEnemy.slidesByItself` is true. Whatever else makes enemies slide has to leave them alone then, or both rules hit.
 - **Tried:** a robot fought five mixed fights in each (`KC_MIX_FIGHTS`, `MixGameTests`), all of them ended. The three did it no damage there: it never stands still. No person has played them, and the numbers are a first guess.
 
@@ -276,6 +277,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `catherine_wheel.py` | The Catherine Wheel (BOSSES §20) |
 | `party_popper.py` | The Party Popper (BOSSES §19) |
 | `sandbox_crew.py` | Kite, Digger, Bucket |
+| `yeti.py` | The Yeti, Cold Storage's miniboss (james asked for it in the thread "Cold Storage changes", 2026-12-29) |
 | `castle_king.py`, `egg_timer.py`, `skipper.py`, `brain_freeze.py`, `jack.py` | The Sandbox's five bosses (BOSSES §27 to §39) |
 | `cold_crew.py` | Drift, Cold Start, Evictor |
 | `art/items/golden_things.py` | The five golden things of Finders Keepers. Item models, so not through Blockbench: the script writes the finished files |

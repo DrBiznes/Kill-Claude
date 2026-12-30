@@ -186,8 +186,11 @@ public final class Chute {
         return line[i].y + bank[i] * w + (edge ? CURL_HIGH * in * in : 0);
     }
 
-    /** @param boost it pushes */
-    public record Column(double y, boolean boost) {}
+    /**
+     * @param boost it pushes
+     * @param way   the side of a block the way goes on to here
+     */
+    public record Column(double y, boolean boost, net.minecraft.core.Direction way) {}
 
     /** Every column of the ice between two places along it, {@code BlockPos.asLong} at height 0, to how high it is. */
     public Map<Long, Column> floor(double from, double to) {
@@ -209,7 +212,10 @@ public final class Chute {
         Map<Long, Column> out = new HashMap<>();
         near.forEach((key, v) -> {
             int i = (int) v[2];
-            if (i >= first && (i < last || last == line.length - 1) && kinds[i] != Kind.GAP) out.put(key, new Column(v[1], kinds[i] == Kind.BOOST && Math.abs(v[3]) < BOOST_HALF));
+            if (i >= first && (i < last || last == line.length - 1) && kinds[i] != Kind.GAP) {
+                Vec3 on = ahead(i * STEP);
+                out.put(key, new Column(v[1], kinds[i] == Kind.BOOST && Math.abs(v[3]) < BOOST_HALF, net.minecraft.core.Direction.getNearest(on.x, 0, on.z)));
+            }
         });
         return out;
     }
@@ -227,7 +233,7 @@ public final class Chute {
         for (double from = Math.floor(length() / piece) * piece; from >= 0; from -= piece) floor(from, Math.min(length(), from + piece)).forEach((column, at) -> {
             int x = BlockPos.getX(column), z = BlockPos.getZ(column), eighths = (int) Math.round(at.y * 8), full = Math.floorDiv(eighths - 1, 8), layers = eighths - full * 8;
             for (int i = 1; i <= clear; i++) set.accept(new BlockPos(x, full + i, z), air);
-            set.accept(new BlockPos(x, full, z), (at.boost ? boost : ice).setValue(IceBlock.LAYERS, layers));
+            set.accept(new BlockPos(x, full, z), (at.boost ? boost.setValue(BoostBlock.FACING, at.way) : ice).setValue(IceBlock.LAYERS, layers));
             for (int i = 1; i <= foot; i++) set.accept(new BlockPos(x, full - i, z), (i == 1 ? Blocks.BLUE_ICE : Blocks.SNOW_BLOCK).defaultBlockState());
         });
     }

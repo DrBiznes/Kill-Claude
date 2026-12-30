@@ -62,6 +62,9 @@ public final class FreeSled {
     private double steer, push;
     private int down, lastHop;
     private boolean flew, boosted, wasBoosted;
+    /** Where it waits, held still, until somebody sits on it; or null once it is on its way. */
+    private @Nullable Vec3 parked;
+    private double parkedYaw;
     private double fell;
     /** A robot's hands. */
     private double @Nullable [] robot;
@@ -70,7 +73,7 @@ public final class FreeSled {
         this.level = level.dimension();
         this.id = id;
         own = SableBridge.toBody(level, id, middle);
-        places = new Vec3[] {own.add(0, 1.05, 0.6), own.add(0, 1.05, -0.7)};
+        places = new Vec3[] {own.add(0, SledBlock.BOARDS_TOP - 0.07, 0.45), own.add(0, SledBlock.BOARDS_TOP - 0.07, -0.55)};
     }
 
     /** Builds one with its deck's block at {@code deck} and then sets it down at {@code at}, on the ground, its nose turned {@code yaw}. */
@@ -108,10 +111,16 @@ public final class FreeSled {
         RESTING.put(player.getUUID(), player.level().getGameTime() + REST);
     }
 
-    /** Puts it somewhere at once, lying still, with whoever sits on it. */
+    /**
+     * Puts it somewhere at once, lying still, with whoever sits on it. Empty, it stays exactly there until somebody sits down: ice
+     * is ice, and four sleds left to themselves slid off the top before anyone was on them (james, 2026-12-29).
+     */
     public void set(ServerLevel level, Vec3 ground, double yaw) {
-        SableBridge.place(level, id, own, ground.add(0, RIDES + 0.05, 0), yaw);
+        Vec3 to = ground.add(0, RIDES + 0.05, 0);
+        SableBridge.place(level, id, own, to, yaw);
         SableBridge.steer(level, id, Vec3.ZERO, 1, true, 1);
+        parked = riders().isEmpty() && robot == null ? to : null;
+        parkedYaw = yaw;
         flew = false;
         fell = 0;
     }
@@ -143,6 +152,7 @@ public final class FreeSled {
     /** Steers without anybody on it: left is 1, and forward is 1. Null lets go. */
     public void robot(double @Nullable [] hands) {
         robot = hands;
+        if (hands != null) parked = null;
     }
 
     // ---- Physics, before every substep
@@ -154,6 +164,11 @@ public final class FreeSled {
     private void push(ServerLevel level, double dt) {
         SableBridge.Body body = SableBridge.info(level, id);
         if (body == null) return;
+        if (parked != null) {
+            down = 4;
+            SableBridge.drive(level, id, own, parked, parkedYaw, 0, 0, dt, 2, 2);
+            return;
+        }
         Vec3 up = SableBridge.direction(level, id, new Vec3(0, 1, 0)), nose = SableBridge.direction(level, id, new Vec3(0, 0, 1)), left = SableBridge.direction(level, id, new Vec3(1, 0, 0));
         Vec3 middle = position(level);
         Vec3[] feet = new Vec3[4];
@@ -274,6 +289,7 @@ public final class FreeSled {
             hands++;
             hop |= taken[i].hops(rider);
         }
+        if (hands > 0) parked = null;
         if (hands > 1) {
             steer /= hands;
             push /= hands;
@@ -295,7 +311,8 @@ public final class FreeSled {
         Vec3 at = SableBridge.toBody(level, id, player.position());
         if (at == null) return;
         Vec3 off = at.subtract(own);
-        if (Math.abs(off.x) > 1.4 || Math.abs(off.z) > 2.4 || off.y < 0.7 || off.y > 1.9) return;
+        // On its boards, or against it from the ground beside it.
+        if (Math.abs(off.x) > 1.15 || Math.abs(off.z) > 1.9 || off.y < -0.75 || off.y > 1.3) return;
         for (int i = 0; i < places.length; i++) {
             if (taken[i] != null) continue;
             SledSeatEntity seat = SledSeatEntity.spawn(level, places[i]);

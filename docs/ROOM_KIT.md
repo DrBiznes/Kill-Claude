@@ -427,7 +427,11 @@ low.onWheel((player, wheel) -> ...);                 // the wheels no longer act
 
 ### 4j. The sled
 
-`physics/slide`. Nothing guides it: a free body on four springs that players steer. Step on and you sit.
+`physics/slide`. Nothing guides it: a free body on four springs that players steer. Walk onto it and you sit.
+
+- **It waits.** An empty sled that `SledRun` or `FreeSled.set` puts somewhere is held exactly there until a player sits on it. Ice is ice, and four sleds left to themselves slid off the top (james, 2026-12-29).
+- **What is seen** is a block and a half wide and three long, one model in its middle block (`art/models/sled.bbmodel`). Only that much bumps into things. The body is still fifteen blocks, three by five, for its weight alone: with them it turns and tips as james liked it. Its runners' springs stand 1.15 to the sides and 1.9 to the ends, as before.
+- **Green helps, red hurts,** on every ride. A `BOOST` is green ice with white arrows that run the way it pushes (`BoostBlock`). Whatever costs speed or health is marked red: a red ring goes along under each snowball. Nothing else on a slide is green or red.
 
 ```java
 Chute chute = new Chute(List.of(new Point(x, y, z, half, Kind.OPEN), ...));   // the way down: banks itself, crosses over itself, GAP and BOOST for jumps
@@ -438,7 +442,7 @@ SledRun.open(level, chute, sleds, owner, snowballs).onFinish(...).onFall(...); /
 | For the course | |
 |---|---|
 | **How steep** | 0.13 is about 13 blocks a second, 0.45 gets to 20. Under 0.05 it slows down |
-| **Width** | A half width of 5 to 6.5. The sled is 3 wide |
+| **Width** | A half width of 5 to 6.5. The sled is 1.5 wide and its runners reach 1.15 to each side |
 | **A jump** | A `BOOST` of 10 blocks, then up again by 1 or 2 over the last 9, then a `GAP` of 12. It flies about 30 blocks, so the ice beyond has to fall by 0.4 where it lands: flat ice there takes half its speed |
 | **Open edges** | Only where falling is fair. A rider is put back a little before the place |
 
