@@ -36,8 +36,6 @@ public final class TurtleTuning {
 
     // ---- People
 
-    /** Whoever is in its way is thrown aside this hard, and up. It looks this many seconds ahead. */
-    static final double ASIDE = 0.9, ASIDE_UP = 0.5, LOOKS = 0.3;
     /** Nobody within this far for so many seconds, and it is given up: whoever made it puts the hill back. */
     static final double ALONE = 130, ALONE_FOR = 5;
 }
