@@ -638,7 +638,7 @@ public final class Run {
         return progress.bought.contains(player.getUUID());
     }
 
-    /** @return true the first time a player opens a chest they paid for */
+    /** @return true the first time a player opens a weapon chest */
     public boolean firstChest(ServerPlayer player) {
         return progress.bought.add(player.getUUID());
     }

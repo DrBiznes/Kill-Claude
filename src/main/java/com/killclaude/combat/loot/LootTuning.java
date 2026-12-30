@@ -9,8 +9,11 @@ public final class LootTuning {
 
     /** From this many weapons on, chests lean towards passives: about 8 a layer would empty the pool. */
     public static final int ENOUGH_WEAPONS = 4;
-    /** Out of 100: a small chest's weapon before and after that, and a large chest's after. */
-    public static final int SMALL_WEAPON = 45, SMALL_WEAPON_ENOUGH = 15, LARGE_WEAPON_ENOUGH = 50;
+    /** Out of 100: how often a small chest's second thing is an Update for the Hotfix and not a passive. */
+    public static final int SMALL_UPDATE = 25;
+
+    /** Out of 100: how often a branch's supply chest has a spellbook for somebody who lacks one. */
+    public static final int SUPPLY_BOOK = 12;
 
     /** A medical chest: how many times the usual healing, and out of 100 how often a Heart Piece. */
     public static final int MEDICAL_STACK = 2, MEDICAL_HEART = 30;

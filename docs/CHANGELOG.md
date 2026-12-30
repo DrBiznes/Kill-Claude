@@ -44,6 +44,10 @@ into the shared branch adds the line. What james said about a version is in [PLA
 
 ## 0.2.2
 **Money, chests and rarity**
+- **Weapons come from weapon chests only:** two in each, one or two chests a layer. Other chests hold items.
+- **The gift shop is your own:** every player finds other things there, one weapon among them.
+- **Supply chests in branches** also hold grenades or a scroll, now and then a spellbook. Chests for Tokens hold no Patches.
+- **Shrine of Chance:** on some layers in place of a small chest. Pay to try your luck; each try costs more.
 - **Tokens are tighter:** it takes all three branches and the Shrine of Combat to open every chest of a layer. Chests and shops cost more.
 - **Fourteen chests a layer, nine of them small.** Legendaries are rare early and likelier with each layer; the golden chest is where to look.
 - **A branch's boss pays a bounty** when it falls, most of what its wool used to pay.

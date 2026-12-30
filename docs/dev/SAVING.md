@@ -16,7 +16,7 @@ A run can be left and picked up again ([GAME_DESIGN](../GAME_DESIGN.md) §2.4a).
 | What a player has left in a chest, and the director's notes on lids | `rooms/chest/Chests`, one save part for each level: `chest_loot.<level>`. That they opened it is a fact, `loot_chest` or `supply` |
 | What a level needs for the moment: a boss that is alive, when a button was last pressed | `live.memory()`. Never saved |
 
-**Kinds in use:** `fight` (won), `chest` (level chests), `loot_chest`, `goods`, `supply` (each with the player; a money stash without), `shrine`, `smile`, `plate` (pressed for good; for a held plate, somebody went through its door: ROOM_KIT §5a), `trace` (lunch, fishing), `progress` (hook, garden), `lost` (the lost Subagent, helped; also with the player).
+**Kinds in use:** `fight` (won), `chest` (level chests), `loot_chest`, `goods`, `supply` (each with the player; a money stash without), `shrine`, `chance` (a player's tries and wins at the Shrine of Chance, numbered), `smile`, `plate` (pressed for good; for a held plate, somebody went through its door: ROOM_KIT §5a), `trace` (lunch, fishing), `progress` (hook, garden), `lost` (the lost Subagent, helped; also with the player).
 A new kind goes on this list. A game test checks that every spot has an id of its own.
 
 ## The idea

@@ -40,6 +40,11 @@ public final class ShrineStation extends BasicStation {
                     go(player, COMBAT + 0.5, true, false);
                     sound(player, SoundEvents.RAID_HORN.value());
                 }),
+                StationButton.action("chance", "Shrine of Chance in every layer", "on or off, for runs started from here", player -> {
+                    com.killclaude.rooms.level.ChestDeal.alwaysChance = !com.killclaude.rooms.level.ChestDeal.alwaysChance;
+                    player.displayClientMessage(net.minecraft.network.chat.Component.literal(com.killclaude.rooms.level.ChestDeal.alwaysChance
+                            ? "Every layer has a Shrine of Chance now, where a small chest would stand" : "A Shrine of Chance is back to two layers in five"), false);
+                }),
                 StationButton.action("raise", "Raise the mountain", "Mountain challenge", player -> {
                     go(player, MOUNTAIN + 0.5, false, true);
                     sound(player, SoundEvents.BELL_RESONATE);

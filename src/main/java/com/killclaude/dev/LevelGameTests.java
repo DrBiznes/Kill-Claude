@@ -265,6 +265,8 @@ public final class LevelGameTests {
                 long small = dealt.values().stream().filter(s -> s == ChestKind.SMALL).count(), golden = dealt.values().stream().filter(s -> s == ChestKind.GOLDEN).count();
                 helper.assertTrue(dealt.size() == Economy.CHESTS, map + " seed " + seed + " fills " + dealt.size());
                 helper.assertTrue(small >= Economy.STARTERS && (secrets ? golden >= 1 && golden <= 2 : golden == 1) && dealt.values().containsAll(List.of(ChestKind.LARGE, ChestKind.WEAPON, ChestKind.MEDICAL)), map + " seed " + seed + " deals " + dealt.values());
+                long weapon = dealt.values().stream().filter(s -> s == ChestKind.WEAPON).count();
+                helper.assertTrue(weapon >= 1 && weapon <= 2, map + " seed " + seed + " deals " + weapon + " weapon chests");
                 helper.assertTrue(dealt.equals(ChestDeal.deal(hub, seed, 0)), map + " seed " + seed + " deals two ways");
                 dealt.keySet().forEach(c -> used.add(c.id()));
                 helper.assertTrue(ChestDeal.deal(hub, seed, 1).size() == dealt.size() + 1 && ChestDeal.deal(hub, seed, 9).size() == dealt.size() + Economy.MORE_CHESTS, map + " seed " + seed + ": luck brings the wrong number");
@@ -340,6 +342,10 @@ public final class LevelGameTests {
         helper.succeed();
     }
 
+    private static List<String> names(Map<BlockPos, SiteLoot.Offer> stock, List<Site.Goods> gifts) {
+        return gifts.stream().map(g -> stock.get(g.pos())).filter(java.util.Objects::nonNull).map(o -> o.stack().getHoverName().getString()).toList();
+    }
+
     /** Whatever the seed: no empty stand in a shop, the same goods for the same seed, and not the same goods every time. */
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void everySeedStocksTheShop(GameTestHelper helper) {
@@ -357,6 +363,25 @@ public final class LevelGameTests {
                 seen.add(names);
             }
             helper.assertTrue(seen.size() > 20, map + " has only " + seen.size() + " different shops");
+            // The shop's own stands: one weapon and no more, and something else for each player (james, 2026-12-30).
+            List<Site.Goods> gifts = site.goods.stream().filter(g -> g.meal() == null && g.shelf() == null).toList();
+            if (gifts.isEmpty()) continue;
+            helper.assertTrue(gifts.stream().filter(g -> g.kind() == com.killclaude.director.LootRolls.Kind.WEAPON).count() == 1, map + " does not sell exactly one weapon");
+            java.util.UUID one = new java.util.UUID(1, 2), other = new java.util.UUID(3, 4);
+            int same = 0;
+            for (long seed = 0; seed < 200; seed++) {
+                var plan = com.killclaude.director.ShopPlan.bySeed(site, seed);
+                var theirs = SiteLoot.stock(site, seed, plan, 1, one);
+                List<String> first = names(theirs, gifts), again = names(SiteLoot.stock(site, seed, plan, 1, one), gifts), friend = names(SiteLoot.stock(site, seed, plan, 1, other), gifts);
+                helper.assertTrue(first.size() == gifts.size() && first.equals(again), map + " seed " + seed + " stocks a player's shop two ways");
+                for (Site.Goods g : gifts) {
+                    net.minecraft.world.item.ItemStack stack = theirs.get(g.pos()).stack();
+                    boolean weapon = com.killclaude.items.ItemKind.of(stack) == com.killclaude.items.ItemKind.WEAPON;
+                    helper.assertTrue(weapon == (g.kind() == com.killclaude.director.LootRolls.Kind.WEAPON), map + " seed " + seed + " sells " + stack + " as " + g.kind());
+                }
+                if (first.equals(friend)) same++;
+            }
+            helper.assertTrue(same < 10, map + ": two players find the same shop in " + same + " of 200 runs");
         }
         helper.succeed();
     }
