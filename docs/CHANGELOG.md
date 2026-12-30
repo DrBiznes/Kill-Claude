@@ -19,6 +19,10 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.2
+- **Paper plane:** you hang under it by your hands.
+- **Tinkerer's shed:** the big dial opens the HUD layout; the last lever resets all options, on a second pull.
+- **Render distance** starts at 18 chunks.
+- **(fix)** Tinkerer's shed: the roof has no gaps, and the crane's chain hangs from its beam.
 - **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.
 - **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.
 

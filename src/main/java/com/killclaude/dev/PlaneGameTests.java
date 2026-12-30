@@ -90,7 +90,7 @@ public final class PlaneGameTests {
                 speed = step.speed();
                 at = at.add(step.move());
                 if (t < 3) continue;
-                for (double[] off : new double[][] {{0, 0.1}, {-1.4, 0.3}, {1.4, 0.3}, {0, 2.2}}) {
+                for (double[] off : new double[][] {{0, 0.1}, {0, 1.2}, {-1.4, 2.6}, {1.4, 2.6}, {0, 2.6}}) {
                     BlockPos p = BlockPos.containing(at.add(off[0], off[1], 0));
                     helper.assertTrue(site.volume.isAir(p.getX(), p.getY(), p.getZ()), site.id + ": " + site.volume.at(p.getX(), p.getY(), p.getZ()) + " in the plane's way at " + p.toShortString());
                 }

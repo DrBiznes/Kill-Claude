@@ -14,6 +14,16 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on the hub
+
+| james said | What was done | Now |
+|---|---|---|
+| "the paper plane we added to the hub is great but sitting on top of it doesnt look great lets update it so that you hang from the bottom like botw glider" | You hold it over your head and hang from its fold. How it flies is unchanged (HUB §3a) | **Waiting** |
+| "the middle dial shouldnt be temperature it should be replaced with our edit hud overlay button and in the hud overlay buttons place that should be a reset all to default but with a confirm" | The big one opens the HUD's layout. The last lever resets the bench's options and the layout on a second pull (HUB_PEOPLE §5). The temperature is picked at the gate | **Waiting** |
+| "turn up default render distance to 18 sicne thats what weve designed our maps around" | Starts at 18 where it still had Minecraft's 12, once per game folder (HUD_AND_UI §8) | **Waiting** |
+| "one of the horizontal struts is being replaced with a chain ... the chain should hang from the strut not replace it" | The crane's chain ends under the beam. A lamp that hung through a glass face hangs under a beam too | **Waiting** |
+| "the windows as a part of the slanted roof is cool but it leaves a gap using panes and half slabs at the bottom" | The glass faces are full blocks, with a beam under each where the sky showed | **Waiting** |
+
 ## Notes of 2026-12-29, on 0.2.0
 
 Only the rows of the thread "Balance weapon tiers and upgrades". The other threads of that round add their own.

@@ -156,6 +156,13 @@ public final class HudLayout {
         Minimap.laidOut();
     }
 
+    /** Every part back where the game puts it, and kept. */
+    public static void resetAll() {
+        for (Part part : Part.values()) part.reset();
+        Minimap.laidOut();
+        save();
+    }
+
     static void save() {
         JsonObject all = new JsonObject();
         for (Part part : Part.values()) {

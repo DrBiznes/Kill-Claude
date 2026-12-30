@@ -66,6 +66,7 @@ public final class HubWorkshop {
         site.arrival("workshop", CX + 0.5, F + 1, CZ + 8.5, 180);
         site.camera("work_out", CX + 9, F + 7, CZ + 17, CX, F + 5, CZ).camera("work_front", CX, F + 3, CZ + 18, CX, F + 5, CZ).camera("work_in", CX, F + 3.2, Z1 - 1, CX, F + 2.5, Z0)
                 .camera("work_west", CX + 5, F + 4, Z1 - 1, CX - 7, F + 2, Z0 + 3).camera("work_east", CX - 5, F + 4, Z1 - 1, CX + 7, F + 2, Z0 + 3).camera("work_roof", CX + 15, F + 20, CZ + 12, CX, F + 6, CZ);
+        site.camera("work_glass", X0 + 1.5, F + 2.5, CZ + 1.5, X0 + 5, EAVE + 0.8, CZ - 2).camera("work_crane", CX + 1.5, F + 3, Z1 - 0.5, CX - 3.5, F + 5, Z0 + 5);
     }
 
     private void shell() {
@@ -100,7 +101,9 @@ public final class HubWorkshop {
                 if (top) {
                     s.set(x, y, z, Blocks.WAXED_CUT_COPPER);
                     // The glass side of the tooth.
-                    if (in) for (int h = EAVE + 1; h < y; h++) s.set(x, h, z, Math.floorMod(z - CZ, 3) == 2 ? Mix.of(Blocks.STRIPPED_SPRUCE_LOG) : Mix.of(Blocks.GLASS_PANE));
+                    if (in) for (int h = EAVE + 1; h < y; h++) s.set(x, h, z, Math.floorMod(z - CZ, 3) == 2 ? Mix.of(Blocks.STRIPPED_SPRUCE_LOG) : Mix.of(Blocks.GLASS));
+                    // A beam under the glass: the stairs east of it are only half a block high on this side, and the sky shows over them.
+                    if (in) s.set(x, EAVE, z, Lodge.POST.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z));
                 } else {
                     s.set(x, y, z, stairs(s.roll(x, y, z, 1601) < 0.16 ? Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS : Blocks.WAXED_CUT_COPPER_STAIRS, Direction.EAST, false));
                     if (in && x > X0 && step(x) > 0) s.set(x, y - 1, z, Math.floorMod(z - CZ, 4) == 0 ? Blocks.SPRUCE_WOOD : Blocks.OAK_PLANKS);
@@ -144,9 +147,9 @@ public final class HubWorkshop {
     }
 
     private void inside() {
-        // Light over the bench.
+        // Light over the bench, each hung under the planks or, below a glass face, under its beam.
         for (int dx : new int[] {-4, 0, 4}) {
-            int top = roof(CX + dx) - (step(CX + dx) > 0 ? 2 : 1);
+            int top = step(CX + dx) == TOOTH - 1 ? EAVE - 1 : roof(CX + dx) - 2;
             Lodge.hang(s, CX + dx, top, Z0 + 3, top - EAVE + 1);
         }
         // West: the hot corner.
@@ -168,8 +171,8 @@ public final class HubWorkshop {
         s.set(X1 - 1, F + 3, Z0 + 6, Blocks.POTTED_CACTUS);
         s.set(X1 - 1, F + 3, Z0 + 8, Blocks.CANDLE.defaultBlockState().setValue(BlockStateProperties.CANDLES, 3).setValue(BlockStateProperties.LIT, true));
         // The crane, with what it is holding up: somebody's idea of a helper, not finished.
-        for (int z = Z0 + 4; z < Z1; z++) s.set(CX - 3, EAVE, z, Blocks.WAXED_COPPER_BLOCK);
-        s.box(CX - 3, F + 4, Z0 + 7, CX - 3, EAVE - 1, Z0 + 7, Blocks.CHAIN);
+        // Its chain hangs from the gutter beam.
+        s.box(CX - 3, F + 4, Z0 + 7, CX - 3, EAVE - 2, Z0 + 7, Blocks.CHAIN);
         s.set(CX - 3, F + 3, Z0 + 7, facing(Blocks.CARVED_PUMPKIN, Direction.SOUTH));
         s.set(CX - 3, F + 1, Z0 + 7, Blocks.WAXED_COPPER_BLOCK);
         s.set(CX - 3, F + 2, Z0 + 7, Blocks.WAXED_CUT_COPPER);
@@ -190,6 +193,6 @@ public final class HubWorkshop {
     /** Small enough that you need a second look. */
     private void wrong() {
         s.set(CX + 3, COG + 3, Z1 + 1, Sculpt.AIR);
-        s.set(X0 + 4, EAVE + 2, CZ, Blocks.MAGENTA_STAINED_GLASS_PANE);
+        s.set(X0 + 4, EAVE + 2, CZ, Blocks.MAGENTA_STAINED_GLASS);
     }
 }

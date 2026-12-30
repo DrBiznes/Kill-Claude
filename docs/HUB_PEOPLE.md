@@ -106,14 +106,16 @@ Dials you turn and levers you pull, on one long workbench, each with a sign that
 
 | Thing | Sets | Whose |
 |---|---|---|
-| **The temperature,** the biggest dial | Difficulty: 0.2 Chilled, 0.7 Toasty, 1.0 Meltdown | **The host's.** Guests see it and can't turn it |
+| **The big one,** in the middle | Opens the HUD's layout ([HUD_AND_UI.md](HUD_AND_UI.md) §2) | Each player's own |
 | Dials | Volume, music, field of view, mouse sensitivity, render distance | Each player's own, on their own screen only |
 | Levers | View bobbing, subtitles, fullscreen | The same |
+| **The last lever,** *Reset all* | Every dial and lever here and the HUD's layout, back to what the game starts with (HUD_AND_UI §8) | The same |
 
 - A right click turns a dial one step up, a sneaking one a step down. At its end it stops with a dull knock. A lever goes over with every click. The sign over each says what it sets, to what, and while you aim at it, how.
 - These are Minecraft's own options, so its menu shows the same values. Of the small ones the server knows only that they stand there, so two players at one bench each see their own.
-- **It stands in the workshop** (`HubWorkshop`) and on a playground plot, board WORKBENCH. `Bench.build` puts the whole bench down in one call, eleven blocks long.
-- **The temperature belongs to the world,** so the server turns it (`Temperature.choose`, the same as the party screen and the question at the gate) and every player sees the same big dial. A guest's click only says that the host picks. It stands in the middle, two blocks high with a gap on either side.
+- **It stands in the workshop** (`HubWorkshop`) and on a playground plot, board WORKBENCH. `Bench.build` puts the whole bench down in one call, twelve blocks long.
+- **The big one** (`Bench.HUD`) stands in the middle, two blocks high with a gap on either side, and shows a small HUD. **Decided** (james, 2026-12-30): it is the HUD's layout and not the temperature, which is picked at the gate and on the party screen and has no dial any more.
+- **Reset all asks first** (james, 2026-12-30: "a reset all to default but with a confirm"). One pull turns its sign to *Sure? Pull again*; a second within five seconds does it, and after that it forgets. In production that includes fullscreen on.
 
 ## 6. In code
 
@@ -173,5 +175,5 @@ He likes places near players best. **Greeting, mumbling and answering** are set 
 
 ## 8. Still to come
 
-1. A person's try: a real invitation at the post office with a friend, a guest at the temperature dial, the fullscreen lever.
+1. A person's try: a real invitation at the post office with a friend, the fullscreen lever, the reset lever.
 2. Somebody for the ranch, when it has something to show.

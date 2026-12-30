@@ -18,7 +18,7 @@ public final class PlaneModule {
     /** Smaller than it looks: the wings go through things, the fold with the rider in it doesn't. Never saved: {@link Planes} puts a new one out. */
     public static final DeferredHolder<EntityType<?>, EntityType<PaperPlaneEntity>> PLANE = ENTITIES.register("paper_plane",
             () -> EntityType.Builder.<PaperPlaneEntity>of(PaperPlaneEntity::new, MobCategory.MISC)
-                    .sized(1.3f, 0.6f).passengerAttachments(PaperPlaneEntity.SEAT).clientTrackingRange(12).updateInterval(1).noSave().noSummon().fireImmune().build("paper_plane"));
+                    .sized(1.3f, 0.6f).clientTrackingRange(12).updateInterval(1).noSave().noSummon().fireImmune().build("paper_plane"));
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);

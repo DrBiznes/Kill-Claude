@@ -125,7 +125,7 @@ near-black and ivory, a clay accent, thin edges, the small star ([HUD_AND_UI.md]
   | Claude, at the gate | Ask him, and he **starts the run** (§2.1) |
   | Class hall | Switch **class** (Blade, Revolver, Wand). A class is only the items you start with (COMBAT §2.1) |
   | Training ground | Borrow any weapon you have unlocked and try it on dummies (**Decided**, james, 2026-12-27). What you borrow stays there |
-  | Workshop | **Options,** as levers and dials. The temperature dial is the **difficulty:** 0.2 Chilled, 0.7 Toasty, 1.0 Meltdown |
+  | Workshop | **Options,** as levers and dials, with the HUD's layout on the big one. The **difficulty** is the temperature, picked at the gate: 0.2 Chilled, 0.7 Toasty, 1.0 Meltdown |
   | Storage hall | **Unlocks:** every item in a frame, the ones you don't have yet empty |
   | Museum | **Bestiary:** every enemy you have met, the rest covered |
   | Lighthouse | **Stats:** a log of every run, with an epitaph for those that ended badly |

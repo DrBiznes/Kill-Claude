@@ -44,8 +44,8 @@ def dial():
     return im
 
 
-def temperature():
-    """The big one: 24 by 22 pixels of a block. Its rim goes from cold to hot, and three marks are all it has."""
+def hud():
+    """The big one: 24 by 22 pixels of a block. A screen with the HUD's boxes on it, as the layout shows them."""
     w, h = 48, 44
     im = Image.new("RGBA", (64, 64))
     for y in range(64):
@@ -53,20 +53,24 @@ def temperature():
             grain = (x * 7 + (y // 3) * 13 + (y * y) % 5) % 11
             rim = x < w and y < h and (x in (0, w - 1) or y in (0, h - 1))
             im.putpixel((x, y), (WOOD_DARK if rim or grain in (4, 7) else WOOD_LIGHT if grain == 0 else WOOD) + (255,))
-    cold, middle, hot = (92, 190, 214), (238, 178, 64), (222, 70, 60)
-    for y in range(h):
-        for x in range(w):
-            dx, dy = x + 0.5 - w / 2, y + 0.5 - h / 2
-            r = math.hypot(dx, dy)
-            if r > 20.5: continue
-            t = (math.degrees(math.atan2(dx, -dy)) + 135) / 270
-            colour = PLATE
-            if r > 19: colour = RIM
-            elif r > 15 and -0.02 <= t <= 1.02:
-                a, b, k = (cold, middle, t * 2) if t < 0.5 else (middle, hot, t * 2 - 1)
-                colour = tuple(round(p + (q - p) * max(0, min(1, k))) for p, q in zip(a, b))
-            if 12.5 < r <= 19 and min(abs(t - m) for m in (0, 0.5, 1)) * 270 * math.pi / 180 * r < 1.1: colour = INK
-            im.putpixel((x, y), colour + (255,))
+    glass, glass_light, dim = (46, 52, 60), (60, 68, 78), (150, 142, 130)
+    for y in range(5, h - 5):
+        for x in range(5, w - 5):
+            edge = x in (5, 6, w - 7, w - 6) or y in (5, 6, h - 7, h - 6)
+            im.putpixel((x, y), (RIM if edge else glass_light if (x + y) % 23 < 3 else glass) + (255,))
+
+    def part(x0, y0, x1, y1, fill, line):
+        for y in range(y0, y1):
+            for x in range(x0, x1): im.putpixel((x, y), (line if x in (x0, x1 - 1) or y in (y0, y1 - 1) else fill) + (255,))
+
+    part(30, 9, 40, 19, (72, 96, 74), CLAY)       # the map
+    part(9, 9, 21, 13, dim, PLATE)                # Claude and the clock
+    part(9, 15, 17, 18, glass, dim)               # what to do next
+    part(9, 31, 23, 35, CLAY, PLATE)              # party
+    part(27, 31, 40, 35, glass, PLATE)            # moves
+    part(18, 24, 31, 27, glass, dim)              # the locator bar
+    # The hand that moves them.
+    for x, y in ((24, 17), (24, 18), (25, 18), (24, 19), (25, 19), (26, 19), (24, 20), (25, 20), (26, 20), (27, 20), (24, 21), (25, 21), (26, 22)): im.putpixel((x, y), PLATE + (255,))
     return im
 
 
@@ -111,7 +115,7 @@ def model(name, data):
     with open(os.path.join(ASSETS, "models/block", name + ".json"), "w") as f: json.dump(data, f, indent=2); f.write("\n")
 
 
-for name, im in (("dial_front", dial()), ("dial_lever_front", lever()), ("temperature_front", temperature()), ("dial_metal", metal()), ("dial_sign", sign())):
+for name, im in (("dial_front", dial()), ("dial_lever_front", lever()), ("hud_front", hud()), ("dial_metal", metal()), ("dial_sign", sign())):
     im.save(os.path.join(ASSETS, "textures/block", name + ".png"))
 for name, front in (("dial", "dial_front"), ("dial_lever", "dial_lever_front")):
     model(name, {"parent": "block/block", "render_type": "minecraft:cutout",
@@ -125,8 +129,8 @@ big = [around([-4, 0, 4], [20, 22, 12], ([0, 0, 12, 11], "#front"), ([1, 1, 15, 
        around([1, 22, 6.5], [2, 23.5, 7.5], ([1, 1, 2, 2], "#metal"), ([1, 1, 2, 2], "#metal")),
        around([14, 22, 6.5], [15, 23.5, 7.5], ([1, 1, 2, 2], "#metal"), ([1, 1, 2, 2], "#metal")),
        around([1, 23.5, 6], [15, 31.5, 8], ([0, 0, 14, 8], "#sign"), ([1, 1, 13, 7], "#sign"))]
-for name, elements in (("temperature_dial", big), ("temperature_dial_top", [])):
-    model(name, {"parent": "block/block", "textures": {"front": "killclaude:block/temperature_front", "metal": "killclaude:block/dial_metal", "sign": "killclaude:block/dial_sign",
+for name, elements in (("hud_dial", big), ("hud_dial_top", [])):
+    model(name, {"parent": "block/block", "textures": {"front": "killclaude:block/hud_front", "metal": "killclaude:block/dial_metal", "sign": "killclaude:block/dial_sign",
                                                        "wood": "minecraft:block/stripped_spruce_log", "particle": "minecraft:block/stripped_spruce_log"}, "elements": elements})
 # What moves. The pivot is the middle of the block, the front is at z 8 and what is nearer to you is smaller.
 brass, red, dark = ([0, 0, 8, 8], "#metal"), ([9, 1, 15, 7], "#metal"), ([9, 9, 15, 15], "#metal")
@@ -136,11 +140,11 @@ model("dial_handle", {"textures": {"metal": "killclaude:block/dial_metal", "part
                       "elements": [around([7.3, 7.3, 3.4], [8.7, 8.7, 8.6], brass, brass), around([6.6, 6.6, 1.6], [9.4, 9.4, 4], red, red)]})
 turned = {"north": 0, "east": 90, "south": 180, "west": 270}
 states = {}
-for sets in ("volume", "music", "view", "mouse", "distance", "bobbing", "subtitles", "fullscreen", "hud"):
+for sets in ("volume", "music", "view", "mouse", "distance", "bobbing", "subtitles", "fullscreen", "reset"):
     for facing, y in turned.items():
-        states[f"facing={facing},sets={sets}"] = {"model": "killclaude:block/" + ("dial_lever" if sets in ("bobbing", "subtitles", "fullscreen", "hud") else "dial"), "y": y}
+        states[f"facing={facing},sets={sets}"] = {"model": "killclaude:block/" + ("dial_lever" if sets in ("bobbing", "subtitles", "fullscreen", "reset") else "dial"), "y": y}
 with open(os.path.join(ASSETS, "blockstates/dial.json"), "w") as f: json.dump({"variants": states}, f, indent=2); f.write("\n")
-with open(os.path.join(ASSETS, "blockstates/temperature_dial.json"), "w") as f:
-    json.dump({"variants": {f"facing={facing},half={half}": {"model": "killclaude:block/temperature_dial" + ("_top" if half == "upper" else ""), "y": y}
+with open(os.path.join(ASSETS, "blockstates/hud_dial.json"), "w") as f:
+    json.dump({"variants": {f"facing={facing},half={half}": {"model": "killclaude:block/hud_dial" + ("_top" if half == "upper" else ""), "y": y}
                             for facing, y in turned.items() for half in ("lower", "upper")}}, f, indent=2)
     f.write("\n")

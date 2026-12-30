@@ -1,9 +1,10 @@
 package com.killclaude.world.hub.bench.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.FirstOptions;
+import com.killclaude.client.hud.HudLayout;
 import com.killclaude.client.hud.HudLayoutScreen;
 import com.killclaude.client.hud.Ui;
-import com.killclaude.run.Temperature;
 import com.killclaude.world.hub.bench.Bench;
 import com.killclaude.world.hub.bench.Bench.DialBlockEntity;
 import com.killclaude.world.hub.bench.Dial;
@@ -46,6 +47,10 @@ public final class BenchClient {
     private static final ModelResourceLocation POINTER = ModelResourceLocation.standalone(KcIds.id("block/dial_pointer")), HANDLE = ModelResourceLocation.standalone(KcIds.id("block/dial_handle"));
     /** How far a dial turns to either side, and a lever, in degrees. */
     private static final float TURN = 135, TILT = 38;
+    /** How long the last lever waits for its second pull, in milliseconds. */
+    private static final long SURE = 5000;
+    /** When the last lever was pulled once, or 0. */
+    private static long asked;
 
     public static void init(IEventBus modBus) {
         modBus.addListener((ModelEvent.RegisterAdditional event) -> {
@@ -75,14 +80,13 @@ public final class BenchClient {
         if (event.getHand() != InteractionHand.MAIN_HAND) return;
         event.getKeyMapping().setDown(false);
         mc.player.swing(InteractionHand.MAIN_HAND);
-        if (dial == Dial.TEMPERATURE) {
-            // The world's, so the server turns it.
-            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, (BlockHitResult) mc.hitResult);
+        if (dial == Dial.HUD) {
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.COMPARATOR_CLICK, 1));
+            mc.setScreen(new HudLayoutScreen(null));
             return;
         }
-        if (dial == Dial.HUD) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.LEVER_CLICK, 1));
-            mc.setScreen(new HudLayoutScreen(null));
+        if (dial == Dial.RESET) {
+            reset(mc);
             return;
         }
         double before = share(dial);
@@ -96,6 +100,26 @@ public final class BenchClient {
         mc.getSoundManager().play(SimpleSoundInstance.forUI(dial.lever() ? SoundEvents.LEVER_CLICK : SoundEvents.COMPARATOR_CLICK, (float) (0.8 + 0.6 * now)));
     }
 
+    /** The first pull only asks. The second, soon after, puts every dial, every lever and the HUD's layout back. */
+    private static void reset(Minecraft mc) {
+        if (!sure()) {
+            asked = System.currentTimeMillis();
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.LEVER_CLICK, 0.7f));
+            return;
+        }
+        asked = 0;
+        FirstOptions.again(mc.options);
+        HudLayout.resetAll();
+        mc.options.save();
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.LEVER_CLICK, 1.3f));
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.COPPER_BULB_TURN_ON, 1));
+        mc.player.displayClientMessage(Component.translatable("killclaude.bench.reset.done"), true);
+    }
+
+    private static boolean sure() {
+        return asked != 0 && System.currentTimeMillis() - asked < SURE;
+    }
+
     private static void turn(Options options, Dial dial, int way) {
         switch (dial) {
             case VOLUME -> step(options.getSoundSourceOptionInstance(SoundSource.MASTER), way, 10);
@@ -103,7 +127,7 @@ public final class BenchClient {
             case MOUSE -> step(options.sensitivity(), way, 20);
             case VIEW -> step(options.fov(), way, 5, 30, 110);
             case DISTANCE -> step(options.renderDistance(), way, 2, 2, farthest());
-            case TEMPERATURE, HUD -> {}
+            case HUD, RESET -> {}
             case BOBBING, SUBTITLES, FULLSCREEN -> {
                 OptionInstance<Boolean> option = lever(options, dial);
                 option.set(!option.get());
@@ -147,9 +171,10 @@ public final class BenchClient {
             case MOUSE -> options.sensitivity().get();
             case VIEW -> Mth.inverseLerp(options.fov().get(), 30.0, 110.0);
             case DISTANCE -> Mth.inverseLerp(options.renderDistance().get(), 2.0, farthest());
-            // Up while the layout is open.
+            // Over while the layout is open.
             case HUD -> Minecraft.getInstance().screen instanceof HudLayoutScreen ? 1 : 0;
-            case TEMPERATURE -> 0;
+            // Down while it waits for the second pull.
+            case RESET -> sure() ? 1 : 0;
             default -> lever(options, dial).get() ? 1 : 0;
         };
     }
@@ -161,11 +186,11 @@ public final class BenchClient {
             case VIEW -> "options.fov";
             case MOUSE -> "options.sensitivity";
             case DISTANCE -> "options.renderDistance";
-            case TEMPERATURE -> "killclaude.temperature.pick";
             case BOBBING -> "options.viewBobbing";
             case SUBTITLES -> "options.showSubtitles";
             case FULLSCREEN -> "options.fullscreen";
             case HUD -> "killclaude.hud.layout.title";
+            case RESET -> "killclaude.bench.reset";
         });
     }
 
@@ -178,6 +203,7 @@ public final class BenchClient {
             case VIEW -> Component.literal(Integer.toString(options.fov().get()));
             case DISTANCE -> Component.translatable("options.chunks", options.renderDistance().get());
             case HUD -> Component.translatable("killclaude.hud.layout.bench");
+            case RESET -> Component.translatable(sure() ? "killclaude.bench.reset.sure" : "killclaude.bench.reset.what");
             default -> CommonComponents.optionStatus(lever(options, dial).get());
         };
     }
@@ -198,29 +224,29 @@ public final class BenchClient {
             BlockState state = entity.getBlockState();
             Dial dial = Bench.dial(state);
             if (dial == null) return;
-            boolean big = dial == Dial.TEMPERATURE;
+            boolean big = dial == Dial.HUD;
             Minecraft mc = Minecraft.getInstance();
             boolean aimed = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && (hit.getBlockPos().equals(entity.getBlockPos()) || big && hit.getBlockPos().equals(entity.getBlockPos().above()));
-            Temperature set = entity.temperature();
-            float turned = big ? set.ordinal() / (Temperature.values().length - 1f) : (float) share(dial);
+            float turned = (float) share(dial);
             pose.pushPose();
             pose.translate(0.5, 0, 0.5);
             // From here on the front looks north, as the models do.
             pose.mulPose(Axis.YP.rotationDegrees(180 - state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot()));
-            pose.pushPose();
-            pose.translate(0, (big ? 11 : 6.5) / 16, -4 / 16.0);
-            pose.mulPose(dial.lever() ? Axis.XP.rotationDegrees(Mth.lerp(turned, -TILT, TILT)) : Axis.ZN.rotationDegrees(Mth.lerp(turned, TURN, -TURN)));
-            if (big) pose.scale(1.75f, 1.75f, 1);
-            pose.translate(-0.5, -0.5, -0.5);
-            mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), null,
-                    mc.getModelManager().getModel(dial.lever() ? HANDLE : POINTER), 1, 1, 1, LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos()), overlay);
-            pose.popPose();
+            // The big one is a picture of the HUD, with nothing on it that turns.
+            if (!big) {
+                pose.pushPose();
+                pose.translate(0, 6.5 / 16, -4 / 16.0);
+                pose.mulPose(dial.lever() ? Axis.XP.rotationDegrees(Mth.lerp(turned, -TILT, TILT)) : Axis.ZN.rotationDegrees(Mth.lerp(turned, TURN, -TURN)));
+                pose.translate(-0.5, -0.5, -0.5);
+                mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), null,
+                        mc.getModelManager().getModel(dial.lever() ? HANDLE : POINTER), 1, 1, 1, LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos()), overlay);
+                pose.popPose();
+            }
             pose.mulPose(Axis.YP.rotationDegrees(180));
             double y = big ? 9 / 16.0 : 0;
             line(name(dial), y + 1.275, 0.075f, Ui.OAT, pose, buffers);
-            if (big) line(Component.translatable("killclaude.temperature.button", set.degrees, set.displayName()), y + 1.15, 0.15f, set.colour(), pose, buffers);
-            else line(value(dial), 1.15, 0.15f, aimed ? Ui.CLAY_LIGHT : Ui.IVORY, pose, buffers);
-            if (aimed) line(Component.translatable(dial.lever() ? "killclaude.bench.lever" : "killclaude.bench.dial"), y + 1.0, 0.055f, Ui.CLAY_LIGHT, pose, buffers);
+            line(value(dial), y + 1.15, 0.15f, aimed || dial == Dial.RESET && sure() ? Ui.CLAY_LIGHT : Ui.IVORY, pose, buffers);
+            if (aimed && !big) line(Component.translatable(dial.lever() ? "killclaude.bench.lever" : "killclaude.bench.dial"), y + 1.0, 0.055f, Ui.CLAY_LIGHT, pose, buffers);
             pose.popPose();
         }
 

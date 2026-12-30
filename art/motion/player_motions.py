@@ -311,16 +311,14 @@ MOTIONS = {
         left_arm=((-178, 0, 9), (2, 0, 1), 0),
         right_leg=((-16, 0, 2), (7, 0, 0), 0.25),
         left_leg=((-26, 0, -2), (-7, 0, 0), 0.25)),
-    # Sitting in the fold of the paper plane, a hand on each wing.
+    # Hanging under the paper plane, a hand on each side of its fold, legs trailing.
     "plane": sway(40,
-        body=((-8, 0, 0), (4, 0, 5), 0),
-        body_at=((0, -9, 0), (0, 0.6, 0), 0.25),
-        waist=((16, 0, 0), (4, 0, 0), 0.25),
-        head=((6, 0, 0), (3, 0, 0), 0.5),
-        right_arm=((-38, 0, 38), (4, 0, 5), 0),
-        left_arm=((-38, 0, -38), (4, 0, 5), 0),
-        right_leg=((-76, 9, 0), (3, 0, 0), 0),
-        left_leg=((-76, -9, 0), (-3, 0, 0), 0)),
+        body=((10, 0, 0), (3, 0, 4), 0),
+        head=((-12, 0, 0), (3, 0, 0), 0.25),
+        right_arm=((-180, 0, -5), (2, 0, 2), 0),
+        left_arm=((-180, 0, 5), (2, 0, 2), 0),
+        right_leg=((16, 0, 3), (8, 0, 0), 0.25),
+        left_leg=((26, 0, -3), (-8, 0, 0), 0.25)),
 }
 
 if __name__ == "__main__":
