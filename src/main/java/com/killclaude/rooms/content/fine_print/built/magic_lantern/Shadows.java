@@ -55,7 +55,17 @@ public final class Shadows {
         }
     }
 
-    public record Handle(int x, int y, String card) {}
+    /**
+     * Two plates in the screen, the small square at {@code y} and the big one over it.
+     *
+     * @param stand how many cells beside the plates you stand to press them: 0 is right in front. A handle beside a shadow, pressed
+     *              from on top of it, is never covered by it
+     */
+    public record Handle(int x, int y, String card, int stand) {
+        public Handle(int x, int y, String card) {
+            this(x, y, card, 0);
+        }
+    }
 
     /**
      * One stage.
@@ -119,7 +129,7 @@ public final class Shadows {
         }
         // The way through is by moving cards, which no drawing of the level shows: say that there is one.
         if (st.door() > 0) site.link(st.x0() + 2, st.floor(), 2, st.x0() + st.width() - 1, st.floor() + st.door(), 2);
-        for (Handle handle : st.handles()) if (handle.y() > 0) site.link(st.x0() + 2, st.floor(), 2, st.x0() + handle.x(), st.floor() + handle.y(), 2);
+        for (Handle handle : st.handles()) if (handle.y() > 0) site.link(st.x0() + 2, st.floor(), 2, st.x0() + handle.x() + handle.stand(), st.floor() + handle.y(), 2);
         if (!st.cards().isEmpty()) {
             BlockPos back = new BlockPos(st.x0() + 2, st.floor() + 1, 0);
             s.set(back.getX(), back.getY(), back.getZ(), PaperBlocks.BACK.get());
@@ -230,12 +240,15 @@ public final class Shadows {
         return false;
     }
 
-    /** How this stage is seen: from the middle of the house, level, with the whole screen in the picture. */
-    public static com.killclaude.camera.SideZone zone(Site site, Stage st) {
-        net.minecraft.world.phys.AABB box = site.world(Site.box(st.x0(), st.floor() - 1, 1, st.x0() + st.width(), st.floor() + st.height(), st.pane()));
-        double z = CAMERA_Z + (st.deep() - 3) * 2 + 0.5, high = 2 * (z - 1) * Math.tan(Math.toRadians(FOV / 2));
-        Vec3 eye = site.world(new Vec3(st.x0() + st.width() / 2.0, st.floor() + high * (0.5 - FLOOR_AT), z));
-        return new com.killclaude.camera.SideZone(box, eye, Direction.NORTH, FOV);
+    /** How this stage is seen: from the middle of the house, level, with the whole screen in the picture. In the level's coordinates. */
+    public static com.killclaude.camera.SideZone zone(Stage st) {
+        AABB strip = Site.box(st.x0(), st.floor() - 1, 1, st.x0() + st.width(), st.floor() + st.height(), st.pane());
+        return com.killclaude.camera.SideZone.stage(strip, st.floor(), Direction.NORTH, CAMERA_Z + (st.deep() - 3) * 2 - 0.5, FOV, FLOOR_AT);
+    }
+
+    /** Whether a card of this stage is on its way. */
+    public static boolean moving(LiveSite live, Stage st) {
+        return busy(live, st);
     }
 
     private static void cell(LiveSite live, Stage st, long cell, BlockState state) {

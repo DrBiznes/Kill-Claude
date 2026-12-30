@@ -39,7 +39,8 @@ public final class RoomShotsClient {
             mc.options.pauseOnLostFocus = false;
             mc.options.hideGui = RoomShots.ENABLED && !RoomShots.MAP;
             var aim = com.killclaude.dev.PlaygroundSelfTest.aimAt;
-            if (aim != null) mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, aim.get());
+            // Seen from the side the look follows the pointer, so that is what goes there.
+            if (aim != null && !com.killclaude.camera.client.CameraClient.point(aim.get())) mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, aim.get());
             if (com.killclaude.dev.RunSelfTest.clickAttack) {
                 com.killclaude.dev.RunSelfTest.clickAttack = false;
                 net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());

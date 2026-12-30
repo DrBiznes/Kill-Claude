@@ -178,7 +178,7 @@ Freed, it shakes itself, long, and lets everybody ride on its back once round th
 
 ### 4b. The Magic Lantern
 
-**Built, in the playground:** [MAGIC_LANTERN.md](MAGIC_LANTERN.md) says how it stands and where it left this design. In short: the house is a row of stages that climbs, a handle is two plates, and the card moves after 1.5 s.
+**Built, in the playground:** [MAGIC_LANTERN.md](MAGIC_LANTERN.md) says how it stands and where it left this design. In short: the house is a row of stages that climbs and is seen from the side, a handle is two plates, the card moves after 1.5 s, and room 1 has a second handle beside its shadow and shows what a card does by itself.
 
 A tall house of black card with one lamp in it. Each room is a stage: a lamp at the front, a white screen at the back, and cards on rails between them. You walk **on the screen**, on a strip 3 deep, and what looks like a shadow there is a ledge.
 
@@ -191,7 +191,7 @@ A tall house of black card with one lamp in it. Each room is a stage: a lamp at 
 
 | # | Room | What happens |
 |---|---|---|
-| 1 | **The hill** | One card, one handle. The hill's shadow is far too big to climb. Make it small, get up on it, and let it carry you, twice: the first ride only gets you halfway |
+| 1 | **The hill** | One card, a handle on the floor and one beside the shadow. The hill's shadow is far too big to climb. Make it small, get up on it, and let it carry you, twice: the first ride only gets you halfway |
 | 2 | **Shadow boxing** | A fight on the screen. Enemies stand on shadows. Shrink a card and its row drops |
 | 3 | **Wall and tower** | Two cards, a handle for each. Make both small, climb the tower while you can, call the wall back from up there, and let the tower lift you over it |
 | 4 | **The prompter's box** | Breather, supplies, and you see the stage from behind: how small the cards are |
@@ -212,7 +212,7 @@ Room 1                       Room 3                       Room 5
 .......aaaaaaaaaaaa......#   ................aaaaaaaa.#   ..............aaaaaaaa...#
 .......aaaaaaaaaaaa......#   ................aaaaaaaa.#   ...........b..aaaaaaaa...#
 .........................#   .........................#   ...........b!............#
-..............##.........#   .........................#   ............###..........#
+......!.......##.........#   .........................#   ............###..........#
 .........................#   .........................#   .........................#
 ..............!..........#   ......!!.................#   !..................!.....#
 ```

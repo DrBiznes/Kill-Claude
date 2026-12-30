@@ -453,6 +453,12 @@ public final class Site {
     public final List<Consumer<LiveSite>> onSetup = new ArrayList<>();
 
     /**
+     * Places of this level that are seen from the side (docs/CAMERA.md §3b), in its own coordinates: whoever stands in one has the camera
+     * off to one side and a pointer for a crosshair. Adding one here is all a level does; {@link LiveSite} tells the players.
+     */
+    public final List<com.killclaude.camera.SideZone> sides = new ArrayList<>();
+
+    /**
      * How the minimap looks at the level (docs/HUD_AND_UI.md §3): {@code true} cuts it off just above the player's head and shows only
      * what they have seen, for anything with a roof; {@code false} looks down from the sky. The level says so because the map can't
      * tell by itself: most of our roofs are glass.

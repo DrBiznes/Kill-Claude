@@ -423,6 +423,7 @@ public final class LiveSite {
 
     /** Takes everything this run did out again. */
     public void end() {
+        if (!site.sides.isEmpty()) for (ServerPlayer player : playersHere()) com.killclaude.camera.Films.sideViews(player, List.of());
         shows.forEach(Show::end);
         shows.clear();
         wools.forEach(IdleWool::hide);
@@ -458,6 +459,12 @@ public final class LiveSite {
         for (IdleWool wool : wools) wool.tick(ticks);
         fights.tick(here);
         if (here.isEmpty()) return;
+        // Said again now and then, for whoever comes late or has died. The same list changes nothing on a client.
+        if (!site.sides.isEmpty() && ticks % 40 == 1) {
+            BlockPos o = site.origin;
+            List<com.killclaude.camera.SideZone> zones = site.sides.stream().map(zone -> zone.move(o.getX(), o.getY(), o.getZ())).toList();
+            for (ServerPlayer player : here) com.killclaude.camera.Films.sideViews(player, zones);
+        }
         for (ServerPlayer player : here) if (!player.isSpectator()) ground.tick(player);
         zips.tick();
         lifts.tick();

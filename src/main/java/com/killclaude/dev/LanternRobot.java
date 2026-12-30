@@ -49,12 +49,18 @@ final class LanternRobot {
         Shadows.Stage hill = MagicLantern.HILL;
         stand(live, hill, 3, 0);
         house(live, hill, "1_hill");
+        // The card shows what it does once, by itself: smaller with its white outline, and back.
+        until("the hill's card to show itself", 200, () -> Shadows.stop(live, hill, "a") == 1);
+        house(live, hill, "1_hill_shown");
+        until("the hill's card to go back", 200, () -> Shadows.stop(live, hill, "a") == 2 && !Shadows.moving(live, hill));
+        waitTicks(10);
         stand(live, hill, 14, 0);
         act(() -> live.use(me(), live.site.world(new BlockPos(hill.x0() + 14, hill.floor(), 0))));
         house(live, hill, "1_hill_warned");
         waitTicks(Shadows.WARNING);
         check(on(() -> Shadows.stop(live, hill, "a")) == 1, "a click on the hill's handle did not make its shadow smaller");
-        solve(live, hill, 8, new Move("a", -1, 14, 0), new Move("a", 1, 8, 2), new Move("a", 1, 14, 3));
+        // Then from on top of it, with the plates at its left end: twice up, and no run.
+        solve(live, hill, 8, new Move("a", -1, 14, 0), new Move("a", 1, 7, 2), new Move("a", 1, 7, 4));
         house(live, hill, "1_hill_up");
 
         // 2: shadow boxing. Making the big shadow small drops the crates that stood on it.

@@ -426,7 +426,7 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 - **You hit something:** four strokes flash across it. Ivory, gold for a critical hit, red and larger for a kill.
 - **A thin bar below** fills while a wand's big spell comes back, or any held thing with a wait of 0.8 seconds or more does.
 - **No clay here.** Orange in the world is an enemy's attack (§1.5). That is why the Hookshot's second mark went from orange to gold.
-- It is still Minecraft's own layer (`wrapLayer`). Seen from behind it stays in the middle, and the player's look is turned onto what it is on; a red point marks where a shot ends if something is in the eyes' way ([CAMERA.md](CAMERA.md) §3). Only the view from the side moves it.
+- It is still Minecraft's own layer (`wrapLayer`). Seen from behind it stays in the middle, and the player's look is turned onto what it is on; a red point marks where a shot ends if something is in the eyes' way ([CAMERA.md](CAMERA.md) §3). Seen from the side it is the pointer the mouse moves, with four white corners round it and three pips leading to it from your head (`Crosshair.pointer`, [CAMERA.md](CAMERA.md) §3b).
 - F3 still shows Minecraft's axes.
 - **Art:** `art/gui/crosshair.py`; edit the script, not the PNGs. A resource pack can replace each part under `hud/crosshair`.
 - **Test:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=crosshair scripts/cloud-client.sh` holds each kind of thing and takes pictures.
