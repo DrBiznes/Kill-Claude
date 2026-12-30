@@ -1,5 +1,6 @@
 package com.killclaude.voice.client;
 
+import com.killclaude.KillClaude;
 import com.killclaude.voice.KcVoicePlugin;
 import de.maxhenkel.voicechat.VoicechatClient;
 import de.maxhenkel.voicechat.api.VoicechatClientApi;
@@ -9,6 +10,7 @@ import de.maxhenkel.voicechat.voice.client.ClientVoicechat;
 import de.maxhenkel.voicechat.voice.client.KeyEvents;
 import de.maxhenkel.voicechat.voice.client.MicrophoneActivationType;
 import de.maxhenkel.voicechat.voice.client.SoundManager;
+import de.maxhenkel.voicechat.voice.client.microphone.Microphone;
 import de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager;
 import java.util.List;
 import java.util.UUID;
@@ -122,6 +124,11 @@ public final class Voice {
     public static void speaker(String device) {
         if (!installed()) return;
         Svc.device(false, device);
+    }
+
+    /** Listens to the chosen microphone until closed, only to show how loud it hears; nothing is sent. Null without the mod. */
+    public static @Nullable MicMeter listen() {
+        return installed() ? Svc.listen() : null;
     }
 
     /** A device's name without what the sound system puts before it. */
@@ -255,6 +262,13 @@ public final class Voice {
             return names;
         }
 
+        static MicMeter listen() {
+            Listening listening = new Listening();
+            listening.setDaemon(true);
+            listening.start();
+            return listening;
+        }
+
         static String shortName(String device) {
             return SoundManager.cleanDeviceName(device);
         }
@@ -279,6 +293,61 @@ public final class Voice {
 
         static KeyMapping[] unused() {
             return new KeyMapping[] {KeyEvents.KEY_GROUP, KeyEvents.KEY_HIDE_ICONS, KeyEvents.KEY_DISABLE};
+        }
+    }
+
+    /** Reads the microphone on a thread of its own, as the mod's microphone test does: opening one can take a moment. */
+    private static final class Listening extends Thread implements MicMeter {
+        private static final int FRAME = 960;
+        /** What is quieter than this many decibels shows as nothing. */
+        private static final double FLOOR = -55;
+
+        private volatile boolean closed, failed;
+        private volatile double level;
+
+        private Listening() {
+            super("Kill Claude microphone meter");
+        }
+
+        @Override
+        public void run() {
+            try {
+                Microphone mic = MicrophoneManager.createMicrophone();
+                try {
+                    mic.start();
+                    while (!closed) {
+                        if (mic.available() < FRAME) {
+                            Thread.sleep(5);
+                            continue;
+                        }
+                        int peak = 0;
+                        for (short sample : mic.read()) peak = Math.max(peak, Math.abs(sample));
+                        double decibels = 20 * Math.log10(Math.max(1, peak) / (double) Short.MAX_VALUE);
+                        // Up at once, down gently, or the bar only flickers.
+                        level = Math.max(Math.clamp(1 - decibels / FLOOR, 0, 1), level * 0.85);
+                    }
+                } finally {
+                    mic.close();
+                }
+            } catch (Exception | LinkageError e) {
+                failed = true;
+                KillClaude.LOGGER.warn("Can't listen to the microphone", e);
+            }
+        }
+
+        @Override
+        public double level() {
+            return level;
+        }
+
+        @Override
+        public boolean failed() {
+            return failed;
+        }
+
+        @Override
+        public void close() {
+            closed = true;
         }
     }
 

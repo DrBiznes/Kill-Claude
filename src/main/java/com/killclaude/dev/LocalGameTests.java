@@ -78,14 +78,18 @@ public final class LocalGameTests {
             for (long seed = 0; seed < 60; seed++) {
                 ItemStack special = shop.stock(Shelf.SPECIAL, seed), bundle = shop.stock(Shelf.BUNDLE, seed), pair = shop.stock(Shelf.PAIR, seed);
                 helper.assertTrue(special.getCount() == 1 && shop.special.shopOnly() && LocalShop.price(Shelf.SPECIAL, special, 1) == LocalShop.SPECIAL_PRICE, shop + " has a wrong special");
-                helper.assertTrue(bundle.getCount() == shop.bundle && ItemTiers.of(bundle) == Tier.COMMON, shop + " sells a bundle of " + bundle);
-                helper.assertTrue(pair.getCount() == 2 && ItemTiers.of(pair) == Tier.UNCOMMON, shop + " sells a pair of " + pair);
+                helper.assertTrue(bundle.getCount() == (only(shop, bundle) ? 1 : shop.bundle) && ItemTiers.of(bundle) == Tier.COMMON, shop + " sells a bundle of " + bundle);
+                helper.assertTrue(pair.getCount() == (only(shop, pair) ? 1 : 2) && ItemTiers.of(pair) == Tier.UNCOMMON, shop + " sells a pair of " + pair);
                 bundles.add(bundle.getItem());
                 pairs.add(pair.getItem());
             }
             helper.assertTrue(bundles.size() == shop.commons.size() && pairs.size() == shop.uncommons.size(), shop + " only ever sells " + bundles + " and " + pairs);
         }
         helper.succeed();
+    }
+
+    private static boolean only(LocalShop shop, ItemStack stack) {
+        return stack.getItem() instanceof com.killclaude.items.PassiveItem item && shop.single(item.passive());
     }
 
     /** The Dog-Ears, while their land is not among the maps: names, lines, the three papers, and a move for everything one of them does. */

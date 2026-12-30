@@ -45,11 +45,13 @@ The random shop sells what the seed likes. **This one always has the same kind o
 | **The bundle** | A stack of one Common. The seed picks which, of three | 55 for three, 95 for five |
 | **The pair** | Two of one Uncommon. The seed picks which, of three | 70 |
 
+On layer 1, Memory Leak and Autocomplete are sold one at a time (james, 2026-12-30), at what one costs in the random shop: 20 and 30.
+
 **One thing for each player, in each of these shops.** Once you have bought, the other two are closed to you. Prices rise with the layer as everywhere (`Economy.price`). A bundle or a pair that the host has not unlocked is passed over for the next in its list ([UNLOCKS.md](UNLOCKS.md)).
 
 | World | Shop | Special | Bundle, one of | Pair, one of |
 |---|---|---|---|---|
-| **The Terraces** | **The Garden Shed.** Things that grow | **Pretraining** | 3 of Memory Leak, High Confidence, Stack Trace | Fine-Tune, Autocomplete, Burn Rate |
+| **The Terraces** | **The Garden Shed.** Things that grow | **Pretraining** | 1 Memory Leak, or 3 of High Confidence or Stack Trace | 1 Autocomplete, or 2 of Fine-Tune or Burn Rate |
 | **The Sandbox** | **By the Bucket.** Much of one thing | **Overfitting** | 5 of Low Latency, Stack Trace, Memory Leak | Chain of Thought, Webhook, Gradient Descent |
 | **Cold Storage** | **Lost and Warm.** Things that keep you alive | **Frozen Weights** | 5 of Headroom, Checksum Ring, Rounding Ring | Heartbeat Pendant, Firewall Bracelet, Air Gap |
 | **The Fine Print** | **The Footnote.** A bit of everything | **Regularization** | 5 of Headroom, High Confidence, Stack Trace | Fine-Tune, Gradient Descent, Heartbeat Pendant |
