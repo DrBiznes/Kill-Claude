@@ -250,6 +250,8 @@ public final class PlaygroundSelfTest {
             Map.entry("pushes", PushScript::pushes),
             // The sand yacht: a ride with each sail, a fall overboard, and the bell.
             Map.entry("yacht", YachtScript::yacht),
+            // The sand turtle: its hill, waking it, a lap on its back with the chest, getting off, and the bell.
+            Map.entry("turtle", TurtleScript::turtle),
             // The turning page: from above, ridden from every corner, its puzzle, and on enemies.
             Map.entry("page", PageScript::page),
             // Its puzzle rooms, solved with real clicks, the last one with a weapon in hand.

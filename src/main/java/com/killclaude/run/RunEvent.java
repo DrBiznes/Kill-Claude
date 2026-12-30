@@ -79,7 +79,7 @@ public sealed interface RunEvent {
     }
 
     /** Why the whole party is given Tokens. */
-    enum Pay { BRANCH, ROOM, SHRINE, STASH, HAUL, FISHING, SMILE, CLAUDE, TEST }
+    enum Pay { BRANCH, ROOM, SHRINE, STASH, FISHING, SMILE, CLAUDE, TEST }
 
     /** @param each what every player gets */
     record Paid(Pay why, int each) implements RunEvent {}
@@ -92,6 +92,12 @@ public sealed interface RunEvent {
 
     /** Somebody helped the lost Subagent. @param spot its id in the level */
     record Helped(UUID player, String spot) implements RunEvent {}
+
+    /** The first wool has woken the giant turtle in The Sandbox, and from now on it carries whoever gets on, and the big chest. */
+    record TurtleWoke() implements RunEvent {}
+
+    /** Somebody is on its back for the first time. */
+    record Rode(UUID player) implements RunEvent {}
 
     /** The last fight was made harder. @param times how often so far */
     record MountainRaised(int times) implements RunEvent {}

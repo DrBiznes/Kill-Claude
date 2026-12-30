@@ -119,7 +119,7 @@ The numbers below are Claude's call.
 |---|---|
 | Shrine of Combat | 20, and 56 in coins |
 | A stash in the main area | 15 |
-| The sand yacht's crates, under the white and the orange flag | 15 and 25. The red one holds a large chest's loot for everyone |
+| The Sandbox's big chest | On the sand turtle's back, from the first wool on ([layers/sandbox/TURTLE.md](layers/sandbox/TURTLE.md)). The sand yacht's crates and their pay are gone |
 | A smile, all five, the best catch | 3, 30 more, 8 |
 | Claude's bets and his rules for a fight | 10 to 30, and 12 |
 

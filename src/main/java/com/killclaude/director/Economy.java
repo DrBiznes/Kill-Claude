@@ -102,9 +102,6 @@ public final class Economy {
     // Branches: the main income. The wool pays at least this, and more where there is less to fight.
     public static final int ROOM_PAY = 8, WOOL_PAY = 45, STASH_PAY = 15;
 
-    /** What the sand yacht pulls out of the dunes: the first crate and the second. */
-    public static final int[] HAUL_PAY = {15, 25};
-
     /** All a finished branch pays each player, whatever it is made of: rooms, stashes, coins, and the wool with whatever is left of it. */
     public static final int BRANCH_PAY = 200;
 

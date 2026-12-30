@@ -7,6 +7,7 @@ import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
 import com.killclaude.items.swap.Swaps;
 import com.killclaude.net.KcNetwork;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.run.save.NotSaved;
 import com.killclaude.run.save.SavePart;
 import com.killclaude.run.save.Saved;
@@ -41,7 +42,7 @@ import org.jetbrains.annotations.Nullable;
 public final class Chests implements SavePart {
     /**
      * @param id     of its own among these chests, authored, never a position
-     * @param pos    in the world
+     * @param pos    in the world, or in the grid of the physics body it stands on
      * @param shines whether a shaft of light shows it from far off until it is opened. Not the hidden ones
      */
     public record Spot(String id, ChestKind kind, BlockPos pos, Direction facing, boolean shines) {}
@@ -175,6 +176,15 @@ public final class Chests implements SavePart {
         spots.put(spot.pos(), spot);
     }
 
+    /** The chest of this id is somewhere else now, or here for the first time. What is in it stays in it. */
+    public void move(Spot spot) {
+        Spot old = spot(spot.id());
+        if (spot.equals(old)) return;
+        if (old != null) spots.remove(old.pos());
+        spots.put(spot.pos(), spot);
+        tellAgain();
+    }
+
     /** They are gone, with whatever was still in them. */
     public void end() {
         ALL.remove(this);
@@ -258,7 +268,7 @@ public final class Chests implements SavePart {
 
     private boolean reaches(ServerPlayer player, Spot spot) {
         return player.level() == host.level() && player.isAlive() && !player.isSpectator() && host.party().contains(player)
-                && player.getEyePosition().distanceToSqr(Vec3.atCenterOf(spot.pos())) < REACH * REACH;
+                && player.getEyePosition().distanceToSqr(SableBridge.toWorld(player.level(), Vec3.atCenterOf(spot.pos()))) < REACH * REACH;
     }
 
     /** A hand on the chest itself. Opens it, if it isn't open yet and they can pay. */
