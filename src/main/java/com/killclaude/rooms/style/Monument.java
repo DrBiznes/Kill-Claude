@@ -201,6 +201,9 @@ public final class Monument {
             for (Site.Socket socket : sockets) site.monument.add(socket.cells().get(0));
             s.sign(cx + signX, feet, cz + signZ, Direction.SOUTH, "killclaude.sign.monument", 4);
             site.dial = new Site.Dial(new Vec3(cx, feet + 4.5, cz), List.copyOf(sockets), List.copyOf(marks), upwards, design, lit, tint);
+            // From a player's eyes, on the way in and from across the court.
+            site.camera("monument_eye", cx + 0.5, feet + 1.6, cz + 13, cx, feet + 3, cz);
+            site.camera("monument_eye_side", cx - 10, feet + 1.6, cz + 9, cx, feet + 3, cz);
             site.camera("monument", cx + 0.5, feet + 5, cz + 19, cx, feet + 3, cz);
             site.camera("monument_side", cx - 15, feet + 9, cz + 13, cx, feet + 2.5, cz);
             site.camera("monument_far", cx - 10, feet + 13, cz + 31, cx, feet + 3, cz);
