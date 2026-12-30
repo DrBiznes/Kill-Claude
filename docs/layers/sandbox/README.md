@@ -66,7 +66,9 @@ each one is flat, empty and can be walked to. Whoever builds on one takes its st
 
 ## 3. The castle comes down
 
-The monument stands in the castle's hall, open on four sides. With two wools in you ring the bell, and **you knock over the biggest sandcastle ever.** The three buckets slump round you, top first, and run out against the wall. When the dust
+The monument stands in the castle's hall, open on four sides: three red sand pies turned out of a bucket, one for each wool,
+with flags on sticks, lines raked in the sand round them and a pinwheel behind that gets its colours with the second wool
+([MONUMENT.md](../onboarding/MONUMENT.md)). With two wools in you ring the bell, and **you knock over the biggest sandcastle ever.** The three buckets slump round you, top first, and run out against the wall. When the dust
 clears you stand in the open: a flat round court, radius 26, inside the castle's wall. That is the arena.
 
 - **Promise to every final boss** (BOSSES §1a): middle (0, 0), radius 26, floor 72, no piers, a wall 10 high with a gate on each side, open sky. Brief 11 designs the first one. The Keeper walks off north, towards the dunes.
