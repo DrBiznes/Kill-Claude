@@ -296,7 +296,7 @@ neoForge {
         }
 
         configureEach { run ->
-            // Robots and tests never see the host's own key, choices or money (ai/model/HomeFiles).
+            // Robots and tests never see the player's profile or the host's own key, choices or money (world/GameFolder).
             if (!(run.name in ['client', 'playground', 'server', 'playgroundServer']) || providers.environmentVariable('KC_PLAYGROUND_SELFTEST').isPresent()) {
                 systemProperty 'killclaude.dev.home', project.file('build/selftest/home-' + run.name).getAbsolutePath()
             }

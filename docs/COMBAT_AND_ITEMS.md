@@ -118,12 +118,12 @@ A class is a **starting item set** and nothing more: a weapon, a Hotfix (§2.9),
 | Set | Contents | Plays like |
 |---|---|---|
 | **Blade set** | Blade (M1) | Melee and air combos; rising slash launches enemies |
-| **Revolver set** | Blackpowder Revolver, starter build (§2.2), 128 bullets | Mid-range, steady fire |
+| **Revolver set** | Blackpowder Revolver, starter build (§2.2), 64 bullets | Mid-range, steady fire |
 | **Wand set** | Spark Wand | Juggling cooldowns across several wands |
 
 There was a fourth, the Chakram set. It went with the Chakram (**Decided**, james, 2026-12-28).
 
-The Revolver set comes with 128 bullets on top of the loaded six. The starting revolver uses ammo like
+The Revolver set comes with one stack of 64 bullets on top of the loaded six (james, 2026-12-30: "only start with one stack of bullets not two"). The starting revolver uses ammo like
 any other gun (user call, 2026-12-27; it used to be unlimited). After that the Pacer supplies it ("Ammo" in §2.2).
 More sets can be unlocked later through challenges:
 - **Shield set:** Flintlock Pistol + Content Filter shield (§2.3);

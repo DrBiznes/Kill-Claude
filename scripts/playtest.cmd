@@ -121,7 +121,7 @@ if ($choice -eq 'newest') {
 
         # A newer version may change a save so that an older one can't read it. So the saves are copied first, and never deleted.
         $backup = Join-Path $repo ('run\save-backups\{0}-before-{1}' -f (Get-Date -Format 'yyyy-MM-dd-HHmmss'), (Invoke-Git rev-parse --short=8 $new))
-        foreach ($folder in @((Join-Path $repo 'run\saves'), (Join-Path $HOME '.kill-claude\players'))) {
+        foreach ($folder in @((Join-Path $repo 'run\saves'), (Join-Path $repo 'run\killclaude\players'))) {
             if ((Test-Path $folder) -and (Get-ChildItem -LiteralPath $folder -Force)) {
                 New-Item -ItemType Directory -Force $backup | Out-Null
                 Copy-Item -LiteralPath $folder -Destination $backup -Recurse -Force

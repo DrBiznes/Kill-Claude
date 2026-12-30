@@ -451,7 +451,7 @@ public final class MenuSelfTest {
         step("the lamp is off", MenuSelfTest::atMenu, 40, () -> mc.screen.keyPressed(InputConstants.KEY_SPACE, 0, 0));
         step("host", MenuSelfTest::atMenu, 40, () -> press("killclaude.menu.multiplayer"));
         BooleanSupplier there = () -> {
-            if (mc.screen instanceof LetterScreen) press("killclaude.opening.letter.go");
+            if (mc.screen instanceof MessageScreen) press("killclaude.opening.message.go");
             return inWorld() && LobbyClient.waiting() && LobbyClient.firstItem() != null;
         };
         step("in the row", there, 100, () -> {});
