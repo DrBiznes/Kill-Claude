@@ -45,12 +45,14 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
  * A Subagent's body. {@link Subagents} makes it, takes it away and makes another whenever its owner is somewhere else, so it is never
- * saved. What has to outlast it is in its {@link Subagents.Pet}. It is in nobody's way: no shot, door or plate notices it, and it pushes nothing.
+ * saved. What has to outlast it is in its {@link Subagents.Pet}. It is in nobody's way: no shot, door or plate notices it, it pushes nothing,
+ * and nothing hurts it.
  *
- * <p>Enemies only aim at players. It is hurt by what touches it: an attack that goes on right there, or a projectile that flies through it.
+ * <p>It is its owner's equipment (docs/SUBAGENTS.md §1): where there can be a fight it flies beside them and does one thing when they press
+ * F, its {@link Ability}. At the ranch it walks.
  */
 public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEntity {
-    /** FLY is how one that is equipment gets around in a fight (docs/SUBAGENTS.md §3). The others are from before 2.0. */
+    /** FLY wherever there can be a fight (docs/SUBAGENTS.md §3). WALK and RIDE at the ranch, DOWN only for those that live there. */
     public enum Mode { WALK, RIDE, DOWN, FLY }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
@@ -61,8 +63,6 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     /** The entity id of its owner, or -1 for one that only stands there to be looked at. */
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
-    /** In a fight the crosshair goes through a Carry, unless its owner sneaks: nobody wants to hand over a weapon by accident. */
-    private static final EntityDataAccessor<Boolean> FIGHT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> HELD = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.ITEM_STACK);
     /** How long until F works again, in ticks, and how long that wait was at its start. For the face beside the hotbar. */
     private static final EntityDataAccessor<Integer> WAIT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
@@ -77,14 +77,15 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     // Server only.
     private @Nullable Subagents.Pet pet;
-    private Job job = Job.NONE;
-    private int inAir, onGround, stuck, safe, rested, repath;
+    private int inAir, onGround, stuck, repath;
     private boolean following;
     private @Nullable Ability ability;
     /** In the middle of its ability, and close to its owner because a wall was in the way of it. */
     private boolean using, tight;
     /** Which side of its owner's look it keeps to: 1 is right. It changes when a wall is there. */
     private int side = 1, sideWait;
+    /** Where its ability sends it instead, or null. */
+    private @Nullable Vec3 errand;
     private Vec3 last = Vec3.ZERO;
 
     public SubagentEntity(EntityType<? extends SubagentEntity> type, Level level) {
@@ -127,17 +128,9 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         look(pet.kind, pet.skin);
         wear(pet.wears);
         entityData.set(OWNER, owner.getId());
-        entityData.set(HELD, pet.held);
-        entityData.set(MODE, (byte) (pet.down ? Mode.DOWN : Mode.WALK).ordinal());
-        setHealth(pet.down ? 1 : pet.health);
-        job = pet.kind.job(this);
+        entityData.set(MODE, (byte) Mode.WALK.ordinal());
         ability = pet.kind.ability();
         showWait(pet.wait, pet.waitOf);
-    }
-
-    /** Whether F is its key. */
-    public boolean equipment() {
-        return kind().flies();
     }
 
     /** How much of its wait is left: 1 right after a use, 0 when it is ready. */
@@ -161,7 +154,6 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         builder.define(MODE, (byte) 0);
         builder.define(OWNER, -1);
         builder.define(HELD, ItemStack.EMPTY);
-        builder.define(FIGHT, false);
         builder.define(WAIT, 0);
         builder.define(WAIT_OF, 0);
     }
@@ -188,13 +180,9 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         return false;
     }
 
-    /** What a Carry has in its box. */
+    /** What it shows in its box. Nothing, since a Carry throws things instead of keeping them. */
     public ItemStack held() {
         return entityData.get(HELD);
-    }
-
-    void showHeld(ItemStack stack) {
-        entityData.set(HELD, stack.copy());
     }
 
     private void mode(Mode mode) {
@@ -202,10 +190,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         noPhysics = mode == Mode.RIDE || mode == Mode.FLY;
         setNoGravity(noPhysics);
         inAir = onGround = stuck = 0;
-        if (mode != Mode.WALK) {
-            job.drop();
-            stand();
-        }
+        if (mode != Mode.WALK) stand();
     }
 
     /** On both sides, if its owner is here. */
@@ -277,7 +262,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     protected void customServerAiStep() {
         if (pet == null || !(owner() instanceof ServerPlayer owner)) return;
         // At the ranch everyone walks.
-        boolean fly = ability != null && !Ranch.at(owner);
+        boolean fly = !Ranch.at(owner);
         if (fly != (mode() == Mode.FLY)) {
             letGo();
             mode(fly ? Mode.FLY : Mode.WALK);
@@ -287,25 +272,10 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
             soar(owner);
             return;
         }
-        if (safe > 0) safe--;
-        rest(owner);
-        if (mode() == Mode.DOWN) {
-            if (distanceTo(owner) > SubagentTuning.DOWN_POP_RANGE && owner.onGround()) popTo(owner);
-            return;
-        }
         climb(owner);
-        if (mode() == Mode.RIDE) {
-            if (job.fromShoulder()) job.tick(this, owner);
-            return;
-        }
-        if (safe == 0) feelHits();
-        if (mode() == Mode.DOWN) return;
-        if (getY() < level().getMinBuildHeight() || distanceTo(owner) > SubagentTuning.POP_RANGE + (following ? 0 : 4)) {
-            job.drop();
-            popTo(owner);
-        } else if (!job.tick(this, owner)) {
-            follow(owner);
-        }
+        if (mode() == Mode.RIDE) return;
+        if (getY() < level().getMinBuildHeight() || distanceTo(owner) > SubagentTuning.POP_RANGE + (following ? 0 : 4)) popTo(owner);
+        else follow(owner);
     }
 
     // ---- Flying, and the one thing it does (2.0) --------------------------------------------------------
@@ -333,6 +303,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     /** Where its feet want to be. Pulled in to this side of a wall, and over to the other side of its owner if there is no room here. */
     private Vec3 post(ServerPlayer owner) {
+        if (errand != null) return errand.add(0, -getBbHeight() / 2, 0);
         Vec3 eye = owner.getEyePosition();
         float angle = tight ? SubagentTuning.TIGHT_ANGLE : SubagentTuning.FLY_ANGLE + 10 * Mth.sin(tickCount * 0.031f);
         double out = tight ? SubagentTuning.TIGHT_OUT : SubagentTuning.FLY_OUT;
@@ -364,6 +335,12 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     private void letGo() {
         if (using && ability != null) ability.drop();
         using = tight = false;
+        errand = null;
+    }
+
+    /** Its ability sends it somewhere, where its middle will be, until it says null. To its owner's side is how it winds up for what happens round them. */
+    void errand(@Nullable Vec3 where) {
+        errand = where;
     }
 
     /** Comes in close beside its owner, or goes back out. */
@@ -450,96 +427,19 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         return owner.position();
     }
 
-    // ---- Being hurt -------------------------------------------------------------------------------
+    // ---- In nobody's way -----------------------------------------------------------------------------
 
-    private void feelHits() {
-        AABB box = getBoundingBox();
-        for (KcEnemyEntity enemy : level().getEntitiesOfClass(KcEnemyEntity.class, box.inflate(0.4))) {
-            if (enemy.isAlive() && !enemy.isNoAi() && enemy.getEnemyState() == EnemyState.ATTACK) {
-                wound();
-                return;
-            }
-        }
-        // The shot flies on: a pet is no shield.
-        if (!level().getEntitiesOfClass(EnemyProjectileEntity.class, box).isEmpty()) wound();
-    }
-
-    /** One hit. The last one knocks it out. */
-    public void wound() {
-        if (pet == null || mode() == Mode.DOWN || mode() == Mode.FLY || safe > 0) return;
-        safe = SubagentTuning.SAFE_TICKS;
-        rested = 0;
-        pet.health = Math.max(0, pet.health - SubagentTuning.HIT);
-        level().broadcastEntityEvent(this, HURT);
-        KitFx.sound(this, SoundEvents.ALLAY_HURT, 0.7f, 1.3f);
-        play("hurt");
-        if (pet.health > 0) {
-            setHealth(pet.health);
-            return;
-        }
-        pet.down = true;
-        setHealth(1);
-        mode(Mode.DOWN);
-        KitFx.sound(this, SoundEvents.ALLAY_DEATH, 0.8f, 1.2f);
-        puff(8);
-        if (owner() instanceof ServerPlayer owner) Subagents.say(owner, pet, "down");
-    }
-
-    /** Back on its feet, or just healed, once the fight has been over for a moment. */
-    private void rest(ServerPlayer owner) {
-        boolean whole = !pet.down && pet.health >= SubagentTuning.HEALTH;
-        if (tickCount % 10 != 0 || whole && pet.kind != SubagentKind.CARRY) return;
-        boolean fight = Fights.on(owner);
-        entityData.set(FIGHT, fight);
-        rested = fight || whole ? 0 : rested + 10;
-        if (rested < SubagentTuning.REST_TICKS) return;
-        rested = 0;
-        pet.health = SubagentTuning.HEALTH;
-        setHealth(pet.health);
-        if (!pet.down) return;
-        pet.down = false;
-        mode(Mode.WALK);
-        play("up");
-        chirp(1.6f);
-        if (level() instanceof ServerLevel server) server.sendParticles(ParticleTypes.HEART, getX(), getY() + 1, getZ(), 3, 0.3, 0.2, 0.3, 0);
-        Subagents.say(owner, pet, "up");
-    }
-
-    /** Vanilla's own red flash. */
-    private static final byte HURT = 60;
-
-    @Override
-    public void handleEntityEvent(byte id) {
-        if (id == HURT) {
-            hurtTime = hurtDuration = 10;
-        } else {
-            super.handleEntityEvent(id);
-        }
-    }
-
-    /** Nothing but {@link #wound} hurts it, so no fall, fire or stray blast has a say. */
+    /** Nothing hurts it: no fall, fire or stray blast has a say. */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (!level().isClientSide && source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && getY() >= level().getMinBuildHeight()) discard();
         return false;
     }
 
-    // ---- Carry -------------------------------------------------------------------------------------
-
-    @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (kind() != SubagentKind.CARRY || player != owner() || mode() != Mode.WALK || Ranch.at(this)) return InteractionResult.PASS;
-        if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer owner && pet != null) Subagents.swap(owner, pet);
-        return InteractionResult.sidedSuccess(level().isClientSide);
-    }
-
-    /** Only a Carry can be pointed at, and at the ranch everyone. For all others the crosshair goes through. */
+    /** Only at the ranch can it be pointed at. Anywhere else the crosshair goes through. */
     @Override
     public boolean isPickable() {
-        if (mode() == Mode.WALK && owner() != null && Ranch.at(this)) return true;
-        if (kind() != SubagentKind.CARRY || mode() != Mode.WALK) return false;
-        Player owner = owner();
-        return owner != null && (!entityData.get(FIGHT) || owner.isShiftKeyDown());
+        return mode() == Mode.WALK && owner() != null && Ranch.at(this);
     }
 
     @Override
@@ -551,8 +451,6 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     public boolean isAttackable() {
         return false;
     }
-
-    // ---- In nobody's way -----------------------------------------------------------------------------
 
     @Override
     public boolean isPushable() {

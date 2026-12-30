@@ -830,7 +830,6 @@ What each tier means, the odds, and the tier of every item, weapons included: [T
 | Uncommon | Webhook | **Built.** 10% chance that a hit calls a homing bolt for 300% of its damage |
 | Uncommon | Bug Report | **Built.** +25% damage to enemies with two different effects on them |
 | Rare | Swap Space | **Built.** +2% damage for every different item you carry, and a row of 9 more pack slots. Once (§2) |
-| Rare | Site Map | **Built.** Chests you haven't opened and shrines nobody has used show on your locator bar and maps: the nearest six, hidden ones too. Only yours. Once (**Claude's call** on tier and name, after james asked for a "new high tier item": Rare, because it finds loot and wins no fight) |
 | Rare | Segfault | **Built.** Crits make enemies bleed; whoever falls bleeding passes it on to everyone near |
 | Legendary | Orphan Process | **Built.** Every enemy you defeat leaves three homing bolts behind |
 | Uncommon | Autocomplete | Every 4th hit fires a free bolt at the nearest enemy |
