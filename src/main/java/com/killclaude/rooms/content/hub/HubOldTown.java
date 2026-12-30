@@ -9,6 +9,7 @@ import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Sculpt;
+import com.killclaude.rooms.style.Wilds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.BedBlock;
@@ -43,6 +44,92 @@ public final class HubOldTown {
         smallHouse(site, s);
         houseWithoutStairs(site, s);
         lane(site, s, land);
+        gardenPaths(s);
+        mail(s, land);
+        site.camera("old_station", -99, 120.5, 55, -117, 119, 47).camera("old_station_side", -106, 121, 40, -116, 118, 49).camera("map_old_town", -96, 215, 56, -96, 116, 55.9);
+    }
+
+    /**
+     * The tubes have reached the Old Town: its station stands on the bend of the lane, and where each garden path leaves the lane
+     * is a box for the post, which says as much about its owner as his house does. A bench beside the station, to wait on.
+     */
+    private static void mail(Sculpt s, Land land) {
+        BlockState post = Blocks.OAK_FENCE.defaultBlockState();
+        // Claude 2: a box on a post, as a box on a post should be.
+        box(s, land, -64, 69, Direction.SOUTH, post);
+        // Opus 3: earth, and what grows on it.
+        box(s, land, -76, 69, null, post, Blocks.DIRT.defaultBlockState(), Blocks.POPPY.defaultBlockState());
+        // Sonnet 3.5: a tower. The post is kept at the top, for safety.
+        BlockState wall = Blocks.COBBLESTONE_WALL.defaultBlockState();
+        box(s, land, -96, 60, Direction.NORTH, wall, wall, wall, BOX, Blocks.COBBLESTONE_SLAB.defaultBlockState());
+        // Opus 3.5: under a sheet.
+        box(s, land, -88, 57, null, post, Blocks.WHITE_WOOL.defaultBlockState(), Blocks.WHITE_CARPET.defaultBlockState());
+        // Sonnet 3.7: was asked for one.
+        int[] five = box(s, land, -107, 59, Direction.EAST, post, BOX, BOX, BOX);
+        if (five != null) for (int[] more : new int[][] {{1, 0, 2}, {-1, 0, 1}}) {
+            int x = five[0] + more[0], z = five[2] + more[1], y = land.top(x, z);
+            if (!land.paved(x, z) && s.v.isAir(x, y + 1, z)) for (int i = 1; i <= more[2]; i++) s.set(x, y + i, z, facing(Blocks.BARREL, Direction.EAST));
+        }
+        // Haiku: one.
+        box(s, land, -112, 30, Direction.WEST);
+        // Opus 4: a very good box. There is no way up to it.
+        box(s, land, -118, 39, Direction.EAST, post, post, post, post);
+
+        Plot station = Homestead.plot("tube_old_town");
+        int x = station.x() + 5, y = station.y() + 1, z = station.z() + 6;
+        for (int dz = -1; dz <= 1; dz++) s.set(x, y, z + dz, stairs(Blocks.OAK_STAIRS, Direction.WEST, false));
+        for (int dz : new int[] {-2, 2}) {
+            s.set(x, y, z + dz, LOG);
+            s.set(x, y + 1, z + dz, Blocks.TORCH);
+        }
+    }
+
+    /** Where the post goes in: a barrel, its lid to the lane. */
+    private static final BlockState BOX = Blocks.BARREL.defaultBlockState();
+
+    /**
+     * One on the nearest level spot beside the lane. {@code stack} is what stands there from the ground up; a barrel in it looks
+     * towards {@code lid}. With none it is a barrel on the ground.
+     *
+     * @return the ground it stands on, or null where there was no room
+     */
+    private static int[] box(Sculpt s, Land land, int x, int z, Direction lid, BlockState... stack) {
+        int[] at = Homestead.beside(s, land, x, z);
+        if (at == null) throw new IllegalStateException("No room for a letter box at " + x + ", " + z);
+        if (stack.length == 0) stack = new BlockState[] {BOX};
+        boolean boxed = false;
+        for (int i = 0; i < stack.length; i++) {
+            boxed |= stack[i] == BOX;
+            s.set(at[0], at[1] + 1 + i, at[2], stack[i] == BOX ? facing(Blocks.BARREL, lid) : stack[i]);
+        }
+        // A plain post carries the box.
+        if (!boxed && lid != null) s.set(at[0], at[1] + 1 + stack.length, at[2], facing(Blocks.BARREL, lid));
+        return at;
+    }
+
+    /** What is left of each garden path once it is on the plot: from where the land's own path ends to the door. After the lawns. */
+    private static void gardenPaths(Sculpt s) {
+        walk(s, "claude_2", 0, 5, 0, 4);
+        walk(s, "opus_3", -3, -6, -4, -4);
+        walk(s, "sonnet_35", 0, -9, 0, -9);
+        walk(s, "opus_35", 1, 6, 1, 5);
+        walk(s, "sonnet_37", 9, 0, 7, 0);
+        walk(s, "opus_4", 8, 0, 4, 0);
+    }
+
+    /** Gravel three wide between two spots of a plot, counted from its middle. Grass and flowers make way, nothing else does. */
+    private static void walk(Sculpt s, String plot, int dx0, int dz0, int dx1, int dz1) {
+        Plot p = Homestead.plot(plot);
+        for (int x = p.x() + Math.min(dx0, dx1) - 1; x <= p.x() + Math.max(dx0, dx1) + 1; x++) {
+            for (int z = p.z() + Math.min(dz0, dz1) - 1; z <= p.z() + Math.max(dz0, dz1) + 1; z++) {
+                BlockState over = s.v.at(x, p.y() + 1, z);
+                boolean plant = over.is(Blocks.SHORT_GRASS) || over.is(Blocks.FERN) || over.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS);
+                if (!s.v.isFull(x, p.y(), z) || !Wilds.soil(s.v.at(x, p.y(), z)) || !plant && !over.isAir()) continue;
+                boolean middle = dx0 == dx1 ? x == p.x() + dx0 : dz0 == dz1 ? z == p.z() + dz0 : true;
+                s.set(x, p.y(), z, middle ? Wilds.PATH : Wilds.PATH_EDGE);
+                if (plant) s.set(x, p.y() + 1, z, Sculpt.AIR);
+            }
+        }
     }
 
     /** A few words where the lane begins, with whoever shows people round, and his latest sign where it ends. */
@@ -300,7 +387,7 @@ public final class HubOldTown {
         s.sign(x + 7, f, z - 2, Direction.EAST, SIGN + "opus_4", 4);
         site.labels.put("opus_4", Site.mid(x + 2, f, z));
         Lodge.lawn(s, p);
-        site.camera("old_opus_4", x + 14, f + 4, z + 9, x, f + 5, z).camera("old_opus_4_in", x + 2.8, f + 2.2, z + 3.4, x - 2, f + 1, z - 2).camera("old_opus_4_up", x + 2.8, up + 3, z + 3.4, x - 2, up + 1.5, z - 2);
+        site.camera("old_opus_4", x + 15, f + 6, z - 4, x, f + 5, z).camera("old_opus_4_in", x + 2.8, f + 2.2, z + 3.4, x - 2, f + 1, z - 2).camera("old_opus_4_up", x + 2.8, up + 3, z + 3.4, x - 2, up + 1.5, z - 2);
     }
 
     /** Feet on Opus 4's second floor, for the test that somebody can get there all the same. */

@@ -390,7 +390,7 @@ marks over it (`client/map/Minimap`). No waypoints of its own, mob radar, text o
 
   The map can't tell by itself: it goes by the light, and most of our roofs are glass. **Whoever builds a sealed level sets `site.mapInside = true`; a big
   building or a cave in an open level gets a box in `site.mapInsides`.** Small houses don't need one.
-- **The mail tubes show on both maps** (user, 2026-12-29), copper round glass with a ball over each station (`client/map/MapTubes`). Diorama draws blocks and the
+- **The mail tubes show on both maps** (user, 2026-12-29), orange with a dark copper edge and a ball over each station (james, 2026-12-30: "orange lines on the map instead of white") (`client/map/MapTubes`). Diorama draws blocks and the
   tubes are none, so we draw them over its ground from the world's `TubeNet`: a new line or a moved station shows by itself. Not on the minimap under a roof.
   On the big map a station's name shows while you point at its ball.
 - **Every run starts blank.** Levels stand in the same place each run, so the map is kept in memory only and dropped when a new run starts (`run/MapFeed`).

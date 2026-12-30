@@ -1,5 +1,6 @@
 package com.killclaude.client.map;
 
+import com.killclaude.client.hud.Ui;
 import com.killclaude.world.tube.TubeNet;
 import com.killclaude.world.tube.TubeNets;
 import com.killclaude.world.tube.TubePath;
@@ -22,9 +23,9 @@ import org.joml.Matrix4f;
 final class MapTubes {
     private MapTubes() {}
 
-    /** Copper round glass, as the pipes are. */
-    static final int COPPER = 0xFF8A5744;
-    private static final int GLASS = 0xFFCDE6EA;
+    /** The orange of the pipes' copper, with a darker edge. Pale glass read as white lines on the map (james, 2026-12-30). */
+    static final int ORANGE = Ui.CLAY;
+    private static final int COPPER = 0xFF8A4A30;
     /** Blocks between two points of a pipe: short enough that a bend looks round. */
     private static final double STEP = 2;
     /** Blocks across, edge included. Thicker than the pipe is, or it is lost among the trees. */
@@ -78,12 +79,12 @@ final class MapTubes {
         if (d == null) return;
         float wide = Math.max(LEAST, (float) (WIDE * zoom)), thin = Math.max(LEAST - 1, (float) (THIN * zoom));
         Pen pen = new Pen(g.bufferSource().getBuffer(RenderType.gui()), g.pose().last().pose(), (float) left, (float) top, (float) zoom, x0 - wide, y0 - wide, x1 + wide, y1 + wide);
-        // All the copper first, so that no pipe's edge crosses another pipe's glass.
+        // All the edges first, so that no pipe's edge crosses another pipe's middle.
         for (float[] chute : d.chutes) pen.line(chute, thin, COPPER);
         for (float[] pipe : d.pipes) pen.line(pipe, wide, COPPER);
         for (int i = 0; i < d.balls.length; i += 3) pen.ball(d.balls, i, wide * 1.1f, COPPER);
-        for (float[] pipe : d.pipes) pen.line(pipe, wide - 2 * EDGE, GLASS);
-        for (int i = 0; i < d.balls.length; i += 3) pen.ball(d.balls, i, wide * 1.1f - EDGE, GLASS);
+        for (float[] pipe : d.pipes) pen.line(pipe, wide - 2 * EDGE, ORANGE);
+        for (int i = 0; i < d.balls.length; i += 3) pen.ball(d.balls, i, wide * 1.1f - EDGE, ORANGE);
         g.flush();
     }
 

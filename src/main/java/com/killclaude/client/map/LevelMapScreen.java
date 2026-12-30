@@ -141,7 +141,7 @@ final class LevelMapScreen extends Screen {
         }
         // A station's name, for whoever points at the ball over it. Under everything else: most stand at a place that has a name.
         for (TubeNet.Stop stop : MapTubes.stops(minecraft.level)) {
-            marks.add(0, mark(stop.junction(), Component.translatable("killclaude.big_map.tube", Component.translatable("killclaude.tube.to." + stop.id() + ".1")), MapTubes.COPPER, -1, () -> {}));
+            marks.add(0, mark(stop.junction(), Component.translatable("killclaude.big_map.tube", Component.translatable("killclaude.tube.to." + stop.id() + ".1")), MapTubes.ORANGE, -1, () -> {}));
         }
         List<Mark> friends = new ArrayList<>();
         for (LocatorPayload.Entry entry : LocatorBar.entries()) {

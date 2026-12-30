@@ -167,7 +167,7 @@ A ring sunk two blocks into the meadow, a low fence on its rim, an arch with ste
 
 - **What.** Glass tubes with copper rings, on posts across the whole island. No post stands on a road, at its edge, on a plot or in water: a pipe spans those. What people ask flies through them all the time as speech bubbles, all of it to the inbox at the gate (§3a), where Claude is: a few lines, a question in orange, a picture, code in black. Step into a cabin and you go too.
 - **Why here.** Requests arrive in this place. That is what the hub is for.
-- **Stations:** post office, yard, gate, ranch, Old Town, lighthouse, ledge. `Homestead.TUBES` is the course, and the trees keep out of it.
+- **Stations:** post office, yard, gate, ranch, Old Town, lighthouse, ledge. `Homestead.TUBES` is the course, and the trees keep out of it. A station belongs to its place: the Old Town's stands on the lane (§6), not off in a field.
 - **A station** is a small mail room, seven blocks each way, under a copper roof that the pipe goes through. On the left pigeonholes, on the right racks whose lamps blink as messages are answered. In the middle the pipe ends in a **glass cabin** that stands on the floor: a felt seat, a copper foot, and a door that slides open when somebody comes and shuts when they leave. The one in the post office has no roof and no shelves of its own.
 - **The map** covers the back wall: the island, the tubes with lights running along them, every station, and friends who are in sight. Look at a place and the way there lights up, with its name and how many seconds it takes. Click it, from inside the cabin or from the door. It is a thing on a wall, not a window that opens, so friends pick together and nobody is stuck in a menu.
 - **How you ride.** Click a place, stand in the cabin, and you go. Without a click nothing happens, however long you look. Everybody sits in a carrier of their own. Sneaking gets you out at the next station on the way. Whoever leaves the game inside a tube wakes up in front of the station they were going to.
@@ -387,6 +387,22 @@ They are proud of their houses and live in them. **The joke is on the building o
 | **Sonnet 3.7** | Was asked for a shed. Built it, and fourteen more rooms. You walk through them in order, each with a sign that says what it is for | Already working on the fifteenth |
 | **Haiku** | One room, very small, very quick. Five flowers, seven, five | Speaks in seventeen syllables |
 | **Opus 4** | A real house, with no way up to the second floor. A sample flight of stairs stands in the garden, and a good jump from its top reaches the balcony. He hasn't noticed | "I have been told about stairs." |
+
+**The lane** (james, 2026-12-30: "ridges blocking enterences to houses", and the station's "placement and integration"; how is Claude's call):
+
+- **A garden path from the lane to every door,** `Homestead.GARDEN_PATHS`. They are laid as roads, so the land is graded to them: the lane is cut lower than the ground round it, and a rim of earth stood before Opus 3's and Sonnet 3.5's plots. Haiku's ends at his flowers, which nobody walks through. A new house gets a path in that list.
+- **The tube station stands on the outside of the lane's bend,** between the shed and Opus 4's, open to the lane. Coming from the river the lane points straight at it. Beside it a bench with two torches.
+- **A letter box where each path leaves the lane,** made by its owner, with no sign: the tubes have reached the Old Town, and everybody took it his own way.
+
+| Whose | Letter box |
+|---|---|
+| Claude 2 | A barrel on a post, as it should be |
+| Opus 3 | A block of earth on a post, with a poppy on it |
+| Sonnet 3.5 | A tower of cobblestone, the box at the top under a stone lid |
+| Opus 3.5 | Under a sheet |
+| Sonnet 3.7 | Five |
+| Haiku | One barrel, on the ground |
+| Opus 4 | A very good box on a post five blocks high. There is no way up to it |
 
 **In code:** `rooms/content/hub/HubOldTown`, `HubShed` for Sonnet 3.7, `HubRedBridge`, and `HubOddments` for stall, mine and jetty. All signs are in `hub_old_town.json`. A game test holds the seven houses to being block for block the same in both versions.
 **Labels for the people,** the plot's id for each of the seven: `opus_35` is closed in under the sheet, so `opus_35_voice` marks the ground in front of it. Then `claudius`, `bridge`, `lost`, `jetty`, and `archivist` where the lane begins.
