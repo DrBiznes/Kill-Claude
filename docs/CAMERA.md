@@ -75,7 +75,7 @@ A film starts wherever the camera is and ends in the view the player plays in, f
 
 | Film | When | What |
 |---|---|---|
-| `EntranceFilm`, 2.3 s | Going on from picking a class (LOBBY §1) | From in front of the party up over your shoulder and into your eyes, while you turn round to the hub. Can't be skipped: it is the way from the lobby's picture into your eyes |
+| `EntranceFilm`, 2.3 s | Going on from picking a kit (LOBBY §1) | From in front of the party, half a circle round you and over your shoulder into your own view: from the sea to the island. You face the hub already. Can't be skipped: it is the way from the lobby's picture into your eyes |
 | `GateFilm`, 3.4 s | The gate takes the party (HUB §8a) | Steps out of you, shows you before the light, then flies into it as it closes over the screen. If something is in the way, or the gate is far off, it only rises and looks. Can't be skipped |
 | `ArrivalFilm`, 1.7 s | The light opens on the other side | From above and behind into your eyes. You can walk already. Left out under a low ceiling |
 | `LeaveFilm`, 0.9 s and then as long as the light is shut | The party goes on to the next layer (§4d) | Steps out of you, up and behind, so you see yourself go. `ArrivalFilm` brings it back on the other side. Can't be skipped |

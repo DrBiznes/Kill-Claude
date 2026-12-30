@@ -41,6 +41,13 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Claude writes to you** for help, in a chat window, the first time you come to the hub. The letter on the main menu is gone.
 - **In every world a local stops Claude** on your first visit: they saw him do it. He says he didn't.
 - **In the hub Claude asks round the Old Town** whether anybody has seen something weird, until he is saved.
+- **First start:** a setup of our own asks about Claude's key, screen size, comfort and voice chat. Again under Options > Setup.
+- **Voice chat:** talk to friends near you. J opens its menu, K mutes you; party frames show who talks. Needs Simple Voice Chat.
+- **Invites are short codes** like ABCD-EFGH, and friends connect to you directly. Everyone needs this version.
+- **The party screen is new:** your party stands at the port, each empty place is shown, and the next one holds the invite code.
+- **The port:** a quay and a jetty at the landing, and a boardwalk to the post office, where the postmaster invites too.
+- **Menus and HUD start smaller** on big screens: size 3 at 1080p.
+- **Starting the game:** the loading bar's own screen is gone. Our logo waits until the game is ready.
 
 ## 0.2.2
 **Money, chests and rarity**

@@ -4,7 +4,6 @@ import com.killclaude.KcIds;
 import com.killclaude.KillClaude;
 import com.killclaude.mixin.client.LoadingOverlayAccess;
 import com.killclaude.mixin.client.NeoForgeOverlayAccess;
-import com.killclaude.world.hub.gate.client.Swirl;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
@@ -28,19 +27,21 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * While the game's files load, where Minecraft shows Mojang's red screen. When the game starts, three logos go by as on a console: Mojang's old one
- * for a moment, the publisher's, then the studio's that made this, You're Absolutely Right! Games. After them the inside of the gate with
- * the bar, for as long as there is something left to load, and it opens onto the menu. Later loads (new resource packs) have only the last.
+ * for a moment, the publisher's, then the studio's that made this, You're Absolutely Right! Games. The studio's stays for as long as
+ * there is something left to load, with a thin bar under it once that takes longer than the logo would, and then goes dark and the menu comes
+ * out of the dark. Later loads (new resource packs) have only the studio's screen. There is no loading screen of its own after the logos
+ * (james, 2026-12-30).
  *
  * <p>Nothing here may need the game's own files: no font, no sprite, no translation. They are what is being loaded.
  */
 public final class Startup extends LoadingOverlay {
-    private static final int WHITE = 0xFFFFFFFF, IVORY = 0xFFFAF9F5;
+    private static final int WHITE = 0xFFFFFFFF, IVORY = 0xFFFAF9F5, CLAY = 0xFFD97757, OAT = 0xFFE3DACC;
     /** When each logo gives way to the next, from the first frame. */
     private static final long MOJANG_END = 900, PUBLISHER_END = 2000, STUDIO_END = 4400;
     /** Each logo comes out of black and goes back into it. */
     private static final long FADE_MILLIS = 160;
-    /** The bar is seen, however fast the machine. */
-    private static final long BAR_MILLIS = 700, OPEN_MILLIS = 1100;
+    /** The menu comes out of the dark, and the bar comes in softly, only for a load that outlasts the logo. */
+    private static final long OPEN_MILLIS = 600, BAR_FADE_MILLIS = 300;
 
     private static final Map<String, ResourceLocation> TEXTURES = new HashMap<>();
     /** The logos go by once, when the game starts. */
@@ -52,7 +53,8 @@ public final class Startup extends LoadingOverlay {
     /** What the screen we replaced would have tidied up at its end. */
     private final Runnable after;
     private final boolean logos;
-    private long began, opening = -1;
+    /** When the first frame was, when the load was seen to be done, and when the menu was let in; the last two -1 until then. */
+    private long began, done = -1, opening = -1;
     private float progress;
 
     private Startup(Minecraft mc, ReloadInstance reload, Consumer<Optional<Throwable>> onFinish, Runnable after) {
@@ -90,12 +92,12 @@ public final class Startup extends LoadingOverlay {
         int w = g.guiWidth(), h = g.guiHeight();
 
         if (opening != -1) {
-            // The menu is there: the light opens onto it.
+            // The menu is there, and comes out of the dark.
             double open = (double) (now - opening) / OPEN_MILLIS;
             if (mc.screen != null) mc.screen.render(g, 0, 0, partialTick);
             g.flush();
             RenderSystem.clear(256, Minecraft.ON_OSX);
-            Swirl.cover(g, Math.pow(1 - Math.min(1, open), 1.4), 0.25);
+            black(g, w, h, 1 - Math.min(1, open));
             picture("opening", open > 0.4);
             if (open >= 1) {
                 mc.setOverlay(null);
@@ -116,20 +118,20 @@ public final class Startup extends LoadingOverlay {
             logo(g, "publisher", 178, 52, 0.7, 0.4);
             black(g, w, h, edge(gone, MOJANG_END, PUBLISHER_END));
             picture("publisher", gone > (MOJANG_END + PUBLISHER_END) / 2);
-        } else if (gone < logosEnd) {
+        } else {
+            // The studio's stays until the load is done, however long that is.
+            long from = logos ? PUBLISHER_END : 0;
+            if (done == -1 && reload.isDone() && gone >= logosEnd - FADE_MILLIS) done = now;
             g.fill(0, 0, w, h, IVORY);
             g.flush();
             logo(g, "studio", 160, 104, 0.8, 0.7);
-            black(g, w, h, edge(gone, PUBLISHER_END, STUDIO_END));
-            picture("studio", gone > (PUBLISHER_END + STUDIO_END) / 2);
-        } else {
-            Swirl.cover(g, 1, 0.1);
-            bar(g, w, h);
-            if (logos) black(g, w, h, 1 - Math.min(1, (double) (gone - logosEnd) / FADE_MILLIS));
-            picture("bar", gone > logosEnd + BAR_MILLIS / 2);
+            if (gone > logosEnd) bar(g, w, h, Math.min(1, (double) (gone - logosEnd) / BAR_FADE_MILLIS));
+            black(g, w, h, Math.max(done == -1 ? 0 : (double) (now - done) / FADE_MILLIS, 1 - (double) (gone - from) / FADE_MILLIS));
+            picture("studio", gone > from + (STUDIO_END - PUBLISHER_END) / 2);
+            picture("bar", gone > logosEnd + BAR_FADE_MILLIS);
         }
 
-        if (reload.isDone() && gone >= logosEnd + BAR_MILLIS) {
+        if (done != -1 && now - done >= FADE_MILLIS) {
             opening = Util.getMillis(); // Before the callback, which may come back here.
             try {
                 reload.checkExceptions();
@@ -179,11 +181,11 @@ public final class Startup extends LoadingOverlay {
         g.pose().popPose();
     }
 
-    private void bar(GuiGraphics g, int w, int h) {
-        int wide = Math.min(220, w - 80), x = (w - wide) / 2, y = h - 34;
-        g.fill(x - 2, y - 2, x + wide + 2, y + 6, 0xB01A1024);
-        g.fill(x, y, x + wide, y + 4, 0xFF2F1A47);
-        g.fill(x, y, x + Math.round(wide * progress), y + 4, IVORY);
+    /** Thin, under the logo, in the logo's own colours: only a load that outlasts the logo shows it. @param shown 0 to 1, as it comes in */
+    private void bar(GuiGraphics g, int w, int h, double shown) {
+        int wide = Math.min(120, w - 80), x = (w - wide) / 2, y = h - Math.max(18, h / 9), alpha = (int) (shown * 255) << 24;
+        g.fill(x, y, x + wide, y + 2, alpha | OAT & 0xFFFFFF);
+        g.fill(x, y, x + Math.round(wide * progress), y + 2, alpha | CLAY & 0xFFFFFF);
         g.flush();
     }
 

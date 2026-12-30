@@ -24,7 +24,8 @@
 - **Perspective API** (client only) is what our camera is built on ([CAMERA.md](CAMERA.md)). Only `camera/client` imports it; pin it exactly ([research/PERSPECTIVE_API.md](research/PERSPECTIVE_API.md)).
 - **Player Animation Library** (client only) plays the moves of the player's body ([MOTION.md](MOTION.md)). Only `motion/client` imports it. Below them, **Entity Model Features** with Fresh Animations and Touch'n Motion does the everyday ones (MOTION §4).
 - **Minecraft Cursor** (client only) shows our mouse cursors ([HUD_AND_UI.md](HUD_AND_UI.md) §6b, [research/MINECRAFT_CURSOR.md](research/MINECRAFT_CURSOR.md)). No code of ours calls it.
-- **e4mc** (client only) opens an invited world to friends without port forwarding ([LOBBY.md](LOBBY.md)).
+- **e4all** (client only) opens an invited world to friends without port forwarding, peer to peer ([LOBBY.md](LOBBY.md)).
+- **Simple Voice Chat** (client only, optional, never in our jar) carries voices in a party ([VOICE.md](VOICE.md)).
 - **Sound Physics Remastered** (client only, optional): echo, and walls that muffle. Installed beside our mod, not bundled, and no code of ours calls it ([SOUND.md](SOUND.md) §2).
 - No other gameplay dependencies without a research note in `docs/research/`.
 - Required on both client and server (custom HUD, models, renderers). We register two keybinds: Ready in the hub (HUB §8a) and the view over the shoulder (CAMERA §3). Iron's Arms' own Reload/modifier keys and Diorama's map key are the other exceptions (COMBAT §2).
@@ -299,5 +300,5 @@ leave the server, and submitted runs need basic validation against cheating.
 7. **Sable** is intrusive (many mixins) and ships Rust natives. Physics is in most branches, so stick to what is proven ([research/SABLE.md](research/SABLE.md)) and test with
    four players.
 8. **One save holds everything.** If it breaks, all progress goes with it. There is no backup or reset button yet.
-9. **Invites depend on e4mc's relay,** which others run ([LOBBY.md](LOBBY.md)).
+9. **Invites depend on e4all,** a beta without an API, and on its invite service ([LOBBY.md](LOBBY.md) §2).
 10. **Parody of a real product.** Needs a legal check before public release (GAME_DESIGN §2.9).

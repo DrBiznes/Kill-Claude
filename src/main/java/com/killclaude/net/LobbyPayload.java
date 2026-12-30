@@ -8,17 +8,20 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** S2C: the whole lobby lineup, left to right, and what the big button does for you. No members means the player is no longer in the lobby. */
+/** S2C: the whole lobby lineup, in the order they came, and what the big button does for you. No members means the player is no longer in the lobby. */
 public record LobbyPayload(List<Member> members, Go go) implements CustomPacketPayload {
     public static final LobbyPayload CLOSED = new LobbyPayload(List.of(), Go.WAIT);
 
     /** Until whoever hosts has gone in, the others wait. After that everybody goes when they like, and while a run is on they watch it. */
     public enum Go { WAIT, PLAY, WATCH }
 
-    /** @param set id of a {@code StartingSet} */
-    public record Member(UUID id, String name, String set, boolean host) {
+    /**
+     * @param set   id of a {@code StartingSet}
+     * @param place where in the row they stand ({@code LobbyStage.spot})
+     */
+    public record Member(UUID id, String name, String set, boolean host, int place) {
         private Member(FriendlyByteBuf buf) {
-            this(UUIDUtil.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readUtf(), buf.readBoolean());
+            this(UUIDUtil.STREAM_CODEC.decode(buf), buf.readUtf(), buf.readUtf(), buf.readBoolean(), buf.readVarInt());
         }
 
         private void write(FriendlyByteBuf buf) {
@@ -26,6 +29,7 @@ public record LobbyPayload(List<Member> members, Go go) implements CustomPacketP
             buf.writeUtf(name);
             buf.writeUtf(set);
             buf.writeBoolean(host);
+            buf.writeVarInt(place);
         }
     }
 

@@ -78,7 +78,7 @@ public final class LevelViews implements DataProvider {
             for (Site.Camera camera : site.cameras) {
                 if (!ONLY.isEmpty() && List.of(ONLY.split(",")).stream().noneMatch(want -> want.endsWith("*") ? camera.name().startsWith(want.substring(0, want.length() - 1)) : want.equals(camera.name()))) continue;
                 far = camera.name().startsWith("map") ? 4000 : 520;
-                BufferedImage image = render(camera.eye(), camera.look());
+                BufferedImage image = render(camera.eye(), camera.look(), camera.fov());
                 try {
                     Path file = OUT.resolve(LEVEL).resolve(camera.name() + ".png");
                     Files.createDirectories(file.getParent());
@@ -166,10 +166,10 @@ public final class LevelViews implements DataProvider {
 
     // ---- Rays ------------------------------------------------------------------------------------
 
-    private BufferedImage render(Vec3 eye, Vec3 look) {
+    private BufferedImage render(Vec3 eye, Vec3 look, double fov) {
         BufferedImage image = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
         Vec3 ahead = look.subtract(eye).normalize(), right = ahead.cross(new Vec3(0, 1, 0)).normalize(), up = right.cross(ahead);
-        double half = Math.tan(Math.toRadians(35));
+        double half = Math.tan(Math.toRadians(fov / 2));
         IntStream.range(0, H).parallel().forEach(py -> {
             for (int px = 0; px < W; px++) {
                 double u = (px + 0.5 - W / 2.0) / (H / 2.0) * half, v = (H / 2.0 - py - 0.5) / (H / 2.0) * half;
