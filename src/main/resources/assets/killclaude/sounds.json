@@ -698,6 +698,11 @@
       }
     ]
   },
+  "music.gallery_rag": {
+    "sounds": [
+      "minecraft:note/pling"
+    ]
+  },
   "music.creator_music_box": {
     "sounds": [
       {
@@ -1098,6 +1103,16 @@
         "stream": true,
         "volume": 0.9
       }
+    ]
+  },
+  "rag.banjo": {
+    "sounds": [
+      "minecraft:note/banjo"
+    ]
+  },
+  "rag.piano": {
+    "sounds": [
+      "minecraft:note/pling"
     ]
   },
   "pulse.bass": {

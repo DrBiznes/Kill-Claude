@@ -312,8 +312,8 @@ final class FrontierScript {
     /** Few-Shot's tin from close by, which no shooter sees: each round for a few seconds, from past the counter. Only pictures. */
     static void tin(Map<String, PlacedButton> buttons) {
         arrive(buttons, "gallery");
-        double[][] stands = {{29, 66, 88.5, -90, -8}, {52, 66, 88.5, -90, -12}, {33.5, 66, 91.5, -113, -12}};
-        int[] waits = {160, 200, 420};
+        double[][] stands = {{29, 67, 88.5, -90, -6}, {29, 67, 88.5, -90, -6}, {29, 67, 88.5, -90, -8}};
+        int[] waits = {320, 420, 420};
         for (int round = 1; round <= 3; round++) {
             int which = round;
             then(70, p -> FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server)));

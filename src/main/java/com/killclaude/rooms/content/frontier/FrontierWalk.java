@@ -120,7 +120,7 @@ public final class FrontierWalk {
     }
 
     /** Null until somebody has asked for it. */
-    static Site site() {
+    public static Site site() {
         Run run = run();
         return run != null ? run.hub().site : stands ? Levels.get(Frontier.ID).join() : null;
     }

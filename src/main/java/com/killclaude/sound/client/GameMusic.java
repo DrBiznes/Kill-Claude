@@ -75,6 +75,7 @@ public final class GameMusic {
     /** See {@link SoundModule#sounding}. */
     public static String playing() {
         if (Victory.on()) return "victory";
+        if (Rag.on()) return Tracks.GALLERY_RAG;
         Song now = song;
         return now != null && !now.paused() && Minecraft.getInstance().getSoundManager().isActive(now) ? now.track.id() + (now.step() > 0 ? "+" + now.step() : "") : "";
     }
@@ -110,6 +111,7 @@ public final class GameMusic {
         silence();
         Pulse.stop();
         Victory.stop();
+        Rag.stop();
         heard = wait = 0;
     }
 
@@ -125,6 +127,7 @@ public final class GameMusic {
             silence();
             Pulse.stop();
             Victory.stop();
+            Rag.stop();
             return;
         }
         // Turned off, Minecraft drops the song but still counts it as playing.
@@ -133,6 +136,7 @@ public final class GameMusic {
             silence();
             Pulse.stop();
             Victory.stop();
+            Rag.stop();
             return;
         }
         Victory.tick();
@@ -160,6 +164,10 @@ public final class GameMusic {
                 if (want.loop() && want.step() >= 0) song.step(Math.min(MOST_STEPS, Math.max(want.step(), HudState.bossRound() - 1)));
             }
         }
+        // The one song that is no file: ours, played note by note (docs/SOUND.md §3e).
+        boolean rag = Rag.is(want.track()) && want.serial() != heard && !Victory.on() && want.pulse() < 0;
+        if (Rag.tick(rag, want.loop(), mc.player.isSpectator() ? OUT : 1)) heard = want.serial();
+        if (rag) return;
         if (wait > 0) wait--;
         else if (song == null && !Victory.on() && want.serial() != heard && want.pulse() < 0 && share > 0) {
             Track track = Extras.real(Tracks.get(want.track()));
