@@ -56,7 +56,7 @@ modifier screen is closed everywhere in a run (§2.2), so the only one players u
 |---|---|
 | LMB | Use the held item: attack, fire, cast |
 | RMB | The held item's secondary, if it has one (Blade rising slash, wand alt-cast, Hookshot fire). Otherwise an offhand item works by vanilla rules (shield raises) |
-| F | Nothing in a run: the off hand is the wool's (§2) |
+| F | Nothing in a run: the off hand is the wool's (§2). **Planned** (**Decided**, james, 2026-12-30): F calls your Subagent's ability. It stays Minecraft's own key, so it is no keybind of ours ([SUBAGENTS.md](SUBAGENTS.md) §3) |
 | R | Reload the held gun (Iron's Arms binding) |
 | Space in air | Double Jump; against a wall, Wall Kick once found (§2.5) |
 | Sneak in air / Sprint + jump | Slam / Leap once found (§2.5) |

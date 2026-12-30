@@ -27,6 +27,8 @@ pull request. Thread names in the tables are chats of one Claude project: a chat
 | Small fixes from playtests, now the class screen and the maps | The hub's remaining people, errands and clothes for the pets |
 | Cold Storage brought up to the first two layers, taken over from Gemini | Splitting the robot that plays runs |
 
+**Subagents 2.0** (**Decided**, james, 2026-12-30): the pets become equipment on the F key. Planned in [SUBAGENTS.md](SUBAGENTS.md), nothing built. Its first slice is the key with one ability (§7).
+
 **First in line when there is usage again** (james, playtest six):
 
 1. **The chests once more:** built: their lighting, larger, a shaft of light, an unlock moment, other spots each run and more with luck. The new models in Minecraft's own style are built too, with a tank for the medical one (CHESTS §5).
