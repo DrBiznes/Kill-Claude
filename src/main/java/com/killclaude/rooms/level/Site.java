@@ -404,6 +404,8 @@ public final class Site {
     public final List<BlockPos> monument = new ArrayList<>();
     public @Nullable Dial dial;
     public @Nullable BlockPos bigChest;
+    /** The big chest isn't there from the start, and {@link #bigChest} is only where it will be found: the level brings it with {@link SiteLoot#bigChestAt}. */
+    public boolean bigChestComes;
     /** The box of the weapon shrine, a block that does its own work; named here so it can be checked and pointed at. */
     public @Nullable BlockPos shrine;
     /** Where a floating label can hang, by id: {@code gate_<slot>} names the wing behind a gate. */
@@ -421,6 +423,8 @@ public final class Site {
     public @Nullable BlockPos examBell;
     /** Ticks between the start and the first wave, for what the level does in between. */
     public int examDelay;
+    /** Tokens that lie about on the way through this branch, on layer 1, as the coins on a sled course's ice do. They are part of what the branch pays ({@code Economy}). */
+    public int lying;
     public final Map<String, Building> buildings = new LinkedHashMap<>();
     /** Moves everyone has while they are in there, by the branch's id: this site's own, or a building's. */
     public final Map<String, Set<Move>> lends = new HashMap<>();

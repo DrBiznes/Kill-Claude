@@ -62,14 +62,17 @@ final class ChestHand {
         if (mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK && chest(hit) == null) best = SableBridge.toWorld(mc.level, hit.getLocation()).distanceTo(eye);
         Pointed out = null;
         for (ChestView view : ChestViews.all()) {
-            if (!view.open || view.items.isEmpty() || !view.pos.closerToCenterThan(eye, REACH + 3)) continue;
+            if (!view.open || view.items.isEmpty()) continue;
+            // One that stands on something that moves has its items in the grid of that.
+            Vec3 from = SableBridge.seenFrom(mc.level, view.pos, eye, 1), far = SableBridge.seenFrom(mc.level, view.pos, to, 1);
+            if (!view.pos.closerToCenterThan(from, REACH + 3)) continue;
             for (ChestPayload.Item item : view.items) {
                 if (view.up(item, now) < 0.5f) continue;
                 Vec3 at = view.at(item, now);
                 double half = view.size(item) * 0.52;
-                Optional<Vec3> on = new AABB(at, at).inflate(half).clip(eye, to);
-                if (on.isEmpty() || on.get().distanceTo(eye) > best) continue;
-                best = on.get().distanceTo(eye);
+                Optional<Vec3> on = new AABB(at, at).inflate(half).clip(from, far);
+                if (on.isEmpty() || on.get().distanceTo(from) > best) continue;
+                best = on.get().distanceTo(from);
                 out = new Pointed(view, item);
             }
         }

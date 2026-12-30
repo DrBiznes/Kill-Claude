@@ -29,12 +29,15 @@ final class Massing {
             for (int y = 0; y <= 110; y++) if (!s.v.isAir(x, y, z)) s.set(x, y, z, Sculpt.AIR);
             if (far > out) continue;
             boolean corner = Math.abs(x) > in - 2 && Math.abs(z) > in - 2;
-            for (int y = 14; y <= 82 + (corner ? 3 : 0); y++) if (y > 56 || Sandbox.toGorge(x, z) > 24) s.set(x, y, z, Beach.BOARD);
-            s.set(x, 82 + (corner ? 3 : 0), z, far == in + 1 || far == out ? Blocks.STRIPPED_ACACIA_WOOD : Blocks.ACACIA_PLANKS);
+            int top = 82 + (corner ? 3 : 0);
+            for (int y = 14; y <= top; y++) if (y > 56 || Sandbox.toGorge(x, z) > 24) s.set(x, y, z, Beach.BOARD);
+            s.set(x, top, z, far == in + 1 || far == out ? Blocks.STRIPPED_ACACIA_WOOD : Blocks.ACACIA_PLANKS);
         }
         // A seat across each corner, as every sandbox has.
         for (int x = -in; x <= in; x++) for (int z = -in; z <= in; z++) {
             double cut = Math.abs(x) + Math.abs(z);
+            // The north-east one is lower, and built apart: Seat.
+            if (x > 0 && z < 0) continue;
             if (cut > in * 2 - 34) s.box(x, 80, z, x, 82, z, cut < in * 2 - 32 ? Mix.of(Blocks.STRIPPED_ACACIA_WOOD) : Beach.BOARD);
         }
     }

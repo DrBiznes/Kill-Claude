@@ -1,5 +1,6 @@
 package com.killclaude.rooms.chest.client;
 
+import com.killclaude.physics.SableBridge;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Quaternionf;
 
 /** The light of a chest: the shaft that shows a shut one from far off, and what breaks out of it when it opens. Square and in steps, like a beacon's. */
 final class ChestLight {
@@ -33,7 +35,7 @@ final class ChestLight {
         for (ChestView view : ChestViews.all()) {
             // Without its chunk there is nothing in front of it either, and it would shine through a mountain.
             if (!view.calls() || view.friendOpens(now) || !mc.level.isLoaded(view.pos)) continue;
-            Vec3 at = Vec3.atBottomCenterOf(view.pos);
+            Vec3 at = SableBridge.toWorld(mc.level, Vec3.atBottomCenterOf(view.pos));
             pose.pushPose();
             pose.translate(at.x - eye.x, at.y - eye.y, at.z - eye.z);
             shaft(pose, buffers, view.kind.glow, at.distanceTo(eye), now);
@@ -69,10 +71,10 @@ final class ChestLight {
     }
 
     /** A fan of rays behind what comes up, turned towards us. */
-    static void rays(PoseStack pose, MultiBufferSource buffers, int colour, Vec3 from, float length, float alpha, double now) {
+    static void rays(PoseStack pose, MultiBufferSource buffers, Quaternionf towardsUs, int colour, Vec3 from, float length, float alpha, double now) {
         pose.pushPose();
         pose.translate(from.x, from.y, from.z);
-        pose.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+        pose.mulPose(towardsUs);
         pose.translate(0, 0, -0.35);
         VertexConsumer out = buffers.getBuffer(RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, true));
         for (int i = 0; i < RAYS; i++) {
@@ -84,10 +86,9 @@ final class ChestLight {
         pose.popPose();
     }
 
-    /** A flat band through these points, turned towards us: whole at the first, gone at the last. */
-    static void ribbon(PoseStack pose, MultiBufferSource buffers, int colour, List<Vec3> way, float half, Vec3 origin) {
+    /** A flat band through these points, turned towards our eye: whole at the first, gone at the last. */
+    static void ribbon(PoseStack pose, MultiBufferSource buffers, int colour, List<Vec3> way, float half, Vec3 eye) {
         VertexConsumer out = buffers.getBuffer(RenderType.beaconBeam(BeaconRenderer.BEAM_LOCATION, true));
-        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(origin);
         int all = way.size();
         for (int i = 0; i + 1 < all; i++) {
             Vec3 a = way.get(i), b = way.get(i + 1);

@@ -319,7 +319,7 @@ site.lift(lift);                                                   // the rest c
 
 **For what stands out:**
 
-- **Only this layer has it:** "not two replicas of the same thing". Look at the kinds in the table below first. The sled and the yacht were both a deck on a fixed track: that kind is used up.
+- **Only this layer has it:** "not two replicas of the same thing". Look at the kinds in the table below first. The sled and the sand yacht were both a deck on a fixed track: that kind is used up.
 - It is what you would tell a friend about: a creature, a machine, a place that does something. An ordinary building or a view isn't enough.
 
 The rest of this section is Claude's call.
@@ -341,7 +341,7 @@ So far one thing does both on every layer:
 | World | Kind | What stands out, and gets you around | |
 |---|---|---|---|
 | **The Terraces** | Lift | The chairlift, up and down | Built, §4e. Nothing is added to it (james, 2026-12-28) |
-| **The Sandbox** | Ship | **The sand yacht.** The whole party on one deck, round the dunes. You set the sail at a winch, and under full sail it flies off the crests. Three crates lie in the sand: sail past fast enough, and the yacht tears them out and drags them behind it | Built, §4h and [its README](layers/sandbox/README.md) §5. "we can leave the sand yacht in", but "more usefull faster and used for something" (james). No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
+| **The Sandbox** | Creature | **The sand turtle** (**Decided**, james, 2026-12-29). A hill behind the castle that gets up after the first wool and crawls round the whole north of the sandbox, with the big chest on its back. It carries you up to the corner seat, which nothing else reaches | Built, all blocks: `physics/turtle` and [its brief](layers/sandbox/TURTLE.md). It took the place of the sand yacht, which james found weak. No flying: Sable's licence is why we stay away from airships (research/SABLE.md §4) |
 | **The Workshop** | Catapult | **The seesaw** (**Proposed**). A plank as long as a house over a log. Stand on the low end, somebody drops the anvil on the high one, and up you go. Alone, a rope lets the anvil go | A real body that tips and throws. Takes the place of the bellows, which was a launch pad with a picture on it |
 | **The Cache** | Cannon | **The torpedo tubes** (**Decided**, james, 2026-12-28). Climb in, and you fly across the cave on a torpedo, which goes on without you and blows up. The elevator, a little submarine, stays as the lift it is | Built, §4l and [its README](layers/cache/README.md) §5d |
 | **Cold Storage** | Slide | **The ice slide** down the mountain. Up by hoist, then 600 blocks down on a loose sled, over the harbor, round the mountain and through it | Built, §4j and [its README](layers/cold_storage/README.md) §4a |
@@ -382,6 +382,8 @@ Toys.swing(level, seat, Direction.Axis.Z, 7, owner);                  // swings 
 Weapons and spells call it from `combat/`; what each is worth is in `combat/LooseHits` (COMBAT_AND_ITEMS §2.7b).
 
 ### 4h. The sand yacht
+
+**No layer has it any more:** the sand turtle took its place in The Sandbox (2026-12-29). It stays in the playground, and its `Rut` is the turtle's way too.
 
 `physics/yacht`. The deck is a Sable body moved along a closed rut, so it can't get stuck or lost, and people stand, walk and fight on it. One call puts it in a world:
 

@@ -62,6 +62,11 @@ public final class Rut {
         return length;
     }
 
+    /** How many there are. */
+    public int landings() {
+        return landings.length;
+    }
+
     public double landing(int which) {
         return landings[which];
     }

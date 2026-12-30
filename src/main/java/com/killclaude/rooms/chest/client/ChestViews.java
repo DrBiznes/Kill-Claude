@@ -3,6 +3,7 @@ package com.killclaude.rooms.chest.client;
 import com.killclaude.KcIds;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.chest.ChestBlock;
 import com.killclaude.rooms.chest.ChestBlockEntity;
 import com.killclaude.rooms.chest.ChestKind;
@@ -120,7 +121,7 @@ final class ChestViews {
     /** A shut one glints and chimes now and then. The hidden ones too, which is how to find them. */
     private static void calling(Minecraft mc, ChestView view) {
         if (view.kind == ChestKind.SUPPLY || view.kind == ChestKind.BIG || mc.player == null) return;
-        double far = mc.player.distanceToSqr(Vec3.atCenterOf(view.pos));
+        double far = mc.player.distanceToSqr(SableBridge.toWorld(mc.level, Vec3.atCenterOf(view.pos)));
         int turn = Math.floorMod(ticks + view.pos.hashCode(), CHIMES);
         if (far < 14 * 14 && turn == 0) sound(view, "chest.calls", 0.35f, 1);
         if (far > 48 * 48 || turn % 9 != 0) return;
@@ -200,6 +201,6 @@ final class ChestViews {
     private static boolean near(ChestBlockEntity chest) {
         var player = Minecraft.getInstance().player;
         double reach = chest.kind() == ChestKind.BIG ? NEAR_BIG : NEAR;
-        return player != null && !player.isSpectator() && player.position().distanceToSqr(Vec3.atBottomCenterOf(chest.getBlockPos())) < reach * reach;
+        return player != null && !player.isSpectator() && player.position().distanceToSqr(SableBridge.toWorld(player.level(), Vec3.atBottomCenterOf(chest.getBlockPos()))) < reach * reach;
     }
 }

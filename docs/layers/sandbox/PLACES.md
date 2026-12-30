@@ -35,9 +35,9 @@ When the second wool tips it further (README §2), the shop moves with it. That 
 | **By the Bucket** | The locals' shop, across the road from the lemonade: a hut with a red pail as its measure ([../../LOCALS.md](../../LOCALS.md)) |
 | **Lemonade stand** | The canteen with every meal. Behind it a glass of lemonade as tall as a house |
 | **Combat shrine** | A ring in the sand with small castles round it. The fight is inside the ring |
-| **Mountain shrine** | Three mountains, made with both hands. From the rim ten blocks south-east of it a **zipline** goes down into the canyon, to the door in its west wall (`Places.shrineLine`) |
+| **Mountain shrine** | On the seat in the north-east corner, where only the turtle goes ([TURTLE.md](TURTLE.md) §3). A zipline leads down from there to behind the castle. **Its old spot** west of the castle keeps three mountains, made with both hands, as scenery. From the rim ten blocks south-east of them a **zipline** goes down into the canyon, to the door in its west wall (`Places.shrineLine`) |
 | **Weapon shrine** | Under a beach umbrella. It faces south, to the path between the castle and the bucket (james, playtest of 2026-12-28: it faced a dune) |
-| **Big chest** | On a red X behind the castle, plot `big_chest` |
+| **Big chest** | On the turtle's back, from the first wool on. There is no plot for it |
 
 ## 4. Secrets
 
@@ -53,7 +53,7 @@ A run puts chests in two of the six. The other four are empty.
 | Claude is still building | The renovation | Left on the beach |
 |---|---|---|
 | The next castle, pegged out: *"Even bigger."* | One small castle, four times, to the left of the way in | A sea shell to listen to. It is somebody going "shhhh" |
-| A turtle: *"Head tomorrow."* | The gray tower's work order | A bottle in the river of sand: *"Please add a sea."* |
+| The hill behind the castle: *"Head tomorrow."* | The gray tower's work order | A bottle in the river of sand: *"Please add a sea."* |
 | Half a bridge: *"Ran out of lollies."* | A door in a dune that opens on sand | |
 | Scaffolding on the south-east tower | *NO DIGING* | |
 
@@ -91,6 +91,6 @@ Doors, shop, food, shrines, secrets, works and marks are all in and checked by a
 
 ## 11. For the detail pass
 
-- The turtle's shell reads as a mound from below.
+- The turtle's round: the climb, the seat and the hill (TURTLE §7).
 - The shop's walls are bare above the shelves, and it is a large room for three goods.
 - The four secrets that hold no chest in a run could hold something small.

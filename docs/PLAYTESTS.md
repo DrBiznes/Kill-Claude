@@ -14,6 +14,13 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on the sand turtle's branch
+
+| james said | What was done | Now |
+|---|---|---|
+| "the corner of the sandbox with the turtle and shelf looks weird like the sand isnt slopping up to it", "properly slopes up to the corner thing with sand and doesnt have nothing beneath it", "ignore the previous rules you can change the area and move stuff" | The pit under the seat was cut on purpose, so that nobody could jump up. It is gone: the corner is one dune with the seat lying on it, the climb has long dune backs beside it, the frame's raised boards are gone, the tower stands on four legs (sandbox/TURTLE §3) | **Waiting** |
+| "change the reward for the lighthouse and the two sled branches so that you recieve the 200 tokens there too just because theres no boss doesnt mean you shouldnt get 200 tokens for beating the branch and getting the wool" | A branch without a boss still pays 200 in all, and 150 of it at the wool: its enemies pay less, and the coins on a sled course's ice count towards the 200, 1 each (LOOT, "Income"). james: "the boss is the usual pay out system for our branches at the end the big reward", he "just wanted to make sure the player gets rewarded properly"; a first try that paid 200 on top was wrong | **Waiting** |
+
 ## Notes of 2026-12-29, on 0.2.0
 
 Only the rows of the thread "Balance weapon tiers and upgrades". The other threads of that round add their own.
@@ -25,6 +32,7 @@ Only the rows of the thread "Balance weapon tiers and upgrades". The other threa
 | "try to get dps similar around tiers of wepaons for magic and melee and guns just generally so one starting kit doesnt feel overpowered" | Guns and wands do 70% of melee at each tier. The revolver went from 12 a second to 28, the Spark Wand from 18 to 24, the Blade stays at 42 | **Waiting** |
 | "should we implement more weapons with lower tiers and higher tiers and make them compatible with the upgrade system like guns?" | Every weapon already has versions. Only wands had empty tiers: Prompt Wand (Common) and Stack Overflow (Legendary) are new (MAGIC §2) | **Waiting** |
 | "there should also be a better transition between layers just a simple teleport disappear animation or something like ror2 does it after talking to the keeper and the loading is done" | The party is seen going, one after the other, into a beam, light closes over the screen, and they come down the same way in the next layer (CAMERA §4d) | **Waiting** |
+| The sand yacht "feels very weak compared to the cool thing from the other levels" and "takes up a lot of space in the level with very little benefit". Of the turtle in the playground: "its great no notes so cool", "it being blocks is fine", it "could also move a bit faster", and it "needs to really be integrated into the sandbox terrain", perhaps with "a path that goes all around the map and to an area you couldnt get to before with some shrine of the mountain or something up there" | The sand turtle is in The Sandbox and the yacht is out. It wakes on the first wool with the big chest on its back, goes 5.5 blocks a second on average (was 4.3), and its round leads through the whole north and up to a corner seat with The Challenge of the Mountain ([layers/sandbox/TURTLE.md](layers/sandbox/TURTLE.md)) | **Waiting** |
 
 ### The Hotfix
 

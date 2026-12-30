@@ -282,6 +282,8 @@ public final class Watcher {
                 List<String> names = e.things().stream().map(t -> Facts.name(t.id())).filter(java.util.Objects::nonNull).toList();
                 if (!names.isEmpty()) about(e.player(), e.source() == RunEvent.Source.SHOP ? Happening.Kind.BOUGHT : Happening.Kind.GOT, String.join(", ", names));
             }
+            case RunEvent.TurtleWoke e -> tell(Happening.Kind.TURTLE, "", "", "");
+            case RunEvent.Rode e -> about(e.player(), Happening.Kind.RODE, "");
             default -> {}
         }
     }

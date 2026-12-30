@@ -4,9 +4,9 @@ import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.director.Economy;
-import com.killclaude.director.LootRolls;
 import com.killclaude.director.ShopPlan;
 import com.killclaude.net.LocatorPayload;
+import com.killclaude.physics.SableBridge;
 import com.killclaude.run.Locator;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
@@ -197,11 +197,27 @@ public final class SiteLoot implements SavePart {
         chests.give(player, java.util.Objects.requireNonNull(chests.spot(RunChests.BIG)), loot);
     }
 
+    /**
+     * The run's big chest stands here from now on, for a level that brings it later ({@link Site#bigChestComes}) or moves it. The block
+     * is the level's to place, and what was in it stays in it.
+     *
+     * @param pos in the world, or in the grid of the physics body it stands on
+     */
+    public void bigChestAt(BlockPos pos, Direction facing) {
+        chests.move(new Chests.Spot(RunChests.BIG, ChestKind.BIG, pos.immutable(), facing, false));
+    }
+
+    /** Where the big chest is in the world right now, or null if this level has none or it isn't to be seen yet. */
+    public @Nullable Vec3 bigChest() {
+        Chests.Spot big = chests.spot(RunChests.BIG);
+        return big == null ? null : SableBridge.toWorld(live.level, Vec3.atCenterOf(big.pos()));
+    }
+
     void setup() {
         dealt = ChestDeal.deal(live.site, live.run.seed(), live.run.luckThen());
         dealt.forEach((spot, kind) -> chest(spot.id(), kind, spot.pos(), spot.facing(), spot.reach() != Site.Reach.HIDDEN));
         BlockPos big = live.site.bigChest;
-        if (big != null) {
+        if (big != null && !live.site.bigChestComes) {
             BlockState authored = live.site.authored(big);
             Direction facing = authored.hasProperty(ChestBlock.FACING) ? authored.getValue(ChestBlock.FACING) : Direction.NORTH;
             chest(RunChests.BIG, ChestKind.BIG, big, facing, false);
@@ -450,21 +466,6 @@ public final class SiteLoot implements SavePart {
         live.sound(pos, SoundEvents.VILLAGER_YES, 0.7f, 1.4f);
         finishIfAllHad(offer);
         return true;
-    }
-
-    /**
-     * What a large chest holds, for everyone in the party, out of something that broke open. Call it once.
-     *
-     * @param at in the world
-     */
-    public void treasure(String id, Vec3 at) {
-        Vec3 from = at.subtract(Vec3.atLowerCornerOf(live.site.origin));
-        for (ServerPlayer player : live.run.party()) {
-            List<ItemStack> loot = LootRolls.roll(player, LootRolls.Source.LARGE_CHEST, 1, live.run.seed() ^ (live.site.id + id).hashCode() * 31L ^ player.getUUID().getLeastSignificantBits());
-            live.run.countChest(loot);
-            live.run.tellGot(player, RunEvent.Source.LARGE_CHEST, id, 0, loot);
-            loot.forEach(stack -> toss(player, BlockPos.containing(from), stack));
-        }
     }
 
     /** Out of the chest and at the player it is for. Nobody else can pick it up, and it does not despawn. */

@@ -1,6 +1,7 @@
 package com.killclaude.rooms.content.sandbox;
 
 import com.killclaude.rooms.kit.Mix;
+import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;
@@ -28,7 +29,6 @@ final class Places {
         combat(site, s);
         mountain(site, s);
         reroll(site, s);
-        bigChest(site, s);
         shrineLine(site, s);
     }
 
@@ -124,24 +124,33 @@ final class Places {
         s.set(x, y + high + 2, z, Blocks.ACACIA_FENCE);
     }
 
-    /** What else: a mountain, as somebody made it with both hands. */
+    /** What else: a mountain, as somebody made it with both hands. On the seat in the corner, which only the turtle reaches. */
     private static void mountain(Site site, Sculpt s) {
         Spot p = Spot.of("mountain_shrine");
         int f = p.feet();
         paving(s, p, 3.4);
-        double[][] peaks = {{-8, -1, 5, 9}, {-7.5, 4, 3.6, 5}, {-7, -5, 3.2, 4}};
+        // Nearer in than on the ground: the boards are just behind.
+        mountains(s, p, 6);
+        site.mountainShrine("mountain", p.plot().x(), f, p.plot().z(), p.faces());
+        // Where it stood before, west of the castle, the three little mountains are still there.
+        mountains(s, new Spot(new Plot("old_mountain", Plot.Kind.SHRINE, -46, Sandbox.BEACH + 4, 22, 5, Direction.EAST, new BlockPos(-40, Sandbox.BEACH + 5, 20), Plot.Reach.PLAIN)), 8);
+        Vec3 eye = p.mid(11, 7, -7);
+        site.camera("mountain", eye.x, eye.y, eye.z, p.plot().x(), f + 2, p.plot().z());
+    }
+
+    /** @param back how far behind the shrine's middle the tallest stands */
+    private static void mountains(Sculpt s, Spot p, double back) {
+        int f = p.feet();
+        double[][] peaks = {{-back, -1, 5, 9}, {0.5 - back, 4, 3.6, 5}, {1 - back, -5, 3.2, 4}};
         for (double[] k : peaks) {
             Vec3 at = p.mid(k[0], 0, k[1]);
             s.fill(Sdf.lathe(at.x, at.z, k[2] + 1, f - 3, f + k[3], h -> Math.max(0.6, k[2] * (1 - Math.max(0, h - f) / (k[3] + 1.0)))),
                     (x, y, z, seed, depth) -> (y > f + k[3] * 0.72 ? Blocks.WHITE_CONCRETE : y > f + k[3] * 0.4 ? Blocks.SMOOTH_SANDSTONE : Blocks.SMOOTH_RED_SANDSTONE).defaultBlockState());
         }
-        Vec3 top = p.mid(-8, 9, -1);
+        Vec3 top = p.mid(-back, 9, -1);
         int x = (int) Math.floor(top.x), z = (int) Math.floor(top.z);
         s.box(x, f + 9, z, x, f + 12, z, Blocks.ACACIA_FENCE);
         for (int k = 1; k <= 2; k++) s.set(x + p.side().getStepX() * k, f + 12, z + p.side().getStepZ() * k, Blocks.ORANGE_TERRACOTTA);
-        site.mountainShrine("mountain", p.plot().x(), f, p.plot().z(), p.faces());
-        Vec3 eye = p.mid(9, 3, 4);
-        site.camera("mountain", eye.x, eye.y, eye.z, p.plot().x(), f + 2, p.plot().z());
     }
 
     /** The weapon shrine, in the shade of a beach umbrella. */
@@ -163,22 +172,5 @@ final class Places {
         p.each(-1, 0, -5, 2, 0, -4, (x, y, z, out, up, right) -> s.set(x, y, z, Math.floorMod(out, 2) == 0 ? Blocks.WHITE_CARPET : Blocks.YELLOW_CARPET));
         Vec3 eye = p.mid(11, 6, -5);
         site.camera("reroll", eye.x, eye.y, eye.z, px, f + 4, pz);
-    }
-
-    // ---- The big chest -------------------------------------------------------------------------------
-
-    /** Free, once the first wool is in. X marks the spot. */
-    private static void bigChest(Site site, Sculpt s) {
-        Spot p = Spot.of("big_chest");
-        int g = p.plot().y(), f = g + 1, px = p.plot().x(), pz = p.plot().z();
-        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
-            if (Math.abs(Math.abs(dx) - Math.abs(dz)) > 1 || Math.hypot(dx, dz) > 5) continue;
-            s.set(px + dx, g, pz + dz, Blocks.SMOOTH_RED_SANDSTONE);
-        }
-        s.box(px - 1, f, pz - 1, px + 1, f, pz + 1, Blocks.CHISELED_SANDSTONE);
-        s.set(px, f + 1, pz, Sculpt.facing(Blocks.ENDER_CHEST, p.faces()));
-        site.bigChest = new BlockPos(px, f + 1, pz);
-        Vec3 eye = p.mid(9, 6, 4);
-        site.camera("big_chest", eye.x, eye.y, eye.z, px, f, pz);
     }
 }

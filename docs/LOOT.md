@@ -106,20 +106,22 @@ The loot of the last fight goes along into the next layer, also what nobody had 
 `layer 1 x 1.5 ^ (layer - 1)` (`Economy.MORE_PER_LAYER`). **Balance layer 1 only.** Whatever pays or costs Tokens goes through `Economy.pay` or `Economy.price`; a plain number is a mistake.
 The numbers below are Claude's call.
 
-**A finished branch pays 200, whatever it is made of** (`BRANCH_PAY`), so nobody picks one for its money, and a new branch needs no balancing:
+**A finished branch pays 200, whatever it is made of** (`BRANCH_PAY`), so nobody picks one for its money, and a new branch needs no balancing.
+**Where no boss is the big moment at the end, the wool is** (**Decided**, james, 2026-12-30: "the boss is the usual pay out system for our branches at the end the big reward", and the player should be "rewarded properly" for the Cold Storage branches without one). Such a branch still pays 200 in all. Its wool pays 150 of them, and its enemies share what the rooms and the coins on the way leave of the other 50 (`WOOL_ALONE`). In james's run of 2026-12-29 the Lighthouse's wool paid 116, and Slippery Slope paid 258 with the coins on its ice, which were on top.
 
 | From | Tokens on layer 1 |
 |---|---|
 | The fights: coins from enemies | 4 for each threat of a fight's budget. A branch that is all fighting reaches the limit, and each of its enemies pays less |
 | Each room cleared | 8 |
 | Each Token stash, down a side route | 15 |
-| The wool | Whatever is left of the 200, at least 45 |
+| The wool | Whatever is left of the 200, at least 45. With no boss: 150 at the Lighthouse, 137 on Slippery Slope, 123 on Gradient Descent |
+| Coins lying on the way, as on a sled course's ice (`site.lying`) | 1 each. They count towards the 200 |
 
 | Outside of branches | Tokens on layer 1 |
 |---|---|
 | Shrine of Combat | 20, and 56 in coins |
 | A stash in the main area | 15 |
-| The sand yacht's crates, under the white and the orange flag | 15 and 25. The red one holds a large chest's loot for everyone |
+| The Sandbox's big chest | On the sand turtle's back, from the first wool on ([layers/sandbox/TURTLE.md](layers/sandbox/TURTLE.md)). The sand yacht's crates and their pay are gone |
 | A smile, all five, the best catch | 3, 30 more, 8 |
 | Claude's bets and his rules for a fight | 10 to 30, and 12 |
 
@@ -137,15 +139,15 @@ The numbers below are Claude's call.
 ### The sums
 
 Two branches and the combat shrine should buy most of what a layer sells, and never everything. `EconomyGameTests.aLayerPaysForMostOfIt` works it out from the fights as they are bought, over 40 seeds, for one, two and four
-players. It fails if a branch pays less than 95% or more than 115% of its 200, or a layer less than 70% or more than 110% of what it sells. It writes each branch to the log: look for `[economy]`. Run it after changing a price, a pay or the number of chests.
+players. It fails if a branch pays less than 95% or more than 115% of its 200 , or a layer less than 70% or more than 110% of what it sells. It writes each branch to the log: look for `[economy]`. Run it after changing a price, a pay or the number of chests.
 
 | Alone, at the usual pace | The Terraces | The Sandbox | Cold Storage | The Cache |
 |---|---|---|---|---|
 | Combat shrine | 76 | 114 | 171 | 171 |
-| One branch | 200 | 301 | 450 | 450 |
-| **Earned,** with two branches | **506** | **738** | **1139** | **1071** |
+| One branch | 200 | 301 | 455 | 450 |
+| **Earned,** with two branches | **506** | **738** | **1148** | **1071** |
 | All chests, and the shop | 355 + 123 | 656 + 199 | 949 + 298 | 953 + 301 |
-| So it pays for | 106% | 86% | 91% | 85% |
+| So it pays for | 106% | 86% | 92% | 85% |
 
 The shop counts as the two of its three things that a player may buy, at the average price, and the locals' as one. Until 2026-12-29 it counted all three: 156, 246, 370 and 374.
 

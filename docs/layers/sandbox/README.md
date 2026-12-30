@@ -51,8 +51,10 @@ each one is flat, empty and can be walked to. Whoever builds on one takes its st
 | **Tall spot** | North-west | Radius 24, floor 66. 60 above, 20 below free |
 | **Wide spot** | North-east | Radius 30, floor 64. 40 above, 15 below free |
 | **Four doors** to hidden branches | South shore, canyon west, canyon east, north dunes | §4 |
-| **Mountain shrine, weapon shrine, big chest** | On the way round the castle | The mountain shrine in view of the gate |
-| **Yacht's rut** | A loop through the north dunes | §5 |
+| **Weapon shrine** | On the way round the castle | |
+| **Mountain shrine** | On the seat in the north-east corner | Only the turtle goes up ([TURTLE.md](TURTLE.md) §3) |
+| **Big chest** | On the turtle's back | From the first wool on |
+| **The turtle's round** | Through the whole north, 475 blocks | §5 |
 
 - **The main path needs basic movement only,** and never a step higher than one block. Two ramps go down into the canyon, a side arm climbs out of it beside the Hourglass, and the bridge goes over it. Both branches in the canyon are reached on foot.
 - **36 chest spots** (`Finds`), of which a run uses about ten: 13 plain, 21 out of the way, 2 in caves at the foot of the canyon's walls.
@@ -95,12 +97,12 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 
 | What | Where | Leads to |
 |---|---|---|
-| **The sand yacht** | A loop of 462 blocks through the north dunes, three landings: behind the castle, where it lies, and one at each end | **Three crates** in the sand, each under a flag: white and orange pay Tokens, red holds a large chest's loot for everyone. Everything there can be walked to as well, but only the yacht pulls out a crate |
+| **[The sand turtle](TURTLE.md)** | A hill behind the castle until the first wool. Then a round of 475 blocks through the north, four stops | **The big chest** on its back, and **the seat** in the north-east corner with The Challenge of the Mountain, which nothing else reaches |
 | **A standing stone** | On the canyon's rim | Tipped over, it is a short cut across a side arm |
 | **A barrel lane** | Beside the combat shrine | Rolls down the dune into whoever comes up it |
 | **A swing for two** | From the spade's handle | Over the canyon, to a chest |
 
-**The yacht is built** (`Dunes`, ROOM_KIT §4h). It is made when somebody first comes within 80 blocks of its landing. A robot has sailed it in a run: a lap at up to 23 blocks a second without being thrown off, and all three crates. No person has yet.
+**The turtle is built** (`TurtleWay`, `TurtleRun`, `Seat`, `physics/turtle`), in place of the sand yacht (**Decided**, james, 2026-12-29). Tests have had it through a run on a server. No person and no game client has seen it in one.
 
 ## 6. Whose work it is
 
@@ -108,22 +110,22 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 |---|---|
 | Scaffolding on the south-east tower | The south-west tower, in flat gray, with cold lamps. *"Replaced sand with concrete. Lasts longer. — Claude"* |
 | A second castle, pegged out with string: *"even bigger"* | Four copies of the same small sandcastle in a row |
-| A giant sand turtle without a head: *"head tomorrow"* | A door in a dune that opens on sand |
+| A hill behind the castle: *"a turtle!! a giant one"*, *"Head tomorrow."* ([TURTLE.md](TURTLE.md)) | A door in a dune that opens on sand |
 | A bridge that is half across the canyon, with its sticks beside it | *"NO DIGING"* |
 
 ## 7. For a party
 
-- Everything four people need at once has the room: bridge 7 wide, yacht deck for four, doors with 10 around them.
+- Everything four people need at once has the room: bridge 7 wide, the turtle's back for four, doors with 10 around them.
 - A fall into the canyon costs nothing: nobody takes fall damage in a run, and two ramps lead out. Over the frame's gaps there is a pit that puts you back.
-- **Saved:** which building stands at each spot, which branch is behind which door, which final boss, which of the yacht's crates were opened. A finale that was broken off starts again with the castle standing. The yacht lies behind the castle, and all toys stand where they were built.
+- **Saved:** which building stands at each spot, which branch is behind which door, which final boss, whether the turtle is awake. A finale that was broken off starts again with the castle standing. The turtle lies at its bed, and all toys stand where they were built.
 
 ## 8. For the director
 
 | | |
 |---|---|
-| **Sees** | *"A sandbox the size of a town, with a castle you will knock over at the end."* Events: castle down, someone overboard from the yacht, swing let go, a stone tipped |
-| **Can choose** | The building at each spot, the branch behind each door, the final boss. During a run: a gust for the yacht, a bet on a lap |
-| **Never here** | Low gravity on the yacht, on the swing, or over the canyon |
+| **Sees** | *"A sandbox the size of a town, with a castle you will knock over at the end."* Events: castle down, the turtle woke, somebody's first ride on it, swing let go, a stone tipped |
+| **Can choose** | The building at each spot, the branch behind each door, the final boss. Nothing for the turtle yet |
+| **Never here** | Low gravity on the turtle, on the swing, or over the canyon |
 | **Spots** | A note over the entry, one at each door, one at the bell. Deliveries land in front of the castle's gate |
 | **Moments** | The bell: he hopes you won't knock it down. *"I only just finished it."* |
 | **Without him** | The seed picks from the same lists |
@@ -136,7 +138,7 @@ Six to start: two on the map, four behind doors. A run opens three, at least one
 4. **Missing:** an ambush after the first wool, what the entry says.
 5. **Done:** the castle's fall (`CastleFall`). The top bucket drops into the middle one, both drop into the lowest, and that one breaks up from its rim down, with heaps left on the wall. The court stays flat. It takes about 8 seconds.
 6. **Done:** noon (`client/WorldTimes`: each world of the run dimension can have its own time and sky colour), weathered canyon walls and running sand (`Canyon`), and plants with giant grass and daisies along the boards (`Sandbox.plants`).
-   The dunes have the yacht and its crates (§5).
+   The dunes have the turtle's round and the seat (§5).
 7. Combining, detail pass, review by somebody who built none of it.
 
 **Checked so far:** a robot walked from the way in over the bridge into the castle's hall, fell into the canyon unhurt, and was put back after leaving through the gap in the frame. The level's own checks find nothing wrong, and there is no spot without a

@@ -70,8 +70,7 @@ public final class Sandbox {
             plot("door_west", Kind.BRANCH, -108, CANYON, 26, 9, Direction.EAST, -97, 27, 28),
             plot("door_east", Kind.BRANCH, 114, CANYON, 20, 9, Direction.WEST, 103, 27, 20),
             plot("door_north", Kind.BRANCH, 0, BEACH + 4, -108, 10, Direction.SOUTH, 0, 65, -96),
-            plot("big_chest", Kind.CHEST, 20, BEACH + 4, -61, 5, Direction.SOUTH, 20, 65, -55),
-            plot("mountain_shrine", Kind.SHRINE, -46, BEACH + 4, 22, 5, Direction.EAST, -40, 65, 20),
+            new Plot("mountain_shrine", Kind.SHRINE, 135, Seat.TOP, -135, 5, Direction.WEST, new BlockPos(129, Seat.TOP + 1, -135), Reach.DETOUR),
             plot("reroll_shrine", Kind.SHRINE, 44, BEACH + 4, -8, 4, Direction.SOUTH, 48, 66, -3));
 
     /** Where a visit can start: at the way in, on the canyon's floor, before the castle's gate, in the dunes. */
@@ -106,9 +105,10 @@ public final class Sandbox {
         Land land = shape();
         land.build(s, Beach.SKIN);
         river(s, land);
-        Dunes.bed(s);
+        TurtleWay.bed(s);
         Canyon.weather(s, land);
         Massing.frame(s);
+        Seat.build(site, s);
         if (bare) site.plots.addAll(PLOTS);
         else {
             Massing.build(s, land);
@@ -120,7 +120,7 @@ public final class Sandbox {
             BucketShop.build(site, s);
             DoorFronts.build(site, s);
             Places.build(site, s);
-            Dunes.build(site, s);
+            TurtleWay.build(site, s);
         }
         handprint(s, land);
         Finds.build(site, land);
@@ -128,6 +128,7 @@ public final class Sandbox {
         plants(s, land);
         if (!bare) Ninepins.build(site, s);
         settle(s);
+        if (!bare) TurtleWay.hill(site, s);
         Plot entry = plot("entry");
         site.arrival("in", entry.x() + 0.5, entry.y() + 1, entry.z() + 0.5, 180);
         // The request, beside the way ahead: what this whole world is the answer to.
@@ -188,6 +189,21 @@ public final class Sandbox {
             double wide = 3.4 + Noise.at(99, x / 11.0, 0, z / 11.0) * 2.5;
             return best > wide + 5 ? h : Math.min(h, floor + Math.max(0, best - wide) * 9);
         });
+        // Behind the castle the dunes are long ridges that the turtle's way runs between: one inside its round, a big one by the climb.
+        land.reshape((x, z, h) -> {
+            if (z > -40) return h;
+            double wobble = (Noise.fbm(77, x / 34.0, z / 34.0, 2) - 0.5) * 12;
+            // Crests like the other dunes' run over them, so that none of the ridges is a wall.
+            double across = (x * 0.55 + z * 0.84 + 2 * wobble) / 19, part = across - Math.floor(across);
+            double crest = part < 0.7 ? Noise.step(0, 0.7, part) : Noise.step(1, 0.7, part);
+            double inner = ridge(x, z, -52, -106, 78, -107, 10, wobble);
+            double corner = ridge(x, z, 62, -70, 132, -90, 15, wobble);
+            double west = ridge(x, z, -138, -100, -94, -138, 16, wobble);
+            double high = Math.max(Math.max(16 * inner, 20 * corner), 22 * west);
+            return Math.max(h, BEACH + 1 + high * (0.62 + 0.5 * crest));
+        });
+        land.reshape(Seat::dune);
+        land.reshape(TurtleWay::ground);
         land.roads();
         double broad = 3.4, path = 2.6;
         land.road(broad, 5, new double[][] {{0, 130, BEACH}, {0, 112, BEACH}, {0, 99, BEACH + 1}});
@@ -209,13 +225,25 @@ public final class Sandbox {
         land.road(path, 5, new double[][] {{0, 114, BEACH}, {28, 118, BEACH}, {64, 112, BEACH}, {92, 92, BEACH}});
         land.road(path, 6, new double[][] {{-84, 104, BEACH}, {-84, 88, 56}, {-72, 76, 48}, {-52, 74, 38}, {-60, 58, CANYON + 3}, {-76, 48, CANYON + 1}});
         land.road(path, 6, new double[][] {{92, 92, BEACH}, {94, 76, 55}, {82, 64, 46}, {66, 73, 37}, {72, 52, CANYON + 3}, {84, 42, CANYON + 1}});
-        land.road(4.5, 8, Dunes.road());
         // Level spots beyond it: where a Subagent gets lost, and a chest.
-        land.road(5.6, 3, new double[][] {{-22, -140, 63}, {-14, -140, 63}, {1, -135, 63}});
-        land.plot(-50, -136, 3, 64, 4);
-        for (Plot p : PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 6);
+        land.road(5.6, 3, new double[][] {{-128, -126, 63}, {-118, -124, 63}, {-106, -126, 63}});
+        // And beside the turtle's way, whose banks would bury them: chest spots.
+        land.plot(-14, -58, 3, 61, 3);
+        for (int[] spot : new int[][] {{-122, -134, 64}, {-100, -140, 64}, {40, -110, 69}, {-122, -106, 66}, {-24, -102, 65}, {72, -110, 68}}) land.plot(spot[0], spot[1], 3, spot[2], 3);
+        // Where the mountain shrine used to be: its three mountains still stand there.
+        land.plot(-46, 22, 5, BEACH + 4, 3);
+        // The mountain shrine is on the seat, which lies on its own dune.
+        for (Plot p : PLOTS) if (!p.id().equals("mountain_shrine")) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 7 ? 3 : 6);
         land.plot(0, 0, 33, COURT, 2);
         return land.settle();
+    }
+
+    /** 0 to 1: how much of a ridge of this half width along a line is here, its crest a little uneven. */
+    private static double ridge(double x, double z, double ax, double az, double bx, double bz, double wide, double wobble) {
+        double[] a = {ax, az}, b = {bx, bz};
+        double t = along(a, b, x, z), d = Math.hypot(x - ax - (bx - ax) * t, z + wobble - az - (bz - az) * t);
+        double end = Math.min(1, 0.35 + 2 * Math.min(t, 1 - t));
+        return Math.max(0, 1 - d / (wide * 1.6)) * end;
     }
 
     static double toGorge(double x, double z) {
@@ -264,10 +292,10 @@ public final class Sandbox {
     }
 
     /** Where acacias stand together: x, z, how many. Out of the way, so that the castle stays in sight. */
-    private static final int[][] GROVES = {{-118, 122, 7}, {-34, 126, 3}, {118, 112, 6}, {62, 128, 3}, {124, 66, 4}, {-122, 74, 4}, {-62, 8, 2}, {28, -64, 2}, {-36, -66, 3}, {-126, -118, 4}, {128, -122, 4}};
+    private static final int[][] GROVES = {{-118, 122, 7}, {-34, 126, 3}, {118, 112, 6}, {62, 128, 3}, {124, 66, 4}, {-122, 74, 4}, {-62, 8, 2}, {24, -56, 2}, {-62, -68, 2}, {-126, -118, 4}, {-92, -128, 4}};
 
     /** Giant grass along the boards, where nobody weeds: x, z. */
-    private static final int[][] TUFTS = {{-139, 88}, {-138, 136}, {-88, 139}, {72, 140}, {136, 130}, {140, 82}, {-140, -62}, {-136, -138}, {-52, -140}, {58, -140}, {137, -136}, {140, -74}};
+    private static final int[][] TUFTS = {{-139, 88}, {-138, 136}, {-88, 139}, {72, 140}, {136, 130}, {140, 82}, {-140, -62}, {-136, -138}, {-98, -141}, {-139, -106}, {-141, -18}, {140, -74}};
 
     private static void plants(Sculpt s, Land land) {
         for (int[] g : GROVES) for (int k = 0; k < g[2]; k++) {
@@ -277,7 +305,7 @@ public final class Sandbox {
         for (int[] t : TUFTS) tuft(s, land, t[0], t[1]);
         for (int x = -FRAME; x <= FRAME; x++) for (int z = -FRAME; z <= FRAME; z++) {
             int y = land.top(x, z);
-            if (land.kept(x, z) > 0 || Dunes.near(x, z) || s.v.isAir(x, y, z) || Finds.near(x, z) || y == Land.NONE || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1) continue;
+            if (land.kept(x, z) > 0 || TurtleWay.near(x, z) || s.v.isAir(x, y, z) || Finds.near(x, z) || y == Land.NONE || !s.v.isAir(x, y + 1, z) || land.relief(x, z, 1) > 1) continue;
             double roll = s.roll(x, y, z, 41);
             // In patches, with bare sand between them.
             double dry = Noise.step(0.52, 0.72, Noise.at(861, x / 17.0, 0, z / 17.0)), spiny = Noise.step(0.6, 0.75, Noise.at(862, x / 21.0, 0, z / 21.0));
@@ -288,7 +316,7 @@ public final class Sandbox {
     }
 
     private static void tree(Sculpt s, Land land, int x, int z, int high) {
-        if (land.top(x, z) > LEDGE && land.kept(x, z) == 0 && !Dunes.near(x, z) && !Finds.near(x, z) && s.v.isAir(x, land.top(x, z) + 1, z)) Beach.acacia(s, x, land.top(x, z) + 1, z, high);
+        if (land.top(x, z) > LEDGE && land.kept(x, z) == 0 && !TurtleWay.near(x, z) && !Finds.near(x, z) && s.v.isAir(x, land.top(x, z) + 1, z)) Beach.acacia(s, x, land.top(x, z) + 1, z, high);
     }
 
     /** A cactus breaks beside anything solid. */
@@ -355,9 +383,7 @@ public final class Sandbox {
         site.camera("bells", 6, 78, 34, 0, 77, 18);
         site.camera("door", -76, 66, 100, -96, 67, 104);
         site.camera("door_canyon", 94, 30, 30, 114, 34, 20);
-        site.camera("chest", -4, 69, -50, 10, 66, -62);
         site.camera("dunes", 60, 96, -40, -40, 58, -112);
-        site.camera("rut", -98, 84, -78, 10, 60, -112);
         site.camera("tuft", -112, 74, 108, -140, 70, 138);
         site.camera("arena", 26, 122, 62, 0, 72, -4);
         site.camera("back", 20, 110, -140, 0, 80, 0);
