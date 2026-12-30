@@ -35,7 +35,7 @@ base package `com.killclaude`.
 | Sound and music | `docs/SOUND.md` |
 | Modules, saving, dimensions, dependencies | `docs/TECH_ARCHITECTURE.md` |
 | **Designing any branch, enemy, boss, chest or world**: what the director sees and does there | `docs/dev/ORCHESTRATION.md` §3a, `docs/dev/DIRECTOR_HARNESS.md` §7 |
-| **Working alone in one chat,** or beside other agents | `docs/dev/ONE_CHAT.md`, `docs/dev/ORCHESTRATION.md` (§9) |
+| **Working alone,** or beside other agents | `docs/dev/ONE_CHAT.md`, `docs/dev/ORCHESTRATION.md` (§9) |
 
 `docs/archive/` is history. Never build from it. Words: a layer has a **main area** and **branches** (code and older notes say *wing*, and *hub* or *hall* for the main area).
 The **hub** is the place between runs.
@@ -138,7 +138,7 @@ Entry points: `KillClaude` (common, `@Mod`) and `client/KillClaudeClient` (`@Mod
 - Agents co-direct: make design calls, record them in the doc that owns the subject, bring few, real questions, and ship work in playtestable slices.
   The user playtests. ROADMAP §4 says what to ask first.
 - **Anything the user should try gets a playground button** in the same slice ([docs/dev/PLAYGROUND.md](docs/dev/PLAYGROUND.md)). Don't ask them to type commands.
-- **The trunk is `main`.** Branch from it. Pull requests go into it.
+- **The trunk is `main`.** Branch from it, pull requests into it.
 - `C:\hackerman\Kill-Claude` on the user's PC is where they play. Don't switch its branch, pull, build or stop a program there unless asked. Use a worktree.
 - **Versions** (james, 2026-12-29): 0.2.1, 0.2.2 and so on are fixes and playtest feedback, new content included. 0.3.0 is a big content update. No `-b` builds. One `docs/CHANGELOG.md` entry each.
 - When a plan changes, rewrite the passage. Don't stack notes on it. Status goes in ROADMAP only.
