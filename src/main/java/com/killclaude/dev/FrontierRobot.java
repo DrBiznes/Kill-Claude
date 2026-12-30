@@ -123,7 +123,12 @@ final class FrontierRobot {
                 java.util.List<Long> stand = on(com.killclaude.rooms.content.frontier.built.derby.Hoops::standing);
                 log("  derby heat 3, {} the gate: the hoops that stand are {} along", out ? "going out of" : "coming home to", stand);
                 check(stand.contains(Math.round(gate[out ? 2 : 3])), "no hoop stands in the gate");
-                check(stand.stream().noneMatch(along -> out ? along > gate[3] : along < gate[2] - 1), "a hoop of the other pass stands at the gate: " + stand);
+                // Only those round the gate count: the oval's far side always stands, and the gate's own ring is both passes'.
+                double here = gate[out ? 2 : 3];
+                var plan = com.killclaude.rooms.content.frontier.built.derby.Hoops.plan(com.killclaude.rooms.content.frontier.built.derby.Course.heat(3));
+                java.util.List<Long> wrong = plan.stream().filter(hoop -> hoop.comes() && stand.contains(Math.round(hoop.along()))
+                        && plan.stream().noneMatch(same -> same.ring() == hoop.ring() && Math.abs(same.along() - here) < 150)).map(hoop -> Math.round(hoop.along())).toList();
+                check(wrong.isEmpty(), "a hoop of the other pass stands at the gate: " + wrong);
                 quick(out ? "derby_gate_out" : "derby_gate_home");
             }
             waitTicks(2);
