@@ -35,6 +35,7 @@
     "client.LevelLoadingAccess",
     "client.LoadingOverlayAccess",
     "client.NeoForgeOverlayAccess",
+    "client.ProgressAccess",
     "client.ReceivingLevelAccess",
     "client.ServerTurnMixin",
     "client.SlotAccess",
