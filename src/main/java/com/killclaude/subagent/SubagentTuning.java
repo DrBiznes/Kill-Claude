@@ -36,12 +36,23 @@ public final class SubagentTuning {
     public static final int DISTRACT_TICKS = 40, DISTRACT_EVERY = 400;
 
     // --- Scout
-    public static final double SCOUT_RANGE = 16;
-    public static final int SCOUT_EVERY = 20, SCOUT_SHOTS = 3, SCOUT_GAP = 2;
-    /** A burst a second, 5 in all: as much as one wolf, a third of the Spark Wand. */
-    public static final double SCOUT_DAMAGE = 5.0 / SCOUT_SHOTS;
-    /** Three quick shots roll for items about as often as one ordinary hit. */
-    public static final double SCOUT_PROC = 0.35;
+    public static final double SCOUT_RANGE = 24;
+    /** The wait, and a burst of three seconds. */
+    public static final int SCOUT_WAIT = 600, SCOUT_SHOTS = 20, SCOUT_GAP = 3;
+    /** 60 in all. */
+    public static final double SCOUT_DAMAGE = 3;
+    /** Twenty quick shots roll for items about as often as five ordinary hits. */
+    public static final double SCOUT_PROC = 0.25;
+
+    // --- Flying (2.0): where one that is equipment keeps itself
+    /** To the side of where its owner looks, in degrees, blocks out from their eyes and blocks above them. */
+    public static final float FLY_ANGLE = 42;
+    public static final double FLY_OUT = 3.6, FLY_UP = 0.7;
+    /** The same while a wall is between it and what its owner looks at: close by, so that the line is theirs. */
+    public static final float TIGHT_ANGLE = 16;
+    public static final double TIGHT_OUT = 1.5, TIGHT_UP = 0.3;
+    /** How much of the way it flies each tick, and how far at most. */
+    public static final double FLY_EASE = 0.22, FLY_FASTEST = 1.3;
 
     // --- Torch
     /** Whom it walks up to, and how far the flame reaches. */

@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -42,6 +43,8 @@ public final class Subagents {
         Outfit wears = Outfit.NONE;
         float health = SubagentTuning.HEALTH;
         boolean down;
+        /** How long until F works again, in ticks, and how long that wait was when it began. */
+        int wait, waitOf;
         /** What a Carry has. It counts for nothing until it is taken back. */
         ItemStack held = ItemStack.EMPTY;
         /** What it had when the run began. Nothing comes into a run, and nothing out of it. */
@@ -76,6 +79,11 @@ public final class Subagents {
             giveBack(player, pet);
             away(pet);
         });
+        // F is Minecraft's key for swapping hands. With a Subagent that is equipment it is the key for that, so we add none of our own
+        // (docs/SUBAGENTS.md §3). Before PackRules, which only says that there is nothing to swap in a run.
+        bus.addListener(EventPriority.HIGHEST, (LivingSwapItemsEvent.Hands event) -> {
+            if (event.getEntity() instanceof ServerPlayer player && use(player)) event.setCanceled(true);
+        });
         bus.addListener((ServerStoppedEvent event) -> {
             WITH.clear();
             WAITING.clear();
@@ -86,6 +94,8 @@ public final class Subagents {
             if (event instanceof RunEvent.Began) {
                 WAITING.clear();
                 run.keep(new InTheBox());
+                // A run starts with everybody's ready.
+                for (ServerPlayer player : run.party()) ready(player);
             } else if (event instanceof RunEvent.Over) {
                 WAITING.clear();
             } else if (event instanceof RunEvent.FightOver fight && fight.won()) {
@@ -133,6 +143,49 @@ public final class Subagents {
         away(pet);
     }
 
+    /**
+     * F, or the playground's button: the one that is along does its one thing, if it is equipment, in a fight and ready.
+     *
+     * @return whether the key was this one's, also when it only shook its head. False leaves F to Minecraft.
+     */
+    public static boolean use(ServerPlayer player) {
+        Pet pet = of(player);
+        SubagentEntity body = body(player);
+        if (pet == null || body == null || !pet.kind.flies() || Ranch.at(player)) return false;
+        if (body.using()) return true;
+        if (pet.wait > 0) {
+            body.no();
+            tell(player, Component.translatable("killclaude.subagent.waits", pet.title(), (pet.wait + 19) / 20));
+            return true;
+        }
+        int wait = body.use(player);
+        if (wait == 0) {
+            body.no();
+            tell(player, Component.translatable("killclaude.subagent.nothing", pet.title()));
+            return true;
+        }
+        pet.wait = pet.waitOf = wait;
+        body.showWait(wait, wait);
+        return true;
+    }
+
+    /** For tests and the playground: no more waiting. */
+    public static void ready(ServerPlayer player) {
+        Pet pet = of(player);
+        if (pet == null || pet.wait == 0) return;
+        pet.wait = 0;
+        if (pet.body != null) {
+            pet.body.showWait(0, pet.waitOf);
+            pet.body.ready();
+        }
+    }
+
+    /** How long this player's still waits, in ticks. */
+    public static int waits(ServerPlayer player) {
+        Pet pet = of(player);
+        return pet == null ? 0 : pet.wait;
+    }
+
     /** For tests and the playground: the last hit of ten. */
     public static void knockOut(ServerPlayer player) {
         Pet pet = of(player);
@@ -150,7 +203,7 @@ public final class Subagents {
     }
 
     private static void showOff(Pet pet) {
-        if (pet.trick != null && !pet.down && pet.body != null && !pet.body.isRemoved() && pet.body.mode() == SubagentEntity.Mode.WALK) pet.body.play(pet.trick);
+        if (pet.trick != null && !pet.down && pet.body != null && !pet.body.isRemoved() && (pet.body.mode() == SubagentEntity.Mode.WALK || pet.body.mode() == SubagentEntity.Mode.FLY && !pet.body.using())) pet.body.play(pet.trick);
     }
 
     static void paint(ServerPlayer player, SubagentSkin skin) {
@@ -190,6 +243,13 @@ public final class Subagents {
         for (Map.Entry<UUID, Pet> entry : WITH.entrySet()) {
             ServerPlayer owner = server.getPlayerList().getPlayer(entry.getKey());
             Pet pet = entry.getValue();
+            // The wait runs wherever its owner is, also while they are down or away.
+            if (pet.wait > 0) {
+                pet.wait--;
+                boolean there = pet.body != null && !pet.body.isRemoved();
+                if (there && pet.wait % 10 == 0) pet.body.showWait(pet.wait, pet.waitOf);
+                if (there && pet.wait == 0) pet.body.ready();
+            }
             if (owner == null) {
                 away(pet);
                 continue;

@@ -48,6 +48,8 @@ public final class SubagentStation extends BasicStation {
                     skin = SubagentSkin.byNumber(skin.ordinal() + 1);
                     Subagents.paint(player, skin);
                 }),
+                StationButton.action("use", "Use it", "as F does", Subagents::use),
+                StationButton.action("ready", "Ready again", "no wait", Subagents::ready),
                 StationButton.action("home", "Send it home", "", Subagents::sendHome),
                 StationButton.action("things", "Drop things", "for Fetch", this::things),
                 StationButton.action("fight", "Small fight", "4 enemies", this::fight),

@@ -50,7 +50,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * <p>Enemies only aim at players. It is hurt by what touches it: an attack that goes on right there, or a projectile that flies through it.
  */
 public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEntity {
-    public enum Mode { WALK, RIDE, DOWN }
+    /** FLY is how one that is equipment gets around in a fight (docs/SUBAGENTS.md §3). The others are from before 2.0. */
+    public enum Mode { WALK, RIDE, DOWN, FLY }
 
     private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> SKIN = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BYTE);
@@ -63,9 +64,12 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     /** In a fight the crosshair goes through a Carry, unless its owner sneaks: nobody wants to hand over a weapon by accident. */
     private static final EntityDataAccessor<Boolean> FIGHT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> HELD = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.ITEM_STACK);
+    /** How long until F works again, in ticks, and how long that wait was at its start. For the face beside the hotbar. */
+    private static final EntityDataAccessor<Integer> WAIT = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> WAIT_OF = SynchedEntityData.defineId(SubagentEntity.class, EntityDataSerializers.INT);
 
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"), MOVE = RawAnimation.begin().thenLoop("move"),
-            RIDING = RawAnimation.begin().thenLoop("ride"), LYING = RawAnimation.begin().thenLoop("down");
+            RIDING = RawAnimation.begin().thenLoop("ride"), LYING = RawAnimation.begin().thenLoop("down"), FLYING = RawAnimation.begin().thenLoop("fly");
     /** On the shoulder: to the right, up, and up while sneaking. */
     private static final double SIDE = 0.40, UP = 1.36, UP_SNEAKING = 1.05;
 
@@ -76,6 +80,11 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     private Job job = Job.NONE;
     private int inAir, onGround, stuck, safe, rested, repath;
     private boolean following;
+    private @Nullable Ability ability;
+    /** In the middle of its ability, and close to its owner because a wall was in the way of it. */
+    private boolean using, tight;
+    /** Which side of its owner's look it keeps to: 1 is right. It changes when a wall is there. */
+    private int side = 1, sideWait;
     private Vec3 last = Vec3.ZERO;
 
     public SubagentEntity(EntityType<? extends SubagentEntity> type, Level level) {
@@ -122,6 +131,24 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         entityData.set(MODE, (byte) (pet.down ? Mode.DOWN : Mode.WALK).ordinal());
         setHealth(pet.down ? 1 : pet.health);
         job = pet.kind.job(this);
+        ability = pet.kind.ability();
+        showWait(pet.wait, pet.waitOf);
+    }
+
+    /** Whether F is its key. */
+    public boolean equipment() {
+        return kind().flies();
+    }
+
+    /** How much of its wait is left: 1 right after a use, 0 when it is ready. */
+    public float waiting() {
+        int of = entityData.get(WAIT_OF);
+        return of <= 0 ? 0 : Mth.clamp(entityData.get(WAIT) / (float) of, 0, 1);
+    }
+
+    void showWait(int left, int of) {
+        entityData.set(WAIT, left);
+        entityData.set(WAIT_OF, of);
     }
 
     @Override
@@ -135,6 +162,8 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         builder.define(OWNER, -1);
         builder.define(HELD, ItemStack.EMPTY);
         builder.define(FIGHT, false);
+        builder.define(WAIT, 0);
+        builder.define(WAIT_OF, 0);
     }
 
     public SubagentKind kind() {
@@ -170,8 +199,8 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     private void mode(Mode mode) {
         entityData.set(MODE, (byte) mode.ordinal());
-        noPhysics = mode == Mode.RIDE;
-        setNoGravity(mode == Mode.RIDE);
+        noPhysics = mode == Mode.RIDE || mode == Mode.FLY;
+        setNoGravity(noPhysics);
         inAir = onGround = stuck = 0;
         if (mode != Mode.WALK) {
             job.drop();
@@ -247,6 +276,17 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
     @Override
     protected void customServerAiStep() {
         if (pet == null || !(owner() instanceof ServerPlayer owner)) return;
+        // At the ranch everyone walks.
+        boolean fly = ability != null && !Ranch.at(owner);
+        if (fly != (mode() == Mode.FLY)) {
+            letGo();
+            mode(fly ? Mode.FLY : Mode.WALK);
+            if (!fly) popTo(owner);
+        }
+        if (fly) {
+            soar(owner);
+            return;
+        }
         if (safe > 0) safe--;
         rest(owner);
         if (mode() == Mode.DOWN) {
@@ -266,6 +306,82 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         } else if (!job.tick(this, owner)) {
             follow(owner);
         }
+    }
+
+    // ---- Flying, and the one thing it does (2.0) --------------------------------------------------------
+
+    /** Like a drone: beside where its owner looks and a little above, never on the line to their crosshair. Walls don't hold it, so it is never stuck. */
+    private void soar(ServerPlayer owner) {
+        if (sideWait > 0) sideWait--;
+        if (using && ability != null && !ability.tick(this, owner)) letGo();
+        Vec3 step = post(owner).subtract(position());
+        double far = step.length();
+        if (far > SubagentTuning.POP_RANGE) {
+            puff(4);
+            setPos(position().add(step));
+            puff(4);
+        } else if (far > 1.0e-3) {
+            setPos(position().add(step.scale(Math.min(SubagentTuning.FLY_EASE, SubagentTuning.FLY_FASTEST / far))));
+        }
+        setDeltaMovement(Vec3.ZERO);
+        fallDistance = 0;
+        if (!using) {
+            setYRot(owner.getYRot());
+            yBodyRot = yHeadRot = owner.getYRot();
+        }
+    }
+
+    /** Where its feet want to be. Pulled in to this side of a wall, and over to the other side of its owner if there is no room here. */
+    private Vec3 post(ServerPlayer owner) {
+        Vec3 eye = owner.getEyePosition();
+        float angle = tight ? SubagentTuning.TIGHT_ANGLE : SubagentTuning.FLY_ANGLE + 10 * Mth.sin(tickCount * 0.031f);
+        double out = tight ? SubagentTuning.TIGHT_OUT : SubagentTuning.FLY_OUT;
+        double up = (tight ? SubagentTuning.TIGHT_UP : SubagentTuning.FLY_UP) + 0.12 * Mth.sin(tickCount * 0.13f);
+        Vec3 here = eye;
+        for (int tries = 0; tries < 2; tries++) {
+            Vec3 want = eye.add(KcEnemyEntity.dirOfYaw(owner.getYRot() + side * angle).scale(out)).add(0, up, 0);
+            HitResult wall = level().clip(new ClipContext(eye, want, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            double whole = want.distanceTo(eye), free = wall.getType() == HitResult.Type.MISS ? whole : wall.getLocation().distanceTo(eye) - 0.45;
+            here = eye.add(want.subtract(eye).scale(Mth.clamp(free / whole, 0.1, 1))).add(0, -getBbHeight() / 2, 0);
+            if (free >= whole * 0.5 || sideWait > 0) break;
+            side = -side;
+            sideWait = 40;
+        }
+        return here;
+    }
+
+    /** Its owner pressed F and it is ready. @return the wait that follows in ticks, or 0 if there is nothing for it to do, which costs nothing */
+    int use(ServerPlayer owner) {
+        if (ability == null || using || mode() != Mode.FLY || !ability.start(this, owner)) return 0;
+        using = true;
+        return ability.waitTicks();
+    }
+
+    boolean using() {
+        return using;
+    }
+
+    private void letGo() {
+        if (using && ability != null) ability.drop();
+        using = tight = false;
+    }
+
+    /** Comes in close beside its owner, or goes back out. */
+    void tight(boolean close) {
+        tight = close;
+    }
+
+    /** Not now: it is still waiting, or there is nothing to do it to. */
+    void no() {
+        play("no");
+        chirp(0.9f);
+    }
+
+    /** The wait is over. */
+    void ready() {
+        play("ready");
+        chirp(2.0f);
+        if (level() instanceof ServerLevel server) KitFx.particles(server, ParticleTypes.WAX_ON, position().add(0, 0.5, 0), 6, 0.3, 0);
     }
 
     private void follow(ServerPlayer owner) {
@@ -350,7 +466,7 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
 
     /** One hit. The last one knocks it out. */
     public void wound() {
-        if (pet == null || mode() == Mode.DOWN || safe > 0) return;
+        if (pet == null || mode() == Mode.DOWN || mode() == Mode.FLY || safe > 0) return;
         safe = SubagentTuning.SAFE_TICKS;
         rested = 0;
         pet.health = Math.max(0, pet.health - SubagentTuning.HIT);
@@ -523,10 +639,11 @@ public class SubagentEntity extends PathfinderMob implements PlayerAlly, GeoEnti
         controllers.add(new AnimationController<>(this, "base", 3, state -> state.setAndContinue(switch (mode()) {
             case RIDE -> RIDING;
             case DOWN -> LYING;
+            case FLY -> FLYING;
             case WALK -> state.isMoving() ? MOVE : IDLE;
         })));
         AnimationController<SubagentEntity> action = new AnimationController<>(this, "action", 1, state -> PlayState.STOP);
-        for (String name : new String[] {"wave", "spin", "shoot", "launch", "cast", "give", "up", "hurt"}) action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
+        for (String name : new String[] {"wave", "spin", "shoot", "launch", "cast", "give", "up", "hurt", "burst", "ready", "no"}) action.triggerableAnim(name, RawAnimation.begin().thenPlay(name));
         controllers.add(action);
     }
 

@@ -2,22 +2,42 @@ package com.killclaude.subagent;
 
 import java.util.Locale;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 /** What a Subagent does. The model has gear for each in bones named {@code gear_<id>}. Add new ones at the end: the number goes over the network. */
 public enum SubagentKind {
-    FETCH(FetchJob::new), CARRY(pet -> Job.NONE), DISTRACT(DistractJob::new), SCOUT(ScoutJob::new), TORCH(TorchJob::new), ROCKET(RocketJob::new),
+    FETCH(FetchJob::new), CARRY(pet -> Job.NONE), DISTRACT(DistractJob::new), SCOUT(pet -> Job.NONE, ScoutBurst::new), TORCH(TorchJob::new), ROCKET(RocketJob::new),
     WIZARD(WizardJob::new), MEDIC(MedicJob::new);
 
     private final Function<SubagentEntity, Job> job;
 
+    private final @Nullable Supplier<Ability> ability;
+
+    /** A kind as it was before 2.0: it works by itself. */
     SubagentKind(Function<SubagentEntity, Job> job) {
+        this(job, null);
+    }
+
+    /** A kind of 2.0 (docs/SUBAGENTS.md §2): it flies, and does one thing when its owner presses F. */
+    SubagentKind(Function<SubagentEntity, Job> job, @Nullable Supplier<Ability> ability) {
         this.job = job;
+        this.ability = ability;
     }
 
     Job job(SubagentEntity pet) {
         return job.apply(pet);
+    }
+
+    /** Null for a kind that still works by itself. */
+    @Nullable Ability ability() {
+        return ability == null ? null : ability.get();
+    }
+
+    /** Whether it is equipment already: it flies round its owner in a fight, and F is its key. */
+    public boolean flies() {
+        return ability != null;
     }
 
     public String id() {

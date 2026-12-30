@@ -150,6 +150,7 @@ In the run's save ([dev/SAVING](dev/SAVING.md)), with 2.0: a lost one you have h
 Each step is a pull request that works alone and has a button on the playground's board SUBAGENTS.
 
 1. **The key and one ability:** F in a run, the Scout's burst, the face beside the hotbar, flying round you like a drone, `fly`, `ready` and `ability`. This is the slice james plays first. If the key is not fun here, the rest waits.
+   **Built, awaiting playtest** (0.2.4). A kind is 2.0 once it has an `Ability` in `SubagentKind`: then it flies (`SubagentEntity#soar`), and F is its key (`Subagents#use`, from the swap of hands). The Scout's is `ScoutBurst`, its animation `burst`. The face is `client/AbilityHud`. Playground, board SUBAGENTS: **Call Scout**, **Small fight**, then F, or **Use it** and **Ready again**. Test: `scoutBursts`. Game tests have run it. **No client and no person has seen it fly, the face or the animations.**
 2. **The other seven abilities, and Search,** the ninth kind: a bone `gear_search`, its faces in the album, and the Site Map taken out of `Passive`, the chests and COMBAT §3's table. `run/Locator` keeps the marks and learns to show them to a party.
 3. **The old usage goes** (§9): the eight jobs, health and being knocked out. What a Carry still holds is put into its owner's pack when the save is loaded.
 4. **Finding:** the Tutorial's Scout, the kind shown at once, taking the found one, the new rates, no super rare.
@@ -177,9 +178,10 @@ He learns who called which kind and what it did, as a `Happening`. That is enoug
 
 So that nobody reads the code against the plan above. `SubagentTuning` has the numbers.
 
-- **The pet works by itself.** Fetch brings Tokens, bullets and food. Carry holds one thing out of your hand (save part `subagents`). Distract makes one enemy look. Scout, Torch, Rocket and Wizard shoot. Medic heals the most hurt.
+- **The Scout is 2.0 already** (§7, step 1). All below is about the other seven.
+- **The pet works by itself.** Fetch brings Tokens, bullets and food. Carry holds one thing out of your hand (save part `subagents`). Distract makes one enemy look. Torch, Rocket and Wizard shoot. Medic heals the most hurt.
 - **Scout, Torch, Rocket, Wizard and Medic are super rare:** one find in ten, certain after twelve without.
 - **It has 10 hearts,** loses one to any hit that touches it, and sits knocked out until the fight is won (`Fights`).
 - **A find is one layer in three,** and its kind shows only at the ranch.
 - **It walks behind you** in a run, climbs onto your shoulder when you are off the ground or ride something, and pops to your side when it is stuck.
-- **F does nothing in a run.**
+- **F does nothing in a run** for whoever has one of these seven along.

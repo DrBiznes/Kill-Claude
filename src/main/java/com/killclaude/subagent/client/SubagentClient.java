@@ -38,6 +38,7 @@ public final class SubagentClient {
         RanchLife.init(NeoForge.EVENT_BUS);
         RanchBook.onOpen = () -> Minecraft.getInstance().setScreen(new RanchBookScreen());
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, KcIds.id("ranch_lesson"), (g, delta) -> RanchLessonHud.render(g)));
+        modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.HOTBAR, KcIds.id("subagent_ability"), (g, delta) -> AbilityHud.render(g)));
     }
 
     /** Our weapons take the right click for themselves, and one of them in the hand is just when a Carry is of use. */

@@ -124,11 +124,49 @@ public final class SubagentGameTests {
         return item;
     }
 
-    /** The Scout's hits count as its owner's, at the strength on the page. */
+    /**
+     * 2.0, the Scout as equipment (docs/SUBAGENTS.md §2 and §3): it flies beside its owner and does nothing by itself. F is its burst, at what
+     * the crosshair is on, 60 in all and counted as its owner's. Then it waits, and F is still its key, so that nothing swaps hands.
+     */
     @PrefixGameTestTemplate(false)
-    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 160)
-    public static void scoutShoots(GameTestHelper helper) {
-        strength(helper, SubagentKind.SCOUT, new BlockPos(-16, 94, -10), 9, 5, 3.5, 8, 12);
+    @GameTest(template = "empty", batch = BATCH + "_burst", timeoutTicks = 200)
+    public static void scoutBursts(GameTestHelper helper) {
+        ServerLevel level = arena(helper);
+        BlockPos base = floor(helper, new BlockPos(-16, 94, -10));
+        ServerPlayer player = owner(helper, base);
+        Combat.api().stats(player).setModifier(KcIds.id("test_no_crit"), Stat.CRIT_CHANCE, StatSheet.Op.MULTIPLY, 0);
+        Subagents.call(player, SubagentKind.SCOUT, SubagentSkin.GOLD);
+        SubagentEntity pet = Subagents.body(player);
+        check(helper, !Subagents.use(player) || Subagents.waits(player) == 0, "it began with nobody to shoot at");
+        LivingEntity target = token(level, Vec3.atBottomCenterOf(base.offset(0, 1, 9)));
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+        target.setHealth(500);
+        int[] hits = {0};
+        Combat.api().registerTrigger(TriggerType.ON_HIT, ctx -> {
+            if (ctx.owner() == player && ctx.other() == target) hits[0]++;
+        });
+        helper.onEachTick(() -> {
+            player.setOnGround(true);
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getBoundingBox().getCenter());
+        });
+        helper.runAtTickTime(40, () -> {
+            check(helper, pet.mode() == SubagentEntity.Mode.FLY && pet.getY() > player.getY() + 1 && pet.distanceTo(player) < 6, "it doesn't fly beside its owner: " + pet.mode() + ", " + pet.position());
+            check(helper, target.getHealth() == 500, "it shot by itself");
+            check(helper, Subagents.use(player) && Subagents.waits(player) == SubagentTuning.SCOUT_WAIT, "F did nothing");
+        });
+        helper.runAtTickTime(40 + SubagentTuning.SCOUT_SHOTS * SubagentTuning.SCOUT_GAP + 20, () -> {
+            double dealt = 500 - target.getHealth(), whole = SubagentTuning.SCOUT_SHOTS * SubagentTuning.SCOUT_DAMAGE;
+            KillClaude.LOGGER.info("[subagents] the Scout's burst: {} in {} hits by its owner", dealt, hits[0]);
+            check(helper, dealt > whole * 0.9 && dealt < whole * 1.3, "the burst did " + dealt);
+            check(helper, hits[0] >= SubagentTuning.SCOUT_SHOTS - 2, "only " + hits[0] + " hits counted as its owner's");
+            float left = target.getHealth();
+            check(helper, Subagents.use(player) && target.getHealth() == left && Subagents.waits(player) < SubagentTuning.SCOUT_WAIT, "it didn't wait");
+            Subagents.ready(player);
+            check(helper, Subagents.waits(player) == 0, "it is not ready");
+            target.discard();
+            leave(player);
+            helper.succeed();
+        });
     }
 
     @PrefixGameTestTemplate(false)

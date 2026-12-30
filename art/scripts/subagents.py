@@ -114,6 +114,14 @@ def anims():
      'give':(.4,'once',tr(rig=(None,[(0,Z),(.15,(0,3,0),Q),(.3,Z,IN),(.4,Z)]),body=[(0,Z),(.15,(14,0,0),OUT),(.4,Z,S)])),
      'up':(.7,'once',tr(rig=([(0,(-14,0,8)),(.25,Z,OUT),(.7,Z)],[(0,(0,-1.5,0)),(.3,(0,6,0),Q),(.55,Z,IN),(.7,Z)],[(0,ON),(.3,(.9,1.15,.9),Q),(.55,(1.15,.82,1.15),IN),(.7,ON,B1)]))),
      'hurt':(.25,'once',tr(body=([(0,Z),(.05,(6,0,5)),(.15,(-2,0,-3)),(.25,Z)],None,[(0,ON),(.05,(1.1,.88,1.1)),(.25,ON,B1)]))),
+     # 2.0: one that is equipment flies beside its owner, and does one thing on F (docs/SUBAGENTS.md §3).
+     'fly':(1.6,'loop',tr(rig=[(0,(8,0,-3)),(.8,(8,0,3),S),(1.6,(8,0,-3),S)],body=(None,None,[(0,ON),(.8,(1.02,.97,1.02),S),(1.6,ON,S)]),
+         arm_left=[(i*.2,(0,0,-70 if i%2 else -25),S) for i in range(9)],arm_right=[(i*.2,(0,0,70 if i%2 else 25),S) for i in range(9)],**TUCK)),
+     'burst':(3.2,'once',tr(gear_scout=(None,[(i*.075,(0,0,2 if i%2 else 0)) for i in range(41)]+[(3.2,Z,S)]),body=[(0,Z),(.1,(-7,0,0),OUT),(3,(-7,0,0)),(3.2,Z,S)],
+         rig=(None,[(i*.15,(0,0,.6 if i%2 else 0)) for i in range(21)]+[(3.2,Z,S)]))),
+     'ready':(.6,'once',tr(rig=(None,[(0,Z),(.2,(0,3,0),Q),(.45,Z,IN),(.6,Z)],[(0,ON),(.2,(.9,1.15,.9),Q),(.45,(1.12,.86,1.12),IN),(.6,ON,B1)]),
+         arm_left=[(0,Z),(.2,(0,0,-110),OUT),(.45,(0,0,-110)),(.6,Z,S)],arm_right=[(0,Z),(.2,(0,0,110),OUT),(.45,(0,0,110)),(.6,Z,S)])),
+     'no':(.5,'once',tr(rig=[(0,Z),(.08,(0,22,0),S),(.2,(0,-22,0),S),(.32,(0,14,0),S),(.42,(0,-8,0),S),(.5,Z,S)])),
     }
 
 # ---- What Blockbench exports: +x is the other way round there --------------------------------------------------------
