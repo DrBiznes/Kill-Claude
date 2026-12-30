@@ -19,6 +19,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.2
+- **Swapping with a full pack** shows both items side by side and how your stats change.
 - **Third person:** the game starts in a view from behind, with the crosshair on what you hit. V changes to first person; hold V and scroll for the camera's distance.
 - **Cold Storage:** The Rink and Thaw are gone; the two sled courses have their doors.
 - **What to do next:** inside a branch the line under the minimap names the step you are at.

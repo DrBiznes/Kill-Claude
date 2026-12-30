@@ -32,6 +32,7 @@ public final class ItemsStation extends BasicStation {
                 StationButton.asPlayer("tokens", "Tokens", "+25", "killclaude playground items tokens"),
                 StationButton.asPlayer("sorted", "Mixed kit", "who goes where", "killclaude playground items sorted"),
                 StationButton.asPlayer("full", "Full pack", "and one more", "killclaude playground items full"),
+                StationButton.asPlayer("swap", "Swap screen", "press again for more", "killclaude playground items swap"),
                 StationButton.asPlayer("reset", "Reset", "items + purse", "killclaude playground items reset"));
     }
 }

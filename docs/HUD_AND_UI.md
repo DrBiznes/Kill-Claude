@@ -248,10 +248,12 @@ The goods in a shop do the same (`world/shop/client/ShelfLook`). Hold sneak for 
 ## 2k. No room (`items/swap/client/SwapScreen`)
 
 Opens when there is no slot for what you want to take (COMBAT §2.2c). Made of the inventory's own list and card (`client/pack`), so it reads the same.
-- **Left** what you could give for it, by tier; for a weapon the hotbar. **Right** the new thing, and under it the one you point at, with "all 3 are gone" over it.
+- **Left** what you could give for it, by tier; for a weapon the hotbar. **Right** two cards side by side with the same text the inventory's card has: **You lose** (what you point at, or pointed at last; "You lose all 3") and **You get**. Before you point at anything, the place of the first says what a click does.
+- **Your stats above the cards** (james, 2026-12-30: both tooltips and the stat changes): the six of the inventory, and hearts, crit damage and luck when they change. What changes reads "100% → 110%", green for better and red for worse; a swap that changes none says **No stat change**. The server works them out (`items/StatPreview`: the items' own numbers on a copy of your sheet) and sends them again when they change.
+- **Narrow windows** have your things on top and the rest under them. The two cards are drawn smaller before any of their text is left out.
 - **Near the middle, not at the edges** like the inventory, because the mouse starts there. Nothing is dimmed and the game goes on.
 - **One click swaps.** Esc or the inventory key leaves the new thing where it is. The first quarter of a second takes no click, so a double click on a chest destroys nothing.
-- **It explains itself:** while you point at nothing, the place under the new thing says what a click does.
+- Playground: **Swap screen** on the page ITEMS. Each press offers something else.
 
 ## 2m. The rancher's book (`subagent/client/RanchBookScreen`, [SUBAGENTS.md](SUBAGENTS.md) §6a)
 

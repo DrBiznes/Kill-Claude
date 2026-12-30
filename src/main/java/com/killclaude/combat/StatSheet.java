@@ -17,4 +17,7 @@ public interface StatSheet {
     void setModifier(ResourceLocation source, Stat stat, Op op, double value);
 
     void removeModifiers(ResourceLocation source);
+
+    /** One of its own with the same base and modifiers, to try a change on. Changing it changes nobody. */
+    StatSheet copy();
 }

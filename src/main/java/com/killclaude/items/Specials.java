@@ -25,16 +25,58 @@ final class Specials {
         }
     }
 
+    /** What the worth of these depends on, outside of themselves. */
+    interface Facts {
+        int branches();
+
+        int biggest();
+
+        double maxHealth();
+
+        int different();
+
+        int tokens();
+    }
+
     /** @param n how many full copies it counts as; 0 takes it away */
     static void apply(ServerPlayer player, Passive passive, double n) {
-        StatSheet sheet = Combat.api().stats(player);
+        put(Combat.api().stats(player), passive, n, new Facts() {
+            @Override
+            public int branches() {
+                return Specials.branches();
+            }
+
+            @Override
+            public int biggest() {
+                return Specials.biggest(player);
+            }
+
+            @Override
+            public double maxHealth() {
+                return player.getMaxHealth();
+            }
+
+            @Override
+            public int different() {
+                return Specials.different(player);
+            }
+
+            @Override
+            public int tokens() {
+                return Tokens.balance(player);
+            }
+        });
+    }
+
+    /** Puts what {@code n} copies are worth on this sheet. */
+    static void put(StatSheet sheet, Passive passive, double n, Facts facts) {
         double worth = (passive == Passive.SWAP_SPACE ? Math.min(1, n) : n) * switch (passive) {
-            case PRETRAINING -> ItemTuning.PRETRAINING_DAMAGE * branches();
-            case OVERFITTING -> ItemTuning.OVERFITTING_DAMAGE * Math.min(ItemTuning.OVERFITTING_MOST, biggest(player));
-            case FROZEN_WEIGHTS -> ItemTuning.FROZEN_DAMAGE * player.getMaxHealth() / 2;
-            case SWAP_SPACE -> ItemTuning.SWAP_DAMAGE * different(player);
-            case TOKEN_LIMIT -> limitCrit(player, 1);
-            case REGULARIZATION -> ItemTuning.REGULARIZATION_DAMAGE * different(player);
+            case PRETRAINING -> ItemTuning.PRETRAINING_DAMAGE * facts.branches();
+            case OVERFITTING -> ItemTuning.OVERFITTING_DAMAGE * Math.min(ItemTuning.OVERFITTING_MOST, facts.biggest());
+            case FROZEN_WEIGHTS -> ItemTuning.FROZEN_DAMAGE * facts.maxHealth() / 2;
+            case SWAP_SPACE -> ItemTuning.SWAP_DAMAGE * facts.different();
+            case TOKEN_LIMIT -> limitCrit(facts.tokens(), 1);
+            case REGULARIZATION -> ItemTuning.REGULARIZATION_DAMAGE * facts.different();
             default -> throw new IllegalArgumentException(passive.id);
         };
         if (worth <= 0) sheet.removeModifiers(passive.source);
@@ -44,7 +86,11 @@ final class Specials {
 
     /** The crit chance their purse gives with {@code n} full copies of the Token Limit. */
     static double limitCrit(ServerPlayer player, double n) {
-        return n <= 0 ? 0 : Math.min(ItemTuning.LIMIT_MOST, n * ItemTuning.LIMIT_CRIT * (Tokens.balance(player) / ItemTuning.LIMIT_TOKENS));
+        return limitCrit(Tokens.balance(player), n);
+    }
+
+    private static double limitCrit(int tokens, double n) {
+        return n <= 0 ? 0 : Math.min(ItemTuning.LIMIT_MOST, n * ItemTuning.LIMIT_CRIT * (tokens / ItemTuning.LIMIT_TOKENS));
     }
 
     private static int branches() {

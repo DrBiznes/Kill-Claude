@@ -3,6 +3,11 @@ package com.killclaude.dev;
 import static com.killclaude.dev.TestKit.check;
 
 import com.killclaude.KillClaude;
+import com.killclaude.combat.Combat;
+import com.killclaude.combat.Luck;
+import com.killclaude.combat.Stat;
+import com.killclaude.items.ItemServer;
+import com.killclaude.items.StatPreview;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.loot.WeaponLoot;
@@ -183,6 +188,53 @@ public final class SwapGameTests {
                 level.removeBlock(at, false);
             }
         });
+    }
+
+    /** What the swap window says your numbers will be is what they are once you have swapped, and asking changes nothing. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void swapStatsComeTrue(GameTestHelper helper) {
+        with(helper, new BlockPos(40, 156, -10), (ann, base) -> {
+            Passive[] carried = {Passive.HEADROOM, Passive.LOW_LATENCY, Passive.LAZY_LOADING, Passive.REGULARIZATION, Passive.OVERFITTING, Passive.FROZEN_WEIGHTS,
+                    Passive.HIGH_CONFIDENCE, Passive.CHECKSUM_RING, Passive.LUCKY_SEED, Passive.TURBO_BUTTON, Passive.CRITICAL_PATH, Passive.FINE_TUNE};
+            for (Passive gained : new Passive[] {Passive.HEADROOM, Passive.SHORTCUT, NEW}) {
+                for (int gone = 0; gone < carried.length; gone++) {
+                    Inventory inv = ann.getInventory();
+                    inv.clearContent();
+                    for (int i = 0; i < carried.length; i++) inv.setItem(9 + i, item(carried[i], 1 + i % 3));
+                    settle(ann);
+                    StatPreview preview = new StatPreview(ann);
+                    StatPreview.Numbers now = preview.now(), said = preview.after(9 + gone, item(gained, 2), 0);
+                    check(helper, close(now, sheet(ann)), "now is not what they have: " + now + " / " + sheet(ann));
+                    inv.setItem(9 + gone, item(gained, 2));
+                    if (gained == Passive.HEADROOM && carried[gone] == Passive.HEADROOM) continue;
+                    settle(ann);
+                    check(helper, close(said, sheet(ann)), "gave " + carried[gone] + " for " + gained + ": said " + said + ", is " + sheet(ann));
+                }
+            }
+        });
+    }
+
+    /** As after some ticks: the pack counted, max health passed on, and what looks at both worked out again. */
+    private static void settle(ServerPlayer player) {
+        for (int i = 0; i < 2; i++) {
+            player.tickCount = 10;
+            ItemServer.tick(player);
+            Combat.api().syncMaxHealth(player);
+        }
+    }
+
+    private static StatPreview.Numbers sheet(ServerPlayer player) {
+        var s = Combat.api().stats(player);
+        return new StatPreview.Numbers((float) s.get(Stat.DAMAGE), (float) s.get(Stat.ATTACK_SPEED), (float) Luck.chance(s.get(Stat.CRIT_CHANCE), s.get(Stat.LUCK)),
+                (float) s.get(Stat.CRIT_MULTIPLIER), StatPreview.reload(player), (float) s.get(Stat.DAMAGE_REDUCTION), (float) s.get(Stat.MOVE_SPEED), (float) s.get(Stat.MAX_HEALTH),
+                (float) s.get(Stat.LUCK));
+    }
+
+    private static boolean close(StatPreview.Numbers a, StatPreview.Numbers b) {
+        float[] x = {a.damage(), a.rate(), a.crit(), a.critDamage(), a.reload(), a.guard(), a.speed(), a.health(), a.luck()};
+        float[] y = {b.damage(), b.rate(), b.crit(), b.critDamage(), b.reload(), b.guard(), b.speed(), b.health(), b.luck()};
+        for (int i = 0; i < x.length; i++) if (Math.abs(x[i] - y[i]) > 1e-3f) return false;
+        return true;
     }
 
     // --- helpers --------------------------------------------------------------------------------

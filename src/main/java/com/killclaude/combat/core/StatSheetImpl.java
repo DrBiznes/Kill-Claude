@@ -37,6 +37,14 @@ final class StatSheetImpl implements StatSheet {
     }
 
     @Override
+    public StatSheet copy() {
+        StatSheetImpl copy = new StatSheetImpl(true, false);
+        System.arraycopy(base, 0, copy.base, 0, base.length);
+        for (Mod mod : mods) copy.mods.add(new Mod(mod.source, mod.stat, mod.op, mod.value));
+        return copy;
+    }
+
+    @Override
     public double get(Stat stat) {
         int i = stat.ordinal();
         int bit = 1 << i;

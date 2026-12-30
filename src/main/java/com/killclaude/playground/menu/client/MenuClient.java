@@ -64,6 +64,11 @@ public final class MenuClient {
         return place.on();
     }
 
+    /** Whether this is the playground's menu: a window a button of it opens may take its place. */
+    public static boolean isMenu(Screen screen) {
+        return screen instanceof MenuScreen;
+    }
+
     /** Opens it instead of the screen that is open. */
     public static void ask() {
         Minecraft.getInstance().setScreen(null);
