@@ -37,8 +37,9 @@ public final class PlayerPush {
         Vec3 last = Vec3.ZERO;
         /** Smoothed, blocks per second, level. */
         Vec3 speed = Vec3.ZERO;
-        /** Game ticks since they last moved. */
-        int still = 99;
+        /** Game ticks since they last moved, and for how many in a row they have been getting slower. */
+        int still = 99, slowing;
+        double fast;
         /** Bodies in hand, each with how squarely they last walked at its side (1 is head on). */
         final Map<UUID, Double> hands = new HashMap<>();
         int pushed, idle = 99;
@@ -88,8 +89,12 @@ public final class PlayerPush {
             if (flat.lengthSqr() >= 1.0) {
                 track.speed = Vec3.ZERO;
                 track.still = 99;
+                track.slowing = 0;
                 track.hands.clear();
             } else {
+                double fast = flat.length() * 20.0;
+                track.slowing = fast < track.fast * PhysicsTuning.PUSH_SLOWING ? track.slowing + 1 : 0;
+                track.fast = fast;
                 track.speed = track.speed.lerp(flat.scale(20.0), PhysicsTuning.PUSH_FOLLOW);
                 track.still = flat.lengthSqr() > MOVED * MOVED ? 0 : Math.min(99, track.still + 1);
             }
@@ -134,7 +139,8 @@ public final class PlayerPush {
             if (body.mass() > PhysicsTuning.PUSH_MAX_MASS || body.pinned() || body.id().equals(under)) continue;
             // From the knees up: a body under the feet is a floor, not an obstacle.
             if (body.box().maxY < box.minY + 0.3 || body.box().minY > box.maxY) continue;
-            double far = PhysicsTuning.PUSH_REACH + (held == null ? 0 : body.velocity().horizontalDistance() * PhysicsTuning.PUSH_LAG * 2);
+            // Taken a moment before they reach it, so it is under way when they do. In hand, kept over what a late client explains.
+            double far = PhysicsTuning.PUSH_REACH + (held == null ? track.speed.horizontalDistance() * PhysicsTuning.PUSH_EARLY : body.velocity().horizontalDistance() * PhysicsTuning.PUSH_LAG * 2);
             if (!body.box().intersects(box.inflate(far + 0.5, 0, far + 0.5))) continue;
             if (KinematicMover.isPlatform(level, body.id()) || GrabController.isHeld(body.id())) continue;
             // Which side of it they stand at, in the body's own grid, where its sides are straight.
@@ -167,13 +173,15 @@ public final class PlayerPush {
             if (body.velocity().horizontalDistance() >= PhysicsTuning.PUSH_MAX_SPEED * 1.25) continue;
             track.hands.put(body.id(), square);
             PhysicsDamage.credit(level, body.id(), player);
-            // Never far ahead of the one who pushes: as fast as they come, and a little more while they are close behind.
-            double coming = Math.max(0, track.speed.dot(away));
-            double close = Math.clamp(1 - Math.max(x, z) / (PhysicsTuning.PUSH_LEAD + coming * PhysicsTuning.PUSH_LAG), 0, 1);
+            // At the pusher's pace while they are close behind. Farther ahead of them than a late client explains, it lets them catch up.
+            double gap = Math.max(x, z), lead = PhysicsTuning.PUSH_LEAD + Math.max(0, along) * PhysicsTuning.PUSH_LAG;
             double share = Math.min(1.0, PhysicsTuning.PUSH_EASY_MASS / Math.max(body.mass(), 0.01));
-            // A pusher who stands behind a running body is letting go: no more than they still come, then.
-            double ahead = heading == null && along > PhysicsTuning.PUSH_RUNNING ? 0 : PhysicsTuning.PUSH_AHEAD * close;
-            double speed = Math.min(pace * square, coming + ahead) * share;
+            double speed = pace * square;
+            if (gap > lead) speed = Math.max(Math.min(speed, Math.max(0, track.speed.dot(away))), speed * (1 - (gap - lead) / PhysicsTuning.PUSH_REACH));
+            // They come to a stop behind it: it stops with them, and does not wait until they stand.
+            // A bump against it as it starts costs them speed for a tick or two; only longer is letting go.
+            if (track.slowing >= PhysicsTuning.PUSH_SLOWING_TICKS && moved.dot(away) * 20.0 < speed * PhysicsTuning.PUSH_LET_GO) speed = Math.min(speed, Math.max(0, moved.dot(away) * 20.0));
+            speed *= share;
             Drive drive = DRIVES.computeIfAbsent(body.id(), id -> new Drive(level.dimension()));
             if (drive.time != now) {
                 drive.time = now;

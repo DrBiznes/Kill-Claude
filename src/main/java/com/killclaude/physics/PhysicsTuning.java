@@ -63,13 +63,16 @@ public final class PhysicsTuning {
     /** Up to this mass a body goes at full pace. A heavier one goes slower by as much as it is heavier; over the most it ignores a walking player. */
     public static final double PUSH_EASY_MASS = 1.0, PUSH_MAX_MASS = 3.0;
     /** How fast a pushed body gains speed, and how fast it loses it when the pusher slows or lets go. Blocks per second, per second. */
-    public static final double PUSH_START = 20.0, PUSH_STOP = 30.0;
-    /** How far in front of a player a body may be to be taken by its side, in blocks. */
-    public static final double PUSH_REACH = 0.4;
+    public static final double PUSH_START = 30.0, PUSH_STOP = 40.0;
+    /** How far in front of a player a body may be to be taken by its side, in blocks, and how many seconds of their walk are added to that. */
+    public static final double PUSH_REACH = 0.4, PUSH_EARLY = 0.075;
     /** Seconds a client may be behind: what a player does shows this late, so a body in hand is kept over a gap of twice this times its speed. */
-    public static final double PUSH_LAG = 0.2;
-    /** A body goes at most this much faster than its pusher comes after it, and only while they are within the lead (plus the lag) behind it. */
-    public static final double PUSH_AHEAD = 1.5, PUSH_LEAD = 0.15;
+    public static final double PUSH_LAG = 0.15;
+    /** A body this far ahead of its pusher (plus the lag times its speed) still goes at full pace. Farther, it slows towards the pusher's own speed over one reach. */
+    public static final double PUSH_LEAD = 0.15;
+    /** A pusher lets go when they have lost this share of their speed or more in each of so many game ticks running, and are slower than this share of the pace the body should have. */
+    public static final double PUSH_SLOWING = 0.9, PUSH_LET_GO = 0.7;
+    public static final int PUSH_SLOWING_TICKS = 3;
     /** Share of a game tick's movement taken into the pusher's smoothed speed. */
     public static final double PUSH_FOLLOW = 0.5;
     /** Walking at a side less squarely than this (the cosine: 0.35 is 70 degrees off) is walking past it. */

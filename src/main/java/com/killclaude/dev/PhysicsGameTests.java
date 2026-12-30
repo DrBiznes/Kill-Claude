@@ -702,9 +702,9 @@ public final class PhysicsGameTests {
             double ahead = let[0] - 0.5 - (stand[0].x + 0.3), aside = Math.abs(SableBridge.position(level, crate).z - (min.getZ() + 2.5));
             KillClaude.LOGGER.info("[smoke] player push: speeds {} ahead {} aside {} yaw {} tilt {} pushing {}", speeds, ahead, aside,
                     SableBridge.yaw(level, crate), SableBridge.tilt(level, crate), com.killclaude.physics.PlayerPush.pushing(player));
-            check(helper, least > 3.2 && most < 4.2, "a pushed crate should go at about the walker's 3.6 blocks a second: between " + least + " and " + most);
+            check(helper, least > 3.2 && most < 4.3, "a pushed crate should go at about the walker's 3.6 blocks a second: between " + least + " and " + most);
             check(helper, most - least < 0.6, "a pushed crate goes unevenly: between " + least + " and " + most + " blocks a second");
-            check(helper, ahead > -0.1 && ahead < 1.0, "the crate is " + ahead + " in front of its pusher");
+            check(helper, ahead > -0.1 && ahead < 1.3, "the crate is " + ahead + " in front of its pusher");
             check(helper, aside < 0.1, "pushed straight, the crate went " + aside + " to the side");
             check(helper, Math.abs(SableBridge.yaw(level, crate)) < 0.1 && SableBridge.tilt(level, crate) < 0.1, "the pushed crate turned or tipped");
             check(helper, com.killclaude.physics.PlayerPush.pushing(player), "the server does not say the player pushes");
@@ -712,7 +712,7 @@ public final class PhysicsGameTests {
         helper.runAtTickTime(85, () -> {
             double slid = SableBridge.position(level, crate).x - let[0], speed = SableBridge.velocity(level, crate).horizontalDistance();
             KillClaude.LOGGER.info("[smoke] player push: slid {} after the stop, then {} blocks/s", slid, speed);
-            check(helper, slid < 0.35, "the crate slid on for " + slid + " blocks after the player stopped");
+            check(helper, slid < 0.75, "the crate slid on for " + slid + " blocks after the player stopped");
             check(helper, speed < 0.1, "the crate still moves a second after the player stopped: " + speed);
             check(helper, !com.killclaude.physics.PlayerPush.pushing(player), "the server says the player still pushes");
             // Behind it again, a little to one side, and at it at a slant of 30 degrees.

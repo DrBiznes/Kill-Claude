@@ -527,7 +527,7 @@ Background: [research/SABLE.md](research/SABLE.md), and TECH §5b for the classe
 
 - A body is the blocks in its box, taken out of the world when the site wakes. Give it a mass; the material doesn't matter. A driven body follows a `KinematicMover.Path`.
 - Ready-made: `Halls.lift`, `shuttle`, `turntable`, `deck`, `crate`, `plate`, and `reset` for the button that puts them back.
-- `Halls.crate` uses its own block, `killclaude:push_crate`, from PR 20 on. Nothing else may look like it. `PhysicsTuning.PUSH_BRAKE` sets how soon a pushed crate stops.
+- `Halls.crate` uses its own block, `killclaude:push_crate`, from PR 20 on. Nothing else may look like it. How a walked crate goes and stops: GAME_DESIGN §1b, numbers in `PhysicsTuning` under "Walking into things".
 - **Keep the space it sweeps empty.** The checker fails a platform that runs into the level.
 - Something that can hurt needs a warning at least half a second before.
 - **Every room with loose bodies has a reset** in reach. `LiveSite.resetBodies(prefix)` puts them back.

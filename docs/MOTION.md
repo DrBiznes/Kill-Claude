@@ -14,6 +14,16 @@ What others see of you, and what you see of yourself over the shoulder (V, [CAME
 
 A bone that a move doesn't name keeps doing what it did, so legs go on running under a blow.
 
+### 1a. Pushing a crate
+
+**Claude's call** (0.2.3; james asked for it and left the way to us). Walking a loose body along (GAME_DESIGN §1b) shows as a state: leant 22 degrees into it, both hands flat against it at chest height, swaying with the steps. The legs are not named, so they walk as the pack or Minecraft has them.
+
+- **Player Animation Library, not Touch'n Motion.** Touch'n Motion decides by itself, on each client, from the blocks around a hand; it has nothing the server can switch on, and a Sable body is not a block to it. Our state layer is where things that last already are, `EmfBody` lays it over the pack's walk, and others must see it, which needs the server's word anyway.
+- **The server says who pushes** (`PlayerPush.pushing`, `PushingPayload`): on after 2 ticks with a body in hand, off after 4 without, and again every 10 ticks while it lasts, so somebody who comes near later sees it too. A client that hears nothing for 25 ticks takes it as over.
+- **What wins:** a blow plays over it, as over any state. With a gun in the main hand, or while using something (a drink, a bow), there is no pose: those arms are busy and the crate goes on all the same. A blade or wand in hand goes along, pointing at the crate. A ride comes first.
+- **Not in first person:** the library draws nothing there.
+- **Try it:** PHYSICS TOYS, **Push a crate**. `KC_SELFTEST_ONLY=push` has a robot walk one along, straight and at a slant, with pictures from behind.
+
 ## 2. A new move
 
 1. Draw it: a line in `art/motion/player_motions.py`, or in Blockbench as a GeckoLib animation, saved in `assets/killclaude/player_animations/`. Bones: `head`, `torso`, `right_arm`, `left_arm`, `right_leg`, `left_leg`, `right_item`, `left_item`, and `body` for all of them.
