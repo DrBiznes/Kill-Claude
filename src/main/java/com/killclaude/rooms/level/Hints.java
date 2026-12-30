@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -64,6 +65,7 @@ public final class Hints {
 
     public final String place;
     private final List<Step> steps = new ArrayList<>();
+    private final List<AABB> within = new ArrayList<>();
 
     Hints(String place) {
         this.place = place;
@@ -76,6 +78,15 @@ public final class Hints {
 
     public Hints step(String id, Predicate<LiveSite> todo, Function<LiveSite, Object[]> with) {
         steps.add(new Step(id, todo, with));
+        return this;
+    }
+
+    /**
+     * For a branch that is played on the open land and is no {@link Site.Building}: its steps count in these boxes only, in the level's own
+     * coordinates, and while the party plays it ({@code Run.building}).
+     */
+    public Hints within(AABB... boxes) {
+        within.addAll(List.of(boxes));
         return this;
     }
 
@@ -106,7 +117,8 @@ public final class Hints {
     }
 
     /**
-     * The step of the puzzle this player stands in, or null. Hints for a building count inside it, all others in the whole level.
+     * The step of the puzzle this player stands in, or null. Hints for a building count inside it, those with boxes of their own
+     * ({@link #within}) in them, all others in the whole level.
      * Nothing for a branch whose wool is taken.
      */
     public static @Nullable Now at(LiveSite live, ServerPlayer player) {
@@ -114,6 +126,7 @@ public final class Hints {
         for (Hints hints : live.site.hints.values()) {
             Site.Building building = live.site.buildings.get(hints.place);
             if (building != null && building.inside().stream().noneMatch(box -> box.contains(local))) continue;
+            if (!hints.within.isEmpty() && !hints.place.equals(live.run.building()) && hints.within.stream().noneMatch(box -> box.contains(local))) continue;
             if (live.run.woolTaken(hints.place)) continue;
             Now now = hints.now(live);
             if (now != null) return now;
