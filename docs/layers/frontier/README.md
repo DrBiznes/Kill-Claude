@@ -297,7 +297,7 @@ The mine in the foot of the Rim, and **the world's puzzle branch** (james). **Th
 
 Through the baggage car's door, and inside is the same train on the day it ran: longer, and going fast through a canyon. You work forward, car by car, to the mail van behind the engine. **The layer's Hookshot branch** (james, after the 0.2.3 playtest: "add the hookshot [...] so it becomes a hookshot combat branch"). It lends the Hookshot at a stand by the way in. No other branch here lends it, so a run never opens two.
 
-**What is new: the Hookshot takes what goes past the train.** Mail sacks hang on posts with a yellow lamp. A hooked sack flies to you and floats in front of you, where everybody sees it. Either button throws it, and a ring shows where it will land. **A line holds one thing,** and so does the boss's claw: that is the branch in one sentence.
+**What is new: the Hookshot takes what goes past the train.** Mail sacks hang on posts with a yellow lamp. A hooked sack flies to you and hangs at your hip, smaller and away from the crosshair, where everybody sees it. Either button throws it, and a ring shows where it will land. **A line holds one thing,** and so does the boss's claw: that is the branch in one sentence.
 
 | Room | What it asks |
 |---|---|
@@ -307,10 +307,10 @@ Through the baggage car's door, and inside is the same train on the day it ran: 
 | 3. The dining car | A long room with the tables laid, a Legacy at the far end, and Kites at the windows on both sides. More sacks to throw |
 | 4. The Mail Hook | |
 
-**The mail run.** A flat car, half a car and a ledge, with two gaps too wide to jump. A **mail scale** lies in the flat car's floor, and it works the signal:
+**The mail run.** A flat car, half a car and a ledge, with two gaps of 16 blocks, one more than the fastest player jumps. A **mail scale** lies in the flat car's floor, and it works the signal:
 
 - **Empty: yellow.** Posts with sacks go by, one every 3 seconds.
-- **Weighed down: green.** Bridges go by with a hook over the middle of the line, one every 2.5 seconds. Hook one that comes, and it takes you over the gap. Hold on too long and it takes you back.
+- **Weighed down: green.** Bridges go by with a hook over the middle of the line, one every 2.5 seconds. Hook one that comes, and it takes you over the gap. Hold on too long and it takes you back. A hook is seen for 3 seconds before it is in reach. Fired at from 22 down to 12 blocks ahead, 0.6 of a second, it carries you over; nearer than that it is too late. Let go within a quarter of a second of reaching it. In the air you steer: forward alone goes over the half car and off its other end. **While anybody is still before the first gap, bridges come one after another,** every 14 blocks and not every 40, so that nearly always one is at the right distance.
 
 A sack has to get into the hopper on the ledge. So a weight stays behind on the scale, and the other sack is thrown over each gap ahead of whoever swings after it: two sacks, two throws, two swings. A sack, a crate or a player weighs enough, so a party can leave somebody on the scale, until that one wants to come too. When somebody steps off, the green lamps go out and the hooks hold nobody. The sack in the hopper opens the door and lays planks over both gaps for everybody.
 

@@ -7,6 +7,9 @@ public interface HookCargo {
     /** Either button, pressed anew: it flies where the player looks. */
     void toss(ServerPlayer player);
 
+    /** Still with that player. If it is not, their line is free again. */
+    boolean carriedBy(ServerPlayer player);
+
     /** The player took something else in hand: it goes down where it is. */
     void setDown(ServerPlayer player);
 }

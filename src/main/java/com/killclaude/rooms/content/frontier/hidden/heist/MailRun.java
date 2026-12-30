@@ -16,7 +16,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The mail run, The Heist's puzzle (The Frontier's README §5e): a flat car, half a car and a ledge, and two gaps too wide to jump.
+ * The mail run, The Heist's puzzle (The Frontier's README §5e): a flat car, half a car and a ledge, and two gaps of sixteen blocks, one more than the fastest player jumps.
  *
  * <p>A mail scale lies in the flat car's floor. <b>With nothing on it</b> the signal is yellow and posts with sacks go by. <b>With a weight on it</b> the
  * signal is green, and bridges go by instead with a hook over the middle of the line that carries whoever hooks it. Never both. A
@@ -32,6 +32,9 @@ public final class MailRun {
     /** The middle of the scale and of the hopper. */
     static final int SCALE_X = 0, SCALE_Z = 76, HOPPER_X = -1, HOPPER_Z = 124;
     private static final int FROM = 152, TO = 20, POST_EVERY = 64, HOOK_EVERY = 50, STEP = 2;
+    /** For the first gap two more bridges come in between, 14 blocks apart: as one gets too near to carry anybody over, the next is in reach. */
+    private static final int[] BETWEEN = {17, 34};
+    private static final int HALF_CAR = 96;
     private static final int LIFE = (int) ((FROM - TO) / Passing.SPEED);
     /** So many sacks may lie about, and one more for each player. */
     private static final int SACKS = 4;
@@ -43,7 +46,7 @@ public final class MailRun {
     static void build(Site site, Sculpt s, int f) {
         // Half a car between the gaps, and the ledge before the dining car.
         deck(s, f, -2, 96, 2, 103);
-        deck(s, f, -3, 119, 3, 128);
+        deck(s, f, -3, 120, 3, 128);
         Heist.hole(s, SCALE_X, SCALE_Z, Blocks.WEATHERED_CUT_COPPER, Blocks.YELLOW_CONCRETE);
         Heist.hole(s, HOPPER_X, HOPPER_Z, Blocks.GRAY_WOOL, Blocks.WHITE_CONCRETE);
         s.text(5, f + 2, 78, "killclaude.text.heist.scale");
@@ -60,12 +63,12 @@ public final class MailRun {
         });
         site.stage("mail_planks", o -> {
             o.box(-1, f - 1, 80, 1, f - 1, 95, Blocks.SPRUCE_PLANKS);
-            o.box(-1, f - 1, 104, 1, f - 1, 118, Blocks.SPRUCE_PLANKS);
+            o.box(-1, f - 1, 104, 1, f - 1, 119, Blocks.SPRUCE_PLANKS);
         });
         int[][] crates = {{-2, 66}, {1, 70}};
         for (int i = 0; i < crates.length; i++) Halls.crate(site, s, "flat_" + i, crates[i][0], f, crates[i][1]);
         // What the Hookshot is for.
-        site.link(0, f, 79, 0, f, 96).link(0, f, 103, 0, f, 119);
+        site.link(0, f, 79, 0, f, 96).link(0, f, 103, 0, f, 120);
         site.arrival("mail_run", 0.5, f, 64.5, 0);
         site.onSetup.add(live -> {
             if (done(live)) open(live);
@@ -130,11 +133,19 @@ public final class MailRun {
             if ((next -= STEP) > 0) return;
             next = green ? HOOK_EVERY : POST_EVERY;
             if (green) {
-                hooks.add(Passer.send(live.level, Passer.Kind.HOOKS, live.site.world(new Vec3(0.5, f + 8, FROM)), Heist.GOES, 1, 14, LIFE));
+                bridge();
+                if (live.playersHere().stream().anyMatch(player -> !player.isSpectator() && along(player.position()) > 58 && along(player.position()) < HALF_CAR - 1)) {
+                    for (int later : BETWEEN) live.after(later, this::bridge);
+                }
             } else {
                 Passer.mail(live.level, live.site.world(new Vec3(-5.8, f + 3.6, FROM)), Heist.GOES, -1, 9.6, LIFE, live.site.world(new Vec3(0, f - 2.5, 0)).y);
                 tidy();
             }
+        }
+
+        private void bridge() {
+            if (done(live) || !green) return;
+            hooks.add(Passer.send(live.level, Passer.Kind.HOOKS, live.site.world(new Vec3(0.5, f + 8, FROM)), Heist.GOES, 1, 14, LIFE));
         }
 
         private double along(Vec3 at) {

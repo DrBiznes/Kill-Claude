@@ -200,7 +200,7 @@ final class HeistRobot {
             double near = Double.MAX_VALUE;
             for (float pitch = -70; pitch < 88; pitch += 0.5f) {
                 Vec3 look = Vec3.directionFromRotation(pitch, yaw), ahead = Vec3.directionFromRotation(0, yaw);
-                Vec3 at = me().position().add(ahead.scale(1.35)).add(-ahead.z * 0.6, 0.8, ahead.x * 0.6), go = look.scale(MailSackEntity.THROW).add(0, MailSackEntity.LIFT, 0);
+                Vec3 at = me().position().add(ahead.scale(0.9)).add(0, 0.9, 0), go = look.scale(MailSackEntity.THROW).add(0, MailSackEntity.LIFT, 0);
                 for (int i = 0; i < 90 && (at.y > to.y || go.y > 0); i++) {
                     go = go.add(0, -MailSackEntity.GRAVITY, 0);
                     at = at.add(go);
@@ -222,39 +222,78 @@ final class HeistRobot {
         check(on(() -> carried(live)) == null, "the click threw nothing");
     }
 
-    /** Swings on the next green hook, and lets go once it is over the far side. */
+    /**
+     * One swing: fires when a hook is so many blocks ahead, and lets go so many ticks after the hook has it. A picture never holds it up.
+     *
+     * @return where it stands two seconds later
+     */
+    private static Vec3 swingOnce(Run run, LiveSite live, Vec3 stand, double land, double ahead, int late, String shot) {
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(0.5, 6, land));
+        act(() -> run.teleport(me(), live.site.world(stand), 0));
+        waitTicks(10);
+        int began = RunSelfTest.ticks;
+        Passer hook = null;
+        while (hook == null) {
+            if (RunSelfTest.ticks - began > 400) throw new RunSelfTest.Failed("no green hook goes by");
+            // Two ticks to look at it.
+            hook = on(() -> passers(live, Passer.Kind.HOOKS).stream().filter(p -> p.canHook(me()) && Math.abs(p.getZ() - me().getZ() - ahead - 1.6) < 0.45).findFirst().orElse(null));
+            waitTicks(1);
+        }
+        Passer on = hook;
+        PlaygroundSelfTest.aimAt = on::hookPoint;
+        waitTicks(2);
+        PlaygroundSelfTest.holdUse = true;
+        int from = RunSelfTest.ticks;
+        while (RunSelfTest.ticks - from < 40 && on(() -> on.hookPoint().distanceTo(me().getEyePosition())) > 2.6) waitTicks(1);
+        if (shot != null) RoomShots.pendingShot = java.nio.file.Path.of(System.getProperty("killclaude.bake.review", "build/room-review"), "boss", shot + ".png");
+        if (late > 0) waitTicks(late);
+        PlaygroundSelfTest.holdUse = false;
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(0.5, 2, land + 12));
+        for (int i = 0; i < 45; i++) {
+            Vec3 at = on(() -> local(live));
+            boolean ground = on(() -> me().onGround());
+            // Forward until it is over the car, then the brake until it stands.
+            PlaygroundSelfTest.holdForward = !ground && at.z < land + 1.5;
+            PlaygroundSelfTest.holdBack = !ground && at.z >= land + 1.5;
+            waitTicks(1);
+        }
+        PlaygroundSelfTest.holdForward = false;
+        PlaygroundSelfTest.holdBack = false;
+        return on(() -> local(live));
+    }
+
+    private static boolean over(Vec3 at, double land) {
+        // The hopper's pit is a block deep.
+        return at.z >= land && at.y > -0.5;
+    }
+
     private static void swing(Run run, LiveSite live, Vec3 stand, double land, String shot) {
         for (int tries = 0; tries < 6; tries++) {
-            act(() -> run.teleport(me(), live.site.world(stand), 0));
-            waitTicks(10);
-            int began = RunSelfTest.ticks;
-            Passer hook = null;
-            while (hook == null) {
-                if (RunSelfTest.ticks - began > 400) throw new RunSelfTest.Failed("no green hook goes by");
-                hook = on(() -> passers(live, Passer.Kind.HOOKS).stream().filter(p -> p.canHook(me()) && p.getZ() - me().getZ() > 17 && p.getZ() - me().getZ() < 24).findFirst().orElse(null));
-                waitTicks(1);
-            }
-            Passer on = hook;
-            PlaygroundSelfTest.aimAt = on::hookPoint;
-            waitTicks(2);
-            PlaygroundSelfTest.holdUse = true;
-            int from = RunSelfTest.ticks;
-            double[] far = {0};
-            while (RunSelfTest.ticks - from < 40) {
-                double z = on(() -> local(live).z), left = on(() -> on.getZ() - me().getZ());
-                far[0] = Math.max(far[0], z);
-                if (tries == 0 && RunSelfTest.ticks - from > 6) quick(shot);
-                if (z > stand.z + 2 && left < 4) break;
-                waitTicks(1);
-            }
-            PlaygroundSelfTest.holdUse = false;
-            PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(0.5, 2, land + 12));
-            waitTicks(45);
-            Vec3 at = on(() -> local(live));
-            log("  heist: swung from {} to {}", stand.z, at);
-            if (at.z >= land && at.y > 0.5) return;
+            Vec3 at = swingOnce(run, live, stand, land, 18, 0, tries == 0 ? shot : null);
+            log("  heist: try {}, swung from {} to {}", tries + 1, stand.z, at);
+            if (over(at, land)) return;
         }
         throw new RunSelfTest.Failed("the robot can't swing over the gap to " + land);
+    }
+
+    /** How much room a person has: fired early and late, let go at once and late. */
+    private static void window(Run run, LiveSite live) {
+        double[][] tried = {{22, 0}, {22, 3}, {20, 0}, {20, 4}, {18, 0}, {18, 4}, {16, 0}, {16, 4}, {14, 0}, {14, 4}, {12.5, 0}, {11, 0}};
+        StringBuilder out = new StringBuilder();
+        int fine = 0;
+        for (double[] one : tried) {
+            Vec3 at = swingOnce(run, live, new Vec3(0.5, 1, 78.6), 95.5, one[0], (int) one[1], null);
+            boolean landed = over(at, 95.5);
+            if (landed) fine++;
+            out.append(String.format(java.util.Locale.ROOT, "%.1f+%.0f %s; ", one[0], one[1], landed ? "over" : String.format(java.util.Locale.ROOT, "%.1f/%.1f", at.z, at.y)));
+        }
+        log("  heist: the first swing, {} of {} over: {}", fine, tried.length, out);
+        check(fine >= 9, "the first swing is too tight: " + out);
+    }
+
+    private static void view(boolean behind) {
+        net.minecraft.client.Minecraft.getInstance().execute(() -> com.killclaude.camera.client.CameraClient.robot(behind));
+        waitTicks(12);
     }
 
     /** The Hookshot from its stand, the sack from its rack and into the hopper: the door opens, and not before. */
@@ -271,7 +310,12 @@ final class HeistRobot {
         act(() -> run.teleport(me(), live.site.world(new Vec3(-1.5, 1, 3.5)), 0));
         MailSackEntity sack = snatch(live, "in the lobby", s -> true);
         waitTicks(10);
+        PlaygroundSelfTest.aimAt = () -> live.site.world(new Vec3(5.5, 0, 5.5));
+        waitTicks(8);
         quick("heist_sack_held");
+        view(false);
+        quick("heist_sack_held_eyes");
+        view(true);
         toss(live, live.site.world(new Vec3(5.5, 0, 5.5)));
         until("the hopper to take the sack", 60, () -> sack.isRemoved() && live.level.getBlockState(door).isAir());
         log("  heist: the first sack was hooked and thrown into the hopper");
@@ -299,9 +343,10 @@ final class HeistRobot {
         until("the scale to go down", 60, () -> live.level.getBlockState(live.site.world(new BlockPos(-3, 4, 79))).is(net.minecraft.world.level.block.Blocks.VERDANT_FROGLIGHT));
         waitTicks(60);
         quick("heist_mail_green");
+        window(run, live);
         swing(run, live, new Vec3(0.5, 1, 78.6), 95.5, "heist_mail_swing");
         // Over the second gap and back again for the sack, to know that both can be done.
-        swing(run, live, new Vec3(0.5, 1, 102.6), 118.5, "heist_mail_swing_2");
+        swing(run, live, new Vec3(0.5, 1, 102.6), 119.5, "heist_mail_swing_2");
         act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 98)), 0));
         waitTicks(10);
         MailSackEntity again = snatch(live, "on the half car", s -> s == first);
@@ -311,10 +356,10 @@ final class HeistRobot {
         waitTicks(50);
         check(on(() -> !again.isRemoved() || live.level.getBlockState(door).isAir()), "the second throw lost the sack");
         if (!on(() -> live.level.getBlockState(door).isAir())) {
-            act(() -> run.teleport(me(), live.site.world(new Vec3(2.5, 1, 120.5)), 0));
+            act(() -> run.teleport(me(), live.site.world(new Vec3(2.5, 1, 121)), 0));
             waitTicks(6);
             snatch(live, "on the ledge", s -> s == again);
-            act(() -> run.teleport(me(), live.site.world(new Vec3(2.5, 1, 120.5)), 0));
+            act(() -> run.teleport(me(), live.site.world(new Vec3(2.5, 1, 121)), 0));
             waitTicks(6);
             toss(live, live.site.world(new Vec3(-0.5, 0, 124.5)));
         }
@@ -380,9 +425,20 @@ final class HeistRobot {
                 // Once with empty hands, to be held. After that only with a sack.
                 if (on(boss::held) == 0 || has != null) act(() -> run.teleport(me(), boss.grabsAt(), 0));
                 else act(() -> run.teleport(me(), stand.add(0, 0, boss.grabsAt().z > stand.z - 2 ? -6 : 0), 0));
-                if (has != null && shots.add("circle" + round)) quick("heist_hook_r" + round + "_circle");
+                if (has != null && shots.add("circle" + round)) {
+                    PlaygroundSelfTest.aimAt = () -> boss.position().add(0, 2.6, 0);
+                    waitTicks(4);
+                    quick("heist_hook_r" + round + "_circle");
+                }
             } else if (has != null && round == 1 && on(boss::held) > 0) {
+                PlaygroundSelfTest.aimAt = () -> boss.position().add(0, 2.6, 0);
+                waitTicks(8);
                 quick("heist_hook_r1_sack");
+                if (shots.add("eyes")) {
+                    view(false);
+                    quick("heist_hook_r1_eyes");
+                    view(true);
+                }
                 toss(live, on(() -> boss.position().add(0, 1.5, 0)));
                 waitTicks(20);
             } else if (has == null && on(boss::held) > 0 && state != EnemyState.ATTACK && RunSelfTest.ticks - fired > 24) {

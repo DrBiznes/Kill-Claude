@@ -30,6 +30,14 @@ final class SackRenderer extends GeoEntityRenderer<MailSackEntity> {
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
+    /** Smaller while somebody has it, and that within a few ticks. */
+    @Override
+    public void scaleModelForRender(float width, float height, com.mojang.blaze3d.vertex.PoseStack pose, MailSackEntity sack, software.bernie.geckolib.cache.object.BakedGeoModel model, boolean again, float partialTick, int light, int overlay) {
+        float held = sack.mode() == MailSackEntity.Mode.HELD ? net.minecraft.util.Mth.clamp((sack.since() + partialTick) / 4, 0, 1) : 0;
+        float size = net.minecraft.util.Mth.lerp(held, 1, 0.55f);
+        super.scaleModelForRender(width * size, height * size, pose, sack, model, again, partialTick, light, overlay);
+    }
+
     @Override
     public boolean shouldShowName(MailSackEntity sack) {
         return false;

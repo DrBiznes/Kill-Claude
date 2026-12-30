@@ -1,16 +1,20 @@
 package com.killclaude.rooms.content.frontier.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.camera.client.CameraClient;
 import com.killclaude.client.hud.Fonts;
 import com.killclaude.rooms.content.frontier.FrontierHorse;
 import com.killclaude.rooms.content.frontier.FrontierModule;
 import com.killclaude.rooms.content.frontier.SpurPayload;
+import com.killclaude.rooms.content.frontier.hidden.heist.MailSackEntity;
 import com.killclaude.rooms.content.frontier.hidden.short_fuse.client.StickRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.entity.HorseRenderer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -40,7 +44,15 @@ public final class FrontierClient {
         g.drawString(mc.font, words, x + 18, y - 1, horse.carrots() == 0 ? 0xFF8080 : horse.bursting() ? 0xFFD060 : 0xFFFFFF, true);
     }
 
+    /** One's own sack: low in the left corner through one's own eyes, and from behind at the hip that is away from the crosshair. */
+    private static @org.jetbrains.annotations.Nullable Vec3 sack(Player player) {
+        if (player != Minecraft.getInstance().player) return null;
+        if (CameraClient.behind()) return new Vec3(0.35, CameraClient.leftShoulder() ? 0.8 : -0.8, 0.35);
+        return new Vec3(1.35, -1.05, 0.65);
+    }
+
     public static void init(IEventBus modBus) {
+        MailSackEntity.ownView = FrontierClient::sack;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> spur());
         modBus.addListener((RegisterGuiLayersEvent event) -> event.registerAbove(VanillaGuiLayers.HOTBAR, KcIds.id("frontier_carrots"), (g, delta) -> carrots(g)));
         // The horse is Minecraft's own (james, 2026-12-28).
