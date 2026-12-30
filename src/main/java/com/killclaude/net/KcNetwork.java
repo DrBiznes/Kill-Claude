@@ -98,6 +98,7 @@ public final class KcNetwork {
     public static volatile BiConsumer<FilmSeenPayload, ServerPlayer> onFilmSeen = (payload, player) -> {};
     public static volatile Consumer<SideViewPayload> onSideView = payload -> {};
     public static volatile Consumer<MotionPayload> onMotion = payload -> {};
+    public static volatile Consumer<PushingPayload> onPushing = payload -> {};
 
     /** Wired by client.sky.Skies. */
     public static volatile Consumer<WeatherPayload> onWeather = payload -> {};
@@ -158,6 +159,7 @@ public final class KcNetwork {
             if (ctx.player() instanceof ServerPlayer player) onRanch.accept(payload, player);
         });
         registrar.playToClient(MotionPayload.TYPE, MotionPayload.CODEC, (payload, ctx) -> onMotion.accept(payload));
+        registrar.playToClient(PushingPayload.TYPE, PushingPayload.CODEC, (payload, ctx) -> onPushing.accept(payload));
         registrar.playToClient(FilmPayload.TYPE, FilmPayload.CODEC, (payload, ctx) -> onFilm.accept(payload));
         registrar.playToServer(FilmSeenPayload.TYPE, FilmSeenPayload.CODEC, (payload, ctx) -> {
             if (ctx.player() instanceof ServerPlayer player) onFilmSeen.accept(payload, player);

@@ -30,7 +30,7 @@ one room for everything (§5a).
 **Renovations** (STORY §3): one stands in each sealed branch, a gray slab over the wall with a cold lamp and a work order. They stay, and none are added. The scaffolding beside them is Claude's own (STORY §3a).
 
 **Push crates** are `RoomBlocks.PUSH_CRATE`: orange frame, pale panel, arrows. Nothing else may look like that. Once the
-player stops, `PlayerPush` brakes them (`PhysicsTuning.PUSH_BRAKE`; 0 is the old long slide, higher stops sooner).
+player stops, `PlayerPush` brakes them (`PhysicsTuning.PUSH_STOP`, blocks a second lost each second; lower slides on longer).
 
 **The ferry in Load Test** has a pier on each side with a Cursor on it, sent when someone boards. It locks nothing.
 

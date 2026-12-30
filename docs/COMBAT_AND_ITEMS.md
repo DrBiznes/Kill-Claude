@@ -630,8 +630,8 @@ Items may scale it later ("Echo": the launch fires twice).
   their own throw for 0.5 s.
 - **Aim note:** a crate thrown at a small enemy's middle hits the floor first and skids. Aim at
   head height. Watch for this in the playtest; a little aim help may be wanted.
-- **Walking into a body** pushes it (`PlayerPush`): up to 4 blocks/s, lighter is quicker, nothing
-  over mass 3 moves. Not in the original list above; without it a crate in a doorway is a wall.
+- **Walking into a body** pushes it (`PlayerPush`, GAME_DESIGN §1b): at the walker's own pace up to mass 1, slower by as much as it
+  is heavier, and nothing over mass 3 moves. Not in the original list above; without it a crate in a doorway is a wall.
 - **Platforms and hinged bodies deal no physics damage yet.** A moving hazard is authored and
   telegraphed (§1 rule 7); that arrives with the room kit's physics pieces.
 - **Not built:** the Weight Cube and barrels as items, Echo, the hijack swap, Charge

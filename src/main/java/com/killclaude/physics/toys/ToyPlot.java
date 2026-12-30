@@ -71,6 +71,7 @@ public final class ToyPlot extends BasicStation {
                 StationButton.action("swing", "Swing", "W, then jump", p -> at(p, SWING_X + 0.5, SWING_Y, 15.5)),
                 StationButton.action("bang", "Bang", "crates fly", this::bang),
                 StationButton.action("crates", "Crates", "hit them", this::crates),
+                StationButton.action("push", "Push a crate", "walk into it", this::push),
                 StationButton.action("targets", "Tokens", "to hit", p -> targets(p.serverLevel())),
                 StationButton.action("tool", "Tool Use", "grab + throw", p -> p.getInventory().add(new ItemStack(PhysicsModule.TOOL_USE.get()))),
                 StationButton.action("reset", "Reset", "all back", p -> reset(p.serverLevel())));
@@ -177,6 +178,12 @@ public final class ToyPlot extends BasicStation {
     private void crates(ServerPlayer player) {
         reset(player.serverLevel());
         at(player, 15.5, 0, 3.5);
+    }
+
+    /** Behind a fresh crate with room ahead. The pose shows only from outside, from behind or over the shoulder (docs/MOTION.md). */
+    private void push(ServerPlayer player) {
+        reset(player.serverLevel());
+        at(player, 15.5, 0, 5.5);
     }
 
     private void bang(ServerPlayer player) {

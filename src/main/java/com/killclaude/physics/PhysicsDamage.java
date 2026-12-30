@@ -57,6 +57,10 @@ public final class PhysicsDamage {
     /** Bodies on a roll: they hurt from a slower speed on, and more, because a barrel coming down a slope is seen and heard. */
     private static final java.util.Set<UUID> ROLLING = new java.util.HashSet<>();
 
+    static boolean rolls(UUID body) {
+        return ROLLING.contains(body);
+    }
+
     public static void rolling(UUID body, boolean rolls) {
         if (rolls) ROLLING.add(body);
         else ROLLING.remove(body);
