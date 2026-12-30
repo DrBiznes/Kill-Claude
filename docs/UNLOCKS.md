@@ -10,8 +10,9 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 
 - **Always the host's items,** for everybody in the run, whoever has more. It is settled when the run begins, saved with it, and stays the same in every layer. A guest reads in the chat whose items these are and how many.
 - **Everybody earns for themselves,** also in a friend's run. A guest who does what an item asks for keeps it at home.
-- **An item without a condition is there from the start.** Three in five or more are, which a game test checks, and at least one in every tier of weapons and passives, so nobody rolls a Legendary and gets something worse.
-- **Every Legendary passive is locked but one** (**Decided**, james, 2026-12-28): Cascading Failure. Of the Legendary weapons the Edge Case is free.
+- **An item without a condition is there from the start.** Half or more are, which a game test checks, and at least one in every tier of weapons and passives, so nobody rolls a Legendary and gets something worse.
+- **Every Legendary passive is locked but one** (**Decided**, james, 2026-12-28): Cascading Failure.
+- **Every Legendary weapon is locked but one gun, one blade and one wand** (**Decided**, james, 2026-12-30; which three is Claude's call): Edge Case, Zero Latency and Stack Overflow. A game test checks it.
 - **Unlocking never changes the odds of a tier** ([TIERS.md](TIERS.md) §9). It makes a tier more varied.
 - **An item once earned stays earned,** also if its condition changes later.
 - **Losing counts.** At least one condition comes to you by playing at all, and one by going down.
@@ -68,9 +69,16 @@ The rest is Claude's call. **Built. Awaiting playtest.**
 | Monolith | Rare | Hit for 40 damage or more at once, 60 times |
 | Stream of Consciousness | Rare | Defeat 400 enemies with a gun in your hand |
 | Packet Storm | Rare | Win the fight at 5 combat shrines |
+| 404 | Legendary | Defeat 100 enemies from 20 blocks away or more |
+| Ship It | Legendary | Hit for 40 damage or more at once, 150 times |
+| Uplink | Legendary | Defeat 50 enemies while you are in the air |
+| Singularity | Legendary | Defeat 300 enemies with a melee weapon in your hand |
+| Hard Fork | Legendary | Finish 8 branches |
+| Cutting Edge | Legendary | Defeat 300 enemies with a wand or a spellbook in your hand |
 
-With the Frost Wand, Long Context, Reply All and Full Attention above that is 21 locked and 40 free. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
-**New weapons stay free until james has played them.** That goes for the Rubber Duck Launcher, Pop-Up Blocker and 404 too, and for the blades, thrown weapons and wands of the same day. Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`, counted already).
+With the Frost Wand, Long Context, Reply All and Full Attention above that is 27 locked and 34 free. Every Common weapon is free. What is locked is what plays oddly or loudly, not simply what is strongest, so that a first run isn't weaker.
+**New weapons below Legendary stay free until james has played them.** That goes for the Rubber Duck Launcher and Pop-Up Blocker, and for the blades, thrown weapons and wands of the same days. Then Legacy Code is a good one to lock, with melee kills (`MELEE_KILLS`).
+**A new Legendary weapon is locked from the start.**
 
 The numbers are first guesses. A condition should teach something the item is about.
 

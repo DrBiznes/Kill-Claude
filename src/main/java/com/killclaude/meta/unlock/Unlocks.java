@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
  * What an item asks for before it can turn up in a run (docs/UNLOCKS.md). <b>One line per item, and an item without a line is there
  * from the start.</b> The id is a passive's, a gun build's, or otherwise the item's, as in {@code RunEvent.Thing}.
  *
- * <p>At least three in five stay without a line, and every tier of weapons and passives keeps one, so that a first run has
+ * <p>At least half stay without a line, and every tier of weapons and passives keeps one, so that a first run has
  * enough to find and nobody who rolls a Legendary gets something worse.
  */
 public final class Unlocks {
@@ -64,6 +64,14 @@ public final class Unlocks {
         lock("monolith", Deed.BIG_HITS, 60);
         lock("stream_of_consciousness", Deed.GUN_KILLS, 400);
         lock("packet_storm", Deed.SHRINES, 5);
+        // Every Legendary weapon but one gun, one blade and one wand: Edge Case, Zero Latency and Stack Overflow (james, 2026-12-30).
+        // Long Context, Reply All and the Book of Full Attention are above.
+        lock("not_found", Deed.FAR_KILLS, 100);
+        lock("ship_it", Deed.BIG_HITS, 150);
+        lock("uplink", Deed.AIR_KILLS, 50);
+        lock("singularity", Deed.MELEE_KILLS, 300);
+        lock("hard_fork", Deed.BRANCHES, 8);
+        lock("cutting_edge", Deed.SPELL_KILLS, 300);
         // Every Legendary passive but Cascading Failure. Two ask for the smaller item they go with.
         lock("orphan_process", Deed.CROWD, 5);
         lock("blast_radius", Deed.CROWD, 8);
