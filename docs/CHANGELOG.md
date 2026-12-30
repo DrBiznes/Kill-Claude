@@ -69,6 +69,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Under the items:** a hit is made bigger first and sets things off after it lands, two items no longer hand a hit back and forth, and a hit a shield stopped sets nothing off. A second, weaker fire no longer loses to the first.
 
 **Worlds**
+- **The Stargazer's floor comes apart:** it stamps slabs away and puts out anchors, so swing. Its lamp sweeps the floor: jump it.
+- **(fix)** Line of Sight's boss door stays shut until the fight before it is won.
 - **The Cache is gone:** layer 3 is Cold Storage or The Fine Print. Token Limit drops from chests.
 - **The kraken's ride and The Collector are kept** for a later world with a sea, in no run *(playground: Worlds, THE DEEP and THE COLLECTOR)*.
 - **The Hourglass:** no fight on the stair; from the lower glass you walk straight up to the Egg Timer.
@@ -98,6 +100,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Claudes' eyes blink and look about.** Just Expressions, the resource pack that does it, comes with the game.
 
 **Fixes**
+- **(fix)** The Tutorial's train leaves no row of blocks across the floor when its rails go.
 - **(fix)** A downed boss stays down when you hit it.
 - **(fix)** The Lighthouse's door stands open once you are down the slide, with the wool inside.
 - **(fix)** The chests beside Cold Storage's way in no longer stand in a house.

@@ -1709,6 +1709,8 @@ public final class RunSelfTest {
             }
             int misses = 0;
             while (!on(boss::isDown)) {
+                // It falls with the floor and is swept by the lamp while it waits for its moment, which is not what is tested here.
+                act(() -> me().setHealth(me().getMaxHealth()));
                 if (misses++ > 6) throw new Failed("round " + round + ": the hook never brought it down; " + on(() -> boss.getEnemyState() + " at " + boss.position().subtract(centre) + ", me " + me().position().subtract(centre)));
                 boolean caught = round == 3 ? swing(run, site, boss, centre) : pull(run, boss, centre, round);
                 log("  round {} try {}: {}", round, misses, caught ? "caught" : "missed");
@@ -2889,14 +2891,26 @@ public final class RunSelfTest {
         });
     }
 
-    /** Rounds 1 and 2: from the floor, at the moment it can't turn. */
+    /** Somewhere on the Stargazer's floor that is there now and from where this round's hook holds, or null. */
+    private static Vec3 footing(com.killclaude.enemy.boss.StargazerEntity boss, Vec3 centre, int round) {
+        List<Vec3> spots = new ArrayList<>();
+        Vec3 front = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot());
+        for (double out : new double[] {7, 5, 4, 3}) spots.add(new Vec3(boss.getX(), centre.y, boss.getZ()).add(front.scale(round == 1 ? out : -out)));
+        for (int slab = 0; slab < boss.slabs(); slab++) spots.add(boss.slabMiddle(slab));
+        for (Vec3 spot : spots) {
+            if (boss.level().getBlockState(BlockPos.containing(spot).below()).isAir()) continue;
+            if (round == 3 || boss.wellPlaced(spot, true)) return spot;
+        }
+        return null;
+    }
+
+    /** Rounds 1 and 2: from the floor that is left, at the moment it can't turn. */
     private static boolean pull(Run run, com.killclaude.enemy.boss.StargazerEntity boss, Vec3 centre, int round) {
         var when = round == 1 ? com.killclaude.enemy.EnemyState.OPEN : com.killclaude.enemy.EnemyState.TELEGRAPH;
-        until("its moment", 400, () -> boss.getEnemyState() == when);
+        until("its moment", 900, () -> boss.getEnemyState() == when && footing(boss, centre, round) != null);
         act(() -> {
-            Vec3 out = com.killclaude.enemy.KcEnemyEntity.dirOfYaw(boss.getYRot()).scale(round == 1 ? 7 : -7);
-            Vec3 at = new Vec3(boss.getX(), centre.y, boss.getZ()).add(out);
-            run.teleport(me(), at, 0);
+            Vec3 at = footing(boss, centre, round);
+            if (at != null) run.teleport(me(), at, 0);
         });
         PlaygroundSelfTest.aimAt = boss::aimPoint;
         waitTicks(6);
@@ -2909,12 +2923,18 @@ public final class RunSelfTest {
         return on(boss::isDown);
     }
 
-    /** Round 3: up on the anchor nearest to it, let go, and at it from the air. */
+    /** Round 3: from a slab that is there, or from the ledge, up on the anchor nearest to it, let go, and at it from the air. */
     private static boolean swing(Run run, LiveSite site, com.killclaude.enemy.boss.StargazerEntity boss, Vec3 centre) {
-        act(() -> run.teleport(me(), centre, 0));
+        Vec3 ledge = site.site.world(new Vec3(0.5, 9, 193.5));
+        act(() -> {
+            Vec3 at = footing(boss, centre, 3);
+            run.teleport(me(), at == null ? ledge : at, 0);
+        });
         waitTicks(10);
         BlockPos anchor = on(() -> boss.anchors().stream().filter(a -> site.level.getBlockState(a).is(com.killclaude.items.tool.HookshotItem.ANCHORS))
-                .min(java.util.Comparator.comparingDouble(a -> Math.abs(Vec3.atCenterOf(a).distanceTo(boss.position()) - 9))).orElseThrow());
+                .filter(a -> Vec3.atCenterOf(a).distanceTo(me().getEyePosition()) < com.killclaude.items.tool.HookMotion.RANGE - 2)
+                .min(java.util.Comparator.comparingDouble(a -> Math.abs(Vec3.atCenterOf(a).distanceTo(boss.position()) - 9))).orElse(null));
+        if (anchor == null) return false;
         PlaygroundSelfTest.aimAt = boss::aimPoint;
         waitTicks(6);
         quick("r3_from_the_floor");

@@ -34,6 +34,15 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "propose other appropriate puzzles or minigames we could put down below [...] we can use the board as a screen and the pulleys as controls still" | Hecklers took the painted hill's place ([its page](layers/onboarding/PLAYHOUSE.md) §1a) | **Waiting** |
 | "it dose make more sense to train the dropping a flat during its breath lesson in the puzzle so the boss make sense [...] but also make it fun" | A shutter only counts when it is pulled during the heckler's breath | **Waiting** |
 | "dont just repeat the boss fight before it happens that spoils it the hecklers was a good idea" | No Prompter on the board: gray megaphones. A rule for every branch now: its puzzle may train what the boss asks, never show the boss | **Waiting** |
+## Notes of 2026-12-30, on Line of Sight
+
+**Liked. Keep it:** "The boss fight mechanic of pulling it with the hook shot is great".
+
+| james said | What was done | Now |
+|---|---|---|
+| "You shouldnt be able to enter the boss room until beating the wave in the room before" | The door to the Stargazer is shut until the fight past the moving mast is won | **Waiting** |
+| "the bosses attacks and telegraphing is bad" | All three are new or remade, each warned on the floor or on the anchor: a lamp beam that goes round like a skipping rope, a stamp that drops cracked slabs, a thread of light to the anchor it puts out (BOSSES §3) | **Waiting** |
+| "the arena design could be incorporated in the fight more like platforms change during the fight more so you are encouraged to swing around more using the hookshot during the platform change and attacks reworked around that" | The floor is six slabs round a middle. Its stamp drops them and others come back: for a few seconds in rounds 2 and 3 there is no floor, only anchors, and it puts those out under you | **Waiting** |
 
 ## Notes of 2026-12-30, on money, chests and rarity
 

@@ -44,7 +44,7 @@ public final class LineOfSight {
         Halls.lobby(site, s, 0, 0, 1, Direction.SOUTH, "killclaude.sign.line_of_sight");
         site.hints(site.id)
                 .step("hook", live -> !live.facts().has("progress", "hook"))
-                // This fight shuts no doors: whoever has got to the boss is past it.
+                // It opens the door to the boss. Whoever starts at the boss for practice is past it.
                 .step("moving", live -> !live.isCleared("moving") && !live.isCleared("exam") && !live.fighting("exam"))
                 .step("boss", live -> !live.isCleared("exam"))
                 .step("wool", live -> true);
@@ -60,7 +60,8 @@ public final class LineOfSight {
         s.depth = 0.7f;
         Halls.woolRoom(site, s, "line_of_sight", 0, 256, 23, Direction.NORTH);
         Halls.gate(site, s, "hook_out", 0, 1, 14, Direction.SOUTH, true);
-        Halls.gate(site, s, "exam_in", 0, 9, 184, Direction.SOUTH, false);
+        // Shut until the fight on the landing before it is won: nobody swings past that into the boss.
+        Halls.gate(site, s, "exam_in", 0, 9, 184, Direction.SOUTH, true);
         Halls.gate(site, s, "exam_out", 0, 23, 240, Direction.SOUTH, true);
         for (int[] m : new int[][] {{1, 18, 0}, {1, 58, 1}, {1, 68, 0}, {9, 118, 1}, {9, 128, 0}, {9, 178, 1}}) Halls.mouth(s, 0, m[0], m[1], m[2] == 0 ? Direction.SOUTH : Direction.NORTH);
         pedestal(site, s);
@@ -169,7 +170,7 @@ public final class LineOfSight {
         site.hook("mast", Site.mid(-4, 9, 137), new BlockPos(-10, 9, 148), new BlockPos(-10, 14, 150));
         site.hook("mast_on", Site.mid(-8, 9, 152), new BlockPos(0, 9, 166), new BlockPos(0, 16, 167));
         site.supply("moving", 15, 9, 170, Direction.WEST, SupplyKind.MONEY);
-        site.fights.add(new Site.Fight("moving", box(-17, 9, 164, 17, 13, 176), List.of(), List.of(), List.of(ground(-11, 9, 172), ground(10, 9, 174), air(-9, 17, 152), air(10, 18, 156)), 9, 2,
+        site.fights.add(new Site.Fight("moving", box(-17, 9, 164, 17, 13, 176), List.of(), List.of("exam_in"), List.of(ground(-11, 9, 172), ground(10, 9, 174), air(-9, 17, 152), air(10, 18, 156)), 9, 2,
                 false, null, null));
         Props.telescope(s, 12, 9, 132, Direction.EAST);
         Onb.planter(s, -16, 9, 131, -13, 134);
