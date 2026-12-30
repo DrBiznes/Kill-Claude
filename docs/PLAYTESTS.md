@@ -14,6 +14,15 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on The Playhouse
+
+| james said | What was done | Now |
+|---|---|---|
+| "the playhouse branch is close to perfect" | Nothing but the room under the stage was touched | |
+| "propose other appropriate puzzles or minigames we could put down below [...] we can use the board as a screen and the pulleys as controls still" | Hecklers took the painted hill's place ([its page](layers/onboarding/PLAYHOUSE.md) §1a) | **Waiting** |
+| "it dose make more sense to train the dropping a flat during its breath lesson in the puzzle so the boss make sense [...] but also make it fun" | A shutter only counts when it is pulled during the heckler's breath | **Waiting** |
+| "dont just repeat the boss fight before it happens that spoils it the hecklers was a good idea" | No Prompter on the board: gray megaphones. A rule for every branch now: its puzzle may train what the boss asks, never show the boss | **Waiting** |
+
 ## Notes of 2026-12-30, on money, chests and rarity
 
 All of it is worked out and tested by robots; nobody has played it. The model is in [LOOT.md](LOOT.md), "The sums", and [TIERS.md](TIERS.md) §3b.

@@ -13,14 +13,32 @@ A round theatre with a stage in the middle and benches all round, 13 below the f
 | **Foyer** | A painted tree stands in the way, a rope of its colour hangs beside it | Hit a rope and its scenery moves |
 | **Act one,** a fight | Four painted flats hang over the stage, four ropes on the post. Enemies come from the front benches, shooters among them | Scenery stops shots, and hurts whoever stands under it. A line on the floor in the rope's colour shows where |
 | **The fall** | All four trapdoors open after the fight, with water below | It leads on. The curtain opens too, so nobody is shut in |
-| **Under the stage,** a puzzle | Five strips of a painted hill on counterweights. A rope pulls one strip up and lets the one two further on down | The hill has to be whole. Each chain ends in a pull handle in the colour of the strip that goes up; the floor under it has the colour of the one that comes down |
+| **Under the stage,** a game | **Hecklers** (§1a): gray megaphones come up in five windows, and each window has a shutter on a rope | Pull while it takes its breath. Sooner is too soon: the lesson The Prompter asks for, without showing The Prompter |
 | **Act two,** a fight | Trapdoors open in turn, two at a time. They glow for 1.5 s first | Drive enemies onto one: what falls is gone. A player who falls lands in the water and takes the stairs |
 | **Act three** | **The Prompter,** 8 s after act two | Below |
 | **The box of honour** | Its curtain opens on the wool, across from the way in | |
 
 **Scenery:** a flat stays down 8 s and goes up by itself, so nobody has to tidy up. It does 30 to an enemy under it, 3 to a player, and pushes out whoever is still there.
 
-**The hill takes 5 pulls** at best. No pull leaves it without a way back (a game test tries), and all five ropes once change nothing.
+## 1a. Hecklers
+
+**Decided** (james, 2026-12-30): the puzzle under the stage trains dropping scenery during a breath, and it must not show the boss or its fight beforehand. Which game, and its numbers, are Claude's call. It took the place of a painted hill in five strips, a logic puzzle with one answer.
+
+The board is five windows in front of a painted night sky. A handle hangs before each, in its colour, over a floor of the same colour.
+
+- **A heckler** is a gray megaphone on a stand. It comes up in a window whose shutter hangs, waits 0.6 to 1.5 s, then takes its breath: it swells, its mouth blinks faster and faster, and the sound is the one The Prompter's breath has. Then it shouts.
+- **A shutter** falls in 0.2 s, stays down 2.5 s and goes up by itself. Pulled as the heckler comes up, it is up again before the shout. So the breath is the moment, and a game test holds the numbers to that.
+- **A shout into a shutter** lights one of seven footlights. **A shout that gets out** blows back whoever stands before that window, hurts nobody and puts one footlight out, but never one of an earlier round.
+
+| Round | Footlights | What changes |
+|---|---|---|
+| 1 | 2 | One at a time, a breath of 2 s |
+| 2 | 2 | A breath of 1.6 s, as long as The Prompter's |
+| 3 | 3 | Two at a time, 0.7 s apart and at most two windows apart, so that somebody alone can reach both |
+
+Seven lit opens the stairs and sets the stage for act two. Nobody below, nobody comes up. It takes about a minute without a miss, and the windows are picked anew every time.
+
+**Not done:** it is the same for one player and for four. More at a time for a bigger party would be the first thing to try.
 
 ## 2. The Prompter
 

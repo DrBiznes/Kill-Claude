@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A robot plays The Playhouse: gradlew runRunSelfTest -Pboss=branch/playhouse. It pulls the first rope, plays both acts, falls through a trapdoor,
- * puts the hill right by the shortest way, walks up the stairs, and pulls the right rope while The Prompter takes its breath. Whole runs do
+ * drops a shutter on every heckler as it takes its breath, walks up the stairs, and pulls the right rope while The Prompter takes its breath. Whole runs do
  * it too, without the pictures and up to the boss.
  */
 final class PlayRobot {
@@ -106,16 +106,34 @@ final class PlayRobot {
         check(on(() -> me().getHealth()) > 1, "the fall hurt");
         swimOut(live);
         put(live, -11, U, 5);
-        look(live, new Vec3(0, U + 3, 0), pictures, "3_strips");
-        List<Integer> way = on(() -> stage.strips.solution());
-        check(way != null && !way.isEmpty(), "the strips have no way");
-        for (int rope : way) {
-            check(!on(() -> live.facts().has(Playhouse.ID, "strips")), "the hill was right before the last pull");
-            pull(live, "play_strip_" + rope);
-            waitTicks(6);
+        look(live, new Vec3(0, U + 3, 0), pictures, "3_hecklers");
+        // A shutter pulled before the breath is up again before the shout.
+        until("a heckler", 200, () -> stage.hecklers.watch() >= 0);
+        int first = on(() -> stage.hecklers.watch());
+        pull(live, "play_shutter_" + first);
+        until("its shout", 300, () -> stage.hecklers.watch() != first);
+        check(on(() -> stage.hecklers.lamps()) == 0, "a shutter pulled as the heckler came up counted");
+        int pulls = 0;
+        boolean pictured = !pictures;
+        for (int tries = 0; tries < 3000 && !on(() -> live.facts().has(Playhouse.ID, "hecklers")); tries++) {
+            int window = on(() -> stage.hecklers.breathing());
+            if (window >= 0) {
+                if (!pictured) {
+                    waitTicks(8);
+                    quick("play_3_breath");
+                    pictured = true;
+                }
+                pull(live, "play_shutter_" + window);
+                pulls++;
+                if (pulls == 1 && pictures) {
+                    waitTicks(8);
+                    quick("play_3_shut");
+                }
+            }
+            waitTicks(1);
         }
-        until("the hill", 40, () -> live.facts().has(Playhouse.ID, "strips"));
-        if (pictures) quick("play_3_hill");
+        check(on(() -> live.facts().has(Playhouse.ID, "hecklers")), "the hecklers are not quiet after " + pulls + " pulls");
+        if (pictures) quick("play_3_quiet");
         // Out and up on its own feet.
         put(live, 6.5, U, 10.5);
         walk(live, 6.5, 17, () -> true);
@@ -138,7 +156,7 @@ final class PlayRobot {
         put(live, -15, F, 2);
         act(() -> server.tickRateManager().setTickRate(fast));
         PlaygroundSelfTest.aimAt = null;
-        log("  the playhouse: both acts, and the hill in {} pulls", way.size());
+        log("  the playhouse: both acts, and the hecklers quiet after {} pulls", pulls);
     }
 
     private static void swimOut(LiveSite live) {

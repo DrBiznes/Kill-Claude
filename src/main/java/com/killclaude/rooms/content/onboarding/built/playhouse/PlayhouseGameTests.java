@@ -7,13 +7,14 @@ import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** The Playhouse: the maps it stands on, its roof, and the hill on its ropes. */
+/** The Playhouse: the maps it stands on, its roof, and the hecklers under its stage. */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
 public final class PlayhouseGameTests {
@@ -49,16 +50,49 @@ public final class PlayhouseGameTests {
         helper.succeed();
     }
 
-    /** The hill takes a few pulls, and no pull anybody can make leaves it without a way back. */
-    @GameTest(template = "empty")
-    public static void playhouseHillAlwaysHasAWay(GameTestHelper helper) {
-        int least = new Strips(Playhouse.START).solution().size();
-        helper.assertTrue(least >= 4 && least <= 9, "the hill takes " + least + " pulls");
-        Strips strips = new Strips(Playhouse.START);
-        for (int pull = 0; pull < 200; pull++) {
-            strips.pull(pull * 7 % 11 % Strips.COUNT);
-            helper.assertTrue(strips.solution() != null, "no way after " + (pull + 1) + " pulls");
+    /** How many footlights are lit after so many ticks, with somebody who pulls whenever {@code pulls} says so. */
+    private static int play(long seed, int ticks, Predicate<Hecklers.Event> pulls, List<String> problems) {
+        Hecklers game = new Hecklers(seed, false);
+        int round = 0, floor = 0;
+        for (int tick = 0; tick < ticks && !game.won(); tick++) {
+            for (Hecklers.Event event : game.tick(true)) {
+                if (pulls.test(event)) game.pull(event.window());
+                if (event.what() == Hecklers.Heard.MISS && game.lamps() < floor) problems.add("a miss took a footlight of an earlier round, seed " + seed);
+            }
+            if (game.round() != round) {
+                round = game.round();
+                floor = game.lamps();
+            }
+            if (game.up().size() > (round == 2 ? 2 : 1)) problems.add(game.up().size() + " hecklers at once in round " + round);
         }
+        return game.lamps();
+    }
+
+    /** A pull at the breath always wins, in about a minute. A pull as it comes up, or none at all, wins nothing: the breath is what counts. */
+    @GameTest(template = "empty")
+    public static void playhouseHecklersWantTheBreath(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        for (long seed = 0; seed < 40; seed++) {
+            int breath = play(seed, 1600, event -> event.what() == Hecklers.Heard.BREATH, problems);
+            if (breath < Hecklers.LAMPS) problems.add("pulling at every breath lit " + breath + ", seed " + seed);
+            int early = play(seed, 3000, event -> event.what() == Hecklers.Heard.UP, problems);
+            if (early > 0) problems.add("pulling as they come up lit " + early + ", seed " + seed);
+            int none = play(seed, 3000, event -> false, problems);
+            if (none > 0) problems.add("no pull at all lit " + none + ", seed " + seed);
+            // Somebody who gets every other one still gets through the first two rounds.
+            int[] nth = {0};
+            int half = play(seed, 6000, event -> event.what() == Hecklers.Heard.BREATH && nth[0]++ % 3 != 2, problems);
+            if (half < 4) problems.add("two breaths in three lit only " + half + ", seed " + seed);
+        }
+        helper.assertTrue(problems.isEmpty(), String.join("; ", problems.stream().distinct().limit(6).toList()));
+        // Without an audience nobody comes up, and a shutter is free again after it was down.
+        Hecklers empty = new Hecklers(1, false);
+        for (int tick = 0; tick < 400; tick++) helper.assertTrue(empty.tick(false).isEmpty() && empty.up().isEmpty(), "a heckler came up for nobody");
+        helper.assertTrue(empty.pull(0) && !empty.pull(0), "a shutter can be pulled twice at once");
+        for (int tick = 0; tick < Hecklers.HANGS; tick++) empty.tick(false);
+        helper.assertTrue(empty.high(0) == 0, "the shutter is not down after " + Hecklers.HANGS + " ticks");
+        for (int tick = 0; tick < Hecklers.HOLDS + 20; tick++) empty.tick(false);
+        helper.assertTrue(empty.high(0) == Hecklers.HANGS && empty.pull(0), "the shutter does not go up again");
         helper.succeed();
     }
 }
