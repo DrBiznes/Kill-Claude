@@ -14,6 +14,14 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on The Snow Globe
+
+| james said | What was done | Now |
+|---|---|---|
+| "its not clear what the timing window is on the snowglobe shake [...] idk if theres a cooldown [...] i can rarely get her while shes in the air", add camera shake when the shake works | The key went off 1.5 s after the pull, longer than she was in the air. With her it now answers at once, one turn a jump, and says so over itself. She glows while catchable, a catch shakes the camera, and the cooldown in the garden is counted down (cold_storage/README §4e) | **Waiting** |
+| "the bullet hell is intense in there that is good" | Untouched | **Open**: keep it |
+| "you go back outside for wave two and then back inside for the boss or you just shouldnt be able to go upstairs and start the fight until the waves are done" | The shelf comes down only when both waves are won | **Waiting** |
+
 ## Notes of 2026-12-30, on The Clock Tower
 
 | james said | What was done | Now |

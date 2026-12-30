@@ -18,6 +18,11 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.4
+- **(fix)** The Skater: the key over the pond works at once and says when to turn it.
+- **(fix)** The Snow Globe: the camera shakes with each shake, and the key shows its cooldown.
+- **(fix)** The Snow Globe: the way upstairs opens only after both waves.
+
 ## 0.2.3
 **Saves and starting**
 - **Saves stay with the game:** your profile is in the game's own folder, `killclaude`. A new instance starts fresh. Earlier progress is not carried over.

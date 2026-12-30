@@ -27,12 +27,12 @@ import org.jetbrains.annotations.Nullable;
  *
  * <ul>
  *   <li>Invulnerable while upright. Opens when the Snow Globe is shaken while it is in mid-jump,
- *       flipping it upside down (skate up) for 6 s (120 ticks).</li>
+ *       flipping it upside down (skate up) for 6 s (120 ticks). The key works at once, so the jump is the window.</li>
  *   <li>Attacks: Figure Eight (two loops, 3 dmg), Ice Spray (fan of 6 shots, 2.4 dmg),
- *       Big Jump (1.5 s telegraph, airborne for 25 ticks, lands as 4 dmg slam if unshaken).</li>
+ *       Big Jump (1.5 s telegraph, airborne for 32 ticks, lands as 4 dmg slam if unshaken).</li>
  *   <li>Round 1: one jump at a time on a flat pond.</li>
  *   <li>Round 2: jumps further off the snow drifts.</li>
- *   <li>Round 3: low hop first, then the real Big Jump to shake.</li>
+ *   <li>Round 3: low hop first, then the real Big Jump to shake. The hop can't be caught.</li>
  * </ul>
  */
 public class SkaterEntity extends BossEntity implements FloorMarks {
@@ -40,7 +40,9 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
 
     private static final int STUN_TICKS = 120; // 6 s
     private static final int ROUND_PAUSE = 40;
-    private static final int AIR_TICKS = 26;
+    private static final int AIR_TICKS = 32;
+    /** So long before take-off a turn of the key still counts, in the rounds without a fib. */
+    private static final int EARLY_TICKS = 10;
     private static final double SKATE_SPEED = 0.24;
 
     private static final float FIGURE_EIGHT_DAMAGE = 3.0f;
@@ -68,9 +70,26 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
 
         double radius();
 
-        /** Makes the globe's shake key immediately ready whenever The Skater telegraphs Big Jump. */
-        void readyKey();
+        /** Where The Skater is in her jump, each time that changes. */
+        default void cue(Cue cue) {}
     }
+
+    /** What the shake key has to know about her. */
+    public enum Cue {
+        /** On the ice, not about to jump. */
+        WAITING,
+        /** Crouching for the big jump. */
+        WINDING,
+        /** The little hop of round 3, which a shake doesn't catch. */
+        FIB,
+        /** In the air: shake now. */
+        UP,
+        /** Upside down, and open. */
+        DOWN,
+        GONE
+    }
+
+    private Cue cue = Cue.WAITING;
 
     private static final EntityDataAccessor<Byte> DATA_ATTACK =
             SynchedEntityData.defineId(SkaterEntity.class, EntityDataSerializers.BYTE);
@@ -109,17 +128,31 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
                 public double radius() {
                     return 16.0;
                 }
-
-                @Override
-                public void readyKey() {}
             };
         }
         return arena;
     }
 
+    public Cue cue() {
+        return cue;
+    }
+
+    /** Crouched and nearly off the ice: a turn of the key now is held until she is up. Never with a fib in the way. */
+    public boolean aboutToJump() {
+        return cue == Cue.WINDING && round() < ROUNDS && getEnemyState() == EnemyState.TELEGRAPH && stateTicks >= telegraphDuration() - EARLY_TICKS;
+    }
+
+    private void cue(Cue now) {
+        if (cue == now) return;
+        cue = now;
+        // Outlined for as long as a shake catches her.
+        setGlowingTag(now == Cue.UP);
+        arena().cue(now);
+    }
+
     /** Called by the Snow Globe shake key when the globe is shaken. Knocks The Skater upside down if airborne! */
     public boolean onGlobeShaken() {
-        if (!airborne || isFreed() || getEnemyState() == EnemyState.STUNNED) return false;
+        if (cue != Cue.UP || isFreed() || getEnemyState() == EnemyState.STUNNED) return false;
         airborne = false;
         setPos(getX(), arena().centre().y, getZ());
         playEnemySound(SoundEvents.ANVIL_LAND, 1.5f, 1.15f);
@@ -127,6 +160,7 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
             server.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 1.0, getZ(), 50, 1.2, 0.8, 1.2, 0.12);
         }
         enter(EnemyState.STUNNED);
+        cue(Cue.DOWN);
         return true;
     }
 
@@ -141,6 +175,7 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
         actions = 0;
         airborne = false;
         feintHopDone = false;
+        cue(Cue.WAITING);
         next(ROUND_PAUSE);
     }
 
@@ -149,6 +184,7 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
         if (isDown() || isFreed() || getEnemyState() == EnemyState.BREAKING) return;
         airborne = false;
         enter(EnemyState.STUNNED);
+        cue(Cue.DOWN);
     }
 
     private void next(int in) {
@@ -189,6 +225,7 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
         Arena room = arena();
         if (isFreed()) {
             airborne = false;
+            cue(Cue.GONE);
             return;
         }
         if (!airborne) {
@@ -218,6 +255,7 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
                 skateFrom = position();
                 if (attackKind() == Attack.BIG_JUMP) {
                     airborne = true;
+                    cue(feintHopDone ? Cue.UP : Cue.FIB);
                     jumpStart = position();
                     Vec3 aim = target != null ? target.position() : arena().centre();
                     Vec3 c = arena().centre();
@@ -248,6 +286,7 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
             case STUNNED -> {
                 airborne = false;
                 if (ticks < STUN_TICKS) return;
+                cue(Cue.WAITING);
                 next(30);
             }
             default -> enter(EnemyState.IDLE);
@@ -281,8 +320,8 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
         float yaw = yawOf(to.x, to.z);
         faceYaw(yaw);
         if (attack == Attack.BIG_JUMP) {
-            arena().readyKey();
             feintHopDone = round() < ROUNDS;
+            cue(Cue.WINDING);
         }
         float len = switch (attack) {
             case FIGURE_EIGHT -> 12.0f;
@@ -349,6 +388,7 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
             if (ticks >= 10) {
                 feintHopDone = true;
                 triggerAction("attack_jump");
+                cue(Cue.UP);
                 jumpStart = position();
                 stateTicks = 0;
             }
@@ -377,8 +417,13 @@ public class SkaterEntity extends BossEntity implements FloorMarks {
         if (level() instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.SNOWFLAKE, jumpLand.x, arena().centre().y + 0.4, jumpLand.z, 45, 2.5, 0.3, 2.5, 0.08);
         }
-        if (standalone) enter(EnemyState.STUNNED);
-        else rest(24);
+        if (standalone) {
+            enter(EnemyState.STUNNED);
+            cue(Cue.DOWN);
+        } else {
+            cue(Cue.WAITING);
+            rest(24);
+        }
     }
 
     @Override

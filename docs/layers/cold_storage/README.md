@@ -163,15 +163,15 @@ Both courses are `rooms/content/cold_storage/hidden/sled`: `VoidCourse` holds wh
 
 A glass ball 50 across on a wooden foot. **It stands on the table of a curio shop in the harbor town, at night, and you are as big as a toy** (Claude's call, 2026-12-28, when the slide took its spot on the map). Striped paper, shelves with more globes, books and candles as tall as houses, and a window with the town in the snow. It is only to look at: `CurioShop`. You go in through the foot and come up inside, and now the house is as big as a house. After the boss a glass passage leads out of its back to the wool.
 
-**How shaking works.** A big key sticks out of the floor in the middle. Turn it: the ground rumbles for 1.5 s and white rings mark the floor. Then everything loose goes 6 up: light enemies, crates, not players. The snow resettles as the next of **three ground plans,** made of drifts up to 3 high. What fell lies dazed for 2 s. The key needs 20 s until the next turn.
+**How shaking works.** A big key sticks out of the floor in the middle. Turn it: the ground rumbles for 1.5 s and the camera shakes. Then everything loose goes 6 up: light enemies, crates, not players. The snow resettles as the next of **three ground plans,** made of drifts up to 3 high. What fell lies dazed for 2 s. The key needs 20 s until the next turn, counted down over it. With The Skater it works differently (below).
 The three plans are stages. Players inside a drift that rises are lifted onto it.
 
 | # | Room | What happens |
 |---|---|---|
 | 1 | **The foot** | The works of a music box. Safe. A small globe with a key on a table, and three drums in three alcoves. The snow buries two of them, and a turn of the key moves it on to the next. A wound drum plays for as many lamps as burn over it: 2, 3 or 7. All three at once open the stair for good. **The most lamps first, the fewest last,** which is against the order the snow goes in, so one drum has to be passed over each time. Whoever winds each as it comes free loses the middle one. A party can split up and is much faster |
 | 2 | **Front garden** | First fight. The key is in reach all the time. It opens the house |
-| 3 | **The house** | Breather: warm, a fire, supplies. A shelf stands under the attic. Shake after somebody has been in, and it comes down as a stair |
-| 4 | **Whiteout** | That same shake brings the whole globe down on you, two waves, a shooter in the second. It opens the attic's door |
+| 3 | **The house** | Breather: warm, a fire, supplies. A shelf stands under the attic, up against the ceiling |
+| 4 | **Whiteout** | Shake after somebody has been in the house, and the whole globe comes down on you: two waves, a shooter in the second. **Winning brings the shelf down as a stair** and opens the attic's door. Nobody gets upstairs before (james, 2026-12-30: "you go back outside for wave two and then back inside") |
 | 5 | **The lookout** | Supplies in the attic, then a glass front over the pond. The party gathers here, The Skater comes out on the ice, the glass goes, and you jump down |
 | 6 | **Boss** | The pond in front of the house, 40 across |
 
@@ -181,8 +181,10 @@ The hatch to the foot is shut during every fight. The foot is `MusicBox`, the re
 
 **Boss: The Skater.** A music-box dancer on one skate, once the globe's own figure. Bolted on: a square gray block round its other foot, *"for stability"*. It is heavy, and while the block stands on the ground nothing hurts it.
 
-- **How it opens:** its big jump. Shake while it is in the air, and it comes down on its head, skate up, for 6 s. It says it is going to jump: it slows down, spins low and the music climbs, for 1.5 s. The key is always ready when it jumps.
-- **If you miss:** the jump lands as a slam and the key needs 10 s.
+- **How it opens:** its big jump. Turn the key while it is in the air (1.6 s, outlined) and it comes down on its head, skate up, for 6 s. It crouches and the music climbs for 1.5 s first.
+- **The key answers at once** and there is one turn for each jump. Too early and it jams until the next crouch. A turn in the last half second of the crouch counts, in rounds 1 and 2.
+- **The words over the key say which it is:** wait, get ready, NOW, jammed, down. NOW also shows above the hotbar with a bell. A catch shakes the camera hard. (james, 2026-12-30: "its not clear what the timing window is [...] i can rarely get her while shes in the air")
+- **If you miss:** the jump lands as a slam.
 
 | Attack | Warning | What to do |
 |---|---|---|
@@ -194,7 +196,7 @@ The hatch to the foot is shut during every fight. The foot is `MusicBox`, the re
 |---|---|
 | 1 | One jump at a time. Flat pond |
 | 2 | After a shake the pond has drifts. It uses them as ramps, so the jumps go further |
-| 3 | Two jumps in a row. The first is a low hop: no crouch, no music, no ring on the floor. Shake at the second |
+| 3 | A low hop before the big jump. The hop can't be caught, and a turn on it jams the key |
 
 Freed, it dances once round the pond on both feet, and the wool falls out of the last spin.
 
