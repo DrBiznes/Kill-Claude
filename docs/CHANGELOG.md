@@ -19,6 +19,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.2
+- **Passed:** a branch or a layer passed is one line at the top of the screen for two or three seconds, not a title over the Keeper.
 - **Third person:** the game starts in a view from behind, with the crosshair on what you hit. V changes to first person; hold V and scroll for the camera's distance.
 - **Cold Storage:** The Rink and Thaw are gone; the two sled courses have their doors.
 - **The Cache is gone:** layer 3 is Cold Storage or The Fine Print. Token Limit drops from chests.

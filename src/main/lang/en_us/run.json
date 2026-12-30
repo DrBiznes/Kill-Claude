@@ -29,7 +29,8 @@
   "killclaude.run.draft.sub": "That one didn't count. You only get one.",
   "killclaude.run.end.won": "Passed",
   "killclaude.run.end.won.sub": "That was all of it, for now",
-  "killclaude.run.end.next": "Passed",
+  "killclaude.run.passed.branch": "%s passed",
+  "killclaude.run.passed.layer": "%s passed",
   "killclaude.run.end.next.sub": "Claude has more to show you",
   "killclaude.run.end.wiped": "Failed",
   "killclaude.run.end.wiped.sub": "Your things are safe outside",
@@ -65,7 +66,6 @@
   "killclaude.run.wool3": "All three? You didn't have to do that one.",
   "killclaude.wing.closed": "Closed today",
   "killclaude.wool": "%s wool",
-  "killclaude.wool.sub": "Take it back to the monument",
   "killclaude.run.say.hookshot": "Hold right click on the round ones. I wanted that back, by the way.",
   "killclaude.run.leave.sure": "Press again to leave. The run is kept, and you can come back to it."
 }

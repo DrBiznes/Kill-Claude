@@ -1019,14 +1019,15 @@ public final class Run {
         if (stand != null) {
             site.play(new TakeShow(site, wing, stand, player, () -> handOver(wing, player)));
         } else {
-            woolTitle(Wings.get(wing));
+            branchPassed(Wings.get(wing));
             handOver(wing, player);
         }
         return true;
     }
 
-    public void woolTitle(Wings.Wing wing) {
-        audience().forEach(p -> title(p, Component.translatable("killclaude.wool", wing.title()), Component.translatable("killclaude.wool.sub")));
+    /** The wool is in a hand: a line at the top of the screen (client/hud/Passed), no title. What to do with it is the goal line's to say. */
+    public void branchPassed(Wings.Wing wing) {
+        audience().forEach(p -> KcNetwork.sendToPlayer(p, new RunScreenPayload(RunScreenPayload.Kind.PASSED, wing.color(), wing.title(), List.of())));
     }
 
     /**
@@ -1540,8 +1541,9 @@ public final class Run {
         if (how == Outcome.LEFT || stage() && (how == Outcome.WON || how == Outcome.NEXT)) return;
         String key = "killclaude.run.end." + how.name().toLowerCase(java.util.Locale.ROOT);
         for (ServerPlayer player : audience()) {
-            // Their own banner (client/hud/RunOver), not a title: it stays until the way out.
-            if (how != Outcome.QUIT) KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, how.ordinal(), Component.translatable(key), List.of(Component.translatable(key + ".sub"))));
+            // Their own banner (client/hud/RunOver), not a title: it stays until the way out. A layer passed is a line at the top (client/hud/Passed).
+            if (how != Outcome.QUIT) KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, how.ordinal(),
+                    how == Outcome.NEXT ? Component.translatable("killclaude.run.passed.layer", world().title()) : Component.translatable(key), List.of(Component.translatable(key + ".sub"))));
             level.playSound(null, player.blockPosition(), how == Outcome.WON || how == Outcome.NEXT ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.WITHER_DEATH,
                     SoundSource.PLAYERS, 0.5f, 1f);
         }

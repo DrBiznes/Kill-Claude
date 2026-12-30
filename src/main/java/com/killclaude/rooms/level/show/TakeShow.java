@@ -121,7 +121,7 @@ public final class TakeShow extends Show {
     private void land() {
         if (landed) return;
         landed = true;
-        site.run.woolTitle(wing);
+        site.run.branchPassed(wing);
         // Whatever was still gray.
         bloomed(site, stand, wing);
         onLanded.run();

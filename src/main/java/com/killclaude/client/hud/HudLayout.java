@@ -38,6 +38,8 @@ public final class HudLayout {
         TOKENS,
         /** What Claude offers, with the keys for yes and no. */
         OFFER,
+        /** A branch or a layer was passed ({@link Passed}): a line at the top, for two or three seconds. */
+        PASSED,
         /** The chat, drawn by {@code client.chat}: it grows up from the bottom left and never reaches the offer box. */
         CHAT;
 
@@ -86,6 +88,7 @@ public final class HudLayout {
                 case LOCATOR -> new int[] {w / 2 - 91, h - 36, 182, 14, w / 2, h - 27};
                 case TOKENS -> new int[] {w / 2 - 95 - 34, h - 16, 34, 14, w / 2 - 95, h};
                 case OFFER -> new int[] {6, h / 2 - OfferHud.HEIGHT / 2, Math.min(OfferHud.WIDTH, w / 2 - 12), OfferHud.HEIGHT, 6, h / 2};
+                case PASSED -> new int[] {w / 2 - Passed.WIDTH / 2, Passed.TOP, Passed.WIDTH, Passed.HEIGHT, w / 2, Passed.TOP};
                 case CHAT -> {
                     int top = Math.max(h / 2 + 37, h - 40 - 90), wide = Math.min(220, w - 12);
                     yield new int[] {6, top, wide, h - 40 - top, 6, h - 40};

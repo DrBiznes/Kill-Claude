@@ -32,6 +32,7 @@
   "killclaude.hud.layout.part.locator": "Locator bar",
   "killclaude.hud.layout.part.tokens": "Tokens",
   "killclaude.hud.layout.part.offer": "Claude's offers",
+  "killclaude.hud.layout.part.passed": "Branch or layer passed",
   "killclaude.chat.says": "%s: %s",
   "killclaude.hud.layout.part.chat": "Chat",
   "key.killclaude.offer.accept": "Say yes to Claude's offer",

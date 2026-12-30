@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
  * Every big announcement, in one look (HUD_AND_UI §2q): a dark box at a fifth of the screen's height with a heading and one line under it.
  * Minecraft's own title layer is never drawn. Whatever the server sends as a title (the name of a layer or a branch, a wool, the countdown
  * at a door, a boss) is read from Minecraft and drawn here, so nothing on the server had to change; what the HUD announces by itself
- * (Claude got worse, a layer was passed) comes through {@link #show}. Drawn after every other layer and over open screens. Client thread only.
+ * (Claude got worse) comes through {@link #show}. A branch or a layer passed is no title: {@link Passed}. Drawn after every other layer and over open screens. Client thread only.
  */
 public final class Titles {
     private Titles() {}

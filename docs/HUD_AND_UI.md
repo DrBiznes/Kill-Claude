@@ -60,6 +60,7 @@ the rule from the first playtest that everything must look vanilla.
 | Locator bar | Teammates and your next goals, by direction. The only waypoint there is | The vanilla XP bar's slot | §2a |
 | Claude's offer | What he offers, the time it has left, a key for yes and one for no | Left edge, middle | §2o |
 | Down, watching, run over | What you wait for; the verdict | Where the hotbar is; the whole screen | §2p |
+| Branch or layer passed | That you passed it | Top, in the middle, under a boss bar; two or three seconds | §2x |
 | Mobility strip | Double Jump, Wall Kick, Slam, Leap | Right of the hotbar | §2b |
 
 ## 2a. Locator bar (decided 2026-11-30)
@@ -267,7 +268,7 @@ One dark panel over the live view, the size and build of the start screen (§2j)
 **Decided** (james, playtest of 28 Dec: "scale with gui scale setting or maybe just let us adjust stuff independently like a drag and change size overlay menu"). Both.
 
 - **GUI Scale sizes all of it.** Every part is placed in gui pixels. The layout screen has Minecraft's own GUI Scale button, so it is one place.
-- **Nine parts move by themselves:** minimap, what to do next (§2u), Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers, the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
+- **Ten parts move by themselves:** minimap, what to do next (§2u), Claude and the clock (with what he says), party and item tiles, moves, locator bar, Tokens, Claude's offers, the line for a branch or layer passed (§2x), the chat. Hearts, food, hotbar and boss bars stay Minecraft's.
 - **The screen:** each part is a box. Drag it; scroll over it for 50% to 200% in steps of ten; right-click puts it back; *Reset all* puts everything back. In a world the real HUD shows under the boxes and follows at once, and the game goes on.
 - **Where it opens:** *HUD Layout...* in Minecraft's options, in the place of Telemetry Data, which this game has no use for (in a world and from the main menu); and the big one in the middle of the dial bench in the tinkerer's shed (`Dial.HUD`).
 - **Kept** in `config/killclaude-hud.json`, as shares of the screen, so another window size or GUI scale keeps a part where it was put. Never off the screen.
@@ -290,10 +291,10 @@ Asked for by james (playtest of 28 Dec): "improved ui for post game like dying a
 
 - **Down:** the screen's top and bottom go grey, and a red-edged box where the hotbar was says *You're down*, what brings you back (the server's own reason: the boss, the finished branch, the quiet), how many teammates are still up, and that you can fly meanwhile. The party frames stay.
 - **Watching** (in a run you are not part of): the same box in oat, without the grey: *Watching*, and that the pause menu takes you back.
-- **A layer is passed:** only a title (§2v) for three seconds, *Passed*. The bands stayed far too long for something that is not an end (james, b6).
+- **A layer is passed:** no ending and no title: a line at the top (§2x). The bands stayed far too long for something that is not an end (james, b6), and the title after them was still too much (james, 30 Dec).
 - **The run is decided:** two dark bands close on the picture like the end of a film, with a line of the verdict's colour (gold for a win, red for a loss), the verdict four times the size between them, its second line under it, and a star that waits. It stays until the way out, eight seconds at most. Not for leaving, and not in the ending, which has its own.
 - **Back in the hub, the page:** verdict and layer as the heading, then everything the chat says about the run (time, wools, rooms, enemies, chests, your damage and Tokens, finds, the seed) and *Continue*. Only after a win or a loss. The chat still gets the lines. **After a win the credits wait** for this page to be closed (§6a): they never open over another screen.
-- One payload for all three moments (`RunScreenPayload`: DOWN, OVER, RESULTS).
+- One payload for these moments (`RunScreenPayload`: DOWN, OVER, RESULTS; PASSED is §2x).
 - **Not built:** following a teammate's view by a key; a page with every player's numbers side by side.
 
 ## 2q. A hub person's screen (`client/hubscreen`)
@@ -313,9 +314,23 @@ The rancher's book (§2m) was the first. The storekeeper, the range's Claude, th
 
 - **One look for every big message:** a dark band a fifth of the way down the screen, an edge in the message's colour, the heading at twice the size, one line under it. It slides in and out.
 - **Everything that was a Minecraft title is one of these,** without the sender changing: leaving a layer, waiting for the party, countdowns, the hub, the arena. The client stops Minecraft's title layer and draws what it was given, for as long as it was given.
-- **Ours call it directly** (`Titles.show`): Claude getting worse, a layer passed.
+- **Ours call it directly** (`Titles.show`): Claude getting worse. A branch or a layer passed is no title (§2x).
 - **On top of everything:** above every other HUD layer, and over an open screen (inventory, map, chat).
 - A newer title replaces the one showing.
+
+## 2x. Passed (`client/hud/Passed`)
+
+**Decided** (james, 30 Dec, of the titles for a wool and for a layer: "way to big and last too long i wasnt thinking of a whole thing covering it up it also makes it hard to see the keeper animation jumping out of the thing and hard to see to tfollow the keeper [...] more minimalist but still a celebration"). The look is **Claude's call**.
+
+- **Nothing in the middle of the screen.** That is where the wool flies home and where the Keeper climbs out and walks off, and in third person where you stand. Both are one line at the top, in the middle, 30 gui pixels down: under one boss bar, over everything a title would cover.
+- **A branch** (the wool lands in a hand): a dark strip 15 high and as wide as its words, *Line of Sight passed*, with a star and a rule under it in the wool's colour. **Two seconds.** A chime.
+- **A layer** (the last boss is down): the same strip a notch grander: gold, bold, *The Terraces passed*, a star at each end, a gold rule running out to each side, and *Claude has more to show you* hanging under it, 26 high in all. **2.8 seconds.** The fanfare is the server's, as before.
+- **How it moves:** it is stamped on a little too big, the words flash ivory, the star opens, the rule runs out from the middle; it fades upwards. It takes no input and is drawn under any open screen.
+- **What it no longer says:** *Take it back to the monument*. The line under the minimap says that (§2u).
+- It waits like a title while a crossing covers the screen (`Titles.hold`). It is a part of the layout (§2n). Everybody who is in the run or watching it gets it.
+- **Sent as** `RunScreenPayload`: PASSED with the branch's name and colour, or OVER with the outcome NEXT.
+- **Not this:** a run that is won or lost keeps its bands (§2p). The last layer of a practice run ends the run, so it gets those, and they do cover the Keeper there.
+- **Seen by nobody yet.** It compiles; no robot photographs the HUD.
 
 ## 2w. Text has to fit
 
