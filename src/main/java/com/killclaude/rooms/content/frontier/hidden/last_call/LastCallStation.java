@@ -26,7 +26,8 @@ public final class LastCallStation extends BasicStation {
                 StationButton.action("wave_3", "Player Piano: round 3", "the shutter, the plates", player -> start(player, 3, false)));
     }
 
-    private static void start(ServerPlayer player, int wave, boolean stock) {
+    /** What a button does: a practice run in the stockroom, or with the piano in this round. The robot calls it too. */
+    public static void start(ServerPlayer player, int wave, boolean stock) {
         LastCall.practise(wave, stock);
         player.server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4).withSuppressedOutput(), "killclaude run boss " + LastCall.ID);
     }

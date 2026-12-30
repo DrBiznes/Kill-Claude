@@ -283,7 +283,7 @@ Through the saloon's doors, and it is larger inside. **A simple fight** (james):
 - **The order is james's** (2026-12-30): "1st wave is the current 2nd wave", then "you have to hit with two boxes", and the third "incorporates the puzzle from the earlier room". He called the fight before that "really good", so the tunes, their speed, the 7 seconds and the health are as they were.
 - **Tool Use matters in every round:** one throw, two throws close together, then two kegs carried and one thrown while the rows sound. Six kegs stand in the room, and its button puts them back.
 - **The shutter is real blocks** that the level puts there and takes away, so a keg bounces off it, and one left lying on it drops in when the plates go down. It is there only in round 3, only while a plate is bare, and it goes with the piano: a fight that is lost leaves the room as it was.
-- **In the playground:** LAST CALL has the stockroom and the piano from each round.
+- **In the playground:** LAST CALL has the stockroom and the piano from each round. Robots: `runRunSelfTest -Pboss=branch/last_call` plays the branch, `-Pboss=buttons/last_call` presses the four buttons.
 - **Not built:** the paper roll over its head that shows the next notes (the rows on the floor do), stools that slide in time, weapons handed back. `attack_reverse` exists in the model and the backwards phrase still plays `attack_phrase`.
 
 ### 5d. Short Fuse

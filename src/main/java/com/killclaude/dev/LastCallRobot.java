@@ -19,6 +19,7 @@ import com.killclaude.enemy.boss.PlayerPianoEntity;
 import com.killclaude.KcIds;
 import com.killclaude.items.tool.ToolServer;
 import com.killclaude.rooms.content.frontier.hidden.last_call.LastCall;
+import com.killclaude.rooms.content.frontier.hidden.last_call.LastCallStation;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.style.HeldPlates;
@@ -69,6 +70,39 @@ final class LastCallRobot {
         log("  last call: five rooms done, the way to the wool is open");
         act(RunManager::quit);
         waitTicks(20);
+    }
+
+    /** The four buttons of its playground page start where they say: gradlew runRunSelfTest -Pboss=buttons/last_call. */
+    static void buttons(MinecraftServer server) {
+        act(() -> server.tickRateManager().setTickRate(20));
+        for (int wave = 0; wave <= PlayerPianoEntity.ROUNDS; wave++) {
+            int asked = wave;
+            act(() -> LastCallStation.start(me(), asked, asked == 0));
+            until("the levels", 4000, () -> RunManager.current() != null && me().level().dimension() == KcIds.RUN);
+            Run run = RunManager.current();
+            LiveSite live = on(() -> run.sites().stream().filter(s -> s.site.id.equals(LastCall.ID)).findFirst().orElseThrow());
+            waitTicks(60);
+            check(on(() -> ToolServer.has(me())), "button " + wave + " starts without Tool Use");
+            if (wave == 0) {
+                Vec3 at = on(() -> me().position().subtract(origin(live)));
+                check(at.z > 140 && at.z < 166, "the stockroom's button leads to " + at);
+                check(shut(live, "stock_out"), "the stockroom's button starts with its shutter up");
+                quick("last_call_button_stock");
+            } else {
+                Vec3 stand = live.site.world(new Vec3(0.5, 1, 205.5));
+                act(() -> run.teleport(me(), stand, 0));
+                until("The Player Piano", 800, () -> RunSelfTest.enemies(live.level).stream().anyMatch(e -> e instanceof PlayerPianoEntity p && !p.entering()));
+                waitTicks(20);
+                int round = on(() -> RunSelfTest.enemies(live.level).stream().filter(e -> e instanceof PlayerPianoEntity).map(e -> ((PlayerPianoEntity) e).round()).findFirst().orElse(-1));
+                check(round == asked, "button " + wave + " starts round " + round);
+                check(on(() -> LastCall.lidShut(live)) == (wave == 3), "round " + wave + " begins with the wrong top");
+                quick("last_call_button_wave_" + wave);
+            }
+            log("  last call: button {} starts where it says", wave);
+            act(RunManager::quit);
+            until("the way back", 800, () -> RunManager.current() == null && me().level().dimension() != KcIds.RUN);
+            waitTicks(40);
+        }
     }
 
     /**
@@ -187,10 +221,21 @@ final class LastCallRobot {
                     PlaygroundSelfTest.aimAt = () -> boss.top().add(0, 0.8, 0);
                     waitTicks(14);
                     if (grabbed && shots.add("holds")) quick("last_call_piano_holds_a_keg");
+                    Vec3 from = on(() -> SableBridge.position(live.level, keg0));
                     if (grabbed) act(() -> GrabController.launch(me()));
-                    waitTicks(16);
+                    // How near the open top it came, for the log.
+                    double nearest = 99;
+                    Vec3 where = from;
+                    for (int i = 0; i < 16; i++) {
+                        Vec3 at = on(() -> SableBridge.position(live.level, keg0));
+                        if (at != null && at.distanceTo(boss.top()) < nearest) {
+                            nearest = at.distanceTo(boss.top());
+                            where = at;
+                        }
+                        waitTicks(1);
+                    }
                     if (on(() -> boss.torn() + boss.dents()) > before) byHand++;
-                    else log("  last call: a throw by hand missed (grabbed {}, the keg was {} away)", grabbed, best);
+                    else log("  last call: a throw by hand missed (grabbed {}, the keg was {} away): thrown from {}, nearest {} at {}, its top is {}", grabbed, best, from.subtract(origin(live)), nearest, where.subtract(origin(live)), boss.top().subtract(origin(live)));
                     PlaygroundSelfTest.aimAt = () -> boss.getBoundingBox().getCenter();
                 }
                 // If the hand missed, a keg is driven there, so that the fight goes on.
