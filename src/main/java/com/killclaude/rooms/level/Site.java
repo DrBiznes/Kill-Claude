@@ -386,6 +386,8 @@ public final class Site {
     /** Paths a body is sent on during the run, for the level checks. */
     public final Map<String, KinematicMover.Path> laterPaths = new HashMap<>();
     public final Map<String, Stage> stages = new LinkedHashMap<>();
+    /** What {@link Guards} worked out for each body, kept. */
+    final Map<String, List<com.killclaude.physics.PlatformGuard.Column>> guards = new java.util.concurrent.ConcurrentHashMap<>();
     public final List<AABB> pits = new ArrayList<>();
     /** Feet positions nobody can get out of again, worked out by {@link Reachable}: standing on one brings you back. */
     public it.unimi.dsi.fastutil.longs.LongSet traps = it.unimi.dsi.fastutil.longs.LongSets.EMPTY_SET;

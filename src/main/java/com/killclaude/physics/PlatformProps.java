@@ -79,6 +79,7 @@ public enum PlatformProps {
         if (body == null) return null;
         SableBridge.setMass(level, body, PLATFORM_MASS);
         KinematicMover.start(level, body, path);
+        if (this == LIFT) PlatformGuard.watch(level, body, min, max, 0, LIFT_RISE);
         return PhysicsRegistry.track(level, owner, body);
     }
 

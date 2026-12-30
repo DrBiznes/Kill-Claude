@@ -23,6 +23,7 @@ public final class PhysicsModule {
         ITEMS.register(modBus);
         PhysicsRegistry.register(NeoForge.EVENT_BUS);
         KinematicMover.register(NeoForge.EVENT_BUS);
+        PlatformGuard.register(NeoForge.EVENT_BUS);
         // After the platforms: a held body on a moving deck is steered from where the deck has just been put.
         SableBridge.onPrePhysicsTick(GrabController::physicsTick);
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post event) -> {
