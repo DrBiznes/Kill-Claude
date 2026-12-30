@@ -24,8 +24,8 @@ A tier says **how much an item changes the way you play**. For a weapon it also 
 |---|---|---|---|---|
 | **Common** | White | A number that is always useful. You never mind a fifth one | Does one thing well. A run can be won with it | Many |
 | **Uncommon** | Green `5FE36B` | Something new happens, when you do a certain thing | Has a trick | Several per layer |
-| **Rare** | Blue `4FA3FF` | You start playing for it | The trick decides how you fight | One to three per layer |
-| **Legendary** | Red `FF5A4D` | A rule of the game changes for you | You build the run round it | Never certain, always remembered |
+| **Rare** | Blue `4FA3FF` | You start playing for it | The trick decides how you fight | A few per layer, most of them promised (§3b) |
+| **Legendary** | Red `FF5A4D` | A rule of the game changes for you | You build the run round it | About one in a run, late. Never certain, always remembered |
 
 - **Deciding a new item's tier:** read its effect in one sentence. Only a number: Common. "When you...": Uncommon. If players would change what they do in every fight: Rare.
   If friends would come to look: Legendary.
@@ -80,18 +80,20 @@ You use them up, or everybody gets them. Their names are white and they are draw
 
 **The tier is rolled first, then the kind, then the item.** So adding a tenth Common never makes Rares rarer, and nobody has to rebalance a table to add an item.
 
-| Grade | | Common | Uncommon | Rare | Legendary |
-|---|---|---|---|---|---|
-| **1** | Weapon | 40 | 45 | 14 | 1 |
-| | Passive | 80 | 16 | 3 | 1 |
-| **2** | Weapon | 10 | 40 | 38 | 12 |
-| | Passive | 35 | 50 | 13 | 2 |
-| **3** | Weapon | 0 | 0 | 67 | 33 |
-| | Passive | 0 | 62 | 30 | 8 |
-| **First chest of a run** | Weapon | 0 | 0 | 85 | 15 |
+| Grade | | Common | Uncommon | Rare | Legendary | Legendary until 0.2.2 |
+|---|---|---|---|---|---|---|
+| **1** | Weapon | 45 | 42 | 12.5 | 0.5 | 1 |
+| | Passive | 80 | 16 | 3.5 | 0.5 | 1 |
+| **2** | Weapon | 12 | 48 | 34 | 6 | 12 |
+| | Passive | 36 | 50 | 12.5 | 1.5 | 2 |
+| **3** | Weapon | 0 | 0 | 82 | 18 | 33 |
+| | Passive | 0 | 64 | 30 | 6 | 8 |
+| **First chest of a run** | Weapon | 0 | 0 | 95 | 5 | 15 |
+
+**These are the odds of layer 3. Earlier layers give fewer Rares and far fewer Legendaries: §3b.**
 
 - **A dearer chest has a floor under it** (james after playtest four: rarity of item and chest "should be paired better and matter more"). A large chest gives nothing Common, a weapon chest no Common weapon, a golden
-  one a Rare or better weapon **and** passive. What the roll had below the floor comes up at the floor. Best item in 1,500 of each: Rare or better in 9% of small chests, 49% of weapon, 57% of large and all golden ones.
+  one a Rare or better weapon **and** passive. What the roll had below the floor comes up at the floor, on every layer.
 - **More of what you began with** (james, same day: "not guarenteed but more significantly more often"; after b6: a weapon of another sort "should be the exception"). Three in four weapons are of your starting set's sort outright (`LootTuning.KIT_WEAPON`), if their tier has one you don't carry; the rest
   roll as for anyone. The tier is never touched. Of a small chest's weapons: melee 14% to 77% with the Blade, guns 51% to 88% with the revolver, wands 34% to 82% with the wand.
   **Whoever never picked a set counts as the Blade,** since that is what they are handed (b6: a friend with the Blade found Dark Mode three times).
@@ -134,9 +136,55 @@ second passive half the time. That comes to about 6. Weapon chests and golden ch
 - **Your own luck** counts for the tier of whatever is rolled for you (chests, drops), for your crits, and for every item that says "chance".
 - **The party's luck,** its average, decides how many chests stand in a layer and how good they are (the chests own that rule: [CHESTS.md](CHESTS.md)). It is taken when the layer before is won, so it does nothing on layer 1.
 - **Never for money.** Prices, Tokens and the shop's shelves don't know about luck, so a lucky player isn't also a rich one.
+- **Six points are the most a tier's roll listens to** (`LootOdds.MOST_LUCK`, **Claude's call**): four tries. Lucky Seeds alone never get there, and a stack of Cherry-Picks can't turn every small chest into a golden one.
+  Luck multiplies what the layer allows (§3b), so on layer 1 even six points make a small chest's Legendary one in 500.
 - **A seeded roll stays the same roll.** Luck takes no extra number from the random source, and the same seed with more luck never gives a lower tier.
 
 For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`, `Luck.roll(player, chance)` for "does it happen", `Luck.best(random, luck)` for "how good", and `LootOdds.roll(grade, held, luck, random)`.
+
+## 3b. By layer: Legendaries come late
+
+**Decided** (james, 2026-12-30): "you shouldnt be seeing a red down there except very very rarely legendaries generally come later in the run like in ror2 in the later layers you get better chest quality but even
+then not too much more", and they "should feel like a real reward like the red items in ror2". The numbers are **Claude's call**.
+
+| Of a row's share in §3, a layer keeps | Layer 1 | Layer 2 | Layer 3 and after |
+|---|---|---|---|
+| Legendary | a tenth | two fifths | all |
+| Rare | three fifths | four fifths | all |
+
+What a layer doesn't keep goes to the tier below. A floor stays a floor: a golden chest's weapon is Rare or better on layer 1 too. The same holds for the shop's shelves, the big chest and the final boss.
+Outside a run, as in the playground, the odds are layer 3's; CHESTS there has **Real loot of layer** to roll as layer 1 or 2.
+
+**What somebody finds who opens everything** a layer has: all fourteen chests, the best of the big chest's three, and what the final boss leaves. Rolled 3,000 times each with the real chests (`EconomyGameTests.legendariesComeLate`, `[rarity]` in the log):
+
+| Things with a tier | Common | Uncommon | Rare | Legendary | Legendary until 0.2.2 |
+|---|---|---|---|---|---|
+| Layer 1 | 9.2 | 10.8 | 6.0 | **0.09** | 1.80 |
+| Layer 2 | 9.4 | 10.2 | 5.6 | **0.36** | 1.81 |
+| Layer 3 | 9.4 | 9.5 | 5.7 | **0.92** | 1.81 |
+| **A whole run** | 28 | 30.5 | 17.3 | **1.36** | **5.4** |
+
+| Legendaries in one | Layer 1 | Layer 2 | Layer 3 | Until 0.2.2, any layer |
+|---|---|---|---|---|
+| Small chest | 0.002 | 0.004 | 0.008 | 0.016 |
+| Weapon chest | 0.006 | 0.031 | 0.086 | 0.144 |
+| Large chest | 0.007 | 0.029 | 0.076 | 0.144 |
+| Golden chest | 0.025 | 0.112 | 0.295 | 0.495 |
+| Big chest, if you take the best | 0.019 | 0.087 | 0.222 | 0.372 |
+| Final boss | 0.005 | 0.032 | 0.077 | 0.141 |
+| First chest of a run | 0.004 | | | 0.164 |
+| Three gambles on a Rare weapon (§4) | 0.06 | 0.14 | 0.27 | 0.58 to 0.73 |
+
+- **So:** one player in eleven who opens everything sees a red on layer 1, one in three on layer 2, and layer 3 nearly always has one for somebody in a party. Whoever finishes two branches a layer and leaves the
+  golden chests shut finds about 0.9 in a run. Before, it was nearly two a layer from the first layer on.
+- **The golden chest is where to look.** A third of a layer's Legendaries are in it, and it is the chest that takes the third branch to pay for ([LOOT.md](LOOT.md), "The sums").
+- **Rares hardly moved, and most are promised:** of layer 1's six, four are the first chest's weapon, the big chest's pick and the golden chest's two.
+  Three in four finds on layer 1 are Common or Uncommon.
+- **Most Legendary weapons are earned** ([UNLOCKS.md](UNLOCKS.md)): a new profile has three that can drop. The odds of the tier don't depend on it.
+- **The weapon shrine was the leak.** A gamble came back one tier higher 25 to 40% of the time, from Rare to Legendary as from Common to Uncommon: three gambles on layer 1, for the price of three small chests,
+  made a Legendary of the first chest's Rare weapon more often than not. That one step is now 2%, 5% and 10% by layer (`LootTuning.REROLL_LEGENDARY_CHANCE`); the steps below it are as they were.
+- **The test fails** when a layer gives more than 0.15, 0.5 or 1.2 Legendaries to whoever opens everything, a whole run less than 0.6 or more than 1.8, or three gambles on layer 1 more than one in ten.
+  A new chest, source or row of odds is counted by itself; a new way to get a Legendary that is no chest has to be added to it.
 
 ## 4. Where each grade is found
 
@@ -150,13 +198,13 @@ For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`,
 | Medical chest, supply chest | | No tiers. Healing and supplies |
 | Shop | 2 | You see it before you pay |
 | Food shop | | No tiers. In every layer, a helping for the price of a small chest |
-| Weapon shrine, gamble | | A weapon of the same tier, or one higher |
+| Weapon shrine, gamble | | A weapon of the same tier, or one higher: 25 to 40% of the time by layer, and 2, 5 or 10% from Rare to Legendary (§3b) |
 | Trade-in machine (playground only so far) | | A copy of the passive it shows, for one of yours of the same tier (COMBAT §2.2b) |
 | Final fight of a layer | 2 | A weapon, a passive and a Heart Container |
 | Ordinary enemies | | Tokens and supplies, never an item |
 
-- **Mostly low, now and then high,** as in Risk of Rain 2: of the ten or more chests in the open, one in six is large.
-- **Secrets hold the high-level ones:** one golden and one large per layer, at spots that take two different moves (ROOMS §2d). A golden chest in the open is a once in ten runs event.
+- **Mostly low, now and then high,** as in Risk of Rain 2: of a layer's fourteen chests nine are small, two large and one golden ([LOOT.md](LOOT.md)).
+- **Secrets hold the high-level ones:** one golden and one large per layer, at spots that take two different moves (ROOMS §2d). A golden chest in the open is a once in twenty runs event.
 - **The chest shows its grade, the light shows the tier.** From far off the model tells you how good the odds are. When the lid opens, the colour of the best item inside comes out first.
 - **Everyone rolls for themselves,** and nobody sees what they can't take (**Decided**, CHESTS §1). A friend's Legendary is announced in chat with its name, so there is something to be happy or jealous about.
 
@@ -164,8 +212,10 @@ For code: `Luck.of(player)`, `Luck.party(players)`, `Luck.chance(chance, luck)`,
 
 | Tokens on layer 1 | Common | Uncommon | Rare | Legendary |
 |---|---|---|---|---|
-| Weapon | 20 | 35 | 55 | 100 |
-| Passive | 15 | 20 | 40 | 80 |
+| Weapon | 25 | 40 | 65 | 120 |
+| Passive | 20 | 30 | 50 | 100 |
+
+A quarter more than until 0.2.2, as chests are dearer. A Legendary on a shelf is as rare as in a weapon or large chest of that layer.
 
 ## 5. Stacking
 
@@ -347,7 +397,7 @@ Measured by a robot in the game. The speeds are in COMBAT §2.5.
 | Which stacks have a tier | `items/ItemTiers.of`, null for things without one |
 | What more copies are worth (§5) | `items/Stacking`, named by each entry in `Passive` |
 | Whom an item suits (§6a) | `items/BuildTag`. `BuildTag.of(stack)` gives the tags of anything |
-| The odds of §3 | `director/LootOdds` |
+| The odds of §3, and what a layer keeps of them (§3b) | `director/LootOdds`. `LootOdds.onLayer` rolls as another layer would |
 | Weapons | `combat/loot/WeaponLoot`. A new weapon is one `add` or `pool` line, with its tags |
 | Passives | `items/ItemLoot`. A new passive is one entry in `Passive`, with its tier, its curve and its tags; if it needs a gun or a wand, one line in `Passive.useful` |
 | Fewer weapons from 4 on, more of your own sort, what a chest never gives | `LootTuning`, `LootRolls.roll`, `WeaponLoot.pick` |
@@ -362,9 +412,9 @@ For §5 (`ItemGameTests.stackingCurves`, `WeaponGameTests.gunsWorkWithEverything
 
 ## 9. How it grows
 
-- **The odds stay the same in every layer.** Later layers feel richer because the pool is deeper, there are more Tokens and more of the chests are large. A Rare means the same in layer 1 and layer 4.
-- **More large chests:** about one in six in layer 1, one in four from layer 3. First guess, to settle once a run crosses two layers.
-- **Prices** rise with what a layer pays, so that a branch always buys about the same. A test measures it ([LOOT.md](LOOT.md), The sums).
+- **The odds get better with every layer, up to the third** (§3b). The chests themselves are the same on every layer: fourteen, nine of them small. A Rare means the same in layer 1 and layer 4; it is only found more often.
+- **A fourth layer** has layer 3's odds until somebody decides otherwise: add a number to `LootOdds.LEGENDARY_BY_LAYER`.
+- **Prices** rise with what a layer pays, so that a branch always buys the same. A test measures it ([LOOT.md](LOOT.md), The sums).
 - **One pool for all worlds.** A world may add items, never keep them to itself.
 - **More enemies need no change here.** They pay Tokens by their health, and more on each layer.
 - **Unlocks** add items to a tier. They never change its odds: a locked item counts as one its tier has ([UNLOCKS.md](UNLOCKS.md)).
@@ -387,4 +437,4 @@ What the chest thread needs from this page, on top of [CHESTS.md](CHESTS.md):
 - **The light and the item's glow take the tier's colour** from §2, from the best item with a tier. Only supplies inside: white. Read the colour from `Tier.color`, don't copy it.
 - **Best last** means highest tier; a weapon goes before a passive of the same tier.
 - **Two copies in one chest** show as one with ×2 and are taken as one stack.
-- **Legendary** gets the sound, the beam and the line in chat. It is rare enough: about 6 in 10 players who open every chest of a layer see one, nearly always a weapon.
+- **Legendary** gets the sound, the beam and the line in chat. It is rare enough to be an event: about one for each player in a whole run (§3b).

@@ -186,7 +186,7 @@ New for the game, and the same for Few-Shot and The Derby.
 | **Scores are kept** | For the run: on the boards in town, with a ribbon by the leader's name. For good: each player's best, in their profile (dev/PROFILE), shown on the same boards as *"Record"* and in the hub |
 
 - **The director** reads the boards and may say one line about them, and may offer a bet on who wins a round (AI_DIRECTOR). He never changes a mark.
-- **`aLayerPaysForMostOfIt`** counts these two at 100%.
+- **`EconomyGameTests.aLayerIsBoughtOutWithAllOfIt`** counts these two at 100%.
 
 ### 5a. Few-Shot: the shooting gallery
 

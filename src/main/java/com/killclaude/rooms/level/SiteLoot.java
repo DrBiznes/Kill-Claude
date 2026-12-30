@@ -131,7 +131,9 @@ public final class SiteLoot implements SavePart {
                 continue;
             }
             // Nobody in particular: the shelves must not depend on what one player carries.
-            ItemStack stack = plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L, out.values().stream().map(Offer::stack).toList());
+            // At this layer's odds, whichever layer the run is in while it asks.
+            List<ItemStack> shelves = out.values().stream().map(Offer::stack).toList();
+            ItemStack stack = com.killclaude.director.LootOdds.onLayer(layer, () -> plan.stock(goods.kind(), 2, seed ^ (site.id + goods.id()).hashCode() * 31L, shelves));
             if (stack.isEmpty()) continue;
             int price = Economy.shopPrice(goods.kind(), ItemTiers.of(stack), layer);
             out.put(goods.pos(), new Offer(goods, stack, price));

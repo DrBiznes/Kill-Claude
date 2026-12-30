@@ -43,6 +43,11 @@ public final class LootTuning {
 
     /** Chance that a reroll comes back one tier higher, by layer (layer 1 first; later layers use the last). */
     static final double[] REROLL_UPGRADE_CHANCE = {0.25, 0.30, 0.35, 0.40};
+    /**
+     * The same for the step from Rare to Legendary. Far less: at the chance above, three gambles on layer 1 made a Legendary of the
+     * first chest's Rare weapon more often than not, for the price of three small chests (docs/TIERS.md §3b).
+     */
+    public static final double[] REROLL_LEGENDARY_CHANCE = {0.02, 0.05, 0.10};
     /** A gamble from start to end, and in it: how long the light of the tier shines before the weapon appears, and how long that is on show. */
     public static final int GAMBLE_TICKS = 78, GAMBLE_LIGHT = 10, GAMBLE_SHOWN = 14;
     /** An update, and how many blows of the hammer it takes. */

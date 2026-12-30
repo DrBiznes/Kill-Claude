@@ -60,7 +60,7 @@ that the ai director actually does some cool stuff so consider that in the branc
 |---|---|
 | The layer | The Terraces, six branches with a look and a boss of their own, The Tutorial in a lake that drains |
 | Fighting | 44 guns with real ammo, three wands, two books, three scrolls, Hookshot. A simple double jump, and Tail Call for the bhop |
-| Money | Seven kinds of chests with models and an opening of their own ([CHESTS.md](CHESTS.md)), shop, a canteen, shrines, rising difficulty, one system of tiers ([TIERS.md](TIERS.md)) |
+| Money | Seven kinds of chests with models and an opening of their own ([CHESTS.md](CHESTS.md)), shop, a canteen, shrines, rising difficulty, one system of tiers ([TIERS.md](TIERS.md)). **Rebalanced in 0.2.2:** a layer is bought out only with all three branches and the shrine, a branch's boss pays a bounty, and Legendaries come late ([LOOT.md](LOOT.md), "The sums") |
 | Getting about | A chairlift of our own on both cliffs |
 | Around it | The hub in both its states, a minimap, total conversion with its menu in two states and own save, invite lobby, a UI of our own (HUD, inventory, party), items that show on your body and stack with falloff, playground v2 |
 
@@ -266,6 +266,7 @@ None of it holds up the work. Add a row, with what we assume meanwhile, when som
 ## 6. Open, for a playtest to answer
 
 - Is each item's stacking curve right? (TIERS §5)
+- **The money of 0.2.2:** does a layer feel tight in the right way, with two branches leaving the golden chest shut and the third paying for it? Is nine small chests of fourteen too many to walk to? Does a Legendary feel like a reward at about one a run, or too rare? ([LOOT.md](LOOT.md), "The sums"; [TIERS.md](TIERS.md) §3b) Worked out and tested by robots, not played.
 - Greed, the first run modifier: is it fun that one fast player can empty the starter chests, and does a party of four find enough? ([MODIFIERS.md](MODIFIERS.md) §3) Needs two people.
 - How long does a layer take? The targets are guesses.
 - Are the countdowns at doors right (10 seconds, 3 if everyone is there), and is waiting as a ghost until the boss too long? ([PLAYING_TOGETHER.md](PLAYING_TOGETHER.md)) Needs two people.

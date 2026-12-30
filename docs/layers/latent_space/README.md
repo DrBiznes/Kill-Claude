@@ -322,7 +322,7 @@ After layer 4, and not before james says so. One part, one pull request, each wi
 
 **In the run:** one more entry for layer 3 in `Layers.ROUTE`, which is Claude's side's to change (NEW_WORLD §2). Id `latent_space`. A free place for it is chosen on the day (NEW_WORLD §1).
 
-**Its numbers in a run:** `aLayerPaysForMostOfIt` wants 70 to 110%. Slingshot is light on fights, so the other three carry it. Cold Storage fell short for this reason.
+**Its numbers in a run:** `EconomyGameTests.aLayerIsBoughtOutWithAllOfIt` wants every branch to pay its 200, and all three with the shrine to buy 100 to 115% of the chests ([LOOT](../../LOOT.md), "The sums"). A branch light on fights pays through its boss and its wool.
 
 **Models Claude makes:** The Attractor (with `drive_*` and a seat), The Lamplighter, The Counterweight, The Catcher, The Tug, Satellite, the Placeholders, the wings on a player's back, the dial's rings. Until then, stand-ins.
 

@@ -14,6 +14,20 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on money, chests and rarity
+
+All of it is worked out and tested by robots; nobody has played it. The model is in [LOOT.md](LOOT.md), "The sums", and [TIERS.md](TIERS.md) §3b.
+
+| james said | What was done | Now |
+|---|---|---|
+| "it should be difficult to buy every chest on a layer without doing all three branches and the shrine of combat" | A layer's chests cost 645 Tokens on layer 1, was 355. The shrine and two branches buy 72 to 79% of them, all three 102 to 110%, on every layer. A test fails when a world misses that | **Waiting** |
+| "this should adjust for multiplayer too" | Nothing to adjust: everyone earns their own Tokens and pays for their own loot, so one of four earns and pays what somebody alone does. The test checks parties of one, two and four | **Waiting** |
+| "shops should be factored into this too" | Shop prices are a quarter higher, the locals' a sixth. Everything a layer pays buys 84 to 91% of its chests and shops together, so a purchase is a chest left shut. Food costs what it did | **Waiting** |
+| "figuring out branch boss token drops or rewards and adding that to the process it should be a big factor including the enemies in a branch" | A branch's boss pays a bounty when it falls: what the branch has left of its 200 but 10 for the wool, so 35 to 106 on layer 1. A branch still pays 200 in all, whatever it is made of | **Waiting** |
+| "a decisision between time spent in a layer incerasing the diificulty vs getting all chests and more powerful with the luck potential for a really good item wiht the more expensive higher tier chests which should be rarer" | Two branches leave the golden chest shut. The third pays for it, 190 of its 200, and is one more step of difficulty. A third of a layer's Legendaries are in that chest | **Waiting** |
+| "there might be too many rare chests on each layer right now more common and uncommon items should be recieved especially at the lower number layers" | Fourteen chests a layer, was ten or twelve: nine small ones, was four or five, and one weapon chest, was two. Three in four finds on layer 1 are Common or Uncommon | **Waiting** |
+| "you shouldnt be seeing a red down there except very very rarely legendaries generally come later in the run like in ror2 ... but even then not too much more ... legendaries should feel like a real reward" | A layer keeps a tenth, two fifths or all of the Legendary odds. Whoever opens everything finds 0.09, 0.36 and 0.92 on layers 1 to 3: 1.4 in a run, was 5.4. The weapon shrine turns a Rare into a Legendary 2 to 10% of the time, was 25 to 35% | **Waiting** |
+
 ## Notes of 2026-12-30, on the HUD
 
 | james said | What was done | Now |

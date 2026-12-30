@@ -21,15 +21,17 @@ The rest is Claude's call: change it for a good reason and say why.
 
 | Chest | Tokens on layer 1 | Gives | Never |
 |---|---|---|---|
-| **Small** | 15 | 2: a weapon or a passive, and something small. Grade 1 | |
-| **Weapon** | 35 | 2: a weapon and a passive. Grade 2 | A Common weapon |
-| **Medical** | 15 | 2 or 3: always an Update for your Hotfix and four Patches, now and then (30%) a Heart Piece. Six Patches and no Update once the Hotfix is at version 5 | Anything with a tier |
-| **Large** | 45 | 3: a weapon, a passive, and another passive or something to use up. Grade 2 | Anything Common |
-| **Golden** | 120 | 4: a Rare or Legendary weapon, a Rare or Legendary passive, another passive, a Heart Piece. Grade 3 | Anything Common |
+| **Small** | 25 | 2: a weapon or a passive, and something small. Grade 1 | |
+| **Weapon** | 55 | 2: a weapon and a passive. Grade 2 | A Common weapon |
+| **Medical** | 25 | 2 or 3: always an Update for your Hotfix and four Patches, now and then (30%) a Heart Piece. Six Patches and no Update once the Hotfix is at version 5 | Anything with a tier |
+| **Large** | 75 | 3: a weapon, a passive, and another passive or something to use up. Grade 2 | Anything Common |
+| **Golden** | 190 | 4: a Rare or Legendary weapon, a Rare or Legendary passive, another passive, a Heart Piece. Grade 3 | Anything Common |
 | **Supply** | Free | 2: ammo if you carry a gun, or food, and two Patches | Anything with a tier |
 | **Big chest** | Free | Three things to choose **one** from: a movement item (Tail Call among them), a Rare or Legendary weapon, a Rare or Legendary passive | |
 
 A gun always brings ammo on top. Supply chests stand in branches, the big one opens with the first wool, the rest is dealt by the seed (LOOT).
+**Every layer has fourteen for Tokens: nine small, one weapon, one medical, two large and one golden** (since 0.2.2; [LOOT.md](LOOT.md), "Chests"). All of them cost a little less than a layer's three branches and its combat shrine pay,
+and how often the better ones hold a Legendary grows with the layer ([TIERS.md](TIERS.md) §3b).
 
 ## 3. Opening one
 
@@ -143,6 +145,7 @@ james (2026-12-28): the mystery box and every shrine were not big enough and had
 ## 6. Trying it
 
 **Playground, CHESTS:** all seven in a row, free, and every button shuts them again: real loot, one item, four items, a stack, a Legendary, full inventory (a pack and a hotbar with no room for what is in them, to try the swap window), a friend opens one, Claude's note, from 25 blocks.
+**Real loot of layer** rolls it as layer 1, 2 or 3 of a run would (layer 1 to begin with), and **What a layer pays** says in the chat what every world pays and what its chests and shops cost.
 **Only the swap window:** `KC_SELFTEST_ONLY=swap`. **Only the texts:** `KC_SELFTEST_ONLY=item_lines`, the same way. **Alone:** `KC_PLAYGROUND_SELFTEST=1 KC_SELFTEST_ONLY=chests scripts/cloud-client.sh` clicks through all of that with the real use key. Rules: `ChestGameTests`.
 **SHRINES** beside it has the gong and the mountain, and WEAPON SHRINE leads to the box. `KC_SELFTEST_ONLY=shrines` sets off all of them.
 

@@ -27,9 +27,10 @@ public final class ChestDeal {
     private static final int NEAR = 5;
 
     /**
-     * Most are small, and they stand at a few of the level's many spots, so that no two runs are the same walk. Some of the open spots nearest the combat shrine always hold small ones, so its pay can be spent right there, and one near the
-     * final fight is medical. The best two are in secrets that take two different moves, whatever the party can do so far: moves are
-     * found on the way. On a map without those, the golden one is at a hidden spot.
+     * Three in four are small, and they stand at a few of the level's many spots, so that no two runs are the same walk. Some of the open spots nearest the combat shrine always hold small ones, so its pay can be spent right there, and one near the
+     * final fight is medical. The best two, a golden and a large one, are in secrets that take two different moves, whatever the party
+     * can do so far: moves are found on the way. On a map without those, the golden one is at a hidden spot and the large one at the
+     * hardest spot left. Every map has the same chests in all ({@link Economy#CHESTS}), so every layer costs the same to buy out.
      *
      * @param luck the party's when the layer began ({@link Luck}): more chests, and good ones likelier
      */
@@ -43,14 +44,17 @@ public final class ChestDeal {
         Set<Move> taken = EnumSet.noneOf(Move.class);
         secrets.removeIf(s -> !taken.add(s.move()));
         boolean secret = secrets.size() >= 2;
-        int count = Math.min(rest.size(), Economy.CHESTS + (int) Math.round(Math.clamp(luck, 0, Economy.MORE_CHESTS)));
+        // Dealt by share: all but the best two.
+        int shared = Economy.CHESTS - Economy.BEST + (int) Math.round(Math.clamp(luck, 0, Economy.MORE_CHESTS));
+        // In the open, or hidden: the best two as well, where no secret holds them.
+        int count = Math.min(rest.size(), shared + (secret ? 0 : Economy.BEST));
         Map<Site.ChestSpot, ChestKind> out = new LinkedHashMap<>();
 
         site.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().ifPresent(shrine -> rest.stream()
                 .filter(c -> c.reach() == Site.Reach.PLAIN).sorted(near(shrine.pos())).limit(NEAR).toList().stream()
                 .sorted(Comparator.comparingInt(rest::indexOf)).limit(Economy.STARTERS).toList().forEach(c -> put(out, rest, c, ChestKind.SMALL)));
         if (!secret) rest.stream().filter(c -> c.reach() == Site.Reach.HIDDEN).findFirst().ifPresent(c -> put(out, rest, c, ChestKind.GOLDEN));
-        int medical = Math.max(1, (int) Math.round(count * Economy.MEDICAL_SHARE));
+        int medical = Math.max(1, (int) Math.round(shared * Economy.MEDICAL_SHARE));
         BlockPos finale = finale(site);
         if (finale != null) {
             // One of the three nearest, not always the same.
@@ -62,8 +66,10 @@ public final class ChestDeal {
         }
 
         List<ChestKind> kinds = new ArrayList<>();
-        for (int i = (int) Math.round(count * Economy.LARGE_SHARE); i > 0; i--) kinds.add(ChestKind.LARGE);
-        for (int i = (int) Math.round(count * Economy.WEAPON_SHARE); i > 0; i--) kinds.add(ChestKind.WEAPON);
+        // The one a secret would hold.
+        if (!secret) kinds.add(ChestKind.LARGE);
+        for (int i = (int) Math.round(shared * Economy.LARGE_SHARE); i > 0; i--) kinds.add(ChestKind.LARGE);
+        for (int i = (int) Math.round(shared * Economy.WEAPON_SHARE); i > 0; i--) kinds.add(ChestKind.WEAPON);
         for (; medical > 0; medical--) kinds.add(ChestKind.MEDICAL);
         // Once the secrets have the golden chest, one out in the open is an event.
         if (secret && !kinds.isEmpty() && random.nextDouble() < Luck.chance(Economy.GOLDEN_IN_THE_OPEN, luck)) kinds.set(0, ChestKind.GOLDEN);

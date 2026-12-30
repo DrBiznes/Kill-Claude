@@ -61,7 +61,7 @@ Using it says "james already took what was in here."
 
 Checked with the thread that balanced the prices (2026-12-28, arithmetic, not played):
 
-- **Prices and the number of chests stay.** A layer has 10 chests in the open, more with luck (LOOT), whatever the party. With Greed a party of four shares what one player would have alone. That is the point: it is a harder way to play.
+- **Prices and the number of chests stay.** A layer has 14 chests, more with luck (LOOT), whatever the party. With Greed a party of four shares what one player would have alone. That is the point: it is a harder way to play.
 - **Tokens are not the limit, chests are.** Each player still earns a full income: 506 on layer 1 with two branches and the combat shrine, where all chests together cost 355 and the shop 156. After an equal share of the chests and the whole shop a player in a party of two has about 173 Tokens to spare on layer 1, in a party of four about 261.
 - **So the gamble costs more.** At 15 Tokens and 10 more each time, that spare money bought five or six gambles a layer. With a step of 20 it buys three or four (`Economy.REROLL_STEP_GREED`). Since 2026-12-29 everybody has three a layer and then pays 100, 300, 900 (COMBAT §2.2a), so with Greed the step only makes those three dearer: 15, 35, 55. The hammer's update and the shops are not changed.
 - **Chest prices are not multiplied by the party:** a golden chest for two would cost 240, more than the 200 a branch pays, and one branch must buy anything (`EconomyGameTests.oneBranchBuysAnything`).

@@ -19,6 +19,10 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.2
+- **Tokens are tighter:** it takes all three branches and the Shrine of Combat to open every chest of a layer. Chests and shops cost more.
+- **Fourteen chests a layer, nine of them small.** Legendaries are rare early and likelier with each layer; the golden chest is where to look.
+- **A branch's boss pays a bounty** when it falls, most of what its wool used to pay.
+- **The weapon shrine** seldom turns a Rare into a Legendary: 2% on layer 1, 10% on layer 3.
 - **Passed:** a branch or a layer passed is one line at the top of the screen for two or three seconds, not a title over the Keeper.
 - **Swapping with a full pack** shows both items side by side and how your stats change.
 - **Third person:** the game starts in a view from behind, with the crosshair on what you hit. V changes to first person; hold V and scroll for the camera's distance.

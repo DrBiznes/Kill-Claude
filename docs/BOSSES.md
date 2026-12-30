@@ -22,6 +22,8 @@ part off in three rounds and it is itself again. **You never kill one.** Names a
    the double jump, the starting items, and what its own branch hands out. Anything else makes it easier, never possible.
 7. **Falling costs a heart and a half and a few seconds**, not the fight. Losing is losing to the boss.
 8. 90 seconds to 2½ minutes for one player. Health +60% per extra player.
+9. **It pays a bounty when it falls:** whatever its branch has left of the 200 Tokens a branch pays, but the 10 its wool gives. That is 35 for a boss after many fights and over 100 for one after few,
+   half as much again on each further layer ([LOOT.md](LOOT.md), "Income"). Nothing to set for a new boss: put its fight in the level's `bosses`, and the level's fights decide the sum.
 
 ## 1b. Bullet hell, from the second layer on
 

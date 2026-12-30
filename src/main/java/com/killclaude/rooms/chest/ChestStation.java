@@ -3,12 +3,15 @@ package com.killclaude.rooms.chest;
 import com.killclaude.combat.gun.GunKit;
 import com.killclaude.combat.gun.GunTuning;
 import com.killclaude.combat.loot.WeaponLoot;
+import com.killclaude.director.LayerSums;
+import com.killclaude.director.LootOdds;
 import com.killclaude.director.LootRolls;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Passive;
 import com.killclaude.items.Tier;
 import com.killclaude.items.Tokens;
+import com.killclaude.layout.Layers;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundBuilder;
@@ -16,6 +19,7 @@ import com.killclaude.playground.PlaygroundItems;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.Plot;
 import com.killclaude.playground.StationButton;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -52,6 +56,9 @@ public final class ChestStation extends BasicStation {
     /** Nobody who is there: the friend who was faster. */
     private static final UUID FRIEND = new UUID(7, 7);
     private static @Nullable Row row;
+    /** Whose odds real loot has: the first layer's, until the board says otherwise. */
+    private static int layer = 1;
+
     /** For the self-test: all chests hold exactly this. */
     public static @Nullable ItemStack sample;
 
@@ -70,6 +77,9 @@ public final class ChestStation extends BasicStation {
                 holding("stack", "A stack", "in each", Holds.STACK),
                 holding("legendary", "A Legendary", "in each", Holds.LEGENDARY),
                 StationButton.toggle("prices", "They cost Tokens", () -> prices ? "YES" : "NO", player -> prices = !prices),
+                // Real loot is rarer early in a run (docs/TIERS.md §3b).
+                StationButton.toggle("layer", "Real loot of layer", () -> String.valueOf(layer), player -> layer = layer % LootOdds.LEGENDARY_BY_LAYER.length + 1),
+                StationButton.action("sums", "What a layer pays", "and costs, in chat", ChestStation::sums),
                 StationButton.toggle("greed", "Greed", () -> greed ? "ON" : "OFF", player -> {
                     greed = !greed;
                     if (row != null) row.shutForAll();
@@ -95,6 +105,33 @@ public final class ChestStation extends BasicStation {
                     row.chests.note(ChestKind.WEAPON.id, player, Component.literal("You keep running out of arrows."), WeaponLoot.Kind.WAND, false);
                     row.chests.note(ChestKind.LARGE.id, player, Component.literal("I looked. It's good."), null, true);
                 }));
+    }
+
+    /**
+     * Every world a run crosses, alone: what it pays, what its chests and shops cost, and where that misses a target (docs/LOOT.md,
+     * "The sums"). Worked out beside the game, because it builds every level, and said in the chat when it is done.
+     */
+    private static void sums(ServerPlayer player) {
+        var server = player.server;
+        var id = player.getUUID();
+        var level = player.serverLevel();
+        player.sendSystemMessage(Component.literal("Adding up every layer. It takes a moment."));
+        java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+            List<String> out = new ArrayList<>();
+            for (int number = 1; number <= Layers.ROUTE.size(); number++) {
+                for (String world : Layers.ROUTE.get(number - 1)) {
+                    LayerSums sums = LayerSums.of(level, Layers.get(world), number, 1);
+                    out.addAll(sums.lines());
+                    sums.problems().forEach(problem -> out.add("  WRONG: " + problem));
+                }
+            }
+            return out;
+        }).whenComplete((lines, failed) -> server.execute(() -> {
+            ServerPlayer here = server.getPlayerList().getPlayer(id);
+            if (here == null) return;
+            if (failed != null) here.sendSystemMessage(Component.literal("The sums failed: " + failed));
+            else lines.forEach(line -> here.sendSystemMessage(Component.literal(line)));
+        }));
     }
 
     private interface Press {
@@ -246,7 +283,7 @@ public final class ChestStation extends BasicStation {
             List<ItemStack> golden = LootRolls.roll(player, LootRolls.Source.GOLDEN_CHEST, 3, random.nextLong());
             return switch (holds) {
                 case REAL -> spot.kind().source == null ? List.of(LootRolls.one(player, LootRolls.Kind.HEALING, 1, random.nextLong()), LootRolls.one(player, LootRolls.Kind.AMMO, 1, random.nextLong()))
-                        : LootRolls.roll(player, spot.kind().source, 1, random.nextLong(), false, lean);
+                        : LootOdds.onLayer(layer, () -> LootRolls.roll(player, spot.kind().source, 1, random.nextLong(), false, lean));
                 case ONE -> List.of(golden.get(0));
                 case FOUR -> golden;
                 case STACK -> List.of(new ItemStack(Items.ARROW, 48), golden.get(1));

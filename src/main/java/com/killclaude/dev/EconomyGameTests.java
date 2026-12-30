@@ -1,56 +1,43 @@
 package com.killclaude.dev;
 
+import static com.killclaude.dev.TestKit.fakePlayer;
+import static com.killclaude.dev.TestKit.leave;
+
 import com.killclaude.KillClaude;
-import com.killclaude.director.Battle;
-import com.killclaude.enemy.Cast;
+import com.killclaude.combat.loot.LootTuning;
 import com.killclaude.director.Economy;
+import com.killclaude.director.LayerSums;
+import com.killclaude.director.LootOdds;
+import com.killclaude.director.LootRolls;
 import com.killclaude.director.Meal;
-import com.killclaude.layout.Layer;
+import com.killclaude.items.ItemTiers;
+import com.killclaude.items.Tier;
 import com.killclaude.layout.Layers;
-import com.killclaude.layout.Wings;
 import com.killclaude.rooms.chest.ChestKind;
 import com.killclaude.rooms.level.ChestDeal;
 import com.killclaude.rooms.level.Levels;
-import com.killclaude.rooms.level.LocalShop;
 import com.killclaude.rooms.level.Site;
-import com.killclaude.rooms.level.SiteLoot;
-import com.killclaude.rooms.sets.Layouts;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** What a layer pays against what it sells (docs/LOOT.md, "The sums"). Worked out from the fights as they are bought, not played. */
+/**
+ * What a layer pays against what it sells, and how rare a Legendary is (docs/LOOT.md, "The sums"; docs/TIERS.md §3b). Worked out from
+ * the fights as they are bought, the chests as they are dealt and their loot as it is rolled, not played. A new world, branch, chest
+ * or item that breaks the balance fails here. The numbers are in the log: look for {@code [economy]} and {@code [rarity]}.
+ */
 @GameTestHolder(KillClaude.MODID)
 @PrefixGameTestTemplate(false)
 public final class EconomyGameTests {
     private EconomyGameTests() {}
-
-    private static final int SEEDS = 40, BRANCHES = 2;
-
-    /** One branch, taken to its wool: coins, then all that is paid. */
-    private static double[] branch(ServerLevel level, Layer world, Wings.Wing wing, int party, Cast.Home home, double difficulty, long seed) {
-        int layer = home.layer();
-        // Where one spot has two buildings to choose from, each stands on a map of its own.
-        Site site = wing.building() ? world.maps().stream().map(map -> Levels.get(map).join()).filter(map -> map.buildings.containsKey(wing.id())).findFirst().orElseGet(() -> Levels.get(world.maps().getFirst()).join()) : wing.made() ? Layouts.get(wing.id()).join() : Levels.get(wing.id()).join();
-        Site.Building building = wing.building() ? site.buildings.get(wing.id()) : null;
-        // Won out on the land, with no door and no rooms (The Frontier's race and its shooting gallery): the wool alone.
-        if (wing.building() && building == null) return new double[] {0, Economy.wool(site, wing.id(), layer)};
-        double coins = 0, paid = Economy.wool(site, wing.id(), layer);
-        for (Site.Fight fight : site.fights) {
-            if (building != null && fight.spawns().stream().noneMatch(s -> building.inside().stream().anyMatch(box -> box.contains(s.pos())))) continue;
-            paid += Economy.pay(Economy.ROOM_PAY, layer);
-            if (!site.bosses.containsKey(fight.id())) coins += Battle.of(level, site, fight, party, difficulty, Cast.everyone(home), seed).coins();
-        }
-        if (building == null) paid += stashes(site, layer);
-        return new double[] {coins, paid};
-    }
-
-    private static double stashes(Site site, int layer) {
-        return site.supplies.stream().filter(s -> s.kind() == Site.SupplyKind.MONEY).count() * Economy.pay(Economy.STASH_PAY, layer);
-    }
 
     /** Whatever is sold once: nobody has to save for longer than one branch, so what a layer's leftover coins lose on the next one never costs anybody the big thing. */
     @GameTest(template = "empty")
@@ -62,6 +49,9 @@ public final class EconomyGameTests {
         for (int layer = 1; layer <= 4; layer++) {
             int branch = Economy.pay(Economy.BRANCH_PAY, layer), least = Economy.pay(Economy.WOOL_PAY, layer);
             for (ChestKind kind : ChestKind.values()) helper.assertTrue(Economy.chestPrice(kind, layer) < branch, kind + " on layer " + layer + " costs more than a branch pays");
+            // Dearer by kind, clearly: a large chest is three small ones, a golden one more than twice a large one.
+            helper.assertTrue(Economy.chestPrice(ChestKind.LARGE, layer) >= 2.5 * Economy.chestPrice(ChestKind.SMALL, layer) && Economy.chestPrice(ChestKind.GOLDEN, layer) >= 2.3 * Economy.chestPrice(ChestKind.LARGE, layer),
+                    "the better chests of layer " + layer + " are not clearly dearer");
             for (Meal meal : Meal.values()) {
                 double part = Economy.mealPrice(meal, layer) / (double) branch;
                 helper.assertTrue(part >= 0.05 && Economy.mealPrice(meal, layer) < least, meal + " on layer " + layer + " costs " + Math.round(100 * part) + "% of a branch");
@@ -70,57 +60,116 @@ public final class EconomyGameTests {
         helper.succeed();
     }
 
-    /** Two branches and the combat shrine buy most of a layer's chests but not all of them, on every layer and for every party. */
+    /**
+     * All three branches and the combat shrine buy every chest of a layer, with little to spare. Two branches don't, the shops come out
+     * of the same purse, and it is the same for every party, on every layer.
+     */
     @GameTest(template = "empty", batch = "levels", timeoutTicks = 400)
-    public static void aLayerPaysForMostOfIt(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void aLayerIsBoughtOutWithAllOfIt(GameTestHelper helper) {
         for (int number = 1; number <= Layers.ROUTE.size(); number++) {
-            for (String world : Layers.ROUTE.get(number - 1)) paysForMostOfIt(helper, level, Layers.get(world), number);
+            for (String world : Layers.ROUTE.get(number - 1)) {
+                for (int party : new int[] {1, 2, 4}) {
+                    LayerSums sums = LayerSums.of(helper.getLevel(), Layers.get(world), number, party);
+                    sums.lines().forEach(line -> KillClaude.LOGGER.info("[economy] {}", line));
+                    List<String> problems = sums.problems();
+                    helper.assertTrue(problems.isEmpty(), String.join("; ", problems));
+                }
+            }
         }
         helper.succeed();
     }
 
-    private static void paysForMostOfIt(GameTestHelper helper, ServerLevel level, Layer layer, int number) {
-        Cast.Home home = new Cast.Home(number, layer.id());
-        Site hub = Levels.get(layer.maps().getFirst()).join();
-        double chests = 0, shop = 0;
-        for (long seed = 0; seed < SEEDS; seed++) {
-            for (var kind : ChestDeal.deal(hub, seed, 0).values()) chests += Economy.chestPrice(kind, number) / (double) SEEDS;
-            var stock = SiteLoot.stock(hub, seed, number).values();
-            int gifts = (int) stock.stream().filter(o -> o.goods().meal() == null && o.goods().shelf() == null).count();
-            for (var offer : stock) {
-                // Of what the locals sell each player may have one, and of the seed's things all but one (Economy.shopMost): the average of those.
-                if (offer.goods().meal() == null) shop += offer.price() / (double) SEEDS * (offer.goods().shelf() == null ? Economy.shopMost(gifts) / (double) gifts : 1.0 / LocalShop.Shelf.values().length);
-            }
-        }
-        // Halfway through the layer, at the usual pace.
-        double difficulty = Economy.difficulty(1, number, 2 * number - 1, (4 * number - 2) * 1200);
-        Site.Fight shrine = new Site.Fight("shrine", Site.NEVER, List.of(), List.of(), hub.shrines.stream().filter(s -> s.kind() == Site.ShrineKind.COMBAT).findFirst().orElseThrow().spawns(),
-                Economy.COMBAT_BUDGET, Economy.COMBAT_WAVES, false, null, null);
-        for (int party : new int[] {1, 2, 4}) {
-            double coins = 0, paid = 0;
-            for (Wings.Wing wing : layer.branches()) {
-                double[] one = {0, 0};
-                for (long seed = 0; seed < SEEDS; seed++) {
-                    double[] got = branch(level, layer, wing, party, home, difficulty, seed);
-                    for (int i = 0; i < 2; i++) one[i] += got[i] / SEEDS;
+    /** What rolls for a layer's every chest find together, of each tier. */
+    private static final int ROLLS = 3000, DEALS = 60;
+    /** The most Legendaries one player may expect from opening everything a layer has: every chest, the big chest, the final boss. Layer 1 first. */
+    private static final double[] LEGENDARIES_MOST = {0.15, 0.5, 1.2};
+    /** And from a whole run of three layers: about one, for somebody who opens everything. */
+    private static final double RUN_LEAST = 0.6, RUN_MOST = 1.8;
+    /** Of what has a tier on the first layer, this much is Common or Uncommon at least. The rest is nearly all promised: the first chest, the big chest, the golden one. */
+    private static final double PLAIN_LEAST = 0.7;
+    /** The most often three gambles may turn a Rare weapon into a Legendary one on the first layer. */
+    private static final double GAMBLED_MOST = 0.1;
+
+    /**
+     * Legendaries come late and stay rare: next to none on the first layer, few on the second, and about one in a whole run for
+     * somebody who opens everything. Rolled with the real chests, so a new chest, source or row of odds is counted by itself.
+     */
+    @GameTest(template = "empty", batch = "levels", timeoutTicks = 400)
+    public static void legendariesComeLate(GameTestHelper helper) {
+        ServerPlayer player = fakePlayer(helper.getLevel());
+        double run = 0;
+        for (int number = 1; number <= Layers.ROUTE.size(); number++) {
+            int layer = number;
+            // What one of each holds, by tier.
+            Map<String, double[]> holds = LootOdds.onLayer(layer, () -> {
+                Map<String, double[]> out = new java.util.LinkedHashMap<>();
+                for (ChestKind kind : List.of(ChestKind.SMALL, ChestKind.WEAPON, ChestKind.LARGE, ChestKind.GOLDEN)) out.put(kind.getSerializedName(), tiers(player, kind.source, false, false));
+                out.put("first", tiers(player, ChestKind.SMALL.source, true, false));
+                // One of three is taken: the best, for whoever counts Legendaries.
+                out.put("big", tiers(player, LootRolls.Source.BIG_CHEST, false, true));
+                out.put("boss", tiers(player, LootRolls.Source.EXAM, false, false));
+                return out;
+            });
+            holds.forEach((what, tiers) -> KillClaude.LOGGER.info("[rarity] layer {}, one {}: {}", layer, what, line(tiers)));
+            for (String world : Layers.ROUTE.get(number - 1)) {
+                Site hub = Levels.get(Layers.get(world).maps().getFirst()).join();
+                double[] all = new double[Tier.values().length];
+                Map<ChestKind, Double> dealt = new EnumMap<>(ChestKind.class);
+                for (long seed = 0; seed < DEALS; seed++) for (ChestKind kind : ChestDeal.deal(hub, seed, 0).values()) dealt.merge(kind, 1.0 / DEALS, Double::sum);
+                // A medical chest holds nothing with a tier.
+                dealt.forEach((kind, count) -> add(all, holds.getOrDefault(kind.getSerializedName(), new double[all.length]), count));
+                add(all, holds.get("big"), 1);
+                add(all, holds.get("boss"), 1);
+                // The first chest of a run is one of the first layer's small ones.
+                if (layer == 1) {
+                    add(all, holds.get("first"), 1);
+                    add(all, holds.get("small"), -1);
                 }
-                KillClaude.LOGGER.info("[economy] {} {}, party of {}: {} in coins, {} paid", layer.id(), wing.id(), party, Math.round(one[0]), Math.round(one[1]));
-                double worth = (one[0] + one[1]) / Economy.pay(Economy.BRANCH_PAY, number);
-                helper.assertTrue(worth > 0.95 && worth < 1.15, layer.id() + " " + wing.id() + ", party of " + party + ": pays " + Math.round(100 * worth) + "% of what a branch should");
-                coins += one[0] / layer.branches().size();
-                paid += one[1] / layer.branches().size();
+                double tiered = 0;
+                for (double count : all) tiered += count;
+                double legendary = all[Tier.LEGENDARY.ordinal()], plain = (all[Tier.COMMON.ordinal()] + all[Tier.UNCOMMON.ordinal()]) / tiered;
+                KillClaude.LOGGER.info("[rarity] {} (layer {}), everything opened: {}", world, layer, line(all));
+                helper.assertTrue(legendary <= LEGENDARIES_MOST[Math.min(layer, LEGENDARIES_MOST.length) - 1], world + " on layer " + layer + " gives " + String.format(Locale.ROOT, "%.2f", legendary) + " Legendaries to whoever opens everything");
+                if (layer == 1) helper.assertTrue(plain >= PLAIN_LEAST, world + ": only " + Math.round(100 * plain) + "% of the first layer's finds are Common or Uncommon");
+                run += legendary / Layers.ROUTE.get(number - 1).size();
             }
-            double start = Economy.pay(Economy.COMBAT_PAY, number);
-            for (long seed = 0; seed < SEEDS; seed++) start += Battle.of(level, hub, shrine, party, Economy.difficulty(1, number, 2 * number - 2, (4 * number - 4) * 1200), Cast.everyone(home), seed).coins() / (double) SEEDS;
-            double shrinePays = start;
-            // What the main area keeps for whoever solves something there.
-            start += stashes(hub, number);
-            double all = start + BRANCHES * (coins + paid);
-            KillClaude.LOGGER.info("[economy] {}, party of {}: shrine {}, a branch {} + {}, a layer {}; chests cost {}, the shop {}: it pays for {}", layer.id(), party, Math.round(shrinePays),
-                    Math.round(coins), Math.round(paid), Math.round(all), Math.round(chests), Math.round(shop), Math.round(100 * all / (chests + shop)) + "%");
-            helper.assertTrue(all > 0.7 * (chests + shop) && all < 1.1 * (chests + shop), layer.id() + ", party of " + party + ": earns " + Math.round(all) + " of " + Math.round(chests + shop));
-            helper.assertTrue(shrinePays >= Economy.STARTERS * Economy.chestPrice(ChestKind.SMALL, number), layer.id() + ": the shrine doesn't pay for the chests beside it");
         }
+        leave(player);
+        KillClaude.LOGGER.info("[rarity] a whole run, everything opened: {} Legendaries", String.format(Locale.ROOT, "%.2f", run));
+        helper.assertTrue(run >= RUN_LEAST && run <= RUN_MOST, "a whole run gives " + String.format(Locale.ROOT, "%.2f", run) + " Legendaries to whoever opens everything");
+
+        // The weapon shrine: every gamble a layer allows at its fair price, on a Rare weapon.
+        for (int layer = 1; layer <= LootTuning.REROLL_LEGENDARY_CHANCE.length; layer++) {
+            double gambled = 1 - Math.pow(1 - LootTuning.REROLL_LEGENDARY_CHANCE[layer - 1], Economy.REROLL_FAIR);
+            KillClaude.LOGGER.info("[rarity] layer {}: {} gambles make a Rare weapon Legendary {}% of the time", layer, Economy.REROLL_FAIR, Math.round(100 * gambled));
+            if (layer == 1) helper.assertTrue(gambled <= GAMBLED_MOST, "three gambles on layer 1 make a Legendary " + Math.round(100 * gambled) + "% of the time");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * How many things of each tier one roll of this source gives, on average.
+     *
+     * @param first the first chest of a run
+     * @param best  count only the best of them, as for a chest that lets one be taken
+     */
+    private static double[] tiers(ServerPlayer player, LootRolls.Source source, boolean first, boolean best) {
+        double[] out = new double[Tier.values().length];
+        for (int i = 0; i < ROLLS; i++) {
+            List<Tier> found = LootRolls.roll(player, source, 1, 7919L * i + source.ordinal(), first, null).stream().map(ItemTiers::of).filter(Objects::nonNull).toList();
+            if (best) found = found.stream().max(Tier::compareTo).map(List::of).orElse(List.of());
+            for (Tier tier : found) out[tier.ordinal()] += 1.0 / ROLLS;
+        }
+        return out;
+    }
+
+    private static void add(double[] to, double[] more, double times) {
+        for (int i = 0; i < to.length; i++) to[i] += more[i] * times;
+    }
+
+    private static String line(double[] tiers) {
+        StringBuilder out = new StringBuilder();
+        for (Tier tier : Tier.values()) out.append(out.isEmpty() ? "" : ", ").append(String.format(Locale.ROOT, "%.3f", tiers[tier.ordinal()])).append(' ').append(tier.name().toLowerCase(Locale.ROOT));
+        return out.toString();
     }
 }

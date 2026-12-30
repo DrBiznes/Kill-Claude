@@ -63,6 +63,14 @@ public final class WeaponLootGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void carriedLootRolls(GameTestHelper helper) {
+        // As deep in a run as the odds get, whatever run another test has going.
+        LootOdds.onLayer(LootOdds.LEGENDARY_BY_LAYER.length, () -> {
+            carriedLootRollsAtDepth(helper);
+            return null;
+        });
+    }
+
+    private static void carriedLootRollsAtDepth(GameTestHelper helper) {
         for (LootRolls.Kind kind : new LootRolls.Kind[] {LootRolls.Kind.ITEM}) {
             for (int grade = 1; grade <= 3; grade++) {
                 Map<Tier, Integer> counts = new EnumMap<>(Tier.class);
@@ -110,6 +118,14 @@ public final class WeaponLootGameTests {
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
     public static void weaponLootRolls(GameTestHelper helper) {
+        // As deep in a run as the odds get, whatever run another test has going.
+        LootOdds.onLayer(LootOdds.LEGENDARY_BY_LAYER.length, () -> {
+            weaponLootRollsAtDepth(helper);
+            return null;
+        });
+    }
+
+    private static void weaponLootRollsAtDepth(GameTestHelper helper) {
         RandomSource random = RandomSource.create(42);
         Set<String> seen = new HashSet<>();
         for (int tier = 1; tier <= 3; tier++) {

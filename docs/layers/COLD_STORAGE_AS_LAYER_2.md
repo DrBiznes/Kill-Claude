@@ -5,7 +5,7 @@ Everything below is what the move takes, found on 2026-12-28 by reading the code
 
 ## 1. What the trial said
 
-It compiled, and all required tests passed but one, `aLayerPaysForMostOfIt`:
+It compiled, and all required tests passed but one, `aLayerPaysForMostOfIt` (since 0.2.2 `aLayerIsBoughtOutWithAllOfIt`, with other targets):
 
 | A party of one on layer 2 | Earns | Of what it sells |
 |---|---|---|

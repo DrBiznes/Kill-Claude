@@ -33,7 +33,7 @@ public enum LocalShop {
     }
 
     /** On layer 1. */
-    public static final int SPECIAL_PRICE = 60, THREE_PRICE = 50, FIVE_PRICE = 85, PAIR_PRICE = 60;
+    public static final int SPECIAL_PRICE = 70, THREE_PRICE = 55, FIVE_PRICE = 95, PAIR_PRICE = 70;
 
     public final Passive special;
     public final int bundle;

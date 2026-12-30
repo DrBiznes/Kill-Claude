@@ -7,8 +7,8 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What a layer pays and what its chests cost, in Tokens, and how fast it gets harder. First guesses, mirrored in
- * docs/LOOT.md; change both together. The sums are tested in dev/EconomyGameTests.
+ * What a layer pays and what its chests cost, in Tokens, and how fast it gets harder. Mirrored in docs/LOOT.md; change both
+ * together. The sums are tested in dev/EconomyGameTests, which fails when a layer can be bought out too soon.
  */
 public final class Economy {
     private Economy() {}
@@ -33,25 +33,31 @@ public final class Economy {
         return first * Math.pow(MORE_PER_LAYER, Math.max(0, layer - 1));
     }
 
-    // Chests: the price each player pays for their own loot, on layer 1.
-    public static final int SMALL_PRICE = 15, WEAPON_PRICE = 35, MEDICAL_PRICE = 15, LARGE_PRICE = 45, GOLDEN_PRICE = 120;
+    // Chests: the price each player pays for their own loot, on layer 1. Since 0.2.2 all of a layer's chests cost a little less than
+    // its three branches and the combat shrine pay together (docs/LOOT.md, "The sums"). The golden one stays under what one branch pays.
+    public static final int SMALL_PRICE = 25, WEAPON_PRICE = 55, MEDICAL_PRICE = 25, LARGE_PRICE = 75, GOLDEN_PRICE = 190;
 
     public static int chestPrice(ChestKind kind, int layer) {
         return price(kind.price, layer);
     }
 
-    /** Chests in the open in every layer, at a few of its many spots, and with a lucky party up to {@code MORE_CHESTS} more: one for each point of luck. */
-    public static final int CHESTS = 10, MORE_CHESTS = 4;
-    /** Of the chests in the open. What is left is small, and that is about half. */
-    public static final double LARGE_SHARE = 1 / 6.0, WEAPON_SHARE = 0.2, MEDICAL_SHARE = 0.12;
-    /** How often one of the large ones is golden, on a map whose secrets hold the golden chest. */
-    public static final double GOLDEN_IN_THE_OPEN = 0.1;
+    /**
+     * Chests in every layer, the best two among them (a golden and a large one, in secrets where the map has them), at a few of its
+     * many spots. With a lucky party up to {@code MORE_CHESTS} more: one for each point of luck.
+     */
+    public static final int CHESTS = 14, MORE_CHESTS = 4;
+    /** The best two: they are not dealt by share. */
+    public static final int BEST = 2;
+    /** Of the other chests. What is left is small, and that is three in four: nine of twelve, with one large, one weapon and one medical chest. */
+    public static final double LARGE_SHARE = 1 / 12.0, WEAPON_SHARE = 1 / 12.0, MEDICAL_SHARE = 0.1;
+    /** How often the large one in the open is golden, on a map whose secrets hold the golden chest. */
+    public static final double GOLDEN_IN_THE_OPEN = 0.05;
     /** This many small chests always stand at the open spots nearest the combat shrine. */
     public static final int STARTERS = 3;
 
     // The shop: you see what you get, so one thing costs about what a small or large chest does.
     // By tier, Common first.
-    private static final int[] SHOP_WEAPON = {20, 35, 55, 100}, SHOP_ITEM = {15, 20, 40, 80};
+    private static final int[] SHOP_WEAPON = {25, 40, 65, 120}, SHOP_ITEM = {20, 30, 50, 100};
 
     /**
      * Of the things the seed puts in a shop, each player may buy this many (james, 2026-12-29: "you should only be able to buy two of
@@ -69,7 +75,7 @@ public final class Economy {
         return price(prices[tier == null ? 0 : tier.ordinal()], layer);
     }
 
-    // The canteen: a helping costs what a small chest does, so you choose between the two.
+    // The canteen: a helping costs a little less than a small chest, so you choose between the two.
     public static final int BREAD_PRICE = 15, STEAK_PRICE = 20, PATCH_PRICE = 15;
 
     public static int mealPrice(Meal meal, int layer) {
@@ -96,11 +102,19 @@ public final class Economy {
         return price((int) Math.min(100_000, REROLL_STEEP * Math.pow(REROLL_STEEPER, Math.min(uses - REROLL_FAIR, 8))), layer);
     }
 
-    // The combat shrine: with what its enemies drop, about three small chests.
-    public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 20;
+    // The combat shrine: with what its enemies drop, the three small chests beside it.
+    public static final int COMBAT_BUDGET = 14, COMBAT_WAVES = 3, COMBAT_PAY = 25;
 
-    // Branches: the main income. The wool pays at least this, and more where there is less to fight.
+    // Branches: the main income. Its end, the boss and the wool together, pays at least WOOL_PAY, and more where there is less to fight.
     public static final int ROOM_PAY = 8, WOOL_PAY = 45, STASH_PAY = 15;
+    /**
+     * What the wool itself still pays once the branch's boss has paid its bounty: the boss hands over the rest of what the end of the
+     * branch is worth, the moment it falls ({@link #bounty}).
+     */
+    public static final int WOOL_ALONE = 10;
+
+    /** The most the live director may put up for one player in a layer, in bets and deals (ai/Purse). Not in the sums: it is his to give. */
+    public static final int DIRECTOR_MOST = 70;
 
     /** All a finished branch pays each player, whatever it is made of: rooms, stashes, coins, and the wool with whatever is left of it. */
     public static final int BRANCH_PAY = 200;
@@ -156,6 +170,24 @@ public final class Economy {
         // A branch won out on the land, as a race is, has no rooms and no enemies: its wool is all it pays.
         if (main(site) && !site.buildings.containsKey(wing)) return (int) Math.round(more(BRANCH_PAY, layer));
         return (int) Math.round(more(Branch.of(site, main(site) ? site.buildings.get(wing) : null).wool(), layer));
+    }
+
+    /**
+     * What the boss of this branch pays each player when it falls: all that the end of the branch is worth but {@link #WOOL_ALONE}. So a
+     * branch that is mostly its boss pays mostly through its boss, and every branch still pays {@link #BRANCH_PAY} in all.
+     */
+    public static int bounty(Site site, String wing, int layer) {
+        return Math.max(0, wool(site, wing, layer) - pay(WOOL_ALONE, layer));
+    }
+
+    /**
+     * The branch a boss fight ends, or null: on a map the building it is fought in, in a level of its own the one whose wool lies there.
+     * A level with the wools of two branches has no boss that pays for either.
+     */
+    public static @Nullable String branchOf(Site site, Site.Fight fight) {
+        if (!site.bosses.containsKey(fight.id())) return null;
+        if (main(site)) return site.buildings.entrySet().stream().filter(b -> inside(b.getValue(), fight)).map(java.util.Map.Entry::getKey).findFirst().orElse(null);
+        return site.wools.size() == 1 ? site.wools.keySet().iterator().next() : null;
     }
 
     /** What an enemy outside of a planned fight pays, such as one that a boss calls. Little, because a boss calls as many as the fight is long. */

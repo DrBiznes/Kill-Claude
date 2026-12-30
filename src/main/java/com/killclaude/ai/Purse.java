@@ -13,7 +13,7 @@ final class Purse {
     /** Between two cards. When someone tries out one card, there is no end of them. */
     static final int GAP = 150 * 20, REHEARSAL_GAP = 8 * 20;
     /** Tokens he may put up for one player in a layer, on the first ({@link Economy#pay}). */
-    static final int TOKENS = 70;
+    static final int TOKENS = Economy.DIRECTOR_MOST;
 
     @Saved(Director.PART)
     final List<Card> hand;

@@ -256,18 +256,18 @@ public final class LevelGameTests {
             Site hub = Levels.get(map).join();
             helper.assertTrue(hub.shrines.stream().map(Site.Shrine::kind).distinct().count() == 2, map + " lacks a shrine");
             Set<String> used = new HashSet<>();
-            // The best two are behind moves, on top of the spots, and now and then one in the open is golden too.
+            // The best two are behind moves where the map has secrets, and then now and then one in the open is golden too.
             boolean secrets = hub.secrets.stream().map(Site.Secret::move).distinct().count() >= 2;
             for (long seed = 0; seed < 500; seed++) {
                 Map<Site.ChestSpot, ChestKind> dealt = ChestDeal.deal(hub, seed, 0);
                 long small = dealt.values().stream().filter(s -> s == ChestKind.SMALL).count(), golden = dealt.values().stream().filter(s -> s == ChestKind.GOLDEN).count();
-                helper.assertTrue(dealt.size() == Economy.CHESTS + (secrets ? 2 : 0), map + " seed " + seed + " fills " + dealt.size());
+                helper.assertTrue(dealt.size() == Economy.CHESTS, map + " seed " + seed + " fills " + dealt.size());
                 helper.assertTrue(small >= Economy.STARTERS && (secrets ? golden >= 1 && golden <= 2 : golden == 1) && dealt.values().containsAll(List.of(ChestKind.LARGE, ChestKind.WEAPON, ChestKind.MEDICAL)), map + " seed " + seed + " deals " + dealt.values());
                 helper.assertTrue(dealt.equals(ChestDeal.deal(hub, seed, 0)), map + " seed " + seed + " deals two ways");
                 dealt.keySet().forEach(c -> used.add(c.id()));
                 helper.assertTrue(ChestDeal.deal(hub, seed, 1).size() == dealt.size() + 1 && ChestDeal.deal(hub, seed, 9).size() == dealt.size() + Economy.MORE_CHESTS, map + " seed " + seed + ": luck brings the wrong number");
             }
-            helper.assertTrue(hub.chestSpots.size() >= 3 * Economy.CHESTS, map + " has only " + hub.chestSpots.size() + " spots, so its chests stand where they stood last time");
+            helper.assertTrue(hub.chestSpots.size() >= 2 * Economy.CHESTS, map + " has only " + hub.chestSpots.size() + " spots, so its chests stand where they stood last time");
             helper.assertTrue(used.size() == hub.chestSpots.size() + hub.secrets.size(), map + " never uses some spots");
         }
         helper.succeed();

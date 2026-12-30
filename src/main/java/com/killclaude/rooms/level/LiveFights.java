@@ -269,6 +269,7 @@ final class LiveFights {
         for (String door : fight.opens()) live.openDoor(door);
         live.chests().appearAfter(fight.id());
         if (fight.onClear() != null) fight.onClear().accept(live);
+        run.bossDown(live, fight);
         run.roomCleared(!place(battle).equals(run.hub().site.id), here);
     }
 

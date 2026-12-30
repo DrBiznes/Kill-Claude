@@ -1013,7 +1013,9 @@ public final class Run {
         }
         if (hub.site.buildings.containsKey(wing)) hub.openDoor("gate_" + wing);
         reviveAll();
-        pay(RunEvent.Pay.BRANCH, Economy.wool(site.site, wing, layer()), Component.translatable("killclaude.wool", Wings.get(wing).title()));
+        // Less what its boss paid already.
+        int wool = Economy.wool(site.site, wing, layer()) - site.facts().count(BOUNTY, wing);
+        if (wool > 0) pay(RunEvent.Pay.BRANCH, wool, Component.translatable("killclaude.wool", Wings.get(wing).title()));
         site.set(site.site.wools.get(wing), Blocks.AIR.defaultBlockState());
         Site.Stand stand = site.site.stands.get(wing);
         if (stand != null) {
@@ -1137,6 +1139,27 @@ public final class Run {
 
     public boolean bigChestOpen() {
         return progress.bigChestOpen;
+    }
+
+    /** In a place's facts: what the bosses of a branch have paid so far, so that its wool pays the rest and no more. */
+    private static final String BOUNTY = "bounty";
+
+    /**
+     * A boss of a branch is down: it pays its bounty at once, most of what the end of the branch is worth (docs/LOOT.md, "Income").
+     * Where a branch has two, each pays half. A boss fought again in a branch that is done pays nothing.
+     */
+    public void bossDown(LiveSite site, Site.Fight fight) {
+        String wing = Economy.branchOf(site.site, fight);
+        if (wing == null || stage() || progress.isDone(wing) || !dealt.containsValue(wing)) return;
+        long bosses = site.site.fights.stream().filter(other -> wing.equals(Economy.branchOf(site.site, other))).count();
+        int bounty = (int) (Economy.bounty(site.site, wing, layer()) / Math.max(1, bosses));
+        if (bounty <= 0) return;
+        site.facts().add(BOUNTY, wing, bounty);
+        pay(RunEvent.Pay.BOSS, bounty, Component.translatable("killclaude.loot.bounty"));
+        for (ServerPlayer player : site.playersHere()) {
+            level.sendParticles(player, net.minecraft.core.particles.ParticleTypes.WAX_ON, true, player.getX(), player.getY() + 1, player.getZ(), 24, 0.6, 0.8, 0.6, 0.2);
+            player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.6f);
+        }
     }
 
     /** Whether this branch is done: its wool is in somebody's hands or on the monument. */

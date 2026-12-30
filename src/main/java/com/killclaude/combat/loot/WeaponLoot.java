@@ -357,9 +357,9 @@ public final class WeaponLoot {
 
     /** A different weapon, of the same tier or one higher (COMBAT §2.2a), and none they carry as long as there is another. */
     public static Entry reroll(@Nullable Player player, ItemStack offered, int layer, RandomSource random) {
-        double[] chances = LootTuning.REROLL_UPGRADE_CHANCE;
         Tier tier = java.util.Objects.requireNonNullElse(ItemTiers.of(offered), Tier.COMMON);
         Tier[] tiers = Tier.values();
+        double[] chances = tier == Tier.RARE ? LootTuning.REROLL_LEGENDARY_CHANCE : LootTuning.REROLL_UPGRADE_CHANCE;
         if (tier.ordinal() + 1 < tiers.length && random.nextDouble() < chances[Math.clamp(layer, 1, chances.length) - 1]) {
             tier = tiers[tier.ordinal() + 1];
         }

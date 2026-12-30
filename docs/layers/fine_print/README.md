@@ -500,7 +500,7 @@ After 0.1.0, and after james has seen this page. One part, one pull request, eac
 6. **Next:** james plays it, and what comes out of that goes first.
 7. The Loose Leaf in the land (§5), Wormholes, the detail pass, and a review by somebody who built none of it.
 
-**Its numbers in a run:** `aLayerPaysForMostOfIt` wants 70 to 110%. The test passes with the three branches there are.
+**Its numbers in a run:** `EconomyGameTests.aLayerIsBoughtOutWithAllOfIt` wants all three branches and the shrine to buy 100 to 115% of the chests ([LOOT](../../LOOT.md), "The sums"). The test passes with the three branches there are.
 
 ## 14. What is known and what isn't
 

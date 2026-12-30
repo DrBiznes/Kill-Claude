@@ -41,9 +41,9 @@ The random shop sells what the seed likes. **This one always has the same kind o
 
 | Shelf | What | Price on layer 1 |
 |---|---|---|
-| **The house special** | One item that is found nowhere else, always there | 60 |
-| **The bundle** | A stack of one Common. The seed picks which, of three | 50 for three, 85 for five |
-| **The pair** | Two of one Uncommon. The seed picks which, of three | 60 |
+| **The house special** | One item that is found nowhere else, always there | 70 |
+| **The bundle** | A stack of one Common. The seed picks which, of three | 55 for three, 95 for five |
+| **The pair** | Two of one Uncommon. The seed picks which, of three | 70 |
 
 **One thing for each player, in each of these shops.** Once you have bought, the other two are closed to you. Prices rise with the layer as everywhere (`Economy.price`). A bundle or a pair that the host has not unlocked is passed over for the next in its list ([UNLOCKS.md](UNLOCKS.md)).
 
@@ -66,8 +66,8 @@ The random shop sells what the seed likes. **This one always has the same kind o
 | **Quick Draw** | Rare | Your first hit after 3 seconds without one deals 60% more. Every pellet of that shot counts; burns and other items' hits don't reset it | Linear. **Claude's call:** the design proposed Uncommon, but every shop special is Rare and costs the same |
 
 **Why it doesn't take over the run:**
-- One purchase in each layer is at most three in a run, against about ten chests in every layer.
-- It costs Tokens a chest would have cost. Two chosen Uncommons cost what one large chest and a small one do.
+- One purchase in each layer is at most three in a run, against fourteen chests in every layer.
+- It costs Tokens a chest would have cost, and since 0.2.2 a layer's Tokens don't buy every chest ([LOOT.md](LOOT.md), "The sums"): what you buy here is a chest left shut. Two chosen Uncommons cost about what a large chest does.
 - You know the special before the run, but not the bundle or the pair.
 - **A special comes from nowhere else:** no chest, no shrine, no gift or swap from the director, and the trade-in machine (COMBAT §2.2b) neither takes nor shows one (`Passive.shopOnly`).
 

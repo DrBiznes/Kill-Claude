@@ -258,7 +258,7 @@ The combat and the mountain shrine say "Free" under their names.
 
 | | Update | Gamble |
 |---|---|---|
-| What you get | The same weapon at this layer's version, for certain | A random weapon of the same tier, or one tier higher, at this layer's version |
+| What you get | The same weapon at this layer's version, for certain | A random weapon of the same tier, or one tier higher, at this layer's version. Higher 25, 30 and 35% of the time by layer; from Rare to Legendary 2, 5 and 10% ([TIERS](TIERS.md) §3b) |
 | Price on layer 1's scale | 20 Tokens for each version it goes up | 15, 25, 35 Tokens for your first three on that layer. Then 100, 300, 900 |
 | Takes | Any weapon, books and starting ones too | Guns, melee weapons and wands. No books, and no starting weapon |
 

@@ -56,7 +56,7 @@ A branch built as a job of its own (BRANCH_JOBS) takes its world's first place.
 
 | Claude's side does | When | Until then |
 |---|---|---|
-| **Choosing between the two worlds by seed: built.** A run saves its choice (`Layers.draw`) | Done. `aLayerPaysForMostOfIt` checks that a world pays for 70 to 110% of what it sells: Cold Storage 86%, with the locals' shops | |
+| **Choosing between the two worlds by seed: built.** A run saves its choice (`Layers.draw`) | Done. `EconomyGameTests.aLayerIsBoughtOutWithAllOfIt` checks that a world's three branches and shrine buy 100 to 115% of its chests, and two of them no more than 82% ([LOOT](../LOOT.md), "The sums") | |
 | **Enemies per world: built,** and so are Drift and Cold Start (ENEMIES §4). The cast goes by the world's id, so **your `Layer` must be called exactly what `Cast.LISTS` calls it.** Then a fight there gets the right enemies by itself | In the trunk soon after 2026-12-27. No `DriftEntity` in your checkout? Take the trunk in again | The stand-ins your page names |
 | A sky of its own for each world, as Cold Storage's night (`client/sky/NightSky`: stars, aurora, moonlight) | Done | `levelViews` always shows daylight: look at `roomShots` too |
 | Models, final bosses, the sled, the diving bell | On request, OTHER_AGENTS §4 | Stand-ins |
