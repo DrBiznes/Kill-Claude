@@ -124,7 +124,7 @@ The numbers below are Claude's call.
 wool was taken, and a boss gave nothing anybody saw. Now the boss hands over what its branch has left, in gold in the chat with a chime and a burst of sparks: "+93 Tokens: Boss bounty".
 - **The less a branch has to fight on the way, the more its boss is worth:** 35 for the boss of Containment, whose rooms pay 108 in coins, and 106 for the Drop Tower's. On layer 3, 78 to 319. So the enemies and the boss
   of a branch are one sum, and neither can be farmed against the other.
-- **The 200 stay** (**Claude's call**). A longer or harder branch pays no more: each finished branch makes the run harder by the same step, so each is worth the same, nobody picks one for its money, and a new one needs no balancing.
+- **The 200 stay** (**Decided**, james, 2026-12-30: "All branches can pay 200 that's fine"). A branch without a boss to kill, as The Lighthouse and the sled courses, pays the same 200 on finishing it ("regardless of if there's a boss you kill"): its wool pays what a bounty would have. A longer or harder branch pays no more: each finished branch makes the run harder by the same step, so each is worth the same, nobody picks one for its money, and a new one needs no balancing.
 - A branch with two bosses pays half from each. One without a boss in the level's list (The Lighthouse, the sled courses, The Frontier's games) pays all of it with the wool, as before.
 - **In code:** `Economy.bounty`, `Run.bossDown` from `LiveFights.finish`. What was paid is a fact of the place (`bounty`), so the wool pays the rest and no more, also after a save.
 
