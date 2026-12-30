@@ -27,6 +27,7 @@ public final class ChestClient {
             event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, KcIds.id("chest_card"), ChestHand::card);
         });
         NeoForge.EVENT_BUS.addListener(ChestLight::shafts);
+        com.killclaude.camera.client.CameraClient.pull(ChestHand::lookFor);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (InputEvent.InteractionKeyMappingTriggered event) -> ChestHand.onClick(event));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> {
             ChestViews.tick();

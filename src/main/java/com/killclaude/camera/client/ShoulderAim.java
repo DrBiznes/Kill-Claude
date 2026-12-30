@@ -44,7 +44,7 @@ final class ShoulderAim {
     /** The eyes' line ends this much short of what the crosshair is on before that is shown. */
     private static final double SHORT = 0.4;
 
-    /** Who turns the look to something beside the crosshair: the Hookshot ({@link CameraClient#pull}). */
+    /** Who turns the look to something else than what stops a shot under the crosshair ({@link CameraClient#pull}). */
     static final List<CameraClient.Pull> PULLS = new ArrayList<>();
 
     private static @Nullable CameraType before;
@@ -111,11 +111,14 @@ final class ShoulderAim {
         // From beside the player on: what stands between the camera and them is not aimed at.
         Seen middle = seen(player, camera.add(way.scale(Math.max(0, eye.subtract(camera).dot(way)) + NEAR)), way, FAR, true);
         Vec3 on = middle.at;
+        double nearest = 2, far = middle.at.distanceTo(camera);
         for (CameraClient.Pull pull : PULLS) {
-            Vec3 pulled = pull.at(player, camera, way, middle.block, middle.somebody);
+            Vec3 pulled = pull.at(player, camera, way, middle.block, middle.somebody, far);
             if (pulled == null || pulled.distanceToSqr(eye) < 0.25) continue;
+            double off = 1 - pulled.subtract(camera).normalize().dot(way);
+            if (off >= nearest) continue;
+            nearest = off;
             on = pulled;
-            break;
         }
         Vec3 to = on.subtract(eye);
         float wantYaw = yaw + Mth.wrapDegrees(yawOf(to) - yaw), wantPitch = pitchOf(to);

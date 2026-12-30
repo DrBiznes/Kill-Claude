@@ -115,6 +115,22 @@ final class TubeBoard {
         return null;
     }
 
+    /** Seen from behind: the point of a station's map that the middle of the picture is on, for the player to look at (docs/CAMERA.md §3). */
+    static @Nullable Vec3 lookFor(net.minecraft.client.player.LocalPlayer player, Vec3 camera, Vec3 way, @Nullable BlockPos on, boolean somebody, double far) {
+        Minecraft mc = Minecraft.getInstance();
+        TubeNet net = mc.level == null || mc.screen != null || somebody || player.isSpectator() || player.isPassenger() ? null : TubeNets.of(mc.level);
+        if (net == null) return null;
+        for (TubeNet.Stop stop : net.stops()) {
+            if (stop.feet().distanceToSqr(player.position()) > 81) continue;
+            Vec3 at = TubeMap.meets(stop, camera, way);
+            if (at == null) continue;
+            Vec3 there = TubeStation.map(stop).add(stop.right().scale(at.x)).add(0, at.y, 0);
+            // Not through a wall. What the map hangs on is right behind it.
+            if (there.distanceTo(camera) < far + 0.5) return there;
+        }
+        return null;
+    }
+
     /** Before the weapons, which would swing or shoot instead. */
     static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();

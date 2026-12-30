@@ -64,7 +64,7 @@ public final class CameraClient {
 
     private static boolean ready, chosen;
     /** False for a robot, whose key presses should not become what the next person finds. */
-    private static boolean keeps = true;
+    private static boolean keeps = true, robotBehind;
     /** V: it is down, a press waits for its release, and the wheel was turned meanwhile. */
     private static boolean wasDown, pressed, wheeled;
 
@@ -93,7 +93,7 @@ public final class CameraClient {
             ShoulderAim.release();
             SideView.INSTANCE.reset();
         });
-        bus.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> ShoulderView.INSTANCE.set(keeps && CameraOptions.behind()));
+        bus.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> ShoulderView.INSTANCE.set(keeps ? CameraOptions.behind() : robotBehind));
         bus.addListener((ClientPlayerNetworkEvent.Clone event) -> {
             SideView.INSTANCE.reset();
             ShoulderAim.release();
@@ -241,10 +241,11 @@ public final class CameraClient {
         return ShoulderView.INSTANCE.on();
     }
 
-    /** A robot plays: through its own eyes until it presses V, and nothing it changes is kept. */
-    public static void robot() {
+    /** A robot plays: in the view its script was written for until it presses V, and nothing it changes is kept. */
+    public static void robot(boolean behind) {
         keeps = false;
-        ShoulderView.INSTANCE.set(false);
+        robotBehind = behind;
+        ShoulderView.INSTANCE.set(behind);
     }
 
     /** The server has turned the player to look somewhere. Seen from behind, the crosshair goes onto that. */
@@ -253,8 +254,9 @@ public final class CameraClient {
     }
 
     /**
-     * Something that is aimed with help: the Hookshot takes the anchor nearest the crosshair, not only one right under it. Seen from behind, the
-     * player's look is what everything aims by, so whoever helps says here where it should go.
+     * Something that isn't aimed at the plain way. The Hookshot takes the anchor nearest the crosshair, not only one right under it. A chest's
+     * items and the map of the mail tubes float where nothing stops a shot. Seen from behind, the player's look is what everything aims and clicks
+     * by, so whoever is like that says here where the look should go.
      */
     @FunctionalInterface
     public interface Pull {
@@ -262,9 +264,16 @@ public final class CameraClient {
          * @param camera   where the camera is, and {@code way} the way it looks
          * @param on       the block the middle of the picture is on, if any
          * @param somebody whether it is on somebody
-         * @return where the player should look instead of at what the middle of the picture is on, or null
+         * @param far      how far from the camera that is
+         * @return where the player should look instead, or null. Of several the one nearest the middle of the picture counts
          */
-        @org.jetbrains.annotations.Nullable Vec3 at(LocalPlayer player, Vec3 camera, Vec3 way, @org.jetbrains.annotations.Nullable net.minecraft.core.BlockPos on, boolean somebody);
+        @org.jetbrains.annotations.Nullable Vec3 at(LocalPlayer player, Vec3 camera, Vec3 way, @org.jetbrains.annotations.Nullable net.minecraft.core.BlockPos on, boolean somebody, double far);
+    }
+
+    /** Where the camera's line goes into a box that floats in the world, a little inside it, or null if something is before it. */
+    public static @org.jetbrains.annotations.Nullable Vec3 into(net.minecraft.world.phys.AABB box, Vec3 camera, Vec3 way, double far) {
+        Vec3 in = box.contains(camera) ? camera : box.clip(camera, camera.add(way.scale(far))).orElse(null);
+        return in == null ? null : in.lerp(box.getCenter(), 0.25);
     }
 
     public static void pull(Pull pull) {

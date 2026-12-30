@@ -81,7 +81,7 @@ final class HookClient {
     }
 
     /** Seen from behind: where the look should go so that the hook takes what is nearest the crosshair ({@link HookAim#lookFor}). */
-    static @Nullable Vec3 lookFor(LocalPlayer player, Vec3 camera, Vec3 way, @Nullable BlockPos on, boolean somebody) {
+    static @Nullable Vec3 lookFor(LocalPlayer player, Vec3 camera, Vec3 way, @Nullable BlockPos on, boolean somebody, double far) {
         return holding(player) ? HookAim.lookFor(player, anchors, camera, way, on, somebody) : null;
     }
 
