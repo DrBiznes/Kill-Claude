@@ -90,7 +90,8 @@ public final class Homestead {
             plot("tube_yard", Kind.TRAVEL, 16, YARD, -17, 3, Direction.SOUTH),
             plot("tube_gate", Kind.TRAVEL, 21, GATE - 2, -80, 3, Direction.WEST),
             plot("tube_ranch", Kind.TRAVEL, 77, MEADOW - 1, 7, 3, Direction.WEST),
-            plot("tube_old_town", Kind.TRAVEL, -94, LANDING + 4, 38, 3, Direction.NORTH),
+            // On the outside of the lane's bend, where the lane from the river points straight at it.
+            plot("tube_old_town", Kind.TRAVEL, -117, LANDING + 3, 47, 3, Direction.EAST),
             plot("tube_lighthouse", Kind.TRAVEL, 110, SEA + 5, 105, 3, Direction.WEST),
             plot("ledge", Kind.TRAVEL, -74, LEDGE, -91, 7, Direction.SOUTH),
             plot("mine_yard", Kind.EASTER_EGG, 34, GATE, -103, 6, Direction.WEST),
@@ -117,7 +118,7 @@ public final class Homestead {
             List.of(new Vec3(28, 130, 84), new Vec3(16, 136, 52), new Vec3(16, 138, 16), new Vec3(16, 130, -17)),
             List.of(new Vec3(16, 130, -17), new Vec3(20, 146, -40), new Vec3(21, 148, -80)),
             List.of(new Vec3(16, 130, -17), new Vec3(44, 142, -8), new Vec3(77, 132, 7)),
-            List.of(new Vec3(28, 130, 84), new Vec3(-10, 134, 68), new Vec3(-50, 134, 50), new Vec3(-94, 128, 38)),
+            List.of(new Vec3(28, 130, 84), new Vec3(-10, 134, 68), new Vec3(-50, 134, 50), new Vec3(-86, 133, 41), new Vec3(-117, 127, 47)),
             List.of(new Vec3(28, 130, 84), new Vec3(60, 134, 92), new Vec3(110, 128, 105)),
             List.of(new Vec3(21, 148, -80), new Vec3(-10, 164, -72), new Vec3(-50, 180, -78), new Vec3(-74, 186, -91)));
 
@@ -199,7 +200,7 @@ public final class Homestead {
         place(site, "beacon", Items.BEACON);
         place(site, "spare_yard", Items.BELL);
         // One for the whole lane, in the middle of it.
-        site.place("old_town", -94, LANDING + 5, 38, Items.COBBLESTONE);
+        site.place("old_town", -97.5, LANDING + 3, 57.5, Items.COBBLESTONE);
     }
 
     private static void place(Site site, String id, Item icon) {
@@ -238,6 +239,21 @@ public final class Homestead {
             new Road(PATH, 5, new double[][] {{15, -98, GATE}, {30, -102, GATE}}),
             new Road(TRAIL, 4, new double[][] {{1, -78, GATE - 2}, {18, -80, GATE - 2}}));
 
+    /**
+     * The garden paths of the Old Town: from the lane to every door and to the tube station. They are laid as roads, so the
+     * ground between the lane and a plot is theirs: a rim of earth stood before Opus 3's and Sonnet 3.5's (james, 2026-12-30).
+     * Not in {@link #ROADS}: Claude doesn't walk up to their doors.
+     */
+    static final List<Road> GARDEN_PATHS = List.of(
+            new Road(1.2, 3, new double[][] {{-62, 71, LANDING + 1}, {-62, 66, LANDING + 2}}),
+            new Road(1.2, 3, new double[][] {{-78, 67, LANDING + 1}, {-79, 77, LANDING + 1}}),
+            new Road(1.2, 3, new double[][] {{-98, 57, LANDING + 2}, {-98, 68, LANDING + 2}}),
+            new Road(1.2, 3, new double[][] {{-90, 59, LANDING + 2}, {-90, 55, LANDING + 3}}),
+            new Road(1.2, 3, new double[][] {{-104, 54, LANDING + 3}, {-110, 60, LANDING + 3}, {-115, 63, LANDING + 3}}),
+            new Road(1.2, 3, new double[][] {{-114, 32, LANDING + 4}, {-109, 32, LANDING + 4}}),
+            new Road(1.2, 3, new double[][] {{-115, 37, LANDING + 4}, {-122, 37, LANDING + 4}}),
+            new Road(1.2, 3, new double[][] {{-109, 47, LANDING + 3}, {-114, 47, LANDING + 3}}));
+
     // ---- Topography ----------------------------------------------------------------------------
 
     static Land shape() {
@@ -258,6 +274,7 @@ public final class Homestead {
 
         land.roads().kerbs();
         for (Road road : ROADS) land.road(road.wide(), road.shoulder(), road.points());
+        for (Road road : GARDEN_PATHS) land.road(road.wide(), road.shoulder(), road.points());
 
         for (Plot p : PLOTS) land.plot(p.x(), p.z(), p.radius(), p.y(), p.radius() < 5 ? 3 : 6);
         land.plot(-20, 17, 7, YARD, 5);

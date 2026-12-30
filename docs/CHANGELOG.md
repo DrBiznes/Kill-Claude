@@ -24,6 +24,9 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Tinkerer's shed:** the big dial opens the HUD layout; the last lever resets all options, on a second pull.
 - **Render distance** starts at 18 chunks.
 - **(fix)** Tinkerer's shed: the roof has no gaps, and the crane's chain hangs from its beam.
+- **Old Town's tube station** stands on the bend of the lane, and every house has a letter box.
+- **(fix)** Old Town: a path leads to every door. No rim of earth before Opus 3's and Sonnet 3.5's.
+- **(fix)** The mail tubes are orange on both maps, not white.
 - **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.
 - **Starting the game:** Mojang, Microsoft Studios and our own studio's logo go by, then our loading bar.
 - **Old Man Mythos and Sonnet 5 sit on the ground,** not in it.

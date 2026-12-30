@@ -24,6 +24,16 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 | "one of the horizontal struts is being replaced with a chain ... the chain should hang from the strut not replace it" | The crane's chain ends under the beam. A lamp that hung through a glass face hangs under a beam too | **Waiting** |
 | "the windows as a part of the slanted roof is cool but it leaves a gap using panes and half slabs at the bottom" | The glass faces are full blocks, with a beam under each where the sky showed | **Waiting** |
 
+## Notes of 2026-12-30, on 0.2.2
+
+The rows of the thread on the hub's Old Town.
+
+| james said | What was done | Now |
+|---|---|---|
+| "a detail pass on the path going through old town there are some ridges blocking enterences to houses [...] its opus 3 and sonnet 3.5 houses and maybe thats intentional" | It was not: the lane is cut lower than the land, and a rim one block high stood between it and both plots. A garden path leads from the lane to every door now, and the ground is graded to it (HUB §6) | **Waiting** |
+| "a detail pass on old town instelf improving it especially the mail tube stations placement and integration with the old town" | The station stood 19 blocks off the lane behind Opus 3.5's sheet, with its back to everybody. It stands on the outside of the lane's bend now, where the lane points at it, with a bench, and each house has a letter box of its owner's making (HUB §6) | **Waiting** |
+| "on the hub world map the mail tube lines shouldnt be white they should be orange like the main tubes themselves" | Orange with a dark copper edge, on the big map and the minimap (HUD_AND_UI §3) | **Waiting** |
+
 ## Notes of 2026-12-29, on 0.2.0
 
 Only the rows of the thread "Balance weapon tiers and upgrades". The other threads of that round add their own.
