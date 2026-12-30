@@ -294,7 +294,8 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 | `weathercock.py` | The Weathercock (The Windmill, The Sandbox) |
 | `branch_kit.py` | Nothing by itself: lifts a model wherever a pose would push it into the floor, and the usual `hurt` and `death` |
 | `thermostat.py` | Cold Storage's final boss (BOSSES §41) |
-| `collector_arm.py`, `collector.py`, `figurehead.py`, `magpie.py`, `angler.py`, `siphon.py` | **Not in the game:** The Cache's bosses. Sources kept for a world with a sea (ROADMAP §3c, BOSSES §43) |
+| `collector_arm.py`, `collector.py` | The Collector and its arm. **Parked:** in no run, fought from the playground (ROADMAP §3c, BOSSES §42) |
+| `figurehead.py`, `magpie.py`, `angler.py`, `siphon.py` | **Not in the game:** The Cache's branch bosses. Sources kept for a world with a sea (ROADMAP §3c) |
 | `mecha_grok_arm.py`, `mecha_grok.py`, `false_claude.py`, `grok_core.py`, `rough_draft.py` | The finale's models ([FINALE.md](FINALE.md) §6) |
 | `tutorial_drive.py` | The Tutorial's five `drive_*` moves, added to the model that exists. The King's are in `castle_king.py` |
 | `mecha_kit.py` | Nothing by itself: house walls, roofs and slabs, a tighter texture layout, delivery for models of 8 px a block, and `unflicker`, which grows a box by a hair where two faces would share a plane |
@@ -379,7 +380,7 @@ Today that thread is "Make the new models in Blockbench", through its own worktr
 10. **The finale's models,** F1 to F6 ([FINALE.md](FINALE.md) §6): done, with seats in layer 3's two final bosses as well.
 11. The miniature Cold Storage for the hub: done.
 12. The melee and thrown weapons in 3D, Reply All among them: done.
-13. Layer 3's final boss, the Thermostat (BOSSES §41): done. The Collector with its arm (§43) was done too and left with The Cache.
+13. Layer 3's final boss, the Thermostat (BOSSES §41): done. The Collector with its arm (§43) was done too; it left with The Cache and is parked (§42).
 14. The four locals of the layers (LOCALS §5): done.
 15. The branch bosses of Cold Storage: done. The Cache's three left with it. If a branch is reworked, its thread says here what its boss needs.
 16. **The melee weapons with chains** ([m1b/arsenal.md](m1b/arsenal.md) §4c, style §3a). **Done** (2026-12-28): made in `art/items/melee_models.py`, seen in the game by a robot. No animation: the code swings them.

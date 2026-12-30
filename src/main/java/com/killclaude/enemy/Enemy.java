@@ -25,7 +25,7 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
     private final Set<Tag> tags = EnumSet.noneOf(Tag.class);
     private float width = 0.6f, height = 0.6f, eye = 0.4f, shadow = 0.3f;
     private double health = 20, speed, knockbackResistance, sight = 48;
-    private boolean everyTick, boss, first;
+    private boolean everyTick, boss, first, parked;
     private @Nullable String own;
     private int cost, perWave = Integer.MAX_VALUE;
     private Set<Integer> layers = Set.of();
@@ -119,6 +119,12 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
         return this;
     }
 
+    /** Kept for a world that doesn't exist yet: registered so that the playground can show it, and in no run, museum or list of what the game has. */
+    Enemy<T> parked() {
+        this.parked = true;
+        return this;
+    }
+
     /** Shown with the model of another enemy until it has its own. */
     Enemy<T> standIn(String id) {
         this.model = id;
@@ -171,6 +177,11 @@ public final class Enemy<T extends Mob> implements Supplier<EntityType<T>> {
 
     public boolean isBoss() {
         return boss;
+    }
+
+    /** Whether no run meets it ({@link #parked()}). */
+    public boolean isParked() {
+        return parked;
     }
 
     /** The only world it lives in, or null for most. */

@@ -228,9 +228,19 @@ Notes, not a plan: none of it is started, and each world gets its brief when its
 | To try it | Playground, WORLDS, **THE DEEP**, *Ride it*. Ring the bell on the landing and stay on the deck |
 | Checked | The game tests build and check the stage. **No robot and no person has ridden it since it was cut out of The Cache,** where a robot rode it |
 
-- **For which world** (**Proposed**, james's two ideas): a pirate sea, where it is the way down under [The High Seas](layers/high_seas/README.md)' Wreck Reef, or a world of its own after *Twenty Thousand Leagues Under the Sea*, all brass and portholes, where the kraken comes back as the final boss.
-- **Whoever takes it** moves the classes into the world's own package, gives the elevator its stops, and takes the stage out of `Layers.PARKED`.
-- **Also kept, as sources only:** the Blockbench files and scripts of The Cache's bosses and people in `art/` (`collector`, `collector_arm`, `angler`, `magpie`, `siphon`, `figurehead`, `deck_cannon`, `evictor`, `bottling`, `keeper_cache`, `world_cache`, and `art/items/golden_things.py`). **The Collector,** a copper octopus in a diving helmet whose hands you empty, was Claude's too and fits a sea: its design is still [BOSSES](BOSSES.md) §42 and §43, its code is in the history, last at commit `c4b69a66`. The torpedo tubes (`physics/torpedo`, ROOM_KIT §4l), the brass and verdigris blocks, the sea glass and the room that rolls (CAMERA §3a) are in the game and free.
+**1a. Parked beside it: The Collector** (**Decided**, james, 2026-12-30: "You can park the collector too"). The Cache's final boss, a copper octopus in a diving helmet whose hands you empty. Claude designed and built it, and it fits the same sea. It is kept whole and working, out of every run: no layer's finale, no draw, no unlock, not in the museum or the hub, and the director knows nothing of it.
+
+| What | Where |
+|---|---|
+| The code | `enemy/boss/CollectorEntity` and `CollectorArmEntity` (a boss is registered with the others, marked `parked()`), their renderers in `enemy/client`. `rooms/content/parked/collector`: `CollectorCourt` (the least stage it needs: a bare deck of planks) and `CollectorStation`; its `package-info.java` lists the rest |
+| How it stays alive | `Layers.PARKED` names the court (`collector_court`), two game tests fight it, and a robot can: `runRunSelfTest -Pboss=finale/trial_0/trial_1/collector` |
+| To try it | Playground, WORLDS, **THE COLLECTOR**, *The Collector* |
+| Not kept | The Cache's sea chest it fought in, its song, its trophy and Keeper's line, its machine in the ending |
+| Its design | [BOSSES](BOSSES.md) §42 and §43 |
+
+- **For which world** (**Proposed**, james's two ideas), the scene and the boss together: a pirate sea, where it is the way down under [The High Seas](layers/high_seas/README.md)' Wreck Reef, or a world of its own after *Twenty Thousand Leagues Under the Sea*, all brass and portholes, where the kraken comes back as the final boss.
+- **Whoever takes it** moves the classes into the world's own package, gives the elevator its stops, and takes the stage out of `Layers.PARKED`. For The Collector: name `CollectorCourt.COLLECTOR` in the world's `finals`, drop `parked()` and the court, and give it a song, a trophy and a Keeper's line.
+- **Also kept, as sources only:** the Blockbench files and scripts of The Cache's bosses and people in `art/` (`collector`, `collector_arm`, `angler`, `magpie`, `siphon`, `figurehead`, `deck_cannon`, `evictor`, `bottling`, `keeper_cache`, `world_cache`, and `art/items/golden_things.py`). The torpedo tubes (`physics/torpedo`, ROOM_KIT §4l), the brass and verdigris blocks, the sea glass and the room that rolls (CAMERA §3a) are in the game and free.
 - **Not kept:** the land, the tide, the four branches and their rooms. They are in the history at the same commit, and nobody should build from them.
 
 **2. A new world: a pagoda** (**Proposed**; the theme and three ideas are james's, 2026-12-30). A tower in the Japan of the Edo period, samurai with anime powers, and the joke is on the shows everybody has been watching: Demon Slayer and its kind, and the isekai ones. The start of a brief is [layers/training_arc/README.md](layers/training_arc/README.md).

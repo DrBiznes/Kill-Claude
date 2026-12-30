@@ -17,9 +17,9 @@ import net.minecraft.network.chat.Component;
 public final class FinalBosses {
     private FinalBosses() {}
 
-    /** Those of every layer, and those that still fight on a court of their own. */
+    /** Those of every layer, those that still fight on a court of their own, and a parked one that only the playground starts. */
     public static List<FinalBoss> all() {
-        return java.util.stream.Stream.concat(Layers.ALL.stream(), Layers.COURTS.stream()).flatMap(layer -> layer.finals().stream()).distinct().toList();
+        return java.util.stream.Stream.of(Layers.ALL, Layers.COURTS, Layers.PARKED).flatMap(List::stream).flatMap(layer -> layer.finals().stream()).distinct().toList();
     }
 
     /**

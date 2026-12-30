@@ -190,6 +190,9 @@ final class Storyboards {
         add("stamp_mill", knees(), above(), crash(0.6).weight(0.7), beneath());
         add("player_piano", knees(), above(), crash(0.6).weight(0.7), beneath());
 
+        // Parked (rooms/content/parked/collector). Eight arms: all the way round them.
+        add("collector", crane(), orbit(150, 30, 0.45).weight(1.6), crash(0.6), looming());
+
         // The Frontier.
         // A showdown down the rail: at it along the track, up its plough to the stack, and then it looks straight back.
         add("express", over(), charge().weight(1.3), rise(), facing());
