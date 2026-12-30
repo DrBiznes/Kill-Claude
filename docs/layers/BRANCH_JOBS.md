@@ -7,7 +7,7 @@ Each row is a job for one agent, without the rest of its world. It is finished w
 
 | # | Job | Kind | Where its design is | Its code | Size |
 |---|---|---|---|---|---|
-| **J1** | **The Rink** | Handmade combat branch | [Cold Storage](cold_storage/README.md) §4c, with §1 (three rules) and §7 | `rooms/content/branches/rink` | Six rooms, one boss |
+| **J1** | **The Rink** (deleted 2026-12-29, with Thaw: the sled courses took their doors) | Handmade combat branch | [Cold Storage](cold_storage/README.md) §4c, with §1 (three rules) and §7 | `rooms/content/branches/rink` | Six rooms, one boss |
 | **J2** | **Finders Keepers** | Handmade combat branch | [The Cache](cache/README.md) §7c, with §1 (three rules) and §8 | `rooms/content/branches/finders_keepers` | Six rooms, one boss |
 | **J3** | **The Cold Store** | Room set | §2 below | `rooms/content/sets/cold_store` | Ten rooms, two bosses |
 | **J4** | **The Engine Room** | Room set | §3 below | `rooms/content/sets/engine_room` | Ten rooms, two bosses |

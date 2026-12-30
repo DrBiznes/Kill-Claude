@@ -94,8 +94,6 @@ Everything above. **The songs are Claude's proposals until james has heard them*
 | The mountain slide | *Mall* | *Strad* |
 | Slippery Slope | *otherside* | *Chirp* |
 | Gradient Descent | *Pigstep* | *otherside* |
-| Goalkeeper | *pokopoko* | *otherside* |
-| Boiler | *Firebugs* | *So Below* |
 | Thermostat | *Rubedo* | *Labyrinthine* |
 | The Cache, exploring | *Axolotl*, *Dragon Fish*, *Shuniji*, and *Ebb* and *Shores* for whoever has them (§3d) | *Aerie*, *Ancestry*, *Infinite Amethyst* |
 | Siphon | *Labyrinthine* | *Mellohi* |

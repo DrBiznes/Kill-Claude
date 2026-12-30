@@ -81,8 +81,6 @@ final class Barrage {
             // Cold Storage.
             Map.entry("skater", Kit.of(Pattern.SPIRAL, Pattern.WEAVE, Pattern.FLOWER)),
             Map.entry("concierge", Kit.of(Pattern.FANS, Pattern.GATES, Pattern.RINGS)),
-            Map.entry("goalkeeper", Kit.of(Pattern.FANS, Pattern.RINGS, Pattern.GATES)),
-            Map.entry("boiler", Kit.of(Pattern.FLOWER, Pattern.SPIRAL, Pattern.GATES)),
             Map.entry("thermostat", Kit.of(Pattern.WEAVE, Pattern.GATES, Pattern.FLOWER, Pattern.SPIRAL).pace(0.8)),
             // The Cache.
             Map.entry("figurehead", Kit.of(Pattern.RINGS, Pattern.WEAVE, Pattern.GATES)),

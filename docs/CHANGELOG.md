@@ -19,6 +19,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.2
+- **Cold Storage:** The Rink and Thaw are gone; the two sled courses have their doors.
 - **What to do next:** inside a branch the line under the minimap names the step you are at.
 - **Legendary weapons are earned:** only Edge Case, Zero Latency and Stack Overflow drop from the start.
 - **Loading:** the portal's light in place of Minecraft's loading screens, also while connecting to a friend.

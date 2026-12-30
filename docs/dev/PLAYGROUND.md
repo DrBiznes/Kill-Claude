@@ -78,7 +78,7 @@ Everyone has the menu, and anyone may press anything. Items, moves and going som
 | Part | Where | What is there |
 |---|---|---|
 | **Start** | the plaza, spawn `(0, 65, -46)`, facing south | Pages: PLAY A RUN, PLAYER, FRIENDS |
-| **Worlds and bosses** | | BOSS FIGHTS with every boss of the game, then for each world its own page, its branches, and what belongs to it: FIREWORK SHED and CHAIRLIFT, SAND WORKS, THE RINK, GOLDEN THINGS. At the end SHOPKEEPERS, LOCALS, A LOST ONE |
+| **Worlds and bosses** | | BOSS FIGHTS with every boss of the game, then for each world its own page, its branches, and what belongs to it: FIREWORK SHED and CHAIRLIFT, SAND WORKS, GOLDEN THINGS. At the end SHOPKEEPERS, LOCALS, A LOST ONE |
 | **Weapon range** | east, `x 46..113`, `z -61..-28` | A lane 40 blocks long. GUNS, RARE GUNS, MAGIC, BLADES + THROWN, TARGETS |
 | **Items and loot** | between plaza and range | A working **weapon shrine**. ONE ITEM, RARE ITEM, ITEMS BY KIND, WEAPON SHRINE, ITEMS, BUILDS, CHEST ROLLS, and all that is registered: SUPPLIES, TOOLS + BENCHED, GUN PARTS, IRON'S ARMS, OUR BLOCKS, BLOCKS OF LEVELS |
 | **Enemy lab** | south of the plaza | The M1 arena at the same coordinates as `killclaude:arena`, with **no walls**. ENEMIES, FIGHT |
@@ -367,7 +367,7 @@ came to rest. That says whether riding works at all. It does not say how riding 
 `KC_SELFTEST_ONLY='stats'` presses the four buttons of PLAYTEST STATS.
 `KC_SELFTEST_ONLY='crowd'` logs frame time with three other players and twelve enemies on screen (`[crowd]`). Two minutes.
 `KC_SELFTEST_ONLY='road'` plays The Long Way Home from each of its buttons, about eight minutes. `KC_ROAD='versions'` (or `portal`, the end of the last layer in three worlds, or `portal_cache` for one of them, `rooms`, which crosses the first three on foot and wins their fight, `crash`, `boss`, `gate`, `shore`) plays one stretch, about two.
-`KC_SELFTEST_ONLY='next_worlds'` walks Cold Storage, The Cache and The Rink from their buttons and back.
+`KC_SELFTEST_ONLY='next_worlds'` walks Cold Storage and The Cache from their buttons and back.
 `KC_SELFTEST_ONLY='worlds'` presses every branch and boss button of every world, checks where it leads and that you come back to where you stood. About ten minutes; `world_terraces`, `world_sandbox`, `world_cold_storage` or `world_cache` is one of them, about three. `worlds_on` tries the **On to** buttons. It doesn't fight anybody.
 `KC_SELFTEST_ONLY='street_hub'` presses every button under that tab, and `street_worlds`, `street_ending` and `street_plots` do the others.
 This is the one to run after adding a page. About two minutes.

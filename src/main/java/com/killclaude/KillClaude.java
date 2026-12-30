@@ -88,7 +88,7 @@ public final class KillClaude {
         com.killclaude.rooms.content.sandbox.SandboxWalk.init();
         com.killclaude.rooms.content.sandbox.BucketShop.init();
         com.killclaude.rooms.level.Lids.init();
-        com.killclaude.rooms.content.branches.rink.RinkModule.init();
+        com.killclaude.rooms.content.cold_storage.IceSliding.init();
         com.killclaude.rooms.content.cold_storage.ColdStorageModule.init(modBus);
         com.killclaude.rooms.content.branches.wreck.WreckModule.init(modBus);
         com.killclaude.rooms.content.branches.clock.ClockModule.init(modBus);

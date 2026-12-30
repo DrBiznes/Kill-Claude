@@ -25,7 +25,7 @@ public record Intro(int lead, int up, int hold) {
     private static final Map<String, String> POSES = Map.ofEntries(
             Map.entry("stationmaster", "telegraph_whistle"), Map.entry("dockhand", "telegraph_swing"), Map.entry("catherine_wheel", "telegraph_turn"),
             Map.entry("egg_timer", "telegraph_tick"), Map.entry("skipper", "telegraph_anchor"), Map.entry("jack", "telegraph_glove"),
-            Map.entry("castle_king", "telegraph_bow"), Map.entry("goalkeeper", "telegraph_slam"), Map.entry("boiler", "telegraph_steam"),
+            Map.entry("castle_king", "telegraph_bow"),
             Map.entry("skater", "telegraph_jump"), Map.entry("concierge", "telegraph_service"), Map.entry("tutorial", "telegraph_pointer"));
 
     /** The animation it holds while its name is up. */

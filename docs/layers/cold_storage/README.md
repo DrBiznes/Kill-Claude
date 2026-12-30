@@ -86,7 +86,6 @@ Two on the map and three that take turns behind the two doors. A run opens three
 | **The Snow Globe** | Door | Fight | **You can shake the room.** Everything loose flies up, and the snow comes down as other hills |
 | **Gradient Descent** | Door | Two rides, one fight | **Two short wild runs,** and ten pins at the end |
 
-The Rink and Thaw are out of the draw (§4f). james, 2026-12-28: "a few hidden branch variations for cold storage replacing the gemini ones". Their code stays until the courses have been played.
 
 **What every ride shares.** Floating text at the start says how to ride. The sled is a free body on springs, for two, and nothing guides it (ROOM_KIT §4j). Step on and you sit. Four of them wait at the top, so four can race. Whoever falls off gets a sled where they left the ice. Every ride has its branch's song from the first push on. Nobody has to be good at it: being quick or exact opens a chest, getting down opens the wool.
 
@@ -199,90 +198,9 @@ The hatch to the foot is shut during every fight. The foot is `MusicBox`, the re
 
 Freed, it dances once round the pond on both feet, and the wool falls out of the last spin.
 
-### 4f. Out of the draw, and later
+### 4f. Later
 
-These two are built and not in a run:
-
-#### The Rink
-
-An ice hall behind a shed door: boards round the ice, benches, a scoreboard. Plain inside (ROOM_KIT §3c).
-
-**How sliding works.** On clear ice every launch goes further: an enemy that is hit hard, killed or shoved glides on until something stops it. Hitting a board hurts it for 8, hitting another enemy hurts both for 8 and passes the speed on. A **curling stone** is a loose body anybody can push or hit; it slides 25 blocks and does 18. Lanes of snow have grip, for you and for them.
-**Players** slide as on Minecraft's ice, and never take damage from it.
-
-| # | Room | What happens |
-|---|---|---|
-| 1 | **Skate hire** | Safe. Two gates, two round plates. The first lies at the end of the lane. The second lies round a corner, so the stone has to come off a board. A new stone comes each time. A robot gets a stone onto both by walking into it (`-Pboss=branch/rink`) |
-| 2 | **Practice ice** | First fight. Snow round the edge, ice in the middle. Tokens in rows, like pins |
-| 3 | **Bumpers** | Posts in the ice that send everything on. Two waves |
-| 4 | **The changing room** | Breather, supplies. Through a window you see the goal |
-| 5 | **Two halves** | A gap across the middle, 5 wide. What slides in is gone. Players come back up for a heart and a half |
-| 6 | **Boss** | A full rink, 50 by 28, snow along the boards |
-
-**Boss: The Goalkeeper.** Wide and low, all pads, in front of a goal as big as a garage. Bolted on: a gray wall section it holds as a stick, which fills the goal.
-
-- **How it opens:** score. The stone in the goal makes the lamp go off, and it falls into its own net for 6 s. It follows the stone, not you, and takes 0.7 s to change sides. So send it the wrong way, over the boards or off a Token. A second player makes it easy, and one can do it off the boards.
-- **Every starting weapon moves the stone,** melee too. There are always two stones on the ice. A shot it holds comes back at you.
-
-| Attack | Warning | What to do |
-|---|---|---|
-| **Clearance:** the stone comes back fast in a line, 4 | 0.8 s, the line | Step off, then use the stone |
-| **Pad slam:** the ice in front cracks, 4 deep over the width of the goal, 4 | 1.0 s | Don't stand in the crease |
-| **Penalty:** three pucks in a fan, 2.4 each | 0.8 s | Between them |
-
-| Round | New |
-|---|---|
-| 1 | One goal. It only follows |
-| 2 | It comes out to meet you, so the goal behind it is empty for longer |
-| 3 | The goal glides slowly along the end board, and Tokens skate in front of it |
-
-Freed, it holds the door open, and rolls you the wool like a slow, polite puck.
-
-#### Thaw
-
-The pump station of the lake. In every room stands the same big lever with two pictures: a flake and a drop.
-
-**How it works.** The lever says whether the room's water is ice. It shows which it is now: the arm points at the flake or the drop.
-
-| | Frozen | Thawed |
-|---|---|---|
-| Water | A floor, as high as the water stood | Climbs and falls by itself (rooms 2 and 5) |
-| A barrel | A push sends it sliding until something stops it: a side, a rock, another load, or snow, which has grip | Floats, and comes down on whatever is under it |
-| A weight | The same | Sinks to the ground right there |
-| A waterfall | Stands still, and shuts what is behind it | Falls, and turns the shaft |
-
-**The one rule behind every puzzle:** a thing stays where it was when it froze. Beside each pool a button puts everything back, and it can always be reached. Each plate wants a barrel or a weight, not a player, and the paint under it runs round the pool at its height.
-
-| # | Room | What happens |
-|---|---|---|
-| 1 | **The weight** | Slide it over a plate you see through the ice, then thaw. It only stops where something stops it. 4 pushes |
-| 2 | **The barrels** | Two plates on two ledges, so two heights to freeze at. The first barrel in the wrong place is in the way of the second. 7 steps |
-| 3 | **The shaft** | Falling water turns three pieces of a drive shaft over a drop. Freeze them in line. The last two have to be in line at the same moment, and only then they drive the door: jumping across opens nothing. Behind the frozen fall on the near side are some Tokens |
-| 4 | **Breather with a small fight** | A few Tokens on the ice. Thaw it, and they swim badly. Supplies |
-| 5 | **Two pools** | One lever, the opposite way round: when one is ice, the other is water and moves. Barrel and weight have to change pools through the gaps. 12 steps |
-| 6 | **Boss** | The boiler room, 36 across, a ring of floor round a pool |
-
-The pools are little maps in `Thaw`, and `PoolMap` holds their rules. Its solver finds the shortest way, and a game test fails when a pool gets too easy or can be solved at one height alone. **Making another pool is writing another map.**
-
-**Boss: The Boiler.** A round-bellied stove on four short legs, once kept the pump house warm. Bolted on: a gray cooling jacket, screwed tight.
-
-- **How it opens:** freeze its feet. It wades through the pool to get to you. With the lever on ice while it stands in the water, it is stuck, the jacket bursts with steam, and it is open for 6 s. It breaks free by itself. **It dislikes the lever** and walks round the pool as long as there is an easy way.
-
-| Attack | Warning | What to do |
-|---|---|---|
-| **Embers:** three lobbed coals, circles on the floor, 3 | 1.0 s | Keep moving |
-| **Steam:** a cone, 7 long, 3 | 0.8 s, its cheeks swell | Go round it |
-| **Stomp:** a ring along the floor, 2.4. On ice it cracks a hole for 4 s | 1.0 s | Jump |
-
-| Round | New |
-|---|---|
-| 1 | The floor beside the pool breaks behind it, so it takes the water |
-| 2 | Two levers, and one is always hot from its steam for 5 s |
-| 3 | It thaws the pool itself: it blows on the lever, and you see the lever go over. Freeze it when it steps in |
-
-Freed, it makes everybody warm (a full heal) and coughs up the wool, a little sooty.
-
-#### Later
+**The Rink and Thaw are gone** (james, 2026-12-29: "I played the sled courses and they were a lot of fun so i guess get rid of them"). Their rooms, their bosses The Goalkeeper and The Boiler, and Thaw's pools are deleted; the last commit that had them is `1cb59f7a`. What stays is how ice slides (`IceSliding`, §1), which the lake and the curling sheet (§6) use.
 
 - **Tall spot, second building: The Ski Jump.** Movement. How fast you come down decides how far you fly.
 - **Wide spot, second building: The Gift Factory.** A puzzle with conveyors that wrap whatever is on them.
@@ -324,7 +242,7 @@ Built (ENEMIES §4 has the exact rules). The cast is `cold_storage` in `Cast.LIS
 
 | Model | For | Until then |
 |---|---|---|
-| The Skater, The Goalkeeper, The Boiler | Branch bosses | Done |
+| The Skater | Branch boss | Done |
 | The Concierge, and its suitcase | Branch boss | Model done |
 | The Thermostat | Final boss | The fight is built, `FloeArena.THERMOSTAT`, on a borrowed model |
 | Drift, Cold Start | Enemies | §7 |

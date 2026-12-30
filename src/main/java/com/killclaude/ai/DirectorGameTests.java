@@ -143,10 +143,6 @@ public final class DirectorGameTests {
         int steps = 0;
         for (String id : sites) steps += hints(helper, com.killclaude.rooms.level.Levels.get(id).join());
         for (com.killclaude.layout.Wings.Wing wing : com.killclaude.layout.Wings.all()) if (wing.level() != null && !wing.made()) steps += hints(helper, wing.level().get());
-        // Out of the draw, but their code stays (ColdStorageLayer), and so do their words.
-        for (com.killclaude.layout.Wings.Wing wing : List.of(com.killclaude.rooms.content.cold_storage.ColdStorageLayer.RINK, com.killclaude.rooms.content.cold_storage.ColdStorageLayer.THAW)) {
-            steps += hints(helper, wing.level().get());
-        }
         helper.assertTrue(steps >= 6, "no puzzle has hints: " + steps);
 
         Situation plain = Directors.example(3, 1, Act.Voice.CLAUDE);
