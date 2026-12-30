@@ -65,6 +65,7 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Cache is gone:** layer 3 is Cold Storage or The Fine Print. Token Limit drops from chests.
 - **The kraken's ride and The Collector are kept** for a later world with a sea, in no run *(playground: Worlds, THE DEEP and THE COLLECTOR)*.
 - **The Hourglass:** no fight on the stair; from the lower glass you walk straight up to the Egg Timer.
+- **The Playhouse:** Hecklers under the stage, in place of the painted hill. Drop a shutter while one takes its breath *(playground: Worlds, THE TERRACES, Playhouse hecklers)*.
 - **The Sandbox's sand turtle:** a hill that wakes on the first wool and carries the big chest, in the yacht's place.
 - **The Yeti:** a miniboss ends the fight on top of the Lighthouse.
 - **The Lighthouse's hoist** waits for its lever, and comes back down by itself.

@@ -26,6 +26,14 @@ and only **Confirmed** when james says so. Rules that come out of feedback live 
 |---|---|---|
 | "a lot of the items descriptions arent clear. like thermal throttle says 'and take 15% more from you' 15% more what thats confusing?" | The short line had to fit 80 letters, and a test enforced it, so words like "damage" were cut. It may have 110 now, and all 86 items' texts are rewritten: every number says what it counts and who does it to whom (COMBAT §3b). The test still compares every number with the code. Nobody has read them in the game | **Waiting** |
 | "maybe update shops and our tooltip display in shops to go with this" | The box over a chest or a shop's goods is wider, so the longer lines are still two lines, and it says **You have 2** when you carry the item already. Not seen on a screen yet | **Waiting** |
+## Notes of 2026-12-30, on The Playhouse
+
+| james said | What was done | Now |
+|---|---|---|
+| "the playhouse branch is close to perfect" | Nothing but the room under the stage was touched | |
+| "propose other appropriate puzzles or minigames we could put down below [...] we can use the board as a screen and the pulleys as controls still" | Hecklers took the painted hill's place ([its page](layers/onboarding/PLAYHOUSE.md) §1a) | **Waiting** |
+| "it dose make more sense to train the dropping a flat during its breath lesson in the puzzle so the boss make sense [...] but also make it fun" | A shutter only counts when it is pulled during the heckler's breath | **Waiting** |
+| "dont just repeat the boss fight before it happens that spoils it the hecklers was a good idea" | No Prompter on the board: gray megaphones. A rule for every branch now: its puzzle may train what the boss asks, never show the boss | **Waiting** |
 
 ## Notes of 2026-12-30, on money, chests and rarity
 

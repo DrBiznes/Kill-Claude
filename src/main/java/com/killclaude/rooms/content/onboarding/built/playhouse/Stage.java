@@ -6,12 +6,14 @@ import com.killclaude.combat.DamageEvent;
 import com.killclaude.combat.weapon.KitTargeting;
 import com.killclaude.enemy.boss.BossEntity;
 import com.killclaude.rooms.level.LiveSite;
+import com.killclaude.sound.KcSounds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -26,7 +28,7 @@ import org.joml.Vector3f;
 
 /**
  * The stage of The Playhouse in a run: four painted flats that come down when somebody pulls their rope, and four trapdoors. Both lie to the
- * north, east, south and west of the middle, in that order. Also the strips under the stage. Server thread only.
+ * north, east, south and west of the middle, in that order. Also the hecklers under the stage. Server thread only.
  */
 public final class Stage {
     static final List<Direction> SIDES = List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST);
@@ -56,7 +58,9 @@ public final class Stage {
     private final int x, feet, z;
     private final Flat[] flats = {new Flat(), new Flat(), new Flat(), new Flat()};
     private final boolean[] open = new boolean[4], warned = new boolean[4];
-    public final Strips strips;
+    public final Hecklers hecklers;
+    private final java.util.Map<BlockPos, BlockState> board = new java.util.HashMap<>();
+    private boolean greeted;
     private int act;
 
     Stage(LiveSite live, int x, int feet, int z, boolean solved) {
@@ -64,8 +68,8 @@ public final class Stage {
         this.x = x;
         this.feet = feet;
         this.z = z;
-        strips = solved ? new Strips(0, 0, 0, 0, 0) : new Strips(Playhouse.START);
-        for (int i = 0; i < Strips.COUNT; i++) paintStrip(i);
+        hecklers = new Hecklers(live.level.getSeed() ^ live.level.getGameTime(), solved);
+        drawBoard();
         live.after(1, this::tick);
     }
 
@@ -225,7 +229,7 @@ public final class Stage {
     private static final int TURN = 110, WARNING = 30;
 
     private void traps() {
-        boolean fall = live.isCleared("play_one") && !live.facts().has(Playhouse.ID, "strips"), turns = live.fighting("play_two");
+        boolean fall = live.isCleared("play_one") && !live.facts().has(Playhouse.ID, Playhouse.SHUT), turns = live.fighting("play_two");
         long now = live.level.getGameTime() % (TURN * 2);
         for (int i = 0; i < 4; i++) {
             long mine = turns ? now - (i % 2) * TURN : -1;
@@ -241,27 +245,88 @@ public final class Stage {
 
     // ---- Under the stage ------------------------------------------------------------------------------
 
-    void pullStrip(int rope, ServerPlayer player) {
-        BlockPos at = Playhouse.stripRope(rope);
-        if (live.facts().has(Playhouse.ID, "strips") || !strips.pull(rope)) {
+    void pullShutter(int window, ServerPlayer player) {
+        BlockPos at = Playhouse.shutterRope(window);
+        if (!hecklers.pull(window)) {
             live.sound(at, SoundEvents.CHAIN_HIT, 1f, 0.8f);
             return;
         }
-        live.sound(at, SoundEvents.CHAIN_PLACE, 1.6f, 1f);
-        paintStrip(rope);
-        paintStrip(Strips.down(rope));
-        if (strips.at(rope) == 0) live.sound(at, SoundEvents.NOTE_BLOCK_BELL.value(), 1.4f, 1f);
-        if (!strips.solved()) return;
-        live.facts().mark(Playhouse.ID, "strips");
-        live.openDoor("play_up");
-        live.sound(at, SoundEvents.PLAYER_LEVELUP, 1.4f, 1f);
-        Vec3 c = live.site.world(new Vec3(x + 0.5, feet - 7, z + 0.5));
-        live.level.sendParticles(ParticleTypes.HAPPY_VILLAGER, c.x, c.y, c.z, 40, 0.6, 2, 4, 0);
-        act(1);
+        live.sound(at, SoundEvents.CHAIN_PLACE, 1.6f, 0.8f);
+        live.after(Hecklers.HANGS, () -> live.sound(Playhouse.window(window), SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.8f, 1.1f));
     }
 
-    private void paintStrip(int strip) {
-        Playhouse.strip(strip, strips.at(strip), live::set);
+    private void drawBoard() {
+        Playhouse.board(hecklers, live.level.getGameTime(), (p, state) -> {
+            if (board.put(p, state) != state) live.set(p, state);
+        });
+    }
+
+    private void hecklers() {
+        List<ServerPlayer> here = live.level.getEntitiesOfClass(ServerPlayer.class, live.site.world(Playhouse.PIT), p -> !p.isSpectator());
+        Vec3 west = live.site.world(new Vec3(-1, 0, 0)).subtract(live.site.world(Vec3.ZERO));
+        // Nobody stands where a shutter falls or a heckler comes up.
+        AABB shut = live.site.world(Playhouse.BOARD);
+        Vec3 edge = live.site.world(new Vec3(x - 1.4, 0, 0));
+        for (ServerPlayer player : here) {
+            if (!player.getBoundingBox().intersects(shut)) continue;
+            Vec3 to = player.position().add(west.scale(Math.abs(player.position().subtract(edge).dot(west))));
+            player.connection.teleport(to.x, to.y, to.z, player.getYRot(), player.getXRot());
+        }
+        boolean solved = live.facts().has(Playhouse.ID, Playhouse.SHUT);
+        if (!solved && !here.isEmpty() && !greeted) {
+            greeted = true;
+            // Somebody is down here before the first act was played: the playground put them there.
+            if (!live.isCleared("play_one") && !live.fighting("play_one")) {
+                live.skip("play_one");
+                live.facts().mark(Playhouse.ID, "tree");
+                live.openDoor("play_tree");
+            }
+            live.run.say(Component.translatable("killclaude.playhouse.hecklers.start"));
+        }
+        for (Hecklers.Event event : hecklers.tick(!here.isEmpty() && !solved)) heard(event, here, west);
+        drawBoard();
+    }
+
+    private void heard(Hecklers.Event event, List<ServerPlayer> here, Vec3 west) {
+        BlockPos at = Playhouse.window(event.what() == Hecklers.Heard.ROUND ? 2 : event.window());
+        Vec3 mouth = live.site.world(Vec3.atCenterOf(at));
+        switch (event.what()) {
+            case UP -> live.sound(at, SoundEvents.IRON_TRAPDOOR_OPEN, 1.4f, 1.3f);
+            case BREATH -> {
+                live.sound(at, KcSounds.WARN_BLAST.value(), 1.5f, 1.2f);
+                live.level.sendParticles(ParticleTypes.CLOUD, mouth.x + west.x * 2.5, mouth.y, mouth.z + west.z * 2.5, 10, 0.3, 0.3, 0.3, 0.02);
+            }
+            case HIT -> {
+                live.sound(at, SoundEvents.BELL_RESONATE, 2f, 1.4f);
+                live.sound(at, SoundEvents.NOTE_BLOCK_BELL.value(), 1.6f, 0.9f + hecklers.lamps() * 0.1f);
+                live.level.sendParticles(ParticleTypes.CRIT, mouth.x + west.x * 1.6, mouth.y, mouth.z + west.z * 1.6, 24, 0.2, 0.8, 0.8, 0.3);
+            }
+            case MISS -> {
+                live.sound(at, SoundEvents.RAVAGER_ROAR, 1.2f, 1.7f);
+                live.sound(at, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 2f, 0.9f);
+                for (int i = 1; i <= 4; i++) live.level.sendParticles(ParticleTypes.SONIC_BOOM, mouth.x + west.x * i * 2, mouth.y, mouth.z + west.z * i * 2, 1, 0, 0, 0, 0);
+                // It only blows them back: nobody is hurt down here.
+                for (ServerPlayer player : here) {
+                    Vec3 to = player.position().subtract(mouth);
+                    if (to.dot(west) < 0 || to.dot(west) > 10 || Math.abs(to.x * west.z - to.z * west.x) > 2.5) continue;
+                    player.push(west.x * 0.9, 0.35, west.z * 0.9);
+                    player.hurtMarked = true;
+                }
+            }
+            case ROUND -> {
+                live.sound(at, SoundEvents.NOTE_BLOCK_CHIME.value(), 2f, 1f);
+                live.run.say(Component.translatable("killclaude.playhouse.hecklers.round" + event.window()));
+            }
+            case WON -> {
+                live.facts().mark(Playhouse.ID, Playhouse.SHUT);
+                live.openDoor("play_up");
+                live.sound(at, SoundEvents.PLAYER_LEVELUP, 1.4f, 1f);
+                Vec3 c = live.site.world(new Vec3(x - 1.5, feet - 7, z + 0.5));
+                live.level.sendParticles(ParticleTypes.HAPPY_VILLAGER, c.x, c.y, c.z, 40, 0.6, 2, 4, 0);
+                live.run.say(Component.translatable("killclaude.playhouse.hecklers.quiet"));
+                act(1);
+            }
+        }
     }
 
     // ---- Every tick -----------------------------------------------------------------------------------
@@ -270,5 +335,6 @@ public final class Stage {
         live.after(1, this::tick);
         for (int i = 0; i < 4; i++) move(i);
         traps();
+        hecklers();
     }
 }

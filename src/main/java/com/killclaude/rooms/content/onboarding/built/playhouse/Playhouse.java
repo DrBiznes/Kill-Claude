@@ -40,17 +40,12 @@ import net.minecraft.world.phys.Vec3;
 public final class Playhouse {
     public static final String ID = "playhouse";
     public static final Wings.Wing WING = new Wings.Wing(ID, null, EnemyEntities.PROMPTER.id(), Blocks.MAGENTA_WOOL, 0xC64FBD,
-            "A round theatre with a fight in every act. Pull a rope and painted scenery drops: it stops shots and crushes who stands under it. Trapdoors lead under the stage, to a puzzle of counterweights. Boss: The Prompter, whose shout has to come back at it from scenery that stands in front of it.");
-
-    /** Where the strips are at first. */
-    static final int[] START = {2, -1, 1, -2, 0};
+            "A round theatre with a fight in every act. Pull a rope and painted scenery drops: it stops shots and crushes who stands under it. Trapdoors lead under the stage, where gray megaphones heckle from five windows: drop a window's shutter while its heckler takes its breath. Boss: The Prompter, whose shout has to come back at it from scenery that stands in front of it.");
 
     /** Where it stands, its floor, feet on the stage and feet under it. */
     static final int X = 86, Z = 68, FLOOR = 46, F = FLOOR + 1, U = FLOOR - 10;
     private static final double STAGE = 14, SEATS = 17, HOUSE = 25, WALL = 28, UNDER = 13;
     static final int EAVES = F + 16;
-    /** The hill on the strips, column by column. */
-    private static final int[] HILL = {2, 2, 3, 3, 4, 4, 5, 5, 5, 4, 4, 3, 3, 2, 2};
     private static final Block[] DYES = {Blocks.RED_WOOL, Blocks.ORANGE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.LIGHT_BLUE_WOOL};
     /** The same five, for the handles that hang at the ends of their chains. */
     private static final DyeColor[] PULLS = {DyeColor.RED, DyeColor.ORANGE, DyeColor.YELLOW, DyeColor.LIME, DyeColor.LIGHT_BLUE};
@@ -206,21 +201,59 @@ public final class Playhouse {
 
     // ---- Under it -------------------------------------------------------------------------------------
 
-    /** Where the rope of a strip is pulled. */
-    static BlockPos stripRope(int strip) {
-        return new BlockPos(X - 4, U + 1, Z - 6 + strip * 3);
+    /** Where the rope of a window's shutter is pulled. */
+    static BlockPos shutterRope(int window) {
+        return new BlockPos(X - 4, U + 1, Z - 6 + window * 3);
     }
 
-    /** One strip of the hill, so many blocks from where it belongs. */
-    static void strip(int strip, int off, BiConsumer<BlockPos, BlockState> set) {
-        for (int w = 0; w < 3; w++) {
-            int column = strip * 3 + w;
-            for (int h = 0; h < 7; h++) {
-                int hill = HILL[column] + off;
-                Block block = h < hill - 1 ? Blocks.GREEN_CONCRETE : h == hill - 1 ? Blocks.LIME_CONCRETE : Blocks.LIGHT_BLUE_CONCRETE;
-                set.accept(new BlockPos(X, U + h, Z - 7 + column), block.defaultBlockState());
+    /** The middle of a window, in the plane of the hecklers. */
+    static BlockPos window(int window) {
+        return new BlockPos(X, U + 1, Z - 6 + window * 3);
+    }
+
+    /** Where nobody may stand: the shutters and what comes up behind them. */
+    static final AABB BOARD = new AABB(X - 1, U, Z - 7, X + 1, U + 7, Z + 8);
+    /** Where the audience of the hecklers is. */
+    static final AABB PIT = new AABB(X - 14, U - 3, Z - 14, X + 15, U + 7, Z + 15);
+
+    private static final BlockState STEEL = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), STAND = Blocks.GRAY_CONCRETE.defaultBlockState(), AIR = Blocks.AIR.defaultBlockState();
+
+    /**
+     * Everything on the board that moves: the shutters in front, the hecklers behind them and the footlights in the floor.
+     *
+     * @param ticks the time, for what blinks
+     */
+    static void board(Hecklers game, long ticks, BiConsumer<BlockPos, BlockState> set) {
+        for (int i = 0; i < Hecklers.WINDOWS; i++) {
+            int high = game.high(i);
+            Hecklers.Heckler heckler = null;
+            for (Hecklers.Heckler h : game.up()) if (h.window == i) heckler = h;
+            for (int w = 0; w < 3; w++) for (int h = 0; h < 7; h++) {
+                int z = Z - 7 + i * 3 + w, row = h - high;
+                set.accept(new BlockPos(X - 1, U + h, z), row < 0 || row > 2 ? AIR : (row == 2 ? DYES[i] : row == 1 ? Blocks.LIME_CONCRETE : Blocks.GREEN_CONCRETE).defaultBlockState());
+                set.accept(new BlockPos(X, U + h, z), heckler == null ? AIR : megaphone(heckler, w, h, ticks));
             }
         }
+        for (int i = 0; i < Hecklers.LAMPS; i++) set.accept(new BlockPos(X - 2, U - 1, Z - 6 + i * 2), i < game.lamps() ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : STAND);
+    }
+
+    /** A gray megaphone on a stand, seen from the front. It swells and its mouth blinks while it takes its breath. */
+    private static BlockState megaphone(Hecklers.Heckler heckler, int w, int h, long ticks) {
+        int sunk = switch (heckler.does) {
+            case RISES -> 3 - Math.min(3, heckler.ticks * 3 / Hecklers.RISES + 1);
+            case HIT, SHOUTED -> Math.max(0, (heckler.ticks - Hecklers.GOES + 6) / 2);
+            default -> 0;
+        };
+        int row = h + sunk;
+        if (row > 2) return AIR;
+        boolean breath = heckler.does == Hecklers.Does.BREATHES, mouth = row == 1 && w == 1;
+        if (mouth) return (switch (heckler.does) {
+            case BREATHES -> ticks / (heckler.ticks * 3 > heckler.breath * 2 ? 2 : 4) % 2 == 0 ? Blocks.SEA_LANTERN : Blocks.WHITE_CONCRETE;
+            case SHOUTED -> Blocks.REDSTONE_BLOCK;
+            default -> Blocks.BLACK_CONCRETE;
+        }).defaultBlockState();
+        if (row == 0) return w == 1 ? STAND : breath ? STEEL : AIR;
+        return STEEL;
     }
 
     private void under() {
@@ -243,17 +276,22 @@ public final class Playhouse {
                 s.box(p.getX(), U - 2, p.getZ(), p.getX(), U - 1, p.getZ(), rim ? GOLD : Blocks.WATER.defaultBlockState());
             }
         }
-        for (int i = 0; i < Strips.COUNT; i++) {
-            strip(i, START[i], (p, state) -> s.set(p.getX(), p.getY(), p.getZ(), state));
+        // A night sky behind the windows, a pelmet over them, and a line on the floor in each rope's colour, as upstairs.
+        for (int d = -7; d <= 7; d++) {
+            for (int h = 0; h < 7; h++) s.set(X + 1, U + h, Z + d, h > 2 && Math.floorMod(d * 7 + h * 3, 11) == 0 ? Blocks.YELLOW_CONCRETE : Blocks.BLUE_CONCRETE);
+            for (int dx = -1; dx <= 1; dx++) s.set(X + dx, U + 7, Z + d, dx == 0 || Math.floorMod(d, 3) == 1 ? CURTAIN : GOLD);
+        }
+        board(new Hecklers(0, false), 0, (p, state) -> s.set(p.getX(), p.getY(), p.getZ(), state));
+        for (int i = 0; i < Hecklers.WINDOWS; i++) {
             for (int w = 0; w < 3; w++) s.set(X - 1, U - 1, Z - 7 + i * 3 + w, DYES[i]);
-            // The handle has the colour of the strip that goes up, the floor under it that of the one that comes down.
-            BlockPos rope = stripRope(i);
-            s.set(rope.getX(), U - 1, rope.getZ(), DYES[Strips.down(i)]);
+            BlockPos rope = shutterRope(i);
+            s.set(rope.getX(), U - 1, rope.getZ(), DYES[i]);
             s.set(rope.getX(), U + 1, rope.getZ(), PullHandleBlock.of(PULLS[i]));
             s.box(rope.getX(), U + 2, rope.getZ(), rope.getX(), U + 7, rope.getZ(), Blocks.CHAIN);
             int nth = i;
-            site.interacts.add(new Site.Interact("play_strip_" + i, rope, (live, player) -> on(live).pullStrip(nth, player)));
+            site.interacts.add(new Site.Interact("play_shutter_" + i, rope, (live, player) -> on(live).pullShutter(nth, player)));
         }
+        site.arrival("under_" + ID, X - 5.5, U, Z + 0.5, -90);
         for (int i : new int[] {0, 3}) {
             BlockPos from = Stage.cell(X, F, Z, i, Stage.TRAP - 2, 0), to = Stage.cell(X, U, Z, i, Stage.TRAP - 2, i == 0 ? -3 : 0);
             site.route(from.getX(), from.getY(), from.getZ(), to.getX(), to.getY(), to.getZ());
@@ -331,6 +369,8 @@ public final class Playhouse {
     // ---- What happens ---------------------------------------------------------------------------------
 
     private static final String KEY = "playhouse_stage";
+    /** The fact that the hecklers are quiet. */
+    static final String SHUT = "hecklers";
 
     public static Stage on(LiveSite live) {
         return (Stage) live.memory().get(KEY);
@@ -345,7 +385,7 @@ public final class Playhouse {
             on(live).act(2);
             live.memory().put("playhouse_bow", live.level.getGameTime() + 160);
         }).without(Tag.FLYING).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.SHIELDED)).wave(Asks.many(Tag.GROUND, Tag.FODDER), Asks.one(Tag.GROUND, Tag.HEAVY)));
-        site.fightWhen.put("play_two", live -> live.facts().has(ID, "strips"));
+        site.fightWhen.put("play_two", live -> live.facts().has(ID, SHUT));
         site.supply("play_one", X - 8, U, Z + 8, Direction.NORTH);
         site.supply("play_two", X + 1, F, Z - 16, Direction.SOUTH);
 
@@ -383,17 +423,17 @@ public final class Playhouse {
         site.hints(ID)
                 .step("tree", live -> !live.facts().has(ID, "tree"))
                 .step("act_one", live -> !live.isCleared("play_one"))
-                .step("strips", live -> !live.facts().has(ID, "strips"), Playhouse::nextRope)
+                .step("hecklers", live -> !live.facts().has(ID, SHUT), Playhouse::watch)
                 .step("act_two", live -> !live.isCleared("play_two"))
                 .step("boss", live -> !live.isCleared("play_three"))
                 .step("wool", live -> true);
         site.onSetup.add(live -> {
-            boolean strips = live.facts().has(ID, "strips");
+            boolean quiet = live.facts().has(ID, SHUT);
             if (live.facts().has(ID, "tree")) live.openDoor("play_tree");
-            if (strips) live.openDoor("play_up");
-            Stage stage = new Stage(live, X, F, Z, strips);
+            if (quiet) live.openDoor("play_up");
+            Stage stage = new Stage(live, X, F, Z, quiet);
             live.memory().put(KEY, stage);
-            stage.act(live.isCleared("play_two") ? 2 : strips ? 1 : 0);
+            stage.act(live.isCleared("play_two") ? 2 : quiet ? 1 : 0);
         });
         site.camera("play_far", X - 62, F + 30, Z + 34, X, F + 10, Z).camera("play_door", X - 48, F + 5, Z + 9, X - 20, F + 8, Z).camera("play_foyer", X - 24.5, F + 2, Z + 1, X - 18, F + 1.6, Z - 1)
                 .camera("play_stage", X - 15, F + 3, Z + 6, X + 4, F + 2, Z - 2).camera("play_house", X - 20, F + 8, Z - 10, X + 4, F + 3, Z + 4).camera("play_up", X - 13, F + 2, Z + 2, X, F + 12, Z)
@@ -403,11 +443,10 @@ public final class Playhouse {
 
     private static final String[] DYE_NAMES = {"red", "orange", "yellow", "lime", "light_blue"};
 
-    /** The colours on the rope that is pulled next on the shortest way: its top, then its bottom. */
-    private static Object[] nextRope(LiveSite live) {
-        List<Integer> way = on(live) == null ? null : on(live).strips.solution();
-        int rope = way == null || way.isEmpty() ? 0 : way.getFirst();
-        return new Object[] {Component.translatable("color.minecraft." + DYE_NAMES[rope]), Component.translatable("color.minecraft." + DYE_NAMES[Strips.down(rope)])};
+    /** The colour of the window to watch now. */
+    private static Object[] watch(LiveSite live) {
+        int window = on(live) == null ? -1 : on(live).hecklers.watch();
+        return new Object[] {Component.translatable("color.minecraft." + DYE_NAMES[window < 0 ? 2 : window])};
     }
 
     /** On the front benches, all round but the way in, the stairs and the box. */
