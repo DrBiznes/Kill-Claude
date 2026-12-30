@@ -63,6 +63,7 @@ public final class Conductor {
             SENT.clear();
             PLACES.clear();
             score = null;
+            WALKED.clear();
             Demo.off();
         });
     }
@@ -228,6 +229,19 @@ public final class Conductor {
 
     // ---- Everywhere else ------------------------------------------------------------------------
 
+    /** Who is in a game on a map walked without a run, as the playground's Frontier is, and what they hear until when. */
+    private static final Map<UUID, Ride> WALKED = new HashMap<>();
+
+    /** As {@link #game}, where there is no run: tell it on every tick from the countdown to the bell. */
+    public static void walkGame(List<ServerPlayer> crew, String map, String branch) {
+        if (crew.isEmpty()) return;
+        long now = crew.getFirst().server.overworld().getGameTime();
+        WALKED.values().removeIf(ride -> ride.until < now);
+        MusicPayload hears = WALKED.values().stream().filter(ride -> ride.branch.equals(branch)).findFirst().map(Ride::hears)
+                .orElseGet(() -> new MusicPayload(serial(), Tracks.boss(map, branch, "").id(), true, false, false, -1, -1));
+        for (ServerPlayer player : crew) WALKED.put(player.getUUID(), new Ride(branch, hears, now + AFTER_GAME));
+    }
+
     /** The music of a hub or the playground, or null for any other world: nobody puts a record on in a run. */
     static @Nullable Quiet place(Level level) {
         if (Hub.isHub(level)) return PLACES.computeIfAbsent(level.dimension(), key -> new Quiet(Tracks.HUB::songs, 20 * SECOND, 3 * MINUTE, 6 * MINUTE));
@@ -252,6 +266,9 @@ public final class Conductor {
                 if (guide != null && out.containsKey(guide.getUUID())) out.put(watcher.getUUID(), out.get(guide.getUUID()));
             }
         }
+        long time = server.overworld().getGameTime();
+        WALKED.values().removeIf(ride -> ride.until < time);
+        WALKED.forEach((id, ride) -> out.putIfAbsent(id, ride.hears));
         for (var level : server.getAllLevels()) {
             Quiet quiet = place(level);
             if (quiet == null) continue;

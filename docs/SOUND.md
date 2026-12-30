@@ -197,6 +197,16 @@ Before, the song began at full strength the moment the fight did, so it played o
 - **No song runs into it.** While the party carries a wool no calm song begins. One that already plays makes way when the wool is placed, and the next comes two to four minutes later. The drums of a fight wait for the last chord.
 - **In code:** `Conductor` tells everybody in the main area, `client/Victory` holds the notes. Try it with *Wool placed* on the MUSIC plot.
 
+### 3e. The shooting gallery's rag
+
+**Asked for** by james, 2026-12-30: Few-Shot needs "different more western shooting gallery music". The piece is **Claude's call**, and **nobody has heard it**: it was written as notes and has only been checked as code.
+
+- **We ship no audio,** and Minecraft has no saloon song, so this one is ours: *No Refunds Rag*, played note by note on the note block's instruments, as the victory piece is. A piano with a second string a shade flat, a banjo, a left hand that strides (a low note, then the chord) and a brush on the off beat.
+- **Sixteen bars in C at 100 beats a minute, twice through,** 38 seconds, the banjo leading the second time. It begins again on the tick after its last, with no gap.
+- **Only Few-Shot has it.** It is the first choice for the Barker's moment in `Tracks`, so it plays from the count to the bell, in a run and on the playground's walk, and on the MUSIC plot's *Barker*.
+- **It waits** until whatever played before has left, and stops with the game: when the server stops asking, on leaving the world, at the main menu, for a wool's victory piece, and at once with the music volume at nothing. Its loudness is the Music slider's.
+- **In code:** `sound/client/Rag` holds the notes, `GameMusic` starts and stops it, `Conductor.walkGame` asks for it where there is no run.
+
 ## 4. One direction for all sounds
 
 **The idea:** everything Claude made is wood, clay, bells and small wind-up things. Everything the renovation made is sheet metal, relays and hum. So you hear who built it, as you see it (STORY §3).

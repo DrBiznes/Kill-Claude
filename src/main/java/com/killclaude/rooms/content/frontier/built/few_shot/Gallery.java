@@ -79,6 +79,11 @@ public final class Gallery {
             for (int z : new int[] {Z0 + 1, Z1 - 1}) s.box(x, F + 4, z, x, F + HIGH - 1, z, Blocks.DARK_OAK_PLANKS);
             s.box(x, F, Z0 + 1, x, F, Z1 - 1, Blocks.DARK_OAK_PLANKS);
         }
+        // In the pit, out of the way of every shot: hay and barrels along both walls.
+        for (int x = COUNTER + 4; x < ARCH - 1; x += 4) for (int z : new int[] {Z0 + 2, Z1 - 2}) {
+            s.set(x, F + 1, z, x % 8 == 2 ? Blocks.BARREL : Blocks.HAY_BLOCK);
+            if (x % 8 == 6) s.set(x + 1, F + 1, z, Blocks.BARREL);
+        }
         // The arch: striped posts, red curtains drawn back, and over them a board for the scores between rows of bulbs.
         for (int y = F + 1; y <= F + HIGH - 1; y++) {
             for (int z : new int[] {Z0 + 1, Z0 + 2, Z1 - 2, Z1 - 1}) s.set(ARCH, y, z, STRIPES[Math.floorMod(y, 2)]);

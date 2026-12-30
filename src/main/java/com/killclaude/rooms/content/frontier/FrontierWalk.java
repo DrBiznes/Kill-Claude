@@ -162,6 +162,8 @@ public final class FrontierWalk {
             else if (FewShot.phase() == FewShot.Phase.IDLE || FewShot.phase() == FewShot.Phase.OVER) Derby.start(level, Derby.openHeat(), walkers(server));
         });
         if (level != null) FewShot.tick(level, here);
+        // A run tells the music itself (FrontierRun); on the playground's walk it is told here.
+        if (now == null && (FewShot.phase() == FewShot.Phase.COUNT || FewShot.phase() == FewShot.Phase.ROUND)) com.killclaude.sound.Conductor.walkGame(here, Frontier.ID, FrontierRun.FEW_SHOT);
         if (level != null) FewShot.host(level, here, now == null || !FewShot.champion() && !now.isDone(FrontierRun.FEW_SHOT), player -> {
             if (now != null) FrontierRun.startFewShot(now.hub(), player);
             else if (Derby.phase() == Derby.Phase.IDLE || Derby.phase() == Derby.Phase.OVER) FewShot.start(level, FewShot.openRound(), walkers(server));

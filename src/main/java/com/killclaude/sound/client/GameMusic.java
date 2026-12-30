@@ -165,9 +165,10 @@ public final class GameMusic {
             }
         }
         // The one song that is no file: ours, played note by note (docs/SOUND.md §3e).
-        boolean rag = Rag.is(want.track()) && want.serial() != heard && !Victory.on() && want.pulse() < 0;
+        // It waits until whatever played before has left, so that two tunes never sound at once.
+        boolean rag = Rag.is(want.track()) && song == null && want.serial() != heard && !Victory.on() && want.pulse() < 0;
         if (Rag.tick(rag, want.loop(), mc.player.isSpectator() ? OUT : 1)) heard = want.serial();
-        if (rag) return;
+        if (Rag.is(want.track())) return;
         if (wait > 0) wait--;
         else if (song == null && !Victory.on() && want.serial() != heard && want.pulse() < 0 && share > 0) {
             Track track = Extras.real(Tracks.get(want.track()));

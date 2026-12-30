@@ -80,10 +80,10 @@ public final class Tracks {
     private static final Track EBB = extra("ebb", "fingerspit", 306, 0x3E7C8C, AXOLOTL), SHORES = extra("shores", "fingerspit", 320, 0xD9C9A3, DRAGON_FISH),
             MEMORIES = extra("memories", "fingerspit", 245, 0xC4A484, CLARK), NIGHTLY = extra("nightly", "fingerspit", 302, 0x2E3A5F, DANNY),
             HOME = extra("home", "fingerspit", 380, 0x8FBF6A, SWEDEN), BOUNCE = extra("bounce", "fingerspit", 235, 0xF25C54, PIGSTEP);
-    /** Songs you know, played too slowly: something is only pretending to be home. */
     /** Not a file: the shooting gallery's rag, which the client plays note by note on the note block's instruments (docs/SOUND.md §3e). */
     public static final String GALLERY_RAG = "gallery_rag";
     private static final Track RAG = track(GALLERY_RAG, "claude", 38, 0xD9A441);
+    /** Songs you know, played too slowly: something is only pretending to be home. */
     private static final Track SWEDEN_WRONG = track("sweden_wrong", "c418", 320, 0x4A4A4A), CAT_WRONG = track("cat_wrong", "c418", 238, 0x4A4A4A);
 
     /** A choice for a moment: one song, or a few that take turns. */

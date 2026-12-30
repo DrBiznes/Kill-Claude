@@ -197,6 +197,42 @@ public final class FewShot {
         return TARGETS.stream().noneMatch(target -> target.points < 0 && !target.down && target.box().clip(from, to).isPresent());
     }
 
+    /** For a test: the middle of a live target of a kind that can be hit, in the world, or null. */
+    public static Vec3 whereForTest(String kind) {
+        return TARGETS.stream().filter(target -> target.kind.name().equals(kind) && !target.down && target.wait == 0).map(target -> target.box().getCenter()).findFirst().orElse(null);
+    }
+
+    /** For a test: how many of a kind are up. */
+    public static int countForTest(String kind) {
+        return (int) TARGETS.stream().filter(target -> target.kind.name().equals(kind) && !target.down).count();
+    }
+
+    /** For a test: what hitting everybody on the train is worth, the sum of whoever rides it now. */
+    public static int ridersForTest() {
+        return TARGETS.stream().filter(target -> target.car >= 0 && !target.down).mapToInt(target -> target.points).sum();
+    }
+
+    /** For a test: places in each round where a target's middle comes to stand, in the level's own numbers. */
+    public static List<Vec3> sightsForTest(int which) {
+        List<Vec3> sights = new ArrayList<>();
+        if (which == 1) {
+            for (int shelf = 0; shelf < 3; shelf++) for (double z : BOTTLES[shelf]) sights.add(new Vec3(Sets.SHELF + 0.5, F + 3.45 + shelf * 2, z));
+            for (double z = FROM + 1; z <= FROM + SPAN - 1; z += 2) sights.add(new Vec3(Sets.BAR + 0.5, F + 2.9, z));
+        } else if (which == 2) {
+            // Somebody's chest behind each boulder, a rider's and a car on the train, and the tumbleweed at the top of a bounce.
+            for (int z : Sets.ROCK_Z) sights.add(new Vec3(Sets.ROCKS + 1.0, F + 4.2, z + 1.0));
+            for (double z = FROM; z <= FROM + SPAN; z += 2) {
+                sights.add(new Vec3(Sets.TRESTLE + 0.6, RAIL_Y + 1.4, z));
+                sights.add(new Vec3(Sets.TRESTLE + 0.35, RAIL_Y + 0.65, z));
+                sights.add(new Vec3(Sets.ROCKS - 1.5, F + 2.6, z));
+            }
+        } else {
+            for (int k = 0; k < 6; k++) sights.add(new Vec3(Sets.ROPE + 0.5, Sets.ROPE_Y - 0.5, 80.5 + k * 3.2));
+            for (double z = FROM + 2; z <= FROM + SPAN - 2; z += 2) for (double[] part : PARTS) sights.add(new Vec3(BARKER_X - part[2], F + 1.3 + part[0], z + part[1]));
+        }
+        return sights;
+    }
+
     /** Whether round 3 has been passed: the branch is done. */
     public static boolean champion() {
         return champion;
@@ -583,6 +619,7 @@ public final class FewShot {
             entry.getKey().discard();
             return true;
         });
+        Sets.tick(level);
         if (phase == Phase.IDLE) return;
         clock++;
         Map<UUID, ServerPlayer> present = new HashMap<>();

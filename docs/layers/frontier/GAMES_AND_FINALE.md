@@ -23,6 +23,23 @@ The design is [README.md](README.md) §4 and §5. This page says where the build
 
 ## Few-Shot
 
+A western carnival gallery (james, 2026-12-30: "the shooting gallery should be much better with background settings and different target types that are appropriate for the settings that change between rounds"). How is **Claude's call**.
+
+You shoot from a counter, over a dark pit with hay and barrels, through a striped proscenium with a row of bulbs and drawn red curtains. The board with the scores hangs over the arch. Behind it is a stage with a set for each round. **Between rounds the curtain comes down, the set is changed behind it and it goes up again** (about two seconds, in `Sets`), so the change is something you see. It happens as soon as the next round to shoot changes, while you still stand at the counter.
+
+| Round | The set | Targets, and what each does | Mark |
+|---|---|---|---|
+| **1. The back bar** | A saloon at evening: the back bar with its mirror and longhorn skull, lit windows, wheels of lamps, a piano and casks | **Bottles** stand on three shelves, 20, 30 and 50 by height; the barkeep restocks every 15 s. **Mugs** slide down the bar from either end, 10, and one in the air is 30. A **golden bottle** is thrown over the bar twice, 150 | 1,200 |
+| **2. The rail line** | Noon in the desert: a sun, banded buttes, saguaros, a water tower, a wind pump, a trestle and boulders | A **train** crosses the trestle with riders: bandits 40, townsfolk -100. Every second train pulls **dynamite** that takes everybody aboard with it, the townsfolk too, so count who rides first. The third pulls a **strongbox**, 150. **Bandits and townsfolk** rise behind the boulders for a second or so; a bandit behind a townsperson is 80 if you wait. **Tumbleweed** bounces across, 60 | 2,000 |
+| **3. The camp** | Night: a moon and stars, black hills and pines, two lit tents, a covered wagon and the fire | **The Barker** on his rail, as in README §5a (his parts 60, his cabinet 300), and six **lanterns** swaying on a rope, 20, which keep a streak alive while he thinks | 3,000 |
+
+It gets harder as it goes: round 1 asks only for a steady hand, round 2 for looking before you shoot and leading a moving target, round 3 shoots back. The Pea Shooter fires where you aim with no drop, so every target is fair with it.
+
+- **Targets the game moves** are tin (`TinEntity`), or one of Minecraft's blocks or items shown as it is (lantern, dead bush, minecarts, honey bottle for the golden one). The duck models are not used any more.
+- **Every set writes the whole stage,** so nothing of one is left in the next. A test walks a line from each of four places at the counter to where targets come up and fails a set that hides them.
+- **The music** is a rag of our own, [SOUND.md](../../SOUND.md) §3e. In a run it plays from the count to the bell; on the playground's walk too.
+- **To look at it:** the playground's page for The Frontier has a button for each round (its set, and the rag); the MUSIC plot's *Barker* plays the rag by itself.
+
 - **A round missed lowers its mark by 5%, down to half** (README: down to 75%). Worked out shot by shot: somebody who hits seven shots in ten passes the Barker's lowest mark of 2,250 only one try in three, and at six in ten almost never. A branch that can't be lost by dying must not be one you can't finish.
 - **The Barker's targets** are where the model draws them (measured in the game, `TinRenderer`), a little wider than the tin (0.75), and can be hit from a fifth of their second of warning.
 - **Nobody fires a thirty-first shot.**
@@ -32,7 +49,7 @@ The design is [README.md](README.md) §4 and §5. This page says where the build
 |---|---|
 | Every mark can be reached | A sure shot makes 3,980 against 1,200, 5,540 against 2,000, and reaches 3,000 with 13 shots left. Inside a real run, with the real gun, the robot made 4,660, 6,040 and 4,080 |
 | Two shooters have a score each | Game test `twoShootersHaveAScoreEach`: the board lists both with the better first, and each screen names the other |
-| Not checked | No person has shot it. Two real clients have not been seen side by side |
+| Not checked | No person has shot it, seen the sets or the curtain at play, or heard the rag. Two real clients have not been seen side by side |
 
 - **The Pea Shooter takes nothing away.** What you hold when a round starts is kept with you (in the player's own saved data) while the gun is in its place, and comes back to the same slot when the round ends, when you leave the land, die or disconnect, and at your next login if the game stopped under you. Until 0.2.1 it was moved to the first free slot, and with every slot full the weapon was lost. `theLentGunCostsNoWeapon` holds it.
 
