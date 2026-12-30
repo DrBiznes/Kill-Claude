@@ -85,6 +85,31 @@ public final class HeldPlates {
         });
     }
 
+    /**
+     * A door that follows its plates and nothing else: it shuts again whoever has been through, so what is behind it is had only while
+     * its plates are held. Never for the way on. It waits while a player is in it or {@code depth} blocks behind it, so it shuts
+     * nobody in, and while a crate is in the doorway.
+     */
+    static void gate(Site site, String door, Direction inward, int depth, List<String> plates) {
+        site.onSetup.add(live -> {
+            if (live.memory().putIfAbsent("held_door_watched/" + door, Boolean.TRUE) == null) follow(live, door, inward, depth, plates);
+        });
+    }
+
+    private static void follow(LiveSite live, String door, Direction inward, int depth, List<String> plates) {
+        String key = "held_door/" + door;
+        boolean open = live.memory().containsKey(key), want = plates.stream().allMatch(plate -> down(live, plate));
+        AABB cells = cells(live, door);
+        if (want && !open) {
+            live.openDoor(door);
+            live.memory().put(key, Boolean.TRUE);
+        } else if (open && !want && !crateIn(live, cells) && !passing(live, cells.expandTowards(inward.getStepX() * depth, 0, inward.getStepZ() * depth))) {
+            live.shutDoor(door);
+            live.memory().remove(key);
+        }
+        live.after(EVERY, () -> follow(live, door, inward, depth, plates));
+    }
+
     private static boolean locked(LiveSite live, List<String> plates) {
         return plates.stream().allMatch(plate -> live.facts().has(FACT, plate));
     }

@@ -6,6 +6,7 @@ import com.killclaude.KillClaude;
 import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.enemy.boss.PlayerPianoEntity;
 import com.killclaude.layout.Layers;
+import com.killclaude.physics.GrabController;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.rooms.content.frontier.hidden.last_call.LastCall;
 import com.killclaude.rooms.level.Levels;
@@ -36,18 +37,19 @@ public final class LastCallGameTests {
     private LastCallGameTests() {}
 
     /**
-     * The stockroom: a chair is too light, one keg on one plate is not enough, two lift the shutter, the button puts the kegs back
-     * on their racks and it comes down, and whoever went through has it open for good. The last room: two kegs on the pedals open
+     * The stockroom: a chair is too light, a keg on the locker's plate opens the locker and nothing else, a keg carried low goes up
+     * onto a plate, the locker shuts when its keg is moved on, but on nobody, and two kegs on the plates before the shutter lift it.
+     * The button puts them back and it comes down; whoever went through has it open for good. The last room: two kegs on the pedals open
      * the piano's top, its stamp throws one off, and the shutter over it is there only in round 3 and only while a pedal is bare.
      */
-    @GameTest(template = "empty", batch = "last_call", timeoutTicks = 4000)
+    @GameTest(template = "empty", batch = "last_call", timeoutTicks = 8000)
     public static void lastCallShutterAndPedals(GameTestHelper helper) {
         Course course = new Course(helper);
         TestKit.eachTick(helper, course::tick);
     }
 
     private static final class Course {
-        private static final BlockPos LEFT = new BlockPos(-7, 2, 154), RIGHT = new BlockPos(7, 2, 154), FLOOR = new BlockPos(0, 1, 151);
+        private static final BlockPos LOCKER = new BlockPos(-6, 2, 147), LEFT = new BlockPos(-6, 2, 158), RIGHT = new BlockPos(6, 2, 158), FLOOR = new BlockPos(0, 1, 151);
         private static final BlockPos PEDAL_LEFT = new BlockPos(-9, 2, 218), PEDAL_RIGHT = new BlockPos(9, 2, 218), LID = new BlockPos(0, 7, 224);
 
         private final GameTestHelper helper;
@@ -119,45 +121,111 @@ public final class LastCallGameTests {
             return level.getBlockState(site.world(LID)).is(Blocks.WAXED_COPPER_GRATE);
         }
 
+        private void look(Vec3 at) {
+            ann.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
+        }
+
+        /** Where throws are made from, and what of the piano is looked at: {x, z}, and up from its foot. */
+        private static final double[][] FROM = {{0.5, 217.5}, {-4.5, 217.5}, {6.5, 215.5}, {0.5, 212.5}, {-7.5, 210.5}, {8.5, 209.5}, {0.5, 204.5}, {-5.5, 202.5}};
+        private static final double[] AT = {3, 5.5, 6.8, 8};
+        private int thrown, hits;
+        private boolean struck;
+
+        /** Kegs thrown with Tool Use from all over the floor, at its middle, its lid, its top and over it. */
+        private void throwIt() {
+            double[] from = FROM[thrown % FROM.length];
+            Vec3 at = site.world(site.bosses.get("piano").at()).add(0, AT[thrown / FROM.length], 0);
+            stand(from[0], 1, from[1]);
+            if (ticks == 1) put("piano_4", BlockPos.containing(from[0], 1, from[1] + 2));
+            look(ticks < 12 ? SableBridge.position(level, live.bodyId("piano_4")) : at);
+            if (ticks == 10) check(helper, GrabController.grab(ann), "no grip on the keg");
+            if (ticks == 26) {
+                room.struck(piano.top());
+                check(helper, GrabController.launch(ann), "nothing to throw");
+            }
+            if (ticks > 26 && room.struck(piano.top())) struck = true;
+            if (ticks < 55) return;
+            if (struck) hits++;
+            else KillClaude.LOGGER.info("[last call] a throw from {}, {} at {} up missed", from[0], from[1], AT[thrown / FROM.length]);
+            struck = false;
+            thrown++;
+            ticks = 0;
+            if (thrown < FROM.length * AT.length) return;
+            KillClaude.LOGGER.info("[last call] {} of {} throws at the piano went in", hits, thrown);
+            check(helper, hits == thrown, "only " + hits + " of " + thrown + " throws at the piano went in");
+            live.resetBodies("piano_");
+            live.memory().put("piano_lid_of", piano.getUUID());
+            LastCall.watchLid(live, piano);
+            step = 14;
+        }
+
         void tick() {
-            if (step > 14) return;
+            if (step == 15) return;
             live.tick();
             ticks++;
             check(helper, ticks < 400, "stuck at step " + step);
             switch (step) {
                 case 0 -> {
-                    stand(0.5, 1, 145.5);
-                    if (!all("stock_", 5) || live.bodyId("stock_chair_0") == null || ticks < 20) return;
-                    check(helper, !open("stock_out"), "the shutter is up before anybody touched a keg");
-                    check(helper, height("stock_1") > 4 && height("stock_4") > 4 && height("stock_0") < 3, "the kegs aren't on their racks: " + height("stock_1") + ", " + height("stock_0"));
-                    put("stock_chair_0", LEFT);
+                    stand(0.5, 1, 143.5);
+                    if (!all("stock_", 2) || live.bodyId("stock_chair_0") == null || ticks < 20) return;
+                    check(helper, !open("stock_out") && !open("locker"), "a shutter is up before anybody touched a keg");
+                    put("stock_chair_0", LOCKER);
                     next();
                 }
                 case 1 -> {
                     if (ticks < 40) return;
-                    check(helper, !HeldPlates.down(live, "treadle_0") && !open("stock_out"), "a chair holds a brass plate down");
+                    check(helper, !HeldPlates.down(live, "locker_plate") && !open("locker"), "a chair holds a brass plate down");
                     put("stock_chair_0", FLOOR);
-                    put("stock_0", LEFT);
+                    put("stock_0", new BlockPos(-2, 1, 147));
                     next();
                 }
+                // Carried low: the look ends on the plate's rim, so the keg starts below its edge.
                 case 2 -> {
-                    if (!HeldPlates.down(live, "treadle_0") || ticks < 30) return;
-                    check(helper, !open("stock_out"), "one keg of two lifts the shutter");
-                    put("stock_1", RIGHT);
+                    stand(ticks < 10 ? 0.5 : -1.2, 1, 147.5);
+                    look(ticks < 10 ? SableBridge.position(level, live.bodyId("stock_0")) : site.world(new Vec3(-4, 1.6, 147.5)));
+                    if (ticks == 8) check(helper, GrabController.grab(ann), "no grip on the keg");
+                    if (ticks < 50) return;
+                    double y = height("stock_0");
+                    KillClaude.LOGGER.info("[last call] a keg held low against a plate's side is {} high", y);
+                    check(helper, y > 2.4, "a keg held low stays caught on the plate's side, " + y + " high");
+                    GrabController.release(ann);
+                    put("stock_0", LOCKER);
                     next();
                 }
                 case 3 -> {
-                    if (!open("stock_out")) return;
-                    live.resetBodies("stock_");
+                    if (!open("locker") || ticks < 20) return;
+                    check(helper, !open("stock_out"), "the locker's plate lifts the bar's shutter");
+                    stand(10.5, 1, 146.5);
+                    put("stock_0", LEFT);
                     next();
                 }
+                // Somebody is in the locker, and it stays open for them.
                 case 4 -> {
-                    if (open("stock_out") || !all("stock_", 5) || ticks < 20) return;
-                    check(helper, !HeldPlates.down(live, "treadle_0") && !HeldPlates.down(live, "treadle_1"), "the kegs are back and a plate is still down");
-                    check(helper, height("stock_1") > 4 && height("stock_0") < 3, "the button didn't put the kegs back on their racks");
-                    put("stock_3", LEFT);
-                    put("stock_4", RIGHT);
-                    next();
+                    if (ticks < 40) {
+                        stand(10.5, 1, 146.5);
+                        return;
+                    }
+                    if (ticks == 40) check(helper, open("locker") && !HeldPlates.down(live, "locker_plate"), "the locker shut on somebody");
+                    stand(0.5, 1, 143.5);
+                    if (open("locker")) return;
+                    check(helper, !open("stock_out"), "one keg of two lifts the shutter");
+                    put("stock_1", RIGHT);
+                    step = 40;
+                    ticks = 0;
+                }
+                case 40 -> {
+                    if (!open("stock_out")) return;
+                    live.resetBodies("stock_");
+                    step = 41;
+                    ticks = 0;
+                }
+                case 41 -> {
+                    if (open("stock_out") || !all("stock_", 2) || ticks < 20) return;
+                    check(helper, !HeldPlates.down(live, "treadle_0") && !HeldPlates.down(live, "treadle_1") && !open("locker"), "the kegs are back and a plate is still down");
+                    put("stock_0", LEFT);
+                    put("stock_1", RIGHT);
+                    step = 5;
+                    ticks = 0;
                 }
                 case 5 -> {
                     if (!open("stock_out")) return;
@@ -227,9 +295,12 @@ public final class LastCallGameTests {
                     stand(0.5, 1, 205.5);
                     if (LastCall.lidShut(live)) return;
                     check(helper, !lidThere() && room.open(), "two kegs on the pedals and the shutter is still there");
-                    live.resetBodies("piano_");
-                    next();
+                    // It fights on, and stamps. For the throws its shutter is left where it is, up.
+                    live.memory().remove("piano_lid_of");
+                    step = 50;
+                    ticks = 0;
                 }
+                case 50 -> throwIt();
                 case 14 -> {
                     stand(0.5, 1, 205.5);
                     if (!piano.isRemoved()) {

@@ -20,6 +20,8 @@ public final class PhysicsTuning {
     /** Share of the speed error corrected per physics substep while carrying, and while dragging. */
     public static final double HOLD_PULL = 0.6, DRAG_PULL = 0.25;
     public static final double HOLD_CALM = 0.25;
+    /** A carried body goes over a step this high by itself, and this far above it, in blocks. */
+    public static final double HOLD_STEP = 1.25, HOLD_CLEAR = 0.06;
     /** The grip breaks when the body is this far from its hold point (something is in the way) or from the holder. */
     public static final double GRIP_BREAK = 5.0, GRIP_BREAK_HOLDER = 11.0;
 
