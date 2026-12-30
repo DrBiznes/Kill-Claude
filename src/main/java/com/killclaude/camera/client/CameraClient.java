@@ -243,6 +243,11 @@ public final class CameraClient {
         return ShoulderView.INSTANCE.on();
     }
 
+    /** From behind, the camera is over the left shoulder and not the right one. */
+    public static boolean leftShoulder() {
+        return CameraOptions.left();
+    }
+
     /** A robot plays: in the view its script was written for until it presses V, and nothing it changes is kept. */
     public static void robot(boolean behind) {
         keeps = false;

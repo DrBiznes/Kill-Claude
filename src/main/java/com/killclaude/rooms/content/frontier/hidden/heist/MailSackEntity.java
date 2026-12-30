@@ -75,7 +75,7 @@ public final class MailSackEntity extends LivingEntity implements HookTarget, Pl
     public static final double LOOP = 1.5;
     public static final double THROW = 1.05, LIFT = 0.16, GRAVITY = 0.06, DRAG = 0.985;
     private static final float DAMAGE = 14;
-    private static final double FAST = 0.35, CONE = 8, ARC_HIGH = 2.2;
+    private static final double FAST = 0.35, CONE = 8, ARC_HIGH = 2.2, AWAY = 40;
     private static final int BLINKS = 60;
 
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(MailSackEntity.class, EntityDataSerializers.BYTE);
@@ -152,6 +152,8 @@ public final class MailSackEntity extends LivingEntity implements HookTarget, Pl
 
     private void mode(Mode mode) {
         entityData.set(MODE, (byte) mode.ordinal());
+        // In somebody's hands it needs no outline: that would only draw the eye off what they aim at.
+        setGlowingTag(mode != Mode.HELD);
         noPhysics = mode != Mode.LOOSE;
         since = 0;
         hasImpulse = true;
@@ -207,15 +209,25 @@ public final class MailSackEntity extends LivingEntity implements HookTarget, Pl
         entityData.set(HOLDER, -1);
     }
 
-    /** In front of them and a little to the right, below the crosshair. The same on both sides. */
+    /** At their left hip: the Hookshot is in the other hand, and the crosshair stays clear. Blocks ahead, to the right and up. */
+    private static final Vec3 HIP = new Vec3(0.8, -0.8, 0.3);
+    /** For the client whose own sack it is: a place that suits the view it plays in, or null for the usual one. */
+    public static java.util.function.Function<Player, Vec3> ownView = player -> null;
+
     private static Vec3 hold(Player player) {
+        Vec3 own = player.level().isClientSide ? ownView.apply(player) : null, at = own == null ? HIP : own;
         Vec3 ahead = Vec3.directionFromRotation(0, player.getYRot()), right = new Vec3(-ahead.z, 0, ahead.x);
-        return player.position().add(ahead.scale(1.35)).add(right.scale(0.6)).add(0, 0.3, 0);
+        return player.position().add(ahead.scale(at.x)).add(right.scale(at.y)).add(0, at.z, 0);
     }
 
-    /** Where it leaves their hands: not on the far side of a wall. */
+    /** Where a throw starts: right before them, so that it goes where the crosshair is and not beside it. */
+    public static Vec3 leaves(Player player) {
+        return player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(0.9)).add(0, 0.9, 0);
+    }
+
+    /** The same, but not on the far side of a wall. */
     private Vec3 out(Player player) {
-        Vec3 from = player.position().add(0, 0.9, 0), to = hold(player).add(0, 0.5, 0);
+        Vec3 from = player.position().add(0, 0.9, 0), to = leaves(player);
         BlockHitResult wall = level().clip(new ClipContext(from, to.add(to.subtract(from).normalize().scale(0.5)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         return wall.getType() == HitResult.Type.MISS ? to : from.subtract(0, 0.3, 0);
     }
@@ -237,7 +249,22 @@ public final class MailSackEntity extends LivingEntity implements HookTarget, Pl
         letFly(player, Vec3.ZERO);
     }
 
+    /** They are somewhere else altogether, back in the main area or in the hub: it does not come along. */
+    private boolean leftBehind(ServerPlayer player) {
+        return player.level() != level() || player.position().distanceTo(position()) > AWAY;
+    }
+
+    @Override
+    public boolean carriedBy(ServerPlayer player) {
+        return !isRemoved() && holder == player && !leftBehind(player);
+    }
+
     private void letFly(ServerPlayer player, Vec3 speed) {
+        if (holder != player) return;
+        if (leftBehind(player)) {
+            discard();
+            return;
+        }
         Vec3 from = out(player);
         loose(speed);
         setPos(from);
@@ -283,6 +310,10 @@ public final class MailSackEntity extends LivingEntity implements HookTarget, Pl
         ServerPlayer player = holder;
         if (player == null || player.isRemoved() || !player.isAlive() || player.isSpectator() || player.level() != level) {
             loose(Vec3.ZERO);
+            return;
+        }
+        if (leftBehind(player)) {
+            discard();
             return;
         }
         if (!(player.getMainHandItem().getItem() instanceof HookshotItem)) {
@@ -386,7 +417,6 @@ public final class MailSackEntity extends LivingEntity implements HookTarget, Pl
         holder = player;
         thrower = null;
         entityData.set(HOLDER, player.getId());
-        setGlowingTag(true);
         mode(Mode.LINE);
         HookshotItem.load(player, this);
         if (was != null) was.run();
@@ -434,6 +464,12 @@ public final class MailSackEntity extends LivingEntity implements HookTarget, Pl
         builder.define(MODE, (byte) 0);
         builder.define(HOLDER, -1);
         builder.define(GOES, new Vector3f());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (MODE.equals(key) && level().isClientSide) since = 0;
     }
 
     /** What moves the same way on both sides is only nudged by what the server says. */

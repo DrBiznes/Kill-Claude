@@ -45,6 +45,12 @@ public final class HookshotItem extends ActionItem {
     @Override
     public void press(ServerPlayer player, ItemStack stack, boolean secondary) {
         HookCargo cargo = CARGO.get(player.getUUID());
+        // One that got lost on the way must never keep the Hookshot from firing.
+        if (cargo != null && !cargo.carriedBy(player)) {
+            cargo.setDown(player);
+            CARGO.remove(player.getUUID());
+            cargo = null;
+        }
         if (cargo != null) {
             this.spent.add(player.getUUID());
             cargo.toss(player);
@@ -93,6 +99,11 @@ public final class HookshotItem extends ActionItem {
 
     public static void unload(ServerPlayer player, HookCargo cargo) {
         CARGO.remove(player.getUUID(), cargo);
+    }
+
+    /** This player's line holds something. */
+    public static boolean loaded(ServerPlayer player) {
+        return CARGO.containsKey(player.getUUID());
     }
 
     static void clearCargo() {
