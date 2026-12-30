@@ -1,5 +1,6 @@
 package com.killclaude.client.map;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.LocatorBar;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.net.LocatorPayload;
@@ -115,8 +116,8 @@ final class LevelMapScreen extends Screen {
         float smooth = minecraft.getTimer().getGameTimeDeltaPartialTick(true);
         marks(g, new ScreenRectangle(x0, y0, x1 - x0, y1 - y0), mouseX, mouseY, smooth);
         Component help = Component.translatable(Minimap.places().isEmpty() ? "killclaude.big_map.help" : "killclaude.big_map.help_hub", DioramaClient.OPEN_MAP.getTranslatedKeyMessage());
-        g.drawCenteredString(font, help, width / 2, height - 11, Ui.OAT_DARK);
-        g.drawCenteredString(font, title, width / 2, 2, Ui.IVORY);
+        g.drawCenteredString(font, Fonts.small(help), width / 2, height - 12, Ui.OAT_DARK);
+        g.drawCenteredString(font, Fonts.display(title), width / 2, 2, Ui.IVORY);
     }
 
     private double screenX(double u) {

@@ -1,5 +1,6 @@
 package com.killclaude.items.trade.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.items.ItemModule;
 import com.killclaude.items.Passive;
@@ -63,7 +64,7 @@ public final class TradeInRenderer implements BlockEntityRenderer<TradeInEntity>
 
     private void card(Passive shown, Item item, PoseStack pose, MultiBufferSource buffers, double far, float alpha) {
         List<Component> lines = new ArrayList<>();
-        lines.add(item.getDescription());
+        lines.add(Fonts.display(item.getDescription()));
         font.getSplitter().splitLines(Component.translatable(item.getDescriptionId() + ".desc"), WIDE, Style.EMPTY).forEach(line -> lines.add(Component.literal(line.getString())));
         lines.add(Component.translatable("killclaude.trade_in.costs", shown.tier.label()));
         int wide = lines.stream().mapToInt(font::width).max().orElse(0), high = lines.size() * LINE - 1 + PAD * 2;

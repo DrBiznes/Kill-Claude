@@ -1,5 +1,6 @@
 package com.killclaude.combat.loot.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.combat.loot.ShrinePayload;
 import com.killclaude.combat.loot.WeaponLoot;
@@ -47,7 +48,7 @@ public final class ShrineCards extends ShrineRenderer<ShrinePlate.Card> {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(WeaponLootModule.plateCard(), ShrineCards::new));
     }
 
-    private record Line(String text, int ink) {}
+    private record Line(Component text, int ink) {}
 
     @Override
     public void render(ShrinePlate.Card card, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -67,7 +68,7 @@ public final class ShrineCards extends ShrineRenderer<ShrinePlate.Card> {
         FloatingBox.draw(pose, buffers, far, wide / 2 + PAD, -high, high, alpha, at -> {
             for (int i = 0; i < lines.size(); i++) {
                 Line line = lines.get(i);
-                FloatingBox.write(font, Component.literal(line.text), -font.width(line.text) / 2f, PAD + i * LINE, FloatingBox.fade(line.ink, alpha), at, buffers);
+                FloatingBox.write(font, line.text, -font.width(line.text) / 2f, PAD + i * LINE, FloatingBox.fade(line.ink, alpha), at, buffers);
             }
         });
         pose.popPose();
@@ -76,7 +77,7 @@ public final class ShrineCards extends ShrineRenderer<ShrinePlate.Card> {
     private List<Line> lines(boolean update, ItemStack held) {
         ShrinePayload shrine = ShrinePayload.latest;
         List<Line> out = new ArrayList<>();
-        out.add(new Line(Component.translatable(update ? "killclaude.shrine.card.update" : "killclaude.shrine.card.gamble").getString(), Ui.IVORY));
+        out.add(new Line(Fonts.display(Component.translatable(update ? "killclaude.shrine.card.update" : "killclaude.shrine.card.gamble")), Ui.IVORY));
         String no = update ? WeaponShrine.noUpdate(held, shrine.layer()) : WeaponShrine.noGamble(held);
         int gamble = WeaponShrine.gamblePrice(shrine.layer(), shrine.gambles(), shrine.step());
         if (no != null) {
@@ -105,6 +106,6 @@ public final class ShrineCards extends ShrineRenderer<ShrinePlate.Card> {
     }
 
     private void wrap(List<Line> out, Component text, int ink) {
-        font.getSplitter().splitLines(text, WIDE, Style.EMPTY).forEach(line -> out.add(new Line(line.getString(), ink)));
+        font.getSplitter().splitLines(text, WIDE, Style.EMPTY).forEach(line -> out.add(new Line(Component.literal(line.getString()), ink)));
     }
 }

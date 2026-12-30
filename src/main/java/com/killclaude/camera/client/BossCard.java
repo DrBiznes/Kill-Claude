@@ -1,5 +1,6 @@
 package com.killclaude.camera.client;
 
+import com.killclaude.client.hud.Fonts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
@@ -27,7 +28,7 @@ final class BossCard {
 
     /** With the picture. */
     static void show(Entity boss) {
-        name = name(boss);
+        name = Fonts.display(name(boss));
         sub = sub(boss);
         since = System.nanoTime();
     }

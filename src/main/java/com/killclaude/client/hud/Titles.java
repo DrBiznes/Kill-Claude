@@ -95,13 +95,15 @@ public final class Titles {
     private static void draw(GuiGraphics g, Font font, Component heading, @Nullable Component under, int edge, float shown, boolean flash) {
         if (shown <= 0.05f) return;
         int room = Ui.room(g, WIDEST, 8) - 24;
-        int w = Math.min(room, Math.max(font.width(heading) * 2, under == null ? 0 : font.width(under))) + 24, h = under == null ? 26 : 38;
+        // The font is bold already.
+        Component big = Fonts.display(heading.copy().withStyle(style -> style.withBold(false)));
+        int w = Math.min(room, Math.max(font.width(big) * 2, under == null ? 0 : font.width(under))) + 24, h = under == null ? 26 : 38;
         int x = (g.guiWidth() - w) / 2, y = g.guiHeight() / 5;
         g.pose().pushPose();
         // Over item icons and anything a screen draws.
         g.pose().translate(0, -Math.round((1 - shown) * SLIDE), 600);
         Ui.panel(g, x, y, w, h, flash ? Ui.IVORY : edge);
-        Ui.fitted(g, font, heading, g.guiWidth() / 2, y + 5, w - 24, 2, heading.getStyle().getColor() == null ? edge == Ui.EDGE ? Ui.IVORY : edge : 0xFF000000 | heading.getStyle().getColor().getValue(), true);
+        Ui.fitted(g, font, big, g.guiWidth() / 2, y + 4, w - 24, 2, heading.getStyle().getColor() == null ? edge == Ui.EDGE ? Ui.IVORY : edge : 0xFF000000 | heading.getStyle().getColor().getValue(), true);
         if (under != null) Ui.fitted(g, font, under, g.guiWidth() / 2, y + 25, w - 16, 1, Ui.IVORY, true);
         g.pose().popPose();
     }

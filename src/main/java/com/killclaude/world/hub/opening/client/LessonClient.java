@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.opening.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.world.hub.opening.Lesson;
 import com.killclaude.world.hub.opening.Lesson.Step;
@@ -58,7 +59,7 @@ public final class LessonClient {
         int y = bottom - height;
         if (y < top) return;
         g.fill(left, y, right, y + 1, Ui.SLATE_3);
-        g.drawString(font, Component.translatable(done == Lesson.ALL ? "killclaude.lesson.done" : "killclaude.lesson.title"), left, y + 5, Ui.CLAY_LIGHT, false);
+        Ui.fitted(g, font, Fonts.display(Component.translatable(done == Lesson.ALL ? "killclaude.lesson.done" : "killclaude.lesson.title")), left, y + 5, right - left, 1, Ui.CLAY_LIGHT, false);
         y += HEAD;
         boolean next = true;
         for (Step step : Step.values()) {

@@ -40,7 +40,7 @@ public final class ResultsScreen extends Screen {
         g.fill(0, 0, width, height, 0x66000000);
         Ui.panel(g, x, top, WIDTH, high, colour);
         g.fill(x + 10, top + 34, x + WIDTH - 10, top + 35, Ui.SLATE_3);
-        Ui.fitted(g, font, title, width / 2, top + 10, WIDTH - 36, 2, colour, true);
+        Ui.fitted(g, font, Fonts.display(title), width / 2, top + 8, WIDTH - 36, 2, colour, true);
         Ui.star(g, x + 8, top + 8, 3, colour);
         int y = top + 42;
         for (FormattedCharSequence row : rows) {

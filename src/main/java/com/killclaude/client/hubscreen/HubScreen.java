@@ -1,5 +1,6 @@
 package com.killclaude.client.hubscreen;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
@@ -114,7 +115,7 @@ public abstract class HubScreen extends Screen {
         tip = List.of();
         draw(g, mouseX, mouseY, partialTick);
         Component foot = foot();
-        if (foot != null) g.drawString(font, Ui.fit(font, foot.getString(), inner()), x + PAD, y + TALL - PAD - 8, Ui.PLATE, false);
+        if (foot != null) g.drawString(font, Fonts.small(font.getSplitter().plainHeadByWidth(foot.getString(), inner(), Fonts.SMALL_STYLE)), x + PAD, y + TALL - PAD - 9, Ui.PLATE, false);
         says(g);
         if (!tip.isEmpty()) g.renderTooltip(font, tip, mouseX, mouseY);
     }

@@ -178,15 +178,15 @@ public final class KcInventoryScreen extends InventoryScreen {
         Ui.panel(g, MARGIN, TOP, listWidth, listHeight, Ui.EDGE);
         int x = MARGIN + PAD, right = MARGIN + listWidth - PAD;
         Ui.star(g, x, TOP + 6, 3, Ui.CLAY);
-        g.drawString(font, Component.translatable("killclaude.pack.title"), x + 11, TOP + 6, Ui.IVORY, false);
+        g.drawString(font, Fonts.display(Component.translatable("killclaude.pack.title")), x + 11, TOP + 5, Ui.IVORY, false);
         int used = 0, all = 0;
         for (int slot : PackGrid.packSlots()) {
             if (PackRules.isForAmmo(slot) || PackRules.isRow(slot) && !PackRules.rowOpen(inventory())) continue;
             all++;
             if (!inventory().getItem(slot).isEmpty()) used++;
         }
-        Component count = Component.translatable("killclaude.pack.count", used, all);
-        g.drawString(font, count, right - font.width(count), TOP + 6, used >= all ? Ui.CLAY_LIGHT : Ui.OAT_DARK, false);
+        Component count = Fonts.small(Component.translatable("killclaude.pack.count", used, all));
+        g.drawString(font, count, right - font.width(count), TOP + 5, used >= all ? Ui.CLAY_LIGHT : Ui.OAT_DARK, false);
         g.fill(x, TOP + 16, right, TOP + 17, Ui.SLATE_3);
         items.plates(g);
         if (!rest.cells.isEmpty()) {
@@ -264,10 +264,10 @@ public final class KcInventoryScreen extends InventoryScreen {
     /** @param from how much of the value the item on the card gives */
     private void stat(GuiGraphics g, int index, String name, double value, double from) {
         int x = cardX + PAD + index % 2 * (card / 2 - 3), y = statsY + 5 + index / 2 * 20;
-        g.drawString(font, Component.translatable("killclaude.stat." + name), x, y, Ui.OAT_DARK, false);
-        String text = Math.round(value * 100) + "%";
+        g.drawString(font, Fonts.small(Component.translatable("killclaude.stat." + name)), x, y, Ui.OAT_DARK, false);
+        Component text = Fonts.small(Math.round(value * 100) + "%");
         g.drawString(font, text, x, y + 9, from > 0 ? Ui.CLAY_LIGHT : Ui.IVORY, false);
-        if (from > 0) g.drawString(font, "+" + Math.round(from * 100), x + font.width(text) + 4, y + 9, Ui.CLAY, false);
+        if (from > 0) g.drawString(font, Fonts.small("+" + Math.round(from * 100)), x + font.width(text) + 4, y + 9, Ui.CLAY, false);
     }
 
     // ---- The mouse ------------------------------------------------------------------------------

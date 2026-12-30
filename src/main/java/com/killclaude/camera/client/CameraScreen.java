@@ -1,5 +1,6 @@
 package com.killclaude.camera.client;
 
+import com.killclaude.client.hud.Fonts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -54,7 +55,7 @@ public final class CameraScreen extends Screen {
     @Override
     public void render(net.minecraft.client.gui.GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(font, title, width / 2, top() - 20, 0xFFFFFF);
+        g.drawCenteredString(font, Fonts.display(title), width / 2, top() - 20, 0xFFFFFF);
     }
 
     @Override

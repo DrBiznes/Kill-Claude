@@ -1,6 +1,7 @@
 package com.killclaude.client.chat;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.HudLayout;
 import com.killclaude.client.hud.HudLayoutScreen;
 import com.killclaude.client.hud.Ui;
@@ -37,7 +38,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The chat's lines (HUD_AND_UI §2t). They stand in {@link HudLayout.Part#CHAT}, bottom left, and can be moved and sized like every
+ * The chat's lines (HUD_AND_UI §2t), in the small font ({@link Fonts#SMALL}). They stand in {@link HudLayout.Part#CHAT}, bottom left, and can be moved and sized like every
  * part. Nothing is drawn behind a line until the chat is open; then it is one of our dark boxes with the typing row under it
  * ({@link KcChatScreen}). Minecraft's own chat keeps the messages and is never drawn. Client thread only.
  *
@@ -49,13 +50,15 @@ public final class KcChat {
     /** The layer the lines are drawn in. Whoever hides the HUD and wants to keep the chat lets this one through. */
     public static final ResourceLocation LAYER = KcIds.id("chat");
 
-    static final int LINE = 9, PAD = 3;
+    static final int LINE = Fonts.SMALL_LINE, PAD = 3;
+    /** A line's letters begin this far above where it is drawn, so that its capitals stand one pixel under the top of its row. */
+    private static final int RISE = Fonts.SMALL_RISE - 1;
     /** The typing row, and the gap between it and the lines. */
     static final int ROW = 14, GAP = 2;
     /** Ticks a line stays without the chat being open, and the last of them, in which it fades. */
     private static final int STAYS = 200, FADES = 20;
     /** Lines an open chat shows at most. */
-    private static final int MOST = 20;
+    private static final int MOST = 26;
     /** Other players' names. Claude's is clay ({@code Says.chat}). */
     private static final int NAME = Ui.HEALTH;
 
@@ -126,7 +129,7 @@ public final class KcChat {
         LINES.clear();
         Font font = mc.font;
         for (GuiMessage message : all) {
-            List<FormattedCharSequence> wrapped = ComponentRenderUtils.wrapComponents(message.content(), wide - 2 * PAD, font);
+            List<FormattedCharSequence> wrapped = ComponentRenderUtils.wrapComponents(Fonts.small(message.content()), wide - 2 * PAD, font);
             for (int i = wrapped.size() - 1; i >= 0; i--) LINES.add(new Line(wrapped.get(i), message.addedTime()));
         }
         // Whoever reads further up goes on reading the same lines.
@@ -163,7 +166,7 @@ public final class KcChat {
             if (alpha <= 3) continue;
             int y = -(i + 1) * LINE;
             if (behind > 0) g.fill(0, y, place.wide, y + LINE, (int) (255 * shows * behind) << 24 | Ui.SLATE & 0xFFFFFF);
-            g.drawString(mc.font, line.text, PAD, y + 1, alpha << 24 | Ui.IVORY & 0xFFFFFF, true);
+            g.drawString(mc.font, line.text, PAD, y - RISE, alpha << 24 | Ui.IVORY & 0xFFFFFF, true);
         }
         g.pose().popPose();
     }
@@ -178,7 +181,7 @@ public final class KcChat {
         int floor = -ROW - GAP, top = floor - rows * LINE - 4;
         Ui.panel(g, 0, top, place.wide, floor - top, Ui.EDGE);
         for (int i = 0; i < rows && i + scroll < LINES.size(); i++) {
-            g.drawString(mc.font, LINES.get(i + scroll).text, PAD, floor - 2 - (i + 1) * LINE + 1, Ui.IVORY, false);
+            g.drawString(mc.font, LINES.get(i + scroll).text, PAD, floor - 2 - (i + 1) * LINE - RISE, Ui.IVORY, false);
         }
         if (LINES.size() > rows) {
             // How far up, on the box's right edge.

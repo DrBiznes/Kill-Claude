@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LerpingBossEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
@@ -33,15 +34,18 @@ final class FightBars {
         int w = boss ? BOSS_WIDTH : Math.max(WAVE_WIDTH, font.width(name) + (share.isEmpty() ? 12 : 24 + font.width("100%")));
         int x = g.guiWidth() / 2 - w / 2;
         Ui.panel(g, x, y, w, HEIGHT, Ui.EDGE);
-        g.drawString(font, Ui.fit(font, name, w - (boss ? 45 : 12)), x + 6, y + 4, Ui.IVORY, false);
         if (boss) {
+            Ui.fitted(g, font, Fonts.display(name), x + 6, y + 3, w - 45, 1, Ui.IVORY, false);
             boss(g, x + 6, y, w - 12, bar.getProgress(), fight.rounds());
         } else if (fight != null && fight.total() > 0) {
-            String left = Integer.toString(fight.left());
-            g.drawString(font, left, x + w - 5 - font.width(left), y + 4, Ui.CLAY_LIGHT, false);
+            g.drawString(font, Ui.fit(font, name, w - 12), x + 6, y + 4, Ui.IVORY, false);
+            Component left = Fonts.small(Integer.toString(fight.left()));
+            g.drawString(font, left, x + w - 5 - font.width(left), y + 3, Ui.CLAY_LIGHT, false);
             wave(g, x + 6, y + 14, w - 12, fight);
         } else {
-            g.drawString(font, share, x + w - 6 - font.width(share), y + 4, Ui.CLAY_LIGHT, false);
+            g.drawString(font, Ui.fit(font, name, w - 12), x + 6, y + 4, Ui.IVORY, false);
+            Component percent = Fonts.small(share);
+            g.drawString(font, percent, x + w - 6 - font.width(percent), y + 3, Ui.CLAY_LIGHT, false);
             Ui.line(g, x + 6, y + 14, w - 12, 2, bar.getProgress(), Ui.CLAY, Ui.SLATE_3);
         }
         event.setCanceled(true);

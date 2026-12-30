@@ -30,13 +30,13 @@ public final class ItemLine {
     public static void draw(GuiGraphics g, ItemStack stack, int count, Component hint) {
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
-        Component name = count > 1 ? Component.translatable("killclaude.loot.several", stack.getHoverName(), count) : stack.getHoverName();
+        Component name = Fonts.display(count > 1 ? Component.translatable("killclaude.loot.several", stack.getHoverName(), count) : stack.getHoverName());
         // White says Common here too: our own edge is too close to the red of a Legendary.
         Tier tier = ItemTiers.of(stack);
-        if (tier != null) name = Component.empty().append(name).append("  ").append(tier.label());
+        if (tier != null) name = Component.empty().append(name).append("  ").append(Fonts.small(tier.label()));
         // Whether it is a first copy or one more decides what it is worth.
         int have = stack.getItem() instanceof PassiveItem && mc.player != null ? mc.player.getInventory().countItem(stack.getItem()) : 0;
-        if (have > 0) name = Component.empty().append(name).append("  ").append(Component.translatable("killclaude.pack.have", have).withColor(Ui.OAT_DARK & 0xFFFFFF));
+        if (have > 0) name = Component.empty().append(name).append("  ").append(Fonts.small(Component.translatable("killclaude.pack.have", have)).withColor(Ui.OAT_DARK & 0xFFFFFF));
         Component brief = ItemText.brief(stack);
         List<FormattedCharSequence> lines = brief == null ? List.of() : split(font, brief.copy().withColor(Ui.OAT_DARK & 0xFFFFFF), Math.min(WIDEST, g.guiWidth() - 40));
 
@@ -44,6 +44,7 @@ public final class ItemLine {
         int bottom = g.guiHeight() - Math.max(68, Math.max(mc.gui.leftHeight, mc.gui.rightHeight) + 9) + 8;
         if (((GuiAccess) mc.gui).killclaude$messageTime() > 0) bottom -= 19;
         int high = 2 * PAD - 2 + ROW * (1 + lines.size());
+        hint = Fonts.small(hint);
         boolean hinted = bottom - high - ROW > g.guiHeight() / 2 + 10;
         if (hinted) high += ROW;
         int wide = Math.max(font.width(name), hinted ? font.width(hint) : 0);
@@ -55,7 +56,7 @@ public final class ItemLine {
         y += PAD;
         g.drawString(font, name, middle - font.width(name) / 2, y, colour, false);
         for (FormattedCharSequence line : lines) g.drawString(font, line, middle - font.width(line) / 2, y += ROW, Ui.OAT_DARK, false);
-        if (hinted) g.drawString(font, hint, middle - font.width(hint) / 2, y + ROW, Ui.PLATE, false);
+        if (hinted) g.drawString(font, hint, middle - font.width(hint) / 2, y + ROW - 1, Ui.PLATE, false);
     }
 
     /** The buttons of {@link #draw}'s hint, and that sneaking shows {@link #card}. */

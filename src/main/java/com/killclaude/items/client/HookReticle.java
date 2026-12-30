@@ -1,6 +1,7 @@
 package com.killclaude.items.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.ScreenPoint;
 import com.killclaude.items.tool.HookAim;
 import com.killclaude.items.tool.HookTarget;
@@ -9,6 +10,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -81,8 +83,8 @@ final class HookReticle {
             float[] at = far == null ? null : ScreenPoint.of(g, HookAim.centre(mc.level, far));
             if (at != null) {
                 sprite(g, FAR, at[0], at[1], MARK, 1, GREY, 0.9f);
-                String text = Integer.toString((int) Math.round(HookAim.centre(mc.level, far).distanceTo(mc.player.getEyePosition())));
-                g.drawString(mc.font, text, Math.round(at[0]) - mc.font.width(text) / 2, Math.round(at[1]) + MARK / 2 + 3, GREY, true);
+                Component text = Fonts.small(Integer.toString((int) Math.round(HookAim.centre(mc.level, far).distanceTo(mc.player.getEyePosition()))));
+                g.drawString(mc.font, text, Math.round(at[0]) - mc.font.width(text) / 2, Math.round(at[1]) + MARK / 2 + 2, GREY, true);
             }
         }
         RenderSystem.disableBlend();

@@ -1,6 +1,7 @@
 package com.killclaude.camera.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.Fonts;
 import io.github.leawind.perspectiveapi.api.PerspectiveAPI;
 import io.github.leawind.perspectiveapi.api.PerspectiveBehavior;
 import io.github.leawind.perspectiveapi.api.PerspectiveContext;
@@ -140,7 +141,7 @@ final class Projector implements PerspectiveBehavior {
         g.fill(0, g.guiHeight() - high, g.guiWidth(), g.guiHeight(), 0xFF000000);
         BossCard.draw(g);
         if (!film.skippable() || in < 1) return;
-        Component skip = film.hint(mc);
-        g.drawString(mc.font, skip, g.guiWidth() - mc.font.width(skip) - 8, g.guiHeight() - high / 2 - 4, 0xFF8C8880, false);
+        Component skip = Fonts.small(film.hint(mc));
+        g.drawString(mc.font, skip, g.guiWidth() - mc.font.width(skip) - 8, g.guiHeight() - high / 2 - 5, 0xFF8C8880, false);
     }
 }

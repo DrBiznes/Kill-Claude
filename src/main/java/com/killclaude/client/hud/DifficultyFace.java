@@ -161,14 +161,14 @@ final class DifficultyFace {
         Ui.line(g, x + 5, y + 15, bar, 3, last ? 1 : along - mood, colour, Ui.SLATE_3);
         for (int i = 1; i < MOODS; i++) g.fill(x + 5 + bar * i / MOODS, y + 19, x + 5 + bar * i / MOODS + 1, y + 20, i <= mood ? Ui.CLAY : Ui.SLATE_3);
         if (!hud.clock()) {
-            g.drawString(font, Component.translatable("killclaude.hud.clock.stands"), x + 5, y + 21, 0xFF8A877E, false);
+            g.drawString(font, Fonts.small(Component.translatable("killclaude.hud.clock.stands")), x + 5, y + 20, 0xFF8A877E, false);
         } else if (last) {
-            g.drawString(font, Component.translatable("killclaude.hud.clock.worst"), x + 5, y + 21, now / 500 % 2 == 0 ? Ui.RED : Ui.IVORY, false);
+            g.drawString(font, Fonts.small(Component.translatable("killclaude.hud.clock.worst")), x + 5, y + 20, now / 500 % 2 == 0 ? Ui.RED : Ui.IVORY, false);
         } else {
             int next = COLOURS[mood + 1];
-            g.drawString(font, Component.translatable("killclaude.hud.mood." + (mood + 1)), x + 5, y + 21, hurry && blink ? Ui.RED : next, false);
-            String time = left < 0 ? "" : left / 60 + ":" + (left % 60 < 10 ? "0" : "") + left % 60;
-            g.drawString(font, time, x + WIDTH - 5 - font.width(time), y + 21, hurry ? blink ? Ui.RED : Ui.IVORY : Ui.OAT, false);
+            g.drawString(font, Fonts.small(Component.translatable("killclaude.hud.mood." + (mood + 1))), x + 5, y + 20, hurry && blink ? Ui.RED : next, false);
+            Component time = Fonts.small(left < 0 ? "" : left / 60 + ":" + (left % 60 < 10 ? "0" : "") + left % 60);
+            g.drawString(font, time, x + WIDTH - 5 - font.width(time), y + 20, hurry ? blink ? Ui.RED : Ui.IVORY : Ui.OAT, false);
         }
         // The rules of this run beside it, so that nobody forgets them (docs/MODIFIERS.md §2).
         RunStatusPayload run = HudState.run();

@@ -1,6 +1,7 @@
 package com.killclaude.world.hub.study.client;
 
 import com.killclaude.KcIds;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.net.StudyAnswerPayload;
 import java.util.List;
@@ -27,7 +28,7 @@ final class StudyOfferScreen extends Screen {
 
     @Override
     protected void init() {
-        lines = font.split(Component.translatable("killclaude.study.offer.text"), WIDE - FACE - 3 * PAD);
+        lines = font.split(Fonts.voice(Component.translatable("killclaude.study.offer.text")), WIDE - FACE - 3 * PAD);
         tall = PAD * 2 + 14 + Math.max(FACE, lines.size() * 11) + 32;
         top = (height - tall) / 2;
         int x = (width - WIDE) / 2 + PAD, w = (WIDE - 2 * PAD - 6) / 2, y = top + tall - PAD - 20;
@@ -48,7 +49,7 @@ final class StudyOfferScreen extends Screen {
         Ui.panel(g, x, top, WIDE, tall, Ui.EDGE);
         Ui.claudeFace(g, SKIN, x + PAD, top + PAD + 2, FACE);
         int tx = x + PAD * 2 + FACE;
-        g.drawString(font, title, tx, top + PAD, Ui.CLAY_LIGHT);
+        g.drawString(font, Fonts.display(title), tx, top + PAD, Ui.CLAY_LIGHT);
         for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), tx, top + PAD + 14 + i * 11, Ui.IVORY);
     }
 

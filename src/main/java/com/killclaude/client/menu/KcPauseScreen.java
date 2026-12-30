@@ -1,5 +1,6 @@
 package com.killclaude.client.menu;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.HudClient;
 import com.killclaude.client.hud.RunPanel;
 import com.killclaude.client.hud.Ui;
@@ -101,7 +102,7 @@ final class KcPauseScreen extends PauseScreen {
         if (alone) g.fill(0, 0, width, height, 0x66000000);
         FloorPlan.sheet(g, left, top, WIDTH, high);
         Ui.star(g, left + PAD + 2, top + high - 15, 3, Ui.CLAY);
-        g.drawString(font, Component.translatable(alone ? "killclaude.pause.paused" : "killclaude.pause.goes_on"), left + PAD + 13, top + high - 15, FloorPlan.LINE, false);
+        g.drawString(font, Fonts.small(Component.translatable(alone ? "killclaude.pause.paused" : "killclaude.pause.goes_on")), left + PAD + 13, top + high - 16, FloorPlan.LINE, false);
     }
 
     @Override

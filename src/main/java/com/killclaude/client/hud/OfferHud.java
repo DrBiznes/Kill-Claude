@@ -88,9 +88,9 @@ public final class OfferHud {
         boolean hurry = left < 200;
         Ui.panel(g, x, y, WIDTH, HEIGHT, hurry && now / 250 % 2 == 0 ? Ui.RED : GOLD);
         Ui.star(g, x + 5, y + 5, 3, GOLD);
-        Ui.fitted(g, font, offer.head(), x + 16, y + 5, WIDTH - 22, 1, GOLD, false);
-        List<FormattedCharSequence> rows = font.split(offer.body(), WIDTH - 10);
-        for (int i = 0; i < Math.min(3, rows.size()); i++) g.drawString(font, rows.get(i), x + 5, y + 17 + i * 9, Ui.IVORY, false);
+        Ui.fitted(g, font, Fonts.display(offer.head()), x + 16, y + 4, WIDTH - 22, 1, GOLD, false);
+        List<FormattedCharSequence> rows = font.split(Fonts.voice(offer.body()), WIDTH - 10);
+        for (int i = 0; i < Math.min(3, rows.size()); i++) g.drawString(font, rows.get(i), x + 5, y + 15 + i * 10, Ui.IVORY, false);
         Ui.line(g, x + 5, y + HEIGHT - 20, WIDTH - 10, 2, share, hurry ? Ui.RED : GOLD, Ui.SLATE_3);
         if (now - answered < 1500) {
             Ui.thinking(g, x + 5, y + HEIGHT - 13, Ui.CLAY);
@@ -99,18 +99,18 @@ public final class OfferHud {
         int at = key(g, font, ACCEPT, Component.translatable("killclaude.offer.accept"), x + 5, y + HEIGHT - 15, Ui.HEALTH);
         key(g, font, DECLINE, Component.translatable("killclaude.offer.decline"), at + 8, y + HEIGHT - 15, Ui.RED);
         if (offer.need() > 0) {
-            String said = offer.said() + "/" + offer.need();
-            g.drawString(font, said, x + WIDTH - 5 - font.width(said), y + HEIGHT - 12, Ui.OAT, false);
+            Component said = Fonts.small(offer.said() + "/" + offer.need());
+            g.drawString(font, said, x + WIDTH - 5 - font.width(said), y + HEIGHT - 13, Ui.OAT, false);
         }
     }
 
     /** A key's cap and what it does. @return where it ends */
     private static int key(GuiGraphics g, Font font, KeyMapping key, Component does, int x, int y, int colour) {
-        Component name = key.getTranslatedKeyMessage();
+        Component name = Fonts.small(key.getTranslatedKeyMessage());
         int w = Math.max(11, font.width(name) + 6);
         g.fill(x, y, x + w, y + 12, colour);
         g.fill(x + 1, y + 1, x + w - 1, y + 11, Ui.SLATE);
-        g.drawString(font, name, x + (w - font.width(name)) / 2 + 1, y + 2, colour, false);
-        return g.drawString(font, does, x + w + 3, y + 2, Ui.IVORY, false);
+        g.drawString(font, name, x + (w - font.width(name)) / 2 + 1, y + 1, colour, false);
+        return g.drawString(font, Fonts.small(does), x + w + 3, y + 1, Ui.IVORY, false);
     }
 }

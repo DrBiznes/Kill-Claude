@@ -1,5 +1,6 @@
 package com.killclaude.client.menu;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.lobby.client.InviteLink;
 import java.util.List;
@@ -137,11 +138,7 @@ final class JoinFriendScreen extends Screen {
         parent.behind(g, SAYS);
         FloorPlan.sheet(g, MainMenuScreen.LEFT, parent.sheetY(), MainMenuScreen.SHEET_W, MainMenuScreen.SHEET_H);
         FloorPlan.drawIcon(g, FloorPlan.icon("mail"), x + 3, y + 5, FloorPlan.LINE);
-        g.pose().pushPose();
-        g.pose().translate(x + 23, y + 5, 0);
-        g.pose().scale(2, 2, 1);
-        g.drawString(font, title, 0, 0, Ui.IVORY, false);
-        g.pose().popPose();
+        Ui.fitted(g, font, Fonts.display(title), x + 23, y + 5, ROOMS - 23, 2, Ui.IVORY, false);
         lines(g, HOW, y + 26, 2, FloorPlan.LINE);
 
         // The line to write on: a room without a door, lit while it has the keys.

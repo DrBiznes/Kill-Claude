@@ -3,6 +3,7 @@ package com.killclaude.world.hub.client;
 import com.killclaude.client.hubscreen.Grid;
 import com.killclaude.client.hubscreen.HubScreen;
 import com.killclaude.client.hubscreen.Parts;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.combat.loot.WeaponLoot;
 import com.killclaude.items.ItemModule;
@@ -273,7 +274,8 @@ public final class RangeScreen extends HubScreen {
             if (have > 1) {
                 gg.pose().pushPose();
                 gg.pose().translate(0, 0, 200);
-                gg.drawString(font, String.valueOf(have), cx + grid.cellWide() - 2 - font.width(String.valueOf(have)), cy + grid.cellTall() - 9, Ui.IVORY, true);
+                Component count = Fonts.small(String.valueOf(have));
+                gg.drawString(font, count, cx + grid.cellWide() - 2 - font.width(count), cy + grid.cellTall() - 10, Ui.IVORY, true);
                 gg.pose().popPose();
             }
         });
@@ -298,7 +300,7 @@ public final class RangeScreen extends HubScreen {
             if (set == null) return;
             ty = Parts.text(g, font, set.describe(), rx, ty, rw, 4, Ui.OAT) + 4;
             for (ItemStack stack : set.shown()) {
-                g.drawString(font, Ui.fit(font, (stack.getCount() > 1 ? stack.getCount() + " " : "") + stack.getHoverName().getString(), rw), rx, ty, Ui.OAT_DARK, false);
+                g.drawString(font, Fonts.small(Ui.fit(font, (stack.getCount() > 1 ? stack.getCount() + " " : "") + stack.getHoverName().getString(), rw)), rx, ty - 1, Ui.OAT_DARK, false);
                 ty += 10;
             }
             return;
@@ -339,9 +341,9 @@ public final class RangeScreen extends HubScreen {
         int[] numbers = {last.hits(), last.damage(), last.aSecond(), last.best()};
         for (int i = 0; i < rows.length; i++) {
             if (i == 3) ty += 6;
-            g.drawString(font, Component.translatable("killclaude.range.score." + rows[i]), rx, ty, Ui.OAT, false);
-            String n = String.valueOf(numbers[i]);
-            g.drawString(font, n, rx + rw - font.width(n), ty, i == 3 ? Ui.CLAY_LIGHT : Ui.IVORY, false);
+            g.drawString(font, Fonts.small(Component.translatable("killclaude.range.score." + rows[i])), rx, ty - 1, Ui.OAT, false);
+            Component n = Fonts.small(String.valueOf(numbers[i]));
+            g.drawString(font, n, rx + rw - font.width(n), ty - 1, i == 3 ? Ui.CLAY_LIGHT : Ui.IVORY, false);
             ty += 11;
         }
     }

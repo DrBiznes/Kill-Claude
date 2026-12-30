@@ -49,17 +49,13 @@ final class PartyHud {
                 right -= 10;
             }
             Component where = away(member);
-            Component name = where == null ? Component.literal(member.name()) : Component.literal(member.name()).append(Component.literal("  ").append(where).withColor(0x8A877E));
+            Component name = where == null ? Component.literal(member.name()) : Component.literal(member.name()).append(Fonts.small(Component.literal("  ").append(where)).withColor(0x8A877E));
             Ui.fitted(g, font, name, x + 20, y + 3, right - x - 20, 1, member.downed() ? 0xFF8A877E : Ui.IVORY, false);
-            Component state = member.downed() ? Component.translatable("killclaude.hud.down") : Component.literal(Math.round(member.health()) + "/" + Math.round(member.maxHealth()));
-            int wide = Math.round(font.width(state) * 0.75f), bar = FRAME_WIDTH - 28 - wide - (member.downed() ? 9 : 0);
+            Component state = Fonts.small(member.downed() ? Component.translatable("killclaude.hud.down") : Component.literal(Math.round(member.health()) + "/" + Math.round(member.maxHealth())));
+            int wide = font.width(state), bar = FRAME_WIDTH - 28 - wide - (member.downed() ? 9 : 0);
             Ui.line(g, x + 20, y + 14, bar, 3, share, colour, Ui.SLATE_3);
             if (member.downed()) Ui.thinking(g, x + 22 + bar, y + 11, Ui.RED);
-            g.pose().pushPose();
-            g.pose().translate(x + FRAME_WIDTH - 4 - wide, y + 12, 0);
-            g.pose().scale(0.75f, 0.75f, 1);
-            g.drawString(font, state, 0, 0, colour, false);
-            g.pose().popPose();
+            g.drawString(font, state, x + FRAME_WIDTH - 4 - wide, y + 11, colour, false);
             y += FRAME_HEIGHT + 3;
         }
         return y;
@@ -85,7 +81,7 @@ final class PartyHud {
         g.pose().translate(0, 0, 300);
         Ui.page(g, x, y, w, h);
         Ui.star(g, x + 7, y + 7, 3, Ui.CLAY);
-        g.drawString(font, Component.translatable("killclaude.hud.party"), x + 18, y + 7, Ui.SLATE, false);
+        g.drawString(font, Fonts.display(Component.translatable("killclaude.hud.party")), x + 18, y + 6, Ui.SLATE, false);
         y += 19;
         for (HudPayload.Member member : party) {
             g.fill(x + 7, y, x + w - 7, y + 1, Ui.OAT_DARK);
@@ -96,7 +92,7 @@ final class PartyHud {
             BuildsPayload.Build build = HudState.build(member.id());
             if (build != null) {
                 g.renderItem(token, x + 76, y + 5);
-                g.drawString(font, Integer.toString(build.tokens()), x + 93, y + 9, Ui.SLATE, false);
+                g.drawString(font, Fonts.small(Integer.toString(build.tokens())), x + 93, y + 8, Ui.SLATE, false);
                 int n = 0;
                 for (ItemStack stack : build.gear()) if (n < GEAR) item(g, font, stack, x + itemsAt + ICON * n++, y + 5);
                 n = 0;

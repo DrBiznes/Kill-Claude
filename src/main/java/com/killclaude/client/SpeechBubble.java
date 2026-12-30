@@ -1,5 +1,6 @@
 package com.killclaude.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -9,6 +10,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
@@ -39,9 +41,18 @@ public final class SpeechBubble {
      * @param age  ticks since the line began
      */
     public static void draw(Entity entity, double top, String line, float age, float partialTick, PoseStack pose, MultiBufferSource buffers, EntityRenderDispatcher dispatcher, Font font) {
+        draw(entity, top, line, Style.EMPTY, age, partialTick, pose, buffers, dispatcher, font);
+    }
+
+    /** Claude's own bubble: the same, in the font only he speaks in ({@link Fonts#VOICE}). */
+    public static void claude(Entity entity, double top, String line, float age, float partialTick, PoseStack pose, MultiBufferSource buffers, EntityRenderDispatcher dispatcher, Font font) {
+        draw(entity, top, line, Fonts.VOICE_STYLE, age, partialTick, pose, buffers, dispatcher, font);
+    }
+
+    private static void draw(Entity entity, double top, String line, Style style, float age, float partialTick, PoseStack pose, MultiBufferSource buffers, EntityRenderDispatcher dispatcher, Font font) {
         if (line.isEmpty() || dispatcher.distanceToSqr(entity) >= SEEN * SEEN) return;
-        List<String> rows = font.getSplitter().splitLines(FormattedText.of(line), line.indexOf('\n') < 0 ? WIDTH : WIDE, Style.EMPTY).stream().map(FormattedText::getString).toList();
-        int w = rows.stream().mapToInt(font::width).max().orElse(0) + 8, h = rows.size() * 10 + 6;
+        List<String> rows = font.getSplitter().splitLines(FormattedText.of(line), line.indexOf('\n') < 0 ? WIDTH : WIDE, style).stream().map(FormattedText::getString).toList();
+        int w = rows.stream().mapToInt(row -> font.width(FormattedText.of(row, style))).max().orElse(0) + 8, h = rows.size() * 10 + 6;
         pose.pushPose();
         Vec3 over = entity.getPosition(partialTick).add(0, top + 0.22, 0);
         Vec3 to = dispatcher.camera.getPosition().subtract(over);
@@ -59,7 +70,7 @@ public final class SpeechBubble {
         int shown = (int) (age * 2.2f), y = 4;
         for (String row : rows) {
             if (shown <= 0) break;
-            font.drawInBatch(row.substring(0, Math.min(row.length(), shown)), 4, y, Ui.IVORY, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            font.drawInBatch(Component.literal(row.substring(0, Math.min(row.length(), shown))).withStyle(style), 4, y, Ui.IVORY, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
             shown -= row.length();
             y += 10;
         }

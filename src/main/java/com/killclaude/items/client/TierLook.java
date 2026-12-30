@@ -1,5 +1,6 @@
 package com.killclaude.items.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.combat.loot.WeaponVersions;
 import com.killclaude.items.ItemTiers;
 import com.killclaude.items.Tier;
@@ -29,9 +30,9 @@ public final class TierLook {
         NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> {
             Tier tier = ItemTiers.of(event.getItemStack());
             if (tier == null || event.getToolTip().isEmpty()) return;
-            event.getToolTip().add(1, tier.label());
+            event.getToolTip().add(1, Fonts.small(tier.label()));
             int version = WeaponVersions.of(event.getItemStack());
-            if (version > 1) event.getToolTip().add(2, Component.translatable("killclaude.weapon.version.damage", version, Math.round((WeaponVersions.power(version) - 1) * 100)).withStyle(ChatFormatting.GRAY));
+            if (version > 1) event.getToolTip().add(2, Fonts.small(Component.translatable("killclaude.weapon.version.damage", version, Math.round((WeaponVersions.power(version) - 1) * 100)).withStyle(ChatFormatting.GRAY)));
         });
         // After the HUD's own colours for every tooltip.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, (RenderTooltipEvent.Color event) -> {

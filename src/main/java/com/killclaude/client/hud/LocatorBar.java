@@ -161,8 +161,8 @@ public final class LocatorBar {
         // Nothing in the world says what it is, so the bar does. Of a teammate elsewhere, where that is.
         Component named = focus.place() != null ? focus.place().name() : focus.entry().away() ? focus.entry().label() : null;
         if (named != null) {
-            String name = named.getString();
-            outlined(g, mc.font, name, cx - mc.font.width(name) / 2, h - 59, Ui.IVORY);
+            Component name = Fonts.small(named.getString());
+            outlined(g, mc.font, name, cx - mc.font.width(name) / 2, h - 60, Ui.IVORY);
             naming = true;
         }
     }
@@ -239,13 +239,13 @@ public final class LocatorBar {
 
     /** Distance in blocks, drawn like the vanilla XP level number (black outline, coloured text). */
     private static void distance(GuiGraphics g, Font font, Placed p, int cx, int h) {
-        String text = Integer.toString((int) Math.round(p.distance()));
+        Component text = Fonts.small(Integer.toString((int) Math.round(p.distance())));
         int colour = p.downed() || p.kind() == Locator.Kind.GUARDIAN ? HudTuning.RED : p.kind() == Locator.Kind.TEAMMATE
                 ? HudTuning.TEAL : 0xFFFFFFFF;
-        outlined(g, font, text, cx - font.width(text) / 2, h - 42, colour); // clear of the icon it belongs to
+        outlined(g, font, text, cx - font.width(text) / 2, h - 43, colour); // clear of the icon it belongs to
     }
 
-    private static void outlined(GuiGraphics g, Font font, String text, int x, int y, int colour) {
+    private static void outlined(GuiGraphics g, Font font, Component text, int x, int y, int colour) {
         g.drawString(font, text, x + 1, y, 0xFF000000, false);
         g.drawString(font, text, x - 1, y, 0xFF000000, false);
         g.drawString(font, text, x, y + 1, 0xFF000000, false);
