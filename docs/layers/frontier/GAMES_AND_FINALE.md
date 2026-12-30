@@ -38,13 +38,37 @@ The design is [README.md](README.md) §4 and §5. This page says where the build
 
 ## The Express
 
+**Asked for** (james, after 0.2.3): "pretty good but the wall mechanic should be improved more variation and complexity between the three phases the challenge should be running between the levers to change the track direction while dodging the bullet hell and enemies so its almost there but i think a few more enemies and a bit more bullet hell and a bit more of the wall changing". Until 0.2.4 the buffer stood still for two rounds, so the fight was won from one lever. Now it moves in every round, each in its own way. The rest of the fight is as it was.
+
+**Two signs, the same in every round.** Gold under a lever: the buffer stands on that track now. The shunter's lamp at a track's end, and its glow under that track's lever: the buffer goes there next. A lever turns the table to its own track, at any time but while the engine runs.
+
+| Round | The table | The buffer | What you do |
+|---|---|---|---|
+| **1** | Still, unless you turn it | Goes to another track **each time the engine has run into it.** The lamp lights at the crash and the buffer moves when the engine gets up, 8 s later. Any of the three other tracks | Throw the gold lever, hit it while it is down, then go to the lamp's lever. About 14 s for that walk |
+| **2** | The engine turns it a quarter after every attack, never onto the buffer's own track, and its whistle throws the levers back | Rolls **one track on, with the clock, between every two charges:** the lamp lights when a charge is over, and the buffer moves after the engine's next attack, about 5 s later | Be at the gold lever when the white strip shows, and throw it then. It is a different lever every time. About 11 s from the move to the strip |
+| **3** | As round 2 | **One buffer only dents it.** It goes through, the spare stands at the lamp at once, and the engine comes straight back for a second charge: 8.5 s from the crash until it leaves. That crash opens it. The lamp is always lit, a quarter to one side or the other, and the buffer also goes there after a run into a shed | Throw the gold lever, then run a quarter of the yard to the lever that glows, and throw that one |
+
+- **Why these three.** Round 1 teaches the two signs with all the time in the world. Round 2 is about the moment: a lever thrown early is turned away again. Round 3 is the run itself, with the clock on it. A quarter of the rim is 30 blocks, 5.5 s at a sprint, so 8.5 s leaves 3 s to see it and to dodge. The spare is never across the table: that is 43 blocks through the engine's steam.
+- **Nothing is won by waiting.** Left alone in rounds 2 and 3 it never runs into the buffer: it turns past that track, and if the buffer is set down where the table points, it turns the table on (`expressLeftAloneNeverFindsTheBuffer`).
+- **A dent is kept.** If the second charge of round 3 goes into a shed, the next crash still opens it.
 - **Health 110 a round, against 160 for the other last bosses,** because it only opens after a charge into the buffer, which is every third thing it does. Its damage (charge 6, steam 4, cinders 3) is the README's, and its charge is as fast as the Thermostat's run (26 blocks a second), with two seconds of warning.
-- **One Token between rounds, two for a party** (README §4). They go when it is freed.
-- **For a party, the coals are never thrown at whoever stands nearest the gold lever.** The README wanted the charge "aimed at whoever is furthest from a lever", but the charge can only go where the table points, which is the whole fight. So the thing that is aimed spares the lever instead: somebody is always free to throw it.
+- **More coals by round:** three, four, five at once. In a party none is thrown at whoever stands nearest the gold lever, and one that is thrown at nobody never falls on that lever. The README wanted the charge "aimed at whoever is furthest from a lever", but the charge can only go where the table points, which is the whole fight. So the thing that is aimed spares the lever instead: somebody is always free to throw it.
+- **Sparks off the rail, from round 2.** While it runs, shots leave the rail to both sides, 3 each, every fifth of a second in round 2 and a little oftener in round 3. Only over the middle of the table, between 3 and 13 blocks out, so none reaches whoever stands at a lever (21 out). The charge's white strip is their warning.
+- **Its bullet hell is its own** (`ExpressEntity.barrageKit`): the gate first, a wall that goes round like its own, then fans, the spiral and rings, with 0.75 of the usual rest. Until 0.2.4 it had the three its name happened to give it, at the usual rest. The shots die about 19 blocks out and the levers stand at 21.6, so a lever is a place to breathe and the way between two levers is not: the straight line passes 15 from the middle.
+- **Its crew.** When round 2 begins, a Token and one more for each player climb down by the track across from the buffer (it was one, or two for a party). When round 3 begins, the same again up to that number, and a Deadlock with them, two for three players or more. From round 2 every run into a shed brings one Token back, while fewer of its own are about than the party and one in round 2, and two in round 3. The fight's ordinary helpers come on top as for every boss (`BossBattle`). All of its own go when it is freed, and when the fight is lost.
 - **Freed, it turns to whoever freed it,** and the Keeper climbs out on their side.
 - **It has a seat for the way home** (`Machine.EXPRESS`, and a button on the playground's BE A GUARDIAN plot).
 - **The block locomotive leaves the line when the fight starts** (the town's stage `engine_gone`).
 - **Its film is its own:** along the rail at it, up its plough to the stack, then dead ahead.
+- **For a party** nothing changes but the numbers: four players can stand at four levers, and then it is the moment that counts, the whistle, and who runs for the spare. Its health is +60% a player as for every boss.
+- **The director** sees it as before: one boss, three rounds, its hint for the round as advice (`BossBattle.advice`). The hints say the two signs.
+- **Playground:** The Frontier's plot has the last boss's button for round 1, and "The Express: round 2" and "round 3", which start the same fight with the earlier rounds lost.
+
+| Checked | How |
+|---|---|
+| The rules of each round | Game tests, on a floor that only exists on paper: `expressBufferMovesAfterACrash` (round 1), `expressLeftAloneNeverFindsTheBuffer` (rounds 2 and 3: the buffer only goes where the lamp stood, a track on in round 2 and never across in round 3), `expressTakesTwoBuffersInRoundThree` (the first crash does not open it, the second charge leaves 170 ticks later, two Tokens and a Deadlock came and are gone afterwards), and `expressRunsIntoTheBuffer` as before, through all three rounds. Four times over, 2026-12-30 |
+| The fight in its own yard | `./gradlew runRunSelfTest -Pboss=final/express`, once, 2026-12-30: the robot threw the real levers with real clicks, was through in 37 s with four crashes, two of them in round 3, and nothing of the buffer, lamp, rails or crew was left. It hits so hard that each round ended at its first opening, so it never saw the buffer roll on in round 2: only the game tests have |
+| Not checked | No person has fought it since the change, alone or in a party. The 8.5 s of round 3, the sparks and the crew's numbers are first guesses. Nobody has seen whether the lamp's glow under a lever is read at a glance |
 
 ## What both games share
 

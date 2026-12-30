@@ -1,12 +1,15 @@
 package com.killclaude.rooms.content.frontier;
 
+import com.killclaude.enemy.boss.ExpressEntity;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
 import com.killclaude.playground.stations.WorldStation;
 import com.killclaude.rooms.content.frontier.built.derby.Derby;
 import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
+import com.killclaude.run.RunManager;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Blocks;
 
 /** The Frontier: a run on it, and its land and its two games without one. */
@@ -47,6 +50,18 @@ public final class FrontierStation extends WorldStation {
                     player -> FrontierWalk.then(player, "gallery", p -> {
                         if (Derby.phase() == Derby.Phase.IDLE || Derby.phase() == Derby.Phase.OVER) FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server));
                     })));
+        }
+        // The Express from its later rounds: round 1 is the last boss's own button above.
+        for (int round = 2; round <= 3; round++) {
+            int which = round;
+            out.add(StationButton.action("express_" + round, "The Express: round " + round, round == 2 ? "the buffer rolls on" : "two buffers",
+                    player -> {
+                        ExpressEntity.nextOpensAt(which);
+                        Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), "frontier", null, null, "finale/short_fuse/heist/express");
+                        if (problem == null) return;
+                        ExpressEntity.nextOpensAt(0);
+                        player.displayClientMessage(problem, true);
+                    }));
         }
         return out;
     }
