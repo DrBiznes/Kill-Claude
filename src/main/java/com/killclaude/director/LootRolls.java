@@ -48,7 +48,7 @@ public final class LootRolls {
         CHEST, HIDDEN_CHEST, BIG_CHEST, SHRINE, EXAM,
         /** The main area's chests, which cost Tokens ({@link Economy}): passives, and never a weapon or something to throw. */
         SMALL_CHEST, LARGE_CHEST, GOLDEN_CHEST,
-        /** The first weapon chest a player opens in a run: a weapon worth building on. */
+        /** Not used by a run any more (james, 2026-12-30): no chest promises a Rare weapon. Kept for the odds table and its tests. */
         FIRST_CHEST,
         /** Also for Tokens: the only chest with weapons in it, and healing without one. */
         WEAPON_CHEST, MEDICAL_CHEST
@@ -181,12 +181,14 @@ public final class LootRolls {
                 draw(out, used, player, source, MAX_GRADE, random, Kind.HEART);
             }
             // Two to choose between, or to carry both. One entry stands for every weapon, so the second asks with a list of its own.
+            // On the first layer at a small chest's odds: one weapon chest there must not be the way to a Rare (james, 2026-12-30).
             case WEAPON_CHEST -> {
-                draw(out, used, player, weapons, better, random, Kind.WEAPON);
+                int odds = LootOdds.layer() <= 1 ? t : better;
+                draw(out, used, player, weapons, odds, random, Kind.WEAPON);
                 // Never the same one twice, also when the run has shown this player every weapon of the tier before.
                 for (int i = 0; i < 20; i++) {
                     List<ItemStack> second = new ArrayList<>();
-                    draw(second, new HashSet<>(), player, source, better, random, Kind.WEAPON);
+                    draw(second, new HashSet<>(), player, source, odds, random, Kind.WEAPON);
                     if (second.isEmpty() || ItemStack.isSameItemSameComponents(second.get(0), out.get(0))) continue;
                     out.addAll(second);
                     break;

@@ -113,6 +113,17 @@ public final class WeaponLootGameTests {
             check(helper, weapons.size() == 2 && !ItemStack.isSameItemSameComponents(weapons.get(0), weapons.get(1)), "a weapon chest gave " + weapons);
             for (ItemStack weapon : weapons) check(helper, com.killclaude.items.ItemKind.of(weapon) == com.killclaude.items.ItemKind.WEAPON, "a weapon chest gave the book " + weapon);
         }
+        // On the first layer a weapon chest is no way to a Rare: about 8 in 100 of its weapons, against a third later on.
+        int[] rare = new int[2];
+        for (int layer : new int[] {1, 3}) {
+            for (int i = 0; i < 1000; i++) {
+                int seed = i;
+                for (ItemStack stack : com.killclaude.director.LootOdds.onLayer(layer, () -> LootRolls.roll(player, LootRolls.Source.WEAPON_CHEST, 1, 5000 + seed))) {
+                    if (WeaponLoot.isWeapon(stack) && ItemTiers.of(stack).ordinal() >= Tier.RARE.ordinal()) rare[layer == 1 ? 0 : 1]++;
+                }
+            }
+        }
+        check(helper, rare[0] < 300 && rare[1] > 2 * rare[0], "Rare weapons in 1000 weapon chests on layer 1: " + rare[0] + ", on layer 3: " + rare[1]);
         leave(player);
         helper.succeed();
     }
@@ -164,8 +175,6 @@ public final class WeaponLootGameTests {
             check(helper, chest.size() == 3 && chest.get(0).getItem() instanceof com.killclaude.items.PassiveItem move && (move.passive().move() != null || move.passive() == com.killclaude.items.Passive.TAIL_CALL), "nothing to choose from, or no move, in the big chest: " + chest);
             check(helper, ItemTiers.of(chest.get(1)).ordinal() >= Tier.RARE.ordinal() && ItemTiers.of(chest.get(2)).ordinal() >= Tier.RARE.ordinal(), "the big chest offers little: " + chest);
             List<ItemStack> golden = LootRolls.roll(player, LootRolls.Source.WEAPON_CHEST, 1, i);
-            Tier found = ItemTiers.of(LootRolls.roll(player, LootRolls.Source.FIRST_CHEST, 1, i).get(0));
-            check(helper, found.ordinal() >= Tier.RARE.ordinal(), "the first chest gave a " + found);
             if (GunKit.isGun(golden.get(0))) {
                 check(helper, golden.get(1).is(GunKit.bullets(1).get(0).getItem()), "a gun without bullets: " + golden);
                 gunsWithAmmo++;

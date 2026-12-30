@@ -103,19 +103,13 @@ record RunChests(LiveSite live) implements Chests.Host {
             out.removeIf(ItemStack::isEmpty);
             return out;
         }
-        return LootRolls.roll(player, spot.kind().source, 1, seed, keepsPromise(spot) && !live.run.hadFirstChest(player), lean);
-    }
-
-    /** Only a weapon chest has weapons, so the promise of a good first one is its own. */
-    private static boolean keepsPromise(Chests.Spot spot) {
-        return spot.kind() == ChestKind.WEAPON;
+        return LootRolls.roll(player, spot.kind().source, 1, seed, false, lean);
     }
 
     @Override
     public void opened(ServerPlayer player, Chests.Spot spot, List<ItemStack> loot) {
         // Nothing is found before they have chosen.
         if (spot.kind().chooseOne()) return;
-        if (keepsPromise(spot)) live.run.firstChest(player);
         if (spot.kind() != ChestKind.SUPPLY) live.run.countChest(loot);
         live.run.tellGot(player, told(spot.kind()), name(spot), price(spot), loot);
     }

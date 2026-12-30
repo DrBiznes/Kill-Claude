@@ -88,7 +88,7 @@ You use them up, or everybody gets them. Their names are white and they are draw
 | | Passive | 36 | 50 | 12.5 | 1.5 | 2 |
 | **3** | Weapon | 0 | 0 | 82 | 18 | 33 |
 | | Passive | 0 | 64 | 30 | 6 | 8 |
-| **First weapon chest of a run** | Weapon | 0 | 0 | 95 | 5 | 15 |
+| ~~First chest of a run~~ (gone 2026-12-30: no chest promises a Rare weapon) | Weapon | 0 | 0 | 95 | 5 | 15 |
 
 **These are the odds of layer 3. Earlier layers give fewer Rares and far fewer Legendaries: §3b.**
 
@@ -171,7 +171,7 @@ Outside a run, as in the playground, the odds are layer 3's; CHESTS there has **
 | Golden chest | 0.025 | 0.112 | 0.295 | 0.495 |
 | Big chest, if you take the best | 0.019 | 0.087 | 0.222 | 0.372 |
 | Final boss | 0.005 | 0.032 | 0.077 | 0.141 |
-| First chest of a run | 0.004 | | | 0.164 |
+| First chest of a run (until 2026-12-30) | 0.004 | | | 0.164 |
 | Three gambles on a Rare weapon (§4) | 0.06 | 0.14 | 0.27 | 0.58 to 0.73 |
 
 - **So:** one player in eleven who opens everything sees a red on layer 1, one in three on layer 2, and layer 3 nearly always has one for somebody in a party. Whoever finishes two branches a layer and leaves the
@@ -190,7 +190,7 @@ Outside a run, as in the playground, the odds are layer 3's; CHESTS there has **
 | Source | Grade | The promise |
 |---|---|---|
 | Small chest | 1 | Something useful, mostly Common |
-| Weapon chest | 2 | Two weapons, whatever you carry, never a Common one |
+| Weapon chest | 1 on the first layer, then 2 | Two weapons, whatever you carry, never a Common one |
 | Large chest | 2 | Nothing Common |
 | **Golden chest** | 3 | **Two Rare or Legendary passives, and nothing Common** |
 | Big chest | 3 | One of three to choose: a movement item, or a Rare or Legendary weapon or passive |

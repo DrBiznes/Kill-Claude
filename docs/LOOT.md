@@ -41,8 +41,9 @@ Risk of Rain 2 lets prices climb with its clock instead. Here you save up for on
 - **Secrets** (`site.secret`, ROOMS §2d) hold the best two: the golden and one of the large chests, at spots that take two different moves. Then the large chest in the open is golden in one run out of twenty.
   A map without secrets for two moves puts its golden chest at a hidden spot and both large ones at the hardest spots left.
 
-**Your first weapon chest always holds a Rare or Legendary weapon,** and a second weapon beside it that is never Common.
-From the first playtest (2026-12-27): "I didn't get any cool weapons". Until weapons left the other chests the promise was your first chest of any kind (**Claude's call** to move it).
+**No chest promises a Rare or Legendary weapon** (**Decided**, james, 2026-12-30: "rare and legendary weapons are supposed to be rare and legendary"). A weapon chest rolls both its weapons at its own odds, never Common ([TIERS.md](TIERS.md) §3), and **those odds grow with the layer** (james, same day: "the early layers should not reward you with a super high level weapon just because theres potentially only one weapon chest"):
+on layer 1 each of its weapons is Rare about 8 times in 100 and Legendary almost never (the small chest's row, grade 1), on layer 2 Rare 30 in 100 and Legendary 2, from layer 3 on 34 and 6 (grade 2). The split by layer is **Claude's call**.
+Until then a player's first chest of a run always held one, from the first playtest (2026-12-27): "I didn't get any cool weapons".
 
 The **big chest** is something else: free, opened by the first wool. Each player chooses **one of three** from it: a movement item they lack, a Rare or Legendary weapon with its ammo, or a Rare or Legendary passive (COMBAT §2.5).
 

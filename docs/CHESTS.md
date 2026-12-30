@@ -22,7 +22,7 @@ The rest is Claude's call: change it for a good reason and say why.
 | Chest | Tokens on layer 1 | Gives | Never |
 |---|---|---|---|
 | **Small** | 25 | 2: a passive, and a second passive or (1 in 4, while your Hotfix can still take one) an Update. Grade 1 | A weapon, a grenade, a scroll, a book, a Patch |
-| **Weapon** | 55 | 2 weapons, to choose between or to carry both, with ammo for a gun. Grade 2. The first one you open in a run: a Rare or Legendary | A Common weapon, a book, a passive |
+| **Weapon** | 55 | 2 weapons, to choose between or to carry both, with ammo for a gun. Grade 2 | A Common weapon, a book, a passive |
 | **Medical** | 25 | 2 or 3: always an Update for your Hotfix and four Patches, now and then (30%) a Heart Piece. Six Patches and no Update once the Hotfix is at version 5 | Anything with a tier |
 | **Large** | 75 | 3 passives. Grade 2 | Anything Common, a weapon |
 | **Golden** | 190 | 4: two Rare or Legendary passives, another passive, a Heart Piece. Grade 3 | Anything Common, a weapon |
