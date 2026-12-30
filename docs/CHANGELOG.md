@@ -18,6 +18,24 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.4
+**The Frontier**
+- **The Heist is a Hookshot branch:** hook mail sacks off passing posts and throw them.
+- **The mail run:** a new puzzle in The Heist, over two gaps on the moving train.
+- **The Mail Hook is rebuilt:** fill its claw with a sack, a different way each round. Every attack can be seen coming.
+- **Last Call has a stockroom:** set kegs on brass plates with Tool Use to lift the bar's shutter.
+- **The Player Piano** starts with both tunes, then takes two kegs, then hides under the shutter.
+- **Few-Shot** has a new set and new targets each round, a curtain between them, and its own western rag.
+- **The Express:** the striped buffer moves in every round. More enemies, sparks and bullets.
+- **(fix)** The Derby's last heat: at the ranch gate only the hoops of your own pass show.
+- **(fix)** The train rests on the ground, with no rails under it.
+- **(fix)** The cactus garden and its sign at the start stand on the ground.
+
+**Other worlds**
+- **Each world has its own monument:** sand pies, a frozen fountain, paper banners, a water tower. The Terraces keeps the sundial.
+- **Seen from the side, the mouse is a pointer:** shots, swings, spells and the Hookshot go where it is.
+- **The Magic Lantern shows what to do:** each shadow has the colour of its plates, and nothing is a race.
+
 ## 0.2.3
 **Saves and starting**
 - **Saves stay with the game:** your profile is in the game's own folder, `killclaude`. A new instance starts fresh. Earlier progress is not carried over.

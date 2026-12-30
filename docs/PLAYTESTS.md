@@ -14,6 +14,24 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on 0.2.3, for 0.2.4
+
+**Liked. Keep it:** the Derby is "almost perfect"; the piano's fight is "really good"; The Express is "pretty good [...] almost there"; The Fine Print is "looking really great"; the side view is "a great mode we should be able to reuse". Skipping a room with a lucky item is intended.
+
+| james said | What was done | Now |
+|---|---|---|
+| "some of the hoops in the third heat are misaligned and direct you the wrong way near the intersection" | A hoop stands in the ranch gate on each pass, and near the gate only the hoops of the pass a rider is on ([GAMES_AND_FINALE](layers/frontier/GAMES_AND_FINALE.md)) | **Waiting** |
+| The train "should be lowered by one block just delete the minecraft track blocks under it" | Done, with the Heist's door and steps | **Waiting** |
+| "theres a cactus and a sign one block too low next to the spawn of the frontier" | The whole garden stands on its land | **Waiting** |
+| "the shooting gallery should be much better with background settings and different target types", "more western shooting gallery music" | A set and targets of its own for each round, a curtain between them, and a rag on note blocks, which nobody has heard ([SOUND](SOUND.md) §3e) | **Waiting** |
+| The last boss: "the wall mechanic should be improved more variation and complexity between the three phases", "a few more enemies and a bit more bullet hell" | The buffer moves in every round, each in its own way; more coals, sparks, crew. No walls between the levers: the next step if round 3 is still too open | **Waiting** |
+| Last Call: "the gravity gun should be used in at least one puzzle room", "1st wave is the current 2nd wave you have to hit with two boxes and third wave incorporates the puzzle" | The stockroom, and the waves in that order. Wave 1 takes one keg as the old wave 2 did; the two kegs are wave 2 (README §5c) | **Waiting** |
+| The Heist: "very confusing to have the mail bags they dont appear on you", "that whole boss fight is no good", "snatching something from the moving posts [...] is good maybe with the hookshot", "a hookshot combat branch", "a more complex puzzle since this is a layer 2" | Rebuilt as a Hookshot branch: real sacks off passing posts, the mail run in the flat cars' place, a new fight (README §5e) | **Waiting** |
+| "the phase three attack where he just attacks forward and idk how to dodge that one" | Not known which attack it was. Both candidates are gone: the unseen gantry in the dark, and a ring with one gate on a narrow roof | **Waiting** |
+| "the monument in the frontier looks so out of place", "redesign all the other monuments to fit the other layers" | One design a layer; The Terraces' is as it was ([MONUMENT](layers/onboarding/MONUMENT.md)) | **Waiting** |
+| "improve our side scroller view and cursor mode [...] so it properly aims", reusable in other branches | The mouse is a pointer and the look goes onto it; any room can turn the view on ([CAMERA](CAMERA.md) §3b) | **Waiting** |
+| "not quite clear whats going on with the shadows [...] i wasnt really sure what to do" | Each room has its own goal line, shadows have the colour of their plates, the first one shows itself once, and no move is a race ([MAGIC_LANTERN](layers/fine_print/MAGIC_LANTERN.md)) | **Waiting** |
+
 ## Notes of 2026-12-30, on The Clock Tower
 
 | james said | What was done | Now |
