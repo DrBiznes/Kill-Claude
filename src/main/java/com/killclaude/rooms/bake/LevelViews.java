@@ -123,6 +123,7 @@ public final class LevelViews implements DataProvider {
 
     private Paint paint(BlockState state) {
         String name = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        if (state.getBlock() instanceof com.killclaude.rooms.block.TankStaveBlock) name += "_" + state.getValue(com.killclaude.rooms.block.TankStaveBlock.BAND).getSerializedName();
         String space = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace();
         VoxelShape shape = state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
         boolean water = name.equals("water");

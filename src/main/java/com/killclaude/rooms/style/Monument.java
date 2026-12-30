@@ -66,6 +66,7 @@ public final class Monument {
         private List<BlockPos> marks = new ArrayList<>();
         private Map<BlockPos, BlockState> sun = new LinkedHashMap<>();
         private BlockState lit = Blocks.OCHRE_FROGLIGHT.defaultBlockState();
+        private final Map<String, java.util.function.Function<net.minecraft.world.item.DyeColor, BlockState>> own = new HashMap<>();
         private int signX = 2, signZ = 8;
 
         private Plan(Sculpt s, int cx, int feet, int cz) {
@@ -137,6 +138,11 @@ public final class Monument {
             list.add(p);
         }
 
+        /** A kind of this design's own for {@link #bed}: what it becomes is not one of vanilla's sixteen blocks. */
+        public void kind(String kind, java.util.function.Function<net.minecraft.world.item.DyeColor, BlockState> painted) {
+            own.put(kind, painted);
+        }
+
         /** One of the twelve hours, in the order they light. */
         public void mark(int dx, int h, int dz, BlockState asleep) {
             BlockPos p = at(dx, h, dz);
@@ -197,7 +203,12 @@ public final class Monument {
             order.forEach(p -> inside(design, p));
 
             Map<BlockPos, String> kinds = Map.copyOf(this.kinds);
-            Site.Tint tint = kinds.isEmpty() ? null : (cell, dye) -> BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(dye.getName() + "_" + kinds.getOrDefault(cell, "concrete"))).defaultBlockState();
+            var own = Map.copyOf(this.own);
+            Site.Tint tint = kinds.isEmpty() ? null : (cell, dye) -> {
+                String kind = kinds.getOrDefault(cell, "concrete");
+                if (own.containsKey(kind)) return own.get(kind).apply(dye);
+                return BuiltInRegistries.BLOCK.get(ResourceLocation.withDefaultNamespace(dye.getName() + "_" + kind)).defaultBlockState();
+            };
             for (Site.Socket socket : sockets) site.monument.add(socket.cells().get(0));
             s.sign(cx + signX, feet, cz + signZ, Direction.SOUTH, "killclaude.sign.monument", 4);
             site.dial = new Site.Dial(new Vec3(cx, feet + 4.5, cz), List.copyOf(sockets), List.copyOf(marks), upwards, design, lit, tint);

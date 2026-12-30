@@ -734,7 +734,6 @@ public final class Run {
         }
     }
 
-    /** Everyone to the bell of the last fight, where the level has one. */
     /** Before the monument with every wool of this map won, to place them by hand. Nothing answers the first one. */
     private void toMonument() {
         if (hub.site.monument.size() < 2) return;
@@ -751,6 +750,7 @@ public final class Run {
         }
     }
 
+    /** Everyone to the bell of the last fight, where the level has one. */
     private void toBell() {
         if (hub.site.examBell == null) return;
         Vec3 at = hub.site.world(Vec3.atBottomCenterOf(hub.site.examBell).with(net.minecraft.core.Direction.Axis.Y, hub.site.examTrigger.minY).add(0, 0, 4));

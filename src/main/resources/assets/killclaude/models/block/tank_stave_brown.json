@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column",
+ "textures": {
+  "side": "killclaude:block/tank_stave_brown",
+  "end": "killclaude:block/tank_stave_none"
+ }
+}

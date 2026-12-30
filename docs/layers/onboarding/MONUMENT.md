@@ -29,7 +29,7 @@ stays within what a last fight clears.
 | The Sandbox | `SandMoulds` | Three red sand pies turned out of a bucket, paper flags, a pinwheel on a lolly stick, pale lines raked round them. Unseen lamps in the roofed hall | The raked lines, the flags, the top of each pie | The pinwheel's four colours |
 | Cold Storage | `FrozenFountain` | The harbour's fountain, frozen as it ran: a snowed rim, a bowl on a column, three jets of ice falling onto the sockets | Each jet, as stained ice | The crown on the column |
 | The Fine Print | `BannerPoles` | The castle's three banner poles in cane and card, glued down by their tabs, with printed banners | Each banner | The finials turn gold |
-| The Frontier | `WaterTower` | The station's water tower astride the line: legs, a deck, a tank of pale staves in three iron hoops, a tin roof, a spout. Barrels for the sockets | One hoop each, in clay colours | Four lanterns under the deck |
+| The Frontier | `WaterTower` | The station's water tower beside the line: tall splayed legs with a cross, an eight-sided tank of staves with thin iron hoops, a pointed tin roof, the spout swung out over the rail, a ladder. Barrels for the sockets | One thin hoop each, in the wool's colour | Four lanterns under the deck |
 
 ## A wool stand (`rooms/style/WoolStand`)
 
@@ -67,3 +67,5 @@ in adventure mode vanilla never tells the server about a left click on a block.
   inventory. Take it, ride the lift behind it back, and place all three.
 - `gradlew runRunSelfTest -Pshow=true` does the same with real clicks and saves pictures of each moment in
   `build/room-review/runs/`.
+- The water tower's staves and hoops are a block of their own (`tank_stave`, drawn by `art/blocks/tank_stave.py`): vanilla has no thin hoop.
+- `gradlew runRunSelfTest -Pshow=monuments` places all three wools in each of these by clicking, rings the bells and checks the monument goes.
