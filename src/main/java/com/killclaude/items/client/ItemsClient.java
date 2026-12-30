@@ -65,6 +65,7 @@ public final class ItemsClient {
         NeoForge.EVENT_BUS.addListener(HookClient::fov);
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> HookClient.preTick());
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> HookClient.updateAim());
+        com.killclaude.camera.client.CameraClient.pull(HookClient::lookFor);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             HookClient.reset();
             HookLoose.told(Set.of());

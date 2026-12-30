@@ -3,6 +3,8 @@ package com.killclaude.camera.client;
 import com.killclaude.client.hud.Crosshair;
 import com.killclaude.client.hud.ScreenPoint;
 import com.killclaude.physics.SableBridge;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
@@ -41,6 +43,9 @@ final class ShoulderAim {
     private static final double NEAR = 0.6;
     /** The eyes' line ends this much short of what the crosshair is on before that is shown. */
     private static final double SHORT = 0.4;
+
+    /** Who turns the look to something beside the crosshair: the Hookshot ({@link CameraClient#pull}). */
+    static final List<CameraClient.Pull> PULLS = new ArrayList<>();
 
     private static @Nullable CameraType before;
     private static boolean held, told;
@@ -81,7 +86,7 @@ final class ShoulderAim {
     static void follow(LocalPlayer player, Vec3 eye) {
         if (!held || told) {
             // The crosshair onto what the eyes look at.
-            Vec3 way = player.getLookAngle(), on = seen(player, eye, way, FAR, false);
+            Vec3 way = player.getLookAngle(), on = seen(player, eye, way, FAR, false).at;
             yaw = player.getYRot();
             pitch = player.getXRot();
             for (int i = 0; i < 3; i++) {
@@ -104,7 +109,15 @@ final class ShoulderAim {
     static void converge(LocalPlayer player, Vec3 eye, Vec3 camera) {
         Vec3 way = Vec3.directionFromRotation(pitch, yaw);
         // From beside the player on: what stands between the camera and them is not aimed at.
-        Vec3 on = seen(player, camera.add(way.scale(Math.max(0, eye.subtract(camera).dot(way)) + NEAR)), way, FAR, true), to = on.subtract(eye);
+        Seen middle = seen(player, camera.add(way.scale(Math.max(0, eye.subtract(camera).dot(way)) + NEAR)), way, FAR, true);
+        Vec3 on = middle.at;
+        for (CameraClient.Pull pull : PULLS) {
+            Vec3 pulled = pull.at(player, camera, way, middle.block, middle.somebody);
+            if (pulled == null || pulled.distanceToSqr(eye) < 0.25) continue;
+            on = pulled;
+            break;
+        }
+        Vec3 to = on.subtract(eye);
         float wantYaw = yaw + Mth.wrapDegrees(yawOf(to) - yaw), wantPitch = pitchOf(to);
         // As a turn of the mouse does it: then and now alike, so nothing in between swings.
         player.yRotO += wantYaw - player.getYRot();
@@ -114,7 +127,7 @@ final class ShoulderAim {
         leftYaw = wantYaw;
         leftPitch = wantPitch;
         distance = to.length();
-        Vec3 ends = seen(player, eye, to.normalize(), distance, false);
+        Vec3 ends = seen(player, eye, to.normalize(), distance, false).at;
         stopped = ends.distanceTo(eye) < distance - SHORT ? ends : null;
     }
 
@@ -134,13 +147,14 @@ final class ShoulderAim {
      *
      * @param things also what can only be clicked and stops no shot, within the player's reach: a button that stands free
      */
-    private static Vec3 seen(LocalPlayer player, Vec3 from, Vec3 way, double far, boolean things) {
+    private static Seen seen(LocalPlayer player, Vec3 from, Vec3 way, double far, boolean things) {
         Level level = player.level();
-        Vec3 end = SableBridge.toWorld(level, level.clip(new ClipContext(from, from.add(way.scale(far)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation());
-        EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, from, end, new AABB(from, end).inflate(1), entity -> !entity.isSpectator() && entity.isPickable(), from.distanceToSqr(end));
-        if (hit != null) end = hit.getLocation();
+        BlockHitResult stops = level.clip(new ClipContext(from, from.add(way.scale(far)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        Seen end = new Seen(SableBridge.toWorld(level, stops.getLocation()), stops.getType() == HitResult.Type.BLOCK ? stops.getBlockPos() : null, false);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, from, end.at, new AABB(from, end.at).inflate(1), entity -> !entity.isSpectator() && entity.isPickable(), from.distanceToSqr(end.at));
+        if (hit != null) end = new Seen(hit.getLocation(), null, true);
         if (!things) return end;
-        double reach = Math.min(from.distanceTo(end), player.blockInteractionRange() + from.distanceTo(player.getEyePosition()));
+        double reach = Math.min(from.distanceTo(end.at), player.blockInteractionRange() + from.distanceTo(player.getEyePosition()));
         BlockHitResult thing = level.clip(new ClipContext(from, from.add(way.scale(reach)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
         if (thing.getType() != HitResult.Type.BLOCK) return end;
         BlockPos pos = thing.getBlockPos();
@@ -148,8 +162,11 @@ final class ShoulderAim {
         // Grass and flowers are shot through. What takes a moment to break was put there to be used.
         if (!state.getCollisionShape(level, pos).isEmpty() || state.getDestroySpeed(level, pos) == 0) return end;
         Vec3 at = SableBridge.toWorld(level, thing.getLocation());
-        return at.distanceTo(from) < end.distanceTo(from) - 0.05 ? at : end;
+        return at.distanceTo(from) < end.at.distanceTo(from) - 0.05 ? new Seen(at, pos, false) : end;
     }
+
+    /** Where a line ends, and on what: a block, somebody, or nothing. */
+    private record Seen(Vec3 at, @Nullable BlockPos block, boolean somebody) {}
 
     private static float yawOf(Vec3 way) {
         return (float) Math.toDegrees(Math.atan2(-way.x, way.z));
@@ -218,7 +235,7 @@ final class ShoulderAim {
     /** Seen from the side: what the eyes look at. */
     private static Vec3 target(LocalPlayer player, float partialTick) {
         Vec3 eye = player.getEyePosition(partialTick), way = player.getViewVector(partialTick);
-        double wants = Math.max(1, seen(player, eye, way, 64, false).distanceTo(eye));
+        double wants = Math.max(1, seen(player, eye, way, 64, false).at.distanceTo(eye));
         // Glides over an edge instead of jumping. By how close things are: near ones move it most.
         long now = System.nanoTime();
         double t = 1 - Math.exp(-Mth.clamp((now - last) / 1e9, 0, 0.1) * 22);

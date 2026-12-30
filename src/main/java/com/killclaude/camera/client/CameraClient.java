@@ -252,6 +252,25 @@ public final class CameraClient {
         ShoulderAim.told();
     }
 
+    /**
+     * Something that is aimed with help: the Hookshot takes the anchor nearest the crosshair, not only one right under it. Seen from behind, the
+     * player's look is what everything aims by, so whoever helps says here where it should go.
+     */
+    @FunctionalInterface
+    public interface Pull {
+        /**
+         * @param camera   where the camera is, and {@code way} the way it looks
+         * @param on       the block the middle of the picture is on, if any
+         * @param somebody whether it is on somebody
+         * @return where the player should look instead of at what the middle of the picture is on, or null
+         */
+        @org.jetbrains.annotations.Nullable Vec3 at(LocalPlayer player, Vec3 camera, Vec3 way, @org.jetbrains.annotations.Nullable net.minecraft.core.BlockPos on, boolean somebody);
+    }
+
+    public static void pull(Pull pull) {
+        ShoulderAim.PULLS.add(pull);
+    }
+
     /** Which way the picture looks: not always quite where the player does ({@link ShoulderAim}). */
     static float lookYaw(LocalPlayer player, float partialTick) {
         return ShoulderAim.held() ? ShoulderAim.yaw() : player.getViewYRot(partialTick);

@@ -314,6 +314,23 @@ final class CameraScript {
         then(20, player -> walk = "c");
         then(10, player -> walk = "");
         sees("shoulder", "and out of it");
+        // The Hookshot takes the anchor nearest the crosshair, to either side of it, and the hook flies from the eyes straight at it.
+        press(buttons, "player/clear_inv", 5);
+        press(buttons, "hookshot/take", 5);
+        PlaygroundSelfTest.view(20, Yards.HOOK_START.getX() + 0.5, Yards.HOOK_START.getY(), Yards.HOOK_START.getZ() + 0.5, 0, 0, false);
+        BlockPos anchor = Yards.HOOK_ANCHORS.getFirst();
+        for (double beside : new double[] {0.9, -0.9}) {
+            then(12, player -> look(player, Vec3.atCenterOf(anchor).add(beside, 0, 0)));
+            then(12, player -> {
+                Vec3 eye = player.getEyePosition();
+                var line = player.level().clip(new net.minecraft.world.level.ClipContext(eye, eye.add(player.getLookAngle().scale(40)),
+                        net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+                var takes = com.killclaude.items.tool.HookAim.find(player, com.killclaude.items.tool.HookAim.anchorsNear(player.level(), eye, 40));
+                check("the hook takes the anchor " + beside + " beside the crosshair", takes != null && anchor.equals(takes.pos()) && anchor.equals(line.getBlockPos()) && viewNow.equals("shoulder"),
+                        "takes " + (takes == null ? null : takes.pos()) + ", looks at " + line.getBlockPos() + " in " + viewNow);
+            });
+        }
+        press(buttons, "player/clear_inv", 5);
         key("v");
         sees("first_person", "in the end");
         then(1, player -> closeUp = false);
