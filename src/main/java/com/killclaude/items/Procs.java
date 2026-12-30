@@ -50,8 +50,10 @@ final class Procs {
         if (leak > 0 && Luck.roll(player, ItemTuning.LEAK_CHANCE * Passive.MEMORY_LEAK.strength(leak) * hit.procCoefficient)) {
             Statuses.bleed(player, target, Passive.MEMORY_LEAK.source, ItemTuning.BLEED_PER_SECOND, ItemTuning.BLEED_SECONDS, 1);
             ProcFeed.show(player, Passive.MEMORY_LEAK);
+            ItemFx.spot(player, Passive.MEMORY_LEAK);
         }
         if (starts(player, s, Passive.CHAIN_OF_THOUGHT, ItemTuning.THOUGHT_CHANCE, hit)) {
+            ItemFx.boltFrom(player, Passive.CHAIN_OF_THOUGHT, target, false);
             lightning(player, s, target, hit.struck * ItemTuning.THOUGHT_SHARE * Passive.CHAIN_OF_THOUGHT.strength(s.counts[Passive.CHAIN_OF_THOUGHT.ordinal()]),
                     ItemTuning.THOUGHT_JUMPS, hit, 0.5, ItemTuning.THOUGHT_RANGE, (next, damage) -> hit(player, next, Passive.CHAIN_OF_THOUGHT, DamageEvent.Kind.RANGED, damage));
         }
@@ -74,6 +76,7 @@ final class Procs {
                 Runnable launch = () -> {
                     if (!player.isAlive()) return;
                     KitFx.sound(player, SoundEvents.FIREWORK_ROCKET_LAUNCH, 0.35f, 1.7f);
+                    ItemFx.spot(player, launcher(s), bolts > 1);
                     seek(player, target, from, push, Passive.WEBHOOK, damage, hit);
                 };
                 if (i == 0) launch.run();
@@ -87,6 +90,13 @@ final class Procs {
         State s = ItemServer.state(player);
         if (s == null) return;
         ProcFeed.show(player, Passive.CRITICAL_PATH);
+        // A fast gun crits many times a second: the starburst only a few.
+        if (s.counts[Passive.CRITICAL_PATH.ordinal()] > 0 && ItemServer.now(player) >= s.critFxAt) {
+            s.critFxAt = ItemServer.now(player) + 5;
+            ItemFx.crit(player.serverLevel(), ctx.other());
+            ItemFx.spot(player, Passive.CRITICAL_PATH, true);
+            KitFx.sound(player.serverLevel(), ctx.other().getBoundingBox().getCenter(), SoundEvents.TRIDENT_HIT, 0.8f, 1.9f);
+        }
         Wave.crit(player, s);
         int segfault = s.counts[Passive.SEGFAULT.ordinal()];
         if (segfault > 0) {
@@ -119,10 +129,10 @@ final class Procs {
         int bleeds = Math.min(Statuses.bleeds(fallen) + (hit.crit ? 1 : 0), ItemTuning.SEGFAULT_MOST);
         if (segfault > 0 && bleeds > 0) {
             ProcFeed.show(player, Passive.SEGFAULT);
-            KitFx.particles(level, Statuses.BLOOD, at, 40, 0.8, 0.1);
+            ItemFx.bloodBurst(level, at, ItemTuning.SEGFAULT_RADIUS);
             KitFx.sound(level, at, SoundEvents.SLIME_SQUISH, 0.9f, 0.7f);
-            ProcFx.ring(level, at, ItemTuning.SEGFAULT_RADIUS);
             for (LivingEntity near : near(player, at, ItemTuning.SEGFAULT_RADIUS, e -> e != fallen)) {
+                ItemFx.bloodLink(level, at, near);
                 Statuses.bleed(player, near, Passive.SEGFAULT.source, ItemTuning.BLEED_PER_SECOND * Passive.SEGFAULT.strength(segfault), ItemTuning.BLEED_SECONDS, bleeds);
             }
         }
@@ -144,7 +154,7 @@ final class Procs {
             ProcFeed.show(player, Passive.ORPHAN_PROCESS);
             ProcFeed.show(player, Passive.FAN_OUT);
             KitFx.sound(level, at, SoundEvents.ILLUSIONER_CAST_SPELL, 0.5f, 1.7f);
-            ProcFx.strike(level, at, 8);
+            ItemFx.orphans(level, at);
             double turn = player.getRandom().nextDouble() * Math.PI * 2;
             for (int i = 0, n = ItemTuning.ORPHANS * bolts(s); i < n; i++) {
                 double a = turn + i * Math.PI * 2 / n;
@@ -180,6 +190,11 @@ final class Procs {
         }
     }
 
+    /** The worn model that missiles leave from: Fan-Out's pod takes over from the Webhook's own. */
+    static Passive launcher(@Nullable State s) {
+        return bolts(s) > 1 ? Passive.FAN_OUT : Passive.WEBHOOK;
+    }
+
     /** How many bolts fly where one would: the Webhook's, Autocomplete's and each orphan's. */
     static int bolts(@Nullable State s) {
         return s != null && s.counts[Passive.FAN_OUT.ordinal()] > 0 ? ItemTuning.FAN_BOLTS : 1;
@@ -199,6 +214,7 @@ final class Procs {
         if (warm > 0 && now >= s.warmReadyAt) {
             s.warmReadyAt = now + ItemTuning.BAND_COOLDOWN;
             ProcFeed.show(player, Passive.WARM_BOOT_BAND);
+            ItemFx.spot(player, Passive.WARM_BOOT_BAND);
             Vec3 at = target.getBoundingBox().getCenter();
             double each = hit.struck * ItemTuning.WARM_SHARE * Passive.WARM_BOOT_BAND.strength(warm) / ItemTuning.WARM_SECONDS;
             KitFx.sound(level, at, SoundEvents.BLAZE_SHOOT, 0.7f, 0.8f);
@@ -216,6 +232,7 @@ final class Procs {
         if (cold > 0 && now >= s.coldReadyAt) {
             s.coldReadyAt = now + ItemTuning.BAND_COOLDOWN;
             ProcFeed.show(player, Passive.COLD_BOOT_BAND);
+            ItemFx.spot(player, Passive.COLD_BOOT_BAND);
             double damage = hit.struck * ItemTuning.COLD_SHARE * Passive.COLD_BOOT_BAND.strength(cold);
             DelayedHits.later(3, () -> {
                 if (!player.isAlive() || !target.isAlive() || target.level() != level) return;
@@ -243,7 +260,8 @@ final class Procs {
             int now = ItemServer.now(player);
             if (s != null && now >= s.blastRingAt) {
                 s.blastRingAt = now + ItemTuning.BLAST_RING_EVERY;
-                ItemFx.shockwave(level, at, Wave.reach(player, ItemTuning.BLAST_RADIUS), damage / 40);
+                ItemFx.blast(level, at, Wave.reach(player, ItemTuning.BLAST_RADIUS), damage / 40);
+                ItemFx.spot(player, Passive.BLAST_RADIUS, true);
                 Wave.payloadFx(player, at, Wave.reach(player, ItemTuning.BLAST_RADIUS));
             }
             for (LivingEntity near : near(player, at, Wave.reach(player, ItemTuning.BLAST_RADIUS), e -> true)) {
@@ -333,6 +351,9 @@ final class Procs {
         LivingEntity[] after = {wanted};
         Vec3[] at = {from}, way = {push};
         int missile = ItemFx.newMissile();
+        // Orphan Process is a Legendary, and so is a salvo of Fan-Out's.
+        boolean heavy = passive == Passive.ORPHAN_PROCESS || bolts(ItemServer.state(player)) > 1;
+        Passive model = passive == Passive.WEBHOOK ? launcher(ItemServer.state(player)) : passive;
         DelayedHits.repeat(1, ItemTuning.SEEK_TICKS, i -> {
             if (!player.isAlive() || player.level() != level) return false;
             if (after[0] == null || !after[0].isAlive() || after[0].level() != level) after[0] = nearest(player, at[0], ItemTuning.SEEK_RANGE, e -> true);
@@ -341,8 +362,8 @@ final class Procs {
                 Vec3 to = after[0].getBoundingBox().getCenter().subtract(at[0]);
                 double speed = Math.min(ItemTuning.SEEK_SPEED, way[0].length() + 0.12), sharp = Math.min(1, 0.25 + 0.05 * (i - ItemTuning.SEEK_RISES));
                 if (to.length() <= speed + after[0].getBbWidth() / 2) {
-                    ItemFx.missile(level, missile, at[0], at[0].add(to));
-                    ItemFx.missileHit(level, missile, at[0].add(to));
+                    ItemFx.missile(level, missile, at[0], at[0].add(to), heavy, player, model);
+                    ItemFx.missileHit(level, missile, at[0].add(to), heavy);
                     KitFx.sound(level, at[0], SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 1.3f);
                     DamageEvent bolt = hit(player, after[0], passive, DamageEvent.Kind.RANGED, damage).knockback(way[0].multiply(1, 0, 1).scale(0.2)).noCrit().hitStop(0);
                     boolean felled = Combat.api().damage(cause == null ? bolt.proc(0.5, 1) : bolt.exact().after(cause, 0.5)).killed();
@@ -359,7 +380,7 @@ final class Procs {
                 way[0] = way[0].scale(0.85);
             }
             Vec3 next = at[0].add(way[0]);
-            ItemFx.missile(level, missile, at[0], next);
+            ItemFx.missile(level, missile, at[0], next, heavy, player, model);
             at[0] = next;
             return true;
         });

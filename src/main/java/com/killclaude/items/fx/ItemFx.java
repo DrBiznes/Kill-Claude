@@ -3,6 +3,8 @@ package com.killclaude.items.fx;
 import com.killclaude.combat.CombatZones;
 import com.killclaude.combat.status.Status;
 import com.killclaude.combat.status.Statuses;
+import com.killclaude.items.Passive;
+import com.killclaude.items.fx.ItemFxPayload.Kind;
 import com.killclaude.net.KcNetwork;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerLevel;
@@ -39,8 +41,10 @@ public final class ItemFx {
         modBus.addListener((RegisterPayloadHandlersEvent event) -> event.registrar("1")
                 .playToClient(ItemFxPayload.TYPE, ItemFxPayload.CODEC, (payload, context) -> onReceive.accept(payload)));
         Statuses.listen((by, target, status) -> {
-            if (status == Status.SHOCK || status == Status.COLD) AuraWatch.watch(target);
+            if (status == Status.SHOCK || status == Status.COLD || status == Status.BLEED) AuraWatch.watch(target);
+            if (status == Status.BLEED) at(Kind.WOUND, target, 0);
         });
+        Statuses.onBleedBeat((target, wounds) -> at(Kind.BLEED_BEAT, target, wounds));
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> AuraWatch.tick());
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> AuraWatch.clear());
         NeoForge.EVENT_BUS.addListener((LivingFallEvent event) -> {
@@ -53,27 +57,41 @@ public final class ItemFx {
 
     /** A ring of fire that races out to {@code radius}. */
     public static void fireRing(ServerLevel level, Vec3 at, double radius) {
-        send(level, null, ItemFxPayload.Kind.FIRE_RING, at, at, radius, 1, -1, -1);
+        send(level, null, Kind.FIRE_RING, at, at, radius, 1, -1, -1, -1);
     }
 
     /** Ice out of the ground round whoever stands at {@code feet}. */
     public static void frost(ServerLevel level, Vec3 feet, double radius) {
-        send(level, null, ItemFxPayload.Kind.FROST, feet, feet, radius, 1, -1, -1);
+        send(level, null, Kind.FROST, feet, feet, radius, 1, -1, -1, -1);
     }
 
     /** A blast that reached {@code radius}. */
     public static void shockwave(ServerLevel level, Vec3 at, double radius, double strength) {
-        send(level, null, ItemFxPayload.Kind.SHOCKWAVE, at, at, radius, strength, -1, -1);
+        send(level, null, Kind.SHOCKWAVE, at, at, radius, strength, -1, -1, -1);
     }
 
     /** Lightning that joins two, and stays on them while it lasts. */
     public static void bolt(ServerLevel level, LivingEntity from, LivingEntity to) {
-        send(level, null, ItemFxPayload.Kind.BOLT, from.getBoundingBox().getCenter(), to.getBoundingBox().getCenter(), 0, 1, from.getId(), to.getId());
+        send(level, null, Kind.BOLT, centre(from), centre(to), 0, 0, from.getId(), to.getId(), -1);
     }
 
     /** Lightning between two points. */
     public static void bolt(ServerLevel level, Vec3 from, Vec3 to) {
-        send(level, null, ItemFxPayload.Kind.BOLT, from, to, 0, 1, -1, -1);
+        send(level, null, Kind.BOLT, from, to, 0, 0, -1, -1, -1);
+    }
+
+    /** A Legendary's lightning: thicker, forked further, with a flash where it strikes. */
+    public static void heavyBolt(ServerLevel level, Vec3 from, LivingEntity to) {
+        send(level, null, Kind.BOLT, from, centre(to), 0, 1, -1, to.getId(), -1);
+    }
+
+    /** Lightning that leaves {@code owner} from the worn model of {@code item}. */
+    public static void boltFrom(ServerPlayer owner, Passive item, LivingEntity to, boolean heavy) {
+        send(owner.serverLevel(), null, Kind.BOLT, centre(owner), centre(to), 0, heavy ? 1 : 0, owner.getId(), to.getId(), item.ordinal());
+    }
+
+    private static Vec3 centre(LivingEntity e) {
+        return e.getBoundingBox().getCenter();
     }
 
     /** A number for a new missile. */
@@ -83,11 +101,121 @@ public final class ItemFx {
 
     /** One tick of a missile's flight. */
     public static void missile(ServerLevel level, int id, Vec3 from, Vec3 to) {
-        send(level, null, ItemFxPayload.Kind.MISSILE, from, to, 0, 1, id, -1);
+        send(level, null, Kind.MISSILE, from, to, 0, 0, id, -1, -1);
+    }
+
+    /**
+     * The same for an item's missile.
+     *
+     * @param heavy a Legendary's: bigger, with a thicker trail
+     * @param owner who carries {@code item}: a missile that starts near them leaves from its worn model
+     */
+    public static void missile(ServerLevel level, int id, Vec3 from, Vec3 to, boolean heavy, ServerPlayer owner, Passive item) {
+        send(level, null, Kind.MISSILE, from, to, 0, heavy ? 1 : 0, id, owner.getId(), item.ordinal());
     }
 
     public static void missileHit(ServerLevel level, int id, Vec3 at) {
-        send(level, null, ItemFxPayload.Kind.MISSILE_END, at, at, 0, 1, id, -1);
+        missileHit(level, id, at, false);
+    }
+
+    public static void missileHit(ServerLevel level, int id, Vec3 at, boolean heavy) {
+        send(level, null, Kind.MISSILE_END, at, at, 0, heavy ? 1 : 0, id, -1, -1);
+    }
+
+    // ---- On the worn model -------------------------------------------------------------------
+
+    /** A flash at the model of {@code item} on {@code wearer}. */
+    public static void spot(ServerPlayer wearer, Passive item) {
+        spot(wearer, item, false);
+    }
+
+    public static void spot(ServerPlayer wearer, Passive item, boolean heavy) {
+        send(wearer.serverLevel(), null, Kind.SPOT, wearer.position(), wearer.position(), 0, heavy ? 1 : 0, wearer.getId(), -1, item.ordinal());
+    }
+
+    // ---- The upper rungs -----------------------------------------------------------------------
+
+    public static void cascade(ServerLevel level, Vec3 at, double radius, double strength) {
+        send(level, null, Kind.CASCADE, at, at, radius, strength, -1, -1, -1);
+    }
+
+    public static void blast(ServerLevel level, Vec3 at, double radius, double strength) {
+        send(level, null, Kind.BLAST, at, at, radius, strength, -1, -1, -1);
+    }
+
+    public static void orphans(ServerLevel level, Vec3 at) {
+        send(level, null, Kind.ORPHANS, at, at, 0, 1, -1, -1, -1);
+    }
+
+    public static void crit(ServerLevel level, LivingEntity target) {
+        at(Kind.CRIT, target, 0);
+    }
+
+    public static void cherry(ServerPlayer owner) {
+        at(Kind.CHERRY, owner, 0);
+    }
+
+    public static void shatter(ServerLevel level, Vec3 at, double radius) {
+        send(level, null, Kind.SHATTER, at, at, radius, 1, -1, -1, -1);
+    }
+
+    public static void surge(ServerLevel level, Vec3 at, double range, int ticks) {
+        send(level, null, Kind.SURGE, at, at, range, 1, -1, ticks, -1);
+    }
+
+    public static void crater(ServerLevel level, Vec3 feet, double radius) {
+        send(level, null, Kind.CRATER, feet, feet, radius, 1, -1, -1, -1);
+    }
+
+    public static void column(ServerLevel level, Vec3 feet) {
+        send(level, null, Kind.COLUMN, feet, feet, 0, 1, -1, -1, -1);
+    }
+
+    /** @param legendary Double Dispatch's; else Recursion's */
+    public static void ghost(LivingEntity target, int delay, boolean legendary) {
+        send((ServerLevel) target.level(), null, Kind.GHOST, centre(target), centre(target), 0, legendary ? 1 : 0, target.getId(), delay, -1);
+    }
+
+    public static void lance(ServerPlayer shooter, LivingEntity target) {
+        Vec3 from = shooter.getEyePosition().add(0, -0.25, 0);
+        send(shooter.serverLevel(), null, Kind.LANCE, from, centre(target), 0, 1, shooter.getId(), target.getId(), -1);
+    }
+
+    public static void flush(ServerLevel level, Vec3 at, double radius) {
+        send(level, null, Kind.FLUSH, at, at, radius, 1, -1, -1, -1);
+    }
+
+    public static void crescent(ServerLevel level, Vec3 from, Vec3 to, double wide) {
+        send(level, null, Kind.CRESCENT, from, to, wide, 1, -1, -1, -1);
+    }
+
+    public static void throttle(LivingEntity softened) {
+        at(Kind.THROTTLE, softened, 0);
+    }
+
+    public static void root(LivingEntity boss) {
+        at(Kind.ROOT, boss, 0);
+    }
+
+    public static void load(ServerPlayer owner, int enemies) {
+        at(Kind.LOAD, owner, enemies);
+    }
+
+    public static void parcel(ServerPlayer owner) {
+        at(Kind.PARCEL, owner, 0);
+    }
+
+    public static void bloodBurst(ServerLevel level, Vec3 at, double radius) {
+        send(level, null, Kind.BLOOD_BURST, at, at, radius, 1, -1, -1, -1);
+    }
+
+    public static void bloodLink(ServerLevel level, Vec3 from, LivingEntity to) {
+        send(level, null, Kind.BLOOD_LINK, from, centre(to), 0, 1, to.getId(), -1, -1);
+    }
+
+    /** Something that happens on an entity: its middle, its id and a number. */
+    private static void at(Kind kind, LivingEntity on, int number) {
+        if (on.level() instanceof ServerLevel level) send(level, null, kind, centre(on), centre(on), on.getBbWidth() / 2, 1, on.getId(), number, -1);
     }
 
     /**
@@ -96,21 +224,21 @@ public final class ItemFx {
      * @param jumper drew their own already, or null
      */
     public static void puff(ServerLevel level, @Nullable ServerPlayer jumper, Vec3 feet) {
-        send(level, jumper, ItemFxPayload.Kind.PUFF, feet, feet, 0, 1, -1, -1);
+        send(level, jumper, Kind.PUFF, feet, feet, 0, 1, -1, -1, -1);
     }
 
     public static void dust(ServerLevel level, Vec3 feet, double radius, double strength) {
-        send(level, null, ItemFxPayload.Kind.DUST, feet, feet, radius, strength, -1, -1);
+        send(level, null, Kind.DUST, feet, feet, radius, strength, -1, -1, -1);
     }
 
     /** What a hit with these tags looks like. Real hits don't need it: the client reads their feedback. */
     public static void impact(ServerLevel level, Vec3 at, int tags) {
-        send(level, null, ItemFxPayload.Kind.IMPACT, at, at, 0, 1, tags, -1);
+        send(level, null, Kind.IMPACT, at, at, 0, 1, tags, -1, -1);
     }
 
     /** A shocked enemy's passed-on lightning: thinner, whiter and quicker than {@link #bolt}. */
     public static void zap(ServerLevel level, LivingEntity from, LivingEntity to) {
-        send(level, null, ItemFxPayload.Kind.ZAP, from.getBoundingBox().getCenter(), to.getBoundingBox().getCenter(), 0, 1, from.getId(), to.getId());
+        send(level, null, Kind.ZAP, from.getBoundingBox().getCenter(), to.getBoundingBox().getCenter(), 0, 1, from.getId(), to.getId(), -1);
     }
 
     /** Somebody runs low or is in the air with an item that cares. Said every tick; nothing is sent until it changes. */
@@ -119,44 +247,44 @@ public final class ItemFx {
     }
 
     static void state(ServerLevel level, LivingEntity target, int flags, int ticks) {
-        send(level, null, ItemFxPayload.Kind.STATE, target.position(), target.position(), ticks, 0, target.getId(), flags);
+        send(level, null, Kind.STATE, target.position(), target.position(), ticks, 0, target.getId(), flags, -1);
     }
 
     /** The double jump pushes off: out to {@code radius} and downward. */
     public static void jumpRing(ServerLevel level, Vec3 feet, double radius) {
-        send(level, null, ItemFxPayload.Kind.JUMP_RING, feet, feet, radius, 1, -1, -1);
+        send(level, null, Kind.JUMP_RING, feet, feet, radius, 1, -1, -1, -1);
     }
 
     /** A bolt that felled its enemy turns here. */
     public static void turn(ServerLevel level, Vec3 at, Vec3 way) {
-        send(level, null, ItemFxPayload.Kind.TURN, at, at.add(way), 0, 1, -1, -1);
+        send(level, null, Kind.TURN, at, at.add(way), 0, 1, -1, -1, -1);
     }
 
     public static void ignite(ServerLevel level, LivingEntity target) {
-        send(level, null, ItemFxPayload.Kind.IGNITE, target.position(), target.position(), target.getBbWidth() / 2, target.getBbHeight() / 3, -1, -1);
+        send(level, null, Kind.IGNITE, target.position(), target.position(), target.getBbWidth() / 2, target.getBbHeight() / 3, -1, -1, -1);
     }
 
     /** The owner's own sign of a heal, from where it came. */
     public static void heal(ServerPlayer owner, Vec3 from, double strength) {
-        own(owner, ItemFxPayload.Kind.HEAL, from, strength);
+        own(owner, Kind.HEAL, from, strength);
     }
 
     /** A piece of golden heart arrives: for its owner alone. */
     public static void gold(ServerPlayer owner, Vec3 from) {
-        own(owner, ItemFxPayload.Kind.GOLD, from, 1);
+        own(owner, Kind.GOLD, from, 1);
     }
 
     /** On top of the shockwave of an explosion that Payload made bigger. */
     public static void payload(ServerLevel level, Vec3 at, double radius) {
-        send(level, null, ItemFxPayload.Kind.PAYLOAD, at, at, radius, 1, -1, -1);
+        send(level, null, Kind.PAYLOAD, at, at, radius, 1, -1, -1, -1);
     }
 
     private static void own(ServerPlayer owner, ItemFxPayload.Kind kind, Vec3 from, double strength) {
-        KcNetwork.sendToPlayer(owner, new ItemFxPayload(kind, from, from, 0, (float) Math.clamp(strength, 0, 1), owner.getId(), -1));
+        KcNetwork.sendToPlayer(owner, new ItemFxPayload(kind, from, from, 0, (float) Math.clamp(strength, 0, 1), owner.getId(), -1, -1));
     }
 
-    private static void send(ServerLevel level, @Nullable ServerPlayer except, ItemFxPayload.Kind kind, Vec3 a, Vec3 b, double size, double strength, int id, int other) {
-        ItemFxPayload payload = new ItemFxPayload(kind, a, b, (float) size, (float) Math.clamp(strength, 0, 1), id, other);
+    private static void send(ServerLevel level, @Nullable ServerPlayer except, ItemFxPayload.Kind kind, Vec3 a, Vec3 b, double size, double strength, int id, int other, int item) {
+        ItemFxPayload payload = new ItemFxPayload(kind, a, b, (float) size, (float) Math.clamp(strength, 0, 1), id, other, item);
         for (ServerPlayer viewer : level.players()) {
             if (viewer != except && viewer.position().distanceToSqr(a) <= SEEN * SEEN) KcNetwork.sendToPlayer(viewer, payload);
         }

@@ -171,25 +171,23 @@ final class WaveEffects {
         }
     }
 
-    /** What Payload adds to a blast: white spears out to the rim and a second wave behind the first. */
+    /** What Payload adds to a blast: white spears out to the rim. */
     static final class Payload extends Effect {
-        private final Vec3 heart, middle;
+        private final Vec3 heart;
         private final double radius;
         private final double turn = RANDOM.nextDouble() * Math.PI;
 
-        Payload(Vec3 heart, Vec3 middle, double radius) {
-            super(12);
+        Payload(Vec3 heart, double radius) {
+            super(9);
             this.heart = heart;
-            this.middle = middle;
             this.radius = radius;
-            spawn(FxParticles.FLASH, heart, 0, 0, 0, 2.6f);
-            for (int i = 0; i < 12; i++) spawn(FxParticles.EMBER, heart, jitter(0.35), 0.2 + jitter(0.2), jitter(0.35), 1.6f);
+            spawn(FxParticles.FLASH, heart, 0, 0, 0, 1.2f);
+            for (int i = 0; i < 6; i++) spawn(FxParticles.EMBER, heart, jitter(0.3), 0.2 + jitter(0.2), jitter(0.3), 1.2f);
         }
 
         @Override
         void draw(FxCanvas g, Vec3 eye, float partial) {
             float t = time(partial), fade = 1 - Mth.clamp((t - 6) / (life - 6), 0, 1);
-            if (t > 3) band(g, eye, middle, radius * easeOut((t - 3) / 6), 0.3, 0.7 * fade, Auras.SPARKS, fade);
             float out = easeOut(t / 4), gone = 1 - Mth.clamp((t - 3) / 5, 0, 1);
             for (int i = 0; i < 9 && gone > 0; i++) {
                 double a = turn + i * Math.PI * 2 / 9;

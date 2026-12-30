@@ -5,6 +5,7 @@ import com.killclaude.combat.arsenal.DelayedHits;
 import com.killclaude.combat.status.Status;
 import com.killclaude.combat.status.Statuses;
 import com.killclaude.items.ItemTuning;
+import com.killclaude.items.Passive;
 import com.killclaude.playground.BasicStation;
 import com.killclaude.playground.District;
 import com.killclaude.playground.PlaygroundStation;
@@ -27,8 +28,8 @@ public final class ItemFxStation extends BasicStation {
         return List.of(
                 StationButton.action("fire", "Fire ring", "Warm Boot Band", p -> ItemFx.fireRing(p.serverLevel(), ahead(p, 7, 1), ItemTuning.WARM_RADIUS)),
                 StationButton.action("frost", "Ice shards", "Cold Boot Band", p -> ItemFx.frost(p.serverLevel(), ahead(p, 4, 0), 1.2)),
-                StationButton.action("wave_blast", "Small shockwave", "Blast Radius", p -> ItemFx.shockwave(p.serverLevel(), ahead(p, 6, 1), ItemTuning.BLAST_RADIUS, 0.3)),
-                StationButton.action("wave_cascade", "Big shockwave", "Cascading Failure", p -> ItemFx.shockwave(p.serverLevel(), ahead(p, 7, 1), ItemTuning.CASCADE_RADIUS, 1)),
+                StationButton.action("wave_blast", "Blast Radius", "fireball", p -> ItemFx.blast(p.serverLevel(), ahead(p, 6, 1), ItemTuning.BLAST_RADIUS, 0.3)),
+                StationButton.action("wave_cascade", "Cascading Failure", "layered blast", p -> ItemFx.cascade(p.serverLevel(), ahead(p, 8, 1), ItemTuning.CASCADE_RADIUS, 1)),
                 StationButton.action("missile", "Missile", "Webhook", p -> missiles(p, 1)),
                 StationButton.action("missiles", "Six missiles", "Orphan Process", p -> missiles(p, 6)),
                 StationButton.action("lightning", "Chain lightning", "three jumps", ItemFxStation::lightning),
@@ -55,12 +56,132 @@ public final class ItemFxStation extends BasicStation {
                 StationButton.action("gold", "Heap Space", "golden piece", p -> ItemFx.gold(p, ahead(p, 6, 1))),
                 StationButton.action("sweep", "Mark and Sweep", "heal from the fallen", p -> ItemFx.heal(p, ahead(p, 6, 1), 0.4)),
                 StationButton.action("unit_test", "Unit Test", "small heal", p -> ItemFx.heal(p, p.position(), 0.2)),
-                StationButton.action("checkpoint", "Checkpoint", "room cleared", p -> ItemFx.heal(p, p.position(), 1)),
+                StationButton.action("checkpoint", "Checkpoint", "room cleared", p -> ItemFx.heal(p, p.position(), 0.5)),
                 StationButton.action("payload", "Payload blast", "shockwave and more", p -> {
                     Vec3 at = ahead(p, 7, 1);
                     ItemFx.shockwave(p.serverLevel(), at, ItemTuning.BLAST_RADIUS + ItemTuning.PAYLOAD_REACH, 0.3);
                     ItemFx.payload(p.serverLevel(), at, ItemTuning.BLAST_RADIUS + ItemTuning.PAYLOAD_REACH);
-                }));
+                }),
+                StationButton.action("ladder", "LADDER", "the four steps", ItemFxStation::ladder),
+                StationButton.action("salvo", "Fan-Out salvo", "three, one after one", ItemFxStation::salvo),
+                StationButton.action("orphans", "Orphan Process", "out of the fallen", p -> ItemFx.orphans(p.serverLevel(), ahead(p, 7, 1))),
+                StationButton.action("broadcast", "Broadcast Storm", "heavy lightning", ItemFxStation::broadcast),
+                StationButton.action("crit", "Critical Path", "a crit", p -> ItemFx.crit(p.serverLevel(), dummy(p, 5, 0, 30))),
+                StationButton.action("cherry", "Cherry-Pick", "second try paid", ItemFx::cherry),
+                StationButton.action("shatter", "Deep Freeze", "the ice bursts", p -> ItemFx.shatter(p.serverLevel(), ahead(p, 8, 1), ItemTuning.SHATTER_RADIUS)),
+                StationButton.action("surge", "Power Surge", "a standing storm", ItemFxStation::surge),
+                StationButton.action("crater", "Terminal Velocity", "crater and column", p -> {
+                    Vec3 at = ahead(p, 9, 0);
+                    ItemFx.crater(p.serverLevel(), at, ItemTuning.DESCENT_RADIUS * ItemTuning.TERMINAL_REACH);
+                    DelayedHits.later(8, () -> ItemFx.column(p.serverLevel(), at));
+                }),
+                StationButton.action("dispatch", "Double Dispatch", "ghost of a hit", p -> ItemFx.ghost(dummy(p, 5, 0, 60), ItemTuning.DISPATCH_DELAY, true)),
+                StationButton.action("recursion", "Recursion", "it comes again", p -> ItemFx.ghost(dummy(p, 5, 0, 60), ItemTuning.RECURSION_DELAY, false)),
+                StationButton.action("lance", "Last Token", "the last shot", p -> ItemFx.lance(p, dummy(p, 9, 0, 40))),
+                StationButton.action("flush", "Flush", "spun out", p -> ItemFx.flush(p.serverLevel(), ahead(p, 6, 0.9), ItemTuning.FLUSH_RADIUS)),
+                StationButton.action("crescent", "Follow-Through", "a wave goes out", p -> ItemFx.crescent(p.serverLevel(), ahead(p, 1, 1),
+                        ahead(p, 2.5 + ItemTuning.FOLLOW_LENGTH, 1), ItemTuning.FOLLOW_WIDTH)),
+                StationButton.action("throttle", "Thermal Throttle", "softer", p -> ItemFx.throttle(dummy(p, 4, 0, 40))),
+                StationButton.action("root", "Root Access", "boss hit", p -> ItemFx.root(dummy(p, 4, 0, 40))),
+                StationButton.action("load", "Under Load", "three near", p -> ItemFx.load(p, 3)),
+                StationButton.action("parcel", "Package Manager", "a delivery", ItemFx::parcel),
+                StationButton.action("wound", "Bleed: a wound", "beats and trail", ItemFxStation::bleeding),
+                StationButton.action("segfault", "Segfault spread", "to three others", ItemFxStation::segfault),
+                StationButton.action("spots", "Worn flashes", "of what you carry", ItemFxStation::spots));
+    }
+
+    /** One effect of each tier side by side, the Common on the left. */
+    private static void ladder(ServerPlayer player) {
+        Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90), middle = ahead(player, 11, 1);
+        ArmorStand common = dummy(player, 11, 0, 60);
+        common.teleportTo(middle.x - side.x * 9, player.getY(), middle.z - side.z * 9);
+        ItemFx.ignite(player.serverLevel(), common);
+        ItemFx.flush(player.serverLevel(), middle.add(side.scale(-4.5)), 2);
+        ItemFx.bloodBurst(player.serverLevel(), middle.add(side.scale(0.5)), ItemTuning.SEGFAULT_RADIUS);
+        ItemFx.cascade(player.serverLevel(), middle.add(side.scale(8)), ItemTuning.CASCADE_RADIUS, 1);
+    }
+
+    private static void salvo(ServerPlayer player) {
+        Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90), goal = ahead(player, 14, 1);
+        for (int n = 0; n < ItemTuning.FAN_BOLTS; n++) {
+            double lean = n - (ItemTuning.FAN_BOLTS - 1) / 2.0;
+            DelayedHits.later(1 + n * ItemTuning.FAN_DELAY, () -> {
+                ItemFx.spot(player, Passive.FAN_OUT, true);
+                int id = ItemFx.newMissile();
+                Vec3[] at = {player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(-0.4)).add(0, 1.6, 0)};
+                Vec3[] way = {side.scale(0.3 * lean).add(0, 0.6, 0)};
+                DelayedHits.repeat(1, ItemTuning.SEEK_TICKS, i -> {
+                    Vec3 to = goal.subtract(at[0]);
+                    double fast = Math.min(ItemTuning.SEEK_SPEED * 0.7, way[0].length() + 0.08);
+                    if (i >= ItemTuning.SEEK_RISES && to.length() <= fast) {
+                        ItemFx.missile(player.serverLevel(), id, at[0], goal, true, player, Passive.FAN_OUT);
+                        ItemFx.missileHit(player.serverLevel(), id, goal, true);
+                        return false;
+                    }
+                    way[0] = i >= ItemTuning.SEEK_RISES ? way[0].normalize().lerp(to.normalize(), Math.min(1, 0.2 + 0.05 * (i - ItemTuning.SEEK_RISES))).normalize().scale(fast)
+                            : way[0].scale(0.85);
+                    Vec3 next = at[0].add(way[0]);
+                    ItemFx.missile(player.serverLevel(), id, at[0], next, true, player, Passive.FAN_OUT);
+                    at[0] = next;
+                    return true;
+                });
+            });
+        }
+    }
+
+    private static void broadcast(ServerPlayer player) {
+        Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90);
+        for (int i = -1; i <= 1; i++) {
+            ArmorStand stand = dummy(player, 7, 0, 60);
+            stand.teleportTo(stand.getX() + side.x * i * 3, stand.getY(), stand.getZ() + side.z * i * 3);
+            DelayedHits.repeat(ItemTuning.STORM_EVERY, 3, beat -> {
+                ItemFx.boltFrom(player, Passive.BROADCAST_STORM, stand, true);
+                return true;
+            });
+        }
+    }
+
+    private static void surge(ServerPlayer player) {
+        Vec3 at = ahead(player, 9, 1.6);
+        ItemFx.surge(player.serverLevel(), at, ItemTuning.SURGE_RANGE, ItemTuning.SURGE_TICKS);
+        ArmorStand stand = dummy(player, 12, 0, ItemTuning.SURGE_TICKS + 10);
+        DelayedHits.repeat(ItemTuning.SURGE_EVERY, ItemTuning.SURGE_TICKS / ItemTuning.SURGE_EVERY, i -> {
+            ItemFx.heavyBolt(player.serverLevel(), at.add(0, 2.2, 0), stand);
+            return true;
+        });
+    }
+
+    /** One that bleeds more and more and walks, so that the trail shows. */
+    private static void bleeding(ServerPlayer player) {
+        ArmorStand stand = dummy(player, 5, 0, 140);
+        Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90);
+        stand.teleportTo(stand.getX() - side.x * 3, stand.getY(), stand.getZ() - side.z * 3);
+        for (int i = 0; i < 4; i++) DelayedHits.later(1 + i * 25, () -> Statuses.bleed(null, stand, Passive.MEMORY_LEAK.source, 0.01, 6, 2));
+        DelayedHits.repeat(1, 120, i -> {
+            if (stand.isRemoved()) return false;
+            stand.teleportTo(stand.getX() + side.x * 0.05, stand.getY(), stand.getZ() + side.z * 0.05);
+            return true;
+        });
+    }
+
+    private static void segfault(ServerPlayer player) {
+        Vec3 side = Vec3.directionFromRotation(0, player.getYRot() + 90), at = ahead(player, 8, 1);
+        ItemFx.bloodBurst(player.serverLevel(), at, ItemTuning.SEGFAULT_RADIUS);
+        for (int i = -1; i <= 1; i++) {
+            ArmorStand stand = dummy(player, i == 0 ? 11 : 8, 0, 80);
+            stand.teleportTo(stand.getX() + side.x * i * 3, stand.getY(), stand.getZ() + side.z * i * 3);
+            ItemFx.bloodLink(player.serverLevel(), at, stand);
+        }
+    }
+
+    /** A flash on each worn model that has one, to see where they sit. Switch to third person. */
+    private static void spots(ServerPlayer player) {
+        Passive[] items = {Passive.WEBHOOK, Passive.FAN_OUT, Passive.MEMORY_LEAK, Passive.CHAIN_OF_THOUGHT, Passive.BROADCAST_STORM, Passive.WARM_BOOT_BAND, Passive.COLD_BOOT_BAND, Passive.BLAST_RADIUS,
+                Passive.CRITICAL_PATH, Passive.OVERHEAT, Passive.STATIC_CHARGE, Passive.POWER_SURGE, Passive.JUMP_TABLE, Passive.TERMINAL_VELOCITY};
+        for (int i = 0; i < items.length; i++) {
+            Passive item = items[i];
+            DelayedHits.later(1 + i * 12, () -> ItemFx.spot(player, item, true));
+        }
     }
 
     /** An armour stand to show a state on, gone again after {@code ticks}. */

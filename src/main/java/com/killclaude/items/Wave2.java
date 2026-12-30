@@ -19,7 +19,6 @@ import com.killclaude.physics.Push;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -51,8 +50,8 @@ final class Wave2 {
             if (copies == 0 || !Luck.roll(player, ItemTuning.RECURSION_CHANCE * Passive.RECURSION.strength(copies))) return;
             s.recurUntil = ItemServer.now(player) + ItemTuning.RECURSION_WINDOW;
             ProcFeed.show(player, Passive.RECURSION);
-            KitFx.sound(player, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.6f, 1.5f);
-            ProcFx.ownRising(player, Procs.hands(player), 6, 0.3);
+            KitFx.sound(player, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.8f, 1.5f);
+            ItemFx.spot(player, Passive.RECURSION, true);
         });
         api.registerTrigger(TriggerType.ON_RELOAD, ctx -> {
             if (ctx.owner() instanceof ServerPlayer player) reloaded(player);
@@ -74,6 +73,7 @@ final class Wave2 {
         int root = s.counts[Passive.ROOT_ACCESS.ordinal()];
         if (root > 0 && Wave.boss(target)) {
             hit.amount *= 1 + Passive.ROOT_ACCESS.strength(root) * ItemTuning.ROOT_DAMAGE;
+            ItemFx.root(target);
             ProcFeed.show(player, Passive.ROOT_ACCESS);
         }
         int token = s.counts[Passive.LAST_TOKEN.ordinal()], now = ItemServer.now(player);
@@ -81,7 +81,8 @@ final class Wave2 {
         if (token > 0 && own(hit) && hit.kind == DamageEvent.Kind.RANGED && now <= s.tokenUntil && (s.tokenTick < 0 || s.tokenTick == now)) {
             if (s.tokenTick < 0) {
                 ProcFeed.show(player, Passive.LAST_TOKEN);
-                ProcFx.strike(player.serverLevel(), target.getBoundingBox().getCenter(), 14);
+                ItemFx.lance(player, target);
+                ItemFx.spot(player, Passive.LAST_TOKEN, true);
                 KitFx.sound(player.serverLevel(), target.getBoundingBox().getCenter(), SoundEvents.ANVIL_LAND, 0.35f, 1.8f);
             }
             s.tokenTick = now;
@@ -105,6 +106,7 @@ final class Wave2 {
         int throttle = s.counts[Passive.THERMAL_THROTTLE.ordinal()];
         if (throttle == 0 || hit.attacker == null || !Statuses.has(hit.attacker, Status.COLD)) return;
         hit.amount *= 1 - Passive.THERMAL_THROTTLE.strength(throttle) * ItemTuning.THROTTLE_SOFTER;
+        ItemFx.throttle(hit.attacker);
         ProcFeed.show(player, Passive.THERMAL_THROTTLE);
     }
 
@@ -120,8 +122,8 @@ final class Wave2 {
             ProcFeed.show(player, Passive.DEEP_FREEZE);
             Vec3 at = target.getBoundingBox().getCenter();
             double damage = Math.min(ItemTuning.SHATTER_MOST, target.getMaxHealth() * ItemTuning.SHATTER_SHARE) * Passive.DEEP_FREEZE.strength(deep);
-            ItemFx.frost(level, target.position(), ItemTuning.SHATTER_RADIUS);
-            KitFx.particles(level, ParticleTypes.SNOWFLAKE, at, 60, 1.2, 0.15);
+            ItemFx.shatter(level, at, ItemTuning.SHATTER_RADIUS);
+            ItemFx.spot(player, Passive.DEEP_FREEZE, true);
             KitFx.sound(level, at, SoundEvents.GLASS_BREAK, 1.2f, 0.4f);
             KitFx.sound(level, at, SoundEvents.TRIDENT_THUNDER.value(), 0.3f, 1.9f);
             Push.blast(level, at, ItemTuning.SHATTER_RADIUS, LooseHits.CASCADE, player);
@@ -154,13 +156,13 @@ final class Wave2 {
     private static void again(ServerPlayer player, LivingEntity target, DamageEvent hit, Passive by, int delay, double coefficient) {
         ServerLevel level = player.serverLevel();
         double amount = hit.struck;
+        ItemFx.ghost(target, delay, by == Passive.DOUBLE_DISPATCH);
         DelayedHits.later(delay, () -> {
             if (!player.isAlive() || !target.isAlive() || target.level() != level) return;
             Vec3 at = target.getBoundingBox().getCenter();
             DamageEvent echo = DamageEvent.of(player, target, by.source, hit.kind, amount);
             echo.tags.addAll(hit.tags);
-            ProcFx.strike(level, at, 6);
-            KitFx.sound(level, at, SoundEvents.AMETHYST_BLOCK_HIT, 0.6f, 0.9f);
+            KitFx.sound(level, at, SoundEvents.AMETHYST_BLOCK_HIT, by == Passive.DOUBLE_DISPATCH ? 1.1f : 0.8f, by == Passive.DOUBLE_DISPATCH ? 0.6f : 0.9f);
             Combat.api().damage(echo.exact().noCrit().hitStop(0).after(hit, coefficient));
         });
     }
@@ -173,14 +175,15 @@ final class Wave2 {
         Vec3 at = fallen.getBoundingBox().getCenter().add(0, 0.6, 0);
         double damage = ItemTuning.SURGE_DAMAGE * Passive.POWER_SURGE.strength(surge);
         ProcFeed.show(player, Passive.POWER_SURGE);
-        KitFx.sound(level, at, SoundEvents.TRIDENT_THUNDER.value(), 0.5f, 1.5f);
+        KitFx.sound(level, at, SoundEvents.TRIDENT_THUNDER.value(), 1.0f, 1.2f);
+        ItemFx.surge(level, at, ItemTuning.SURGE_RANGE, ItemTuning.SURGE_TICKS);
+        ItemFx.spot(player, Passive.POWER_SURGE, true);
         DelayedHits.repeat(ItemTuning.SURGE_EVERY, ItemTuning.SURGE_TICKS / ItemTuning.SURGE_EVERY, i -> {
             if (!player.isAlive() || player.level() != level) return false;
-            KitFx.particles(level, ParticleTypes.ELECTRIC_SPARK, at, 10, 0.6, 0.2);
             List<LivingEntity> near = new ArrayList<>(Procs.near(player, at, ItemTuning.SURGE_RANGE, e -> true));
             near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(at)));
             for (LivingEntity enemy : near.subList(0, Math.min(near.size(), ItemTuning.SURGE_TARGETS + Wave.moreJumps(s)))) {
-                ItemFx.bolt(level, at, enemy.getBoundingBox().getCenter());
+                ItemFx.heavyBolt(level, at.add(0, 2.2, 0), enemy);
                 Combat.api().damage(Procs.hit(player, enemy, Passive.POWER_SURGE, DamageEvent.Kind.RANGED, damage).noCrit().hitStop(0).proc(ItemTuning.STORM_PROC, 1));
             }
             if (!near.isEmpty()) KitFx.sound(level, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.5f, 1.8f);
@@ -198,7 +201,7 @@ final class Wave2 {
         Vec3 at = player.position().add(0, 0.9, 0);
         double radius = Wave.reach(player, ItemTuning.FLUSH_RADIUS);
         ProcFeed.show(player, Passive.FLUSH);
-        ItemFx.shockwave(level, at, radius, 0.6);
+        ItemFx.flush(level, at, radius);
         Wave.payloadFx(player, at, radius);
         KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.4f, 1.6f);
         Push.blast(level, at, radius, LooseHits.BREAKER * 0.5, player);
@@ -218,12 +221,12 @@ final class Wave2 {
         Vec3 from = player.position().add(0, 1.0, 0), way = KitTargeting.horizontalLook(player).normalize();
         ProcFeed.show(player, Passive.FOLLOW_THROUGH);
         KitFx.sound(player, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 0.7f);
+        ItemFx.crescent(level, from, from.add(way.scale(1.5 + ItemTuning.FOLLOW_LENGTH)), ItemTuning.FOLLOW_WIDTH);
         List<LivingEntity> struck = new ArrayList<>();
         // It runs out over a few ticks, and hits each enemy once as it passes.
         DelayedHits.repeat(1, (int) ItemTuning.FOLLOW_LENGTH, i -> {
             if (!player.isAlive() || player.level() != level) return false;
             Vec3 at = from.add(way.scale(1.5 + i));
-            KitFx.particles(level, ParticleTypes.SWEEP_ATTACK, at, 1, 0.1, 0);
             for (LivingEntity near : Procs.near(player, at, ItemTuning.FOLLOW_WIDTH, e -> !struck.contains(e))) {
                 struck.add(near);
                 Combat.api().damage(Procs.hit(player, near, Passive.FOLLOW_THROUGH, DamageEvent.Kind.MELEE, ItemTuning.FOLLOW_DAMAGE * Passive.FOLLOW_THROUGH.strength(copies))
@@ -253,7 +256,7 @@ final class Wave2 {
         player.hurtMarked = true;
         player.resetFallDistance();
         KitModule.refillAirJumps(player);
-        ItemFx.puff(player.serverLevel(), null, player.position());
+        ItemFx.column(player.serverLevel(), player.position());
         KitFx.sound(player, SoundEvents.WIND_CHARGE_BURST.value(), 0.8f, 0.8f);
     }
 
@@ -265,6 +268,7 @@ final class Wave2 {
             if (near != s.load) {
                 s.load = near;
                 Passive.UNDER_LOAD.setBoost(player, near * ItemTuning.LOAD_DAMAGE * Passive.UNDER_LOAD.strength(under), 0);
+                if (near > 0) ItemFx.load(player, near);
             }
             if (near > 0) ProcFeed.show(player, Passive.UNDER_LOAD);
         }
@@ -292,6 +296,6 @@ final class Wave2 {
         }
         ProcFeed.show(player, Passive.PACKAGE_MANAGER);
         KitFx.sound(player, SoundEvents.BUNDLE_DROP_CONTENTS, 0.9f, 1.2f);
-        ProcFx.ownRising(player, Procs.hands(player), 10, 0.35);
+        ItemFx.parcel(player);
     }
 }

@@ -107,7 +107,10 @@ final class Wave {
         int overheat = s.counts[Passive.OVERHEAT.ordinal()];
         if (overheat > 0 && Luck.roll(player, ItemTuning.OVERHEAT_CHANCE * Passive.OVERHEAT.strength(overheat) * hit.procCoefficient)) {
             // Only as they catch: on one who burns already it would be noise.
-            if (!Statuses.burns(target)) ItemFx.ignite(level, target);
+            if (!Statuses.burns(target)) {
+                ItemFx.ignite(level, target);
+                ItemFx.spot(player, Passive.OVERHEAT);
+            }
             Statuses.burn(player, target, Passive.OVERHEAT.source, ItemTuning.OVERHEAT_PER_SECOND, ItemTuning.OVERHEAT_SECONDS);
             ProcFeed.show(player, Passive.OVERHEAT);
             KitFx.sound(level, at, SoundEvents.FIRECHARGE_USE, 0.3f, 1.6f);
@@ -123,6 +126,7 @@ final class Wave {
         if (charge > 0 && hit.procDepth == 0 && ++s.staticHits >= ItemTuning.STATIC_EVERY) {
             s.staticHits = 0;
             Statuses.hold(player, target, Status.SHOCK, ItemTuning.SHOCK_TICKS + (int) Math.round((Passive.STATIC_CHARGE.strength(charge) - 1) * ItemTuning.SHOCK_TICKS_PER_COPY), 1);
+            ItemFx.spot(player, Passive.STATIC_CHARGE);
             ProcFeed.show(player, Passive.STATIC_CHARGE);
             KitFx.sound(level, at, SoundEvents.BEE_STING, 0.6f, 1.9f);
         }
@@ -201,6 +205,7 @@ final class Wave {
         double radius = reach(player, ItemTuning.JUMP_TABLE_RADIUS);
         ProcFeed.show(player, Passive.JUMP_TABLE);
         ItemFx.jumpRing(level, at, radius);
+        ItemFx.spot(player, Passive.JUMP_TABLE);
         payloadFx(player, at, radius);
         KitFx.sound(level, at, SoundEvents.WIND_CHARGE_BURST.value(), 0.6f, 1.3f);
         Push.blast(level, at, radius, LooseHits.BREAKER * 0.5, player);
@@ -214,7 +219,7 @@ final class Wave {
     private static void roomCleared(ServerPlayer player) {
         int points = ItemServer.count(player, Passive.CHECKPOINT);
         if (points == 0 || !player.isAlive()) return;
-        if (player.getHealth() < player.getMaxHealth()) ItemFx.heal(player, player.position(), 1);
+        if (player.getHealth() < player.getMaxHealth()) ItemFx.heal(player, player.position(), 0.5);
         Combat.api().heal(player, Passive.CHECKPOINT.strength(points) * ItemTuning.CHECKPOINT_HP, "checkpoint");
         ProcFeed.show(player, Passive.CHECKPOINT);
         KitFx.sound(player, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.6f, 1.2f);

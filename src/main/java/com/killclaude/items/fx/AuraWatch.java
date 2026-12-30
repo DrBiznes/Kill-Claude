@@ -20,6 +20,8 @@ final class AuraWatch {
 
     /** The low three bits are the chills, 0 to 5. */
     static final int CHILLS = 7, FROZEN = 8, SHOCK = 16, LOW = 32, HANG = 64;
+    /** The wounds, up to 15, above those. */
+    static final int BLEEDS_AT = 7, MOST_BLEEDS = 15;
     private static final int AGAIN = 10;
     /** How long a client holds on to what it was told. */
     private static final int HOLD = AGAIN + 6;
@@ -55,7 +57,7 @@ final class AuraWatch {
             if (target instanceof ServerPlayer player && !CombatZones.isCombatZone(player)) OWN.remove(target);
             if (target.isAlive() && !target.isRemoved()) {
                 flags = Statuses.chills(target) | (Statuses.frozen(target) ? FROZEN : 0) | (Statuses.has(target, Status.SHOCK) ? SHOCK : 0)
-                        | OWN.getOrDefault(target, 0);
+                        | OWN.getOrDefault(target, 0) | Math.min(MOST_BLEEDS, Statuses.bleeds(target)) << BLEEDS_AT;
             }
             if (flags != watch.sent || flags != 0 && --watch.wait <= 0) {
                 watch.sent = flags;

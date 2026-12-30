@@ -8,6 +8,7 @@ import com.killclaude.combat.spell.client.FxCanvas;
 import com.killclaude.combat.spell.client.FxCanvas.Cell;
 import com.killclaude.combat.spell.client.FxCanvas.Layer;
 import com.killclaude.combat.spell.client.FxCanvas.Palette;
+import com.killclaude.items.Passive;
 import com.killclaude.items.fx.FxParticles;
 import java.util.HashMap;
 import java.util.Map;
@@ -18,6 +19,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -28,7 +30,7 @@ final class Auras {
     private Auras() {}
 
     /** As {@code items/fx/AuraWatch} sends them. */
-    private static final int CHILLS = 7, FROZEN = 8, SHOCK = 16, LOW = 32, HANG = 64;
+    private static final int CHILLS = 7, FROZEN = 8, SHOCK = 16, LOW = 32, HANG = 64, BLEEDS_AT = 7;
     private static final double SEEN = 40;
     private static final int MOST = 32;
 
@@ -37,7 +39,7 @@ final class Auras {
 
     private static final class Aura {
         int flags, ttl, age;
-        Vec3 at = Vec3.ZERO;
+        Vec3 at = Vec3.ZERO, dripped = Vec3.ZERO;
         double half = 0.4, tall = 1.8;
     }
 
@@ -81,11 +83,11 @@ final class Auras {
         int came = flags & ~before;
         Vec3 middle = aura.at.add(0, aura.tall / 2, 0);
         if ((came & SHOCK) != 0) {
-            spawn(FxParticles.FLASH, middle, 0, 0, 0, 0.9f);
-            for (int i = 0; i < 8; i++) spawn(FxParticles.SPARK, middle, jitter(0.3), jitter(0.3), jitter(0.3), 1);
+            spawn(FxParticles.FLASH, middle, 0, 0, 0, 0.6f);
+            for (int i = 0; i < 5; i++) spawn(FxParticles.SPARK, middle, jitter(0.3), jitter(0.3), jitter(0.3), 0.8f);
         }
         if ((flags & CHILLS) > (before & CHILLS) && (flags & FROZEN) == 0) {
-            for (int i = 0; i < 2 + 2 * (flags & CHILLS); i++) spawn(FxParticles.FROST, middle, jitter(0.14), 0.05 + jitter(0.08), jitter(0.14), 1);
+            for (int i = 0; i < 2 + (flags & CHILLS); i++) spawn(FxParticles.FROST, middle, jitter(0.14), 0.05 + jitter(0.08), jitter(0.14), 1);
         }
         if ((came & LOW) != 0) {
             for (int i = 0; i < 16; i++) {
@@ -124,6 +126,8 @@ final class Auras {
 
     /** The loose pieces that come off now and then. */
     private static void sparse(Aura aura) {
+        int wounds = aura.flags >> BLEEDS_AT;
+        if (wounds > 0) bleeding(aura, wounds);
         Vec3 somewhere = aura.at.add(jitter(aura.half + 0.1), RANDOM.nextDouble() * aura.tall, jitter(aura.half + 0.1));
         if ((aura.flags & SHOCK) != 0 && aura.age % 5 == 0) spawn(FxParticles.SPARK, somewhere, jitter(0.08), jitter(0.08), jitter(0.08), 0.7f);
         if ((aura.flags & CHILLS) != 0 && (aura.flags & FROZEN) == 0 && RANDOM.nextInt(12) < (aura.flags & CHILLS)) spawn(FxParticles.FROST, somewhere, 0, -0.02, 0, 0.6f);
@@ -134,6 +138,20 @@ final class Auras {
         if ((aura.flags & HANG) != 0 && aura.age % 3 == 0) {
             double a = RANDOM.nextDouble() * Math.PI * 2;
             spawn(FxParticles.CLOUD, aura.at.add(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5), 0, -0.06, 0, 0.35f);
+        }
+    }
+
+    /** Drops that fall off them, more with more wounds, and a trail on the ground behind them as they move. */
+    private static void bleeding(Aura aura, int wounds) {
+        for (int i = 0; i < 1 + wounds / 4; i++) {
+            if (RANDOM.nextInt(6) >= Math.min(6, 1 + wounds)) continue;
+            Vec3 from = aura.at.add(jitter(aura.half + 0.05), aura.tall * (0.25 + 0.5 * RANDOM.nextDouble()), jitter(aura.half + 0.05));
+            spawn(FxParticles.DROP, from, 0, -0.03, 0, 1.2f);
+        }
+        boolean moved = aura.at.distanceToSqr(aura.dripped) > 0.16;
+        if (moved || aura.age % Math.max(6, 26 - 3 * wounds) == 0) {
+            aura.dripped = aura.at;
+            Blood.drop(aura.at, 0.06 + 0.014 * Math.min(8, wounds));
         }
     }
 
@@ -155,6 +173,11 @@ final class Auras {
             }
             if ((aura.flags & LOW) != 0) low(g, at, own, time);
             if ((aura.flags & HANG) != 0) hang(g, at, time);
+            // While they are low the handle on them glows with the same beat.
+            if ((aura.flags & LOW) != 0 && e instanceof Player wearer) {
+                WornSpot.At spot = WornSpot.of(wearer, Passive.EXCEPTION_HANDLER, partial);
+                if (spot != null) g.light(spot.pos().add(spot.out().scale(0.1)), 0.3, RED, 0.4f + 0.6f * (1 - (time % 10) / 10));
+            }
         }
     }
 

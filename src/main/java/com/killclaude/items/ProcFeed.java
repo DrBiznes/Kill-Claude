@@ -1,10 +1,13 @@
 package com.killclaude.items;
 
 import com.killclaude.combat.Luck;
+import com.killclaude.combat.weapon.KitFx;
+import com.killclaude.items.fx.ItemFx;
 import com.killclaude.items.ItemServer.State;
 import com.killclaude.net.KcNetwork;
 import com.killclaude.net.ProcPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -25,6 +28,13 @@ public final class ProcFeed {
         if (now < s.showAgainAt[passive.ordinal()]) return;
         s.showAgainAt[passive.ordinal()] = now + EVERY;
         KcNetwork.sendToPlayer(player, new ProcPayload(passive.ordinal()));
+        // It has no moment but this one: a roll that only its second try won.
+        // With a fast gun that is often: the bell and the cherries once a second.
+        if (passive == Passive.CHERRY_PICK && now >= s.cherryFxAt) {
+            s.cherryFxAt = now + 20;
+            ItemFx.cherry(player);
+            KitFx.sound(player, SoundEvents.NOTE_BLOCK_BELL.value(), 0.8f, 1.6f);
+        }
     }
 
     /** A roll came out below {@code chance} with luck. If it would have missed without, that was the item the luck is from. */

@@ -29,7 +29,7 @@ public final class WornClient {
     private WornClient() {}
 
     /** A place and the model that goes there. */
-    record Piece(ModelResourceLocation model, WornSpec.Place place) {}
+    public record Piece(ModelResourceLocation model, WornSpec.Place place) {}
 
     record Item(List<Piece> pieces, float nameLift) {
         static final Item NOTHING = new Item(List.of(), 0);
@@ -37,6 +37,11 @@ public final class WornClient {
 
     /** By {@link Passive#ordinal()}. {@link Item#NOTHING} for an item without a file, which is simply not shown. */
     static List<Item> worn = List.of();
+
+    /** Where an item is worn and as what, for what comes out of it; empty for one that isn't shown. */
+    public static List<Piece> pieces(Passive passive) {
+        return passive.ordinal() < worn.size() ? worn.get(passive.ordinal()).pieces() : List.of();
+    }
 
     public static void init(IEventBus modBus) {
         WornNameTag.register();

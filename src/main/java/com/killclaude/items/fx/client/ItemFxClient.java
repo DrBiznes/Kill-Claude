@@ -2,6 +2,7 @@ package com.killclaude.items.fx.client;
 
 import com.killclaude.combat.HitTag;
 import com.killclaude.combat.spell.client.FxCanvas;
+import com.killclaude.items.Passive;
 import com.killclaude.items.fx.FxParticles;
 import com.killclaude.items.fx.ItemFx;
 import com.killclaude.items.fx.ItemFxPayload;
@@ -16,6 +17,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -25,6 +27,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The client's side of the item effects. What has a shape (rings, ice, lightning, missiles) is a short-lived {@link Effect}
@@ -41,6 +44,8 @@ public final class ItemFxClient {
     private static final List<Effect> LIVE = new ArrayList<>();
     private static final Map<Integer, Effects.Missile> MISSILES = new HashMap<>();
     private static final Map<Long, Long> IMPACTS = new HashMap<>();
+    /** When each throttled thing last showed. */
+    private static final Map<Long, Long> SPOTS = new HashMap<>();
     static final RandomSource RANDOM = RandomSource.create();
     private static FxCanvas canvas;
     private static ClientLevel level;
@@ -57,7 +62,10 @@ public final class ItemFxClient {
         LIVE.clear();
         MISSILES.clear();
         IMPACTS.clear();
+        SPOTS.clear();
         Auras.clear();
+        Blood.clear();
+        WornSpot.clear();
     }
 
     private static void tick() {
@@ -74,18 +82,21 @@ public final class ItemFxClient {
         });
         MISSILES.values().removeIf(Effects.Missile::tick);
         Auras.tick(level);
+        Blood.tick();
         if (IMPACTS.size() > 256) IMPACTS.clear();
+        if (SPOTS.size() > 256) SPOTS.clear();
     }
 
     private static void render(RenderLevelStageEvent event) {
         // After the clouds, as the spells are drawn.
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || level == null || LIVE.isEmpty() && MISSILES.isEmpty() && Auras.none()) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || level == null || LIVE.isEmpty() && MISSILES.isEmpty() && Auras.none() && Blood.none()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (canvas == null) canvas = new FxCanvas();
         canvas.begin(event.getCamera());
         Vec3 eye = event.getCamera().getPosition();
         for (Effect e : LIVE) e.draw(canvas, eye, partial);
         for (Effects.Missile m : MISSILES.values()) m.draw(canvas, eye, partial);
+        Blood.draw(canvas, eye);
         Auras.draw(canvas, level, eye, partial);
         canvas.end();
     }
@@ -96,11 +107,11 @@ public final class ItemFxClient {
             case FIRE_RING -> add(new Effects.FireRing(floor(p.a(), 5), p.size()));
             case FROST -> add(new Effects.Frost(floor(p.a(), 5), p.size()));
             case SHOCKWAVE -> add(new Effects.Shockwave(p.a(), floor(p.a(), 3), p.size(), p.strength()));
-            case BOLT -> add(new Effects.Bolt(p.a(), p.b(), p.id(), p.other()));
-            case MISSILE -> MISSILES.computeIfAbsent(p.id(), id -> new Effects.Missile(p.a())).move(p.a(), p.b());
+            case BOLT -> add(new Effects.Bolt(p.a(), p.b(), p.id(), p.other(), p.strength() > 0.5f, item(p.item())));
+            case MISSILE -> MISSILES.computeIfAbsent(p.id(), id -> new Effects.Missile(p.a(), p.strength() > 0.5f, launch(p))).move(p.a(), p.b());
             case MISSILE_END -> {
                 MISSILES.remove(p.id());
-                missileHit(p.a());
+                missileHit(p.a(), p.strength() > 0.5f);
             }
             case PUFF -> puff(p.a(), 1);
             case DUST -> dust(floor(p.a(), 2), p.size(), p.strength());
@@ -112,8 +123,75 @@ public final class ItemFxClient {
             case IGNITE -> ignite(p.a(), p.size(), p.strength() * 3);
             case HEAL -> add(new WaveEffects.Gift(p.a(), p.id(), FxParticles.PLUS, Math.round(3 + 9 * p.strength())));
             case GOLD -> add(new WaveEffects.Gift(p.a(), p.id(), FxParticles.GOLD, 6));
-            case PAYLOAD -> add(new WaveEffects.Payload(p.a(), floor(p.a(), 3), p.size()));
+            case PAYLOAD -> add(new WaveEffects.Payload(p.a(), p.size()));
+            case SPOT -> spot(p.id(), item(p.item()), p.strength() > 0.5f);
+            case CASCADE -> add(new Tiered.Fireball(p.a(), floor(p.a(), 3), p.size(), p.strength(), true));
+            case BLAST -> add(new Tiered.Fireball(p.a(), floor(p.a(), 3), p.size(), p.strength(), false));
+            case ORPHANS -> add(new Tiered.Orphans(p.a(), floor(p.a(), 3)));
+            case CRIT -> add(new Tiered.Crit(p.a()));
+            case CHERRY -> {
+                if (once(p.id(), 1000, 16)) add(new Tiered.Cherry(p.a(), p.id()));
+            }
+            case SHATTER -> add(new Tiered.Shatter(p.a(), floor(p.a(), 4), p.size()));
+            case SURGE -> add(new Tiered.Surge(p.a(), floor(p.a(), 5), p.size(), p.other()));
+            case CRATER -> add(new Tiered.Crater(floor(p.a(), 3), p.size()));
+            case COLUMN -> add(new Tiered.Column(floor(p.a(), 3)));
+            case GHOST -> add(new Tiered.Ghost(p.a(), p.id(), p.other(), p.strength() > 0.5f));
+            case LANCE -> add(new Tiered.Lance(p.a(), p.b()));
+            case FLUSH -> add(new Tiered.Flush(p.a(), p.size()));
+            case CRESCENT -> add(new Tiered.Crescent(p.a(), p.b(), p.size()));
+            case THROTTLE -> {
+                if (once(p.id(), 1001, 10)) add(new Tiered.Chevron(p.a(), p.id(), true));
+            }
+            case ROOT -> {
+                if (once(p.id(), 1002, 10)) add(new Tiered.Chevron(p.a(), p.id(), false));
+            }
+            case LOAD -> add(new Tiered.Load(p.a(), p.id(), p.other()));
+            case PARCEL -> add(new Tiered.Parcel(p.a(), p.id()));
+            case WOUND -> {
+                if (once(p.id(), 1003, 6) && !own(p.id())) add(new Blood.Wound(p.a(), p.id()));
+            }
+            case BLEED_BEAT -> {
+                if (!own(p.id())) Blood.beat(p.a(), p.size(), p.other());
+            }
+            case BLOOD_BURST -> add(new Blood.Burst(p.a(), floor(p.a(), 3), p.size()));
+            case BLOOD_LINK -> add(new Blood.Link(p.a(), p.b(), p.id()));
         }
+    }
+
+    /** Whether it is yourself in first person: what is on your own body would fill the screen. */
+    private static boolean own(int id) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && id == mc.player.getId() && mc.options.getCameraType().isFirstPerson();
+    }
+
+    private static @Nullable Passive item(int ordinal) {
+        Passive[] all = Passive.values();
+        return ordinal < 0 || ordinal >= all.length ? null : all[ordinal];
+    }
+
+    /** Whether {@code what} may show on {@code id} again: not more often than every {@code every} ticks. */
+    private static boolean once(int id, int what, int every) {
+        long now = level == null ? 0 : level.getGameTime(), key = (long) id << 16 | what;
+        Long last = SPOTS.get(key);
+        if (last != null && now - last >= 0 && now - last < every) return false;
+        SPOTS.put(key, now);
+        return true;
+    }
+
+    private static void spot(int id, @Nullable Passive item, boolean heavy) {
+        Minecraft mc = Minecraft.getInstance();
+        if (item == null || mc.level == null || !(mc.level.getEntity(id) instanceof Player wearer) || !once(id, item.ordinal(), 3)) return;
+        add(new Tiered.Spot(wearer, item, heavy));
+    }
+
+    /** How far off its path a new Webhook or Fan-Out missile is drawn: at the worn launcher, when it starts at its owner. An orphan leaves a corpse. */
+    private static Vec3 launch(ItemFxPayload p) {
+        Minecraft mc = Minecraft.getInstance();
+        Passive item = item(p.item());
+        if (item != Passive.WEBHOOK && item != Passive.FAN_OUT || mc.level == null || !(mc.level.getEntity(p.other()) instanceof Player owner) || owner.position().distanceToSqr(p.a()) > 9) return Vec3.ZERO;
+        WornSpot.At spot = WornSpot.of(owner, item, 1);
+        return spot == null ? Vec3.ZERO : spot.pos().subtract(p.a());
     }
 
     private static void add(Effect effect) {
@@ -180,16 +258,23 @@ public final class ItemFxClient {
 
     /** Catching fire: flames up round the body and embers thrown off. */
     private static void ignite(Vec3 feet, double half, double tall) {
-        spawn(FxParticles.FLASH, feet.add(0, tall / 2, 0), 0, 0, 0, 0.9f);
-        for (int i = 0; i < 14; i++) {
-            double a = i * Math.PI * 2 / 14;
+        for (int i = 0; i < 6; i++) {
+            double a = i * Math.PI * 2 / 6;
             spawn(FxParticles.FLAME, feet.add(Math.cos(a) * (half + 0.1), 0.1 + RANDOM.nextDouble() * tall * 0.6, Math.sin(a) * (half + 0.1)),
-                    0, 0.08 + RANDOM.nextDouble() * 0.08, 0, 0.9f);
+                    0, 0.07 + RANDOM.nextDouble() * 0.06, 0, 0.75f);
         }
-        for (int i = 0; i < 8; i++) spawn(FxParticles.EMBER, feet.add(0, tall / 2, 0), jitter(0.18), 0.15 + jitter(0.1), jitter(0.18), 1);
+        for (int i = 0; i < 2; i++) spawn(FxParticles.EMBER, feet.add(0, tall / 2, 0), jitter(0.18), 0.15 + jitter(0.1), jitter(0.18), 1);
     }
 
-    private static void missileHit(Vec3 at) {
+    private static void missileHit(Vec3 at, boolean heavy) {
+        if (heavy) {
+            add(new Effects.Strike(at));
+            spawn(FxParticles.FLASH, at, 0, 0, 0, 2.8f);
+            for (int i = 0; i < 10; i++) spawn(FxParticles.SMOKE, at, jitter(0.2), jitter(0.2), jitter(0.2), 2);
+            for (int i = 0; i < 16; i++) spawn(FxParticles.SPARK, at, jitter(0.6), jitter(0.6), jitter(0.6), 1.3f);
+            for (int i = 0; i < 6; i++) spawn(FxParticles.EMBER, at, jitter(0.25), 0.2 + jitter(0.2), jitter(0.25), 1.6f);
+            return;
+        }
         spawn(FxParticles.FLASH, at, 0, 0, 0, 1.5f);
         for (int i = 0; i < 6; i++) spawn(FxParticles.SMOKE, at, jitter(0.14), jitter(0.14), jitter(0.14), 1.2f);
         for (int i = 0; i < 8; i++) spawn(FxParticles.SPARK, at, jitter(0.4), jitter(0.4), jitter(0.4), 1);

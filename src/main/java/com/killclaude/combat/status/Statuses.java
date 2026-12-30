@@ -51,6 +51,13 @@ public final class Statuses {
         ALSO.computeIfAbsent(status, s -> new ArrayList<>()).add(has);
     }
 
+    private static final List<java.util.function.ObjIntConsumer<LivingEntity>> BLEED_BEATS = new ArrayList<>();
+
+    /** Told of every beat of somebody's bleeding, with the number of wounds: for what shows it. At mod construction. */
+    public static void onBleedBeat(java.util.function.ObjIntConsumer<LivingEntity> listener) {
+        BLEED_BEATS.add(listener);
+    }
+
     private static void applied(@Nullable LivingEntity by, LivingEntity target, Status status) {
         for (int i = 0; i < LISTENERS.size(); i++) LISTENERS.get(i).applied(by, target, status);
     }
@@ -199,6 +206,7 @@ public final class Statuses {
             // By whoever opened them, and with what: their stats count, and the run's notes say which item it was.
             Map<List<Object>, Double> beat = new LinkedHashMap<>();
             for (Bleed bleed : bleeds) beat.merge(Arrays.asList(bleed.by(), bleed.source()), bleed.perBeat(), Double::sum);
+            for (int l = 0; l < BLEED_BEATS.size(); l++) BLEED_BEATS.get(l).accept(target, bleeds.size());
             // Still theirs while the hit lands: whoever falls to it falls bleeding.
             beat.forEach((who, damage) -> Combat.api().damage(DamageEvent.of((LivingEntity) who.get(0), target, (ResourceLocation) who.get(1), DamageEvent.Kind.STATUS, damage)
                     .tag(HitTag.BLEED, HitTag.OVER_TIME).noCrit().hitStop(0).proc(0, 1)));

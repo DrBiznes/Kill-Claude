@@ -88,6 +88,9 @@ public final class ItemServer {
         int tokenTick = -1;
         int recurUntil = Integer.MIN_VALUE;
         int swings;
+        /** When Critical Path's starburst may show again. */
+        int critFxAt = Integer.MIN_VALUE;
+        int cherryFxAt = Integer.MIN_VALUE;
         int load = -1;
         int kindsMost = -1;
         /** Blast Radius: when its ring may be drawn again. */

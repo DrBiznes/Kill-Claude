@@ -179,7 +179,8 @@ final class PassiveTriggers {
             if (!player.isAlive() || player.level() != level) return;
             ProcFeed.show(player, Passive.CASCADING_FAILURE);
             KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.45f, 1.3f + 0.4f * level.random.nextFloat());
-            ItemFx.shockwave(level, at, Wave.reach(player, ItemTuning.CASCADE_RADIUS), damage / ItemTuning.CASCADE_MOST);
+            ItemFx.cascade(level, at, Wave.reach(player, ItemTuning.CASCADE_RADIUS), damage / ItemTuning.CASCADE_MOST);
+            KitFx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.9f, 0.6f);
             Wave.payloadFx(player, at, Wave.reach(player, ItemTuning.CASCADE_RADIUS));
             Push.blast(level, at, Wave.reach(player, ItemTuning.CASCADE_RADIUS), LooseHits.CASCADE, player);
             for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, 1, 1, 1).inflate(Wave.reach(player, ItemTuning.CASCADE_RADIUS)),
@@ -200,7 +201,11 @@ final class PassiveTriggers {
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(player))).orElse(null);
         if (target == null) return;
         ProcFeed.show(player, Passive.AUTOCOMPLETE);
-        ItemFx.bolt(level, player, target);
+        // From a launcher if they carry one, else from its own.
+        State s = ItemServer.state(player);
+        Passive from = Procs.bolts(s) > 1 || ItemServer.count(player, Passive.WEBHOOK) > 0 ? Procs.launcher(s) : Passive.AUTOCOMPLETE;
+        ItemFx.boltFrom(player, from, target, Procs.bolts(s) > 1);
+        ItemFx.spot(player, from);
         KitFx.sound(player, SoundEvents.AMETHYST_BLOCK_HIT, 0.5f, 2.0f);
         Combat.api().damage(Procs.hit(player, target, Passive.AUTOCOMPLETE, DamageEvent.Kind.RANGED,
                 ItemTuning.AUTOCOMPLETE_DAMAGE * Passive.AUTOCOMPLETE.strength(copies) * Procs.boltStrength(ItemServer.state(player))).hitStop(0).proc(0.5, 1));
@@ -359,6 +364,10 @@ final class PassiveTriggers {
         double damage = Math.min(fall, ItemTuning.DESCENT_MAX_FALL) * ItemTuning.DESCENT_DAMAGE_PER_BLOCK * Passive.GRADIENT_DESCENT.strength(copies) * Wave2.landing(s);
         double radius = Wave.reach(player, ItemTuning.DESCENT_RADIUS * Wave2.landingReach(s));
         boolean felled = false;
+        if (s.counts[Passive.TERMINAL_VELOCITY.ordinal()] > 0) {
+            ItemFx.crater(player.serverLevel(), player.position(), radius);
+            ItemFx.spot(player, Passive.TERMINAL_VELOCITY, true);
+        }
         for (LivingEntity target : KitTargeting.cylinder(player, radius, 1, 1.5)) {
             felled |= Combat.api().damage(Procs.hit(player, target, Passive.GRADIENT_DESCENT, DamageEvent.Kind.AREA, damage)
                     .knockback(KitTargeting.away(player, target).scale(0.35).add(0, 0.2, 0)).proc(0.5, 1)).killed();
