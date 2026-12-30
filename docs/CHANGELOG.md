@@ -19,42 +19,55 @@ into the shared branch adds the line. What james said about a version is in [PLA
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
 ## 0.2.3
-- **Pushing crates is smoother:** a crate goes straight off the side you walk into, at your pace, and stops when you do.
-- **A pushing pose** in third person, and for anyone watching you.
-- **Load Test:** a plate is down only while a crate stays on it. Knock it off and the door shuts, until someone has gone through.
-- **(fix)** Nothing gets under a lift any more: crates no longer jam lifts or the scales.
-- **(fix)** Claude has his eyes again on the main menu and in the hub's screens.
-- **The sand turtle:** a hill in The Sandbox gets up on your first wool, with the big chest on its back. Ride it.
-- **The seat in the corner:** the turtle climbs a dune to it. The Challenge of the Mountain is up there.
-- **The Lighthouse and the sled rides pay most of their Tokens at the wool.** The branch pays what every branch does.
-- **The sand turtle** pushes you aside only from right in front of its head: get on from any side.
-- **(fix)** Minecraft's own loading screen no longer flashes while a world loads or you join a friend.
-- **The Clock Tower's third floor is a fight,** the tower's biggest, in place of the second bell puzzle.
-- **Clock hands that hurt are black and red.** The puzzle's stay oak and brass.
-- **(fix)** Item descriptions say what every number means: "take 15% more damage from you", not "15% more from you".
-- **Chests and shops** show how many of an item you already carry.
-- **Tool Use:** throws land on the crosshair, from behind too, and allow for the drop. Aim at it, not over it.
-- **Tool Use has a model,** a beam to what it holds and marks on its corners.
-- **The Stub:** new enemy in The Toy Chest's fight. Nothing hurts it until you pull it out by its handle with Tool Use.
-- **(fix)** A crate thrown squarely at a small enemy hurts it.
-- **Stub** *(playground: PHYSICS and HOOKSHOT)*: the Hookshot pulls it out too.
-- **Claude writes to you** for help, in a chat window, the first time you come to the hub. The letter on the main menu is gone.
-- **In every world a local stops Claude** on your first visit: they saw him do it. He says he didn't.
-- **In the hub Claude asks round the Old Town** whether anybody has seen something weird, until he is saved.
-- **First start:** a setup of our own asks about Claude's key, screen size, comfort and voice chat. Again under Options > Setup.
-- **Voice chat:** talk to friends near you. J opens its menu, K mutes you; party frames show who talks. Needs Simple Voice Chat.
+**Saves and starting**
+- **Saves stay with the game:** your profile is in the game's own folder, `killclaude`. A new instance starts fresh. Earlier progress is not carried over.
+- **First start:** our own setup asks about Claude's key, screen size, comfort and voice chat. Again under Options > Setup.
+- **Claude writes to you** for help when you first reach the hub. The letter on the main menu is gone.
+- **A local stops Claude** on your first visit to each world, and in the hub he asks round the Old Town.
+- **(fix)** Minecraft's loading screens no longer show at the start, while a world loads or when you join a friend.
+
+**Playing together**
 - **Invites are short codes** like ABCD-EFGH, and friends connect to you directly. Everyone needs this version.
-- **The party screen is new:** your party stands at the port, each empty place is shown, and the next one holds the invite code.
-- **The port:** a quay and a jetty at the landing, and a boardwalk to the post office, where the postmaster invites too.
+- **The party screen is new:** your party stands at the port, and the next empty place holds the invite code.
+- **Voice chat:** talk to friends near you. J opens its menu, K mutes you. Needs Simple Voice Chat.
+- **The port:** a quay, a jetty and a boardwalk to the post office, where the postmaster invites too.
+
+**Loot**
+- **A layer's last boss leaves items:** two or three, and a Heart Container. A weapon only now and then, never two, rarer on later layers.
+- **Weapons come from weapon chests and the shop:** two in each weapon chest, one or two chests a layer.
+- **The gift shop is your own:** every player finds other things there, one weapon among them.
+- **Supply chests in branches** also hold grenades or a scroll, now and then a spellbook.
+- **Shrine of Chance:** on some layers in place of a small chest. Each try costs more.
+- **The Revolver kit starts with one stack of bullets,** not two.
+- **The Lighthouse and the sled rides pay most of their Tokens at the wool.**
+- **Chests and shops** show how many of an item you already carry.
+
+**Worlds**
+- **The sand turtle:** a hill in The Sandbox gets up on your first wool, the big chest on its back. Ride it to the Challenge of the Mountain.
+- **The Stargazer's floor comes apart:** it stamps slabs away and puts out anchors, so swing. Jump its lamp.
+- **The Stub:** new enemy in The Toy Chest. Pull it out by its handle with Tool Use before anything hurts it.
+- **The Playhouse:** Hecklers under the stage. Drop a shutter while one takes its breath.
+- **The Clock Tower's third floor is a fight.** Clock hands that hurt are black and red.
+- **Load Test:** a plate is down only while a crate stays on it.
+- **The Hourglass:** no fight on the stair.
+
+**Moves, screen and tools**
+- **Tool Use has a model and a beam,** and its throws land on the crosshair, from behind too.
+- **Pushing crates is smoother,** and has a pose.
+- **Fonts:** headings, small print and what Claude says each have a font of their own. Chat is smaller and holds twelve lines.
+- **The inventory shows no off hand:** it is the wool's, and a wool can't be taken out.
 - **Menus and HUD start smaller** on big screens: size 3 at 1080p.
-- **Starting the game:** the loading bar's own screen is gone. Our logo waits until the game is ready.
+
+**Fixes**
+- **(fix)** Nothing gets under a lift: crates no longer jam lifts or the scales.
+- **(fix)** Line of Sight's boss door stays shut until the fight before it is won.
+- **(fix)** The Tutorial's train leaves no row of blocks across the floor.
+- **(fix)** Item descriptions say what every number means.
+- **(fix)** A crate thrown squarely at a small enemy hurts it.
+- **(fix)** Claude has his eyes again on the main menu and in the hub's screens.
 
 ## 0.2.2
 **Money, chests and rarity**
-- **Weapons come from weapon chests only:** two in each, one or two chests a layer. Other chests hold items.
-- **The gift shop is your own:** every player finds other things there, one weapon among them.
-- **Supply chests in branches** also hold grenades or a scroll, now and then a spellbook. Chests for Tokens hold no Patches.
-- **Shrine of Chance:** on some layers in place of a small chest. Pay to try your luck; each try costs more.
 - **Tokens are tighter:** it takes all three branches and the Shrine of Combat to open every chest of a layer. Chests and shops cost more.
 - **Fourteen chests a layer, nine of them small.** Legendaries are rare early and likelier with each layer; the golden chest is where to look.
 - **A branch's boss pays a bounty** when it falls, most of what its wool used to pay.
@@ -69,12 +82,8 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Under the items:** a hit is made bigger first and sets things off after it lands, two items no longer hand a hit back and forth, and a hit a shield stopped sets nothing off. A second, weaker fire no longer loses to the first.
 
 **Worlds**
-- **The Stargazer's floor comes apart:** it stamps slabs away and puts out anchors, so swing. Its lamp sweeps the floor: jump it.
-- **(fix)** Line of Sight's boss door stays shut until the fight before it is won.
 - **The Cache is gone:** layer 3 is Cold Storage or The Fine Print. Token Limit drops from chests.
 - **The kraken's ride and The Collector are kept** for a later world with a sea, in no run *(playground: Worlds, THE DEEP and THE COLLECTOR)*.
-- **The Hourglass:** no fight on the stair; from the lower glass you walk straight up to the Egg Timer.
-- **The Playhouse:** Hecklers under the stage, in place of the painted hill. Drop a shutter while one takes its breath *(playground: Worlds, THE TERRACES, Playhouse hecklers)*.
 - **The Sandbox's sand turtle:** a hill that wakes on the first wool and carries the big chest, in the yacht's place.
 - **The Yeti:** a miniboss ends the fight on top of the Lighthouse.
 - **The Lighthouse's hoist** waits for its lever, and comes back down by itself.
@@ -83,9 +92,6 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **Cold Storage:** The Rink and Thaw are gone; the two sled courses have their doors.
 
 **Screen and camera**
-- **The inventory shows no off hand:** it is the wool's, and a wool can't be taken out or dropped.
-- **Chat is smaller:** the same box holds twelve lines, and a line takes about a third more words.
-- **Fonts:** headings, small print and what Claude says each have a font of their own.
 - **Third person:** the game starts in a view from behind, with the crosshair on what you hit. V changes to first person; hold V and scroll for the camera's distance.
 - **Passed:** a branch or a layer passed is one line at the top of the screen for two or three seconds, not a title over the Keeper.
 - **What to do next:** inside a branch the line under the minimap names the step you are at.
@@ -100,7 +106,6 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The Claudes' eyes blink and look about.** Just Expressions, the resource pack that does it, comes with the game.
 
 **Fixes**
-- **(fix)** The Tutorial's train leaves no row of blocks across the floor when its rails go.
 - **(fix)** A downed boss stays down when you hit it.
 - **(fix)** The Lighthouse's door stands open once you are down the slide, with the wool inside.
 - **(fix)** The chests beside Cold Storage's way in no longer stand in a house.

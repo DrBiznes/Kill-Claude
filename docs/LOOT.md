@@ -52,7 +52,10 @@ The **big chest** is something else: free, opened by the first wool. Each player
 **Decided** (james, 2026-12-29): "the rewards from the layer final bosses should be better presented like in ror2 when you beat the layer boss it pops out of the
 teleporter". Playtesters did not notice that the boss gave them anything, because it went straight into the pack. Only the final boss of a layer; a branch's boss gives the wool.
 
-- **What:** for each player a weapon, a passive item and a Heart Container, at the better grade (`LootRolls.Source.EXAM`), once more for every Challenge of the Mountain.
+- **What:** for each player passive items and a Heart Container, at the better grade (`LootRolls.boss`), once more for every Challenge of the Mountain.
+- **Passives first, a weapon seldom** (**Decided**, james, 2026-12-30: "layer final bosses should only reward one weapon at most sometimes no weapons and focus on reward our ror2 style items instead weapons should come from the shop or weapons chests on the layer usually"). Two passives, one of them Uncommon or better. About one time in three (`LootTuning.BOSS_WEAPON`, 35 in 100) a weapon comes with them; otherwise a third passive does. **Never two weapons,** also not with Challenges of the Mountain: the extra helpings are passives and containers.
+- **A boss's weapon is a rarer one, more so later** (james: "they should be rarer weapons if coming from the bosses on later layers"): Uncommon or better on layer 1, Rare or better from layer 2 on, at the best grade's odds, so a Legendary is likeliest here on a late layer (`weapons/boss` in `WeaponLoot`). The numbers are **Claude's call**.
+- **Until 0.2.3** it was always a weapon, a passive and a container.
 - **How it comes** (`rooms/level/show/RewardShow`): three seconds after the win, when the title "Passed" has gone, it bursts out of the freed boss, one thing every 9 ticks, flies a high arc and lands on a ring
   5 blocks around it. One player's share lands toward them, a party's on a side each.
 - **How it lies:** glowing, with a big picture of it turning over it, its name in its tier's colour (with the owner's name in a party), under a shaft of light of that

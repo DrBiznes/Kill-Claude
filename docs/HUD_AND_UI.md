@@ -48,7 +48,8 @@ the rule from the first playtest that everything must look vanilla.
 - **Not in a font of ours:** Minecraft's own widgets (the words on a button, a typing box, the name line of a tooltip), damage numbers, the loading screens (no font is loaded yet, §6), and the playground's menu.
 - **Left in the body font for now:** an item's stat lines on its card and in its tooltip (they are written with its description in code the server shares, with nothing that marks which line is a stat), the mood's name on the clock (no room for Display), a boss's name where a film is skipped and Minecraft's title shows it, and words in the world: prices, cues, holograms.
 - **The files:** `assets/killclaude/font/` holds `display.json`, `small.json`, `voice.json` and the three `.ttf`. All three are under the SIL Open Font License; the notices are in `META-INF/licenses/` and the table in ASSETS-LICENSE.md. A resource pack can replace any of them.
-- **Checked:** all three were seen drawn in a client in the cloud, at GUI scale 2. **No person has read a screen in them yet.**
+- **Screens built beside the font work were brought over in 0.2.3:** the party screen (kit names and "copy" in Small, the big Play in Display), the first start (page title in Display, the page count in Small), the voice page (title in Display, "Friends" in Small) and Claude's message in the hub (his words in Voice, the place in Small). A new screen starts from the table above.
+- **Checked:** all three were seen drawn in a client in the cloud, at GUI scale 2. The four screens above compile and were not looked at in a client. **No person has read a screen in them yet.**
 
 ## 2. Screen layout
 
