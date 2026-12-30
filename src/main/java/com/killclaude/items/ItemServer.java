@@ -81,6 +81,15 @@ public final class ItemServer {
         int cacheTicks;
         boolean low;
         boolean hanging;
+        // The second wave (Wave2). Last Token: until when the last shot is still in the air, and the tick it struck in. Recursion:
+        // until when hits are a spell's that casts again. Swings counted for Follow-Through. Under Load: enemies near, as last
+        // applied. Package Manager: the most different items they have had, -1 before the first look.
+        int tokenUntil = Integer.MIN_VALUE;
+        int tokenTick = -1;
+        int recurUntil = Integer.MIN_VALUE;
+        int swings;
+        int load = -1;
+        int kindsMost = -1;
         /** Blast Radius: when its ring may be drawn again. */
         int blastRingAt = Integer.MIN_VALUE;
         final ArrayDeque<Hurt> recentHurt = new ArrayDeque<>();
@@ -181,6 +190,7 @@ public final class ItemServer {
             if (passive == Passive.AIR_GAP) s.airborne = false;
             if (passive == Passive.EXCEPTION_HANDLER) s.low = false;
             if (passive == Passive.HANG_TIME) s.hanging = false;
+            if (passive == Passive.UNDER_LOAD) s.load = -1;
         }
         // The chance to save a round is an attribute on the player, so luck has to be worked into it again.
         if (force || counts[Passive.LUCKY_SEED.ordinal()] != s.counts[Passive.LUCKY_SEED.ordinal()] || counts[Passive.CHERRY_PICK.ordinal()] != s.counts[Passive.CHERRY_PICK.ordinal()]) Passive.RETRY.apply(player, counts[Passive.RETRY.ordinal()]);

@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/package_manager",
+  "places": [
+    {"bone": "body", "at": [9, -10, 4], "turn": [0, 180, 0]}
+  ]
+}

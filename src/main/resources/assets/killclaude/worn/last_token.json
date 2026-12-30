@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/last_token",
+  "places": [
+    {"bone": "right_arm", "at": [0.25, -9.0, -2.3]}
+  ]
+}

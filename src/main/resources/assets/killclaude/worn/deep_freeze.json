@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/deep_freeze",
+  "places": [
+    {"bone": "body", "at": [9, -3, 6], "turn": [0, 180, 0]}
+  ]
+}

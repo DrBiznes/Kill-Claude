@@ -179,7 +179,7 @@ public final class ItemGameTests {
             }
         }
         for (ItemStack stack : found.values()) {
-            if (stack.is(ItemModule.item(Passive.SWAP_SPACE)) || stack.is(ItemModule.item(Passive.SITE_MAP))) continue; // suit everyone alike
+            if (stack.is(ItemModule.item(Passive.SWAP_SPACE)) || stack.is(ItemModule.item(Passive.SITE_MAP)) || stack.is(ItemModule.item(Passive.PACKAGE_MANAGER))) continue; // suit everyone alike
             boolean tagged = !com.killclaude.items.BuildTag.of(stack).isEmpty();
             s.check(tagged == (stack.getItem() instanceof com.killclaude.items.PassiveItem), stack + (tagged ? " has tags" : " has no tags"));
         }

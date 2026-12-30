@@ -189,6 +189,14 @@ The first fourteen new passives of Items 2.0 (`art/items/worn/wave1.js`) take wh
 | Thighs | Unit Test, a test tube, behind the right |
 | Floating | Load Balancer, a balance on the left. Hang Time, a winged stopwatch, and Garbage Collector, a bin, on the right |
 
+The twelve of the second wave (`art/items/worn/wave2.js`) use nothing on the head, which is full:
+
+| Where | Item |
+|---|---|
+| Arms and shoulders | Follow Through, a blade's arc, and Root Access, a gold key with a # for its bit, off the right shoulder. Under Load, a pressure gauge in the red, off the left. Last Token, a gold cartridge, on the front of the right forearm. Flush, a red valve wheel, on the back of the left |
+| Floating behind | Double Dispatch, an arrow over its ghost, straight behind. Recursion, a violet spiral, to the left of it. Thermal Throttle, a dial thermometer, to the right. Package Manager, a taped parcel, low on the right |
+| Floating, Legendary | Deep Freeze, a jagged ice crystal, behind on the right. Power Surge, a coil throwing arcs, behind on the left. Terminal Velocity, a gold plumb weight with a white-hot tip, low behind on the left |
+
 - **One of each shows,** however many you carry, except the ring and the bracelet.
 - **Invisible players and spectators** show nothing.
 - **Nothing shows in first person.** The view stays clear for fighting.

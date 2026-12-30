@@ -52,7 +52,7 @@ final class Wave {
 
     private static java.util.Set<net.minecraft.world.entity.EntityType<?>> bosses;
 
-    private static boolean boss(LivingEntity target) {
+    static boolean boss(LivingEntity target) {
         if (bosses == null) {
             bosses = com.killclaude.enemy.EnemyEntities.all().stream().filter(Enemy::isBoss).map(e -> (net.minecraft.world.entity.EntityType<?>) e.get())
                     .collect(java.util.stream.Collectors.toSet());

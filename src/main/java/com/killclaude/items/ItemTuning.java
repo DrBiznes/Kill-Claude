@@ -253,4 +253,43 @@ public final class ItemTuning {
     public static final double HANDLER_BOOST_PER_COPY = 0.20;
     public static final double HANG_SPEED = 0.25;
     public static final double HANG_SPEED_PER_COPY = 0.15;
+
+    // Items 2.0, the second wave (docs/COMBAT_AND_ITEMS.md §3f)
+    /** Last Token: what the last shot does more, and how long it may fly before it no longer counts. */
+    public static final double TOKEN_DAMAGE = 2;
+    public static final int TOKEN_TICKS = 60;
+    /** Recursion: the chance, for how long after the cast its hits count, how much later each lands again, and at what share. */
+    public static final double RECURSION_CHANCE = 0.15;
+    public static final int RECURSION_WINDOW = 40;
+    public static final int RECURSION_DELAY = 8;
+    public static final double FLUSH_DAMAGE = 8;
+    public static final double FLUSH_RADIUS = 3;
+    public static final int FOLLOW_EVERY = 3;
+    public static final double FOLLOW_DAMAGE = 6;
+    public static final double FOLLOW_LENGTH = 6;
+    public static final double FOLLOW_WIDTH = 1.25;
+    public static final double THROTTLE_SOFTER = 0.20;
+    public static final double THROTTLE_DAMAGE = 0.15;
+    public static final double ROOT_DAMAGE = 0.20;
+    public static final double LOAD_DAMAGE = 0.05;
+    public static final int LOAD_MOST = 6;
+    public static final double LOAD_RANGE = 6;
+    public static final int PACKAGE_EVERY = 5;
+    /** Deep Freeze: of the frozen enemy's health, the most that can be, and what share of it reaches everyone how near. */
+    public static final double SHATTER_SHARE = 0.20;
+    public static final double SHATTER_MOST = 60;
+    public static final double SHATTER_AROUND = 0.5;
+    public static final double SHATTER_RADIUS = 4;
+    /** Power Surge: for how long, how often, how many, how far and how hard. */
+    public static final int SURGE_TICKS = 60;
+    public static final int SURGE_EVERY = 10;
+    public static final int SURGE_TARGETS = 3;
+    public static final double SURGE_RANGE = 5;
+    public static final double SURGE_DAMAGE = 5;
+    /** Terminal Velocity: how many times the landing's damage and reach, the landing of one who has no Gradient Descent, and how hard a kill throws them up again. */
+    public static final double TERMINAL_DAMAGE = 3;
+    public static final double TERMINAL_REACH = 2;
+    public static final double TERMINAL_LAUNCH = 1.0;
+    public static final double DISPATCH_CHANCE = 0.10;
+    public static final int DISPATCH_DELAY = 3;
 }

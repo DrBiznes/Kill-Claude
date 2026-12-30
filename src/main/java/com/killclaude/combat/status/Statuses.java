@@ -232,6 +232,8 @@ public final class Statuses {
 
     private static final class Frost {
         int chills, until, frozenUntil = Integer.MIN_VALUE, restsUntil = Integer.MIN_VALUE;
+        /** Whether the freeze switched them off, and so has to switch them on again. */
+        boolean thaw;
     }
 
     private static final Map<LivingEntity, Frost> FROSTS = new WeakHashMap<>();
@@ -275,13 +277,34 @@ public final class Statuses {
         frost.frozenUntil = now + FREEZE_TICKS;
         frost.restsUntil = now + FREEZE_TICKS + FREEZE_REST;
         // Minecraft's own way to switch a mob off. One that was off already, a test's, stays off.
-        boolean thaw = target instanceof Mob mob && !mob.isNoAi();
-        if (thaw) ((Mob) target).setNoAi(true);
+        frost.thaw = target instanceof Mob mob && !mob.isNoAi();
+        if (frost.thaw) ((Mob) target).setNoAi(true);
         target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, FREEZE_TICKS, 9, false, false, true));
+        int until = frost.frozenUntil;
         DelayedHits.later(FREEZE_TICKS, () -> {
-            if (thaw && !target.isRemoved()) ((Mob) target).setNoAi(false);
+            // Not if it was broken open and frozen again since.
+            if (frost.frozenUntil == until) thaw(target, frost);
         });
+        return true;
+    }
+
+    private static void thaw(LivingEntity target, Frost frost) {
+        if (frost.thaw && !target.isRemoved()) ((Mob) target).setNoAi(false);
+        frost.thaw = false;
+    }
+
+    /**
+     * Breaks a frozen enemy out of the ice at once.
+     *
+     * @return whether it was frozen
+     */
+    public static boolean shatter(LivingEntity target) {
+        Frost frost = FROSTS.get(target);
+        if (frost == null || !frozen(target)) return false;
+        frost.frozenUntil = now(target) - 1;
+        target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        thaw(target, frost);
         return true;
     }
 

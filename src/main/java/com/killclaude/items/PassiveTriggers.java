@@ -56,6 +56,7 @@ final class PassiveTriggers {
             if (ctx.owner() instanceof ServerPlayer player) ProcFeed.show(player, Passive.LAZY_LOADING);
         });
         Wave.register();
+        Wave2.register();
         // A gun's own fire is fire.
         Statuses.also(Status.BURN, Signatures::isBurning);
     }
@@ -74,6 +75,7 @@ final class PassiveTriggers {
         DamageEvent hit = ctx.damage();
         LivingEntity target = ctx.other();
         Wave.bigger(player, s, hit, target);
+        Wave2.bigger(player, s, hit, target);
 
         int zeroShot = s.counts[Passive.ZERO_SHOT.ordinal()];
         if (zeroShot > 0 && hit.canCrit && target.getHealth() >= target.getMaxHealth()) {
@@ -260,6 +262,7 @@ final class PassiveTriggers {
         if (marked > 0) hit.amount *= 1 + Passive.STACK_TRACE.strength((int) marked) * ItemTuning.STACK_TRACE_BONUS;
         if (!(ctx.other() instanceof ServerPlayer player)) return;
         Procs.report(player, enemy, hit);
+        Wave2.weak(player, enemy, hit);
         int copies = ItemServer.count(player, Passive.STACK_TRACE);
         if (copies == 0 || !Statuses.hold(player, enemy, Status.MARK, ItemTuning.STACK_TRACE_TICKS, copies)) return;
         ProcFeed.show(player, Passive.STACK_TRACE);
@@ -275,6 +278,7 @@ final class PassiveTriggers {
         if (hit.amount > 0) ProcFeed.show(player, Passive.CHECKSUM_RING);
         if (hit.amount > 0 && s.airborne) ProcFeed.show(player, Passive.AIR_GAP);
         double whole = hit.amount;
+        Wave2.hurt(player, s, hit);
         Defences.soften(player, s, hit);
         Defences.round(player, s, hit);
 
@@ -341,24 +345,29 @@ final class PassiveTriggers {
             s.peakY = s.airborne ? Math.max(s.peakY, player.getY()) : player.getY();
         } else if (s.airborne && player.onGround()) {
             int descent = s.counts[Passive.GRADIENT_DESCENT.ordinal()];
-            if (descent > 0) land(player, s.peakY - player.getY(), descent);
+            // Terminal Velocity lands for itself too, as one Gradient Descent would.
+            if (descent > 0 || s.counts[Passive.TERMINAL_VELOCITY.ordinal()] > 0) land(player, s, s.peakY - player.getY(), Math.max(1, descent));
         }
         s.airborne = airborne;
         Wave.tick(player, s);
+        Wave2.tick(player, s);
     }
 
-    private static void land(ServerPlayer player, double fall, int copies) {
+    private static void land(ServerPlayer player, State s, double fall, int copies) {
         if (fall < ItemTuning.DESCENT_MIN_FALL) return;
         ProcFeed.show(player, Passive.GRADIENT_DESCENT);
-        double damage = Math.min(fall, ItemTuning.DESCENT_MAX_FALL) * ItemTuning.DESCENT_DAMAGE_PER_BLOCK * Passive.GRADIENT_DESCENT.strength(copies);
-        for (LivingEntity target : KitTargeting.cylinder(player, Wave.reach(player, ItemTuning.DESCENT_RADIUS), 1, 1.5)) {
-            Combat.api().damage(Procs.hit(player, target, Passive.GRADIENT_DESCENT, DamageEvent.Kind.AREA, damage)
-                    .knockback(KitTargeting.away(player, target).scale(0.35).add(0, 0.2, 0)).proc(0.5, 1));
+        double damage = Math.min(fall, ItemTuning.DESCENT_MAX_FALL) * ItemTuning.DESCENT_DAMAGE_PER_BLOCK * Passive.GRADIENT_DESCENT.strength(copies) * Wave2.landing(s);
+        double radius = Wave.reach(player, ItemTuning.DESCENT_RADIUS * Wave2.landingReach(s));
+        boolean felled = false;
+        for (LivingEntity target : KitTargeting.cylinder(player, radius, 1, 1.5)) {
+            felled |= Combat.api().damage(Procs.hit(player, target, Passive.GRADIENT_DESCENT, DamageEvent.Kind.AREA, damage)
+                    .knockback(KitTargeting.away(player, target).scale(0.35).add(0, 0.2, 0)).proc(0.5, 1)).killed();
         }
-        ItemFx.dust(player.serverLevel(), player.position(), Wave.reach(player, ItemTuning.DESCENT_RADIUS), 1);
-        Wave.payloadFx(player, player.position().add(0, 0.3, 0), Wave.reach(player, ItemTuning.DESCENT_RADIUS));
-        ItemFx.shockwave(player.serverLevel(), player.position().add(0, 0.15, 0), Wave.reach(player, ItemTuning.DESCENT_RADIUS),
-                damage / (ItemTuning.DESCENT_MAX_FALL * ItemTuning.DESCENT_DAMAGE_PER_BLOCK));
+        ItemFx.dust(player.serverLevel(), player.position(), radius, 1);
+        Wave.payloadFx(player, player.position().add(0, 0.3, 0), radius);
+        ItemFx.shockwave(player.serverLevel(), player.position().add(0, 0.15, 0), radius,
+                Math.min(1, damage / (ItemTuning.DESCENT_MAX_FALL * ItemTuning.DESCENT_DAMAGE_PER_BLOCK)));
         KitFx.sound(player, SoundEvents.MACE_SMASH_GROUND, 0.5f, 1.4f);
+        if (felled) Wave2.launch(player, s);
     }
 }

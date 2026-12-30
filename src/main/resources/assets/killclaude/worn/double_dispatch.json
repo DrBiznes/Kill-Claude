@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/double_dispatch",
+  "places": [
+    {"bone": "body", "at": [0, -2, 9], "turn": [0, 180, 0]}
+  ]
+}

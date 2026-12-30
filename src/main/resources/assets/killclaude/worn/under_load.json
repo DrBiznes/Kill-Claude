@@ -1,0 +1,6 @@
+{
+  "model": "killclaude:worn/under_load",
+  "places": [
+    {"bone": "left_arm", "at": [-4.55, 1.5, -1.5], "turn": [0, 90, 0]}
+  ]
+}

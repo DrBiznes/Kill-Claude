@@ -365,3 +365,53 @@ item("hang_time", [  # a stopwatch with wings
     "................", "......kkkk......", "......kyok......", ".......kk.......", "kk...kkyykk...kk", "kwkkkyywwyykkkwk", "kwwwkywwtwwykwww",
     "kkwwkywwtwwykwwk", ".kwwkywwtttykwk.", ".kkwkywwwwwykwk.", "..kkkyywwwyykkk.", "....kkkyyyokk...", "......kkkkk.....", "................",
     "................", "................"])
+
+# Items 2.0, the second wave: each the same object as its worn model (art/items/worn/wave2.js).
+item("last_token", [  # the last cartridge, hung on a chain
+    "......kGk.......", ".....kG.Gk......", "......kGk.......", ".......k........", "......kyk.......", ".....kyYok......", "....kyYyyok.....",
+    "....kyYyyok.....", "....kkkkkkk.....", "....kyYyyok.....", "....kyYkkkk.....", "....kyYyk.......", "....kyYyyok.....", "....koooook.....",
+    "...kooooooook...", "...kkkkkkkkkk..."])
+item("recursion", [  # a spiral that goes on into itself
+    "................", ".kkkkkkkkkkkkkk.", ".kVvvvvvvvvvvuk.", ".kvkkkkkkkkkkkk.", ".kvk............", ".kvk.kkkkkkkkkk.", ".kvk.kVvvvvvvuk.",
+    ".kvk.kvkkkkkkvk.", ".kvk.kvk.kTk.vk.", ".kvk.kvk.ktk.vk.", ".kvk.kvkkkkkkvk.", ".kvk.kvvvvvvvvk.", ".kvk.kkkkkkkkkk.", ".kvkkkkkkkkkkkk.",
+    ".kuvvvvvvvvvvvk.", ".kkkkkkkkkkkkkk."])
+item("flush", [  # a valve wheel on its pipe
+    "................", ".....kkkkkk.....", "...kkRrrrrrkk...", "..krRkkrrkkrmk..", ".krk..krrk..kmk.", ".krk..krrk..kmk.", ".krkkkkGGkkkkmk.",
+    ".krrrrGggGrrrmk.", ".krkkkkGGkkkkmk.", ".krk..krrk..kmk.", "..krkkkrrkkkmk..", "...kkmmmmmmkk...", ".....kkggkk.....", "......kggk......",
+    "....kkkggkkk....", "....kssssssk...."])
+item("follow_through", [  # the arc a blade leaves
+    "................", "......kkkkk.....", "....kkTTTTtk....", "......kkGGGtk...", ".kkk....kkGGtk..", "..........kGGtk.", ".kkkk......kGtk.",
+    "...........kGtk.", ".kkk.......kGtk.", "..........kGGtk.", ".........kGGtk..", "......kkGGGtk...", "....kkGGGttk....", "......kkkkk.....",
+    "................", "................"])
+item("thermal_throttle", [  # a thermometer dial, gone blue
+    "................", ".....kkkkkk.....", "...kkGGGGGGkk...", "..kGwwwwwwwwgk..", ".kGwcwwwwwwrwgk.", ".kGwwcwwwwwwwgk.", ".kGccwcwwwwwrgk.",
+    ".kGwwwwcwwwwwgk.", ".kGwwwwwkkwwwgk.", "..kGwwwwkkwwgk..", "...kkgggggggk...", ".....kkCckk.....", "......kCck......", ".....kCccnk.....",
+    ".....kcccnk.....", "......kkkk......"])
+item("root_access", [  # a gold key whose bit is a hash
+    "................", "..........kkkk..", ".........kyYYyk.", "........kyYkkyok", "........kyk..kok", "........kyyk.kok", ".........kyyyok.",
+    "........kyokkk..", ".......kyok.....", "..k.k.kyok......", ".kykykyok.......", "kyyyyyok........", ".kykykok........", "kyyyyyk.........",
+    ".kokok..........", "..k.k..........."])
+item("under_load", [  # a pressure gauge with the needle in the red
+    "................", ".....kkkkkk.....", "...kkyyyyyykk...", "..kyYwwwwrrrok..", ".kyYwwwwwwrrrok.", ".kywwkwwwwwrrok.", ".kywwwwwwwrkrok.",
+    ".kywkwwwwrkwwok.", ".kywwwwwkkwwwok.", "..kywwwkkwwwok..", "...kkooooookk...", ".....kkkkkk.....", "......kggk......", "....kkkggkkk....",
+    "....kGgggggk....", "....kkkkkkkk...."])
+item("package_manager", [  # a parcel tied with teal tape
+    "................", "................", ".....kkkkkkkkk..", "....kooottooook.", "...kooottooooBk.", "..kkkkkttkkkkbk.", "..koooottoookbk.",
+    "..koooottoookbk.", "..kttttttttttbk.", "..koooottoookbk.", "..kowwottoookbk.", "..koooottoookk..", "..kkkkkkkkkkk...", "................",
+    "................", "................"])
+item("deep_freeze", [  # a jagged crystal with light breaking through it
+    ".......kk.......", "......kwCk......", "......kwCk......", "..kk.kwCCck.....", "..kCkkwCCck.kk..", "..kCckwCwck.kCk.", "...kckCwCck.kck.",
+    "...kkkCCwckkcnk.", ".kk.kCCCwckkcnk.", ".kCkkCCwccckcnk.", "..kCkCwccccknk..", "..kcckcwcccknk..", "...kcccwcccnk...", "....kkccccnkk...",
+    "...kssssssssk...", "...kkkkkkkkkk..."])
+item("power_surge", [  # a coil throwing arcs
+    "..T....kk....T..", "...T..kTTk..T...", "..T..kTwwTk..T..", "TTT..kTwwTk..TTT", "......kTTk......", "....kkkkkkkk....", "...kyyyyyyyok...",
+    "....kkkkkkkk....", "...kyyyyyyyok...", "....kkkkkkkk....", "...kyyyyyyyok...", "....kkkkkkkk....", ".....kgGgsk.....", "....kkkkkkkk....",
+    "...kSsssssssk...", "...kkkkkkkkkk..."])
+item("terminal_velocity", [  # a plumb weight falling, its tip white hot
+    "..a....kk....a..", "..a...kGGk...a..", "..a...kkkk...a..", "..A..kyYyok..A..", ".....kyYyok.....", ".kk.kyYyyyok.kk.", ".kakkyYyyyokkak.",
+    ".kaakyYyyyokaak.", ".kkkkyYyyyokkkk.", "....kyYyyyok....", ".....kyYyok.....", ".....kaAAak.....", "......kAYk......", "......kYwk......",
+    ".......kk.......", "................"])
+item("double_dispatch", [  # one arrow, and its ghost
+    "........kk......", "........ktk.....", ".kkkkkkkkttk....", ".kTttttttttTk...", ".kkkkkkkkttk....", "........ktk.....", "........kk......",
+    "................", "..........dd....", "..........d.d...", "...ddddddddd.d..", "...d...........d", "...ddddddddd.d..", "..........d.d...",
+    "..........dd....", "................"])

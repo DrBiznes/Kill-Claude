@@ -115,7 +115,20 @@ public enum Passive {
     RETURN_CALL("return_call", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.CHANCE, BuildTag.RAPID)),
     LOAD_BALANCER("load_balancer", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.CHANCE, BuildTag.AREA)),
     EXCEPTION_HANDLER("exception_handler", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.TANKY, BuildTag.MELEE)),
-    HANG_TIME("hang_time", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.RAPID));
+    HANG_TIME("hang_time", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.RAPID)),
+    // Items 2.0, the second wave (§3f): the triggers nothing used, and the payoffs of shock, frost and the sky. What they do is in Wave2.
+    LAST_TOKEN("last_token", Tier.RARE, Stacking.LINEAR, BuildTag.of(BuildTag.GUN, BuildTag.HEAVY)),
+    RECURSION("recursion", Tier.RARE, Stacking.upTo(4), BuildTag.of(BuildTag.WAND, BuildTag.CHANCE)),
+    FLUSH("flush", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.GUN, BuildTag.AREA)),
+    FOLLOW_THROUGH("follow_through", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.MELEE, BuildTag.AREA)),
+    THERMAL_THROTTLE("thermal_throttle", Tier.UNCOMMON, Stacking.upTo(2.5), BuildTag.of(BuildTag.EFFECT, BuildTag.TANKY)),
+    ROOT_ACCESS("root_access", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY)),
+    UNDER_LOAD("under_load", Tier.UNCOMMON, Stacking.LINEAR, BuildTag.of(BuildTag.MELEE, BuildTag.AREA)),
+    PACKAGE_MANAGER("package_manager", Tier.RARE, Stacking.LINEAR, Set.of()),
+    DEEP_FREEZE("deep_freeze", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.HEAVY, BuildTag.EFFECT)),
+    POWER_SURGE("power_surge", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.AREA, BuildTag.EFFECT)),
+    TERMINAL_VELOCITY("terminal_velocity", Tier.LEGENDARY, Stacking.LINEAR, BuildTag.of(BuildTag.AIR, BuildTag.AREA)),
+    DOUBLE_DISPATCH("double_dispatch", Tier.LEGENDARY, Stacking.upTo(5), BuildTag.of(BuildTag.CHANCE, BuildTag.RAPID));
 
     public final String id;
     public final Tier tier;
@@ -138,7 +151,9 @@ public enum Passive {
         return switch (this) {
             case CHAIN_OF_THOUGHT, BROADCAST_STORM -> Set.of(HitTag.LIGHTNING);
             case WEBHOOK, ORPHAN_PROCESS, AUTOCOMPLETE -> Set.of(HitTag.BOLT);
-            case BLAST_RADIUS, CASCADING_FAILURE, BACKPROP, CIRCUIT_BREAKER, GRADIENT_DESCENT, JUMP_TABLE -> Set.of(HitTag.EXPLOSION);
+            case BLAST_RADIUS, CASCADING_FAILURE, BACKPROP, CIRCUIT_BREAKER, GRADIENT_DESCENT, JUMP_TABLE, FLUSH -> Set.of(HitTag.EXPLOSION);
+            case POWER_SURGE -> Set.of(HitTag.LIGHTNING);
+            case DEEP_FREEZE -> Set.of(HitTag.COLD);
             case WARM_BOOT_BAND, BURN_RATE, OVERHEAT -> Set.of(HitTag.FIRE);
             case COLD_BOOT_BAND -> Set.of(HitTag.COLD);
             case MEMORY_LEAK, SEGFAULT -> Set.of(HitTag.BLEED);
@@ -193,6 +208,8 @@ public enum Passive {
             case RETURN_CALL -> ItemServer.count(player, WEBHOOK) + ItemServer.count(player, AUTOCOMPLETE) + ItemServer.count(player, ORPHAN_PROCESS) > 0;
             case LOAD_BALANCER -> ItemServer.count(player, CHAIN_OF_THOUGHT) + ItemServer.count(player, BROADCAST_STORM) + ItemServer.count(player, STATIC_CHARGE) > 0;
             case MARK_SWEEP -> ItemServer.count(player, MEMORY_LEAK) + ItemServer.count(player, SEGFAULT) > 0;
+            case LAST_TOKEN, FLUSH -> player.getInventory().contains(GunKit::isGun);
+            case RECURSION -> player.getInventory().contains(stack -> stack.getItem() instanceof SpellItems.WandItem);
             // A second one opens nothing.
             case SWAP_SPACE, SITE_MAP -> player.getInventory().countItem(ItemModule.item(this)) == 0;
             default -> true;
@@ -241,7 +258,7 @@ public enum Passive {
             }
             // Applied and removed as they are hurt and healed, leave and touch the ground, kill and wait.
             // Off for now: the next tick sees whether it is on, and with how many copies (ItemServer.scan).
-            case EXCEPTION_HANDLER, HANG_TIME -> setBoost(player, 0, 0);
+            case EXCEPTION_HANDLER, HANG_TIME, UNDER_LOAD -> setBoost(player, 0, 0);
             case HEAP_SPACE -> {
                 if (n == 0) Wave.cache(player, 0);
             }

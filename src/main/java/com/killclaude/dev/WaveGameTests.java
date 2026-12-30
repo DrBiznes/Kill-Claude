@@ -183,6 +183,95 @@ public final class WaveGameTests {
         });
     }
 
+    /** The last shot, a boss's bane and a chilled enemy: three things that make a hit bigger, and one that makes theirs smaller. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "wave2_bigger", timeoutTicks = 200)
+    public static void lastTokenAndThrottle(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        helper.onEachTick(s::tick);
+        LivingEntity enemy = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 5));
+        helper.runAtTickTime(5, () -> {
+            s.give(Passive.LAST_TOKEN, 1);
+            s.give(Passive.THERMAL_THROTTLE, 1);
+        });
+        helper.runAtTickTime(10, () -> {
+            enemy.setHealth(enemy.getMaxHealth());
+            float had = enemy.getHealth();
+            Combat.api().damage(hit(s, enemy, 2));
+            s.near(had - enemy.getHealth(), 2, "a plain shot");
+            Combat.api().fireTrigger(new TriggerContext(TriggerType.ON_EMPTY, s.player, null, null, 1, 0));
+            had = enemy.getHealth();
+            Combat.api().damage(hit(s, enemy, 2));
+            Combat.api().damage(hit(s, enemy, 2));
+            s.near(had - enemy.getHealth(), 2 * 2 * (1 + ItemTuning.TOKEN_DAMAGE), "the last shot, both pellets");
+        });
+        helper.runAtTickTime(12, () -> {
+            float had = enemy.getHealth();
+            Combat.api().damage(hit(s, enemy, 2));
+            s.near(had - enemy.getHealth(), 2, "and not the one after");
+            Statuses.chill(s.player, enemy, 1);
+            had = enemy.getHealth();
+            Combat.api().damage(hit(s, enemy, 2));
+            s.near(had - enemy.getHealth(), 2 * (1 + ItemTuning.THROTTLE_DAMAGE), "a chilled enemy takes more");
+            // By what the hit has become: on a test server, which is peaceful, a mob's blow does a player no harm at all.
+            DamageEvent blow = DamageEvent.of(enemy, s.player, HAND, DamageEvent.Kind.MELEE, 4).noCrit();
+            Combat.api().damage(blow);
+            s.near(blow.amount, 4 * (1 - ItemTuning.THROTTLE_SOFTER), "and hits softer");
+            s.done();
+        });
+    }
+
+    /** A big hit breaks a frozen enemy open, once, and the cold goes on to whoever stands near. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "wave2_shatter", timeoutTicks = 200)
+    public static void deepFreezeShatters(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        helper.onEachTick(s::tick);
+        LivingEntity frozen = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 5)), beside = s.enemy(KcIds.id("spinner"), new Vec3(2, 1, 5));
+        helper.runAtTickTime(5, () -> s.give(Passive.DEEP_FREEZE, 1));
+        helper.runAtTickTime(10, () -> {
+            frozen.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+            frozen.setHealth(200);
+            Statuses.chill(s.player, frozen, 5);
+            float had = frozen.getHealth(), other = beside.getHealth();
+            Combat.api().damage(hit(s, frozen, 30));
+            double shatter = Math.min(ItemTuning.SHATTER_MOST, 200 * ItemTuning.SHATTER_SHARE);
+            s.near(had - frozen.getHealth(), 30 + shatter, "the hit and the shatter");
+            s.near(other - beside.getHealth(), shatter * ItemTuning.SHATTER_AROUND, "half of it beside");
+            s.check(!Statuses.frozen(frozen) && Statuses.chills(beside) == 2, "the ice is gone, and the cold went on");
+            had = frozen.getHealth();
+            Combat.api().damage(hit(s, frozen, 30));
+            s.near(had - frozen.getHealth(), 30, "nothing to shatter a second time");
+            s.done();
+        });
+    }
+
+    /** One hit in ten lands twice: here all of them, with luck out of it. And a storm where a shocked enemy fell. */
+    @PrefixGameTestTemplate(false)
+    @GameTest(template = "empty", batch = "wave2_twice", timeoutTicks = 300)
+    public static void twiceAndTheStorm(GameTestHelper helper) {
+        Stage s = new Stage(helper, AT);
+        helper.onEachTick(s::tick);
+        LivingEntity enemy = s.enemy(KcIds.id("spinner"), new Vec3(0, 1, 5)), shocked = s.enemy(KcIds.id("spinner"), new Vec3(3, 1, 5));
+        float[] had = new float[1];
+        helper.runAtTickTime(5, () -> {
+            s.give(Passive.POWER_SURGE, 1);
+            enemy.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400);
+            enemy.setHealth(400);
+        });
+        helper.runAtTickTime(10, () -> {
+            Statuses.hold(s.player, shocked, Status.SHOCK, 200, 1);
+            had[0] = enemy.getHealth();
+            Combat.api().damage(hit(s, shocked, 500));
+        });
+        helper.runAtTickTime(10 + ItemTuning.SURGE_TICKS + 15, () -> {
+            // The killing blow's own share, passed on by the shock, and then the storm's strokes.
+            double strokes = ItemTuning.SURGE_DAMAGE * ItemTuning.SURGE_TICKS / ItemTuning.SURGE_EVERY;
+            s.near(had[0] - enemy.getHealth(), 500 * ItemTuning.SHOCK_SHARE + strokes, "the storm struck every beat");
+            s.done();
+        });
+    }
+
     /** Jump Table hits whoever stands near when they jump in the air, and Payload makes that reach further. */
     @PrefixGameTestTemplate(false)
     @GameTest(template = "empty", batch = "wave_jump", timeoutTicks = 200)

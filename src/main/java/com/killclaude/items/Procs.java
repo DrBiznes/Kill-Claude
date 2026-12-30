@@ -44,6 +44,7 @@ final class Procs {
         if (s == null || hit.kind == DamageEvent.Kind.STATUS || !(hit.procCoefficient > 0)) return;
         LivingEntity target = ctx.other();
         Wave.landed(player, s, target, hit);
+        Wave2.landed(player, s, target, hit);
 
         int leak = s.counts[Passive.MEMORY_LEAK.ordinal()];
         if (leak > 0 && Luck.roll(player, ItemTuning.LEAK_CHANCE * Passive.MEMORY_LEAK.strength(leak) * hit.procCoefficient)) {
@@ -111,6 +112,7 @@ final class Procs {
         ServerLevel level = player.serverLevel();
         Vec3 at = fallen.getBoundingBox().getCenter();
         Wave.killed(player, s, fallen, hit);
+        Wave2.killed(player, s, fallen);
 
         int segfault = s.counts[Passive.SEGFAULT.ordinal()];
         // The crit that fells them is a wound too, though nobody bleeds who has fallen.

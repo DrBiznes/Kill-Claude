@@ -869,7 +869,7 @@ together, and four are a way to play. So every new item has to answer "what does
 | **Sniper** (few, big hits) | Zero-Shot, the two bands | Fine-Tune, Attention Head, Critical Path | **Both bands from one shot:** 550% of it on top. Last Token (not built) | Full Stop, Long Context, Ember Wand's meteor | First Impression is its Common (§3f) |
 | **Sky** | Drop Table, Bounce Buffer | Air Gap, Tail Call | Gradient Descent | Breaking Change | A second weapon. Jump Table, Hang Time and Terminal Velocity fill the rest (§3f) |
 | **Brawler** (get hit, hit back) | Backprop, Circuit Breaker | Checksum Ring, Rounding Ring, Headroom | Backoff Anklet, Failover Necklace, Broadcast Storm | Blade, Reply All | Exception Handler fills it (§3f) |
-| **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | Package Manager, in the second wave (§3f) |
+| **Collector** (one of everything) | Swap Space | Every different item | +2% damage for each. Works with any weapon | Any | Package Manager (§3f) |
 | **Medic** | Backport | Hot Reload | Rollback | Any; best with friends | Owned by the healing work |
 
 **What this asks of the weapons**
@@ -1060,25 +1060,30 @@ Notes on the first wave:
 - **Healing is small and capped by time or by kills** (Unit Test once a second, Checkpoint once a room). The Medic build stays the one that heals a party.
 - **Golden hearts of Heap Space and the Failover Necklace add up** and are one bar.
 
-**The second wave: twelve, the big ones and the triggers nothing uses yet.** Not built.
+**The second wave: twelve, the big ones and the triggers nothing used.** Built (code: `items/Wave2`). Robots have run it, no person has played it. In the playground: BUILDS, the six buttons that begin with NEW2.
 
-| Item | Tier | One copy | For | Trigger or tag |
-|---|---|---|---|---|
-| **Last Token** | Rare | The last shot of a magazine does triple damage | Guns, Sniper | On empty |
-| **Recursion** | Rare | 15% chance that a spell casts again | Wands | On cast |
-| **Flush** | Uncommon | Finishing a reload blasts everyone within 3 blocks | Guns up close, Payload | On reload, explosion |
-| **Follow-Through** | Uncommon | Every third swing sends a wave ahead of the blade | Melee | On swing |
-| **Thermal Throttle** | Uncommon | Chilled enemies hit 20% softer and take 15% more | Frost | On weakness, asks for cold |
-| **Root Access** | Uncommon | +20% damage to bosses and elites | Sniper | Modify hit |
-| **Stress Test** | Uncommon | +5% damage for each enemy within 6 blocks, up to 30% | Brawler | Every tick |
-| **Package Manager** | Rare | Every fifth different item you pick up brings a free copy of a Common you carry | Collector | On pickup |
-| **Deep Freeze** | Legendary | A hit of 25 or more shatters a frozen enemy: 20% of its health, and an ice blast round it | Frost, the bands, Sniper | On hit, asks for frozen |
-| **Power Surge** | Legendary | A shocked enemy that falls leaves a storm for 3 seconds | Chain | On kill, asks for shock |
-| **Terminal Velocity** | Legendary | Landing hits three times as hard and twice as wide; a kill with it launches you again | Sky | On land |
-| **Race Condition** | Legendary | 10% of your hits land twice, and the second sets everything off again | Every proc build | On hit |
+| Item | Tier | One copy | More copies | For | Trigger or tag |
+|---|---|---|---|---|---|
+| **Last Token** | Rare | The last shot of a magazine does 3 times its damage | 2 times more each | Guns, Sniper | On empty |
+| **Recursion** | Rare | 15% chance that a spell lands a second time: every hit of it, a moment later | Chance, up to 60% | Wands | On cast |
+| **Flush** | Uncommon | Finishing a reload blasts everyone within 3 blocks for 8 | +8 each | Guns up close, Payload | On reload, explosion |
+| **Follow-Through** | Uncommon | Every third swing sends a wave 6 blocks ahead of the blade: 6 damage | +6 each | Melee | On swing |
+| **Thermal Throttle** | Uncommon | Chilled enemies hit you 20% softer and take 15% more from you | +15% taken each; softer up to 50% | Frost | On weakness, asks for cold |
+| **Root Access** | Uncommon | +20% damage to bosses | +20% each | Sniper | Modify hit |
+| **Under Load** | Uncommon | +5% damage for each enemy within 6 blocks, up to 6 of them | +5% for each | Brawler | Every tick |
+| **Package Manager** | Rare | Every fifth different item you get brings a free copy of a Common you carry | One more free item each | Collector | Counted as items arrive |
+| **Deep Freeze** | Legendary | A hit of 25 or more shatters a frozen enemy: 20% of its health, at most 60. Everyone within 4 blocks takes half and 2 chills | +20% each | Frost, the bands, Sniper | On hit, asks for frozen |
+| **Power Surge** | Legendary | A shocked enemy that falls leaves a storm for 3 seconds: 3 enemies within 5 blocks, 5 damage, twice a second | +5 each | Chain | On kill, asks for shock |
+| **Terminal Velocity** | Legendary | Landings hit 3 times as hard and twice as far; a kill with one launches you again, with the double jump back | 1 time harder each | Sky | On land |
+| **Double Dispatch** | Legendary | 10% of your hits land twice, and the second sets your items off again | Chance, up to 50% | Every proc build | On hit |
 
-- **Race Condition is the one to watch.** It multiplies every other item. Its second hit is in the chain of the first, so it can't start itself, and it never doubles a hit an item made.
-- **Each wave-two Legendary needs an effect of its own** (the shatter, the storm, the second landing) before it is worth building.
+- **Two names changed on the way in:** Race Condition is an enemy, so the item is Double Dispatch; Stress Test is an achievement, so the item is Under Load.
+- **Double Dispatch is the one to watch.** It multiplies every other item. Only a hit of your own hand is doubled, never an item's, and the second is never doubled again.
+- **Recursion does not cast the spell again.** It lands every hit of that cast a second time, which a robot can check and which no spell has to know about. Whether it should be a real second cast, with its own flight, is open.
+- **Terminal Velocity lands for itself.** Without Gradient Descent it does what one Gradient Descent would, three times as hard.
+- **Root Access is for bosses only.** Elites have no mark an item could ask for yet.
+- **Package Manager never pays twice for the same items:** it goes by the most different items you have had at once, and what you carry when you come back counts as had.
+- **Their effects are stand-ins** until the effects agent has been through them: the shatter, the storm and the second landing most of all.
 
 **Left out, on purpose.** Cursed items (Rate Limit, Temperature 2.0, Hallucination) come only from Claude's deals and belong to the director work. No item that is used with a key (vanilla-native controls). New weapons are the weapons list's.
 
