@@ -124,8 +124,16 @@ public final class HudStation extends BasicStation {
                 }),
                 StationButton.action("lost", "Game over", "then the page", player -> over(player, Run.Outcome.WIPED)),
                 StationButton.action("won", "Victory", "then the page", player -> over(player, Run.Outcome.WON)),
-                StationButton.action("passed", "Layer passed", "a 3 s title", player -> KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, Run.Outcome.NEXT.ordinal(),
-                        Component.translatable("killclaude.run.end.next"), List.of(Component.translatable("killclaude.run.end.next.sub"))))),
+                StationButton.action("branch_passed", "Branch passed", "2 s at the top", player -> {
+                    List<com.killclaude.layout.Wings.Wing> wings = List.copyOf(com.killclaude.layout.Wings.all());
+                    com.killclaude.layout.Wings.Wing wing = wings.get((int) (player.level().getGameTime() / 20 % wings.size()));
+                    KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.PASSED, wing.color(), wing.title(), List.of()));
+                }),
+                StationButton.action("passed", "Layer passed", "3 s at the top", player -> {
+                    KcNetwork.sendToPlayer(player, new RunScreenPayload(RunScreenPayload.Kind.OVER, Run.Outcome.NEXT.ordinal(),
+                            Component.translatable("killclaude.run.passed.layer", Layers.get("terraces").title()), List.of(Component.translatable("killclaude.run.end.next.sub"))));
+                    player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 1f);
+                }),
                 StationButton.action("title", "Any title", "as the game sends them", player -> {
                     // Minecraft's own title packets: ours takes them over on the client (client/hud/Titles).
                     player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(10, 60, 10));

@@ -14,6 +14,14 @@ One section per playtest, newest first. Each row is one thing james said, in the
 **Keeping it.** Whoever hears feedback sends it to the thread "Clean up agent and plan docs", with james's words. Whoever fixes a row sends the commit. A row is only **Built** when a commit shows it,
 and only **Confirmed** when james says so. Rules that come out of feedback live in the design docs; this page points to them.
 
+## Notes of 2026-12-30, on the HUD
+
+| james said | What was done | Now |
+|---|---|---|
+| "the layer passed and branched passed hud screens are way to big and last too long i wasnt thinking of a whole thing covering it up" | Neither is a title any more. Each is one line at the top of the screen, 15 gui pixels high and as wide as its words: two seconds for a branch, 2.8 for a layer (HUD_AND_UI §2x). Nobody has seen it on a screen yet | **Waiting** |
+| "it also makes it hard to see the keeper animation jumping out of the thing and hard to see to tfollow the keeper" | It stands 30 pixels from the top, where a boss bar ends, and nothing is drawn in the middle. It takes no input | **Waiting** |
+| "change the passed screen make it better and more minimalist but still a celebration" | Stamped on, a star that opens, a rule in the wool's colour that runs out from the middle, a chime. The layer's is gold and bold with a star and a rule on each side and Claude's line under it. Both can be moved and sized in the HUD layout. In the playground: HUD, **Branch passed** and **Layer passed** | **Waiting** |
+
 ## Notes of 2026-12-30, on the hub
 
 | james said | What was done | Now |

@@ -21,7 +21,7 @@ public final class RunOver {
     private RunOver() {}
 
     /** A banner the server never took back is not left on the screen for good. */
-    private static final long LONGEST_MS = 8_000, PASSED_MS = 3_000;
+    private static final long LONGEST_MS = 8_000;
 
     private static @Nullable RunScreenPayload over;
     private static long since;
@@ -30,10 +30,11 @@ public final class RunOver {
     static void accept(RunScreenPayload payload) {
         switch (payload.kind()) {
             case DOWN -> GhostHud.down(payload);
+            case PASSED -> Passed.branch(payload.title(), payload.outcome());
             case OVER -> {
-                // A layer passed is good news and no ending: an announcement like any other, and the game goes on under it.
+                // A layer passed is good news and no ending: a line at the top, and the game and the Keeper go on under it.
                 if (payload.outcome() == Run.Outcome.NEXT.ordinal()) {
-                    Titles.show(payload.title(), payload.lines().isEmpty() ? null : payload.lines().getFirst(), colour(payload), PASSED_MS);
+                    Passed.layer(payload.title(), payload.lines().isEmpty() ? null : payload.lines().getFirst());
                     return;
                 }
                 over = payload;

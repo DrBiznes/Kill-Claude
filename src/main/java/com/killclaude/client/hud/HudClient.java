@@ -118,6 +118,7 @@ public final class HudClient {
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, KcIds.id("combat_hud"), CombatHud::renderHud);
         event.registerAbove(VanillaGuiLayers.EXPERIENCE_LEVEL, KcIds.id("locator_bar"), CombatHud::renderLocator);
         event.registerAbove(VanillaGuiLayers.TAB_LIST, KcIds.id("party_list"), CombatHud::renderPartyList);
+        event.registerAboveAll(KcIds.id("passed"), Passed::layer);
         event.registerAboveAll(KcIds.id("titles"), Titles::layer);
     }
 
@@ -190,6 +191,7 @@ public final class HudClient {
         GoalLine.reset();
         OfferHud.reset();
         Titles.reset();
+        Passed.reset();
         GhostHud.reset();
         RunOver.left();
         VanillaHudHider.restoreIndicator();
