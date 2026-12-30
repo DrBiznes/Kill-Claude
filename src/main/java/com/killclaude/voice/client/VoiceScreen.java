@@ -1,5 +1,6 @@
 package com.killclaude.voice.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import java.util.ArrayList;
 import java.util.List;
@@ -113,7 +114,7 @@ public final class VoiceScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(font, title, width / 2, top + 8, Ui.IVORY);
+        g.drawCenteredString(font, Fonts.display(title), width / 2, top + 8, Ui.IVORY);
         boolean me = minecraft.player != null && Voice.talking(minecraft.player.getUUID());
         Component status = status();
         int wide = Math.min(WIDE - 12, font.width(status)), x = width / 2 - (wide + 11) / 2;
@@ -122,7 +123,7 @@ public final class VoiceScreen extends Screen {
         else Ui.star(g, x, top + 20, 0, Ui.OAT_DARK);
         Ui.fitted(g, font, status, x + 11, top + 20, WIDE - 12, 1, me ? Ui.HEALTH : Ui.OAT, false);
         if (friends.isEmpty()) return;
-        g.drawString(font, text("friends"), left(), friendsY - 12, Ui.OAT_DARK, false);
+        g.drawString(font, Fonts.small(text("friends")), left(), friendsY - 13, Ui.OAT_DARK, false);
         for (int i = 0; i < friends.size(); i++) {
             UUID id = friends.get(i).getProfile().getId();
             int y = friendsY + i * FRIEND;

@@ -1,5 +1,6 @@
 package com.killclaude.world.hub.opening.client;
 
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.world.hub.opening.Stop;
 import java.util.ArrayList;
@@ -41,7 +42,8 @@ public final class MessageScreen extends Screen {
         parts.clear();
         tall = HEAD + GAP + ANSWER + EDGE;
         for (int i = 1; I18n.exists(KEY + i); i++) {
-            List<FormattedCharSequence> rows = font.split(Component.translatable(KEY + i), WIDE - EDGE * 2 - PAD * 2 - 24);
+            // His own words are in his own font (HUD_AND_UI §1a).
+            List<FormattedCharSequence> rows = font.split(Fonts.voice(Component.translatable(KEY + i)), WIDE - EDGE * 2 - PAD * 2 - 24);
             parts.add(rows);
             tall += rows.size() * ROW + PAD * 2 - 1 + GAP;
         }
@@ -65,8 +67,8 @@ public final class MessageScreen extends Screen {
         // Who is writing, and where from.
         Ui.star(g, x + EDGE, top + 7, 3, Ui.CLAY);
         g.drawString(font, Component.translatable(KEY + "from"), x + EDGE + 11, top + 7, Ui.IVORY, false);
-        Component place = Component.translatable(KEY + "place");
-        g.drawString(font, place, x + WIDE - EDGE - font.width(place), top + 7, Ui.OAT_DARK, false);
+        Component place = Fonts.small(Component.translatable(KEY + "place"));
+        g.drawString(font, place, x + WIDE - EDGE - font.width(place), top + 6, Ui.OAT_DARK, false);
         g.fill(x + 3, top + HEAD, x + WIDE - 3, top + HEAD + 1, Ui.SLATE_3);
         long left = whole ? Long.MAX_VALUE : Util.getMillis() - opened;
         for (List<FormattedCharSequence> part : parts) {

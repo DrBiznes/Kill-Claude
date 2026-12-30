@@ -134,6 +134,25 @@ public final class LootRolls {
         return WeaponLoot.leaning(lean, () -> roll(player, source, grade, seed, first && source == Source.WEAPON_CHEST ? Source.FIRST_CHEST : source));
     }
 
+    /** Whether {@link #boss} has given this player a weapon already. Server thread only. */
+    private static boolean bossWeaponGiven, inBoss;
+
+    /**
+     * What the last boss of a layer leaves one player: passives and a Heart Container, {@code times} over (once more for every
+     * Challenge of the Mountain), and among all of it one weapon at most, often none ({@link LootTuning#BOSS_WEAPON}).
+     */
+    public static List<ItemStack> boss(ServerPlayer player, long seed, int times) {
+        List<ItemStack> out = new ArrayList<>();
+        bossWeaponGiven = false;
+        inBoss = true;
+        try {
+            for (int i = 0; i < times; i++) out.addAll(roll(player, Source.EXAM, 1, seed ^ i * 0x5EEDL));
+        } finally {
+            inBoss = false;
+        }
+        return out;
+    }
+
     /** @param weapons where the weapon comes from: the source itself, or the promise of the first chest */
     private static List<ItemStack> roll(ServerPlayer player, Source source, int grade, long seed, Source weapons) {
         // Neighbouring seeds must not give neighbouring rolls.
@@ -205,9 +224,17 @@ public final class LootRolls {
                 if (random.nextInt(100) < LootTuning.MEDICAL_HEART) draw(out, used, player, source, t, random, Kind.HEART);
             }
             case SHRINE -> draw(out, used, player, source, t, random, Kind.WEAPON);
+            // Mostly passives (james, 2026-12-30): weapons come from the shop and the weapon chests. Now and then one weapon, a good one.
             case EXAM -> {
-                draw(out, used, player, source, better, random, Kind.WEAPON);
+                boolean weapon = random.nextInt(100) < LootTuning.BOSS_WEAPON && !(inBoss && bossWeaponGiven);
+                if (weapon) {
+                    draw(out, used, player, source, MAX_GRADE, random, Kind.WEAPON);
+                    bossWeaponGiven |= !out.isEmpty();
+                }
+                draw(out, used, player, source, better, random, Kind.ITEM, Tier.UNCOMMON);
                 draw(out, used, player, source, better, random, Kind.ITEM);
+                // No weapon: a third passive in its place.
+                if (!weapon) draw(out, used, player, source, better, random, Kind.ITEM);
                 draw(out, used, player, source, better, random, Kind.HEART);
             }
         }

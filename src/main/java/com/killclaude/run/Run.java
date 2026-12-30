@@ -1372,7 +1372,7 @@ public final class Run {
         List<ServerPlayer> party = party();
         for (ServerPlayer p : party) {
             List<ItemStack> loot = new ArrayList<>();
-            for (int i = 0; i <= progress.mountains; i++) loot.addAll(LootRolls.roll(p, LootRolls.Source.EXAM, 1, seed ^ p.getUUID().getLeastSignificantBits() ^ i * 0x5EEDL));
+            loot.addAll(LootRolls.boss(p, seed ^ p.getUUID().getLeastSignificantBits(), progress.mountains + 1));
             loot.removeIf(ItemStack::isEmpty);
             finds(loot);
             tellGot(p, RunEvent.Source.FINALE, "", 0, loot);

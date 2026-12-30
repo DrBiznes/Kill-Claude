@@ -6,6 +6,7 @@ import com.killclaude.ai.model.Keys;
 import com.killclaude.ai.model.Setup;
 import com.killclaude.camera.client.CameraClient;
 import com.killclaude.camera.client.CameraScreen;
+import com.killclaude.client.hud.Fonts;
 import com.killclaude.client.hud.HudLayoutScreen;
 import com.killclaude.client.hud.Ui;
 import com.killclaude.voice.client.Voice;
@@ -285,9 +286,9 @@ public final class SetupScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
         Page page = pages.get(at);
         Ui.star(g, left(), top + 10, 3, Ui.CLAY);
-        g.drawString(font, text(page.name().toLowerCase(java.util.Locale.ROOT) + ".title"), left() + 12, top + 10, Ui.IVORY, false);
-        Component count = text("page", at + 1, pages.size());
-        g.drawString(font, count, left() + WIDE - font.width(count), top + 10, Ui.OAT_DARK, false);
+        Ui.fitted(g, font, Fonts.display(text(page.name().toLowerCase(java.util.Locale.ROOT) + ".title")), left() + 12, top + 11, WIDE - 12 - 40, 1, Ui.IVORY, false);
+        Component count = Fonts.small(text("page", at + 1, pages.size()));
+        g.drawString(font, count, left() + WIDE - font.width(count), top + 9, Ui.OAT_DARK, false);
         g.fill(left(), top + 24, left() + WIDE, top + 25, Ui.SLATE_3);
         // Where this page is among the others.
         int share = WIDE / pages.size();

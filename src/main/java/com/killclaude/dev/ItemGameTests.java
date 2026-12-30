@@ -514,6 +514,17 @@ public final class ItemGameTests {
             s.check(LootRolls.roll(s.player, LootRolls.Source.EXAM, 1, seed).stream().anyMatch(i -> i.is(ItemModule.HEART_CONTAINER.get())),
                     "an exam without a container");
         }
+        // A layer's last boss: passives and a container, one weapon at most among all of it, and often none (james, 2026-12-30).
+        int armed = 0;
+        for (long seed = 0; seed < 60; seed++) {
+            List<ItemStack> left = LootRolls.boss(s.player, seed, 3);
+            long weapons = left.stream().filter(i -> !(i.getItem() instanceof com.killclaude.items.PassiveItem) && !i.is(ItemModule.HEART_CONTAINER.get()) && !i.isStackable()).count();
+            s.check(weapons <= 1, "a last boss left " + weapons + " weapons");
+            s.check(left.stream().filter(i -> i.getItem() instanceof com.killclaude.items.PassiveItem).count() >= 6, "a last boss with three Mountains left fewer than six passives");
+            s.check(left.stream().filter(i -> i.is(ItemModule.HEART_CONTAINER.get())).count() == 3, "a last boss with three Mountains left other than three containers");
+            if (weapons > 0) armed++;
+        }
+        s.check(armed > 5 && armed < 55, "of 60 last bosses with three Mountains, " + armed + " left a weapon");
         s.check(passive, "60 chests without a passive");
         s.check(piece, "60 hidden chests without a Heart Piece");
         s.done();

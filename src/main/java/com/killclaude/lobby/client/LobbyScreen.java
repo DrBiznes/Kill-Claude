@@ -234,7 +234,7 @@ final class LobbyScreen extends Screen {
         Ui.fitted(graphics, font, Component.literal(member.name()), x + 25, y + 5, right - 2 - (x + 25), 1, Ui.IVORY, false);
         StartingSet set = StartingSet.byId(member.set());
         if (set == null) return;
-        Ui.fitted(graphics, font, set.displayName(), x + 25, y + 15, w - 25 - 16, 1, Ui.OAT_DARK, false);
+        Ui.fitted(graphics, font, Fonts.small(set.displayName()), x + 25, y + 14, w - 25 - 16, 1, Ui.OAT_DARK, false);
         // What they carry, for whoever can't tell it by the hand it is in.
         graphics.pose().pushPose();
         graphics.pose().translate(x + w - 13, y + 13, 0);
@@ -350,9 +350,12 @@ final class LobbyScreen extends Screen {
 
         @Override
         public void renderString(GuiGraphics graphics, Font font, int colour) {
-            float size = active && font.width(getMessage()) * 2 <= getWidth() - 12 ? 2 : 1;
+            // Big, it is a heading: the display font. Small, it is a sentence about why it can't be pressed yet.
+            Component big = Fonts.display(getMessage());
+            boolean heading = active && font.width(big) * 2 <= getWidth() - 12;
+            float size = heading ? 2 : 1;
             int tall = Math.round(8 * size);
-            Ui.fitted(graphics, font, getMessage(), getX() + getWidth() / 2, getY() + (getHeight() - tall) / 2 + 1, getWidth() - 8, size, colour | 0xFF000000, true);
+            Ui.fitted(graphics, font, heading ? big : getMessage(), getX() + getWidth() / 2, getY() + (getHeight() - tall) / 2 + 1, getWidth() - 8, size, colour | 0xFF000000, true);
         }
     }
 
@@ -379,7 +382,7 @@ final class LobbyScreen extends Screen {
                 }
                 case OPEN -> {
                     Ui.fitted(graphics, font, Component.literal(pretend != null ? PRETEND_CODE : InviteLink.address()), mid, y + 5, w - 8, 1, fresh || over ? Ui.IVORY : Ui.CLAY_LIGHT, true);
-                    Ui.fitted(graphics, font, Component.translatable("killclaude.lobby.invite." + (fresh ? "copied" : "copy")), mid, y + 15, w - 8, 1, fresh ? Ui.HEALTH : Ui.OAT_DARK, true);
+                    Ui.fitted(graphics, font, Fonts.small(Component.translatable("killclaude.lobby.invite." + (fresh ? "copied" : "copy"))), mid, y + 14, w - 8, 1, fresh ? Ui.HEALTH : Ui.OAT_DARK, true);
                 }
                 case FAILED -> {
                     Ui.fitted(graphics, font, Component.translatable("killclaude.lobby.invite.failed"), mid, y + 5, w - 8, 1, Ui.OAT, true);

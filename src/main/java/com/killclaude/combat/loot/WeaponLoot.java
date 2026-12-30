@@ -173,7 +173,7 @@ public final class WeaponLoot {
      * a better grade gives more of them.
      */
     static void register() {
-        Set<LootRolls.Source> good = EnumSet.of(LootRolls.Source.LARGE_CHEST, LootRolls.Source.WEAPON_CHEST), chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST));
+        Set<LootRolls.Source> good = EnumSet.of(LootRolls.Source.LARGE_CHEST, LootRolls.Source.WEAPON_CHEST), chests = EnumSet.complementOf(EnumSet.of(LootRolls.Source.SHRINE, LootRolls.Source.FIRST_CHEST, LootRolls.Source.EXAM));
         chests.removeAll(good);
         for (int grade = LootRolls.MIN_GRADE; grade <= LootRolls.MAX_GRADE; grade++) {
             entry("weapons", grade, chests, FIGHTING, Tier.COMMON);
@@ -187,6 +187,9 @@ public final class WeaponLoot {
             supply("scroll_of_firewall", grade, 20, SpellModule.SCROLL_OF_FIREWALL, 2);
             supply("scroll_of_meteor_shower", grade, 15, SpellModule.SCROLL_OF_METEOR_SHOWER, grade == 1 ? 1 : 2);
         }
+        // A last boss's weapon is a rare event, so a rarer weapon: Uncommon or better on the first layer, Rare or better after it.
+        LootRolls.register(new LootRolls.Entry("weapons/boss", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0, EnumSet.of(LootRolls.Source.EXAM),
+                (player, random) -> pick(player, LootOdds.atLeast(LootOdds.layer() <= 1 ? Tier.UNCOMMON : Tier.RARE, LootOdds.WEAPON.roll(LootRolls.MAX_GRADE, held(), Luck.of(player), random)), random, FIGHTING).stack().get(), false));
         LootRolls.register(new LootRolls.Entry("weapons/first_find", LootRolls.Kind.WEAPON, LootRolls.MIN_GRADE, LootRolls.MAX_GRADE, 1.0,
                 EnumSet.of(LootRolls.Source.FIRST_CHEST), (player, random) -> pick(player, LootOdds.FIRST_WEAPON.roll(1, held(), Luck.of(player), random), random, FIGHTING).stack().get(), false));
     }

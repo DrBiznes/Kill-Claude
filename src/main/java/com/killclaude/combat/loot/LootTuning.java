@@ -15,6 +15,9 @@ public final class LootTuning {
     /** Out of 100: how often a branch's supply chest has a spellbook for somebody who lacks one. */
     public static final int SUPPLY_BOOK = 12;
 
+    /** Out of 100: how often the last boss of a layer leaves a weapon among its passives. Never more than one (james, 2026-12-30). */
+    public static final int BOSS_WEAPON = 35;
+
     /** A medical chest: how many times the usual healing, and out of 100 how often a Heart Piece. */
     public static final int MEDICAL_STACK = 2, MEDICAL_HEART = 30;
     /** How much likelier the sort of weapon is that the director's note on a chest leans towards. */
