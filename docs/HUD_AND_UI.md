@@ -380,7 +380,7 @@ Asked for by james (playtest of b6, 29 Dec): "write our own replacement for the 
 | A blade or a whip | An edge on each side |
 | A wand, spellbook or scroll | Four sparks |
 | Something to throw | Two rungs below, to aim over |
-| Tool Use | Four corners. Faint with nothing in reach, teal on what it can take, closed in round what it holds. The server says which (`ToolGripPayload`), because only it knows what is loose and light enough |
+| Tool Use | Four corners. Faint with nothing in reach, teal on what it can take (a loose object, or a Stub in the ground), closed in round what it holds. The server says which (`ToolGripPayload`), because only it knows what is loose and light enough |
 | The Hookshot | One pixel. Its marks are on its targets, in the same corners: teal takes you there, **gold** brings it to you, a grey one with a number is too far, small diamonds are the other anchors |
 
 - **You hit something:** four strokes flash across it. Ivory, gold for a critical hit, red and larger for a kill.

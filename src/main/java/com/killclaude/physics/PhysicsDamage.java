@@ -114,7 +114,11 @@ public final class PhysicsDamage {
         if (towards.lengthSqr() < 1.0e-6) return 0.0;
         // The speed that counts is the body's speed relative to the target, as long as it is coming at it at all:
         // a glancing hit from a fast crate still hurts, one that is moving away does not.
-        Vec3 relative = body.velocity().subtract(target.getDeltaMovement().scale(20.0));
+        // Only as fast as somebody runs, though: a crate that meets a small enemy squarely shoves it along before this is asked, and
+        // by its speed then the two would seem to travel together and the hit would count for nothing.
+        Vec3 own = target.getDeltaMovement().scale(20.0);
+        if (own.lengthSqr() > PhysicsTuning.DAMAGE_TARGET_SPEED * PhysicsTuning.DAMAGE_TARGET_SPEED) own = own.normalize().scale(PhysicsTuning.DAMAGE_TARGET_SPEED);
+        Vec3 relative = body.velocity().subtract(own);
         double speed = relative.length();
         double least = minSpeed(body);
         if (speed <= least || relative.dot(towards) <= 0.0) return 0.0;

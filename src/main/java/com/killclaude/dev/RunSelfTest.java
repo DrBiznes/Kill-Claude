@@ -3267,6 +3267,11 @@ public final class RunSelfTest {
                         boss.forceDown();
                         continue;
                     }
+                    // Nothing hurts a Stub in the ground. The robot takes it by the handle, as Tool Use and the Hookshot do.
+                    if (e instanceof com.killclaude.enemy.StubEntity stub && !stub.isPulled()) {
+                        stub.pull(me());
+                        continue;
+                    }
                     // The robot never walks round anybody, and a Linter alone with it would turn its shield to it for ever.
                     // Nor does it aim at a Captcha's panels.
                     DamageEvent.Kind kind = e instanceof com.killclaude.enemy.LinterEntity || e instanceof com.killclaude.enemy.CaptchaEntity ? DamageEvent.Kind.AREA : DamageEvent.Kind.MELEE;

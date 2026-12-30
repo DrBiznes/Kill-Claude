@@ -82,6 +82,8 @@ public final class KcNetwork {
     public static volatile Consumer<HudPayload> onHud = payload -> {};
     /** Wired by client.hud.HudClient. */
     public static volatile Consumer<ToolGripPayload> onToolGrip = payload -> {};
+    /** Wired by physics/client/ToolUseClient. */
+    public static volatile Consumer<ToolHoldPayload> onToolHold = payload -> {};
     /** Wired by client.hud.HudClient. */
     public static volatile Consumer<RunStatusPayload> onRunStatus = payload -> {};
     /** Wired by client.hud.HudClient. */
@@ -172,6 +174,7 @@ public final class KcNetwork {
         registrar.playToClient(ClickSpotsPayload.TYPE, ClickSpotsPayload.CODEC, (payload, ctx) -> onClickSpots.accept(payload));
         registrar.playToClient(MapViewPayload.TYPE, MapViewPayload.CODEC, (payload, ctx) -> onMapView.accept(payload));
         registrar.playToClient(ToolGripPayload.TYPE, ToolGripPayload.CODEC, (payload, ctx) -> onToolGrip.accept(payload));
+        registrar.playToClient(ToolHoldPayload.TYPE, ToolHoldPayload.CODEC, (payload, ctx) -> onToolHold.accept(payload));
         registrar.playToClient(HudPayload.TYPE, HudPayload.CODEC, (payload, ctx) -> onHud.accept(payload));
         registrar.playToClient(RunStatusPayload.TYPE, RunStatusPayload.CODEC, (payload, ctx) -> onRunStatus.accept(payload));
         registrar.playToClient(BuildsPayload.TYPE, BuildsPayload.CODEC, (payload, ctx) -> onBuilds.accept(payload));

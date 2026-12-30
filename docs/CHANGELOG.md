@@ -18,6 +18,13 @@ into the shared branch adds the line. What james said about a version is in [PLA
 - **The format the game reads:** `## <version>` starts a version, with `, <date>` after it once it is out. A line that is all bold is a heading, `- ` a change,
   two spaces more a change under it. Commit ids and links to our docs are dropped; keep them out anyway.
 
+## 0.2.3
+- **Tool Use:** throws land on the crosshair, from behind too, and allow for the drop. Aim at it, not over it.
+- **Tool Use has a model,** a beam to what it holds and marks on its corners.
+- **The Stub:** new enemy in The Toy Chest's fight. Nothing hurts it until you pull it out by its handle with Tool Use.
+- **(fix)** A crate thrown squarely at a small enemy hurts it.
+- **Stub** *(playground: PHYSICS and HOOKSHOT)*: the Hookshot pulls it out too.
+
 ## 0.2.2
 **Money, chests and rarity**
 - **Tokens are tighter:** it takes all three branches and the Shrine of Combat to open every chest of a layer. Chests and shops cost more.

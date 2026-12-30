@@ -6,6 +6,8 @@ public final class PhysicsTuning {
 
     // ---- Tool Use: grab -------------------------------------------------------------------------
     public static final double GRAB_RANGE = 8.0;
+    /** Somebody who can be taken hold of ({@link GrabTarget}) counts this far beside the line of sight. */
+    public static final float GRAB_SLACK = 0.35f;
     /** How far in front of the eyes a held body floats. */
     public static final double HOLD_DISTANCE = 2.5;
     /** One holder carries up to this mass freely; each extra holder adds as much. */
@@ -25,6 +27,10 @@ public final class PhysicsTuning {
     /** Speed given to a body of mass 1 or less; heavier ones get proportionally less. */
     public static final double LAUNCH_SPEED = 22.0;
     public static final int LAUNCH_COOLDOWN_TICKS = 12;
+    /** A throw is aimed at what the look ends on, up to this far off. */
+    public static final double LAUNCH_AIM_RANGE = 48.0;
+    /** A throw is aimed above its target by what it falls on the way: all of it up to the first distance, none from the second on. */
+    public static final double LAUNCH_LOB_FULL = 14.0, LAUNCH_LOB_NONE = 24.0;
     public static final double SHOVE_RANGE = 4.0;
     /** Cosine of the shove cone's half angle (about 40 degrees). */
     public static final double SHOVE_CONE = 0.76;
@@ -38,6 +44,8 @@ public final class PhysicsTuning {
     // ---- Physics damage -------------------------------------------------------------------------
     /** A body must close on an entity faster than this to hurt it. */
     public static final double DAMAGE_MIN_SPEED = 6.0;
+    /** The most of a target's own speed that is taken off a body's: faster than this it was pushed, not running. */
+    public static final double DAMAGE_TARGET_SPEED = 6.0;
     /** Damage = mass x (speed - min) x this. */
     public static final double DAMAGE_PER_MASS_SPEED = 1.0;
     /** The same two for a barrel on a roll. */

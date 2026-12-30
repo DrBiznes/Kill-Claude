@@ -580,7 +580,8 @@ it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
 **Grab (*call*): hold RMB.**
 - Range is 8 blocks. It only grabs bodies tagged `killclaude:grabbable`: crates, barrels, Weight
   Cubes, debris, room props.
-- Never platforms, never fixed or kinematic parts, never players or enemies.
+- Never platforms, never fixed or kinematic parts, never players or enemies. One exception: an enemy that sits in the ground to be pulled out
+  (`GrabTarget`, the Stub, ENEMIES §4). A grab on it pulls it out and holds nothing.
 - The held object floats 2.5 blocks in front of you, pulled there by a spring force rather than
   teleported. It still collides, so it can't pass through walls and can be knocked out of your grip.
 - Mass limit: up to 1.0 cube-mass lifts freely, up to 3.0 drags along the floor, anything heavier
@@ -591,8 +592,26 @@ it is meant for a Tool Use branch that isn't built yet (ROOMS §5a).
   computed on the server.
 
 **Launch (*return*): LMB while holding.**
-- One impulse along your look direction, with a 0.6 s cooldown shown on the hotbar as the vanilla
-  item cooldown.
+- One impulse, with a 0.6 s cooldown shown on the hotbar as the vanilla item cooldown.
+- **It lands on the crosshair** (**Claude's call,** 0.2.3; james, 2026-12-30: the branch "has some issues with aiming with our third person
+  camera"). The throw goes from where the object floats to the point your look ends on, and is aimed above that by what the object falls on
+  the way. So you aim at the enemy or the hole in the wall, not over it. All of the drop is allowed for up to 14 blocks, less and less up to 24,
+  none beyond, and none with the look on nothing: a far throw is straight and falls short. An enemy is aimed at its middle, a small one high
+  enough that the crate doesn't meet the floor first.
+- **Seen from behind, the crosshair looks through what you hold** (`CameraClient.through`, CAMERA §3). Until 0.2.3 its line ended on the crate
+  in front of you, the look was turned onto that, and throws left about 17° to one side of the crosshair.
+- **A square hit on a small enemy counts.** The crate shoved it along before the damage was worked out, and the two seemed to travel together.
+  Now at most 6 blocks a second of the target's own speed is taken off the crate's (`PhysicsDamage`).
+
+**What it looks like** (0.2.3, **Claude's call**; james asked for "a custom model and effect for our tool instead of just the placeholder").
+- **In the hand:** Claude's own tool, lent out: an ivory housing with clay trim, and two jaws at the front that are a pair of curly braces
+  seen from above. What they shut on is the argument of the call. Everything that glows is teal, as its crosshair is. The jaws shut and the
+  core lights while it holds. Made by `art/items/tool_use_model.py`.
+- **While it holds:** a thin teal beam from the jaws to the object, with lights running home along it, and a mark at each of the object's
+  eight corners, turned as it is: the crosshair's four corners, in the world. Everybody sees everybody's (`ToolHoldPayload`,
+  `physics/client/ToolUseClient`).
+- **A grab, a throw, a shove:** teal dust on the object, a ring where it left and sparks along its way, rings that open out in front of you.
+- **Sounds** are still Minecraft's own. Nobody has seen any of this move but a robot's screenshots.
 
 **Shove: LMB with nothing held.**
 - A short cone (4 blocks). It pushes physics objects and knocks back light enemies (Tokens, Cursors).

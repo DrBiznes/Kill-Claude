@@ -180,6 +180,8 @@ public final class PlaygroundSelfTest {
             Map.entry("camera_use", CameraScript::use),
             // Its crosshair and its camera beside a physics object.
             Map.entry("camera_bodies", CameraScript::bodies),
+            // Tool Use from behind: the crosshair looks through the crate in hand, and the throw goes where it points.
+            Map.entry("camera_tool", CameraScript::tool),
             // The hub's workbench: every dial a step and back, by hand.
             Map.entry("bench", BenchScript::bench),
             // The crosshair with each kind of thing in hand: shooting, reloading, hits, a crate for Tool Use, the Hookshot's marks, the view over the shoulder.

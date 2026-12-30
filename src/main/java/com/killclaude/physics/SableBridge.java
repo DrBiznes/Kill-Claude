@@ -348,6 +348,30 @@ public final class SableBridge {
         return turned.lengthSqr() < 1e-9 ? direction : turned.normalize();
     }
 
+    /**
+     * Vanilla {@code clip} for what stops a shot, but through the bodies that pass: the line goes on behind them. The hit is as {@code clip}
+     * reports it, so its place needs {@link #toWorld}. Safe on either side.
+     */
+    public static net.minecraft.world.phys.BlockHitResult clip(net.minecraft.world.level.Level level, Vec3 from, Vec3 to, @Nullable Entity who, Predicate<UUID> through) {
+        Vec3 way = to.subtract(from);
+        double length = way.length();
+        way = length < 1e-6 ? way : way.scale(1 / length);
+        Vec3 start = from;
+        net.minecraft.world.phys.BlockHitResult hit = null;
+        // A body is left behind in steps: a line that starts inside a block is stopped there at once.
+        for (int i = 0; i < 40; i++) {
+            hit = level.clip(new net.minecraft.world.level.ClipContext(start, to, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    who == null ? net.minecraft.world.phys.shapes.CollisionContext.empty() : net.minecraft.world.phys.shapes.CollisionContext.of(who)));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return hit;
+            UUID body = bodyAt(level, hit.getBlockPos());
+            if (body == null || !through.test(body)) return hit;
+            double gone = toWorld(level, hit.getLocation()).subtract(from).dot(way) + 0.3;
+            if (gone >= length) break;
+            start = from.add(way.scale(Math.max(gone, start.subtract(from).dot(way) + 0.3)));
+        }
+        return net.minecraft.world.phys.BlockHitResult.miss(to, net.minecraft.core.Direction.getNearest(way.x, way.y, way.z), BlockPos.containing(to));
+    }
+
     /** The body that owns a block position a raycast reported (plot coordinates), or null for a world block. */
     public static @Nullable UUID bodyAt(net.minecraft.world.level.Level level, BlockPos pos) {
         SubLevel body = Sable.HELPER.getContaining(level, pos);

@@ -139,6 +139,12 @@ public final class EnemyEntities {
             .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).cost(3).perWave(3).layers(2).own("sandbox")
             .says("Swims under the sand and comes up under whoever stands still. On hard ground it has to climb out.").add();
 
+    /** For the branches that lend a tool: no fight buys it, a room asks for it by name. On the Digger's model until it has its own. */
+    public static final Enemy<StubEntity> STUB = Enemy.of("stub", StubEntity::new)
+            .size(0.8f, 1.4f, 0.6f).shadow(0.4f).health(StubEntity.MAX_HP).speed(DiggerEntity.MOVE_SPEED)
+            .tags(Tag.GROUND, Tag.NORMAL, Tag.AMBUSHER).standIn("digger")
+            .says("Swims under any floor and comes up under you. Nothing hurts it until a player pulls it out by its handle with the Hookshot or Tool Use.").add();
+
     public static final Enemy<BucketEntity> BUCKET = Enemy.of("bucket", BucketEntity::new)
             .size(1.1f, 1.0f, 0.4f).shadow(0.6f).health(BucketEntity.MAX_HP).speed(BucketEntity.MOVE_SPEED)
             .tags(Tag.GROUND, Tag.NORMAL, Tag.LOBBER, Tag.SHIELDED).cost(4).perWave(2).layers(2).own("sandbox")

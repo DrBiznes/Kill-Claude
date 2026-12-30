@@ -37,6 +37,7 @@ public final class KillClaudeClient {
         com.killclaude.combat.belt.client.BeltClient.init(modBus);
         com.killclaude.rooms.sand.client.SandClient.init(modBus);
         com.killclaude.physics.deck.client.DeckClient.init();
+        com.killclaude.physics.client.ToolUseClient.init(modBus);
         HudClient.init(modBus);
         com.killclaude.camera.client.CameraClient.init(modBus, container);
         com.killclaude.motion.client.MotionClient.init(modBus);

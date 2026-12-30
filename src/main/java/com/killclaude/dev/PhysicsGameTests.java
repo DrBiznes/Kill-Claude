@@ -602,8 +602,8 @@ public final class PhysicsGameTests {
             healthBefore[0] = token[0].getHealth();
         });
         helper.runAtTickTime(62, () -> {
-            // Over its head: the crate drops on the way, and one aimed at a small enemy's middle skids along the floor first.
-            aim[0] = token[0].position().add(0.0, 1.5, 0.0);
+            // Right at it: a throw allows for what the crate drops on the way (GrabController.lobbed).
+            aim[0] = token[0].getBoundingBox().getCenter();
             player.lookAt(EntityAnchorArgument.Anchor.EYES, aim[0]);
             check(helper, GrabController.launch(player), "launch found nothing held");
             check(helper, GrabController.held(player) == null, "the crate is still held after the launch");
