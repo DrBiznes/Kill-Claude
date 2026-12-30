@@ -2,8 +2,8 @@ package com.killclaude.rooms.content.fine_print;
 
 import static com.killclaude.rooms.level.Site.box;
 
-import com.killclaude.rooms.content.branches.magic_lantern.MagicLantern;
-import com.killclaude.rooms.content.branches.paper_dragon.PaperDragon;
+import com.killclaude.rooms.content.fine_print.built.magic_lantern.MagicLantern;
+import com.killclaude.rooms.content.fine_print.built.paper_dragon.PaperDragon;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;

@@ -1,6 +1,7 @@
 package com.killclaude.rooms.content.cold_storage.client;
 
 import com.killclaude.rooms.content.cold_storage.ColdStorageModule;
+import com.killclaude.rooms.content.cold_storage.built.ice_hotel.client.ChandelierRenderer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 

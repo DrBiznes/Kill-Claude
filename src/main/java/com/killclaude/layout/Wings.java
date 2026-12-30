@@ -1,7 +1,7 @@
 package com.killclaude.layout;
 
 import com.killclaude.enemy.EnemyEntities;
-import com.killclaude.rooms.content.sets.sand.SandWorks;
+import com.killclaude.rooms.content.sandbox.hidden.sand.SandWorks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sets.Layouts;

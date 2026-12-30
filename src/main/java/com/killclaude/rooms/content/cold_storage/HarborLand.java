@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.cold_storage;
 
+import com.killclaude.rooms.content.cold_storage.built.lighthouse.Slide;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.sculpt.Land;
 import com.killclaude.rooms.sculpt.Land.Lobe;

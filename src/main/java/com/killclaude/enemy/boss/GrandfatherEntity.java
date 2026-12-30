@@ -8,7 +8,7 @@ import com.killclaude.enemy.EnemyProjectiles;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.FloorMarks;
 import com.killclaude.enemy.ProjectilePatterns;
-import com.killclaude.rooms.content.branches.clock.ClockHandEntity;
+import com.killclaude.rooms.content.onboarding.built.clock.ClockHandEntity;
 import com.killclaude.sound.KcSounds;
 import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;

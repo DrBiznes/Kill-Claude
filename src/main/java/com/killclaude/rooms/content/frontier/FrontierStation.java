@@ -3,6 +3,8 @@ package com.killclaude.rooms.content.frontier;
 import com.killclaude.playground.PlaygroundStation;
 import com.killclaude.playground.StationButton;
 import com.killclaude.playground.stations.WorldStation;
+import com.killclaude.rooms.content.frontier.built.derby.Derby;
+import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;

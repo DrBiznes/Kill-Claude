@@ -1,6 +1,8 @@
 package com.killclaude.rooms.content.cold_storage;
 
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.cold_storage.built.ice_hotel.ChandelierEntity;
+import com.killclaude.rooms.content.cold_storage.built.ice_hotel.Chandeliers;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;

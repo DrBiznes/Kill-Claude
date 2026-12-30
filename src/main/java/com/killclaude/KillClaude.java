@@ -91,7 +91,7 @@ public final class KillClaude {
         com.killclaude.rooms.level.Lids.init();
         com.killclaude.rooms.content.cold_storage.IceSliding.init();
         com.killclaude.rooms.content.cold_storage.ColdStorageModule.init(modBus);
-        com.killclaude.rooms.content.branches.clock.ClockModule.init(modBus);
+        com.killclaude.rooms.content.onboarding.built.clock.ClockModule.init(modBus);
         com.killclaude.ai.Directors.init();
         com.killclaude.stats.StatsRecorder.init();
         com.killclaude.dev.RunSelfTest.init();

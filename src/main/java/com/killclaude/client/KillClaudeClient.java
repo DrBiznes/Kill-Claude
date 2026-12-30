@@ -44,7 +44,7 @@ public final class KillClaudeClient {
         com.killclaude.rooms.hook.client.HookPartsClient.init(modBus);
         com.killclaude.rooms.content.cold_storage.client.ColdStorageClient.init(modBus);
         com.killclaude.rooms.content.frontier.client.FrontierClient.init(modBus);
-        com.killclaude.rooms.content.branches.clock.client.ClockClient.init(modBus);
+        com.killclaude.rooms.content.onboarding.built.clock.client.ClockClient.init(modBus);
         com.killclaude.rooms.chest.client.ChestClient.init(modBus);
         com.killclaude.rooms.shrine.client.ShrineRenderer.init(modBus);
         com.killclaude.rooms.lift.client.LiftClient.init(modBus);

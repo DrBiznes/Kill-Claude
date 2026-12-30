@@ -24,7 +24,7 @@ import com.killclaude.layout.Layers;
 import com.killclaude.layout.Wings;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.physics.SableBridge;
-import com.killclaude.rooms.content.onboarding.GardenLessons;
+import com.killclaude.rooms.content.onboarding.built.greenhouse.GardenLessons;
 import com.killclaude.rooms.content.sandbox.SandboxLayer;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.LiveSite;
@@ -3076,7 +3076,7 @@ public final class RunSelfTest {
             check(turns >= (n == 0 ? 1 : 2), "flower " + (n + 1) + " opened after " + turns + " clicks");
             if (n == 2) return;
             until("the water to run out", 200, () -> garden.leftWet().isEmpty());
-            String fight = com.killclaude.rooms.content.onboarding.GardenLessons.FIGHTS.get(n);
+            String fight = com.killclaude.rooms.content.onboarding.built.greenhouse.GardenLessons.FIGHTS.get(n);
             slay("terraces/" + fight, run, site, () -> site.isCleared(fight));
         }
     }

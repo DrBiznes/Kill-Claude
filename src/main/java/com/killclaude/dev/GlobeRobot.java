@@ -11,7 +11,7 @@ import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
 
 import com.killclaude.KcIds;
-import com.killclaude.rooms.content.cold_storage.MusicBox;
+import com.killclaude.rooms.content.cold_storage.hidden.snow_globe.MusicBox;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;

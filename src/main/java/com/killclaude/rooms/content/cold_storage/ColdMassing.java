@@ -1,5 +1,6 @@
 package com.killclaude.rooms.content.cold_storage;
 
+import com.killclaude.rooms.content.cold_storage.built.ice_hotel.HotelShell;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Site;

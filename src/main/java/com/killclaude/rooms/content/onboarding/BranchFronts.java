@@ -1,6 +1,8 @@
 package com.killclaude.rooms.content.onboarding;
 
 import com.killclaude.physics.rope.RopeLook;
+import com.killclaude.rooms.content.onboarding.built.drop_tower.DropTower;
+import com.killclaude.rooms.content.onboarding.built.greenhouse.Greenhouse;
 import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.sculpt.Sculpt.slab;
 import static com.killclaude.rooms.sculpt.Sculpt.stairs;
@@ -8,8 +10,8 @@ import static com.killclaude.rooms.sculpt.Sculpt.stairs;
 import com.killclaude.physics.KinematicMover;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.level.Plot;
-import com.killclaude.rooms.content.branches.clock.ClockTower;
-import com.killclaude.rooms.content.branches.playhouse.Playhouse;
+import com.killclaude.rooms.content.onboarding.built.clock.ClockTower;
+import com.killclaude.rooms.content.onboarding.built.playhouse.Playhouse;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;

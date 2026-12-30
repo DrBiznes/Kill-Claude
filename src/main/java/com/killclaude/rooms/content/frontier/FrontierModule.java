@@ -1,6 +1,9 @@
 package com.killclaude.rooms.content.frontier;
 
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
+import com.killclaude.rooms.content.frontier.hidden.short_fuse.Dynamite;
+import com.killclaude.rooms.content.frontier.hidden.short_fuse.FuseStick;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;

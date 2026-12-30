@@ -4,8 +4,11 @@ import com.killclaude.enemy.EnemyEntities;
 import com.killclaude.layout.Layer;
 import com.killclaude.layout.Layer.Spot;
 import com.killclaude.layout.Wings.Wing;
-import com.killclaude.rooms.content.branches.sled.GradientDescent;
-import com.killclaude.rooms.content.branches.sled.SlipperySlope;
+import com.killclaude.rooms.content.cold_storage.built.ice_hotel.IceHotel;
+import com.killclaude.rooms.content.cold_storage.built.lighthouse.Lighthouse;
+import com.killclaude.rooms.content.cold_storage.hidden.sled.GradientDescent;
+import com.killclaude.rooms.content.cold_storage.hidden.sled.SlipperySlope;
+import com.killclaude.rooms.content.cold_storage.hidden.snow_globe.SnowGlobe;
 import java.util.List;
 import net.minecraft.world.level.block.Blocks;
 

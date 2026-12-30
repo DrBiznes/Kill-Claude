@@ -1,7 +1,7 @@
 package com.killclaude.rooms.sets;
 
-import com.killclaude.rooms.content.sets.firework.FireworkShed;
-import com.killclaude.rooms.content.sets.sand.SandWorks;
+import com.killclaude.rooms.content.onboarding.hidden.firework.FireworkShed;
+import com.killclaude.rooms.content.sandbox.hidden.sand.SandWorks;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import java.util.List;

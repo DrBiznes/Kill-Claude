@@ -1,7 +1,7 @@
 package com.killclaude.dev;
 
 import com.killclaude.physics.SableBridge;
-import com.killclaude.rooms.content.frontier.Passing;
+import com.killclaude.rooms.content.frontier.hidden.heist.Passing;
 import static com.killclaude.dev.RunSelfTest.act;
 import static com.killclaude.dev.RunSelfTest.check;
 import static com.killclaude.dev.RunSelfTest.log;
@@ -16,7 +16,7 @@ import com.killclaude.combat.Combat;
 import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.boss.MailHookEntity;
 import com.killclaude.KcIds;
-import com.killclaude.rooms.content.frontier.Heist;
+import com.killclaude.rooms.content.frontier.hidden.heist.Heist;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;
@@ -117,16 +117,16 @@ final class HeistRobot {
         act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 151.5)), 180));
         waitTicks(50);
         quick("heist_crane");
-        int took = on(() -> com.killclaude.rooms.content.frontier.MailCrane.taken);
+        int took = on(() -> com.killclaude.rooms.content.frontier.hidden.heist.MailCrane.taken);
         act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 146.5)), 0));
         waitTicks(100);
-        check(on(() -> com.killclaude.rooms.content.frontier.MailCrane.taken) == took, "the mail crane took a sack from somebody who had none");
+        check(on(() -> com.killclaude.rooms.content.frontier.hidden.heist.MailCrane.taken) == took, "the mail crane took a sack from somebody who had none");
         quick("heist_crane_empty");
         act(() -> run.teleport(me(), live.site.world(new Vec3(2.5, 1, 142.5)), 0));
         waitTicks(10);
         quick("heist_crane_sack");
         act(() -> run.teleport(me(), live.site.world(new Vec3(0.5, 1, 146.5)), 0));
-        until("the mail crane to take the sack", 200, () -> com.killclaude.rooms.content.frontier.MailCrane.taken > took);
+        until("the mail crane to take the sack", 200, () -> com.killclaude.rooms.content.frontier.hidden.heist.MailCrane.taken > took);
         waitTicks(6);
         quick("heist_crane_fed");
         check(on(() -> live.level.getBlockState(door).isAir()), "the mail crane took a sack and the door to the van is shut");

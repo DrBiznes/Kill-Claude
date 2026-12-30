@@ -1,6 +1,11 @@
 package com.killclaude.rooms.content.frontier;
 
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.frontier.built.derby.Course;
+import com.killclaude.rooms.content.frontier.built.derby.Derby;
+import com.killclaude.rooms.content.frontier.built.derby.Ranch;
+import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
+import com.killclaude.rooms.content.frontier.built.few_shot.Gallery;
 import com.killclaude.rooms.level.Levels;
 import com.killclaude.rooms.level.Site;
 import java.util.ArrayList;

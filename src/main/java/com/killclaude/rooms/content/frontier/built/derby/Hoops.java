@@ -1,0 +1,124 @@
+package com.killclaude.rooms.content.frontier.built.derby;
+
+import com.killclaude.rooms.content.frontier.Frontier;
+import com.killclaude.rooms.content.frontier.FrontierWalk;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+/**
+ * The hoops of a heat (james, 2026-12-29: "hoops like in gta that show you where to go"): a ring of gold over the line every
+ * {@link #APART} blocks, standing across it, which glows so that the next is seen through a rock. Each rider's own next hoop
+ * sparkles green for them alone and chimes as they ride through. Nothing depends on them: the line is what counts.
+ */
+final class Hoops {
+    private Hoops() {}
+
+    static final double APART = 42, RADIUS = 3.1, UP = 3.3;
+    private static final int PARTS = 14;
+    private static final DustParticleOptions NEXT = new DustParticleOptions(new Vector3f(0.25f, 1f, 0.35f), 2.2f);
+
+    /** Where along the line, its middle in the world, and the way the line goes there. */
+    record Hoop(double along, Vec3 middle, double hx, double hz) {}
+
+    private static final List<Hoop> HOOPS = new ArrayList<>();
+    private static final List<Display.BlockDisplay> LIVE = new ArrayList<>();
+
+    static List<Hoop> hoops() {
+        return HOOPS;
+    }
+
+    static void raise(ServerLevel level, Course course) {
+        clear();
+        for (double s = APART * 0.6; s < course.length() - 12; s += APART) {
+            double[] at = course.at(s);
+            Vec3 world = FrontierWalk.world(at[0], 0, at[1]);
+            Vec3 middle = new Vec3(world.x, ground(level, world.x, world.z) + UP, world.z);
+            // A line that goes round twice has one hoop for both times.
+            boolean stands = HOOPS.stream().anyMatch(hoop -> hoop.middle.distanceTo(middle) < 5);
+            HOOPS.add(new Hoop(s, middle, at[2], at[3]));
+            if (!stands) build(level, middle, at[2], at[3]);
+        }
+    }
+
+    private static double ground(ServerLevel level, double x, double z) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z), y = Frontier.ORIGIN.getY() + Frontier.FLOOR + 5;
+        while (y > Frontier.ORIGIN.getY() + Frontier.FLOOR - 4 && level.getBlockState(new BlockPos(bx, y - 1, bz)).getCollisionShape(level, new BlockPos(bx, y - 1, bz)).isEmpty()) y--;
+        return y;
+    }
+
+    private static void build(ServerLevel level, Vec3 middle, double hx, double hz) {
+        float size = 0.5f;
+        for (int i = 0; i < PARTS; i++) {
+            double angle = Math.PI * 2 * i / PARTS, across = Math.cos(angle) * RADIUS, up = Math.sin(angle) * RADIUS;
+            Display.BlockDisplay part = EntityType.BLOCK_DISPLAY.create(level);
+            if (part == null) return;
+            part.moveTo(middle.x - hz * across, middle.y + up, middle.z + hx * across, 0, 0);
+            CompoundTag tag = part.saveWithoutId(new CompoundTag());
+            tag.put("block_state", NbtUtils.writeBlockState(Blocks.GOLD_BLOCK.defaultBlockState()));
+            tag.putFloat("view_range", 4f);
+            tag.putInt("glow_color_override", 0xFFC830);
+            CompoundTag light = new CompoundTag();
+            light.putInt("sky", 15);
+            light.putInt("block", 15);
+            tag.put("brightness", light);
+            CompoundTag shape = new CompoundTag();
+            shape.put("translation", floats(-size / 2, -size / 2, -size / 2));
+            shape.put("left_rotation", floats(0, 0, 0, 1));
+            shape.put("scale", floats(size, size, size));
+            shape.put("right_rotation", floats(0, 0, 0, 1));
+            tag.put("transformation", shape);
+            part.load(tag);
+            part.setGlowingTag(true);
+            level.addFreshEntity(part);
+            LIVE.add(part);
+        }
+    }
+
+    private static ListTag floats(float... values) {
+        ListTag list = new ListTag();
+        for (float value : values) list.add(FloatTag.valueOf(value));
+        return list;
+    }
+
+    /**
+     * A rider's own view of them: the next hoop sparkles, and the one just ridden through chimes.
+     *
+     * @param was   how far along they were a tick ago
+     * @param along how far they are now
+     */
+    static void show(ServerLevel level, ServerPlayer player, double was, double along, int clock) {
+        for (Hoop hoop : HOOPS) {
+            if (hoop.along <= was) continue;
+            if (hoop.along <= along) {
+                player.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1, 1.4f);
+                continue;
+            }
+            if (clock % 4 == 0) for (int i = 0; i < PARTS * 2; i++) {
+                double angle = Math.PI * i / PARTS + clock * 0.05, across = Math.cos(angle) * (RADIUS - 0.5), up = Math.sin(angle) * (RADIUS - 0.5);
+                level.sendParticles(player, NEXT, true, hoop.middle.x - hoop.hz * across, hoop.middle.y + up, hoop.middle.z + hoop.hx * across, 1, 0, 0, 0, 0);
+            }
+            return;
+        }
+    }
+
+    static void clear() {
+        LIVE.forEach(Display.BlockDisplay::discard);
+        LIVE.clear();
+        HOOPS.clear();
+    }
+}

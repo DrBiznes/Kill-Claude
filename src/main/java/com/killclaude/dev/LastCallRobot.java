@@ -18,7 +18,7 @@ import com.killclaude.enemy.EnemyState;
 import com.killclaude.enemy.boss.PlayerPianoEntity;
 import com.killclaude.KcIds;
 import com.killclaude.items.tool.ToolServer;
-import com.killclaude.rooms.content.frontier.LastCall;
+import com.killclaude.rooms.content.frontier.hidden.last_call.LastCall;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;

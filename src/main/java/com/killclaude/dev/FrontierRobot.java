@@ -11,9 +11,9 @@ import static com.killclaude.dev.RunSelfTest.waitTicks;
 
 import com.killclaude.KcIds;
 import com.killclaude.combat.gun.ArtificeBridge;
-import com.killclaude.rooms.content.frontier.Course;
-import com.killclaude.rooms.content.frontier.Derby;
-import com.killclaude.rooms.content.frontier.FewShot;
+import com.killclaude.rooms.content.frontier.built.derby.Course;
+import com.killclaude.rooms.content.frontier.built.derby.Derby;
+import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
 import com.killclaude.rooms.content.frontier.FrontierHorse;
 import com.killclaude.rooms.content.frontier.FrontierRun;
 import com.killclaude.rooms.content.frontier.FrontierWalk;

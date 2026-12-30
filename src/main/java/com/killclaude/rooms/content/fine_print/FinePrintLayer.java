@@ -1,9 +1,9 @@
 package com.killclaude.rooms.content.fine_print;
 
 import com.killclaude.layout.Layer;
-import com.killclaude.rooms.content.branches.magic_lantern.MagicLantern;
-import com.killclaude.rooms.content.branches.page_turner.PageTurner;
-import com.killclaude.rooms.content.branches.paper_dragon.PaperDragon;
+import com.killclaude.rooms.content.fine_print.built.magic_lantern.MagicLantern;
+import com.killclaude.rooms.content.fine_print.hidden.page_turner.PageTurner;
+import com.killclaude.rooms.content.fine_print.built.paper_dragon.PaperDragon;
 import java.util.List;
 
 /**

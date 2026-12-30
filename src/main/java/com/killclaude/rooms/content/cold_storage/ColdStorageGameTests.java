@@ -1,10 +1,12 @@
 package com.killclaude.rooms.content.cold_storage;
 
 import com.killclaude.KillClaude;
+import com.killclaude.rooms.content.cold_storage.built.lighthouse.Lighthouse;
+import com.killclaude.rooms.content.cold_storage.built.lighthouse.Slide;
 import com.killclaude.rooms.level.LevelChecks;
 import com.killclaude.rooms.level.Levels;
-import com.killclaude.rooms.level.SecretChecks;
 import com.killclaude.rooms.level.Reachable;
+import com.killclaude.rooms.level.SecretChecks;
 import com.killclaude.rooms.level.Site;
 import java.util.List;
 import net.minecraft.core.BlockPos;

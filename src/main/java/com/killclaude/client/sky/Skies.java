@@ -1,7 +1,7 @@
 package com.killclaude.client.sky;
 
-import com.killclaude.rooms.content.branches.sled.GradientDescent;
-import com.killclaude.rooms.content.branches.sled.SlipperySlope;
+import com.killclaude.rooms.content.cold_storage.hidden.sled.GradientDescent;
+import com.killclaude.rooms.content.cold_storage.hidden.sled.SlipperySlope;
 import com.killclaude.KcIds;
 import com.killclaude.ending.boss.LastTown;
 import com.killclaude.ending.road.LongWay;

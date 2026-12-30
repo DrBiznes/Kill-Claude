@@ -5,6 +5,13 @@ import static com.killclaude.rooms.level.Site.box;
 import static com.killclaude.rooms.level.Site.ground;
 
 import com.killclaude.enemy.boss.ExpressEntity;
+import com.killclaude.rooms.content.frontier.built.derby.Derby;
+import com.killclaude.rooms.content.frontier.built.derby.Ranch;
+import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
+import com.killclaude.rooms.content.frontier.built.few_shot.Gallery;
+import com.killclaude.rooms.content.frontier.hidden.heist.Heist;
+import com.killclaude.rooms.content.frontier.hidden.last_call.LastCall;
+import com.killclaude.rooms.content.frontier.hidden.short_fuse.ShortFuse;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.rooms.sculpt.Sculpt;

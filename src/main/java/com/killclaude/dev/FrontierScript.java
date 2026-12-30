@@ -7,9 +7,9 @@ import static com.killclaude.dev.PlaygroundSelfTest.view;
 
 import com.killclaude.KillClaude;
 import com.killclaude.playground.BoardLayout.PlacedButton;
-import com.killclaude.rooms.content.frontier.Course;
-import com.killclaude.rooms.content.frontier.Derby;
-import com.killclaude.rooms.content.frontier.FewShot;
+import com.killclaude.rooms.content.frontier.built.derby.Course;
+import com.killclaude.rooms.content.frontier.built.derby.Derby;
+import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
 import com.killclaude.rooms.content.frontier.FrontierModule;
 import com.killclaude.rooms.content.frontier.Frontier;
 import com.killclaude.rooms.content.frontier.FrontierHorse;

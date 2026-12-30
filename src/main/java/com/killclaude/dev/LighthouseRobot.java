@@ -13,7 +13,7 @@ import com.killclaude.KcIds;
 import com.killclaude.physics.SableBridge;
 import com.killclaude.physics.slide.FreeSled;
 import com.killclaude.physics.slide.SledRun;
-import com.killclaude.rooms.content.cold_storage.Lighthouse;
+import com.killclaude.rooms.content.cold_storage.built.lighthouse.Lighthouse;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;

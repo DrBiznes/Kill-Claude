@@ -11,7 +11,7 @@ import static com.killclaude.dev.RunSelfTest.waitTicks;
 
 import com.killclaude.KcIds;
 import com.killclaude.items.Tokens;
-import com.killclaude.rooms.content.branches.sled.VoidCourse;
+import com.killclaude.rooms.content.cold_storage.hidden.sled.VoidCourse;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.rooms.level.Site;
 import com.killclaude.run.Run;

@@ -2,6 +2,10 @@ package com.killclaude.rooms.content.cold_storage;
 
 import static com.killclaude.rooms.level.Site.box;
 
+import com.killclaude.rooms.content.cold_storage.built.ice_hotel.HotelShell;
+import com.killclaude.rooms.content.cold_storage.built.ice_hotel.IceHotel;
+import com.killclaude.rooms.content.cold_storage.built.lighthouse.Lighthouse;
+import com.killclaude.rooms.content.cold_storage.built.lighthouse.Slide;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Plot.Kind;
 import com.killclaude.rooms.level.Plot.Reach;

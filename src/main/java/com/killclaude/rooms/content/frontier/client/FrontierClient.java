@@ -1,21 +1,22 @@
 package com.killclaude.rooms.content.frontier.client;
 
+import com.killclaude.KcIds;
+import com.killclaude.rooms.content.frontier.FrontierHorse;
 import com.killclaude.rooms.content.frontier.FrontierModule;
-import net.minecraft.client.renderer.entity.HorseRenderer;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import com.killclaude.rooms.content.frontier.SpurPayload;
+import com.killclaude.rooms.content.frontier.hidden.short_fuse.client.StickRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.entity.HorseRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
-import com.killclaude.KcIds;
-import com.killclaude.rooms.content.frontier.FrontierHorse;
-import com.killclaude.rooms.content.frontier.SpurPayload;
 
 public final class FrontierClient {
     private FrontierClient() {}

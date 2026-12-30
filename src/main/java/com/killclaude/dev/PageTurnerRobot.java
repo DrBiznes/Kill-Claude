@@ -15,7 +15,7 @@ import com.killclaude.enemy.boss.StaplerEntity;
 import com.killclaude.physics.page.Page;
 import com.killclaude.physics.page.PageRoom;
 import com.killclaude.physics.page.Puzzle;
-import com.killclaude.rooms.content.branches.page_turner.Books;
+import com.killclaude.rooms.content.fine_print.hidden.page_turner.Books;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;

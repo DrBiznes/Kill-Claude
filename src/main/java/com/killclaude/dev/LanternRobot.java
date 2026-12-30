@@ -12,9 +12,9 @@ import static com.killclaude.dev.RunSelfTest.waitTicks;
 
 import com.killclaude.KcIds;
 import com.killclaude.enemy.boss.TallTaleEntity;
-import com.killclaude.rooms.content.branches.magic_lantern.MagicLantern;
-import com.killclaude.rooms.content.branches.magic_lantern.Shadows;
-import com.killclaude.rooms.content.branches.magic_lantern.TallStage;
+import com.killclaude.rooms.content.fine_print.built.magic_lantern.MagicLantern;
+import com.killclaude.rooms.content.fine_print.built.magic_lantern.Shadows;
+import com.killclaude.rooms.content.fine_print.built.magic_lantern.TallStage;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;

@@ -2,6 +2,8 @@ package com.killclaude.rooms.content.frontier;
 
 import static com.killclaude.rooms.level.Site.box;
 
+import com.killclaude.rooms.content.frontier.built.derby.Ranch;
+import com.killclaude.rooms.content.frontier.built.few_shot.Gallery;
 import com.killclaude.rooms.level.Plot;
 import com.killclaude.rooms.level.Plot.Kind;
 import com.killclaude.rooms.level.Plot.Reach;

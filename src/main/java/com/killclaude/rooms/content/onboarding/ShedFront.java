@@ -1,6 +1,6 @@
 package com.killclaude.rooms.content.onboarding;
 
-import com.killclaude.rooms.content.sets.firework.FireworkShed;
+import com.killclaude.rooms.content.onboarding.hidden.firework.FireworkShed;
 import com.killclaude.rooms.kit.Mix;
 import com.killclaude.rooms.sculpt.Sculpt;
 import com.killclaude.rooms.sculpt.Sdf;

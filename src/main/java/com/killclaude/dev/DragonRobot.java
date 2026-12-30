@@ -11,7 +11,7 @@ import static com.killclaude.dev.RunSelfTest.until;
 import static com.killclaude.dev.RunSelfTest.waitTicks;
 
 import com.killclaude.KcIds;
-import com.killclaude.rooms.content.branches.paper_dragon.Breath;
+import com.killclaude.rooms.content.fine_print.built.paper_dragon.Breath;
 import com.killclaude.rooms.level.LiveSite;
 import com.killclaude.run.Run;
 import com.killclaude.run.RunManager;
