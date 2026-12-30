@@ -58,7 +58,7 @@ public final class FewShot {
     /** The Pea Shooter: six in it, 0.8 s to load, and a fifth of a second between two shots. */
     public static final int LOADS = 6, RELOAD_TICKS = 16, BETWEEN_TICKS = 4;
     public static final double RANGE = 64;
-    static final int[] MARK = {0, 1600, 3200, 3000}, LASTS = {0, 20 * 60, 20 * 60, 20 * 100};
+    static final int[] MARK = {0, 1400, 3200, 3000}, LASTS = {0, 20 * 60, 20 * 60, 20 * 100};
     /**
      * A round missed lowers its mark by this much, down to half. The README said down to 75%, but worked out shot by shot somebody
      * who hits seven in ten passes the Barker's 2,250 only one try in three, and at six in ten almost never: nobody may be stuck
