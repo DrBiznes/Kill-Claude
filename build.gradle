@@ -483,6 +483,23 @@ tasks.register('playtestReport', JavaExec) {
 
 apply from: 'gradle/playtest-pack.gradle'  // gradlew playtestPack
 
+// The three things james does, by themselves in a group near the top of an editor's Gradle list (VS Code: the elephant in the sidebar, Tasks, game).
+tasks.register('play') {
+    group = 'game'
+    description = 'Starts the game on its main menu.'
+    dependsOn 'runClient'
+}
+tasks.register('playground') {
+    group = 'game'
+    description = 'Starts the game in the playground test world.'
+    dependsOn 'runPlayground'
+}
+tasks.register('pack') {
+    group = 'game'
+    description = 'Makes the .mrpack for a friend -> build/playtest/killclaude-playtest-<version>-<commit>.mrpack'
+    dependsOn 'playtestPack'
+}
+
 // The menu robot tests a first launch, so it starts without saves.
 tasks.matching { it.name == 'runMenuSelfTest' }.configureEach {
     def saves = file('build/selftest/menu/saves'), players = file('build/selftest/home-menuSelfTest/players')

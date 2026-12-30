@@ -7,6 +7,8 @@ that gives a friend the same game you have:
 .\gradlew.bat playtestPack
 ```
 
+In VS Code it is **pack** in the Gradle sidebar, under Tasks, **game**, beside **play** and **playground**.
+
 The file is `build/playtest/killclaude-playtest-<version>-<commit>.mrpack`. Each run replaces the last one. A name ending in `-edited`
 means the build had changes that were not committed.
 

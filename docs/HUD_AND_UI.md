@@ -487,7 +487,12 @@ does is in GAME_DESIGN §2.1.
   `gradlew roomShots -Proom=level:terraces/shore -Ppanorama`. Take them again when the lake or the tower changes.
 - The window is titled Kill Claude (`mixin/client/WindowTitleMixin`) and has our icon, the tower's face.
 - **What else showed Minecraft** (`Leftovers`): tutorial, recipe and advancement pop-ups and the advancements screen never open, and advancements are never announced in the chat. Our own achievements: [ACHIEVEMENTS.md](ACHIEVEMENTS.md).
-  Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. Mojang's loading screen stays.
+  Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. Mojang's red screen while the game itself starts stays.
+- **A world that loads** (`client/loading/Loading`; asked by james, 2026-12-29: no vanilla loading screen after Play). Minecraft's three screens between Play and the hub, reading the save, starting the world and waiting for the land,
+  are the inside of the gate (`Swirl`, the same picture as §2j) without a break: it starts bright and settles, and shows no words, chunk map or percent. After 2.5 seconds the star that means *wait* stands at the bottom.
+  When the land around the player stands, or 1.5 seconds after the ground under them does, the light opens from the middle onto the place, as the gate does on a run.
+  Saving and quitting has it with its words, and so has any change of world the gate or a crossing does not cover. `Loading` swaps only the exact vanilla classes and extends them.
+  The menu robot takes `loading_*.png` of each and fails if one of Minecraft's own shows.
 - **Dev builds** have two small buttons, top right: "Dev: worlds" opens other saves, and "Dev: flip look" shows the
   other version of the menu, music included, without winning.
 - **Credits** stand in §6a, **What's new** in §6c.
