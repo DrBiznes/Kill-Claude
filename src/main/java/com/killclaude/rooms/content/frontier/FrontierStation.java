@@ -5,8 +5,11 @@ import com.killclaude.playground.StationButton;
 import com.killclaude.playground.stations.WorldStation;
 import com.killclaude.rooms.content.frontier.built.derby.Derby;
 import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
+import com.killclaude.run.RunManager;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 
 /** The Frontier: a run on it, and its land and its two games without one. */
@@ -19,6 +22,11 @@ public final class FrontierStation extends WorldStation {
     @Override
     public int columns() {
         return 2;
+    }
+
+    private static void heist(ServerPlayer player, String from) {
+        Component problem = RunManager.start(player.server, player.server.getPlayerList().getPlayers(), FrontierLayer.LAYER.maps().getFirst(), null, null, from);
+        if (problem != null) player.displayClientMessage(problem, false);
     }
 
     @Override
@@ -47,6 +55,12 @@ public final class FrontierStation extends WorldStation {
                     player -> FrontierWalk.then(player, "gallery", p -> {
                         if (Derby.phase() == Derby.Phase.IDLE || Derby.phase() == Derby.Phase.OVER) FewShot.start(p.serverLevel(), which, FrontierWalk.walkers(p.server));
                     })));
+        }
+        out.add(StationButton.action("heist_mail_run", "The Heist: the mail run", "the Hookshot puzzle", player -> heist(player, "branch/heist@mail_run")));
+        for (int round = 1; round <= 3; round++) {
+            int which = round;
+            out.add(StationButton.action("heist_boss_" + round, "The Mail Hook: round " + round, round == 1 ? "throw it a sack" : round == 2 ? "claw shut, signal arms" : "the tunnel",
+                    player -> heist(player, "heist@" + which)));
         }
         return out;
     }

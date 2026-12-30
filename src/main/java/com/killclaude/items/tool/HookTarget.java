@@ -33,6 +33,11 @@ public interface HookTarget {
     /** Where to aim, and where the mark goes. Works on both sides. */
     Vec3 aimPoint();
 
+    /** Degrees off the crosshair it is still caught. More for what goes by fast. */
+    default double cone() {
+        return HookAim.ENEMY_CONE;
+    }
+
     /** Where the chain ends once it holds. Players who reel in hang {@link HookMotion#HANG_DISTANCE} from it. */
     Vec3 hookPoint();
 

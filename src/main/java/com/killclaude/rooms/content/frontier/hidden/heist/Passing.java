@@ -95,9 +95,9 @@ public final class Passing {
         java.util.Random random = new java.util.Random(index * 0x9E3779B97F4A7C15L);
         int ground = floor - 6;
         add(live, parts, GROUND[Math.floorMod(index, GROUND.length)], 0, ground - 1, PIECE / 2.0, z, 120, 1, PIECE);
-        // The pole: a post, a bar across, and it stands where an arm from the roof's edge could reach.
-        add(live, parts, Blocks.STRIPPED_SPRUCE_LOG, 8, ground, 10, z, 0.5f, 14, 0.5f);
-        add(live, parts, Blocks.STRIPPED_SPRUCE_LOG, 8, ground + 12.5, 10, z, 3, 0.4f, 0.4f);
+        // The pole: a post and a bar across. Far enough out that nobody takes it for one with mail.
+        add(live, parts, Blocks.STRIPPED_SPRUCE_LOG, 13, ground, 10, z, 0.5f, 14, 0.5f);
+        add(live, parts, Blocks.STRIPPED_SPRUCE_LOG, 13, ground + 12.5, 10, z, 3, 0.4f, 0.4f);
         for (int side = -1; side <= 1; side += 2) {
             float wide = 4 + random.nextInt(8), tall = 3 + random.nextInt(14), deep = 4 + random.nextInt(10);
             add(live, parts, ROCK[random.nextInt(ROCK.length)], side * (16 + random.nextInt(18)), ground, 4 + random.nextInt(PIECE - 16), z, wide, tall, deep);

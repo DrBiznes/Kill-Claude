@@ -554,7 +554,7 @@ through the game tests.
 
 | Tool (item) | How you use it | Combat use | Puzzle use |
 |---|---|---|---|
-| **Hookshot** (built, [m2b/items.md](m2b/items.md)) | Hold RMB: it fires, bites an anchor, enemy or physics body, and pulls until you let go. Holding it also catches the next target you sweep over, and letting go at speed throws you on. A creature that answers to the hook, such as the Stargazer, decides for itself: it slips off, reels you in, or holds (BOSSES §3) | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
+| **Hookshot** (built, [m2b/items.md](m2b/items.md)) | Hold RMB: it fires, bites an anchor, enemy or physics body, and pulls until you let go. Holding it also catches the next target you sweep over, and letting go at speed throws you on. A creature that answers to the hook, such as the Stargazer, decides for itself: it slips off, reels you in, or holds (BOSSES §3). A thing the line brings and keeps, The Heist's mail sack (`HookCargo`), is thrown by the next press of either button and put down when you hold something else | Pull yourself to enemies, rip shields off | Anchor points, pulling levers and blocks |
 | **Mirror Plate** | Offhand; raise like a shield | Reflect purple projectiles and beams | Light-beam routing |
 | **Charge Cell** | Stackable; RMB throws, or place in a socket | Thrown bomb, stuns | Powers sockets, breaks cracked walls |
 | **Phase Lens** | Hold RMB to look through it, like a spyglass | Reveals Hallucinations and weak points | Shows hidden platforms and writing |

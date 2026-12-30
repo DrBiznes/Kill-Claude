@@ -2,6 +2,8 @@ package com.killclaude.rooms.content.frontier;
 
 import com.killclaude.KillClaude;
 import com.killclaude.rooms.content.frontier.built.few_shot.FewShot;
+import com.killclaude.rooms.content.frontier.hidden.heist.MailSackEntity;
+import com.killclaude.rooms.content.frontier.hidden.heist.Passer;
 import com.killclaude.rooms.content.frontier.hidden.short_fuse.Dynamite;
 import com.killclaude.rooms.content.frontier.hidden.short_fuse.FuseStick;
 import net.minecraft.core.registries.Registries;
@@ -36,6 +38,12 @@ public final class FrontierModule {
     public static final DeferredHolder<EntityType<?>, EntityType<FuseStick>> FUSE_STICK = ENTITIES.register("fuse_stick",
             () -> EntityType.Builder.<FuseStick>of(FuseStick::new, MobCategory.MISC).sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(2).noSave().build("fuse_stick"));
 
+    /** The Heist's mail sacks, and what stands beside its line. */
+    public static final DeferredHolder<EntityType<?>, EntityType<MailSackEntity>> MAIL_SACK = ENTITIES.register("mail_sack",
+            () -> EntityType.Builder.<MailSackEntity>of(MailSackEntity::new, MobCategory.MISC).sized(0.9f, 1.2f).clientTrackingRange(10).updateInterval(1).noSave().fireImmune().build("mail_sack"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Passer>> PASSER = ENTITIES.register("heist_passer",
+            () -> EntityType.Builder.<Passer>of(Passer::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(10).updateInterval(2).noSave().fireImmune().build("heist_passer"));
+
     public static final DeferredItem<Dynamite> DYNAMITE = ITEMS.register("dynamite", () -> new Dynamite(new Item.Properties().stacksTo(Dynamite.MOST)));
 
     public static final DeferredItem<RanchCarrotItem> CARROT = ITEMS.register("ranch_carrot", () -> new RanchCarrotItem(new Item.Properties().stacksTo(RanchCarrotItem.MOST)));
@@ -63,7 +71,11 @@ public final class FrontierModule {
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
-        modBus.addListener((EntityAttributeCreationEvent event) -> event.put(HORSE.get(), FrontierHorse.attributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent event) -> {
+            event.put(HORSE.get(), FrontierHorse.attributes().build());
+            event.put(MAIL_SACK.get(), net.minecraft.world.entity.LivingEntity.createLivingAttributes().build());
+            event.put(PASSER.get(), net.minecraft.world.entity.LivingEntity.createLivingAttributes().build());
+        });
         modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) -> event.registrar("1").playToServer(SpurPayload.TYPE, SpurPayload.CODEC, (payload, context) -> {
             if (context.player() instanceof net.minecraft.server.level.ServerPlayer player) RanchCarrotItem.spur(player);
         }));
