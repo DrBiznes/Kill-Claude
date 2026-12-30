@@ -473,7 +473,7 @@ does is in GAME_DESIGN §2.1.
   in `Layers.ENDING`, that is the win of the last layer. The flag is in the host's save, so a guest's own menu does not change yet.
 - **Join a friend** (`JoinFriendScreen`; asked by james, 2026-12-29: ours, not Minecraft's address screen). A second sheet of the blue paper lies where the plan lay, and the bench goes on behind it.
   One line to write on, **Paste**, **Join** and **Back** as rooms. An invite link that is already in the clipboard is filled in and said so; what is pasted loses its `https://`, brackets and spaces.
-  Connecting and a failed connection are still Minecraft's screens. `gradlew runMenuSelfTest -Ponly=join` checks it at four window sizes.
+  Connecting is the inside of the gate with how far it is and Cancel (`mixin/client/ConnectScreenMixin`); a failed connection is still Minecraft's screen. `gradlew runMenuSelfTest -Ponly=join` checks it at four window sizes.
 - **Continue** says which layer the run is in and how long it has taken, and leads straight back into it. With friends you go through Host Multiplayer and the hub's gate instead; its tip says so.
 - **Pause menu** (`KcPauseScreen`; **Decided**, james, 2026-12-28). Left, a small floor plan like the main menu's: Back to game, Items, Map, Settings, Mods, Achievements ([ACHIEVEMENTS.md](ACHIEVEMENTS.md)), Invite friends or Copy address, with friends Players, and Save and quit (a guest: Leave the party).
   Someone who watches has Back to the hub instead of Items. No advancements, statistics or Open to LAN.
@@ -487,7 +487,15 @@ does is in GAME_DESIGN §2.1.
   `gradlew roomShots -Proom=level:terraces/shore -Ppanorama`. Take them again when the lake or the tower changes.
 - The window is titled Kill Claude (`mixin/client/WindowTitleMixin`) and has our icon, the tower's face.
 - **What else showed Minecraft** (`Leftovers`): tutorial, recipe and advancement pop-ups and the advancements screen never open, and advancements are never announced in the chat. Our own achievements: [ACHIEVEMENTS.md](ACHIEVEMENTS.md).
-  Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. Mojang's red screen while the game itself starts stays.
+  Vanilla text that names Minecraft or its server list is overridden in `assets/minecraft/lang/en_us.json`. What NeoForge shows first, its own small window with the fox, stays: it is up before any mod runs.
+- **While the game starts** (`client/loading/Startup`; asked by james, 2026-12-29). In place of Mojang's red screen, three logos go by as on the console editions, each out of black and back into it:
+  Mojang's old red one for 0.9 seconds, **Microsoft Studios** for 1.1, then the studio that made this, **You're Absolutely Right! Games**, "a wholly owned subagent", for 2.4.
+  Then the inside of the gate with a loading bar, for as long as something is left to load, and it opens from the middle onto the main menu. The loading goes on behind the logos, so they cost no time on a slow machine.
+  A later load (new resource packs, F3+T) has only the gate and the bar. Nothing on these screens may use the font, a sprite or a translation: those are what is loading.
+  - **The logos are pixel art** (james, 2026-12-29). Ours is in a 5 by 7 alphabet of our own, from `art/gui/loading_logos.py`. The game draws them at whole multiples of their size.
+    Microsoft Studios and Mojang are the logos the Xbox 360 Edition's trailer opens with, on white, each taken from a frame of it and made small (james, 2026-12-29: the real ones, and Mojang's old one, not the one in the game).
+  - `mixin/client/StartupOverlayMixin` swaps the overlay as it is set; NeoForge's first window is closed at the end, as NeoForge would.
+  - The menu robot keeps `startup_*.png` of each part.
 - **A world that loads** (`client/loading/Loading`; asked by james, 2026-12-29: no vanilla loading screen after Play). Minecraft's three screens between Play and the hub, reading the save, starting the world and waiting for the land,
   are the inside of the gate (`Swirl`, the same picture as §2j) without a break: it starts bright and settles, and shows no words, chunk map or percent. After 2.5 seconds the star that means *wait* stands at the bottom.
   When the land around the player stands, or 1.5 seconds after the ground under them does, the light opens from the middle onto the place, as the gate does on a run.

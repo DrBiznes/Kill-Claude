@@ -30,7 +30,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Minecraft has three screens between Play and the hub: reading the save, starting the world, and waiting for the land. All three are
  * the inside of the gate here, without a break between them, and when the land is there it opens from the middle as the gate does.
- * Leaving a world and changing worlds without the gate look the same.
+ * Leaving a world and changing worlds without the gate look the same, and so does connecting to a friend ({@code mixin/client/ConnectScreenMixin}).
+ * What the game shows while it starts is {@link Startup}.
  */
 public final class Loading {
     private Loading() {}
@@ -82,11 +83,16 @@ public final class Loading {
     }
 
     private static void cover(GuiGraphics g, Font font, @Nullable Component words) {
+        cover(g, font, words, g.guiHeight() - 40);
+    }
+
+    /** The inside of the gate over the whole screen, for any screen that waits. @param y where the words stand */
+    public static void cover(GuiGraphics g, Font font, @Nullable Component words, int y) {
         long now = Util.getMillis();
         if (now - drawn > GAP_MILLIS) began = now;
         drawn = now;
         Swirl.cover(g, 1, 0.1 + 0.3 * Math.max(0, 1 - (double) (now - began) / FLASH_MILLIS));
-        if (words != null) g.drawCenteredString(font, words, g.guiWidth() / 2, g.guiHeight() - 40, Ui.IVORY);
+        if (words != null) g.drawCenteredString(font, words, g.guiWidth() / 2, y, Ui.IVORY);
         if (now - began > STAR_MILLIS) Ui.thinking(g, g.guiWidth() / 2 - 3, g.guiHeight() - 24, Ui.IVORY);
     }
 
